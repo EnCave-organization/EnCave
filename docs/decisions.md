@@ -83,3 +83,9 @@ maj: 2026-11-30
 **Pourquoi :** Sam a accès à la bêta des Claude Projects et veut piloter depuis son téléphone. Le repo `Samoulou/EnCave` existait déjà, créé par Sam pour ce nouveau départ. Les permissions locales ne s'appliquent pas aux threads cloud, qui sont déjà isolés ; le fichier `.claude/settings.json` est gardé pour d'éventuelles sessions locales.
 **Décidé par :** Sam
 **Statut :** active
+
+## D-016 · 30.11.2026 · Connecteurs : GitHub natif, Linear en connecteur, pas de MCP Obsidian
+**Décision :** GitHub n'a pas besoin de connecteur : les threads du Project travaillent directement dans le repo. Linear passe par le connecteur du compte Claude. Pas de MCP Obsidian : les notes sont les fichiers markdown du repo, que les threads lisent directement ; Obsidian sert seulement à les lire sur PC via un clone du repo (plugin Obsidian Git).
+**Pourquoi :** un MCP Obsidian exige l'app Obsidian ouverte sur le PC, ce qui est incompatible avec des threads cloud pilotés depuis le téléphone. Écarté : MCP Obsidian local, et connecteur GitHub (redondant).
+**Décidé par :** agent
+**Statut :** active
