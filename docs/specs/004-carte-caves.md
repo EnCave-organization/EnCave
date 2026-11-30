@@ -12,9 +12,9 @@ maj: 2026-11-30
 Fin du niveau 3 : le registre (spec 003, `caves/registre.csv`, 343 caves) liste les caves, mais ne dit pas par où commencer. Une carte segmentée par région, taille et signaux publics montre où sont les petites caves (D-009) et ce qui leur manque probablement. Elle se lit sur téléphone dans GitHub. Les besoins sont des **hypothèses** déduites de signaux publics, à valider en entretien : jamais des faits.
 
 ## Ce qui change pour l'utilisateur
-- `python3 scripts/carte.py` génère `caves/carte.md` depuis `caves/registre.csv`. Personne ne l'édite à la main.
+- `python3 scripts/carte.py` génère `docs/carte-caves.md` depuis `caves/registre.csv`. Personne ne l'édite à la main.
 - La CI échoue si la carte n'est pas à jour (`--verifier`).
-- Sam ouvre `caves/carte.md` dans GitHub : vue d'ensemble, communes, besoins probables, liste des premières cibles.
+- Sam ouvre `docs/carte-caves.md` dans GitHub : vue d'ensemble, communes, besoins probables, liste des premières cibles.
 
 ## Règles de segmentation
 - **Région**, par commune (dictionnaire dans le script, correspondance exacte après suppression des espaces en bord) :
@@ -34,7 +34,7 @@ Fin du niveau 3 : le registre (spec 003, `caves/registre.csv`, 343 caves) liste 
 | `sans allemand` | `langues` ne contient pas `DE` (langues vides comprises) | contenu et accueil en allemand (H-06 de `docs/hypotheses.md` : la demande en ligne est plus forte en Suisse alémanique) |
 | `œnotourisme` | `oenotourisme` non vide | réservations et suivi des visiteurs (la cave accueille déjà) |
 
-## Contenu de `caves/carte.md` (ordre fixe)
+## Contenu de `docs/carte-caves.md` (ordre fixe)
 1. Frontmatter : `type: carte`, `source: caves/registre.csv`, `releve:` = la date `releve` la plus récente du registre. Puis `# Carte des caves du Valais`, puis une phrase : fichier généré par `python3 scripts/carte.py` (ne pas éditer à la main), besoins = hypothèses déduites de signaux publics, source : annuaire Swiss Wine Valais, https://swisswinevalais.ch/deguster/caves/.
 2. `## Vue d'ensemble` : tableau `Région | Caves | Petites | Moyennes | Grandes | Taille inconnue | Sans site | Sans réseaux | Sans allemand | Œnotourisme`, une ligne par région ayant au moins une cave (ordre ci-dessus), puis une ligne **Total** en gras (chaque cellule entre `**`).
 3. `## Communes` : tableau `Commune | Région | Caves` pour les communes d'au moins 5 caves, triées par nombre décroissant puis par nom ; puis une dernière ligne `| Autres communes (N) | | M |` (N communes, M caves).
@@ -43,7 +43,7 @@ Fin du niveau 3 : le registre (spec 003, `caves/registre.csv`, 343 caves) liste 
 - Le fichier se termine par un seul saut de ligne. Sortie déterministe : même registre, même fichier, octet pour octet. Lecture et écriture en UTF-8.
 
 ## Options
-- `python3 scripts/carte.py` : écrit `caves/carte.md` et affiche `Carte : N caves, M premières cibles`.
+- `python3 scripts/carte.py` : écrit `docs/carte-caves.md` et affiche `Carte : N caves, M premières cibles`.
 - `--verifier` : n'écrit rien ; affiche `Carte : OK` (code 0) ou `Carte : pas à jour` suivi de la commande `python3 scripts/carte.py` (code 1).
 - Si `caves/registre.csv` n'existe pas (avec ou sans `--verifier`) : message clair mentionnant `scripts/recensement.py`, code 1, rien n'est écrit.
 - Python standard uniquement (`csv`, `argparse`, `unicodedata`…). Fonctions prenant une `racine` (dossier du repo) pour être testables sur un dossier temporaire ; `main(argv, racine)` renvoie le code de sortie.
@@ -90,11 +90,14 @@ Le test écrit `racine/caves/registre.csv` avec les colonnes habituelles et ces 
    - `| [Cave F](https://swisswinevalais.ch/deguster/caves/f/) | Atlantide | 5 | sans réseaux, sans allemand |`
    (É trié comme E, donc avant Z ; Région inconnue en dernier malgré le nom « Cave F » ; les caves moyennes, grandes et de taille inconnue sont absentes.)
 10. **C10 — Idempotence et fin de fichier.** Deux générations successives donnent des fichiers identiques octet pour octet ; le fichier se termine par un seul `\n` (pas de ligne vide finale). Même résultat si les lignes du registre sont dans un autre ordre.
-11. **C11 — Écriture.** `main([], racine)` crée `racine/caves/carte.md`, renvoie 0 et affiche `Carte : 8 caves, 3 premières cibles`.
+11. **C11 — Écriture.** `main([], racine)` crée `racine/docs/carte-caves.md`, renvoie 0 et affiche `Carte : 8 caves, 3 premières cibles`.
 12. **C12 — `--verifier`.** Étant donné une carte générée puis une modification du registre (par exemple `hectares` de la ligne a passé de 3 à 8), `main(["--verifier"], racine)` renvoie 1, affiche `Carte : pas à jour` et `python3 scripts/carte.py`, et `carte.md` est inchangé ; après régénération, `--verifier` renvoie 0 et affiche `Carte : OK`. Sans `carte.md` existant, `--verifier` renvoie 1 sans le créer.
 13. **C13 — Registre absent.** Sans `caves/registre.csv`, `main([], racine)` et `main(["--verifier"], racine)` renvoient 1, le message cite `caves/registre.csv`, et `carte.md` n'est pas créé.
-14. **C14 — Vrai registre.** Sur `caves/registre.csv` du repo, `generer` ne plante pas et le Total de la Vue d'ensemble est égal au nombre de lignes de données du registre ; `caves/carte.md` du repo est à jour (`--verifier` renvoie 0).
+14. **C14 — Vrai registre.** Sur `caves/registre.csv` du repo, `generer` ne plante pas et le Total de la Vue d'ensemble est égal au nombre de lignes de données du registre ; `docs/carte-caves.md` du repo est à jour (`--verifier` renvoie 0).
 15. **C15 — CI et dépendances.** `.github/workflows/verifier.yml` contient une étape `python3 scripts/carte.py --verifier` placée juste après l'étape `python3 scripts/caves.py --verifier` ; `scripts/carte.py` n'importe que la bibliothèque standard ; `python3 scripts/verifier.py` reste vert (un `tests/test_carte.py` existe).
+
+## Retour du codeur (passe 2)
+La carte ne peut pas vivre dans `caves/` : `verifier.py` y traite chaque `.md` comme une fiche de cave. Décision de l'orchestrateur : la carte va dans `docs/carte-caves.md` (partout où la spec disait `caves/carte.md`). `verifier.py` et `caves.py` ne changent pas. Le lien depuis `caves/README.md` est ajouté à la main par l'orchestrateur dans l'en-tête (zone conservée par `caves.py`).
 
 ## Hors périmètre
 - Carte géographique (coordonnées, image, HTML), géocodage, appel réseau.
@@ -106,11 +109,11 @@ Le test écrit `racine/caves/registre.csv` avec les colonnes habituelles et ces 
 ## Fichiers prévus
 - `scripts/carte.py`
 - `tests/test_carte.py` (un test par critère, exigé par `verifier_tests_presents`)
-- `caves/carte.md` (généré avec le vrai registre)
+- `docs/carte-caves.md` (généré avec le vrai registre)
 - `.github/workflows/verifier.yml` (étape `python3 scripts/carte.py --verifier` après l'index des caves)
 
 ## Mise en ligne
-Mergé sur `main`, `caves/carte.md` généré depuis le vrai registre et commité, CI qui lance `carte.py --verifier` verte. Décision à noter avec `/decision` : segmentation par région, taille et signaux publics ; les besoins sont des hypothèses à valider en entretien.
+Mergé sur `main`, `docs/carte-caves.md` généré depuis le vrai registre et commité, CI qui lance `carte.py --verifier` verte. Décision à noter avec `/decision` : segmentation par région, taille et signaux publics ; les besoins sont des hypothèses à valider en entretien.
 
 ## Risques
 - Le dictionnaire des communes peut oublier des communes du vrai registre : elles tombent en « Région inconnue » et stderr les liste, il faudra alors compléter le dictionnaire (hors liste fournie, le codeur ne l'invente pas).
