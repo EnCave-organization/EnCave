@@ -10,3 +10,6 @@ Thumbs.db
 # Secrets
 .env
 .env.*
+
+# Python
+__pycache__/
