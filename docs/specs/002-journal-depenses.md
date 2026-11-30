@@ -59,6 +59,10 @@ D-012 : toute dépense de plus de 10 $ (cumulée par tâche) passe par Sam. Aujo
 8. **C8 — Constante, dépendances, CI.** `scripts/depenses.py` définit `SEUIL_USD` (Decimal 10) et n'a pas d'autre `10` codé en dur pour le seuil ; il n'importe que la bibliothèque standard ; `.github/workflows/verifier.yml` contient une étape qui lance `python3 scripts/depenses.py --verifier` ; `python3 scripts/verifier.py` reste vert (le test `tests/test_depenses.py` existe).
 9. **C9 — L'agent Treg suit le même format.** `.claude/agents/treg.md`, étape 6, demande une ligne `| Date (JJ.MM.AAAA) | Tâche | Outil | Appels | Coût USD | Accord de Sam |` (accord laissé vide) ; l'étape 4 renvoie à `python3 scripts/depenses.py` pour connaître le cumul de la tâche ; le reste du fichier est inchangé.
 
+
+## Retour du 30.11.2026 (niveau 3)
+Le test de C7 figeait le total du journal réel (`0,003 USD`) : il casse dès qu'une dépense est ajoutée, ce qui est le fonctionnement normal du journal. **C7 révisé :** sur le repo, `docs/depenses.md` a le frontmatter et l'en-tête exacts, contient la ligne Maison Gilliard ; `python3 scripts/depenses.py` affiche une ligne `Total général : X USD` dont X est égal à la somme des coûts de toutes les lignes du journal (calculée par le test depuis le fichier), et la ligne `- Fiche Maison Gilliard : 0,003 USD (2 appels)` ; `--verifier` sort en code 0. Seul le test change ; `scripts/depenses.py` ne change pas.
+
 ## Hors périmètre
 - Remplir automatiquement le journal (c'est l'agent `treg` qui le fait à la main, comme prévu) ; dépenses autres que Treg ne sont pas interdites mais rien ne les détecte.
 - Autres devises, conversion en CHF, budget mensuel, abonnements récurrents, alertes avant le seuil (par exemple à 8 $).
