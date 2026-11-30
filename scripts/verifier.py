@@ -65,7 +65,7 @@ def verifier_fiches():
         sources = texte.split("## Sources", 1)
         if len(sources) < 2 or "http" not in sources[1]:
             erreurs.append(f"{nom} : section « ## Sources » sans aucune URL")
-        if fiche.stem not in index:
+        if f"({fiche.name})" not in index:
             erreurs.append(f"{nom} : absente de l'index caves/README.md")
 
 
