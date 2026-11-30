@@ -89,3 +89,9 @@ maj: 2026-11-30
 **Pourquoi :** un MCP Obsidian exige l'app Obsidian ouverte sur le PC, ce qui est incompatible avec des threads cloud pilotés depuis le téléphone. Écarté : MCP Obsidian local, et connecteur GitHub (redondant).
 **Décidé par :** agent
 **Statut :** active
+
+## D-017 · 30.11.2026 · Fiches caves : nom officiel, et les caves hors cible sont fichées comme références
+**Décision :** (1) Une fiche porte le nom officiel de la cave, pas le nom d'usage donné dans la demande : « Cave Gilliard » devient `caves/maison-gilliard-sion.md`. (2) Une cave hors de la cible prioritaire (D-009) est quand même fichée, avec `type: grande-structure` et la mention « hors cible prioritaire » dans « En bref ». Elle sert de cave étalon pour mesurer ce qui manque aux petites caves.
+**Pourquoi :** le nom officiel évite les doublons quand une même cave revient sous un autre nom (Maison Gilliard, Robert Gilliard SA, Domaines Maison Gilliard SA). La Cave Gilliard (64 à 75 ha, direction marketing, webshop) n'est pas une petite cave ; la jeter aurait perdu un bon point de comparaison. Écarté : refuser la fiche, ou garder le nom de la demande.
+**Décidé par :** agent
+**Statut :** active
