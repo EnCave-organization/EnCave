@@ -16,8 +16,9 @@ Entrée : le nom de la cave, et si possible la commune.
    - avis Google : note, nombre d'avis, 2–3 thèmes qui reviennent ;
    - taille approximative (vigneron seul, cave moyenne, grande structure).
 3. **Remplis la fiche** à partir de `modele.md` (dans ce dossier de skill).
-4. **Déduis 1 à 3 besoins probables** (section « Besoins probables ») en les marquant clairement comme hypothèses.
-5. **Résume en 3 lignes** à Sam : type de cave, point fort, besoin probable n°1.
+4. **Mets à jour l'index** `caves/README.md` : une ligne par cave (nom avec lien vers la fiche, commune, type, statut, œnotourisme, webshop, date). La CI échoue si une fiche n'y figure pas.
+5. **Déduis 1 à 3 besoins probables** (section « Besoins probables ») en les marquant clairement comme hypothèses.
+6. **Résume en 3 lignes** à Sam : type de cave, point fort, besoin probable n°1.
 
 ## Règles
 - Chaque fait porte sa source (URL). Si tu ne trouves pas : écris `inconnu`. N'invente jamais.

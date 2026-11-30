@@ -18,8 +18,13 @@ But : la prochaine session doit pouvoir reprendre sans que Sam réexplique quoi 
 3. **Décisions** : enregistre avec `/decision` toute décision structurante prise pendant la session qui n'y est pas encore. Ce qui relève de Sam (vision, garde-fous, dépense de plus de 10 $, action externe en son nom) va dans « À trancher par Sam » de `docs/progression.md`.
 4. **Hypothèses** : si un test a avancé, mets à jour le statut et la colonne « Comment on la teste » dans `docs/hypotheses.md`.
 5. **Linear** (si le connecteur Linear est disponible) : passe à « Done » les tickets terminés et crée les tickets pour les nouvelles actions.
-6. **Commit et push** sur la branche du thread, avec un message court en français ; mets à jour la description de la PR (fait, décidé, à trancher par Sam), puis merge si le travail respecte les règles.
-7. **Résumé pour Sam**, à la fin, en 3 blocs courts : ce qui a été fait, les décisions prises par les agents (ID + une ligne chacune, pour qu'il puisse challenger), ce qui attend sa décision.
+6. **Commit et push** sur la branche du thread, avec un message court en français ; ouvre ou mets à jour la PR (fait, décidé, à trancher par Sam).
+7. **Relecture avant merge** (D-019) :
+   - lance `python3 scripts/verifier.py`, puis attends que la CI « Vérification » soit verte sur la PR ;
+   - lance un sous-agent relecteur à contexte vierge (Sonnet) avec seulement : le diff de la PR, `CLAUDE.md` et `.claude/rules/`. Il vérifie : faits sourcés ou `inconnu`, rien d'inventé, registres en ajout seulement, décisions bien numérotées, rien qui relève de Sam (dépense, action externe) ;
+   - colle son verdict en 2 à 4 lignes dans la description de la PR, sous « Relecture » ; corrige ce qu'il relève ;
+   - merge seulement si la CI est verte et la relecture sans point bloquant. Sinon, la PR reste ouverte et le point va dans « À trancher par Sam » ou dans le résumé.
+8. **Résumé pour Sam**, à la fin, en 3 blocs courts : ce qui a été fait, les décisions prises par les agents (ID + une ligne chacune, pour qu'il puisse challenger), ce qui attend sa décision.
 
 ## Règles
 - N'efface jamais l'historique : on ajoute, on résume, on marque comme remplacé.
