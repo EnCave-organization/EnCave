@@ -16,7 +16,7 @@ Entrée : le nom de la cave, et si possible la commune.
    - avis Google : note, nombre d'avis, 2–3 thèmes qui reviennent. La recherche web ne les trouve pas : passe par Treg (`treg.google.serp.maps` avec « nom + adresse » pour la note et le `place_id`, puis `anyapi.google.maps.reviews` sur ce `place_id` pour les 40 derniers avis ; environ 0,003 $ par cave) ;
    - taille approximative (vigneron seul, cave moyenne, grande structure).
 3. **Remplis la fiche** à partir de `modele.md` (dans ce dossier de skill).
-4. **Mets à jour l'index** `caves/README.md` : une ligne par cave (nom avec lien vers la fiche, commune, type, statut, œnotourisme, webshop, date). La CI échoue si une fiche n'y figure pas.
+4. **Régénère l'index** : lance `python3 scripts/caves.py`. N'édite jamais le tableau de `caves/README.md` à la main : il est généré depuis les fiches, et la CI échoue s'il n'est pas à jour.
 5. **Déduis 1 à 3 besoins probables** (section « Besoins probables ») en les marquant clairement comme hypothèses.
 6. **Résume en 3 lignes** à Sam : type de cave, point fort, besoin probable n°1.
 

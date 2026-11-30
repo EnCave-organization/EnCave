@@ -13,5 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fiches caves, registres, scripts testés
         run: python3 scripts/verifier.py
+      - name: Index des caves à jour
+        run: python3 scripts/caves.py --verifier
       - name: Tests (studio de dev)
         run: python3 -m unittest discover -s tests -v
