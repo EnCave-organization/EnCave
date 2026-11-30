@@ -13,7 +13,7 @@ Entrée : le nom de la cave, et si possible la commune.
    - site officiel : offre, vins, webshop, newsletter, langues du site ;
    - œnotourisme : dégustations, événements, chambres d'hôtes, présence sur Swiss Wine Tour, Winalist, valais.ch, GetYourGuide ;
    - réseaux sociaux : comptes et fréquence de publication approximative ;
-   - avis Google : note, nombre d'avis, 2–3 thèmes qui reviennent ;
+   - avis Google : note, nombre d'avis, 2–3 thèmes qui reviennent. La recherche web ne les trouve pas : passe par Treg (`treg.google.serp.maps` avec « nom + adresse » pour la note et le `place_id`, puis `anyapi.google.maps.reviews` sur ce `place_id` pour les 40 derniers avis ; environ 0,003 $ par cave) ;
    - taille approximative (vigneron seul, cave moyenne, grande structure).
 3. **Remplis la fiche** à partir de `modele.md` (dans ce dossier de skill).
 4. **Mets à jour l'index** `caves/README.md` : une ligne par cave (nom avec lien vers la fiche, commune, type, statut, œnotourisme, webshop, date). La CI échoue si une fiche n'y figure pas.
