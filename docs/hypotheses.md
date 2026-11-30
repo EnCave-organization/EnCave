@@ -17,7 +17,7 @@ maj: 2026-11-30
 | H-05 | Un atelier « IA pour vignerons » sert à la fois de revenu, d'entretiens et de prospection. | Organiser 1 atelier avec 10–15 caves. | à tester |
 | H-06 | Côté visiteurs, la demande en ligne est faible en Suisse romande et plus forte en Suisse alémanique : le contenu doit exister en allemand. | Volumes Google (DataForSEO, nov. 2026) : « dégustation vin valais » 70/mois, « weindegustation » 1 000/mois. Revoir après les premiers contenus. | en test |
 | H-07 | Le système multi-agents demandera l'abonnement Claude à 100 dès les niveaux 2–3. | Suivre la consommation (`/usage`) au niveau 2. | à tester |
-| H-08 | Les petites caves (≤ 5 ha) sont la bonne porte d'entrée, mais la carte n'en voit que 37 : la surface n'est publiée que par 68 caves sur 343 (annuaire Swiss Wine Valais, 30.11.2026). Le vrai nombre de petites caves est bien plus grand. | Compléter la taille par les fiches (`/fiche-cave`) des caves prioritaires, en commençant par Fully, puis par les entretiens. | à tester |
+| H-08 | Les petites caves (≤ 5 ha) sont la bonne porte d'entrée, mais la carte n'en voit que 37 : la surface n'est publiée que par 68 caves sur 343 (annuaire Swiss Wine Valais, 30.11.2026). Le vrai nombre de petites caves est bien plus grand. | Compléter la taille par les fiches (`/fiche-cave`) des caves prioritaires, en commençant par Fully, puis par les entretiens. Premier indice (30.11.2026) : la Cave des Ponts annonce 3 ha dans l'annuaire mais 6,5 ha sur son site, et un site web que l'annuaire ne montre pas : l'annuaire peut être en retard. | en test |
 
 ## Repères chiffrés (nov. 2026, avec sources)
 - ~356 à 600+ vignerons-encaveurs en Valais selon les sources ; Provins ≈ 850 membres, ≈ 14 % de la récolte valaisanne. — vinici.ch, provins.ch

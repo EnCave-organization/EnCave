@@ -1,6 +1,6 @@
 ---
 type: progression
-niveau_actuel: 3
+niveau_actuel: 4
 maj: 2026-11-30
 ---
 
@@ -11,37 +11,50 @@ maj: 2026-11-30
 ## Où on en est
 **Niveau 1 — Le socle : terminé le 30.11.2026** (test de fin réussi).
 **Niveau 2 — Le studio de dev : terminé le 30.11.2026** (test de fin réussi : la spec 001 est allée de la demande à `main` sans que Sam code, puis la spec 002 a refait le chemin). Mode d'emploi : `docs/studio.md`, skill `/studio`.
-**Niveau 3 — L'intelligence terroir**, à démarrer.
+**Niveau 3 — L'intelligence terroir : terminé le 30.11.2026** (carte v1). Les 343 caves de l'annuaire Swiss Wine Valais sont dans `caves/registre.csv` ; la carte segmentée et les 37 premières cibles sont dans [[carte-caves]] (`docs/carte-caves.md`) ; 4 caves prioritaires ont leur fiche. Les besoins restent des hypothèses tant qu'aucun entretien n'est fait.
+**Niveau 4 — Le premier agent pour une cave**, à démarrer : il faut d'abord une vraie cave qui accepte un entretien (action de Sam).
 
 ## Prochaines actions
 **Sam (étapes précises dans la conversation de cadrage)**
 - [x] Créer le Claude Project « EnCave » dans Claude Code, y ajouter le repo `Samoulou/EnCave`, coller les instructions de `docs/instructions-projet.md`. (fait : les threads tournent)
-- [ ] Linear : le connecteur est branché, mais les outils de tickets (lister, créer) manquaient encore dans le thread du niveau 2 (30.11, 2e constat). Rien à faire pour Sam tant qu'un thread n'a pas confirmé la cause.
+- [ ] Linear : 3e constat le 30.11 (thread du niveau 3) : le connecteur donne des outils (étiquettes, modèles, vues) mais aucun outil de tickets (lister, créer, modifier). Piste : sur claude.ai, Réglages > Connecteurs > Linear, vérifier que les outils de tickets sont activés, ou déconnecter puis reconnecter Linear. Pas urgent : le suivi vit dans ce fichier.
 
 **Agents (dans le Project)**
 - [x] Premier thread : tester `/fiche-cave` sur la Cave Gilliard (Sion), ouvrir la PR, merger. → [[maison-gilliard-sion]]
 - [x] Tester `/decision` (D-017) et `/fin-de-session` dans un thread.
 - [x] **Test de fin de niveau :** agent à contexte vierge → « Où on en est ? » → réponse juste sans rien réexpliquer (30.11.2026).
 - [x] **Niveau 2 :** studio de dev (planificateur, codeur, vérificateur, hooks « tests d'abord ») livré, avec deux vrais cas : index des caves généré (spec 001, PR #4) et journal des dépenses contrôlé en CI (spec 002).
-- [ ] **Niveau 3 :** cadrer « l'intelligence terroir » : liste des caves du Valais (sources : Caves Ouvertes, Swiss Wine Valais, vinici.ch), segmentation, puis `/fiche-cave` en série avec l'agent `treg` (≈ 0,003 $ par cave) ; `caves/caves.csv` est la base de la carte.
+- [x] **Niveau 3 :** recensement des 343 caves (spec 003, PR #6), carte segmentée (spec 004, PR #7), fiches de 4 premières cibles (Fully, Riddes).
+- [ ] **Niveau 4, préparer les entretiens :** guide d'entretien d'une page pour tester H-01 à H-03 (temps au bureau, tâches détestées, téléphone), prêt à l'emploi pour Sam.
+- [ ] Ficher les autres premières cibles du Bas-Valais (`/fiche-cave`, environ 0,002 $ par cave pour la note Google), puis les caves de Fully de taille inconnue (H-08).
+- [ ] Recensement : relancer `python3 scripts/recensement.py --pages <cache>` deux fois par an ; l'annuaire peut être en retard (la Cave des Ponts a un site que l'annuaire ne montre pas, et 6,5 ha au lieu de 3).
 - [ ] Plus tard (D-018) : sortir le studio dans un plugin Claude Code, réutilisable sur le repo produit.
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- (rien pour l'instant)
+- **Quelles caves contacter en premier pour un entretien ?** C'est une action en ton nom, donc ta décision. Proposition : les 3 caves de Fully déjà fichées (Taramarcaz, Jean Maret, La Cigale), puis la Cave des Ponts (Riddes). Fiches dans `caves/`.
+- **Solde Treg : 0,68 $** (environ 300 notes Google). Rien à faire avant le prochain gros lot ; un rechargement est une dépense, donc ta décision.
 
 ## La roadmap (sans dates)
 | Niveau | Ce que tu construis | Ce que tu apprends | Terminé quand… |
 |---|---|---|---|
 | 1. Le socle ✓ | Repo, CLAUDE.md, registres, 3 skills | Gérer le contexte et la mémoire | Tu reprends n'importe quelle session sans rien réexpliquer |
-| **2. Le studio de dev** ← ici | Planner, builder, évaluateur, hooks TDD | Encadrer des agents de code, hooks, sous-agents, évaluation | Une fonctionnalité va de la spec à la prod sans que tu codes |
-| 3. L'intelligence terroir | La base des caves du Valais, segmentée | Multi-agents, connecteurs MCP, coûts | Tu as la carte des caves et de leurs besoins |
-| 4. Le premier agent pour une cave | « Bureau du vigneron » v0, 1 tâche, 1 cave | Agent SDK, validation humaine, mesure de qualité | Une vraie cave l'utilise chaque semaine |
+| 2. Le studio de dev ✓ | Planner, builder, évaluateur, hooks TDD | Encadrer des agents de code, hooks, sous-agents, évaluation | Une fonctionnalité va de la spec à la prod sans que tu codes |
+| 3. L'intelligence terroir ✓ | La base des caves du Valais, segmentée | Multi-agents, connecteurs MCP, coûts | Tu as la carte des caves et de leurs besoins |
+| **4. Le premier agent pour une cave** ← ici | « Bureau du vigneron » v0, 1 tâche, 1 cave | Agent SDK, validation humaine, mesure de qualité | Une vraie cave l'utilise chaque semaine |
 | 5. La croissance | Contenu, ateliers, prospection | Agents business, voix de marque | Premiers revenus |
 | 6. L'autonomie | Routines, monitoring, 10 caves et plus | Exploiter des agents en production | 10 à 20k CHF par mois |
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 30.11.2026 — Niveau 3, la carte des caves (thread « Lancer le niveau 3 : carte des caves », nuit en autonomie)
+- Source trouvée : l'annuaire de Swiss Wine Valais (343 caves, gratuit). vinici.ch est inaccessible depuis le cloud.
+- Studio, spec 003 : `scripts/recensement.py` produit `caves/registre.csv` (sans téléphone ni email), PR #6. Le vérificateur a demandé de tolérer plus d'erreurs réseau : corrigé en 2e passe (D-024).
+- Studio, spec 004 : `scripts/carte.py` produit `docs/carte-caves.md` (région, taille, 4 signaux), contrôlée en CI, PR #7. Le codeur s'est arrêté au lieu de contourner une règle (la carte ne pouvait pas vivre dans `caves/`) : bon signe pour les hooks (D-025).
+- Appris : la surface n'est publiée que par 20 % des caves (H-08) ; 93 % font déjà de l'œnotourisme ; 41 % n'accueillent pas en allemand ; l'annuaire peut être en retard sur la réalité.
+- 4 fiches (Taramarcaz, Jean Maret, La Cigale à Fully, Cave des Ponts à Riddes) avec note Google via Treg : 0,008 $.
+- Bloque : Linear, les outils de tickets manquent toujours dans les threads (3e constat).
 
 ### 30.11.2026 — Niveau 2, le studio de dev (thread « Lancer le niveau 2 : studio de dev », nuit en autonomie)
 - Studio livré : agents `planificateur`, `codeur`, `verificateur` (`.claude/agents/`), hooks « tests d'abord » testés (`.claude/hooks/`), skill `/studio`, mode d'emploi `docs/studio.md` (D-020).
