@@ -13,7 +13,7 @@ maj: 2026-11-30
 
 ## Prochaines actions
 **Sam (étapes précises dans la conversation de cadrage)**
-- [ ] Créer le Claude Project « EnCave » dans Claude Code, y ajouter le repo `Samoulou/encave-hq`, coller les instructions de `docs/instructions-projet.md`.
+- [ ] Créer le Claude Project « EnCave » dans Claude Code, y ajouter le repo `Samoulou/EnCave`, coller les instructions de `docs/instructions-projet.md`.
 - [ ] Créer un compte Linear (gratuit), puis brancher le connecteur Linear au compte Claude.
 
 **Agents (dans le Project)**
@@ -41,4 +41,4 @@ maj: 2026-11-30
 ### 30.11.2026 — Cadrage (dans Claude, hors Claude Code)
 - Projet repris de zéro, vision et garde-fous posés, roadmap par niveaux adoptée (D-001 à D-015).
 - Recherche marché : crise du vin suisse, rôle des Caves Ouvertes, concurrence, demande Google, tarifs IA en Suisse romande.
-- Socle du niveau 1 généré et poussé sur GitHub (`Samoulou/encave-hq`). Travail 100 % cloud depuis le téléphone, dans le Claude Project « EnCave » (D-015).
+- Socle du niveau 1 généré et poussé sur GitHub (`Samoulou/EnCave`). Travail 100 % cloud depuis le téléphone, dans le Claude Project « EnCave » (D-015).

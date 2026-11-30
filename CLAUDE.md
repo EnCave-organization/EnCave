@@ -52,7 +52,7 @@ caves/                    fiches caves (CRM v0)
 - **Claude Project « EnCave »** : le poste de pilotage. Sam parle à la conversation centrale ; chaque tâche part dans un thread cloud (une branche, une PR). Instructions : `docs/instructions-projet.md`. Les threads cloud chargent ce CLAUDE.md, `.claude/skills` et `.claude/rules`, mais pas les permissions locales ni `.mcp.json` : les outils externes passent par les connecteurs du compte Claude.
 - **Linear** (connecteur du compte Claude) : les tâches. Équipe « EnCave ». Tu crées, déplaces et fermes les tickets. Plan gratuit limité à 250 tickets : archive les tickets terminés.
 - **Recherche web** : WebSearch / WebFetch, et Treg si connecté (vérifie le prix avant chaque appel payant ; au-delà de 10 $ cumulés sur une tâche, demande à Sam).
-- **GitHub** : repo privé `Samoulou/encave-hq`, seule source de vérité. Un thread = une branche = une PR (titre en français, résumé en 3 lignes). Tu merges quand le travail respecte les règles et que les tests passent. Jamais de force-push sur `main`. Les repos V3 (`encave-app`, `encave-assistant`) sont des archives : n'y touche pas.
+- **GitHub** : repo privé `Samoulou/EnCave`, seule source de vérité. Un thread = une branche = une PR (titre en français, résumé en 3 lignes). Tu merges quand le travail respecte les règles et que les tests passent. Jamais de force-push sur `main`. Les repos V3 (`encave-app`, `encave-assistant`) sont des archives : n'y touche pas.
 
 ## Économie de tokens
 - Par défaut : Sonnet. Opus seulement pour l'architecture ou un problème difficile. Haiku pour les sous-agents mécaniques.
