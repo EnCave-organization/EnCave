@@ -42,7 +42,8 @@ et devenir la référence agentique du vin en Suisse romande.
 ```
 CLAUDE.md                 ce fichier
 docs/                     mémoire du projet
-caves/                    fiches caves (CRM v0)
+caves/                    fiches caves (CRM v0) ; caves/README.md = l'index
+scripts/verifier.py       contrôles lancés par la CI (.github/workflows/) sur chaque PR
 .claude/rules/            règles (autonomie, écriture des notes)
 .claude/skills/           protocoles réutilisables
 ```

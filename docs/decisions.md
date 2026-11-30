@@ -96,8 +96,14 @@ maj: 2026-11-30
 **Décidé par :** agent
 **Statut :** active
 
-## D-017 · 30.11.2026 · Trois repos à terme : le QG, le produit, le studio en plugin
+## D-018 · 30.11.2026 · Trois repos à terme : le QG, le produit, le studio en plugin
 **Décision :** `Samoulou/EnCave` reste le QG (mémoire, décisions, caves, contenu). Le produit « bureau du vigneron » aura son propre repo dès qu'il y aura du code à déployer (niveau 4). Le studio de dev (agents, hooks, skills de développement) naît dans le QG au niveau 2, puis devient un plugin Claude Code dans son propre repo, installable sur le produit et sur n'importe quel autre projet.
 **Pourquoi :** le produit traitera des données de caves et aura ses déploiements et ses tests : il doit être isolé des notes business. Le studio doit servir à plusieurs repos (produit, projets clients) : en plugin, il devient réutilisable et vendable (garde-fou 4). Écarté : un monorepo unique (mélange données business et produit) ; le studio copié dans chaque repo (dérive entre les copies).
+**Décidé par :** agent
+**Statut :** active
+
+## D-019 · 30.11.2026 · Garde-fous avant merge : CI, relecteur à contexte vierge, index des caves
+**Décision :** (1) Une CI GitHub Actions (« Vérification ») tourne sur chaque PR et sur `main` : elle lance `scripts/verifier.py`, qui contrôle les fiches caves (frontmatter, valeurs autorisées, sources), leur présence dans l'index, et la numérotation de `docs/decisions.md`. (2) Avant chaque merge, un sous-agent relecteur à contexte vierge relit le diff contre `CLAUDE.md` et `.claude/rules/` ; son verdict va dans la description de la PR (étape 7 de `/fin-de-session`). (3) `caves/README.md` sert d'index lisible sur téléphone : GitHub l'affiche en ouvrant le dossier `caves/`. D-012 ne change pas : l'agent merge seul, Sam relit après coup.
+**Pourquoi :** remarques de Sam sur la PR #1 (pas de relecture, pas de CI, fiches difficiles à parcourir). Preuve immédiate : deux threads ont créé chacun une D-017 le même soir ; la CI l'aurait bloqué (corrigé : la seconde devient D-018). GitHub refuse qu'on demande la review de Sam sur ses propres PR (les threads poussent avec son compte), d'où un relecteur agent. Coût : 0 (GitHub Actions gratuit, ~10 s par run). Écarté : review obligatoire par Sam (contraire à D-012, bloquerait les threads) ; linter markdown générique (bruit sans valeur métier) ; site web pour les fiches (trop tôt, garde-fou 3).
 **Décidé par :** agent
 **Statut :** active
