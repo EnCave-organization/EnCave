@@ -19,7 +19,7 @@ sources_maj: 2026-11-30
 - Société anonyme (Maison Gilliard SA) avec une direction de 4 personnes, dont un directeur marketing. Directeur général : Grégory Dubuis ; œnologue et directeur d'exploitation : Samuel Panchard. — [gilliard.ch/fr/team](https://gilliard.ch/fr/team/)
 - Plusieurs domaines sous son toit : Maison Gilliard, Henri Valloton (bio), Domaines Chevaliers (Salquenen). — [gilliard.ch](https://gilliard.ch/fr/)
 - Adresse : Rue de Loèche 70, 1950 Sion. — [gilliard.ch](https://gilliard.ch/fr/)
-- Taille de l'équipe : 40 employés visibles sur LinkedIn (tranche affichée 51-200). Recrute un·e « Responsable marketing et vente B2C » à 100 %. — [linkedin.com](https://www.linkedin.com/company/maisongilliard/), [gilliard.ch/fr/a-propos-maison-gilliard](https://gilliard.ch/fr/a-propos-maison-gilliard/)
+- Taille de l'équipe : LinkedIn indique « 51-200 employés » mais ne montre que 40 profils liés (tous les employés n'ont pas de profil). Recrute un·e « Responsable marketing et vente B2C » à 100 %. — [linkedin.com](https://www.linkedin.com/company/maisongilliard/), [gilliard.ch/fr/a-propos-maison-gilliard](https://gilliard.ch/fr/a-propos-maison-gilliard/)
 - Repères : Dôle des Monts (1885 selon le site, 1886 selon Swiss Wine Valais), Fendant Les Murettes (1921), Porte de Novembre (1960), Clos de Cochetta racheté en 1958. Ambassadeur : le skieur Loïc Meillard depuis 2021. — [gilliard.ch/fr/a-propos-maison-gilliard](https://gilliard.ch/fr/a-propos-maison-gilliard/), [linkedin.com](https://www.linkedin.com/company/maisongilliard/)
 - **Hors cible prioritaire** (D-009 : d'abord les petites caves). Utile comme cave de référence et pour des projets sur mesure plus tard.
 
@@ -35,7 +35,7 @@ sources_maj: 2026-11-30
   - « Créer votre Dôle des Monts » : 40 CHF ; Speed-dating gourmand : 59 CHF.
   - Raclette dans les guérites : 79 CHF ; « Devenir un expert en vin » : 90 CHF ; Balade des saveurs : 99 CHF.
   - Activités à Salquenen (Domaines Chevaliers) : dès 25 CHF. Spa La Vigne : dès 205 CHF. Mariages : 5 lieux au choix.
-- **Événements :** Caves Ouvertes de l'Avent (4-5 décembre 2026), Coupe du monde de ski d'Adelboden (9 janvier 2027), Tavolata à la Fête des Vendanges, afterworks « Gilliarday ». — [gilliard.ch/fr/events-a-la-cave](https://gilliard.ch/fr/events-a-la-cave/), [linkedin.com](https://www.linkedin.com/company/maisongilliard/), [avis Google](https://www.google.com/maps/place/?q=place_id:ChIJQxEHmizcjkcRI6aw_-xWE4M)
+- **Événements :** Caves Ouvertes de l'Avent (4-5 décembre 2026), Coupe du monde de ski d'Adelboden (9 janvier 2027), Tavolata à la Fête des Vendanges, afterworks « Gilliarday ». — [gilliard.ch/fr/events-a-la-cave](https://gilliard.ch/fr/events-a-la-cave/), [linkedin.com](https://www.linkedin.com/company/maisongilliard/)
 - **Lieux d'accueil :** salle de séminaire, salle des Foudres, salle des Chais, carnotzet, terrasse du Clos du Mont (80 pers.), guérite du Clos de la Cochetta (45 pers.), 3 espaces aux Domaines Chevaliers, pop-up bar « Le QG ». — [gilliard.ch/fr/lieux-d-accueil](https://gilliard.ch/fr/lieux-d-accueil/)
 - **Clients entreprises (B2B) :** coffrets cadeaux pour le personnel et les clients, team-buildings, sorties d'entreprise. Restaurants, revendeurs, export : inconnu. — [linkedin.com](https://www.linkedin.com/company/maisongilliard/), [gilliard.ch](https://gilliard.ch/fr/)
 - **Hébergement :** non trouvé. Un soin de vinothérapie « La Vigne Swiss Wine Therapy » (155 à 495 CHF, Molignon) porte son nom ; lien juridique avec la maison inconnu. — [winalist.fr](https://www.winalist.fr/hosts/2365/la-vigne-swiss-wine-therapy-l-maison-gilliard)
@@ -45,10 +45,10 @@ sources_maj: 2026-11-30
 ## Présence en ligne
 - **Site :** [gilliard.ch](https://gilliard.ch/fr/), avec newsletter.
 - **Réseaux :** [Instagram](https://www.instagram.com/maisongilliard/) (abonnés : inconnu), [Facebook](https://www.facebook.com/maison.gilliard/) (inconnu), [LinkedIn](https://www.linkedin.com/company/maisongilliard/) (2 484 abonnés, publications régulières). Fréquence exacte : inconnu.
-- **Avis Google :** **4,8/5 sur 289 avis** (244 à 5 étoiles, 4 à 1 étoile), fiche revendiquée, 205 photos. Avis en français, allemand, italien et anglais. — [Google Maps](https://www.google.com/maps/place/?q=place_id:ChIJQxEHmizcjkcRI6aw_-xWE4M), relevé du 30.11.2026 via Treg (DataForSEO, AnyAPI)
+- **Avis Google :** **4,8/5 sur 289 avis** (5★ : 244, 4★ : 33, 3★ : 6, 2★ : 2, 1★ : 4), fiche revendiquée, 205 photos. Avis en français, allemand, italien et anglais. — [Google Maps](https://www.google.com/maps/place/?q=place_id:ChIJQxEHmizcjkcRI6aw_-xWE4M), relevé du 30.11.2026 via Treg (DataForSEO, AnyAPI)
   - Thèmes qui reviennent (40 derniers avis) : livraison du webshop rapide, surtout chez les clients alémaniques ; accueil chaleureux et dégustations bien expliquées ; la cave comme lieu de fête (mariages, afterworks).
   - Points faibles : emballage de coffret abîmé à la livraison, colis à retirer à la poste.
-  - Réponses : la cave répond à environ la moitié des avis, dans la langue du client.
+  - Réponses : sur les 40 derniers avis, la cave en a répondu à environ la moitié, dans la langue du client.
 - Winalist : 4,5/5 sur 1 avis (soin La Vigne).
 
 ## Besoins probables (hypothèses)
