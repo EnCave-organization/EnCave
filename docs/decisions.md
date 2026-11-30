@@ -1,0 +1,85 @@
+---
+type: registre
+maj: 2026-11-30
+---
+
+# Registre des décisions
+
+> On n'efface jamais une décision. Si elle change, on en ajoute une nouvelle
+> et on marque l'ancienne « Remplacée par D-xxx ».
+> Format : ID · date · décision · pourquoi · statut.
+
+## D-001 · 30.11.2026 · Repartir de zéro
+**Décision :** concept, positionnement, prix et produit sont repris de zéro. Rien de l'ancien EnCave (prix Pro/Domaine, marketplace, channel manager) n'est un acquis.
+**Pourquoi :** repenser le projet à partir des vrais besoins des caves.
+**Statut :** active
+
+## D-002 · 30.11.2026 · On garde la marque EnCave
+**Décision :** EnCave reste le nom de l'entreprise et du produit (domaine encave.ch).
+**Statut :** active
+
+## D-003 · 30.11.2026 · Vision et promesse
+**Décision :** « Permettre aux caves du Valais de vivre de leur vin en confiant leur bureau à des agents IA, et devenir la référence agentique du vin en Suisse romande. » Promesse : « Toi à la vigne, tes agents au bureau. »
+**Pourquoi :** les vignerons, surtout dans les petites caves, veulent être à la vigne ; le marketing et l'administratif sont ce qu'ils veulent déléguer (retours terrain de Sam).
+**Statut :** active
+
+## D-004 · 30.11.2026 · Roadmap par niveaux, sans dates
+**Décision :** pas de deadlines. La roadmap est une suite de niveaux d'objectifs, chacun = une compétence apprise + un résultat concret.
+**Pourquoi :** garder la passion et apprendre en profondeur.
+**Statut :** active
+
+## D-005 · 30.11.2026 · Construire pour apprendre, sur de vrais cas
+**Décision :** on peut construire avant d'avoir validé le marché, à condition que chaque chose construite serve à Sam ou à une vraie cave. Remplace l'idée « prouver avant de construire ».
+**Pourquoi :** l'apprentissage de l'IA et des systèmes d'agents est un objectif en soi.
+**Statut :** active
+
+## D-006 · 30.11.2026 · Commencer par l'équipe d'agents de l'entreprise
+**Décision :** on construit d'abord l'équipe d'agents d'EnCave. C'est elle qui créera le produit pour les caves et fera monter Sam en compétences.
+**Statut :** active
+
+## D-007 · 30.11.2026 · Architecture : un orchestrateur, des skills
+**Décision :** Sam = propriétaire ; Claude Code = chef de cave (orchestrateur). Par défaut, un seul agent avec des skills. Sous-agents seulement pour un contexte isolé. Découpage par contexte, pas par organigramme (pas d'« agent CEO / agent marketing »).
+**Pourquoi :** recommandation Anthropic ; un système multi-agents coûte 3 à 15 fois plus de tokens et perd de l'information entre agents.
+**Statut :** active
+
+## D-008 · 30.11.2026 · Deux familles d'agents
+**Décision :** A = les agents qui construisent EnCave (studio de dev, veille terroir, croissance, pilotage). B = les agents qui sont le produit (« bureau du vigneron »). On ne les mélange jamais.
+**Statut :** active
+
+## D-009 · 30.11.2026 · Cible prioritaire
+**Décision :** d'abord les petites caves (vigneron seul), ensuite les caves moyennes diversifiées (œnotourisme, chambres d'hôtes, événements), puis les grandes structures et les organisateurs (projets sur mesure, ateliers). Le vigneron ne touche jamais un logiciel.
+**Statut :** active
+
+## D-010 · 30.11.2026 · Outillage
+**Décision :** Claude Code, Obsidian (le coffre = le repo), Linear (gratuit), GitHub (privé), Treg. Vercel et Supabase quand il y aura du code à mettre en ligne. On construit seulement ce qui est notre métier ou ce qu'on veut apprendre. CRM v0 = une note Obsidian par cave. Instagram : un agent rédige, publication via Meta Business Suite.
+**Pourquoi :** un outil développé doit être entretenu ; le vrai CRM à construire est celui des caves pour leurs clients (produit), pas un outil interne.
+**Statut :** active
+
+## D-011 · 30.11.2026 · Objectif de revenu et double moteur
+**Décision :** 10 à 20k CHF par mois, sans levée ni employés. Deux sources : le service aux caves, et la vente de la compétence de Sam (ateliers, projets d'agents).
+**Pourquoi :** ne pas dépendre uniquement d'un secteur en crise ; la compétence se vend en Suisse romande (ateliers PME 800–2 900 CHF, agents sur mesure dès ~2 850 CHF — sources 2026).
+**Statut :** active
+
+## D-012 · 30.11.2026 · Les agents tranchent
+**Décision :** les agents décident de tout (technique, architecture, code, organisation) sans poser de question à Sam, et notent chaque décision importante ici avec « Décidé par : agent ». Sam tranche seulement : la vision et les garde-fous, toute dépense de plus de 10 $ (par tâche cumulée ou abonnement récurrent), et toute action externe en son nom (message à une cave, publication, signature).
+**Pourquoi :** Sam veut garder la vision et apprendre en relisant et en challengeant, pas être interrompu par des questions techniques. La règle des actions externes est ajoutée par prudence : elles engagent sa réputation et ne se rattrapent pas.
+**Décidé par :** Sam
+**Statut :** active
+
+## D-013 · 30.11.2026 · Nouveau dossier encave-hq, la V3 archivée
+**Décision :** le socle vit dans `Documents\encave-hq` et sur le repo privé `SamEncave/encave-hq`. L'ancien repo `Documents\encave\EnCave` (V3) n'est pas touché : il sert d'archive.
+**Pourquoi :** D-001 (on repart de zéro) ; mélanger avec la V3 aurait réintroduit l'ancien code et les anciennes specs. Alternative écartée : réutiliser le repo `EnCave` existant.
+**Décidé par :** agent
+**Statut :** Remplacée par D-015
+
+## D-014 · 30.11.2026 · Socle aligné sur les pratiques de fin 2026
+**Décision :** (1) Claude Code s'utilise depuis l'app desktop (onglet Code, sessions en parallèle, pilotage depuis le téléphone), jamais le terminal pour Sam. (2) Les règles détaillées passent dans `.claude/rules/` (autonomie toujours chargée ; écriture des notes chargée seulement pour `docs/` et `caves/`), le CLAUDE.md reste court. (3) L'état du projet vit dans `docs/`, pas dans la mémoire automatique de Claude. (4) On ne régénère jamais un fichier entier : modification ciblée ou ajout, relecture avant écriture, git comme filet. (5) Mode de permission Auto + règles `deny` sur les secrets (`.env`, `secrets/`).
+**Pourquoi :** recherche Treg sur les pratiques de nov.-déc. 2026 (docs officielles Claude Code, retours de fondateurs solo). Écarté : les « Claude Projects » de Claude Code, en bêta réservée aux plans Team et Enterprise ; le repo reste le point central.
+**Décidé par :** agent
+**Statut :** Partiellement remplacée par D-015 (points 1 et 5, et l'écart des Claude Projects). Les points 2, 3 et 4 restent actifs.
+
+## D-015 · 30.11.2026 · Tout dans GitHub et le cloud, piloté depuis le téléphone
+**Décision :** le repo privé `Samoulou/encave-hq` est la seule source de vérité. Sam travaille depuis son téléphone (ou l'app desktop) avec Claude Code web, dans le Claude Project « EnCave » : aucun environnement local, aucune installation sur le PC. Chaque tâche = un thread cloud = une branche = une PR, que Sam relit dans GitHub ou dans Claude. Les outils externes (Treg, Linear) passent par les connecteurs du compte Claude. Obsidian devient optionnel : lecture sur PC via un clone, plus tard. Les anciens repos V3 (`Samoulou/encave-app`, `Samoulou/encave-assistant`, `Documents\encave\EnCave`) restent des archives.
+**Pourquoi :** Sam a accès à la bêta des Claude Projects et veut piloter depuis son téléphone. Le repo est sous `Samoulou` parce que c'est le compte GitHub relié à Claude. Les permissions locales ne s'appliquent pas aux threads cloud, qui sont déjà isolés ; le fichier `.claude/settings.json` est gardé pour d'éventuelles sessions locales.
+**Décidé par :** Sam (cloud et téléphone) ; agent (nom et emplacement du repo)
+**Statut :** active

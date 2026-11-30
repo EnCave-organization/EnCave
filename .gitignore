@@ -1,0 +1,12 @@
+# Obsidian : on garde la config partagée, pas l'état local
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
