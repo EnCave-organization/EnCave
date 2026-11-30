@@ -46,6 +46,8 @@ Niveau 3 (« l'intelligence terroir ») : la carte et la segmentation des caves 
 11. **C11 — Cache.** Étant donné un dossier `--pages` sans `2-rives.html` et `telecharger` remplacée par une fonction qui renvoie le contenu de la fixture, alors après `main` le fichier `DOSSIER/2-rives.html` existe avec ce contenu ; un second `main` n'appelle plus `telecharger` pour cette cave.
 12. **C12 — Dépendances et `verifier.py`.** `scripts/recensement.py` n'importe que la bibliothèque standard ; il n'est jamais appelé avec accès réseau dans les tests ; `python3 scripts/verifier.py` reste vert (un `tests/test_recensement.py` existe).
 
+13. **C13 — Erreurs de page tolérées (retour du vérificateur).** Étant donné `telecharger` remplacée par une fonction qui lève `UnicodeDecodeError` (ou `http.client.IncompleteRead`, ou `ValueError`) pour `caroline-frey`, alors `main` termine avec le code 0 et la ligne `caroline-frey` garde les seuls champs de la liste (comme C10). Après un échec, la pause de 0,5 s s'applique aussi avant la requête suivante. Le code mort (`CHAMPS_PAGE` s'il n'est pas utilisé) est retiré.
+
 ## Hors périmètre
 - Segmentation, régions, carte, contrôles en CI du registre (spec 004).
 - Création de fiches `caves/*.md` ; modification de `caves.py`, `verifier.py` ou des fiches.
