@@ -15,6 +15,8 @@ jobs:
         run: python3 scripts/verifier.py
       - name: Index des caves à jour
         run: python3 scripts/caves.py --verifier
+      - name: Carte des caves à jour
+        run: python3 scripts/carte.py --verifier
       - name: Dépenses sous le seuil
         run: python3 scripts/depenses.py --verifier
       - name: Tests (studio de dev)
