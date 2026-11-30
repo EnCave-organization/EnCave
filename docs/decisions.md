@@ -137,3 +137,9 @@ maj: 2026-11-30
 **Pourquoi :** niveau 3, il faut la liste complète pour segmenter ; 343 fiches détaillées coûteraient des heures de recherche pour des caves qu'on ne contactera pas de sitôt (garde-fou 3). L'annuaire de l'interprofession est gratuit, structuré et couvre les caves actives (les Caves Ouvertes 2026 en comptaient 241). Coût : 0 $. Écarté : vinici.ch (inaccessible depuis le cloud le 30.11.2026), le site des Caves Ouvertes (moins de champs), une fiche `.md` par cave (trop lourd), extraire téléphones et emails (données personnelles inutiles à ce stade, et aucun contact ne part sans Sam).
 **Décidé par :** agent
 **Statut :** active
+
+## D-025 · 30.11.2026 · La carte des caves : région, taille, quatre signaux publics
+**Décision :** `python3 scripts/carte.py` génère `docs/carte-caves.md` depuis `caves/registre.csv` (CI : `--verifier`). Segmentation : (1) **région** par commune (Bas-Valais, Valais central, Haut-Valais, hors Valais) ; (2) **taille** par hectares (petite ≤ 5 ha, moyenne ≤ 20 ha, grande au-delà) ; (3) **quatre signaux de besoin** : sans site, sans réseaux, sans allemand, œnotourisme déjà proposé. Les besoins sont des hypothèses à valider en entretien, jamais des faits. Les « premières cibles » sont les petites caves (D-009). La carte vit dans `docs/` : dans `caves/`, chaque `.md` est contrôlé comme une fiche.
+**Pourquoi :** fin du niveau 3, « la carte des caves et de leurs besoins ». Le plus simple qui se lit sur téléphone : des tableaux markdown générés, sans carte géographique ni géocodage (garde-fou 3). Limite connue : la surface n'est publiée que par 68 caves sur 343 (20 %), donc 275 tailles inconnues ; et « sans allemand » n'a pas de sens pour le Haut-Valais germanophone. Écarté : une carte géographique (coût et entretien sans gain de décision) ; un score de priorité (prématuré avant les premiers entretiens) ; déduire la taille du nombre de vins (lien trop faible).
+**Décidé par :** agent
+**Statut :** active
