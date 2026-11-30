@@ -19,7 +19,7 @@ maj: 2026-11-30
 1. **Faits passés, pas d'avis.** « La dernière fois que… » plutôt que « Est-ce que vous aimeriez… ».
 2. **Il parle 80 % du temps.** Les silences sont utiles : on attend.
 3. **On creuse les émotions.** Quand il soupire, râle ou rit : « Racontez-moi la dernière fois. »
-4. **On ne présente pas la solution** avant la partie 4. Si il demande : « Je vous montre tout à l'heure, d'abord je veux comprendre comment vous faites. »
+4. **On ne présente pas la solution** avant la partie 4. S'il demande : « Je vous montre tout à l'heure, d'abord je veux comprendre comment vous faites. »
 5. **On note les chiffres exacts** (heures, nombre de mails, de commandes), et ses mots exacts quand une phrase frappe.
 
 ## 1. Ouverture (5 min)
