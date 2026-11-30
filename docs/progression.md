@@ -27,7 +27,8 @@ maj: 2026-11-30
 - [x] **Niveau 3 :** recensement des 343 caves (spec 003, PR #6), carte segmentée (spec 004, PR #7), fiches de 4 premières cibles (Fully, Riddes).
 - [x] **Niveau 4, préparer les entretiens :** guide d'une page (`docs/entretiens/guide.md`), modèle de compte-rendu, skill `/compte-rendu-entretien`, plan du niveau (`docs/niveau-4.md`), proposition de 4 caves et brouillons (`docs/entretiens/premieres-caves.md`) (30.11.2026, D-026).
 - [ ] **Niveau 4, après chaque entretien :** `/compte-rendu-entretien` avec les notes de Sam ; après le premier, ajuster le guide si une question tombe à plat.
-- [ ] Ficher les autres premières cibles du Bas-Valais (`/fiche-cave`, environ 0,002 $ par cave pour la note Google), puis les caves de Fully de taille inconnue (H-08).
+- [x] Ficher 4 autres premières cibles du Bas-Valais, caves de réserve pour les entretiens : Abbet-vins (Martigny), Beltrami & Fils (Vionnaz), Cave du Vieux Chêne (Charrat), Domaine Passaquay (Monthey) (30.11.2026).
+- [ ] Compléter ces 4 fiches : avis Google de 3 d'entre elles (appels Treg refusés par le contrôle d'autorisations du thread), sites abbet-vins.com et cavebeltrami.ch injoignables depuis le cloud. Puis les caves de Fully de taille inconnue (H-08).
 - [ ] Recensement : relancer `python3 scripts/recensement.py --pages <cache>` deux fois par an ; l'annuaire peut être en retard (la Cave des Ponts a un site que l'annuaire ne montre pas, et 6,5 ha au lieu de 3).
 - [ ] Plus tard (D-018) : sortir le studio dans un plugin Claude Code, réutilisable sur le repo produit.
 
@@ -54,6 +55,8 @@ maj: 2026-11-30
 - Guide d'entretien d'une page (`docs/entretiens/guide.md`) : temps au bureau (H-01), 7 cartes à classer deux fois (H-02), démonstration et proposition d'essai en fin d'entretien (H-03), premier signal de prix (H-04).
 - Modèle de compte-rendu et skill `/compte-rendu-entretien` : les notes de Sam deviennent compte-rendu, fiche et hypothèses à jour.
 - Proposition de 4 caves avec brouillons de contact, rien envoyé (`docs/entretiens/premieres-caves.md`).
+- 4 fiches de réserve (Abbet-vins, Beltrami & Fils, Vieux Chêne, Passaquay), recherchées en parallèle par 4 sous-agents. Treg : 0,002 $ ; 3 appels refusés par le contrôle d'autorisations du thread, donc 3 notes Google `inconnu`.
+- Appris : le Domaine Passaquay a 1,5 ha (site) contre 4 ha dans l'annuaire, 2e cas d'annuaire en retard (H-08).
 - Bloque : tout le reste du niveau 4 attend que Sam contacte une cave.
 
 ### 30.11.2026 — Niveau 3, la carte des caves (thread « Lancer le niveau 3 : carte des caves », nuit en autonomie)

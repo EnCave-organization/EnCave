@@ -11,3 +11,4 @@ maj: 2026-11-30
 |---|---|---|---|---|---|
 | 30.11.2026 | Fiche Maison Gilliard | Treg (google.serp.maps + google.maps.reviews) | 2 | 0,003 | |
 | 30.11.2026 | Niveau 3 : avis Google de 4 fiches (Fully, Riddes) | Treg (google.serp.maps) | 4 | 0,008 | |
+| 30.11.2026 | Niveau 4 : avis Google de 4 fiches de réserve (Bas-Valais) | Treg (google.serp.maps) | 1 | 0,002 | |
