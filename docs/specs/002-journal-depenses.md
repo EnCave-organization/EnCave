@@ -1,7 +1,7 @@
 ---
 type: spec
 numero: 002
-statut: en-cours
+statut: livree
 demande_par: agent
 maj: 2026-11-30
 ---

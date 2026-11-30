@@ -1,6 +1,6 @@
 ---
 type: progression
-niveau_actuel: 2
+niveau_actuel: 3
 maj: 2026-11-30
 ---
 
@@ -10,18 +10,21 @@ maj: 2026-11-30
 
 ## Où on en est
 **Niveau 1 — Le socle : terminé le 30.11.2026** (test de fin réussi).
-**Niveau 2 — Le studio de dev**, à démarrer.
+**Niveau 2 — Le studio de dev : terminé le 30.11.2026** (test de fin réussi : la spec 001 est allée de la demande à `main` sans que Sam code, puis la spec 002 a refait le chemin). Mode d'emploi : `docs/studio.md`, skill `/studio`.
+**Niveau 3 — L'intelligence terroir**, à démarrer.
 
 ## Prochaines actions
 **Sam (étapes précises dans la conversation de cadrage)**
 - [x] Créer le Claude Project « EnCave » dans Claude Code, y ajouter le repo `Samoulou/EnCave`, coller les instructions de `docs/instructions-projet.md`. (fait : les threads tournent)
-- [ ] Linear : le connecteur est branché, mais les outils de tickets (lister, créer) n'étaient pas disponibles dans le thread du 30.11. À revérifier au prochain thread ; rien à faire pour Sam tant que ce n'est pas confirmé.
+- [ ] Linear : le connecteur est branché, mais les outils de tickets (lister, créer) manquaient encore dans le thread du niveau 2 (30.11, 2e constat). Rien à faire pour Sam tant qu'un thread n'a pas confirmé la cause.
 
 **Agents (dans le Project)**
 - [x] Premier thread : tester `/fiche-cave` sur la Cave Gilliard (Sion), ouvrir la PR, merger. → [[maison-gilliard-sion]]
 - [x] Tester `/decision` (D-017) et `/fin-de-session` dans un thread.
 - [x] **Test de fin de niveau :** agent à contexte vierge → « Où on en est ? » → réponse juste sans rien réexpliquer (30.11.2026).
-- [ ] **Niveau 2 :** cadrer le studio de dev (planner, builder, évaluateur, hooks TDD) sur un premier vrai cas utile à Sam ou à une cave.
+- [x] **Niveau 2 :** studio de dev (planificateur, codeur, vérificateur, hooks « tests d'abord ») livré, avec deux vrais cas : index des caves généré (spec 001, PR #4) et journal des dépenses contrôlé en CI (spec 002).
+- [ ] **Niveau 3 :** cadrer « l'intelligence terroir » : liste des caves du Valais (sources : Caves Ouvertes, Swiss Wine Valais, vinici.ch), segmentation, puis `/fiche-cave` en série avec l'agent `treg` (≈ 0,003 $ par cave) ; `caves/caves.csv` est la base de la carte.
+- [ ] Plus tard (D-018) : sortir le studio dans un plugin Claude Code, réutilisable sur le repo produit.
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
@@ -39,6 +42,13 @@ maj: 2026-11-30
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 30.11.2026 — Niveau 2, le studio de dev (thread « Lancer le niveau 2 : studio de dev », nuit en autonomie)
+- Studio livré : agents `planificateur`, `codeur`, `verificateur` (`.claude/agents/`), hooks « tests d'abord » testés (`.claude/hooks/`), skill `/studio`, mode d'emploi `docs/studio.md` (D-020).
+- Appris : dans les threads cloud, les hooks de `.claude/settings.json` ne se chargent pas. Le codeur est donc lancé par `scripts/studio.py` avec les hooks passés explicitement ; essai réel : le hook refuse un script sans test (D-021). Filet en CI : chaque script doit avoir son test.
+- Cas 1 (spec 001) : l'index `caves/README.md` se génère depuis les fiches, export `caves/caves.csv` pour le niveau 3 (D-022). Le vérificateur a bloqué une fois (décisions manquantes), corrigé, PR #4 mergée.
+- Cas 2 (spec 002) : journal `docs/depenses.md` et contrôle en CI du seuil de 10 $ par tâche ; agent `treg` qui chiffre, plafonne et note chaque appel (D-023).
+- Repère : solde Treg prépayé de 0,69 $ le 30.11.2026, soit environ 200 fiches caves à 0,003 $.
 
 ### 30.11.2026 — Fin du niveau 1 (thread « Terminer le niveau 1 : Cave Gilliard »)
 - Fiche [[maison-gilliard-sion]] : grande structure (64 à 75 ha, webshop, œnotourisme packagé), hors cible prioritaire, gardée comme cave étalon.

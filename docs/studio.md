@@ -55,7 +55,7 @@ Le shell du codeur est limité à lancer les tests et à lire git : il écrit le
 - **Pour le produit (niveau 4)** : un déploiement réel (Vercel prévu par D-010), à brancher sur la même chaîne le moment venu.
 
 ## Le niveau 2 est terminé quand…
-Une fonctionnalité va de la spec à `main` sans que Sam code. Preuve : la spec 001 (index des caves généré) a suivi toute la chaîne le 30.11.2026, voir [[progression]].
+Une fonctionnalité va de la spec à `main` sans que Sam code. Preuve : la spec 001 (index des caves généré, PR #4) puis la spec 002 (journal des dépenses) ont suivi toute la chaîne le 30.11.2026, voir [[progression]].
 
 ## Ce que ça apprend (et qui se vendra)
 - Encadrer un agent de code avec des hooks déterministes plutôt qu'avec des consignes.
