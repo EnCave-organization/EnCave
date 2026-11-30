@@ -12,7 +12,7 @@ maj: 2026-11-30
 **Niveau 1 — Le socle : terminé le 30.11.2026** (test de fin réussi).
 **Niveau 2 — Le studio de dev : terminé le 30.11.2026** (test de fin réussi : la spec 001 est allée de la demande à `main` sans que Sam code, puis la spec 002 a refait le chemin). Mode d'emploi : `docs/studio.md`, skill `/studio`.
 **Niveau 3 — L'intelligence terroir : terminé le 30.11.2026** (carte v1). Les 343 caves de l'annuaire Swiss Wine Valais sont dans `caves/registre.csv` ; la carte segmentée et les 37 premières cibles sont dans [[carte-caves]] (`docs/carte-caves.md`) ; 4 caves prioritaires ont leur fiche. Les besoins restent des hypothèses tant qu'aucun entretien n'est fait.
-**Niveau 4 — Le premier agent pour une cave**, à démarrer : il faut d'abord une vraie cave qui accepte un entretien (action de Sam).
+**Niveau 4 — Le premier agent pour une cave : préparé le 30.11.2026, en attente de Sam.** Plan en 4 étapes dans [[niveau-4]] (`docs/niveau-4.md`) : entretiens, essai à la main de deux semaines, agent v0, usage chaque semaine. Guide d'entretien, proposition de 4 caves et brouillons de contact prêts dans `docs/entretiens/`. Prochaine étape : Sam choisit et contacte les caves.
 
 ## Prochaines actions
 **Sam (étapes précises dans la conversation de cadrage)**
@@ -25,14 +25,15 @@ maj: 2026-11-30
 - [x] **Test de fin de niveau :** agent à contexte vierge → « Où on en est ? » → réponse juste sans rien réexpliquer (30.11.2026).
 - [x] **Niveau 2 :** studio de dev (planificateur, codeur, vérificateur, hooks « tests d'abord ») livré, avec deux vrais cas : index des caves généré (spec 001, PR #4) et journal des dépenses contrôlé en CI (spec 002).
 - [x] **Niveau 3 :** recensement des 343 caves (spec 003, PR #6), carte segmentée (spec 004, PR #7), fiches de 4 premières cibles (Fully, Riddes).
-- [ ] **Niveau 4, préparer les entretiens :** guide d'entretien d'une page pour tester H-01 à H-03 (temps au bureau, tâches détestées, téléphone), prêt à l'emploi pour Sam.
+- [x] **Niveau 4, préparer les entretiens :** guide d'une page (`docs/entretiens/guide.md`), modèle de compte-rendu, skill `/compte-rendu-entretien`, plan du niveau (`docs/niveau-4.md`), proposition de 4 caves et brouillons (`docs/entretiens/premieres-caves.md`) (30.11.2026, D-026).
+- [ ] **Niveau 4, après chaque entretien :** `/compte-rendu-entretien` avec les notes de Sam ; après le premier, ajuster le guide si une question tombe à plat.
 - [ ] Ficher les autres premières cibles du Bas-Valais (`/fiche-cave`, environ 0,002 $ par cave pour la note Google), puis les caves de Fully de taille inconnue (H-08).
 - [ ] Recensement : relancer `python3 scripts/recensement.py --pages <cache>` deux fois par an ; l'annuaire peut être en retard (la Cave des Ponts a un site que l'annuaire ne montre pas, et 6,5 ha au lieu de 3).
 - [ ] Plus tard (D-018) : sortir le studio dans un plugin Claude Code, réutilisable sur le repo produit.
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Quelles caves contacter en premier pour un entretien ?** C'est une action en ton nom, donc ta décision. Proposition : les 3 caves de Fully déjà fichées (Taramarcaz, Jean Maret, La Cigale), puis la Cave des Ponts (Riddes). Fiches dans `caves/`.
+- **Quelles caves contacter en premier pour un entretien ?** C'est une action en ton nom, donc ta décision. Proposition, dans l'ordre : Jean Maret, Taramarcaz, Cave des Ponts (passer à ses caves ouvertes le 12 ou le 19 décembre), La Cigale en janvier. Brouillons prêts à copier, rien n'a été envoyé : `docs/entretiens/premieres-caves.md`. Avant le premier rendez-vous, lis le guide : `docs/entretiens/guide.md` (5 minutes).
 - **Solde Treg : 0,68 $** (environ 300 notes Google). Rien à faire avant le prochain gros lot ; un rechargement est une dépense, donc ta décision.
 
 ## La roadmap (sans dates)
@@ -47,6 +48,13 @@ maj: 2026-11-30
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 30.11.2026 — Niveau 4, préparer les entretiens (thread « Lancer le niveau 4 : guide d'entretien », nuit en autonomie)
+- Plan du niveau 4 en 4 étapes (`docs/niveau-4.md`) : entretiens, essai à la main de deux semaines, agent v0, usage chaque semaine (D-026).
+- Guide d'entretien d'une page (`docs/entretiens/guide.md`) : temps au bureau (H-01), 7 cartes à classer deux fois (H-02), démonstration et proposition d'essai en fin d'entretien (H-03), premier signal de prix (H-04).
+- Modèle de compte-rendu et skill `/compte-rendu-entretien` : les notes de Sam deviennent compte-rendu, fiche et hypothèses à jour.
+- Proposition de 4 caves avec brouillons de contact, rien envoyé (`docs/entretiens/premieres-caves.md`).
+- Bloque : tout le reste du niveau 4 attend que Sam contacte une cave.
 
 ### 30.11.2026 — Niveau 3, la carte des caves (thread « Lancer le niveau 3 : carte des caves », nuit en autonomie)
 - Source trouvée : l'annuaire de Swiss Wine Valais (343 caves, gratuit). vinici.ch est inaccessible depuis le cloud.
