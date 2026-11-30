@@ -7,6 +7,7 @@ Le registre ne contient ni téléphone ni email (on ne les extrait pas).
 import argparse
 import csv
 import html as htmllib
+import http.client
 import re
 import sys
 import time
@@ -19,8 +20,6 @@ BASE = "https://swisswinevalais.ch"
 URL_LISTE = BASE + "/deguster/caves/"
 COLONNES = ["slug", "nom", "commune", "hectares", "nb_vins", "oenotourisme", "certifications",
             "associations", "capacite", "langues", "site", "facebook", "instagram", "source", "releve"]
-CHAMPS_PAGE = ["hectares", "oenotourisme", "certifications", "associations", "capacite",
-               "langues", "site", "facebook", "instagram"]
 PAUSE = 0.5  # secondes entre deux requêtes
 
 
@@ -142,10 +141,12 @@ def _obtenir(url, fichier):
     """Lit le fichier en cache s'il existe, sinon télécharge (et met en cache si un dossier est donné)."""
     if fichier is not None and fichier.exists():
         return fichier.read_text(encoding="utf-8")
-    contenu = telecharger(url)
+    try:
+        contenu = telecharger(url)
+    finally:
+        time.sleep(PAUSE)  # la pause vaut aussi après un échec
     if fichier is not None:
         fichier.write_text(contenu, encoding="utf-8")
-    time.sleep(PAUSE)
     return contenu
 
 
@@ -166,7 +167,7 @@ def main(argv=None, racine=RACINE):
         try:
             fichier = dossier / f"{slug}.html" if dossier else None
             cave.update(lire_page_cave(_obtenir(f"{URL_LISTE}{slug}/", fichier)))
-        except OSError as erreur:
+        except (OSError, ValueError, http.client.HTTPException) as erreur:  # ValueError couvre UnicodeDecodeError
             print(f"Page non téléchargée pour {slug} : {erreur}", file=sys.stderr)
         lignes.append(cave)
 

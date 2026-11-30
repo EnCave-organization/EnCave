@@ -190,6 +190,51 @@ class TestMain(Cas):
         self.assertEqual(len(appels), 1)
 
 
+class TestErreursTolerees(Cas):
+    def test_c13_erreurs_de_page_tolerees(self):
+        import http.client
+        erreurs = [UnicodeDecodeError("utf-8", b"\xff", 0, 1, "octet invalide"),
+                   http.client.IncompleteRead(b"abc"),
+                   ValueError("page illisible")]
+        for erreur in erreurs:
+            with self.subTest(erreur=type(erreur).__name__):
+                (self.pages / "caroline-frey.html").unlink(missing_ok=True)
+                self.copier(["liste", "2-rives", "balcon-de-la-lienne"])
+
+                def echoue(url, erreur=erreur):
+                    raise erreur
+                recensement.telecharger = echoue
+                code, _, stderr = self.lancer()
+                self.assertFalse(code)
+                self.assertIn("caroline-frey", stderr)
+                rows = self.registre()
+                self.assertEqual(len(rows), 3)
+                r = rows[2]
+                self.assertEqual((r["nom"], r["commune"], r["nb_vins"]),
+                                 ("Domaine Caroline Frey", "Fully", "9"))
+                for champ in ("hectares", "oenotourisme", "certifications", "associations",
+                              "capacite", "langues", "site", "facebook", "instagram"):
+                    self.assertEqual(r[champ], "")
+
+    def test_c13_pause_aussi_apres_un_echec(self):
+        self.copier(["liste"])
+        pauses = []
+        ancien_sleep, ancienne_pause = recensement.time.sleep, recensement.PAUSE
+        recensement.time.sleep = pauses.append
+        recensement.PAUSE = 0.5
+        self.addCleanup(setattr, recensement.time, "sleep", ancien_sleep)
+        self.addCleanup(setattr, recensement, "PAUSE", ancienne_pause)
+
+        def echoue(url):
+            raise OSError("réseau coupé")
+        recensement.telecharger = echoue
+        self.lancer()
+        self.assertEqual(pauses, [0.5, 0.5, 0.5])
+
+    def test_c13_pas_de_code_mort(self):
+        self.assertFalse(hasattr(recensement, "CHAMPS_PAGE"))
+
+
 class TestDependances(Cas):
     def test_c12_bibliotheque_standard_seulement(self):
         import ast
