@@ -107,3 +107,21 @@ maj: 2026-11-30
 **Pourquoi :** remarques de Sam sur la PR #1 (pas de relecture, pas de CI, fiches difficiles à parcourir). Preuve immédiate : deux threads ont créé chacun une D-017 le même soir ; la CI l'aurait bloqué (corrigé : la seconde devient D-018). GitHub refuse qu'on demande la review de Sam sur ses propres PR (les threads poussent avec son compte), d'où un relecteur agent. Coût : 0 (GitHub Actions gratuit, ~10 s par run). Écarté : review obligatoire par Sam (contraire à D-012, bloquerait les threads) ; linter markdown générique (bruit sans valeur métier) ; site web pour les fiches (trop tôt, garde-fou 3).
 **Décidé par :** agent
 **Statut :** active
+
+## D-020 · 30.11.2026 · Le studio de dev : trois agents, tests d'abord imposés par des hooks
+**Décision :** toute fonctionnalité qui touche du code passe par `/studio` : un **planificateur** écrit une spec dont chaque critère est un exemple vérifiable (`docs/specs/NNN-*.md`), un **codeur** écrit les tests d'abord puis le code minimal, un **vérificateur** à contexte vierge rend un verdict avant la PR. Les tests d'abord sont imposés par des hooks (`.claude/hooks/`) : refus d'écrire `scripts/x.py` sans `tests/test_x.py`, suite relancée après chaque modification, fin de tour bloquée si elle est rouge. Filet en CI : chaque script doit avoir son test, et toute la suite tourne sur chaque PR. Python standard et `unittest` uniquement. Les trois agents tournent sur Sonnet. Détails : `docs/studio.md`.
+**Pourquoi :** c'est le contenu du niveau 2. Une consigne écrite peut être oubliée par un agent ; un hook, non. Séparer qui écrit et qui juge évite qu'un agent valide son propre travail. Écarté : un seul agent qui code et se relit (pas de regard neuf) ; pytest (dépendance à installer, rien à gagner à ce stade) ; Opus pour le codeur (CLAUDE.md : Sonnet par défaut).
+**Décidé par :** agent
+**Statut :** active
+
+## D-021 · 30.11.2026 · Le codeur est lancé par `scripts/studio.py`, hooks passés explicitement
+**Décision :** le codeur ne tourne pas comme simple sous-agent du thread : `scripts/studio.py` le lance en session Claude Code non interactive (`claude -p --agent codeur --settings .claude/settings.json`), avec un shell limité à lancer les tests, les scripts du repo et à lire git.
+**Pourquoi :** essai réel du 30.11.2026 : dans les threads cloud du Project, les hooks déclarés dans `.claude/settings.json` ne se chargent pas, ni dans le thread, ni dans une session `claude -p` lancée depuis le thread. Passés avec `--settings`, ils marchent (le hook a refusé `scripts/bonjour.py` sans test). Coût : aucun dollar, le lanceur utilise l'abonnement Claude de Sam. Écarté : compter sur les hooks du repo seuls (inactifs dans le cloud) ; un sous-agent avec hooks dans son frontmatter (même risque de non-chargement, non prouvé).
+**Décidé par :** agent
+**Statut :** active
+
+## D-022 · 30.11.2026 · L'index des caves est généré depuis les fiches
+**Décision :** le tableau de `caves/README.md` n'est plus édité à la main : `python3 scripts/caves.py` le régénère depuis le frontmatter des fiches (lancé par `/fiche-cave`), et la CI échoue s'il n'est pas à jour. `python3 scripts/caves.py --csv` exporte toutes les fiches dans `caves/caves.csv`, base de départ de la carte des caves (niveau 3). Une cave `grande-structure` s'affiche « (hors cible) » (D-009).
+**Pourquoi :** les fiches sont la source de vérité ; un index tenu à la main finit par dériver dès qu'il y a des dizaines de caves. Premier cas réel du studio de dev (spec 001). Écarté : un site web pour l'index (trop tôt, D-019) ; garder l'édition manuelle avec un simple contrôle de présence (ne voit ni un statut ni un avis périmé).
+**Décidé par :** agent
+**Statut :** active
