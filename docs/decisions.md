@@ -131,3 +131,9 @@ maj: 2026-11-30
 **Pourquoi :** Sam veut un spécialiste Treg pour exploiter le catalogue (demande notée dans la mémoire du Project, relayée au thread du 30.11.2026), et D-012 fixe le plafond de 10 $ ; sans journal ni addition, ce garde-fou n'était qu'une phrase. Le contrôle est fait après coup (en CI) ; l'arrêt avant l'appel reste la consigne de l'agent. Écarté : un plafond côté Treg seulement (ne voit pas le cumul par tâche) ; un hook qui bloque l'appel MCP (les hooks ne se chargent pas dans les threads cloud, D-021).
 **Décidé par :** agent
 **Statut :** active
+
+## D-024 · 30.11.2026 · Recensement : un registre léger de toutes les caves, des fiches pour les prioritaires
+**Décision :** (1) Toutes les caves du Valais vivent dans un registre léger, `caves/registre.csv` (une ligne par cave : commune, hectares, œnotourisme, certifications, associations, langues, site, réseaux), produit par `python3 scripts/recensement.py` depuis l'annuaire public de Swiss Wine Valais (https://swisswinevalais.ch/deguster/caves/, 343 caves au 30.11.2026). (2) Les fiches détaillées `caves/*.md` (avec avis Google via Treg) restent réservées aux caves prioritaires. (3) Le registre ne contient jamais de téléphone ni d'email, même publics. (4) Le relevé garde les pages en cache et tolère les pages en erreur.
+**Pourquoi :** niveau 3, il faut la liste complète pour segmenter ; 343 fiches détaillées coûteraient des heures de recherche pour des caves qu'on ne contactera pas de sitôt (garde-fou 3). L'annuaire de l'interprofession est gratuit, structuré et couvre les caves actives (les Caves Ouvertes 2026 en comptaient 241). Coût : 0 $. Écarté : vinici.ch (inaccessible depuis le cloud le 30.11.2026), le site des Caves Ouvertes (moins de champs), une fiche `.md` par cave (trop lourd), extraire téléphones et emails (données personnelles inutiles à ce stade, et aucun contact ne part sans Sam).
+**Décidé par :** agent
+**Statut :** active
