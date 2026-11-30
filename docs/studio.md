@@ -48,7 +48,7 @@ claude -p "<consigne>" --agent codeur --settings .claude/settings.json \
   --model sonnet --permission-mode acceptEdits --allowedTools "<liste courte>"
 ```
 
-Le shell du codeur est limité à lancer les tests et à lire git : il écrit le code par Write/Edit, donc sous les hooks. Sur l'app desktop de Sam, les hooks du repo se chargent normalement ; le lanceur reste la voie standard pour avoir le même comportement partout. Voir D-021.
+Le shell du codeur est limité à lancer les tests et à lire git : il écrit le code par Write/Edit, donc sous les hooks. Dans une session locale (app desktop), les hooks du repo devraient se charger (non vérifié) ; le lanceur reste la voie standard pour avoir le même comportement partout. Voir D-021.
 
 ## Ce que « en ligne » veut dire
 - **Pour le QG (ce repo)** : la PR est mergée sur `main`, la CI y est verte, et les skills ou la CI utilisent la nouveauté.
