@@ -44,6 +44,7 @@ class TestCommande(unittest.TestCase):
         c = self.cmd()
         outils = c[c.index("--allowedTools") + 1]
         self.assertIn("Bash(python3 -m unittest:*)", outils)
+        self.assertIn("Bash(python3 scripts/*)", outils)  # forme « :* » refusée en essai réel (30.11.2026)
         self.assertNotIn("Bash(cat", outils)
         self.assertNotIn("Bash(git push", outils)
 

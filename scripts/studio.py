@@ -18,7 +18,7 @@ RACINE = Path(__file__).resolve().parent.parent
 # Le codeur écrit par Write/Edit (contrôlés par les hooks) ; le shell ne sert qu'à lancer les tests et à lire git.
 OUTILS = " ".join([
     "Read", "Glob", "Grep", "Write", "Edit",
-    "Bash(python3 -m unittest:*)", "Bash(python3 scripts/verifier.py)",
+    "Bash(python3 -m unittest:*)", "Bash(python3 scripts/*)",
     "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(ls:*)",
 ])
 
