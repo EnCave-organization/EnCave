@@ -146,7 +146,15 @@ class TestDepenses(unittest.TestCase):
                       "google.maps.reviews) | 2 | 0,003 | |", texte)
         code, sortie = lancer(RACINE)
         self.assertEqual(code, 0)
-        self.assertIn("Total général : 0,003 USD", sortie)
+        # Le total attendu est recalculé depuis le fichier : il évolue avec le journal.
+        lignes = [l for l in texte.splitlines() if l.startswith("|")]
+        debut = next(i for i, l in enumerate(lignes) if l.startswith("| Date"))
+        total = Decimal(0)
+        for l in lignes[debut + 2:]:
+            cellules = [c.strip() for c in l.strip("|").split("|")]
+            total += Decimal(cellules[4].replace(",", "."))
+        attendu = format(total.normalize(), "f").replace(".", ",")
+        self.assertIn(f"Total général : {attendu} USD", sortie)
         self.assertIn("- Fiche Maison Gilliard : 0,003 USD (2 appels)", sortie)
         self.assertEqual(lancer(RACINE, "--verifier")[0], 0)
 
