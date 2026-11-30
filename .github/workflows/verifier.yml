@@ -15,5 +15,7 @@ jobs:
         run: python3 scripts/verifier.py
       - name: Index des caves à jour
         run: python3 scripts/caves.py --verifier
+      - name: Dépenses sous le seuil
+        run: python3 scripts/depenses.py --verifier
       - name: Tests (studio de dev)
         run: python3 -m unittest discover -s tests -v

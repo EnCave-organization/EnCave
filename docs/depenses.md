@@ -1,0 +1,12 @@
+---
+type: registre
+maj: 2026-11-30
+---
+
+# Journal des dépenses
+
+> Une ligne par série d'appels payants, en ajout seulement. Au-delà de 10 $ cumulés pour une même tâche, il faut l'accord de Sam (D-012) : il l'écrit dans « Accord de Sam » (ex. « oui, PR #12 »). `python3 scripts/depenses.py` fait l'addition, la CI la contrôle.
+
+| Date | Tâche | Outil | Appels | Coût USD | Accord de Sam |
+|---|---|---|---|---|---|
+| 30.11.2026 | Fiche Maison Gilliard | Treg (google.serp.maps + google.maps.reviews) | 2 | 0,003 | |

@@ -125,3 +125,9 @@ maj: 2026-11-30
 **Pourquoi :** les fiches sont la source de vérité ; un index tenu à la main finit par dériver dès qu'il y a des dizaines de caves. Premier cas réel du studio de dev (spec 001). Écarté : un site web pour l'index (trop tôt, D-019) ; garder l'édition manuelle avec un simple contrôle de présence (ne voit ni un statut ni un avis périmé).
 **Décidé par :** agent
 **Statut :** active
+
+## D-023 · 30.11.2026 · Un agent spécialiste Treg, et le plafond de 10 $ contrôlé en CI
+**Décision :** (1) Les appels payants passent par l'agent `treg` (`.claude/agents/treg.md`) : gratuit d'abord, puis l'API la moins chère qui marche (prix et taux de succès mesuré via `catalog_get`), `max_cost_usd` sur chaque appel, arrêt et question à Sam avant de dépasser 10 $ cumulés sur une tâche. (2) Chaque série d'appels est notée dans `docs/depenses.md` (en ajout seulement). (3) `python3 scripts/depenses.py --verifier` tourne en CI : elle échoue si une tâche dépasse 10 $ sans que Sam ait rempli « Accord de Sam » sur une de ses lignes (spec 002).
+**Pourquoi :** Sam veut un spécialiste Treg pour exploiter le catalogue (demande notée dans la mémoire du Project, relayée au thread du 30.11.2026), et D-012 fixe le plafond de 10 $ ; sans journal ni addition, ce garde-fou n'était qu'une phrase. Le contrôle est fait après coup (en CI) ; l'arrêt avant l'appel reste la consigne de l'agent. Écarté : un plafond côté Treg seulement (ne voit pas le cumul par tâche) ; un hook qui bloque l'appel MCP (les hooks ne se chargent pas dans les threads cloud, D-021).
+**Décidé par :** agent
+**Statut :** active
