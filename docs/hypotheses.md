@@ -10,9 +10,9 @@ maj: 2026-11-30
 
 | ID | Hypothèse | Comment on la teste | Statut |
 |---|---|---|---|
-| H-01 | Le problème n°1 des petites caves est le temps passé au bureau (marketing, administratif). | Entretiens : « Combien d'heures par semaine au bureau ? Quelle tâche tu détestes le plus ? » | à tester |
-| H-02 | Vendre plus et garder ses clients compte plus pour une cave que gérer des réservations. | Entretiens : faire classer 7 tâches par temps passé et par envie de s'en débarrasser. | à tester |
-| H-03 | Un vigneron accepte de piloter ses agents depuis son téléphone (note vocale, validation en un clic), sans logiciel. | Test à la main avec 1 cave avant tout développement. | à tester |
+| H-01 | Le problème n°1 des petites caves est le temps passé au bureau (marketing, administratif). | Entretiens : « Combien d'heures par semaine au bureau ? Quelle tâche tu détestes le plus ? » Guide prêt : `docs/entretiens/guide.md`, partie 2 (30.11.2026). | à tester |
+| H-02 | Vendre plus et garder ses clients compte plus pour une cave que gérer des réservations. | Entretiens : faire classer 7 tâches par temps passé et par envie de s'en débarrasser. Les 7 cartes sont dans `docs/entretiens/guide.md`, partie 3 : confirmée pour une cave si commandes, fidélisation ou prospection passent avant les réservations dans le classement « à donner en premier ». | à tester |
+| H-03 | Un vigneron accepte de piloter ses agents depuis son téléphone (note vocale, validation en un clic), sans logiciel. | Test à la main avec 1 cave avant tout développement : proposé en fin d'entretien (guide, partie 4), protocole de deux semaines et mesures dans `docs/niveau-4.md`. | à tester |
 | H-04 | Une petite cave paie si elle voit le résultat en heures gagnées et en CHF de vin vendu. | Premier pilote payant. | à tester |
 | H-05 | Un atelier « IA pour vignerons » sert à la fois de revenu, d'entretiens et de prospection. | Organiser 1 atelier avec 10–15 caves. | à tester |
 | H-06 | Côté visiteurs, la demande en ligne est faible en Suisse romande et plus forte en Suisse alémanique : le contenu doit exister en allemand. | Volumes Google (DataForSEO, nov. 2026) : « dégustation vin valais » 70/mois, « weindegustation » 1 000/mois. Revoir après les premiers contenus. | en test |

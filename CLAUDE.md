@@ -37,6 +37,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `/fin-de-session` — met à jour progression, décisions, hypothèses, Linear, commit. **À lancer avant de fermer chaque session.**
 - `/decision` — enregistre une décision au registre.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
+- `/compte-rendu-entretien` — transforme les notes d'un entretien avec une cave en compte-rendu, met à jour la fiche et les hypothèses.
 - `/studio` — fait passer une fonctionnalité de code de la demande à `main` (planificateur, codeur sous hooks, vérificateur). **Obligatoire dès qu'on touche à `scripts/` ou `.claude/hooks/`.**
 
 ## Structure du repo
@@ -46,6 +47,7 @@ docs/                     mémoire du projet
 caves/                    fiches caves (CRM v0) ; caves/README.md = l'index
 scripts/                  verifier.py (contrôles), caves.py (index des caves), depenses.py (seuil de 10 $), studio.py (lance le codeur)
 tests/                    tests unittest ; la CI (.github/workflows/) lance scripts et tests sur chaque PR
+docs/entretiens/          guide d'entretien, premières caves, comptes-rendus (niveau 4 ; plan : docs/niveau-4.md)
 docs/specs/               specs du studio de dev (mode d'emploi : docs/studio.md)
 docs/depenses.md          journal des dépenses (Treg…), contrôlé en CI
 .claude/agents/           planificateur, codeur, verificateur, treg
