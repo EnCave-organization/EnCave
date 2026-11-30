@@ -95,3 +95,9 @@ maj: 2026-11-30
 **Pourquoi :** le nom officiel évite les doublons quand une même cave revient sous un autre nom (Maison Gilliard, Robert Gilliard SA, Domaines Maison Gilliard SA). La Cave Gilliard (64 à 75 ha, direction marketing, webshop) n'est pas une petite cave ; la jeter aurait perdu un bon point de comparaison. Écarté : refuser la fiche, ou garder le nom de la demande.
 **Décidé par :** agent
 **Statut :** active
+
+## D-017 · 30.11.2026 · Trois repos à terme : le QG, le produit, le studio en plugin
+**Décision :** `Samoulou/EnCave` reste le QG (mémoire, décisions, caves, contenu). Le produit « bureau du vigneron » aura son propre repo dès qu'il y aura du code à déployer (niveau 4). Le studio de dev (agents, hooks, skills de développement) naît dans le QG au niveau 2, puis devient un plugin Claude Code dans son propre repo, installable sur le produit et sur n'importe quel autre projet.
+**Pourquoi :** le produit traitera des données de caves et aura ses déploiements et ses tests : il doit être isolé des notes business. Le studio doit servir à plusieurs repos (produit, projets clients) : en plugin, il devient réutilisable et vendable (garde-fou 4). Écarté : un monorepo unique (mélange données business et produit) ; le studio copié dans chaque repo (dérive entre les copies).
+**Décidé par :** agent
+**Statut :** active
