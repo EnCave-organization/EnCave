@@ -1,7 +1,7 @@
 ---
 type: carte
 source: caves/registre.csv
-releve: 2026-12-02
+releve: 2026-11-30
 ---
 
 # Carte des caves du Valais
@@ -12,46 +12,46 @@ Fichier généré par `python3 scripts/carte.py` (ne pas éditer à la main). Le
 
 | Région | Caves | Petites | Moyennes | Grandes | Taille inconnue | Sans site | Sans réseaux | Sans allemand | Œnotourisme |
 |---|---|---|---|---|---|---|---|---|---|
-| Bas-Valais | 90 | 8 | 11 | 0 | 71 | 10 | 16 | 51 | 84 |
-| Valais central | 208 | 22 | 11 | 7 | 168 | 30 | 70 | 105 | 171 |
-| Haut-Valais | 66 | 7 | 0 | 1 | 58 | 4 | 17 | 5 | 60 |
+| Bas-Valais | 89 | 8 | 11 | 0 | 70 | 9 | 15 | 50 | 84 |
+| Valais central | 189 | 22 | 11 | 7 | 149 | 18 | 51 | 86 | 171 |
+| Haut-Valais | 61 | 7 | 0 | 1 | 53 | 2 | 12 | 0 | 60 |
 | Hors Valais | 4 | 0 | 1 | 0 | 3 | 0 | 1 | 4 | 4 |
-| **Total** | **368** | **37** | **23** | **8** | **300** | **44** | **104** | **165** | **319** |
+| **Total** | **343** | **37** | **23** | **8** | **275** | **29** | **79** | **140** | **319** |
 
 ## Communes
 
 | Commune | Région | Caves |
 |---|---|---|
 | Fully | Bas-Valais | 31 |
-| Salquenen | Haut-Valais | 29 |
-| Chamoson | Valais central | 26 |
-| Savièse | Valais central | 22 |
-| Sierre | Valais central | 20 |
-| Sion | Valais central | 20 |
-| Martigny | Bas-Valais | 15 |
+| Chamoson | Valais central | 24 |
+| Salquenen | Haut-Valais | 24 |
+| Sierre | Valais central | 18 |
+| Savièse | Valais central | 17 |
+| Sion | Valais central | 17 |
+| Martigny | Bas-Valais | 14 |
 | Saillon | Bas-Valais | 12 |
-| St-Pierre-de-Clages | Valais central | 12 |
 | Ayent | Valais central | 11 |
 | Flanthey | Valais central | 11 |
 | Leytron | Bas-Valais | 11 |
-| Vétroz | Valais central | 11 |
+| St-Pierre-de-Clages | Valais central | 11 |
 | Varen | Haut-Valais | 10 |
-| Conthey | Valais central | 9 |
-| Venthône | Valais central | 8 |
+| Vétroz | Valais central | 10 |
+| Conthey | Valais central | 8 |
+| Venthône | Valais central | 7 |
 | Charrat | Bas-Valais | 6 |
 | Corin | Valais central | 6 |
 | Miège | Valais central | 6 |
-| St-Léonard | Valais central | 6 |
 | Loèche-Souste | Haut-Valais | 5 |
 | Riddes | Bas-Valais | 5 |
-| Autres communes (43) | | 76 |
+| St-Léonard | Valais central | 5 |
+| Autres communes (43) | | 74 |
 
 ## Besoins probables (hypothèses)
 
-- sans site : 44 caves sur 368 (12 %) → présence en ligne de base
-- sans réseaux : 104 caves sur 368 (28 %) → réseaux sociaux
-- sans allemand : 165 caves sur 368 (45 %) → contenu et accueil en allemand
-- œnotourisme : 319 caves sur 368 (87 %) → réservations et suivi des visiteurs
+- sans site : 29 caves sur 343 (8 %) → présence en ligne de base
+- sans réseaux : 79 caves sur 343 (23 %) → réseaux sociaux
+- sans allemand : 140 caves sur 343 (41 %) → contenu et accueil en allemand
+- œnotourisme : 319 caves sur 343 (93 %) → réservations et suivi des visiteurs
 
 ## Premières cibles
 

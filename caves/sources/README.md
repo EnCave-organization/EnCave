@@ -55,4 +55,4 @@ Rapprochement : par domaine du site d'abord (186), puis par nom, chaque rapproch
 ## Effets ailleurs
 
 - Les fiches gardent leur `sources_maj` (date de la dernière recherche web) : le scan est daté dans sa propre ligne.
-- `docs/carte-caves.md` est régénérée (`python3 scripts/carte.py`) parce qu'elle se calcule sur le registre : 368 caves au lieu de 343. Les 25 nouvelles n'ont pas les colonnes de l'annuaire (langues, liens des réseaux) : la carte les compte « sans réseaux » et « sans allemand » à tort. Les colonnes `scan_instagram`, `scan_facebook` et `scan_allemand` donnent la vraie réponse.
+- `docs/carte-caves.md` n'est pas régénérée : elle devient un instantané du 30.11.2026 (343 caves de l'annuaire) avec le nettoyage du repo. Les 25 caves ajoutées n'ont pas les colonnes de l'annuaire (langues, liens des réseaux) : pour elles, lire `scan_instagram`, `scan_facebook` et `scan_allemand`.
