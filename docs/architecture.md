@@ -1,0 +1,175 @@
+---
+type: architecture
+decision: D-040
+maj: 2026-12-02
+---
+
+# Architecture de l'application EnCave
+
+> Décidée le 2.12.2026 par l'agent (D-040), à partir de [[produit/reference-encave]] (section 12).
+> Ce document dit **avec quoi** on construit et **pourquoi**. Le **quoi** reste dans la référence produit.
+
+## En une phrase
+
+**Une seule application web Next.js, hébergée sur Vercel à Francfort, avec une base Postgres à Francfort cloisonnée par cave.** Elle sert les trois usages : le vigneron sur son téléphone, le bureau sur ordinateur, le visiteur en français, allemand et anglais.
+
+Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût au lancement de la cave pilote : **environ 25 $ par mois**, dont 20 $ pour Vercel Pro (à trancher par Sam, voir plus bas).
+
+## Le schéma
+
+```
+ Vigneron (téléphone)   Bureau (ordinateur)   Visiteur (fr/de/en)
+   app installée          navigateur            page de réservation
+   (PWA)                                        ou module sur le site (L2)
+        \                    |                    /
+         \                   |                   /
+          ┌──────────────────────────────────────┐
+          │  Application Next.js (Vercel, fra1)  │
+          │  écrans + actions serveur + API      │
+          │  connecteurs (agenda, e-mail, IA…)   │
+          └──────────────────────────────────────┘
+             |            |              |
+     Postgres Neon    Fichiers       Services externes
+     (Francfort)      Vercel Blob    Brevo (e-mails), Claude (IA),
+     cloisonné        (Francfort)    Mistral (voix), Google/Outlook
+     par cave                        Agenda, plus tard WhatsApp,
+                                     Stripe, portails, boutiques
+```
+
+## Les briques et leur coût
+
+| Brique | Choix | Coût en développement | Coût en production (pilote) |
+|---|---|---|---|
+| Application (écrans et serveur) | Next.js, React, TypeScript | 0 $ | 0 $ |
+| Hébergement | Vercel, fonctions à Francfort (`fra1`) | 0 $ (Hobby) | **20 $ / mois (Pro)** |
+| Base de données | Postgres chez Neon, région Francfort, via Drizzle ORM | 0 $ (gratuit : 1 Go, 100 h de calcul) | 0 à 5 $ / mois |
+| Photos des offres | Vercel Blob, store à Francfort | 0 $ | moins de 1 $ / mois |
+| Connexion des utilisateurs | Better Auth, dans notre base | 0 $ | 0 $ |
+| E-mails | Brevo (entreprise française, données dans l'UE) | 0 $ (300 e-mails par jour) | 0 $ jusqu'à ~10 caves |
+| IA (traductions, plus tard l'assistant) | Claude, via le SDK IA de Vercel | moins de 1 $ | 1 à 5 $ / mois (L1) |
+| Dictée vocale (E1.8) | Mistral Voxtral (entreprise française) | moins de 0,10 $ | moins de 1 $ / mois |
+| Tâches planifiées | Vercel Cron | 0 $ | 0 $ |
+| Code, CI, relecture | GitHub (repo privé, Actions) | 0 $ | 0 $ |
+| Nom de domaine | `encave.ch` (à vérifier : déjà à Sam ?) | 0 $ | ~1 $ / mois |
+| **Total** | | **~1 $ / mois** | **~25 $ / mois** |
+
+À 20 caves, l'estimation monte à environ 50 à 70 $ par mois (Brevo payant, plus de calcul et d'IA), soit environ 45 à 60 CHF, pour 1 800 CHF de revenus au prix de test le plus bas (20 × 90 CHF). Ces montants sont des estimations de l'agent à partir des grilles publiques (sources en bas de page), à revoir avec les vrais volumes de la cave pilote.
+
+## Pourquoi ces choix
+
+### Une seule application pour tout le monde
+Le vigneron, le bureau et le visiteur lisent et écrivent les mêmes données, surtout le même compteur de places (« une seule vérité pour les places », section 9 de la référence). Une seule application, c'est un seul déploiement, une seule base et un seul jeu de tests : le plus simple pour un projet mené seul (garde-fou 3).
+
+- **Le vigneron** installe l'application sur l'écran d'accueil de son téléphone (PWA : une application web qui s'installe comme une application, sans App Store). Pas de 99 $ par an chez Apple, pas de validation de store. La liste du jour reste lisible avec peu de réseau grâce au cache du téléphone (E7).
+- **Le bureau** utilise la même application dans son navigateur, avec des écrans larges.
+- **Le visiteur** réserve sur une page hébergée (`encave.ch/<cave>`) ; en L2, le module collé sur le site de la cave ouvre cette même page dans une fenêtre.
+
+### Next.js et Vercel
+Next.js mêle écrans et serveur dans un même projet en TypeScript, et Vercel le déploie à chaque push, avec un aperçu par PR que Sam peut ouvrir sur son téléphone. Vercel est déjà relié au compte Claude (connecteur), et la référence le proposait. Les fonctions tournent à Francfort (`fra1`), à côté de la base.
+
+Écartés : une application mobile native (deux stores, deux codes, et le vigneron passera à WhatsApp en L3) ; un back-end séparé (deux déploiements pour rien à ce stade) ; Cloudflare (gratuit en usage commercial, mais plus de travail d'adaptation et pas de connecteur).
+
+### Postgres chez Neon, cloisonné par cave
+- **Postgres** parce que les réservations exigent des transactions sûres : deux visiteurs ne peuvent pas prendre la dernière place en même temps. Chaque réservation verrouille la ligne de son créneau le temps de compter les places (règle E2 « aucune double réservation, quel que soit le canal »).
+- **Neon** parce que son offre gratuite autorise l'usage commercial, ne met pas la base en pause après une semaine (contrairement à Supabase gratuit), et crée une copie de la base pour chaque aperçu de PR. Région Francfort (UE). Branché via l'intégration Vercel.
+- **Drizzle** pour écrire les tables en TypeScript et générer les migrations, versionnées dans le repo.
+
+**Multi-caves.** Une seule base, une colonne `cave_id` dans chaque table, et la sécurité au niveau des lignes de Postgres (RLS) : chaque requête déclare sa cave, et la base refuse de montrer les lignes d'une autre cave, même si le code se trompe. Des tests automatiques vérifient qu'une cave ne lit jamais les données d'une autre (section 12 de la référence). Écarté : une base par cave (lourd à migrer et à sauvegarder pour des centaines de caves).
+
+### Connexion sans mot de passe
+Better Auth, une bibliothèque libre qui garde comptes et sessions dans notre propre base, donc à Francfort. Le vigneron se connecte avec un **code reçu par e-mail** (pas de mot de passe à retenir), puis reste connecté sur son téléphone. Son module « organisation » donne directement les caves, les invitations et les rôles de la référence : propriétaire, bureau, accueil. Plus tard : clés d'accès (Face ID). Écartés : Clerk (données aux États-Unis, payant au-delà d'un seuil) ; Auth.js (pas de gestion d'organisations).
+
+### E-mails au nom de la cave
+Brevo, entreprise française avec données dans l'UE, gratuit jusqu'à 300 e-mails par jour. Les e-mails partent de `reservations@encave.ch` avec le nom de la cave comme expéditeur et l'adresse de la cave en réponse : le visiteur voit « Cave des Trois Murets » et répond directement à la cave (règle E4). Plus tard, une cave pourra envoyer depuis son propre domaine. Brevo fait aussi les SMS (E4 plus tard) et les newsletters (E13, déjà citées dans la référence) : un seul fournisseur. Écarté : Resend (excellent outil, mais données de compte aux États-Unis et région UE réservée au plan payant).
+
+Fiabilité : chaque message à envoyer est d'abord écrit dans la base (table « à envoyer »), dans la même transaction que la réservation, puis envoyé tout de suite. Si l'envoi échoue, une tâche planifiée le renvoie. La confirmation part donc en quelques secondes au premier envoi (critère E4 : moins d'une minute) et ne se perd jamais. Sur le plan gratuit, le renvoi d'un envoi raté peut attendre la tâche du jour ; en Pro, on la passe toutes les 5 minutes.
+
+### Tâches planifiées
+Vercel Cron lance une tâche chaque jour (rappels de la veille, résumé du soir pour la cave, réservations en attente depuis 48 h, renouvellement des abonnements d'agenda). Le plan gratuit limite à une exécution par jour, ce qui suffit en L1. Les fuseaux sont toujours calculés en heure suisse (`Europe/Zurich`).
+
+### Agendas Outlook et Google (E2.6)
+Connexion OAuth au compte de la cave, puis notifications poussées par Google et Microsoft dès qu'un rendez-vous change : le créneau se bloque en moins de 5 minutes (critère E2). Dans l'autre sens, chaque réservation EnCave est écrite dans l'agenda de la cave. À prévoir au nom de Sam : enregistrer l'application chez Google (vérification gratuite mais de quelques semaines pour l'accès aux agendas) et chez Microsoft.
+
+### IA
+- **Claude** via le SDK IA de Vercel, qui permet de changer de fournisseur en une ligne. En L1, l'IA traduit et rédige les offres (E1.7) et remplit une offre dictée (E1.8) : pas de données de visiteurs, l'API d'Anthropic suffit.
+- **En L3**, quand l'assistant lira les e-mails des visiteurs (données personnelles), on passera Claude par Amazon Bedrock avec traitement dans l'UE (profils d'inférence UE, accessibles depuis Zurich), pour respecter la nLPD. Les messages ne servent jamais à entraîner des modèles.
+- **Voix** : Claude ne transcrit pas l'audio. Mistral Voxtral, entreprise française, environ 0,003 $ la minute.
+- Les outils d'EnCave (disponibilités, créer une réservation…) seront exposés comme un serveur MCP : l'assistant s'en sert, et c'est une brique vendable (garde-fou 4).
+
+### Paiement (L4, pressenti)
+Stripe Connect : TWINT et cartes, l'argent va directement sur le compte de la cave, EnCave ne le détient jamais (règle E8). Cartes suisses : 2,9 % + 0,30 CHF par paiement, frais payés par la cave. Le frais TWINT exact est à vérifier. Alternative à comparer avant L4 : Payrexx (suisse). Rien à payer pour EnCave avant L4.
+
+### Intégrations futures
+Chaque service externe a son dossier `src/connecteurs/<service>/`, avec la même forme : connexion du compte, réception (adresse webhook `/api/webhooks/<service>`), envoi. On peut ainsi en ajouter un sans toucher au reste.
+
+| Intégration | Comment | Quand |
+|---|---|---|
+| WhatsApp (assistant du vigneron, alertes E4.4) | API WhatsApp Cloud de Meta, en direct (sans intermédiaire payant) ; conversations facturées par Meta | L3 ; demande de compte à lancer dès L1 |
+| Gmail et Outlook (lecture des demandes) | API Gmail et Microsoft Graph ; vérification de sécurité Google | L3 |
+| Module pour WordPress, Wix, HTML | Script de quelques Ko, sans dépendance, qui ouvre la page hébergée | L2 |
+| Portails (valais.ch, offices du tourisme, Caves ouvertes) | Flux iCal et fiche prête à envoyer, connexion directe là où elle existe | Rang 2 |
+| GetYourGuide, Winalist | API partenaires, conditions à vérifier | Rang 2 |
+| Shopify, WooCommerce, Wix Stores | API publiques et webhooks de commandes | Rang 4 |
+
+Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; WhatsApp s'ajoute dès que le compte Meta est validé.
+
+## Données et nLPD
+
+| Donnée | Où elle vit |
+|---|---|
+| Base (caves, offres, réservations, visiteurs, comptes) | Neon, Francfort (UE) |
+| Photos des offres | Vercel Blob, Francfort |
+| Calcul (application) | Vercel, Francfort |
+| E-mails envoyés | Brevo, UE |
+| Textes envoyés à l'IA en L1 | Anthropic (États-Unis), mais aucune donnée de visiteur |
+| Messages de visiteurs lus par l'IA (L3) | Claude via Bedrock, traitement dans l'UE |
+
+Vercel, Neon et Anthropic sont des sociétés américaines : les données sont stockées dans l'UE, et leurs contrats de sous-traitance (clauses types, cadre Suisse–États-Unis) couvrent le reste. Un hébergement 100 % suisse (Infomaniak, Exoscale) reste possible plus tard si une cave l'exige : Postgres et Next.js se déplacent sans réécriture.
+
+**Sauvegardes.** Neon garde un historique de restauration ; avant la première vraie cave, on ajoute une copie chiffrée chaque nuit (GitHub Actions) vers un stockage à Francfort, pour tenir la règle « sauvegardes quotidiennes ».
+
+## Organisation du code
+
+```
+src/
+  app/                 écrans (Next.js)
+    (vigneron)/        application téléphone
+    (bureau)/          back-office ordinateur
+    [cave]/            page de réservation publique
+    api/webhooks/      réceptions des services externes
+  domaine/             règles métier pures, testées sans base
+                       (places, créneaux, statuts, annulations)
+  db/                  tables Drizzle, migrations, cloisonnement
+  connecteurs/         un dossier par service externe
+  messages/            textes fr, de, en (next-intl)
+tests/                 tests d'intégration et Playwright
+```
+
+Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
+
+**Bibliothèques principales :** Tailwind CSS v4 et shadcn/ui pour l'interface (tokens du design system en variables CSS), next-intl pour les langues, Zod pour valider chaque saisie, `rrule` pour les créneaux réguliers, lucide-react pour les icônes.
+
+## Tests et qualité
+
+- **Vitest** pour les règles métier et l'accès à la base (sur un vrai Postgres), **Playwright** pour les parcours à 390 px de large.
+- Tests écrits avant le code (méthode de la référence, section 12), dont, dès E1 : le cloisonnement entre caves et l'absence de double réservation sous accès simultanés.
+- **CI GitHub Actions** sur chaque PR : vérification des types, lint, tests. Aperçu Vercel par PR.
+- Commandes (à créer avec le premier code) : `pnpm test`, `pnpm test:e2e`, `pnpm lint`.
+
+## Ce qui attend Sam
+
+1. **Vercel Pro, 20 $ par mois**, dès qu'une vraie cave utilise EnCave : le plan gratuit interdit l'usage commercial. Rien à payer avant.
+2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API Anthropic (quelques dollars par mois), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp professionnel (Meta) et Stripe.
+
+## Sources
+
+- Vercel, plan Hobby non commercial : https://vercel.com/docs/plans/hobby ; plan Pro : https://vercel.com/docs/plans/pro-plan
+- Vercel Blob par région, prix à Francfort : https://vercel.com/changelog/vercel-blob-now-available-in-all-vercel-regions , https://vercel.com/docs/pricing/regional-pricing/fra1
+- Neon, plan gratuit et Launch : https://neon.com/docs/introduction/plans , https://neon.com/pricing
+- Brevo, 300 e-mails par jour gratuits : https://www.brevo.com/features/email-api/
+- Resend, régions et données de compte : https://resend.com/docs/dashboard/domains/regions
+- Stripe, TWINT avec Connect : https://docs.stripe.com/payments/twint ; prix en Suisse : https://stripe.com/ch/pricing
+- Claude sur Bedrock depuis Zurich, inférence dans l'UE : https://aws.amazon.com/blogs/alps/unlocking-ai-flexibility-in-switzerland-a-guide-to-cross-region-inference-for-eu-data-processing-and-model-access
+- Mistral Voxtral, 0,003 $ la minute : https://mistral.ai/news/voxtral-transcribe-2
+
+**À vérifier** (connus de l'agent, non revérifiés le 2.12.2026) : Supabase gratuit en pause après 7 jours d'inactivité et Pro à 25 $ par mois (https://supabase.com/pricing) ; données de Clerk aux États-Unis (https://clerk.com/pricing) ; Auth.js sans gestion d'organisations (https://authjs.dev) ; Better Auth et son module organisation (https://www.better-auth.com/docs/plugins/organization) ; Cloudflare Workers gratuit en usage commercial (https://developers.cloudflare.com/workers/platform/pricing/) ; prix des SMS Brevo vers la Suisse : inconnu ; prix du plan Pro de Resend : environ 20 $ par mois d'après des guides tiers.

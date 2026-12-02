@@ -65,13 +65,14 @@ docs/carte-caves.md           carte des 343 caves (instantané du 30.11.2026)
 docs/etude-marche-2026-12.md  première étude de Sam (chiffres encore utiles)
 docs/depenses.md              journal des dépenses (Treg…)
 docs/relecture-pr.md          relecture des PR par Claude sur GitHub
+docs/architecture.md          architecture et pile technique (D-040)
 docs/instructions-projet.md   instructions du Claude Project
 docs/skills-tiers/            sources et licences des skills tiers
 caves/                        fiches caves et registre.csv
 .claude/                      agents, rules, skills, settings
 .github/workflows/            relecture Claude des PR
 ```
-Le code du produit arrivera ici avec sa pile technique, choisie au premier thread de développement et notée au registre. Il viendra avec ses tests et sa CI.
+Le code du produit arrivera ici, avec ses tests et sa CI. Pile technique (D-040, détail dans `docs/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, Better Auth, Brevo pour les e-mails. Commandes de test, à créer avec le premier code : `pnpm test`, `pnpm test:e2e`, `pnpm lint`.
 
 Écris du markdown propre, lisible par un humain : Sam relit sur son téléphone (GitHub, Claude).
 
