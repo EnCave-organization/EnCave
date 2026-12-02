@@ -4,7 +4,7 @@ import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { listerOffres, type OffreEnBase } from "@/db/offres";
 import { LIBELLES_CONFIRMATION, LIBELLES_TYPE } from "@/domaine/offres/choix";
-import { libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/format";
+import { formaterDate, libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/format";
 import { etatOffre, groupeCatalogue, languesARelire, titreOffre, type EtatOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../donnees";
 import { restaurer } from "./actions";
@@ -66,7 +66,7 @@ function Ligne({ o, slug, etat }: { o: OffreEnBase; slug: string; etat: EtatOffr
       <div className={`c-when${groupe === "a_regler" ? " is-wide" : ""}`}>
         {groupe === "a_regler" && <span className="ec-reason">{RAISONS[etat]}</span>}
         {groupe === "archivees" && (
-          <span className="muted">Archivée le {o.archiveeLe!.toLocaleDateString("fr-CH", { timeZone: "Europe/Zurich" })}</span>
+          <span className="muted">Archivée le {formaterDate(o.archiveeLe!)}</span>
         )}
       </div>
       <div className={`c-conf${groupe === "a_regler" ? " lift" : " c-hide"}`}>

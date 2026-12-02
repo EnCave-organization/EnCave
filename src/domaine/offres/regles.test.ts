@@ -15,7 +15,7 @@ import {
   type Offre,
   type ReglagesNouvelleOffre,
 } from "./regles";
-import { libelleAnnulation, libelleDelai, libelleDuree, libellePrix, formaterChf } from "./format";
+import { formaterDate, libelleAnnulation, libelleDelai, libelleDuree, libellePrix, formaterChf } from "./format";
 import { erreursParChamp, lireMontant, schemaSaisieOffre, type SaisieOffre } from "./saisie";
 
 const reglages: ReglagesNouvelleOffre = {
@@ -228,6 +228,8 @@ describe("E1.3 et E1.4 — saisie de la fiche", () => {
 describe("Affichage", () => {
   it("prix, durée, délai, annulation", () => {
     expect(formaterChf(2500)).toBe("25 CHF");
+    // Minuit et demi à Zurich, encore la veille en temps universel.
+    expect(formaterDate(new Date("2026-10-14T22:30:00Z"))).toBe("15.10.2026");
     expect(formaterChf(2550)).toBe("25.50 CHF");
     expect(libellePrix({ modePrix: "par_personne", prixCentimes: 2500 })).toEqual(["25 CHF", "par personne"]);
     expect(libellePrix({ modePrix: "sur_devis", prixCentimes: null })[0]).toBe("Sur devis");

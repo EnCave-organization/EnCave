@@ -207,7 +207,6 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                     className="ec-input"
                     name={nomTitre}
                     defaultValue={t?.titre ?? ""}
-                    placeholder={fr ? "Ex. : Dégustation des cépages autochtones" : undefined}
                     onChange={marquerEcrit}
                     required={fr}
                   />
@@ -245,7 +244,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
           <div className="row3">
             {avecPrix ? (
               <Champ label="Prix en CHF, TVA incluse" erreur={e.prix}>
-                <input className="ec-input" name="prix" inputMode="decimal" defaultValue={enFrancs(offre.prixCentimes)} placeholder="25" />
+                <input className="ec-input" name="prix" inputMode="decimal" defaultValue={enFrancs(offre.prixCentimes)} />
               </Champ>
             ) : (
               <input type="hidden" name="prix" value="" />
@@ -345,8 +344,8 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
           <Champ label="Lieu de rendez-vous" erreur={e.lieu}>
             <input className="ec-input" name="lieu" defaultValue={offre.lieu} />
           </Champ>
-          <Champ label="Informations pratiques" erreur={e.infosPratiques}>
-            <textarea className="ec-input" name="infosPratiques" rows={3} defaultValue={offre.infosPratiques} placeholder="Accès, parking, accessibilité" />
+          <Champ label="Informations pratiques" erreur={e.infosPratiques} aide="Accès, parking, accessibilité.">
+            <textarea className="ec-input" name="infosPratiques" rows={3} defaultValue={offre.infosPratiques} />
           </Champ>
           <p className="quiet">Les photos arrivent bientôt.</p>
         </Carte>
