@@ -39,6 +39,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
 - `/compte-rendu-entretien` — transforme les notes d'un entretien avec une cave en compte-rendu, met à jour la fiche et les hypothèses.
 - `/studio` — fait passer une fonctionnalité de code de la demande à `main` (planificateur, codeur sous hooks, vérificateur). **Obligatoire dès qu'on touche à `scripts/` ou `.claude/hooks/`.**
+- Skills tiers (D-031, sources dans `docs/skills-tiers/`) : `grilling` (et `/grill-me`) pour passer un plan au crible, `apple-design` pour les interfaces, `humanizer` contre les tics d'écriture IA, et marketing : `product-marketing`, `copywriting`, `copy-editing`, `emails`, `content-strategy`, `pricing`, `launch`.
 
 ## Structure du repo
 ```
@@ -50,6 +51,7 @@ tests/                    tests unittest ; la CI (.github/workflows/) lance scri
 docs/etude-marche-2026-12.md  étude de marché de Sam : cible, MVP, prix, preuves à obtenir (D-027 à D-029)
 docs/entretiens/          guide d'entretien, premières caves (en pause, resservira pour la vente)
 docs/specs/               specs du studio de dev (mode d'emploi : docs/studio.md)
+docs/skills-tiers/        sources, commits et licences des skills tiers (D-031)
 docs/depenses.md          journal des dépenses (Treg…), contrôlé en CI
 .claude/agents/           planificateur, codeur, verificateur, treg
 .claude/hooks/            hooks « tests d'abord »
