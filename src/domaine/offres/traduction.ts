@@ -7,13 +7,17 @@ import { z } from "zod";
 import { LIBELLES_LANGUE, type Langue } from "./choix";
 
 export type TexteATraduire = { titre: string; description: string };
-export type Traducteur = (texte: TexteATraduire, vers: Langue) => Promise<TexteATraduire>;
+export type Traducteur = (
+  texte: TexteATraduire,
+  vers: Langue,
+) => Promise<TexteATraduire>;
 
 /** La proposition n'a pas pu être faite ; le message est montré tel quel à la cave. */
 export class TraductionImpossible extends Error {}
 
 /** Il faut un titre en français pour proposer une autre langue. */
-export const MESSAGE_SANS_TITRE = "Écris d'abord le titre en français : l'IA traduit à partir de lui.";
+export const MESSAGE_SANS_TITRE =
+  "Écris d'abord le titre en français : l'IA traduit à partir de lui.";
 
 /** Réglages de l'appel (D-042 : Claude Sonnet pour rédiger et traduire, via OpenRouter). */
 export const REGLAGES_TRADUCTION = {
@@ -22,6 +26,9 @@ export const REGLAGES_TRADUCTION = {
   /** Au-delà, la cave voit « L'IA n'a pas répondu à temps » et rien n'est écrit. */
   delaiMs: 30_000,
 } as const;
+
+/** Les mêmes limites que la saisie d'une offre (`saisie.ts`). */
+const LONGUEURS = { titre: 120, description: 2000 } as const;
 
 const PRECISIONS: Partial<Record<Langue, string>> = {
   de: "Écris en allemand standard de Suisse : « ss » à la place de « ß ». Vouvoie le visiteur (Sie).",
@@ -34,6 +41,7 @@ export function consignesTraduction(vers: Langue): string {
     "Garde le ton, la longueur et le sens. N'ajoute rien, n'invente rien.",
     "Ne traduis pas les noms de cépages, de vins, de lieux ni de la cave (Petite Arvine, Cornalin, Humagne, Fully…).",
     "Les prix restent en CHF.",
+    `Le titre tient en ${LONGUEURS.titre} caractères, la description en ${LONGUEURS.description}.`,
     PRECISIONS[vers] ?? "",
     "Réponds seulement avec le titre et la description traduits.",
   ]
@@ -42,8 +50,8 @@ export function consignesTraduction(vers: Langue): string {
 }
 
 export const schemaTraduction = z.object({
-  titre: z.string().trim().min(1).max(120),
-  description: z.string().trim().max(2000),
+  titre: z.string().trim().min(1).max(LONGUEURS.titre),
+  description: z.string().trim().max(LONGUEURS.description),
 });
 
 /** Le schéma JSON demandé à l'IA (le même que `schemaTraduction`). */

@@ -12,4 +12,3 @@ describe("E1.7 — consignes de traduction", () => {
     expect(consignesTraduction("en")).not.toMatch(/ß/);
   });
 });
-
