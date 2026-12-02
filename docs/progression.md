@@ -17,6 +17,7 @@ maj: 2026-12-02
 **2.12.2026, recadrage de Sam (D-030) :** aucun audit envoyé. Le niveau 4 est le premier agent (fiches FR/DE de 10 caves réelles, sans contact) ; juste après, le niveau 5 construit le produit.
 **2.12.2026 — Maquette du produit (D-032) :** le parcours du vigneron est maquetté et cliquable sur téléphone ([maquette](https://claude.ai/artifact/6YrP5NLWiiQAJbmTbW1o1S), source `docs/maquettes/parcours-vigneron.html`). C'est la spec visuelle du niveau 5. Version 3 : écran « mise en place » ajouté ; le produit se branche sur les outils existants de la cave (mails, boutique, Excel, WordPress, Wix, Shopify) et ne fournit que ce qui manque (H-15, D-033).
 **2.12.2026 — Écosystème d'abord (D-034, choix de Sam) :** avant le produit, on décrit l'écosystème d'une cave. Version 0 : [[ecosysteme]] (`docs/ecosysteme.md`). Le niveau 5 s'ouvre quand Sam la juge assez mûre.
+**2.12.2026, soir — Nouvelle référence produit (D-036, Sam) :** EnCave est le gestionnaire de réservations des caves valaisannes ([[produit/reference-encave]]). Elle remplace les positionnements précédents (D-027, D-028, D-032 à D-034). Les maquettes de la livraison 1 (E1 à E4) sont validées : [15 écrans](https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi), source `docs/maquettes/livraison-1.html`. Garde-fou 5 précisé et enfants acceptés aux dégustations (D-037).
 
 ## Prochaines actions
 **Sam (étapes précises dans la conversation de cadrage)**
@@ -24,6 +25,7 @@ maj: 2026-12-02
 - [ ] Linear : 3e constat le 30.11 (thread du niveau 3) : le connecteur donne des outils (étiquettes, modèles, vues) mais aucun outil de tickets (lister, créer, modifier). Piste : sur claude.ai, Réglages > Connecteurs > Linear, vérifier que les outils de tickets sont activés, ou déconnecter puis reconnecter Linear. Pas urgent : le suivi vit dans ce fichier.
 
 **Agents (dans le Project)**
+- [ ] **Livraison 1 (E1 à E4) :** traduire les critères d'acceptation en tests, puis développer avec le studio (méthode de la référence, section 12). Lancer tôt la demande de compte WhatsApp professionnel (section 10).
 - [ ] **Niveau 4, étape 1 :** choisir 10 caves de la cible (site avec fiches de vins, sans allemand) depuis `caves/registre.csv` ; avis via l'agent `treg` (environ 0,02 $).
 - [ ] **Niveau 4, étape 2 :** créer le repo produit (D-018), puis l'agent fiches FR/DE avec le studio, lancé sur les 10 caves.
 - [ ] **Niveau 5 :** le produit (D-028, D-030), construit d'après la maquette (D-032) : vocal ou photo, fiches, newsletter, validation d'un pouce, publication.
