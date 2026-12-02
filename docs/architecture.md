@@ -30,8 +30,8 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
           └──────────────────────────────────────┘
              |            |              |
      Postgres Neon    Fichiers       Services externes
-     (Francfort)      Vercel Blob    Brevo (e-mails), Claude (IA),
-     cloisonné        (Francfort)    Mistral (voix), Google/Outlook
+     (Francfort)      Vercel Blob    Brevo (e-mails), OpenRouter (IA :
+     cloisonné        (Francfort)    Claude, Voxtral…), Google/Outlook
      par cave                        Agenda, plus tard WhatsApp,
                                      Stripe, portails, boutiques
 ```
@@ -46,8 +46,8 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 | Photos des offres | Vercel Blob, store à Francfort | 0 $ | moins de 1 $ / mois |
 | Connexion des utilisateurs | Better Auth, dans notre base | 0 $ | 0 $ |
 | E-mails | Brevo (entreprise française, données dans l'UE) | 0 $ (300 e-mails par jour) | 0 $ jusqu'à ~10 caves |
-| IA (traductions, plus tard l'assistant) | Claude, via le SDK IA de Vercel | moins de 1 $ | 1 à 5 $ / mois (L1) |
-| Dictée vocale (E1.8) | Mistral Voxtral (entreprise française) | moins de 0,10 $ | moins de 1 $ / mois |
+| IA (traductions, plus tard l'assistant) | OpenRouter (crédits de Sam), modèles Claude par défaut, via le SDK IA de Vercel | moins de 1 $ | 1 à 5 $ / mois (L1), pris sur les crédits |
+| Dictée vocale (E1.8) | Mistral Voxtral, via OpenRouter | moins de 0,10 $ | moins de 1 $ / mois |
 | Tâches planifiées | Vercel Cron | 0 $ | 0 $ |
 | Code, CI, relecture | GitHub (repo privé, Actions) | 0 $ | 0 $ |
 | Nom de domaine | `encave.ch` (à vérifier : déjà à Sam ?) | 0 $ | ~1 $ / mois |
@@ -91,9 +91,10 @@ Vercel Cron lance une tâche chaque jour (rappels de la veille, résumé du soir
 Connexion OAuth au compte de la cave, puis notifications poussées par Google et Microsoft dès qu'un rendez-vous change : le créneau se bloque en moins de 5 minutes (critère E2). Dans l'autre sens, chaque réservation EnCave est écrite dans l'agenda de la cave. À prévoir au nom de Sam : enregistrer l'application chez Google (vérification gratuite mais de quelques semaines pour l'accès aux agendas) et chez Microsoft.
 
 ### IA
-- **Claude** via le SDK IA de Vercel, qui permet de changer de fournisseur en une ligne. En L1, l'IA traduit et rédige les offres (E1.7) et remplit une offre dictée (E1.8) : pas de données de visiteurs, l'API d'Anthropic suffit.
-- **En L3**, quand l'assistant lira les e-mails des visiteurs (données personnelles), on passera Claude par Amazon Bedrock avec traitement dans l'UE (profils d'inférence UE, accessibles depuis Zurich), pour respecter la nLPD. Les messages ne servent jamais à entraîner des modèles.
-- **Voix** : Claude ne transcrit pas l'audio. Mistral Voxtral, entreprise française, environ 0,003 $ la minute.
+- **Toute l'IA intégrée à l'application passe par OpenRouter** (choix de Sam, D-042) : une seule clé, ses crédits, et le choix du modèle à chaque usage. Appel via le SDK IA de Vercel et son fournisseur OpenRouter. Modèles par défaut : Claude (Sonnet pour rédiger et traduire, Haiku pour les tâches simples). Les agents qui écrivent le code (Claude Code) ne sont pas concernés : ils restent sur l'abonnement Claude de Sam.
+- **En L1**, l'IA traduit et rédige les offres (E1.7) et remplit une offre dictée (E1.8) : aucune donnée de visiteur. On active quand même deux réglages d'OpenRouter sur chaque appel : aucune conservation des données (« zero data retention ») et refus des fournisseurs qui collectent les données.
+- **En L3**, quand l'assistant lira les messages des visiteurs (données personnelles), il faudra que le traitement reste en Europe (nLPD). OpenRouter le permet avec son routage UE (`eu.openrouter.ai`), réservé à ses plans Business et Enterprise. Avant la L3, on vérifie son prix ; s'il dépasse 10 $ par mois, la question revient à Sam. Sinon, repli : Claude via Amazon Bedrock avec traitement dans l'UE. Les messages ne servent jamais à entraîner des modèles.
+- **Voix** : Claude ne transcrit pas l'audio. Mistral Voxtral (entreprise française), disponible sur OpenRouter, environ 0,003 $ la minute.
 - Les outils d'EnCave (disponibilités, créer une réservation…) seront exposés comme un serveur MCP : l'assistant s'en sert, et c'est une brique vendable (garde-fou 4).
 
 ### Paiement (L4, pressenti)
@@ -121,10 +122,10 @@ Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; What
 | Photos des offres | Vercel Blob, Francfort |
 | Calcul (application) | Vercel, Francfort |
 | E-mails envoyés | Brevo, UE |
-| Textes envoyés à l'IA en L1 | Anthropic (États-Unis), mais aucune donnée de visiteur |
-| Messages de visiteurs lus par l'IA (L3) | Claude via Bedrock, traitement dans l'UE |
+| Textes envoyés à l'IA en L1 | OpenRouter (États-Unis), sans conservation, aucune donnée de visiteur |
+| Messages de visiteurs lus par l'IA (L3) | Routage UE d'OpenRouter, ou Claude via Bedrock dans l'UE (à trancher avant L3) |
 
-Vercel, Neon et Anthropic sont des sociétés américaines : les données sont stockées dans l'UE, et leurs contrats de sous-traitance (clauses types, cadre Suisse–États-Unis) couvrent le reste. Un hébergement 100 % suisse (Infomaniak, Exoscale) reste possible plus tard si une cave l'exige : Postgres et Next.js se déplacent sans réécriture.
+Vercel, Neon et OpenRouter sont des sociétés américaines : les données sont stockées dans l'UE, et leurs contrats de sous-traitance (clauses types, cadre Suisse–États-Unis) couvrent le reste. Un hébergement 100 % suisse (Infomaniak, Exoscale) reste possible plus tard si une cave l'exige : Postgres et Next.js se déplacent sans réécriture.
 
 **Sauvegardes.** Neon garde un historique de restauration ; avant la première vraie cave, on ajoute une copie chiffrée chaque nuit (GitHub Actions) vers un stockage à Francfort, pour tenir la règle « sauvegardes quotidiennes ».
 
@@ -159,7 +160,7 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 ## Ce qui attend Sam
 
 1. **Vercel Pro, 20 $ par mois : accepté par Sam le 2.12.2026 (D-041).** On passe en Pro le jour où la cave pilote prend ses réservations ; rien à payer avant.
-2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API Anthropic (quelques dollars par mois), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp professionnel (Meta) et Stripe.
+2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API OpenRouter (sur ses crédits), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp professionnel (Meta) et Stripe.
 
 ## Sources
 
@@ -170,6 +171,7 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 - Resend, régions et données de compte : https://resend.com/docs/dashboard/domains/regions
 - Stripe, TWINT avec Connect : https://docs.stripe.com/payments/twint ; prix en Suisse : https://stripe.com/ch/pricing
 - Claude sur Bedrock depuis Zurich, inférence dans l'UE : https://aws.amazon.com/blogs/alps/unlocking-ai-flexibility-in-switzerland-a-guide-to-cross-region-inference-for-eu-data-processing-and-model-access
-- Mistral Voxtral, 0,003 $ la minute : https://mistral.ai/news/voxtral-transcribe-2
+- Mistral Voxtral, 0,003 $ la minute : https://mistral.ai/news/voxtral-transcribe-2 ; sur OpenRouter : https://openrouter.ai/models/mistralai/voxtral-mini-transcribe-2602
+- OpenRouter, routage UE (plans Business et Enterprise) : https://openrouter.ai/docs/guides/features/in-region-routing ; aucune conservation des données : https://openrouter.ai/docs/guides/privacy/logging
 
 **À vérifier** (connus de l'agent, non revérifiés le 2.12.2026) : Supabase gratuit en pause après 7 jours d'inactivité et Pro à 25 $ par mois (https://supabase.com/pricing) ; données de Clerk aux États-Unis (https://clerk.com/pricing) ; Auth.js sans gestion d'organisations (https://authjs.dev) ; Better Auth et son module organisation (https://www.better-auth.com/docs/plugins/organization) ; Cloudflare Workers gratuit en usage commercial (https://developers.cloudflare.com/workers/platform/pricing/) ; prix des SMS Brevo vers la Suisse : inconnu ; prix du plan Pro de Resend : environ 20 $ par mois d'après des guides tiers.

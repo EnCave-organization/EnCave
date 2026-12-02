@@ -55,7 +55,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 02.12.2026 — Architecture de l'application (thread « Définir l'architecture de l'application »)
-- Pile tranchée (D-040) : une seule application Next.js pour le vigneron (PWA), le bureau et le visiteur ; Vercel et Neon à Francfort ; cloisonnement par cave avec la sécurité au niveau des lignes de Postgres ; Better Auth (code par e-mail) ; Brevo pour les e-mails ; Claude et Mistral Voxtral pour l'IA.
+- Pile tranchée (D-040) : une seule application Next.js pour le vigneron (PWA), le bureau et le visiteur ; Vercel et Neon à Francfort ; cloisonnement par cave avec la sécurité au niveau des lignes de Postgres ; Better Auth (code par e-mail) ; Brevo pour les e-mails ; Claude et Mistral Voxtral pour l'IA. Puis, au choix de Sam, toute l'IA de l'application passe par OpenRouter, sur ses crédits (D-042).
 - Coût : ~1 $ par mois en développement, ~25 $ au lancement d'une cave pilote (dont Vercel Pro, à trancher par Sam).
 - Pile front transmise au fil des maquettes pour le design system (Tailwind v4, shadcn/ui).
 
