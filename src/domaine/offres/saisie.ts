@@ -3,7 +3,7 @@
  * Les messages d'erreur suivent la voix du design system : ce qui s'est passé, quoi faire.
  */
 import { z } from "zod";
-import { CONFIRMATIONS, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, TYPES_OFFRE } from "./choix";
+import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, TYPES_OFFRE } from "./choix";
 
 /** « 25 », « 25,50 », « 25.5 », « 1'250 » → centimes. Vide → null. Autre chose → NaN. */
 export function lireMontant(saisie: string): number | null {
@@ -53,6 +53,16 @@ export const schemaSaisieOffre = z
         z.object({
           nom: z.string().trim().min(1, { message: "Donne un nom à chaque option." }),
           prix: montant("Écris le prix de l'option en francs."),
+        }),
+      )
+      .default([]),
+    traductions: z
+      .array(
+        z.object({
+          langue: z.enum(LANGUES),
+          titre: z.string().max(120, { message: "Le titre tient en 120 caractères." }).default(""),
+          description: z.string().max(2000, { message: "La description tient en 2000 caractères." }).default(""),
+          etat: z.enum(ETATS_TEXTE),
         }),
       )
       .default([]),

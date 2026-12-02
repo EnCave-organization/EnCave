@@ -1,0 +1,418 @@
+"use client";
+/**
+ * La fiche d'une offre (E1.2 à E1.10), reprise de la maquette (docs/maquettes/app/e-offres.js).
+ * Toutes les valeurs de départ viennent du serveur : offre en base, ou réglages de la cave.
+ */
+import { useActionState, useState, startTransition, type FormEvent } from "react";
+import { AlertTriangle, Sparkles, Trash2 } from "lucide-react";
+import { Icone } from "@/composants/icones";
+import {
+  ANNULATIONS_PROPOSEES,
+  CONFIRMATIONS,
+  DELAIS_PROPOSES,
+  DUREES_PROPOSEES,
+  LANGUES,
+  LANGUE_DE_SAISIE,
+  LIBELLES_CONFIRMATION,
+  LIBELLES_LANGUE,
+  LIBELLES_MODE_PRIX,
+  LIBELLES_TYPE,
+  MODES_AVEC_PRIX,
+  MODES_PRIX,
+  TYPES_OFFRE,
+  type EtatTexte,
+  type Langue,
+  type ModePrix,
+} from "@/domaine/offres/choix";
+import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/format";
+import type { Offre } from "@/domaine/offres/regles";
+import { enregistrerFiche, type EtatFiche } from "./actions";
+
+type Props = {
+  slug: string;
+  offreId: string | null;
+  offre: Offre;
+  ageMaxEnfant: number;
+  /** Ce que la fiche affiche en arrivant, par exemple les langues à relire après « Publier ». */
+  etatInitial?: EtatFiche;
+};
+
+const enFrancs = (centimes: number | null) => (centimes === null ? "" : String(centimes / 100));
+
+const PARTIES = [
+  ["essentiel", "L'essentiel"],
+  ["textes", "Textes"],
+  ["prix", "Prix"],
+  ["deroulement", "Déroulement"],
+  ["lieu", "Lieu"],
+  ["reservation", "Réservation"],
+] as const;
+
+function Champ({ label, erreur, aide, children }: { label: string; erreur?: string; aide?: string; children: React.ReactNode }) {
+  return (
+    <label className={`ec-field${erreur ? " is-error" : ""}`}>
+      <span className="ec-label">{label}</span>
+      {children}
+      {erreur ? <span className="ec-help">{erreur}</span> : aide ? <span className="ec-help">{aide}</span> : null}
+    </label>
+  );
+}
+
+function Carte({ id, titre, children }: { id: string; titre: string; children: React.ReactNode }) {
+  return (
+    <section className="ec-card" id={`s-${id}`} aria-labelledby={`t-${id}`}>
+      <h2 className="ec-card-title" id={`t-${id}`}>
+        {titre}
+      </h2>
+      <div className="form">{children}</div>
+    </section>
+  );
+}
+
+export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {} }: Props) {
+  const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(enregistrerFiche.bind(null, slug, offreId), etatInitial);
+  const e = etat.erreurs ?? {};
+  const [langue, setLangue] = useState<Langue>(LANGUE_DE_SAISIE);
+  const [modePrix, setModePrix] = useState<ModePrix>(offre.modePrix);
+  const [options, setOptions] = useState(
+    offre.options.map((o, i) => ({ cle: i, nom: o.nom, prix: enFrancs(o.prixCentimes) })),
+  );
+  const initiaux = Object.fromEntries(offre.textes.map((t) => [t.langue, t]));
+  const [etats, setEtats] = useState<Record<string, EtatTexte>>(
+    Object.fromEntries(LANGUES.map((l) => [l, initiaux[l]?.etat ?? "relu"])),
+  );
+
+  function soumettre(ev: FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    const submitter = (ev.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const fd = new FormData(ev.currentTarget, submitter);
+    startTransition(() => envoyer(fd));
+  }
+
+  const avecPrix = MODES_AVEC_PRIX.includes(modePrix);
+  const brouillon = offre.statut === "brouillon";
+
+  return (
+    <>
+      <nav className="anchors" aria-label="Parties de la fiche">
+        {PARTIES.map(([id, nom]) => (
+          <a key={id} href={`#s-${id}`}>
+            {nom}
+          </a>
+        ))}
+      </nav>
+      <form className="offer-form stack" onSubmit={soumettre} noValidate>
+        {etat.message && !etat.languesARelire?.length && (
+          <div className="banner banner--attention" role="alert">
+            <Icone icone={AlertTriangle} />
+            <span className="t">
+              <b>Rien n&apos;est publié</b>
+              {etat.message}
+            </span>
+          </div>
+        )}
+        {!!etat.languesARelire?.length && (
+          <div className="banner banner--attention" role="alert">
+            <Icone icone={AlertTriangle} />
+            <span className="t">
+              <b>{etat.languesARelire.length > 1 ? "Des langues restent à relire" : "Une langue reste à relire"}</b>
+              Le texte en {etat.languesARelire.map((l) => LIBELLES_LANGUE[l].toLowerCase()).join(" et en ")} n&apos;est
+              pas encore relu. Un visiteur ne lit jamais un texte que tu n&apos;as pas validé.
+            </span>
+            <span className="acts">
+              {etat.languesARelire.map((l) => (
+                <input key={l} type="hidden" name="sansLangue" value={l} />
+              ))}
+              <button type="button" className="ec-btn ec-btn--sm" onClick={() => setLangue(etat.languesARelire![0])}>
+                Relire maintenant
+              </button>
+              <button type="submit" className="ec-btn ec-btn--sm" name="intention" value="publier-sans" disabled={enCours}>
+                Publier sans {etat.languesARelire.length > 1 ? "ces langues" : "cette langue"}
+              </button>
+            </span>
+          </div>
+        )}
+
+        <Carte id="essentiel" titre="L'essentiel">
+          <fieldset className="ec-field">
+            <legend className="ec-label">Type d&apos;offre</legend>
+            <div className="chips">
+              {TYPES_OFFRE.map((t) => (
+                <label key={t} className="ec-chip">
+                  <input type="radio" name="type" value={t} defaultChecked={offre.type === t} />
+                  {LIBELLES_TYPE[t]}
+                </label>
+              ))}
+            </div>
+            <span className="ec-help">
+              Une dégustation ou une visite a des créneaux réguliers. Un événement a des dates. Un groupe sur mesure se
+              chiffre à la demande.
+            </span>
+          </fieldset>
+        </Carte>
+
+        <Carte id="textes" titre="Textes">
+          <div className="langbar">
+            <div className="ec-seg" role="tablist" aria-label="Langue du texte">
+              {LANGUES.map((l) => {
+                const vide = l !== LANGUE_DE_SAISIE && !initiaux[l];
+                const suffixe = l === LANGUE_DE_SAISIE ? "" : etats[l] === "a_relire" ? " · à relire" : vide ? " · vide" : "";
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    role="tab"
+                    aria-selected={langue === l}
+                    onClick={() => setLangue(l)}
+                  >
+                    {LIBELLES_LANGUE[l]}
+                    {suffixe}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {LANGUES.map((l) => {
+            const t = initiaux[l];
+            const fr = l === LANGUE_DE_SAISIE;
+            const nomTitre = fr ? "titre" : `titre_${l}`;
+            const nomDesc = fr ? "description" : `description_${l}`;
+            const marquerEcrit = () => {
+              if (!fr && !t) setEtats((x) => ({ ...x, [l]: "relu" }));
+            };
+            return (
+              <div key={l} className="form" hidden={langue !== l} role="tabpanel">
+                {!fr && <input type="hidden" name={`etat_${l}`} value={etats[l]} />}
+                {!fr && etats[l] === "a_relire" && (
+                  <div className="banner banner--ai">
+                    <Icone icone={Sparkles} />
+                    <span className="t">
+                      <b>Proposé par l&apos;IA ou à revoir</b>
+                      Relis le texte, corrige-le si besoin, puis valide. Rien n&apos;est publié en{" "}
+                      {LIBELLES_LANGUE[l].toLowerCase()} avant.
+                    </span>
+                    <button type="button" className="ec-btn ec-btn--sm" onClick={() => setEtats((x) => ({ ...x, [l]: "relu" }))}>
+                      J&apos;ai relu, c&apos;est bon
+                    </button>
+                  </div>
+                )}
+                {!fr && !t && (
+                  <p className="quiet">
+                    Pas encore de texte en {LIBELLES_LANGUE[l].toLowerCase()}. Écris-le ici, ou publie sans cette langue :
+                    l&apos;offre ne sera pas montrée aux visiteurs dans cette langue.
+                  </p>
+                )}
+                <Champ label={fr ? "Titre" : `Titre en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={fr ? e.titre : e[`traductions.${l}.titre`]}>
+                  <input
+                    className="ec-input"
+                    name={nomTitre}
+                    defaultValue={t?.titre ?? ""}
+                    placeholder={fr ? "Ex. : Dégustation des cépages autochtones" : undefined}
+                    onChange={marquerEcrit}
+                    required={fr}
+                  />
+                </Champ>
+                <Champ
+                  label={fr ? "Description" : `Description en ${LIBELLES_LANGUE[l].toLowerCase()}`}
+                  erreur={fr ? e.description : undefined}
+                  aide={fr ? "Deux ou trois phrases. C'est ce que lit le visiteur avant de réserver." : undefined}
+                >
+                  <textarea className="ec-input" name={nomDesc} rows={4} defaultValue={t?.description ?? ""} onChange={marquerEcrit} />
+                </Champ>
+              </div>
+            );
+          })}
+          {langue === LANGUE_DE_SAISIE && (
+            <p className="quiet">
+              Tu écris en français. L&apos;allemand et l&apos;anglais sont relus par toi avant d&apos;être montrés aux
+              visiteurs.
+            </p>
+          )}
+        </Carte>
+
+        <Carte id="prix" titre="Prix">
+          <fieldset className="ec-field">
+            <legend className="ec-label">Comment se calcule le prix</legend>
+            <div className="ec-seg">
+              {MODES_PRIX.map((m) => (
+                <label key={m}>
+                  <input type="radio" name="modePrix" value={m} checked={modePrix === m} onChange={() => setModePrix(m)} />
+                  {LIBELLES_MODE_PRIX[m]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="row3">
+            {avecPrix ? (
+              <Champ label="Prix en CHF, TVA incluse" erreur={e.prix}>
+                <input className="ec-input" name="prix" inputMode="decimal" defaultValue={enFrancs(offre.prixCentimes)} placeholder="25" />
+              </Champ>
+            ) : (
+              <input type="hidden" name="prix" value="" />
+            )}
+            <Champ label="Tarif enfant (facultatif)" erreur={e.prixEnfant} aide={`Jusqu'à ${ageMaxEnfant} ans. 0 pour gratuit.`}>
+              <input className="ec-input" name="prixEnfant" inputMode="decimal" defaultValue={enFrancs(offre.prixEnfantCentimes)} />
+            </Champ>
+            <span />
+          </div>
+          <div className="ec-field">
+            <span className="ec-label">Options payantes</span>
+            <div className="optlist">
+              {options.length === 0 && <p className="quiet">Aucune option. Exemples : planchette, raclette, bouteille offerte.</p>}
+              {options.map((op, i) => (
+                <div className="line" key={op.cle}>
+                  <span className="t optadd">
+                    <input
+                      className="ec-input"
+                      name="optionNom"
+                      aria-label="Nom de l'option"
+                      placeholder="Nom de l'option"
+                      value={op.nom}
+                      onChange={(ev) => setOptions((xs) => xs.map((x) => (x.cle === op.cle ? { ...x, nom: ev.target.value } : x)))}
+                    />
+                    <input
+                      className="ec-input"
+                      name="optionPrix"
+                      aria-label="Prix de l'option en CHF"
+                      placeholder="Prix"
+                      inputMode="decimal"
+                      value={op.prix}
+                      onChange={(ev) => setOptions((xs) => xs.map((x) => (x.cle === op.cle ? { ...x, prix: ev.target.value } : x)))}
+                    />
+                  </span>
+                  <button
+                    type="button"
+                    className="ec-btn ec-btn--icon"
+                    aria-label={`Retirer ${op.nom || "cette option"}`}
+                    onClick={() => setOptions((xs) => xs.filter((x) => x.cle !== op.cle))}
+                  >
+                    <Icone icone={Trash2} />
+                  </button>
+                  {(e[`options.${i}.prix`] || e[`options.${i}.nom`]) && (
+                    <span className="erreur">{e[`options.${i}.nom`] ?? e[`options.${i}.prix`]}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div>
+              <button
+                type="button"
+                className="ec-btn ec-btn--sm"
+                onClick={() => setOptions((xs) => [...xs, { cle: Date.now(), nom: "", prix: "" }])}
+              >
+                Ajouter une option
+              </button>
+            </div>
+          </div>
+        </Carte>
+
+        <Carte id="deroulement" titre="Déroulement">
+          <div className="row3">
+            <Champ label="Durée" erreur={e.duree}>
+              <select className="ec-input" name="duree" defaultValue={offre.dureeMinutes ?? ""}>
+                {DUREES_PROPOSEES.map((d) => (
+                  <option key={d ?? "variable"} value={d ?? ""}>
+                    {d === null ? "Variable" : libelleDuree(d)}
+                  </option>
+                ))}
+                {offre.dureeMinutes !== null && !DUREES_PROPOSEES.includes(offre.dureeMinutes) && (
+                  <option value={offre.dureeMinutes}>{libelleDuree(offre.dureeMinutes)}</option>
+                )}
+              </select>
+            </Champ>
+            <Champ label="Personnes au minimum" erreur={e.personnesMin}>
+              <input className="ec-input" name="personnesMin" inputMode="numeric" defaultValue={offre.personnesMin} />
+            </Champ>
+            <Champ label="Personnes au maximum" erreur={e.personnesMax} aide="C'est la capacité de chaque créneau.">
+              <input className="ec-input" name="personnesMax" inputMode="numeric" defaultValue={offre.personnesMax} />
+            </Champ>
+          </div>
+          <fieldset className={`ec-field${e.languesParlees ? " is-error" : ""}`}>
+            <legend className="ec-label">Langues parlées pendant la visite</legend>
+            <div className="chips">
+              {LANGUES.map((l) => (
+                <label key={l} className="ec-chip">
+                  <input type="checkbox" name="languesParlees" value={l} defaultChecked={offre.languesParlees.includes(l)} />
+                  {LIBELLES_LANGUE[l]}
+                </label>
+              ))}
+            </div>
+            {e.languesParlees && <span className="ec-help">{e.languesParlees}</span>}
+          </fieldset>
+        </Carte>
+
+        <Carte id="lieu" titre="Lieu">
+          <Champ label="Lieu de rendez-vous" erreur={e.lieu}>
+            <input className="ec-input" name="lieu" defaultValue={offre.lieu} />
+          </Champ>
+          <Champ label="Informations pratiques" erreur={e.infosPratiques}>
+            <textarea className="ec-input" name="infosPratiques" rows={3} defaultValue={offre.infosPratiques} placeholder="Accès, parking, accessibilité" />
+          </Champ>
+          <p className="quiet">Les photos arrivent bientôt.</p>
+        </Carte>
+
+        <Carte id="reservation" titre="Réservation">
+          <fieldset className="ec-field">
+            <legend className="ec-label">Confirmation</legend>
+            <div className="ec-seg">
+              {CONFIRMATIONS.map((c) => (
+                <label key={c}>
+                  <input type="radio" name="confirmation" value={c} defaultChecked={offre.confirmation === c} />
+                  {LIBELLES_CONFIRMATION[c]}
+                </label>
+              ))}
+            </div>
+            <span className="ec-help">
+              Immédiate : le visiteur est confirmé tout de suite si des places sont libres. Sinon, tu valides chaque
+              demande.
+            </span>
+          </fieldset>
+          <div className="row2">
+            <Champ label="Délai minimum avant la visite" erreur={e.delaiMinHeures}>
+              <select className="ec-input" name="delaiMinHeures" defaultValue={offre.delaiMinHeures}>
+                {[...new Set([...DELAIS_PROPOSES, offre.delaiMinHeures])].sort((a, b) => a - b).map((h) => (
+                  <option key={h} value={h}>
+                    {libelleDelai(h)}
+                  </option>
+                ))}
+              </select>
+            </Champ>
+            <Champ
+              label="Annulation gratuite jusqu'à"
+              erreur={e.annulationGratuiteHeures}
+              aide="Passé ce délai, le visiteur ne peut plus annuler seul."
+            >
+              <select className="ec-input" name="annulationGratuiteHeures" defaultValue={offre.annulationGratuiteHeures}>
+                {[...new Set([...ANNULATIONS_PROPOSEES, offre.annulationGratuiteHeures])].sort((a, b) => a - b).map((h) => (
+                  <option key={h} value={h}>
+                    {libelleAnnulation(h)}
+                  </option>
+                ))}
+              </select>
+            </Champ>
+          </div>
+        </Carte>
+
+        <div className="savebar">
+          <span className="t">
+            {brouillon ? "Un brouillon n'est visible que par la cave." : "Les changements s'appliquent aux prochaines réservations."}
+          </span>
+          {brouillon ? (
+            <>
+              <button type="submit" className="ec-btn" name="intention" value="enregistrer" disabled={enCours}>
+                Enregistrer le brouillon
+              </button>
+              <button type="submit" className="ec-btn ec-btn--primary" name="intention" value="publier" disabled={enCours}>
+                Publier
+              </button>
+            </>
+          ) : (
+            <button type="submit" className="ec-btn ec-btn--primary" name="intention" value="enregistrer" disabled={enCours}>
+              Enregistrer
+            </button>
+          )}
+        </div>
+      </form>
+    </>
+  );
+}

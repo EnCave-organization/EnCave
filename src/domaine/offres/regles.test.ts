@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   annulationGratuite,
+  appliquerTraductions,
+  languesARelire,
   appliquerTexteFrancais,
   copieDeOffre,
   estReservable,
@@ -235,5 +237,28 @@ describe("Affichage", () => {
     expect(libelleDelai(2)).toBe("2 heures");
     expect(libelleAnnulation(168)).toBe("7 jours avant");
     expect(libelleAnnulation(0)).toBe("La dernière minute");
+  });
+});
+
+describe("E1.7 — traductions saisies par la cave", () => {
+  const avant = [
+    { langue: "fr" as const, titre: "Dégustation", description: "Six vins.", etat: "relu" as const },
+    { langue: "de" as const, titre: "Degustation", description: "Sechs Weine.", etat: "relu" as const },
+  ];
+  it("traduction non touchée, français changé : repasse à relire", () => {
+    const fr = appliquerTexteFrancais(avant, "Dégustation des cépages", "Six vins.");
+    const r = appliquerTraductions(avant, fr, [{ langue: "de", titre: "Degustation", description: "Sechs Weine.", etat: "relu" }]);
+    expect(r.find((t) => t.langue === "de")?.etat).toBe("a_relire");
+  });
+  it("traduction écrite par la cave : prise telle quelle ; vidée : retirée", () => {
+    const fr = appliquerTexteFrancais(avant, "Dégustation", "Six vins.");
+    const r = appliquerTraductions(avant, fr, [
+      { langue: "en", titre: "Tasting", description: "Six wines.", etat: "relu" },
+      { langue: "de", titre: "", description: "", etat: "relu" },
+    ]);
+    expect(r.map((t) => t.langue)).toEqual(["fr", "en"]);
+  });
+  it("les langues à relire de l'offre", () => {
+    expect(languesARelire({ textes: avant, languesPubliees: ["fr", "de", "en"] })).toEqual(["en"]);
   });
 });

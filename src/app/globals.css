@@ -1,84 +1,17 @@
 @import "tailwindcss";
 
 /*
- * Couleurs du design system (D-043), recopiées de
- * docs/design-system/project/tokens.json. Ce fichier-là fait foi :
- * si une valeur y change, on la change ici. Aucune couleur en dur ailleurs.
+ * Tokens et composants du design system (D-043), structure de l'application
+ * reprise de la maquette (D-048, D-050). Aucune couleur en dur ailleurs.
  */
+@import "../styles/tokens.css";
+@import "../styles/composants.css";
+@import "../styles/application.css";
 
+/* Les polices viennent de next/font (layout.tsx). */
 :root {
-  --surface: #ffffff;
-  --surface-side: #f6f2ee;
-  --surface-hover: #faf7f3;
-  --surface-muted: #f1ede8;
-  --ink: #1c1917;
-  --ink-2: #5f5750;
-  --ink-3: #6f665f;
-  --line: #ebe5de;
-  --line-strong: #d8d0c7;
-  --line-control: #948a80;
-  --brand: #8a1c2c;
-  --brand-press: #74141f;
-  --on-brand: #ffffff;
-  --brand-text: #8a1c2c;
-  --brand-tint: #f8ecee;
-  --brand-line: #e7c3c9;
-  --attention-tint: #fcf5e1;
-  --attention-line: #ecdcab;
-  --attention-ink: #5f4500;
-  --attention-mark: #b0811a;
-  --ok-tint: #e3f0e0;
-  --ok-ink: #22492a;
-  --ok-mark: #3d8a4c;
-  --warn-tint: #fbe6da;
-  --warn-ink: #7a2a12;
-  --danger: #b3261e;
-  --on-danger: #ffffff;
-  --danger-text: #b3261e;
-  --info-tint: #dbe7f0;
-  --info-ink: #1d465f;
-  --ai-tint: #efe7f5;
-  --ai-ink: #4b2a63;
-  --scrim: rgba(28,25,23,0.32);
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #1a1716;
-    --surface-side: #131110;
-    --surface-hover: #221e1c;
-    --surface-muted: #292523;
-    --ink: #f2eee9;
-    --ink-2: #b9b1a9;
-    --ink-3: #958d85;
-    --line: #2c2825;
-    --line-strong: #453f3a;
-    --line-control: #7d746c;
-    --brand: #a8283c;
-    --brand-press: #bd3349;
-    --on-brand: #ffffff;
-    --brand-text: #f0a0ab;
-    --brand-tint: #33191d;
-    --brand-line: #5a2a31;
-    --attention-tint: #2a2413;
-    --attention-line: #57491f;
-    --attention-ink: #f0d68a;
-    --attention-mark: #e0b84f;
-    --ok-tint: #1c2e1f;
-    --ok-ink: #a5d6ad;
-    --ok-mark: #6cc47d;
-    --warn-tint: #3a2016;
-    --warn-ink: #f3b294;
-    --danger: #c2362d;
-    --on-danger: #ffffff;
-    --danger-text: #ffb4ab;
-    --info-tint: #172a36;
-    --info-ink: #a9cfe6;
-    --ai-tint: #2a1f33;
-    --ai-ink: #d5bdea;
-    --scrim: rgba(0,0,0,0.55);
-  }
+  --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
+  --font-ui: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @theme inline {
@@ -119,8 +52,3 @@
   --font-ui: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-body {
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-ui);
-}

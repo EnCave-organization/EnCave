@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { Wine } from "lucide-react";
+import { Icone } from "@/composants/icones";
+import { caveOu404, initiales } from "./donnees";
+import { NavLien } from "./nav-lien";
+
+/**
+ * Les sections de l'application, dans l'ordre de la maquette (D-048).
+ * Seules celles déjà développées apparaissent ; les autres arrivent avec leur epic.
+ */
+const SECTIONS = [{ chemin: "offres", libelle: "Offres", icone: Wine }] as const;
+
+export async function Coquille({ params, children }: { params: Promise<{ slug: string }>; children: React.ReactNode }) {
+  const { slug } = await params;
+  const cave = await caveOu404(slug);
+  const sigle = initiales(cave.nom);
+  return (
+    <div className="app">
+      <aside className="side ec-sidenav">
+        <div className="mark">EnCave</div>
+        <Link className="cave" href={`/cave/${slug}/offres`}>
+          <span className="logo" aria-hidden="true">{sigle}</span>
+          <span>
+            <b>{cave.nom}</b>
+          </span>
+        </Link>
+        <nav aria-label="Menu">
+          {SECTIONS.map((s) => (
+            <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`}>
+              <Icone icone={s.icone} />
+              <span>{s.libelle}</span>
+            </NavLien>
+          ))}
+        </nav>
+      </aside>
+      <div className="main" id="main">
+        <div className="in">
+          <div className="top">
+            <Link className="topcave" href={`/cave/${slug}/offres`}>
+              <span className="logo" aria-hidden="true">{sigle}</span>
+              {cave.nom}
+            </Link>
+          </div>
+          {children}
+        </div>
+      </div>
+      <nav className="tabs ec-tabbar" aria-label="Menu">
+        {SECTIONS.map((s) => (
+          <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`}>
+            <Icone icone={s.icone} taille={23} />
+            <span>{s.libelle}</span>
+          </NavLien>
+        ))}
+      </nav>
+    </div>
+  );
+}
