@@ -51,6 +51,7 @@ tests/                    tests unittest ; la CI (.github/workflows/) lance scri
 docs/etude-marche-2026-12.md  étude de marché de Sam : cible, MVP, prix, preuves à obtenir (D-027 à D-029)
 docs/entretiens/          guide d'entretien, premières caves (en pause, resservira pour la vente)
 docs/specs/               specs du studio de dev (mode d'emploi : docs/studio.md)
+docs/skills-tiers/        sources, commits et licences des skills tiers (D-031)
 docs/depenses.md          journal des dépenses (Treg…), contrôlé en CI
 .claude/agents/           planificateur, codeur, verificateur, treg
 .claude/hooks/            hooks « tests d'abord »

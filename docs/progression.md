@@ -36,7 +36,7 @@ maj: 2026-12-02
 - [ ] Compléter ces 4 fiches : avis Google de 3 d'entre elles (appels Treg refusés par le contrôle d'autorisations du thread), sites abbet-vins.com et cavebeltrami.ch injoignables depuis le cloud. Puis les caves de Fully de taille inconnue (H-08).
 - [ ] Recensement : relancer `python3 scripts/recensement.py --pages <cache>` deux fois par an ; l'annuaire peut être en retard (la Cave des Ponts a un site que l'annuaire ne montre pas, et 6,5 ha au lieu de 3).
 - [ ] Plus tard (D-018) : sortir le studio dans un plugin Claude Code, réutilisable sur le repo produit.
-- [x] Installer les skills tiers de construction dans le repo (grill-me, grilling, apple-design, humanizer, 7 skills marketing), relus et sourcés (2.12.2026, D-031, [[skills-tiers]]).
+- [x] Installer les skills tiers de construction dans le repo (grill-me, grilling, apple-design, humanizer, 7 skills marketing), relus et sourcés (2.12.2026, D-031, [[skills-tiers/README]]).
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
