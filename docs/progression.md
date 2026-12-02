@@ -34,6 +34,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Clé OpenRouter** `encave` avec limite de dépense, à coller dans Vercel (`OPENROUTER_API_KEY`). Utile pour E1.7.
 - [ ] **Domaine `encave.ch`** : à Sam (confirmé le 2.12.2026), à brancher plus tard sur Vercel et Brevo.
 - [x] **Projet Vercel `encave` créé** le 2.12.2026, relié au repo : https://encave-ashen.vercel.app. Connecteur Vercel de Claude reconnecté par Sam : il voit le projet.
+- [x] **Repo transféré** dans l'organisation `EnCave-organization` le 2.12.2026 (D-047) : app Claude installée, Vercel relié.
 - [x] **Relecture Claude sur GitHub réveillée** (D-039) : secret `CLAUDE_CODE_OAUTH_TOKEN` ajouté par Sam le 2.12.2026.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
@@ -60,6 +61,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 02.12.2026 — Bascule vers le repo de l'organisation (thread « Basculer vers le repo de l'organisation »)
+- Repo transféré par Sam vers `EnCave-organization/EnCave` (D-047). Ancien nom remplacé dans CLAUDE.md, les règles et la doc.
+- PR #32 (infrastructure, D-046) mergée. Vercel reçoit les merges du nouveau repo ; CI et relecture Claude vérifiées sur cette PR.
 
 ### 02.12.2026 — Socle du code (thread « Poser la structure du code »)
 - Application Next.js 16 à la racine, une seule page « EnCave » au centre, aux couleurs et polices du design system, clair et sombre (D-045).

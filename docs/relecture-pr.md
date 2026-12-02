@@ -20,7 +20,7 @@ La relecture puise dans les limites de ton abonnement Pro ou Max, comme un threa
 
 1. **Créer le jeton.** Sur ton PC Windows, avec l'app Claude ouverte, dis-le dans le thread : je lance `claude setup-token` sur ton PC. Une page s'ouvre dans ton navigateur : clique **Autoriser**. Un jeton qui commence par `sk-ant-oat` s'affiche : copie-le.
    - Si tu préfères le faire seul : ouvre PowerShell, tape `claude setup-token`, Entrée, puis pareil.
-2. **Le donner à GitHub.** Ouvre <https://github.com/Samoulou/EnCave/settings/secrets/actions/new> (marche sur téléphone).
+2. **Le donner à GitHub.** Ouvre <https://github.com/EnCave-organization/EnCave/settings/secrets/actions/new> (marche sur téléphone).
    - Name : `CLAUDE_CODE_OAUTH_TOKEN`
    - Secret : colle le jeton
    - Clique **Add secret**.
