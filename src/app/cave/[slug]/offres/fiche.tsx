@@ -27,6 +27,7 @@ import {
 import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/format";
 import type { Offre } from "@/domaine/offres/regles";
 import { enregistrerFiche, type EtatFiche } from "./actions";
+import { INTENTION_TRADUIRE } from "./intentions";
 
 type Props = {
   slug: string;
@@ -35,6 +36,8 @@ type Props = {
   ageMaxEnfant: number;
   /** Ce que la fiche affiche en arrivant, par exemple les langues à relire après « Publier ». */
   etatInitial?: EtatFiche;
+  /** L'onglet de langue ouvert en arrivant (après une proposition de l'IA, par exemple). */
+  langueInitiale?: Langue;
 };
 
 const enFrancs = (centimes: number | null) => (centimes === null ? "" : String(centimes / 100));
@@ -58,6 +61,16 @@ function Champ({ label, erreur, aide, children }: { label: string; erreur?: stri
   );
 }
 
+/** E1.7 — Enregistre la fiche, puis demande à l'IA le texte de cette langue. */
+function BoutonProposer({ langue, enCours, libelle }: { langue: Langue; enCours: boolean; libelle: string }) {
+  return (
+    <button type="submit" className="ec-btn ec-btn--sm" name="intention" value={`${INTENTION_TRADUIRE}${langue}`} disabled={enCours}>
+      <Icone icone={Sparkles} />
+      {enCours ? "L'IA écrit…" : libelle}
+    </button>
+  );
+}
+
 function Carte({ id, titre, children }: { id: string; titre: string; children: React.ReactNode }) {
   return (
     <section className="ec-card" id={`s-${id}`} aria-labelledby={`t-${id}`}>
@@ -69,10 +82,10 @@ function Carte({ id, titre, children }: { id: string; titre: string; children: R
   );
 }
 
-export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {} }: Props) {
+export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(enregistrerFiche.bind(null, slug, offreId), etatInitial);
   const e = etat.erreurs ?? {};
-  const [langue, setLangue] = useState<Langue>(LANGUE_DE_SAISIE);
+  const [langue, setLangue] = useState<Langue>(langueInitiale);
   const [modePrix, setModePrix] = useState<ModePrix>(offre.modePrix);
   const [options, setOptions] = useState(
     offre.options.map((o, i) => ({ cle: i, nom: o.nom, prix: enFrancs(o.prixCentimes) })),
@@ -183,7 +196,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
             return (
               <div key={l} className="form" hidden={langue !== l} role="tabpanel">
                 {!fr && <input type="hidden" name={`etat_${l}`} value={etats[l]} />}
-                {!fr && etats[l] === "a_relire" && (
+                {!fr && t && etats[l] === "a_relire" && (
                   <div className="banner banner--ai">
                     <Icone icone={Sparkles} />
                     <span className="t">
@@ -194,13 +207,18 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                     <button type="button" className="ec-btn ec-btn--sm" onClick={() => setEtats((x) => ({ ...x, [l]: "relu" }))}>
                       J&apos;ai relu, c&apos;est bon
                     </button>
+                    <BoutonProposer langue={l} enCours={enCours} libelle="Proposer à nouveau" />
                   </div>
                 )}
                 {!fr && !t && (
-                  <p className="quiet">
-                    Pas encore de texte en {LIBELLES_LANGUE[l].toLowerCase()}. Écris-le ici, ou publie sans cette langue :
-                    l&apos;offre ne sera pas montrée aux visiteurs dans cette langue.
-                  </p>
+                  <div className="banner">
+                    <span className="t">
+                      <b>Pas de texte en {LIBELLES_LANGUE[l].toLowerCase()}</b>
+                      L&apos;IA peut le proposer à partir du français. Tu relis avant de publier. Sans texte, l&apos;offre ne
+                      sera pas montrée aux visiteurs dans cette langue.
+                    </span>
+                    <BoutonProposer langue={l} enCours={enCours} libelle="Proposer le texte" />
+                  </div>
                 )}
                 <Champ label={fr ? "Titre" : `Titre en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={fr ? e.titre : e[`traductions.${l}.titre`]}>
                   <input
@@ -223,8 +241,8 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
           })}
           {langue === LANGUE_DE_SAISIE && (
             <p className="quiet">
-              Tu écris en français. L&apos;allemand et l&apos;anglais sont relus par toi avant d&apos;être montrés aux
-              visiteurs.
+              Tu écris en français. L&apos;IA propose l&apos;allemand et l&apos;anglais, tu relis. Avant de publier,
+              chaque langue est relue ou retirée.
             </p>
           )}
         </Carte>

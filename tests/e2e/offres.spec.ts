@@ -49,6 +49,19 @@ test("une erreur de saisie s'affiche sous le champ, sans perdre ce qui est écri
   await expect(page.getByLabel("Titre", { exact: true })).toHaveValue("Offre avec erreur");
 });
 
+// E1.7 sans clé OpenRouter (CI) : l'échec de l'IA ne fait rien perdre et le dit.
+test("si l'IA ne répond pas, l'offre est enregistrée et la cave peut écrire le texte elle-même", async ({ page }) => {
+  const titre = `Visite e2e ${Date.now()}`;
+  await page.goto(`${CAVE}/nouvelle`);
+  await page.getByLabel("Titre", { exact: true }).fill(titre);
+  await page.getByRole("tab", { name: /Anglais/ }).click();
+  await page.getByRole("button", { name: "Proposer le texte" }).last().click();
+  await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
+  await expect(page.getByText(/l'IA n'a pas pu proposer le texte/)).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Anglais/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("textbox", { name: "Titre en anglais" })).toBeVisible();
+});
+
 test("dupliquer, archiver puis annuler l'archivage", async ({ page }) => {
   await page.goto(CAVE);
   const ligne = page.getByRole("listitem").filter({ hasText: "Soirée raclette et Cornalin" }).first();

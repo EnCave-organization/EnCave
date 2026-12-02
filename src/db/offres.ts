@@ -6,7 +6,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { caves, journal, offreOptions, offreTextes, offres } from "./schema";
-import type { Langue } from "@/domaine/offres/choix";
+import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import {
   appliquerTexteFrancais,
   appliquerTraductions,
@@ -18,6 +18,7 @@ import {
   type VerdictPublication,
 } from "@/domaine/offres/regles";
 import type { OffreSaisie } from "@/domaine/offres/saisie";
+import { MESSAGE_SANS_TITRE, TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
 
 export type Cave = typeof caves.$inferSelect;
 export type OffreEnBase = Offre & { id: string; modifieeLe: Date };
@@ -258,6 +259,37 @@ export function restaurerOffre(caveId: string, offreId: string, b?: Base): Promi
       if (!o.archiveeLe) return;
       await remplacer(tx, caveId, offreId, { ...o, archiveeLe: null });
       await noter(tx, caveId, offreId, "restauree");
+    },
+    b,
+  );
+}
+
+/**
+ * E1.7 — L'IA propose le texte d'une langue à partir du français. Le texte arrive
+ * « à relire » : il n'est pas publié tant que la cave ne l'a pas validé.
+ * Si l'IA échoue, rien n'est écrit.
+ */
+export async function proposerTraduction(
+  caveId: string,
+  offreId: string,
+  langue: Langue,
+  traduire: Traducteur,
+  b?: Base,
+): Promise<void> {
+  if (langue === LANGUE_DE_SAISIE) throw new Error("Le français est la langue de saisie.");
+  const o = await avecCave(caveId, (tx) => charger(tx, offreId), b);
+  const fr = o.textes.find((t) => t.langue === LANGUE_DE_SAISIE);
+  if (!fr?.titre.trim()) throw new TraductionImpossible(MESSAGE_SANS_TITRE);
+  // L'appel à l'IA se fait hors transaction : il peut durer plusieurs secondes.
+  const propose = await traduire({ titre: fr.titre, description: fr.description }, langue);
+  await avecCave(
+    caveId,
+    async (tx) => {
+      await charger(tx, offreId);
+      await tx.delete(offreTextes).where(and(eq(offreTextes.offreId, offreId), eq(offreTextes.langue, langue)));
+      await tx.insert(offreTextes).values({ offreId, caveId, langue, ...propose, etat: "a_relire" });
+      await tx.update(offres).set({ modifieeLe: new Date() }).where(eq(offres.id, offreId));
+      await noter(tx, caveId, offreId, "traduction_proposee", { langue });
     },
     b,
   );

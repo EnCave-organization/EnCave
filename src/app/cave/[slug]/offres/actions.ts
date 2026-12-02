@@ -12,10 +12,14 @@ import {
   creerOffre,
   dupliquerOffre,
   enregistrerOffre,
+  proposerTraduction,
   publierOffre,
   restaurerOffre,
   trouverCave,
 } from "@/db/offres";
+import { traducteurOpenRouter } from "@/connecteurs/openrouter/traducteur";
+import { TraductionImpossible } from "@/domaine/offres/traduction";
+import { INTENTION_TRADUIRE } from "./intentions";
 
 export type EtatFiche = {
   erreurs?: Record<string, string>;
@@ -79,6 +83,21 @@ export async function enregistrerFiche(
   if (offreId) await enregistrerOffre(c.id, offreId, lu.data);
 
   const intention = String(fd.get("intention") ?? "enregistrer");
+  if (intention.startsWith(INTENTION_TRADUIRE)) {
+    const langue = intention.slice(INTENTION_TRADUIRE.length) as Langue;
+    if (!LANGUES.includes(langue) || langue === LANGUE_DE_SAISIE) throw new Error("Langue inconnue.");
+    let raison: string | null = null;
+    try {
+      await proposerTraduction(c.id, id, langue, traducteurOpenRouter);
+    } catch (err) {
+      if (!(err instanceof TraductionImpossible)) throw err;
+      raison = err.message;
+    }
+    revalidatePath(chemin(slug));
+    // Une nouvelle offre vient d'être créée : on va sur sa page, l'échec y est rappelé.
+    if (raison && offreId) return { message: `${raison} Tu peux réessayer ou écrire le texte toi-même.` };
+    redirect(`${chemin(slug, id)}?l=${langue}&fait=${raison ? "non-traduite" : "traduite"}`);
+  }
   if (intention.startsWith("publier")) {
     const sans = intention === "publier-sans" ? fd.getAll("sansLangue").map(String) as Langue[] : [];
     const verdict = await publierOffre(c, id, sans);

@@ -1,0 +1,55 @@
+/**
+ * E1.7 — L'IA propose l'allemand et l'anglais à partir du français ; la cave relit.
+ * Les consignes ci-dessous sont des règles métier : elles disent comment une cave
+ * valaisanne parle à ses visiteurs.
+ */
+import { z } from "zod";
+import { LIBELLES_LANGUE, type Langue } from "./choix";
+
+export type TexteATraduire = { titre: string; description: string };
+export type Traducteur = (texte: TexteATraduire, vers: Langue) => Promise<TexteATraduire>;
+
+/** La proposition n'a pas pu être faite ; le message est montré tel quel à la cave. */
+export class TraductionImpossible extends Error {}
+
+/** Il faut un titre en français pour proposer une autre langue. */
+export const MESSAGE_SANS_TITRE = "Écris d'abord le titre en français : l'IA traduit à partir de lui.";
+
+/** Réglages de l'appel (D-042 : Claude Sonnet pour rédiger et traduire, via OpenRouter). */
+export const REGLAGES_TRADUCTION = {
+  /** Modèle OpenRouter ; la variable OPENROUTER_MODELE_TRADUCTION le remplace sans changer le code. */
+  modele: "anthropic/claude-sonnet-5.5",
+  /** Au-delà, la cave voit « L'IA n'a pas répondu à temps » et rien n'est écrit. */
+  delaiMs: 30_000,
+} as const;
+
+const PRECISIONS: Partial<Record<Langue, string>> = {
+  de: "Écris en allemand standard de Suisse : « ss » à la place de « ß ». Vouvoie le visiteur (Sie).",
+  en: "Écris en anglais britannique, simple et chaleureux.",
+};
+
+export function consignesTraduction(vers: Langue): string {
+  return [
+    `Tu traduis la fiche d'une offre d'une cave du Valais (Suisse), du français vers l'${LIBELLES_LANGUE[vers].toLowerCase()}.`,
+    "Garde le ton, la longueur et le sens. N'ajoute rien, n'invente rien.",
+    "Ne traduis pas les noms de cépages, de vins, de lieux ni de la cave (Petite Arvine, Cornalin, Humagne, Fully…).",
+    "Les prix restent en CHF.",
+    PRECISIONS[vers] ?? "",
+    "Réponds seulement avec le titre et la description traduits.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+export const schemaTraduction = z.object({
+  titre: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(2000),
+});
+
+/** Le schéma JSON demandé à l'IA (le même que `schemaTraduction`). */
+export const SCHEMA_JSON_TRADUCTION = {
+  type: "object",
+  properties: { titre: { type: "string" }, description: { type: "string" } },
+  required: ["titre", "description"],
+  additionalProperties: false,
+} as const;
