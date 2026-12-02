@@ -71,10 +71,13 @@ docs/architecture.md          architecture et pile technique (D-040)
 docs/instructions-projet.md   instructions du Claude Project
 docs/skills-tiers/            sources et licences des skills tiers
 caves/                        fiches caves et registre.csv
+src/app/                      l'application Next.js (écrans)
+tests/e2e/                    parcours Playwright (390 px)
 .claude/                      agents, rules, skills, settings
-.github/workflows/            relecture Claude des PR
+.github/workflows/            CI (types, lint, tests) et relecture Claude des PR
+vercel.json                   déploiement : main seulement, à Francfort (D-044)
 ```
-Le code du produit arrivera ici, avec ses tests et sa CI. Pile technique (D-040, détail dans `docs/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, Better Auth, Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes de test, à créer avec le premier code : `pnpm test`, `pnpm test:e2e`, `pnpm lint`.
+Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D-045). Pile technique (D-040, détail dans `docs/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, Better Auth, Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, construit l'application), `pnpm lint`, `pnpm typecheck`. Next.js 16 diffère de ce que tu connais : lis `AGENTS.md` avant d'écrire du code.
 
 Écris du markdown propre, lisible par un humain : Sam relit sur son téléphone (GitHub, Claude).
 

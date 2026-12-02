@@ -11,3 +11,17 @@ Thumbs.db
 .env
 .env.*
 
+
+# Application (Next.js)
+/node_modules
+/.next/
+/out/
+/build
+/coverage
+/test-results/
+/playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+*.pem
+.pnpm-debug.log*
