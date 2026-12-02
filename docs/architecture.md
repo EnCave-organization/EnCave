@@ -53,7 +53,7 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 | Nom de domaine | `encave.ch` (à vérifier : déjà à Sam ?) | 0 $ | ~1 $ / mois |
 | **Total** | | **~1 $ / mois** | **~25 $ / mois** |
 
-À 20 caves, l'estimation monte à environ 50 à 70 $ par mois (Brevo payant, plus de calcul et d'IA), pour 1 800 CHF de revenus au prix de test le plus bas. Ces montants sont des estimations à partir des grilles publiques (sources en bas de page).
+À 20 caves, l'estimation monte à environ 50 à 70 $ par mois (Brevo payant, plus de calcul et d'IA), soit environ 45 à 60 CHF, pour 1 800 CHF de revenus au prix de test le plus bas (20 × 90 CHF). Ces montants sont des estimations de l'agent à partir des grilles publiques (sources en bas de page), à revoir avec les vrais volumes de la cave pilote.
 
 ## Pourquoi ces choix
 
@@ -82,7 +82,7 @@ Better Auth, une bibliothèque libre qui garde comptes et sessions dans notre pr
 ### E-mails au nom de la cave
 Brevo, entreprise française avec données dans l'UE, gratuit jusqu'à 300 e-mails par jour. Les e-mails partent de `reservations@encave.ch` avec le nom de la cave comme expéditeur et l'adresse de la cave en réponse : le visiteur voit « Cave des Trois Murets » et répond directement à la cave (règle E4). Plus tard, une cave pourra envoyer depuis son propre domaine. Brevo fait aussi les SMS (E4 plus tard) et les newsletters (E13, déjà citées dans la référence) : un seul fournisseur. Écarté : Resend (excellent outil, mais données de compte aux États-Unis et région UE réservée au plan payant).
 
-Fiabilité : chaque message à envoyer est d'abord écrit dans la base (table « à envoyer »), dans la même transaction que la réservation, puis envoyé tout de suite. Si l'envoi échoue, une tâche planifiée le renvoie. La confirmation part donc en quelques secondes (critère E4 : moins d'une minute) et ne se perd jamais.
+Fiabilité : chaque message à envoyer est d'abord écrit dans la base (table « à envoyer »), dans la même transaction que la réservation, puis envoyé tout de suite. Si l'envoi échoue, une tâche planifiée le renvoie. La confirmation part donc en quelques secondes au premier envoi (critère E4 : moins d'une minute) et ne se perd jamais. Sur le plan gratuit, le renvoi d'un envoi raté peut attendre la tâche du jour ; en Pro, on la passe toutes les 5 minutes.
 
 ### Tâches planifiées
 Vercel Cron lance une tâche chaque jour (rappels de la veille, résumé du soir pour la cave, réservations en attente depuis 48 h, renouvellement des abonnements d'agenda). Le plan gratuit limite à une exécution par jour, ce qui suffit en L1. Les fuseaux sont toujours calculés en heure suisse (`Europe/Zurich`).
@@ -171,3 +171,5 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 - Stripe, TWINT avec Connect : https://docs.stripe.com/payments/twint ; prix en Suisse : https://stripe.com/ch/pricing
 - Claude sur Bedrock depuis Zurich, inférence dans l'UE : https://aws.amazon.com/blogs/alps/unlocking-ai-flexibility-in-switzerland-a-guide-to-cross-region-inference-for-eu-data-processing-and-model-access
 - Mistral Voxtral, 0,003 $ la minute : https://mistral.ai/news/voxtral-transcribe-2
+
+**À vérifier** (connus de l'agent, non revérifiés le 2.12.2026) : Supabase gratuit en pause après 7 jours d'inactivité et Pro à 25 $ par mois (https://supabase.com/pricing) ; données de Clerk aux États-Unis (https://clerk.com/pricing) ; Auth.js sans gestion d'organisations (https://authjs.dev) ; Better Auth et son module organisation (https://www.better-auth.com/docs/plugins/organization) ; Cloudflare Workers gratuit en usage commercial (https://developers.cloudflare.com/workers/platform/pricing/) ; prix des SMS Brevo vers la Suisse : inconnu ; prix du plan Pro de Resend : environ 20 $ par mois d'après des guides tiers.
