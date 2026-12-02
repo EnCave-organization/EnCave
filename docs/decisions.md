@@ -197,3 +197,10 @@ maj: 2026-12-02
 **Pourquoi :** Sam, le 2.12.2026, après la maquette (D-032) et les questions sur les CRM, les newsletters et les sites (D-033) : « on n'est pas mûrs pour le bureau du vigneron, il faut définir un écosystème ». La maquette a montré qu'on supposait des outils que la cible n'a pas.
 **Décidé par :** Sam
 **Statut :** active
+
+
+## D-035 · 02.12.2026 · Pile design : Impeccable (sans ses scripts), Emil Kowalski, GSAP ; Playwright sans MCP
+**Décision :** (1) Ajout au repo des skills `impeccable` (direction), `animation-performance` (Emil Kowalski, à côté d'`apple-design` déjà présent) et des 8 skills officiels `gsap-*` (mouvement). (2) Impeccable est copié sans son dossier `scripts/` : uniquement `SKILL.md` et `reference/`. (3) Contrôle par Playwright, déjà installé dans les threads cloud, sans MCP. (4) Références : Claude Design et captures Playwright des sites cités par Sam. Sources, commits et licences : `docs/skills-tiers/`.
+**Pourquoi :** pile design choisie par Sam le 2.12.2026. Le lanceur d'Impeccable télécharge un moteur binaire depuis GitHub, installe un hook et pousse une connexion à un compte : du code exécuté hors de notre contrôle, contraire à la règle de D-031 (que du texte). Le skill prévoit un mode sans lanceur. Les threads du Project ne chargent pas les MCP du repo (`.mcp.json`), seulement les connecteurs du compte Claude : un MCP Playwright n'y tournerait pas, alors que Playwright y est déjà. Écarté : Subframe (29 $ par mois et par éditeur au-delà du plan gratuit, écarté par Sam) ; uiscanner (local, connexion dans un navigateur, inutilisable dans les threads) ; Impeccable avec ses scripts.
+**Décidé par :** Sam (la pile), agent (installation sans scripts, Playwright sans MCP)
+**Statut :** active

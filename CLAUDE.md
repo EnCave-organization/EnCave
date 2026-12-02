@@ -39,7 +39,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
 - `/compte-rendu-entretien` — transforme les notes d'un entretien avec une cave en compte-rendu, met à jour la fiche et les hypothèses.
 - `/studio` — fait passer une fonctionnalité de code de la demande à `main` (planificateur, codeur sous hooks, vérificateur). **Obligatoire dès qu'on touche à `scripts/` ou `.claude/hooks/`.**
-- Skills tiers (D-031, sources dans `docs/skills-tiers/`) : `grilling` (et `/grill-me`) pour passer un plan au crible, `apple-design` pour les interfaces, `humanizer` contre les tics d'écriture IA, et marketing : `product-marketing`, `copywriting`, `copy-editing`, `emails`, `content-strategy`, `pricing`, `launch`.
+- Skills tiers (D-031, sources dans `docs/skills-tiers/`) : `grilling` (et `/grill-me`) pour passer un plan au crible, design (pile de Sam, D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et les skills `gsap-*` pour le mouvement, contrôle par Playwright ; `humanizer` contre les tics d'écriture IA, et marketing : `product-marketing`, `copywriting`, `copy-editing`, `emails`, `content-strategy`, `pricing`, `launch`.
 
 ## Structure du repo
 ```

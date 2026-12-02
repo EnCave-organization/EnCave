@@ -71,6 +71,11 @@ maj: 2026-12-02
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 02.12.2026 — Refonte : base minimale et pile design (thread « Repartir de zéro : outils, agents et docs »)
+- Sam repense le projet et veut repartir de zéro dans la doc. Proposition faite (connecteurs, skills, agents, docs), en attente de sa vision : rien supprimé.
+- Pile design de Sam installée (D-035) : `impeccable` (sans ses scripts), `animation-performance`, 8 skills `gsap-*` ; Playwright sans MCP ; Subframe et uiscanner écartés.
+- Appris : les threads du Project ne chargent pas `.mcp.json`, seulement les connecteurs du compte Claude.
+
 ### 02.12.2026 — Maquette du parcours vigneron (thread « Maquetter le produit côté vigneron »)
 - Maquette cliquable pour téléphone publiée : vocal ou photo, fiche FR/DE, pouce, correction, refus, publication, newsletter de décembre, envoi programmé. Cave fictive à Chamoson (D-032).
 - Premiers usages des skills tiers : `apple-design` (barre translucide, retour au toucher, bulles qui naissent de leur côté, 3 s pour annuler, réglages d'accessibilité) et `humanizer` sur les textes.
