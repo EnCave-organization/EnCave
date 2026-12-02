@@ -6,7 +6,7 @@ maj: 2026-12-02
 # Hypothèses
 
 > Ce qu'on croit vrai, mais qui n'est pas prouvé. Chaque hypothèse a un test.
-> Statuts : à tester · en test · confirmée · infirmée.
+> Statuts : à tester · en test · confirmée · infirmée · abandonnée.
 
 | ID | Hypothèse | Comment on la teste | Statut |
 |---|---|---|---|
@@ -19,10 +19,10 @@ maj: 2026-12-02
 | H-07 | Le système multi-agents demandera l'abonnement Claude à 100 dès les niveaux 2–3. | Suivre la consommation (`/usage`) au niveau 2. | à tester |
 | H-08 | Les petites caves (≤ 5 ha) sont la bonne porte d'entrée, mais la carte n'en voit que 37 : la surface n'est publiée que par 68 caves sur 343 (annuaire Swiss Wine Valais, 30.11.2026). Le vrai nombre de petites caves est bien plus grand. | Compléter la taille par les fiches (`/fiche-cave`) des caves prioritaires, en commençant par Fully, puis par les entretiens. Premier indice (30.11.2026) : la Cave des Ponts annonce 3 ha dans l'annuaire mais 6,5 ha sur son site, et un site web que l'annuaire ne montre pas : l'annuaire peut être en retard. Deuxième indice (30.11.2026) : le Domaine Passaquay annonce 1,5 ha sur son site depuis 2024, l'annuaire en affiche encore 4. | en test |
 | H-09 | Une cave indépendante paie 90 à 190 CHF/mois (plus 300 à 500 CHF de mise en place) pour des fiches et newsletters FR/DE faites pour elle. C'est la décision que l'étude laisse ouverte. | Niveau 7 : offre fondatrice prépayée en ligne (Stripe), -50 % la première année. Seuil : **5 précommandes**. Le plein tarif se teste au renouvellement. | à tester |
-| H-10 | Un mini-audit gratuit du site, avec une fiche de la cave déjà traduite en allemand, suffit à intéresser une cave sans entretien. | Niveau 5 : envoi à 100 caves de la cible (D-027). Seuil : **10 réponses ou plus**. | à tester |
+| H-10 | Un mini-audit gratuit du site, avec une fiche de la cave déjà traduite en allemand, suffit à intéresser une cave sans entretien. | Niveau 5 : envoi à 100 caves de la cible (D-027). Seuil : **10 réponses ou plus**. Abandonnée le 2.12.2026 : Sam ne veut pas envoyer d'audit (D-030). | abandonnée |
 | H-11 | Une cave utilise vraiment un démonstrateur piloté depuis le téléphone (note vocale, photo, validation d'un pouce). | Niveau 6 : 5 caves, 1 mois gratuit. Seuil : **3 caves qui valident au moins 4 contenus**. Teste aussi H-03. | à tester |
 | H-12 | Une cave qui paie reste. | Niveau 7 : abonnement après le 3e mois. Seuil : **80 % des caves restent**. | à tester |
-| H-13 | Le manque n°1 des caves de la cible est la newsletter et la version allemande (25 % et 33 % sur un échantillon de 12 sites, étude du 2.12.2026). | Les 100 mini-audits du niveau 4 relèvent boutique, newsletter, allemand et réservation sur chaque site : la mesure passe de 12 à 100 sites, sans coût. | à tester |
+| H-13 | Le manque n°1 des caves de la cible est la newsletter et la version allemande (25 % et 33 % sur un échantillon de 12 sites, étude du 2.12.2026). | Relevé de boutique, newsletter, allemand et réservation sur les sites lus pour la cible (niveau 4), sans coût et sans contacter les caves. | à tester |
 | H-14 | Le même moteur (fiches, newsletter, validation au téléphone) sert les brasseries artisanales, 2e marché (147 en Suisse romande). | Seulement après la porte du niveau 7 (D-027) : mini-audits sur 20 brasseries. | à tester |
 
 ## Repères chiffrés (nov. 2026, avec sources)
