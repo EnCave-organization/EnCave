@@ -6,7 +6,7 @@ statut: a-contacter      # a-contacter | contactee | entretien-fait | pilote | c
 dernier_contact: 
 oenotourisme: oui        # oui | non | inconnu
 hebergement: non         # oui | non | inconnu
-webshop: inconnu         # oui | non | inconnu
+webshop: non              # oui | non | inconnu
 avis_google: inconnu
 sources_maj: 2026-11-30
 ---
@@ -33,6 +33,7 @@ sources_maj: 2026-11-30
 - **Site :** [abbet-vins.com](https://www.abbet-vins.com/) — non consulté (voir limite plus haut). L'annuaire le liste comme site officiel.
 - **Réseaux :** [Facebook](https://www.facebook.com/Cave-Christophe-Abbet-114220430220516) et [Instagram](https://www.instagram.com/cave_christophe_abbet/) listés par l'annuaire. Fréquence de publication : `inconnu` (comptes non consultés). — [swisswinevalais.ch](https://swisswinevalais.ch/deguster/caves/christophe-abbet/)
 - **Avis Google :** `inconnu`. Un appel Treg n'a pas abouti (paramètre invalide, rien facturé) et le second essai a été refusé par le système ; aucun relevé. À refaire avec `treg.google.serp.maps` et le paramètre `q`.
+- **Scan du 2.12.2026 :** site analysé abbet-vins.ch ; CMS aucun/inconnu ; vente en ligne : Pas de vente en ligne détectée ; paiements vus : sumup, facture ; dégustation mentionnée : oui ; réservation : sur contact ; newsletter : aucun outil détecté ; allemand : non détecté, anglais : oui ; liens Instagram / Facebook : oui / non détecté ; aussi : carnotzet ou restaurant. Avis Google : 29, note non relevée. *À vérifier :* site du scan abbet-vins.ch, registre abbet-vins.com. — [scan](sources/scan-2026-12-02.csv)
 
 ## Besoins probables (hypothèses)
 1. *Hypothèse :* **vente en direct et prise de commandes.** Les vins sont visibles surtout via un revendeur tiers (Cavesa) ; la cave vend peut-être peu en direct. Un agent « commandes, factures, relances » aiderait. À confirmer après lecture du site.
@@ -48,3 +49,4 @@ sources_maj: 2026-11-30
 - https://www.abbet-vins.com/ (non consulté : domaine bloqué)
 - https://www.cavesa.ch/en/catalogue/manufacturer/2709-abbet-christophe
 - https://www.lapassionduvin.com/valaissuisse/3233-cave-christophe-abbet
+- caves/sources/scan-2026-12-02.csv (scan technique des sites fourni par Sam le 2.12.2026)

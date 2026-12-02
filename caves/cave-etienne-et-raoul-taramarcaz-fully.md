@@ -35,6 +35,7 @@ sources_maj: 2026-11-30
 - **Site :** [cavetaramarcaz.ch](https://cavetaramarcaz.ch/) (Accueil, À propos, Nos vins, Galerie, Contact, Shop). Pas de newsletter repérée.
 - **Réseaux :** [Facebook](https://www.facebook.com/CaveTaramarcaz), [Instagram](https://www.instagram.com/taramarcazvins) (abonnés et fréquence de publication : inconnu, non consultés). — [swisswinevalais.ch](https://swisswinevalais.ch/deguster/caves/taramarcaz/)
 - **Avis Google :** **4,8/5 sur 9 avis** (5★ : 7, 4★ : 2), fiche « Cave Taramarcaz » revendiquée, 19 photos. Peu d'avis : thèmes non relevés. *À vérifier :* la fiche « Maret Jean SA » (Fully) montre exactement la même note et la même répartition, coïncidence possible. — [Google Maps](https://www.google.com/maps/place/?q=place_id:ChIJd0S00H3IjkcRnKBvIgt9lww), relevé du 30.11.2026 via Treg (DataForSEO)
+- **Scan du 2.12.2026 :** site analysé cavetaramarcaz.ch ; CMS wordpress ; vente en ligne : WooCommerce ; dégustation mentionnée : non détecté ; réservation : aucun outil détecté ; newsletter : aucun outil détecté ; allemand : non détecté, anglais : non détecté ; liens Instagram / Facebook : non détecté / oui. Avis Google : 9, note non relevée. — [scan](sources/scan-2026-12-02.csv)
 
 ## Besoins probables (hypothèses)
 1. *Hypothèse :* présence digitale minimale (site en français seul, pas de newsletter, aucun événement ni tarif de dégustation publié) : un agent peut gérer réservations de dégustations sur rendez-vous, newsletter et publications réseaux sans que Etienne y touche.
@@ -50,3 +51,4 @@ sources_maj: 2026-11-30
 - https://cavetaramarcaz.ch/
 - https://www.facebook.com/CaveTaramarcaz
 - https://www.instagram.com/taramarcazvins
+- caves/sources/scan-2026-12-02.csv (scan technique des sites fourni par Sam le 2.12.2026)

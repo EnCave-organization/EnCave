@@ -7,7 +7,7 @@ dernier_contact:
 oenotourisme: oui        # oui | non | inconnu
 hebergement: non         # oui | non | inconnu
 webshop: inconnu         # oui | non | inconnu
-avis_google: inconnu
+avis_google: 5/5 (17 avis, scan du 2.12.2026)
 sources_maj: 2026-11-30
 ---
 
@@ -32,6 +32,7 @@ sources_maj: 2026-11-30
 - **Site :** aucun site propre trouvé. Page Facebook : [facebook.com/caveduvieuxchene](https://www.facebook.com/caveduvieuxchene/).
 - **Réseaux :** Facebook et Instagram ([instagram.com/cave.vieuxchene](https://www.instagram.com/cave.vieuxchene/)), listés par l'annuaire. Pages non consultables sans connexion : fréquence de publication `inconnu`.
 - **Avis Google :** `inconnu` (appel Treg non abouti, voir fiche de session).
+- **Scan du 2.12.2026 :** aucun site analysé (pas de site). Avis Google : 17, note 5.0/5. — [scan](sources/scan-2026-12-02.csv)
 
 ## Besoins probables (hypothèses)
 1. *Hypothèse :* **vitrine et vente en ligne absentes.** Sans site ni webshop, les commandes passent probablement par message, téléphone ou réseaux. Un agent « commandes et site simple » (catalogue, formulaire, facturation) est le besoin n°1 ; ouverture : `inconnu`.
@@ -48,3 +49,4 @@ sources_maj: 2026-11-30
 - https://www.martigny.com/en/activity/the-vieux-chene-old-oak-winecellar-22046/
 - https://www.facebook.com/caveduvieuxchene/
 - https://www.instagram.com/cave.vieuxchene/
+- caves/sources/scan-2026-12-02.csv (scan technique des sites fourni par Sam le 2.12.2026)
