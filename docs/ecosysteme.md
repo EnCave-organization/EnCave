@@ -64,7 +64,7 @@ flowchart LR
 | Version allemande | 33 % des 12 sites ; 140 caves sur 343 n'accueillent pas en allemand | |
 | Newsletter | 25 % des 12 sites | Avec quel outil, à quel rythme |
 | Facebook / Instagram | 240 caves sur 343 ont une page Facebook, 207 un compte Instagram (annuaire) | Activité réelle des comptes |
-| Mails, téléphone, WhatsApp | Probablement le canal n°1 des commandes de fidèles | `inconnu` : à apprendre au niveau 6 |
+| Mails, téléphone, WhatsApp | `inconnu` (hypothèse : le canal n°1 des commandes de fidèles) | À apprendre au niveau 6 |
 | Caves ouvertes | « caves ouvertes valais » : 710 recherches/mois en moyenne, pic au printemps | Comment une cave s'y inscrit et s'y prépare |
 
 ### Les outils de la cave
