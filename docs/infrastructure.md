@@ -61,5 +61,5 @@ Les fils de Claude ne peuvent pas changer les réglages du repo : c'est Sam qui 
 | Quoi | Pour quoi | Où le ranger |
 |---|---|---|
 | Clé OpenRouter `encave`, avec une limite de dépense (5 $ par exemple) | Traduction et rédaction des offres (E1.7), dictée (E1.8) | Vercel, variable `OPENROUTER_API_KEY` |
-| Domaine `encave.ch` | Adresse de l'application et e-mails `reservations@encave.ch` | Chez qui il est enregistré : inconnu, à confirmer par Sam |
+| Domaine `encave.ch` | Adresse de l'application et e-mails `reservations@encave.ch` | À Sam (confirmé le 2.12.2026), à brancher plus tard |
 | Compte Brevo | E-mails aux visiteurs (E4) | Vercel, variable à nommer le moment venu |
