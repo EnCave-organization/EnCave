@@ -233,3 +233,9 @@ maj: 2026-12-02
 **Pourquoi :** la référence produit (section 12) proposait une application web pensée pour le téléphone sur Vercel et une base gérée en Europe, cloisonnée par cave. Une seule application garde un seul compteur de places, un seul déploiement et un seul jeu de tests pour un projet mené seul (garde-fou 3). Postgres garantit par transaction qu'aucune place n'est vendue deux fois. Neon gratuit autorise l'usage commercial et ne met pas la base en pause, contrairement à Supabase gratuit. Better Auth et Brevo gardent comptes et e-mails dans l'UE (nLPD). Coût : ~1 $ par mois en développement, ~25 $ au lancement d'une cave pilote. Écartés : application mobile native (stores, deux codes) ; back-end séparé ; Supabase (pause en gratuit, 25 $ en Pro) ; Clerk (données aux États-Unis) ; Resend (données de compte aux États-Unis, région UE payante) ; une base par cave (lourde à migrer).
 **Décidé par :** agent ; Vercel Pro (20 $ par mois, obligatoire dès l'usage commercial) revient à Sam
 **Statut :** active
+
+## D-041 · 02.12.2026 · Vercel Pro accepté dès la cave pilote
+**Décision :** EnCave passe au plan Vercel Pro (20 $ par mois) le jour où une vraie cave, la cave pilote, prend ses réservations dans EnCave. Jusque-là, le développement reste sur le plan gratuit.
+**Pourquoi :** le plan gratuit de Vercel interdit l'usage commercial (https://vercel.com/docs/plans/hobby). 20 $ par mois reste faible face au prix de test de 90 CHF par cave et garde les aperçus par PR (D-040). Écartés : héberger sur Cloudflare, gratuit mais plus de travail d'adaptation ; reporter la question.
+**Décidé par :** Sam (carte de décision du 2.12.2026)
+**Statut :** active
