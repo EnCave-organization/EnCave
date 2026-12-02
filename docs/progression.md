@@ -13,7 +13,7 @@ maj: 2026-12-02
 **EnCave est le gestionnaire de réservations des caves valaisannes** (D-036). Tout le produit est dans [[produit/reference-encave]] (`docs/produit/reference-encave.md`).
 
 - **Rang 1, livraison 1 (E1 à E4 : catalogue, calendrier, réservations, notifications).** Les maquettes sont validées par Sam : [15 écrans](https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi), source `docs/maquettes/livraison-1.html` (D-036, D-037).
-- **Design system de l'application posé le 2.12.2026 (D-042) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page sera dessinée à part, plus créative, plus tard.
+- **Design system de l'application posé le 2.12.2026 (D-043) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page sera dessinée à part, plus créative, plus tard.
 - **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
 - **Prochaine étape :** traduire les critères d'acceptation de E1 à E4 en tests, puis développer (méthode de la référence, section 12).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
@@ -56,7 +56,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 02.12.2026 — Architecture de l'application (thread « Définir l'architecture de l'application »)
-- Pile tranchée (D-040) : une seule application Next.js pour le vigneron (PWA), le bureau et le visiteur ; Vercel et Neon à Francfort ; cloisonnement par cave avec la sécurité au niveau des lignes de Postgres ; Better Auth (code par e-mail) ; Brevo pour les e-mails ; Claude et Mistral Voxtral pour l'IA.
+- Pile tranchée (D-040) : une seule application Next.js pour le vigneron (PWA), le bureau et le visiteur ; Vercel et Neon à Francfort ; cloisonnement par cave avec la sécurité au niveau des lignes de Postgres ; Better Auth (code par e-mail) ; Brevo pour les e-mails ; Claude et Mistral Voxtral pour l'IA. Puis, au choix de Sam, toute l'IA de l'application passe par OpenRouter, sur ses crédits (D-042).
 - Coût : ~1 $ par mois en développement, ~25 $ au lancement d'une cave pilote (dont Vercel Pro, à trancher par Sam).
 - Pile front transmise au fil des maquettes pour le design system (Tailwind v4, shadcn/ui).
 
