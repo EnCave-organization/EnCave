@@ -85,7 +85,7 @@ flowchart LR
 | Boîte e-mail, WhatsApp professionnel | Où arrivent les demandes | Lues par l'assistant, réponses validées par la cave (E6) |
 | Boutique (WooCommerce 36 %, Wix Stores, Shopify) | | Connecteur au rang 4 (E16) |
 | Outil de newsletter (Mailchimp, Brevo) | Absent chez 54 % des caves | Connecteur ou envoi depuis EnCave au rang 3 (E13) |
-| Logiciel de cave, compta | Vinosoft, Cepaos, VINMA, vinoo, WineKit ; Bexio pour la compta | Hors champ (rang 5 au plus tôt) |
+| Logiciel de cave, compta | Vinosoft, Cepaos, VINMA, vinoo, WineKit (repères de [[hypotheses]], nov. 2026) ; Bexio pour la compta ([[produit/reference-encave]]) | Hors champ (rang 5 au plus tôt) |
 
 ### La filière
 | Acteur | Ce qu'on sait | Source |
