@@ -153,6 +153,8 @@ Le plus grand risque reste qu'aucune cave ne paie. On peut le mesurer par des pr
 | Paiement | Offre fondatrice prépayée en ligne (Stripe), -50 % la première année | 5 précommandes |
 | Rétention | Abonnement après le 3e mois | 80 % des caves restent |
 
+> Note du 2.12.2026 : Sam a ensuite décidé de n'envoyer aucun audit et de construire le produit juste après le niveau 4 (D-030). La preuve « Intérêt » est abandonnée ; les autres restent.
+
 Autres risques à traiter :
 - **Authenticité :** un contenu qui sonne IA abîme l'image de la cave. Parade : partir de la voix du vigneron et toujours le faire valider.
 - **Protection des données (nLPD) :** la liste clients est sensible. Parade : hébergement en Suisse ou dans l'UE, contrat de sous-traitance simple.
