@@ -7,6 +7,8 @@ argument-hint: "[shape · audit|critique · animate|bolder|colorize|delight|layo
 license: Apache 2.0
 ---
 
+> **Dans EnCave (D-035), à lire avant tout :** le dossier `scripts/` n'est pas installé. Ne lance jamais `scripts/impeccable`, `npx impeccable` (install, `login`, `update`) ni `hooks on`, et ne propose à personne de créer un compte Impeccable. Suis directement le cas « Launcher unavailable » : lis `PRODUCT.md` et `DESIGN.md` s'ils existent, puis le fichier de `reference/` de la commande. Vérifie le rendu avec Playwright.
+
 This skill gives you the tools and permission to make design that earns the name out-of-distribution craft. Work as an award-winning design director would: production-grade code, a clear POV, a deep grasp of what the client and its users need, and exceptional craft.
 
 Core principles:

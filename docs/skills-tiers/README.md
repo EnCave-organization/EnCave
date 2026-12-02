@@ -27,7 +27,7 @@ Commits complets : mattpocock/skills `fe3b143d813e0d9f0b22531e4e4c5f239745d643`,
 - Le dossier `tools/` de marketingskills (CLI Node.js et intégrations d'API) : rien n'est installé ni exécuté.
 - Le plugin humanizer n'est pas installé via `/plugin` : les threads cloud ne chargent pas les plugins locaux, seulement `.claude/skills/` du repo.
 
-- **Impeccable, sans ses scripts (D-035)** : seuls `SKILL.md` et `reference/` sont copiés. Le dossier `scripts/` est écarté : son lanceur télécharge un moteur binaire depuis GitHub au premier lancement, et il installe un hook et une connexion à un compte Impeccable. Le skill prévoit ce cas (« Launcher unavailable ») et travaille alors en lisant `PRODUCT.md` et `DESIGN.md` directement.
+- **Impeccable, sans ses scripts (D-035)** : seuls `SKILL.md` et `reference/` sont copiés. Le dossier `scripts/` est écarté : son lanceur télécharge un moteur binaire depuis GitHub au premier lancement, et il installe un hook et une connexion à un compte Impeccable. Seule modification locale : un encadré en tête de `SKILL.md` qui l'interdit à l'agent. Le skill prévoit ce cas (« Launcher unavailable ») et travaille alors en lisant `PRODUCT.md` et `DESIGN.md` directement.
 - Les autres skills d'Emil Kowalski (`animate`, `gestures`, `review-animations`…) et les exemples de code GSAP : à ajouter si un besoin réel apparaît. `fix-layout-shift` contient un script, à relire avant.
 
 ## À savoir en les utilisant
