@@ -1,0 +1,10 @@
+<!-- @dsCard group="Saisie" height=130 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap">
+<div class="ec-demo">
+ <button class="ec-chip" type="button" aria-pressed="true">Dégustation des cépages</button>
+ <button class="ec-chip" type="button" aria-pressed="false">Visite des vignes</button>
+ <button class="ec-chip" type="button" aria-pressed="false">Soirée raclette</button>
+ <button class="ec-chip" type="button" aria-pressed="true">10:00 · 6 libres</button>
+ <button class="ec-chip" type="button" aria-pressed="false">15:00 · 12 libres</button>
+</div>
+<script>document.addEventListener("click",function(e){var b=e.target.closest("[aria-pressed]");if(b){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")}var s=e.target.closest("[role=switch]");if(s){s.setAttribute("aria-checked",s.getAttribute("aria-checked")!=="true")}var r=e.target.closest("[role=radio]");if(r){r.parentNode.querySelectorAll("[role=radio]").forEach(function(x){x.setAttribute("aria-checked",x===r)})}});</script>

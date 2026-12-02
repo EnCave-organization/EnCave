@@ -1,0 +1,34 @@
+<!-- @dsCard height=288 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+ body{margin:0;background:var(--surface)}
+ .cv{position:relative;width:960px;height:288px;overflow:hidden;background:var(--surface)}
+ .cv svg{position:absolute;inset:0}
+ .b-brand{fill:var(--brand)}.b-ink{fill:var(--ink)}.b-gold{fill:var(--attention-mark)}.b-stone{fill:var(--ink-3)}
+ .t-cut{fill:var(--surface)}.t-gold{fill:var(--attention-mark)}.t-deep{fill:var(--brand-press)}
+ .tile{rx:var(--radius-sm)}
+ .cv h1{position:absolute;left:32px;bottom:64px;margin:0;font:800 96px/.92 var(--font-display);font-stretch:112%;letter-spacing:-.03em;color:var(--ink)}
+ .cv p{position:absolute;left:34px;bottom:32px;margin:0;max-width:430px;font:400 14px/20px var(--font-ui);color:var(--ink-2)}
+</style>
+<div class="cv">
+ <!-- blocs : brand 224x288, ink 256x72, attention-mark 192x72, ink-3 128x72 (multiples de space-4 et space-6)
+      disposition : trois bandes en escalier qui montent vers une dalle cornalin, comme des terrasses de vigne tenues par leurs murets
+      motif : tuiles de créneaux d'agenda (interface modulaire et dense), coupées dans la dalle, certaines fusionnées sur deux rangs
+      échelles : pas de 8 (space-2), tuiles 40x32, rayon radius-sm -->
+ <svg viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
+  <rect class="b-stone" x="608" y="72" width="128" height="72"/>
+  <rect class="b-gold" x="544" y="144" width="192" height="72"/>
+  <rect class="b-ink" x="480" y="216" width="256" height="72"/>
+  <rect class="b-brand" x="736" y="0" width="224" height="288"/>
+  <g>
+   <rect class="tile t-cut" x="760" y="24" width="40" height="32"/><rect class="tile t-deep" x="808" y="24" width="40" height="32"/><rect class="tile t-cut" x="856" y="24" width="40" height="72"/><rect class="tile t-deep" x="904" y="24" width="40" height="32"/>
+   <rect class="tile t-deep" x="760" y="64" width="40" height="32"/><rect class="tile t-gold" x="808" y="64" width="40" height="32"/><rect class="tile t-cut" x="904" y="64" width="40" height="32"/>
+   <rect class="tile t-cut" x="760" y="104" width="40" height="72"/><rect class="tile t-deep" x="808" y="104" width="40" height="32"/><rect class="tile t-deep" x="856" y="104" width="40" height="32"/><rect class="tile t-gold" x="904" y="104" width="40" height="72"/>
+   <rect class="tile t-cut" x="808" y="144" width="40" height="32"/><rect class="tile t-deep" x="856" y="144" width="40" height="32"/>
+   <rect class="tile t-deep" x="760" y="184" width="40" height="32"/><rect class="tile t-deep" x="808" y="184" width="40" height="32"/><rect class="tile t-cut" x="856" y="184" width="40" height="32"/><rect class="tile t-deep" x="904" y="184" width="40" height="32"/>
+   <rect class="tile t-gold" x="760" y="224" width="40" height="32"/><rect class="tile t-cut" x="808" y="224" width="88" height="32"/><rect class="tile t-deep" x="904" y="224" width="40" height="32"/>
+  </g>
+ </svg>
+ <h1>EnCave</h1>
+ <p>L'interface du bureau de cave, faite pour y travailler.</p>
+</div>

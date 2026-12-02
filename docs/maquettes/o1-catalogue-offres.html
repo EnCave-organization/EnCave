@@ -1,0 +1,378 @@
+<title>O1 Catalogue d'offres</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* O1 en haute fidélité : le catalogue d'offres du back-office EnCave (E1.1 à E1.4, E1.9).
+   Mise en page : barre latérale + liste groupée par ce qu'il y a à faire (à régler, réservables, archivées).
+   Sur téléphone : barre d'onglets en bas, chaque offre devient une carte.
+   Valeurs alignées sur le design system (docs/design-system/project/tokens.json) : cornalin en accent, or de petite arvine pour « à régler », Archivo pour les titres, Inter pour l'interface. */
+:root{
+  color-scheme:light dark;
+  --surface:light-dark(#ffffff,#1a1716);
+  --side:light-dark(#f6f2ee,#131110);
+  --hover:light-dark(#faf7f3,#221e1c);
+  --ink:light-dark(#1c1917,#f2eee9);
+  --ink2:light-dark(#5f5750,#b9b1a9);
+  --ink3:light-dark(#6f665f,#958d85);
+  --rule:light-dark(#ebe5de,#2c2825);
+  --rule2:light-dark(#d8d0c7,#453f3a);
+  --control:light-dark(#948a80,#7d746c);
+  --vin:light-dark(#8a1c2c,#a8283c);
+  --vin-press:light-dark(#74141f,#bd3349);
+  --vin-text:light-dark(#8a1c2c,#f0a0ab);
+  --vin-tint:light-dark(#f8ecee,#33191d);
+  --on-vin:#ffffff;
+  --gold-tint:light-dark(#fcf5e1,#2a2413);
+  --gold-rule:light-dark(#ecdcab,#57491f);
+  --gold-ink:light-dark(#5f4500,#f0d68a);
+  --gold-dot:light-dark(#b0811a,#e0b84f);
+  --ok-ink:light-dark(#22492a,#a5d6ad);
+  --ok-dot:light-dark(#3d8a4c,#6cc47d);
+  --warn-tint:light-dark(#fbe6da,#3a2016);
+  --warn-ink:light-dark(#7a2a12,#f3b294);
+  --mute-tint:light-dark(#f1ede8,#292523);
+  --shadow:light-dark(rgba(28,25,23,.16),rgba(0,0,0,.6));
+  --display:Archivo,"Arial Narrow",system-ui,sans-serif;
+  --ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--surface);color:var(--ink);font:14px/1.45 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--vin);color:var(--on-vin)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--vin-text);outline-offset:2px;border-radius:6px}
+svg{display:block;flex:none}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---- structure ---- */
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100%}
+.side{background:var(--side);border-right:1px solid var(--rule);padding:18px 12px 16px;padding-left:max(12px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;height:100dvh}
+.mark{font:800 15px/1 var(--display);font-stretch:112%;letter-spacing:-.01em;color:var(--vin-text);padding:2px 10px 16px}
+.cave{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;margin-bottom:12px;text-align:left;width:100%}
+.cave:hover{background:var(--mute-tint)}
+.cave .logo{width:32px;height:32px;border-radius:8px;background:var(--vin);color:var(--on-vin);display:grid;place-items:center;font:800 12px/1 var(--display);font-stretch:108%}
+.cave b{display:block;font-weight:600;font-size:14px;line-height:1.2}
+.cave small{font-size:12px;color:var(--ink3)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--ink2);font-weight:500;transition:background .15s,color .15s}
+.nav a:hover{background:var(--mute-tint);color:var(--ink)}
+.nav a[aria-current]{background:var(--surface);color:var(--vin-text);font-weight:600;box-shadow:0 1px 2px var(--shadow)}
+.nav .n{margin-left:auto;font-size:11.5px;font-weight:700;background:var(--gold-tint);color:var(--gold-ink);border:1px solid var(--gold-rule);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.nav.low{margin-top:auto;padding-top:12px;border-top:1px solid var(--rule)}
+.main{padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.in{max-width:1120px;margin:0 auto}
+@media(min-width:900px){.main{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
+
+.top{display:flex;align-items:center;gap:12px}
+.search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;border:1px solid var(--control);border-radius:10px;padding:0 11px;color:var(--ink3);background:var(--surface)}
+.search input{flex:1;border:0;background:none;font:inherit;color:var(--ink);padding:9px 0;outline:0}
+.search input::placeholder{color:var(--ink3)}
+.search:focus-within{border-color:var(--vin-text);box-shadow:0 0 0 3px var(--vin-tint)}
+.who{margin-left:auto;display:flex;align-items:center;gap:9px;color:var(--ink2);font-size:13px}
+.who i{width:30px;height:30px;border-radius:50%;background:var(--mute-tint);color:var(--ink);font:600 12px/30px var(--ui);text-align:center;font-style:normal;border:1px solid var(--rule2)}
+.topcave{display:none;font-weight:600}
+
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-top:28px}
+h1{font:800 30px/1.05 var(--display);font-stretch:110%;letter-spacing:-.02em;margin:0}
+.sum{margin:6px 0 0;color:var(--ink2);font-size:14px}
+.sum b{color:var(--ink);font-weight:600}
+.acts{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:14px;line-height:1;border-radius:10px;padding:10px 14px;border:1px solid var(--rule2);background:var(--surface);color:var(--ink);white-space:nowrap;transition:background .15s,border-color .15s,transform .1s ease-out}
+.btn:hover{background:var(--hover);border-color:var(--ink3)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--vin);border-color:var(--vin);color:var(--on-vin)}
+.btn.pri:hover{background:var(--vin-press);border-color:var(--vin-press)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:6px}
+.btn .ic{width:16px;height:16px}
+
+/* ---- liste ---- */
+.cols,.row{display:grid;grid-template-columns:minmax(250px,2.3fr) 128px 96px minmax(180px,1.35fr) 136px 36px;column-gap:16px;align-items:center}
+.cols{margin-top:26px;padding:0 10px 8px;font-size:12px;font-weight:600;color:var(--ink3);border-bottom:1px solid var(--rule)}
+.grp{margin-top:22px}
+.grp>summary,.grp>h2{list-style:none;display:flex;align-items:center;gap:8px;font:700 14px/1.2 var(--ui);margin:0;padding:0 10px 8px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary{cursor:pointer;width:max-content;border-radius:6px}
+.grp>summary .chev{width:14px;height:14px;transition:transform .2s var(--ease)}
+.grp[open]>summary .chev{transform:rotate(90deg)}
+.grp .ct{font-weight:500;color:var(--ink3);font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.dot.gold{background:var(--gold-dot)}.dot.ok{background:var(--ok-dot)}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.todo .list{border:1px solid var(--gold-rule);border-radius:14px;background:var(--gold-tint);overflow:hidden}
+.row{position:relative;padding:12px 10px;border-bottom:1px solid var(--rule);transition:background .15s}
+.todo .row{border-bottom-color:var(--gold-rule)}
+.todo .row:last-child{border-bottom:0}
+@media(hover:hover){.row:hover{background:var(--hover)}.todo .row:hover{background:color-mix(in srgb,var(--gold-tint) 70%,var(--surface))}}
+.o{display:flex;align-items:center;gap:12px}
+.th{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none;background:var(--mute-tint)}
+.th svg{width:100%;height:100%}
+.th.none{border:1px dashed var(--control);display:grid;place-items:center;color:var(--ink3);background:var(--surface)}
+.th.none svg{width:20px;height:20px}
+.nm{font-weight:600;font-size:15px;line-height:1.25;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.nm a::after{content:"";position:absolute;inset:0}
+.nm a:focus-visible{outline:0}
+.row:has(.nm a:focus-visible){outline:2px solid var(--vin-text);outline-offset:-2px;border-radius:8px}
+.sub{font-size:13px;color:var(--ink2);margin-top:2px}
+.num{font-variant-numeric:tabular-nums}
+.price b{font-weight:600}
+.pill{display:inline-flex;align-items:center;font:600 11.5px/1 var(--ui);padding:4px 7px;border-radius:999px;white-space:nowrap}
+.pill.warn{background:var(--warn-tint);color:var(--warn-ink)}
+.pill.draft{background:var(--surface);color:var(--ink2);border:1px solid var(--rule2);padding:3px 7px}
+.langs{display:flex;gap:4px;flex-wrap:wrap}
+.lg{font:600 11.5px/1 var(--ui);padding:4px 6px;border-radius:6px;background:var(--mute-tint);color:var(--ink2);letter-spacing:.02em}
+.todo .lg{background:var(--surface)}
+.lg.todo{background:none;border:1px dashed var(--gold-dot);color:var(--gold-ink);padding:3px 5px}
+.nx .when{font-weight:500}
+.fill{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12.5px;color:var(--ink2)}
+.meter{width:72px;height:6px;border-radius:3px;background:var(--mute-tint);overflow:hidden}
+.meter b{display:block;height:100%;width:calc(var(--p)*100%);background:var(--ink3);border-radius:3px}
+.meter.hi b{background:var(--vin-text)}
+.why{color:var(--gold-ink);font-size:14px;font-weight:500}
+.why+.btn{margin-top:8px}
+.lnk{color:var(--vin-text);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.row .btn,.row .lnk,.row .kb{position:relative;z-index:1}
+.cf{font-size:13px;color:var(--ink2)}
+.cf::first-letter{text-transform:uppercase}
+.cf .ph{display:none}
+.kb{width:34px;height:34px;border-radius:6px;display:grid;place-items:center;color:var(--ink3);transition:background .15s,color .15s,transform .1s ease-out}
+.kb:hover,.kb[aria-expanded=true]{background:var(--mute-tint);color:var(--ink)}
+.kb:active{transform:scale(.94)}
+.kb svg{width:18px;height:18px;fill:currentColor}
+.arch .row{color:var(--ink2)}
+.arch .th{filter:grayscale(1);opacity:.7}
+.foot{margin-top:20px;font-size:12.5px;color:var(--ink3)}
+
+/* ---- menu, message ---- */
+.menu{position:fixed;inset:auto;margin:0;border:1px solid var(--rule2);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px -8px var(--shadow),0 2px 6px -2px var(--shadow);padding:6px;width:248px;transform-origin:var(--ox,100%) 0;opacity:0;transform:scale(.96);transition:opacity .14s ease-out,transform .14s var(--ease),overlay .14s allow-discrete,display .14s allow-discrete}
+.menu:popover-open{opacity:1;transform:none}
+@starting-style{.menu:popover-open{opacity:0;transform:scale(.96)}}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:6px;font-weight:500}
+.menu button:hover,.menu button:focus-visible{background:var(--mute-tint);outline:0}
+.menu .ic{width:16px;height:16px;color:var(--ink3)}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:5px 4px}
+.menu small{display:block;font-size:12px;color:var(--ink3);font-weight:400;margin-top:1px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));translate:-50% 0;margin:0;border:0;max-width:min(520px,calc(100vw - 32px));width:max-content;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--surface);border-radius:14px;padding:11px 14px;font-size:14px;box-shadow:0 14px 34px -10px var(--shadow);opacity:0;transform:translateY(12px);transition:opacity .2s ease-out,transform .25s var(--ease),overlay .2s allow-discrete,display .2s allow-discrete}
+.toast:popover-open{opacity:1;transform:none}
+@starting-style{.toast:popover-open{opacity:0;transform:translateY(12px)}}
+.toast button{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.toast button:focus-visible{outline-color:var(--surface)}
+.tabs{display:none}
+
+/* ---- téléphone ---- */
+@media(max-width:899px){
+  body{font-size:15px}
+  .app{display:block}
+  .side,.search,.who span,.cols{display:none}
+  .topcave{display:block}
+  .cf .ph{display:inline}
+  .main{padding-block:10px calc(96px + env(safe-area-inset-bottom,0px))}
+  .head{margin-top:18px}
+  h1{font-size:28px}
+  .acts{width:100%}
+  .acts .btn{flex:1;padding:12px 14px}
+  .row{grid-template-columns:1fr auto 30px;grid-template-areas:"o o k" "p c c" "n l l";gap:10px 12px;padding:14px 12px;align-items:start}
+  .c-o{grid-area:o}.c-p{grid-area:p}.c-l{grid-area:l;justify-self:end;align-self:end}.c-n{grid-area:n}.c-c{grid-area:c;justify-self:end;text-align:right}.c-k{grid-area:k;justify-self:end}
+  .grp:not(.todo) .list{border-top:0}
+  .grp:not(.todo) .row{border:1px solid var(--rule);border-radius:14px;margin-bottom:8px}
+  .grp>summary,.grp>h2{padding-left:2px}
+  .row:has(.why){grid-template-areas:"o o k" "n n n" "p l l"}
+  .row:has(.why) .c-c{display:none}
+  .why+.btn{width:100%;padding:11px}
+  .kb{margin:-4px -6px 0 0}
+  .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:3;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--rule);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));justify-content:space-around}
+  .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--ink3);padding:4px 0;border-radius:8px}
+  .tabs a[aria-current]{color:var(--vin-text);font-weight:600}
+  .tabs .ic{width:23px;height:23px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){transition-duration:.01ms!important;animation-duration:.01ms!important}}
+::view-transition-group(*){animation-duration:.28s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+ <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></symbol>
+ <symbol id="i-glass" viewBox="0 0 24 24"><path d="M7 3h10l-1 7a4 4 0 0 1-8 0L7 3zM12 14v7M8 21h8"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10h-4M4 9l4-4M4 9l4 4"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+ <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></symbol>
+ <!-- vignettes dessinées : elles tiennent la place des photos de la cave -->
+ <symbol id="t-cepages" viewBox="0 0 56 56"><rect width="56" height="56" fill="#2f1a17"/><rect y="40" width="56" height="16" fill="#5b3a2a"/><g fill="none" stroke="#f3e9dc" stroke-width="1.3" stroke-linejoin="round"><path d="M9 14h10l-1 10a4 4 0 0 1-8 0zM14 28v11M10.5 39.5h7"/><path d="M23 12h10l-1 10a4 4 0 0 1-8 0zM28 26v13M24.5 39.5h7"/><path d="M37 14h10l-1 10a4 4 0 0 1-8 0zM42 28v11M38.5 39.5h7"/></g><path d="M9.6 20h8.8l-.4 4a4 4 0 0 1-8 0z" fill="#e6c65a"/><path d="M23.5 17h9l-.5 5a4 4 0 0 1-8 0z" fill="#d88a8f"/><path d="M37.6 20h8.8l-.4 4a4 4 0 0 1-8 0z" fill="#8a1c2c"/></symbol>
+ <symbol id="t-terrasses" viewBox="0 0 56 56"><rect width="56" height="56" fill="#cfe0ea"/><path d="M0 22l14-10 10 7 12-12 20 14v35H0z" fill="#93a8b3"/><path d="M0 26l56-8v38H0z" fill="#6f9440"/><path d="M0 34l56-9v31H0z" fill="#5d8236"/><path d="M0 43l56-10v23H0z" fill="#6f9440"/><path d="M0 51l56-10v15H0z" fill="#557a30"/><g fill="none" stroke="#e2d6c0" stroke-width="2"><path d="M0 26l56-8M0 34l56-9M0 43l56-10M0 51l56-10"/></g></symbol>
+ <symbol id="t-raclette" viewBox="0 0 56 56"><rect width="56" height="56" fill="#6e1826"/><rect y="38" width="56" height="18" fill="#4d101a"/><path d="M8 38a20 20 0 0 1 40 0z" fill="#f0c64a"/><path d="M8 38a20 20 0 0 1 40 0" fill="none" stroke="#c98f2b" stroke-width="3"/><path d="M14 38h28v3a3 3 0 0 1-6 0 3 3 0 0 0-5 0v4a3 3 0 0 1-6 0v-4a3 3 0 0 0-5 0 3 3 0 0 1-6 0z" fill="#f7dc7d"/><circle cx="24" cy="29" r="2" fill="#dba93a"/><circle cx="34" cy="26" r="1.5" fill="#dba93a"/></symbol>
+ <symbol id="t-groupe" viewBox="0 0 56 56"><rect width="56" height="56" fill="#e9dfd0"/><rect x="8" y="18" width="40" height="20" rx="4" fill="#a8774a"/><g fill="#fbf6ee"><circle cx="16" cy="28" r="3.2"/><circle cx="28" cy="28" r="3.2"/><circle cx="40" cy="28" r="3.2"/></g><g fill="#8a1c2c"><circle cx="22" cy="23" r="1.4"/><circle cx="34" cy="23" r="1.4"/><circle cx="22" cy="33" r="1.4"/><circle cx="34" cy="33" r="1.4"/></g><g fill="#3d3631"><circle cx="16" cy="11" r="3.5"/><circle cx="28" cy="11" r="3.5"/><circle cx="40" cy="11" r="3.5"/><circle cx="16" cy="45" r="3.5"/><circle cx="28" cy="45" r="3.5"/><circle cx="40" cy="45" r="3.5"/></g></symbol>
+ <symbol id="t-journee" viewBox="0 0 56 56"><rect width="56" height="56" fill="#f5deb0"/><circle cx="40" cy="17" r="8" fill="#e8a33a"/><path d="M0 34l12-12 9 8 13-14 22 20v20H0z" fill="#8c9c8a"/><path d="M0 40q14-9 28-3t28-4v23H0z" fill="#6f9440"/><path d="M22 56q4-10 14-13" fill="none" stroke="#e9dcc2" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="t-vendanges" viewBox="0 0 56 56"><rect width="56" height="56" fill="#49652f"/><path d="M28 8v8" stroke="#3a2a1c" stroke-width="2.4" stroke-linecap="round"/><path d="M28 14q10-8 16 0-8 6-16 0z" fill="#86aa4f"/><g fill="#4b2a63"><circle cx="20" cy="22" r="5.5"/><circle cx="31" cy="22" r="5.5"/><circle cx="25.5" cy="31" r="5.5"/><circle cx="36.5" cy="31" r="5.5"/><circle cx="31" cy="40" r="5.5"/><circle cx="14.5" cy="31" r="5.5"/><circle cx="20" cy="40" r="5.5"/><circle cx="25.5" cy="48" r="5.5"/></g><g fill="#7b54a0"><circle cx="18.5" cy="20.5" r="1.6"/><circle cx="29.5" cy="20.5" r="1.6"/><circle cx="24" cy="29.5" r="1.6"/><circle cx="35" cy="29.5" r="1.6"/><circle cx="13" cy="29.5" r="1.6"/><circle cx="29.5" cy="38.5" r="1.6"/><circle cx="18.5" cy="38.5" r="1.6"/></g></symbol>
+</svg>
+
+<div class="app">
+ <aside class="side">
+  <div class="mark">EnCave</div>
+  <button class="cave" type="button" data-say="Changer de cave ou voir son compte : plus tard."><span class="logo">TM</span><span><b>Cave des Trois Murets</b><small>Fully</small></span></button>
+  <nav class="nav" aria-label="Menu">
+   <a href="#" data-say="Aujourd'hui : écran à venir en haute fidélité."><svg class="ic"><use href="#i-today"/></svg>Aujourd'hui</a>
+   <a href="#" data-say="Agenda : écran O4, pas encore en haute fidélité."><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+   <a href="#" data-say="Réservations : écran O5, pas encore en haute fidélité."><svg class="ic"><use href="#i-list"/></svg>Réservations</a>
+   <a href="#" data-say="Demandes : écran O6, pas encore en haute fidélité."><svg class="ic"><use href="#i-inbox"/></svg>Demandes<span class="n">2</span></a>
+   <a href="#" aria-current="page"><svg class="ic"><use href="#i-glass"/></svg>Offres</a>
+   <a href="#" data-say="Visiteurs : écran à venir."><svg class="ic"><use href="#i-user"/></svg>Visiteurs</a>
+  </nav>
+  <nav class="nav low" aria-label="Réglages">
+   <a href="#" data-say="Notifications : écran O7, pas encore en haute fidélité."><svg class="ic"><use href="#i-bell"/></svg>Notifications</a>
+   <a href="#" data-say="Réglages : écran à venir."><svg class="ic"><use href="#i-gear"/></svg>Réglages</a>
+  </nav>
+ </aside>
+
+ <main class="main"><div class="in">
+  <div class="top">
+   <div class="topcave">Cave des Trois Murets</div>
+   <label class="search"><svg class="ic"><use href="#i-search"/></svg><span class="sr">Rechercher</span><input id="q" type="search" placeholder="Rechercher une réservation, un visiteur, une offre" autocomplete="off"></label>
+   <div class="who"><span>Anne · bureau</span><i>A</i></div>
+  </div>
+
+  <div class="head">
+   <div><h1>Offres</h1><p class="sum" id="sum"></p></div>
+   <div class="acts">
+    <button class="btn" type="button" data-say="Dicter une offre : écran T3. L'IA remplit la fiche, tu valides."><svg class="ic"><use href="#i-mic"/></svg>Dicter</button>
+    <button class="btn pri" type="button" data-say="Nouvelle offre : ouvre la fiche vide (écran O2)."><svg class="ic"><use href="#i-plus"/></svg>Nouvelle offre</button>
+   </div>
+  </div>
+
+  <div class="cols" aria-hidden="true"><span>Offre</span><span>Prix</span><span>Langues</span><span>Prochain créneau</span><span>Confirmation</span><span></span></div>
+
+  <section class="grp todo" id="g-todo"><h2><span class="dot gold"></span>À régler <span class="ct" id="n-todo"></span></h2><ul class="list" id="l-todo"></ul></section>
+  <section class="grp" id="g-live"><h2><span class="dot ok"></span>Réservables <span class="ct" id="n-live"></span></h2><ul class="list" id="l-live"></ul></section>
+  <details class="grp arch" id="g-arch"><summary><svg class="ic chev"><use href="#i-chev"/></svg>Archivées <span class="ct" id="n-arch"></span></summary><ul class="list" id="l-arch"></ul></details>
+
+  <p class="foot">Prix en CHF, TVA incluse. Données d'exemple : la cave et ses offres sont inventées, les vignettes sont dessinées en attendant de vraies photos.</p>
+ </div></main>
+</div>
+
+<nav class="tabs" aria-label="Menu">
+ <a href="#" data-say="Aujourd'hui : écran T1."><svg class="ic"><use href="#i-today"/></svg>Aujourd'hui</a>
+ <a href="#" data-say="Agenda : écran T4."><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+ <a href="#" data-say="Réservations : écran T6."><svg class="ic"><use href="#i-list"/></svg>Réservations</a>
+ <a href="#" aria-current="page"><svg class="ic"><use href="#i-glass"/></svg>Offres</a>
+</nav>
+
+<div class="menu" id="menu" popover></div>
+<div class="toast" id="toast" popover="manual" role="status"><span id="toast-t"></span><button type="button" id="toast-u" hidden>Annuler</button></div>
+
+<script>
+(function(){
+  // État : live (réservable), nores (publiée sans créneau), draft (brouillon), arch (archivée)
+  var offers=[
+   {id:'journee',name:'Journée découverte de Fully',type:'Forfait',facts:'6 h · 4 à 8 pers.',price:'480 CHF',unit:'/ groupe',langs:['FR','DE'],state:'nores',why:'Publiée, mais aucun créneau à venir : personne ne peut la réserver.',cta:'Ajouter des créneaux',say:'Ouvre les disponibilités de cette offre (écran O3).',conf:'par la cave',th:'t-journee',res:0},
+   {id:'apero',name:'Apéro du vendredi au caveau',type:'Dégustation',facts:'1 h 30 · 6 à 16 pers.',price:'35 CHF',unit:'/ pers.',langs:['FR','DE?'],state:'draft',why:'Dictée par Pierre hier. La durée et le texte allemand sont à relire.',cta:'Relire le brouillon',say:'Ouvre la fiche du brouillon (écran O2), sur ce qui reste à relire.',conf:'immédiate',th:null,res:0},
+   {id:'cepages',name:'Dégustation des cépages autochtones',type:'Dégustation',facts:'1 h · 2 à 12 pers.',price:'25 CHF',unit:'/ pers.',note:'enfant gratuit',langs:['FR','DE','EN'],state:'live',when:"Aujourd'hui, 10:00",taken:8,cap:12,more:'38 créneaux à venir',conf:'immédiate',th:'t-cepages',res:19},
+   {id:'vignes',name:'Visite des vignes en terrasses',type:'Visite',facts:'2 h · 4 à 10 pers.',price:'45 CHF',unit:'/ pers.',langs:['FR','DE'],state:'live',when:"Aujourd'hui, 13:00",taken:4,cap:10,more:'14 créneaux à venir',conf:'par la cave',th:'t-terrasses',res:6},
+   {id:'raclette',name:'Soirée raclette et Cornalin',type:'Événement daté',facts:'3 h · 20 à 40 pers.',price:'65 CHF',unit:'/ pers.',langs:['FR','DE'],state:'live',when:'Ven. 18 déc., 19:00',taken:31,cap:40,more:'puis ven. 29 janv.',conf:'immédiate',th:'t-raclette',res:11},
+   {id:'entreprise',name:"Sortie d'entreprise",type:'Groupe sur mesure',facts:'10 à 40 pers.',price:'Sur devis',unit:'',langs:['FR','DE','EN'],state:'live',when:'Sur demande',ask:'1 demande à chiffrer',conf:'par la cave',th:'t-groupe',res:0},
+   {id:'vendanges',name:'Vendanges participatives 2026',type:'Événement daté',facts:'4 h · 10 à 30 pers.',price:'Gratuit',unit:'',langs:['FR','DE'],state:'arch',prev:'live',past:'Terminée · 31 réservations conservées',conf:'immédiate',th:'t-vendanges',res:0}
+  ];
+  var $=function(s){return document.querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var ico=function(n,c){return '<svg class="'+(c||'ic')+'" aria-hidden="true"><use href="#'+n+'"/></svg>'};
+  var grp=function(o){return o.state==='arch'?'arch':o.state==='live'?'live':'todo'};
+
+  function row(o){
+    var th=o.th?'<span class="th"><svg aria-hidden="true"><use href="#'+o.th+'"/></svg></span>':'<span class="th none" title="Pas encore de photo">'+ico('i-cam')+'</span>';
+    var pill=o.state==='nores'?'<span class="pill warn">Non réservable</span>':o.state==='draft'?'<span class="pill draft">Brouillon</span>':'';
+    var langs=o.langs.map(function(l){var t=l.slice(-1)==='?';return '<span class="lg'+(t?' todo" title="Traduction à relire':'')+'">'+l.replace('?','')+'</span>'}).join('');
+    var nx;
+    if(o.state==='arch')nx='<div class="sub" style="margin:0">'+esc(o.past||'Archivée')+'</div>';
+    else if(o.why)nx='<div class="why">'+esc(o.why)+'</div><button class="btn sm" type="button" data-say="'+esc(o.say)+'">'+esc(o.cta)+'</button>';
+    else if(o.cap){var p=o.taken/o.cap;nx='<div class="when">'+esc(o.when)+'</div><div class="fill"><span class="meter'+(p>=.75?' hi':'')+'" style="--p:'+p+'"><b></b></span><span class="num">'+o.taken+' / '+o.cap+' places</span></div><div class="sub">'+esc(o.more)+'</div>'}
+    else nx='<div class="when">'+esc(o.when)+'</div><div class="sub"><a class="lnk" href="#" data-say="Ouvre la demande de groupe à chiffrer (écran O6).">'+esc(o.ask)+'</a></div>';
+    return '<li class="row" data-id="'+o.id+'" style="view-transition-name:o-'+o.id+'">'
+     +'<div class="c-o o">'+th+'<div><div class="nm"><a href="#" data-say="Ouvre la fiche de l\'offre (écran O2).">'+esc(o.name)+'</a>'+pill+'</div><div class="sub">'+esc(o.type)+' · '+esc(o.facts)+'</div></div></div>'
+     +'<div class="c-p price num"><b>'+esc(o.price)+'</b> '+esc(o.unit)+(o.note?'<div class="sub">'+esc(o.note)+'</div>':'')+'</div>'
+     +'<div class="c-l langs">'+langs+'</div>'
+     +'<div class="c-n nx">'+nx+'</div>'
+     +'<div class="c-c cf">'+(o.state==='arch'?'':'<span class="ph">confirmation </span>'+esc(o.conf))+'</div>'
+     +'<div class="c-k"><button class="kb" type="button" popovertarget="menu" aria-label="Actions pour '+esc(o.name)+'">'+ico('i-dots','')+'</button></div></li>';
+  }
+  function render(){
+    var by={todo:[],live:[],arch:[]};
+    offers.forEach(function(o){by[grp(o)].push(o)});
+    ['todo','live','arch'].forEach(function(g){
+      $('#l-'+g).innerHTML=by[g].map(row).join('');
+      $('#n-'+g).textContent=by[g].length;
+      $('#g-'+g).hidden=!by[g].length;
+    });
+    var l=by.live.length,t=by.todo.length;
+    $('#sum').innerHTML='<b>'+l+' offre'+(l>1?'s':'')+' réservable'+(l>1?'s':'')+'</b>'+(t?', '+t+' à régler avant de l\'être.':'. Tout est en ordre.');
+  }
+  function change(fn){
+    var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(document.startViewTransition&&!rm)document.startViewTransition(function(){fn();render()});else{fn();render()}
+  }
+
+  // message en bas d'écran, avec annulation possible
+  var toast=$('#toast'),tt,undo=null;
+  function say(text,un){
+    $('#toast-t').textContent=text;undo=un||null;$('#toast-u').hidden=!un;
+    try{toast.hidePopover()}catch(e){}
+    try{toast.showPopover()}catch(e){}
+    clearTimeout(tt);tt=setTimeout(function(){try{toast.hidePopover()}catch(e){}},un?7000:4200);
+  }
+  $('#toast-u').addEventListener('click',function(){if(undo){var u=undo;undo=null;change(u)}try{toast.hidePopover()}catch(e){}});
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-say]');
+    if(el){e.preventDefault();say(el.dataset.say)}
+    else if(e.target.closest('a[href="#"]'))e.preventDefault();
+  });
+
+  // menu d'actions : part du bouton qui l'ouvre
+  var menu=$('#menu'),cur=null,btn=null;
+  function arm(e){var b=e.target.closest&&e.target.closest('.kb');if(b){btn=b;cur=b.closest('.row').dataset.id}}
+  document.addEventListener('pointerdown',arm,true);document.addEventListener('keydown',arm,true);
+  menu.addEventListener('beforetoggle',function(e){
+    if(e.newState!=='open'||!btn)return;
+    var o=offers.find(function(x){return x.id===cur});
+    var mi=function(a,i,t,s){return '<button type="button" data-a="'+a+'">'+ico(i)+'<span>'+t+(s?'<small>'+s+'</small>':'')+'</span></button>'};
+    menu.innerHTML=o.state==='arch'
+      ?mi('dup','i-copy','Dupliquer','Pour relancer la même offre une autre année')+mi('restore','i-back','Remettre dans le catalogue')
+      :mi('edit','i-pen','Modifier')+mi('dup','i-copy','Dupliquer')+mi('slots','i-cal','Disponibilités')+'<hr>'+mi('arch','i-box','Archiver',o.res?'Ses '+o.res+' réservations à venir sont gardées':'Elle sort du catalogue, rien n\'est supprimé');
+    var r=btn.getBoundingClientRect(),w=248,x=Math.max(8,Math.min(r.right-w,innerWidth-w-8)),below=r.bottom+6,up=below+230>innerHeight;
+    menu.style.left=x+'px';menu.style.top=up?'auto':below+'px';menu.style.bottom=up?(innerHeight-r.top+6)+'px':'auto';
+    menu.style.setProperty('--ox',(r.left+r.width/2-x)+'px');menu.style.transformOrigin='var(--ox) '+(up?'100%':'0');
+  });
+  menu.addEventListener('toggle',function(e){if(btn)btn.setAttribute('aria-expanded',e.newState==='open')});
+  menu.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]');if(!b)return;
+    var o=offers.find(function(x){return x.id===cur}),a=b.dataset.a;menu.hidePopover();
+    if(a==='edit')say("Ouvre la fiche de l'offre (écran O2).");
+    else if(a==='slots')say('Ouvre les disponibilités de cette offre (écran O3).');
+    else if(a==='arch'){
+      var was=o.state;change(function(){o.prev=was;o.state='arch';o.past=o.res?'Archivée · '+o.res+' réservations à venir gardées':'Archivée aujourd\'hui'});
+      say('« '+o.name+' » est archivée.'+(o.res?' Ses '+o.res+' réservations à venir sont gardées.':''),function(){o.state=was});
+    }
+    else if(a==='restore'){change(function(){o.state='draft';o.why='Remise dans le catalogue. À relire avant de la publier.';o.cta='Relire le brouillon';o.say='Ouvre la fiche du brouillon (écran O2).'});say('« '+o.name+' » revient en brouillon.')}
+    else if(a==='dup'){
+      var c=Object.assign({},o,{id:o.id+'-'+Date.now().toString(36),name:o.name+' (copie)',state:'draft',why:'Copie de « '+o.name+' ». Change le titre, puis ajoute des créneaux.',cta:'Compléter la copie',say:'Ouvre la fiche de la copie (écran O2).',res:0});
+      change(function(){offers.unshift(c)});
+      say('Copie créée en brouillon.',function(){offers.splice(offers.indexOf(c),1)});
+    }
+  });
+  $('#q').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();say('La recherche couvre réservations, visiteurs et offres (écran O5).')}});
+  render();
+})();
+</script>
