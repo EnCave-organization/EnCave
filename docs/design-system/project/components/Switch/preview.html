@@ -1,0 +1,7 @@
+<!-- @dsCard group="Saisie" height=110 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap">
+<div class="ec-demo col" style="max-width:420px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><span>Prévenir le visiteur <span style="color:var(--ink-3);font-size:13px">en allemand</span></span><button class="ec-switch" type="button" role="switch" aria-checked="true" aria-label="Prévenir le visiteur"></button></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><span>Alerte WhatsApp à chaque annulation</span><button class="ec-switch" type="button" role="switch" aria-checked="false" aria-label="Alerte WhatsApp à chaque annulation"></button></div>
+</div>
+<script>document.addEventListener("click",function(e){var b=e.target.closest("[aria-pressed]");if(b){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")}var s=e.target.closest("[role=switch]");if(s){s.setAttribute("aria-checked",s.getAttribute("aria-checked")!=="true")}var r=e.target.closest("[role=radio]");if(r){r.parentNode.querySelectorAll("[role=radio]").forEach(function(x){x.setAttribute("aria-checked",x===r)})}});</script>

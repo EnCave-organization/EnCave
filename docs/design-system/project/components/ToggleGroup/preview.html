@@ -1,0 +1,7 @@
+<!-- @dsCard group="Saisie" height=130 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap">
+<div class="ec-demo">
+ <div class="ec-seg" role="radiogroup" aria-label="Vue de l'agenda"><button type="button" role="radio" aria-checked="false">Jour</button><button type="button" role="radio" aria-checked="true">Semaine</button><button type="button" role="radio" aria-checked="false">Mois</button></div>
+ <div class="ec-seg" role="radiogroup" aria-label="Mode de confirmation"><button type="button" role="radio" aria-checked="true">Immédiate</button><button type="button" role="radio" aria-checked="false">Validation par la cave</button></div>
+</div>
+<script>document.addEventListener("click",function(e){var b=e.target.closest("[aria-pressed]");if(b){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")}var s=e.target.closest("[role=switch]");if(s){s.setAttribute("aria-checked",s.getAttribute("aria-checked")!=="true")}var r=e.target.closest("[role=radio]");if(r){r.parentNode.querySelectorAll("[role=radio]").forEach(function(x){x.setAttribute("aria-checked",x===r)})}});</script>

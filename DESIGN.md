@@ -1,0 +1,21 @@
+# Design EnCave
+
+Le design system de l'application vit dans `docs/design-system/project/`. Lis-le avant de dessiner ou de coder un écran.
+
+- `README.md` : les règles (principes, voix, couleurs, typo, espacement, états, mouvement, icônes, accessibilité, correspondance avec Tailwind et shadcn/ui).
+- `tokens.json` : toutes les valeurs, en clair et en sombre. Aucune couleur, taille ou rayon en dur ailleurs.
+- `components/<Nom>/README.md` et `preview.html` : 16 composants, chacun avec sa base shadcn/ui et ses règles d'usage.
+- `components/bundle.css` : l'implémentation de référence en CSS simple.
+
+Version navigable : https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54. Le repo fait foi ; l'artifact se republie depuis ce dossier.
+
+## L'essentiel
+
+1. Un outil de travail, pas une vitrine : rien de décoratif, pas d'animation d'entrée.
+2. Ce qui attend la cave en premier, sur l'or de petite arvine, avec l'action à côté du problème.
+3. Une seule action principale (cornalin) par écran.
+4. Le téléphone d'abord : 390 px de large, tout au pouce, 44 px au moins pour ce qui se touche.
+5. Rattraper plutôt que confirmer : « Annuler » après coup, confirmation seulement pour ce qui ne se rattrape pas.
+6. Clair et sombre à égalité, texte à 4,5:1 au moins, l'état toujours écrit en mots.
+
+Écran de référence : `docs/maquettes/o1-catalogue-offres.html` (O1 Catalogue d'offres).

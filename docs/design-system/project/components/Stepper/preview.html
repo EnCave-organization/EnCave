@@ -1,0 +1,8 @@
+<!-- @dsCard group="Saisie" height=100 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600;700&display=swap">
+<div class="ec-demo">
+ <span>Adultes</span>
+ <span class="ec-stepper"><button type="button" aria-label="Un adulte de moins"><svg class="ec-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="st-n">4</output><button type="button" aria-label="Un adulte de plus"><svg class="ec-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>
+ <span style="color:var(--ok-ink);font-weight:600">Il restera 2 places à 10:00</span>
+</div>
+<script>document.addEventListener("click",function(e){var b=e.target.closest(".ec-stepper button");if(!b)return;var o=b.parentNode.querySelector("output"),n=+o.textContent+(b===b.parentNode.firstElementChild?-1:1);o.textContent=Math.max(0,Math.min(6,n))});</script>
