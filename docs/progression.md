@@ -25,6 +25,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
 **Sam**
+- [ ] **Réveiller la relecture Claude sur GitHub** (D-039) : ajouter le secret `CLAUDE_CODE_OAUTH_TOKEN`, 5 minutes, 0 $. Étapes : `docs/relecture-pr.md`.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
 ## À trancher par Sam
@@ -50,6 +51,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 02.12.2026 — Relecture des PR par Claude (thread « Faire relire les PR par Claude sur GitHub »)
+- Le verdict du `verificateur` est désormais posté sur chaque PR avant merge (`.claude/rules/git.md`).
+- Workflow `relecture-claude.yml` ajouté, endormi jusqu'au secret de Sam ; guide `docs/relecture-pr.md` (D-039).
 
 ### 02.12.2026 — Repo nettoyé pour le produit (thread « Repartir de zéro : outils, agents et docs »)
 - Pile design de Sam installée (D-035) : `impeccable` sans ses scripts, `animation-performance`, 8 skills `gsap-*` ; Playwright sans MCP ; Subframe et uiscanner écartés.

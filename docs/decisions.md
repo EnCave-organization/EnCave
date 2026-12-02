@@ -221,3 +221,9 @@ maj: 2026-12-02
 **Pourquoi :** demande de Sam du 2.12.2026 : « ce n'est pas le repo de la factory, c'est le repo EnCave », repo « pixel clean ». Les scripts et les tests ne servaient qu'aux outils internes des niveaux 2 et 3 (en Python), pas au produit ; les hooks n'agissaient que sur `scripts/`. Tout reste dans l'historique git. Écarté : garder la CI des fiches caves (un autre thread refait `caves/` depuis un nouveau scan, et la CI dépendait des scripts retirés) ; un repo produit séparé (D-018), plus lourd pour un projet mené seul.
 **Décidé par :** Sam (le nettoyage et la liste), agent (D-018 remplacée, tests d'abord tenus par les agents, index tenu à la main)
 **Statut :** active
+
+## D-039 · 02.12.2026 · Relecture des PR : verdict du vérificateur sur GitHub, Claude dans GitHub en second avis
+**Décision :** (1) Avant chaque merge, le `verificateur` relit à contexte vierge et son verdict est posté en commentaire sur la PR (`.claude/rules/git.md`). (2) Le workflow `.github/workflows/relecture-claude.yml` (`anthropics/claude-code-action@v1`, Sonnet 5.5) commente chaque PR à son ouverture et répond à « @claude ». Il dort tant que le secret `CLAUDE_CODE_OAUTH_TOKEN` (abonnement de Sam) ou `ANTHROPIC_API_KEY` n'existe pas. Il ne bloque pas le merge. Guide : `docs/relecture-pr.md`.
+**Pourquoi :** Sam veut que Claude relise les PR sur GitHub (2.12.2026). Le vérificateur relisait déjà, mais son verdict restait dans le thread, invisible pour Sam. Le jeton d'abonnement ne coûte rien de plus ; la clé API coûterait environ 2 à 10 $ par mois (estimation). Écartés : rendre la relecture GitHub bloquante (les threads attendraient à chaque PR ; à revoir avec la CI du code) ; relire à chaque push (coût sans gain) ; une app GitHub tierce de relecture (dépense et compte de plus).
+**Décidé par :** agent ; l'activation (jeton ou clé) revient à Sam
+**Statut :** active
