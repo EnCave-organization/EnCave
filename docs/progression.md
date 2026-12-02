@@ -15,7 +15,7 @@ maj: 2026-12-02
 - **Rang 1, livraison 1 (E1 à E4 : catalogue, calendrier, réservations, notifications).** Les maquettes sont validées par Sam : [15 écrans](https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi), source `docs/maquettes/livraison-1.html` (D-036, D-037).
 - **Design system de l'application posé le 2.12.2026 (D-043) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page sera dessinée à part, plus créative, plus tard.
 - **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
-- **Socle du code posé le 2.12.2026 (D-045) :** Next.js 16 à la racine, une page « EnCave », tests (Vitest, Playwright), CI GitHub Actions, `vercel.json`. Le projet Vercel reste à créer par Sam (le connecteur n'en a pas le droit).
+- **Socle du code posé le 2.12.2026 (D-045) :** Next.js 16 à la racine, une page « EnCave », tests (Vitest, Playwright), CI GitHub Actions, `vercel.json`. En ligne sur https://encave-ashen.vercel.app (projet Vercel `encave`, créé par Sam le 2.12.2026).
 - **Prochaine étape :** traduire les critères d'acceptation de E1 à E4 en tests, puis développer (méthode de la référence, section 12).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
@@ -29,7 +29,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
 **Sam**
-- [ ] **Créer le projet Vercel `encave`** dans l'équipe « sam's projects », relié au repo `Samoulou/EnCave` (étapes dans le thread « Poser la structure du code ») : le connecteur Vercel de Claude n'a pas le droit de créer un projet.
+- [x] **Projet Vercel `encave` créé** le 2.12.2026, relié au repo : https://encave-ashen.vercel.app. Le connecteur Vercel de Claude ne voit pas encore ce projet (accès à étendre dans les connecteurs de claude.ai, facultatif).
 - [x] **Relecture Claude sur GitHub réveillée** (D-039) : secret `CLAUDE_CODE_OAUTH_TOKEN` ajouté par Sam le 2.12.2026.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
@@ -60,7 +60,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ### 02.12.2026 — Socle du code (thread « Poser la structure du code »)
 - Application Next.js 16 à la racine, une seule page « EnCave » au centre, aux couleurs et polices du design system, clair et sombre (D-045).
 - Tests Vitest et Playwright (390 px), CI GitHub Actions, `vercel.json` (Francfort, `main` seulement, rien pour la doc).
-- Bloqué : le connecteur Vercel renvoie « forbidden » pour créer un projet ; Sam le crée depuis le tableau de bord Vercel.
+- Le connecteur Vercel renvoie « forbidden » pour créer un projet : Sam l'a créé depuis le tableau de bord. En ligne : https://encave-ashen.vercel.app.
 
 ### 02.12.2026 — Architecture de l'application (thread « Définir l'architecture de l'application »)
 - Pile tranchée (D-040) : une seule application Next.js pour le vigneron (PWA), le bureau et le visiteur ; Vercel et Neon à Francfort ; cloisonnement par cave avec la sécurité au niveau des lignes de Postgres ; Better Auth (code par e-mail) ; Brevo pour les e-mails ; Claude et Mistral Voxtral pour l'IA. Puis, au choix de Sam, toute l'IA de l'application passe par OpenRouter, sur ses crédits (D-042).
