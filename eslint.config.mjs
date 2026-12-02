@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    // Maquettes et design system : du HTML et du JS de démonstration, pas le code du produit.
+    "docs/**",
   ]),
 ]);
 

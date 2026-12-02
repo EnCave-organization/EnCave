@@ -56,7 +56,7 @@ et devenir la référence agentique du vin en Suisse romande.
 ```
 CLAUDE.md                     ce fichier
 docs/produit/                 la référence produit (D-036)
-docs/maquettes/               maquettes validées (livraison 1) et écrans en haute fidélité
+docs/maquettes/               maquettes validées (livraison 1), écrans en haute fidélité, et `app/` : maquette cliquable de E1 à E8 (D-048)
 DESIGN.md                     résumé du design system (D-043)
 docs/design-system/           design system de l'application : tokens, composants, règles
 docs/progression.md           où on en est
