@@ -269,3 +269,9 @@ maj: 2026-12-02
 **Pourquoi :** l'intégration crée le compte Neon et range les clés dans Vercel sans qu'elles passent par un fil (les clés ne se transmettent jamais). Le Better Auth géré par Neon ferait doublon avec le nôtre et sortirait les rôles de la cave de notre code. Une copie par déploiement en production disperserait les réservations entre plusieurs bases. `DATABASE_URL` est le nom attendu par défaut par Drizzle et Better Auth. Écartés : créer un compte Neon à part (une étape de plus pour Sam) ; le préfixe par défaut `STORAGE`.
 **Décidé par :** agent (réglages) ; Sam (installation, le 2.12.2026)
 **Statut :** active
+
+## D-047 · 02.12.2026 · Le repo passe dans l'organisation GitHub EnCave-organization
+**Décision :** le repo s'appelle désormais `EnCave-organization/EnCave` (transféré par Sam depuis `Samoulou/EnCave`). Il reste la seule source de vérité (D-033 inchangée sur le fond). Les mentions de l'ancien nom sont remplacées dans `CLAUDE.md`, `.claude/rules/git.md`, `docs/infrastructure.md`, `docs/instructions-projet.md` et `docs/relecture-pr.md`. Les décisions plus anciennes gardent l'ancien nom (registre en ajout seulement).
+**Pourquoi :** choix de Sam, le 2.12.2026 : une organisation dédiée à EnCave plutôt que son compte personnel. GitHub redirige l'ancienne adresse, mais les fils Claude et les commandes `gh api` doivent viser le nouveau nom. Vérifié après le transfert : la CI tourne, le projet Vercel `encave` reçoit les merges de `EnCave-organization/EnCave`.
+**Décidé par :** Sam (transfert) ; agent (mise à jour des docs)
+**Statut :** active

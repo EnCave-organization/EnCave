@@ -48,7 +48,7 @@ Pas encore de table : la première arrive avec E1.
 
 | Quoi | État |
 |---|---|
-| Repo | `Samoulou/EnCave`, privé |
+| Repo | `EnCave-organization/EnCave`, privé |
 | CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` |
 | Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039) |
 | Suppression des branches après merge | à cocher par Sam (Settings, General, « Automatically delete head branches ») |
