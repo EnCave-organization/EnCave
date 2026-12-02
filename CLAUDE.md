@@ -47,7 +47,8 @@ docs/                     mémoire du projet
 caves/                    fiches caves (CRM v0) ; caves/README.md = l'index
 scripts/                  verifier.py (contrôles), caves.py (index des caves), depenses.py (seuil de 10 $), studio.py (lance le codeur)
 tests/                    tests unittest ; la CI (.github/workflows/) lance scripts et tests sur chaque PR
-docs/entretiens/          guide d'entretien, premières caves, comptes-rendus (niveau 4 ; plan : docs/niveau-4.md)
+docs/etude-marche-2026-12.md  étude de marché de Sam : cible, MVP, prix, preuves à obtenir (D-027 à D-029)
+docs/entretiens/          guide d'entretien, premières caves (en pause, resservira pour la vente)
 docs/specs/               specs du studio de dev (mode d'emploi : docs/studio.md)
 docs/depenses.md          journal des dépenses (Treg…), contrôlé en CI
 .claude/agents/           planificateur, codeur, verificateur, treg

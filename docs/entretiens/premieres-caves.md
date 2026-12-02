@@ -1,11 +1,13 @@
 ---
 type: proposition
 decide_par: Sam (action externe en son nom, D-012)
-statut: en attente de Sam
-maj: 2026-11-30
+statut: en pause (D-029)
+maj: 2026-12-02
 ---
 
 # Premières caves à rencontrer : proposition et brouillons
+
+> **En pause depuis le 2.12.2026 (D-029).** L'étude de marché remplace les entretiens de découverte par des preuves en ligne (mini-audits, démonstrateur, précommandes). Ces brouillons resserviront pour la vente (niveau 7). Passer aux caves ouvertes de la Cave des Ponts reste possible si Sam en a envie, mais rien n'en dépend.
 
 > **Rien n'a été envoyé.** Contacter une cave est une action au nom de Sam : c'est lui qui choisit, adapte et envoie.
 > Les brouillons sont prêts à copier. Les crochets `[ ]` sont à remplir par Sam.

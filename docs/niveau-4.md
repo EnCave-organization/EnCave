@@ -1,10 +1,29 @@
 ---
 type: plan
 niveau: 4
-maj: 2026-11-30
+maj: 2026-12-02
 ---
 
 # Niveau 4 — Le premier agent pour une cave : le plan
+
+> **Plan revu le 2.12.2026 (D-029).** L'étude de marché de Sam ([[etude-marche-2026-12]]) remplace les entretiens de découverte par des preuves en ligne. Le plan ci-dessous, sous « Le nouveau plan », fait foi. L'ancien plan (entretiens, puis essai à la main) est gardé plus bas pour mémoire : le guide d'entretien resservira pour la vente (niveau 7).
+
+## Le nouveau plan (2.12.2026)
+> Terminé quand : **100 mini-audits prêts à envoyer**, chacun avec une fiche de la cave traduite en allemand, et un échantillon de 10 relu par Sam sans correction de fond.
+> Aucune cave n'est contactée à ce niveau. L'envoi, c'est le niveau 5, au nom de Sam.
+
+| # | Étape | Qui | Terminée quand |
+|---|---|---|---|
+| 1 | **Liste des 100 caves de la cible** (D-027) : depuis `caves/registre.csv`, les caves avec site, puis nombre d'avis Google (5 à 100) via Treg, newsletter et allemand relevés sur le site | Agents (`treg` pour les avis, environ 0,2 $) | 100 caves dans un fichier de cibles, chaque critère sourcé |
+| 2 | **Le mini-audit** : modèle d'une page (ce que le site fait bien, ce qui manque : newsletter, allemand, réservation), écrit pour un vigneron | Agents | Modèle validé sur 3 caves |
+| 3 | **Le premier agent** : depuis le site d'une cave, il produit le mini-audit et traduit une fiche de vin en allemand dans le ton de la cave. Construit avec le studio, dans le repo produit (D-018) | Studio de dev | L'agent tourne sur les 100 caves |
+| 4 | **Relecture** de 10 audits tirés au hasard | Sam | 10 audits acceptés sans correction de fond |
+
+Ensuite : niveau 5 (Sam envoie, seuil de 10 réponses), niveau 6 (démonstrateur complet pour 5 caves, viser les Caves ouvertes du printemps 2027). Voir la roadmap dans [[progression]].
+
+---
+
+## L'ancien plan (30.11.2026, remplacé par D-029)
 
 > Terminé quand : **une vraie cave l'utilise chaque semaine** (`docs/progression.md`).
 > Principe : rien n'est codé avant qu'une cave ait dit oui et qu'on ait fait le travail à la main (H-03, garde-fou 3).
