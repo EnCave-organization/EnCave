@@ -252,7 +252,7 @@ maj: 2026-12-02
 **Décidé par :** agent (le système et ses règles) ; Sam (la demande, et la landing page à part)
 **Statut :** active
 
-## D-043 · 02.12.2026 · Vercel : déploiement au merge sur main seulement, aperçus à la demande
+## D-044 · 02.12.2026 · Vercel : déploiement au merge sur main seulement, aperçus à la demande
 **Décision :** (1) Vercel ne déploie que lors d'un merge sur `main` (la production). Pas d'aperçu automatique par PR ni par push de branche. (2) Un merge qui ne touche que `docs/`, `caves/` ou `.claude/` ne déclenche aucun déploiement. (3) Quand Sam veut voir un écran avant le merge, l'agent lance un aperçu à la demande. (4) Les tests tournent dans GitHub Actions, sans consommer de déploiement Vercel. Remplace la mention « aperçu par PR » de D-040 et D-041.
 **Pourquoi :** Sam, le 2.12.2026 : le plan gratuit de Vercel limite à 100 déploiements par jour, aperçus compris (https://vercel.com/docs/limits), et plusieurs threads poussent en parallèle. « Donc pas faire sur chaque preview de PR. » Écarté : un aperçu par PR (épuiserait la limite et ne sert que quand il y a un écran à voir).
 **Décidé par :** Sam (pas d'aperçu par PR), agent (règles de déclenchement)

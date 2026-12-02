@@ -65,7 +65,7 @@ Le vigneron, le bureau et le visiteur lisent et écrivent les mêmes données, s
 - **Le visiteur** réserve sur une page hébergée (`encave.ch/<cave>`) ; en L2, le module collé sur le site de la cave ouvre cette même page dans une fenêtre.
 
 ### Next.js et Vercel
-Next.js mêle écrans et serveur dans un même projet en TypeScript, et Vercel met la production à jour à chaque merge sur `main`. Pas d'aperçu automatique par PR (D-043) : le plan gratuit limite à 100 déploiements par jour, aperçus compris. Un aperçu se lance à la demande quand Sam veut voir un écran. Vercel est déjà relié au compte Claude (connecteur), et la référence le proposait. Les fonctions tournent à Francfort (`fra1`), à côté de la base.
+Next.js mêle écrans et serveur dans un même projet en TypeScript, et Vercel met la production à jour à chaque merge sur `main`. Pas d'aperçu automatique par PR (D-044) : le plan gratuit limite à 100 déploiements par jour, aperçus compris. Un aperçu se lance à la demande quand Sam veut voir un écran. Vercel est déjà relié au compte Claude (connecteur), et la référence le proposait. Les fonctions tournent à Francfort (`fra1`), à côté de la base.
 
 Écartés : une application mobile native (deux stores, deux codes, et le vigneron passera à WhatsApp en L3) ; un back-end séparé (deux déploiements pour rien à ce stade) ; Cloudflare (gratuit en usage commercial, mais plus de travail d'adaptation et pas de connecteur).
 
@@ -155,7 +155,7 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 - **Vitest** pour les règles métier et l'accès à la base (sur un vrai Postgres), **Playwright** pour les parcours à 390 px de large.
 - Tests écrits avant le code (méthode de la référence, section 12), dont, dès E1 : le cloisonnement entre caves et l'absence de double réservation sous accès simultanés.
 - **CI GitHub Actions** sur chaque PR : vérification des types, lint, tests. Elle ne consomme aucun déploiement Vercel.
-- **Déploiements Vercel (D-043)** : seulement au merge sur `main`, et pas quand le merge ne touche que `docs/`, `caves/` ou `.claude/` (commande `ignoreCommand` de `vercel.json`). Les déploiements de branches sont coupés (`git.deploymentEnabled`). Un aperçu se lance à la demande, par le connecteur Vercel, quand Sam veut voir un écran. Limite du plan gratuit : 100 déploiements par jour (https://vercel.com/docs/limits).
+- **Déploiements Vercel (D-044)** : seulement au merge sur `main`, et pas quand le merge ne touche que `docs/`, `caves/` ou `.claude/` (commande `ignoreCommand` de `vercel.json`). Les déploiements de branches sont coupés (`git.deploymentEnabled`). Un aperçu se lance à la demande, par le connecteur Vercel, quand Sam veut voir un écran. Limite du plan gratuit : 100 déploiements par jour (https://vercel.com/docs/limits).
 - Commandes (à créer avec le premier code) : `pnpm test`, `pnpm test:e2e`, `pnpm lint`.
 
 ## Ce qui attend Sam

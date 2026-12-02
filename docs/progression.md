@@ -13,7 +13,7 @@ maj: 2026-12-02
 **EnCave est le gestionnaire de réservations des caves valaisannes** (D-036). Tout le produit est dans [[produit/reference-encave]] (`docs/produit/reference-encave.md`).
 
 - **Rang 1, livraison 1 (E1 à E4 : catalogue, calendrier, réservations, notifications).** Les maquettes sont validées par Sam : [15 écrans](https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi), source `docs/maquettes/livraison-1.html` (D-036, D-037).
-- **Design system de l'application posé le 2.12.2026 (D-043) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page sera dessinée à part, plus créative, plus tard.
+- **Design system de l'application posé le 2.12.2026 (D-044) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page sera dessinée à part, plus créative, plus tard.
 - **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
 - **Prochaine étape :** traduire les critères d'acceptation de E1 à E4 en tests, puis développer (méthode de la référence, section 12).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
@@ -23,7 +23,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 ## Prochaines actions
 **Agents**
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
-- [ ] **Socle du code** au premier thread de développement : projet Next.js, base Neon, CI GitHub Actions, déploiement Vercel au merge sur main seulement (D-043) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
+- [ ] **Socle du code** au premier thread de développement : projet Next.js, base Neon, CI GitHub Actions, déploiement Vercel au merge sur main seulement (D-044) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
