@@ -50,7 +50,7 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 | Dictée vocale (E1.8) | Mistral Voxtral, via OpenRouter | moins de 0,10 $ | moins de 1 $ / mois |
 | Tâches planifiées | Vercel Cron | 0 $ | 0 $ |
 | Code, CI, relecture | GitHub (repo privé, Actions) | 0 $ | 0 $ |
-| Nom de domaine | `encave.ch` (à vérifier : déjà à Sam ?) | 0 $ | ~1 $ / mois |
+| Nom de domaine | `encave.ch` (à Sam, confirmé le 2.12.2026) | 0 $ | ~1 $ / mois |
 | **Total** | | **~1 $ / mois** | **~25 $ / mois** |
 
 À 20 caves, l'estimation monte à environ 50 à 70 $ par mois (Brevo payant, plus de calcul et d'IA), soit environ 45 à 60 CHF, pour 1 800 CHF de revenus au prix de test le plus bas (20 × 90 CHF). Ces montants sont des estimations de l'agent à partir des grilles publiques (sources en bas de page), à revoir avec les vrais volumes de la cave pilote.

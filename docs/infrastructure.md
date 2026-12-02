@@ -1,0 +1,65 @@
+---
+type: infrastructure
+maj: 2026-12-02
+---
+
+# Infrastructure en place
+
+> Ce qui tourne vraiment, où le trouver, et qui l'a réglé. Le **pourquoi** est dans [[architecture]] et [[decisions]].
+> Aucune clé ni mot de passe ici : ils vivent dans Vercel (variables « sensitive ») ou dans les secrets GitHub.
+
+## Application en ligne
+
+| Quoi | Valeur |
+|---|---|
+| Adresse de production | https://encave-ashen.vercel.app |
+| Projet Vercel | `encave` (`prj_3UyGhJa9b1EVUttxmsC6sISSilty`), créé par Sam le 2.12.2026 |
+| Équipe Vercel | « sam's projects » (`team_AObpHrMzEQz1IvXv4vN6Dkak`, slug `sams-projects-47a8db3e`), plan gratuit (Hobby) |
+| Région des fonctions | Francfort (`fra1`), fixée dans `vercel.json` |
+| Version de Node chez Vercel | 26.x (réglage par défaut du projet, lu par le connecteur Vercel le 2.12.2026) ; la CI tourne en Node 22 |
+| Protection | Les adresses `*.vercel.app` autres que la production demandent une connexion Vercel (réglage par défaut) |
+
+**Déploiements (D-044, D-045)** : seulement au merge sur `main`. Un merge qui ne touche que `docs/`, `caves/`, `.claude/`, `.github/` ou des `.md` est annulé (« Ignored Build Step »). Vérifié le 2.12.2026 : le merge de la PR #31 (doc seule) a été annulé, aucune branche de fil n'a déclenché de déploiement.
+
+**Accès de Claude** : le connecteur Vercel du compte Claude voit le projet depuis que Sam l'a reconnecté le 2.12.2026. Il ne peut pas créer de projet (refus « forbidden »), mais il lit les déploiements, les journaux et les variables (sans leurs valeurs), et peut lancer un aperçu à la demande.
+
+## Base de données (Neon)
+
+Installée par Sam le 2.12.2026 depuis Vercel (onglet Storage, intégration Neon), avec les réglages conseillés par l'agent (D-046) :
+
+| Réglage | Choix |
+|---|---|
+| Région | Francfort, Allemagne (`aws-eu-central-1`) |
+| Plan | Gratuit : 1 Go par projet, 100 heures de calcul par projet (source : écran d'installation de Neon dans Vercel, 2.12.2026 ; https://neon.com/pricing) |
+| « Managed Better Auth » de Neon | **désactivé** : on installe Better Auth nous-mêmes (D-040) |
+| Realtime | désactivé |
+| Environnements reliés | Production et Preview |
+| Copie de la base par déploiement | **Preview seulement** : la production écrit toujours dans la base principale |
+| Préfixe des variables | `DATABASE` |
+
+Variables créées dans Vercel (valeurs cachées, type « sensitive ») :
+- `DATABASE_URL` : connexion avec pool, à utiliser par l'application.
+- `DATABASE_URL_UNPOOLED` : connexion directe, pour les migrations Drizzle.
+- et leurs variantes (`DATABASE_PGHOST`, `DATABASE_POSTGRES_URL`, `DATABASE_NEON_PROJECT_ID`…), inutiles pour nous.
+
+Pas encore de table : la première arrive avec E1.
+
+## GitHub
+
+| Quoi | État |
+|---|---|
+| Repo | `Samoulou/EnCave`, privé |
+| CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` |
+| Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039) |
+| Suppression des branches après merge | à cocher par Sam (Settings, General, « Automatically delete head branches ») |
+| Protection de `main` (CI obligatoire avant merge) | à régler par Sam (Settings, Branches, règle `main`, « Require status checks to pass » avec « Types, lint et tests ») |
+
+Les fils de Claude ne peuvent pas changer les réglages du repo : c'est Sam qui les fait.
+
+## À venir (comptes au nom de Sam)
+
+| Quoi | Pour quoi | Où le ranger |
+|---|---|---|
+| Clé OpenRouter `encave`, avec une limite de dépense (5 $ par exemple) | Traduction et rédaction des offres (E1.7), dictée (E1.8) | Vercel, variable `OPENROUTER_API_KEY` |
+| Domaine `encave.ch` | Adresse de l'application et e-mails `reservations@encave.ch` | À Sam (confirmé le 2.12.2026), à brancher plus tard |
+| Compte Brevo | E-mails aux visiteurs (E4) | Vercel, variable à nommer le moment venu |
