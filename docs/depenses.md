@@ -1,11 +1,11 @@
 ---
 type: registre
-maj: 2026-11-30
+maj: 2026-12-02
 ---
 
 # Journal des dépenses
 
-> Une ligne par série d'appels payants, en ajout seulement. Au-delà de 10 $ cumulés pour une même tâche, il faut l'accord de Sam (D-012) : il l'écrit dans « Accord de Sam » (ex. « oui, PR #12 »). `python3 scripts/depenses.py` fait l'addition, la CI la contrôle.
+> Une ligne par série d'appels payants, en ajout seulement. Au-delà de 10 $ cumulés pour une même tâche, il faut l'accord de Sam (D-012) : il l'écrit dans « Accord de Sam » (ex. « oui, PR #12 »). L'agent `treg` fait l'addition avant chaque appel.
 
 | Date | Tâche | Outil | Appels | Coût USD | Accord de Sam |
 |---|---|---|---|---|---|

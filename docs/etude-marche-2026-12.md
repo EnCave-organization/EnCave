@@ -4,25 +4,14 @@ auteur: Sam
 date: 2026-12-02
 methode: preuves indirectes via Treg (Google Maps, avis, sites, volumes de recherche), sans entretien
 maj: 2026-12-02
+statut: remplacée par la référence produit (D-036)
 ---
 
 # Étude de marché EnCave — décembre 2026
 
-> Étude réalisée par Sam le 2.12.2026, enregistrée telle quelle (mise en forme seulement).
-> Ce qu'elle change dans le projet : D-027 à D-029 ([[decisions]]), H-09 à H-14 ([[hypotheses]]), roadmap dans [[progression]].
-> Sources : nommées par Sam, sans lien. Les URL exactes sont `inconnu` ; les données Treg ont été collectées le 2.12.2026.
-
-## Synthèse
-**À builder en premier :** un service de **fiches vins et de newsletters en français et en allemand**, écrites par des agents et **validées depuis le téléphone**, pour les **caves indépendantes du Valais**, à **90-190 CHF/mois**.
-
-- **Pourquoi ce produit :** sur 12 sites de caves analysés, 75 % ont déjà une boutique, mais seulement 25 % ont une newsletter et 33 % une version allemande.
-- **Pourquoi l'allemand :** « wein wallis » et proches pèsent 510 recherches par mois en Suisse, contre 260 pour « vin valais ».
-- **Pourquoi maintenant :** les recherches de cépages valaisans doublent presque en décembre (petite arvine : 1 900 par mois en moyenne, 3 600 en décembre).
-- **Pourquoi ce prix :** entre les logiciels (60 à 100 CHF/mois, que le vigneron doit utiliser lui-même) et un community manager (environ 600 €/mois).
-- **Le calcul :** 10k CHF/mois demandent environ 53 caves à 190 CHF, donc le Valais puis Vaud, Genève et Neuchâtel, plus les frais de mise en place.
-- **Deuxième marché :** les brasseries artisanales (147 entreprises en Suisse romande), avec le même moteur.
-
-**La décision qui reste ouverte :** le prix réel qu'une cave accepte. La roadmap le teste en ligne, par précommandes, avant tout entretien.
+> **Remplacée le 2.12.2026 (D-036).** Le produit et la roadmap sont dans [[produit/reference-encave]] ; la nouvelle étude de Sam (scan de 224 sites) est sur https://claude.ai/artifact/XQiSPUi21JY2FANKPRKF5K.
+> On garde ici les chiffres qui restent utiles : méthode, taille du marché, demande en ligne, concurrence, risques. Le MVP « fiches et newsletters », l'offre, la roadmap et les preuves de cette première étude ont été retirés (ils sont dans l'historique git).
+> Étude réalisée par Sam le 2.12.2026 via Treg, sans entretien. Sources nommées par Sam, sans lien.
 
 ## Méthode et fiabilité
 L'étude remplace les entretiens terrain par des preuves indirectes, collectées via Treg le 2.12.2026. **Elle réduit le risque, elle ne prouve pas qu'une cave paiera.**
@@ -83,10 +72,7 @@ Les clients cherchent autant en allemand qu'en français, et leurs recherches do
 
 Source : volumes Google Ads pour la Suisse via Treg (DataForSEO), moyenne sur 12 mois, décembre 2026.
 
-**Trois conséquences :**
-1. Les fiches et newsletters en allemand ont une valeur directe.
-2. Novembre-décembre et les Caves ouvertes sont les deux moments où le produit doit être prêt.
-3. La prospection sera sortante (emails, réseau, associations), pas du référencement.
+**Ce qu'on en garde :** le public alémanique pèse lourd (d'où le français, l'allemand et l'anglais côté visiteur), les Caves ouvertes au printemps sont un moment fort, et la prospection sera sortante (réseau, associations), pas du référencement.
 
 ## Concurrence et prix de référence
 EnCave se place entre le logiciel que le vigneron doit utiliser lui-même (60 à 100 CHF/mois) et le community manager qui fait tout (environ 600 €/mois). **Personne n'occupe ce milieu en Suisse romande.**
@@ -103,62 +89,11 @@ EnCave se place entre le logiciel que le vigneron doit utiliser lui-même (60 à
 **L'angle libre :** du « fait pour vous », en français et en allemand, validé depuis le téléphone, pour 3 fois moins cher qu'un community manager.
 **Le risque :** un outil français comme Œnocréatif qui arrive en Suisse, ou une cave qui se contente de ChatGPT.
 
-## Score des métiers et cible de départ
+## Risques qui restent valables
 
-| Métier | Nombre de cibles | Valeur d'un client final | Manques visibles | Accès de Sam | Total /20 |
-|---|---|---|---|---|---|
-| **Caves indépendantes** | 4 | 5 | 4 | 5 | **18** |
-| Brasseries artisanales | 3 | 3 | 3 | 3 | 12 |
-| Distilleries | 2 | 4 | 3 | 3 | 12 |
-| Fermes et fromageries | 4 | 2 | 3 | 2 | 11 |
-| Grandes caves et coopératives (Provins, Celliers) | 1 | 5 | 1 | 2 | 9 |
-
-« Manques visibles » = part des commerces sans newsletter, sans allemand ou sans réservation en ligne. Les coopératives ont déjà une équipe marketing : elles ne sont pas une cible.
-
-**Cible de départ :** caves indépendantes du Valais, de 5 à 100 avis Google, qui ont un site mais ni newsletter ni version allemande.
-
-## Le MVP et l'offre
-Premier produit : **« la newsletter et les fiches en allemand, écrites pour vous, validées d'un pouce »**.
-
-Ce que le MVP fait, dans l'ordre :
-1. Le vigneron envoie une note vocale ou une photo d'étiquette sur WhatsApp ou Telegram.
-2. L'agent rédige la fiche du vin en français et en allemand, dans le ton de la cave.
-3. Chaque mois, l'agent prépare la newsletter (millésime, Noël, Caves ouvertes) à partir des notes vocales.
-4. Le vigneron reçoit un aperçu sur son téléphone et valide, corrige ou refuse.
-5. L'agent publie : fiches pour le site ou la boutique existante, newsletter envoyée à la liste de la cave.
-
-Ce que le MVP ne fait pas encore : boutique en ligne (75 % en ont déjà une), réponses automatiques aux clients (risque d'erreur et d'image), réservations multi-plateformes (douleur Gilliard, gardée pour la suite).
-
-| Offre | Contenu | Prix proposé |
-|---|---|---|
-| Mise en place | Import des vins et de la liste clients, ton de la cave, premières fiches FR/DE | 300 à 500 CHF une fois |
-| Essentiel | Fiches FR/DE + 1 newsletter par mois | 90 CHF/mois |
-| Cave | Essentiel + 2 posts par semaine + relances clients | 190 CHF/mois |
-| Domaine | Cave + événements, dégustations et réservations | 390 CHF/mois |
-
-Prix à tester, posés entre les logiciels (60-100 CHF/mois) et le community manager (environ 600 €/mois).
-
-## Roadmap
-Chaque niveau ne s'ouvre que si la porte du précédent est franchie. Les niveaux 5 et 6 se font sans parler à une seule cave ; le niveau 7 demande de vendre. Les deux moments à viser : les Caves ouvertes au printemps et la période de Noël.
-
-> Note de l'agent : le tableau détaillé de la roadmap n'était pas dans le texte transmis. La roadmap retenue, reconstruite à partir des portes ci-dessous, est dans [[progression]] (D-029).
-
-## Risques et preuves à obtenir sans entretien
-Le plus grand risque reste qu'aucune cave ne paie. On peut le mesurer par des preuves en ligne, chacune avec un seuil chiffré.
-
-| Preuve | Comment l'obtenir sans entretien | Seuil pour continuer |
-|---|---|---|
-| Intérêt | Envoyer à 100 caves ciblées un mini-audit gratuit de leur site, avec une de leurs fiches déjà traduite en allemand par EnCave | 10 réponses ou plus |
-| Usage | Laisser 5 caves utiliser le démonstrateur gratuitement pendant 1 mois | 3 caves qui valident au moins 4 contenus |
-| Paiement | Offre fondatrice prépayée en ligne (Stripe), -50 % la première année | 5 précommandes |
-| Rétention | Abonnement après le 3e mois | 80 % des caves restent |
-
-> Note du 2.12.2026 : Sam a ensuite décidé de n'envoyer aucun audit et de construire le produit juste après le niveau 4 (D-030). La preuve « Intérêt » est abandonnée ; les autres restent.
-
-Autres risques à traiter :
 - **Authenticité :** un contenu qui sonne IA abîme l'image de la cave. Parade : partir de la voix du vigneron et toujours le faire valider.
 - **Protection des données (nLPD) :** la liste clients est sensible. Parade : hébergement en Suisse ou dans l'UE, contrat de sous-traitance simple.
 - **Loi sur l'alcool :** pas de publicité vers les mineurs, mentions légales sur les envois. Parade : règles intégrées aux agents.
 - **Contrat de travail de Sam :** vérifier l'autorisation d'activité accessoire avant de facturer.
 
-**Une limite à assumer :** vendre demandera tout de même de parler aux caves. Ces preuves remplacent les entretiens de découverte, pas la vente.
+**Une limite à assumer :** vendre demandera de parler aux caves.

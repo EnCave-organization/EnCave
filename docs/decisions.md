@@ -26,7 +26,7 @@ maj: 2026-12-02
 ## D-004 · 30.11.2026 · Roadmap par niveaux, sans dates
 **Décision :** pas de deadlines. La roadmap est une suite de niveaux d'objectifs, chacun = une compétence apprise + un résultat concret.
 **Pourquoi :** garder la passion et apprendre en profondeur.
-**Statut :** active
+**Statut :** active ; les niveaux deviennent les rangs de la référence produit, avec leurs portes (D-036)
 
 ## D-005 · 30.11.2026 · Construire pour apprendre, sur de vrais cas
 **Décision :** on peut construire avant d'avoir validé le marché, à condition que chaque chose construite serve à Sam ou à une vraie cave. Remplace l'idée « prouver avant de construire ».
@@ -35,7 +35,7 @@ maj: 2026-12-02
 
 ## D-006 · 30.11.2026 · Commencer par l'équipe d'agents de l'entreprise
 **Décision :** on construit d'abord l'équipe d'agents d'EnCave. C'est elle qui créera le produit pour les caves et fera monter Sam en compétences.
-**Statut :** active
+**Statut :** réalisée (niveaux 1 à 3) ; dépassée par D-036 : on construit maintenant le produit
 
 ## D-007 · 30.11.2026 · Architecture : un orchestrateur, des skills
 **Décision :** Sam = propriétaire ; Claude Code = chef de cave (orchestrateur). Par défaut, un seul agent avec des skills. Sous-agents seulement pour un contexte isolé. Découpage par contexte, pas par organigramme (pas d'« agent CEO / agent marketing »).
@@ -48,7 +48,7 @@ maj: 2026-12-02
 
 ## D-009 · 30.11.2026 · Cible prioritaire
 **Décision :** d'abord les petites caves (vigneron seul), ensuite les caves moyennes diversifiées (œnotourisme, chambres d'hôtes, événements), puis les grandes structures et les organisateurs (projets sur mesure, ateliers). Le vigneron ne touche jamais un logiciel.
-**Statut :** active, précisée par D-027 (cible de départ chiffrée)
+**Statut :** Remplacée par D-036 (la cible est toutes les caves du Valais)
 
 ## D-010 · 30.11.2026 · Outillage
 **Décision :** Claude Code, Obsidian (le coffre = le repo), Linear (gratuit), GitHub (privé), Treg. Vercel et Supabase quand il y aura du code à mettre en ligne. On construit seulement ce qui est notre métier ou ce qu'on veut apprendre. CRM v0 = une note Obsidian par cave. Instagram : un agent rédige, publication via Meta Business Suite.
@@ -100,49 +100,49 @@ maj: 2026-12-02
 **Décision :** `Samoulou/EnCave` reste le QG (mémoire, décisions, caves, contenu). Le produit « bureau du vigneron » aura son propre repo dès qu'il y aura du code à déployer (niveau 4). Le studio de dev (agents, hooks, skills de développement) naît dans le QG au niveau 2, puis devient un plugin Claude Code dans son propre repo, installable sur le produit et sur n'importe quel autre projet.
 **Pourquoi :** le produit traitera des données de caves et aura ses déploiements et ses tests : il doit être isolé des notes business. Le studio doit servir à plusieurs repos (produit, projets clients) : en plugin, il devient réutilisable et vendable (garde-fou 4). Écarté : un monorepo unique (mélange données business et produit) ; le studio copié dans chaque repo (dérive entre les copies).
 **Décidé par :** agent
-**Statut :** active
+**Statut :** Remplacée par D-038 (le code du produit vit dans ce repo ; plus de studio en plugin)
 
 ## D-019 · 30.11.2026 · Garde-fous avant merge : CI, relecteur à contexte vierge, index des caves
 **Décision :** (1) Une CI GitHub Actions (« Vérification ») tourne sur chaque PR et sur `main` : elle lance `scripts/verifier.py`, qui contrôle les fiches caves (frontmatter, valeurs autorisées, sources), leur présence dans l'index, et la numérotation de `docs/decisions.md`. (2) Avant chaque merge, un sous-agent relecteur à contexte vierge relit le diff contre `CLAUDE.md` et `.claude/rules/` ; son verdict va dans la description de la PR (étape 7 de `/fin-de-session`). (3) `caves/README.md` sert d'index lisible sur téléphone : GitHub l'affiche en ouvrant le dossier `caves/`. D-012 ne change pas : l'agent merge seul, Sam relit après coup.
 **Pourquoi :** remarques de Sam sur la PR #1 (pas de relecture, pas de CI, fiches difficiles à parcourir). Preuve immédiate : deux threads ont créé chacun une D-017 le même soir ; la CI l'aurait bloqué (corrigé : la seconde devient D-018). GitHub refuse qu'on demande la review de Sam sur ses propres PR (les threads poussent avec son compte), d'où un relecteur agent. Coût : 0 (GitHub Actions gratuit, ~10 s par run). Écarté : review obligatoire par Sam (contraire à D-012, bloquerait les threads) ; linter markdown générique (bruit sans valeur métier) ; site web pour les fiches (trop tôt, garde-fou 3).
 **Décidé par :** agent
-**Statut :** active
+**Statut :** Remplacée par D-038 (CI et scripts retirés ; la relecture à contexte vierge reste, par l'agent `verificateur` ; l'index des caves est tenu à la main)
 
 ## D-020 · 30.11.2026 · Le studio de dev : trois agents, tests d'abord imposés par des hooks
 **Décision :** toute fonctionnalité qui touche du code passe par `/studio` : un **planificateur** écrit une spec dont chaque critère est un exemple vérifiable (`docs/specs/NNN-*.md`), un **codeur** écrit les tests d'abord puis le code minimal, un **vérificateur** à contexte vierge rend un verdict avant la PR. Les tests d'abord sont imposés par des hooks (`.claude/hooks/`) : refus d'écrire `scripts/x.py` sans `tests/test_x.py`, suite relancée après chaque modification, fin de tour bloquée si elle est rouge. Filet en CI : chaque script doit avoir son test, et toute la suite tourne sur chaque PR. Python standard et `unittest` uniquement. Les trois agents tournent sur Sonnet. Détails : `docs/studio.md`.
 **Pourquoi :** c'est le contenu du niveau 2. Une consigne écrite peut être oubliée par un agent ; un hook, non. Séparer qui écrit et qui juge évite qu'un agent valide son propre travail. Écarté : un seul agent qui code et se relit (pas de regard neuf) ; pytest (dépendance à installer, rien à gagner à ce stade) ; Opus pour le codeur (CLAUDE.md : Sonnet par défaut).
 **Décidé par :** agent
-**Statut :** active
+**Statut :** Remplacée par D-038 (les trois agents restent ; les hooks Python sont retirés)
 
 ## D-021 · 30.11.2026 · Le codeur est lancé par `scripts/studio.py`, hooks passés explicitement
 **Décision :** le codeur ne tourne pas comme simple sous-agent du thread : `scripts/studio.py` le lance en session Claude Code non interactive (`claude -p --agent codeur --settings .claude/settings.json`), avec un shell limité à lancer les tests, les scripts du repo et à lire git.
 **Pourquoi :** essai réel du 30.11.2026 : dans les threads cloud du Project, les hooks déclarés dans `.claude/settings.json` ne se chargent pas, ni dans le thread, ni dans une session `claude -p` lancée depuis le thread. Passés avec `--settings`, ils marchent (le hook a refusé `scripts/bonjour.py` sans test). Coût : aucun dollar, le lanceur utilise l'abonnement Claude de Sam. Écarté : compter sur les hooks du repo seuls (inactifs dans le cloud) ; un sous-agent avec hooks dans son frontmatter (même risque de non-chargement, non prouvé).
 **Décidé par :** agent
-**Statut :** active
+**Statut :** Remplacée par D-038 (`scripts/studio.py` retiré)
 
 ## D-022 · 30.11.2026 · L'index des caves est généré depuis les fiches
 **Décision :** le tableau de `caves/README.md` n'est plus édité à la main : `python3 scripts/caves.py` le régénère depuis le frontmatter des fiches (lancé par `/fiche-cave`), et la CI échoue s'il n'est pas à jour. `python3 scripts/caves.py --csv` exporte toutes les fiches dans `caves/caves.csv`, base de départ de la carte des caves (niveau 3). Une cave `grande-structure` s'affiche « (hors cible) » (D-009).
 **Pourquoi :** les fiches sont la source de vérité ; un index tenu à la main finit par dériver dès qu'il y a des dizaines de caves. Premier cas réel du studio de dev (spec 001). Écarté : un site web pour l'index (trop tôt, D-019) ; garder l'édition manuelle avec un simple contrôle de présence (ne voit ni un statut ni un avis périmé).
 **Décidé par :** agent
-**Statut :** active
+**Statut :** Remplacée par D-038 (index des caves tenu à la main par `/fiche-cave`)
 
 ## D-023 · 30.11.2026 · Un agent spécialiste Treg, et le plafond de 10 $ contrôlé en CI
 **Décision :** (1) Les appels payants passent par l'agent `treg` (`.claude/agents/treg.md`) : gratuit d'abord, puis l'API la moins chère qui marche (prix et taux de succès mesuré via `catalog_get`), `max_cost_usd` sur chaque appel, arrêt et question à Sam avant de dépasser 10 $ cumulés sur une tâche. (2) Chaque série d'appels est notée dans `docs/depenses.md` (en ajout seulement). (3) `python3 scripts/depenses.py --verifier` tourne en CI : elle échoue si une tâche dépasse 10 $ sans que Sam ait rempli « Accord de Sam » sur une de ses lignes (spec 002).
 **Pourquoi :** Sam veut un spécialiste Treg pour exploiter le catalogue (demande notée dans la mémoire du Project, relayée au thread du 30.11.2026), et D-012 fixe le plafond de 10 $ ; sans journal ni addition, ce garde-fou n'était qu'une phrase. Le contrôle est fait après coup (en CI) ; l'arrêt avant l'appel reste la consigne de l'agent. Écarté : un plafond côté Treg seulement (ne voit pas le cumul par tâche) ; un hook qui bloque l'appel MCP (les hooks ne se chargent pas dans les threads cloud, D-021).
 **Décidé par :** agent
-**Statut :** active
+**Statut :** active pour l'agent `treg` et le plafond de 10 $ ; contrôle en CI retiré (D-038)
 
 ## D-024 · 30.11.2026 · Recensement : un registre léger de toutes les caves, des fiches pour les prioritaires
 **Décision :** (1) Toutes les caves du Valais vivent dans un registre léger, `caves/registre.csv` (une ligne par cave : commune, hectares, œnotourisme, certifications, associations, langues, site, réseaux), produit par `python3 scripts/recensement.py` depuis l'annuaire public de Swiss Wine Valais (https://swisswinevalais.ch/deguster/caves/, 343 caves au 30.11.2026). (2) Les fiches détaillées `caves/*.md` (avec avis Google via Treg) restent réservées aux caves prioritaires. (3) Le registre ne contient jamais de téléphone ni d'email, même publics. (4) Le relevé garde les pages en cache et tolère les pages en erreur.
 **Pourquoi :** niveau 3, il faut la liste complète pour segmenter ; 343 fiches détaillées coûteraient des heures de recherche pour des caves qu'on ne contactera pas de sitôt (garde-fou 3). L'annuaire de l'interprofession est gratuit, structuré et couvre les caves actives (les Caves Ouvertes 2026 en comptaient 241). Coût : 0 $. Écarté : vinici.ch (inaccessible depuis le cloud le 30.11.2026), le site des Caves Ouvertes (moins de champs), une fiche `.md` par cave (trop lourd), extraire téléphones et emails (données personnelles inutiles à ce stade, et aucun contact ne part sans Sam).
 **Décidé par :** agent
-**Statut :** active
+**Statut :** active pour le registre `caves/registre.csv` ; script de recensement retiré (D-038)
 
 ## D-025 · 30.11.2026 · La carte des caves : région, taille, quatre signaux publics
 **Décision :** `python3 scripts/carte.py` génère `docs/carte-caves.md` depuis `caves/registre.csv` (CI : `--verifier`). Segmentation : (1) **région** par commune (Bas-Valais, Valais central, Haut-Valais, hors Valais) ; (2) **taille** par hectares (petite ≤ 5 ha, moyenne ≤ 20 ha, grande au-delà) ; (3) **quatre signaux de besoin** : sans site, sans réseaux, sans allemand, œnotourisme déjà proposé. Les besoins sont des hypothèses à valider en entretien, jamais des faits. Les « premières cibles » sont les petites caves (D-009). La carte vit dans `docs/` : dans `caves/`, chaque `.md` est contrôlé comme une fiche.
 **Pourquoi :** fin du niveau 3, « la carte des caves et de leurs besoins ». Le plus simple qui se lit sur téléphone : des tableaux markdown générés, sans carte géographique ni géocodage (garde-fou 3). Limite connue : la surface n'est publiée que par 68 caves sur 343 (20 %), donc 275 tailles inconnues ; et « sans allemand » n'a pas de sens pour le Haut-Valais germanophone. Écarté : une carte géographique (coût et entretien sans gain de décision) ; un score de priorité (prématuré avant les premiers entretiens) ; déduire la taille du nombre de vins (lien trop faible).
 **Décidé par :** agent
-**Statut :** active
+**Statut :** Remplacée par D-038 (carte figée au 30.11.2026, script retiré)
 
 ## D-026 · 30.11.2026 · Niveau 4 : entretiens d'abord, puis deux semaines à la main, puis seulement l'agent
 **Décision :** (1) Le niveau 4 suit 4 étapes (`docs/niveau-4.md`) : entretiens avec 4 caves, essai à la main de deux semaines avec une cave sur la tâche qu'elle a classée en premier, agent v0 pour cette seule tâche, puis usage chaque semaine. (2) Les entretiens suivent un guide d'une page (`docs/entretiens/guide.md`) : faits passés plutôt qu'avis, 7 cartes de tâches à classer deux fois (temps passé, envie de s'en débarrasser) pour H-02, démonstration et proposition d'essai seulement en fin d'entretien pour H-03. (3) Chaque entretien devient un compte-rendu dans `docs/entretiens/`, via le nouveau skill `/compte-rendu-entretien`, qui met à jour la fiche et les hypothèses. (4) Ordre proposé à Sam : Jean Maret, Taramarcaz, Cave des Ponts (à ses caves ouvertes de décembre), La Cigale en janvier ; brouillons prêts, rien envoyé.
@@ -166,19 +166,19 @@ maj: 2026-12-02
 **Décision :** (1) Les niveaux 1 à 3 restent acquis. Le niveau 4 n'attend plus d'entretien : il construit le premier agent (mini-audit d'un site et fiche traduite en allemand) sur des caves réelles, à partir de données publiques. (2) Les niveaux suivants sont des portes chiffrées, tirées de l'étude : niveau 5 l'intérêt (100 mini-audits envoyés, au moins 10 réponses), niveau 6 l'usage (5 caves utilisent le démonstrateur gratuit pendant un mois, au moins 3 valident 4 contenus ou plus), niveau 7 le paiement (offre fondatrice prépayée à -50 % la première année, au moins 5 précommandes, puis 80 % de rétention après le 3e mois), niveau 8 la croissance (Valais puis VD, GE, NE, puis brasseries, jusqu'à 10 à 20k CHF/mois). Un niveau ne s'ouvre que si la porte du précédent est franchie. (3) Moments visés, sans deadline : les Caves ouvertes du printemps 2027 pour l'usage (niveau 6), Noël 2027 pour la vente. Noël 2026 est trop proche pour un produit. (4) Le kit d'entretien (`docs/entretiens/`) est gardé pour la vente (niveau 7) ; la proposition des 4 premières caves est mise en pause, pas supprimée. (5) Chaque envoi aux caves (audits, invitations, offre Stripe) reste une action au nom de Sam (D-012).
 **Pourquoi :** l'étude de Sam remplace les entretiens par des preuves indirectes et donne les seuils ; le niveau 4 bloquait depuis le 30.11 sur une prise de contact. Le tableau détaillé de la roadmap de l'étude n'était pas dans le texte transmis : cette version est reconstruite depuis ses portes (« les niveaux 5 et 6 se font sans parler à une seule cave ; le niveau 7 demande de vendre »), Sam peut la corriger. Les anciens niveaux 5 (croissance) et 6 (autonomie) fusionnent dans le niveau 8 : l'autonomie (routines, monitoring) se construit au fil des niveaux 6 à 8. Écarté : garder les entretiens avant tout (bloque le projet sur un contact) ; construire tout le MVP (vocal, newsletter, publication) avant la preuve d'intérêt (garde-fou 3 : l'audit et une fiche suffisent pour mesurer l'intérêt).
 **Décidé par :** agent
-**Statut :** Partiellement remplacée par D-030 (niveaux 4 et 5 : pas d'audit envoyé, le produit se construit juste après le niveau 4). Les points 3 à 5 et les portes des niveaux 6 à 8 restent actifs.
+**Statut :** Remplacée par D-036 (roadmap par rangs de la référence produit)
 
 ## D-030 · 02.12.2026 · Aucun audit envoyé : après le niveau 4, on construit le produit
 **Décision :** (1) Aucun mini-audit n'est envoyé aux caves : la preuve « 10 réponses sur 100 audits » est abandonnée (H-10). (2) Niveau 4, le premier agent : à partir du site d'une cave de la cible (D-027), il rédige des fiches de vins en français et en allemand dans le ton de la cave ; terminé quand 10 caves réelles ont leurs fiches, relues par Sam sans correction de fond. Aucune cave n'est contactée. (3) Niveau 5, le produit : le MVP complet de D-028 (note vocale ou photo sur WhatsApp ou Telegram, fiches FR/DE, newsletter mensuelle, validation d'un pouce, publication, règles nLPD et loi sur l'alcool) ; terminé quand Sam, jouant le vigneron depuis son téléphone, fait passer une fiche et une newsletter de bout en bout. (4) Les niveaux 6 (usage, 3 caves actives sur 5), 7 (paiement) et 8 (croissance) de D-029 ne changent pas.
 **Pourquoi :** choix de Sam dans le Project le 2.12.2026 (« on n'envoie pas d'audit », « après le niveau 4 on construit le produit »). Le niveau 4 garde son rôle d'apprentissage sur de vrais cas (garde-fou 2) sans action externe. Conséquence assumée : le premier contact avec les caves arrive au niveau 6, avec un produit fini à montrer au lieu d'un audit.
 **Décidé par :** Sam
-**Statut :** active
+**Statut :** active pour « aucun audit envoyé » ; le reste est remplacé par D-036
 
 ## D-031 · 02.12.2026 · Skills tiers de construction versionnés dans le repo
 **Décision :** (1) 11 skills tiers sont copiés dans `.claude/skills/` pour que tous les threads cloud les chargent : `grill-me` et `grilling` (mattpocock/skills), `apple-design` (emilkowalski/skills), `humanizer` (blader/humanizer), et 7 skills de coreyhaines31/marketingskills choisis pour EnCave (`product-marketing`, `copywriting`, `copy-editing`, `emails`, `content-strategy`, `pricing`, `launch`). (2) Sources, commits, licences MIT et règles d'usage dans [[skills-tiers/README]] (`docs/skills-tiers/README.md`). (3) Chaque skill tiers est relu avant le commit ; on copie seulement le texte (SKILL.md et références), jamais de script, d'evals ni de CLI. (4) Mise à jour à la main, en relisant le diff depuis le commit noté.
 **Pourquoi :** demande de Sam du 2.12.2026. Les threads cloud chargent `.claude/skills` du repo mais pas les plugins ni les installations locales (`npx skills`, `/plugin`) : copier dans le repo est le seul moyen que chaque thread en profite (garde-fou 3). Les 7 skills marketing couvrent ce dont le MVP a besoin (D-028 : fiches, newsletters, offre, lancement) ; les 43 autres (pubs, SEO programmatique, paywalls SaaS…) n'apportent rien aujourd'hui. Coût : 0 $. Écarté : installer en plugin (invisible pour les threads cloud) ; tout le dépôt marketing (bruit dans la liste des skills, déclenchements hors sujet) ; un sous-module git (plus fragile, et on ne relit plus ce qui entre).
 **Décidé par :** agent (choix des skills marketing), sur demande de Sam
-**Statut :** active
+**Statut :** active, précisée par D-038 (skills marketing et `grill-me` retirés)
 
 ## D-032 · 02.12.2026 · Le niveau 5 commence par une maquette cliquable du parcours vigneron
 **Décision :** (1) Avant de coder le produit (niveau 5), on fixe le parcours du vigneron dans une maquette cliquable pour téléphone : vocal ou photo d'étiquette sur la messagerie, fiche FR/DE dans le ton de la cave, pouce pour valider, vocal pour corriger, refus, publication sur le site, newsletter du mois, envoi programmé. (2) La maquette v1 est publiée (https://claude.ai/artifact/6YrP5NLWiiQAJbmTbW1o1S) et versionnée dans `docs/maquettes/parcours-vigneron.html`, avec une cave fictive (Cave des Murgères, Chamoson, vigneron Lucien) : aucune vraie cave, aucune dépense, aucun envoi. (3) Elle devient la spec visuelle du niveau 5 : le studio construit ce parcours, écran par écran, et la porte du niveau 5 (Sam fait passer une fiche et une newsletter de bout en bout) se joue sur ce même parcours. Elle pourra servir de démonstration au niveau 6, si Sam le veut. (4) Ajout de la maquette, issu du skill `apple-design` (D-031) : après le pouce, 3 secondes pour annuler avant publication.
@@ -214,4 +214,10 @@ maj: 2026-12-02
 **Décision :** (1) Le garde-fou 5 devient « Le vigneron ne touche jamais un logiciel de bureau ». Jusqu'à l'assistant WhatsApp (E6, livraison 3), le vigneron seul passe par une petite application web sur son téléphone (écrans T1 à T6). (2) Les enfants sont acceptés aux dégustations, gratuits, avec du jus de raisin ; l'alcool n'est servi qu'aux adultes et la mention d'âge légal reste sur les offres. Le tarif enfant de E1.3 est donc conservé.
 **Pourquoi :** deux tensions relevées en maquettant la livraison 1 : la référence veut tout faire depuis le téléphone, mais sans assistant avant la L3, le vigneron doit utiliser un écran ; et la référence prévoyait à la fois un tarif enfant et des offres « pour adultes ». Proposition de l'agent, acceptée par Sam le 2.12.2026. Écarté : avancer l'assistant WhatsApp en L1 (validation Meta longue, section 10 de la référence) ; offres réservées aux adultes (les familles visitent les caves).
 **Décidé par :** Sam, sur proposition de l'agent
+**Statut :** active
+
+## D-038 · 02.12.2026 · Le repo devient celui du produit : on retire l'outillage Python de l'ancien studio
+**Décision :** (1) Ce repo est celui du produit EnCave (D-036) : doc, maquettes, puis code. Le code du produit y vivra, avec sa pile technique choisie au premier thread de développement. (2) Retirés : `scripts/` (vérificateur, index et carte des caves, recensement, dépenses, lanceur du studio), `tests/` (tests de ces scripts), `.claude/hooks/` (hooks Python « tests d'abord »), la CI `.github/workflows/verifier.yml`, `docs/specs/`, `docs/studio.md`, `docs/niveau-4.md`, `docs/entretiens/`, la maquette `parcours-vigneron.html`, et les skills `studio`, `compte-rendu-entretien`, `grill-me` et les 7 skills marketing. (3) Gardés : les agents `planificateur`, `codeur`, `verificateur` et `treg`, réécrits pour le produit ; ajouté : l'agent `ux-ui` (pile design D-035). (4) Les tests d'abord restent la règle (référence, section 12), tenus par le `codeur` et contrôlés par le `verificateur` ; une CI reviendra avec le code. (5) L'index `caves/README.md` et la carte des caves ne sont plus générés : l'index est tenu à la main par `/fiche-cave`, la carte est un instantané du 30.11.2026. (6) Docs mis à jour pour la référence : progression (rangs), hypothèses (H-16 à H-21, anciennes fermées), écosystème v1, étude de marché réduite aux chiffres utiles, carte, dépenses, instructions du Project.
+**Pourquoi :** demande de Sam du 2.12.2026 : « ce n'est pas le repo de la factory, c'est le repo EnCave », repo « pixel clean ». Les scripts et les tests ne servaient qu'aux outils internes des niveaux 2 et 3 (en Python), pas au produit ; les hooks n'agissaient que sur `scripts/`. Tout reste dans l'historique git. Écarté : garder la CI des fiches caves (un autre thread refait `caves/` depuis un nouveau scan, et la CI dépendait des scripts retirés) ; un repo produit séparé (D-018), plus lourd pour un projet mené seul.
+**Décidé par :** Sam (le nettoyage et la liste), agent (D-018 remplacée, tests d'abord tenus par les agents, index tenu à la main)
 **Statut :** active
