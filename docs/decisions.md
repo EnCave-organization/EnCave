@@ -191,3 +191,9 @@ maj: 2026-12-02
 **Pourquoi :** questions de Sam du 2.12.2026 sur la maquette (D-032) : la cible n'a en général ni CRM ni newsletter (D-027), mais ses clients existent déjà dans des outils variés. Remplacer ces outils obligerait le vigneron à changer ses habitudes (garde-fou 5) ; tout connecter d'emblée serait trop lourd (garde-fou 3). L'envoi de promotion par WhatsApp demande l'accord de chaque client et l'API WhatsApp Business, facturée au message (à vérifier au niveau 5) : à revoir après le MVP. Les accès par API aux trois plateformes de sites sont aussi à vérifier au niveau 5 (H-15). Écarté : un CRM EnCave imposé à toutes les caves ; ne publier que par copier-coller (le vigneron ou son webmaster ferait le travail).
 **Décidé par :** agent, sur questions de Sam
 **Statut :** active
+
+## D-034 · 02.12.2026 · Avant le produit, on définit l'écosystème de la cave
+**Décision :** (1) Le bureau du vigneron (niveau 5) ne se construit pas avant d'avoir décrit l'écosystème d'une cave : ses clients, ses canaux, ses outils, la filière, et l'endroit où EnCave se branche. (2) Version 0 dans [[ecosysteme]] (`docs/ecosysteme.md`), à partir de nos sources (étude, annuaire, carte). (3) Elle se complète sans contact au niveau 4 (relevé des outils des 10 caves, H-15), puis avec ce que Sam sait de l'intérieur. (4) Le niveau 5 s'ouvre quand Sam juge cette carte assez mûre.
+**Pourquoi :** Sam, le 2.12.2026, après la maquette (D-032) et les questions sur les CRM, les newsletters et les sites (D-033) : « on n'est pas mûrs pour le bureau du vigneron, il faut définir un écosystème ». La maquette a montré qu'on supposait des outils que la cible n'a pas.
+**Décidé par :** Sam
+**Statut :** active
