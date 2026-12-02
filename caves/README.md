@@ -1,8 +1,8 @@
 # Les caves (CRM v0)
 
 > Une ligne par cave. Touche le nom pour ouvrir la fiche.
-> Généré depuis les fiches par `python3 scripts/caves.py` (lancé par `/fiche-cave`) : ne pas éditer le tableau à la main. La CI vérifie qu'il est à jour.
-> Toutes les caves du Valais (343 de l'annuaire Swiss Wine Valais, plus 25 trouvées par le scan du 2.12.2026) : [registre.csv](registre.csv). Les colonnes `scan_*` viennent du [scan des sites](sources/README.md). Vue segmentée et premières cibles : [carte des caves](../docs/carte-caves.md).
+> Tenu à la main : `/fiche-cave` ajoute ou met à jour la ligne de la cave (ordre alphabétique).
+> Toutes les caves du Valais (343 de l'annuaire Swiss Wine Valais, plus 25 trouvées par le scan du 2.12.2026) : [registre.csv](registre.csv). Les colonnes `scan_*` viennent du [scan des sites](sources/README.md). Vue segmentée et premières cibles (instantané du 30.11.2026) : [carte des caves](../docs/carte-caves.md).
 
 | Cave | Commune | Type | Statut | Avis Google | Œnotourisme | Webshop | Maj |
 |---|---|---|---|---|---|---|---|
