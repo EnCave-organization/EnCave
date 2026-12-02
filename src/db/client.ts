@@ -1,0 +1,52 @@
+/**
+ * Accès à la base. Un seul point d'entrée pour les données d'une cave : `avecCave()`.
+ * Il ouvre une transaction, déclare la cave et passe sous le rôle `encave_app`,
+ * qui ne contourne jamais la sécurité au niveau des lignes (migration 0001).
+ */
+import { sql } from "drizzle-orm";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import * as schema from "./schema";
+
+export type Base = NodePgDatabase<typeof schema> & { $client: Pool };
+export type Transaction = Parameters<Parameters<Base["transaction"]>[0]>[0];
+
+const globale = globalThis as unknown as { encaveBase?: Base };
+
+/** Crée une connexion vers l'adresse donnée (tests, scripts). */
+export function connecter(url: string): Base {
+  const pool = new Pool({ connectionString: url, max: 5 });
+  return drizzle({ client: pool, schema, casing: "snake_case" });
+}
+
+/** La connexion de l'application, créée au premier usage (DATABASE_URL, réglée par Vercel). */
+export function base(): Base {
+  if (!globale.encaveBase) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error("DATABASE_URL manque : la base n'est pas configurée.");
+    globale.encaveBase = connecter(url);
+  }
+  return globale.encaveBase;
+}
+
+/** Utilisé par les tests pour pointer l'application vers leur base. */
+export function utiliserBase(b: Base) {
+  globale.encaveBase = b;
+}
+
+/** Exécute `fn` pour une cave : rien d'une autre cave n'est visible ni modifiable. */
+export async function avecCave<T>(caveId: string, fn: (tx: Transaction) => Promise<T>, b: Base = base()): Promise<T> {
+  return b.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.cave_id', ${caveId}, true)`);
+    await tx.execute(sql`set local role encave_app`);
+    return fn(tx);
+  });
+}
+
+/** Lecture sans cave déclarée (ex. retrouver une cave par son adresse). Les offres y sont invisibles. */
+export async function sansCave<T>(fn: (tx: Transaction) => Promise<T>, b: Base = base()): Promise<T> {
+  return b.transaction(async (tx) => {
+    await tx.execute(sql`set local role encave_app`);
+    return fn(tx);
+  });
+}

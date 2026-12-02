@@ -1,0 +1,161 @@
+/**
+ * Données de démonstration : la cave fictive « Cave des Trois Murets » (Fully),
+ * reprise de la maquette (docs/maquettes/app/data.js). Rien de ceci n'est lu par
+ * le code des écrans : tout passe par la base.
+ *
+ * `pnpm db:seed` : crée la cave si elle n'existe pas (sans rien toucher sinon).
+ * Ne fait rien si la variable ENCAVE_DEMO n'est pas à « oui » (réglée dans Vercel et en CI).
+ * `pnpm db:seed --reset` : efface ses offres et les recrée.
+ */
+import { eq } from "drizzle-orm";
+import { avecCave, connecter, type Base } from "./client";
+import { colonnesOffre } from "./offres";
+import { caves, offreOptions, offreTextes, offres } from "./schema";
+import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
+import type { Langue } from "@/domaine/offres/choix";
+
+const CAVE = {
+  slug: "trois-murets",
+  nom: "Cave des Trois Murets",
+  adresse: "Au caveau, Chemin des Murets 3, 1926 Fully",
+  langues: ["fr", "de", "en"] as Langue[],
+  offreTypeDefaut: "degustation" as const,
+  offreModePrixDefaut: "par_personne" as const,
+  offreDureeMinutesDefaut: 60,
+  offrePersonnesMinDefaut: 2,
+  offrePersonnesMaxDefaut: 12,
+  offreConfirmationDefaut: "immediate" as const,
+  offreDelaiMinHeuresDefaut: 2,
+  offreAnnulationHeuresDefaut: 24,
+  ageMaxEnfant: 15,
+};
+
+const PRATIQUE =
+  "Parking gratuit devant le caveau (6 places). À 12 minutes à pied de la gare de Charrat-Fully. Le caveau est de plain-pied.";
+
+type Textes = Partial<Record<Langue, [string, string, "relu" | "a_relire"]>>;
+type Exemple = Partial<Offre> & { t: Textes };
+
+const EXEMPLES: Exemple[] = [
+  {
+    type: "degustation", statut: "publiee", dureeMinutes: 60, personnesMin: 2, personnesMax: 12,
+    modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 0, languesPubliees: ["fr", "de", "en"],
+    options: [{ nom: "Planchette valaisanne", prixCentimes: 1800 }, { nom: "Une bouteille à emporter", prixCentimes: 2400 }],
+    t: {
+      fr: ["Dégustation des cépages autochtones", "Cinq vins de nos cépages valaisans, de la Petite Arvine au Cornalin, commentés au caveau par le vigneron. Une heure pour comprendre ce qui pousse sur les coteaux de Fully.", "relu"],
+      de: ["Degustation der einheimischen Rebsorten", "Fünf Weine aus unseren Walliser Rebsorten, von der Petite Arvine bis zum Cornalin, im Weinkeller vom Winzer vorgestellt. Eine Stunde, um zu verstehen, was an den Hängen von Fully wächst.", "relu"],
+      en: ["Tasting of native grape varieties", "Five wines from our Valais grape varieties, from Petite Arvine to Cornalin, presented in the cellar by the winemaker. One hour to understand what grows on the slopes of Fully.", "relu"],
+    },
+  },
+  {
+    type: "visite", statut: "publiee", dureeMinutes: 120, personnesMin: 4, personnesMax: 10,
+    modePrix: "par_personne", prixCentimes: 4500, prixEnfantCentimes: 2000, languesPubliees: ["fr", "de"],
+    confirmation: "par_la_cave", delaiMinHeures: 24, annulationGratuiteHeures: 48,
+    options: [{ nom: "Planchette valaisanne", prixCentimes: 1800 }],
+    t: {
+      fr: ["Visite des vignes en terrasses", "Deux heures de marche facile entre les murs en pierres sèches, puis trois vins dégustés face à la plaine du Rhône. Bonnes chaussures conseillées.", "relu"],
+      de: ["Führung durch die Rebterrassen", "Zwei Stunden leichte Wanderung zwischen den Trockensteinmauern, danach drei Weine mit Blick auf die Rhoneebene. Gutes Schuhwerk empfohlen.", "relu"],
+    },
+  },
+  {
+    type: "evenement", statut: "publiee", dureeMinutes: 180, personnesMin: 20, personnesMax: 40,
+    modePrix: "par_personne", prixCentimes: 6500, prixEnfantCentimes: 3000, languesPubliees: ["fr", "de"],
+    delaiMinHeures: 24, annulationGratuiteHeures: 48,
+    t: {
+      fr: ["Soirée raclette et Cornalin", "Raclette au feu de bois, trois fromages d'alpage et nos Cornalins de trois millésimes. Une grande tablée au caveau.", "relu"],
+      de: ["Raclette-Abend mit Cornalin", "Raclette vom Holzfeuer, drei Alpkäse und unser Cornalin aus drei Jahrgängen. Eine grosse Tafel im Weinkeller.", "relu"],
+    },
+  },
+  {
+    type: "groupe", statut: "publiee", dureeMinutes: null, personnesMin: 10, personnesMax: 40,
+    modePrix: "sur_devis", prixCentimes: null, languesPubliees: ["fr", "de", "en"],
+    confirmation: "par_la_cave", delaiMinHeures: 72, annulationGratuiteHeures: 168,
+    t: {
+      fr: ["Sortie d'entreprise", "Une visite et une dégustation composées pour votre équipe, de 10 à 40 personnes. Dites-nous la date et vos envies, nous vous envoyons un prix.", "relu"],
+      de: ["Firmenausflug", "Eine Führung und Degustation für Ihr Team, von 10 bis 40 Personen. Nennen Sie uns Datum und Wünsche, wir senden Ihnen einen Preis.", "relu"],
+      en: ["Company outing", "A tour and tasting designed for your team, from 10 to 40 people. Tell us the date and your wishes and we will send you a price.", "relu"],
+    },
+  },
+  {
+    type: "forfait", statut: "publiee", dureeMinutes: 360, personnesMin: 4, personnesMax: 8,
+    modePrix: "forfait_groupe", prixCentimes: 48000, languesPubliees: ["fr", "de"],
+    confirmation: "par_la_cave", delaiMinHeures: 72, annulationGratuiteHeures: 72,
+    lieu: "Gare de Charrat-Fully, devant le kiosque",
+    options: [{ nom: "Transport depuis la gare de Martigny", prixCentimes: 6000 }],
+    t: {
+      fr: ["Journée découverte de Fully", "Une journée entière : les vignes le matin, un repas chez un artisan du village, la cave en fin de journée.", "relu"],
+      de: ["Entdeckungstag in Fully", "Ein ganzer Tag: am Morgen die Reben, Mittagessen bei einem Handwerker im Dorf, am Ende der Weinkeller.", "relu"],
+    },
+  },
+  {
+    type: "degustation", statut: "brouillon", dureeMinutes: 90, personnesMin: 6, personnesMax: 16,
+    modePrix: "par_personne", prixCentimes: 3500, languesPubliees: ["fr", "de"], delaiMinHeures: 4,
+    options: [{ nom: "Planchette valaisanne", prixCentimes: 1800 }],
+    t: {
+      fr: ["Apéro du vendredi au caveau", "Le vendredi en fin de journée, trois vins et une planchette pour bien finir la semaine.", "relu"],
+      de: ["Freitags-Apéro im Weinkeller", "Am Freitagabend drei Weine und ein Walliser Plättli zum Wochenausklang.", "a_relire"],
+    },
+  },
+  {
+    type: "evenement", statut: "publiee", archiveeLe: new Date("2026-10-15T12:00:00+02:00"), dureeMinutes: 240,
+    personnesMin: 10, personnesMax: 30, modePrix: "gratuit", prixCentimes: null, languesPubliees: ["fr", "de"],
+    t: {
+      fr: ["Vendanges participatives 2026", "Une matinée de vendanges avec nous, puis le repas des vendangeurs.", "relu"],
+      de: ["Weinlese zum Mitmachen 2026", "Ein Vormittag Weinlese mit uns, danach das Winzeressen.", "relu"],
+    },
+  },
+];
+
+export async function semer(b: Base, { reset = false } = {}) {
+  const [existante] = await b.select().from(caves).where(eq(caves.slug, CAVE.slug));
+  if (existante && !reset) {
+    console.log(`Seed : « ${CAVE.nom} » existe déjà, rien à faire.`);
+    return existante.id;
+  }
+  const id = existante?.id ?? crypto.randomUUID();
+  await avecCave(
+    id,
+    async (tx) => {
+      if (existante) {
+        await tx.delete(offres).where(eq(offres.caveId, id));
+      } else {
+        await tx.insert(caves).values({ id, ...CAVE });
+      }
+      const depart = { ...nouvelleOffre(CAVE), infosPratiques: PRATIQUE };
+      for (const { t, options = [], ...reste } of EXEMPLES) {
+        const o: Offre = { ...depart, ...reste, options };
+        const [{ id: offreId }] = await tx
+          .insert(offres)
+          .values({ ...colonnesOffre(o), caveId: id })
+          .returning({ id: offres.id });
+        const textes = Object.entries(t).map(([langue, [titre, description, etat]]) => ({
+          offreId, caveId: id, langue: langue as Langue, titre, description, etat,
+        }));
+        await tx.insert(offreTextes).values(textes);
+        if (options.length) {
+          await tx.insert(offreOptions).values(options.map((op, position) => ({ offreId, caveId: id, nom: op.nom, prixCentimes: op.prixCentimes, position })));
+        }
+      }
+    },
+    b,
+  );
+  console.log(`Seed : « ${CAVE.nom} » prête, ${EXEMPLES.length} offres.`);
+  return id;
+}
+
+if (process.argv[1]?.endsWith("seed.ts")) {
+  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+  if (!url) {
+    console.log("Seed : aucune base configurée, rien à faire.");
+  } else if (process.env.ENCAVE_DEMO !== "oui") {
+    console.log("Seed : ENCAVE_DEMO n'est pas à « oui », pas de cave de démonstration.");
+  } else {
+    const b = connecter(url);
+    semer(b, { reset: process.argv.includes("--reset") })
+      .then(() => b.$client.end())
+      .catch((e) => {
+        console.error("Seed : échec.", e);
+        process.exit(1);
+      });
+  }
+}

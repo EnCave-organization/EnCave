@@ -42,7 +42,9 @@ Variables créées dans Vercel (valeurs cachées, type « sensitive ») :
 - `DATABASE_URL_UNPOOLED` : connexion directe, pour les migrations Drizzle.
 - et leurs variantes (`DATABASE_PGHOST`, `DATABASE_POSTGRES_URL`, `DATABASE_NEON_PROJECT_ID`…), inutiles pour nous.
 
-Pas encore de table : la première arrive avec E1.
+**Tables et migrations (D-049)** : schéma dans `src/db/schema.ts`, migrations dans `src/db/migrations/`, appliquées à chaque build Vercel (`pnpm build`). L'application passe par le rôle `encave_app`, créé par la migration `0001_cloisonnement.sql`, qui ne contourne jamais le cloisonnement entre caves.
+
+**Cave de démonstration** : le seed `src/db/seed.ts` crée la « Cave des Trois Murets » (fictive) si la variable `ENCAVE_DEMO` vaut `oui`. Il ne touche jamais une cave existante.
 
 ## GitHub
 
