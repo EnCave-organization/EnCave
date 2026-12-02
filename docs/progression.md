@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-03
+maj: 2026-12-02
 ---
 
 # Progression
@@ -69,7 +69,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
-### 02-03.12.2026 — E1 « Catalogue d'offres » (thread « Développer le catalogue d'offres »)
+### 02.12.2026 — E1 « Catalogue d'offres » (thread « Développer le catalogue d'offres »)
 - Règle de Sam appliquée partout : aucune valeur en dur. Tout vient de la base (cave, réglages de départ) ou d'une règle métier nommée dans `src/domaine/` ; les exemples passent par le seed (D-049).
 - PR #35 : tables Drizzle, migrations au build, cloisonnement par cave forcé par un rôle `encave_app` (testé : une cave ne voit ni ne touche jamais les offres d'une autre).
 - PR #36 : écrans repris de la maquette et du design system (D-050) ; parcours Playwright à 390 px. Démo en ligne (cave des Trois Murets, `ENCAVE_DEMO=oui` dans Vercel).
