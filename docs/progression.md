@@ -33,7 +33,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **GitHub, depuis un ordinateur** : cocher « Automatically delete head branches » et protéger `main` avec la CI obligatoire (étapes dans `docs/infrastructure.md`).
 - [ ] **Clé OpenRouter** `encave` avec limite de dépense, à coller dans Vercel (`OPENROUTER_API_KEY`). Utile pour E1.7.
 - [ ] **Domaine `encave.ch`** : à Sam (confirmé le 2.12.2026), à brancher plus tard sur Vercel et Brevo.
-- [x] **Projet Vercel `encave` créé** le 2.12.2026, relié au repo : https://encave-ashen.vercel.app. Le connecteur Vercel de Claude ne voit pas encore ce projet (accès à étendre dans les connecteurs de claude.ai, facultatif).
+- [x] **Projet Vercel `encave` créé** le 2.12.2026, relié au repo : https://encave-ashen.vercel.app. Connecteur Vercel de Claude reconnecté par Sam : il voit le projet.
 - [x] **Relecture Claude sur GitHub réveillée** (D-039) : secret `CLAUDE_CODE_OAUTH_TOKEN` ajouté par Sam le 2.12.2026.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
