@@ -13,14 +13,16 @@ maj: 2026-12-02
 **EnCave est le gestionnaire de réservations des caves valaisannes** (D-036). Tout le produit est dans [[produit/reference-encave]] (`docs/produit/reference-encave.md`).
 
 - **Rang 1, livraison 1 (E1 à E4 : catalogue, calendrier, réservations, notifications).** Les maquettes sont validées par Sam : [15 écrans](https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi), source `docs/maquettes/livraison-1.html` (D-036, D-037).
-- **Prochaine étape :** choisir la pile technique, traduire les critères d'acceptation de E1 à E4 en tests, puis développer (méthode de la référence, section 12).
+- **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
+- **Prochaine étape :** traduire les critères d'acceptation de E1 à E4 en tests, puis développer (méthode de la référence, section 12).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
 
 ## Prochaines actions
 **Agents**
-- [ ] **Pile technique** du produit : trancher et noter au registre (proposition de la référence, section 12 : application web pensée pour le téléphone, hébergée sur Vercel ; base de données gérée en Europe, cloisonnée par cave). Créer la CI avec le premier code.
+- [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
+- [ ] **Socle du code** au premier thread de développement : projet Next.js, base Neon, CI GitHub Actions, aperçus Vercel (plan gratuit tant qu'aucune vraie cave ne l'utilise).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
@@ -30,6 +32,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Vercel Pro, 20 $ par mois** (D-040), dès qu'une vraie cave utilise EnCave : le plan gratuit de Vercel interdit l'usage commercial. Rien à payer avant.
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
 - **Questions ouvertes de la référence (section 13) :** séjours, paiement par offre, prix, portails. Elles se tranchent avec la cave pilote.
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
@@ -52,6 +55,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 02.12.2026 — Architecture de l'application (thread « Définir l'architecture de l'application »)
+- Pile tranchée (D-040) : une seule application Next.js pour le vigneron (PWA), le bureau et le visiteur ; Vercel et Neon à Francfort ; cloisonnement par cave avec la sécurité au niveau des lignes de Postgres ; Better Auth (code par e-mail) ; Brevo pour les e-mails ; Claude et Mistral Voxtral pour l'IA.
+- Coût : ~1 $ par mois en développement, ~25 $ au lancement d'une cave pilote (dont Vercel Pro, à trancher par Sam).
+- Pile front transmise au fil des maquettes pour le design system (Tailwind v4, shadcn/ui).
+
 ### 02.12.2026 — Relecture des PR par Claude (thread « Faire relire les PR par Claude sur GitHub »)
 - Le verdict du `verificateur` est désormais posté sur chaque PR avant merge (`.claude/rules/git.md`).
 - Workflow `relecture-claude.yml` ajouté, endormi jusqu'au secret de Sam ; guide `docs/relecture-pr.md` (D-039).
@@ -69,13 +77,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ### 02.12.2026 — Maquette du parcours vigneron (remplacée par D-036)
 - Maquette « fiches et newsletters » au téléphone, puis D-033 et D-034 ; positionnement abandonné le soir même.
 
-### 02.12.2026 — Skills tiers et étude de marché
-- 11 skills tiers installés (D-031), dont 8 retirés depuis (D-038).
-- Première étude de marché de Sam (D-027 à D-030), remplacée par la référence produit.
-
-### 30.11.2026 — Niveaux 3 et 4 : carte des caves et entretiens préparés
-- Recensement des 343 caves de l'annuaire Swiss Wine Valais (`caves/registre.csv`), carte segmentée, 8 fiches de caves. Guide d'entretien, retiré depuis (D-038).
-
+- 02.12.2026 — Skills tiers (D-031, 8 retirés depuis par D-038) et première étude de marché de Sam (D-027 à D-030, remplacée par la référence produit).
+- 30.11.2026 — Niveaux 3 et 4 : 343 caves recensées (`caves/registre.csv`), carte segmentée, 8 fiches de caves ; guide d'entretien retiré depuis (D-038).
 - 30.11.2026 — Niveau 2 : studio de dev (planificateur, codeur, vérificateur, hooks « tests d'abord »), specs 001 et 002 (D-020 à D-023).
 - 30.11.2026 — Niveau 1 : fiche Gilliard (cave étalon), `/fiche-cave`, `/decision`, `/fin-de-session` testés.
 - 30.11.2026 — Cadrage : projet repris de zéro, vision, garde-fous (D-001 à D-015), socle sur GitHub.
