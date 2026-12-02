@@ -1,0 +1,214 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { sql } from "drizzle-orm";
+import { avecCave, sansCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { caves, offres, offreTextes, journal } from "./schema";
+import {
+  archiverOffre,
+  creerOffre,
+  dupliquerOffre,
+  enregistrerOffre,
+  listerOffres,
+  lireOffre,
+  publierOffre,
+  restaurerOffre,
+  trouverCave,
+  type Cave,
+} from "./offres";
+import { semer } from "./seed";
+import { schemaSaisieOffre, type SaisieOffre } from "@/domaine/offres/saisie";
+
+let b: Base;
+let fermer: () => Promise<void>;
+let caveA: Cave;
+let caveB: Cave;
+
+const reglages = {
+  langues: ["fr", "de", "en"] as ("fr" | "de" | "en")[],
+  offreTypeDefaut: "visite" as const,
+  offreModePrixDefaut: "par_personne" as const,
+  offreDureeMinutesDefaut: 75,
+  offrePersonnesMinDefaut: 3,
+  offrePersonnesMaxDefaut: 9,
+  offreConfirmationDefaut: "par_la_cave" as const,
+  offreDelaiMinHeuresDefaut: 5,
+  offreAnnulationHeuresDefaut: 36,
+  ageMaxEnfant: 12,
+};
+
+async function nouvelleCave(slug: string, adresse: string): Promise<Cave> {
+  const id = crypto.randomUUID();
+  await avecCave(id, (tx) => tx.insert(caves).values({ id, slug, nom: slug, adresse, ...reglages }), b);
+  return (await trouverCave(slug, b))!;
+}
+
+function saisie(modif: Partial<Record<keyof SaisieOffre, unknown>> = {}) {
+  return schemaSaisieOffre.parse({
+    type: "degustation",
+    titre: "Dégustation",
+    description: "Six vins.",
+    modePrix: "par_personne",
+    prix: "25",
+    prixEnfant: "",
+    duree: "60",
+    personnesMin: "2",
+    personnesMax: "12",
+    languesParlees: ["fr"],
+    confirmation: "immediate",
+    delaiMinHeures: "2",
+    annulationGratuiteHeures: "24",
+    lieu: "Au caveau",
+    infosPratiques: "",
+    options: [{ nom: "Planchette", prix: "18" }],
+    ...modif,
+  });
+}
+
+beforeAll(async () => {
+  ({ b, fermer } = await creerBaseDeTest());
+  caveA = await nouvelleCave("cave-a", "Rue A 1, 1926 Fully");
+  caveB = await nouvelleCave("cave-b", "Rue B 2, 1950 Sion");
+}, 60_000);
+
+afterAll(async () => fermer?.());
+
+describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
+  it("créer : un brouillon avec son texte français relu et ses options", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const o = await lireOffre(caveA.id, id, b);
+    expect(o?.statut).toBe("brouillon");
+    expect(o?.textes).toEqual([{ langue: "fr", titre: "Dégustation", description: "Six vins.", etat: "relu" }]);
+    expect(o?.options).toMatchObject([{ nom: "Planchette", prixCentimes: 1800 }]);
+    expect(o?.languesPubliees).toEqual(["fr", "de", "en"]);
+  });
+
+  it("E1.6 et E1.9 : une nouvelle offre prend les langues publiées de la cave", async () => {
+    const id = await creerOffre(caveB, saisie(), b);
+    expect((await lireOffre(caveB.id, id, b))?.languesPubliees).toEqual(reglages.langues);
+  });
+
+  it("modifier le prix d'une offre : nouvelle valeur, date de modification avancée", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const avant = (await lireOffre(caveA.id, id, b))!;
+    await enregistrerOffre(caveA.id, id, saisie({ prix: "30" }), b);
+    const apres = (await lireOffre(caveA.id, id, b))!;
+    expect(apres.prixCentimes).toBe(3000);
+    expect(apres.modifieeLe.getTime()).toBeGreaterThanOrEqual(avant.modifieeLe.getTime());
+  });
+
+  it("publier : refusé tant que l'allemand et l'anglais manquent ; accepté en les retirant explicitement", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const refus = await publierOffre(caveA.id, id, [], b);
+    expect(refus.ok).toBe(false);
+    expect((await lireOffre(caveA.id, id, b))?.statut).toBe("brouillon");
+    const ok = await publierOffre(caveA.id, id, ["de", "en"], b);
+    expect(ok.ok).toBe(true);
+    const o = await lireOffre(caveA.id, id, b);
+    expect(o?.statut).toBe("publiee");
+    expect(o?.languesPubliees).toEqual(["fr"]);
+  });
+
+  it("dupliquer : un brouillon « (copie) », l'original intact", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await publierOffre(caveA.id, id, ["de", "en"], b);
+    const copie = await dupliquerOffre(caveA.id, id, b);
+    const c = (await lireOffre(caveA.id, copie, b))!;
+    expect(c.statut).toBe("brouillon");
+    expect(c.textes[0].titre).toBe("Dégustation (copie)");
+    expect(c.options).toMatchObject([{ nom: "Planchette", prixCentimes: 1800 }]);
+    expect((await lireOffre(caveA.id, id, b))?.statut).toBe("publiee");
+  });
+
+  it("archiver : la ligne existe toujours ; remettre en service : retrouve son statut", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await publierOffre(caveA.id, id, ["de", "en"], b);
+    await archiverOffre(caveA.id, id, b);
+    const archivee = (await lireOffre(caveA.id, id, b))!;
+    expect(archivee.archiveeLe).not.toBeNull();
+    expect(archivee.statut).toBe("publiee");
+    await restaurerOffre(caveA.id, id, b);
+    const remise = (await lireOffre(caveA.id, id, b))!;
+    expect(remise.archiveeLe).toBeNull();
+    expect(remise.statut).toBe("publiee");
+  });
+
+  it("traçabilité : chaque action est notée au journal de la cave", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await archiverOffre(caveA.id, id, b);
+    const lignes = await avecCave(caveA.id, (tx) => tx.select().from(journal).where(sql`objet_id = ${id}`), b);
+    expect(lignes.map((l) => l.action)).toEqual(["creee", "archivee"]);
+  });
+
+  it("E1.2 : un type inconnu est refusé par la base", async () => {
+    await expect(
+      avecCave(caveA.id, (tx) => tx.execute(sql`insert into offres (cave_id, type, mode_prix, personnes_min, personnes_max, langues_parlees, langues_publiees, confirmation, delai_min_heures, annulation_gratuite_heures) values (${caveA.id}, 'concert', 'gratuit', 1, 1, '{fr}', '{fr}', 'immediate', 0, 0)`), b),
+    ).rejects.toThrow();
+  });
+});
+
+describe("Cloisonnement entre caves", () => {
+  it("la cave A ne voit aucune offre de B", async () => {
+    const idB = await creerOffre(caveB, saisie({ titre: "Offre de B" }), b);
+    const listeA = await listerOffres(caveA.id, b);
+    expect(listeA.length).toBeGreaterThan(0);
+    expect(listeA.find((o) => o.id === idB)).toBeUndefined();
+    expect(await lireOffre(caveA.id, idB, b)).toBeNull();
+  });
+
+  it("A ne peut ni modifier, ni publier, ni dupliquer, ni archiver une offre de B", async () => {
+    const idB = await creerOffre(caveB, saisie({ titre: "Intacte" }), b);
+    await expect(enregistrerOffre(caveA.id, idB, saisie({ titre: "Volée" }), b)).rejects.toThrow(/n'existe pas/);
+    await expect(publierOffre(caveA.id, idB, ["de", "en"], b)).rejects.toThrow(/n'existe pas/);
+    await expect(dupliquerOffre(caveA.id, idB, b)).rejects.toThrow(/n'existe pas/);
+    await expect(archiverOffre(caveA.id, idB, b)).rejects.toThrow(/n'existe pas/);
+    const o = (await lireOffre(caveB.id, idB, b))!;
+    expect(o.textes[0].titre).toBe("Intacte");
+    expect(o.archiveeLe).toBeNull();
+  });
+
+  it("une requête directe de A sur les lignes de B ne touche rien", async () => {
+    const idB = await creerOffre(caveB, saisie(), b);
+    const r = await avecCave(caveA.id, (tx) => tx.update(offres).set({ lieu: "piraté" }).where(sql`id = ${idB}`).returning(), b);
+    expect(r).toHaveLength(0);
+    const textes = await avecCave(caveA.id, (tx) => tx.select().from(offreTextes).where(sql`offre_id = ${idB}`), b);
+    expect(textes).toHaveLength(0);
+  });
+
+  it("A ne peut pas écrire une ligne au nom de B", async () => {
+    await expect(
+      avecCave(caveA.id, (tx) => tx.execute(sql`insert into offres (cave_id, type, mode_prix, personnes_min, personnes_max, langues_parlees, langues_publiees, confirmation, delai_min_heures, annulation_gratuite_heures) values (${caveB.id}, 'visite', 'gratuit', 1, 1, '{fr}', '{fr}', 'immediate', 0, 0)`), b),
+    ).rejects.toMatchObject({ cause: { message: expect.stringMatching(/row-level security/) } });
+  });
+
+  it("sans cave déclarée, aucune offre n'est visible (échoue fermé)", async () => {
+    const lignes = await sansCave((tx) => tx.select().from(offres), b);
+    expect(lignes).toHaveLength(0);
+  });
+
+  it("A ne peut pas modifier la fiche de la cave B", async () => {
+    const r = await avecCave(caveA.id, (tx) => tx.update(caves).set({ nom: "volé" }).where(sql`id = ${caveB.id}`).returning(), b);
+    expect(r).toHaveLength(0);
+  });
+
+  it("toute table avec cave_id a la sécurité au niveau des lignes activée et forcée", async () => {
+    const r = await b.execute(sql`
+      select c.relname, c.relrowsecurity, c.relforcerowsecurity
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r'
+        and (exists (select 1 from information_schema.columns k where k.table_name = c.relname and k.column_name = 'cave_id') or c.relname = 'caves')`);
+    expect(r.rows.length).toBeGreaterThanOrEqual(5);
+    for (const t of r.rows) expect(t).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true });
+  });
+});
+
+describe("Seed de démonstration", () => {
+  it("crée la Cave des Trois Murets et ses offres, une seule fois", async () => {
+    const id = await semer(b);
+    await semer(b);
+    const liste = await listerOffres(id, b);
+    expect(liste.length).toBe(7);
+    expect(liste.filter((o) => o.archiveeLe)).toHaveLength(1);
+    expect(liste.filter((o) => o.statut === "brouillon")).toHaveLength(1);
+  });
+});

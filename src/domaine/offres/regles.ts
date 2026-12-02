@@ -1,0 +1,213 @@
+/**
+ * Règles métier du catalogue d'offres (E1), sans base ni écran.
+ * Chaque règle cite la référence produit (docs/produit/reference-encave.md, E1).
+ */
+import {
+  LANGUE_DE_SAISIE,
+  MODES_AVEC_PRIX,
+  type Confirmation,
+  type EtatTexte,
+  type Langue,
+  type ModePrix,
+  type TypeOffre,
+} from "./choix";
+
+export type TexteOffre = {
+  langue: Langue;
+  titre: string;
+  description: string;
+  etat: EtatTexte;
+};
+
+export type OptionOffre = {
+  id?: string;
+  nom: string;
+  prixCentimes: number;
+};
+
+export type StatutOffre = "brouillon" | "publiee";
+
+export type Offre = {
+  id?: string;
+  type: TypeOffre;
+  statut: StatutOffre;
+  archiveeLe: Date | null;
+  modePrix: ModePrix;
+  prixCentimes: number | null;
+  /** `null` : pas de tarif enfant. `0` : enfant gratuit. */
+  prixEnfantCentimes: number | null;
+  /** `null` : durée variable. */
+  dureeMinutes: number | null;
+  personnesMin: number;
+  personnesMax: number;
+  languesParlees: Langue[];
+  /** Les langues dans lesquelles la fiche est montrée au visiteur (choix explicite de la cave). */
+  languesPubliees: Langue[];
+  confirmation: Confirmation;
+  delaiMinHeures: number;
+  annulationGratuiteHeures: number;
+  lieu: string;
+  infosPratiques: string;
+  textes: TexteOffre[];
+  options: OptionOffre[];
+};
+
+/** Les réglages d'une cave qui servent de point de départ à une nouvelle offre (table `caves`). */
+export type ReglagesNouvelleOffre = {
+  adresse: string;
+  langues: Langue[];
+  offreTypeDefaut: TypeOffre;
+  offreModePrixDefaut: ModePrix;
+  offreDureeMinutesDefaut: number | null;
+  offrePersonnesMinDefaut: number;
+  offrePersonnesMaxDefaut: number;
+  offreConfirmationDefaut: Confirmation;
+  offreDelaiMinHeuresDefaut: number;
+  offreAnnulationHeuresDefaut: number;
+};
+
+/** E1.1 et E1.9 — Une nouvelle offre part des réglages de la cave, jamais d'une constante. */
+export function nouvelleOffre(cave: ReglagesNouvelleOffre): Offre {
+  return {
+    type: cave.offreTypeDefaut,
+    statut: "brouillon",
+    archiveeLe: null,
+    modePrix: cave.offreModePrixDefaut,
+    prixCentimes: null,
+    prixEnfantCentimes: null,
+    dureeMinutes: cave.offreDureeMinutesDefaut,
+    personnesMin: cave.offrePersonnesMinDefaut,
+    personnesMax: cave.offrePersonnesMaxDefaut,
+    languesParlees: [...cave.langues],
+    languesPubliees: [...cave.langues],
+    confirmation: cave.offreConfirmationDefaut,
+    delaiMinHeures: cave.offreDelaiMinHeuresDefaut,
+    annulationGratuiteHeures: cave.offreAnnulationHeuresDefaut,
+    lieu: cave.adresse,
+    infosPratiques: "",
+    textes: [],
+    options: [],
+  };
+}
+
+export type EtatOffre = "brouillon" | "sans_creneau" | "reservable" | "archivee";
+
+/**
+ * Règle de gestion E1 : une offre n'est réservable que si elle est publiée
+ * et qu'elle a au moins un créneau à venir. Les créneaux viennent d'E2 :
+ * on reçoit leur nombre.
+ */
+export function etatOffre(offre: Pick<Offre, "statut" | "archiveeLe">, creneauxAVenir: number): EtatOffre {
+  if (offre.archiveeLe) return "archivee";
+  if (offre.statut === "brouillon") return "brouillon";
+  return creneauxAVenir > 0 ? "reservable" : "sans_creneau";
+}
+
+export function estReservable(offre: Pick<Offre, "statut" | "archiveeLe">, creneauxAVenir: number): boolean {
+  return etatOffre(offre, creneauxAVenir) === "reservable";
+}
+
+/** Les trois groupes de la liste des offres : ce qui attend la cave d'abord (design system, principe 2). */
+export type GroupeCatalogue = "a_regler" | "reservables" | "archivees";
+
+export function groupeCatalogue(etat: EtatOffre): GroupeCatalogue {
+  if (etat === "archivee") return "archivees";
+  if (etat === "reservable") return "reservables";
+  return "a_regler";
+}
+
+export function texteDans(offre: Pick<Offre, "textes">, langue: Langue): TexteOffre | undefined {
+  return offre.textes.find((t) => t.langue === langue);
+}
+
+export function titreOffre(offre: Pick<Offre, "textes">): string {
+  return texteDans(offre, LANGUE_DE_SAISIE)?.titre.trim() ?? "";
+}
+
+export type VerdictPublication =
+  | { ok: true }
+  | { ok: false; raisons: string[]; languesARelire: Langue[] };
+
+/**
+ * Peut-on publier ? Critère d'acceptation E1 : la fiche existe dans chaque langue
+ * publiée, relue par la cave, ou la cave a retiré explicitement cette langue.
+ */
+export function verifierPublication(offre: Offre): VerdictPublication {
+  const raisons: string[] = [];
+  if (!titreOffre(offre)) raisons.push("Donne au moins un titre en français.");
+  if (MODES_AVEC_PRIX.includes(offre.modePrix) && !offre.prixCentimes) {
+    raisons.push("Indique le prix avant de publier.");
+  }
+  if (!offre.lieu.trim()) raisons.push("Indique le lieu de rendez-vous.");
+  if (!offre.languesPubliees.includes(LANGUE_DE_SAISIE)) {
+    raisons.push("Le français est toujours publié.");
+  }
+  const languesARelire = offre.languesPubliees.filter((langue) => {
+    if (langue === LANGUE_DE_SAISIE) return false;
+    const texte = texteDans(offre, langue);
+    return !texte || texte.etat !== "relu" || !texte.titre.trim();
+  });
+  if (languesARelire.length) raisons.push("Une langue reste à relire.");
+  return raisons.length ? { ok: false, raisons, languesARelire } : { ok: true };
+}
+
+/** « Publier sans cette langue » : la cave retire explicitement les langues non relues. */
+export function retirerLangues(offre: Offre, langues: Langue[]): Offre {
+  return {
+    ...offre,
+    languesPubliees: offre.languesPubliees.filter((l) => l === LANGUE_DE_SAISIE || !langues.includes(l)),
+  };
+}
+
+/** Ce que le visiteur peut lire : seulement les textes relus, dans les langues publiées. */
+export function textesPublics(offre: Offre): TexteOffre[] {
+  if (offre.statut !== "publiee" || offre.archiveeLe) return [];
+  return offre.textes.filter((t) => t.etat === "relu" && offre.languesPubliees.includes(t.langue));
+}
+
+/**
+ * Quand le français change, les traductions relues ne correspondent plus :
+ * elles repassent « à relire » (choix le plus sûr : un visiteur ne lit jamais
+ * un texte que la cave n'a pas validé).
+ */
+export function appliquerTexteFrancais(textes: TexteOffre[], titre: string, description: string): TexteOffre[] {
+  const avant = textes.find((t) => t.langue === LANGUE_DE_SAISIE);
+  const change = !avant || avant.titre !== titre || avant.description !== description;
+  const fr: TexteOffre = { langue: LANGUE_DE_SAISIE, titre, description, etat: "relu" };
+  const autres = textes
+    .filter((t) => t.langue !== LANGUE_DE_SAISIE)
+    .map((t) => (change && avant && t.etat === "relu" ? { ...t, etat: "a_relire" as const } : t));
+  return [fr, ...autres];
+}
+
+/** Libellé ajouté au titre d'une copie (E1.1). */
+export const SUFFIXE_COPIE = " (copie)";
+
+/** E1.1 — Dupliquer : un brouillon, mêmes réglages, textes et options, jamais publié ni archivé. */
+export function copieDeOffre(offre: Offre): Offre {
+  return {
+    ...offre,
+    id: undefined,
+    statut: "brouillon",
+    archiveeLe: null,
+    languesParlees: [...offre.languesParlees],
+    languesPubliees: [...offre.languesPubliees],
+    textes: offre.textes.map((t) =>
+      t.langue === LANGUE_DE_SAISIE ? { ...t, titre: t.titre + SUFFIXE_COPIE } : { ...t },
+    ),
+    options: offre.options.map((o) => ({ nom: o.nom, prixCentimes: o.prixCentimes })),
+  };
+}
+
+/**
+ * E1.10 — Le visiteur annule gratuitement tant qu'il reste au moins
+ * `annulationGratuiteHeures` avant le début.
+ */
+export function annulationGratuite(
+  offre: Pick<Offre, "annulationGratuiteHeures">,
+  debut: Date,
+  maintenant: Date,
+): boolean {
+  const limite = debut.getTime() - offre.annulationGratuiteHeures * 3_600_000;
+  return maintenant.getTime() <= limite;
+}

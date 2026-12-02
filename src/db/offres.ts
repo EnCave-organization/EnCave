@@ -1,0 +1,261 @@
+/**
+ * Lire et écrire les offres d'une cave (E1). Tout passe par `avecCave()` :
+ * une cave ne voit et ne modifie jamais les offres d'une autre.
+ */
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { z } from "zod";
+import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import { caves, journal, offreOptions, offreTextes, offres } from "./schema";
+import type { Langue } from "@/domaine/offres/choix";
+import {
+  appliquerTexteFrancais,
+  copieDeOffre,
+  nouvelleOffre,
+  retirerLangues,
+  verifierPublication,
+  type Offre,
+  type VerdictPublication,
+} from "@/domaine/offres/regles";
+import type { OffreSaisie } from "@/domaine/offres/saisie";
+
+export type Cave = typeof caves.$inferSelect;
+export type OffreEnBase = Offre & { id: string; modifieeLe: Date };
+
+const estUuid = (v: string) => z.uuid().safeParse(v).success;
+
+/** Retrouve une cave par son adresse (`/cave/<slug>`). Ses informations sont publiques. */
+export async function trouverCave(slug: string, b?: Base): Promise<Cave | null> {
+  const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.slug, slug)), b);
+  return cave ?? null;
+}
+
+async function noter(tx: Transaction, caveId: string, offreId: string, action: string, details: object = {}) {
+  await tx.insert(journal).values({ caveId, objet: "offre", objetId: offreId, action, details });
+}
+
+async function chargerOffres(tx: Transaction, filtre?: string): Promise<OffreEnBase[]> {
+  const lignes = await tx
+    .select()
+    .from(offres)
+    .where(filtre ? eq(offres.id, filtre) : undefined)
+    .orderBy(asc(offres.creeeLe));
+  if (!lignes.length) return [];
+  const ids = lignes.map((l) => l.id);
+  const textes = await tx.select().from(offreTextes).where(inArray(offreTextes.offreId, ids));
+  const options = await tx
+    .select()
+    .from(offreOptions)
+    .where(inArray(offreOptions.offreId, ids))
+    .orderBy(asc(offreOptions.position));
+  return lignes.map((l) => ({
+    id: l.id,
+    type: l.type,
+    statut: l.statut,
+    archiveeLe: l.archiveeLe,
+    modePrix: l.modePrix,
+    prixCentimes: l.prixCentimes,
+    prixEnfantCentimes: l.prixEnfantCentimes,
+    dureeMinutes: l.dureeMinutes,
+    personnesMin: l.personnesMin,
+    personnesMax: l.personnesMax,
+    languesParlees: l.languesParlees,
+    languesPubliees: l.languesPubliees,
+    confirmation: l.confirmation,
+    delaiMinHeures: l.delaiMinHeures,
+    annulationGratuiteHeures: l.annulationGratuiteHeures,
+    lieu: l.lieu,
+    infosPratiques: l.infosPratiques,
+    modifieeLe: l.modifieeLe,
+    textes: textes
+      .filter((t) => t.offreId === l.id)
+      .map((t) => ({ langue: t.langue, titre: t.titre, description: t.description, etat: t.etat })),
+    options: options
+      .filter((o) => o.offreId === l.id)
+      .map((o) => ({ id: o.id, nom: o.nom, prixCentimes: o.prixCentimes })),
+  }));
+}
+
+export function listerOffres(caveId: string, b?: Base): Promise<OffreEnBase[]> {
+  return avecCave(caveId, (tx) => chargerOffres(tx), b);
+}
+
+export async function lireOffre(caveId: string, offreId: string, b?: Base): Promise<OffreEnBase | null> {
+  if (!estUuid(offreId)) return null;
+  const [o] = await avecCave(caveId, (tx) => chargerOffres(tx, offreId), b);
+  return o ?? null;
+}
+
+async function ecrireTextesEtOptions(tx: Transaction, caveId: string, offreId: string, o: Offre) {
+  await tx.delete(offreTextes).where(eq(offreTextes.offreId, offreId));
+  if (o.textes.length) {
+    await tx.insert(offreTextes).values(o.textes.map((t) => ({ ...t, offreId, caveId })));
+  }
+  await tx.delete(offreOptions).where(eq(offreOptions.offreId, offreId));
+  if (o.options.length) {
+    await tx
+      .insert(offreOptions)
+      .values(o.options.map((op, position) => ({ offreId, caveId, nom: op.nom, prixCentimes: op.prixCentimes, position })));
+  }
+}
+
+export function colonnesOffre(o: Offre) {
+  return {
+    type: o.type,
+    statut: o.statut,
+    archiveeLe: o.archiveeLe,
+    modePrix: o.modePrix,
+    prixCentimes: o.prixCentimes,
+    prixEnfantCentimes: o.prixEnfantCentimes,
+    dureeMinutes: o.dureeMinutes,
+    personnesMin: o.personnesMin,
+    personnesMax: o.personnesMax,
+    languesParlees: o.languesParlees,
+    languesPubliees: o.languesPubliees,
+    confirmation: o.confirmation,
+    delaiMinHeures: o.delaiMinHeures,
+    annulationGratuiteHeures: o.annulationGratuiteHeures,
+    lieu: o.lieu,
+    infosPratiques: o.infosPratiques,
+  };
+}
+
+/** Applique la saisie de la fiche sur une offre (le français est la langue de saisie). */
+function appliquerSaisie(o: Offre, s: OffreSaisie): Offre {
+  return {
+    ...o,
+    type: s.type,
+    modePrix: s.modePrix,
+    prixCentimes: s.prix,
+    prixEnfantCentimes: s.prixEnfant,
+    dureeMinutes: s.duree,
+    personnesMin: s.personnesMin,
+    personnesMax: s.personnesMax,
+    languesParlees: s.languesParlees,
+    confirmation: s.confirmation,
+    delaiMinHeures: s.delaiMinHeures,
+    annulationGratuiteHeures: s.annulationGratuiteHeures,
+    lieu: s.lieu,
+    infosPratiques: s.infosPratiques,
+    textes: appliquerTexteFrancais(o.textes, s.titre, s.description),
+    options: s.options,
+  };
+}
+
+async function insererOffre(tx: Transaction, caveId: string, o: Offre): Promise<string> {
+  const [{ id }] = await tx.insert(offres).values({ ...colonnesOffre(o), caveId }).returning({ id: offres.id });
+  await ecrireTextesEtOptions(tx, caveId, id, o);
+  return id;
+}
+
+/** E1.1 — Créer une offre (toujours en brouillon). */
+export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base): Promise<string> {
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const id = await insererOffre(tx, cave.id, appliquerSaisie(nouvelleOffre(cave), s));
+      await noter(tx, cave.id, id, "creee");
+      return id;
+    },
+    b,
+  );
+}
+
+class Introuvable extends Error {
+  constructor() {
+    super("Cette offre n'existe pas ou n'est pas à cette cave.");
+  }
+}
+export { Introuvable as OffreIntrouvable };
+
+async function charger(tx: Transaction, offreId: string): Promise<OffreEnBase> {
+  if (!estUuid(offreId)) throw new Introuvable();
+  const [o] = await chargerOffres(tx, offreId);
+  if (!o) throw new Introuvable();
+  return o;
+}
+
+async function remplacer(tx: Transaction, caveId: string, offreId: string, o: Offre) {
+  await tx
+    .update(offres)
+    .set({ ...colonnesOffre(o), modifieeLe: new Date() })
+    .where(and(eq(offres.id, offreId), eq(offres.caveId, caveId)));
+  await ecrireTextesEtOptions(tx, caveId, offreId, o);
+}
+
+/** E1.1 — Modifier une offre. */
+export function enregistrerOffre(caveId: string, offreId: string, s: OffreSaisie, b?: Base): Promise<void> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const o = await charger(tx, offreId);
+      await remplacer(tx, caveId, offreId, appliquerSaisie(o, s));
+      await noter(tx, caveId, offreId, "modifiee");
+    },
+    b,
+  );
+}
+
+/**
+ * Publier. Avec `sansLangues`, la cave retire explicitement ces langues
+ * (critère d'acceptation E1). Rien n'est écrit si la publication est refusée.
+ */
+export function publierOffre(
+  caveId: string,
+  offreId: string,
+  sansLangues: Langue[] = [],
+  b?: Base,
+): Promise<VerdictPublication> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const o = retirerLangues(await charger(tx, offreId), sansLangues);
+      const verdict = verifierPublication(o);
+      if (!verdict.ok) return verdict;
+      await remplacer(tx, caveId, offreId, { ...o, statut: "publiee" });
+      await noter(tx, caveId, offreId, "publiee", { langues: o.languesPubliees });
+      return verdict;
+    },
+    b,
+  );
+}
+
+/** E1.1 — Dupliquer : un nouveau brouillon. */
+export function dupliquerOffre(caveId: string, offreId: string, b?: Base): Promise<string> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const id = await insererOffre(tx, caveId, copieDeOffre(await charger(tx, offreId)));
+      await noter(tx, caveId, id, "dupliquee", { depuis: offreId });
+      return id;
+    },
+    b,
+  );
+}
+
+/** E1.1 — Archiver : l'offre et ses réservations sont conservées. */
+export function archiverOffre(caveId: string, offreId: string, b?: Base): Promise<void> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const o = await charger(tx, offreId);
+      if (o.archiveeLe) return;
+      await remplacer(tx, caveId, offreId, { ...o, archiveeLe: new Date() });
+      await noter(tx, caveId, offreId, "archivee");
+    },
+    b,
+  );
+}
+
+/** Remettre en service : l'offre retrouve son statut d'avant (brouillon ou publiée). */
+export function restaurerOffre(caveId: string, offreId: string, b?: Base): Promise<void> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const o = await charger(tx, offreId);
+      if (!o.archiveeLe) return;
+      await remplacer(tx, caveId, offreId, { ...o, archiveeLe: null });
+      await noter(tx, caveId, offreId, "restauree");
+    },
+    b,
+  );
+}

@@ -1,0 +1,239 @@
+import { describe, expect, it } from "vitest";
+import {
+  annulationGratuite,
+  appliquerTexteFrancais,
+  copieDeOffre,
+  estReservable,
+  etatOffre,
+  groupeCatalogue,
+  nouvelleOffre,
+  retirerLangues,
+  textesPublics,
+  verifierPublication,
+  type Offre,
+  type ReglagesNouvelleOffre,
+} from "./regles";
+import { libelleAnnulation, libelleDelai, libelleDuree, libellePrix, formaterChf } from "./format";
+import { erreursParChamp, lireMontant, schemaSaisieOffre, type SaisieOffre } from "./saisie";
+
+const reglages: ReglagesNouvelleOffre = {
+  adresse: "Rue du Test 1, 1926 Fully",
+  langues: ["fr", "de", "en"],
+  offreTypeDefaut: "degustation",
+  offreModePrixDefaut: "par_personne",
+  offreDureeMinutesDefaut: 75,
+  offrePersonnesMinDefaut: 3,
+  offrePersonnesMaxDefaut: 9,
+  offreConfirmationDefaut: "par_la_cave",
+  offreDelaiMinHeuresDefaut: 5,
+  offreAnnulationHeuresDefaut: 36,
+};
+
+function offre(modif: Partial<Offre> = {}): Offre {
+  return {
+    ...nouvelleOffre(reglages),
+    prixCentimes: 2500,
+    textes: [
+      { langue: "fr", titre: "Dégustation", description: "Six vins.", etat: "relu" },
+      { langue: "de", titre: "Degustation", description: "Sechs Weine.", etat: "relu" },
+      { langue: "en", titre: "Tasting", description: "Six wines.", etat: "relu" },
+    ],
+    ...modif,
+  };
+}
+
+describe("E1 — une offre est réservable si elle est publiée et a un créneau à venir", () => {
+  it("publiée avec 1 créneau à venir : réservable", () => {
+    expect(estReservable({ statut: "publiee", archiveeLe: null }, 1)).toBe(true);
+  });
+  it("publiée sans créneau : non réservable, à régler", () => {
+    const etat = etatOffre({ statut: "publiee", archiveeLe: null }, 0);
+    expect(etat).toBe("sans_creneau");
+    expect(groupeCatalogue(etat)).toBe("a_regler");
+  });
+  it("brouillon avec créneaux, ou archivée : non réservable", () => {
+    expect(estReservable({ statut: "brouillon", archiveeLe: null }, 5)).toBe(false);
+    expect(estReservable({ statut: "publiee", archiveeLe: new Date() }, 5)).toBe(false);
+    expect(groupeCatalogue(etatOffre({ statut: "publiee", archiveeLe: new Date() }, 5))).toBe("archivees");
+  });
+});
+
+describe("E1.1 et E1.9 — une nouvelle offre part des réglages de la cave", () => {
+  it("reprend durée, personnes, confirmation, délai, annulation, langues et adresse", () => {
+    const o = nouvelleOffre(reglages);
+    expect(o).toMatchObject({
+      statut: "brouillon",
+      type: "degustation",
+      modePrix: "par_personne",
+      dureeMinutes: 75,
+      personnesMin: 3,
+      personnesMax: 9,
+      confirmation: "par_la_cave",
+      delaiMinHeures: 5,
+      annulationGratuiteHeures: 36,
+      lieu: "Rue du Test 1, 1926 Fully",
+      languesPubliees: ["fr", "de", "en"],
+    });
+  });
+});
+
+describe("E1 — publication et langues (critère : trois langues ou choix explicite)", () => {
+  it("FR, DE et EN relus : publication possible", () => {
+    expect(verifierPublication(offre())).toEqual({ ok: true });
+  });
+  it("DE proposé par l'IA, pas relu : refusé, une langue reste à relire", () => {
+    const o = offre();
+    o.textes[1].etat = "a_relire";
+    const v = verifierPublication(o);
+    expect(v.ok).toBe(false);
+    if (!v.ok) {
+      expect(v.languesARelire).toEqual(["de"]);
+      expect(v.raisons).toContain("Une langue reste à relire.");
+    }
+  });
+  it("langue publiée sans aucun texte : à relire", () => {
+    const o = offre({ textes: [{ langue: "fr", titre: "Visite", description: "", etat: "relu" }] });
+    const v = verifierPublication(o);
+    expect(v.ok || v.languesARelire).toEqual(["de", "en"]);
+  });
+  it("« publier sans cette langue » retire DE et rend la publication possible", () => {
+    const o = offre();
+    o.textes[1].etat = "a_relire";
+    const sansDe = retirerLangues(o, ["de"]);
+    expect(sansDe.languesPubliees).toEqual(["fr", "en"]);
+    expect(verifierPublication(sansDe)).toEqual({ ok: true });
+  });
+  it("le français ne se retire jamais", () => {
+    expect(retirerLangues(offre(), ["fr", "de"]).languesPubliees).toEqual(["fr", "en"]);
+  });
+  it("sans titre français : refusé", () => {
+    const v = verifierPublication(offre({ textes: [] , languesPubliees: ["fr"] }));
+    expect(v.ok || v.raisons).toContain("Donne au moins un titre en français.");
+  });
+  it("E1.3 : par personne ou forfait sans prix : refusé ; gratuit ou sur devis sans prix : accepté", () => {
+    expect(verifierPublication(offre({ prixCentimes: null })).ok).toBe(false);
+    expect(verifierPublication(offre({ modePrix: "forfait_groupe", prixCentimes: null })).ok).toBe(false);
+    expect(verifierPublication(offre({ modePrix: "gratuit", prixCentimes: null })).ok).toBe(true);
+    expect(verifierPublication(offre({ modePrix: "sur_devis", prixCentimes: null })).ok).toBe(true);
+  });
+  it("E1.6 : lieu vide : refusé", () => {
+    expect(verifierPublication(offre({ lieu: "  " })).ok).toBe(false);
+  });
+  it("un texte non relu n'est jamais montré au visiteur", () => {
+    const o = offre({ statut: "publiee" });
+    o.textes[2].etat = "a_relire";
+    expect(textesPublics(o).map((t) => t.langue)).toEqual(["fr", "de"]);
+    expect(textesPublics({ ...o, statut: "brouillon" })).toEqual([]);
+  });
+  it("modifier le français fait repasser les traductions relues « à relire »", () => {
+    const o = offre();
+    const apres = appliquerTexteFrancais(o.textes, "Dégustation des cépages", "Six vins.");
+    expect(apres.find((t) => t.langue === "de")?.etat).toBe("a_relire");
+    expect(apres.find((t) => t.langue === "fr")?.etat).toBe("relu");
+    const inchange = appliquerTexteFrancais(o.textes, "Dégustation", "Six vins.");
+    expect(inchange.find((t) => t.langue === "de")?.etat).toBe("relu");
+  });
+});
+
+describe("E1.1 — dupliquer", () => {
+  it("crée un brouillon « (copie) » avec les mêmes prix, options et textes", () => {
+    const o = offre({ id: "x", statut: "publiee", archiveeLe: new Date(), options: [{ id: "o1", nom: "Planchette", prixCentimes: 1800 }] });
+    const c = copieDeOffre(o);
+    expect(c.id).toBeUndefined();
+    expect(c.statut).toBe("brouillon");
+    expect(c.archiveeLe).toBeNull();
+    expect(c.prixCentimes).toBe(2500);
+    expect(c.options).toEqual([{ nom: "Planchette", prixCentimes: 1800 }]);
+    expect(c.textes[0].titre).toBe("Dégustation (copie)");
+    expect(c.textes[1].titre).toBe("Degustation");
+    expect(o.textes[0].titre).toBe("Dégustation");
+  });
+});
+
+describe("E1.10 — annulation gratuite", () => {
+  it("24 h avant une visite le 20.12 à 18:00 : gratuite le 19.12 à 17:59, plus à 18:01", () => {
+    const debut = new Date("2026-12-20T18:00:00+01:00");
+    const o = { annulationGratuiteHeures: 24 };
+    expect(annulationGratuite(o, debut, new Date("2026-12-19T17:59:00+01:00"))).toBe(true);
+    expect(annulationGratuite(o, debut, new Date("2026-12-19T18:01:00+01:00"))).toBe(false);
+  });
+});
+
+describe("E1.3 et E1.4 — saisie de la fiche", () => {
+  const base: SaisieOffre = {
+    type: "degustation",
+    titre: "Dégustation",
+    modePrix: "par_personne",
+    prix: "25",
+    prixEnfant: "",
+    duree: "60",
+    personnesMin: "2",
+    personnesMax: "12",
+    languesParlees: ["fr"],
+    confirmation: "immediate",
+    delaiMinHeures: "2",
+    annulationGratuiteHeures: "24",
+    lieu: "Au caveau",
+  } as unknown as SaisieOffre;
+  const lire = (modif: Record<string, unknown>) => schemaSaisieOffre.safeParse({ ...base, ...modif });
+
+  it("« 25,50 » et « 25.5 » donnent 2550 centimes", () => {
+    expect(lireMontant("25,50")).toBe(2550);
+    expect(lireMontant("25.5")).toBe(2550);
+    expect(lireMontant("1'250")).toBe(125000);
+    expect(lireMontant("")).toBeNull();
+  });
+  it("prix négatif ou en lettres : refusé avec un message en français", () => {
+    for (const prix of ["-5", "vingt"]) {
+      const r = lire({ prix });
+      expect(r.success).toBe(false);
+      if (!r.success) expect(erreursParChamp(r.error).prix).toMatch(/francs/);
+    }
+  });
+  it("tarif enfant 0 = enfant gratuit, vide = pas de tarif enfant", () => {
+    expect(lire({ prixEnfant: "0" }).data?.prixEnfant).toBe(0);
+    expect(lire({ prixEnfant: "" }).data?.prixEnfant).toBeNull();
+  });
+  it("gratuit avec un prix : le prix est retiré", () => {
+    expect(lire({ modePrix: "gratuit", prix: "20" }).data?.prix).toBeNull();
+  });
+  it("min 6, max 4 : refusé ; min 0 : refusé", () => {
+    expect(erreursParChamp(lire({ personnesMin: "6", personnesMax: "4" }).error!).personnesMax).toBeDefined();
+    expect(lire({ personnesMin: "0" }).success).toBe(false);
+  });
+  it("durée variable acceptée", () => {
+    expect(lire({ duree: "" }).data?.duree).toBeNull();
+  });
+  it("aucune langue parlée, ou langue inconnue : refusé", () => {
+    expect(lire({ languesParlees: [] }).success).toBe(false);
+    expect(lire({ languesParlees: ["it"] }).success).toBe(false);
+  });
+  it("type hors des cinq : refusé", () => {
+    expect(lire({ type: "concert" }).success).toBe(false);
+  });
+  it("E1.5 : option sans nom ou sans prix : refusée ; « Planchette, 18 » : 1800 centimes", () => {
+    expect(lire({ options: [{ nom: "", prix: "18" }] }).success).toBe(false);
+    expect(lire({ options: [{ nom: "Planchette", prix: "0" }] }).success).toBe(false);
+    expect(lire({ options: [{ nom: "Planchette", prix: "18" }] }).data?.options).toEqual([
+      { nom: "Planchette", prixCentimes: 1800 },
+    ]);
+  });
+  it("délai négatif : refusé", () => {
+    expect(lire({ delaiMinHeures: "-1" }).success).toBe(false);
+  });
+});
+
+describe("Affichage", () => {
+  it("prix, durée, délai, annulation", () => {
+    expect(formaterChf(2500)).toBe("25 CHF");
+    expect(formaterChf(2550)).toBe("25.50 CHF");
+    expect(libellePrix({ modePrix: "par_personne", prixCentimes: 2500 })).toEqual(["25 CHF", "par personne"]);
+    expect(libellePrix({ modePrix: "sur_devis", prixCentimes: null })[0]).toBe("Sur devis");
+    expect(libelleDuree(90)).toBe("1 h 30");
+    expect(libelleDuree(null)).toBe("Durée variable");
+    expect(libelleDelai(72)).toBe("3 jours");
+    expect(libelleDelai(2)).toBe("2 heures");
+    expect(libelleAnnulation(168)).toBe("7 jours avant");
+    expect(libelleAnnulation(0)).toBe("La dernière minute");
+  });
+});

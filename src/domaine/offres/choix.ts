@@ -1,0 +1,75 @@
+/**
+ * Les listes fermées du catalogue d'offres (E1).
+ *
+ * Ce sont des règles métier, pas des données de cave : elles viennent de la
+ * référence produit (docs/produit/reference-encave.md, E1.2 à E1.10, principe 4)
+ * et de la maquette validée (docs/maquettes/app/e-offres.js). Pour en changer,
+ * on change la référence d'abord, puis ce fichier, puis la migration si l'énumération
+ * existe aussi en base.
+ *
+ * Les valeurs propres à une cave (durée par défaut, délai par défaut, adresse…)
+ * vivent dans la table `caves`, pas ici.
+ */
+
+/** E1.2 — Les cinq types d'offre. */
+export const TYPES_OFFRE = ["degustation", "visite", "evenement", "groupe", "forfait"] as const;
+export type TypeOffre = (typeof TYPES_OFFRE)[number];
+
+export const LIBELLES_TYPE: Record<TypeOffre, string> = {
+  degustation: "Dégustation",
+  visite: "Visite",
+  evenement: "Événement daté",
+  groupe: "Groupe sur mesure",
+  forfait: "Forfait",
+};
+
+/** E1.3 — Comment se calcule le prix. */
+export const MODES_PRIX = ["par_personne", "forfait_groupe", "gratuit", "sur_devis"] as const;
+export type ModePrix = (typeof MODES_PRIX)[number];
+
+export const LIBELLES_MODE_PRIX: Record<ModePrix, string> = {
+  par_personne: "Par personne",
+  forfait_groupe: "Forfait par groupe",
+  gratuit: "Gratuit",
+  sur_devis: "Sur devis",
+};
+
+/** Un prix n'est exigé que pour ces modes. */
+export const MODES_AVEC_PRIX: readonly ModePrix[] = ["par_personne", "forfait_groupe"];
+
+/** E1.9 — Mode de confirmation. */
+export const CONFIRMATIONS = ["immediate", "par_la_cave"] as const;
+export type Confirmation = (typeof CONFIRMATIONS)[number];
+
+export const LIBELLES_CONFIRMATION: Record<Confirmation, string> = {
+  immediate: "Immédiate",
+  par_la_cave: "Je valide chaque demande",
+};
+
+/** Principe 4 : français, allemand, anglais côté visiteur. Le français est la langue de saisie. */
+export const LANGUES = ["fr", "de", "en"] as const;
+export type Langue = (typeof LANGUES)[number];
+export const LANGUE_DE_SAISIE: Langue = "fr";
+
+export const LIBELLES_LANGUE: Record<Langue, string> = {
+  fr: "Français",
+  de: "Allemand",
+  en: "Anglais",
+};
+
+/**
+ * État d'un texte dans une langue (E1.7) :
+ * - `a_relire` : proposé par l'IA, jamais montré au visiteur ;
+ * - `relu` : écrit ou validé par la cave.
+ */
+export const ETATS_TEXTE = ["a_relire", "relu"] as const;
+export type EtatTexte = (typeof ETATS_TEXTE)[number];
+
+/** E1.4 — Durées proposées, en minutes. `null` = durée variable. */
+export const DUREES_PROPOSEES: readonly (number | null)[] = [30, 45, 60, 90, 120, 180, 240, 360, null];
+
+/** E1.9 — Délais minimum avant la visite, en heures. */
+export const DELAIS_PROPOSES: readonly number[] = [0, 2, 4, 24, 48, 72];
+
+/** E1.10 — Annulation gratuite jusqu'à, en heures avant la visite. */
+export const ANNULATIONS_PROPOSEES: readonly number[] = [0, 24, 48, 72, 168];

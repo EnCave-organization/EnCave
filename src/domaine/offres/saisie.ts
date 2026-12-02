@@ -1,0 +1,92 @@
+/**
+ * Valider ce que la cave saisit dans la fiche d'une offre (E1.2 à E1.10).
+ * Les messages d'erreur suivent la voix du design system : ce qui s'est passé, quoi faire.
+ */
+import { z } from "zod";
+import { CONFIRMATIONS, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, TYPES_OFFRE } from "./choix";
+
+/** « 25 », « 25,50 », « 25.5 », « 1'250 » → centimes. Vide → null. Autre chose → NaN. */
+export function lireMontant(saisie: string): number | null {
+  const propre = saisie.trim().replace(/['’\s]/g, "").replace(",", ".");
+  if (propre === "") return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(propre)) return Number.NaN;
+  return Math.round(Number(propre) * 100);
+}
+
+const montant = (message: string) =>
+  z
+    .string()
+    .default("")
+    .transform((v) => lireMontant(v))
+    .refine((v) => v === null || (Number.isFinite(v) && v >= 0), { message });
+
+const entier = (message: string, min: number) =>
+  z.coerce.number({ message }).int({ message }).min(min, { message });
+
+export const schemaSaisieOffre = z
+  .object({
+    type: z.enum(TYPES_OFFRE, { message: "Choisis le type d'offre." }),
+    titre: z.string().trim().min(1, { message: "Donne au moins un titre en français." }).max(120, {
+      message: "Le titre tient en 120 caractères.",
+    }),
+    description: z.string().trim().max(2000, { message: "La description tient en 2000 caractères." }).default(""),
+    modePrix: z.enum(MODES_PRIX, { message: "Choisis comment se calcule le prix." }),
+    prix: montant("Écris le prix en francs, par exemple 25 ou 25,50."),
+    prixEnfant: montant("Écris le tarif enfant en francs, ou 0 pour gratuit."),
+    duree: z
+      .string()
+      .default("")
+      .transform((v) => (v === "" ? null : Number(v)))
+      .refine((v) => v === null || (Number.isInteger(v) && v > 0), { message: "Choisis une durée." }),
+    personnesMin: entier("Le minimum est d'au moins 1 personne.", 1),
+    personnesMax: entier("Le maximum est d'au moins 1 personne.", 1),
+    languesParlees: z
+      .array(z.enum(LANGUES, { message: "Langue inconnue." }))
+      .min(1, { message: "Choisis au moins une langue parlée pendant la visite." }),
+    confirmation: z.enum(CONFIRMATIONS, { message: "Choisis le mode de confirmation." }),
+    delaiMinHeures: entier("Le délai minimum ne peut pas être négatif.", 0),
+    annulationGratuiteHeures: entier("Le délai d'annulation ne peut pas être négatif.", 0),
+    lieu: z.string().trim().max(300).default(""),
+    infosPratiques: z.string().trim().max(2000).default(""),
+    options: z
+      .array(
+        z.object({
+          nom: z.string().trim().min(1, { message: "Donne un nom à chaque option." }),
+          prix: montant("Écris le prix de l'option en francs."),
+        }),
+      )
+      .default([]),
+  })
+  .superRefine((v, ctx) => {
+    if (v.personnesMax < v.personnesMin) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["personnesMax"],
+        message: "Le maximum doit être au moins égal au minimum.",
+      });
+    }
+    v.options.forEach((o, i) => {
+      if (!o.prix) {
+        ctx.addIssue({ code: "custom", path: ["options", i, "prix"], message: "Une option payante a un prix." });
+      }
+    });
+  })
+  .transform((v) => ({
+    ...v,
+    // E1.3 : sans prix pour « gratuit » et « sur devis ».
+    prix: MODES_AVEC_PRIX.includes(v.modePrix) ? v.prix : null,
+    options: v.options.map((o) => ({ nom: o.nom, prixCentimes: o.prix as number })),
+  }));
+
+export type SaisieOffre = z.input<typeof schemaSaisieOffre>;
+export type OffreSaisie = z.output<typeof schemaSaisieOffre>;
+
+/** Les erreurs, par champ, pour les afficher sous chaque champ. */
+export function erreursParChamp(erreur: z.ZodError): Record<string, string> {
+  const resultat: Record<string, string> = {};
+  for (const issue of erreur.issues) {
+    const cle = issue.path.join(".") || "_";
+    resultat[cle] ??= issue.message;
+  }
+  return resultat;
+}
