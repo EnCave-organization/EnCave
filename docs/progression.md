@@ -23,7 +23,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 ## Prochaines actions
 **Agents**
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
-- [ ] **Socle du code** au premier thread de développement : projet Next.js, base Neon, CI GitHub Actions, aperçus Vercel (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
+- [ ] **Socle du code** au premier thread de développement : projet Next.js, base Neon, CI GitHub Actions, déploiement Vercel au merge sur main seulement, avec `vercel.json` (D-044) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
