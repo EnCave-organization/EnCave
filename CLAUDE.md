@@ -23,7 +23,7 @@ et devenir la référence agentique du vin en Suisse romande.
 2. **Construire pour apprendre, sur de vrais cas.** Chaque chose construite sert à Sam ou à une vraie cave.
 3. **Le plus simple qui fonctionne.** On ajoute de la complexité seulement si elle rapporte.
 4. **Chaque brique = une compétence vendable.** On documente tout.
-5. **Le vigneron ne touche jamais un logiciel.**
+5. **Le vigneron ne touche jamais un logiciel de bureau** (D-037). Avant l'assistant WhatsApp, il passe par une petite application sur son téléphone.
 6. **10 à 20k CHF par mois, sans levée de fonds ni employés.**
 7. **Pas de deadlines.** Roadmap par niveaux d'objectifs (voir `docs/progression.md`).
 
@@ -48,7 +48,7 @@ docs/                     mémoire du projet
 caves/                    fiches caves (CRM v0) ; caves/README.md = l'index
 scripts/                  verifier.py (contrôles), caves.py (index des caves), depenses.py (seuil de 10 $), studio.py (lance le codeur)
 tests/                    tests unittest ; la CI (.github/workflows/) lance scripts et tests sur chaque PR
-docs/etude-marche-2026-12.md  étude de marché de Sam : cible, MVP, prix, preuves à obtenir (D-027 à D-029)
+docs/produit/reference-encave.md  la référence produit (D-036) ; docs/maquettes/livraison-1.html ses maquettes
 docs/entretiens/          guide d'entretien, premières caves (en pause, resservira pour la vente)
 docs/specs/               specs du studio de dev (mode d'emploi : docs/studio.md)
 docs/skills-tiers/        sources, commits et licences des skills tiers (D-031)
