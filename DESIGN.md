@@ -9,6 +9,12 @@ Le design system de l'application vit dans `docs/design-system/project/`. Lis-le
 
 Version navigable : https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54. Le repo fait foi ; l'artifact se republie depuis ce dossier.
 
+## Périmètre
+
+Ce design system couvre **l'application** : le back-office du bureau de cave, l'application téléphone du vigneron, et les pages et messages que reçoit le visiteur. Ce sont des outils de travail, d'où la sobriété.
+
+**La landing page d'EnCave n'en fait pas partie.** Sam (2.12.2026) : elle devra être beaucoup plus créative et moderne. Elle sera dessinée plus tard, comme un travail à part : elle garde la marque (le nom, le cornalin, Archivo), mais pas les règles de sobriété ci-dessous. Ne réutilise pas ce système tel quel pour elle.
+
 ## L'essentiel
 
 1. Un outil de travail, pas une vitrine : rien de décoratif, pas d'animation d'entrée.
