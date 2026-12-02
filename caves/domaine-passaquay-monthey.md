@@ -33,6 +33,7 @@ sources_maj: 2026-11-30
 - **Site :** [vinspassaquay.ch](https://www.vinspassaquay.ch) : accueil, vins (boutique), domaines, nouvelles, presse, contact, panier. Réalisé en 2017 par une agence. À jour (Caves ouvertes 2026). Pas de newsletter mentionnée.
 - **Réseaux :** Facebook ([vinspassaquay](https://www.facebook.com/vinspassaquay)), fréquence de publication `inconnu`. Instagram : `inconnu` (aucun compte listé). Le site n'affiche aucun lien social. — [swisswinevalais.ch](https://swisswinevalais.ch/deguster/caves/passaquay/)
 - **Avis Google :** **4,7/5 sur 11 avis** (5★ : 8, 4★ : 3, aucun avis en dessous), fiche revendiquée sous le nom « Dominique Passaquay », catégorie Vignoble. Thèmes : `inconnu` (avis détaillés non relevés). — [Google Maps](https://www.google.com/maps/place/?q=place_id:ChIJRSPLMpS8jkcRTbszqFNVj8c), relevé du 30.11.2026 via Treg (DataForSEO)
+- **Scan du 2.12.2026 :** site analysé vinspassaquay.ch ; CMS wordpress ; vente en ligne : WooCommerce ; dégustation mentionnée : oui ; réservation : aucun outil détecté ; newsletter : aucun outil détecté ; allemand : non détecté, anglais : non détecté ; liens Instagram / Facebook : non détecté / non détecté ; aussi : Google Analytics. Avis Google : 11, note non relevée. — [scan](sources/scan-2026-12-02.csv)
 
 ## Besoins probables (hypothèses)
 1. *Hypothèse :* **gestion de la boutique en ligne et des commandes.** Une boutique avec panier existe pour une toute petite structure (1,5 ha) : suivi des commandes, factures, expéditions et stocks sont probablement faits à la main. Un agent « commandes et factures » ferait gagner du temps.
@@ -47,3 +48,4 @@ sources_maj: 2026-11-30
 - https://www.vinspassaquay.ch
 - https://www.facebook.com/vinspassaquay
 - https://www.google.com/maps/place/?q=place_id:ChIJRSPLMpS8jkcRTbszqFNVj8c
+- caves/sources/scan-2026-12-02.csv (scan technique des sites fourni par Sam le 2.12.2026)

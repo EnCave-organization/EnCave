@@ -36,6 +36,7 @@ sources_maj: 2026-11-30
 - **Site :** [lacigale.ch](https://www.lacigale.ch/), avec newsletter et boutique.
 - **Réseaux :** [Facebook](https://www.facebook.com/lacigale.ch) (abonnés et fréquence : inconnu). Pas d'Instagram listé ; aucun lien social sur la page d'accueil. — [swisswinevalais.ch](https://swisswinevalais.ch/deguster/caves/la-cigale/), [lacigale.ch](https://www.lacigale.ch/)
 - **Avis Google :** **4,9/5 sur 80 avis** (5★ : 73, 4★ : 7), fiche revendiquée, 13 photos, horaires publiés (ven. 16h-18h, sam. 10h-12h / 13h30-18h). Thèmes des avis : non relevés (appel non fait pour économiser le solde). — [Google Maps](https://www.google.com/maps/place/?q=place_id:ChIJcTOWVSXGjkcRLn_h5b4p2ig), relevé du 30.11.2026 via Treg (DataForSEO)
+- **Scan du 2.12.2026 :** site analysé lacigale.ch ; CMS odoo ; vente en ligne : Odoo ; dégustation mentionnée : non détecté ; réservation : sur contact ; newsletter : aucun outil détecté ; allemand : oui, anglais : non détecté ; liens Instagram / Facebook : non détecté / non détecté. Avis Google : 80, note non relevée. — [scan](sources/scan-2026-12-02.csv)
 
 ## Besoins probables (hypothèses)
 1. *Hypothèse :* administration et gestion portées par un des deux associés (Christophe gère déjà comptabilité, gestion et planification) : besoin de décharger le bureau (devis, commandes, facturation, suivi des livraisons du webshop).
@@ -52,3 +53,4 @@ sources_maj: 2026-11-30
 - https://www.lacigale.ch/fr/notre-histoire
 - https://www.lacigale.ch/fr/nos-evenements
 - https://www.facebook.com/lacigale.ch
+- caves/sources/scan-2026-12-02.csv (scan technique des sites fourni par Sam le 2.12.2026)
