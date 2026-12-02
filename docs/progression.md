@@ -16,6 +16,7 @@ maj: 2026-12-02
 **2.12.2026 — Niveau 4 revu après l'étude de marché de Sam** ([[etude-marche-2026-12]]) : cible de départ chiffrée (D-027), MVP « fiches et newsletters FR/DE validées d'un pouce » (D-028), roadmap à portes chiffrées sans entretien de découverte (D-029). Le niveau 4 ne dépend plus d'un contact (plan dans [[niveau-4]]). Les entretiens sont en pause.
 **2.12.2026, recadrage de Sam (D-030) :** aucun audit envoyé. Le niveau 4 est le premier agent (fiches FR/DE de 10 caves réelles, sans contact) ; juste après, le niveau 5 construit le produit.
 **2.12.2026 — Maquette du produit (D-032) :** le parcours du vigneron est maquetté et cliquable sur téléphone ([maquette](https://claude.ai/artifact/6YrP5NLWiiQAJbmTbW1o1S), source `docs/maquettes/parcours-vigneron.html`). C'est la spec visuelle du niveau 5. Version 3 : écran « mise en place » ajouté ; le produit se branche sur les outils existants de la cave (mails, boutique, Excel, WordPress, Wix, Shopify) et ne fournit que ce qui manque (H-15, D-033).
+**2.12.2026 — Écosystème d'abord (D-034, choix de Sam) :** avant le produit, on décrit l'écosystème d'une cave. Version 0 : [[ecosysteme]] (`docs/ecosysteme.md`). Le niveau 5 s'ouvre quand Sam la juge assez mûre.
 
 ## Prochaines actions
 **Sam (étapes précises dans la conversation de cadrage)**
@@ -27,6 +28,7 @@ maj: 2026-12-02
 - [ ] **Niveau 4, étape 2 :** créer le repo produit (D-018), puis l'agent fiches FR/DE avec le studio, lancé sur les 10 caves.
 - [ ] **Niveau 5 :** le produit (D-028, D-030), construit d'après la maquette (D-032) : vocal ou photo, fiches, newsletter, validation d'un pouce, publication.
 - [x] Maquette cliquable du parcours vigneron (D-032), 2.12.2026.
+- [ ] **Écosystème (D-034) :** compléter `docs/ecosysteme.md` avec le relevé du niveau 4, puis avec les réponses de Sam.
 - [ ] **Niveau 4, étape 1, en plus :** pour chacune des 10 caves, noter l'outil du site (WordPress, Wix, boutique…) et la présence d'un formulaire d'inscription ou d'un outil de newsletter (H-15, D-033).
 - [x] Premier thread : tester `/fiche-cave` sur la Cave Gilliard (Sion), ouvrir la PR, merger. → [[maison-gilliard-sion]]
 - [x] Tester `/decision` (D-017) et `/fin-de-session` dans un thread.
@@ -43,6 +45,7 @@ maj: 2026-12-02
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Relire la carte de l'écosystème** (`docs/ecosysteme.md`) et dire ce qui manque : logiciels de cave que tu connais, rôle des associations, comment les fidèles commandent. Elle conditionne l'ouverture du niveau 5 (D-034).
 - **Relire la maquette** sur ton téléphone ([lien](https://claude.ai/artifact/6YrP5NLWiiQAJbmTbW1o1S)) : le parcours te semble-t-il juste pour un vigneron ? Pas bloquant.
 - **Vérifier ton contrat de travail** (autorisation d'activité accessoire) avant de facturer quoi que ce soit. Pas urgent avant le niveau 7, mais c'est le seul point qui peut tout bloquer, donc le plus tôt est le mieux.
 - **Plus tard, niveau 4 :** relire les fiches FR/DE des 10 caves (sans contacter personne).
@@ -72,6 +75,7 @@ maj: 2026-12-02
 - Maquette cliquable pour téléphone publiée : vocal ou photo, fiche FR/DE, pouce, correction, refus, publication, newsletter de décembre, envoi programmé. Cave fictive à Chamoson (D-032).
 - Premiers usages des skills tiers : `apple-design` (barre translucide, retour au toucher, bulles qui naissent de leur côté, 3 s pour annuler, réglages d'accessibilité) et `humanizer` sur les textes.
 - Testée de bout en bout dans un navigateur à 390 px : aucune erreur, pas de défilement horizontal.
+- Questions de Sam : la cible n'a ni CRM ni newsletter, d'où l'écran de mise en place, H-15, puis D-033 (on se branche sur l'existant). Puis D-034 (choix de Sam) : l'écosystème d'abord, v0 dans `docs/ecosysteme.md`.
 
 ### 02.12.2026 — Skills tiers installés (thread « Installer les skills de construction »)
 - 11 skills tiers copiés dans `.claude/skills/` : `grill-me`, `grilling`, `apple-design`, `humanizer`, et 7 skills marketing (`product-marketing`, `copywriting`, `copy-editing`, `emails`, `content-strategy`, `pricing`, `launch`). Sources, commits et licences : `docs/skills-tiers/` (D-031).
