@@ -1,0 +1,213 @@
+<title>Parcours du vigneron</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: un vrai téléphone de vigneron, posé sur le schiste
+   IDEA la conversation de messagerie entre Lucien et son bureau
+   PICTURE le téléphone lui-même, qui joue le parcours quand on touche
+   COLOUR vert vigne profond, or Petite Arvine, rouge Valais en accent
+   TYPE Inter Tight + Inter ; système dans le téléphone
+   LAYOUT laptop : étapes à gauche, téléphone à droite ; phone : titre court, téléphone, étapes dessous */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#101712);--ink:light-dark(#14201a,#e9efe8);--mute:light-dark(#56645b,#9fb0a4);--vine:light-dark(#1d3b2a,#1d3b2a);--gold:#e2c45f;--red:#c8102e;--line:light-dark(#d5ddd3,#2a372e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(24px,5vw,72px);align-items:start}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+.lead{color:var(--mute);max-width:52ch;margin:0 0 28px}
+.steps{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:4px}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:10px 12px;border-radius:12px;color:var(--mute);transition:background .25s}
+.steps b{display:block;color:var(--ink);font-weight:600}
+.steps span.n{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 14px Inter;color:var(--mute)}
+.steps li.on{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.steps li.on span.n{background:var(--vine);border-color:var(--vine);color:var(--gold)}
+.steps li.done span.n{background:var(--gold);border-color:var(--gold);color:#1d3b2a}
+.note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;max-width:52ch}
+.reset{font:600 14px Inter;background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;margin-bottom:16px}
+.reset:hover{border-color:var(--ink)}
+/* téléphone */
+.phone{position:sticky;top:16px;width:100%;max-width:400px;height:min(820px,calc(100svh - 32px));min-height:600px;background:#0d0f0e;border-radius:46px;padding:12px;box-shadow:0 24px 48px -24px rgba(0,0,0,.45)}
+.screen{height:100%;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;background:#e8ece3;color:#111;font:15px/1.4 -apple-system,"SF Pro Text",Roboto,system-ui,sans-serif}
+.status{display:flex;justify-content:space-between;padding:12px 26px 4px;font-weight:600;font-size:14px;background:var(--vine);color:#fff}
+.top{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;background:var(--vine);color:#fff;position:relative;z-index:2}
+.av{width:38px;height:38px;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none}
+.top b{display:block;font-size:16px}.top small{opacity:.75;font-size:13px}
+.chat{flex:1;overflow-y:auto;padding:12px 10px 80px;margin-bottom:-68px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.day{align-self:center;background:#dfe5d8;color:#4b5a4f;font-size:12.5px;padding:4px 10px;border-radius:8px;margin:6px 0}
+.m{max-width:86%;padding:7px 10px 6px;border-radius:12px;background:#fff;align-self:flex-start;box-shadow:0 1px 0 rgba(0,0,0,.08);animation:pop .22s ease-out}
+.m{transform-origin:bottom left}.m.me{align-self:flex-end;background:#d4efc0;transform-origin:bottom right}
+.m .t{display:block;text-align:right;font-size:11.5px;color:#6b7a6f;margin-top:2px}
+.m.wide{max-width:94%;width:94%;padding:0;overflow:hidden}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.m{animation:fade .2s}.chat{scroll-behavior:auto}.bar button:active{transform:none}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-transparency:reduce){.bar{background:#f6f7f3;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){.bar button{border-color:#1d3b2a}.m{box-shadow:0 0 0 1px #6b7a6f}}
+.typing{display:flex;gap:4px;padding:12px 14px}.typing i{width:7px;height:7px;border-radius:50%;background:#9aa79e;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.3}}
+.voice{display:flex;align-items:center;gap:8px;min-width:220px}
+.voice .pl{width:34px;height:34px;border-radius:50%;background:var(--vine);display:grid;place-items:center;flex:none}
+.wave{display:flex;align-items:center;gap:2px;height:28px;flex:1}.wave i{width:3px;border-radius:2px;background:#5c7a64}
+.tr{font-size:13.5px;color:#3c4a40;border-top:1px solid rgba(0,0,0,.08);margin-top:6px;padding-top:5px;font-style:italic}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#f3f1e6;border-bottom:1px solid #e3dfcc}
+.card .hd small{font-size:12.5px;color:#5f5a3f;font-weight:600}
+.seg{display:flex;background:#e3dfcc;border-radius:8px;padding:2px}
+.seg button{border:0;background:none;font:600 13px inherit;padding:5px 12px;border-radius:6px;cursor:pointer;color:#5f5a3f;min-height:30px}
+.seg button.on{background:#fff;color:#111}
+.card .bd{padding:10px 12px 4px}
+.card h3{margin:0 0 4px;font-size:17px;line-height:1.25}
+.card p{margin:0 0 8px;font-size:14.5px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0 0 8px;font-size:13.5px}
+.card dt{color:#6b7a6f}.card dd{margin:0}
+mark{background:#f6e7a6;border-radius:3px;padding:0 2px}
+.card .ft{font-size:12.5px;color:#5c6b60;padding:0 12px 6px}
+.legal{font-size:11.5px;color:#7a857d;border-top:1px dashed #d8d8d0;padding-top:6px;margin-top:6px}
+.ok{display:grid;gap:4px;font-size:14px;margin:4px 0 2px}.ok div{display:flex;gap:6px;align-items:start}
+.label{width:150px;height:auto;display:block;border-radius:8px}
+.thumb{font-size:0}
+.bar{position:relative;z-index:2;padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(246,247,243,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:1px solid rgba(255,255,255,.6);display:flex;gap:6px;flex-wrap:wrap;min-height:64px;align-items:center}
+.bar button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:23px;border:1.5px solid #c9d2c5;background:#fff;color:#1d3b2a;font:600 14px -apple-system,Roboto,system-ui,sans-serif;cursor:pointer;padding:0 10px;white-space:nowrap}
+.bar button.p{background:var(--vine);border-color:var(--vine);color:#fff}
+.bar button.r{color:var(--red)}
+.bar button{transition:transform .1s ease-out}.bar button:hover{filter:brightness(.96)}.bar button:active{transform:scale(.97);filter:brightness(.92)}
+.bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar .wait{flex:1;text-align:center;color:#4f5c53;font-size:13.5px}
+.undo{flex:1;display:flex;align-items:center;gap:10px;padding-left:8px;font-size:14px;color:#1d3b2a}.undo .cd{flex:1}.undo .pg{position:absolute;left:0;bottom:0;height:3px;background:var(--vine);width:100%;transform-origin:left;animation:pg 3s linear forwards}@keyframes pg{to{transform:scaleX(0)}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0;margin:0 auto;height:min(760px,calc(100svh - 24px))}.side{order:2}.intro{order:0}}
+@media(max-width:600px){.phone{border-radius:36px;padding:8px}.screen{border-radius:30px}.steps li{padding:8px}}
+</style>
+
+<div class="band">
+<div class="wrap">
+  <div class="side">
+    <div class="intro">
+      <h1>Le bureau du vigneron, vu depuis son téléphone</h1>
+      <p class="lead">Maquette cliquable du MVP (D-028). Lucien envoie un vocal ou une photo d'étiquette, reçoit sa fiche en français et en allemand, valide d'un pouce, puis fait de même pour la newsletter du mois. Touchez les boutons en bas du téléphone.</p>
+    </div>
+    <ol class="steps" id="steps">
+      <li data-s="1"><span class="n">1</span><div><b>Vocal ou photo d'étiquette</b>Sur la messagerie qu'il utilise déjà, sans application à installer.</div></li>
+      <li data-s="2"><span class="n">2</span><div><b>Fiche FR et DE</b>Rédigée dans le ton de la cave, avec les mots du vigneron.</div></li>
+      <li data-s="3"><span class="n">3</span><div><b>Un pouce pour décider</b>Valider, corriger d'un vocal ou refuser. Trois secondes pour annuler après le pouce, et rien ne part sans son accord.</div></li>
+      <li data-s="4"><span class="n">4</span><div><b>Publication sur le site</b>Page « Nos vins » et sa version allemande.</div></li>
+      <li data-s="5"><span class="n">5</span><div><b>Newsletter du mois</b>Écrite à partir des vocaux du mois, dans les deux langues.</div></li>
+      <li data-s="6"><span class="n">6</span><div><b>Envoi programmé</b>Mentions légales et âge minimum inclus, liste hébergée en Suisse.</div></li>
+    </ol>
+    <button class="reset" id="reset" type="button">Recommencer le parcours</button>
+    <p class="note">Cave des Murgères, Chamoson, et Lucien sont fictifs. Les prix, dates et nombres d'abonnés sont des exemples. Aucune donnée n'est envoyée.</p>
+  </div>
+  <div class="phone" aria-label="Téléphone du vigneron">
+    <div class="screen">
+      <div class="status"><span>7:42</span><span>5G ▮▮▮</span></div>
+      <div class="top">
+        <div class="av"><svg width="22" height="22" viewBox="0 0 24 24"><g fill="#1d3b2a"><circle cx="8" cy="10" r="3"/><circle cx="14" cy="10" r="3"/><circle cx="11" cy="15" r="3"/><circle cx="17" cy="15" r="3"/><circle cx="14" cy="20" r="3"/></g><path d="M12 7c0-3 2-4 5-4" stroke="#1d3b2a" stroke-width="2" fill="none"/></svg></div>
+        <div><b>EnCave · ton bureau</b><small>Cave des Murgères</small></div>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="bar" id="bar"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+{
+const chat=document.getElementById('chat'),bar=document.getElementById('bar');
+let run=0,clock=[7,42];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const I={
+ mic:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ cam:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h4v11H2zM8 21h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5l.8-4.2A2 2 0 0 0 12.9 3.5L8 10z"/></svg>',
+ pen:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f7d3c" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg>'
+};
+I.down=I.up.replace('<svg','<svg style="transform:rotate(180deg)"');
+const play='<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg>';
+function tick(){clock[1]+=1;if(clock[1]>59){clock[1]=0;clock[0]++}return clock[0]+':'+String(clock[1]).padStart(2,'0')}
+function steps(n){document.querySelectorAll('#steps li').forEach(li=>{const s=+li.dataset.s;li.className=s<n?'done':s===n?'on':''})}
+function add(html,cls){const d=document.createElement('div');d.className='m '+(cls||'');d.innerHTML=html+'<span class="t">'+tick()+(cls&&cls.includes('me')?' ✓✓':'')+'</span>';chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function day(t){const d=document.createElement('div');d.className='day';d.textContent=t;chat.appendChild(d)}
+async function say(html,cls,r){bar.innerHTML='<div class="wait">EnCave écrit…</div>';const ty=document.createElement('div');ty.className='m';ty.innerHTML='<div class="typing"><i></i><i></i><i></i></div>';chat.appendChild(ty);chat.scrollTop=chat.scrollHeight;await sleep(750);ty.remove();if(r!==run)return null;return add(html,cls)}
+function acts(list){bar.innerHTML='';list.forEach(a=>{const b=document.createElement('button');b.type='button';b.className=a.k||'';b.innerHTML=(I[a.i]||'')+a.l;b.onclick=()=>{bar.innerHTML='';a.f()};bar.appendChild(b)})}
+function wave(n){let s=7,h='';for(let i=0;i<n;i++){s=s*16807%2147483647;h+='<i style="height:'+(6+s%20)+'px"></i>'}return '<div class="wave">'+h+'</div>'}
+function voice(dur,txt){return '<div class="voice"><span class="pl">'+play+'</span>'+wave(26)+'<small>'+dur+'</small></div><div class="tr">« '+txt+' »</div>'}
+const label='<svg class="label" viewBox="0 0 150 190" role="img" aria-label="Photo de l\'étiquette"><rect width="150" height="190" fill="#3b4a3e"/><rect x="18" y="14" width="114" height="162" rx="4" fill="#f5efd9"/><path d="M28 60 Q75 40 122 60" stroke="#c8102e" stroke-width="2" fill="none"/><text x="75" y="36" text-anchor="middle" font-size="9" fill="#555" font-family="Georgia">CAVE DES MURGÈRES</text><text x="75" y="84" text-anchor="middle" font-size="16" fill="#1d3b2a" font-family="Georgia" font-weight="700">Petite</text><text x="75" y="102" text-anchor="middle" font-size="16" fill="#1d3b2a" font-family="Georgia" font-weight="700">Arvine</text><text x="75" y="124" text-anchor="middle" font-size="13" fill="#9a7b1c" font-family="Georgia">2025</text><text x="75" y="148" text-anchor="middle" font-size="7.5" fill="#555">Chamoson AOC Valais</text><text x="75" y="162" text-anchor="middle" font-size="7.5" fill="#555">13,5 % vol. · 75 cl</text></svg>';
+
+const FICHE={
+ fr:a=>'<h3>Petite Arvine 2025</h3><p>Vendangée à la main le 4 octobre sur nos coteaux de schiste de Chamoson, cette Petite Arvine a passé six mois sur lies fines en cuve. Au nez, le pamplemousse et '+(a?'<mark>l\'abricot sec</mark>':'la rhubarbe')+' ; en bouche, une belle tension et cette finale saline qui signe le cépage. À servir à 10 °C, avec une raclette ou des filets de perche.</p><dl><dt>Appellation</dt><dd>Chamoson AOC Valais</dd><dt>Degré</dt><dd>13,5 % vol., 75 cl</dd><dt>Prix</dt><dd>24 CHF</dd></dl>',
+ de:a=>'<h3>Petite Arvine 2025</h3><p>Von Hand gelesen am 4. Oktober auf unseren Schieferhängen in Chamoson, reifte diese Petite Arvine sechs Monate auf der Feinhefe im Tank. In der Nase Grapefruit und '+(a?'<mark>getrocknete Aprikose</mark>':'Rhabarber')+', am Gaumen straff, mit dem salzigen Abgang, der die Rebsorte auszeichnet. Bei 10 °C servieren, zu Raclette oder Eglifilets.</p><dl><dt>Herkunft</dt><dd>Chamoson AOC Wallis</dd><dt>Alkohol</dt><dd>13,5 % vol., 75 cl</dd><dt>Preis</dt><dd>CHF 24.–</dd></dl>'
+};
+const NEWS={
+ fr:a=>'<small style="color:#6b7a6f">Objet</small><h3>Noël à la cave, et la Petite Arvine 2025 est là</h3><p>Chers amis, la vendange 2025 est rentrée sous un beau soleil d\'octobre. Le premier vin à sortir de cuve, c\'est notre Petite Arvine : vive, saline, avec ce nez d\'agrumes qu\'on aime tant.</p><p><b>Caves ouvertes de Noël</b> : samedi 19 décembre, de 10 h à 17 h, avec vin chaud et raclette dans la cour.</p><p><b>Coffret de Noël</b> : 3 bouteilles (Petite Arvine, Humagne rouge, Fendant) pour 68 CHF.'+(a?' <mark>Livré gratuitement à Chamoson et Leytron.</mark>':'')+'</p><p>Belles fêtes à vous,<br>Lucien</p><div class="legal">Réservé aux personnes de 18 ans et plus. Vous recevez cette lettre car vous êtes inscrit à la liste de la Cave des Murgères. Se désinscrire.</div>',
+ de:a=>'<small style="color:#6b7a6f">Betreff</small><h3>Weihnachten im Keller: die Petite Arvine 2025 ist da</h3><p>Liebe Freunde, die Ernte 2025 ist unter schöner Oktobersonne eingebracht. Der erste Wein aus dem Tank ist unsere Petite Arvine: lebhaft, salzig, mit dem Duft von Zitrusfrüchten.</p><p><b>Offener Weinkeller an Weihnachten</b>: Samstag, 19. Dezember, 10 bis 17 Uhr, mit Glühwein und Raclette im Hof.</p><p><b>Weihnachtsbox</b>: 3 Flaschen (Petite Arvine, Humagne Rouge, Fendant) für CHF 68.–.'+(a?' <mark>Gratis geliefert nach Chamoson und Leytron.</mark>':'')+'</p><p>Schöne Festtage,<br>Lucien</p><div class="legal">Nur für Personen ab 18 Jahren. Sie erhalten diesen Brief, weil Sie auf der Liste der Cave des Murgères stehen. Abmelden.</div>'
+};
+function card(title,tpl,a,foot){return '<div class="card"><div class="hd"><small>'+title+'</small><div class="seg"><button type="button" class="on" data-l="fr">FR</button><button type="button" data-l="de">DE</button></div></div><div class="bd">'+tpl.fr(a)+'</div>'+(foot?'<div class="ft">'+foot+'</div>':'')+'</div>'}
+function wire(m,tpl,a){if(!m)return;m.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{m.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));m.querySelector('.bd').innerHTML=tpl[b.dataset.l](a)})}
+const thumb='<svg width="40" height="40" viewBox="0 0 24 24" fill="#2f7d3c" aria-label="Pouce levé"><path d="M2 10h4v11H2zM8 21h9.5a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 19 10h-5l.8-4.2A2 2 0 0 0 12.9 3.5L8 10z"/></svg>';
+function decide(stage,fixed,r){
+ const L=[{l:'Valider',i:'up',k:'p',f:()=>ok(stage,r)}];
+ if(!fixed)L.push({l:'Corriger',i:'pen',f:()=>fix(stage,r)});
+ L.push({l:'Refuser',i:'down',k:'r',f:()=>no(stage,r)});
+ acts(L);
+}
+async function showFiche(fixed,r){
+ const m=await say(card('Fiche du vin',FICHE,fixed,'Prête pour la page « Nos vins » et « Unsere Weine »'),'wide',r);if(!m)return;
+ wire(m,FICHE,fixed);steps(3);decide('fiche',fixed,r);
+}
+async function showNews(fixed,r){
+ const m=await say(card('Newsletter de décembre',NEWS,fixed,'Envoi prévu jeudi 3 décembre, 7 h 30 · 412 abonnés (318 FR, 94 DE)'),'wide',r);if(!m)return;
+ wire(m,NEWS,fixed);steps(5);decide('news',fixed,r);
+}
+async function fix(stage,r){
+ if(stage==='fiche'){add(voice('0:07','Pas rhubarbe, plutôt abricot sec. Le reste, c\'est juste.'),'me');if(!await say('C\'est corrigé, dans les deux langues. Le changement est surligné.','',r))return;showFiche(true,r)}
+ else{add(voice('0:06','Ajoute que le coffret est livré gratuit à Chamoson et Leytron.'),'me');if(!await say('Ajouté en français et en allemand.','',r))return;showNews(true,r)}
+}
+async function no(stage,r){
+ add('<span class="thumb">'+thumb.replace('fill="#2f7d3c"','fill="#c8102e" style="transform:rotate(180deg)"')+'</span>','me');
+ if(!await say('D\'accord, je ne publie rien. Qu\'est-ce qui cloche ? Un vocal suffit, je corrige.','',r))return;
+ acts([{l:'Envoyer un vocal de correction',i:'mic',k:'p',f:()=>fix(stage,r)}]);
+}
+function ok(stage,r){
+ const t=add('<span class="thumb">'+thumb+'</span>','me');
+ bar.innerHTML='<div class="undo"><span class="cd">'+(stage==='fiche'?'Publication':'Programmation')+' dans 3 s</span></div><div class="pg"></div>';
+ const u=document.createElement('button');u.type='button';u.textContent='Annuler';u.style.flex='0 0 auto';bar.querySelector('.undo').appendChild(u);
+ const cd=bar.querySelector('.cd'),w=stage==='fiche'?'Publication':'Programmation';let n=3;
+ const iv=setInterval(()=>{n--;if(n>0)cd.textContent=w+' dans '+n+' s'},1000);
+ const tm=setTimeout(()=>{clearInterval(iv);if(r===run)commit(stage,r)},3000);
+ u.onclick=()=>{clearTimeout(tm);clearInterval(iv);t.remove();decide(stage,false,r)};
+}
+async function commit(stage,r){
+ if(stage==='fiche'){
+  steps(4);
+  if(!await say('<b>C\'est en ligne.</b><div class="ok"><div>'+I.check+'Page « Nos vins », en français</div><div>'+I.check+'Seite « Unsere Weine », en allemand</div><div>'+I.check+'Gardée pour la newsletter de décembre</div></div>','',r))return;
+  acts([{l:'Passer au 30 novembre',k:'p',f:async()=>{day('Lundi 30 novembre');clock=[18,5];if(!await say('Salut Lucien, ta newsletter de décembre est prête. Je l\'ai écrite à partir de tes 4 vocaux du mois.','',r))return;showNews(false,r)}}]);
+ }else{
+  steps(6);
+  if(!await say('<b>Programmée.</b><div class="ok"><div>'+I.check+'Jeudi 3 décembre à 7 h 30</div><div>'+I.check+'318 abonnés en français, 94 en allemand</div><div>'+I.check+'Mentions légales et âge minimum inclus</div><div>'+I.check+'Liste hébergée en Suisse</div></div>Bonne journée à la vigne.','',r))return;
+  document.querySelectorAll('#steps li').forEach(li=>li.className='done');
+  acts([{l:'Recommencer',k:'p',f:start}]);
+ }
+}
+async function viaVoice(r,afterPhoto){
+ add(voice(afterPhoto?'0:24':'0:38',(afterPhoto?'':'Alors la Petite Arvine 2025, treize et demi, ')+'vendangée à la main le 4 octobre sur les coteaux de Chamoson, sur le schiste. Six mois sur lies fines en cuve. Nez de pamplemousse et de rhubarbe, finale salée. Avec une raclette ou des filets de perche. 24 francs.'),'me');
+ steps(2);
+ if(!await say('Bien reçu. Voici la fiche, en français et en allemand.','',r))return;
+ showFiche(false,r);
+}
+async function viaPhoto(r){
+ add(label,'me');steps(2);
+ if(!await say('J\'ai lu l\'étiquette : Petite Arvine 2025, Chamoson AOC Valais, 13,5 % vol., 75 cl. Dis-moi deux mots du vin en vocal : vendange, nez, accords, prix.','',r))return;
+ steps(1);acts([{l:'Envoyer le vocal',i:'mic',k:'p',f:()=>viaVoice(r,true)}]);
+}
+async function start(){
+ const r=++run;chat.innerHTML='';clock=[7,41];steps(1);
+ day('Mardi 24 novembre');
+ if(!await say('Salut Lucien. Une nouvelle cuvée à présenter ? Envoie-moi un vocal ou une photo de l\'étiquette, je m\'occupe du reste.','',r))return;
+ acts([{l:'Note vocale',i:'mic',k:'p',f:()=>viaVoice(r)},{l:'Photo d\'étiquette',i:'cam',f:()=>viaPhoto(r)}]);
+}
+document.getElementById('reset').onclick=start;
+start();
+}
+</script>
