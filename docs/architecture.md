@@ -158,7 +158,7 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 
 ## Ce qui attend Sam
 
-1. **Vercel Pro, 20 $ par mois**, dès qu'une vraie cave utilise EnCave : le plan gratuit interdit l'usage commercial. Rien à payer avant.
+1. **Vercel Pro, 20 $ par mois : accepté par Sam le 2.12.2026 (D-041).** On passe en Pro le jour où la cave pilote prend ses réservations ; rien à payer avant.
 2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API Anthropic (quelques dollars par mois), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp professionnel (Meta) et Stripe.
 
 ## Sources

@@ -22,7 +22,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 ## Prochaines actions
 **Agents**
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
-- [ ] **Socle du code** au premier thread de développement : projet Next.js, base Neon, CI GitHub Actions, aperçus Vercel (plan gratuit tant qu'aucune vraie cave ne l'utilise).
+- [ ] **Socle du code** au premier thread de développement : projet Next.js, base Neon, CI GitHub Actions, aperçus Vercel (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
@@ -32,7 +32,6 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Vercel Pro, 20 $ par mois** (D-040), dès qu'une vraie cave utilise EnCave : le plan gratuit de Vercel interdit l'usage commercial. Rien à payer avant.
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
 - **Questions ouvertes de la référence (section 13) :** séjours, paiement par offre, prix, portails. Elles se tranchent avec la cave pilote.
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
