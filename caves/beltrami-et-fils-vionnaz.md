@@ -6,7 +6,7 @@ statut: a-contacter      # a-contacter | contactee | entretien-fait | pilote | c
 dernier_contact: 
 oenotourisme: oui        # oui | non | inconnu
 hebergement: inconnu     # oui | non | inconnu
-webshop: inconnu         # oui | non | inconnu
+webshop: oui              # oui | non | inconnu
 avis_google: inconnu
 sources_maj: 2026-11-30
 ---
@@ -34,6 +34,7 @@ sources_maj: 2026-11-30
 - **Site :** [cavebeltrami.ch](https://www.cavebeltrami.ch) (non consulté : hôte non joignable depuis la session ; contenu `inconnu`).
 - **Réseaux :** Facebook « Cave et Œnothèque Chez Beltrami » et Instagram @beltramietfils (liens du registre ; fréquence de publication `inconnu`). — [Facebook](https://www.facebook.com/Cave-et-Oenoth%C3%A8que-Chez-Beltrami-152814081781886), [Instagram](https://www.instagram.com/beltramietfils/)
 - **Avis Google :** `inconnu` (l'appel Treg n'a pas abouti ; aucun avis relevé, aucune donnée inventée).
+- **Scan du 2.12.2026 :** site analysé cavebeltrami.ch ; CMS wordpress ; vente en ligne : WooCommerce ; dégustation mentionnée : oui ; réservation : aucun outil détecté ; newsletter : aucun outil détecté ; allemand : non détecté, anglais : non détecté ; liens Instagram / Facebook : non détecté / oui. Avis Google : 209, note non relevée. — [scan](sources/scan-2026-12-02.csv)
 
 ## Besoins probables (hypothèses)
 1. *Hypothèse :* **animation des événements et de l'œnothèque** (réservations, annonces, posts et newsletter pour les soirées vin-sushi, châtaigne, cigare). Une œnothèque ouverte 6 jours sur 7 avec événements à thème génère beaucoup de communication et de réservations à gérer à la main. Un agent « événements et réseaux » est un besoin plausible.
@@ -50,3 +51,4 @@ sources_maj: 2026-11-30
 - https://www.cavebeltrami.ch (non consulté)
 - https://www.facebook.com/Cave-et-Oenoth%C3%A8que-Chez-Beltrami-152814081781886
 - https://www.instagram.com/beltramietfils/
+- caves/sources/scan-2026-12-02.csv (scan technique des sites fourni par Sam le 2.12.2026)

@@ -46,6 +46,7 @@ sources_maj: 2026-11-30
 - **Site :** [gilliard.ch](https://gilliard.ch/fr/), avec newsletter.
 - **Réseaux :** [Instagram](https://www.instagram.com/maisongilliard/) (abonnés : inconnu), [Facebook](https://www.facebook.com/maison.gilliard/) (inconnu), [LinkedIn](https://www.linkedin.com/company/maisongilliard/) (2 484 abonnés, publications régulières). Fréquence exacte : inconnu.
 - **Avis Google :** **4,8/5 sur 289 avis** (5★ : 244, 4★ : 33, 3★ : 6, 2★ : 2, 1★ : 4), fiche revendiquée, 205 photos. Avis en français, allemand, italien et anglais. — [Google Maps](https://www.google.com/maps/place/?q=place_id:ChIJQxEHmizcjkcRI6aw_-xWE4M), relevé du 30.11.2026 via Treg (DataForSEO, AnyAPI)
+- **Scan du 2.12.2026 :** site analysé gilliard.ch ; CMS wordpress ; vente en ligne : WooCommerce ; dégustation mentionnée : oui ; réservation : wp_booking_plugin ; newsletter : mailchimp ; allemand : oui, anglais : non détecté ; liens Instagram / Facebook : oui / oui ; aussi : Google Analytics. Avis Google : 289, note non relevée. — [scan](sources/scan-2026-12-02.csv)
   - Thèmes qui reviennent (40 derniers avis) : livraison du webshop rapide, surtout chez les clients alémaniques ; accueil chaleureux et dégustations bien expliquées ; la cave comme lieu de fête (mariages, afterworks).
   - Points faibles : emballage de coffret abîmé à la livraison, colis à retirer à la poste.
   - Réponses : sur les 40 derniers avis, la cave en a répondu à environ la moitié, dans la langue du client.
@@ -76,3 +77,4 @@ sources_maj: 2026-11-30
 - https://gilliard.ch/fr/a-propos-maison-gilliard/
 - https://www.linkedin.com/company/maisongilliard/
 - https://www.google.com/maps/place/?q=place_id:ChIJQxEHmizcjkcRI6aw_-xWE4M (note et avis relevés via Treg le 30.11.2026, coût 0,003 $)
+- caves/sources/scan-2026-12-02.csv (scan technique des sites fourni par Sam le 2.12.2026)
