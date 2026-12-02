@@ -68,6 +68,7 @@ docs/etude-marche-2026-12.md  première étude de Sam (chiffres encore utiles)
 docs/depenses.md              journal des dépenses (Treg…)
 docs/relecture-pr.md          relecture des PR par Claude sur GitHub
 docs/architecture.md          architecture et pile technique (D-040)
+docs/infrastructure.md        ce qui tourne : Vercel, Neon, GitHub, adresses et réglages
 docs/instructions-projet.md   instructions du Claude Project
 docs/skills-tiers/            sources et licences des skills tiers
 caves/                        fiches caves et registre.csv

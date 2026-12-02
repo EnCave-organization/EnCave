@@ -263,3 +263,9 @@ maj: 2026-12-02
 **Pourquoi :** demande de Sam du 2.12.2026 : commencer le code par la seule structure, avec une page simple. Une page sans composant ni texte traduit n'a besoin ni de shadcn ni de next-intl : les installer maintenant ajouterait du code mort (garde-fou 3). `"**"` plutôt que `"*"` parce que les branches des threads contiennent un `/` (`claude/…`), que `*` ne couvre pas. Écartés : code dans un sous-dossier `app/` (un seul projet, pas de monorepo) ; Jest (plus lent, moins bien intégré à TypeScript).
 **Décidé par :** agent
 **Statut :** active
+
+## D-046 · 02.12.2026 · Base Neon branchée par l'intégration Vercel, sans Better Auth géré
+**Décision :** (1) La base Postgres est créée chez Neon par l'intégration Vercel, région Francfort, plan gratuit, reliée au projet `encave` pour la production et les aperçus. (2) Le « Managed Better Auth » de Neon est désactivé : Better Auth tourne dans notre application (D-040). (3) Une copie de la base est créée pour chaque aperçu, jamais pour la production. (4) Les variables portent le préfixe `DATABASE` : l'application lit `DATABASE_URL`, les migrations `DATABASE_URL_UNPOOLED`. Détail : [[infrastructure]] (`docs/infrastructure.md`).
+**Pourquoi :** l'intégration crée le compte Neon et range les clés dans Vercel sans qu'elles passent par un fil (les clés ne se transmettent jamais). Le Better Auth géré par Neon ferait doublon avec le nôtre et sortirait les rôles de la cave de notre code. Une copie par déploiement en production disperserait les réservations entre plusieurs bases. `DATABASE_URL` est le nom attendu par défaut par Drizzle et Better Auth. Écartés : créer un compte Neon à part (une étape de plus pour Sam) ; le préfixe par défaut `STORAGE`.
+**Décidé par :** agent (réglages) ; Sam (installation, le 2.12.2026)
+**Statut :** active
