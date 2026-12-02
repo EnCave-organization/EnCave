@@ -1,13 +1,13 @@
 ---
 type: carte
-version: v0
+version: v1
 maj: 2026-12-02
 ---
 
 # L'écosystème d'une cave du Valais
 
-> Version 0, posée le 2.12.2026 à la demande de Sam (D-034) : avant de construire le bureau du vigneron (niveau 5), on décrit le monde dans lequel il devra vivre.
-> Ce qui est chiffré vient de nos sources ; le reste est marqué `inconnu` ou « à relever ». Rien ici n'a été vérifié auprès d'une cave.
+> Version 1 (2.12.2026), relue pour le gestionnaire de réservations ([[produit/reference-encave]], D-036). La référence décrit le produit ; ce fichier décrit le monde où il se branche : clients, canaux, outils, portails.
+> Ce qui est chiffré vient de nos sources ; le reste est marqué `inconnu`. Seul retour direct d'une cave : Julien, Maison Gilliard.
 
 ## Le schéma
 
@@ -34,6 +34,12 @@ flowchart LR
     NL[Outil de newsletter]
     LC[Logiciel de cave, compta]
   end
+  subgraph Portails
+    VS[valais.ch, offices du tourisme]
+    CO[Caves ouvertes, swisswinevalais.ch]
+    G[Fiche Google]
+    GY[GetYourGuide, Winalist]
+  end
   subgraph Filiere[Filière]
     SWV[Swiss Wine Valais, annuaire]
     AS[Associations locales]
@@ -43,6 +49,7 @@ flowchart LR
   Clients --- Canaux --- V
   V --- Outils
   V --- Filiere
+  V --- Portails
 ```
 
 ## Ce qu'on sait, ce qu'on ignore
@@ -54,27 +61,31 @@ flowchart LR
 | Particuliers alémaniques | « wein wallis » et proches : 510 recherches/mois, deux fois plus que le public romand | [[etude-marche-2026-12]] |
 | Acheteurs de fin d'année | « petite arvine » passe de 1 900 à 3 600 recherches en décembre | [[etude-marche-2026-12]] |
 | Restaurants, cavistes | `inconnu` : part des ventes, outils de commande | |
-| Touristes | 319 caves sur 343 proposent de l'œnotourisme (visite, dégustation) | [[carte-caves]] |
+| Touristes, groupes, entreprises | 319 caves sur 343 proposent de l'œnotourisme ; 141 sites sur 224 annoncent des dégustations | [[carte-caves]], [[produit/reference-encave]] |
 
 ### Les canaux
 | Canal | Ce qu'on sait | Ce qu'on ignore |
 |---|---|---|
-| Site | 90 % des 242 caves de l'échantillon Google Maps ont un site ; 29 caves sur 343 n'en ont pas dans l'annuaire | Sur quel outil il tourne (à relever, H-15) |
+| Site | 90 % des 242 caves de l'échantillon Google Maps ont un site ; WordPress 49 %, Wix 16 % (scan de 224 sites) | |
+| Réservation | 12 caves sur 224 ont un outil en ligne ; 92 renvoient vers « sur rendez-vous », un formulaire, un e-mail ou le téléphone | Combien de réservations par mois, et par quel canal |
 | Boutique en ligne | 75 % des 12 sites lus | Sur quel outil, et qui la tient à jour |
-| Version allemande | 33 % des 12 sites ; 140 caves sur 343 n'accueillent pas en allemand | |
-| Newsletter | 25 % des 12 sites | Avec quel outil, à quel rythme |
+| Version allemande | 48 % des 224 sites ; 140 caves sur 343 n'accueillent pas en allemand | |
+| Newsletter | 54 % des caves n'ont pas d'outil de newsletter (scan de 224 sites) | Avec quel outil, à quel rythme |
+| Événements | 51 % des sites en annoncent | |
 | Facebook / Instagram | 240 caves sur 343 ont une page Facebook, 207 un compte Instagram (annuaire) | Activité réelle des comptes |
-| Mails, téléphone, WhatsApp | `inconnu` (hypothèse : le canal n°1 des commandes de fidèles) | À apprendre au niveau 6 |
+| Mails, téléphone, WhatsApp | Canal principal des demandes de réservation (scan) | Volume réel : à mesurer chez la cave pilote |
 | Caves ouvertes | « caves ouvertes valais » : 710 recherches/mois en moyenne, pic au printemps | Comment une cave s'y inscrit et s'y prépare |
 
 ### Les outils de la cave
-| Outil | Ce qu'on sait | Ce qu'EnCave en ferait |
+| Outil | Ce qu'on sait | Ce qu'EnCave en fait |
 |---|---|---|
-| Site (WordPress, Wix, Shopify…) | Répartition `inconnu`, à relever sur 10 caves (H-15) | Publier les fiches FR/DE (D-033) |
-| Outil de newsletter, CRM | Rare dans la cible (D-027) | Écrire dedans s'il existe, sinon fournir l'outil |
-| Excel, carnet, boîte mail | Supposés être le « CRM » réel | Lire pour construire la liste de clients |
-| Logiciel de cave, de stock, de compta | `inconnu` | Rien au MVP ; à comprendre avant d'aller plus loin |
-| Plateformes de réservation | Douleur entendue chez Gilliard : disponibilités saisies à la main sur chaque plateforme | Hors MVP (D-028) |
+| Agenda Outlook ou Google | Supposé courant, à confirmer chez la cave pilote | Synchronisation dans les deux sens (E2) |
+| Carnet, Excel, boîte mail | Le « système de réservation » réel de la plupart des caves | Remplacés par l'agenda EnCave ; import du fichier visiteurs au rang 3 (E12) |
+| Site (WordPress, Wix, HTML) | 65 % des sites sur WordPress ou Wix | Module de réservation à coller (E5) |
+| Boîte e-mail, WhatsApp professionnel | Où arrivent les demandes | Lues par l'assistant, réponses validées par la cave (E6) |
+| Boutique (WooCommerce 36 %, Wix Stores, Shopify) | | Connecteur au rang 4 (E16) |
+| Outil de newsletter (Mailchimp, Brevo) | Absent chez 54 % des caves | Connecteur ou envoi depuis EnCave au rang 3 (E13) |
+| Logiciel de cave, compta | Vinosoft, Cepaos, VINMA, vinoo, WineKit (repères de [[hypotheses]], nov. 2026) ; Bexio pour la compta ([[produit/reference-encave]]) | Hors champ (rang 5 au plus tôt) |
 
 ### La filière
 | Acteur | Ce qu'on sait | Source |
@@ -83,15 +94,24 @@ flowchart LR
 | Associations locales | Les plus citées : Coteaux de Sierre (33 caves), Chamoson Swiss Wine (25), Weindorf Salgesch (23), Les Petites Arvines de Fully (20), Sion Wine (17), Encaveurs du Haut-Plateau (17) | `caves/registre.csv` |
 | Labels | Bio Bourgeon (48 caves), Bio fédéral (23), Marque Valais (21), Vinatura (21), Demeter (7) | `caves/registre.csv` |
 
-Les associations sont aussi un canal possible pour EnCave lui-même : un groupe de caves d'un même village, déjà organisé. À garder pour la vente (niveau 7).
+### Les portails
+La même offre est recopiée à la main sur chacun : c'est le problème n° 1 cité par Julien (Gilliard). Ils sont l'objet du rang 2.
+
+| Portail | Connexion possible | Epic |
+|---|---|---|
+| Fiche Google | Oui, accès à demander à Google | E9 |
+| valais.ch, offices du tourisme, swisswinevalais.ch, Caves ouvertes du Valais | Aucune interface publique trouvée : à vérifier avec chaque organisme | E10 |
+| GetYourGuide, Winalist | Réservé aux systèmes partenaires | E11 |
+
+Les associations sont aussi un canal possible pour EnCave lui-même : un groupe de caves d'un même village, déjà organisé. À garder pour la vente.
 
 ## Où EnCave se branche
-1. **Entrée** : le vigneron parle sur la messagerie qu'il utilise déjà (vocal, photo, pouce).
-2. **Lecture** : site, boutique, mails, Excel pour connaître les vins et les clients.
-3. **Écriture** : fiches sur le site, newsletter dans l'outil existant ou le nôtre (D-033).
-4. **Hors champ pour l'instant** : logiciel de cave, compta, réservations, ventes aux restaurants.
+1. **Au centre** : l'agenda EnCave, une seule vérité pour les places (rang 1).
+2. **Entrées** : le module sur le site de la cave, sa boîte e-mail et son WhatsApp professionnel, la saisie à la main ou à la voix.
+3. **Synchronisé** : l'agenda Outlook ou Google de la cave.
+4. **Diffusé** : la fiche Google et les portails (rang 2).
+5. **Plus tard** : fichier visiteurs et newsletter (rang 3), boutique (rang 4).
+6. **Hors champ** : logiciel de cave, registre, comptabilité.
 
-## Ce qu'il reste à remplir
-- **Sans contact (niveau 4)** : pour les 10 caves, relever l'outil du site, de la boutique et de la newsletter, l'activité réelle sur les réseaux, et la présence d'un formulaire d'inscription.
-- **Avec Sam** : ce qu'il sait de l'intérieur (logiciels de cave courants, rôle des associations, comment se passent les commandes des fidèles). Une demi-heure de questions suffirait.
-- **Avec les caves (niveau 6)** : ce qui circule vraiment par mail, téléphone et WhatsApp.
+## Ce qu'il reste à apprendre
+Les questions ouvertes de la référence (section 13), à poser à la cave pilote : quels portails elle ressaisit et à quelle fréquence, combien de réservations par mois et par canal, quel agenda elle utilise, si le paiement par offre lui convient.

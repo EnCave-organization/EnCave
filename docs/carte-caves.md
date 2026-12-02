@@ -6,7 +6,9 @@ releve: 2026-11-30
 
 # Carte des caves du Valais
 
-Fichier généré par `python3 scripts/carte.py` (ne pas éditer à la main). Les besoins sont des hypothèses déduites de signaux publics, à valider en entretien. Source : annuaire Swiss Wine Valais, https://swisswinevalais.ch/deguster/caves/.
+> **Instantané du 30.11.2026.** Le script qui générait ce fichier a été retiré le 2.12.2026 (D-038) : il n'est plus mis à jour. Il sert à choisir des caves pilotes et à compter la cible. Lecture pour le produit (D-036) : 319 caves sur 343 font de l'œnotourisme, donc ont des réservations à gérer. Le scan plus récent de 224 sites (dégustations, outil de réservation, outil du site) est résumé dans [[produit/reference-encave]], section 2.
+
+Les besoins ci-dessous sont des hypothèses déduites de signaux publics. Source : annuaire Swiss Wine Valais, https://swisswinevalais.ch/deguster/caves/.
 
 ## Vue d'ensemble
 
