@@ -17,7 +17,8 @@ maj: 2026-12-02
 - **Maquette cliquable de tout le rang 1 (E1 à E8) le 2.12.2026 (D-048) :** [l'application complète](https://claude.ai/artifact/AXNkftJ8rN4wihHeTCLNcX), côté cave et côté visiteur, données fictives. Source : `docs/maquettes/app/`. Sam ne l'a pas encore relue.
 - **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
 - **Socle du code posé le 2.12.2026 (D-045) :** Next.js 16 à la racine, une page « EnCave », tests (Vitest, Playwright), CI GitHub Actions, `vercel.json`. En ligne sur https://encave-ashen.vercel.app (projet Vercel `encave`, créé par Sam le 2.12.2026). Base Neon branchée à Francfort, sans table (D-046). Tout ce qui tourne : [[infrastructure]] (`docs/infrastructure.md`).
-- **Prochaine étape :** traduire les critères d'acceptation de E1 à E4 en tests, puis développer (méthode de la référence, section 12).
+- **E1 « Catalogue d'offres » en code depuis le 2.12.2026 (D-049 à D-051) :** tables et cloisonnement par cave, liste et fiche d'une offre (créer, modifier, publier, dupliquer, archiver), traduction allemand et anglais proposée par l'IA et relue par la cave. Démo en ligne avec une cave fictive : https://encave-ashen.vercel.app/cave/trois-murets/offres. Reste pour E1 : dictée (E1.8) et photos (E1.6). Plan : `docs/produit/plans/e1-catalogue.md`.
+- **Prochaine étape :** finir E1 (dictée, photos), puis E2 « Calendrier » (les créneaux rendent une offre réservable).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
@@ -27,12 +28,17 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
 - [x] **Socle du code** (2.12.2026, D-045) : projet Next.js, CI GitHub Actions, `vercel.json`. Neon viendra avec la première table (E1) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
+  - [x] E1 étapes A, B, C : données, écrans, traduction par l'IA (PR #35, #36, #37).
+  - [ ] E1 étape D : dictée d'une offre par message vocal (E1.8, Voxtral via OpenRouter) et photos (E1.6, Vercel Blob).
+  - [ ] E2 Calendrier, puis E3 et E4.
+- [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
+- [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
 **Sam**
 - [x] **Base Neon** installée le 2.12.2026 (D-046).
 - [ ] **GitHub, depuis un ordinateur** : cocher « Automatically delete head branches » et protéger `main` avec la CI obligatoire (étapes dans `docs/infrastructure.md`).
-- [ ] **Clé OpenRouter** `encave` avec limite de dépense, à coller dans Vercel (`OPENROUTER_API_KEY`). Utile pour E1.7.
+- [x] **Clé OpenRouter** dans Vercel (`OPENROUTER_API_KEY`, production et preview) : sert à la traduction des offres (E1.7).
 - [ ] **Domaine `encave.ch`** : à Sam (confirmé le 2.12.2026), à brancher plus tard sur Vercel et Brevo.
 - [x] **Projet Vercel `encave` créé** le 2.12.2026, relié au repo : https://encave-ashen.vercel.app. Connecteur Vercel de Claude reconnecté par Sam : il voit le projet.
 - [x] **Repo transféré** dans l'organisation `EnCave-organization` le 2.12.2026 (D-047) : app Claude installée, Vercel relié.
@@ -63,6 +69,13 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 02.12.2026 — E1 « Catalogue d'offres » (thread « Développer le catalogue d'offres »)
+- Règle de Sam appliquée partout : aucune valeur en dur. Tout vient de la base (cave, réglages de départ) ou d'une règle métier nommée dans `src/domaine/` ; les exemples passent par le seed (D-049).
+- PR #35 : tables Drizzle, migrations au build, cloisonnement par cave forcé par un rôle `encave_app` (testé : une cave ne voit ni ne touche jamais les offres d'une autre).
+- PR #36 : écrans repris de la maquette et du design system (D-050) ; parcours Playwright à 390 px. Démo en ligne (cave des Trois Murets, `ENCAVE_DEMO=oui` dans Vercel).
+- PR #37 : l'IA propose l'allemand et l'anglais via OpenRouter, la cave relit avant publication (D-051).
+- Appris : avec le rendu en continu de Next.js 16, une page introuvable répond en 200 ; Next garde la page précédente cachée dans le DOM, les tests ciblent donc les éléments visibles.
+
 ### 02.12.2026 — Maquette complète de l'application (thread « Construire la maquette complète de l'application »)
 - Maquette cliquable de E1 à E8 en haute fidélité (D-048) : 9 écrans côté cave, 4 côté visiteur, une page « Tous les écrans » qui relie chaque fonctionnalité de la référence à son écran.
 - Une seule application pour l'ordinateur et le téléphone ; clair et sombre ; français, allemand et anglais côté visiteur.
@@ -83,20 +96,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - Coût : ~1 $ par mois en développement, ~25 $ au lancement d'une cave pilote (dont Vercel Pro, à trancher par Sam).
 - Pile front transmise au fil des maquettes pour le design system (Tailwind v4, shadcn/ui).
 
-### 02.12.2026 — Relecture des PR par Claude (thread « Faire relire les PR par Claude sur GitHub »)
-- Le verdict du `verificateur` est désormais posté sur chaque PR avant merge (`.claude/rules/git.md`).
-- Workflow `relecture-claude.yml` ajouté, endormi jusqu'au secret de Sam ; guide `docs/relecture-pr.md` (D-039).
-
-### 02.12.2026 — Repo nettoyé pour le produit (thread « Repartir de zéro : outils, agents et docs »)
-- Pile design de Sam installée (D-035) : `impeccable` sans ses scripts, `animation-performance`, 8 skills `gsap-*` ; Playwright sans MCP ; Subframe et uiscanner écartés.
-- Nettoyage demandé par Sam (D-038) : scripts, tests, hooks, CI, specs, studio, niveau 4, entretiens, ancienne maquette et 10 skills retirés. Agents réécrits pour le produit, agent `ux-ui` ajouté.
-- Docs alignés sur la référence : progression par rangs, hypothèses H-16 à H-21 (anciennes fermées), écosystème v1, étude de marché réduite aux chiffres utiles, statuts des décisions D-004 à D-031 mis à jour.
-- Appris : les threads du Project ne chargent pas `.mcp.json`, seulement les connecteurs du compte Claude.
-
-### 02.12.2026 — Référence produit et maquettes de la livraison 1 (PR #19 et #20)
-- Sam écrit la référence produit : EnCave devient le gestionnaire de réservations des caves (D-036), d'après le scan de 224 sites et le retour de Julien (Gilliard).
-- 15 écrans de la livraison 1 maquettés et validés ; garde-fou 5 précisé et enfants acceptés aux dégustations (D-037).
-
+- 02.12.2026 — Relecture des PR : verdict du `verificateur` posté sur chaque PR, relecture Claude sur GitHub (D-039).
+- 02.12.2026 — Repo nettoyé pour le produit (D-038) : pile design installée (D-035), outillage des niveaux 2 et 3 retiré, docs alignés sur la référence.
+- 02.12.2026 — Référence produit de Sam : EnCave devient le gestionnaire de réservations (D-036) ; 15 écrans de la livraison 1 validés (D-037).
 - 02.12.2026 — Maquette du parcours vigneron « fiches et newsletters » (D-033, D-034), abandonnée le soir même (D-036).
 - 02.12.2026 — Skills tiers (D-031, 8 retirés depuis par D-038) et première étude de marché de Sam (D-027 à D-030, remplacée par la référence produit).
 - 30.11.2026 — Niveaux 3 et 4 : 343 caves recensées (`caves/registre.csv`), carte segmentée, 8 fiches de caves ; guide d'entretien retiré depuis (D-038).

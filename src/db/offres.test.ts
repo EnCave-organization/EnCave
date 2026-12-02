@@ -11,6 +11,7 @@ import {
   enregistrerOffre,
   listerOffres,
   lireOffre,
+  proposerTraduction,
   publierOffre,
   restaurerOffre,
   trouverCave,
@@ -18,6 +19,7 @@ import {
 } from "./offres";
 import { semer } from "./seed";
 import { schemaSaisieOffre, type SaisieOffre } from "@/domaine/offres/saisie";
+import { TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
 
 let b: Base;
 let fermer: () => Promise<void>;
@@ -166,6 +168,61 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
     await expect(
       avecCave(caveA.id, (tx) => tx.execute(sql`insert into offres (cave_id, type, mode_prix, personnes_min, personnes_max, langues_parlees, langues_publiees, confirmation, delai_min_heures, annulation_gratuite_heures) values (${caveA.id}, 'concert', 'gratuit', 1, 1, '{fr}', '{fr}', 'immediate', 0, 0)`), b),
     ).rejects.toThrow();
+  });
+});
+
+describe("E1.7 — l'IA propose l'allemand et l'anglais", () => {
+  const fauxTraducteur: Traducteur = async (t, vers) => ({ titre: `[${vers}] ${t.titre}`, description: `[${vers}] ${t.description}` });
+  const enPanne: Traducteur = async () => {
+    throw new TraductionImpossible("L'IA n'a pas répondu à temps.");
+  };
+
+  it("la proposition arrive « à relire » et ne permet pas de publier avant relecture", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await proposerTraduction(caveA.id, id, "de", fauxTraducteur, b);
+    const o = (await lireOffre(caveA.id, id, b))!;
+    expect(o.textes.find((t) => t.langue === "de")).toEqual({
+      langue: "de", titre: "[de] Dégustation", description: "[de] Six vins.", etat: "a_relire",
+    });
+    const refus = await publierOffre(caveA, id, ["en"], b);
+    expect(refus.ok || refus.languesARelire).toEqual(["de"]);
+    const lignes = await avecCave(caveA.id, (tx) => tx.select().from(journal).where(sql`objet_id = ${id}`), b);
+    expect(lignes.map((l) => l.action)).toContain("traduction_proposee");
+  });
+
+  it("remplace la proposition précédente de la même langue, sans toucher aux autres", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await proposerTraduction(caveA.id, id, "en", fauxTraducteur, b);
+    await enregistrerOffre(caveA.id, id, saisie({ titre: "Visite", traductions: [
+      { langue: "en", titre: "[en] Dégustation", description: "[en] Six vins.", etat: "relu" },
+    ] }), b);
+    await proposerTraduction(caveA.id, id, "en", fauxTraducteur, b);
+    const o = (await lireOffre(caveA.id, id, b))!;
+    expect(o.textes.filter((t) => t.langue === "en")).toEqual([
+      { langue: "en", titre: "[en] Visite", description: "[en] Six vins.", etat: "a_relire" },
+    ]);
+    expect(o.textes.find((t) => t.langue === "fr")?.titre).toBe("Visite");
+  });
+
+  it("si l'IA échoue, rien n'est écrit", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await expect(proposerTraduction(caveA.id, id, "de", enPanne, b)).rejects.toThrow(/à temps/);
+    expect((await lireOffre(caveA.id, id, b))!.textes.map((t) => t.langue)).toEqual(["fr"]);
+  });
+
+  it("sans titre français, pas d'appel à l'IA", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await avecCave(caveA.id, (tx) => tx.update(offreTextes).set({ titre: " " }).where(sql`offre_id = ${id}`), b);
+    let appels = 0;
+    const compte: Traducteur = async (t, v) => (appels++, fauxTraducteur(t, v));
+    await expect(proposerTraduction(caveA.id, id, "de", compte, b)).rejects.toBeInstanceOf(TraductionImpossible);
+    expect(appels).toBe(0);
+  });
+
+  it("A ne peut pas faire traduire une offre de B", async () => {
+    const idB = await creerOffre(caveB, saisie(), b);
+    await expect(proposerTraduction(caveA.id, idB, "de", fauxTraducteur, b)).rejects.toThrow(/n'existe pas/);
+    expect((await lireOffre(caveB.id, idB, b))!.textes).toHaveLength(1);
   });
 });
 
