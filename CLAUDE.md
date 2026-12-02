@@ -72,7 +72,7 @@ caves/                        fiches caves et registre.csv
 .claude/                      agents, rules, skills, settings
 .github/workflows/            relecture Claude des PR
 ```
-Le code du produit arrivera ici, avec ses tests et sa CI. Pile technique (D-040, détail dans `docs/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, Better Auth, Brevo pour les e-mails. Commandes de test, à créer avec le premier code : `pnpm test`, `pnpm test:e2e`, `pnpm lint`.
+Le code du produit arrivera ici, avec ses tests et sa CI. Pile technique (D-040, détail dans `docs/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, Better Auth, Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes de test, à créer avec le premier code : `pnpm test`, `pnpm test:e2e`, `pnpm lint`.
 
 Écris du markdown propre, lisible par un humain : Sam relit sur son téléphone (GitHub, Claude).
 
