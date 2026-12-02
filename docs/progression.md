@@ -14,6 +14,7 @@ maj: 2026-12-02
 
 - **Rang 1, livraison 1 (E1 à E4 : catalogue, calendrier, réservations, notifications).** Les maquettes sont validées par Sam : [15 écrans](https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi), source `docs/maquettes/livraison-1.html` (D-036, D-037).
 - **Design system de l'application posé le 2.12.2026 (D-043) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page sera dessinée à part, plus créative, plus tard.
+- **Maquette cliquable de tout le rang 1 (E1 à E8) le 2.12.2026 (D-048) :** [l'application complète](https://claude.ai/artifact/AXNkftJ8rN4wihHeTCLNcX), côté cave et côté visiteur, données fictives. Source : `docs/maquettes/app/`. Sam ne l'a pas encore relue.
 - **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
 - **Socle du code posé le 2.12.2026 (D-045) :** Next.js 16 à la racine, une page « EnCave », tests (Vitest, Playwright), CI GitHub Actions, `vercel.json`. En ligne sur https://encave-ashen.vercel.app (projet Vercel `encave`, créé par Sam le 2.12.2026). Base Neon branchée à Francfort, sans table (D-046). Tout ce qui tourne : [[infrastructure]] (`docs/infrastructure.md`).
 - **Prochaine étape :** traduire les critères d'acceptation de E1 à E4 en tests, puis développer (méthode de la référence, section 12).
@@ -61,6 +62,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 02.12.2026 — Maquette complète de l'application (thread « Construire la maquette complète de l'application »)
+- Maquette cliquable de E1 à E8 en haute fidélité (D-048) : 9 écrans côté cave, 4 côté visiteur, une page « Tous les écrans » qui relie chaque fonctionnalité de la référence à son écran.
+- Une seule application pour l'ordinateur et le téléphone ; clair et sombre ; français, allemand et anglais côté visiteur.
+- Testée par script : 65 écrans et environ 730 clics sans erreur, à 1280 et 390 px.
 
 ### 02.12.2026 — Bascule vers le repo de l'organisation (thread « Basculer vers le repo de l'organisation »)
 - Repo transféré par Sam vers `EnCave-organization/EnCave` (D-047). Ancien nom remplacé dans CLAUDE.md, les règles et la doc.
