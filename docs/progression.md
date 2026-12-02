@@ -15,6 +15,7 @@ maj: 2026-12-02
 **Niveau 4 — Le premier agent : préparé le 30.11.2026, replanifié le 2.12.2026 (voir ci-dessous), en cours côté agents.** Plan en 4 étapes dans [[niveau-4]] (`docs/niveau-4.md`) : entretiens, essai à la main de deux semaines, agent v0, usage chaque semaine. Guide d'entretien, proposition de 4 caves et brouillons de contact prêts dans `docs/entretiens/`. ~~Prochaine étape : Sam choisit et contacte les caves.~~ En pause (D-029).
 **2.12.2026 — Niveau 4 revu après l'étude de marché de Sam** ([[etude-marche-2026-12]]) : cible de départ chiffrée (D-027), MVP « fiches et newsletters FR/DE validées d'un pouce » (D-028), roadmap à portes chiffrées sans entretien de découverte (D-029). Le niveau 4 ne dépend plus d'un contact (plan dans [[niveau-4]]). Les entretiens sont en pause.
 **2.12.2026, recadrage de Sam (D-030) :** aucun audit envoyé. Le niveau 4 est le premier agent (fiches FR/DE de 10 caves réelles, sans contact) ; juste après, le niveau 5 construit le produit.
+**2.12.2026 — Maquette du produit (D-032) :** le parcours du vigneron est maquetté et cliquable sur téléphone ([maquette](https://claude.ai/artifact/6YrP5NLWiiQAJbmTbW1o1S), source `docs/maquettes/parcours-vigneron.html`). C'est la spec visuelle du niveau 5.
 
 ## Prochaines actions
 **Sam (étapes précises dans la conversation de cadrage)**
@@ -24,7 +25,8 @@ maj: 2026-12-02
 **Agents (dans le Project)**
 - [ ] **Niveau 4, étape 1 :** choisir 10 caves de la cible (site avec fiches de vins, sans allemand) depuis `caves/registre.csv` ; avis via l'agent `treg` (environ 0,02 $).
 - [ ] **Niveau 4, étape 2 :** créer le repo produit (D-018), puis l'agent fiches FR/DE avec le studio, lancé sur les 10 caves.
-- [ ] **Niveau 5 :** le produit (D-028, D-030) : vocal ou photo, fiches, newsletter, validation d'un pouce, publication.
+- [ ] **Niveau 5 :** le produit (D-028, D-030), construit d'après la maquette (D-032) : vocal ou photo, fiches, newsletter, validation d'un pouce, publication.
+- [x] Maquette cliquable du parcours vigneron (D-032), 2.12.2026.
 - [x] Premier thread : tester `/fiche-cave` sur la Cave Gilliard (Sion), ouvrir la PR, merger. → [[maison-gilliard-sion]]
 - [x] Tester `/decision` (D-017) et `/fin-de-session` dans un thread.
 - [x] **Test de fin de niveau :** agent à contexte vierge → « Où on en est ? » → réponse juste sans rien réexpliquer (30.11.2026).
@@ -40,6 +42,7 @@ maj: 2026-12-02
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Relire la maquette** sur ton téléphone ([lien](https://claude.ai/artifact/6YrP5NLWiiQAJbmTbW1o1S)) : le parcours te semble-t-il juste pour un vigneron ? Pas bloquant.
 - **Vérifier ton contrat de travail** (autorisation d'activité accessoire) avant de facturer quoi que ce soit. Pas urgent avant le niveau 7, mais c'est le seul point qui peut tout bloquer, donc le plus tôt est le mieux.
 - **Plus tard, niveau 4 :** relire les fiches FR/DE des 10 caves (sans contacter personne).
 - **Plus tard, niveau 6 :** inviter 5 caves à essayer le produit (action en ton nom).
@@ -63,6 +66,11 @@ maj: 2026-12-02
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 02.12.2026 — Maquette du parcours vigneron (thread « Maquetter le produit côté vigneron »)
+- Maquette cliquable pour téléphone publiée : vocal ou photo, fiche FR/DE, pouce, correction, refus, publication, newsletter de décembre, envoi programmé. Cave fictive à Chamoson (D-032).
+- Premiers usages des skills tiers : `apple-design` (barre translucide, retour au toucher, bulles qui naissent de leur côté, 3 s pour annuler, réglages d'accessibilité) et `humanizer` sur les textes.
+- Testée de bout en bout dans un navigateur à 390 px : aucune erreur, pas de défilement horizontal.
 
 ### 02.12.2026 — Skills tiers installés (thread « Installer les skills de construction »)
 - 11 skills tiers copiés dans `.claude/skills/` : `grill-me`, `grilling`, `apple-design`, `humanizer`, et 7 skills marketing (`product-marketing`, `copywriting`, `copy-editing`, `emails`, `content-strategy`, `pricing`, `launch`). Sources, commits et licences : `docs/skills-tiers/` (D-031).
@@ -94,18 +102,6 @@ maj: 2026-12-02
 - 4 fiches (Taramarcaz, Jean Maret, La Cigale à Fully, Cave des Ponts à Riddes) avec note Google via Treg : 0,008 $.
 - Bloque : Linear, les outils de tickets manquent toujours dans les threads (3e constat).
 
-### 30.11.2026 — Niveau 2, le studio de dev (thread « Lancer le niveau 2 : studio de dev », nuit en autonomie)
-- Studio livré : agents `planificateur`, `codeur`, `verificateur` (`.claude/agents/`), hooks « tests d'abord » testés (`.claude/hooks/`), skill `/studio`, mode d'emploi `docs/studio.md` (D-020).
-- Appris : dans les threads cloud, les hooks de `.claude/settings.json` ne se chargent pas. Le codeur est donc lancé par `scripts/studio.py` avec les hooks passés explicitement ; essai réel : le hook refuse un script sans test (D-021). Filet en CI : chaque script doit avoir son test.
-- Cas 1 (spec 001) : l'index `caves/README.md` se génère depuis les fiches, export `caves/caves.csv` pour le niveau 3 (D-022). Le vérificateur a bloqué une fois (décisions manquantes), corrigé, PR #4 mergée.
-- Cas 2 (spec 002) : journal `docs/depenses.md` et contrôle en CI du seuil de 10 $ par tâche ; agent `treg` qui chiffre, plafonne et note chaque appel (D-023).
-- Repère : solde Treg prépayé de 0,69 $ le 30.11.2026, soit environ 200 fiches caves à 0,003 $.
-
-### 30.11.2026 — Fin du niveau 1 (thread « Terminer le niveau 1 : Cave Gilliard »)
-- Fiche [[maison-gilliard-sion]] : grande structure (64 à 75 ha, webshop, œnotourisme packagé), hors cible prioritaire, gardée comme cave étalon.
-- `/fiche-cave`, `/decision` (D-017) et `/fin-de-session` testés en conditions réelles.
-- Test de fin de niveau : un agent sans contexte, à qui on demande seulement « Où on en est ? », lit `progression.md` et donne une réponse juste (fait, reste à faire, rien à trancher, niveau suivant). Niveau 1 validé.
-- Appris : la recherche web gratuite ne trouve pas les avis Google ; il faudra une source dédiée (Treg) pour les fiches suivantes.
-- Bloque : les outils de tickets Linear n'étaient pas disponibles dans ce thread.
-
+- 30.11.2026 — Niveau 2 : studio de dev livré (planificateur, codeur, vérificateur, hooks « tests d'abord » lancés par `scripts/studio.py`), specs 001 et 002 mergées (D-020 à D-023).
+- 30.11.2026 — Fin du niveau 1 : fiche Gilliard (cave étalon), `/fiche-cave`, `/decision`, `/fin-de-session` testés, test de fin réussi.
 - 30.11.2026 — Cadrage hors Claude Code : projet repris de zéro, vision, garde-fous et roadmap (D-001 à D-015), recherche marché, socle poussé sur GitHub.
