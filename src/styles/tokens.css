@@ -1,0 +1,68 @@
+/* Copie de docs/maquettes/app/tokens.css, généré depuis docs/design-system/project/tokens.json (D-043). Ne pas modifier à la main : regénérer depuis le design system. */
+:root{color-scheme:light dark;
+--surface:light-dark(#ffffff,#1a1716);
+--surface-side:light-dark(#f6f2ee,#131110);
+--surface-hover:light-dark(#faf7f3,#221e1c);
+--surface-muted:light-dark(#f1ede8,#292523);
+--ink:light-dark(#1c1917,#f2eee9);
+--ink-2:light-dark(#5f5750,#b9b1a9);
+--ink-3:light-dark(#6f665f,#958d85);
+--line:light-dark(#ebe5de,#2c2825);
+--line-strong:light-dark(#d8d0c7,#453f3a);
+--line-control:light-dark(#948a80,#7d746c);
+--brand:light-dark(#8a1c2c,#a8283c);
+--brand-press:light-dark(#74141f,#bd3349);
+--on-brand:light-dark(#ffffff,#ffffff);
+--brand-text:light-dark(#8a1c2c,#f0a0ab);
+--brand-tint:light-dark(#f8ecee,#33191d);
+--brand-line:light-dark(#e7c3c9,#5a2a31);
+--attention-tint:light-dark(#fcf5e1,#2a2413);
+--attention-line:light-dark(#ecdcab,#57491f);
+--attention-ink:light-dark(#5f4500,#f0d68a);
+--attention-mark:light-dark(#b0811a,#e0b84f);
+--ok-tint:light-dark(#e3f0e0,#1c2e1f);
+--ok-ink:light-dark(#22492a,#a5d6ad);
+--ok-mark:light-dark(#3d8a4c,#6cc47d);
+--warn-tint:light-dark(#fbe6da,#3a2016);
+--warn-ink:light-dark(#7a2a12,#f3b294);
+--danger:light-dark(#b3261e,#c2362d);
+--on-danger:light-dark(#ffffff,#ffffff);
+--danger-text:light-dark(#b3261e,#ffb4ab);
+--info-tint:light-dark(#dbe7f0,#172a36);
+--info-ink:light-dark(#1d465f,#a9cfe6);
+--ai-tint:light-dark(#efe7f5,#2a1f33);
+--ai-ink:light-dark(#4b2a63,#d5bdea);
+--scrim:light-dark(rgba(28,25,23,0.32),rgba(0,0,0,0.55));
+--shadow-raised:0 1px 2px rgba(28,25,23,0.16);
+--shadow-overlay:0 12px 32px -8px rgba(28,25,23,0.2), 0 2px 6px -2px rgba(28,25,23,0.14);
+--space-1:4px;
+--space-2:8px;
+--space-3:12px;
+--space-4:16px;
+--space-6:24px;
+--space-8:32px;
+--space-10:40px;
+--radius-sm:6px;
+--radius-md:10px;
+--radius-lg:14px;
+--radius-xl:20px;
+--radius-pill:999px;
+--control-sm:32px;
+--control-md:40px;
+--touch-min:44px;
+--sidebar:236px;
+--content-max:1120px;
+--phone-max:899px;
+--font-display:Archivo, "Arial Narrow", system-ui, sans-serif;
+--font-ui:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--shadow-raised:0 1px 2px rgba(0,0,0,0.6);--shadow-overlay:0 12px 32px -8px rgba(0,0,0,0.7), 0 2px 6px -2px rgba(0,0,0,0.5);}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--shadow-raised:0 1px 2px rgba(0,0,0,0.6);--shadow-overlay:0 12px 32px -8px rgba(0,0,0,0.7), 0 2px 6px -2px rgba(0,0,0,0.5);}}
+.title-page{font-family:var(--font-display);font-size:30px;line-height:32px;font-weight:800;letter-spacing:-0.02em}
+.title-panel{font-family:var(--font-display);font-size:20px;line-height:24px;font-weight:800;letter-spacing:-0.02em}
+.item{font-family:var(--font-ui);font-size:15px;line-height:20px;font-weight:600;}
+.body{font-family:var(--font-ui);font-size:14px;line-height:20px;font-weight:400;}
+.strong{font-family:var(--font-ui);font-size:14px;line-height:20px;font-weight:600;}
+.small{font-family:var(--font-ui);font-size:13px;line-height:18px;font-weight:400;}
+.caption{font-family:var(--font-ui);font-size:12px;line-height:16px;font-weight:600;}

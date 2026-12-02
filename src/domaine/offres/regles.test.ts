@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   annulationGratuite,
+  appliquerTraductions,
+  languesARelire,
   appliquerTexteFrancais,
   copieDeOffre,
   estReservable,
@@ -13,7 +15,7 @@ import {
   type Offre,
   type ReglagesNouvelleOffre,
 } from "./regles";
-import { libelleAnnulation, libelleDelai, libelleDuree, libellePrix, formaterChf } from "./format";
+import { formaterDate, libelleAnnulation, libelleDelai, libelleDuree, libellePrix, formaterChf } from "./format";
 import { erreursParChamp, lireMontant, schemaSaisieOffre, type SaisieOffre } from "./saisie";
 
 const reglages: ReglagesNouvelleOffre = {
@@ -226,6 +228,8 @@ describe("E1.3 et E1.4 — saisie de la fiche", () => {
 describe("Affichage", () => {
   it("prix, durée, délai, annulation", () => {
     expect(formaterChf(2500)).toBe("25 CHF");
+    // Minuit et demi à Zurich, encore la veille en temps universel.
+    expect(formaterDate(new Date("2026-10-14T22:30:00Z"))).toBe("15.10.2026");
     expect(formaterChf(2550)).toBe("25.50 CHF");
     expect(libellePrix({ modePrix: "par_personne", prixCentimes: 2500 })).toEqual(["25 CHF", "par personne"]);
     expect(libellePrix({ modePrix: "sur_devis", prixCentimes: null })[0]).toBe("Sur devis");
@@ -235,5 +239,28 @@ describe("Affichage", () => {
     expect(libelleDelai(2)).toBe("2 heures");
     expect(libelleAnnulation(168)).toBe("7 jours avant");
     expect(libelleAnnulation(0)).toBe("La dernière minute");
+  });
+});
+
+describe("E1.7 — traductions saisies par la cave", () => {
+  const avant = [
+    { langue: "fr" as const, titre: "Dégustation", description: "Six vins.", etat: "relu" as const },
+    { langue: "de" as const, titre: "Degustation", description: "Sechs Weine.", etat: "relu" as const },
+  ];
+  it("traduction non touchée, français changé : repasse à relire", () => {
+    const fr = appliquerTexteFrancais(avant, "Dégustation des cépages", "Six vins.");
+    const r = appliquerTraductions(avant, fr, [{ langue: "de", titre: "Degustation", description: "Sechs Weine.", etat: "relu" }]);
+    expect(r.find((t) => t.langue === "de")?.etat).toBe("a_relire");
+  });
+  it("traduction écrite par la cave : prise telle quelle ; vidée : retirée", () => {
+    const fr = appliquerTexteFrancais(avant, "Dégustation", "Six vins.");
+    const r = appliquerTraductions(avant, fr, [
+      { langue: "en", titre: "Tasting", description: "Six wines.", etat: "relu" },
+      { langue: "de", titre: "", description: "", etat: "relu" },
+    ]);
+    expect(r.map((t) => t.langue)).toEqual(["fr", "en"]);
+  });
+  it("les langues à relire de l'offre", () => {
+    expect(languesARelire({ textes: avant, languesPubliees: ["fr", "de", "en"] })).toEqual(["en"]);
   });
 });

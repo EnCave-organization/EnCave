@@ -1,0 +1,118 @@
+"use server";
+/**
+ * Les actions de la cave sur ses offres (E1.1 à E1.10).
+ * TODO connexion : vérifier ici que la personne connectée appartient à la cave (Better Auth, fil à part).
+ */
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { LANGUES, LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
+import { erreursParChamp, schemaSaisieOffre } from "@/domaine/offres/saisie";
+import {
+  archiverOffre,
+  creerOffre,
+  dupliquerOffre,
+  enregistrerOffre,
+  publierOffre,
+  restaurerOffre,
+  trouverCave,
+} from "@/db/offres";
+
+export type EtatFiche = {
+  erreurs?: Record<string, string>;
+  message?: string;
+  /** Langues encore à relire quand la cave a demandé de publier. */
+  languesARelire?: Langue[];
+};
+
+async function cave(slug: string) {
+  const c = await trouverCave(slug);
+  if (!c) throw new Error("Cave introuvable.");
+  return c;
+}
+
+const chemin = (slug: string, offreId?: string) => `/cave/${slug}/offres${offreId ? `/${offreId}` : ""}`;
+
+/** FormData de la fiche → objet à valider. */
+function lireFormulaire(fd: FormData) {
+  const texte = (cle: string) => String(fd.get(cle) ?? "");
+  const noms = fd.getAll("optionNom").map(String);
+  const prix = fd.getAll("optionPrix").map(String);
+  return {
+    type: texte("type"),
+    titre: texte("titre"),
+    description: texte("description"),
+    modePrix: texte("modePrix"),
+    prix: texte("prix"),
+    prixEnfant: texte("prixEnfant"),
+    duree: texte("duree"),
+    personnesMin: texte("personnesMin"),
+    personnesMax: texte("personnesMax"),
+    languesParlees: fd.getAll("languesParlees").map(String),
+    confirmation: texte("confirmation"),
+    delaiMinHeures: texte("delaiMinHeures"),
+    annulationGratuiteHeures: texte("annulationGratuiteHeures"),
+    lieu: texte("lieu"),
+    infosPratiques: texte("infosPratiques"),
+    options: noms.map((nom, i) => ({ nom, prix: prix[i] ?? "" })).filter((o) => o.nom.trim() || o.prix.trim()),
+    traductions: LANGUES.filter((l) => l !== LANGUE_DE_SAISIE && fd.has(`titre_${l}`)).map((langue) => ({
+      langue,
+      titre: texte(`titre_${langue}`),
+      description: texte(`description_${langue}`),
+      etat: texte(`etat_${langue}`),
+    })),
+  };
+}
+
+/** Enregistrer la fiche ; avec `intention=publier`, publier ensuite. */
+export async function enregistrerFiche(
+  slug: string,
+  offreId: string | null,
+  _avant: EtatFiche,
+  fd: FormData,
+): Promise<EtatFiche> {
+  const c = await cave(slug);
+  const lu = schemaSaisieOffre.safeParse(lireFormulaire(fd));
+  if (!lu.success) {
+    return { erreurs: erreursParChamp(lu.error), message: "Certains champs sont à corriger." };
+  }
+  const id = offreId ?? (await creerOffre(c, lu.data));
+  if (offreId) await enregistrerOffre(c.id, offreId, lu.data);
+
+  const intention = String(fd.get("intention") ?? "enregistrer");
+  if (intention.startsWith("publier")) {
+    const sans = intention === "publier-sans" ? fd.getAll("sansLangue").map(String) as Langue[] : [];
+    const verdict = await publierOffre(c, id, sans);
+    revalidatePath(chemin(slug));
+    if (!verdict.ok) {
+      if (!offreId) redirect(`${chemin(slug, id)}?a=relire`);
+      return {
+        message: verdict.raisons.join(" "),
+        languesARelire: verdict.languesARelire,
+      };
+    }
+    redirect(`${chemin(slug, id)}?fait=publiee`);
+  }
+  revalidatePath(chemin(slug));
+  redirect(`${chemin(slug, id)}?fait=enregistree`);
+}
+
+export async function dupliquer(slug: string, offreId: string) {
+  const c = await cave(slug);
+  const copie = await dupliquerOffre(c.id, offreId);
+  revalidatePath(chemin(slug));
+  redirect(`${chemin(slug, copie)}?fait=copiee`);
+}
+
+export async function archiver(slug: string, offreId: string) {
+  const c = await cave(slug);
+  await archiverOffre(c.id, offreId);
+  revalidatePath(chemin(slug));
+  redirect(`${chemin(slug)}?fait=archivee&offre=${offreId}`);
+}
+
+export async function restaurer(slug: string, offreId: string) {
+  const c = await cave(slug);
+  await restaurerOffre(c.id, offreId);
+  revalidatePath(chemin(slug));
+  redirect(`${chemin(slug)}?fait=restauree&offre=${offreId}`);
+}

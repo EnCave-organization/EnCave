@@ -9,6 +9,7 @@ import { caves, journal, offreOptions, offreTextes, offres } from "./schema";
 import type { Langue } from "@/domaine/offres/choix";
 import {
   appliquerTexteFrancais,
+  appliquerTraductions,
   copieDeOffre,
   nouvelleOffre,
   retirerLangues,
@@ -136,7 +137,7 @@ function appliquerSaisie(o: Offre, s: OffreSaisie): Offre {
     annulationGratuiteHeures: s.annulationGratuiteHeures,
     lieu: s.lieu,
     infosPratiques: s.infosPratiques,
-    textes: appliquerTexteFrancais(o.textes, s.titre, s.description),
+    textes: appliquerTraductions(o.textes, appliquerTexteFrancais(o.textes, s.titre, s.description), s.traductions),
     options: s.options,
   };
 }
@@ -196,23 +197,25 @@ export function enregistrerOffre(caveId: string, offreId: string, s: OffreSaisie
 }
 
 /**
- * Publier. Avec `sansLangues`, la cave retire explicitement ces langues
- * (critère d'acceptation E1). Rien n'est écrit si la publication est refusée.
+ * Publier. Les langues publiées repartent des langues de la cave ; avec `sansLangues`,
+ * la cave en retire explicitement (critère d'acceptation E1). Rien n'est écrit si
+ * la publication est refusée.
  */
 export function publierOffre(
-  caveId: string,
+  cave: Pick<Cave, "id" | "langues">,
   offreId: string,
   sansLangues: Langue[] = [],
   b?: Base,
 ): Promise<VerdictPublication> {
   return avecCave(
-    caveId,
+    cave.id,
     async (tx) => {
-      const o = retirerLangues(await charger(tx, offreId), sansLangues);
+      const enBase = await charger(tx, offreId);
+      const o = retirerLangues({ ...enBase, languesPubliees: [...cave.langues] }, sansLangues);
       const verdict = verifierPublication(o);
       if (!verdict.ok) return verdict;
-      await remplacer(tx, caveId, offreId, { ...o, statut: "publiee" });
-      await noter(tx, caveId, offreId, "publiee", { langues: o.languesPubliees });
+      await remplacer(tx, cave.id, offreId, { ...o, statut: "publiee" });
+      await noter(tx, cave.id, offreId, "publiee", { langues: o.languesPubliees });
       return verdict;
     },
     b,

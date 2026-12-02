@@ -99,19 +99,41 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
 
   it("publier : refusé tant que l'allemand et l'anglais manquent ; accepté en les retirant explicitement", async () => {
     const id = await creerOffre(caveA, saisie(), b);
-    const refus = await publierOffre(caveA.id, id, [], b);
+    const refus = await publierOffre(caveA, id, [], b);
     expect(refus.ok).toBe(false);
     expect((await lireOffre(caveA.id, id, b))?.statut).toBe("brouillon");
-    const ok = await publierOffre(caveA.id, id, ["de", "en"], b);
+    const ok = await publierOffre(caveA, id, ["de", "en"], b);
     expect(ok.ok).toBe(true);
     const o = await lireOffre(caveA.id, id, b);
     expect(o?.statut).toBe("publiee");
     expect(o?.languesPubliees).toEqual(["fr"]);
   });
 
+  it("E1.7 : une traduction écrite par la cave permet de publier dans cette langue", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await enregistrerOffre(caveA.id, id, saisie({ traductions: [
+      { langue: "de", titre: "Degustation", description: "Sechs Weine.", etat: "relu" },
+      { langue: "en", titre: "Tasting", description: "", etat: "a_relire" },
+    ] }), b);
+    const refus = await publierOffre(caveA, id, [], b);
+    expect(refus.ok || refus.languesARelire).toEqual(["en"]);
+    expect((await publierOffre(caveA, id, ["en"], b)).ok).toBe(true);
+    expect((await lireOffre(caveA.id, id, b))?.languesPubliees).toEqual(["fr", "de"]);
+  });
+
+  it("republier repart des langues de la cave : une langue retirée puis traduite revient", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await publierOffre(caveA, id, ["de", "en"], b);
+    await enregistrerOffre(caveA.id, id, saisie({ traductions: [
+      { langue: "de", titre: "Degustation", description: "", etat: "relu" },
+    ] }), b);
+    await publierOffre(caveA, id, ["en"], b);
+    expect((await lireOffre(caveA.id, id, b))?.languesPubliees).toEqual(["fr", "de"]);
+  });
+
   it("dupliquer : un brouillon « (copie) », l'original intact", async () => {
     const id = await creerOffre(caveA, saisie(), b);
-    await publierOffre(caveA.id, id, ["de", "en"], b);
+    await publierOffre(caveA, id, ["de", "en"], b);
     const copie = await dupliquerOffre(caveA.id, id, b);
     const c = (await lireOffre(caveA.id, copie, b))!;
     expect(c.statut).toBe("brouillon");
@@ -122,7 +144,7 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
 
   it("archiver : la ligne existe toujours ; remettre en service : retrouve son statut", async () => {
     const id = await creerOffre(caveA, saisie(), b);
-    await publierOffre(caveA.id, id, ["de", "en"], b);
+    await publierOffre(caveA, id, ["de", "en"], b);
     await archiverOffre(caveA.id, id, b);
     const archivee = (await lireOffre(caveA.id, id, b))!;
     expect(archivee.archiveeLe).not.toBeNull();
@@ -159,7 +181,7 @@ describe("Cloisonnement entre caves", () => {
   it("A ne peut ni modifier, ni publier, ni dupliquer, ni archiver une offre de B", async () => {
     const idB = await creerOffre(caveB, saisie({ titre: "Intacte" }), b);
     await expect(enregistrerOffre(caveA.id, idB, saisie({ titre: "Volée" }), b)).rejects.toThrow(/n'existe pas/);
-    await expect(publierOffre(caveA.id, idB, ["de", "en"], b)).rejects.toThrow(/n'existe pas/);
+    await expect(publierOffre(caveA, idB, ["de", "en"], b)).rejects.toThrow(/n'existe pas/);
     await expect(dupliquerOffre(caveA.id, idB, b)).rejects.toThrow(/n'existe pas/);
     await expect(archiverOffre(caveA.id, idB, b)).rejects.toThrow(/n'existe pas/);
     const o = (await lireOffre(caveB.id, idB, b))!;

@@ -211,3 +211,42 @@ export function annulationGratuite(
   const limite = debut.getTime() - offre.annulationGratuiteHeures * 3_600_000;
   return maintenant.getTime() <= limite;
 }
+
+export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte };
+
+/**
+ * E1.7 — Applique les traductions saisies dans la fiche.
+ * - `avant` : les textes en base ; `apresFrancais` : les mêmes après `appliquerTexteFrancais`.
+ * - Une traduction que la cave n'a pas touchée garde l'état calculé (elle peut être
+ *   repassée « à relire » parce que le français a changé).
+ * - Une traduction modifiée prend ce que la cave a saisi.
+ * - Une traduction vidée est retirée.
+ */
+export function appliquerTraductions(
+  avant: TexteOffre[],
+  apresFrancais: TexteOffre[],
+  traductions: TraductionSaisie[],
+): TexteOffre[] {
+  let textes = [...apresFrancais];
+  for (const t of traductions) {
+    if (t.langue === LANGUE_DE_SAISIE) continue;
+    const ancien = avant.find((x) => x.langue === t.langue);
+    const inchange =
+      ancien && ancien.titre === t.titre && ancien.description === t.description && ancien.etat === t.etat;
+    if (inchange) continue;
+    textes = textes.filter((x) => x.langue !== t.langue);
+    if (t.titre.trim() || t.description.trim()) {
+      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat: t.etat });
+    }
+  }
+  return textes;
+}
+
+/** Les langues de la cave qui ne sont pas prêtes pour le visiteur (pour les étiquettes « DE ? »). */
+export function languesARelire(offre: Pick<Offre, "textes" | "languesPubliees">): Langue[] {
+  return offre.languesPubliees.filter((l) => {
+    if (l === LANGUE_DE_SAISIE) return false;
+    const t = texteDans(offre, l);
+    return !t || t.etat !== "relu";
+  });
+}

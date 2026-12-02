@@ -6,6 +6,16 @@
 import { LIBELLES_MODE_PRIX, type ModePrix } from "./choix";
 import type { Offre } from "./regles";
 
+/** Heure suisse partout (design system, voix ; docs/architecture.md, tâches planifiées). */
+export const FUSEAU = "Europe/Zurich";
+/** Dates de l'interface de la cave, en français de Suisse. */
+export const LOCALE_INTERFACE = "fr-CH";
+
+/** « 15.10.2026 », en heure suisse. */
+export function formaterDate(date: Date): string {
+  return date.toLocaleDateString(LOCALE_INTERFACE, { timeZone: FUSEAU });
+}
+
 const CHF = new Intl.NumberFormat("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** 2500 → « 25 CHF » ; 2550 → « 25.50 CHF ». */
