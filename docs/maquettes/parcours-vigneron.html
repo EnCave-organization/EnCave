@@ -87,7 +87,7 @@ mark{background:#f6e7a6;border-radius:3px;padding:0 2px}
       <p class="lead">Maquette cliquable du MVP (D-028). Lucien envoie un vocal ou une photo d'étiquette, reçoit sa fiche en français et en allemand, valide d'un pouce, puis fait de même pour la newsletter du mois. Touchez les boutons en bas du téléphone.</p>
     </div>
     <ol class="steps" id="steps">
-      <li data-s="0"><span class="n">0</span><div><b>Mise en place, une seule fois</b>Faite par EnCave : import des vins et des clients (boutique en ligne, fichier Excel), formulaire d'inscription sur le site, outil d'envoi fourni par EnCave. Le vigneron n'a rien à installer.</div></li>
+      <li data-s="0"><span class="n">0</span><div><b>Mise en place, une seule fois</b>Faite par EnCave, en se branchant sur l'existant : clients tirés de la boutique en ligne, des mails et d'un fichier Excel, site WordPress, Wix ou Shopify. Outil d'envoi fourni seulement si la cave n'en a pas.</div></li>
       <li data-s="1"><span class="n">1</span><div><b>Vocal ou photo d'étiquette</b>Sur la messagerie qu'il utilise déjà, sans application à installer.</div></li>
       <li data-s="2"><span class="n">2</span><div><b>Fiche FR et DE</b>Rédigée dans le ton de la cave, avec les mots du vigneron.</div></li>
       <li data-s="3"><span class="n">3</span><div><b>Un pouce pour décider</b>Valider, corriger d'un vocal ou refuser. Trois secondes pour annuler après le pouce, et rien ne part sans son accord.</div></li>
@@ -205,7 +205,7 @@ async function viaPhoto(r){
 async function start(){
  const r=++run;chat.innerHTML='';clock=[7,41];steps(0);
  day('Lundi 16 novembre');
- if(!await say('<b>Ta cave est prête.</b><div class="ok"><div>'+I.check+'14 vins repris de ton site</div><div>'+I.check+'412 contacts : 187 clients de ta boutique en ligne, 225 de ton fichier Excel</div><div>'+I.check+'Formulaire d\'inscription ajouté à ton site</div><div>'+I.check+'Ton style appris sur tes anciens textes</div></div>Les contacts restent chez nous, en Suisse. Chacun peut se désinscrire en un clic. Tu n\'as rien à installer : tout passe par ici.','',r))return;
+ if(!await say('<b>Ta cave est prête.</b><div class="ok"><div>'+I.check+'14 vins repris de ton site</div><div>'+I.check+'412 contacts : 187 de ta boutique en ligne, 141 trouvés dans tes mails, 84 de ton fichier Excel</div><div>'+I.check+'Formulaire d\'inscription ajouté à ton site</div><div>'+I.check+'Branché sur ton site WordPress : les fiches s\'y publient directement</div><div>'+I.check+'Ton style appris sur tes anciens textes</div></div>Les contacts restent chez nous, en Suisse. Chacun peut se désinscrire en un clic. Tu n\'as rien à installer : tout passe par ici.','',r))return;
  await sleep(700);if(r!==run)return;
  day('Mardi 24 novembre');
  steps(1);clock=[7,41];
