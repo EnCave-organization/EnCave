@@ -64,10 +64,12 @@ docs/ecosysteme.md            le monde d'une cave : clients, canaux, outils, por
 docs/carte-caves.md           carte des 343 caves (instantané du 30.11.2026)
 docs/etude-marche-2026-12.md  première étude de Sam (chiffres encore utiles)
 docs/depenses.md              journal des dépenses (Treg…)
+docs/relecture-pr.md          relecture des PR par Claude sur GitHub
 docs/instructions-projet.md   instructions du Claude Project
 docs/skills-tiers/            sources et licences des skills tiers
 caves/                        fiches caves et registre.csv
 .claude/                      agents, rules, skills, settings
+.github/workflows/            relecture Claude des PR
 ```
 Le code du produit arrivera ici avec sa pile technique, choisie au premier thread de développement et notée au registre. Il viendra avec ses tests et sa CI.
 
@@ -77,7 +79,7 @@ Le code du produit arrivera ici avec sa pile technique, choisie au premier threa
 - **Claude Project « EnCave »** : le poste de pilotage. Sam parle à la conversation centrale ; chaque tâche part dans un thread cloud (une branche, une PR). Instructions : `docs/instructions-projet.md`. Les threads cloud chargent ce CLAUDE.md, `.claude/skills`, `.claude/agents` et `.claude/rules`, mais pas `.mcp.json` : les outils externes passent par les connecteurs du compte Claude.
 - **Recherche web** : WebSearch / WebFetch, et Treg via l'agent `treg` (au-delà de 10 $ cumulés sur une tâche, demande à Sam).
 - **Playwright** : déjà installé dans les threads cloud, pour tester les maquettes et l'interface.
-- **GitHub** : repo privé `Samoulou/EnCave`, seule source de vérité. Un thread = une branche = une PR (titre en français, résumé en 3 lignes). Tu merges quand le travail respecte les règles, que les tests passent et que le `verificateur` a dit OK. Jamais de force-push sur `main`. Les repos V3 (`encave-app`, `encave-assistant`) sont des archives : n'y touche pas.
+- **GitHub** : repo privé `Samoulou/EnCave`, seule source de vérité. Un thread = une branche = une PR (titre en français, résumé en 3 lignes). Tu merges quand le travail respecte les règles, que les tests passent et que le `verificateur` a dit OK ; son verdict est posté sur la PR (`.claude/rules/git.md`). Claude relit aussi les PR sur GitHub (`docs/relecture-pr.md`). Jamais de force-push sur `main`. Les repos V3 (`encave-app`, `encave-assistant`) sont des archives : n'y touche pas.
 - **Linear** : facultatif. Le suivi vit dans `docs/progression.md`.
 
 ## Économie de tokens
