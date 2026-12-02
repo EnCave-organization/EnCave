@@ -6,20 +6,19 @@ maj: 2026-12-02
 
 # Niveau 4 — Le premier agent pour une cave : le plan
 
-> **Plan revu le 2.12.2026 (D-029).** L'étude de marché de Sam ([[etude-marche-2026-12]]) remplace les entretiens de découverte par des preuves en ligne. Le plan ci-dessous, sous « Le nouveau plan », fait foi. L'ancien plan (entretiens, puis essai à la main) est gardé plus bas pour mémoire : le guide d'entretien resservira pour la vente (niveau 7).
+> **Plan revu le 2.12.2026 (D-029, puis D-030).** L'étude de marché de Sam ([[etude-marche-2026-12]]) remplace les entretiens de découverte. Sam a ensuite décidé de n'envoyer aucun audit et de construire le produit juste après ce niveau (D-030). Le plan ci-dessous fait foi ; l'ancien plan (entretiens, essai à la main) est gardé plus bas pour mémoire.
 
-## Le nouveau plan (2.12.2026)
-> Terminé quand : **100 mini-audits prêts à envoyer**, chacun avec une fiche de la cave traduite en allemand, et un échantillon de 10 relu par Sam sans correction de fond.
-> Aucune cave n'est contactée à ce niveau. L'envoi, c'est le niveau 5, au nom de Sam.
+## Le plan (2.12.2026, D-030)
+> Terminé quand : **10 caves réelles de la cible ont leurs fiches de vins en français et en allemand**, rédigées par l'agent depuis leur site, et Sam les relit sans correction de fond.
+> Aucune cave n'est contactée à ce niveau : l'agent travaille sur des données publiques, et les fiches restent dans le repo.
 
 | # | Étape | Qui | Terminée quand |
 |---|---|---|---|
-| 1 | **Liste des 100 caves de la cible** (D-027) : depuis `caves/registre.csv`, les caves avec site, puis nombre d'avis Google (5 à 100) via Treg, newsletter et allemand relevés sur le site | Agents (`treg` pour les avis, environ 0,2 $) | 100 caves dans un fichier de cibles, chaque critère sourcé |
-| 2 | **Le mini-audit** : modèle d'une page (ce que le site fait bien, ce qui manque : newsletter, allemand, réservation), écrit pour un vigneron | Agents | Modèle validé sur 3 caves |
-| 3 | **Le premier agent** : depuis le site d'une cave, il produit le mini-audit et traduit une fiche de vin en allemand dans le ton de la cave. Construit avec le studio, dans le repo produit (D-018) | Studio de dev | L'agent tourne sur les 100 caves |
-| 4 | **Relecture** de 10 audits tirés au hasard | Sam | 10 audits acceptés sans correction de fond |
+| 1 | **10 caves de la cible** (D-027) : depuis `caves/registre.csv`, des caves avec site et fiches de vins en ligne, sans version allemande ; avis Google via `treg` (environ 0,02 $) | Agents | 10 caves choisies, chaque critère sourcé |
+| 2 | **Le premier agent** : depuis le site d'une cave, il relève le ton et les vins, puis rédige les fiches FR/DE (cépage, millésime, dégustation, accords). Construit avec le studio, dans le repo produit (D-018) : créer ce repo est la première action | Studio de dev | L'agent tourne sur les 10 caves |
+| 3 | **Relecture** des fiches des 10 caves | Sam | Acceptées sans correction de fond |
 
-Ensuite : niveau 5 (Sam envoie, seuil de 10 réponses), niveau 6 (démonstrateur complet pour 5 caves, viser les Caves ouvertes du printemps 2027). Voir la roadmap dans [[progression]].
+Ensuite, niveau 5 : le produit (vocal ou photo sur le téléphone, fiches, newsletter, validation d'un pouce, publication). Voir la roadmap dans [[progression]].
 
 ---
 
