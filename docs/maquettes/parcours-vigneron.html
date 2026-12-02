@@ -64,7 +64,7 @@ h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-sp
 mark{background:#f6e7a6;border-radius:3px;padding:0 2px}
 .card .ft{font-size:12.5px;color:#5c6b60;padding:0 12px 6px}
 .legal{font-size:11.5px;color:#7a857d;border-top:1px dashed #d8d8d0;padding-top:6px;margin-top:6px}
-.ok{display:grid;gap:4px;font-size:14px;margin:4px 0 2px}.ok div{display:flex;gap:6px;align-items:start}
+.ok{display:grid;gap:4px;font-size:14px;margin:4px 0 2px}.ok div{display:flex;gap:6px;align-items:start}.ok svg{flex:none;margin-top:2px}
 .label{width:150px;height:auto;display:block;border-radius:8px}
 .thumb{font-size:0}
 .bar{position:relative;z-index:2;padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(246,247,243,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:1px solid rgba(255,255,255,.6);display:flex;gap:6px;flex-wrap:wrap;min-height:64px;align-items:center}
@@ -87,6 +87,7 @@ mark{background:#f6e7a6;border-radius:3px;padding:0 2px}
       <p class="lead">Maquette cliquable du MVP (D-028). Lucien envoie un vocal ou une photo d'étiquette, reçoit sa fiche en français et en allemand, valide d'un pouce, puis fait de même pour la newsletter du mois. Touchez les boutons en bas du téléphone.</p>
     </div>
     <ol class="steps" id="steps">
+      <li data-s="0"><span class="n">0</span><div><b>Mise en place, une seule fois</b>Faite par EnCave : import des vins et des clients (boutique en ligne, fichier Excel), formulaire d'inscription sur le site, outil d'envoi fourni par EnCave. Le vigneron n'a rien à installer.</div></li>
       <li data-s="1"><span class="n">1</span><div><b>Vocal ou photo d'étiquette</b>Sur la messagerie qu'il utilise déjà, sans application à installer.</div></li>
       <li data-s="2"><span class="n">2</span><div><b>Fiche FR et DE</b>Rédigée dans le ton de la cave, avec les mots du vigneron.</div></li>
       <li data-s="3"><span class="n">3</span><div><b>Un pouce pour décider</b>Valider, corriger d'un vocal ou refuser. Trois secondes pour annuler après le pouce, et rien ne part sans son accord.</div></li>
@@ -95,7 +96,7 @@ mark{background:#f6e7a6;border-radius:3px;padding:0 2px}
       <li data-s="6"><span class="n">6</span><div><b>Envoi programmé</b>Mentions légales et âge minimum inclus, liste hébergée en Suisse.</div></li>
     </ol>
     <button class="reset" id="reset" type="button">Recommencer le parcours</button>
-    <p class="note">Cave des Murgères, Chamoson, et Lucien sont fictifs. Les prix, dates et nombres d'abonnés sont des exemples. Aucune donnée n'est envoyée.</p>
+    <p class="note">La cave part sans newsletter ni CRM, comme la plupart des caves de la cible. Cave des Murgères, Chamoson, et Lucien sont fictifs. Les prix, dates et nombres d'abonnés sont des exemples. Aucune donnée n'est envoyée.</p>
   </div>
   <div class="phone" aria-label="Téléphone du vigneron">
     <div class="screen">
@@ -202,8 +203,12 @@ async function viaPhoto(r){
  steps(1);acts([{l:'Envoyer le vocal',i:'mic',k:'p',f:()=>viaVoice(r,true)}]);
 }
 async function start(){
- const r=++run;chat.innerHTML='';clock=[7,41];steps(1);
+ const r=++run;chat.innerHTML='';clock=[7,41];steps(0);
+ day('Lundi 16 novembre');
+ if(!await say('<b>Ta cave est prête.</b><div class="ok"><div>'+I.check+'14 vins repris de ton site</div><div>'+I.check+'412 contacts : 187 clients de ta boutique en ligne, 225 de ton fichier Excel</div><div>'+I.check+'Formulaire d\'inscription ajouté à ton site</div><div>'+I.check+'Ton style appris sur tes anciens textes</div></div>Les contacts restent chez nous, en Suisse. Chacun peut se désinscrire en un clic. Tu n\'as rien à installer : tout passe par ici.','',r))return;
+ await sleep(700);if(r!==run)return;
  day('Mardi 24 novembre');
+ steps(1);clock=[7,41];
  if(!await say('Salut Lucien. Une nouvelle cuvée à présenter ? Envoie-moi un vocal ou une photo de l\'étiquette, je m\'occupe du reste.','',r))return;
  acts([{l:'Note vocale',i:'mic',k:'p',f:()=>viaVoice(r)},{l:'Photo d\'étiquette',i:'cam',f:()=>viaPhoto(r)}]);
 }

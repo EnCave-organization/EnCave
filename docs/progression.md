@@ -15,7 +15,7 @@ maj: 2026-12-02
 **Niveau 4 — Le premier agent : préparé le 30.11.2026, replanifié le 2.12.2026 (voir ci-dessous), en cours côté agents.** Plan en 4 étapes dans [[niveau-4]] (`docs/niveau-4.md`) : entretiens, essai à la main de deux semaines, agent v0, usage chaque semaine. Guide d'entretien, proposition de 4 caves et brouillons de contact prêts dans `docs/entretiens/`. ~~Prochaine étape : Sam choisit et contacte les caves.~~ En pause (D-029).
 **2.12.2026 — Niveau 4 revu après l'étude de marché de Sam** ([[etude-marche-2026-12]]) : cible de départ chiffrée (D-027), MVP « fiches et newsletters FR/DE validées d'un pouce » (D-028), roadmap à portes chiffrées sans entretien de découverte (D-029). Le niveau 4 ne dépend plus d'un contact (plan dans [[niveau-4]]). Les entretiens sont en pause.
 **2.12.2026, recadrage de Sam (D-030) :** aucun audit envoyé. Le niveau 4 est le premier agent (fiches FR/DE de 10 caves réelles, sans contact) ; juste après, le niveau 5 construit le produit.
-**2.12.2026 — Maquette du produit (D-032) :** le parcours du vigneron est maquetté et cliquable sur téléphone ([maquette](https://claude.ai/artifact/6YrP5NLWiiQAJbmTbW1o1S), source `docs/maquettes/parcours-vigneron.html`). C'est la spec visuelle du niveau 5.
+**2.12.2026 — Maquette du produit (D-032) :** le parcours du vigneron est maquetté et cliquable sur téléphone ([maquette](https://claude.ai/artifact/6YrP5NLWiiQAJbmTbW1o1S), source `docs/maquettes/parcours-vigneron.html`). C'est la spec visuelle du niveau 5. Version 2 : écran « mise en place » ajouté, car la cible n'a en général ni CRM ni newsletter (H-15).
 
 ## Prochaines actions
 **Sam (étapes précises dans la conversation de cadrage)**
@@ -27,6 +27,7 @@ maj: 2026-12-02
 - [ ] **Niveau 4, étape 2 :** créer le repo produit (D-018), puis l'agent fiches FR/DE avec le studio, lancé sur les 10 caves.
 - [ ] **Niveau 5 :** le produit (D-028, D-030), construit d'après la maquette (D-032) : vocal ou photo, fiches, newsletter, validation d'un pouce, publication.
 - [x] Maquette cliquable du parcours vigneron (D-032), 2.12.2026.
+- [ ] **Niveau 4, étape 1, en plus :** pour chacune des 10 caves, noter l'outil du site (WordPress, Wix, boutique…) et la présence d'un formulaire d'inscription (H-15).
 - [x] Premier thread : tester `/fiche-cave` sur la Cave Gilliard (Sion), ouvrir la PR, merger. → [[maison-gilliard-sion]]
 - [x] Tester `/decision` (D-017) et `/fin-de-session` dans un thread.
 - [x] **Test de fin de niveau :** agent à contexte vierge → « Où on en est ? » → réponse juste sans rien réexpliquer (30.11.2026).
