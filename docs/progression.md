@@ -12,7 +12,7 @@ maj: 2026-12-02
 **Niveau 1 — Le socle : terminé le 30.11.2026** (test de fin réussi).
 **Niveau 2 — Le studio de dev : terminé le 30.11.2026** (test de fin réussi : la spec 001 est allée de la demande à `main` sans que Sam code, puis la spec 002 a refait le chemin). Mode d'emploi : `docs/studio.md`, skill `/studio`.
 **Niveau 3 — L'intelligence terroir : terminé le 30.11.2026** (carte v1). Les 343 caves de l'annuaire Swiss Wine Valais sont dans `caves/registre.csv` ; la carte segmentée et les 37 premières cibles sont dans [[carte-caves]] (`docs/carte-caves.md`) ; 4 caves prioritaires ont leur fiche. Les besoins restent des hypothèses tant qu'aucun entretien n'est fait.
-**Niveau 4 — Le premier agent : préparé le 30.11.2026, replanifié le 2.12.2026 (voir ci-dessous), en cours côté agents.** Plan en 4 étapes dans [[niveau-4]] (`docs/niveau-4.md`) : entretiens, essai à la main de deux semaines, agent v0, usage chaque semaine. Guide d'entretien, proposition de 4 caves et brouillons de contact prêts dans `docs/entretiens/`. Prochaine étape : Sam choisit et contacte les caves.
+**Niveau 4 — Le premier agent : préparé le 30.11.2026, replanifié le 2.12.2026 (voir ci-dessous), en cours côté agents.** Plan en 4 étapes dans [[niveau-4]] (`docs/niveau-4.md`) : entretiens, essai à la main de deux semaines, agent v0, usage chaque semaine. Guide d'entretien, proposition de 4 caves et brouillons de contact prêts dans `docs/entretiens/`. ~~Prochaine étape : Sam choisit et contacte les caves.~~ En pause (D-029).
 **2.12.2026 — Niveau 4 revu après l'étude de marché de Sam** ([[etude-marche-2026-12]]) : cible de départ chiffrée (D-027), MVP « fiches et newsletters FR/DE validées d'un pouce » (D-028), roadmap à portes chiffrées sans entretien de découverte (D-029). Le niveau 4 ne dépend plus d'un contact : il construit 100 mini-audits prêts à envoyer (nouveau plan dans [[niveau-4]]). Les entretiens sont en pause.
 
 ## Prochaines actions
@@ -42,7 +42,7 @@ maj: 2026-12-02
 - **Plus tard, niveau 5 :** envoyer les 100 mini-audits (action en ton nom). Je te préparerai le message, l'expéditeur et la liste ; rien ne part sans ton ok.
 - **Plus tard, niveau 7 :** ouvrir un compte Stripe pour l'offre fondatrice (action en ton nom).
 - ~~**Quelles caves contacter en premier pour un entretien ?**~~ En pause depuis D-029 : plus besoin de trancher. Pour mémoire : C'est une action en ton nom, donc ta décision. Proposition, dans l'ordre : Jean Maret, Taramarcaz, Cave des Ponts (passer à ses caves ouvertes le 12 ou le 19 décembre), La Cigale en janvier. Brouillons prêts à copier, rien n'a été envoyé : `docs/entretiens/premieres-caves.md`. Avant le premier rendez-vous, lis le guide : `docs/entretiens/guide.md` (5 minutes).
-- **Solde Treg : 10,39 $ le 2.12.2026** (rechargé). Suffit largement pour les 100 audits (environ 0,2 $).
+- **Solde Treg : 10,39 $ le 2.12.2026** (lu avec l'outil `balance` de Treg ; il était de 0,68 $ le 30.11). Suffit largement pour les 100 audits : environ 0,2 $, estimé sur 0,002 $ par appel `google.serp.maps` (`docs/depenses.md`).
 
 ## La roadmap (sans dates)
 | Niveau | Ce que tu construis | Ce que tu apprends | Terminé quand… |
@@ -64,7 +64,7 @@ maj: 2026-12-02
 ### 02.12.2026 — Étude de marché intégrée (thread « Intégrer l'étude de marché à la roadmap »)
 - Étude de marché de Sam enregistrée : [[etude-marche-2026-12]] (Treg, sans entretien).
 - Décisions : cible de départ chiffrée (D-027), MVP fiches et newsletters FR/DE (D-028), roadmap à portes chiffrées (D-029) ; D-026 remplacée, D-009 précisée.
-- Hypothèses : H-06 confirmée ; H-09 à H-14 ajoutées (prix, intérêt, usage, rétention, manque n°1, brasseries) ; H-01 à H-04 rattachées aux nouvelles preuves.
+- Hypothèses : H-06 renforcée (allemand) ; H-09 à H-14 ajoutées (prix, intérêt, usage, rétention, manque n°1, brasseries) ; H-01 à H-04 rattachées aux nouvelles preuves.
 - Niveau 4 replanifié : 100 mini-audits prêts à envoyer, sans contact ; entretiens en pause.
 - Appris : le tableau détaillé de la roadmap manquait dans le texte transmis, roadmap reconstruite depuis les portes de l'étude. Coût Treg de l'étude (lancée par Sam) non chiffré dans `docs/depenses.md`.
 
