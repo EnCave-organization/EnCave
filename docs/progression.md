@@ -103,15 +103,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - PR #37 : l'IA propose l'allemand et l'anglais via OpenRouter, la cave relit avant publication (D-051).
 - Appris : avec le rendu en continu de Next.js 16, une page introuvable répond en 200 ; Next garde la page précédente cachée dans le DOM, les tests ciblent donc les éléments visibles.
 
-### 02.12.2026 — Maquette complète de l'application (thread « Construire la maquette complète de l'application »)
-- Maquette cliquable de E1 à E8 en haute fidélité (D-048) : 9 écrans côté cave, 4 côté visiteur, une page « Tous les écrans » qui relie chaque fonctionnalité de la référence à son écran.
-- Une seule application pour l'ordinateur et le téléphone ; clair et sombre ; français, allemand et anglais côté visiteur.
-- Testée par script : 65 écrans et environ 730 clics sans erreur, à 1280 et 390 px.
-
-### 02.12.2026 — Bascule vers le repo de l'organisation (thread « Basculer vers le repo de l'organisation »)
-- Repo transféré par Sam vers `EnCave-organization/EnCave` (D-047). Ancien nom remplacé dans CLAUDE.md, les règles et la doc.
-- PR #32 (infrastructure, D-046) mergée. Vercel reçoit les merges du nouveau repo ; CI et relecture Claude vérifiées sur cette PR.
-
+- 02.12.2026 — Maquette cliquable de E1 à E8 (D-048), testée à 1280 et 390 px.
+- 02.12.2026 — Repo transféré vers `EnCave-organization/EnCave` (D-047), PR #32 mergée.
 - 02.12.2026 — Socle du code : Next.js 16, Vitest, Playwright, CI, `vercel.json`, projet Vercel créé par Sam, base Neon à Francfort (D-045, D-046).
 - 02.12.2026 — Architecture : pile tranchée (D-040), toute l'IA via OpenRouter (D-042).
 
