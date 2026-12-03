@@ -1,0 +1,113 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Parcours E5 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px. Mode essai (D-064) : rien ne part.
+// Chaque test réserve depuis sa propre adresse IP (en-tête de Vercel) : la limite par adresse se teste en base.
+const R = "/r/trois-murets";
+// Un autre site que celui d'EnCave : même machine, autre origine (le navigateur bloque un site public qui appelle localhost).
+const SITE = "http://127.0.0.1:3000/site-de-la-cave-test";
+
+test.describe.configure({ mode: "serial" });
+// Un vrai site de cave est public : la protection de Chrome pour les adresses locales ne le concerne pas. Ici, tout est en local.
+test.use({ launchOptions: { args: ["--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights"] } });
+const marque = Date.now();
+let ip = 0;
+
+test.beforeEach(async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${(marque + ++ip) % 250}` });
+});
+
+async function sansDefilementHorizontal(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+}
+
+/** Les quatre étapes, jusqu'au bouton de validation ; rend le temps passé. */
+async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp) {
+  await page.goto(`${R}?lang=${langue}`);
+  await sansDefilementHorizontal(page);
+  await page.locator(".mod-offer").filter({ hasText: offre }).click();
+  await expect(page.locator(".mod-cal")).toBeVisible();
+  await sansDefilementHorizontal(page);
+  await page.locator("a.mod-time").first().click();
+  await expect(page.locator("input[name=a]")).toBeVisible();
+  await sansDefilementHorizontal(page);
+  await page.locator("input[name=a]").fill("2");
+  await page.locator("form button[type=submit]").click();
+  await expect(page.locator("input[name=nom]")).toBeVisible();
+  await sansDefilementHorizontal(page);
+}
+
+test("E5.3 — un visiteur francophone réserve en quatre étapes, en moins de 2 minutes", async ({ page }) => {
+  const debut = Date.now();
+  await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/);
+  await expect(page.getByText("La dégustation de vin est réservée aux personnes de 16 ans et plus.")).toBeVisible();
+  await expect(page.getByLabel("Je souhaite recevoir des nouvelles de la cave, quelques fois par an.")).not.toBeChecked();
+  await page.getByLabel("Prénom et nom").fill(`TEST module ${marque}`);
+  await page.getByLabel("E-mail").fill(`module-${marque}@example.com`);
+  // Un humain ne valide pas en moins de 3 secondes (réglage de la cave, E5.8).
+  await page.waitForTimeout(3_200);
+  await page.getByRole("button", { name: /^Réserver/ }).click();
+  await expect(page.getByRole("heading", { name: "C'est réservé" })).toBeVisible();
+  expect(Date.now() - debut).toBeLessThan(120_000);
+  await sansDefilementHorizontal(page);
+});
+
+test("E5.4 — en allemand, aucun mot français de l'interface", async ({ page }) => {
+  await jusquAuxCoordonnees(page, "de", /Degustation der einheimischen/);
+  const texte = await page.locator(".mod").innerText();
+  for (const mot of ["Réserver", "Coordonnées", "Annulation", "personnes", "Retour"]) expect(texte).not.toContain(mot);
+  await expect(page.getByText("Die Weindegustation ist Personen ab 16 Jahren vorbehalten.")).toBeVisible();
+  await page.getByLabel("Vor- und Nachname").fill(`TEST Modul ${marque}`);
+  await page.getByLabel("E-Mail").fill(`modul-${marque}@example.com`);
+  await page.waitForTimeout(3_200);
+  await page.getByRole("button", { name: /^Buchen/ }).click();
+  await expect(page.getByRole("heading", { name: "Ihre Buchung ist bestätigt" })).toBeVisible();
+});
+
+test("E5.8 — un formulaire envoyé trop vite est refusé, rien n'est réservé", async ({ page }) => {
+  await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/);
+  await page.getByLabel("Prénom et nom").fill(`TEST robot ${marque}`);
+  await page.getByLabel("E-mail").fill(`robot-${marque}@example.com`);
+  await page.getByRole("button", { name: /^Réserver/ }).click();
+  await expect(page.locator(".mod [role=alert]")).toContainText("n'a pas pu être vérifiée");
+});
+
+test("E5.3 — la réservation du visiteur arrive dans le back-office", async ({ page }) => {
+  await page.goto("/cave/trois-murets/reservations?q=TEST%20module");
+  await expect(page.getByText(`TEST module ${marque}`).first()).toBeVisible();
+});
+
+test("E5.1 et E5.2 — le code à coller sur un autre site : le bouton ouvre la réservation dans une fenêtre", async ({ page, baseURL }) => {
+  await page.goto("/cave/trois-murets/reglages/site");
+  const code = await page.locator(".snippet code").first().innerText();
+  expect(code).toContain('data-cave="trois-murets"');
+  // Une page d'un autre site, qui charge le code de la cave (adresse de test : EnCave tourne sur localhost).
+  await page.route(SITE, (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="de"><body><h1>Weingut</h1>${code.replace(/https?:\/\/[^/]+/, baseURL!)}</body></html>` }));
+  await page.goto(SITE);
+  const bouton = page.getByRole("button", { name: "Buchen" });
+  await expect(bouton).toBeVisible();
+  await bouton.click();
+  const cadre = page.frameLocator("dialog iframe");
+  await expect(cadre.getByRole("heading", { name: "Was möchten Sie erleben?" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).not.toBeVisible();
+});
+
+test("E5.2 — le calendrier dans la page grandit avec le module", async ({ page, baseURL }) => {
+  await page.route(SITE, (r) =>
+    r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="fr"><body><script src="${baseURL}/module.js" data-cave="trois-murets" data-forme="calendrier" async></script></body></html>` }),
+  );
+  await page.goto(SITE);
+  const cadre = page.locator("iframe");
+  await expect(page.frameLocator("iframe").getByRole("heading", { name: "Que souhaitez-vous faire ?" })).toBeVisible();
+  await expect.poll(async () => (await cadre.boundingBox())?.height ?? 0).toBeGreaterThan(600);
+});
+
+test("E5.5 — la couleur de la cave habille la page ; le back-office refuse d'être encadré", async ({ page, request }) => {
+  await page.goto(R);
+  const couleur = await page.locator(".hpage[lang]").evaluate((e) => getComputedStyle(e).getPropertyValue("--mod").trim());
+  expect(couleur).toMatch(/^#[0-9a-f]{6}$/i);
+  const r = await request.get(R);
+  expect(r.headers()["content-security-policy"]).toBe("frame-ancestors *");
+  const c = await request.get("/cave/trois-murets/offres");
+  expect(c.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+});

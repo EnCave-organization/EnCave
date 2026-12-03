@@ -1,0 +1,369 @@
+import type { Metadata } from "next";
+import Form from "next/form";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { Icone } from "@/composants/icones";
+import { Lien, AttenteEnvoi } from "@/composants/attente";
+import { trouverCave } from "@/db/offres";
+import { cleFormulaire, lireModule, type OffreModule } from "@/db/en-ligne";
+import { ajouterMois, debutDuMois, jourDeSemaine, lundiDe, ajouterJours } from "@/domaine/calendrier/heure";
+import { issueEnLigne, langueDuModule, signerFormulaire } from "@/domaine/module/regles";
+import { TEXTES_MODULE, type TextesModule } from "@/domaine/module/textes";
+import { jourEnLangue } from "@/domaine/notifications/regles";
+import { LIBELLES, LOCALES } from "@/domaine/notifications/textes";
+import type { Langue } from "@/domaine/offres/choix";
+import { montantReservation } from "@/domaine/reservations/regles";
+import { adresse, Coquille, Erreur, formaterChf, prixOffre, Recap, Vignette, type Etat } from "./commun";
+import { reserver } from "./actions";
+
+export const metadata: Metadata = { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
+
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const entier = (v: string | undefined, defaut: number) => (v && /^\d{1,3}$/.test(v) ? Number(v) : defaut);
+
+/** Les paramètres de l'adresse, tels quels : tout est revérifié au moment de valider. */
+function lireEtat(q: Record<string, string | string[] | undefined>): Etat {
+  const s = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : undefined);
+  const options = Object.fromEntries(Object.entries(q).flatMap(([k, v]) => (k.startsWith("o_") && typeof v === "string" ? [[k.slice(2), v]] : [])));
+  return { lang: s("lang"), cadre: s("cadre"), offre: s("offre"), mois: s("mois"), date: s("date"), heure: s("heure"), a: s("a"), e: s("e"), etape: s("etape"), erreur: s("erreur"), options };
+}
+
+/** E5.1 à E5.8 — La page de réservation : hébergée (`/r/<slug>`) ou dans le site de la cave (`?cadre=1`). Quatre étapes, portées par l'adresse. */
+export default async function PageModule({ params, searchParams }: PageProps<"/r/[slug]">) {
+  const { slug } = await params;
+  const etat = lireEtat(await searchParams);
+  const cave = await trouverCave(slug);
+  if (!cave) notFound();
+  const enTetes = await headers();
+  const langue = langueDuModule(etat.lang, enTetes.get("accept-language"), cave.langues);
+  const T = TEXTES_MODULE[langue];
+  const maintenant = new Date();
+  const m = await lireModule(cave, langue, maintenant, { offreId: etat.offre, mois: etat.mois });
+  const erreur = etat.erreur && etat.erreur in T.refus ? T.refus[etat.erreur as keyof TextesModule["refus"]] : undefined;
+  const base = { cave, langue, T, etat, slug };
+  const o = m.offre;
+
+  if (!o) {
+    return (
+      <Coquille {...base} etape={0}>
+        <Erreur texte={erreur} />
+        <h1 className="mod-titre">{T.choisirOffre}</h1>
+        {m.offres.length ? (
+          <ul className="mod-offers">
+            {m.offres.map((x) => (
+              <li key={x.id}>
+                <Lien className="mod-offer" href={adresse(slug, { lang: etat.lang, cadre: etat.cadre }, { offre: x.id })}>
+                  <Vignette photo={x.photo} />
+                  <span className="mo-t">
+                    <b>{x.titre}</b>
+                    {x.description && <span>{x.description}</span>}
+                    <span className="mo-f">{[x.dureeMinutes ? duree(x.dureeMinutes) : null, T.minMax(Math.max(1, x.personnesMin), x.personnesMax)].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className="mo-p num">{prixOffre(x, T)}</span>
+                </Lien>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mod-hint">{T.aucuneOffre}</p>
+        )}
+      </Coquille>
+    );
+  }
+
+  const L = LIBELLES[langue];
+  const jourHeure = etat.date && etat.heure ? `${majuscule(jourEnLangue(etat.date, langue, { annee: false }))}, ${L.heure(etat.heure)}` : null;
+  const retourOffres = adresse(slug, { lang: etat.lang, cadre: etat.cadre });
+
+  // Étape 2 : la date et l'heure (calendrier), ou la date souhaitée pour une offre sur demande.
+  if (!etat.date || !etat.heure) {
+    return (
+      <Coquille {...base} etape={1}>
+        <Recap o={o} ligne={[o.dureeMinutes ? duree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
+        <Erreur texte={erreur} />
+        {o.surDemande ? <Souhait o={o} etat={etat} slug={slug} T={T} min={m.premierMois} max={m.dernierJour} /> : <Calendrier m={m} etat={etat} slug={slug} T={T} langue={langue} />}
+        {!o.surDemande && (
+          <div className="mod-foot">
+            <Lien className="mod-btn mod-btn--quiet" href={retourOffres}>
+              {T.retour}
+            </Lien>
+          </div>
+        )}
+      </Coquille>
+    );
+  }
+
+  const creneau = m.jours.find((j) => j.date === etat.date)?.creneaux.find((c) => c.heure === etat.heure);
+  const restantes = o.surDemande ? o.personnesMax : (creneau?.restantes ?? 0);
+  const plafond = Math.min(o.personnesMax, restantes);
+  const avecEnfants = o.prixEnfantCentimes !== null;
+  const adultes = Math.min(entier(etat.a, Math.max(2, o.personnesMin)), Math.max(1, plafond));
+  const enfants = avecEnfants ? entier(etat.e, 0) : 0;
+  const choisies = o.options.map((op) => ({ ...op, quantite: entier(etat.options?.[op.id], 0) }));
+  const n = adultes + enfants;
+
+  // Étape 3 : le nombre de personnes et les options (formulaire simple, sans script).
+  if (etat.etape !== "coord") {
+    return (
+      <Coquille {...base} etape={2}>
+        <Recap o={o} ligne={jourHeure!} />
+        <Erreur texte={erreur} />
+        <Form action={`/r/${slug}`} className="mod-form">
+          <Cache etat={etat} sans={["a", "e", "etape", "erreur"]} options={false} />
+          <input type="hidden" name="etape" value="coord" />
+          <label className="mod-line">
+            <span>{T.adultes}</span>
+            <input className="ec-input mod-nombre" type="number" name="a" inputMode="numeric" min={avecEnfants ? 1 : Math.max(1, o.personnesMin)} max={plafond} defaultValue={adultes} required />
+          </label>
+          {avecEnfants && (
+            <label className="mod-line">
+              <span>
+                {T.enfants(cave.ageMaxEnfant)} · {o.prixEnfantCentimes === 0 ? T.gratuit.toLowerCase() : formaterChf(o.prixEnfantCentimes!)}
+              </span>
+              <input className="ec-input mod-nombre" type="number" name="e" inputMode="numeric" min={0} max={plafond} defaultValue={enfants} />
+            </label>
+          )}
+          {o.options.length > 0 && (
+            <>
+              <h2 className="mod-sous-titre">{T.options}</h2>
+              {choisies.map((op) => (
+                <label key={op.id} className="mod-line">
+                  <span>
+                    {op.nom} · {formaterChf(op.prixCentimes)}
+                  </span>
+                  <input className="ec-input mod-nombre" type="number" name={`o_${op.id}`} inputMode="numeric" min={0} max={o.personnesMax} defaultValue={op.quantite} />
+                </label>
+              ))}
+            </>
+          )}
+          <p className="mod-hint">
+            {[!o.surDemande && restantes <= 4 ? `${T.plusQue} ${T.places(restantes)}.` : null, o.modePrix !== "sur_devis" && o.modePrix !== "gratuit" ? T.surPlace : null].filter(Boolean).join(" ")}
+          </p>
+          <div className="mod-foot">
+            <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat, { heure: o.surDemande ? etat.heure : undefined, date: o.surDemande ? undefined : etat.date, a: undefined, e: undefined, options: {}, erreur: undefined })}>
+              {T.retour}
+            </Lien>
+            <button type="submit" className="mod-btn">
+              {T.suivant}
+            </button>
+          </div>
+        </Form>
+      </Coquille>
+    );
+  }
+
+  // Étape 4 : les coordonnées. Le formulaire porte un jeton signé (E5.8) ; tout est revérifié à l'envoi.
+  const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
+  const total = montantReservation(o, adultes, enfants, choisies.filter((x) => x.quantite > 0).map((x) => ({ nom: x.nom, prixCentimes: x.prixCentimes, quantite: x.quantite })));
+  const jeton = signerFormulaire(maintenant, cleFormulaire());
+  return (
+    <Coquille {...base} etape={3}>
+      <Recap o={o} ligne={`${jourHeure} · ${T.personnes(n)}`} />
+      <Erreur texte={erreur} />
+      <form action={reserver.bind(null, slug)} className="mod-form">
+        <Cache etat={etat} sans={["etape", "erreur"]} options />
+        <input type="hidden" name="jeton" value={jeton} />
+        <label className="ec-field">
+          <span className="ec-label">{T.nom}</span>
+          <input className="ec-input" name="nom" autoComplete="name" required maxLength={120} />
+        </label>
+        <label className="ec-field">
+          <span className="ec-label">{T.email}</span>
+          <input className="ec-input" name="email" type="email" autoComplete="email" required maxLength={254} />
+        </label>
+        <label className="ec-field">
+          <span className="ec-label">{T.telephone}</span>
+          <input className="ec-input" name="telephone" type="tel" autoComplete="tel" maxLength={40} />
+        </label>
+        <label className="ec-field">
+          <span className="ec-label">{o.surDemande || issue.type === "devis" ? T.envies : T.remarque}</span>
+          {o.surDemande || issue.type === "devis" ? <textarea className="ec-input" name="remarques" rows={3} maxLength={1000} /> : <input className="ec-input" name="remarques" maxLength={1000} />}
+        </label>
+        {/* E5.8 — Champ piège : invisible pour un humain, rempli par un robot. */}
+        <div className="mod-piege" aria-hidden="true">
+          <label>
+            Website
+            <input name="site_web" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+        <label className="mod-check">
+          <input type="checkbox" name="accord" />
+          <span>{T.accord}</span>
+        </label>
+        <ul className="mod-terms">
+          <li>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(cave.demandeDelaiHeures) : T.immediate}</li>
+          {issue.type !== "devis" && <li>{T.annulation(o.annulationGratuiteHeures)}</li>}
+          {total ? <li>{T.surPlace}</li> : null}
+          <li>{T.age}</li>
+          <li>
+            <Icone icone={ShieldCheck} taille={14} />
+            {T.robots}
+          </li>
+        </ul>
+        {total !== null && total > 0 && (
+          <div className="mod-total">
+            <span>{T.total}</span>
+            <b className="num">{formaterChf(total)}</b>
+          </div>
+        )}
+        <div className="mod-foot">
+          <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat, { etape: undefined, erreur: undefined })}>
+            {T.retour}
+          </Lien>
+          <button type="submit" className="mod-btn">
+            {issue.type === "confirmee" ? T.confirmer(total ? formaterChf(total) : null) : T.envoyerDemande}
+          </button>
+          <AttenteEnvoi />
+        </div>
+      </form>
+    </Coquille>
+  );
+}
+
+/** Les valeurs du parcours, recopiées dans un formulaire. */
+function Cache({ etat, sans, options }: { etat: Etat; sans: (keyof Etat)[]; options: boolean }) {
+  const cles = (["lang", "cadre", "offre", "mois", "date", "heure", "a", "e", "etape", "erreur"] as const).filter((k) => !sans.includes(k) && etat[k]);
+  return (
+    <>
+      {cles.map((k) => (
+        <input key={k} type="hidden" name={k} value={etat[k]} />
+      ))}
+      {options && Object.entries(etat.options ?? {}).map(([id, n]) => <input key={id} type="hidden" name={`o_${id}`} value={n} />)}
+    </>
+  );
+}
+
+function duree(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const mn = minutes % 60;
+  if (!h) return `${mn} min`;
+  return mn ? `${h} h ${String(mn).padStart(2, "0")}` : `${h} h`;
+}
+
+function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof lireModule>>; etat: Etat; slug: string; T: TextesModule; langue: Langue }) {
+  const mois = m.mois!;
+  const L = LIBELLES[langue];
+  const libres = new Map(m.jours.map((j) => [j.date, j.creneaux]));
+  const avecPlace = (d: string) => libres.get(d)?.some((c) => c.restantes > 0) ?? false;
+  const choisi = etat.date && libres.has(etat.date) ? etat.date : m.jours.find((j) => j.creneaux.some((c) => c.restantes > 0))?.date;
+  const debut = lundiDe(mois);
+  const fin = ajouterMois(mois, 1);
+  const cases: string[] = [];
+  for (let d = debut; d < fin || jourDeSemaine(d) !== 1; d = ajouterJours(d, 1)) cases.push(d);
+  const nomMois = new Intl.DateTimeFormat(LOCALES[langue], { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${mois}T12:00:00Z`));
+  const jourCourt = (d: string) => new Intl.DateTimeFormat(LOCALES[langue], { weekday: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`)).replace(".", "").slice(0, 2);
+  const precedent = ajouterMois(mois, -1) >= m.premierMois ? ajouterMois(mois, -1).slice(0, 7) : null;
+  const suivant = ajouterMois(mois, 1) <= debutDuMois(m.dernierJour) ? ajouterMois(mois, 1).slice(0, 7) : null;
+  const creneaux = choisi ? libres.get(choisi)! : [];
+  return (
+    <>
+      <h1 className="mod-titre">{T.quand}</h1>
+      <div className="mod-when">
+        <div className="mod-cal">
+          <div className="mod-cal-h">
+            {precedent ? (
+              <Lien className="mod-ic" href={adresse(slug, etat, { mois: precedent, date: undefined, erreur: undefined })} aria-label={T.moisPrecedent}>
+                <Icone icone={ChevronLeft} />
+              </Lien>
+            ) : (
+              <span className="mod-ic" aria-hidden="true" />
+            )}
+            <b>{majuscule(nomMois)}</b>
+            {suivant ? (
+              <Lien className="mod-ic" href={adresse(slug, etat, { mois: suivant, date: undefined, erreur: undefined })} aria-label={T.moisSuivant}>
+                <Icone icone={ChevronRight} />
+              </Lien>
+            ) : (
+              <span className="mod-ic" aria-hidden="true" />
+            )}
+          </div>
+          <div className="mod-cal-g">
+            {cases.slice(0, 7).map((d) => (
+              <span key={d} className="mod-dow" aria-hidden="true">
+                {jourCourt(d)}
+              </span>
+            ))}
+            {cases.map((d) => {
+              const dansMois = d >= mois && d < fin;
+              if (!dansMois) return <span key={d} />;
+              const jour = Number(d.slice(8));
+              const etiquette = majuscule(jourEnLangue(d, langue, { annee: false }));
+              if (!libres.has(d))
+                return (
+                  <span key={d} className="mod-day is-off" aria-hidden="true">
+                    {jour}
+                  </span>
+                );
+              const plein = !avecPlace(d);
+              return (
+                <Lien
+                  key={d}
+                  className={`mod-day${d === choisi ? " is-on" : ""}${plein ? " is-full" : ""}`}
+                  href={adresse(slug, etat, { date: d, mois: d.slice(0, 7), erreur: undefined })}
+                  aria-label={plein ? `${etiquette}, ${T.complet}` : etiquette}
+                  aria-current={d === choisi ? "date" : undefined}
+                >
+                  {jour}
+                </Lien>
+              );
+            })}
+          </div>
+        </div>
+        <div className="mod-times">
+          {choisi ? (
+            <>
+              <b>{majuscule(jourEnLangue(choisi, langue, { annee: false }))}</b>
+              <div className="mod-chips">
+                {creneaux.map((c) =>
+                  c.restantes > 0 ? (
+                    <Lien key={c.heure} className="mod-time" href={adresse(slug, etat, { date: choisi, heure: c.heure, erreur: undefined })}>
+                      <span className="num">{L.heure(c.heure)}</span>
+                      <small>
+                        {c.restantes <= 4 ? `${T.plusQue} ` : ""}
+                        {T.places(c.restantes)}
+                      </small>
+                    </Lien>
+                  ) : (
+                    <span key={c.heure} className="mod-time is-full" aria-disabled="true">
+                      <span className="num">{L.heure(c.heure)}</span>
+                      <small>{T.complet}</small>
+                    </span>
+                  ),
+                )}
+              </div>
+            </>
+          ) : (
+            <p className="mod-hint">{m.jours.length ? T.choisirJour : T.aucunJour}</p>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Offre sur demande : le visiteur propose une date et une heure ; la cave confirme ou propose un prix. */
+function Souhait({ o, etat, slug, T, min, max }: { o: OffreModule; etat: Etat; slug: string; T: TextesModule; min: string; max: string }) {
+  return (
+    <Form action={`/r/${slug}`} className="mod-form">
+      <Cache etat={etat} sans={["date", "heure", "erreur"]} options={false} />
+      <label className="ec-field">
+        <span className="ec-label">{T.dateSouhaitee}</span>
+        <input className="ec-input" type="date" name="date" min={min} max={max} defaultValue={etat.date} required />
+      </label>
+      <label className="ec-field">
+        <span className="ec-label">{T.heureSouhaitee}</span>
+        <input className="ec-input" type="time" name="heure" step={900} defaultValue={etat.heure} required />
+      </label>
+      <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
+      <div className="mod-foot">
+        <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, { lang: etat.lang, cadre: etat.cadre })}>
+          {T.retour}
+        </Lien>
+        <button type="submit" className="mod-btn">
+          {T.suivant}
+        </button>
+      </div>
+    </Form>
+  );
+}

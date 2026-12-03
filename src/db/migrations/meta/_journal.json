@@ -57,6 +57,13 @@
       "when": 1796307357868,
       "tag": "0007_lieu_traduit",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796311480514,
+      "tag": "0008_module_site",
+      "breakpoints": true
     }
   ]
 }

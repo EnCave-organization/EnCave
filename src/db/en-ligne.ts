@@ -1,0 +1,322 @@
+/**
+ * E5 — Le visiteur réserve seul, sur le site de la cave ou sur la page hébergée (`/r/<slug>`).
+ * Même compteur de places que la saisie de la cave (règle « une seule vérité pour les places ») :
+ * l'offre est verrouillée, le créneau revérifié au moment de valider. Rien ne part ici : les messages
+ * sont préparés (mode essai, D-064) et `src/db/notifications.ts` les envoie.
+ */
+import { createHash } from "node:crypto";
+import { and, count, eq, gte, lt } from "drizzle-orm";
+import { avecCave, type Base, type Transaction } from "./client";
+import { contexteDe, lireDisponibilites } from "./calendrier";
+import { alerterCave } from "./notifications";
+import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
+import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, SaisieReservationRefusee } from "./reservations";
+import { accordsNouvelles, caves, journal, reservations, tentativesEnLigne, visiteurs } from "./schema";
+import { verifierPhoto, type Stockage } from "@/domaine/offres/photos";
+import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
+import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { couleurValide, creneauVisible, emailPlausible, empreinte, issueEnLigne, limiteAtteinte, refusCreneau, verifierFormulaire, type IssueEnLigne } from "@/domaine/module/regles";
+import { TEXTES_MODULE } from "@/domaine/module/textes";
+import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
+import { lieuDans, texteDans } from "@/domaine/offres/regles";
+import { montantReservation, normaliserContact, PERSONNES_MAX, type OptionReservee } from "@/domaine/reservations/regles";
+
+const HEURE_MS = 3_600_000;
+
+/** Une offre telle que le visiteur la voit, dans sa langue. */
+export type OffreModule = {
+  id: string;
+  titre: string;
+  description: string;
+  type: OffreEnBase["type"];
+  modePrix: OffreEnBase["modePrix"];
+  prixCentimes: number | null;
+  prixEnfantCentimes: number | null;
+  dureeMinutes: number | null;
+  personnesMin: number;
+  personnesMax: number;
+  confirmation: OffreEnBase["confirmation"];
+  surDemande: boolean;
+  annulationGratuiteHeures: number;
+  delaiMinHeures: number;
+  lieu: string;
+  photo: string | null;
+  options: { id: string; nom: string; prixCentimes: number }[];
+  /** Le premier jour où le visiteur peut réserver (vide : sur demande). */
+  premierJour: string | null;
+};
+
+/** Visible en ligne dans cette langue : publiée, la langue publiée, un titre relu (E1.7). */
+function texteVisible(o: OffreEnBase, langue: Langue) {
+  if (o.statut !== "publiee" || o.archiveeLe || !o.languesPubliees.includes(langue)) return null;
+  const t = texteDans(o, langue);
+  if (!t || !t.titre.trim() || (t.etat !== "relu" && langue !== LANGUE_DE_SAISIE)) return null;
+  return t;
+}
+
+const enCalendrier = (o: OffreEnBase): OffreCalendrier => ({ ...o, id: o.id });
+
+function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: string | null): OffreModule {
+  const t = texteVisible(o, langue)!;
+  return {
+    id: o.id,
+    titre: t.titre.trim(),
+    description: t.description.trim(),
+    type: o.type,
+    modePrix: o.modePrix,
+    prixCentimes: o.prixCentimes,
+    prixEnfantCentimes: o.prixEnfantCentimes,
+    dureeMinutes: o.dureeMinutes,
+    personnesMin: o.personnesMin,
+    personnesMax: o.personnesMax,
+    confirmation: o.confirmation,
+    surDemande: o.modeDisponibilite === "sur_demande",
+    annulationGratuiteHeures: o.annulationGratuiteHeures,
+    delaiMinHeures: o.delaiMinHeures,
+    lieu: lieuDans(o, langue, cave.adresse),
+    photo: o.photos[0]?.url ?? null,
+    options: o.options.filter((x): x is typeof x & { id: string } => !!x.id).map((x) => ({ id: x.id, nom: x.nom, prixCentimes: x.prixCentimes })),
+    premierJour,
+  };
+}
+
+export type JourModule = { date: string; creneaux: { heure: string; restantes: number }[] };
+
+/**
+ * Tout ce que le module affiche, en une transaction (règle de performance D-057) :
+ * les offres visibles dans la langue et, pour l'offre choisie, les créneaux du mois demandé.
+ */
+export function lireModule(
+  cave: Cave,
+  langue: Langue,
+  maintenant: Date,
+  choix: { offreId?: string; mois?: string } = {},
+  b?: Base,
+): Promise<{ offres: OffreModule[]; offre: OffreModule | null; mois: string | null; jours: JourModule[]; premierMois: string; dernierJour: string }> {
+  const aujourdhui = dateLocale(maintenant);
+  const dernierJour = ajouterJours(aujourdhui, cave.horizonJours);
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const toutes = await chargerOffres(tx);
+      const visibles = toutes.filter((o) => texteVisible(o, langue));
+      const dispo = await lireDisponibilites(tx);
+      const calc = toutes.map(enCalendrier);
+      const ctx = contexteDe(cave, maintenant);
+      const ouverts = (o: OffreEnBase, date: string) =>
+        creneauxDuJour(enCalendrier(o), date, calc, dispo, ctx).filter((c) => creneauVisible(c) && c.etat === "ouvert" && c.restantes >= Math.max(1, o.personnesMin));
+      /** Le premier jour réservable : on s'arrête au premier trouvé (le plus souvent dans la semaine). */
+      const premier = (o: OffreEnBase): string | null => {
+        for (let d = aujourdhui; d <= dernierJour; d = ajouterJours(d, 1)) if (ouverts(o, d).length) return d;
+        return null;
+      };
+      const liste: OffreModule[] = [];
+      for (const o of visibles) {
+        const surDemande = o.modeDisponibilite === "sur_demande";
+        const p = surDemande ? null : premier(o);
+        if (surDemande || p) liste.push(versModule(o, langue, cave, p));
+      }
+      const offre = liste.find((o) => o.id === choix.offreId) ?? null;
+      let mois: string | null = null;
+      const jours: JourModule[] = [];
+      if (offre && !offre.surDemande) {
+        const voulu = choix.mois && estDateLocale(`${choix.mois}-01`) ? `${choix.mois}-01` : debutDuMois(offre.premierJour ?? aujourdhui);
+        mois = voulu < debutDuMois(aujourdhui) ? debutDuMois(aujourdhui) : voulu > debutDuMois(dernierJour) ? debutDuMois(dernierJour) : voulu;
+        const o = visibles.find((x) => x.id === offre.id)!;
+        const fin = ajouterMois(mois, 1);
+        for (let d = mois; d < fin; d = ajouterJours(d, 1)) {
+          if (d < aujourdhui || d > dernierJour) continue;
+          const cs = creneauxDuJour(enCalendrier(o), d, calc, dispo, ctx).filter(creneauVisible);
+          if (cs.length) jours.push({ date: d, creneaux: cs.map((c) => ({ heure: c.heure, restantes: c.etat === "ouvert" ? c.restantes : 0 })) });
+        }
+      }
+      return { offres: liste, offre, mois, jours, premierMois: debutDuMois(aujourdhui), dernierJour };
+    },
+    b,
+  );
+}
+
+/* ---------- Réserver ---------- */
+
+export type DemandeEnLigne = {
+  offreId: string;
+  date: string;
+  heure: string;
+  adultes: number;
+  enfants: number;
+  options: { optionId: string; quantite: number }[];
+  nom: string;
+  email: string;
+  telephone: string;
+  remarques: string;
+  accord: boolean;
+  langue: Langue;
+  /** Le jeton signé de la page des coordonnées (E5.8). */
+  jetonFormulaire: string;
+  /** Le champ piège : un humain ne le voit pas, un robot le remplit. */
+  piege: string;
+};
+
+export type ContexteEnLigne = { maintenant: Date; adresseIp: string; cle: string };
+
+export type ResultatEnLigne =
+  | { ok: true; jeton: string | null; issue: IssueEnLigne["type"] }
+  | { ok: false; refus: keyof (typeof TEXTES_MODULE)["fr"]["refus"] };
+
+/** Les options demandées, bornées (comme le stepper de la maquette, au plus le nombre de personnes). */
+function optionsBornees(d: DemandeEnLigne) {
+  const n = d.adultes + d.enfants;
+  return d.options.map((o) => ({ optionId: o.optionId, quantite: Number.isInteger(o.quantite) ? Math.min(Math.max(0, o.quantite), n) : 0 }));
+}
+
+/** E5.3 à E5.8 — Le visiteur valide. Tout est revérifié ici, rien n'est cru de ce que la page a montré. */
+export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: ContexteEnLigne, b?: Base): Promise<ResultatEnLigne> {
+  // Un robot a rempli le champ piège : on lui répond comme à tout le monde, sans rien écrire.
+  if (d.piege.trim()) return { ok: true, jeton: null, issue: "confirmee" };
+  const verdict = verifierFormulaire(d.jetonFormulaire, ctx.maintenant, ctx.cle, { delaiMinSecondes: cave.moduleDelaiMinSecondes, delaiMaxMinutes: cave.moduleDelaiMaxMinutes });
+  if (verdict === "faux" || verdict === "trop_vite") return { ok: false, refus: "robot" };
+  if (verdict === "expire") return { ok: false, refus: "expire" };
+  if (!d.nom.trim()) return { ok: false, refus: "nom" };
+  if (!emailPlausible(d.email)) return { ok: false, refus: "email" };
+  if (!estDateLocale(d.date) || !estHeureLocale(d.heure) || !instantDepuis(d.date, d.heure)) return { ok: false, refus: "date" };
+  if (!Number.isInteger(d.adultes) || !Number.isInteger(d.enfants) || d.adultes < 1 || d.enfants < 0 || d.adultes + d.enfants > PERSONNES_MAX) return { ok: false, refus: "personnes" };
+
+  // E5.8 — Limite par visiteur et par adresse IP, sur la fenêtre de la cave. Comptée à part : un refus plus loin compte quand même.
+  const cleVisiteur = `email:${empreinte(cave.id, d.email, ctx.cle)}`;
+  const cleAdresse = `ip:${empreinte(cave.id, ctx.adresseIp || "inconnue", ctx.cle)}`;
+  const depuis = new Date(ctx.maintenant.getTime() - cave.moduleFenetreMinutes * 60_000);
+  const limite = await avecCave(
+    cave.id,
+    async (tx) => {
+      await tx.delete(tentativesEnLigne).where(lt(tentativesEnLigne.le, depuis));
+      const compte = async (cle: string) => (await tx.select({ n: count() }).from(tentativesEnLigne).where(and(eq(tentativesEnLigne.cle, cle), gte(tentativesEnLigne.le, depuis))))[0].n;
+      const atteinte = limiteAtteinte(await compte(cleVisiteur), cave.moduleMaxParVisiteur) || limiteAtteinte(await compte(cleAdresse), cave.moduleMaxParAdresse);
+      if (!atteinte) await tx.insert(tentativesEnLigne).values([cleVisiteur, cleAdresse].map((cle) => ({ caveId: cave.id, cle, le: ctx.maintenant })));
+      return atteinte;
+    },
+    b,
+  );
+  if (limite) return { ok: false, refus: "limite" };
+
+  try {
+    return await avecCave(cave.id, (tx) => ecrire(tx, cave, d, ctx.maintenant), b);
+  } catch (e) {
+    if (e instanceof SaisieReservationRefusee) return { ok: false, refus: "indisponible" };
+    throw e;
+  }
+}
+
+async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant: Date): Promise<ResultatEnLigne> {
+  const o = await offreVerrouillee(tx, d.offreId);
+  const [complete] = await chargerOffres(tx, o.id);
+  if (!complete || !texteVisible(complete, d.langue)) return { ok: false, refus: "indisponible" };
+  // Sans tarif enfant, le module ne demande pas d'enfants (maquette) : chacun compte comme un adulte.
+  const adultes = o.prixEnfantCentimes === null ? d.adultes + d.enfants : d.adultes;
+  const enfants = o.prixEnfantCentimes === null ? 0 : d.enfants;
+  const n = adultes + enfants;
+  const dernierJour = ajouterJours(dateLocale(maintenant), cave.horizonJours);
+  const c = await creneauVise(tx, cave, o, d.date, d.heure, maintenant);
+  const refus = refusCreneau(c, n, o, dernierJour);
+  if (refus) return { ok: false, refus };
+
+  const issue = issueEnLigne(o);
+  const langue = d.langue;
+  const { email } = normaliserContact(d.email);
+  const { telephone } = normaliserContact(d.telephone);
+  // Visiteur retrouvé par son e-mail, jamais par le nom ; un inconnu ne modifie jamais une fiche existante.
+  const [connu] = await tx.select().from(visiteurs).where(eq(visiteurs.email, email!)).limit(1);
+  let visiteurId = connu?.id;
+  if (!connu) {
+    const [v] = await tx.insert(visiteurs).values({ caveId: cave.id, nom: d.nom.trim(), email, telephone, langue }).returning({ id: visiteurs.id });
+    visiteurId = v.id;
+    await noter(tx, cave.id, "visiteur", v.id, "cree", { canal: "site" }, "visiteur");
+  }
+  const options: OptionReservee[] = await optionsChoisies(tx, o.id, optionsBornees(d));
+  const [r] = await tx
+    .insert(reservations)
+    .values({
+      caveId: cave.id,
+      offreId: o.id,
+      visiteurId: visiteurId!,
+      date: d.date,
+      heure: d.heure,
+      adultes,
+      enfants,
+      // Règle transverse : la langue du visiteur est mémorisée à sa première réservation.
+      langue: connu?.langue ?? langue,
+      canal: "site",
+      statut: issue.statut,
+      devis: issue.devis,
+      remarques: d.remarques.trim().slice(0, 1000),
+      options,
+      montantCentimes: montantReservation(o, adultes, enfants, options),
+      tenueJusquAu: issue.statut === "demandee" ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
+    })
+    .returning();
+  await noter(tx, cave.id, "reservation", r.id, issue.type === "confirmee" ? "creee" : issue.type === "devis" ? "demande_creee" : "demande_recue", { canal: "site" }, "visiteur");
+  await prevenir(tx, cave.id, r, issue.type === "confirmee" ? "confirmation" : "demande_recue");
+  await alerterCave(tx, cave.id, r.id, "nouvelle", issue.type === "confirmee" ? {} : { demande: true });
+  // E5.7 — L'accord est séparé de la réservation, daté, et ne se retire pas en décochant une autre fois.
+  if (d.accord) await tx.insert(accordsNouvelles).values({ caveId: cave.id, visiteurId: visiteurId!, reservationId: r.id, canal: "site", texte: TEXTES_MODULE[langue].accord, langue });
+  return { ok: true, jeton: r.jeton, issue: issue.type };
+}
+
+/** Pour les tests et la fiche du visiteur : ses accords, du plus ancien au plus récent. */
+export function lireAccords(caveId: string, visiteurId: string, b?: Base) {
+  return avecCave(caveId, (tx) => tx.select().from(accordsNouvelles).where(eq(accordsNouvelles.visiteurId, visiteurId)).orderBy(accordsNouvelles.donneLe), b);
+}
+
+/**
+ * La clé qui signe le formulaire et les empreintes (E5.8). `ENCAVE_SECRET_FORMULAIRE` si elle est posée ;
+ * sinon dérivée de l'adresse de la base, déjà secrète : rien à régler dans Vercel pour que la protection marche.
+ */
+export function cleFormulaire(env: Record<string, string | undefined> = process.env): string {
+  const propre = env.ENCAVE_SECRET_FORMULAIRE?.trim();
+  if (propre) return propre;
+  return createHash("sha256").update(`encave-formulaire:${env.DATABASE_URL ?? ""}`).digest("hex");
+}
+
+/** L'adresse IP du visiteur, telle que Vercel la transmet (première de la liste). */
+export function adresseIp(enTetes: { get(nom: string): string | null }): string {
+  return (enTetes.get("x-forwarded-for") ?? "").split(",")[0].trim() || enTetes.get("x-real-ip") || "";
+}
+
+/* ---------- Réglages du module (E5.5) ---------- */
+
+export class ReglageModuleRefuse extends Error {}
+
+/** E5.5 — La couleur principale de la cave. */
+export function enregistrerCouleur(caveId: string, couleur: string, b?: Base): Promise<void> {
+  if (!couleurValide(couleur)) return Promise.reject(new ReglageModuleRefuse("Choisis une couleur, par exemple #8a1c2c."));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await tx.update(caves).set({ couleur: couleur.trim().toLowerCase() }).where(eq(caves.id, caveId));
+      await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "couleur", details: { couleur } });
+    },
+    b,
+  );
+}
+
+/** E5.5 — Le logo : déposé hors transaction comme les photos (E1.6) ; l'ancien fichier est supprimé. */
+export async function changerLogo(caveId: string, fichier: Blob | null, stockage: Stockage, b?: Base): Promise<void> {
+  if (fichier) {
+    const refus = verifierPhoto({ type: fichier.type, taille: fichier.size }, 0);
+    if (refus) throw new ReglageModuleRefuse(refus.replace("photo", "image"));
+  }
+  const url = fichier ? await stockage.deposer(`caves/${caveId}/logo`, fichier, fichier.type) : null;
+  const ancien = await avecCave(
+    caveId,
+    async (tx) => {
+      const [c] = await tx.select({ logoUrl: caves.logoUrl }).from(caves).where(eq(caves.id, caveId)).for("update");
+      await tx.update(caves).set({ logoUrl: url }).where(eq(caves.id, caveId));
+      await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: url ? "logo_change" : "logo_retire" });
+      return c?.logoUrl ?? null;
+    },
+    b,
+  ).catch(async (e) => {
+    if (url) await stockage.supprimer(url).catch(() => undefined);
+    throw e;
+  });
+  if (ancien) await stockage.supprimer(ancien).catch(() => undefined);
+}

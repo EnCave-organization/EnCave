@@ -212,6 +212,8 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
       return `Réservation créée${forcee}`;
     case "demande_creee":
       return "Demande reçue, à chiffrer";
+    case "demande_recue":
+      return "Demande reçue, à valider";
     case "confirmee":
       return "Demande validée";
     case "refusee":

@@ -85,7 +85,7 @@ function refuser(message: string): never {
 }
 
 /** L'offre, verrouillée jusqu'à la fin de la transaction : deux saisies sur la même offre passent l'une après l'autre. */
-async function offreVerrouillee(tx: Transaction, offreId: string) {
+export async function offreVerrouillee(tx: Transaction, offreId: string) {
   if (!estUuid(offreId)) refuser(MESSAGES_RESERVATION.offre);
   const [o] = await tx.select().from(offres).where(eq(offres.id, offreId)).for("update");
   if (!o || o.statut !== "publiee" || o.archiveeLe) refuser(MESSAGES_RESERVATION.offre);
@@ -108,6 +108,19 @@ async function controlerPlace(
   exclure?: string,
 ) {
   if (!estDateLocale(date) || !estHeureLocale(heure) || !instantDepuis(date, heure)) refuser(MESSAGES_RESERVATION.date);
+  const c = await creneauVise(tx, cave, o, date, heure, maintenant, exclure);
+  if (!c) refuser(MESSAGES_RESERVATION.heure);
+  const refus = verifierPlace(c, personnes, forcer);
+  if (refus) refuser(refus);
+  // « forcée » seulement quand la cave a vraiment passé outre une règle.
+  return forcer && verifierPlace(c, personnes, false) !== null;
+}
+
+/**
+ * Le créneau visé, calculé comme l'agenda (E2) avec les réservations en base, ou `undefined` s'il n'existe pas.
+ * Une offre sur demande accepte toute date et heure : le créneau est celui que la cave et le visiteur choisissent.
+ */
+export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, date: string, heure: string, maintenant: Date, exclure?: string) {
   const dispo = await lireDisponibilites(tx, exclure);
   const autres = await tx
     .select({ id: offres.id, statut: offres.statut, archiveeLe: offres.archiveeLe, personnesMax: offres.personnesMax, dureeMinutes: offres.dureeMinutes, delaiMinHeures: offres.delaiMinHeures, modeDisponibilite: offres.modeDisponibilite })
@@ -118,16 +131,11 @@ async function controlerPlace(
     calcul = { ...calcul, modeDisponibilite: "dates" };
     dispo.dates.push({ id: "", offreId: o.id, date, heure });
   }
-  const c = creneauxDuJour(calcul, date, autres, dispo, contexteDe(cave, maintenant)).find((x) => x.heure === heure && !x.horsGrille);
-  if (!c) refuser(MESSAGES_RESERVATION.heure);
-  const refus = verifierPlace(c, personnes, forcer);
-  if (refus) refuser(refus);
-  // « forcée » seulement quand la cave a vraiment passé outre une règle.
-  return forcer && verifierPlace(c, personnes, false) !== null;
+  return creneauxDuJour(calcul, date, autres, dispo, contexteDe(cave, maintenant)).find((x) => x.heure === heure && !x.horsGrille);
 }
 
 /** Le visiteur : connu par son id, ou retrouvé par e-mail ou téléphone, sinon créé. Jamais par le nom seul. */
-async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleReservation, langue: Langue): Promise<string> {
+export async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleReservation, langue: Langue): Promise<string> {
   if (s.visiteurId) {
     if (!estUuid(s.visiteurId)) refuser(MESSAGES_RESERVATION.introuvable);
     const [v] = await tx.select({ id: visiteurs.id }).from(visiteurs).where(eq(visiteurs.id, s.visiteurId));
@@ -216,7 +224,7 @@ export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant:
   );
 }
 
-async function optionsChoisies(tx: Transaction, offreId: string, choix: NouvelleReservation["options"]): Promise<OptionReservee[]> {
+export async function optionsChoisies(tx: Transaction, offreId: string, choix: NouvelleReservation["options"]): Promise<OptionReservee[]> {
   const voulues = choix.filter((c) => c.quantite > 0 && estUuid(c.optionId));
   if (!voulues.length) return [];
   const lignes = await tx.select().from(offreOptions).where(and(eq(offreOptions.offreId, offreId), inArray(offreOptions.id, voulues.map((c) => c.optionId))));

@@ -8,6 +8,20 @@ const nextConfig: NextConfig = {
     // E1.6 : une photo réduite par le navigateur pèse moins de 1,5 Mo (REGLES_PHOTOS).
     serverActions: { bodySizeLimit: "2mb" },
   },
+  // E5.2 — Seul le module de réservation (`/r/…`) se place dans le site d'une cave ; le reste ne s'affiche jamais dans un cadre étranger.
+  async headers() {
+    return [
+      { source: "/r/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }] },
+      {
+        source: "/((?!r/).*)",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+      { source: "/module.js", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }, { key: "Access-Control-Allow-Origin", value: "*" }] },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
