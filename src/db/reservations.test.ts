@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { avecCave, type Base } from "./client";
+import { avecCave, definirAuteur, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, messagesVisiteur, offreDates, reservations } from "./schema";
 import { creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
@@ -327,5 +327,18 @@ describe("Cloisonnement entre caves", () => {
     expect(await refus(creerReservation(caveB, saisie({ offreId: degustation }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.offre);
     expect((await lireReservation(caveA.id, id, b))!.statut).toBe("confirmee");
     expect(offreB).toBeTruthy();
+  });
+});
+
+describe("traçabilité (D-075, section 9)", () => {
+  it("l'historique nomme la personne connectée qui a agi, sans son adresse", async () => {
+    definirAuteur(async () => "Pierre Rausis <pierre@trois-murets.example>");
+    try {
+      const { id } = await creerReservation(caveA, saisie({ nom: "Trace", forcer: true }), MAINTENANT, b);
+      const r = (await lireReservation(caveA.id, id, b))!;
+      expect(r.historique[0].qui).toBe("Pierre Rausis");
+    } finally {
+      definirAuteur(async () => null);
+    }
   });
 });

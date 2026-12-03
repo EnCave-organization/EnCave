@@ -229,7 +229,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                   <div>
                     <b>{h.libelle}</b>
                     <span>
-                      {fmtHeure.format(h.le)} · {h.par === "visiteur" ? "Le visiteur" : h.par === "assistant" ? "L'assistant" : "La cave"}
+                      {fmtHeure.format(h.le)} · {h.par === "visiteur" ? "Le visiteur" : h.par === "assistant" ? "L'assistant" : (h.qui ?? "La cave")}
                     </span>
                   </div>
                 </li>
@@ -243,9 +243,13 @@ export default async function PageReservation({ params, searchParams }: PageProp
             <dl className="ec-kv">
               <dt>Nom</dt>
               <dd>
-                <Lien className="lnk" href={`/cave/${slug}/visiteurs/${v.id}`}>
-                  {v.nom}
-                </Lien>
+                {peutAcceder(cave.acces.role, "visiteurs") ? (
+                  <Lien className="lnk" href={`/cave/${slug}/visiteurs/${v.id}`}>
+                    {v.nom}
+                  </Lien>
+                ) : (
+                  v.nom
+                )}
               </dd>
               {v.email && (
                 <>

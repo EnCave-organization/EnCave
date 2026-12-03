@@ -1,4 +1,6 @@
-import { AttenteEnvoi } from "@/composants/attente";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Copier } from "@/composants/copier";
+import { adresseApp } from "@/db/notifications";
 import { Toast } from "@/composants/toast";
 import { listerMembres } from "@/db/connexion";
 import { DESCRIPTIONS_ROLE, LIBELLES_ROLE, ROLES } from "@/domaine/connexion/regles";
@@ -18,6 +20,7 @@ export default async function PageEquipe({ params, searchParams }: PageProps<"/c
   const membres = await listerMembres(cave.id);
   const erreur = typeof q.erreur === "string" ? q.erreur : undefined;
   const fait = typeof q.fait === "string" ? FAITS[q.fait] : undefined;
+  const connexion = `${adresseApp()}/connexion`;
 
   return (
     <>
@@ -58,23 +61,39 @@ export default async function PageEquipe({ params, searchParams }: PageProps<"/c
                         ))}
                       </select>
                       <button type="submit" className="ec-btn">
-                        Changer
+                        Changer le rôle
                       </button>
                     </form>
                   </span>
-                  {m.id !== cave.acces.membreId && (
-                    <form action={retirerMembreAction.bind(null, slug, m.id)}>
-                      <button type="submit" className="ec-btn" aria-label={`Retirer ${m.nom}`}>
+                  {m.id !== cave.acces.membreId &&
+                    (q.retirer === m.id ? (
+                      <form action={retirerMembreAction.bind(null, slug, m.id)} className="acts-ligne">
+                        <Lien className="ec-btn" href={`/cave/${slug}/reglages/equipe`} replace scroll={false}>
+                          Garder
+                        </Lien>
+                        <button type="submit" className="ec-btn ec-btn--danger">
+                          Oui, retirer {m.nom}
+                        </button>
+                      </form>
+                    ) : (
+                      <Lien className="ec-btn" href={`/cave/${slug}/reglages/equipe?retirer=${m.id}`} replace scroll={false} aria-label={`Retirer ${m.nom}`}>
                         Retirer
-                      </button>
-                    </form>
-                  )}
+                      </Lien>
+                    ))}
                 </div>
               ))}
             </div>
           </section>
         </section>
         <aside className="stack">
+          <section className="ec-card">
+            <h2 className="ec-card-title">L&apos;adresse à donner</h2>
+            <div className="snippet">
+              <code>{connexion}</code>
+              <Copier texte={connexion} libelle="Copier l'adresse de connexion" />
+            </div>
+            <span className="ec-help">La même pour toute l&apos;équipe, à ouvrir sur le téléphone ou l&apos;ordinateur.</span>
+          </section>
           <section className="ec-card">
             <h2 className="ec-card-title">Ajouter une personne</h2>
             <form action={ajouterMembreAction.bind(null, slug)} className="form equipe-ajout">
@@ -90,7 +109,7 @@ export default async function PageEquipe({ params, searchParams }: PageProps<"/c
                 <legend className="ec-label">Rôle</legend>
                 {ROLES.map((r) => (
                   <label key={r} className="radio-ligne">
-                    <input type="radio" name="role" value={r} defaultChecked={r === "bureau"} />
+                    <input type="radio" name="role" value={r} required />
                     <span>
                       <b>{LIBELLES_ROLE[r]}</b> · {DESCRIPTIONS_ROLE[r]}
                     </span>
@@ -101,7 +120,7 @@ export default async function PageEquipe({ params, searchParams }: PageProps<"/c
                 Ajouter
               </button>
               <AttenteEnvoi />
-              <span className="ec-help">Dis-lui d&apos;ouvrir EnCave et d&apos;entrer son adresse : un code lui arrive par e-mail.</span>
+              <span className="ec-help">Puis donne-lui l&apos;adresse ci-dessous : elle y entre son e-mail et reçoit un code.</span>
             </form>
           </section>
         </aside>

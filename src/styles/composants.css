@@ -167,3 +167,6 @@ a.ec-chip[aria-current=page]{border-color:var(--brand-text);background:var(--bra
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 .ec-loader tspan{animation:none;fill-opacity:1;stroke-dashoffset:0}
 .ec-btn.is-busy::after{animation:none;content:"..."}}
+
+/* Sur téléphone, un champ sous 16 px fait zoomer Safari à la saisie (campagne connexion, 3.12.2026). */
+@media (max-width:599px){.ec-input{font-size:16px}}

@@ -44,7 +44,7 @@ export async function exigerAcces(slug: string, partie: Partie): Promise<CaveCon
   if (!session) redirect(`/connexion?suite=${encodeURIComponent(`/cave/${slug}`)}`);
   const acces = session.acces.find((a) => a.slug === slug);
   if (!acces) notFound();
-  if (!peutAcceder(acces.role, partie)) redirect(pageDeDepart(slug, acces.role));
+  if (!peutAcceder(acces.role, partie)) redirect(`${pageDeDepart(slug, acces.role)}?refus=role`);
   return { ...acces.cave, acces };
 }
 

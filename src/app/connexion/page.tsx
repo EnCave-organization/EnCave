@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AttenteEnvoi } from "@/composants/attente";
 import { sessionCourante } from "@/app/acces";
-import { CODE_CHIFFRES, CODE_VALIDITE_MINUTES, COOKIE_CONNEXION, pageDeDepart, suiteSure } from "@/domaine/connexion/regles";
+import { CODE_CHIFFRES, CODE_VALIDITE_MINUTES, COOKIE_CONNEXION, SESSION_JOURS, pageDeDepart, suiteSure } from "@/domaine/connexion/regles";
 import { demanderCodeAction, verifierCodeAction } from "./actions";
 import { lireAttente } from "./attente";
 
@@ -12,7 +12,7 @@ const ERREURS: Record<string, string> = {
   email: "Cette adresse e-mail n'est pas valable.",
   trop: "Trop de codes demandés pour cette adresse. Réessaie dans une heure.",
   envoi: "L'e-mail n'a pas pu partir. Réessaie dans un instant.",
-  expire: "Ce code n'est plus valable. Demande-en un nouveau.",
+  expire: `Ce code n'est plus valable : trop d'essais, ou plus de ${CODE_VALIDITE_MINUTES} minutes. Demande-en un nouveau.`,
 };
 
 /** Se connecter : une adresse e-mail, puis le code reçu. Pas de mot de passe à retenir (D-075). */
@@ -82,7 +82,7 @@ export default async function PageConnexion({ searchParams }: PageProps<"/connex
               <AttenteEnvoi />
             </form>
             <p className="muted">
-              <a className="lnk" href={suite ? `/connexion?suite=${encodeURIComponent(suite)}` : "/connexion"}>
+              <a className="ec-btn ec-btn--quiet" href={`/connexion?${new URLSearchParams({ ...(suite && { suite }), email: attente.email })}`}>
                 Changer d&apos;adresse ou recevoir un nouveau code
               </a>
             </p>
@@ -105,13 +105,14 @@ export default async function PageConnexion({ searchParams }: PageProps<"/connex
               {suite && <input type="hidden" name="suite" value={suite} />}
               <label className="ec-field">
                 <span className="ec-label">Adresse e-mail</span>
-                <input className="ec-input" type="email" name="email" autoComplete="email" inputMode="email" required autoFocus />
+                <input className="ec-input" type="email" name="email" autoComplete="email" inputMode="email" required autoFocus defaultValue={typeof q.email === "string" ? q.email : undefined} />
               </label>
               <button type="submit" className="ec-btn ec-btn--primary ec-btn--block">
                 Recevoir un code
               </button>
               <AttenteEnvoi />
             </form>
+            <p className="quiet">Tu restes connecté {SESSION_JOURS} jours sur cet appareil. Sur un ordinateur partagé, déconnecte-toi en partant (Mon compte).</p>
           </>
         )}
       </div>

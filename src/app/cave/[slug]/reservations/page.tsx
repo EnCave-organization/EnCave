@@ -5,7 +5,8 @@ import { chargerListe, LIMITE_LISTE, type LigneReservation } from "@/db/reservat
 import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
-import { peutAcceder } from "@/domaine/connexion/regles";
+import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
+import { Toast } from "@/composants/toast";
 import { caveOu404 } from "../donnees";
 import { Montant, Statut } from "./ui";
 
@@ -174,6 +175,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
         </div>
       )}
       <p className="foot">Montants en CHF, TVA incluse. Les heures sont en heure suisse.</p>
+      {q.refus === "role" && <Toast texte={MESSAGE_REFUS_ROLE} />}
     </>
   );
 }

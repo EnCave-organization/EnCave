@@ -159,6 +159,7 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
   .ec-chip{min-height:38px}
   .topsearch,.who span{display:none}
   .topcave,.topmic{display:flex}
+  .topcave{min-height:var(--touch-min)}
   .who{margin-left:0}
   .head{margin-top:var(--space-4);align-items:stretch;flex-direction:column;gap:var(--space-3)}
   .title-page{font-size:26px;line-height:28px}
