@@ -85,8 +85,13 @@ export const caves = pgTable("caves", {
   moduleMaxParVisiteur: integer().notNull().default(3),
   moduleMaxParAdresse: integer().notNull().default(20),
   moduleFenetreMinutes: integer().notNull().default(60),
+  /**
+   * Section 12 — L'âge minimum annoncé sur le module. 18 ans par défaut (choix de Sam, 3.12.2026, D-074) ;
+   * jamais sous l'âge légal du vin en Suisse, 16 ans (LDAl art. 14 al. 1).
+   */
+  ageMinimum: integer().notNull().default(18),
   creeeLe: horodatage(),
-}, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`)]);
+}, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
 
 /** Une offre : ce que la cave vend (E1). */
 export const offres = pgTable(

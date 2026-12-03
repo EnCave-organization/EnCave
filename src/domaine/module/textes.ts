@@ -5,7 +5,7 @@
  */
 import type { Langue } from "@/domaine/offres/choix";
 import { delai } from "@/domaine/notifications/textes";
-import { AGE_LEGAL_VIN, type RefusEnLigne } from "./regles";
+import type { RefusEnLigne } from "./regles";
 
 export type TextesModule = {
   reserver: string;
@@ -43,7 +43,7 @@ export type TextesModule = {
   parLaCave: (heures: number) => string;
   devisTexte: string;
   surPlace: string;
-  age: string;
+  age: (ans: number) => string;
   confirmer: (montant: string | null) => string;
   envoyerDemande: string;
   dateSouhaitee: string;
@@ -105,7 +105,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     parLaCave: (h) => `La cave confirme votre demande sous ${delai(h, "fr")}.`,
     devisTexte: "La cave vous envoie une proposition et un prix par e-mail.",
     surPlace: "Vous payez sur place.",
-    age: `La dégustation de vin est réservée aux personnes de ${AGE_LEGAL_VIN} ans et plus.`,
+    age: (ans) => `La dégustation de vin est réservée aux personnes de ${ans} ans et plus.`,
     confirmer: (m) => (m ? `Réserver · ${m}` : "Réserver"),
     envoyerDemande: "Envoyer la demande",
     dateSouhaitee: "Date souhaitée",
@@ -174,7 +174,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     parLaCave: (h) => `Der Weinkeller bestätigt Ihre Anfrage innert ${delai(h, "de")}.`,
     devisTexte: "Der Weinkeller sendet Ihnen ein Angebot mit Preis per E-Mail.",
     surPlace: "Sie bezahlen vor Ort.",
-    age: `Die Weindegustation ist Personen ab ${AGE_LEGAL_VIN} Jahren vorbehalten.`,
+    age: (ans) => `Die Weindegustation ist Personen ab ${ans} Jahren vorbehalten.`,
     confirmer: (m) => (m ? `Buchen · ${m}` : "Buchen"),
     envoyerDemande: "Anfrage senden",
     dateSouhaitee: "Gewünschtes Datum",
@@ -243,7 +243,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     parLaCave: (h) => `The cellar confirms your request within ${delai(h, "en")}.`,
     devisTexte: "The cellar will email you a proposal and a price.",
     surPlace: "You pay at the cellar.",
-    age: `Wine tasting is for people aged ${AGE_LEGAL_VIN} and over.`,
+    age: (ans) => `Wine tasting is for people aged ${ans} and over.`,
     confirmer: (m) => (m ? `Book · ${m}` : "Book"),
     envoyerDemande: "Send request",
     dateSouhaitee: "Preferred date",

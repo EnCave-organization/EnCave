@@ -1,0 +1,2 @@
+ALTER TABLE "caves" ADD COLUMN "age_minimum" integer DEFAULT 18 NOT NULL;--> statement-breakpoint
+ALTER TABLE "caves" ADD CONSTRAINT "caves_age_minimum" CHECK ("caves"."age_minimum" between 16 and 99);

@@ -151,10 +151,9 @@ export function emailPlausible(v: string): boolean {
 
 /**
  * Section 12 de la référence : « les offres s'adressent aux adultes ; la mention d'âge légal figure sur le module ».
- * L'âge légal pour le vin en Suisse : 16 ans (loi sur les denrées alimentaires, LDAl, art. 14 al. 1 ;
- * https://www.bag.admin.ch/fr/interdiction-de-remettre-de-lalcool). Un spiritueux, c'est 18 ans : à revoir si une offre en sert.
+ * L'âge annoncé est un réglage de la cave (`caves.age_minimum`, 18 ans par défaut, D-074). Il ne descend jamais sous
+ * l'âge légal du vin en Suisse : 16 ans (LDAl art. 14 al. 1, https://www.bag.admin.ch/fr/interdiction-de-remettre-de-lalcool).
  */
-export const AGE_LEGAL_VIN = 16;
 
 /** Les deux encres du design system (`--surface` et `--ink`, tokens.css) entre lesquelles on choisit sur la couleur de la cave. */
 export const ENCRES = { claire: "#ffffff", foncee: "#1c1917" } as const;

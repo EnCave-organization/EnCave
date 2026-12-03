@@ -429,3 +429,9 @@ maj: 2026-12-03
 **Pourquoi :** chaque point faisait perdre une réservation (saisie perdue, offre invisible, calendrier coupé) ou laissait la cave dans le noir (accord, alerte, origine). Le bloc « Intégrer du HTML » de Wix est un cadre fermé : la fenêtre du bouton risquait de s'y ouvrir. Un lien ne peut pas casser. Écartés : baisser le délai minimum (un robot rapide passerait) ; garder la saisie dans l'adresse (le nom et l'e-mail finiraient dans l'historique et les journaux) ; cacher une offre non traduite (le touriste ignore qu'elle existe) ; une page d'accueil de la cave à part (la connexion la remplacera).
 **Décidé par :** agent ; Sam peut revoir le point 3 (montrer en français ou cacher)
 **Statut :** active
+
+## D-074 · 03.12.2026 · Âge minimum du module : 18 ans, réglage de la cave
+**Décision :** la mention d'âge du module dit « 18 ans et plus ». L'âge est une colonne de la cave (`caves.age_minimum`, 18 par défaut, migration 0009), contrôlée en base entre 16 et 99 : il ne descend jamais sous l'âge légal du vin en Suisse (16 ans, LDAl art. 14 al. 1). Remplace le point 5 de D-072.
+**Pourquoi :** choix de Sam (« On met 18 ans »), conforme à la référence (section 12 : « les offres s'adressent aux adultes »). Une colonne plutôt qu'une constante : aucune valeur codée en dur, et une cave pourra l'ajuster plus tard sans code. Écartés : garder 16 ans (D-072) ; un âge par offre (aucune cave ne l'a demandé).
+**Décidé par :** Sam
+**Statut :** active
