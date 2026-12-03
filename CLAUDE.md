@@ -42,6 +42,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `codeur` — développe une étape, tests d'abord.
 - `verificateur` — relit à contexte vierge et rend un verdict avant chaque merge.
 - `ux-ui` — tranche les questions de maquette et d'interface (pile design D-035).
+- `secretaire-cave` — teste l'application comme une secrétaire de cave, sur des scénarios réels, et rend les écarts avec la référence.
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
 
 **Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
