@@ -14,6 +14,14 @@ export async function creerBaseDeTest(): Promise<{ b: Base; url: string; fermer:
   const admin = new Client({ connectionString: URL_TEST });
   await admin.connect();
   await admin.query(`create database ${nom}`);
+  // Le rôle `encave_app` vaut pour tout le serveur Postgres. Deux fichiers de test qui migrent
+  // en même temps peuvent le créer ensemble (vu en CI le 3.12.2026) : on le crée ici d'abord,
+  // et celui qui arrive second ignore le doublon. La migration le trouve alors déjà là.
+  await admin
+    .query("create role encave_app nologin nosuperuser nobypassrls")
+    .catch((e: { code?: string }) => {
+      if (e.code !== "42710" && e.code !== "23505") throw e;
+    });
   await admin.end();
   const url = new URL(URL_TEST);
   url.pathname = `/${nom}`;

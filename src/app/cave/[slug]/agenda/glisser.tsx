@@ -96,6 +96,13 @@ function useGlisser(
       clearTimeout(minuterie);
       finir(true);
     };
+    // Le navigateur a repris le geste (défilement, appel) : on annule, rien ne part.
+    const doigtAnnule = () => {
+      clearTimeout(minuterie);
+      if (!actif) return;
+      actif = false;
+      suivi.current.annuler();
+    };
     const clic = (e: MouseEvent) => {
       if (!ignorerClic) return;
       ignorerClic = false;
@@ -117,7 +124,7 @@ function useGlisser(
     el.addEventListener("touchstart", doigt, { passive: true });
     el.addEventListener("touchmove", doigtBouge, { passive: false });
     el.addEventListener("touchend", doigtFin);
-    el.addEventListener("touchcancel", doigtFin);
+    el.addEventListener("touchcancel", doigtAnnule);
     el.addEventListener("click", clic, true);
     el.addEventListener("contextmenu", menu);
     window.addEventListener("keydown", echap);
@@ -129,7 +136,7 @@ function useGlisser(
       el.removeEventListener("touchstart", doigt);
       el.removeEventListener("touchmove", doigtBouge);
       el.removeEventListener("touchend", doigtFin);
-      el.removeEventListener("touchcancel", doigtFin);
+      el.removeEventListener("touchcancel", doigtAnnule);
       el.removeEventListener("click", clic, true);
       el.removeEventListener("contextmenu", menu);
       window.removeEventListener("keydown", echap);
