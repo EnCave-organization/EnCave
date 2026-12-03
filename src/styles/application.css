@@ -279,3 +279,12 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .rec-btn svg{width:28px;height:28px}
 .rec-time{font-variant-numeric:tabular-nums}
 .rec .ec-help{color:var(--danger-text)}
+
+/* Chargement d'une page (en attendant le loader de l'UX) */
+.chargement{display:grid;gap:var(--space-3);padding-top:var(--space-2)}
+.squelette{border-radius:var(--radius-md);background:var(--surface-muted);animation:ec-pulse 1.2s ease-in-out infinite}
+.squelette--titre{height:34px;width:45%}
+.squelette--ligne{height:18px;width:65%;margin-bottom:var(--space-3)}
+.squelette--carte{height:96px;border-radius:var(--radius-lg)}
+@keyframes ec-pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.squelette{animation:none}}

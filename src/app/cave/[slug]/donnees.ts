@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { trouverCave, type Cave } from "@/db/offres";
 
@@ -6,11 +7,12 @@ import { trouverCave, type Cave } from "@/db/offres";
  * Tant que la connexion des utilisateurs n'existe pas (Better Auth, fil à part),
  * l'adresse suffit pour ouvrir le back-office d'une cave de démonstration.
  */
-export async function caveOu404(slug: string): Promise<Cave> {
+export const caveOu404 = cache(async (slug: string): Promise<Cave> => {
+  // `cache` : la barre de navigation et la page demandent la même cave, une seule requête par affichage.
   const cave = await trouverCave(slug);
   if (!cave) notFound();
   return cave;
-}
+});
 
 /** Les initiales de la cave, pour sa pastille : « Cave des Trois Murets » → « TM ». */
 export function initiales(nom: string): string {

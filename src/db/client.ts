@@ -37,8 +37,8 @@ export function utiliserBase(b: Base) {
 /** Exécute `fn` pour une cave : rien d'une autre cave n'est visible ni modifiable. */
 export async function avecCave<T>(caveId: string, fn: (tx: Transaction) => Promise<T>, b: Base = base()): Promise<T> {
   return b.transaction(async (tx) => {
-    await tx.execute(sql`select set_config('app.cave_id', ${caveId}, true)`);
-    await tx.execute(sql`set local role encave_app`);
+    // Un seul aller-retour : déclarer la cave et prendre le rôle applicatif (équivaut à SET LOCAL ROLE).
+    await tx.execute(sql`select set_config('app.cave_id', ${caveId}, true), set_config('role', 'encave_app', true)`);
     return fn(tx);
   });
 }
