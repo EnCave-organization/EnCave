@@ -1,0 +1,57 @@
+/**
+ * Les listes fermées des réservations (E3). Règles métier tirées de la référence
+ * (section E3) et de la maquette validée (`docs/maquettes/app/e-reservations.js`).
+ * Pour en changer : la référence d'abord, puis ce fichier, puis la migration.
+ */
+
+/** E3.3 — Les statuts d'une réservation. */
+export const STATUTS_RESERVATION = ["demandee", "confirmee", "annulee_visiteur", "annulee_cave", "venue", "absente"] as const;
+export type StatutReservation = (typeof STATUTS_RESERVATION)[number];
+
+export const LIBELLES_STATUT: Record<StatutReservation, string> = {
+  demandee: "Demandée",
+  confirmee: "Confirmée",
+  annulee_visiteur: "Annulée par le visiteur",
+  annulee_cave: "Annulée par la cave",
+  venue: "Venue",
+  absente: "Absente",
+};
+
+/** E3.4 — Le canal d'origine. Le site arrive avec E5. */
+export const CANAUX = ["telephone", "sur_place", "email", "whatsapp", "site"] as const;
+export type Canal = (typeof CANAUX)[number];
+
+export const LIBELLES_CANAL: Record<Canal, string> = {
+  telephone: "Téléphone",
+  sur_place: "Sur place",
+  email: "E-mail",
+  whatsapp: "WhatsApp",
+  site: "Site",
+};
+
+/** Les canaux qu'une cave choisit à la saisie manuelle (le site saisit lui-même). */
+export const CANAUX_SAISIE: readonly Canal[] = ["telephone", "sur_place", "email", "whatsapp"];
+
+/** E3.8 — Où en est une demande sur devis. */
+export const ETATS_DEVIS = ["a_chiffrer", "envoye", "accepte"] as const;
+export type EtatDevis = (typeof ETATS_DEVIS)[number];
+
+/** Qui a agi (règle E3 : chaque changement est daté et attribué). */
+export const ACTEURS = ["cave", "visiteur", "assistant"] as const;
+export type Acteur = (typeof ACTEURS)[number];
+
+/** Les messages au visiteur qu'une réservation prépare (envoyés par E4). */
+export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis"] as const;
+export type TypeMessage = (typeof TYPES_MESSAGE)[number];
+
+export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
+  confirmation: "Confirmation",
+  modification: "Réservation modifiée",
+  annulation: "Annulation",
+  devis: "Prix proposé",
+};
+
+/** E3.7 — Motifs proposés (maquette). « À la demande du visiteur » rend l'annulation au visiteur. */
+export const MOTIF_VISITEUR = "À la demande du visiteur";
+export const MOTIFS_ANNULATION: readonly string[] = ["Météo", "Imprévu à la cave", MOTIF_VISITEUR];
+export const MOTIFS_REFUS: readonly string[] = ["Plus de place ce jour-là", "Caveau fermé", "Demande hors de nos offres"];

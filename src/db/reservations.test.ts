@@ -1,0 +1,299 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { caves, messagesVisiteur, offreDates, reservations } from "./schema";
+import { creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
+import { ajouterDateOffre, ajouterHoraires, bloquerCreneau, chargerCalendrier, contexteDe, deplacerDateOffre, retirerDateOffre, SaisieCalendrierRefusee } from "./calendrier";
+import {
+  accepterDevis,
+  annulerReservation,
+  chiffrerDemande,
+  confirmerDemande,
+  creerReservation,
+  deplacerReservation,
+  listerReservations,
+  listerVisiteurs,
+  lireReservation,
+  lireVisiteur,
+  marquerPresence,
+  modifierReservation,
+  modifierVisiteur,
+  SaisieReservationRefusee,
+  type NouvelleReservation,
+} from "./reservations";
+import { schemaSaisieOffre } from "@/domaine/offres/saisie";
+import { creneauxDuJour } from "@/domaine/calendrier/regles";
+import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+
+let b: Base;
+let fermer: () => Promise<void>;
+let caveA: Cave;
+let caveB: Cave;
+let degustation: string;
+let devis: string;
+let evenement: string;
+let offreB: string;
+// Mardi 1er décembre 2026, 09:00 en Suisse.
+const MAINTENANT = new Date("2026-12-01T08:00:00Z");
+const MARDI = "2026-12-08";
+
+async function nouvelleCave(slug: string): Promise<Cave> {
+  const id = crypto.randomUUID();
+  await avecCave(
+    id,
+    (tx) =>
+      tx.insert(caves).values({
+        id, slug, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
+        offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 1,
+        offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
+        offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours: 180, demandeDelaiHeures: 48,
+      }),
+    b,
+  );
+  return (await trouverCave(slug, b))!;
+}
+
+async function offre(cave: Cave, m: Record<string, unknown> = {}) {
+  const s = schemaSaisieOffre.parse({
+    type: "degustation", titre: "Dégustation", description: "", modePrix: "par_personne", prix: "25", prixEnfant: "0",
+    duree: "60", personnesMin: "1", personnesMax: "12", languesParlees: ["fr"], confirmation: "immediate",
+    delaiMinHeures: "24", annulationGratuiteHeures: "24", lieu: "Au caveau", infosPratiques: "",
+    options: [{ nom: "Planchette", prix: "18" }], ...m,
+  });
+  const id = await creerOffre(cave, s, b);
+  expect(await publierOffre(cave, id, ["de"], b)).toEqual({ ok: true });
+  return id;
+}
+
+const saisie = (m: Partial<NouvelleReservation> = {}): NouvelleReservation => ({
+  offreId: degustation, date: MARDI, heure: "10:00", adultes: 2, enfants: 0, nom: "Anna Müller",
+  contact: "", langue: "de", canal: "telephone", remarques: "", options: [], forcer: false, ...m,
+});
+
+async function refus(p: Promise<unknown>) {
+  try {
+    await p;
+  } catch (e) {
+    if (e instanceof SaisieReservationRefusee || e instanceof SaisieCalendrierRefusee) return e.message;
+    throw e;
+  }
+  throw new Error("accepté à tort");
+}
+
+async function creneau(cave: Cave, offreId: string, date: string, heure: string) {
+  const { offres, dispo } = await chargerCalendrier(cave.id, b);
+  const o = offres.find((x) => x.id === offreId)!;
+  return creneauxDuJour(o, date, offres, dispo, contexteDe(cave, MAINTENANT)).find((c) => c.heure === heure)!;
+}
+
+beforeAll(async () => {
+  ({ b, fermer } = await creerBaseDeTest());
+  caveA = await nouvelleCave("res-a");
+  caveB = await nouvelleCave("res-b");
+  degustation = await offre(caveA);
+  await ajouterHoraires(caveA.id, degustation, [2, 3, 4, 5, 6], "10:00", b);
+  await ajouterHoraires(caveA.id, degustation, [2, 3, 4, 5, 6], "15:00", b);
+  devis = await offre(caveA, { type: "groupe", titre: "Sortie d'entreprise", modePrix: "sur_devis", prix: "", prixEnfant: "", personnesMax: "40", duree: "" });
+  evenement = await offre(caveA, { type: "evenement", titre: "Raclette", personnesMax: "40" });
+  await ajouterDateOffre(caveA.id, evenement, "2026-12-18", "19:00", MAINTENANT, b);
+  offreB = await offre(caveB);
+  await ajouterHoraires(caveB.id, offreB, [2], "10:00", b);
+});
+afterAll(async () => fermer());
+
+describe("E3.1 et E3.2 — saisie et places", () => {
+  it("une saisie confirmée prend ses places et prépare la confirmation", async () => {
+    const { id, numero } = await creerReservation(caveA, saisie({ adultes: 2, enfants: 1, contact: "anna@exemple.ch", options: [{ optionId: (await lireOffre(caveA.id, degustation, b))!.options[0].id!, quantite: 1 }] }), MAINTENANT, b);
+    expect(numero).toBeGreaterThanOrEqual(1001);
+    const r = (await lireReservation(caveA.id, id, b))!;
+    expect(r).toMatchObject({ statut: "confirmee", montantCentimes: 6800, forcee: false, langue: "de" });
+    expect(r.visiteur).toMatchObject({ nom: "Anna Müller", email: "anna@exemple.ch" });
+    expect(r.messages.map((m) => m.type)).toEqual(["confirmation"]);
+    expect(r.historique[0].libelle).toBe("Réservation créée");
+    expect((await creneau(caveA, degustation, MARDI, "10:00")).prises).toBe(3);
+  });
+
+  it("refuse un dépassement, sauf forcé", async () => {
+    // 3 déjà pris : il reste 9.
+    expect(await refus(creerReservation(caveA, saisie({ adultes: 10 }), MAINTENANT, b))).toBe("Il reste 9 places sur ce créneau, pas 10.");
+    const { id } = await creerReservation(caveA, saisie({ adultes: 10, forcer: true, nom: "Grand groupe" }), MAINTENANT, b);
+    const r = (await lireReservation(caveA.id, id, b))!;
+    expect(r.forcee).toBe(true);
+    expect(r.historique[0].libelle).toBe("Réservation créée (saisie forcée)");
+    expect((await creneau(caveA, degustation, MARDI, "10:00")).etat).toBe("complet");
+  });
+
+  it("deux saisies en même temps sur le dernier créneau : une seule passe", async () => {
+    const date = "2026-12-09";
+    const resultats = await Promise.allSettled([
+      creerReservation(caveA, saisie({ date, adultes: 8, nom: "Un" }), MAINTENANT, b),
+      creerReservation(caveA, saisie({ date, adultes: 8, nom: "Deux" }), MAINTENANT, b),
+    ]);
+    expect(resultats.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+    expect((await creneau(caveA, degustation, date, "10:00")).prises).toBe(8);
+  });
+
+  it("bloqué : refus sauf forcer ; heure inexistante ou passé : toujours refusé", async () => {
+    await bloquerCreneau(caveA.id, degustation, "2026-12-10", "10:00", "Livraison", MAINTENANT, b);
+    expect(await refus(creerReservation(caveA, saisie({ date: "2026-12-10" }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.bloque);
+    await creerReservation(caveA, saisie({ date: "2026-12-10", forcer: true }), MAINTENANT, b);
+    expect(await refus(creerReservation(caveA, saisie({ heure: "11:00", forcer: true }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.heure);
+    expect(await refus(creerReservation(caveA, saisie({ date: "2026-11-28", forcer: true }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.passe);
+  });
+
+  it("le délai minimum de l'offre ne vaut pas pour la cave", async () => {
+    // Délai de 24 h ; le créneau est dans une heure.
+    await creerReservation(caveA, saisie({ date: "2026-12-01", heure: "10:00", nom: "Au téléphone" }), MAINTENANT, b);
+  });
+
+  it("saisie incomplète refusée", async () => {
+    expect(await refus(creerReservation(caveA, saisie({ nom: " " }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.nom);
+    expect(await refus(creerReservation(caveA, saisie({ adultes: 0 }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.adultes);
+  });
+
+  it("visiteur retrouvé par son e-mail ou son téléphone, jamais par le nom seul", async () => {
+    await creerReservation(caveA, saisie({ date: "2026-12-11", nom: "Anna M.", contact: "ANNA@exemple.ch" }), MAINTENANT, b);
+    await creerReservation(caveA, saisie({ date: "2026-12-11", nom: "Peter Muster", contact: "079 111 22 33" }), MAINTENANT, b);
+    await creerReservation(caveA, saisie({ date: "2026-12-11", nom: "Peter Muster", contact: "+41 79 111 22 33" }), MAINTENANT, b);
+    await creerReservation(caveA, saisie({ date: "2026-12-11", nom: "Sans contact" }), MAINTENANT, b);
+    await creerReservation(caveA, saisie({ date: "2026-12-11", nom: "Sans contact" }), MAINTENANT, b);
+    const v = await listerVisiteurs(caveA.id, "", b);
+    expect(v.filter((x) => x.email === "anna@exemple.ch")).toHaveLength(1);
+    expect(v.filter((x) => x.telephone === "+41791112233")).toHaveLength(1);
+    expect(v.filter((x) => x.nom === "Sans contact")).toHaveLength(2);
+  });
+
+  it("sans e-mail ni téléphone : aucun message préparé", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-12", nom: "De passage" }), MAINTENANT, b);
+    expect((await lireReservation(caveA.id, id, b))!.messages).toEqual([]);
+  });
+});
+
+describe("E3.8 — demande sur devis", () => {
+  it("à chiffrer, puis prix envoyé, puis accepté", async () => {
+    const { id } = await creerReservation(caveA, saisie({ offreId: devis, date: "2026-12-17", heure: "16:00", adultes: 14, nom: "Fiduciaire Morand", contact: "morand@exemple.ch", langue: "fr", canal: "email" }), MAINTENANT, b);
+    let r = (await lireReservation(caveA.id, id, b))!;
+    expect(r).toMatchObject({ statut: "demandee", devis: "a_chiffrer", montantCentimes: null });
+    expect(r.tenueJusquAu?.toISOString()).toBe(new Date(MAINTENANT.getTime() + 48 * 3_600_000).toISOString());
+    expect(r.messages).toEqual([]);
+    // La demande apparaît dans l'agenda à son heure et tient ses places.
+    expect((await creneau(caveA, devis, "2026-12-17", "16:00")).prises).toBe(14);
+    expect(await refus(chiffrerDemande(caveA.id, id, 0, b))).toBe(MESSAGES_RESERVATION.prix);
+    await chiffrerDemande(caveA.id, id, 5800, b);
+    r = (await lireReservation(caveA.id, id, b))!;
+    expect(r).toMatchObject({ devis: "envoye", montantCentimes: 81200, prixDevisCentimes: 5800, statut: "demandee" });
+    await accepterDevis(caveA.id, id, b);
+    r = (await lireReservation(caveA.id, id, b))!;
+    expect(r).toMatchObject({ statut: "confirmee", devis: "accepte" });
+    expect(r.messages.map((m) => m.type)).toEqual(["devis", "confirmation"]);
+    expect(r.historique.map((h) => h.libelle)).toEqual(["Demande reçue, à chiffrer", "Prix envoyé : 58 CHF par personne", "Prix accepté, réservation confirmée"]);
+  });
+});
+
+describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
+  it("annuler : motif obligatoire, places libérées, visiteur prévenu", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-15", heure: "15:00", adultes: 4, contact: "ann@exemple.ch" }), MAINTENANT, b);
+    expect(await refus(annulerReservation(caveA.id, id, "", "", b))).toBe(MESSAGES_RESERVATION.motif);
+    await annulerReservation(caveA.id, id, "Météo", "Désolés pour la grêle.", b);
+    const r = (await lireReservation(caveA.id, id, b))!;
+    expect(r).toMatchObject({ statut: "annulee_cave", motifAnnulation: "Météo" });
+    expect(r.messages.map((m) => [m.type, m.details])).toContainEqual(["annulation", { mot: "Désolés pour la grêle.", motif: "Météo" }]);
+    expect((await creneau(caveA, degustation, "2026-12-15", "15:00")).prises).toBe(0);
+    expect(await refus(annulerReservation(caveA.id, id, "Météo", "", b))).toBe(MESSAGES_RESERVATION.action);
+  });
+
+  it("« À la demande du visiteur » : annulée par le visiteur", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-15" }), MAINTENANT, b);
+    await annulerReservation(caveA.id, id, "À la demande du visiteur", "", b);
+    expect((await lireReservation(caveA.id, id, b))!.statut).toBe("annulee_visiteur");
+  });
+
+  it("modifier : contrôle des places sans compter la réservation elle-même", async () => {
+    const autre = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 6, nom: "Autre" }), MAINTENANT, b);
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 4, contact: "mod@exemple.ch" }), MAINTENANT, b);
+    // 10 prises sur 12 : passer de 4 à 6 = 12, possible ; à 7, non.
+    await modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 6, enfants: 0, remarques: "Anniversaire", forcer: false }, MAINTENANT, b);
+    expect(await refus(modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 7, enfants: 0, remarques: "", forcer: false }, MAINTENANT, b))).toBe("Il reste 6 places sur ce créneau, pas 7.");
+    const r = (await lireReservation(caveA.id, id, b))!;
+    expect(r).toMatchObject({ adultes: 6, remarques: "Anniversaire", montantCentimes: 15000 });
+    expect(r.historique.at(-1)!.libelle).toBe("Passée de 4 à 6 personnes, remarque modifiée");
+    expect(r.messages.map((m) => m.type)).toEqual(["confirmation", "modification"]);
+    expect(autre.id).toBeTruthy();
+  });
+
+  it("déplacer (glisser dans l'agenda) : nouvelle heure, visiteur prévenu", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-17", heure: "10:00", contact: "dep@exemple.ch" }), MAINTENANT, b);
+    await deplacerReservation(caveA, id, "2026-12-18", "15:00", MAINTENANT, b);
+    const r = (await lireReservation(caveA.id, id, b))!;
+    expect([r.date, r.heure]).toEqual(["2026-12-18", "15:00"]);
+    expect(r.historique.at(-1)!.libelle).toBe("Déplacée au vendredi 18 décembre, 15:00");
+    expect(r.messages.at(-1)!.type).toBe("modification");
+    expect(await refus(deplacerReservation(caveA, id, "2026-12-18", "12:00", MAINTENANT, b))).toBe(MESSAGES_RESERVATION.heure);
+  });
+
+  it("venue le jour même ; pas avant", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-01", heure: "15:00" }), MAINTENANT, b);
+    await marquerPresence(caveA.id, id, "venue", "2026-12-01", b);
+    expect((await lireReservation(caveA.id, id, b))!.statut).toBe("venue");
+    await marquerPresence(caveA.id, id, "absente", "2026-12-01", b);
+    const futur = await creerReservation(caveA, saisie({ date: "2026-12-19" }), MAINTENANT, b);
+    expect(await refus(marquerPresence(caveA.id, futur.id, "venue", "2026-12-01", b))).toBe(MESSAGES_RESERVATION.action);
+  });
+
+  it("confirmer une demande", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-19", heure: "15:00", contact: "dem@exemple.ch" }), MAINTENANT, b);
+    await avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "demandee" }).where(eq(reservations.id, id)), b);
+    await confirmerDemande(caveA.id, id, b);
+    const r = (await lireReservation(caveA.id, id, b))!;
+    expect(r.statut).toBe("confirmee");
+    expect(r.historique.at(-1)!.libelle).toBe("Demande validée");
+  });
+});
+
+describe("E2 + E3 — une date d'événement réservée", () => {
+  it("glisser la date emmène ses réservations et prévient les visiteurs ; la retirer est refusé", async () => {
+    await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 4, contact: "r1@exemple.ch" }), MAINTENANT, b);
+    await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 2, contact: "r2@exemple.ch" }), MAINTENANT, b);
+    const [d] = await avecCave(caveA.id, (tx) => tx.select().from(offreDates).where(eq(offreDates.offreId, evenement)), b);
+    expect(await refus(retirerDateOffre(caveA.id, evenement, d.id, b))).toMatch(/Des visiteurs ont réservé/);
+    await deplacerDateOffre(caveA.id, evenement, d.id, "2026-12-19", MAINTENANT, b);
+    expect((await creneau(caveA, evenement, "2026-12-19", "19:00")).prises).toBe(6);
+    const messages = await avecCave(caveA.id, (tx) => tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.type, "modification")), b);
+    expect(messages.filter((m) => (m.details as { vers?: string }).vers === "2026-12-19")).toHaveLength(2);
+  });
+});
+
+describe("E3.9 — liste et recherche", () => {
+  it("par nom, e-mail, téléphone, numéro, remarque ; par offre et par date", async () => {
+    const { numero } = await creerReservation(caveA, saisie({ date: "2026-12-22", nom: "Lukas Zürcher", contact: "lukas@exemple.ch", remarques: "Poussette" }), MAINTENANT, b);
+    const q = (texte: string) => listerReservations(caveA.id, { filtre: "toutes", q: texte }, MAINTENANT, b);
+    for (const t of ["zürcher", "lukas@", "poussette", String(numero)]) expect((await q(t)).map((r) => r.numero)).toContain(numero);
+    expect((await q("079 111 22 33")).length).toBeGreaterThan(0);
+    expect((await listerReservations(caveA.id, { filtre: "toutes", date: "2026-12-22" }, MAINTENANT, b)).every((r) => r.date === "2026-12-22")).toBe(true);
+    expect((await listerReservations(caveA.id, { filtre: "toutes", offreId: devis }, MAINTENANT, b)).every((r) => r.offreId === devis)).toBe(true);
+    expect((await listerReservations(caveA.id, { filtre: "annulees" }, MAINTENANT, b)).every((r) => r.statut.startsWith("annulee"))).toBe(true);
+  });
+
+  it("fiche visiteur : historique ; coordonnées modifiables", async () => {
+    const [v] = await listerVisiteurs(caveA.id, "lukas", b);
+    await modifierVisiteur(caveA.id, v.id, { nom: "Lukas Zürcher", email: "lukas@exemple.ch", telephone: "079 555 66 77", langue: "en" }, b);
+    const fiche = (await lireVisiteur(caveA.id, v.id, b))!;
+    expect(fiche).toMatchObject({ telephone: "+41795556677", langue: "en" });
+    expect(fiche.reservations).toHaveLength(1);
+  });
+});
+
+describe("Cloisonnement entre caves", () => {
+  it("B ne voit ni ne touche les réservations de A", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-23", nom: "Secret" }), MAINTENANT, b);
+    expect(await lireReservation(caveB.id, id, b)).toBeNull();
+    expect(await listerReservations(caveB.id, { filtre: "toutes", q: "Secret" }, MAINTENANT, b)).toEqual([]);
+    expect(await listerVisiteurs(caveB.id, "", b)).toEqual([]);
+    expect(await refus(annulerReservation(caveB.id, id, "Météo", "", b))).toBe(MESSAGES_RESERVATION.introuvable);
+    expect(await refus(creerReservation(caveB, saisie({ offreId: degustation }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.offre);
+    expect((await lireReservation(caveA.id, id, b))!.statut).toBe("confirmee");
+    expect(offreB).toBeTruthy();
+  });
+});

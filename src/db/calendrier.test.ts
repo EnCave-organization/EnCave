@@ -39,7 +39,7 @@ async function nouvelleCave(slug: string, horizonJours = 180): Promise<Cave> {
         id, slug, nom: slug, adresse: "Au caveau", langues: ["fr"], offreTypeDefaut: "degustation",
         offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 2,
         offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
-        offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours,
+        offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours, demandeDelaiHeures: 48,
       }),
     b,
   );

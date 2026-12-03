@@ -44,6 +44,7 @@ const reglages = {
   offreAnnulationHeuresDefaut: 36,
   ageMaxEnfant: 12,
   horizonJours: 180,
+  demandeDelaiHeures: 48,
 };
 
 async function nouvelleCave(slug: string, adresse: string): Promise<Cave> {

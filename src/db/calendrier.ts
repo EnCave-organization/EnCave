@@ -3,11 +3,13 @@
  * une cave ne voit ni ne touche le calendrier d'une autre.
  * Lecture : une transaction, une requête par table (règle de performance D-057).
  */
-import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, type Base, type Transaction } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
-import { creneauxBloques, fermetures, journal, offreDates, offreHoraires, offres, offresIncompatibles } from "./schema";
+import { creneauxBloques, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
+import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
+import { libelleJour } from "@/domaine/calendrier/format";
 import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
 import {
@@ -39,7 +41,19 @@ async function noter(tx: Transaction, caveId: string, objet: "offre" | "fermetur
   await tx.insert(journal).values({ caveId, objet, objetId, action, details });
 }
 
-async function lireDisponibilites(tx: Transaction): Promise<CalendrierEnBase> {
+/** E3.2 — Les places prises, par créneau : une seule requête, déjà additionnée par la base. */
+export async function placesReservees(tx: Transaction, exclure?: string) {
+  const personnes = sql<number>`sum(${reservations.adultes} + ${reservations.enfants})::int`;
+  const tenues = notInArray(reservations.statut, [...STATUTS_ANNULES]);
+  return tx
+    .select({ offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, personnes })
+    .from(reservations)
+    .where(exclure ? and(tenues, ne(reservations.id, exclure)) : tenues)
+    .groupBy(reservations.offreId, reservations.date, reservations.heure);
+}
+
+/** Tout ce qu'il faut pour calculer les créneaux d'une cave. `exclure` : une réservation qu'on modifie ne compte pas contre elle-même. */
+export async function lireDisponibilites(tx: Transaction, exclure?: string): Promise<CalendrierEnBase> {
   // Une requête par table, l'une après l'autre : une transaction n'a qu'une connexion.
   const horaires = await tx.select().from(offreHoraires).orderBy(asc(offreHoraires.heure));
   const dates = await tx.select().from(offreDates).orderBy(asc(offreDates.date), asc(offreDates.heure));
@@ -52,8 +66,7 @@ async function lireDisponibilites(tx: Transaction): Promise<CalendrierEnBase> {
     fermetures: ferm.map((f) => ({ id: f.id, du: f.du, au: f.au, motif: f.motif })),
     blocages: blocages.map((b) => ({ offreId: b.offreId, date: b.date, heure: b.heure, motif: b.motif })),
     incompatibles: paires.map((p) => [p.offreA, p.offreB] as [string, string]),
-    // Les réservations arrivent avec E3.
-    reservations: [],
+    reservations: await placesReservees(tx, exclure),
   };
 }
 
@@ -68,6 +81,15 @@ export function chargerCalendrier(caveId: string, b?: Base): Promise<{ offres: O
     },
     b,
   );
+}
+
+/** Les réservations qui tiennent des places sur un créneau, avec de quoi prévenir leur visiteur. */
+async function reservationsTenues(tx: Transaction, offreId: string, date: string, heure: string) {
+  return tx
+    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone })
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .where(and(eq(reservations.offreId, offreId), eq(reservations.date, date), eq(reservations.heure, heure), notInArray(reservations.statut, [...STATUTS_ANNULES])));
 }
 
 async function offreDeLaCave(tx: Transaction, offreId: string) {
@@ -150,11 +172,10 @@ export function retirerDateOffre(caveId: string, offreId: string, dateId: string
   return avecCave(
     caveId,
     async (tx) => {
-      const [d] = await tx
-        .delete(offreDates)
-        .where(and(eq(offreDates.id, dateId), eq(offreDates.offreId, offreId)))
-        .returning();
+      const [d] = await tx.select().from(offreDates).where(and(eq(offreDates.id, dateId), eq(offreDates.offreId, offreId)));
       if (!d) throw new OffreIntrouvable();
+      if ((await reservationsTenues(tx, offreId, d.date, d.heure)).length) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.dateReservee);
+      await tx.delete(offreDates).where(eq(offreDates.id, dateId));
       await noter(tx, caveId, "offre", offreId, "date_retiree", { date: d.date, heure: d.heure });
     },
     b,
@@ -181,7 +202,6 @@ export function deplacerDateOffre(
       if (!ancienDebut || ancienDebut <= maintenant) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.creneauPasse);
       const refus = verifierDateOffre(nouvelleDate, d.heure, maintenant);
       if (refus) throw new SaisieCalendrierRefusee(refus);
-      // TODO E3 : refuser si des visiteurs ont réservé cette date (ou proposer de les prévenir).
       const [deja] = await tx
         .select({ id: offreDates.id })
         .from(offreDates)
@@ -189,6 +209,20 @@ export function deplacerDateOffre(
       if (deja) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.dejaCetteDate);
       await tx.update(offreDates).set({ date: nouvelleDate }).where(eq(offreDates.id, dateId));
       await noter(tx, caveId, "offre", offreId, "date_deplacee", { de: d.date, vers: nouvelleDate, heure: d.heure });
+      // E3 (D-062) : les réservations suivent leur date, et chaque visiteur est prévenu (message envoyé par E4).
+      const tenues = await reservationsTenues(tx, offreId, d.date, d.heure);
+      if (tenues.length) {
+        const ids = tenues.map((r) => r.id);
+        await tx.update(reservations).set({ date: nouvelleDate, modifieeLe: new Date() }).where(inArray(reservations.id, ids));
+        const changement = `déplacée au ${libelleJour(nouvelleDate, { debutDePhrase: false })}, ${d.heure}`;
+        await tx.insert(journal).values(tenues.map((r) => ({ caveId, objet: "reservation", objetId: r.id, action: "deplacee", details: { changements: [changement], par: "cave" } })));
+        const aPrevenir = tenues.filter((r) => r.email || r.telephone);
+        if (aPrevenir.length) {
+          await tx.insert(messagesVisiteur).values(
+            aPrevenir.map((r) => ({ caveId, reservationId: r.id, type: "modification" as const, langue: r.langue, details: { de: d.date, vers: nouvelleDate, heure: d.heure } })),
+          );
+        }
+      }
     },
     b,
   );

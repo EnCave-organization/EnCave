@@ -31,6 +31,7 @@ const CAVE = {
   offreAnnulationHeuresDefaut: 24,
   ageMaxEnfant: 15,
   horizonJours: 180,
+  demandeDelaiHeures: 48,
 };
 
 const PRATIQUE =
