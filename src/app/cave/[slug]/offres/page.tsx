@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { ChevronRight, ImageOff, Mic, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -48,9 +48,9 @@ function Ligne({ o, slug, etat }: { o: OffreEnBase; slug: string; etat: EtatOffr
         )}
         <div>
           <div className="ec-row-title">
-            <Link className="cover" href={`/cave/${slug}/offres/${o.id}`}>
+            <Lien className="cover" href={`/cave/${slug}/offres/${o.id}`}>
               {titre}
-            </Link>
+            </Lien>
             {o.statut === "brouillon" && <span className="ec-pill ec-pill--draft">Brouillon</span>}
           </div>
           <div className="ec-row-sub">
@@ -78,9 +78,9 @@ function Ligne({ o, slug, etat }: { o: OffreEnBase; slug: string; etat: EtatOffr
       </div>
       <div className={`c-conf${groupe === "a_regler" ? " lift" : " c-hide"}`}>
         {groupe === "a_regler" && o.statut === "brouillon" ? (
-          <Link className="ec-btn ec-btn--sm" href={`/cave/${slug}/offres/${o.id}`}>
+          <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/offres/${o.id}`}>
             Relire le brouillon
-          </Link>
+          </Lien>
         ) : (
           <span className="muted">{LIBELLES_CONFIRMATION[o.confirmation]}</span>
         )}
@@ -116,14 +116,14 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
           </p>
         </div>
         <div className="acts">
-          <Link className="ec-btn" href={`/cave/${slug}/offres/dicter`}>
+          <Lien className="ec-btn" href={`/cave/${slug}/offres/dicter`}>
             <Icone icone={Mic} />
             Dicter
-          </Link>
-          <Link className="ec-btn ec-btn--primary" href={`/cave/${slug}/offres/nouvelle`}>
+          </Lien>
+          <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/offres/nouvelle`}>
             <Icone icone={Plus} />
             Nouvelle offre
-          </Link>
+          </Lien>
         </div>
       </div>
 
@@ -131,9 +131,9 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
         <div className="empty">
           <b>Aucune offre pour l&apos;instant</b>
           <p>Tes dégustations, visites et événements apparaîtront ici. Une dégustation standard suffit pour commencer.</p>
-          <Link className="ec-btn ec-btn--primary" href={`/cave/${slug}/offres/nouvelle`}>
+          <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/offres/nouvelle`}>
             Créer ma première offre
-          </Link>
+          </Lien>
         </div>
       ) : (
         <>
@@ -203,6 +203,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
             fait === "archivee" && typeof offre === "string" ? (
               <form action={restaurer.bind(null, slug, offre)}>
                 <button type="submit">Annuler</button>
+                <AttenteEnvoi />
               </form>
             ) : undefined
           }

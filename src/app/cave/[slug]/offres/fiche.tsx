@@ -66,11 +66,18 @@ function Champ({ label, erreur, aide, children }: { label: string; erreur?: stri
 }
 
 /** E1.7 — Enregistre la fiche, puis demande à l'IA le texte de cette langue. */
-function BoutonProposer({ langue, enCours, libelle }: { langue: Langue; enCours: boolean; libelle: string }) {
+function BoutonProposer({ langue, enCours, occupe, libelle }: { langue: Langue; enCours: boolean; occupe: boolean; libelle: string }) {
   return (
-    <button type="submit" className="ec-btn ec-btn--sm" name="intention" value={`${INTENTION_TRADUIRE}${langue}`} disabled={enCours}>
+    <button
+      type="submit"
+      className={occupe ? "ec-btn ec-btn--sm is-busy" : "ec-btn ec-btn--sm"}
+      name="intention"
+      value={`${INTENTION_TRADUIRE}${langue}`}
+      disabled={enCours}
+      aria-busy={occupe}
+    >
       <Icone icone={Sparkles} />
-      {enCours ? "L'IA écrit…" : libelle}
+      {occupe ? "L'IA écrit" : libelle}
     </button>
   );
 }
@@ -99,9 +106,15 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
     Object.fromEntries(LANGUES.map((l) => [l, initiaux[l]?.etat ?? "relu"])),
   );
 
+  /** Le bouton touché : lui seul montre qu'il travaille (`is-busy`, design system). */
+  const [intention, setIntention] = useState<string | null>(null);
+  const occupe = (valeur: string) => enCours && intention === valeur;
+  const classeBouton = (classe: string, valeur: string) => (occupe(valeur) ? `${classe} is-busy` : classe);
+
   function soumettre(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     const submitter = (ev.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    setIntention(submitter?.value ?? null);
     const fd = new FormData(ev.currentTarget, submitter);
     startTransition(() => envoyer(fd));
   }
@@ -143,7 +156,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
               <button type="button" className="ec-btn ec-btn--sm" onClick={() => setLangue(etat.languesARelire![0])}>
                 Relire maintenant
               </button>
-              <button type="submit" className="ec-btn ec-btn--sm" name="intention" value="publier-sans" disabled={enCours}>
+              <button type="submit" className={classeBouton("ec-btn ec-btn--sm", "publier-sans")} name="intention" value="publier-sans" disabled={enCours} aria-busy={occupe("publier-sans")}>
                 Publier sans {etat.languesARelire.length > 1 ? "ces langues" : "cette langue"}
               </button>
             </span>
@@ -211,7 +224,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                     <button type="button" className="ec-btn ec-btn--sm" onClick={() => setEtats((x) => ({ ...x, [l]: "relu" }))}>
                       J&apos;ai relu, c&apos;est bon
                     </button>
-                    <BoutonProposer langue={l} enCours={enCours} libelle="Proposer à nouveau" />
+                    <BoutonProposer langue={l} enCours={enCours} occupe={occupe(`${INTENTION_TRADUIRE}${l}`)} libelle="Proposer à nouveau" />
                   </div>
                 )}
                 {!fr && !t && (
@@ -221,7 +234,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                       L&apos;IA peut le proposer à partir du français. Tu relis avant de publier. Sans texte, l&apos;offre ne
                       sera pas montrée aux visiteurs dans cette langue.
                     </span>
-                    <BoutonProposer langue={l} enCours={enCours} libelle="Proposer le texte" />
+                    <BoutonProposer langue={l} enCours={enCours} occupe={occupe(`${INTENTION_TRADUIRE}${l}`)} libelle="Proposer le texte" />
                   </div>
                 )}
                 <Champ label={fr ? "Titre" : `Titre en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={fr ? e.titre : e[`traductions.${l}.titre`]}>
@@ -424,15 +437,15 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
           </span>
           {brouillon ? (
             <>
-              <button type="submit" className="ec-btn" name="intention" value="enregistrer" disabled={enCours}>
+              <button type="submit" className={classeBouton("ec-btn", "enregistrer")} name="intention" value="enregistrer" disabled={enCours} aria-busy={occupe("enregistrer")}>
                 Enregistrer le brouillon
               </button>
-              <button type="submit" className="ec-btn ec-btn--primary" name="intention" value="publier" disabled={enCours}>
+              <button type="submit" className={classeBouton("ec-btn ec-btn--primary", "publier")} name="intention" value="publier" disabled={enCours} aria-busy={occupe("publier")}>
                 Publier
               </button>
             </>
           ) : (
-            <button type="submit" className="ec-btn ec-btn--primary" name="intention" value="enregistrer" disabled={enCours}>
+            <button type="submit" className={classeBouton("ec-btn ec-btn--primary", "enregistrer")} name="intention" value="enregistrer" disabled={enCours} aria-busy={occupe("enregistrer")}>
               Enregistrer
             </button>
           )}
