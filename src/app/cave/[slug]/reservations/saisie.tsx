@@ -191,7 +191,7 @@ export function Saisie({
         </>
       )}
 
-      <div className="row2 keep">
+      <div className="row2">
         <Compteur nom="adultes" libelle="Adultes" valeur={adultes} min={1} onChange={(v) => (setAdultes(v), setForcer(false))} />
         <Compteur nom="enfants" libelle="Enfants" valeur={enfants} min={0} onChange={(v) => (setEnfants(v), setForcer(false))} />
       </div>

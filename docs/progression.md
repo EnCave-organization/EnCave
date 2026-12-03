@@ -21,7 +21,8 @@ maj: 2026-12-03
 - **E1 « Catalogue d'offres » en code depuis le 2.12.2026 (D-049 à D-051) :** tables et cloisonnement par cave, liste et fiche d'une offre (créer, modifier, publier, dupliquer, archiver), traduction allemand et anglais proposée par l'IA et relue par la cave. Démo en ligne avec une cave fictive : https://encave-ashen.vercel.app/cave/trois-murets/offres. Reste pour E1 : dictée (E1.8) et photos (E1.6). Plan : `docs/produit/plans/e1-catalogue.md`.
 - **Modèles IA revus le 3.12.2026 (D-059) :** traduction et remplissage d'une offre dictée passent de Claude Sonnet 5.5 à Claude Haiku 5.5 (environ 20 fois moins cher), choix de Sam. Transcription inchangée (Voxtral Mini Transcribe 3). Chaque modèle se change par une variable dans Vercel, sans code.
 - **E2 « Calendrier et disponibilités » en code depuis le 3.12.2026 (D-060, PR #47) :** chaque offre a ses créneaux réguliers, ses dates ou le mode « sur demande » ; fermetures de la cave ; offres incompatibles ; onglet Agenda (jour, semaine, mois) où l'on bloque un créneau d'un toucher. Les créneaux se calculent à la volée, en heure suisse. Outlook et Google Agenda (E2.6) reportés après E3 (D-061). Plan : `docs/produit/plans/e2-calendrier.md`.
-- **Prochaine étape :** E3 « Réservations » (saisie manuelle, places prises, statuts), qui branche les places prises dans le calendrier.
+- **E3 « Réservations » en code depuis le 3.12.2026 (D-063) :** saisie par la cave en moins de 30 s, places prises dans l'agenda, statuts, fiche de la réservation et du visiteur, modifier, annuler avec un motif, demandes de groupe à chiffrer, liste avec recherche et filtres, glisser une réservation vers un autre créneau. Les messages au visiteur sont préparés mais **rien ne part** avant E4 et ton accord. Plan : `docs/produit/plans/e3-reservations.md`.
+- **Prochaine étape :** E4 « Notifications » (envoi des messages préparés par E3, via Brevo), puis E2.6 Outlook et Google Agenda par iCal (D-061).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
@@ -35,7 +36,8 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E1 étape D : photos des offres (E1.6, Vercel Blob, D-052).
   - [x] E1 étape E : dictée d'une offre par message vocal (E1.8, D-053). E1 est complet ; à essayer en vrai avec une cave.
   - [x] E2 Calendrier (PR #47, D-060). Reste E2.6 Outlook/Google, après E3 (D-061).
-  - [ ] E3 Réservations, puis E4 Notifications.
+  - [x] E3 Réservations (D-063).
+  - [ ] E4 Notifications : envoyer les messages préparés par E3 (aucun envoi réel sans accord de Sam).
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
@@ -73,6 +75,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 03.12.2026 — E3 Réservations
+- Demande de Sam : « On part sur E3 ». Tout E3 (E3.1 à E3.9) en code, avec les reports d'E2 : places prises dans l'agenda, glisser une réservation en prévenant le visiteur, re-mesure de la liste des offres (D-063).
+- Messages au visiteur mis en attente, jamais envoyés. Surbooking empêché par un verrou ; forcer reste possible. Perf : 219 à 235 ms avec 1 700 réservations (budget 300 ms).
 
 ### 03.12.2026 — Agenda : agrandir et glisser (même thread, après PR #47)
 - Demande de Sam : glisser-déposer et agrandir dans le mois, comme Teams. Un jour du mois s'ouvre à côté de la grille ; glisser sur plusieurs jours les ferme avec un motif ; dans la semaine, un événement se glisse vers un autre jour (D-062).

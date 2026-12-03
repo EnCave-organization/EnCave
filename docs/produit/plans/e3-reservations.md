@@ -8,6 +8,8 @@ maj: 2026-12-03
 
 > Préparé par le chef de cave le 3.12.2026 (contexte E2 encore frais, D-063). Source : [[produit/reference-encave]], section E3, maquettes `docs/maquettes/app/e-reservations.js` et `e-reglages.js` (visiteurs). Reports d'E2 intégrés : places prises dans le calendrier, déplacer une réservation par glisser-déposer en prévenant le visiteur (D-062), re-mesure de la liste des offres (D-057).
 
+> **Fait le 3.12.2026** (D-063) : tout le plan est en code, 42 tests unitaires et 5 parcours Playwright ajoutés. Écarts : aucun.
+
 **But :** la cave saisit, retrouve, modifie et annule toutes ses réservations ; les places prises remplissent l'agenda.
 
 **Règle de Sam : aucune valeur en dur.** Délai d'une demande (48 h), capacité, prix viennent de la base (cave, offre) ; statuts, canaux, motifs sont des listes nommées dans `src/domaine/reservations/choix.ts`.
