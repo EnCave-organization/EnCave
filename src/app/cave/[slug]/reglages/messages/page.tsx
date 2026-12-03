@@ -95,7 +95,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
                     </label>
                   ))}
                 </div>
-                <span className="ec-help">WhatsApp s&apos;ajoutera dès que le compte professionnel de la cave sera validé par Meta.</span>
+                <span className="ec-help">WhatsApp s&apos;ajoutera bientôt : les alertes arriveront sur le WhatsApp habituel de la cave, envoyées par le numéro d&apos;EnCave. La cave n&apos;a pas de compte professionnel à ouvrir.</span>
               </fieldset>
               <label className="ec-field">
                 <span className="ec-label">E-mail de la cave</span>

@@ -112,7 +112,7 @@ Chaque service externe a son dossier `src/connecteurs/<service>/`, avec la même
 | GetYourGuide, Winalist | API partenaires, conditions à vérifier | Rang 2 |
 | Shopify, WooCommerce, Wix Stores | API publiques et webhooks de commandes | Rang 4 |
 
-Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; WhatsApp s'ajoute dès que le compte Meta est validé.
+Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; WhatsApp s'ajoute dès que le compte Meta d'EnCave est validé : l'alerte part du numéro d'EnCave vers le WhatsApp habituel de la cave, qui n'ouvre aucun compte professionnel pour ça (D-065). Le WhatsApp professionnel de la cave ne sert qu'à E6, si elle veut que l'assistant reçoive ses demandes de visiteurs.
 
 ## Données et nLPD
 
