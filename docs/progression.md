@@ -79,6 +79,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — Agent « vigneron novice »
+- Demande de Sam : un second agent testeur, un vigneron novice qui veut des choses simples, rapides et des vues claires au téléphone. Créé : `.claude/agents/vigneron-novice.md` (D-069). Campagne E1 à E4 à suivre dans `docs/tests-metier/`.
+
 ### 03.12.2026 — Agent « secrétaire de cave » et première campagne métier
 - Demande de Sam : un agent spécialiste de l'administratif d'une cave pour pousser l'app côté métier. Créé : `.claude/agents/secretaire-cave.md` (PR #54, D-067).
 - Campagne E1 à E4 sur l'app en ligne, 33 scénarios, aucun envoi réel (mode essai contrôlé). Rapport : `docs/tests-metier/2026-12-03-campagne-e1-e4.md`. 3 écarts graves (heure qui saute, fermeture qui cache des réservations, « Publier » muet), 8 trous dans la référence.
