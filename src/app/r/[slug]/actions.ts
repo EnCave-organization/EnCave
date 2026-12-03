@@ -41,7 +41,8 @@ export async function reserver(slug: string, fd: FormData) {
   const cle = cleFormulaire();
   // E5.8 — Un visiteur trop rapide (remplissage automatique) attend le reste du délai, il n'est pas refusé.
   const attente = attenteAvantVerification(texte(fd, "jeton"), new Date(), cle, { delaiMinSecondes: cave.moduleDelaiMinSecondes, delaiMaxMinutes: cave.moduleDelaiMaxMinutes });
-  if (attente > 0) await new Promise((fin) => setTimeout(fin, attente));
+  // Un robot qui a rempli le champ piège n'attend pas : il reçoit tout de suite la même réponse que tout le monde.
+  if (attente > 0 && !texte(fd, "site_web").trim()) await new Promise((fin) => setTimeout(fin, attente));
   const r = await reserverEnLigne(
     cave,
     {
