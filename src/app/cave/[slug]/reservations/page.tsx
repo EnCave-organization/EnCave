@@ -1,0 +1,164 @@
+import { Plus, Search } from "lucide-react";
+import { Lien } from "@/composants/attente";
+import { Icone } from "@/composants/icones";
+import { chargerListe, LIMITE_LISTE, type LigneReservation } from "@/db/reservations";
+import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
+import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
+import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
+import { caveOu404 } from "../donnees";
+import { Montant, Statut } from "./ui";
+
+export const metadata = { title: "Réservations · EnCave" };
+
+const estFiltre = (v: unknown): v is Filtre => FILTRES.some(([f]) => f === v);
+/** Les listes qui regardent en arrière se lisent de la plus récente à la plus ancienne. */
+const DECROISSANT: readonly Filtre[] = ["passees", "annulees", "toutes"];
+
+function Ligne({ r, slug }: { r: LigneReservation; slug: string }) {
+  return (
+    <li className="ec-row tr tr--b" style={{ "--cols": "var(--bcols)" } as React.CSSProperties}>
+      <div className="num c-strong b-time">{r.heure}</div>
+      <div className="c-main">
+        <Lien className="cover ec-row-title" href={`/cave/${slug}/reservations/${r.id}`}>
+          {r.nom}
+        </Lien>
+        <div className="ec-row-sub">
+          <span className="num">{r.adultes + r.enfants} pers.</span> · {r.langue.toUpperCase()}
+          {r.remarques && ` · ${r.remarques.length > 34 ? `${r.remarques.slice(0, 32)}…` : r.remarques}`}
+        </div>
+      </div>
+      <div className="b-offer">{r.titreOffre}</div>
+      <div className="c-hide">{LIBELLES_CANAL[r.canal]}</div>
+      <div>
+        <Statut statut={r.statut} devis={r.devis} />
+      </div>
+      <div className="num c-end c-strong">
+        <Montant centimes={r.montantCentimes} />
+      </div>
+    </li>
+  );
+}
+
+/** E3.9 — Liste et recherche des réservations (maquette : reservations). */
+export default async function PageReservations({ params, searchParams }: PageProps<"/cave/[slug]/reservations">) {
+  const { slug } = await params;
+  const q = await searchParams;
+  const cave = await caveOu404(slug);
+  const texte = typeof q.q === "string" ? q.q.trim() : "";
+  const filtre: Filtre = estFiltre(q.f) ? q.f : texte ? "toutes" : "avenir";
+  const offreId = typeof q.o === "string" ? q.o : "";
+  const date = typeof q.d === "string" && estDateLocale(q.d) ? q.d : "";
+  const maintenant = new Date();
+  const aujourdhui = dateLocale(maintenant);
+  const { lignes: liste, aTraiter, aVenir, offres } = await chargerListe(cave.id, { filtre, q: texte, offreId, date }, maintenant, aujourdhui);
+  const ordre = DECROISSANT.includes(filtre) ? [...liste].reverse() : liste;
+  const jours = [...new Set(ordre.map((r) => r.date))];
+  const lien = (m: Record<string, string>) => {
+    const p = new URLSearchParams({ ...(texte && { q: texte }), f: filtre, ...(offreId && { o: offreId }), ...(date && { d: date }), ...m });
+    for (const [k, v] of [...p.entries()]) if (!v) p.delete(k);
+    return `/cave/${slug}/reservations?${p}`;
+  };
+
+  return (
+    <>
+      <div className="head">
+        <div>
+          <h1 className="title-page">Réservations</h1>
+          <p className="sum">
+            <b>
+              {aVenir} {aVenir > 1 ? "réservations" : "réservation"} à venir
+            </b>
+            {aTraiter > 0 && ` · ${aTraiter} à traiter`}
+          </p>
+        </div>
+        <div className="acts">
+          <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/reservations/nouvelle`}>
+            <Icone icone={Plus} />
+            Nouvelle réservation
+          </Lien>
+        </div>
+      </div>
+
+      <div className="filters">
+        <form className="ec-search" role="search" action={`/cave/${slug}/reservations`}>
+          <Icone icone={Search} />
+          <input className="ec-input" name="q" type="search" defaultValue={texte} placeholder="Nom, téléphone, numéro" aria-label="Chercher dans les réservations" />
+          <input type="hidden" name="f" value={texte ? "toutes" : filtre} />
+        </form>
+        <div className="chips" role="group" aria-label="Filtrer par état">
+          {FILTRES.map(([f, libelle]) => (
+            <Lien key={f} className="ec-chip" href={lien({ f })} aria-current={f === filtre ? "true" : undefined}>
+              {libelle}
+              {f === "traiter" && aTraiter > 0 && <span className="num">{aTraiter}</span>}
+            </Lien>
+          ))}
+        </div>
+        <form className="chips" action={`/cave/${slug}/reservations`} aria-label="Filtrer par offre et par date">
+          {texte && <input type="hidden" name="q" value={texte} />}
+          <input type="hidden" name="f" value={filtre} />
+          <select className="ec-input" name="o" defaultValue={offreId} aria-label="Filtrer par offre">
+            <option value="">Toutes les offres</option>
+            {offres.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.titre}
+              </option>
+            ))}
+          </select>
+          <input className="ec-input" type="date" name="d" defaultValue={date} aria-label="Filtrer par date" />
+          <button type="submit" className="ec-btn ec-btn--sm">
+            Filtrer
+          </button>
+        </form>
+      </div>
+
+      {ordre.length ? (
+        <>
+          <div className="cols" style={{ "--cols": "var(--bcols)" } as React.CSSProperties} aria-hidden="true">
+            <span>Heure</span>
+            <span>Visiteur</span>
+            <span>Offre</span>
+            <span>Canal</span>
+            <span>État</span>
+            <span className="c-end">Montant</span>
+          </div>
+          {jours.map((d) => {
+            const duJour = ordre.filter((r) => r.date === d);
+            const personnes = duJour.filter((r) => tientDesPlaces(r.statut)).reduce((n, r) => n + r.adultes + r.enfants, 0);
+            const relatif = libelleJourRelatif(d, aujourdhui);
+            return (
+              <section key={d} className="grp" aria-label={libelleJour(d)}>
+                <h2 className="ec-group-title">
+                  {/^(Aujourd|Demain)/.test(relatif) ? `${relatif} · ${libelleJour(d, { debutDePhrase: false })}` : libelleJour(d)} <span>· {personnes} pers.</span>
+                </h2>
+                <ul className="ec-list cards">
+                  {duJour.map((r) => (
+                    <Ligne key={r.id} r={r} slug={slug} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          {liste.length >= LIMITE_LISTE && <p className="quiet">Seules les {LIMITE_LISTE} premières sont montrées : précise la recherche.</p>}
+        </>
+      ) : (
+        <div className="empty">
+          <Icone icone={Search} />
+          <b>{texte ? `Aucune réservation pour « ${texte} »` : "Rien ici pour l'instant"}</b>
+          <p>
+            {texte
+              ? "Essaie un autre nom, un numéro de téléphone ou le numéro de réservation."
+              : filtre === "traiter"
+                ? "Les demandes à valider ou à chiffrer apparaîtront ici."
+                : "Les réservations de ce filtre apparaîtront ici."}
+          </p>
+          {(texte || filtre !== "toutes" || offreId || date) && (
+            <Lien className="lnk" href={`/cave/${slug}/reservations?f=toutes`}>
+              Voir toutes les réservations
+            </Lien>
+          )}
+        </div>
+      )}
+      <p className="foot">Montants en CHF, TVA incluse. Les heures sont en heure suisse.</p>
+    </>
+  );
+}

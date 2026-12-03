@@ -82,7 +82,7 @@ test("agenda : vues jour, semaine, mois, et bloquer un créneau d'un geste", asy
   } while (d.getDay() !== 2 || fermee(mardi));
   await page.goto(`${CAVE}/agenda?v=jour&d=${mardi}`);
   await expect(page.getByRole("heading", { level: 1, name: "Agenda" })).toBeVisible();
-  const carte = page.getByRole("region", { name: "15:00, Dégustation des cépages autochtones" });
+  const carte = page.getByRole("region", { name: "15:00, Dégustation des cépages autochtones", exact: true });
   await expect(carte.getByText("0 / 12")).toBeVisible();
   await sansDefilementHorizontal(page);
 

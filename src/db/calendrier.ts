@@ -8,7 +8,7 @@ import { z } from "zod";
 import { avecCave, type Base, type Transaction } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
 import { creneauxBloques, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
-import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
+import { STATUTS_ANNULES, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
@@ -70,14 +70,42 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string): Pro
   };
 }
 
-/** Les offres de la cave et tout leur calendrier, en une seule transaction. */
-export function chargerCalendrier(caveId: string, b?: Base): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase }> {
+/** Une réservation telle que l'agenda la montre dans son créneau. */
+export type ReservationAgenda = { id: string; offreId: string; date: string; heure: string; nom: string; personnes: number; statut: StatutReservation; devis: EtatDevis | null };
+
+/**
+ * Les offres de la cave et tout leur calendrier, en une seule transaction.
+ * `exclure` : la réservation qu'on modifie ; `reservationsDes` : les jours dont l'agenda montre les réservations une à une.
+ */
+export function chargerCalendrier(
+  caveId: string,
+  b?: Base,
+  opts: { exclure?: string; reservationsDes?: string[] } = {},
+): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[] }> {
   return avecCave(
     caveId,
     async (tx) => {
       const liste = await chargerOffres(tx);
-      const dispo = await lireDisponibilites(tx);
-      return { offres: liste, dispo };
+      const dispo = await lireDisponibilites(tx, opts.exclure);
+      const jours = (opts.reservationsDes ?? []).filter(Boolean);
+      const detail = jours.length
+        ? await tx
+            .select({
+              id: reservations.id,
+              offreId: reservations.offreId,
+              date: reservations.date,
+              heure: reservations.heure,
+              nom: visiteurs.nom,
+              personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
+              statut: reservations.statut,
+              devis: reservations.devis,
+            })
+            .from(reservations)
+            .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+            .where(and(inArray(reservations.date, jours), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+            .orderBy(asc(reservations.creeeLe))
+        : [];
+      return { offres: liste, dispo, reservations: detail };
     },
     b,
   );

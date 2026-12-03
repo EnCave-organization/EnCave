@@ -1,4 +1,4 @@
-import { Ban, ChevronLeft, ChevronRight, Lock, Undo2, X } from "lucide-react";
+import { Ban, ChevronLeft, ChevronRight, Lock, Plus, Undo2, X } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -12,7 +12,8 @@ import type { OffreEnBase } from "@/db/offres";
 import { caveOu404 } from "../donnees";
 import { ErreurCalendrier, Jauge } from "../calendrier-ui";
 import { bloquer, debloquer } from "../calendrier-actions";
-import { GlisserCreneaux, GlisserPlage } from "./glisser";
+import { GlisserCreneaux, GlisserPlage, GlisserReservations } from "./glisser";
+import { ErreurReservation, Statut } from "../reservations/ui";
 
 export const metadata = { title: "Agenda · EnCave" };
 
@@ -29,6 +30,7 @@ const PART_HAUTE = 0.75;
 const MESSAGES: Record<string, string> = {
   bloque: "Créneau bloqué. Personne ne peut plus le réserver.",
   "date-deplacee": "Créneau déplacé.",
+  "reservation-deplacee": "Réservation déplacée. Le message au visiteur est prêt.",
   fermeture: "Jours fermés. Aucune offre n'y est proposée.",
   debloque: "Créneau de nouveau réservable.",
 };
@@ -80,13 +82,19 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     apres = ajouterJours(jour, 1);
   }
 
-  const { offres, dispo } = await chargerCalendrier(cave.id);
+  // Les réservations une à une : seulement pour le jour détaillé (vue jour, ou jour agrandi du mois).
+  const detaille = vue === "jour" ? jour : choisi;
+  const { offres, dispo, reservations } = await chargerCalendrier(cave.id, undefined, { reservationsDes: detaille ? [detaille] : [] });
   // Le planning montre ce que les visiteurs peuvent réserver : les offres publiées et en service.
-  const enService = offres.filter((o) => o.statut === "publiee" && !o.archiveeLe);
+  // Une offre sortie du service garde ses réservations visibles, sans ses créneaux (traitée comme « sur demande »).
+  const visibles = offres.flatMap((o) =>
+    o.statut === "publiee" && !o.archiveeLe ? [o] : dispo.reservations.some((r) => r.offreId === o.id) ? [{ ...o, modeDisponibilite: "sur_demande" as const }] : [],
+  );
   const ctx = contexteDe(cave, maintenant);
-  const creneaux = creneauxSurPlage(enService, du, au, dispo, ctx);
-  const duChoisi = choisi ? creneauxSurPlage(enService, choisi, choisi, dispo, ctx) : [];
-  const offreDe = (id: string) => enService.find((o) => o.id === id)!;
+  const creneaux = creneauxSurPlage(visibles, du, au, dispo, ctx);
+  const duChoisi = choisi ? creneauxSurPlage(visibles, choisi, choisi, dispo, ctx) : [];
+  const offreDe = (id: string) => visibles.find((o) => o.id === id)!;
+  const dansCreneau = (c: Creneau) => reservations.filter((r) => r.offreId === c.offreId && r.date === c.date && r.heure === c.heure);
   const duJour = (d: DateLocale) => creneaux.filter((c) => c.date === d);
   const lien = (v: Vue, d: DateLocale) => `/cave/${slug}/agenda?v=${v}&d=${d}`;
   const lienMois = (j: DateLocale) => `${lien("mois", jour)}&j=${j}#jour-choisi`;
@@ -107,7 +115,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         className={`ec-slot ag-slot${classeTuile(c, o)}${c.etat === "passe" ? " is-past" : ""}`}
         href={`${lien("jour", c.date)}#${ancre(c)}`}
         draggable={false}
-        {...(dateId ? { "data-deplacer": dateId, "data-offre": c.offreId, "data-date": c.date, title: "Glisse-le vers un autre jour pour le déplacer" } : {})}
+        {...(dateId ? { "data-deplacer": dateId, "data-offre": c.offreId, "data-date": c.date, "data-prises": c.prises, title: "Glisse-le vers un autre jour pour le déplacer" } : {})}
       >
         <b>
           <span className="num">{c.heure}</span> {titreOffre(o)}
@@ -194,7 +202,11 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   }
 
   function vueJour() {
-    return cartesDuJour(jour, duJour(jour));
+    return (
+      <GlisserReservations key={retour} slug={slug} retour={retour} aujourdhui={aujourdhui}>
+        {cartesDuJour(jour, duJour(jour))}
+      </GlisserReservations>
+    );
   }
 
   /** Le détail d'un jour : la vue jour, et le jour agrandi dans le mois. */
@@ -233,7 +245,15 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           const etat = libelleEtatCreneau(c);
           const peutBloquer = c.etat !== "passe" && c.etat !== "bloque";
           return (
-            <section key={ancre(c)} id={ancre(c)} className="ec-card ag-card" aria-label={`${c.heure}, ${titreOffre(o)}`}>
+            <section
+              key={ancre(c)}
+              id={ancre(c)}
+              className="ec-card ag-card"
+              aria-label={`${c.heure}, ${titreOffre(o)}`}
+              data-c-offre={c.offreId}
+              data-c-date={c.date}
+              data-c-heure={c.heure}
+            >
               <h3 className="slot-h">
                 <span className="num slot-time">{c.heure}</span>
                 <span className="slot-name">
@@ -242,8 +262,31 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
                 <Jauge prises={c.prises} capacite={c.capacite} />
                 {etat && <span className={`ec-pill ${c.etat === "complet" ? "ec-pill--cancel" : "ec-pill--neutral"}`}>{etat}</span>}
               </h3>
-              <p className="slot-none">Personne pour l&apos;instant.</p>
+              {dansCreneau(c).length ? (
+                <ul className="ag-resa" aria-label="Réservations">
+                  {dansCreneau(c).map((r) => (
+                    <li
+                      key={r.id}
+                      {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                    >
+                      <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
+                        {r.nom}
+                      </Lien>
+                      <span className="num quiet">{r.personnes} pers.</span>
+                      <Statut statut={r.statut} devis={r.devis} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="slot-none">Personne pour l&apos;instant.</p>
+              )}
               <div className="ag-card-acts">
+                {c.etat !== "passe" && c.etat !== "ferme" && (
+                  <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/nouvelle?o=${c.offreId}&d=${c.date}&h=${c.heure}`}>
+                    <Icone icone={Plus} />
+                    Réserver
+                  </Lien>
+                )}
                 {c.etat === "bloque" ? (
                   <form action={debloquer.bind(null, slug, c.offreId, c.date, c.heure)}>
                     <input type="hidden" name="retour" value={retour} />
@@ -317,7 +360,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           </Lien>
         </div>
       </div>
-      <ErreurCalendrier erreur={q.erreur} />
+      {String(q.erreur ?? "").startsWith("r-") ? <ErreurReservation erreur={q.erreur} /> : <ErreurCalendrier erreur={q.erreur} />}
       <div className="ag-bar">
         <div className="ag-nav">
           <Lien className="ec-btn ec-btn--icon" href={lien(vue, avant)} aria-label="Précédent">
@@ -345,7 +388,9 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         vueJour()
       ) : vue === "mois" ? (
         <GlisserPlage key={retour} slug={slug} retour={retour} aujourdhui={aujourdhui}>
-          {vueMoisAvecJour()}
+          <GlisserReservations slug={slug} retour={retour} aujourdhui={aujourdhui}>
+            {vueMoisAvecJour()}
+          </GlisserReservations>
         </GlisserPlage>
       ) : (
         <GlisserCreneaux key={retour} slug={slug} retour={retour} aujourdhui={aujourdhui}>
@@ -377,7 +422,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           ? "Touche un jour pour l'agrandir. Glisse sur plusieurs jours pour les fermer (au doigt : appui long, puis glisse)."
           : vue === "semaine"
             ? "Touche un créneau pour voir qui vient ou le bloquer. Glisse un événement vers un autre jour pour le déplacer."
-            : "Touche un créneau pour voir qui vient ou le bloquer."}
+            : "Glisse une réservation vers un autre créneau pour la déplacer (au doigt : appui long, puis glisse). Le visiteur est prévenu."}
       </p>
       {message && <Toast key={`${q.fait}-${q.co}-${q.cd}-${q.ch}`} texte={message} annuler={annulerBlocage} />}
     </>

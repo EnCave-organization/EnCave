@@ -29,6 +29,7 @@ export const MESSAGES_RESERVATION = {
   action: "Cette action n'est plus possible pour cette réservation.",
   prix: "Indique un prix par personne.",
   introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
+  places: "Il n'y a plus assez de places sur ce créneau.",
 } as const;
 export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
 

@@ -1,0 +1,44 @@
+import { notFound } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
+import { Lien } from "@/composants/attente";
+import { Icone } from "@/composants/icones";
+import { lireReservation } from "@/db/reservations";
+import { caveOu404 } from "../../../donnees";
+import { Saisie } from "../../saisie";
+import { donneesSaisie } from "../../saisie-donnees";
+
+export const metadata = { title: "Modifier la réservation · EnCave" };
+
+/** E3.6 — Modifier la date, l'heure, le nombre de personnes, avec contrôle des places. */
+export default async function PageModifier({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]/modifier">) {
+  const { slug, id } = await params;
+  const q = await searchParams;
+  const cave = await caveOu404(slug);
+  const r = await lireReservation(cave.id, id);
+  if (!r) notFound();
+  const date = typeof q.d === "string" ? q.d : r.date;
+  const donnees = await donneesSaisie(cave, { offreId: r.offreId, date, exclure: r.id });
+  return (
+    <>
+      <Lien className="backlink" href={`/cave/${slug}/reservations/${id}`}>
+        <Icone icone={ChevronLeft} />
+        {r.visiteur.nom}
+      </Lien>
+      <div className="head">
+        <div>
+          <h1 className="title-page">Modifier la réservation</h1>
+          <p className="sum">
+            {r.titreOffre} · <span className="num">N° {r.numero}</span>
+            {r.statut === "confirmee" && " · le visiteur reçoit la nouvelle confirmation"}
+          </p>
+        </div>
+      </div>
+      <Saisie
+        slug={slug}
+        donnees={donnees}
+        langueCave={r.langue}
+        edition={{ id: r.id, nom: r.visiteur.nom, heure: date === r.date ? r.heure : "", adultes: r.adultes, enfants: r.enfants, remarques: r.remarques }}
+      />
+    </>
+  );
+}

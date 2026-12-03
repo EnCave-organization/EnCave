@@ -126,16 +126,22 @@ export function chevauche(debutA: Date, dureeA: number, debutB: Date, dureeB: nu
  * Les places prises, rangées par créneau une seule fois par liste de réservations :
  * la liste des offres calcule des milliers de créneaux (horizon de la cave), sans reparcourir la liste à chaque fois.
  */
-const indexReservations = new WeakMap<ReservationPlaces[], Map<string, number>>();
+type Index = { parCreneau: Map<string, number>; parJour: Map<string, ReservationPlaces[]> };
+const indexReservations = new WeakMap<ReservationPlaces[], Index>();
 const cleCreneau = (offreId: string, date: DateLocale, heure: HeureLocale) => `${offreId}|${date}|${heure}`;
+const cleJour = (offreId: string, date: DateLocale) => `${offreId}|${date}`;
 
-function index(r: ReservationPlaces[]): Map<string, number> {
+function index(r: ReservationPlaces[]): Index {
   let m = indexReservations.get(r);
   if (!m) {
-    m = new Map();
+    m = { parCreneau: new Map(), parJour: new Map() };
     for (const x of r) {
       const k = cleCreneau(x.offreId, x.date, x.heure);
-      m.set(k, (m.get(k) ?? 0) + x.personnes);
+      m.parCreneau.set(k, (m.parCreneau.get(k) ?? 0) + x.personnes);
+      const j = cleJour(x.offreId, x.date);
+      const l = m.parJour.get(j);
+      if (l) l.push(x);
+      else m.parJour.set(j, [x]);
     }
     indexReservations.set(r, m);
   }
@@ -143,13 +149,19 @@ function index(r: ReservationPlaces[]): Map<string, number> {
 }
 
 function placesPrises(offreId: string, date: DateLocale, heure: HeureLocale, r: ReservationPlaces[]): number {
-  return r.length ? (index(r).get(cleCreneau(offreId, date, heure)) ?? 0) : 0;
+  return r.length ? (index(r).parCreneau.get(cleCreneau(offreId, date, heure)) ?? 0) : 0;
+}
+
+/** Les réservations d'une offre un jour donné. */
+function reservationsDuJour(offreId: string, date: DateLocale, r: ReservationPlaces[]): ReservationPlaces[] {
+  return r.length ? (index(r).parJour.get(cleJour(offreId, date)) ?? []) : [];
 }
 
 /** Les heures où l'offre a des réservations ce jour-là, même sans horaire (E3). */
 function heuresReservees(offreId: string, date: DateLocale, r: ReservationPlaces[]): HeureLocale[] {
-  if (!r.length) return [];
-  return r.filter((x) => x.offreId === offreId && x.date === date && x.personnes > 0).map((x) => x.heure);
+  return reservationsDuJour(offreId, date, r)
+    .filter((x) => x.personnes > 0)
+    .map((x) => x.heure);
 }
 
 /** Les offres incompatibles avec celle-ci (la paire vaut dans les deux sens). */
@@ -157,11 +169,13 @@ export function incompatiblesDe(offreId: string, paires: [string, string][]): st
   return paires.flatMap(([a, b]) => (a === offreId ? [b] : b === offreId ? [a] : []));
 }
 
-function estOccupee(offre: OffreCalendrier, debut: Date, offres: OffreCalendrier[], d: Disponibilites, ctx: Contexte): boolean {
+function estOccupee(offre: OffreCalendrier, date: DateLocale, debut: Date, offres: OffreCalendrier[], d: Disponibilites, ctx: Contexte): boolean {
   const autres = incompatiblesDe(offre.id, d.incompatibles);
-  if (!autres.length) return false;
-  return d.reservations.some((r) => {
-    if (!autres.includes(r.offreId) || r.personnes <= 0) return false;
+  if (!autres.length || !d.reservations.length) return false;
+  // Une offre de la veille peut déborder sur ce jour (soirée) : on regarde la veille et le jour même.
+  const candidates = autres.flatMap((id) => [...reservationsDuJour(id, ajouterJours(date, -1), d.reservations), ...reservationsDuJour(id, date, d.reservations)]);
+  return candidates.some((r) => {
+    if (r.personnes <= 0) return false;
     const autre = offres.find((o) => o.id === r.offreId);
     const debutAutre = instantDepuis(r.date, r.heure);
     if (!autre || !debutAutre) return false;
@@ -192,7 +206,7 @@ export function creneauxDuJour(
     else if (blocage) [etat, motif] = ["bloque", blocage.motif];
     else if (debut <= ctx.maintenant) etat = "passe";
     else if (prises >= capacite) etat = "complet";
-    else if (estOccupee(offre, debut, offres, d, ctx)) etat = "occupe";
+    else if (estOccupee(offre, date, debut, offres, d, ctx)) etat = "occupe";
     else if (debut.getTime() - ctx.maintenant.getTime() < offre.delaiMinHeures * HEURE_MS) etat = "trop_proche";
     const c: Creneau = { offreId: offre.id, date, heure, debut, capacite, prises, restantes: Math.max(0, capacite - prises), etat, motif };
     if (!grille.includes(heure)) c.horsGrille = true;

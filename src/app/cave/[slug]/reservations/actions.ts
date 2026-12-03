@@ -1,0 +1,179 @@
+"use server";
+/**
+ * Les actions de la cave sur ses réservations et ses visiteurs (E3).
+ * Aucune n'envoie de message : elles préparent ceux qu'E4 enverra.
+ * TODO connexion : vérifier ici que la personne connectée appartient à la cave (Better Auth, fil à part).
+ */
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { trouverCave } from "@/db/offres";
+import {
+  accepterDevis,
+  annulerReservation,
+  chiffrerDemande,
+  confirmerDemande,
+  creerReservation,
+  deplacerReservation,
+  marquerPresence,
+  modifierReservation,
+  modifierVisiteur,
+  SaisieReservationRefusee,
+} from "@/db/reservations";
+import { dateLocale } from "@/domaine/calendrier/heure";
+import { MESSAGES_RESERVATION, type CleMessageReservation } from "@/domaine/reservations/regles";
+
+/** Ce que les formulaires reçoivent quand l'enregistrement est refusé. */
+export type EtatFormulaire = { erreur?: string };
+
+async function cave(slug: string) {
+  const c = await trouverCave(slug);
+  if (!c) throw new Error("Cave introuvable.");
+  return c;
+}
+
+const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "").trim();
+const entier = (fd: FormData, cle: string) => Number(texte(fd, cle) || "0");
+
+/** Revenir seulement vers un écran de la même cave. */
+function retourSur(slug: string, fd: FormData, defaut: string): string {
+  const r = texte(fd, "retour");
+  return r.startsWith(`/cave/${slug}/`) && !r.includes("//") ? r : defaut;
+}
+
+function avec(chemin: string, params: Record<string, string>): string {
+  const [base, requete = ""] = chemin.split("?");
+  const q = new URLSearchParams(requete);
+  for (const k of ["fait", "erreur"]) q.delete(k);
+  for (const [k, v] of Object.entries(params)) q.set(k, v);
+  const [sansAncre, ancre] = base.split("#");
+  return `${sansAncre}?${q.toString()}${ancre ? `#${ancre}` : ""}`;
+}
+
+const cleDe = (message: string) =>
+  message.startsWith("Il reste") ? "places" : (Object.keys(MESSAGES_RESERVATION) as CleMessageReservation[]).find((k) => MESSAGES_RESERVATION[k] === message) ?? "autre";
+
+/** Pour les boutons de la fiche : une saisie refusée revient avec la clé du message (jamais de texte libre dans l'adresse). */
+async function faire(slug: string, chemin: string, ecrire: () => Promise<unknown>, fait: string) {
+  try {
+    await ecrire();
+  } catch (e) {
+    if (e instanceof SaisieReservationRefusee) redirect(avec(chemin, { erreur: `r-${cleDe(e.message)}` }));
+    throw e;
+  }
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(avec(chemin, { fait }));
+}
+
+/** Pour les formulaires : le refus revient dans le formulaire, qui garde la saisie. */
+async function essayer(ecrire: () => Promise<void>): Promise<EtatFormulaire | undefined> {
+  try {
+    await ecrire();
+  } catch (e) {
+    if (e instanceof SaisieReservationRefusee) return { erreur: e.message };
+    throw e;
+  }
+}
+
+const fiche = (slug: string, id: string) => `/cave/${slug}/reservations/${id}`;
+
+/** E3.1 — Nouvelle réservation. */
+export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
+  const c = await cave(slug);
+  let id = "";
+  const refus = await essayer(async () => {
+    ({ id } = await creerReservation(
+      c,
+      {
+        offreId: texte(fd, "offre"),
+        date: texte(fd, "date"),
+        heure: texte(fd, "heure"),
+        adultes: entier(fd, "adultes"),
+        enfants: entier(fd, "enfants"),
+        nom: texte(fd, "nom"),
+        contact: texte(fd, "contact"),
+        langue: texte(fd, "langue"),
+        canal: texte(fd, "canal"),
+        remarques: texte(fd, "remarques"),
+        options: fd.getAll("option").map((o) => ({ optionId: String(o), quantite: entier(fd, `quantite-${o}`) })),
+        forcer: fd.get("forcer") === "oui",
+        visiteurId: texte(fd, "visiteur") || undefined,
+      },
+      new Date(),
+    ));
+  });
+  if (refus) return refus;
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(`${fiche(slug, id)}?fait=creee`);
+}
+
+/** E3.6 — Modifier date, heure, personnes, remarque. */
+export async function modifier(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
+  const c = await cave(slug);
+  const refus = await essayer(() =>
+    modifierReservation(
+      c,
+      id,
+      {
+        date: texte(fd, "date"),
+        heure: texte(fd, "heure"),
+        adultes: entier(fd, "adultes"),
+        enfants: entier(fd, "enfants"),
+        remarques: texte(fd, "remarques"),
+        forcer: fd.get("forcer") === "oui",
+      },
+      new Date(),
+    ),
+  );
+  if (refus) return refus;
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(`${fiche(slug, id)}?fait=modifiee`);
+}
+
+/** E3.7 — Annuler ou refuser, avec motif. */
+export async function annuler(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
+  const c = await cave(slug);
+  const refus = await essayer(() => annulerReservation(c.id, id, texte(fd, "motif"), texte(fd, "mot")));
+  if (refus) return refus;
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(`${fiche(slug, id)}?fait=annulee`);
+}
+
+export async function confirmer(slug: string, id: string) {
+  const c = await cave(slug);
+  await faire(slug, fiche(slug, id), () => confirmerDemande(c.id, id), "confirmee");
+}
+
+export async function presence(slug: string, id: string, statut: "venue" | "absente") {
+  const c = await cave(slug);
+  await faire(slug, fiche(slug, id), () => marquerPresence(c.id, id, statut, dateLocale(new Date())), statut);
+}
+
+/** E3.8 — Le prix par personne, en CHF (« 58 » ou « 58.50 »). */
+export async function chiffrer(slug: string, id: string, fd: FormData) {
+  const c = await cave(slug);
+  const prix = Math.round(Number(texte(fd, "prix").replace(",", ".")) * 100);
+  await faire(slug, fiche(slug, id), () => chiffrerDemande(c.id, id, Number.isFinite(prix) ? prix : 0), "chiffree");
+}
+
+export async function accepter(slug: string, id: string) {
+  const c = await cave(slug);
+  await faire(slug, fiche(slug, id), () => accepterDevis(c.id, id), "acceptee");
+}
+
+/** Glisser une réservation dans l'agenda (D-062), après confirmation. */
+export async function deplacer(slug: string, id: string, fd: FormData) {
+  const c = await cave(slug);
+  const retour = retourSur(slug, fd, `/cave/${slug}/agenda`);
+  await faire(slug, retour, () => deplacerReservation(c, id, texte(fd, "date"), texte(fd, "heure"), new Date()), "reservation-deplacee");
+}
+
+/** E3.5 — Coordonnées d'un visiteur. */
+export async function enregistrerVisiteur(slug: string, id: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(
+    slug,
+    `/cave/${slug}/visiteurs/${id}`,
+    () => modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") }),
+    "visiteur",
+  );
+}

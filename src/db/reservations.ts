@@ -396,6 +396,26 @@ function filtreTexte(q: string): SQL | undefined {
   return or(...conditions);
 }
 
+async function lignesFiltrees(tx: Transaction, f: { filtre: Filtre; q?: string; offreId?: string; date?: string }, maintenant: Date) {
+  const ou = [filtreTexte(f.q ?? "")];
+  if (f.offreId && estUuid(f.offreId)) ou.push(eq(reservations.offreId, f.offreId));
+  if (f.date && estDateLocale(f.date)) ou.push(eq(reservations.date, f.date));
+  const lignes = await tx
+    .select(colonnesListe)
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .where(and(...ou))
+    .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe));
+  const t = await titres(tx);
+  return {
+    lignes: lignes
+      .map((l) => enLigne(l, t))
+      .filter((l) => filtrer(f.filtre, l, maintenant))
+      .slice(0, LIMITE_LISTE),
+    titres: t,
+  };
+}
+
 /** E3.9 — Liste et recherche : une transaction, deux requêtes. */
 export function listerReservations(
   caveId: string,
@@ -403,23 +423,33 @@ export function listerReservations(
   maintenant: Date,
   b?: Base,
 ): Promise<LigneReservation[]> {
+  return avecCave(caveId, async (tx) => (await lignesFiltrees(tx, f, maintenant)).lignes, b);
+}
+
+/** L'écran « Réservations » : la liste, les compteurs et les offres du filtre, en une transaction. */
+export function chargerListe(
+  caveId: string,
+  f: { filtre: Filtre; q?: string; offreId?: string; date?: string },
+  maintenant: Date,
+  aujourdhui: string,
+  b?: Base,
+): Promise<{ lignes: LigneReservation[]; aTraiter: number; aVenir: number; offres: { id: string; titre: string }[] }> {
   return avecCave(
     caveId,
     async (tx) => {
-      const ou = [filtreTexte(f.q ?? "")];
-      if (f.offreId && estUuid(f.offreId)) ou.push(eq(reservations.offreId, f.offreId));
-      if (f.date && estDateLocale(f.date)) ou.push(eq(reservations.date, f.date));
-      const lignes = await tx
-        .select(colonnesListe)
+      const { lignes, titres: t } = await lignesFiltrees(tx, f, maintenant);
+      const prochaines = await tx
+        .select({ statut: reservations.statut, date: reservations.date, heure: reservations.heure })
         .from(reservations)
-        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-        .where(and(...ou))
-        .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe));
-      const t = await titres(tx);
-      return lignes
-        .map((l) => enLigne(l, t))
-        .filter((l) => filtrer(f.filtre, l, maintenant))
-        .slice(0, LIMITE_LISTE);
+        .where(or(eq(reservations.statut, "demandee"), sql`${reservations.date} >= ${aujourdhui}`));
+      const avecDebut = prochaines.map((r) => ({ statut: r.statut, debut: instantDepuis(r.date, r.heure) ?? maintenant }));
+      const ids = await tx.select({ id: offres.id }).from(offres).orderBy(asc(offres.creeeLe));
+      return {
+        lignes,
+        aTraiter: avecDebut.filter((r) => filtrer("traiter", r, maintenant)).length,
+        aVenir: avecDebut.filter((r) => filtrer("avenir", r, maintenant)).length,
+        offres: ids.map((o) => ({ id: o.id, titre: t.get(o.id) ?? "Sans titre" })),
+      };
     },
     b,
   );

@@ -1,0 +1,41 @@
+import { notFound } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
+import { Lien } from "@/composants/attente";
+import { Icone } from "@/composants/icones";
+import { lireReservation } from "@/db/reservations";
+import { libelleJour } from "@/domaine/calendrier/format";
+import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
+import { MOTIFS_ANNULATION, MOTIFS_REFUS } from "@/domaine/reservations/regles";
+import { caveOu404 } from "../../../donnees";
+import { FormulaireAnnulation } from "./formulaire";
+
+export const metadata = { title: "Annuler la réservation · EnCave" };
+
+/** E3.7 — Annuler (ou refuser une demande) avec un motif ; le visiteur est prévenu. */
+export default async function PageAnnuler({ params }: PageProps<"/cave/[slug]/reservations/[id]/annuler">) {
+  const { slug, id } = await params;
+  const cave = await caveOu404(slug);
+  const r = await lireReservation(cave.id, id);
+  if (!r) notFound();
+  const refus = r.statut === "demandee";
+  const v = r.visiteur;
+  const prevenu = v.email || v.telephone ? `${v.nom} sera prévenu en ${LIBELLES_LANGUE[r.langue].toLowerCase()}.` : "Ce visiteur n'a ni e-mail ni téléphone : préviens-le toi-même.";
+  const fiche = `/cave/${slug}/reservations/${id}`;
+  return (
+    <>
+      <Lien className="backlink" href={fiche}>
+        <Icone icone={ChevronLeft} />
+        {v.nom}
+      </Lien>
+      <div className="head">
+        <div>
+          <h1 className="title-page">{refus ? "Refuser la demande" : "Annuler la réservation"}</h1>
+          <p className="sum">
+            {v.nom} · {libelleJour(r.date)}, {r.heure} · {r.adultes + r.enfants} pers.
+          </p>
+        </div>
+      </div>
+      <FormulaireAnnulation slug={slug} id={id} motifs={refus ? MOTIFS_REFUS : MOTIFS_ANNULATION} refus={refus} prevenu={prevenu} retour={fiche} />
+    </>
+  );
+}
