@@ -6,6 +6,12 @@ import { Dictaphone } from "./dictaphone";
 
 export const metadata = { title: "Dicter une offre · EnCave" };
 
+/**
+ * Durée maximale de l'action « dicter » : deux appels à l'IA de 60 s au plus
+ * (REGLAGES_DICTEE.delaiMs), plus une marge. Next.js exige ici un nombre écrit tel quel.
+ */
+export const maxDuration = 150;
+
 /** E1.8 — Dicter une offre par message vocal. */
 export default async function PageDicter({ params }: PageProps<"/cave/[slug]/offres/dicter">) {
   const { slug } = await params;

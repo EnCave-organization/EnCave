@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Mic, Square } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { REGLES_DICTEE } from "@/domaine/offres/dictee";
+import { REGLES_DICTEE, verifierEnregistrement } from "@/domaine/offres/dictee";
 import { dicter } from "../actions";
 
 type Etat = "pret" | "ecoute" | "envoi";
@@ -37,6 +37,13 @@ export function Dictaphone({ slug }: { slug: string }) {
   );
 
   function envoyer(audio: Blob, nom: string) {
+    // Même contrôle que le serveur, avant l'envoi : un fichier trop lourd serait refusé sans explication.
+    const refus = verifierEnregistrement({ type: audio.type, taille: audio.size });
+    if (refus) {
+      setErreur(refus);
+      setEtat("pret");
+      return;
+    }
     setEtat("envoi");
     setErreur(null);
     demarrer(async () => {
@@ -65,7 +72,7 @@ export function Dictaphone({ slug }: { slug: string }) {
       return;
     }
     const morceaux: Blob[] = [];
-    const r = new MediaRecorder(flux, { mimeType: type });
+    const r = new MediaRecorder(flux, { mimeType: type, audioBitsPerSecond: REGLES_DICTEE.debitAudioBitsParSeconde });
     r.ondataavailable = (ev) => morceaux.push(ev.data);
     r.onstop = () => {
       flux.getTracks().forEach((p) => p.stop());
@@ -74,13 +81,13 @@ export function Dictaphone({ slug }: { slug: string }) {
     };
     enregistreur.current = r;
     r.start();
+    const debut = Date.now();
     setSecondes(0);
     setEtat("ecoute");
     minuterie.current = setInterval(() => {
-      setSecondes((s) => {
-        if (s + 1 >= REGLES_DICTEE.dureeMaxSecondes) r.stop();
-        return s + 1;
-      });
+      const ecoulees = Math.floor((Date.now() - debut) / 1000);
+      setSecondes(ecoulees);
+      if (ecoulees >= REGLES_DICTEE.dureeMaxSecondes && r.state === "recording") r.stop();
     }, 1000);
   }
 

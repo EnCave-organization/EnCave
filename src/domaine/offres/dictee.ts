@@ -18,6 +18,8 @@ import { REGLAGES_TRADUCTION } from "./traduction";
 export const REGLES_DICTEE = {
   /** Assez pour décrire une offre ; au-delà, mieux vaut remplir la fiche. */
   dureeMaxSecondes: 180,
+  /** Débit demandé au navigateur : la voix reste claire et 3 minutes pèsent moins de 1 Mo. */
+  debitAudioBitsParSeconde: 32_000,
   /** Trois minutes de voix compressée par le navigateur pèsent moins de 1,5 Mo ; limite des actions : 2 Mo. */
   poidsMaxOctets: 1_800_000,
   /** Type du fichier envoyé par le navigateur → format attendu par le service de transcription. */
