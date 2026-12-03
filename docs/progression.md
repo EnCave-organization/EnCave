@@ -40,7 +40,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
-- [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. À refaire passer par la secrétaire de cave.
+- [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. Seconde campagne de la secrétaire (`docs/tests-metier/2026-12-03-campagne-2-correctifs.md`) : 9 points sur 10 tenus, les 6 restes corrigés à leur tour.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
@@ -79,6 +79,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — Restes de la seconde campagne de la secrétaire
+- Demande de Sam : « on fix tout ». Les 6 restes de la campagne 2 corrigés : lieux allemand et anglais remplis sur les offres de démo déjà en ligne (étape du seed rejouable, sans toucher un lieu écrit par la cave) ; fiche d'offre qui dit « Lieu pas encore traduit » ; lieu traduit gardé même sans titre ; toast juste après « Annuler sans prévenir », retiré de l'adresse pour ne pas revenir au rechargement ; saisie qui dit « Langue de ce visiteur » et prévient quand l'offre n'est pas relue dans cette langue ; onglets de la fiche dont le bord droit s'efface à 390 px.
+- Une langue relue sans titre ne compte plus comme prête (publication, titre du message).
+
 ### 03.12.2026 — Correctifs de la campagne métier
 - Demande de Sam : « on fix tout ». Tous les écarts de code du rapport de la secrétaire corrigés en une PR (D-070). Les trous de la référence (facture d'entreprise, visiteur sans e-mail) restent ouverts.
 - Nouveau : le lieu de rendez-vous se traduit (migration 0007) ; une offre déjà traduite garde le lieu français tant que la cave ne l'a pas complété ou reproposé à l'IA.
@@ -96,11 +100,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - Question de Sam : « les paiements des réservations, on fait comment ? ». Approche tranchée (D-066) : sur place jusqu'en L4 ; en L4, choix par offre (sans, sur place, acompte, complet), Stripe Connect pressenti avec un compte par cave, frais à la cave, sans commission EnCave. Comparatif Stripe / Payrexx (frais TWINT) avant de coder E8.
 - Aucun développement ni compte ouvert : Sam valide l'approche d'abord.
 
-### 03.12.2026 — E4 Notifications
-- Demande de Sam : « tu peux lancer E4 ? ». Tout E4 (E4.1 à E4.6) en code, WhatsApp excepté (compte Meta) (D-064).
-- Garde-fou dans le code : mode essai par défaut, mode test limité à une liste d'adresses, mode réel sur décision de Sam. Envoi juste après l'action (`after`), tâche du soir par Vercel Cron.
-- Appris : avec Next.js 16, une page qui lit la base hors de `/cave` a besoin d'un `Suspense` dans son layout, sinon le build échoue au pré-rendu.
-
+- 03.12.2026 — E4 Notifications : E4.1 à E4.6 en code hors WhatsApp, mode essai par défaut, envoi juste après l'action, tâche du soir par Vercel Cron (D-064).
 - 03.12.2026 — E3 Réservations : saisie, places, statuts, fiches, annuler, demandes à chiffrer, recherche, glisser (D-063).
 - 03.12.2026 — Agenda : agrandir un jour du mois, glisser pour fermer des jours, glisser un événement dans la semaine (D-062).
 - 03.12.2026 — E2 Calendrier et disponibilités (PR #47, D-060) ; Outlook et Google reportés après E3 (D-061). Perf : le calcul de toutes les offres sur 180 jours pèse sur la liste (247 ms avec une quinzaine d'offres), à surveiller. Appris : après un build, tuer l'ancien `next-server`, sinon il peut servir un CSS disparu.

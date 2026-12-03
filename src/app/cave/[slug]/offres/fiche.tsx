@@ -253,6 +253,12 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                 >
                   <textarea className="ec-input" name={nomDesc} rows={4} defaultValue={t?.description ?? ""} onChange={marquerEcrit} />
                 </Champ>
+                {!fr && t?.titre.trim() && etats[l] === "relu" && offre.lieu.trim() && !t.lieu?.trim() && (
+                  <p className="quiet" role="note">
+                    <b>Lieu pas encore traduit.</b> Les messages en {LIBELLES_LANGUE[l].toLowerCase()} donnent pour
+                    l&apos;instant « {offre.lieu} » en français.
+                  </p>
+                )}
                 {!fr && (
                   <Champ
                     label={`Lieu de rendez-vous en ${LIBELLES_LANGUE[l].toLowerCase()}`}

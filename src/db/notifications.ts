@@ -215,7 +215,7 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
 /** Les titres relus des offres, par langue : un visiteur ne lit que des textes relus dans sa langue (E1.7, règle E4). */
 async function titresParLangue(tx: Transaction, offreIds: string[]) {
   const t = offreIds.length ? await tx.select().from(offreTextes).where(inArray(offreTextes.offreId, offreIds)) : [];
-  return (offreId: string, langue: Langue) => t.find((x) => x.offreId === offreId && x.langue === langue && (x.etat === "relu" || langue === LANGUE_DE_SAISIE))?.titre ?? null;
+  return (offreId: string, langue: Langue) => t.find((x) => x.offreId === offreId && x.langue === langue && (x.etat === "relu" || langue === LANGUE_DE_SAISIE))?.titre.trim() || null;
 }
 
 /** E4.1 — Le lieu dit au visiteur dans sa langue (traduction relue, sinon le lieu de l'offre). Lu une fois par envoi. */

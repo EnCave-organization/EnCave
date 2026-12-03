@@ -7,7 +7,7 @@
  * Ne fait rien si la variable ENCAVE_DEMO n'est pas à « oui » (réglée dans Vercel et en CI).
  * `pnpm db:seed --reset` : efface ses offres et les recrée.
  */
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { avecCave, connecter, type Base } from "./client";
 import { colonnesOffre } from "./offres";
 import { caves, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
@@ -248,10 +248,40 @@ export async function semerReservations(b: Base, caveId: string) {
   );
 }
 
+/**
+ * Les offres de démonstration créées avant la traduction du lieu (D-070) gardent un lieu traduit vide :
+ * on le remplit, sans toucher à un lieu que la cave a déjà écrit. Rejouable.
+ */
+async function semerLieux(b: Base, caveId: string) {
+  await avecCave(
+    caveId,
+    async (tx) => {
+      const lignes = await tx
+        .select({ offreId: offreTextes.offreId, langue: offreTextes.langue, lieuTraduit: offreTextes.lieu, lieu: offres.lieu })
+        .from(offreTextes)
+        .innerJoin(offres, eq(offres.id, offreTextes.offreId))
+        .where(eq(offreTextes.caveId, caveId));
+      let faits = 0;
+      for (const l of lignes) {
+        const traduit = LIEUX_TRADUITS[l.lieu]?.[l.langue as Langue];
+        if (!traduit || l.lieuTraduit.trim()) continue;
+        await tx
+          .update(offreTextes)
+          .set({ lieu: traduit })
+          .where(and(eq(offreTextes.offreId, l.offreId), eq(offreTextes.langue, l.langue), eq(offreTextes.lieu, "")));
+        faits++;
+      }
+      if (faits) console.log(`Seed : ${faits} lieux traduits ajoutés.`);
+    },
+    b,
+  );
+}
+
 export async function semer(b: Base, { reset = false } = {}) {
   const [existante] = await b.select().from(caves).where(eq(caves.slug, CAVE.slug));
   if (existante && !reset) {
     console.log(`Seed : « ${CAVE.nom} » existe déjà.`);
+    await semerLieux(b, existante.id);
     await semerCalendrier(b, existante.id);
     await semerReservations(b, existante.id);
     return existante.id;

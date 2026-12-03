@@ -6,8 +6,8 @@ import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import type { Cave } from "@/db/offres";
 import { ajouterJours, dateLocale, estDateLocale, type DateLocale } from "@/domaine/calendrier/heure";
 import { creneauxDuJour, type EtatCreneau } from "@/domaine/calendrier/regles";
-import { titreOffre } from "@/domaine/offres/regles";
-import type { ModePrix } from "@/domaine/offres/choix";
+import { manquesDans, titreOffre, type Manque } from "@/domaine/offres/regles";
+import { LANGUES, type Langue, type ModePrix } from "@/domaine/offres/choix";
 
 /** Combien de jours la saisie propose d'un toucher (maquette : une semaine de jours ouverts). */
 export const JOURS_PROPOSES = 7;
@@ -21,6 +21,8 @@ export type OffreSaisie = {
   surDemande: boolean;
   personnesMax: number;
   options: { id: string; nom: string; prixCentimes: number }[];
+  /** Par langue, ce que le message au visiteur ne pourra pas dire faute de traduction relue. */
+  manques: Partial<Record<Langue, Manque[]>>;
 };
 export type CreneauSaisie = { heure: string; restantes: number; capacite: number; etat: EtatCreneau };
 export type DonneesSaisie = { offres: OffreSaisie[]; offreId: string; date: DateLocale; jours: DateLocale[]; creneaux: CreneauSaisie[]; aujourdhui: DateLocale };
@@ -43,6 +45,7 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
     surDemande: o.modeDisponibilite === "sur_demande",
     personnesMax: o.personnesMax,
     options: o.options.map((x) => ({ id: x.id!, nom: x.nom, prixCentimes: x.prixCentimes })),
+    manques: Object.fromEntries(LANGUES.map((l) => [l, manquesDans(o, l)]).filter(([, m]) => m.length)),
   });
   if (!offre) return { offres: [], offreId: "", date: aujourdhui, jours: [], creneaux: [], aujourdhui };
 

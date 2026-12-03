@@ -9,6 +9,8 @@ import {
   etatOffre,
   groupeCatalogue,
   lieuDans,
+  manquesDans,
+  texteManques,
   nouvelleOffre,
   retirerLangues,
   textesPublics,
@@ -294,5 +296,31 @@ describe("E4.1 — le lieu de rendez-vous dans la langue du visiteur (campagne m
     const de = offre.textes[0];
     const apres = appliquerTraductions([de], [de], [{ ...de, lieu: "Im Keller" }]);
     expect(apres.find((t) => t.langue === "de")?.lieu).toBe("Im Keller");
+  });
+});
+
+describe("Campagne 2 du 3.12.2026 — traductions incomplètes", () => {
+  const de = { langue: "de" as const, titre: "", description: "", etat: "relu" as const };
+  it("un lieu traduit seul est gardé", () => {
+    const apres = appliquerTraductions([], [], [{ ...de, lieu: "Im Weinkeller" }]);
+    expect(apres).toEqual([{ ...de, lieu: "Im Weinkeller" }]);
+  });
+  it("une langue sans titre n'est pas prête, même relue", () => {
+    expect(languesARelire({ textes: [{ ...de, lieu: "Im Weinkeller" }], languesPubliees: ["fr", "de"] })).toEqual(["de"]);
+  });
+  it("ce que le message ne pourra pas dire, par langue", () => {
+    const offre = {
+      lieu: "Au caveau",
+      textes: [
+        { langue: "de" as const, titre: "Degustation", description: "", etat: "relu" as const, lieu: "" },
+        { langue: "en" as const, titre: "Tasting", description: "", etat: "a_relire" as const, lieu: "In the cellar" },
+      ],
+    };
+    expect(manquesDans(offre, "fr")).toEqual([]);
+    expect(manquesDans(offre, "de")).toEqual(["lieu"]);
+    expect(manquesDans(offre, "en")).toEqual(["titre", "lieu"]);
+    expect(manquesDans({ ...offre, lieu: "" }, "de")).toEqual([]);
+    expect(texteManques(["lieu"], "de")).toBe("Le lieu de rendez-vous n'est pas traduit en allemand : le message le donnera en français.");
+    expect(texteManques(["titre"], "en")).toContain("pas de titre relu en anglais");
   });
 });

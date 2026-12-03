@@ -152,8 +152,29 @@ test("un visiteur connu retrouve sa langue à la saisie", async ({ page }) => {
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
   await expect(form.getByRole("radio", { name: "Français" })).toBeChecked();
   await form.getByLabel("Téléphone ou e-mail").fill(email);
-  await expect(form.getByText(`Déjà venu : ${nom}. Langue reprise : allemand.`)).toBeVisible();
+  await expect(form.getByText(`Déjà venu : ${nom}.`)).toBeVisible();
+  await expect(form.getByText("Langue de ce visiteur : allemand.")).toBeVisible();
   await expect(form.getByRole("radio", { name: "Allemand" })).toBeChecked();
+  // L'offre n'a pas d'allemand relu : la cave le voit avant d'enregistrer (campagne 2).
+  await expect(form.getByText(/Cette offre n'est pas relue en allemand/)).toBeVisible();
+});
+
+test("annuler une erreur de saisie : le toast dit qu'aucun message ne part, et ne revient pas au rechargement", async ({ page }) => {
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${demain()}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByText("11:00").click();
+  await form.getByLabel("Nom").fill(`Doublon e2e ${marque}`);
+  await form.getByLabel("Téléphone ou e-mail").fill(`doublon.${marque}@example.ch`);
+  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `Doublon e2e ${marque}` })).toBeVisible();
+  await page.getByRole("link", { name: "Annuler" }).click();
+  await page.getByText("Doublon ou erreur de saisie").click();
+  await page.getByRole("button", { name: "Annuler sans prévenir" }).click();
+  await expect(page.getByText("Réservation annulée. Aucun message n'est envoyé au visiteur.")).toBeVisible();
+  await expect(page).not.toHaveURL(/fait=/);
+  await page.reload();
+  await expect(page.getByText("Annulée par la cave").first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Réservation annulée" })).toHaveCount(0);
 });
 
 test("la recherche ignore les accents : « muller » trouve Müller", async ({ page }) => {

@@ -16,6 +16,7 @@ import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
 import { CANAUX_SAISIE, heureRetenue, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
 import type { DonneesSaisie } from "./saisie-donnees";
+import { texteManques } from "@/domaine/offres/regles";
 
 export type Edition = { id: string; nom: string; heure: string; adultes: number; enfants: number; remarques: string };
 
@@ -112,6 +113,10 @@ export function Saisie({
   }, [contact, slug, visiteur]);
   const offre = donnees.offres.find((o) => o.id === donnees.offreId);
   const n = adultes + enfants;
+  /** La langue que la cave connaît pour ce visiteur, dite près des boutons de langue (campagne 2 du 3.12.2026). */
+  const langueDuVisiteur = visiteur?.langue ?? (connu && contact.trim() ? connu.langue : undefined);
+  /** Ce que le message dira en français ou en termes vagues, faute de traduction relue de l'offre. */
+  const manques = offre?.manques[langue] ?? [];
 
   const creneaux = donnees.creneaux;
   const heure = heureRetenue(creneaux, heureChoisie, n);
@@ -279,7 +284,7 @@ export function Saisie({
           </div>
           {connu && contact.trim() && (
             <p className="quiet" role="status">
-              Déjà venu : {connu.nom}. Langue reprise : {LIBELLES_LANGUE[connu.langue].toLowerCase()}.
+              Déjà venu : {connu.nom}.
             </p>
           )}
           <div className="nb-segs">
@@ -293,6 +298,16 @@ export function Saisie({
                   </label>
                 ))}
               </div>
+              {langueDuVisiteur === langue && (
+                <p className="quiet" role="status">
+                  Langue de ce visiteur : {LIBELLES_LANGUE[langue].toLowerCase()}.
+                </p>
+              )}
+              {manques.length > 0 && (
+                <p className="quiet">
+                  {texteManques(manques, langue)} Relis cette langue dans la fiche de l&apos;offre.
+                </p>
+              )}
             </fieldset>
             <fieldset className="ec-field">
               <legend className="ec-label">Venue par</legend>

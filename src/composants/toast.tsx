@@ -12,8 +12,18 @@ import { useEffect, useState } from "react";
 export const DUREE_MESSAGE_MS = 4200;
 export const DUREE_MESSAGE_AVEC_ANNULER_MS = 7000;
 
+/** Les paramètres d'adresse qui ne servent qu'à afficher ce message. */
+const PARAMS_MESSAGE = ["fait", "rf"] as const;
+
 export function Toast({ texte, annuler }: { texte: string; annuler?: React.ReactNode }) {
   const [visible, setVisible] = useState(true);
+  // Le message vient de l'adresse (`?fait=…`) : on l'en retire une fois montré, pour qu'il ne revienne pas au rechargement.
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (!PARAMS_MESSAGE.some((k) => u.searchParams.has(k))) return;
+    for (const k of PARAMS_MESSAGE) u.searchParams.delete(k);
+    window.history.replaceState(window.history.state, "", u);
+  }, []);
   useEffect(() => {
     const t = setTimeout(() => setVisible(false), annuler ? DUREE_MESSAGE_AVEC_ANNULER_MS : DUREE_MESSAGE_MS);
     return () => clearTimeout(t);
