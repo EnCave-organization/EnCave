@@ -18,7 +18,7 @@ export default async function PageChoixCave() {
         <h1 className="title-page">Quelle cave ?</h1>
         <div className="ec-card">
           {session.acces.map((a) => (
-            <Lien key={a.slug} className="line" href={pageDeDepart(a.slug, a.role)}>
+            <Lien key={a.slug} className="line" href={pageDeDepart(a.slug)}>
               <span className="t">
                 <b>{a.caveNom}</b>
                 <span>{LIBELLES_ROLE[a.role]}</span>

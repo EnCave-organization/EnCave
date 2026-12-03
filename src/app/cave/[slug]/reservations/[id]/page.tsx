@@ -1,3 +1,6 @@
+import { NoteApres } from "../../aujourdhui/note";
+import { noteDuJour } from "../../aujourdhui/actions";
+import { MESSAGES_JOUR, messageRefusJour, REGLES_SUIVI } from "@/domaine/jour/regles";
 import { notFound } from "next/navigation";
 import { Check, ChevronLeft, Hourglass, Pencil, Send, UserCheck, UserX, X } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
@@ -27,6 +30,7 @@ const MESSAGES: Record<string, string> = {
   acceptee: "Prix accepté : la réservation est confirmée.",
   venue: "Arrivée cochée.",
   absente: "Marquée absente.",
+  note: "Note enregistrée dans la fiche.",
 };
 
 const fmtHeure = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -126,6 +130,11 @@ export default async function PageReservation({ params, searchParams }: PageProp
         </div>
       </div>
       <ErreurReservation erreur={q.erreur} />
+      {typeof q.erreur === "string" && Object.hasOwn(MESSAGES_JOUR, q.erreur) && (
+        <div className="banner banner--warn" role="alert">
+          <span className="t">{messageRefusJour(q.erreur)}</span>
+        </div>
+      )}
 
       {demande && r.devis !== "envoye" && (
         <div className={`banner ${demande.depasse ? "banner--warn" : "banner--attention"}`}>
@@ -205,6 +214,21 @@ export default async function PageReservation({ params, searchParams }: PageProp
               )}
               <dt>Remarques</dt>
               <dd>{r.remarques || <span className="muted">Aucune</span>}</dd>
+              {(r.statut === "venue" || r.statut === "absente") && (
+                <>
+                  <dt>Après la visite</dt>
+                  <dd>
+                    {peutAcceder(cave.acces.role, "arrivees") ? (
+                      <details className="g-plus" open={!!r.noteApres}>
+                        <summary className="lnk">{r.noteApres ? r.noteApres : "Ajouter une note"}</summary>
+                        <NoteApres action={noteDuJour.bind(null, slug, r.id, "fiche")} note={r.noteApres} mentions={REGLES_SUIVI.mentionsNote} max={REGLES_SUIVI.noteMax} />
+                      </details>
+                    ) : (
+                      r.noteApres || <span className="muted">Pas de note</span>
+                    )}
+                  </dd>
+                </>
+              )}
               <dt>Canal</dt>
               <dd>{LIBELLES_CANAL[r.canal]}</dd>
               {r.motifAnnulation && (

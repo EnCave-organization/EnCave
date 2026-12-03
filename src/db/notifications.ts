@@ -30,6 +30,7 @@ import {
   type TypeAlerte,
 } from "@/domaine/notifications/regles";
 import { MODELES_DEPART, type Modele } from "@/domaine/notifications/textes";
+import { avisPermis, lienAvisValide, merciDu, MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { STATUTS_ANNULES, type TypeMessage } from "@/domaine/reservations/regles";
 
@@ -65,8 +66,9 @@ export async function alerterCave(tx: Transaction, caveId: string, reservationId
  * La tâche du soir pour une cave (E4.2, E4.5, règle E3) : rappels de demain, résumé de demain,
  * demandes restées sans réponse. Ne prépare jamais deux fois la même chose.
  */
-export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ rappels: number; resume: boolean; demandes: number }> {
+export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ rappels: number; resume: boolean; demandes: number; mercis: number }> {
   const demain = ajouterJours(dateLocale(maintenant), 1);
+  const hier = ajouterJours(dateLocale(maintenant), -1);
   return avecCave(
     cave.id,
     async (tx) => {
@@ -108,10 +110,43 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
         if (nouvelles.length) await tx.insert(messagesCave).values(nouvelles.map((r) => ({ caveId: cave.id, type: "demande" as const, reservationId: r.id })));
         demandes = nouvelles.length;
       }
-      return { rappels: rappels.length, resume, demandes };
+      const mercis = await preparerMercis(tx, cave, hier, maintenant);
+      return { rappels: rappels.length, resume, demandes, mercis };
     },
     b,
   );
+}
+
+/**
+ * E7.4 et E7.5 — Le merci du lendemain, dans la langue du visiteur, aux seuls visiteurs venus (jamais aux absents).
+ * L'invitation à laisser un avis s'y joint une fois par visiteur et par année, si la cave a donné son lien.
+ */
+async function preparerMercis(tx: Transaction, cave: Cave, hier: string, maintenant: Date): Promise<number> {
+  const venues = await tx
+    .select({ id: reservations.id, statut: reservations.statut, date: reservations.date, langue: reservations.langue, visiteurId: visiteurs.id, email: visiteurs.email, avisInviteLe: visiteurs.avisInviteLe })
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .where(and(eq(reservations.date, hier), eq(reservations.statut, "venue")));
+  // Un merci par visiteur et par jour, même s'il a fait deux visites (relecture E7).
+  const candidats = venues.filter((r, i) => merciDu(r, hier) && venues.findIndex((x) => x.visiteurId === r.visiteurId) === i);
+  if (!candidats.length) return 0;
+  const deja = await tx
+    .select({ id: messagesVisiteur.reservationId })
+    .from(messagesVisiteur)
+    .where(and(inArray(messagesVisiteur.reservationId, venues.map((c) => c.id)), eq(messagesVisiteur.type, "remerciement")));
+  const lien = lienAvisValide(cave.lienAvisGoogle);
+  const invites = new Set<string>();
+  const nouveaux = candidats
+    .filter((r) => !deja.some((d) => venues.some((v) => v.id === d.id && v.visiteurId === r.visiteurId)))
+    .map((r) => {
+      const avis = lien && !invites.has(r.visiteurId) && avisPermis(r.avisInviteLe, maintenant);
+      if (avis) invites.add(r.visiteurId);
+      return { caveId: cave.id, reservationId: r.id, type: "remerciement" as const, langue: r.langue, details: avis ? { avis: lien } : {} };
+    });
+  if (!nouveaux.length) return 0;
+  await tx.insert(messagesVisiteur).values(nouveaux);
+  if (invites.size) await tx.update(visiteurs).set({ avisInviteLe: maintenant }).where(inArray(visiteurs.id, [...invites]));
+  return nouveaux.length;
 }
 
 /* ---------- Envoyer ---------- */
@@ -450,17 +485,20 @@ export function retablirModele(caveId: string, type: TypeMessage, langue: Langue
 
 export function enregistrerReglagesMessages(
   caveId: string,
-  s: { email: string; telephone: string; signature: string; alertes: TypeAlerte[] },
+  s: { email: string; telephone: string; signature: string; alertes: TypeAlerte[]; lienAvisGoogle?: string },
   b?: Base,
 ): Promise<void> {
   const email = s.email.trim().toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Promise.reject(new ReglageRefuse("Cette adresse e-mail n'est pas valable."));
+  // E7.5 — Le lien d'avis : une adresse https, ou rien (pas d'invitation).
+  const avis = s.lienAvisGoogle === undefined ? undefined : s.lienAvisGoogle.trim() ? lienAvisValide(s.lienAvisGoogle) : "";
+  if (avis === null) return Promise.reject(new ReglageRefuse(MESSAGE_LIEN_AVIS));
   return avecCave(
     caveId,
     async (tx) => {
       await tx
         .update(caves)
-        .set({ email: email || null, telephone: s.telephone.trim() || null, signature: s.signature.trim(), alertes: s.alertes })
+        .set({ email: email || null, telephone: s.telephone.trim() || null, signature: s.signature.trim(), alertes: s.alertes, ...(avis !== undefined && { lienAvisGoogle: avis }) })
         .where(eq(caves.id, caveId));
     },
     b,

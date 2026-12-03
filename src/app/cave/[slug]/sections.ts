@@ -1,4 +1,4 @@
-import { CalendarDays, Inbox, List, Settings, Sparkles, Users, Wine } from "lucide-react";
+import { CalendarDays, Inbox, List, Settings, Sparkles, Sun, Users, Wine } from "lucide-react";
 import type { Partie } from "@/domaine/connexion/regles";
 
 export type Section = { chemin: string; libelle: string; icone: typeof Wine; partie: Partie; section?: string; compteur?: boolean };
@@ -8,6 +8,7 @@ export type Section = { chemin: string; libelle: string; icone: typeof Wine; par
  * Seules celles déjà développées apparaissent ; les autres arrivent avec leur epic.
  */
 export const SECTIONS: Section[] = [
+  { chemin: "aujourdhui", libelle: "Aujourd'hui", icone: Sun, partie: "agenda" },
   { chemin: "demandes", libelle: "Demandes", icone: Inbox, partie: "demandes", compteur: true },
   { chemin: "agenda", libelle: "Agenda", icone: CalendarDays, partie: "agenda" },
   { chemin: "reservations", libelle: "Réservations", icone: List, partie: "reservations" },

@@ -231,6 +231,8 @@ type ReservationDemo = {
   statut: "demandee" | "confirmee" | "venue" | "absente" | "annulee_visiteur"; canal: "telephone" | "email" | "sur_place" | "whatsapp";
   remarques?: string; devis?: "a_chiffrer"; motif?: string;
 };
+/** Le jour où la base est semée (heure de la cave). */
+const AUJOURDHUI = dateLocale(new Date());
 const RESERVATIONS: ReservationDemo[] = [
   { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "2026-12-02", heure: "15:00", adultes: 3, statut: "venue", canal: "telephone" },
   { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: "2026-12-04", heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
@@ -239,6 +241,9 @@ const RESERVATIONS: ReservationDemo[] = [
   { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "2026-12-12", heure: "10:00", adultes: 2, statut: "annulee_visiteur", canal: "telephone", motif: "À la demande du visiteur" },
   { visiteur: "Fiduciaire Morand", titre: "Sortie d'entreprise", date: "2026-12-17", heure: "16:00", adultes: 14, statut: "demandee", canal: "email", devis: "a_chiffrer", remarques: "Budget d'environ 60 CHF par personne" },
   { visiteur: "Anna Müller", titre: "Soirée raclette et Cornalin", date: "2026-12-18", heure: "19:00", adultes: 8, statut: "confirmee", canal: "email" },
+  // E7 — La page du jour : deux visites le jour du semis (base neuve des tests, ou démo fraîche).
+  { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: AUJOURDHUI, heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
+  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: AUJOURDHUI, heure: "15:00", adultes: 3, enfants: 1, statut: "confirmee", canal: "telephone", remarques: "Allergie aux noix" },
 ];
 
 export async function semerReservations(b: Base, caveId: string) {

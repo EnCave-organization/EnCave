@@ -1,0 +1,152 @@
+/**
+ * E7 — Le jour J : la liste du jour (E7.1), la note après la visite (E7.3), les visiteurs sans réservation (E7.6).
+ * Lecture : une transaction, une requête par table (D-057). L'arrivée et l'absence passent par `marquerPresence` (E3).
+ */
+import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
+import { lireDisponibilites, type CalendrierEnBase } from "./calendrier";
+import { noter, offreVerrouillee, SaisieReservationRefusee } from "./reservations";
+import { demandes, reservations, visiteurs } from "./schema";
+import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { ETATS_A_TRAITER } from "@/domaine/demandes/choix";
+import { LANGUES, type Langue } from "@/domaine/offres/choix";
+import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import type { OptionReservee } from "@/domaine/reservations/regles";
+import { MESSAGES_JOUR, REGLES_SUIVI } from "@/domaine/jour/regles";
+
+export type InviteDuJour = {
+  id: string;
+  offreId: string;
+  heure: string;
+  nom: string;
+  langue: Langue;
+  adultes: number;
+  enfants: number;
+  remarques: string;
+  noteApres: string;
+  statut: StatutReservation;
+  devis: EtatDevis | null;
+  options: OptionReservee[];
+  montantCentimes: number | null;
+};
+
+export type ATraiter = { id: string; nom: string; personnes: number; date: string; heure: string; devis: EtatDevis | null; tenueJusquAu: Date | null };
+
+export type Journee = {
+  offres: OffreEnBase[];
+  dispo: CalendrierEnBase;
+  invites: InviteDuJour[];
+  /** Les réservations qui attendent la cave (à valider, à chiffrer), tous jours confondus. */
+  aTraiter: ATraiter[];
+  /** Les messages reçus par l'assistant et pas encore traités (E6). */
+  demandes: number;
+};
+
+/** E7.1 — Tout ce que la page « Aujourd'hui » montre, en une transaction. */
+export function lireJournee(caveId: string, date: string, b?: Base): Promise<Journee> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const offresCave = await chargerOffres(tx);
+      const dispo = await lireDisponibilites(tx);
+      const invites = await tx
+        .select({
+          id: reservations.id,
+          offreId: reservations.offreId,
+          heure: reservations.heure,
+          nom: visiteurs.nom,
+          langue: reservations.langue,
+          adultes: reservations.adultes,
+          enfants: reservations.enfants,
+          remarques: reservations.remarques,
+          noteApres: reservations.noteApres,
+          statut: reservations.statut,
+          devis: reservations.devis,
+          options: reservations.options,
+          montantCentimes: reservations.montantCentimes,
+        })
+        .from(reservations)
+        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+        .where(and(eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+        .orderBy(asc(reservations.heure), asc(reservations.creeeLe));
+      const aTraiter = await tx
+        .select({
+          id: reservations.id,
+          nom: visiteurs.nom,
+          personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
+          date: reservations.date,
+          heure: reservations.heure,
+          devis: reservations.devis,
+          tenueJusquAu: reservations.tenueJusquAu,
+        })
+        .from(reservations)
+        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+        .where(eq(reservations.statut, "demandee"))
+        .orderBy(asc(reservations.date), asc(reservations.heure))
+        .limit(REGLES_SUIVI.aFaireMax);
+      const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(demandes).where(inArray(demandes.etat, [...ETATS_A_TRAITER]));
+      return { offres: offresCave, dispo, invites: invites as InviteDuJour[], aTraiter, demandes: n };
+    },
+    b,
+  );
+}
+
+/** E7.3 — Ce qu'ils ont aimé, ce qu'ils ont acheté. Seulement après la visite (venus ou absents). Jamais envoyé. */
+export function noterApresVisite(caveId: string, id: string, note: string, b?: Base): Promise<void> {
+  const t = note.trim();
+  if (t.length > REGLES_SUIVI.noteMax) return Promise.reject(new SaisieReservationRefusee(MESSAGES_JOUR.noteLongue));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [r] = await tx.select({ statut: reservations.statut }).from(reservations).where(eq(reservations.id, id));
+      if (!r) throw new SaisieReservationRefusee(MESSAGES_RESERVATION.introuvable);
+      if (r.statut !== "venue" && r.statut !== "absente") throw new SaisieReservationRefusee(MESSAGES_JOUR.noteAvant);
+      await tx.update(reservations).set({ noteApres: t, modifieeLe: new Date() }).where(eq(reservations.id, id));
+      await noter(tx, caveId, "reservation", id, "note_apres");
+    },
+    b,
+  );
+}
+
+export type SansReservation = { offreId: string; date: string; heure: string; personnes: number; nom: string; langue: string };
+
+/**
+ * E7.6 — Des visiteurs arrivés sans réserver : ils sont déjà là, donc « venus » d'emblée, et comptés sur le créneau.
+ * Aucun contrôle de places ni d'heure passée : c'est la cave qui accueille. Aucun message : on n'a pas leur contact.
+ */
+export function ajouterSansReservation(cave: Cave, s: SansReservation, b?: Base): Promise<{ id: string }> {
+  const { sansReservationMin: min, sansReservationMax: max } = REGLES_SUIVI;
+  if (!Number.isInteger(s.personnes) || s.personnes < min || s.personnes > max) return Promise.reject(new SaisieReservationRefusee(MESSAGES_JOUR.personnes));
+  if (!(LANGUES as readonly string[]).includes(s.langue)) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.langue));
+  if (!estDateLocale(s.date) || !estHeureLocale(s.heure) || !instantDepuis(s.date, s.heure)) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.date));
+  const nom = s.nom.trim().slice(0, REGLES_SUIVI.nomMax) || REGLES_SUIVI.nomSansReservation;
+  const langue = s.langue as Langue;
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const o = await offreVerrouillee(tx, s.offreId);
+      const [v] = await tx.insert(visiteurs).values({ caveId: cave.id, nom, langue }).returning({ id: visiteurs.id });
+      await noter(tx, cave.id, "visiteur", v.id, "cree");
+      const [r] = await tx
+        .insert(reservations)
+        .values({
+          caveId: cave.id,
+          offreId: o.id,
+          visiteurId: v.id,
+          date: s.date,
+          heure: s.heure,
+          adultes: s.personnes,
+          enfants: 0,
+          langue,
+          canal: "sur_place",
+          statut: "venue",
+          montantCentimes: montantReservation(o, s.personnes, 0, []),
+        })
+        .returning({ id: reservations.id });
+      await noter(tx, cave.id, "reservation", r.id, "sans_reservation", { canal: "sur_place" });
+      return { id: r.id };
+    },
+    b,
+  );
+}

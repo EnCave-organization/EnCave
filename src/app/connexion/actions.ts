@@ -54,7 +54,7 @@ export async function demanderCodeAction(fd: FormData) {
 
 function destination(acces: Acces[], suite: string | null): string {
   if (suite && acces.some((a) => suite.startsWith(`/cave/${a.slug}/`) || suite === `/cave/${a.slug}`)) return suite;
-  if (acces.length === 1) return pageDeDepart(acces[0].slug, acces[0].role);
+  if (acces.length === 1) return pageDeDepart(acces[0].slug);
   return "/connexion/caves";
 }
 

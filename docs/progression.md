@@ -26,7 +26,8 @@ maj: 2026-12-03
 - **E5 « Module pour le site » en code depuis le 3.12.2026 (D-072), livraison 2 :** le visiteur réserve seul en quatre étapes, en français, allemand ou anglais, sur une page EnCave `/r/<cave>` (lien, Instagram, code QR) ou sur le site de la cave par une ligne à coller (bouton ou calendrier). Confirmée, demande ou devis selon l'offre ; protection contre les robots sans captcha ; case d'accord pour les nouvelles ; couleur et logo de la cave dans Réglages, Module du site. Mode essai : rien ne part. Démo : https://encave-ashen.vercel.app/r/trois-murets. Plan : `docs/produit/plans/e5-module.md`.
 - **Connexion des caves depuis le 3.12.2026 (D-075) :** le back-office demande un code reçu par e-mail (`/connexion`), sans mot de passe ; rôles propriétaire, bureau, accueil ; Réglages, Équipe pour ajouter une personne. La cave de démonstration affiche son code à l'écran (`claire@`, `pierre@`, `lea@trois-murets.example`). Une vraie cave s'ouvre par `pnpm cave:creer`.
 - **E6 « Assistant e-mail et WhatsApp » en code depuis le 3.12.2026 (D-076), livraison 3 :** onglet Demandes (boîte unique, compteur), l'IA lit le message et EnCave rédige la réponse dans la langue du visiteur avec les créneaux libres, le prix et le lien de réservation ; la cave valide, corrige ou écrit en français (traduit avant l'envoi) ; la réservation s'inscrit quand le visiteur confirme. Assistant du vigneron (écrit ou micro) : qui vient, combien de places, inscrire, bloquer. Mode automatique et coupure dans Réglages, Assistant. En attendant Gmail et WhatsApp (comptes au nom de Sam), on colle le message reçu. Mode essai : rien ne part.
-- **Prochaine étape :** E7 jour J, puis L4 (E8 paiement). E2.6 Outlook et Google Agenda (D-061) reste à faire.
+- **E7 « Jour J et suivi » en code depuis le 3.12.2026 (D-078), livraison 3 :** page « Aujourd'hui » (première page) : à faire, liste du jour par créneau, Arrivé ou Absent d'un geste, note après la visite, visiteurs sans réservation ; merci du lendemain dans la langue du visiteur, avec le lien d'avis Google une fois par an (lien collé par la cave). Mode essai : rien ne part.
+- **Prochaine étape :** L4 (E8 paiement). E2.6 Outlook et Google Agenda (D-061) reste à faire.
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
@@ -44,6 +45,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [x] **E5 Module pour le site** (D-072), écarts des campagnes corrigés (D-073). Reste : options et adresse de la cave pas traduites, code à coller à essayer sur un vrai WordPress.
 - [x] **Connexion avant toute vraie cave** (D-075) : code par e-mail, rôles, équipe. Les codes d'une vraie cave ne partent qu'une fois Brevo ouvert. Écarts des campagnes corrigés (D-077).
+- [x] **E7 Jour J** (D-078). Reste : essayer la page du jour avec une vraie cave un samedi.
 - [x] **E6 Assistant** (D-076). Reste : relier Gmail, Outlook et WhatsApp (E6.1, comptes au nom de Sam) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. Seconde campagne de la secrétaire (`docs/tests-metier/2026-12-03-campagne-2-correctifs.md`) : 9 points sur 10 tenus, les 6 restes corrigés à leur tour.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
@@ -84,6 +86,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 03.12.2026 — E7 Jour J
+- Suite de « enchaîne jusqu'à finir E8 ». E7 en code (D-078) : page « Aujourd'hui » en tête du menu et première page après la connexion, arrivée et absence, note après la visite, visiteurs sans réservation, merci du lendemain et invitation à l'avis Google (migration 0012). 342 tests unitaires, 4 nouveaux parcours téléphone.
+- Perf : page du jour 103 à 168 ms en local, 0,8 s à froid en réseau lent simulé ; liste des offres, médiane 123 ms.
 
 ### 03.12.2026 — E6 Assistant, correctifs connexion
 - Suite de « enchaîne jusqu'à finir E8 ». E6 en code (D-076) : tables `demandes` et `demandes_ignorees` (migration 0011, RLS forcée), règles de décision et réponse composée par EnCave, boîte Demandes, assistant du vigneron, Réglages Assistant, page « Plus » au téléphone. 333 tests unitaires, 51 parcours téléphone.

@@ -161,13 +161,16 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const sujet = remplir(modele.sujet, v).trim();
   const paragraphe = remplir(modele.texte, v).trim();
 
-  const lignes: [string, string][] = [
+  const merci = d.type === "remerciement";
+  const lignes: [string, string][] = merci ? [] : [
     [L.offre, offre],
     [L.date, `${majuscule(jour)}, ${L.heure(d.heure)}`],
     [L.qui, L.personnes(d.personnes)],
   ];
-  if (d.lieu.trim()) lignes.push([L.lieu, d.lieu.trim()]);
-  if (d.type === "devis") {
+  if (!merci && d.lieu.trim()) lignes.push([L.lieu, d.lieu.trim()]);
+  if (merci) {
+    // E7.4 et E7.5 : un merci, sans détail de réservation ; le lien d'avis seulement s'il est joint.
+  } else if (d.type === "devis") {
     const prix = Number(d.details.prixCentimes);
     const total = Number(d.details.montantCentimes);
     if (prix > 0 && total > 0) lignes.push([L.montant, L.prixPropose(formaterChf(prix), formaterChf(total))]);
@@ -175,7 +178,7 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     if (d.modePrix === "gratuit" || d.montantCentimes === 0) lignes.push([L.montant, L.gratuit]);
     else if (d.montantCentimes !== null) lignes.push([L.montant, L.surPlace(formaterChf(d.montantCentimes))]);
   }
-  lignes.push([L.numero, String(d.numero)]);
+  if (!merci) lignes.push([L.numero, String(d.numero)]);
 
   const extra: string[] = [];
   if (d.type === "annulation") {
@@ -186,7 +189,9 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   }
 
   const boutons: [string, string][] = [];
-  if (d.lien && d.type === "devis") boutons.push([L.accepter, d.lien]);
+  if (merci) {
+    if (typeof d.details.avis === "string" && /^https:\/\//.test(d.details.avis)) boutons.push([L.avis, d.details.avis]);
+  } else if (d.lien && d.type === "devis") boutons.push([L.accepter, d.lien]);
   else if (d.lien && d.type !== "annulation") boutons.push([L.gerer, d.lien], [L.agenda, `${d.lien}/agenda.ics`]);
 
   const salut = d.nom.trim() ? `${L.bonjour} ${d.nom.trim()},` : `${L.bonjour},`;

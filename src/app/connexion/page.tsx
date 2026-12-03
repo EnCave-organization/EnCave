@@ -21,7 +21,7 @@ export default async function PageConnexion({ searchParams }: PageProps<"/connex
   const suite = suiteSure(typeof q.suite === "string" ? q.suite : null);
   const session = await sessionCourante();
   if (session && q.etape !== "code") {
-    if (session.acces.length === 1) redirect(suite ?? pageDeDepart(session.acces[0].slug, session.acces[0].role));
+    if (session.acces.length === 1) redirect(suite ?? pageDeDepart(session.acces[0].slug));
     redirect("/connexion/caves");
   }
   const attente = q.etape === "code" ? lireAttente((await cookies()).get(COOKIE_CONNEXION)?.value) : null;
