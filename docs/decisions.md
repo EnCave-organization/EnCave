@@ -311,3 +311,9 @@ maj: 2026-12-02
 **Pourquoi :** critère d'E1.8 (« l'IA remplit la fiche, la cave valide ») et garde-fou 5 : le vigneron parle à son téléphone au lieu de remplir un formulaire. Voxtral était prévu par l'architecture (D-040) ; Claude ne transcrit pas l'audio. Coût : moins d'un centime par dictée. Écartés : une fenêtre par-dessus la liste comme dans la maquette (demande un composant de fenêtre, D-050 : une page suffit) ; publier directement (le texte part chez les visiteurs au nom de la cave) ; marquer chaque champ « à relire » (la transcription en haut de la fiche suffit pour commencer).
 **Décidé par :** agent
 **Statut :** active
+
+## D-054 · 03.12.2026 · Navigation plus rapide : écran de chargement immédiat, moins d'allers-retours vers la base
+**Décision :** (1) Les pages des offres affichent tout de suite un squelette (`offres/loading.tsx`) pendant qu'elles se chargent ; le loader définitif viendra de l'UX et le remplacera. (2) La cave d'une adresse est lue une seule fois par affichage (barre de navigation et page partagent la même lecture, `cache` de React). (3) `avecCave` déclare la cave et prend le rôle applicatif en un seul aller-retour (`set_config('role', …)`, équivalent de `SET LOCAL ROLE`), testé par les tests de cloisonnement.
+**Pourquoi :** Sam a trouvé la navigation lente (3.12.2026). Mesuré depuis le conteneur : 230 à 340 ms par page une fois la base réveillée, jusqu'à 850 ms au réveil. Sans retour visuel, ces temps paraissent figés. La base Neon du plan gratuit s'endort après 5 minutes sans visite : le premier affichage après une pause reste plus lent, ce qui disparaîtra avec un plan payant au lancement de la cave pilote (D-041). Écartés : mettre les pages en cache (les données d'une cave changent à chaque action et ne doivent jamais se mélanger entre caves).
+**Décidé par :** agent ; la demande vient de Sam
+**Statut :** active
