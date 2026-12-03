@@ -11,13 +11,23 @@ Le rapport de la secrétaire (2026-12-03-campagne-e1-e4.md) est cité par numér
 Les correctifs de la secrétaire (PR #57, D-070) ont été mis en ligne pendant ma campagne. Une partie de mes parcours a tourné avant. Contre-vérification faite le même jour vers 16 h 40, sur l'application à jour :
 
 - **Corrigés, à ne plus compter :** « Publier » muet (bandeau « Des langues restent à relire » et « Publier sans ces langues ») ; fermeture qui cachait les réservations (alerte à l'ajout, réservations visibles dans l'agenda) ; nombre de personnes au clavier ; « Bloquer 10:00 » nommé ; langue d'un client connu reprise (« Déjà venu : … Langue reprise : allemand ») ; boutons de l'écran « Annuler » entiers à 390 px. L'offre proposée par défaut est redevenue « Soirée raclette et Cornalin ».
-- **Toujours là :** quand un client est reconnu par son téléphone, le nom tapé est écarté sans le dire (seul « Déjà venu : … » le laisse deviner) ; tout le reste de la liste plus bas qui n'est pas cité ci-dessus.
+- **Toujours là :**
+  - un client à la porte ne se note pas (créneau commencé « passé », « Aujourd'hui » absent de la liste des jours) ;
+  - un client sans e-mail : rien à copier pour WhatsApp, et la bannière dit « le message est prêt » ;
+  - glisser une réservation : « Déplacer et prévenir » sans effet avec le doigt simulé, à refaire à la main ;
+  - un client reconnu par son téléphone : le nom tapé est écarté sans le dire ;
+  - « Bloquer » fait remonter l'écran tout en haut ;
+  - le matin, l'agenda du jour commence par les heures passées ;
+  - après « Enregistrer », la fiche s'ouvre au milieu de la page ;
+  - la bande de filtres des réservations déborde, `/cave/trois-murets` donne « Page introuvable » ;
+  - des mots techniques (« Forcer la saisie », « retenu : adresse hors de la liste de test ») et la bulle anglaise sans motif d'annulation.
+- **Lis la suite avec ça en tête :** les sections 1 à 3 décrivent ce que j'ai vu pendant la campagne, avant une partie du déploiement. Les points marqués *(corrigé depuis)* ne sont plus à faire.
 
 ## 1. En bref
 
 - **Simple :** noter une réservation (10 appuis, 2 champs, 2 secondes de chargement ; 6 appuis en partant d'un créneau de l'agenda), modifier une réservation (4 appuis), la grille des jours pour les créneaux, le mois dans l'agenda. Aucun message n'est parti : « Mode essai : rien n'est parti » sur chaque fiche.
-- **Me perd :** « Publier » qui ne répond rien (recoupe secrétaire n° 3), une fermeture qui cache mes réservations du jour (n° 2), les boutons coupés de l'écran « Annuler », et glisser une réservation où le bouton « Déplacer et prévenir » n'a rien fait en trois essais.
-- **Piège :** si je tape le nom d'un client déjà connu avec son numéro, mon nom disparaît et la réservation va chez l'autre personne, dans la langue de l'autre (recoupe n° 6).
+- **Me perd :** « Publier » qui ne répond rien (recoupe secrétaire n° 3) *(corrigé depuis)*, une fermeture qui cache mes réservations du jour (n° 2) *(corrigé depuis)*, les boutons coupés de l'écran « Annuler » *(corrigé depuis)*, et glisser une réservation où le bouton « Déplacer et prévenir » n'a rien fait en trois essais.
+- **Piège :** si je tape le nom d'un client déjà connu avec son numéro, mon nom disparaît et la réservation va chez l'autre personne, dans la langue de l'autre (recoupe n° 6). *(Langue corrigée depuis ; le nom écarté sans le dire reste.)*
 - **Lent :** rien. 300 à 800 ms par page, 7 secondes pour la première ouverture sur le réseau lent, 1 seconde pour enregistrer.
 - **À trancher par Sam :** presque rien (voir plus bas). Un seul point est à lui : quand le mode essai s'arrête, et comment un client sans e-mail reçoit sa confirmation.
 
@@ -44,7 +54,7 @@ Verdicts : simple, hésite, perdu.
 | Publier ensuite, une fois enregistrée | E1, langues relues | perdu | 2 essais, 3,5 s chacun | Rien : ni message, ni changement. Recoupe secrétaire n° 3. |
 | Texte allemand et anglais par l'IA | E1.7 | simple | 2 appuis par langue, 2,1 s | « Texte proposé par l'IA. Relis-le avant de publier. » Mais je n'écris pas allemand : je ne peux pas relire. |
 | Donner les jours et l'heure | E2.1 | simple | 4 jours + 1 heure + 1 appui | La grille jour par jour est claire. Le toast dit « est maintenant réservable ». Pas besoin de « Enregistrer » en bas. |
-| Glisser une réservation vers une autre heure | E3 + E2 (D-062) | à refaire à la main | appui long, glisser | L'élément se grise, une fenêtre « Déplacer la réservation ? » arrive. Mais « Déplacer et prévenir » n'a rien fait en trois essais (10 s). Mon outil simule le doigt, il se peut que ce soit lui. |
+| Glisser une réservation vers une autre heure | E3 + E2 (D-062) | hésite (à refaire à la main) | appui long, glisser | L'élément se grise, une fenêtre « Déplacer la réservation ? » arrive. Mais « Déplacer et prévenir » n'a rien fait en trois essais (10 s). Mon outil simule le doigt, il se peut que ce soit lui. |
 | Le client a-t-il reçu quelque chose ? | E4 | hésite | 2 appuis (« Voir ») | « Mode essai : rien n'est parti » est clair. Pendant 3 secondes après l'enregistrement, on lit « Prêt à partir ». |
 
 ## 3. Ce qui te perd, du plus grave au moins grave
