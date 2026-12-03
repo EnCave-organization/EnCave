@@ -153,5 +153,6 @@
   .wa-b{font-size:15px;line-height:21px}
   .wa-t{font-size:12px}
   .v-note{font-size:13px}
-  .plan-line{padding-block:var(--space-3)}
+  .plan-line{padding-block:var(--space-3)}  /* les en-têtes de colonnes sont masqués : la liste ne doit pas coller au filtre */
+  .filters{margin-bottom:var(--space-3)}
 }

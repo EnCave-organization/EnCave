@@ -42,7 +42,7 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 - Tout espace est un multiple de 4 px, pris dans `space-1` à `space-10`.
 - Serre ce qui va ensemble (`space-1` à `space-3`), aère entre les groupes (`space-6`). Plus d'espace au-dessus d'un titre qu'en dessous.
 - Ordinateur : barre latérale `sidebar`, contenu limité à `content-max`, gouttière `space-8`.
-- Téléphone, jusqu'à `phone-max` : une colonne, gouttière `space-4`, barre d'onglets en bas, chaque ligne de liste devient une carte.
+- Téléphone, jusqu'à `phone-max` : une colonne, gouttière `space-4`, barre d'onglets en bas, chaque ligne de liste devient une carte, avec une mise en page pensée pour cette liste.
 - Sur téléphone, rien ne déborde et rien ne se coupe : un libellé trop long passe à la ligne, il ne rétrécit pas et ne sort pas de son bouton.
 - Une carte de liste sur téléphone se lit en trois lignes au plus : qui ou quoi et le chiffre clé sur la première, le détail en dessous, l'état en dernier. Jamais une valeur seule sans son libellé.
 - Un choix à plusieurs options (`ToggleGroup`) prend toute la largeur sur téléphone, en parts égales. Deux boutons côte à côte seulement si leurs libellés tiennent ; sinon l'un sous l'autre.

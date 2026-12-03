@@ -9,3 +9,5 @@ Le loader est le nom « EnCave » qui s'écrit, lettre après lettre. C'est le s
 - Lecteurs d'écran : `role="status"` et le nom « Chargement », ou le texte affiché dessous.
 
 Tu fournis : la taille, et le texte s'il y en a un.
+
+Dans le code (Next.js) : le loader se branche sur le lien que l'on vient de toucher (`useLinkStatus`), pas dans un fichier `loading.tsx`, qui ralentit chaque changement de page (D-056).
