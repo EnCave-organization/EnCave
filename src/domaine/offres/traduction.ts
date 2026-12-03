@@ -19,7 +19,7 @@ export class TraductionImpossible extends Error {}
 export const MESSAGE_SANS_TITRE =
   "Écris d'abord le titre en français : l'IA traduit à partir de lui.";
 
-/** Réglages de l'appel (D-058 : Claude Haiku pour traduire et remplir une offre dictée, via OpenRouter). */
+/** Réglages de l'appel (D-059 : Claude Haiku pour traduire et remplir une offre dictée, via OpenRouter). */
 export const REGLAGES_TRADUCTION = {
   /** Modèle OpenRouter ; la variable OPENROUTER_MODELE_TRADUCTION le remplace sans changer le code. */
   modele: "anthropic/claude-haiku-5.5",

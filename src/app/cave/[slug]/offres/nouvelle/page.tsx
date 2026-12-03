@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Lien } from "@/composants/attente";
 import { ChevronLeft, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { nouvelleOffre } from "@/domaine/offres/regles";
@@ -13,10 +13,10 @@ export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[sl
   const cave = await caveOu404(slug);
   return (
     <>
-      <Link className="backlink" href={`/cave/${slug}/offres`}>
+      <Lien className="backlink" href={`/cave/${slug}/offres`}>
         <Icone icone={ChevronLeft} />
         Offres
-      </Link>
+      </Lien>
       <div className="head">
         <div>
           <h1 className="title-page">Nouvelle offre</h1>
@@ -25,10 +25,10 @@ export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[sl
           </p>
         </div>
         <div className="acts">
-          <Link className="ec-btn" href={`/cave/${slug}/offres/dicter`}>
+          <Lien className="ec-btn" href={`/cave/${slug}/offres/dicter`}>
             <Icone icone={Mic} />
             Dicter plutôt
-          </Link>
+          </Lien>
         </div>
       </div>
       <FicheOffre slug={slug} offreId={null} offre={nouvelleOffre(cave)} ageMaxEnfant={cave.ageMaxEnfant} />

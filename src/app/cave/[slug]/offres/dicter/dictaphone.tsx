@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Mic, Square } from "lucide-react";
 import { Icone } from "@/composants/icones";
+import { Loader } from "@/composants/loader";
 import { REGLES_DICTEE, verifierEnregistrement } from "@/domaine/offres/dictee";
 import { dicter } from "../actions";
 
@@ -122,9 +123,7 @@ export function Dictaphone({ slug }: { slug: string }) {
           </p>
         )}
         {etat === "envoi" && (
-          <p role="status" className="muted">
-            L&apos;IA écoute et remplit la fiche…
-          </p>
+          <Loader texte="L'IA écoute et remplit la fiche" />
         )}
         {erreur && (
           <p className="ec-help" role="alert">
