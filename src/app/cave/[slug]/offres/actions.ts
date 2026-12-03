@@ -12,6 +12,7 @@ import {
   archiverOffre,
   choisirPhotoPrincipale,
   creerOffre,
+  dicterOffre,
   dupliquerOffre,
   enregistrerOffre,
   proposerTraduction,
@@ -23,6 +24,8 @@ import {
 import { traducteurOpenRouter } from "@/connecteurs/openrouter/traducteur";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
 import { PhotoRefusee } from "@/domaine/offres/photos";
+import { DicteeImpossible } from "@/domaine/offres/dictee";
+import { remplisseurOpenRouter, transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
 import { stockageVercelBlob } from "@/connecteurs/vercel-blob/stockage";
 import { INTENTION_TRADUIRE } from "./intentions";
 
@@ -169,4 +172,20 @@ export async function choisirPrincipale(slug: string, offreId: string, photoId: 
   await choisirPhotoPrincipale(c.id, offreId, photoId);
   revalidatePath(chemin(slug));
   revalidatePath(chemin(slug, offreId));
+}
+
+/** E1.8 — Dicter une offre : un brouillon rempli par l'IA, que la cave relit. */
+export async function dicter(slug: string, fd: FormData): Promise<{ erreur?: string }> {
+  const c = await cave(slug);
+  const audio = fd.get("audio");
+  if (!(audio instanceof Blob)) return { erreur: "Enregistre un message d'abord." };
+  let id: string;
+  try {
+    id = await dicterOffre(c, audio, transcripteurOpenRouter, remplisseurOpenRouter);
+  } catch (err) {
+    if (!(err instanceof DicteeImpossible)) throw err;
+    return { erreur: `${err.message} Tu peux réessayer ou remplir la fiche toi-même.` };
+  }
+  revalidatePath(chemin(slug));
+  redirect(`${chemin(slug, id)}?fait=dictee`);
 }

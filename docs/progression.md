@@ -30,7 +30,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
   - [x] E1 étapes A, B, C : données, écrans, traduction par l'IA (PR #35, #36, #37).
   - [x] E1 étape D : photos des offres (E1.6, Vercel Blob, D-052).
-  - [ ] E1 étape E : dictée d'une offre par message vocal (E1.8, Voxtral via OpenRouter).
+  - [x] E1 étape E : dictée d'une offre par message vocal (E1.8, D-053). E1 est complet ; à essayer en vrai avec une cave.
   - [ ] E2 Calendrier, puis E3 et E4.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.

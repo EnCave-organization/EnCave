@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { Icone } from "@/composants/icones";
+import { caveOu404 } from "../../donnees";
+import { Dictaphone } from "./dictaphone";
+
+export const metadata = { title: "Dicter une offre · EnCave" };
+
+/** E1.8 — Dicter une offre par message vocal. */
+export default async function PageDicter({ params }: PageProps<"/cave/[slug]/offres/dicter">) {
+  const { slug } = await params;
+  await caveOu404(slug);
+  return (
+    <>
+      <Link className="backlink" href={`/cave/${slug}/offres`}>
+        <Icone icone={ChevronLeft} />
+        Offres
+      </Link>
+      <div className="head">
+        <div>
+          <h1 className="title-page">Dicter une offre</h1>
+          <p className="sum">
+            Décris-la comme tu la raconterais à un client : le nom, le prix, la durée, combien de personnes. L&apos;IA
+            remplit la fiche, tu relis avant de publier.
+          </p>
+        </div>
+      </div>
+      <Dictaphone slug={slug} />
+    </>
+  );
+}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, ImageOff, Plus } from "lucide-react";
+import { ChevronRight, ImageOff, Mic, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { listerOffres, type OffreEnBase } from "@/db/offres";
@@ -116,6 +116,10 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
           </p>
         </div>
         <div className="acts">
+          <Link className="ec-btn" href={`/cave/${slug}/offres/dicter`}>
+            <Icone icone={Mic} />
+            Dicter
+          </Link>
           <Link className="ec-btn ec-btn--primary" href={`/cave/${slug}/offres/nouvelle`}>
             <Icone icone={Plus} />
             Nouvelle offre

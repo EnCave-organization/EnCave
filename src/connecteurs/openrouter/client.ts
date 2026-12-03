@@ -5,6 +5,9 @@
  */
 
 const ADRESSE = "https://openrouter.ai/api/v1/chat/completions";
+const ADRESSE_TRANSCRIPTION = "https://openrouter.ai/api/v1/audio/transcriptions";
+/** Aucun fournisseur qui garde ou réutilise les données (docs/architecture.md, section IA). */
+const CONFIDENTIALITE = { data_collection: "deny", zdr: true } as const;
 
 export class ErreurIA extends Error {}
 
@@ -38,7 +41,7 @@ export async function demanderJson<T>({
         model: modele,
         messages,
         response_format: { type: "json_schema", json_schema: { name: nomSchema, strict: true, schema } },
-        provider: { data_collection: "deny", zdr: true },
+        provider: CONFIDENTIALITE,
       }),
       signal: AbortSignal.timeout(delaiMs),
     });
@@ -54,4 +57,50 @@ export async function demanderJson<T>({
   } catch {
     throw new ErreurIA("La réponse de l'IA est illisible.");
   }
+}
+
+/** Transcrit un message vocal (https://openrouter.ai/docs/guides/overview/multimodal/stt). */
+export async function transcrire({
+  modele,
+  audio,
+  format,
+  langue,
+  motsCles,
+  delaiMs,
+  cle = process.env.OPENROUTER_API_KEY,
+  appel = fetch,
+}: {
+  modele: string;
+  audio: Blob;
+  format: string;
+  langue: string;
+  motsCles: readonly string[];
+  delaiMs: number;
+  cle?: string;
+  appel?: typeof fetch;
+}): Promise<string> {
+  if (!cle) throw new ErreurIA("La clé OpenRouter n'est pas configurée.");
+  const donnees = Buffer.from(await audio.arrayBuffer()).toString("base64");
+  let reponse: Response;
+  try {
+    reponse = await appel(ADRESSE_TRANSCRIPTION, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json", "X-Title": "EnCave" },
+      body: JSON.stringify({
+        model: modele,
+        input_audio: { data: donnees, format },
+        language: langue,
+        keyterms: motsCles,
+        provider: CONFIDENTIALITE,
+      }),
+      signal: AbortSignal.timeout(delaiMs),
+    });
+  } catch {
+    throw new ErreurIA("L'IA n'a pas répondu à temps.");
+  }
+  if (!reponse.ok) throw new ErreurIA(`L'IA a refusé la demande (${reponse.status}).`);
+  const corps = (await reponse.json()) as { text?: string };
+  const texte = corps.text?.trim();
+  if (!texte) throw new ErreurIA("L'IA n'a rien entendu dans le message.");
+  return texte;
 }

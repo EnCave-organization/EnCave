@@ -1,0 +1,211 @@
+/**
+ * E1.8 — Dicter une offre par message vocal : l'IA transcrit, puis remplit la fiche,
+ * la cave relit et valide. L'offre dictée est toujours un brouillon.
+ */
+import { z } from "zod";
+import {
+  DUREES_PROPOSEES,
+  LIBELLES_MODE_PRIX,
+  LIBELLES_TYPE,
+  MODES_PRIX,
+  TYPES_OFFRE,
+  type ModePrix,
+  type TypeOffre,
+} from "./choix";
+import type { Offre } from "./regles";
+import { REGLAGES_TRADUCTION } from "./traduction";
+
+export const REGLES_DICTEE = {
+  /** Assez pour décrire une offre ; au-delà, mieux vaut remplir la fiche. */
+  dureeMaxSecondes: 180,
+  /** Trois minutes de voix compressée par le navigateur pèsent moins de 1,5 Mo ; limite des actions : 2 Mo. */
+  poidsMaxOctets: 1_800_000,
+  /** Type du fichier envoyé par le navigateur → format attendu par le service de transcription. */
+  formats: {
+    "audio/webm": "webm",
+    "audio/ogg": "ogg",
+    "audio/mp4": "m4a",
+    "audio/x-m4a": "m4a",
+    "audio/aac": "aac",
+    "audio/mpeg": "mp3",
+    "audio/wav": "wav",
+    "audio/x-wav": "wav",
+  } as Record<string, string>,
+} as const;
+
+/** Réglages des deux appels (D-042, D-053). Les variables d'environnement les remplacent sans changer le code. */
+export const REGLAGES_DICTEE = {
+  /** Mistral Voxtral (D-040) : transcription seule. */
+  modeleTranscription: "mistralai/voxtral-mini-transcribe-3-0",
+  /** Le même modèle que la traduction pour remplir la fiche. */
+  modeleRemplissage: REGLAGES_TRADUCTION.modele,
+  langue: "fr",
+  delaiMs: 60_000,
+} as const;
+
+/**
+ * Le vocabulaire d'une cave du Valais, pour que la transcription écrive juste
+ * les cépages, les vins et les lieux (« keyterms » du service de transcription).
+ */
+export const VOCABULAIRE_CAVE = [
+  "Petite Arvine",
+  "Amigne",
+  "Humagne blanche",
+  "Humagne rouge",
+  "Cornalin",
+  "Fendant",
+  "Chasselas",
+  "Johannisberg",
+  "Heida",
+  "Païen",
+  "Malvoisie",
+  "Muscat",
+  "Rèze",
+  "Lafnetscha",
+  "Himbertscha",
+  "Gwäss",
+  "Syrah",
+  "Pinot noir",
+  "Gamay",
+  "Gamaret",
+  "Diolinoir",
+  "Dôle",
+  "Valais",
+  "raclette",
+  "planchette",
+  "caveau",
+  "carnotzet",
+] as const;
+
+export type Transcripteur = (audio: Blob, format: string) => Promise<string>;
+export type Remplisseur = (transcription: string) => Promise<ExtraitDictee>;
+
+/** La dictée n'a pas pu aboutir ; le message est montré tel quel à la cave. */
+export class DicteeImpossible extends Error {}
+
+/** Pourquoi un enregistrement est refusé, ou `null`. */
+export function verifierEnregistrement(audio: { type: string; taille: number }): string | null {
+  if (audio.taille === 0) return "L'enregistrement est vide. Réessaie en parlant près du téléphone.";
+  if (!formatAudio(audio.type)) return "Ce format audio n'est pas pris en charge. Enregistre depuis cette page.";
+  if (audio.taille > REGLES_DICTEE.poidsMaxOctets) {
+    return `Le message est trop long. Dicte l'essentiel en moins de ${REGLES_DICTEE.dureeMaxSecondes / 60} minutes.`;
+  }
+  return null;
+}
+
+/** « audio/webm;codecs=opus » → « webm ». */
+export function formatAudio(type: string): string | null {
+  return REGLES_DICTEE.formats[type.split(";")[0].trim().toLowerCase()] ?? null;
+}
+
+const nombre = z.number().nonnegative().nullable();
+export const schemaExtraitDictee = z.object({
+  type: z.enum(TYPES_OFFRE).nullable(),
+  titre: z.string().nullable(),
+  description: z.string().nullable(),
+  modePrix: z.enum(MODES_PRIX).nullable(),
+  prixFrancs: nombre,
+  prixEnfantFrancs: nombre,
+  dureeMinutes: nombre,
+  personnesMin: nombre,
+  personnesMax: nombre,
+  lieu: z.string().nullable(),
+  infosPratiques: z.string().nullable(),
+  options: z.array(z.object({ nom: z.string(), prixFrancs: z.number().nonnegative() })),
+});
+export type ExtraitDictee = z.infer<typeof schemaExtraitDictee>;
+
+const nul = (type: string) => ({ type: [type, "null"] });
+/** Le schéma JSON demandé à l'IA (le même que `schemaExtraitDictee`). */
+export const SCHEMA_JSON_DICTEE = {
+  type: "object",
+  properties: {
+    type: { type: ["string", "null"], enum: [...TYPES_OFFRE, null] },
+    titre: nul("string"),
+    description: nul("string"),
+    modePrix: { type: ["string", "null"], enum: [...MODES_PRIX, null] },
+    prixFrancs: nul("number"),
+    prixEnfantFrancs: nul("number"),
+    dureeMinutes: nul("number"),
+    personnesMin: nul("number"),
+    personnesMax: nul("number"),
+    lieu: nul("string"),
+    infosPratiques: nul("string"),
+    options: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { nom: { type: "string" }, prixFrancs: { type: "number" } },
+        required: ["nom", "prixFrancs"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: [
+    "type",
+    "titre",
+    "description",
+    "modePrix",
+    "prixFrancs",
+    "prixEnfantFrancs",
+    "dureeMinutes",
+    "personnesMin",
+    "personnesMax",
+    "lieu",
+    "infosPratiques",
+    "options",
+  ],
+  additionalProperties: false,
+} as const;
+
+export function consignesRemplissage(): string {
+  const types = TYPES_OFFRE.map((t: TypeOffre) => `${t} (${LIBELLES_TYPE[t]})`).join(", ");
+  const modes = MODES_PRIX.map((m: ModePrix) => `${m} (${LIBELLES_MODE_PRIX[m]})`).join(", ");
+  return [
+    "Un vigneron du Valais a dicté une offre pour sa cave (dégustation, visite, événement…). Tu remplis la fiche à partir de sa transcription.",
+    "N'invente rien : un champ qui n'est pas dit reste null. Les prix sont en francs suisses, TVA incluse.",
+    `Type, une valeur parmi : ${types}.`,
+    `Mode de prix, une valeur parmi : ${modes}.`,
+    "Titre : court et accueillant, en français, comme sur une carte. Description : deux ou trois phrases pour le visiteur, en français, avec les mots du vigneron.",
+    "Durée en minutes. Personnes : le minimum et le maximum du groupe. Options : les suppléments payants (planchette, raclette…) avec leur prix.",
+  ].join("\n");
+}
+
+/** Ramène une durée dictée (« une heure et quart ») à la durée proposée la plus proche. */
+export function arrondirDuree(minutes: number | null): number | null {
+  if (minutes === null || minutes <= 0) return null;
+  const proposees = DUREES_PROPOSEES.filter((d): d is number => d !== null);
+  return proposees.reduce((a, b) => (Math.abs(b - minutes) < Math.abs(a - minutes) ? b : a));
+}
+
+const francs = (v: number | null) => (v === null ? "" : String(Math.round(v * 100) / 100));
+const entier = (v: number | null, defaut: number) => String(v === null ? defaut : Math.max(1, Math.round(v)));
+
+/**
+ * Ce que l'IA a compris, complété par les réglages de départ de la cave,
+ * sous la forme de la saisie d'une fiche (à valider par `schemaSaisieOffre`).
+ */
+export function saisieDepuisDictee(extrait: ExtraitDictee, depart: Offre, transcription: string) {
+  const min = extrait.personnesMin ?? depart.personnesMin;
+  const titre = extrait.titre?.trim() || transcription.trim().split(/[.!?\n]/)[0].slice(0, 80);
+  const duree = arrondirDuree(extrait.dureeMinutes) ?? depart.dureeMinutes;
+  return {
+    type: extrait.type ?? depart.type,
+    titre,
+    description: extrait.description?.trim() ?? "",
+    modePrix: extrait.modePrix ?? depart.modePrix,
+    prix: francs(extrait.prixFrancs),
+    prixEnfant: francs(extrait.prixEnfantFrancs),
+    duree: duree === null ? "" : String(duree),
+    personnesMin: entier(min, depart.personnesMin),
+    personnesMax: entier(Math.max(extrait.personnesMax ?? depart.personnesMax, min), depart.personnesMax),
+    languesParlees: [...depart.languesParlees],
+    confirmation: depart.confirmation,
+    delaiMinHeures: String(depart.delaiMinHeures),
+    annulationGratuiteHeures: String(depart.annulationGratuiteHeures),
+    lieu: extrait.lieu?.trim() || depart.lieu,
+    infosPratiques: extrait.infosPratiques?.trim() ?? "",
+    options: extrait.options.filter((o) => o.nom.trim()).map((o) => ({ nom: o.nom, prix: francs(o.prixFrancs) })),
+    traductions: [],
+  };
+}

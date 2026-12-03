@@ -73,6 +73,8 @@ export const offres = pgTable(
     annulationGratuiteHeures: integer().notNull(),
     lieu: text().notNull().default(""),
     infosPratiques: text().notNull().default(""),
+    /** E1.8 — Ce que la cave a dicté, quand l'offre vient d'un message vocal (transcription). */
+    dictee: text(),
     creeeLe: horodatage(),
     modifieeLe: horodatage(),
   },
