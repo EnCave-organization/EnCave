@@ -8,6 +8,9 @@ import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { MOTIFS_ANNULATION, MOTIFS_REFUS } from "@/domaine/reservations/regles";
 import { caveOu404 } from "../../../donnees";
 import { FormulaireAnnulation } from "./formulaire";
+import { instantDepuis } from "@/domaine/calendrier/heure";
+import { formaterChf } from "@/domaine/offres/format";
+import { payeNet, remboursementPrevu } from "@/domaine/paiement/regles";
 
 export const metadata = { title: "Annuler la réservation · EnCave" };
 
@@ -21,6 +24,11 @@ export default async function PageAnnuler({ params }: PageProps<"/cave/[slug]/re
   const v = r.visiteur;
   const prevenu = v.email || v.telephone ? `${v.nom} sera prévenu en ${LIBELLES_LANGUE[r.langue].toLowerCase()}.` : "Ce visiteur n'a ni e-mail ni téléphone : préviens-le toi-même.";
   const fiche = `/cave/${slug}/reservations/${id}`;
+  // E8.3 — Ce qui sera rendu, dit avant de confirmer (campagne vigneron E6 à E8).
+  const paye = payeNet(r.paiements);
+  const maintenant = new Date();
+  const heuresAvant = ((instantDepuis(r.date, r.heure) ?? maintenant).getTime() - maintenant.getTime()) / 3_600_000;
+  const parVisiteur = remboursementPrevu({ paye, par: "visiteur", heuresAvant, annulationGratuiteHeures: r.offre.annulationGratuiteHeures });
   return (
     <>
       <Lien className="backlink" href={fiche}>
@@ -35,6 +43,15 @@ export default async function PageAnnuler({ params }: PageProps<"/cave/[slug]/re
           </p>
         </div>
       </div>
+      {paye > 0 && (
+        <div className="banner banner--info">
+          <span className="t">
+            <b>Payé en ligne : {formaterChf(paye)}</b>
+            Si la cave annule, {formaterChf(paye)} sont remboursés au visiteur, automatiquement. Si c&apos;est le visiteur qui annule,{" "}
+            {parVisiteur > 0 ? `il est dans le délai d'annulation gratuite : ${formaterChf(parVisiteur)} remboursés.` : "le délai d'annulation gratuite est passé : rien n'est remboursé (tu pourras rembourser à la main depuis la fiche)."}
+          </span>
+        </div>
+      )}
       <FormulaireAnnulation slug={slug} id={id} motifs={refus ? MOTIFS_REFUS : MOTIFS_ANNULATION} refus={refus} prevenu={prevenu} retour={fiche} />
     </>
   );

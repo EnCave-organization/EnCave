@@ -10,7 +10,7 @@ import { CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMANDE, type CanalDe
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { LANGUE_DE_SAISIE, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
-import { LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
+import { configEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
 import { classer, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
@@ -40,6 +40,9 @@ const MESSAGES: Record<string, string> = {
   inscrite: "La réservation est inscrite. Les places ont été revérifiées.",
   remplis: "Les créneaux proposés se sont remplis entre-temps : rien n'est parti. Réponds à la main.",
 };
+
+const MESSAGE_ENVOYEE_ESSAI = "Réponse validée. Mode essai : elle est prête, mais rien ne part.";
+const MESSAGE_AUTO_ESSAI = "Demande simple : la réponse est prête en automatique. Mode essai : rien ne part.";
 
 const ERREURS: Record<string, string> = {
   vide: "Le message ou la réponse est vide.",
@@ -392,7 +395,9 @@ export async function Boite({
   const maintenant = new Date();
   const [{ liste, aTraiter, ignoreesSemaine }, ouverte] = await Promise.all([listerDemandes(cave.id, filtre, maintenant), id ? lireDemande(cave.id, id) : Promise.resolve(null)]);
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
-  const fait = typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
+  // Mode essai (D-064) : la bulle ne promet pas un envoi qui n'a pas lieu (campagne vigneron E6 à E8).
+  const essai = configEnvoi(process.env).mode === "essai";
+  const fait = typeof q.fait === "string" ? (essai && q.fait === "envoyee" ? MESSAGE_ENVOYEE_ESSAI : essai && q.fait === "auto" ? MESSAGE_AUTO_ESSAI : MESSAGES[q.fait]) : undefined;
   const erreur = typeof q.erreur === "string" ? ERREURS[q.erreur] : undefined;
   return (
     <>

@@ -45,10 +45,16 @@ export async function demanderJson<T>({
       }),
       signal: AbortSignal.timeout(delaiMs),
     });
-  } catch {
+  } catch (e) {
+    console.error(`OpenRouter injoignable (${modele}, ${nomSchema}) : ${e instanceof Error ? e.name : "erreur"}`);
     throw new ErreurIA("L'IA n'a pas répondu à temps.");
   }
-  if (!reponse.ok) throw new ErreurIA(`L'IA a refusé la demande (${reponse.status}).`);
+  if (!reponse.ok) {
+    // La raison d'OpenRouter (modèle inconnu, schéma refusé, crédit épuisé…) va au journal de Vercel, jamais à l'écran.
+    const raison = (await reponse.text().catch(() => "")).slice(0, 500);
+    console.error(`OpenRouter ${reponse.status} (${modele}, ${nomSchema}) : ${raison}`);
+    throw new ErreurIA(`L'IA a refusé la demande (${reponse.status}).`);
+  }
   const corps = (await reponse.json()) as { choices?: { message?: { content?: string } }[] };
   const contenu = corps.choices?.[0]?.message?.content;
   if (!contenu) throw new ErreurIA("L'IA n'a rien renvoyé.");

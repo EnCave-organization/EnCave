@@ -3,6 +3,7 @@
  * « qui vient demain ? », « combien de places samedi ? », « ajoute 6 personnes samedi 15h, groupe Müller », « bloque mardi 10h ».
  * L'IA ne fait que comprendre la phrase ; la réponse vient des données d'EnCave, et rien ne s'écrit sans un geste du vigneron.
  */
+import { choixOuNul, ouNul } from "@/domaine/schema-ia";
 import { z } from "zod";
 import { LANGUES } from "@/domaine/offres/choix";
 
@@ -23,7 +24,7 @@ export const schemaIntention = z.object({
 });
 export type Intention = z.infer<typeof schemaIntention>;
 
-const ouVide = (type: string) => ({ type: [type, "null"] });
+const ouVide = (type: string) => ouNul({ type });
 
 export const SCHEMA_JSON_INTENTION = {
   type: "object",
@@ -38,7 +39,7 @@ export const SCHEMA_JSON_INTENTION = {
     enfants: ouVide("integer"),
     nom: ouVide("string"),
     contact: ouVide("string"),
-    langue: { type: ["string", "null"], enum: [...LANGUES, null] },
+    langue: choixOuNul(LANGUES),
     remarques: { type: "string" },
   },
 } as const;

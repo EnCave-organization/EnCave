@@ -18,7 +18,10 @@ async function appeler<T>(nomSchema: string, schema: object, systeme: string, co
     throw e instanceof ErreurIA ? new Erreur(e.message) : e;
   }
   const lu = lire(brut);
-  if (!lu.success) throw new Erreur("La réponse de l'IA est incomplète.");
+  if (!lu.success) {
+    console.error(`OpenRouter : réponse hors schéma (${nomSchema}).`);
+    throw new Erreur("La réponse de l'IA est incomplète.");
+  }
   return lu.data;
 }
 

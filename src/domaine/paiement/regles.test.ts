@@ -34,6 +34,10 @@ describe("E8 — règles du paiement", () => {
     expect(etatEncaissement({ mode: "acompte", montantCentimes: 15000, paye: 4500, annulee: false, aPayer: false }).libelle).toBe("Acompte payé, solde de 105 CHF sur place");
     expect(etatEncaissement({ mode: "complet", montantCentimes: 15000, paye: 15000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne");
     expect(etatEncaissement({ mode: "sur_place", montantCentimes: 5000, paye: 0, annulee: false, aPayer: false }).libelle).toBe("À encaisser sur place : 50 CHF");
+    expect(etatEncaissement({ mode: "complet", montantCentimes: 8000, paye: 12000, annulee: false, aPayer: false }).libelle).toBe("Trop-perçu : 40 CHF à rembourser");
+    // Campagne vigneron : un geste commercial de 300 sur 1300 ne laisse pas « 300 CHF à payer sur place ».
+    expect(etatEncaissement({ mode: "complet", montantCentimes: 130000, paye: 100000, rembourse: 30000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne, 300 CHF remboursés");
+    expect(etatEncaissement({ mode: "acompte", montantCentimes: 15000, paye: 2500, rembourse: 2000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne, 20 CHF remboursés, solde de 105 CHF sur place");
   });
 
   it("E8.5 : le relevé tombe juste au centime et s'ouvre dans Excel", () => {

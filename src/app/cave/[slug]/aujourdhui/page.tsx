@@ -95,7 +95,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
               <>
                 {" · "}
                 <Montant centimes={i.montantCentimes} />
-                {i.paye > 0 && <span className="g-paye"> · {etatEncaissement({ mode: o?.modePaiement ?? "sur_place", montantCentimes: i.montantCentimes, paye: i.paye, annulee: false, aPayer: false }).libelle.toLowerCase()}</span>}
+                {i.paye > 0 && <span className="g-paye"> · {etatEncaissement({ mode: o?.modePaiement ?? "sur_place", montantCentimes: i.montantCentimes, paye: i.paye, rembourse: i.rembourse, annulee: false, aPayer: false }).libelle.replace(/^./, (c) => c.toLowerCase())}</span>}
               </>
             )}
           </div>

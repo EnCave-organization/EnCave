@@ -127,6 +127,9 @@ export function actionsPossibles(
       if (r.date <= aujourdhui) out.push("venue", "absente");
       return out;
     }
+    // E8 — Un paiement jamais fait : la cave peut libérer les places sans attendre la tâche du soir.
+    case "a_payer":
+      return ["annuler"];
     case "venue":
       return ["absente"];
     case "absente":
@@ -221,6 +224,10 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
       return `Demande refusée. Motif : ${String(d.motif ?? "").toLowerCase()}`;
     case "annulee":
       return `Annulée. Motif : ${String(d.motif ?? "").toLowerCase()}${Number(d.rembourseCentimes) > 0 ? `. Remboursé : ${formaterChf(Number(d.rembourseCentimes))}` : ""}`;
+    case "note_apres":
+      return "Note après la visite";
+    case "sans_reservation":
+      return "Arrivés sans réservation";
     case "paiement_demande":
       return `Paiement demandé en ligne : ${formaterChf(Number(d.montantCentimes))}`;
     case "payee":

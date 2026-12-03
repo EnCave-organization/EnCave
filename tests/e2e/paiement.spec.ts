@@ -54,7 +54,7 @@ test("E8.4 — la cave voit le paiement dans la fiche et rembourse en partie", a
   await page.locator("section.pay-fiche").getByLabel("Motif").fill("Geste commercial");
   await page.locator("section.pay-fiche").getByRole("button", { name: "Confirmer le remboursement" }).click();
   await expect(page.getByText("Remboursement fait. Le message au visiteur est prêt.")).toBeVisible();
-  await expect(page.locator("section.pay-fiche").getByText("Acompte payé, solde de 30 CHF sur place")).toBeVisible();
+  await expect(page.locator("section.pay-fiche").getByText("Payé en ligne, 30 CHF remboursés")).toBeVisible();
   await expect(page.getByText("Remboursé : 30 CHF. Motif : geste commercial")).toBeVisible();
   await sansDefilementHorizontal(page);
 });
