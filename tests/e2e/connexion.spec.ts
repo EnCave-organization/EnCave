@@ -5,8 +5,9 @@ test.describe("connexion des caves (D-075)", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test("sans connexion, le back-office mène à la page de connexion, puis revient à la cave", async ({ page }) => {
-    await page.goto("/cave/trois-murets/offres");
-    await expect(page).toHaveURL(/\/connexion\?suite=/);
+    await page.goto("/cave/trois-murets/offres?f=brouillons");
+    // La page demandée est gardée en entier, pas seulement la cave (campagne connexion).
+    await expect(page).toHaveURL(/\/connexion\?suite=%2Fcave%2Ftrois-murets%2Foffres%3Ff%3Dbrouillons/);
     await expect(page.getByRole("heading", { name: "Se connecter" })).toBeVisible();
     await seConnecter(page, "claire@trois-murets.example", "/cave/trois-murets/offres");
     await expect(page).toHaveURL(/\/cave\/trois-murets\/offres/);
@@ -37,6 +38,7 @@ test.describe("connexion des caves (D-075)", () => {
     await expect(menu.getByRole("link", { name: "Agenda" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Offres" })).toHaveCount(0);
     await expect(menu.getByRole("link", { name: "Réglages" })).toHaveCount(0);
+    await expect(menu.getByRole("link", { name: /Demandes/ })).toHaveCount(0);
     await page.goto("/cave/trois-murets/offres");
     await expect(page).toHaveURL(/\/cave\/trois-murets\/agenda/);
     await page.goto("/cave/trois-murets/reservations");
@@ -47,11 +49,14 @@ test.describe("connexion des caves (D-075)", () => {
     await seConnecter(page, "claire@trois-murets.example");
     await page.goto("/cave/trois-murets/reglages/equipe");
     const email = `essai-${Date.now()}@trois-murets.example`;
-    await page.getByLabel("Nom").fill("Essai");
+    const nom = `Essai ${Date.now()}`;
+    await page.getByLabel("Nom").fill(nom);
     await page.getByLabel("Adresse e-mail").fill(email);
+    await page.getByLabel(/^Bureau/).check();
     await page.getByRole("button", { name: "Ajouter" }).click();
     await expect(page.getByText(email)).toBeVisible();
-    await page.getByRole("button", { name: "Retirer Essai" }).click();
+    await page.getByRole("link", { name: `Retirer ${nom}` }).click();
+    await page.getByRole("button", { name: `Oui, retirer ${nom}` }).click();
     await expect(page.getByText(email)).toHaveCount(0);
     await page.goto("/cave/trois-murets/compte");
     await page.getByRole("button", { name: "Se déconnecter" }).click();

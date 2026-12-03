@@ -8,9 +8,12 @@
  * `pnpm db:seed --reset` : efface ses offres et les recrée.
  */
 import { and, eq } from "drizzle-orm";
-import { avecCave, connecter, type Base } from "./client";
+import { avecCave, connecter, sansCave, type Base } from "./client";
+import { recevoirDemande, type Entrant } from "./demandes";
+import { ajouterJours, dateLocale, jourDeSemaine } from "@/domaine/calendrier/heure";
+import type { Analyse } from "@/domaine/demandes/analyse";
 import { colonnesOffre } from "./offres";
-import { caves, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
+import { caves, demandes, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
@@ -273,6 +276,42 @@ export async function semerReservations(b: Base, caveId: string) {
 }
 
 /**
+ * E6 — Quatre messages reçus, pour voir la boîte des demandes sans IA : les analyses sont écrites ici
+ * (ce que l'IA aurait lu), puis EnCave décide et rédige comme pour un vrai message. Dates relatives à aujourd'hui.
+ */
+export async function semerDemandes(b: Base, caveId: string) {
+  const deja = await avecCave(caveId, (tx) => tx.select({ id: demandes.id }).from(demandes).limit(1), b);
+  if (deja.length) return;
+  const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.id, caveId)), b);
+  const titres = await avecCave(caveId, (tx) => tx.select({ id: offreTextes.offreId, titre: offreTextes.titre }).from(offreTextes).where(eq(offreTextes.langue, "fr")), b);
+  const offre = (t: string) => titres.find((x) => x.titre === t)?.id ?? null;
+  const maintenant = new Date();
+  const aujourdhui = dateLocale(maintenant);
+  const samedi = ajouterJours(aujourdhui, ((6 - jourDeSemaine(aujourdhui) + 7) % 7) || 7);
+  const vide = { nom: null, offreId: null, date: null, heure: null, adultes: null, enfants: null, remarques: "", enFrancais: "", doutes: [] };
+  const messages: { e: Entrant; a: Analyse }[] = [
+    {
+      e: { canal: "email", expediteurNom: "Anna Müller", expediteurContact: "anna.mueller@example.ch", sujet: "Degustation am Samstag", texte: "Guten Tag,\nwir sind am Samstag in Fully und würden gerne um 15 Uhr zu sechst an einer Weindegustation teilnehmen. Ist das möglich?\nFreundliche Grüsse\nAnna Müller" },
+      a: { ...vide, categorie: "reservation", langue: "de", nom: "Anna Müller", offreId: offre("Dégustation des cépages autochtones"), date: samedi, heure: "15:00", adultes: 6, enfants: 0, enFrancais: "Bonjour, nous sommes à Fully samedi et aimerions participer à une dégustation à 15 h, à six. Est-ce possible ? Meilleures salutations, Anna Müller" },
+    },
+    {
+      e: { canal: "email", expediteurNom: "Tom Baker", expediteurContact: "tom.baker@example.com", sujet: "Team outing in spring", texte: "Hello,\nWe are a team of 25 from Geneva and would like to organise a wine tasting and a vineyard walk in April. Could you send us a quote?\nBest regards,\nTom" },
+      a: { ...vide, categorie: "groupe", langue: "en", nom: "Tom Baker", offreId: offre("Sortie d'entreprise"), adultes: 25, enfants: 0, remarques: "Dégustation et balade dans les vignes, en avril.", enFrancais: "Bonjour, nous sommes une équipe de 25 personnes de Genève et aimerions organiser une dégustation et une balade dans les vignes en avril. Pouvez-vous nous envoyer un devis ?", doutes: ["Le jour d'avril n'est pas donné."] },
+    },
+    {
+      e: { canal: "whatsapp", expediteurNom: "Luc Carron", expediteurContact: "+41791234567", sujet: "", texte: "Salut, on vient en camping-car samedi, il y a de la place pour se garer devant la cave ?" },
+      a: { ...vide, categorie: "question", langue: "fr", nom: "Luc Carron", remarques: "Parking pour un camping-car." },
+    },
+    {
+      e: { canal: "email", expediteurNom: "Imprimerie du Rhône", expediteurContact: "offres@example.net", sujet: "Promotion étiquettes", texte: "Profitez de -20 % sur vos étiquettes de vin jusqu'à la fin du mois." },
+      a: { ...vide, categorie: "hors_sujet", langue: "fr" },
+    },
+  ];
+  for (const m of messages) await recevoirDemande(cave, m.e, { analyseur: async () => m.a, maintenant, b });
+  console.log(`Seed : ${messages.length} messages reçus de démonstration.`);
+}
+
+/**
  * Les offres de démonstration créées avant la traduction du lieu (D-070) gardent un lieu traduit vide :
  * on le remplit, sans toucher à un lieu que la cave a déjà écrit. Rejouable.
  */
@@ -309,6 +348,7 @@ export async function semer(b: Base, { reset = false } = {}) {
     await semerLieux(b, existante.id);
     await semerCalendrier(b, existante.id);
     await semerReservations(b, existante.id);
+    await semerDemandes(b, existante.id);
     return existante.id;
   }
   const id = existante?.id ?? crypto.randomUUID();
@@ -316,6 +356,7 @@ export async function semer(b: Base, { reset = false } = {}) {
     id,
     async (tx) => {
       if (existante) {
+        await tx.delete(demandes).where(eq(demandes.caveId, id));
         await tx.delete(reservations).where(eq(reservations.caveId, id));
         await tx.delete(visiteurs).where(eq(visiteurs.caveId, id));
         await tx.delete(offres).where(eq(offres.caveId, id));
@@ -347,6 +388,7 @@ export async function semer(b: Base, { reset = false } = {}) {
   await semerEquipe(b, id);
   await semerCalendrier(b, id);
   await semerReservations(b, id);
+  await semerDemandes(b, id);
   return id;
 }
 

@@ -6,7 +6,7 @@ import { Toast } from "@/composants/toast";
 import { adresseApp } from "@/db/notifications";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
-import { Copier } from "./copier";
+import { Copier } from "@/composants/copier";
 import { Logo } from "./logo";
 import { enregistrerCouleurCave } from "./actions";
 

@@ -1,0 +1,78 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Parcours E6 sur la cave de démonstration, à 390 px. Sans clé OpenRouter (CI), l'assistant ne peut pas lire :
+// le message passe « à traiter à la main », et c'est ce parcours qu'on vérifie de bout en bout.
+const CAVE = "/cave/trois-murets";
+
+test.describe.configure({ mode: "serial" });
+
+async function sansDefilementHorizontal(page: Page) {
+  const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(largeur).toBeLessThanOrEqual(390);
+}
+
+test.describe("E6 — Demandes et assistant", () => {
+  test("la boîte de réception s'ouvre depuis l'onglet, sans débordement", async ({ page }) => {
+    await page.goto(`${CAVE}/reservations`);
+    await page.getByRole("navigation", { name: "Menu" }).last().getByRole("link", { name: /Demandes/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Demandes" })).toBeVisible();
+    await expect(page.getByText(/sans rapport avec une réservation cette semaine/)).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("un message collé arrive, la cave répond en français et la réponse part (mode essai)", async ({ page }) => {
+    const nom = `Essai ${Date.now()}`;
+    await page.goto(`${CAVE}/demandes`);
+    await page.getByText("Coller un message reçu").click();
+    await page.getByLabel("De", { exact: true }).fill(nom);
+    await page.getByLabel("E-mail ou téléphone").fill(`essai-${Date.now()}@example.com`);
+    await page.getByLabel("Message", { exact: true }).fill("Bonjour, avez-vous un parking pour un camping-car ?");
+    await page.getByRole("button", { name: "Lire le message" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: nom })).toBeVisible();
+    await expect(page.locator(".ib-detail").getByText("À traiter à la main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+    await page.getByLabel("Ta réponse").fill("Bonjour, oui, il y a de la place devant le caveau.");
+    await page.getByRole("button", { name: "Envoyer la réponse" }).click();
+    await expect(page.getByText("Réponse validée. Elle part maintenant.")).toBeVisible();
+    await expect(page.getByText(/Validée par Claire/)).toBeVisible();
+    await page.goto(`${CAVE}/demandes?f=traitees`);
+    await expect(page.getByRole("link", { name: nom })).toBeVisible();
+  });
+
+  test("classer une demande sans répondre", async ({ page }) => {
+    const nom = `Classer ${Date.now()}`;
+    await page.goto(`${CAVE}/demandes`);
+    await page.getByText("Coller un message reçu").click();
+    await page.getByLabel("De", { exact: true }).fill(nom);
+    await page.getByLabel("E-mail ou téléphone").fill("+41790000001");
+    await page.getByText("WhatsApp", { exact: true }).click();
+    await page.getByLabel("Message", { exact: true }).fill("Salut, c'est ouvert dimanche ?");
+    await page.getByRole("button", { name: "Lire le message" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: nom })).toBeVisible();
+    await page.getByRole("button", { name: "Classer sans répondre" }).click();
+    await expect(page.getByText("Demande classée sans réponse.")).toBeVisible();
+    await expect(page.getByRole("link", { name: nom })).toHaveCount(0);
+  });
+
+  test("l'assistant répond aux questions simples, sans IA", async ({ page }) => {
+    await page.goto(`${CAVE}/assistant`);
+    await page.getByRole("button", { name: "Qui vient demain ?" }).click();
+    await expect(page.locator(".chat-ai").nth(1)).toContainText(/personne|Personne n'est inscrit/);
+    await page.getByRole("button", { name: "Combien de places samedi ?" }).click();
+    await expect(page.locator(".chat-ai").nth(2)).toContainText(/Samedi/);
+    await sansDefilementHorizontal(page);
+  });
+
+  test("couper l'assistant : la boîte le dit, puis on le remet", async ({ page }) => {
+    await page.goto(`${CAVE}/reglages/assistant`);
+    await page.getByText("Coupé", { exact: true }).click();
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByText("Réglages de l'assistant enregistrés.")).toBeVisible();
+    await page.goto(`${CAVE}/demandes`);
+    await expect(page.getByText("L'assistant est coupé")).toBeVisible();
+    await page.goto(`${CAVE}/reglages/assistant`);
+    await page.getByText("En service", { exact: true }).click();
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByText("Réglages de l'assistant enregistrés.")).toBeVisible();
+  });
+});

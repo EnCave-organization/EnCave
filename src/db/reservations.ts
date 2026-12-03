@@ -523,7 +523,8 @@ export function compterATraiter(caveId: string, b?: Base): Promise<number> {
   );
 }
 
-export type Historique = { le: Date; libelle: string; par: Acteur };
+/** `qui` : le nom de la personne connectée qui a agi pour la cave (D-075), sans son adresse. */
+export type Historique = { le: Date; libelle: string; par: Acteur; qui: string | null };
 export type MessagePrepare = {
   id: string;
   type: TypeMessage;
@@ -579,7 +580,7 @@ export async function lireReservation(caveId: string, id: string, b?: Base): Pro
         nbReservationsVisiteur: n,
         historique: j.map((x) => {
           const d = x.details as Record<string, unknown>;
-          return { le: x.le, libelle: libelleHistorique(x.action, d), par: (d.par as Acteur) ?? "cave" };
+          return { le: x.le, libelle: libelleHistorique(x.action, d), par: (d.par as Acteur) ?? "cave", qui: x.auteur ? x.auteur.replace(/\s*<[^>]*>$/, "").trim() || null : null };
         }),
         messages: m.map((x) => ({
           id: x.id,

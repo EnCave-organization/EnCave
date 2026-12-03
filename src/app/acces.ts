@@ -26,10 +26,11 @@ async function lireSession(): Promise<Session | null> {
 export const sessionCourante = cache(lireSession);
 
 // Le journal note la personne connectée (traçabilité, section 9).
-definirAuteur(async () => {
+definirAuteur(async (caveId) => {
   const s = await lireSession();
   if (!s) return null;
-  return s.acces[0] ? `${s.acces[0].nom} <${s.email}>` : s.email;
+  const a = s.acces.find((x) => x.caveId === caveId);
+  return a ? `${a.nom} <${s.email}>` : s.email;
 });
 
 export type CaveConnectee = Cave & { acces: Acces };
@@ -44,7 +45,7 @@ export async function exigerAcces(slug: string, partie: Partie): Promise<CaveCon
   if (!session) redirect(`/connexion?suite=${encodeURIComponent(`/cave/${slug}`)}`);
   const acces = session.acces.find((a) => a.slug === slug);
   if (!acces) notFound();
-  if (!peutAcceder(acces.role, partie)) redirect(pageDeDepart(slug, acces.role));
+  if (!peutAcceder(acces.role, partie)) redirect(`${pageDeDepart(slug, acces.role)}?refus=role`);
   return { ...acces.cave, acces };
 }
 

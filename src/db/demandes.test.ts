@@ -1,0 +1,318 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { caves, demandes, journal } from "./schema";
+import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
+import { ajouterHoraires } from "./calendrier";
+import { creerReservation } from "./reservations";
+import { reserverEnLigne } from "./en-ligne";
+import {
+  classerDemande,
+  compterDemandes,
+  expedierReponses,
+  inscrireDepuisDemande,
+  lireDemande,
+  listerDemandes,
+  placesDuJour,
+  preparerReponse,
+  quiVient,
+  recevoirDemande,
+  reglerAssistant,
+  reprendreReponses,
+  validerReponse,
+  type Entrant,
+} from "./demandes";
+import { schemaSaisieOffre } from "@/domaine/offres/saisie";
+import { AnalyseImpossible, type Analyse, type Analyseur } from "@/domaine/demandes/analyse";
+import { signerFormulaire } from "@/domaine/module/regles";
+
+let b: Base;
+let fermer: () => Promise<void>;
+let caveA: Cave;
+let caveB: Cave;
+let degustation: string;
+// Mardi 1er décembre 2026, 09:00 en Suisse.
+const MAINTENANT = new Date("2026-12-01T08:00:00Z");
+const SAMEDI = "2026-12-05";
+
+async function nouvelleCave(slug: string): Promise<Cave> {
+  const id = crypto.randomUUID();
+  await avecCave(
+    id,
+    (tx) =>
+      tx.insert(caves).values({
+        id, slug, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
+        offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 1,
+        offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
+        offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours: 60, demandeDelaiHeures: 48, email: `${slug}@example.com`,
+      }),
+    b,
+  );
+  return (await trouverCave(slug, b))!;
+}
+
+async function offre(cave: Cave, m: Record<string, unknown> = {}) {
+  const s = schemaSaisieOffre.parse({
+    type: "degustation", titre: "Dégustation", description: "Cinq vins", modePrix: "par_personne", prix: "25", prixEnfant: "0",
+    duree: "60", personnesMin: "1", personnesMax: "6", languesParlees: ["fr"], confirmation: "immediate",
+    delaiMinHeures: "4", annulationGratuiteHeures: "24", lieu: "Au caveau", infosPratiques: "", options: [], ...m,
+  });
+  const id = await creerOffre(cave, s, b);
+  expect(await publierOffre(cave, id, ["de"], b)).toEqual({ ok: true });
+  return id;
+}
+
+const analyse = (m: Partial<Analyse> = {}): Analyse => ({
+  categorie: "reservation", langue: "fr", nom: "Anna Müller", offreId: degustation, date: SAMEDI, heure: "15:00",
+  adultes: 2, enfants: 0, remarques: "", enFrancais: "", doutes: [], ...m,
+});
+const lecteur = (a: Partial<Analyse> = {}): Analyseur => async () => analyse(a);
+let n = 0;
+const entrant = (m: Partial<Entrant> = {}): Entrant => ({
+  canal: "email", expediteurNom: "Anna Müller", expediteurContact: `anna${++n}@example.com`, sujet: "Dégustation samedi",
+  texte: "Bonjour, pouvons-nous venir samedi à 15h à deux ?", ...m,
+});
+const recevoir = (cave: Cave, a: Partial<Analyse> = {}, e: Partial<Entrant> = {}) =>
+  recevoirDemande(cave, entrant(e), { analyseur: lecteur(a), maintenant: MAINTENANT, b });
+const recharger = async (cave: Cave) => (await trouverCave(cave.slug, b))!;
+
+beforeAll(async () => {
+  ({ b, fermer } = await creerBaseDeTest());
+  caveA = await nouvelleCave("assistant-a");
+  caveB = await nouvelleCave("assistant-b");
+  degustation = await offre(caveA);
+  await ajouterHoraires(caveA.id, degustation, [6], "10:00", b);
+  await ajouterHoraires(caveA.id, degustation, [6], "15:00", b);
+});
+afterAll(() => fermer());
+
+describe("E6.2 à E6.4 — recevoir une demande", () => {
+  it("une demande claire devient un brouillon de réponse, avec le créneau et le lien", async () => {
+    const r = await recevoir(caveA);
+    expect(r).toMatchObject({ ignoree: false, etat: "brouillon", envoiAuto: false });
+    const d = (await lireDemande(caveA.id, (r as { id: string }).id, b))!;
+    expect(d.reponse).toContain("15:00");
+    expect(d.reponse).toContain(`/r/assistant-a?lang=fr&offre=${degustation}`);
+    expect(d.creneauxProposes).toEqual([expect.objectContaining({ date: SAMEDI, heure: "15:00" })]);
+    expect(d.offreTitre).toBe("Dégustation");
+  });
+
+  it("un message sans rapport n'est pas gardé, seulement compté pour la semaine", async () => {
+    const avant = await listerDemandes(caveA.id, "traiter", MAINTENANT, b);
+    expect(await recevoir(caveA, { categorie: "hors_sujet" })).toEqual({ ignoree: true });
+    await recevoir(caveA, { categorie: "hors_sujet" });
+    const apres = await listerDemandes(caveA.id, "traiter", MAINTENANT, b);
+    expect(apres.ignoreesSemaine).toBe(avant.ignoreesSemaine + 2);
+    expect(apres.liste.length).toBe(avant.liste.length);
+  });
+
+  it("une réclamation reste à la main, sans brouillon", async () => {
+    const r = await recevoir(caveA, { categorie: "reclamation" });
+    const d = (await lireDemande(caveA.id, (r as { id: string }).id, b))!;
+    expect(d.etat).toBe("a_la_main");
+    expect(d.reponse).toBeNull();
+    expect(d.raison).toBeTruthy();
+  });
+
+  it("si l'IA échoue, la demande est gardée et passe à la main", async () => {
+    const r = await recevoirDemande(caveA, entrant(), {
+      analyseur: async () => {
+        throw new AnalyseImpossible("délai");
+      },
+      maintenant: MAINTENANT,
+      b,
+    });
+    const d = (await lireDemande(caveA.id, (r as { id: string }).id, b))!;
+    expect(d.etat).toBe("a_la_main");
+    expect(d.raison).toMatch(/pas pu lire/);
+  });
+
+  it("assistant coupé : rien n'est lu par l'IA, tout reste à la main", async () => {
+    await reglerAssistant(caveA.id, { actif: false, automatique: true }, b);
+    const coupee = await recharger(caveA);
+    expect(coupee.assistantAutomatique).toBe(false);
+    let appele = false;
+    const r = await recevoirDemande(coupee, entrant(), {
+      analyseur: async () => {
+        appele = true;
+        return analyse();
+      },
+      maintenant: MAINTENANT,
+      b,
+    });
+    expect(appele).toBe(false);
+    expect(r).toMatchObject({ etat: "a_la_main" });
+    await reglerAssistant(caveA.id, { actif: true, automatique: false }, b);
+    caveA = await recharger(caveA);
+  });
+
+  it("mode automatique : une demande simple au créneau libre part seule", async () => {
+    await reglerAssistant(caveA.id, { actif: true, automatique: true }, b);
+    const auto = await recharger(caveA);
+    const r = await recevoir(auto);
+    expect(r).toMatchObject({ etat: "envoyee", envoiAuto: true });
+    const d = (await lireDemande(caveA.id, (r as { id: string }).id, b))!;
+    expect(d.valideePar).toBe("automatique");
+    expect(d.envoi).toBe("a_envoyer");
+    await reglerAssistant(caveA.id, { actif: true, automatique: false }, b);
+    caveA = await recharger(caveA);
+  });
+
+  it("le message vide est refusé", async () => {
+    await expect(recevoir(caveA, {}, { texte: "   " })).rejects.toThrow(/vide/);
+  });
+});
+
+describe("cloisonnement", () => {
+  it("une cave ne voit ni ne lit les demandes d'une autre", async () => {
+    const r = await recevoir(caveA);
+    const id = (r as { id: string }).id;
+    expect(await lireDemande(caveB.id, id, b)).toBeNull();
+    const { liste } = await listerDemandes(caveB.id, "traiter", MAINTENANT, b);
+    expect(liste).toEqual([]);
+    await expect(classerDemande(caveB.id, id, b)).rejects.toThrow(/n'existe pas/);
+  });
+});
+
+describe("E6.5 — valider la réponse", () => {
+  it("revérifie les créneaux : rempli entre-temps, rien ne part et la main revient à la cave", async () => {
+    const r = await recevoir(caveA, { heure: "10:00", adultes: 6 });
+    const id = (r as { id: string }).id;
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d.creneauxProposes.map((c) => c.heure)).toContain("10:00");
+    await creerReservation(
+      caveA,
+      { offreId: degustation, date: SAMEDI, heure: "10:00", adultes: 1, enfants: 0, nom: "Autre", contact: "autre@example.com", langue: "fr", canal: "telephone", remarques: "", options: [], forcer: false },
+      MAINTENANT,
+      b,
+    );
+    // 10:00 n'a plus 6 places ; 15:00 a pu être proposé aussi : on ne garde que ce qui tient encore.
+    const v = await validerReponse(caveA, id, d.reponse!, "Claire", { maintenant: MAINTENANT, b });
+    const apres = (await lireDemande(caveA.id, id, b))!;
+    expect(apres.creneauxProposes.some((c) => c.heure === "10:00")).toBe(false);
+    if (v.etat === "a_la_main") expect(apres.envoi).toBeNull();
+    else expect(v.retires).toBeGreaterThan(0);
+  });
+
+  it("valide : la réponse part à l'envoi, et une seconde validation est refusée", async () => {
+    const r = await recevoir(caveA);
+    const id = (r as { id: string }).id;
+    const v = await validerReponse(caveA, id, "Bonjour, venez samedi à 15:00.", "Claire", { maintenant: MAINTENANT, b });
+    expect(v).toEqual({ etat: "envoyee", retires: 0 });
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d).toMatchObject({ reponse: "Bonjour, venez samedi à 15:00.", valideePar: "Claire", envoi: "a_envoyer" });
+    await expect(validerReponse(caveA, id, "x", "Claire", { maintenant: MAINTENANT, b })).rejects.toThrow(/déjà une réponse/);
+  });
+
+  it("une demande à la main : la cave écrit en français, l'IA traduit, et c'est un brouillon à relire", async () => {
+    const r = await recevoir(caveA, { categorie: "question", langue: "de" });
+    const id = (r as { id: string }).id;
+    await preparerReponse(caveA.id, id, "Oui, nous avons un parking.", async (t, vers) => `[${vers}] ${t}`, b);
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d).toMatchObject({ etat: "brouillon", reponse: "[de] Oui, nous avons un parking.", reponseFr: "Oui, nous avons un parking." });
+    const v = await validerReponse(caveA, id, d.reponse!, "Claire", { maintenant: MAINTENANT, b });
+    expect(v.etat).toBe("repondue");
+  });
+});
+
+describe("E6.6 — inscrire la réservation", () => {
+  it("le visiteur confirme : la réservation s'inscrit, liée à la demande", async () => {
+    const r = await recevoir(caveA);
+    const id = (r as { id: string }).id;
+    await validerReponse(caveA, id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    await expect(inscrireDepuisDemande(caveA, id, { date: SAMEDI, heure: "11:00" }, MAINTENANT, b)).rejects.toThrow(/pas été proposé/);
+    const { reservationId } = await inscrireDepuisDemande(caveA, id, { date: SAMEDI, heure: "15:00" }, MAINTENANT, b);
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d).toMatchObject({ etat: "inscrite", reservationId });
+    expect(d.reservationNumero).toBeGreaterThan(0);
+  });
+
+  it("le visiteur réserve lui-même par le lien : la demande de la même adresse est inscrite", async () => {
+    const email = "lien@example.com";
+    const r = await recevoir(caveA, {}, { expediteurContact: email });
+    const id = (r as { id: string }).id;
+    await validerReponse(caveA, id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    const res = await reserverEnLigne(
+      caveA,
+      {
+        offreId: degustation, date: SAMEDI, heure: "15:00", adultes: 2, enfants: 0, options: [], nom: "Anna", email: "Lien@Example.com",
+        telephone: "", remarques: "", accord: false, langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), "cle"), piege: "",
+      },
+      { maintenant: MAINTENANT, adresseIp: "203.0.113.9", cle: "cle" },
+      b,
+    );
+    expect(res.ok).toBe(true);
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d.etat).toBe("inscrite");
+  });
+});
+
+describe("envoi (garde-fou D-064)", () => {
+  it("en mode essai rien ne part ; WhatsApp reste à copier", async () => {
+    const mail = await recevoir(caveA);
+    await validerReponse(caveA, (mail as { id: string }).id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    const wa = await recevoir(caveA, {}, { canal: "whatsapp", expediteurContact: "+41790000000" });
+    await validerReponse(caveA, (wa as { id: string }).id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    let appels = 0;
+    const partis = await expedierReponses(caveA.id, {
+      config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] },
+      envoyer: async () => {
+        appels++;
+        return { id: null };
+      },
+      b,
+    });
+    expect(partis).toBe(0);
+    expect(appels).toBe(0);
+    const m = (await lireDemande(caveA.id, (mail as { id: string }).id, b))!;
+    const w = (await lireDemande(caveA.id, (wa as { id: string }).id, b))!;
+    expect(m.envoi).not.toBe("envoye");
+    expect(w.envoi).toBe("bloque");
+    expect(w.erreurEnvoi).toMatch(/copie la réponse/);
+  });
+});
+
+describe("tâche du soir", () => {
+  it("reprend les réponses restées à envoyer, cave par cave", async () => {
+    const r = await recevoir(caveA);
+    await validerReponse(caveA, (r as { id: string }).id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    await reprendreReponses(b);
+    const d = (await lireDemande(caveA.id, (r as { id: string }).id, b))!;
+    expect(d.envoi).not.toBe("a_envoyer");
+  });
+});
+
+describe("listes et compteurs", () => {
+  it("à traiter et traitées se séparent ; le compteur suit", async () => {
+    const r = await recevoir(caveA);
+    const id = (r as { id: string }).id;
+    const avant = await compterDemandes(caveA.id, b);
+    await classerDemande(caveA.id, id, b);
+    expect(await compterDemandes(caveA.id, b)).toBe(avant - 1);
+    const traitees = await listerDemandes(caveA.id, "traitees", MAINTENANT, b);
+    expect(traitees.liste.some((l) => l.id === id)).toBe(true);
+    const lignes = await avecCave(caveA.id, (tx) => tx.select().from(journal).where(eq(journal.objetId, id)), b);
+    expect(lignes.map((l) => l.action)).toEqual(expect.arrayContaining(["recue", "classee"]));
+  });
+});
+
+describe("E6.7 — l'assistant du vigneron", () => {
+  it("qui vient samedi, et combien de places", async () => {
+    const qui = await quiVient(caveA.id, SAMEDI, b);
+    expect(qui.length).toBeGreaterThan(0);
+    expect(qui[0]).toMatchObject({ offre: "Dégustation" });
+    const places = await placesDuJour(caveA, SAMEDI, MAINTENANT, b);
+    expect(places.map((p) => p.heure)).toEqual(["10:00", "15:00"]);
+    expect(places[0].capacite).toBe(6);
+    expect(await quiVient(caveB.id, SAMEDI, b)).toEqual([]);
+  });
+});
+
+describe("la base", () => {
+  it("les demandes d'une cave sont invisibles sous le rôle de l'application pour une autre", async () => {
+    const vues = await avecCave(caveB.id, (tx) => tx.select({ id: demandes.id }).from(demandes), b);
+    expect(vues).toEqual([]);
+  });
+});

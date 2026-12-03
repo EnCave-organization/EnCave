@@ -13,7 +13,7 @@ export const DUREE_MESSAGE_MS = 4200;
 export const DUREE_MESSAGE_AVEC_ANNULER_MS = 7000;
 
 /** Les paramètres d'adresse qui ne servent qu'à afficher ce message. */
-const PARAMS_MESSAGE = ["fait", "rf"] as const;
+const PARAMS_MESSAGE = ["fait", "rf", "refus"] as const;
 
 export function Toast({ texte, annuler }: { texte: string; annuler?: React.ReactNode }) {
   const [visible, setVisible] = useState(true);

@@ -9,15 +9,9 @@ import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { REGLES_DICTEE, verifierEnregistrement } from "@/domaine/offres/dictee";
 import { dicter } from "../actions";
+import { formatEnregistrement } from "@/composants/micro";
 
 type Etat = "pret" | "ecoute" | "envoi";
-
-/** Le premier format que le navigateur sait enregistrer parmi ceux que l'IA sait lire. */
-function formatEnregistrement(): string | undefined {
-  if (typeof MediaRecorder === "undefined") return undefined;
-  const types = Object.keys(REGLES_DICTEE.formats).flatMap((t) => (t === "audio/webm" ? [`${t};codecs=opus`, t] : [t]));
-  return types.find((t) => MediaRecorder.isTypeSupported(t));
-}
 
 const minutesSecondes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 

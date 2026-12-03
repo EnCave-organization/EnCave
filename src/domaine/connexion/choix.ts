@@ -32,6 +32,12 @@ export const ACCES = {
   messages: ["proprietaire", "bureau"],
   module: ["proprietaire"],
   equipe: ["proprietaire"],
+  /** E6.9 — La boîte des demandes : lire, répondre, classer. */
+  demandes: ["proprietaire", "bureau"],
+  /** E6.7, E6.8 — L'assistant du vigneron. Inscrire et bloquer demandent en plus `gerer_reservations`. */
+  assistant: ["proprietaire", "bureau", "accueil"],
+  /** Section 11 — Couper l'assistant, choisir ce qu'il fait seul. */
+  reglages_assistant: ["proprietaire"],
 } as const satisfies Record<string, readonly Role[]>;
 export type Partie = keyof typeof ACCES;
 

@@ -9,6 +9,7 @@ import { and, count, eq, gte, lt } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { alerterCave } from "./notifications";
+import { lierDemandeEnLigne } from "./demandes";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, SaisieReservationRefusee } from "./reservations";
 import { accordsNouvelles, caves, journal, reservations, tentativesEnLigne, visiteurs } from "./schema";
@@ -272,6 +273,8 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   await noter(tx, cave.id, "reservation", r.id, issue.type === "confirmee" ? "creee" : issue.type === "devis" ? "demande_creee" : "demande_recue", { canal: "site" }, "visiteur");
   await prevenir(tx, cave.id, r, issue.type === "confirmee" ? "confirmation" : "demande_recue");
   await alerterCave(tx, cave.id, r.id, "nouvelle", issue.type === "confirmee" ? {} : { demande: true });
+  // E6.6 — Le visiteur a réservé avec le lien de la réponse de l'assistant : sa demande est inscrite.
+  await lierDemandeEnLigne(tx, cave.id, email, o.id, r.id);
   // E5.7 — L'accord est séparé de la réservation, daté, et ne se retire pas en décochant une autre fois.
   if (d.accord) await tx.insert(accordsNouvelles).values({ caveId: cave.id, visiteurId: visiteurId!, reservationId: r.id, canal: "site", texte: TEXTES_MODULE[langue].accord, langue });
   return { ok: true, jeton: r.jeton, issue: issue.type };

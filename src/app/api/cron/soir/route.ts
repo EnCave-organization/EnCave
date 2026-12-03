@@ -1,3 +1,4 @@
+import { reprendreReponses } from "@/db/demandes";
 import { soirPourToutes } from "@/db/notifications";
 
 /**
@@ -11,5 +12,6 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Non autorisé.", { status: 401 });
   const r = await soirPourToutes({ maintenant: new Date() });
+  await reprendreReponses().catch((e) => console.error("Tâche du soir : reprise des réponses aux demandes en échec.", e));
   return Response.json(r, { status: r.erreurs ? 500 : 200 });
 }

@@ -34,7 +34,8 @@ export function utiliserBase(b: Base) {
   globale.encaveBase = b;
 }
 
-type FournisseurAuteur = () => Promise<string | null>;
+/** Qui agit, pour la cave déclarée (une personne peut être membre de plusieurs caves). */
+type FournisseurAuteur = (caveId: string) => Promise<string | null>;
 const auteurs = globalThis as unknown as { encaveAuteur?: FournisseurAuteur };
 
 /**
@@ -45,9 +46,9 @@ export function definirAuteur(f: FournisseurAuteur) {
   auteurs.encaveAuteur = f;
 }
 
-async function auteurCourant(): Promise<string> {
+async function auteurCourant(caveId: string): Promise<string> {
   try {
-    return (await auteurs.encaveAuteur?.()) ?? "";
+    return (await auteurs.encaveAuteur?.(caveId)) ?? "";
   } catch {
     // Hors d'une requête (tâche du soir, scripts, tests) : personne n'est connecté.
     return "";
@@ -56,7 +57,7 @@ async function auteurCourant(): Promise<string> {
 
 /** Exécute `fn` pour une cave : rien d'une autre cave n'est visible ni modifiable. */
 export async function avecCave<T>(caveId: string, fn: (tx: Transaction) => Promise<T>, b: Base = base()): Promise<T> {
-  const auteur = await auteurCourant();
+  const auteur = await auteurCourant(caveId);
   return b.transaction(async (tx) => {
     // Un seul aller-retour : déclarer la cave, la personne, et prendre le rôle applicatif (équivaut à SET LOCAL ROLE).
     await tx.execute(

@@ -57,6 +57,9 @@ export function suiteSure(suite: string | null | undefined): string | null {
   return /^\/cave\/[a-z0-9-]+(\/[A-Za-z0-9\-_/]*)?(\?[^\s]*)?$/.test(suite) && !suite.startsWith("//") ? suite : null;
 }
 
+/** Dit quand une page demandée n'est pas permise au rôle (campagnes connexion : le renvoi muet perdait la personne). */
+export const MESSAGE_REFUS_ROLE = "Cette page n'est pas ouverte à ton rôle. Le propriétaire peut le changer dans Réglages, Équipe.";
+
 /** La première page d'un rôle : l'accueil commence par l'agenda, les autres par les réservations. */
 export function pageDeDepart(slug: string, role: Role): string {
   return role === "accueil" ? `/cave/${slug}/agenda` : `/cave/${slug}/reservations`;

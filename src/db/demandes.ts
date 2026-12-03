@@ -1,0 +1,579 @@
+/**
+ * E6 — Les demandes reçues par e-mail ou WhatsApp : lire, proposer une réponse, envoyer, inscrire.
+ * Les appels à l'IA se font hors transaction (D-057) ; tout ce qui s'écrit passe par `avecCave`.
+ * Rien ne part sans validation de la cave, sauf le cas « automatique simple » qu'elle a activé (section 11).
+ */
+import { and, asc, desc, eq, inArray, lt, notInArray, or, sql } from "drizzle-orm";
+import { z } from "zod";
+import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import { contexteDe, lireDisponibilites } from "./calendrier";
+import { adresseApp } from "./notifications";
+import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
+import { creerReservation } from "./reservations";
+import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
+import { envoyerEmail } from "@/connecteurs/brevo/client";
+import { ajouterJours, dateLocale, jourDeSemaine, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
+import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
+import { AnalyseImpossible, langueRetenue, type Analyse, type Analyseur, type ContexteAnalyse } from "@/domaine/demandes/analyse";
+import {
+  composerReponse,
+  decider,
+  ETATS_A_TRAITER,
+  ETATS_OUVERTS,
+  REGLAGES_ASSISTANT,
+  type CanalDemande,
+  type ContexteDecision,
+  type CreneauPropose,
+  type EtatDemande,
+  type OffreDemande,
+} from "@/domaine/demandes/regles";
+import { TraductionReponseImpossible, type TraducteurReponse } from "@/domaine/demandes/traduction";
+import { configEnvoi, decisionEnvoi, ERREUR_DE, ETAT_DE, type ConfigEnvoi } from "@/domaine/notifications/regles";
+import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
+import { texteDans } from "@/domaine/offres/regles";
+import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
+
+export type Demande = typeof demandes.$inferSelect;
+export class DemandeRefusee extends Error {}
+
+const estUuid = (v: string) => z.uuid().safeParse(v).success;
+const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+
+const enCalendrier = (o: OffreEnBase): OffreCalendrier => ({ ...o, id: o.id });
+const reservable = (o: OffreEnBase) => o.statut === "publiee" && !o.archiveeLe;
+
+function titreEn(o: OffreEnBase, langue: Langue): string {
+  const t = texteDans(o, langue);
+  return (t?.etat === "relu" || langue === LANGUE_DE_SAISIE) && t?.titre.trim() ? t.titre.trim() : (texteDans(o, LANGUE_DE_SAISIE)?.titre ?? "");
+}
+
+function versDemande(o: OffreEnBase): OffreDemande {
+  return {
+    id: o.id,
+    titre: titreEn(o, LANGUE_DE_SAISIE),
+    modePrix: o.modePrix,
+    prixCentimes: o.prixCentimes,
+    prixEnfantCentimes: o.prixEnfantCentimes,
+    personnesMin: o.personnesMin,
+    personnesMax: o.personnesMax,
+    confirmation: o.confirmation,
+    surDemande: o.modeDisponibilite === "sur_demande",
+  };
+}
+
+/** Le jour en toutes lettres pour l'IA : « mardi 2026-12-08 ». */
+export function jourPourIA(d: DateLocale): string {
+  return `${JOURS[jourDeSemaine(d) % 7]} ${d}`;
+}
+
+/** Tout ce qu'il faut pour lire et décider, en une transaction (offres, calendrier, places). */
+async function chargerContexte(cave: Cave, maintenant: Date, b?: Base) {
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const toutes = await chargerOffres(tx);
+      const dispo = await lireDisponibilites(tx);
+      return { toutes, dispo };
+    },
+    b,
+  ).then(({ toutes, dispo }) => {
+    const aujourdhui = dateLocale(maintenant);
+    const calc = toutes.map(enCalendrier);
+    const ctx = contexteDe(cave, maintenant);
+    const ouvertes = toutes.filter(reservable);
+    const decision: ContexteDecision = {
+      assistantActif: cave.assistantActif,
+      assistantAutomatique: cave.assistantAutomatique,
+      offres: ouvertes.map(versDemande),
+      aujourdhui,
+      dernierJour: ajouterJours(aujourdhui, cave.horizonJours),
+      creneauxDu: (offreId, date) => {
+        const o = toutes.find((x) => x.id === offreId);
+        return o ? creneauxDuJour(enCalendrier(o), date, calc, dispo, ctx) : [];
+      },
+    };
+    const analyse: ContexteAnalyse = {
+      caveNom: cave.nom,
+      aujourdhui: jourPourIA(aujourdhui),
+      offres: ouvertes.map((o) => ({ id: o.id, titre: titreEn(o, LANGUE_DE_SAISIE), type: o.type, personnesMax: o.personnesMax })),
+    };
+    return { toutes, decision, analyse };
+  });
+}
+
+/** E5 — Le lien qui ouvre la page de réservation sur l'offre, le mois et le nombre de personnes. */
+export function lienReservation(slug: string, p: { langue: Langue; offreId: string; date: DateLocale; adultes: number; enfants: number }): string {
+  const q = new URLSearchParams({ lang: p.langue, offre: p.offreId, mois: p.date.slice(0, 7), a: String(p.adultes), e: String(p.enfants) });
+  return `${adresseApp()}/r/${slug}?${q}`;
+}
+
+export type Entrant = { canal: CanalDemande; expediteurNom: string; expediteurContact: string; sujet: string; texte: string };
+
+export type Reception = { ignoree: true } | { ignoree: false; id: string; etat: EtatDemande; envoiAuto: boolean };
+
+/**
+ * E6.2 à E6.4 — Un message arrive. L'IA le lit (hors transaction), EnCave décide et prépare la réponse.
+ * Un message sans rapport n'est pas gardé : il est seulement compté (section 12).
+ */
+export async function recevoirDemande(
+  cave: Cave,
+  e: Entrant,
+  { analyseur, maintenant = new Date(), b }: { analyseur: Analyseur; maintenant?: Date; b?: Base },
+): Promise<Reception> {
+  const texte = e.texte.trim().slice(0, REGLAGES_ASSISTANT.longueurMaxMessage);
+  if (!texte) throw new DemandeRefusee("Le message est vide.");
+  const contact = e.canal === "email" ? e.expediteurContact.trim().toLowerCase() : e.expediteurContact.trim();
+  const { toutes, decision: ctxDecision, analyse: ctxAnalyse } = await chargerContexte(cave, maintenant, b);
+
+  let analyse: Analyse | null = null;
+  let echec: string | null = null;
+  if (cave.assistantActif) {
+    try {
+      analyse = await analyseur({ sujet: e.sujet.trim(), texte, expediteur: e.expediteurNom.trim() }, ctxAnalyse);
+    } catch (err) {
+      if (!(err instanceof AnalyseImpossible)) throw err;
+      echec = "L'assistant n'a pas pu lire ce message : à traiter à la main.";
+    }
+  }
+  const d = analyse ? decider(analyse, ctxDecision) : null;
+  const caveDefaut = (cave.langues[0] ?? LANGUE_DE_SAISIE) as Langue;
+  const langue = analyse ? langueRetenue(analyse, caveDefaut) : caveDefaut;
+
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      if (d?.etat === "ignorer") {
+        await tx
+          .insert(demandesIgnorees)
+          .values({ caveId: cave.id, semaine: lundiDe(dateLocale(maintenant)), nombre: 1 })
+          .onConflictDoUpdate({ target: [demandesIgnorees.caveId, demandesIgnorees.semaine], set: { nombre: sql`${demandesIgnorees.nombre} + 1` } });
+        return { ignoree: true as const };
+      }
+      const [connu] = await tx
+        .select({ id: visiteurs.id, nom: visiteurs.nom, langue: visiteurs.langue })
+        .from(visiteurs)
+        .where(e.canal === "email" ? eq(visiteurs.email, contact) : eq(visiteurs.telephone, contact))
+        .limit(1);
+      // Règle transverse : la langue du visiteur est mémorisée à sa première réservation.
+      const langueVisiteur = connu?.langue ?? langue;
+      const nom = analyse?.nom?.trim() || e.expediteurNom.trim() || connu?.nom || "";
+      let reponse: { sujet: string; texte: string } | null = null;
+      if (d && d.etat === "brouillon" && d.offreId && d.personnes) {
+        const o = toutes.find((x) => x.id === d.offreId)!;
+        reponse = composerReponse({
+          langue: langueVisiteur,
+          nom: nom || null,
+          offre: { ...versDemande(o), titre: titreEn(o, langueVisiteur) },
+          dateVoulue: analyse!.date!,
+          personnes: d.personnes,
+          creneaux: d.creneaux,
+          alternatives: d.alternatives,
+          lien: lienReservation(cave.slug, { langue: langueVisiteur, offreId: o.id, date: d.creneaux[0].date, ...d.personnes }),
+          signature: cave.signature || cave.nom,
+        });
+      }
+      const auto = d?.etat === "brouillon" && d.envoiAuto;
+      const [r] = await tx
+        .insert(demandes)
+        .values({
+          caveId: cave.id,
+          canal: e.canal,
+          expediteurNom: e.expediteurNom.trim() || nom,
+          expediteurContact: contact,
+          sujet: e.sujet.trim(),
+          texte,
+          recueLe: maintenant,
+          etat: auto ? "envoyee" : (d?.etat ?? "a_la_main"),
+          categorie: analyse?.categorie ?? null,
+          langue: langueVisiteur,
+          analyse: analyse ?? null,
+          raison: d ? d.raison : (echec ?? (cave.assistantActif ? null : "L'assistant est coupé : réponds toi-même.")),
+          offreId: d?.offreId ?? null,
+          date: analyse?.date ?? null,
+          heure: analyse?.heure ?? null,
+          adultes: analyse?.adultes ?? null,
+          enfants: analyse?.enfants ?? null,
+          creneaux: d?.creneaux ?? [],
+          reponseSujet: reponse?.sujet ?? null,
+          reponse: reponse?.texte ?? null,
+          valideePar: auto ? "automatique" : null,
+          reponduLe: auto ? maintenant : null,
+          envoi: auto ? "a_envoyer" : null,
+          visiteurId: connu?.id ?? null,
+          modifieeLe: maintenant,
+        })
+        .returning({ id: demandes.id, etat: demandes.etat });
+      await noterDemande(tx, cave.id, r.id, "recue", { canal: e.canal, etat: r.etat, auto });
+      return { ignoree: false as const, id: r.id, etat: r.etat, envoiAuto: auto };
+    },
+    b,
+  );
+}
+
+async function noterDemande(tx: Transaction, caveId: string, id: string, action: string, details: object = {}) {
+  await tx.insert(journal).values({ caveId, objet: "demande", objetId: id, action, details });
+}
+
+/* ---------- Lire ---------- */
+
+export type LigneDemande = Pick<Demande, "id" | "canal" | "expediteurNom" | "expediteurContact" | "sujet" | "texte" | "recueLe" | "etat" | "langue" | "raison">;
+
+/** E6.9 — La boîte de réception : à traiter (ou traitées), la plus récente d'abord, et les compteurs. */
+export function listerDemandes(
+  caveId: string,
+  filtre: "traiter" | "traitees",
+  maintenant: Date = new Date(),
+  b?: Base,
+): Promise<{ liste: LigneDemande[]; aTraiter: number; ignoreesSemaine: number }> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const ouverts = [...ETATS_OUVERTS];
+      const liste = await tx
+        .select({
+          id: demandes.id,
+          canal: demandes.canal,
+          expediteurNom: demandes.expediteurNom,
+          expediteurContact: demandes.expediteurContact,
+          sujet: demandes.sujet,
+          texte: demandes.texte,
+          recueLe: demandes.recueLe,
+          etat: demandes.etat,
+          langue: demandes.langue,
+          raison: demandes.raison,
+        })
+        .from(demandes)
+        .where(filtre === "traiter" ? inArray(demandes.etat, ouverts) : notInArray(demandes.etat, ouverts))
+        .orderBy(desc(demandes.recueLe))
+        .limit(REGLAGES_ASSISTANT.listeMax);
+      const [{ n }] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(demandes)
+        .where(inArray(demandes.etat, [...ETATS_A_TRAITER]));
+      const [ign] = await tx.select({ nombre: demandesIgnorees.nombre }).from(demandesIgnorees).where(eq(demandesIgnorees.semaine, lundiDe(dateLocale(maintenant))));
+      return { liste, aTraiter: n, ignoreesSemaine: ign?.nombre ?? 0 };
+    },
+    b,
+  );
+}
+
+/** Le compteur du menu : les demandes qui attendent la cave. */
+export function compterDemandes(caveId: string, b?: Base): Promise<number> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [{ n }] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(demandes)
+        .where(inArray(demandes.etat, [...ETATS_A_TRAITER]));
+      return n;
+    },
+    b,
+  );
+}
+
+export type FicheDemande = Demande & { offreTitre: string | null; reservationNumero: number | null; creneauxProposes: CreneauPropose[] };
+
+export async function lireDemande(caveId: string, id: string, b?: Base): Promise<FicheDemande | null> {
+  if (!estUuid(id)) return null;
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [d] = await tx.select().from(demandes).where(eq(demandes.id, id));
+      if (!d) return null;
+      const [o] = d.offreId ? await chargerOffres(tx, d.offreId) : [];
+      const [r] = d.reservationId ? await tx.select({ numero: reservations.numero }).from(reservations).where(eq(reservations.id, d.reservationId)) : [];
+      return { ...d, offreTitre: o ? titreEn(o, LANGUE_DE_SAISIE) : null, reservationNumero: r?.numero ?? null, creneauxProposes: d.creneaux as CreneauPropose[] };
+    },
+    b,
+  );
+}
+
+/* ---------- Agir ---------- */
+
+async function demandeDeLaCave(tx: Transaction, id: string): Promise<Demande> {
+  if (!estUuid(id)) throw new DemandeRefusee("Cette demande n'existe pas.");
+  const [d] = await tx.select().from(demandes).where(eq(demandes.id, id)).for("update");
+  if (!d) throw new DemandeRefusee("Cette demande n'existe pas.");
+  return d;
+}
+
+/**
+ * La cave écrit sa réponse en français : traduite dans la langue du visiteur (hors transaction),
+ * elle revient en brouillon, à relire avant l'envoi.
+ */
+export async function preparerReponse(caveId: string, id: string, texteFr: string, traducteur: TraducteurReponse, b?: Base): Promise<void> {
+  const propre = texteFr.trim();
+  if (!propre) throw new DemandeRefusee("La réponse est vide.");
+  const d = await lireDemande(caveId, id, b);
+  if (!d) throw new DemandeRefusee("Cette demande n'existe pas.");
+  let traduite = propre;
+  if (d.langue !== LANGUE_DE_SAISIE) {
+    try {
+      traduite = await traducteur(propre, d.langue);
+    } catch (e) {
+      if (e instanceof TraductionReponseImpossible) throw new DemandeRefusee(`${e.message} Réessaie, ou écris directement dans la langue du visiteur.`);
+      throw e;
+    }
+  }
+  await avecCave(
+    caveId,
+    async (tx) => {
+      const x = await demandeDeLaCave(tx, id);
+      if (!["brouillon", "a_la_main", "a_chiffrer"].includes(x.etat)) throw new DemandeRefusee("Cette demande a déjà une réponse.");
+      await tx
+        .update(demandes)
+        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", creneaux: [], modifieeLe: new Date() })
+        .where(eq(demandes.id, id));
+      await noterDemande(tx, caveId, id, "reponse_ecrite", { traduite: d.langue !== LANGUE_DE_SAISIE });
+    },
+    b,
+  );
+}
+
+/**
+ * E6.5 — La cave valide (et a peut-être corrigé) la réponse. Section 11 : les créneaux proposés sont
+ * revérifiés au moment de l'envoi ; un créneau rempli entre-temps est retiré, et sans créneau la main revient à la cave.
+ */
+export async function validerReponse(
+  cave: Cave,
+  id: string,
+  texte: string,
+  par: string,
+  { maintenant = new Date(), b }: { maintenant?: Date; b?: Base } = {},
+): Promise<{ etat: EtatDemande; retires: number }> {
+  const propre = texte.trim();
+  if (!propre) throw new DemandeRefusee("La réponse est vide.");
+  const { decision } = await chargerContexte(cave, maintenant, b);
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const d = await demandeDeLaCave(tx, id);
+      if (!["brouillon", "a_la_main", "a_chiffrer"].includes(d.etat)) throw new DemandeRefusee("Cette demande a déjà une réponse.");
+      const proposes = d.creneaux as CreneauPropose[];
+      const n = (d.adultes ?? 0) + (d.enfants ?? 0);
+      const encore = d.offreId
+        ? proposes.filter((c) => decision.creneauxDu(d.offreId!, c.date).some((x) => x.heure === c.heure && x.etat === "ouvert" && x.restantes >= n))
+        : [];
+      const retires = proposes.length - encore.length;
+      if (proposes.length && !encore.length) {
+        await tx.update(demandes).set({ etat: "a_la_main", raison: "Les créneaux proposés se sont remplis entre-temps : rien n'est parti.", creneaux: [], modifieeLe: maintenant }).where(eq(demandes.id, id));
+        await noterDemande(tx, cave.id, id, "creneaux_remplis");
+        return { etat: "a_la_main" as const, retires };
+      }
+      const etat: EtatDemande = encore.length ? "envoyee" : "repondue";
+      await tx
+        .update(demandes)
+        .set({ reponse: propre, etat, creneaux: encore, valideePar: par, reponduLe: maintenant, envoi: "a_envoyer", erreurEnvoi: null, modifieeLe: maintenant })
+        .where(eq(demandes.id, id));
+      await noterDemande(tx, cave.id, id, "reponse_validee", { par, creneauxRetires: retires });
+      return { etat, retires };
+    },
+    b,
+  );
+}
+
+/** Classer sans répondre (une demande à laquelle la cave a répondu ailleurs, ou un doublon). */
+export function classerDemande(caveId: string, id: string, b?: Base): Promise<void> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const d = await demandeDeLaCave(tx, id);
+      if (!["brouillon", "a_la_main", "a_chiffrer", "envoyee"].includes(d.etat)) throw new DemandeRefusee("Cette demande est déjà traitée.");
+      await tx.update(demandes).set({ etat: "classee", modifieeLe: new Date() }).where(eq(demandes.id, id));
+      await noterDemande(tx, caveId, id, "classee");
+    },
+    b,
+  );
+}
+
+/**
+ * E6.6 — Le visiteur a confirmé un des créneaux proposés : la réservation s'inscrit, places revérifiées (E3).
+ */
+export async function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string }> {
+  const d = await lireDemande(cave.id, id, b);
+  if (!d || !d.offreId) throw new DemandeRefusee("Cette demande n'a pas d'offre à inscrire.");
+  if (d.etat !== "envoyee") throw new DemandeRefusee("Cette demande n'attend pas de confirmation.");
+  if (!d.creneauxProposes.some((c) => c.date === choix.date && c.heure === choix.heure)) throw new DemandeRefusee("Ce créneau n'a pas été proposé.");
+  const { id: reservationId } = await creerReservation(
+    cave,
+    {
+      offreId: d.offreId,
+      date: choix.date,
+      heure: choix.heure,
+      adultes: d.adultes ?? 1,
+      enfants: d.enfants ?? 0,
+      nom: d.expediteurNom || d.expediteurContact,
+      contact: d.expediteurContact,
+      langue: d.langue,
+      canal: d.canal,
+      remarques: ((d.analyse as Analyse | null)?.remarques ?? "").slice(0, 1000),
+      options: [],
+      forcer: false,
+      visiteurId: d.visiteurId ?? undefined,
+    },
+    maintenant,
+    b,
+  );
+  await avecCave(
+    cave.id,
+    async (tx) => {
+      const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
+      await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
+      await noterDemande(tx, cave.id, id, "inscrite", { reservationId });
+    },
+    b,
+  );
+  return { reservationId };
+}
+
+/**
+ * E6.6 — Le visiteur a réservé lui-même avec le lien de la réponse (E5) : la demande en attente
+ * de la même adresse est inscrite. Appelé dans la transaction de la réservation en ligne.
+ */
+export async function lierDemandeEnLigne(tx: Transaction, caveId: string, email: string | null, offreId: string, reservationId: string): Promise<void> {
+  if (!email) return;
+  const [d] = await tx
+    .select({ id: demandes.id })
+    .from(demandes)
+    .where(and(eq(demandes.expediteurContact, email.toLowerCase()), eq(demandes.etat, "envoyee"), eq(demandes.offreId, offreId)))
+    .orderBy(desc(demandes.recueLe))
+    .limit(1);
+  if (!d) return;
+  await tx.update(demandes).set({ etat: "inscrite", reservationId, modifieeLe: new Date() }).where(eq(demandes.id, d.id));
+  await tx.insert(journal).values({ caveId, objet: "demande", objetId: d.id, action: "inscrite", details: { reservationId, par: "visiteur" } });
+}
+
+/* ---------- Réglages (section 11) ---------- */
+
+export function reglerAssistant(caveId: string, r: { actif: boolean; automatique: boolean }, b?: Base): Promise<void> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await tx.update(caves).set({ assistantActif: r.actif, assistantAutomatique: r.actif && r.automatique }).where(eq(caves.id, caveId));
+      await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "assistant_regle", details: r });
+    },
+    b,
+  );
+}
+
+/* ---------- Envoyer la réponse (garde-fou D-064) ---------- */
+
+/**
+ * Envoie les réponses validées. E-mail : par Brevo, au nom de la cave, derrière le garde-fou.
+ * WhatsApp : le compte de la cave n'est pas encore relié (E6.1) ; la réponse reste à copier.
+ */
+export async function expedierReponses(
+  caveId: string,
+  { config = configEnvoi(process.env), envoyer, b }: { config?: ConfigEnvoi; envoyer?: typeof envoyerEmail; b?: Base } = {},
+): Promise<number> {
+  const { cave, aEnvoyer } = await avecCave(
+    caveId,
+    async (tx) => {
+      const [cave] = await tx.select().from(caves).where(eq(caves.id, caveId));
+      // Un envoi coupé en route (« en cours » depuis trop longtemps) est repris, sans risque de doublon rapide.
+      const coupe = new Date(Date.now() - REGLAGES_ASSISTANT.repriseApresMinutes * 60_000);
+      const aEnvoyer = await tx
+        .select()
+        .from(demandes)
+        .where(or(eq(demandes.envoi, "a_envoyer"), and(eq(demandes.envoi, "en_cours"), lt(demandes.modifieeLe, coupe))))
+        .orderBy(asc(demandes.reponduLe));
+      if (aEnvoyer.length) await tx.update(demandes).set({ envoi: "en_cours", modifieeLe: new Date() }).where(inArray(demandes.id, aEnvoyer.map((d) => d.id)));
+      return { cave, aEnvoyer };
+    },
+    b,
+  );
+  let partis = 0;
+  for (const d of aEnvoyer) {
+    const decision = d.canal === "whatsapp" ? "bloquer" : decisionEnvoi(config, d.expediteurContact);
+    let etat: Demande["envoi"] = "envoye";
+    let erreur: string | null = null;
+    if (d.canal === "whatsapp") [etat, erreur] = ["bloque", "WhatsApp n'est pas encore relié : copie la réponse dans WhatsApp."];
+    else if (decision !== "envoyer") [etat, erreur] = [ETAT_DE[decision], ERREUR_DE[decision] ?? null];
+    else {
+      try {
+        await (envoyer ?? envoyerEmail)(
+          {
+            de: { nom: cave.nom, email: config.expediteur ?? "" },
+            a: { nom: d.expediteurNom, email: d.expediteurContact },
+            repondreA: cave.email ? { nom: cave.nom, email: cave.email } : null,
+            sujet: d.reponseSujet ?? (d.sujet ? `Re: ${d.sujet}` : cave.nom),
+            texte: d.reponse ?? "",
+            html: (d.reponse ?? "")
+              .split("\n")
+              .map((l) => l.replace(/&/g, "&amp;").replace(/</g, "&lt;"))
+              .join("<br>"),
+          },
+          { cle: config.cle! },
+        );
+        partis++;
+      } catch (e) {
+        [etat, erreur] = ["echec", e instanceof Error ? e.message : "Échec de l'envoi."];
+      }
+    }
+    await avecCave(caveId, (tx) => tx.update(demandes).set({ envoi: etat, erreurEnvoi: erreur }).where(eq(demandes.id, d.id)), b);
+  }
+  return partis;
+}
+
+/** La tâche du soir reprend les réponses validées restées sans envoi (envoi interrompu). */
+export async function reprendreReponses(b?: Base): Promise<number> {
+  // Les demandes ne se lisent que cave par cave (RLS) : on passe chaque cave.
+  const ids = await sansCave((tx) => tx.select({ id: caves.id }).from(caves), b);
+  let partis = 0;
+  for (const { id } of ids) partis += await expedierReponses(id, { b });
+  return partis;
+}
+
+/* ---------- L'assistant du vigneron (E6.7, E6.8) ---------- */
+
+export type QuiVient = { heure: string; offre: string; nom: string; personnes: number; statut: string; id: string }[];
+
+/** « Qui vient demain ? » : les réservations d'un jour, dans l'ordre de l'heure. */
+export async function quiVient(caveId: string, date: DateLocale, b?: Base): Promise<QuiVient> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const lignes = await tx
+        .select({
+          id: reservations.id,
+          heure: reservations.heure,
+          offreId: reservations.offreId,
+          nom: visiteurs.nom,
+          personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
+          statut: reservations.statut,
+        })
+        .from(reservations)
+        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+        .where(and(eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+        .orderBy(asc(reservations.heure));
+      const ids = [...new Set(lignes.map((l) => l.offreId))];
+      const liste = ids.length ? await chargerOffres(tx).then((t) => t.filter((o) => ids.includes(o.id))) : [];
+      return lignes.map((l) => ({ id: l.id, heure: l.heure, offre: titreEn(liste.find((o) => o.id === l.offreId)!, LANGUE_DE_SAISIE), nom: l.nom, personnes: l.personnes, statut: l.statut }));
+    },
+    b,
+  );
+}
+
+export type PlacesDuJour = { offreId: string; offre: string; heure: string; restantes: number; capacite: number; etat: string }[];
+
+/** « Combien de places samedi ? » : chaque créneau du jour, avec les places libres (E2, E3.2). */
+export async function placesDuJour(cave: Cave, date: DateLocale, maintenant: Date = new Date(), b?: Base): Promise<PlacesDuJour> {
+  const { toutes, decision } = await chargerContexte(cave, maintenant, b);
+  return toutes
+    .filter(reservable)
+    .flatMap((o) =>
+      decision
+        .creneauxDu(o.id, date)
+        .filter((c) => !c.horsGrille && c.etat !== "passe")
+        .map((c) => ({ offreId: o.id, offre: titreEn(o, LANGUE_DE_SAISIE), heure: c.heure, restantes: c.etat === "ouvert" ? c.restantes : 0, capacite: c.capacite, etat: c.etat })),
+    )
+    .sort((a, b2) => a.heure.localeCompare(b2.heure));
+}
+
+/** Les offres réservables, pour l'IA (« groupe Müller samedi 15h » → laquelle ?). */
+export async function offresPourAssistant(caveId: string, b?: Base): Promise<{ id: string; titre: string }[]> {
+  const liste = await avecCave(caveId, (tx) => chargerOffres(tx), b);
+  return liste.filter(reservable).map((o) => ({ id: o.id, titre: titreEn(o, LANGUE_DE_SAISIE) }));
+}
+

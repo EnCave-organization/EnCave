@@ -2,6 +2,7 @@ import { AlertTriangle, Ban, ChevronLeft, ChevronRight, Lock, Plus, Undo2, X } f
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
+import { MESSAGE_REFUS_ROLE } from "@/domaine/connexion/regles";
 import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import { libelleEtatCreneau, libelleJour, libelleMois, libellePlage, libelleSemaine } from "@/domaine/calendrier/format";
 import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
@@ -462,6 +463,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             : "Glisse une réservation vers un autre créneau pour la déplacer (au doigt : appui long, puis glisse). Le visiteur est prévenu."}
       </p>
       {message && <Toast key={`${q.fait}-${q.co}-${q.cd}-${q.ch}`} texte={message} annuler={annulerBlocage} />}
+      {q.refus === "role" && <Toast texte={MESSAGE_REFUS_ROLE} />}
     </>
   );
 }
