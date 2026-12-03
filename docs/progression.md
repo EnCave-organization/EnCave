@@ -40,7 +40,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
-- [ ] **Corriger les écarts de la campagne métier E1 à E4** (`docs/tests-metier/2026-12-03-campagne-e1-e4.md`, D-067), dans l'ordre : l'heure qui saute dans « Nouvelle réservation » quand le groupe dépasse les places ; une fermeture qui cache les réservations du jour dans l'agenda ; « Publier » muet quand une langue n'est pas relue ; recherche sensible aux accents ; bouton « Bloquer » sans nom d'offre ; langue connue du visiteur non reprise ; onglets d'une offre qui se chevauchent à 390 px.
+- [ ] **Corriger les écarts de la campagne métier E1 à E4** (`docs/tests-metier/2026-12-03-campagne-e1-e4.md`, D-067), dans l'ordre : l'heure qui saute dans « Nouvelle réservation » quand le groupe dépasse les places ; une fermeture qui cache les réservations du jour dans l'agenda ; « Publier » muet quand une langue n'est pas relue ; recherche sensible aux accents ; bouton « Bloquer » sans nom d'offre ; langue connue du visiteur non reprise ; onglets d'une offre qui se chevauchent à 390 px. Ajouter aussi un motif d'annulation « Doublon ou erreur de saisie » qui ne prévient pas le visiteur (trou de la référence, tranché par l'agent : une erreur de la cave ne doit pas devenir un message au client).
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
@@ -57,7 +57,6 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Annuler sans prévenir le visiteur ?** (doublon, erreur de saisie) Aujourd'hui, annuler prévient toujours. Question soulevée par la campagne métier du 3.12.2026.
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
 - **Questions ouvertes de la référence (section 13) :** séjours, paiement par offre, prix, portails. Elles se tranchent avec la cave pilote.
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
