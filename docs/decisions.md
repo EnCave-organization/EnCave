@@ -316,6 +316,12 @@ maj: 2026-12-02
 **Décision :** (1) Les pages des offres affichent tout de suite un squelette (`offres/loading.tsx`) pendant qu'elles se chargent ; le loader définitif viendra de l'UX et le remplacera. (2) La cave d'une adresse est lue une seule fois par affichage (barre de navigation et page partagent la même lecture, `cache` de React). (3) `avecCave` déclare la cave et prend le rôle applicatif en un seul aller-retour (`set_config('role', …)`, équivalent de `SET LOCAL ROLE`), testé par les tests de cloisonnement.
 **Pourquoi :** Sam a trouvé la navigation lente (3.12.2026). Mesuré depuis le conteneur : 230 à 340 ms par page une fois la base réveillée, jusqu'à 850 ms au réveil. Sans retour visuel, ces temps paraissent figés. La base Neon du plan gratuit s'endort après 5 minutes sans visite : le premier affichage après une pause reste plus lent, ce qui disparaîtra avec un plan payant au lancement de la cave pilote (D-041). Écartés : mettre les pages en cache (les données d'une cave changent à chaque action et ne doivent jamais se mélanger entre caves).
 **Décidé par :** agent ; la demande vient de Sam
+**Statut :** remplacée en partie par D-056 (le squelette est retiré)
+
+## D-056 · 03.12.2026 · Pas d'écran de chargement par fichier `loading.tsx` : il ralentit la navigation
+**Décision :** le squelette de D-054 (1) est retiré. Mesuré dans la même application, en local : avec `offres/loading.tsx`, passer de la liste à une offre prend environ 830 ms ; sans, environ 120 ms. La page arrive du serveur en moins de 300 ms, mais l'affichage attend ensuite plusieurs centaines de millisecondes après le squelette. Les points (2) et (3) de D-054 restent. Le loader que propose l'UX devra suivre le clic sans passer par `loading.tsx`, par exemple avec `useLinkStatus` de Next.js sur le lien touché, et être mesuré de la même façon avant d'être gardé.
+**Pourquoi :** la navigation doit d'abord être rapide ; un écran de chargement qui la ralentit de 700 ms fait l'inverse de ce que Sam a demandé. Écarté : garder le squelette pour la sensation de réponse (la page réelle arrive presque aussi vite que lui).
+**Décidé par :** agent
 **Statut :** active
 
 ## D-055 · 03.12.2026 · Téléphone repris écran par écran ; le loader est le nom « EnCave » qui s'écrit
