@@ -14,6 +14,7 @@ import { titreOffre } from "@/domaine/offres/regles";
 import { Jauge } from "../calendrier-ui";
 import { caveOu404 } from "../donnees";
 import { Montant, Statut } from "../reservations/ui";
+import { etatEncaissement } from "@/domaine/paiement/regles";
 import { noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
 import { NoteApres } from "./note";
 
@@ -84,7 +85,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
             <span className="ec-tag" title={LIBELLES_LANGUE[i.langue]}>
               {i.langue.toUpperCase()}
             </span>
-            {(i.statut === "demandee" || fait) && <Statut statut={i.statut} devis={i.devis} />}
+            {(i.statut === "demandee" || i.statut === "a_payer" || fait) && <Statut statut={i.statut} devis={i.devis} />}
           </div>
           <div className="ec-row-sub">
             <b className="num">{personnes(i)} pers.</b>
@@ -94,6 +95,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
               <>
                 {" · "}
                 <Montant centimes={i.montantCentimes} />
+                {i.paye > 0 && <span className="g-paye"> · {etatEncaissement({ mode: o?.modePaiement ?? "sur_place", montantCentimes: i.montantCentimes, paye: i.paye, annulee: false, aPayer: false }).libelle.toLowerCase()}</span>}
               </>
             )}
           </div>

@@ -3,6 +3,8 @@
  * Les messages d'erreur suivent la voix du design system : ce qui s'est passé, quoi faire.
  */
 import { z } from "zod";
+import { MODES_PAIEMENT } from "@/domaine/paiement/choix";
+import { acompteValide, MESSAGES_PAIEMENT } from "@/domaine/paiement/regles";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, TYPES_OFFRE } from "./choix";
 
 /** Le lieu de rendez-vous, dans chaque langue (aussi la limite donnée à l'IA qui le traduit). */
@@ -49,6 +51,12 @@ export const schemaSaisieOffre = z
     confirmation: z.enum(CONFIRMATIONS, { message: "Choisis le mode de confirmation." }),
     delaiMinHeures: entier("Le délai minimum ne peut pas être négatif.", 0),
     annulationGratuiteHeures: entier("Le délai d'annulation ne peut pas être négatif.", 0),
+    modePaiement: z.enum(MODES_PAIEMENT, { message: "Choisis comment le visiteur paie." }).default("sur_place"),
+    acomptePourcent: z
+      .string()
+      .default("")
+      .transform((v) => (v.trim() === "" ? null : Number(v)))
+      .refine((v) => v === null || Number.isInteger(v), { message: MESSAGES_PAIEMENT.acompte }),
     lieu: z.string().trim().max(LIEU_MAX).default(""),
     infosPratiques: z.string().trim().max(2000).default(""),
     options: z
@@ -78,6 +86,16 @@ export const schemaSaisieOffre = z
         path: ["personnesMax"],
         message: "Le maximum doit être au moins égal au minimum.",
       });
+    }
+    if (v.modePaiement === "acompte" && (v.acomptePourcent === null || !acompteValide(v.acomptePourcent))) {
+      ctx.addIssue({ code: "custom", path: ["acomptePourcent"], message: MESSAGES_PAIEMENT.acompte });
+    }
+    if ((v.modePaiement === "acompte" || v.modePaiement === "complet") && (v.modePrix === "gratuit" || v.modePrix === "sur_devis")) {
+      ctx.addIssue({ code: "custom", path: ["modePaiement"], message: "Le paiement en ligne demande un prix fixé : choisis « sur place » ou « sans paiement »." });
+    }
+    // E8 : le visiteur paie au moment de réserver ; une offre validée par la cave n'a pas encore de place sûre à ce moment-là.
+    if ((v.modePaiement === "acompte" || v.modePaiement === "complet") && v.confirmation === "par_la_cave") {
+      ctx.addIssue({ code: "custom", path: ["modePaiement"], message: MESSAGES_PAIEMENT.confirmation });
     }
     v.options.forEach((o, i) => {
       if (!o.prix) {

@@ -81,5 +81,7 @@ export async function reserver(slug: string, fd: FormData) {
     revalidatePath(`/cave/${slug}`, "layout");
   }
   const q = suite.toString();
+  // E8 — Paiement en ligne demandé : la page de paiement (en mode essai, une simulation qui le dit).
+  if (r.issue === "paiement" && r.jeton) redirect(`/r/${slug}/payer/${r.jeton}${q ? `?${q}` : ""}`);
   redirect(`/r/${slug}/merci${r.jeton ? `/${r.jeton}` : ""}${q ? `?${q}` : ""}`);
 }

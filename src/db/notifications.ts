@@ -9,7 +9,7 @@ import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import type { Cave } from "./offres";
 import { lieuDans } from "@/domaine/offres/regles";
-import { caves, messagesCave, messagesVisiteur, modelesMessages, offreTextes, offres, reservations, visiteurs } from "./schema";
+import { caves, messagesCave, messagesVisiteur, modelesMessages, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { fichierAgenda } from "@/domaine/notifications/ics";
@@ -30,6 +30,8 @@ import {
   type TypeAlerte,
 } from "@/domaine/notifications/regles";
 import { MODELES_DEPART, type Modele } from "@/domaine/notifications/textes";
+import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
+import { payeNet } from "@/domaine/paiement/regles";
 import { avisPermis, lienAvisValide, merciDu, MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { STATUTS_ANNULES, type TypeMessage } from "@/domaine/reservations/regles";
@@ -275,6 +277,14 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
   const titre = await titresParLangue(tx, os.map((x) => x.id));
   const lieu = await lieuxParLangue(tx, cave, os);
   const modele = await modelesDeLaCave(tx);
+  // E8.5 — Ce qui est payé en ligne, pour le reçu dans la confirmation et le rappel. Une requête pour tout l'envoi.
+  const argent = await tx.select().from(paiements).where(inArray(paiements.reservationId, rs.map((x) => x.r.id)));
+  const payePour = (id: string) => {
+    const ms = argent.filter((p) => p.reservationId === id);
+    const centimes = payeNet(ms);
+    const moyen = ms.filter((p) => p.sens === "encaissement" && p.etat === "reussi").at(-1)?.moyen;
+    return centimes > 0 && moyen ? { centimes, moyen: LIBELLES_MOYEN[moyen] } : null;
+  };
   return mv.map((m) => {
     const { r, v } = rs.find((x) => x.r.id === m.reservationId)!;
     const o = os.find((x) => x.id === r.offreId)!;
@@ -297,6 +307,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
       lien,
       details: m.details as Record<string, unknown>,
       modele: modele(m.type, m.langue),
+      paye: payePour(r.id),
     });
     const avecAgenda = m.type === "confirmation" || m.type === "modification" || m.type === "rappel";
     const debut = instantDepuis(r.date, r.heure);

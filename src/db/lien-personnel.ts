@@ -7,6 +7,8 @@ import { and, eq } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { alerterCave } from "./notifications";
+import { abandonnerEnAttente, payeDe, rembourserALAnnulation } from "./argent";
+import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Cave } from "./offres";
 import { lieuDans } from "@/domaine/offres/regles";
 import { accepterDevis, modifierReservation, noter, prevenir, SaisieReservationRefusee } from "./reservations";
@@ -35,6 +37,8 @@ export type ReservationVisiteur = {
   dureeMinutes: number | null;
   annulationGratuiteHeures: number;
   etat: EtatLien;
+  /** E8 — Payé en ligne (remboursements déduits), et par quel moyen. */
+  paye: { centimes: number; moyen: MoyenPaiement | null };
   /** Les autres heures libres le même jour, pour le même nombre de personnes (si l'état le permet). */
   autresHeures: { heure: string; restantes: number }[];
 };
@@ -88,6 +92,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
         annulationGratuiteHeures: o.annulationGratuiteHeures,
         etat,
+        paye: await payeDe(tx, r.id).then((p) => ({ centimes: p.centimes, moyen: p.moyen })),
         autresHeures: etat === "modifiable" ? await heuresLibres(tx, cave, r, maintenant) : [],
       };
     },
@@ -109,8 +114,11 @@ export function annulerParVisiteur(cave: Cave, jeton: string, maintenant: Date, 
       const etat = etatLien(r, o.h, maintenant);
       if (etat !== "modifiable" && etat !== "attente" && etat !== "devis") refuser();
       await tx.update(reservations).set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_VISITEUR, modifieeLe: maintenant }).where(eq(reservations.id, r.id));
-      await noter(tx, cave.id, "reservation", r.id, r.statut === "demandee" ? "refusee" : "annulee", { motif: MOTIF_VISITEUR, lien: true }, "visiteur");
-      await prevenir(tx, cave.id, r, "annulation", { motif: MOTIF_VISITEUR });
+      // E8.3 — Dans le délai d'annulation gratuite : remboursé sans que la cave touche à rien.
+      await abandonnerEnAttente(tx, r.id);
+      const rembourse = await rembourserALAnnulation(tx, cave, r, "visiteur", o.h, maintenant);
+      await noter(tx, cave.id, "reservation", r.id, r.statut === "demandee" ? "refusee" : "annulee", { motif: MOTIF_VISITEUR, lien: true, ...(rembourse && { rembourseCentimes: rembourse }) }, "visiteur");
+      await prevenir(tx, cave.id, r, "annulation", { motif: MOTIF_VISITEUR, ...(rembourse && { rembourseCentimes: rembourse }) });
       await alerterCave(tx, cave.id, r.id, "annulation");
     },
     b,

@@ -13,7 +13,7 @@ import { recevoirDemande, type Entrant } from "./demandes";
 import { ajouterJours, dateLocale, jourDeSemaine } from "@/domaine/calendrier/heure";
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { colonnesOffre } from "./offres";
-import { caves, demandes, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
+import { caves, demandes, paiements, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
@@ -100,9 +100,11 @@ const EXEMPLES: Exemple[] = [
     },
   },
   {
-    type: "evenement", statut: "publiee", dureeMinutes: 180, personnesMin: 20, personnesMax: 40,
+    type: "evenement", statut: "publiee", dureeMinutes: 180, personnesMin: 2, personnesMax: 40,
     modePrix: "par_personne", prixCentimes: 6500, prixEnfantCentimes: 3000, languesPubliees: ["fr", "de"],
     delaiMinHeures: 24, annulationGratuiteHeures: 48,
+    // E8 : un événement à places limitées se paie en entier à la réservation (en mode essai, simulé).
+    modePaiement: "complet",
     t: {
       fr: ["Soirée raclette et Cornalin", "Raclette au feu de bois, trois fromages d'alpage et nos Cornalins de trois millésimes. Une grande tablée au caveau.", "relu"],
       de: ["Raclette-Abend mit Cornalin", "Raclette vom Holzfeuer, drei Alpkäse und unser Cornalin aus drei Jahrgängen. Eine grosse Tafel im Weinkeller.", "relu"],
@@ -362,6 +364,7 @@ export async function semer(b: Base, { reset = false } = {}) {
     async (tx) => {
       if (existante) {
         await tx.delete(demandes).where(eq(demandes.caveId, id));
+        await tx.delete(paiements).where(eq(paiements.caveId, id));
         await tx.delete(reservations).where(eq(reservations.caveId, id));
         await tx.delete(visiteurs).where(eq(visiteurs.caveId, id));
         await tx.delete(offres).where(eq(offres.caveId, id));

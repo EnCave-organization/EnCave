@@ -38,6 +38,8 @@ export const ACCES = {
   assistant: ["proprietaire", "bureau", "accueil"],
   /** Section 11 — Couper l'assistant, choisir ce qu'il fait seul. */
   reglages_assistant: ["proprietaire"],
+  /** E8.4, E8.5 — Rembourser, lire le relevé et l'exporter. L'accueil ne touche pas à l'argent. */
+  paiements: ["proprietaire", "bureau"],
 } as const satisfies Record<string, readonly Role[]>;
 export type Partie = keyof typeof ACCES;
 

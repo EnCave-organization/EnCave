@@ -3,13 +3,14 @@
  * une cave ne voit ni ne touche les réservations d'une autre.
  * « Prévenir le visiteur » = une ligne dans `messages_visiteur` ; `src/db/notifications.ts` l'envoie (E4). Rien ne part d'ici.
  */
+import { abandonnerEnAttente, rembourserALAnnulation } from "./argent";
 import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave } from "./notifications";
-import { accordsNouvelles, journal, messagesCave, messagesVisiteur, offreOptions, offreTextes, offres, reservations, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { libelleJour } from "@/domaine/calendrier/format";
@@ -276,9 +277,14 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
       const statut: StatutReservation = motif === MOTIF_VISITEUR ? "annulee_visiteur" : "annulee_cave";
       await tx.update(reservations).set({ statut, motifAnnulation: motif.trim(), modifieeLe: new Date() }).where(eq(reservations.id, id));
       const erreur = motif.trim() === MOTIF_ERREUR;
-      await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }) }, statut === "annulee_visiteur" ? "visiteur" : "cave");
+      // E8.3 — Le remboursement part avec l'annulation : intégral par la cave, selon les conditions si le visiteur l'a demandé.
+      const [c] = await tx.select({ id: caves.id, paiementCompte: caves.paiementCompte }).from(caves).where(eq(caves.id, caveId));
+      const [o] = await tx.select({ h: offres.annulationGratuiteHeures }).from(offres).where(eq(offres.id, r.offreId));
+      await abandonnerEnAttente(tx, id);
+      const rembourse = await rembourserALAnnulation(tx, c, r, statut === "annulee_visiteur" ? "visiteur" : "cave", o.h, new Date());
+      await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }), ...(rembourse && { rembourseCentimes: rembourse }) }, statut === "annulee_visiteur" ? "visiteur" : "cave");
       // D-068 : une erreur de la cave ne devient jamais un message au visiteur.
-      if (!erreur) await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim() });
+      if (!erreur) await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...(rembourse && { rembourseCentimes: rembourse }) });
     },
     b,
   );
@@ -549,6 +555,8 @@ export type FicheReservation = Ligne & {
   messages: MessagePrepare[];
   /** E4.4, E5 — Les alertes à la cave pour cette réservation (en mode essai, rien ne part). */
   alertes: { id: string; sujet: string | null; etat: EtatEnvoi; creeLe: Date; envoyeLe: Date | null }[];
+  /** E8 — Les mouvements d'argent (encaissements, remboursements), dans l'ordre. */
+  paiements: (typeof paiements.$inferSelect)[];
 };
 
 /** E3.3 à E3.5 — La fiche d'une réservation, en une transaction. */
@@ -574,8 +582,10 @@ export async function lireReservation(caveId: string, id: string, b?: Base): Pro
         .from(messagesCave)
         .where(eq(messagesCave.reservationId, id))
         .orderBy(asc(messagesCave.creeLe));
+      const p = await tx.select().from(paiements).where(eq(paiements.reservationId, id)).orderBy(asc(paiements.creeLe));
       return {
         alertes: a,
+        paiements: p,
         ...r,
         titreOffre: t?.titre ?? "Sans titre",
         offre: o,

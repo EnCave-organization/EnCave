@@ -9,7 +9,7 @@ import { LANGUES, type Confirmation, type Langue, type ModePrix } from "@/domain
 import type { EtatDevis, StatutReservation } from "@/domaine/reservations/choix";
 
 /** Ce que le visiteur obtient selon l'offre (E1.9, E3.8) : une réservation confirmée ou une demande. */
-export type IssueEnLigne = { statut: StatutReservation; devis: EtatDevis | null; type: "confirmee" | "demande" | "devis" };
+export type IssueEnLigne = { statut: StatutReservation; devis: EtatDevis | null; type: "confirmee" | "demande" | "devis" | "paiement" };
 
 export function issueEnLigne(o: { confirmation: Confirmation; modePrix: ModePrix; modeDisponibilite: string }): IssueEnLigne {
   if (o.modePrix === "sur_devis") return { statut: "demandee", devis: "a_chiffrer", type: "devis" };

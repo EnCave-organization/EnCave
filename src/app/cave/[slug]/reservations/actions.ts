@@ -22,6 +22,8 @@ import {
   SaisieReservationRefusee,
   visiteurParContact,
 } from "@/db/reservations";
+import { rembourserManuellement } from "@/db/paiements";
+import { MESSAGES_PAIEMENT } from "@/domaine/paiement/regles";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import type { Langue } from "@/domaine/offres/choix";
 import { MESSAGES_RESERVATION, MOTIF_ERREUR, type CleMessageReservation } from "@/domaine/reservations/regles";
@@ -193,4 +195,22 @@ export async function enregistrerVisiteur(slug: string, id: string, fd: FormData
     () => modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") }),
     "visiteur",
   );
+}
+
+/** E8.4 — Rembourser en tout ou en partie, en CHF (« 30 » ou « 12.50 »). Le visiteur est prévenu dans sa langue. */
+export async function rembourser(slug: string, id: string, fd: FormData) {
+  const c = await cave(slug, "paiements");
+  const montant = Math.round(Number(texte(fd, "montant").replace(",", ".")) * 100);
+  const chemin = fiche(slug, id);
+  try {
+    await rembourserManuellement(c, id, Number.isFinite(montant) ? montant : 0, texte(fd, "motif"), new Date());
+  } catch (e) {
+    if (e instanceof SaisieReservationRefusee) {
+      const cle = (Object.keys(MESSAGES_PAIEMENT) as (keyof typeof MESSAGES_PAIEMENT)[]).find((k) => MESSAGES_PAIEMENT[k] === e.message) ?? "montant";
+      redirect(avec(chemin, { erreur: `p-${cle}` }));
+    }
+    throw e;
+  }
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(avec(chemin, { fait: "remboursee" }));
 }

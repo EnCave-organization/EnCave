@@ -4,6 +4,9 @@
  * l'offre est verrouillée, le créneau revérifié au moment de valider. Rien ne part ici : les messages
  * sont préparés (mode essai, D-064) et `src/db/notifications.ts` les envoie.
  */
+import { paiements } from "./schema";
+import { prestatairePour } from "@/connecteurs/paiement/prestataire";
+import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { createHash } from "node:crypto";
 import { and, count, eq, gte, lt } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
@@ -40,6 +43,9 @@ export type OffreModule = {
   surDemande: boolean;
   annulationGratuiteHeures: number;
   delaiMinHeures: number;
+  /** E8.1 — Comment le visiteur paie. */
+  modePaiement: OffreEnBase["modePaiement"];
+  acomptePourcent: number | null;
   lieu: string;
   photo: string | null;
   options: { id: string; nom: string; prixCentimes: number }[];
@@ -87,6 +93,8 @@ function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: str
     confirmation: o.confirmation,
     surDemande: o.modeDisponibilite === "sur_demande",
     annulationGratuiteHeures: o.annulationGratuiteHeures,
+    modePaiement: o.modePaiement,
+    acomptePourcent: o.acomptePourcent,
     delaiMinHeures: o.delaiMinHeures,
     lieu: lieuDans(o, langue, cave.adresse),
     photo: o.photos[0]?.url ?? null,
@@ -249,6 +257,10 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
     await noter(tx, cave.id, "visiteur", v.id, "cree", { canal: "site" }, "visiteur");
   }
   const options: OptionReservee[] = await optionsChoisies(tx, o.id, optionsBornees(d));
+  const montant = montantReservation(o, adultes, enfants, options);
+  // E8 — Paiement en ligne demandé : la réservation attend le paiement, places tenues 15 minutes, rien n'est encore annoncé.
+  const aPayer = issue.type === "confirmee" ? aPayerEnLigne(o.modePaiement, montant, o.acomptePourcent) : 0;
+  const statut = aPayer > 0 ? ("a_payer" as const) : issue.statut;
   const [r] = await tx
     .insert(reservations)
     .values({
@@ -262,14 +274,23 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
       // Règle transverse : la langue du visiteur est mémorisée à sa première réservation.
       langue: connu?.langue ?? langue,
       canal: "site",
-      statut: issue.statut,
+      statut,
       devis: issue.devis,
       remarques: d.remarques.trim().slice(0, 1000),
       options,
-      montantCentimes: montantReservation(o, adultes, enfants, options),
-      tenueJusquAu: issue.statut === "demandee" ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
+      montantCentimes: montant,
+      tenueJusquAu:
+        statut === "a_payer" ? new Date(maintenant.getTime() + REGLES_PAIEMENT.tenueMinutes * 60_000) : issue.statut === "demandee" ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
     })
     .returning();
+  if (statut === "a_payer") {
+    const prestataire = prestatairePour(cave);
+    const session = prestataire.creerSession({ montantCentimes: aPayer, description: `${complete.textes.find((t) => t.langue === LANGUE_DE_SAISIE)?.titre ?? ""} · ${cave.nom}`, adressePaiement: `/r/${cave.slug}/payer/${r.jeton}` });
+    await tx.insert(paiements).values({ caveId: cave.id, reservationId: r.id, sens: "encaissement", etat: "en_attente", montantCentimes: aPayer, fournisseur: prestataire.nom, reference: session.reference });
+    await noter(tx, cave.id, "reservation", r.id, "paiement_demande", { canal: "site", montantCentimes: aPayer }, "visiteur");
+    if (d.accord) await tx.insert(accordsNouvelles).values({ caveId: cave.id, visiteurId: visiteurId!, reservationId: r.id, canal: "site", texte: TEXTES_MODULE[langue].accord, langue });
+    return { ok: true, jeton: r.jeton, issue: "paiement" };
+  }
   await noter(tx, cave.id, "reservation", r.id, issue.type === "confirmee" ? "creee" : issue.type === "devis" ? "demande_creee" : "demande_recue", { canal: "site" }, "visiteur");
   await prevenir(tx, cave.id, r, issue.type === "confirmee" ? "confirmation" : "demande_recue");
   await alerterCave(tx, cave.id, r.id, "nouvelle", issue.type === "confirmee" ? {} : { demande: true });

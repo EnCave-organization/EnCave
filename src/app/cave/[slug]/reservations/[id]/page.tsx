@@ -11,11 +11,13 @@ import { dateLocale } from "@/domaine/calendrier/heure";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
-import { actionsPossibles, etatDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, type OptionReservee } from "@/domaine/reservations/regles";
+import { actionsPossibles, etatDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
 import { configEnvoi, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../../donnees";
-import { accepter, chiffrer, confirmer, presence } from "../actions";
+import { accepter, chiffrer, confirmer, presence, rembourser } from "../actions";
+import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
+import { etatEncaissement, MESSAGES_PAIEMENT, payeNet } from "@/domaine/paiement/regles";
 import { ErreurReservation, Montant, Statut } from "../ui";
 
 export const metadata = { title: "Réservation · EnCave" };
@@ -31,6 +33,7 @@ const MESSAGES: Record<string, string> = {
   venue: "Arrivée cochée.",
   absente: "Marquée absente.",
   note: "Note enregistrée dans la fiche.",
+  remboursee: "Remboursement fait. Le message au visiteur est prêt.",
 };
 
 const fmtHeure = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -52,6 +55,11 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const prevenu = v.email || v.telephone;
   // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
+  const paye = payeNet(r.paiements);
+  const annulee = (STATUTS_ANNULES as readonly string[]).includes(r.statut);
+  const encaissement = etatEncaissement({ mode: r.offre.modePaiement, montantCentimes: r.montantCentimes, paye, annulee, aPayer: r.statut === "a_payer" });
+  const mouvements = r.paiements.filter((p) => p.etat === "reussi");
+  const erreurPaiement = typeof q.erreur === "string" && q.erreur.startsWith("p-") ? MESSAGES_PAIEMENT[q.erreur.slice(2) as keyof typeof MESSAGES_PAIEMENT] : undefined;
   const bouton = (act: (typeof actions)[number]) => actions.includes(act) && (gere || act === "venue" || act === "absente");
 
   return (
@@ -136,6 +144,11 @@ export default async function PageReservation({ params, searchParams }: PageProp
         </div>
       )}
 
+      {erreurPaiement && (
+        <div className="banner banner--warn" role="alert">
+          <span className="t">{erreurPaiement}</span>
+        </div>
+      )}
       {demande && r.devis !== "envoye" && (
         <div className={`banner ${demande.depasse ? "banner--warn" : "banner--attention"}`}>
           <Icone icone={Hourglass} />
@@ -262,6 +275,49 @@ export default async function PageReservation({ params, searchParams }: PageProp
           </section>
         </div>
         <aside className="stack">
+          {(encaissement.libelle || mouvements.length > 0) && (
+            <section className="ec-card pay-fiche">
+              <h2 className="ec-card-title">Paiement</h2>
+              {encaissement.libelle && <span className={`ec-pill ec-pill--${encaissement.ton}`}>{encaissement.libelle}</span>}
+              {mouvements.map((m) => (
+                <div key={m.id} className="line">
+                  <span className="t">
+                    <b>
+                      {m.sens === "encaissement" ? "Payé" : "Remboursé"} {m.moyen ? `par ${LIBELLES_MOYEN[m.moyen]}` : ""}
+                    </b>
+                    <span>
+                      {m.regleLe ? fmtHeure.format(m.regleLe) : ""}
+                      {m.motif ? ` · ${m.motif}` : ""}
+                    </span>
+                  </span>
+                  <span className="num">
+                    {m.sens === "remboursement" ? "− " : ""}
+                    {formaterChf(m.montantCentimes)}
+                  </span>
+                </div>
+              ))}
+              {paye > 0 && peutAcceder(cave.acces.role, "paiements") && (
+                <details className="pay-rembourser">
+                  <summary className="lnk">Rembourser</summary>
+                  <form action={rembourser.bind(null, slug, id)} className="form">
+                    <label className="ec-field">
+                      <span className="ec-label">Montant, en CHF</span>
+                      <input className="ec-input" name="montant" inputMode="decimal" required defaultValue={paye / 100} />
+                      <span className="ec-help">Au plus {formaterChf(paye)}. Le visiteur reçoit un message dans sa langue.</span>
+                    </label>
+                    <label className="ec-field">
+                      <span className="ec-label">Motif</span>
+                      <input className="ec-input" name="motif" maxLength={200} placeholder="Geste commercial, annulation…" />
+                    </label>
+                    <button type="submit" className="ec-btn">
+                      Confirmer le remboursement
+                    </button>
+                    <AttenteEnvoi />
+                  </form>
+                </details>
+              )}
+            </section>
+          )}
           <section className="ec-card">
             <h2 className="ec-card-title">Visiteur</h2>
             <dl className="ec-kv">

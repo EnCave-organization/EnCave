@@ -41,6 +41,11 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
     de: { sujet: "Danke für Ihren Besuch", texte: "Vielen Dank für Ihren Besuch gestern im Weinkeller. Es war uns eine Freude, unsere Weine mit Ihnen zu teilen. Wir freuen uns auf ein Wiedersehen." },
     en: { sujet: "Thank you for your visit", texte: "Thank you for coming to the cellar yesterday. It was a pleasure to share our wines with you. We hope to see you again." },
   },
+  remboursement: {
+    fr: { sujet: "Votre remboursement", texte: "Nous vous avons remboursé le montant ci-dessous. Il apparaît sur votre compte en quelques jours, selon votre banque." },
+    de: { sujet: "Ihre Rückerstattung", texte: "Wir haben Ihnen den untenstehenden Betrag zurückerstattet. Je nach Bank erscheint er in einigen Tagen auf Ihrem Konto." },
+    en: { sujet: "Your refund", texte: "We have refunded the amount below. Depending on your bank, it will appear on your account within a few days." },
+  },
   rappel: {
     fr: { sujet: "C'est demain : votre visite au caveau", texte: "Petit rappel pour demain. Si vous avez un empêchement, prévenez-nous avec le lien ci-dessous." },
     de: { sujet: "Morgen ist es so weit: Ihr Besuch im Weinkeller", texte: "Eine kurze Erinnerung für morgen. Falls Sie verhindert sind, nutzen Sie bitte den Link unten." },
@@ -67,6 +72,10 @@ export const LIBELLES: Record<
     gerer: string;
     accepter: string;
     avis: string;
+    /** E8.5 — Le reçu dans la confirmation, et le remboursement. */
+    paye: (montant: string, moyen: string) => string;
+    solde: (montant: string) => string;
+    rembourse: string;
     motif: string;
     aBientot: string;
     pied: (cave: string) => string;
@@ -89,6 +98,9 @@ export const LIBELLES: Record<
     gerer: "Modifier ou annuler",
     accepter: "Accepter le prix",
     avis: "Laisser un avis sur Google",
+    paye: (m, moyen) => `${m} payés en ligne (${moyen})`,
+    solde: (m) => `solde de ${m} à régler sur place`,
+    rembourse: "Remboursé",
     motif: "Motif",
     aBientot: "À bientôt au caveau,",
     pied: (c) => `Vous recevez ce message parce que vous avez réservé à ${c}. Aucune publicité ne vous sera envoyée sans votre accord.`,
@@ -110,6 +122,9 @@ export const LIBELLES: Record<
     gerer: "Ändern oder stornieren",
     accepter: "Preis annehmen",
     avis: "Bewertung auf Google schreiben",
+    paye: (m, moyen) => `${m} online bezahlt (${moyen})`,
+    solde: (m) => `Restbetrag von ${m} vor Ort zu bezahlen`,
+    rembourse: "Zurückerstattet",
     motif: "Grund",
     aBientot: "Bis bald im Weinkeller,",
     pied: (c) => `Sie erhalten diese Nachricht, weil Sie bei ${c} gebucht haben. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
@@ -131,6 +146,9 @@ export const LIBELLES: Record<
     gerer: "Change or cancel",
     accepter: "Accept the price",
     avis: "Leave a review on Google",
+    paye: (m, moyen) => `${m} paid online (${moyen})`,
+    solde: (m) => `balance of ${m} to be paid at the cellar`,
+    rembourse: "Refunded",
     motif: "Reason",
     aBientot: "See you soon at the cellar,",
     pied: (c) => `You are receiving this message because you booked at ${c}. No advertising will be sent without your consent.`,

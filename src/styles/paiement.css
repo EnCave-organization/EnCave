@@ -1,0 +1,24 @@
+/* E8 — Paiement : mode par offre, page de paiement du visiteur, relevé (maquette : paiements). */
+.pay-modes{display:grid;gap:var(--space-2)}
+.pay-modes .line{display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);cursor:pointer;min-height:var(--touch-min)}
+.pay-modes .line input{margin-top:3px;flex:none}
+.pay-modes .line .t b{display:block;font-weight:600}
+.pay-modes .line .t span{display:block;color:var(--ink-2);font-size:13px;line-height:18px}
+.pay-modes .line:has(input:checked){border-color:var(--brand);background:var(--surface-muted)}
+.pay-acompte{display:none}
+#s-paiement:has(input[value="acompte"]:checked) .pay-acompte{display:block}
+.pay-moyens{display:grid;gap:var(--space-3)}
+.pay-moyens .ec-btn{justify-content:center;min-height:52px;font-size:16px}
+.pay-total{font:800 32px/36px var(--font-display);font-stretch:110%;letter-spacing:-.02em}
+.releve-totaux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+.releve-totaux div{padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md)}
+.releve-totaux b{display:block;font:700 18px/24px var(--font-ui)}
+.releve-totaux span{color:var(--ink-2);font-size:13px}
+.pay-ligne{display:flex;justify-content:space-between;gap:var(--space-3);align-items:baseline}
+.pay-fiche .ec-pill{margin-bottom:var(--space-2)}
+.pay-fiche .line{display:flex;justify-content:space-between;gap:var(--space-3);align-items:baseline}
+.pay-rembourser{margin-top:var(--space-3)}
+.pay-rembourser .form{margin-top:var(--space-3)}
+.releve-ligne .t b{display:block;font-weight:600}
+.releve-ligne .t span{display:block;font-size:13px}
+.releve-moins{color:var(--brand-text)}

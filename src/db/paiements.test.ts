@@ -1,0 +1,180 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { caves, messagesVisiteur, paiements, reservations } from "./schema";
+import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
+import { ajouterHoraires } from "./calendrier";
+import { annulerReservation, creerReservation, SaisieReservationRefusee } from "./reservations";
+import { annulerParVisiteur } from "./lien-personnel";
+import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
+import { envoyerPourCave } from "./notifications";
+import { confirmerPaiement, libererPaiementsExpires, lirePaiementVisiteur, lireReleve, rembourserManuellement } from "./paiements";
+import { schemaSaisieOffre } from "@/domaine/offres/saisie";
+import { signerFormulaire } from "@/domaine/module/regles";
+import { configEnvoi } from "@/domaine/notifications/regles";
+import { ajouterJours, dateLocale } from "@/domaine/calendrier/heure";
+import { MESSAGES_PAIEMENT, totauxReleve } from "@/domaine/paiement/regles";
+import type { Email } from "@/connecteurs/brevo/client";
+
+// Les places tenues pendant le paiement se comparent à l'heure de la base : le test vit au présent.
+const MAINTENANT = new Date();
+const JOUR = ajouterJours(dateLocale(MAINTENANT), 3);
+const MOIS = dateLocale(MAINTENANT).slice(0, 7);
+const CLE = "cle-de-test";
+let b: Base;
+let fermer: () => Promise<void>;
+let n = 0;
+
+async function nouvelleCave(slug: string): Promise<Cave> {
+  const id = crypto.randomUUID();
+  await avecCave(
+    id,
+    (tx) =>
+      tx.insert(caves).values({
+        id, slug, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
+        offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 1,
+        offrePersonnesMaxDefaut: 6, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
+        offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours: 60, demandeDelaiHeures: 48, email: `${slug}@example.com`,
+        moduleMaxParVisiteur: 100, moduleMaxParAdresse: 100,
+      }),
+    b,
+  );
+  return (await trouverCave(slug, b))!;
+}
+
+async function offre(cave: Cave, m: Record<string, unknown>) {
+  const s = schemaSaisieOffre.parse({
+    type: "degustation", titre: "Dégustation", description: "", modePrix: "par_personne", prix: "25", prixEnfant: "0",
+    duree: "60", personnesMin: "1", personnesMax: "6", languesParlees: ["fr"], confirmation: "immediate",
+    delaiMinHeures: "0", annulationGratuiteHeures: "24", lieu: "Au caveau", infosPratiques: "", options: [], ...m,
+  });
+  const id = await creerOffre(cave, s, b);
+  expect(await publierOffre(cave, id, ["de", "en"], b)).toEqual({ ok: true });
+  await ajouterHoraires(cave.id, id, [1, 2, 3, 4, 5, 6, 7], "10:00", b);
+  return id;
+}
+
+const demande = (offreId: string, m: Partial<DemandeEnLigne> = {}): DemandeEnLigne => ({
+  offreId, date: JOUR, heure: "10:00", adultes: 2, enfants: 0, options: [], nom: "Anna Müller", email: `anna${++n}@example.com`,
+  telephone: "", remarques: "", accord: false, langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), CLE), piege: "", ...m,
+});
+const ctx = () => ({ maintenant: MAINTENANT, adresseIp: `198.51.100.${++n % 250}`, cle: CLE });
+
+async function reserver(cave: Cave, offreId: string, m: Partial<DemandeEnLigne> = {}) {
+  const r = await reserverEnLigne(cave, demande(offreId, m), ctx(), b);
+  if (!r.ok || !r.jeton) throw new Error(`refusé : ${JSON.stringify(r)}`);
+  const [ligne] = await avecCave(cave.id, (tx) => tx.select().from(reservations).where(eq(reservations.jeton, r.jeton!)), b);
+  return { ...r, id: ligne.id, jeton: r.jeton };
+}
+const mouvements = (cave: Cave, id: string) => avecCave(cave.id, (tx) => tx.select().from(paiements).where(eq(paiements.reservationId, id)), b);
+const messages = (cave: Cave, id: string) => avecCave(cave.id, (tx) => tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.reservationId, id)), b);
+const statut = async (cave: Cave, id: string) => (await avecCave(cave.id, (tx) => tx.select().from(reservations).where(eq(reservations.id, id)), b))[0].statut;
+const restantes = async (cave: Cave, offreId: string) =>
+  (await lireModule(cave, "fr", MAINTENANT, { offreId, mois: JOUR.slice(0, 7) }, b)).jours.find((j) => j.date === JOUR)?.creneaux[0].restantes;
+
+async function refus(p: Promise<unknown>) {
+  try {
+    await p;
+  } catch (e) {
+    if (e instanceof SaisieReservationRefusee) return e.message;
+    throw e;
+  }
+  throw new Error("accepté à tort");
+}
+
+beforeAll(async () => {
+  ({ b, fermer } = await creerBaseDeTest());
+});
+afterAll(async () => fermer());
+
+describe("E8.1, E8.2, E8.5 — payer en ligne", () => {
+  it("paiement complet : places tenues pendant le paiement, rien d'annoncé avant ; payé par TWINT, confirmée avec le reçu ; au relevé", async () => {
+    const cave = await nouvelleCave("pay-complet");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o, { langue: "de", email: "katrin.pay@example.com" });
+    expect(r.issue).toBe("paiement");
+    expect(await statut(cave, r.id)).toBe("a_payer");
+    expect(await restantes(cave, o)).toBe(4);
+    expect((await mouvements(cave, r.id)).map((m) => [m.sens, m.etat, m.montantCentimes, m.fournisseur])).toEqual([["encaissement", "en_attente", 5000, "simulation"]]);
+    expect(await messages(cave, r.id)).toEqual([]);
+    expect(await lirePaiementVisiteur(cave, r.jeton, MAINTENANT, b)).toMatchObject({ etat: "a_payer", aPayerCentimes: 5000, totalCentimes: 5000 });
+
+    expect(await confirmerPaiement(cave, r.jeton, "twint", MAINTENANT, b)).toBe("payee");
+    expect(await confirmerPaiement(cave, r.jeton, "twint", MAINTENANT, b)).toBe("payee");
+    expect(await statut(cave, r.id)).toBe("confirmee");
+    expect((await mouvements(cave, r.id)).map((m) => [m.etat, m.moyen])).toEqual([["reussi", "twint"]]);
+
+    const envoyes: Email[] = [];
+    const config = configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.test", EMAILS_ADRESSES_TEST: "katrin.pay@example.com" });
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config, adresse: "https://encave.test", envoyer: async (e) => (envoyes.push(e), { id: "x" }) }, b);
+    expect(envoyes.find((e) => e.a.email === "katrin.pay@example.com")?.texte).toContain("50 CHF online bezahlt (TWINT)");
+    const lignes = await lireReleve(cave.id, MOIS, b);
+    expect(lignes.map((l) => [l.sens, l.montantCentimes, l.moyen])).toEqual([["encaissement", 5000, "twint"]]);
+
+    const autre = await nouvelleCave("pay-autre");
+    expect(await refus(confirmerPaiement(autre, r.jeton, "carte", MAINTENANT, b))).toBe(MESSAGES_PAIEMENT.introuvable);
+    expect(await lireReleve(autre.id, MOIS, b)).toEqual([]);
+  });
+
+  it("acompte : arrondi au franc, le reste sur place ; annulé par le visiteur dans le délai, remboursé sans la cave", async () => {
+    const cave = await nouvelleCave("pay-acompte");
+    const o = await offre(cave, { modePaiement: "acompte", acomptePourcent: "30" });
+    const r = await reserver(cave, o, { adultes: 3 });
+    expect((await mouvements(cave, r.id))[0].montantCentimes).toBe(2300);
+    await confirmerPaiement(cave, r.jeton, "carte", MAINTENANT, b);
+    await annulerParVisiteur(cave, r.jeton, MAINTENANT, b);
+    expect((await mouvements(cave, r.id)).map((m) => [m.sens, m.etat, m.montantCentimes])).toEqual([
+      ["encaissement", "reussi", 2300],
+      ["remboursement", "reussi", 2300],
+    ]);
+    const annulation = (await messages(cave, r.id)).find((m) => m.type === "annulation")!;
+    expect(annulation.details).toMatchObject({ rembourseCentimes: 2300 });
+    expect(totauxReleve(await lireReleve(cave.id, MOIS, b))).toEqual({ encaisse: 2300, rembourse: 2300, net: 0 });
+  });
+
+  it("délai dépassé : les places ne sont plus tenues ; si le créneau s'est rempli, rien n'est débité et la réservation tombe", async () => {
+    const cave = await nouvelleCave("pay-expire");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ tenueJusquAu: new Date(Date.now() - 60_000) }).where(eq(reservations.id, r.id)), b);
+    expect(await restantes(cave, o)).toBe(6);
+    await creerReservation(cave, { offreId: o, date: JOUR, heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe", contact: "", langue: "fr", canal: "telephone", remarques: "", options: [], forcer: false }, MAINTENANT, b);
+    expect(await confirmerPaiement(cave, r.jeton, "twint", new Date(), b)).toBe("expiree");
+    expect(await statut(cave, r.id)).toBe("annulee_visiteur");
+    expect((await mouvements(cave, r.id)).map((m) => m.etat)).toEqual(["annule"]);
+  });
+
+  it("la tâche du soir rend les places des paiements jamais faits", async () => {
+    const cave = await nouvelleCave("pay-soir");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    expect(await libererPaiementsExpires(cave, new Date(Date.now() + 16 * 60_000), b)).toBe(1);
+    expect(await statut(cave, r.id)).toBe("annulee_visiteur");
+  });
+});
+
+describe("E8.3 et E8.4 — rembourser", () => {
+  it("la cave rembourse une partie, jamais plus que payé ; puis annule : le reste revient, intégralement", async () => {
+    const cave = await nouvelleCave("pay-rembourser");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await confirmerPaiement(cave, r.jeton, "carte", MAINTENANT, b);
+    await rembourserManuellement(cave, r.id, 1000, "Geste commercial", MAINTENANT, b);
+    expect(await refus(rembourserManuellement(cave, r.id, 4001, "", MAINTENANT, b))).toBe(MESSAGES_PAIEMENT.montant);
+    expect((await messages(cave, r.id)).map((m) => m.type)).toContain("remboursement");
+    await annulerReservation(cave.id, r.id, "Mauvais temps", "", b);
+    const ms = await mouvements(cave, r.id);
+    expect(ms.filter((m) => m.sens === "remboursement").map((m) => m.montantCentimes)).toEqual([1000, 4000]);
+    expect(await refus(rembourserManuellement(cave, r.id, 100, "", MAINTENANT, b))).toBe(MESSAGES_PAIEMENT.rien);
+  });
+
+  it("sur place : rien en ligne, la réservation est confirmée tout de suite", async () => {
+    const cave = await nouvelleCave("pay-surplace");
+    const o = await offre(cave, {});
+    const r = await reserver(cave, o);
+    expect(r.issue).toBe("confirmee");
+    expect(await mouvements(cave, r.id)).toEqual([]);
+  });
+});

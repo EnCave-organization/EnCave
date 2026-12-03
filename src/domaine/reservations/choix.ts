@@ -5,7 +5,7 @@
  */
 
 /** E3.3 — Les statuts d'une réservation. */
-export const STATUTS_RESERVATION = ["demandee", "confirmee", "annulee_visiteur", "annulee_cave", "venue", "absente"] as const;
+export const STATUTS_RESERVATION = ["demandee", "confirmee", "annulee_visiteur", "annulee_cave", "venue", "absente", "a_payer"] as const;
 export type StatutReservation = (typeof STATUTS_RESERVATION)[number];
 
 export const LIBELLES_STATUT: Record<StatutReservation, string> = {
@@ -15,6 +15,8 @@ export const LIBELLES_STATUT: Record<StatutReservation, string> = {
   annulee_cave: "Annulée par la cave",
   venue: "Venue",
   absente: "Absente",
+  /** E8 — Paiement en ligne en cours : places tenues 15 minutes, confirmée seulement une fois payée. */
+  a_payer: "Paiement en cours",
 };
 
 /** E3.4 — Le canal d'origine. Le site arrive avec E5. */
@@ -41,7 +43,7 @@ export const ACTEURS = ["cave", "visiteur", "assistant"] as const;
 export type Acteur = (typeof ACTEURS)[number];
 
 /** Les messages au visiteur qu'une réservation prépare ; E4 les envoie (le rappel est préparé la veille). */
-export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis", "rappel", "demande_recue", "remerciement"] as const;
+export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis", "rappel", "demande_recue", "remerciement", "remboursement"] as const;
 export type TypeMessage = (typeof TYPES_MESSAGE)[number];
 
 export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
@@ -52,6 +54,7 @@ export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
   rappel: "Rappel de la veille",
   demande_recue: "Demande reçue",
   remerciement: "Merci, le lendemain",
+  remboursement: "Remboursement",
 };
 
 /** E3.7 — Motifs proposés (maquette). « À la demande du visiteur » rend l'annulation au visiteur. */

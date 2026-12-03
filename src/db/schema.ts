@@ -27,6 +27,7 @@ import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/
 import { ETATS_ENVOI, TYPES_ALERTE } from "@/domaine/notifications/choix";
 import { ROLES } from "@/domaine/connexion/choix";
 import { CANAUX_DEMANDE, CATEGORIES, ETATS_DEMANDE } from "@/domaine/demandes/choix";
+import { ETATS_PAIEMENT, FOURNISSEURS_PAIEMENT, MODES_PAIEMENT, MOYENS_PAIEMENT, SENS_PAIEMENT } from "@/domaine/paiement/choix";
 
 export const langue = pgEnum("langue", LANGUES);
 export const typeOffre = pgEnum("type_offre", TYPES_OFFRE);
@@ -45,6 +46,11 @@ export const roleMembre = pgEnum("role_membre", ROLES);
 export const etatDemande = pgEnum("etat_demande", ETATS_DEMANDE);
 export const canalDemande = pgEnum("canal_demande", CANAUX_DEMANDE);
 export const categorieDemande = pgEnum("categorie_demande", CATEGORIES);
+export const modePaiement = pgEnum("mode_paiement", MODES_PAIEMENT);
+export const moyenPaiement = pgEnum("moyen_paiement", MOYENS_PAIEMENT);
+export const sensPaiement = pgEnum("sens_paiement", SENS_PAIEMENT);
+export const etatPaiement = pgEnum("etat_paiement", ETATS_PAIEMENT);
+export const fournisseurPaiement = pgEnum("fournisseur_paiement", FOURNISSEURS_PAIEMENT);
 
 const horodatage = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -104,6 +110,8 @@ export const caves = pgTable("caves", {
   assistantAutomatique: boolean().notNull().default(false),
   /** E7.4 — Le lien où les visiteurs laissent un avis (Google). Vide : pas d'invitation. */
   lienAvisGoogle: text().notNull().default(""),
+  /** E8.6 — Le compte Stripe de la cave (« acct_… »), relié à EnCave. Vide : paiements simulés (mode essai, D-079). */
+  paiementCompte: text(),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
 
@@ -129,6 +137,10 @@ export const offres = pgTable(
     confirmation: confirmation().notNull(),
     delaiMinHeures: integer().notNull(),
     annulationGratuiteHeures: integer().notNull(),
+    /** E8.1 — Sans paiement, sur place, acompte ou complet en ligne. Sur place par défaut (D-066). */
+    modePaiement: modePaiement().notNull().default("sur_place"),
+    /** E8.1 — La part payée en ligne quand le mode est « acompte ». */
+    acomptePourcent: integer(),
     lieu: text().notNull().default(""),
     infosPratiques: text().notNull().default(""),
     /** E1.8 — Ce que la cave a dicté, quand l'offre vient d'un message vocal (transcription). */
@@ -613,4 +625,33 @@ export const demandesIgnorees = pgTable(
     nombre: integer().notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.caveId, t.semaine] })],
+);
+
+/**
+ * E8 — Les mouvements d'argent d'une réservation : encaissements et remboursements.
+ * EnCave ne détient jamais l'argent : ce sont les traces de ce que le prestataire a fait sur le compte de la cave.
+ */
+export const paiements = pgTable(
+  "paiements",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    reservationId: uuid()
+      .notNull()
+      .references(() => reservations.id, { onDelete: "restrict" }),
+    sens: sensPaiement().notNull(),
+    etat: etatPaiement().notNull(),
+    montantCentimes: integer().notNull(),
+    moyen: moyenPaiement(),
+    fournisseur: fournisseurPaiement().notNull(),
+    /** La référence chez le prestataire (session, remboursement). */
+    reference: text().notNull().default(""),
+    /** Pourquoi : « annulation par la cave », « geste commercial »… */
+    motif: text().notNull().default(""),
+    creeLe: horodatage(),
+    regleLe: timestamp({ withTimezone: true }),
+  },
+  (t) => [index("paiements_reservation_idx").on(t.reservationId), index("paiements_cave_regle_idx").on(t.caveId, t.regleLe), check("paiements_montant", sql`${t.montantCentimes} > 0`)],
 );

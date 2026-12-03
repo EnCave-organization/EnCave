@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { aPayerEnLigne, etatEncaissement, libelleMois, moisVoisin, payeNet, releveCsv, remboursementPermis, remboursementPrevu, totauxReleve, type LigneReleve } from "./regles";
+
+describe("E8 — règles du paiement", () => {
+  it("E8.1 : complet = tout, acompte arrondi au franc supérieur, sur place ou sans paiement = rien en ligne", () => {
+    expect(aPayerEnLigne("complet", 15000, null)).toBe(15000);
+    expect(aPayerEnLigne("acompte", 15050, 30)).toBe(4600);
+    expect(aPayerEnLigne("acompte", 15000, null)).toBe(4500);
+    expect(aPayerEnLigne("sur_place", 15000, null)).toBe(0);
+    expect(aPayerEnLigne("complet", null, null)).toBe(0);
+    expect(aPayerEnLigne("complet", 0, null)).toBe(0);
+  });
+
+  it("E8.3 : la cave rembourse toujours tout ; le visiteur, dans le délai seulement", () => {
+    expect(remboursementPrevu({ paye: 5000, par: "cave", heuresAvant: 1, annulationGratuiteHeures: 24 })).toBe(5000);
+    expect(remboursementPrevu({ paye: 5000, par: "visiteur", heuresAvant: 48, annulationGratuiteHeures: 24 })).toBe(5000);
+    expect(remboursementPrevu({ paye: 5000, par: "visiteur", heuresAvant: 10, annulationGratuiteHeures: 24 })).toBe(0);
+    expect(remboursementPrevu({ paye: 0, par: "cave", heuresAvant: 10, annulationGratuiteHeures: 24 })).toBe(0);
+  });
+
+  it("E8.4 : un remboursement manuel jamais plus que ce qui reste payé", () => {
+    const paye = payeNet([
+      { sens: "encaissement", etat: "reussi", montantCentimes: 10000 },
+      { sens: "remboursement", etat: "reussi", montantCentimes: 2500 },
+      { sens: "encaissement", etat: "echoue", montantCentimes: 10000 },
+    ]);
+    expect(paye).toBe(7500);
+    expect(remboursementPermis(7500, paye)).toBe(true);
+    expect(remboursementPermis(7501, paye)).toBe(false);
+    expect(remboursementPermis(0, paye)).toBe(false);
+  });
+
+  it("ce que la fiche dit de l'argent", () => {
+    expect(etatEncaissement({ mode: "acompte", montantCentimes: 15000, paye: 4500, annulee: false, aPayer: false }).libelle).toBe("Acompte payé, solde de 105 CHF sur place");
+    expect(etatEncaissement({ mode: "complet", montantCentimes: 15000, paye: 15000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne");
+    expect(etatEncaissement({ mode: "sur_place", montantCentimes: 5000, paye: 0, annulee: false, aPayer: false }).libelle).toBe("À encaisser sur place : 50 CHF");
+  });
+
+  it("E8.5 : le relevé tombe juste au centime et s'ouvre dans Excel", () => {
+    const l = (sens: LigneReleve["sens"], c: number): LigneReleve => ({ le: new Date("2026-12-05T10:00:00Z"), sens, montantCentimes: c, moyen: "twint", numero: 1001, nom: "Müller; Anna", offre: "Dégustation", reference: "sim_1" });
+    const lignes = [l("encaissement", 4550), l("encaissement", 10000), l("remboursement", 4550)];
+    expect(totauxReleve(lignes)).toEqual({ encaisse: 14550, rembourse: 4550, net: 10000 });
+    const csv = releveCsv(lignes);
+    expect(csv.split("\r\n")[1]).toBe('05.12.2026;Encaissement;45.50;TWINT;1001;"Müller; Anna";Dégustation;sim_1');
+    expect(csv).toContain(";Net;100.00;");
+    expect(csv.split("\r\n")[3]).toContain(";-45.50;");
+  });
+});
+
+describe("mois du relevé", () => {
+  it("passe d'une année à l'autre", () => {
+    expect(moisVoisin("2026-12", 1)).toBe("2027-01");
+    expect(moisVoisin("2027-01", -1)).toBe("2026-12");
+    expect(libelleMois("2026-12")).toBe("décembre 2026");
+  });
+});
