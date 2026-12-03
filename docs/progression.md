@@ -85,7 +85,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - Perf : liste des offres, médiane 116 ms en local (budget 300 ms).
 
 ### 03.12.2026 — Agent « vigneron novice »
-- Demande de Sam : un second agent testeur, un vigneron novice qui veut des choses simples, rapides et des vues claires au téléphone. Créé : `.claude/agents/vigneron-novice.md` (D-069). Campagne E1 à E4 à suivre dans `docs/tests-metier/`.
+- Demande de Sam : un second agent testeur, un vigneron novice qui veut des choses simples, rapides et des vues claires au téléphone. Créé : `.claude/agents/vigneron-novice.md` (D-069). Campagne E1 à E4 sur l'app en ligne, au téléphone (390 px tactile, réseau lent), 18 parcours, aucun envoi réel. Rapport : `docs/tests-metier/2026-12-03-campagne-vigneron-e1-e4.md`. Les correctifs de la PR #57 sont arrivés pendant la campagne : contre-vérifiés, ils tiennent. Restent surtout : un client à la porte qu'on ne peut pas noter, rien à copier pour un client sans e-mail, glisser une réservation à refaire à la main, le nom d'un client reconnu écarté sans le dire, des mots trop techniques.
 
 ### 03.12.2026 — Agent « secrétaire de cave » et première campagne métier
 - Demande de Sam : un agent spécialiste de l'administratif d'une cave pour pousser l'app côté métier. Créé : `.claude/agents/secretaire-cave.md` (PR #54, D-067).
