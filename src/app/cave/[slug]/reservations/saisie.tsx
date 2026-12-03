@@ -13,7 +13,7 @@ import { Loader } from "@/composants/loader";
 import { libelleJourRelatif } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
-import { CANAUX_SAISIE, heureRetenue, LIBELLES_CANAL, montantReservation, placesInsuffisantes, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { CANAUX_SAISIE, heureRetenue, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
 import type { DonneesSaisie } from "./saisie-donnees";
 
@@ -45,7 +45,7 @@ function Compteur({ nom, libelle, valeur, min, onChange }: { nom: string; libell
           value={frappe ?? String(valeur)}
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
-            const chiffres = e.target.value.replace(/\D/g, "");
+            const chiffres = e.target.value.replace(/\D/g, "").slice(0, String(PERSONNES_MAX).length);
             setFrappe(chiffres);
             if (chiffres && Number(chiffres) >= min) onChange(Number(chiffres));
           }}

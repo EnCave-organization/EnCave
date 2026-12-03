@@ -16,6 +16,7 @@ export const MESSAGES_RESERVATION = {
   nom: "Indique au moins le nom du visiteur.",
   adultes: "Il faut au moins un adulte.",
   enfants: "Le nombre d'enfants ne peut pas être négatif.",
+  trop: "Plus de 999 personnes : vérifie le nombre.",
   langue: "Choisis la langue du visiteur.",
   canal: "Choisis par où la réservation est venue.",
   offre: "Cette offre ne se réserve pas : publie-la d'abord.",
@@ -143,10 +144,14 @@ export function etatDemande(tenueJusquAu: Date, maintenant: Date): { depasse: bo
 }
 
 /** E3.1 — La saisie minimale. `null` = acceptée. */
+/** Garde-fou contre une faute de frappe (un chiffre de trop), bien au-delà du plus grand groupe d'une cave. */
+export const PERSONNES_MAX = 999;
+
 export function verifierSaisie(s: { nom: string; adultes: number; enfants: number; langue: string; canal: string }): string | null {
   if (!s.nom.trim()) return MESSAGES_RESERVATION.nom;
   if (!Number.isInteger(s.adultes) || s.adultes < 1) return MESSAGES_RESERVATION.adultes;
   if (!Number.isInteger(s.enfants) || s.enfants < 0) return MESSAGES_RESERVATION.enfants;
+  if (s.adultes + s.enfants > PERSONNES_MAX) return MESSAGES_RESERVATION.trop;
   if (!(LANGUES as readonly string[]).includes(s.langue)) return MESSAGES_RESERVATION.langue;
   if (!(CANAUX as readonly string[]).includes(s.canal)) return MESSAGES_RESERVATION.canal;
   return null;

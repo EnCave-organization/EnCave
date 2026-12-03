@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { LIBELLES_LANGUE, type Langue } from "./choix";
+import { LIEU_MAX } from "./saisie";
 
 /** Le lieu de rendez-vous voyage avec le reste : « Au caveau » devient « Im Weinkeller », l'adresse ne bouge pas. */
 export type TexteATraduire = { titre: string; description: string; lieu: string };
@@ -29,7 +30,7 @@ export const REGLAGES_TRADUCTION = {
 } as const;
 
 /** Les mêmes limites que la saisie d'une offre (`saisie.ts`). */
-const LONGUEURS = { titre: 120, description: 2000, lieu: 300 } as const;
+const LONGUEURS = { titre: 120, description: 2000, lieu: LIEU_MAX } as const;
 
 const PRECISIONS: Partial<Record<Langue, string>> = {
   de: "Écris en allemand standard de Suisse : « ss » à la place de « ß ». Vouvoie le visiteur (Sie).",
