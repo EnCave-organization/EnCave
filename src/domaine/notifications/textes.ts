@@ -1,0 +1,242 @@
+/**
+ * Les textes des messages au visiteur, en français, allemand et anglais (E4.1, E4.6).
+ * Les modèles de départ reprennent la maquette validée (`docs/maquettes/app/e-messages.js`) ;
+ * chaque cave peut les réécrire (table `modeles_messages`). Règle E4 : un visiteur
+ * germanophone ne lit aucun mot de français, donc chaque libellé existe dans les trois langues.
+ */
+import type { Langue, TypeOffre } from "@/domaine/offres/choix";
+import type { TypeMessage } from "@/domaine/reservations/choix";
+
+export type Modele = { sujet: string; texte: string };
+
+/** E4.6 — Ce que la cave peut réécrire : un sujet et un paragraphe par message et par langue. */
+export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
+  confirmation: {
+    fr: { sujet: "Votre réservation est confirmée", texte: "Nous nous réjouissons de vous accueillir. Voici le détail de votre visite." },
+    de: { sujet: "Ihre Buchung ist bestätigt", texte: "Wir freuen uns auf Ihren Besuch. Hier sind die Einzelheiten." },
+    en: { sujet: "Your booking is confirmed", texte: "We look forward to welcoming you. Here are the details of your visit." },
+  },
+  modification: {
+    fr: { sujet: "Votre réservation a changé", texte: "Votre réservation a été modifiée. Voici le nouveau détail de votre visite." },
+    de: { sujet: "Ihre Buchung wurde geändert", texte: "Ihre Buchung wurde angepasst. Hier sind die neuen Einzelheiten Ihres Besuchs." },
+    en: { sujet: "Your booking has changed", texte: "Your booking has been updated. Here are the new details of your visit." },
+  },
+  annulation: {
+    fr: { sujet: "Votre réservation est annulée", texte: "Votre réservation ci-dessous est annulée." },
+    de: { sujet: "Ihre Buchung wurde storniert", texte: "Die untenstehende Buchung wurde storniert." },
+    en: { sujet: "Your booking is cancelled", texte: "The booking below has been cancelled." },
+  },
+  devis: {
+    fr: { sujet: "Notre proposition pour votre demande", texte: "Merci pour votre demande. Voici le prix que nous vous proposons. Il suffit de l'accepter avec le bouton ci-dessous." },
+    de: { sujet: "Unser Angebot für Ihre Anfrage", texte: "Vielen Dank für Ihre Anfrage. Hier ist unser Preisvorschlag. Sie können ihn mit der Schaltfläche unten annehmen." },
+    en: { sujet: "Our proposal for your request", texte: "Thank you for your request. Here is the price we propose. You can accept it with the button below." },
+  },
+  rappel: {
+    fr: { sujet: "C'est demain : votre visite au caveau", texte: "Petit rappel pour demain. Si vous avez un empêchement, prévenez-nous avec le lien ci-dessous." },
+    de: { sujet: "Morgen ist es so weit: Ihr Besuch im Weinkeller", texte: "Eine kurze Erinnerung für morgen. Falls Sie verhindert sind, nutzen Sie bitte den Link unten." },
+    en: { sujet: "Tomorrow: your visit to the cellar", texte: "A quick reminder for tomorrow. If you cannot make it, please let us know with the link below." },
+  },
+};
+
+/** Les libellés fixes autour du texte de la cave. */
+export const LIBELLES: Record<
+  Langue,
+  {
+    bonjour: string;
+    offre: string;
+    date: string;
+    personnes: (n: number) => string;
+    qui: string;
+    lieu: string;
+    montant: string;
+    prixPropose: (parPersonne: string, total: string) => string;
+    numero: string;
+    gratuit: string;
+    surPlace: (montant: string) => string;
+    agenda: string;
+    gerer: string;
+    accepter: string;
+    motif: string;
+    aBientot: string;
+    pied: (cave: string) => string;
+    heure: (h: string) => string;
+  }
+> = {
+  fr: {
+    bonjour: "Bonjour",
+    offre: "Offre",
+    date: "Date",
+    personnes: (n) => `${n} ${n > 1 ? "personnes" : "personne"}`,
+    qui: "Personnes",
+    lieu: "Lieu",
+    montant: "Montant",
+    prixPropose: (p, t) => `${p} par personne, ${t} en tout`,
+    numero: "Numéro",
+    gratuit: "Gratuit",
+    surPlace: (m) => `${m}, à régler sur place`,
+    agenda: "Ajouter à mon agenda",
+    gerer: "Modifier ou annuler",
+    accepter: "Accepter le prix",
+    motif: "Motif",
+    aBientot: "À bientôt au caveau,",
+    pied: (c) => `Vous recevez ce message parce que vous avez réservé à ${c}. Aucune publicité ne vous sera envoyée sans votre accord.`,
+    heure: (h) => h,
+  },
+  de: {
+    bonjour: "Guten Tag",
+    offre: "Angebot",
+    date: "Datum",
+    personnes: (n) => `${n} ${n > 1 ? "Personen" : "Person"}`,
+    qui: "Personen",
+    lieu: "Ort",
+    montant: "Betrag",
+    prixPropose: (p, t) => `${p} pro Person, ${t} insgesamt`,
+    numero: "Nummer",
+    gratuit: "Kostenlos",
+    surPlace: (m) => `${m}, vor Ort zu bezahlen`,
+    agenda: "In meinen Kalender eintragen",
+    gerer: "Ändern oder stornieren",
+    accepter: "Preis annehmen",
+    motif: "Grund",
+    aBientot: "Bis bald im Weinkeller,",
+    pied: (c) => `Sie erhalten diese Nachricht, weil Sie bei ${c} gebucht haben. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
+    heure: (h) => `${h} Uhr`,
+  },
+  en: {
+    bonjour: "Hello",
+    offre: "Experience",
+    date: "Date",
+    personnes: (n) => `${n} ${n > 1 ? "guests" : "guest"}`,
+    qui: "Guests",
+    lieu: "Where",
+    montant: "Amount",
+    prixPropose: (p, t) => `${p} per person, ${t} in total`,
+    numero: "Reference",
+    gratuit: "Free",
+    surPlace: (m) => `${m}, to be paid at the cellar`,
+    agenda: "Add to my calendar",
+    gerer: "Change or cancel",
+    accepter: "Accept the price",
+    motif: "Reason",
+    aBientot: "See you soon at the cellar,",
+    pied: (c) => `You are receiving this message because you booked at ${c}. No advertising will be sent without your consent.`,
+    heure: (h) => h,
+  },
+};
+
+/** Quand une offre n'a pas de titre relu dans la langue du visiteur : le nom de son type, jamais le titre français. */
+export const TYPE_OFFRE_PAR_LANGUE: Record<Langue, Record<TypeOffre, string>> = {
+  fr: { degustation: "Dégustation", visite: "Visite", evenement: "Événement", groupe: "Visite de groupe", forfait: "Forfait" },
+  de: { degustation: "Degustation", visite: "Führung", evenement: "Anlass", groupe: "Gruppenbesuch", forfait: "Pauschalangebot" },
+  en: { degustation: "Tasting", visite: "Tour", evenement: "Event", groupe: "Group visit", forfait: "Package" },
+};
+
+/**
+ * Les motifs d'annulation proposés à la cave (E3.7), traduits. Un motif écrit à la main
+ * par la cave n'est montré qu'à un visiteur francophone (règle E4 sur la langue).
+ */
+export const MOTIFS_TRADUITS: Record<string, Record<Langue, string>> = {
+  "Météo": { fr: "Météo", de: "Wetter", en: "Weather" },
+  "Imprévu à la cave": { fr: "Imprévu à la cave", de: "Unvorhergesehenes im Weinkeller", en: "Unforeseen event at the cellar" },
+  "À la demande du visiteur": { fr: "À votre demande", de: "Auf Ihren Wunsch", en: "At your request" },
+  "Plus de place ce jour-là": { fr: "Plus de place ce jour-là", de: "An diesem Tag ist kein Platz mehr frei", en: "No places left that day" },
+  "Caveau fermé": { fr: "Caveau fermé", de: "Weinkeller geschlossen", en: "Cellar closed" },
+  "Demande hors de nos offres": { fr: "Demande hors de nos offres", de: "Anfrage ausserhalb unseres Angebots", en: "Request outside our offers" },
+};
+
+/** Les dates et les montants, écrits à la manière de chaque langue (Suisse). */
+export const LOCALES: Record<Langue, string> = { fr: "fr-CH", de: "de-CH", en: "en-GB" };
+
+/** E4.3 — La page du lien personnel, dans la langue du visiteur. */
+export const TEXTES_LIEN: Record<
+  Langue,
+  {
+    titre: string;
+    annuler: string;
+    confirmerAnnulation: string;
+    annulee: string;
+    annuleeOk: string;
+    tropTard: (tel: string) => string;
+    tropTardSansTel: string;
+    passee: string;
+    annulationGratuite: (heures: number) => string;
+    autresHeures: string;
+    heureChangee: string;
+    accepter: string;
+    accepte: string;
+    prixPropose: string;
+    attenteCave: string;
+    places: (n: number) => string;
+    agenda: string;
+    securite: string;
+    introuvable: string;
+    erreur: string;
+  }
+> = {
+  fr: {
+    titre: "Votre réservation",
+    annuler: "Annuler la réservation",
+    confirmerAnnulation: "Oui, annuler",
+    annulee: "Cette réservation est annulée.",
+    annuleeOk: "Annulée. La cave est prévenue et un message de confirmation vous est envoyé.",
+    tropTard: (t) => `Il est trop tard pour modifier ou annuler en ligne. Appelez la cave au ${t}.`,
+    tropTardSansTel: "Il est trop tard pour modifier ou annuler en ligne. Répondez au message reçu pour écrire à la cave.",
+    passee: "Cette visite est passée. Merci d'être venus.",
+    annulationGratuite: (h) => (h > 0 ? `Annulation gratuite jusqu'à ${h} heures avant la visite.` : "Annulation gratuite jusqu'au début de la visite."),
+    autresHeures: "Changer d'heure, le même jour",
+    heureChangee: "Nouvelle heure enregistrée. Un message de confirmation vous est envoyé.",
+    accepter: "Accepter le prix",
+    accepte: "Merci, votre réservation est confirmée.",
+    prixPropose: "Prix proposé par la cave",
+    attenteCave: "La cave étudie votre demande et vous répond bientôt.",
+    places: (n) => `${n} ${n > 1 ? "places" : "place"}`,
+    agenda: "Ajouter à mon agenda",
+    securite: "Lien personnel, sans compte ni mot de passe. Ne le transmettez pas.",
+    introuvable: "Ce lien ne correspond à aucune réservation.",
+    erreur: "Cette action n'est plus possible. Rechargez la page.",
+  },
+  de: {
+    titre: "Ihre Buchung",
+    annuler: "Buchung stornieren",
+    confirmerAnnulation: "Ja, stornieren",
+    annulee: "Diese Buchung wurde storniert.",
+    annuleeOk: "Storniert. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
+    tropTard: (t) => `Für eine Online-Änderung oder Stornierung ist es zu spät. Rufen Sie den Weinkeller an: ${t}.`,
+    tropTardSansTel: "Für eine Online-Änderung oder Stornierung ist es zu spät. Antworten Sie auf die erhaltene Nachricht, um dem Weinkeller zu schreiben.",
+    passee: "Dieser Besuch ist vorbei. Danke für Ihren Besuch.",
+    annulationGratuite: (h) => (h > 0 ? `Kostenlose Stornierung bis ${h} Stunden vor dem Besuch.` : "Kostenlose Stornierung bis zum Beginn des Besuchs."),
+    autresHeures: "Uhrzeit ändern, am selben Tag",
+    heureChangee: "Neue Uhrzeit gespeichert. Eine Bestätigung wird Ihnen gesendet.",
+    accepter: "Preis annehmen",
+    accepte: "Vielen Dank, Ihre Buchung ist bestätigt.",
+    prixPropose: "Preisvorschlag des Weinkellers",
+    attenteCave: "Der Weinkeller prüft Ihre Anfrage und antwortet Ihnen bald.",
+    places: (n) => `${n} ${n > 1 ? "Plätze" : "Platz"}`,
+    agenda: "In meinen Kalender eintragen",
+    securite: "Persönlicher Link, ohne Konto und ohne Passwort. Bitte nicht weitergeben.",
+    introuvable: "Dieser Link gehört zu keiner Buchung.",
+    erreur: "Diese Aktion ist nicht mehr möglich. Laden Sie die Seite neu.",
+  },
+  en: {
+    titre: "Your booking",
+    annuler: "Cancel the booking",
+    confirmerAnnulation: "Yes, cancel",
+    annulee: "This booking is cancelled.",
+    annuleeOk: "Cancelled. The cellar has been told and a confirmation is on its way to you.",
+    tropTard: (t) => `It is too late to change or cancel online. Please call the cellar on ${t}.`,
+    tropTardSansTel: "It is too late to change or cancel online. Reply to the message you received to write to the cellar.",
+    passee: "This visit is over. Thank you for coming.",
+    annulationGratuite: (h) => (h > 0 ? `Free cancellation up to ${h} hours before the visit.` : "Free cancellation until the visit starts."),
+    autresHeures: "Change the time, same day",
+    heureChangee: "New time saved. A confirmation is on its way to you.",
+    accepter: "Accept the price",
+    accepte: "Thank you, your booking is confirmed.",
+    prixPropose: "Price proposed by the cellar",
+    attenteCave: "The cellar is looking at your request and will reply soon.",
+    places: (n) => `${n} ${n > 1 ? "places" : "place"}`,
+    agenda: "Add to my calendar",
+    securite: "Personal link, no account or password. Please do not share it.",
+    introuvable: "This link does not match any booking.",
+    erreur: "This action is no longer possible. Please reload the page.",
+  },
+};

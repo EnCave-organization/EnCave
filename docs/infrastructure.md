@@ -78,4 +78,5 @@ Les fils de Claude ne peuvent pas changer les réglages du repo : c'est Sam qui 
 |---|---|---|
 | Clé OpenRouter `encave`, avec une limite de dépense (5 $ par exemple) | Traduction et rédaction des offres (E1.7), dictée (E1.8) | Vercel, variable `OPENROUTER_API_KEY` |
 | Domaine `encave.ch` | Adresse de l'application et e-mails `reservations@encave.ch` | À Sam (confirmé le 2.12.2026), à brancher plus tard |
-| Compte Brevo | E-mails aux visiteurs (E4) | Vercel, variable à nommer le moment venu |
+| Compte Brevo (gratuit, 300 e-mails par jour) | E-mails aux visiteurs et alertes à la cave (E4, D-064) | Vercel : `BREVO_API_KEY` (sensitive), `EMAILS_EXPEDITEUR` (adresse d'envoi vérifiée chez Brevo), puis `EMAILS_MODE=test` et `EMAILS_ADRESSES_TEST` (adresses de Sam). `EMAILS_MODE=reel` seulement sur décision de Sam |
+| Secret de la tâche du soir | Rappels, résumé du soir, reprise des envois (Vercel Cron, `vercel.json`) | Vercel : `CRON_SECRET` (au hasard, 32 caractères ou plus). Sans lui, la tâche refuse de tourner |

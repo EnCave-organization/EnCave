@@ -9,6 +9,7 @@ import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, etatDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, type OptionReservee } from "@/domaine/reservations/regles";
+import { configEnvoi, LIBELLES_ETAT_ENVOI, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
 import { caveOu404 } from "../../donnees";
 import { accepter, chiffrer, confirmer, presence } from "../actions";
 import { ErreurReservation, Montant, Statut } from "../ui";
@@ -268,18 +269,24 @@ export default async function PageReservation({ params, searchParams }: PageProp
               <p className="muted">Pas d&apos;e-mail ni de téléphone : aucun message ne peut partir.</p>
             ) : r.messages.length ? (
               <div>
-                {r.messages.map((m, i) => (
-                  <div key={i} className="line">
+                {r.messages.map((m) => (
+                  <div key={m.id} className="line">
                     <span className="t">
                       <b>{LIBELLES_MESSAGE[m.type]}</b>
                       <span>
-                        {m.envoyeLe ? `Envoyé le ${fmtHeure.format(m.envoyeLe)}` : `Prêt à partir, en ${LIBELLES_LANGUE[r.langue].toLowerCase()}`}
+                        {m.envoyeLe ? `Envoyé le ${fmtHeure.format(m.envoyeLe)}` : (m.erreur ?? LIBELLES_ETAT_ENVOI[m.etat])} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
                       </span>
                     </span>
+                    <Lien className="lnk" href={`/cave/${slug}/reservations/${r.id}/messages/${m.id}`}>
+                      Voir
+                    </Lien>
                   </div>
                 ))}
                 <p className="quiet" style={{ marginTop: 12 }}>
-                  L&apos;envoi des e-mails arrive avec les notifications : d&apos;ici là, rien ne part.
+                  {LIBELLES_MODE_ENVOI[configEnvoi(process.env).mode]}{" "}
+                  <a className="lnk" href={`/v/${slug}/${r.jeton}`} target="_blank" rel="noreferrer">
+                    Page du visiteur
+                  </a>
                 </p>
               </div>
             ) : (

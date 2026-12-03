@@ -22,7 +22,8 @@ maj: 2026-12-03
 - **Modèles IA revus le 3.12.2026 (D-059) :** traduction et remplissage d'une offre dictée passent de Claude Sonnet 5.5 à Claude Haiku 5.5 (environ 20 fois moins cher), choix de Sam. Transcription inchangée (Voxtral Mini Transcribe 3). Chaque modèle se change par une variable dans Vercel, sans code.
 - **E2 « Calendrier et disponibilités » en code depuis le 3.12.2026 (D-060, PR #47) :** chaque offre a ses créneaux réguliers, ses dates ou le mode « sur demande » ; fermetures de la cave ; offres incompatibles ; onglet Agenda (jour, semaine, mois) où l'on bloque un créneau d'un toucher. Les créneaux se calculent à la volée, en heure suisse. Outlook et Google Agenda (E2.6) reportés après E3 (D-061). Plan : `docs/produit/plans/e2-calendrier.md`.
 - **E3 « Réservations » en code depuis le 3.12.2026 (D-063) :** saisie par la cave en moins de 30 s, places prises dans l'agenda, statuts, fiche de la réservation et du visiteur, modifier, annuler avec un motif, demandes de groupe à chiffrer, liste avec recherche et filtres, glisser une réservation vers un autre créneau. Les messages au visiteur sont préparés mais **rien ne part** avant E4 et ton accord. Plan : `docs/produit/plans/e3-reservations.md`.
-- **Prochaine étape :** E4 « Notifications » (envoi des messages préparés par E3, via Brevo), puis E2.6 Outlook et Google Agenda par iCal (D-061).
+- **E4 « Notifications » en code depuis le 3.12.2026 (D-064) :** confirmation, modification, annulation, prix et rappel de la veille au visiteur, dans sa langue, avec fichier d'agenda et lien personnel (annuler, changer d'heure, accepter un prix) ; alertes et résumé du soir pour la cave ; modèles réécrits par la cave (Réglages, Messages). **Garde-fou :** l'application est en mode essai, rien ne part ; chaque message est visible dans la fiche de la réservation. Plan : `docs/produit/plans/e4-notifications.md`.
+- **Prochaine étape :** la livraison 1 est complète en code. À faire : la connexion (Better Auth) avant la première vraie cave, puis E2.6 Outlook et Google Agenda par iCal (D-061).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
@@ -37,7 +38,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E1 étape E : dictée d'une offre par message vocal (E1.8, D-053). E1 est complet ; à essayer en vrai avec une cave.
   - [x] E2 Calendrier (PR #47, D-060). Reste E2.6 Outlook/Google, après E3 (D-061).
   - [x] E3 Réservations (D-063).
-  - [ ] E4 Notifications : envoyer les messages préparés par E3 (aucun envoi réel sans accord de Sam).
+  - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
@@ -50,6 +51,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [x] **Projet Vercel `encave` créé** le 2.12.2026, relié au repo : https://encave-ashen.vercel.app. Connecteur Vercel de Claude reconnecté par Sam : il voit le projet.
 - [x] **Repo transféré** dans l'organisation `EnCave-organization` le 2.12.2026 (D-047) : app Claude installée, Vercel relié.
 - [x] **Relecture Claude sur GitHub réveillée** (D-039) : secret `CLAUDE_CODE_OAUTH_TOKEN` ajouté par Sam le 2.12.2026.
+- [ ] **Brevo, quand tu veux tester les e-mails** : ouvrir un compte gratuit, puis me donner le feu vert ; je pose les réglages en mode test (envois vers tes adresses seulement). Le passage aux vrais visiteurs reste ta décision. Détail dans `docs/infrastructure.md`.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
 ## À trancher par Sam
@@ -76,6 +78,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — E4 Notifications
+- Demande de Sam : « tu peux lancer E4 ? ». Tout E4 (E4.1 à E4.6) en code, WhatsApp excepté (compte Meta) (D-064).
+- Garde-fou dans le code : mode essai par défaut, mode test limité à une liste d'adresses, mode réel sur décision de Sam. Envoi juste après l'action (`after`), tâche du soir par Vercel Cron.
+- Appris : avec Next.js 16, une page qui lit la base hors de `/cave` a besoin d'un `Suspense` dans son layout, sinon le build échoue au pré-rendu.
+
 ### 03.12.2026 — E3 Réservations
 - Demande de Sam : « On part sur E3 ». Tout E3 (E3.1 à E3.9) en code, avec les reports d'E2 : places prises dans l'agenda, glisser une réservation en prévenant le visiteur, re-mesure de la liste des offres (D-063).
 - Messages au visiteur mis en attente, jamais envoyés. Surbooking empêché par un verrou ; forcer reste possible. Perf : 219 à 235 ms avec 1 700 réservations (budget 300 ms).
@@ -96,13 +103,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - Loader demandé par Sam : le nom « EnCave » qui s'écrit, composant `Loader` du design system, visible dans la maquette à l'ouverture, dans l'assistant et sur la page « Tous les écrans ».
 - À faire côté code : brancher ce loader sur le lien touché (`useLinkStatus`, D-056). Pas de `loading.tsx` : il ralentit chaque changement de page.
 
-### 02.12.2026 — E1 « Catalogue d'offres » (thread « Développer le catalogue d'offres »)
-- Règle de Sam appliquée partout : aucune valeur en dur. Tout vient de la base (cave, réglages de départ) ou d'une règle métier nommée dans `src/domaine/` ; les exemples passent par le seed (D-049).
-- PR #35 : tables Drizzle, migrations au build, cloisonnement par cave forcé par un rôle `encave_app` (testé : une cave ne voit ni ne touche jamais les offres d'une autre).
-- PR #36 : écrans repris de la maquette et du design system (D-050) ; parcours Playwright à 390 px. Démo en ligne (cave des Trois Murets, `ENCAVE_DEMO=oui` dans Vercel).
-- PR #37 : l'IA propose l'allemand et l'anglais via OpenRouter, la cave relit avant publication (D-051).
-- Appris : avec le rendu en continu de Next.js 16, une page introuvable répond en 200 ; Next garde la page précédente cachée dans le DOM, les tests ciblent donc les éléments visibles.
-
+- 02.12.2026 — E1 « Catalogue d'offres » en code (PR #35 à #37) : tables cloisonnées, écrans, traduction par l'IA relue par la cave (D-049 à D-051).
 - 02.12.2026 — Maquette cliquable de E1 à E8 (D-048), testée à 1280 et 390 px.
 - 02.12.2026 — Repo transféré vers `EnCave-organization/EnCave` (D-047), PR #32 mergée.
 - 02.12.2026 — Socle du code : Next.js 16, Vitest, Playwright, CI, `vercel.json`, projet Vercel créé par Sam, base Neon à Francfort (D-045, D-046).

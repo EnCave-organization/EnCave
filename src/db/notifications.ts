@@ -1,0 +1,483 @@
+/**
+ * E4 — Préparer et envoyer les messages : au visiteur (confirmation, modification, annulation, prix, rappel)
+ * et à la cave (alertes, résumé du soir).
+ *
+ * Garde-fou (D-064) : chaque message passe par `decisionEnvoi`. En mode essai (par défaut), il est rendu,
+ * gardé et visible dans EnCave, et rien ne part. L'appel au service d'e-mail se fait hors transaction (D-057).
+ */
+import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import type { Cave } from "./offres";
+import { caves, messagesCave, messagesVisiteur, modelesMessages, offreTextes, offres, reservations, visiteurs } from "./schema";
+import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
+import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { fichierAgenda } from "@/domaine/notifications/ics";
+import {
+  configEnvoi,
+  decisionEnvoi,
+  rappelDu,
+  rendreAlerte,
+  rendreMessageVisiteur,
+  rendreResume,
+  REPRISE_EN_COURS_MINUTES,
+  TENTATIVES_MAX,
+  type ConfigEnvoi,
+  type EtatEnvoi,
+  type MessageRendu,
+  type TypeAlerte,
+} from "@/domaine/notifications/regles";
+import { MODELES_DEPART, type Modele } from "@/domaine/notifications/textes";
+import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
+import { STATUTS_ANNULES, type TypeMessage } from "@/domaine/reservations/regles";
+
+/** L'adresse publique de l'application, pour les liens des messages. */
+export function adresseApp(env: Record<string, string | undefined> = process.env): string {
+  const voulue = env.ENCAVE_ADRESSE?.trim() || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+  return voulue.replace(/\/+$/, "");
+}
+
+/** E4.3 — Le lien personnel d'une réservation. */
+export const lienPersonnel = (adresse: string, slug: string, jeton: string) => `${adresse}/v/${slug}/${jeton}`;
+
+export type Envoyeur = (e: Email) => Promise<{ id: string | null }>;
+
+export type OptionsEnvoi = {
+  maintenant: Date;
+  config?: ConfigEnvoi;
+  adresse?: string;
+  /** Pour les tests : remplace l'appel à Brevo. */
+  envoyer?: Envoyeur;
+};
+
+/* ---------- Préparer ---------- */
+
+/** E4.4 — Une alerte à la cave, si elle l'a demandée. Appelée dans la transaction de l'action. */
+export async function alerterCave(tx: Transaction, caveId: string, reservationId: string, type: Exclude<TypeAlerte, "resume">, details: object = {}) {
+  const [c] = await tx.select({ alertes: caves.alertes }).from(caves).where(eq(caves.id, caveId));
+  if (!c?.alertes.includes(type)) return;
+  await tx.insert(messagesCave).values({ caveId, type, reservationId, details });
+}
+
+/**
+ * La tâche du soir pour une cave (E4.2, E4.5, règle E3) : rappels de demain, résumé de demain,
+ * demandes restées sans réponse. Ne prépare jamais deux fois la même chose.
+ */
+export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ rappels: number; resume: boolean; demandes: number }> {
+  const demain = ajouterJours(dateLocale(maintenant), 1);
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const candidates = await tx
+        .select({ id: reservations.id, statut: reservations.statut, date: reservations.date, heure: reservations.heure, creeeLe: reservations.creeeLe, langue: reservations.langue, email: visiteurs.email })
+        .from(reservations)
+        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+        .where(and(eq(reservations.date, demain), eq(reservations.statut, "confirmee")));
+      const dejaFaits = candidates.length
+        ? await tx
+            .select({ id: messagesVisiteur.reservationId })
+            .from(messagesVisiteur)
+            .where(and(inArray(messagesVisiteur.reservationId, candidates.map((c) => c.id)), eq(messagesVisiteur.type, "rappel"), sql`${messagesVisiteur.details}->>'date' = ${demain}`))
+        : [];
+      const rappels = candidates.filter((r) => r.email && rappelDu(r, demain) && !dejaFaits.some((d) => d.id === r.id));
+      if (rappels.length) {
+        await tx.insert(messagesVisiteur).values(rappels.map((r) => ({ caveId: cave.id, reservationId: r.id, type: "rappel" as const, langue: r.langue, details: { date: demain } })));
+      }
+
+      let resume = false;
+      if (cave.alertes.includes("resume")) {
+        const ajout = await tx.insert(messagesCave).values({ caveId: cave.id, type: "resume", jour: demain }).onConflictDoNothing().returning({ id: messagesCave.id });
+        resume = ajout.length > 0;
+      }
+
+      let demandes = 0;
+      if (cave.alertes.includes("demande")) {
+        const enRetard = await tx
+          .select({ id: reservations.id })
+          .from(reservations)
+          .where(and(eq(reservations.statut, "demandee"), lt(reservations.tenueJusquAu, maintenant)));
+        const deja = enRetard.length
+          ? await tx
+              .select({ id: messagesCave.reservationId })
+              .from(messagesCave)
+              .where(and(eq(messagesCave.type, "demande"), inArray(messagesCave.reservationId, enRetard.map((r) => r.id))))
+          : [];
+        const nouvelles = enRetard.filter((r) => !deja.some((d) => d.id === r.id));
+        if (nouvelles.length) await tx.insert(messagesCave).values(nouvelles.map((r) => ({ caveId: cave.id, type: "demande" as const, reservationId: r.id })));
+        demandes = nouvelles.length;
+      }
+      return { rappels: rappels.length, resume, demandes };
+    },
+    b,
+  );
+}
+
+/* ---------- Envoyer ---------- */
+
+type Pret = {
+  table: "visiteur" | "cave";
+  id: string;
+  destinataire: string | null;
+  nom: string;
+  rendu: MessageRendu;
+  pieces: { nom: string; contenu: string }[];
+  decision: ReturnType<typeof decisionEnvoi>;
+};
+
+/** Les messages à reprendre : jamais tentés, interrompus, ou en échec avec des tentatives restantes. */
+function aReprendre(t: typeof messagesVisiteur | typeof messagesCave, maintenant: Date) {
+  const interrompu = new Date(maintenant.getTime() - REPRISE_EN_COURS_MINUTES * 60_000);
+  return or(
+    eq(t.etat, "a_envoyer"),
+    and(eq(t.etat, "en_cours"), lt(t.tenteLe, interrompu)),
+    and(eq(t.etat, "echec"), lt(t.tentatives, TENTATIVES_MAX)),
+  );
+}
+
+const ETAT_DE: Record<Exclude<Pret["decision"], "envoyer">, EtatEnvoi> = { simuler: "simule", bloquer: "bloque", sans_adresse: "bloque" };
+const ERREUR_DE: Partial<Record<Pret["decision"], string>> = { sans_adresse: "Pas d'adresse e-mail.", bloquer: "Adresse hors de la liste de test." };
+
+/**
+ * Envoie tout ce qui attend pour une cave. Trois temps : réserver les messages et les rendre (une transaction),
+ * envoyer (hors transaction), noter le résultat (une transaction). Deux appels en même temps n'envoient jamais deux fois.
+ */
+export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Promise<Record<EtatEnvoi, number>> {
+  const config = o.config ?? configEnvoi(process.env);
+  const adresse = o.adresse ?? adresseApp();
+  const prets = await avecCave(
+    cave.id,
+    async (tx) => {
+      const mv = await tx
+        .update(messagesVisiteur)
+        .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
+        .where(aReprendre(messagesVisiteur, o.maintenant))
+        .returning();
+      const mc = await tx
+        .update(messagesCave)
+        .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesCave.tentatives} + 1` })
+        .where(aReprendre(messagesCave, o.maintenant))
+        .returning();
+      if (!mv.length && !mc.length) return [];
+      const rendus = [...(await rendreVisiteurs(tx, cave, mv, adresse, o.maintenant)), ...(await rendreCave(tx, cave, mc, adresse))].map((p) => ({
+        ...p,
+        decision: decisionEnvoi(config, p.destinataire),
+      }));
+      // Ce qui ne part pas est noté tout de suite ; ce qui part attend le résultat de l'envoi.
+      for (const p of rendus) {
+        const t = p.table === "visiteur" ? messagesVisiteur : messagesCave;
+        const fin = p.decision === "envoyer" ? {} : { etat: ETAT_DE[p.decision], erreur: ERREUR_DE[p.decision] ?? null };
+        await tx.update(t).set({ destinataire: p.destinataire, sujet: p.rendu.sujet, ...fin }).where(eq(t.id, p.id));
+      }
+      return rendus;
+    },
+    b,
+  );
+
+  const envoyer: Envoyeur = o.envoyer ?? ((e) => envoyerEmail(e, { cle: config.cle! }));
+  const resultats: { p: Pret; ok: boolean; erreur?: string }[] = [];
+  for (const p of prets.filter((x) => x.decision === "envoyer")) {
+    try {
+      await envoyer({
+        de: { nom: cave.nom, email: config.expediteur ?? "" },
+        a: { nom: p.nom, email: p.destinataire! },
+        repondreA: p.table === "visiteur" && cave.email ? { nom: cave.nom, email: cave.email } : null,
+        sujet: p.rendu.sujet,
+        html: p.rendu.html,
+        texte: p.rendu.texte,
+        pieces: p.pieces,
+      });
+      resultats.push({ p, ok: true });
+    } catch (e) {
+      resultats.push({ p, ok: false, erreur: e instanceof Error ? e.message : "Erreur inconnue." });
+    }
+  }
+  if (resultats.length) {
+    await avecCave(
+      cave.id,
+      async (tx) => {
+        for (const r of resultats) {
+          const t = r.p.table === "visiteur" ? messagesVisiteur : messagesCave;
+          await tx
+            .update(t)
+            .set(r.ok ? { etat: "envoye", envoyeLe: new Date(), erreur: null } : { etat: "echec", erreur: r.erreur })
+            .where(eq(t.id, r.p.id));
+        }
+      },
+      b,
+    );
+  }
+  const compte = { a_envoyer: 0, en_cours: 0, envoye: 0, simule: 0, bloque: 0, echec: 0 } as Record<EtatEnvoi, number>;
+  for (const p of prets) if (p.decision !== "envoyer") compte[ETAT_DE[p.decision]]++;
+  for (const r of resultats) compte[r.ok ? "envoye" : "echec"]++;
+  return compte;
+}
+
+/** Les titres relus des offres, par langue : un visiteur ne lit que des textes relus dans sa langue (E1.7, règle E4). */
+async function titresParLangue(tx: Transaction, offreIds: string[]) {
+  const t = offreIds.length ? await tx.select().from(offreTextes).where(inArray(offreTextes.offreId, offreIds)) : [];
+  return (offreId: string, langue: Langue) => t.find((x) => x.offreId === offreId && x.langue === langue && (x.etat === "relu" || langue === LANGUE_DE_SAISIE))?.titre ?? null;
+}
+
+async function modelesDeLaCave(tx: Transaction) {
+  const m = await tx.select().from(modelesMessages);
+  return (type: TypeMessage, langue: Langue): Modele => m.find((x) => x.type === type && x.langue === langue) ?? MODELES_DEPART[type][langue];
+}
+
+async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messagesVisiteur.$inferSelect)[], adresse: string, maintenant: Date): Promise<Omit<Pret, "decision">[]> {
+  if (!mv.length) return [];
+  const rs = await tx
+    .select({ r: reservations, v: visiteurs })
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .where(inArray(reservations.id, [...new Set(mv.map((m) => m.reservationId))]));
+  const os = await tx.select().from(offres).where(inArray(offres.id, [...new Set(rs.map((x) => x.r.offreId))]));
+  const titre = await titresParLangue(tx, os.map((x) => x.id));
+  const modele = await modelesDeLaCave(tx);
+  return mv.map((m) => {
+    const { r, v } = rs.find((x) => x.r.id === m.reservationId)!;
+    const o = os.find((x) => x.id === r.offreId)!;
+    const offreTitre = titre(o.id, m.langue);
+    const lien = lienPersonnel(adresse, cave.slug, r.jeton);
+    const rendu = rendreMessageVisiteur({
+      type: m.type,
+      langue: m.langue,
+      cave: { nom: cave.nom, telephone: cave.telephone, signature: cave.signature },
+      offreTitre,
+      typeOffre: o.type,
+      date: r.date,
+      heure: r.heure,
+      personnes: r.adultes + r.enfants,
+      lieu: o.lieu || cave.adresse,
+      modePrix: o.modePrix,
+      montantCentimes: r.montantCentimes,
+      numero: r.numero,
+      nom: v.nom,
+      lien,
+      details: m.details as Record<string, unknown>,
+      modele: modele(m.type, m.langue),
+    });
+    const avecAgenda = m.type === "confirmation" || m.type === "modification" || m.type === "rappel";
+    const debut = instantDepuis(r.date, r.heure);
+    const pieces =
+      avecAgenda && debut
+        ? [
+            {
+              nom: `${cave.slug}-${r.numero}.ics`,
+              contenu: fichierAgenda({
+                uid: `reservation-${r.numero}@encave`,
+                debut,
+                dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
+                titre: `${offreTitre ?? rendu.sujet} · ${cave.nom}`,
+                lieu: o.lieu || cave.adresse,
+                description: lien,
+                maintenant,
+              }),
+            },
+          ]
+        : [];
+    return { table: "visiteur" as const, id: m.id, destinataire: v.email, nom: v.nom, rendu, pieces };
+  });
+}
+
+async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.$inferSelect)[], adresse: string): Promise<Omit<Pret, "decision">[]> {
+  if (!mc.length) return [];
+  const ids = [...new Set(mc.map((m) => m.reservationId).filter((x): x is string => !!x))];
+  const jours = [...new Set(mc.map((m) => m.jour).filter((x): x is string => !!x))];
+  const rs = await tx
+    .select({ r: reservations, nom: visiteurs.nom })
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .where(or(ids.length ? inArray(reservations.id, ids) : sql`false`, jours.length ? inArray(reservations.date, jours) : sql`false`))
+    .orderBy(asc(reservations.heure));
+  const titre = await titresParLangue(tx, [...new Set(rs.map((x) => x.r.offreId))]);
+  const titreFr = (offreId: string) => titre(offreId, LANGUE_DE_SAISIE) ?? "Sans titre";
+  const espace = `${adresse}/cave/${cave.slug}`;
+  return mc.map((m) => {
+    let rendu: MessageRendu;
+    if (m.type === "resume") {
+      const lignes = rs
+        .filter((x) => x.r.date === m.jour && !STATUTS_ANNULES.includes(x.r.statut))
+        .map((x) => ({ heure: x.r.heure, titreOffre: titreFr(x.r.offreId), nom: x.nom, personnes: x.r.adultes + x.r.enfants, langue: x.r.langue, statut: x.r.statut }));
+      rendu = rendreResume({ caveNom: cave.nom, date: m.jour!, lignes, lien: `${espace}/agenda?v=jour&d=${m.jour}` });
+    } else {
+      const x = rs.find((y) => y.r.id === m.reservationId)!;
+      rendu = rendreAlerte({
+        type: m.type,
+        caveNom: cave.nom,
+        titreOffre: titreFr(x.r.offreId),
+        date: x.r.date,
+        heure: x.r.heure,
+        personnes: x.r.adultes + x.r.enfants,
+        nom: x.nom,
+        langue: x.r.langue,
+        lien: `${espace}/reservations/${x.r.id}`,
+      });
+    }
+    return { table: "cave" as const, id: m.id, destinataire: cave.email, nom: cave.nom, rendu, pieces: [] };
+  });
+}
+
+/* ---------- Lire ---------- */
+
+/** E4.1 — Un message tel que le visiteur le reçoit (aperçu dans la fiche de la réservation). */
+export async function apercuMessage(cave: Cave, messageId: string, b?: Base): Promise<(MessageRendu & { etat: EtatEnvoi; destinataire: string | null; erreur: string | null; envoyeLe: Date | null; langue: Langue }) | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(messageId)) return null;
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const [m] = await tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.id, messageId));
+      if (!m) return null;
+      const [p] = await rendreVisiteurs(tx, cave, [m], adresseApp(), new Date());
+      return { ...p.rendu, etat: m.etat, destinataire: m.destinataire ?? p.destinataire, erreur: m.erreur, envoyeLe: m.envoyeLe, langue: m.langue };
+    },
+    b,
+  );
+}
+
+/** E4.6 — Aperçu d'un modèle avec une vraie réservation de la cave (la prochaine, sinon la dernière). Sans réservation : pas d'aperçu. */
+export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, modele: Modele, maintenant: Date, b?: Base): Promise<MessageRendu | null> {
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const aujourdhui = dateLocale(maintenant);
+      const [x] = await tx
+        .select({ r: reservations, nom: visiteurs.nom })
+        .from(reservations)
+        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+        .orderBy(sql`${reservations.date} < ${aujourdhui}`, sql`abs(${reservations.date} - ${aujourdhui}::date)`, asc(reservations.heure))
+        .limit(1);
+      if (!x) return null;
+      const [o] = await tx.select().from(offres).where(eq(offres.id, x.r.offreId));
+      const titre = await titresParLangue(tx, [o.id]);
+      const montant = x.r.montantCentimes ?? 0;
+      return rendreMessageVisiteur({
+        type,
+        langue,
+        cave: { nom: cave.nom, telephone: cave.telephone, signature: cave.signature },
+        offreTitre: titre(o.id, langue),
+        typeOffre: o.type,
+        date: x.r.date,
+        heure: x.r.heure,
+        personnes: x.r.adultes + x.r.enfants,
+        lieu: o.lieu || cave.adresse,
+        modePrix: o.modePrix,
+        montantCentimes: x.r.montantCentimes,
+        numero: x.r.numero,
+        nom: x.nom,
+        lien: lienPersonnel(adresseApp(), cave.slug, x.r.jeton),
+        details: type === "devis" ? { prixCentimes: x.r.prixDevisCentimes ?? Math.round(montant / Math.max(1, x.r.adultes + x.r.enfants)), montantCentimes: montant } : {},
+        modele,
+      });
+    },
+    b,
+  );
+}
+
+export type ReglagesMessages = { modeles: { type: TypeMessage; langue: Langue; sujet: string; texte: string; perso: boolean }[] };
+
+export function lireModeles(caveId: string, b?: Base): Promise<ReglagesMessages> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const m = await tx.select().from(modelesMessages);
+      const modeles = (Object.keys(MODELES_DEPART) as TypeMessage[]).flatMap((type) =>
+        (Object.keys(MODELES_DEPART[type]) as Langue[]).map((langue) => {
+          const perso = m.find((x) => x.type === type && x.langue === langue);
+          return { type, langue, ...(perso ?? MODELES_DEPART[type][langue]), perso: !!perso };
+        }),
+      );
+      return { modeles };
+    },
+    b,
+  );
+}
+
+/** Les compteurs de la boîte d'envoi (réglages). */
+export function compterEnvois(caveId: string, b?: Base): Promise<Record<EtatEnvoi, number>> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const lignes = await tx.execute<{ etat: EtatEnvoi; n: number }>(
+        sql`select etat, count(*)::int as n from (select etat from messages_visiteur union all select etat from messages_cave) m group by etat`,
+      );
+      const compte = { a_envoyer: 0, en_cours: 0, envoye: 0, simule: 0, bloque: 0, echec: 0 } as Record<EtatEnvoi, number>;
+      for (const l of lignes.rows) compte[l.etat] = l.n;
+      return compte;
+    },
+    b,
+  );
+}
+
+/* ---------- Écrire les réglages (E4.4, E4.6) ---------- */
+
+export class ReglageRefuse extends Error {}
+
+export function enregistrerModele(caveId: string, type: TypeMessage, langue: Langue, m: Modele, b?: Base): Promise<void> {
+  const sujet = m.sujet.trim();
+  const texte = m.texte.trim();
+  if (!sujet || !texte) return Promise.reject(new ReglageRefuse("Le sujet et le texte ne peuvent pas être vides."));
+  if (!MODELES_DEPART[type]?.[langue]) return Promise.reject(new ReglageRefuse("Ce message n'existe pas."));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await tx
+        .insert(modelesMessages)
+        .values({ caveId, type, langue, sujet, texte })
+        .onConflictDoUpdate({ target: [modelesMessages.caveId, modelesMessages.type, modelesMessages.langue], set: { sujet, texte, modifieLe: new Date() } });
+    },
+    b,
+  );
+}
+
+export function retablirModele(caveId: string, type: TypeMessage, langue: Langue, b?: Base): Promise<void> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await tx.delete(modelesMessages).where(and(eq(modelesMessages.type, type), eq(modelesMessages.langue, langue)));
+    },
+    b,
+  );
+}
+
+export function enregistrerReglagesMessages(
+  caveId: string,
+  s: { email: string; telephone: string; signature: string; alertes: TypeAlerte[] },
+  b?: Base,
+): Promise<void> {
+  const email = s.email.trim().toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Promise.reject(new ReglageRefuse("Cette adresse e-mail n'est pas valable."));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await tx
+        .update(caves)
+        .set({ email: email || null, telephone: s.telephone.trim() || null, signature: s.signature.trim(), alertes: s.alertes })
+        .where(eq(caves.id, caveId));
+    },
+    b,
+  );
+}
+
+/* ---------- Tâche du soir, toutes les caves ---------- */
+
+/** Vercel Cron, une fois par jour (D-064) : prépare et envoie pour chaque cave. Une cave en erreur n'arrête pas les autres. */
+export async function soirPourToutes(o: OptionsEnvoi, b?: Base): Promise<{ caves: number; erreurs: number }> {
+  const toutes = await sansCave((tx) => tx.select().from(caves), b);
+  let erreurs = 0;
+  for (const cave of toutes) {
+    try {
+      await preparerSoir(cave, o.maintenant, b);
+      await envoyerPourCave(cave, o, b);
+    } catch (e) {
+      erreurs++;
+      console.error(`Tâche du soir : échec pour la cave ${cave.slug}.`, e);
+    }
+  }
+  return { caves: toutes.length, erreurs };
+}
+
+/** Pour `after()` : la cave par son id, puis ses envois. */
+export async function envoyerPourCaveId(caveId: string, o: OptionsEnvoi, b?: Base) {
+  const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.id, caveId)), b);
+  if (cave) await envoyerPourCave(cave, o, b);
+}
+

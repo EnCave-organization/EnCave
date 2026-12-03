@@ -1,0 +1,278 @@
+/**
+ * Les règles pures des notifications (E4) : quand un message part, ce qu'il dit, à qui il peut partir.
+ * Aucune n'envoie rien : l'envoi passe par `src/db/notifications.ts` et le connecteur Brevo.
+ */
+import { instantDepuis } from "@/domaine/calendrier/heure";
+import { LIBELLES_LANGUE, type Langue, type ModePrix, type TypeOffre } from "@/domaine/offres/choix";
+import { formaterChf } from "@/domaine/offres/format";
+import type { EtatDevis, StatutReservation, TypeMessage } from "@/domaine/reservations/choix";
+import { LIBELLES_ALERTE, MODE_ENVOI_PAR_DEFAUT, MODES_ENVOI, RAPPEL_DELAI_MIN_HEURES, type ModeEnvoi, type TypeAlerte } from "./choix";
+import { LIBELLES, LOCALES, MODELES_DEPART, MOTIFS_TRADUITS, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
+
+export * from "./choix";
+
+const HEURE_MS = 3_600_000;
+
+/* ---------- Garde-fou des envois (D-064) ---------- */
+
+export type ConfigEnvoi = {
+  mode: ModeEnvoi;
+  adressesTest: string[];
+  cle: string | null;
+  expediteur: string | null;
+};
+
+/** Lit le réglage des envois. Un réglage incomplet retombe toujours en mode essai : rien ne part par erreur. */
+export function configEnvoi(env: Record<string, string | undefined>): ConfigEnvoi {
+  const voulu = (env.EMAILS_MODE ?? "").trim() as ModeEnvoi;
+  const cle = env.BREVO_API_KEY?.trim() || null;
+  const expediteur = env.EMAILS_EXPEDITEUR?.trim() || null;
+  const adressesTest = (env.EMAILS_ADRESSES_TEST ?? "")
+    .split(",")
+    .map((a) => a.trim().toLowerCase())
+    .filter(Boolean);
+  const complet = cle !== null && expediteur !== null;
+  const mode = MODES_ENVOI.includes(voulu) && (voulu === MODE_ENVOI_PAR_DEFAUT || complet) ? voulu : MODE_ENVOI_PAR_DEFAUT;
+  return { mode, adressesTest, cle, expediteur };
+}
+
+/** Ce qu'on fait d'un message vers cette adresse. */
+export function decisionEnvoi(c: ConfigEnvoi, destinataire: string | null): "envoyer" | "simuler" | "bloquer" | "sans_adresse" {
+  if (!destinataire) return "sans_adresse";
+  if (c.mode === "essai") return "simuler";
+  if (c.mode === "test") return c.adressesTest.includes(destinataire.trim().toLowerCase()) ? "envoyer" : "bloquer";
+  return "envoyer";
+}
+
+/* ---------- Quand ---------- */
+
+/** E4.2 — Rappel la veille : réservation confirmée pour demain, prise au moins 24 heures avant la visite. */
+export function rappelDu(r: { statut: StatutReservation; date: string; heure: string; creeeLe: Date }, demain: string): boolean {
+  if (r.statut !== "confirmee" || r.date !== demain) return false;
+  const debut = instantDepuis(r.date, r.heure);
+  return !!debut && debut.getTime() - r.creeeLe.getTime() >= RAPPEL_DELAI_MIN_HEURES * HEURE_MS;
+}
+
+export type EtatLien = "modifiable" | "trop_tard" | "passee" | "annulee" | "devis" | "attente";
+
+/** E4.3 — Ce que le visiteur peut faire avec son lien, selon les conditions d'annulation de l'offre. */
+export function etatLien(
+  r: { statut: StatutReservation; date: string; heure: string; devis: EtatDevis | null },
+  annulationGratuiteHeures: number,
+  maintenant: Date,
+): EtatLien {
+  if (r.statut === "annulee_cave" || r.statut === "annulee_visiteur") return "annulee";
+  const debut = instantDepuis(r.date, r.heure) ?? maintenant;
+  if (debut <= maintenant || r.statut === "venue" || r.statut === "absente") return "passee";
+  if (r.statut === "demandee") return r.devis === "envoye" ? "devis" : "attente";
+  return debut.getTime() - maintenant.getTime() >= annulationGratuiteHeures * HEURE_MS ? "modifiable" : "trop_tard";
+}
+
+/* ---------- Ce que dit un message au visiteur ---------- */
+
+export type DonneesMessage = {
+  type: TypeMessage;
+  langue: Langue;
+  cave: { nom: string; telephone: string | null; signature: string };
+  /** Titre relu dans la langue du visiteur ; `null` s'il n'existe pas (jamais le titre français à sa place). */
+  offreTitre: string | null;
+  typeOffre: TypeOffre;
+  date: string;
+  heure: string;
+  personnes: number;
+  lieu: string;
+  modePrix: ModePrix;
+  montantCentimes: number | null;
+  numero: number;
+  nom: string;
+  /** Le lien personnel (E4.3). */
+  lien: string | null;
+  details: Record<string, unknown>;
+  /** Le modèle de la cave (E4.6) ; sinon celui de départ. */
+  modele?: Modele | null;
+};
+
+export type MessageRendu = { sujet: string; texte: string; html: string };
+
+/**
+ * Les couleurs des e-mails : les valeurs claires des jetons du design system (`src/styles/tokens.css`).
+ * Les logiciels de messagerie ignorent les variables CSS : elles sont recopiées ici, et seulement ici.
+ */
+const C = { brand: "#8a1c2c", onBrand: "#ffffff", ink: "#1c1917", ink2: "#5f5750", surface: "#ffffff", side: "#f6f2ee", muted: "#f1ede8", line: "#ebe5de" } as const;
+
+const echapperHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** « Samstag, 19. Dezember 2026 », « samedi 19 décembre 2026 », « Saturday 19 December 2026 ». */
+export function jourEnLangue(date: string, langue: Langue, { annee = true } = {}): string {
+  const [a, m, j] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat(LOCALES[langue], { weekday: "long", day: "numeric", month: "long", ...(annee ? { year: "numeric" } : {}), timeZone: "UTC" }).format(
+    new Date(Date.UTC(a, m - 1, j)),
+  );
+}
+
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const deuxPoints = (langue: Langue) => (langue === "fr" ? " : " : ": ");
+
+function remplir(gabarit: string, v: { offre: string; date: string; cave: string }): string {
+  return gabarit.replace(/\{offre\}/g, v.offre).replace(/\{date\}/g, v.date).replace(/\{cave\}/g, v.cave);
+}
+
+/** Le motif d'annulation tel que le visiteur peut le lire dans sa langue ; un motif libre n'est montré qu'en français. */
+function motifPour(motif: unknown, langue: Langue): string | null {
+  if (typeof motif !== "string" || !motif.trim()) return null;
+  const traduit = MOTIFS_TRADUITS[motif.trim()];
+  if (traduit) return traduit[langue];
+  return langue === "fr" ? motif.trim() : null;
+}
+
+/** E4.1 — Le message au visiteur, en texte et en HTML, entièrement dans sa langue. */
+export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
+  const L = LIBELLES[d.langue];
+  const sep = deuxPoints(d.langue);
+  const offre = d.offreTitre ?? TYPE_OFFRE_PAR_LANGUE[d.langue][d.typeOffre];
+  const jour = jourEnLangue(d.date, d.langue);
+  const modele = d.modele ?? MODELES_DEPART[d.type][d.langue];
+  const v = { offre, date: jour, cave: d.cave.nom };
+  const sujet = remplir(modele.sujet, v).trim();
+  const paragraphe = remplir(modele.texte, v).trim();
+
+  const lignes: [string, string][] = [
+    [L.offre, offre],
+    [L.date, `${majuscule(jour)}, ${L.heure(d.heure)}`],
+    [L.qui, L.personnes(d.personnes)],
+  ];
+  if (d.lieu.trim()) lignes.push([L.lieu, d.lieu.trim()]);
+  if (d.type === "devis") {
+    const prix = Number(d.details.prixCentimes);
+    const total = Number(d.details.montantCentimes);
+    if (prix > 0 && total > 0) lignes.push([L.montant, L.prixPropose(formaterChf(prix), formaterChf(total))]);
+  } else if (d.type !== "annulation") {
+    if (d.modePrix === "gratuit" || d.montantCentimes === 0) lignes.push([L.montant, L.gratuit]);
+    else if (d.montantCentimes !== null) lignes.push([L.montant, L.surPlace(formaterChf(d.montantCentimes))]);
+  }
+  lignes.push([L.numero, String(d.numero)]);
+
+  const extra: string[] = [];
+  if (d.type === "annulation") {
+    const motif = motifPour(d.details.motif, d.langue);
+    if (motif) lignes.push([L.motif, motif]);
+    // Le mot de la cave est écrit en français : il n'est repris que pour un visiteur francophone.
+    if (d.langue === "fr" && typeof d.details.mot === "string" && d.details.mot.trim()) extra.push(d.details.mot.trim());
+  }
+
+  const boutons: [string, string][] = [];
+  if (d.lien && d.type === "devis") boutons.push([L.accepter, d.lien]);
+  else if (d.lien && d.type !== "annulation") boutons.push([L.gerer, d.lien], [L.agenda, `${d.lien}/agenda.ics`]);
+
+  const salut = d.nom.trim() ? `${L.bonjour} ${d.nom.trim()},` : `${L.bonjour},`;
+  const signature = [L.aBientot, d.cave.signature.trim() || d.cave.nom, d.cave.telephone ? `${d.cave.nom} · ${d.cave.telephone}` : d.cave.nom];
+
+  const texte = [
+    salut,
+    "",
+    paragraphe,
+    ...extra.flatMap((e) => ["", e]),
+    "",
+    ...lignes.map(([k, val]) => `${k}${sep}${val}`),
+    ...(boutons.length ? ["", ...boutons.map(([k, u]) => `${k}${sep}${u}`)] : []),
+    "",
+    ...signature,
+    "",
+    "--",
+    L.pied(d.cave.nom),
+  ].join("\n");
+
+  const h = echapperHtml;
+  const html = `<!doctype html><html lang="${d.langue}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${h(sujet)}</title></head>
+<body style="margin:0;padding:24px 12px;background:${C.side};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${C.ink}">
+<div style="max-width:560px;margin:0 auto;background:${C.surface};border-radius:12px;overflow:hidden">
+<div style="padding:16px 24px;background:${C.brand};color:${C.onBrand};font-weight:600">${h(d.cave.nom)}</div>
+<div style="padding:24px;line-height:1.5;font-size:16px">
+<h1 style="font-size:20px;margin:0 0 16px">${h(sujet)}</h1>
+<p style="margin:0 0 12px">${h(salut)}</p>
+<p style="margin:0 0 16px">${h(paragraphe)}</p>
+${extra.map((e) => `<p style="margin:0 0 16px">${h(e)}</p>`).join("")}
+<table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 20px">${lignes
+    .map(([k, val]) => `<tr><td style="padding:6px 12px 6px 0;color:${C.ink2};vertical-align:top;white-space:nowrap">${h(k)}</td><td style="padding:6px 0">${h(val)}</td></tr>`)
+    .join("")}</table>
+${boutons
+  .map(
+    ([k, u], i) =>
+      `<a href="${h(u)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600;${i === 0 ? `background:${C.brand};color:${C.onBrand}` : `background:${C.muted};color:${C.ink}`}">${h(k)}</a>`,
+  )
+  .join("")}
+<p style="margin:20px 0 0">${signature.map(h).join("<br>")}</p>
+</div>
+<div style="padding:16px 24px;font-size:13px;color:${C.ink2};border-top:1px solid ${C.line}">${h(L.pied(d.cave.nom))}</div>
+</div></body></html>`;
+
+  return { sujet, texte, html };
+}
+
+/* ---------- Ce que reçoit la cave (en français, sa langue) ---------- */
+
+export type DonneesAlerte = {
+  type: Exclude<TypeAlerte, "resume">;
+  caveNom: string;
+  titreOffre: string;
+  date: string;
+  heure: string;
+  personnes: number;
+  nom: string;
+  langue: Langue;
+  lien: string;
+};
+
+const SUJETS_ALERTE: Record<Exclude<TypeAlerte, "resume">, string> = {
+  nouvelle: "Nouvelle réservation",
+  modification: "Réservation modifiée",
+  annulation: "Annulation",
+  demande: "Demande en attente",
+};
+
+/** E4.4 — L'alerte à la cave. */
+export function rendreAlerte(a: DonneesAlerte): MessageRendu {
+  const jour = jourEnLangue(a.date, "fr", { annee: false });
+  const sujet = `${SUJETS_ALERTE[a.type]} : ${a.nom}, ${jour}`;
+  const lignes = [
+    `${a.titreOffre}`,
+    `${majuscule(jour)}, ${a.heure} · ${a.personnes} pers. · ${LIBELLES_LANGUE[a.langue].toLowerCase()}`,
+    a.nom,
+    "",
+    `Ouvrir dans EnCave : ${a.lien}`,
+  ];
+  const texte = lignes.join("\n");
+  return { sujet, texte, html: htmlCave(a.caveNom, SUJETS_ALERTE[a.type], lignes.slice(0, 3), a.lien) };
+}
+
+export type LigneResume = { heure: string; titreOffre: string; nom: string; personnes: number; langue: Langue; statut: StatutReservation };
+
+/** E4.5 — Le résumé du soir : qui vient demain. */
+export function rendreResume(r: { caveNom: string; date: string; lignes: LigneResume[]; lien: string }): MessageRendu {
+  const jour = jourEnLangue(r.date, "fr", { annee: false });
+  const total = r.lignes.reduce((s, l) => s + l.personnes, 0);
+  const demandes = r.lignes.filter((l) => l.statut === "demandee").length;
+  const sujet = `Demain, ${jour} : ${total === 0 ? "personne" : `${total} ${total > 1 ? "personnes" : "personne"}`}`;
+  const lignes = [...r.lignes]
+    .sort((a, b) => a.heure.localeCompare(b.heure))
+    .map((l) => `${l.heure} ${l.titreOffre} : ${l.nom}, ${l.personnes} pers., ${LIBELLES_LANGUE[l.langue].toLowerCase()}${l.statut === "demandee" ? " (demande à valider)" : ""}`);
+  const fin = demandes ? `${demandes} ${demandes > 1 ? "demandes" : "demande"} à valider.` : "Rien à valider.";
+  const corps = lignes.length ? [...lignes, "", fin] : ["Aucune réservation demain."];
+  const texte = [...corps, "", `Ouvrir l'agenda : ${r.lien}`].join("\n");
+  return { sujet, texte, html: htmlCave(r.caveNom, majuscule(`demain, ${jour}`), corps, r.lien) };
+}
+
+function htmlCave(cave: string, titre: string, lignes: string[], lien: string): string {
+  const h = echapperHtml;
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${h(titre)}</title></head>
+<body style="margin:0;padding:24px 12px;background:${C.side};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${C.ink}">
+<div style="max-width:560px;margin:0 auto;background:${C.surface};border-radius:12px;padding:24px;line-height:1.5">
+<p style="margin:0 0 4px;color:${C.ink2};font-size:14px">EnCave · ${h(cave)}</p>
+<h1 style="font-size:20px;margin:0 0 16px">${h(titre)}</h1>
+${lignes.map((l) => (l ? `<p style="margin:0 0 6px">${h(l)}</p>` : `<div style="height:10px"></div>`)).join("")}
+<p style="margin:20px 0 0"><a href="${h(lien)}" style="display:inline-block;padding:12px 18px;border-radius:8px;background:${C.brand};color:${C.onBrand};text-decoration:none;font-weight:600">Ouvrir dans EnCave</a></p>
+</div></body></html>`;
+}
+
+/** Les libellés des réglages d'alerte, dans l'ordre de la maquette. */
+export const ALERTES_REGLABLES = (Object.keys(LIBELLES_ALERTE) as TypeAlerte[]).map((t) => ({ type: t, libelle: LIBELLES_ALERTE[t] }));

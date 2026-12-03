@@ -40,8 +40,8 @@ export type EtatDevis = (typeof ETATS_DEVIS)[number];
 export const ACTEURS = ["cave", "visiteur", "assistant"] as const;
 export type Acteur = (typeof ACTEURS)[number];
 
-/** Les messages au visiteur qu'une réservation prépare (envoyés par E4). */
-export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis"] as const;
+/** Les messages au visiteur qu'une réservation prépare ; E4 les envoie (le rappel est préparé la veille). */
+export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis", "rappel"] as const;
 export type TypeMessage = (typeof TYPES_MESSAGE)[number];
 
 export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
@@ -49,6 +49,7 @@ export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
   modification: "Réservation modifiée",
   annulation: "Annulation",
   devis: "Prix proposé",
+  rappel: "Rappel de la veille",
 };
 
 /** E3.7 — Motifs proposés (maquette). « À la demande du visiteur » rend l'annulation au visiteur. */

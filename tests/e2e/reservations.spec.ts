@@ -64,7 +64,7 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   ficheUrl = page.url().split("?")[0];
   await expect(page.getByText("Confirmée").first()).toBeVisible();
   await expect(page.getByText("3 adultes")).toBeVisible();
-  await expect(page.getByText("Prêt à partir, en allemand")).toBeVisible();
+  await expect(page.getByText(/^(Prêt à partir|En cours d'envoi|Mode essai : rien n'est parti) · allemand$/)).toBeVisible();
   await sansDefilementHorizontal(page);
 
   // E3.9 : retrouvée par la recherche.

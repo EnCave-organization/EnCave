@@ -33,6 +33,10 @@ const CAVE = {
   ageMaxEnfant: 15,
   horizonJours: 180,
   demandeDelaiHeures: 48,
+  // E4 : domaine réservé « .example », qui ne reçoit jamais d'e-mail (RFC 2606).
+  email: "bonjour@trois-murets.example",
+  telephone: "027 555 01 20",
+  signature: "Pierre & Claire",
 };
 
 const PRATIQUE =

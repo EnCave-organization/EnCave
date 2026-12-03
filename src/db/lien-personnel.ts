@@ -1,0 +1,142 @@
+/**
+ * E4.3 — Le lien personnel du visiteur : voir sa réservation, changer d'heure le même jour,
+ * annuler dans les conditions de l'offre, accepter un prix. Sans compte : le jeton (64 caractères
+ * au hasard) est la clé, et il ne vaut que dans la cave de l'adresse (cloisonnement).
+ */
+import { and, eq } from "drizzle-orm";
+import { avecCave, type Base, type Transaction } from "./client";
+import { contexteDe, lireDisponibilites } from "./calendrier";
+import { alerterCave } from "./notifications";
+import type { Cave } from "./offres";
+import { accepterDevis, modifierReservation, noter, prevenir, SaisieReservationRefusee } from "./reservations";
+import { offreTextes, offres, reservations } from "./schema";
+import { creneauxDuJour } from "@/domaine/calendrier/regles";
+import { etatLien, type EtatLien } from "@/domaine/notifications/regles";
+import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/choix";
+import { MOTIF_VISITEUR, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+
+/** Un jeton bien formé : rien d'autre n'est cherché en base. */
+const estJeton = (j: string) => /^[0-9a-f]{64}$/.test(j);
+
+export type ReservationVisiteur = {
+  numero: number;
+  date: string;
+  heure: string;
+  personnes: number;
+  langue: Langue;
+  statut: StatutReservation;
+  devis: EtatDevis | null;
+  montantCentimes: number | null;
+  prixDevisCentimes: number | null;
+  offreTitre: string | null;
+  typeOffre: TypeOffre;
+  lieu: string;
+  dureeMinutes: number | null;
+  annulationGratuiteHeures: number;
+  etat: EtatLien;
+  /** Les autres heures libres le même jour, pour le même nombre de personnes (si l'état le permet). */
+  autresHeures: { heure: string; restantes: number }[];
+};
+
+async function parJeton(tx: Transaction, jeton: string, verrou = false) {
+  if (!estJeton(jeton)) return null;
+  const q = tx.select().from(reservations).where(eq(reservations.jeton, jeton));
+  const [r] = verrou ? await q.for("update") : await q;
+  return r ?? null;
+}
+
+/** Les heures où le visiteur peut passer : créneau ouvert (délai minimum compris), assez de places. */
+async function heuresLibres(tx: Transaction, cave: Cave, r: typeof reservations.$inferSelect, maintenant: Date) {
+  const dispo = await lireDisponibilites(tx, r.id);
+  const toutes = await tx
+    .select({ id: offres.id, statut: offres.statut, archiveeLe: offres.archiveeLe, personnesMax: offres.personnesMax, dureeMinutes: offres.dureeMinutes, delaiMinHeures: offres.delaiMinHeures, modeDisponibilite: offres.modeDisponibilite })
+    .from(offres);
+  const o = toutes.find((x) => x.id === r.offreId);
+  if (!o || o.modeDisponibilite === "sur_demande") return [];
+  const n = r.adultes + r.enfants;
+  return creneauxDuJour(o, r.date, toutes, dispo, contexteDe(cave, maintenant))
+    .filter((c) => c.heure !== r.heure && !c.horsGrille && c.etat === "ouvert" && c.restantes >= n)
+    .map((c) => ({ heure: c.heure, restantes: c.restantes }));
+}
+
+export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Base): Promise<ReservationVisiteur | null> {
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const r = await parJeton(tx, jeton);
+      if (!r) return null;
+      const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
+      const [t] = await tx
+        .select()
+        .from(offreTextes)
+        .where(and(eq(offreTextes.offreId, r.offreId), eq(offreTextes.langue, r.langue)));
+      const etat = etatLien(r, o.annulationGratuiteHeures, maintenant);
+      return {
+        numero: r.numero,
+        date: r.date,
+        heure: r.heure,
+        personnes: r.adultes + r.enfants,
+        langue: r.langue,
+        statut: r.statut,
+        devis: r.devis,
+        montantCentimes: r.montantCentimes,
+        prixDevisCentimes: r.prixDevisCentimes,
+        offreTitre: t && (t.etat === "relu" || r.langue === LANGUE_DE_SAISIE) ? t.titre : null,
+        typeOffre: o.type,
+        lieu: o.lieu || cave.adresse,
+        dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
+        annulationGratuiteHeures: o.annulationGratuiteHeures,
+        etat,
+        autresHeures: etat === "modifiable" ? await heuresLibres(tx, cave, r, maintenant) : [],
+      };
+    },
+    b,
+  );
+}
+
+const refuser = (): never => {
+  throw new SaisieReservationRefusee("Action impossible");
+};
+
+/** Le visiteur annule : possible tant que l'annulation gratuite court, ou pour une demande pas encore confirmée. */
+export function annulerParVisiteur(cave: Cave, jeton: string, maintenant: Date, b?: Base): Promise<void> {
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const r = (await parJeton(tx, jeton, true)) ?? refuser();
+      const [o] = await tx.select({ h: offres.annulationGratuiteHeures }).from(offres).where(eq(offres.id, r.offreId));
+      const etat = etatLien(r, o.h, maintenant);
+      if (etat !== "modifiable" && etat !== "attente" && etat !== "devis") refuser();
+      await tx.update(reservations).set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_VISITEUR, modifieeLe: maintenant }).where(eq(reservations.id, r.id));
+      await noter(tx, cave.id, "reservation", r.id, r.statut === "demandee" ? "refusee" : "annulee", { motif: MOTIF_VISITEUR, lien: true }, "visiteur");
+      await prevenir(tx, cave.id, r, "annulation", { motif: MOTIF_VISITEUR });
+      await alerterCave(tx, cave.id, r.id, "annulation");
+    },
+    b,
+  );
+}
+
+/** Le visiteur change d'heure le même jour, vers une heure libre. */
+export async function changerHeureParVisiteur(cave: Cave, jeton: string, heure: string, maintenant: Date, b?: Base): Promise<void> {
+  const r = await lireParJeton(cave, jeton, maintenant, b);
+  if (!r || r.etat !== "modifiable" || !r.autresHeures.some((h) => h.heure === heure)) refuser();
+  const ligne = (await avecCave(cave.id, (tx) => parJeton(tx, jeton), b)) ?? refuser();
+  await modifierReservation(
+    cave,
+    ligne.id,
+    { date: ligne.date, heure, adultes: ligne.adultes, enfants: ligne.enfants, remarques: ligne.remarques, forcer: false },
+    maintenant,
+    b,
+    "deplacee",
+    "visiteur",
+  );
+}
+
+/** E3.8 — Le visiteur accepte le prix proposé par la cave. */
+export async function accepterPrixParVisiteur(cave: Cave, jeton: string, maintenant: Date, b?: Base): Promise<void> {
+  const r = await lireParJeton(cave, jeton, maintenant, b);
+  if (!r || r.etat !== "devis") refuser();
+  const { id } = (await avecCave(cave.id, (tx) => parJeton(tx, jeton), b)) ?? refuser();
+  await accepterDevis(cave.id, id, b);
+  await avecCave(cave.id, (tx) => alerterCave(tx, cave.id, id, "nouvelle"), b);
+}

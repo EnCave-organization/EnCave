@@ -22,6 +22,7 @@ import {
   SaisieCalendrierRefusee,
 } from "@/db/calendrier";
 import { cleDuMessage } from "@/domaine/calendrier/regles";
+import { envoyerBientot } from "@/app/envois";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 
 async function cave(slug: string) {
@@ -86,6 +87,8 @@ export async function ajouterDate(slug: string, offreId: string, fd: FormData) {
 /** Glisser une date d'événement vers un autre jour (agenda, vue semaine). */
 export async function deplacerDate(slug: string, offreId: string, dateId: string, fd: FormData) {
   const c = await cave(slug);
+  // Les visiteurs de cette date sont prévenus (E3, D-062) : leurs messages partent après la réponse (E4.1).
+  envoyerBientot(c.id);
   await faire(slug, fd, () => deplacerDateOffre(c.id, offreId, dateId, texte(fd, "date"), new Date()), "date-deplacee");
 }
 

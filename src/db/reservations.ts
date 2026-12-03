@@ -1,18 +1,20 @@
 /**
  * Lire et écrire les réservations et les visiteurs d'une cave (E3). Tout passe par `avecCave()` :
  * une cave ne voit ni ne touche les réservations d'une autre.
- * « Prévenir le visiteur » = une ligne dans `messages_visiteur` ; E4 l'enverra. Rien ne part d'ici.
+ * « Prévenir le visiteur » = une ligne dans `messages_visiteur` ; `src/db/notifications.ts` l'envoie (E4). Rien ne part d'ici.
  */
 import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
+import { alerterCave } from "./notifications";
 import { journal, messagesVisiteur, offreOptions, offreTextes, offres, reservations, visiteurs } from "./schema";
 import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
+import type { EtatEnvoi } from "@/domaine/notifications/choix";
 import {
   actionsPossibles,
   filtrer,
@@ -63,12 +65,12 @@ export type ChangementReservation = { date: string; heure: string; adultes: numb
 
 type Ligne = typeof reservations.$inferSelect;
 
-async function noter(tx: Transaction, caveId: string, objet: "reservation" | "visiteur", objetId: string, action: string, details: object = {}, par: Acteur = "cave") {
+export async function noter(tx: Transaction, caveId: string, objet: "reservation" | "visiteur", objetId: string, action: string, details: object = {}, par: Acteur = "cave") {
   await tx.insert(journal).values({ caveId, objet, objetId, action, details: { ...details, par } });
 }
 
 /** Prépare un message au visiteur, s'il a un e-mail ou un téléphone. */
-async function prevenir(tx: Transaction, caveId: string, r: Pick<Ligne, "id" | "visiteurId" | "langue">, type: TypeMessage, details: object = {}) {
+export async function prevenir(tx: Transaction, caveId: string, r: Pick<Ligne, "id" | "visiteurId" | "langue">, type: TypeMessage, details: object = {}) {
   const [v] = await tx.select({ email: visiteurs.email, telephone: visiteurs.telephone }).from(visiteurs).where(eq(visiteurs.id, r.visiteurId));
   if (!v?.email && !v?.telephone) return;
   await tx.insert(messagesVisiteur).values({ caveId, reservationId: r.id, type, langue: r.langue, details });
@@ -193,7 +195,7 @@ async function optionsChoisies(tx: Transaction, offreId: string, choix: Nouvelle
     .map((l) => ({ nom: l.nom, prixCentimes: l.prixCentimes, quantite: Math.floor(voulues.find((c) => c.optionId === l.id)!.quantite) }));
 }
 
-async function reservationDeLaCave(tx: Transaction, id: string): Promise<Ligne> {
+export async function reservationDeLaCave(tx: Transaction, id: string): Promise<Ligne> {
   if (!estUuid(id)) refuser(MESSAGES_RESERVATION.introuvable);
   const [r] = await tx.select().from(reservations).where(eq(reservations.id, id)).for("update");
   if (!r) refuser(MESSAGES_RESERVATION.introuvable);
@@ -293,7 +295,15 @@ export function marquerPresence(caveId: string, id: string, statut: "venue" | "a
 }
 
 /** E3.6 — Modifier date, heure, personnes, remarque, avec contrôle des places. Le visiteur est prévenu si la visite change. */
-export function modifierReservation(cave: Cave, id: string, c: ChangementReservation, maintenant: Date, b?: Base, action = "modifiee"): Promise<void> {
+export function modifierReservation(
+  cave: Cave,
+  id: string,
+  c: ChangementReservation,
+  maintenant: Date,
+  b?: Base,
+  action = "modifiee",
+  par: Acteur = "cave",
+): Promise<void> {
   if (!Number.isInteger(c.adultes) || c.adultes < 1) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.adultes));
   if (!Number.isInteger(c.enfants) || c.enfants < 0) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.enfants));
   return avecCave(
@@ -317,10 +327,12 @@ export function modifierReservation(cave: Cave, id: string, c: ChangementReserva
         .update(reservations)
         .set({ date: c.date, heure: c.heure, adultes: c.adultes, enfants: c.enfants, remarques: c.remarques.trim(), montantCentimes: montant, forcee: r.forcee || forcee, modifieeLe: new Date() })
         .where(eq(reservations.id, id));
-      await noter(tx, cave.id, "reservation", id, action, { changements, forcee });
+      await noter(tx, cave.id, "reservation", id, action, { changements, forcee }, par);
       if ((deplacee || apres !== avant) && r.statut === "confirmee") {
         await prevenir(tx, cave.id, r, "modification", { de: r.date, vers: c.date, heure: c.heure, personnes: apres });
       }
+      // E4.4 — La cave est alertée de ce qu'elle n'a pas fait elle-même.
+      if (par !== "cave") await alerterCave(tx, cave.id, id, "modification", { changements });
     },
     b,
   );
@@ -468,7 +480,17 @@ export function compterATraiter(caveId: string, b?: Base): Promise<number> {
 }
 
 export type Historique = { le: Date; libelle: string; par: Acteur };
-export type MessagePrepare = { type: TypeMessage; details: Record<string, unknown>; creeLe: Date; envoyeLe: Date | null };
+export type MessagePrepare = {
+  id: string;
+  type: TypeMessage;
+  langue: Langue;
+  details: Record<string, unknown>;
+  creeLe: Date;
+  envoyeLe: Date | null;
+  etat: EtatEnvoi;
+  destinataire: string | null;
+  erreur: string | null;
+};
 export type VisiteurEnBase = typeof visiteurs.$inferSelect;
 export type FicheReservation = Ligne & {
   titreOffre: string;
@@ -507,7 +529,17 @@ export async function lireReservation(caveId: string, id: string, b?: Base): Pro
           const d = x.details as Record<string, unknown>;
           return { le: x.le, libelle: libelleHistorique(x.action, d), par: (d.par as Acteur) ?? "cave" };
         }),
-        messages: m.map((x) => ({ type: x.type, details: x.details as Record<string, unknown>, creeLe: x.creeLe, envoyeLe: x.envoyeLe })),
+        messages: m.map((x) => ({
+          id: x.id,
+          type: x.type,
+          langue: x.langue,
+          details: x.details as Record<string, unknown>,
+          creeLe: x.creeLe,
+          envoyeLe: x.envoyeLe,
+          etat: x.etat,
+          destinataire: x.destinataire,
+          erreur: x.erreur,
+        })),
       };
     },
     b,
