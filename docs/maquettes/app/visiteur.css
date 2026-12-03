@@ -219,3 +219,5 @@
 .plan-grid>section{break-inside:avoid;margin-bottom:var(--space-4)}
 @container app (max-width:899px){.plan-grid{columns:1}}
 @container app (max-width:899px){.vm-nav a{white-space:nowrap}}
+.plan-load{margin-top:var(--space-4)}
+.plan-loaders{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-6) var(--space-8);margin-top:var(--space-4)}

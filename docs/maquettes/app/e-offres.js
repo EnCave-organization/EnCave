@@ -126,7 +126,8 @@
   EC.on('trMake', function (el) {
     var o = read(cur(el.dataset.id), form()), l = el.dataset.l, stub = { de: ['[Deutsch] ', 'Vorschlag der KI auf Grundlage des französischen Textes: '], en: ['[English] ', 'AI proposal based on the French text: '] }[l];
     o.t[l] = o.t[l] || [stub[0] + (o.t.fr[0] || ''), stub[1] + (o.t.fr[1] || '')]; o.tr[l] = 'ai'; if (o.langs.indexOf(l) < 0) o.langs.push(l);
-    EC.render(true); EC.toast('Texte ' + EC.LG[l].toLowerCase() + ' proposé. Relis-le avant de publier.');
+    var done = function () { EC.render(true); EC.toast('Texte ' + EC.LG[l].toLowerCase() + ' proposé. Relis-le avant de publier.'); };
+    if (el.classList) { el.classList.add('is-busy'); el.setAttribute('aria-busy', 'true'); setTimeout(done, 1200); } else done();
   });
   EC.on('trOk', function (el) { var o = read(cur(el.dataset.id), form()); o.tr[el.dataset.l] = 'ok'; if (o.dictated && o.tr.de === 'ok') o.why = 'Dictée par Pierre hier. La durée est à relire.'; EC.render(true); EC.toast('Texte ' + EC.LG[el.dataset.l].toLowerCase() + ' validé.'); });
   EC.on('optAdd', function (el) { var f = form(), o = read(cur(el.dataset.id), f), n = f.optName.value.trim(), p = +f.optPrice.value.replace(',', '.'); if (!n || !p) { EC.toast('Donne un nom et un prix à l\'option.'); return; } o.options.push({ id: 'opt' + o.options.length + Date.now() % 1000, name: n, price: p, per: 'unité' }); EC.render(true); });

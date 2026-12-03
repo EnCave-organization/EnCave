@@ -1,6 +1,6 @@
 # Maquette de l'application (E1 à E8)
 
-Maquette cliquable, en haute fidélité, de tout le rang 1 de la référence produit (`docs/produit/reference-encave.md`) : les huit epics, côté cave et côté visiteur. Décision : D-048.
+Maquette cliquable, en haute fidélité, de tout le rang 1 de la référence produit (`docs/produit/reference-encave.md`) : les huit epics, côté cave et côté visiteur. Décisions : D-048, puis D-055 pour le téléphone et le loader.
 
 **La voir :** https://claude.ai/artifact/AXNkftJ8rN4wihHeTCLNcX
 
@@ -22,6 +22,7 @@ Le bouton « Téléphone », en haut à droite, affiche chaque écran à 390 px.
 | `index.html` | La page : barre de la maquette, cadre, vignettes dessinées |
 | `tokens.css` | Généré depuis `docs/design-system/project/tokens.json`. Ne pas modifier à la main |
 | `app.css`, `ecrans.css`, `visiteur.css` | Mise en page, écrans de la cave, côté visiteur |
+| `telephone.css` | Tout ce qui change sous 900 px de large, chargé en dernier (D-055) |
 | `core.js` | Navigation, composants, calcul des places |
 | `data.js` | Les données d'exemple |
 | `e-*.js` | Un fichier par groupe d'écrans |
@@ -37,7 +38,7 @@ LIENS=1 node docs/maquettes/app/outils/parcourir.js 1280 light   # 65 écrans : 
 node docs/maquettes/app/outils/parcourir.js 390 dark
 node docs/maquettes/app/outils/cliquer.js 1280                    # clique chaque action de chaque écran
 ```
-Résultat attendu : aucune erreur. Seule remarque connue à 390 px : les suggestions de l'assistant défilent sur le côté, c'est voulu.
+Résultat attendu : aucune erreur. Les tests ouvrent la maquette avec `?vite`, qui saute le loader d'ouverture.
 
 ## Republier
 Publier `index.html` comme artifact à la même adresse, avec les fichiers CSS et JS à côté et `ds.css` pris dans le design system.

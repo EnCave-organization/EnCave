@@ -15,6 +15,7 @@ maj: 2026-12-02
 - **Rang 1, livraison 1 (E1 à E4 : catalogue, calendrier, réservations, notifications).** Les maquettes sont validées par Sam : [15 écrans](https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi), source `docs/maquettes/livraison-1.html` (D-036, D-037).
 - **Design system de l'application posé le 2.12.2026 (D-043) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page sera dessinée à part, plus créative, plus tard.
 - **Maquette cliquable de tout le rang 1 (E1 à E8) le 2.12.2026 (D-048) :** [l'application complète](https://claude.ai/artifact/AXNkftJ8rN4wihHeTCLNcX), côté cave et côté visiteur, données fictives. Source : `docs/maquettes/app/`. Sam ne l'a pas encore relue.
+- **Téléphone repris et loader ajouté le 3.12.2026 (D-055) :** chaque écran de la maquette revu à 390 px ; le loader « EnCave qui s'écrit » est un composant du design system (`components/Loader/`), à brancher dans le code sur le lien touché (D-056), pas dans un `loading.tsx`.
 - **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
 - **Socle du code posé le 2.12.2026 (D-045) :** Next.js 16 à la racine, une page « EnCave », tests (Vitest, Playwright), CI GitHub Actions, `vercel.json`. En ligne sur https://encave-ashen.vercel.app (projet Vercel `encave`, créé par Sam le 2.12.2026). Base Neon branchée à Francfort, sans table (D-046). Tout ce qui tourne : [[infrastructure]] (`docs/infrastructure.md`).
 - **E1 « Catalogue d'offres » en code depuis le 2.12.2026 (D-049 à D-051) :** tables et cloisonnement par cave, liste et fiche d'une offre (créer, modifier, publier, dupliquer, archiver), traduction allemand et anglais proposée par l'IA et relue par la cave. Démo en ligne avec une cave fictive : https://encave-ashen.vercel.app/cave/trois-murets/offres. Reste pour E1 : dictée (E1.8) et photos (E1.6). Plan : `docs/produit/plans/e1-catalogue.md`.
@@ -69,6 +70,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 03.12.2026 — Téléphone et loader (thread « Construire la maquette complète de l'application »)
+- Retour de Sam : la version téléphone de la maquette débordait et était trop serrée. 33 écrans mesurés à 390 px, une vingtaine de défauts corrigés dans `telephone.css` ; règles téléphone ajoutées au design system (D-055).
+- Loader demandé par Sam : le nom « EnCave » qui s'écrit, composant `Loader` du design system, visible dans la maquette à l'ouverture, dans l'assistant et sur la page « Tous les écrans ».
+- À faire côté code : brancher ce loader sur le lien touché (`useLinkStatus`, D-056). Pas de `loading.tsx` : il ralentit chaque changement de page.
 
 ### 02.12.2026 — E1 « Catalogue d'offres » (thread « Développer le catalogue d'offres »)
 - Règle de Sam appliquée partout : aucune valeur en dur. Tout vient de la base (cave, réglages de départ) ou d'une règle métier nommée dans `src/domaine/` ; les exemples passent par le seed (D-049).

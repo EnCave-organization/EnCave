@@ -57,7 +57,7 @@
       var x = EC.add(start, i), xd = EC.D(x), inM = xd.getMonth() === dt.getMonth(); if (i >= 35 && !inM && xd.getDate() < 8 && i % 7 === 0) break;
       var slots = EC.slotsOn(x), open = slots.filter(function (s) { return s.state !== 'closed'; }), p = dayPeople(x), cl = EC.closure(x), cap = open.reduce(function (n, s) { return n + s.cap; }, 0), full = open.filter(function (s) { return s.state === 'full'; }).length;
       out += '<a class="ag-cell' + (inM ? '' : ' is-out') + (x === EC.now.date ? ' is-today' : '') + (cl || !open.length ? ' is-closed' : '') + '" href="#/agenda?v=jour&d=' + x + '" aria-label="' + EC.day(x, { long: true }) + (p ? ', ' + p + ' personnes' : '') + '"><b class="num">' + xd.getDate() + '</b>' +
-        (cl ? '<span class="ag-cl">Fermé</span>' : open.length ? '<span class="num ag-p">' + (p ? p + ' pers.' : '') + '</span><span class="ec-meter' + (cap && p / cap >= .75 ? ' is-high' : '') + '"><span style="width:' + (cap ? Math.round(100 * p / cap) : 0) + '%"></span></span>' + (full ? '<span class="ag-full">' + EC.plural(full, 'complet', 'complets') + '</span>' : '') : '') + '</a>';
+        (cl ? '<span class="ag-cl">Fermé</span>' : open.length ? '<span class="num ag-p">' + (p ? p + '<span class="ag-u"> pers.</span>' : '') + '</span><span class="ec-meter' + (cap && p / cap >= .75 ? ' is-high' : '') + '"><span style="width:' + (cap ? Math.round(100 * p / cap) : 0) + '%"></span></span>' + (full ? '<span class="ag-full">' + EC.plural(full, 'complet', 'complets') + '</span>' : '') : '') + '</a>';
     }
     return out + '</div></div>';
   }

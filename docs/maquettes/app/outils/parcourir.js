@@ -6,11 +6,11 @@ const R = ['aujourdhui','plus','demandes','demandes/d1','demandes/d2','demandes/
   const [w = '1280', theme = 'light'] = process.argv.slice(2);
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: +w, height: 844 }, colorScheme: theme });
   let errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(600);
+  await p.goto('http://localhost:8765/index.html?vite'); await p.waitForTimeout(600);
   const hrefs = new Set(); let bad = 0;
   for (const r of R) {
     errs = []; await p.evaluate(h => { location.hash = '#/' + h; }, r); await p.waitForTimeout(120);
-    const o = await p.evaluate(() => { const m = document.querySelector('#main,#vmain'); const f = document.querySelector('#frame'); const wide = [...document.querySelectorAll('#view *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > f.getBoundingClientRect().right + 1 && !e.closest('.vtabs,.filters,.tabs,[class*=scroll],.vm-nav ul,.site-top nav,.ag-grid,.ag-week,.ag-scroll,pre'); }).slice(0, 3).map(e => e.className || e.tagName); return { sw: m ? m.scrollWidth : -1, cw: m ? m.clientWidth : -1, len: document.querySelector('#view').innerText.length, wide, hrefs: [...document.querySelectorAll('#view a[href^="#/"]')].map(a => a.getAttribute('href').slice(2)), und: /undefined|NaN|\[object/.test(document.querySelector('#view').innerText) }; });
+    const o = await p.evaluate(() => { const m = document.querySelector('#main,#vmain'); const f = document.querySelector('#frame'); const wide = [...document.querySelectorAll('#view *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > f.getBoundingClientRect().right + 1 && !e.closest('.anchors,.chat-tips,.vtabs,.filters,.tabs,[class*=scroll],.vm-nav ul,.site-top nav,.ag-grid,.ag-week,.ag-scroll,pre'); }).slice(0, 3).map(e => e.className || e.tagName); return { sw: m ? m.scrollWidth : -1, cw: m ? m.clientWidth : -1, len: document.querySelector('#view').innerText.length, wide, hrefs: [...document.querySelectorAll('#view a[href^="#/"]')].map(a => a.getAttribute('href').slice(2)), und: /undefined|NaN|\[object/.test(document.querySelector('#view').innerText) }; });
     o.hrefs.forEach(h => hrefs.add(h));
     const pb = errs.length || o.sw > o.cw || o.und || o.wide.length || o.len < 40;
     if (pb) { bad++; console.log('!!', r, JSON.stringify({ sw: o.sw, cw: o.cw, und: o.und, wide: o.wide, len: o.len }), errs.join(' | ')); }
