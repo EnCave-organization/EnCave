@@ -161,6 +161,39 @@ export function retirerDateOffre(caveId: string, offreId: string, dateId: string
   );
 }
 
+/** Glisser une date précise vers un autre jour : même heure, la nouvelle date doit être à venir et libre. */
+export function deplacerDateOffre(
+  caveId: string,
+  offreId: string,
+  dateId: string,
+  nouvelleDate: string,
+  maintenant: Date,
+  b?: Base,
+): Promise<void> {
+  if (!estUuid(dateId)) return Promise.reject(new OffreIntrouvable());
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [d] = await tx.select().from(offreDates).where(and(eq(offreDates.id, dateId), eq(offreDates.offreId, offreId)));
+      if (!d) throw new OffreIntrouvable();
+      if (d.date === nouvelleDate) return;
+      const ancienDebut = instantDepuis(d.date, d.heure);
+      if (!ancienDebut || ancienDebut <= maintenant) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.creneauPasse);
+      const refus = verifierDateOffre(nouvelleDate, d.heure, maintenant);
+      if (refus) throw new SaisieCalendrierRefusee(refus);
+      // TODO E3 : refuser si des visiteurs ont réservé cette date (ou proposer de les prévenir).
+      const [deja] = await tx
+        .select({ id: offreDates.id })
+        .from(offreDates)
+        .where(and(eq(offreDates.offreId, offreId), eq(offreDates.date, nouvelleDate), eq(offreDates.heure, d.heure)));
+      if (deja) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.dejaCetteDate);
+      await tx.update(offreDates).set({ date: nouvelleDate }).where(eq(offreDates.id, dateId));
+      await noter(tx, caveId, "offre", offreId, "date_deplacee", { de: d.date, vers: nouvelleDate, heure: d.heure });
+    },
+    b,
+  );
+}
+
 /** E2.4 — Une fermeture pour toute la cave (vendanges, vacances, jours fériés). */
 export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: Base): Promise<string> {
   const saisie = { ...f, motif: f.motif.trim() };

@@ -9,6 +9,7 @@ import {
   ajouterDateOffre,
   ajouterFermeture,
   ajouterHoraires,
+  deplacerDateOffre,
   basculerHoraire,
   bloquerCreneau,
   chargerCalendrier,
@@ -132,6 +133,23 @@ describe("E2.2 dates précises", () => {
     await retirerDateOffre(caveA.id, id, dates[0].id, b);
     ({ dispo } = await chargerCalendrier(caveA.id, b));
     expect(dispo.dates.filter((d) => d.offreId === id)).toHaveLength(0);
+  });
+});
+
+describe("Glisser une date vers un autre jour", () => {
+  it("même heure, nouveau jour ; refusé si passé ou déjà pris ; journalisé", async () => {
+    const id = await offrePubliee(caveA, "evenement");
+    await ajouterDateOffre(caveA.id, id, "2026-12-18", "19:00", MAINTENANT, b);
+    await ajouterDateOffre(caveA.id, id, "2026-12-20", "19:00", MAINTENANT, b);
+    const lire = async () => (await chargerCalendrier(caveA.id, b)).dispo.dates.filter((d) => d.offreId === id);
+    const [dix8] = await lire();
+    await deplacerDateOffre(caveA.id, id, dix8.id, "2026-12-19", MAINTENANT, b);
+    expect((await lire()).map((d) => `${d.date} ${d.heure}`)).toEqual(["2026-12-19 19:00", "2026-12-20 19:00"]);
+    await expect(deplacerDateOffre(caveA.id, id, dix8.id, "2026-12-20", MAINTENANT, b)).rejects.toThrow(/déjà un créneau/);
+    await expect(deplacerDateOffre(caveA.id, id, dix8.id, "2026-11-20", MAINTENANT, b)).rejects.toThrow(/passée/);
+    await expect(deplacerDateOffre(caveB.id, id, dix8.id, "2026-12-21", MAINTENANT, b)).rejects.toThrow(/n'existe pas/);
+    const actions = await avecCave(caveA.id, (tx) => tx.select({ a: journal.action }).from(journal).where(sql`objet_id = ${id}`), b);
+    expect(actions.map((x) => x.a)).toContain("date_deplacee");
   });
 });
 
