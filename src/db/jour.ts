@@ -7,7 +7,8 @@ import { avecCave, type Base } from "./client";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { lireDisponibilites, type CalendrierEnBase } from "./calendrier";
 import { noter, offreVerrouillee, SaisieReservationRefusee } from "./reservations";
-import { demandes, reservations, visiteurs } from "./schema";
+import { demandes, paiements, reservations, visiteurs } from "./schema";
+import { payeNet } from "@/domaine/paiement/regles";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { ETATS_A_TRAITER } from "@/domaine/demandes/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
@@ -29,6 +30,8 @@ export type InviteDuJour = {
   devis: EtatDevis | null;
   options: OptionReservee[];
   montantCentimes: number | null;
+  /** E8 — Payé en ligne, remboursements déduits. */
+  paye: number;
 };
 
 export type ATraiter = { id: string; nom: string; personnes: number; date: string; heure: string; devis: EtatDevis | null; tenueJusquAu: Date | null };
@@ -70,6 +73,9 @@ export function lireJournee(caveId: string, date: string, b?: Base): Promise<Jou
         .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
         .where(and(eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES])))
         .orderBy(asc(reservations.heure), asc(reservations.creeeLe));
+      const ids = invites.map((i) => i.id);
+      const mouvements = ids.length ? await tx.select().from(paiements).where(inArray(paiements.reservationId, ids)) : [];
+      const avecPaye = invites.map((i) => ({ ...i, paye: payeNet(mouvements.filter((m) => m.reservationId === i.id)) }));
       const aTraiter = await tx
         .select({
           id: reservations.id,
@@ -86,7 +92,7 @@ export function lireJournee(caveId: string, date: string, b?: Base): Promise<Jou
         .orderBy(asc(reservations.date), asc(reservations.heure))
         .limit(REGLES_SUIVI.aFaireMax);
       const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(demandes).where(inArray(demandes.etat, [...ETATS_A_TRAITER]));
-      return { offres: offresCave, dispo, invites: invites as InviteDuJour[], aTraiter, demandes: n };
+      return { offres: offresCave, dispo, invites: avecPaye as InviteDuJour[], aTraiter, demandes: n };
     },
     b,
   );

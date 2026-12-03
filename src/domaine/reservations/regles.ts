@@ -2,6 +2,7 @@
  * Règles des réservations (E3), sans base ni écran.
  * Plan : docs/produit/plans/e3-reservations.md.
  */
+import { LIBELLES_MOYEN, type MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Creneau, EtatCreneau } from "@/domaine/calendrier/regles";
 import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
 import { formaterChf } from "@/domaine/offres/format";
@@ -219,7 +220,13 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
     case "refusee":
       return `Demande refusée. Motif : ${String(d.motif ?? "").toLowerCase()}`;
     case "annulee":
-      return `Annulée. Motif : ${String(d.motif ?? "").toLowerCase()}`;
+      return `Annulée. Motif : ${String(d.motif ?? "").toLowerCase()}${Number(d.rembourseCentimes) > 0 ? `. Remboursé : ${formaterChf(Number(d.rembourseCentimes))}` : ""}`;
+    case "paiement_demande":
+      return `Paiement demandé en ligne : ${formaterChf(Number(d.montantCentimes))}`;
+    case "payee":
+      return `Payé en ligne : ${formaterChf(Number(d.montantCentimes))}${d.moyen ? ` (${LIBELLES_MOYEN[d.moyen as MoyenPaiement] ?? d.moyen})` : ""}`;
+    case "remboursee":
+      return `Remboursé : ${formaterChf(Number(d.montantCentimes))}${d.motif ? `. Motif : ${String(d.motif).toLowerCase()}` : ""}`;
     case "modifiee":
     case "deplacee":
       return `${majuscule((d.changements as string[] | undefined)?.join(", ") ?? "modifiée")}${forcee}`;

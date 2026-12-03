@@ -12,6 +12,7 @@
 @import "../styles/module.css";
 @import "../styles/demandes.css";
 @import "../styles/jour.css";
+@import "../styles/paiement.css";
 
 /* Les polices viennent de next/font (layout.tsx). */
 :root {

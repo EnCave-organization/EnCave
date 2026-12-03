@@ -9,6 +9,7 @@ const TONS: Record<StatutReservation, string> = {
   annulee_cave: "ec-pill--cancel",
   venue: "ec-pill--info",
   absente: "ec-pill--neutral",
+  a_payer: "ec-pill--attention",
 };
 
 /** L'état d'une réservation (design system : Pill). Une demande sur devis dit où elle en est. */

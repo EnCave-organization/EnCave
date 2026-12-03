@@ -11,6 +11,8 @@ import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { adresse, Coquille } from "../../commun";
+import { formaterChf } from "@/domaine/offres/format";
+import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
 
 // La page porte le jeton du lien personnel : ni indexée ni transmise par Referer.
 export const metadata: Metadata = { title: "EnCave", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -50,6 +52,12 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
                 {majuscule(jourEnLangue(r.date, langue, { annee: false }))}, {L.heure(r.heure)} · {T.personnes(r.personnes)}
               </span>
               <span>{r.lieu}</span>
+              {r.paye.centimes > 0 && (
+                <span>
+                  {L.paye(formaterChf(r.paye.centimes), r.paye.moyen ? LIBELLES_MOYEN[r.paye.moyen] : "")}
+                  {r.montantCentimes && r.montantCentimes > r.paye.centimes ? `, ${L.solde(formaterChf(r.montantCentimes - r.paye.centimes))}` : ""}
+                </span>
+              )}
             </div>
           </div>
         )}

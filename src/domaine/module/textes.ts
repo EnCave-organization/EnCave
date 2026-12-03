@@ -43,6 +43,17 @@ export type TextesModule = {
   parLaCave: (heures: number) => string;
   devisTexte: string;
   surPlace: string;
+  /** E8 — Paiement en ligne : tout, ou un acompte et le reste sur place. */
+  payerComplet: (montant: string) => string;
+  payerAcompte: (acompte: string, solde: string) => string;
+  payer: (montant: string) => string;
+  paiementTitre: string;
+  paiementTenue: (minutes: number) => string;
+  paiementEssai: string;
+  paiementTwint: string;
+  paiementCarte: string;
+  paiementExpire: string;
+  paiementFait: string;
   age: (ans: number) => string;
   confirmer: (montant: string | null) => string;
   envoyerDemande: string;
@@ -105,6 +116,16 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     parLaCave: (h) => `La cave confirme votre demande sous ${delai(h, "fr")}.`,
     devisTexte: "La cave vous envoie une proposition et un prix par e-mail.",
     surPlace: "Vous payez sur place.",
+    payerComplet: (m) => `Vous payez ${m} maintenant, par TWINT ou par carte.`,
+    payerAcompte: (a, s) => `Vous payez un acompte de ${a} maintenant, par TWINT ou par carte ; le solde de ${s} sur place.`,
+    payer: (m) => `Payer · ${m}`,
+    paiementTitre: "Paiement",
+    paiementTenue: (n) => `Vos places sont tenues ${n} minutes pendant le paiement.`,
+    paiementEssai: "Démonstration : aucun montant n'est débité.",
+    paiementTwint: "Payer avec TWINT",
+    paiementCarte: "Payer par carte",
+    paiementExpire: "Le temps pour payer est passé et le créneau n'a plus de place. Rien n'a été débité. Choisissez un autre moment.",
+    paiementFait: "Cette réservation est déjà payée.",
     age: (ans) => `La dégustation de vin est réservée aux personnes de ${ans} ans et plus.`,
     confirmer: (m) => (m ? `Réserver · ${m}` : "Réserver"),
     envoyerDemande: "Envoyer la demande",
@@ -174,6 +195,16 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     parLaCave: (h) => `Der Weinkeller bestätigt Ihre Anfrage innert ${delai(h, "de")}.`,
     devisTexte: "Der Weinkeller sendet Ihnen ein Angebot mit Preis per E-Mail.",
     surPlace: "Sie bezahlen vor Ort.",
+    payerComplet: (m) => `Sie bezahlen ${m} jetzt, mit TWINT oder Karte.`,
+    payerAcompte: (a, s) => `Sie bezahlen jetzt eine Anzahlung von ${a}, mit TWINT oder Karte; den Restbetrag von ${s} vor Ort.`,
+    payer: (m) => `Bezahlen · ${m}`,
+    paiementTitre: "Zahlung",
+    paiementTenue: (n) => `Ihre Plätze sind während der Zahlung ${n} Minuten reserviert.`,
+    paiementEssai: "Demonstration: Es wird kein Betrag belastet.",
+    paiementTwint: "Mit TWINT bezahlen",
+    paiementCarte: "Mit Karte bezahlen",
+    paiementExpire: "Die Zeit zum Bezahlen ist abgelaufen und der Termin ist nicht mehr frei. Es wurde nichts belastet. Bitte wählen Sie einen anderen Zeitpunkt.",
+    paiementFait: "Diese Buchung ist bereits bezahlt.",
     age: (ans) => `Die Weindegustation ist Personen ab ${ans} Jahren vorbehalten.`,
     confirmer: (m) => (m ? `Buchen · ${m}` : "Buchen"),
     envoyerDemande: "Anfrage senden",
@@ -243,6 +274,16 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     parLaCave: (h) => `The cellar confirms your request within ${delai(h, "en")}.`,
     devisTexte: "The cellar will email you a proposal and a price.",
     surPlace: "You pay at the cellar.",
+    payerComplet: (m) => `You pay ${m} now, by TWINT or card.`,
+    payerAcompte: (a, s) => `You pay a deposit of ${a} now, by TWINT or card; the balance of ${s} at the cellar.`,
+    payer: (m) => `Pay · ${m}`,
+    paiementTitre: "Payment",
+    paiementTenue: (n) => `Your places are held for ${n} minutes while you pay.`,
+    paiementEssai: "Demonstration: no amount is charged.",
+    paiementTwint: "Pay with TWINT",
+    paiementCarte: "Pay by card",
+    paiementExpire: "The time to pay has run out and the slot is no longer free. Nothing was charged. Please choose another time.",
+    paiementFait: "This booking is already paid.",
     age: (ans) => `Wine tasting is for people aged ${ans} and over.`,
     confirmer: (m) => (m ? `Book · ${m}` : "Book"),
     envoyerDemande: "Send request",

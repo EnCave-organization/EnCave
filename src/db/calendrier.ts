@@ -44,7 +44,8 @@ async function noter(tx: Transaction, caveId: string, objet: "offre" | "fermetur
 /** E3.2 — Les places prises, par créneau : une seule requête, déjà additionnée par la base. */
 export async function placesReservees(tx: Transaction, exclure?: string) {
   const personnes = sql<number>`sum(${reservations.adultes} + ${reservations.enfants})::int`;
-  const tenues = notInArray(reservations.statut, [...STATUTS_ANNULES]);
+  // E8 — Une réservation en cours de paiement tient ses places jusqu'à la fin de son délai (15 minutes), pas au-delà.
+  const tenues = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not (${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now())`);
   return tx
     .select({ offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, personnes })
     .from(reservations)

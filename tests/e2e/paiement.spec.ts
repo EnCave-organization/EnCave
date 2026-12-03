@@ -1,0 +1,73 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+// Parcours E8 sur la cave de démonstration, à 390 px. Mode essai (D-079) : le paiement est simulé, aucun argent ne bouge.
+// Le semis met la « Soirée raclette et Cornalin » en paiement complet à la réservation.
+const CAVE = "/cave/trois-murets";
+const marque = Date.now();
+const NOM = `TEST paiement ${marque}`;
+
+test.describe.configure({ mode: "serial" });
+
+test.beforeEach(async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `203.0.113.${marque % 250}` });
+});
+
+async function sansDefilementHorizontal(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+}
+
+test("E8.1, E8.2 — le visiteur paie l'événement en entier avec TWINT, la réservation est confirmée", async ({ page }) => {
+  await page.goto("/r/trois-murets?lang=fr");
+  await page.locator(".mod-offer").filter({ hasText: /Soirée raclette/ }).click();
+  await page.locator("a.mod-time").first().click();
+  await page.locator("input[name=a]").fill("2");
+  await page.locator("form button[type=submit]").click();
+  await page.getByLabel("Prénom et nom").fill(NOM);
+  await page.getByLabel("E-mail").fill(`paiement-${marque}@example.com`);
+  await page.waitForTimeout(3_200);
+  await page.getByRole("button", { name: "Payer · 130 CHF" }).click();
+
+  await expect(page.getByRole("heading", { name: "Paiement" })).toBeVisible();
+  await expect(page.getByText("Démonstration : aucun montant n'est débité.")).toBeVisible();
+  await expect(page.locator(".mod-hint", { hasText: "Vos places sont tenues 15 minutes pendant le paiement." })).toBeVisible();
+  await sansDefilementHorizontal(page);
+  await page.getByRole("button", { name: "Payer avec TWINT" }).click();
+
+  await expect(page.getByRole("heading", { name: "C'est réservé" })).toBeVisible();
+  await expect(page.getByText("130 CHF payés en ligne (TWINT)")).toBeVisible();
+});
+
+test("E8.4 — la cave voit le paiement dans la fiche et rembourse en partie", async ({ page }) => {
+  await page.goto(`${CAVE}/reservations?q=${encodeURIComponent(NOM)}`);
+  await page.getByRole("link", { name: NOM }).first().click();
+  const carte = page.locator("section.pay-fiche");
+  await expect(carte.getByText("Payé en ligne", { exact: true })).toBeVisible();
+  await expect(carte.getByText("Payé par TWINT")).toBeVisible();
+  await carte.locator("summary", { hasText: "Rembourser" }).click();
+  await carte.getByLabel("Montant, en CHF").fill("200");
+  await carte.getByRole("button", { name: "Confirmer le remboursement" }).click();
+  // Plus que ce qui a été payé : refusé, rien ne bouge.
+  await expect(page.getByText("Indique un montant à rembourser, au plus ce qui a été payé.")).toBeVisible();
+  await page.locator("section.pay-fiche").locator("summary", { hasText: "Rembourser" }).click();
+  await page.locator("section.pay-fiche").getByLabel("Montant, en CHF").fill("30");
+  await page.locator("section.pay-fiche").getByLabel("Motif").fill("Geste commercial");
+  await page.locator("section.pay-fiche").getByRole("button", { name: "Confirmer le remboursement" }).click();
+  await expect(page.getByText("Remboursement fait. Le message au visiteur est prêt.")).toBeVisible();
+  await expect(page.locator("section.pay-fiche").getByText("Acompte payé, solde de 30 CHF sur place")).toBeVisible();
+  await expect(page.getByText("Remboursé : 30 CHF. Motif : geste commercial")).toBeVisible();
+  await sansDefilementHorizontal(page);
+});
+
+test("E8.5 — le relevé du mois et l'export pour la comptabilité", async ({ page }) => {
+  await page.goto(`${CAVE}/paiements`);
+  await expect(page.getByRole("heading", { level: 1, name: "Paiements" })).toBeVisible();
+  await expect(page.getByText(`${NOM} · N°`).first()).toBeVisible();
+  await sansDefilementHorizontal(page);
+  const [telechargement] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Exporter pour la comptabilité" }).click()]);
+  const csv = await readFile(await telechargement.path(), "utf8");
+  expect(csv).toContain("Date;Mouvement;Montant CHF;Moyen;Réservation;Visiteur;Offre;Référence");
+  expect(csv).toContain(`Encaissement;130.00;TWINT`);
+  expect(csv).toContain(`Remboursement;-30.00;TWINT`);
+  expect(csv).toMatch(/;Net;/);
+});

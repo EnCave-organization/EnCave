@@ -183,6 +183,13 @@ describe("E1.3 et E1.4 — saisie de la fiche", () => {
   } as unknown as SaisieOffre;
   const lire = (modif: Record<string, unknown>) => schemaSaisieOffre.safeParse({ ...base, ...modif });
 
+  it("E8.1 — paiement en ligne : acompte entre 10 et 90 %, prix fixé et confirmation immédiate exigés", () => {
+    expect(lire({ modePaiement: "acompte", acomptePourcent: "30" }).success).toBe(true);
+    expect(erreursParChamp(lire({ modePaiement: "acompte", acomptePourcent: "5" }).error!).acomptePourcent).toMatch(/10 à 90/);
+    expect(erreursParChamp(lire({ modePaiement: "complet", modePrix: "sur_devis", prix: "" }).error!).modePaiement).toMatch(/prix fixé/);
+    expect(erreursParChamp(lire({ modePaiement: "complet", confirmation: "par_la_cave" }).error!).modePaiement).toMatch(/confirmation immédiate/);
+    expect(lire({ modePaiement: "sur_place", confirmation: "par_la_cave" }).success).toBe(true);
+  });
   it("« 25,50 » et « 25.5 » donnent 2550 centimes", () => {
     expect(lireMontant("25,50")).toBe(2550);
     expect(lireMontant("25.5")).toBe(2550);

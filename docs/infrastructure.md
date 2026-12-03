@@ -62,6 +62,8 @@ Variables créées dans Vercel (valeurs cachées, type « sensitive ») :
 
 **Connexion (D-075)** : le back-office `/cave/<slug>` demande une connexion par code e-mail sur `/connexion`. La cave de démonstration affiche son code à l'écran ; comptes : `claire@trois-murets.example` (propriétaire), `pierre@trois-murets.example` (bureau), `lea@trois-murets.example` (accueil). La variable `ENCAVE_DEMO` est à retirer de Vercel quand la première vraie cave arrive : la cave fictive ne doit plus exister en production, puisqu'elle affiche son code à l'écran. Une vraie cave s'ouvre avec `pnpm cave:creer` (voir `src/db/creer-cave.ts`) ; ses codes partent par Brevo seulement quand les envois sont ouverts (D-064).
 
+**Paiement (D-079)** : simulé tant que la variable `PAIEMENTS_MODE` n'est pas posée à `reel` dans Vercel. Ne pas la poser avant que Sam ait ouvert le compte de plateforme Stripe et qu'une cave ait relié le sien : en mode `reel` sans Stripe branché, EnCave refuse le paiement.
+
 ## GitHub
 
 | Quoi | État |

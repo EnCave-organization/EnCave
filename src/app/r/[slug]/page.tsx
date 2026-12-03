@@ -1,3 +1,4 @@
+import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import type { Metadata } from "next";
 import Form from "next/form";
 import { cookies, headers } from "next/headers";
@@ -139,7 +140,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
             </>
           )}
           <p className="mod-hint">
-            {[!o.surDemande && restantes <= 4 ? `${T.plusQue} ${T.places(restantes)}.` : null, o.modePrix !== "sur_devis" && o.modePrix !== "gratuit" ? T.surPlace : null].filter(Boolean).join(" ")}
+            {[!o.surDemande && restantes <= 4 ? `${T.plusQue} ${T.places(restantes)}.` : null, o.modePrix !== "sur_devis" && o.modePrix !== "gratuit" && (o.modePaiement === "sur_place" || o.modePaiement === "aucun") ? T.surPlace : null].filter(Boolean).join(" ")}
           </p>
           <div className="mod-foot">
             <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat, { heure: o.surDemande ? etat.heure : undefined, date: o.surDemande ? undefined : etat.date, a: undefined, e: undefined, options: {}, erreur: undefined })}>
@@ -158,6 +159,8 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
   const total = montantReservation(o, adultes, enfants, choisies.filter((x) => x.quantite > 0).map((x) => ({ nom: x.nom, prixCentimes: x.prixCentimes, quantite: x.quantite })));
   const jeton = signerFormulaire(maintenant, cleFormulaire());
+  // E8.1 — Ce qui se paie en ligne maintenant (rien pour une demande : la cave décide d'abord).
+  const enLigne = issue.type === "confirmee" ? aPayerEnLigne(o.modePaiement, total, o.acomptePourcent) : 0;
   const saisie = lireSaisie((await cookies()).get(COOKIE_SAISIE)?.value);
   return (
     <Coquille {...base} etape={3}>
@@ -193,7 +196,12 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
         <ul className="mod-terms">
           <li>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(cave.demandeDelaiHeures) : T.immediate}</li>
           {issue.type !== "devis" && <li>{T.annulation(o.annulationGratuiteHeures)}</li>}
-          {total ? <li>{T.surPlace}</li> : null}
+          {enLigne > 0 ? (
+            <li>{enLigne < (total ?? 0) ? T.payerAcompte(formaterChf(enLigne), formaterChf((total ?? 0) - enLigne)) : T.payerComplet(formaterChf(enLigne))}</li>
+          ) : total ? (
+            <li>{T.surPlace}</li>
+          ) : null}
+          {enLigne > 0 && <li>{T.paiementTenue(REGLES_PAIEMENT.tenueMinutes)}</li>}
           <li>{T.age(cave.ageMinimum)}</li>
           <li>
             <Icone icone={ShieldCheck} taille={14} />
@@ -211,7 +219,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
             {T.retour}
           </Lien>
           <button type="submit" className="mod-btn">
-            {issue.type === "confirmee" ? T.confirmer(total ? formaterChf(total) : null) : T.envoyerDemande}
+            {enLigne > 0 ? T.payer(formaterChf(enLigne)) : issue.type === "confirmee" ? T.confirmer(total ? formaterChf(total) : null) : T.envoyerDemande}
           </button>
           <AttenteEnvoi />
         </div>

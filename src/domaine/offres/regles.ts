@@ -2,6 +2,7 @@
  * Règles métier du catalogue d'offres (E1), sans base ni écran.
  * Chaque règle cite la référence produit (docs/produit/reference-encave.md, E1).
  */
+import type { ModePaiement } from "@/domaine/paiement/choix";
 import {
   LANGUE_DE_SAISIE,
   LIBELLES_LANGUE,
@@ -53,6 +54,10 @@ export type Offre = {
   confirmation: Confirmation;
   delaiMinHeures: number;
   annulationGratuiteHeures: number;
+  /** E8.1 — Sans paiement, sur place, acompte ou complet en ligne. */
+  modePaiement: ModePaiement;
+  /** E8.1 — La part payée en ligne pour un acompte. */
+  acomptePourcent: number | null;
   lieu: string;
   infosPratiques: string;
   textes: TexteOffre[];
@@ -92,6 +97,9 @@ export function nouvelleOffre(cave: ReglagesNouvelleOffre): Offre {
     confirmation: cave.offreConfirmationDefaut,
     delaiMinHeures: cave.offreDelaiMinHeuresDefaut,
     annulationGratuiteHeures: cave.offreAnnulationHeuresDefaut,
+    // D-066 : sur place par défaut ; la cave choisit l'acompte ou le paiement complet offre par offre.
+    modePaiement: "sur_place",
+    acomptePourcent: null,
     lieu: cave.adresse,
     infosPratiques: "",
     textes: [],

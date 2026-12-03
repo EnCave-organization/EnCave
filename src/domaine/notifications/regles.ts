@@ -115,6 +115,8 @@ export type DonneesMessage = {
   details: Record<string, unknown>;
   /** Le modèle de la cave (E4.6) ; sinon celui de départ. */
   modele?: Modele | null;
+  /** E8.5 — Ce qui est payé en ligne (remboursements déduits) et par quel moyen : le reçu tient dans le message. */
+  paye?: { centimes: number; moyen: string } | null;
 };
 
 export type MessageRendu = { sujet: string; texte: string; html: string };
@@ -174,8 +176,15 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     const prix = Number(d.details.prixCentimes);
     const total = Number(d.details.montantCentimes);
     if (prix > 0 && total > 0) lignes.push([L.montant, L.prixPropose(formaterChf(prix), formaterChf(total))]);
+  } else if (d.type === "remboursement") {
+    const c = Number(d.details.montantCentimes);
+    if (c > 0) lignes.push([L.rembourse, formaterChf(c)]);
   } else if (d.type !== "annulation") {
-    if (d.modePrix === "gratuit" || d.montantCentimes === 0) lignes.push([L.montant, L.gratuit]);
+    const paye = d.paye && d.paye.centimes > 0 ? d.paye : null;
+    if (paye) {
+      const solde = d.montantCentimes !== null ? d.montantCentimes - paye.centimes : 0;
+      lignes.push([L.montant, `${L.paye(formaterChf(paye.centimes), paye.moyen)}${solde > 0 ? `, ${L.solde(formaterChf(solde))}` : ""}`]);
+    } else if (d.modePrix === "gratuit" || d.montantCentimes === 0) lignes.push([L.montant, L.gratuit]);
     else if (d.montantCentimes !== null) lignes.push([L.montant, L.surPlace(formaterChf(d.montantCentimes))]);
   }
   if (!merci) lignes.push([L.numero, String(d.numero)]);
@@ -184,6 +193,9 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   if (d.type === "annulation") {
     const motif = motifPour(d.details.motif, d.langue);
     if (motif) lignes.push([L.motif, motif]);
+    // E8.3 — Le remboursement parti avec l'annulation.
+    const rembourse = Number(d.details.rembourseCentimes);
+    if (rembourse > 0) lignes.push([L.rembourse, formaterChf(rembourse)]);
     // Le mot de la cave est écrit en français : il n'est repris que pour un visiteur francophone.
     if (d.langue === "fr" && typeof d.details.mot === "string" && d.details.mot.trim()) extra.push(d.details.mot.trim());
   }
@@ -192,7 +204,7 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   if (merci) {
     if (typeof d.details.avis === "string" && /^https:\/\//.test(d.details.avis)) boutons.push([L.avis, d.details.avis]);
   } else if (d.lien && d.type === "devis") boutons.push([L.accepter, d.lien]);
-  else if (d.lien && d.type !== "annulation") boutons.push([L.gerer, d.lien], [L.agenda, `${d.lien}/agenda.ics`]);
+  else if (d.lien && d.type !== "annulation" && d.type !== "remboursement") boutons.push([L.gerer, d.lien], [L.agenda, `${d.lien}/agenda.ics`]);
 
   const salut = d.nom.trim() ? `${L.bonjour} ${d.nom.trim()},` : `${L.bonjour},`;
   // Le nom de la cave une seule fois dans la signature (campagne métier du 3.12.2026 : il apparaissait deux fois).

@@ -3,6 +3,8 @@
  * La fiche d'une offre (E1.2 à E1.10), reprise de la maquette (docs/maquettes/app/e-offres.js).
  * Toutes les valeurs de départ viennent du serveur : offre en base, ou réglages de la cave.
  */
+import { AIDES_MODE_PAIEMENT, LIBELLES_MODE_PAIEMENT, MODES_PAIEMENT } from "@/domaine/paiement/choix";
+import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { useActionState, useState, startTransition, type FormEvent } from "react";
 import { AlertTriangle, Sparkles, Trash2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -443,6 +445,32 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
               </select>
             </Champ>
           </div>
+        </Carte>
+
+        <Carte id="paiement" titre="Paiement">
+          <fieldset className={`ec-field${e.modePaiement ? " is-error" : ""}`}>
+            <legend className="ec-label">Comment le visiteur paie</legend>
+            <div className="pay-modes">
+              {MODES_PAIEMENT.map((m) => (
+                <label key={m} className="line">
+                  <input type="radio" name="modePaiement" value={m} defaultChecked={offre.modePaiement === m} />
+                  <span className="t">
+                    <b>{LIBELLES_MODE_PAIEMENT[m]}</b>
+                    <span>{AIDES_MODE_PAIEMENT[m]}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {e.modePaiement && <span className="ec-help">{e.modePaiement}</span>}
+          </fieldset>
+          <div className="pay-acompte">
+            <Champ label="Acompte (%)" erreur={e.acomptePourcent} aide={`De ${REGLES_PAIEMENT.acompteMinPourcent} à ${REGLES_PAIEMENT.acompteMaxPourcent} %, arrondi au franc. Le reste se paie sur place.`}>
+              <input className="ec-input num" name="acomptePourcent" type="number" inputMode="numeric" min={REGLES_PAIEMENT.acompteMinPourcent} max={REGLES_PAIEMENT.acompteMaxPourcent} defaultValue={offre.acomptePourcent ?? REGLES_PAIEMENT.acompteDefautPourcent} />
+            </Champ>
+          </div>
+          <p className="quiet">
+            En ligne, le visiteur paie par TWINT ou par carte ; les places sont tenues {REGLES_PAIEMENT.tenueMinutes} minutes pendant le paiement. L&apos;argent va sur le compte de la cave, EnCave ne le touche jamais.
+          </p>
         </Carte>
 
         <div className="savebar">

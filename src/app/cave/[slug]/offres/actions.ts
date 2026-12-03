@@ -62,6 +62,8 @@ function lireFormulaire(fd: FormData) {
     confirmation: texte("confirmation"),
     delaiMinHeures: texte("delaiMinHeures"),
     annulationGratuiteHeures: texte("annulationGratuiteHeures"),
+    modePaiement: texte("modePaiement") || undefined,
+    acomptePourcent: texte("acomptePourcent"),
     lieu: texte("lieu"),
     infosPratiques: texte("infosPratiques"),
     options: noms.map((nom, i) => ({ nom, prix: prix[i] ?? "" })).filter((o) => o.nom.trim() || o.prix.trim()),
