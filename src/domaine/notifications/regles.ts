@@ -2,6 +2,7 @@
  * Les règles pures des notifications (E4) : quand un message part, ce qu'il dit, à qui il peut partir.
  * Aucune n'envoie rien : l'envoi passe par `src/db/notifications.ts` et le connecteur Brevo.
  */
+import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import { instantDepuis } from "@/domaine/calendrier/heure";
 import { LIBELLES_LANGUE, type Langue, type ModePrix, type TypeOffre } from "@/domaine/offres/choix";
 import { formaterChf } from "@/domaine/offres/format";
@@ -116,7 +117,7 @@ export type DonneesMessage = {
   /** Le modèle de la cave (E4.6) ; sinon celui de départ. */
   modele?: Modele | null;
   /** E8.5 — Ce qui est payé en ligne (remboursements déduits) et par quel moyen : le reçu tient dans le message. */
-  paye?: { centimes: number; moyen: string } | null;
+  paye?: { centimes: number; moyen: MoyenPaiement } | null;
 };
 
 export type MessageRendu = { sujet: string; texte: string; html: string };
@@ -183,7 +184,7 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     const paye = d.paye && d.paye.centimes > 0 ? d.paye : null;
     if (paye) {
       const solde = d.montantCentimes !== null ? d.montantCentimes - paye.centimes : 0;
-      lignes.push([L.montant, `${L.paye(formaterChf(paye.centimes), paye.moyen)}${solde > 0 ? `, ${L.solde(formaterChf(solde))}` : ""}`]);
+      lignes.push([L.montant, `${L.paye(formaterChf(paye.centimes), L.moyens[paye.moyen])}${solde > 0 ? `, ${L.solde(formaterChf(solde))}` : ""}`]);
     } else if (d.modePrix === "gratuit" || d.montantCentimes === 0) lignes.push([L.montant, L.gratuit]);
     else if (d.montantCentimes !== null) lignes.push([L.montant, L.surPlace(formaterChf(d.montantCentimes))]);
   }

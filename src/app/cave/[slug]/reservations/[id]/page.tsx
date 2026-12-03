@@ -17,7 +17,7 @@ import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../../donnees";
 import { accepter, chiffrer, confirmer, presence, rembourser } from "../actions";
 import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
-import { etatEncaissement, MESSAGES_PAIEMENT, payeNet } from "@/domaine/paiement/regles";
+import { etatEncaissement, MESSAGES_PAIEMENT, payeNet, remboursePar } from "@/domaine/paiement/regles";
 import { ErreurReservation, Montant, Statut } from "../ui";
 
 export const metadata = { title: "Réservation · EnCave" };
@@ -57,7 +57,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   const paye = payeNet(r.paiements);
   const annulee = (STATUTS_ANNULES as readonly string[]).includes(r.statut);
-  const encaissement = etatEncaissement({ mode: r.offre.modePaiement, montantCentimes: r.montantCentimes, paye, annulee, aPayer: r.statut === "a_payer" });
+  const encaissement = etatEncaissement({ mode: r.offre.modePaiement, montantCentimes: r.montantCentimes, paye, rembourse: remboursePar(r.paiements), annulee, aPayer: r.statut === "a_payer" });
   const mouvements = r.paiements.filter((p) => p.etat === "reussi");
   const erreurPaiement = typeof q.erreur === "string" && q.erreur.startsWith("p-") ? MESSAGES_PAIEMENT[q.erreur.slice(2) as keyof typeof MESSAGES_PAIEMENT] : undefined;
   const bouton = (act: (typeof actions)[number]) => actions.includes(act) && (gere || act === "venue" || act === "absente");

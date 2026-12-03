@@ -146,6 +146,25 @@ describe("E8.1, E8.2, E8.5 — payer en ligne", () => {
     expect((await mouvements(cave, r.id)).map((m) => m.etat)).toEqual(["annule"]);
   });
 
+  it("délai dépassé mais la place est encore libre : le paiement est accepté et la réservation confirmée", async () => {
+    const cave = await nouvelleCave("pay-retard");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ tenueJusquAu: new Date(Date.now() - 60_000) }).where(eq(reservations.id, r.id)), b);
+    expect(await confirmerPaiement(cave, r.jeton, "carte", new Date(), b)).toBe("payee");
+    expect(await statut(cave, r.id)).toBe("confirmee");
+  });
+
+  it("la cave annule un paiement jamais fait : places rendues, aucun message au visiteur, qui n'a jamais été confirmé", async () => {
+    const cave = await nouvelleCave("pay-abandon");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await annulerReservation(cave.id, r.id, "Mauvais temps", "", b);
+    expect(await statut(cave, r.id)).toBe("annulee_cave");
+    expect(await messages(cave, r.id)).toEqual([]);
+    expect((await mouvements(cave, r.id)).map((m) => m.etat)).toEqual(["annule"]);
+  });
+
   it("la tâche du soir rend les places des paiements jamais faits", async () => {
     const cave = await nouvelleCave("pay-soir");
     const o = await offre(cave, { modePaiement: "complet" });

@@ -8,7 +8,7 @@ import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { lireDisponibilites, type CalendrierEnBase } from "./calendrier";
 import { noter, offreVerrouillee, SaisieReservationRefusee } from "./reservations";
 import { demandes, paiements, reservations, visiteurs } from "./schema";
-import { payeNet } from "@/domaine/paiement/regles";
+import { payeNet, remboursePar } from "@/domaine/paiement/regles";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { ETATS_A_TRAITER } from "@/domaine/demandes/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
@@ -32,6 +32,7 @@ export type InviteDuJour = {
   montantCentimes: number | null;
   /** E8 — Payé en ligne, remboursements déduits. */
   paye: number;
+  rembourse: number;
 };
 
 export type ATraiter = { id: string; nom: string; personnes: number; date: string; heure: string; devis: EtatDevis | null; tenueJusquAu: Date | null };
@@ -75,7 +76,10 @@ export function lireJournee(caveId: string, date: string, b?: Base): Promise<Jou
         .orderBy(asc(reservations.heure), asc(reservations.creeeLe));
       const ids = invites.map((i) => i.id);
       const mouvements = ids.length ? await tx.select().from(paiements).where(inArray(paiements.reservationId, ids)) : [];
-      const avecPaye = invites.map((i) => ({ ...i, paye: payeNet(mouvements.filter((m) => m.reservationId === i.id)) }));
+      const avecPaye = invites.map((i) => {
+        const ms = mouvements.filter((m) => m.reservationId === i.id);
+        return { ...i, paye: payeNet(ms), rembourse: remboursePar(ms) };
+      });
       const aTraiter = await tx
         .select({
           id: reservations.id,

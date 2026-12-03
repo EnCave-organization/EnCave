@@ -282,9 +282,12 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
       const [o] = await tx.select({ h: offres.annulationGratuiteHeures }).from(offres).where(eq(offres.id, r.offreId));
       await abandonnerEnAttente(tx, id);
       const rembourse = await rembourserALAnnulation(tx, c, r, statut === "annulee_visiteur" ? "visiteur" : "cave", o.h, new Date());
-      await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }), ...(rembourse && { rembourseCentimes: rembourse }) }, statut === "annulee_visiteur" ? "visiteur" : "cave");
+      await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }), ...(rembourse && { rembourseCentimes: rembourse }) });
       // D-068 : une erreur de la cave ne devient jamais un message au visiteur.
-      if (!erreur) await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...(rembourse && { rembourseCentimes: rembourse }) });
+      // Un paiement jamais fait : le visiteur n'a reçu aucune confirmation, on ne lui annonce pas d'annulation.
+      if (!erreur && r.statut !== "a_payer") await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...(rembourse && { rembourseCentimes: rembourse }) });
+      // Mais de l'argent rendu se dit toujours : le visiteur a bien payé (campagne secrétaire E6 à E8).
+      if (erreur && rembourse > 0) await prevenir(tx, caveId, r, "remboursement", { montantCentimes: rembourse });
     },
     b,
   );
@@ -412,6 +415,8 @@ export type LigneReservation = {
   /** E7.3 — La note après la visite (fiche du visiteur). */
   noteApres: string;
   montantCentimes: number | null;
+  /** E8 — Payé en ligne, remboursements déduits (la liste le montre sans ouvrir la fiche). */
+  payeCentimes: number;
   visiteurId: string;
   nom: string;
 };
@@ -431,6 +436,8 @@ const colonnesListe = {
   remarques: reservations.remarques,
   noteApres: reservations.noteApres,
   montantCentimes: reservations.montantCentimes,
+  // Une sous-requête par ligne, dans la même requête (pas d'aller-retour de plus) ; la RLS s'y applique aussi.
+  payeCentimes: sql<number>`coalesce((select sum(case when p.sens = 'encaissement' then p.montant_centimes else -p.montant_centimes end) from paiements p where p.reservation_id = ${reservations.id} and p.etat = 'reussi'), 0)::int`,
   visiteurId: reservations.visiteurId,
   nom: visiteurs.nom,
 };

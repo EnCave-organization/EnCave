@@ -89,6 +89,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — Correctifs des campagnes E6 à E8
+- Campagnes de la secrétaire et du vigneron sur E6, E7 et E8, en production. Point grave : l'IA ne lisait aucun message en production. Le schéma a été corrigé et la raison d'un refus va au journal de Vercel, à vérifier après le déploiement. Écarts d'argent et d'interface corrigés (D-080). 359 tests unitaires, 58 parcours téléphone.
+
 ### 03.12.2026 — E8 Paiement
 - Suite de « enchaîne jusqu'à finir E8 ». E8 en code (D-079) : mode de paiement par offre, page de paiement du visiteur (simulation TWINT ou carte), places tenues 15 minutes, reçu dans la confirmation, remboursements automatiques et manuels, relevé du mois et export CSV, onglet Paiements (migration 0013). 356 tests unitaires, 58 parcours téléphone.
 - Perf : onglet Paiements 105 à 149 ms en local, fiche d'une réservation 106 à 174 ms ; liste des offres, médiane 131 ms.

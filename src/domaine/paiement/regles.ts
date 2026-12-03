@@ -43,6 +43,11 @@ export function acompteValide(p: number): boolean {
 
 export type Mouvement = { sens: SensPaiement; etat: EtatPaiement; montantCentimes: number };
 
+/** Ce qui a été remboursé. */
+export function remboursePar(ms: Mouvement[]): number {
+  return ms.filter((m) => m.etat === "reussi" && m.sens === "remboursement").reduce((n, m) => n + m.montantCentimes, 0);
+}
+
 /** Ce qui est réellement payé, remboursements déduits. */
 export function payeNet(ms: Mouvement[]): number {
   return ms.filter((m) => m.etat === "reussi").reduce((n, m) => n + (m.sens === "encaissement" ? m.montantCentimes : -m.montantCentimes), 0);
@@ -64,12 +69,20 @@ export function remboursementPermis(montantCentimes: number, paye: number): bool
 }
 
 /** La place d'un paiement dans la fiche et la liste du jour (maquette : payInfo). */
-export function etatEncaissement(p: { mode: ModePaiement; montantCentimes: number | null; paye: number; annulee: boolean; aPayer: boolean }): { libelle: string; ton: "ok" | "info" | "attention" | "neutral" } {
+export function etatEncaissement(p: { mode: ModePaiement; montantCentimes: number | null; paye: number; rembourse?: number; annulee: boolean; aPayer: boolean }): { libelle: string; ton: "ok" | "info" | "attention" | "neutral" } {
   const { montantCentimes: total, paye } = p;
+  const rembourse = p.rembourse ?? 0;
   if (p.annulee) return { libelle: paye > 0 ? `Reste à rembourser : ${formaterChf(paye)}` : "", ton: "neutral" };
   if (p.aPayer) return { libelle: "Paiement en cours", ton: "attention" };
   if (total === null) return { libelle: "Prix à fixer", ton: "attention" };
   if (total === 0) return { libelle: "Gratuit", ton: "neutral" };
+  // Un geste commercial ne crée pas de dette : ce qui reste dû se compte sur l'encaissé, pas sur le net.
+  if (rembourse > 0) {
+    const reste = Math.max(0, total - paye - rembourse);
+    return { libelle: `Payé en ligne, ${formaterChf(rembourse)} remboursés${reste > 0 ? `, solde de ${formaterChf(reste)} sur place` : ""}`, ton: reste > 0 ? "info" : "ok" };
+  }
+  // Un groupe qui a diminué après paiement : la cave voit ce qu'elle doit rendre (campagne secrétaire E6 à E8).
+  if (paye > total) return { libelle: `Trop-perçu : ${formaterChf(paye - total)} à rembourser`, ton: "attention" };
   const du = Math.max(0, total - paye);
   if (paye > 0 && du === 0) return { libelle: "Payé en ligne", ton: "ok" };
   if (paye > 0) return { libelle: `Acompte payé, solde de ${formaterChf(du)} sur place`, ton: "info" };

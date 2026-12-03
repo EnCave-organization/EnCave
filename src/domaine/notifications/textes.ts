@@ -4,6 +4,7 @@
  * chaque cave peut les réécrire (table `modeles_messages`). Règle E4 : un visiteur
  * germanophone ne lit aucun mot de français, donc chaque libellé existe dans les trois langues.
  */
+import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Langue, TypeOffre } from "@/domaine/offres/choix";
 import type { TypeMessage } from "@/domaine/reservations/choix";
 
@@ -74,6 +75,8 @@ export const LIBELLES: Record<
     avis: string;
     /** E8.5 — Le reçu dans la confirmation, et le remboursement. */
     paye: (montant: string, moyen: string) => string;
+    /** Le moyen de paiement, dans la langue du visiteur. */
+    moyens: Record<MoyenPaiement, string>;
     solde: (montant: string) => string;
     rembourse: string;
     motif: string;
@@ -99,6 +102,7 @@ export const LIBELLES: Record<
     accepter: "Accepter le prix",
     avis: "Laisser un avis sur Google",
     paye: (m, moyen) => `${m} payés en ligne (${moyen})`,
+    moyens: { twint: "TWINT", carte: "carte" },
     solde: (m) => `solde de ${m} à régler sur place`,
     rembourse: "Remboursé",
     motif: "Motif",
@@ -123,6 +127,7 @@ export const LIBELLES: Record<
     accepter: "Preis annehmen",
     avis: "Bewertung auf Google schreiben",
     paye: (m, moyen) => `${m} online bezahlt (${moyen})`,
+    moyens: { twint: "TWINT", carte: "Karte" },
     solde: (m) => `Restbetrag von ${m} vor Ort zu bezahlen`,
     rembourse: "Zurückerstattet",
     motif: "Grund",
@@ -147,6 +152,7 @@ export const LIBELLES: Record<
     accepter: "Accept the price",
     avis: "Leave a review on Google",
     paye: (m, moyen) => `${m} paid online (${moyen})`,
+    moyens: { twint: "TWINT", carte: "card" },
     solde: (m) => `balance of ${m} to be paid at the cellar`,
     rembourse: "Refunded",
     motif: "Reason",

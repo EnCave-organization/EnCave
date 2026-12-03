@@ -2,6 +2,7 @@
  * E1.8 — Dicter une offre par message vocal : l'IA transcrit, puis remplit la fiche,
  * la cave relit et valide. L'offre dictée est toujours un brouillon.
  */
+import { choixOuNul, ouNul } from "@/domaine/schema-ia";
 import { z } from "zod";
 import {
   DUREES_PROPOSEES,
@@ -117,15 +118,15 @@ export const schemaExtraitDictee = z.object({
 });
 export type ExtraitDictee = z.infer<typeof schemaExtraitDictee>;
 
-const nul = (type: string) => ({ type: [type, "null"] });
+const nul = (type: string) => ouNul({ type });
 /** Le schéma JSON demandé à l'IA (le même que `schemaExtraitDictee`). */
 export const SCHEMA_JSON_DICTEE = {
   type: "object",
   properties: {
-    type: { type: ["string", "null"], enum: [...TYPES_OFFRE, null] },
+    type: choixOuNul(TYPES_OFFRE),
     titre: nul("string"),
     description: nul("string"),
-    modePrix: { type: ["string", "null"], enum: [...MODES_PRIX, null] },
+    modePrix: choixOuNul(MODES_PRIX),
     prixFrancs: nul("number"),
     prixEnfantFrancs: nul("number"),
     dureeMinutes: nul("number"),

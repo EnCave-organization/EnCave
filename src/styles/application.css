@@ -155,8 +155,8 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
   .main{padding:var(--space-3) var(--space-4) var(--space-8);font-size:15px;line-height:21px}
   .ec-input{font-size:16px}
   .ec-btn{min-height:var(--touch-min)}
-  .ec-btn--sm{min-height:36px}
-  .ec-chip{min-height:38px}
+  .ec-btn--sm{min-height:var(--touch-min)}
+  .ec-chip{min-height:var(--touch-min)}
   .topsearch,.who span{display:none}
   .topcave,.topmic{display:flex}
   .topcave{min-height:var(--touch-min)}

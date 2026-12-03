@@ -105,12 +105,15 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const choisies = o.options.map((op) => ({ ...op, quantite: entier(etat.options?.[op.id], 0) }));
   const n = adultes + enfants;
 
+  // Un groupe hors des limites de l'offre reste à l'étape 3, avant les coordonnées et le prix (campagne vigneron E6 à E8).
+  const horsLimites = etat.etape === "coord" && (n < Math.max(1, o.personnesMin) || n > o.personnesMax);
   // Étape 3 : le nombre de personnes et les options (formulaire simple, sans script).
-  if (etat.etape !== "coord") {
+  if (etat.etape !== "coord" || horsLimites) {
     return (
       <Coquille {...base} etape={2}>
         <Recap o={o} ligne={jourHeure!} />
-        <Erreur texte={erreur} />
+        <Erreur texte={horsLimites ? T.refus.personnes : erreur} />
+        <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
         <Form action={`/r/${slug}`} className="mod-form">
           <Cache etat={etat} sans={["a", "e", "etape", "erreur"]} options={false} />
           <input type="hidden" name="etape" value="coord" />

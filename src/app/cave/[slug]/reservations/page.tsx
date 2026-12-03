@@ -9,6 +9,7 @@ import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { Toast } from "@/composants/toast";
 import { caveOu404 } from "../donnees";
 import { Montant, Statut } from "./ui";
+import { formaterChf } from "@/domaine/offres/format";
 
 export const metadata = { title: "Réservations · EnCave" };
 
@@ -38,6 +39,7 @@ function Ligne({ r, slug }: { r: LigneReservation; slug: string }) {
       </div>
       <div className="num c-end c-strong">
         <Montant centimes={r.montantCentimes} />
+        {r.payeCentimes > 0 && <span className="b-paye">{r.montantCentimes !== null && r.payeCentimes >= r.montantCentimes ? "Payé" : `${formaterChf(r.payeCentimes)} payés`}</span>}
       </div>
     </li>
   );

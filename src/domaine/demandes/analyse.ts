@@ -2,6 +2,7 @@
  * E6.2 et E6.3 — Ce que l'IA lit dans un message entrant : est-ce une demande, pour quand, combien, dans quelle langue.
  * L'IA ne décide de rien : `decider` (regles.ts) vérifie tout dans EnCave et choisit la suite.
  */
+import { choixOuNul, ouNul, texteOuNul } from "@/domaine/schema-ia";
 import { z } from "zod";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { CATEGORIES } from "./choix";
@@ -26,8 +27,8 @@ export const schemaAnalyse = z.object({
 });
 export type Analyse = z.infer<typeof schemaAnalyse>;
 
-const texteOuVide = { type: ["string", "null"] };
-const entierOuVide = { type: ["integer", "null"] };
+const texteOuVide = texteOuNul;
+const entierOuVide = ouNul({ type: "integer" });
 
 /** Le même schéma pour le mode « sortie structurée » d'OpenRouter (strict : tout est requis). */
 export const SCHEMA_JSON_ANALYSE = {
@@ -36,7 +37,7 @@ export const SCHEMA_JSON_ANALYSE = {
   required: ["categorie", "langue", "nom", "offreId", "date", "heure", "adultes", "enfants", "remarques", "enFrancais", "doutes"],
   properties: {
     categorie: { type: "string", enum: [...CATEGORIES] },
-    langue: { type: ["string", "null"], enum: [...LANGUES, null] },
+    langue: choixOuNul(LANGUES),
     nom: texteOuVide,
     offreId: texteOuVide,
     date: texteOuVide,

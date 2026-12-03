@@ -465,3 +465,32 @@ maj: 2026-12-03
 **Pourquoi :** référence E8 et D-066 (argent direct à la cave, sans commission). Stripe plutôt que Payrexx : les offres plateforme de Payrexx commencent à 199 CHF par mois, une dépense récurrente pour Sam ; Stripe ne coûte rien tant qu'aucun paiement ne passe (frais par transaction, payés par la cave). La simulation permet de livrer et de tester E8 sans ouvrir de compte au nom de Sam. Sources : https://docs.stripe.com/payments/twint, https://stripe.com/ch/pricing, https://payrexx.com/en-ch/pricing, https://www.twint.ch/en/business-customers/twint-fees/. Écartés : Payrexx (abonnement) ; un paiement après validation par la cave (un second lien à envoyer, à reprendre quand une cave le demande) ; EnCave qui encaisse puis reverse (EnCave tiendrait l'argent des caves).
 **Décidé par :** agent (ouvrir le compte Stripe : Sam)
 **Statut :** active
+
+## D-080 · 03.12.2026 · Correctifs des campagnes E6 à E8 (secrétaire et vigneron)
+**Décision :**
+1. **IA de l'assistant.** Les schémas envoyés à l'IA écrivent une valeur facultative avec `anyOf: [type, null]`, et non plus `type: [x, "null"]` avec un `enum` qui contient null (`src/domaine/schema-ia.ts`, pour la lecture des messages, l'intention du vigneron et la dictée). La traduction marchait en production, la lecture et l'intention jamais : c'est la seule différence entre leurs schémas. La raison d'un refus d'OpenRouter va désormais au journal de Vercel, jamais à l'écran.
+2. **Argent.**
+   - Après un remboursement partiel, la fiche dit « Payé en ligne, X remboursés » et non un faux solde. Un groupe réduit après paiement affiche « Trop-perçu : X à rembourser ».
+   - « Payé » ou « X payés » apparaît dans la liste des réservations, et le libellé reste en casse normale sur la page du jour.
+   - L'écran d'annulation dit ce qui sera remboursé, selon que la cave ou le visiteur annule.
+   - Une annulation pour erreur de saisie qui rend de l'argent prévient le visiteur du remboursement.
+   - L'historique note la cave quand c'est elle qui annule pour le visiteur.
+3. **Paiement en cours.** La cave peut l'annuler, ce qui libère les places sans message, puisque le visiteur n'a jamais été confirmé. La page du visiteur montre ce qui est payé et le solde, avec un bouton « Paiement » tant que rien n'est payé. Le moyen de paiement est traduit (Karte, card).
+4. **Module.** Un nombre de personnes hors des limites de l'offre est refusé à l'étape 3, avec les limites affichées, avant les coordonnées et le prix.
+5. **Interface.**
+   - En mode essai, la bulle de Demandes dit « elle est prête, mais rien ne part ».
+   - Le paiement d'une offre a son propre onglet, juste après Prix.
+   - Les petits boutons et les puces font 44 px au téléphone.
+   - L'historique nomme « Note après la visite » et « Arrivés sans réservation ».
+
+**Pourquoi :** rapports `docs/tests-metier/2026-12-03-campagne-e6-e8-secretaire.md` et `…-vigneron.md`. Les deux campagnes trouvent l'assistant muet en production : le point le plus grave.
+
+**Gardés pour Sam ou pour plus tard :**
+- une offre à acompte réservée par la cave reste confirmée sans paiement (la cave a pris la réservation elle-même ; un lien de paiement viendra si une cave le demande) ;
+- l'acompte d'un visiteur absent reste acquis, et la cave peut rembourser à la main ;
+- les visiteurs de passage au-delà de la capacité sont acceptés (la cave accueille, D-078) ;
+- les réponses de l'assistant du vigneron à côté de la question attendent que la lecture par l'IA marche en production ;
+- un paiement en retard refusé alors qu'il restait de la place n'a pas été reproduit : le test montre qu'il est accepté.
+
+**Décidé par :** agent
+**Statut :** active

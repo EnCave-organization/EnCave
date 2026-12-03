@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { notFound } from "next/navigation";
 import { CalendarPlus, Lock, Phone } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -67,10 +68,22 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           ) : r.montantCentimes !== null && r.etat !== "annulee" ? (
             <>
               <dt>{L.montant}</dt>
-              <dd>{r.montantCentimes === 0 ? L.gratuit : L.surPlace(formaterChf(r.montantCentimes))}</dd>
+              <dd>
+                {r.montantCentimes === 0
+                  ? L.gratuit
+                  : r.paye.centimes > 0
+                    ? // E8 — Ce qui est payé en ligne, et le solde éventuel (campagne secrétaire E6 à E8).
+                      `${L.paye(formaterChf(r.paye.centimes), r.paye.moyen ? L.moyens[r.paye.moyen] : "")}${r.montantCentimes > r.paye.centimes ? `, ${L.solde(formaterChf(r.montantCentimes - r.paye.centimes))}` : ""}`
+                    : L.surPlace(formaterChf(r.montantCentimes))}
+              </dd>
             </>
           ) : null}
         </dl>
+        {r.statut === "a_payer" && (
+          <a className="ec-btn ec-btn--primary" href={`/r/${slug}/payer/${jeton}?lang=${l}`}>
+            {TEXTES_MODULE[l].paiementTitre}
+          </a>
+        )}
 
         {r.etat === "annulee" && <p className="muted">{T.annulee}</p>}
         {r.etat === "passee" && <p className="muted">{T.passee}</p>}

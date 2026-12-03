@@ -30,7 +30,6 @@ import {
   type TypeAlerte,
 } from "@/domaine/notifications/regles";
 import { MODELES_DEPART, type Modele } from "@/domaine/notifications/textes";
-import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
 import { payeNet } from "@/domaine/paiement/regles";
 import { avisPermis, lienAvisValide, merciDu, MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
@@ -283,7 +282,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
     const ms = argent.filter((p) => p.reservationId === id);
     const centimes = payeNet(ms);
     const moyen = ms.filter((p) => p.sens === "encaissement" && p.etat === "reussi").at(-1)?.moyen;
-    return centimes > 0 && moyen ? { centimes, moyen: LIBELLES_MOYEN[moyen] } : null;
+    return centimes > 0 && moyen ? { centimes, moyen } : null;
   };
   return mv.map((m) => {
     const { r, v } = rs.find((x) => x.r.id === m.reservationId)!;

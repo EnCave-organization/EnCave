@@ -33,7 +33,7 @@ test.describe("E6 — Demandes et assistant", () => {
     await sansDefilementHorizontal(page);
     await page.getByLabel("Ta réponse").fill("Bonjour, oui, il y a de la place devant le caveau.");
     await page.getByRole("button", { name: "Envoyer la réponse" }).click();
-    await expect(page.getByText("Réponse validée. Elle part maintenant.")).toBeVisible();
+    await expect(page.getByText("Réponse validée. Mode essai : elle est prête, mais rien ne part.")).toBeVisible();
     await expect(page.getByText(/Validée par Claire/)).toBeVisible();
     await page.goto(`${CAVE}/demandes?f=traitees`);
     await expect(page.getByRole("link", { name: nom })).toBeVisible();
