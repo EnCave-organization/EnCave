@@ -1,0 +1,746 @@
+{
+  "id": "9c2af714-21f2-4630-86c7-2fef6fdaf646",
+  "prevId": "7cbaa79d-9eff-4e92-bcd1-648b76e80e8c",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.caves": {
+      "name": "caves",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nom": {
+          "name": "nom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "adresse": {
+          "name": "adresse",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "langues": {
+          "name": "langues",
+          "type": "langue[]",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offre_type_defaut": {
+          "name": "offre_type_defaut",
+          "type": "type_offre",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offre_mode_prix_defaut": {
+          "name": "offre_mode_prix_defaut",
+          "type": "mode_prix",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offre_duree_minutes_defaut": {
+          "name": "offre_duree_minutes_defaut",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "offre_personnes_min_defaut": {
+          "name": "offre_personnes_min_defaut",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offre_personnes_max_defaut": {
+          "name": "offre_personnes_max_defaut",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offre_confirmation_defaut": {
+          "name": "offre_confirmation_defaut",
+          "type": "confirmation",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offre_delai_min_heures_defaut": {
+          "name": "offre_delai_min_heures_defaut",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offre_annulation_heures_defaut": {
+          "name": "offre_annulation_heures_defaut",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "age_max_enfant": {
+          "name": "age_max_enfant",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creee_le": {
+          "name": "creee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "caves_slug_unique": {
+          "name": "caves_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.journal": {
+      "name": "journal",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "cave_id": {
+          "name": "cave_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objet": {
+          "name": "objet",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objet_id": {
+          "name": "objet_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "auteur": {
+          "name": "auteur",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "details": {
+          "name": "details",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "le": {
+          "name": "le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "journal_objet_idx": {
+          "name": "journal_objet_idx",
+          "columns": [
+            {
+              "expression": "cave_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "objet",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "objet_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "journal_cave_id_caves_id_fk": {
+          "name": "journal_cave_id_caves_id_fk",
+          "tableFrom": "journal",
+          "tableTo": "caves",
+          "columnsFrom": [
+            "cave_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.offre_options": {
+      "name": "offre_options",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "offre_id": {
+          "name": "offre_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cave_id": {
+          "name": "cave_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nom": {
+          "name": "nom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prix_centimes": {
+          "name": "prix_centimes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "offre_options_offre_idx": {
+          "name": "offre_options_offre_idx",
+          "columns": [
+            {
+              "expression": "offre_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "offre_options_offre_id_offres_id_fk": {
+          "name": "offre_options_offre_id_offres_id_fk",
+          "tableFrom": "offre_options",
+          "tableTo": "offres",
+          "columnsFrom": [
+            "offre_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "offre_options_cave_id_caves_id_fk": {
+          "name": "offre_options_cave_id_caves_id_fk",
+          "tableFrom": "offre_options",
+          "tableTo": "caves",
+          "columnsFrom": [
+            "cave_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.offre_photos": {
+      "name": "offre_photos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "offre_id": {
+          "name": "offre_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cave_id": {
+          "name": "cave_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ajoutee_le": {
+          "name": "ajoutee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "offre_photos_offre_idx": {
+          "name": "offre_photos_offre_idx",
+          "columns": [
+            {
+              "expression": "offre_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "offre_photos_offre_id_offres_id_fk": {
+          "name": "offre_photos_offre_id_offres_id_fk",
+          "tableFrom": "offre_photos",
+          "tableTo": "offres",
+          "columnsFrom": [
+            "offre_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "offre_photos_cave_id_caves_id_fk": {
+          "name": "offre_photos_cave_id_caves_id_fk",
+          "tableFrom": "offre_photos",
+          "tableTo": "caves",
+          "columnsFrom": [
+            "cave_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.offre_textes": {
+      "name": "offre_textes",
+      "schema": "",
+      "columns": {
+        "offre_id": {
+          "name": "offre_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cave_id": {
+          "name": "cave_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "langue": {
+          "name": "langue",
+          "type": "langue",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titre": {
+          "name": "titre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "etat": {
+          "name": "etat",
+          "type": "etat_texte",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "offre_textes_offre_id_offres_id_fk": {
+          "name": "offre_textes_offre_id_offres_id_fk",
+          "tableFrom": "offre_textes",
+          "tableTo": "offres",
+          "columnsFrom": [
+            "offre_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "offre_textes_cave_id_caves_id_fk": {
+          "name": "offre_textes_cave_id_caves_id_fk",
+          "tableFrom": "offre_textes",
+          "tableTo": "caves",
+          "columnsFrom": [
+            "cave_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "offre_textes_offre_id_langue_pk": {
+          "name": "offre_textes_offre_id_langue_pk",
+          "columns": [
+            "offre_id",
+            "langue"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.offres": {
+      "name": "offres",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "cave_id": {
+          "name": "cave_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "type_offre",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "statut": {
+          "name": "statut",
+          "type": "statut_offre",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'brouillon'"
+        },
+        "archivee_le": {
+          "name": "archivee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mode_prix": {
+          "name": "mode_prix",
+          "type": "mode_prix",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prix_centimes": {
+          "name": "prix_centimes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prix_enfant_centimes": {
+          "name": "prix_enfant_centimes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "duree_minutes": {
+          "name": "duree_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "personnes_min": {
+          "name": "personnes_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "personnes_max": {
+          "name": "personnes_max",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "langues_parlees": {
+          "name": "langues_parlees",
+          "type": "langue[]",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "langues_publiees": {
+          "name": "langues_publiees",
+          "type": "langue[]",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "confirmation": {
+          "name": "confirmation",
+          "type": "confirmation",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delai_min_heures": {
+          "name": "delai_min_heures",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "annulation_gratuite_heures": {
+          "name": "annulation_gratuite_heures",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lieu": {
+          "name": "lieu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "infos_pratiques": {
+          "name": "infos_pratiques",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "creee_le": {
+          "name": "creee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "modifiee_le": {
+          "name": "modifiee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "offres_cave_idx": {
+          "name": "offres_cave_idx",
+          "columns": [
+            {
+              "expression": "cave_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "offres_cave_id_caves_id_fk": {
+          "name": "offres_cave_id_caves_id_fk",
+          "tableFrom": "offres",
+          "tableTo": "caves",
+          "columnsFrom": [
+            "cave_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.confirmation": {
+      "name": "confirmation",
+      "schema": "public",
+      "values": [
+        "immediate",
+        "par_la_cave"
+      ]
+    },
+    "public.etat_texte": {
+      "name": "etat_texte",
+      "schema": "public",
+      "values": [
+        "a_relire",
+        "relu"
+      ]
+    },
+    "public.langue": {
+      "name": "langue",
+      "schema": "public",
+      "values": [
+        "fr",
+        "de",
+        "en"
+      ]
+    },
+    "public.mode_prix": {
+      "name": "mode_prix",
+      "schema": "public",
+      "values": [
+        "par_personne",
+        "forfait_groupe",
+        "gratuit",
+        "sur_devis"
+      ]
+    },
+    "public.statut_offre": {
+      "name": "statut_offre",
+      "schema": "public",
+      "values": [
+        "brouillon",
+        "publiee"
+      ]
+    },
+    "public.type_offre": {
+      "name": "type_offre",
+      "schema": "public",
+      "values": [
+        "degustation",
+        "visite",
+        "evenement",
+        "groupe",
+        "forfait"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

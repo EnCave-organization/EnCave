@@ -2,10 +2,10 @@
  * Lire et écrire les offres d'une cave (E1). Tout passe par `avecCave()` :
  * une cave ne voit et ne modifie jamais les offres d'une autre.
  */
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
-import { caves, journal, offreOptions, offreTextes, offres } from "./schema";
+import { caves, journal, offreOptions, offrePhotos, offreTextes, offres } from "./schema";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import {
   appliquerTexteFrancais,
@@ -18,10 +18,11 @@ import {
   type VerdictPublication,
 } from "@/domaine/offres/regles";
 import type { OffreSaisie } from "@/domaine/offres/saisie";
+import { cheminPhoto, PhotoRefusee, verifierPhoto, type PhotoOffre, type Stockage } from "@/domaine/offres/photos";
 import { MESSAGE_SANS_TITRE, TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
 
 export type Cave = typeof caves.$inferSelect;
-export type OffreEnBase = Offre & { id: string; modifieeLe: Date };
+export type OffreEnBase = Offre & { id: string; modifieeLe: Date; photos: PhotoOffre[] };
 
 const estUuid = (v: string) => z.uuid().safeParse(v).success;
 
@@ -49,6 +50,11 @@ async function chargerOffres(tx: Transaction, filtre?: string): Promise<OffreEnB
     .from(offreOptions)
     .where(inArray(offreOptions.offreId, ids))
     .orderBy(asc(offreOptions.position));
+  const photos = await tx
+    .select()
+    .from(offrePhotos)
+    .where(inArray(offrePhotos.offreId, ids))
+    .orderBy(asc(offrePhotos.position), asc(offrePhotos.ajouteeLe));
   return lignes.map((l) => ({
     id: l.id,
     type: l.type,
@@ -74,6 +80,7 @@ async function chargerOffres(tx: Transaction, filtre?: string): Promise<OffreEnB
     options: options
       .filter((o) => o.offreId === l.id)
       .map((o) => ({ id: o.id, nom: o.nom, prixCentimes: o.prixCentimes })),
+    photos: photos.filter((p) => p.offreId === l.id).map((p) => ({ id: p.id, url: p.url })),
   }));
 }
 
@@ -228,7 +235,12 @@ export function dupliquerOffre(caveId: string, offreId: string, b?: Base): Promi
   return avecCave(
     caveId,
     async (tx) => {
-      const id = await insererOffre(tx, caveId, copieDeOffre(await charger(tx, offreId)));
+      const source = await charger(tx, offreId);
+      const id = await insererOffre(tx, caveId, copieDeOffre(source));
+      // La copie montre les mêmes photos (mêmes fichiers) ; un fichier n'est supprimé que s'il ne sert plus.
+      if (source.photos.length) {
+        await tx.insert(offrePhotos).values(source.photos.map((p, position) => ({ offreId: id, caveId, url: p.url, position })));
+      }
       await noter(tx, caveId, id, "dupliquee", { depuis: offreId });
       return id;
     },
@@ -290,6 +302,93 @@ export async function proposerTraduction(
       await tx.insert(offreTextes).values({ offreId, caveId, langue, ...propose, etat: "a_relire" });
       await tx.update(offres).set({ modifieeLe: new Date() }).where(eq(offres.id, offreId));
       await noter(tx, caveId, offreId, "traduction_proposee", { langue });
+    },
+    b,
+  );
+}
+
+/**
+ * E1.6 — Ajouter une photo. Le fichier est déposé hors transaction ; si l'écriture
+ * en base échoue ensuite, il est supprimé. Rien n'est écrit si la photo est refusée.
+ */
+export async function ajouterPhoto(
+  caveId: string,
+  offreId: string,
+  fichier: Blob,
+  stockage: Stockage,
+  b?: Base,
+): Promise<void> {
+  const o = await avecCave(caveId, (tx) => charger(tx, offreId), b);
+  const refus = verifierPhoto({ type: fichier.type, taille: fichier.size }, o.photos.length);
+  if (refus) throw new PhotoRefusee(refus);
+  const url = await stockage.deposer(cheminPhoto(caveId, offreId, fichier.type), fichier, fichier.type);
+  try {
+    await avecCave(
+      caveId,
+      async (tx) => {
+        // Verrou sur l'offre : deux ajouts en même temps ne dépassent pas le maximum.
+        await tx.select({ id: offres.id }).from(offres).where(eq(offres.id, offreId)).for("update");
+        const [{ n, fin }] = await tx
+          .select({ n: sql<number>`count(*)::int`, fin: sql<number>`coalesce(max(${offrePhotos.position}), -1)::int` })
+          .from(offrePhotos)
+          .where(eq(offrePhotos.offreId, offreId));
+        const refusTardif = verifierPhoto({ type: fichier.type, taille: fichier.size }, n);
+        if (refusTardif) throw new PhotoRefusee(refusTardif);
+        await tx.insert(offrePhotos).values({ offreId, caveId, url, position: fin + 1 });
+        await noter(tx, caveId, offreId, "photo_ajoutee");
+      },
+      b,
+    );
+  } catch (e) {
+    await stockage.supprimer(url).catch(() => undefined);
+    throw e;
+  }
+}
+
+/** E1.6 — Retirer une photo. Le fichier est supprimé s'il ne sert plus à aucune offre de la cave. */
+export async function retirerPhoto(
+  caveId: string,
+  offreId: string,
+  photoId: string,
+  stockage: Stockage,
+  b?: Base,
+): Promise<void> {
+  if (!estUuid(photoId)) throw new Introuvable();
+  const url = await avecCave(
+    caveId,
+    async (tx) => {
+      await charger(tx, offreId);
+      const [p] = await tx
+        .delete(offrePhotos)
+        .where(and(eq(offrePhotos.id, photoId), eq(offrePhotos.offreId, offreId)))
+        .returning();
+      if (!p) throw new Introuvable();
+      await noter(tx, caveId, offreId, "photo_retiree");
+      const [encore] = await tx
+        .select({ id: offrePhotos.id })
+        .from(offrePhotos)
+        .where(and(eq(offrePhotos.url, p.url), ne(offrePhotos.id, p.id)))
+        .limit(1);
+      return encore ? null : p.url;
+    },
+    b,
+  );
+  if (url) await stockage.supprimer(url);
+}
+
+/** E1.6 — Choisir la photo principale (la première montrée au visiteur). */
+export function choisirPhotoPrincipale(caveId: string, offreId: string, photoId: string, b?: Base): Promise<void> {
+  if (!estUuid(photoId)) return Promise.reject(new Introuvable());
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const o = await charger(tx, offreId);
+      if (!o.photos.some((p) => p.id === photoId)) throw new Introuvable();
+      const ordre = [photoId, ...o.photos.map((p) => p.id).filter((id) => id !== photoId)];
+      for (const [position, id] of ordre.entries()) {
+        await tx.update(offrePhotos).set({ position }).where(eq(offrePhotos.id, id));
+      }
+      await noter(tx, caveId, offreId, "photo_principale");
     },
     b,
   );

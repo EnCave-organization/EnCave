@@ -5,7 +5,9 @@ import { avecCave, sansCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, offres, offreTextes, journal } from "./schema";
 import {
+  ajouterPhoto,
   archiverOffre,
+  choisirPhotoPrincipale,
   creerOffre,
   dupliquerOffre,
   enregistrerOffre,
@@ -14,11 +16,13 @@ import {
   proposerTraduction,
   publierOffre,
   restaurerOffre,
+  retirerPhoto,
   trouverCave,
   type Cave,
 } from "./offres";
 import { semer } from "./seed";
 import { schemaSaisieOffre, type SaisieOffre } from "@/domaine/offres/saisie";
+import { PhotoRefusee, REGLES_PHOTOS, type Stockage } from "@/domaine/offres/photos";
 import { TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
 
 let b: Base;
@@ -223,6 +227,95 @@ describe("E1.7 — l'IA propose l'allemand et l'anglais", () => {
     const idB = await creerOffre(caveB, saisie(), b);
     await expect(proposerTraduction(caveA.id, idB, "de", fauxTraducteur, b)).rejects.toThrow(/n'existe pas/);
     expect((await lireOffre(caveB.id, idB, b))!.textes).toHaveLength(1);
+  });
+});
+
+describe("E1.6 — photos d'une offre", () => {
+  function fauxStockage() {
+    const fichiers = new Set<string>();
+    let n = 0;
+    const stockage: Stockage & { fichiers: Set<string>; enPanne?: boolean } = {
+      fichiers,
+      async deposer(chemin) {
+        if (stockage.enPanne) throw new Error("stockage indisponible");
+        const url = `https://stockage.test/${chemin}-${n++}`;
+        fichiers.add(url);
+        return url;
+      },
+      async supprimer(url) {
+        fichiers.delete(url);
+      },
+    };
+    return stockage;
+  }
+  const jpeg = (octets = 1000) => new Blob([new Uint8Array(octets)], { type: "image/jpeg" });
+
+  it("ajouter : la première photo est la principale, rangée sous la cave et l'offre", async () => {
+    const st = fauxStockage();
+    const id = await creerOffre(caveA, saisie(), b);
+    await ajouterPhoto(caveA.id, id, jpeg(), st, b);
+    await ajouterPhoto(caveA.id, id, jpeg(), st, b);
+    const o = (await lireOffre(caveA.id, id, b))!;
+    expect(o.photos).toHaveLength(2);
+    expect(o.photos[0].url).toContain(`caves/${caveA.id}/offres/${id}/photo.jpg`);
+    expect(o.photos[0].url).toMatch(/-0$/);
+  });
+
+  it("choisir la principale la met en premier", async () => {
+    const st = fauxStockage();
+    const id = await creerOffre(caveA, saisie(), b);
+    await ajouterPhoto(caveA.id, id, jpeg(), st, b);
+    await ajouterPhoto(caveA.id, id, jpeg(), st, b);
+    const [p1, p2] = (await lireOffre(caveA.id, id, b))!.photos;
+    await choisirPhotoPrincipale(caveA.id, id, p2.id, b);
+    expect((await lireOffre(caveA.id, id, b))!.photos.map((p) => p.id)).toEqual([p2.id, p1.id]);
+  });
+
+  it("refuse un format inconnu, une photo trop lourde, et au-delà du maximum ; rien n'est déposé", async () => {
+    const st = fauxStockage();
+    const id = await creerOffre(caveA, saisie(), b);
+    await expect(ajouterPhoto(caveA.id, id, new Blob(["x"], { type: "image/gif" }), st, b)).rejects.toBeInstanceOf(PhotoRefusee);
+    await expect(ajouterPhoto(caveA.id, id, jpeg(REGLES_PHOTOS.poidsMaxOctets + 1), st, b)).rejects.toThrow(/trop lourde/);
+    for (let i = 0; i < REGLES_PHOTOS.maxParOffre; i++) await ajouterPhoto(caveA.id, id, jpeg(), st, b);
+    await expect(ajouterPhoto(caveA.id, id, jpeg(), st, b)).rejects.toThrow(/au plus/);
+    expect(st.fichiers.size).toBe(REGLES_PHOTOS.maxParOffre);
+  });
+
+  it("si le stockage échoue, rien n'est écrit", async () => {
+    const st = fauxStockage();
+    st.enPanne = true;
+    const id = await creerOffre(caveA, saisie(), b);
+    await expect(ajouterPhoto(caveA.id, id, jpeg(), st, b)).rejects.toThrow(/indisponible/);
+    expect((await lireOffre(caveA.id, id, b))!.photos).toEqual([]);
+  });
+
+  it("retirer supprime le fichier, sauf s'il sert encore à une copie de l'offre", async () => {
+    const st = fauxStockage();
+    const id = await creerOffre(caveA, saisie(), b);
+    await ajouterPhoto(caveA.id, id, jpeg(), st, b);
+    const copie = await dupliquerOffre(caveA.id, id, b);
+    const [p] = (await lireOffre(caveA.id, id, b))!.photos;
+    const [pc] = (await lireOffre(caveA.id, copie, b))!.photos;
+    expect(pc.url).toBe(p.url);
+    await retirerPhoto(caveA.id, id, p.id, st, b);
+    expect((await lireOffre(caveA.id, id, b))!.photos).toEqual([]);
+    expect(st.fichiers.has(p.url)).toBe(true);
+    await retirerPhoto(caveA.id, copie, pc.id, st, b);
+    expect(st.fichiers.has(p.url)).toBe(false);
+  });
+
+  it("A ne peut ni ajouter, ni retirer, ni réordonner les photos de B", async () => {
+    const st = fauxStockage();
+    const idB = await creerOffre(caveB, saisie(), b);
+    await ajouterPhoto(caveB.id, idB, jpeg(), st, b);
+    const [p] = (await lireOffre(caveB.id, idB, b))!.photos;
+    await expect(ajouterPhoto(caveA.id, idB, jpeg(), st, b)).rejects.toThrow(/n'existe pas/);
+    await expect(retirerPhoto(caveA.id, idB, p.id, st, b)).rejects.toThrow(/n'existe pas/);
+    await expect(choisirPhotoPrincipale(caveA.id, idB, p.id, b)).rejects.toThrow(/n'existe pas/);
+    const idA = await creerOffre(caveA, saisie(), b);
+    await expect(retirerPhoto(caveA.id, idA, p.id, st, b)).rejects.toThrow(/n'existe pas/);
+    expect((await lireOffre(caveB.id, idB, b))!.photos).toHaveLength(1);
+    expect(st.fichiers.has(p.url)).toBe(true);
   });
 });
 

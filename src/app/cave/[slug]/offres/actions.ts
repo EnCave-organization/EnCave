@@ -8,17 +8,22 @@ import { revalidatePath } from "next/cache";
 import { LANGUES, LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { erreursParChamp, schemaSaisieOffre } from "@/domaine/offres/saisie";
 import {
+  ajouterPhoto,
   archiverOffre,
+  choisirPhotoPrincipale,
   creerOffre,
   dupliquerOffre,
   enregistrerOffre,
   proposerTraduction,
   publierOffre,
   restaurerOffre,
+  retirerPhoto,
   trouverCave,
 } from "@/db/offres";
 import { traducteurOpenRouter } from "@/connecteurs/openrouter/traducteur";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
+import { PhotoRefusee } from "@/domaine/offres/photos";
+import { stockageVercelBlob } from "@/connecteurs/vercel-blob/stockage";
 import { INTENTION_TRADUIRE } from "./intentions";
 
 export type EtatFiche = {
@@ -134,4 +139,34 @@ export async function restaurer(slug: string, offreId: string) {
   await restaurerOffre(c.id, offreId);
   revalidatePath(chemin(slug));
   redirect(`${chemin(slug)}?fait=restauree&offre=${offreId}`);
+}
+
+/** E1.6 — Ajouter une photo. Une photo refusée revient avec la raison, la fiche reste telle quelle. */
+export async function ajouterPhotoOffre(slug: string, offreId: string, fd: FormData): Promise<{ erreur?: string }> {
+  const c = await cave(slug);
+  const photo = fd.get("photo");
+  if (!(photo instanceof Blob)) return { erreur: "Choisis une photo." };
+  try {
+    await ajouterPhoto(c.id, offreId, photo, stockageVercelBlob);
+  } catch (err) {
+    if (!(err instanceof PhotoRefusee)) throw err;
+    return { erreur: err.message };
+  }
+  revalidatePath(chemin(slug));
+  revalidatePath(chemin(slug, offreId));
+  return {};
+}
+
+export async function retirerPhotoOffre(slug: string, offreId: string, photoId: string) {
+  const c = await cave(slug);
+  await retirerPhoto(c.id, offreId, photoId, stockageVercelBlob);
+  revalidatePath(chemin(slug));
+  revalidatePath(chemin(slug, offreId));
+}
+
+export async function choisirPrincipale(slug: string, offreId: string, photoId: string) {
+  const c = await cave(slug);
+  await choisirPhotoPrincipale(c.id, offreId, photoId);
+  revalidatePath(chemin(slug));
+  revalidatePath(chemin(slug, offreId));
 }
