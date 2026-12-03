@@ -19,4 +19,4 @@ L'application est petite aujourd'hui ; elle doit rester rapide à chaque epic. U
 - Pas de cache partagé entre caves pour aller plus vite : le cloisonnement passe avant (D-049).
 
 ## Connu
-- La base Neon gratuite s'endort après 5 minutes sans visite : le premier affichage après une pause prend environ une seconde de plus. Ça disparaît avec le plan payant prévu au lancement de la cave pilote (D-041).
+- La base Neon gratuite s'endort après 5 minutes sans visite : le premier affichage après une pause prend environ une seconde de plus. Ça disparaît avec le plan payant de Neon prévu au lancement de la cave pilote.
