@@ -26,6 +26,7 @@ import { CANAUX, ETATS_DEVIS, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domai
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
 import { ETATS_ENVOI, TYPES_ALERTE } from "@/domaine/notifications/choix";
 import { ROLES } from "@/domaine/connexion/choix";
+import { CANAUX_DEMANDE, CATEGORIES, ETATS_DEMANDE } from "@/domaine/demandes/choix";
 
 export const langue = pgEnum("langue", LANGUES);
 export const typeOffre = pgEnum("type_offre", TYPES_OFFRE);
@@ -41,6 +42,9 @@ export const typeMessage = pgEnum("type_message", TYPES_MESSAGE);
 export const etatEnvoi = pgEnum("etat_envoi", ETATS_ENVOI);
 export const typeAlerte = pgEnum("type_alerte", TYPES_ALERTE);
 export const roleMembre = pgEnum("role_membre", ROLES);
+export const etatDemande = pgEnum("etat_demande", ETATS_DEMANDE);
+export const canalDemande = pgEnum("canal_demande", CANAUX_DEMANDE);
+export const categorieDemande = pgEnum("categorie_demande", CATEGORIES);
 
 const horodatage = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -94,6 +98,10 @@ export const caves = pgTable("caves", {
   ageMinimum: integer().notNull().default(18),
   /** Cave fictive de démonstration : son code de connexion s'affiche à l'écran (aucune vraie donnée). */
   demonstration: boolean().notNull().default(false),
+  /** Section 11 — La cave peut couper l'assistant ; les réservations continuent sans lui. */
+  assistantActif: boolean().notNull().default(true),
+  /** Section 11 — « Automatique simple » : rien par défaut, la cave l'active. */
+  assistantAutomatique: boolean().notNull().default(false),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
 
@@ -537,4 +545,66 @@ export const sessions = pgTable(
     vueLe: horodatage(),
     creeeLe: horodatage(),
   },
+);
+
+/* ---------- E6 — Assistant e-mail et WhatsApp ---------- */
+
+/** Une demande reçue par e-mail ou WhatsApp (référence, section 9 : Demande). Les messages sans rapport ne sont pas gardés. */
+export const demandes = pgTable(
+  "demandes",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    canal: canalDemande().notNull(),
+    /** Le nom affiché et l'adresse (e-mail ou numéro) de l'expéditeur. */
+    expediteurNom: text().notNull().default(""),
+    expediteurContact: text().notNull(),
+    sujet: text().notNull().default(""),
+    texte: text().notNull(),
+    recueLe: horodatage(),
+    etat: etatDemande().notNull(),
+    categorie: categorieDemande(),
+    langue: langue().notNull(),
+    /** Ce que l'assistant a compris (E6.3), tel quel. Vide si l'assistant était coupé ou a échoué. */
+    analyse: jsonb(),
+    /** Pourquoi la cave doit s'en occuper (« La date manque. »). */
+    raison: text(),
+    offreId: uuid().references(() => offres.id, { onDelete: "set null" }),
+    date: date({ mode: "string" }),
+    heure: text(),
+    adultes: integer(),
+    enfants: integer(),
+    /** Les créneaux vérifiés proposés au visiteur [{ date, heure, restantes }]. */
+    creneaux: jsonb().notNull().default(sql`'[]'::jsonb`),
+    /** La réponse préparée, dans la langue du visiteur, et sa version française pour la cave. */
+    reponseSujet: text(),
+    reponse: text(),
+    reponseFr: text(),
+    /** E6.5 — Qui a validé l'envoi : une personne de la cave ou « automatique » (section 11). */
+    valideePar: text(),
+    reponduLe: timestamp({ withTimezone: true }),
+    /** L'envoi de la réponse, derrière le garde-fou D-064. */
+    envoi: etatEnvoi(),
+    erreurEnvoi: text(),
+    visiteurId: uuid().references(() => visiteurs.id, { onDelete: "set null" }),
+    reservationId: uuid().references(() => reservations.id, { onDelete: "set null" }),
+    modifieeLe: horodatage(),
+  },
+  (t) => [index("demandes_cave_idx").on(t.caveId, t.etat, t.recueLe), index("demandes_contact_idx").on(t.caveId, t.expediteurContact)],
+);
+
+/** E6 et section 12 — Les messages sans rapport : seulement comptés, par semaine, jamais gardés. */
+export const demandesIgnorees = pgTable(
+  "demandes_ignorees",
+  {
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    /** Le lundi de la semaine. */
+    semaine: date({ mode: "string" }).notNull(),
+    nombre: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.caveId, t.semaine] })],
 );
