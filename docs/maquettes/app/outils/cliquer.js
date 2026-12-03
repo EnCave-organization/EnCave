@@ -7,7 +7,7 @@ const R = ['aujourdhui','demandes/d1','demandes/d2','demandes/d3','demandes/d4',
   for (const r of R) {
     const p = await b.newPage({ viewport: { width: w, height: 844 } }); let errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-    await p.goto('http://localhost:8765/index.html#/' + r); await p.waitForTimeout(350);
+    await p.goto('http://localhost:8765/index.html?vite#/' + r); await p.waitForTimeout(350);
     const n = await p.evaluate(() => document.querySelectorAll('#view [data-act]').length);
     for (let i = 0; i < n; i++) {
       errs = [];

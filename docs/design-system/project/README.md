@@ -43,6 +43,10 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 - Serre ce qui va ensemble (`space-1` à `space-3`), aère entre les groupes (`space-6`). Plus d'espace au-dessus d'un titre qu'en dessous.
 - Ordinateur : barre latérale `sidebar`, contenu limité à `content-max`, gouttière `space-8`.
 - Téléphone, jusqu'à `phone-max` : une colonne, gouttière `space-4`, barre d'onglets en bas, chaque ligne de liste devient une carte.
+- Sur téléphone, rien ne déborde et rien ne se coupe : un libellé trop long passe à la ligne, il ne rétrécit pas et ne sort pas de son bouton.
+- Une carte de liste sur téléphone se lit en trois lignes au plus : qui ou quoi et le chiffre clé sur la première, le détail en dessous, l'état en dernier. Jamais une valeur seule sans son libellé.
+- Un choix à plusieurs options (`ToggleGroup`) prend toute la largeur sur téléphone, en parts égales. Deux boutons côte à côte seulement si leurs libellés tiennent ; sinon l'un sous l'autre.
+- Sur téléphone, le texte courant fait 15 px (16 px côté visiteur) et rien n'est sous 12 px. Un agenda du mois n'y montre que le jour, le nombre de personnes et un point s'il y a un créneau complet.
 - Une liste sur ordinateur a six colonnes au plus. Au-delà, l'information va dans la fiche.
 
 ## Formes et profondeur
@@ -56,12 +60,12 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 - Tout ce qui se clique a six états : repos, survol, focus, appui, désactivé, en cours.
 - Le focus au clavier est un anneau de 2 px en `brand-text`, décalé de 2 px.
 - L'appui répond tout de suite : le bouton se réduit à 97 % dès que le doigt se pose.
-- Un chargement montre la forme de ce qui arrive (lignes grises), pas une roue.
+- Un chargement de plus de 300 ms montre le loader : le nom « EnCave » qui s'écrit (composant `Loader`). Jamais de roue. Ce qui est déjà à l'écran y reste pendant la mise à jour.
 - Un écran vide dit ce qui apparaîtra ici et propose la première action.
 
 ## Mouvement
 
-- Le mouvement sert à dire un changement d'état, jamais à décorer. Pas d'animation au chargement d'un écran.
+- Le mouvement sert à dire un changement d'état, jamais à décorer. Un écran qui arrive ne s'anime pas ; seule l'attente a son mouvement, le loader.
 - 100 ms pour l'appui, 150 ms pour une couleur, 250 ms au plus pour un déplacement, courbe `cubic-bezier(.2,.8,.2,1)`.
 - Ce qui s'ouvre part de ce qui l'a ouvert et repart par le même chemin.
 - N'anime que la position, l'échelle et l'opacité. Respecte le réglage « réduire les animations ».

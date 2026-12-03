@@ -147,4 +147,21 @@ body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-
 .ec-slot--external{background:repeating-linear-gradient(135deg,var(--surface-muted) 0 6px,var(--surface) 6px 12px);border:1px dashed var(--line-control);color:var(--ink-2)}
 .ec-slot--closed{background:var(--surface-muted);border-color:var(--surface-muted);color:var(--ink-2)}
 
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+/* Loader : le nom EnCave qui s'écrit, lettre après lettre. Seul signe de chargement de l'application. */
+.ec-loader{display:inline-grid;justify-items:center;gap:var(--space-2);color:var(--brand-text);font:500 13px/18px var(--font-ui)}
+.ec-loader svg{display:block;height:34px;width:auto;overflow:visible}
+.ec-loader text{font:800 28px/1 var(--font-display);font-stretch:110%;letter-spacing:-.02em;fill:currentColor;stroke:currentColor;stroke-width:.9;stroke-linejoin:round;stroke-linecap:round}
+.ec-loader tspan{fill-opacity:0;stroke-dasharray:120;stroke-dashoffset:120;animation:ec-write 2.6s cubic-bezier(.4,0,.2,1) infinite;animation-delay:calc(var(--i,0) * .12s)}
+.ec-loader span{color:var(--ink-2)}
+.ec-loader--sm svg{height:22px}
+.ec-loader--lg svg{height:48px}
+.ec-loading{display:grid;place-items:center;min-height:200px;padding:var(--space-6)}
+.ec-loading--page{position:absolute;inset:0;z-index:20;min-height:0;background:var(--surface)}
+@keyframes ec-write{0%{stroke-dashoffset:120;fill-opacity:0;stroke-opacity:1}30%{stroke-dashoffset:0;fill-opacity:0;stroke-opacity:1}42%,74%{stroke-dashoffset:0;fill-opacity:1;stroke-opacity:1}88%,100%{stroke-dashoffset:0;fill-opacity:0;stroke-opacity:0}}
+.ec-btn.is-busy{pointer-events:none;opacity:.75}
+.ec-btn.is-busy::after{content:"";width:1.2em;text-align:left;animation:ec-dots 1.2s steps(4,end) infinite}
+@keyframes ec-dots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+.ec-loader tspan{animation:none;fill-opacity:1;stroke-dashoffset:0}
+.ec-btn.is-busy::after{animation:none;content:"..."}}

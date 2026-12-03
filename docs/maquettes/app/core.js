@@ -334,6 +334,15 @@
   window.addEventListener('hashchange', function () { EC.closeSheet(); EC.closeMenu(); EC.render(); });
   EC.on('search', function (f) { var q = f.q.value.trim(); EC.go('#/reservations' + (q ? '?q=' + encodeURIComponent(q) : '')); });
   EC.on('device', function (el) { EC.ui.device = el.dataset.v; EC.$('#frame').dataset.device = el.dataset.v; EC.$$('.proto [data-act=device]').forEach(function (b) { b.setAttribute('aria-checked', String(b === el)); }); EC.closeMenu(); });
-  EC.start = function () { EC.render(); };
+  /* Le loader : le nom EnCave qui s'écrit (design system, composant Loader). */
+  EC.loader = function (size, label) { return '<span class="ec-loader' + (size ? ' ec-loader--' + size : '') + '" role="status" aria-label="' + (label || 'Chargement') + '"><svg viewBox="0 0 126 34" aria-hidden="true"><text x="1" y="27">' + 'EnCave'.split('').map(function (c, i) { return '<tspan style="--i:' + i + '">' + c + '</tspan>'; }).join('') + '</text></svg>' + (label ? '<span>' + label + '</span>' : '') + '</span>'; };
+  /* Attente simulée : montre le petit loader dans un bloc, puis affiche le résultat. */
+  EC.wait = function (el, label, ms, then) { if (!el) { then(); return; } el.innerHTML = '<div class="ec-loading">' + EC.loader('sm', label) + '</div>'; setTimeout(then, ms || 1400); };
+  EC.start = function () {
+    var f = document.getElementById('frame'), boot = document.createElement('div');
+    boot.className = 'ec-loading ec-loading--page'; boot.id = 'boot'; boot.innerHTML = EC.loader('lg'); f.appendChild(boot);
+    EC.render();
+    setTimeout(function () { boot.style.transition = 'opacity .25s'; boot.style.opacity = '0'; setTimeout(function () { boot.remove(); }, 260); }, /[?&]vite/.test(location.search) ? 0 : 1500);
+  };
 })();
 window.EC.bname = function (b) { var v = window.EC.visitor(b.visitor); return v ? (v.org ? v.org : v.name) : (b.walkin || 'Visiteur'); };

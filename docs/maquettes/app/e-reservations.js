@@ -34,7 +34,7 @@
   }
   function brow(b) {
     var v = EC.visitor(b.visitor), o = EC.offer(b.offer), amt = EC.amount(b), l = (v ? v.lang : b.lang || 'fr').toUpperCase();
-    return '<li class="ec-row tr" style="--cols:var(--bcols)"><div class="num c-strong b-time">' + b.time + '</div>' +
+    return '<li class="ec-row tr tr--b" style="--cols:var(--bcols)"><div class="num c-strong b-time">' + b.time + '</div>' +
       '<div class="c-main"><a class="cover ec-row-title" href="#/reservations/' + b.id + '">' + esc(EC.bname(b)) + '</a><div class="ec-row-sub"><span class="num">' + EC.people(b) + ' pers.</span> · ' + l + (b.note ? ' · ' + esc(b.note.length > 34 ? b.note.slice(0, 32) + '…' : b.note) : '') + '</div></div>' +
       '<div class="b-offer">' + esc(o.name) + '</div><div class="c-hide">' + EC.channel(b.channel) + '</div><div>' + EC.status(b) + '</div><div class="num c-end c-strong">' + (amt == null ? '<span class="muted">à fixer</span>' : amt ? EC.chf(amt) : '<span class="muted">gratuit</span>') + '</div></li>';
   }

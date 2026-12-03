@@ -103,7 +103,13 @@
       if (q.mic) setTimeout(function () { if (EC.parse().q.mic) { history.replaceState(null, '', '#/assistant'); say('Ajoute 6 personnes samedi 15h, groupe Müller', true); } }, 1700);
     } };
   }, { nav: 'assistant' });
-  function say(t, voice) { chat.push({ who: 'me', text: t, voice: voice }); var r = answer(t); r.who = 'ai'; chat.push(r); EC.render(); }
+  var busy = false;
+  function say(t, voice) {
+    if (busy) return; chat.push({ who: 'me', text: t, voice: voice }); var r = answer(t); r.who = 'ai'; EC.render();
+    var log = EC.$('.chat-log'); if (!log) { chat.push(r); EC.render(); return; }
+    busy = true; log.insertAdjacentHTML('beforeend', '<div class="chat-wait">' + EC.loader('sm', 'L\'assistant cherche') + '</div>'); var m = EC.$('#main'); if (m) m.scrollTop = m.scrollHeight;
+    setTimeout(function () { busy = false; chat.push(r); if (/^#\/assistant/.test(location.hash)) EC.render(); }, 1300);
+  }
   EC.on('chatSend', function (f) { var t = f.t.value.trim(); if (t) say(t); });
   EC.on('chatTip', function (el) { say(el.textContent); });
   EC.on('dictate', function () { EC.go('#/assistant?mic=1'); });

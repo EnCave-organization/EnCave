@@ -291,3 +291,4 @@
   .auto-line .ec-seg button{flex:1}
   .al-h,.al-r{grid-template-columns:minmax(0,1fr) 60px 70px}
 }
+.chat-wait{padding:var(--space-3) 0 var(--space-3) 44px;justify-self:start}
