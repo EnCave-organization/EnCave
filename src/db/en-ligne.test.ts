@@ -173,6 +173,15 @@ describe("E5.3 — le visiteur réserve", () => {
   });
 });
 
+describe("Section 12 — âge minimum (D-074)", () => {
+  it("18 ans par défaut ; jamais sous les 16 ans légaux du vin", async () => {
+    expect((await trouverCave(caveA.slug, b))?.ageMinimum).toBe(18);
+    await expect(avecCave(caveA.id, (tx) => tx.update(caves).set({ ageMinimum: 15 }).where(eq(caves.id, caveA.id)), b)).rejects.toThrow();
+    await avecCave(caveA.id, (tx) => tx.update(caves).set({ ageMinimum: 16 }).where(eq(caves.id, caveA.id)), b);
+    await avecCave(caveA.id, (tx) => tx.update(caves).set({ ageMinimum: 18 }).where(eq(caves.id, caveA.id)), b);
+  });
+});
+
 describe("E5.7 — accord pour recevoir des nouvelles", () => {
   it("coché : une ligne datée avec le texte ; pas coché : rien ; un visiteur connu garde sa fiche et sa langue", async () => {
     const email = "claire@example.com";

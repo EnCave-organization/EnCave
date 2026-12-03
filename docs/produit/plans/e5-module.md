@@ -24,7 +24,7 @@ maj: 2026-12-03
 - **Accord nouvelles (E5.7) :** case non cochée ; chaque accord est gardé à part (table `accords_nouvelles`, ajout seulement), avec le texte montré et la langue (nLPD).
 - **Protection (E5.8), sans captcha :** champ piège invisible (le robot reçoit la même réponse, rien n'est écrit) ; jeton signé avec l'heure d'affichage de l'étape des coordonnées (trop vite ou trop vieux : refusé) ; limites par e-mail et par adresse IP sur une fenêtre glissante, comptées sur une empreinte HMAC propre à la cave (aucune adresse en clair). Tous les seuils sont des colonnes de `caves` (départ : 3 s, 120 min, 3 par visiteur, 20 par adresse, 60 min).
 - **Clé de signature :** `ENCAVE_SECRET_FORMULAIRE` si elle existe, sinon dérivée de `DATABASE_URL` (déjà secrète) : rien à régler dans Vercel pour démarrer.
-- **Mention d'âge (section 12) :** « Offres réservées aux personnes de 16 ans et plus » (âge légal du vin en Suisse, LDAl art. 14 al. 1, https://www.bag.admin.ch/fr/interdiction-de-remettre-de-lalcool ; seule la mention est montrée au visiteur, pas l'article).
+- **Mention d'âge (section 12) :** « Offres réservées aux personnes de 18 ans et plus », réglage de la cave (`caves.age_minimum`, 18 par défaut, jamais sous les 16 ans légaux du vin, LDAl art. 14 al. 1), choix de Sam (D-074).
 - **Visiteur :** retrouvé par son e-mail dans la cave ; un inconnu en ligne ne modifie jamais une fiche existante (nom, téléphone). Canal de la réservation : « site ».
 
 ## Tables (migration `0008_module_site.sql`)
