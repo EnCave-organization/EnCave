@@ -249,6 +249,8 @@ export type DonneesAlerte = {
   nom: string;
   langue: Langue;
   lien: string;
+  /** E5 — Une demande arrivée en ligne (à valider ou à chiffrer), pas une réservation confirmée. */
+  demande?: boolean;
 };
 
 const SUJETS_ALERTE: Record<Exclude<TypeAlerte, "resume">, string> = {
@@ -261,7 +263,8 @@ const SUJETS_ALERTE: Record<Exclude<TypeAlerte, "resume">, string> = {
 /** E4.4 — L'alerte à la cave. */
 export function rendreAlerte(a: DonneesAlerte): MessageRendu {
   const jour = jourEnLangue(a.date, "fr", { annee: false });
-  const sujet = `${SUJETS_ALERTE[a.type]} : ${a.nom}, ${jour}`;
+  const titre = a.type === "nouvelle" && a.demande ? "Nouvelle demande en ligne, à traiter" : SUJETS_ALERTE[a.type];
+  const sujet = `${titre} : ${a.nom}, ${jour}`;
   const lignes = [
     `${a.titreOffre}`,
     `${majuscule(jour)}, ${a.heure} · ${a.personnes} pers. · ${LIBELLES_LANGUE[a.langue].toLowerCase()}`,
@@ -270,7 +273,7 @@ export function rendreAlerte(a: DonneesAlerte): MessageRendu {
     `Ouvrir dans EnCave : ${a.lien}`,
   ];
   const texte = lignes.join("\n");
-  return { sujet, texte, html: htmlCave(a.caveNom, SUJETS_ALERTE[a.type], lignes.slice(0, 3), a.lien) };
+  return { sujet, texte, html: htmlCave(a.caveNom, titre, lignes.slice(0, 3), a.lien) };
 }
 
 export type LigneResume = { heure: string; titreOffre: string; nom: string; personnes: number; langue: Langue; statut: StatutReservation };

@@ -74,8 +74,19 @@ export const caves = pgTable("caves", {
   signature: text().notNull().default(""),
   /** E4.4 et E4.5 — Les alertes que la cave reçoit par e-mail. */
   alertes: typeAlerte().array().notNull().default(sql`'{nouvelle,modification,annulation,demande,resume}'::type_alerte[]`),
+  /** E5.5 — La couleur principale de la cave (« #8a1c2c ») : module de réservation et page hébergée. */
+  couleur: text().notNull().default("#8a1c2c"),
+  /** E5.5 — Le logo, déposé comme les photos (Vercel Blob). Vide : l'initiale de la cave. */
+  logoUrl: text(),
+  /** E5.8 — Protection contre les robots : délai minimal et maximal entre l'affichage du formulaire et l'envoi. */
+  moduleDelaiMinSecondes: integer().notNull().default(3),
+  moduleDelaiMaxMinutes: integer().notNull().default(120),
+  /** E5.8 — Pas plus de tant de réservations en ligne par visiteur (e-mail) et par adresse IP, sur la fenêtre. */
+  moduleMaxParVisiteur: integer().notNull().default(3),
+  moduleMaxParAdresse: integer().notNull().default(20),
+  moduleFenetreMinutes: integer().notNull().default(60),
   creeeLe: horodatage(),
-});
+}, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`)]);
 
 /** Une offre : ce que la cave vend (E1). */
 export const offres = pgTable(
@@ -433,4 +444,41 @@ export const modelesMessages = pgTable(
     modifieLe: horodatage(),
   },
   (t) => [primaryKey({ columns: [t.caveId, t.type, t.langue] })],
+);
+
+/* ---------- E5 — Module pour le site ---------- */
+
+/** E5.8 — Une réservation tentée en ligne : on compte par empreinte (e-mail ou adresse IP), jamais en clair. Gardée le temps de la fenêtre. */
+export const tentativesEnLigne = pgTable(
+  "tentatives_en_ligne",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    cle: text().notNull(),
+    le: horodatage(),
+  },
+  (t) => [index("tentatives_en_ligne_cle_idx").on(t.caveId, t.cle, t.le)],
+);
+
+/** E5.7 et section 12 — L'accord pour recevoir des nouvelles : séparé de la réservation, daté et conservé. Ajout seulement. */
+export const accordsNouvelles = pgTable(
+  "accords_nouvelles",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    visiteurId: uuid()
+      .notNull()
+      .references(() => visiteurs.id, { onDelete: "cascade" }),
+    reservationId: uuid().references(() => reservations.id, { onDelete: "set null" }),
+    canal: canal().notNull(),
+    /** Le texte exact de la case cochée, dans la langue du visiteur. */
+    texte: text().notNull(),
+    langue: langue().notNull(),
+    donneLe: horodatage(),
+  },
+  (t) => [index("accords_nouvelles_visiteur_idx").on(t.caveId, t.visiteurId)],
 );

@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { Check } from "lucide-react";
+import { Icone } from "@/composants/icones";
+import { Lien } from "@/composants/attente";
+import { trouverCave } from "@/db/offres";
+import { lireParJeton } from "@/db/lien-personnel";
+import { langueDuModule } from "@/domaine/module/regles";
+import { TEXTES_MODULE } from "@/domaine/module/textes";
+import { jourEnLangue } from "@/domaine/notifications/regles";
+import { LIBELLES, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
+import { adresse, Coquille } from "../../commun";
+
+// La page porte le jeton du lien personnel : ni indexée ni transmise par Referer.
+export const metadata: Metadata = { title: "EnCave", robots: { index: false, follow: false }, referrer: "no-referrer" };
+
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** E5.3 — Fin du parcours : « C'est réservé », « Demande envoyée ». La réservation est relue en base, pas dans l'adresse. */
+export default async function PageMerci({ params, searchParams }: PageProps<"/r/[slug]/merci/[[...jeton]]">) {
+  const { slug, jeton } = await params;
+  const q = await searchParams;
+  const s = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : undefined);
+  const etat = { lang: s("lang"), cadre: s("cadre") };
+  const cave = await trouverCave(slug);
+  if (!cave) notFound();
+  const enTetes = await headers();
+  const r = jeton?.[0] ? await lireParJeton(cave, jeton[0], new Date()) : null;
+  if (jeton?.[0] && !r) notFound();
+  const langue = r?.langue ?? langueDuModule(etat.lang, enTetes.get("accept-language"), cave.langues);
+  const T = TEXTES_MODULE[langue];
+  const L = LIBELLES[langue];
+  const [titre, texte] =
+    r?.statut === "demandee" ? (r.devis ? [T.devis, T.devisFin] : [T.demande, T.demandeTexte(cave.demandeDelaiHeures)]) : [T.fait, T.faitTexte];
+
+  return (
+    <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null}>
+      <div className="mod-done" role="status">
+        <span className="mod-ok">
+          <Icone icone={Check} taille={28} />
+        </span>
+        <h1 className="mod-titre">{titre}</h1>
+        <p>{texte}</p>
+        {r && (
+          <div className="mod-recap">
+            <div>
+              <b>{r.offreTitre ?? TYPE_OFFRE_PAR_LANGUE[langue][r.typeOffre]}</b>
+              <span>
+                {majuscule(jourEnLangue(r.date, langue, { annee: false }))}, {L.heure(r.heure)} · {T.personnes(r.personnes)}
+              </span>
+              <span>{r.lieu}</span>
+            </div>
+          </div>
+        )}
+        {r && (
+          <p className="mod-hint">
+            <Icone icone={Check} taille={14} />
+            {T.reverifiees}
+          </p>
+        )}
+        <div className="mod-foot mod-foot--center">
+          <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat)}>
+            {T.encore}
+          </Lien>
+          {r && jeton && (
+            <a className="mod-btn" href={`/v/${slug}/${jeton[0]}`} target="_blank" rel="noopener noreferrer">
+              {T.voirReservation}
+            </a>
+          )}
+        </div>
+      </div>
+    </Coquille>
+  );
+}

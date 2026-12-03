@@ -1,0 +1,243 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { accordsNouvelles, caves, messagesCave, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
+import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
+import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
+import { lireReservation } from "./reservations";
+import { envoyerPourCave } from "./notifications";
+import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
+import { schemaSaisieOffre } from "@/domaine/offres/saisie";
+import { signerFormulaire } from "@/domaine/module/regles";
+
+let b: Base;
+let fermer: () => Promise<void>;
+let caveA: Cave;
+let caveB: Cave;
+let immediate: string;
+let parLaCave: string;
+let devis: string;
+let surDemande: string;
+let offreB: string;
+// Mardi 1er décembre 2026, 09:00 en Suisse.
+const MAINTENANT = new Date("2026-12-01T08:00:00Z");
+const MARDI = "2026-12-08";
+const CLE = "cle-de-test";
+const ctx = (ip = "203.0.113.1", maintenant = MAINTENANT) => ({ maintenant, adresseIp: ip, cle: CLE });
+const jeton = (maintenant = MAINTENANT) => signerFormulaire(new Date(maintenant.getTime() - 10_000), CLE);
+let n = 0;
+/** Une adresse et une IP nouvelles à chaque demande : la limite par fenêtre se teste à part. */
+const unique = () => `${++n}`;
+
+async function nouvelleCave(slug: string): Promise<Cave> {
+  const id = crypto.randomUUID();
+  await avecCave(
+    id,
+    (tx) =>
+      tx.insert(caves).values({
+        id, slug, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
+        offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 1,
+        offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
+        offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours: 60, demandeDelaiHeures: 48, email: `${slug}@example.com`,
+      }),
+    b,
+  );
+  return (await trouverCave(slug, b))!;
+}
+
+async function offre(cave: Cave, m: Record<string, unknown> = {}, allemand = true) {
+  const s = schemaSaisieOffre.parse({
+    type: "degustation", titre: "Dégustation", description: "Cinq vins", modePrix: "par_personne", prix: "25", prixEnfant: "0",
+    duree: "60", personnesMin: "1", personnesMax: "6", languesParlees: ["fr"], confirmation: "immediate",
+    delaiMinHeures: "4", annulationGratuiteHeures: "24", lieu: "Au caveau", infosPratiques: "",
+    options: [{ nom: "Planchette", prix: "18" }], ...m,
+  });
+  const id = await creerOffre(cave, s, b);
+  if (allemand) await avecCave(cave.id, (tx) => tx.insert(offreTextes).values({ offreId: id, caveId: cave.id, langue: "de", titre: "Degustation", description: "Fünf Weine", etat: "relu", lieu: "Im Weinkeller" }), b);
+  expect(await publierOffre(cave, id, allemand ? [] : ["de"], b)).toEqual({ ok: true });
+  return id;
+}
+
+const demande = (m: Partial<DemandeEnLigne> = {}): DemandeEnLigne => {
+  const u = unique();
+  return {
+    offreId: immediate, date: MARDI, heure: "10:00", adultes: 2, enfants: 0, options: [], nom: "Anna Müller",
+    email: `anna${u}@example.com`, telephone: "", remarques: "", accord: false, langue: "de", jetonFormulaire: jeton(), piege: "", ...m,
+  };
+};
+
+async function reservationPar(jetonLien: string) {
+  const [r] = await avecCave(caveA.id, (tx) => tx.select().from(reservations).where(eq(reservations.jeton, jetonLien)), b);
+  return (await lireReservation(caveA.id, r.id, b))!;
+}
+
+beforeAll(async () => {
+  ({ b, fermer } = await creerBaseDeTest());
+  caveA = await nouvelleCave("module-a");
+  caveB = await nouvelleCave("module-b");
+  immediate = await offre(caveA);
+  await ajouterHoraires(caveA.id, immediate, [2, 3, 4, 5, 6], "10:00", b);
+  await ajouterHoraires(caveA.id, immediate, [2, 3, 4, 5, 6], "15:00", b);
+  parLaCave = await offre(caveA, { titre: "Visite", confirmation: "par_la_cave" });
+  await ajouterHoraires(caveA.id, parLaCave, [3], "14:00", b);
+  devis = await offre(caveA, { type: "groupe", titre: "Sortie d'entreprise", modePrix: "sur_devis", prix: "", prixEnfant: "", personnesMin: "10", personnesMax: "40", duree: "" });
+  await changerModeDisponibilite(caveA.id, devis, "sur_demande", b);
+  surDemande = await offre(caveA, { titre: "Sur demande", modePrix: "gratuit", prix: "", prixEnfant: "" }, false);
+  await changerModeDisponibilite(caveA.id, surDemande, "sur_demande", b);
+  offreB = await offre(caveB);
+  await ajouterHoraires(caveB.id, offreB, [2], "10:00", b);
+});
+afterAll(async () => fermer());
+
+describe("E5.3 et E5.4 — ce que le module montre", () => {
+  it("en allemand : seules les offres relues en allemand, avec leur premier jour", async () => {
+    const m = await lireModule(caveA, "de", MAINTENANT, {}, b);
+    expect(m.offres.map((o) => o.titre)).toEqual(["Degustation", "Degustation", "Degustation"]);
+    expect(m.offres.find((o) => o.id === immediate)).toMatchObject({ premierJour: "2026-12-01", lieu: "Im Weinkeller" });
+    expect(m.offres.some((o) => o.id === surDemande)).toBe(false);
+  });
+  it("en français : l'offre sur demande aussi, sans premier jour", async () => {
+    const m = await lireModule(caveA, "fr", MAINTENANT, {}, b);
+    expect(m.offres.find((o) => o.id === surDemande)).toMatchObject({ surDemande: true, premierJour: null });
+  });
+  it("les créneaux du mois : le délai minimum et les blocages ne s'affichent pas", async () => {
+    await bloquerCreneau(caveA.id, immediate, "2026-12-02", "10:00", "Mise en bouteille", MAINTENANT, b);
+    const m = await lireModule(caveA, "fr", MAINTENANT, { offreId: immediate, mois: "2026-12" }, b);
+    expect(m.mois).toBe("2026-12-01");
+    // 09:00 + 4 h de délai : 10:00 aujourd'hui est trop proche, 15:00 reste.
+    expect(m.jours[0]).toEqual({ date: "2026-12-01", creneaux: [{ heure: "15:00", restantes: 6 }] });
+    expect(m.jours[1]).toEqual({ date: "2026-12-02", creneaux: [{ heure: "15:00", restantes: 6 }] });
+  });
+  it("au-delà de l'horizon de la cave : rien, et le mois est ramené à la borne", async () => {
+    const m = await lireModule(caveA, "fr", MAINTENANT, { offreId: immediate, mois: "2027-06" }, b);
+    expect(m.mois).toBe("2027-01-01");
+    expect(m.jours.every((j) => j.date <= "2027-01-30")).toBe(true);
+  });
+  it("une offre archivée disparaît", async () => {
+    const id = await offre(caveA, { titre: "Éphémère" });
+    await ajouterHoraires(caveA.id, id, [2], "11:00", b);
+    expect((await lireModule(caveA, "fr", MAINTENANT, {}, b)).offres.some((o) => o.id === id)).toBe(true);
+    await archiverOffre(caveA.id, id, b);
+    expect((await lireModule(caveA, "fr", MAINTENANT, {}, b)).offres.some((o) => o.id === id)).toBe(false);
+  });
+});
+
+describe("E5.3 — le visiteur réserve", () => {
+  it("offre immédiate : confirmée, canal site, confirmation préparée, alerte à la cave, journal « visiteur »", async () => {
+    const opt = (await lireOffre(caveA.id, immediate, b))!.options[0].id!;
+    const res = await reserverEnLigne(caveA, demande({ enfants: 1, options: [{ optionId: opt, quantite: 1 }] }), ctx(unique()), b);
+    expect(res).toMatchObject({ ok: true, issue: "confirmee" });
+    if (!res.ok || !res.jeton) throw new Error();
+    const r = await reservationPar(res.jeton);
+    expect(r).toMatchObject({ statut: "confirmee", canal: "site", langue: "de", montantCentimes: 6800, adultes: 2, enfants: 1 });
+    expect(r.messages.map((m) => m.type)).toEqual(["confirmation"]);
+    const alertes = await avecCave(caveA.id, (tx) => tx.select().from(messagesCave).where(eq(messagesCave.reservationId, r.id)), b);
+    expect(alertes.map((a) => a.type)).toEqual(["nouvelle"]);
+  });
+  it("offre validée par la cave : demande, places tenues, message « demande reçue », alerte de demande", async () => {
+    const res = await reserverEnLigne(caveA, demande({ offreId: parLaCave, date: "2026-12-02", heure: "14:00" }), ctx(unique()), b);
+    expect(res).toMatchObject({ ok: true, issue: "demande" });
+    if (!res.ok || !res.jeton) throw new Error();
+    const r = await reservationPar(res.jeton);
+    expect(r.statut).toBe("demandee");
+    expect(r.messages.map((m) => m.type)).toEqual(["demande_recue"]);
+    expect(r.historique[0].libelle).toBe("Demande reçue, à valider");
+    const m = await lireModule(caveA, "fr", MAINTENANT, { offreId: parLaCave, mois: "2026-12" }, b);
+    expect(m.jours.find((j) => j.date === "2026-12-02")!.creneaux[0].restantes).toBe(4);
+  });
+  it("sur devis et sur demande : une demande à chiffrer à la date souhaitée", async () => {
+    const res = await reserverEnLigne(caveA, demande({ offreId: devis, date: "2026-12-10", heure: "16:30", adultes: 12 }), ctx(unique()), b);
+    expect(res).toMatchObject({ ok: true, issue: "devis" });
+    if (!res.ok || !res.jeton) throw new Error();
+    expect(await reservationPar(res.jeton)).toMatchObject({ statut: "demandee", devis: "a_chiffrer", montantCentimes: null });
+  });
+  it("le visiteur ne force jamais : trop proche, bloqué, trop de monde, hors horizon, hors bornes", async () => {
+    expect(await reserverEnLigne(caveA, demande({ date: "2026-12-01", heure: "10:00" }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });
+    expect(await reserverEnLigne(caveA, demande({ date: "2026-12-02", heure: "10:00" }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });
+    expect(await reserverEnLigne(caveA, demande({ date: "2026-12-09", heure: "11:00" }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });
+    expect(await reserverEnLigne(caveA, demande({ date: "2027-03-02" }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });
+    expect(await reserverEnLigne(caveA, demande({ adultes: 7 }), ctx(unique()), b)).toEqual({ ok: false, refus: "personnes" });
+    expect(await reserverEnLigne(caveA, demande({ offreId: devis, date: "2026-12-10", heure: "16:30", adultes: 4 }), ctx(unique()), b)).toEqual({ ok: false, refus: "personnes" });
+  });
+  it("les dernières places : revérifiées à la validation, jamais de double réservation", async () => {
+    const date = "2026-12-11";
+    const deux = await Promise.all([reserverEnLigne(caveA, demande({ date, adultes: 4 }), ctx(unique()), b), reserverEnLigne(caveA, demande({ date, adultes: 4 }), ctx(unique()), b)]);
+    expect(deux.filter((r) => r.ok)).toHaveLength(1);
+    expect(deux.find((r) => !r.ok)).toEqual({ ok: false, refus: "places" });
+  });
+  it("une offre d'une autre cave ou une langue non relue : indisponible", async () => {
+    expect(await reserverEnLigne(caveA, demande({ offreId: offreB }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });
+    expect(await reserverEnLigne(caveA, demande({ offreId: surDemande, date: "2026-12-10", heure: "16:00" }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });
+  });
+});
+
+describe("E5.7 — accord pour recevoir des nouvelles", () => {
+  it("coché : une ligne datée avec le texte ; pas coché : rien ; un visiteur connu garde sa fiche et sa langue", async () => {
+    const email = "claire@example.com";
+    const premier = await reserverEnLigne(caveA, demande({ email, nom: "Claire", langue: "fr", accord: true, date: "2026-12-15" }), ctx(unique()), b);
+    const second = await reserverEnLigne(caveA, demande({ email: "CLAIRE@example.com", nom: "Quelqu'un d'autre", langue: "de", accord: false, date: "2026-12-16" }), ctx(unique()), b);
+    expect(premier.ok && second.ok).toBe(true);
+    const vs = await avecCave(caveA.id, (tx) => tx.select().from(visiteurs).where(eq(visiteurs.email, email)), b);
+    expect(vs).toHaveLength(1);
+    expect(vs[0]).toMatchObject({ nom: "Claire", langue: "fr" });
+    const accords = await avecCave(caveA.id, (tx) => tx.select().from(accordsNouvelles).where(eq(accordsNouvelles.visiteurId, vs[0].id)), b);
+    expect(accords).toHaveLength(1);
+    expect(accords[0]).toMatchObject({ canal: "site", langue: "fr", texte: "Je souhaite recevoir des nouvelles de la cave, quelques fois par an." });
+    if (!second.ok || !second.jeton) throw new Error();
+    expect((await reservationPar(second.jeton)).langue).toBe("fr");
+  });
+});
+
+describe("E5.8 — robots et abus", () => {
+  it("champ piège rempli : la même réponse, rien n'est écrit", async () => {
+    const avant = await avecCave(caveA.id, (tx) => tx.select().from(reservations), b);
+    expect(await reserverEnLigne(caveA, demande({ piege: "http://spam" }), ctx(unique()), b)).toEqual({ ok: true, jeton: null, issue: "confirmee" });
+    expect(await avecCave(caveA.id, (tx) => tx.select().from(reservations), b)).toHaveLength(avant.length);
+  });
+  it("jeton absent, trop rapide, expiré", async () => {
+    expect(await reserverEnLigne(caveA, demande({ jetonFormulaire: "" }), ctx(unique()), b)).toEqual({ ok: false, refus: "robot" });
+    expect(await reserverEnLigne(caveA, demande({ jetonFormulaire: signerFormulaire(MAINTENANT, CLE) }), ctx(unique()), b)).toEqual({ ok: false, refus: "robot" });
+    expect(await reserverEnLigne(caveA, demande({ jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 3 * 3_600_000), CLE) }), ctx(unique()), b)).toEqual({ ok: false, refus: "expire" });
+  });
+  it("3 par heure pour un même visiteur (réglage de la cave), puis de nouveau après la fenêtre ; une autre cave ne compte pas", async () => {
+    const email = "presse@example.com";
+    const essai = (maintenant: Date, cave = caveA, offreId = immediate) =>
+      reserverEnLigne(cave, demande({ offreId, email, date: "2026-12-22", adultes: 1, jetonFormulaire: jeton(maintenant) }), ctx(unique(), maintenant), b);
+    for (let i = 0; i < 3; i++) expect((await essai(MAINTENANT)).ok).toBe(true);
+    expect(await essai(MAINTENANT)).toEqual({ ok: false, refus: "limite" });
+    expect((await essai(MAINTENANT, caveB, offreB)).ok).toBe(true);
+    expect((await essai(new Date(MAINTENANT.getTime() + 61 * 60_000))).ok).toBe(true);
+    // Les tentatives sorties de la fenêtre sont effacées ; aucune adresse n'est gardée en clair.
+    const t = await avecCave(caveA.id, (tx) => tx.select().from(tentativesEnLigne), b);
+    expect(t.every((x) => x.le >= MAINTENANT)).toBe(true);
+    expect(t.some((x) => x.cle.includes("presse"))).toBe(false);
+  });
+  it("même adresse IP au-delà de la limite de la cave", async () => {
+    await avecCave(caveB.id, (tx) => tx.update(caves).set({ moduleMaxParAdresse: 2 }).where(eq(caves.id, caveB.id)), b);
+    const cave = (await trouverCave("module-b", b))!;
+    const essai = () => reserverEnLigne(cave, demande({ offreId: offreB, date: "2026-12-15", adultes: 1 }), ctx("198.51.100.7"), b);
+    expect((await essai()).ok).toBe(true);
+    expect((await essai()).ok).toBe(true);
+    expect(await essai()).toEqual({ ok: false, refus: "limite" });
+  });
+  it("nom vide, e-mail faux", async () => {
+    expect(await reserverEnLigne(caveA, demande({ nom: " " }), ctx(unique()), b)).toEqual({ ok: false, refus: "nom" });
+    expect(await reserverEnLigne(caveA, demande({ email: "anna@" }), ctx(unique()), b)).toEqual({ ok: false, refus: "email" });
+  });
+});
+
+describe("mode essai (D-064)", () => {
+  it("les messages du module sont rendus dans la langue du visiteur, rien ne part", async () => {
+    const res = await reserverEnLigne(caveA, demande({ offreId: parLaCave, date: "2026-12-16", heure: "14:00" }), ctx(unique()), b);
+    if (!res.ok || !res.jeton) throw new Error();
+    let envois = 0;
+    await envoyerPourCave(caveA, { maintenant: MAINTENANT, config: { mode: "essai", adressesTest: [], cle: null, expediteur: null }, envoyer: async () => { envois++; return { id: null }; } }, b);
+    expect(envois).toBe(0);
+    const r = await reservationPar(res.jeton);
+    expect(r.messages[0]).toMatchObject({ type: "demande_recue", etat: "simule" });
+    const [alerte] = await avecCave(caveA.id, (tx) => tx.select().from(messagesCave).where(and(eq(messagesCave.reservationId, r.id))), b);
+    expect(alerte.sujet).toMatch(/^Nouvelle demande en ligne/);
+  });
+});

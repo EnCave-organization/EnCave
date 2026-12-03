@@ -1,0 +1,274 @@
+/**
+ * E5.4 — Les textes du module de réservation, en français, allemand et anglais.
+ * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`). Règle E4 : un visiteur germanophone
+ * ne lit aucun mot de français, donc chaque libellé existe dans les trois langues.
+ */
+import type { Langue } from "@/domaine/offres/choix";
+import { delai } from "@/domaine/notifications/textes";
+import { AGE_LEGAL_VIN, type RefusEnLigne } from "./regles";
+
+export type TextesModule = {
+  reserver: string;
+  etapes: [string, string, string, string];
+  choisirOffre: string;
+  aucuneOffre: string;
+  quand: string;
+  suivant: string;
+  retour: string;
+  moisPrecedent: string;
+  moisSuivant: string;
+  parPersonne: string;
+  parGroupe: string;
+  gratuit: string;
+  surDevis: string;
+  places: (n: number) => string;
+  plusQue: string;
+  complet: string;
+  aucunCreneau: string;
+  choisirJour: string;
+  aucunJour: string;
+  minMax: (min: number, max: number) => string;
+  adultes: string;
+  enfants: (ageMax: number) => string;
+  options: string;
+  total: string;
+  nom: string;
+  email: string;
+  telephone: string;
+  remarque: string;
+  accord: string;
+  robots: string;
+  annulation: (heures: number) => string;
+  immediate: string;
+  parLaCave: (heures: number) => string;
+  devisTexte: string;
+  surPlace: string;
+  age: string;
+  confirmer: (montant: string | null) => string;
+  envoyerDemande: string;
+  dateSouhaitee: string;
+  heureSouhaitee: string;
+  envies: string;
+  fait: string;
+  faitTexte: string;
+  demande: string;
+  demandeTexte: (heures: number) => string;
+  devis: string;
+  devisFin: string;
+  encore: string;
+  voirReservation: string;
+  reverifiees: string;
+  par: string;
+  langue: string;
+  fermer: string;
+  personnes: (n: number) => string;
+  refus: Record<RefusEnLigne | "nom" | "email" | "robot" | "limite" | "expire" | "date", string>;
+  introuvable: string;
+};
+
+export const TEXTES_MODULE: Record<Langue, TextesModule> = {
+  fr: {
+    reserver: "Réserver",
+    etapes: ["Offre", "Date", "Personnes", "Coordonnées"],
+    choisirOffre: "Que souhaitez-vous faire ?",
+    aucuneOffre: "Aucune offre n'est ouverte à la réservation en ligne pour le moment.",
+    quand: "Choisissez une date et une heure",
+    suivant: "Continuer",
+    retour: "Retour",
+    moisPrecedent: "Mois précédent",
+    moisSuivant: "Mois suivant",
+    parPersonne: "/ pers.",
+    parGroupe: "/ groupe",
+    gratuit: "Gratuit",
+    surDevis: "Sur devis",
+    places: (n) => `${n} ${n > 1 ? "places" : "place"}`,
+    plusQue: "Plus que",
+    complet: "Complet",
+    aucunCreneau: "Aucun créneau ce jour-là.",
+    choisirJour: "Choisissez un jour en gras.",
+    aucunJour: "Aucun jour libre ce mois-ci.",
+    minMax: (a, b) => (a === b ? `${a} personnes` : `De ${a} à ${b} personnes`),
+    adultes: "Adultes",
+    enfants: (age) => `Enfants (jusqu'à ${age} ans)`,
+    options: "Options",
+    total: "Total",
+    nom: "Prénom et nom",
+    email: "E-mail",
+    telephone: "Téléphone (facultatif)",
+    remarque: "Une remarque ? (facultatif)",
+    accord: "Je souhaite recevoir des nouvelles de la cave, quelques fois par an.",
+    robots: "Protégé contre les robots.",
+    annulation: (h) => (h > 0 ? `Annulation gratuite jusqu'à ${delai(h, "fr")} avant.` : "Annulation gratuite jusqu'à la dernière minute."),
+    immediate: "Confirmation immédiate.",
+    parLaCave: (h) => `La cave confirme votre demande sous ${delai(h, "fr")}.`,
+    devisTexte: "La cave vous envoie une proposition et un prix par e-mail.",
+    surPlace: "Vous payez sur place.",
+    age: `La dégustation de vin est réservée aux personnes de ${AGE_LEGAL_VIN} ans et plus.`,
+    confirmer: (m) => (m ? `Réserver · ${m}` : "Réserver"),
+    envoyerDemande: "Envoyer la demande",
+    dateSouhaitee: "Date souhaitée",
+    heureSouhaitee: "Heure souhaitée",
+    envies: "Vos envies",
+    fait: "C'est réservé",
+    faitTexte: "Vous recevez la confirmation par e-mail, avec le lieu, l'heure et un fichier pour votre agenda.",
+    demande: "Demande envoyée",
+    demandeTexte: (h) => `La cave vous répond sous ${delai(h, "fr")}. Vos places sont tenues en attendant.`,
+    devis: "Demande envoyée",
+    devisFin: "La cave vous envoie une proposition et un prix par e-mail.",
+    encore: "Faire une autre réservation",
+    voirReservation: "Voir ma réservation",
+    reverifiees: "Places revérifiées à l'instant.",
+    par: "Réservation par EnCave",
+    langue: "Langue",
+    fermer: "Fermer",
+    personnes: (n) => `${n} ${n > 1 ? "personnes" : "personne"}`,
+    refus: {
+      indisponible: "Ce créneau n'est plus disponible. Choisissez-en un autre.",
+      places: "Il n'y a plus assez de places sur ce créneau. Choisissez-en un autre.",
+      personnes: "Ce nombre de personnes n'est pas possible pour cette offre.",
+      nom: "Indiquez votre prénom et votre nom.",
+      email: "Indiquez une adresse e-mail valable.",
+      robot: "Votre demande n'a pas pu être vérifiée. Réessayez dans un instant.",
+      limite: "Vous avez déjà fait plusieurs réservations à l'instant. Réessayez plus tard ou appelez la cave.",
+      expire: "La page est restée ouverte trop longtemps. Vérifiez vos informations et validez à nouveau.",
+      date: "Choisissez une date et une heure à venir.",
+    },
+    introuvable: "Cette page de réservation n'existe pas.",
+  },
+  de: {
+    reserver: "Buchen",
+    etapes: ["Angebot", "Datum", "Personen", "Kontakt"],
+    choisirOffre: "Was möchten Sie erleben?",
+    aucuneOffre: "Im Moment ist kein Angebot online buchbar.",
+    quand: "Wählen Sie Datum und Uhrzeit",
+    suivant: "Weiter",
+    retour: "Zurück",
+    moisPrecedent: "Vorheriger Monat",
+    moisSuivant: "Nächster Monat",
+    parPersonne: "/ Pers.",
+    parGroupe: "/ Gruppe",
+    gratuit: "Kostenlos",
+    surDevis: "Auf Anfrage",
+    places: (n) => `${n} ${n > 1 ? "Plätze" : "Platz"}`,
+    plusQue: "Nur noch",
+    complet: "Ausgebucht",
+    aucunCreneau: "An diesem Tag gibt es keinen Termin.",
+    choisirJour: "Wählen Sie einen fett markierten Tag.",
+    aucunJour: "In diesem Monat ist kein Tag frei.",
+    minMax: (a, b) => (a === b ? `${a} Personen` : `${a} bis ${b} Personen`),
+    adultes: "Erwachsene",
+    enfants: (age) => `Kinder (bis ${age} Jahre)`,
+    options: "Zusatzangebote",
+    total: "Total",
+    nom: "Vor- und Nachname",
+    email: "E-Mail",
+    telephone: "Telefon (freiwillig)",
+    remarque: "Eine Bemerkung? (freiwillig)",
+    accord: "Ich möchte ein paar Mal pro Jahr Neuigkeiten vom Weinkeller erhalten.",
+    robots: "Vor Robotern geschützt.",
+    annulation: (h) => (h > 0 ? `Kostenlose Stornierung bis ${delai(h, "de")} vorher.` : "Kostenlose Stornierung bis zur letzten Minute."),
+    immediate: "Sofortige Bestätigung.",
+    parLaCave: (h) => `Der Weinkeller bestätigt Ihre Anfrage innert ${delai(h, "de")}.`,
+    devisTexte: "Der Weinkeller sendet Ihnen ein Angebot mit Preis per E-Mail.",
+    surPlace: "Sie bezahlen vor Ort.",
+    age: `Die Weindegustation ist Personen ab ${AGE_LEGAL_VIN} Jahren vorbehalten.`,
+    confirmer: (m) => (m ? `Buchen · ${m}` : "Buchen"),
+    envoyerDemande: "Anfrage senden",
+    dateSouhaitee: "Gewünschtes Datum",
+    heureSouhaitee: "Gewünschte Uhrzeit",
+    envies: "Ihre Wünsche",
+    fait: "Ihre Buchung ist bestätigt",
+    faitTexte: "Sie erhalten die Bestätigung per E-Mail, mit Ort, Uhrzeit und einer Datei für Ihren Kalender.",
+    demande: "Anfrage gesendet",
+    demandeTexte: (h) => `Der Weinkeller antwortet Ihnen innert ${delai(h, "de")}. Ihre Plätze bleiben so lange reserviert.`,
+    devis: "Anfrage gesendet",
+    devisFin: "Der Weinkeller sendet Ihnen ein Angebot mit Preis per E-Mail.",
+    encore: "Weitere Buchung",
+    voirReservation: "Meine Buchung ansehen",
+    reverifiees: "Plätze soeben erneut geprüft.",
+    par: "Buchung mit EnCave",
+    langue: "Sprache",
+    fermer: "Schliessen",
+    personnes: (n) => `${n} ${n > 1 ? "Personen" : "Person"}`,
+    refus: {
+      indisponible: "Dieser Termin ist nicht mehr verfügbar. Bitte wählen Sie einen anderen.",
+      places: "Für diesen Termin gibt es nicht mehr genug Plätze. Bitte wählen Sie einen anderen.",
+      personnes: "Diese Personenzahl ist für dieses Angebot nicht möglich.",
+      nom: "Bitte geben Sie Vor- und Nachnamen an.",
+      email: "Bitte geben Sie eine gültige E-Mail-Adresse an.",
+      robot: "Ihre Anfrage konnte nicht geprüft werden. Bitte versuchen Sie es gleich nochmals.",
+      limite: "Sie haben soeben schon mehrere Buchungen gemacht. Versuchen Sie es später oder rufen Sie den Weinkeller an.",
+      expire: "Die Seite war zu lange offen. Prüfen Sie Ihre Angaben und bestätigen Sie nochmals.",
+      date: "Bitte wählen Sie ein Datum und eine Uhrzeit in der Zukunft.",
+    },
+    introuvable: "Diese Buchungsseite gibt es nicht.",
+  },
+  en: {
+    reserver: "Book",
+    etapes: ["Experience", "Date", "Guests", "Details"],
+    choisirOffre: "What would you like to do?",
+    aucuneOffre: "No experience can be booked online at the moment.",
+    quand: "Choose a date and time",
+    suivant: "Continue",
+    retour: "Back",
+    moisPrecedent: "Previous month",
+    moisSuivant: "Next month",
+    parPersonne: "/ person",
+    parGroupe: "/ group",
+    gratuit: "Free",
+    surDevis: "On request",
+    places: (n) => `${n} left`,
+    plusQue: "Only",
+    complet: "Full",
+    aucunCreneau: "No time slot on that day.",
+    choisirJour: "Choose a day in bold.",
+    aucunJour: "No free day this month.",
+    minMax: (a, b) => (a === b ? `${a} guests` : `${a} to ${b} guests`),
+    adultes: "Adults",
+    enfants: (age) => `Children (up to ${age})`,
+    options: "Extras",
+    total: "Total",
+    nom: "First and last name",
+    email: "Email",
+    telephone: "Phone (optional)",
+    remarque: "Anything to add? (optional)",
+    accord: "I would like to receive news from the cellar a few times a year.",
+    robots: "Protected against bots.",
+    annulation: (h) => (h > 0 ? `Free cancellation up to ${delai(h, "en")} before.` : "Free cancellation until the last minute."),
+    immediate: "Instant confirmation.",
+    parLaCave: (h) => `The cellar confirms your request within ${delai(h, "en")}.`,
+    devisTexte: "The cellar will email you a proposal and a price.",
+    surPlace: "You pay at the cellar.",
+    age: `Wine tasting is for people aged ${AGE_LEGAL_VIN} and over.`,
+    confirmer: (m) => (m ? `Book · ${m}` : "Book"),
+    envoyerDemande: "Send request",
+    dateSouhaitee: "Preferred date",
+    heureSouhaitee: "Preferred time",
+    envies: "Your wishes",
+    fait: "You are booked",
+    faitTexte: "You will receive the confirmation by email, with the place, the time and a calendar file.",
+    demande: "Request sent",
+    demandeTexte: (h) => `The cellar will reply within ${delai(h, "en")}. Your places are held in the meantime.`,
+    devis: "Request sent",
+    devisFin: "The cellar will email you a proposal and a price.",
+    encore: "Make another booking",
+    voirReservation: "See my booking",
+    reverifiees: "Availability rechecked just now.",
+    par: "Booking by EnCave",
+    langue: "Language",
+    fermer: "Close",
+    personnes: (n) => `${n} ${n > 1 ? "guests" : "guest"}`,
+    refus: {
+      indisponible: "This time slot is no longer available. Please choose another one.",
+      places: "There are not enough places left on this time slot. Please choose another one.",
+      personnes: "This number of guests is not possible for this experience.",
+      nom: "Please enter your first and last name.",
+      email: "Please enter a valid email address.",
+      robot: "Your request could not be checked. Please try again in a moment.",
+      limite: "You have just made several bookings. Please try again later or call the cellar.",
+      expire: "The page stayed open too long. Check your details and confirm again.",
+      date: "Please choose a date and time in the future.",
+    },
+    introuvable: "This booking page does not exist.",
+  },
+};

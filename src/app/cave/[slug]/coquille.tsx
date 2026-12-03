@@ -13,7 +13,7 @@ const SECTIONS = [
   { chemin: "reservations", libelle: "Réservations", icone: List },
   { chemin: "offres", libelle: "Offres", icone: Wine },
   { chemin: "visiteurs", libelle: "Visiteurs", icone: Users },
-  { chemin: "reglages/messages", libelle: "Réglages", icone: Settings },
+  { chemin: "reglages/messages", libelle: "Réglages", icone: Settings, section: "reglages" },
 ] as const;
 
 export async function Coquille({ params, children }: { params: Promise<{ slug: string }>; children: React.ReactNode }) {
@@ -32,7 +32,7 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
         </Lien>
         <nav aria-label="Menu">
           {SECTIONS.map((s) => (
-            <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`}>
+            <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`} section={`/cave/${slug}/${"section" in s ? s.section : s.chemin}`}>
               <Icone icone={s.icone} />
               <span>{s.libelle}</span>
             </NavLien>
@@ -52,7 +52,7 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
       </div>
       <nav className="tabs ec-tabbar" aria-label="Menu">
         {SECTIONS.map((s) => (
-          <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`}>
+          <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`} section={`/cave/${slug}/${"section" in s ? s.section : s.chemin}`}>
             <Icone icone={s.icone} taille={23} />
             <span>{s.libelle}</span>
           </NavLien>

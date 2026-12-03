@@ -8,6 +8,7 @@ import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { LIBELLES_MESSAGE, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { caveOu404 } from "../../donnees";
 import { enregistrerReglages } from "../actions";
+import { OngletsReglages } from "../onglets";
 
 export const metadata = { title: "Messages · Réglages · EnCave" };
 
@@ -17,6 +18,7 @@ const QUAND: Record<(typeof TYPES_MESSAGE)[number], string> = {
   annulation: "Quand le visiteur ou la cave annule",
   devis: "Quand la cave propose un prix pour une demande de groupe",
   rappel: "La veille au soir, sauf réservation prise moins de 24 heures avant",
+  demande_recue: "Quand un visiteur envoie une demande en ligne que la cave valide ou chiffre",
 };
 
 const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas valable." };
@@ -39,6 +41,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
           <p className="sum">Ils partent au nom de la cave, dans la langue du visiteur. Aucune publicité dans ces messages.</p>
         </div>
       </div>
+      <OngletsReglages slug={slug} courant="messages" />
       <div className={`banner ${mode === "reel" ? "banner--ok" : "banner--info"}`} role="status">
         <span className="t">
           <b>{LIBELLES_MODE_ENVOI[mode]}</b>

@@ -31,6 +31,11 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
     de: { sujet: "Unser Angebot für Ihre Anfrage", texte: "Vielen Dank für Ihre Anfrage. Hier ist unser Preisvorschlag. Sie können ihn mit der Schaltfläche unten annehmen." },
     en: { sujet: "Our proposal for your request", texte: "Thank you for your request. Here is the price we propose. You can accept it with the button below." },
   },
+  demande_recue: {
+    fr: { sujet: "Nous avons bien reçu votre demande", texte: "Merci pour votre demande. Nous vérifions et vous confirmons votre visite très vite. Vos places sont tenues en attendant." },
+    de: { sujet: "Wir haben Ihre Anfrage erhalten", texte: "Vielen Dank für Ihre Anfrage. Wir prüfen sie und bestätigen Ihren Besuch so bald wie möglich. Ihre Plätze bleiben so lange reserviert." },
+    en: { sujet: "We have received your request", texte: "Thank you for your request. We are checking it and will confirm your visit very soon. Your places are held in the meantime." },
+  },
   rappel: {
     fr: { sujet: "C'est demain : votre visite au caveau", texte: "Petit rappel pour demain. Si vous avez un empêchement, prévenez-nous avec le lien ci-dessous." },
     de: { sujet: "Morgen ist es so weit: Ihr Besuch im Weinkeller", texte: "Eine kurze Erinnerung für morgen. Falls Sie verhindert sind, nutzen Sie bitte den Link unten." },

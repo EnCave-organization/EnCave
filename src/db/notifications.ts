@@ -318,6 +318,7 @@ async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.
         nom: x.nom,
         langue: x.r.langue,
         lien: `${espace}/reservations/${x.r.id}`,
+        demande: (m.details as { demande?: boolean }).demande === true,
       });
     }
     return { table: "cave" as const, id: m.id, destinataire: cave.email, nom: cave.nom, rendu, pieces: [] };
