@@ -20,6 +20,17 @@ describe("OpenRouter", () => {
     const appel = vi.fn(async () => reponse({}, 402));
     await expect(demanderJson({ ...base, appel: appel as unknown as typeof fetch })).rejects.toThrow(/402/);
   });
+  it("fournisseur saturé (429) : réessaie, puis répond ; une erreur définitive (400) ne réessaie pas", async () => {
+    const attendre = vi.fn(async () => {});
+    let n = 0;
+    const appel = vi.fn(async () => (++n < 3 ? reponse({}, 429) : reponse({ choices: [{ message: { content: '{"ok":true}' } }] })));
+    expect(await demanderJson({ ...base, delaiMs: 30_000, appel: appel as unknown as typeof fetch, attendre })).toEqual({ ok: true });
+    expect(appel).toHaveBeenCalledTimes(3);
+    expect(attendre).toHaveBeenCalledTimes(2);
+    const refus = vi.fn(async () => reponse({}, 400));
+    await expect(demanderJson({ ...base, delaiMs: 30_000, appel: refus as unknown as typeof fetch, attendre })).rejects.toThrow(/400/);
+    expect(refus).toHaveBeenCalledTimes(1);
+  });
   it("délai dépassé : « L'IA n'a pas répondu à temps »", async () => {
     const appel = vi.fn(async () => { throw new DOMException("timeout", "TimeoutError"); });
     await expect(demanderJson({ ...base, appel: appel as unknown as typeof fetch })).rejects.toThrow(/à temps/);

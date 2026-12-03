@@ -11,6 +11,9 @@ const CONFIDENTIALITE = { data_collection: "deny", zdr: true } as const;
 
 export class ErreurIA extends Error {}
 
+/** Les pauses entre deux essais quand le fournisseur est saturé : trois essais au plus. */
+const PAUSES_MS = [1_500, 4_000];
+
 export type Message = { role: "system" | "user"; content: string };
 
 /** Demande une réponse JSON conforme au schéma donné. */
@@ -22,6 +25,7 @@ export async function demanderJson<T>({
   delaiMs,
   cle = process.env.OPENROUTER_API_KEY,
   appel = fetch,
+  attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
 }: {
   modele: string;
   messages: Message[];
@@ -30,30 +34,38 @@ export async function demanderJson<T>({
   delaiMs: number;
   cle?: string;
   appel?: typeof fetch;
+  attendre?: (ms: number) => Promise<void>;
 }): Promise<T> {
   if (!cle) throw new ErreurIA("La clé OpenRouter n'est pas configurée.");
-  let reponse: Response;
-  try {
-    reponse = await appel(ADRESSE, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json", "X-Title": "EnCave" },
-      body: JSON.stringify({
-        model: modele,
-        messages,
-        response_format: { type: "json_schema", json_schema: { name: nomSchema, strict: true, schema } },
-        provider: CONFIDENTIALITE,
-      }),
-      signal: AbortSignal.timeout(delaiMs),
-    });
-  } catch (e) {
-    console.error(`OpenRouter injoignable (${modele}, ${nomSchema}) : ${e instanceof Error ? e.name : "erreur"}`);
-    throw new ErreurIA("L'IA n'a pas répondu à temps.");
-  }
-  if (!reponse.ok) {
+  // Un fournisseur saturé (429) ou en panne passagère (5xx) : on réessaie, dans le délai donné (journal de production, 3.12.2026).
+  const fin = Date.now() + delaiMs;
+  let reponse: Response | null = null;
+  for (let essai = 0; ; essai++) {
+    const reste = fin - Date.now();
+    try {
+      reponse = await appel(ADRESSE, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json", "X-Title": "EnCave" },
+        body: JSON.stringify({
+          model: modele,
+          messages,
+          response_format: { type: "json_schema", json_schema: { name: nomSchema, strict: true, schema } },
+          provider: CONFIDENTIALITE,
+        }),
+        signal: AbortSignal.timeout(Math.max(1, reste)),
+      });
+    } catch (e) {
+      console.error(`OpenRouter injoignable (${modele}, ${nomSchema}) : ${e instanceof Error ? e.name : "erreur"}`);
+      throw new ErreurIA("L'IA n'a pas répondu à temps.");
+    }
+    if (reponse.ok) break;
     // La raison d'OpenRouter (modèle inconnu, schéma refusé, crédit épuisé…) va au journal de Vercel, jamais à l'écran.
     const raison = (await reponse.text().catch(() => "")).slice(0, 500);
-    console.error(`OpenRouter ${reponse.status} (${modele}, ${nomSchema}) : ${raison}`);
-    throw new ErreurIA(`L'IA a refusé la demande (${reponse.status}).`);
+    console.error(`OpenRouter ${reponse.status} (${modele}, ${nomSchema}, essai ${essai + 1}) : ${raison}`);
+    const pause = PAUSES_MS[essai];
+    const passager = reponse.status === 429 || reponse.status >= 500;
+    if (!passager || pause === undefined || Date.now() + pause > fin - 1000) throw new ErreurIA(`L'IA a refusé la demande (${reponse.status}).`);
+    await attendre(pause);
   }
   const corps = (await reponse.json()) as { choices?: { message?: { content?: string } }[] };
   const contenu = corps.choices?.[0]?.message?.content;

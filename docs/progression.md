@@ -89,6 +89,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — IA de l'assistant en production
+- Vérifié en production après D-080 : la lecture d'un message marche (10 s). L'intention du vigneron tombait sur un refus 429 d'OpenRouter (Haiku 5.5 saturé chez le seul fournisseur sans conservation des données). L'appel réessaie désormais deux fois, dans son délai. Un test empêche le retour des schémas en tableau de types.
+
 ### 03.12.2026 — Correctifs des campagnes E6 à E8
 - Campagnes de la secrétaire et du vigneron sur E6, E7 et E8, en production. Point grave : l'IA ne lisait aucun message en production. Le schéma a été corrigé et la raison d'un refus va au journal de Vercel, à vérifier après le déploiement. Écarts d'argent et d'interface corrigés (D-080). 359 tests unitaires, 58 parcours téléphone.
 
