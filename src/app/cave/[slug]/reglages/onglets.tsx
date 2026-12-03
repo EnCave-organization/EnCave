@@ -1,15 +1,17 @@
 import { Lien } from "@/composants/attente";
+import { peutAcceder, type Partie, type Role } from "@/domaine/connexion/regles";
 
-/** Les réglages développés à ce jour, dans l'ordre de la maquette (reglages). */
-const ONGLETS = [
-  { cle: "messages", libelle: "Messages" },
-  { cle: "site", libelle: "Module du site" },
-] as const;
+/** Les réglages développés à ce jour, dans l'ordre de la maquette (reglages). Chacun ne voit que ceux de son rôle (D-075). */
+const ONGLETS: { cle: "messages" | "site" | "equipe"; libelle: string; partie: Partie }[] = [
+  { cle: "messages", libelle: "Messages", partie: "messages" },
+  { cle: "site", libelle: "Module du site", partie: "module" },
+  { cle: "equipe", libelle: "Équipe", partie: "equipe" },
+];
 
-export function OngletsReglages({ slug, courant }: { slug: string; courant: (typeof ONGLETS)[number]["cle"] }) {
+export function OngletsReglages({ slug, courant, role }: { slug: string; courant: (typeof ONGLETS)[number]["cle"]; role: Role }) {
   return (
     <nav className="ec-seg reglages-onglets" aria-label="Réglages">
-      {ONGLETS.map((o) => (
+      {ONGLETS.filter((o) => peutAcceder(role, o.partie)).map((o) => (
         <Lien key={o.cle} href={`/cave/${slug}/reglages/${o.cle}`} aria-current={o.cle === courant ? "page" : undefined}>
           {o.libelle}
         </Lien>

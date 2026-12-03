@@ -18,7 +18,7 @@ const MESSAGES: Record<string, string> = {
 export default async function PageFermetures({ params, searchParams }: PageProps<"/cave/[slug]/agenda/fermetures">) {
   const { slug } = await params;
   const { fait, erreur, rf } = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "gerer_reservations");
   const { dispo } = await chargerCalendrier(cave.id);
   const message = fait === "fermeture" ? messageFermeture(Number(rf) || 0) : typeof fait === "string" ? MESSAGES[fait] : undefined;
   return (

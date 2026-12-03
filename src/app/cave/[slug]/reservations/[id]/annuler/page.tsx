@@ -14,7 +14,7 @@ export const metadata = { title: "Annuler la réservation · EnCave" };
 /** E3.7 — Annuler (ou refuser une demande) avec un motif ; le visiteur est prévenu. */
 export default async function PageAnnuler({ params }: PageProps<"/cave/[slug]/reservations/[id]/annuler">) {
   const { slug, id } = await params;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "gerer_reservations");
   const r = await lireReservation(cave.id, id);
   if (!r) notFound();
   const refus = r.statut === "demandee";

@@ -51,7 +51,7 @@ const COULEURS_PROPOSEES = ["#8a1c2c", "#2f5d3a", "#1f3f6b", "#7a5a12", "#3d3d3d
 export default async function PageReglagesSite({ params, searchParams }: PageProps<"/cave/[slug]/reglages/site">) {
   const { slug } = await params;
   const q = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "module");
   const forme: Forme = q.forme === "calendrier" ? "calendrier" : "bouton";
   const plateforme: Plateforme = q.plateforme === "wix" || q.plateforme === "html" ? q.plateforme : "wordpress";
   const app = adresseApp();
@@ -68,7 +68,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
           <p className="sum">Le bouton Réserver sur ton site, et une page de réservation pour Instagram ou un code QR au caveau.</p>
         </div>
       </div>
-      <OngletsReglages slug={slug} courant="site" />
+      <OngletsReglages slug={slug} courant="site" role={cave.acces.role} />
       {q.erreur === "couleur" && (
         <div className="banner banner--attention" role="alert">
           <span className="t">Choisis une couleur, par exemple #8a1c2c.</span>

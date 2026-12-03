@@ -34,11 +34,34 @@ export function utiliserBase(b: Base) {
   globale.encaveBase = b;
 }
 
+type FournisseurAuteur = () => Promise<string | null>;
+const auteurs = globalThis as unknown as { encaveAuteur?: FournisseurAuteur };
+
+/**
+ * Traçabilité (référence, section 9) : l'application déclare ici qui est connecté.
+ * `avecCave` le pose dans la transaction ; le journal et les blocages le notent seuls (migration 0010).
+ */
+export function definirAuteur(f: FournisseurAuteur) {
+  auteurs.encaveAuteur = f;
+}
+
+async function auteurCourant(): Promise<string> {
+  try {
+    return (await auteurs.encaveAuteur?.()) ?? "";
+  } catch {
+    // Hors d'une requête (tâche du soir, scripts, tests) : personne n'est connecté.
+    return "";
+  }
+}
+
 /** Exécute `fn` pour une cave : rien d'une autre cave n'est visible ni modifiable. */
 export async function avecCave<T>(caveId: string, fn: (tx: Transaction) => Promise<T>, b: Base = base()): Promise<T> {
+  const auteur = await auteurCourant();
   return b.transaction(async (tx) => {
-    // Un seul aller-retour : déclarer la cave et prendre le rôle applicatif (équivaut à SET LOCAL ROLE).
-    await tx.execute(sql`select set_config('app.cave_id', ${caveId}, true), set_config('role', 'encave_app', true)`);
+    // Un seul aller-retour : déclarer la cave, la personne, et prendre le rôle applicatif (équivaut à SET LOCAL ROLE).
+    await tx.execute(
+      sql`select set_config('app.cave_id', ${caveId}, true), set_config('app.auteur', ${auteur}, true), set_config('role', 'encave_app', true)`,
+    );
     return fn(tx);
   });
 }

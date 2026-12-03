@@ -5,6 +5,7 @@ import { chargerListe, LIMITE_LISTE, type LigneReservation } from "@/db/reservat
 import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
+import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../donnees";
 import { Montant, Statut } from "./ui";
 
@@ -45,7 +46,7 @@ function Ligne({ r, slug }: { r: LigneReservation; slug: string }) {
 export default async function PageReservations({ params, searchParams }: PageProps<"/cave/[slug]/reservations">) {
   const { slug } = await params;
   const q = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "reservations");
   const texte = typeof q.q === "string" ? q.q.trim() : "";
   const filtre: Filtre = estFiltre(q.f) ? q.f : texte ? "toutes" : "avenir";
   const offreId = typeof q.o === "string" ? q.o : "";
@@ -83,12 +84,14 @@ export default async function PageReservations({ params, searchParams }: PagePro
             {aTraiter > 0 && ` · ${aTraiter} à traiter`}
           </p>
         </div>
-        <div className="acts">
-          <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/reservations/nouvelle`}>
-            <Icone icone={Plus} />
-            Nouvelle réservation
-          </Lien>
-        </div>
+        {peutAcceder(cave.acces.role, "gerer_reservations") && (
+          <div className="acts">
+            <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/reservations/nouvelle`}>
+              <Icone icone={Plus} />
+              Nouvelle réservation
+            </Lien>
+          </div>
+        )}
       </div>
 
       <div className="filters">

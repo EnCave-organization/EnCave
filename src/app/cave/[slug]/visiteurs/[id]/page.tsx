@@ -17,7 +17,7 @@ export const metadata = { title: "Visiteur · EnCave" };
 export default async function PageVisiteur({ params, searchParams }: PageProps<"/cave/[slug]/visiteurs/[id]">) {
   const { slug, id } = await params;
   const q = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "visiteurs");
   const v = await lireVisiteur(cave.id, id);
   if (!v) notFound();
   const venues = v.reservations.filter((r) => r.statut === "venue").length;

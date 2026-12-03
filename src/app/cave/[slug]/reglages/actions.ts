@@ -1,19 +1,18 @@
 "use server";
+import { exigerAccesAction } from "@/app/acces";
 /**
  * E4.4 et E4.6 — Les réglages des messages : adresse de la cave, signature, alertes, modèles.
- * TODO connexion : vérifier ici que la personne connectée est propriétaire de la cave (Better Auth, fil à part).
+ * Chaque action vérifie d'abord la personne connectée et son rôle (D-075).
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { trouverCave } from "@/db/offres";
 import { enregistrerModele, enregistrerReglagesMessages, ReglageRefuse, retablirModele } from "@/db/notifications";
 import { TYPES_ALERTE, type TypeAlerte } from "@/domaine/notifications/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { TYPES_MESSAGE, type TypeMessage } from "@/domaine/reservations/choix";
 
 async function cave(slug: string) {
-  const c = await trouverCave(slug);
-  if (!c) throw new Error("Cave introuvable.");
+  const c = await exigerAccesAction(slug, "messages");
   return c;
 }
 

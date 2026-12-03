@@ -109,7 +109,7 @@ function Ligne({ o, slug, etat, resume, aujourdhui }: { o: OffreEnBase; slug: st
 export default async function PageOffres({ params, searchParams }: PageProps<"/cave/[slug]/offres">) {
   const { slug } = await params;
   const { fait, offre } = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "offres");
   const { offres, dispo } = await chargerCalendrier(cave.id);
   const maintenant = new Date();
   const aujourdhui = dateLocale(maintenant);

@@ -10,7 +10,7 @@ export const metadata = { title: "Nouvelle offre · EnCave" };
 /** E1.1 — Créer une offre. Les valeurs de départ viennent des réglages de la cave (E1.9). */
 export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[slug]/offres/nouvelle">) {
   const { slug } = await params;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "offres");
   return (
     <>
       <Lien className="backlink" href={`/cave/${slug}/offres`}>

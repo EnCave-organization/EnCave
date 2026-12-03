@@ -33,7 +33,7 @@ const MESSAGES: Record<string, string> = {
 export default async function PageDisponibilites({ params, searchParams }: PageProps<"/cave/[slug]/offres/[id]/disponibilites">) {
   const { slug, id } = await params;
   const { fait, erreur, avant, rf } = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "offres");
   const { offres, dispo } = await chargerCalendrier(cave.id);
   const offre = offres.find((o) => o.id === id);
   if (!offre) notFound();

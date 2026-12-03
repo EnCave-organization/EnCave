@@ -27,7 +27,7 @@ const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas
 export default async function PageReglagesMessages({ params, searchParams }: PageProps<"/cave/[slug]/reglages/messages">) {
   const { slug } = await params;
   const q = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "messages");
   const [{ modeles }, compte] = await Promise.all([lireModeles(cave.id), compterEnvois(cave.id)]);
   const mode = configEnvoi(process.env).mode;
   const erreur = typeof q.erreur === "string" ? ERREURS[q.erreur] : undefined;
@@ -41,7 +41,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
           <p className="sum">Ils partent au nom de la cave, dans la langue du visiteur. Aucune publicité dans ces messages.</p>
         </div>
       </div>
-      <OngletsReglages slug={slug} courant="messages" />
+      <OngletsReglages slug={slug} courant="messages" role={cave.acces.role} />
       <div className={`banner ${mode === "reel" ? "banner--ok" : "banner--info"}`} role="status">
         <span className="t">
           <b>{LIBELLES_MODE_ENVOI[mode]}</b>

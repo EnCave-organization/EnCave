@@ -24,7 +24,8 @@ maj: 2026-12-03
 - **E3 « Réservations » en code depuis le 3.12.2026 (D-063) :** saisie par la cave en moins de 30 s, places prises dans l'agenda, statuts, fiche de la réservation et du visiteur, modifier, annuler avec un motif, demandes de groupe à chiffrer, liste avec recherche et filtres, glisser une réservation vers un autre créneau. Les messages au visiteur sont préparés mais **rien ne part** avant E4 et ton accord. Plan : `docs/produit/plans/e3-reservations.md`.
 - **E4 « Notifications » en code depuis le 3.12.2026 (D-064) :** confirmation, modification, annulation, prix et rappel de la veille au visiteur, dans sa langue, avec fichier d'agenda et lien personnel (annuler, changer d'heure, accepter un prix) ; alertes et résumé du soir pour la cave ; modèles réécrits par la cave (Réglages, Messages). **Garde-fou :** l'application est en mode essai, rien ne part ; chaque message est visible dans la fiche de la réservation. Plan : `docs/produit/plans/e4-notifications.md`.
 - **E5 « Module pour le site » en code depuis le 3.12.2026 (D-072), livraison 2 :** le visiteur réserve seul en quatre étapes, en français, allemand ou anglais, sur une page EnCave `/r/<cave>` (lien, Instagram, code QR) ou sur le site de la cave par une ligne à coller (bouton ou calendrier). Confirmée, demande ou devis selon l'offre ; protection contre les robots sans captcha ; case d'accord pour les nouvelles ; couleur et logo de la cave dans Réglages, Module du site. Mode essai : rien ne part. Démo : https://encave-ashen.vercel.app/r/trois-murets. Plan : `docs/produit/plans/e5-module.md`.
-- **Prochaine étape :** la connexion (Better Auth) avant la première vraie cave, puis E2.6 Outlook et Google Agenda par iCal (D-061), puis L3 (E6, E7).
+- **Connexion des caves depuis le 3.12.2026 (D-075) :** le back-office demande un code reçu par e-mail (`/connexion`), sans mot de passe ; rôles propriétaire, bureau, accueil ; Réglages, Équipe pour ajouter une personne. La cave de démonstration affiche son code à l'écran (`claire@`, `pierre@`, `lea@trois-murets.example`). Une vraie cave s'ouvre par `pnpm cave:creer`.
+- **Prochaine étape :** L3 (E6 assistant, E7 jour J), puis L4 (E8 paiement). E2.6 Outlook et Google Agenda (D-061) reste à faire.
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
@@ -41,7 +42,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [x] **E5 Module pour le site** (D-072), écarts des campagnes corrigés (D-073). Reste : options et adresse de la cave pas traduites, code à coller à essayer sur un vrai WordPress.
-- [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
+- [x] **Connexion avant toute vraie cave** (D-075) : code par e-mail, rôles, équipe. Les codes d'une vraie cave ne partent qu'une fois Brevo ouvert.
 - [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. Seconde campagne de la secrétaire (`docs/tests-metier/2026-12-03-campagne-2-correctifs.md`) : 9 points sur 10 tenus, les 6 restes corrigés à leur tour.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
@@ -81,6 +82,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 03.12.2026 — Connexion des caves
+- Demande de Sam : « enchaîne jusqu'à finir E8 ». Premier morceau : la connexion, avant toute vraie cave (D-075). Code de six chiffres par e-mail, session de 60 jours, rôles de la référence (section 9) appliqués au menu, aux boutons et à chaque action ; Réglages, Équipe ; page Mon compte (toucher le nom de la cave) ; journal qui note la personne connectée. Fait maison plutôt que Better Auth (pas de secret, deux tables).
+- Perf : liste des offres, médiane 154 ms en local avec la lecture de session (156 ms avant), une seule requête de plus par page.
 
 ### 03.12.2026 — E5 Module pour le site
 - Demande de Sam : « on peut commencer le E5 ». E5.1 à E5.8 en code (D-072) : page hébergée `/r/<cave>` en quatre étapes, code à coller (bouton ou calendrier), langue de la page ou du navigateur, couleur et logo de la cave, QR code, accord nouvelles, protection sans captcha. Migration 0008. 280 tests et 7 nouveaux parcours téléphone.

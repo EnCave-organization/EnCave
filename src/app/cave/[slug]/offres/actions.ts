@@ -1,7 +1,8 @@
 "use server";
+import { exigerAccesAction } from "@/app/acces";
 /**
  * Les actions de la cave sur ses offres (E1.1 à E1.10).
- * TODO connexion : vérifier ici que la personne connectée appartient à la cave (Better Auth, fil à part).
+ * Chaque action vérifie d'abord la personne connectée et son rôle (D-075).
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -19,7 +20,6 @@ import {
   publierOffre,
   restaurerOffre,
   retirerPhoto,
-  trouverCave,
 } from "@/db/offres";
 import { traducteurOpenRouter } from "@/connecteurs/openrouter/traducteur";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
@@ -37,8 +37,7 @@ export type EtatFiche = {
 };
 
 async function cave(slug: string) {
-  const c = await trouverCave(slug);
-  if (!c) throw new Error("Cave introuvable.");
+  const c = await exigerAccesAction(slug, "offres");
   return c;
 }
 

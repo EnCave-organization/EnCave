@@ -1,12 +1,12 @@
 "use server";
+import { exigerAccesAction } from "@/app/acces";
 /**
  * Les actions de la cave sur son calendrier (E2) : disponibilités d'une offre, fermetures, blocages.
  * Chaque action revient à l'écran d'où elle part (`retour`) avec un message.
- * TODO connexion : vérifier ici que la personne connectée appartient à la cave (Better Auth, fil à part).
+ * Chaque action vérifie d'abord la personne connectée et son rôle (D-075).
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { trouverCave } from "@/db/offres";
 import {
   ajouterDateOffre,
   ajouterFermeture,
@@ -26,8 +26,7 @@ import { envoyerBientot } from "@/app/envois";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 
 async function cave(slug: string) {
-  const c = await trouverCave(slug);
-  if (!c) throw new Error("Cave introuvable.");
+  const c = await exigerAccesAction(slug, "gerer_reservations");
   return c;
 }
 

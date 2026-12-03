@@ -60,6 +60,8 @@ Variables créées dans Vercel (valeurs cachées, type « sensitive ») :
 
 **Cave de démonstration** : le seed `src/db/seed.ts` crée la « Cave des Trois Murets » (fictive) si la variable `ENCAVE_DEMO` vaut `oui`. Il ne touche jamais une cave existante.
 
+**Connexion (D-075)** : le back-office `/cave/<slug>` demande une connexion par code e-mail sur `/connexion`. La cave de démonstration affiche son code à l'écran ; comptes : `claire@trois-murets.example` (propriétaire), `pierre@trois-murets.example` (bureau), `lea@trois-murets.example` (accueil). Une vraie cave s'ouvre avec `pnpm cave:creer` (voir `src/db/creer-cave.ts`) ; ses codes partent par Brevo seulement quand les envois sont ouverts (D-064).
+
 ## GitHub
 
 | Quoi | État |

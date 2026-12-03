@@ -1,6 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Parcours testés au téléphone d'abord : 390 px de large (D-040).
+// D-075 : le back-office demande une connexion. Le projet « connexion » se connecte une fois
+// avec le compte propriétaire de la cave de démonstration, et les parcours reprennent sa session.
+const SESSION_PROPRIETAIRE = "tests/e2e/.session-proprietaire.json";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   forbidOnly: !!process.env.CI,
@@ -10,7 +14,12 @@ export default defineConfig({
     trace: "off",
   },
   projects: [
-    { name: "telephone", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 } } },
+    { name: "connexion", testMatch: /connexion\.setup\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 } } },
+    {
+      name: "telephone",
+      dependencies: ["connexion"],
+      use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, storageState: SESSION_PROPRIETAIRE },
+    },
   ],
   webServer: {
     command: "pnpm build && pnpm start",

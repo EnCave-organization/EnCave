@@ -10,7 +10,18 @@ if (!adresse) {
 }
 const navigateur = await chromium.launch();
 const page = await navigateur.newPage({ viewport: { width: 390, height: 844 } });
+// D-075 : le back-office demande une connexion. Une cave de démonstration affiche son code à l'écran.
 await page.goto(adresse);
+await page.getByRole("heading", { level: 1, name: /^(Offres|Se connecter)$/ }).waitFor();
+if (page.url().includes("/connexion")) {
+  await page.getByLabel("Adresse e-mail").fill(process.env.ENCAVE_EMAIL ?? "claire@trois-murets.example");
+  await page.getByRole("button", { name: "Recevoir un code" }).click();
+  const texte = await page.getByText(/ton code est \d{3} \d{3}/).textContent();
+  await page.getByLabel("Code reçu").fill(texte.match(/(\d{3}) (\d{3})/).slice(1).join(""));
+  await page.getByRole("button", { name: "Entrer" }).click();
+  await page.waitForURL(/\/cave\//);
+  await page.goto(adresse);
+}
 await page.getByRole("heading", { level: 1, name: "Offres" }).waitFor();
 const premiere = page.locator("a.cover").first();
 const titre = (await premiere.innerText()).trim();

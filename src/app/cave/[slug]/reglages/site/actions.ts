@@ -1,18 +1,17 @@
 "use server";
+import { exigerAccesAction } from "@/app/acces";
 /**
  * E5.5 — Les réglages du module : couleur et logo de la cave.
- * TODO connexion : vérifier ici que la personne connectée est propriétaire de la cave (Better Auth, fil à part).
+ * Chaque action vérifie d'abord la personne connectée et son rôle (D-075).
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { trouverCave } from "@/db/offres";
 import { changerLogo, enregistrerCouleur, ReglageModuleRefuse } from "@/db/en-ligne";
 import { stockageVercelBlob } from "@/connecteurs/vercel-blob/stockage";
 import { PhotoRefusee } from "@/domaine/offres/photos";
 
 async function cave(slug: string) {
-  const c = await trouverCave(slug);
-  if (!c) throw new Error("Cave introuvable.");
+  const c = await exigerAccesAction(slug, "module");
   return c;
 }
 

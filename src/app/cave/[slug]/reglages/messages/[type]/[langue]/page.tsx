@@ -20,7 +20,7 @@ export default async function PageModele({ params, searchParams }: PageProps<"/c
   if (!(TYPES_MESSAGE as readonly string[]).includes(type) || !(LANGUES as readonly string[]).includes(langue)) notFound();
   const t = type as TypeMessage;
   const l = langue as Langue;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "messages");
   const { modeles } = await lireModeles(cave.id);
   const m = modeles.find((x) => x.type === t && x.langue === l)!;
   const apercu = await apercuModele(cave, t, l, m, new Date());
