@@ -17,12 +17,26 @@ import {
   type Offre,
   type VerdictPublication,
 } from "@/domaine/offres/regles";
-import type { OffreSaisie } from "@/domaine/offres/saisie";
+import { schemaSaisieOffre, type OffreSaisie } from "@/domaine/offres/saisie";
+import {
+  DicteeImpossible,
+  formatAudio,
+  saisieDepuisDictee,
+  verifierEnregistrement,
+  type Remplisseur,
+  type Transcripteur,
+} from "@/domaine/offres/dictee";
 import { cheminPhoto, PhotoRefusee, verifierPhoto, type PhotoOffre, type Stockage } from "@/domaine/offres/photos";
 import { MESSAGE_SANS_TITRE, TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
 
 export type Cave = typeof caves.$inferSelect;
-export type OffreEnBase = Offre & { id: string; modifieeLe: Date; photos: PhotoOffre[] };
+export type OffreEnBase = Offre & {
+  id: string;
+  modifieeLe: Date;
+  photos: PhotoOffre[];
+  /** E1.8 — La transcription, si l'offre a été dictée. */
+  dictee: string | null;
+};
 
 const estUuid = (v: string) => z.uuid().safeParse(v).success;
 
@@ -74,6 +88,7 @@ async function chargerOffres(tx: Transaction, filtre?: string): Promise<OffreEnB
     lieu: l.lieu,
     infosPratiques: l.infosPratiques,
     modifieeLe: l.modifieeLe,
+    dictee: l.dictee,
     textes: textes
       .filter((t) => t.offreId === l.id)
       .map((t) => ({ langue: t.langue, titre: t.titre, description: t.description, etat: t.etat })),
@@ -389,6 +404,35 @@ export function choisirPhotoPrincipale(caveId: string, offreId: string, photoId:
         await tx.update(offrePhotos).set({ position }).where(eq(offrePhotos.id, id));
       }
       await noter(tx, caveId, offreId, "photo_principale");
+    },
+    b,
+  );
+}
+
+/**
+ * E1.8 — Dicter une offre : transcription, remplissage par l'IA, puis un brouillon
+ * que la cave relit. Les appels à l'IA se font hors transaction ; rien n'est écrit s'ils échouent.
+ */
+export async function dicterOffre(
+  cave: Cave,
+  audio: Blob,
+  transcrire: Transcripteur,
+  remplir: Remplisseur,
+  b?: Base,
+): Promise<string> {
+  const refus = verifierEnregistrement({ type: audio.type, taille: audio.size });
+  if (refus) throw new DicteeImpossible(refus);
+  const transcription = await transcrire(audio, formatAudio(audio.type)!);
+  const extrait = await remplir(transcription);
+  const lu = schemaSaisieOffre.safeParse(saisieDepuisDictee(extrait, nouvelleOffre(cave), transcription));
+  if (!lu.success) throw new DicteeImpossible("L'IA n'a pas su remplir la fiche. Réessaie en donnant le nom de l'offre et son prix.");
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const id = await insererOffre(tx, cave.id, appliquerSaisie(nouvelleOffre(cave), lu.data));
+      await tx.update(offres).set({ dictee: transcription }).where(eq(offres.id, id));
+      await noter(tx, cave.id, id, "dictee");
+      return id;
     },
     b,
   );

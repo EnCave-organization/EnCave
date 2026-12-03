@@ -9,6 +9,7 @@ import {
   archiverOffre,
   choisirPhotoPrincipale,
   creerOffre,
+  dicterOffre,
   dupliquerOffre,
   enregistrerOffre,
   listerOffres,
@@ -22,6 +23,7 @@ import {
 } from "./offres";
 import { semer } from "./seed";
 import { schemaSaisieOffre, type SaisieOffre } from "@/domaine/offres/saisie";
+import { DicteeImpossible, type ExtraitDictee, type Remplisseur, type Transcripteur } from "@/domaine/offres/dictee";
 import { PhotoRefusee, REGLES_PHOTOS, type Stockage } from "@/domaine/offres/photos";
 import { TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
 
@@ -316,6 +318,46 @@ describe("E1.6 — photos d'une offre", () => {
     await expect(retirerPhoto(caveA.id, idA, p.id, st, b)).rejects.toThrow(/n'existe pas/);
     expect((await lireOffre(caveB.id, idB, b))!.photos).toHaveLength(1);
     expect(st.fichiers.has(p.url)).toBe(true);
+  });
+});
+
+describe("E1.8 — dicter une offre", () => {
+  const audio = new Blob([new Uint8Array(2000)], { type: "audio/webm;codecs=opus" });
+  const dit = "Un apéro le vendredi au caveau, trente-cinq francs par tête, entre six et seize personnes.";
+  const transcrire: Transcripteur = async () => dit;
+  const remplir: Remplisseur = async (): Promise<ExtraitDictee> => ({
+    type: "evenement", titre: "Apéro du vendredi", description: "Trois vins.", modePrix: "par_personne",
+    prixFrancs: 35, prixEnfantFrancs: null, dureeMinutes: 90, personnesMin: 6, personnesMax: 16,
+    lieu: null, infosPratiques: null, options: [{ nom: "Planchette", prixFrancs: 18 }],
+  });
+
+  it("crée un brouillon rempli par l'IA, garde la dictée et la note au journal", async () => {
+    const id = await dicterOffre(caveA, audio, transcrire, remplir, b);
+    const o = (await lireOffre(caveA.id, id, b))!;
+    expect(o).toMatchObject({ statut: "brouillon", type: "evenement", prixCentimes: 3500, personnesMin: 6, personnesMax: 16, dictee: dit, lieu: caveA.adresse });
+    expect(o.options).toMatchObject([{ nom: "Planchette", prixCentimes: 1800 }]);
+    const lignes = await avecCave(caveA.id, (tx) => tx.select().from(journal).where(sql`objet_id = ${id}`), b);
+    expect(lignes.map((l) => l.action)).toEqual(["dictee"]);
+    expect(await lireOffre(caveB.id, id, b)).toBeNull();
+  });
+
+  it("si l'IA échoue, rien n'est écrit ; un enregistrement vide n'appelle pas l'IA", async () => {
+    const avant = (await listerOffres(caveA.id, b)).length;
+    const panne: Remplisseur = async () => {
+      throw new DicteeImpossible("L'IA n'a pas répondu à temps.");
+    };
+    await expect(dicterOffre(caveA, audio, transcrire, panne, b)).rejects.toThrow(/à temps/);
+    let appels = 0;
+    const compte: Transcripteur = async () => (appels++, dit);
+    await expect(dicterOffre(caveA, new Blob([], { type: "audio/webm" }), compte, remplir, b)).rejects.toThrow(/vide/);
+    expect(appels).toBe(0);
+    expect((await listerOffres(caveA.id, b)).length).toBe(avant);
+  });
+
+  it("une copie d'une offre dictée n'emporte pas la dictée", async () => {
+    const id = await dicterOffre(caveA, audio, transcrire, remplir, b);
+    const copie = await dupliquerOffre(caveA.id, id, b);
+    expect((await lireOffre(caveA.id, copie, b))!.dictee).toBeNull();
   });
 });
 

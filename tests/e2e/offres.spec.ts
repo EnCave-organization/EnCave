@@ -73,6 +73,19 @@ test("ajouter une photo : refus expliqué sous le champ quand le stockage manque
   await expect(page.getByRole("alert").filter({ hasText: "stockage des photos" })).toBeVisible();
 });
 
+// E1.8 sans clé OpenRouter (CI) : rien n'est créé, la cave sait quoi faire.
+test("dicter une offre : sans IA disponible, le refus est expliqué et rien n'est créé", async ({ page }) => {
+  await page.goto(CAVE);
+  await page.getByRole("link", { name: "Dicter", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Dicter une offre" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Commencer à parler" })).toBeVisible();
+  await page
+    .getByLabel("Ou choisis un message vocal déjà enregistré")
+    .setInputFiles({ name: "message.webm", mimeType: "audio/webm", buffer: Buffer.alloc(2000, 1) });
+  await expect(page.getByRole("alert").filter({ hasText: "remplir la fiche toi-même" })).toBeVisible();
+  await expect(page).toHaveURL(/\/offres\/dicter$/);
+});
+
 test("dupliquer, archiver puis annuler l'archivage", async ({ page }) => {
   await page.goto(CAVE);
   const ligne = page.getByRole("listitem").filter({ hasText: "Soirée raclette et Cornalin" }).first();

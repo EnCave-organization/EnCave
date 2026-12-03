@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { lireOffre } from "@/db/offres";
@@ -16,6 +16,7 @@ const MESSAGES: Record<string, string> = {
   enregistree: "Offre enregistrée.",
   publiee: "Offre publiée. Elle sera réservable dès qu'elle aura un créneau à venir.",
   copiee: "Copie créée en brouillon. Relis-la avant de publier.",
+  dictee: "Fiche remplie par l'IA à partir de ta dictée. Relis-la avant de publier.",
   traduite: "Texte proposé par l'IA. Relis-le avant de publier.",
   "non-traduite": "Offre enregistrée, mais l'IA n'a pas pu proposer le texte. Réessaie ou écris-le toi-même.",
 };
@@ -60,6 +61,14 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
           </p>
         </div>
       </div>
+      {offre.dictee && offre.statut === "brouillon" && (
+        <div className="banner banner--ai">
+          <Icone icone={Mic} />
+          <span className="t">
+            <b>Dictée, remplie par l&apos;IA</b>« {offre.dictee} » Vérifie chaque champ avant de publier.
+          </span>
+        </div>
+      )}
       <FicheOffre key={offre.modifieeLe.toISOString()} slug={slug} offreId={offre.id} offre={offre} ageMaxEnfant={cave.ageMaxEnfant} etatInitial={etatInitial} langueInitiale={langueInitiale} photos={offre.photos} />
       {message && <Toast key={fait as string} texte={message} />}
     </>

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { demanderJson, ErreurIA } from "./client";
+import { demanderJson, ErreurIA, transcrire } from "./client";
 
 describe("OpenRouter", () => {
   const reponse = (corps: unknown, status = 200) =>
@@ -23,5 +23,28 @@ describe("OpenRouter", () => {
   it("délai dépassé : « L'IA n'a pas répondu à temps »", async () => {
     const appel = vi.fn(async () => { throw new DOMException("timeout", "TimeoutError"); });
     await expect(demanderJson({ ...base, appel: appel as unknown as typeof fetch })).rejects.toThrow(/à temps/);
+  });
+});
+
+describe("OpenRouter — transcription", () => {
+  const audio = new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm" });
+  const base = { modele: "v", audio, format: "webm", langue: "fr", motsCles: ["Cornalin"], delaiMs: 1000, cle: "k" };
+  const reponse = (corps: unknown, status = 200) =>
+    new Response(JSON.stringify(corps), { status, headers: { "Content-Type": "application/json" } });
+
+  it("envoie l'audio en base64, le vocabulaire, sans conservation des données", async () => {
+    const appel = vi.fn(async () => reponse({ text: " Bonjour " }));
+    expect(await transcrire({ ...base, appel: appel as unknown as typeof fetch })).toBe("Bonjour");
+    const [url, init] = appel.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/audio\/transcriptions$/);
+    const corps = JSON.parse(init.body as string);
+    expect(corps.input_audio).toEqual({ data: "AQID", format: "webm" });
+    expect(corps.keyterms).toEqual(["Cornalin"]);
+    expect(corps.provider).toEqual({ data_collection: "deny", zdr: true });
+  });
+
+  it("rien entendu : erreur claire", async () => {
+    const appel = vi.fn(async () => reponse({ text: "" }));
+    await expect(transcrire({ ...base, appel: appel as unknown as typeof fetch })).rejects.toBeInstanceOf(ErreurIA);
   });
 });

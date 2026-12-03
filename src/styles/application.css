@@ -258,3 +258,24 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .photo--add:focus-within{outline:2px solid var(--focus,currentColor);outline-offset:2px}
 .ec-thumb img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .photo--add svg{width:20px;height:20px;border-radius:0}
+
+/* E1.8 — dicter une offre (repris de docs/maquettes/app/ecrans.css) */
+.rec{display:grid;justify-items:center;gap:var(--space-3);text-align:center;padding-top:var(--space-2)}
+.rec-btn{width:72px;height:72px;border-radius:50%;border:0;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;cursor:pointer;transition:transform .1s ease-out,background .15s}
+.rec-btn:active{transform:scale(.95)}
+.rec-btn .ec-icon{width:28px;height:28px;grid-area:1/1}
+.rec-live,.rec-done{display:none}
+.rec[data-state=live] .rec-btn{background:var(--danger)}
+.rec[data-state=live] .rec-btn .ec-icon:first-child,.rec[data-state=live] .rec-idle,.rec[data-state=done] .rec-idle,.rec[data-state=done] .rec-btn{display:none}
+.rec[data-state=live] .rec-btn .ec-icon:last-child{display:block}
+.rec[data-state=live] .rec-live{display:flex;align-items:center;gap:var(--space-3);color:var(--ink-2)}
+.rec[data-state=done] .rec-done{display:block;text-align:left;width:100%}
+.heard{padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--surface-muted);color:var(--ink-2);font-style:italic}
+.wave{display:inline-flex;align-items:center;gap:3px;height:24px}
+.wave i{width:3px;height:8px;border-radius:2px;background:var(--danger-text);animation:ec-wave .9s ease-in-out infinite}
+.wave i:nth-child(2n){animation-delay:.15s}.wave i:nth-child(3n){animation-delay:.3s}.wave i:nth-child(5n){animation-delay:.45s}
+@keyframes ec-wave{50%{height:22px}}
+@media (prefers-reduced-motion:reduce){.wave i{animation:none;height:14px}}
+.rec-btn svg{width:28px;height:28px}
+.rec-time{font-variant-numeric:tabular-nums}
+.rec .ec-help{color:var(--danger-text)}

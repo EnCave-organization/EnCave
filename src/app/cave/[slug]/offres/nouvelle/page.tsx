@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../donnees";
@@ -21,8 +21,14 @@ export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[sl
         <div>
           <h1 className="title-page">Nouvelle offre</h1>
           <p className="sum">
-            <span className="ec-pill ec-pill--draft">Brouillon</span> <span>Cinq minutes suffisent.</span>
+            <span className="ec-pill ec-pill--draft">Brouillon</span> <span>Cinq minutes suffisent. Tu peux aussi la dicter.</span>
           </p>
+        </div>
+        <div className="acts">
+          <Link className="ec-btn" href={`/cave/${slug}/offres/dicter`}>
+            <Icone icone={Mic} />
+            Dicter plutôt
+          </Link>
         </div>
       </div>
       <FicheOffre slug={slug} offreId={null} offre={nouvelleOffre(cave)} ageMaxEnfant={cave.ageMaxEnfant} />
