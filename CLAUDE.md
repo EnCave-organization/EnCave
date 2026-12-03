@@ -44,7 +44,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `ux-ui` — tranche les questions de maquette et d'interface (pile design D-035).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
 
-**Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
+**Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` en TDD (commit rouge, puis vert, D-055) → `verificateur` → PR, merge (méthode de la référence, section 12).
 
 ## Skills
 - `/fin-de-session` — met à jour progression, décisions, hypothèses, commit, relecture. **À lancer avant de fermer chaque thread.**

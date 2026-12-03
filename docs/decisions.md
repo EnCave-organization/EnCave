@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-02
+maj: 2026-12-03
 ---
 
 # Registre des décisions
@@ -316,4 +316,10 @@ maj: 2026-12-02
 **Décision :** (1) Les pages des offres affichent tout de suite un squelette (`offres/loading.tsx`) pendant qu'elles se chargent ; le loader définitif viendra de l'UX et le remplacera. (2) La cave d'une adresse est lue une seule fois par affichage (barre de navigation et page partagent la même lecture, `cache` de React). (3) `avecCave` déclare la cave et prend le rôle applicatif en un seul aller-retour (`set_config('role', …)`, équivalent de `SET LOCAL ROLE`), testé par les tests de cloisonnement.
 **Pourquoi :** Sam a trouvé la navigation lente (3.12.2026). Mesuré depuis le conteneur : 230 à 340 ms par page une fois la base réveillée, jusqu'à 850 ms au réveil. Sans retour visuel, ces temps paraissent figés. La base Neon du plan gratuit s'endort après 5 minutes sans visite : le premier affichage après une pause reste plus lent, ce qui disparaîtra avec un plan payant au lancement de la cave pilote (D-041). Écartés : mettre les pages en cache (les données d'une cave changent à chaque action et ne doivent jamais se mélanger entre caves).
 **Décidé par :** agent ; la demande vient de Sam
+**Statut :** active
+
+## D-055 · 03.12.2026 · Développement en TDD, prouvé par les commits
+**Décision :** (1) Tout le code du produit se développe en TDD. Pour chaque étape du plan, le `codeur` écrit d'abord les tests et les fait échouer, puis fait un commit `test(rouge)` qui ne contient que ces tests ; ensuite le code minimal et un commit `feat(vert)` ; enfin un éventuel `refactor`. (2) Trois niveaux, choisis dans le plan pour chaque exemple : unitaire (règles métier, Vitest), base (cloisonnement, places, écritures, Vitest sur un vrai Postgres), e2e (parcours d'écran, Playwright à 390 px, écrit depuis la maquette avant l'écran). (3) Le `verificateur` rejoue le commit rouge : s'il manque, si un test passait déjà ou si du code du produit s'y trouve, le verdict est `BLOQUANT`. (4) Un bug se corrige de la même façon : d'abord un test qui le reproduit.
+**Pourquoi :** Sam a demandé le 3.12.2026 que la méthode soit du TDD. La règle du codeur parlait déjà de « tests d'abord », mais tests et code arrivaient dans le même commit et le vérificateur ne contrôlait l'ordre que « si possible » : rien ne le prouvait. Des commits séparés rendent l'ordre visible dans la PR, sans outil en plus. Écartés : un contrôle automatique dans la CI (elle ne teste que le dernier commit, et un script de plus à tenir) ; garder la règle sans preuve.
+**Décidé par :** Sam (TDD) ; agent (preuve par les commits, niveaux de tests)
 **Statut :** active
