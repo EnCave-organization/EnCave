@@ -102,6 +102,8 @@ export const caves = pgTable("caves", {
   assistantActif: boolean().notNull().default(true),
   /** Section 11 — « Automatique simple » : rien par défaut, la cave l'active. */
   assistantAutomatique: boolean().notNull().default(false),
+  /** E7.4 — Le lien où les visiteurs laissent un avis (Google). Vide : pas d'invitation. */
+  lienAvisGoogle: text().notNull().default(""),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
 
@@ -328,6 +330,8 @@ export const visiteurs = pgTable(
     email: text(),
     telephone: text(),
     langue: langue().notNull(),
+    /** E7.4 — La dernière invitation à laisser un avis : une fois par an au plus. */
+    avisInviteLe: timestamp({ withTimezone: true }),
     creeLe: horodatage(),
   },
   (t) => [index("visiteurs_cave_idx").on(t.caveId), index("visiteurs_email_idx").on(t.caveId, t.email), index("visiteurs_telephone_idx").on(t.caveId, t.telephone)],
@@ -372,6 +376,8 @@ export const reservations = pgTable(
     /** La cave a dépassé la capacité ou passé outre un blocage (règle E3). */
     forcee: boolean().notNull().default(false),
     motifAnnulation: text(),
+    /** E7.3 — Ce qu'ils ont aimé, ce qu'ils ont acheté. Jamais envoyé au visiteur. */
+    noteApres: text().notNull().default(""),
     /** Une demande tient ses places ; passé ce moment, la cave est relancée (jamais d'annulation seule). */
     tenueJusquAu: timestamp({ withTimezone: true }),
     /** E4.3 — Le jeton du lien personnel du visiteur (64 caractères au hasard). */

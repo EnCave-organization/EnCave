@@ -59,6 +59,7 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
                   <div className="ec-row-sub">
                     {r.heure} · {r.adultes + r.enfants} pers.
                   </div>
+                  {r.noteApres && <div className="g-note g-after">{r.noteApres}</div>}
                 </div>
                 <div>
                   <Statut statut={r.statut} devis={r.devis} />

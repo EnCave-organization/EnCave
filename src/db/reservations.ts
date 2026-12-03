@@ -403,6 +403,8 @@ export type LigneReservation = {
   statut: StatutReservation;
   devis: EtatDevis | null;
   remarques: string;
+  /** E7.3 — La note après la visite (fiche du visiteur). */
+  noteApres: string;
   montantCentimes: number | null;
   visiteurId: string;
   nom: string;
@@ -421,6 +423,7 @@ const colonnesListe = {
   statut: reservations.statut,
   devis: reservations.devis,
   remarques: reservations.remarques,
+  noteApres: reservations.noteApres,
   montantCentimes: reservations.montantCentimes,
   visiteurId: reservations.visiteurId,
   nom: visiteurs.nom,

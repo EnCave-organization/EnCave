@@ -1,4 +1,5 @@
 "use server";
+import { MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { exigerAccesAction } from "@/app/acces";
 /**
  * E4.4 et E4.6 — Les réglages des messages : adresse de la cave, signature, alertes, modèles.
@@ -24,7 +25,7 @@ async function faire(chemin: string, slug: string, ecrire: () => Promise<void>, 
   try {
     await ecrire();
   } catch (e) {
-    if (e instanceof ReglageRefuse) redirect(`${chemin}?erreur=${e.message.includes("e-mail") ? "email" : "vide"}`);
+    if (e instanceof ReglageRefuse) redirect(`${chemin}?erreur=${e.message.includes("e-mail") ? "email" : e.message === MESSAGE_LIEN_AVIS ? "avis" : "vide"}`);
     throw e;
   }
   revalidatePath(`/cave/${slug}`, "layout");
@@ -37,7 +38,7 @@ export async function enregistrerReglages(slug: string, fd: FormData) {
   await faire(
     reglages(slug),
     slug,
-    () => enregistrerReglagesMessages(c.id, { email: texte(fd, "email"), telephone: texte(fd, "telephone"), signature: texte(fd, "signature"), alertes }),
+    () => enregistrerReglagesMessages(c.id, { email: texte(fd, "email"), telephone: texte(fd, "telephone"), signature: texte(fd, "signature"), alertes, lienAvisGoogle: texte(fd, "lienAvisGoogle") }),
     "reglages",
   );
 }

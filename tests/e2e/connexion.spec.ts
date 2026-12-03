@@ -33,14 +33,14 @@ test.describe("connexion des caves (D-075)", () => {
 
   test("l'accueil voit l'agenda et les réservations, sans offres ni réglages ni bouton de saisie", async ({ page }) => {
     await seConnecter(page, "lea@trois-murets.example");
-    await expect(page).toHaveURL(/\/cave\/trois-murets\/agenda/);
+    await expect(page).toHaveURL(/\/cave\/trois-murets\/aujourdhui/);
     const menu = page.getByRole("navigation", { name: "Menu" }).last();
     await expect(menu.getByRole("link", { name: "Agenda" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Offres" })).toHaveCount(0);
     await expect(menu.getByRole("link", { name: "Réglages" })).toHaveCount(0);
     await expect(menu.getByRole("link", { name: /Demandes/ })).toHaveCount(0);
     await page.goto("/cave/trois-murets/offres");
-    await expect(page).toHaveURL(/\/cave\/trois-murets\/agenda/);
+    await expect(page).toHaveURL(/\/cave\/trois-murets\/aujourdhui/);
     await page.goto("/cave/trois-murets/reservations");
     await expect(page.getByRole("link", { name: "Nouvelle réservation" })).toHaveCount(0);
   });

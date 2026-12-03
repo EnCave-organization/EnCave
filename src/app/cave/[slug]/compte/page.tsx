@@ -41,7 +41,7 @@ export default async function PageCompte({ params }: PageProps<"/cave/[slug]/com
             <section className="ec-card">
               <h2 className="ec-card-title">Mes autres caves</h2>
               {autres.map((a) => (
-                <Lien key={a.slug} className="line" href={pageDeDepart(a.slug, a.role)}>
+                <Lien key={a.slug} className="line" href={pageDeDepart(a.slug)}>
                   <span className="t">
                     <b>{a.caveNom}</b>
                     <span>{LIBELLES_ROLE[a.role]}</span>

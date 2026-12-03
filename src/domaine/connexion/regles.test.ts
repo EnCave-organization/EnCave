@@ -43,8 +43,7 @@ describe("connexion : règles", () => {
   });
 
   it("l'accueil commence par l'agenda, les autres par les réservations", () => {
-    expect(pageDeDepart("x", "accueil")).toBe("/cave/x/agenda");
-    expect(pageDeDepart("x", "bureau")).toBe("/cave/x/reservations");
+    expect(pageDeDepart("x")).toBe("/cave/x/aujourdhui");
   });
 
   it("garde toujours au moins un propriétaire", () => {

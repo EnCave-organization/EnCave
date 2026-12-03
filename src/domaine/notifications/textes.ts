@@ -36,6 +36,11 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
     de: { sujet: "Wir haben Ihre Anfrage erhalten", texte: "Vielen Dank für Ihre Anfrage. Wir prüfen sie und bestätigen Ihren Besuch so bald wie möglich. Ihre Plätze bleiben so lange reserviert." },
     en: { sujet: "We have received your request", texte: "Thank you for your request. We are checking it and will confirm your visit very soon. Your places are held in the meantime." },
   },
+  remerciement: {
+    fr: { sujet: "Merci pour votre visite", texte: "Merci d'être venus hier au caveau. Ce fut un plaisir de partager nos vins avec vous. Au plaisir de vous revoir." },
+    de: { sujet: "Danke für Ihren Besuch", texte: "Vielen Dank für Ihren Besuch gestern im Weinkeller. Es war uns eine Freude, unsere Weine mit Ihnen zu teilen. Wir freuen uns auf ein Wiedersehen." },
+    en: { sujet: "Thank you for your visit", texte: "Thank you for coming to the cellar yesterday. It was a pleasure to share our wines with you. We hope to see you again." },
+  },
   rappel: {
     fr: { sujet: "C'est demain : votre visite au caveau", texte: "Petit rappel pour demain. Si vous avez un empêchement, prévenez-nous avec le lien ci-dessous." },
     de: { sujet: "Morgen ist es so weit: Ihr Besuch im Weinkeller", texte: "Eine kurze Erinnerung für morgen. Falls Sie verhindert sind, nutzen Sie bitte den Link unten." },
@@ -61,6 +66,7 @@ export const LIBELLES: Record<
     agenda: string;
     gerer: string;
     accepter: string;
+    avis: string;
     motif: string;
     aBientot: string;
     pied: (cave: string) => string;
@@ -82,6 +88,7 @@ export const LIBELLES: Record<
     agenda: "Ajouter à mon agenda",
     gerer: "Modifier ou annuler",
     accepter: "Accepter le prix",
+    avis: "Laisser un avis sur Google",
     motif: "Motif",
     aBientot: "À bientôt au caveau,",
     pied: (c) => `Vous recevez ce message parce que vous avez réservé à ${c}. Aucune publicité ne vous sera envoyée sans votre accord.`,
@@ -102,6 +109,7 @@ export const LIBELLES: Record<
     agenda: "In meinen Kalender eintragen",
     gerer: "Ändern oder stornieren",
     accepter: "Preis annehmen",
+    avis: "Bewertung auf Google schreiben",
     motif: "Grund",
     aBientot: "Bis bald im Weinkeller,",
     pied: (c) => `Sie erhalten diese Nachricht, weil Sie bei ${c} gebucht haben. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
@@ -122,6 +130,7 @@ export const LIBELLES: Record<
     agenda: "Add to my calendar",
     gerer: "Change or cancel",
     accepter: "Accept the price",
+    avis: "Leave a review on Google",
     motif: "Reason",
     aBientot: "See you soon at the cellar,",
     pied: (c) => `You are receiving this message because you booked at ${c}. No advertising will be sent without your consent.`,

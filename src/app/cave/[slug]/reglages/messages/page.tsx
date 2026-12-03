@@ -1,3 +1,4 @@
+import { MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { ChevronRight } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
@@ -19,9 +20,10 @@ const QUAND: Record<(typeof TYPES_MESSAGE)[number], string> = {
   devis: "Quand la cave propose un prix pour une demande de groupe",
   rappel: "La veille au soir, sauf réservation prise moins de 24 heures avant",
   demande_recue: "Quand un visiteur envoie une demande en ligne que la cave valide ou chiffre",
+  remerciement: "Le lendemain d'une visite, avec le lien pour un avis Google une fois par an. Jamais aux absents",
 };
 
-const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas valable." };
+const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas valable.", avis: MESSAGE_LIEN_AVIS };
 
 /** E4.4 à E4.6 — Réglages, Messages (maquette : reglages/messages). */
 export default async function PageReglagesMessages({ params, searchParams }: PageProps<"/cave/[slug]/reglages/messages">) {
@@ -113,6 +115,13 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
               <label className="ec-field">
                 <span className="ec-label">Signature</span>
                 <input className="ec-input" name="signature" defaultValue={cave.signature} placeholder={cave.nom} />
+              </label>
+              <label className="ec-field">
+                <span className="ec-label">Lien pour laisser un avis Google</span>
+                <input className="ec-input" name="lienAvisGoogle" type="url" inputMode="url" defaultValue={cave.lienAvisGoogle} placeholder="https://g.page/r/…/review" />
+                <span className="ec-help">
+                  Dans Google Business Profile, touche « Demander des avis » et copie le lien. Il part avec le merci du lendemain, une fois par an et par visiteur. Vide : pas d&apos;invitation.
+                </span>
               </label>
               <div className="sh-foot" style={{ marginTop: 0 }}>
                 <button type="submit" className="ec-btn ec-btn--primary">

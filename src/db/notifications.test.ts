@@ -6,7 +6,7 @@ import { creerBaseDeTest } from "./base-de-test";
 import { caves, messagesCave, messagesVisiteur, offreTextes, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
-import { annulerReservation, chiffrerDemande, creerReservation, lireReservation, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { annulerReservation, chiffrerDemande, creerReservation, lireReservation, marquerPresence, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
 import {
   apercuMessage,
   enregistrerModele,
@@ -189,8 +189,8 @@ describe("E4.2, E4.5 et rappel des demandes — la tâche du soir", () => {
     const tot = await creerReservation(cave, saisie(o), MAINTENANT, b);
     const tard = await creerReservation(cave, saisie(o, { heure: "15:00", nom: "Lena Graf", contact: "lena@test.ch" }), new Date("2026-12-07T16:00:00Z"), b);
     await avecCave(cave.id, (tx) => tx.update(reservations).set({ creeeLe: new Date("2026-12-07T16:00:00Z") }).where(eq(reservations.id, tard.id)), b);
-    expect(await preparerSoir(cave, SOIR, b)).toEqual({ rappels: 1, resume: true, demandes: 0 });
-    expect(await preparerSoir(cave, SOIR, b)).toEqual({ rappels: 0, resume: false, demandes: 0 });
+    expect(await preparerSoir(cave, SOIR, b)).toEqual({ rappels: 1, resume: true, demandes: 0, mercis: 0 });
+    expect(await preparerSoir(cave, SOIR, b)).toEqual({ rappels: 0, resume: false, demandes: 0, mercis: 0 });
     expect((await messagesDe(cave, tot.id)).map((m) => m.type).sort()).toEqual(["confirmation", "rappel"]);
     expect((await messagesDe(cave, tard.id)).map((m) => m.type)).toEqual(["confirmation"]);
 
@@ -207,10 +207,54 @@ describe("E4.2, E4.5 et rappel des demandes — la tâche du soir", () => {
     const cave = await nouvelleCave("relance", { alertes: ["demande"] });
     const devis = await degustation(cave, { type: "groupe", titre: "Sortie d'entreprise", modePrix: "sur_devis", prix: "", prixEnfant: "", duree: "" });
     await creerReservation(cave, saisie(devis), MAINTENANT, b);
-    expect(await preparerSoir(cave, new Date("2026-12-02T08:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 0 });
-    expect(await preparerSoir(cave, new Date("2026-12-03T09:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 1 });
-    expect(await preparerSoir(cave, new Date("2026-12-04T09:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 0 });
+    expect(await preparerSoir(cave, new Date("2026-12-02T08:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 0, mercis: 0 });
+    expect(await preparerSoir(cave, new Date("2026-12-03T09:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 1, mercis: 0 });
+    expect(await preparerSoir(cave, new Date("2026-12-04T09:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 0, mercis: 0 });
     expect((await alertesDe(cave)).map((a) => a.type)).toEqual(["demande"]);
+  });
+});
+
+describe("E7.4 et E7.5 — le merci du lendemain et l'invitation à laisser un avis", () => {
+  // Mercredi 9 décembre, 18:00 : hier, c'était mardi 8.
+  const MERCREDI_SOIR = new Date("2026-12-09T17:00:00Z");
+  const AVIS = "https://g.page/r/trois-murets/review";
+
+  it("merci aux venus seulement, dans leur langue ; avis une fois par an ; jamais deux fois", async () => {
+    const cave = await nouvelleCave("merci", { lienAvisGoogle: AVIS });
+    const o = await degustation(cave);
+    const venue = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const absente = await creerReservation(cave, saisie(o, { heure: "15:00", nom: "Lena Graf", contact: "lena@test.ch" }), MAINTENANT, b);
+    await marquerPresence(cave.id, venue.id, "venue", MARDI, b);
+    await marquerPresence(cave.id, absente.id, "absente", MARDI, b);
+
+    expect(await preparerSoir(cave, MERCREDI_SOIR, b)).toMatchObject({ mercis: 1 });
+    expect(await preparerSoir(cave, MERCREDI_SOIR, b)).toMatchObject({ mercis: 0 });
+    expect((await messagesDe(cave, absente.id)).map((m) => m.type)).toEqual(["confirmation"]);
+    const merci = (await messagesDe(cave, venue.id)).find((m) => m.type === "remerciement")!;
+    expect(merci.langue).toBe("de");
+    expect(merci.details).toEqual({ avis: AVIS });
+
+    const { envoyes, envoyer } = boite();
+    await envoyerPourCave(cave, { maintenant: MERCREDI_SOIR, config: TEST, adresse: ADRESSE, envoyer }, b);
+    const recu = envoyes.find((e) => e.texte.includes(AVIS))!;
+    expect(recu.a.email).toBe("katrin@test.ch");
+    expect(recu.texte).toContain("Bewertung auf Google schreiben");
+    expect(recu.pieces).toEqual([]);
+
+    // La semaine suivante, Katrin revient : merci, mais pas de nouvelle invitation la même année.
+    const retour = await creerReservation(cave, saisie(o, { date: "2026-12-15" }), MAINTENANT, b);
+    await marquerPresence(cave.id, retour.id, "venue", "2026-12-15", b);
+    expect(await preparerSoir(cave, new Date("2026-12-16T17:00:00Z"), b)).toMatchObject({ mercis: 1 });
+    expect((await messagesDe(cave, retour.id)).find((m) => m.type === "remerciement")!.details).toEqual({});
+  });
+
+  it("sans lien d'avis : le merci part seul", async () => {
+    const cave = await nouvelleCave("merci-sans-avis");
+    const o = await degustation(cave);
+    const r = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    await marquerPresence(cave.id, r.id, "venue", MARDI, b);
+    expect(await preparerSoir(cave, MERCREDI_SOIR, b)).toMatchObject({ mercis: 1 });
+    expect((await messagesDe(cave, r.id)).find((m) => m.type === "remerciement")!.details).toEqual({});
   });
 });
 
