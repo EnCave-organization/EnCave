@@ -97,7 +97,7 @@ Connexion OAuth au compte de la cave, puis notifications poussées par Google et
 - **Voix** : Claude ne transcrit pas l'audio. Mistral Voxtral Mini Transcribe 3 (`mistralai/voxtral-mini-transcribe-3-0`, entreprise française), via OpenRouter, environ 0,0035 $ la minute (relevé le 3.12.2026).
 - Les outils d'EnCave (disponibilités, créer une réservation…) seront exposés comme un serveur MCP : l'assistant s'en sert, et c'est une brique vendable (garde-fou 4).
 
-### Paiement (L4, D-065)
+### Paiement (L4, D-066)
 Stripe Connect pressenti : un compte Stripe par cave, la cave est le commerçant et l'argent va directement sur son compte, EnCave ne le détient jamais (règle E8). TWINT et cartes. Cartes suisses : 2,9 % + 0,30 CHF par paiement, frais payés par la cave, sans commission EnCave. Le frais TWINT de Stripe n'est pas publié : avant de coder E8, comparatif avec Payrexx (TWINT 1,3 % annoncé). Jusqu'en L4, les réservations se paient sur place. Rien à payer pour EnCave avant L4.
 
 ### Intégrations futures
@@ -112,7 +112,7 @@ Chaque service externe a son dossier `src/connecteurs/<service>/`, avec la même
 | GetYourGuide, Winalist | API partenaires, conditions à vérifier | Rang 2 |
 | Shopify, WooCommerce, Wix Stores | API publiques et webhooks de commandes | Rang 4 |
 
-Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; WhatsApp s'ajoute dès que le compte Meta est validé.
+Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; WhatsApp s'ajoute dès que le compte Meta d'EnCave est validé : l'alerte part du numéro d'EnCave vers le WhatsApp habituel de la cave, qui n'ouvre aucun compte professionnel pour ça (D-065). Le WhatsApp professionnel de la cave ne sert qu'à E6, si elle veut que l'assistant reçoive ses demandes de visiteurs.
 
 ## Données et nLPD
 
@@ -161,7 +161,7 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 ## Ce qui attend Sam
 
 1. **Vercel Pro, 20 $ par mois : accepté par Sam le 2.12.2026 (D-041).** On passe en Pro le jour où la cave pilote prend ses réservations ; rien à payer avant.
-2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API OpenRouter (sur ses crédits), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp professionnel (Meta) et Stripe.
+2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API OpenRouter (sur ses crédits), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp Business d'EnCave (Meta, un seul pour toutes les caves, D-065) et Stripe.
 
 ## Sources
 

@@ -20,7 +20,7 @@ maj: 2026-12-03
 - **Langue (règle E4)** : tout le message est dans la langue du visiteur. Le titre d'offre vient de sa langue s'il est relu, sinon le type de l'offre traduit (« Degustation »), jamais le titre français. Les motifs d'annulation proposés sont traduits ; un motif ou un mot libre de la cave (en français) n'est montré qu'à un francophone.
 - **Rappel** : réservation confirmée pour demain, prise au moins 24 h avant la visite (règle E4).
 - **Lien personnel** : jeton de 64 caractères au hasard par réservation, valable seulement dans sa cave. Annuler tant que l'annulation gratuite de l'offre court ; changer d'heure le même jour vers une heure ouverte avec assez de places ; accepter un prix (E3.8). Au-delà : « appelez la cave ». Page ni indexée ni transmise par Referer.
-- **Alertes à la cave (E4.4)** : seulement pour ce qu'elle n'a pas fait elle-même (le visiteur par son lien, la demande en retard). Par e-mail ; WhatsApp attend le compte Meta (référence, section 10).
+- **Alertes à la cave (E4.4)** : seulement pour ce qu'elle n'a pas fait elle-même (le visiteur par son lien, la demande en retard). Par e-mail ; WhatsApp viendra par le numéro d'EnCave (compte Meta d'EnCave, pas de la cave) dès sa validation (D-065).
 - **Modèles (E4.6)** : sujet et paragraphe par message et par langue, réécrits par la cave ; `{offre}`, `{date}`, `{cave}` remplacés. Le reste (date, lieu, montant, lien) est ajouté par EnCave. Sans ligne en base : le texte de départ (`src/domaine/notifications/textes.ts`, repris de la maquette).
 
 ## Tables (migration `0006_notifications.sql`)
@@ -55,4 +55,4 @@ maj: 2026-12-03
 ## Reste
 - **Brevo à ouvrir par Sam**, puis passer en mode `test` avec ses adresses, puis `reel` sur sa décision. Domaine `encave.ch` à authentifier chez Brevo (SPF, DKIM) pour l'adresse d'envoi.
 - **Lieu et signature restent tels que la cave les écrit** : un lieu « Au caveau, Chemin des Murets 3 » garde son « Au caveau » en allemand. À traiter avec la traduction des offres (le lieu traduit comme le titre) si la cave pilote le demande ; d'ici là, conseiller une adresse postale simple.
-- WhatsApp pour les alertes (compte Meta). Messages « demande reçue » (E5, réservation en ligne), remerciement et reçu (E7, E8).
+- WhatsApp pour les alertes (compte Meta d'EnCave, D-065). Messages « demande reçue » (E5, réservation en ligne), remerciement et reçu (E7, E8).

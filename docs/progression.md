@@ -79,7 +79,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 03.12.2026 — Paiement des réservations
-- Question de Sam : « les paiements des réservations, on fait comment ? ». Approche tranchée (D-065) : sur place jusqu'en L4 ; en L4, choix par offre (sans, sur place, acompte, complet), Stripe Connect pressenti avec un compte par cave, frais à la cave, sans commission EnCave. Comparatif Stripe / Payrexx (frais TWINT) avant de coder E8.
+- Question de Sam : « les paiements des réservations, on fait comment ? ». Approche tranchée (D-066) : sur place jusqu'en L4 ; en L4, choix par offre (sans, sur place, acompte, complet), Stripe Connect pressenti avec un compte par cave, frais à la cave, sans commission EnCave. Comparatif Stripe / Payrexx (frais TWINT) avant de coder E8.
 - Aucun développement ni compte ouvert : Sam valide l'approche d'abord.
 
 ### 03.12.2026 — E4 Notifications
