@@ -3,7 +3,7 @@
  * Les appels à l'IA se font hors transaction (D-057) ; tout ce qui s'écrit passe par `avecCave`.
  * Rien ne part sans validation de la cave, sauf le cas « automatique simple » qu'elle a activé (section 11).
  */
-import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, notInArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
@@ -245,7 +245,7 @@ export function listerDemandes(
         .from(demandes)
         .where(filtre === "traiter" ? inArray(demandes.etat, ouverts) : notInArray(demandes.etat, ouverts))
         .orderBy(desc(demandes.recueLe))
-        .limit(200);
+        .limit(REGLAGES_ASSISTANT.listeMax);
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(demandes)
@@ -471,8 +471,14 @@ export async function expedierReponses(
     caveId,
     async (tx) => {
       const [cave] = await tx.select().from(caves).where(eq(caves.id, caveId));
-      const aEnvoyer = await tx.select().from(demandes).where(eq(demandes.envoi, "a_envoyer")).orderBy(asc(demandes.reponduLe));
-      if (aEnvoyer.length) await tx.update(demandes).set({ envoi: "en_cours" }).where(inArray(demandes.id, aEnvoyer.map((d) => d.id)));
+      // Un envoi coupé en route (« en cours » depuis trop longtemps) est repris, sans risque de doublon rapide.
+      const coupe = new Date(Date.now() - REGLAGES_ASSISTANT.repriseApresMinutes * 60_000);
+      const aEnvoyer = await tx
+        .select()
+        .from(demandes)
+        .where(or(eq(demandes.envoi, "a_envoyer"), and(eq(demandes.envoi, "en_cours"), lt(demandes.modifieeLe, coupe))))
+        .orderBy(asc(demandes.reponduLe));
+      if (aEnvoyer.length) await tx.update(demandes).set({ envoi: "en_cours", modifieeLe: new Date() }).where(inArray(demandes.id, aEnvoyer.map((d) => d.id)));
       return { cave, aEnvoyer };
     },
     b,

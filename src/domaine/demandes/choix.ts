@@ -60,6 +60,8 @@ export const REGLAGES_ASSISTANT = {
   creneauxProposes: 3,
   /** Si le jour demandé est complet, on cherche des créneaux sur autant de jours après. */
   joursAlternatives: 14,
-  /** Une heure demandée et une heure proposée « proches » : à moins de tant de minutes. */
-  ecartHeureMinutes: 90,
+  /** La boîte de réception montre au plus tant de demandes par onglet. */
+  listeMax: 200,
+  /** Une réponse restée « en cours d'envoi » plus longtemps (envoi coupé) est reprise par la tâche du soir. */
+  repriseApresMinutes: 15,
 } as const;

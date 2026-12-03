@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { analyseurOpenRouter } from "@/connecteurs/openrouter/assistant";
 import { DemandeRefusee, expedierReponses, recevoirDemande } from "@/db/demandes";
@@ -10,6 +11,9 @@ import { CANAUX_DEMANDE } from "@/domaine/demandes/choix";
  */
 export const maxDuration = 60;
 
+/** Comparer le secret en temps constant (empreintes de même longueur). */
+const memeTexte = (a: string, b: string) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
+
 const schema = z.object({
   cave: z.string().min(1).max(100),
   canal: z.enum(CANAUX_DEMANDE),
@@ -21,7 +25,7 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   const secret = process.env.ENCAVE_SECRET_ENTRANT;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Non autorisé.", { status: 401 });
+  if (!secret || !memeTexte(req.headers.get("authorization") ?? "", `Bearer ${secret}`)) return new Response("Non autorisé.", { status: 401 });
   const lu = schema.safeParse(await req.json().catch(() => null));
   if (!lu.success) return new Response("Message incomplet.", { status: 400 });
   const cave = await trouverCave(lu.data.cave);
