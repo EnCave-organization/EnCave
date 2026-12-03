@@ -23,7 +23,8 @@ maj: 2026-12-03
 - **E2 « Calendrier et disponibilités » en code depuis le 3.12.2026 (D-060, PR #47) :** chaque offre a ses créneaux réguliers, ses dates ou le mode « sur demande » ; fermetures de la cave ; offres incompatibles ; onglet Agenda (jour, semaine, mois) où l'on bloque un créneau d'un toucher. Les créneaux se calculent à la volée, en heure suisse. Outlook et Google Agenda (E2.6) reportés après E3 (D-061). Plan : `docs/produit/plans/e2-calendrier.md`.
 - **E3 « Réservations » en code depuis le 3.12.2026 (D-063) :** saisie par la cave en moins de 30 s, places prises dans l'agenda, statuts, fiche de la réservation et du visiteur, modifier, annuler avec un motif, demandes de groupe à chiffrer, liste avec recherche et filtres, glisser une réservation vers un autre créneau. Les messages au visiteur sont préparés mais **rien ne part** avant E4 et ton accord. Plan : `docs/produit/plans/e3-reservations.md`.
 - **E4 « Notifications » en code depuis le 3.12.2026 (D-064) :** confirmation, modification, annulation, prix et rappel de la veille au visiteur, dans sa langue, avec fichier d'agenda et lien personnel (annuler, changer d'heure, accepter un prix) ; alertes et résumé du soir pour la cave ; modèles réécrits par la cave (Réglages, Messages). **Garde-fou :** l'application est en mode essai, rien ne part ; chaque message est visible dans la fiche de la réservation. Plan : `docs/produit/plans/e4-notifications.md`.
-- **Prochaine étape :** la livraison 1 est complète en code. À faire : la connexion (Better Auth) avant la première vraie cave, puis E2.6 Outlook et Google Agenda par iCal (D-061).
+- **E5 « Module pour le site » en code depuis le 3.12.2026 (D-072), livraison 2 :** le visiteur réserve seul en quatre étapes, en français, allemand ou anglais, sur une page EnCave `/r/<cave>` (lien, Instagram, code QR) ou sur le site de la cave par une ligne à coller (bouton ou calendrier). Confirmée, demande ou devis selon l'offre ; protection contre les robots sans captcha ; case d'accord pour les nouvelles ; couleur et logo de la cave dans Réglages, Module du site. Mode essai : rien ne part. Démo : https://encave-ashen.vercel.app/r/trois-murets. Plan : `docs/produit/plans/e5-module.md`.
+- **Prochaine étape :** la connexion (Better Auth) avant la première vraie cave, puis E2.6 Outlook et Google Agenda par iCal (D-061), puis L3 (E6, E7).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
@@ -39,6 +40,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E2 Calendrier (PR #47, D-060). Reste E2.6 Outlook/Google, après E3 (D-061).
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
+- [x] **E5 Module pour le site** (D-072). Reste : options et adresse de la cave pas traduites, code à coller à essayer sur un vrai WordPress et un vrai Wix.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
 - [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. Seconde campagne de la secrétaire (`docs/tests-metier/2026-12-03-campagne-2-correctifs.md`) : 9 points sur 10 tenus, les 6 restes corrigés à leur tour.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
@@ -75,10 +77,15 @@ Détail des epics dans la référence, section 5. On ne passe au rang suivant qu
 | 4 | Relier à la vente de vin | E16 à E18 | Des ventes attribuées à une relance EnCave |
 | 5 | Bureau complet | À définir avec les caves clientes | — |
 
-Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le site · L3 E6 assistant e-mail et WhatsApp, E7 jour J · L4 E8 paiement en ligne.
+Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (← ici, en code) · L3 E6 assistant e-mail et WhatsApp, E7 jour J · L4 E8 paiement en ligne.
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 03.12.2026 — E5 Module pour le site
+- Demande de Sam : « on peut commencer le E5 ». E5.1 à E5.8 en code (D-072) : page hébergée `/r/<cave>` en quatre étapes, code à coller (bouton ou calendrier), langue de la page ou du navigateur, couleur et logo de la cave, QR code, accord nouvelles, protection sans captcha. Migration 0008. 280 tests et 7 nouveaux parcours téléphone.
+- Mention d'âge à 16 ans (âge légal du vin) au lieu d'« adultes » : Sam peut revoir.
+- Perf : liste des offres, médiane 156 ms en local ; étapes du module entre 87 et 114 ms.
 
 ### 03.12.2026 — Restes de la seconde campagne de la secrétaire
 - Demande de Sam : « on fix tout ». Les 6 restes de la campagne 2 corrigés : lieux allemand et anglais remplis sur les offres de démo déjà en ligne (étape du seed rejouable, sans toucher un lieu écrit par la cave) ; fiche d'offre qui dit « Lieu pas encore traduit » ; lieu traduit gardé même sans titre ; toast juste après « Annuler sans prévenir », retiré de l'adresse pour ne pas revenir au rechargement ; saisie qui dit « Langue de ce visiteur » et prévient quand l'offre n'est pas relue dans cette langue ; onglets de la fiche dont le bord droit s'efface à 390 px.
@@ -98,10 +105,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - Campagne E1 à E4 sur l'app en ligne, 33 scénarios, aucun envoi réel (mode essai contrôlé). Rapport : `docs/tests-metier/2026-12-03-campagne-e1-e4.md`. 3 écarts graves (heure qui saute, fermeture qui cache des réservations, « Publier » muet), 8 trous dans la référence.
 - Données de test « TEST secrétaire » annulées ou archivées ; la réservation N° 1010 reste « Venue » (non annulable).
 
-### 03.12.2026 — Paiement des réservations
-- Question de Sam : « les paiements des réservations, on fait comment ? ». Approche tranchée (D-066) : sur place jusqu'en L4 ; en L4, choix par offre (sans, sur place, acompte, complet), Stripe Connect pressenti avec un compte par cave, frais à la cave, sans commission EnCave. Comparatif Stripe / Payrexx (frais TWINT) avant de coder E8.
-- Aucun développement ni compte ouvert : Sam valide l'approche d'abord.
-
+- 03.12.2026 — Paiement des réservations : sur place jusqu'en L4, puis Stripe Connect par cave pressenti, sans commission (D-066), à valider par Sam.
 - 03.12.2026 — E4 Notifications : E4.1 à E4.6 en code hors WhatsApp, mode essai par défaut, envoi juste après l'action, tâche du soir par Vercel Cron (D-064).
 - 03.12.2026 — E3 Réservations : saisie, places, statuts, fiches, annuler, demandes à chiffrer, recherche, glisser (D-063).
 - 03.12.2026 — Agenda : agrandir un jour du mois, glisser pour fermer des jours, glisser un événement dans la semaine (D-062).
