@@ -142,7 +142,7 @@ export function emailPlausible(v: string): boolean {
 /**
  * Section 12 de la référence : « les offres s'adressent aux adultes ; la mention d'âge légal figure sur le module ».
  * L'âge légal pour le vin en Suisse : 16 ans (loi sur les denrées alimentaires, LDAl, art. 14 al. 1 ;
- * https://www.bazg.admin.ch/fr/spiritueux-interdictions-commeriales). Un spiritueux, c'est 18 ans : à revoir si une offre en sert.
+ * https://www.bag.admin.ch/fr/interdiction-de-remettre-de-lalcool). Un spiritueux, c'est 18 ans : à revoir si une offre en sert.
  */
 export const AGE_LEGAL_VIN = 16;
 
