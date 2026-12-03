@@ -69,7 +69,8 @@ export async function reserver(slug: string, fd: FormData) {
     if (r.refus === "personnes") redirect(adresse(slug, etat, { erreur: r.refus }));
     redirect(adresse(slug, etat, { etape: "coord", erreur: r.refus }));
   }
-  pot.delete({ name: COOKIE_SAISIE, path: `/r/${slug}` });
+  // Effacée avec les mêmes attributs : un cookie partitionné (module dans un cadre) ne s'efface qu'ainsi.
+  pot.set(COOKIE_SAISIE, "", { path: `/r/${slug}`, maxAge: 0, httpOnly: true, secure: true, sameSite: "none", partitioned: true });
   const suite = new URLSearchParams();
   if (etat.lang) suite.set("lang", etat.lang);
   if (etat.cadre) suite.set("cadre", etat.cadre);
