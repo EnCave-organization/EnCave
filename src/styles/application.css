@@ -230,6 +230,8 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 
 /* ---- Ajouts du code (D-050) : menu sans JavaScript, choix en boutons radio ---- */
 .menu-offre{position:relative}
+/* Ouvert, le menu passe devant les boutons des lignes suivantes (.lift). */
+.tr .menu-offre[open]{z-index:40}
 .menu-offre > summary{list-style:none;cursor:pointer}
 .menu-offre > summary::-webkit-details-marker{display:none}
 .menu-offre > .ec-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;animation:ec-pop .15s cubic-bezier(.2,.8,.2,1)}

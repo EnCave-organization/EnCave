@@ -1,5 +1,5 @@
 import { AttenteEnvoi, Lien } from "@/composants/attente";
-import { Archive, Copy, Ellipsis, Pencil, Undo2 } from "lucide-react";
+import { Archive, CalendarDays, Copy, Ellipsis, Pencil, Undo2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { archiver, dupliquer, restaurer } from "./actions";
 
@@ -22,10 +22,18 @@ export function MenuOffre({ slug, id, titre, archivee }: { slug: string; id: str
             <AttenteEnvoi />
           </form>
         ) : (
-          <Lien role="menuitem" href={`/cave/${slug}/offres/${id}`}>
-            <Icone icone={Pencil} />
-            <span>Modifier</span>
-          </Lien>
+          <>
+            <Lien role="menuitem" href={`/cave/${slug}/offres/${id}`}>
+              <Icone icone={Pencil} />
+              <span>Modifier</span>
+            </Lien>
+            <Lien role="menuitem" href={`/cave/${slug}/offres/${id}/disponibilites`}>
+              <Icone icone={CalendarDays} />
+              <span>
+                Disponibilités<small>Créneaux, dates, fermetures</small>
+              </span>
+            </Lien>
+          </>
         )}
         <form action={dupliquer.bind(null, slug, id)}>
           <button type="submit" role="menuitem">

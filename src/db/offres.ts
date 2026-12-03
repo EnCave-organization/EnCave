@@ -5,7 +5,8 @@
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
-import { caves, journal, offreOptions, offrePhotos, offreTextes, offres } from "./schema";
+import { caves, journal, offreHoraires, offreOptions, offrePhotos, offreTextes, offres } from "./schema";
+import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import {
   appliquerTexteFrancais,
@@ -89,6 +90,7 @@ async function chargerOffres(tx: Transaction, filtre?: string): Promise<OffreEnB
     infosPratiques: l.infosPratiques,
     modifieeLe: l.modifieeLe,
     dictee: l.dictee,
+    modeDisponibilite: l.modeDisponibilite,
     textes: textes
       .filter((t) => t.offreId === l.id)
       .map((t) => ({ langue: t.langue, titre: t.titre, description: t.description, etat: t.etat })),
@@ -102,6 +104,8 @@ async function chargerOffres(tx: Transaction, filtre?: string): Promise<OffreEnB
 export function listerOffres(caveId: string, b?: Base): Promise<OffreEnBase[]> {
   return avecCave(caveId, (tx) => chargerOffres(tx), b);
 }
+
+export { chargerOffres };
 
 export async function lireOffre(caveId: string, offreId: string, b?: Base): Promise<OffreEnBase | null> {
   if (!estUuid(offreId)) return null;
@@ -140,6 +144,7 @@ export function colonnesOffre(o: Offre) {
     annulationGratuiteHeures: o.annulationGratuiteHeures,
     lieu: o.lieu,
     infosPratiques: o.infosPratiques,
+    modeDisponibilite: o.modeDisponibilite,
   };
 }
 
@@ -165,6 +170,12 @@ function appliquerSaisie(o: Offre, s: OffreSaisie): Offre {
   };
 }
 
+/** Une nouvelle offre : réglages de la cave, saisie, puis le mode de disponibilité de son type (E2). */
+function offreNeuve(cave: Cave, s: OffreSaisie): Offre {
+  const o = appliquerSaisie(nouvelleOffre(cave), s);
+  return { ...o, modeDisponibilite: modeDisponibiliteParDefaut(o.type) };
+}
+
 async function insererOffre(tx: Transaction, caveId: string, o: Offre): Promise<string> {
   const [{ id }] = await tx.insert(offres).values({ ...colonnesOffre(o), caveId }).returning({ id: offres.id });
   await ecrireTextesEtOptions(tx, caveId, id, o);
@@ -176,7 +187,7 @@ export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base): Promise<string
   return avecCave(
     cave.id,
     async (tx) => {
-      const id = await insererOffre(tx, cave.id, appliquerSaisie(nouvelleOffre(cave), s));
+      const id = await insererOffre(tx, cave.id, offreNeuve(cave, s));
       await noter(tx, cave.id, id, "creee");
       return id;
     },
@@ -255,6 +266,11 @@ export function dupliquerOffre(caveId: string, offreId: string, b?: Base): Promi
       // La copie montre les mêmes photos (mêmes fichiers) ; un fichier n'est supprimé que s'il ne sert plus.
       if (source.photos.length) {
         await tx.insert(offrePhotos).values(source.photos.map((p, position) => ({ offreId: id, caveId, url: p.url, position })));
+      }
+      // E2 — La copie garde les horaires réguliers (pas les dates, blocages ni incompatibilités).
+      const horaires = await tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, offreId));
+      if (horaires.length) {
+        await tx.insert(offreHoraires).values(horaires.map((h) => ({ offreId: id, caveId, jour: h.jour, heure: h.heure })));
       }
       await noter(tx, caveId, id, "dupliquee", { depuis: offreId });
       return id;
@@ -429,7 +445,7 @@ export async function dicterOffre(
   return avecCave(
     cave.id,
     async (tx) => {
-      const id = await insererOffre(tx, cave.id, appliquerSaisie(nouvelleOffre(cave), lu.data));
+      const id = await insererOffre(tx, cave.id, offreNeuve(cave, lu.data));
       await tx.update(offres).set({ dictee: transcription }).where(eq(offres.id, id));
       await noter(tx, cave.id, id, "dictee");
       return id;

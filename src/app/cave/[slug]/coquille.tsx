@@ -1,5 +1,5 @@
 import { Lien } from "@/composants/attente";
-import { Wine } from "lucide-react";
+import { CalendarDays, Wine } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { caveOu404, initiales } from "./donnees";
 import { NavLien } from "./nav-lien";
@@ -8,7 +8,10 @@ import { NavLien } from "./nav-lien";
  * Les sections de l'application, dans l'ordre de la maquette (D-048).
  * Seules celles déjà développées apparaissent ; les autres arrivent avec leur epic.
  */
-const SECTIONS = [{ chemin: "offres", libelle: "Offres", icone: Wine }] as const;
+const SECTIONS = [
+  { chemin: "agenda", libelle: "Agenda", icone: CalendarDays },
+  { chemin: "offres", libelle: "Offres", icone: Wine },
+] as const;
 
 export async function Coquille({ params, children }: { params: Promise<{ slug: string }>; children: React.ReactNode }) {
   const { slug } = await params;

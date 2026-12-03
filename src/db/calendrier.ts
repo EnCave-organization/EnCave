@@ -1,0 +1,265 @@
+/**
+ * Lire et écrire le calendrier d'une cave (E2). Tout passe par `avecCave()` :
+ * une cave ne voit ni ne touche le calendrier d'une autre.
+ * Lecture : une transaction, une requête par table (règle de performance D-057).
+ */
+import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { z } from "zod";
+import { avecCave, type Base, type Transaction } from "./client";
+import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
+import { creneauxBloques, fermetures, journal, offreDates, offreHoraires, offres, offresIncompatibles } from "./schema";
+import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
+import {
+  heuresDuJour,
+  MESSAGES_CALENDRIER,
+  paireOrdonnee,
+  verifierDateOffre,
+  verifierFermeture,
+  verifierHoraire,
+  type Contexte,
+  type Disponibilites,
+  type Fermeture,
+} from "@/domaine/calendrier/regles";
+
+/** Une saisie refusée par une règle du calendrier : le message est pour la cave. */
+export class SaisieCalendrierRefusee extends Error {}
+
+export type DateOffreEnBase = { id: string; offreId: string; date: DateLocale; heure: HeureLocale };
+export type CalendrierEnBase = Omit<Disponibilites, "dates"> & { dates: DateOffreEnBase[] };
+
+const estUuid = (v: string) => z.uuid().safeParse(v).success;
+
+/** Le contexte de calcul des créneaux d'une cave à un instant. */
+export function contexteDe(cave: Pick<Cave, "offreDureeMinutesDefaut">, maintenant: Date): Contexte {
+  return { maintenant, dureeParDefautMinutes: cave.offreDureeMinutesDefaut };
+}
+
+async function noter(tx: Transaction, caveId: string, objet: "offre" | "fermeture", objetId: string, action: string, details: object = {}) {
+  await tx.insert(journal).values({ caveId, objet, objetId, action, details });
+}
+
+async function lireDisponibilites(tx: Transaction): Promise<CalendrierEnBase> {
+  // Une requête par table, l'une après l'autre : une transaction n'a qu'une connexion.
+  const horaires = await tx.select().from(offreHoraires).orderBy(asc(offreHoraires.heure));
+  const dates = await tx.select().from(offreDates).orderBy(asc(offreDates.date), asc(offreDates.heure));
+  const ferm = await tx.select().from(fermetures).orderBy(asc(fermetures.du));
+  const blocages = await tx.select().from(creneauxBloques);
+  const paires = await tx.select().from(offresIncompatibles);
+  return {
+    horaires: horaires.map((h) => ({ offreId: h.offreId, jour: h.jour, heure: h.heure })),
+    dates: dates.map((d) => ({ id: d.id, offreId: d.offreId, date: d.date, heure: d.heure })),
+    fermetures: ferm.map((f) => ({ id: f.id, du: f.du, au: f.au, motif: f.motif })),
+    blocages: blocages.map((b) => ({ offreId: b.offreId, date: b.date, heure: b.heure, motif: b.motif })),
+    incompatibles: paires.map((p) => [p.offreA, p.offreB] as [string, string]),
+    // Les réservations arrivent avec E3.
+    reservations: [],
+  };
+}
+
+/** Les offres de la cave et tout leur calendrier, en une seule transaction. */
+export function chargerCalendrier(caveId: string, b?: Base): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase }> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const liste = await chargerOffres(tx);
+      const dispo = await lireDisponibilites(tx);
+      return { offres: liste, dispo };
+    },
+    b,
+  );
+}
+
+async function offreDeLaCave(tx: Transaction, offreId: string) {
+  if (!estUuid(offreId)) throw new OffreIntrouvable();
+  const [o] = await tx.select().from(offres).where(eq(offres.id, offreId));
+  if (!o) throw new OffreIntrouvable();
+  return o;
+}
+
+/** E2.1 à E2.3 — Choisir le mode : réguliers, dates précises, sur demande. */
+export function changerModeDisponibilite(caveId: string, offreId: string, mode: ModeDisponibilite, b?: Base): Promise<void> {
+  if (!MODES_DISPONIBILITE.includes(mode)) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.mode));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const o = await offreDeLaCave(tx, offreId);
+      if (o.modeDisponibilite === mode) return;
+      await tx.update(offres).set({ modeDisponibilite: mode, modifieeLe: new Date() }).where(eq(offres.id, offreId));
+      await noter(tx, caveId, "offre", offreId, "mode_disponibilite", { mode });
+    },
+    b,
+  );
+}
+
+/** E2.1 — Cocher ou décocher une heure un jour de la semaine. Rend `true` si l'horaire existe après coup. */
+export function basculerHoraire(caveId: string, offreId: string, jour: number, heure: string, b?: Base): Promise<boolean> {
+  const refus = verifierHoraire(jour, heure);
+  if (refus) return Promise.reject(new SaisieCalendrierRefusee(refus));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await offreDeLaCave(tx, offreId);
+      const ou = and(eq(offreHoraires.offreId, offreId), eq(offreHoraires.jour, jour), eq(offreHoraires.heure, heure));
+      const retires = await tx.delete(offreHoraires).where(ou).returning({ id: offreHoraires.id });
+      if (retires.length) {
+        await noter(tx, caveId, "offre", offreId, "horaire_retire", { jour, heure });
+        return false;
+      }
+      await tx.insert(offreHoraires).values({ offreId, caveId, jour, heure }).onConflictDoNothing();
+      await noter(tx, caveId, "offre", offreId, "horaire_ajoute", { jour, heure });
+      return true;
+    },
+    b,
+  );
+}
+
+/** E2.1 — Ajouter une heure à plusieurs jours d'un coup (« du mardi au samedi, 10h »). */
+export function ajouterHoraires(caveId: string, offreId: string, jours: number[], heure: string, b?: Base): Promise<void> {
+  if (!jours.length) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.jour));
+  const refus = jours.map((j) => verifierHoraire(j, heure)).find(Boolean);
+  if (refus) return Promise.reject(new SaisieCalendrierRefusee(refus));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await offreDeLaCave(tx, offreId);
+      await tx.insert(offreHoraires).values(jours.map((jour) => ({ offreId, caveId, jour, heure }))).onConflictDoNothing();
+      await noter(tx, caveId, "offre", offreId, "horaires_ajoutes", { jours, heure });
+    },
+    b,
+  );
+}
+
+/** E2.2 — Ajouter une date précise (à venir, et qui existe en heure suisse). */
+export function ajouterDateOffre(caveId: string, offreId: string, date: string, heure: string, maintenant: Date, b?: Base): Promise<void> {
+  const refus = verifierDateOffre(date, heure, maintenant);
+  if (refus) return Promise.reject(new SaisieCalendrierRefusee(refus));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await offreDeLaCave(tx, offreId);
+      await tx.insert(offreDates).values({ offreId, caveId, date, heure }).onConflictDoNothing();
+      await noter(tx, caveId, "offre", offreId, "date_ajoutee", { date, heure });
+    },
+    b,
+  );
+}
+
+export function retirerDateOffre(caveId: string, offreId: string, dateId: string, b?: Base): Promise<void> {
+  if (!estUuid(dateId)) return Promise.reject(new OffreIntrouvable());
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [d] = await tx
+        .delete(offreDates)
+        .where(and(eq(offreDates.id, dateId), eq(offreDates.offreId, offreId)))
+        .returning();
+      if (!d) throw new OffreIntrouvable();
+      await noter(tx, caveId, "offre", offreId, "date_retiree", { date: d.date, heure: d.heure });
+    },
+    b,
+  );
+}
+
+/** E2.4 — Une fermeture pour toute la cave (vendanges, vacances, jours fériés). */
+export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: Base): Promise<string> {
+  const saisie = { ...f, motif: f.motif.trim() };
+  const refus = verifierFermeture(saisie);
+  if (refus) return Promise.reject(new SaisieCalendrierRefusee(refus));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [{ id }] = await tx.insert(fermetures).values({ caveId, ...saisie }).returning({ id: fermetures.id });
+      await noter(tx, caveId, "fermeture", id, "ajoutee", saisie);
+      return id;
+    },
+    b,
+  );
+}
+
+export function retirerFermeture(caveId: string, fermetureId: string, b?: Base): Promise<void> {
+  if (!estUuid(fermetureId)) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.fermetureInconnue));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [f] = await tx.delete(fermetures).where(eq(fermetures.id, fermetureId)).returning();
+      if (!f) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.fermetureInconnue);
+      await noter(tx, caveId, "fermeture", fermetureId, "retiree", { du: f.du, au: f.au, motif: f.motif });
+    },
+    b,
+  );
+}
+
+/** E2.7 — Bloquer un créneau existant et à venir. Les personnes déjà inscrites restent. */
+export function bloquerCreneau(
+  caveId: string,
+  offreId: string,
+  date: string,
+  heure: string,
+  motif: string,
+  maintenant: Date,
+  b?: Base,
+): Promise<void> {
+  if (!estDateLocale(date) || !estHeureLocale(heure)) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.date));
+  const debut = instantDepuis(date, heure);
+  if (!debut || debut <= maintenant) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.creneauPasse));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const o = await offreDeLaCave(tx, offreId);
+      const horaires = await tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, offreId));
+      const dates = await tx.select().from(offreDates).where(eq(offreDates.offreId, offreId));
+      const heures = heuresDuJour({ id: offreId, modeDisponibilite: o.modeDisponibilite }, date, { horaires, dates });
+      if (!heures.includes(heure)) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.pasDeCreneau);
+      await tx.insert(creneauxBloques).values({ offreId, caveId, date, heure, motif: motif.trim() }).onConflictDoNothing();
+      await noter(tx, caveId, "offre", offreId, "creneau_bloque", { date, heure, motif });
+    },
+    b,
+  );
+}
+
+export function debloquerCreneau(caveId: string, offreId: string, date: string, heure: string, b?: Base): Promise<void> {
+  if (!estDateLocale(date) || !estHeureLocale(heure)) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.date));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await offreDeLaCave(tx, offreId);
+      const retires = await tx
+        .delete(creneauxBloques)
+        .where(and(eq(creneauxBloques.offreId, offreId), eq(creneauxBloques.date, date), eq(creneauxBloques.heure, heure)))
+        .returning({ id: creneauxBloques.id });
+      if (retires.length) await noter(tx, caveId, "offre", offreId, "creneau_debloque", { date, heure });
+    },
+    b,
+  );
+}
+
+/** Règle E2 — Les offres qui ne peuvent pas avoir lieu en même temps que celle-ci (remplace la liste). */
+export function definirIncompatibles(caveId: string, offreId: string, autres: string[], b?: Base): Promise<void> {
+  const ids = [...new Set(autres)];
+  if (ids.includes(offreId)) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.soiMeme));
+  if (!ids.every(estUuid)) return Promise.reject(new OffreIntrouvable());
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await offreDeLaCave(tx, offreId);
+      if (ids.length) {
+        const trouvees = await tx.select({ id: offres.id }).from(offres).where(inArray(offres.id, ids));
+        if (trouvees.length !== ids.length) throw new OffreIntrouvable();
+      }
+      await tx
+        .delete(offresIncompatibles)
+        .where(or(eq(offresIncompatibles.offreA, offreId), eq(offresIncompatibles.offreB, offreId)));
+      if (ids.length) {
+        await tx.insert(offresIncompatibles).values(
+          ids.map((autre) => {
+            const [offreA, offreB] = paireOrdonnee(offreId, autre);
+            return { caveId, offreA, offreB };
+          }),
+        );
+      }
+      await noter(tx, caveId, "offre", offreId, "incompatibles", { offres: ids });
+    },
+    b,
+  );
+}

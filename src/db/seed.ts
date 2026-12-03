@@ -10,7 +10,9 @@
 import { eq } from "drizzle-orm";
 import { avecCave, connecter, type Base } from "./client";
 import { colonnesOffre } from "./offres";
-import { caves, offreOptions, offreTextes, offres } from "./schema";
+import { caves, creneauxBloques, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
+import { paireOrdonnee } from "@/domaine/calendrier/regles";
+import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
 import type { Langue } from "@/domaine/offres/choix";
 
@@ -28,6 +30,7 @@ const CAVE = {
   offreDelaiMinHeuresDefaut: 2,
   offreAnnulationHeuresDefaut: 24,
   ageMaxEnfant: 15,
+  horizonJours: 180,
 };
 
 const PRATIQUE =
@@ -106,10 +109,78 @@ const EXEMPLES: Exemple[] = [
   },
 ];
 
+
+/**
+ * E2 — Le calendrier de démonstration, repris de la maquette (data.js). Les offres sont
+ * retrouvées par leur titre français. Ajouté une seule fois : rien n'est fait si la cave
+ * a déjà un horaire, une date ou une fermeture.
+ */
+const MARDI_SAMEDI = [2, 3, 4, 5, 6];
+const CALENDRIER = {
+  horaires: [
+    ...MARDI_SAMEDI.flatMap((jour) => ["10:00", "15:00"].map((heure) => ({ titre: "Dégustation des cépages autochtones", jour, heure }))),
+    ...[5, 6].map((jour) => ({ titre: "Dégustation des cépages autochtones", jour, heure: "17:00" })),
+    ...MARDI_SAMEDI.map((jour) => ({ titre: "Visite des vignes en terrasses", jour, heure: "13:00" })),
+    { titre: "Apéro du vendredi au caveau", jour: 5, heure: "17:30" },
+  ],
+  dates: [
+    { titre: "Soirée raclette et Cornalin", date: "2026-12-18", heure: "19:00" },
+    { titre: "Soirée raclette et Cornalin", date: "2027-01-29", heure: "19:00" },
+  ],
+  fermetures: [
+    { du: "2026-12-24", au: "2027-01-04", motif: "Fêtes de fin d'année" },
+    { du: "2027-02-15", au: "2027-02-21", motif: "Vacances de carnaval" },
+  ],
+  blocages: [{ titre: "Dégustation des cépages autochtones", date: "2026-12-16", heure: "10:00", motif: "Livraison de bouteilles" }],
+  incompatibles: [
+    ["Dégustation des cépages autochtones", "Apéro du vendredi au caveau"],
+    ["Visite des vignes en terrasses", "Journée découverte de Fully"],
+    ["Soirée raclette et Cornalin", "Dégustation des cépages autochtones"],
+  ],
+};
+
+export async function semerCalendrier(b: Base, caveId: string) {
+  await avecCave(
+    caveId,
+    async (tx) => {
+      const deja = [
+        await tx.select({ id: offreHoraires.id }).from(offreHoraires).limit(1),
+        await tx.select({ id: offreDates.id }).from(offreDates).limit(1),
+        await tx.select({ id: fermetures.id }).from(fermetures).limit(1),
+      ];
+      if (deja.some((x) => x.length)) return;
+      const titres = await tx
+        .select({ id: offreTextes.offreId, titre: offreTextes.titre })
+        .from(offreTextes)
+        .where(eq(offreTextes.langue, "fr"));
+      const id = (titre: string) => titres.find((t) => t.titre === titre)?.id;
+      const avec = <T extends { titre: string }>(l: T[]) =>
+        l.flatMap(({ titre, ...reste }) => (id(titre) ? [{ ...reste, offreId: id(titre)!, caveId }] : []));
+      const horaires = avec(CALENDRIER.horaires);
+      if (horaires.length) await tx.insert(offreHoraires).values(horaires);
+      const dates = avec(CALENDRIER.dates);
+      if (dates.length) await tx.insert(offreDates).values(dates);
+      await tx.insert(fermetures).values(CALENDRIER.fermetures.map((f) => ({ ...f, caveId })));
+      const blocages = avec(CALENDRIER.blocages);
+      if (blocages.length) await tx.insert(creneauxBloques).values(blocages);
+      const paires = CALENDRIER.incompatibles.flatMap(([a, c]) => {
+        const [x, y] = [id(a), id(c)];
+        if (!x || !y) return [];
+        const [offreA, offreB] = paireOrdonnee(x, y);
+        return [{ caveId, offreA, offreB }];
+      });
+      if (paires.length) await tx.insert(offresIncompatibles).values(paires);
+      console.log(`Seed : calendrier de démonstration ajouté (${horaires.length} horaires, ${dates.length} dates).`);
+    },
+    b,
+  );
+}
+
 export async function semer(b: Base, { reset = false } = {}) {
   const [existante] = await b.select().from(caves).where(eq(caves.slug, CAVE.slug));
   if (existante && !reset) {
-    console.log(`Seed : « ${CAVE.nom} » existe déjà, rien à faire.`);
+    console.log(`Seed : « ${CAVE.nom} » existe déjà.`);
+    await semerCalendrier(b, existante.id);
     return existante.id;
   }
   const id = existante?.id ?? crypto.randomUUID();
@@ -118,12 +189,14 @@ export async function semer(b: Base, { reset = false } = {}) {
     async (tx) => {
       if (existante) {
         await tx.delete(offres).where(eq(offres.caveId, id));
+        await tx.delete(fermetures).where(eq(fermetures.caveId, id));
       } else {
         await tx.insert(caves).values({ id, ...CAVE });
       }
       const depart = { ...nouvelleOffre(CAVE), infosPratiques: PRATIQUE };
       for (const { t, options = [], ...reste } of EXEMPLES) {
         const o: Offre = { ...depart, ...reste, options };
+        o.modeDisponibilite = modeDisponibiliteParDefaut(o.type);
         const [{ id: offreId }] = await tx
           .insert(offres)
           .values({ ...colonnesOffre(o), caveId: id })
@@ -140,6 +213,7 @@ export async function semer(b: Base, { reset = false } = {}) {
     b,
   );
   console.log(`Seed : « ${CAVE.nom} » prête, ${EXEMPLES.length} offres.`);
+  await semerCalendrier(b, id);
   return id;
 }
 

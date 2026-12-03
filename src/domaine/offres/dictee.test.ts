@@ -23,6 +23,7 @@ const cave = {
   offreDelaiMinHeuresDefaut: 2,
   offreAnnulationHeuresDefaut: 24,
   ageMaxEnfant: 12,
+  horizonJours: 180,
 };
 const vide: ExtraitDictee = {
   type: null, titre: null, description: null, modePrix: null, prixFrancs: null, prixEnfantFrancs: null,

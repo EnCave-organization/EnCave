@@ -11,6 +11,7 @@ import {
   type ModePrix,
   type TypeOffre,
 } from "./choix";
+import { modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 
 export type TexteOffre = {
   langue: Langue;
@@ -50,6 +51,8 @@ export type Offre = {
   infosPratiques: string;
   textes: TexteOffre[];
   options: OptionOffre[];
+  /** E2 — Créneaux réguliers, dates précises ou sur demande. */
+  modeDisponibilite: ModeDisponibilite;
 };
 
 /** Les réglages d'une cave qui servent de point de départ à une nouvelle offre (table `caves`). */
@@ -87,6 +90,7 @@ export function nouvelleOffre(cave: ReglagesNouvelleOffre): Offre {
     infosPratiques: "",
     textes: [],
     options: [],
+    modeDisponibilite: modeDisponibiliteParDefaut(cave.offreTypeDefaut),
   };
 }
 
