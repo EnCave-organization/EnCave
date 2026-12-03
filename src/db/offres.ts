@@ -93,7 +93,7 @@ async function chargerOffres(tx: Transaction, filtre?: string): Promise<OffreEnB
     modeDisponibilite: l.modeDisponibilite,
     textes: textes
       .filter((t) => t.offreId === l.id)
-      .map((t) => ({ langue: t.langue, titre: t.titre, description: t.description, etat: t.etat })),
+      .map((t) => ({ langue: t.langue, titre: t.titre, description: t.description, etat: t.etat, ...(t.lieu ? { lieu: t.lieu } : {}) })),
     options: options
       .filter((o) => o.offreId === l.id)
       .map((o) => ({ id: o.id, nom: o.nom, prixCentimes: o.prixCentimes })),
@@ -165,7 +165,8 @@ function appliquerSaisie(o: Offre, s: OffreSaisie): Offre {
     annulationGratuiteHeures: s.annulationGratuiteHeures,
     lieu: s.lieu,
     infosPratiques: s.infosPratiques,
-    textes: appliquerTraductions(o.textes, appliquerTexteFrancais(o.textes, s.titre, s.description), s.traductions),
+    // Un lieu changé en français fait relire ses traductions, comme le titre et la description.
+    textes: appliquerTraductions(o.textes, appliquerTexteFrancais(o.textes, s.titre, s.description, o.lieu !== s.lieu), s.traductions),
     options: s.options,
   };
 }
@@ -324,7 +325,7 @@ export async function proposerTraduction(
   const fr = o.textes.find((t) => t.langue === LANGUE_DE_SAISIE);
   if (!fr?.titre.trim()) throw new TraductionImpossible(MESSAGE_SANS_TITRE);
   // L'appel à l'IA se fait hors transaction : il peut durer plusieurs secondes.
-  const propose = await traduire({ titre: fr.titre, description: fr.description }, langue);
+  const propose = await traduire({ titre: fr.titre, description: fr.description, lieu: o.lieu }, langue);
   await avecCave(
     caveId,
     async (tx) => {

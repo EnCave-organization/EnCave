@@ -62,6 +62,7 @@ export const schemaSaisieOffre = z
           langue: z.enum(LANGUES),
           titre: z.string().max(120, { message: "Le titre tient en 120 caractères." }).default(""),
           description: z.string().max(2000, { message: "La description tient en 2000 caractères." }).default(""),
+          lieu: z.string().max(300, { message: "Le lieu tient en 300 caractères." }).default(""),
           etat: z.enum(ETATS_TEXTE),
         }),
       )

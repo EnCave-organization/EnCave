@@ -7,7 +7,7 @@ import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { libelleEtatCreneau, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { dateLocale } from "@/domaine/calendrier/heure";
-import { creneauxAVenir, etatOffreCalendrier, JOURS_SEMAINE } from "@/domaine/calendrier/regles";
+import { creneauxAVenir, etatOffreCalendrier, JOURS_SEMAINE, messageFermeture } from "@/domaine/calendrier/regles";
 import { libelleDuree, libellePersonnes } from "@/domaine/offres/format";
 import { titreOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../../donnees";
@@ -26,14 +26,13 @@ const MESSAGES: Record<string, string> = {
   date: "Date ajoutée.",
   "date-retiree": "Date retirée.",
   incompatibles: "Offres incompatibles enregistrées.",
-  fermeture: "Fermeture ajoutée.",
   "fermeture-retiree": "Fermeture retirée.",
 };
 
 /** E2.1 à E2.4 — Quand une offre peut se réserver (maquette : offres/:id/disponibilites). */
 export default async function PageDisponibilites({ params, searchParams }: PageProps<"/cave/[slug]/offres/[id]/disponibilites">) {
   const { slug, id } = await params;
-  const { fait, erreur, avant } = await searchParams;
+  const { fait, erreur, avant, rf } = await searchParams;
   const cave = await caveOu404(slug);
   const { offres, dispo } = await chargerCalendrier(cave.id);
   const offre = offres.find((o) => o.id === id);
@@ -45,7 +44,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
   const aVenir = creneauxAVenir(offre, offres, dispo, ctx, aujourdhui, cave.horizonJours);
   const etat = etatOffreCalendrier(offre, aVenir.length);
   const devenueReservable = typeof avant === "string" && avant !== "reservable" && etat === "reservable" && offre.statut === "publiee";
-  const message = devenueReservable ? `« ${titreOffre(offre)} » est maintenant réservable.` : typeof fait === "string" ? MESSAGES[fait] : undefined;
+  const message = devenueReservable ? `« ${titreOffre(offre)} » est maintenant réservable.` : fait === "fermeture" ? messageFermeture(Number(rf) || 0) : typeof fait === "string" ? MESSAGES[fait] : undefined;
 
   const retour = `/cave/${slug}/offres/${id}/disponibilites`;
   const horaires = dispo.horaires.filter((h) => h.offreId === id);
@@ -253,7 +252,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
             )}
           </section>
 
-          <CarteFermetures slug={slug} fermetures={dispo.fermetures} retour={retour} aujourdhui={aujourdhui} />
+          <CarteFermetures slug={slug} fermetures={dispo.fermetures} reservations={dispo.reservations} retour={retour} aujourdhui={aujourdhui} />
         </div>
 
         <aside className="stack">

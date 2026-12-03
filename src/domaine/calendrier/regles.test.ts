@@ -7,6 +7,8 @@ import {
   creneauxSurPlage,
   DISPONIBILITES_VIDES,
   etatOffreCalendrier,
+  messageFermeture,
+  personnesPendant,
   modeDisponibiliteParDefaut,
   paireOrdonnee,
   verifierDateOffre,
@@ -225,5 +227,21 @@ describe("E3 — réservations dans le calendrier", () => {
     const o = offre({ modeDisponibilite: "sur_demande" });
     const r = [{ offreId: "A", date: "2026-12-17", heure: "16:00", personnes: 14 }];
     expect(creneauxDuJour(o, "2026-12-17", [], dispo({ reservations: r }), ctx())).toHaveLength(1);
+  });
+});
+
+describe("E2.4 — fermer des jours qui ont des réservations (campagne métier du 3.12.2026)", () => {
+  it("le message dit combien de réservations restent", () => {
+    expect(messageFermeture(0)).toBe("Fermeture ajoutée. Aucune réservation ces jours-là.");
+    expect(messageFermeture(1)).toMatch(/1 réservation tombe dans ces jours\. Elle n'est pas annulée/);
+    expect(messageFermeture(3)).toMatch(/3 réservations tombent/);
+  });
+  it("compte les personnes réservées dans la plage, bornes comprises", () => {
+    const r = [
+      { offreId: "a", date: "2026-12-10", heure: "10:00", personnes: 14 },
+      { offreId: "a", date: "2026-12-12", heure: "10:00", personnes: 2 },
+      { offreId: "a", date: "2026-12-13", heure: "10:00", personnes: 5 },
+    ];
+    expect(personnesPendant({ du: "2026-12-10", au: "2026-12-12" }, r)).toBe(16);
   });
 });

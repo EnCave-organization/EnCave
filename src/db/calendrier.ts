@@ -257,7 +257,11 @@ export function deplacerDateOffre(
 }
 
 /** E2.4 — Une fermeture pour toute la cave (vendanges, vacances, jours fériés). */
-export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: Base): Promise<string> {
+/**
+ * E2.4 — Fermer des jours. Les réservations déjà prises ces jours-là ne sont pas annulées :
+ * on rend leur nombre pour que la cave le voie tout de suite (campagne métier du 3.12.2026).
+ */
+export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: Base): Promise<{ id: string; reservations: number }> {
   const saisie = { ...f, motif: f.motif.trim() };
   const refus = verifierFermeture(saisie);
   if (refus) return Promise.reject(new SaisieCalendrierRefusee(refus));
@@ -265,8 +269,12 @@ export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: B
     caveId,
     async (tx) => {
       const [{ id }] = await tx.insert(fermetures).values({ caveId, ...saisie }).returning({ id: fermetures.id });
-      await noter(tx, caveId, "fermeture", id, "ajoutee", saisie);
-      return id;
+      const [{ n }] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(reservations)
+        .where(and(sql`${reservations.date} between ${saisie.du} and ${saisie.au}`, notInArray(reservations.statut, [...STATUTS_ANNULES])));
+      await noter(tx, caveId, "fermeture", id, "ajoutee", { ...saisie, reservations: n });
+      return { id, reservations: n };
     },
     b,
   );

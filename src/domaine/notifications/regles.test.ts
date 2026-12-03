@@ -10,6 +10,7 @@ import {
   type DonneesMessage,
 } from "./regles";
 import { fichierAgenda } from "./ics";
+import { TEXTES_LIEN } from "./textes";
 
 const base: DonneesMessage = {
   type: "confirmation",
@@ -182,5 +183,14 @@ describe("E4.1 — fichier d'agenda", () => {
     const ics = fichierAgenda({ uid: "u", debut: new Date("2026-12-19T14:00:00Z"), dureeMinutes: null, titre: "x".repeat(200), lieu: "", description: "", maintenant: new Date() });
     expect(ics).not.toContain("DTEND");
     for (const l of ics.split("\r\n")) expect(l.length).toBeLessThanOrEqual(75);
+  });
+});
+
+describe("E4.3 — délai d'annulation dit en jours (campagne métier du 3.12.2026)", () => {
+  it("168 heures deviennent 7 jours, dans chaque langue ; 36 heures restent des heures", () => {
+    expect(TEXTES_LIEN.en.annulationGratuite(168)).toBe("Free cancellation up to 7 days before the visit.");
+    expect(TEXTES_LIEN.de.annulationGratuite(48)).toBe("Kostenlose Stornierung bis 2 Tage vor dem Besuch.");
+    expect(TEXTES_LIEN.de.annulationGratuite(24)).toBe("Kostenlose Stornierung bis 24 Stunden vor dem Besuch.");
+    expect(TEXTES_LIEN.fr.annulationGratuite(36)).toBe("Annulation gratuite jusqu'à 36 heures avant la visite.");
   });
 });

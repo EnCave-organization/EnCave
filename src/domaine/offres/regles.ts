@@ -18,6 +18,11 @@ export type TexteOffre = {
   titre: string;
   description: string;
   etat: EtatTexte;
+  /**
+   * Le lieu de rendez-vous dans cette langue (« Im Weinkeller, Chemin des Murets 3 »), relu avec le reste.
+   * En français, et quand il est vide, c'est le lieu de l'offre qui vaut.
+   */
+  lieu?: string;
 };
 
 export type OptionOffre = {
@@ -174,9 +179,9 @@ export function textesPublics(offre: Offre): TexteOffre[] {
  * elles repassent « à relire » (choix le plus sûr : un visiteur ne lit jamais
  * un texte que la cave n'a pas validé).
  */
-export function appliquerTexteFrancais(textes: TexteOffre[], titre: string, description: string): TexteOffre[] {
+export function appliquerTexteFrancais(textes: TexteOffre[], titre: string, description: string, lieuChange = false): TexteOffre[] {
   const avant = textes.find((t) => t.langue === LANGUE_DE_SAISIE);
-  const change = !avant || avant.titre !== titre || avant.description !== description;
+  const change = !avant || avant.titre !== titre || avant.description !== description || lieuChange;
   const fr: TexteOffre = { langue: LANGUE_DE_SAISIE, titre, description, etat: "relu" };
   const autres = textes
     .filter((t) => t.langue !== LANGUE_DE_SAISIE)
@@ -216,7 +221,7 @@ export function annulationGratuite(
   return maintenant.getTime() <= limite;
 }
 
-export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte };
+export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte; lieu?: string };
 
 /**
  * E1.7 — Applique les traductions saisies dans la fiche.
@@ -236,14 +241,28 @@ export function appliquerTraductions(
     if (t.langue === LANGUE_DE_SAISIE) continue;
     const ancien = avant.find((x) => x.langue === t.langue);
     const inchange =
-      ancien && ancien.titre === t.titre && ancien.description === t.description && ancien.etat === t.etat;
+      ancien &&
+      ancien.titre === t.titre &&
+      ancien.description === t.description &&
+      (ancien.lieu ?? "") === (t.lieu ?? "") &&
+      ancien.etat === t.etat;
     if (inchange) continue;
     textes = textes.filter((x) => x.langue !== t.langue);
     if (t.titre.trim() || t.description.trim()) {
-      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat: t.etat });
+      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat: t.etat, lieu: (t.lieu ?? "").trim() });
     }
   }
   return textes;
+}
+
+/**
+ * E4.1 — Le lieu de rendez-vous dit au visiteur dans sa langue : la traduction relue s'il y en a une,
+ * sinon le lieu de l'offre, sinon l'adresse de la cave.
+ */
+export function lieuDans(offre: Pick<Offre, "lieu" | "textes">, langue: Langue, adresseCave: string): string {
+  const t = langue === LANGUE_DE_SAISIE ? undefined : texteDans(offre, langue);
+  if (t && t.etat === "relu" && t.lieu?.trim()) return t.lieu.trim();
+  return offre.lieu.trim() || adresseCave;
 }
 
 /** Les langues de la cave qui ne sont pas prêtes pour le visiteur (pour les étiquettes « DE ? »). */

@@ -40,7 +40,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
-- [ ] **Corriger les écarts de la campagne métier E1 à E4** (`docs/tests-metier/2026-12-03-campagne-e1-e4.md`, D-067), dans l'ordre : l'heure qui saute dans « Nouvelle réservation » quand le groupe dépasse les places ; une fermeture qui cache les réservations du jour dans l'agenda ; « Publier » muet quand une langue n'est pas relue ; recherche sensible aux accents ; bouton « Bloquer » sans nom d'offre ; langue connue du visiteur non reprise ; onglets d'une offre qui se chevauchent à 390 px. Ajouter aussi le motif d'annulation « Doublon ou erreur de saisie », sans message au visiteur (D-068).
+- [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-069) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. À refaire passer par la secrétaire de cave.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
@@ -78,6 +78,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 03.12.2026 — Correctifs de la campagne métier
+- Demande de Sam : « on fix tout ». Tous les écarts de code du rapport de la secrétaire corrigés en une PR (D-069). Les trous de la référence (facture d'entreprise, visiteur sans e-mail) restent ouverts.
+- Nouveau : le lieu de rendez-vous se traduit (migration 0007) ; une offre déjà traduite garde le lieu français tant que la cave ne l'a pas complété ou reproposé à l'IA.
+- Perf : liste des offres, médiane 116 ms en local (budget 300 ms).
 
 ### 03.12.2026 — Agent « secrétaire de cave » et première campagne métier
 - Demande de Sam : un agent spécialiste de l'administratif d'une cave pour pousser l'app côté métier. Créé : `.claude/agents/secretaire-cave.md` (PR #54, D-067).

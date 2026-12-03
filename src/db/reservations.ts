@@ -3,7 +3,7 @@
  * une cave ne voit ni ne touche les réservations d'une autre.
  * « Prévenir le visiteur » = une ligne dans `messages_visiteur` ; `src/db/notifications.ts` l'envoie (E4). Rien ne part d'ici.
  */
-import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
@@ -19,10 +19,14 @@ import {
   actionsPossibles,
   filtrer,
   libelleHistorique,
+  LETTRES_ACCENTUEES,
   montantReservation,
   MESSAGES_RESERVATION,
+  MOTIF_ERREUR,
+  STATUTS_ANNULES,
   MOTIF_VISITEUR,
   normaliserContact,
+  sansAccents,
   verifierPlace,
   verifierSaisie,
   type Acteur,
@@ -144,6 +148,32 @@ async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleReservat
   return v.id;
 }
 
+/** Un numéro suisse sans le 0 du début compte 9 chiffres (79 123 45 67). */
+const CHIFFRES_TELEPHONE_MIN = 9;
+
+/**
+ * E3.1 — Le visiteur déjà connu de la cave pour ce téléphone ou cet e-mail : la saisie reprend sa langue
+ * (règle transverse « langue mémorisée à la première réservation »). Jamais par le nom seul.
+ */
+export function visiteurParContact(caveId: string, contact: string, b?: Base): Promise<{ id: string; nom: string; langue: Langue } | null> {
+  const { email, telephone } = normaliserContact(contact);
+  // Un numéro à moitié tapé ne désigne personne : on attend au moins un numéro suisse complet sans indicatif.
+  const telephoneComplet = telephone && telephone.replace(/\D/g, "").length >= CHIFFRES_TELEPHONE_MIN ? telephone : null;
+  if (!email && !telephoneComplet) return Promise.resolve(null);
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [v] = await tx
+        .select({ id: visiteurs.id, nom: visiteurs.nom, langue: visiteurs.langue })
+        .from(visiteurs)
+        .where(email ? eq(visiteurs.email, email) : eq(visiteurs.telephone, telephoneComplet!))
+        .limit(1);
+      return v ?? null;
+    },
+    b,
+  );
+}
+
 /** E3.1 — Saisie par la cave. Confirmée d'emblée, sauf offre sur devis : demande à chiffrer (E3.8). */
 export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<{ id: string; numero: number }> {
   const refus = verifierSaisie(s);
@@ -237,8 +267,10 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
       if (!refus) exigerAction(r, "annuler", r.date);
       const statut: StatutReservation = motif === MOTIF_VISITEUR ? "annulee_visiteur" : "annulee_cave";
       await tx.update(reservations).set({ statut, motifAnnulation: motif.trim(), modifieeLe: new Date() }).where(eq(reservations.id, id));
-      await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: mot.trim() }, statut === "annulee_visiteur" ? "visiteur" : "cave");
-      await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim() });
+      const erreur = motif.trim() === MOTIF_ERREUR;
+      await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }) }, statut === "annulee_visiteur" ? "visiteur" : "cave");
+      // D-068 : une erreur de la cave ne devient jamais un message au visiteur.
+      if (!erreur) await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim() });
     },
     b,
   );
@@ -397,11 +429,15 @@ function enLigne(r: Omit<LigneReservation, "titreOffre" | "debut">, t: Map<strin
 }
 
 /** Le texte cherché, tel qu'on peut le comparer à un téléphone enregistré (« 079 111 22 33 » → « +41791112233 »). */
+/** La colonne en minuscules et sans accents, comparée au texte cherché passé par `sansAccents`. */
+const sansAccentsSql = (colonne: AnyColumn) => sql`translate(lower(${colonne}), ${LETTRES_ACCENTUEES.avec}, ${LETTRES_ACCENTUEES.sans})`;
+const contient = (colonne: AnyColumn, t: string) => sql`${sansAccentsSql(colonne)} like ${`%${sansAccents(t).replace(/[\\%_]/g, "\\$&")}%`}`;
+
 function filtreTexte(q: string): SQL | undefined {
   const t = q.trim();
   if (!t) return undefined;
   const motif = `%${t}%`;
-  const conditions = [ilike(visiteurs.nom, motif), ilike(visiteurs.email, motif), ilike(reservations.remarques, motif), ilike(visiteurs.telephone, motif)];
+  const conditions = [contient(visiteurs.nom, t), ilike(visiteurs.email, motif), contient(reservations.remarques, t), ilike(visiteurs.telephone, motif)];
   const tel = normaliserContact(t).telephone;
   if (tel && tel.replace(/\D/g, "").length >= 4) conditions.push(ilike(visiteurs.telephone, `%${tel.replace(/^\+41/, "")}%`));
   if (/^\d+$/.test(t)) conditions.push(eq(reservations.numero, Number(t)));
@@ -559,12 +595,12 @@ export function listerVisiteurs(caveId: string, q: string, b?: Base): Promise<Li
       const lignes = await tx
         .select()
         .from(visiteurs)
-        .where(t ? or(ilike(visiteurs.nom, motif), ilike(visiteurs.email, motif), ilike(visiteurs.telephone, motif)) : undefined)
+        .where(t ? or(contient(visiteurs.nom, t), ilike(visiteurs.email, motif), ilike(visiteurs.telephone, motif)) : undefined)
         .orderBy(asc(visiteurs.nom))
         .limit(LIMITE_LISTE);
       if (!lignes.length) return [];
       const stats = await tx
-        .select({ id: reservations.visiteurId, n: sql<number>`count(*)::int`, derniere: sql<string | null>`max(${reservations.date})::text` })
+        .select({ id: reservations.visiteurId, n: sql<number>`count(*)::int`, derniere: sql<string | null>`(max(${reservations.date}) filter (where ${notInArray(reservations.statut, [...STATUTS_ANNULES])}))::text` })
         .from(reservations)
         .where(inArray(reservations.visiteurId, lignes.map((l) => l.id)))
         .groupBy(reservations.visiteurId);

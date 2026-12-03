@@ -163,6 +163,9 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
   .head{margin-top:var(--space-4);align-items:stretch;flex-direction:column;gap:var(--space-3)}
   .title-page{font-size:26px;line-height:28px}
   .acts .ec-btn{flex:1}
+  /* Une action de la fiche (confirmer, « Le visiteur a accepté ») prend toute la ligne : les boutons ne se serrent plus. */
+  .head .acts > form{flex:1 1 100%;display:flex}
+  .head .acts > form .ec-btn{flex:1}
   .backlink{margin-top:var(--space-4)}
   .cols{display:none}
   .cols + .grp{margin-top:var(--space-6)}
@@ -222,7 +225,7 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
   .tr > .c-end{order:2}
   .tr > .num{order:3;flex:1 1 100%}
   .anchors{flex-wrap:nowrap;overflow-x:auto;margin-top:var(--space-4)}
-  .anchors a{white-space:nowrap}
+  .anchors a{white-space:nowrap;flex:none}
   .ec-seg{max-width:100%;overflow-x:auto}
   .ec-seg button{white-space:nowrap}
 }

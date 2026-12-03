@@ -148,7 +148,7 @@ test("mois : agrandir un jour, puis glisser sur trois jours pour les fermer", as
   await expect(feuille.getByText(/^Du /)).toContainText(String(Number(jour(12).slice(8))));
   await feuille.getByLabel("Motif").fill("Glisser e2e");
   await feuille.getByRole("button", { name: "Fermer ces jours" }).click();
-  await expect(page.getByText("Jours fermés.")).toBeVisible();
+  await expect(page.getByText("Fermeture ajoutée. Aucune réservation ces jours-là.")).toBeVisible();
   await expect(page.locator(`[data-date="${jour(13)}"]`).getByText("Fermé")).toBeVisible();
 
   await page.goto(`${CAVE}/agenda/fermetures`);

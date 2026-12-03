@@ -313,6 +313,18 @@ export function verifierDateOffre(date: string, heure: string, maintenant: Date)
   return null;
 }
 
+/** E2.4 — Le message après une fermeture : les réservations déjà prises ces jours-là restent, la cave le sait tout de suite. */
+export function messageFermeture(reservations: number): string {
+  if (reservations <= 0) return "Fermeture ajoutée. Aucune réservation ces jours-là.";
+  const une = reservations === 1;
+  return `Fermeture ajoutée. Attention : ${une ? "1 réservation tombe" : `${reservations} réservations tombent`} dans ces jours. ${une ? "Elle n'est pas annulée" : "Elles ne sont pas annulées"} : préviens ${une ? "le visiteur" : "les visiteurs"} ou ${une ? "déplace-la" : "déplace-les"}.`;
+}
+
+/** E2.4 — Les personnes réservées pendant une fermeture (une fermeture n'annule rien). */
+export function personnesPendant(f: Pick<Fermeture, "du" | "au">, reservations: ReservationPlaces[]): number {
+  return reservations.filter((r) => f.du <= r.date && r.date <= f.au).reduce((n, r) => n + r.personnes, 0);
+}
+
 /** E2.4 — Une fermeture : un motif et une plage dans l'ordre (un seul jour possible). */
 export function verifierFermeture(f: { du: string; au: string; motif: string }): string | null {
   if (!f.motif.trim()) return MESSAGES_CALENDRIER.motif;

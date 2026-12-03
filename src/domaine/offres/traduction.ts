@@ -6,7 +6,8 @@
 import { z } from "zod";
 import { LIBELLES_LANGUE, type Langue } from "./choix";
 
-export type TexteATraduire = { titre: string; description: string };
+/** Le lieu de rendez-vous voyage avec le reste : « Au caveau » devient « Im Weinkeller », l'adresse ne bouge pas. */
+export type TexteATraduire = { titre: string; description: string; lieu: string };
 export type Traducteur = (
   texte: TexteATraduire,
   vers: Langue,
@@ -28,7 +29,7 @@ export const REGLAGES_TRADUCTION = {
 } as const;
 
 /** Les mêmes limites que la saisie d'une offre (`saisie.ts`). */
-const LONGUEURS = { titre: 120, description: 2000 } as const;
+const LONGUEURS = { titre: 120, description: 2000, lieu: 300 } as const;
 
 const PRECISIONS: Partial<Record<Langue, string>> = {
   de: "Écris en allemand standard de Suisse : « ss » à la place de « ß ». Vouvoie le visiteur (Sie).",
@@ -40,10 +41,11 @@ export function consignesTraduction(vers: Langue): string {
     `Tu traduis la fiche d'une offre d'une cave du Valais (Suisse), du français vers l'${LIBELLES_LANGUE[vers].toLowerCase()}.`,
     "Garde le ton, la longueur et le sens. N'ajoute rien, n'invente rien.",
     "Ne traduis pas les noms de cépages, de vins, de lieux ni de la cave (Petite Arvine, Cornalin, Humagne, Fully…).",
+    "Le lieu de rendez-vous : traduis les mots (« Au caveau » → la même idée dans la langue), garde l'adresse telle quelle (rue, numéro, NPA, localité). Lieu vide : réponds vide.",
     "Les prix restent en CHF.",
     `Le titre tient en ${LONGUEURS.titre} caractères, la description en ${LONGUEURS.description}.`,
     PRECISIONS[vers] ?? "",
-    "Réponds seulement avec le titre et la description traduits.",
+    "Réponds seulement avec le titre, la description et le lieu traduits.",
   ]
     .filter(Boolean)
     .join("\n");
@@ -52,12 +54,13 @@ export function consignesTraduction(vers: Langue): string {
 export const schemaTraduction = z.object({
   titre: z.string().trim().min(1).max(LONGUEURS.titre),
   description: z.string().trim().max(LONGUEURS.description),
+  lieu: z.string().trim().max(LONGUEURS.lieu).default(""),
 });
 
 /** Le schéma JSON demandé à l'IA (le même que `schemaTraduction`). */
 export const SCHEMA_JSON_TRADUCTION = {
   type: "object",
-  properties: { titre: { type: "string" }, description: { type: "string" } },
-  required: ["titre", "description"],
+  properties: { titre: { type: "string" }, description: { type: "string" }, lieu: { type: "string" } },
+  required: ["titre", "description", "lieu"],
   additionalProperties: false,
 } as const;

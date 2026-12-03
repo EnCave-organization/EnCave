@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  heureRetenue,
+  sansAccents,
   actionsPossibles,
   etatDemande,
   filtrer,
@@ -123,5 +125,30 @@ describe("historique", () => {
     expect(libelleHistorique("annulee", { motif: "Météo" })).toBe("Annulée. Motif : météo");
     expect(libelleHistorique("modifiee", { changements: ["passée de 4 à 6 personnes"] })).toBe("Passée de 4 à 6 personnes");
     expect(libelleHistorique("devis_envoye", { prixCentimes: 5800 })).toMatch(/Prix envoyé : 58/);
+  });
+});
+
+describe("heure retenue à la saisie (E3.1, campagne métier du 3.12.2026)", () => {
+  const creneaux = [
+    { heure: "10:00", etat: "occupe" as const, restantes: 10 },
+    { heure: "15:00", etat: "ouvert" as const, restantes: 2 },
+  ];
+  it("garde l'heure choisie même quand le groupe dépasse les places libres", () => {
+    expect(heureRetenue(creneaux, "15:00", 4)).toBe("15:00");
+  });
+  it("sans choix, propose la première heure ouverte qui a la place", () => {
+    expect(heureRetenue(creneaux, "", 2)).toBe("15:00");
+  });
+  it("une heure qui n'existe pas ce jour-là n'est pas gardée", () => {
+    expect(heureRetenue(creneaux, "17:00", 2)).toBe("15:00");
+  });
+  it("aucun créneau : pas d'heure", () => {
+    expect(heureRetenue([], "15:00", 2)).toBe("");
+  });
+});
+
+describe("recherche sans accents (E3.9)", () => {
+  it("Müller, Zürcher, Hélène deviennent muller, zurcher, helene", () => {
+    expect(["Müller", "ZÜRCHER", "Hélène", "Françoise"].map(sansAccents)).toEqual(["muller", "zurcher", "helene", "francoise"]);
   });
 });

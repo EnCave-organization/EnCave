@@ -159,7 +159,8 @@ describe("E2.4 fermetures", () => {
     const y = await offrePubliee(caveA);
     await ajouterHoraires(caveA.id, x, [2], "10:00", b);
     await ajouterHoraires(caveA.id, y, [2], "15:00", b);
-    const f = await ajouterFermeture(caveA.id, { du: "2026-12-15", au: "2026-12-15", motif: " Mise en bouteille " }, b);
+    const { id: f, reservations } = await ajouterFermeture(caveA.id, { du: "2026-12-15", au: "2026-12-15", motif: " Mise en bouteille " }, b);
+    expect(reservations).toBe(0);
     const { offres, dispo } = await chargerCalendrier(caveA.id, b);
     const ctx = contexteDe(caveA, MAINTENANT);
     const jour = [x, y].flatMap((id) => creneauxDuJour(offres.find((o) => o.id === id)!, "2026-12-15", offres, dispo, ctx));

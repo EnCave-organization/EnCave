@@ -1,0 +1,1 @@
+ALTER TABLE "offre_textes" ADD COLUMN "lieu" text DEFAULT '' NOT NULL;

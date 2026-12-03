@@ -70,6 +70,7 @@ function lireFormulaire(fd: FormData) {
       langue,
       titre: texte(`titre_${langue}`),
       description: texte(`description_${langue}`),
+      lieu: texte(`lieu_${langue}`),
       etat: texte(`etat_${langue}`),
     })),
   };
@@ -111,11 +112,11 @@ export async function enregistrerFiche(
     const verdict = await publierOffre(c, id, sans);
     revalidatePath(chemin(slug));
     if (!verdict.ok) {
-      if (!offreId) redirect(`${chemin(slug, id)}?a=relire`);
-      return {
-        message: verdict.raisons.join(" "),
-        languesARelire: verdict.languesARelire,
-      };
+      // On recharge la fiche avec la raison dans l'adresse : l'enregistrement qui précède change la version
+      // de l'offre, la fiche repart de zéro et un état gardé dans le formulaire serait perdu (« Publier » muet).
+      const q = new URLSearchParams({ a: "relire" });
+      for (const l of sans) q.append("sans", l);
+      redirect(`${chemin(slug, id)}?${q}`);
     }
     redirect(`${chemin(slug, id)}?fait=publiee`);
   }

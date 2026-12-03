@@ -37,6 +37,20 @@ export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
 export const placesInsuffisantes = (restantes: number, demandees: number) =>
   `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} sur ce créneau, pas ${demandees}.`;
 
+/** Les états où la cave ne peut pas saisir sans forcer (le passé, jamais). */
+const FERMES_A_LA_SAISIE: EtatCreneau[] = ["bloque", "ferme", "occupe", "passe"];
+
+/**
+ * E3.1 — L'heure que la saisie retient : celle que la cave a choisie si elle existe ce jour-là ;
+ * sinon la première ouverte qui a la place pour le groupe, sinon la première pas encore passée.
+ * La saisie fige cette heure dès que la cave change le nombre de personnes : elle ne saute jamais toute seule.
+ */
+export function heureRetenue(creneaux: Pick<Creneau, "heure" | "etat" | "restantes">[], choisie: string, personnesVoulues: number): string {
+  if (creneaux.some((c) => c.heure === choisie)) return choisie;
+  const libre = creneaux.find((c) => !FERMES_A_LA_SAISIE.includes(c.etat) && c.restantes >= personnesVoulues);
+  return (libre ?? creneaux.find((c) => c.etat !== "passe"))?.heure ?? "";
+}
+
 export function personnes(r: { adultes: number; enfants: number }): number {
   return r.adultes + r.enfants;
 }
@@ -150,6 +164,17 @@ export function normaliserContact(v: string): { email: string | null; telephone:
   if (chiffres.startsWith("00")) chiffres = `+${chiffres.slice(2)}`;
   else if (chiffres.startsWith("0")) chiffres = `${INDICATIF_PAR_DEFAUT}${chiffres.slice(1)}`;
   return { email: null, telephone: chiffres };
+}
+
+/**
+ * E3.9 — La recherche ignore les accents et la casse : « muller » trouve Müller.
+ * Les deux chaînes vont ensemble (même longueur) : la base fait le même remplacement avec `translate`.
+ */
+export const LETTRES_ACCENTUEES = { avec: "àáâäãåçèéêëìíîïñòóôöõùúûüýÿœæ", sans: "aaaaaaceeeeiiiinooooouuuuyyoa" } as const;
+
+export function sansAccents(texte: string): string {
+  const { avec, sans } = LETTRES_ACCENTUEES;
+  return [...texte.toLowerCase()].map((c) => (avec.includes(c) ? sans[avec.indexOf(c)] : c)).join("");
 }
 
 /** E3.9 — Les filtres de la liste, comme la maquette. */

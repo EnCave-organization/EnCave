@@ -1,9 +1,9 @@
 /** Morceaux d'écran partagés par les disponibilités d'une offre et l'agenda (E2). */
-import { Lock, Plus, Trash2 } from "lucide-react";
-import { AttenteEnvoi } from "@/composants/attente";
+import { AlertTriangle, Lock, Plus, Trash2 } from "lucide-react";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { libellePlage } from "@/domaine/calendrier/format";
-import { MESSAGES_CALENDRIER, type CleMessageCalendrier, type Fermeture } from "@/domaine/calendrier/regles";
+import { MESSAGES_CALENDRIER, personnesPendant, type CleMessageCalendrier, type Fermeture, type ReservationPlaces } from "@/domaine/calendrier/regles";
 import type { DateLocale } from "@/domaine/calendrier/heure";
 import { nouvelleFermeture, supprimerFermeture } from "./calendrier-actions";
 
@@ -37,15 +37,21 @@ export function ErreurCalendrier({ erreur }: { erreur?: string | string[] }) {
   );
 }
 
+const premierJourReserve = (f: Fermeture, reservations: ReservationPlaces[]) =>
+  reservations.filter((r) => f.du <= r.date && r.date <= f.au).map((r) => r.date).sort()[0] ?? f.du;
+
 /** E2.4 — Les fermetures de la cave, pour toutes les offres. */
 export function CarteFermetures({
   slug,
   fermetures,
+  reservations,
   retour,
   aujourdhui,
 }: {
   slug: string;
   fermetures: Fermeture[];
+  /** Les places prises : une fermeture n'annule rien, la cave voit qui vient quand même. */
+  reservations: ReservationPlaces[];
   retour: string;
   aujourdhui: DateLocale;
 }) {
@@ -63,6 +69,12 @@ export function CarteFermetures({
               <span className="t">
                 <b>{f.motif}</b>
                 <span>{libellePlage(f.du, f.au)}</span>
+                {personnesPendant(f, reservations) > 0 && (
+                  <Lien className="lnk ferm-alerte" href={`/cave/${slug}/agenda?v=jour&d=${premierJourReserve(f, reservations)}`}>
+                    <Icone icone={AlertTriangle} />
+                    {personnesPendant(f, reservations)} pers. réservées quand même : à prévenir
+                  </Lien>
+                )}
               </span>
               <form action={supprimerFermeture.bind(null, slug, f.id)}>
                 <input type="hidden" name="retour" value={retour} />
@@ -103,7 +115,7 @@ export function CarteFermetures({
       </form>
       <p className="quiet" style={{ marginTop: "var(--space-3)" }}>
         Vendanges, vacances, jours fériés. Une fermeture l&apos;emporte sur les créneaux. Les réservations déjà prises ces
-        jours-là ne sont pas annulées.
+        jours-là ne sont pas annulées : elles restent dans l&apos;agenda, à prévenir.
       </p>
     </section>
   );

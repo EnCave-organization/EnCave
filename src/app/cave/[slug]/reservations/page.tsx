@@ -65,6 +65,16 @@ export default async function PageReservations({ params, searchParams }: PagePro
         <div>
           <h1 className="title-page">Réservations</h1>
           <p className="sum">
+            {/* Une recherche ou un filtre : le compteur dit ce que la liste montre (campagne métier du 3.12.2026). */}
+            {(texte || offreId || date) && (
+              <>
+                <b role="status">
+                  {liste.length} {liste.length > 1 ? "résultats" : "résultat"}
+                  {texte && ` pour « ${texte} »`}
+                </b>
+                {" · "}
+              </>
+            )}
             <b>
               {aVenir} {aVenir > 1 ? "réservations" : "réservation"} à venir
             </b>

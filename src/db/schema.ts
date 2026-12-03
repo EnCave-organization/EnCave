@@ -125,6 +125,8 @@ export const offreTextes = pgTable(
     titre: text().notNull(),
     description: text().notNull().default(""),
     etat: etatTexte().notNull(),
+    /** Le lieu de rendez-vous dans cette langue ; vide : celui de l'offre (E4.1, aucun texte français au visiteur). */
+    lieu: text().notNull().default(""),
   },
   (t) => [primaryKey({ columns: [t.offreId, t.langue] })],
 );

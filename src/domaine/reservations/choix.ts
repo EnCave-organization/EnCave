@@ -54,5 +54,7 @@ export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
 
 /** E3.7 — Motifs proposés (maquette). « À la demande du visiteur » rend l'annulation au visiteur. */
 export const MOTIF_VISITEUR = "À la demande du visiteur";
-export const MOTIFS_ANNULATION: readonly string[] = ["Météo", "Imprévu à la cave", MOTIF_VISITEUR];
-export const MOTIFS_REFUS: readonly string[] = ["Plus de place ce jour-là", "Caveau fermé", "Demande hors de nos offres"];
+/** D-068 — Une réservation qui n'aurait jamais dû exister : annulée sans message au visiteur, notée dans l'historique. */
+export const MOTIF_ERREUR = "Doublon ou erreur de saisie";
+export const MOTIFS_ANNULATION: readonly string[] = ["Météo", "Imprévu à la cave", MOTIF_VISITEUR, MOTIF_ERREUR];
+export const MOTIFS_REFUS: readonly string[] = ["Plus de place ce jour-là", "Caveau fermé", "Demande hors de nos offres", MOTIF_ERREUR];
