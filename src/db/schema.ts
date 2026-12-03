@@ -5,10 +5,12 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   integer,
   jsonb,
+  pgSequence,
   pgEnum,
   pgTable,
   primaryKey,
@@ -20,6 +22,7 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
+import { CANAUX, ETATS_DEVIS, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
 
 export const langue = pgEnum("langue", LANGUES);
@@ -29,6 +32,10 @@ export const confirmation = pgEnum("confirmation", CONFIRMATIONS);
 export const etatTexte = pgEnum("etat_texte", ETATS_TEXTE);
 export const statutOffre = pgEnum("statut_offre", ["brouillon", "publiee"]);
 export const modeDisponibilite = pgEnum("mode_disponibilite", MODES_DISPONIBILITE);
+export const statutReservation = pgEnum("statut_reservation", STATUTS_RESERVATION);
+export const canal = pgEnum("canal", CANAUX);
+export const etatDevis = pgEnum("etat_devis", ETATS_DEVIS);
+export const typeMessage = pgEnum("type_message", TYPES_MESSAGE);
 
 const horodatage = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -54,6 +61,8 @@ export const caves = pgTable("caves", {
   ageMaxEnfant: integer().notNull(),
   /** E2 — Jusqu'à combien de jours à l'avance les créneaux sont proposés. */
   horizonJours: integer().notNull(),
+  /** E3 — Combien d'heures une demande tient ses places avant que la cave soit relancée (référence : 48). */
+  demandeDelaiHeures: integer().notNull(),
   creeeLe: horodatage(),
 });
 
@@ -262,4 +271,96 @@ export const offresIncompatibles = pgTable(
       .references(() => offres.id, { onDelete: "cascade" }),
   },
   (t) => [primaryKey({ columns: [t.offreA, t.offreB] }), check("offres_incompatibles_ordre", sql`${t.offreA} < ${t.offreB}`)],
+);
+
+/* ---------- E3 — Réservations ---------- */
+
+/** E3.5 — Un visiteur, propre à la cave : aucune autre cave ne le voit. */
+export const visiteurs = pgTable(
+  "visiteurs",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    nom: text().notNull(),
+    email: text(),
+    telephone: text(),
+    langue: langue().notNull(),
+    creeLe: horodatage(),
+  },
+  (t) => [index("visiteurs_cave_idx").on(t.caveId), index("visiteurs_email_idx").on(t.caveId, t.email), index("visiteurs_telephone_idx").on(t.caveId, t.telephone)],
+);
+
+/** Le numéro lisible d'une réservation (« N° 1001 »), donné par une séquence. */
+export const numeroReservation = pgSequence("reservations_numero_seq", { startWith: 1001 });
+
+/** E3.4 — Une réservation, quel que soit son canal. */
+export const reservations = pgTable(
+  "reservations",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    numero: integer()
+      .notNull()
+      .unique()
+      .default(sql`nextval('reservations_numero_seq')`),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    offreId: uuid()
+      .notNull()
+      .references(() => offres.id, { onDelete: "restrict" }),
+    visiteurId: uuid()
+      .notNull()
+      .references(() => visiteurs.id, { onDelete: "restrict" }),
+    date: dateLocale(),
+    heure: heureLocale(),
+    adultes: integer().notNull(),
+    enfants: integer().notNull().default(0),
+    langue: langue().notNull(),
+    canal: canal().notNull(),
+    statut: statutReservation().notNull(),
+    remarques: text().notNull().default(""),
+    /** Options choisies, copiées (nom, prix, quantité). */
+    options: jsonb().notNull().default(sql`'[]'::jsonb`),
+    /** Vide tant qu'une demande sur devis n'est pas chiffrée. */
+    montantCentimes: integer(),
+    /** E3.8 — Prix par personne proposé par la cave. */
+    prixDevisCentimes: integer(),
+    devis: etatDevis(),
+    /** La cave a dépassé la capacité ou passé outre un blocage (règle E3). */
+    forcee: boolean().notNull().default(false),
+    motifAnnulation: text(),
+    /** Une demande tient ses places ; passé ce moment, la cave est relancée (jamais d'annulation seule). */
+    tenueJusquAu: timestamp({ withTimezone: true }),
+    creeeLe: horodatage(),
+    modifieeLe: horodatage(),
+  },
+  (t) => [
+    index("reservations_creneau_idx").on(t.caveId, t.offreId, t.date, t.heure),
+    index("reservations_date_idx").on(t.caveId, t.date),
+    index("reservations_visiteur_idx").on(t.visiteurId),
+    check("reservations_heure", sql`${t.heure} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+    check("reservations_personnes", sql`${t.adultes} >= 1 and ${t.enfants} >= 0`),
+  ],
+);
+
+/** Les messages au visiteur préparés par une réservation. E4 les envoie ; d'ici là, aucun ne part. */
+export const messagesVisiteur = pgTable(
+  "messages_visiteur",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    reservationId: uuid()
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    type: typeMessage().notNull(),
+    langue: langue().notNull(),
+    details: jsonb().notNull().default(sql`'{}'::jsonb`),
+    creeLe: horodatage(),
+    envoyeLe: timestamp({ withTimezone: true }),
+  },
+  (t) => [index("messages_visiteur_reservation_idx").on(t.reservationId)],
 );

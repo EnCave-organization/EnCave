@@ -205,3 +205,25 @@ describe("Saisie d'un horaire", () => {
     expect(verifierHoraire(2, "10:00")).toBeNull();
   });
 });
+
+describe("E3 — réservations dans le calendrier", () => {
+  const d = (m: Partial<Disponibilites> = {}) => dispo({ horaires: mardiSamedi, ...m });
+  it("plusieurs réservations sur le même créneau s'additionnent", () => {
+    const r = [
+      { offreId: "A", date: "2026-12-08", heure: "10:00", personnes: 4 },
+      { offreId: "A", date: "2026-12-08", heure: "10:00", personnes: 3 },
+    ];
+    expect(creneauxDuJour(offre(), "2026-12-08", [], d({ reservations: r }), ctx())[0]).toMatchObject({ prises: 7, restantes: 3 });
+  });
+  it("une réservation hors grille reste visible, sans rendre l'offre réservable", () => {
+    const r = [{ offreId: "A", date: "2026-12-07", heure: "11:00", personnes: 2 }];
+    const [c] = creneauxDuJour(offre(), "2026-12-07", [], d({ reservations: r }), ctx());
+    expect(c).toMatchObject({ heure: "11:00", prises: 2, horsGrille: true });
+    expect(creneauxAVenir(offre(), [], dispo({ reservations: r }), ctx(), "2026-12-01", 30)).toEqual([]);
+  });
+  it("offre sur demande : la demande de groupe apparaît à son heure", () => {
+    const o = offre({ modeDisponibilite: "sur_demande" });
+    const r = [{ offreId: "A", date: "2026-12-17", heure: "16:00", personnes: 14 }];
+    expect(creneauxDuJour(o, "2026-12-17", [], dispo({ reservations: r }), ctx())).toHaveLength(1);
+  });
+});

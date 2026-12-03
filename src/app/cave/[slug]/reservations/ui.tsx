@@ -1,0 +1,41 @@
+/** Morceaux d'écran des réservations (E3), partagés par la liste, la fiche, l'agenda et les visiteurs. */
+import { formaterChf } from "@/domaine/offres/format";
+import { LIBELLES_STATUT, MESSAGES_RESERVATION, type CleMessageReservation, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+
+const TONS: Record<StatutReservation, string> = {
+  demandee: "ec-pill--attention",
+  confirmee: "ec-pill--ok",
+  annulee_visiteur: "ec-pill--cancel",
+  annulee_cave: "ec-pill--cancel",
+  venue: "ec-pill--info",
+  absente: "ec-pill--neutral",
+};
+
+/** L'état d'une réservation (design system : Pill). Une demande sur devis dit où elle en est. */
+export function Statut({ statut, devis }: { statut: StatutReservation; devis?: EtatDevis | null }) {
+  const libelle = statut === "demandee" && devis === "a_chiffrer" ? "À chiffrer" : statut === "demandee" && devis === "envoye" ? "Prix envoyé" : LIBELLES_STATUT[statut];
+  return <span className={`ec-pill ${TONS[statut]}`}>{libelle}</span>;
+}
+
+export function Montant({ centimes }: { centimes: number | null }) {
+  if (centimes === null) return <span className="muted">à fixer</span>;
+  if (centimes === 0) return <span className="muted">gratuit</span>;
+  return <>{formaterChf(centimes)}</>;
+}
+
+export const libellePersonnesResa = (r: { adultes: number; enfants: number }) => `${r.adultes + r.enfants} pers.`;
+
+/** Un refus revenu dans l'adresse (clé seulement), en haut de l'écran. */
+export function ErreurReservation({ erreur }: { erreur?: string | string[] }) {
+  // Les clés arrivent préfixées (« r-places ») pour ne pas se confondre avec celles du calendrier.
+  const cle = typeof erreur === "string" ? erreur.replace(/^r-/, "") : "";
+  if (!(cle in MESSAGES_RESERVATION)) return null;
+  return (
+    <div className="banner banner--attention" role="alert">
+      <span className="t">
+        <b>Pas enregistré</b>
+        {MESSAGES_RESERVATION[cle as CleMessageReservation]}
+      </span>
+    </div>
+  );
+}

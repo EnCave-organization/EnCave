@@ -10,10 +10,11 @@
 import { eq } from "drizzle-orm";
 import { avecCave, connecter, type Base } from "./client";
 import { colonnesOffre } from "./offres";
-import { caves, creneauxBloques, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
+import { caves, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
+import { montantReservation } from "@/domaine/reservations/regles";
 import type { Langue } from "@/domaine/offres/choix";
 
 const CAVE = {
@@ -31,6 +32,7 @@ const CAVE = {
   offreAnnulationHeuresDefaut: 24,
   ageMaxEnfant: 15,
   horizonJours: 180,
+  demandeDelaiHeures: 48,
 };
 
 const PRATIQUE =
@@ -176,11 +178,72 @@ export async function semerCalendrier(b: Base, caveId: string) {
   );
 }
 
+/**
+ * E3 — Visiteurs et réservations de démonstration (maquette, data.js), autour du 3.12.2026.
+ * Ajoutés une seule fois : rien n'est fait si la cave a déjà une réservation.
+ */
+const VISITEURS = [
+  { nom: "Anna Müller", email: "anna.mueller@example.ch", telephone: null, langue: "de" as const },
+  { nom: "Claire Rochat", email: null, telephone: "+41791234567", langue: "fr" as const },
+  { nom: "James Carter", email: "j.carter@example.com", telephone: null, langue: "en" as const },
+  { nom: "Fiduciaire Morand", email: "secretariat@morand.example.ch", telephone: null, langue: "fr" as const },
+  { nom: "Famille Vouilloz", email: null, telephone: "+41792223344", langue: "fr" as const },
+];
+type ReservationDemo = {
+  visiteur: string; titre: string; date: string; heure: string; adultes: number; enfants?: number;
+  statut: "demandee" | "confirmee" | "venue" | "absente" | "annulee_visiteur"; canal: "telephone" | "email" | "sur_place" | "whatsapp";
+  remarques?: string; devis?: "a_chiffrer"; motif?: string;
+};
+const RESERVATIONS: ReservationDemo[] = [
+  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "2026-12-02", heure: "15:00", adultes: 3, statut: "venue", canal: "telephone" },
+  { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: "2026-12-04", heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
+  { visiteur: "Anna Müller", titre: "Dégustation des cépages autochtones", date: "2026-12-05", heure: "15:00", adultes: 4, enfants: 2, statut: "confirmee", canal: "telephone", remarques: "Anniversaire de mariage" },
+  { visiteur: "Famille Vouilloz", titre: "Visite des vignes en terrasses", date: "2026-12-05", heure: "13:00", adultes: 4, statut: "demandee", canal: "whatsapp" },
+  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "2026-12-12", heure: "10:00", adultes: 2, statut: "annulee_visiteur", canal: "telephone", motif: "À la demande du visiteur" },
+  { visiteur: "Fiduciaire Morand", titre: "Sortie d'entreprise", date: "2026-12-17", heure: "16:00", adultes: 14, statut: "demandee", canal: "email", devis: "a_chiffrer", remarques: "Budget d'environ 60 CHF par personne" },
+  { visiteur: "Anna Müller", titre: "Soirée raclette et Cornalin", date: "2026-12-18", heure: "19:00", adultes: 8, statut: "confirmee", canal: "email" },
+];
+
+export async function semerReservations(b: Base, caveId: string) {
+  await avecCave(
+    caveId,
+    async (tx) => {
+      if ((await tx.select({ id: reservations.id }).from(reservations).limit(1)).length) return;
+      const titres = await tx.select({ id: offreTextes.offreId, titre: offreTextes.titre }).from(offreTextes).where(eq(offreTextes.langue, "fr"));
+      const prix = await tx.select({ id: offres.id, modePrix: offres.modePrix, prixCentimes: offres.prixCentimes, prixEnfantCentimes: offres.prixEnfantCentimes }).from(offres);
+      const v = await tx.insert(visiteurs).values(VISITEURS.map((x) => ({ ...x, caveId }))).returning();
+      const lignes = RESERVATIONS.flatMap((r) => {
+        const offreId = titres.find((t) => t.titre === r.titre)?.id;
+        const visiteur = v.find((x) => x.nom === r.visiteur)!;
+        const o = prix.find((p) => p.id === offreId);
+        if (!offreId || !o) return [];
+        const enfants = r.enfants ?? 0;
+        return [{
+          caveId, offreId, visiteurId: visiteur.id, date: r.date, heure: r.heure, adultes: r.adultes, enfants,
+          langue: visiteur.langue, canal: r.canal, statut: r.statut, remarques: r.remarques ?? "", devis: r.devis ?? null,
+          montantCentimes: montantReservation(o, r.adultes, enfants, []), motifAnnulation: r.motif ?? null,
+          tenueJusquAu: r.statut === "demandee" ? new Date(Date.now() + CAVE.demandeDelaiHeures * 3_600_000) : null,
+        }];
+      });
+      if (!lignes.length) return;
+      const faites = await tx.insert(reservations).values(lignes).returning();
+      await tx.insert(journal).values(faites.map((r) => ({ caveId, objet: "reservation", objetId: r.id, action: r.devis ? "demande_creee" : "creee", details: { canal: r.canal, par: "cave" } })));
+      const confirmees = faites.filter((r) => r.statut !== "demandee");
+      if (confirmees.length) {
+        await tx.insert(messagesVisiteur).values(confirmees.map((r) => ({ caveId, reservationId: r.id, type: "confirmation" as const, langue: r.langue })));
+      }
+      console.log(`Seed : ${faites.length} réservations de démonstration ajoutées.`);
+    },
+    b,
+  );
+}
+
 export async function semer(b: Base, { reset = false } = {}) {
   const [existante] = await b.select().from(caves).where(eq(caves.slug, CAVE.slug));
   if (existante && !reset) {
     console.log(`Seed : « ${CAVE.nom} » existe déjà.`);
     await semerCalendrier(b, existante.id);
+    await semerReservations(b, existante.id);
     return existante.id;
   }
   const id = existante?.id ?? crypto.randomUUID();
@@ -188,6 +251,8 @@ export async function semer(b: Base, { reset = false } = {}) {
     id,
     async (tx) => {
       if (existante) {
+        await tx.delete(reservations).where(eq(reservations.caveId, id));
+        await tx.delete(visiteurs).where(eq(visiteurs.caveId, id));
         await tx.delete(offres).where(eq(offres.caveId, id));
         await tx.delete(fermetures).where(eq(fermetures.caveId, id));
       } else {
@@ -214,6 +279,7 @@ export async function semer(b: Base, { reset = false } = {}) {
   );
   console.log(`Seed : « ${CAVE.nom} » prête, ${EXEMPLES.length} offres.`);
   await semerCalendrier(b, id);
+  await semerReservations(b, id);
   return id;
 }
 

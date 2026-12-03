@@ -1,5 +1,5 @@
 import { Lien } from "@/composants/attente";
-import { CalendarDays, Wine } from "lucide-react";
+import { CalendarDays, List, Users, Wine } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { caveOu404, initiales } from "./donnees";
 import { NavLien } from "./nav-lien";
@@ -10,7 +10,9 @@ import { NavLien } from "./nav-lien";
  */
 const SECTIONS = [
   { chemin: "agenda", libelle: "Agenda", icone: CalendarDays },
+  { chemin: "reservations", libelle: "Réservations", icone: List },
   { chemin: "offres", libelle: "Offres", icone: Wine },
+  { chemin: "visiteurs", libelle: "Visiteurs", icone: Users },
 ] as const;
 
 export async function Coquille({ params, children }: { params: Promise<{ slug: string }>; children: React.ReactNode }) {

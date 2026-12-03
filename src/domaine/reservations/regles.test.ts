@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import {
+  actionsPossibles,
+  etatDemande,
+  filtrer,
+  libelleHistorique,
+  montantReservation,
+  normaliserContact,
+  personnes,
+  tientDesPlaces,
+  verifierPlace,
+  verifierSaisie,
+  MESSAGES_RESERVATION,
+} from "./regles";
+
+const tarif = { modePrix: "par_personne" as const, prixCentimes: 2500, prixEnfantCentimes: 0 };
+
+describe("montant (E3.4)", () => {
+  it("par personne, enfant gratuit, une option", () => {
+    expect(montantReservation(tarif, 2, 1, [{ nom: "Planchette", prixCentimes: 1800, quantite: 1 }])).toBe(6800);
+  });
+  it("prix enfant vide : prix adulte", () => {
+    expect(montantReservation({ ...tarif, prixEnfantCentimes: null }, 1, 2, [])).toBe(7500);
+  });
+  it("forfait, gratuit, devis", () => {
+    expect(montantReservation({ modePrix: "forfait_groupe", prixCentimes: 48000, prixEnfantCentimes: null }, 6, 0, [])).toBe(48000);
+    expect(montantReservation({ modePrix: "gratuit", prixCentimes: null, prixEnfantCentimes: null }, 6, 0, [])).toBe(0);
+    expect(montantReservation({ modePrix: "sur_devis", prixCentimes: null, prixEnfantCentimes: null }, 6, 0, [])).toBeNull();
+  });
+  it("devis chiffré : prix par personne", () => {
+    expect(montantReservation({ modePrix: "sur_devis", prixCentimes: null, prixEnfantCentimes: null }, 10, 4, [], 5800)).toBe(81200);
+  });
+});
+
+describe("places (E3.2)", () => {
+  it("annulées ne tiennent pas de places", () => {
+    expect(tientDesPlaces("annulee_cave")).toBe(false);
+    expect(tientDesPlaces("annulee_visiteur")).toBe(false);
+    for (const s of ["demandee", "confirmee", "venue", "absente"] as const) expect(tientDesPlaces(s)).toBe(true);
+  });
+  it("personnes = adultes + enfants", () => expect(personnes({ adultes: 2, enfants: 3 })).toBe(5));
+  it("il reste 2 places, on en demande 4", () => {
+    expect(verifierPlace({ etat: "ouvert", restantes: 2 }, 4, false)).toBe("Il reste 2 places sur ce créneau, pas 4.");
+    expect(verifierPlace({ etat: "ouvert", restantes: 2 }, 4, true)).toBeNull();
+    expect(verifierPlace({ etat: "ouvert", restantes: 4 }, 4, false)).toBeNull();
+  });
+  it("bloqué, fermé, occupé : refus sauf forcer ; passé : toujours", () => {
+    expect(verifierPlace({ etat: "bloque", restantes: 10 }, 2, false)).toBe(MESSAGES_RESERVATION.bloque);
+    expect(verifierPlace({ etat: "bloque", restantes: 10 }, 2, true)).toBeNull();
+    expect(verifierPlace({ etat: "ferme", restantes: 10 }, 2, false)).toBe(MESSAGES_RESERVATION.ferme);
+    expect(verifierPlace({ etat: "occupe", restantes: 10 }, 2, false)).toBe(MESSAGES_RESERVATION.occupe);
+    expect(verifierPlace({ etat: "passe", restantes: 10 }, 2, true)).toBe(MESSAGES_RESERVATION.passe);
+  });
+  it("trop proche : la cave peut toujours saisir", () => {
+    expect(verifierPlace({ etat: "trop_proche", restantes: 10 }, 2, false)).toBeNull();
+  });
+});
+
+describe("statuts (E3.3)", () => {
+  const auj = "2026-12-10";
+  it("confirmée à venir : annuler, modifier, pas encore venue", () => {
+    const a = actionsPossibles({ statut: "confirmee", devis: null, date: "2026-12-12" }, auj);
+    expect(a).toEqual(expect.arrayContaining(["annuler", "modifier"]));
+    expect(a).not.toContain("venue");
+  });
+  it("confirmée le jour même : venue, absente", () => {
+    expect(actionsPossibles({ statut: "confirmee", devis: null, date: auj }, auj)).toEqual(expect.arrayContaining(["venue", "absente", "annuler"]));
+  });
+  it("demandée : confirmer, refuser", () => {
+    expect(actionsPossibles({ statut: "demandee", devis: null, date: "2026-12-12" }, auj)).toEqual(["confirmer", "refuser"]);
+  });
+  it("devis à chiffrer, puis envoyé", () => {
+    expect(actionsPossibles({ statut: "demandee", devis: "a_chiffrer", date: "2026-12-12" }, auj)).toEqual(["chiffrer", "refuser"]);
+    expect(actionsPossibles({ statut: "demandee", devis: "envoye", date: "2026-12-12" }, auj)).toEqual(["accepter", "chiffrer", "refuser"]);
+  });
+  it("annulée : rien ; venue ↔ absente", () => {
+    expect(actionsPossibles({ statut: "annulee_cave", devis: null, date: auj }, auj)).toEqual([]);
+    expect(actionsPossibles({ statut: "venue", devis: null, date: auj }, auj)).toEqual(["absente"]);
+    expect(actionsPossibles({ statut: "absente", devis: null, date: auj }, auj)).toEqual(["venue"]);
+  });
+});
+
+describe("demande tenue 48 h", () => {
+  const tenue = new Date("2026-12-12T10:00:00Z");
+  it("encore tenue", () => expect(etatDemande(tenue, new Date("2026-12-11T10:00:00Z"))).toEqual({ depasse: false, heures: 24 }));
+  it("délai dépassé, toujours tenue", () => expect(etatDemande(tenue, new Date("2026-12-12T11:00:00Z"))).toEqual({ depasse: true, heures: 1 }));
+});
+
+describe("saisie (E3.1)", () => {
+  const ok = { nom: "Anna Müller", adultes: 2, enfants: 0, langue: "de", canal: "telephone" };
+  it("nom obligatoire, au moins un adulte", () => {
+    expect(verifierSaisie(ok)).toBeNull();
+    expect(verifierSaisie({ ...ok, nom: "  " })).toBe(MESSAGES_RESERVATION.nom);
+    expect(verifierSaisie({ ...ok, adultes: 0 })).toBe(MESSAGES_RESERVATION.adultes);
+    expect(verifierSaisie({ ...ok, enfants: -1 })).toBe(MESSAGES_RESERVATION.enfants);
+    expect(verifierSaisie({ ...ok, langue: "it" })).toBe(MESSAGES_RESERVATION.langue);
+    expect(verifierSaisie({ ...ok, canal: "pigeon" })).toBe(MESSAGES_RESERVATION.canal);
+  });
+  it("contact : e-mail ou téléphone", () => {
+    expect(normaliserContact(" Anna@Exemple.ch ")).toEqual({ email: "anna@exemple.ch", telephone: null });
+    expect(normaliserContact("079 123 45 67")).toEqual({ email: null, telephone: "+41791234567" });
+    expect(normaliserContact("+41 79 123 45 67")).toEqual({ email: null, telephone: "+41791234567" });
+    expect(normaliserContact("")).toEqual({ email: null, telephone: null });
+  });
+});
+
+describe("liste (E3.9)", () => {
+  const maintenant = new Date("2026-12-10T09:00:00Z");
+  const r = (statut: string, debut: string) => ({ statut: statut as never, debut: new Date(debut) });
+  it("filtres", () => {
+    expect(filtrer("traiter", r("demandee", "2026-12-12T09:00:00Z"), maintenant)).toBe(true);
+    expect(filtrer("avenir", r("confirmee", "2026-12-12T09:00:00Z"), maintenant)).toBe(true);
+    expect(filtrer("avenir", r("annulee_cave", "2026-12-12T09:00:00Z"), maintenant)).toBe(false);
+    expect(filtrer("passees", r("venue", "2026-12-01T09:00:00Z"), maintenant)).toBe(true);
+    expect(filtrer("annulees", r("annulee_visiteur", "2026-12-01T09:00:00Z"), maintenant)).toBe(true);
+    expect(filtrer("toutes", r("annulee_visiteur", "2026-12-01T09:00:00Z"), maintenant)).toBe(true);
+  });
+});
+
+describe("historique", () => {
+  it("dit qui a fait quoi", () => {
+    expect(libelleHistorique("creee", { forcee: true })).toBe("Réservation créée (saisie forcée)");
+    expect(libelleHistorique("annulee", { motif: "Météo" })).toBe("Annulée. Motif : météo");
+    expect(libelleHistorique("modifiee", { changements: ["passée de 4 à 6 personnes"] })).toBe("Passée de 4 à 6 personnes");
+    expect(libelleHistorique("devis_envoye", { prixCentimes: 5800 })).toMatch(/Prix envoyé : 58/);
+  });
+});

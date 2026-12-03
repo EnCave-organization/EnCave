@@ -1,0 +1,294 @@
+import { notFound } from "next/navigation";
+import { Check, ChevronLeft, Hourglass, Pencil, Send, UserCheck, UserX, X } from "lucide-react";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Icone } from "@/composants/icones";
+import { Toast } from "@/composants/toast";
+import { lireReservation } from "@/db/reservations";
+import { dateLocale } from "@/domaine/calendrier/heure";
+import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
+import { formaterChf, libelleDuree } from "@/domaine/offres/format";
+import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
+import { actionsPossibles, etatDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, type OptionReservee } from "@/domaine/reservations/regles";
+import { caveOu404 } from "../../donnees";
+import { accepter, chiffrer, confirmer, presence } from "../actions";
+import { ErreurReservation, Montant, Statut } from "../ui";
+
+export const metadata = { title: "Réservation · EnCave" };
+
+const MESSAGES: Record<string, string> = {
+  creee: "Réservation enregistrée.",
+  modifiee: "Réservation modifiée.",
+  annulee: "Réservation annulée. Le message au visiteur est prêt.",
+  confirmee: "Demande confirmée.",
+  chiffree: "Prix enregistré. Le message au visiteur est prêt.",
+  acceptee: "Prix accepté : la réservation est confirmée.",
+  venue: "Arrivée cochée.",
+  absente: "Marquée absente.",
+};
+
+const fmtHeure = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** E3.3 à E3.5, E3.8 — La fiche d'une réservation (maquette : reservations/:id). */
+export default async function PageReservation({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]">) {
+  const { slug, id } = await params;
+  const q = await searchParams;
+  const cave = await caveOu404(slug);
+  const r = await lireReservation(cave.id, id);
+  if (!r) notFound();
+  const maintenant = new Date();
+  const aujourdhui = dateLocale(maintenant);
+  const actions = actionsPossibles(r, aujourdhui);
+  const v = r.visiteur;
+  const options = (r.options as OptionReservee[]).filter((o) => o.quantite > 0);
+  const message = typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
+  const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
+  const prevenu = v.email || v.telephone;
+  const bouton = (act: (typeof actions)[number]) => actions.includes(act);
+
+  return (
+    <>
+      <Lien className="backlink" href={`/cave/${slug}/reservations`}>
+        <Icone icone={ChevronLeft} />
+        Réservations
+      </Lien>
+      <div className="head">
+        <div>
+          <h1 className="title-page">{v.nom}</h1>
+          <p className="sum">
+            <Statut statut={r.statut} devis={r.devis} />{" "}
+            <span>
+              {r.titreOffre} · {libelleJourRelatif(r.date, aujourdhui)}, {r.heure} · <span className="num">N° {r.numero}</span>
+            </span>
+          </p>
+        </div>
+        <div className="acts">
+          {(bouton("refuser") || bouton("annuler")) && (
+            <Lien className="ec-btn" href={`/cave/${slug}/reservations/${id}/annuler${bouton("refuser") ? "?refus=1" : ""}`}>
+              <Icone icone={X} />
+              {bouton("refuser") ? "Refuser" : "Annuler"}
+            </Lien>
+          )}
+          {(bouton("modifier") || r.statut === "demandee") && (
+            <Lien className="ec-btn" href={`/cave/${slug}/reservations/${id}/modifier`}>
+              <Icone icone={Pencil} />
+              Modifier
+            </Lien>
+          )}
+          {bouton("confirmer") && (
+            <form action={confirmer.bind(null, slug, id)}>
+              <button type="submit" className="ec-btn ec-btn--primary">
+                <Icone icone={Check} />
+                Confirmer la réservation
+              </button>
+              <AttenteEnvoi />
+            </form>
+          )}
+          {bouton("accepter") && (
+            <form action={accepter.bind(null, slug, id)}>
+              <button type="submit" className="ec-btn ec-btn--primary">
+                <Icone icone={Check} />
+                Le visiteur a accepté
+              </button>
+              <AttenteEnvoi />
+            </form>
+          )}
+          {bouton("absente") && r.statut !== "venue" && (
+            <form action={presence.bind(null, slug, id, "absente")}>
+              <button type="submit" className="ec-btn">
+                <Icone icone={UserX} />
+                Absent
+              </button>
+              <AttenteEnvoi />
+            </form>
+          )}
+          {bouton("venue") && (
+            <form action={presence.bind(null, slug, id, "venue")}>
+              <button type="submit" className="ec-btn ec-btn--primary">
+                <Icone icone={UserCheck} />
+                Cocher l&apos;arrivée
+              </button>
+              <AttenteEnvoi />
+            </form>
+          )}
+          {r.statut === "venue" && (
+            <form action={presence.bind(null, slug, id, "absente")}>
+              <button type="submit" className="ec-btn">
+                Marquer absent
+              </button>
+              <AttenteEnvoi />
+            </form>
+          )}
+        </div>
+      </div>
+      <ErreurReservation erreur={q.erreur} />
+
+      {demande && r.devis !== "envoye" && (
+        <div className={`banner ${demande.depasse ? "banner--warn" : "banner--attention"}`}>
+          <Icone icone={Hourglass} />
+          <span className="t">
+            <b>
+              {demande.depasse
+                ? `Délai dépassé depuis ${demande.heures} h : les places restent tenues`
+                : `À ${r.devis ? "chiffrer" : "valider"} : les places sont tenues encore ${demande.heures} h`}
+            </b>
+            Rien n&apos;est annulé sans que tu le décides.
+          </span>
+        </div>
+      )}
+      {r.devis === "envoye" && (
+        <div className="banner banner--info">
+          <Icone icone={Send} />
+          <span className="t">
+            <b>
+              Prix proposé : {formaterChf(r.prixDevisCentimes!)} par personne, {formaterChf(r.montantCentimes!)} en tout
+            </b>
+            En attente de la réponse du visiteur. Les places restent tenues.
+          </span>
+        </div>
+      )}
+
+      <div className="detail">
+        <div className="stack">
+          {bouton("chiffrer") && (
+            <section className="ec-card ec-card--attention">
+              <h2 className="ec-card-title">{r.devis === "envoye" ? "Changer le prix" : "Chiffrer la demande"}</h2>
+              <form action={chiffrer.bind(null, slug, id)} className="form">
+                <label className="ec-field">
+                  <span className="ec-label">Prix par personne, en CHF</span>
+                  <input className="ec-input" name="prix" inputMode="decimal" required defaultValue={r.prixDevisCentimes ? r.prixDevisCentimes / 100 : ""} />
+                  <span className="ec-help">
+                    Pour {r.adultes + r.enfants} personnes. {r.remarques}
+                  </span>
+                </label>
+                <div className="sh-foot" style={{ marginTop: 0 }}>
+                  <button type="submit" className="ec-btn ec-btn--primary">
+                    <Icone icone={Send} />
+                    Envoyer le prix au visiteur
+                  </button>
+                  <AttenteEnvoi />
+                </div>
+              </form>
+            </section>
+          )}
+          <section className="ec-card">
+            <h2 className="ec-card-title">La réservation</h2>
+            <dl className="ec-kv">
+              <dt>Offre</dt>
+              <dd>
+                <Lien className="lnk" href={`/cave/${slug}/offres/${r.offreId}`}>
+                  {r.titreOffre}
+                </Lien>
+              </dd>
+              <dt>Quand</dt>
+              <dd>
+                {libelleJour(r.date)}, {r.heure}
+                {r.offre.dureeMinutes ? ` (${libelleDuree(r.offre.dureeMinutes)})` : ""}
+              </dd>
+              <dt>Personnes</dt>
+              <dd>
+                {r.adultes} {r.adultes > 1 ? "adultes" : "adulte"}
+                {r.enfants > 0 && `, ${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"}`}
+                {r.forcee && <span className="quiet"> · saisie forcée</span>}
+              </dd>
+              <dt>Langue</dt>
+              <dd>{LIBELLES_LANGUE[r.langue]}</dd>
+              {options.length > 0 && (
+                <>
+                  <dt>Options</dt>
+                  <dd>{options.map((o) => `${o.quantite} × ${o.nom} (${formaterChf(o.prixCentimes * o.quantite)})`).join(", ")}</dd>
+                </>
+              )}
+              <dt>Remarques</dt>
+              <dd>{r.remarques || <span className="muted">Aucune</span>}</dd>
+              <dt>Canal</dt>
+              <dd>{LIBELLES_CANAL[r.canal]}</dd>
+              {r.motifAnnulation && (
+                <>
+                  <dt>Motif d&apos;annulation</dt>
+                  <dd>{r.motifAnnulation}</dd>
+                </>
+              )}
+              <dt>Montant</dt>
+              <dd className="num">
+                <Montant centimes={r.montantCentimes} />
+              </dd>
+              <dt>Lieu</dt>
+              <dd>{r.offre.lieu}</dd>
+            </dl>
+          </section>
+          <section className="ec-card">
+            <h2 className="ec-card-title">Historique</h2>
+            <ol className="timeline">
+              {r.historique.map((h, i) => (
+                <li key={i}>
+                  <div>
+                    <b>{h.libelle}</b>
+                    <span>
+                      {fmtHeure.format(h.le)} · {h.par === "visiteur" ? "Le visiteur" : h.par === "assistant" ? "L'assistant" : "La cave"}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+        <aside className="stack">
+          <section className="ec-card">
+            <h2 className="ec-card-title">Visiteur</h2>
+            <dl className="ec-kv">
+              <dt>Nom</dt>
+              <dd>
+                <Lien className="lnk" href={`/cave/${slug}/visiteurs/${v.id}`}>
+                  {v.nom}
+                </Lien>
+              </dd>
+              {v.email && (
+                <>
+                  <dt>E-mail</dt>
+                  <dd>{v.email}</dd>
+                </>
+              )}
+              {v.telephone && (
+                <>
+                  <dt>Téléphone</dt>
+                  <dd className="num">
+                    <a className="lnk" href={`tel:${v.telephone}`}>
+                      {v.telephone}
+                    </a>
+                  </dd>
+                </>
+              )}
+              <dt>Réservations</dt>
+              <dd className="num">{r.nbReservationsVisiteur}</dd>
+            </dl>
+          </section>
+          <section className="ec-card">
+            <h2 className="ec-card-title">Messages au visiteur</h2>
+            {!prevenu ? (
+              <p className="muted">Pas d&apos;e-mail ni de téléphone : aucun message ne peut partir.</p>
+            ) : r.messages.length ? (
+              <div>
+                {r.messages.map((m, i) => (
+                  <div key={i} className="line">
+                    <span className="t">
+                      <b>{LIBELLES_MESSAGE[m.type]}</b>
+                      <span>
+                        {m.envoyeLe ? `Envoyé le ${fmtHeure.format(m.envoyeLe)}` : `Prêt à partir, en ${LIBELLES_LANGUE[r.langue].toLowerCase()}`}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+                <p className="quiet" style={{ marginTop: 12 }}>
+                  L&apos;envoi des e-mails arrive avec les notifications : d&apos;ici là, rien ne part.
+                </p>
+              </div>
+            ) : (
+              <p className="muted">Aucun message pour l&apos;instant.</p>
+            )}
+          </section>
+        </aside>
+      </div>
+      {message && <Toast key={String(q.fait)} texte={message} />}
+    </>
+  );
+}

@@ -8,6 +8,7 @@
 @import "../styles/composants.css";
 @import "../styles/application.css";
 @import "../styles/calendrier.css";
+@import "../styles/reservations.css";
 
 /* Les polices viennent de next/font (layout.tsx). */
 :root {

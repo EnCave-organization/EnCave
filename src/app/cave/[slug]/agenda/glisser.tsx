@@ -11,13 +11,19 @@ import { createPortal } from "react-dom";
 import { Loader } from "@/composants/loader";
 import { libellePlage } from "@/domaine/calendrier/format";
 import { deplacerDate, nouvelleFermeture } from "../calendrier-actions";
+import { deplacer } from "../reservations/actions";
+import { AttenteEnvoi } from "@/composants/attente";
 
 /** Durée d'un appui long au doigt avant de pouvoir glisser (convention des téléphones). */
 const APPUI_LONG_MS = 450;
 /** Au-delà de ce déplacement, le doigt fait défiler la page : ce n'est pas un appui long. */
 const TOLERANCE_PX = 8;
+/** Pendant un glisser, la bande près du bord qui fait défiler, et la vitesse (environ 600 px par seconde). */
+const BORD_PX = 56;
+const PAS_DEFILE_PX = 12;
+const CADENCE_DEFILE_MS = 20;
 
-type Suivi = {
+export type Suivi = {
   /** Appelé au début du geste, sur l'élément touché ; rend `false` si ce geste ne concerne pas l'élément. */
   commencer: (cible: HTMLElement) => boolean;
   /** Appelé pendant le geste, avec l'élément sous le pointeur. */
@@ -28,7 +34,7 @@ type Suivi = {
 };
 
 /** Le geste « appuyer et glisser », à la souris et au doigt. */
-function useGlisser(
+export function useGlisser(
   conteneur: React.RefObject<HTMLDivElement | null>,
   /** Ce qu'on peut saisir pour commencer le geste. */
   depuis: string,
@@ -46,13 +52,37 @@ function useGlisser(
     let origine = { x: 0, y: 0 };
     let ignorerClic = false;
 
+    // Près du haut ou du bas de l'écran, la page défile seule : on peut glisser vers un créneau hors de vue.
+    const zone = el.closest<HTMLElement>(".main");
+    let dernier = { x: 0, y: 0 };
+    let defile: ReturnType<typeof setInterval> | undefined;
+    const arreterDefile = () => {
+      clearInterval(defile);
+      defile = undefined;
+    };
+    const defiler = (y: number) => {
+      if (!zone) return;
+      const r = zone.getBoundingClientRect();
+      const pas = y < r.top + BORD_PX ? -PAS_DEFILE_PX : y > r.bottom - BORD_PX ? PAS_DEFILE_PX : 0;
+      if (!pas) return arreterDefile();
+      if (defile) return;
+      defile = setInterval(() => {
+        if (!actif) return arreterDefile();
+        zone.scrollBy({ top: y < r.top + BORD_PX ? -PAS_DEFILE_PX : PAS_DEFILE_PX, behavior: "instant" });
+        survoler(dernier.x, dernier.y);
+      }, CADENCE_DEFILE_MS);
+    };
+
     const sous = (x: number, y: number) => document.elementFromPoint(x, y)?.closest(selecteur) ?? null;
     const survoler = (x: number, y: number) => {
+      dernier = { x, y };
+      if (actif) defiler(y);
       const s = sous(x, y);
       if (s && s !== depart) bouge = true;
       suivi.current.survoler(s);
     };
     const finir = (auDoigt: boolean) => {
+      arreterDefile();
       if (!actif) return;
       actif = false;
       ignorerClic = bouge || auDoigt;
@@ -130,6 +160,7 @@ function useGlisser(
     window.addEventListener("keydown", echap);
     return () => {
       clearTimeout(minuterie);
+      arreterDefile();
       el.removeEventListener("mousedown", souris);
       window.removeEventListener("mousemove", sourisBouge);
       window.removeEventListener("mouseup", sourisFin);
@@ -144,7 +175,7 @@ function useGlisser(
   }, [conteneur, depuis, selecteur, suivi]);
 }
 
-function marquer(el: HTMLElement | null, selecteur: string, attribut: string, garder: (x: HTMLElement) => boolean) {
+export function marquer(el: HTMLElement | null, selecteur: string, attribut: string, garder: (x: HTMLElement) => boolean) {
   el?.querySelectorAll<HTMLElement>(selecteur).forEach((x) => x.toggleAttribute(attribut, garder(x)));
 }
 
@@ -219,12 +250,19 @@ export function GlisserPlage({ slug, retour, aujourdhui, children }: { slug: str
   );
 }
 
-/** Semaine : glisser un créneau d'événement vers un autre jour. */
+/** Semaine : glisser un créneau d'événement vers un autre jour. S'il a des réservations, on confirme : leurs visiteurs seront prévenus. */
 export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: string; retour: string; aujourdhui: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [envoi, demarrer] = useTransition();
+  const [aConfirmer, setAConfirmer] = useState<{ offre: string; dateId: string; vers: string; prises: number } | null>(null);
   const tuile = useRef<HTMLElement | null>(null);
   const cible = useRef<string | null>(null);
+  const envoyer = (offre: string, dateId: string, vers: string) => {
+    const fd = new FormData();
+    fd.set("retour", retour);
+    fd.set("date", vers);
+    demarrer(() => deplacerDate(slug, offre, dateId, fd));
+  };
   const suivi = useRef<Suivi>({
     commencer: (t) => {
       tuile.current = t;
@@ -244,10 +282,9 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
       tuile.current = null;
       cible.current = null;
       if (!t || !vers || vers === t.dataset.date) return;
-      const fd = new FormData();
-      fd.set("retour", retour);
-      fd.set("date", vers);
-      demarrer(() => deplacerDate(slug, t.dataset.offre!, t.dataset.deplacer!, fd));
+      const prises = Number(t.dataset.prises ?? "0");
+      if (prises > 0) setAConfirmer({ offre: t.dataset.offre!, dateId: t.dataset.deplacer!, vers, prises });
+      else envoyer(t.dataset.offre!, t.dataset.deplacer!, vers);
     },
     annuler: () => {
       tuile.current?.removeAttribute("data-glisse");
@@ -258,6 +295,35 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
   return (
     <div ref={ref} className="glisser">
       {children}
+      {aConfirmer && (
+        <div className="feuille" role="dialog" aria-label="Déplacer l'événement">
+          <div className="ec-card form">
+            <div>
+              <h2 className="ec-card-title">Déplacer l&apos;événement ?</h2>
+              <p className="muted">
+                Vers le {libellePlage(aConfirmer.vers, aConfirmer.vers).toLowerCase()}. {aConfirmer.prises} {aConfirmer.prises > 1 ? "personnes ont" : "personne a"} réservé :
+                leurs réservations suivent, et chaque visiteur reçoit un message.
+              </p>
+            </div>
+            <div className="sh-foot">
+              <button type="button" className="ec-btn" onClick={() => setAConfirmer(null)}>
+                Annuler
+              </button>
+              <button
+                type="button"
+                className="ec-btn ec-btn--primary"
+                onClick={() => {
+                  const c = aConfirmer;
+                  setAConfirmer(null);
+                  envoyer(c.offre, c.dateId, c.vers);
+                }}
+              >
+                Déplacer et prévenir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {envoi &&
         createPortal(
           <span className="attente-page">
@@ -265,6 +331,82 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
           </span>,
           document.body,
         )}
+    </div>
+  );
+}
+
+/**
+ * E3 et D-062 — Glisser une réservation vers un autre créneau du jour (vue jour) ou vers un autre jour du mois,
+ * à la même heure (jour agrandi). La cave confirme : le visiteur est prévenu.
+ */
+export function GlisserReservations({ slug, retour, aujourdhui, children }: { slug: string; retour: string; aujourdhui: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [choix, setChoix] = useState<{ id: string; nom: string; date: string; heure: string } | null>(null);
+  const resa = useRef<HTMLElement | null>(null);
+  const cible = useRef<{ date: string; heure: string; el: HTMLElement } | null>(null);
+  const effacer = () => marquer(ref.current, "[data-c-heure], .ag-cell[data-date]", "data-cible", () => false);
+  const suivi = useRef<Suivi>({
+    commencer: (r) => {
+      resa.current = r;
+      r.setAttribute("data-glisse", "");
+      return true;
+    },
+    survoler: (sous) => {
+      const r = resa.current;
+      const el = sous as HTMLElement | null;
+      cible.current = null;
+      if (r && el?.dataset.cHeure) {
+        // Un autre créneau de la même offre.
+        if (el.dataset.cOffre === r.dataset.rOffre && el.dataset.cDate! >= aujourdhui) cible.current = { date: el.dataset.cDate!, heure: el.dataset.cHeure, el };
+      } else if (r && el?.dataset.date && el.dataset.date >= aujourdhui) {
+        // Un autre jour du mois, à la même heure.
+        cible.current = { date: el.dataset.date, heure: r.dataset.rHeure!, el };
+      }
+      marquer(ref.current, "[data-c-heure], .ag-cell[data-date]", "data-cible", (x) => x === cible.current?.el);
+    },
+    finir: () => {
+      const r = resa.current;
+      const c = cible.current;
+      r?.removeAttribute("data-glisse");
+      effacer();
+      resa.current = null;
+      cible.current = null;
+      if (!r || !c || (c.date === r.dataset.rDate && c.heure === r.dataset.rHeure)) return;
+      setChoix({ id: r.dataset.reservation!, nom: r.dataset.rNom ?? "", date: c.date, heure: c.heure });
+    },
+    annuler: () => {
+      resa.current?.removeAttribute("data-glisse");
+      effacer();
+    },
+  });
+  useGlisser(ref, "[data-reservation]", "[data-c-heure], .ag-cell[data-date]", suivi);
+  return (
+    <div ref={ref} className="glisser">
+      {children}
+      {choix && (
+        <div className="feuille" role="dialog" aria-label="Déplacer la réservation">
+          <form action={deplacer.bind(null, slug, choix.id)} className="ec-card form">
+            <input type="hidden" name="retour" value={retour} />
+            <input type="hidden" name="date" value={choix.date} />
+            <input type="hidden" name="heure" value={choix.heure} />
+            <div>
+              <h2 className="ec-card-title">Déplacer la réservation ?</h2>
+              <p className="muted">
+                {choix.nom} : {libellePlage(choix.date, choix.date).toLowerCase()}, {choix.heure}. Le visiteur reçoit un message avec la nouvelle heure.
+              </p>
+            </div>
+            <div className="sh-foot">
+              <button type="button" className="ec-btn" onClick={() => setChoix(null)}>
+                Annuler
+              </button>
+              <button type="submit" className="ec-btn ec-btn--primary">
+                Déplacer et prévenir
+              </button>
+              <AttenteEnvoi />
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

@@ -87,6 +87,8 @@ export type Creneau = {
   etat: EtatCreneau;
   /** Motif de la fermeture ou du blocage. */
   motif?: string;
+  /** Créneau qui n'existe que par ses réservations (horaire retiré, offre sur demande) : visible dans l'agenda, jamais proposé en ligne. */
+  horsGrille?: boolean;
 };
 
 const HEURE_MS = 3_600_000;
@@ -120,8 +122,46 @@ export function chevauche(debutA: Date, dureeA: number, debutB: Date, dureeB: nu
   return a < b + dureeB * MINUTE_MS && b < a + dureeA * MINUTE_MS;
 }
 
+/**
+ * Les places prises, rangées par créneau une seule fois par liste de réservations :
+ * la liste des offres calcule des milliers de créneaux (horizon de la cave), sans reparcourir la liste à chaque fois.
+ */
+type Index = { parCreneau: Map<string, number>; parJour: Map<string, ReservationPlaces[]> };
+const indexReservations = new WeakMap<ReservationPlaces[], Index>();
+const cleCreneau = (offreId: string, date: DateLocale, heure: HeureLocale) => `${offreId}|${date}|${heure}`;
+const cleJour = (offreId: string, date: DateLocale) => `${offreId}|${date}`;
+
+function index(r: ReservationPlaces[]): Index {
+  let m = indexReservations.get(r);
+  if (!m) {
+    m = { parCreneau: new Map(), parJour: new Map() };
+    for (const x of r) {
+      const k = cleCreneau(x.offreId, x.date, x.heure);
+      m.parCreneau.set(k, (m.parCreneau.get(k) ?? 0) + x.personnes);
+      const j = cleJour(x.offreId, x.date);
+      const l = m.parJour.get(j);
+      if (l) l.push(x);
+      else m.parJour.set(j, [x]);
+    }
+    indexReservations.set(r, m);
+  }
+  return m;
+}
+
 function placesPrises(offreId: string, date: DateLocale, heure: HeureLocale, r: ReservationPlaces[]): number {
-  return r.filter((x) => x.offreId === offreId && x.date === date && x.heure === heure).reduce((n, x) => n + x.personnes, 0);
+  return r.length ? (index(r).parCreneau.get(cleCreneau(offreId, date, heure)) ?? 0) : 0;
+}
+
+/** Les réservations d'une offre un jour donné. */
+function reservationsDuJour(offreId: string, date: DateLocale, r: ReservationPlaces[]): ReservationPlaces[] {
+  return r.length ? (index(r).parJour.get(cleJour(offreId, date)) ?? []) : [];
+}
+
+/** Les heures où l'offre a des réservations ce jour-là, même sans horaire (E3). */
+function heuresReservees(offreId: string, date: DateLocale, r: ReservationPlaces[]): HeureLocale[] {
+  return reservationsDuJour(offreId, date, r)
+    .filter((x) => x.personnes > 0)
+    .map((x) => x.heure);
 }
 
 /** Les offres incompatibles avec celle-ci (la paire vaut dans les deux sens). */
@@ -129,11 +169,13 @@ export function incompatiblesDe(offreId: string, paires: [string, string][]): st
   return paires.flatMap(([a, b]) => (a === offreId ? [b] : b === offreId ? [a] : []));
 }
 
-function estOccupee(offre: OffreCalendrier, debut: Date, offres: OffreCalendrier[], d: Disponibilites, ctx: Contexte): boolean {
+function estOccupee(offre: OffreCalendrier, date: DateLocale, debut: Date, offres: OffreCalendrier[], d: Disponibilites, ctx: Contexte): boolean {
   const autres = incompatiblesDe(offre.id, d.incompatibles);
-  if (!autres.length) return false;
-  return d.reservations.some((r) => {
-    if (!autres.includes(r.offreId) || r.personnes <= 0) return false;
+  if (!autres.length || !d.reservations.length) return false;
+  // Une offre de la veille peut déborder sur ce jour (soirée) : on regarde la veille et le jour même.
+  const candidates = autres.flatMap((id) => [...reservationsDuJour(id, ajouterJours(date, -1), d.reservations), ...reservationsDuJour(id, date, d.reservations)]);
+  return candidates.some((r) => {
+    if (r.personnes <= 0) return false;
     const autre = offres.find((o) => o.id === r.offreId);
     const debutAutre = instantDepuis(r.date, r.heure);
     if (!autre || !debutAutre) return false;
@@ -150,7 +192,10 @@ export function creneauxDuJour(
   ctx: Contexte,
 ): Creneau[] {
   const fermeture = fermetureDu(date, d.fermetures);
-  return heuresDuJour(offre, date, d).map((heure) => {
+  const grille = heuresDuJour(offre, date, d);
+  const enPlus = heuresReservees(offre.id, date, d.reservations).filter((h) => !grille.includes(h) && instantDepuis(date, h));
+  const heures = enPlus.length ? [...new Set([...grille, ...enPlus])].sort() : grille;
+  return heures.map((heure) => {
     const debut = instantDepuis(date, heure)!;
     const capacite = offre.personnesMax;
     const prises = placesPrises(offre.id, date, heure, d.reservations);
@@ -161,9 +206,11 @@ export function creneauxDuJour(
     else if (blocage) [etat, motif] = ["bloque", blocage.motif];
     else if (debut <= ctx.maintenant) etat = "passe";
     else if (prises >= capacite) etat = "complet";
-    else if (estOccupee(offre, debut, offres, d, ctx)) etat = "occupe";
+    else if (estOccupee(offre, date, debut, offres, d, ctx)) etat = "occupe";
     else if (debut.getTime() - ctx.maintenant.getTime() < offre.delaiMinHeures * HEURE_MS) etat = "trop_proche";
-    return { offreId: offre.id, date, heure, debut, capacite, prises, restantes: Math.max(0, capacite - prises), etat, motif };
+    const c: Creneau = { offreId: offre.id, date, heure, debut, capacite, prises, restantes: Math.max(0, capacite - prises), etat, motif };
+    if (!grille.includes(heure)) c.horsGrille = true;
+    return c;
   });
 }
 
@@ -182,9 +229,9 @@ export function creneauxSurPlage(
   return out.sort((a, b) => a.debut.getTime() - b.debut.getTime());
 }
 
-/** Un créneau « à venir » existe pour le visiteur : ni passé, ni fermé, ni bloqué. */
+/** Un créneau « à venir » existe pour le visiteur : ni passé, ni fermé, ni bloqué, et dans la grille de l'offre. */
 export function estAVenir(c: Creneau): boolean {
-  return c.etat !== "passe" && c.etat !== "ferme" && c.etat !== "bloque";
+  return c.etat !== "passe" && c.etat !== "ferme" && c.etat !== "bloque" && !c.horsGrille;
 }
 
 /** Les créneaux à venir d'une offre, d'aujourd'hui jusqu'à l'horizon de la cave (en jours, bornes incluses). */
@@ -223,6 +270,7 @@ export const MESSAGES_CALENDRIER = {
   mode: "Choisis comment l'offre se réserve.",
   fermetureInconnue: "Cette fermeture n'existe plus.",
   dejaCetteDate: "Cette offre a déjà un créneau ce jour-là à la même heure.",
+  dateReservee: "Des visiteurs ont réservé cette date : déplace-la ou annule leurs réservations d'abord.",
 } as const;
 export type CleMessageCalendrier = keyof typeof MESSAGES_CALENDRIER;
 

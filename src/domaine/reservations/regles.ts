@@ -1,0 +1,205 @@
+/**
+ * Règles des réservations (E3), sans base ni écran.
+ * Plan : docs/produit/plans/e3-reservations.md.
+ */
+import type { Creneau, EtatCreneau } from "@/domaine/calendrier/regles";
+import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
+import { formaterChf } from "@/domaine/offres/format";
+import { CANAUX, type EtatDevis, type StatutReservation } from "./choix";
+
+export * from "./choix";
+
+/** Une option choisie, copiée au moment de la réservation (le prix de l'offre peut changer ensuite). */
+export type OptionReservee = { nom: string; prixCentimes: number; quantite: number };
+
+export const MESSAGES_RESERVATION = {
+  nom: "Indique au moins le nom du visiteur.",
+  adultes: "Il faut au moins un adulte.",
+  enfants: "Le nombre d'enfants ne peut pas être négatif.",
+  langue: "Choisis la langue du visiteur.",
+  canal: "Choisis par où la réservation est venue.",
+  offre: "Cette offre ne se réserve pas : publie-la d'abord.",
+  heure: "Cette offre n'a pas de créneau à cette heure.",
+  date: "Indique une date et une heure valides.",
+  passe: "Ce créneau est déjà passé.",
+  bloque: "Ce créneau est bloqué.",
+  ferme: "La cave est fermée ce jour-là.",
+  occupe: "Une offre incompatible est réservée à cette heure.",
+  motif: "Choisis un motif : il est noté dans l'historique.",
+  action: "Cette action n'est plus possible pour cette réservation.",
+  prix: "Indique un prix par personne.",
+  introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
+  places: "Il n'y a plus assez de places sur ce créneau.",
+} as const;
+export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
+
+/** Le message « il reste n places » se construit : il n'a pas de clé fixe. */
+export const placesInsuffisantes = (restantes: number, demandees: number) =>
+  `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} sur ce créneau, pas ${demandees}.`;
+
+export function personnes(r: { adultes: number; enfants: number }): number {
+  return r.adultes + r.enfants;
+}
+
+/** E3.2 — Seules les réservations annulées libèrent leurs places. */
+export const STATUTS_ANNULES: readonly StatutReservation[] = ["annulee_cave", "annulee_visiteur"];
+
+export function tientDesPlaces(statut: StatutReservation): boolean {
+  return !STATUTS_ANNULES.includes(statut);
+}
+
+export function estAnnulee(statut: StatutReservation): boolean {
+  return !tientDesPlaces(statut);
+}
+
+/** E1.3 et E3.4 — Le montant d'une réservation. `null` = à chiffrer (sur devis). */
+export function montantReservation(
+  offre: { modePrix: ModePrix; prixCentimes: number | null; prixEnfantCentimes: number | null },
+  adultes: number,
+  enfants: number,
+  options: OptionReservee[],
+  prixDevisCentimes: number | null = null,
+): number | null {
+  const extras = options.reduce((n, o) => n + o.prixCentimes * o.quantite, 0);
+  switch (offre.modePrix) {
+    case "par_personne": {
+      const adulte = offre.prixCentimes ?? 0;
+      return adultes * adulte + enfants * (offre.prixEnfantCentimes ?? adulte) + extras;
+    }
+    case "forfait_groupe":
+      return (offre.prixCentimes ?? 0) + extras;
+    case "gratuit":
+      return extras;
+    case "sur_devis":
+      return prixDevisCentimes === null ? null : prixDevisCentimes * (adultes + enfants) + extras;
+  }
+}
+
+/**
+ * Peut-on mettre ces personnes sur ce créneau ? `null` = oui.
+ * La cave peut forcer (règle E3) ; un créneau passé, jamais. Le délai minimum ne vaut que pour les visiteurs.
+ */
+export function verifierPlace(c: Pick<Creneau, "etat" | "restantes">, demandees: number, forcer: boolean): string | null {
+  const refus: Partial<Record<EtatCreneau, string>> = {
+    passe: MESSAGES_RESERVATION.passe,
+    bloque: MESSAGES_RESERVATION.bloque,
+    ferme: MESSAGES_RESERVATION.ferme,
+    occupe: MESSAGES_RESERVATION.occupe,
+  };
+  if (c.etat === "passe") return refus.passe!;
+  if (forcer) return null;
+  if (refus[c.etat]) return refus[c.etat]!;
+  if (demandees > c.restantes) return placesInsuffisantes(c.restantes, demandees);
+  return null;
+}
+
+export type Action = "confirmer" | "refuser" | "chiffrer" | "accepter" | "modifier" | "annuler" | "venue" | "absente";
+
+/** E3.3 — Ce que la cave peut faire d'une réservation, dans l'ordre des boutons. */
+export function actionsPossibles(
+  r: { statut: StatutReservation; devis: EtatDevis | null; date: string },
+  aujourdhui: string,
+): Action[] {
+  switch (r.statut) {
+    case "demandee":
+      if (r.devis === "a_chiffrer") return ["chiffrer", "refuser"];
+      if (r.devis === "envoye") return ["accepter", "chiffrer", "refuser"];
+      return ["confirmer", "refuser"];
+    case "confirmee": {
+      const out: Action[] = [];
+      if (r.date >= aujourdhui) out.push("annuler", "modifier");
+      if (r.date <= aujourdhui) out.push("venue", "absente");
+      return out;
+    }
+    case "venue":
+      return ["absente"];
+    case "absente":
+      return ["venue"];
+    default:
+      return [];
+  }
+}
+
+const HEURE_MS = 3_600_000;
+
+/** Une demande tient ses places jusqu'à la réponse de la cave ; après le délai, elle est « en retard », jamais annulée seule. */
+export function etatDemande(tenueJusquAu: Date, maintenant: Date): { depasse: boolean; heures: number } {
+  const ecart = tenueJusquAu.getTime() - maintenant.getTime();
+  return { depasse: ecart < 0, heures: Math.ceil(Math.abs(ecart) / HEURE_MS) };
+}
+
+/** E3.1 — La saisie minimale. `null` = acceptée. */
+export function verifierSaisie(s: { nom: string; adultes: number; enfants: number; langue: string; canal: string }): string | null {
+  if (!s.nom.trim()) return MESSAGES_RESERVATION.nom;
+  if (!Number.isInteger(s.adultes) || s.adultes < 1) return MESSAGES_RESERVATION.adultes;
+  if (!Number.isInteger(s.enfants) || s.enfants < 0) return MESSAGES_RESERVATION.enfants;
+  if (!(LANGUES as readonly string[]).includes(s.langue)) return MESSAGES_RESERVATION.langue;
+  if (!(CANAUX as readonly string[]).includes(s.canal)) return MESSAGES_RESERVATION.canal;
+  return null;
+}
+
+/** Les caves d'EnCave sont suisses (rang 1) : un numéro qui commence par 0 est suisse. */
+export const INDICATIF_PAR_DEFAUT = "+41";
+
+/** Un seul champ « téléphone ou e-mail » à la saisie : on reconnaît lequel, et on l'écrit d'une seule façon. */
+export function normaliserContact(v: string): { email: string | null; telephone: string | null } {
+  const t = v.trim();
+  if (!t) return { email: null, telephone: null };
+  if (t.includes("@")) return { email: t.toLowerCase(), telephone: null };
+  let chiffres = t.replace(/[^\d+]/g, "");
+  if (chiffres.startsWith("00")) chiffres = `+${chiffres.slice(2)}`;
+  else if (chiffres.startsWith("0")) chiffres = `${INDICATIF_PAR_DEFAUT}${chiffres.slice(1)}`;
+  return { email: null, telephone: chiffres };
+}
+
+/** E3.9 — Les filtres de la liste, comme la maquette. */
+export const FILTRES = [
+  ["traiter", "À traiter"],
+  ["avenir", "À venir"],
+  ["passees", "Passées"],
+  ["annulees", "Annulées"],
+  ["toutes", "Toutes"],
+] as const;
+export type Filtre = (typeof FILTRES)[number][0];
+
+export function filtrer(f: Filtre, r: { statut: StatutReservation; debut: Date }, maintenant: Date): boolean {
+  const aVenir = r.debut > maintenant;
+  const annulee = estAnnulee(r.statut);
+  if (f === "traiter") return r.statut === "demandee";
+  if (f === "avenir") return aVenir && !annulee;
+  if (f === "passees") return !aVenir && !annulee;
+  if (f === "annulees") return annulee;
+  return true;
+}
+
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Une ligne de l'historique d'une réservation (journal). */
+export function libelleHistorique(action: string, d: Record<string, unknown>): string {
+  const forcee = d.forcee ? " (saisie forcée)" : "";
+  switch (action) {
+    case "creee":
+      return `Réservation créée${forcee}`;
+    case "demande_creee":
+      return "Demande reçue, à chiffrer";
+    case "confirmee":
+      return "Demande validée";
+    case "refusee":
+      return `Demande refusée. Motif : ${String(d.motif ?? "").toLowerCase()}`;
+    case "annulee":
+      return `Annulée. Motif : ${String(d.motif ?? "").toLowerCase()}`;
+    case "modifiee":
+    case "deplacee":
+      return `${majuscule((d.changements as string[] | undefined)?.join(", ") ?? "modifiée")}${forcee}`;
+    case "devis_envoye":
+      return `Prix envoyé : ${formaterChf(Number(d.prixCentimes))} par personne`;
+    case "devis_accepte":
+      return "Prix accepté, réservation confirmée";
+    case "venue":
+      return "Arrivée cochée";
+    case "absente":
+      return "Marquée absente";
+    default:
+      return majuscule(action.replaceAll("_", " "));
+  }
+}

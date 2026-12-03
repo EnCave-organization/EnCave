@@ -1,0 +1,150 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Parcours E3 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
+const CAVE = "/cave/trois-murets";
+
+test.describe.configure({ mode: "serial" });
+
+async function sansDefilementHorizontal(page: Page) {
+  const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(largeur).toBeLessThanOrEqual(390);
+}
+
+/** Une offre publiée, de 11:00 et 16:00 tous les jours, 12 places. */
+async function offreReservable(page: Page, titre: string): Promise<string> {
+  await page.goto(`${CAVE}/offres/nouvelle`);
+  await page.getByLabel("Titre", { exact: true }).fill(titre);
+  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
+  await page.getByRole("button", { name: "Publier", exact: true }).click();
+  await page.getByRole("button", { name: "Publier sans ces langues" }).click();
+  await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
+  await page.getByRole("link", { name: "Disponibilités" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Disponibilités" })).toBeVisible();
+  const id = page.url().split("/offres/")[1].split("/")[0];
+  for (const heure of ["11:00", "16:00"]) {
+    const ajout = page.getByRole("form", { name: "Ajouter une heure" });
+    for (const j of ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]) {
+      if (!(await ajout.getByRole("checkbox", { name: j }).isChecked())) await ajout.getByText(j, { exact: true }).click();
+    }
+    await ajout.getByLabel("Heure").fill(heure);
+    await ajout.getByRole("button", { name: "Ajouter cette heure" }).click();
+    await expect(page.getByRole("button", { name: `Lundi ${heure}` })).toHaveAttribute("aria-pressed", "true");
+  }
+  return id;
+}
+
+const demain = () => {
+  const d = new Date(Date.now() + 2 * 86_400_000);
+  return d.toISOString().slice(0, 10);
+};
+
+let offreId = "";
+let ficheUrl = "";
+const marque = Date.now();
+const nom = `Anna e2e ${marque}`;
+const email = `anna.${marque}@example.ch`;
+
+test("saisie en moins de 30 secondes, puis la réservation est partout", async ({ page }) => {
+  offreId = await offreReservable(page, `Réservable e2e ${Date.now()}`);
+  const jour = demain();
+  const debut = Date.now();
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${jour}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByText("11:00").click();
+  await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
+  await form.getByLabel("Nom").fill(nom);
+  await form.getByLabel("Téléphone ou e-mail").fill(email);
+  await form.getByText("DE", { exact: true }).click();
+  await sansDefilementHorizontal(page);
+  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
+  const duree = Date.now() - debut;
+  console.log(`Saisie d'une réservation : ${duree} ms`);
+  expect(duree).toBeLessThan(30_000);
+  ficheUrl = page.url().split("?")[0];
+  await expect(page.getByText("Confirmée").first()).toBeVisible();
+  await expect(page.getByText("3 adultes")).toBeVisible();
+  await expect(page.getByText("Prêt à partir, en allemand")).toBeVisible();
+  await sansDefilementHorizontal(page);
+
+  // E3.9 : retrouvée par la recherche.
+  await page.goto(`${CAVE}/reservations`);
+  await page.getByLabel("Chercher dans les réservations").fill(`anna.${marque}@`);
+  await page.getByLabel("Chercher dans les réservations").press("Enter");
+  await expect(page.getByRole("link", { name: nom })).toBeVisible();
+  await sansDefilementHorizontal(page);
+
+  // E3.2 : les places sont prises dans l'agenda.
+  await page.goto(`${CAVE}/agenda?v=jour&d=${jour}`);
+  const carte = page.locator(`[data-c-offre="${offreId}"][data-c-heure="11:00"]`);
+  await expect(carte.getByRole("link", { name: nom })).toBeVisible();
+  await expect(carte.getByText("3 / 12")).toBeVisible();
+});
+
+test("glisser la réservation vers un autre créneau : confirmation, puis déplacée", async ({ page }) => {
+  const jour = demain();
+  await page.goto(`${CAVE}/agenda?v=jour&d=${jour}`);
+  const resa = page.locator(`[data-c-heure="11:00"][data-c-offre="${offreId}"] [data-reservation]`);
+  const cible = page.locator(`[data-c-heure="16:00"][data-c-offre="${offreId}"]`);
+  await resa.scrollIntoViewIfNeeded();
+  const a = (await resa.boundingBox())!;
+  await page.mouse.move(a.x + a.width - 20, a.y + a.height / 2);
+  await page.mouse.down();
+  // Le créneau de 16:00 est plus bas : on tient près du bord, la page défile seule jusqu'à lui.
+  let b = (await cible.boundingBox())!;
+  for (let i = 0; i < 100 && (b.y < 80 || b.y + 40 > 780); i++) {
+    await page.mouse.move(a.x + 40, b.y < 80 ? 20 : 830, { steps: 2 });
+    await page.waitForTimeout(60);
+    b = (await cible.boundingBox())!;
+  }
+  await page.mouse.move(b.x + 40, b.y + 20, { steps: 10 });
+  await page.mouse.up();
+  const dialogue = page.getByRole("dialog", { name: "Déplacer la réservation" });
+  await expect(dialogue).toBeVisible();
+  await dialogue.getByRole("button", { name: "Déplacer et prévenir" }).click();
+  await expect(page.getByText("Réservation déplacée.")).toBeVisible();
+  await expect(page.locator(`[data-c-heure="16:00"][data-c-offre="${offreId}"]`).getByRole("link", { name: nom })).toBeVisible();
+  await page.goto(ficheUrl);
+  await expect(page.getByText("Réservation modifiée").first()).toBeVisible();
+});
+
+test("dépasser la capacité demande de forcer", async ({ page }) => {
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${demain()}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByText("16:00").click();
+  // 3 déjà pris sur 12 : 10 adultes dépassent.
+  for (let i = 0; i < 8; i++) await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
+  await form.getByLabel("Nom").fill(`Groupe e2e ${Date.now()}`);
+  await expect(form.getByText("Il reste 9 places sur ce créneau, pas 10.")).toBeVisible();
+  await expect(form.getByRole("button", { name: "Enregistrer et confirmer" })).toBeDisabled();
+  await form.getByLabel("Forcer la saisie").check();
+  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await expect(page.getByText("Réservation créée (saisie forcée)")).toBeVisible();
+});
+
+test("annuler avec un motif : le visiteur sera prévenu", async ({ page }) => {
+  await page.goto(ficheUrl);
+  await page.getByRole("link", { name: "Annuler" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Annuler la réservation" })).toBeVisible();
+  await page.getByText("Météo").click();
+  await page.getByRole("button", { name: "Annuler et prévenir le visiteur" }).click();
+  await expect(page.getByText("Annulée par la cave").first()).toBeVisible();
+  await expect(page.getByText("Annulée. Motif : météo")).toBeVisible();
+  await expect(page.getByText("Annulation", { exact: true })).toBeVisible();
+  await sansDefilementHorizontal(page);
+});
+
+test("fiche du visiteur et demande à chiffrer de la démo", async ({ page }) => {
+  await page.goto(`${CAVE}/visiteurs`);
+  await page.getByLabel("Chercher un visiteur").fill(email);
+  await page.getByLabel("Chercher un visiteur").press("Enter");
+  await page.getByRole("link", { name: nom }).click();
+  await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
+  await expect(page.getByText("parle allemand")).toBeVisible();
+  await sansDefilementHorizontal(page);
+
+  await page.goto(`${CAVE}/reservations?f=traiter`);
+  await page.getByRole("link", { name: "Fiduciaire Morand" }).first().click();
+  await expect(page.getByText("Chiffrer la demande")).toBeVisible();
+  await sansDefilementHorizontal(page);
+});
