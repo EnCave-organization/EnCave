@@ -112,7 +112,7 @@ Chaque service externe a son dossier `src/connecteurs/<service>/`, avec la même
 | GetYourGuide, Winalist | API partenaires, conditions à vérifier | Rang 2 |
 | Shopify, WooCommerce, Wix Stores | API publiques et webhooks de commandes | Rang 4 |
 
-Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; WhatsApp s'ajoute dès que le compte Meta est validé.
+Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; WhatsApp s'ajoute dès que le compte Meta d'EnCave est validé : l'alerte part du numéro d'EnCave vers le WhatsApp habituel de la cave, qui n'ouvre aucun compte professionnel pour ça (D-065). Le WhatsApp professionnel de la cave ne sert qu'à E6, si elle veut que l'assistant reçoive ses demandes de visiteurs.
 
 ## Données et nLPD
 
@@ -161,7 +161,7 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 ## Ce qui attend Sam
 
 1. **Vercel Pro, 20 $ par mois : accepté par Sam le 2.12.2026 (D-041).** On passe en Pro le jour où la cave pilote prend ses réservations ; rien à payer avant.
-2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API OpenRouter (sur ses crédits), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp professionnel (Meta) et Stripe.
+2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API OpenRouter (sur ses crédits), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp Business d'EnCave (Meta, un seul pour toutes les caves, D-065) et Stripe.
 
 ## Sources
 
