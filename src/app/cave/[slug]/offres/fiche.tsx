@@ -28,6 +28,8 @@ import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/
 import type { Offre } from "@/domaine/offres/regles";
 import { enregistrerFiche, type EtatFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
+import { PhotosOffre } from "./photos-offre";
+import type { PhotoOffre } from "@/domaine/offres/photos";
 
 type Props = {
   slug: string;
@@ -38,6 +40,8 @@ type Props = {
   etatInitial?: EtatFiche;
   /** L'onglet de langue ouvert en arrivant (après une proposition de l'IA, par exemple). */
   langueInitiale?: Langue;
+  /** Les photos en base ; absentes pour une offre pas encore enregistrée. */
+  photos?: PhotoOffre[];
 };
 
 const enFrancs = (centimes: number | null) => (centimes === null ? "" : String(centimes / 100));
@@ -47,7 +51,7 @@ const PARTIES = [
   ["textes", "Textes"],
   ["prix", "Prix"],
   ["deroulement", "Déroulement"],
-  ["lieu", "Lieu"],
+  ["lieu", "Lieu et photos"],
   ["reservation", "Réservation"],
 ] as const;
 
@@ -82,7 +86,7 @@ function Carte({ id, titre, children }: { id: string; titre: string; children: R
   );
 }
 
-export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE }: Props) {
+export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(enregistrerFiche.bind(null, slug, offreId), etatInitial);
   const e = etat.erreurs ?? {};
   const [langue, setLangue] = useState<Langue>(langueInitiale);
@@ -358,14 +362,18 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
           </fieldset>
         </Carte>
 
-        <Carte id="lieu" titre="Lieu">
+        <Carte id="lieu" titre="Lieu et photos">
           <Champ label="Lieu de rendez-vous" erreur={e.lieu}>
             <input className="ec-input" name="lieu" defaultValue={offre.lieu} />
           </Champ>
           <Champ label="Informations pratiques" erreur={e.infosPratiques} aide="Accès, parking, accessibilité.">
             <textarea className="ec-input" name="infosPratiques" rows={3} defaultValue={offre.infosPratiques} />
           </Champ>
-          <p className="quiet">Les photos arrivent bientôt.</p>
+          {offreId && photos ? (
+            <PhotosOffre slug={slug} offreId={offreId} photos={photos} />
+          ) : (
+            <p className="quiet">Enregistre l&apos;offre pour lui ajouter des photos.</p>
+          )}
         </Carte>
 
         <Carte id="reservation" titre="Réservation">

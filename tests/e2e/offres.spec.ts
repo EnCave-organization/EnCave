@@ -62,6 +62,17 @@ test("si l'IA ne répond pas, l'offre est enregistrée et la cave peut écrire l
   await expect(page.getByRole("textbox", { name: "Titre en anglais" })).toBeVisible();
 });
 
+// E1.6 sans stockage configuré (CI) : la photo est refusée avec une raison claire, la fiche reste en place.
+test("ajouter une photo : refus expliqué sous le champ quand le stockage manque", async ({ page }) => {
+  await page.goto(CAVE);
+  await page.getByRole("link", { name: "Dégustation des cépages autochtones" }).first().click();
+  await expect(page.getByText("Une offre avec photo est réservée plus souvent.")).toBeVisible();
+  // Un PNG de 1 × 1 pixel.
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await page.getByLabel("Ajouter une photo").setInputFiles({ name: "cave.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByRole("alert").filter({ hasText: "stockage des photos" })).toBeVisible();
+});
+
 test("dupliquer, archiver puis annuler l'archivage", async ({ page }) => {
   await page.goto(CAVE);
   const ligne = page.getByRole("listitem").filter({ hasText: "Soirée raclette et Cornalin" }).first();

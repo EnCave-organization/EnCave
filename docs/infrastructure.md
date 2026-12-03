@@ -23,6 +23,20 @@ maj: 2026-12-02
 
 **Accès de Claude** : le connecteur Vercel du compte Claude voit le projet depuis que Sam l'a reconnecté le 2.12.2026. Il ne peut pas créer de projet (refus « forbidden »), mais il lit les déploiements, les journaux et les variables (sans leurs valeurs), et peut lancer un aperçu à la demande.
 
+## Photos des offres (Vercel Blob)
+
+Store `encave-photos` créé par l'agent le 3.12.2026 avec le connecteur Vercel (D-052) :
+
+| Réglage | Choix |
+|---|---|
+| Région | Francfort (`fra1`) |
+| Accès | public : les photos des offres sont faites pour être vues par les visiteurs |
+| Projet relié | `encave`, en production, preview et développement |
+| Variable | `BLOB_READ_WRITE_TOKEN`, posée par Vercel |
+| Coût | inclus dans le plan Hobby (stockage et transferts plafonnés, pas de facture au-delà : https://vercel.com/docs/vercel-blob/usage-and-pricing) |
+
+Les fichiers sont rangés par cave et par offre (`caves/<cave>/offres/<offre>/photo-….jpg`). Le navigateur réduit chaque photo à 1 600 px avant l'envoi.
+
 ## Base de données (Neon)
 
 Installée par Sam le 2.12.2026 depuis Vercel (onglet Storage, intégration Neon), avec les réglages conseillés par l'agent (D-046) :

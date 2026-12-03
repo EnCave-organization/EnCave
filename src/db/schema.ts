@@ -115,6 +115,25 @@ export const offreOptions = pgTable(
   (t) => [index("offre_options_offre_idx").on(t.offreId)],
 );
 
+/** E1.6 — Photos d'une offre. La première (position la plus basse) est la photo principale. */
+export const offrePhotos = pgTable(
+  "offre_photos",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    offreId: uuid()
+      .notNull()
+      .references(() => offres.id, { onDelete: "cascade" }),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    /** Adresse publique du fichier (Vercel Blob). */
+    url: text().notNull(),
+    position: integer().notNull(),
+    ajouteeLe: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("offre_photos_offre_idx").on(t.offreId)],
+);
+
 /** Traçabilité (référence, section 9) : toute action est datée et attribuée. */
 export const journal = pgTable(
   "journal",

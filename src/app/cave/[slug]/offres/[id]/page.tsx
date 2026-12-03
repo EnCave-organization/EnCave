@@ -60,7 +60,7 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
           </p>
         </div>
       </div>
-      <FicheOffre key={offre.modifieeLe.toISOString()} slug={slug} offreId={offre.id} offre={offre} ageMaxEnfant={cave.ageMaxEnfant} etatInitial={etatInitial} langueInitiale={langueInitiale} />
+      <FicheOffre key={offre.modifieeLe.toISOString()} slug={slug} offreId={offre.id} offre={offre} ageMaxEnfant={cave.ageMaxEnfant} etatInitial={etatInitial} langueInitiale={langueInitiale} photos={offre.photos} />
       {message && <Toast key={fait as string} texte={message} />}
     </>
   );

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, ImageOff, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -36,9 +37,15 @@ function Ligne({ o, slug, etat }: { o: OffreEnBase; slug: string; etat: EtatOffr
   return (
     <li className="ec-row tr" style={{ "--cols": "var(--ocols)" } as React.CSSProperties}>
       <div className="c-main ec-row-main">
-        <span className="ec-thumb ec-thumb--empty" aria-hidden="true">
-          <Icone icone={ImageOff} />
-        </span>
+        {o.photos[0] ? (
+          <span className="ec-thumb" aria-hidden="true">
+            <Image src={o.photos[0].url} alt="" width={56} height={56} unoptimized />
+          </span>
+        ) : (
+          <span className="ec-thumb ec-thumb--empty" aria-hidden="true">
+            <Icone icone={ImageOff} />
+          </span>
+        )}
         <div>
           <div className="ec-row-title">
             <Link className="cover" href={`/cave/${slug}/offres/${o.id}`}>
