@@ -47,6 +47,14 @@ describe("E8 — règles du paiement", () => {
   });
 });
 
+describe("export CSV", () => {
+  it("un nom qui commence comme une formule n'est pas exécuté par Excel ; le montant négatif reste un nombre", () => {
+    const l: LigneReleve = { le: new Date("2026-12-05T10:00:00Z"), sens: "remboursement", montantCentimes: 3000, moyen: "carte", numero: 7, nom: "=HYPERLINK(\"x\")", offre: "@SUM(A1)", reference: "a\rb" };
+    const ligne = releveCsv([l]).split("\r\n")[1];
+    expect(ligne).toBe(`05.12.2026;Remboursement;-30.00;Carte;7;"'=HYPERLINK(""x"")";'@SUM(A1);"a\rb"`);
+  });
+});
+
 describe("mois du relevé", () => {
   it("passe d'une année à l'autre", () => {
     expect(moisVoisin("2026-12", 1)).toBe("2027-01");

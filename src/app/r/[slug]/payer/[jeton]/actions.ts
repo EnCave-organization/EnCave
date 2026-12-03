@@ -9,9 +9,12 @@ import { envoyerBientot } from "@/app/envois";
 import { trouverCave } from "@/db/offres";
 import { confirmerPaiement } from "@/db/paiements";
 import { SaisieReservationRefusee } from "@/db/reservations";
+import { configPaiement } from "@/connecteurs/paiement/prestataire";
 import { MOYENS_PAIEMENT, type MoyenPaiement } from "@/domaine/paiement/choix";
 
 export async function payer(slug: string, jeton: string, moyen: MoyenPaiement, fd: FormData) {
+  // Ce geste ne vaut paiement qu'en simulation. En réel, seul l'avis signé du prestataire confirmera.
+  if (configPaiement().mode !== "simulation") redirect(`/r/${slug}/payer/${jeton}`);
   const cave = await trouverCave(slug);
   if (!cave || !(MOYENS_PAIEMENT as readonly string[]).includes(moyen)) redirect(`/r/${slug}`);
   const suite = new URLSearchParams();

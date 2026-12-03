@@ -87,19 +87,28 @@ export function totauxReleve(lignes: LigneReleve[]): { encaisse: number; rembour
 }
 
 const centimesEnTexte = (c: number) => `${c < 0 ? "-" : ""}${Math.floor(Math.abs(c) / 100)}.${String(Math.abs(c) % 100).padStart(2, "0")}`;
-const champCsv = (v: string) => (/[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+const champCsv = (v: string) => (/[";\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+/** Un texte saisi (nom, offre) qui commence comme une formule est neutralisé : Excel ne l'exécute pas. */
+const texteCsv = (v: string) => champCsv(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
 
 /** E8.5 — L'export pour la comptabilité : point-virgule (Excel suisse), montants en CHF à deux décimales. */
 export function releveCsv(lignes: LigneReleve[]): string {
   const fmt = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit" });
   const entete = ["Date", "Mouvement", "Montant CHF", "Moyen", "Réservation", "Visiteur", "Offre", "Référence"];
   const corps = lignes.map((l) =>
-    [fmt.format(l.le), l.sens === "encaissement" ? "Encaissement" : "Remboursement", centimesEnTexte(l.sens === "encaissement" ? l.montantCentimes : -l.montantCentimes), l.moyen ? LIBELLES_MOYEN[l.moyen] : "", String(l.numero), l.nom, l.offre, l.reference]
-      .map(champCsv)
-      .join(";"),
+    [
+      fmt.format(l.le),
+      l.sens === "encaissement" ? "Encaissement" : "Remboursement",
+      centimesEnTexte(l.sens === "encaissement" ? l.montantCentimes : -l.montantCentimes),
+      l.moyen ? LIBELLES_MOYEN[l.moyen] : "",
+      String(l.numero),
+      texteCsv(l.nom),
+      texteCsv(l.offre),
+      texteCsv(l.reference),
+    ].join(";"),
   );
   const t = totauxReleve(lignes);
-  return [entete.join(";"), ...corps, ["", "Net", centimesEnTexte(t.net), "", "", "", "", ""].join(";")].join("\r\n") + "\r\n";
+  return [entete.map(champCsv).join(";"), ...corps, ["", "Net", centimesEnTexte(t.net), "", "", "", "", ""].join(";")].join("\r\n") + "\r\n";
 }
 
 /** « 2026-12 » : un mois valable ; ses bornes en dates locales. */
