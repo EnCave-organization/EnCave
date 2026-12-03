@@ -33,7 +33,7 @@ const PASTILLES = {
 /** E1.1 — Modifier une offre. Une offre d'une autre cave n'existe pas ici (404). */
 export default async function PageOffre({ params, searchParams }: PageProps<"/cave/[slug]/offres/[id]">) {
   const { slug, id } = await params;
-  const { fait, a, l } = await searchParams;
+  const { fait, a, l, sans } = await searchParams;
   const cave = await caveOu404(slug);
   // Une seule transaction pour l'offre et son calendrier (D-057).
   const { offres, dispo } = await chargerCalendrier(cave.id);
@@ -44,8 +44,9 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
   const [classe, libelle] = PASTILLES[etatOffreCalendrier(offre, aVenir.length)];
   const [montant, base] = libellePrix(offre);
   const message = typeof fait === "string" ? MESSAGES[fait] : undefined;
-  // Après « Publier » sur une nouvelle offre refusée : on montre pourquoi.
-  const verdict = a === "relire" ? verifierPublication(retirerLangues({ ...offre, languesPubliees: [...cave.langues] }, [])) : null;
+  // Après « Publier » refusé : on montre pourquoi, en tenant compte des langues que la cave a déjà retirées.
+  const retirees = LANGUES.filter((x) => (Array.isArray(sans) ? sans : [sans]).includes(x));
+  const verdict = a === "relire" ? verifierPublication(retirerLangues({ ...offre, languesPubliees: [...cave.langues] }, retirees)) : null;
   const langueInitiale = LANGUES.find((x) => x === l) as Langue | undefined;
   const etatInitial = verdict && !verdict.ok ? { message: verdict.raisons.join(" "), languesARelire: verdict.languesARelire } : undefined;
   return (

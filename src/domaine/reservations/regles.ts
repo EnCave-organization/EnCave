@@ -16,6 +16,7 @@ export const MESSAGES_RESERVATION = {
   nom: "Indique au moins le nom du visiteur.",
   adultes: "Il faut au moins un adulte.",
   enfants: "Le nombre d'enfants ne peut pas être négatif.",
+  trop: "Plus de 999 personnes : vérifie le nombre.",
   langue: "Choisis la langue du visiteur.",
   canal: "Choisis par où la réservation est venue.",
   offre: "Cette offre ne se réserve pas : publie-la d'abord.",
@@ -36,6 +37,20 @@ export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
 /** Le message « il reste n places » se construit : il n'a pas de clé fixe. */
 export const placesInsuffisantes = (restantes: number, demandees: number) =>
   `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} sur ce créneau, pas ${demandees}.`;
+
+/** Les états où la cave ne peut pas saisir sans forcer (le passé, jamais). */
+const FERMES_A_LA_SAISIE: EtatCreneau[] = ["bloque", "ferme", "occupe", "passe"];
+
+/**
+ * E3.1 — L'heure que la saisie retient : celle que la cave a choisie si elle existe ce jour-là ;
+ * sinon la première ouverte qui a la place pour le groupe, sinon la première pas encore passée.
+ * La saisie fige cette heure dès que la cave change le nombre de personnes : elle ne saute jamais toute seule.
+ */
+export function heureRetenue(creneaux: Pick<Creneau, "heure" | "etat" | "restantes">[], choisie: string, personnesVoulues: number): string {
+  if (creneaux.some((c) => c.heure === choisie)) return choisie;
+  const libre = creneaux.find((c) => !FERMES_A_LA_SAISIE.includes(c.etat) && c.restantes >= personnesVoulues);
+  return (libre ?? creneaux.find((c) => c.etat !== "passe"))?.heure ?? "";
+}
 
 export function personnes(r: { adultes: number; enfants: number }): number {
   return r.adultes + r.enfants;
@@ -129,10 +144,14 @@ export function etatDemande(tenueJusquAu: Date, maintenant: Date): { depasse: bo
 }
 
 /** E3.1 — La saisie minimale. `null` = acceptée. */
+/** Garde-fou contre une faute de frappe (un chiffre de trop), bien au-delà du plus grand groupe d'une cave. */
+export const PERSONNES_MAX = 999;
+
 export function verifierSaisie(s: { nom: string; adultes: number; enfants: number; langue: string; canal: string }): string | null {
   if (!s.nom.trim()) return MESSAGES_RESERVATION.nom;
   if (!Number.isInteger(s.adultes) || s.adultes < 1) return MESSAGES_RESERVATION.adultes;
   if (!Number.isInteger(s.enfants) || s.enfants < 0) return MESSAGES_RESERVATION.enfants;
+  if (s.adultes + s.enfants > PERSONNES_MAX) return MESSAGES_RESERVATION.trop;
   if (!(LANGUES as readonly string[]).includes(s.langue)) return MESSAGES_RESERVATION.langue;
   if (!(CANAUX as readonly string[]).includes(s.canal)) return MESSAGES_RESERVATION.canal;
   return null;
@@ -150,6 +169,17 @@ export function normaliserContact(v: string): { email: string | null; telephone:
   if (chiffres.startsWith("00")) chiffres = `+${chiffres.slice(2)}`;
   else if (chiffres.startsWith("0")) chiffres = `${INDICATIF_PAR_DEFAUT}${chiffres.slice(1)}`;
   return { email: null, telephone: chiffres };
+}
+
+/**
+ * E3.9 — La recherche ignore les accents et la casse : « muller » trouve Müller.
+ * Les deux chaînes vont ensemble (même longueur) : la base fait le même remplacement avec `translate`.
+ */
+export const LETTRES_ACCENTUEES = { avec: "àáâäãåçèéêëìíîïñòóôöõùúûüýÿœæ", sans: "aaaaaaceeeeiiiinooooouuuuyyoa" } as const;
+
+export function sansAccents(texte: string): string {
+  const { avec, sans } = LETTRES_ACCENTUEES;
+  return [...texte.toLowerCase()].map((c) => (avec.includes(c) ? sans[avec.indexOf(c)] : c)).join("");
 }
 
 /** E3.9 — Les filtres de la liste, comme la maquette. */

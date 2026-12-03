@@ -165,7 +165,10 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   else if (d.lien && d.type !== "annulation") boutons.push([L.gerer, d.lien], [L.agenda, `${d.lien}/agenda.ics`]);
 
   const salut = d.nom.trim() ? `${L.bonjour} ${d.nom.trim()},` : `${L.bonjour},`;
-  const signature = [L.aBientot, d.cave.signature.trim() || d.cave.nom, d.cave.telephone ? `${d.cave.nom} · ${d.cave.telephone}` : d.cave.nom];
+  // Le nom de la cave une seule fois dans la signature (campagne métier du 3.12.2026 : il apparaissait deux fois).
+  const qui = d.cave.signature.trim();
+  const tel = d.cave.telephone?.trim();
+  const signature = [L.aBientot, qui || (tel ? `${d.cave.nom} · ${tel}` : d.cave.nom), ...(qui ? [tel ? `${d.cave.nom} · ${tel}` : d.cave.nom] : [])];
 
   const texte = [
     salut,

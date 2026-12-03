@@ -1,11 +1,11 @@
-import { Ban, ChevronLeft, ChevronRight, Lock, Plus, Undo2, X } from "lucide-react";
+import { AlertTriangle, Ban, ChevronLeft, ChevronRight, Lock, Plus, Undo2, X } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import { libelleEtatCreneau, libelleJour, libelleMois, libellePlage, libelleSemaine } from "@/domaine/calendrier/format";
 import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
-import { creneauxSurPlage, fermetureDu, JOURS_SEMAINE, type Creneau } from "@/domaine/calendrier/regles";
+import { creneauxSurPlage, fermetureDu, JOURS_SEMAINE, messageFermeture, type Creneau } from "@/domaine/calendrier/regles";
 import { titreOffre } from "@/domaine/offres/regles";
 import { libelleDuree } from "@/domaine/offres/format";
 import type { OffreEnBase } from "@/db/offres";
@@ -31,7 +31,6 @@ const MESSAGES: Record<string, string> = {
   bloque: "Créneau bloqué. Personne ne peut plus le réserver.",
   "date-deplacee": "Créneau déplacé.",
   "reservation-deplacee": "Réservation déplacée. Le message au visiteur est prêt.",
-  fermeture: "Jours fermés. Aucune offre n'y est proposée.",
   debloque: "Créneau de nouveau réservable.",
 };
 
@@ -104,7 +103,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     offreDe(c.offreId).modeDisponibilite === "dates" && c.etat !== "passe" && c.etat !== "ferme"
       ? dispo.dates.find((x) => x.offreId === c.offreId && x.date === c.date && x.heure === c.heure)?.id
       : undefined;
-  const message = typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
+  const message = q.fait === "fermeture" ? messageFermeture(Number(q.rf) || 0) : typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
 
   const tuile = (c: Creneau) => {
     const o = offreDe(c.offreId);
@@ -143,10 +142,14 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
               </h3>
               <div className="ag-items">
                 {fermeture ? (
-                  <span className="ec-slot ec-slot--closed">
-                    <b>Fermé</b>
-                    {fermeture.motif}
-                  </span>
+                  <>
+                    <span className="ec-slot ec-slot--closed">
+                      <b>Fermé</b>
+                      {fermeture.motif}
+                    </span>
+                    {/* Une fermeture n'annule rien : les réservations déjà prises restent visibles. */}
+                    {liste.filter((c) => c.prises > 0).map(tuile)}
+                  </>
                 ) : liste.length ? (
                   liste.map(tuile)
                 ) : (
@@ -175,15 +178,19 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             const fermeture = fermetureDu(d, dispo.fermetures);
             const ouverts = duJour(d).filter((c) => c.etat !== "ferme" && c.etat !== "bloque");
             const personnes = ouverts.reduce((n, c) => n + c.prises, 0);
+            const attendues = fermeture ? duJour(d).reduce((n, c) => n + c.prises, 0) : 0;
             const capacite = ouverts.reduce((n, c) => n + c.capacite, 0);
             const complets = ouverts.filter((c) => c.etat === "complet").length;
             const part = capacite ? personnes / capacite : 0;
             const classes = `ag-cell${d.slice(0, 7) !== mois ? " is-out" : ""}${d === aujourdhui ? " is-today" : ""}${fermeture || !ouverts.length ? " is-closed" : ""}`;
             return (
-              <Lien key={d} className={`${classes}${d === choisi ? " is-choisi" : ""}`} href={lienMois(d)} draggable={false} data-date={d} aria-current={d === choisi ? "date" : undefined} aria-label={`${libelleJour(d)}${fermeture ? ", fermé" : `, ${ouverts.length} créneaux, ${personnes} personnes`}`}>
+              <Lien key={d} className={`${classes}${d === choisi ? " is-choisi" : ""}`} href={lienMois(d)} draggable={false} data-date={d} aria-current={d === choisi ? "date" : undefined} aria-label={`${libelleJour(d)}${fermeture ? `, fermé${attendues ? `, ${attendues} personnes réservées quand même` : ""}` : `, ${ouverts.length} créneaux, ${personnes} personnes`}`}>
                 <b className="num">{Number(d.slice(8))}</b>
                 {fermeture ? (
-                  <span className="ag-cl">Fermé</span>
+                  <>
+                    <span className="ag-cl">Fermé</span>
+                    {attendues > 0 && <span className="ag-full ag-alerte">{attendues} pers.</span>}
+                  </>
                 ) : ouverts.length ? (
                   <>
                     <span className="num ag-p">{personnes > 0 ? personnes : ""}</span>
@@ -212,6 +219,28 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   /** Le détail d'un jour : la vue jour, et le jour agrandi dans le mois. */
   function cartesDuJour(date: DateLocale, liste: Creneau[]) {
     const fermeture = fermetureDu(date, dispo.fermetures);
+    const reservees = liste.filter((c) => c.prises > 0);
+    if (fermeture && reservees.length) {
+      // Une fermeture n'annule rien : la cave voit qui vient quand même, pour le prévenir ou le déplacer.
+      const n = reservees.reduce((t, c) => t + Math.max(1, dansCreneau(c).length), 0);
+      const personnes = reservees.reduce((t, c) => t + c.prises, 0);
+      return (
+        <>
+          <div className="banner banner--warn" role="alert">
+            <Icone icone={AlertTriangle} />
+            <span className="t">
+              <b>Fermé : {fermeture.motif}, mais {personnes} {personnes > 1 ? "personnes sont réservées" : "personne est réservée"}</b>
+              {libellePlage(fermeture.du, fermeture.au)}. La fermeture n&apos;annule pas {n > 1 ? "ces réservations" : "cette réservation"} :
+              préviens {n > 1 ? "les visiteurs" : "le visiteur"}, déplace ou annule depuis la fiche.
+            </span>
+            <Lien className="lnk" href={`/cave/${slug}/agenda/fermetures`}>
+              Voir les fermetures
+            </Lien>
+          </div>
+          <div className="ag-daylist">{reservees.map(carte)}</div>
+        </>
+      );
+    }
     if (fermeture) {
       return (
         <div className="empty">
@@ -238,81 +267,81 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         </div>
       );
     }
+    return <div className="ag-daylist">{liste.map(carte)}</div>;
+  }
+
+  /** Un créneau du jour détaillé : qui vient, réserver, bloquer. */
+  function carte(c: Creneau) {
+    const o = offreDe(c.offreId);
+    const etat = libelleEtatCreneau(c);
+    const peutBloquer = c.etat !== "passe" && c.etat !== "bloque" && c.etat !== "ferme";
     return (
-      <div className="ag-daylist">
-        {liste.map((c) => {
-          const o = offreDe(c.offreId);
-          const etat = libelleEtatCreneau(c);
-          const peutBloquer = c.etat !== "passe" && c.etat !== "bloque";
-          return (
-            <section
-              key={ancre(c)}
-              id={ancre(c)}
-              className="ec-card ag-card"
-              aria-label={`${c.heure}, ${titreOffre(o)}`}
-              data-c-offre={c.offreId}
-              data-c-date={c.date}
-              data-c-heure={c.heure}
-            >
-              <h3 className="slot-h">
-                <span className="num slot-time">{c.heure}</span>
-                <span className="slot-name">
-                  {titreOffre(o)} <span className="quiet">· {libelleDuree(o.dureeMinutes)}</span>
-                </span>
-                <Jauge prises={c.prises} capacite={c.capacite} />
-                {etat && <span className={`ec-pill ${c.etat === "complet" ? "ec-pill--cancel" : "ec-pill--neutral"}`}>{etat}</span>}
-              </h3>
-              {dansCreneau(c).length ? (
-                <ul className="ag-resa" aria-label="Réservations">
-                  {dansCreneau(c).map((r) => (
-                    <li
-                      key={r.id}
-                      {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
-                    >
-                      <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
-                        {r.nom}
-                      </Lien>
-                      <span className="num quiet">{r.personnes} pers.</span>
-                      <Statut statut={r.statut} devis={r.devis} />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="slot-none">Personne pour l&apos;instant.</p>
-              )}
-              <div className="ag-card-acts">
-                {c.etat !== "passe" && c.etat !== "ferme" && (
-                  <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/nouvelle?o=${c.offreId}&d=${c.date}&h=${c.heure}`}>
-                    <Icone icone={Plus} />
-                    Réserver
-                  </Lien>
-                )}
-                {c.etat === "bloque" ? (
-                  <form action={debloquer.bind(null, slug, c.offreId, c.date, c.heure)}>
-                    <input type="hidden" name="retour" value={retour} />
-                    <button type="submit" className="ec-btn ec-btn--sm">
-                      <Icone icone={Undo2} />
-                      Débloquer
-                    </button>
-                    <AttenteEnvoi />
-                  </form>
-                ) : (
-                  peutBloquer && (
-                    <form action={bloquer.bind(null, slug, c.offreId, c.date, c.heure)}>
-                      <input type="hidden" name="retour" value={retour} />
-                      <button type="submit" className="ec-btn ec-btn--sm">
-                        <Icone icone={Ban} />
-                        Bloquer
-                      </button>
-                      <AttenteEnvoi />
-                    </form>
-                  )
-                )}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+      <section
+        key={ancre(c)}
+        id={ancre(c)}
+        className="ec-card ag-card"
+        aria-label={`${c.heure}, ${titreOffre(o)}`}
+        data-c-offre={c.offreId}
+        data-c-date={c.date}
+        data-c-heure={c.heure}
+      >
+        <h3 className="slot-h">
+          <span className="num slot-time">{c.heure}</span>
+          <span className="slot-name">
+            {titreOffre(o)} <span className="quiet">· {libelleDuree(o.dureeMinutes)}</span>
+          </span>
+          <Jauge prises={c.prises} capacite={c.capacite} />
+          {etat && <span className={`ec-pill ${c.etat === "complet" ? "ec-pill--cancel" : "ec-pill--neutral"}`}>{etat}</span>}
+        </h3>
+        {dansCreneau(c).length ? (
+          <ul className="ag-resa" aria-label="Réservations">
+            {dansCreneau(c).map((r) => (
+              <li
+                key={r.id}
+                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+              >
+                <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
+                  {r.nom}
+                </Lien>
+                <span className="num quiet">{r.personnes} pers.</span>
+                <Statut statut={r.statut} devis={r.devis} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="slot-none">Personne pour l&apos;instant.</p>
+        )}
+        <div className="ag-card-acts">
+          {c.etat !== "passe" && c.etat !== "ferme" && (
+            <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/nouvelle?o=${c.offreId}&d=${c.date}&h=${c.heure}`}>
+              <Icone icone={Plus} />
+              Réserver
+            </Lien>
+          )}
+          {c.etat === "bloque" ? (
+            <form action={debloquer.bind(null, slug, c.offreId, c.date, c.heure)}>
+              <input type="hidden" name="retour" value={retour} />
+              <button type="submit" className="ec-btn ec-btn--sm">
+                <Icone icone={Undo2} />
+                Débloquer
+              </button>
+              <AttenteEnvoi />
+            </form>
+          ) : (
+            peutBloquer && (
+              <form action={bloquer.bind(null, slug, c.offreId, c.date, c.heure)}>
+                <input type="hidden" name="retour" value={retour} />
+                {/* Le bouton dit l'heure et l'offre : on ne bloque pas le créneau du voisin par erreur. */}
+                <button type="submit" className="ec-btn ec-btn--sm" aria-label={`Bloquer ${c.heure}, ${titreOffre(o)}`}>
+                  <Icone icone={Ban} />
+                  Bloquer {c.heure}
+                </button>
+                <AttenteEnvoi />
+              </form>
+            )
+          )}
+        </div>
+      </section>
     );
   }
 

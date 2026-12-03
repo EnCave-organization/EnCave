@@ -22,7 +22,7 @@ test("créer une offre et la publier en français seulement, au clavier", async 
   await page.getByRole("link", { name: "Nouvelle offre" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Nouvelle offre" })).toBeVisible();
   // Valeurs de départ tirées des réglages de la cave (seed).
-  await expect(page.getByLabel("Lieu de rendez-vous")).toHaveValue("Au caveau, Chemin des Murets 3, 1926 Fully");
+  await expect(page.getByLabel("Lieu de rendez-vous", { exact: true })).toHaveValue("Au caveau, Chemin des Murets 3, 1926 Fully");
   await page.getByLabel("Titre", { exact: true }).fill(titre);
   await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
   await page.getByRole("button", { name: "Publier", exact: true }).click();
@@ -37,6 +37,21 @@ test("créer une offre et la publier en français seulement, au clavier", async 
   const ligne = page.getByRole("listitem").filter({ hasText: titre });
   await expect(ligne.getByText("FR", { exact: true })).toBeVisible();
   await expect(ligne.getByText("DE", { exact: true })).toHaveCount(0);
+});
+
+test("« Publier » sur une offre déjà enregistrée dit quelle langue reste à relire", async ({ page }) => {
+  const titre = `Brouillon e2e ${Date.now()}`;
+  await page.goto(`${CAVE}/nouvelle`);
+  await page.getByLabel("Titre", { exact: true }).fill(titre);
+  await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
+  await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
+  await expect(page.getByText("Offre enregistrée.")).toBeVisible();
+  // Campagne métier du 3.12.2026 : ici, « Publier » ne répondait rien.
+  await page.getByRole("button", { name: "Publier", exact: true }).click();
+  await expect(page.getByText(/Des langues restent à relire/)).toBeVisible();
+  await expect(page.getByText(/Rien n'est publié|n'est\s+pas encore relu/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Publier sans ces langues" }).click();
+  await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
 });
 
 test("une erreur de saisie s'affiche sous le champ, sans perdre ce qui est écrit", async ({ page }) => {

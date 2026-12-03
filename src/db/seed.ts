@@ -43,6 +43,12 @@ const PRATIQUE =
   "Parking gratuit devant le caveau (6 places). À 12 minutes à pied de la gare de Charrat-Fully. Le caveau est de plain-pied.";
 
 type Textes = Partial<Record<Langue, [string, string, "relu" | "a_relire"]>>;
+
+/** Le lieu de rendez-vous traduit (E4.1) : le visiteur allemand ou anglais ne lit pas de français. */
+const LIEUX_TRADUITS: Record<string, Partial<Record<Langue, string>>> = {
+  [CAVE.adresse]: { de: "Im Weinkeller, Chemin des Murets 3, 1926 Fully", en: "In the cellar, Chemin des Murets 3, 1926 Fully" },
+  "Gare de Charrat-Fully, devant le kiosque": { de: "Bahnhof Charrat-Fully, vor dem Kiosk", en: "Charrat-Fully station, in front of the kiosk" },
+};
 type Exemple = Partial<Offre> & { t: Textes };
 
 const EXEMPLES: Exemple[] = [
@@ -272,6 +278,7 @@ export async function semer(b: Base, { reset = false } = {}) {
           .returning({ id: offres.id });
         const textes = Object.entries(t).map(([langue, [titre, description, etat]]) => ({
           offreId, caveId: id, langue: langue as Langue, titre, description, etat,
+          lieu: LIEUX_TRADUITS[o.lieu]?.[langue as Langue] ?? "",
         }));
         await tx.insert(offreTextes).values(textes);
         if (options.length) {

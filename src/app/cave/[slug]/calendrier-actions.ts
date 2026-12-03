@@ -40,14 +40,16 @@ function retourSur(slug: string, fd: FormData): string {
 function avecParams(chemin: string, params: Record<string, string | undefined>): string {
   const [base, requete = ""] = chemin.split("?");
   const q = new URLSearchParams(requete);
-  for (const k of ["fait", "erreur", "avant", "co", "cd", "ch"]) q.delete(k);
+  for (const k of ["fait", "erreur", "avant", "co", "cd", "ch", "rf"]) q.delete(k);
   for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
   const s = q.toString();
   return s ? `${base}?${s}` : base;
 }
 
 /** Exécute l'écriture ; une saisie refusée revient à l'écran avec la clé du message. */
-async function faire(slug: string, fd: FormData, ecrire: () => Promise<unknown>, fait: string, extra: Record<string, string | undefined> = {}) {
+type Extra = Record<string, string | undefined>;
+
+async function faire(slug: string, fd: FormData, ecrire: () => Promise<unknown>, fait: string, extra: Extra | (() => Extra) = {}) {
   const retour = retourSur(slug, fd);
   const avant = String(fd.get("avant") ?? "") || undefined;
   try {
@@ -57,7 +59,7 @@ async function faire(slug: string, fd: FormData, ecrire: () => Promise<unknown>,
     throw e;
   }
   revalidatePath(`/cave/${slug}`, "layout");
-  redirect(avecParams(retour, { fait, avant, ...extra }));
+  redirect(avecParams(retour, { fait, avant, ...(typeof extra === "function" ? extra() : extra) }));
 }
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "").trim();
@@ -105,7 +107,12 @@ export async function enregistrerIncompatibles(slug: string, offreId: string, fd
 
 export async function nouvelleFermeture(slug: string, fd: FormData) {
   const c = await cave(slug);
-  await faire(slug, fd, () => ajouterFermeture(c.id, { du: texte(fd, "du"), au: texte(fd, "au"), motif: texte(fd, "motif") }), "fermeture");
+  // Les réservations déjà prises ces jours-là ne sont pas annulées : leur nombre revient avec le message (`rf`).
+  let touchees = 0;
+  const ecrire = async () => {
+    touchees = (await ajouterFermeture(c.id, { du: texte(fd, "du"), au: texte(fd, "au"), motif: texte(fd, "motif") })).reservations;
+  };
+  await faire(slug, fd, ecrire, "fermeture", () => ({ rf: touchees ? String(touchees) : undefined }));
 }
 
 export async function supprimerFermeture(slug: string, fermetureId: string, fd: FormData) {

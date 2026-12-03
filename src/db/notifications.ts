@@ -8,6 +8,7 @@
 import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import type { Cave } from "./offres";
+import { lieuDans } from "@/domaine/offres/regles";
 import { caves, messagesCave, messagesVisiteur, modelesMessages, offreTextes, offres, reservations, visiteurs } from "./schema";
 import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
@@ -217,6 +218,12 @@ async function titresParLangue(tx: Transaction, offreIds: string[]) {
   return (offreId: string, langue: Langue) => t.find((x) => x.offreId === offreId && x.langue === langue && (x.etat === "relu" || langue === LANGUE_DE_SAISIE))?.titre ?? null;
 }
 
+/** E4.1 — Le lieu dit au visiteur dans sa langue (traduction relue, sinon le lieu de l'offre). Lu une fois par envoi. */
+async function lieuxParLangue(tx: Transaction, cave: Pick<Cave, "adresse">, os: { id: string; lieu: string }[]) {
+  const t = os.length ? await tx.select().from(offreTextes).where(inArray(offreTextes.offreId, os.map((o) => o.id))) : [];
+  return (o: { id: string; lieu: string }, langue: Langue) => lieuDans({ lieu: o.lieu, textes: t.filter((x) => x.offreId === o.id) }, langue, cave.adresse);
+}
+
 async function modelesDeLaCave(tx: Transaction) {
   const m = await tx.select().from(modelesMessages);
   return (type: TypeMessage, langue: Langue): Modele => m.find((x) => x.type === type && x.langue === langue) ?? MODELES_DEPART[type][langue];
@@ -231,6 +238,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
     .where(inArray(reservations.id, [...new Set(mv.map((m) => m.reservationId))]));
   const os = await tx.select().from(offres).where(inArray(offres.id, [...new Set(rs.map((x) => x.r.offreId))]));
   const titre = await titresParLangue(tx, os.map((x) => x.id));
+  const lieu = await lieuxParLangue(tx, cave, os);
   const modele = await modelesDeLaCave(tx);
   return mv.map((m) => {
     const { r, v } = rs.find((x) => x.r.id === m.reservationId)!;
@@ -246,7 +254,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
       date: r.date,
       heure: r.heure,
       personnes: r.adultes + r.enfants,
-      lieu: o.lieu || cave.adresse,
+      lieu: lieu(o, m.langue),
       modePrix: o.modePrix,
       montantCentimes: r.montantCentimes,
       numero: r.numero,
@@ -267,7 +275,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
                 debut,
                 dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
                 titre: `${offreTitre ?? rendu.sujet} · ${cave.nom}`,
-                lieu: o.lieu || cave.adresse,
+                lieu: lieu(o, m.langue),
                 description: lien,
                 maintenant,
               }),
@@ -348,6 +356,7 @@ export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, mode
       if (!x) return null;
       const [o] = await tx.select().from(offres).where(eq(offres.id, x.r.offreId));
       const titre = await titresParLangue(tx, [o.id]);
+      const lieu = await lieuxParLangue(tx, cave, [o]);
       const montant = x.r.montantCentimes ?? 0;
       return rendreMessageVisiteur({
         type,
@@ -358,7 +367,7 @@ export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, mode
         date: x.r.date,
         heure: x.r.heure,
         personnes: x.r.adultes + x.r.enfants,
-        lieu: o.lieu || cave.adresse,
+        lieu: lieu(o, langue),
         modePrix: o.modePrix,
         montantCentimes: x.r.montantCentimes,
         numero: x.r.numero,

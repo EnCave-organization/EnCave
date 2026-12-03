@@ -253,6 +253,15 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                 >
                   <textarea className="ec-input" name={nomDesc} rows={4} defaultValue={t?.description ?? ""} onChange={marquerEcrit} />
                 </Champ>
+                {!fr && (
+                  <Champ
+                    label={`Lieu de rendez-vous en ${LIBELLES_LANGUE[l].toLowerCase()}`}
+                    erreur={e[`traductions.${l}.lieu`]}
+                    aide={`Vide : le visiteur lit le lieu en français (« ${offre.lieu} »).`}
+                  >
+                    <input className="ec-input" name={`lieu_${l}`} defaultValue={t?.lieu ?? ""} onChange={marquerEcrit} />
+                  </Champ>
+                )}
               </div>
             );
           })}

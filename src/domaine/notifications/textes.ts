@@ -148,6 +148,23 @@ export const MOTIFS_TRADUITS: Record<string, Record<Langue, string>> = {
 export const LOCALES: Record<Langue, string> = { fr: "fr-CH", de: "de-CH", en: "en-GB" };
 
 /** E4.3 — La page du lien personnel, dans la langue du visiteur. */
+/** Un délai dit comme on le dit : « 7 jours » plutôt que « 168 heures » quand il tombe sur des jours entiers. */
+const UNITES: Record<Langue, { jour: [string, string]; heure: [string, string] }> = {
+  fr: { jour: ["jour", "jours"], heure: ["heure", "heures"] },
+  de: { jour: ["Tag", "Tage"], heure: ["Stunde", "Stunden"] },
+  en: { jour: ["day", "days"], heure: ["hour", "hours"] },
+};
+const HEURES_PAR_JOUR = 24;
+/** Comme les réglages de la cave (`libelleAnnulation`) : en jours à partir de deux jours entiers. */
+const JOURS_DES = 2 * HEURES_PAR_JOUR;
+
+export function delai(heures: number, langue: Langue): string {
+  const enJours = heures >= JOURS_DES && heures % HEURES_PAR_JOUR === 0;
+  const n = enJours ? heures / HEURES_PAR_JOUR : heures;
+  const [un, plusieurs] = UNITES[langue][enJours ? "jour" : "heure"];
+  return `${n} ${n > 1 ? plusieurs : un}`;
+}
+
 export const TEXTES_LIEN: Record<
   Langue,
   {
@@ -182,7 +199,7 @@ export const TEXTES_LIEN: Record<
     tropTard: (t) => `Il est trop tard pour modifier ou annuler en ligne. Appelez la cave au ${t}.`,
     tropTardSansTel: "Il est trop tard pour modifier ou annuler en ligne. Répondez au message reçu pour écrire à la cave.",
     passee: "Cette visite est passée. Merci d'être venus.",
-    annulationGratuite: (h) => (h > 0 ? `Annulation gratuite jusqu'à ${h} heures avant la visite.` : "Annulation gratuite jusqu'au début de la visite."),
+    annulationGratuite: (h) => (h > 0 ? `Annulation gratuite jusqu'à ${delai(h, "fr")} avant la visite.` : "Annulation gratuite jusqu'au début de la visite."),
     autresHeures: "Changer d'heure, le même jour",
     heureChangee: "Nouvelle heure enregistrée. Un message de confirmation vous est envoyé.",
     accepter: "Accepter le prix",
@@ -204,7 +221,7 @@ export const TEXTES_LIEN: Record<
     tropTard: (t) => `Für eine Online-Änderung oder Stornierung ist es zu spät. Rufen Sie den Weinkeller an: ${t}.`,
     tropTardSansTel: "Für eine Online-Änderung oder Stornierung ist es zu spät. Antworten Sie auf die erhaltene Nachricht, um dem Weinkeller zu schreiben.",
     passee: "Dieser Besuch ist vorbei. Danke für Ihren Besuch.",
-    annulationGratuite: (h) => (h > 0 ? `Kostenlose Stornierung bis ${h} Stunden vor dem Besuch.` : "Kostenlose Stornierung bis zum Beginn des Besuchs."),
+    annulationGratuite: (h) => (h > 0 ? `Kostenlose Stornierung bis ${delai(h, "de")} vor dem Besuch.` : "Kostenlose Stornierung bis zum Beginn des Besuchs."),
     autresHeures: "Uhrzeit ändern, am selben Tag",
     heureChangee: "Neue Uhrzeit gespeichert. Eine Bestätigung wird Ihnen gesendet.",
     accepter: "Preis annehmen",
@@ -226,7 +243,7 @@ export const TEXTES_LIEN: Record<
     tropTard: (t) => `It is too late to change or cancel online. Please call the cellar on ${t}.`,
     tropTardSansTel: "It is too late to change or cancel online. Reply to the message you received to write to the cellar.",
     passee: "This visit is over. Thank you for coming.",
-    annulationGratuite: (h) => (h > 0 ? `Free cancellation up to ${h} hours before the visit.` : "Free cancellation until the visit starts."),
+    annulationGratuite: (h) => (h > 0 ? `Free cancellation up to ${delai(h, "en")} before the visit.` : "Free cancellation until the visit starts."),
     autresHeures: "Change the time, same day",
     heureChangee: "New time saved. A confirmation is on its way to you.",
     accepter: "Accept the price",

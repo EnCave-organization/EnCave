@@ -5,6 +5,9 @@
 import { z } from "zod";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, TYPES_OFFRE } from "./choix";
 
+/** Le lieu de rendez-vous, dans chaque langue (aussi la limite donnée à l'IA qui le traduit). */
+export const LIEU_MAX = 300;
+
 /** « 25 », « 25,50 », « 25.5 », « 1'250 » → centimes. Vide → null. Autre chose → NaN. */
 export function lireMontant(saisie: string): number | null {
   const propre = saisie.trim().replace(/['’\s]/g, "").replace(",", ".");
@@ -46,7 +49,7 @@ export const schemaSaisieOffre = z
     confirmation: z.enum(CONFIRMATIONS, { message: "Choisis le mode de confirmation." }),
     delaiMinHeures: entier("Le délai minimum ne peut pas être négatif.", 0),
     annulationGratuiteHeures: entier("Le délai d'annulation ne peut pas être négatif.", 0),
-    lieu: z.string().trim().max(300).default(""),
+    lieu: z.string().trim().max(LIEU_MAX).default(""),
     infosPratiques: z.string().trim().max(2000).default(""),
     options: z
       .array(
@@ -62,6 +65,7 @@ export const schemaSaisieOffre = z
           langue: z.enum(LANGUES),
           titre: z.string().max(120, { message: "Le titre tient en 120 caractères." }).default(""),
           description: z.string().max(2000, { message: "La description tient en 2000 caractères." }).default(""),
+          lieu: z.string().max(LIEU_MAX, { message: `Le lieu tient en ${LIEU_MAX} caractères.` }).default(""),
           etat: z.enum(ETATS_TEXTE),
         }),
       )

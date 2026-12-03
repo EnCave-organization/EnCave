@@ -8,6 +8,7 @@ import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { alerterCave } from "./notifications";
 import type { Cave } from "./offres";
+import { lieuDans } from "@/domaine/offres/regles";
 import { accepterDevis, modifierReservation, noter, prevenir, SaisieReservationRefusee } from "./reservations";
 import { offreTextes, offres, reservations } from "./schema";
 import { creneauxDuJour } from "@/domaine/calendrier/regles";
@@ -83,7 +84,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         prixDevisCentimes: r.prixDevisCentimes,
         offreTitre: t && (t.etat === "relu" || r.langue === LANGUE_DE_SAISIE) ? t.titre : null,
         typeOffre: o.type,
-        lieu: o.lieu || cave.adresse,
+        lieu: lieuDans({ lieu: o.lieu, textes: t ? [t] : [] }, r.langue, cave.adresse),
         dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
         annulationGratuiteHeures: o.annulationGratuiteHeures,
         etat,

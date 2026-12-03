@@ -5,7 +5,7 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, messagesVisiteur, offreDates, reservations } from "./schema";
 import { creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
-import { ajouterDateOffre, ajouterHoraires, bloquerCreneau, chargerCalendrier, contexteDe, deplacerDateOffre, retirerDateOffre, SaisieCalendrierRefusee } from "./calendrier";
+import { ajouterDateOffre, ajouterFermeture, ajouterHoraires, bloquerCreneau, chargerCalendrier, contexteDe, deplacerDateOffre, retirerDateOffre, SaisieCalendrierRefusee } from "./calendrier";
 import {
   accepterDevis,
   annulerReservation,
@@ -21,6 +21,7 @@ import {
   modifierReservation,
   modifierVisiteur,
   SaisieReservationRefusee,
+  visiteurParContact,
   type NouvelleReservation,
 } from "./reservations";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
@@ -204,6 +205,14 @@ describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
     expect(await refus(annulerReservation(caveA.id, id, "Météo", "", b))).toBe(MESSAGES_RESERVATION.action);
   });
 
+  it("« Doublon ou erreur de saisie » : annulée, notée, et aucun message au visiteur (D-068)", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-15", contact: "doublon@exemple.ch" }), MAINTENANT, b);
+    await annulerReservation(caveA.id, id, "Doublon ou erreur de saisie", "un mot ignoré", b);
+    const r = (await lireReservation(caveA.id, id, b))!;
+    expect(r).toMatchObject({ statut: "annulee_cave", motifAnnulation: "Doublon ou erreur de saisie" });
+    expect(r.messages.map((m) => m.type)).toEqual(["confirmation"]);
+  });
+
   it("« À la demande du visiteur » : annulée par le visiteur", async () => {
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-15" }), MAINTENANT, b);
     await annulerReservation(caveA.id, id, "À la demande du visiteur", "", b);
@@ -270,6 +279,9 @@ describe("E3.9 — liste et recherche", () => {
     const { numero } = await creerReservation(caveA, saisie({ date: "2026-12-22", nom: "Lukas Zürcher", contact: "lukas@exemple.ch", remarques: "Poussette" }), MAINTENANT, b);
     const q = (texte: string) => listerReservations(caveA.id, { filtre: "toutes", q: texte }, MAINTENANT, b);
     for (const t of ["zürcher", "lukas@", "poussette", String(numero)]) expect((await q(t)).map((r) => r.numero)).toContain(numero);
+    // Sans les accents, comme on tape au téléphone (campagne métier du 3.12.2026).
+    for (const t of ["zurcher", "ZURCHER", "Zürcher"]) expect((await q(t)).map((r) => r.numero)).toContain(numero);
+    expect((await listerVisiteurs(caveA.id, "zurcher", b)).map((v) => v.nom)).toContain("Lukas Zürcher");
     expect((await q("079 111 22 33")).length).toBeGreaterThan(0);
     expect((await listerReservations(caveA.id, { filtre: "toutes", date: "2026-12-22" }, MAINTENANT, b)).every((r) => r.date === "2026-12-22")).toBe(true);
     expect((await listerReservations(caveA.id, { filtre: "toutes", offreId: devis }, MAINTENANT, b)).every((r) => r.offreId === devis)).toBe(true);
@@ -282,6 +294,26 @@ describe("E3.9 — liste et recherche", () => {
     const fiche = (await lireVisiteur(caveA.id, v.id, b))!;
     expect(fiche).toMatchObject({ telephone: "+41795556677", langue: "en" });
     expect(fiche.reservations).toHaveLength(1);
+  });
+});
+
+describe("E2.4 + E3 — fermer un jour qui a des réservations", () => {
+  it("la fermeture est ajoutée, les réservations restent et leur nombre est rendu", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-29", nom: "Fermeture test" }), MAINTENANT, b);
+    const f = await ajouterFermeture(caveA.id, { du: "2026-12-28", au: "2026-12-30", motif: "Vendanges tardives" }, b);
+    expect(f.reservations).toBe(1);
+    expect((await lireReservation(caveA.id, id, b))!.statut).toBe("confirmee");
+    expect((await ajouterFermeture(caveA.id, { du: "2027-05-03", au: "2027-05-03", motif: "Vide" }, b)).reservations).toBe(0);
+  });
+});
+
+describe("E3.1 — visiteur connu à la saisie", () => {
+  it("retrouvé par son e-mail ou son téléphone, avec sa langue ; jamais par le nom", async () => {
+    await creerReservation(caveA, saisie({ date: "2026-12-22", nom: "Hans Weber", contact: "hans.weber@exemple.ch", langue: "de" }), MAINTENANT, b);
+    expect(await visiteurParContact(caveA.id, " Hans.Weber@exemple.ch ", b)).toMatchObject({ nom: "Hans Weber", langue: "de" });
+    expect(await visiteurParContact(caveA.id, "Hans Weber", b)).toBeNull();
+    expect(await visiteurParContact(caveA.id, "", b)).toBeNull();
+    expect(await visiteurParContact(caveB.id, "hans.weber@exemple.ch", b)).toBeNull();
   });
 });
 

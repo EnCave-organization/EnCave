@@ -122,6 +122,67 @@ test("dépasser la capacité demande de forcer", async ({ page }) => {
   await expect(page.getByText("Réservation créée (saisie forcée)")).toBeVisible();
 });
 
+const dansTroisJours = () => new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+
+test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se tape", async ({ page }) => {
+  // 11:00 n'a plus qu'une place : la saisie propose 16:00.
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansTroisJours()}`);
+  let form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByText("11:00").click();
+  await form.getByLabel("Combien (adultes)").fill("11");
+  await form.getByLabel("Nom").fill(`Car e2e ${Date.now()}`);
+  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await expect(page.getByText("11 adultes")).toBeVisible();
+
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansTroisJours()}`);
+  form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  // Un car de 14 : tapé d'un coup ; l'heure reste 16:00 (avant : elle sautait sur 11:00).
+  await form.getByLabel("Combien (adultes)").fill("14");
+  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  await expect(form.getByText("Il reste 12 places sur ce créneau, pas 14.")).toBeVisible();
+  await form.getByRole("button", { name: "Un de moins (adultes)" }).click();
+  await expect(form.getByLabel("Combien (adultes)")).toHaveValue("13");
+  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  await sansDefilementHorizontal(page);
+});
+
+test("un visiteur connu retrouve sa langue à la saisie", async ({ page }) => {
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansTroisJours()}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await expect(form.getByRole("radio", { name: "Français" })).toBeChecked();
+  await form.getByLabel("Téléphone ou e-mail").fill(email);
+  await expect(form.getByText(`Déjà venu : ${nom}. Langue reprise : allemand.`)).toBeVisible();
+  await expect(form.getByRole("radio", { name: "Allemand" })).toBeChecked();
+});
+
+test("la recherche ignore les accents : « muller » trouve Müller", async ({ page }) => {
+  await page.goto(`${CAVE}/reservations?f=toutes`);
+  await page.getByLabel("Chercher dans les réservations").fill("muller");
+  await page.getByLabel("Chercher dans les réservations").press("Enter");
+  await expect(page.getByRole("link", { name: "Anna Müller" }).first()).toBeVisible();
+});
+
+test("fermer un jour qui a des réservations : elles restent visibles, avec une alerte", async ({ page }) => {
+  const jour = dansTroisJours();
+  await page.goto(`${CAVE}/agenda/fermetures`);
+  await page.getByLabel("Motif").fill("Vendanges e2e réservées");
+  await page.getByLabel("Du").fill(jour);
+  await page.getByLabel("Au").fill(jour);
+  await page.getByRole("button", { name: "Ajouter la fermeture" }).click();
+  await expect(page.getByText(/1 réservation tombe dans ces jours\. Elle n'est pas annulée/)).toBeVisible();
+  await expect(page.getByText("11 pers. réservées quand même : à prévenir")).toBeVisible();
+
+  await page.goto(`${CAVE}/agenda?v=jour&d=${jour}`);
+  await expect(page.getByText("Fermé : Vendanges e2e réservées, mais 11 personnes sont réservées")).toBeVisible();
+  await expect(page.locator(`[data-c-offre="${offreId}"][data-c-heure="11:00"]`).getByRole("link", { name: /Car e2e/ })).toBeVisible();
+  await sansDefilementHorizontal(page);
+
+  await page.goto(`${CAVE}/agenda/fermetures`);
+  await page.getByRole("button", { name: "Retirer la fermeture Vendanges e2e réservées" }).click();
+  await expect(page.getByText("Fermeture retirée.")).toBeVisible();
+});
+
 test("annuler avec un motif : le visiteur sera prévenu", async ({ page }) => {
   await page.goto(ficheUrl);
   await page.getByRole("link", { name: "Annuler" }).click();

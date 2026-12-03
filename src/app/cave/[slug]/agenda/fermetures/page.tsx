@@ -4,23 +4,23 @@ import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { chargerCalendrier } from "@/db/calendrier";
 import { dateLocale } from "@/domaine/calendrier/heure";
+import { messageFermeture } from "@/domaine/calendrier/regles";
 import { caveOu404 } from "../../donnees";
 import { CarteFermetures, ErreurCalendrier } from "../../calendrier-ui";
 
 export const metadata = { title: "Fermetures · EnCave" };
 
 const MESSAGES: Record<string, string> = {
-  fermeture: "Fermeture ajoutée.",
   "fermeture-retiree": "Fermeture retirée.",
 };
 
 /** E2.4 — Les fermetures de la cave (vendanges, vacances, jours fériés). */
 export default async function PageFermetures({ params, searchParams }: PageProps<"/cave/[slug]/agenda/fermetures">) {
   const { slug } = await params;
-  const { fait, erreur } = await searchParams;
+  const { fait, erreur, rf } = await searchParams;
   const cave = await caveOu404(slug);
   const { dispo } = await chargerCalendrier(cave.id);
-  const message = typeof fait === "string" ? MESSAGES[fait] : undefined;
+  const message = fait === "fermeture" ? messageFermeture(Number(rf) || 0) : typeof fait === "string" ? MESSAGES[fait] : undefined;
   return (
     <>
       <Lien className="backlink" href={`/cave/${slug}/agenda`}>
@@ -35,7 +35,7 @@ export default async function PageFermetures({ params, searchParams }: PageProps
       </div>
       <ErreurCalendrier erreur={erreur} />
       <div style={{ marginTop: "var(--space-6)", maxWidth: 640 }}>
-        <CarteFermetures slug={slug} fermetures={dispo.fermetures} retour={`/cave/${slug}/agenda/fermetures`} aujourdhui={dateLocale(new Date())} />
+        <CarteFermetures slug={slug} fermetures={dispo.fermetures} reservations={dispo.reservations} retour={`/cave/${slug}/agenda/fermetures`} aujourdhui={dateLocale(new Date())} />
       </div>
       {message && <Toast key={fait as string} texte={message} />}
     </>

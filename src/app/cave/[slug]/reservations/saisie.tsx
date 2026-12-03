@@ -4,7 +4,7 @@
  * Changer d'offre ou de jour recharge les créneaux depuis le serveur sans perdre ce qui est déjà tapé.
  * Le serveur contrôle de nouveau les places à l'enregistrement : ce que l'écran montre n'est qu'une aide.
  */
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Minus, Plus } from "lucide-react";
@@ -13,26 +13,45 @@ import { Loader } from "@/composants/loader";
 import { libelleJourRelatif } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
-import { CANAUX_SAISIE, LIBELLES_CANAL, montantReservation, placesInsuffisantes, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
-import { enregistrer, modifier, type EtatFormulaire } from "./actions";
+import { CANAUX_SAISIE, heureRetenue, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
 import type { DonneesSaisie } from "./saisie-donnees";
 
 export type Edition = { id: string; nom: string; heure: string; adultes: number; enfants: number; remarques: string };
 
+/**
+ * Un nombre de personnes : « + » et « − » pour deux ou trois, ou le chiffre tapé directement pour un car de 40.
+ * Pendant la frappe, le champ peut être vide ; il reprend la dernière valeur valable en sortant du champ.
+ */
 function Compteur({ nom, libelle, valeur, min, onChange }: { nom: string; libelle: string; valeur: number; min: number; onChange: (n: number) => void }) {
+  const [frappe, setFrappe] = useState<string | null>(null);
+  const changer = (n: number) => (setFrappe(null), onChange(n));
   return (
     <div className="line">
       <span className="t">
         <b id={`l-${nom}`}>{libelle}</b>
       </span>
       <span className="ec-stepper" role="group" aria-labelledby={`l-${nom}`}>
-        <button type="button" onClick={() => onChange(Math.max(min, valeur - 1))} disabled={valeur <= min} aria-label={`Un de moins (${libelle.toLowerCase()})`}>
+        <button type="button" onClick={() => changer(Math.max(min, valeur - 1))} disabled={valeur <= min} aria-label={`Un de moins (${libelle.toLowerCase()})`}>
           <Icone icone={Minus} />
         </button>
-        <output className="num" aria-live="polite">
-          {valeur}
-        </output>
-        <button type="button" onClick={() => onChange(valeur + 1)} aria-label={`Un de plus (${libelle.toLowerCase()})`}>
+        <input
+          className="num"
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          autoComplete="off"
+          aria-label={`Combien (${libelle.toLowerCase()})`}
+          value={frappe ?? String(valeur)}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const chiffres = e.target.value.replace(/\D/g, "").slice(0, String(PERSONNES_MAX).length);
+            setFrappe(chiffres);
+            if (chiffres && Number(chiffres) >= min) onChange(Number(chiffres));
+          }}
+          onBlur={() => setFrappe(null)}
+        />
+        <button type="button" onClick={() => changer(valeur + 1)} aria-label={`Un de plus (${libelle.toLowerCase()})`}>
           <Icone icone={Plus} />
         </button>
       </span>
@@ -40,6 +59,9 @@ function Compteur({ nom, libelle, valeur, min, onChange }: { nom: string; libell
     </div>
   );
 }
+
+/** Le temps qu'on laisse à la cave pour finir de taper un téléphone ou un e-mail avant de chercher le visiteur. */
+const ATTENTE_RECHERCHE_MS = 400;
 
 /** Au-delà, les offres se choisissent dans une liste : des puces prendraient tout l'écran du téléphone. */
 const OFFRES_EN_PUCES = 6;
@@ -70,14 +92,31 @@ export function Saisie({
   const [forcer, setForcer] = useState(false);
   const [heureChoisie, setHeure] = useState(edition?.heure ?? heureVoulue ?? "");
   const [quantites, setQuantites] = useState<Record<string, number>>({});
+  // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
+  const [langue, setLangue] = useState<Langue>(visiteur?.langue ?? langueCave);
+  const [contact, setContact] = useState("");
+  const [connu, setConnu] = useState<{ nom: string; langue: Langue } | null>(null);
+  useEffect(() => {
+    if (visiteur || !contact.trim()) return;
+    let actif = true;
+    const minuterie = setTimeout(async () => {
+      const v = await chercherVisiteur(slug, contact).catch(() => null);
+      if (!actif) return;
+      setConnu(v);
+      if (v) setLangue(v.langue);
+    }, ATTENTE_RECHERCHE_MS);
+    return () => {
+      actif = false;
+      clearTimeout(minuterie);
+    };
+  }, [contact, slug, visiteur]);
   const offre = donnees.offres.find((o) => o.id === donnees.offreId);
   const n = adultes + enfants;
 
-  // L'heure retenue : celle choisie si elle existe ce jour-là, sinon la première qui a la place.
   const creneaux = donnees.creneaux;
-  const heure = creneaux.some((c) => c.heure === heureChoisie)
-    ? heureChoisie
-    : (creneaux.find((c) => c.etat !== "passe" && !ETATS_FERMES[c.etat] && c.restantes >= n) ?? creneaux.find((c) => c.etat !== "passe"))?.heure ?? "";
+  const heure = heureRetenue(creneaux, heureChoisie, n);
+  /** Changer le nombre de personnes garde l'heure affichée : elle ne saute jamais toute seule (campagne métier du 3.12.2026). */
+  const garderHeure = (changer: (v: number) => void) => (v: number) => (changer(v), setHeure(heure), setForcer(false));
   const courant = creneaux.find((c) => c.heure === heure);
   const probleme = courant
     ? ETATS_FERMES[courant.etat] && courant.etat !== "passe"
@@ -192,8 +231,8 @@ export function Saisie({
       )}
 
       <div className="row2">
-        <Compteur nom="adultes" libelle="Adultes" valeur={adultes} min={1} onChange={(v) => (setAdultes(v), setForcer(false))} />
-        <Compteur nom="enfants" libelle="Enfants" valeur={enfants} min={0} onChange={(v) => (setEnfants(v), setForcer(false))} />
+        <Compteur nom="adultes" libelle="Adultes" valeur={adultes} min={1} onChange={garderHeure(setAdultes)} />
+        <Compteur nom="enfants" libelle="Enfants" valeur={enfants} min={0} onChange={garderHeure(setEnfants)} />
       </div>
 
       {probleme && (
@@ -224,17 +263,32 @@ export function Saisie({
             {!visiteur && (
               <label className="ec-field">
                 <span className="ec-label">Téléphone ou e-mail</span>
-                <input className="ec-input" name="contact" autoComplete="off" placeholder="Pour la confirmation et le rappel" />
+                <input
+                  className="ec-input"
+                  name="contact"
+                  autoComplete="off"
+                  placeholder="Pour la confirmation et le rappel"
+                  value={contact}
+                  onChange={(e) => {
+                    setContact(e.target.value);
+                    if (!e.target.value.trim()) setConnu(null);
+                  }}
+                />
               </label>
             )}
           </div>
+          {connu && contact.trim() && (
+            <p className="quiet" role="status">
+              Déjà venu : {connu.nom}. Langue reprise : {LIBELLES_LANGUE[connu.langue].toLowerCase()}.
+            </p>
+          )}
           <div className="nb-segs">
             <fieldset className="ec-field">
               <legend className="ec-label">Langue</legend>
               <div className="chips">
                 {LANGUES.map((l) => (
                   <label key={l} className="ec-chip">
-                    <input type="radio" name="langue" value={l} defaultChecked={l === (visiteur?.langue ?? langueCave)} />
+                    <input type="radio" name="langue" value={l} checked={l === langue} onChange={() => setLangue(l)} />
                     <span aria-label={LIBELLES_LANGUE[l]}>{l.toUpperCase()}</span>
                   </label>
                 ))}

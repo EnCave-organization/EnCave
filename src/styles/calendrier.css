@@ -59,6 +59,7 @@
 .ag-p{color:var(--ink-2);min-height:16px}
 .ag-cl{color:var(--ink-3)}
 .ag-full{color:var(--brand-text);font-weight:600}
+.ag-alerte{color:var(--warn-ink)}
 
 @container app (max-width:899px){
   .wk{width:52px;height:40px}
@@ -94,6 +95,7 @@
   .ag-p:not(:empty)::after{content:" p.";font-weight:400;color:var(--ink-2)}
   .ag-full{font-size:0;line-height:0}
   .ag-full::before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+  .ag-alerte::before{background:var(--warn-ink)}
 }
 /* Le choix du mode tient sur la largeur du téléphone : trois boutons égaux, texte sur deux lignes au besoin. */
 form.ec-seg{display:flex;width:100%;max-width:520px}
@@ -121,3 +123,4 @@ form.ec-seg button{flex:1;white-space:normal;line-height:1.2;padding-block:6px}
   .ag-panneau{margin-top:var(--space-6)}
   .feuille .sh-foot .ec-btn{flex:1}
 }
+.ferm-alerte{display:inline-flex;align-items:center;gap:4px;color:var(--warn-ink)}

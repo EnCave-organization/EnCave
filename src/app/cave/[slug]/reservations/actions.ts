@@ -19,8 +19,10 @@ import {
   modifierReservation,
   modifierVisiteur,
   SaisieReservationRefusee,
+  visiteurParContact,
 } from "@/db/reservations";
 import { dateLocale } from "@/domaine/calendrier/heure";
+import type { Langue } from "@/domaine/offres/choix";
 import { MESSAGES_RESERVATION, type CleMessageReservation } from "@/domaine/reservations/regles";
 
 /** Ce que les formulaires reçoivent quand l'enregistrement est refusé. */
@@ -75,6 +77,17 @@ async function essayer(ecrire: () => Promise<void>): Promise<EtatFormulaire | un
     if (e instanceof SaisieReservationRefusee) return { erreur: e.message };
     throw e;
   }
+}
+
+/** Un e-mail ou un téléphone ne dépasse jamais cette longueur ; au-delà, on ne cherche pas. */
+const LONGUEUR_CONTACT_MAX = 200;
+
+/** E3.1 — Pendant la saisie : le visiteur est-il déjà connu de la cave (pour reprendre sa langue) ? Lecture seule. */
+export async function chercherVisiteur(slug: string, contact: string): Promise<{ nom: string; langue: Langue } | null> {
+  const c = await trouverCave(slug);
+  if (!c) return null;
+  const v = await visiteurParContact(c.id, contact.slice(0, LONGUEUR_CONTACT_MAX));
+  return v && { nom: v.nom, langue: v.langue };
 }
 
 const fiche = (slug: string, id: string) => `/cave/${slug}/reservations/${id}`;

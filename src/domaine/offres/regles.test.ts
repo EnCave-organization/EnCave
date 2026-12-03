@@ -8,6 +8,7 @@ import {
   estReservable,
   etatOffre,
   groupeCatalogue,
+  lieuDans,
   nouvelleOffre,
   retirerLangues,
   textesPublics,
@@ -262,5 +263,36 @@ describe("E1.7 — traductions saisies par la cave", () => {
   });
   it("les langues à relire de l'offre", () => {
     expect(languesARelire({ textes: avant, languesPubliees: ["fr", "de", "en"] })).toEqual(["en"]);
+  });
+});
+
+describe("E4.1 — le lieu de rendez-vous dans la langue du visiteur (campagne métier du 3.12.2026)", () => {
+  const offre = {
+    lieu: "Au caveau, Chemin des Murets 3",
+    textes: [
+      { langue: "de" as const, titre: "Degustation", description: "", etat: "relu" as const, lieu: "Im Weinkeller, Chemin des Murets 3" },
+      { langue: "en" as const, titre: "Tasting", description: "", etat: "a_relire" as const, lieu: "In the cellar, Chemin des Murets 3" },
+    ],
+  };
+  it("allemand relu : le lieu allemand", () => {
+    expect(lieuDans(offre, "de", "Fully")).toBe("Im Weinkeller, Chemin des Murets 3");
+  });
+  it("traduction pas relue, ou français : le lieu de l'offre", () => {
+    expect(lieuDans(offre, "en", "Fully")).toBe("Au caveau, Chemin des Murets 3");
+    expect(lieuDans(offre, "fr", "Fully")).toBe("Au caveau, Chemin des Murets 3");
+  });
+  it("sans lieu : l'adresse de la cave", () => {
+    expect(lieuDans({ lieu: " ", textes: [] }, "de", "Chemin des Murets 3, 1926 Fully")).toBe("Chemin des Murets 3, 1926 Fully");
+  });
+  it("le lieu français change : les traductions relues repassent à relire", () => {
+    const fr = { langue: "fr" as const, titre: "T", description: "D", etat: "relu" as const };
+    const apres = appliquerTexteFrancais([fr, offre.textes[0]], "T", "D", true);
+    expect(apres.find((t) => t.langue === "de")?.etat).toBe("a_relire");
+    expect(appliquerTexteFrancais([fr, offre.textes[0]], "T", "D").find((t) => t.langue === "de")?.etat).toBe("relu");
+  });
+  it("un lieu traduit modifié par la cave est gardé", () => {
+    const de = offre.textes[0];
+    const apres = appliquerTraductions([de], [de], [{ ...de, lieu: "Im Keller" }]);
+    expect(apres.find((t) => t.langue === "de")?.lieu).toBe("Im Keller");
   });
 });

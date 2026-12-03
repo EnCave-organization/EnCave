@@ -67,6 +67,34 @@ test("confirmation en allemand : préparée, visible, et rien ne part en mode es
   await sansDefilementHorizontal(page);
 });
 
+test("le lieu de rendez-vous est dit en allemand quand la cave l'a traduit", async ({ page }) => {
+  // La dégustation de démonstration a un lieu traduit et relu (seed). Mardi à samedi, 10:00 et 15:00.
+  // Un jour du mardi au samedi dans au moins une semaine, hors des fermetures de la démo (fêtes, carnaval).
+  let d = new Date(Date.now() + 7 * 86_400_000);
+  const ferme = (x: string) => (x >= "2026-12-24" && x <= "2027-01-04") || (x >= "2027-02-15" && x <= "2027-02-21");
+  while (d.getUTCDay() < 2 || ferme(d.toISOString().slice(0, 10))) d = new Date(d.getTime() + 86_400_000);
+  await page.goto(`${CAVE}/reservations/nouvelle`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  // La première offre publiée de la démo est proposée d'office.
+  await expect(form.getByText("Dégustation des cépages autochtones").first()).toBeAttached();
+  await form.getByLabel("Autre jour").fill(d.toISOString().slice(0, 10));
+  await expect(form.getByRole("radio", { name: /15:00/ })).toBeVisible();
+  await form.getByText("15:00").click();
+  await form.getByLabel("Nom").fill(`Lieu e2e ${marque}`);
+  await form.getByLabel("Téléphone ou e-mail").fill(`lieu.${marque}@example.ch`);
+  await form.getByText("DE", { exact: true }).click();
+  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `Lieu e2e ${marque}` })).toBeVisible();
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText("Mode essai : rien n'est parti · allemand")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await page.getByRole("link", { name: "Voir", exact: true }).click();
+  const mail = page.frameLocator("iframe");
+  await expect(mail.getByText("Im Weinkeller, Chemin des Murets 3, 1926 Fully")).toBeVisible();
+  await expect(mail.getByText(/Au caveau/)).toHaveCount(0);
+});
+
 test("lien personnel : le visiteur annule en allemand, la cave le voit", async ({ page }) => {
   await page.goto(fiche);
   const lien = await page.getByRole("link", { name: "Page du visiteur" }).getAttribute("href");
