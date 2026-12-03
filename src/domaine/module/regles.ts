@@ -149,11 +149,5 @@ export function emailPlausible(v: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) && v.trim().length <= 254;
 }
 
-/**
- * Section 12 de la référence : « les offres s'adressent aux adultes ; la mention d'âge légal figure sur le module ».
- * L'âge annoncé est un réglage de la cave (`caves.age_minimum`, 18 ans par défaut, D-074). Il ne descend jamais sous
- * l'âge légal du vin en Suisse : 16 ans (LDAl art. 14 al. 1, https://www.bag.admin.ch/fr/interdiction-de-remettre-de-lalcool).
- */
-
 /** Les deux encres du design system (`--surface` et `--ink`, tokens.css) entre lesquelles on choisit sur la couleur de la cave. */
 export const ENCRES = { claire: "#ffffff", foncee: "#1c1917" } as const;
