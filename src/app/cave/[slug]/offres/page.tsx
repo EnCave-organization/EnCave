@@ -3,20 +3,20 @@ import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { ChevronRight, ImageOff, Mic, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
-import { listerOffres, type OffreEnBase } from "@/db/offres";
+import type { OffreEnBase } from "@/db/offres";
+import { chargerCalendrier, contexteDe } from "@/db/calendrier";
+import { dateLocale, type DateLocale } from "@/domaine/calendrier/heure";
+import { resumerCalendrier, type ResumeCalendrier } from "@/domaine/calendrier/regles";
+import { libelleJourRelatif } from "@/domaine/calendrier/format";
+import { Jauge } from "../calendrier-ui";
 import { LIBELLES_CONFIRMATION, LIBELLES_TYPE } from "@/domaine/offres/choix";
 import { formaterDate, libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/format";
-import { etatOffre, groupeCatalogue, languesARelire, titreOffre, type EtatOffre } from "@/domaine/offres/regles";
+import { groupeCatalogue, languesARelire, titreOffre, type EtatOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../donnees";
 import { restaurer } from "./actions";
 import { MenuOffre } from "./menu-offre";
 
 export const metadata = { title: "Offres · EnCave" };
-
-/** Les créneaux arrivent avec E2 (calendrier) : d'ici là, aucune offre n'a de créneau à venir. */
-function creneauxAVenir(): Map<string, number> {
-  return new Map();
-}
 
 /** Pourquoi une offre attend la cave (design system : l'action à côté du problème). */
 const RAISONS: Partial<Record<EtatOffre, string>> = {
@@ -29,7 +29,7 @@ const MESSAGES: Record<string, string> = {
   restauree: "L'offre est de nouveau dans tes offres.",
 };
 
-function Ligne({ o, slug, etat }: { o: OffreEnBase; slug: string; etat: EtatOffre }) {
+function Ligne({ o, slug, etat, resume, aujourdhui }: { o: OffreEnBase; slug: string; etat: EtatOffre; resume?: ResumeCalendrier; aujourdhui: DateLocale }) {
   const titre = titreOffre(o) || "Sans titre";
   const [montant, base] = libellePrix(o);
   const aRelire = languesARelire(o);
@@ -72,6 +72,18 @@ function Ligne({ o, slug, etat }: { o: OffreEnBase; slug: string; etat: EtatOffr
       </div>
       <div className={`c-when${groupe === "a_regler" ? " is-wide" : ""}`}>
         {groupe === "a_regler" && <span className="ec-reason">{RAISONS[etat]}</span>}
+        {groupe === "reservables" && o.modeDisponibilite === "sur_demande" && <b className="c-strong">Sur demande</b>}
+        {groupe === "reservables" && resume?.prochain && (
+          <>
+            <b className="c-strong">
+              {libelleJourRelatif(resume.prochain.date, aujourdhui)}, {resume.prochain.heure}
+            </b>{" "}
+            <Jauge prises={resume.prochain.prises} capacite={resume.prochain.capacite} />
+            <div className="c-sub">
+              {resume.nbAVenir} {resume.nbAVenir > 1 ? "créneaux à venir" : "créneau à venir"}
+            </div>
+          </>
+        )}
         {groupe === "archivees" && (
           <span className="muted">Archivée le {formaterDate(o.archiveeLe!)}</span>
         )}
@@ -80,6 +92,10 @@ function Ligne({ o, slug, etat }: { o: OffreEnBase; slug: string; etat: EtatOffr
         {groupe === "a_regler" && o.statut === "brouillon" ? (
           <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/offres/${o.id}`}>
             Relire le brouillon
+          </Lien>
+        ) : etat === "sans_creneau" ? (
+          <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/offres/${o.id}/disponibilites`}>
+            Ajouter des créneaux
           </Lien>
         ) : (
           <span className="muted">{LIBELLES_CONFIRMATION[o.confirmation]}</span>
@@ -94,9 +110,11 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
   const { slug } = await params;
   const { fait, offre } = await searchParams;
   const cave = await caveOu404(slug);
-  const offres = await listerOffres(cave.id);
-  const creneaux = creneauxAVenir();
-  const avecEtat = offres.map((o) => ({ o, etat: etatOffre(o, creneaux.get(o.id) ?? 0) }));
+  const { offres, dispo } = await chargerCalendrier(cave.id);
+  const maintenant = new Date();
+  const aujourdhui = dateLocale(maintenant);
+  const resumes = resumerCalendrier(offres, dispo, contexteDe(cave, maintenant), aujourdhui, cave.horizonJours);
+  const avecEtat = offres.map((o) => ({ o, etat: resumes.get(o.id)!.etat }));
   const groupe = (g: string) => avecEtat.filter((x) => groupeCatalogue(x.etat) === g);
   const aRegler = groupe("a_regler");
   const reservables = groupe("reservables");
@@ -152,7 +170,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
               </h2>
               <ul className="ec-list ec-list--attention cards">
                 {aRegler.map(({ o, etat }) => (
-                  <Ligne key={o.id} o={o} slug={slug} etat={etat} />
+                  <Ligne key={o.id} o={o} slug={slug} etat={etat} resume={resumes.get(o.id)} aujourdhui={aujourdhui} />
                 ))}
               </ul>
             </section>
@@ -165,7 +183,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
             {reservables.length ? (
               <ul className="ec-list cards">
                 {reservables.map(({ o, etat }) => (
-                  <Ligne key={o.id} o={o} slug={slug} etat={etat} />
+                  <Ligne key={o.id} o={o} slug={slug} etat={etat} resume={resumes.get(o.id)} aujourdhui={aujourdhui} />
                 ))}
               </ul>
             ) : (
@@ -182,7 +200,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
               </summary>
               <ul className="ec-list cards">
                 {archivees.map(({ o, etat }) => (
-                  <Ligne key={o.id} o={o} slug={slug} etat={etat} />
+                  <Ligne key={o.id} o={o} slug={slug} etat={etat} resume={resumes.get(o.id)} aujourdhui={aujourdhui} />
                 ))}
               </ul>
             </details>

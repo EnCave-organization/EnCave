@@ -1,0 +1,115 @@
+"use server";
+/**
+ * Les actions de la cave sur son calendrier (E2) : disponibilités d'une offre, fermetures, blocages.
+ * Chaque action revient à l'écran d'où elle part (`retour`) avec un message.
+ * TODO connexion : vérifier ici que la personne connectée appartient à la cave (Better Auth, fil à part).
+ */
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { trouverCave } from "@/db/offres";
+import {
+  ajouterDateOffre,
+  ajouterFermeture,
+  ajouterHoraires,
+  basculerHoraire,
+  bloquerCreneau,
+  changerModeDisponibilite,
+  debloquerCreneau,
+  definirIncompatibles,
+  retirerDateOffre,
+  retirerFermeture,
+  SaisieCalendrierRefusee,
+} from "@/db/calendrier";
+import { cleDuMessage } from "@/domaine/calendrier/regles";
+import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
+
+async function cave(slug: string) {
+  const c = await trouverCave(slug);
+  if (!c) throw new Error("Cave introuvable.");
+  return c;
+}
+
+/** Revenir seulement vers un écran de la même cave. */
+function retourSur(slug: string, fd: FormData): string {
+  const r = String(fd.get("retour") ?? "");
+  return r.startsWith(`/cave/${slug}/`) && !r.includes("//") ? r : `/cave/${slug}/offres`;
+}
+
+function avecParams(chemin: string, params: Record<string, string | undefined>): string {
+  const [base, requete = ""] = chemin.split("?");
+  const q = new URLSearchParams(requete);
+  for (const k of ["fait", "erreur", "avant", "co", "cd", "ch"]) q.delete(k);
+  for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
+  const s = q.toString();
+  return s ? `${base}?${s}` : base;
+}
+
+/** Exécute l'écriture ; une saisie refusée revient à l'écran avec la clé du message. */
+async function faire(slug: string, fd: FormData, ecrire: () => Promise<unknown>, fait: string, extra: Record<string, string | undefined> = {}) {
+  const retour = retourSur(slug, fd);
+  const avant = String(fd.get("avant") ?? "") || undefined;
+  try {
+    await ecrire();
+  } catch (e) {
+    if (e instanceof SaisieCalendrierRefusee) redirect(avecParams(retour, { erreur: cleDuMessage(e.message) ?? "autre" }));
+    throw e;
+  }
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(avecParams(retour, { fait, avant, ...extra }));
+}
+
+const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "").trim();
+
+export async function choisirMode(slug: string, offreId: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(slug, fd, () => changerModeDisponibilite(c.id, offreId, texte(fd, "mode") as ModeDisponibilite), "mode");
+}
+
+export async function basculer(slug: string, offreId: string, fd: FormData) {
+  const c = await cave(slug);
+  const [jour, heure] = texte(fd, "cle").split("|");
+  await faire(slug, fd, () => basculerHoraire(c.id, offreId, Number(jour), heure ?? ""), "horaire");
+}
+
+export async function ajouterHeure(slug: string, offreId: string, fd: FormData) {
+  const c = await cave(slug);
+  const jours = fd.getAll("jours").map(Number);
+  await faire(slug, fd, () => ajouterHoraires(c.id, offreId, jours, texte(fd, "heure")), "heure");
+}
+
+export async function ajouterDate(slug: string, offreId: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(slug, fd, () => ajouterDateOffre(c.id, offreId, texte(fd, "date"), texte(fd, "heure"), new Date()), "date");
+}
+
+export async function retirerDate(slug: string, offreId: string, dateId: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(slug, fd, () => retirerDateOffre(c.id, offreId, dateId), "date-retiree");
+}
+
+export async function enregistrerIncompatibles(slug: string, offreId: string, fd: FormData) {
+  const c = await cave(slug);
+  const autres = fd.getAll("incompatibles").map(String);
+  await faire(slug, fd, () => definirIncompatibles(c.id, offreId, autres), "incompatibles");
+}
+
+export async function nouvelleFermeture(slug: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(slug, fd, () => ajouterFermeture(c.id, { du: texte(fd, "du"), au: texte(fd, "au"), motif: texte(fd, "motif") }), "fermeture");
+}
+
+export async function supprimerFermeture(slug: string, fermetureId: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(slug, fd, () => retirerFermeture(c.id, fermetureId), "fermeture-retiree");
+}
+
+/** E2.7 — Bloquer d'un geste. Le message propose « Annuler » (débloquer). */
+export async function bloquer(slug: string, offreId: string, date: string, heure: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(slug, fd, () => bloquerCreneau(c.id, offreId, date, heure, texte(fd, "motif") || "Bloqué à la main", new Date()), "bloque", { co: offreId, cd: date, ch: heure });
+}
+
+export async function debloquer(slug: string, offreId: string, date: string, heure: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(slug, fd, () => debloquerCreneau(c.id, offreId, date, heure), "debloque", { co: offreId, cd: date, ch: heure });
+}

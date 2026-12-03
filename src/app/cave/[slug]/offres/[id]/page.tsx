@@ -1,12 +1,14 @@
 import { Lien } from "@/composants/attente";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Mic } from "lucide-react";
+import { CalendarDays, ChevronLeft, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
-import { lireOffre } from "@/db/offres";
+import { chargerCalendrier, contexteDe } from "@/db/calendrier";
+import { dateLocale } from "@/domaine/calendrier/heure";
+import { creneauxAVenir, etatOffreCalendrier } from "@/domaine/calendrier/regles";
 import { LANGUES, LIBELLES_TYPE, type Langue } from "@/domaine/offres/choix";
 import { libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/format";
-import { etatOffre, retirerLangues, titreOffre, verifierPublication } from "@/domaine/offres/regles";
+import { retirerLangues, titreOffre, verifierPublication } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../donnees";
 import { FicheOffre } from "../fiche";
 
@@ -33,10 +35,13 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
   const { slug, id } = await params;
   const { fait, a, l } = await searchParams;
   const cave = await caveOu404(slug);
-  const offre = await lireOffre(cave.id, id);
+  // Une seule transaction pour l'offre et son calendrier (D-057).
+  const { offres, dispo } = await chargerCalendrier(cave.id);
+  const offre = offres.find((o) => o.id === id);
   if (!offre) notFound();
-  // Les créneaux arrivent avec E2 (calendrier).
-  const [classe, libelle] = PASTILLES[etatOffre(offre, 0)];
+  const maintenant = new Date();
+  const aVenir = creneauxAVenir(offre, offres, dispo, contexteDe(cave, maintenant), dateLocale(maintenant), cave.horizonJours);
+  const [classe, libelle] = PASTILLES[etatOffreCalendrier(offre, aVenir.length)];
   const [montant, base] = libellePrix(offre);
   const message = typeof fait === "string" ? MESSAGES[fait] : undefined;
   // Après « Publier » sur une nouvelle offre refusée : on montre pourquoi.
@@ -59,6 +64,12 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
               {libellePersonnes(offre.personnesMin, offre.personnesMax)} · {montant} {base}
             </span>
           </p>
+        </div>
+        <div className="acts">
+          <Lien className="ec-btn" href={`/cave/${slug}/offres/${offre.id}/disponibilites`}>
+            <Icone icone={CalendarDays} />
+            Disponibilités
+          </Lien>
         </div>
       </div>
       {offre.dictee && offre.statut === "brouillon" && (

@@ -1,0 +1,279 @@
+/**
+ * Règles du calendrier (E2), sans base ni écran. Les créneaux ne sont pas stockés :
+ * ils se calculent à partir des horaires réguliers, des dates ponctuelles, des fermetures
+ * et des blocages (plan : docs/produit/plans/e2-calendrier.md).
+ */
+import { etatOffre, type EtatOffre, type Offre } from "@/domaine/offres/regles";
+import type { ModeDisponibilite } from "./choix";
+import {
+  ajouterJours,
+  estDateLocale,
+  estHeureLocale,
+  instantDepuis,
+  jourDeSemaine,
+  type DateLocale,
+  type HeureLocale,
+} from "./heure";
+
+export { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE, modeDisponibiliteParDefaut, type ModeDisponibilite } from "./choix";
+
+/** 1 = lundi … 7 = dimanche, dans l'ordre de la semaine suisse. */
+export const JOURS_SEMAINE: readonly { jour: number; nom: string; court: string }[] = [
+  { jour: 1, nom: "Lundi", court: "Lun" },
+  { jour: 2, nom: "Mardi", court: "Mar" },
+  { jour: 3, nom: "Mercredi", court: "Mer" },
+  { jour: 4, nom: "Jeudi", court: "Jeu" },
+  { jour: 5, nom: "Vendredi", court: "Ven" },
+  { jour: 6, nom: "Samedi", court: "Sam" },
+  { jour: 7, nom: "Dimanche", court: "Dim" },
+];
+
+export type OffreCalendrier = Pick<Offre, "statut" | "archiveeLe" | "personnesMax" | "dureeMinutes" | "delaiMinHeures"> & {
+  id: string;
+  modeDisponibilite: ModeDisponibilite;
+};
+
+export type Horaire = { offreId: string; jour: number; heure: HeureLocale };
+export type DateOffre = { offreId: string; date: DateLocale; heure: HeureLocale };
+export type Fermeture = { id: string; du: DateLocale; au: DateLocale; motif: string };
+export type Blocage = { offreId: string; date: DateLocale; heure: HeureLocale; motif: string };
+/** Une réservation qui prend des places (E3). D'ici là, la liste est vide. */
+export type ReservationPlaces = { offreId: string; date: DateLocale; heure: HeureLocale; personnes: number };
+
+export type Disponibilites = {
+  horaires: Horaire[];
+  dates: DateOffre[];
+  fermetures: Fermeture[];
+  blocages: Blocage[];
+  /** Paires d'offres qui ne peuvent pas avoir lieu en même temps (règle E2, rang 1). */
+  incompatibles: [string, string][];
+  reservations: ReservationPlaces[];
+};
+
+export const DISPONIBILITES_VIDES: Disponibilites = {
+  horaires: [],
+  dates: [],
+  fermetures: [],
+  blocages: [],
+  incompatibles: [],
+  reservations: [],
+};
+
+export type Contexte = {
+  maintenant: Date;
+  /** Durée retenue pour une offre à durée variable : le réglage de la cave (`offreDureeMinutesDefaut`). */
+  dureeParDefautMinutes: number | null;
+};
+
+/**
+ * - `ferme` : une fermeture de la cave couvre ce jour (elle l'emporte sur tout) ;
+ * - `bloque` : bloqué à la main (E2.7) ;
+ * - `passe` : déjà commencé ;
+ * - `complet` : plus aucune place ;
+ * - `occupe` : une offre incompatible est réservée à une heure qui chevauche ;
+ * - `trop_proche` : plus proche que le délai minimum de l'offre (E1.9) ;
+ * - `ouvert` : réservable.
+ */
+export type EtatCreneau = "ouvert" | "complet" | "bloque" | "ferme" | "occupe" | "trop_proche" | "passe";
+
+export type Creneau = {
+  offreId: string;
+  date: DateLocale;
+  heure: HeureLocale;
+  debut: Date;
+  capacite: number;
+  prises: number;
+  restantes: number;
+  etat: EtatCreneau;
+  /** Motif de la fermeture ou du blocage. */
+  motif?: string;
+};
+
+const HEURE_MS = 3_600_000;
+const MINUTE_MS = 60_000;
+
+export function fermetureDu(date: DateLocale, fermetures: Fermeture[]): Fermeture | undefined {
+  return fermetures.find((f) => f.du <= date && date <= f.au);
+}
+
+/** Les heures d'une offre un jour donné, selon son mode. Une heure qui n'existe pas ce jour-là est écartée. */
+export function heuresDuJour(offre: Pick<OffreCalendrier, "id" | "modeDisponibilite">, date: DateLocale, d: Pick<Disponibilites, "horaires" | "dates">): HeureLocale[] {
+  let heures: HeureLocale[] = [];
+  if (offre.modeDisponibilite === "reguliers") {
+    const jour = jourDeSemaine(date);
+    heures = d.horaires.filter((h) => h.offreId === offre.id && h.jour === jour).map((h) => h.heure);
+  } else if (offre.modeDisponibilite === "dates") {
+    heures = d.dates.filter((x) => x.offreId === offre.id && x.date === date).map((x) => x.heure);
+  }
+  return [...new Set(heures)].filter((h) => instantDepuis(date, h)).sort();
+}
+
+function duree(offre: Pick<OffreCalendrier, "dureeMinutes">, ctx: Contexte): number {
+  return offre.dureeMinutes ?? ctx.dureeParDefautMinutes ?? 0;
+}
+
+/** Deux plages se chevauchent ; la fin est exclue. Une durée nulle occupe son heure de début. */
+export function chevauche(debutA: Date, dureeA: number, debutB: Date, dureeB: number): boolean {
+  const a = debutA.getTime();
+  const b = debutB.getTime();
+  if (a === b) return true;
+  return a < b + dureeB * MINUTE_MS && b < a + dureeA * MINUTE_MS;
+}
+
+function placesPrises(offreId: string, date: DateLocale, heure: HeureLocale, r: ReservationPlaces[]): number {
+  return r.filter((x) => x.offreId === offreId && x.date === date && x.heure === heure).reduce((n, x) => n + x.personnes, 0);
+}
+
+/** Les offres incompatibles avec celle-ci (la paire vaut dans les deux sens). */
+export function incompatiblesDe(offreId: string, paires: [string, string][]): string[] {
+  return paires.flatMap(([a, b]) => (a === offreId ? [b] : b === offreId ? [a] : []));
+}
+
+function estOccupee(offre: OffreCalendrier, debut: Date, offres: OffreCalendrier[], d: Disponibilites, ctx: Contexte): boolean {
+  const autres = incompatiblesDe(offre.id, d.incompatibles);
+  if (!autres.length) return false;
+  return d.reservations.some((r) => {
+    if (!autres.includes(r.offreId) || r.personnes <= 0) return false;
+    const autre = offres.find((o) => o.id === r.offreId);
+    const debutAutre = instantDepuis(r.date, r.heure);
+    if (!autre || !debutAutre) return false;
+    return chevauche(debut, duree(offre, ctx), debutAutre, duree(autre, ctx));
+  });
+}
+
+/** Les créneaux d'une offre un jour donné, avec leur état. */
+export function creneauxDuJour(
+  offre: OffreCalendrier,
+  date: DateLocale,
+  offres: OffreCalendrier[],
+  d: Disponibilites,
+  ctx: Contexte,
+): Creneau[] {
+  const fermeture = fermetureDu(date, d.fermetures);
+  return heuresDuJour(offre, date, d).map((heure) => {
+    const debut = instantDepuis(date, heure)!;
+    const capacite = offre.personnesMax;
+    const prises = placesPrises(offre.id, date, heure, d.reservations);
+    const blocage = d.blocages.find((b) => b.offreId === offre.id && b.date === date && b.heure === heure);
+    let etat: EtatCreneau = "ouvert";
+    let motif: string | undefined;
+    if (fermeture) [etat, motif] = ["ferme", fermeture.motif];
+    else if (blocage) [etat, motif] = ["bloque", blocage.motif];
+    else if (debut <= ctx.maintenant) etat = "passe";
+    else if (prises >= capacite) etat = "complet";
+    else if (estOccupee(offre, debut, offres, d, ctx)) etat = "occupe";
+    else if (debut.getTime() - ctx.maintenant.getTime() < offre.delaiMinHeures * HEURE_MS) etat = "trop_proche";
+    return { offreId: offre.id, date, heure, debut, capacite, prises, restantes: Math.max(0, capacite - prises), etat, motif };
+  });
+}
+
+/** Les créneaux de plusieurs offres sur une plage de dates (bornes incluses), triés par début. */
+export function creneauxSurPlage(
+  offres: OffreCalendrier[],
+  du: DateLocale,
+  au: DateLocale,
+  d: Disponibilites,
+  ctx: Contexte,
+): Creneau[] {
+  const out: Creneau[] = [];
+  for (let date = du; date <= au; date = ajouterJours(date, 1)) {
+    for (const o of offres) out.push(...creneauxDuJour(o, date, offres, d, ctx));
+  }
+  return out.sort((a, b) => a.debut.getTime() - b.debut.getTime());
+}
+
+/** Un créneau « à venir » existe pour le visiteur : ni passé, ni fermé, ni bloqué. */
+export function estAVenir(c: Creneau): boolean {
+  return c.etat !== "passe" && c.etat !== "ferme" && c.etat !== "bloque";
+}
+
+/** Les créneaux à venir d'une offre, d'aujourd'hui jusqu'à l'horizon de la cave (en jours, bornes incluses). */
+export function creneauxAVenir(
+  offre: OffreCalendrier,
+  offres: OffreCalendrier[],
+  d: Disponibilites,
+  ctx: Contexte,
+  aujourdhui: DateLocale,
+  horizonJours: number,
+): Creneau[] {
+  return creneauxSurPlage([offre], aujourdhui, ajouterJours(aujourdhui, horizonJours), d, ctx).filter(estAVenir);
+}
+
+/**
+ * Règle E1 complétée par E2 : réservable si publiée et au moins un créneau à venir.
+ * Une offre « sur demande » n'a pas de créneau fixe : publiée, elle est réservable.
+ */
+export function etatOffreCalendrier(offre: Pick<OffreCalendrier, "statut" | "archiveeLe" | "modeDisponibilite">, nbCreneauxAVenir: number): EtatOffre {
+  return etatOffre(offre, offre.modeDisponibilite === "sur_demande" ? 1 : nbCreneauxAVenir);
+}
+
+/* ---------- Saisie ---------- */
+
+export const MESSAGES_CALENDRIER = {
+  heure: "Indique une heure, par exemple 10:00.",
+  date: "Indique une date valide.",
+  datePassee: "Cette date est déjà passée.",
+  heureInexistante: "Cette heure n'existe pas ce jour-là (changement d'heure).",
+  jour: "Choisis un jour de la semaine.",
+  motif: "Indique le motif, par exemple « vendanges ».",
+  plage: "La date de fin est avant la date de début.",
+  soiMeme: "Une offre ne peut pas être incompatible avec elle-même.",
+  pasDeCreneau: "Cette offre n'a pas de créneau à cette heure.",
+  creneauPasse: "Ce créneau est déjà passé.",
+  mode: "Choisis comment l'offre se réserve.",
+  fermetureInconnue: "Cette fermeture n'existe plus.",
+} as const;
+export type CleMessageCalendrier = keyof typeof MESSAGES_CALENDRIER;
+
+/** La clé d'un message de refus, pour le passer dans une adresse sans y mettre de texte libre. */
+export function cleDuMessage(message: string): CleMessageCalendrier | undefined {
+  return (Object.keys(MESSAGES_CALENDRIER) as CleMessageCalendrier[]).find((k) => MESSAGES_CALENDRIER[k] === message);
+}
+
+/** Ce que la liste des offres et l'agenda montrent d'une offre : son état, son prochain créneau, combien sont à venir. */
+export type ResumeCalendrier = { etat: EtatOffre; prochain?: Creneau; nbAVenir: number };
+
+export function resumerCalendrier(
+  offres: (OffreCalendrier & Pick<Offre, "statut" | "archiveeLe">)[],
+  d: Disponibilites,
+  ctx: Contexte,
+  aujourdhui: DateLocale,
+  horizonJours: number,
+): Map<string, ResumeCalendrier> {
+  return new Map(
+    offres.map((o) => {
+      const aVenir = creneauxAVenir(o, offres, d, ctx, aujourdhui, horizonJours);
+      return [o.id, { etat: etatOffreCalendrier(o, aVenir.length), prochain: aVenir[0], nbAVenir: aVenir.length }];
+    }),
+  );
+}
+
+export function verifierHoraire(jour: number, heure: string): string | null {
+  if (!Number.isInteger(jour) || jour < 1 || jour > 7) return MESSAGES_CALENDRIER.jour;
+  if (!estHeureLocale(heure)) return MESSAGES_CALENDRIER.heure;
+  return null;
+}
+
+/** E2.2 — Une date ponctuelle : valide, existante, à venir. */
+export function verifierDateOffre(date: string, heure: string, maintenant: Date): string | null {
+  if (!estDateLocale(date)) return MESSAGES_CALENDRIER.date;
+  if (!estHeureLocale(heure)) return MESSAGES_CALENDRIER.heure;
+  const debut = instantDepuis(date, heure);
+  if (!debut) return MESSAGES_CALENDRIER.heureInexistante;
+  if (debut <= maintenant) return MESSAGES_CALENDRIER.datePassee;
+  return null;
+}
+
+/** E2.4 — Une fermeture : un motif et une plage dans l'ordre (un seul jour possible). */
+export function verifierFermeture(f: { du: string; au: string; motif: string }): string | null {
+  if (!f.motif.trim()) return MESSAGES_CALENDRIER.motif;
+  if (!estDateLocale(f.du) || !estDateLocale(f.au)) return MESSAGES_CALENDRIER.date;
+  if (f.au < f.du) return MESSAGES_CALENDRIER.plage;
+  return null;
+}
+
+/** Une paire s'enregistre dans un seul ordre (la plus petite d'abord). */
+export function paireOrdonnee(a: string, b: string): [string, string] {
+  if (a === b) throw new Error(MESSAGES_CALENDRIER.soiMeme);
+  return a < b ? [a, b] : [b, a];
+}

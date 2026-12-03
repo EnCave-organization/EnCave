@@ -43,6 +43,7 @@ const reglages = {
   offreDelaiMinHeuresDefaut: 5,
   offreAnnulationHeuresDefaut: 36,
   ageMaxEnfant: 12,
+  horizonJours: 180,
 };
 
 async function nouvelleCave(slug: string, adresse: string): Promise<Cave> {
@@ -172,7 +173,7 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
 
   it("E1.2 : un type inconnu est refusé par la base", async () => {
     await expect(
-      avecCave(caveA.id, (tx) => tx.execute(sql`insert into offres (cave_id, type, mode_prix, personnes_min, personnes_max, langues_parlees, langues_publiees, confirmation, delai_min_heures, annulation_gratuite_heures) values (${caveA.id}, 'concert', 'gratuit', 1, 1, '{fr}', '{fr}', 'immediate', 0, 0)`), b),
+      avecCave(caveA.id, (tx) => tx.execute(sql`insert into offres (cave_id, type, mode_prix, personnes_min, personnes_max, langues_parlees, langues_publiees, confirmation, delai_min_heures, annulation_gratuite_heures, mode_disponibilite) values (${caveA.id}, 'concert', 'gratuit', 1, 1, '{fr}', '{fr}', 'immediate', 0, 0, 'reguliers')`), b),
     ).rejects.toThrow();
   });
 });
@@ -391,7 +392,7 @@ describe("Cloisonnement entre caves", () => {
 
   it("A ne peut pas écrire une ligne au nom de B", async () => {
     await expect(
-      avecCave(caveA.id, (tx) => tx.execute(sql`insert into offres (cave_id, type, mode_prix, personnes_min, personnes_max, langues_parlees, langues_publiees, confirmation, delai_min_heures, annulation_gratuite_heures) values (${caveB.id}, 'visite', 'gratuit', 1, 1, '{fr}', '{fr}', 'immediate', 0, 0)`), b),
+      avecCave(caveA.id, (tx) => tx.execute(sql`insert into offres (cave_id, type, mode_prix, personnes_min, personnes_max, langues_parlees, langues_publiees, confirmation, delai_min_heures, annulation_gratuite_heures, mode_disponibilite) values (${caveB.id}, 'visite', 'gratuit', 1, 1, '{fr}', '{fr}', 'immediate', 0, 0, 'reguliers')`), b),
     ).rejects.toMatchObject({ cause: { message: expect.stringMatching(/row-level security/) } });
   });
 

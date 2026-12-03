@@ -5,6 +5,8 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  check,
+  date,
   integer,
   jsonb,
   pgEnum,
@@ -14,7 +16,10 @@ import {
   timestamp,
   uuid,
   index,
+  smallint,
+  unique,
 } from "drizzle-orm/pg-core";
+import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
 
 export const langue = pgEnum("langue", LANGUES);
@@ -23,6 +28,7 @@ export const modePrix = pgEnum("mode_prix", MODES_PRIX);
 export const confirmation = pgEnum("confirmation", CONFIRMATIONS);
 export const etatTexte = pgEnum("etat_texte", ETATS_TEXTE);
 export const statutOffre = pgEnum("statut_offre", ["brouillon", "publiee"]);
+export const modeDisponibilite = pgEnum("mode_disponibilite", MODES_DISPONIBILITE);
 
 const horodatage = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -46,6 +52,8 @@ export const caves = pgTable("caves", {
   offreAnnulationHeuresDefaut: integer().notNull(),
   /** Âge jusqu'auquel s'applique le tarif enfant (E1.3). */
   ageMaxEnfant: integer().notNull(),
+  /** E2 — Jusqu'à combien de jours à l'avance les créneaux sont proposés. */
+  horizonJours: integer().notNull(),
   creeeLe: horodatage(),
 });
 
@@ -75,6 +83,8 @@ export const offres = pgTable(
     infosPratiques: text().notNull().default(""),
     /** E1.8 — Ce que la cave a dicté, quand l'offre vient d'un message vocal (transcription). */
     dictee: text(),
+    /** E2.1 à E2.3 — Créneaux réguliers, dates précises ou sur demande. */
+    modeDisponibilite: modeDisponibilite().notNull(),
     creeeLe: horodatage(),
     modifieeLe: horodatage(),
   },
@@ -153,4 +163,103 @@ export const journal = pgTable(
     le: horodatage(),
   },
   (t) => [index("journal_objet_idx").on(t.caveId, t.objet, t.objetId)],
+);
+
+/* ---------- E2 — Calendrier et disponibilités ---------- */
+
+const heureLocale = () => text().notNull();
+const dateLocale = () => date({ mode: "string" }).notNull();
+
+/** E2.1 — Horaires réguliers : un jour de la semaine (1 = lundi … 7 = dimanche) et une heure suisse. */
+export const offreHoraires = pgTable(
+  "offre_horaires",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    offreId: uuid()
+      .notNull()
+      .references(() => offres.id, { onDelete: "cascade" }),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    jour: smallint().notNull(),
+    heure: heureLocale(),
+  },
+  (t) => [
+    unique("offre_horaires_unique").on(t.offreId, t.jour, t.heure),
+    check("offre_horaires_jour", sql`${t.jour} between 1 and 7`),
+    check("offre_horaires_heure", sql`${t.heure} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+  ],
+);
+
+/** E2.2 — Dates ponctuelles (événements). */
+export const offreDates = pgTable(
+  "offre_dates",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    offreId: uuid()
+      .notNull()
+      .references(() => offres.id, { onDelete: "cascade" }),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    date: dateLocale(),
+    heure: heureLocale(),
+  },
+  (t) => [
+    unique("offre_dates_unique").on(t.offreId, t.date, t.heure),
+    check("offre_dates_heure", sql`${t.heure} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`),
+  ],
+);
+
+/** E2.4 — Fermetures de la cave (toutes les offres), bornes incluses. */
+export const fermetures = pgTable(
+  "fermetures",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    du: dateLocale(),
+    au: dateLocale(),
+    motif: text().notNull(),
+  },
+  (t) => [index("fermetures_cave_idx").on(t.caveId), check("fermetures_plage", sql`${t.au} >= ${t.du}`)],
+);
+
+/** E2.7 — Un créneau bloqué à la main. */
+export const creneauxBloques = pgTable(
+  "creneaux_bloques",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    offreId: uuid()
+      .notNull()
+      .references(() => offres.id, { onDelete: "cascade" }),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    date: dateLocale(),
+    heure: heureLocale(),
+    motif: text().notNull(),
+    /** La personne qui a bloqué. Vide tant que la connexion des utilisateurs n'existe pas. */
+    par: text(),
+    bloqueLe: horodatage(),
+  },
+  (t) => [unique("creneaux_bloques_unique").on(t.offreId, t.date, t.heure)],
+);
+
+/** Règle E2 : deux offres qui ne peuvent pas avoir lieu en même temps. Une paire, rangée dans un seul ordre. */
+export const offresIncompatibles = pgTable(
+  "offres_incompatibles",
+  {
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    offreA: uuid()
+      .notNull()
+      .references(() => offres.id, { onDelete: "cascade" }),
+    offreB: uuid()
+      .notNull()
+      .references(() => offres.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.offreA, t.offreB] }), check("offres_incompatibles_ordre", sql`${t.offreA} < ${t.offreB}`)],
 );
