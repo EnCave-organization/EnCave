@@ -178,15 +178,22 @@ test("semaine : glisser un événement vers le jour suivant le déplace", async 
   await expect(page.getByText(/est maintenant réservable/)).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(`${CAVE}/agenda?v=semaine&d=${mercredi}`);
+  // On arrive d'une semaine plus tôt, avec la flèche : le retour doit suivre la semaine affichée.
+  const avant = new Date(x.getTime() - 7 * 86_400_000).toISOString().slice(0, 10);
+  await page.goto(`${CAVE}/agenda?v=semaine&d=${avant}`);
+  await page.getByRole("link", { name: "Suivant" }).click();
+  await expect(page.locator(`[data-jour="${mercredi}"]`)).toBeVisible();
   const tuile = page.locator(`[data-deplacer][data-date="${mercredi}"]`).filter({ hasText: titre });
   await expect(tuile).toBeVisible();
+  await tuile.scrollIntoViewIfNeeded();
   const t = (await tuile.boundingBox())!;
   const cible = (await page.locator(`[data-jour="${jeudi}"]`).boundingBox())!;
   await page.mouse.move(t.x + 10, t.y + 10);
   await page.mouse.down();
-  await page.mouse.move(cible.x + 30, cible.y + 120, { steps: 10 });
+  // Même hauteur que la tuile, dans la colonne du jeudi (les jours sont côte à côte sur ordinateur).
+  await page.mouse.move(cible.x + 30, t.y + 10, { steps: 10 });
   await page.mouse.up();
   await expect(page.getByText("Créneau déplacé.")).toBeVisible();
+  await expect(page.locator(`[data-jour="${jeudi}"]`)).toBeVisible();
   await expect(page.locator(`[data-deplacer][data-date="${jeudi}"]`).filter({ hasText: titre })).toBeVisible();
 });

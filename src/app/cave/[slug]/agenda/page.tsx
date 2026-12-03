@@ -344,11 +344,11 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
       {vue === "jour" ? (
         vueJour()
       ) : vue === "mois" ? (
-        <GlisserPlage slug={slug} retour={retour} aujourdhui={aujourdhui}>
+        <GlisserPlage key={retour} slug={slug} retour={retour} aujourdhui={aujourdhui}>
           {vueMoisAvecJour()}
         </GlisserPlage>
       ) : (
-        <GlisserCreneaux slug={slug} retour={retour} aujourdhui={aujourdhui}>
+        <GlisserCreneaux key={retour} slug={slug} retour={retour} aujourdhui={aujourdhui}>
           {vueSemaine()}
         </GlisserCreneaux>
       )}
