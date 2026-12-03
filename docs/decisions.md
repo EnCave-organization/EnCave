@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-02
+maj: 2026-12-03
 ---
 
 # Registre des décisions
@@ -328,4 +328,10 @@ maj: 2026-12-02
 **Décision :** (1) La version téléphone de la maquette (`docs/maquettes/app/`) est reprise dans un fichier à part, `telephone.css`, avec des règles ajoutées au design system (`docs/design-system/project/README.md`, section « Espacement et mise en page ») : rien ne déborde ni ne se coupe, un libellé trop long passe à la ligne ; une carte de liste se lit en trois lignes au plus, sans valeur orpheline ; un choix à plusieurs options prend toute la largeur ; texte courant à 15 px (16 px côté visiteur), rien sous 12 px ; toute zone à toucher fait 44 px. (2) Le chargement a un composant, `Loader` (`docs/design-system/project/components/Loader/`) : le nom « EnCave » qui s'écrit lettre après lettre, en trois tailles, affiché après 300 ms d'attente ; un bouton garde son libellé et montre trois points. Il remplace la règle « lignes grises » du design system et le squelette provisoire de D-054 (retiré par D-056) ; dans le code, il se branche sur le lien touché, pas dans un `loading.tsx`. Jamais de roue.
 **Pourquoi :** Sam, le 3.12.2026 : « les versions mobile puent un peu, les textes dépassent, c'est hyper compact », puis « il nous faut des loaders, un truc EnCave qui s'écrit, pour chaque chargement ». La relecture à 390 px a confirmé une vingtaine de défauts : listes empilées dans l'ordre des colonnes de l'ordinateur, onglets et boutons qui débordent, agenda du mois à 10,5 px, zones de toucher de 30 à 36 px. La cause était une règle générique « chaque ligne devient une carte » : chaque liste a maintenant sa mise en page téléphone. Le vigneron travaille au téléphone (garde-fou 5), c'est donc la version qui compte le plus. Écartés : garder les lignes grises (Sam veut un signe de la marque) ; un loader plein écran à chaque changement de page (il ralentirait une application déjà rapide, d'où le seuil de 300 ms) ; une roue.
 **Décidé par :** Sam (la demande et le loader) ; agent (les règles et les tailles)
+**Statut :** active
+
+## D-057 · 03.12.2026 · Règle de performance : budgets, mesure avant et après, vérifiée à chaque relecture
+**Décision :** (1) Une règle `.claude/rules/performance.md`, lue par chaque fil, fixe les budgets sur téléphone : changer de page en moins de 300 ms une fois la base réveillée, une action en moins de 500 ms hors IA, un retour immédiat et un délai nommé pour l'IA. (2) Tout changement qui touche la navigation, les données d'une page ou le chargement se mesure avant et après avec `scripts/mesurer-navigation.mjs` ; les chiffres vont dans la PR. (3) Le `verificateur` contrôle ce point avant chaque merge. (4) Les pratiques acquises y sont écrites : une transaction par affichage, `cache` de React, appels lents hors transaction, pas de `loading.tsx` (D-056), pas de cache partagé entre caves (D-049).
+**Pourquoi :** Sam (3.12.2026) : « mainteant l'app est petite mais on doit garder ça en tête tout le long ». Une décision au registre ne suffit pas : une règle est relue par chaque fil et contrôlée à chaque relecture. Écartés : un test de performance en CI (trop instable sur les machines partagées de GitHub, pour l'instant).
+**Décidé par :** agent ; la demande vient de Sam
 **Statut :** active
