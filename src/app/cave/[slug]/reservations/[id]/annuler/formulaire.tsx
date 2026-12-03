@@ -21,6 +21,11 @@ export function FormulaireAnnulation({ slug, id, motifs, refus, prevenu, retour 
             </label>
           ))}
         </div>
+        {!motif && (
+          <p className="quiet">
+            Choisis un motif. « {MOTIF_ERREUR} » {refus ? "refuse" : "annule"} sans prévenir le visiteur.
+          </p>
+        )}
       </fieldset>
       {!erreur && (
         <label className="ec-field">

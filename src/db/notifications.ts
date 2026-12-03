@@ -16,6 +16,8 @@ import { fichierAgenda } from "@/domaine/notifications/ics";
 import {
   configEnvoi,
   decisionEnvoi,
+  ERREUR_DE,
+  ETAT_DE,
   rappelDu,
   rendreAlerte,
   rendreMessageVisiteur,
@@ -134,8 +136,6 @@ function aReprendre(t: typeof messagesVisiteur | typeof messagesCave, maintenant
   );
 }
 
-const ETAT_DE: Record<Exclude<Pret["decision"], "envoyer">, EtatEnvoi> = { simuler: "simule", bloquer: "bloque", sans_adresse: "bloque" };
-const ERREUR_DE: Partial<Record<Pret["decision"], string>> = { sans_adresse: "Pas d'adresse e-mail.", bloquer: "Adresse hors de la liste de test." };
 
 /**
  * Envoie tout ce qui attend pour une cave. Trois temps : réserver les messages et les rendre (une transaction),

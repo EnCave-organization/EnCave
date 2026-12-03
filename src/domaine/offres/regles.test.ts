@@ -10,6 +10,7 @@ import {
   groupeCatalogue,
   lieuDans,
   manquesDans,
+  bandeauLangues,
   texteManques,
   nouvelleOffre,
   retirerLangues,
@@ -322,5 +323,20 @@ describe("Campagne 2 du 3.12.2026 — traductions incomplètes", () => {
     expect(manquesDans({ ...offre, lieu: "" }, "de")).toEqual([]);
     expect(texteManques(["lieu"], "de")).toBe("Le lieu de rendez-vous n'est pas traduit en allemand : le message le donnera en français.");
     expect(texteManques(["titre"], "en")).toContain("pas de titre relu en anglais");
+  });
+});
+
+describe("Campagne 3 du 3.12.2026 — le bandeau de publication", () => {
+  const offre = { textes: [{ langue: "de" as const, titre: "Degustation", description: "", etat: "a_relire" as const }] };
+  it("une langue vide n'est pas « à relire »", () => {
+    expect(bandeauLangues(offre, ["en"])).toEqual({
+      titre: "Une langue n'a pas de texte",
+      texte: "Pas de texte en anglais. Un visiteur ne lit jamais un texte que tu n'as pas validé.",
+    });
+  });
+  it("une langue vide et une à relire", () => {
+    const b = bandeauLangues(offre, ["de", "en"]);
+    expect(b.titre).toBe("Des langues restent à relire");
+    expect(b.texte).toBe("Pas de texte en anglais. Le texte en allemand n'est pas encore relu. Un visiteur ne lit jamais un texte que tu n'as pas validé.");
   });
 });

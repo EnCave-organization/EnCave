@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   configEnvoi,
   decisionEnvoi,
+  libelleEnvoi,
   etatLien,
   rappelDu,
   rendreAlerte,
@@ -192,5 +193,21 @@ describe("E4.3 — délai d'annulation dit en jours (campagne métier du 3.12.20
     expect(TEXTES_LIEN.de.annulationGratuite(48)).toBe("Kostenlose Stornierung bis 2 Tage vor dem Besuch.");
     expect(TEXTES_LIEN.de.annulationGratuite(24)).toBe("Kostenlose Stornierung bis 24 Stunden vor dem Besuch.");
     expect(TEXTES_LIEN.fr.annulationGratuite(36)).toBe("Annulation gratuite jusqu'à 36 heures avant la visite.");
+  });
+});
+
+describe("Campagne 3 du 3.12.2026 — l'état d'un message tout juste préparé", () => {
+  const h = () => "10:00";
+  const pret = { etat: "a_envoyer" as const, erreur: null, envoyeLe: null };
+  it("en mode essai, la fiche dit déjà que rien ne part", () => {
+    expect(libelleEnvoi(pret, configEnvoi({}), "katrin@example.ch", h)).toBe("Mode essai : rien n'est parti");
+  });
+  it("sans e-mail, la fiche le dit tout de suite", () => {
+    expect(libelleEnvoi(pret, configEnvoi({}), null, h)).toBe("Pas d'adresse e-mail.");
+  });
+  it("en mode réel, le message est prêt à partir ; envoyé, l'heure", () => {
+    const reel = configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "a@b.ch" });
+    expect(libelleEnvoi(pret, reel, "katrin@example.ch", h)).toBe("Prêt à partir");
+    expect(libelleEnvoi({ ...pret, etat: "envoye", envoyeLe: new Date() }, reel, "katrin@example.ch", h)).toBe("Envoyé le 10:00");
   });
 });
