@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-02
+maj: 2026-12-03
 ---
 
 # Progression
@@ -19,6 +19,7 @@ maj: 2026-12-02
 - **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
 - **Socle du code posé le 2.12.2026 (D-045) :** Next.js 16 à la racine, une page « EnCave », tests (Vitest, Playwright), CI GitHub Actions, `vercel.json`. En ligne sur https://encave-ashen.vercel.app (projet Vercel `encave`, créé par Sam le 2.12.2026). Base Neon branchée à Francfort, sans table (D-046). Tout ce qui tourne : [[infrastructure]] (`docs/infrastructure.md`).
 - **E1 « Catalogue d'offres » en code depuis le 2.12.2026 (D-049 à D-051) :** tables et cloisonnement par cave, liste et fiche d'une offre (créer, modifier, publier, dupliquer, archiver), traduction allemand et anglais proposée par l'IA et relue par la cave. Démo en ligne avec une cave fictive : https://encave-ashen.vercel.app/cave/trois-murets/offres. Reste pour E1 : dictée (E1.8) et photos (E1.6). Plan : `docs/produit/plans/e1-catalogue.md`.
+- **Modèles IA revus le 3.12.2026 (D-059) :** traduction et remplissage d'une offre dictée passent de Claude Sonnet 5.5 à Claude Haiku 5.5 (environ 20 fois moins cher), choix de Sam. Transcription inchangée (Voxtral Mini Transcribe 3). Chaque modèle se change par une variable dans Vercel, sans code.
 - **Prochaine étape :** finir E1 (dictée, photos), puis E2 « Calendrier » (les créneaux rendent une offre réservable).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 

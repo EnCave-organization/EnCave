@@ -46,7 +46,7 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 | Photos des offres | Vercel Blob, store à Francfort | 0 $ | moins de 1 $ / mois |
 | Connexion des utilisateurs | Better Auth, dans notre base | 0 $ | 0 $ |
 | E-mails | Brevo (entreprise française, données dans l'UE) | 0 $ (300 e-mails par jour) | 0 $ jusqu'à ~10 caves |
-| IA (traductions, plus tard l'assistant) | OpenRouter (crédits de Sam), modèles Claude par défaut, via le SDK IA de Vercel | moins de 1 $ | 1 à 5 $ / mois (L1), pris sur les crédits |
+| IA (traductions, plus tard l'assistant) | OpenRouter (crédits de Sam), Claude Haiku 5.5 par défaut, appelé directement (`fetch`) | moins de 1 $ | 1 à 5 $ / mois (L1), pris sur les crédits |
 | Dictée vocale (E1.8) | Mistral Voxtral, via OpenRouter | moins de 0,10 $ | moins de 1 $ / mois |
 | Tâches planifiées | Vercel Cron | 0 $ | 0 $ |
 | Code, CI, relecture | GitHub (repo privé, Actions) | 0 $ | 0 $ |
@@ -91,10 +91,10 @@ Vercel Cron lance une tâche chaque jour (rappels de la veille, résumé du soir
 Connexion OAuth au compte de la cave, puis notifications poussées par Google et Microsoft dès qu'un rendez-vous change : le créneau se bloque en moins de 5 minutes (critère E2). Dans l'autre sens, chaque réservation EnCave est écrite dans l'agenda de la cave. À prévoir au nom de Sam : enregistrer l'application chez Google (vérification gratuite mais de quelques semaines pour l'accès aux agendas) et chez Microsoft.
 
 ### IA
-- **Toute l'IA intégrée à l'application passe par OpenRouter** (choix de Sam, D-042) : une seule clé, ses crédits, et le choix du modèle à chaque usage. Appel via le SDK IA de Vercel et son fournisseur OpenRouter. Modèles par défaut : Claude (Sonnet pour rédiger et traduire, Haiku pour les tâches simples). Les agents qui écrivent le code (Claude Code) ne sont pas concernés : ils restent sur l'abonnement Claude de Sam.
+- **Toute l'IA intégrée à l'application passe par OpenRouter** (choix de Sam, D-042) : une seule clé, ses crédits, et le choix du modèle à chaque usage. Appel direct à l'API d'OpenRouter (`fetch`, `src/connecteurs/openrouter/client.ts`), sans le SDK IA de Vercel : deux fonctions suffisent. Modèle par défaut : Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) pour traduire et remplir une offre dictée (D-059). Chaque modèle se change par une variable d'environnement, sans toucher au code : `OPENROUTER_MODELE_TRADUCTION`, `OPENROUTER_MODELE_DICTEE`, `OPENROUTER_MODELE_TRANSCRIPTION`. Les agents qui écrivent le code (Claude Code) ne sont pas concernés : ils restent sur l'abonnement Claude de Sam.
 - **En L1**, l'IA traduit et rédige les offres (E1.7) et remplit une offre dictée (E1.8) : aucune donnée de visiteur. On active quand même deux réglages d'OpenRouter sur chaque appel : aucune conservation des données (« zero data retention ») et refus des fournisseurs qui collectent les données.
 - **En L3**, quand l'assistant lira les messages des visiteurs (données personnelles), il faudra que le traitement reste en Europe (nLPD). OpenRouter le permet avec son routage UE (`eu.openrouter.ai`), réservé à ses plans Business et Enterprise. Avant la L3, on vérifie son prix ; s'il dépasse 10 $ par mois, la question revient à Sam. Sinon, repli : Claude via Amazon Bedrock avec traitement dans l'UE. Les messages ne servent jamais à entraîner des modèles.
-- **Voix** : Claude ne transcrit pas l'audio. Mistral Voxtral (entreprise française), disponible sur OpenRouter, environ 0,003 $ la minute.
+- **Voix** : Claude ne transcrit pas l'audio. Mistral Voxtral Mini Transcribe 3 (`mistralai/voxtral-mini-transcribe-3-0`, entreprise française), via OpenRouter, environ 0,0035 $ la minute (relevé le 3.12.2026).
 - Les outils d'EnCave (disponibilités, créer une réservation…) seront exposés comme un serveur MCP : l'assistant s'en sert, et c'est une brique vendable (garde-fou 4).
 
 ### Paiement (L4, pressenti)
@@ -172,7 +172,7 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 - Resend, régions et données de compte : https://resend.com/docs/dashboard/domains/regions
 - Stripe, TWINT avec Connect : https://docs.stripe.com/payments/twint ; prix en Suisse : https://stripe.com/ch/pricing
 - Claude sur Bedrock depuis Zurich, inférence dans l'UE : https://aws.amazon.com/blogs/alps/unlocking-ai-flexibility-in-switzerland-a-guide-to-cross-region-inference-for-eu-data-processing-and-model-access
-- Mistral Voxtral, 0,003 $ la minute : https://mistral.ai/news/voxtral-transcribe-2 ; sur OpenRouter : https://openrouter.ai/models/mistralai/voxtral-mini-transcribe-2602
+- Prix des modèles sur OpenRouter, relevés le 3.12.2026 (`https://openrouter.ai/api/v1/models`) : Claude Haiku 5.5, 0,10 $ par million de tokens lus et 0,50 $ écrits (https://openrouter.ai/anthropic/claude-haiku-5.5) ; Voxtral Mini Transcribe 3, environ 0,0035 $ la minute (https://openrouter.ai/mistralai/voxtral-mini-transcribe-3-0).
 - OpenRouter, routage UE (plans Business et Enterprise) : https://openrouter.ai/docs/guides/features/in-region-routing ; aucune conservation des données : https://openrouter.ai/docs/guides/privacy/logging
 
 **À vérifier** (connus de l'agent, non revérifiés le 2.12.2026) : Supabase gratuit en pause après 7 jours d'inactivité et Pro à 25 $ par mois (https://supabase.com/pricing) ; données de Clerk aux États-Unis (https://clerk.com/pricing) ; Auth.js sans gestion d'organisations (https://authjs.dev) ; Better Auth et son module organisation (https://www.better-auth.com/docs/plugins/organization) ; Cloudflare Workers gratuit en usage commercial (https://developers.cloudflare.com/workers/platform/pricing/) ; prix des SMS Brevo vers la Suisse : inconnu ; prix du plan Pro de Resend : environ 20 $ par mois d'après des guides tiers.
