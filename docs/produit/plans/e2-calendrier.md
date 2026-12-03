@@ -6,7 +6,7 @@ maj: 2026-12-03
 
 # Plan E2 — Calendrier et disponibilités
 
-> **Fait le 3.12.2026 en une seule PR** (données, règles, écran Disponibilités, Agenda). Décisions : D-060, D-061 (E2.6 reporté). Écart au plan : un état `occupe` pour un créneau dont l'offre incompatible est réservée.
+> **Fait le 3.12.2026 en une seule PR** (données, règles, écran Disponibilités, Agenda). Décisions : D-060, D-061 (E2.6 reporté). Écarts au plan, le code fait foi : un état `occupe` (offre incompatible réservée) ; noms en base `mode_disponibilite`, `jour`, `bloque_le`, `offres_incompatibles` ; heure stockée en texte « HH:MM » avec contrôle ; validations dans `regles.ts` ; `compterCreneauxAVenir` remplacé par `chargerCalendrier` + `resumerCalendrier`.
 
 > Préparé par le `planificateur` le 3.12.2026, choix du chef de cave inclus. Source : [[produit/reference-encave]], section E2, et les maquettes `docs/maquettes/app/e-offres.js` (offres/:id/disponibilites) et `e-agenda.js`.
 

@@ -174,7 +174,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E2.3** Mode « sur demande » : pas de créneau fixe, le visiteur propose une date, la cave valide.
 - **E2.4** Fermetures et exceptions (vendanges, vacances, jours fériés).
 - **E2.5** Vues jour, semaine et mois, avec les places prises et restantes.
-- **E2.6** Synchronisation avec Outlook et Google Agenda, dans les deux sens : un rendez-vous personnel bloque le créneau, une réservation EnCave apparaît dans l'agenda.
+- **E2.6** Synchronisation avec Outlook et Google Agenda, dans les deux sens : un rendez-vous personnel bloque le créneau, une réservation EnCave apparaît dans l'agenda. *(Développée après E3, par abonnement iCal : D-061.)*
 - **E2.7** Bloquer un créneau à la main en un geste depuis le téléphone.
 
 **Règles de gestion**

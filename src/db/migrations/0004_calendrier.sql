@@ -68,7 +68,7 @@ ALTER TABLE "offre_horaires" ADD CONSTRAINT "offre_horaires_cave_id_caves_id_fk"
 ALTER TABLE "offres_incompatibles" ADD CONSTRAINT "offres_incompatibles_cave_id_caves_id_fk" FOREIGN KEY ("cave_id") REFERENCES "public"."caves"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "offres_incompatibles" ADD CONSTRAINT "offres_incompatibles_offre_a_offres_id_fk" FOREIGN KEY ("offre_a") REFERENCES "public"."offres"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "offres_incompatibles" ADD CONSTRAINT "offres_incompatibles_offre_b_offres_id_fk" FOREIGN KEY ("offre_b") REFERENCES "public"."offres"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "fermetures_cave_idx" ON "fermetures" USING btree ("cave_id");;--> statement-breakpoint
+CREATE INDEX "fermetures_cave_idx" ON "fermetures" USING btree ("cave_id");--> statement-breakpoint
 -- Cloisonnement par cave, comme 0001 : rôle encave_app, RLS activée et forcée.
 GRANT SELECT, INSERT, UPDATE, DELETE ON offre_horaires, offre_dates, fermetures, creneaux_bloques, offres_incompatibles TO encave_app;--> statement-breakpoint
 ALTER TABLE offre_horaires ENABLE ROW LEVEL SECURITY;--> statement-breakpoint

@@ -20,7 +20,8 @@ maj: 2026-12-03
 - **Socle du code posé le 2.12.2026 (D-045) :** Next.js 16 à la racine, une page « EnCave », tests (Vitest, Playwright), CI GitHub Actions, `vercel.json`. En ligne sur https://encave-ashen.vercel.app (projet Vercel `encave`, créé par Sam le 2.12.2026). Base Neon branchée à Francfort, sans table (D-046). Tout ce qui tourne : [[infrastructure]] (`docs/infrastructure.md`).
 - **E1 « Catalogue d'offres » en code depuis le 2.12.2026 (D-049 à D-051) :** tables et cloisonnement par cave, liste et fiche d'une offre (créer, modifier, publier, dupliquer, archiver), traduction allemand et anglais proposée par l'IA et relue par la cave. Démo en ligne avec une cave fictive : https://encave-ashen.vercel.app/cave/trois-murets/offres. Reste pour E1 : dictée (E1.8) et photos (E1.6). Plan : `docs/produit/plans/e1-catalogue.md`.
 - **Modèles IA revus le 3.12.2026 (D-059) :** traduction et remplissage d'une offre dictée passent de Claude Sonnet 5.5 à Claude Haiku 5.5 (environ 20 fois moins cher), choix de Sam. Transcription inchangée (Voxtral Mini Transcribe 3). Chaque modèle se change par une variable dans Vercel, sans code.
-- **Prochaine étape :** finir E1 (dictée, photos), puis E2 « Calendrier » (les créneaux rendent une offre réservable).
+- **E2 « Calendrier et disponibilités » en code depuis le 3.12.2026 (D-060, PR #47) :** chaque offre a ses créneaux réguliers, ses dates ou le mode « sur demande » ; fermetures de la cave ; offres incompatibles ; onglet Agenda (jour, semaine, mois) où l'on bloque un créneau d'un toucher. Les créneaux se calculent à la volée, en heure suisse. Outlook et Google Agenda (E2.6) reportés après E3 (D-061). Plan : `docs/produit/plans/e2-calendrier.md`.
+- **Prochaine étape :** E3 « Réservations » (saisie manuelle, places prises, statuts), qui branche les places prises dans le calendrier.
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
@@ -33,7 +34,8 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E1 étapes A, B, C : données, écrans, traduction par l'IA (PR #35, #36, #37).
   - [x] E1 étape D : photos des offres (E1.6, Vercel Blob, D-052).
   - [x] E1 étape E : dictée d'une offre par message vocal (E1.8, D-053). E1 est complet ; à essayer en vrai avec une cave.
-  - [ ] E2 Calendrier, puis E3 et E4.
+  - [x] E2 Calendrier (PR #47, D-060). Reste E2.6 Outlook/Google, après E3 (D-061).
+  - [ ] E3 Réservations, puis E4 Notifications.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
@@ -72,6 +74,13 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — E2 « Calendrier et disponibilités » (thread « Développer E2 Calendrier et disponibilités »)
+- PR #47 : 5 tables cloisonnées (horaires, dates, fermetures, blocages, offres incompatibles), écran « Disponibilités » d'une offre, onglet Agenda (jour, semaine, mois), bloquer un créneau d'un toucher avec « Annuler ».
+- Créneaux calculés à la volée en heure suisse, changements d'heure testés ; horizon réglé par cave (`horizon_jours`) ; mode de départ selon le type de l'offre (D-060).
+- E2.6 (Outlook, Google) reporté après E3, par abonnement iCal, sans compte au nom de Sam (D-061).
+- Mesure : liste ↔ offre ~136 ms en local (budget 300 ms) ; le calcul de toutes les offres sur 180 jours pèse sur la liste quand il y a beaucoup d'offres (247 ms mesurés avec une quinzaine d'offres) : à surveiller avec E3.
+- Appris : relancer `pnpm start` après un build ne suffit pas toujours, l'ancien `next-server` peut rester et servir un CSS disparu (tuer `next-server`).
+
 ### 03.12.2026 — Téléphone et loader (thread « Construire la maquette complète de l'application »)
 - Retour de Sam : la version téléphone de la maquette débordait et était trop serrée. 33 écrans mesurés à 390 px, une vingtaine de défauts corrigés dans `telephone.css` ; règles téléphone ajoutées au design system (D-055).
 - Loader demandé par Sam : le nom « EnCave » qui s'écrit, composant `Loader` du design system, visible dans la maquette à l'ouverture, dans l'assistant et sur la page « Tous les écrans ».
@@ -93,16 +102,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - Repo transféré par Sam vers `EnCave-organization/EnCave` (D-047). Ancien nom remplacé dans CLAUDE.md, les règles et la doc.
 - PR #32 (infrastructure, D-046) mergée. Vercel reçoit les merges du nouveau repo ; CI et relecture Claude vérifiées sur cette PR.
 
-### 02.12.2026 — Socle du code (thread « Poser la structure du code »)
-- Application Next.js 16 à la racine, une seule page « EnCave » au centre, aux couleurs et polices du design system, clair et sombre (D-045).
-- Tests Vitest et Playwright (390 px), CI GitHub Actions, `vercel.json` (Francfort, `main` seulement, rien pour la doc).
-- Le connecteur Vercel renvoie « forbidden » pour créer un projet : Sam l'a créé depuis le tableau de bord. En ligne : https://encave-ashen.vercel.app.
-- Sam a reconnecté le connecteur Vercel (Claude voit le projet) et installé la base Neon à Francfort (D-046). Infos pratiques regroupées dans `docs/infrastructure.md`.
-
-### 02.12.2026 — Architecture de l'application (thread « Définir l'architecture de l'application »)
-- Pile tranchée (D-040) : une seule application Next.js pour le vigneron (PWA), le bureau et le visiteur ; Vercel et Neon à Francfort ; cloisonnement par cave avec la sécurité au niveau des lignes de Postgres ; Better Auth (code par e-mail) ; Brevo pour les e-mails ; Claude et Mistral Voxtral pour l'IA. Puis, au choix de Sam, toute l'IA de l'application passe par OpenRouter, sur ses crédits (D-042).
-- Coût : ~1 $ par mois en développement, ~25 $ au lancement d'une cave pilote (dont Vercel Pro, à trancher par Sam).
-- Pile front transmise au fil des maquettes pour le design system (Tailwind v4, shadcn/ui).
+- 02.12.2026 — Socle du code : Next.js 16, Vitest, Playwright, CI, `vercel.json`, projet Vercel créé par Sam, base Neon à Francfort (D-045, D-046).
+- 02.12.2026 — Architecture : pile tranchée (D-040), toute l'IA via OpenRouter (D-042).
 
 - 02.12.2026 — Relecture des PR : verdict du `verificateur` posté sur chaque PR, relecture Claude sur GitHub (D-039).
 - 02.12.2026 — Repo nettoyé pour le produit (D-038) : pile design installée (D-035), outillage des niveaux 2 et 3 retiré, docs alignés sur la référence.
