@@ -3,7 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { apercuMessage } from "@/db/notifications";
-import { LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
+import { configEnvoi, libelleEnvoi } from "@/domaine/notifications/regles";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { caveOu404 } from "../../../../donnees";
 
@@ -27,7 +27,7 @@ export default async function PageMessage({ params }: PageProps<"/cave/[slug]/re
         <div>
           <h1 className="title-page">{m.sujet}</h1>
           <p className="sum">
-            {m.envoyeLe ? `Envoyé le ${fmtHeure.format(m.envoyeLe)}` : (m.erreur ?? LIBELLES_ETAT_ENVOI[m.etat])} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
+            {libelleEnvoi(m, configEnvoi(process.env), m.destinataire, (d) => fmtHeure.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
             {m.destinataire ? ` · à ${m.destinataire}` : ""}
           </p>
         </div>

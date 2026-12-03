@@ -27,7 +27,7 @@ test("créer une offre et la publier en français seulement, au clavier", async 
   await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
   await page.getByRole("button", { name: "Publier", exact: true }).click();
   // L'allemand et l'anglais n'ont pas de texte : la cave doit choisir explicitement.
-  await expect(page.getByText(/Des langues restent à relire/)).toBeVisible();
+  await expect(page.getByText(/Des langues n'ont pas de texte/)).toBeVisible();
   await page.getByRole("button", { name: "Publier sans ces langues" }).click();
   await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
@@ -48,8 +48,9 @@ test("« Publier » sur une offre déjà enregistrée dit quelle langue reste à
   await expect(page.getByText("Offre enregistrée.")).toBeVisible();
   // Campagne métier du 3.12.2026 : ici, « Publier » ne répondait rien.
   await page.getByRole("button", { name: "Publier", exact: true }).click();
-  await expect(page.getByText(/Des langues restent à relire/)).toBeVisible();
-  await expect(page.getByText(/Rien n'est publié|n'est\s+pas encore relu/).first()).toBeVisible();
+  await expect(page.getByText(/Des langues n'ont pas de texte/)).toBeVisible();
+  // Campagne 3 : une langue vide n'est pas dite « pas encore relue ».
+  await expect(page.getByText(/Pas de texte en allemand et en anglais\./)).toBeVisible();
   await page.getByRole("button", { name: "Publier sans ces langues" }).click();
   await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
 });

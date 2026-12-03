@@ -83,6 +83,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ### 03.12.2026 — Restes de la seconde campagne de la secrétaire
 - Demande de Sam : « on fix tout ». Les 6 restes de la campagne 2 corrigés : lieux allemand et anglais remplis sur les offres de démo déjà en ligne (étape du seed rejouable, sans toucher un lieu écrit par la cave) ; fiche d'offre qui dit « Lieu pas encore traduit » ; lieu traduit gardé même sans titre ; toast juste après « Annuler sans prévenir », retiré de l'adresse pour ne pas revenir au rechargement ; saisie qui dit « Langue de ce visiteur » et prévient quand l'offre n'est pas relue dans cette langue ; onglets de la fiche dont le bord droit s'efface à 390 px.
 - Une langue relue sans titre ne compte plus comme prête (publication, titre du message) (D-071).
+- Campagne 3 de la secrétaire (`docs/tests-metier/2026-12-03-campagne-3-verification.md`) : les 6 points tiennent. Corrigés ensuite, trois petites choses : la fiche montre tout de suite l'état définitif d'un message (« Mode essai », « Pas d'adresse e-mail ») au lieu de « Prêt à partir » ; le bandeau de publication dit « Pas de texte en anglais » pour une langue vide ; l'écran d'annulation dit « Choisis un motif » avant le choix.
 
 ### 03.12.2026 — Correctifs de la campagne métier
 - Demande de Sam : « on fix tout ». Tous les écarts de code du rapport de la secrétaire corrigés en une PR (D-070). Les trous de la référence (facture d'entreprise, visiteur sans e-mail) restent ouverts.

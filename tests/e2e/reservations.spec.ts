@@ -64,7 +64,8 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   ficheUrl = page.url().split("?")[0];
   await expect(page.getByText("Confirmée").first()).toBeVisible();
   await expect(page.getByText("3 adultes")).toBeVisible();
-  await expect(page.getByText(/^(Prêt à partir|En cours d'envoi|Mode essai : rien n'est parti) · allemand$/)).toBeVisible();
+  // Campagne 3 : dès l'affichage, l'état définitif (jamais « Prêt à partir » en mode essai).
+  await expect(page.getByText("Mode essai : rien n'est parti · allemand")).toBeVisible();
   await sansDefilementHorizontal(page);
 
   // E3.9 : retrouvée par la recherche.
@@ -168,7 +169,9 @@ test("annuler une erreur de saisie : le toast dit qu'aucun message ne part, et n
   await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Doublon e2e ${marque}` })).toBeVisible();
   await page.getByRole("link", { name: "Annuler" }).click();
-  await page.getByText("Doublon ou erreur de saisie").click();
+  // Campagne 3 : avant le choix, l'écran dit quoi faire.
+  await expect(page.getByText(/Choisis un motif\. « Doublon ou erreur de saisie » annule sans prévenir/)).toBeVisible();
+  await page.getByText("Doublon ou erreur de saisie", { exact: true }).click();
   await page.getByRole("button", { name: "Annuler sans prévenir" }).click();
   await expect(page.getByText("Réservation annulée. Aucun message n'est envoyé au visiteur.")).toBeVisible();
   await expect(page).not.toHaveURL(/fait=/);

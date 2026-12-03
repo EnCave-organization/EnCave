@@ -161,6 +161,24 @@ export function verifierPublication(offre: Offre): VerdictPublication {
   return raisons.length ? { ok: false, raisons, languesARelire } : { ok: true };
 }
 
+/**
+ * Le bandeau de publication : une langue sans texte n'est pas « à relire », elle est vide (campagne 3 du 3.12.2026).
+ */
+export function bandeauLangues(offre: Pick<Offre, "textes">, langues: Langue[]): { titre: string; texte: string } {
+  const nom = (ls: Langue[]) => ls.map((l) => LIBELLES_LANGUE[l].toLowerCase()).join(" et en ");
+  const vides = langues.filter((l) => !texteDans(offre, l)?.titre.trim());
+  const aRelire = langues.filter((l) => !vides.includes(l));
+  const phrases = [
+    vides.length ? `Pas de texte en ${nom(vides)}.` : "",
+    aRelire.length ? `Le texte en ${nom(aRelire)} n'est pas encore relu.` : "",
+  ].filter(Boolean);
+  const plusieurs = langues.length > 1;
+  const titre = aRelire.length
+    ? plusieurs ? "Des langues restent à relire" : "Une langue reste à relire"
+    : plusieurs ? "Des langues n'ont pas de texte" : "Une langue n'a pas de texte";
+  return { titre, texte: `${phrases.join(" ")} Un visiteur ne lit jamais un texte que tu n'as pas validé.` };
+}
+
 /** « Publier sans cette langue » : la cave retire explicitement les langues non relues. */
 export function retirerLangues(offre: Offre, langues: Langue[]): Offre {
   return {
