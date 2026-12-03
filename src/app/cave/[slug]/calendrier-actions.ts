@@ -11,6 +11,7 @@ import {
   ajouterDateOffre,
   ajouterFermeture,
   ajouterHoraires,
+  deplacerDateOffre,
   basculerHoraire,
   bloquerCreneau,
   changerModeDisponibilite,
@@ -80,6 +81,12 @@ export async function ajouterHeure(slug: string, offreId: string, fd: FormData) 
 export async function ajouterDate(slug: string, offreId: string, fd: FormData) {
   const c = await cave(slug);
   await faire(slug, fd, () => ajouterDateOffre(c.id, offreId, texte(fd, "date"), texte(fd, "heure"), new Date()), "date");
+}
+
+/** Glisser une date d'événement vers un autre jour (agenda, vue semaine). */
+export async function deplacerDate(slug: string, offreId: string, dateId: string, fd: FormData) {
+  const c = await cave(slug);
+  await faire(slug, fd, () => deplacerDateOffre(c.id, offreId, dateId, texte(fd, "date"), new Date()), "date-deplacee");
 }
 
 export async function retirerDate(slug: string, offreId: string, dateId: string, fd: FormData) {

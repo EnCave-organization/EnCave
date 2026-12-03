@@ -10,6 +10,8 @@ async function sansDefilementHorizontal(page: Page) {
   expect(largeur).toBeLessThanOrEqual(390);
 }
 
+const feuilleAbsente = (page: Page) => page.getByRole("dialog", { name: "Fermer ces jours" });
+
 async function nouvelleOffrePubliee(page: Page, titre: string) {
   await page.goto(`${CAVE}/offres/nouvelle`);
   await page.getByLabel("Titre", { exact: true }).fill(titre);
@@ -117,4 +119,74 @@ test("fermeture : ajoutée, visible dans l'agenda, retirée", async ({ page }) =
 test("l'adresse d'une offre inconnue répond 404", async ({ page }) => {
   await page.goto(`${CAVE}/offres/00000000-0000-4000-8000-000000000000/disponibilites`);
   await expect(page.getByText(/introuvable|n'existe pas|404/i).first()).toBeVisible();
+});
+
+test("mois : agrandir un jour, puis glisser sur trois jours pour les fermer", async ({ page }) => {
+  // Un mois loin dans le futur, sans fermeture de démonstration.
+  const d = new Date(Date.now() + 120 * 86_400_000);
+  const jour = (n: number) => `${d.toISOString().slice(0, 8)}${String(n).padStart(2, "0")}`;
+  await page.goto(`${CAVE}/agenda?v=mois&d=${jour(15)}`);
+  await page.locator(`[data-date="${jour(10)}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`j=${jour(10)}`));
+  await expect(page.getByRole("link", { name: "Ouvrir la journée" })).toBeVisible();
+  await sansDefilementHorizontal(page);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${CAVE}/agenda?v=mois&d=${jour(15)}`);
+  await expect(feuilleAbsente(page)).toHaveCount(0);
+  const debut = page.locator(`[data-date="${jour(12)}"]`);
+  const fin = page.locator(`[data-date="${jour(14)}"]`);
+  await expect(debut).toBeVisible();
+  const a = (await debut.boundingBox())!;
+  const b = (await fin.boundingBox())!;
+  await page.mouse.move(a.x + 10, a.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 10, b.y + 10, { steps: 8 });
+  await page.mouse.up();
+  const feuille = page.getByRole("dialog", { name: "Fermer ces jours" });
+  await expect(feuille).toBeVisible();
+  await expect(feuille.getByText(/^Du /)).toContainText(String(Number(jour(12).slice(8))));
+  await feuille.getByLabel("Motif").fill("Glisser e2e");
+  await feuille.getByRole("button", { name: "Fermer ces jours" }).click();
+  await expect(page.getByText("Jours fermés.")).toBeVisible();
+  await expect(page.locator(`[data-date="${jour(13)}"]`).getByText("Fermé")).toBeVisible();
+
+  await page.goto(`${CAVE}/agenda/fermetures`);
+  await page.getByRole("button", { name: "Retirer la fermeture Glisser e2e" }).click();
+  await expect(page.getByText("Fermeture retirée.")).toBeVisible();
+});
+
+test("semaine : glisser un événement vers le jour suivant le déplace", async ({ page }) => {
+  // Une date d'événement à venir, posée pour ce test.
+  const titre = `Glisser e2e ${Date.now()}`;
+  await page.goto(`${CAVE}/offres/nouvelle`);
+  await page.getByLabel("Titre", { exact: true }).fill(titre);
+  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
+  await page.getByRole("button", { name: "Publier", exact: true }).click();
+  await page.getByRole("button", { name: "Publier sans ces langues" }).click();
+  await page.getByRole("link", { name: "Disponibilités" }).click();
+  await page.getByRole("button", { name: "Dates précises" }).click();
+  // Un mercredi dans environ trois mois, loin des fermetures de démonstration.
+  const x = new Date(Date.now() + 90 * 86_400_000);
+  while (x.getDay() !== 3) x.setDate(x.getDate() + 1);
+  const mercredi = x.toISOString().slice(0, 10);
+  const jeudi = new Date(x.getTime() + 86_400_000).toISOString().slice(0, 10);
+  const ajout = page.getByRole("form", { name: "Ajouter une date" });
+  await ajout.getByLabel("Date").fill(mercredi);
+  await ajout.getByLabel("Heure").fill("18:00");
+  await ajout.getByRole("button", { name: "Ajouter la date" }).click();
+  await expect(page.getByText(/est maintenant réservable/)).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${CAVE}/agenda?v=semaine&d=${mercredi}`);
+  const tuile = page.locator(`[data-deplacer][data-date="${mercredi}"]`).filter({ hasText: titre });
+  await expect(tuile).toBeVisible();
+  const t = (await tuile.boundingBox())!;
+  const cible = (await page.locator(`[data-jour="${jeudi}"]`).boundingBox())!;
+  await page.mouse.move(t.x + 10, t.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(cible.x + 30, cible.y + 120, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByText("Créneau déplacé.")).toBeVisible();
+  await expect(page.locator(`[data-deplacer][data-date="${jeudi}"]`).filter({ hasText: titre })).toBeVisible();
 });

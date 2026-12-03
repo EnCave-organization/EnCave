@@ -222,6 +222,7 @@ export const MESSAGES_CALENDRIER = {
   creneauPasse: "Ce créneau est déjà passé.",
   mode: "Choisis comment l'offre se réserve.",
   fermetureInconnue: "Cette fermeture n'existe plus.",
+  dejaCetteDate: "Cette offre a déjà un créneau ce jour-là à la même heure.",
 } as const;
 export type CleMessageCalendrier = keyof typeof MESSAGES_CALENDRIER;
 

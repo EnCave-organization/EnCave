@@ -358,3 +358,9 @@ maj: 2026-12-03
 **Pourquoi :** sans réservations (E3), il n'y a rien à envoyer vers l'agenda ; et la piste iCal évite de créer des applications Google et Microsoft au nom de Sam (vérification de sécurité, comptes). Écarté : OAuth Google et Microsoft dès maintenant (actions externes au nom de Sam, plus long, pour un gain nul avant E3).
 **Décidé par :** agent
 **Statut :** active
+
+## D-062 · 03.12.2026 · Agenda : agrandir un jour du mois et glisser-déposer
+**Décision :** (1) Dans la vue mois, toucher un jour l'ouvre à côté de la grille (sur ordinateur) ou dessous (sur téléphone), sans quitter le mois (`?j=`). (2) Glisser sur plusieurs jours du mois ouvre « Fermer ces jours » avec un motif : c'est une fermeture de la cave, comme dans l'écran Fermetures. Les jours passés ne se sélectionnent pas. (3) Dans la vue semaine, un créneau d'une offre en « dates précises » se glisse vers un autre jour, à la même heure (`deplacerDateOffre`, refus si le jour est passé, trop proche ou déjà pris, journal `date_deplacee`). (4) Sur téléphone, le glisser commence par un appui long (450 ms) pour ne pas gêner le défilement. Sans dépendance : un petit composant client (`agenda/glisser.tsx`), souris et toucher. Mesure (D-057), en local : liste ↔ offre 141 à 160 ms (136 à 143 ms avant, même ordre de grandeur, budget 300 ms).
+**Pourquoi :** Sam (3.12.2026) : « drag and drop et agrandir dans le calendrier mensuel, comme dans Teams ». Écartés pour l'instant : déplacer une réservation (vient avec E3, il faudra prévenir le client) ; étirer un créneau (la durée appartient à l'offre) ; déplacer un horaire régulier (c'est une règle hebdomadaire, pas un rendez-vous) ; une bibliothèque de glisser-déposer (dépendance lourde pour deux gestes).
+**Décidé par :** Sam (la demande) ; agent (le périmètre et la technique)
+**Statut :** active

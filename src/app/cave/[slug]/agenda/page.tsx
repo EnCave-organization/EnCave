@@ -1,4 +1,4 @@
-import { Ban, ChevronLeft, ChevronRight, Lock, Undo2 } from "lucide-react";
+import { Ban, ChevronLeft, ChevronRight, Lock, Undo2, X } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -12,6 +12,7 @@ import type { OffreEnBase } from "@/db/offres";
 import { caveOu404 } from "../donnees";
 import { ErreurCalendrier, Jauge } from "../calendrier-ui";
 import { bloquer, debloquer } from "../calendrier-actions";
+import { GlisserCreneaux, GlisserPlage } from "./glisser";
 
 export const metadata = { title: "Agenda · EnCave" };
 
@@ -27,6 +28,8 @@ const PART_HAUTE = 0.75;
 
 const MESSAGES: Record<string, string> = {
   bloque: "Créneau bloqué. Personne ne peut plus le réserver.",
+  "date-deplacee": "Créneau déplacé.",
+  fermeture: "Jours fermés. Aucune offre n'y est proposée.",
   debloque: "Créneau de nouveau réservable.",
 };
 
@@ -54,6 +57,8 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   const aujourdhui = dateLocale(maintenant);
   const vue: Vue = VUES.some(([v]) => v === q.v) ? (q.v as Vue) : "jour";
   const jour = typeof q.d === "string" && estDateLocale(q.d) ? q.d : aujourdhui;
+  // Vue mois : le jour agrandi à côté de la grille.
+  const choisi = vue === "mois" && typeof q.j === "string" && estDateLocale(q.j) ? q.j : null;
 
   let du: DateLocale, au: DateLocale, titre: string, avant: DateLocale, apres: DateLocale;
   if (vue === "mois") {
@@ -78,20 +83,31 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   const { offres, dispo } = await chargerCalendrier(cave.id);
   // Le planning montre ce que les visiteurs peuvent réserver : les offres publiées et en service.
   const enService = offres.filter((o) => o.statut === "publiee" && !o.archiveeLe);
-  const creneaux = creneauxSurPlage(enService, du, au, dispo, contexteDe(cave, maintenant));
+  const ctx = contexteDe(cave, maintenant);
+  const creneaux = creneauxSurPlage(enService, du, au, dispo, ctx);
+  const duChoisi = choisi ? creneauxSurPlage(enService, choisi, choisi, dispo, ctx) : [];
   const offreDe = (id: string) => enService.find((o) => o.id === id)!;
   const duJour = (d: DateLocale) => creneaux.filter((c) => c.date === d);
   const lien = (v: Vue, d: DateLocale) => `/cave/${slug}/agenda?v=${v}&d=${d}`;
-  const retour = lien(vue, jour);
+  const lienMois = (j: DateLocale) => `${lien("mois", jour)}&j=${j}#jour-choisi`;
+  const retour = choisi ? `${lien(vue, jour)}&j=${choisi}` : lien(vue, jour);
+  // Un créneau d'événement à venir se déplace en le glissant vers un autre jour (vue semaine).
+  const dateDeplacable = (c: Creneau) =>
+    offreDe(c.offreId).modeDisponibilite === "dates" && c.etat !== "passe" && c.etat !== "ferme"
+      ? dispo.dates.find((x) => x.offreId === c.offreId && x.date === c.date && x.heure === c.heure)?.id
+      : undefined;
   const message = typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
 
   const tuile = (c: Creneau) => {
     const o = offreDe(c.offreId);
+    const dateId = vue === "semaine" ? dateDeplacable(c) : undefined;
     return (
       <Lien
         key={ancre(c)}
         className={`ec-slot ag-slot${classeTuile(c, o)}${c.etat === "passe" ? " is-past" : ""}`}
         href={`${lien("jour", c.date)}#${ancre(c)}`}
+        draggable={false}
+        {...(dateId ? { "data-deplacer": dateId, "data-offre": c.offreId, "data-date": c.date, title: "Glisse-le vers un autre jour pour le déplacer" } : {})}
       >
         <b>
           <span className="num">{c.heure}</span> {titreOffre(o)}
@@ -110,7 +126,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           const liste = duJour(d);
           const personnes = liste.reduce((n, c) => n + c.prises, 0);
           return (
-            <section key={d} className={`ag-day${d === aujourdhui ? " is-today" : ""}`} aria-label={libelleJour(d)}>
+            <section key={d} className={`ag-day${d === aujourdhui ? " is-today" : ""}`} aria-label={libelleJour(d)} data-jour={d}>
               <h3>
                 <Lien href={lien("jour", d)}>
                   <span>{j.court}</span> <b className="num">{Number(d.slice(8))}</b>
@@ -156,7 +172,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             const part = capacite ? personnes / capacite : 0;
             const classes = `ag-cell${d.slice(0, 7) !== mois ? " is-out" : ""}${d === aujourdhui ? " is-today" : ""}${fermeture || !ouverts.length ? " is-closed" : ""}`;
             return (
-              <Lien key={d} className={classes} href={lien("jour", d)} aria-label={`${libelleJour(d)}${fermeture ? ", fermé" : `, ${ouverts.length} créneaux, ${personnes} personnes`}`}>
+              <Lien key={d} className={`${classes}${d === choisi ? " is-choisi" : ""}`} href={lienMois(d)} draggable={false} data-date={d} aria-current={d === choisi ? "date" : undefined} aria-label={`${libelleJour(d)}${fermeture ? ", fermé" : `, ${ouverts.length} créneaux, ${personnes} personnes`}`}>
                 <b className="num">{Number(d.slice(8))}</b>
                 {fermeture ? (
                   <span className="ag-cl">Fermé</span>
@@ -178,8 +194,12 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   }
 
   function vueJour() {
-    const fermeture = fermetureDu(jour, dispo.fermetures);
-    const liste = duJour(jour);
+    return cartesDuJour(jour, duJour(jour));
+  }
+
+  /** Le détail d'un jour : la vue jour, et le jour agrandi dans le mois. */
+  function cartesDuJour(date: DateLocale, liste: Creneau[]) {
+    const fermeture = fermetureDu(date, dispo.fermetures);
     if (fermeture) {
       return (
         <div className="empty">
@@ -253,6 +273,27 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     );
   }
 
+  function vueMoisAvecJour() {
+    if (!choisi) return vueMois();
+    return (
+      <div className="ag-mois-jour">
+        {vueMois()}
+        <section className="ag-panneau" id="jour-choisi" aria-label={`Détail du ${libelleJour(choisi, { debutDePhrase: false })}`}>
+          <div className="ag-panneau-tete">
+            <h2 className="ag-title">{libelleJour(choisi)}</h2>
+            <Lien className="lnk" href={lien("jour", choisi)}>
+              Ouvrir la journée
+            </Lien>
+            <Lien className="ec-btn ec-btn--icon" href={lien("mois", jour)} aria-label="Fermer le détail du jour" scroll={false}>
+              <Icone icone={X} />
+            </Lien>
+          </div>
+          {cartesDuJour(choisi, duChoisi)}
+        </section>
+      </div>
+    );
+  }
+
   const annulerBlocage =
     q.fait === "bloque" && typeof q.co === "string" && typeof q.cd === "string" && typeof q.ch === "string" ? (
       <form action={debloquer.bind(null, slug, q.co, q.cd, q.ch)}>
@@ -300,7 +341,17 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           ))}
         </nav>
       </div>
-      {vue === "jour" ? vueJour() : vue === "mois" ? vueMois() : vueSemaine()}
+      {vue === "jour" ? (
+        vueJour()
+      ) : vue === "mois" ? (
+        <GlisserPlage slug={slug} retour={retour} aujourdhui={aujourdhui}>
+          {vueMoisAvecJour()}
+        </GlisserPlage>
+      ) : (
+        <GlisserCreneaux slug={slug} retour={retour} aujourdhui={aujourdhui}>
+          {vueSemaine()}
+        </GlisserCreneaux>
+      )}
       {vue !== "jour" && (
         <div className="ag-legend" aria-label="Légende">
           <span>
@@ -321,7 +372,13 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           </span>
         </div>
       )}
-      <p className="foot">Touche un créneau pour voir qui vient ou le bloquer.</p>
+      <p className="foot">
+        {vue === "mois"
+          ? "Touche un jour pour l'agrandir. Glisse sur plusieurs jours pour les fermer (au doigt : appui long, puis glisse)."
+          : vue === "semaine"
+            ? "Touche un créneau pour voir qui vient ou le bloquer. Glisse un événement vers un autre jour pour le déplacer."
+            : "Touche un créneau pour voir qui vient ou le bloquer."}
+      </p>
       {message && <Toast key={`${q.fait}-${q.co}-${q.cd}-${q.ch}`} texte={message} annuler={annulerBlocage} />}
     </>
   );

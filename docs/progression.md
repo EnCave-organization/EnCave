@@ -74,6 +74,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — Agenda : agrandir et glisser (même thread, après PR #47)
+- Demande de Sam : glisser-déposer et agrandir dans le mois, comme Teams. Un jour du mois s'ouvre à côté de la grille ; glisser sur plusieurs jours les ferme avec un motif ; dans la semaine, un événement se glisse vers un autre jour (D-062).
+- Sur téléphone, appui long pour glisser. Déplacer une réservation viendra avec E3.
+
 ### 03.12.2026 — E2 « Calendrier et disponibilités » (thread « Développer E2 Calendrier et disponibilités »)
 - PR #47 : 5 tables cloisonnées (horaires, dates, fermetures, blocages, offres incompatibles), écran « Disponibilités » d'une offre, onglet Agenda (jour, semaine, mois), bloquer un créneau d'un toucher avec « Annuler ».
 - Créneaux calculés à la volée en heure suisse, changements d'heure testés ; horizon réglé par cave (`horizon_jours`) ; mode de départ selon le type de l'offre (D-060).
