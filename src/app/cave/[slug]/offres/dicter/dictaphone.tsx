@@ -123,7 +123,7 @@ export function Dictaphone({ slug }: { slug: string }) {
           </p>
         )}
         {etat === "envoi" && (
-<Loader texte="L'IA écoute et remplit la fiche" />
+          <Loader texte="L'IA écoute et remplit la fiche" />
         )}
         {erreur && (
           <p className="ec-help" role="alert">
