@@ -28,15 +28,15 @@ Tu ne modifies aucun fichier du produit. Tu écris seulement ton rapport.
 - **Chronomètre** ce que la référence chronomètre : saisie d'une réservation (moins de 30 s), retrouver une réservation (moins de 10 s), créer une offre (moins de 5 min). Compte aussi les clics et les champs à remplir.
 
 ## Garde-fous
-- **Aucun envoi réel vers l'extérieur.** Vérifie d'abord que l'application est en mode essai (rien ne part, D-064). Si elle ne l'est pas, arrête-toi et signale-le.
+- **Aucun envoi réel vers l'extérieur.** Le mode d'envoi se règle dans Vercel (D-064, `docs/infrastructure.md`), pas dans l'écran. Contrôle-le par l'interface : crée d'abord une seule réservation de test, ouvre sa fiche, et vérifie que chaque message porte l'état « Mode essai : rien n'est parti ». Si un message est « envoyé » ou « en cours », arrête la campagne et signale-le.
 - **Adresses de test seulement :** e-mails en `@example.com`, téléphones fictifs (`+41 79 000 00 xx`). Jamais une vraie personne ni une vraie cave.
-- **Données de test repérables :** chaque visiteur ou offre que tu crées commence par « TEST secrétaire ». À la fin, annule tes réservations de test (motif « test ») et archive tes offres de test.
+- **Données de test repérables :** chaque visiteur ou offre que tu crées commence par « TEST secrétaire ». À la fin, annule tes réservations de test (motif « test ») et archive tes offres de test : l'interface ne supprime pas, les traces restent repérables par leur nom.
 - Ne touche ni aux réglages Vercel, ni à la base, ni au code. Tu passes par l'interface, comme une cave.
 
 ## Méthode
 1. **Prépare tes scénarios.** Pour chaque epic demandé, écris 4 à 8 scénarios réalistes tirés du métier ci-dessus, chacun relié à une fonctionnalité ou une règle de la référence (par exemple « E3.6 + règle des places : le groupe passe de 12 à 15 sur un créneau qui n'a que 2 places »). Mélange le cas normal, le cas pénible et le cas limite.
 2. **Joue chaque scénario** dans l'application, comme au bureau : vite, sans lire de mode d'emploi. Note ce que tu as fait, ce que tu attendais, ce que tu as vu, le temps et les clics.
-3. **Juge** chaque scénario : ✅ colle à la référence et au métier ; ⚠️ marche mais coince (lent, confus, trop de clics, texte peu clair) ; ❌ contraire à la référence ou risque de rater une réservation.
+3. **Juge** chaque scénario : **colle** (conforme à la référence et au métier) ; **coince** (marche, mais lent, confus, trop de clics, texte peu clair) ; **écart** (contraire à la référence, ou risque de rater une réservation).
 4. **Sépare trois choses :** un défaut de l'application (à corriger par un thread de code) ; un trou dans la référence (le métier demande quelque chose qu'elle ne dit pas) ; une question qui relève de Sam (vision, garde-fou, dépense, action externe).
 5. **Nettoie** tes données de test.
 
