@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useRef, useState, useTransition } from "react";
 import { Camera, Star, Trash2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
+import { Loader } from "@/composants/loader";
 import { REGLES_PHOTOS, type PhotoOffre } from "@/domaine/offres/photos";
 import { ajouterPhotoOffre, choisirPrincipale, retirerPhotoOffre } from "./actions";
 
@@ -83,8 +84,14 @@ export function PhotosOffre({ slug, offreId, photos }: { slug: string; offreId: 
         {!complet && (
           <li>
             <label className="photo photo--add">
-              <Icone icone={Camera} />
-              {enCours ? "Envoi…" : "Ajouter une photo"}
+              {enCours ? (
+                <Loader taille="sm" />
+              ) : (
+                <>
+                  <Icone icone={Camera} />
+                  Ajouter une photo
+                </>
+              )}
               <input
                 ref={entree}
                 className="sr-only"

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Lien } from "@/composants/attente";
 import { Wine } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { caveOu404, initiales } from "./donnees";
@@ -18,12 +18,12 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
     <div className="app">
       <aside className="side ec-sidenav">
         <div className="mark">EnCave</div>
-        <Link className="cave" href={`/cave/${slug}/offres`}>
+        <Lien className="cave" href={`/cave/${slug}/offres`}>
           <span className="logo" aria-hidden="true">{sigle}</span>
           <span>
             <b>{cave.nom}</b>
           </span>
-        </Link>
+        </Lien>
         <nav aria-label="Menu">
           {SECTIONS.map((s) => (
             <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`}>
@@ -36,10 +36,10 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
       <div className="main" id="main">
         <div className="in">
           <div className="top">
-            <Link className="topcave" href={`/cave/${slug}/offres`}>
+            <Lien className="topcave" href={`/cave/${slug}/offres`}>
               <span className="logo" aria-hidden="true">{sigle}</span>
               {cave.nom}
-            </Link>
+            </Lien>
           </div>
           {children}
         </div>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Lien } from "@/composants/attente";
 import { ChevronLeft } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { caveOu404 } from "../../donnees";
@@ -18,10 +18,10 @@ export default async function PageDicter({ params }: PageProps<"/cave/[slug]/off
   await caveOu404(slug);
   return (
     <>
-      <Link className="backlink" href={`/cave/${slug}/offres`}>
+      <Lien className="backlink" href={`/cave/${slug}/offres`}>
         <Icone icone={ChevronLeft} />
         Offres
-      </Link>
+      </Lien>
       <div className="head">
         <div>
           <h1 className="title-page">Dicter une offre</h1>

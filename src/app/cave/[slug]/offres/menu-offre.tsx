@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Archive, Copy, Ellipsis, Pencil, Undo2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { archiver, dupliquer, restaurer } from "./actions";
@@ -19,12 +19,13 @@ export function MenuOffre({ slug, id, titre, archivee }: { slug: string; id: str
                 Remettre en service<small>Elle revient dans les offres</small>
               </span>
             </button>
+            <AttenteEnvoi />
           </form>
         ) : (
-          <Link role="menuitem" href={`/cave/${slug}/offres/${id}`}>
+          <Lien role="menuitem" href={`/cave/${slug}/offres/${id}`}>
             <Icone icone={Pencil} />
             <span>Modifier</span>
-          </Link>
+          </Lien>
         )}
         <form action={dupliquer.bind(null, slug, id)}>
           <button type="submit" role="menuitem">
@@ -33,6 +34,7 @@ export function MenuOffre({ slug, id, titre, archivee }: { slug: string; id: str
               Dupliquer<small>Crée un brouillon à partir de celle-ci</small>
             </span>
           </button>
+          <AttenteEnvoi />
         </form>
         {!archivee && (
           <>
@@ -44,6 +46,7 @@ export function MenuOffre({ slug, id, titre, archivee }: { slug: string; id: str
                   Archiver<small>Ses réservations sont conservées</small>
                 </span>
               </button>
+              <AttenteEnvoi />
             </form>
           </>
         )}

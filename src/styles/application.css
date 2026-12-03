@@ -279,3 +279,7 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .rec-btn svg{width:28px;height:28px}
 .rec-time{font-variant-numeric:tabular-nums}
 .rec .ec-help{color:var(--danger-text)}
+
+/* Attente d'un nouvel écran (D-055) : le loader n'apparaît qu'après 300 ms, sans bloquer les clics. */
+.attente-page{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:var(--surface);pointer-events:none;animation:attente-apparait 0s linear .3s both}
+@keyframes attente-apparait{from{visibility:hidden}to{visibility:visible}}

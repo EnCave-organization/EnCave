@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Lien } from "@/composants/attente";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -45,10 +45,10 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
   const etatInitial = verdict && !verdict.ok ? { message: verdict.raisons.join(" "), languesARelire: verdict.languesARelire } : undefined;
   return (
     <>
-      <Link className="backlink" href={`/cave/${slug}/offres`}>
+      <Lien className="backlink" href={`/cave/${slug}/offres`}>
         <Icone icone={ChevronLeft} />
         Offres
-      </Link>
+      </Lien>
       <div className="head">
         <div>
           <h1 className="title-page">{titreOffre(offre) || "Sans titre"}</h1>

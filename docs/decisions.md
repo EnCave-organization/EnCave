@@ -335,3 +335,9 @@ maj: 2026-12-03
 **Pourquoi :** Sam (3.12.2026) : « mainteant l'app est petite mais on doit garder ça en tête tout le long ». Une décision au registre ne suffit pas : une règle est relue par chaque fil et contrôlée à chaque relecture. Écartés : un test de performance en CI (trop instable sur les machines partagées de GitHub, pour l'instant).
 **Décidé par :** agent ; la demande vient de Sam
 **Statut :** active
+
+## D-058 · 03.12.2026 · Le loader EnCave branché dans l'application : sur le lien ou le bouton touché, après 300 ms
+**Décision :** (1) Tous les liens de l'application passent par `Lien` (`src/composants/attente.tsx`) : `useLinkStatus` de Next.js affiche le loader EnCave (D-055) en plein écran si le nouvel écran tarde plus de 300 ms ; en dessous, rien ne s'affiche (délai en CSS, sans minuterie). (2) Les formulaires qui changent d'écran (dupliquer, archiver, remettre en service, annuler) font de même avec `useFormStatus`. (3) Sur la fiche, seul le bouton touché passe en `is-busy` (trois points) ; « Proposer le texte » devient « L'IA écrit ». (4) Le petit loader remplace « Envoi… » sur l'ajout de photo, et le loader avec sa ligne de texte accompagne la dictée. (5) Le CSS des composants est recopié du design system (`bundle.css`). Mesure (règle de performance, D-057), en local : médiane liste ↔ offre 131 ms avant, 127 à 134 ms après ; le loader apparaît bien après 300 ms quand l'écran tarde (réseau ralenti à 1,5 s).
+**Pourquoi :** Sam (3.12.2026) : « Il nous faut des loaders, un truc EnCave qui s'écrit, pour chaque chargement ». Le branchement par lien ne ralentit pas la navigation, contrairement à `loading.tsx` (D-056). Écartés : `loading.tsx` ; un loader dans chaque bouton (le design system le réserve aux écrans et aux blocs).
+**Décidé par :** Sam (la demande) ; agent (le branchement)
+**Statut :** active
