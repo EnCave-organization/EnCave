@@ -84,7 +84,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ### 03.12.2026 — E5 Module pour le site
 - Demande de Sam : « on peut commencer le E5 ». E5.1 à E5.8 en code (D-072) : page hébergée `/r/<cave>` en quatre étapes, code à coller (bouton ou calendrier), langue de la page ou du navigateur, couleur et logo de la cave, QR code, accord nouvelles, protection sans captcha. Migration 0008. 280 tests et 7 nouveaux parcours téléphone.
-- Mention d'âge à 16 ans (âge légal du vin) au lieu d'« adultes » : Sam peut revoir.
+- Mention d'âge : 18 ans, choix de Sam, réglage de la cave en base (D-074).
 - Perf : liste des offres, médiane 156 ms en local ; étapes du module entre 87 et 114 ms.
 - Campagnes secrétaire et vigneron sur E5 en ligne (rapports dans `docs/tests-metier/`), écarts corrigés (D-073) : saisie gardée, calendrier intégré qui suit, offres non traduites en français, accord et alerte visibles, QR à télécharger, Wix par un lien.
 

@@ -194,7 +194,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           <li>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(cave.demandeDelaiHeures) : T.immediate}</li>
           {issue.type !== "devis" && <li>{T.annulation(o.annulationGratuiteHeures)}</li>}
           {total ? <li>{T.surPlace}</li> : null}
-          <li>{T.age}</li>
+          <li>{T.age(cave.ageMinimum)}</li>
           <li>
             <Icone icone={ShieldCheck} taille={14} />
             {T.robots}

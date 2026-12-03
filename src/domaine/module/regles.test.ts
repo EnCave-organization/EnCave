@@ -128,7 +128,7 @@ describe("protection contre les robots (E5.8)", () => {
 describe("textes du module (E5.4, section 12)", () => {
   it("chaque langue a la mention d'âge légal et le même nombre d'étapes", () => {
     for (const l of ["fr", "de", "en"] as const) {
-      expect(TEXTES_MODULE[l].age).toMatch(/16/);
+      expect(TEXTES_MODULE[l].age(18)).toMatch(/18/);
       expect(TEXTES_MODULE[l].etapes).toHaveLength(4);
     }
   });

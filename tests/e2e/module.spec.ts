@@ -39,7 +39,7 @@ async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp) {
 test("E5.3 — un visiteur francophone réserve en quatre étapes, en moins de 2 minutes", async ({ page }) => {
   const debut = Date.now();
   await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/);
-  await expect(page.getByText("La dégustation de vin est réservée aux personnes de 16 ans et plus.")).toBeVisible();
+  await expect(page.getByText("La dégustation de vin est réservée aux personnes de 18 ans et plus.")).toBeVisible();
   await expect(page.getByLabel("Je souhaite recevoir des nouvelles de la cave, quelques fois par an.")).not.toBeChecked();
   await page.getByLabel("Prénom et nom").fill(`TEST module ${marque}`);
   await page.getByLabel("E-mail").fill(`module-${marque}@example.com`);
@@ -55,7 +55,7 @@ test("E5.4 — en allemand, aucun mot français de l'interface", async ({ page }
   await jusquAuxCoordonnees(page, "de", /Degustation der einheimischen/);
   const texte = await page.locator(".mod").innerText();
   for (const mot of ["Réserver", "Coordonnées", "Annulation", "personnes", "Retour"]) expect(texte).not.toContain(mot);
-  await expect(page.getByText("Die Weindegustation ist Personen ab 16 Jahren vorbehalten.")).toBeVisible();
+  await expect(page.getByText("Die Weindegustation ist Personen ab 18 Jahren vorbehalten.")).toBeVisible();
   await page.getByLabel("Vor- und Nachname").fill(`TEST Modul ${marque}`);
   await page.getByLabel("E-Mail").fill(`modul-${marque}@example.com`);
   await page.waitForTimeout(3_200);
