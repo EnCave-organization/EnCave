@@ -1,0 +1,143 @@
+"use server";
+/**
+ * E6 — Les gestes de la cave sur une demande : coller un message reçu, valider ou corriger la réponse,
+ * écrire soi-même, classer, inscrire la réservation quand le visiteur confirme.
+ * Chaque action vérifie la personne connectée et son rôle (D-075). Les envois partent après la réponse (`after`).
+ */
+import { after } from "next/server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { exigerAccesAction } from "@/app/acces";
+import { envoyerBientot } from "@/app/envois";
+import { analyseurOpenRouter, traducteurReponseOpenRouter } from "@/connecteurs/openrouter/assistant";
+import { classerDemande, DemandeRefusee, expedierReponses, inscrireDepuisDemande, lireDemande, preparerReponse, recevoirDemande, validerReponse } from "@/db/demandes";
+import { SaisieReservationRefusee } from "@/db/reservations";
+import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
+import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
+
+const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
+const boite = (slug: string, id?: string) => `/cave/${slug}/demandes${id ? `/${id}` : ""}`;
+
+/** Les réponses validées partent juste après la réponse à la cave, derrière le garde-fou D-064. */
+function expedierBientot(caveId: string) {
+  after(async () => {
+    try {
+      await expedierReponses(caveId);
+    } catch (e) {
+      console.error("Réponses aux demandes : échec de l'envoi, la tâche du soir reprendra.", e);
+    }
+  });
+}
+
+/** Un refus revient comme une clé lisible dans l'adresse ; jamais de texte libre. */
+const ERREURS = {
+  vide: "vide",
+  deja: "deja",
+  creneau: "creneau",
+  traduction: "traduction",
+  introuvable: "introuvable",
+  places: "places",
+} as const;
+
+function cleErreur(e: unknown): string | null {
+  if (e instanceof SaisieReservationRefusee) return ERREURS.places;
+  if (!(e instanceof DemandeRefusee)) return null;
+  const m = e.message;
+  if (m.includes("vide")) return ERREURS.vide;
+  if (m.includes("déjà")) return ERREURS.deja;
+  if (m.includes("proposé") || m.includes("confirmation")) return ERREURS.creneau;
+  if (m.includes("Réessaie")) return ERREURS.traduction;
+  return ERREURS.introuvable;
+}
+
+async function faire(chemin: string, ecrire: () => Promise<string | void>, slug: string): Promise<never> {
+  let suite: string | void;
+  try {
+    suite = await ecrire();
+  } catch (e) {
+    const cle = cleErreur(e);
+    if (cle) redirect(`${chemin}?erreur=${cle}`);
+    throw e;
+  }
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(suite ?? chemin);
+}
+
+/** E6.1 (en attendant la boîte reliée) — La cave colle un message reçu ; l'assistant le lit comme s'il venait d'arriver. */
+export async function collerMessage(slug: string, fd: FormData) {
+  const c = await exigerAccesAction(slug, "demandes");
+  const canal = texte(fd, "canal") as CanalDemande;
+  if (!CANAUX_DEMANDE.includes(canal)) throw new Error("Canal inconnu.");
+  await faire(
+    `${boite(slug)}`,
+    async () => {
+      const r = await recevoirDemande(
+        c,
+        { canal, expediteurNom: texte(fd, "nom"), expediteurContact: texte(fd, "contact"), sujet: texte(fd, "sujet"), texte: texte(fd, "texte") },
+        { analyseur: analyseurOpenRouter },
+      );
+      if (r.ignoree) return `${boite(slug)}?fait=ignoree`;
+      if (r.envoiAuto) expedierBientot(c.id);
+      return `${boite(slug, r.id)}?fait=${r.envoiAuto ? "auto" : "recue"}`;
+    },
+    slug,
+  );
+}
+
+/** E6.5 — Valider (et peut-être corriger) la réponse : elle part. */
+export async function envoyerReponse(slug: string, id: string, fd: FormData) {
+  const c = await exigerAccesAction(slug, "demandes");
+  await faire(
+    boite(slug, id),
+    async () => {
+      const r = await validerReponse(c, id, texte(fd, "reponse"), c.acces.nom);
+      if (r.etat === "a_la_main") return `${boite(slug, id)}?fait=remplis`;
+      expedierBientot(c.id);
+      return `${boite(slug, id)}?fait=envoyee`;
+    },
+    slug,
+  );
+}
+
+/**
+ * La cave écrit sa réponse en français. Pour un visiteur francophone, elle part tout de suite ;
+ * sinon l'IA la traduit et la montre avant l'envoi.
+ */
+export async function ecrireReponse(slug: string, id: string, fd: FormData) {
+  const c = await exigerAccesAction(slug, "demandes");
+  await faire(
+    boite(slug, id),
+    async () => {
+      const d = await lireDemande(c.id, id);
+      if (!d) throw new DemandeRefusee("Cette demande n'existe pas.");
+      const ecrit = texte(fd, "reponse");
+      if (d.langue === LANGUE_DE_SAISIE) {
+        await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter);
+        const r = await validerReponse(c, id, ecrit, c.acces.nom);
+        if (r.etat !== "a_la_main") expedierBientot(c.id);
+        return `${boite(slug, id)}?fait=envoyee`;
+      }
+      await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter);
+      return `${boite(slug, id)}?fait=traduite`;
+    },
+    slug,
+  );
+}
+
+export async function classer(slug: string, id: string) {
+  const c = await exigerAccesAction(slug, "demandes");
+  await faire(boite(slug, id), async () => {
+    await classerDemande(c.id, id);
+    return `${boite(slug)}?fait=classee`;
+  }, slug);
+}
+
+/** E6.6 — Le visiteur a confirmé un créneau (par retour d'e-mail ou WhatsApp) : la réservation s'inscrit. */
+export async function visiteurConfirme(slug: string, id: string, date: string, heure: string) {
+  const c = await exigerAccesAction(slug, "demandes");
+  await faire(boite(slug, id), async () => {
+    await inscrireDepuisDemande(c, id, { date, heure });
+    envoyerBientot(c.id);
+    return `${boite(slug, id)}?fait=inscrite`;
+  }, slug);
+}

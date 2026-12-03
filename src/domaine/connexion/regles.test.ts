@@ -29,6 +29,10 @@ describe("connexion : règles", () => {
     expect(peutAcceder("accueil", "arrivees")).toBe(true);
     expect(peutAcceder("accueil", "gerer_reservations")).toBe(false);
     expect(peutAcceder("accueil", "offres")).toBe(false);
+    expect(peutAcceder("bureau", "demandes")).toBe(true);
+    expect(peutAcceder("accueil", "demandes")).toBe(false);
+    expect(peutAcceder("accueil", "assistant")).toBe(true);
+    expect(peutAcceder("bureau", "reglages_assistant")).toBe(false);
   });
 
   it("ne suit après connexion qu'une adresse de l'application", () => {

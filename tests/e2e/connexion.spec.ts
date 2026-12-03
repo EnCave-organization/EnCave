@@ -37,6 +37,7 @@ test.describe("connexion des caves (D-075)", () => {
     await expect(menu.getByRole("link", { name: "Agenda" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Offres" })).toHaveCount(0);
     await expect(menu.getByRole("link", { name: "Réglages" })).toHaveCount(0);
+    await expect(menu.getByRole("link", { name: /Demandes/ })).toHaveCount(0);
     await page.goto("/cave/trois-murets/offres");
     await expect(page).toHaveURL(/\/cave\/trois-murets\/agenda/);
     await page.goto("/cave/trois-murets/reservations");

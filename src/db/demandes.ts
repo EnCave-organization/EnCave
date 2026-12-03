@@ -5,7 +5,7 @@
  */
 import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { avecCave, type Base, type Transaction } from "./client";
+import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { adresseApp } from "./notifications";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
@@ -507,6 +507,15 @@ export async function expedierReponses(
     }
     await avecCave(caveId, (tx) => tx.update(demandes).set({ envoi: etat, erreurEnvoi: erreur }).where(eq(demandes.id, d.id)), b);
   }
+  return partis;
+}
+
+/** La tâche du soir reprend les réponses validées restées sans envoi (envoi interrompu). */
+export async function reprendreReponses(b?: Base): Promise<number> {
+  // Les demandes ne se lisent que cave par cave (RLS) : on passe chaque cave.
+  const ids = await sansCave((tx) => tx.select({ id: caves.id }).from(caves), b);
+  let partis = 0;
+  for (const { id } of ids) partis += await expedierReponses(id, { b });
   return partis;
 }
 

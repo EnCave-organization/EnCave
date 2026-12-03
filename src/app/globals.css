@@ -10,6 +10,7 @@
 @import "../styles/calendrier.css";
 @import "../styles/reservations.css";
 @import "../styles/module.css";
+@import "../styles/demandes.css";
 
 /* Les polices viennent de next/font (layout.tsx). */
 :root {
