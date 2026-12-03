@@ -37,7 +37,7 @@ const entier = (fd: FormData, cle: string) => Number(texte(fd, cle) || "0");
 /** Revenir seulement vers un écran de la même cave. */
 function retourSur(slug: string, fd: FormData, defaut: string): string {
   const r = texte(fd, "retour");
-  return r.startsWith(`/cave/${slug}/`) && !r.includes("//") ? r : defaut;
+  return r.startsWith(`/cave/${slug}/`) && !r.includes("//") && !r.includes("..") && !r.includes("\\") ? r : defaut;
 }
 
 function avec(chemin: string, params: Record<string, string>): string {
