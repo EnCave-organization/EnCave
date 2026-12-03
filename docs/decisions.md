@@ -411,3 +411,9 @@ maj: 2026-12-03
 **Pourquoi :** chaque écart fait rater une réservation ou envoie un texte faux au visiteur. Écartés : recalculer l'heure en silence (c'est le défaut) ; masquer les réservations d'un jour fermé (on perd un groupe de 14) ; l'extension `unaccent` (une dépendance de plus à installer sur chaque base, pour le même résultat) ; forcer la langue du visiteur côté serveur sans la montrer (la cave ne verrait pas le changement).
 **Décidé par :** agent, à la demande de Sam (« on fix tout »)
 **Statut :** active
+
+## D-071 · 03.12.2026 · Une traduction sans titre n'est pas prête
+**Décision :** une langue relue mais sans titre ne compte pas comme prête : elle reste « à relire » pour la publication, et les messages au visiteur reprennent le type d'offre au lieu d'un titre vide. Un lieu traduit saisi seul est gardé. À la saisie d'une réservation, la cave voit quand l'offre n'a pas de titre ou de lieu relu dans la langue du visiteur. Le seed remplit au build les lieux traduits vides des offres de démonstration, sans toucher un lieu écrit par la cave.
+**Pourquoi :** seconde campagne de la secrétaire de cave (`docs/tests-metier/2026-12-03-campagne-2-correctifs.md`) : un lieu saisi seul se perdait sans prévenir, et une confirmation allemande partait avec « Au caveau » ou « Angebot Degustation » sans que la cave le sache. Écartés : traduire le lieu des offres existantes par l'IA en silence (la cave relit toujours, D-049) ; refuser d'enregistrer un lieu sans titre (on perd la saisie).
+**Décidé par :** agent, à la demande de Sam (« on fix tout »)
+**Statut :** active

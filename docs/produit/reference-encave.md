@@ -202,7 +202,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E3.4** Fiche de réservation : offre, date, nombre d'adultes et d'enfants, langue, options, remarques, canal d'origine.
 - **E3.5** Fiche du visiteur : nom, e-mail, téléphone, langue, historique de ses réservations.
 - **E3.6** Modifier une réservation (date, nombre de personnes), avec contrôle des places.
-- **E3.7** Annuler, avec motif, et prévenir le visiteur.
+- **E3.7** Annuler, avec motif, et prévenir le visiteur. Le motif « Doublon ou erreur de saisie » annule sans rien envoyer au visiteur, et le toast le dit (D-068).
 - **E3.8** Demandes de groupe ou sur mesure : la demande arrive comme « à chiffrer », la cave répond avec un prix, le visiteur accepte.
 - **E3.9** Liste et recherche des réservations, avec filtres par date, offre et statut.
 

@@ -224,7 +224,10 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
   .tr > .c-main{flex:1 1 calc(100% - 56px);order:1}
   .tr > .c-end{order:2}
   .tr > .num{order:3;flex:1 1 100%}
-  .anchors{flex-wrap:nowrap;overflow-x:auto;margin-top:var(--space-4)}
+  /* Les onglets défilent de côté : le bord droit s'efface pour le dire (campagne 2 du 3.12.2026).
+     Au bout, l'effacement ne couvre que la marge vide de droite, le dernier onglet reste net. */
+  .anchors{flex-wrap:nowrap;overflow-x:auto;margin-top:var(--space-4);scrollbar-width:none;padding-right:40px;
+    -webkit-mask-image:linear-gradient(to left,transparent,#000 40px);mask-image:linear-gradient(to left,transparent,#000 40px)}
   .anchors a{white-space:nowrap;flex:none}
   .ec-seg{max-width:100%;overflow-x:auto}
   .ec-seg button{white-space:nowrap}

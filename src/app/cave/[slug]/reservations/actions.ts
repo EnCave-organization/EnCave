@@ -23,7 +23,7 @@ import {
 } from "@/db/reservations";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import type { Langue } from "@/domaine/offres/choix";
-import { MESSAGES_RESERVATION, type CleMessageReservation } from "@/domaine/reservations/regles";
+import { MESSAGES_RESERVATION, MOTIF_ERREUR, type CleMessageReservation } from "@/domaine/reservations/regles";
 
 /** Ce que les formulaires reçoivent quand l'enregistrement est refusé. */
 export type EtatFormulaire = { erreur?: string };
@@ -151,7 +151,8 @@ export async function annuler(slug: string, id: string, _avant: EtatFormulaire, 
   const refus = await essayer(() => annulerReservation(c.id, id, texte(fd, "motif"), texte(fd, "mot")));
   if (refus) return refus;
   revalidatePath(`/cave/${slug}`, "layout");
-  redirect(`${fiche(slug, id)}?fait=annulee`);
+  // D-068 : une erreur de saisie s'annule sans message ; le toast le dit.
+  redirect(`${fiche(slug, id)}?fait=${texte(fd, "motif") === MOTIF_ERREUR ? "annulee-sans-message" : "annulee"}`);
 }
 
 export async function confirmer(slug: string, id: string) {

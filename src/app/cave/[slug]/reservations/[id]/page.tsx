@@ -20,6 +20,7 @@ const MESSAGES: Record<string, string> = {
   creee: "Réservation enregistrée.",
   modifiee: "Réservation modifiée.",
   annulee: "Réservation annulée. Le message au visiteur est prêt.",
+  "annulee-sans-message": "Réservation annulée. Aucun message n'est envoyé au visiteur.",
   confirmee: "Demande confirmée.",
   chiffree: "Prix enregistré. Le message au visiteur est prêt.",
   acceptee: "Prix accepté : la réservation est confirmée.",

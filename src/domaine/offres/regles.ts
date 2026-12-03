@@ -4,6 +4,7 @@
  */
 import {
   LANGUE_DE_SAISIE,
+  LIBELLES_LANGUE,
   MODES_AVEC_PRIX,
   type Confirmation,
   type EtatTexte,
@@ -248,7 +249,7 @@ export function appliquerTraductions(
       ancien.etat === t.etat;
     if (inchange) continue;
     textes = textes.filter((x) => x.langue !== t.langue);
-    if (t.titre.trim() || t.description.trim()) {
+    if (t.titre.trim() || t.description.trim() || (t.lieu ?? "").trim()) {
       textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat: t.etat, lieu: (t.lieu ?? "").trim() });
     }
   }
@@ -265,11 +266,34 @@ export function lieuDans(offre: Pick<Offre, "lieu" | "textes">, langue: Langue, 
   return offre.lieu.trim() || adresseCave;
 }
 
+/** Ce qu'un message dans cette langue ne pourra pas dire au visiteur, faute de traduction relue (campagne 2 du 3.12.2026). */
+export type Manque = "titre" | "lieu";
+
+export function manquesDans(offre: Pick<Offre, "lieu" | "textes">, langue: Langue): Manque[] {
+  if (langue === LANGUE_DE_SAISIE) return [];
+  const t = texteDans(offre, langue);
+  const relu = t?.etat === "relu";
+  const m: Manque[] = [];
+  if (!relu || !t?.titre.trim()) m.push("titre");
+  if (offre.lieu.trim() && (!relu || !t?.lieu?.trim())) m.push("lieu");
+  return m;
+}
+
+/** La phrase qui avertit la cave à la saisie d'une réservation. */
+export function texteManques(manques: Manque[], langue: Langue): string {
+  const en = `en ${LIBELLES_LANGUE[langue].toLowerCase()}`;
+  const titre = manques.includes("titre");
+  const lieu = manques.includes("lieu");
+  if (titre && lieu) return `Cette offre n'est pas relue ${en} : le message nommera seulement le type d'offre et donnera le lieu en français.`;
+  if (titre) return `Cette offre n'a pas de titre relu ${en} : le message nommera seulement le type d'offre.`;
+  return `Le lieu de rendez-vous n'est pas traduit ${en} : le message le donnera en français.`;
+}
+
 /** Les langues de la cave qui ne sont pas prêtes pour le visiteur (pour les étiquettes « DE ? »). */
 export function languesARelire(offre: Pick<Offre, "textes" | "languesPubliees">): Langue[] {
   return offre.languesPubliees.filter((l) => {
     if (l === LANGUE_DE_SAISIE) return false;
     const t = texteDans(offre, l);
-    return !t || t.etat !== "relu";
+    return !t || t.etat !== "relu" || !t.titre.trim();
   });
 }
