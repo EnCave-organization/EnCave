@@ -5,15 +5,20 @@
  * 300 ms (CSS `.attente-page`) : en dessous, rien ne s'affiche.
  */
 import Link, { useLinkStatus } from "next/link";
-import { useFormStatus } from "react-dom";
+import { createPortal, useFormStatus } from "react-dom";
 import type { ComponentProps } from "react";
 import { Loader } from "./loader";
 
+/**
+ * Rendu dans `body` : un lien ou un menu placé dans une ligne de liste (`z-index`, `transform`)
+ * enfermerait sinon le loader sous les lignes suivantes.
+ */
 function AttentePage() {
-  return (
+  return createPortal(
     <span className="attente-page">
       <Loader />
-    </span>
+    </span>,
+    document.body,
   );
 }
 
