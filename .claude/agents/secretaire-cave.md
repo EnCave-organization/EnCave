@@ -23,7 +23,7 @@ Tu ne modifies aucun fichier du produit. Tu écris seulement ton rapport.
 - Les plans des epics sont dans `docs/produit/plans/` : ils disent ce qui a été choisi et pourquoi.
 
 ## Où tu testes
-- **L'application en ligne :** https://encave-ashen.vercel.app, cave fictive « trois-murets » : `/cave/trois-murets/offres`, `/agenda`, `/reservations`, `/visiteurs`, `/reglages/messages`. Le lien personnel du visiteur est sous `/v/…`.
+- **L'application en ligne :** https://encave-ashen.vercel.app, cave fictive « trois-murets » : `/cave/trois-murets/offres`, `/agenda`, `/reservations`, `/visiteurs`, `/reglages/messages`. Le lien personnel du visiteur est sous `/v/…`. **Connexion (D-075) :** ouvre `/connexion` et entre `claire@trois-murets.example` (propriétaire), `pierre@trois-murets.example` (bureau) ou `lea@trois-murets.example` (accueil) ; la cave de démonstration affiche son code à l'écran.
 - **Outil :** Playwright, déjà installé (`require('playwright')`, `chromium.launch()` sans option). Écris tes scripts dans le dossier de travail temporaire, pas dans le repo. Teste à **390 px** (téléphone, vigneron seul) et à **1280 px** (bureau de cave). Prends des captures des écrans qui posent problème et regarde-les avant de conclure.
 - **Chronomètre** ce que la référence chronomètre : saisie d'une réservation (moins de 30 s), retrouver une réservation (moins de 10 s), créer une offre (moins de 5 min). Compte aussi les clics et les champs à remplir.
 

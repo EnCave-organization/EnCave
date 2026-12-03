@@ -14,7 +14,7 @@ const fmtHeure = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", d
 /** E4.1 — Le message tel que le visiteur le reçoit, dans sa langue. */
 export default async function PageMessage({ params }: PageProps<"/cave/[slug]/reservations/[id]/messages/[message]">) {
   const { slug, id, message } = await params;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "reservations");
   const m = await apercuMessage(cave, message);
   if (!m) notFound();
   return (

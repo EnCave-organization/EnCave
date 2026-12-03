@@ -1,0 +1,68 @@
+import { expect, test } from "@playwright/test";
+import { seConnecter } from "./aide-connexion";
+
+test.describe("connexion des caves (D-075)", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("sans connexion, le back-office mène à la page de connexion, puis revient à la cave", async ({ page }) => {
+    await page.goto("/cave/trois-murets/offres");
+    await expect(page).toHaveURL(/\/connexion\?suite=/);
+    await expect(page.getByRole("heading", { name: "Se connecter" })).toBeVisible();
+    await seConnecter(page, "claire@trois-murets.example", "/cave/trois-murets/offres");
+    await expect(page).toHaveURL(/\/cave\/trois-murets\/offres/);
+  });
+
+  test("un mauvais code est refusé et dit combien d'essais restent", async ({ page }) => {
+    await page.goto("/connexion");
+    await page.getByLabel("Adresse e-mail").fill("pierre@trois-murets.example");
+    await page.getByRole("button", { name: "Recevoir un code" }).click();
+    const code = (await page.getByText(/ton code est/).textContent())!.match(/(\d{3}) (\d{3})/)!.slice(1).join("");
+    await page.getByLabel("Code reçu").fill(code === "000000" ? "111111" : "000000");
+    await page.getByRole("button", { name: "Entrer" }).click();
+    await expect(page.getByText("Ce n'est pas le bon code. Encore 4 essais.")).toBeVisible();
+  });
+
+  test("une adresse inconnue voit le même écran, sans code", async ({ page }) => {
+    await page.goto("/connexion");
+    await page.getByLabel("Adresse e-mail").fill("inconnu@exemple.ch");
+    await page.getByRole("button", { name: "Recevoir un code" }).click();
+    await expect(page.getByText(/a un accès, un code de 6 chiffres/)).toBeVisible();
+    await expect(page.getByText(/ton code est/)).toHaveCount(0);
+  });
+
+  test("l'accueil voit l'agenda et les réservations, sans offres ni réglages ni bouton de saisie", async ({ page }) => {
+    await seConnecter(page, "lea@trois-murets.example");
+    await expect(page).toHaveURL(/\/cave\/trois-murets\/agenda/);
+    const menu = page.getByRole("navigation", { name: "Menu" }).last();
+    await expect(menu.getByRole("link", { name: "Agenda" })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Offres" })).toHaveCount(0);
+    await expect(menu.getByRole("link", { name: "Réglages" })).toHaveCount(0);
+    await page.goto("/cave/trois-murets/offres");
+    await expect(page).toHaveURL(/\/cave\/trois-murets\/agenda/);
+    await page.goto("/cave/trois-murets/reservations");
+    await expect(page.getByRole("link", { name: "Nouvelle réservation" })).toHaveCount(0);
+  });
+
+  test("le propriétaire ajoute une personne à l'équipe, puis se déconnecte", async ({ page }) => {
+    await seConnecter(page, "claire@trois-murets.example");
+    await page.goto("/cave/trois-murets/reglages/equipe");
+    const email = `essai-${Date.now()}@trois-murets.example`;
+    await page.getByLabel("Nom").fill("Essai");
+    await page.getByLabel("Adresse e-mail").fill(email);
+    await page.getByRole("button", { name: "Ajouter" }).click();
+    await expect(page.getByText(email)).toBeVisible();
+    await page.getByRole("button", { name: "Retirer Essai" }).click();
+    await expect(page.getByText(email)).toHaveCount(0);
+    await page.goto("/cave/trois-murets/compte");
+    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    await expect(page.getByText("Tu es déconnecté.")).toBeVisible();
+    await page.goto("/cave/trois-murets/reservations");
+    await expect(page).toHaveURL(/\/connexion/);
+  });
+
+  test("une cave d'une autre personne reste introuvable", async ({ page }) => {
+    await seConnecter(page, "claire@trois-murets.example");
+    await page.goto("/cave/une-autre-cave/reservations");
+    await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  });
+});

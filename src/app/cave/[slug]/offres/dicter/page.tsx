@@ -15,7 +15,7 @@ export const maxDuration = 150;
 /** E1.8 — Dicter une offre par message vocal. */
 export default async function PageDicter({ params }: PageProps<"/cave/[slug]/offres/dicter">) {
   const { slug } = await params;
-  await caveOu404(slug);
+  await caveOu404(slug, "offres");
   return (
     <>
       <Lien className="backlink" href={`/cave/${slug}/offres`}>

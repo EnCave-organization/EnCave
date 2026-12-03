@@ -10,7 +10,7 @@
 import { and, eq } from "drizzle-orm";
 import { avecCave, connecter, type Base } from "./client";
 import { colonnesOffre } from "./offres";
-import { caves, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
+import { caves, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
@@ -37,7 +37,31 @@ const CAVE = {
   email: "bonjour@trois-murets.example",
   telephone: "027 555 01 20",
   signature: "Pierre & Claire",
+  // D-075 : cave fictive, son code de connexion s'affiche à l'écran.
+  demonstration: true,
 };
+
+/** D-075 — L'équipe de démonstration : un compte par rôle (adresses « .example », qui ne reçoivent rien). */
+export const EQUIPE_DEMO = [
+  { email: "claire@trois-murets.example", nom: "Claire", role: "proprietaire" as const },
+  { email: "pierre@trois-murets.example", nom: "Pierre", role: "bureau" as const },
+  { email: "lea@trois-murets.example", nom: "Léa", role: "accueil" as const },
+];
+
+/** L'équipe de la cave fictive, rejouable : ajoute ce qui manque, ne touche à rien d'autre. */
+async function semerEquipe(b: Base, caveId: string) {
+  await avecCave(
+    caveId,
+    async (tx) => {
+      await tx.update(caves).set({ demonstration: true }).where(eq(caves.id, caveId));
+      await tx
+        .insert(membres)
+        .values(EQUIPE_DEMO.map((m) => ({ ...m, caveId })))
+        .onConflictDoNothing();
+    },
+    b,
+  );
+}
 
 const PRATIQUE =
   "Parking gratuit devant le caveau (6 places). À 12 minutes à pied de la gare de Charrat-Fully. Le caveau est de plain-pied.";
@@ -281,6 +305,7 @@ export async function semer(b: Base, { reset = false } = {}) {
   const [existante] = await b.select().from(caves).where(eq(caves.slug, CAVE.slug));
   if (existante && !reset) {
     console.log(`Seed : « ${CAVE.nom} » existe déjà.`);
+    await semerEquipe(b, existante.id);
     await semerLieux(b, existante.id);
     await semerCalendrier(b, existante.id);
     await semerReservations(b, existante.id);
@@ -319,6 +344,7 @@ export async function semer(b: Base, { reset = false } = {}) {
     b,
   );
   console.log(`Seed : « ${CAVE.nom} » prête, ${EXEMPLES.length} offres.`);
+  await semerEquipe(b, id);
   await semerCalendrier(b, id);
   await semerReservations(b, id);
   return id;

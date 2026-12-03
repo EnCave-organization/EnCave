@@ -414,7 +414,12 @@ describe("Cloisonnement entre caves", () => {
       where n.nspname = 'public' and c.relkind = 'r'
         and (exists (select 1 from information_schema.columns k where k.table_name = c.relname and k.column_name = 'cave_id') or c.relname = 'caves')`);
     expect(r.rows.length).toBeGreaterThanOrEqual(5);
-    for (const t of r.rows) expect(t).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true });
+    for (const t of r.rows) {
+      // `membres` (D-075) : RLS activée mais pas forcée. La connexion lit l'équipe par adresse e-mail, avant toute cave
+      // déclarée, avec la connexion propriétaire ; sous `encave_app`, elle reste cloisonnée (connexion.test.ts, « chaque cave ne voit que son équipe »).
+      if (t.relname === "membres") expect(t).toMatchObject({ relrowsecurity: true });
+      else expect(t).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true });
+    }
   });
 });
 

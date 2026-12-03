@@ -10,6 +10,7 @@ import { formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, etatDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, type OptionReservee } from "@/domaine/reservations/regles";
 import { configEnvoi, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
+import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../../donnees";
 import { accepter, chiffrer, confirmer, presence } from "../actions";
 import { ErreurReservation, Montant, Statut } from "../ui";
@@ -34,7 +35,7 @@ const fmtHeure = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", d
 export default async function PageReservation({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]">) {
   const { slug, id } = await params;
   const q = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "reservations");
   const r = await lireReservation(cave.id, id);
   if (!r) notFound();
   const maintenant = new Date();
@@ -45,7 +46,9 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const message = typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
   const prevenu = v.email || v.telephone;
-  const bouton = (act: (typeof actions)[number]) => actions.includes(act);
+  // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.
+  const gere = peutAcceder(cave.acces.role, "gerer_reservations");
+  const bouton = (act: (typeof actions)[number]) => actions.includes(act) && (gere || act === "venue" || act === "absente");
 
   return (
     <>
@@ -70,7 +73,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
               {bouton("refuser") ? "Refuser" : "Annuler"}
             </Lien>
           )}
-          {(bouton("modifier") || r.statut === "demandee") && (
+          {gere && (bouton("modifier") || r.statut === "demandee") && (
             <Lien className="ec-btn" href={`/cave/${slug}/reservations/${id}/modifier`}>
               <Icone icone={Pencil} />
               Modifier

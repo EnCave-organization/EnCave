@@ -15,7 +15,7 @@ const texte = (v: unknown) => (typeof v === "string" ? v : undefined);
 export default async function PageNouvelleReservation({ params, searchParams }: PageProps<"/cave/[slug]/reservations/nouvelle">) {
   const { slug } = await params;
   const q = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "gerer_reservations");
   const [donnees, visiteur] = await Promise.all([
     donneesSaisie(cave, { offreId: texte(q.o), date: texte(q.d) }),
     texte(q.v) ? lireVisiteur(cave.id, texte(q.v)!) : Promise.resolve(null),

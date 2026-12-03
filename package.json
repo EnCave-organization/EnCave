@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrer.ts",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "cave:creer": "tsx src/db/creer-cave.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

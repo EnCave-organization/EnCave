@@ -1,0 +1,51 @@
+/**
+ * Les listes fermées de la connexion des caves (référence, section 9 : rôles).
+ * Pour en changer : la référence d'abord, puis ce fichier, puis la migration.
+ */
+
+/** Section 9 — Le propriétaire règle tout ; le bureau gère offres, réservations et messages ; l'accueil voit le jour et coche les arrivées. */
+export const ROLES = ["proprietaire", "bureau", "accueil"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const LIBELLES_ROLE: Record<Role, string> = {
+  proprietaire: "Propriétaire",
+  bureau: "Bureau",
+  accueil: "Accueil",
+};
+
+export const DESCRIPTIONS_ROLE: Record<Role, string> = {
+  proprietaire: "Règle tout, y compris l'équipe et le module du site.",
+  bureau: "Gère les offres, les réservations et les messages.",
+  accueil: "Voit l'agenda et les réservations, coche les arrivées.",
+};
+
+/** Les parties de l'application, et les rôles qui y entrent. */
+export const ACCES = {
+  agenda: ["proprietaire", "bureau", "accueil"],
+  reservations: ["proprietaire", "bureau", "accueil"],
+  /** Saisir, modifier, annuler, chiffrer, glisser une réservation ; bloquer un créneau. */
+  gerer_reservations: ["proprietaire", "bureau"],
+  /** E7.2 — Cocher l'arrivée ou l'absence. */
+  arrivees: ["proprietaire", "bureau", "accueil"],
+  offres: ["proprietaire", "bureau"],
+  visiteurs: ["proprietaire", "bureau"],
+  messages: ["proprietaire", "bureau"],
+  module: ["proprietaire"],
+  equipe: ["proprietaire"],
+} as const satisfies Record<string, readonly Role[]>;
+export type Partie = keyof typeof ACCES;
+
+/** Le code reçu par e-mail : six chiffres, valable dix minutes, cinq essais. */
+export const CODE_CHIFFRES = 6;
+export const CODE_VALIDITE_MINUTES = 10;
+export const CODE_ESSAIS_MAX = 5;
+/** Pas plus de tant de codes demandés pour une adresse en une heure. */
+export const CODES_PAR_HEURE_MAX = 5;
+
+/** Le vigneron reste connecté sur son téléphone : la session dure 60 jours et se prolonge à l'usage. */
+export const SESSION_JOURS = 60;
+/** Une session utilisée se prolonge au plus une fois par jour (une écriture de plus, rarement). */
+export const SESSION_PROLONGEE_APRES_HEURES = 24;
+
+export const COOKIE_SESSION = "encave_session";
+export const COOKIE_CONNEXION = "encave_connexion";

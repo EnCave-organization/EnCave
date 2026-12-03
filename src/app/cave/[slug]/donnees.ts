@@ -1,18 +1,13 @@
-import { cache } from "react";
-import { notFound } from "next/navigation";
-import { trouverCave, type Cave } from "@/db/offres";
+import { exigerAcces, type CaveConnectee } from "@/app/acces";
+import type { Partie } from "@/domaine/connexion/regles";
 
 /**
- * La cave de l'adresse `/cave/<slug>`. Introuvable : page 404.
- * Tant que la connexion des utilisateurs n'existe pas (Better Auth, fil à part),
- * l'adresse suffit pour ouvrir le back-office d'une cave de démonstration.
+ * La cave de l'adresse `/cave/<slug>`, pour une personne connectée de cette cave qui a droit à cette partie (D-075).
+ * Pas connecté : page de connexion. Pas de cette cave : « Page introuvable ». La session est lue une fois par affichage.
  */
-export const caveOu404 = cache(async (slug: string): Promise<Cave> => {
-  // `cache` : la barre de navigation et la page demandent la même cave, une seule requête par affichage.
-  const cave = await trouverCave(slug);
-  if (!cave) notFound();
-  return cave;
-});
+export function caveOu404(slug: string, partie: Partie): Promise<CaveConnectee> {
+  return exigerAcces(slug, partie);
+}
 
 /** Les initiales de la cave, pour sa pastille : « Cave des Trois Murets » → « TM ». */
 export function initiales(nom: string): string {

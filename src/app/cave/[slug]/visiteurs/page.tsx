@@ -12,7 +12,7 @@ export default async function PageVisiteurs({ params, searchParams }: PageProps<
   const { slug } = await params;
   const { q } = await searchParams;
   const texte = typeof q === "string" ? q.trim() : "";
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "visiteurs");
   const liste = await listerVisiteurs(cave.id, texte);
   return (
     <>

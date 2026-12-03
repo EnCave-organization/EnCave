@@ -1,0 +1,58 @@
+/**
+ * Qui est connecté, et à quoi il a droit (D-075). Un seul point d'entrée pour le back-office :
+ * chaque page et chaque action d'une cave passent par `exigerAcces`.
+ */
+import { cache } from "react";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { definirAuteur } from "@/db/client";
+import type { Cave } from "@/db/offres";
+import { sessionDuJeton, type Acces, type Session } from "@/db/connexion";
+import { COOKIE_SESSION, pageDeDepart, peutAcceder, type Partie } from "@/domaine/connexion/regles";
+
+/** La session de cette requête : lue une fois par affichage (`cache`), et une fois par action (mémoire par requête). */
+const memoire = new WeakMap<object, Promise<Session | null>>();
+
+async function lireSession(): Promise<Session | null> {
+  const pot = await cookies();
+  const deja = memoire.get(pot);
+  if (deja) return deja;
+  const jeton = pot.get(COOKIE_SESSION)?.value;
+  const p = jeton ? sessionDuJeton(jeton) : Promise.resolve(null);
+  memoire.set(pot, p);
+  return p;
+}
+
+export const sessionCourante = cache(lireSession);
+
+// Le journal note la personne connectée (traçabilité, section 9).
+definirAuteur(async () => {
+  const s = await lireSession();
+  if (!s) return null;
+  return s.acces[0] ? `${s.acces[0].nom} <${s.email}>` : s.email;
+});
+
+export type CaveConnectee = Cave & { acces: Acces };
+
+/**
+ * La cave de l'adresse, pour une personne connectée qui en fait partie, avec le droit demandé.
+ * Pas connecté : page de connexion, puis retour ici. Pas de cette cave : « Page introuvable ».
+ * Pas le droit (rôle) : page de départ de son rôle.
+ */
+export async function exigerAcces(slug: string, partie: Partie): Promise<CaveConnectee> {
+  const session = await sessionCourante();
+  if (!session) redirect(`/connexion?suite=${encodeURIComponent(`/cave/${slug}`)}`);
+  const acces = session.acces.find((a) => a.slug === slug);
+  if (!acces) notFound();
+  if (!peutAcceder(acces.role, partie)) redirect(pageDeDepart(slug, acces.role));
+  return { ...acces.cave, acces };
+}
+
+/** Pour une action : même contrôle, mais une erreur plutôt qu'une page (l'action ne s'exécute pas). */
+export async function exigerAccesAction(slug: string, partie: Partie): Promise<CaveConnectee> {
+  const session = await sessionCourante();
+  const acces = session?.acces.find((a) => a.slug === slug);
+  if (!session || !acces) throw new Error("Connexion nécessaire : reconnecte-toi.");
+  if (!peutAcceder(acces.role, partie)) throw new Error("Ton rôle ne permet pas cette action.");
+  return { ...acces.cave, acces };
+}

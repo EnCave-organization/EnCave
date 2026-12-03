@@ -1,12 +1,13 @@
 "use server";
+import { exigerAccesAction } from "@/app/acces";
+import type { Partie } from "@/domaine/connexion/regles";
 /**
  * Les actions de la cave sur ses réservations et ses visiteurs (E3).
  * Elles préparent les messages ; `envoyerBientot` les envoie juste après la réponse (E4, garde-fou D-064).
- * TODO connexion : vérifier ici que la personne connectée appartient à la cave (Better Auth, fil à part).
+ * Chaque action vérifie d'abord la personne connectée et son rôle (D-075).
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { trouverCave } from "@/db/offres";
 import { envoyerBientot } from "@/app/envois";
 import {
   accepterDevis,
@@ -28,9 +29,8 @@ import { MESSAGES_RESERVATION, MOTIF_ERREUR, type CleMessageReservation } from "
 /** Ce que les formulaires reçoivent quand l'enregistrement est refusé. */
 export type EtatFormulaire = { erreur?: string };
 
-async function cave(slug: string) {
-  const c = await trouverCave(slug);
-  if (!c) throw new Error("Cave introuvable.");
+async function cave(slug: string, partie: Partie = "gerer_reservations") {
+  const c = await exigerAccesAction(slug, partie);
   // Après la réponse, donc après l'écriture de l'action : les messages qu'elle a préparés partent (E4.1).
   envoyerBientot(c.id);
   return c;
@@ -84,7 +84,7 @@ const LONGUEUR_CONTACT_MAX = 200;
 
 /** E3.1 — Pendant la saisie : le visiteur est-il déjà connu de la cave (pour reprendre sa langue) ? Lecture seule. */
 export async function chercherVisiteur(slug: string, contact: string): Promise<{ nom: string; langue: Langue } | null> {
-  const c = await trouverCave(slug);
+  const c = await exigerAccesAction(slug, "gerer_reservations").catch(() => null);
   if (!c) return null;
   const v = await visiteurParContact(c.id, contact.slice(0, LONGUEUR_CONTACT_MAX));
   return v && { nom: v.nom, langue: v.langue };
@@ -161,7 +161,7 @@ export async function confirmer(slug: string, id: string) {
 }
 
 export async function presence(slug: string, id: string, statut: "venue" | "absente") {
-  const c = await cave(slug);
+  const c = await cave(slug, "arrivees");
   await faire(slug, fiche(slug, id), () => marquerPresence(c.id, id, statut, dateLocale(new Date())), statut);
 }
 

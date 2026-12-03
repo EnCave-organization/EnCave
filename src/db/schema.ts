@@ -25,6 +25,7 @@ import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { CANAUX, ETATS_DEVIS, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
 import { ETATS_ENVOI, TYPES_ALERTE } from "@/domaine/notifications/choix";
+import { ROLES } from "@/domaine/connexion/choix";
 
 export const langue = pgEnum("langue", LANGUES);
 export const typeOffre = pgEnum("type_offre", TYPES_OFFRE);
@@ -39,6 +40,7 @@ export const etatDevis = pgEnum("etat_devis", ETATS_DEVIS);
 export const typeMessage = pgEnum("type_message", TYPES_MESSAGE);
 export const etatEnvoi = pgEnum("etat_envoi", ETATS_ENVOI);
 export const typeAlerte = pgEnum("type_alerte", TYPES_ALERTE);
+export const roleMembre = pgEnum("role_membre", ROLES);
 
 const horodatage = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -90,6 +92,8 @@ export const caves = pgTable("caves", {
    * jamais sous l'âge légal du vin en Suisse, 16 ans (LDAl art. 14 al. 1).
    */
   ageMinimum: integer().notNull().default(18),
+  /** Cave fictive de démonstration : son code de connexion s'affiche à l'écran (aucune vraie donnée). */
+  demonstration: boolean().notNull().default(false),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
 
@@ -195,8 +199,8 @@ export const journal = pgTable(
     objet: text().notNull(),
     objetId: uuid().notNull(),
     action: text().notNull(),
-    /** La personne qui a agi. Vide tant que la connexion des utilisateurs n'existe pas. */
-    auteur: text(),
+    /** La personne connectée qui a agi (posée par `avecCave`) ; vide pour le visiteur ou une tâche automatique. */
+    auteur: text().default(sql`nullif(current_setting('app.auteur', true), '')`),
     details: jsonb().notNull().default(sql`'{}'::jsonb`),
     le: horodatage(),
   },
@@ -278,8 +282,8 @@ export const creneauxBloques = pgTable(
     date: dateLocale(),
     heure: heureLocale(),
     motif: text().notNull(),
-    /** La personne qui a bloqué. Vide tant que la connexion des utilisateurs n'existe pas. */
-    par: text(),
+    /** La personne connectée qui a bloqué (posée par `avecCave`). */
+    par: text().default(sql`nullif(current_setting('app.auteur', true), '')`),
     bloqueLe: horodatage(),
   },
   (t) => [unique("creneaux_bloques_unique").on(t.offreId, t.date, t.heure)],
@@ -486,4 +490,51 @@ export const accordsNouvelles = pgTable(
     donneLe: horodatage(),
   },
   (t) => [index("accords_nouvelles_visiteur_idx").on(t.caveId, t.visiteurId)],
+);
+
+/* ---------- Connexion des caves ---------- */
+
+/** Une personne de la cave (référence, section 9 : Utilisateur) et son rôle. Une adresse peut servir plusieurs caves. */
+export const membres = pgTable(
+  "membres",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    /** En minuscules (`normaliserEmail`). */
+    email: text().notNull(),
+    nom: text().notNull(),
+    role: roleMembre().notNull(),
+    ajouteLe: horodatage(),
+  },
+  (t) => [unique("membres_cave_email").on(t.caveId, t.email), index("membres_email_idx").on(t.email)],
+);
+
+/** Un code de connexion envoyé par e-mail. On garde son empreinte, jamais le code. */
+export const codesConnexion = pgTable(
+  "codes_connexion",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    email: text().notNull(),
+    empreinte: text().notNull(),
+    essais: integer().notNull().default(0),
+    expireLe: timestamp({ withTimezone: true }).notNull(),
+    utiliseLe: timestamp({ withTimezone: true }),
+    creeLe: horodatage(),
+  },
+  (t) => [index("codes_connexion_email_idx").on(t.email, t.creeLe)],
+);
+
+/** Une session ouverte sur un appareil : le cookie porte le jeton, la base son empreinte. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    empreinte: text().notNull().unique(),
+    email: text().notNull(),
+    expireLe: timestamp({ withTimezone: true }).notNull(),
+    vueLe: horodatage(),
+    creeeLe: horodatage(),
+  },
 );

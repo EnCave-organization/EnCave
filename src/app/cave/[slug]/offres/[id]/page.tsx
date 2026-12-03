@@ -34,7 +34,7 @@ const PASTILLES = {
 export default async function PageOffre({ params, searchParams }: PageProps<"/cave/[slug]/offres/[id]">) {
   const { slug, id } = await params;
   const { fait, a, l, sans } = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "offres");
   // Une seule transaction pour l'offre et son calendrier (D-057).
   const { offres, dispo } = await chargerCalendrier(cave.id);
   const offre = offres.find((o) => o.id === id);

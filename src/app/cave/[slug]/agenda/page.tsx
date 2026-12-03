@@ -9,6 +9,7 @@ import { creneauxSurPlage, fermetureDu, JOURS_SEMAINE, messageFermeture, type Cr
 import { titreOffre } from "@/domaine/offres/regles";
 import { libelleDuree } from "@/domaine/offres/format";
 import type { OffreEnBase } from "@/db/offres";
+import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../donnees";
 import { ErreurCalendrier, Jauge } from "../calendrier-ui";
 import { bloquer, debloquer } from "../calendrier-actions";
@@ -53,7 +54,9 @@ function ligneTuile(c: Creneau): string {
 export default async function PageAgenda({ params, searchParams }: PageProps<"/cave/[slug]/agenda">) {
   const { slug } = await params;
   const q = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "agenda");
+  // L'accueil regarde l'agenda ; réserver, bloquer, glisser et fermer restent au bureau et au propriétaire (section 9).
+  const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   const maintenant = new Date();
   const aujourdhui = dateLocale(maintenant);
   const vue: Vue = VUES.some(([v]) => v === q.v) ? (q.v as Vue) : "jour";
@@ -209,6 +212,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   }
 
   function vueJour() {
+    if (!gere) return cartesDuJour(jour, duJour(jour));
     return (
       <GlisserReservations key={retour} slug={slug} retour={retour} aujourdhui={aujourdhui}>
         {cartesDuJour(jour, duJour(jour))}
@@ -311,7 +315,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         ) : (
           <p className="slot-none">Personne pour l&apos;instant.</p>
         )}
-        <div className="ag-card-acts">
+        {gere && <div className="ag-card-acts">
           {c.etat !== "passe" && c.etat !== "ferme" && (
             <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/nouvelle?o=${c.offreId}&d=${c.date}&h=${c.heure}`}>
               <Icone icone={Plus} />
@@ -340,7 +344,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
               </form>
             )
           )}
-        </div>
+        </div>}
       </section>
     );
   }
@@ -382,12 +386,14 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           <h1 className="title-page">Agenda</h1>
           <p className="sum">Toutes les heures sont en heure suisse.</p>
         </div>
-        <div className="acts">
-          <Lien className="ec-btn" href={`/cave/${slug}/agenda/fermetures`}>
-            <Icone icone={Lock} />
-            Fermetures
-          </Lien>
-        </div>
+        {gere && (
+          <div className="acts">
+            <Lien className="ec-btn" href={`/cave/${slug}/agenda/fermetures`}>
+              <Icone icone={Lock} />
+              Fermetures
+            </Lien>
+          </div>
+        )}
       </div>
       {String(q.erreur ?? "").startsWith("r-") ? <ErreurReservation erreur={q.erreur} /> : <ErreurCalendrier erreur={q.erreur} />}
       <div className="ag-bar">
@@ -415,6 +421,8 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
       </div>
       {vue === "jour" ? (
         vueJour()
+      ) : !gere ? (
+        vue === "mois" ? vueMoisAvecJour() : vueSemaine()
       ) : vue === "mois" ? (
         <GlisserPlage key={retour} slug={slug} retour={retour} aujourdhui={aujourdhui}>
           <GlisserReservations slug={slug} retour={retour} aujourdhui={aujourdhui}>

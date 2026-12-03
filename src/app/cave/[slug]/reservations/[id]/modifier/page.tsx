@@ -13,7 +13,7 @@ export const metadata = { title: "Modifier la réservation · EnCave" };
 export default async function PageModifier({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]/modifier">) {
   const { slug, id } = await params;
   const q = await searchParams;
-  const cave = await caveOu404(slug);
+  const cave = await caveOu404(slug, "gerer_reservations");
   const r = await lireReservation(cave.id, id);
   if (!r) notFound();
   const date = typeof q.d === "string" ? q.d : r.date;
