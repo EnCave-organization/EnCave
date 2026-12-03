@@ -393,3 +393,9 @@ maj: 2026-12-03
 **Pourquoi :** demande de Sam (« voir si ça colle avec ce qu'on veut côté métier et fonctionnel »). Le `verificateur` contrôle le code contre le plan ; personne ne jouait la cave elle-même. Modèle Sonnet : tâche longue mais pas d'architecture. Écartés : un skill (le test demande un contexte isolé et long) ; tester sur un build local (on veut voir ce que la cave verrait en ligne).
 **Décidé par :** agent, à la demande de Sam
 **Statut :** active
+
+## D-068 · 03.12.2026 · Annuler sans prévenir le visiteur pour un doublon ou une erreur de saisie
+**Décision :** un motif d'annulation « Doublon ou erreur de saisie » s'ajoute aux trois motifs actuels ; avec ce motif, aucun message ne part au visiteur. L'action reste datée et attribuée dans l'historique. À coder avec les écarts de la campagne métier E1 à E4.
+**Pourquoi :** trou de la référence relevé par la secrétaire de cave (D-067) : aujourd'hui, annuler prévient toujours le visiteur, même quand la réservation n'aurait jamais dû exister. Une erreur de la cave ne doit pas devenir un message au client. Écartés : une case « ne pas prévenir » sur toute annulation (risque d'oublier de prévenir un vrai visiteur) ; supprimer la réservation (casse la traçabilité, section 9).
+**Décidé par :** agent
+**Statut :** active

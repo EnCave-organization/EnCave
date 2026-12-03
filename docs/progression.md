@@ -40,6 +40,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
+- [ ] **Corriger les écarts de la campagne métier E1 à E4** (`docs/tests-metier/2026-12-03-campagne-e1-e4.md`, D-067), dans l'ordre : l'heure qui saute dans « Nouvelle réservation » quand le groupe dépasse les places ; une fermeture qui cache les réservations du jour dans l'agenda ; « Publier » muet quand une langue n'est pas relue ; recherche sensible aux accents ; bouton « Bloquer » sans nom d'offre ; langue connue du visiteur non reprise ; onglets d'une offre qui se chevauchent à 390 px. Ajouter aussi le motif d'annulation « Doublon ou erreur de saisie », sans message au visiteur (D-068).
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
@@ -78,6 +79,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — Agent « secrétaire de cave » et première campagne métier
+- Demande de Sam : un agent spécialiste de l'administratif d'une cave pour pousser l'app côté métier. Créé : `.claude/agents/secretaire-cave.md` (PR #54, D-067).
+- Campagne E1 à E4 sur l'app en ligne, 33 scénarios, aucun envoi réel (mode essai contrôlé). Rapport : `docs/tests-metier/2026-12-03-campagne-e1-e4.md`. 3 écarts graves (heure qui saute, fermeture qui cache des réservations, « Publier » muet), 8 trous dans la référence.
+- Données de test « TEST secrétaire » annulées ou archivées ; la réservation N° 1010 reste « Venue » (non annulable).
+
 ### 03.12.2026 — Paiement des réservations
 - Question de Sam : « les paiements des réservations, on fait comment ? ». Approche tranchée (D-066) : sur place jusqu'en L4 ; en L4, choix par offre (sans, sur place, acompte, complet), Stripe Connect pressenti avec un compte par cave, frais à la cave, sans commission EnCave. Comparatif Stripe / Payrexx (frais TWINT) avant de coder E8.
 - Aucun développement ni compte ouvert : Sam valide l'approche d'abord.
@@ -95,18 +101,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - Demande de Sam : glisser-déposer et agrandir dans le mois, comme Teams. Un jour du mois s'ouvre à côté de la grille ; glisser sur plusieurs jours les ferme avec un motif ; dans la semaine, un événement se glisse vers un autre jour (D-062).
 - Sur téléphone, appui long pour glisser. Déplacer une réservation viendra avec E3.
 
-### 03.12.2026 — E2 « Calendrier et disponibilités » (thread « Développer E2 Calendrier et disponibilités »)
-- PR #47 : 5 tables cloisonnées (horaires, dates, fermetures, blocages, offres incompatibles), écran « Disponibilités » d'une offre, onglet Agenda (jour, semaine, mois), bloquer un créneau d'un toucher avec « Annuler ».
-- Créneaux calculés à la volée en heure suisse, changements d'heure testés ; horizon réglé par cave (`horizon_jours`) ; mode de départ selon le type de l'offre (D-060).
-- E2.6 (Outlook, Google) reporté après E3, par abonnement iCal, sans compte au nom de Sam (D-061).
-- Mesure : liste ↔ offre ~136 ms en local (budget 300 ms) ; le calcul de toutes les offres sur 180 jours pèse sur la liste quand il y a beaucoup d'offres (247 ms mesurés avec une quinzaine d'offres) : à surveiller avec E3.
-- Appris : relancer `pnpm start` après un build ne suffit pas toujours, l'ancien `next-server` peut rester et servir un CSS disparu (tuer `next-server`).
-
-### 03.12.2026 — Téléphone et loader (thread « Construire la maquette complète de l'application »)
-- Retour de Sam : la version téléphone de la maquette débordait et était trop serrée. 33 écrans mesurés à 390 px, une vingtaine de défauts corrigés dans `telephone.css` ; règles téléphone ajoutées au design system (D-055).
-- Loader demandé par Sam : le nom « EnCave » qui s'écrit, composant `Loader` du design system, visible dans la maquette à l'ouverture, dans l'assistant et sur la page « Tous les écrans ».
-- À faire côté code : brancher ce loader sur le lien touché (`useLinkStatus`, D-056). Pas de `loading.tsx` : il ralentit chaque changement de page.
-
+- 03.12.2026 — E2 Calendrier et disponibilités (PR #47, D-060) ; Outlook et Google reportés après E3 (D-061). Perf : le calcul de toutes les offres sur 180 jours pèse sur la liste (247 ms avec une quinzaine d'offres), à surveiller. Appris : après un build, tuer l'ancien `next-server`, sinon il peut servir un CSS disparu.
+- 03.12.2026 — Téléphone et loader : maquette revue à 390 px, loader « EnCave qui s'écrit » au design system (D-055, D-056).
 - 02.12.2026 — E1 « Catalogue d'offres » en code (PR #35 à #37) : tables cloisonnées, écrans, traduction par l'IA relue par la cave (D-049 à D-051).
 - 02.12.2026 — Maquette cliquable de E1 à E8 (D-048), testée à 1280 et 390 px.
 - 02.12.2026 — Repo transféré vers `EnCave-organization/EnCave` (D-047), PR #32 mergée.
