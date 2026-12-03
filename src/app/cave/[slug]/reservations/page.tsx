@@ -24,6 +24,8 @@ function Ligne({ r, slug }: { r: LigneReservation; slug: string }) {
         </Lien>
         <div className="ec-row-sub">
           <span className="num">{r.adultes + r.enfants} pers.</span> · {r.langue.toUpperCase()}
+          {/* Une réservation prise seule par le visiteur se voit sans ouvrir la fiche (campagnes E5). */}
+          {r.canal === "site" && <b className="b-site"> · Du site</b>}
           {r.remarques && ` · ${r.remarques.length > 34 ? `${r.remarques.slice(0, 32)}…` : r.remarques}`}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { ExternalLink, ShieldCheck } from "lucide-react";
+import { Download, ExternalLink, ShieldCheck } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -26,14 +26,14 @@ const PLATEFORMES = {
   wix: {
     nom: "Wix",
     guide: [
-      "Dans l'éditeur Wix, clique sur « Ajouter », puis « Intégrer du code ».",
-      "Choisis « Intégrer du HTML » (ou « Code personnalisé »).",
-      "Colle le code ci-dessus et place le cadre où tu veux.",
+      "Dans l'éditeur Wix, ajoute un « Bouton » là où tu veux qu'on réserve.",
+      "Écris « Réserver » dessus.",
+      "Touche « Lien », choisis « Adresse web » et colle l'adresse de ta page de réservation (plus bas).",
       "Clique sur « Publier ».",
     ],
   },
   html: {
-    nom: "Un site en HTML",
+    nom: "Un autre site",
     guide: ["Ouvre le fichier de ta page.", "Colle le code là où le bouton doit apparaître.", "Envoie le fichier sur ton hébergement."],
   },
 } as const;
@@ -74,24 +74,24 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
           <span className="t">Choisis une couleur, par exemple #8a1c2c.</span>
         </div>
       )}
-      <div className="detail">
+      <div className="detail reglages-module">
         <section className="stack">
           <section className="ec-card">
             <h2 className="ec-card-title">Sur ton site</h2>
             <div className="form">
               <div className="ec-field">
-                <span className="ec-label">Forme</span>
-                <nav className="ec-seg" aria-label="Forme du module">
+                <span className="ec-label">Comment le montrer</span>
+                <nav className="ec-seg" aria-label="Comment montrer la réservation">
                   {(Object.keys(FORMES) as Forme[]).map((f) => (
                     <Lien key={f} href={lien({ forme: f })} aria-current={f === forme ? "true" : undefined} replace scroll={false}>
                       {FORMES[f].nom}
                     </Lien>
                   ))}
                 </nav>
-                <span className="ec-help">{FORMES[forme].aide}</span>
+                <span className="ec-help">{FORMES[forme].aide} Si tu changes ce choix, recopie la ligne dans ton site.</span>
               </div>
               <div className="ec-field">
-                <span className="ec-label">Code à coller, une seule fois</span>
+                <span className="ec-label">Ligne à copier dans ton site, une seule fois</span>
                 <div className="snippet">
                   <code>{code}</code>
                   <Copier texte={code} libelle="Copier le code" />
@@ -115,22 +115,26 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
             </div>
           </section>
           <section className="ec-card">
-            <h2 className="ec-card-title">Page de réservation hébergée</h2>
+            <h2 className="ec-card-title">Ta page de réservation</h2>
             <div className="hosted">
               <div className="qr" role="img" aria-label="Code QR de la page de réservation" dangerouslySetInnerHTML={{ __html: qr }} />
               <div className="form">
-                <p className="muted">Pour une cave sans site, pour le lien Instagram, ou imprimée en code QR au caveau.</p>
+                <p className="muted">Pour une cave sans site, pour le lien Instagram, ou en code QR au caveau.</p>
                 <div className="snippet">
                   <code>{page}</code>
                   <Copier texte={page} libelle="Copier l'adresse de la page" />
                 </div>
-                <p>
-                  <a className="ec-btn ec-btn--sm" href={`/r/${cave.slug}`} target="_blank" rel="noopener">
+                <p className="acts-ligne">
+                  <a className="ec-btn" href={`/r/${cave.slug}`} target="_blank" rel="noopener">
                     <Icone icone={ExternalLink} />
                     Ouvrir la page
                   </a>
+                  <a className="ec-btn" href={`/cave/${slug}/reglages/site/qr.png`} download>
+                    <Icone icone={Download} />
+                    Télécharger le code QR
+                  </a>
                 </p>
-                <span className="ec-help">Pour imprimer le code QR : un appui long sur le code, puis « Enregistrer l&apos;image ».</span>
+                <span className="ec-help">Une grande image, prête à imprimer pour le caveau.</span>
               </div>
             </div>
           </section>
@@ -150,7 +154,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                       <option key={c} value={c} />
                     ))}
                   </datalist>
-                  <button type="submit" className="ec-btn ec-btn--sm ec-btn--primary">
+                  <button type="submit" className="ec-btn ec-btn--primary">
                     Enregistrer
                   </button>
                   <AttenteEnvoi />

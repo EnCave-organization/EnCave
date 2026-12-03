@@ -53,7 +53,8 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
             </div>
           </div>
         )}
-        {r && (
+        {/* Une demande sur devis n'a pas de créneau vérifié : on ne le dit pas (campagne E5 de la secrétaire). */}
+        {r && !r.devis && (
           <p className="mod-hint">
             <Icone icone={Check} taille={14} />
             {T.reverifiees}

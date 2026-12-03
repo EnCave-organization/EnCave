@@ -5,6 +5,7 @@ import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { lireVisiteur } from "@/db/reservations";
 import { libelleJour } from "@/domaine/calendrier/format";
+import { dateLocale } from "@/domaine/calendrier/heure";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { caveOu404 } from "../../donnees";
 import { enregistrerVisiteur } from "../../reservations/actions";
@@ -102,6 +103,16 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
                 <AttenteEnvoi />
               </div>
             </form>
+          </section>
+          <section className="ec-card">
+            <h2 className="ec-card-title">Nouvelles de la cave</h2>
+            {v.accord ? (
+              <p>
+                <b>D&apos;accord pour recevoir des nouvelles</b>, depuis le {libelleJour(dateLocale(v.accord.le))} (réservation en ligne).
+              </p>
+            ) : (
+              <p className="muted">Pas d&apos;accord donné : ne pas lui écrire pour des nouvelles.</p>
+            )}
           </section>
         </aside>
       </div>

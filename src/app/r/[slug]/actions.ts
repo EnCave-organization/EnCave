@@ -3,14 +3,14 @@
  * E5.3 — Le visiteur valide sa réservation. Rien n'est cru de la page : `reserverEnLigne` revérifie
  * les places, l'offre, les bornes et les protections (E5.8) au moment même.
  */
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { envoyerBientot } from "@/app/envois";
 import { trouverCave } from "@/db/offres";
 import { adresseIp, cleFormulaire, reserverEnLigne } from "@/db/en-ligne";
-import { langueDuModule } from "@/domaine/module/regles";
-import { adresse, type Etat } from "./commun";
+import { attenteAvantVerification, langueDuModule } from "@/domaine/module/regles";
+import { adresse, COOKIE_SAISIE, type Etat, type Saisie } from "./commun";
 
 const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 const entier = (v: string) => (/^\d{1,3}$/.test(v) ? Number(v) : NaN);
@@ -32,6 +32,17 @@ export async function reserver(slug: string, fd: FormData) {
     options,
   };
   const langue = langueDuModule(etat.lang, enTetes.get("accept-language"), cave.langues);
+  const saisie: Saisie = {
+    nom: texte(fd, "nom").slice(0, 120),
+    email: texte(fd, "email").slice(0, 254),
+    telephone: texte(fd, "telephone").slice(0, 40),
+    remarques: texte(fd, "remarques").slice(0, 1000),
+  };
+  const cle = cleFormulaire();
+  // E5.8 — Un visiteur trop rapide (remplissage automatique) attend le reste du délai, il n'est pas refusé.
+  const attente = attenteAvantVerification(texte(fd, "jeton"), new Date(), cle, { delaiMinSecondes: cave.moduleDelaiMinSecondes, delaiMaxMinutes: cave.moduleDelaiMaxMinutes });
+  // Un robot qui a rempli le champ piège n'attend pas : il reçoit tout de suite la même réponse que tout le monde.
+  if (attente > 0 && !texte(fd, "site_web").trim()) await new Promise((fin) => setTimeout(fin, attente));
   const r = await reserverEnLigne(
     cave,
     {
@@ -41,23 +52,26 @@ export async function reserver(slug: string, fd: FormData) {
       adultes: entier(etat.a ?? ""),
       enfants: etat.e ? entier(etat.e) : 0,
       options: Object.entries(options).map(([optionId, n]) => ({ optionId, quantite: entier(n) })),
-      nom: texte(fd, "nom").slice(0, 120),
-      email: texte(fd, "email").slice(0, 254),
-      telephone: texte(fd, "telephone").slice(0, 40),
-      remarques: texte(fd, "remarques"),
+      ...saisie,
       accord: fd.get("accord") === "on",
       langue,
       jetonFormulaire: texte(fd, "jeton"),
       piege: texte(fd, "site_web"),
     },
-    { maintenant: new Date(), adresseIp: adresseIp(enTetes), cle: cleFormulaire() },
+    { maintenant: new Date(), adresseIp: adresseIp(enTetes), cle },
   );
+  const pot = await cookies();
   if (!r.ok) {
+    // Le visiteur ne retape rien : sa saisie revient dans le formulaire (gardée 10 minutes dans son navigateur, rien en base).
+    // SameSite=None et Partitioned : le module vit souvent dans un cadre, sur le site de la cave.
+    pot.set(COOKIE_SAISIE, JSON.stringify(saisie), { path: `/r/${slug}`, maxAge: 600, httpOnly: true, secure: true, sameSite: "none", partitioned: true });
     // Le créneau n'est plus bon : retour au calendrier ; le nombre : retour aux personnes ; le reste : on reste sur les coordonnées.
     if (r.refus === "indisponible" || r.refus === "places" || r.refus === "date") redirect(adresse(slug, etat, { heure: undefined, date: undefined, erreur: r.refus }));
     if (r.refus === "personnes") redirect(adresse(slug, etat, { erreur: r.refus }));
     redirect(adresse(slug, etat, { etape: "coord", erreur: r.refus }));
   }
+  // Effacée avec les mêmes attributs : un cookie partitionné (module dans un cadre) ne s'efface qu'ainsi.
+  pot.set(COOKIE_SAISIE, "", { path: `/r/${slug}`, maxAge: 0, httpOnly: true, secure: true, sameSite: "none", partitioned: true });
   const suite = new URLSearchParams();
   if (etat.lang) suite.set("lang", etat.lang);
   if (etat.cadre) suite.set("cadre", etat.cadre);

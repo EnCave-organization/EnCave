@@ -16,6 +16,21 @@ import { Hauteur } from "./hauteur";
 /** Les paramètres de l'adresse qui portent l'état du parcours (aucun état dans le navigateur). */
 export type Etat = Partial<Record<"lang" | "offre" | "mois" | "date" | "heure" | "a" | "e" | "etape" | "cadre" | "erreur", string>> & { options?: Record<string, string> };
 
+/** Ce que le visiteur a tapé, rendu au formulaire après un refus (cookie de 10 minutes, jamais en base). */
+export type Saisie = { nom: string; email: string; telephone: string; remarques: string };
+export const COOKIE_SAISIE = "encave_saisie";
+
+export function lireSaisie(v: string | undefined): Saisie | null {
+  if (!v) return null;
+  try {
+    const x = JSON.parse(v) as Partial<Saisie>;
+    const t = (s: unknown, n: number) => (typeof s === "string" ? s.slice(0, n) : "");
+    return { nom: t(x.nom, 120), email: t(x.email, 254), telephone: t(x.telephone, 40), remarques: t(x.remarques, 1000) };
+  } catch {
+    return null;
+  }
+}
+
 /** L'adresse d'une étape : l'état courant, avec des changements (`undefined` retire une valeur). */
 export function adresse(slug: string, etat: Etat, changements: Etat = {}): string {
   const tout = { ...etat, ...changements };

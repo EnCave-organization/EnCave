@@ -159,3 +159,20 @@ a.mod-time{text-decoration:none}
   .ec-seg a{min-height:var(--touch-min)}
 }
 .reglages-onglets{margin-top:var(--space-4)}
+
+/* Campagnes E5 (3.12.2026) : cibles d'au moins 44 px au pouce, pour le visiteur comme pour le vigneron. */
+.v-lang{gap:4px}
+.v-lang a{min-width:44px;height:44px}
+.mod-nombre{min-height:48px;font-size:16px}
+.mod-check{min-height:var(--touch-min);align-items:center}
+.mod-check input{width:24px;height:24px}
+.mo-t .mod-tag{justify-self:start;padding:0 8px;border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--ink-2);font-size:12px;line-height:20px;-webkit-line-clamp:none;display:inline-block}
+.b-site{font-weight:600;color:var(--ink)}
+.reglages-module .ec-btn{min-height:var(--touch-min)}
+.reglages-module .snippet code{font-size:14px;line-height:20px}
+.acts-ligne{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.qr{width:160px}
+@media (max-width:599px){
+  .mod-cal-g{gap:0}
+  .mod-day{width:100%;max-width:48px;min-height:44px}
+}

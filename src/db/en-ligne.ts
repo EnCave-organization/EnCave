@@ -44,24 +44,38 @@ export type OffreModule = {
   options: { id: string; nom: string; prixCentimes: number }[];
   /** Le premier jour où le visiteur peut réserver (vide : sur demande). */
   premierJour: string | null;
+  /** L'offre n'est pas encore traduite dans la langue du visiteur : il la lit en français. */
+  enFrancais: boolean;
 };
 
 /** Visible en ligne dans cette langue : publiée, la langue publiée, un titre relu (E1.7). */
-function texteVisible(o: OffreEnBase, langue: Langue) {
+function texteDansLaLangue(o: OffreEnBase, langue: Langue) {
   if (o.statut !== "publiee" || o.archiveeLe || !o.languesPubliees.includes(langue)) return null;
   const t = texteDans(o, langue);
   if (!t || !t.titre.trim() || (t.etat !== "relu" && langue !== LANGUE_DE_SAISIE)) return null;
   return t;
 }
 
+/**
+ * Ce que le visiteur lit d'une offre : sa langue si elle est prête, sinon le français de la cave, signalé
+ * (« en français »). Une offre pas encore traduite ne disparaît pas pour un touriste (campagne E5, D-073).
+ */
+function texteVisible(o: OffreEnBase, langue: Langue): { t: NonNullable<ReturnType<typeof texteDans>>; enFrancais: boolean } | null {
+  const t = texteDansLaLangue(o, langue);
+  if (t) return { t, enFrancais: false };
+  const fr = langue === LANGUE_DE_SAISIE ? null : texteDansLaLangue(o, LANGUE_DE_SAISIE);
+  return fr ? { t: fr, enFrancais: true } : null;
+}
+
 const enCalendrier = (o: OffreEnBase): OffreCalendrier => ({ ...o, id: o.id });
 
 function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: string | null): OffreModule {
-  const t = texteVisible(o, langue)!;
+  const { t, enFrancais } = texteVisible(o, langue)!;
   return {
     id: o.id,
     titre: t.titre.trim(),
     description: t.description.trim(),
+    enFrancais,
     type: o.type,
     modePrix: o.modePrix,
     prixCentimes: o.prixCentimes,
@@ -92,7 +106,7 @@ export function lireModule(
   maintenant: Date,
   choix: { offreId?: string; mois?: string } = {},
   b?: Base,
-): Promise<{ offres: OffreModule[]; offre: OffreModule | null; mois: string | null; jours: JourModule[]; premierMois: string; dernierJour: string }> {
+): Promise<{ offres: OffreModule[]; offre: OffreModule | null; mois: string | null; jours: JourModule[]; premierMois: string; aujourdhui: string; dernierJour: string }> {
   const aujourdhui = dateLocale(maintenant);
   const dernierJour = ajouterJours(aujourdhui, cave.horizonJours);
   return avecCave(
@@ -116,6 +130,8 @@ export function lireModule(
         const p = surDemande ? null : premier(o);
         if (surDemande || p) liste.push(versModule(o, langue, cave, p));
       }
+      // Les offres traduites d'abord ; celles en français ensuite (tri stable, l'ordre de la cave est gardé).
+      liste.sort((a, b) => Number(a.enFrancais) - Number(b.enFrancais));
       const offre = liste.find((o) => o.id === choix.offreId) ?? null;
       let mois: string | null = null;
       const jours: JourModule[] = [];
@@ -130,7 +146,7 @@ export function lireModule(
           if (cs.length) jours.push({ date: d, creneaux: cs.map((c) => ({ heure: c.heure, restantes: c.etat === "ouvert" ? c.restantes : 0 })) });
         }
       }
-      return { offres: liste, offre, mois, jours, premierMois: debutDuMois(aujourdhui), dernierJour };
+      return { offres: liste, offre, mois, jours, premierMois: debutDuMois(aujourdhui), aujourdhui, dernierJour };
     },
     b,
   );

@@ -63,12 +63,18 @@ test("E5.4 — en allemand, aucun mot français de l'interface", async ({ page }
   await expect(page.getByRole("heading", { name: "Ihre Buchung ist bestätigt" })).toBeVisible();
 });
 
-test("E5.8 — un formulaire envoyé trop vite est refusé, rien n'est réservé", async ({ page }) => {
+test("E5.8 — un visiteur très rapide (remplissage automatique) n'est pas refusé ; après un refus, il ne retape rien", async ({ page }) => {
   await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/);
-  await page.getByLabel("Prénom et nom").fill(`TEST robot ${marque}`);
-  await page.getByLabel("E-mail").fill(`robot-${marque}@example.com`);
+  // Un nom vide (des espaces) : refusé par le serveur, l'e-mail revient dans le formulaire.
+  await page.getByLabel("Prénom et nom").fill("   ");
+  await page.getByLabel("E-mail").fill(`rapide-${marque}@example.com`);
   await page.getByRole("button", { name: /^Réserver/ }).click();
-  await expect(page.locator(".mod [role=alert]")).toContainText("n'a pas pu être vérifiée");
+  await expect(page.locator(".mod [role=alert]")).toBeVisible();
+  await expect(page.getByLabel("E-mail")).toHaveValue(`rapide-${marque}@example.com`);
+  // Envoyé tout de suite, sans attendre les 3 secondes : le serveur patiente, le visiteur passe.
+  await page.getByLabel("Prénom et nom").fill(`TEST rapide ${marque}`);
+  await page.getByRole("button", { name: /^Réserver/ }).click();
+  await expect(page.getByRole("heading", { name: "C'est réservé" })).toBeVisible();
 });
 
 test("E5.3 — la réservation du visiteur arrive dans le back-office", async ({ page }) => {
@@ -100,6 +106,16 @@ test("E5.2 — le calendrier dans la page grandit avec le module", async ({ page
   const cadre = page.locator("iframe");
   await expect(page.frameLocator("iframe").getByRole("heading", { name: "Que souhaitez-vous faire ?" })).toBeVisible();
   await expect.poll(async () => (await cadre.boundingBox())?.height ?? 0).toBeGreaterThan(600);
+  // À chaque étape, le cadre prend la hauteur du module : ni coupé, ni grand blanc dessous.
+  const ecart = async () => {
+    const h = (await cadre.boundingBox())?.height ?? 0;
+    const contenu = await page.frameLocator("iframe").locator("main.hpage[lang]").evaluate((e) => (e as HTMLElement).offsetTop + e.getBoundingClientRect().height);
+    return Math.abs(h - contenu);
+  };
+  await expect.poll(ecart).toBeLessThan(4);
+  await page.frameLocator("iframe").locator(".mod-offer").filter({ hasText: /Dégustation des cépages/ }).click();
+  await expect(page.frameLocator("iframe").locator(".mod-cal")).toBeVisible();
+  await expect.poll(ecart).toBeLessThan(4);
 });
 
 test("E5.5 — la couleur de la cave habille la page ; le back-office refuse d'être encadré", async ({ page, request }) => {

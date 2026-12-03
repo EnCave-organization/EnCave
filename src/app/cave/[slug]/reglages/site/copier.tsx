@@ -9,7 +9,7 @@ export function Copier({ texte, libelle }: { texte: string; libelle: string }) {
   return (
     <button
       type="button"
-      className="ec-btn ec-btn--sm"
+      className="ec-btn"
       aria-label={libelle}
       onClick={async () => {
         try {

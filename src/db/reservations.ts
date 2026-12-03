@@ -9,7 +9,7 @@ import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave } from "./notifications";
-import { journal, messagesVisiteur, offreOptions, offreTextes, offres, reservations, visiteurs } from "./schema";
+import { accordsNouvelles, journal, messagesCave, messagesVisiteur, offreOptions, offreTextes, offres, reservations, visiteurs } from "./schema";
 import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { libelleJour } from "@/domaine/calendrier/format";
@@ -543,6 +543,8 @@ export type FicheReservation = Ligne & {
   nbReservationsVisiteur: number;
   historique: Historique[];
   messages: MessagePrepare[];
+  /** E4.4, E5 — Les alertes à la cave pour cette réservation (en mode essai, rien ne part). */
+  alertes: { id: string; sujet: string | null; etat: EtatEnvoi; creeLe: Date; envoyeLe: Date | null }[];
 };
 
 /** E3.3 à E3.5 — La fiche d'une réservation, en une transaction. */
@@ -563,7 +565,13 @@ export async function lireReservation(caveId: string, id: string, b?: Base): Pro
         .where(and(eq(journal.objet, "reservation"), eq(journal.objetId, id)))
         .orderBy(asc(journal.le), asc(journal.id));
       const m = await tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.reservationId, id)).orderBy(asc(messagesVisiteur.creeLe));
+      const a = await tx
+        .select({ id: messagesCave.id, sujet: messagesCave.sujet, etat: messagesCave.etat, creeLe: messagesCave.creeLe, envoyeLe: messagesCave.envoyeLe })
+        .from(messagesCave)
+        .where(eq(messagesCave.reservationId, id))
+        .orderBy(asc(messagesCave.creeLe));
       return {
+        alertes: a,
         ...r,
         titreOffre: t?.titre ?? "Sans titre",
         offre: o,
@@ -621,7 +629,7 @@ export function listerVisiteurs(caveId: string, q: string, b?: Base): Promise<Li
   );
 }
 
-export type FicheVisiteur = VisiteurEnBase & { reservations: LigneReservation[] };
+export type FicheVisiteur = VisiteurEnBase & { reservations: LigneReservation[]; accord: { le: Date; langue: Langue } | null };
 
 export async function lireVisiteur(caveId: string, id: string, b?: Base): Promise<FicheVisiteur | null> {
   if (!estUuid(id)) return null;
@@ -637,7 +645,9 @@ export async function lireVisiteur(caveId: string, id: string, b?: Base): Promis
         .where(eq(reservations.visiteurId, id))
         .orderBy(desc(reservations.date), desc(reservations.heure));
       const t = await titres(tx);
-      return { ...v, reservations: l.map((x) => enLigne(x, t)) };
+      // E5.7 — Le dernier accord pour les nouvelles : la cave sait à qui elle peut écrire.
+      const [accord] = await tx.select({ le: accordsNouvelles.donneLe, langue: accordsNouvelles.langue }).from(accordsNouvelles).where(eq(accordsNouvelles.visiteurId, id)).orderBy(desc(accordsNouvelles.donneLe)).limit(1);
+      return { ...v, reservations: l.map((x) => enLigne(x, t)), accord: accord ?? null };
     },
     b,
   );

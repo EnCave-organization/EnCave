@@ -48,13 +48,13 @@ export function Logo({ slug, url }: { slug: string; url: string | null }) {
       <div className="couleur-ligne">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {url && <img className="logo-apercu" src={url} alt="Logo actuel" width={56} height={56} />}
-        <label className="ec-btn ec-btn--sm">
+        <label className="ec-btn">
           {enCours ? <Loader taille="sm" /> : <Icone icone={ImageUp} />}
           {url ? "Changer le logo" : "Ajouter un logo"}
           <input ref={entree} type="file" accept={REGLES_PHOTOS.types.join(",")} hidden onChange={(e) => envoyer(e.target.files)} />
         </label>
         {url && (
-          <button type="button" className="ec-btn ec-btn--sm" onClick={() => demarrer(async () => void (await changerLogoCave(slug, null)))}>
+          <button type="button" className="ec-btn" onClick={() => demarrer(async () => void (await changerLogoCave(slug, null)))}>
             Retirer
           </button>
         )}
