@@ -40,7 +40,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
-- [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-069) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. À refaire passer par la secrétaire de cave.
+- [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. À refaire passer par la secrétaire de cave.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
@@ -80,9 +80,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 03.12.2026 — Correctifs de la campagne métier
-- Demande de Sam : « on fix tout ». Tous les écarts de code du rapport de la secrétaire corrigés en une PR (D-069). Les trous de la référence (facture d'entreprise, visiteur sans e-mail) restent ouverts.
+- Demande de Sam : « on fix tout ». Tous les écarts de code du rapport de la secrétaire corrigés en une PR (D-070). Les trous de la référence (facture d'entreprise, visiteur sans e-mail) restent ouverts.
 - Nouveau : le lieu de rendez-vous se traduit (migration 0007) ; une offre déjà traduite garde le lieu français tant que la cave ne l'a pas complété ou reproposé à l'IA.
 - Perf : liste des offres, médiane 116 ms en local (budget 300 ms).
+
+### 03.12.2026 — Agent « vigneron novice »
+- Demande de Sam : un second agent testeur, un vigneron novice qui veut des choses simples, rapides et des vues claires au téléphone. Créé : `.claude/agents/vigneron-novice.md` (D-069). Campagne E1 à E4 à suivre dans `docs/tests-metier/`.
 
 ### 03.12.2026 — Agent « secrétaire de cave » et première campagne métier
 - Demande de Sam : un agent spécialiste de l'administratif d'une cave pour pousser l'app côté métier. Créé : `.claude/agents/secretaire-cave.md` (PR #54, D-067).
@@ -98,10 +101,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 - Garde-fou dans le code : mode essai par défaut, mode test limité à une liste d'adresses, mode réel sur décision de Sam. Envoi juste après l'action (`after`), tâche du soir par Vercel Cron.
 - Appris : avec Next.js 16, une page qui lit la base hors de `/cave` a besoin d'un `Suspense` dans son layout, sinon le build échoue au pré-rendu.
 
-### 03.12.2026 — E3 Réservations
-- Demande de Sam : « On part sur E3 ». Tout E3 (E3.1 à E3.9) en code, avec les reports d'E2 : places prises dans l'agenda, glisser une réservation en prévenant le visiteur, re-mesure de la liste des offres (D-063).
-- Messages au visiteur mis en attente, jamais envoyés. Surbooking empêché par un verrou ; forcer reste possible. Perf : 219 à 235 ms avec 1 700 réservations (budget 300 ms).
-
+- 03.12.2026 — E3 Réservations : saisie, places, statuts, fiches, annuler, demandes à chiffrer, recherche, glisser (D-063).
 - 03.12.2026 — Agenda : agrandir un jour du mois, glisser pour fermer des jours, glisser un événement dans la semaine (D-062).
 - 03.12.2026 — E2 Calendrier et disponibilités (PR #47, D-060) ; Outlook et Google reportés après E3 (D-061). Perf : le calcul de toutes les offres sur 180 jours pèse sur la liste (247 ms avec une quinzaine d'offres), à surveiller. Appris : après un build, tuer l'ancien `next-server`, sinon il peut servir un CSS disparu.
 - 03.12.2026 — Téléphone et loader : maquette revue à 390 px, loader « EnCave qui s'écrit » au design system (D-055, D-056).
