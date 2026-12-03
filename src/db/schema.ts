@@ -24,6 +24,7 @@ import {
 import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { CANAUX, ETATS_DEVIS, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
+import { ETATS_ENVOI, TYPES_ALERTE } from "@/domaine/notifications/choix";
 
 export const langue = pgEnum("langue", LANGUES);
 export const typeOffre = pgEnum("type_offre", TYPES_OFFRE);
@@ -36,6 +37,8 @@ export const statutReservation = pgEnum("statut_reservation", STATUTS_RESERVATIO
 export const canal = pgEnum("canal", CANAUX);
 export const etatDevis = pgEnum("etat_devis", ETATS_DEVIS);
 export const typeMessage = pgEnum("type_message", TYPES_MESSAGE);
+export const etatEnvoi = pgEnum("etat_envoi", ETATS_ENVOI);
+export const typeAlerte = pgEnum("type_alerte", TYPES_ALERTE);
 
 const horodatage = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -63,6 +66,14 @@ export const caves = pgTable("caves", {
   horizonJours: integer().notNull(),
   /** E3 — Combien d'heures une demande tient ses places avant que la cave soit relancée (référence : 48). */
   demandeDelaiHeures: integer().notNull(),
+  /** E4.4 — Où la cave reçoit ses alertes ; aussi l'adresse de réponse de ses messages. Vide : aucune alerte. */
+  email: text(),
+  /** E4.3 — Le numéro que le visiteur appelle quand il est trop tard pour changer en ligne. */
+  telephone: text(),
+  /** E4.6 — La signature des messages (« Pierre et Claire »). Vide : le nom de la cave. */
+  signature: text().notNull().default(""),
+  /** E4.4 et E4.5 — Les alertes que la cave reçoit par e-mail. */
+  alertes: typeAlerte().array().notNull().default(sql`'{nouvelle,modification,annulation,demande,resume}'::type_alerte[]`),
   creeeLe: horodatage(),
 });
 
@@ -333,6 +344,11 @@ export const reservations = pgTable(
     motifAnnulation: text(),
     /** Une demande tient ses places ; passé ce moment, la cave est relancée (jamais d'annulation seule). */
     tenueJusquAu: timestamp({ withTimezone: true }),
+    /** E4.3 — Le jeton du lien personnel du visiteur (64 caractères au hasard). */
+    jeton: text()
+      .notNull()
+      .unique()
+      .default(sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`),
     creeeLe: horodatage(),
     modifieeLe: horodatage(),
   },
@@ -359,8 +375,60 @@ export const messagesVisiteur = pgTable(
     type: typeMessage().notNull(),
     langue: langue().notNull(),
     details: jsonb().notNull().default(sql`'{}'::jsonb`),
+    /** E4 — Où en est l'envoi (garde-fou D-064 : en mode essai, « simule », rien ne part). */
+    etat: etatEnvoi().notNull().default("a_envoyer"),
+    destinataire: text(),
+    sujet: text(),
+    erreur: text(),
+    tentatives: integer().notNull().default(0),
+    tenteLe: timestamp({ withTimezone: true }),
     creeLe: horodatage(),
     envoyeLe: timestamp({ withTimezone: true }),
   },
-  (t) => [index("messages_visiteur_reservation_idx").on(t.reservationId)],
+  (t) => [index("messages_visiteur_reservation_idx").on(t.reservationId), index("messages_visiteur_etat_idx").on(t.caveId, t.etat)],
+);
+
+/* ---------- E4 — Notifications ---------- */
+
+/** E4.4 et E4.5 — Ce que la cave reçoit : alertes et résumé du soir. */
+export const messagesCave = pgTable(
+  "messages_cave",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    type: typeAlerte().notNull(),
+    /** La réservation de l'alerte ; vide pour le résumé. */
+    reservationId: uuid().references(() => reservations.id, { onDelete: "cascade" }),
+    /** Le jour résumé (E4.5) ; un seul résumé par cave et par jour. */
+    jour: date({ mode: "string" }),
+    details: jsonb().notNull().default(sql`'{}'::jsonb`),
+    /** E4 — Où en est l'envoi (garde-fou D-064 : en mode essai, « simule », rien ne part). */
+    etat: etatEnvoi().notNull().default("a_envoyer"),
+    destinataire: text(),
+    sujet: text(),
+    erreur: text(),
+    tentatives: integer().notNull().default(0),
+    tenteLe: timestamp({ withTimezone: true }),
+    creeLe: horodatage(),
+    envoyeLe: timestamp({ withTimezone: true }),
+  },
+  (t) => [index("messages_cave_etat_idx").on(t.caveId, t.etat), unique("messages_cave_resume_jour").on(t.caveId, t.type, t.jour)],
+);
+
+/** E4.6 — Le modèle d'un message réécrit par la cave, pour un type et une langue. Sans ligne : le modèle de départ. */
+export const modelesMessages = pgTable(
+  "modeles_messages",
+  {
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    type: typeMessage().notNull(),
+    langue: langue().notNull(),
+    sujet: text().notNull(),
+    texte: text().notNull(),
+    modifieLe: horodatage(),
+  },
+  (t) => [primaryKey({ columns: [t.caveId, t.type, t.langue] })],
 );

@@ -1,12 +1,13 @@
 "use server";
 /**
  * Les actions de la cave sur ses réservations et ses visiteurs (E3).
- * Aucune n'envoie de message : elles préparent ceux qu'E4 enverra.
+ * Elles préparent les messages ; `envoyerBientot` les envoie juste après la réponse (E4, garde-fou D-064).
  * TODO connexion : vérifier ici que la personne connectée appartient à la cave (Better Auth, fil à part).
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { trouverCave } from "@/db/offres";
+import { envoyerBientot } from "@/app/envois";
 import {
   accepterDevis,
   annulerReservation,
@@ -28,6 +29,8 @@ export type EtatFormulaire = { erreur?: string };
 async function cave(slug: string) {
   const c = await trouverCave(slug);
   if (!c) throw new Error("Cave introuvable.");
+  // Après la réponse, donc après l'écriture de l'action : les messages qu'elle a préparés partent (E4.1).
+  envoyerBientot(c.id);
   return c;
 }
 

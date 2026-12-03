@@ -1,0 +1,127 @@
+import { ChevronRight } from "lucide-react";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Icone } from "@/composants/icones";
+import { Toast } from "@/composants/toast";
+import { compterEnvois, lireModeles } from "@/db/notifications";
+import { ALERTES_REGLABLES, configEnvoi, LIBELLES_ETAT_ENVOI, LIBELLES_MODE_ENVOI, type EtatEnvoi } from "@/domaine/notifications/regles";
+import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
+import { LIBELLES_MESSAGE, TYPES_MESSAGE } from "@/domaine/reservations/choix";
+import { caveOu404 } from "../../donnees";
+import { enregistrerReglages } from "../actions";
+
+export const metadata = { title: "Messages · Réglages · EnCave" };
+
+const QUAND: Record<(typeof TYPES_MESSAGE)[number], string> = {
+  confirmation: "Dès que la réservation est confirmée, avec le fichier d'agenda",
+  modification: "Quand la date, l'heure ou le nombre de personnes change",
+  annulation: "Quand le visiteur ou la cave annule",
+  devis: "Quand la cave propose un prix pour une demande de groupe",
+  rappel: "La veille au soir, sauf réservation prise moins de 24 heures avant",
+};
+
+const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas valable." };
+
+/** E4.4 à E4.6 — Réglages, Messages (maquette : reglages/messages). */
+export default async function PageReglagesMessages({ params, searchParams }: PageProps<"/cave/[slug]/reglages/messages">) {
+  const { slug } = await params;
+  const q = await searchParams;
+  const cave = await caveOu404(slug);
+  const [{ modeles }, compte] = await Promise.all([lireModeles(cave.id), compterEnvois(cave.id)]);
+  const mode = configEnvoi(process.env).mode;
+  const erreur = typeof q.erreur === "string" ? ERREURS[q.erreur] : undefined;
+  const etats = (Object.keys(compte) as EtatEnvoi[]).filter((e) => compte[e] > 0);
+
+  return (
+    <>
+      <div className="head">
+        <div>
+          <h1 className="title-page">Messages</h1>
+          <p className="sum">Ils partent au nom de la cave, dans la langue du visiteur. Aucune publicité dans ces messages.</p>
+        </div>
+      </div>
+      <div className={`banner ${mode === "reel" ? "banner--ok" : "banner--info"}`} role="status">
+        <span className="t">
+          <b>{LIBELLES_MODE_ENVOI[mode]}</b>
+          {etats.length > 0 ? `Jusqu'ici : ${etats.map((e) => `${compte[e]} ${LIBELLES_ETAT_ENVOI[e].toLowerCase()}`).join(", ")}.` : "Aucun message pour l'instant."}
+        </span>
+      </div>
+      {erreur && (
+        <div className="banner banner--attention" role="alert">
+          <span className="t">{erreur}</span>
+        </div>
+      )}
+      <div className="detail">
+        <section className="stack">
+          <section className="ec-card">
+            <h2 className="ec-card-title">Messages au visiteur</h2>
+            <div>
+              {TYPES_MESSAGE.map((t) => (
+                <div key={t} className="line">
+                  <span className="t">
+                    <b>{LIBELLES_MESSAGE[t]}</b>
+                    <span>{QUAND[t]}</span>
+                  </span>
+                  <span className="chips">
+                    {LANGUES.map((l) => {
+                      const m = modeles.find((x) => x.type === t && x.langue === l);
+                      return (
+                        <Lien key={l} className="ec-chip" href={`/cave/${slug}/reglages/messages/${t}/${l}`} aria-label={`${LIBELLES_MESSAGE[t]}, ${LIBELLES_LANGUE[l].toLowerCase()}`}>
+                          {l.toUpperCase()}
+                          {m?.perso ? " ·" : ""}
+                          <Icone icone={ChevronRight} />
+                        </Lien>
+                      );
+                    })}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="quiet" style={{ marginTop: 12 }}>
+              Un point après la langue : texte réécrit par la cave.
+            </p>
+          </section>
+        </section>
+        <aside className="stack">
+          <section className="ec-card">
+            <h2 className="ec-card-title">Alertes et expéditeur</h2>
+            <form action={enregistrerReglages.bind(null, slug)} className="form">
+              <fieldset className="ec-field">
+                <legend className="ec-label">Ce que la cave reçoit par e-mail</legend>
+                <div className="chips">
+                  {ALERTES_REGLABLES.map((a) => (
+                    <label key={a.type} className="ec-chip">
+                      <input type="checkbox" name="alertes" value={a.type} defaultChecked={cave.alertes.includes(a.type)} />
+                      {a.libelle}
+                    </label>
+                  ))}
+                </div>
+                <span className="ec-help">WhatsApp s&apos;ajoutera dès que le compte professionnel de la cave sera validé par Meta.</span>
+              </fieldset>
+              <label className="ec-field">
+                <span className="ec-label">E-mail de la cave</span>
+                <input className="ec-input" name="email" type="email" defaultValue={cave.email ?? ""} />
+                <span className="ec-help">Reçoit les alertes. Les visiteurs y répondent directement.</span>
+              </label>
+              <label className="ec-field">
+                <span className="ec-label">Téléphone</span>
+                <input className="ec-input" name="telephone" type="tel" defaultValue={cave.telephone ?? ""} />
+                <span className="ec-help">Donné au visiteur quand il est trop tard pour changer en ligne.</span>
+              </label>
+              <label className="ec-field">
+                <span className="ec-label">Signature</span>
+                <input className="ec-input" name="signature" defaultValue={cave.signature} placeholder={cave.nom} />
+              </label>
+              <div className="sh-foot" style={{ marginTop: 0 }}>
+                <button type="submit" className="ec-btn ec-btn--primary">
+                  Enregistrer
+                </button>
+                <AttenteEnvoi />
+              </div>
+            </form>
+          </section>
+        </aside>
+      </div>
+      {q.fait === "reglages" && <Toast texte="Réglages enregistrés." />}
+    </>
+  );
+}

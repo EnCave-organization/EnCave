@@ -1,0 +1,312 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { eq } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { caves, messagesCave, messagesVisiteur, offreTextes, reservations } from "./schema";
+import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
+import { ajouterHoraires } from "./calendrier";
+import { annulerReservation, chiffrerDemande, creerReservation, lireReservation, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import {
+  apercuMessage,
+  enregistrerModele,
+  enregistrerReglagesMessages,
+  envoyerPourCave,
+  lireModeles,
+  preparerSoir,
+  retablirModele,
+  type Envoyeur,
+} from "./notifications";
+import { accepterPrixParVisiteur, annulerParVisiteur, changerHeureParVisiteur, lireParJeton } from "./lien-personnel";
+import { schemaSaisieOffre } from "@/domaine/offres/saisie";
+import { configEnvoi, TENTATIVES_MAX } from "@/domaine/notifications/regles";
+import type { Email } from "@/connecteurs/brevo/client";
+
+let b: Base;
+let fermer: () => Promise<void>;
+// Mardi 1er décembre 2026, 09:00 en Suisse.
+const MAINTENANT = new Date("2026-12-01T08:00:00Z");
+const MARDI = "2026-12-08";
+const ADRESSE = "https://encave.test";
+const ESSAI = configEnvoi({});
+const TEST = configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "reservations@encave.test", EMAILS_ADRESSES_TEST: "katrin@test.ch" });
+
+async function nouvelleCave(slug: string, m: Partial<typeof caves.$inferInsert> = {}): Promise<Cave> {
+  const id = crypto.randomUUID();
+  await avecCave(
+    id,
+    (tx) =>
+      tx.insert(caves).values({
+        id, slug, nom: `Cave ${slug}`, adresse: "Chemin des Murets 3, 1926 Fully", langues: ["fr", "de"], offreTypeDefaut: "degustation",
+        offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 1,
+        offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
+        offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours: 180, demandeDelaiHeures: 48,
+        email: `bonjour@${slug}.test`, telephone: "027 555 01 20", ...m,
+      }),
+    b,
+  );
+  return (await trouverCave(slug, b))!;
+}
+
+/** Une dégustation publiée, avec son titre allemand relu, à 10:00 et 15:00 du mardi au samedi. */
+async function degustation(cave: Cave, m: Record<string, unknown> = {}, titreDe: string | null = "Degustation der einheimischen Rebsorten") {
+  const s = schemaSaisieOffre.parse({
+    type: "degustation", titre: "Dégustation des cépages", description: "", modePrix: "par_personne", prix: "25", prixEnfant: "0",
+    duree: "60", personnesMin: "1", personnesMax: "12", languesParlees: ["fr"], confirmation: "immediate",
+    delaiMinHeures: "0", annulationGratuiteHeures: "24", lieu: "Au caveau, Chemin des Murets 3, 1926 Fully", infosPratiques: "", options: [], ...m,
+  });
+  const id = await creerOffre(cave, s, b);
+  if (titreDe) await avecCave(cave.id, (tx) => tx.insert(offreTextes).values({ offreId: id, caveId: cave.id, langue: "de", titre: titreDe, description: "", etat: "relu" }), b);
+  expect(await publierOffre(cave, id, titreDe ? [] : ["de"], b)).toEqual({ ok: true });
+  await ajouterHoraires(cave.id, id, [2, 3, 4, 5, 6], "10:00", b);
+  await ajouterHoraires(cave.id, id, [2, 3, 4, 5, 6], "15:00", b);
+  return id;
+}
+
+const saisie = (offreId: string, m: Partial<NouvelleReservation> = {}): NouvelleReservation => ({
+  offreId, date: MARDI, heure: "10:00", adultes: 2, enfants: 0, nom: "Katrin Weber",
+  contact: "katrin@test.ch", langue: "de", canal: "telephone", remarques: "", options: [], forcer: false, ...m,
+});
+
+function boite() {
+  const envoyes: Email[] = [];
+  const envoyer: Envoyeur = vi.fn(async (e: Email) => {
+    envoyes.push(e);
+    return { id: `m-${envoyes.length}` };
+  });
+  return { envoyes, envoyer };
+}
+
+const messagesDe = (cave: Cave, reservationId: string) =>
+  avecCave(cave.id, (tx) => tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.reservationId, reservationId)), b);
+const alertesDe = (cave: Cave) => avecCave(cave.id, (tx) => tx.select().from(messagesCave), b);
+const jetonDe = async (cave: Cave, id: string) => (await avecCave(cave.id, (tx) => tx.select().from(reservations).where(eq(reservations.id, id)), b))[0].jeton;
+
+async function refus(p: Promise<unknown>) {
+  try {
+    await p;
+  } catch (e) {
+    if (e instanceof SaisieReservationRefusee) return e.message;
+    throw e;
+  }
+  throw new Error("accepté à tort");
+}
+
+beforeAll(async () => {
+  ({ b, fermer } = await creerBaseDeTest());
+});
+
+afterAll(async () => {
+  await fermer();
+});
+
+describe("E4.1 — confirmation et garde-fou des envois (D-064)", () => {
+  it("mode essai : le message est rendu en allemand et gardé, rien ne part", async () => {
+    const cave = await nouvelleCave("essai");
+    const o = await degustation(cave);
+    const { id } = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const { envoyes, envoyer } = boite();
+    const compte = await envoyerPourCave(cave, { maintenant: MAINTENANT, config: ESSAI, adresse: ADRESSE, envoyer }, b);
+    expect(envoyes).toHaveLength(0);
+    expect(compte.simule).toBe(1);
+    const [m] = await messagesDe(cave, id);
+    expect(m.etat).toBe("simule");
+    expect(m.sujet).toBe("Ihre Buchung ist bestätigt");
+    expect(m.destinataire).toBe("katrin@test.ch");
+    const apercu = (await apercuMessage(cave, m.id, b))!;
+    expect(apercu.texte).toContain("Degustation der einheimischen Rebsorten");
+    expect(apercu.texte).toContain("Dienstag, 8. Dezember 2026, 10:00 Uhr");
+    expect(apercu.texte).not.toContain("Dégustation");
+  });
+
+  it("mode test : l'adresse de test reçoit le message, au nom de la cave, avec le fichier d'agenda ; une autre adresse est retenue", async () => {
+    const cave = await nouvelleCave("test");
+    const o = await degustation(cave);
+    const a = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const z = await creerReservation(cave, saisie(o, { nom: "Hans Meier", contact: "hans@example.ch", heure: "15:00" }), MAINTENANT, b);
+    const { envoyes, envoyer } = boite();
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer }, b);
+    expect(envoyes).toHaveLength(1);
+    const e = envoyes[0];
+    expect(e.a.email).toBe("katrin@test.ch");
+    expect(e.de).toEqual({ nom: "Cave test", email: "reservations@encave.test" });
+    expect(e.repondreA?.email).toBe("bonjour@test.test");
+    expect(e.pieces?.[0].contenu).toContain("DTSTART:20261208T090000Z");
+    expect(e.html).toContain(`${ADRESSE}/v/test/${await jetonDe(cave, a.id)}`);
+    expect((await messagesDe(cave, a.id))[0].etat).toBe("envoye");
+    const [retenu] = await messagesDe(cave, z.id);
+    expect(retenu.etat).toBe("bloque");
+    expect(retenu.erreur).toBe("Adresse hors de la liste de test.");
+    // Rien n'est envoyé deux fois.
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer }, b);
+    expect(envoyes).toHaveLength(1);
+  });
+
+  it("sans titre allemand relu : le type de l'offre en allemand, jamais le titre français", async () => {
+    const cave = await nouvelleCave("sans-de");
+    const o = await degustation(cave, {}, null);
+    const { id } = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: ESSAI, adresse: ADRESSE }, b);
+    const apercu = (await apercuMessage(cave, (await messagesDe(cave, id))[0].id, b))!;
+    expect(apercu.texte).toContain("Angebot: Degustation");
+    expect(apercu.texte).not.toContain("cépages");
+  });
+
+  it("échec du service : « échec », repris ensuite, puis abandonné après les tentatives prévues", async () => {
+    const cave = await nouvelleCave("echec");
+    const o = await degustation(cave);
+    const { id } = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const envoyer: Envoyeur = vi.fn(async () => {
+      throw new Error("Le service d'e-mail a refusé l'envoi (500).");
+    });
+    for (let i = 0; i < TENTATIVES_MAX + 2; i++) await envoyerPourCave(cave, { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer }, b);
+    expect(envoyer).toHaveBeenCalledTimes(TENTATIVES_MAX);
+    const [m] = await messagesDe(cave, id);
+    expect(m.etat).toBe("echec");
+    expect(m.erreur).toContain("500");
+  });
+
+  it("une cave n'envoie jamais les messages d'une autre", async () => {
+    const a = await nouvelleCave("cloison-a");
+    const z = await nouvelleCave("cloison-b");
+    const o = await degustation(a);
+    const { id } = await creerReservation(a, saisie(o), MAINTENANT, b);
+    const { envoyes, envoyer } = boite();
+    await envoyerPourCave(z, { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer }, b);
+    expect(envoyes).toHaveLength(0);
+    expect((await messagesDe(a, id))[0].etat).toBe("a_envoyer");
+    expect(await apercuMessage(z, (await messagesDe(a, id))[0].id, b)).toBeNull();
+  });
+});
+
+describe("E4.2, E4.5 et rappel des demandes — la tâche du soir", () => {
+  // Lundi 7 décembre, 18:00 en Suisse : demain, c'est mardi 8.
+  const SOIR = new Date("2026-12-07T17:00:00Z");
+
+  it("rappel pour demain, sauf réservation prise moins de 24 heures avant ; résumé une fois ; jamais deux fois", async () => {
+    const cave = await nouvelleCave("soir");
+    const o = await degustation(cave);
+    const tot = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const tard = await creerReservation(cave, saisie(o, { heure: "15:00", nom: "Lena Graf", contact: "lena@test.ch" }), new Date("2026-12-07T16:00:00Z"), b);
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ creeeLe: new Date("2026-12-07T16:00:00Z") }).where(eq(reservations.id, tard.id)), b);
+    expect(await preparerSoir(cave, SOIR, b)).toEqual({ rappels: 1, resume: true, demandes: 0 });
+    expect(await preparerSoir(cave, SOIR, b)).toEqual({ rappels: 0, resume: false, demandes: 0 });
+    expect((await messagesDe(cave, tot.id)).map((m) => m.type).sort()).toEqual(["confirmation", "rappel"]);
+    expect((await messagesDe(cave, tard.id)).map((m) => m.type)).toEqual(["confirmation"]);
+
+    const { envoyes, envoyer } = boite();
+    const config = configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.test", EMAILS_ADRESSES_TEST: "katrin@test.ch,bonjour@soir.test" });
+    await envoyerPourCave(cave, { maintenant: SOIR, config, adresse: ADRESSE, envoyer }, b);
+    const resume = envoyes.find((e) => e.a.email === "bonjour@soir.test")!;
+    expect(resume.sujet).toBe("Demain, mardi 8 décembre : 4 personnes");
+    expect(resume.texte).toContain("10:00 Dégustation des cépages : Katrin Weber, 2 pers., allemand");
+    expect(envoyes.find((e) => e.sujet.startsWith("Morgen ist es so weit"))?.a.email).toBe("katrin@test.ch");
+  });
+
+  it("résumé coupé par la cave : rien ; demande restée sans réponse : la cave est relancée une fois", async () => {
+    const cave = await nouvelleCave("relance", { alertes: ["demande"] });
+    const devis = await degustation(cave, { type: "groupe", titre: "Sortie d'entreprise", modePrix: "sur_devis", prix: "", prixEnfant: "", duree: "" });
+    await creerReservation(cave, saisie(devis), MAINTENANT, b);
+    expect(await preparerSoir(cave, new Date("2026-12-02T08:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 0 });
+    expect(await preparerSoir(cave, new Date("2026-12-03T09:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 1 });
+    expect(await preparerSoir(cave, new Date("2026-12-04T09:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 0 });
+    expect((await alertesDe(cave)).map((a) => a.type)).toEqual(["demande"]);
+  });
+});
+
+describe("E4.3 — lien personnel", () => {
+  let cave: Cave;
+  let o: string;
+  beforeAll(async () => {
+    cave = await nouvelleCave("lien");
+    o = await degustation(cave);
+  });
+
+  it("le jeton ne vaut que dans sa cave ; un jeton faux ne trouve rien", async () => {
+    const { id } = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const jeton = await jetonDe(cave, id);
+    expect(jeton).toMatch(/^[0-9a-f]{64}$/);
+    const autre = await nouvelleCave("lien-autre");
+    expect(await lireParJeton(autre, jeton, MAINTENANT, b)).toBeNull();
+    expect(await lireParJeton(cave, "x".repeat(64), MAINTENANT, b)).toBeNull();
+    const r = (await lireParJeton(cave, jeton, MAINTENANT, b))!;
+    expect(r.offreTitre).toBe("Degustation der einheimischen Rebsorten");
+    expect(r.etat).toBe("modifiable");
+    expect(r.autresHeures.map((h) => h.heure)).toEqual(["15:00"]);
+  });
+
+  it("annuler dans le délai : annulée par le visiteur, message d'annulation, la cave est alertée", async () => {
+    const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-09" }), MAINTENANT, b);
+    await annulerParVisiteur(cave, await jetonDe(cave, id), MAINTENANT, b);
+    const r = (await lireReservation(cave.id, id, b))!;
+    expect(r.statut).toBe("annulee_visiteur");
+    expect(r.historique.at(-1)?.par).toBe("visiteur");
+    expect(r.messages.map((m) => m.type)).toEqual(["confirmation", "annulation"]);
+    expect((await alertesDe(cave)).some((a) => a.reservationId === id && a.type === "annulation")).toBe(true);
+  });
+
+  it("trop tard (moins de 24 heures avant) : refusé", async () => {
+    const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-10" }), MAINTENANT, b);
+    const veille = new Date("2026-12-09T12:00:00Z");
+    expect((await lireParJeton(cave, await jetonDe(cave, id), veille, b))!.etat).toBe("trop_tard");
+    await refus(annulerParVisiteur(cave, await jetonDe(cave, id), veille, b));
+  });
+
+  it("changer d'heure le même jour : déplacée, message de modification, la cave est alertée ; une heure prise est refusée", async () => {
+    const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-11" }), MAINTENANT, b);
+    const jeton = await jetonDe(cave, id);
+    await refus(changerHeureParVisiteur(cave, jeton, "12:00", MAINTENANT, b));
+    await changerHeureParVisiteur(cave, jeton, "15:00", MAINTENANT, b);
+    const r = (await lireReservation(cave.id, id, b))!;
+    expect(r.heure).toBe("15:00");
+    expect(r.messages.map((m) => m.type)).toEqual(["confirmation", "modification"]);
+    expect((await alertesDe(cave)).some((a) => a.reservationId === id && a.type === "modification")).toBe(true);
+  });
+
+  it("accepter le prix proposé : confirmée, la cave est alertée", async () => {
+    const devis = await degustation(cave, { type: "groupe", titre: "Sortie", modePrix: "sur_devis", prix: "", prixEnfant: "", duree: "", personnesMax: "40" }, "Firmenausflug");
+    const { id } = await creerReservation(cave, saisie(devis, { adultes: 14, date: "2026-12-12" }), MAINTENANT, b);
+    const jeton = await jetonDe(cave, id);
+    expect((await lireParJeton(cave, jeton, MAINTENANT, b))!.etat).toBe("attente");
+    await refus(accepterPrixParVisiteur(cave, jeton, MAINTENANT, b));
+    await chiffrerDemande(cave.id, id, 5800, b);
+    await accepterPrixParVisiteur(cave, jeton, MAINTENANT, b);
+    expect((await lireReservation(cave.id, id, b))!.statut).toBe("confirmee");
+    expect((await alertesDe(cave)).some((a) => a.reservationId === id && a.type === "nouvelle")).toBe(true);
+  });
+
+  it("ce que la cave fait elle-même ne lui est pas signalé", async () => {
+    const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-12", heure: "15:00" }), MAINTENANT, b);
+    await annulerReservation(cave.id, id, "Météo", "", b);
+    expect((await alertesDe(cave)).some((a) => a.reservationId === id)).toBe(false);
+  });
+});
+
+describe("E4.4 et E4.6 — réglages de la cave", () => {
+  it("modèle réécrit par la cave : utilisé pour ses messages, puis rétabli", async () => {
+    const cave = await nouvelleCave("modele");
+    const o = await degustation(cave);
+    await enregistrerModele(cave.id, "confirmation", "de", { sujet: "Bis bald: {offre}", texte: "Wir sehen uns am {date}." }, b);
+    expect((await lireModeles(cave.id, b)).modeles.find((m) => m.type === "confirmation" && m.langue === "de")).toMatchObject({ perso: true, sujet: "Bis bald: {offre}" });
+    const { id } = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: ESSAI, adresse: ADRESSE }, b);
+    expect((await messagesDe(cave, id))[0].sujet).toBe("Bis bald: Degustation der einheimischen Rebsorten");
+    await retablirModele(cave.id, "confirmation", "de", b);
+    expect((await lireModeles(cave.id, b)).modeles.find((m) => m.type === "confirmation" && m.langue === "de")).toMatchObject({ perso: false, sujet: "Ihre Buchung ist bestätigt" });
+    await expect(enregistrerModele(cave.id, "confirmation", "de", { sujet: " ", texte: "x" }, b)).rejects.toThrow("vides");
+  });
+
+  it("alertes coupées : rien n'est préparé ; adresse invalide refusée ; un modèle d'une autre cave ne s'applique pas", async () => {
+    const cave = await nouvelleCave("reglages");
+    await expect(enregistrerReglagesMessages(cave.id, { email: "pas une adresse", telephone: "", signature: "", alertes: [] }, b)).rejects.toThrow("pas valable");
+    await enregistrerReglagesMessages(cave.id, { email: "Cave@Exemple.ch", telephone: "027 000 00 00", signature: "Pierre et Claire", alertes: [] }, b);
+    const relue = (await trouverCave("reglages", b))!;
+    expect(relue).toMatchObject({ email: "cave@exemple.ch", signature: "Pierre et Claire", alertes: [] });
+    const o = await degustation(relue);
+    const { id } = await creerReservation(relue, saisie(o, { date: "2026-12-09" }), MAINTENANT, b);
+    await annulerParVisiteur(relue, await jetonDe(relue, id), MAINTENANT, b);
+    expect(await alertesDe(relue)).toHaveLength(0);
+    const autre = await nouvelleCave("reglages-autre");
+    expect((await lireModeles(autre.id, b)).modeles.every((m) => !m.perso)).toBe(true);
+  });
+});

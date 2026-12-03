@@ -1,0 +1,186 @@
+import { describe, expect, it } from "vitest";
+import {
+  configEnvoi,
+  decisionEnvoi,
+  etatLien,
+  rappelDu,
+  rendreAlerte,
+  rendreMessageVisiteur,
+  rendreResume,
+  type DonneesMessage,
+} from "./regles";
+import { fichierAgenda } from "./ics";
+
+const base: DonneesMessage = {
+  type: "confirmation",
+  langue: "de",
+  cave: { nom: "Cave des Trois Murets", telephone: "027 555 01 20", signature: "Pierre und Claire" },
+  offreTitre: "Degustation der einheimischen Rebsorten",
+  typeOffre: "degustation",
+  date: "2026-12-19",
+  heure: "15:00",
+  personnes: 4,
+  lieu: "Au caveau, Chemin des Murets 3, 1926 Fully",
+  modePrix: "par_personne",
+  montantCentimes: 10000,
+  numero: 1042,
+  nom: "Katrin Weber",
+  lien: "https://encave.example/v/trois-murets/abc",
+  details: {},
+};
+
+/** Des mots qui trahissent du français dans un message allemand. */
+const MOTS_FRANCAIS = ["Bonjour", "Votre", "réservation", "personnes", "Lieu", "Montant", "samedi", "décembre", "à régler", "Numéro", "Dégustation", "Motif", "Annuler", "Météo"];
+
+describe("E4 — garde-fou des envois (D-064)", () => {
+  it("sans réglage : mode essai, rien ne part", () => {
+    expect(configEnvoi({}).mode).toBe("essai");
+    expect(decisionEnvoi(configEnvoi({}), "katrin@example.ch")).toBe("simuler");
+  });
+  it("mode inconnu : essai", () => {
+    expect(configEnvoi({ EMAILS_MODE: "tout" }).mode).toBe("essai");
+  });
+  it("mode test sans clé ou sans expéditeur : retombe en essai", () => {
+    expect(configEnvoi({ EMAILS_MODE: "test", EMAILS_ADRESSES_TEST: "sam@test.ch" }).mode).toBe("essai");
+    expect(configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k" }).mode).toBe("essai");
+  });
+  it("mode test : seules les adresses de test partent, sans tenir compte des majuscules", () => {
+    const c = configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "reservations@encave.ch", EMAILS_ADRESSES_TEST: "Sam@Test.ch, autre@test.ch" });
+    expect(c.mode).toBe("test");
+    expect(decisionEnvoi(c, "sam@test.ch")).toBe("envoyer");
+    expect(decisionEnvoi(c, "katrin@example.ch")).toBe("bloquer");
+  });
+  it("mode réel : tout part ; sans adresse : rien", () => {
+    const c = configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "reservations@encave.ch" });
+    expect(decisionEnvoi(c, "katrin@example.ch")).toBe("envoyer");
+    expect(decisionEnvoi(c, null)).toBe("sans_adresse");
+  });
+});
+
+describe("E4.2 — rappel de la veille", () => {
+  const r = { statut: "confirmee" as const, date: "2026-12-19", heure: "15:00", creeeLe: new Date("2026-12-10T10:00:00Z") };
+  it("confirmée, demain, prise longtemps avant : rappel", () => {
+    expect(rappelDu(r, "2026-12-19")).toBe(true);
+  });
+  it("prise moins de 24 heures avant la visite : pas de rappel", () => {
+    expect(rappelDu({ ...r, creeeLe: new Date("2026-12-18T15:00:00Z") }, "2026-12-19")).toBe(false);
+  });
+  it("pas demain, ou pas confirmée : pas de rappel", () => {
+    expect(rappelDu(r, "2026-12-20")).toBe(false);
+    expect(rappelDu({ ...r, statut: "annulee_cave" }, "2026-12-19")).toBe(false);
+    expect(rappelDu({ ...r, statut: "demandee" }, "2026-12-19")).toBe(false);
+  });
+});
+
+describe("E4.3 — lien personnel", () => {
+  const r = { statut: "confirmee" as const, date: "2026-12-19", heure: "15:00", devis: null };
+  it("dans le délai d'annulation gratuite : modifiable", () => {
+    expect(etatLien(r, 24, new Date("2026-12-17T10:00:00Z"))).toBe("modifiable");
+  });
+  it("après le délai : trop tard", () => {
+    expect(etatLien(r, 48, new Date("2026-12-18T10:00:00Z"))).toBe("trop_tard");
+  });
+  it("visite commencée : passée ; annulée : annulée", () => {
+    expect(etatLien(r, 0, new Date("2026-12-19T15:00:00Z"))).toBe("passee");
+    expect(etatLien({ ...r, statut: "annulee_cave" }, 24, new Date("2026-12-01T10:00:00Z"))).toBe("annulee");
+  });
+  it("prix envoyé : à accepter ; demande à chiffrer : en attente", () => {
+    expect(etatLien({ ...r, statut: "demandee", devis: "envoye" }, 24, new Date("2026-12-01T10:00:00Z"))).toBe("devis");
+    expect(etatLien({ ...r, statut: "demandee", devis: "a_chiffrer" }, 24, new Date("2026-12-01T10:00:00Z"))).toBe("attente");
+  });
+});
+
+describe("E4.1 — message au visiteur", () => {
+  it("en allemand : sujet, offre, date, heure, lieu, montant et lien, sans un mot de français", () => {
+    const m = rendreMessageVisiteur(base);
+    expect(m.sujet).toBe("Ihre Buchung ist bestätigt");
+    expect(m.texte).toContain("Guten Tag Katrin Weber");
+    expect(m.texte).toContain("Samstag, 19. Dezember 2026, 15:00 Uhr");
+    expect(m.texte).toContain("4 Personen");
+    expect(m.texte).toContain("100 CHF, vor Ort zu bezahlen");
+    expect(m.texte).toContain("Nummer: 1042");
+    expect(m.html).toContain('lang="de"');
+    expect(m.html).not.toContain("${");
+    expect(m.html).toContain("background:#8a1c2c;color:#ffffff");
+    expect(m.html).toContain("https://encave.example/v/trois-murets/abc");
+    for (const mot of MOTS_FRANCAIS) {
+      expect(m.texte, mot).not.toContain(mot);
+      expect(m.html, mot).not.toContain(mot);
+    }
+  });
+  it("sans titre allemand relu : le type de l'offre en allemand, jamais le titre français", () => {
+    const m = rendreMessageVisiteur({ ...base, offreTitre: null });
+    expect(m.texte).toContain("Degustation");
+  });
+  it("annulation en allemand : motif traduit ; motif libre de la cave omis", () => {
+    const a = rendreMessageVisiteur({ ...base, type: "annulation", details: { motif: "Météo", mot: "Désolés pour la pluie" } });
+    expect(a.texte).toContain("Grund: Wetter");
+    expect(a.texte).not.toContain("Désolés");
+    const b = rendreMessageVisiteur({ ...base, type: "annulation", details: { motif: "Tracteur en panne" } });
+    expect(b.texte).not.toContain("Tracteur");
+    expect(b.texte).not.toContain("Ändern oder stornieren");
+  });
+  it("en français : le mot de la cave est repris", () => {
+    const a = rendreMessageVisiteur({ ...base, langue: "fr", offreTitre: "Dégustation", type: "annulation", details: { motif: "Météo", mot: "Désolés pour la pluie" } });
+    expect(a.texte).toContain("Motif : Météo");
+    expect(a.texte).toContain("Désolés pour la pluie");
+  });
+  it("prix proposé (devis) : prix par personne, total et bouton pour accepter", () => {
+    const m = rendreMessageVisiteur({ ...base, langue: "en", type: "devis", modePrix: "sur_devis", montantCentimes: null, details: { prixCentimes: 5800, montantCentimes: 81200 } });
+    expect(m.texte).toContain("58 CHF per person, 812 CHF in total");
+    expect(m.texte).toContain("Accept the price");
+  });
+  it("modèle de la cave : son sujet et son texte, avec {offre} et {date}", () => {
+    const m = rendreMessageVisiteur({ ...base, modele: { sujet: "Bis bald: {offre}", texte: "Wir sehen uns am {date}." } });
+    expect(m.sujet).toBe("Bis bald: Degustation der einheimischen Rebsorten");
+    expect(m.texte).toContain("Wir sehen uns am Samstag, 19. Dezember 2026.");
+  });
+  it("échappe le HTML des données de la cave et du visiteur", () => {
+    const m = rendreMessageVisiteur({ ...base, nom: "<script>x</script>" });
+    expect(m.html).not.toContain("<script>");
+  });
+  it("gratuit : « Kostenlos »", () => {
+    expect(rendreMessageVisiteur({ ...base, modePrix: "gratuit", montantCentimes: 0 }).texte).toContain("Kostenlos");
+  });
+});
+
+describe("E4.4 et E4.5 — ce que reçoit la cave", () => {
+  it("alerte : nouvelle réservation du visiteur, en français", () => {
+    const a = rendreAlerte({ type: "annulation", caveNom: "Cave des Trois Murets", titreOffre: "Dégustation", date: "2026-12-19", heure: "15:00", personnes: 2, nom: "Katrin Weber", langue: "de", lien: "https://encave.example/cave/trois-murets/reservations/1" });
+    expect(a.sujet).toBe("Annulation : Katrin Weber, samedi 19 décembre");
+    expect(a.texte).toContain("15:00");
+    expect(a.texte).toContain("allemand");
+  });
+  it("résumé du soir : qui vient demain, et rien si personne", () => {
+    const r = rendreResume({
+      caveNom: "Cave des Trois Murets",
+      date: "2026-12-19",
+      lignes: [
+        { heure: "10:00", titreOffre: "Dégustation", nom: "Laura Bianchi", personnes: 2, langue: "en", statut: "confirmee" },
+        { heure: "15:00", titreOffre: "Visite", nom: "Peter Schmid", personnes: 6, langue: "de", statut: "demandee" },
+      ],
+      lien: "https://encave.example/cave/trois-murets/agenda",
+    });
+    expect(r.sujet).toBe("Demain, samedi 19 décembre : 8 personnes");
+    expect(r.texte).toContain("10:00 Dégustation : Laura Bianchi, 2 pers., anglais");
+    expect(r.texte).toContain("1 demande à valider");
+    expect(rendreResume({ caveNom: "X", date: "2026-12-19", lignes: [], lien: "" }).sujet).toBe("Demain, samedi 19 décembre : personne");
+  });
+});
+
+describe("E4.1 — fichier d'agenda", () => {
+  it("un événement en heure suisse, au format iCalendar", () => {
+    const ics = fichierAgenda({ uid: "r-1042@encave", debut: new Date("2026-12-19T14:00:00Z"), dureeMinutes: 60, titre: "Degustation; Cave, Fully", lieu: "Chemin des Murets 3, 1926 Fully", description: "Nr 1042", maintenant: new Date("2026-12-03T10:00:00Z") });
+    expect(ics).toContain("BEGIN:VCALENDAR\r\n");
+    expect(ics).toContain("DTSTART:20261219T140000Z");
+    expect(ics).toContain("DTEND:20261219T150000Z");
+    expect(ics).toContain("SUMMARY:Degustation\\; Cave\\, Fully");
+    expect(ics).toContain("UID:r-1042@encave");
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+  });
+  it("durée inconnue : pas d'heure de fin inventée ; lignes repliées à 75 caractères", () => {
+    const ics = fichierAgenda({ uid: "u", debut: new Date("2026-12-19T14:00:00Z"), dureeMinutes: null, titre: "x".repeat(200), lieu: "", description: "", maintenant: new Date() });
+    expect(ics).not.toContain("DTEND");
+    for (const l of ics.split("\r\n")) expect(l.length).toBeLessThanOrEqual(75);
+  });
+});

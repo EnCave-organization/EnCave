@@ -1,0 +1,107 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Parcours E4 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
+// Sans EMAILS_MODE, l'application est en mode essai (D-064) : rien ne part, tout est visible.
+const CAVE = "/cave/trois-murets";
+
+test.describe.configure({ mode: "serial" });
+
+async function sansDefilementHorizontal(page: Page) {
+  const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(largeur).toBeLessThanOrEqual(390);
+}
+
+/** Une offre publiée en français seulement, à 11:00 et 16:00 tous les jours. */
+async function offreReservable(page: Page, titre: string): Promise<string> {
+  await page.goto(`${CAVE}/offres/nouvelle`);
+  await page.getByLabel("Titre", { exact: true }).fill(titre);
+  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
+  await page.getByRole("button", { name: "Publier", exact: true }).click();
+  await page.getByRole("button", { name: "Publier sans ces langues" }).click();
+  await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
+  await page.getByRole("link", { name: "Disponibilités" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Disponibilités" })).toBeVisible();
+  const id = page.url().split("/offres/")[1].split("/")[0];
+  for (const heure of ["11:00", "16:00"]) {
+    const ajout = page.getByRole("form", { name: "Ajouter une heure" });
+    for (const j of ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]) {
+      if (!(await ajout.getByRole("checkbox", { name: j }).isChecked())) await ajout.getByText(j, { exact: true }).click();
+    }
+    await ajout.getByLabel("Heure").fill(heure);
+    await ajout.getByRole("button", { name: "Ajouter cette heure" }).click();
+    await expect(page.getByRole("button", { name: `Lundi ${heure}` })).toHaveAttribute("aria-pressed", "true");
+  }
+  return id;
+}
+
+const dansDixJours = () => new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+
+let fiche = "";
+const marque = Date.now();
+const nom = `Katrin e2e ${marque}`;
+
+test("confirmation en allemand : préparée, visible, et rien ne part en mode essai", async ({ page }) => {
+  const offreId = await offreReservable(page, `Dégustation e2e ${marque}`);
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansDixJours()}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByText("11:00").click();
+  await form.getByLabel("Nom").fill(nom);
+  await form.getByLabel("Téléphone ou e-mail").fill(`katrin.${marque}@example.ch`);
+  await form.getByText("DE", { exact: true }).click();
+  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
+  fiche = page.url().split("?")[0];
+  // L'envoi se fait juste après la réponse : on recharge jusqu'à voir le résultat.
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText("Mode essai : rien n'est parti · allemand")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(page.getByText("Mode essai : les messages sont préparés, aucun e-mail ne part.")).toBeVisible();
+  await page.getByRole("link", { name: "Voir", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Ihre Buchung ist bestätigt" })).toBeVisible();
+  const mail = page.frameLocator("iframe");
+  await expect(mail.getByText(`Guten Tag ${nom},`)).toBeVisible();
+  await expect(mail.getByText("Degustation", { exact: true })).toBeVisible();
+  await expect(mail.getByText("Ändern oder stornieren")).toBeVisible();
+  await expect(mail.getByText("Dégustation")).toHaveCount(0);
+  await sansDefilementHorizontal(page);
+});
+
+test("lien personnel : le visiteur annule en allemand, la cave le voit", async ({ page }) => {
+  await page.goto(fiche);
+  const lien = await page.getByRole("link", { name: "Page du visiteur" }).getAttribute("href");
+  await page.goto(lien!);
+  await expect(page.getByRole("heading", { level: 1, name: /Ihre Buchung/ })).toBeVisible();
+  await expect(page.locator("main")).toHaveAttribute("lang", "de");
+  await expect(page.getByText("Kostenlose Stornierung bis 24 Stunden vor dem Besuch.")).toBeVisible();
+  await sansDefilementHorizontal(page);
+  await page.getByRole("link", { name: "Buchung stornieren" }).click();
+  await page.getByRole("button", { name: "Ja, stornieren" }).click();
+  await expect(page.getByText(/^Storniert\./)).toBeVisible();
+  await expect(page.getByText("Diese Buchung wurde storniert.")).toBeVisible();
+  await page.goto(fiche);
+  await expect(page.getByText("Annulée par le visiteur").first()).toBeVisible();
+  await expect(page.getByText("Annulation", { exact: true })).toBeVisible();
+});
+
+test("un lien inventé ne mène à rien", async ({ page }) => {
+  const r = await page.goto(`/v/trois-murets/${"0".repeat(64)}`);
+  await expect(page.getByText("Ihre Buchung")).toHaveCount(0);
+  expect(r?.status()).toBeLessThan(500);
+});
+
+test("réglages : réécrire la confirmation en allemand, puis revenir au texte de départ", async ({ page }) => {
+  await page.goto(`${CAVE}/reglages/messages`);
+  await expect(page.getByRole("heading", { level: 1, name: "Messages" })).toBeVisible();
+  await sansDefilementHorizontal(page);
+  await page.getByRole("link", { name: "Confirmation, allemand" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Confirmation" })).toBeVisible();
+  await page.getByLabel("Sujet").fill("Bis bald im Weinkeller");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Modèle enregistré.")).toBeVisible();
+  await expect(page.frameLocator("iframe").getByRole("heading", { name: "Bis bald im Weinkeller" })).toBeVisible();
+  await page.getByRole("button", { name: "Revenir au texte de départ" }).click();
+  await expect(page.getByText("Texte de départ rétabli.")).toBeVisible();
+  await expect(page.getByLabel("Sujet")).toHaveValue("Ihre Buchung ist bestätigt");
+  await sansDefilementHorizontal(page);
+});
