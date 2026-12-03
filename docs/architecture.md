@@ -97,8 +97,8 @@ Connexion OAuth au compte de la cave, puis notifications poussées par Google et
 - **Voix** : Claude ne transcrit pas l'audio. Mistral Voxtral Mini Transcribe 3 (`mistralai/voxtral-mini-transcribe-3-0`, entreprise française), via OpenRouter, environ 0,0035 $ la minute (relevé le 3.12.2026).
 - Les outils d'EnCave (disponibilités, créer une réservation…) seront exposés comme un serveur MCP : l'assistant s'en sert, et c'est une brique vendable (garde-fou 4).
 
-### Paiement (L4, pressenti)
-Stripe Connect : TWINT et cartes, l'argent va directement sur le compte de la cave, EnCave ne le détient jamais (règle E8). Cartes suisses : 2,9 % + 0,30 CHF par paiement, frais payés par la cave. Le frais TWINT exact est à vérifier. Alternative à comparer avant L4 : Payrexx (suisse). Rien à payer pour EnCave avant L4.
+### Paiement (L4, D-065)
+Stripe Connect pressenti : un compte Stripe par cave, la cave est le commerçant et l'argent va directement sur son compte, EnCave ne le détient jamais (règle E8). TWINT et cartes. Cartes suisses : 2,9 % + 0,30 CHF par paiement, frais payés par la cave, sans commission EnCave. Le frais TWINT de Stripe n'est pas publié : avant de coder E8, comparatif avec Payrexx (TWINT 1,3 % annoncé). Jusqu'en L4, les réservations se paient sur place. Rien à payer pour EnCave avant L4.
 
 ### Intégrations futures
 Chaque service externe a son dossier `src/connecteurs/<service>/`, avec la même forme : connexion du compte, réception (adresse webhook `/api/webhooks/<service>`), envoi. On peut ainsi en ajouter un sans toucher au reste.

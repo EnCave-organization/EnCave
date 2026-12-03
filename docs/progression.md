@@ -78,6 +78,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 (← ici) · L2 E5 module pour le 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 03.12.2026 — Paiement des réservations
+- Question de Sam : « les paiements des réservations, on fait comment ? ». Approche tranchée (D-065) : sur place jusqu'en L4 ; en L4, choix par offre (sans, sur place, acompte, complet), Stripe Connect pressenti avec un compte par cave, frais à la cave, sans commission EnCave. Comparatif Stripe / Payrexx (frais TWINT) avant de coder E8.
+- Aucun développement ni compte ouvert : Sam valide l'approche d'abord.
+
 ### 03.12.2026 — E4 Notifications
 - Demande de Sam : « tu peux lancer E4 ? ». Tout E4 (E4.1 à E4.6) en code, WhatsApp excepté (compte Meta) (D-064).
 - Garde-fou dans le code : mode essai par défaut, mode test limité à une liste d'adresses, mode réel sur décision de Sam. Envoi juste après l'action (`after`), tâche du soir par Vercel Cron.
