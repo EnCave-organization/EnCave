@@ -294,6 +294,19 @@ export default async function PageReservation({ params, searchParams }: PageProp
               <p className="muted">Aucun message pour l&apos;instant.</p>
             )}
           </section>
+          {r.alertes.length > 0 && (
+            <section className="ec-card">
+              <h2 className="ec-card-title">Alertes à la cave</h2>
+              {r.alertes.map((a) => (
+                <div key={a.id} className="line">
+                  <span className="t">
+                    <b>{a.sujet ?? (r.canal === "site" ? "Nouvelle réservation du site" : "Alerte")}</b>
+                    <span>{libelleEnvoi({ etat: a.etat, erreur: null, envoyeLe: a.envoyeLe }, configEnvoi(process.env), cave.email, (d) => fmtHeure.format(d))}</span>
+                  </span>
+                </div>
+              ))}
+            </section>
+          )}
         </aside>
       </div>
       {message && <Toast key={String(q.fait)} texte={message} />}

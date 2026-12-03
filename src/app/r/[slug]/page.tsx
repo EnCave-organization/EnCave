@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -14,7 +14,7 @@ import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, LOCALES } from "@/domaine/notifications/textes";
 import type { Langue } from "@/domaine/offres/choix";
 import { montantReservation } from "@/domaine/reservations/regles";
-import { adresse, Coquille, Erreur, formaterChf, prixOffre, Recap, Vignette, type Etat } from "./commun";
+import { adresse, COOKIE_SAISIE, Coquille, Erreur, formaterChf, lireSaisie, prixOffre, Recap, Vignette, type Etat } from "./commun";
 import { reserver } from "./actions";
 
 export const metadata: Metadata = { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
@@ -56,7 +56,8 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                 <Lien className="mod-offer" href={adresse(slug, { lang: etat.lang, cadre: etat.cadre }, { offre: x.id })}>
                   <Vignette photo={x.photo} />
                   <span className="mo-t">
-                    <b>{x.titre}</b>
+                    <b lang={x.enFrancais ? "fr" : undefined}>{x.titre}</b>
+                    {x.enFrancais && <span className="mod-tag">{T.enFrancais}</span>}
                     {x.description && <span>{x.description}</span>}
                     <span className="mo-f">{[x.dureeMinutes ? duree(x.dureeMinutes) : null, T.minMax(Math.max(1, x.personnesMin), x.personnesMax)].filter(Boolean).join(" · ")}</span>
                   </span>
@@ -82,7 +83,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
       <Coquille {...base} etape={1}>
         <Recap o={o} ligne={[o.dureeMinutes ? duree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
         <Erreur texte={erreur} />
-        {o.surDemande ? <Souhait o={o} etat={etat} slug={slug} T={T} min={m.premierMois} max={m.dernierJour} /> : <Calendrier m={m} etat={etat} slug={slug} T={T} langue={langue} />}
+        {o.surDemande ? <Souhait o={o} etat={etat} slug={slug} T={T} min={m.aujourdhui} max={m.dernierJour} /> : <Calendrier m={m} etat={etat} slug={slug} T={T} langue={langue} />}
         {!o.surDemande && (
           <div className="mod-foot">
             <Lien className="mod-btn mod-btn--quiet" href={retourOffres}>
@@ -157,6 +158,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
   const total = montantReservation(o, adultes, enfants, choisies.filter((x) => x.quantite > 0).map((x) => ({ nom: x.nom, prixCentimes: x.prixCentimes, quantite: x.quantite })));
   const jeton = signerFormulaire(maintenant, cleFormulaire());
+  const saisie = lireSaisie((await cookies()).get(COOKIE_SAISIE)?.value);
   return (
     <Coquille {...base} etape={3}>
       <Recap o={o} ligne={`${jourHeure} · ${T.personnes(n)}`} />
@@ -166,26 +168,23 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
         <input type="hidden" name="jeton" value={jeton} />
         <label className="ec-field">
           <span className="ec-label">{T.nom}</span>
-          <input className="ec-input" name="nom" autoComplete="name" required maxLength={120} />
+          <input className="ec-input" name="nom" autoComplete="name" required maxLength={120} defaultValue={saisie?.nom} />
         </label>
         <label className="ec-field">
           <span className="ec-label">{T.email}</span>
-          <input className="ec-input" name="email" type="email" autoComplete="email" required maxLength={254} />
+          <input className="ec-input" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={saisie?.email} />
         </label>
         <label className="ec-field">
           <span className="ec-label">{T.telephone}</span>
-          <input className="ec-input" name="telephone" type="tel" autoComplete="tel" maxLength={40} />
+          <input className="ec-input" name="telephone" type="tel" autoComplete="tel" maxLength={40} defaultValue={saisie?.telephone} />
         </label>
         <label className="ec-field">
           <span className="ec-label">{o.surDemande || issue.type === "devis" ? T.envies : T.remarque}</span>
-          {o.surDemande || issue.type === "devis" ? <textarea className="ec-input" name="remarques" rows={3} maxLength={1000} /> : <input className="ec-input" name="remarques" maxLength={1000} />}
+          {o.surDemande || issue.type === "devis" ? <textarea className="ec-input" name="remarques" rows={3} maxLength={1000} defaultValue={saisie?.remarques} /> : <input className="ec-input" name="remarques" maxLength={1000} defaultValue={saisie?.remarques} />}
         </label>
         {/* E5.8 — Champ piège : invisible pour un humain, rempli par un robot. */}
         <div className="mod-piege" aria-hidden="true">
-          <label>
-            Website
-            <input name="site_web" tabIndex={-1} autoComplete="off" />
-          </label>
+          <input name="site_web" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         </div>
         <label className="mod-check">
           <input type="checkbox" name="accord" />

@@ -58,6 +58,8 @@ export type TextesModule = {
   encore: string;
   voirReservation: string;
   reverifiees: string;
+  /** Une offre pas encore traduite, montrée dans le français de la cave. */
+  enFrancais: string;
   par: string;
   langue: string;
   fermer: string;
@@ -118,6 +120,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     encore: "Faire une autre réservation",
     voirReservation: "Voir ma réservation",
     reverifiees: "Places revérifiées à l'instant.",
+    enFrancais: "En français",
     par: "Réservation par EnCave",
     langue: "Langue",
     fermer: "Fermer",
@@ -186,6 +189,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     encore: "Weitere Buchung",
     voirReservation: "Meine Buchung ansehen",
     reverifiees: "Plätze soeben erneut geprüft.",
+    enFrancais: "Auf Französisch",
     par: "Buchung mit EnCave",
     langue: "Sprache",
     fermer: "Schliessen",
@@ -254,6 +258,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     encore: "Make another booking",
     voirReservation: "See my booking",
     reverifiees: "Availability rechecked just now.",
+    enFrancais: "In French",
     par: "Booking by EnCave",
     langue: "Language",
     fermer: "Close",

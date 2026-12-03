@@ -40,7 +40,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E2 Calendrier (PR #47, D-060). Reste E2.6 Outlook/Google, après E3 (D-061).
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
-- [x] **E5 Module pour le site** (D-072). Reste : options et adresse de la cave pas traduites, code à coller à essayer sur un vrai WordPress et un vrai Wix.
+- [x] **E5 Module pour le site** (D-072), écarts des campagnes corrigés (D-073). Reste : options et adresse de la cave pas traduites, code à coller à essayer sur un vrai WordPress.
 - [ ] **Connexion (Better Auth) avant toute vraie cave :** aujourd'hui, l'adresse `/cave/<slug>` suffit à ouvrir le back-office (D-050). Sans risque tant que seule la cave fictive existe.
 - [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. Seconde campagne de la secrétaire (`docs/tests-metier/2026-12-03-campagne-2-correctifs.md`) : 9 points sur 10 tenus, les 6 restes corrigés à leur tour.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
@@ -86,6 +86,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - Demande de Sam : « on peut commencer le E5 ». E5.1 à E5.8 en code (D-072) : page hébergée `/r/<cave>` en quatre étapes, code à coller (bouton ou calendrier), langue de la page ou du navigateur, couleur et logo de la cave, QR code, accord nouvelles, protection sans captcha. Migration 0008. 280 tests et 7 nouveaux parcours téléphone.
 - Mention d'âge à 16 ans (âge légal du vin) au lieu d'« adultes » : Sam peut revoir.
 - Perf : liste des offres, médiane 156 ms en local ; étapes du module entre 87 et 114 ms.
+- Campagnes secrétaire et vigneron sur E5 en ligne (rapports dans `docs/tests-metier/`), écarts corrigés (D-073) : saisie gardée, calendrier intégré qui suit, offres non traduites en français, accord et alerte visibles, QR à télécharger, Wix par un lien.
 
 ### 03.12.2026 — Restes de la seconde campagne de la secrétaire
 - Demande de Sam : « on fix tout ». Les 6 restes de la campagne 2 corrigés : lieux allemand et anglais remplis sur les offres de démo déjà en ligne (étape du seed rejouable, sans toucher un lieu écrit par la cave) ; fiche d'offre qui dit « Lieu pas encore traduit » ; lieu traduit gardé même sans titre ; toast juste après « Annuler sans prévenir », retiré de l'adresse pour ne pas revenir au rechargement ; saisie qui dit « Langue de ce visiteur » et prévient quand l'offre n'est pas relue dans cette langue ; onglets de la fiche dont le bord droit s'efface à 390 px.

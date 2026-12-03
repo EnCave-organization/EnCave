@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
     // E1.6 : une photo réduite par le navigateur pèse moins de 1,5 Mo (REGLES_PHOTOS).
     serverActions: { bodySizeLimit: "2mb" },
   },
+  // L'adresse de la cave seule mène aux réservations à venir, l'écran du quotidien
+  // (campagne E5 du vigneron : « /cave/trois-murets » répondait « Page introuvable »).
+  async redirects() {
+    return [{ source: "/cave/:slug", destination: "/cave/:slug/reservations", permanent: false }];
+  },
   // E5.2 — Seul le module de réservation (`/r/…`) se place dans le site d'une cave ; le reste ne s'affiche jamais dans un cadre étranger.
   async headers() {
     return [

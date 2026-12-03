@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  attenteAvantVerification,
   couleurValide,
   creneauVisible,
   emailPlausible,
@@ -94,6 +95,12 @@ describe("protection contre les robots (E5.8)", () => {
   it("trop vite, trop tard", () => {
     expect(verifierFormulaire(signerFormulaire(affiche, "k"), plus(1_000), "k", r)).toBe("trop_vite");
     expect(verifierFormulaire(signerFormulaire(affiche, "k"), plus(121 * 60_000), "k", r)).toBe("expire");
+  });
+  it("un humain trop rapide (remplissage automatique) attend le reste du délai au lieu d'être refusé", () => {
+    expect(attenteAvantVerification(signerFormulaire(affiche, "k"), plus(1_000), "k", r)).toBe(2_000);
+    expect(attenteAvantVerification(signerFormulaire(affiche, "k"), plus(5_000), "k", r)).toBe(0);
+    expect(attenteAvantVerification(signerFormulaire(affiche, "autre"), plus(1_000), "k", r)).toBe(0);
+    expect(attenteAvantVerification("", plus(1_000), "k", r)).toBe(0);
   });
   it("absent, falsifié, signé avec une autre clé", () => {
     expect(verifierFormulaire("", plus(5_000), "k", r)).toBe("faux");

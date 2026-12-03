@@ -6,7 +6,7 @@ import { creerBaseDeTest } from "./base-de-test";
 import { accordsNouvelles, caves, messagesCave, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
-import { lireReservation } from "./reservations";
+import { lireReservation, lireVisiteur } from "./reservations";
 import { envoyerPourCave } from "./notifications";
 import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
@@ -92,11 +92,11 @@ beforeAll(async () => {
 afterAll(async () => fermer());
 
 describe("E5.3 et E5.4 — ce que le module montre", () => {
-  it("en allemand : seules les offres relues en allemand, avec leur premier jour", async () => {
+  it("en allemand : les offres relues en allemand, avec leur premier jour ; une offre pas traduite reste visible en français, signalée", async () => {
     const m = await lireModule(caveA, "de", MAINTENANT, {}, b);
-    expect(m.offres.map((o) => o.titre)).toEqual(["Degustation", "Degustation", "Degustation"]);
-    expect(m.offres.find((o) => o.id === immediate)).toMatchObject({ premierJour: "2026-12-01", lieu: "Im Weinkeller" });
-    expect(m.offres.some((o) => o.id === surDemande)).toBe(false);
+    expect(m.offres.filter((o) => !o.enFrancais).map((o) => o.titre)).toEqual(["Degustation", "Degustation", "Degustation"]);
+    expect(m.offres.find((o) => o.id === immediate)).toMatchObject({ premierJour: "2026-12-01", lieu: "Im Weinkeller", enFrancais: false });
+    expect(m.offres.find((o) => o.id === surDemande)).toMatchObject({ titre: "Sur demande", enFrancais: true });
   });
   it("en français : l'offre sur demande aussi, sans premier jour", async () => {
     const m = await lireModule(caveA, "fr", MAINTENANT, {}, b);
@@ -167,9 +167,9 @@ describe("E5.3 — le visiteur réserve", () => {
     expect(deux.filter((r) => r.ok)).toHaveLength(1);
     expect(deux.find((r) => !r.ok)).toEqual({ ok: false, refus: "places" });
   });
-  it("une offre d'une autre cave ou une langue non relue : indisponible", async () => {
+  it("une offre d'une autre cave : indisponible ; une date souhaitée déjà passée : refusée", async () => {
     expect(await reserverEnLigne(caveA, demande({ offreId: offreB }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });
-    expect(await reserverEnLigne(caveA, demande({ offreId: surDemande, date: "2026-12-10", heure: "16:00" }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });
+    expect(await reserverEnLigne(caveA, demande({ offreId: surDemande, date: "2026-11-30", heure: "16:00" }), ctx(unique()), b)).toMatchObject({ ok: false });
   });
 });
 
@@ -186,7 +186,11 @@ describe("E5.7 — accord pour recevoir des nouvelles", () => {
     expect(accords).toHaveLength(1);
     expect(accords[0]).toMatchObject({ canal: "site", langue: "fr", texte: "Je souhaite recevoir des nouvelles de la cave, quelques fois par an." });
     if (!second.ok || !second.jeton) throw new Error();
-    expect((await reservationPar(second.jeton)).langue).toBe("fr");
+    const r2 = await reservationPar(second.jeton);
+    expect(r2.langue).toBe("fr");
+    // La cave le voit : l'accord dans la fiche du visiteur, l'alerte dans la fiche de la réservation (campagne E5).
+    expect((await lireVisiteur(caveA.id, vs[0].id, b))?.accord).toMatchObject({ langue: "fr" });
+    expect((await lireReservation(caveA.id, r2.id, b))?.alertes).toHaveLength(1);
   });
 });
 

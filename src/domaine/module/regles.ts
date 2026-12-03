@@ -124,6 +124,16 @@ export function verifierFormulaire(jeton: string, maintenant: Date, cle: string,
   return "ok";
 }
 
+/**
+ * Un humain pressé (remplissage automatique du téléphone) envoie parfois avant le délai minimum.
+ * Plutôt que de le refuser, on attend le reste du délai : un jeton bien signé coûte ce temps à un robot,
+ * et le visiteur ne perd rien (campagnes E5 du 3.12.2026). 0 si rien à attendre ou si le jeton est faux.
+ */
+export function attenteAvantVerification(jeton: string, maintenant: Date, cle: string, r: Pick<ReglagesProtection, "delaiMinSecondes" | "delaiMaxMinutes">): number {
+  if (verifierFormulaire(jeton, maintenant, cle, r) !== "trop_vite") return 0;
+  return Math.max(0, Number(jeton.split(".")[0]) + r.delaiMinSecondes * 1000 - maintenant.getTime());
+}
+
 /** L'empreinte d'une adresse IP ou e-mail, propre à la cave : on compte sans garder l'adresse en clair (nLPD). */
 export function empreinte(caveId: string, valeur: string, cle: string): string {
   return createHmac("sha256", cle).update(`${caveId}:${valeur.trim().toLowerCase()}`).digest("hex");

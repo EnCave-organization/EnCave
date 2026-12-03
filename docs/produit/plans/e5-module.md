@@ -57,10 +57,14 @@ maj: 2026-12-03
 | P : le code à coller sur un faux site de la cave (bouton, puis calendrier) | fenêtre ouverte, cadre qui grandit |
 | P : couleur de la cave | habille la page hébergée ; le back-office refuse d'être encadré |
 
+## Campagnes du 3.12.2026 (D-073)
+Secrétaire de cave et vigneron novice sur l'application en ligne. Corrigé : saisie gardée après un refus et visiteur rapide accepté, calendrier intégré qui suit chaque étape, offres non traduites montrées en français, accord et alerte visibles pour la cave, « Du site » dans la liste, QR à télécharger, guide Wix par un lien, cibles de 44 px, `/cave/<slug>` vers les réservations.
+
 ## Reste
 - **Les options et l'adresse de la cave ne se traduisent pas encore** : un visiteur allemand voit « Planchette valaisanne » et « Au caveau, … ». À traiter avec la traduction des options (E1) quand la cave pilote le demande.
 - **Connexion (Better Auth) avant la première vraie cave** : les réglages du module sont, comme tout le back-office, ouverts à qui connaît l'adresse (D-050).
-- **Code à coller essayé sur un faux site seulement** : à essayer sur un vrai WordPress et un vrai Wix avec la cave pilote.
+- **Code à coller essayé sur un faux site seulement** : à essayer sur un vrai WordPress avec la cave pilote (Wix passe désormais par un simple lien).
+- **Pas encore fait après les campagnes** : un chiffre « nouvelles » sur la barre du bas ; l'agenda qui s'ouvre sur ce qui vient plutôt que sur les heures passées ; un jour complet distinct d'un jour fermé dans le calendrier du visiteur ; champs société et facture pour les groupes (trou de la référence).
 - **Poser `ENCAVE_SECRET_FORMULAIRE` dans Vercel avant la cave pilote** (relecture Claude de la PR #63) : la clé dérivée de `DATABASE_URL` change si l'adresse de la base change, et les formulaires ouverts à ce moment sont refusés.
 - **Une réservation au nom d'un tiers** : quelqu'un peut taper l'e-mail d'une autre personne, qui reçoit alors la confirmation. Les limites bornent l'abus ; une confirmation par lien est à revoir avant le lancement si la cave pilote le voit arriver (H-22).
 - Paiement en ligne au moment de réserver : E8 (D-066).
