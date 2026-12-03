@@ -6,7 +6,7 @@ import { instantDepuis } from "@/domaine/calendrier/heure";
 import { LIBELLES_LANGUE, type Langue, type ModePrix, type TypeOffre } from "@/domaine/offres/choix";
 import { formaterChf } from "@/domaine/offres/format";
 import type { EtatDevis, StatutReservation, TypeMessage } from "@/domaine/reservations/choix";
-import { LIBELLES_ALERTE, MODE_ENVOI_PAR_DEFAUT, MODES_ENVOI, RAPPEL_DELAI_MIN_HEURES, type ModeEnvoi, type TypeAlerte } from "./choix";
+import { LIBELLES_ALERTE, LIBELLES_ETAT_ENVOI, MODE_ENVOI_PAR_DEFAUT, MODES_ENVOI, RAPPEL_DELAI_MIN_HEURES, type EtatEnvoi, type ModeEnvoi, type TypeAlerte } from "./choix";
 import { LIBELLES, LOCALES, MODELES_DEPART, MOTIFS_TRADUITS, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
 
 export * from "./choix";
@@ -42,6 +42,31 @@ export function decisionEnvoi(c: ConfigEnvoi, destinataire: string | null): "env
   if (c.mode === "essai") return "simuler";
   if (c.mode === "test") return c.adressesTest.includes(destinataire.trim().toLowerCase()) ? "envoyer" : "bloquer";
   return "envoyer";
+}
+
+export type DecisionEnvoi = ReturnType<typeof decisionEnvoi>;
+
+/** L'état où un message retenu par le garde-fou est rangé, et ce qui est noté sur lui. */
+export const ETAT_DE: Record<Exclude<DecisionEnvoi, "envoyer">, EtatEnvoi> = { simuler: "simule", bloquer: "bloque", sans_adresse: "bloque" };
+export const ERREUR_DE: Partial<Record<DecisionEnvoi, string>> = { sans_adresse: "Pas d'adresse e-mail.", bloquer: "Adresse hors de la liste de test." };
+
+/**
+ * Ce que la fiche dit d'un message. Un message tout juste préparé part juste après l'affichage :
+ * on montre déjà ce que le garde-fou en fera, pour ne jamais laisser croire qu'il part (campagne 3 du 3.12.2026).
+ */
+export function libelleEnvoi(
+  m: { etat: EtatEnvoi; erreur: string | null; envoyeLe: Date | null },
+  c: ConfigEnvoi,
+  destinataire: string | null,
+  formaterHeure: (d: Date) => string,
+): string {
+  if (m.envoyeLe) return `Envoyé le ${formaterHeure(m.envoyeLe)}`;
+  if (m.erreur) return m.erreur;
+  if (m.etat === "a_envoyer") {
+    const d = decisionEnvoi(c, destinataire);
+    if (d !== "envoyer") return ERREUR_DE[d] ?? LIBELLES_ETAT_ENVOI[ETAT_DE[d]];
+  }
+  return LIBELLES_ETAT_ENVOI[m.etat];
 }
 
 /* ---------- Quand ---------- */

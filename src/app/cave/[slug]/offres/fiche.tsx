@@ -25,7 +25,7 @@ import {
   type ModePrix,
 } from "@/domaine/offres/choix";
 import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/format";
-import type { Offre } from "@/domaine/offres/regles";
+import { bandeauLangues, type Offre } from "@/domaine/offres/regles";
 import { enregistrerFiche, type EtatFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
 import { PhotosOffre } from "./photos-offre";
@@ -145,9 +145,8 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
           <div className="banner banner--attention" role="alert">
             <Icone icone={AlertTriangle} />
             <span className="t">
-              <b>{etat.languesARelire.length > 1 ? "Des langues restent à relire" : "Une langue reste à relire"}</b>
-              Le texte en {etat.languesARelire.map((l) => LIBELLES_LANGUE[l].toLowerCase()).join(" et en ")} n&apos;est
-              pas encore relu. Un visiteur ne lit jamais un texte que tu n&apos;as pas validé.
+              <b>{bandeauLangues(offre, etat.languesARelire).titre}</b>
+              {bandeauLangues(offre, etat.languesARelire).texte}
             </span>
             <span className="acts">
               {etat.languesARelire.map((l) => (
