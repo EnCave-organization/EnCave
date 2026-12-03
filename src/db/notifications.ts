@@ -127,16 +127,17 @@ async function preparerMercis(tx: Transaction, cave: Cave, hier: string, mainten
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(and(eq(reservations.date, hier), eq(reservations.statut, "venue")));
-  const candidats = venues.filter((r) => merciDu(r, hier));
+  // Un merci par visiteur et par jour, même s'il a fait deux visites (relecture E7).
+  const candidats = venues.filter((r, i) => merciDu(r, hier) && venues.findIndex((x) => x.visiteurId === r.visiteurId) === i);
   if (!candidats.length) return 0;
   const deja = await tx
     .select({ id: messagesVisiteur.reservationId })
     .from(messagesVisiteur)
-    .where(and(inArray(messagesVisiteur.reservationId, candidats.map((c) => c.id)), eq(messagesVisiteur.type, "remerciement")));
+    .where(and(inArray(messagesVisiteur.reservationId, venues.map((c) => c.id)), eq(messagesVisiteur.type, "remerciement")));
   const lien = lienAvisValide(cave.lienAvisGoogle);
   const invites = new Set<string>();
   const nouveaux = candidats
-    .filter((r) => !deja.some((d) => d.id === r.id))
+    .filter((r) => !deja.some((d) => venues.some((v) => v.id === d.id && v.visiteurId === r.visiteurId)))
     .map((r) => {
       const avis = lien && !invites.has(r.visiteurId) && avisPermis(r.avisInviteLe, maintenant);
       if (avis) invites.add(r.visiteurId);

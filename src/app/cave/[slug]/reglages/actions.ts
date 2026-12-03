@@ -1,11 +1,11 @@
 "use server";
-import { MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { exigerAccesAction } from "@/app/acces";
 /**
  * E4.4 et E4.6 — Les réglages des messages : adresse de la cave, signature, alertes, modèles.
  * Chaque action vérifie d'abord la personne connectée et son rôle (D-075).
  */
 import { redirect } from "next/navigation";
+import { MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { revalidatePath } from "next/cache";
 import { enregistrerModele, enregistrerReglagesMessages, ReglageRefuse, retablirModele } from "@/db/notifications";
 import { TYPES_ALERTE, type TypeAlerte } from "@/domaine/notifications/choix";

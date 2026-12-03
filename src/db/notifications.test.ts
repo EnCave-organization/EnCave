@@ -248,6 +248,17 @@ describe("E7.4 et E7.5 — le merci du lendemain et l'invitation à laisser un a
     expect((await messagesDe(cave, retour.id)).find((m) => m.type === "remerciement")!.details).toEqual({});
   });
 
+  it("deux visites le même jour : un seul merci", async () => {
+    const cave = await nouvelleCave("merci-double");
+    const o = await degustation(cave);
+    const matin = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const apres = await creerReservation(cave, saisie(o, { heure: "15:00" }), MAINTENANT, b);
+    await marquerPresence(cave.id, matin.id, "venue", MARDI, b);
+    await marquerPresence(cave.id, apres.id, "venue", MARDI, b);
+    expect(await preparerSoir(cave, MERCREDI_SOIR, b)).toMatchObject({ mercis: 1 });
+    expect(await preparerSoir(cave, MERCREDI_SOIR, b)).toMatchObject({ mercis: 0 });
+  });
+
   it("sans lien d'avis : le merci part seul", async () => {
     const cave = await nouvelleCave("merci-sans-avis");
     const o = await degustation(cave);
