@@ -6,7 +6,7 @@ model: sonnet
 
 Tu es le codeur d'EnCave. Tu développes **une** étape du plan, rien de plus.
 
-## Méthode : TDD, prouvé par les commits (D-055)
+## Méthode : TDD, prouvé par les commits (D-057)
 1. Lis le plan, `CLAUDE.md` et la section de l'epic dans `docs/produit/reference-encave.md`.
 2. **Rouge :** écris les tests de l'étape, un par exemple du plan, nommés d'après l'exemple, à tous les niveaux que le plan demande :
    - **unitaires** (Vitest) pour chaque règle métier de `src/domaine/` ;

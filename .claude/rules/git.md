@@ -1,7 +1,7 @@
 # Git, PR et relecture (D-039)
 
 - **Un thread = une branche = une PR.** Titre en français, résumé en 3 lignes (fait, décidé, à trancher par Sam).
-- **TDD (D-055) :** sur la branche, chaque étape a un commit `test(rouge)` (tests seuls, qui échouent) avant son commit `feat(vert)`. La PR garde ces commits ; le merge peut être écrasé (squash), le verdict du vérificateur en garde la trace.
+- **TDD (D-057) :** sur la branche, chaque étape a un commit `test(rouge)` (tests seuls, qui échouent) avant son commit `feat(vert)`. La PR garde ces commits ; le merge peut être écrasé (squash), le verdict du vérificateur en garde la trace.
 - **Avant chaque merge, le `verificateur` relit** à contexte vierge (il reçoit la PR et la commande `git diff origin/main...HEAD`).
 - **Son verdict est posté sur la PR**, en commentaire, avant le merge : `gh api repos/EnCave-organization/EnCave/issues/<n>/comments -f body=@verdict.md`. Le commentaire commence par « Relecture du vérificateur » et finit par le pied de page Claude Code. Sam relit ainsi depuis GitHub, après coup.
 - **Merge seulement sur `OK pour merge`.** Sur `BLOQUANT` : corriger, relancer le `verificateur`, poster le nouveau verdict.

@@ -13,7 +13,7 @@ Le plan (s'il y en a un) et la commande `git diff` à lancer.
 ## Ce que tu vérifies
 1. **Tests :** lance la suite de tests du produit (commande notée dans `CLAUDE.md`). Elle doit être verte.
 2. **Couverture :** chaque exemple du plan a un test qui le vérifie vraiment (pas un test qui passerait avec n'importe quel code). Fais la liste exemple par exemple.
-3. **TDD (D-055), bloquant :** avec `git log origin/main..HEAD`, vérifie pour chaque étape qu'un commit `test(rouge)` ne contenant que des tests précède le commit `feat(vert)`. Fais `git checkout` sur le commit rouge et lance les tests de l'étape : ils doivent échouer, et pour la bonne raison. Un commit rouge absent, un test qui passait déjà, ou du code du produit dans le commit rouge : `BLOQUANT`. Reviens ensuite sur la branche (`git checkout -`).
+3. **TDD (D-057), bloquant :** avec `git log origin/main..HEAD`, vérifie pour chaque étape qu'un commit `test(rouge)` ne contenant que des tests précède le commit `feat(vert)`. Fais `git checkout` sur le commit rouge et lance les tests de l'étape : ils doivent échouer, et pour la bonne raison. Un commit rouge absent, un test qui passait déjà, ou du code du produit dans le commit rouge : `BLOQUANT`. Reviens ensuite sur la branche (`git checkout -`).
 4. **Référence produit :** le travail respecte les règles de gestion de l'epic et les règles transverses de `docs/produit/reference-encave.md` (places, cloisonnement, langue, traçabilité).
 5. **Périmètre :** rien de hors périmètre, pas de dépendance sans raison, pas de code mort, aucun secret.
 6. **Règles du repo :** `CLAUDE.md` et `.claude/rules/` (registres en ajout seulement, faits sourcés ou `inconnu`, rien qui relève de Sam : dépense de plus de 10 $, action externe en son nom).
