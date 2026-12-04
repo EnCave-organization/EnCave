@@ -41,7 +41,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `planificateur` — traduit un epic en plan et en liste de tests, avant tout code.
 - `codeur` — développe une étape, tests d'abord.
 - `verificateur` — relit à contexte vierge et rend un verdict avant chaque merge.
-- `ux-ui` — tranche les questions de maquette et d'interface (pile design D-035).
+- `ux-ui` — tranche les questions de maquette et d'interface, avec le seul skill `high-end-visual-design` (D-085).
 - `secretaire-cave` — teste l'application comme une secrétaire de cave, sur des scénarios réels, et rend les écarts avec la référence.
 - `vigneron-novice` — teste l'application comme un vigneron seul, novice, au téléphone : ce qui est simple, ce qui le perd, ce qui est trop lent.
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
@@ -52,7 +52,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `/fin-de-session` — met à jour progression, décisions, hypothèses, commit, relecture. **À lancer avant de fermer chaque thread.**
 - `/decision` — enregistre une décision au registre.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
-- Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, et la pile design (D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et `gsap-*` pour le mouvement, et `high-end-visual-design` pour la landing page, sur demande seulement (D-084).
+- Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, et la pile design (D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et `gsap-*` pour le mouvement, et `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085).
 
 ## Structure du repo
 ```
