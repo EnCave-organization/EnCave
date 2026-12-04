@@ -2,6 +2,8 @@ import { Check, ChevronRight, Coins, Hourglass, Inbox, MessageSquareText, Notebo
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
+import { ToastRetour } from "../toast-retour";
+import { ficheDepuis } from "../retour";
 import { lireJournee, type InviteDuJour } from "@/db/jour";
 import { contexteDe } from "@/db/calendrier";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
@@ -81,7 +83,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
       <li id={`r-${i.id}`} className={`ec-row guest${fait ? " is-done" : ""}`}>
         <div className="g-main">
           <div className="ec-row-title">
-            <Lien href={`/cave/${slug}/reservations/${i.id}`}>{i.nom}</Lien>
+            <Lien href={ficheDepuis(slug, i.id, `/cave/${slug}/aujourdhui`)}>{i.nom}</Lien>
             <span className="ec-tag" title={LIBELLES_LANGUE[i.langue]}>
               {i.langue.toUpperCase()}
             </span>
@@ -142,7 +144,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
                 </form>
               </details>
             ) : (
-              <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/${i.id}`}>
+              <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, i.id, `/cave/${slug}/aujourdhui`)}>
                 Ouvrir
               </Lien>
             )}
@@ -269,7 +271,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
                       {r.devis === "a_chiffrer" ? "Groupe à chiffrer" : r.devis === "envoye" ? "Prix envoyé, en attente du visiteur" : "À valider"} pour {libelleJourRelatif(r.date, jour).toLowerCase()}, {r.heure}.
                     </span>
                   </span>
-                  <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/${r.id}`}>
+                  <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>
                     {r.devis === "a_chiffrer" ? "Chiffrer" : r.devis === "envoye" ? "Voir" : "Valider ou refuser"}
                   </Lien>
                 </li>
@@ -303,6 +305,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
         </section>
       </div>
       {message && <Toast texte={message} />}
+      <ToastRetour slug={slug} q={q} />
     </>
   );
 }

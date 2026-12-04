@@ -7,6 +7,7 @@ import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { Toast } from "@/composants/toast";
+import { ToastRetour } from "../toast-retour";
 import { caveOu404 } from "../donnees";
 import { Montant, Statut } from "./ui";
 import { formaterChf } from "@/domaine/offres/format";
@@ -178,6 +179,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
       )}
       <p className="foot">Montants en CHF, TVA incluse. Les heures sont en heure suisse.</p>
       {q.refus === "role" && <Toast texte={MESSAGE_REFUS_ROLE} />}
+      <ToastRetour slug={slug} q={q} />
     </>
   );
 }

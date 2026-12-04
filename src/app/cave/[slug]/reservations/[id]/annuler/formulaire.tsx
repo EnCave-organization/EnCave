@@ -5,12 +5,14 @@ import { MOTIF_ERREUR } from "@/domaine/reservations/choix";
 import { annuler, type EtatFormulaire } from "../../actions";
 
 /** E3.7 — Le motif est obligatoire : il est noté dans l'historique et dit au visiteur, sauf une erreur de saisie (D-068). */
-export function FormulaireAnnulation({ slug, id, motifs, refus, prevenu, retour }: { slug: string; id: string; motifs: readonly string[]; refus: boolean; prevenu: string; retour: string }) {
+export function FormulaireAnnulation({ slug, id, motifs, refus, prevenu, retour, de }: { slug: string; id: string; motifs: readonly string[]; refus: boolean; prevenu: string; retour: string; de?: string | null }) {
   const [etat, envoyer] = useActionState<EtatFormulaire, FormData>(annuler.bind(null, slug, id), {});
   const [motif, setMotif] = useState("");
   const erreur = motif === MOTIF_ERREUR;
   return (
     <form action={envoyer} className="ec-card form" aria-label={refus ? "Refuser la demande" : "Annuler la réservation"}>
+      {refus && <input type="hidden" name="refus" value="1" />}
+      {de && <input type="hidden" name="de" value={de} />}
       <fieldset className="ec-field">
         <legend className="ec-label">Motif</legend>
         <div className="chips">

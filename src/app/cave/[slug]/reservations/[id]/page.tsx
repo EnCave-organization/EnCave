@@ -19,6 +19,7 @@ import { accepter, chiffrer, confirmer, presence, rembourser } from "../actions"
 import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
 import { etatEncaissement, MESSAGES_PAIEMENT, payeNet, remboursePar } from "@/domaine/paiement/regles";
 import { ErreurReservation, Montant, Statut } from "../ui";
+import { libelleRetour, retourValide } from "../../retour";
 
 export const metadata = { title: "Réservation · EnCave" };
 
@@ -60,13 +61,16 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const encaissement = etatEncaissement({ mode: r.offre.modePaiement, montantCentimes: r.montantCentimes, paye, rembourse: remboursePar(r.paiements), annulee, aPayer: r.statut === "a_payer" });
   const mouvements = r.paiements.filter((p) => p.etat === "reussi");
   const erreurPaiement = typeof q.erreur === "string" && q.erreur.startsWith("p-") ? MESSAGES_PAIEMENT[q.erreur.slice(2) as keyof typeof MESSAGES_PAIEMENT] : undefined;
+  // L'écran d'où l'on vient (Aujourd'hui, agenda…) : le lien de retour y mène, et « Confirmer » ou « Refuser » y ramènent.
+  const de = retourValide(slug, q.de);
+  const champDe = de ? <input type="hidden" name="de" value={de} /> : null;
   const bouton = (act: (typeof actions)[number]) => actions.includes(act) && (gere || act === "venue" || act === "absente");
 
   return (
     <>
-      <Lien className="backlink" href={`/cave/${slug}/reservations`}>
+      <Lien className="backlink" href={de ?? `/cave/${slug}/reservations`}>
         <Icone icone={ChevronLeft} />
-        Réservations
+        {de ? libelleRetour(de) : "Réservations"}
       </Lien>
       <div className="head">
         <div>
@@ -80,7 +84,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
         </div>
         <div className="acts">
           {(bouton("refuser") || bouton("annuler")) && (
-            <Lien className="ec-btn" href={`/cave/${slug}/reservations/${id}/annuler${bouton("refuser") ? "?refus=1" : ""}`}>
+            <Lien className="ec-btn" href={`/cave/${slug}/reservations/${id}/annuler?${new URLSearchParams({ ...(bouton("refuser") && { refus: "1" }), ...(de && { de }) })}`}>
               <Icone icone={X} />
               {bouton("refuser") ? "Refuser" : "Annuler"}
             </Lien>
@@ -93,6 +97,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           )}
           {bouton("confirmer") && (
             <form action={confirmer.bind(null, slug, id)}>
+              {champDe}
               <button type="submit" className="ec-btn ec-btn--primary">
                 <Icone icone={Check} />
                 Confirmer la réservation
@@ -102,6 +107,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           )}
           {bouton("accepter") && (
             <form action={accepter.bind(null, slug, id)}>
+              {champDe}
               <button type="submit" className="ec-btn ec-btn--primary">
                 <Icone icone={Check} />
                 Le visiteur a accepté
