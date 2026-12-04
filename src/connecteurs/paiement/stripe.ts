@@ -37,7 +37,7 @@ export function etatDepuisCompte(a: Pick<Stripe.Account, "charges_enabled" | "de
  * Le compte connecté de la cave, en Suisse. TWINT est demandé dès la création ; Stripe le valide cave par cave
  * (mentions légales, conditions générales, prix en CHF sur la page de réservation).
  */
-export async function creerCompte(cave: { id: string; nom: string; email: string | null }): Promise<string> {
+export async function creerCompte(cave: { id: string; nom: string; email: string | null }, essai = 0): Promise<string> {
   const a = await stripe().accounts.create(
     {
       country: "CH",
@@ -49,7 +49,8 @@ export async function creerCompte(cave: { id: string; nom: string; email: string
       capabilities: { card_payments: { requested: true }, transfers: { requested: true }, twint_payments: { requested: true } },
       metadata: { encave_cave: cave.id },
     },
-    { idempotencyKey: `encave-compte-2-${cave.id}` },
+    // Un nouvel essai (compte précédent abandonné) prend une nouvelle clé, sinon Stripe rendrait l'ancien compte.
+    { idempotencyKey: `encave-compte-2-${cave.id}${essai ? `-${essai}` : ""}` },
   );
   return a.id;
 }
