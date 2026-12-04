@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-03
+maj: 2026-12-04
 ---
 
 # Registre des décisions
@@ -519,3 +519,9 @@ maj: 2026-12-03
 **Décidé par :** agent (passage en réel : Sam)
 **Statut :** active
 **Complément (04.12.2026, PR #77) :** Stripe refuse `card_payments` sans `transfers` à la création d'un compte connecté. La capacité `transfers` est donc demandée aussi ; EnCave ne fait aucun transfert (paiements directs).
+
+## D-084 · 04.12.2026 · Skill `high-end-visual-design` ajouté, réservé à la landing page
+**Décision :** (1) Le skill `high-end-visual-design` (Leonxlnx/taste-skill-classics, licence MIT, dossier `skills/soft-skill`) est copié dans `.claude/skills/`, `SKILL.md` seulement, au commit `5e08c938`. (2) La commande `npx skills add` donnée par Sam n'est pas lancée : on copie le fichier relu, comme pour les autres skills tiers (D-031). (3) Un encadré en tête du skill le limite à la landing page et aux pages de présentation, et fait passer le repo avant lui : marque (nom, cornalin, Archivo), tokens sans valeur en dur, icônes lucide, aucune police ou bibliothèque payante sans Sam, budgets de `.claude/rules/performance.md`. (4) Il reste opt-in (`disable-model-invocation: true`) : il ne se lance que si on l'appelle par son nom. L'agent `ux-ui` le connaît pour la landing page.
+**Pourquoi :** demandé par Sam le 4.12.2026 pour la pile UX/UI. Relu en entier : que du texte de méthode, aucun script, aucun appel réseau, aucune instruction cachée. Mais il impose un style « agence » qui contredit le design system de l'application (D-043, outil dense et sobre) : polices Inter et Helvetica bannies, icônes Lucide bannies, sections de 96 à 160 px de marge, animation d'entrée sur chaque élément, couleurs en dur dans les exemples. Il colle en revanche à ce que Sam veut pour la landing page (« beaucoup plus créative et moderne »). Écarté : lancer `npx skills add` (installe depuis le réseau un paquet non relu, et ses fichiers pour d'autres outils) ; l'installer sans encadré (un thread l'appliquerait à l'application) ; installer tout le dépôt (six autres styles que Sam n'a pas demandés).
+**Décidé par :** Sam (le skill), agent (installation sans `npx`, encadré, périmètre landing page)
+**Statut :** active
