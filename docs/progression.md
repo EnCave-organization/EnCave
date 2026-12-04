@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-03
+maj: 2026-12-04
 ---
 
 # Progression
@@ -62,6 +62,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [x] **Repo transféré** dans l'organisation `EnCave-organization` le 2.12.2026 (D-047) : app Claude installée, Vercel relié.
 - [x] **Relecture Claude sur GitHub réveillée** (D-039) : secret `CLAUDE_CODE_OAUTH_TOKEN` ajouté par Sam le 2.12.2026.
 - [ ] **Brevo, quand tu veux tester les e-mails** : ouvrir un compte gratuit, puis me donner le feu vert ; je pose les réglages en mode test (envois vers tes adresses seulement). Le passage aux vrais visiteurs reste ta décision. Détail dans `docs/infrastructure.md`.
+- [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant de choisir la cave pilote, puis écrire « j'ai fini le test » dans le fil.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
 ## À trancher par Sam
@@ -88,6 +89,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 04.12.2026 — Parcours de test de Sam
+- Demande de Sam : « avant de choisir des caves pilotes je veux tout tester ». Parcours pas à pas au téléphone, 9 parties et 42 étapes, avec un bouton « Ça marche / Écart / Bloqué » et une note par étape : [Parcours de test EnCave](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD). Ses réponses se lisent avec l'outil `ArtifactData` (collection `retours`, un document par étape, `avis` pour l'avis général).
+- Démo nettoyée : bouton « Remettre la démo à zéro » dans Mon compte, propriétaire de la cave fictive seulement (PR #73, D-081), utilisé en production.
+- Vérifié en production : 58 parcours Playwright sur 59 passent contre l'app en ligne (le 59e simule une IA en panne), photos, lecture d'un message par l'IA (6 s) et traduction à la main. Corrigé : l'assistant ne comprenait pas son propre exemple « Ajoute 6 personnes samedi 15h » (offre déduite du créneau quand une seule offre a cette heure). Pas vérifié : la dictée (pas de voix dans le conteneur), laissée à Sam.
 
 ### 03.12.2026 — IA de l'assistant en production
 - Vérifié en production après D-080 : la lecture d'un message marche (10 s). L'intention du vigneron tombait sur un refus 429 d'OpenRouter (Haiku 5.5 saturé chez le seul fournisseur sans conservation des données). L'appel réessaie désormais deux fois, dans son délai. Un test empêche le retour des schémas en tableau de types.
