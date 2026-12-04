@@ -531,3 +531,9 @@ maj: 2026-12-04
 **Pourquoi :** choix de Sam, qui veut tester ce skill en priorité. Le skill garde `disable-model-invocation` : les autres threads ne le chargent pas par accident, l'agent le lit comme un fichier. Écarté : retirer le flag (le skill s'appliquerait à tout écran, hors agent UX).
 **Décidé par :** Sam (le skill pour l'agent UX), agent (règles gardées au-dessus, flag conservé)
 **Statut :** active
+
+## D-086 · 04.12.2026 · Le back-office du bureau vise d'abord l'ordinateur
+**Décision :** l'agent `ux-ui` dessine le back-office du bureau de cave d'abord pour l'ordinateur (1280 px et plus : barre latérale, tableaux, plusieurs colonnes), puis vérifie qu'il reste utilisable à 390 px. Les écrans du vigneron (Aujourd'hui, agenda, inscrire, bloquer, assistant) et tout ce que voit le visiteur restent pensés d'abord pour le téléphone. Inscrit dans `.claude/agents/ux-ui.md` et `DESIGN.md`.
+**Pourquoi :** Sam, après l'essai back-office de l'écran des offres (PR #85) : « pour le backoffice on vise une cible desktop ». La secrétaire ou le bureau travaille à l'ordinateur. Le garde-fou 5 (le vigneron ne touche jamais un logiciel de bureau, D-037) reste : sa partie de l'application reste au pouce. Écarté : tout passer en ordinateur d'abord (contredirait le garde-fou 5).
+**Décidé par :** Sam (la cible), agent (partage entre écrans du bureau et du vigneron)
+**Statut :** active
