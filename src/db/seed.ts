@@ -369,7 +369,8 @@ async function viderDemo(tx: Transaction, id: string) {
   await tx.delete(modelesMessages).where(eq(modelesMessages.caveId, id));
   await tx.delete(tentativesEnLigne).where(eq(tentativesEnLigne.caveId, id));
   await tx.delete(membres).where(and(eq(membres.caveId, id), notInArray(membres.email, EQUIPE_DEMO.map((m) => m.email))));
-  // Les réglages reviennent à ceux du semis (les autres colonnes reprennent leur valeur par défaut).
+  // Les réglages reviennent à ceux du semis. Le compte Stripe de test reste relié (paiementCompte, paiementPret, paiementTwint) :
+  // il se relie depuis Stripe, pas depuis le semis.
   await tx
     .update(caves)
     .set({

@@ -441,7 +441,7 @@ describe("Seed de démonstration", () => {
     await avecCave(id, async (tx) => {
       await tx.insert(visiteurs).values({ caveId: id, nom: "TEST visiteur", email: "test@example.com", langue: "fr" });
       await tx.insert(membres).values({ caveId: id, email: "saison@example.com", nom: "Saison", role: "accueil" });
-      await tx.update(caves).set({ couleur: "#123456", lienAvisGoogle: "https://g.page/x" }).where(eq(caves.id, id));
+      await tx.update(caves).set({ couleur: "#123456", lienAvisGoogle: "https://g.page/x", paiementCompte: "acct_test_demo", paiementPret: true }).where(eq(caves.id, id));
     }, b);
 
     await remettreDemoAZero(id, b);
@@ -459,6 +459,8 @@ describe("Seed de démonstration", () => {
     expect(lu.membres.map((m) => m.email).sort()).toEqual(["claire@trois-murets.example", "lea@trois-murets.example", "pierre@trois-murets.example"]);
     expect(lu.reservations.length).toBe(avant.length);
     expect(lu.cave).toMatchObject({ couleur: "#8a1c2c", lienAvisGoogle: "", demonstration: true, slug: "trois-murets" });
+    // Le compte Stripe de test relié à la démo survit à la remise à zéro.
+    expect(lu.cave).toMatchObject({ paiementCompte: "acct_test_demo", paiementPret: true });
   });
 
   it("D-081 : une vraie cave ne se remet jamais à zéro", async () => {
