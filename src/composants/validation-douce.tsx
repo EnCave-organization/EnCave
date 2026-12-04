@@ -45,6 +45,8 @@ function langueDe(el: Element): Langue {
 function message(c: Champ): string {
   const T = TEXTES[langueDe(c)];
   const v = c.validity;
+  // Un message posé par l'écran (setCustomValidity) est déjà écrit pour la cave.
+  if (v.customError) return c.validationMessage;
   if (v.valueMissing) return T.manque;
   if (v.typeMismatch) return c.type === "email" ? T.email : c.type === "url" ? T.url : T.format;
   if (v.rangeUnderflow && "min" in c) return T.min(c.min);

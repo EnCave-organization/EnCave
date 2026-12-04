@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { creerOffreEnEtapes } from "./aide-offre";
 
 // Parcours E2 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -12,12 +13,14 @@ async function sansDefilementHorizontal(page: Page) {
 
 const feuilleAbsente = (page: Page) => page.getByRole("dialog", { name: "Fermer ces jours" });
 
+/** Une offre publiée sans créneau : brouillon en étapes, puis « Publier » depuis sa fiche (qui n'exige pas de créneau). */
 async function nouvelleOffrePubliee(page: Page, titre: string) {
-  await page.goto(`${CAVE}/offres/nouvelle`);
-  await page.getByLabel("Titre", { exact: true }).fill(titre);
-  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
+  const id = await creerOffreEnEtapes(page, CAVE, { titre, publier: false });
+  await page.goto(`${CAVE}/offres/${id}`);
   await page.getByRole("button", { name: "Publier", exact: true }).click();
   await page.getByRole("button", { name: "Publier sans ces langues" }).click();
+  await page.waitForURL(/\/offres\?/);
+  await page.goto(`${CAVE}/offres/${id}`);
   await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
 }
 
@@ -159,23 +162,13 @@ test("mois : agrandir un jour, puis glisser sur trois jours pour les fermer", as
 test("semaine : glisser un événement vers le jour suivant le déplace", async ({ page }) => {
   // Une date d'événement à venir, posée pour ce test.
   const titre = `Glisser e2e ${Date.now()}`;
-  await page.goto(`${CAVE}/offres/nouvelle`);
-  await page.getByLabel("Titre", { exact: true }).fill(titre);
-  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
-  await page.getByRole("button", { name: "Publier", exact: true }).click();
-  await page.getByRole("button", { name: "Publier sans ces langues" }).click();
-  await page.getByRole("link", { name: "Disponibilités" }).click();
-  await page.getByRole("button", { name: "Dates précises" }).click();
-  // Un mercredi dans environ trois mois, loin des fermetures de démonstration.
+  // Un mercredi dans environ trois mois, loin des fermetures de démonstration ; la date est posée dès la création (D-088).
   const x = new Date(Date.now() + 90 * 86_400_000);
   while (x.getDay() !== 3) x.setDate(x.getDate() + 1);
   const mercredi = x.toISOString().slice(0, 10);
   const jeudi = new Date(x.getTime() + 86_400_000).toISOString().slice(0, 10);
-  const ajout = page.getByRole("form", { name: "Ajouter une date" });
-  await ajout.getByLabel("Date").fill(mercredi);
-  await ajout.getByLabel("Heure").fill("18:00");
-  await ajout.getByRole("button", { name: "Ajouter la date" }).click();
-  await expect(page.getByText(/est maintenant réservable/)).toBeVisible();
+  await creerOffreEnEtapes(page, CAVE, { titre, dates: [{ date: mercredi, heure: "18:00" }] });
+  await expect(page.getByText("Offre publiée : les visiteurs peuvent la réserver.")).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 900 });
   // On arrive d'une semaine plus tôt, avec la flèche : le retour doit suivre la semaine affichée.

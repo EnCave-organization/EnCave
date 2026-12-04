@@ -157,7 +157,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                       </div>
                     </fieldset>
                     <div className="optadd">
-                      <input className="ec-input" type="time" name="heure" required aria-label="Heure" style={{ maxWidth: 130 }} />
+                      <input className="ec-input cr-champ-heure" type="time" name="heure" required aria-label="Heure" />
                       <button type="submit" className="ec-btn">
                         <Icone icone={Plus} />
                         Ajouter cette heure
@@ -199,7 +199,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                     {cache}
                     {avantChamp}
                     <input className="ec-input" type="date" name="date" min={aujourdhui} required aria-label="Date" />
-                    <input className="ec-input" type="time" name="heure" required aria-label="Heure" style={{ maxWidth: 130 }} />
+                    <input className="ec-input cr-champ-heure" type="time" name="heure" required aria-label="Heure" />
                     <button type="submit" className="ec-btn">
                       <Icone icone={Plus} />
                       Ajouter la date
