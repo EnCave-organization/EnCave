@@ -13,6 +13,9 @@ export const LIBELLES_ROLE: Record<Role, string> = {
   accueil: "Accueil",
 };
 
+/** Le rôle proposé à l'ajout d'une personne : le moins large, la cave l'élargit si besoin. */
+export const ROLE_PAR_DEFAUT: Role = "accueil";
+
 export const DESCRIPTIONS_ROLE: Record<Role, string> = {
   proprietaire: "Règle tout, y compris l'équipe et le module du site.",
   bureau: "Gère les offres, les réservations et les messages.",

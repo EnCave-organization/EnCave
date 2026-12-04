@@ -151,7 +151,7 @@ function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titr
             <Icone icone={Send} />
             {etranger ? "Traduire et relire" : "Envoyer la réponse"}
           </button>
-          <AttenteEnvoi />
+          <AttenteEnvoi texte={etranger ? "L'assistant traduit ta réponse…" : undefined} />
         </div>
       </form>
     </section>
@@ -372,7 +372,7 @@ function Coller({ slug }: { slug: string }) {
           <button type="submit" className="ec-btn ec-btn--primary">
             Lire le message
           </button>
-          <AttenteEnvoi />
+          <AttenteEnvoi texte="L'assistant lit le message…" />
         </div>
         <span className="ec-help">L&apos;assistant le lit comme s&apos;il venait d&apos;arriver. Bientôt, les messages arriveront seuls, dès que la boîte de la cave sera reliée.</span>
       </form>

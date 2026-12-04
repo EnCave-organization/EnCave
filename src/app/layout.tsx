@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter } from "next/font/google";
+import { Archivo, Geist } from "next/font/google";
 import "./globals.css";
+import { ValidationDouce } from "@/composants/validation-douce";
 
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -8,8 +9,9 @@ const archivo = Archivo({
   axes: ["wdth"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+// Refonte du back-office (4.12.2026) : Geist remplace Inter pour le texte (skill high-end-visual-design, police libre).
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
@@ -25,8 +27,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${archivo.variable} ${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="fr" className={`${archivo.variable} ${geist.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <ValidationDouce />
+      </body>
     </html>
   );
 }

@@ -13,11 +13,13 @@
 @import "../styles/demandes.css";
 @import "../styles/jour.css";
 @import "../styles/paiement.css";
+/* Refonte du back-office (4.12.2026) : la finition du skill high-end-visual-design, en dernier. */
+@import "../styles/finition.css";
 
 /* Les polices viennent de next/font (layout.tsx). */
 :root {
   --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
-  --font-ui: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @theme inline {
@@ -55,6 +57,6 @@
   --color-ai-ink: var(--ai-ink);
   --color-scrim: var(--scrim);
   --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
-  --font-ui: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 

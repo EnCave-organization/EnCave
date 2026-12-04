@@ -1,0 +1,308 @@
+/*
+ * Refonte du back-office (4.12.2026, demande de Sam) : la finition du skill high-end-visual-design
+ * (D-084 à D-086) posée sur tout le back-office. Spécification : docs/maquettes/refonte-backoffice/spec.md.
+ * Crème et cornalin, Geist pour le texte, Archivo pour les titres, double bord, boutons pilule avec icône
+ * en bulle, courbe de ressort, ombres teintées. Dense : pas d'entrée au défilement, pas de grain.
+ * Ce fichier vient en dernier : il redéfinit les tokens et habille les composants sans changer leurs classes.
+ * Quand Sam valide, ces tokens remontent dans docs/design-system/project/tokens.json (D-085).
+ */
+
+/* ---------- 1. Tokens ---------- */
+:root{
+  /* surfaces */
+  --canvas:light-dark(#fbf7f1,#14100e);
+  --surface:light-dark(#fffdf9,#26201c);
+  --surface-side:light-dark(#f1eae0,#1d1815);
+  --surface-hover:light-dark(#f6f0e7,#2d2621);
+  --surface-muted:light-dark(#f1ebe2,#312a25);
+  --surface-glass:light-dark(rgba(251,247,241,.92),rgba(29,24,21,.92));
+  --ring:light-dark(rgba(60,35,20,.12),rgba(255,240,225,.10));
+  --core-hi:light-dark(rgba(255,255,255,.95),rgba(255,240,225,.07));
+  /* encre et filets */
+  --ink:light-dark(#1f1a17,#f4ede5);
+  --ink-2:light-dark(#554b43,#c0b5aa);
+  --ink-3:light-dark(#695e55,#a3978b);
+  --line:light-dark(#e6ddd0,#352e29);
+  --line-strong:light-dark(#d9cfc2,#4a403a);
+  --line-control:light-dark(#8d8176,#8a7e72);
+  /* marque */
+  --brand:light-dark(#8a1c2c,#b02a40);
+  --brand-press:light-dark(#6f1423,#c93a51);
+  --brand-text:light-dark(#8a1c2c,#f3a6b1);
+  --brand-tint:light-dark(#f7e6e8,#3a1a20);
+  --brand-line:light-dark(#e7c3c9,#5a2a31);
+  --brand-bubble:light-dark(#9f4552,#be5062);
+  /* états */
+  --attention-tint:light-dark(#fbf1d6,#2f2713);
+  --attention-line:light-dark(#e7d193,#5c4c1f);
+  --attention-ink:light-dark(#5c4300,#f2d98f);
+  --warn-tint:light-dark(#fbe3d6,#40231a);
+  --warn-ink:light-dark(#7a2a12,#f5b89c);
+  --danger-bubble:light-dark(#c4473f,#d4584f);
+  --toast-bg:light-dark(#1f1a17,#f4ede5);
+  --toast-ink:light-dark(#fbf7f1,#14100e);
+  --scrim:light-dark(rgba(31,26,23,.36),rgba(0,0,0,.6));
+  --veil:light-dark(rgba(255,253,249,.8),rgba(38,32,28,.8));
+
+  /* ombres : douces, diffuses, teintées (jamais noires en clair) */
+  --shadow-tint:light-dark(rgba(70,35,20,.22),rgba(0,0,0,.6));
+  --shadow-tint-strong:light-dark(rgba(70,35,20,.32),rgba(0,0,0,.78));
+  --shadow-tint-brand:light-dark(rgba(138,28,44,.45),rgba(176,42,64,.5));
+  --shadow-raised:0 1px 2px var(--shadow-tint);
+  --shadow-card:0 14px 22px -16px var(--shadow-tint);
+  --shadow-lift:0 18px 28px -16px var(--shadow-tint-strong);
+  --shadow-overlay:0 24px 48px -18px var(--shadow-tint-strong),0 2px 6px -2px var(--shadow-tint);
+  --shadow-button:0 10px 18px -10px var(--shadow-tint-brand);
+
+  /* formes : double bord (coque + noyau, courbes concentriques) */
+  --radius-sm:10px;
+  --radius-md:14px;
+  --radius-lg:18px;
+  --radius-xl:22px;
+  --pad-shell:4px;
+  --radius-shell:var(--radius-xl);
+  --radius-core:calc(var(--radius-shell) - var(--pad-shell));
+  --hair:1px;
+  /* le noyau d'une carte, et sa coque dessinée par des ombres pleines (aucun élément de plus) */
+  --double-bord:0 0 0 var(--pad-shell) var(--surface-side),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--ring),var(--shadow-card);
+
+  /* tailles : 44 px au doigt ; à la souris sur ordinateur, les petits contrôles restent denses (36 px) */
+  --control-md:44px;
+  --control-sm:36px;
+  --touch-min:44px;
+  --bubble:calc(var(--control-md) - var(--space-2));
+  --bubble-sm:calc(var(--control-sm) - var(--space-2));
+  --sidebar:248px;
+  --content-max:1200px;
+  --list-w:400px;
+  --form-max:720px;
+  --nav-h:60px;
+  --nav-gap:12px;
+  --space-5:20px;
+  --stretch-display:112%;
+
+  /* texte */
+  --fs-xs:12px;
+  --fs-sm:13px;
+  --fs-md:14px;
+  --fs-lg:16px;
+
+  /* mouvement : un seul ressort, on n'anime que transform et opacity */
+  --ease-spring:cubic-bezier(.32,.72,0,1);
+  --dur-touch:180ms;
+  --dur-pop:220ms;
+  --dur-move:450ms;
+  --press:.97;
+  --nudge-x:2px;
+  --nudge-y:-1px;
+  --lift:-2px;
+  --z-sticky:5;
+  --z-nav:10;
+}
+@media (max-width:899px),(pointer:coarse){:root{--control-sm:44px}}
+
+/* ---------- 2. Fond, typographie ---------- */
+body,.frame{background:var(--canvas)}
+body{font-size:var(--fs-md)}
+.title-page,.title-panel,.sh-head .title-panel{font-stretch:var(--stretch-display)}
+.ec-icon{stroke-width:1.5}
+
+/* ---------- 3. Coquille : barre latérale flottante (ordinateur), îlot de verre (téléphone) ---------- */
+.app{grid-template-columns:calc(var(--sidebar) + var(--space-3)) minmax(0,1fr)}
+.side.ec-sidenav{width:auto;margin:var(--space-3) 0 var(--space-3) var(--space-3);padding:var(--space-4) var(--space-2);border:0;border-radius:var(--radius-shell);
+  background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-card)}
+.ec-sidenav a{min-height:40px;padding:0 var(--space-3);border-radius:var(--radius-pill);
+  transition:background var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.ec-sidenav a:active{transform:scale(var(--press))}
+.ec-sidenav a[aria-current]{background:var(--surface);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-card)}
+.side .cave{border-radius:var(--radius-pill);padding:6px var(--space-3) 6px 6px}
+.side .cave .logo{width:36px;height:36px;border-radius:50%}
+.side .low{border-top-color:var(--ring)}
+.logo{border-radius:50%}
+.mark{padding:2px var(--space-3) var(--space-4)}
+.main{padding-left:var(--space-8);padding-right:max(var(--space-8),env(safe-area-inset-right,0px))}
+
+/* ---------- 4. En-tête de page ---------- */
+.backlink{min-height:36px;padding:0 var(--space-3) 0 var(--space-2);border-radius:var(--radius-pill);background:var(--surface-side);
+  box-shadow:0 0 0 var(--hair) var(--ring);transition:transform var(--dur-touch) var(--ease-spring),background var(--dur-touch) var(--ease-spring)}
+.backlink:hover{background:var(--surface-muted)}
+.backlink:active{transform:scale(var(--press))}
+
+/* ---------- 5. Boutons : pilules ; l'icône part à droite, dans sa bulle ---------- */
+.ec-btn{border:0;border-radius:var(--radius-pill);box-shadow:inset 0 0 0 var(--hair) var(--line-strong);background:var(--surface);font:600 var(--fs-sm)/1.2 var(--font-ui);
+  padding:0 var(--space-4);gap:var(--space-2);
+  transition:transform var(--dur-touch) var(--ease-spring),background var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring)}
+.ec-btn:hover{background:var(--surface-hover);box-shadow:inset 0 0 0 var(--hair) var(--ink-3)}
+.ec-btn:active{transform:scale(var(--press))}
+.ec-btn:not(.ec-btn--icon) > .ec-icon{order:2;box-sizing:content-box;width:16px;height:16px;padding:calc((var(--bubble) - 16px) / 2);margin-right:calc(var(--space-4) * -1 + var(--space-1));
+  border-radius:50%;background:var(--surface-muted);transition:transform var(--dur-move) var(--ease-spring)}
+@media (hover:hover){.ec-btn:not(.ec-btn--icon):hover > .ec-icon{transform:translate(var(--nudge-x),var(--nudge-y)) scale(1.05)}}
+.ec-btn--primary{background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-button)}
+.ec-btn--primary:hover{background:var(--brand-press);box-shadow:var(--shadow-button)}
+.ec-btn--primary > .ec-icon{background:var(--brand-bubble)!important}
+.ec-btn--danger{background:var(--danger);color:var(--on-danger);box-shadow:none}
+.ec-btn--danger:hover{background:var(--danger);box-shadow:none;filter:brightness(.94)}
+.ec-btn--danger > .ec-icon{background:var(--danger-bubble)!important}
+.ec-btn--quiet{background:none;box-shadow:none}
+.ec-btn--quiet:hover{background:var(--surface-muted);box-shadow:none}
+.ec-btn--quiet > .ec-icon{background:none!important;padding:0!important;margin-right:0!important}
+.ec-btn--sm{min-height:var(--control-sm);padding:0 var(--space-3);border-radius:var(--radius-pill)}
+.ec-btn--sm:not(.ec-btn--icon) > .ec-icon{width:14px;height:14px;padding:calc((var(--bubble-sm) - 14px) / 2);margin-right:calc(var(--space-3) * -1 + var(--space-1))}
+.ec-btn--icon{width:var(--control-md);min-height:var(--control-md);border-radius:50%;box-shadow:none}
+.ec-btn--icon:hover{box-shadow:none}
+.ec-btn:disabled,.ec-btn[aria-disabled=true]{box-shadow:none;background:var(--surface-muted)}
+.ec-btn:disabled > .ec-icon{background:none}
+.lnk{text-decoration-thickness:1px;text-underline-offset:4px}
+
+/* ---------- 6. Cartes à double bord (coque crème, filet, noyau clair) ---------- */
+.ec-card{border:0;border-radius:var(--radius-core);background:var(--surface);box-shadow:var(--double-bord),inset 0 var(--hair) 0 var(--core-hi);margin:var(--pad-shell)}
+.ec-card--attention{background:var(--attention-tint);box-shadow:0 0 0 var(--pad-shell) var(--attention-tint),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--attention-line),var(--shadow-card)}
+.ec-card .ec-card{box-shadow:inset 0 0 0 var(--hair) var(--line);margin:0;background:var(--surface-side)}
+.ec-card-title{font:700 var(--fs-lg)/1.25 var(--font-display);font-stretch:104%;letter-spacing:-.01em}
+.banner{border:0;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+.banner--attention{box-shadow:inset 0 0 0 var(--hair) var(--attention-line)}
+.empty{border:0;background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+
+/* Listes : un plateau à double bord autour des lignes à filet (pas une carte par ligne sur ordinateur). */
+.ec-list{border-top:0;border-radius:var(--radius-core);background:var(--surface);box-shadow:var(--double-bord);margin:var(--pad-shell);overflow:clip}
+.ec-list .ec-row:last-child{border-bottom:0}
+.ec-card .ec-list,.ov-sheet .ec-list{background:none;box-shadow:none;margin:0;border-radius:0}
+.ec-row{transition:background var(--dur-touch) var(--ease-spring)}
+.ec-list--attention{border:0;background:var(--attention-tint);box-shadow:0 0 0 var(--pad-shell) var(--attention-tint),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--attention-line),var(--shadow-card);overflow:visible}
+.ec-thumb{border-radius:var(--radius-md)}
+.ec-thumb--empty{border:0;background:var(--surface-muted)}
+
+/* ---------- 7. Champs ---------- */
+.ec-label{font-weight:600;color:var(--ink-2)}
+.ec-input{border:0;border-radius:var(--radius-md);min-height:var(--control-md);padding:10px var(--space-4);background:var(--surface);
+  box-shadow:inset 0 0 0 var(--hair) var(--line-control);transition:box-shadow var(--dur-touch) var(--ease-spring)}
+.ec-input:hover{box-shadow:inset 0 0 0 var(--hair) var(--ink-3)}
+.ec-input:focus{box-shadow:inset 0 0 0 2px var(--brand-text),0 0 0 4px var(--brand-tint)}
+.ec-field.is-error .ec-input,.ec-input[aria-invalid=true]{border:0;box-shadow:inset 0 0 0 2px var(--danger-text)}
+.ec-search .ec-icon{top:13px;left:14px}
+.ec-search .ec-input{padding-left:42px;border-radius:var(--radius-pill)}
+
+/* Select : même forme qu'un champ, chevron dans une bulle ; liste habillée là où le navigateur le permet (retour de Sam, 4.12.2026). */
+select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-color:var(--surface);
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%),radial-gradient(circle,var(--surface-muted) 13px,transparent 14px);
+  background-position:calc(100% - 25px) 50%,calc(100% - 20px) 50%,calc(100% - 22px) 50%;background-size:5px 5px,5px 5px,28px 28px;background-repeat:no-repeat;
+  border-radius:var(--radius-pill);font-weight:500}
+@supports (appearance:base-select){
+  select.ec-input{appearance:base-select;background-image:none;display:flex;align-items:center}
+  select.ec-input::picker-icon{content:"";width:28px;height:28px;border-radius:50%;margin-right:-36px;
+    background:var(--surface-muted) linear-gradient(45deg,transparent 50%,var(--ink-2) 50%) 10px 13px/5px 5px no-repeat,
+    var(--surface-muted) linear-gradient(135deg,var(--ink-2) 50%,transparent 50%) 15px 13px/5px 5px no-repeat;
+    transition:rotate var(--dur-pop) var(--ease-spring)}
+  select.ec-input:open::picker-icon{rotate:180deg}
+  select.ec-input::picker(select){appearance:base-select;border:0;margin-top:6px;padding:var(--space-2);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);
+    box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-overlay);opacity:0;transform:scale(.96) translateY(-4px);transform-origin:top;
+    transition:opacity var(--dur-pop) var(--ease-spring),transform var(--dur-pop) var(--ease-spring),overlay var(--dur-pop) allow-discrete,display var(--dur-pop) allow-discrete}
+  select.ec-input:open::picker(select){opacity:1;transform:none}
+  @starting-style{select.ec-input:open::picker(select){opacity:0;transform:scale(.96) translateY(-4px)}}
+  select.ec-input option{min-height:40px;padding:0 var(--space-3);border-radius:var(--radius-sm);font:500 var(--fs-md)/1.2 var(--font-ui);display:flex;align-items:center;gap:var(--space-2)}
+  select.ec-input option:hover,select.ec-input option:focus-visible{background:var(--surface-hover);outline:0}
+  select.ec-input option:checked{background:var(--brand-tint);color:var(--brand-text);font-weight:600}
+  select.ec-input option::checkmark{order:2;margin-left:auto;color:var(--brand-text)}
+}
+
+/* Messages d'erreur de champ : plus aucune bulle du navigateur (retour de Sam, 4.12.2026). */
+.ec-erreur-champ{display:flex;gap:6px;align-items:flex-start;color:var(--danger-text);font:500 var(--fs-sm)/1.35 var(--font-ui);animation:fin-erreur var(--dur-pop) var(--ease-spring)}
+.ec-erreur-champ::before{content:"!";flex:none;display:grid;place-items:center;width:16px;height:16px;margin-top:1px;border-radius:50%;background:var(--danger-text);color:var(--surface);font:700 11px/1 var(--font-ui)}
+@keyframes fin-erreur{from{opacity:0;transform:translateY(-4px)}}
+
+/* ---------- 8. Contrôle segmenté, puces, cartes de choix ---------- */
+.ec-seg{border-radius:var(--radius-pill);padding:var(--space-1);gap:2px}
+.ec-seg button,.ec-seg label,.ec-seg a{min-height:var(--control-sm);border-radius:var(--radius-pill);padding:0 var(--space-4);
+  transition:background var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring)}
+.ec-seg button[aria-checked=true],.ec-seg button[aria-selected=true],.ec-seg label:has(input:checked),.ec-seg a[aria-current]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-raised)}
+.ec-chip{border:0;box-shadow:inset 0 0 0 var(--hair) var(--line-strong);transition:background var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.ec-chip:active{transform:scale(var(--press))}
+.ec-chip[aria-pressed=true],a.ec-chip[aria-current=page],.chips label.ec-chip:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--brand-text);background:var(--brand-tint);color:var(--brand-text)}
+/* Plusieurs choix possibles : la puce cochée porte une coche (le segmenté, lui, dit « un seul »). */
+.chips label.ec-chip:has(input[type=checkbox]:checked)::before{content:"";width:10px;height:6px;margin:-3px 6px 0 -2px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;rotate:-45deg}
+
+/* Cartes de choix : un choix exclusif où chaque option s'explique (rôle). */
+.ec-choices-champ{border:0;padding:0;margin:0}
+.ec-choices{display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.ec-choice{position:relative;display:grid;gap:2px;align-content:start;min-height:64px;padding:var(--space-3) 40px var(--space-3) var(--space-4);border-radius:var(--radius-lg);
+  background:var(--surface);box-shadow:inset 0 0 0 var(--hair) var(--line-control);cursor:pointer;
+  transition:box-shadow var(--dur-touch) var(--ease-spring),background var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.ec-choice:hover{background:var(--surface-hover)}
+.ec-choice:active{transform:scale(var(--press))}
+.ec-choice b{font:700 var(--fs-md)/1.25 var(--font-display);font-stretch:104%}
+.ec-choice span{font-size:var(--fs-sm);line-height:1.35;color:var(--ink-2)}
+.ec-choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.ec-choice::after{content:"";position:absolute;top:var(--space-3);right:var(--space-3);width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line-control);transition:box-shadow var(--dur-touch) var(--ease-spring)}
+.ec-choice:has(input:checked){background:var(--brand-tint);box-shadow:inset 0 0 0 2px var(--brand-text)}
+.ec-choice:has(input:checked)::after{box-shadow:inset 0 0 0 5px var(--brand-text);background:var(--surface)}
+.ec-choice:has(input:focus-visible){outline:2px solid var(--brand-text);outline-offset:3px}
+
+/* ---------- 9. Menu, feuille, toast ---------- */
+.ec-menu{border:0;border-radius:var(--radius-md);padding:var(--space-2);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-overlay);animation:fin-pop var(--dur-pop) var(--ease-spring)}
+.ec-menu a,.ec-menu button{min-height:var(--touch-min);border-radius:var(--radius-sm);align-items:center}
+.ec-menu .ec-icon{margin-top:0}
+.menu-flottant > summary[aria-expanded=true],.menu-flottant[open] > summary{background:var(--surface-muted)}
+.ov-sheet,.ec-sheet{border-radius:var(--radius-shell);background:var(--surface);box-shadow:var(--double-bord),var(--shadow-overlay)}
+.ov-scrim,.ec-scrim{background:var(--scrim)}
+.ec-toast{border-radius:var(--radius-pill);padding:6px 6px 6px 6px;gap:var(--space-3);background:var(--toast-bg);color:var(--toast-ink);box-shadow:var(--shadow-overlay)}
+.ec-toast::before{content:"✓";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ok-mark);color:var(--toast-bg);font:700 15px/1 var(--font-ui)}
+.ec-toast > span{padding-right:var(--space-3)}
+.ec-toast > span:last-child{padding-right:var(--space-4)}
+.ec-toast button,.ec-toast a{padding:0 var(--space-4);min-height:36px;border-radius:var(--radius-pill);background:rgba(255,255,255,.12);text-decoration:none}
+.toast.is-in{animation:fin-monte var(--dur-move) var(--ease-spring)}
+@keyframes fin-pop{from{opacity:0;transform:scale(.95)}}
+@keyframes fin-monte{from{opacity:0;transform:translateY(16px) scale(.98)}}
+
+/* ---------- 10. Pastilles, étiquettes, jauges ---------- */
+.ec-pill{border:0;min-height:24px;padding:0 var(--space-2) 0 7px}
+.ec-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.ec-pill--attention{box-shadow:inset 0 0 0 var(--hair) var(--attention-line)}
+.ec-pill--draft{background:none;box-shadow:inset 0 0 0 var(--hair) var(--line-control)}
+.ec-tag{border-radius:var(--radius-pill);padding:0 7px;letter-spacing:.04em}
+.ec-meter{border-radius:var(--radius-pill)}
+.ec-meter>span{border-radius:var(--radius-pill)}
+.ec-count{border:0;box-shadow:inset 0 0 0 var(--hair) var(--attention-line)}
+
+/* ---------- 11. Loader en filigrane : une action qui n'est pas une navigation (retour de Sam, 4.12.2026) ---------- */
+.ec-voile{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:var(--space-3);background:var(--veil);
+  animation:fin-voile var(--dur-pop) var(--ease-spring) 150ms both;cursor:progress}
+.ec-voile .ec-loader{opacity:.92}
+.ec-voile .ec-loader span{color:var(--ink-2);font-weight:600}
+@keyframes fin-voile{from{opacity:0}}
+/* La page derrière : inactive tant que l'IA travaille. */
+
+/* Barre d'enregistrement : un îlot qui flotte au bas du formulaire. */
+.savebar{border-top:0;border-radius:var(--radius-pill);background:var(--surface-glass);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-overlay);
+  margin:var(--space-6) 0 0;padding:var(--space-2) var(--space-2) var(--space-2) var(--space-5);bottom:var(--space-3)}
+
+/* ---------- 12. Téléphone ---------- */
+@container app (max-width:899px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .main{padding:var(--space-3) var(--space-4) calc(var(--nav-h) + var(--nav-gap) * 2 + var(--space-6))}
+  /* L'îlot de navigation : détaché du bas, en verre (seul flou permis : il est fixe). */
+  .tabs.ec-tabbar{position:absolute;left:var(--space-3);right:var(--space-3);bottom:calc(var(--nav-gap) + env(safe-area-inset-bottom,0px));z-index:var(--z-nav);
+    height:var(--nav-h);padding:var(--space-1);gap:var(--space-1);border:0;border-radius:var(--radius-pill);background:var(--surface-glass);
+    -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-overlay)}
+  .ec-tabbar a{border-radius:var(--radius-pill);transition:background var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+  .ec-tabbar a:active{transform:scale(var(--press))}
+  .ec-tabbar a[aria-current]{background:var(--brand);color:var(--on-brand)}
+  .ec-tabbar .ec-icon{width:21px;height:21px}
+  .toast{bottom:calc(var(--nav-h) + var(--nav-gap) * 2 + env(safe-area-inset-bottom,0px))}
+  .savebar{bottom:calc(var(--nav-h) + var(--nav-gap) * 2);margin:var(--space-6) 0 0;padding:var(--space-2)}
+  /* Sur téléphone, les lignes d'une liste deviennent des cartes à double bord : c'est ce que touche le pouce. */
+  .ec-list.cards{background:none;box-shadow:none;margin:0;gap:calc(var(--space-2) + var(--pad-shell) * 2);overflow:visible}
+  .ec-list.cards > .ec-row{border:0;border-radius:var(--radius-core);background:var(--surface);box-shadow:var(--double-bord);margin:var(--pad-shell)}
+  .ec-list--attention.cards > .ec-row{background:var(--attention-tint);box-shadow:0 0 0 var(--pad-shell) var(--attention-tint),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--attention-line),var(--shadow-card)}
+  .ov-sheet{border-radius:var(--radius-shell) var(--radius-shell) 0 0;box-shadow:var(--shadow-overlay)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  :root{--dur-touch:1ms;--dur-pop:1ms;--dur-move:1ms}
+  .ec-btn:hover > .ec-icon{transform:none!important}
+}
+
+/* Respiration sous l'en-tête de page, et formulaires en ligne compacts (Équipe). */
+.head + .stack,.head + .banner,.banner + .stack,.head + form,.head + .ec-card{margin-top:var(--space-6)}
+.equipe-role{margin-top:var(--space-2)}
+.equipe-role select.ec-input{min-height:var(--control-sm);height:var(--control-sm);width:auto;padding-left:var(--space-3);font-size:var(--fs-sm)}
+.equipe-role .ec-btn{min-height:var(--control-sm);padding:0 var(--space-3);font-size:var(--fs-sm)}
