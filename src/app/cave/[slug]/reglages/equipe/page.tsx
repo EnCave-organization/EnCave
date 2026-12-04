@@ -3,7 +3,7 @@ import { Copier } from "@/composants/copier";
 import { adresseApp } from "@/db/notifications";
 import { Toast } from "@/composants/toast";
 import { listerMembres } from "@/db/connexion";
-import { DESCRIPTIONS_ROLE, LIBELLES_ROLE, ROLES } from "@/domaine/connexion/regles";
+import { DESCRIPTIONS_ROLE, LIBELLES_ROLE, ROLE_PAR_DEFAUT, ROLES } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
 import { ajouterMembreAction, changerRoleAction, retirerMembreAction } from "./actions";
@@ -105,16 +105,19 @@ export default async function PageEquipe({ params, searchParams }: PageProps<"/c
                 <span className="ec-label">Adresse e-mail</span>
                 <input className="ec-input" type="email" name="email" required autoComplete="off" />
               </label>
-              <fieldset className="ec-field">
+              {/* Retour de Sam (4.12.2026) : les boutons radio n'étaient pas clairs. Une carte par rôle,
+                  qui dit ce qu'il permet ; « Accueil », le moins large, est choisi d'avance. */}
+              <fieldset className="ec-field ec-choices-champ">
                 <legend className="ec-label">Rôle</legend>
-                {ROLES.map((r) => (
-                  <label key={r} className="radio-ligne">
-                    <input type="radio" name="role" value={r} required />
-                    <span>
-                      <b>{LIBELLES_ROLE[r]}</b> · {DESCRIPTIONS_ROLE[r]}
-                    </span>
-                  </label>
-                ))}
+                <div className="ec-choices">
+                  {ROLES.map((r) => (
+                    <label key={r} className="ec-choice">
+                      <input type="radio" name="role" value={r} defaultChecked={r === ROLE_PAR_DEFAUT} />
+                      <b>{LIBELLES_ROLE[r]}</b>
+                      <span>{DESCRIPTIONS_ROLE[r]}</span>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
               <button type="submit" className="ec-btn ec-btn--primary">
                 Ajouter

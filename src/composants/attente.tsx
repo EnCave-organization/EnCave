@@ -1,12 +1,12 @@
 "use client";
 /**
- * L'attente d'un nouvel écran (D-055, D-056) : le loader suit le lien ou le formulaire
- * que l'on vient de toucher, jamais un fichier `loading.tsx`. Il n'apparaît qu'après
- * 300 ms (CSS `.attente-page`) : en dessous, rien ne s'affiche.
+ * L'attente d'un nouvel écran (D-055, D-056) : le loader suit le lien que l'on vient de toucher,
+ * jamais un fichier `loading.tsx`. Il n'apparaît qu'après 300 ms (CSS `.attente-page`).
+ * Un formulaire envoyé montre le loader en filigrane (`AttenteEnvoi`).
  */
 import Link, { useLinkStatus } from "next/link";
 import { createPortal, useFormStatus } from "react-dom";
-import type { ComponentProps } from "react";
+import { useEffect, type ComponentProps } from "react";
 import { Loader } from "./loader";
 
 /**
@@ -37,8 +37,32 @@ export function Lien({ children, ...props }: ComponentProps<typeof Link>) {
   );
 }
 
-/** À placer dans un formulaire dont l'action change d'écran (dupliquer, archiver…). */
-export function AttenteEnvoi() {
+/**
+ * Le loader en filigrane : une action qui n'est pas une navigation (enregistrer, lire un message par l'IA,
+ * traduire). Retour de Sam (4.12.2026) : la page reste visible derrière un voile, inactive, avec le nom
+ * EnCave qui s'écrit au centre. Le voile prend les clics tout de suite ; il ne se voit qu'après un instant
+ * (`.ec-voile`), pour ne pas clignoter sur une action rapide.
+ */
+function Voile({ texte }: { texte?: string }) {
+  useEffect(() => {
+    const app = document.querySelector<HTMLElement>(".app");
+    app?.setAttribute("inert", "");
+    app?.setAttribute("aria-busy", "true");
+    return () => {
+      app?.removeAttribute("inert");
+      app?.removeAttribute("aria-busy");
+    };
+  }, []);
+  return createPortal(
+    <span className="ec-voile">
+      <Loader taille="lg" texte={texte} />
+    </span>,
+    document.body,
+  );
+}
+
+/** À placer dans un formulaire : pendant l'envoi, le loader en filigrane ; `texte` dit ce que fait l'IA. */
+export function AttenteEnvoi({ texte }: { texte?: string }) {
   const { pending } = useFormStatus();
-  return pending ? <AttentePage /> : null;
+  return pending ? <Voile texte={texte} /> : null;
 }
