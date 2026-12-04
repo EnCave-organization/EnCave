@@ -503,7 +503,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .was{margin-top:calc(var(--s-3) * -1);min-height:20px;font-size:var(--fs-xs);color:var(--ink3)}
 /* états de départ de l'animation : seulement quand .js-anim est posée (script du layout), jamais sans script ni en mouvement réduit */
 .vitrine.js-anim [data-split]{visibility:hidden}
-.vitrine.js-anim .rv,.vitrine.js-anim .hero .stg,.vitrine.js-anim .plan .fv,.vitrine.js-anim .plan .was{opacity:0}
+.vitrine.js-anim .rv,.vitrine.js-anim .hero .stg,.vitrine.js-anim .plan .fv .dg,.vitrine.js-anim .plan .was{opacity:0}
 /* sans animation : on montre un seul des deux prix */
 .vitrine:not(.js-anim) .plans[data-mode="normal"] .fv,.vitrine:not(.js-anim) .plans[data-mode="founder"] .nv{display:none}
 .vitrine:not(.js-anim) .plans[data-mode="normal"] .was{visibility:hidden}
