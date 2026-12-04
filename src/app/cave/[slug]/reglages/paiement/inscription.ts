@@ -1,6 +1,6 @@
 import { configPaiement } from "@/connecteurs/paiement/prestataire";
 import { creerCompte, lienInscription } from "@/connecteurs/paiement/stripe";
-import { garderCompte } from "@/db/compte-paiement";
+import { comptesAbandonnes, garderCompte } from "@/db/compte-paiement";
 import { adresseApp } from "@/db/notifications";
 import type { CaveConnectee } from "@/app/acces";
 
@@ -15,7 +15,7 @@ export async function adresseInscription(cave: CaveConnectee): Promise<{ url: st
   try {
     let compte = cave.paiementCompte;
     if (!compte) {
-      compte = await creerCompte({ id: cave.id, nom: cave.nom, email: cave.email });
+      compte = await creerCompte({ id: cave.id, nom: cave.nom, email: cave.email }, await comptesAbandonnes(cave.id));
       await garderCompte(cave.id, compte);
     }
     return { url: await lienInscription(compte, `${ici}?retour=1`, `${ici}/relier`) };

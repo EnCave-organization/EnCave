@@ -2,7 +2,7 @@
  * E8.6 — Le compte Stripe de la cave (D-083) : relié par le propriétaire, tenu à jour par les avis de Stripe.
  * Les appels à Stripe restent hors de ce fichier (et hors transaction) : il ne fait qu'écrire en base.
  */
-import { eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { caves, journal } from "./schema";
 import type { EtatCompte } from "@/connecteurs/paiement/stripe";
@@ -38,4 +38,31 @@ export async function caveDuCompte(compte: string, b?: Base): Promise<string | n
   if (!/^acct_[A-Za-z0-9]+$/.test(compte)) return null;
   const [c] = await sansCave((tx) => tx.select({ id: caves.id }).from(caves).where(eq(caves.paiementCompte, compte)), b);
   return c?.id ?? null;
+}
+
+/**
+ * Recommencer l'inscription avec un nouveau compte Stripe (mot de passe perdu, mauvaise adresse e-mail chez Stripe).
+ * Seulement tant que le compte n'accepte pas de paiements : un compte prêt ne se remplace pas d'un geste.
+ * L'ancien compte reste chez Stripe, noté au journal.
+ */
+export function oublierCompte(caveId: string, b?: Base): Promise<boolean> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [c] = await tx.select({ compte: caves.paiementCompte, pret: caves.paiementPret }).from(caves).where(eq(caves.id, caveId)).for("update");
+      if (!c?.compte || c.pret) return false;
+      await tx.update(caves).set({ paiementCompte: null, paiementPret: false, paiementTwint: false }).where(eq(caves.id, caveId));
+      await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: ACTION_ABANDON, details: { compte: c.compte } });
+      return true;
+    },
+    b,
+  );
+}
+
+const ACTION_ABANDON = "paiement_compte_abandonne";
+
+/** Combien de comptes la cave a déjà abandonnés : la création suivante prend une nouvelle clé d'idempotence. */
+export async function comptesAbandonnes(caveId: string, b?: Base): Promise<number> {
+  const [r] = await avecCave(caveId, (tx) => tx.select({ n: count() }).from(journal).where(and(eq(journal.caveId, caveId), eq(journal.action, ACTION_ABANDON))), b);
+  return r?.n ?? 0;
 }

@@ -6,7 +6,7 @@ import { lireCompte, type EtatCompte } from "@/connecteurs/paiement/stripe";
 import { noterEtatCompte } from "@/db/compte-paiement";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
-import { relierStripeAction } from "./actions";
+import { recommencerStripeAction, relierStripeAction } from "./actions";
 
 export const metadata = { title: "Paiement · Réglages · EnCave" };
 
@@ -90,6 +90,14 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
                   {relie ? "Terminer l'inscription chez Stripe" : "Relier mon compte Stripe"}
                 </button>
                 <AttenteEnvoi />
+              </form>
+            )}
+            {!etat.pret && relie && config.mode !== "simulation" && (
+              <form action={recommencerStripeAction.bind(null, slug)} style={{ marginTop: "var(--space-3)" }}>
+                <p className="muted">Bloqué chez Stripe (mot de passe oublié, mauvaise adresse e-mail) ? Recommence avec un nouveau compte : chez Stripe, mets ton adresse e-mail à toi.</p>
+                <button type="submit" className="ec-btn" style={{ marginTop: "var(--space-2)" }}>
+                  Recommencer avec un autre compte Stripe
+                </button>
               </form>
             )}
             {etat.pret && (

@@ -9,7 +9,7 @@ import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, SaisieReservationRefusee } from "./reservations";
 import { reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { confirmerPaiement, confirmerPaiementStripe, executerRemboursements, lirePaiementVisiteur, lireReleve, ouvrirPaiementStripe, rembourserManuellement, type PorteStripe } from "./paiements";
-import { garderCompte, noterEtatCompte, caveDuCompte } from "./compte-paiement";
+import { garderCompte, noterEtatCompte, caveDuCompte, oublierCompte, comptesAbandonnes } from "./compte-paiement";
 import type { SessionLue, DemandeSession } from "@/connecteurs/paiement/stripe";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { signerFormulaire } from "@/domaine/module/regles";
@@ -135,6 +135,20 @@ describe("E8.6 — le compte Stripe de la cave", () => {
     expect(await caveDuCompte(cave.compte, b)).toBe(cave.id);
     expect(await caveDuCompte("acct_inconnu", b)).toBeNull();
     expect(await caveDuCompte("' or 1=1 --", b)).toBeNull();
+  });
+
+  it("recommencer : seulement tant que le compte n'est pas prêt ; chaque abandon est compté pour une nouvelle création", async () => {
+    const cave = await nouvelleCave("stripe-recommencer");
+    expect(await oublierCompte(cave.id, b)).toBe(false);
+    await garderCompte(cave.id, "acct_bloque", b);
+    expect(await oublierCompte(cave.id, b)).toBe(true);
+    expect((await trouverCave("stripe-recommencer", b))!.paiementCompte).toBeNull();
+    expect(await comptesAbandonnes(cave.id, b)).toBe(1);
+    await garderCompte(cave.id, "acct_pret", b);
+    await noterEtatCompte(cave.id, { pret: true, twint: false, inscriptionFaite: true }, b);
+    expect(await oublierCompte(cave.id, b)).toBe(false);
+    expect((await trouverCave("stripe-recommencer", b))!.paiementCompte).toBe("acct_pret");
+    expect(await comptesAbandonnes(cave.id, b)).toBe(1);
   });
 
   it("une cave pas encore prête reste simulée en mode test", async () => {
