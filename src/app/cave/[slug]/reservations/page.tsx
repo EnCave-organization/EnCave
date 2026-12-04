@@ -7,6 +7,7 @@ import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { Toast } from "@/composants/toast";
+import { ficheDepuis } from "../retour";
 import { ToastRetour } from "../toast-retour";
 import { caveOu404 } from "../donnees";
 import { Montant, Statut } from "./ui";
@@ -18,12 +19,12 @@ const estFiltre = (v: unknown): v is Filtre => FILTRES.some(([f]) => f === v);
 /** Les listes qui regardent en arrière se lisent de la plus récente à la plus ancienne. */
 const DECROISSANT: readonly Filtre[] = ["passees", "annulees", "toutes"];
 
-function Ligne({ r, slug }: { r: LigneReservation; slug: string }) {
+function Ligne({ r, slug, de }: { r: LigneReservation; slug: string; de: string }) {
   return (
     <li className="ec-row tr tr--b" style={{ "--cols": "var(--bcols)" } as React.CSSProperties}>
       <div className="num c-strong b-time">{r.heure}</div>
       <div className="c-main">
-        <Lien className="cover ec-row-title" href={`/cave/${slug}/reservations/${r.id}`}>
+        <Lien className="cover ec-row-title" href={ficheDepuis(slug, r.id, de)}>
           {r.nom}
         </Lien>
         <div className="ec-row-sub">
@@ -151,7 +152,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
                 </h2>
                 <ul className="ec-list cards">
                   {duJour.map((r) => (
-                    <Ligne key={r.id} r={r} slug={slug} />
+                    <Ligne key={r.id} r={r} slug={slug} de={lien({})} />
                   ))}
                 </ul>
               </section>

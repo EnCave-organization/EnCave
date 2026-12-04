@@ -133,16 +133,19 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
                 </form>
               </>
             ) : fait ? (
-              <details className="g-plus" key={`${i.statut}-${i.noteApres}`}>
-                <summary className="ec-btn ec-btn--sm ec-btn--quiet">{i.noteApres ? "Modifier la note" : "Ajouter une note"}</summary>
-                <NoteApres action={noteDuJour.bind(null, slug, i.id, "jour")} note={i.noteApres} mentions={REGLES_SUIVI.mentionsNote} max={REGLES_SUIVI.noteMax} />
-                <form action={presenceDuJour.bind(null, slug, i.id, i.statut === "venue" ? "absente" : "venue")}>
+              <>
+                {/* Retour des testeurs : la correction d'un geste se voit sans ouvrir la note. */}
+                <form action={presenceDuJour.bind(null, slug, i.id, i.statut === "venue" ? "absente" : "venue")} className="g-corriger">
                   <button type="submit" className="lnk">
                     <AttenteEnvoi />
                     {i.statut === "venue" ? "Corriger : en fait absent" : "Corriger : en fait arrivé"}
                   </button>
                 </form>
-              </details>
+                <details className="g-plus" key={`${i.statut}-${i.noteApres}`}>
+                  <summary className="ec-btn ec-btn--sm ec-btn--quiet">{i.noteApres ? "Modifier la note" : "Ajouter une note"}</summary>
+                  <NoteApres action={noteDuJour.bind(null, slug, i.id, "jour")} note={i.noteApres} mentions={REGLES_SUIVI.mentionsNote} max={REGLES_SUIVI.noteMax} />
+                </details>
+              </>
             ) : (
               <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, i.id, `/cave/${slug}/aujourdhui`)}>
                 Ouvrir

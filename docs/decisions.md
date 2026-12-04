@@ -561,3 +561,9 @@ maj: 2026-12-04
 **Pourquoi :** retour de Sam 6.1 au parcours de test (« c'est la vitrine, il faut être beaucoup plus moderne ») et spec UX 3.22, téléphone d'abord. Écarté : des photos d'illustration génériques (rien de codé en dur : la vignette vient de l'offre, sinon un dessin neutre) et un carrousel d'offres (moins lisible au pouce qu'une liste).
 **Décidé par :** agent (Sam : le retour)
 **Statut :** active
+
+## D-091 · 04.12.2026 · Corrections après le passage des agents testeurs sur la refonte
+**Décision :** (1) « Annuler la réservation » ramène à l'écran de départ, comme confirmer et refuser (D-089), avec « Voir » pour rouvrir la fiche. (2) La liste des réservations passe son filtre et sa recherche dans l'adresse de retour : après une action, on retrouve « À traiter » et non la liste par défaut. (3) Un bouton ne se coupe plus : les pieds de formulaire s'empilent au téléphone, le bouton principal en premier. (4) Pendant la création d'une offre au téléphone, la barre d'onglets se retire : une seule barre en bas (Continuer, brouillon). (5) Sur Aujourd'hui, « Corriger : en fait absent / arrivé » se voit sans ouvrir la note. (6) Les statuts « Venue » et « Absente » deviennent « Visite faite » et « Absence » : le mot ne s'accorde plus avec la réservation, ce qui troublait pour un homme.
+**Pourquoi :** rapports des agents `secretaire-cave` et `vigneron-novice` sur l'app refaite (4.12.2026). Écarté pour ce lot : confirmer ou refuser directement depuis la ligne de liste (change le parcours, à maquetter avec l'agent ux-ui), traduction des options côté visiteur (changement de schéma), jours d'ouverture par défaut d'une nouvelle offre (réglage de cave à créer).
+**Décidé par :** agent
+**Statut :** active
