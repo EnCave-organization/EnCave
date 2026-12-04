@@ -5,7 +5,7 @@
  * sont préparés (mode essai, D-064) et `src/db/notifications.ts` les envoie.
  */
 import { paiements } from "./schema";
-import { prestatairePour } from "@/connecteurs/paiement/prestataire";
+import { prestatairePour, referenceSimulee } from "@/connecteurs/paiement/prestataire";
 import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { createHash } from "node:crypto";
 import { and, count, eq, gte, lt } from "drizzle-orm";
@@ -284,9 +284,10 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
     })
     .returning();
   if (statut === "a_payer") {
+    // La page de paiement Stripe se crée quand le visiteur touche « Payer », hors transaction (D-057, D-083).
     const prestataire = prestatairePour(cave);
-    const session = prestataire.creerSession({ montantCentimes: aPayer, description: `${complete.textes.find((t) => t.langue === LANGUE_DE_SAISIE)?.titre ?? ""} · ${cave.nom}`, adressePaiement: `/r/${cave.slug}/payer/${r.jeton}` });
-    await tx.insert(paiements).values({ caveId: cave.id, reservationId: r.id, sens: "encaissement", etat: "en_attente", montantCentimes: aPayer, fournisseur: prestataire.nom, reference: session.reference });
+    const reference = prestataire.nom === "simulation" ? referenceSimulee("sim") : "";
+    await tx.insert(paiements).values({ caveId: cave.id, reservationId: r.id, sens: "encaissement", etat: "en_attente", montantCentimes: aPayer, fournisseur: prestataire.nom, reference });
     await noter(tx, cave.id, "reservation", r.id, "paiement_demande", { canal: "site", montantCentimes: aPayer }, "visiteur");
     if (d.accord) await tx.insert(accordsNouvelles).values({ caveId: cave.id, visiteurId: visiteurId!, reservationId: r.id, canal: "site", texte: TEXTES_MODULE[langue].accord, langue });
     return { ok: true, jeton: r.jeton, issue: "paiement" };

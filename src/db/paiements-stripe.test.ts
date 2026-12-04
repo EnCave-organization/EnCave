@@ -1,0 +1,266 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { caves, messagesVisiteur, paiements, reservations } from "./schema";
+import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
+import { ajouterHoraires } from "./calendrier";
+import { annulerReservation, SaisieReservationRefusee } from "./reservations";
+import { reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
+import { confirmerPaiement, confirmerPaiementStripe, executerRemboursements, lirePaiementVisiteur, lireReleve, ouvrirPaiementStripe, rembourserManuellement, type PorteStripe } from "./paiements";
+import { garderCompte, noterEtatCompte, caveDuCompte } from "./compte-paiement";
+import type { SessionLue, DemandeSession } from "@/connecteurs/paiement/stripe";
+import { schemaSaisieOffre } from "@/domaine/offres/saisie";
+import { signerFormulaire } from "@/domaine/module/regles";
+import { ajouterJours, dateLocale } from "@/domaine/calendrier/heure";
+import { totauxReleve } from "@/domaine/paiement/regles";
+
+/**
+ * E8 avec Stripe en mode test (D-083) : un faux Stripe remplace le réseau. On vérifie ce qu'EnCave en fait :
+ * page de paiement reprise, confirmation unique, argent reçu sans place rendu, remboursements partis une seule fois.
+ */
+// Les places tenues pendant le paiement se comparent à l'heure de la base : le test vit au présent.
+const MAINTENANT = new Date();
+const JOUR = ajouterJours(dateLocale(MAINTENANT), 3);
+const MOIS = dateLocale(MAINTENANT).slice(0, 7);
+const CLE = "cle-de-test";
+let b: Base;
+let fermer: () => Promise<void>;
+let n = 0;
+
+async function nouvelleCave(slug: string): Promise<Cave> {
+  const id = crypto.randomUUID();
+  await avecCave(
+    id,
+    (tx) =>
+      tx.insert(caves).values({
+        id, slug, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
+        offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 1,
+        offrePersonnesMaxDefaut: 6, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
+        offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours: 60, demandeDelaiHeures: 48, email: `${slug}@example.com`,
+        moduleMaxParVisiteur: 100, moduleMaxParAdresse: 100,
+      }),
+    b,
+  );
+  return (await trouverCave(slug, b))!;
+}
+
+async function offre(cave: Cave, m: Record<string, unknown>) {
+  const s = schemaSaisieOffre.parse({
+    type: "degustation", titre: "Dégustation", description: "", modePrix: "par_personne", prix: "25", prixEnfant: "0",
+    duree: "60", personnesMin: "1", personnesMax: "6", languesParlees: ["fr"], confirmation: "immediate",
+    delaiMinHeures: "0", annulationGratuiteHeures: "24", lieu: "Au caveau", infosPratiques: "", options: [], ...m,
+  });
+  const id = await creerOffre(cave, s, b);
+  expect(await publierOffre(cave, id, ["de", "en"], b)).toEqual({ ok: true });
+  await ajouterHoraires(cave.id, id, [1, 2, 3, 4, 5, 6, 7], "10:00", b);
+  return id;
+}
+
+const demande = (offreId: string, m: Partial<DemandeEnLigne> = {}): DemandeEnLigne => ({
+  offreId, date: JOUR, heure: "10:00", adultes: 2, enfants: 0, options: [], nom: "Anna Müller", email: `anna${++n}@example.com`,
+  telephone: "", remarques: "", accord: false, langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), CLE), piege: "", ...m,
+});
+const ctx = () => ({ maintenant: MAINTENANT, adresseIp: `198.51.100.${++n % 250}`, cle: CLE });
+
+async function reserver(cave: Cave, offreId: string, m: Partial<DemandeEnLigne> = {}) {
+  const r = await reserverEnLigne(cave, demande(offreId, m), ctx(), b);
+  if (!r.ok || !r.jeton) throw new Error(`refusé : ${JSON.stringify(r)}`);
+  const [ligne] = await avecCave(cave.id, (tx) => tx.select().from(reservations).where(eq(reservations.jeton, r.jeton!)), b);
+  return { ...r, id: ligne.id, jeton: r.jeton };
+}
+const mouvements = (cave: Cave, id: string) => avecCave(cave.id, (tx) => tx.select().from(paiements).where(eq(paiements.reservationId, id)), b);
+const messages = (cave: Cave, id: string) => avecCave(cave.id, (tx) => tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.reservationId, id)), b);
+const statut = async (cave: Cave, id: string) => (await avecCave(cave.id, (tx) => tx.select().from(reservations).where(eq(reservations.id, id)), b))[0].statut;
+async function refus(p: Promise<unknown>) {
+  try {
+    await p;
+  } catch (e) {
+    if (e instanceof SaisieReservationRefusee) return e.message;
+    throw e;
+  }
+  throw new Error("accepté à tort");
+}
+
+/** Un faux Stripe : des sessions en mémoire, qu'un test peut « payer ». */
+function fauxStripe() {
+  const sessions = new Map<string, SessionLue & { demande: DemandeSession }>();
+  const remboursements: { compte: string; pi: string; montant: number; cle: string }[] = [];
+  let k = 0;
+  const porte: PorteStripe = {
+    creerSession: async (d) => {
+      const id = `cs_test_${++k}`;
+      const s = { id, etat: "ouverte" as const, url: `https://checkout.stripe.test/${id}`, paymentIntent: null, moyen: null, paiementId: d.paiementId, demande: d };
+      sessions.set(id, s);
+      return s;
+    },
+    lireSession: async (_compte, id) => sessions.get(id)!,
+    rembourser: async (compte, pi, montant, cle) => {
+      remboursements.push({ compte, pi, montant, cle });
+      return { id: `re_${remboursements.length}`, etat: "reussi" };
+    },
+  };
+  const payer = (id: string, moyen: "twint" | "carte" = "twint") => {
+    const s = sessions.get(id)!;
+    sessions.set(id, { ...s, etat: "payee", paymentIntent: `pi_${id}`, moyen });
+  };
+  return { porte, sessions, remboursements, payer };
+}
+
+const ADRESSES = { succes: "https://encave.test/retour?session={CHECKOUT_SESSION_ID}", annulation: "https://encave.test/payer" };
+
+async function caveStripe(slug: string): Promise<Cave & { compte: string }> {
+  const cave = await nouvelleCave(slug);
+  const compte = `acct_${slug.replace(/[^a-z0-9]/g, "")}`;
+  await garderCompte(cave.id, compte, b);
+  await noterEtatCompte(cave.id, { pret: true, twint: true, inscriptionFaite: true }, b);
+  return { ...(await trouverCave(slug, b))!, compte };
+}
+
+const avant = process.env.STRIPE_SECRET_KEY;
+beforeAll(async () => {
+  process.env.STRIPE_SECRET_KEY = "sk_test_faux";
+  ({ b, fermer } = await creerBaseDeTest());
+});
+afterAll(async () => {
+  process.env.STRIPE_SECRET_KEY = avant;
+  await fermer();
+});
+
+describe("E8.6 — le compte Stripe de la cave", () => {
+  it("relié, prêt, TWINT actif : la cave se retrouve par son compte ; un compte inconnu ne donne aucune cave", async () => {
+    const cave = await caveStripe("stripe-compte");
+    expect(cave).toMatchObject({ paiementCompte: cave.compte, paiementPret: true, paiementTwint: true });
+    expect(await caveDuCompte(cave.compte, b)).toBe(cave.id);
+    expect(await caveDuCompte("acct_inconnu", b)).toBeNull();
+    expect(await caveDuCompte("' or 1=1 --", b)).toBeNull();
+  });
+
+  it("une cave pas encore prête reste simulée en mode test", async () => {
+    const cave = await nouvelleCave("stripe-pas-pret");
+    await garderCompte(cave.id, "acct_paspret", b);
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    expect((await mouvements(cave, r.id)).map((m) => [m.fournisseur, m.reference.startsWith("sim_")])).toEqual([["simulation", true]]);
+  });
+});
+
+describe("E8.2 — payer par Stripe", () => {
+  it("la page de paiement : en CHF dans la langue du visiteur, reprise au second toucher ; payée, confirmée une seule fois ; le geste simulé ne vaut rien", async () => {
+    const cave = await caveStripe("stripe-payer");
+    const s = fauxStripe();
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o, { langue: "de" });
+    expect((await mouvements(cave, r.id)).map((m) => [m.fournisseur, m.etat, m.reference])).toEqual([["stripe", "en_attente", ""]]);
+    expect(await lirePaiementVisiteur(cave, r.jeton, MAINTENANT, b)).toMatchObject({ etat: "a_payer", fournisseur: "stripe" });
+
+    const ouverte = await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    expect(ouverte).toEqual({ url: "https://checkout.stripe.test/cs_test_1" });
+    const d = s.sessions.get("cs_test_1")!.demande;
+    expect(d).toMatchObject({ compte: cave.compte, montantCentimes: 5000, langue: "de", reservationId: r.id });
+    expect(d.expireLe.getTime() - MAINTENANT.getTime()).toBeGreaterThanOrEqual(30 * 60_000);
+    expect(await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b)).toEqual({ url: "https://checkout.stripe.test/cs_test_1" });
+    expect(s.sessions.size).toBe(1);
+
+    // Pas encore payé : rien ne bouge. Le geste simulé est refusé sur un paiement Stripe.
+    expect((await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b)).issue).toBe("attente");
+    await refus(confirmerPaiement(cave, r.jeton, "twint", MAINTENANT, b));
+    expect(await statut(cave, r.id)).toBe("a_payer");
+
+    s.payer("cs_test_1", "twint");
+    expect(await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b)).toEqual({ issue: "payee", caveId: cave.id });
+    expect((await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b)).issue).toBe("payee");
+    expect(await statut(cave, r.id)).toBe("confirmee");
+    expect((await mouvements(cave, r.id)).map((m) => [m.etat, m.moyen, m.reference])).toEqual([["reussi", "twint", "pi_cs_test_1"]]);
+    expect((await messages(cave, r.id)).filter((m) => m.type === "confirmation")).toHaveLength(1);
+    expect(await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b)).toEqual({ refus: "payee" });
+    expect((await lireReleve(cave.id, MOIS, b)).map((l) => [l.montantCentimes, l.moyen, l.reference])).toEqual([[5000, "twint", "pi_cs_test_1"]]);
+  });
+
+  it("le compte d'une autre cave ne confirme rien chez une autre", async () => {
+    const cave = await caveStripe("stripe-a");
+    const autre = await caveStripe("stripe-b");
+    const s = fauxStripe();
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    s.payer("cs_test_1");
+    expect((await confirmerPaiementStripe(autre.compte, "cs_test_1", MAINTENANT, s.porte, b)).issue).toBe("inconnu");
+    expect(await statut(cave, r.id)).toBe("a_payer");
+  });
+
+  it("payé après le délai, créneau plein : l'argent est rendu en entier, la réservation tombe, le visiteur est prévenu", async () => {
+    const cave = await caveStripe("stripe-tard");
+    const s = fauxStripe();
+    const o = await offre(cave, { modePaiement: "complet", personnesMax: "2" });
+    const r = await reserver(cave, o);
+    await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    // Le délai passe, un autre visiteur prend les places.
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ tenueJusquAu: new Date(MAINTENANT.getTime() - 60_000) }).where(eq(reservations.id, r.id)), b);
+    await reserver(cave, o);
+    s.payer("cs_test_1", "carte");
+    expect((await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b)).issue).toBe("rembourse");
+    expect(await statut(cave, r.id)).toBe("annulee_visiteur");
+    expect((await mouvements(cave, r.id)).map((m) => [m.sens, m.etat, m.montantCentimes])).toEqual([
+      ["encaissement", "reussi", 5000],
+      ["remboursement", "en_attente", 5000],
+    ]);
+    expect((await messages(cave, r.id)).map((m) => m.type)).toEqual(["remboursement"]);
+    expect(await lirePaiementVisiteur(cave, r.jeton, MAINTENANT, b)).toMatchObject({ etat: "expiree" });
+
+    expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(1);
+    expect(s.remboursements).toEqual([{ compte: cave.compte, pi: "pi_cs_test_1", montant: 5000, cle: expect.any(String) }]);
+    expect((await mouvements(cave, r.id)).map((m) => [m.sens, m.etat, m.reference])).toEqual([
+      ["encaissement", "reussi", "pi_cs_test_1"],
+      ["remboursement", "reussi", "re_1"],
+    ]);
+    // Un second passage (avis de Stripe en double, tâche du soir) ne rembourse rien de plus.
+    expect((await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b)).issue).toBe("payee");
+    expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(0);
+    expect(s.remboursements).toHaveLength(1);
+  });
+});
+
+describe("E8.3, E8.4 — rembourser par Stripe", () => {
+  it("annulée par la cave : remboursement intégral noté dans l'action, parti chez Stripe juste après ; jamais deux fois", async () => {
+    const cave = await caveStripe("stripe-annule");
+    const s = fauxStripe();
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    s.payer("cs_test_1");
+    await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b);
+
+    await annulerReservation(cave.id, r.id, "Empêchement de la cave", "", b);
+    expect((await mouvements(cave, r.id)).map((m) => [m.sens, m.etat, m.fournisseur])).toEqual([
+      ["encaissement", "reussi", "stripe"],
+      ["remboursement", "en_attente", "stripe"],
+    ]);
+    // Déjà compté comme rendu : rien à rembourser de plus à la main.
+    expect(await refus(rembourserManuellement(cave, r.id, 100, "", MAINTENANT, b))).toBeTruthy();
+    expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(1);
+    expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(0);
+    expect(s.remboursements.map((x) => [x.pi, x.montant])).toEqual([["pi_cs_test_1", 5000]]);
+    expect(totauxReleve(await lireReleve(cave.id, MOIS, b))).toEqual({ encaisse: 5000, rembourse: 5000, net: 0 });
+  });
+
+  it("Stripe injoignable : le remboursement reste en route et repart au passage suivant, avec la même clé", async () => {
+    const cave = await caveStripe("stripe-panne");
+    const s = fauxStripe();
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    s.payer("cs_test_1");
+    await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b);
+    await rembourserManuellement(cave, r.id, 2000, "Geste", MAINTENANT, b);
+
+    const cles: string[] = [];
+    const enPanne: PorteStripe = { ...s.porte, rembourser: async (_c, _pi, _m, cle) => (cles.push(cle), Promise.reject(new Error("réseau"))) };
+    expect(await executerRemboursements(cave.id, MAINTENANT, enPanne, b)).toBe(0);
+    expect((await mouvements(cave, r.id)).find((m) => m.sens === "remboursement")?.etat).toBe("en_attente");
+    expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(1);
+    expect(s.remboursements[0].cle).toBe(cles[0]);
+    expect(s.remboursements[0].montant).toBe(2000);
+  });
+});

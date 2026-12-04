@@ -71,3 +71,14 @@ test("E8.5 — le relevé du mois et l'export pour la comptabilité", async ({ p
   expect(csv).toContain(`Remboursement;-30.00;TWINT`);
   expect(csv).toMatch(/;Net;/);
 });
+
+test("E8.6 — Réglages, Paiement : le propriétaire voit son compte de paiement, en mode essai sans bouton Stripe", async ({ page }) => {
+  await page.goto(`${CAVE}/reglages/paiement`);
+  await expect(page.getByRole("heading", { level: 1, name: "Paiement en ligne" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Paiement", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("Les paiements sont simulés : aucun argent ne bouge.")).toBeVisible();
+  await expect(page.getByText("Pas relié")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Relier mon compte Stripe" })).toHaveCount(0);
+  await expect(page.getByText("TWINT 1,9 % + 0,30 CHF")).toBeVisible();
+  await sansDefilementHorizontal(page);
+});

@@ -1,45 +1,45 @@
 /**
- * E8 — Le prestataire de paiement (D-079). Aujourd'hui : la simulation, en mode essai. Aucun argent ne bouge.
+ * E8 — Le prestataire de paiement d'une cave (D-079, D-083) : la simulation, ou Stripe Connect.
  *
- * Stripe Connect est retenu (D-066, D-079) : chaque cave a son propre compte Stripe, relié à EnCave, et
- * l'argent arrive directement chez elle. Le jour où Sam ouvre le compte de plateforme et qu'une cave relie
- * le sien, un second prestataire prend la place de la simulation derrière ces deux fonctions, sans toucher
- * aux écrans ni aux règles. Tant que `PAIEMENTS_MODE` n'est pas « reel », tout reste simulé.
+ * Chaque cave a son propre compte Stripe, relié à EnCave (paiements directs) : l'argent arrive chez elle,
+ * EnCave ne le touche jamais et ne prend pas de commission (D-066). Le mode vient de la clé posée dans Vercel :
+ * - pas de clé Stripe : tout est simulé (mode essai) ;
+ * - une clé de test (`sk_test_…`) : Stripe en mode test pour les caves reliées, aucun argent réel ; les autres restent simulées ;
+ * - une clé réelle (`sk_live_…`) : seulement avec `PAIEMENTS_MODE=reel`, décision écrite de Sam. Sans elle, rien de réel.
  */
 import { randomBytes } from "node:crypto";
-import type { FournisseurPaiement } from "@/domaine/paiement/choix";
 
-export type ConfigPaiement = { mode: "simulation" | "reel" };
+export type ConfigPaiement = { mode: "simulation" | "test" | "reel"; cle: string | null };
 
-/** Le garde-fou : rien de réel sans une décision écrite de Sam (variable `PAIEMENTS_MODE=reel`). */
+const CLE_TEST = /^(sk|rk)_test_/;
+const CLE_REELLE = /^(sk|rk)_live_/;
+
+/** Le garde-fou : de l'argent réel seulement avec une clé réelle et `PAIEMENTS_MODE=reel`. */
 export function configPaiement(env: Record<string, string | undefined> = process.env): ConfigPaiement {
-  return { mode: env.PAIEMENTS_MODE === "reel" ? "reel" : "simulation" };
+  const cle = env.STRIPE_SECRET_KEY?.trim() || null;
+  if (env.PAIEMENTS_MODE === "reel") return { mode: "reel", cle: cle && CLE_REELLE.test(cle) ? cle : null };
+  if (cle && CLE_TEST.test(cle)) return { mode: "test", cle };
+  return { mode: "simulation", cle: null };
 }
 
-export type Prestataire = {
-  nom: FournisseurPaiement;
-  /** Une session de paiement : la référence à garder, et l'adresse où envoyer le visiteur. */
-  creerSession(p: { montantCentimes: number; description: string; adressePaiement: string }): { reference: string; url: string };
-  /** Un remboursement, total ou partiel, d'un encaissement déjà réussi. */
-  rembourser(p: { referenceEncaissement: string; montantCentimes: number }): { reference: string };
-};
+export type CaveAPayer = { paiementCompte: string | null; paiementPret: boolean };
 
-const reference = (prefixe: string) => `${prefixe}_${randomBytes(12).toString("hex")}`;
+export type Prestataire = { nom: "simulation" } | { nom: "stripe"; compte: string; test: boolean };
 
-/** La simulation : le visiteur passe par une page d'EnCave qui dit clairement que rien n'est débité. */
-export const SIMULATION: Prestataire = {
-  nom: "simulation",
-  creerSession: ({ adressePaiement }) => ({ reference: reference("sim"), url: adressePaiement }),
-  rembourser: () => ({ reference: reference("sim_re") }),
-};
+export const SIMULATION: Prestataire = { nom: "simulation" };
+
+/** Une référence de simulation (session, remboursement) : rien chez un prestataire. */
+export const referenceSimulee = (prefixe: string) => `${prefixe}_${randomBytes(12).toString("hex")}`;
 
 export class PaiementReelIndisponible extends Error {}
 
 /**
- * Le prestataire d'une cave. Le mode réel n'est pas branché : il faut d'abord le compte de plateforme
- * Stripe au nom d'EnCave (Sam) et le compte relié de la cave. On refuse plutôt que de faire semblant.
+ * Le prestataire d'une cave. En test, une cave pas encore reliée reste simulée (la démonstration continue de marcher).
+ * En réel, on refuse plutôt que de faire semblant : un visiteur ne doit jamais croire avoir payé.
  */
-export function prestatairePour(cave: { paiementCompte: string | null }, config: ConfigPaiement = configPaiement()): Prestataire {
+export function prestatairePour(cave: CaveAPayer, config: ConfigPaiement = configPaiement()): Prestataire {
   if (config.mode === "simulation") return SIMULATION;
-  throw new PaiementReelIndisponible(cave.paiementCompte ? "Le paiement réel par Stripe n'est pas encore branché." : "La cave n'a pas relié de compte de paiement.");
+  if (config.cle && cave.paiementCompte && cave.paiementPret) return { nom: "stripe", compte: cave.paiementCompte, test: config.mode === "test" };
+  if (config.mode === "test") return SIMULATION;
+  throw new PaiementReelIndisponible(cave.paiementCompte ? "Le compte Stripe de la cave n'accepte pas encore de paiements." : "La cave n'a pas relié de compte de paiement.");
 }

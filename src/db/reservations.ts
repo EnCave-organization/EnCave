@@ -278,7 +278,7 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
       await tx.update(reservations).set({ statut, motifAnnulation: motif.trim(), modifieeLe: new Date() }).where(eq(reservations.id, id));
       const erreur = motif.trim() === MOTIF_ERREUR;
       // E8.3 — Le remboursement part avec l'annulation : intégral par la cave, selon les conditions si le visiteur l'a demandé.
-      const [c] = await tx.select({ id: caves.id, paiementCompte: caves.paiementCompte }).from(caves).where(eq(caves.id, caveId));
+      const [c] = await tx.select({ id: caves.id, paiementCompte: caves.paiementCompte, paiementPret: caves.paiementPret }).from(caves).where(eq(caves.id, caveId));
       const [o] = await tx.select({ h: offres.annulationGratuiteHeures }).from(offres).where(eq(offres.id, r.offreId));
       await abandonnerEnAttente(tx, id);
       const rembourse = await rembourserALAnnulation(tx, c, r, statut === "annulee_visiteur" ? "visiteur" : "cave", o.h, new Date());

@@ -43,14 +43,20 @@ export function acompteValide(p: number): boolean {
 
 export type Mouvement = { sens: SensPaiement; etat: EtatPaiement; montantCentimes: number };
 
-/** Ce qui a été remboursé. */
+/**
+ * Un mouvement qui compte : un encaissement réussi, ou un remboursement réussi ou demandé au prestataire.
+ * Un remboursement en route (Stripe le traite juste après l'action, D-083) compte déjà : on ne rembourse jamais deux fois.
+ */
+const compte = (m: Mouvement) => m.etat === "reussi" || (m.sens === "remboursement" && m.etat === "en_attente");
+
+/** Ce qui a été remboursé (ou part en remboursement). */
 export function remboursePar(ms: Mouvement[]): number {
-  return ms.filter((m) => m.etat === "reussi" && m.sens === "remboursement").reduce((n, m) => n + m.montantCentimes, 0);
+  return ms.filter((m) => compte(m) && m.sens === "remboursement").reduce((n, m) => n + m.montantCentimes, 0);
 }
 
 /** Ce qui est réellement payé, remboursements déduits. */
 export function payeNet(ms: Mouvement[]): number {
-  return ms.filter((m) => m.etat === "reussi").reduce((n, m) => n + (m.sens === "encaissement" ? m.montantCentimes : -m.montantCentimes), 0);
+  return ms.filter(compte).reduce((n, m) => n + (m.sens === "encaissement" ? m.montantCentimes : -m.montantCentimes), 0);
 }
 
 /**

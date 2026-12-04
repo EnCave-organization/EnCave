@@ -112,6 +112,10 @@ export const caves = pgTable("caves", {
   lienAvisGoogle: text().notNull().default(""),
   /** E8.6 — Le compte Stripe de la cave (« acct_… »), relié à EnCave. Vide : paiements simulés (mode essai, D-079). */
   paiementCompte: text(),
+  /** E8.6 — Stripe accepte les paiements sur ce compte (inscription terminée, « charges_enabled »). Tenu à jour par l'avis de Stripe. */
+  paiementPret: boolean().notNull().default(false),
+  /** E8.2 — TWINT est actif sur ce compte (validé cave par cave par Stripe). Sinon : carte seulement. */
+  paiementTwint: boolean().notNull().default(false),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
 

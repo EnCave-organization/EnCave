@@ -99,6 +99,13 @@
       "when": 1796328233649,
       "tag": "0013_paiement",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796387828993,
+      "tag": "0014_stripe",
+      "breakpoints": true
     }
   ]
 }

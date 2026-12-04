@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { lireReleve } from "@/db/paiements";
-import { configPaiement } from "@/connecteurs/paiement/prestataire";
+import { configPaiement, prestatairePour } from "@/connecteurs/paiement/prestataire";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { formaterChf } from "@/domaine/offres/format";
 import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
@@ -22,7 +22,10 @@ export default async function PagePaiements({ params, searchParams }: PageProps<
   const mois = moisValide(q.mois) ? q.mois : courant;
   const lignes = await lireReleve(cave.id, mois);
   const t = totauxReleve(lignes);
-  const essai = configPaiement().mode === "simulation";
+  const config = configPaiement();
+  const prestataire = config.mode === "reel" ? null : prestatairePour(cave, config);
+  const essai = prestataire?.nom === "simulation";
+  const test = prestataire?.nom === "stripe";
   const base = `/cave/${slug}/paiements`;
 
   return (
@@ -43,7 +46,15 @@ export default async function PagePaiements({ params, searchParams }: PageProps<
         <div className="banner banner--info">
           <span className="t">
             <b>Mode essai</b>
-            Les paiements sont simulés : aucun argent ne bouge tant que le compte de paiement de la cave n&apos;est pas relié.
+            Les paiements sont simulés : aucun argent ne bouge tant que le compte de paiement de la cave n&apos;est pas relié (Réglages, Paiement).
+          </span>
+        </div>
+      )}
+      {test && (
+        <div className="banner banner--info">
+          <span className="t">
+            <b>Mode test</b>
+            Les paiements passent par Stripe en test : aucun argent réel ne bouge.
           </span>
         </div>
       )}

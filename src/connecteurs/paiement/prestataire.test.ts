@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { configPaiement, PaiementReelIndisponible, prestatairePour } from "./prestataire";
+import { etatDepuisCompte, lireSessionObjet } from "./stripe";
+import type Stripe from "stripe";
+
+describe("D-083 — le garde-fou du paiement", () => {
+  it("sans clé : simulation ; clé de test : Stripe en test ; clé réelle seule : rien de réel", () => {
+    expect(configPaiement({})).toEqual({ mode: "simulation", cle: null });
+    expect(configPaiement({ STRIPE_SECRET_KEY: "sk_test_abc" })).toEqual({ mode: "test", cle: "sk_test_abc" });
+    expect(configPaiement({ STRIPE_SECRET_KEY: "sk_live_abc" })).toEqual({ mode: "simulation", cle: null });
+    expect(configPaiement({ STRIPE_SECRET_KEY: "sk_live_abc", PAIEMENTS_MODE: "reel" })).toEqual({ mode: "reel", cle: "sk_live_abc" });
+    // Décision réelle avec une clé de test : pas de Stripe, et pas de simulation non plus.
+    expect(configPaiement({ STRIPE_SECRET_KEY: "sk_test_abc", PAIEMENTS_MODE: "reel" })).toEqual({ mode: "reel", cle: null });
+  });
+
+  it("par cave : Stripe seulement pour un compte relié et prêt ; en réel, jamais de simulation", () => {
+    const test = configPaiement({ STRIPE_SECRET_KEY: "sk_test_abc" });
+    const reel = configPaiement({ STRIPE_SECRET_KEY: "sk_live_abc", PAIEMENTS_MODE: "reel" });
+    expect(prestatairePour({ paiementCompte: "acct_1", paiementPret: true }, test)).toEqual({ nom: "stripe", compte: "acct_1", test: true });
+    expect(prestatairePour({ paiementCompte: "acct_1", paiementPret: false }, test)).toEqual({ nom: "simulation" });
+    expect(prestatairePour({ paiementCompte: null, paiementPret: false }, test)).toEqual({ nom: "simulation" });
+    expect(prestatairePour({ paiementCompte: "acct_1", paiementPret: true }, reel)).toEqual({ nom: "stripe", compte: "acct_1", test: false });
+    expect(() => prestatairePour({ paiementCompte: null, paiementPret: false }, reel)).toThrow(PaiementReelIndisponible);
+    expect(() => prestatairePour({ paiementCompte: "acct_1", paiementPret: false }, reel)).toThrow(PaiementReelIndisponible);
+  });
+});
+
+describe("D-083 — ce qu'EnCave lit chez Stripe", () => {
+  it("une session payée par TWINT, par carte, ouverte, expirée", () => {
+    const base = { id: "cs_1", url: "https://checkout.stripe.com/x", metadata: { encave_paiement: "p1" } };
+    const pi = (type: string) => ({ id: "pi_1", payment_method: { type } });
+    const s = (x: object) => lireSessionObjet({ ...base, ...x } as unknown as Stripe.Checkout.Session);
+    expect(s({ status: "complete", payment_status: "paid", payment_intent: pi("twint") })).toMatchObject({ etat: "payee", moyen: "twint", paymentIntent: "pi_1", paiementId: "p1" });
+    expect(s({ status: "complete", payment_status: "paid", payment_intent: pi("card") })).toMatchObject({ etat: "payee", moyen: "carte" });
+    expect(s({ status: "complete", payment_status: "unpaid", payment_intent: "pi_1" })).toMatchObject({ etat: "attente", moyen: null, paymentIntent: "pi_1" });
+    expect(s({ status: "open", payment_status: "unpaid", payment_intent: null })).toMatchObject({ etat: "ouverte", paymentIntent: null });
+    expect(s({ status: "expired", payment_status: "unpaid", payment_intent: null })).toMatchObject({ etat: "expiree" });
+  });
+
+  it("un compte : prêt quand Stripe accepte les paiements, TWINT seulement une fois actif", () => {
+    expect(etatDepuisCompte({ charges_enabled: true, details_submitted: true, capabilities: { twint_payments: "active" } } as Stripe.Account)).toEqual({ pret: true, twint: true, inscriptionFaite: true });
+    expect(etatDepuisCompte({ charges_enabled: true, details_submitted: true, capabilities: { twint_payments: "pending" } } as Stripe.Account)).toEqual({ pret: true, twint: false, inscriptionFaite: true });
+    expect(etatDepuisCompte({ charges_enabled: false, details_submitted: false } as Stripe.Account)).toEqual({ pret: false, twint: false, inscriptionFaite: false });
+  });
+});

@@ -40,6 +40,8 @@ export const ACCES = {
   reglages_assistant: ["proprietaire"],
   /** E8.4, E8.5 — Rembourser, lire le relevé et l'exporter. L'accueil ne touche pas à l'argent. */
   paiements: ["proprietaire", "bureau"],
+  /** E8.6 — Relier le compte Stripe de la cave : là où arrive l'argent, le propriétaire seul. */
+  reglages_paiement: ["proprietaire"],
 } as const satisfies Record<string, readonly Role[]>;
 export type Partie = keyof typeof ACCES;
 
