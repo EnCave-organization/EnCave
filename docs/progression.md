@@ -70,7 +70,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Prix (D-092, D-093) :** prix affichés ou non sur la landing, formule à la réservation pour les très petites caves, Stripe Climate.
+- **Prix affichés sur la landing** : l'agent l'a compris ainsi (D-094), Sam peut corriger.
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
 - **Questions ouvertes de la référence (section 13) :** séjours, paiement par offre, prix, portails. Elles se tranchent avec la cave pilote.
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
@@ -97,7 +97,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ### 04.12.2026 — Prix et formules
 - Landing et inscription mises en pause par Sam pour parler business d'abord.
 - Sam a choisi les formules (D-092) : forfait par cave sans commission, Essentiel 90 CHF (E1 à E5, E7), Cave 190 CHF (+ assistant E6, paiement E8), Domaine 390 CHF au rang 2. Référence (section 13) et H-16 mises à jour.
-- Sam : les 5 premières caves ont -50 % à vie (D-093).
+- Sam : les 5 premières caves ont -50 % à vie (D-093). Landing : prix affichés et une ligne « petite cave, on a quelque chose pour vous » ; pas de Stripe Climate (D-094).
 
 ### 04.12.2026 — Refonte UX du back-office
 - Demande de Sam : prendre ses commentaires du parcours de test et refaire l'app avec l'agent `ux-ui` (skill `high-end-visual-design`), un back-office efficace. Cinq PR mergées (#88 à #92, D-087 à D-091), chacune relue par le `verificateur`.
@@ -120,7 +120,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - En production : l'adresse des avis a été créée chez Stripe au déploiement ; la création du compte de la cave de démonstration marche après le correctif « transfers » (PR #77). L'inscription chez Stripe demande un captcha : l'agent s'arrête là, Sam la termine.
 - Bouton « Recommencer avec un autre compte Stripe » (PR #80) quand le login Stripe est bloqué. Sam a fini l'inscription avec sa propre adresse : la cave de démonstration est « Reliée ».
 - Test en production : réservation de 130 CHF payée par carte de test sur Stripe Checkout, retour « C'est réservé », puis 30 CHF remboursés depuis la fiche ; Sam a vu le paiement et le remboursement dans Stripe. TWINT n'est pas encore proposé (Stripe le valide cave par cave).
-- À trancher plus tard : Checkout propose au visiteur étranger sa devise (conversion Stripe), et annonce que la cave reverse 1 % de l'achat pour le CO₂ (Stripe Climate, se coupe dans Stripe).
+- À trancher plus tard : Checkout propose au visiteur étranger sa devise (conversion Stripe), et annonce que la cave reverse 1 % de l'achat pour le CO₂ (Stripe Climate, se coupe dans Stripe). Stripe Climate écarté par Sam le 4.12.2026 (D-094).
 
 ### 04.12.2026 — Parcours de test de Sam
 - Demande de Sam : « avant de choisir des caves pilotes je veux tout tester ». Parcours pas à pas au téléphone, 9 parties et 42 étapes, avec un bouton « Ça marche / Écart / Bloqué » et une note par étape : [Parcours de test EnCave](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD). Ses réponses se lisent avec l'outil `ArtifactData` (collection `retours`, un document par étape, `avis` pour l'avis général).
