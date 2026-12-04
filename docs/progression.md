@@ -70,6 +70,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Prix pendant le pilote** (proposé : gratuit sans carte pour 5 caves, puis -50 % la première année, puis essai de 30 jours sans carte), prix affichés ou non sur la landing, formule à la réservation pour les très petites caves, Stripe Climate (D-092).
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
 - **Questions ouvertes de la référence (section 13) :** séjours, paiement par offre, prix, portails. Elles se tranchent avec la cave pilote.
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
@@ -92,6 +93,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 04.12.2026 — Prix et formules
+- Landing et inscription mises en pause par Sam pour parler business d'abord.
+- Sam a choisi les formules (D-092) : forfait par cave sans commission, Essentiel 90 CHF (E1 à E5, E7), Cave 190 CHF (+ assistant E6, paiement E8), Domaine 390 CHF au rang 2. Référence (section 13) et H-16 mises à jour.
 
 ### 04.12.2026 — Refonte UX du back-office
 - Demande de Sam : prendre ses commentaires du parcours de test et refaire l'app avec l'agent `ux-ui` (skill `high-end-visual-design`), un back-office efficace. Cinq PR mergées (#88 à #92, D-087 à D-091), chacune relue par le `verificateur`.
