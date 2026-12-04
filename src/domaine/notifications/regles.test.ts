@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   configEnvoi,
   decisionEnvoi,
+  redirigerEnTest,
   libelleEnvoi,
   etatLien,
   rappelDu,
@@ -46,11 +47,24 @@ describe("E4 — garde-fou des envois (D-064)", () => {
     expect(configEnvoi({ EMAILS_MODE: "test", EMAILS_ADRESSES_TEST: "sam@test.ch" }).mode).toBe("essai");
     expect(configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k" }).mode).toBe("essai");
   });
-  it("mode test : seules les adresses de test partent, sans tenir compte des majuscules", () => {
+  it("mode test sans adresse de test : retombe en essai", () => {
+    expect(configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.ch" }).mode).toBe("essai");
+  });
+  it("mode test : tout part, mais vers la première adresse de test, sans « répondre à » (D-081)", () => {
     const c = configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "reservations@encave.ch", EMAILS_ADRESSES_TEST: "Sam@Test.ch, autre@test.ch" });
     expect(c.mode).toBe("test");
-    expect(decisionEnvoi(c, "sam@test.ch")).toBe("envoyer");
-    expect(decisionEnvoi(c, "katrin@example.ch")).toBe("bloquer");
+    expect(decisionEnvoi(c, "katrin@example.ch")).toBe("envoyer");
+    const e = redirigerEnTest(c, { a: { nom: "Katrin", email: "katrin@example.ch" }, repondreA: { nom: "Cave", email: "cave@example.ch" }, sujet: "Bestätigung" });
+    expect(e.a).toEqual({ nom: "Katrin", email: "sam@test.ch" });
+    expect(e.repondreA).toBeNull();
+    expect(e.sujet).toBe("[Test · pour katrin@example.ch] Bestätigung");
+    const propre = redirigerEnTest(c, { a: { nom: "Sam", email: "autre@test.ch" }, sujet: "S" });
+    expect(propre.a.email).toBe("autre@test.ch");
+    expect(propre.sujet).toBe("S");
+  });
+  it("hors mode test : l'e-mail n'est pas touché", () => {
+    const e = { a: { nom: "K", email: "katrin@example.ch" }, sujet: "S" };
+    expect(redirigerEnTest(configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.ch" }), e)).toBe(e);
   });
   it("mode réel : tout part ; sans adresse : rien", () => {
     const c = configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "reservations@encave.ch" });

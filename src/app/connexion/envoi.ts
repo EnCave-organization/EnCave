@@ -3,7 +3,7 @@
  * en mode essai rien ne part ; seule une cave de démonstration voit son code à l'écran (D-075).
  */
 import { envoyerEmail } from "@/connecteurs/brevo/client";
-import { configEnvoi, decisionEnvoi } from "@/domaine/notifications/regles";
+import { configEnvoi, decisionEnvoi, redirigerEnTest } from "@/domaine/notifications/regles";
 import { CODE_VALIDITE_MINUTES } from "@/domaine/connexion/regles";
 
 export type EnvoiCode = "envoye" | "retenu" | "echec";
@@ -14,13 +14,13 @@ export async function envoyerCode(email: string, code: string): Promise<EnvoiCod
   const lisible = `${code.slice(0, 3)} ${code.slice(3)}`;
   try {
     await envoyerEmail(
-      {
+      redirigerEnTest(config, {
         de: { nom: "EnCave", email: config.expediteur! },
         a: { nom: "", email },
         sujet: `Ton code EnCave : ${lisible}`,
         texte: `Ton code pour te connecter à EnCave : ${lisible}\n\nIl est valable ${CODE_VALIDITE_MINUTES} minutes. Si tu n'as rien demandé, ignore ce message.`,
         html: `<p>Ton code pour te connecter à EnCave :</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${lisible}</p><p>Il est valable ${CODE_VALIDITE_MINUTES} minutes. Si tu n'as rien demandé, ignore ce message.</p>`,
-      },
+      }),
       { cle: config.cle! },
     );
     return "envoye";
