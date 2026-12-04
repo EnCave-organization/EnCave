@@ -90,6 +90,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 04.12.2026 — Skill `high-end-visual-design` installé
+- Demandé par Sam pour la pile UX/UI. Copié depuis Leonxlnx/taste-skill-classics après relecture (texte seul, aucun script), sans lancer `npx skills add` (D-084).
+- Réservé à la landing page, sur demande : il contredit le design system de l'application (polices, icônes lucide bannies, grands espaces, animations partout). Un encadré en tête fait passer les règles du repo avant les siennes.
+
 ### 04.12.2026 — Stripe et TWINT branchés en test
 - Sam a ouvert Stripe (compte EnCave `acct_1TSCeARwdfZlEjcG`, Connect actif en test) et posé les clés de test dans Vercel. E8 parle à Stripe Connect en test (PR #76, D-083) : paiements directs, compte de la cave créé par l'API (frais à la cave, pertes chez Stripe, tableau de bord complet), inscription hébergée, Checkout CHF avec TWINT et carte, avis de Stripe relus chez Stripe, remboursements hors transaction avec clé d'idempotence.
 - En production : l'adresse des avis a été créée chez Stripe au déploiement ; la création du compte de la cave de démonstration marche après le correctif « transfers » (PR #77). L'inscription chez Stripe demande un captcha : l'agent s'arrête là, Sam la termine.

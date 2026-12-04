@@ -52,7 +52,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `/fin-de-session` — met à jour progression, décisions, hypothèses, commit, relecture. **À lancer avant de fermer chaque thread.**
 - `/decision` — enregistre une décision au registre.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
-- Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, et la pile design (D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et `gsap-*` pour le mouvement.
+- Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, et la pile design (D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et `gsap-*` pour le mouvement, et `high-end-visual-design` pour la landing page, sur demande seulement (D-084).
 
 ## Structure du repo
 ```
