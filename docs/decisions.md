@@ -494,3 +494,13 @@ maj: 2026-12-03
 
 **Décidé par :** agent
 **Statut :** active
+
+## D-081 · 04.12.2026 · « Remettre la démo à zéro » pour la cave de démonstration
+**Décision :** la cave fictive `trois-murets` a un bouton « Remettre la démo à zéro » dans Mon compte, pour son propriétaire (Claire) seulement, en deux gestes (ouvrir, puis « Oui, remettre à zéro »). Il efface offres, calendrier, visiteurs, réservations, messages, paiements, demandes, modèles réécrits, personnes ajoutées à l'équipe, et remet les réglages de la cave (couleur, logo, avis Google, assistant…) à ceux du semis. Le journal reste : personne ne l'efface (migration 0001). `remettreDemoAZero` refuse toute cave qui n'est pas la démo (test). Les deux visites « du jour » du semis tombent sur la date de la remise, sans doubler une visite déjà prévue.
+
+**Pourquoi :** Sam veut tester toute l'application avant de choisir une cave pilote. Les campagnes des agents ont laissé une cinquantaine de traces « TEST » (visiteurs, réservations en paiement, remboursements, offres archivées). Sans accès direct à la base depuis les threads, un bouton est le plus simple, et il resservira avant chaque démonstration.
+
+**Alternatives écartées :** effacer à la main en SQL (aucun accès à la base de production depuis un thread, et pas rejouable) ; une variable Vercel qui remet à zéro au déploiement (un réglage à poser et à retirer, facile à oublier).
+
+**Décidé par :** agent
+**Statut :** active
