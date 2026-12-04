@@ -5,7 +5,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Transaction } from "./client";
 import { paiements } from "./schema";
-import { prestatairePour } from "@/connecteurs/paiement/prestataire";
+import { prestatairePour, referenceSimulee, type CaveAPayer } from "@/connecteurs/paiement/prestataire";
 import { payeNet, remboursementPrevu } from "@/domaine/paiement/regles";
 import { instantDepuis } from "@/domaine/calendrier/heure";
 
@@ -16,30 +16,29 @@ export async function payeDe(tx: Transaction, reservationId: string) {
   return { centimes: payeNet(ms), moyen: encaisse.at(-1)?.moyen ?? null, reference: encaisse.at(-1)?.reference ?? "", fournisseur: encaisse.at(-1)?.fournisseur ?? null };
 }
 
-/** Un remboursement par le prestataire, noté réussi (la simulation répond tout de suite). */
-export async function rembourserDans(
-  tx: Transaction,
-  cave: { id: string; paiementCompte: string | null },
-  reservationId: string,
-  montantCentimes: number,
-  motif: string,
-  maintenant: Date,
-): Promise<number> {
+type CaveDuPaiement = CaveAPayer & { id: string };
+
+/**
+ * Un remboursement, noté dans la transaction de l'action. La simulation répond tout de suite (réussi).
+ * Avec Stripe, la ligne attend (« en_attente ») et part chez Stripe juste après, hors transaction
+ * (`executerRemboursements`, D-057) ; elle compte déjà comme remboursée, pour ne jamais rembourser deux fois.
+ * Le remboursement suit le prestataire de l'encaissement, pas celui du jour.
+ */
+export async function rembourserDans(tx: Transaction, cave: CaveDuPaiement, reservationId: string, montantCentimes: number, motif: string, maintenant: Date): Promise<number> {
   if (montantCentimes <= 0) return 0;
   const p = await payeDe(tx, reservationId);
-  const prestataire = prestatairePour(cave);
-  const { reference } = prestataire.rembourser({ referenceEncaissement: p.reference, montantCentimes });
+  const parStripe = p.fournisseur === "stripe" || (p.fournisseur === null && prestatairePour(cave).nom === "stripe");
   await tx.insert(paiements).values({
     caveId: cave.id,
     reservationId,
     sens: "remboursement",
-    etat: "reussi",
+    etat: parStripe ? "en_attente" : "reussi",
     montantCentimes,
     moyen: p.moyen,
-    fournisseur: prestataire.nom,
-    reference,
+    fournisseur: parStripe ? "stripe" : "simulation",
+    reference: parStripe ? "" : referenceSimulee("sim_re"),
     motif,
-    regleLe: maintenant,
+    regleLe: parStripe ? null : maintenant,
   });
   return montantCentimes;
 }
@@ -50,7 +49,7 @@ export async function rembourserDans(
  */
 export async function rembourserALAnnulation(
   tx: Transaction,
-  cave: { id: string; paiementCompte: string | null },
+  cave: CaveDuPaiement,
   r: { id: string; date: string; heure: string },
   par: "cave" | "visiteur",
   annulationGratuiteHeures: number,
@@ -63,7 +62,10 @@ export async function rembourserALAnnulation(
   return rembourserDans(tx, cave, r.id, montant, par === "cave" ? "Annulation par la cave" : "Annulation dans le délai", maintenant);
 }
 
-/** Les paiements en attente d'une réservation tombent (délai dépassé, réservation annulée). */
+/** Les encaissements en attente d'une réservation tombent (délai dépassé, réservation annulée). Jamais un remboursement en route. */
 export async function abandonnerEnAttente(tx: Transaction, reservationId: string) {
-  await tx.update(paiements).set({ etat: "annule" }).where(and(eq(paiements.reservationId, reservationId), eq(paiements.etat, "en_attente")));
+  await tx
+    .update(paiements)
+    .set({ etat: "annule" })
+    .where(and(eq(paiements.reservationId, reservationId), eq(paiements.sens, "encaissement"), eq(paiements.etat, "en_attente")));
 }

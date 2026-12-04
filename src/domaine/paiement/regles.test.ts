@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aPayerEnLigne, etatEncaissement, libelleMois, moisVoisin, payeNet, releveCsv, remboursementPermis, remboursementPrevu, totauxReleve, type LigneReleve } from "./regles";
+import { aPayerEnLigne, etatEncaissement, libelleMois, moisVoisin, payeNet, releveCsv, remboursePar, remboursementPermis, remboursementPrevu, totauxReleve, type LigneReleve } from "./regles";
 
 describe("E8 — règles du paiement", () => {
   it("E8.1 : complet = tout, acompte arrondi au franc supérieur, sur place ou sans paiement = rien en ligne", () => {
@@ -28,6 +28,17 @@ describe("E8 — règles du paiement", () => {
     expect(remboursementPermis(7500, paye)).toBe(true);
     expect(remboursementPermis(7501, paye)).toBe(false);
     expect(remboursementPermis(0, paye)).toBe(false);
+  });
+
+  it("D-083 : un remboursement en route chez Stripe compte déjà ; un encaissement en attente, non", () => {
+    const ms = [
+      { sens: "encaissement" as const, etat: "reussi" as const, montantCentimes: 10000 },
+      { sens: "remboursement" as const, etat: "en_attente" as const, montantCentimes: 4000 },
+      { sens: "remboursement" as const, etat: "echoue" as const, montantCentimes: 6000 },
+      { sens: "encaissement" as const, etat: "en_attente" as const, montantCentimes: 10000 },
+    ];
+    expect(payeNet(ms)).toBe(6000);
+    expect(remboursePar(ms)).toBe(4000);
   });
 
   it("ce que la fiche dit de l'argent", () => {

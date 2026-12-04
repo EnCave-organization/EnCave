@@ -2,7 +2,7 @@
  * E8 — Payer, rembourser, relever. Tout passe par `avecCave()` : une cave ne voit jamais l'argent d'une autre.
  * En mode essai (D-079), le prestataire est simulé : aucun argent ne bouge, et la page de paiement le dit.
  */
-import { and, asc, eq, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lt, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import type { Cave } from "./offres";
 import { abandonnerEnAttente, payeDe, rembourserDans } from "./argent";
@@ -13,6 +13,13 @@ import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, type LigneReleve } from "@/domaine/paiement/regles";
 import { verifierPlace } from "@/domaine/reservations/regles";
+import { configPaiement, prestatairePour } from "@/connecteurs/paiement/prestataire";
+import * as stripeReel from "@/connecteurs/paiement/stripe";
+import type { FournisseurPaiement } from "@/domaine/paiement/choix";
+
+/** Les appels à Stripe dont ce fichier a besoin. Les tests les remplacent ; rien d'autre ne parle à Stripe ici. */
+export type PorteStripe = Pick<typeof stripeReel, "creerSession" | "lireSession" | "rembourser">;
+const STRIPE: PorteStripe = stripeReel;
 
 const estJeton = (j: string) => /^[0-9a-f]{64}$/.test(j);
 const MOTIF_EXPIRE = "Paiement non reçu à temps";
@@ -34,6 +41,8 @@ export type PaiementVisiteur = {
   totalCentimes: number;
   aPayerCentimes: number;
   tenueJusquAu: Date | null;
+  /** Le prestataire de cet encaissement : la simulation ou Stripe (fixé à la réservation). */
+  fournisseur: FournisseurPaiement;
 };
 
 /** La page de paiement du visiteur : ce qu'il paie, et s'il est encore temps. */
@@ -54,7 +63,9 @@ export function lirePaiementVisiteur(cave: Cave, jeton: string, maintenant: Date
         .select()
         .from(offreTextes)
         .where(and(eq(offreTextes.offreId, r.offreId), eq(offreTextes.langue, r.langue)));
-      const etat = r.statut === "a_payer" ? (r.tenueJusquAu && r.tenueJusquAu < maintenant ? "expiree" : "a_payer") : p.etat === "reussi" ? "payee" : "expiree";
+      // Payé trop tard, sans place (Stripe, D-083) : l'argent est rendu, la réservation n'existe plus.
+      const tropTard = r.statut === "annulee_visiteur" && r.motifAnnulation === MOTIF_EXPIRE;
+      const etat = r.statut === "a_payer" ? (r.tenueJusquAu && r.tenueJusquAu < maintenant ? "expiree" : "a_payer") : p.etat === "reussi" && !tropTard ? "payee" : "expiree";
       return {
         etat,
         numero: r.numero,
@@ -66,6 +77,7 @@ export function lirePaiementVisiteur(cave: Cave, jeton: string, maintenant: Date
         totalCentimes: r.montantCentimes ?? 0,
         aPayerCentimes: p.montantCentimes,
         tenueJusquAu: r.tenueJusquAu,
+        fournisseur: p.fournisseur,
       };
     },
     b,
@@ -73,8 +85,9 @@ export function lirePaiementVisiteur(cave: Cave, jeton: string, maintenant: Date
 }
 
 /**
- * Le prestataire confirme le paiement (en simulation : le visiteur touche TWINT ou Carte).
+ * La simulation confirme le paiement : le visiteur touche TWINT ou Carte sur la page d'EnCave.
  * Dans le délai, ou après s'il reste la place : confirmée, reçu et alerte. Sinon : rien n'est débité, les places sont rendues.
+ * Seulement pour un encaissement simulé : un paiement Stripe ne se confirme que par Stripe.
  */
 export function confirmerPaiement(cave: Cave, jeton: string, moyen: MoyenPaiement, maintenant: Date, b?: Base): Promise<"payee" | "expiree"> {
   return avecCave(
@@ -89,27 +102,226 @@ export function confirmerPaiement(cave: Cave, jeton: string, moyen: MoyenPaiemen
       const [p] = await tx
         .select()
         .from(paiements)
-        .where(and(eq(paiements.reservationId, r.id), eq(paiements.sens, "encaissement"), eq(paiements.etat, "en_attente")));
+        .where(and(eq(paiements.reservationId, r.id), eq(paiements.sens, "encaissement"), eq(paiements.etat, "en_attente"), eq(paiements.fournisseur, "simulation")));
       if (!p) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.introuvable);
-      if (r.tenueJusquAu && r.tenueJusquAu < maintenant) {
-        // Délai passé : la place n'est plus tenue. On encaisse seulement si le créneau en a encore.
-        const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
-        const c = await creneauVise(tx, cave, o, r.date, r.heure, maintenant, r.id);
-        if (!c || verifierPlace(c, r.adultes + r.enfants, false)) {
-          await liberer(tx, cave.id, r.id, maintenant);
-          return "expiree";
-        }
+      if (!(await placeEncore(tx, cave, r, maintenant))) {
+        await liberer(tx, cave.id, r.id, maintenant);
+        return "expiree";
       }
-      await tx.update(paiements).set({ etat: "reussi", moyen, regleLe: maintenant }).where(eq(paiements.id, p.id));
-      await tx.update(reservations).set({ statut: "confirmee", tenueJusquAu: null, modifieeLe: maintenant }).where(eq(reservations.id, r.id));
-      await noter(tx, cave.id, "reservation", r.id, "payee", { montantCentimes: p.montantCentimes, moyen }, "visiteur");
-      // E8.5 — Le reçu tient dans la confirmation (montant payé, moyen, solde éventuel).
-      await prevenir(tx, cave.id, r, "confirmation");
-      await alerterCave(tx, cave.id, r.id, "nouvelle");
+      await encaisser(tx, cave.id, r, p.id, { moyen, reference: p.reference }, maintenant);
       return "payee";
     },
     b,
   );
+}
+
+type Reservation = typeof reservations.$inferSelect;
+
+/** Dans le délai, la place est tenue. Après, on encaisse seulement si le créneau en a encore. */
+async function placeEncore(tx: Transaction, cave: Cave, r: Reservation, maintenant: Date): Promise<boolean> {
+  if (!r.tenueJusquAu || r.tenueJusquAu >= maintenant) return true;
+  const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
+  const c = await creneauVise(tx, cave, o, r.date, r.heure, maintenant, r.id);
+  return !!c && !verifierPlace(c, r.adultes + r.enfants, false);
+}
+
+/** L'encaissement réussi : la réservation est confirmée, le visiteur reçoit sa confirmation (avec le reçu), la cave son alerte. */
+async function encaisser(tx: Transaction, caveId: string, r: Reservation, paiementId: string, p: { moyen: MoyenPaiement | null; reference: string }, maintenant: Date) {
+  const [ligne] = await tx.update(paiements).set({ etat: "reussi", moyen: p.moyen, reference: p.reference, regleLe: maintenant }).where(eq(paiements.id, paiementId)).returning();
+  await tx.update(reservations).set({ statut: "confirmee", tenueJusquAu: null, modifieeLe: maintenant }).where(eq(reservations.id, r.id));
+  await noter(tx, caveId, "reservation", r.id, "payee", { montantCentimes: ligne.montantCentimes, moyen: p.moyen }, "visiteur");
+  // E8.5 — Le reçu tient dans la confirmation (montant payé, moyen, solde éventuel).
+  await prevenir(tx, caveId, r, "confirmation");
+  await alerterCave(tx, caveId, r.id, "nouvelle");
+}
+
+/* ---------- Stripe (D-083) ---------- */
+
+/** Stripe garde une page de paiement ouverte au moins 30 minutes : les places, elles, restent tenues 15 minutes. */
+const SESSION_MINUTES = 31;
+
+export type OuverturePaiement = { url: string } | { refus: "introuvable" | "expiree" | "payee" };
+
+/**
+ * Le visiteur touche « Payer » : la page de paiement Stripe de la cave, en CHF, dans sa langue.
+ * Une page encore ouverte est reprise (un second toucher ne crée pas un second paiement).
+ * Les appels à Stripe se font hors transaction (D-057).
+ */
+export async function ouvrirPaiementStripe(
+  cave: Cave,
+  jeton: string,
+  adresses: { succes: string; annulation: string },
+  maintenant: Date,
+  porte: PorteStripe = STRIPE,
+  b?: Base,
+): Promise<OuverturePaiement> {
+  const lu = await avecCave(
+    cave.id,
+    async (tx) => {
+      if (!estJeton(jeton)) return null;
+      const [r] = await tx.select().from(reservations).where(eq(reservations.jeton, jeton));
+      if (!r) return null;
+      const [p] = await tx
+        .select()
+        .from(paiements)
+        .where(and(eq(paiements.reservationId, r.id), eq(paiements.sens, "encaissement"), eq(paiements.fournisseur, "stripe")))
+        .orderBy(desc(paiements.creeLe));
+      if (!p) return null;
+      const [t] = await tx.select({ titre: offreTextes.titre }).from(offreTextes).where(and(eq(offreTextes.offreId, r.offreId), eq(offreTextes.langue, LANGUE_DE_SAISIE)));
+      return { r, p, titre: t?.titre ?? "" };
+    },
+    b,
+  );
+  if (!lu) return { refus: "introuvable" };
+  const { r, p } = lu;
+  if (p.etat === "reussi") return { refus: "payee" };
+  if (r.statut !== "a_payer" || p.etat !== "en_attente" || (r.tenueJusquAu && r.tenueJusquAu < maintenant)) return { refus: "expiree" };
+  const prestataire = prestatairePour(cave);
+  if (prestataire.nom !== "stripe") return { refus: "introuvable" };
+  if (p.reference.startsWith("cs_")) {
+    const deja = await porte.lireSession(prestataire.compte, p.reference);
+    if (deja.etat === "ouverte" && deja.url) return { url: deja.url };
+    if (deja.etat === "payee" || deja.etat === "attente") return { url: adresses.succes.replace("{CHECKOUT_SESSION_ID}", deja.id) };
+  }
+  const session = await porte.creerSession({
+    compte: prestataire.compte,
+    montantCentimes: p.montantCentimes,
+    description: [lu.titre, cave.nom].filter(Boolean).join(" · "),
+    langue: r.langue,
+    succes: adresses.succes,
+    annulation: adresses.annulation,
+    expireLe: new Date(maintenant.getTime() + SESSION_MINUTES * 60_000),
+    paiementId: p.id,
+    reservationId: r.id,
+  });
+  await avecCave(cave.id, (tx) => tx.update(paiements).set({ reference: session.id }).where(and(eq(paiements.id, p.id), eq(paiements.etat, "en_attente"))), b);
+  if (!session.url) return { refus: "introuvable" };
+  return { url: session.url };
+}
+
+export type IssueStripe = "payee" | "attente" | "expiree" | "rembourse" | "inconnu";
+
+/**
+ * Stripe dit qu'une page de paiement est payée (avis signé, ou retour du visiteur) : on relit la session chez Stripe,
+ * puis on encaisse. Appelé deux fois pour le même paiement, le second ne fait rien.
+ * Argent reçu sans place à donner (délai passé et créneau plein, réservation annulée entre-temps, second paiement) :
+ * il est rendu en entier, tout de suite, et le visiteur en est prévenu.
+ */
+export async function confirmerPaiementStripe(compte: string, sessionId: string, maintenant: Date, porte: PorteStripe = STRIPE, b?: Base): Promise<{ issue: IssueStripe; caveId: string | null }> {
+  const session = await porte.lireSession(compte, sessionId);
+  if (session.etat !== "payee") return { issue: session.etat === "expiree" ? "expiree" : "attente", caveId: null };
+  const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.paiementCompte, compte)), b);
+  if (!cave || !session.paiementId || !session.paymentIntent || !/^[0-9a-f-]{36}$/.test(session.paiementId)) return { issue: "inconnu", caveId: null };
+  const pi = session.paymentIntent;
+  const issue = await avecCave(
+    cave.id,
+    async (tx): Promise<IssueStripe> => {
+      const [p] = await tx.select().from(paiements).where(and(eq(paiements.id, session.paiementId!), eq(paiements.sens, "encaissement"), eq(paiements.fournisseur, "stripe"))).for("update");
+      if (!p) return "inconnu";
+      const [r] = await tx.select().from(reservations).where(eq(reservations.id, p.reservationId)).for("update");
+      if (p.etat === "reussi" && p.reference === pi) return "payee";
+      const attendu = p.etat === "en_attente" && r.statut === "a_payer";
+      if (attendu && (await placeEncore(tx, cave, r, maintenant))) {
+        await encaisser(tx, cave.id, r, p.id, { moyen: session.moyen, reference: pi }, maintenant);
+        return "payee";
+      }
+      // L'argent est arrivé, mais il n'y a plus rien à lui donner : on le note, puis on le rend.
+      let encaissementId = p.id;
+      if (attendu) {
+        await tx.update(paiements).set({ etat: "reussi", moyen: session.moyen, reference: pi, regleLe: maintenant }).where(eq(paiements.id, p.id));
+        await abandonnerEnAttente(tx, r.id);
+        await tx.update(reservations).set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_EXPIRE, tenueJusquAu: null, modifieeLe: maintenant }).where(eq(reservations.id, r.id));
+        await noter(tx, cave.id, "reservation", r.id, "annulee", { motif: MOTIF_EXPIRE }, "visiteur");
+      } else {
+        const [n] = await tx
+          .insert(paiements)
+          .values({ caveId: cave.id, reservationId: r.id, sens: "encaissement", etat: "reussi", montantCentimes: p.montantCentimes, moyen: session.moyen, fournisseur: "stripe", reference: pi, regleLe: maintenant })
+          .returning({ id: paiements.id });
+        encaissementId = n.id;
+      }
+      const [enc] = await tx.select().from(paiements).where(eq(paiements.id, encaissementId));
+      await tx.insert(paiements).values({
+        caveId: cave.id,
+        reservationId: r.id,
+        sens: "remboursement",
+        etat: "en_attente",
+        montantCentimes: enc.montantCentimes,
+        moyen: session.moyen,
+        fournisseur: "stripe",
+        reference: "",
+        motif: attendu ? MOTIF_EXPIRE : "Paiement reçu sans réservation à confirmer",
+      });
+      await noter(tx, cave.id, "reservation", r.id, "remboursee", { montantCentimes: enc.montantCentimes, motif: "paiement sans place" }, "visiteur");
+      await prevenir(tx, cave.id, r, "remboursement", { montantCentimes: enc.montantCentimes });
+      return "rembourse";
+    },
+    b,
+  );
+  return { issue, caveId: cave.id };
+}
+
+/**
+ * Les remboursements Stripe notés par une action partent ici, hors transaction (D-057), juste après la réponse,
+ * et sinon à la tâche du soir. La clé d'idempotence (la ligne EnCave) empêche Stripe de rembourser deux fois.
+ */
+export async function executerRemboursements(caveId: string, maintenant: Date, porte: PorteStripe = STRIPE, b?: Base): Promise<number> {
+  if (porte === STRIPE && configPaiement().mode === "simulation") return 0;
+  const a = await avecCave(
+    caveId,
+    async (tx) => {
+      const [cave] = await tx.select().from(caves).where(eq(caves.id, caveId));
+      const enAttente = await tx
+        .select()
+        .from(paiements)
+        .where(and(eq(paiements.sens, "remboursement"), eq(paiements.etat, "en_attente"), eq(paiements.fournisseur, "stripe")))
+        .orderBy(asc(paiements.creeLe));
+      const lignes = [];
+      for (const rb of enAttente) {
+        const [enc] = await tx
+          .select({ reference: paiements.reference })
+          .from(paiements)
+          .where(and(eq(paiements.reservationId, rb.reservationId), eq(paiements.sens, "encaissement"), eq(paiements.etat, "reussi"), eq(paiements.fournisseur, "stripe")))
+          .orderBy(desc(paiements.regleLe));
+        lignes.push({ id: rb.id, montant: rb.montantCentimes, pi: enc?.reference ?? "" });
+      }
+      return { compte: cave?.paiementCompte ?? null, lignes };
+    },
+    b,
+  );
+  if (!a.compte || !a.lignes.length) return 0;
+  let n = 0;
+  for (const l of a.lignes) {
+    if (!l.pi.startsWith("pi_")) {
+      console.error("Remboursement Stripe : encaissement introuvable pour la ligne", l.id);
+      continue;
+    }
+    try {
+      const fait = await porte.rembourser(a.compte, l.pi, l.montant, l.id);
+      await avecCave(caveId, (tx) => tx.update(paiements).set({ etat: fait.etat, reference: fait.id, regleLe: maintenant }).where(and(eq(paiements.id, l.id), eq(paiements.etat, "en_attente"))), b);
+      if (fait.etat === "reussi") n++;
+      else console.error("Remboursement Stripe refusé pour la ligne", l.id);
+    } catch (e) {
+      const code = (e as { statusCode?: number }).statusCode;
+      if (code && code >= 400 && code < 500 && code !== 429) {
+        // Stripe refuse pour de bon (déjà remboursé, montant trop grand…) : la ligne échoue, l'argent n'est plus compté comme rendu.
+        await avecCave(caveId, (tx) => tx.update(paiements).set({ etat: "echoue", regleLe: maintenant }).where(and(eq(paiements.id, l.id), eq(paiements.etat, "en_attente"))), b);
+        console.error("Remboursement Stripe refusé pour la ligne", l.id, e instanceof Error ? e.message : e);
+      } else {
+        // Réseau ou Stripe indisponible : la ligne reste en attente, la tâche du soir réessaie avec la même clé.
+        console.error("Remboursement Stripe : échec, nouvel essai ce soir.", l.id, e instanceof Error ? e.message : e);
+      }
+    }
+  }
+  return n;
+}
+
+/** Pour la tâche du soir : les remboursements restés en route, cave par cave. */
+export async function executerRemboursementsPourToutes(maintenant: Date, b?: Base): Promise<number> {
+  if (configPaiement().mode === "simulation") return 0;
+  const toutes = await sansCave((tx) => tx.select({ id: caves.id }).from(caves), b);
+  let n = 0;
+  for (const c of toutes) n += await executerRemboursements(c.id, maintenant, STRIPE, b).catch((e) => (console.error("Remboursements : échec pour une cave.", e), 0));
+  return n;
 }
 
 async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date) {

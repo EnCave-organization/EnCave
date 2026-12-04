@@ -377,7 +377,8 @@ async function viderDemo(tx: Transaction, id: string) {
       alertes: ["nouvelle", "modification", "annulation", "demande", "resume"],
       couleur: "#8a1c2c", logoUrl: null,
       moduleDelaiMinSecondes: 3, moduleDelaiMaxMinutes: 120, moduleMaxParVisiteur: 3, moduleMaxParAdresse: 20, moduleFenetreMinutes: 60,
-      ageMinimum: 18, assistantActif: true, assistantAutomatique: false, lienAvisGoogle: "", paiementCompte: null,
+      ageMinimum: 18, assistantActif: true, assistantAutomatique: false, lienAvisGoogle: "",
+      // Le compte Stripe de test relié reste relié (D-083) : il vit chez Stripe, la remise à zéro ne le recrée pas.
     })
     .where(eq(caves.id, id));
 }

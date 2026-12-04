@@ -54,6 +54,11 @@ export type TextesModule = {
   paiementCarte: string;
   paiementExpire: string;
   paiementFait: string;
+  /** Stripe (D-083) : la page de paiement de la cave, TWINT ou carte. */
+  paiementStripe: (twint: boolean) => string;
+  paiementTest: string;
+  paiementAttente: string;
+  paiementErreur: string;
   age: (ans: number) => string;
   confirmer: (montant: string | null) => string;
   envoyerDemande: string;
@@ -126,6 +131,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementCarte: "Payer par carte",
     paiementExpire: "Le temps pour payer est passé et le créneau n'a plus de place. Rien n'a été débité. Choisissez un autre moment.",
     paiementFait: "Cette réservation est déjà payée.",
+    paiementStripe: (twint) => (twint ? "Vous payez sur la page sécurisée de Stripe, par TWINT ou par carte. L'argent va directement à la cave." : "Vous payez par carte sur la page sécurisée de Stripe. L'argent va directement à la cave."),
+    paiementTest: "Mode test : aucun argent réel n'est débité.",
+    paiementAttente: "Votre paiement est en cours de confirmation. Rechargez cette page dans un instant.",
+    paiementErreur: "La page de paiement n'a pas pu s'ouvrir. Réessayez dans un instant.",
     age: (ans) => `La dégustation de vin est réservée aux personnes de ${ans} ans et plus.`,
     confirmer: (m) => (m ? `Réserver · ${m}` : "Réserver"),
     envoyerDemande: "Envoyer la demande",
@@ -205,6 +214,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementCarte: "Mit Karte bezahlen",
     paiementExpire: "Die Zeit zum Bezahlen ist abgelaufen und der Termin ist nicht mehr frei. Es wurde nichts belastet. Bitte wählen Sie einen anderen Zeitpunkt.",
     paiementFait: "Diese Buchung ist bereits bezahlt.",
+    paiementStripe: (twint) => (twint ? "Sie bezahlen auf der sicheren Seite von Stripe, mit TWINT oder Karte. Das Geld geht direkt an die Kellerei." : "Sie bezahlen mit Karte auf der sicheren Seite von Stripe. Das Geld geht direkt an die Kellerei."),
+    paiementTest: "Testmodus: Es wird kein echtes Geld belastet.",
+    paiementAttente: "Ihre Zahlung wird bestätigt. Laden Sie diese Seite gleich neu.",
+    paiementErreur: "Die Zahlungsseite konnte nicht geöffnet werden. Bitte versuchen Sie es gleich noch einmal.",
     age: (ans) => `Die Weindegustation ist Personen ab ${ans} Jahren vorbehalten.`,
     confirmer: (m) => (m ? `Buchen · ${m}` : "Buchen"),
     envoyerDemande: "Anfrage senden",
@@ -284,6 +297,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementCarte: "Pay by card",
     paiementExpire: "The time to pay has run out and the slot is no longer free. Nothing was charged. Please choose another time.",
     paiementFait: "This booking is already paid.",
+    paiementStripe: (twint) => (twint ? "You pay on Stripe's secure page, with TWINT or by card. The money goes straight to the winery." : "You pay by card on Stripe's secure page. The money goes straight to the winery."),
+    paiementTest: "Test mode: no real money is charged.",
+    paiementAttente: "Your payment is being confirmed. Reload this page in a moment.",
+    paiementErreur: "The payment page could not open. Please try again in a moment.",
     age: (ans) => `Wine tasting is for people aged ${ans} and over.`,
     confirmer: (m) => (m ? `Book · ${m}` : "Book"),
     envoyerDemande: "Send request",
