@@ -27,6 +27,7 @@ import { MESSAGES_PAIEMENT } from "@/domaine/paiement/regles";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import type { Langue } from "@/domaine/offres/choix";
 import { MESSAGES_RESERVATION, MOTIF_ERREUR, type CleMessageReservation } from "@/domaine/reservations/regles";
+import { retourValide } from "../retour";
 
 /** Ce que les formulaires reçoivent quand l'enregistrement est refusé. */
 export type EtatFormulaire = { erreur?: string };
@@ -69,6 +70,19 @@ async function faire(slug: string, chemin: string, ecrire: () => Promise<unknown
   }
   revalidatePath(`/cave/${slug}`, "layout");
   redirect(avec(chemin, { fait }));
+}
+
+/** Comme `faire`, mais le succès ramène à l'écran de départ ; un refus reste sur la fiche, qui l'explique. */
+async function faireEtRevenir(slug: string, id: string, retour: string, ecrire: () => Promise<unknown>, fait: string) {
+  try {
+    await ecrire();
+  } catch (e) {
+    // La fiche garde l'écran de départ, pour que « ← » y mène encore.
+    if (e instanceof SaisieReservationRefusee) redirect(avec(fiche(slug, id), { erreur: `r-${cleDe(e.message)}`, de: retour }));
+    throw e;
+  }
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(avec(retour, { fait, r: id }));
 }
 
 /** Pour les formulaires : le refus revient dans le formulaire, qui garde la saisie. */
@@ -154,12 +168,21 @@ export async function annuler(slug: string, id: string, _avant: EtatFormulaire, 
   if (refus) return refus;
   revalidatePath(`/cave/${slug}`, "layout");
   // D-068 : une erreur de saisie s'annule sans message ; le toast le dit.
-  redirect(`${fiche(slug, id)}?fait=${texte(fd, "motif") === MOTIF_ERREUR ? "annulee-sans-message" : "annulee"}`);
+  const sansMessage = texte(fd, "motif") === MOTIF_ERREUR;
+  // Refonte : un refus de demande ramène à l'écran de départ (la liste par défaut), avec un message qui rouvre la fiche.
+  const de = retourValide(slug, texte(fd, "de"));
+  if (texte(fd, "refus") === "1" || de) {
+    const refusee = texte(fd, "refus") === "1";
+    redirect(avec(de ?? `/cave/${slug}/reservations`, { fait: `${refusee ? "refusee" : "annulee"}${sansMessage ? "-sans-message" : ""}`, r: id }));
+  }
+  redirect(`${fiche(slug, id)}?fait=${sansMessage ? "annulee-sans-message" : "annulee"}`);
 }
 
-export async function confirmer(slug: string, id: string) {
+/** Après « Confirmer » : retour à l'écran de départ (la liste par défaut), avec un message qui rouvre la fiche. */
+export async function confirmer(slug: string, id: string, fd: FormData) {
   const c = await cave(slug);
-  await faire(slug, fiche(slug, id), () => confirmerDemande(c.id, id), "confirmee");
+  const retour = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
+  await faireEtRevenir(slug, id, retour, () => confirmerDemande(c.id, id), "confirmee");
 }
 
 export async function presence(slug: string, id: string, statut: "venue" | "absente") {
@@ -174,9 +197,10 @@ export async function chiffrer(slug: string, id: string, fd: FormData) {
   await faire(slug, fiche(slug, id), () => chiffrerDemande(c.id, id, Number.isFinite(prix) ? prix : 0), "chiffree");
 }
 
-export async function accepter(slug: string, id: string) {
+export async function accepter(slug: string, id: string, fd: FormData) {
   const c = await cave(slug);
-  await faire(slug, fiche(slug, id), () => accepterDevis(c.id, id), "acceptee");
+  const retour = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
+  await faireEtRevenir(slug, id, retour, () => accepterDevis(c.id, id), "acceptee");
 }
 
 /** Glisser une réservation dans l'agenda (D-062), après confirmation. */

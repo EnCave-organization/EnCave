@@ -8,6 +8,7 @@ import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { MOTIFS_ANNULATION, MOTIFS_REFUS } from "@/domaine/reservations/regles";
 import { caveOu404 } from "../../../donnees";
 import { FormulaireAnnulation } from "./formulaire";
+import { retourValide } from "../../../retour";
 import { instantDepuis } from "@/domaine/calendrier/heure";
 import { formaterChf } from "@/domaine/offres/format";
 import { payeNet, remboursementPrevu } from "@/domaine/paiement/regles";
@@ -15,15 +16,17 @@ import { payeNet, remboursementPrevu } from "@/domaine/paiement/regles";
 export const metadata = { title: "Annuler la réservation · EnCave" };
 
 /** E3.7 — Annuler (ou refuser une demande) avec un motif ; le visiteur est prévenu. */
-export default async function PageAnnuler({ params }: PageProps<"/cave/[slug]/reservations/[id]/annuler">) {
+export default async function PageAnnuler({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]/annuler">) {
   const { slug, id } = await params;
+  const q = await searchParams;
   const cave = await caveOu404(slug, "gerer_reservations");
   const r = await lireReservation(cave.id, id);
   if (!r) notFound();
   const refus = r.statut === "demandee";
   const v = r.visiteur;
   const prevenu = v.email || v.telephone ? `${v.nom} sera prévenu en ${LIBELLES_LANGUE[r.langue].toLowerCase()}.` : "Ce visiteur n'a ni e-mail ni téléphone : préviens-le toi-même.";
-  const fiche = `/cave/${slug}/reservations/${id}`;
+  const de = retourValide(slug, q.de);
+  const fiche = `/cave/${slug}/reservations/${id}${de ? `?de=${encodeURIComponent(de)}` : ""}`;
   // E8.3 — Ce qui sera rendu, dit avant de confirmer (campagne vigneron E6 à E8).
   const paye = payeNet(r.paiements);
   const maintenant = new Date();
@@ -52,7 +55,7 @@ export default async function PageAnnuler({ params }: PageProps<"/cave/[slug]/re
           </span>
         </div>
       )}
-      <FormulaireAnnulation slug={slug} id={id} motifs={refus ? MOTIFS_REFUS : MOTIFS_ANNULATION} refus={refus} prevenu={prevenu} retour={fiche} />
+      <FormulaireAnnulation slug={slug} id={id} motifs={refus ? MOTIFS_REFUS : MOTIFS_ANNULATION} refus={refus} prevenu={prevenu} retour={fiche} de={de} />
     </>
   );
 }

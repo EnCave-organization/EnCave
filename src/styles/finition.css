@@ -365,3 +365,29 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
   .offre-etapes .savebar > .ec-btn--primary{grid-column:2}
   .offre-etapes .savebar > .ec-btn{margin:0;justify-content:center}
 }
+
+/* ---------- Demandes : liste pleine largeur, puis liste + détail côte à côte (refonte, spec 3.02) ---------- */
+.inbox{grid-template-columns:minmax(0,1fr)}
+.inbox:not([data-open]) .ib-detail{display:none}
+.inbox[data-open]{grid-template-columns:var(--list-w) minmax(0,1fr)}
+.inbox[data-open] .ib-list{position:sticky;top:var(--space-4)}
+.inbox[data-open] .ib-detail{padding:var(--space-6);border-radius:var(--radius-xl);background:var(--surface);box-shadow:var(--double-bord),var(--shadow-card);min-width:0}
+.inbox[data-open] .ib-body{max-width:none}
+/* Sans demande ouverte, une ligne de tableau : canal · nom et heure · aperçu sur une ligne · pastilles. */
+.inbox:not([data-open]) .ib-item{align-items:center}
+.inbox:not([data-open]) .ib-main{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr) auto;align-items:center;gap:var(--space-4)}
+.inbox:not([data-open]) .ib-top{flex-direction:column;align-items:flex-start;gap:2px}
+.inbox:not([data-open]) .ib-text{-webkit-line-clamp:1;margin:0}
+.inbox:not([data-open]) .ib-pill{margin:0;justify-content:flex-end}
+.ib-item.is-cur{background:var(--brand-tint)}
+.ib-item.is-cur .ec-row-title{color:var(--brand-text)}
+
+@container app (max-width:899px){
+  .inbox[data-open]{grid-template-columns:minmax(0,1fr)}
+  .inbox[data-open] .ib-detail{padding:0;background:none;box-shadow:none}
+  .app:has(.inbox[data-open]) .ib-entete{display:none}
+  .inbox:not([data-open]) .ib-main{display:block}
+  .inbox:not([data-open]) .ib-top{flex-direction:row;align-items:baseline}
+  .inbox:not([data-open]) .ib-text{-webkit-line-clamp:2;margin-top:2px}
+  .inbox:not([data-open]) .ib-pill{margin-top:6px;justify-content:flex-start}
+}

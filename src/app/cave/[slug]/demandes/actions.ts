@@ -93,7 +93,8 @@ export async function envoyerReponse(slug: string, id: string, fd: FormData) {
       const r = await validerReponse(c, id, texte(fd, "reponse"), c.acces.nom);
       if (r.etat === "a_la_main") return `${boite(slug, id)}?fait=remplis`;
       expedierBientot(c.id);
-      return `${boite(slug, id)}?fait=envoyee`;
+      // Refonte : la réponse partie, on revient à la liste ; le message rouvre la demande.
+      return `${boite(slug)}?fait=envoyee&d=${id}`;
     },
     slug,
   );
@@ -115,7 +116,7 @@ export async function ecrireReponse(slug: string, id: string, fd: FormData) {
         await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter);
         const r = await validerReponse(c, id, ecrit, c.acces.nom);
         if (r.etat !== "a_la_main") expedierBientot(c.id);
-        return `${boite(slug, id)}?fait=envoyee`;
+        return `${boite(slug)}?fait=envoyee&d=${id}`;
       }
       await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter);
       return `${boite(slug, id)}?fait=traduite`;
@@ -128,7 +129,7 @@ export async function classer(slug: string, id: string) {
   const c = await exigerAccesAction(slug, "demandes");
   await faire(boite(slug, id), async () => {
     await classerDemande(c.id, id);
-    return `${boite(slug)}?fait=classee`;
+    return `${boite(slug)}?fait=classee&d=${id}`;
   }, slug);
 }
 

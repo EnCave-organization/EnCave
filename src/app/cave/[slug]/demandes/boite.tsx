@@ -401,7 +401,7 @@ export async function Boite({
   const erreur = typeof q.erreur === "string" ? ERREURS[q.erreur] : undefined;
   return (
     <>
-      <div className="head">
+      <div className="head ib-entete">
         <div>
           <h1 className="title-page">Demandes</h1>
           <p className="sum">
@@ -458,7 +458,13 @@ export async function Boite({
         </div>
         <div className="ib-detail">{ouverte && <Detail slug={slug} d={ouverte} ecrire={q.ecrire === "1"} gere={gere} maintenant={maintenant} />}</div>
       </div>
-      {fait && <Toast texte={fait} />}
+      {fait && (
+        <Toast
+          key={`${q.fait}-${q.d}`}
+          texte={fait}
+          annuler={typeof q.d === "string" && /^[0-9a-f-]{36}$/.test(q.d) && !ouverte ? <Lien href={`/cave/${slug}/demandes/${q.d}`}>Voir</Lien> : undefined}
+        />
+      )}
     </>
   );
 }
