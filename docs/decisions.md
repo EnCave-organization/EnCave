@@ -517,3 +517,4 @@ maj: 2026-12-03
 **Prix TWINT chez Stripe :** 1,9 % + 0,30 CHF par paiement (https://stripe.com/en-ch/pricing/local-payment-methods). TWINT est validé cave par cave : mentions légales, conditions générales de vente, prix en CHF sur la page de réservation (https://docs.stripe.com/payments/twint).
 **Décidé par :** agent (passage en réel : Sam)
 **Statut :** active
+**Complément (04.12.2026, PR #77) :** Stripe refuse `card_payments` sans `transfers` à la création d'un compte connecté. La capacité `transfers` est donc demandée aussi ; EnCave ne fait aucun transfert (paiements directs).
