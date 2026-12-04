@@ -108,7 +108,7 @@ export function Coquille({
           </p>
           <ol className="mod-steps">
             {T.etapes.map((s, i) => (
-              <li key={s} className={i === etape ? "is-cur" : i < etape ? "is-done" : ""} aria-current={i === etape ? "step" : undefined}>
+              <li key={s} className={i === etape ? "is-cur" : i < etape ? "is-done" : ""} aria-current={i === etape ? "step" : undefined} aria-label={s}>
                 <i className="mod-seg-nom">{s}</i>
               </li>
             ))}

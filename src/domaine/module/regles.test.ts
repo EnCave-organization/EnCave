@@ -138,3 +138,11 @@ describe("textes du module (E5.4, section 12)", () => {
     for (const mot of ["Réserver", "personnes", "Annulation", "Confirmation", "cave "]) expect(de).not.toContain(mot);
   });
 });
+
+describe("progression du visiteur, dans sa langue (D-090)", () => {
+  it("nomme l'étape en cours sur le total", () => {
+    expect(TEXTES_MODULE.fr.etapeSur(2, 4)).toBe("Étape 2 sur 4");
+    expect(TEXTES_MODULE.de.etapeSur(2, 4)).toBe("Schritt 2 von 4");
+    expect(TEXTES_MODULE.en.etapeSur(2, 4)).toBe("Step 2 of 4");
+  });
+});
