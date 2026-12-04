@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { creerOffreEnEtapes } from "./aide-offre";
 
 // Parcours E4 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 // Sans EMAILS_MODE, l'application est en mode essai (D-064) : rien ne part, tout est visible.
@@ -13,25 +14,7 @@ async function sansDefilementHorizontal(page: Page) {
 
 /** Une offre publiée en français seulement, à 11:00 et 16:00 tous les jours. */
 async function offreReservable(page: Page, titre: string): Promise<string> {
-  await page.goto(`${CAVE}/offres/nouvelle`);
-  await page.getByLabel("Titre", { exact: true }).fill(titre);
-  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
-  await page.getByRole("button", { name: "Publier", exact: true }).click();
-  await page.getByRole("button", { name: "Publier sans ces langues" }).click();
-  await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
-  await page.getByRole("link", { name: "Disponibilités" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Disponibilités" })).toBeVisible();
-  const id = page.url().split("/offres/")[1].split("/")[0];
-  for (const heure of ["11:00", "16:00"]) {
-    const ajout = page.getByRole("form", { name: "Ajouter une heure" });
-    for (const j of ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]) {
-      if (!(await ajout.getByRole("checkbox", { name: j }).isChecked())) await ajout.getByText(j, { exact: true }).click();
-    }
-    await ajout.getByLabel("Heure").fill(heure);
-    await ajout.getByRole("button", { name: "Ajouter cette heure" }).click();
-    await expect(page.getByRole("button", { name: `Lundi ${heure}` })).toHaveAttribute("aria-pressed", "true");
-  }
-  return id;
+  return creerOffreEnEtapes(page, CAVE, { titre, heures: ["11:00", "16:00"] });
 }
 
 const dansDixJours = () => new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);

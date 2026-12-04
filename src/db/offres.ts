@@ -5,7 +5,9 @@
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
-import { caves, journal, offreHoraires, offreOptions, offrePhotos, offreTextes, offres } from "./schema";
+import { caves, journal, offreDates, offreHoraires, offreOptions, offrePhotos, offreTextes, offres, offresIncompatibles } from "./schema";
+import { paireOrdonnee } from "@/domaine/calendrier/regles";
+import type { CreneauxSaisis } from "@/domaine/calendrier/saisie-creneaux";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import {
@@ -196,6 +198,42 @@ export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base): Promise<string
     async (tx) => {
       const id = await insererOffre(tx, cave.id, offreNeuve(cave, s));
       await noter(tx, cave.id, id, "creee");
+      return id;
+    },
+    b,
+  );
+}
+
+/**
+ * Refonte (D-088) — Créer une offre avec ses créneaux, en une transaction : l'offre, son mode de réservation,
+ * ses heures ou ses dates, et les offres avec lesquelles elle ne peut pas avoir lieu.
+ */
+export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSaisis, b?: Base): Promise<string> {
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const ids = c.incompatibles;
+      if (ids.length) {
+        // Seules les offres de la cave sont visibles ici : une offre d'une autre cave n'est pas trouvée.
+        const trouvees = await tx.select({ id: offres.id }).from(offres).where(inArray(offres.id, ids));
+        if (trouvees.length !== ids.length) throw new Introuvable();
+      }
+      const id = await insererOffre(tx, cave.id, { ...offreNeuve(cave, s), modeDisponibilite: c.mode });
+      if (c.horaires.length) {
+        await tx.insert(offreHoraires).values(c.horaires.map((h) => ({ offreId: id, caveId: cave.id, jour: h.jour, heure: h.heure }))).onConflictDoNothing();
+      }
+      if (c.dates.length) {
+        await tx.insert(offreDates).values(c.dates.map((d) => ({ offreId: id, caveId: cave.id, date: d.date, heure: d.heure }))).onConflictDoNothing();
+      }
+      if (ids.length) {
+        await tx.insert(offresIncompatibles).values(
+          ids.map((autre) => {
+            const [offreA, offreB] = paireOrdonnee(id, autre);
+            return { caveId: cave.id, offreA, offreB };
+          }),
+        );
+      }
+      await noter(tx, cave.id, id, "creee", { mode: c.mode, horaires: c.horaires.length, dates: c.dates.length, incompatibles: ids.length });
       return id;
     },
     b,

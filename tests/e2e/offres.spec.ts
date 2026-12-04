@@ -1,9 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { creerOffreEnEtapes } from "./aide-offre";
 
 // Parcours E1 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets/offres";
 
 test.describe.configure({ mode: "serial" });
+
+/** Sur téléphone, les étapes se passent avec « Continuer » : le prix à l'étape 3, puis jusqu'à « Relire et publier ». */
+async function jusquARelire(page: Page) {
+  const continuer = () => page.getByRole("button", { name: "Continuer" }).click();
+  await continuer();
+  await continuer();
+  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
+  await continuer();
+  await continuer();
+  await continuer();
+  await expect(page.getByRole("heading", { name: "Relire et publier" })).toBeVisible();
+}
 
 test("la liste range les offres : à régler, réservables, archivées", async ({ page }) => {
   await page.goto(CAVE);
@@ -15,54 +28,79 @@ test("la liste range les offres : à régler, réservables, archivées", async (
   expect(largeur).toBeLessThanOrEqual(390);
 });
 
-test("créer une offre et la publier en français seulement, au clavier", async ({ page }) => {
+test("créer une offre en six étapes, créneaux compris, et la publier en français seulement", async ({ page }) => {
   const titre = `Dégustation e2e ${Date.now()}`;
   const debut = Date.now();
   await page.goto(CAVE);
   await page.getByRole("link", { name: "Nouvelle offre" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Nouvelle offre" })).toBeVisible();
+  // « Continuer » vérifie l'étape : sans titre, on reste, avec un message sous le champ (pas de bulle du navigateur).
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(page.getByText("Ce champ est à remplir.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "L'offre" })).toBeVisible();
+  await page.locator("input[name=titre]").fill(titre);
+  await page.getByRole("button", { name: "Continuer" }).click();
   // Valeurs de départ tirées des réglages de la cave (seed).
   await expect(page.getByLabel("Lieu de rendez-vous", { exact: true })).toHaveValue("Au caveau, Chemin des Murets 3, 1926 Fully");
-  await page.getByLabel("Titre", { exact: true }).fill(titre);
+  await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  // Une heure ajoutée vaut pour tous les jours ; on retire le dimanche, et une heure sans jour bloque l'étape.
+  await page.getByLabel("Heure à ajouter").fill("10:00");
+  await page.getByRole("button", { name: "Ajouter l'heure" }).click();
+  await page.getByRole("button", { name: "Dimanche 10:00" }).click();
+  await expect(page.getByText("6 créneaux par semaine.", { exact: false })).toBeVisible();
+  await page.getByLabel("Heure à ajouter").fill("15:00");
+  await page.getByRole("button", { name: "Ajouter l'heure" }).click();
+  for (const j of ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]) await page.getByRole("button", { name: `${j} 15:00` }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(page.getByText("Coche au moins un jour, ou retire cette heure.")).toBeVisible();
+  await page.getByRole("button", { name: "Retirer 15:00" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(page.getByText("Créneaux réguliers · 6 créneaux par semaine.")).toBeVisible();
   await page.getByRole("button", { name: "Publier", exact: true }).click();
-  // L'allemand et l'anglais n'ont pas de texte : la cave doit choisir explicitement.
-  await expect(page.getByText(/Des langues n'ont pas de texte/)).toBeVisible();
-  await page.getByRole("button", { name: "Publier sans ces langues" }).click();
-  await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
+  // Retour à la liste, avec un message qui ouvre l'offre.
+  await expect(page.getByText("Offre publiée : les visiteurs peuvent la réserver.")).toBeVisible();
   expect(Date.now() - debut).toBeLessThan(5 * 60_000);
-
-  await page.goto(CAVE);
   const ligne = page.getByRole("listitem").filter({ hasText: titre });
   await expect(ligne.getByText("FR", { exact: true })).toBeVisible();
   await expect(ligne.getByText("DE", { exact: true })).toHaveCount(0);
 });
 
-test("« Publier » sur une offre déjà enregistrée dit quelle langue reste à relire", async ({ page }) => {
-  const titre = `Brouillon e2e ${Date.now()}`;
+test("publier sans créneau est refusé dans les étapes", async ({ page }) => {
   await page.goto(`${CAVE}/nouvelle`);
-  await page.getByLabel("Titre", { exact: true }).fill(titre);
-  await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
-  await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
-  await expect(page.getByText("Offre enregistrée.")).toBeVisible();
+  await page.getByLabel("Titre", { exact: true }).fill(`Sans créneau e2e ${Date.now()}`);
+  await jusquARelire(page);
+  await page.getByRole("button", { name: "Publier", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Les créneaux" })).toBeVisible();
+  await expect(page.getByText(/Ajoute au moins un créneau/).first()).toBeVisible();
+});
+
+test("« Publier » sur un brouillon déjà enregistré dit quelle langue reste à relire", async ({ page }) => {
+  const titre = `Brouillon e2e ${Date.now()}`;
+  const id = await creerOffreEnEtapes(page, "/cave/trois-murets", { titre, prix: "28", publier: false });
+  await expect(page.getByText("Brouillon enregistré.", { exact: false })).toBeVisible();
+  await page.goto(`${CAVE}/${id}`);
   // Campagne métier du 3.12.2026 : ici, « Publier » ne répondait rien.
   await page.getByRole("button", { name: "Publier", exact: true }).click();
   await expect(page.getByText(/Des langues n'ont pas de texte/)).toBeVisible();
   // Campagne 3 : une langue vide n'est pas dite « pas encore relue ».
   await expect(page.getByText(/Pas de texte en allemand et en anglais\./)).toBeVisible();
   await page.getByRole("button", { name: "Publier sans ces langues" }).click();
-  await expect(page.getByText("Publiée, sans créneau").first()).toBeVisible();
+  await expect(page.getByText(/Elle sera réservable dès qu'elle aura un créneau à venir/)).toBeVisible();
 });
 
 test("une erreur de saisie s'affiche sous le champ, sans perdre ce qui est écrit", async ({ page }) => {
   await page.goto(`${CAVE}/nouvelle`);
   await page.getByLabel("Titre", { exact: true }).fill("Offre avec erreur");
+  await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Personnes au minimum").fill("8");
   await page.getByLabel("Personnes au maximum").fill("4");
-  await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
   await expect(page.getByText("Le maximum doit être au moins égal au minimum.")).toBeVisible();
-  await expect(page.getByLabel("Titre", { exact: true })).toHaveValue("Offre avec erreur");
+  await expect(page.getByRole("heading", { name: "Le déroulement" })).toBeVisible();
+  await expect(page.locator("input[name=titre]")).toHaveValue("Offre avec erreur");
 });
 
 // E1.7 sans clé OpenRouter (CI) : l'échec de l'IA ne fait rien perdre et le dit.
@@ -70,6 +108,7 @@ test("si l'IA ne répond pas, l'offre est enregistrée et la cave peut écrire l
   const titre = `Visite e2e ${Date.now()}`;
   await page.goto(`${CAVE}/nouvelle`);
   await page.getByLabel("Titre", { exact: true }).fill(titre);
+  await jusquARelire(page);
   await page.getByRole("tab", { name: /Anglais/ }).click();
   await page.getByRole("button", { name: "Proposer le texte" }).last().click();
   await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();

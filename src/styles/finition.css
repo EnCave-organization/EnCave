@@ -306,3 +306,62 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .equipe-role{margin-top:var(--space-2)}
 .equipe-role select.ec-input{min-height:var(--control-sm);height:var(--control-sm);width:auto;padding-left:var(--space-3);font-size:var(--fs-sm)}
 .equipe-role .ec-btn{min-height:var(--control-sm);padding:0 var(--space-3);font-size:var(--fs-sm)}
+
+/* ---------- Nouvelle offre en six étapes (D-088) ---------- */
+.offre-etapes{max-width:var(--form-max);display:grid;gap:var(--space-4)}
+.etapes{list-style:none;margin:0;padding:var(--space-1);display:flex;flex-wrap:wrap;gap:var(--space-1);border-radius:var(--radius-pill);background:var(--surface-muted);width:max-content;max-width:100%}
+.etape-pastille{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--control-sm);padding:0 var(--space-3) 0 var(--space-1);border:0;border-radius:var(--radius-pill);background:none;color:var(--ink-3);font:600 var(--fs-sm)/1 var(--font-ui);cursor:pointer;
+  transition:background var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring)}
+.etape-pastille:hover{color:var(--ink)}
+.etape-pastille[aria-current=step]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-button)}
+.etape-pastille[data-faite]{color:var(--ink-2)}
+.etape-num{display:inline-grid;place-items:center;width:var(--bubble-sm);height:var(--bubble-sm);border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 var(--hair) var(--line-strong);font-variant-numeric:tabular-nums}
+.etape-num .ec-icon{width:14px;height:14px;color:var(--ok-mark)}
+.etape-pastille[aria-current=step] .etape-num{background:var(--brand);color:var(--surface);box-shadow:none}
+.etape-pastille[data-erreur] .etape-num{box-shadow:inset 0 0 0 1.5px var(--danger-text);color:var(--danger-text)}
+.etapes-tel{display:none;margin:0;font:600 var(--fs-sm)/1.3 var(--font-ui);color:var(--ink-2)}
+.etapes-barre{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--space-1);margin-top:var(--space-2)}
+.etapes-barre span{height:4px;border-radius:var(--radius-pill);background:var(--line-strong)}
+.etapes-barre span[data-faite]{background:var(--brand)}
+.etape:not([hidden]){animation:fin-etape var(--dur-move) var(--ease-spring)}
+@keyframes fin-etape{from{opacity:0;transform:translateY(12px)}}
+.etape .ec-card-title:focus{outline:0}
+.offre-etapes .savebar{justify-content:flex-end}
+.offre-etapes .savebar > .t,.offre-etapes .savebar > button:first-child{margin-right:auto}
+.recap{list-style:none;margin:0;padding:0}
+.recap .line .t span{color:var(--ink-2)}
+
+/* Créneaux d'une nouvelle offre */
+.cr-champ-heure{width:auto;min-width:8.5em}
+.optadd > .cr-champ-heure{flex:0 0 9.5em}
+.creneaux-saisie .ec-well{margin:0}
+.cr-raccourcis{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.cr-heures{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.cr-heure{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--space-2) var(--space-4);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);border-radius:var(--radius-lg);background:var(--surface-muted)}
+.cr-heure > .ec-erreur-champ{grid-column:1/-1}
+.cr-h{font:700 20px/1 var(--font-display);font-stretch:var(--stretch-display);font-variant-numeric:tabular-nums}
+.cr-jours{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.cr-jour{min-width:var(--control-sm);min-height:var(--control-sm);padding:0 var(--space-2);border:0;border-radius:var(--radius-pill);background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 var(--hair) var(--line-strong);font:600 var(--fs-sm)/1 var(--font-ui);cursor:pointer;
+  transition:background var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.cr-jour[aria-pressed=true]{background:var(--brand-tint);color:var(--brand-text);box-shadow:inset 0 0 0 1.5px var(--brand-text)}
+.cr-jour:active{transform:scale(var(--press))}
+.cr-dates{list-style:none;margin:0;padding:0}
+.cr-avance summary{cursor:pointer;font:600 var(--fs-sm)/1.4 var(--font-ui);color:var(--brand-text);min-height:var(--touch-min);display:flex;align-items:center}
+.cr-avance[open] summary{margin-bottom:var(--space-2)}
+.ec-well{padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--surface-muted);color:var(--ink-2);font-size:var(--fs-sm);line-height:1.45}
+.ec-toast a{display:inline-flex;align-items:center;color:inherit;font:700 var(--fs-md)/1 var(--font-ui);white-space:nowrap}
+
+@media (max-width:899px){
+  .etapes{display:none}
+  .etapes-tel{display:block}
+  .cr-heure{grid-template-columns:1fr auto;padding-left:var(--space-3)}
+  .cr-heure .cr-jours{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(7,1fr)}
+  .cr-jour{min-width:0;padding:0}
+  .creneaux-saisie .ec-seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  .creneaux-saisie .ec-seg label{justify-content:center;text-align:center;padding:0 var(--space-1);font-size:var(--fs-sm);line-height:1.15}
+  .offre-etapes .savebar{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--radius-xl)}
+  .offre-etapes .savebar > .t{display:none}
+  .offre-etapes .savebar > .ec-btn--quiet{grid-column:1/-1;order:3;min-height:var(--control-sm)}
+  .offre-etapes .savebar > .ec-btn--primary{grid-column:2}
+  .offre-etapes .savebar > .ec-btn{margin:0;justify-content:center}
+}

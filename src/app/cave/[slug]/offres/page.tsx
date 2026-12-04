@@ -27,7 +27,13 @@ const RAISONS: Partial<Record<EtatOffre, string>> = {
 const MESSAGES: Record<string, string> = {
   archivee: "L'offre est archivée. Ses réservations sont conservées.",
   restauree: "L'offre est de nouveau dans tes offres.",
+  enregistree: "Offre enregistrée.",
+  brouillon: "Brouillon enregistré. Il n'est visible que par la cave.",
+  publiee: "Offre publiée : les visiteurs peuvent la réserver.",
 };
+
+/** Après « Publier » sans créneau à venir, le message le dit. */
+const PUBLIEE_SANS_CRENEAU = "Offre publiée. Elle sera réservable dès qu'elle aura un créneau à venir.";
 
 function Ligne({ o, slug, etat, resume, aujourdhui }: { o: OffreEnBase; slug: string; etat: EtatOffre; resume?: ResumeCalendrier; aujourdhui: DateLocale }) {
   const titre = titreOffre(o) || "Sans titre";
@@ -119,7 +125,9 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
   const aRegler = groupe("a_regler");
   const reservables = groupe("reservables");
   const archivees = groupe("archivees");
-  const message = typeof fait === "string" ? MESSAGES[fait] : undefined;
+  const offreTouchee = typeof offre === "string" ? avecEtat.find((x) => x.o.id === offre) : undefined;
+  const message =
+    fait === "publiee" && offreTouchee?.etat === "sans_creneau" ? PUBLIEE_SANS_CRENEAU : typeof fait === "string" ? MESSAGES[fait] : undefined;
 
   return (
     <>
@@ -223,6 +231,8 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
                 <button type="submit">Annuler</button>
                 <AttenteEnvoi />
               </form>
+            ) : offreTouchee && fait !== "restauree" ? (
+              <Lien href={`/cave/${slug}/offres/${offreTouchee.o.id}`}>{fait === "brouillon" ? "Reprendre" : "Voir"}</Lien>
             ) : undefined
           }
         />

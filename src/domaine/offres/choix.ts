@@ -23,6 +23,15 @@ export const LIBELLES_TYPE: Record<TypeOffre, string> = {
   forfait: "Forfait",
 };
 
+/** Une phrase par type, sur les cartes de choix de la nouvelle offre (refonte, D-088). */
+export const AIDES_TYPE: Record<TypeOffre, string> = {
+  degustation: "Des vins à goûter, à heures fixes.",
+  visite: "Les vignes ou la cave, à heures fixes.",
+  evenement: "Une soirée ou une fête, à des dates précises.",
+  groupe: "Pour une entreprise ou une famille, chiffré à la demande.",
+  forfait: "Plusieurs choses ensemble, à un prix par groupe.",
+};
+
 /** E1.3 — Comment se calcule le prix. */
 export const MODES_PRIX = ["par_personne", "forfait_groupe", "gratuit", "sur_devis"] as const;
 export type ModePrix = (typeof MODES_PRIX)[number];
@@ -36,6 +45,15 @@ export const LIBELLES_MODE_PRIX: Record<ModePrix, string> = {
 
 /** Un prix n'est exigé que pour ces modes. */
 export const MODES_AVEC_PRIX: readonly ModePrix[] = ["par_personne", "forfait_groupe"];
+
+/** Le calcul du prix proposé quand on choisit le type d'une nouvelle offre (refonte, D-088). */
+export const MODE_PRIX_PAR_TYPE: Record<TypeOffre, ModePrix> = {
+  degustation: "par_personne",
+  visite: "par_personne",
+  evenement: "par_personne",
+  groupe: "sur_devis",
+  forfait: "forfait_groupe",
+};
 
 /** E1.9 — Mode de confirmation. */
 export const CONFIRMATIONS = ["immediate", "par_la_cave"] as const;

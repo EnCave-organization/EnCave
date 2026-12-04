@@ -1,7 +1,9 @@
 import { Lien } from "@/composants/attente";
 import { ChevronLeft, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { nouvelleOffre } from "@/domaine/offres/regles";
+import { nouvelleOffre, titreOffre } from "@/domaine/offres/regles";
+import { listerOffres } from "@/db/offres";
+import { dateLocale } from "@/domaine/calendrier/heure";
 import { caveOu404 } from "../../donnees";
 import { FicheOffre } from "../fiche";
 
@@ -11,6 +13,7 @@ export const metadata = { title: "Nouvelle offre · EnCave" };
 export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[slug]/offres/nouvelle">) {
   const { slug } = await params;
   const cave = await caveOu404(slug, "offres");
+  const autres = (await listerOffres(cave.id)).filter((o) => !o.archiveeLe).map((o) => ({ id: o.id, titre: titreOffre(o) || "Sans titre" }));
   return (
     <>
       <Lien className="backlink" href={`/cave/${slug}/offres`}>
@@ -21,7 +24,7 @@ export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[sl
         <div>
           <h1 className="title-page">Nouvelle offre</h1>
           <p className="sum">
-            <span className="ec-pill ec-pill--draft">Brouillon</span> <span>Cinq minutes suffisent. Tu peux aussi la dicter.</span>
+            <span className="ec-pill ec-pill--draft">Brouillon</span> <span>Six étapes, créneaux compris. Tu peux aussi la dicter.</span>
           </p>
         </div>
         <div className="acts">
@@ -31,7 +34,7 @@ export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[sl
           </Lien>
         </div>
       </div>
-      <FicheOffre slug={slug} offreId={null} offre={nouvelleOffre(cave)} ageMaxEnfant={cave.ageMaxEnfant} />
+      <FicheOffre slug={slug} offreId={null} offre={nouvelleOffre(cave)} ageMaxEnfant={cave.ageMaxEnfant} autres={autres} aujourdhui={dateLocale(new Date())} />
     </>
   );
 }

@@ -3,12 +3,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, membres, offres, offreTextes, journal, reservations, visiteurs } from "./schema";
+import { caves, membres, offres, offreDates, offreHoraires, offresIncompatibles, offreTextes, journal, reservations, visiteurs } from "./schema";
 import {
   ajouterPhoto,
   archiverOffre,
   choisirPhotoPrincipale,
   creerOffre,
+  creerOffreAvecCreneaux,
+  OffreIntrouvable,
   dicterOffre,
   dupliquerOffre,
   enregistrerOffre,
@@ -467,5 +469,50 @@ describe("Seed de démonstration", () => {
     await creerOffre(caveA, saisie({ titre: "Offre de la vraie cave" }), b);
     await expect(remettreDemoAZero(caveA.id, b)).rejects.toBeInstanceOf(RemiseRefusee);
     expect((await listerOffres(caveA.id, b)).flatMap((o) => o.textes.map((t) => t.titre))).toContain("Offre de la vraie cave");
+  });
+});
+
+describe("Refonte (D-088) — une nouvelle offre arrive avec ses créneaux", () => {
+  it("enregistre l'offre, son mode, ses heures et ses incompatibilités en une fois", async () => {
+    const autre = await creerOffre(caveA, saisie({ titre: "Autre offre" }), b);
+    const id = await creerOffreAvecCreneaux(
+      caveA,
+      saisie({ titre: "Avec créneaux" }),
+      { mode: "reguliers", horaires: [{ jour: 6, heure: "10:00" }, { jour: 7, heure: "10:00" }], dates: [], incompatibles: [autre] },
+      b,
+    );
+    const lu = await avecCave(
+      caveA.id,
+      async (tx) => ({
+        offre: (await tx.select().from(offres).where(eq(offres.id, id)))[0],
+        horaires: await tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, id)),
+        incompatibles: await tx.select().from(offresIncompatibles),
+      }),
+      b,
+    );
+    expect(lu.offre.statut).toBe("brouillon");
+    expect(lu.offre.modeDisponibilite).toBe("reguliers");
+    expect(lu.horaires.map((h) => `${h.jour}|${h.heure}`).sort()).toEqual(["6|10:00", "7|10:00"]);
+    expect(lu.incompatibles.some((p) => [p.offreA, p.offreB].includes(id) && [p.offreA, p.offreB].includes(autre))).toBe(true);
+  });
+
+  it("enregistre des dates précises", async () => {
+    const id = await creerOffreAvecCreneaux(
+      caveA,
+      saisie({ type: "evenement", titre: "Soirée" }),
+      { mode: "dates", horaires: [], dates: [{ date: "2030-01-09", heure: "18:30" }], incompatibles: [] },
+      b,
+    );
+    const dates = await avecCave(caveA.id, (tx) => tx.select().from(offreDates).where(eq(offreDates.offreId, id)), b);
+    expect(dates.map((d) => `${d.date}|${d.heure}`)).toEqual(["2030-01-09|18:30"]);
+  });
+
+  it("refuse une offre incompatible d'une autre cave, et n'écrit rien", async () => {
+    const etrangere = await creerOffre(caveB, saisie({ titre: "Chez B" }), b);
+    await expect(
+      creerOffreAvecCreneaux(caveA, saisie({ titre: "Ne doit pas exister" }), { mode: "sur_demande", horaires: [], dates: [], incompatibles: [etrangere] }, b),
+    ).rejects.toBeInstanceOf(OffreIntrouvable);
+    const titres = (await listerOffres(caveA.id, b)).flatMap((o) => o.textes.map((t) => t.titre));
+    expect(titres).not.toContain("Ne doit pas exister");
   });
 });

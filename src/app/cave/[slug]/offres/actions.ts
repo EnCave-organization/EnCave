@@ -13,6 +13,8 @@ import {
   archiverOffre,
   choisirPhotoPrincipale,
   creerOffre,
+  creerOffreAvecCreneaux,
+  OffreIntrouvable,
   dicterOffre,
   dupliquerOffre,
   enregistrerOffre,
@@ -28,6 +30,7 @@ import { DicteeImpossible } from "@/domaine/offres/dictee";
 import { remplisseurOpenRouter, transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
 import { stockageVercelBlob } from "@/connecteurs/vercel-blob/stockage";
 import { INTENTION_TRADUIRE } from "./intentions";
+import { aDesCreneaux, lireCreneauxSaisis, MESSAGE_SANS_CRENEAU, type CreneauxSaisis } from "@/domaine/calendrier/saisie-creneaux";
 
 export type EtatFiche = {
   erreurs?: Record<string, string>;
@@ -85,14 +88,43 @@ export async function enregistrerFiche(
   fd: FormData,
 ): Promise<EtatFiche> {
   const c = await cave(slug);
-  const lu = schemaSaisieOffre.safeParse(lireFormulaire(fd));
-  if (!lu.success) {
-    return { erreurs: erreursParChamp(lu.error), message: "Certains champs sont à corriger." };
-  }
-  const id = offreId ?? (await creerOffre(c, lu.data));
-  if (offreId) await enregistrerOffre(c.id, offreId, lu.data);
-
   const intention = String(fd.get("intention") ?? "enregistrer");
+  const lu = schemaSaisieOffre.safeParse(lireFormulaire(fd));
+  // Refonte (D-088) : une nouvelle offre arrive avec ses créneaux (étape 4), lus et vérifiés avant toute écriture.
+  let creneaux: CreneauxSaisis | null = null;
+  const erreurs: Record<string, string> = lu.success ? {} : erreursParChamp(lu.error);
+  if (!offreId && fd.has("dispoMode")) {
+    const cr = lireCreneauxSaisis(
+      {
+        mode: String(fd.get("dispoMode")),
+        horaires: fd.getAll("horaire").map(String),
+        dates: fd.getAll("dateCreneau").map(String),
+        incompatibles: fd.getAll("incompatibles").map(String),
+      },
+      new Date(),
+    );
+    if (!cr.ok) erreurs.creneaux = cr.erreur;
+    else if (intention.startsWith("publier") && !aDesCreneaux(cr.creneaux)) erreurs.creneaux = MESSAGE_SANS_CRENEAU;
+    else creneaux = cr.creneaux;
+  }
+  if (!lu.success || Object.keys(erreurs).length) {
+    return { erreurs, message: "Certains champs sont à corriger." };
+  }
+  let id: string;
+  if (offreId) {
+    id = offreId;
+    await enregistrerOffre(c.id, offreId, lu.data);
+  } else if (creneaux) {
+    try {
+      id = await creerOffreAvecCreneaux(c, lu.data, creneaux);
+    } catch (err) {
+      if (!(err instanceof OffreIntrouvable)) throw err;
+      return { erreurs: { creneaux: "Une offre choisie n'existe plus." }, message: "Certains champs sont à corriger." };
+    }
+  } else {
+    id = await creerOffre(c, lu.data);
+  }
+
   if (intention.startsWith(INTENTION_TRADUIRE)) {
     const langue = intention.slice(INTENTION_TRADUIRE.length) as Langue;
     if (!LANGUES.includes(langue) || langue === LANGUE_DE_SAISIE) throw new Error("Langue inconnue.");
@@ -119,10 +151,11 @@ export async function enregistrerFiche(
       for (const l of sans) q.append("sans", l);
       redirect(`${chemin(slug, id)}?${q}`);
     }
-    redirect(`${chemin(slug, id)}?fait=publiee`);
+    // Refonte (retour de Sam) : après l'enregistrement, on revient à la liste, un message propose d'ouvrir l'offre.
+    redirect(`${chemin(slug)}?fait=publiee&offre=${id}`);
   }
   revalidatePath(chemin(slug));
-  redirect(`${chemin(slug, id)}?fait=enregistree`);
+  redirect(`${chemin(slug)}?fait=${offreId ? "enregistree" : "brouillon"}&offre=${id}`);
 }
 
 export async function dupliquer(slug: string, offreId: string) {
