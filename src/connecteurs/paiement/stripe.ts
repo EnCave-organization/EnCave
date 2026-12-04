@@ -45,10 +45,11 @@ export async function creerCompte(cave: { id: string; nom: string; email: string
       ...(cave.email ? { email: cave.email } : {}),
       business_profile: { name: cave.nom, mcc: "5921" },
       controller: { fees: { payer: "account" }, losses: { payments: "stripe" }, requirement_collection: "stripe", stripe_dashboard: { type: "full" } },
-      capabilities: { card_payments: { requested: true }, twint_payments: { requested: true } },
+      // Stripe exige « transfers » avec « card_payments » (vu en test le 4.12.2026) ; EnCave ne fait aucun transfert.
+      capabilities: { card_payments: { requested: true }, transfers: { requested: true }, twint_payments: { requested: true } },
       metadata: { encave_cave: cave.id },
     },
-    { idempotencyKey: `encave-compte-${cave.id}` },
+    { idempotencyKey: `encave-compte-2-${cave.id}` },
   );
   return a.id;
 }
