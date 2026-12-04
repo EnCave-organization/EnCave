@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EnCave, les réservations de votre cave</title>
-<meta name="description" content="EnCave prend les réservations de votre cave : dégustations, visites, événements, en français, allemand et anglais.">
+<meta name="description" content="EnCave prend les réservations de votre cave, pour les dégustations, les visites et les événements, en français, en allemand et en anglais.">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,500..800;1,100..125,500..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&amp;family=Hanken+Grotesk:wght@400..700&amp;display=swap" rel="stylesheet">
 <!--
   ANIMATION (V2, 4.12.2026) : GSAP 3.13.0 + ScrollTrigger, gratuits, par CDN jsdelivr (empreintes SRI ci-dessous).
   Raison écrite (règle de performance) : demande explicite de Sam. Poids : 72 Ko + 44 Ko, soit 28 Ko + 18 Ko compressés.
   Aucune autre bibliothèque. Si le CDN ne répond pas, la page reste entièrement lisible (voir le script en bas).
-  PHOTOS (Unsplash, libres de droits, URL vérifiées en 200 le 4.12.2026).
+  PHOTOS (Unsplash, libres de droits, copiées en local dans img/, jamais d'URL distante).
   Les auteurs ne se lisent pas depuis l'environnement de l'agent (Unsplash bloqué hors images.unsplash.com) :
   à compléter par Sam ou le codeur en ouvrant chaque photo sur unsplash.com/photos/<id>.
   1. Hero, rangs de vigne à la lumière du soir : https://images.unsplash.com/photo-1560493676-04071c5f467b (w=800 et w=1600, q=60), auteur à relever
@@ -27,10 +27,11 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <style>
-/* Landing EnCave, V2 : maquette haute fidélité animée (D-085, skill high-end-visual-design).
+/* Landing EnCave, V3 : maquette haute fidélité animée (D-085, skill high-end-visual-design).
    Vibe : Editorial Luxury (crème chaude, brun espresso en sombre, cornalin profond, grain de papier).
-   Mise en page : Asymmetrical Bento (le constat), Editorial Split (comment, prix), Z-Axis Cascade (la démo).
-   Marque : EnCave, cornalin, Archivo. Interface en Geist (gratuite, Inter est banni par le skill).
+   Mise en page : Editorial Split (comment, prix), Z-Axis Cascade (la démo).
+   V3 : plus de section de chiffres, plus de puces, de pilules ni de coches décoratives ; polices Fraunces et Hanken Grotesk.
+   Marque : EnCave, cornalin. Polices gratuites de Google Fonts, réglées par les jetons --display et --ui.
    Toutes les valeurs vivent dans :root ; le reste du fichier ne fait que les utiliser.
    Exceptions : les points de rupture des @media (une variable CSS n'y fonctionne pas) et les réglages
    de mouvement de GSAP (objet CFG en haut du script).
@@ -117,9 +118,12 @@
   --grain-opacity:.04;
 
   /* polices */
-  --display:Archivo,"Arial Narrow",system-ui,sans-serif;
-  --ui:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --stretch-display:110%;
+  --display:Fraunces,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --w-display:560;
+  --w-display-b:620;
+  --display-var:"SOFT" 100;
+  --fs-step:64px;
 
   /* tailles de texte */
   --fs-2xs:12px;
@@ -131,7 +135,6 @@
   --fs-h1:42px;
   --fs-h2:34px;
   --fs-h2-pin:34px;
-  --fs-big:96px;
   --fs-price:48px;
   --fs-mq:52px;
   --fs-giant:132px;
@@ -139,7 +142,6 @@
   --fs-mark:30px;
   --lh-tight:1.04;
   --lh-text:1.5;
-  --track-eyebrow:.16em;
   --track-title:-.03em;
   --measure:34ch;
 
@@ -210,7 +212,7 @@
   --z-content:2;
 }
 @media(min-width:900px){
-  :root{--fs-h1:84px;--fs-h2:60px;--fs-h2-pin:46px;--fs-big:168px;--fs-price:58px;--fs-mq:116px;--fs-giant:380px;--fs-final:132px;--fs-mark:46px;--sec:144px;--page-pad:48px;--nav-top:20px;--nav-h:60px;--measure:40ch;--mq-gap:var(--s-7)}
+  :root{--fs-h1:84px;--fs-h2:60px;--fs-h2-pin:46px;--fs-price:58px;--fs-mq:116px;--fs-giant:380px;--fs-final:132px;--fs-mark:46px;--fs-step:88px;--sec:144px;--page-pad:48px;--nav-top:20px;--nav-h:60px;--measure:40ch;--mq-gap:var(--s-7)}
 }
 @media(prefers-color-scheme:dark){:root{--grain-opacity:.07}}
 
@@ -247,7 +249,7 @@ body::after{content:"";position:fixed;inset:0;z-index:var(--z-grain);pointer-eve
 
 /* ---- barre flottante : îlot de verre détaché du bord ---- */
 .nav{white-space:nowrap;position:fixed;z-index:var(--z-nav);top:calc(var(--nav-top) + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-5);min-height:var(--nav-h);max-width:calc(100% - var(--s-5));border-radius:var(--r-pill);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop)}
-.mark{flex:none;font:800 var(--fs-lg)/1 var(--display);font-stretch:var(--stretch-display);letter-spacing:-.01em;color:var(--vin-text);display:inline-flex;align-items:center;min-height:var(--touch);margin-right:var(--s-2)}
+.mark{flex:none;font:var(--w-display) var(--fs-lg)/1 var(--display);letter-spacing:-.01em;color:var(--vin-text);display:inline-flex;align-items:center;min-height:var(--touch);margin-right:var(--s-2)}
 .nav .lk{white-space:nowrap;display:none;align-items:center;min-height:var(--touch);padding:0 var(--s-4);border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:500;color:var(--ink2);transition:background var(--d-touch) var(--ease),color var(--d-touch) var(--ease)}
 @media(hover:hover){.nav .lk:hover{background:var(--tint);color:var(--ink)}}
 @media(min-width:900px){.nav .lk{display:inline-flex}.nav{gap:var(--s-1)}.mark{margin-right:var(--s-5)}}
@@ -290,15 +292,10 @@ body::after{content:"";position:fixed;inset:0;z-index:var(--z-grain);pointer-eve
 /* ---- éléments de page ---- */
 .wrap{max-width:var(--page-max);margin:0 auto;padding:0 var(--page-pad)}
 .sec{padding:var(--sec) 0}
-.eyebrow{display:inline-flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-3);min-height:28px;border-radius:var(--r-pill);background:var(--shell);box-shadow:0 0 0 var(--hair) var(--shell-ring);font-size:var(--fs-2xs);font-weight:600;text-transform:uppercase;letter-spacing:var(--track-eyebrow);color:var(--ink2)}
-h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);font-stretch:var(--stretch-display);letter-spacing:var(--track-title);text-wrap:balance}
+h2{margin-top:0;font:var(--w-display) var(--fs-h2)/var(--lh-tight) var(--display);letter-spacing:var(--track-title);text-wrap:balance}
 .lead{margin-top:var(--s-4);max-width:var(--measure);color:var(--ink2);font-size:var(--fs-lg);line-height:1.45;text-wrap:pretty}
-.lead b{color:var(--ink);font-weight:600}
 .note{font-size:var(--fs-xs);color:var(--ink3)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--gold-dot);flex:none}
-/* point qui pulse : un anneau qui grandit et s'efface */
-.live{position:relative}
-.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:pulse var(--d-pulse) var(--ease) infinite}
+/* anneau qui grandit et s'efface (micro de l'écran de dictée) */
 @keyframes pulse{from{transform:scale(1);opacity:.6}to{transform:scale(3.2);opacity:0}}
 
 /* ---- double rebord : coque + noyau ---- */
@@ -313,16 +310,13 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .hero::before{content:"";position:absolute;inset:0;z-index:var(--z-veil);background:linear-gradient(to top,color-mix(in srgb,var(--veil) calc(var(--veil-a-max) * 100%),transparent) 0%,color-mix(in srgb,var(--veil) calc(var(--veil-a-min) * 100%),transparent) 55%,color-mix(in srgb,var(--veil) calc(var(--veil-a-min) * 100%),transparent) 100%)}
 .hero .veil2{position:absolute;inset:0;z-index:var(--z-veil);background:var(--veil);opacity:0}
 .hero .in-hero{position:relative;z-index:var(--z-content);width:100%;padding-top:calc(var(--nav-h) + var(--nav-top) + var(--s-7));padding-bottom:var(--s-9)}
-.hero .eyebrow{background:var(--photo-bub);color:var(--on-photo);box-shadow:0 0 0 var(--hair) var(--photo-ring)}
-.hero h1{margin-top:var(--s-4);font:800 var(--fs-h1)/var(--lh-tight) var(--display);font-stretch:108%;letter-spacing:var(--track-title);text-wrap:balance;max-width:16ch}
+.hero h1{margin-top:var(--s-4);font:var(--w-display) var(--fs-h1)/var(--lh-tight) var(--display);letter-spacing:var(--track-title);text-wrap:balance;max-width:16ch}
 .hero .sub{margin-top:var(--s-5);max-width:36ch;font-size:var(--fs-lg);line-height:1.45;color:var(--on-photo-2)}
 .hero .acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);margin-top:var(--s-6)}
 .hero .acts .magz{flex:1 1 auto}
 .hero .acts .btn{flex:1 1 auto}
 .hero .tlink{color:var(--on-photo)}
-.founders{display:inline-flex;align-items:flex-start;gap:var(--s-3);margin-top:var(--s-6);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--photo-bub);box-shadow:0 0 0 var(--hair) var(--photo-ring);font-size:var(--fs-sm);line-height:1.4;color:var(--on-photo)}
-.founders .dot{margin-top:6px;background:var(--gold-dot)}
-.founders b{font-weight:600}
+.founders{margin-top:var(--s-6);max-width:44ch;padding-top:var(--s-4);border-top:var(--hair) solid var(--photo-ring);font-size:var(--fs-sm);line-height:1.5;color:var(--on-photo-2)}
 .cue{position:absolute;z-index:var(--z-content);left:50%;bottom:var(--s-4);margin-left:calc(var(--cue-w) / -2);width:var(--cue-w);height:var(--cue-h);border-radius:var(--r-pill);box-shadow:inset 0 0 0 var(--hair) var(--photo-ring)}
 .cue::before{content:"";position:absolute;left:50%;top:var(--s-2);width:4px;height:8px;margin-left:-2px;border-radius:var(--r-pill);background:var(--on-photo);animation:cue var(--d-cue) var(--ease) infinite}
 @keyframes cue{0%{transform:translateY(0);opacity:0}25%{opacity:1}80%{transform:translateY(18px);opacity:0}100%{transform:translateY(18px);opacity:0}}
@@ -341,58 +335,23 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .mq-in{display:grid;gap:var(--s-4);rotate:var(--mq-tilt);margin:0 calc(var(--s-7) * -1)}
 .mq-row{overflow:clip}
 .mq-track{display:flex;width:max-content}
-.mq-set{display:flex;flex:none;align-items:center;gap:var(--mq-gap);padding-right:var(--mq-gap);font:800 var(--fs-mq)/1.1 var(--display);font-stretch:112%;letter-spacing:var(--track-title);white-space:nowrap}
+.mq-set{display:flex;flex:none;align-items:center;gap:var(--mq-gap);padding-right:var(--mq-gap);font:var(--w-display) var(--fs-mq)/1.1 var(--display);letter-spacing:var(--track-title);white-space:nowrap}
 .mq-set span{display:inline-flex;align-items:center;gap:var(--mq-gap)}
-.mq-set span::after{content:"";width:.2em;height:.2em;border-radius:50%;background:var(--vin);flex:none}
 .mq-set span:nth-child(even){color:transparent;-webkit-text-stroke:var(--hair) var(--ink);paint-order:stroke fill}
 .mq-set span:nth-child(even){-webkit-text-stroke-width:1.5px}
 .mq-row.alt .mq-set span:nth-child(odd){color:transparent;-webkit-text-stroke:1.5px var(--ink)}
 .mq-row.alt .mq-set span:nth-child(even){color:var(--ink);-webkit-text-stroke:0}
 .mq-cap{margin-top:var(--s-6);text-align:center}
 
-/* ============ 3. LE CONSTAT : bento asymétrique ============ */
-.bento{display:grid;gap:var(--s-4);margin-top:var(--s-7)}
-.stat .core{gap:var(--s-3);justify-content:flex-end}
-.num{font:800 var(--fs-big)/.9 var(--display);font-stretch:112%;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.num small{font-size:.4em;letter-spacing:0;margin-left:.08em}
-.stat p{max-width:30ch;font-size:var(--fs-lg);line-height:1.35;color:var(--ink2)}
-.stat p b{color:var(--ink);font-weight:600}
-.stat.big .shell{background:var(--vin-ring)}
-.stat.big .core{background:var(--vin);color:var(--on-vin);min-height:320px}
-.stat.big p{color:var(--on-vin-2)}
-.stat.big p b{color:var(--on-vin)}
-.bar{position:relative;height:10px;border-radius:var(--r-pill);background:var(--photo-bub);overflow:hidden;margin-top:var(--s-2)}
-.bar b{position:absolute;inset:0;width:100%;border-radius:var(--r-pill);background:var(--on-vin);transform-origin:left;transform:scaleX(var(--p))}
-.bar.soft{background:var(--tint)}
-.bar.soft b{background:var(--vin)}
-.barlab{display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--fs-xs);color:var(--on-vin-2);font-variant-numeric:tabular-nums}
-.barlab.soft{color:var(--ink3)}
-.stat.wide .core{flex-direction:column;justify-content:space-between}
-.langbar{display:flex;gap:var(--s-2);margin-top:var(--s-2)}
-.langbar span{display:inline-flex;align-items:center;min-height:32px;padding:0 var(--s-3);border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:600;background:var(--tint);color:var(--ink2)}
-.langbar span.on{background:var(--vin-tint);color:var(--vin-text)}
-.src{margin-top:var(--s-5);font-size:var(--fs-xs);color:var(--ink3)}
-@media(min-width:900px){
-  .bento{grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(0,auto);gap:var(--s-5)}
-  .stat.big{grid-column:1/8;grid-row:1/3}
-  .stat.s1{grid-column:8/13}
-  .stat.s2{grid-column:8/13}
-  .stat.wide{grid-column:1/13}
-  .stat.big .core{min-height:520px;padding:var(--s-7)}
-  .stat.wide .core{flex-direction:row;align-items:flex-end;justify-content:space-between;padding:var(--s-7)}
-  .stat .core{padding:var(--s-6)}
-}
-
-/* ============ 4. COMMENT ÇA MARCHE : épinglé sur ordinateur ============ */
+/* ============ 3. COMMENT ÇA MARCHE : épinglé sur ordinateur ============ */
 .how{display:grid;gap:var(--s-7)}
 .aside .prog{display:none}
 .steps{display:grid;gap:var(--s-4)}
 .step .core{flex-direction:column;gap:var(--s-4);align-items:stretch}
 .step .head{display:flex;gap:var(--s-4);align-items:flex-start}
-.step .n{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);border-radius:50%;background:var(--vin-tint);color:var(--vin-text);font:800 var(--fs-lg)/1 var(--display);box-shadow:inset 0 0 0 var(--hair) var(--vin-ring)}
-.step h3{font:700 var(--fs-name)/1.2 var(--display);font-stretch:104%;letter-spacing:-.01em}
+.step .n{flex:none;min-width:.8em;color:var(--vin-text);font:var(--w-display) var(--fs-step)/.8 var(--display);font-variant-numeric:lining-nums}
+.step h3{font:var(--w-display) var(--fs-name)/1.2 var(--display);letter-spacing:-.01em}
 .step p{margin-top:var(--s-2);color:var(--ink2)}
-.step .tags{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-3)}
 .tag{display:inline-flex;align-items:center;gap:var(--s-1);min-height:26px;padding:0 var(--s-3);border-radius:var(--r-pill);font-size:var(--fs-2xs);font-weight:600;background:var(--tint);color:var(--ink2);letter-spacing:.03em;white-space:nowrap}
 .tag.ai{background:var(--ai-tint);color:var(--ai-ink)}
 .tag.ok{background:var(--ok-tint);color:var(--ok-ink)}
@@ -409,7 +368,7 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 /* l'écran du téléphone : un composant, trois contenus (carte sur téléphone, écran épinglé sur ordinateur) */
 .scr{position:relative;display:flex;flex-direction:column;gap:var(--s-3);height:var(--scr-h);padding:var(--s-4);border-radius:var(--r-md);background:var(--tint);box-shadow:0 0 0 var(--hair) var(--shell-ring);overflow:hidden;font-size:var(--fs-xs);color:var(--ink)}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2)}
-.sh .t{font:700 var(--fs-md)/1.2 var(--display);font-stretch:104%}
+.sh .t{font:var(--w-display) var(--fs-md)/1.2 var(--display);}
 .scr small{font-size:var(--fs-2xs);color:var(--ink2);font-weight:500}
 .scr .card{border-radius:var(--r-sm);background:var(--core);box-shadow:0 0 0 var(--hair) var(--shell-ring);padding:var(--s-3)}
 /* a : la voix */
@@ -421,8 +380,8 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .scr.live .mic .ring{animation:pulse var(--d-pulse) var(--ease) infinite}
 .scr.live .wave i{animation:wave var(--d-wave) var(--ease) calc(var(--i) * -90ms) infinite alternate}
 @keyframes wave{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
-.say p{margin-top:var(--s-1);font:600 var(--fs-md)/1.35 var(--display);font-stretch:104%}
-.made .ot{font:700 var(--fs-md)/1.2 var(--display)}
+.say p{margin-top:var(--s-1);font:var(--w-display) var(--fs-md)/1.35 var(--display);}
+.made .ot{font:var(--w-display) var(--fs-md)/1.2 var(--display)}
 .made .tags{display:flex;flex-wrap:wrap;gap:var(--s-1);margin-top:var(--s-2)}
 /* b : la traduction */
 .lang{display:flex;gap:var(--s-3);align-items:flex-start}
@@ -459,7 +418,6 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .pin-on .step{grid-area:1/1;margin-left:0}
 .pin-on .step .shell{padding:0;background:none;box-shadow:none}
 .pin-on .step .core{padding:0;background:none;box-shadow:none}
-.pin-on .step .n{width:var(--s-7);height:var(--s-7);font-size:var(--fs-name)}
 .pin-on .step h3{font-size:calc(var(--fs-name) + var(--s-1) + var(--s-1))}
 .pin-on .aside .prog{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-top:var(--s-5);max-width:calc(var(--s-9) * 2)}
 .prog i{display:block;height:3px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
@@ -477,13 +435,13 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .cover{position:relative;flex:none;height:170px;isolation:isolate;color:var(--on-photo)}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--veil) calc(var(--veil-a-max) * 100%),transparent),color-mix(in srgb,var(--veil) calc(var(--veil-a-min) * 100%),transparent))}
-.cover .t{position:absolute;z-index:2;left:var(--s-4);right:var(--s-4);bottom:var(--s-3);font:800 var(--fs-lg)/1.1 var(--display);font-stretch:108%;letter-spacing:-.01em}
+.cover .t{position:absolute;z-index:2;left:var(--s-4);right:var(--s-4);bottom:var(--s-3);font:var(--w-display) var(--fs-lg)/1.1 var(--display);letter-spacing:-.01em}
 .cover .t small{display:block;margin-top:var(--s-1);font:500 var(--fs-2xs)/1.2 var(--ui);color:var(--on-photo-2);letter-spacing:0}
 .pbody{position:relative;padding:var(--s-3) var(--s-4) var(--s-4);display:flex;flex-direction:column;gap:var(--s-3);flex:1}
 .langsw{display:flex;gap:var(--s-1);align-self:flex-start;padding:3px;border-radius:var(--r-pill);background:var(--tint)}
 .langsw span{display:grid;place-items:center;min-width:36px;height:26px;border-radius:var(--r-pill);font-size:var(--fs-2xs);font-weight:600;color:var(--ink2)}
 .langsw span.on{background:var(--core);color:var(--ink);box-shadow:0 0 0 var(--hair) var(--line)}
-.oname{font:700 var(--fs-md)/1.2 var(--display);font-stretch:104%}
+.oname{font:var(--w-display) var(--fs-md)/1.2 var(--display);}
 .ometa{font-size:var(--fs-2xs);color:var(--ink2);margin-top:2px}
 .days{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2)}
 .days span{display:flex;flex-direction:column;align-items:center;padding:var(--s-2) 0;border-radius:var(--r-sm);background:var(--tint);font-size:var(--fs-2xs);color:var(--ink2);line-height:1.2}
@@ -503,9 +461,8 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .pcta .done .ic{width:16px;height:16px;stroke-width:2.2}
 .fing{position:absolute;z-index:4;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--vin-glow);box-shadow:0 0 0 var(--hair) var(--vin),inset 0 0 0 5px var(--vin-glow);opacity:0;pointer-events:none}
 .float{position:absolute;display:none;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--core);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop);font-size:var(--fs-xs);font-weight:500;color:var(--ink);max-width:230px;line-height:1.3}
-.float .ic{color:var(--ok-dot)}
 .notif{position:absolute;z-index:5;top:var(--s-3);left:50%;translate:-50% 0;width:min(calc(100% - var(--s-4)),340px);display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop);font-size:var(--fs-sm);line-height:1.3}
-.notif .ai{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);border-radius:var(--r-sm);background:var(--vin);color:var(--on-vin);font:800 var(--fs-sm)/1 var(--display)}
+.notif .ai{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);border-radius:var(--r-sm);background:var(--vin);color:var(--on-vin);font:var(--w-display) var(--fs-sm)/1 var(--display)}
 .notif small{display:block;font-size:var(--fs-2xs);color:var(--ink2);font-weight:500}
 .notif b{font-weight:600}
 @media(min-width:900px){
@@ -521,16 +478,14 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 /* ============ 6. L'ASSISTANT : section nuit ============ */
 .night{position:relative;background:var(--night);color:var(--night-ink);overflow:clip;isolation:isolate}
 .night::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(60% 50% at 85% 10%,var(--night-orb),transparent 70%),radial-gradient(50% 40% at 5% 95%,var(--night-orb-2),transparent 70%)}
-.night .eyebrow{background:var(--night-core);color:var(--night-ink2);box-shadow:0 0 0 var(--hair) var(--night-ring)}
 .night .lead{color:var(--night-ink2)}
-.night .lead b{color:var(--night-ink)}
 .night .grid{display:grid;gap:var(--s-7)}
 .mails{display:grid;gap:var(--s-3);position:relative}
 .nshell{padding:var(--pad-shell);border-radius:var(--r-shell);background:var(--night-core);box-shadow:0 0 0 var(--hair) var(--night-ring),0 40px 60px -30px var(--sh-night)}
 .ncore{border-radius:var(--r-core);background:var(--night-core-2);box-shadow:inset 0 var(--hair) 0 var(--night-hi);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-3)}
 .ncore.reply{background:var(--night-reply)}
 .mh{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3)}
-.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--night-core);color:var(--night-ink);font:700 var(--fs-sm)/1 var(--display);box-shadow:inset 0 0 0 var(--hair) var(--night-ring);flex:none}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--night-core);color:var(--night-ink);font:var(--w-display) var(--fs-sm)/1 var(--display);box-shadow:inset 0 0 0 var(--hair) var(--night-ring);flex:none}
 .mh .who{font-weight:600;font-size:var(--fs-sm)}
 .mh .sb{font-size:var(--fs-xs);color:var(--night-ink2)}
 .mh .tag{margin-left:auto}
@@ -538,7 +493,7 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .night .tag.ai{background:var(--ai-tint);color:var(--ai-ink)}
 .mtxt{font-size:var(--fs-md);line-height:1.5}
 .mtxt em{display:block;margin-top:var(--s-2);font-style:normal;font-size:var(--fs-xs);color:var(--night-ink2)}
-.prep{justify-self:center;display:inline-flex;align-items:center;gap:var(--s-2);min-height:36px;padding:0 var(--s-4);border-radius:var(--r-pill);background:var(--ai-tint);color:var(--ai-ink);font-size:var(--fs-xs);font-weight:600;box-shadow:0 0 0 var(--hair) var(--night-ring)}
+.prep{justify-self:center;padding:var(--s-1) 0;color:var(--night-ink2);font-size:var(--fs-sm)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s-2)}
 .chip{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:32px;padding:0 var(--s-3);border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:600;background:var(--night-core);color:var(--night-ink);box-shadow:inset 0 0 0 var(--hair) var(--night-ring)}
 .chip::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--vin);opacity:0;transition:opacity var(--d-move) var(--ease)}
@@ -552,8 +507,7 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .send .btn.go.armed::after{animation:ring var(--d-pulse) var(--ease) infinite}
 @keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(1.25,1.7);opacity:0}}
 @media(hover:hover){.send .btn:hover{background:var(--vin-press)}.send .btn.ghost:hover{background:var(--night-core-2)}}
-.motto{margin-top:var(--s-5);display:flex;gap:var(--s-3);align-items:flex-start;font-size:var(--fs-md);color:var(--night-ink)}
-.motto b{font-weight:600}
+.motto{margin-top:var(--s-5);max-width:var(--measure);font-size:var(--fs-md);color:var(--night-ink)}
 @media(min-width:900px){
   .night .grid{grid-template-columns:5fr 7fr;gap:var(--s-8);align-items:center}
   .ncore{padding:var(--s-6)}
@@ -567,14 +521,13 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 .seg[data-mode="founder"] .th{transform:translateX(100%)}
 .seg button{position:relative;min-height:var(--touch);padding:0 var(--s-5);border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:600;color:var(--ink2);transition:color var(--d-move) var(--ease);white-space:nowrap}
 .seg button[aria-pressed="true"]{color:var(--on-vin)}
-.places{display:inline-flex;align-items:center;gap:var(--s-3);font-size:var(--fs-sm);font-weight:600;color:var(--gold-ink)}
-.places .dot{background:var(--gold-dot)}
+.places{font-size:var(--fs-sm);color:var(--ink2)}
 .plans{display:grid;gap:var(--s-5);margin-top:var(--s-7);align-items:stretch}
 .plan .core{gap:var(--s-5)}
-.plan .pn{font:800 var(--fs-name)/1 var(--display);font-stretch:108%}
+.plan .pn{font:var(--w-display) var(--fs-name)/1 var(--display);}
 .plan .who{font-size:var(--fs-md);color:var(--ink2);margin-top:var(--s-2)}
 .price{display:flex;align-items:baseline;gap:var(--s-2)}
-.v{display:inline-grid;font:800 var(--fs-price)/1 var(--display);font-stretch:110%;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow:clip;padding:.04em 0 .1em;margin:-.04em 0 -.1em}
+.v{display:inline-grid;font:var(--w-display) var(--fs-price)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;overflow:clip;padding:.04em 0 .1em;margin:-.04em 0 -.1em}
 .v>span{grid-area:1/1;display:inline-flex;justify-self:start}
 .v .fv{color:var(--vin-text)}
 .dg{display:inline-block}
@@ -583,28 +536,26 @@ h2{margin-top:var(--s-4);font:800 var(--fs-h2)/var(--lh-tight) var(--display);fo
 /* sans animation : on montre un seul des deux prix */
 html:not(.js-anim) .plans[data-mode="normal"] .fv,html:not(.js-anim) .plans[data-mode="founder"] .nv{display:none}
 html:not(.js-anim) .plans[data-mode="normal"] .was{visibility:hidden}
-.feat{display:grid;gap:var(--s-3);font-size:var(--fs-sm);line-height:1.4}
-.feat li{display:flex;gap:var(--s-3);align-items:flex-start;color:var(--ink2)}
-.feat li .ic{width:18px;height:18px;margin-top:1px;color:var(--vin-text)}
-.feat li.all{color:var(--ink);font-weight:600}
+.feat{font-size:var(--fs-sm);line-height:1.4}
+.feat li{padding:var(--s-3) 0;border-top:var(--hair) solid var(--line);color:var(--ink2)}
+.feat li:last-child{border-bottom:var(--hair) solid var(--line)}
+.feat li.all{color:var(--ink)}
 .plan .btn{margin-top:auto}
 /* la carte Cave : un fil de cornalin tourne autour */
 .plan.hot .shell{background:conic-gradient(from var(--ang),var(--vin),var(--gold-dot),var(--vin-ring),var(--vin),var(--vin-press),var(--vin));box-shadow:var(--sh-hot);animation:spin var(--d-spin) linear infinite}
 @keyframes spin{to{--ang:360deg}}
 .plan.hot .core{background:var(--vin-tint)}
-.badge{align-self:flex-start;display:inline-flex;align-items:center;min-height:26px;padding:0 var(--s-3);border-radius:var(--r-pill);font-size:var(--fs-2xs);font-weight:600;text-transform:uppercase;letter-spacing:var(--track-eyebrow);background:var(--vin);color:var(--on-vin)}
+.badge{align-self:flex-start;font-size:var(--fs-sm);font-weight:600;color:var(--vin-text)}
 .plan.soon .shell{background:none;box-shadow:0 0 0 var(--hair) var(--line)}
 .plan.soon .core{background:var(--shell);box-shadow:none}
 .plan.soon .v{font-size:calc(var(--fs-price) * .75);color:var(--ink2)}
 .plan.soon .v .fv{color:var(--vin-text)}
-.badge.soon{background:var(--tint);color:var(--ink2)}
+.badge.soon{color:var(--ink2)}
 .soonnote{font-size:var(--fs-sm);color:var(--ink2);margin-top:auto}
-.found{display:flex;gap:var(--s-4);align-items:flex-start;margin-top:var(--s-5);padding:var(--s-5);border-radius:var(--r-md);background:var(--gold-tint);box-shadow:0 0 0 var(--hair) var(--gold-ring);color:var(--gold-ink);font-size:var(--fs-md);line-height:1.45}
-.found .dot{margin-top:7px}
-.found b{font-weight:600}
+.found{max-width:62ch;text-wrap:pretty;margin-top:var(--s-5);padding-top:var(--s-4);border-top:var(--hair) solid var(--line);color:var(--ink2);font-size:var(--fs-md);line-height:1.5}
 .small{margin-top:var(--s-5)}
 .small .core{flex-direction:column;align-items:flex-start;gap:var(--s-4)}
-.small p{font:700 var(--fs-name)/1.25 var(--display);font-stretch:104%;letter-spacing:-.01em;max-width:34ch;text-wrap:balance}
+.small p{font:var(--w-display) var(--fs-name)/1.25 var(--display);letter-spacing:-.01em;max-width:34ch;text-wrap:balance}
 .small .btn{flex:none}
 @media(min-width:900px){
   .plans{grid-template-columns:1fr 1.12fr .9fr;gap:var(--s-5)}
@@ -612,27 +563,25 @@ html:not(.js-anim) .plans[data-mode="normal"] .was{visibility:hidden}
   .plan.soon{margin-top:var(--s-6)}
   .plan .core{padding:var(--s-6)}
   .small .core{flex-direction:row;align-items:center;justify-content:space-between;padding:var(--s-6) var(--s-7);gap:var(--s-6)}
-  .found{padding:var(--s-5) var(--s-6)}
 }
 
 /* ============ 8. FAIT À FULLY ============ */
 .fully{background:var(--shell);position:relative;overflow:clip}
 .giant{margin-top:var(--s-7);overflow:clip}
-.gtrack{display:flex;width:max-content;gap:var(--s-7);font:800 var(--fs-giant)/.95 var(--display);font-stretch:118%;letter-spacing:-.05em;white-space:nowrap;padding:0 var(--s-5) .12em}
+.gtrack{display:flex;width:max-content;gap:var(--s-7);font:var(--w-display) var(--fs-giant)/.95 var(--display);letter-spacing:-.05em;white-space:nowrap;padding:0 var(--s-5) .12em}
 .gtrack span{color:var(--vin-text)}
 .gtrack span:nth-child(even){color:transparent;-webkit-text-stroke:2px var(--vin-text)}
 .marks{display:grid;gap:var(--s-3);margin-top:var(--s-7)}
 .mk{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-5);border-radius:var(--r-md);background:var(--core);box-shadow:0 0 0 var(--hair) var(--shell-ring)}
-.mk b{font:800 var(--fs-mark)/1 var(--display);font-stretch:112%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mk b{font:var(--w-display) var(--fs-mark)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
 .mk>span{font-size:var(--fs-sm);color:var(--ink2)}
 .fully .grid{display:grid;gap:var(--s-7);align-items:center;margin-top:var(--s-8)}
 .cellar{position:relative;border-radius:var(--r-core);overflow:hidden;aspect-ratio:4/3;background:var(--tint)}
 .cellar img{width:100%;height:100%;object-fit:cover;transform:scale(1.18)}
-.sign{margin-top:var(--s-5);font:italic 600 var(--fs-name)/1.2 var(--display);font-stretch:104%;color:var(--vin-text)}
-.facts{display:grid;gap:var(--s-3);margin-top:var(--s-6)}
-.facts li{display:flex;gap:var(--s-3);align-items:flex-start;color:var(--ink2)}
-.facts .ic{color:var(--vin-text);margin-top:2px}
-.facts b{color:var(--ink);font-weight:600}
+.sign{margin-top:var(--s-5);font:italic var(--w-display) var(--fs-name)/1.2 var(--display);color:var(--vin-text)}
+.facts{margin-top:var(--s-6);color:var(--ink2)}
+.facts li{padding:var(--s-3) 0;border-top:var(--hair) solid var(--line)}
+.facts li:last-child{border-bottom:var(--hair) solid var(--line)}
 @media(min-width:900px){
   .marks{grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
   .fully .grid{grid-template-columns:6fr 6fr;gap:var(--s-8)}
@@ -644,10 +593,10 @@ html:not(.js-anim) .plans[data-mode="normal"] .was{visibility:hidden}
 .qa{display:grid;gap:var(--s-3)}
 .qa details{border-radius:var(--r-md);background:var(--core);box-shadow:0 0 0 var(--hair) var(--shell-ring);transition:box-shadow var(--d-move) var(--ease)}
 .qa details[open]{box-shadow:0 0 0 var(--hair) var(--vin-ring),var(--sh-card)}
-.qa summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);min-height:64px;padding:var(--s-3) var(--s-5);cursor:pointer;font:700 var(--fs-md)/1.3 var(--display);font-stretch:104%;border-radius:var(--r-md)}
+.qa summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);min-height:64px;padding:var(--s-3) var(--s-5);cursor:pointer;font:var(--w-display) var(--fs-md)/1.3 var(--display);border-radius:var(--r-md)}
 .qa summary::-webkit-details-marker{display:none}
-.qa .pm{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);margin-right:calc(var(--s-3) * -1);border-radius:50%;background:var(--tint);transition:transform var(--d-move) var(--ease),background var(--d-touch) var(--ease)}
-.qa details[open] .pm{transform:rotate(45deg);background:var(--vin-tint);color:var(--vin-text)}
+.qa .pm{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);margin-right:calc(var(--s-3) * -1);color:var(--ink2);transition:transform var(--d-move) var(--ease),color var(--d-touch) var(--ease)}
+.qa details[open] .pm{transform:rotate(45deg);color:var(--vin-text)}
 .qa .a{padding:0 var(--s-5) var(--s-5);color:var(--ink2);max-width:62ch}
 .qa details[open] .a{animation:rise var(--d-enter) var(--ease)}
 @keyframes rise{from{opacity:0;transform:translateY(calc(var(--rise) / 2))}to{opacity:1;transform:none}}
@@ -660,8 +609,8 @@ html:not(.js-anim) .plans[data-mode="normal"] .was{visibility:hidden}
 .final .orb.o2{width:100vmin;height:100vmin;margin:-50vmin 0 0 -50vmin}
 .final .wrap{position:relative;display:flex;flex-direction:column;align-items:center}
 .final h2{margin-top:0;color:var(--deep-ink);font-size:var(--fs-final);max-width:12ch;line-height:.98}
-.final blockquote{margin-top:var(--s-7);padding:0 var(--s-2);font:italic 500 var(--fs-h2)/1.15 var(--display);font-stretch:104%;letter-spacing:-.02em;max-width:18ch;text-wrap:balance;color:var(--deep-ink)}
-.final cite{display:block;margin-top:var(--s-4);font:600 var(--fs-xs)/1 var(--ui);font-style:normal;text-transform:uppercase;letter-spacing:var(--track-eyebrow);color:var(--deep-ink2)}
+.final blockquote{margin-top:var(--s-7);padding:0 var(--s-2);font:italic var(--w-display) var(--fs-h2)/1.15 var(--display);letter-spacing:-.02em;max-width:18ch;text-wrap:balance;color:var(--deep-ink)}
+.final cite{display:block;margin-top:var(--s-4);font:500 var(--fs-sm)/1 var(--ui);font-style:normal;letter-spacing:0;color:var(--deep-ink2)}
 .final .acts{margin-top:var(--s-7);display:flex;flex-direction:column;align-items:center;gap:var(--s-4)}
 .final .note{color:var(--deep-ink2);max-width:34ch}
 footer{padding:var(--s-8) 0 var(--s-7);background:var(--paper)}
@@ -673,6 +622,9 @@ footer nav a{display:inline-flex;align-items:center;min-height:var(--touch);colo
 footer nav a:hover{color:var(--ink)}
 footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-top:var(--hair) solid var(--line);font-size:var(--fs-xs);color:var(--ink3)}
 @media(min-width:900px){footer .row{grid-template-columns:1fr auto;align-items:start}.final blockquote{max-width:20ch}.final .wrap{padding-top:var(--s-6)}}
+
+/* réglages des axes de la police d'affichage (le raccourci font les remet à zéro, donc ici, en dernier) */
+:is(h1,h2,h3,.mark,.pn,.v,.mq-set,.gtrack,.mk b,.sign,.final blockquote,.qa summary,.small p,.oname,.sh .t,.cover .t,.say p,.made .ot,.step .n){font-variation-settings:var(--display-var)}
 
 /* ============ Mouvement réduit : tout visible, tout immobile ============ */
 @media(prefers-reduced-motion:reduce){
@@ -696,10 +648,7 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2"/></symbol>
-  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15L6 17ZM10 21h4"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
 </svg>
 
@@ -724,14 +673,13 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
     sizes="100vw"></div>
   <div class="veil2" aria-hidden="true"></div>
   <div class="wrap in-hero">
-    <span class="eyebrow stg">Réservations pour les caves du Valais</span>
     <h1 data-split>Vos dégustations se remplissent pendant que vous êtes à la vigne.</h1>
-    <p class="sub stg">EnCave prend les réservations de votre cave (dégustations, visites, événements), en français, allemand et anglais.</p>
+    <p class="sub stg">EnCave prend les réservations de votre cave, pour les dégustations, les visites et les événements, et répond à vos visiteurs en français, en allemand et en anglais.</p>
     <div class="acts stg">
       <span class="magz"><a class="btn pri lg" data-mag href="#ouvrir">Ouvrir ma cave<span class="bub"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></span>
       <a class="tlink" href="#demo">Voir une démo</a>
     </div>
-    <p class="founders stg"><span class="dot" aria-hidden="true"></span><span><b><span data-total>5</span> places fondatrices :</b> gratuit pendant le pilote, puis -50&nbsp;% à vie. Encore <b><span data-places>5</span> places.</b></span></p>
+    <p class="founders stg"><span data-total>5</span> places fondatrices. C'est gratuit pendant le pilote, puis moitié prix à vie. Il en reste <span data-places>5</span>.</p>
   </div>
   <span class="cue" aria-hidden="true"></span>
 </section>
@@ -745,68 +693,22 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
   <p class="sr">Dégustation, visite de cave, apéro vigneron, événement, forfait : vos visiteurs réservent en français, en allemand et en anglais.</p>
 </section>
 
-<!-- 3. LE CONSTAT -->
-<section class="sec" id="constat" style="padding-top:var(--s-7)">
-  <div class="wrap">
-    <span class="eyebrow rv">Le constat</span>
-    <h2 data-split>Les visiteurs sont là. Pour réserver, ils doivent encore téléphoner.</h2>
-    <p class="lead rv">Nous avons parcouru <b>224 sites de caves valaisannes</b> en décembre 2026.</p>
-
-    <div class="bento">
-      <div class="stat big rv">
-        <div class="shell"><div class="core">
-          <div class="num"><span data-count="12">12</span></div>
-          <p><b>seulement</b> prennent les réservations en ligne.</p>
-          <div class="bar" style="--p:.054" aria-hidden="true"><b></b></div>
-          <div class="barlab" aria-hidden="true"><span>12 sur 224 sites</span><span>5&nbsp;%</span></div>
-        </div></div>
-      </div>
-      <div class="stat s1 rv">
-        <div class="shell"><div class="core">
-          <div class="num"><span data-count="141">141</span></div>
-          <p>proposent des <b>dégustations</b>.</p>
-          <div class="bar soft" style="--p:.629" aria-hidden="true"><b></b></div>
-          <div class="barlab soft" aria-hidden="true"><span>141 sur 224 sites</span></div>
-        </div></div>
-      </div>
-      <div class="stat s2 rv">
-        <div class="shell"><div class="core">
-          <div class="num"><span data-count="92">92</span></div>
-          <p>renvoient vers <b>«&nbsp;sur rendez-vous&nbsp;»</b>, un formulaire, un e-mail ou le téléphone.</p>
-        </div></div>
-      </div>
-      <div class="stat wide rv">
-        <div class="shell"><div class="core">
-          <div class="num"><span data-count="48">48</span><small>%</small></div>
-          <div>
-            <p>ont un site <b>en allemand</b>. Les visiteurs suisses alémaniques sont déjà chez vous : encore faut-il leur répondre dans leur langue.</p>
-            <div class="langbar" aria-hidden="true"><span class="on">FR</span><span class="on">DE</span><span>EN</span></div>
-          </div>
-        </div></div>
-      </div>
-    </div>
-    <p class="src rv">Source : scan de 224 sites de caves valaisannes, décembre 2026.</p>
-  </div>
-</section>
-
-<!-- 4. COMMENT ÇA MARCHE -->
-<section class="sec" id="comment" style="padding-top:0">
+<!-- 3. COMMENT ÇA MARCHE -->
+<section class="sec" id="comment" style="padding-top:var(--s-7)">
  <div class="how-pin">
   <div class="wrap how">
     <div class="aside">
-      <span class="eyebrow rv">Comment ça marche</span>
-      <h2 data-split>Trois temps, et le téléphone reste dans votre poche.</h2>
-      <p class="lead rv">Vous gardez la main sur ce qui est publié. EnCave s'occupe du reste.</p>
+      <h2 data-split>De la vigne aux réservations en trois étapes.</h2>
+      <p class="lead rv">Rien n'est publié sans votre accord.</p>
       <div class="prog" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
     </div>
     <ol class="steps">
       <li class="step"><div class="shell lift"><div class="core">
         <div class="head">
-          <span class="n">1</span>
+          <span class="n" aria-hidden="true">1</span>
           <div>
             <h3>Vous dictez votre offre</h3>
             <p>Dites en deux phrases ce que vous proposez. EnCave écrit la fiche pendant que vous parlez.</p>
-            <div class="tags"><span class="tag ai">Dictée</span><span class="tag">Fiche d'offre</span></div>
           </div>
         </div>
         <div class="scr scr-a" role="img" aria-label="Écran de dictée : une onde de voix, puis la phrase « Dégustation de 3 vins, 25 francs, 1 heure » et la fiche créée.">
@@ -819,11 +721,10 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
       </div></div></li>
       <li class="step"><div class="shell lift"><div class="core">
         <div class="head">
-          <span class="n">2</span>
+          <span class="n" aria-hidden="true">2</span>
           <div>
             <h3>L'IA traduit, vous relisez</h3>
-            <p>La fiche passe en allemand et en anglais, sous vos yeux. Vous relisez, puis vous publiez.</p>
-            <div class="tags"><span class="tag ai">Traduit par l'IA</span><span class="tag">FR</span><span class="tag">DE</span><span class="tag">EN</span></div>
+            <p>La fiche passe en allemand et en anglais sous vos yeux. Vous relisez, puis vous publiez.</p>
           </div>
         </div>
         <div class="scr scr-b" role="img" aria-label="Écran de traduction : la fiche en français, puis en allemand (Weinprobe mit 3 Weinen) et en anglais (Tasting of 3 wines), avec le bouton Relire et publier.">
@@ -836,11 +737,10 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
       </div></div></li>
       <li class="step"><div class="shell lift"><div class="core">
         <div class="head">
-          <span class="n">3</span>
+          <span class="n" aria-hidden="true">3</span>
           <div>
             <h3>Le visiteur réserve, vous voyez votre journée</h3>
-            <p>Il réserve seul, dans sa langue, sur votre site, votre Instagram ou un QR code. Le matin, vous voyez qui vient, à quelle heure, combien de personnes. Vous cochez les arrivées.</p>
-            <div class="tags"><span class="tag">Liste du jour</span><span class="tag ok">Arrivée cochée</span></div>
+            <p>Il réserve seul, dans sa langue, sur votre site, votre Instagram ou un QR code. Le matin, vous voyez qui vient, à quelle heure et combien ils sont. Vous cochez les arrivées.</p>
           </div>
         </div>
         <div class="scr scr-c" role="img" aria-label="Écran de l'agenda du samedi : cinq réservations, 17 personnes, et une arrivée cochée.">
@@ -867,16 +767,15 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 <section class="sec demo" id="demo">
   <div class="wrap grid">
     <div>
-      <span class="eyebrow rv">La démo</span>
       <h2 data-split>Voyez ce que voit votre visiteur.</h2>
-      <p class="lead rv">Voici la page de réservation d'une cave fictive, la <b>Cave des Trois Murets</b>. Choisissez un créneau et réservez, comme le ferait un visiteur.</p>
+      <p class="lead rv">Voici la page de réservation d'une cave fictive, la Cave des Trois Murets. Choisissez un créneau et réservez, comme le ferait un visiteur.</p>
       <div class="acts rv">
         <a class="btn pri lg" href="https://encave-ashen.vercel.app/r/trois-murets" rel="noopener">Essayer la démo<span class="bub"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
       </div>
       <p class="note rv" style="margin-top:var(--s-4)">Cave fictive, aucune vraie réservation.</p>
     </div>
     <div class="stage rv">
-      <div class="float a"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Rappel envoyé la veille, dans la langue du visiteur.</div>
+      <div class="float a">Rappel envoyé la veille, dans la langue du visiteur.</div>
       <div class="notif" aria-hidden="true"><span class="ai">EC</span><span><small>EnCave · maintenant</small><b>Nouvelle réservation</b>, 6 pers., samedi 15:00</span></div>
       <div class="shell phone-shell" style="border-radius:calc(var(--r-phone) + var(--pad-shell))">
         <div class="phone" role="img" aria-label="Aperçu de la page de réservation de la Cave des Trois Murets sur téléphone : dégustation des cépages autochtones, samedi 12 décembre, créneau de 15 h 00, 6 personnes, bouton Réserver, 210 francs.">
@@ -898,7 +797,7 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
           </div>
         </div>
       </div>
-      <div class="float b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Confirmation envoyée tout de suite, par e-mail.</div>
+      <div class="float b">Confirmation envoyée tout de suite, par e-mail.</div>
     </div>
   </div>
 </section>
@@ -907,17 +806,16 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 <section class="sec night" id="assistant" data-cur="light">
   <div class="wrap grid">
     <div>
-      <span class="eyebrow rv">Formule Cave · L'assistant</span>
       <h2 data-split>Un e-mail arrive en allemand. La réponse est déjà prête.</h2>
-      <p class="lead rv">L'assistant lit le message, regarde vos <b>créneaux libres</b> et prépare la réponse dans la langue du visiteur, avec le lien pour réserver. Vous relisez, vous envoyez.</p>
-      <p class="motto rv"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span><b>L'IA propose, la cave décide.</b> Quand vous lui faites confiance, il peut répondre seul aux cas simples.</span></p>
+      <p class="lead rv">L'assistant lit le message, regarde vos créneaux libres et prépare la réponse dans la langue du visiteur, avec le lien pour réserver. Vous relisez, puis vous envoyez. Il fait partie de la formule Cave.</p>
+      <p class="motto rv">L'assistant propose, la cave décide. Si vous le souhaitez, il répond seul aux cas simples.</p>
     </div>
     <div class="mails" id="mails">
       <div class="nshell"><div class="ncore">
         <div class="mh"><span class="av" aria-hidden="true">FK</span><div><div class="who">Familie Keller</div><div class="sb">Anfrage Weindegustation</div></div><span class="tag">Nouveau</span></div>
         <p class="mtxt"><span class="ty" id="mail-de" lang="de">Guten Tag, wir sind 6 Personen und möchten am Samstag bei Ihnen eine Weindegustation machen. Haben Sie noch Platz?</span><em id="mail-fr" lang="fr">En français : « Bonjour, nous sommes 6 personnes et aimerions faire une dégustation chez vous samedi. Avez-vous encore de la place ? »</em></p>
       </div></div>
-      <span class="prep" id="prep"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>EnCave a préparé la réponse</span>
+      <span class="prep" id="prep">EnCave a préparé la réponse</span>
       <div class="reply-wrap" id="reply"><div class="nshell"><div class="ncore reply">
         <div class="mh"><span class="av" aria-hidden="true">EC</span><div><div class="who">Réponse prête</div><div class="sb">En allemand, avec vos créneaux</div></div><span class="tag ai">Proposé par l'IA</span></div>
         <p class="mtxt"><span class="ty" id="reply-de" lang="de">Guten Tag Frau Keller, sehr gerne! Am Samstag haben wir noch Platz für 6 Personen. Sie können direkt hier buchen:</span></p>
@@ -932,16 +830,15 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 <section class="sec" id="prix">
   <div class="wrap">
     <div>
-      <span class="eyebrow rv">Les prix</span>
-      <h2 data-split>Un forfait par cave. Sans commission.</h2>
-      <p class="lead rv">L'argent des réservations va <b>directement sur le compte de la cave</b> (Stripe). EnCave n'en prend aucune part.</p>
+      <h2 data-split>Un forfait par mois et par cave.</h2>
+      <p class="lead rv">L'argent des réservations arrive sur le compte de votre cave, par Stripe. EnCave ne prend aucune commission.</p>
       <div class="ptog rv">
         <div class="seg" id="seg" role="group" aria-label="Type de prix" data-mode="normal">
           <span class="th" aria-hidden="true"></span>
           <button type="button" data-mode="normal" aria-pressed="true">Prix normal</button>
           <button type="button" data-mode="founder" aria-pressed="false">Prix fondateur</button>
         </div>
-        <p class="places"><span class="dot live" aria-hidden="true"></span><span>Encore <span data-places>5</span> places fondatrices</span></p>
+        <p class="places">Encore <span data-places>5</span> places fondatrices</p>
       </div>
     </div>
 
@@ -951,13 +848,13 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
         <div class="price"><span class="v"><span class="nv">90</span><span class="fv" aria-hidden="true">45</span></span><span class="u">CHF par mois</span></div>
         <p class="was">Prix fondateur, à vie. Au lieu de 90 CHF.</p>
         <ul class="feat">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Offres traduites par l'IA</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Agenda relié à Google et Outlook</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Réservations</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Messages au visiteur dans sa langue, rappel de la veille</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Module, lien et QR code pour votre site</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>La liste du jour</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Deux comptes</li>
+          <li>Offres traduites par l'IA</li>
+          <li>Agenda relié à Google et Outlook</li>
+          <li>Réservations en ligne</li>
+          <li>Messages au visiteur dans sa langue, rappel de la veille</li>
+          <li>Module, lien et QR code pour votre site</li>
+          <li>La liste du jour</li>
+          <li>Deux comptes</li>
         </ul>
         <a class="btn block" href="#ouvrir">Ouvrir ma cave<span class="bub"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
       </div></div></article>
@@ -968,10 +865,10 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
         <div class="price"><span class="v"><span class="nv">190</span><span class="fv" aria-hidden="true">95</span></span><span class="u">CHF par mois</span></div>
         <p class="was">Prix fondateur, à vie. Au lieu de 190 CHF.</p>
         <ul class="feat">
-          <li class="all"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tout Essentiel, plus :</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>L'assistant e-mail et WhatsApp, et son mode automatique</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Paiement en ligne avec TWINT et acompte</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Équipe sans limite</li>
+          <li class="all">Tout ce qu'il y a dans Essentiel</li>
+          <li>L'assistant e-mail et WhatsApp, avec réponse automatique en option</li>
+          <li>Paiement en ligne avec TWINT et acompte</li>
+          <li>Équipe sans limite</li>
         </ul>
         <a class="btn pri block" href="#ouvrir">Ouvrir ma cave<span class="bub"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
       </div></div></article>
@@ -982,15 +879,15 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
         <div class="price"><span class="v"><span class="nv">390</span><span class="fv" aria-hidden="true">195</span></span><span class="u">CHF par mois</span></div>
         <p class="was">Prix fondateur, à vie. Au lieu de 390 CHF.</p>
         <ul class="feat">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Fiche Google</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Portails</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>GetYourGuide</li>
+          <li>Fiche Google</li>
+          <li>Portails</li>
+          <li>GetYourGuide</li>
         </ul>
         <p class="soonnote">Pas encore ouvert.</p>
       </div></div></article>
     </div>
 
-    <p class="found rv"><span class="dot" aria-hidden="true"></span><span><b>Les <span data-total>5</span> premières caves ne paient rien pendant le pilote, puis la moitié à vie :</b> <span data-half="90">45</span>, <span data-half="190">95</span> et <span data-half="390">195</span> CHF par mois. Ensuite : 30 jours d'essai, sans carte.</span></p>
+    <p class="found rv">Les <span data-total>5</span> premières caves ne paient rien pendant le pilote, puis la moitié du prix à vie, soit <span data-half="90">45</span>, <span data-half="190">95</span> ou <span data-half="390">195</span> CHF par mois. Les suivantes ont 30 jours d'essai, sans carte.</p>
 
     <div class="small rv">
       <div class="shell"><div class="core">
@@ -1004,26 +901,25 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 <!-- 8. FAIT À FULLY -->
 <section class="sec fully" id="fully">
   <div class="wrap">
-    <span class="eyebrow rv">Fait en Valais</span>
     <h2 data-split>Fait à Fully, pour les caves d'ici.</h2>
   </div>
   <div class="giant" aria-hidden="true"><div class="gtrack" id="gtrack"><span>Fully, Valais</span><span>Fully, Valais</span><span>Fully, Valais</span></div></div>
   <div class="wrap">
     <ul class="marks">
-      <li class="mk"><b>46.14° N, 7.11° E</b><span>Fully, Valais</span></li>
-      <li class="mk"><b><span data-count="224">224</span></b><span>sites de caves étudiés</span></li>
-      <li class="mk"><b><span data-count="343">343</span></b><span>caves en Valais</span></li>
+      <li class="mk"><b>Fully</b><span>46.14° N, 7.11° E, en Valais</span></li>
+      <li class="mk"><b>0&nbsp;%</b><span>de commission sur vos réservations</span></li>
+      <li class="mk"><b><span data-count="3">3</span></b><span>langues pour vos visiteurs</span></li>
     </ul>
     <div class="grid">
       <div class="shell rv"><div class="cellar">
         <img src="img/cave.webp" alt="Une cave voûtée avec ses cuves en inox alignées" width="1400" height="933" loading="lazy" decoding="async">
       </div></div>
       <div>
-        <p class="lead rv" style="margin-top:0">EnCave est fait en Valais, à Fully. L'idée est simple : vous êtes à la vigne, les agents sont au bureau.</p>
+        <p class="lead rv" style="margin-top:0">EnCave est né à Fully, en Valais. Vous êtes à la vigne, les agents sont au bureau.</p>
         <p class="sign rv">Fait à Fully par Sam.</p>
         <ul class="facts rv">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span><b>Vos données restent en Europe,</b> à Francfort.</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span><b>Chaque cave est cloisonnée :</b> personne d'autre ne voit vos réservations ni vos clients.</span></li>
+          <li>Vos données restent en Europe, à Francfort.</li>
+          <li>Chaque cave est cloisonnée. Personne d'autre ne voit vos réservations ni vos clients.</li>
         </ul>
       </div>
     </div>
@@ -1034,15 +930,14 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 <section class="sec faq" id="faq">
   <div class="wrap grid">
     <div>
-      <span class="eyebrow rv">Questions</span>
       <h2 data-split>Ce que les caves demandent d'abord.</h2>
     </div>
     <div class="qa">
       <details class="rv"><summary>Faut-il un site ?<span class="pm" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span></summary><p class="a">Non. Vous recevez un lien de réservation et un QR code, à mettre sur Instagram, sur WhatsApp ou sur une affiche. Si vous avez un site, vous y ajoutez un module.</p></details>
-      <details class="rv"><summary>Combien de temps pour démarrer ?<span class="pm" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span></summary><p class="a">Vous pouvez recevoir votre première réservation le jour même. Vous dictez une première offre, vous ouvrez des créneaux, vous partagez le lien.</p></details>
-      <details class="rv"><summary>Et si je n'ai pas d'e-mail professionnel ?<span class="pm" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span></summary><p class="a">Une adresse normale suffit. Vos visiteurs reçoivent leurs messages au nom de votre cave, pas de votre boîte personnelle.</p></details>
+      <details class="rv"><summary>Combien de temps pour démarrer ?<span class="pm" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span></summary><p class="a">Vous pouvez recevoir votre première réservation le jour même. Vous dictez une offre, vous ouvrez des créneaux et vous partagez le lien.</p></details>
+      <details class="rv"><summary>Et si je n'ai pas d'e-mail professionnel ?<span class="pm" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span></summary><p class="a">Une adresse normale suffit. Vos visiteurs reçoivent les messages au nom de votre cave et ne voient jamais votre boîte personnelle.</p></details>
       <details class="rv"><summary>Y a-t-il une commission ?<span class="pm" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span></summary><p class="a">Non. Vous payez un forfait par mois. L'argent des réservations va directement sur votre compte, EnCave n'en garde rien. Seuls les frais du paiement en ligne (Stripe) s'appliquent, comme partout.</p></details>
-      <details class="rv"><summary>Puis-je arrêter ?<span class="pm" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span></summary><p class="a">Oui, chaque mois. Sans engagement.</p></details>
+      <details class="rv"><summary>Puis-je arrêter ?<span class="pm" aria-hidden="true"><svg class="ic"><use href="#i-plus"/></svg></span></summary><p class="a">Oui, d'un mois à l'autre. Il n'y a pas d'engagement.</p></details>
     </div>
   </div>
 </section>
@@ -1204,14 +1099,10 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,
       mqTweens.forEach(function(t){gsap.to(t,{timeScale:1+v,duration:.25,overwrite:true,onComplete:function(){gsap.to(t,{timeScale:1,duration:1.2,ease:'power2.out',overwrite:true})}})});
     }});
 
-    /* 3. constat : compteurs et barres */
+    /* compteurs (chiffres de Fait à Fully) */
     $$('[data-count]').forEach(function(el){
       var end=+el.dataset.count,o={v:0};el.textContent='0';
       gsap.to(o,{v:end,duration:2.4,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},onUpdate:function(){el.textContent=Math.round(o.v)}});
-    });
-    $$('.bar').forEach(function(bar){
-      var p=parseFloat(bar.style.getPropertyValue('--p'));
-      gsap.fromTo($('b',bar),{scaleX:0},{scaleX:p,duration:2,ease:'expo.out',delay:.3,scrollTrigger:{trigger:bar,start:'top 90%',once:true}});
     });
 
     /* utilitaire : machine à écrire, sans bouger la mise en page */
@@ -1230,7 +1121,7 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,
     }
     function untype(el){if(el._full!==undefined){el.textContent=el._full;delete el._full}}
 
-    /* 4. comment ça marche : onde, traduction, agenda */
+    /* 3. comment ça marche : onde, traduction, agenda */
     var scrA=$('.scr-a'),scrB=$('.scr-b'),scrC=$('.scr-c');
     var wave=$('.wave',scrA);
     for(var k=0;k<26;k++){var bi=doc.createElement('i');bi.style.setProperty('--i',k);bi.style.setProperty('--h',(.3+.7*Math.abs(Math.sin(k*1.7))).toFixed(2));wave.appendChild(bi)}
@@ -1307,7 +1198,7 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,
     mm.add('(min-width:900px)',howDesktop);
     mm.add('(max-width:899px)',howMobile);
 
-    /* 5. démo : le téléphone s'incline, une réservation se joue en boucle */
+    /* 4. démo : le téléphone s'incline, une réservation se joue en boucle */
     var stage=$('.stage'),dshell=$('.stage .phone-shell');
     var tilt=fine||innerWidth>=900?1:CFG.tiltMobile;
     gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:stage,start:'top bottom',end:'bottom top',scrub:CFG.scrub}})
@@ -1332,7 +1223,7 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,
         .to(notif,{y:0,opacity:1,duration:1,ease:'expo.out'},'+=.15')
         .to(notif,{y:-140,opacity:0,duration:.7,ease:'power3.in'},'+=2.6');
 
-    /* 6. assistant : l'e-mail s'écrit, la réponse se prépare */
+    /* 5. assistant : l'e-mail s'écrit, la réponse se prépare */
     var mails=$('#mails'),mtl=gsap.timeline({paused:true,defaults:{ease:'expo.out'}});
     var chips=$$('.chip',mails),send=$('#send');
     chips.forEach(function(c){c.classList.remove('lit')});
@@ -1350,7 +1241,7 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,
     mtl.to('.send',{opacity:1,duration:.6},7.9).call(function(){send.classList.add('armed')},null,8);
     ScrollTrigger.create({trigger:mails,start:'top 70%',once:true,onEnter:function(){mtl.play()}});
 
-    /* 7. prix : cascade, interrupteur qui fait rouler les chiffres */
+    /* 6. prix : cascade, interrupteur qui fait rouler les chiffres */
     function digits(el){var t=el.textContent;el.textContent='';return t.split('').map(function(ch){var s=doc.createElement('span');s.className='dg';s.textContent=ch;el.appendChild(s);return s})}
     var P2=$$('.plan').map(function(p){
       var nv=$('.nv',p),fv=$('.fv',p),u=$('.u',p),was=$('.was',p);
@@ -1369,13 +1260,13 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,
     };
     gsap.from('.plan.cas',{y:110,opacity:0,scale:.95,duration:1.3,ease:'expo.out',stagger:.16,clearProps:'transform',scrollTrigger:{trigger:'#plans',start:'top 85%',once:true}});
 
-    /* 8. fait à fully : le grand texte défile de côté, les repères apparaissent */
+    /* 7. fait à fully : le grand texte défile de côté, les repères apparaissent */
     var gt=$('#gtrack');
     gsap.fromTo(gt,{x:function(){return innerWidth*.08}},{x:function(){return -(gt.scrollWidth-innerWidth*.9)},ease:'none',scrollTrigger:{trigger:'.giant',start:'top bottom',end:'bottom top',scrub:CFG.scrub,invalidateOnRefresh:true}});
     gsap.from('.mk',{y:50,opacity:0,duration:1,ease:'expo.out',stagger:.15,scrollTrigger:{trigger:'.marks',start:'top 88%',once:true}});
     gsap.fromTo('.cellar img',{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:'.cellar',start:'top bottom',end:'bottom top',scrub:true}});
 
-    /* 10. appel final : cercles qui respirent au défilement */
+    /* 8. appel final : cercles qui respirent au défilement */
     gsap.fromTo('.final .orb',{scale:.7},{scale:1.15,ease:'none',stagger:.1,scrollTrigger:{trigger:'.final',start:'top bottom',end:'bottom bottom',scrub:true}});
     gsap.to('.final blockquote',{y:-20,ease:'none',scrollTrigger:{trigger:'.final',start:'top bottom',end:'bottom bottom',scrub:true}});
 
