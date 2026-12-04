@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-02
+maj: 2026-12-04
 ---
 
 # Hypothèses
@@ -13,7 +13,7 @@ maj: 2026-12-02
 
 | ID | Hypothèse | Comment on la teste | Statut |
 |---|---|---|---|
-| H-16 | Une cave paie un abonnement mensuel pour gérer ses réservations (formules de test : 90, 190 et 390 CHF par mois, sans commission). | Porte du rang 1 : **5 caves paient et utilisent l'agenda chaque semaine**. Prix confrontés d'abord à la cave pilote (référence, question ouverte 4). | à tester |
+| H-16 | Une cave paie un abonnement mensuel pour gérer ses réservations (formules décidées par Sam, D-092 : Essentiel 90, Cave 190, Domaine 390 CHF par mois, sans commission). | Porte du rang 1 : **5 caves paient et utilisent l'agenda chaque semaine**. Prix confrontés d'abord à la cave pilote (référence, question ouverte 4). | à tester |
 | H-17 | La double saisie des offres sur les portails est le problème n° 1 des caves qui accueillent beaucoup. | Seul témoignage : Julien (Gilliard). Demander à la cave pilote quels portails elle ressaisit et à quelle fréquence (question ouverte 5) ; porte du rang 2 : une cave publie sur 3 canaux sans ressaisie. | en test |
 | H-18 | Les petites caves, qui se contentent souvent de « sur rendez-vous », utilisent aussi un agenda de réservation. | Une petite cave parmi les pilotes, en plus de Gilliard (question ouverte 1) ; usage chaque semaine. Indice : 92 caves sur 224 renvoient vers « sur rendez-vous », un formulaire, un e-mail ou le téléphone. | à tester |
 | H-19 | Plus de la moitié des visiteurs réservent depuis un téléphone. | Mesure sur le module (E5, livraison 2). Le module ne note pas encore l'appareil : à ajouter avec la cave pilote. | à tester |
