@@ -7,13 +7,13 @@
  * Ne fait rien si la variable ENCAVE_DEMO n'est pas à « oui » (réglée dans Vercel et en CI).
  * `pnpm db:seed --reset` : efface ses offres et les recrée.
  */
-import { and, eq } from "drizzle-orm";
-import { avecCave, connecter, sansCave, type Base } from "./client";
+import { and, eq, notInArray } from "drizzle-orm";
+import { avecCave, base, connecter, sansCave, type Base, type Transaction } from "./client";
 import { recevoirDemande, type Entrant } from "./demandes";
 import { ajouterJours, dateLocale, jourDeSemaine } from "@/domaine/calendrier/heure";
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { colonnesOffre } from "./offres";
-import { caves, demandes, paiements, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
+import { caves, demandes, demandesIgnorees, modelesMessages, messagesCave, tentativesEnLigne, paiements, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
@@ -233,8 +233,13 @@ type ReservationDemo = {
   statut: "demandee" | "confirmee" | "venue" | "absente" | "annulee_visiteur"; canal: "telephone" | "email" | "sur_place" | "whatsapp";
   remarques?: string; devis?: "a_chiffrer"; motif?: string;
 };
-/** Le jour où la base est semée (heure de la cave). */
-const AUJOURDHUI = dateLocale(new Date());
+/** Les réservations de démonstration, plus deux visites le jour où la base est semée (heure de la cave). */
+function reservationsDemo(aujourdhui: string): ReservationDemo[] {
+  const jour = RESERVATIONS.filter((r) => r.date === "AUJOURDHUI").map((r) => ({ ...r, date: aujourdhui }));
+  // Une visite déjà prévue ce jour-là à la même heure n'est pas doublée.
+  const fixes = RESERVATIONS.filter((r) => r.date !== "AUJOURDHUI" && !jour.some((j) => j.visiteur === r.visiteur && j.date === r.date && j.heure === r.heure));
+  return [...fixes, ...jour];
+}
 const RESERVATIONS: ReservationDemo[] = [
   { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "2026-12-02", heure: "15:00", adultes: 3, statut: "venue", canal: "telephone" },
   { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: "2026-12-04", heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
@@ -244,8 +249,8 @@ const RESERVATIONS: ReservationDemo[] = [
   { visiteur: "Fiduciaire Morand", titre: "Sortie d'entreprise", date: "2026-12-17", heure: "16:00", adultes: 14, statut: "demandee", canal: "email", devis: "a_chiffrer", remarques: "Budget d'environ 60 CHF par personne" },
   { visiteur: "Anna Müller", titre: "Soirée raclette et Cornalin", date: "2026-12-18", heure: "19:00", adultes: 8, statut: "confirmee", canal: "email" },
   // E7 — La page du jour : deux visites le jour du semis (base neuve des tests, ou démo fraîche).
-  { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: AUJOURDHUI, heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
-  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: AUJOURDHUI, heure: "15:00", adultes: 3, enfants: 1, statut: "confirmee", canal: "telephone", remarques: "Allergie aux noix" },
+  { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: "AUJOURDHUI", heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
+  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "AUJOURDHUI", heure: "15:00", adultes: 3, enfants: 1, statut: "confirmee", canal: "telephone", remarques: "Allergie aux noix" },
 ];
 
 export async function semerReservations(b: Base, caveId: string) {
@@ -256,7 +261,7 @@ export async function semerReservations(b: Base, caveId: string) {
       const titres = await tx.select({ id: offreTextes.offreId, titre: offreTextes.titre }).from(offreTextes).where(eq(offreTextes.langue, "fr"));
       const prix = await tx.select({ id: offres.id, modePrix: offres.modePrix, prixCentimes: offres.prixCentimes, prixEnfantCentimes: offres.prixEnfantCentimes }).from(offres);
       const v = await tx.insert(visiteurs).values(VISITEURS.map((x) => ({ ...x, caveId }))).returning();
-      const lignes = RESERVATIONS.flatMap((r) => {
+      const lignes = reservationsDemo(dateLocale(new Date())).flatMap((r) => {
         const offreId = titres.find((t) => t.titre === r.titre)?.id;
         const visiteur = v.find((x) => x.nom === r.visiteur)!;
         const o = prix.find((p) => p.id === offreId);
@@ -347,6 +352,49 @@ async function semerLieux(b: Base, caveId: string) {
   );
 }
 
+/**
+ * Efface tout ce que la cave de démonstration a reçu depuis le semis : offres, calendrier, visiteurs,
+ * réservations, messages, paiements, demandes, modèles réécrits, personnes ajoutées à l'équipe.
+ * Le journal reste (personne ne l'efface, migration 0001) : ses lignes ne pointent plus sur rien d'affiché.
+ */
+async function viderDemo(tx: Transaction, id: string) {
+  await tx.delete(demandes).where(eq(demandes.caveId, id));
+  await tx.delete(demandesIgnorees).where(eq(demandesIgnorees.caveId, id));
+  await tx.delete(paiements).where(eq(paiements.caveId, id));
+  await tx.delete(messagesCave).where(eq(messagesCave.caveId, id));
+  await tx.delete(reservations).where(eq(reservations.caveId, id));
+  await tx.delete(visiteurs).where(eq(visiteurs.caveId, id));
+  await tx.delete(offres).where(eq(offres.caveId, id));
+  await tx.delete(fermetures).where(eq(fermetures.caveId, id));
+  await tx.delete(modelesMessages).where(eq(modelesMessages.caveId, id));
+  await tx.delete(tentativesEnLigne).where(eq(tentativesEnLigne.caveId, id));
+  await tx.delete(membres).where(and(eq(membres.caveId, id), notInArray(membres.email, EQUIPE_DEMO.map((m) => m.email))));
+  // Les réglages reviennent à ceux du semis (les autres colonnes reprennent leur valeur par défaut).
+  await tx
+    .update(caves)
+    .set({
+      ...CAVE,
+      alertes: ["nouvelle", "modification", "annulation", "demande", "resume"],
+      couleur: "#8a1c2c", logoUrl: null,
+      moduleDelaiMinSecondes: 3, moduleDelaiMaxMinutes: 120, moduleMaxParVisiteur: 3, moduleMaxParAdresse: 20, moduleFenetreMinutes: 60,
+      ageMinimum: 18, assistantActif: true, assistantAutomatique: false, lienAvisGoogle: "", paiementCompte: null,
+    })
+    .where(eq(caves.id, id));
+}
+
+/** Refus : seule la cave fictive de démonstration se remet à zéro. */
+export class RemiseRefusee extends Error {}
+
+/**
+ * La cave de démonstration revient à son état de départ, pour qu'une personne la teste sans les traces
+ * des essais précédents. Refusé pour toute autre cave : une vraie cave ne perd jamais ses données.
+ */
+export async function remettreDemoAZero(caveId: string, b: Base = base()) {
+  const [cave] = await avecCave(caveId, (tx) => tx.select({ slug: caves.slug, demonstration: caves.demonstration }).from(caves).where(eq(caves.id, caveId)), b);
+  if (!cave?.demonstration || cave.slug !== CAVE.slug) throw new RemiseRefusee("Seule la cave de démonstration se remet à zéro.");
+  await semer(b, { reset: true });
+}
+
 export async function semer(b: Base, { reset = false } = {}) {
   const [existante] = await b.select().from(caves).where(eq(caves.slug, CAVE.slug));
   if (existante && !reset) {
@@ -363,12 +411,7 @@ export async function semer(b: Base, { reset = false } = {}) {
     id,
     async (tx) => {
       if (existante) {
-        await tx.delete(demandes).where(eq(demandes.caveId, id));
-        await tx.delete(paiements).where(eq(paiements.caveId, id));
-        await tx.delete(reservations).where(eq(reservations.caveId, id));
-        await tx.delete(visiteurs).where(eq(visiteurs.caveId, id));
-        await tx.delete(offres).where(eq(offres.caveId, id));
-        await tx.delete(fermetures).where(eq(fermetures.caveId, id));
+        await viderDemo(tx, id);
       } else {
         await tx.insert(caves).values({ id, ...CAVE });
       }

@@ -1,14 +1,17 @@
-import { Lien } from "@/composants/attente";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Toast } from "@/composants/toast";
 import { sessionCourante } from "@/app/acces";
 import { LIBELLES_ROLE, DESCRIPTIONS_ROLE, pageDeDepart } from "@/domaine/connexion/regles";
 import { seDeconnecter } from "@/app/connexion/actions";
 import { caveOu404 } from "../donnees";
+import { remettreDemoAction } from "./actions";
 
 export const metadata = { title: "Mon compte · EnCave" };
 
 /** Qui est connecté, son rôle, ses autres caves ; se déconnecter (D-075). Ouvert à tous les rôles. */
-export default async function PageCompte({ params }: PageProps<"/cave/[slug]/compte">) {
+export default async function PageCompte({ params, searchParams }: PageProps<"/cave/[slug]/compte">) {
   const { slug } = await params;
+  const q = await searchParams;
   const cave = await caveOu404(slug, "agenda");
   const session = await sessionCourante();
   const autres = session?.acces.filter((a) => a.slug !== slug) ?? [];
@@ -50,6 +53,26 @@ export default async function PageCompte({ params }: PageProps<"/cave/[slug]/com
               ))}
             </section>
           )}
+          {cave.demonstration && cave.acces.role === "proprietaire" && (
+            <section className="ec-card">
+              <h2 className="ec-card-title">Cave de démonstration</h2>
+              <details>
+                <summary className="line">
+                  <span className="t">
+                    <b>Remettre la démo à zéro</b>
+                    <span>Efface les essais : offres, réservations, visiteurs, paiements, demandes et réglages reviennent à leur état de départ.</span>
+                  </span>
+                </summary>
+                <form action={remettreDemoAction.bind(null, slug)} className="stack" style={{ padding: "0 var(--space-4, 16px) var(--space-4, 16px)" }}>
+                  <p className="sum">Claire, Pierre et Léa restent. Les personnes ajoutées à l&apos;équipe sont retirées. Ça prend quelques secondes.</p>
+                  <button type="submit" className="ec-btn ec-btn--block">
+                    Oui, remettre à zéro
+                  </button>
+                  <AttenteEnvoi />
+                </form>
+              </details>
+            </section>
+          )}
           <form action={seDeconnecter}>
             <button type="submit" className="ec-btn ec-btn--block">
               Se déconnecter
@@ -57,6 +80,7 @@ export default async function PageCompte({ params }: PageProps<"/cave/[slug]/com
           </form>
         </section>
       </div>
+      {q.fait === "demo" && <Toast texte="La démo est remise à zéro." />}
     </>
   );
 }
