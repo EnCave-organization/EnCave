@@ -550,7 +550,8 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.
 - Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des caves valaisannes qui ont un site (224 sites scannés).
 - **Les 5 premières caves (pilotes) : -50 % à vie** (D-093), gratuites et sans carte pendant le pilote. Les suivantes : essai de 30 jours sans carte, puis prix plein.
-- À trancher par Sam : l'affichage des prix sur la landing, une formule à la réservation pour les très petites caves, Stripe Climate (1 % des abonnements d'EnCave pour le climat).
+- **Landing** (D-094) : les trois formules et leurs prix sont affichés, avec les places fondatrices restantes. Une ligne s'adresse aux petites caves : « Vous êtes seul dans une petite cave, ou vous ne vous y retrouvez pas ? On a quelque chose pour vous. » Elle mène à un contact avec Sam, qui fait une offre au cas par cas ; aucune formule à la réservation n'est publiée.
+- Pas de Stripe Climate (Sam, D-094).
 
 ### Indicateurs
 
