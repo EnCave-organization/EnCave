@@ -10,6 +10,8 @@ import type { RefusEnLigne } from "./regles";
 export type TextesModule = {
   reserver: string;
   etapes: [string, string, string, string];
+  /** « Étape 2 sur 4 », au-dessus de la barre de progression. */
+  etapeSur: (n: number, total: number) => string;
   choisirOffre: string;
   aucuneOffre: string;
   quand: string;
@@ -88,6 +90,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
   fr: {
     reserver: "Réserver",
     etapes: ["Offre", "Date", "Personnes", "Coordonnées"],
+    etapeSur: (n, t) => `Étape ${n} sur ${t}`,
     choisirOffre: "Que souhaitez-vous faire ?",
     aucuneOffre: "Aucune offre n'est ouverte à la réservation en ligne pour le moment.",
     quand: "Choisissez une date et une heure",
@@ -171,6 +174,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
   de: {
     reserver: "Buchen",
     etapes: ["Angebot", "Datum", "Personen", "Kontakt"],
+    etapeSur: (n, t) => `Schritt ${n} von ${t}`,
     choisirOffre: "Was möchten Sie erleben?",
     aucuneOffre: "Im Moment ist kein Angebot online buchbar.",
     quand: "Wählen Sie Datum und Uhrzeit",
@@ -254,6 +258,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
   en: {
     reserver: "Book",
     etapes: ["Experience", "Date", "Guests", "Details"],
+    etapeSur: (n, t) => `Step ${n} of ${t}`,
     choisirOffre: "What would you like to do?",
     aucuneOffre: "No experience can be booked online at the moment.",
     quand: "Choose a date and time",

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, ShieldCheck, Users } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Lien, AttenteEnvoi } from "@/composants/attente";
 import { trouverCave } from "@/db/offres";
@@ -60,9 +60,25 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                     <b lang={x.enFrancais ? "fr" : undefined}>{x.titre}</b>
                     {x.enFrancais && <span className="mod-tag">{T.enFrancais}</span>}
                     {x.description && <span>{x.description}</span>}
-                    <span className="mo-f">{[x.dureeMinutes ? duree(x.dureeMinutes) : null, T.minMax(Math.max(1, x.personnesMin), x.personnesMax)].filter(Boolean).join(" · ")}</span>
+                    <span className="mo-f">
+                      {x.dureeMinutes ? (
+                        <span>
+                          <Icone icone={Clock} taille={14} />
+                          {duree(x.dureeMinutes)}
+                        </span>
+                      ) : null}
+                      <span>
+                        <Icone icone={Users} taille={14} />
+                        {T.minMax(Math.max(1, x.personnesMin), x.personnesMax)}
+                      </span>
+                    </span>
                   </span>
-                  <span className="mo-p num">{prixOffre(x, T)}</span>
+                  <span className="mo-p num">
+                    {prixOffre(x, T)}
+                    <span className="mo-fleche" aria-hidden="true">
+                      <Icone icone={ChevronRight} taille={16} />
+                    </span>
+                  </span>
                 </Lien>
               </li>
             ))}
