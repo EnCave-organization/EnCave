@@ -548,8 +548,8 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 
 - La frontière entre Essentiel et Cave est l'assistant : la promesse « tes agents au bureau », et le poste qui coûte en IA.
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.
-- Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des 224 caves visées.
-- À trancher par Sam : le prix pendant le pilote (proposé : gratuit et sans carte pour les 5 premières caves, puis prix fondateur à -50 % la première année, puis essai de 30 jours sans carte), l'affichage des prix sur la landing, une formule à la réservation pour les très petites caves.
+- Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des caves valaisannes qui ont un site (224 sites scannés).
+- À trancher par Sam : le prix pendant le pilote (proposé : gratuit et sans carte pour les 5 premières caves, puis prix fondateur à -50 % la première année, puis essai de 30 jours sans carte), l'affichage des prix sur la landing, une formule à la réservation pour les très petites caves, Stripe Climate (1 % des abonnements d'EnCave pour le climat).
 
 ### Indicateurs
 
