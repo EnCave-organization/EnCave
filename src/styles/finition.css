@@ -391,3 +391,17 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
   .inbox:not([data-open]) .ib-text{-webkit-line-clamp:2;margin-top:2px}
   .inbox:not([data-open]) .ib-pill{margin-top:6px;justify-content:flex-start}
 }
+
+/* Retours des agents testeurs après la refonte (4.12.2026, D-091). */
+/* Un bouton ne se coupe jamais : son texte passe à la ligne, et les pieds de formulaire s'empilent au téléphone. */
+.sh-foot{flex-wrap:wrap}
+.sh-foot .ec-btn{white-space:normal;text-align:center;min-width:0}
+@container app (max-width:899px){
+  .sh-foot{flex-direction:column-reverse;align-items:stretch}
+  .sh-foot .ec-btn{width:100%;justify-content:center}
+  /* Nouvelle offre au téléphone : une seule barre en bas. La barre d'onglets se retire le temps des étapes. */
+  body:has(.offre-etapes) .ec-tabbar{display:none}
+  body:has(.offre-etapes) .main{padding-bottom:var(--space-4)}
+  .offre-etapes .savebar{bottom:calc(var(--nav-gap) + env(safe-area-inset-bottom,0px))}
+}
+.g-act .lnk{display:inline-flex;align-items:center;min-height:var(--touch-min)}

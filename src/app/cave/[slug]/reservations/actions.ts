@@ -169,13 +169,10 @@ export async function annuler(slug: string, id: string, _avant: EtatFormulaire, 
   revalidatePath(`/cave/${slug}`, "layout");
   // D-068 : une erreur de saisie s'annule sans message ; le toast le dit.
   const sansMessage = texte(fd, "motif") === MOTIF_ERREUR;
-  // Refonte : un refus de demande ramène à l'écran de départ (la liste par défaut), avec un message qui rouvre la fiche.
-  const de = retourValide(slug, texte(fd, "de"));
-  if (texte(fd, "refus") === "1" || de) {
-    const refusee = texte(fd, "refus") === "1";
-    redirect(avec(de ?? `/cave/${slug}/reservations`, { fait: `${refusee ? "refusee" : "annulee"}${sansMessage ? "-sans-message" : ""}`, r: id }));
-  }
-  redirect(`${fiche(slug, id)}?fait=${sansMessage ? "annulee-sans-message" : "annulee"}`);
+  // Refonte : refuser ou annuler ramène à l'écran de départ (la liste par défaut, avec son filtre), avec un message qui rouvre la fiche.
+  const de = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
+  const refusee = texte(fd, "refus") === "1";
+  redirect(avec(de, { fait: `${refusee ? "refusee" : "annulee"}${sansMessage ? "-sans-message" : ""}`, r: id }));
 }
 
 /** Après « Confirmer » : retour à l'écran de départ (la liste par défaut), avec un message qui rouvre la fiche. */

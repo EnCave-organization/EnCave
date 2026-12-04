@@ -39,7 +39,7 @@ test.describe("E7 — Jour J et suivi", () => {
     const claire = page.locator("li.guest", { has: page.getByRole("link", { name: "Claire Rochat" }) });
     await claire.getByRole("button", { name: "Absent" }).click();
     await expect(page.getByText(/Aucun message de suivi ne lui sera envoyé/)).toBeVisible();
-    await expect(claire.getByText("Absente")).toBeVisible();
+    await expect(claire.getByText("Absence")).toBeVisible();
   });
 
   test("des visiteurs sans réservation : ajoutés au créneau, arrivée cochée", async ({ page }) => {

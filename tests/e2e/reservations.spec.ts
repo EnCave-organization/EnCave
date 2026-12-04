@@ -183,10 +183,14 @@ test("annuler une erreur de saisie : le toast dit qu'aucun message ne part, et n
   await page.getByText("Doublon ou erreur de saisie", { exact: true }).click();
   await page.getByRole("button", { name: "Annuler sans prévenir" }).click();
   await expect(page.getByText("Réservation annulée. Aucun message n'est envoyé au visiteur.")).toBeVisible();
+  // Refonte : annuler ramène à la liste, comme refuser ; « Voir » rouvre la fiche.
+  await expect(page).toHaveURL(/\/reservations(\?|$)/);
   await expect(page).not.toHaveURL(/fait=/);
   await page.reload();
-  await expect(page.getByText("Annulée par la cave").first()).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Réservation annulée" })).toHaveCount(0);
+  await page.goto(`${CAVE}/reservations?f=annulees&q=${encodeURIComponent(`Doublon e2e ${marque}`)}`);
+  await page.getByRole("link", { name: `Doublon e2e ${marque}` }).click();
+  await expect(page.getByText("Annulée par la cave").first()).toBeVisible();
 });
 
 test("la recherche ignore les accents : « muller » trouve Müller", async ({ page }) => {
@@ -222,6 +226,9 @@ test("annuler avec un motif : le visiteur sera prévenu", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Annuler la réservation" })).toBeVisible();
   await page.getByText("Météo").click();
   await page.getByRole("button", { name: "Annuler et prévenir le visiteur" }).click();
+  // Refonte : retour à la liste, « Voir » rouvre la fiche annulée.
+  await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
+  await page.getByRole("status").getByRole("link", { name: "Voir" }).click();
   await expect(page.getByText("Annulée par la cave").first()).toBeVisible();
   await expect(page.getByText("Annulée. Motif : météo")).toBeVisible();
   await expect(page.getByText("Annulation", { exact: true })).toBeVisible();

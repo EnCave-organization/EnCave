@@ -13,8 +13,8 @@ export const LIBELLES_STATUT: Record<StatutReservation, string> = {
   confirmee: "Confirmée",
   annulee_visiteur: "Annulée par le visiteur",
   annulee_cave: "Annulée par la cave",
-  venue: "Venue",
-  absente: "Absente",
+  venue: "Visite faite",
+  absente: "Absence",
   /** E8 — Paiement en ligne en cours : places tenues 15 minutes, confirmée seulement une fois payée. */
   a_payer: "Paiement en cours",
 };
