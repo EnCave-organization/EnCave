@@ -20,7 +20,7 @@ Ce design system couvre **l'application** : le back-office du bureau de cave, l'
 1. Un outil de travail, pas une vitrine : rien de décoratif, pas d'animation d'entrée.
 2. Ce qui attend la cave en premier, sur l'or de petite arvine, avec l'action à côté du problème.
 3. Une seule action principale (cornalin) par écran.
-4. Le téléphone d'abord : 390 px de large, tout au pouce, 44 px au moins pour ce qui se touche.
+4. Le téléphone d'abord pour le vigneron et le visiteur : 390 px de large, tout au pouce, 44 px au moins pour ce qui se touche. Le back-office du bureau vise d'abord l'ordinateur (D-086).
 5. Rattraper plutôt que confirmer : « Annuler » après coup, confirmation seulement pour ce qui ne se rattrape pas.
 6. Clair et sombre à égalité, texte à 4,5:1 au moins, l'état toujours écrit en mots.
 
