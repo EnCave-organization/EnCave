@@ -12,7 +12,7 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&amp;family=Hanken+Grotesk:wght@400..700&amp;display=swap" rel="stylesheet">
 <!--
-  ANIMATION (V2, 4.12.2026, revue en V4) : GSAP 3.13.0 + ScrollTrigger, gratuits, par CDN jsdelivr (empreintes SRI ci-dessous).
+  ANIMATION (V2, 4.12.2026, revue en V4 et V5) : GSAP 3.13.0 + ScrollTrigger (V5 : plus d'épinglage, il ne sert qu'aux effets liés au défilement), gratuits, par CDN jsdelivr (empreintes SRI ci-dessous).
   Raison écrite (règle de performance) : demande explicite de Sam. Poids : 72 Ko + 44 Ko, soit 28 Ko + 18 Ko compressés.
   Aucune autre bibliothèque. Si le CDN ne répond pas, la page reste entièrement lisible (voir le script en bas).
   PHOTOS (Unsplash, libres de droits, copiées en local dans img/, jamais d'URL distante).
@@ -27,12 +27,14 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <style>
-/* Landing EnCave, V4 : maquette haute fidélité animée (D-085, skill high-end-visual-design).
+/* Landing EnCave, V5 : maquette haute fidélité animée (D-085, skill high-end-visual-design).
    Vibe : Editorial Luxury (crème chaude, brun espresso en sombre, cornalin profond, grain de papier).
    Mise en page : Editorial Split (comment, prix), Z-Axis Cascade (la démo).
    V3 : plus de section de chiffres, plus de puces, de pilules ni de coches décoratives ; polices Fraunces et Hanken Grotesk.
    V4 : section « Où va EnCave », plus de constat ni de cartes chiffrées, séquences jouées par IntersectionObserver
    (elles marchent aussi dans un cadre d'aperçu sans défilement propre), hauteurs plafonnées par --cap.
+   V5 : « Comment ça marche » en deux colonnes avec un téléphone en position: sticky (plus d'épinglage JS), et des bandes pleines de couleur
+   (cornalin, blanc, vert vigne, nuit, crème, cornalin profond) pour rythmer la page.
    Marque : EnCave, cornalin. Polices gratuites de Google Fonts, réglées par les jetons --display et --ui.
    Toutes les valeurs vivent dans :root ; le reste du fichier ne fait que les utiliser.
    Exceptions : les points de rupture des @media (une variable CSS n'y fonctionne pas) et les réglages
@@ -49,6 +51,7 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --core:light-dark(#fffdf9,#26201c);
   --core-hi:light-dark(rgba(255,255,255,.95),rgba(255,240,225,.07));
   --glass:light-dark(rgba(251,247,241,.82),rgba(29,24,21,.84));
+  --bright:light-dark(#fffefb,#1a1512);
   --tint:light-dark(#f1ebe2,#312a25);
   --hover:light-dark(#f6f0e7,#2d2621);
   /* encre (4,5:1 au moins sur --paper, --shell et --core) */
@@ -74,6 +77,12 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --deep-ink:#fff6f2;
   --deep-ink2:#f0cfd5;
   --on-deep-btn:#4a0d19;
+  /* vert vigne sombre : bande de la démo, sombre dans les deux thèmes (texte clair, plus de 7:1) */
+  --vine:#173826;
+  --vine-orb:rgba(96,160,110,.26);
+  --vine-orb-2:rgba(224,184,79,.10);
+  --on-vine:#f4f8f2;
+  --on-vine-2:#cde0d0;
   /* états */
   --gold-tint:light-dark(#fbf1d6,#2f2713);
   --gold-ring:light-dark(#e7d193,#5c4c1f);
@@ -136,7 +145,7 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --fs-name:21px;
   --fs-h1:42px;
   --fs-h2:34px;
-  --fs-h2-pin:34px;
+  --fs-h2-split:34px;
   --fs-price:48px;
   --fs-mq:52px;
   --fs-giant:132px;
@@ -156,7 +165,7 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --s-7:48px;
   --s-8:72px;
   --s-9:96px;
-  --sec:88px;
+  --sec:80px;
   --page-pad:20px;
   --page-max:1240px;
   --touch:44px;
@@ -185,7 +194,10 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --persp:1400px;
   --cap:900px;
   --hero-h:min(86svh,var(--cap));
-  --pin-h:min(100svh,var(--cap));
+  --screen-h:min(100svh,var(--cap));
+  --step-h:calc(var(--screen-h) * .5);
+  --stick-h:calc(var(--phone-h) + var(--s-4) + var(--pad-shell) * 2 + var(--s-6));
+  --stick-top:max(calc(var(--nav-h) + var(--nav-top) + var(--s-4)),calc((var(--screen-h) - var(--stick-h)) / 2));
   --way-gutter:48px;
   --node:18px;
   --way-line:3px;
@@ -220,7 +232,7 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --z-content:2;
 }
 @media(min-width:900px){
-  :root{--fs-h1:84px;--fs-h2:60px;--fs-h2-pin:46px;--fs-price:58px;--fs-mq:116px;--fs-giant:380px;--fs-final:132px;--fs-step:88px;--sec:144px;--page-pad:48px;--nav-top:20px;--nav-h:60px;--measure:40ch;--mq-gap:var(--s-7);--hero-h:min(100svh,var(--cap))}
+  :root{--fs-h1:84px;--fs-h2:60px;--fs-h2-split:46px;--fs-price:58px;--fs-mq:116px;--fs-giant:380px;--fs-final:132px;--fs-step:88px;--sec:128px;--page-pad:48px;--nav-top:20px;--nav-h:60px;--measure:40ch;--mq-gap:var(--s-7);--hero-h:min(100svh,var(--cap))}
 }
 @media(prefers-color-scheme:dark){:root{--grain-opacity:.07}}
 
@@ -299,7 +311,7 @@ body::after{content:"";position:fixed;inset:0;z-index:var(--z-grain);pointer-eve
 
 /* ---- éléments de page ---- */
 .wrap{max-width:var(--page-max);margin:0 auto;padding:0 var(--page-pad)}
-.sec{padding:var(--sec) 0}
+.sec{padding:calc(var(--sec) * .65) 0}
 h2{margin-top:0;font:var(--w-display) var(--fs-h2)/var(--lh-tight) var(--display);letter-spacing:var(--track-title);text-wrap:balance}
 .lead{margin-top:var(--s-4);max-width:var(--measure);color:var(--ink2);font-size:var(--fs-lg);line-height:1.45;text-wrap:pretty}
 .note{font-size:var(--fs-xs);color:var(--ink3)}
@@ -338,21 +350,20 @@ h2{margin-top:0;font:var(--w-display) var(--fs-h2)/var(--lh-tight) var(--display
 }
 
 /* ============ 2. BANDEAU DÉFILANT ============ */
-.mq{position:relative;padding:var(--s-7) 0 var(--s-5);overflow:clip;background:var(--paper)}
+.mq{position:relative;padding:var(--s-7) 0 var(--s-6);overflow:clip;background:var(--vin);color:var(--on-vin)}
 .mq-in{display:grid;gap:var(--s-4);rotate:var(--mq-tilt);margin:0 calc(var(--s-7) * -1)}
 .mq-row{overflow:clip}
 .mq-track{display:flex;width:max-content}
 .mq-set{display:flex;flex:none;align-items:center;gap:var(--mq-gap);padding-right:var(--mq-gap);font:var(--w-display) var(--fs-mq)/1.1 var(--display);letter-spacing:var(--track-title);white-space:nowrap}
 .mq-set span{display:inline-flex;align-items:center;gap:var(--mq-gap)}
-.mq-set span:nth-child(even){color:transparent;-webkit-text-stroke:var(--hair) var(--ink);paint-order:stroke fill}
+.mq-set span:nth-child(even){color:transparent;-webkit-text-stroke:var(--hair) var(--on-vin);paint-order:stroke fill}
 .mq-set span:nth-child(even){-webkit-text-stroke-width:1.5px}
-.mq-row.alt .mq-set span:nth-child(odd){color:transparent;-webkit-text-stroke:1.5px var(--ink)}
-.mq-row.alt .mq-set span:nth-child(even){color:var(--ink);-webkit-text-stroke:0}
+.mq-row.alt .mq-set span:nth-child(odd){color:transparent;-webkit-text-stroke:1.5px var(--on-vin)}
+.mq-row.alt .mq-set span:nth-child(even){color:var(--on-vin);-webkit-text-stroke:0}
 
-/* ============ 3. COMMENT ÇA MARCHE : épinglé sur ordinateur ============ */
+/* ============ 3. COMMENT ÇA MARCHE : téléphone collant sur ordinateur ============ */
+.how-sec{background:var(--bright)}
 .how{display:grid;gap:var(--s-7)}
-#comment{padding-top:var(--s-5)}
-.aside .prog{display:none}
 .steps{display:grid;gap:var(--s-4)}
 .step .core{flex-direction:column;gap:var(--s-4);align-items:stretch}
 .step .head{display:flex;gap:var(--s-4);align-items:flex-start}
@@ -362,7 +373,7 @@ h2{margin-top:0;font:var(--w-display) var(--fs-h2)/var(--lh-tight) var(--display
 .tag{display:inline-flex;align-items:center;gap:var(--s-1);min-height:26px;padding:0 var(--s-3);border-radius:var(--r-pill);font-size:var(--fs-2xs);font-weight:600;background:var(--tint);color:var(--ink2);letter-spacing:.03em;white-space:nowrap}
 .tag.ai{background:var(--ai-tint);color:var(--ai-ink)}
 .tag.ok{background:var(--ok-tint);color:var(--ok-ink)}
-.how-phone{display:none}
+.how-phone,.prog{display:none}
 @media(min-width:900px){
   .how{grid-template-columns:5fr 7fr;gap:var(--s-8);align-items:start}
   .how .aside{grid-row:1/3;position:sticky;top:calc(var(--nav-h) + var(--nav-top) + var(--s-6))}
@@ -412,27 +423,33 @@ h2{margin-top:0;font:var(--w-display) var(--fs-h2)/var(--lh-tight) var(--display
 .pill.a .ic{width:12px;height:12px;stroke-width:2.2}
 .pill.c{opacity:0}
 .sum{margin-top:auto;text-align:center;color:var(--ink2)}
-/* en place dans le téléphone (ordinateur, épinglé) */
-.screen>.scr{position:absolute;inset:0;height:auto;border-radius:0;box-shadow:none;padding-top:calc(var(--s-7) - var(--s-1));background:var(--tint)}
-/* mise en page épinglée */
-.pin-on{padding:0}
-.pin-on .how-pin{min-height:var(--pin-h);display:flex;align-items:center;padding-top:calc(var(--nav-h) + var(--nav-top) + var(--s-3));padding-bottom:var(--s-5)}
-.pin-on .how-pin>.how{width:100%}
-.pin-on .how{grid-template-columns:6fr 5fr;grid-template-rows:auto 1fr;gap:var(--s-5) var(--s-8);align-items:center}
-.pin-on .how .aside{position:static;grid-row:1;grid-column:1}
-.pin-on h2{font-size:var(--fs-h2-pin)}
-.pin-on .steps{grid-row:2;grid-column:1;display:grid;gap:0;align-self:start}
-.pin-on .step{grid-area:1/1;margin-left:0}
-.pin-on .step .shell{padding:0;background:none;box-shadow:none}
-.pin-on .step .core{padding:0;background:none;box-shadow:none}
-.pin-on .step h3{font-size:calc(var(--fs-name) + var(--s-1) + var(--s-1))}
-.pin-on .aside .prog{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-top:var(--s-5);max-width:calc(var(--s-9) * 2)}
+/* mode « téléphone collant » (ordinateur, quand le script tourne) : les écrans quittent les cartes et vont dans le téléphone.
+   Colonne de gauche : le titre, puis les trois étapes qui défilent. Colonne de droite : le téléphone, en position: sticky.
+   Rien au-dessus du téléphone ne porte de transform, d'overflow ni de perspective. */
+.screen>.scr{position:absolute;inset:0;height:auto;border-radius:0;box-shadow:none;padding-top:calc(var(--s-7) - var(--s-1));background:var(--tint);opacity:0;transform:translateY(var(--rise));transition:opacity var(--d-move) var(--ease),transform var(--d-move) var(--ease);pointer-events:none}
+.screen>.scr.cur{opacity:1;transform:none}
+.split-on .how{grid-template-columns:6fr 5fr;grid-template-rows:auto auto;gap:0 var(--s-8);align-items:start}
+.split-on .how .aside{position:static;grid-row:1;grid-column:1}
+.split-on h2{font-size:var(--fs-h2-split)}
+.split-on .steps{grid-row:2;grid-column:1;gap:0}
+.split-on .step{min-height:var(--step-h);display:flex;align-items:center;margin-left:0}
+.split-on .step .shell{width:100%;padding:0;background:none;box-shadow:none}
+.split-on .step .core{padding:0;background:none;box-shadow:none}
+.split-on .step h3{font-size:calc(var(--fs-name) + var(--s-2))}
+.split-on .step .n{color:var(--ink3);transition:color var(--d-move) var(--ease),transform var(--d-move) var(--ease)}
+.split-on .step.on .n{color:var(--vin-text);transform:translateY(calc(var(--lift) * -1))}
+.split-on .how-phone{display:block;grid-row:1/3;grid-column:2;align-self:stretch}
+.stick{position:sticky;top:var(--stick-top);display:grid;justify-items:center;gap:var(--s-6)}
+.how-phone .phone-shell{rotate:var(--tilt)}
+.split-on .prog{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);width:calc(var(--s-9) * 2)}
 .prog i{display:block;height:3px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
-.prog b{display:block;height:100%;background:var(--vin);transform-origin:left;transform:scaleX(0)}
-.pin-on .how-phone{display:grid;place-items:center;grid-row:1/3;grid-column:2;perspective:var(--persp)}
+.prog b{display:block;height:100%;background:var(--vin);transform-origin:left;transform:scaleX(0);transition:transform var(--d-move) var(--ease)}
+.prog i.on b{transform:scaleX(1)}
 
 /* ============ 5. DÉMO : téléphone dessiné en CSS ============ */
-.demo{background:var(--shell);position:relative;overflow:clip}
+.demo{background:var(--vine);color:var(--on-vine);position:relative;overflow:clip;isolation:isolate}
+.demo::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(55% 60% at 80% 40%,var(--vine-orb),transparent 70%),radial-gradient(40% 40% at 5% 100%,var(--vine-orb-2),transparent 70%)}
+.demo .lead,.demo .note{color:var(--on-vine-2)}
 .demo .grid{display:grid;gap:var(--s-7);align-items:center}
 .demo .acts{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-5);align-items:center;margin-top:var(--s-6)}
 .stage{position:relative;display:grid;place-items:center;padding:var(--s-4) 0;perspective:var(--persp)}
@@ -474,10 +491,10 @@ h2{margin-top:0;font:var(--w-display) var(--fs-h2)/var(--lh-tight) var(--display
 .notif b{font-weight:600}
 @media(min-width:900px){
   .demo .grid{grid-template-columns:6fr 6fr;gap:var(--s-8)}
-  .stage{min-height:700px}
+  .stage{min-height:640px}
   .phone-shell{rotate:var(--tilt)}
   .float{display:flex}
-  .float.a{left:0;top:150px;z-index:4;rotate:var(--tilt-2)}
+  .float.a{left:-24px;top:470px;z-index:4;rotate:var(--tilt-2)}
   .float.b{right:0;bottom:120px;z-index:4;rotate:calc(var(--tilt) * -1)}
   .notif{top:var(--s-1)}
 }
@@ -573,22 +590,24 @@ html:not(.js-anim) .plans[data-mode="normal"] .was{visibility:hidden}
 }
 
 /* ============ 8. FAIT À FULLY ============ */
-.fully{background:var(--shell);position:relative;overflow:clip}
+.fully{background:var(--deep);color:var(--deep-ink);position:relative;overflow:clip;isolation:isolate}
+.fully::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(50% 60% at 15% 30%,var(--deep-orb),transparent 70%),radial-gradient(40% 50% at 95% 90%,var(--deep-orb-2),transparent 70%)}
 .giant{margin-top:var(--s-7);overflow:clip}
 .gtrack{display:flex;width:max-content;font:var(--w-display) var(--fs-giant)/.95 var(--display);letter-spacing:-.05em;white-space:nowrap;padding-bottom:.12em}
-.gtrack span{flex:none;padding-right:var(--s-7);color:var(--vin-text)}
-.gtrack span:nth-child(even){color:transparent;-webkit-text-stroke:2px var(--vin-text)}
-.fully .lead{margin-top:var(--s-7);max-width:var(--measure)}
+.gtrack span{flex:none;padding-right:var(--s-7);color:var(--deep-ink)}
+.gtrack span:nth-child(even){color:transparent;-webkit-text-stroke:2px var(--deep-ink2)}
+.fully .lead{margin-top:var(--s-7);max-width:var(--measure);color:var(--deep-ink2)}
 
 /* ============ 7b. OÙ VA ENCAVE : une ligne qui se trace d'étape en étape ============ */
-.vision{background:var(--shell);position:relative;overflow:clip}
+.vision{background:var(--paper);position:relative;overflow:clip}
+.bright{background:var(--bright)}
 .way{--p:1;position:relative;margin-top:var(--s-7)}
 .way-list{display:grid;gap:var(--s-5)}
 .way-line{position:absolute;left:calc(var(--node) / 2 - var(--way-line) / 2);top:calc(var(--s-5) + var(--node) / 2);bottom:var(--tail,var(--s-5));width:var(--way-line);border-radius:var(--r-pill);background:var(--line)}
 .way-line i{display:block;height:100%;border-radius:inherit;background:var(--vin);transform-origin:top;transform:scaleY(var(--p))}
 .way li{position:relative;padding-left:var(--way-gutter)}
-.node{position:absolute;left:0;top:var(--s-5);width:var(--node);height:var(--node);border-radius:50%;background:var(--shell);box-shadow:inset 0 0 0 var(--way-line) var(--line);transition:background var(--d-move) var(--ease),box-shadow var(--d-move) var(--ease),transform var(--d-move) var(--ease)}
-.way li.on .node{background:var(--vin);box-shadow:0 0 0 var(--s-1) var(--shell),0 0 0 calc(var(--s-1) + var(--way-line)) var(--vin-ring);transform:scale(1.15)}
+.node{position:absolute;left:0;top:var(--s-5);width:var(--node);height:var(--node);border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 var(--way-line) var(--line);transition:background var(--d-move) var(--ease),box-shadow var(--d-move) var(--ease),transform var(--d-move) var(--ease)}
+.way li.on .node{background:var(--vin);box-shadow:0 0 0 var(--s-1) var(--paper),0 0 0 calc(var(--s-1) + var(--way-line)) var(--vin-ring);transform:scale(1.15)}
 .way .core{gap:var(--s-2);height:auto}
 .when{font-size:var(--fs-sm);font-weight:600;color:var(--ink2)}
 .way li:first-child .when{color:var(--vin-text)}
@@ -625,7 +644,7 @@ html.js-anim .way.armed li:not(.on) .node{transform:none}
 @media(min-width:900px){.faq .grid{grid-template-columns:4fr 8fr;gap:var(--s-8);align-items:start}.qa summary{font-size:var(--fs-lg);padding:var(--s-3) var(--s-6)}.qa .a{padding:0 var(--s-6) var(--s-6)}}
 
 /* ============ 10. APPEL FINAL : cornalin profond ============ */
-.final{position:relative;background:var(--deep);color:var(--deep-ink);overflow:clip;isolation:isolate;text-align:center;padding:calc(var(--sec) * 1.2) 0}
+.final{position:relative;background:var(--deep);color:var(--deep-ink);overflow:clip;isolation:isolate;text-align:center}
 .final::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(55% 50% at 50% 0%,var(--deep-orb),transparent 70%),radial-gradient(40% 40% at 90% 100%,var(--deep-orb-2),transparent 70%)}
 .final .orb{position:absolute;z-index:-1;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;box-shadow:inset 0 0 0 var(--hair) var(--deep-ring),0 0 0 var(--s-7) transparent}
 .final .orb.o2{width:100vmin;height:100vmin;margin:-50vmin 0 0 -50vmin}
@@ -706,7 +725,7 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 </section>
 
 <!-- 2. BANDEAU DÉFILANT -->
-<section class="mq" aria-label="Ce que vos visiteurs réservent, en trois langues">
+<section class="mq" data-cur="light" aria-label="Ce que vos visiteurs réservent, en trois langues">
   <div class="mq-in" aria-hidden="true">
     <div class="mq-row"><div class="mq-track"><div class="mq-set"><span>Dégustation</span><span>Weinprobe</span><span>Wine tasting</span><span>Visite de cave</span><span>Kellerbesichtigung</span><span>Cave tour</span><span>Apéro vigneron</span><span>Winzer-Apéro</span></div></div></div>
     <div class="mq-row alt"><div class="mq-track"><div class="mq-set"><span>Événement</span><span>Veranstaltung</span><span>Event</span><span>Forfait</span><span>Pauschale</span><span>Package</span><span>Vins du Valais</span><span>Walliser Weine</span><span>Valais wines</span></div></div></div>
@@ -715,13 +734,11 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 </section>
 
 <!-- 3. COMMENT ÇA MARCHE -->
-<section class="sec" id="comment">
- <div class="how-pin">
+<section class="sec how-sec" id="comment">
   <div class="wrap how">
     <div class="aside">
       <h2 data-split>De la vigne aux réservations en trois étapes.</h2>
       <p class="lead rv">Rien n'est publié sans votre accord.</p>
-      <div class="prog" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
     </div>
     <ol class="steps">
       <li class="step"><div class="shell lift"><div class="core">
@@ -777,21 +794,21 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
         </div>
       </div></div></li>
     </ol>
-    <div class="how-phone" aria-hidden="true">
+    <div class="how-phone" aria-hidden="true"><div class="stick">
       <div class="shell phone-shell" style="border-radius:calc(var(--r-phone) + var(--pad-shell))"><div class="phone"><div class="screen"><span class="notch"></span></div></div></div>
-    </div>
+      <div class="prog"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    </div></div>
   </div>
- </div>
 </section>
 
 <!-- 5. DÉMO -->
-<section class="sec demo" id="demo">
+<section class="sec demo" id="demo" data-cur="light">
   <div class="wrap grid">
     <div>
       <h2 data-split>Voyez ce que voit votre visiteur.</h2>
       <p class="lead rv">Voici la page de réservation d'une cave fictive, la Cave des Trois Murets. Choisissez un créneau et réservez, comme le ferait un visiteur.</p>
       <div class="acts rv">
-        <a class="btn pri lg" href="https://encave-ashen.vercel.app/r/trois-murets" rel="noopener">Essayer la démo<span class="bub"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
+        <a class="btn inv lg" href="https://encave-ashen.vercel.app/r/trois-murets" rel="noopener">Essayer la démo<span class="bub"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
       </div>
       <p class="note rv" style="margin-top:var(--s-4)">Cave fictive, aucune vraie réservation.</p>
     </div>
@@ -887,7 +904,7 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 </section>
 
 <!-- 8. PRIX -->
-<section class="sec" id="prix">
+<section class="sec bright" id="prix">
   <div class="wrap">
     <div>
       <h2 data-split>Un forfait par mois et par cave.</h2>
@@ -959,7 +976,7 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 </section>
 
 <!-- 8. FAIT À FULLY -->
-<section class="sec fully" id="fully">
+<section class="sec fully" id="fully" data-cur="light">
   <div class="wrap">
     <h2 data-split>Fait à Fully, pour les caves d'ici.</h2>
   </div>
@@ -1012,7 +1029,7 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 <script>
 /* ---------- Réglages du mouvement (seul endroit où vivent les valeurs de GSAP) ---------- */
 var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,giant:46,
-  tiltY:12,tiltX:5,tiltMobile:.35,pinLen:2.6,scrub:.6,mag:.32,
+  tiltY:12,tiltX:5,tiltMobile:.35,scrub:.6,mag:.32,
   roll:.85,rollStagger:.05,loopHold:3.2,trace:4.5,seen:.3,seenSm:.15};
 
 (function(){
@@ -1221,7 +1238,7 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,giant:46,
     var way=$('#way'),wayLis=$$('li',way),wayLine=$('.way-line',way);
 
     /* ---------- tout ce qui dépend du défilement ou de la taille de l'écran ----------
-       pin  : ordinateur dont la fenêtre défile (écran épinglé)
+       split: ordinateur dont la fenêtre défile (téléphone collant, deux colonnes)
        cards: téléphone, ou cadre trop haut pour défiler (aperçu intégré) : les écrans jouent à l'arrivée
        scroll: la fenêtre défile (effets liés au défilement) */
     var scrA=$('.scr-a'),scrB=$('.scr-b'),scrC=$('.scr-c');
@@ -1254,41 +1271,37 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,giant:46,
       return tl;
     }
     function untypeAll(){[$('.say .ty',scrA),$$('.ty',scrB)[0],$$('.ty',scrB)[1]].forEach(untype)}
-    var howSec=$('#comment'),howPin=$('.how-pin'),how=$('.how'),stepsEl=$$('.step');
+    var howSec=$('#comment'),stepsEl=$$('.step');
 
-    /* écran épinglé : le texte et l'écran changent au défilement, chaque séquence se joue en temps réel */
-    function howDesktop(){
-      var phone=$('.how-phone .screen'),scrs=[scrA,scrB,scrC],steps=stepsEl;
+    /* téléphone collant : le CSS (position: sticky) garde le téléphone à l'écran, le script change seulement d'écran
+       quand une étape passe au milieu de la fenêtre. Aucun épinglage, aucun espaceur. */
+    function howSplit(){
+      var phone=$('.how-phone .screen'),scrs=[scrA,scrB,scrC],steps=stepsEl,bars=$$('.prog i');
       scrs.forEach(function(s){phone.appendChild(s)});
-      howSec.classList.add('pin-on');
+      howSec.classList.add('split-on');
       var tls=[buildA(),buildB(),buildC()],cur=-1;
       function show(i){
         if(i===cur)return;cur=i;
+        scrs.forEach(function(s,k){s.classList.toggle('cur',k===i)});
+        steps.forEach(function(s,k){s.classList.toggle('on',k===i)});
+        bars.forEach(function(p,k){p.classList.toggle('on',k<=i)});
         scrA.classList.toggle('live',i===0);
         tls[i].restart();
       }
-      gsap.set([scrB,scrC],{opacity:0,y:18});gsap.set(steps.slice(1),{opacity:0,y:24});
-      /* l'étape 1 se joue dès que le téléphone entre à l'écran */
-      var io=view($('.how-phone .phone'),function(v){if(v)show(0)},.1);
-      var master=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:howPin,start:'top top',end:function(){return '+='+Math.round(innerHeight*CFG.pinLen)},pin:true,scrub:CFG.scrub,anticipatePin:1,invalidateOnRefresh:true,
-        onUpdate:function(self){
-          var s=Math.min(2,Math.floor(self.progress*3));
-          how.dataset.step=s;
-          if(cur>=0||self.progress>0.02)show(s);
-        }}});
-      [[0,1],[1,2]].forEach(function(pair,j){
-        var a=pair[0],bb=pair[1],t=bb-.12;
-        master.to(scrs[a],{opacity:0,y:-18,duration:.24},t).fromTo(scrs[bb],{opacity:0,y:18},{opacity:1,y:0,duration:.24},t)
-              .to(steps[a],{opacity:0,y:-24,duration:.24},t).fromTo(steps[bb],{opacity:0,y:24},{opacity:1,y:0,duration:.24},t);
+      /* la première séquence se joue dès que le téléphone est visible */
+      var io=view($('.how-phone .stick'),function(v){if(v&&cur<0)show(0)},.1);
+      /* ScrollTrigger sert ici de simple repère : l'étape qui coupe le milieu de la fenêtre est la courante */
+      var sts=steps.map(function(el,i){
+        return ScrollTrigger.create({trigger:el,start:'top 50%',end:'bottom 50%',onToggle:function(self){if(self.isActive)show(i)}});
       });
-      $$('.prog b').forEach(function(pb,i){master.fromTo(pb,{scaleX:0},{scaleX:1,duration:1},i)});
-      master.fromTo('.how-phone .phone-shell',{rotationY:-14,rotationX:5},{rotationY:14,rotationX:-3,duration:3},0);
       return function(){
-        io.disconnect();tls.forEach(function(t){t.kill()});
-        howSec.classList.remove('pin-on');
-        scrs.forEach(function(s,i){$$('.step .core')[i].appendChild(s);gsap.set(s,{clearProps:'all'});s.classList.remove('live')});
-        gsap.set(steps,{clearProps:'all'});
+        io.disconnect();sts.forEach(function(t){t.kill()});tls.forEach(function(t){t.kill()});
+        howSec.classList.remove('split-on');
+        scrs.forEach(function(s,i){$$('.step .core')[i].appendChild(s);s.classList.remove('live','cur')});
+        steps.forEach(function(s){s.classList.remove('on')});
+        bars.forEach(function(p){p.classList.remove('on')});
         untypeAll();
+        gsap.set($$('.scr *'),{clearProps:'all'});
       };
     }
     /* cartes : chaque écran joue quand on le voit */
@@ -1328,10 +1341,10 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,giant:46,
     }
 
     var mm=gsap.matchMedia();
-    mm.add({pin:'(min-width:900px) and (max-height:1500px)',cards:'(max-width:899px), (min-height:1501px)',scroll:'(max-height:1500px)',wide:'(min-width:900px)',tall:'(min-height:1501px)'},function(ctx){
+    mm.add({split:'(min-width:900px) and (max-height:1500px)',cards:'(max-width:899px), (min-height:1501px)',scroll:'(max-height:1500px)',wide:'(min-width:900px)',tall:'(min-height:1501px)'},function(ctx){
       var c=ctx.conditions,undo=[];
 
-      undo.push(c.pin?howDesktop():howCards());
+      undo.push(c.split?howSplit():howCards());
 
       /* Où va EnCave */
       var W=wayStart();undo.push(W.stop);
