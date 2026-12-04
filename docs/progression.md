@@ -120,7 +120,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - En production : l'adresse des avis a été créée chez Stripe au déploiement ; la création du compte de la cave de démonstration marche après le correctif « transfers » (PR #77). L'inscription chez Stripe demande un captcha : l'agent s'arrête là, Sam la termine.
 - Bouton « Recommencer avec un autre compte Stripe » (PR #80) quand le login Stripe est bloqué. Sam a fini l'inscription avec sa propre adresse : la cave de démonstration est « Reliée ».
 - Test en production : réservation de 130 CHF payée par carte de test sur Stripe Checkout, retour « C'est réservé », puis 30 CHF remboursés depuis la fiche ; Sam a vu le paiement et le remboursement dans Stripe. TWINT n'est pas encore proposé (Stripe le valide cave par cave).
-- À trancher plus tard : Checkout propose au visiteur étranger sa devise (conversion Stripe), et annonce que la cave reverse 1 % de l'achat pour le CO₂ (Stripe Climate, se coupe dans Stripe).
+- À trancher plus tard : Checkout propose au visiteur étranger sa devise (conversion Stripe), et annonce que la cave reverse 1 % de l'achat pour le CO₂ (Stripe Climate, se coupe dans Stripe). Stripe Climate écarté par Sam le 4.12.2026 (D-094).
 
 ### 04.12.2026 — Parcours de test de Sam
 - Demande de Sam : « avant de choisir des caves pilotes je veux tout tester ». Parcours pas à pas au téléphone, 9 parties et 42 étapes, avec un bouton « Ça marche / Écart / Bloqué » et une note par étape : [Parcours de test EnCave](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD). Ses réponses se lisent avec l'outil `ArtifactData` (collection `retours`, un document par étape, `avis` pour l'avis général).
