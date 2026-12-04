@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChargeurAnimations } from "./chargeur-animations";
 import { AppelFinal } from "./sections/appel-final";
 import { Assistant } from "./sections/assistant";
 import { Barre } from "./sections/barre";
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     "EnCave prend les réservations de votre cave, pour les dégustations, les visites et les événements, en français, en allemand et en anglais.",
 };
 
-/** La landing (D-095) : une page statique, une section par composant. Le mouvement vient d'animations.tsx, chargé par le layout. */
+/** La landing (D-095) : une page statique, une section par composant. Le mouvement vient d'animations.tsx, chargé en dernier par le chargeur. */
 export default function Accueil() {
   return (
     <>
@@ -37,6 +38,8 @@ export default function Accueil() {
         <AppelFinal />
       </main>
       <Pied />
+      {/* En dernier : le mouvement ne démarre qu'une fois la page entière hydratée (sinon GSAP change le HTML avant React). */}
+      <ChargeurAnimations />
     </>
   );
 }

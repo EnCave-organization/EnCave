@@ -22,7 +22,7 @@ export function Demo() {
               <div className="screen" aria-hidden="true">
                 <span className="notch"></span>
                 <div className="v-cover">
-                  <Image src="/vitrine/degustation.webp" alt="" width={700} height={466} sizes="290px" quality={70} />
+                  <Image src="/vitrine/degustation.webp" alt="" width={700} height={466} sizes="290px" />
                   <div className="v-t">Cave des Trois Murets<small>Fully, Valais</small></div>
                 </div>
                 <div className="pbody">
