@@ -5,7 +5,7 @@
 import { interpreteurOpenRouter } from "@/connecteurs/openrouter/assistant";
 import { jourPourIA, offresPourAssistant, placesDuJour, quiVient } from "@/db/demandes";
 import type { Cave } from "@/db/offres";
-import { lirePhraseSimple, manquePourBloquer, manquePourInscrire, AIDE_ASSISTANT } from "@/domaine/assistant/regles";
+import { lirePhraseSimple, manquePourBloquer, manquePourInscrire, offreDuCreneau, AIDE_ASSISTANT } from "@/domaine/assistant/regles";
 import { IntentionImpossible, LONGUEUR_MAX_PHRASE, type Intention } from "@/domaine/assistant/intention";
 import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
 import { libelleEtatCreneau, libelleJour } from "@/domaine/calendrier/format";
@@ -57,9 +57,10 @@ export async function repondre(cave: Cave, role: Role, phrase: string, maintenan
     if (!peutAcceder(role, "gerer_reservations")) return { type: "texte", texte: "Ton rôle permet de voir les réservations, pas d'en inscrire ni de bloquer un créneau." };
   }
   if (i.intention === "inscrire") {
+    const places = date ? await placesDuJour(cave, date, maintenant) : [];
+    if (!i.offreId) i = { ...i, offreId: offreDuCreneau(i.heure, places) };
     const manque = manquePourInscrire(i);
     if (manque || !date) return { type: "texte", texte: `${manque ?? "Pour quel jour ?"} Redis la phrase en entier, par exemple « Ajoute 6 personnes samedi 15h, groupe Müller ».` };
-    const places = await placesDuJour(cave, date, maintenant);
     const c = places.find((p) => p.offreId === i!.offreId && p.heure === i!.heure);
     if (!c) return { type: "texte", texte: `Il n'y a pas de créneau ${jour.toLowerCase()} à ${i.heure} pour cette offre.` };
     const n = (i.adultes ?? 0) + (i.enfants ?? 0);
