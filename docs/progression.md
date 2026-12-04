@@ -90,6 +90,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 04.12.2026 — Agent UX sur `high-end-visual-design` seul, premier essai
+- Sam : ce skill est le seul de l'agent `ux-ui` (D-085), pour l'application aussi. Le repo garde ses règles dures au-dessus (tokens, performance, 44 px, rien de payant).
+- Essai : O1 « Catalogue d'offres » refait par l'agent (`docs/maquettes/essai-high-end/`, https://claude.ai/artifact/SAhMhDu1FHNe1NMAtq3zNF). Plus beau, moins dense (cartes hautes au téléphone). Avis de l'agent : ce style pour les écrans visiteur et la landing, une version plus serrée pour les listes du bureau. À trancher par Sam.
+
 ### 04.12.2026 — Skill `high-end-visual-design` installé
 - Demandé par Sam pour la pile UX/UI. Copié depuis Leonxlnx/taste-skill-classics après relecture (texte seul, aucun script), sans lancer `npx skills add` (D-084).
 - Réservé à la landing page, sur demande : il contredit le design system de l'application (polices, icônes lucide bannies, grands espaces, animations partout). Un encadré en tête fait passer les règles du repo avant les siennes.
