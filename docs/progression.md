@@ -70,7 +70,6 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Prix affichés sur la landing** : l'agent l'a compris ainsi (D-094), Sam peut corriger.
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
 - **Questions ouvertes de la référence (section 13) :** séjours, paiement par offre, prix, portails. Elles se tranchent avec la cave pilote.
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
