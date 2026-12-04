@@ -109,6 +109,32 @@ test("glisser la réservation vers un autre créneau : confirmation, puis dépla
   await expect(page.getByText("Réservation modifiée").first()).toBeVisible();
 });
 
+test("sur ordinateur, glisser la réservation dans la semaine vers un autre jour, même heure", async ({ page }) => {
+  // Retour de Sam (4.12.2026) : la vue semaine montre qui vient et chaque nom se glisse à la souris.
+  // Haute fenêtre : la base des parcours accumule des offres, la tuile visée doit rester à l'écran.
+  await page.setViewportSize({ width: 1280, height: 3000 });
+  const de = demain();
+  const vers = new Date(Date.parse(de) + 86_400_000).toISOString().slice(0, 10);
+  // La semaine de `de` ; si `vers` tombe la semaine suivante, on glisse vers la veille.
+  const lundi = (d: string) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
+  const cibleJour = lundi(vers) === lundi(de) ? vers : new Date(Date.parse(de) - 86_400_000).toISOString().slice(0, 10);
+  await page.goto(`${CAVE}/agenda?v=semaine&d=${de}`, { waitUntil: "networkidle" });
+  const resa = page.locator(`[data-c-date="${de}"][data-c-offre="${offreId}"] [data-reservation]`).first();
+  const cible = page.locator(`[data-c-date="${cibleJour}"][data-c-offre="${offreId}"][data-c-heure="16:00"]`);
+  await expect(resa).toBeVisible();
+  await expect(cible).toBeVisible();
+  const a = (await resa.boundingBox())!;
+  const b = (await cible.boundingBox())!;
+  await page.mouse.move(a.x + 10, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 20, b.y + 10, { steps: 12 });
+  await page.mouse.up();
+  const dialogue = page.getByRole("dialog", { name: "Déplacer la réservation" });
+  await expect(dialogue).toBeVisible();
+  await dialogue.getByRole("button", { name: "Annuler" }).click();
+  await expect(dialogue).toBeHidden();
+});
+
 test("dépasser la capacité demande de forcer", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${demain()}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" });

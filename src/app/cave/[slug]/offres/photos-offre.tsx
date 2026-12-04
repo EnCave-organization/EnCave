@@ -3,7 +3,7 @@
  * E1.6 — Les photos d'une offre, dans la fiche. Chaque photo part tout de suite,
  * réduite par le navigateur (le téléphone envoie sinon des fichiers de plusieurs Mo).
  */
-import Image from "next/image";
+import NextImage from "next/image";
 import { useRef, useState, useTransition } from "react";
 import { Camera, Star, Trash2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -11,19 +11,43 @@ import { Loader } from "@/composants/loader";
 import { REGLES_PHOTOS, type PhotoOffre } from "@/domaine/offres/photos";
 import { ajouterPhotoOffre, choisirPrincipale, retirerPhotoOffre } from "./actions";
 
-/** Réduit la photo à `coteMaxPx` en JPEG. Si le navigateur ne sait pas la lire, on envoie l'original. */
+/**
+ * Réduit la photo à `coteMaxPx` en JPEG. Si le navigateur ne sait pas la lire, on envoie l'original.
+ * Retour de Sam (4.12.2026, iPhone) : écran blanc après une photo. Une photo de 48 Mpx décodée en entier
+ * pèse près de 200 Mo en mémoire, assez pour que Safari ferme la page. Le navigateur la décode donc
+ * directement à la taille réduite quand il le sait (`resizeWidth`), et tout est libéré aussitôt.
+ */
 async function reduire(fichier: File): Promise<Blob> {
+  let image: ImageBitmap | null = null;
+  const canvas = document.createElement("canvas");
   try {
-    const image = await createImageBitmap(fichier);
-    const echelle = Math.min(1, REGLES_PHOTOS.coteMaxPx / Math.max(image.width, image.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(image.width * echelle);
-    canvas.height = Math.round(image.height * echelle);
-    canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const taille = await new Promise<{ l: number; h: number }>((ok, ko) => {
+      const url = URL.createObjectURL(fichier);
+      const img = new Image();
+      img.onload = () => {
+        ok({ l: img.naturalWidth, h: img.naturalHeight });
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        ko(new Error("illisible"));
+      };
+      img.src = url;
+    });
+    const echelle = Math.min(1, REGLES_PHOTOS.coteMaxPx / Math.max(taille.l, taille.h));
+    const l = Math.max(1, Math.round(taille.l * echelle));
+    const h = Math.max(1, Math.round(taille.h * echelle));
+    image = await createImageBitmap(fichier, { resizeWidth: l, resizeHeight: h, resizeQuality: "high" });
+    canvas.width = l;
+    canvas.height = h;
+    canvas.getContext("2d")!.drawImage(image, 0, 0, l, h);
     const reduite = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", REGLES_PHOTOS.qualiteJpeg));
     return reduite ?? fichier;
   } catch {
     return fichier;
+  } finally {
+    image?.close();
+    canvas.width = canvas.height = 0;
   }
 }
 
@@ -54,7 +78,7 @@ export function PhotosOffre({ slug, offreId, photos }: { slug: string; offreId: 
       <ul className="photos" aria-labelledby="photos-titre">
         {photos.map((p, i) => (
           <li key={p.id} className="photo">
-            <Image src={p.url} alt={i === 0 ? "Photo principale" : `Photo ${i + 1}`} width={132} height={99} unoptimized />
+            <NextImage src={p.url} alt={i === 0 ? "Photo principale" : `Photo ${i + 1}`} width={132} height={99} unoptimized />
             <span className="photo-acts">
               {i === 0 ? (
                 <span className="quiet">Photo principale</span>
