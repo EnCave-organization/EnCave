@@ -28,6 +28,7 @@ maj: 2026-12-04
 - **E6 « Assistant e-mail et WhatsApp » en code depuis le 3.12.2026 (D-076), livraison 3 :** onglet Demandes (boîte unique, compteur), l'IA lit le message et EnCave rédige la réponse dans la langue du visiteur avec les créneaux libres, le prix et le lien de réservation ; la cave valide, corrige ou écrit en français (traduit avant l'envoi) ; la réservation s'inscrit quand le visiteur confirme. Assistant du vigneron (écrit ou micro) : qui vient, combien de places, inscrire, bloquer. Mode automatique et coupure dans Réglages, Assistant. En attendant Gmail et WhatsApp (comptes au nom de Sam), on colle le message reçu. Mode essai : rien ne part.
 - **E7 « Jour J et suivi » en code depuis le 3.12.2026 (D-078), livraison 3 :** page « Aujourd'hui » (première page) : à faire, liste du jour par créneau, Arrivé ou Absent d'un geste, note après la visite, visiteurs sans réservation ; merci du lendemain dans la langue du visiteur, avec le lien d'avis Google une fois par an (lien collé par la cave). Mode essai : rien ne part.
 - **E8 « Paiement en ligne » en code depuis le 3.12.2026 (D-079), livraison 4 :** par offre, sans paiement, sur place, acompte ou paiement complet ; le visiteur paie par TWINT ou carte à la réservation, places tenues 15 minutes ; remboursement automatique à l'annulation et manuel depuis la fiche ; onglet Paiements avec le relevé du mois et l'export pour la comptabilité. Stripe Connect retenu. **Stripe branché en mode test le 4.12.2026 (D-083, PR #76, #77)** : la cave relie son compte dans Réglages, Paiement (inscription hébergée chez Stripe), le visiteur paie sur la page Stripe en CHF (TWINT une fois validé pour la cave, et carte), les remboursements partent chez Stripe. Clé de test : aucun argent réel. Les caves non reliées restent simulées.
+- **Refonte UX du back-office le 4.12.2026 (D-087 à D-091, PR #88 à #92) :** finition commune (panneau, double bordure, pilules), nouvelle offre en 6 étapes avec ses créneaux, retour à l'écran de départ après chaque action avec « Voir », demandes en deux colonnes sur ordinateur, page visiteur plus moderne (barre d'étapes, cartes d'offre), puis les frictions trouvées par la secrétaire et le vigneron. [Avant et après, 20 écrans](https://claude.ai/artifact/Y9Jhe9eE7ptYZFjsAbF6PF).
 - **Prochaine étape :** le rang 1 est complet en code. Reste : E2.6 Outlook et Google Agenda (D-061), puis une vraie cave pilote.
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
@@ -52,6 +53,8 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. Seconde campagne de la secrétaire (`docs/tests-metier/2026-12-03-campagne-2-correctifs.md`) : 9 points sur 10 tenus, les 6 restes corrigés à leur tour.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
+
+- [ ] **Suite de la refonte (retours des testeurs, D-091) :** confirmer ou refuser depuis la ligne de liste et Aujourd'hui (à maquetter avec `ux-ui`) ; options et adresse traduites côté visiteur ; jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; « Lire en français » sous une réponse rédigée en allemand ; filtres de la liste qui débordent au téléphone ; vignette 96 px et nom de cave 26 px (spec 3.22).
 
 **Sam**
 - [x] **Base Neon** installée le 2.12.2026 (D-046).
@@ -89,6 +92,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 04.12.2026 — Refonte UX du back-office
+- Demande de Sam : prendre ses commentaires du parcours de test et refaire l'app avec l'agent `ux-ui` (skill `high-end-visual-design`), un back-office efficace. Cinq PR mergées (#88 à #92, D-087 à D-091), chacune relue par le `verificateur`.
+- Fait : finition commune, nouvelle offre en 6 étapes, retour à l'écran de départ, demandes en deux colonnes, page visiteur, puis les corrections du passage de la secrétaire et du vigneron sur l'app refaite. Tests : Vitest 394, e2e 63.
+- Comparaison avant/après de 20 écrans : https://claude.ai/artifact/Y9Jhe9eE7ptYZFjsAbF6PF. Reste listé dans « Suite de la refonte ».
 
 ### 04.12.2026 — Écran des offres en version back-office avec le skill
 - Sam juge l'essai « très bien pour une landing page » et demande si l'agent UX sait l'adapter au back-office. Oui : `docs/maquettes/essai-high-end/o1-backoffice.html` garde la finition du skill (crème, cornalin, double bord, boutons pilule) avec la densité de l'original (1 744 px de page à 390 px contre 1 721), barre latérale à 1280 px, contrastes calculés ≥ 4,5:1, cibles ≥ 44 px, couleurs toutes en tokens. À valider par Sam, puis à tester avec une cave de 20 offres.
