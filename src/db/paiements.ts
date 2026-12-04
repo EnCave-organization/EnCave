@@ -216,7 +216,7 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
   const issue = await avecCave(
     cave.id,
     async (tx): Promise<IssueStripe> => {
-      const [p] = await tx.select().from(paiements).where(and(eq(paiements.id, session.paiementId!), eq(paiements.sens, "encaissement"))).for("update");
+      const [p] = await tx.select().from(paiements).where(and(eq(paiements.id, session.paiementId!), eq(paiements.sens, "encaissement"), eq(paiements.fournisseur, "stripe"))).for("update");
       if (!p) return "inconnu";
       const [r] = await tx.select().from(reservations).where(eq(reservations.id, p.reservationId)).for("update");
       if (p.etat === "reussi" && p.reference === pi) return "payee";
@@ -301,8 +301,15 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
       if (fait.etat === "reussi") n++;
       else console.error("Remboursement Stripe refusé pour la ligne", l.id);
     } catch (e) {
-      // Réseau ou Stripe indisponible : la ligne reste en attente, la tâche du soir réessaie avec la même clé.
-      console.error("Remboursement Stripe : échec, nouvel essai ce soir.", l.id, e instanceof Error ? e.message : e);
+      const code = (e as { statusCode?: number }).statusCode;
+      if (code && code >= 400 && code < 500 && code !== 429) {
+        // Stripe refuse pour de bon (déjà remboursé, montant trop grand…) : la ligne échoue, l'argent n'est plus compté comme rendu.
+        await avecCave(caveId, (tx) => tx.update(paiements).set({ etat: "echoue", regleLe: maintenant }).where(and(eq(paiements.id, l.id), eq(paiements.etat, "en_attente"))), b);
+        console.error("Remboursement Stripe refusé pour la ligne", l.id, e instanceof Error ? e.message : e);
+      } else {
+        // Réseau ou Stripe indisponible : la ligne reste en attente, la tâche du soir réessaie avec la même clé.
+        console.error("Remboursement Stripe : échec, nouvel essai ce soir.", l.id, e instanceof Error ? e.message : e);
+      }
     }
   }
   return n;

@@ -263,4 +263,20 @@ describe("E8.3, E8.4 — rembourser par Stripe", () => {
     expect(s.remboursements[0].cle).toBe(cles[0]);
     expect(s.remboursements[0].montant).toBe(2000);
   });
+
+  it("Stripe refuse pour de bon : la ligne échoue et n'est plus rejouée", async () => {
+    const cave = await caveStripe("stripe-refus");
+    const s = fauxStripe();
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    s.payer("cs_test_1");
+    await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b);
+    await rembourserManuellement(cave, r.id, 1000, "Geste", MAINTENANT, b);
+    const refuse: PorteStripe = { ...s.porte, rembourser: async () => Promise.reject(Object.assign(new Error("charge_already_refunded"), { statusCode: 400 })) };
+    expect(await executerRemboursements(cave.id, MAINTENANT, refuse, b)).toBe(0);
+    expect((await mouvements(cave, r.id)).find((m) => m.sens === "remboursement")?.etat).toBe("echoue");
+    expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(0);
+    expect(s.remboursements).toHaveLength(0);
+  });
 });

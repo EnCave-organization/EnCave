@@ -5,7 +5,7 @@
  * sont préparés (mode essai, D-064) et `src/db/notifications.ts` les envoie.
  */
 import { paiements } from "./schema";
-import { prestatairePour, referenceSimulee } from "@/connecteurs/paiement/prestataire";
+import { PaiementReelIndisponible, prestatairePour, referenceSimulee } from "@/connecteurs/paiement/prestataire";
 import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { createHash } from "node:crypto";
 import { and, count, eq, gte, lt } from "drizzle-orm";
@@ -226,7 +226,8 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
   try {
     return await avecCave(cave.id, (tx) => ecrire(tx, cave, d, ctx.maintenant), b);
   } catch (e) {
-    if (e instanceof SaisieReservationRefusee) return { ok: false, refus: "indisponible" };
+    // En réel, une cave sans compte de paiement prêt refuse proprement la réservation payante (D-083).
+    if (e instanceof SaisieReservationRefusee || e instanceof PaiementReelIndisponible) return { ok: false, refus: "indisponible" };
     throw e;
   }
 }
