@@ -520,7 +520,7 @@ Ces choix sont une proposition de départ. Ils sont tranchés par les agents de 
 
 | Brique | Proposition |
 | --- | --- |
-| Back-office et page de réservation | Application web, pensée pour le téléphone d'abord, hébergée sur Vercel |
+| Back-office et page de réservation | Application web hébergée sur Vercel : back-office du bureau pensé d'abord pour l'ordinateur, écrans du vigneron et page de réservation pensés d'abord pour le téléphone (D-086) |
 | Module pour les sites | Un petit script autonome, sans dépendance au site de la cave |
 | Données | Base de données gérée, hébergée en Europe, avec cloisonnement par cave |
 | Assistant | Modèles Claude, avec les outils d'EnCave exposés comme connecteurs |
