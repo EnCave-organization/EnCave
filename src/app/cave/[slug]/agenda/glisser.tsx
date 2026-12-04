@@ -23,6 +23,12 @@ const BORD_PX = 56;
 const PAS_DEFILE_PX = 12;
 const CADENCE_DEFILE_MS = 20;
 
+/**
+ * Un même geste ne lance qu'un glisser : l'agenda semaine imbrique deux zones (créneaux d'événement,
+ * réservations). La plus proche du doigt, qui reçoit l'événement en premier, le garde.
+ */
+const gestesPris = new WeakSet<Event>();
+
 export type Suivi = {
   /** Appelé au début du geste, sur l'élément touché ; rend `false` si ce geste ne concerne pas l'élément. */
   commencer: (cible: HTMLElement) => boolean;
@@ -90,9 +96,10 @@ export function useGlisser(
     };
 
     const souris = (e: MouseEvent) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || gestesPris.has(e)) return;
       const cible = (e.target as Element).closest<HTMLElement>(depuis);
       if (!cible || !el.contains(cible) || !suivi.current.commencer(cible)) return;
+      gestesPris.add(e);
       e.preventDefault();
       actif = true;
       bouge = false;
@@ -102,8 +109,10 @@ export function useGlisser(
     const sourisFin = () => finir(false);
 
     const doigt = (e: TouchEvent) => {
+      if (gestesPris.has(e)) return;
       const cible = (e.target as Element).closest<HTMLElement>(depuis);
       if (!cible || !el.contains(cible) || e.touches.length !== 1) return;
+      gestesPris.add(e);
       origine = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       minuterie = setTimeout(() => {
         if (!suivi.current.commencer(cible)) return;
@@ -336,15 +345,16 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
 }
 
 /**
- * E3 et D-062 — Glisser une réservation vers un autre créneau du jour (vue jour) ou vers un autre jour du mois,
- * à la même heure (jour agrandi). La cave confirme : le visiteur est prévenu.
+ * E3 et D-062 — Glisser une réservation vers un autre créneau (vues jour et semaine) ou vers un autre jour,
+ * à la même heure (semaine, jour agrandi du mois). Retour de Sam (4.12.2026) : sur ordinateur, on glisse dans la semaine. La cave confirme : le visiteur est prévenu.
  */
 export function GlisserReservations({ slug, retour, aujourdhui, children }: { slug: string; retour: string; aujourdhui: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [choix, setChoix] = useState<{ id: string; nom: string; date: string; heure: string } | null>(null);
   const resa = useRef<HTMLElement | null>(null);
   const cible = useRef<{ date: string; heure: string; el: HTMLElement } | null>(null);
-  const effacer = () => marquer(ref.current, "[data-c-heure], .ag-cell[data-date]", "data-cible", () => false);
+  const CIBLES = "[data-c-heure], .ag-cell[data-date], [data-jour]";
+  const effacer = () => marquer(ref.current, CIBLES, "data-cible", () => false);
   const suivi = useRef<Suivi>({
     commencer: (r) => {
       resa.current = r;
@@ -358,11 +368,12 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
       if (r && el?.dataset.cHeure) {
         // Un autre créneau de la même offre.
         if (el.dataset.cOffre === r.dataset.rOffre && el.dataset.cDate! >= aujourdhui) cible.current = { date: el.dataset.cDate!, heure: el.dataset.cHeure, el };
-      } else if (r && el?.dataset.date && el.dataset.date >= aujourdhui) {
-        // Un autre jour du mois, à la même heure.
-        cible.current = { date: el.dataset.date, heure: r.dataset.rHeure!, el };
+      } else {
+        // Un autre jour du mois ou de la semaine, à la même heure.
+        const jour = el?.dataset.date ?? el?.dataset.jour;
+        if (r && el && jour && jour >= aujourdhui) cible.current = { date: jour, heure: r.dataset.rHeure!, el };
       }
-      marquer(ref.current, "[data-c-heure], .ag-cell[data-date]", "data-cible", (x) => x === cible.current?.el);
+      marquer(ref.current, CIBLES, "data-cible", (x) => x === cible.current?.el);
     },
     finir: () => {
       const r = resa.current;
@@ -379,7 +390,7 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
       effacer();
     },
   });
-  useGlisser(ref, "[data-reservation]", "[data-c-heure], .ag-cell[data-date]", suivi);
+  useGlisser(ref, "[data-reservation]", CIBLES, suivi);
   return (
     <div ref={ref} className="glisser">
       {children}

@@ -11,6 +11,12 @@ export const metadata = { title: "Message au visiteur · EnCave" };
 
 const fmtHeure = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+/** Les liens du message s'ouvrent hors du cadre : le premier `<base target>` du document compte. */
+function dansUnOnglet(html: string) {
+  const base = '<base target="_blank">';
+  return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (h) => h + base) : base + html;
+}
+
 /** E4.1 — Le message tel que le visiteur le reçoit, dans sa langue. */
 export default async function PageMessage({ params }: PageProps<"/cave/[slug]/reservations/[id]/messages/[message]">) {
   const { slug, id, message } = await params;
@@ -34,7 +40,14 @@ export default async function PageMessage({ params }: PageProps<"/cave/[slug]/re
       </div>
       <section className="ec-card apercu-message">
         <p className="quiet">De : {cave.nom}{cave.email ? `, réponses à ${cave.email}` : ""}</p>
-        <iframe title={`Aperçu : ${m.sujet}`} srcDoc={m.html} sandbox="" className="apercu-cadre" />
+        {/* Retour de Sam (4.12.2026) : un lien touché dans l'aperçu ouvrait une page grise dans le cadre.
+            Les liens s'ouvrent maintenant dans un nouvel onglet, comme dans une boîte e-mail. */}
+        <iframe
+          title={`Aperçu : ${m.sujet}`}
+          srcDoc={dansUnOnglet(m.html)}
+          sandbox="allow-popups allow-popups-to-escape-sandbox"
+          className="apercu-cadre"
+        />
       </section>
     </>
   );

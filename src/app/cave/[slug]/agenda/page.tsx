@@ -85,9 +85,11 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     apres = ajouterJours(jour, 1);
   }
 
-  // Les réservations une à une : seulement pour le jour détaillé (vue jour, ou jour agrandi du mois).
+  // Les réservations une à une : le jour détaillé (vue jour, jour agrandi du mois) ou les 7 jours de la semaine,
+  // où on les glisse d'un jour à l'autre sur ordinateur (retour de Sam, 4.12.2026).
   const detaille = vue === "jour" ? jour : choisi;
-  const { offres, dispo, reservations } = await chargerCalendrier(cave.id, undefined, { reservationsDes: detaille ? [detaille] : [] });
+  const joursDetailles = vue === "semaine" ? Array.from({ length: 7 }, (_, i) => ajouterJours(du, i)) : detaille ? [detaille] : [];
+  const { offres, dispo, reservations } = await chargerCalendrier(cave.id, undefined, { reservationsDes: joursDetailles });
   // Le planning montre ce que les visiteurs peuvent réserver : les offres publiées et en service.
   // Une offre sortie du service garde ses réservations visibles, sans ses créneaux (traitée comme « sur demande »).
   const visibles = offres.flatMap((o) =>
@@ -112,19 +114,53 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   const tuile = (c: Creneau) => {
     const o = offreDe(c.offreId);
     const dateId = vue === "semaine" ? dateDeplacable(c) : undefined;
-    return (
-      <Lien
-        key={ancre(c)}
-        className={`ec-slot ag-slot${classeTuile(c, o)}${c.etat === "passe" ? " is-past" : ""}`}
-        href={`${lien("jour", c.date)}#${ancre(c)}`}
-        draggable={false}
-        {...(dateId ? { "data-deplacer": dateId, "data-offre": c.offreId, "data-date": c.date, "data-prises": c.prises, title: "Glisse-le vers un autre jour pour le déplacer" } : {})}
-      >
+    const lienTuile = `${lien("jour", c.date)}#${ancre(c)}`;
+    const classes = `ec-slot ag-slot${classeTuile(c, o)}${c.etat === "passe" ? " is-past" : ""}`;
+    const contenu = (
+      <>
         <b>
           <span className="num">{c.heure}</span> {titreOffre(o)}
         </b>
         <span className="num">{ligneTuile(c)}</span>
-      </Lien>
+      </>
+    );
+    if (vue !== "semaine") {
+      return (
+        <Lien key={ancre(c)} className={classes} href={lienTuile} draggable={false}>
+          {contenu}
+        </Lien>
+      );
+    }
+    // Semaine : la tuile montre qui vient ; chaque nom se glisse vers un autre créneau ou un autre jour.
+    const qui = dansCreneau(c);
+    return (
+      <div
+        key={ancre(c)}
+        className={`${classes} ag-slot--semaine`}
+        data-c-offre={c.offreId}
+        data-c-date={c.date}
+        data-c-heure={c.heure}
+        {...(dateId ? { "data-deplacer": dateId, "data-offre": c.offreId, "data-date": c.date, "data-prises": c.prises, title: "Glisse-le vers un autre jour pour le déplacer" } : {})}
+      >
+        <Lien className="ag-slot-lien" href={lienTuile} draggable={false}>
+          {contenu}
+        </Lien>
+        {qui.length > 0 && (
+          <ul className="ag-slot-qui" aria-label="Réservations">
+            {qui.map((r) => (
+              <li
+                key={r.id}
+                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+              >
+                <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
+                  {r.nom}
+                </Lien>
+                <span className="num">{r.personnes}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     );
   };
 
@@ -432,7 +468,9 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         </GlisserPlage>
       ) : (
         <GlisserCreneaux key={retour} slug={slug} retour={retour} aujourdhui={aujourdhui}>
-          {vueSemaine()}
+          <GlisserReservations slug={slug} retour={retour} aujourdhui={aujourdhui}>
+            {vueSemaine()}
+          </GlisserReservations>
         </GlisserCreneaux>
       )}
       {vue !== "jour" && (
@@ -459,7 +497,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         {vue === "mois"
           ? "Touche un jour pour l'agrandir. Glisse sur plusieurs jours pour les fermer (au doigt : appui long, puis glisse)."
           : vue === "semaine"
-            ? "Touche un créneau pour voir qui vient ou le bloquer. Glisse un événement vers un autre jour pour le déplacer."
+            ? "Touche un créneau pour voir qui vient ou le bloquer. Glisse un nom vers un autre créneau ou un autre jour pour déplacer la réservation, ou un événement vers un autre jour."
             : "Glisse une réservation vers un autre créneau pour la déplacer (au doigt : appui long, puis glisse). Le visiteur est prévenu."}
       </p>
       {message && <Toast key={`${q.fait}-${q.co}-${q.cd}-${q.ch}`} texte={message} annuler={annulerBlocage} />}

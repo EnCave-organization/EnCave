@@ -241,8 +241,8 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .tr .menu-offre[open]{z-index:40}
 .menu-offre > summary{list-style:none;cursor:pointer}
 .menu-offre > summary::-webkit-details-marker{display:none}
-.menu-offre > .ec-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;animation:ec-pop .15s cubic-bezier(.2,.8,.2,1)}
-.ec-menu a{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 10px;border-radius:var(--radius-sm);color:var(--ink);font:500 14px/20px var(--font-ui);text-decoration:none}
+.menu-offre > .ec-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;animation:ec-pop .15s cubic-bezier(.2,.8,.2,1)}
+.ec-menu a{text-align:left;display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 10px;border-radius:var(--radius-sm);color:var(--ink);font:500 14px/20px var(--font-ui);text-decoration:none}
 .ec-menu a:hover,.ec-menu a:focus-visible{background:var(--surface-muted);outline:0}
 .ec-menu form{margin:0}
 .chips label.ec-chip,.ec-seg label{display:inline-flex;align-items:center;cursor:pointer;position:relative}
@@ -324,3 +324,5 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .cave .qui{display:block;font-size:12px;line-height:1.3;color:var(--ink-2)}
 .radio-ligne{display:flex;gap:var(--space-2);align-items:flex-start;min-height:var(--touch-min);padding:6px 0;font-size:14px;line-height:20px}
 .radio-ligne input{margin-top:3px;accent-color:var(--brand)}
+.erreur-ecran{max-width:560px;margin:var(--space-10) auto;display:grid;gap:var(--space-3)}
+.erreur-acts{display:flex;gap:var(--space-2);flex-wrap:wrap}
