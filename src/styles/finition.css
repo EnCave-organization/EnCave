@@ -270,7 +270,6 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .ec-voile .ec-loader span{color:var(--ink-2);font-weight:600}
 @keyframes fin-voile{from{opacity:0}}
 /* La page derrière : inactive tant que l'IA travaille. */
-body:has(.ec-voile) .app{filter:saturate(.85)}
 
 /* Barre d'enregistrement : un îlot qui flotte au bas du formulaire. */
 .savebar{border-top:0;border-radius:var(--radius-pill);background:var(--surface-glass);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-overlay);

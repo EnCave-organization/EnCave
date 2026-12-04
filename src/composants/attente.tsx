@@ -45,12 +45,22 @@ export function Lien({ children, ...props }: ComponentProps<typeof Link>) {
  */
 function Voile({ texte }: { texte?: string }) {
   useEffect(() => {
-    const app = document.querySelector<HTMLElement>(".app");
-    app?.setAttribute("inert", "");
-    app?.setAttribute("aria-busy", "true");
+    // Toute la page passe en inert (back-office, page visiteur, connexion), sauf le voile.
+    // Le focus revient où il était à la fin de l'envoi.
+    const focus = document.activeElement as HTMLElement | null;
+    const figes = [...document.body.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && !el.classList.contains("ec-voile") && !el.hasAttribute("inert"),
+    );
+    for (const el of figes) {
+      el.setAttribute("inert", "");
+      el.setAttribute("aria-busy", "true");
+    }
     return () => {
-      app?.removeAttribute("inert");
-      app?.removeAttribute("aria-busy");
+      for (const el of figes) {
+        el.removeAttribute("inert");
+        el.removeAttribute("aria-busy");
+      }
+      if (focus?.isConnected) focus.focus({ preventScroll: true });
     };
   }, []);
   return createPortal(

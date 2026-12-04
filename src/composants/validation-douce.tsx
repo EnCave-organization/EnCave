@@ -59,7 +59,15 @@ function bloc(c: Champ): Element {
 }
 
 function retirer(c: Champ) {
-  c.removeAttribute("aria-invalid");
+  // Un groupe de radios se nettoie en entier : chaque radio portait l'erreur.
+  const groupe =
+    c.type === "radio" && c.form && c.name
+      ? [...c.form.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${CSS.escape(c.name)}"]`)]
+      : [c];
+  for (const g of groupe) {
+    g.removeAttribute("aria-invalid");
+    g.removeAttribute("aria-describedby");
+  }
   const b = bloc(c);
   b.classList.remove("is-error");
   b.querySelector(":scope > .ec-erreur-champ[data-douce]")?.remove();
