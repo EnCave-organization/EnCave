@@ -16,6 +16,7 @@ import { fichierAgenda } from "@/domaine/notifications/ics";
 import {
   configEnvoi,
   decisionEnvoi,
+  redirigerEnTest,
   ERREUR_DE,
   ETAT_DE,
   rappelDu,
@@ -213,7 +214,8 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
   const resultats: { p: Pret; ok: boolean; erreur?: string }[] = [];
   for (const p of prets.filter((x) => x.decision === "envoyer")) {
     try {
-      await envoyer({
+      await envoyer(
+        redirigerEnTest(config, {
         de: { nom: cave.nom, email: config.expediteur ?? "" },
         a: { nom: p.nom, email: p.destinataire! },
         repondreA: p.table === "visiteur" && cave.email ? { nom: cave.nom, email: cave.email } : null,
@@ -221,7 +223,8 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
         html: p.rendu.html,
         texte: p.rendu.texte,
         pieces: p.pieces,
-      });
+        }),
+      );
       resultats.push({ p, ok: true });
     } catch (e) {
       resultats.push({ p, ok: false, erreur: e instanceof Error ? e.message : "Erreur inconnue." });
