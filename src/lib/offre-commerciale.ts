@@ -15,6 +15,24 @@ export function placesFondatricesRestantes(): number {
   return PLACES_FONDATRICES_TOTAL;
 }
 
+/** Durée de l'essai des caves qui arrivent après les places fondatrices. */
+export const ESSAI_JOURS = 30;
+
+/**
+ * La phrase de l'offre fondatrice, écrite ici une seule fois : le hero, le bas des prix et l'appel final la reprennent.
+ * Plus aucune place : on le dit, sans promettre ce qui n'existe plus.
+ */
+export function phraseOffreFondatrice(restantes: number = placesFondatricesRestantes()): string {
+  if (restantes <= 0) return "Les places fondatrices sont toutes prises.";
+  const places = restantes === 1 ? "1 place fondatrice" : `${restantes} places fondatrices`;
+  return `Gratuit pendant le pilote, puis moitié prix à vie. Encore ${places}.`;
+}
+
+/** L'essai, dit après l'offre fondatrice. */
+export function phraseEssai(): string {
+  return `Ensuite, ${ESSAI_JOURS} jours d'essai, sans carte.`;
+}
+
 /** Prix fondateur, en francs entiers : le prix normal moins la réduction. */
 export function prixFondateur(prix: number): number {
   return Math.round(prix * (1 - REDUCTION_FONDATEUR));
@@ -45,7 +63,7 @@ export const FORMULES: Formule[] = [
       { texte: "Agenda relié à Google et Outlook" },
       { texte: "Réservations en ligne" },
       { texte: "Messages au visiteur dans sa langue, rappel de la veille" },
-      { texte: "Module, lien et QR code pour votre site" },
+      { texte: "Bouton de réservation pour votre site, lien et QR code" },
       { texte: "La liste du jour" },
       { texte: "Deux comptes" },
     ],
@@ -70,6 +88,11 @@ export const FORMULES: Formule[] = [
     pour: "« Je suis visible partout »",
     prix: 390,
     statut: "bientot",
-    caracteristiques: [{ texte: "Fiche Google" }, { texte: "Portails" }, { texte: "GetYourGuide" }],
+    caracteristiques: [
+      { texte: "Tout ce qu'il y a dans Cave", reprise: true },
+      { texte: "Fiche Google" },
+      { texte: "Portails du tourisme (valais.ch…)" },
+      { texte: "GetYourGuide" },
+    ],
   },
 ];

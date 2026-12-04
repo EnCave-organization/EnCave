@@ -257,36 +257,53 @@ export default function Animations() {
         .to(notif, { y: -140, opacity: 0, duration: 0.7, ease: "power3.in" }, "+=2.6");
       view(stage, (v) => (v ? loop.play() : loop.pause()), 0.35);
 
-      /* ---------- 5. assistant : l'e-mail s'écrit, la réponse se prépare, puis tout recommence ---------- */
-      const mails = $("#mails")!;
-      const chips = $$(".chip", mails);
-      const send = $("#send")!;
-      function resetMail() {
-        chips.forEach((c) => c.classList.remove("lit"));
-        send.classList.remove("armed");
+      /* ---------- 5. assistant : l'e-mail s'écrit, la réponse se prépare, puis la frappe recommence ----------
+         Ordinateur : la frappe joue (e-mail ≈ 1,2 s, réponse dès ≈ 1,4 s, frappe ≈ 1,2 s). En fin de boucle, seule la frappe repart :
+         aucun bloc ne s'efface, aucun grand vide sombre.
+         Téléphone (< 900 px) : l'e-mail et la réponse restent écrits ; seuls les créneaux et le bouton « Envoyer » s'animent. */
+      function assistant(large: boolean): Defaire {
+        const mails = $("#mails")!;
+        const chips = $$(".chip", mails);
+        const send = $("#send")!;
+        const mailDe = $("#mail-de")!;
+        const replyDe = $("#reply-de")!;
+        const resetMail = () => {
+          chips.forEach((c) => c.classList.remove("lit"));
+          send.classList.remove("armed");
+        };
+        resetMail();
+        const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: CFG.loopHold, defaults: { ease: "expo.out" }, onRepeat: resetMail });
+        let t = 0;
+        if (large) {
+          gsap.set("#prep", { opacity: 0, y: 12, scale: 0.85 });
+          gsap.set("#mail-fr", { opacity: 0 });
+          gsap.set(chips, { opacity: 0.35, scale: 0.9 });
+          gsap.set(".send", { opacity: 0 });
+          typeAt(tl, mailDe, 0, 1.2, true);
+          tl.to("#mail-fr", { opacity: 1, duration: 0.5 }, 1.2).to("#prep", { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2)" }, 1.3);
+          typeAt(tl, replyDe, 1.4, 1.2, true);
+          t = 2.7;
+        }
+        chips.forEach((c, i) => {
+          const quand = t + i * 0.28;
+          if (large) tl.to(c, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.4)" }, quand);
+          tl.call(() => c.classList.add("lit"), undefined, quand);
+        });
+        if (large) tl.to(".send", { opacity: 1, duration: 0.6 }, t + 0.6);
+        tl.call(() => send.classList.add("armed"), undefined, t + 0.7);
+        tl.to({}, { duration: 0.4 }, t + 0.7);
+        const io = view(mails, (v) => (v ? tl.play() : tl.pause()), large ? 0.15 : 0.35);
+        return () => {
+          io.disconnect();
+          tl.kill();
+          resetMail();
+          [mailDe, replyDe].forEach((e) => {
+            untype(e);
+            e.classList.remove("typing");
+          });
+          gsap.set(["#prep", "#mail-fr", ".send", ...chips], { clearProps: "all" });
+        };
       }
-      const mtl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 0.4, defaults: { ease: "expo.out" }, onRepeat: resetMail });
-      resetMail();
-      gsap.set("#prep", { opacity: 0, y: 12, scale: 0.85 });
-      gsap.set("#reply", { opacity: 0, y: 36 });
-      gsap.set("#mail-fr", { opacity: 0 });
-      gsap.set(chips, { opacity: 0.35, scale: 0.9 });
-      gsap.set(".send", { opacity: 0 });
-      mtl.set(mails, { opacity: 1 }, 0);
-      typeAt(mtl, $("#mail-de")!, 0, 2.6, true);
-      mtl
-        .to("#mail-fr", { opacity: 1, duration: 0.8 }, 2.7)
-        .to("#prep", { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(2)" }, 3.3)
-        .to("#reply", { opacity: 1, y: 0, duration: 1 }, 3.8);
-      typeAt(mtl, $("#reply-de")!, 4.3, 2.4, true);
-      chips.forEach((c, i) => {
-        mtl.to(c, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.4)" }, 7 + i * 0.28).call(() => c.classList.add("lit"), undefined, 7 + i * 0.28);
-      });
-      mtl
-        .to(".send", { opacity: 1, duration: 0.6 }, 7.9)
-        .call(() => send.classList.add("armed"), undefined, 8)
-        .to(mails, { opacity: 0, duration: 0.7, ease: "power2.in" }, 8 + CFG.loopHold);
-      view(mails, (v) => (v ? mtl.play() : mtl.pause()), 0.35);
 
       /* ---------- 6. prix : cascade, et chiffres qui roulent quand l'interrupteur change (état dans React) ---------- */
       const plans = $("#plans")!;
@@ -302,28 +319,22 @@ export default function Animations() {
           const entrant = f ? p.fv : p.nv;
           const dw = p.nvEl.offsetWidth - p.fvEl.offsetWidth;
           if (instant) {
-            gsap.set(sortant, { yPercent: -115, opacity: 0 });
-            gsap.set(entrant, { yPercent: 0, opacity: 1 });
+            gsap.set(sortant, { yPercent: -115, autoAlpha: 0 });
+            gsap.set(entrant, { yPercent: 0, autoAlpha: 1 });
             gsap.set(p.u, { x: f ? -dw : 0 });
             gsap.set(p.was, { opacity: f ? 1 : 0 });
             return;
           }
-          gsap.to(sortant, { yPercent: -115, opacity: 0, duration: CFG.roll * 0.7, ease: "power3.in", stagger: CFG.rollStagger, overwrite: true });
-          gsap.fromTo(entrant, { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, duration: CFG.roll, ease: "expo.out", stagger: CFG.rollStagger, delay: 0.25, overwrite: true });
+          gsap.to(sortant, { yPercent: -115, autoAlpha: 0, duration: CFG.roll * 0.7, ease: "power3.in", stagger: CFG.rollStagger, overwrite: true });
+          gsap.fromTo(entrant, { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: CFG.roll, ease: "expo.out", stagger: CFG.rollStagger, delay: 0.25, overwrite: true });
           gsap.to(p.u, { x: f ? -dw : 0, duration: CFG.roll, ease: "expo.out", delay: 0.2, overwrite: "auto" });
           gsap.to(p.was, { opacity: f ? 1 : 0, duration: 0.6, ease: "power2.out" });
         });
       }
       const modeActuel = (): Mode => (plans.dataset.mode === "founder" ? "founder" : "normal");
       let modeVu = modeActuel();
-      if (modeVu === "founder") {
-        rouler("founder", true);
-      } else {
-        P2.forEach((p) => {
-          gsap.set(p.fv, { yPercent: 115, opacity: 0 });
-          gsap.set(p.was, { opacity: 0 });
-        });
-      }
+      /* l'état de départ vient de React (prix fondateur tant qu'il reste des places) : on le pose des deux côtés */
+      rouler(modeVu, true);
       const suitMode = new MutationObserver(() => {
         const m = modeActuel();
         if (m === modeVu) return;
@@ -350,32 +361,37 @@ export default function Animations() {
       const scrA = $(".scr-a")!;
       const scrB = $(".scr-b")!;
       const scrC = $(".scr-c")!;
-      function buildA() {
+      /* Ordinateur (téléphone collant) : les textes s'écrivent, vite (jamais plus d'une seconde de texte vide).
+         Téléphone (cartes) : le texte est déjà complet, seule l'animation légère joue (onde de la dictée, coche d'arrivée). */
+      function buildA(leger: boolean) {
         const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+        if (leger) return tl;
         tl.from(".mic .mb", { scale: 0.6, opacity: 0, duration: 0.5 }, 0)
           .from(".v-wave i", { scaleY: 0, opacity: 0, duration: 0.5, stagger: 0.015 }, 0.1)
-          .from(".say", { opacity: 0, y: 12, duration: 0.4 }, 0.3);
-        typeAt(tl, $(".say .ty", scrA)!, 0.5, 1.2);
-        tl.from(".made", { opacity: 0, y: 16, duration: 0.5 }, 1.8);
+          .from(".say", { opacity: 0, y: 12, duration: 0.4 }, 0.2);
+        typeAt(tl, $(".say .ty", scrA)!, 0.4, 1.0);
+        tl.from(".made", { opacity: 0, y: 16, duration: 0.5 }, 1.5);
         return tl;
       }
-      function buildB() {
+      function buildB(leger: boolean) {
         const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+        if (leger) return tl;
         const tag = $(".st-tag", scrB)!;
-        tl.from($$(".card.lang", scrB), { opacity: 0, y: 14, duration: 0.45, stagger: 0.45 }, 0);
-        typeAt(tl, $$(".ty", scrB)[0], 0.5, 0.8);
-        typeAt(tl, $$(".ty", scrB)[1], 1.4, 0.8);
+        tl.from($$(".card.lang", scrB), { opacity: 0, y: 14, duration: 0.4, stagger: 0.25 }, 0);
+        typeAt(tl, $$(".ty", scrB)[0], 0.3, 0.6);
+        typeAt(tl, $$(".ty", scrB)[1], 0.7, 0.6);
         tl.call(() => { tag.textContent = "L'IA écrit…"; }, undefined, 0.05)
-          .call(() => { tag.textContent = "Traduit"; }, undefined, 2.2)
-          .from(".pub", { opacity: 0, y: 14, duration: 0.5 }, 2.2);
+          .call(() => { tag.textContent = "Traduit"; }, undefined, 1.4)
+          .from(".pub", { opacity: 0, y: 14, duration: 0.5 }, 1.4);
         return tl;
       }
-      function buildC() {
+      function buildC(leger: boolean) {
         const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
         const rows = $$(".ag li", scrC);
-        tl.from(rows, { opacity: 0, y: -26, duration: 0.45, stagger: 0.14 }, 0)
-          .from(".v-sum", { opacity: 0, duration: 0.5 }, 0.8)
-          .set(".pill.c", { opacity: 1 }, 0.9)
+        if (!leger) {
+          tl.from(rows, { opacity: 0, y: -26, duration: 0.45, stagger: 0.14 }, 0).from(".v-sum", { opacity: 0, duration: 0.5 }, 0.8);
+        }
+        tl.set(".pill.c", { opacity: 1 }, 0.9)
           .set(".pill.a", { opacity: 0 }, 0.9)
           .to(".pill.c", { opacity: 0, duration: 0.2 }, 1.15)
           .fromTo(".pill.a", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.2)" }, 1.2);
@@ -397,7 +413,7 @@ export default function Animations() {
         const cartes = $$(".step .core");
         scrs.forEach((s) => phone.appendChild(s));
         howSec.classList.add("split-on");
-        const tls = [buildA(), buildB(), buildC()];
+        const tls = [buildA(false), buildB(false), buildC(false)];
         let cur = -1;
         function show(i: number) {
           if (i === cur) return;
@@ -434,7 +450,7 @@ export default function Animations() {
       }
       /* cartes : chaque écran joue quand on le voit */
       function howCards(): Defaire {
-        const tls = [buildA(), buildB(), buildC()];
+        const tls = [buildA(true), buildB(true), buildC(true)];
         const scrs = [scrA, scrB, scrC];
         const ios = scrs.map((s, i) =>
           view(
@@ -510,6 +526,7 @@ export default function Animations() {
           const undo: Defaire[] = [];
 
           undo.push(c.split ? howSplit() : howCards());
+          undo.push(assistant(c.wide));
 
           /* Où va EnCave */
           const W = wayStart();

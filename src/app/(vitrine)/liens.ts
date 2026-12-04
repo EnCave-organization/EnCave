@@ -3,8 +3,15 @@
  * Aucune adresse absolue : tout reste dans l'application, le contact vient de la configuration.
  */
 
-/** « Ouvrir ma cave » : la connexion, en attendant l'inscription libre-service (autre thread). */
-export const LIEN_OUVRIR_CAVE = "/connexion";
+/**
+ * « Ouvrir ma cave » : un e-mail préparé à l'adresse de contact quand elle est donnée (NEXT_PUBLIC_CONTACT_EMAIL),
+ * sinon la connexion. Une page de connexion perd un nouveau venu : on la garde seulement faute d'inscription libre-service.
+ * Une fonction, pas une constante : la valeur se lit à chaque affichage, et les tests la changent.
+ */
+export function lienOuvrirCave(): string {
+  const adresse = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+  return adresse ? `mailto:${adresse}?subject=${encodeURIComponent("Ouvrir ma cave sur EnCave")}` : "/connexion";
+}
 
 /** La démo : la page de réservation de la cave fictive des Trois Murets. */
 export const LIEN_DEMO = "/r/trois-murets";

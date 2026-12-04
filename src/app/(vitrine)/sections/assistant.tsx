@@ -7,7 +7,7 @@ export function Assistant() {
         <div>
           <h2 data-split>Un e-mail arrive en allemand. La réponse est déjà prête.</h2>
           <p className="lead rv">L&apos;assistant lit le message, regarde vos créneaux libres et prépare la réponse dans la langue du visiteur, avec le lien pour réserver. Vous relisez, puis vous envoyez. Il fait partie de la formule Cave.</p>
-          <p className="motto rv">Si vous le souhaitez, il répond seul aux demandes simples.</p>
+          <p className="motto rv">Par défaut, rien ne part sans vous. Si vous le décidez, il répond seul aux questions de disponibilité.</p>
         </div>
         <div className="mails" id="mails">
           <div className="nshell"><div className="ncore">

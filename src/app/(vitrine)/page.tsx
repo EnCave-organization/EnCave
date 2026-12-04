@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { urlDuSite } from "@/lib/url-site";
 import { ChargeurAnimations } from "./chargeur-animations";
 import { AppelFinal } from "./sections/appel-final";
 import { Assistant } from "./sections/assistant";
@@ -13,10 +14,25 @@ import { Pied } from "./sections/pied";
 import { Prix } from "./sections/prix";
 import { Vision } from "./sections/vision";
 
+const TITRE = "EnCave · Réservations de dégustations pour les caves du Valais";
+const DESCRIPTION =
+  "Dégustations, visites et événements : vos visiteurs réservent en ligne en français, en allemand et en anglais. Sans commission, fait à Fully, en Valais.";
+
+/** metadataBase est posé ici, pour la vitrine seulement : le reste de l'application garde ses réglages. */
 export const metadata: Metadata = {
-  title: "EnCave, les réservations de votre cave",
-  description:
-    "EnCave prend les réservations de votre cave, pour les dégustations, les visites et les événements, en français, en allemand et en anglais.",
+  metadataBase: urlDuSite(),
+  title: TITRE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "fr_CH",
+    siteName: "EnCave",
+    title: TITRE,
+    description: DESCRIPTION,
+    images: [{ url: "/vitrine/hero-1600.webp", width: 1600, height: 1198 }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 /** La landing (D-095) : une page statique, une section par composant. Le mouvement vient d'animations.tsx, chargé en dernier par le chargeur. */

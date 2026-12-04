@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icone } from "./sections/icones";
-import { LIEN_OUVRIR_CAVE } from "./liens";
+import { lienOuvrirCave } from "./liens";
 import Link from "next/link";
 import type { Formule } from "@/lib/offre-commerciale";
 
@@ -31,7 +31,8 @@ export type FormuleAffichee = Formule & { prixFondateur: number };
  * donc le HTML envoyé les contient, avec ou sans JavaScript.
  */
 export function InterrupteurPrix({ formules, placesRestantes }: { formules: FormuleAffichee[]; placesRestantes: number }) {
-  const [mode, setMode] = useState<Mode>("normal");
+  // Tant qu'il reste des places fondatrices, la page s'ouvre sur le prix fondateur (le HTML envoyé aussi).
+  const [mode, setMode] = useState<Mode>(placesRestantes > 0 ? "founder" : "normal");
   const fondateur = mode === "founder";
   return (
     <>
@@ -41,7 +42,7 @@ export function InterrupteurPrix({ formules, placesRestantes }: { formules: Form
           <button type="button" data-mode="normal" aria-pressed={!fondateur} onClick={() => setMode("normal")}>Prix normal</button>
           <button type="button" data-mode="founder" aria-pressed={fondateur} onClick={() => setMode("founder")}>Prix fondateur</button>
         </div>
-        <p className="places">Encore {placesRestantes} places fondatrices</p>
+        {placesRestantes > 0 && <p className="places">Encore {placesRestantes} {placesRestantes === 1 ? "place fondatrice" : "places fondatrices"}</p>}
       </div>
 
       <div className="plans" id="plans" data-mode={mode}>
@@ -52,10 +53,11 @@ export function InterrupteurPrix({ formules, placesRestantes }: { formules: Form
                 {f.recommandee && <span className="badge">Recommandé</span>}
                 {f.statut === "bientot" && <span className="badge soon">Bientôt</span>}
                 <div><h3 className="pn">{f.nom}</h3><p className="v-who">{f.pour}</p></div>
-                <div className="price">
+                {/* Le prix complet est dans l'étiquette ; les chiffres qui roulent sont décoratifs. */}
+                <div className="price" role="img" aria-label={fondateur ? `${f.prixFondateur} CHF par mois, prix fondateur à vie` : `${f.prix} CHF par mois`}>
                   <span className="v">
-                    <span className="nv" aria-hidden={fondateur}><Chiffres valeur={f.prix} /></span>
-                    <span className="fv" aria-hidden={!fondateur}><Chiffres valeur={f.prixFondateur} /></span>
+                    <span className="nv" aria-hidden="true"><Chiffres valeur={f.prix} /></span>
+                    <span className="fv" aria-hidden="true"><Chiffres valeur={f.prixFondateur} /></span>
                   </span>
                   <span className="u">CHF par mois</span>
                 </div>
@@ -66,7 +68,7 @@ export function InterrupteurPrix({ formules, placesRestantes }: { formules: Form
                   ))}
                 </ul>
                 {f.statut === "ouverte" ? (
-                  <Link className={`btn ${f.recommandee ? "pri " : ""}block`} href={LIEN_OUVRIR_CAVE}>
+                  <Link className={`btn ${f.recommandee ? "pri " : ""}block`} href={lienOuvrirCave()}>
                     Ouvrir ma cave<span className="bub"><Icone nom="arrow" /></span>
                   </Link>
                 ) : (

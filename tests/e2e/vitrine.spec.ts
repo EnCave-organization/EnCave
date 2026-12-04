@@ -16,7 +16,7 @@ const largeurPage = (page: Page) => page.evaluate(() => document.documentElement
 test("la page répond 200 et son titre de niveau 1 est visible", async ({ page }) => {
   const reponse = await page.goto("/");
   expect(reponse?.status()).toBe(200);
-  await expect(page).toHaveTitle("EnCave, les réservations de votre cave");
+  await expect(page).toHaveTitle("EnCave · Réservations de dégustations pour les caves du Valais");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Vos dégustations se remplissent pendant que vous êtes à la vigne.");
 });
@@ -42,9 +42,15 @@ test("aucune erreur dans la console, de l'arrivée au bas de la page", async ({ 
   expect(erreurs).toEqual([]);
 });
 
-test("« Ouvrir ma cave » mène à /connexion", async ({ page }) => {
+test("« Ouvrir ma cave » mène à /connexion, ou à un e-mail préparé si l'adresse de contact est donnée", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Ouvrir ma cave" }).first().click();
+  const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+  const lien = page.getByRole("link", { name: "Ouvrir ma cave" }).first();
+  if (contact) {
+    await expect(lien).toHaveAttribute("href", `mailto:${contact}?subject=Ouvrir%20ma%20cave%20sur%20EnCave`);
+    return;
+  }
+  await lien.click();
   await expect(page).toHaveURL(/\/connexion$/);
 });
 
@@ -58,32 +64,121 @@ test("la démo mène à la page de réservation de la cave fictive", async ({ pa
   await expect(page.locator("body")).not.toContainText("Page introuvable");
 });
 
-test("« Déjà client ? Se connecter » mène à /connexion", async ({ page }) => {
+test("« Déjà client ? Se connecter » mène à /connexion, depuis le hero comme depuis le pied de page", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Déjà client ? Se connecter" }).click();
+  await expect(page.getByRole("link", { name: "Déjà client ? Se connecter" })).toHaveCount(2);
+  await page.locator(".hero").getByRole("link", { name: "Déjà client ? Se connecter" }).click();
   await expect(page).toHaveURL(/\/connexion$/);
 });
 
-test("l'interrupteur passe de 90, 190, 390 à 45, 95, 195 et revient", async ({ page }) => {
+test("l'interrupteur part sur le prix fondateur, passe aux prix normaux et revient", async ({ page }) => {
   await page.goto("/");
   const fondateur = page.getByRole("button", { name: "Prix fondateur" });
   const normal = page.getByRole("button", { name: "Prix normal" });
   await fondateur.scrollIntoViewIfNeeded();
-  await expect(normal).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".plan .nv")).toHaveText(["90", "190", "390"]);
-
-  await fondateur.click();
   await expect(fondateur).toHaveAttribute("aria-pressed", "true");
-  await expect(normal).toHaveAttribute("aria-pressed", "false");
-  // Les chiffres roulent (moins d'une seconde) ; le prix fondateur finit visible, le normal masqué.
   await expect(page.locator(".plan .fv")).toHaveText(["45", "95", "195"]);
   await expect(page.locator(".plan .fv .dg").first()).toHaveCSS("opacity", "1");
   await expect(page.locator(".plan .nv .dg").first()).toHaveCSS("opacity", "0");
 
   await normal.click();
   await expect(normal).toHaveAttribute("aria-pressed", "true");
+  await expect(fondateur).toHaveAttribute("aria-pressed", "false");
+  // Les chiffres roulent (moins d'une seconde) ; le prix normal finit visible, le fondateur masqué.
+  await expect(page.locator(".plan .nv")).toHaveText(["90", "190", "390"]);
   await expect(page.locator(".plan .nv .dg").first()).toHaveCSS("opacity", "1");
   await expect(page.locator(".plan .fv .dg").first()).toHaveCSS("opacity", "0");
+
+  await fondateur.click();
+  await expect(page.locator(".plan .fv .dg").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".plan .nv .dg").first()).toHaveCSS("opacity", "0");
+});
+
+test("le prix se lit en entier : texte accessible complet, et innerText sans chiffres séparés", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#plans").scrollIntoViewIfNeeded();
+  const prix = page.locator(".plan .price").first();
+  await expect(prix).toHaveAttribute("aria-label", "45 CHF par mois, prix fondateur à vie");
+  await expect.poll(() => prix.evaluate((e) => (e as HTMLElement).innerText.replace(/\s+/g, " ").trim())).toBe("45 CHF par mois");
+  await page.getByRole("button", { name: "Prix normal" }).click();
+  await expect(prix).toHaveAttribute("aria-label", "90 CHF par mois");
+  await expect.poll(() => prix.evaluate((e) => (e as HTMLElement).innerText.replace(/\s+/g, " ").trim())).toBe("90 CHF par mois");
+});
+
+test("l'offre fondatrice se dit d'une seule façon, et l'essai est annoncé", async ({ page }) => {
+  await page.goto("/");
+  const phrase = "Gratuit pendant le pilote, puis moitié prix à vie. Encore 5 places fondatrices.";
+  await expect(page.locator(".hero .founders")).toHaveText(phrase);
+  await expect(page.locator(".found")).toContainText(phrase);
+  await expect(page.locator(".found")).toContainText("Ensuite, 30 jours d'essai, sans carte.");
+  await expect(page.locator(".final .note")).toContainText(phrase);
+});
+
+test("robots.txt et sitemap.xml existent", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  const texte = await robots.text();
+  for (const chemin of ["/cave/", "/api/", "/v/", "/connexion"]) expect(texte).toContain(`Disallow: ${chemin}`);
+  expect(texte).toContain("Allow: /");
+  expect(texte).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
+  const plan = await request.get("/sitemap.xml");
+  expect(plan.status()).toBe(200);
+  expect(await plan.text()).toMatch(/<loc>https?:\/\/[^<]+\/<\/loc>/);
+});
+
+test("les métadonnées de partage sont dans la page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "EnCave");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/vitrine\/hero-1600\.webp$/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
+});
+
+test("au téléphone, l'e-mail et la réponse de l'assistant sont écrits en entier dès l'arrivée", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => window.__vitrineAnimee === true);
+  await page.locator("#assistant").scrollIntoViewIfNeeded();
+  const etat = await page.evaluate(() => ({
+    mail: document.querySelector("#mail-de")!.textContent,
+    reponse: document.querySelector("#reply-de")!.textContent,
+    opaciteReponse: getComputedStyle(document.querySelector("#reply")!).opacity,
+    typant: document.querySelectorAll("#mails .ty .to").length,
+  }));
+  expect(etat.mail).toContain("Haben Sie noch Platz?");
+  expect(etat.reponse).toContain("Sie können direkt hier buchen:");
+  expect(etat.opaciteReponse).toBe("1");
+  expect(etat.typant).toBe(0);
+});
+
+test.describe("ordinateur", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("la réponse de l'assistant est prête en moins de 3 secondes, et ne disparaît jamais", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForFunction(() => window.__vitrineAnimee === true);
+    await page.locator("#mails").scrollIntoViewIfNeeded();
+    // Pendant toute la boucle, le bloc de la réponse garde son opacité pleine.
+    const opacites: string[] = [];
+    for (let i = 0; i < 14; i++) {
+      opacites.push(await page.evaluate(() => `${getComputedStyle(document.querySelector("#mails")!).opacity}/${getComputedStyle(document.querySelector("#reply")!).opacity}`));
+      await page.waitForTimeout(700);
+      if (i === 5) {
+        await expect(page.locator("#reply-de")).toContainText("Sie können direkt hier buchen:");
+        await expect(page.locator("#reply-de .tf")).toHaveText("");
+      }
+    }
+    expect([...new Set(opacites)]).toEqual(["1/1"]);
+  });
+
+  test("les écrans du téléphone des étapes n'ont jamais une traduction vide au repos", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForFunction(() => window.__vitrineAnimee === true);
+    await page.locator("#comment .step").nth(1).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(3500);
+    await expect(page.locator(".scr-b .ty").first()).toContainText("Weinprobe mit 3 Weinen, 25 Franken, 1 Stunde");
+    await expect(page.locator(".scr-b .ty").nth(1)).toContainText("Tasting of 3 wines, 25 francs, 1 hour");
+  });
 });
 
 test("la FAQ s'ouvre au toucher", async ({ page }) => {
@@ -153,9 +248,10 @@ test.describe("sans JavaScript", () => {
   test("la page reste lisible : titre, prix et questions", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator(".plan .nv")).toHaveText(["90", "190", "390"]);
-    await expect(page.locator(".plan .nv").first()).toBeVisible();
-    await expect(page.locator(".plan .fv").first()).toBeHidden();
+    await expect(page.locator(".plan .fv")).toHaveText(["45", "95", "195"]);
+    await expect(page.locator(".plan .fv").first()).toBeVisible();
+    await expect(page.locator(".plan .nv").first()).toBeHidden();
+    await expect(page.locator("#plans")).toHaveAttribute("data-mode", "founder");
     await expect(page.getByText("Y a-t-il une commission ?")).toBeVisible();
     const caches = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".rv, .hero .stg, [data-split]")].filter((e) => getComputedStyle(e).opacity !== "1" || getComputedStyle(e).visibility !== "visible").length);
     expect(caches).toBe(0);

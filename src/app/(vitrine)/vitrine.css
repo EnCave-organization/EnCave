@@ -291,7 +291,10 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .hero .v-acts .magz{flex:1 1 auto}
 .vitrine .hero .v-acts .btn{flex:1 1 auto}
 .vitrine .hero .tlink{color:var(--on-photo)}
-.vitrine .founders{margin-top:var(--s-6);max-width:44ch;padding-top:var(--s-4);border-top:var(--hair) solid var(--photo-ring);font-size:var(--fs-sm);line-height:1.5;color:var(--on-photo-2)}
+.vitrine .hero .assure{margin-top:var(--s-4);font-size:var(--fs-sm);color:var(--on-photo-2)}
+.vitrine .hero .dejaclient{margin-top:var(--s-3);font-size:var(--fs-xs);color:var(--on-photo-2)}
+.vitrine .hero .dejaclient a{display:inline-flex;align-items:center;min-height:var(--touch);text-decoration:underline;text-underline-offset:3px}
+.vitrine .founders{margin-top:var(--s-4);max-width:44ch;padding-top:var(--s-4);border-top:var(--hair) solid var(--photo-ring);font-size:var(--fs-sm);line-height:1.5;color:var(--on-photo-2)}
 .vitrine .cue{display:none;position:absolute;z-index:var(--z-content);left:50%;bottom:var(--s-4);margin-left:calc(var(--cue-w) / -2);width:var(--cue-w);height:var(--cue-h);border-radius:var(--r-pill);box-shadow:inset 0 0 0 var(--hair) var(--photo-ring)}
 .vitrine .cue::before{content:"";position:absolute;left:50%;top:var(--s-2);width:4px;height:8px;margin-left:-2px;border-radius:var(--r-pill);background:var(--on-photo);animation:cue var(--d-cue) var(--ease) infinite}
 @keyframes cue{0%{transform:translateY(0);opacity:0}25%{opacity:1}80%{transform:translateY(18px);opacity:0}100%{transform:translateY(18px);opacity:0}}
@@ -496,14 +499,15 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .plan .v-who{font-size:var(--fs-md);color:var(--ink2);margin-top:var(--s-2)}
 .vitrine .price{display:flex;align-items:baseline;gap:var(--s-2)}
 .vitrine .v{display:inline-grid;font:var(--w-display) var(--fs-price)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;overflow:clip;padding:.04em 0 .1em;margin:-.04em 0 -.1em}
-.vitrine .v>span{grid-area:1/1;display:inline-flex;justify-self:start}
+.vitrine .v>span{grid-area:1/1;display:block;white-space:nowrap;justify-self:start}
 .vitrine .v .fv{color:var(--vin-text)}
 .vitrine .dg{display:inline-block}
 .vitrine .price .u{font-size:var(--fs-sm);color:var(--ink2)}
 .vitrine .was{margin-top:calc(var(--s-3) * -1);min-height:20px;font-size:var(--fs-xs);color:var(--ink3)}
 /* états de départ de l'animation : seulement quand .js-anim est posée (script du layout), jamais sans script ni en mouvement réduit */
 .vitrine.js-anim [data-split]{visibility:hidden}
-.vitrine.js-anim .rv,.vitrine.js-anim .hero .stg,.vitrine.js-anim .plan .fv .dg,.vitrine.js-anim .plan .was{opacity:0}
+.vitrine.js-anim .rv,.vitrine.js-anim .hero .stg,.vitrine.js-anim .plan .was{opacity:0}
+.vitrine.js-anim .plans[data-mode="normal"] .fv .dg,.vitrine.js-anim .plans[data-mode="founder"] .nv .dg{opacity:0;visibility:hidden}
 /* sans animation : on montre un seul des deux prix */
 .vitrine:not(.js-anim) .plans[data-mode="normal"] .fv,.vitrine:not(.js-anim) .plans[data-mode="founder"] .nv{display:none}
 .vitrine:not(.js-anim) .plans[data-mode="normal"] .was{visibility:hidden}

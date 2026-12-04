@@ -1,4 +1,4 @@
-import { FORMULES, PLACES_FONDATRICES_TOTAL, placesFondatricesRestantes, prixFondateur } from "@/lib/offre-commerciale";
+import { FORMULES, phraseEssai, phraseOffreFondatrice, placesFondatricesRestantes, prixFondateur } from "@/lib/offre-commerciale";
 import { InterrupteurPrix } from "../interrupteur-prix";
 import { lienContact } from "../liens";
 import { Icone } from "./icones";
@@ -12,12 +12,12 @@ export function Prix() {
       <div className="wrap">
         <div>
           <h2 data-split>Un forfait par mois et par cave.</h2>
-          <p className="lead rv">L&apos;argent des réservations arrive sur le compte de votre cave, par Stripe. EnCave ne prend aucune commission.</p>
+          <p className="lead rv">L&apos;argent des réservations arrive sur le compte de votre cave, par Stripe, le service de paiement en ligne. EnCave ne prend aucune commission.</p>
         </div>
 
         <InterrupteurPrix formules={formules} placesRestantes={placesFondatricesRestantes()} />
 
-        <p className="found rv">Les {PLACES_FONDATRICES_TOTAL} premières caves ne paient rien pendant le pilote, puis la moitié du prix à vie, soit {moities[0]}, {moities[1]} ou {moities[2]} CHF par mois. Les suivantes ont 30 jours d&apos;essai, sans carte.</p>
+        <p className="found rv">{phraseOffreFondatrice()} Moitié prix, c&apos;est {moities[0]}, {moities[1]} ou {moities[2]} CHF par mois. {phraseEssai()}</p>
 
         {contact && (
           <div className="v-small rv">

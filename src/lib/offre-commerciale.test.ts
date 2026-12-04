@@ -3,6 +3,9 @@ import {
   FORMULES,
   PLACES_FONDATRICES_TOTAL,
   REDUCTION_FONDATEUR,
+  ESSAI_JOURS,
+  phraseEssai,
+  phraseOffreFondatrice,
   placesFondatricesRestantes,
   prixFondateur,
 } from "./offre-commerciale";
@@ -37,5 +40,20 @@ describe("offre commerciale (D-092, D-093)", () => {
     const restantes = placesFondatricesRestantes();
     expect(restantes).toBeGreaterThanOrEqual(0);
     expect(restantes).toBeLessThanOrEqual(PLACES_FONDATRICES_TOTAL);
+  });
+
+  it("écrit l'offre fondatrice d'une seule façon, avec le nombre de places restantes", () => {
+    expect(phraseOffreFondatrice(5)).toBe("Gratuit pendant le pilote, puis moitié prix à vie. Encore 5 places fondatrices.");
+    expect(phraseOffreFondatrice(1)).toBe("Gratuit pendant le pilote, puis moitié prix à vie. Encore 1 place fondatrice.");
+    expect(phraseOffreFondatrice()).toBe(phraseOffreFondatrice(placesFondatricesRestantes()));
+  });
+
+  it("ne promet plus rien quand il n'y a plus de place fondatrice", () => {
+    expect(phraseOffreFondatrice(0)).toBe("Les places fondatrices sont toutes prises.");
+  });
+
+  it("écrit l'essai : 30 jours, sans carte", () => {
+    expect(ESSAI_JOURS).toBe(30);
+    expect(phraseEssai()).toBe("Ensuite, 30 jours d'essai, sans carte.");
   });
 });

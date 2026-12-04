@@ -2,8 +2,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import Accueil from "./page";
-import { LIEN_DEMO, LIEN_OUVRIR_CAVE } from "./liens";
+import Accueil, { metadata } from "./page";
+import { LIEN_DEMO, lienOuvrirCave } from "./liens";
+import { OFFRE_DEMO, totalDemo } from "./sections/demo";
 
 const texte = (el: Element | null) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
 
@@ -32,16 +33,115 @@ describe("landing « / »", () => {
     expect(domaine.querySelector("a")).toBeNull();
   });
 
-  it("écrit « soit 45, 95 ou 195 CHF par mois » dans la phrase des places fondatrices", () => {
+  it("écrit sous les prix la phrase de l'offre fondatrice, les prix fondateurs et l'essai", () => {
     const { container } = render(<Accueil />);
-    expect(texte(container.querySelector(".found"))).toContain("soit 45, 95 ou 195 CHF par mois");
+    expect(texte(container.querySelector(".found"))).toBe(
+      "Gratuit pendant le pilote, puis moitié prix à vie. Encore 5 places fondatrices. Moitié prix, c'est 45, 95 ou 195 CHF par mois. Ensuite, 30 jours d'essai, sans carte.",
+    );
   });
 
-  it("mène chaque « Ouvrir ma cave » à l'adresse de la constante", () => {
+  it("dit l'offre fondatrice de la même façon dans le hero, sous les prix et sous l'appel final", () => {
+    const { container } = render(<Accueil />);
+    const phrase = "Gratuit pendant le pilote, puis moitié prix à vie. Encore 5 places fondatrices.";
+    expect(texte(container.querySelector(".hero .founders"))).toBe(phrase);
+    expect(texte(container.querySelector(".found"))).toContain(phrase);
+    expect(texte(container.querySelector(".final .note"))).toBe(`${phrase} Ensuite, 30 jours d'essai, sans carte.`);
+    expect(texte(container)).not.toMatch(/Il en reste/);
+  });
+
+  it("écrit sous les boutons du hero « Sans commission, sans engagement. » et le lien discret vers la connexion", () => {
+    const { container } = render(<Accueil />);
+    const hero = container.querySelector(".hero")!;
+    expect(texte(hero.querySelector(".assure"))).toBe("Sans commission, sans engagement.");
+    const lien = [...hero.querySelectorAll("a")].find((a) => texte(a) === "Déjà client ? Se connecter");
+    expect(lien?.getAttribute("href")).toBe("/connexion");
+    expect(hero.querySelector(".assure li, ul")).toBeNull();
+  });
+
+  it("commence le sous-titre par « EnCave prend les réservations de votre cave valaisanne »", () => {
+    const { container } = render(<Accueil />);
+    expect(texte(container.querySelector(".hero .sub"))).toMatch(/^EnCave prend les réservations de votre cave valaisanne, /);
+  });
+
+  it("emploie les mots simples : bouton de réservation, portails du tourisme, Tout ce qu'il y a dans Cave", () => {
+    const { container } = render(<Accueil />);
+    const t = texte(container);
+    expect(t).toContain("Bouton de réservation pour votre site, lien et QR code");
+    expect(t).not.toContain("Module, lien et QR code");
+    expect(t).toContain("Portails du tourisme (valais.ch…)");
+    expect(texte(container.querySelectorAll(".plan")[2].querySelector(".feat li"))).toBe("Tout ce qu'il y a dans Cave");
+    expect(t).toContain("par Stripe, le service de paiement en ligne");
+    expect(t).toContain("Par défaut, rien ne part sans vous. Si vous le décidez, il répond seul aux questions de disponibilité.");
+    expect(t).not.toContain("Si vous le souhaitez, il répond seul");
+  });
+
+  it("montre dans la démo la vraie offre de la cave fictive : titre, vins, durée, prix et total calculé", () => {
+    const { container } = render(<Accueil />);
+    expect(OFFRE_DEMO.personnes).toBe(6);
+    expect(totalDemo()).toBe(150);
+    const demo = container.querySelector(".stage .phone")!;
+    expect(texte(demo.querySelector(".oname"))).toBe("Dégustation des cépages autochtones");
+    expect(texte(demo.querySelector(".ometa"))).toBe("5 vins · 1 h · 25 CHF par personne");
+    expect(texte(demo.querySelector(".pcta"))).toContain("Réserver · 150 CHF");
+    const aria = demo.getAttribute("aria-label")!;
+    expect(aria).toContain("Dégustation des cépages autochtones");
+    expect(aria).toContain("5 vins");
+    expect(aria).toContain("25 francs par personne");
+    expect(aria).toContain("6 personnes");
+    expect(aria).toContain("150 francs");
+    expect(aria).not.toContain("210");
+    expect(texte(container)).not.toContain("210 CHF");
+    expect(texte(container)).not.toContain("6 vins");
+  });
+
+  it("garde dans la démo les chiffres de la vraie cave fictive du seed", () => {
+    const seed = readFileSync("src/db/seed.ts", "utf8");
+    const exemple = seed.slice(seed.indexOf('"Dégustation des cépages autochtones"') - 400, seed.indexOf('"Dégustation des cépages autochtones"') + 80);
+    expect(exemple).toContain(`dureeMinutes: ${OFFRE_DEMO.dureeMinutes}`);
+    expect(exemple).toContain(`prixCentimes: ${OFFRE_DEMO.prixParPersonne * 100}`);
+    expect(seed).toContain('"Cinq vins de nos cépages valaisans');
+  });
+
+  it("garde une FAQ sur les réservations prises au téléphone", () => {
+    const { container } = render(<Accueil />);
+    const q = [...container.querySelectorAll(".qa details")].find((d) => texte(d.querySelector("summary")).startsWith("Et les réservations prises au téléphone ?"));
+    expect(texte(q!.querySelector(".a"))).toBe("Vous les ajoutez vous-même en quelques secondes depuis votre téléphone. Elles rejoignent la même liste que celles faites en ligne.");
+  });
+
+  it("écrit les métadonnées : titre, description, partage et adresse canonique", () => {
+    expect(metadata.title).toBe("EnCave · Réservations de dégustations pour les caves du Valais");
+    expect(metadata.description).toBe(
+      "Dégustations, visites et événements : vos visiteurs réservent en ligne en français, en allemand et en anglais. Sans commission, fait à Fully, en Valais.",
+    );
+    expect(metadata.openGraph).toMatchObject({
+      type: "website",
+      locale: "fr_CH",
+      siteName: "EnCave",
+      title: metadata.title,
+      description: metadata.description,
+    });
+    const images = metadata.openGraph?.images as { url: string }[];
+    expect(images[0].url).toBe("/vitrine/hero-1600.webp");
+    expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
+    expect(metadata.alternates?.canonical).toBe("/");
+    expect(metadata.metadataBase).toBeInstanceOf(URL);
+  });
+
+  it("mène chaque « Ouvrir ma cave » à /connexion tant qu'aucune adresse de contact n'est donnée", () => {
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "");
     const { container } = render(<Accueil />);
     const liens = [...container.querySelectorAll("a")].filter((a) => texte(a).startsWith("Ouvrir ma cave"));
     expect(liens.length).toBeGreaterThanOrEqual(5);
-    for (const a of liens) expect(a.getAttribute("href")).toBe(LIEN_OUVRIR_CAVE);
+    for (const a of liens) expect(a.getAttribute("href")).toBe(lienOuvrirCave());
+    expect(lienOuvrirCave()).toBe("/connexion");
+  });
+
+  it("mène chaque « Ouvrir ma cave » à un e-mail préparé quand l'adresse de contact est donnée", () => {
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "contact@exemple.test");
+    const { container } = render(<Accueil />);
+    const liens = [...container.querySelectorAll("a")].filter((a) => texte(a).startsWith("Ouvrir ma cave"));
+    expect(liens.length).toBeGreaterThanOrEqual(5);
+    for (const a of liens) expect(a.getAttribute("href")).toBe("mailto:contact@exemple.test?subject=Ouvrir%20ma%20cave%20sur%20EnCave");
   });
 
   it("mène la démo à une adresse relative de la même application", () => {
@@ -69,7 +169,8 @@ describe("landing « / »", () => {
     const { container } = render(<Accueil />);
     const liens = [...container.querySelectorAll('a[href^="mailto:"]')];
     expect(liens.length).toBeGreaterThanOrEqual(1);
-    for (const a of liens) expect(a.getAttribute("href")).toBe("mailto:contact@exemple.test");
+    expect(liens.some((a) => a.getAttribute("href") === "mailto:contact@exemple.test")).toBe(true);
+    for (const a of liens) expect(a.getAttribute("href")).toMatch(/^mailto:contact@exemple\.test(\?subject=Ouvrir%20ma%20cave%20sur%20EnCave)?$/);
     expect(texte(container)).toContain("Parler à Sam");
   });
 
@@ -102,10 +203,10 @@ describe("landing « / »", () => {
     expect(barre.querySelectorAll("a.btn")).toHaveLength(1);
   });
 
-  it("garde cinq questions dans la FAQ, repliées au départ", () => {
+  it("garde six questions dans la FAQ, repliées au départ", () => {
     const { container } = render(<Accueil />);
     const questions = container.querySelectorAll(".qa details");
-    expect(questions).toHaveLength(5);
+    expect(questions).toHaveLength(6);
     for (const d of questions) expect(d.hasAttribute("open")).toBe(false);
   });
 
