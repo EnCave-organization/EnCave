@@ -555,3 +555,9 @@ maj: 2026-12-04
 **Pourquoi :** retours de Sam au parcours de test (4.12.2026) et spec UX (3.02, 3.03, 3.05) : rester sur la fiche après une action laisse dans le doute et oblige à revenir à la main. Écarté : l'historique du navigateur (`router.back()`), qui ne sait pas d'où l'on vient après un rechargement ; une animation de colonnes (View Transitions), gardée pour plus tard.
 **Décidé par :** agent (Sam : les retours)
 **Statut :** active
+
+## D-090 · 04.12.2026 · Page visiteur : progression en barre, cartes d'offre plus lisibles
+**Décision :** (1) Les quatre étapes du parcours visiteur deviennent une barre en quatre segments, avec au-dessus « Étape 2 sur 4 · Date » traduit (FR, DE, EN) ; les noms des étapes restent sous la barre sur ordinateur. (2) Chaque offre est une carte avec une vignette fixe (photo, ou un verre dessiné quand l'offre n'a pas de photo, pour garder la liste alignée), la durée et le nombre de personnes avec leurs icônes, le prix dans une pastille avec une flèche à la couleur de la cave. (3) L'adresse de la cave porte une icône de lieu et le nom passe en police de titre. (4) L'écran « Merci » montre une grande pastille à la couleur de la cave, qui s'ouvre en 0,45 s (rien si le visiteur réduit les animations).
+**Pourquoi :** retour de Sam 6.1 au parcours de test (« c'est la vitrine, il faut être beaucoup plus moderne ») et spec UX 3.22, téléphone d'abord. Écarté : des photos d'illustration génériques (rien de codé en dur : la vignette vient de l'offre, sinon un dessin neutre) et un carrousel d'offres (moins lisible au pouce qu'une liste).
+**Décidé par :** agent (Sam : le retour)
+**Statut :** active

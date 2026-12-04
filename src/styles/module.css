@@ -18,13 +18,6 @@
 .mod--in{border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:var(--space-6);background:var(--surface);max-width:720px;width:100%}
 .mod h3{font:700 19px/24px var(--font-ui);letter-spacing:-.01em}
 .mod h4{font:600 13px/18px var(--font-ui);color:var(--ink-2);margin-top:var(--space-2)}
-.mod-steps{display:flex;gap:var(--space-2);list-style:none;padding:0 0 var(--space-4);margin:0;border-bottom:1px solid var(--line);font:600 13px/18px var(--font-ui);color:var(--ink-3)}
-.mod-steps li{flex:1;display:flex;align-items:center;gap:var(--space-2);min-width:0;white-space:nowrap}
-.mod-steps li span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-control);font-size:12px;font-variant-numeric:tabular-nums}
-.mod-steps li span .ec-icon{width:14px;height:14px}
-.mod-steps .is-cur{color:var(--ink)}
-.mod-steps .is-cur span{background:var(--mod);border-color:var(--mod);color:var(--mod-ink)}
-.mod-steps .is-done span{background:var(--surface-muted);border-color:transparent;color:var(--ink)}
 .mod-body{display:grid;gap:var(--space-4);min-width:0}
 .mod-by{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink-3);font-size:12px;line-height:16px}
 .mod-by .ec-icon{width:12px;height:12px}
@@ -116,11 +109,6 @@ a.mod-time{text-decoration:none}
   .hp-top b{font-size:16px;line-height:20px}
   .mod{font-size:16px;line-height:23px}
   .mod h3,.mod-titre{font-size:20px;line-height:26px}
-  .mod-steps li span{width:28px;height:28px;font-size:13px}
-  .mod-steps{justify-content:space-between}
-  .mod-steps li{flex:none}
-  .mod-steps .mod-step-nom{display:none}
-  .mod-steps .is-cur .mod-step-nom{display:inline;font-size:14px}
   .mod-dow{font-size:12px}
   .mod-day{width:44px;font-size:16px}
   .mod-ic{width:var(--touch-min);height:var(--touch-min)}
@@ -132,10 +120,6 @@ a.mod-time{text-decoration:none}
   .mod-foot .mod-btn{flex:1;padding:0 var(--space-4)}
   .mod-foot .mod-btn--quiet{flex:0 1 auto}
   .mod-done .mod-foot{flex-direction:column;align-self:stretch}
-  .mod-offer{flex-wrap:wrap}
-  .mod-offer .mod-photo{width:52px;height:52px}
-  .mod-offer .mo-p{width:100%;margin-top:-4px}
-  .mod-offer .mod-photo + .mo-t + .mo-p{padding-left:64px}
   .mod-when{grid-template-columns:minmax(0,1fr)}
 }
 
@@ -175,4 +159,52 @@ a.mod-time{text-decoration:none}
 @media (max-width:599px){
   .mod-cal-g{gap:0}
   .mod-day{width:100%;max-width:48px;min-height:44px}
+}
+
+/* Refonte de la page visiteur (D-090, retour de Sam 6.1) : progression en barre, cartes d'offre
+   en double bordure, vignette dessinée sans photo, prix en pastille, confirmation qui s'ouvre. */
+.hp-top b{font:700 20px/26px var(--font-display, var(--font-ui));letter-spacing:-.01em;font-stretch:112%}
+.hp-adresse{display:inline-flex;align-items:center;gap:4px}
+.hp-adresse .ec-icon{flex:none;width:14px;height:14px;color:var(--mod)}
+.mod--in{box-shadow:0 1px 0 rgb(0 0 0 / .02),0 12px 32px -18px rgb(40 20 10 / .18)}
+.mod-progres{display:grid;gap:var(--space-2);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.mod-progres-l{margin:0;font:400 13px/18px var(--font-ui);color:var(--ink-2)}
+.mod-progres-l b{color:var(--ink);font-weight:600}
+.mod-progres .mod-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0;border:0}
+.mod-progres .mod-steps li{display:grid;gap:6px;white-space:nowrap;overflow:hidden;font:600 12px/16px var(--font-ui);color:var(--ink-3)}
+.mod-progres .mod-steps li::before{content:"";height:4px;border-radius:2px;background:var(--line);transition:background-color .3s}
+.mod-progres .mod-steps .is-done::before,.mod-progres .mod-steps .is-cur::before{background:var(--mod)}
+.mod-progres .mod-steps .is-done{color:var(--ink-2)}
+.mod-progres .mod-steps .is-cur{color:var(--ink)}
+.mod-seg-nom{display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.mod-offers{gap:var(--space-3)}
+.mod-offer{padding:6px;gap:var(--space-4);border:1px solid var(--line);border-radius:calc(var(--radius-md) + 6px);background:var(--surface);transition:border-color .15s,transform .15s,box-shadow .15s}
+.mod-offer:hover{background:var(--surface);border-color:var(--mod);box-shadow:0 8px 20px -14px rgb(40 20 10 / .3)}
+.mod-offer:active{transform:scale(.99)}
+.mod-offer .mod-photo{width:88px;height:88px;flex:none;border-radius:var(--radius-md)}
+.mo-t .mod-tag{margin:2px 0}
+.mod-photo--vide{display:grid;place-items:center;color:var(--mod);background:color-mix(in srgb,var(--mod) 9%,var(--surface))}
+.mod-photo--vide .ec-icon{width:24px;height:24px}
+.mod-recap .mod-photo--vide .ec-icon{width:18px;height:18px}
+.mo-t{padding:var(--space-2) 0;gap:4px}
+.mo-t b{font:600 16px/22px var(--font-ui);letter-spacing:-.005em}
+.mo-t .mo-f{display:flex;flex-wrap:wrap;gap:4px var(--space-3);-webkit-line-clamp:none}
+.mo-f>span{display:inline-flex;align-items:center;gap:4px}
+.mo-f .ec-icon{width:14px;height:14px}
+.mo-p{align-self:center;display:inline-flex;align-items:center;gap:var(--space-2);margin-right:var(--space-2);padding:4px 4px 4px 12px;border-radius:var(--radius-pill);background:var(--surface);border:1px solid var(--line);font-size:14px}
+.mo-fleche{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mod);color:var(--mod-ink);transition:transform .2s}
+.mo-fleche .ec-icon{width:16px;height:16px}
+.mod-offer:hover .mo-fleche{transform:translateX(2px)}
+.mod-ok{width:72px;height:72px;background:var(--mod);color:var(--mod-ink);box-shadow:0 0 0 8px color-mix(in srgb,var(--mod) 12%,transparent);animation:mod-ok .45s cubic-bezier(.2,.9,.3,1.3) both}
+.mod-ok .ec-icon{width:32px;height:32px}
+@keyframes mod-ok{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mod-ok,.mod-offer,.mo-fleche{animation:none;transition:none}}
+@media (max-width:599px){
+  .hp-top b{font-size:18px;line-height:24px}
+  .mod-seg-nom{display:none}
+  .mod-offer .mo-t{padding-right:var(--space-2)}
+  .mod-offer{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"ph t" "ph p";padding:var(--space-2)}
+  .mod-offer .mod-photo{grid-area:ph;align-self:start;width:64px;height:64px}
+  .mod-offer .mo-t{grid-area:t;padding-bottom:0}
+  .mod-offer .mo-p{grid-area:p;justify-self:start;margin:0 0 var(--space-2);padding:4px 4px 4px 10px}
 }

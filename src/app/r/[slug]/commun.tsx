@@ -2,7 +2,7 @@
  * E5 — L'habillage du module de réservation : en-tête de la cave (page hébergée), étapes, couleur de la cave.
  * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`, `.mod`, `.hpage`).
  */
-import { Check, Lock } from "lucide-react";
+import { Lock, MapPin, Wine } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Lien } from "@/composants/attente";
 import type { Cave } from "@/db/offres";
@@ -57,8 +57,15 @@ export function prixOffre(o: Pick<OffreModule, "modePrix" | "prixCentimes">, T: 
 
 export function Vignette({ photo }: { photo: string | null }) {
   // Une photo de l'offre, à taille fixe (règle de performance : images légères, taille fixe à l'affichage).
-  // eslint-disable-next-line @next/next/no-img-element
-  return photo ? <img className="ec-thumb mod-photo" src={photo} alt="" width={64} height={64} loading="lazy" /> : null;
+  // Sans photo, une vignette dessinée garde la même place : la liste reste alignée.
+  return photo ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className="ec-thumb mod-photo" src={photo} alt="" width={64} height={64} loading="lazy" />
+  ) : (
+    <span className="mod-photo mod-photo--vide" aria-hidden="true">
+      <Icone icone={Wine} taille={24} />
+    </span>
+  );
 }
 
 export function Coquille({
@@ -95,14 +102,18 @@ export function Coquille({
     <div className={`mod${cadre ? "" : " mod--in"}`} lang={langue}>
       {cadre && choixLangue && <div className="mod-haut">{choixLangue}</div>}
       {etape !== null && (
-        <ol className="mod-steps">
-          {T.etapes.map((s, i) => (
-            <li key={s} className={i === etape ? "is-cur" : i < etape ? "is-done" : ""} aria-current={i === etape ? "step" : undefined}>
-              <span>{i < etape ? <Icone icone={Check} taille={14} /> : i + 1}</span>
-              <b className="mod-step-nom">{s}</b>
-            </li>
-          ))}
-        </ol>
+        <div className="mod-progres">
+          <p className="mod-progres-l">
+            <b>{T.etapeSur(etape + 1, T.etapes.length)}</b> · {T.etapes[etape]}
+          </p>
+          <ol className="mod-steps">
+            {T.etapes.map((s, i) => (
+              <li key={s} className={i === etape ? "is-cur" : i < etape ? "is-done" : ""} aria-current={i === etape ? "step" : undefined} aria-label={s}>
+                <i className="mod-seg-nom">{s}</i>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
       <div className="mod-body">{children}</div>
       <div className="mod-by">
@@ -125,7 +136,12 @@ export function Coquille({
           )}
           <div>
             <b>{cave.nom}</b>
-            <span>{cave.adresse}</span>
+            {cave.adresse && (
+              <span className="hp-adresse">
+                <Icone icone={MapPin} taille={14} />
+                {cave.adresse}
+              </span>
+            )}
           </div>
           {choixLangue}
         </header>
