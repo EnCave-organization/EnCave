@@ -61,7 +61,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [x] **Projet Vercel `encave` créé** le 2.12.2026, relié au repo : https://encave-ashen.vercel.app. Connecteur Vercel de Claude reconnecté par Sam : il voit le projet.
 - [x] **Repo transféré** dans l'organisation `EnCave-organization` le 2.12.2026 (D-047) : app Claude installée, Vercel relié.
 - [x] **Relecture Claude sur GitHub réveillée** (D-039) : secret `CLAUDE_CODE_OAUTH_TOKEN` ajouté par Sam le 2.12.2026.
-- [ ] **Brevo : vérifier une adresse d'envoi** (D-082). La clé est dans Vercel et le mode test est posé : tout e-mail de l'app partira vers ton adresse seulement. Il manque une adresse d'envoi vérifiée chez Brevo (idéalement `reservations@encave.ch`, après avoir authentifié le domaine `encave.ch`). Dis-moi laquelle, je la branche. Le passage aux vrais visiteurs reste ta décision.
+- [ ] **Brevo : authentifier le domaine `encave.ch`** (D-082). Les e-mails de test partent depuis le 4.12.2026, tous vers ton adresse, avec ton adresse comme expéditeur provisoire (risque de finir en indésirables). Pour un expéditeur propre : authentifie `encave.ch` chez Brevo, ajoute `reservations@encave.ch`, et dis-le-moi. Le passage aux vrais visiteurs reste ta décision.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant de choisir la cave pilote, puis écrire « j'ai fini le test » dans le fil.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
