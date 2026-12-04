@@ -50,7 +50,7 @@ describe("E4 — garde-fou des envois (D-064)", () => {
   it("mode test sans adresse de test : retombe en essai", () => {
     expect(configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.ch" }).mode).toBe("essai");
   });
-  it("mode test : tout part, mais vers la première adresse de test, sans « répondre à » (D-081)", () => {
+  it("mode test : tout part, mais vers la première adresse de test, sans « répondre à » (D-082)", () => {
     const c = configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "reservations@encave.ch", EMAILS_ADRESSES_TEST: "Sam@Test.ch, autre@test.ch" });
     expect(c.mode).toBe("test");
     expect(decisionEnvoi(c, "katrin@example.ch")).toBe("envoyer");

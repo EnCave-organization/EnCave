@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, offres, offreTextes, journal } from "./schema";
+import { caves, membres, offres, offreTextes, journal, reservations, visiteurs } from "./schema";
 import {
   ajouterPhoto,
   archiverOffre,
@@ -21,7 +21,7 @@ import {
   trouverCave,
   type Cave,
 } from "./offres";
-import { semer } from "./seed";
+import { remettreDemoAZero, RemiseRefusee, semer } from "./seed";
 import { schemaSaisieOffre, type SaisieOffre } from "@/domaine/offres/saisie";
 import { DicteeImpossible, type ExtraitDictee, type Remplisseur, type Transcripteur } from "@/domaine/offres/dictee";
 import { PhotoRefusee, REGLES_PHOTOS, type Stockage } from "@/domaine/offres/photos";
@@ -431,5 +431,39 @@ describe("Seed de démonstration", () => {
     expect(liste.length).toBe(7);
     expect(liste.filter((o) => o.archiveeLe)).toHaveLength(1);
     expect(liste.filter((o) => o.statut === "brouillon")).toHaveLength(1);
+  });
+
+  it("D-081 : remettre la démo à zéro efface les essais et rend l'état de départ", async () => {
+    const id = await semer(b);
+    const avant = await avecCave(id, (tx) => tx.select({ id: reservations.id }).from(reservations), b);
+    // Des traces d'essais : une offre, un visiteur, une personne ajoutée, une couleur changée.
+    await creerOffre((await trouverCave("trois-murets", b))!, saisie({ titre: "TEST offre" }), b);
+    await avecCave(id, async (tx) => {
+      await tx.insert(visiteurs).values({ caveId: id, nom: "TEST visiteur", email: "test@example.com", langue: "fr" });
+      await tx.insert(membres).values({ caveId: id, email: "saison@example.com", nom: "Saison", role: "accueil" });
+      await tx.update(caves).set({ couleur: "#123456", lienAvisGoogle: "https://g.page/x" }).where(eq(caves.id, id));
+    }, b);
+
+    await remettreDemoAZero(id, b);
+
+    const liste = await listerOffres(id, b);
+    expect(liste.flatMap((o) => o.textes.map((t) => t.titre))).not.toContain("TEST offre");
+    expect(liste.length).toBe(7);
+    const lu = await avecCave(id, async (tx) => ({
+      visiteurs: await tx.select({ nom: visiteurs.nom }).from(visiteurs),
+      membres: await tx.select({ email: membres.email }).from(membres),
+      reservations: await tx.select({ id: reservations.id }).from(reservations),
+      cave: (await tx.select().from(caves).where(eq(caves.id, id)))[0],
+    }), b);
+    expect(lu.visiteurs.map((v) => v.nom)).not.toContain("TEST visiteur");
+    expect(lu.membres.map((m) => m.email).sort()).toEqual(["claire@trois-murets.example", "lea@trois-murets.example", "pierre@trois-murets.example"]);
+    expect(lu.reservations.length).toBe(avant.length);
+    expect(lu.cave).toMatchObject({ couleur: "#8a1c2c", lienAvisGoogle: "", demonstration: true, slug: "trois-murets" });
+  });
+
+  it("D-081 : une vraie cave ne se remet jamais à zéro", async () => {
+    await creerOffre(caveA, saisie({ titre: "Offre de la vraie cave" }), b);
+    await expect(remettreDemoAZero(caveA.id, b)).rejects.toBeInstanceOf(RemiseRefusee);
+    expect((await listerOffres(caveA.id, b)).flatMap((o) => o.textes.map((t) => t.titre))).toContain("Offre de la vraie cave");
   });
 });

@@ -31,6 +31,19 @@ test.describe("connexion des caves (D-075)", () => {
     await expect(page.getByText(/ton code est/)).toHaveCount(0);
   });
 
+  test("D-081 : seul le propriétaire de la démo voit « Remettre la démo à zéro »", async ({ page }) => {
+    await seConnecter(page, "pierre@trois-murets.example");
+    await page.goto("/cave/trois-murets/compte");
+    await expect(page.getByRole("heading", { name: "Mon compte" })).toBeVisible();
+    await expect(page.getByText("Remettre la démo à zéro")).toHaveCount(0);
+    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    await seConnecter(page, "claire@trois-murets.example");
+    await page.goto("/cave/trois-murets/compte");
+    await page.getByText("Remettre la démo à zéro").click();
+    // Deux gestes : ouvrir, puis confirmer. Le parcours ne confirme pas (les autres parcours partagent la base).
+    await expect(page.getByRole("button", { name: "Oui, remettre à zéro" })).toBeVisible();
+  });
+
   test("l'accueil voit l'agenda et les réservations, sans offres ni réglages ni bouton de saisie", async ({ page }) => {
     await seConnecter(page, "lea@trois-murets.example");
     await expect(page).toHaveURL(/\/cave\/trois-murets\/aujourdhui/);

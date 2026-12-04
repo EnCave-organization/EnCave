@@ -48,7 +48,7 @@ export function decisionEnvoi(c: ConfigEnvoi, destinataire: string | null): "env
 type EmailSortant = { a: { nom: string; email: string }; repondreA?: { nom: string; email: string } | null; sujet: string };
 
 /**
- * Mode test (D-081) : un e-mail vers une adresse de test part tel quel ; tout autre part vers la première adresse
+ * Mode test (D-082) : un e-mail vers une adresse de test part tel quel ; tout autre part vers la première adresse
  * de test, jamais vers un visiteur ou une cave, et son sujet dit à qui il était destiné. Pas de « répondre à » :
  * une réponse de Sam ne peut pas atteindre une vraie cave. Dans les autres modes, l'e-mail est rendu tel quel.
  */

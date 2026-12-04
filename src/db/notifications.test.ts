@@ -119,7 +119,7 @@ describe("E4.1 — confirmation et garde-fou des envois (D-064)", () => {
     expect(apercu.texte).not.toContain("Dégustation");
   });
 
-  it("mode test : l'adresse de test reçoit le message, au nom de la cave, avec le fichier d'agenda ; une autre adresse y est redirigée (D-081)", async () => {
+  it("mode test : l'adresse de test reçoit le message, au nom de la cave, avec le fichier d'agenda ; une autre adresse y est redirigée (D-082)", async () => {
     const cave = await nouvelleCave("test");
     const o = await degustation(cave);
     const a = await creerReservation(cave, saisie(o), MAINTENANT, b);

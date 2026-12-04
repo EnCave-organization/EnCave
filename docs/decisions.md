@@ -495,7 +495,16 @@ maj: 2026-12-03
 **Décidé par :** agent
 **Statut :** active
 
-## D-081 · 04.12.2026 · Brevo branché ; le mode test redirige tout vers l'adresse de Sam
+## D-081 · 04.12.2026 · « Remettre la démo à zéro » pour la cave de démonstration
+**Décision :** la cave fictive `trois-murets` a un bouton « Remettre la démo à zéro » dans Mon compte, pour son propriétaire (Claire) seulement, en deux gestes (ouvrir, puis « Oui, remettre à zéro »). Il efface offres, calendrier, visiteurs, réservations, messages, paiements, demandes, modèles réécrits, personnes ajoutées à l'équipe, et remet les réglages de la cave (couleur, logo, avis Google, assistant…) à ceux du semis. Le journal reste : personne ne l'efface (migration 0001). `remettreDemoAZero` refuse toute cave qui n'est pas la démo (test). Les deux visites « du jour » du semis tombent sur la date de la remise, sans doubler une visite déjà prévue.
+
+**Pourquoi :** Sam veut tester toute l'application avant de choisir une cave pilote. Les campagnes des agents ont laissé une cinquantaine de traces « TEST » (visiteurs, réservations en paiement, remboursements, offres archivées). Sans accès direct à la base depuis les threads, un bouton est le plus simple, et il resservira avant chaque démonstration.
+
+**Alternatives écartées :** effacer à la main en SQL (aucun accès à la base de production depuis un thread, et pas rejouable) ; une variable Vercel qui remet à zéro au déploiement (un réglage à poser et à retirer, facile à oublier).
+
+**Décidé par :** agent
+
+## D-082 · 04.12.2026 · Brevo branché ; le mode test redirige tout vers l'adresse de Sam
 **Décision :** (1) La clé Brevo de Sam (droits : e-mails transactionnels seulement) est rangée dans Vercel, `BREVO_API_KEY`, type « sensitive », production et preview. Elle n'est écrite nulle part dans le repo. Vérifiée par un appel en lecture (statistiques d'envoi, réponse 200), sans envoi. (2) **Le mode test redirige** au lieu de retenir : un e-mail vers une adresse de `EMAILS_ADRESSES_TEST` part tel quel ; tout autre (visiteur, cave, code de connexion) part vers la première adresse de test, avec un sujet « [Test · pour adresse prévue] … », et sans « répondre à », pour qu'une réponse de Sam n'atteigne jamais une vraie cave. Le mode test demande au moins une adresse de test, sinon l'app reste en essai. Une seule fonction (`redirigerEnTest`) est appliquée aux trois endroits qui envoient : messages E4, réponses de l'assistant, codes de connexion. (3) Vercel : `EMAILS_MODE=test` et `EMAILS_ADRESSES_TEST` (l'adresse de Sam) posés. Tant que `EMAILS_EXPEDITEUR` manque, l'app reste en mode essai : rien ne part.
 **Pourquoi :** Sam l'a demandé le 4.12.2026 (« tous les e-mails test peuvent être envoyés à » son adresse). Avec l'ancien mode test, Sam ne recevait que les messages adressés à lui : ni les alertes de la cave, ni les codes de connexion des comptes de démonstration. La redirection lui montre tout, sans risque pour un vrai destinataire. Écartés : une quatrième valeur de `EMAILS_MODE` (une variable de plus pour le même usage) ; garder le blocage (Sam devrait réserver sous sa propre adresse pour chaque essai).
 **Décidé par :** agent, sur demande de Sam (passage en `reel` : Sam)
