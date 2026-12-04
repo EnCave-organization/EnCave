@@ -23,7 +23,6 @@ export const LIBELLES_TYPE: Record<TypeOffre, string> = {
   forfait: "Forfait",
 };
 
-/** E1.3 — Comment se calcule le prix. */
 /** Une phrase par type, sur les cartes de choix de la nouvelle offre (refonte, D-088). */
 export const AIDES_TYPE: Record<TypeOffre, string> = {
   degustation: "Des vins à goûter, à heures fixes.",
@@ -33,6 +32,7 @@ export const AIDES_TYPE: Record<TypeOffre, string> = {
   forfait: "Plusieurs choses ensemble, à un prix par groupe.",
 };
 
+/** E1.3 — Comment se calcule le prix. */
 export const MODES_PRIX = ["par_personne", "forfait_groupe", "gratuit", "sur_devis"] as const;
 export type ModePrix = (typeof MODES_PRIX)[number];
 

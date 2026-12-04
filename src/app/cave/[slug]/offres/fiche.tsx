@@ -600,7 +600,20 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
     ];
 
     return (
-      <form ref={formulaire} className="offer-form offre-etapes" onSubmit={soumettre} noValidate>
+      <form
+        ref={formulaire}
+        className="offer-form offre-etapes"
+        onSubmit={soumettre}
+        noValidate
+        onKeyDown={(ev) => {
+          // Entrée dans un champ passe à l'étape suivante, au lieu d'envoyer par le premier bouton du formulaire.
+          const cible = ev.target as HTMLElement;
+          if (!ev.defaultPrevented && ev.key === "Enter" && cible instanceof HTMLInputElement && !["button", "submit", "checkbox", "radio"].includes(cible.type)) {
+            ev.preventDefault();
+            if (etape < ETAPES.length - 1) continuer();
+          }
+        }}
+      >
         <ol className="etapes" aria-label="Étapes de la nouvelle offre">
           {ETAPES.map(([id, nom], i) => {
             const enErreur = Object.keys(e).some((cle) => etapeDuChamp(cle) === i);
@@ -623,7 +636,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
             );
           })}
         </ol>
-        <p className="etapes-tel" aria-hidden="true">
+        <p className="etapes-tel" aria-live="polite">
           Étape {etape + 1} sur {ETAPES.length} · {ETAPES[etape][1]}
           <span className="etapes-barre">
             {ETAPES.map(([id], i) => (
