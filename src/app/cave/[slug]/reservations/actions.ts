@@ -77,7 +77,8 @@ async function faireEtRevenir(slug: string, id: string, retour: string, ecrire: 
   try {
     await ecrire();
   } catch (e) {
-    if (e instanceof SaisieReservationRefusee) redirect(avec(fiche(slug, id), { erreur: `r-${cleDe(e.message)}` }));
+    // La fiche garde l'écran de départ, pour que « ← » y mène encore.
+    if (e instanceof SaisieReservationRefusee) redirect(avec(fiche(slug, id), { erreur: `r-${cleDe(e.message)}`, de: retour }));
     throw e;
   }
   revalidatePath(`/cave/${slug}`, "layout");
