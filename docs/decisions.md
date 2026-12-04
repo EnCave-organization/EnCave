@@ -63,7 +63,7 @@ maj: 2026-12-04
 ## D-012 · 30.11.2026 · Les agents tranchent
 **Décision :** les agents décident de tout (technique, architecture, code, organisation) sans poser de question à Sam, et notent chaque décision importante ici avec « Décidé par : agent ». Sam tranche seulement : la vision et les garde-fous, toute dépense de plus de 10 $ (par tâche cumulée ou abonnement récurrent), et toute action externe en son nom (message à une cave, publication, signature).
 **Pourquoi :** Sam veut garder la vision et apprendre en relisant et en challengeant, pas être interrompu par des questions techniques. La règle des actions externes est ajoutée par prudence : elles engagent sa réputation et ne se rattrapent pas.
-**Décidé par :** Sam
+**Décidé par :** Sam (rabais à vie) ; agent (gratuité pendant le pilote, proposée à Sam et à confirmer)
 **Statut :** active
 
 ## D-013 · 30.11.2026 · Nouveau dossier encave-hq, la V3 archivée
@@ -81,7 +81,7 @@ maj: 2026-12-04
 ## D-015 · 30.11.2026 · Tout dans GitHub et le cloud, piloté depuis le téléphone
 **Décision :** le repo `Samoulou/EnCave` (créé par Sam) est la seule source de vérité. Sam travaille depuis son téléphone (ou l'app desktop) avec Claude Code web, dans le Claude Project « EnCave » : aucun environnement local, aucune installation sur le PC. Chaque tâche = un thread cloud = une branche = une PR, que Sam relit dans GitHub ou dans Claude. Les outils externes (Treg, Linear) passent par les connecteurs du compte Claude. Obsidian devient optionnel : lecture sur PC via un clone, plus tard. Les anciens repos V3 (`Samoulou/encave-app`, `Samoulou/encave-assistant`, `Documents\encave\EnCave`) restent des archives.
 **Pourquoi :** Sam a accès à la bêta des Claude Projects et veut piloter depuis son téléphone. Le repo `Samoulou/EnCave` existait déjà, créé par Sam pour ce nouveau départ. Les permissions locales ne s'appliquent pas aux threads cloud, qui sont déjà isolés ; le fichier `.claude/settings.json` est gardé pour d'éventuelles sessions locales.
-**Décidé par :** Sam
+**Décidé par :** Sam (rabais à vie) ; agent (gratuité pendant le pilote, proposée à Sam et à confirmer)
 **Statut :** active
 
 ## D-016 · 30.11.2026 · Connecteurs : GitHub natif, Linear en connecteur, pas de MCP Obsidian
@@ -207,7 +207,7 @@ maj: 2026-12-04
 ## D-036 · 02.12.2026 · La référence produit remplace les positionnements précédents ; maquettes de la livraison 1 validées
 **Décision :** (1) [[produit/reference-encave]] (`docs/produit/reference-encave.md`) est la seule référence du produit : EnCave est le gestionnaire de réservations des caves valaisannes (dégustations, visites, événements, forfaits). Elle remplace la place de marché (V3), le « bureau virtuel » des fiches et newsletters (D-028) et le « Vitisoft suisse » comme point de départ. (2) Les maquettes de la livraison 1 (E1 à E4) sont validées : 15 écrans dans `docs/maquettes/livraison-1.html`, publiés sur https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi, avec une table qui relie chacune des 32 fonctionnalités à ses écrans. Cave fictive (Trois Murets, Fully), aucune vraie cave. (3) Prochaine étape d'après la méthode de la référence : traduire les critères d'acceptation de E1 à E4 en tests, puis développer.
 **Pourquoi :** Sam a écrit la référence le 2.12.2026 à partir du scan de 224 sites de caves (5 % ont un outil de réservation, 63 % proposent des dégustations) et du retour de Julien (Maison Gilliard). Sam a validé les maquettes et mergé la PR #19 le même soir. Écarté : garder plusieurs positionnements en parallèle (Sam s'y perdait).
-**Décidé par :** Sam
+**Décidé par :** Sam (rabais à vie) ; agent (gratuité pendant le pilote, proposée à Sam et à confirmer)
 **Statut :** active
 
 ## D-037 · 02.12.2026 · Garde-fou 5 précisé ; enfants acceptés aux dégustations
@@ -344,7 +344,7 @@ maj: 2026-12-04
 ## D-059 · 03.12.2026 · Claude Haiku 5.5 remplace Sonnet 5.5 pour traduire et remplir une offre dictée
 **Décision :** (1) Le modèle par défaut de la traduction des offres (E1.7) et du remplissage d'une offre dictée (E1.8) devient `anthropic/claude-haiku-5.5`, au lieu de `anthropic/claude-sonnet-5.5`. (2) La transcription reste sur Mistral Voxtral Mini Transcribe 3 (`mistralai/voxtral-mini-transcribe-3-0`). (3) Les variables `OPENROUTER_MODELE_TRADUCTION`, `OPENROUTER_MODELE_DICTEE` et `OPENROUTER_MODELE_TRANSCRIPTION` remplacent toujours le modèle sans toucher au code ; aucune n'est définie dans Vercel au 3.12.2026. (4) La doc suit le code : l'appel à OpenRouter se fait directement avec `fetch` (`src/connecteurs/openrouter/client.ts`), pas via le SDK IA de Vercel.
 **Pourquoi :** Sam (3.12.2026), après revue des modèles : « on passe à haiku 5.5 pour remplacer sonnet 5.5 et pour voxtral on garde ce qui est en place ». Prix relevés sur OpenRouter le 3.12.2026 : Haiku 5.5 coûte 0,10 $ par million de tokens lus et 0,50 $ écrits, Sonnet 5.5 2 $ et 10 $, soit environ 20 fois moins ; une traduction passe d'environ 0,007 $ à moins de 0,001 $. Haiku 5.5 a les mêmes fournisseurs sans conservation des données (Google Vertex, Amazon Bedrock), donc `zdr: true` reste satisfait. À surveiller : la qualité de l'allemand de Suisse sur de vraies offres ; si elle déçoit, on repasse à Sonnet par la variable, sans code. Écarté : garder Sonnet (le coût est faible dans l'absolu, mais Sam préfère le modèle rapide et économique).
-**Décidé par :** Sam
+**Décidé par :** Sam (rabais à vie) ; agent (gratuité pendant le pilote, proposée à Sam et à confirmer)
 **Statut :** active
 
 ## D-060 · 03.12.2026 · E2 Calendrier : créneaux calculés à la volée, en heure suisse
@@ -433,7 +433,7 @@ maj: 2026-12-04
 ## D-074 · 03.12.2026 · Âge minimum du module : 18 ans, réglage de la cave
 **Décision :** la mention d'âge du module dit « 18 ans et plus ». L'âge est une colonne de la cave (`caves.age_minimum`, 18 par défaut, migration 0009), contrôlée en base entre 16 et 99 : il ne descend jamais sous l'âge légal du vin en Suisse (16 ans, LDAl art. 14 al. 1). Remplace le point 5 de D-072.
 **Pourquoi :** choix de Sam (« On met 18 ans »), conforme à la référence (section 12 : « les offres s'adressent aux adultes »). Une colonne plutôt qu'une constante : aucune valeur codée en dur, et une cave pourra l'ajuster plus tard sans code. Écartés : garder 16 ans (D-072) ; un âge par offre (aucune cave ne l'a demandé).
-**Décidé par :** Sam
+**Décidé par :** Sam (rabais à vie) ; agent (gratuité pendant le pilote, proposée à Sam et à confirmer)
 **Statut :** active
 
 ## D-075 · 03.12.2026 · Connexion des caves : code par e-mail fait maison, rôles de la référence, sans Better Auth
@@ -570,6 +570,12 @@ maj: 2026-12-04
 
 ## D-092 · 04.12.2026 · Prix et formules d'EnCave : forfait par cave, trois formules
 **Décision :** (1) **Forfait mensuel par cave, sans commission** sur les réservations (l'argent des réservations va directement à la cave par Stripe, D-066, D-079). (2) **Essentiel, 90 CHF par mois, « Je suis organisé »** : offres traduites par l'IA (E1), agenda relié à Google et Outlook (E2), réservations (E3), messages au visiteur dans sa langue et rappel de la veille (E4), module, lien et QR code pour le site (E5), Jour J et suivi (E7) ; deux comptes. (3) **Cave, 190 CHF par mois, « Mon bureau tourne sans moi »** : Essentiel, plus l'assistant e-mail et WhatsApp et son mode automatique (E6), le paiement en ligne avec TWINT et acompte (E8), équipe sans limite. (4) **Domaine, 390 CHF par mois, « Je suis visible partout »** : vendue seulement quand le rang 2 existe (fiche Google E9, portails E10, GetYourGuide et Winalist E11). Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option. (5) **La frontière entre Essentiel et Cave est l'assistant** : c'est la promesse « tes agents au bureau » et le poste qui coûte en IA.
-**Pourquoi :** méthode présentée à Sam le 4.12.2026. Valeur : une réservation de plus par semaine (environ 4 × 25 CHF) vaut environ 400 CHF par mois, 5 heures de mails évitées environ 175 CHF ; un logiciel se vend autour d'un cinquième à un tiers du gain, soit 90 à 190 CHF. Repères : logiciels de réservation seuls (Regiondo, bookingkit) environ 30 à 70 € par mois, non vérifiés en CHF ; community manager environ 600 € par mois. Le forfait rend la facture prévisible pour la cave et le revenu prévisible pour EnCave (garde-fou 6). Écartés : un montant par réservation (revenu irrégulier, la cave paie quand elle travaille bien) ; un prix par utilisateur (pénalise les familles qui partagent l'accueil) ; vendre Domaine avant le rang 2 (on vendrait ce qui n'existe pas).
+**Pourquoi :** méthode présentée à Sam le 4.12.2026. Valeur (estimations de l'agent, sans source) : une réservation de plus par semaine (environ 4 × 25 CHF) vaut environ 400 CHF par mois, 5 heures de mails évitées environ 175 CHF ; un logiciel se vend autour d'un cinquième à un tiers du gain, soit 90 à 190 CHF. Repères : logiciels de réservation seuls (Regiondo, bookingkit) environ 30 à 70 € par mois, non vérifiés en CHF ; community manager environ 600 € par mois. Le forfait rend la facture prévisible pour la cave et le revenu prévisible pour EnCave (garde-fou 6). Écartés : un montant par réservation (revenu irrégulier, la cave paie quand elle travaille bien) ; un prix par utilisateur (pénalise les familles qui partagent l'accueil) ; vendre Domaine avant le rang 2 (on vendrait ce qui n'existe pas).
 **Décidé par :** Sam (« on part sur ce combo prix et fonctionnalités »), sur proposition de l'agent
-**Statut :** active. Les montants restent à confirmer par les premières caves (H-16). Restent à trancher par Sam : le prix pendant le pilote (proposé : gratuit et sans carte pour les 5 premières caves, puis prix fondateur à -50 % la première année, puis essai de 30 jours sans carte), l'affichage des prix sur la landing, une formule à la réservation pour les très petites caves, et Stripe Climate.
+**Statut :** active, précisée par D-093 (prix des 5 premières caves). Les montants restent à confirmer par les premières caves (H-16). Restent à trancher par Sam : l'affichage des prix sur la landing, une formule à la réservation pour les très petites caves, et Stripe Climate.
+
+## D-093 · 04.12.2026 · Les 5 premières caves : -50 % à vie
+**Décision :** (1) Les 5 premières caves (les pilotes) paient **la moitié du prix de leur formule, à vie** : 45 CHF pour Essentiel, 95 CHF pour Cave, 195 CHF pour Domaine. (2) Pendant le pilote, jusqu'à la porte du rang 1, elles ne paient rien et ne donnent pas de carte. (3) Les caves suivantes ont un essai de 30 jours sans carte, puis le prix plein (D-092).
+**Pourquoi :** Sam, 4.12.2026 : « Les 5 premières caves c'est 50 % à vie ». Elles prennent le risque d'un produit neuf et donnent leurs retours ; le rabais à vie les remercie et les garde. Coût : environ 5 × 95 CHF de manque à gagner par mois au plus, faible face à l'objectif de 10 000 CHF. Interprétation de l'agent : la gratuité pendant le pilote, proposée et retenue sur la carte, reste ; le rabais remplace le « -50 % la première année » proposé. Écarté : rabais limité à la première année (proposition de l'agent).
+**Décidé par :** Sam (rabais à vie) ; agent (gratuité pendant le pilote, proposée à Sam et à confirmer)
+**Statut :** active
