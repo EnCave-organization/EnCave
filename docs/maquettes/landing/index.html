@@ -148,7 +148,7 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --fs-h2-split:34px;
   --fs-price:48px;
   --fs-mq:52px;
-  --fs-giant:132px;
+  --fs-giant:64px;
   --fs-final:52px;
   --lh-tight:1.04;
   --lh-text:1.5;
@@ -186,8 +186,6 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --phone-h:560px;
   --scr-h:410px;
   --progress-h:3px;
-  --cursor:44px;
-  --cursor-dot:8px;
   --cue-w:26px;
   --cue-h:44px;
   --mq-gap:var(--s-5);
@@ -220,19 +218,17 @@ document.documentElement.classList.add('js');document.documentElement.style.setP
   --lift:-3px;
   --tilt:-2deg;
   --tilt-2:1.5deg;
-  --mq-tilt:-1.2deg;
 
   /* couches */
   --z-nav:10;
   --z-grain:5;
   --z-progress:12;
-  --z-cursor:14;
   --z-photo:0;
   --z-veil:1;
   --z-content:2;
 }
 @media(min-width:900px){
-  :root{--fs-h1:84px;--fs-h2:60px;--fs-h2-split:46px;--fs-price:58px;--fs-mq:116px;--fs-giant:380px;--fs-final:132px;--fs-step:88px;--sec:128px;--page-pad:48px;--nav-top:20px;--nav-h:60px;--measure:40ch;--mq-gap:var(--s-7);--hero-h:min(100svh,var(--cap))}
+  :root{--fs-h1:84px;--fs-h2:60px;--fs-h2-split:46px;--fs-price:58px;--fs-giant:72px;--fs-final:132px;--fs-step:88px;--sec:128px;--page-pad:48px;--nav-top:20px;--nav-h:60px;--measure:40ch;--mq-gap:var(--s-7);--hero-h:min(100svh,var(--cap))}
 }
 @media(prefers-color-scheme:dark){:root{--grain-opacity:.07}}
 
@@ -261,11 +257,6 @@ body::after{content:"";position:fixed;inset:0;z-index:var(--z-grain);pointer-eve
 .progress i{display:block;height:100%;background:var(--vin);transform-origin:left;transform:scaleX(0)}
 
 /* ---- curseur soigné (ordinateur seulement, créé par le script) ---- */
-.cursor{position:fixed;z-index:var(--z-cursor);top:0;left:0;width:var(--cursor);height:var(--cursor);margin:calc(var(--cursor) / -2) 0 0 calc(var(--cursor) / -2);pointer-events:none;opacity:0;--cur:var(--vin)}
-.cursor i{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 var(--hair) var(--cur);transition:transform var(--d-move) var(--ease),opacity var(--d-touch) var(--ease)}
-.cursor b{position:absolute;left:50%;top:50%;width:var(--cursor-dot);height:var(--cursor-dot);margin:calc(var(--cursor-dot) / -2) 0 0 calc(var(--cursor-dot) / -2);border-radius:50%;background:var(--cur)}
-.cursor.on-dark{--cur:var(--on-photo)}
-.cursor.is-link i{transform:scale(1.7);opacity:.6}
 
 /* ---- barre flottante : îlot de verre détaché du bord ---- */
 .nav{white-space:nowrap;position:fixed;z-index:var(--z-nav);top:calc(var(--nav-top) + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-5);min-height:var(--nav-h);max-width:calc(100% - var(--s-5));border-radius:var(--r-pill);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop)}
@@ -350,16 +341,6 @@ h2{margin-top:0;font:var(--w-display) var(--fs-h2)/var(--lh-tight) var(--display
 }
 
 /* ============ 2. BANDEAU DÉFILANT ============ */
-.mq{position:relative;padding:var(--s-7) 0 var(--s-6);overflow:clip;background:var(--vin);color:var(--on-vin)}
-.mq-in{display:grid;gap:var(--s-4);rotate:var(--mq-tilt);margin:0 calc(var(--s-7) * -1)}
-.mq-row{overflow:clip}
-.mq-track{display:flex;width:max-content}
-.mq-set{display:flex;flex:none;align-items:center;gap:var(--mq-gap);padding-right:var(--mq-gap);font:var(--w-display) var(--fs-mq)/1.1 var(--display);letter-spacing:var(--track-title);white-space:nowrap}
-.mq-set span{display:inline-flex;align-items:center;gap:var(--mq-gap)}
-.mq-set span:nth-child(even){color:transparent;-webkit-text-stroke:var(--hair) var(--on-vin);paint-order:stroke fill}
-.mq-set span:nth-child(even){-webkit-text-stroke-width:1.5px}
-.mq-row.alt .mq-set span:nth-child(odd){color:transparent;-webkit-text-stroke:1.5px var(--on-vin)}
-.mq-row.alt .mq-set span:nth-child(even){color:var(--on-vin);-webkit-text-stroke:0}
 
 /* ============ 3. COMMENT ÇA MARCHE : téléphone collant sur ordinateur ============ */
 .how-sec{background:var(--bright)}
@@ -664,18 +645,14 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 @media(min-width:900px){footer .row{grid-template-columns:1fr auto;align-items:start}.final blockquote{max-width:20ch}.final .wrap{padding-top:var(--s-6)}}
 
 /* réglages des axes de la police d'affichage (le raccourci font les remet à zéro, donc ici, en dernier) */
-:is(h1,h2,h3,.mark,.pn,.v,.mq-set,.gtrack,.final blockquote,.qa summary,.small p,.oname,.sh .t,.cover .t,.say p,.made .ot,.step .n){font-variation-settings:var(--display-var)}
+:is(h1,h2,h3,.mark,.pn,.v,.gtrack,.final blockquote,.qa summary,.small p,.oname,.sh .t,.cover .t,.say p,.made .ot,.step .n){font-variation-settings:var(--display-var)}
 
 /* ============ Mouvement réduit : tout visible, tout immobile ============ */
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
-  .cue,.cursor{display:none}
-  .mq-in{margin:0}
-  .mq-track{width:auto}
-  .mq-set{flex-wrap:wrap;padding-right:0;font-size:calc(var(--fs-mq) * .5)}
-  .mq-set[aria-hidden]{display:none}
-  .gtrack{width:auto;flex-wrap:wrap;font-size:calc(var(--fs-giant) * .45)}
+  .cue{display:none}
+  .gtrack{width:auto;flex-wrap:wrap}
   .gtrack span:nth-child(n+3){display:none}
   .plan.hot .shell{--ang:135deg}
   .progress{display:none}
@@ -725,14 +702,6 @@ footer .fine{max-width:none;margin-top:var(--s-6);padding-top:var(--s-5);border-
 </section>
 
 <!-- 2. BANDEAU DÉFILANT -->
-<section class="mq" data-cur="light" aria-label="Ce que vos visiteurs réservent, en trois langues">
-  <div class="mq-in" aria-hidden="true">
-    <div class="mq-row"><div class="mq-track"><div class="mq-set"><span>Dégustation</span><span>Weinprobe</span><span>Wine tasting</span><span>Visite de cave</span><span>Kellerbesichtigung</span><span>Cave tour</span><span>Apéro vigneron</span><span>Winzer-Apéro</span></div></div></div>
-    <div class="mq-row alt"><div class="mq-track"><div class="mq-set"><span>Événement</span><span>Veranstaltung</span><span>Event</span><span>Forfait</span><span>Pauschale</span><span>Package</span><span>Vins du Valais</span><span>Walliser Weine</span><span>Valais wines</span></div></div></div>
-  </div>
-  <p class="sr">Dégustation, visite de cave, apéro vigneron, événement, forfait : vos visiteurs réservent en français, en allemand et en anglais.</p>
-</section>
-
 <!-- 3. COMMENT ÇA MARCHE -->
 <section class="sec how-sec" id="comment">
   <div class="wrap how">
@@ -1132,28 +1101,8 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,giant:46,
           gsap.to([btn,bub],{x:0,y:0,duration:1,ease:'elastic.out(1,.4)',overwrite:true});
         });
       });
-      var cur=doc.createElement('div');cur.className='cursor';cur.setAttribute('aria-hidden','true');cur.innerHTML='<i></i><b></b>';b.appendChild(cur);
-      var cx=gsap.quickTo(cur,'x',{duration:.35,ease:'power3'}),cy=gsap.quickTo(cur,'y',{duration:.35,ease:'power3'});
-      var seen=false;
-      doc.addEventListener('pointermove',function(e){
-        if(!seen){seen=true;gsap.set(cur,{x:e.clientX,y:e.clientY});gsap.to(cur,{opacity:1,duration:.4})}
-        cx(e.clientX);cy(e.clientY);
-      },{passive:true});
-      doc.addEventListener('pointerover',function(e){
-        var t=e.target;
-        cur.classList.toggle('is-link',!!(t.closest&&t.closest('a,button,summary,.btn')));
-        cur.classList.toggle('on-dark',!!(t.closest&&t.closest('[data-cur="light"]')));
-      });
-      doc.documentElement.addEventListener('pointerleave',function(){gsap.to(cur,{opacity:0,duration:.3});seen=false});
     }
 
-    /* 2. bandeau défilant : deux lignes en sens contraire, en marche seulement quand on les voit */
-    var mqTweens=[];
-    $$('.mq-row').forEach(function(row,i){
-      var track=$('.mq-track',row),set=$('.mq-set',row),c=set.cloneNode(true);c.setAttribute('aria-hidden','true');track.appendChild(c);
-      mqTweens.push(gsap.fromTo(track,{xPercent:i?-50:0},{xPercent:i?0:-50,duration:CFG.mq,ease:'none',repeat:-1}));
-    });
-    view($('.mq'),function(v){mqTweens.forEach(function(t){v?t.play():t.pause()})});
 
     /* utilitaire : machine à écrire, sans bouger la mise en page */
     function prep(el){
@@ -1365,11 +1314,7 @@ var CFG={rise:28,enter:1.1,stagger:.07,mq:46,mqBoost:250,mqMax:10,giant:46,
           if(hide!==navHidden){navHidden=hide;hide?navAnim.play():navAnim.reverse()}
         }});
         gsap.to(ph,{yPercent:9,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:true}});
-        ScrollTrigger.create({start:0,end:'max',onUpdate:function(self){
-          var v=Math.min(Math.abs(self.getVelocity())/CFG.mqBoost,CFG.mqMax);
-          if(v<.3)return;
-          mqTweens.forEach(function(t){gsap.to(t,{timeScale:1+v,duration:.25,overwrite:true,onComplete:function(){gsap.to(t,{timeScale:1,duration:1.2,ease:'power2.out',overwrite:true})}})});
-        }});
+
         /* démo : le téléphone s'incline doucement */
         var dshell=$('.stage .phone-shell'),tilt=fine||c.wide?1:CFG.tiltMobile;
         gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:stage,start:'top bottom',end:'bottom top',scrub:CFG.scrub}})
