@@ -32,7 +32,7 @@ export function configEnvoi(env: Record<string, string | undefined>): ConfigEnvo
     .split(",")
     .map((a) => a.trim().toLowerCase())
     .filter(Boolean);
-  const complet = cle !== null && expediteur !== null;
+  const complet = cle !== null && expediteur !== null && (voulu !== "test" || adressesTest.length > 0);
   const mode = MODES_ENVOI.includes(voulu) && (voulu === MODE_ENVOI_PAR_DEFAUT || complet) ? voulu : MODE_ENVOI_PAR_DEFAUT;
   return { mode, adressesTest, cle, expediteur };
 }
@@ -41,15 +41,30 @@ export function configEnvoi(env: Record<string, string | undefined>): ConfigEnvo
 export function decisionEnvoi(c: ConfigEnvoi, destinataire: string | null): "envoyer" | "simuler" | "bloquer" | "sans_adresse" {
   if (!destinataire) return "sans_adresse";
   if (c.mode === "essai") return "simuler";
-  if (c.mode === "test") return c.adressesTest.includes(destinataire.trim().toLowerCase()) ? "envoyer" : "bloquer";
   return "envoyer";
+}
+
+/** Un e-mail tel que le connecteur l'envoie (structure de `src/connecteurs/brevo/client.ts`). */
+type EmailSortant = { a: { nom: string; email: string }; repondreA?: { nom: string; email: string } | null; sujet: string };
+
+/**
+ * Mode test (D-082) : un e-mail vers une adresse de test part tel quel ; tout autre part vers la première adresse
+ * de test, jamais vers un visiteur ou une cave, et son sujet dit à qui il était destiné. Pas de « répondre à » :
+ * une réponse de Sam ne peut pas atteindre une vraie cave. Dans les autres modes, l'e-mail est rendu tel quel.
+ */
+export function redirigerEnTest<E extends EmailSortant>(c: ConfigEnvoi, e: E): E {
+  if (c.mode !== "test") return e;
+  const test = c.adressesTest[0];
+  if (!test) throw new Error("Mode test sans adresse de test : rien ne part.");
+  if (c.adressesTest.includes(e.a.email.trim().toLowerCase())) return { ...e, repondreA: null };
+  return { ...e, a: { nom: e.a.nom, email: test }, repondreA: null, sujet: `[Test · pour ${e.a.email}] ${e.sujet}` };
 }
 
 export type DecisionEnvoi = ReturnType<typeof decisionEnvoi>;
 
 /** L'état où un message retenu par le garde-fou est rangé, et ce qui est noté sur lui. */
 export const ETAT_DE: Record<Exclude<DecisionEnvoi, "envoyer">, EtatEnvoi> = { simuler: "simule", bloquer: "bloque", sans_adresse: "bloque" };
-export const ERREUR_DE: Partial<Record<DecisionEnvoi, string>> = { sans_adresse: "Pas d'adresse e-mail.", bloquer: "Adresse hors de la liste de test." };
+export const ERREUR_DE: Partial<Record<DecisionEnvoi, string>> = { sans_adresse: "Pas d'adresse e-mail.", bloquer: "Envoi retenu." };
 
 /**
  * Ce que la fiche dit d'un message. Un message tout juste préparé part juste après l'affichage :

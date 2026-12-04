@@ -20,7 +20,7 @@ export const LIBELLES_ETAT_ENVOI: Record<EtatEnvoi, string> = {
 /**
  * Le garde-fou des envois (D-064), réglé par la variable `EMAILS_MODE` :
  * - `essai` (par défaut) : chaque message est préparé et visible dans EnCave, aucun ne part ;
- * - `test` : seuls les messages vers les adresses de `EMAILS_ADRESSES_TEST` partent ;
+ * - `test` : chaque message part, mais seulement vers les adresses de `EMAILS_ADRESSES_TEST` ; un message pour un visiteur ou une cave part vers la première d'entre elles (D-082) ;
  * - `reel` : tout part. Seul Sam décide de ce passage.
  */
 export const MODES_ENVOI = ["essai", "test", "reel"] as const;
@@ -29,7 +29,7 @@ export const MODE_ENVOI_PAR_DEFAUT: ModeEnvoi = "essai";
 
 export const LIBELLES_MODE_ENVOI: Record<ModeEnvoi, string> = {
   essai: "Mode essai : les messages sont préparés, aucun e-mail ne part.",
-  test: "Mode test : seuls les e-mails vers les adresses de test partent.",
+  test: "Mode test : chaque e-mail part vers l'adresse de test, jamais au visiteur ni à la cave.",
   reel: "Les e-mails partent aux visiteurs et à la cave.",
 };
 

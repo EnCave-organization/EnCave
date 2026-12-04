@@ -119,27 +119,28 @@ describe("E4.1 — confirmation et garde-fou des envois (D-064)", () => {
     expect(apercu.texte).not.toContain("Dégustation");
   });
 
-  it("mode test : l'adresse de test reçoit le message, au nom de la cave, avec le fichier d'agenda ; une autre adresse est retenue", async () => {
+  it("mode test : l'adresse de test reçoit le message, au nom de la cave, avec le fichier d'agenda ; une autre adresse y est redirigée (D-082)", async () => {
     const cave = await nouvelleCave("test");
     const o = await degustation(cave);
     const a = await creerReservation(cave, saisie(o), MAINTENANT, b);
     const z = await creerReservation(cave, saisie(o, { nom: "Hans Meier", contact: "hans@example.ch", heure: "15:00" }), MAINTENANT, b);
     const { envoyes, envoyer } = boite();
     await envoyerPourCave(cave, { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer }, b);
-    expect(envoyes).toHaveLength(1);
-    const e = envoyes[0];
+    expect(envoyes).toHaveLength(2);
+    const e = envoyes.find((x) => !x.sujet.startsWith("[Test"))!;
     expect(e.a.email).toBe("katrin@test.ch");
     expect(e.de).toEqual({ nom: "Cave test", email: "reservations@encave.test" });
-    expect(e.repondreA?.email).toBe("bonjour@test.test");
+    expect(e.repondreA).toBeNull();
     expect(e.pieces?.[0].contenu).toContain("DTSTART:20261208T090000Z");
     expect(e.html).toContain(`${ADRESSE}/v/test/${await jetonDe(cave, a.id)}`);
     expect((await messagesDe(cave, a.id))[0].etat).toBe("envoye");
-    const [retenu] = await messagesDe(cave, z.id);
-    expect(retenu.etat).toBe("bloque");
-    expect(retenu.erreur).toBe("Adresse hors de la liste de test.");
+    const redirige = envoyes.find((x) => x.sujet.startsWith("[Test · pour hans@example.ch]"))!;
+    expect(redirige.a.email).toBe("katrin@test.ch");
+    expect(envoyes.some((x) => x.a.email === "hans@example.ch")).toBe(false);
+    expect((await messagesDe(cave, z.id))[0].etat).toBe("envoye");
     // Rien n'est envoyé deux fois.
     await envoyerPourCave(cave, { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer }, b);
-    expect(envoyes).toHaveLength(1);
+    expect(envoyes).toHaveLength(2);
   });
 
   it("sans titre allemand relu : le type de l'offre en allemand, jamais le titre français", async () => {
