@@ -38,7 +38,6 @@ const MESSAGES: Record<string, string> = {
   remboursee: "Remboursement fait. Le message au visiteur est prêt.",
 };
 
-
 /** E3.3 à E3.5, E3.8 — La fiche d'une réservation (maquette : reservations/:id). */
 export default async function PageReservation({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]">) {
   const { slug, id } = await params;

@@ -10,7 +10,6 @@ import { FORMAT_INSTANT } from "@/domaine/offres/format";
 
 export const metadata = { title: "Message au visiteur · EnCave" };
 
-
 /** Les liens du message s'ouvrent hors du cadre : le premier `<base target>` du document compte. */
 function dansUnOnglet(html: string) {
   const base = '<base target="_blank">';

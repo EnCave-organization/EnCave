@@ -40,7 +40,6 @@ export type OffreEnBase = Offre & {
   dictee: string | null;
 };
 
-
 /** Retrouve une cave par son adresse (`/cave/<slug>`). Ses informations sont publiques. */
 export async function trouverCave(slug: string, b?: Base): Promise<Cave | null> {
   const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.slug, slug)), b);

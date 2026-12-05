@@ -30,7 +30,6 @@ export class SaisieCalendrierRefusee extends Error {}
 export type DateOffreEnBase = { id: string; offreId: string; date: DateLocale; heure: HeureLocale };
 export type CalendrierEnBase = Omit<Disponibilites, "dates"> & { dates: DateOffreEnBase[] };
 
-
 /** Le contexte de calcul des créneaux d'une cave à un instant. */
 export function contexteDe(cave: Pick<Cave, "offreDureeMinutesDefaut">, maintenant: Date): Contexte {
   return { maintenant, dureeParDefautMinutes: cave.offreDureeMinutesDefaut };

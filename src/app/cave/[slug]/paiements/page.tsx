@@ -11,7 +11,6 @@ import { caveOu404 } from "../donnees";
 
 export const metadata = { title: "Paiements · EnCave" };
 
-
 /** E8.5 — Le relevé du mois : ce qui est arrivé, ce qui est reparti, et l'export pour la comptabilité. */
 export default async function PagePaiements({ params, searchParams }: PageProps<"/cave/[slug]/paiements">) {
   const { slug } = await params;
