@@ -6,6 +6,8 @@ statut: validée par Sam le 5.12.2026 (LinkedIn de Sam + marque sur Instagram)
 
 # Réseaux sociaux d'EnCave
 
+> **5.12.2026, D-105 :** Sam ne montre pas encore l'application. Instagram `@encaveapp` est d'abord une vitrine du Valais (vin, fête, terroir, ski) : rythme et calendrier dans [[reseaux/hiver-2026-27]]. Le reste de ce document s'applique quand l'application sera montrée aux caves.
+
 > Validée par Sam le 5.12.2026 (D-098) : Sam parle en son nom sur LinkedIn, la marque parle aux caves sur Instagram. Rien n'est publié sans Sam : chaque post est une action en son nom.
 
 ## 1. À quoi servent les réseaux pour EnCave

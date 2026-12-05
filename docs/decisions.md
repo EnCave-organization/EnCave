@@ -647,3 +647,10 @@ maj: 2026-12-05
 **Pourquoi :** Sam, 5.12.2026 : « on peut ajouter une musique de fond et les effets genre au clic etc ? une voix off ? ». Écartés : musique générée par Lyria (Treg la rend en base64 de 0,9 à 5 Mo dans la réponse, impossible à récupérer en fichier par l'outil actuel), Pixabay (téléchargement refusé depuis le cloud), voix Gemini TTS (même problème de base64), bruitages des blocs HyperFrames (pistes déjà mixées pour d'autres films).
 **Décidé par :** Sam (voix, musique, effets) ; agent (voix, morceau, réglages)
 **Statut :** active
+
+## D-105 · 05.12.2026 · Instagram d'abord vitrine du Valais, l'application pas encore montrée
+**Décision :** (1) Sam ne veut pas encore dévoiler l'application. Instagram `@encaveapp` parle du vin valaisan, de la fête, du terroir et du ski, avec des musiques d'après-ski et de fête. (2) Rythme : 3 reels, 1 photo, 1 carrousel et environ 5 stories par semaine ([[reseaux/hiver-2026-27]]). (3) Les reels dont la musique est un son tendance sont publiés par Sam depuis l'application Instagram (l'API ne pose pas ces sons) ; le reste part par Treg après son accord. (4) Les carrousels et reels de démo du 5.12.2026 restent en réserve pour le lancement auprès des caves.
+**Pourquoi :** choix de Sam. Une audience qui aime le Valais et son vin servira plus tard d'argument auprès des caves (une cave voudra être vue par ces abonnés, rang 3, E14). Cela précise D-098 : la cible des caves revient quand l'application sera montrée.
+**Alternatives écartées :** montrer l'application dès maintenant (refus de Sam) ; mettre des morceaux tendance dans la vidéo envoyée par l'API (droits d'auteur, son coupé ou post bloqué).
+**Décidé par :** Sam (vision), agent (rythme et organisation).
+**Statut :** active.
