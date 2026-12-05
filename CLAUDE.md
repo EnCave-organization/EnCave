@@ -53,6 +53,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `/decision` — enregistre une décision au registre.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
 - Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, et la pile design (D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et `gsap-*` pour le mouvement, et `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085). Réseaux sociaux (D-101) : `social`, `video` (HyperFrames), `studio-script`, `broll`, `publish`, `insta-audit`, `outliers`.
+- Plugin `ponytail` (D-107), chargé par `.claude/settings.json` : la solution la plus courte qui marche. `/ponytail lite|full|ultra|off` pour régler, `/ponytail-review` pour relire un diff.
 
 ## Structure du repo
 ```
