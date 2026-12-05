@@ -12,7 +12,7 @@ export const FILM = {
 export const SCENES = [
   "Le site de la cave, avec le bouton Réserver d'EnCave collé dedans.",
   "Le visiteur choisit la dégustation, la date, le nombre de personnes, puis réserve : c'est confirmé.",
-  "Le vigneron, à la vigne, reçoit l'alerte. La réservation est déjà dans l'agenda.",
+  "Le vigneron, à la vigne, reçoit l'alerte par e-mail. La réservation est déjà dans l'agenda.",
   "Un e-mail arrive en allemand. L'assistant le comprend et rédige la réponse ; le vigneron l'envoie.",
   "Le jour de la visite, la page Aujourd'hui montre qui vient. Arrivé, d'un geste.",
 ];

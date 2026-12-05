@@ -17,4 +17,6 @@ Un film d'une minute, en deux formats, montré sur `/demo`. Fait avec [HyperFram
 - `film/fonts/` : Fraunces et Hanken Grotesk (licence OFL, jointe).
 - `.montage/` : copie de travail, ignorée par git.
 
+Le texte de l'alerte e-mail (scène 3) reprend le nom, la date et l'heure de la réservation capturée : après une nouvelle capture, le corriger dans `film.html`.
+
 Les positions des touchers (`.tap`) suivent les écrans : si un écran bouge, revoir leurs `left` et `top` sur un aperçu.

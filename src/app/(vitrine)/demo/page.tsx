@@ -41,6 +41,7 @@ export default function PageDemo() {
                   poster={f.apercu}
                   width={f.largeur}
                   height={f.hauteur}
+                  aria-label="Film de la démo EnCave, une minute, sans son"
                   aria-describedby="pdemo-scenes"
                 >
                   <source src={f.video} type="video/mp4" />
