@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-04
+maj: 2026-12-05
 ---
 
 # Progression
@@ -13,7 +13,7 @@ maj: 2026-12-04
 **EnCave est le gestionnaire de réservations des caves valaisannes** (D-036). Tout le produit est dans [[produit/reference-encave]] (`docs/produit/reference-encave.md`).
 
 - **Rang 1, livraison 1 (E1 à E4 : catalogue, calendrier, réservations, notifications).** Les maquettes sont validées par Sam : [15 écrans](https://claude.ai/artifact/91puA1a7L1DLqdgPutFfJi), source `docs/maquettes/livraison-1.html` (D-036, D-037).
-- **Design system de l'application posé le 2.12.2026 (D-043) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page sera dessinée à part, plus créative, plus tard.
+- **Design system de l'application posé le 2.12.2026 (D-043) :** `docs/design-system/project/`, résumé dans `DESIGN.md`, [version navigable](https://claude.ai/artifact/DVfWDPRcAvvgucNhSVcs54). Écran de référence : O1 « Catalogue d'offres » en [haute fidélité](https://claude.ai/artifact/Ahi8APeEnDqP6cjx4kqQpN). Les 14 autres écrans restent en moyenne fidélité. La landing page est dessinée à part : maquette animée du 4.12.2026 (D-095, `docs/maquettes/landing/`, [aperçu](https://claude.ai/artifact/8y2fi4rVS2BRrP3Rs1q4ze)), à valider par Sam. **Landing codée à « / » le 4.12.2026 (D-096, PR #98) :** page statique fidèle à la maquette, prix dans `src/lib/offre-commerciale.ts`, animations GSAP chargées après la page. **Corrigée le 4.12.2026 après relecture par trois personas (D-097) :** assistant visible plus vite, prix fondateur par défaut, offre dite d'une seule façon, démo alignée sur le seed, métadonnées, `robots.txt` et `sitemap.xml`. `NEXT_PUBLIC_CONTACT_EMAIL` posée par Sam le 5.12.2026 (« Parler à Sam » et « Ouvrir ma cave » écrivent à une adresse `@encave.ch`). En attente : `/inscription` pour « Ouvrir ma cave », photo de la démo (Unsplash, auteur à relever), mentions légales et confidentialité. Photo du hero : vignes au-dessus d'un village du Valais, prise par Sam (5.12.2026), aussi utilisée pour l'aperçu de partage (`og-fully.jpg`).
 - **Maquette cliquable de tout le rang 1 (E1 à E8) le 2.12.2026 (D-048) :** [l'application complète](https://claude.ai/artifact/AXNkftJ8rN4wihHeTCLNcX), côté cave et côté visiteur, données fictives. Source : `docs/maquettes/app/`. Sam ne l'a pas encore relue.
 - **Téléphone repris et loader ajouté le 3.12.2026 (D-055) :** chaque écran de la maquette revu à 390 px ; le loader « EnCave qui s'écrit » est un composant du design system (`components/Loader/`), à brancher dans le code sur le lien touché (D-056), pas dans un `loading.tsx`.
 - **Pile technique tranchée (D-040) :** une application Next.js sur Vercel, Postgres Neon à Francfort cloisonné par cave. Détail et coûts : [[architecture]] (`docs/architecture.md`).
@@ -57,6 +57,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Suite de la refonte (retours des testeurs, D-091) :** confirmer ou refuser depuis la ligne de liste et Aujourd'hui (à maquetter avec `ux-ui`) ; options et adresse traduites côté visiteur ; jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; « Lire en français » sous une réponse rédigée en allemand ; filtres de la liste qui débordent au téléphone ; vignette 96 px et nom de cave 26 px (spec 3.22).
 
 **Sam**
+- [ ] **Mentions légales et confidentialité de la landing** (LCD, nLPD) : Sam y reviendra plus tard (5.12.2026). Aucun skill dédié ; l'agent rédige des textes types quand Sam donne le nom de l'éditeur (raison individuelle ou société), l'adresse à publier, l'e-mail de contact et le numéro IDE s'il existe. À relier à la vérification du contrat de travail (activité accessoire).
 - [x] **Base Neon** installée le 2.12.2026 (D-046).
 - [ ] **GitHub, depuis un ordinateur** : cocher « Automatically delete head branches » et protéger `main` avec la CI obligatoire (étapes dans `docs/infrastructure.md`).
 - [x] **Clé OpenRouter** dans Vercel (`OPENROUTER_API_KEY`, production et preview) : sert à la traduction des offres (E1.7).
@@ -64,7 +65,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [x] **Projet Vercel `encave` créé** le 2.12.2026, relié au repo : https://encave-ashen.vercel.app. Connecteur Vercel de Claude reconnecté par Sam : il voit le projet.
 - [x] **Repo transféré** dans l'organisation `EnCave-organization` le 2.12.2026 (D-047) : app Claude installée, Vercel relié.
 - [x] **Relecture Claude sur GitHub réveillée** (D-039) : secret `CLAUDE_CODE_OAUTH_TOKEN` ajouté par Sam le 2.12.2026.
-- [ ] **Brevo : authentifier le domaine `encave.ch`** (D-082). Les e-mails de test partent depuis le 4.12.2026, tous vers ton adresse, avec ton adresse comme expéditeur provisoire (risque de finir en indésirables). Pour un expéditeur propre : authentifie `encave.ch` chez Brevo, ajoute `reservations@encave.ch`, et dis-le-moi. Le passage aux vrais visiteurs reste ta décision.
+- [ ] **Brevo : signature DKIM d'`encave.ch`** (D-082). Les e-mails partent depuis `samuel@encave.ch` (livrés, tous vers toi en mode test). Pour moins d'indésirables : Brevo, Domaines, `encave.ch`, « Authentifier », puis ajouter les lignes DKIM dans le DNS. Le passage aux vrais visiteurs reste ta décision.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant de choisir la cave pilote, puis écrire « j'ai fini le test » dans le fil.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
@@ -93,6 +94,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 04.12.2026 — Prix et formules
+- Landing et inscription mises en pause par Sam pour parler business d'abord.
+- Sam a choisi les formules (D-092) : forfait par cave sans commission, Essentiel 90 CHF (E1 à E5, E7), Cave 190 CHF (+ assistant E6, paiement E8), Domaine 390 CHF au rang 2. Référence (section 13) et H-16 mises à jour.
+- Sam : les 5 premières caves ont -50 % à vie (D-093). Landing : prix affichés et une ligne « petite cave, on a quelque chose pour vous » ; pas de Stripe Climate (D-094).
+
 ### 04.12.2026 — Refonte UX du back-office
 - Demande de Sam : prendre ses commentaires du parcours de test et refaire l'app avec l'agent `ux-ui` (skill `high-end-visual-design`), un back-office efficace. Cinq PR mergées (#88 à #92, D-087 à D-091), chacune relue par le `verificateur`.
 - Fait : finition commune, nouvelle offre en 6 étapes, retour à l'écran de départ, demandes en deux colonnes, page visiteur, puis les corrections du passage de la secrétaire et du vigneron sur l'app refaite. Tests : Vitest 394, e2e 63.
@@ -114,7 +120,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - En production : l'adresse des avis a été créée chez Stripe au déploiement ; la création du compte de la cave de démonstration marche après le correctif « transfers » (PR #77). L'inscription chez Stripe demande un captcha : l'agent s'arrête là, Sam la termine.
 - Bouton « Recommencer avec un autre compte Stripe » (PR #80) quand le login Stripe est bloqué. Sam a fini l'inscription avec sa propre adresse : la cave de démonstration est « Reliée ».
 - Test en production : réservation de 130 CHF payée par carte de test sur Stripe Checkout, retour « C'est réservé », puis 30 CHF remboursés depuis la fiche ; Sam a vu le paiement et le remboursement dans Stripe. TWINT n'est pas encore proposé (Stripe le valide cave par cave).
-- À trancher plus tard : Checkout propose au visiteur étranger sa devise (conversion Stripe), et annonce que la cave reverse 1 % de l'achat pour le CO₂ (Stripe Climate, se coupe dans Stripe).
+- À trancher plus tard : Checkout propose au visiteur étranger sa devise (conversion Stripe), et annonce que la cave reverse 1 % de l'achat pour le CO₂ (Stripe Climate, se coupe dans Stripe). Stripe Climate écarté par Sam le 4.12.2026 (D-094).
 
 ### 04.12.2026 — Parcours de test de Sam
 - Demande de Sam : « avant de choisir des caves pilotes je veux tout tester ». Parcours pas à pas au téléphone, 9 parties et 42 étapes, avec un bouton « Ça marche / Écart / Bloqué » et une note par étape : [Parcours de test EnCave](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD). Ses réponses se lisent avec l'outil `ArtifactData` (collection `retours`, un document par étape, `avis` pour l'avis général).

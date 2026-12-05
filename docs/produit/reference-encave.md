@@ -536,19 +536,22 @@ Ces choix sont une proposition de départ. Ils sont tranchés par les agents de 
 
 ## 13. Modèle économique, indicateurs, risques
 
-### Modèle économique (hypothèses à valider)
+### Modèle économique
 
-Aucun prix n'est validé par une cave à ce jour. Point de départ proposé : un abonnement mensuel par cave, sans commission sur les réservations.
+Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, sans commission sur les réservations. Les montants restent à confirmer par les premières caves (H-16).
 
-| Formule | Pour qui | Contenu | Prix de test |
+| Formule | Promesse | Contenu | Prix |
 | --- | --- | --- | --- |
-| **Essentiel** | Vigneron seul | Agenda, réservations, notifications, module pour le site (E1 à E5, E7) | 90 CHF par mois |
-| **Cave** | Cave avec accueil régulier | Essentiel + assistant e-mail et WhatsApp, paiement en ligne (E6, E8) | 190 CHF par mois |
-| **Domaine** | Cave avec un bureau | Cave + diffusion vers les portails, plusieurs utilisateurs (rang 2) | 390 CHF par mois |
+| **Essentiel** | « Je suis organisé » | Offres traduites par l'IA (E1), agenda relié à Google et Outlook (E2), réservations (E3), messages au visiteur et rappel de la veille (E4), module, lien et QR code pour le site (E5), Jour J (E7) ; deux comptes | 90 CHF par mois |
+| **Cave** | « Mon bureau tourne sans moi » | Essentiel + assistant e-mail et WhatsApp avec mode automatique (E6), paiement en ligne TWINT et acompte (E8), équipe sans limite | 190 CHF par mois |
+| **Domaine** | « Je suis visible partout » | Cave + fiche Google, portails, GetYourGuide et Winalist (E9 à E11). Vendue seulement quand le rang 2 existe | 390 CHF par mois |
 
-- Mise en route offerte aux caves pilotes, en échange de leurs retours.
-- Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des 230 caves valaisannes qui ont un site.
-- À tester aussi : une formule gratuite limitée, ou un petit montant par réservation payée en ligne à la place de l'abonnement pour les très petites caves.
+- La frontière entre Essentiel et Cave est l'assistant : la promesse « tes agents au bureau », et le poste qui coûte en IA.
+- Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.
+- Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des caves valaisannes qui ont un site (224 sites scannés).
+- **Les 5 premières caves (pilotes) : -50 % à vie** (D-093), gratuites et sans carte pendant le pilote. Les suivantes : essai de 30 jours sans carte, puis prix plein.
+- **Landing** (D-094) : les trois formules et leurs prix sont affichés, avec les places fondatrices restantes. Une ligne s'adresse aux petites caves : « Vous êtes seul dans une petite cave, ou vous ne vous y retrouvez pas ? On a quelque chose pour vous. » Elle mène à un contact avec Sam, qui fait une offre au cas par cas ; aucune formule à la réservation n'est publiée.
+- Pas de Stripe Climate (Sam, D-094).
 
 ### Indicateurs
 
@@ -577,7 +580,7 @@ Aucun prix n'est validé par une cave à ce jour. Point de départ proposé : un
 1. **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux ? Hypothèse actuelle : Gilliard.
 2. **Séjours :** confirmés hors du rang 1, vendus comme forfaits à prix fixe ?
 3. **Paiement :** l'option par offre (sans paiement, sur place, acompte, complet) convient-elle aux caves pilotes ?
-4. **Prix :** les trois formules et leurs montants sont à confronter à la première cave.
+4. **Prix :** formules décidées (D-092) ; les montants sont à confirmer par les premières caves.
 5. **Portails :** quels portails Julien ressaisit-il, et à quelle fréquence ? Sa réponse fixe l'ordre du rang 2.
 
 ### Prochaine étape
