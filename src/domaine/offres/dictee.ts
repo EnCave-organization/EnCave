@@ -177,7 +177,7 @@ export function consignesRemplissage(): string {
 /** Ramène une durée dictée (« une heure et quart ») à la durée proposée la plus proche. */
 export function arrondirDuree(minutes: number | null): number | null {
   if (minutes === null || minutes <= 0) return null;
-  const proposees = DUREES_PROPOSEES.filter((d): d is number => d !== null);
+  const proposees = DUREES_PROPOSEES;
   return proposees.reduce((a, b) => (Math.abs(b - minutes) < Math.abs(a - minutes) ? b : a));
 }
 

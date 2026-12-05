@@ -45,16 +45,19 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
   await page.getByRole("button", { name: "Continuer" }).click();
-  // Une heure ajoutée vaut pour tous les jours ; on retire le dimanche, et une heure sans jour bloque l'étape.
+  // Sans heure, « Continuer » est refusé avec un message ; l'heure choisie s'ajoute seule et aucun jour n'est coché d'avance.
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(page.getByText(/Ajoute au moins une heure et coche au moins un jour/)).toBeVisible();
   await page.getByLabel("Heure à ajouter").fill("10:00");
-  await page.getByRole("button", { name: "Ajouter l'heure" }).click();
-  await page.getByRole("button", { name: "Dimanche 10:00" }).click();
+  await page.getByLabel("Heure à ajouter").blur();
+  await expect(page.getByRole("button", { name: "Lundi 10:00" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: /Ajouter l.heure/ })).toHaveCount(0);
+  for (const j of ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]) await page.getByRole("button", { name: `${j} 10:00` }).click();
   await expect(page.getByText("6 créneaux par semaine.", { exact: false })).toBeVisible();
   await page.getByLabel("Heure à ajouter").fill("15:00");
-  await page.getByRole("button", { name: "Ajouter l'heure" }).click();
-  for (const j of ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]) await page.getByRole("button", { name: `${j} 15:00` }).click();
+  await page.getByLabel("Heure à ajouter").blur();
   await page.getByRole("button", { name: "Continuer" }).click();
-  await expect(page.getByText("Coche au moins un jour, ou retire cette heure.")).toBeVisible();
+  await expect(page.getByText("Coche au moins un jour pour 15:00, ou retire cette heure.")).toBeVisible();
   await page.getByRole("button", { name: "Retirer 15:00" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();

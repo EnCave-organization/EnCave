@@ -5,10 +5,10 @@
  * (`dispoMode`, `horaire` = « jour|heure », `dateCreneau` = « date|heure », `incompatibles`),
  * relus par le serveur avec les règles de la page Disponibilités.
  */
-import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { DELAI_AJOUT_AUTO_MS, LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { JOURS_SEMAINE, MESSAGES_CALENDRIER } from "@/domaine/calendrier/regles";
 import { creneauxParSemaine } from "@/domaine/calendrier/saisie-creneaux";
@@ -32,6 +32,7 @@ export function CreneauxSaisie({
   autres,
   erreur,
   aujourdhui,
+  tentatives = 0,
 }: {
   mode: ModeDisponibilite;
   surMode: (m: ModeDisponibilite) => void;
@@ -40,6 +41,8 @@ export function CreneauxSaisie({
   erreur?: string;
   /** Aujourd'hui en heure suisse (donné par le serveur), minimum du champ date. */
   aujourdhui: string;
+  /** Combien de fois « Continuer » a été refusé à cette étape : le message « coche un jour » apparaît alors, pas avant. */
+  tentatives?: number;
 }) {
   const [heures, setHeures] = useState<Heure[]>([]);
   const [dates, setDates] = useState<DatePrecise[]>([]);
@@ -47,25 +50,45 @@ export function CreneauxSaisie({
   const [nouvelleDate, setNouvelleDate] = useState({ date: "", heure: "" });
   const [aide, setAide] = useState<string | null>(null);
 
-  function ajouterHeure() {
-    if (!/^\d{2}:\d{2}$/.test(nouvelleHeure)) return setAide(MESSAGES_CALENDRIER.heure);
-    if (heures.some((h) => h.heure === nouvelleHeure)) return setAide(`${nouvelleHeure} est déjà dans la liste.`);
-    // La nouvelle heure reprend les jours de la précédente, tous les jours pour la première.
-    const jours = heures.at(-1)?.jours ?? TOUS;
-    setHeures((xs) => [...xs, { heure: nouvelleHeure, jours: [...jours] }].sort((a, b) => a.heure.localeCompare(b.heure)));
+  const HEURE_VALIDE = /^\d{2}:\d{2}$/;
+
+  /** 3.2 — L'heure choisie entre dans la liste sans jour : la cave coche ensuite ceux où elle reçoit. */
+  function ajouterHeure(valeur = nouvelleHeure) {
+    if (!HEURE_VALIDE.test(valeur)) return;
+    if (heures.some((h) => h.heure === valeur)) {
+      setNouvelleHeure("");
+      return setAide(`${valeur} est déjà dans la liste.`);
+    }
+    setHeures((xs) => [...xs, { heure: valeur, jours: [] }].sort((a, b) => a.heure.localeCompare(b.heure)));
     setNouvelleHeure("");
     setAide(null);
   }
 
-  function ajouterDate() {
-    const { date, heure } = nouvelleDate;
-    if (!date) return setAide(MESSAGES_CALENDRIER.date);
-    if (!/^\d{2}:\d{2}$/.test(heure)) return setAide(MESSAGES_CALENDRIER.heure);
-    if (dates.some((d) => d.date === date && d.heure === heure)) return setAide(MESSAGES_CALENDRIER.dejaCetteDate);
+  function ajouterDate(candidate = nouvelleDate) {
+    const { date, heure } = candidate;
+    if (!date || !HEURE_VALIDE.test(heure)) return;
+    if (dates.some((d) => d.date === date && d.heure === heure)) {
+      setNouvelleDate({ date: "", heure: "" });
+      return setAide(MESSAGES_CALENDRIER.dejaCetteDate);
+    }
     setDates((xs) => [...xs, { date, heure }].sort((a, b) => `${a.date}${a.heure}`.localeCompare(`${b.date}${b.heure}`)));
     setNouvelleDate({ date: "", heure: "" });
     setAide(null);
   }
+
+  // Les ajouts automatiques lisent toujours la dernière version des fonctions (le minuteur ne garde pas l'ancienne).
+  const ajouts = useRef({ ajouterHeure, ajouterDate });
+  ajouts.current = { ajouterHeure, ajouterDate };
+  useEffect(() => {
+    if (!HEURE_VALIDE.test(nouvelleHeure)) return;
+    const minuteur = setTimeout(() => ajouts.current.ajouterHeure(nouvelleHeure), DELAI_AJOUT_AUTO_MS);
+    return () => clearTimeout(minuteur);
+  }, [nouvelleHeure]);
+  useEffect(() => {
+    if (!nouvelleDate.date || !HEURE_VALIDE.test(nouvelleDate.heure)) return;
+    const minuteur = setTimeout(() => ajouts.current.ajouterDate(nouvelleDate), DELAI_AJOUT_AUTO_MS);
+    return () => clearTimeout(minuteur);
+  }, [nouvelleDate]);
 
   const basculer = (heure: string, jour: number) =>
     setHeures((xs) =>
@@ -74,9 +97,11 @@ export function CreneauxSaisie({
 
   const horaires = heures.flatMap((h) => h.jours.map((jour) => ({ jour, heure: h.heure })));
   const parSemaine = creneauxParSemaine(horaires);
+  // 3.2 — En créneaux réguliers, au moins un jour doit être coché : « Continuer » le vérifie (data-creneau-vide).
+  const sansJour = mode === "reguliers" && parSemaine === 0;
 
   return (
-    <div className="form creneaux-saisie">
+    <div className="form creneaux-saisie" data-creneau-vide={sansJour && !heures.length ? "" : undefined}>
       {erreur && (
         <p className="ec-erreur-champ" role="alert">
           {erreur}
@@ -128,7 +153,7 @@ export function CreneauxSaisie({
                 </button>
                 {!h.jours.length && (
                   <span className="ec-erreur-champ" role="alert">
-                    Coche au moins un jour, ou retire cette heure.
+                    Coche au moins un jour pour {h.heure}, ou retire cette heure.
                   </span>
                 )}
                 {h.jours.map((jour) => (
@@ -144,6 +169,7 @@ export function CreneauxSaisie({
               aria-label="Heure à ajouter"
               value={nouvelleHeure}
               onChange={(e) => setNouvelleHeure(e.target.value)}
+              onBlur={() => ajouterHeure()}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
@@ -151,16 +177,18 @@ export function CreneauxSaisie({
                 }
               }}
             />
-            <button type="button" className="ec-btn" onClick={ajouterHeure}>
-              <Icone icone={Plus} />
-              Ajouter l&apos;heure
-            </button>
+            <span className="quiet">Choisis une heure : elle s&apos;ajoute toute seule.</span>
           </div>
           <p className="ec-well" aria-live="polite">
             {parSemaine
               ? `${pluriel(parSemaine, "créneau", "créneaux")} par semaine. Chaque créneau accueille jusqu'à ${capacite || "…"} personnes.`
-              : "Aucune heure pour l'instant : ajoute la première, par exemple 10:00. Elle vaut pour tous les jours, décoche ceux où tu ne reçois pas."}
+              : "Aucune heure pour l'instant : choisis la première, par exemple 10:00, puis coche les jours où tu reçois."}
           </p>
+          {tentatives > 0 && sansJour && !heures.length && (
+            <p className="ec-erreur-champ" role="alert">
+              Ajoute au moins une heure et coche au moins un jour, ou choisis « Sur demande » ci-dessus.
+            </p>
+          )}
         </>
       )}
 
@@ -201,11 +229,9 @@ export function CreneauxSaisie({
               aria-label="Heure de cette date"
               value={nouvelleDate.heure}
               onChange={(e) => setNouvelleDate((x) => ({ ...x, heure: e.target.value }))}
+              onBlur={() => ajouterDate()}
             />
-            <button type="button" className="ec-btn" onClick={ajouterDate}>
-              <Icone icone={Plus} />
-              Ajouter la date
-            </button>
+            <span className="quiet">Choisis la date et l&apos;heure : elles s&apos;ajoutent toutes seules.</span>
           </div>
           <p className="ec-well" aria-live="polite">
             {dates.length ? `${pluriel(dates.length, "date", "dates")}. Chaque date accueille jusqu'à ${capacite || "…"} personnes.` : "Aucune date pour l'instant."}

@@ -13,7 +13,6 @@ import {
   ANNULATIONS_PROPOSEES,
   CONFIRMATIONS,
   DELAIS_PROPOSES,
-  DUREES_PROPOSEES,
   LANGUES,
   LANGUE_DE_SAISIE,
   LIBELLES_CONFIRMATION,
@@ -30,6 +29,7 @@ import {
   type TypeOffre,
 } from "@/domaine/offres/choix";
 import { LIBELLES_MODE_DISPONIBILITE, modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { ChampDuree } from "./champ-duree";
 import { CreneauxSaisie } from "./creneaux-saisie";
 import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/format";
 import { bandeauLangues, type Offre } from "@/domaine/offres/regles";
@@ -152,6 +152,8 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
   /** Nouvelle offre : l'étape montrée, et ce que l'étape 6 récapitule (relu dans le formulaire en y arrivant). */
   const [etape, setEtape] = useState(0);
   const [recap, setRecap] = useState<FormData | null>(null);
+  /** Combien de fois « Continuer » a été refusé à l'étape des créneaux. */
+  const [refusCreneaux, setRefusCreneaux] = useState(0);
   const formulaire = useRef<HTMLFormElement>(null);
   const titreEtape = useRef<HTMLHeadingElement>(null);
   const premierAffichage = useRef(true);
@@ -198,8 +200,12 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
     const champs = [...section.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")];
     const valides = champs.map((c) => c.checkValidity()).every(Boolean);
     const heureSansJour = section.querySelector<HTMLElement>("[data-creneau-invalide] button");
+    // 3.2 : en créneaux réguliers, une heure sans jour ou aucune heure du tout bloque l'étape, avec un message.
+    const aucunCreneau = section.querySelector<HTMLElement>("[data-creneau-vide]");
     if (heureSansJour) heureSansJour.focus();
-    if (valides && !heureSansJour) allerA(etape + 1);
+    else if (aucunCreneau) section.querySelector<HTMLInputElement>('input[type="time"]')?.focus();
+    if (heureSansJour || aucunCreneau) setRefusCreneaux((n) => n + 1);
+    if (valides && !heureSansJour && !aucunCreneau) allerA(etape + 1);
   }
 
   function soumettre(ev: FormEvent<HTMLFormElement>) {
@@ -442,18 +448,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
   const blocDeroulement = (
     <>
       <div className="row3">
-        <Champ label="Durée" erreur={e.duree}>
-          <select className="ec-input" name="duree" defaultValue={offre.dureeMinutes ?? ""}>
-            {DUREES_PROPOSEES.map((d) => (
-              <option key={d ?? "variable"} value={d ?? ""}>
-                {d === null ? "Variable" : libelleDuree(d)}
-              </option>
-            ))}
-            {offre.dureeMinutes !== null && !DUREES_PROPOSEES.includes(offre.dureeMinutes) && (
-              <option value={offre.dureeMinutes}>{libelleDuree(offre.dureeMinutes)}</option>
-            )}
-          </select>
-        </Champ>
+        <ChampDuree defaut={offre.dureeMinutes} erreur={e.duree} />
         <Champ label="Personnes au minimum" erreur={e.personnesMin}>
           <input
             className="ec-input"
@@ -680,7 +675,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                   {blocPaiement}
                 </>
               )}
-              {i === 3 && <CreneauxSaisie mode={modeDispo} surMode={setModeDispo} capacite={capacite} autres={autres} erreur={e.creneaux} aujourdhui={aujourdhui} />}
+              {i === 3 && <CreneauxSaisie mode={modeDispo} surMode={setModeDispo} capacite={capacite} autres={autres} erreur={e.creneaux} aujourdhui={aujourdhui} tentatives={refusCreneaux} />}
               {i === 4 && blocReservation}
               {i === 5 && (
                 <>

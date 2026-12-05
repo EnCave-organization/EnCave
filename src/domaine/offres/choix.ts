@@ -83,8 +83,11 @@ export const LIBELLES_LANGUE: Record<Langue, string> = {
 export const ETATS_TEXTE = ["a_relire", "relu"] as const;
 export type EtatTexte = (typeof ETATS_TEXTE)[number];
 
-/** E1.4 — Durées proposées, en minutes. `null` = durée variable. */
-export const DUREES_PROPOSEES: readonly (number | null)[] = [30, 45, 60, 90, 120, 180, 240, 360, null];
+/** E1.4 — Raccourcis de durée, en minutes (la cave peut aussi écrire n'importe quelle durée). */
+export const DUREES_PROPOSEES: readonly number[] = [30, 45, 60, 90, 120, 180, 240, 360];
+
+/** 3.2 — Une durée se saisit en minutes : de 5 minutes à une journée. Vide = durée variable. */
+export const DUREE_OFFRE = { min: 5, max: 1440 } as const;
 
 /** E1.9 — Délais minimum avant la visite, en heures. */
 export const DELAIS_PROPOSES: readonly number[] = [0, 2, 4, 24, 48, 72];
