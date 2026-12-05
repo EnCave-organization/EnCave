@@ -77,6 +77,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
 - **Vérifier ton contrat de travail** (autorisation d'activité accessoire) avant de facturer quoi que ce soit.
 - **Client sans e-mail (campagnes du 3.12.2026) :** comment il reçoit sa confirmation, texte à copier dans le WhatsApp de la cave (gratuit) ou SMS envoyé par EnCave (payant chaque mois). Sam a dit le 3.12.2026 « on laisse comme ça pour l'instant ».
+- **Réseaux sociaux (D-098, [[reseaux-sociaux]]) :** validée le 5.12.2026 : ton LinkedIn en ton nom, la marque sur Instagram `@encave` + Facebook copié. À faire par toi : réserver les noms `@encave` (Instagram, Facebook, YouTube). Rien n'est publié sans toi.
 - **Solde Treg : 10,39 $ le 2.12.2026** (lu avec l'outil `balance` de Treg). Journal : `docs/depenses.md`.
 
 ## La roadmap (sans dates)
@@ -100,6 +101,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - Entrée : adresse iCal secrète collée dans Réglages, Agenda relié, relue quand elle a plus de 5 minutes (pages visiteur et création de réservation) ; créneau `externe` refusé au visiteur, forçable par la cave ; récurrences, journées entières et fuseaux Outlook gérés par `ical.js`. Sortie : flux privé des réservations, bouton « Ajouter à Google Agenda ».
 - Tests : Vitest 700, e2e 92 (dont 12 nouveaux à 390 px). Perf : aucune page au-dessus de 300 ms en local. Captures : `/mnt/project-files/agendas/`.
 - À vérifier avec une vraie cave : libellés des menus Google et Outlook, délai de publication (H-24).
+
+### 05.12.2026 — Stratégie réseaux sociaux
+- Demande de Sam : creuser les réseaux sociaux dans un fil dédié. Proposition écrite dans `docs/reseaux-sociaux.md` (D-098, H-23) : réseaux tournés vers les caves, Instagram et Facebook pour la marque, LinkedIn de Sam pour la vision IA, l'agent rédige et Sam publie, 0 CHF. Ouverture proposée quand la cave pilote est choisie.
 
 ### 04.12.2026 — Prix et formules
 - Landing et inscription mises en pause par Sam pour parler business d'abord.
