@@ -1,11 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FILM } from "./film";
 
 /** Même règle que la feuille de style : le film portrait sert aux téléphones tenus debout. */
 const REQUETE_PORTRAIT = "(max-width: 700px) and (orientation: portrait)";
 const REQUETE_MOUVEMENT_REDUIT = "(prefers-reduced-motion: reduce)";
+
+/** Suit une requête média du navigateur (sans effet de bord au rendu). */
+function suivre(requete: string) {
+  return {
+    abonner: (surChangement: () => void) => {
+      if (typeof window.matchMedia !== "function") return () => {};
+      const liste = window.matchMedia(requete);
+      liste.addEventListener("change", surChangement);
+      return () => liste.removeEventListener("change", surChangement);
+    },
+    lire: () => typeof window.matchMedia === "function" && window.matchMedia(requete).matches,
+  };
+}
+const portrait = suivre(REQUETE_PORTRAIT);
+const mouvementReduit = suivre(REQUETE_MOUVEMENT_REDUIT);
 
 /**
  * Le film de la démo, lancé tout seul et sans le son (les navigateurs n'acceptent pas mieux), avec un bouton
@@ -14,55 +29,50 @@ const REQUETE_MOUVEMENT_REDUIT = "(prefers-reduced-motion: reduce)";
  */
 export function LecteurFilm() {
   const refs = useRef<Record<"paysage" | "portrait", HTMLVideoElement | null>>({ paysage: null, portrait: null });
-  const [actif, setActif] = useState<"paysage" | "portrait" | null>(null);
+  // Côté serveur et avant l'hydratation : pas de format choisi, mouvement réduit supposé (rien ne démarre avant de savoir).
+  const estPortrait = useSyncExternalStore(portrait.abonner, portrait.lire, () => false);
+  const reduit = useSyncExternalStore(mouvementReduit.abonner, mouvementReduit.lire, () => true);
+  const format: "paysage" | "portrait" = estPortrait ? "portrait" : "paysage";
   const [muet, setMuet] = useState(true);
 
   useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const format = window.matchMedia(REQUETE_PORTRAIT).matches ? "portrait" : "paysage";
-    setActif(format);
-    if (window.matchMedia(REQUETE_MOUVEMENT_REDUIT).matches) return;
-    const video = refs.current[format];
-    if (!video) return;
-    video.muted = true;
-    video.preload = "auto";
+    if (reduit) return;
     // Si le navigateur refuse de lancer tout seul, les commandes de la vidéo restent là.
-    video.play?.()?.catch(() => {});
-  }, []);
+    refs.current[format]?.play?.()?.catch(() => {});
+  }, [format, reduit]);
 
   function basculerSon() {
-    const video = actif ? refs.current[actif] : null;
-    if (!video) return;
-    video.muted = !video.muted;
-    setMuet(video.muted);
-    if (!video.muted && video.paused) video.play?.()?.catch(() => {});
+    const demande = !muet;
+    setMuet(demande);
+    // Le son se remet par un geste de la personne : c'est le moment où le navigateur accepte de relancer la lecture.
+    if (!demande) refs.current[format]?.play?.()?.catch(() => {});
   }
 
   return (
     <div className="pdemo-film">
-      {(["paysage", "portrait"] as const).map((format) => {
-        const f = FILM[format];
+      {(["paysage", "portrait"] as const).map((f) => {
+        const infos = FILM[f];
         return (
           <video
-            key={format}
+            key={f}
             ref={(el) => {
-              refs.current[format] = el;
+              refs.current[f] = el;
             }}
-            className={`pdemo-${format}`}
+            className={`pdemo-${f}`}
             controls
-            muted
+            muted={muet}
             loop
             playsInline
-            preload="none"
-            poster={f.apercu}
-            width={f.largeur}
-            height={f.hauteur}
+            preload={f === format && !reduit ? "auto" : "none"}
+            poster={infos.apercu}
+            width={infos.largeur}
+            height={infos.hauteur}
             aria-label="Film de la démo EnCave, une minute, avec voix off"
             onVolumeChange={(e) => {
-              if (format === actif) setMuet(e.currentTarget.muted);
+              if (f === format) setMuet(e.currentTarget.muted);
             }}
           >
-            <source src={f.video} type="video/mp4" />
+            <source src={infos.video} type="video/mp4" />
           </video>
         );
       })}

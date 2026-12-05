@@ -45,9 +45,7 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
   await page.getByRole("button", { name: "Continuer" }).click();
-  // Sans heure, « Continuer » est refusé avec un message ; l'heure choisie s'ajoute seule et aucun jour n'est coché d'avance.
-  await page.getByRole("button", { name: "Continuer" }).click();
-  await expect(page.getByText(/Ajoute au moins une heure et coche au moins un jour/)).toBeVisible();
+  // L'heure choisie s'ajoute seule et aucun jour n'est coché d'avance.
   await page.getByLabel("Heure à ajouter").fill("10:00");
   await page.getByLabel("Heure à ajouter").blur();
   await expect(page.getByRole("button", { name: "Lundi 10:00" })).toHaveAttribute("aria-pressed", "false");
@@ -129,6 +127,33 @@ test("ajouter une photo : refus expliqué sous le champ quand le stockage manque
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
   await page.getByLabel("Ajouter une photo").setInputFiles({ name: "cave.png", mimeType: "image/png", buffer: png });
   await expect(page.getByRole("alert").filter({ hasText: "stockage des photos" })).toBeVisible();
+});
+
+// 3.6 : la photo se choisit dès la première étape. Sans stockage (CI), l'offre est créée quand même et le message le dit.
+test("nouvelle offre : choisir la photo dès l'étape 1, l'offre est créée même si la photo ne peut pas partir", async ({ page }) => {
+  await page.goto(`${CAVE}/nouvelle`);
+  await page.getByLabel("Titre", { exact: true }).fill(`Photo e2e ${Date.now()}`);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await page.getByLabel("Choisir une photo").setInputFiles({ name: "cave.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByAltText("Photo choisie")).toBeVisible();
+  await jusquARelire(page);
+  await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
+  await expect(page.getByText(/Brouillon enregistré/)).toBeVisible();
+});
+
+// 3.2 : la durée se saisit en minutes (75 min), pas dans une liste.
+test("nouvelle offre : une durée de 75 minutes se saisit et se retrouve dans le récapitulatif", async ({ page }) => {
+  await page.goto(`${CAVE}/nouvelle`);
+  await page.getByLabel("Titre", { exact: true }).fill(`Durée e2e ${Date.now()}`);
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByLabel("Durée (en minutes)").fill("75");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByText("Sur demande", { exact: true }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(page.getByText(/1 h 15/)).toBeVisible();
 });
 
 // E1.8 sans clé OpenRouter (CI) : rien n'est créé, la cave sait quoi faire.

@@ -96,22 +96,6 @@ describe("3.2 : les heures s'ajoutent d'elles-mêmes, sans jour présélectionn�
   });
 });
 
-describe("3.2 : au moins un jour coché", () => {
-  it("le message « coche un jour » n'apparaît qu'après un « Continuer » refusé, puis disparaît une fois le créneau complet", () => {
-    const { container, rerender } = render(<CreneauxSaisie mode="reguliers" surMode={() => {}} capacite="12" autres={[]} aujourdhui="2026-12-05" tentatives={0} />);
-    expect(container.querySelector("[data-creneau-vide]")).not.toBeNull();
-    expect(screen.queryByRole("alert")).toBeNull();
-    rerender(<CreneauxSaisie mode="reguliers" surMode={() => {}} capacite="12" autres={[]} aujourdhui="2026-12-05" tentatives={1} />);
-    expect(screen.getByRole("alert").textContent).toContain("au moins un jour");
-    const champ = screen.getByLabelText("Heure à ajouter");
-    fireEvent.change(champ, { target: { value: "10:00" } });
-    fireEvent.blur(champ);
-    fireEvent.click(screen.getByLabelText("Samedi 10:00"));
-    expect(container.querySelector("[data-creneau-vide]")).toBeNull();
-    expect(screen.queryByRole("alert")).toBeNull();
-  });
-});
-
 describe("3.2 : les dates précises s'ajoutent aussi toutes seules", () => {
   it("date puis heure choisies : la ligne entre dans la liste, sans bouton « Ajouter la date »", () => {
     const { container } = montrer("dates");

@@ -21,8 +21,9 @@ describe("« Voir une démo » (/demo, D-103)", () => {
     const { container } = render(<PageDemo />);
     const videos = [...container.querySelectorAll("video")];
     expect(videos).toHaveLength(2);
+    // Un seul film se charge : celui du format montré (ici paysage, sans téléphone). L'autre attend.
+    expect(videos.map((v) => v.getAttribute("preload"))).toEqual(["auto", "none"]);
     for (const v of videos) {
-      expect(v.getAttribute("preload")).toBe("none");
       expect(v.hasAttribute("controls")).toBe(true);
       expect(v.muted).toBe(true);
       expect(v.hasAttribute("playsinline")).toBe(true);

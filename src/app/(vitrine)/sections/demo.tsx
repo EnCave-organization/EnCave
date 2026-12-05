@@ -36,7 +36,7 @@ export function Demo() {
       <div className="wrap grid">
         <div>
           <h2 data-split>Voyez ce que voit votre visiteur.</h2>
-          <p className="lead rv">Voici la page de réservation d&apos;une cave fictive, la Cave des Trois Murets. Le film d'une minute montre le reste, jusqu'au jour de la visite.</p>
+          <p className="lead rv">Voici la page de réservation d&apos;une cave fictive, la Cave des Trois Murets. Le film d&apos;une minute montre le reste, jusqu&apos;au jour de la visite.</p>
           <div className="v-acts rv">
             <Link className="btn inv lg" href={LIEN_FILM_DEMO}>Voir le film, 1 minute<span className="bub"><Icone nom="arrow" /></span></Link>
           </div>

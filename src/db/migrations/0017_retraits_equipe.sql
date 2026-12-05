@@ -9,5 +9,8 @@ ALTER TABLE "retraits_equipe" ADD CONSTRAINT "retraits_equipe_cave_id_caves_id_f
 CREATE INDEX "retraits_equipe_email_idx" ON "retraits_equipe" USING btree ("email","retire_le");--> statement-breakpoint
 -- Une cave note un retrait pour elle seule et ne relit rien ; la lecture se fait avec la connexion propriétaire (page « Ouvrir ma cave », après un code juste).
 ALTER TABLE retraits_equipe ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE retraits_equipe FORCE ROW LEVEL SECURITY;--> statement-breakpoint
+-- Lecture ouverte à la connexion propriétaire seulement : `encave_app` n'a aucun droit de lecture sur cette table.
+CREATE POLICY retraits_equipe_lecture ON retraits_equipe FOR SELECT USING (true);--> statement-breakpoint
 CREATE POLICY retraits_equipe_ecriture ON retraits_equipe FOR INSERT WITH CHECK (cave_id = cave_courante());--> statement-breakpoint
 GRANT INSERT ON retraits_equipe TO encave_app;
