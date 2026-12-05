@@ -7,6 +7,7 @@ import { trouverCave } from "@/db/offres";
 import { lirePaiementVisiteur } from "@/db/paiements";
 import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { configPaiement } from "@/connecteurs/paiement/prestataire";
+import { langueDuModule } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES } from "@/domaine/notifications/textes";
@@ -35,22 +36,24 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
   if (!p) notFound();
   const suite = new URLSearchParams(Object.entries(etat).filter((x): x is [string, string] => !!x[1]));
   if (p.etat === "payee") redirect(`/r/${slug}/merci/${jeton}${suite.size ? `?${suite}` : ""}`);
-  const T = TEXTES_MODULE[p.langue];
-  const L = LIBELLES[p.langue];
+  // La langue touchée par le visiteur passe d'abord : changer de langue ici garde la page de paiement.
+  const langue = etat.lang ? langueDuModule(etat.lang, null, cave.langues) : p.langue;
+  const T = TEXTES_MODULE[langue];
+  const L = LIBELLES[langue];
   const simulation = p.fournisseur === "simulation";
   const test = configPaiement().mode !== "reel";
   const attente = s("attente") === "1";
   const erreur = !!s("erreur") && s("erreur") !== "expiree";
 
   return (
-    <Coquille cave={cave} langue={p.langue} T={T} etat={etat} slug={slug} etape={null}>
+    <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/payer/${jeton}`}>
       <div className="mod-done">
         <h1 className="mod-titre">{T.paiementTitre}</h1>
         <div className="mod-recap">
           <div>
             <b>{p.offreTitre ?? cave.nom}</b>
             <span>
-              {majuscule(jourEnLangue(p.date, p.langue, { annee: false }))}, {L.heure(p.heure)} · {T.personnes(p.personnes)}
+              {majuscule(jourEnLangue(p.date, langue, { annee: false }))}, {L.heure(p.heure)} · {T.personnes(p.personnes)}
             </span>
           </div>
         </div>

@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, messagesVisiteur, paiements, reservations } from "./schema";
-import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
+import { creerOffre, listerOffres, publierOffre, trouverCave, type Cave } from "./offres";
+import { remettreDemoAZero, semer } from "./seed";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, SaisieReservationRefusee } from "./reservations";
 import { reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
@@ -126,6 +127,54 @@ beforeAll(async () => {
 afterAll(async () => {
   process.env.STRIPE_SECRET_KEY = avant;
   await fermer();
+});
+
+describe("Retour de Sam (5.12.2026) — Stripe facultatif, démo remise à zéro", () => {
+  it("une offre à payer en ligne se réserve sur place quand la cave n'a pas Stripe en réel : le visiteur n'est jamais refusé", async () => {
+    const cave = await nouvelleCave("sans-stripe-reel");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const modeAvant = process.env.PAIEMENTS_MODE;
+    const cleAvant = process.env.STRIPE_SECRET_KEY;
+    process.env.PAIEMENTS_MODE = "reel";
+    process.env.STRIPE_SECRET_KEY = "sk_live_faux";
+    try {
+      const r = await reserver(cave, o);
+      expect(r.issue).toBe("confirmee");
+      expect(await statut(cave, r.id)).toBe("confirmee");
+      expect(await mouvements(cave, r.id)).toHaveLength(0);
+    } finally {
+      process.env.PAIEMENTS_MODE = modeAvant;
+      if (modeAvant === undefined) delete process.env.PAIEMENTS_MODE;
+      process.env.STRIPE_SECRET_KEY = cleAvant;
+    }
+  });
+
+  it("la démo remise à zéro : la Soirée raclette se paie en ligne par Stripe, le compte de test relié est gardé", async () => {
+    const id = await semer(b);
+    await garderCompte(id, "acct_demo_test", b);
+    await noterEtatCompte(id, { pret: true, twint: true, inscriptionFaite: true }, b);
+    await remettreDemoAZero(id, b);
+    const cave = (await trouverCave("trois-murets", b))!;
+    expect(cave).toMatchObject({ paiementCompte: "acct_demo_test", paiementPret: true });
+    const liste = await listerOffres(id, b);
+    const raclette = liste.find((x) => x.textes.some((t) => t.titre === "Soirée raclette et Cornalin"))!;
+    expect(raclette.modePaiement).toBe("complet");
+    // Une réservation de visiteur sur la soirée : à payer, chez Stripe.
+    await avecCave(id, (tx) => tx.update(caves).set({ moduleMaxParVisiteur: 100, moduleMaxParAdresse: 100 }).where(eq(caves.id, id)), b);
+    const jourDemo = new Date("2026-12-05T10:00:00Z");
+    const d = demande(raclette.id, { date: "2026-12-18", heure: "19:00", adultes: 2, enfants: 1, jetonFormulaire: signerFormulaire(new Date(jourDemo.getTime() - 10_000), CLE) });
+    const r = await reserverEnLigne(cave, d, { ...ctx(), maintenant: jourDemo }, b);
+    expect(r).toMatchObject({ ok: true, issue: "paiement" });
+    const [p] = await avecCave(id, (tx) => tx.select().from(paiements).where(eq(paiements.etat, "en_attente")), b);
+    expect(p).toMatchObject({ fournisseur: "stripe", montantCentimes: 16000 });
+  });
+
+  it("la démo montre un paiement en ligne déjà encaissé pour la soirée, pour tester remboursement et relevé", async () => {
+    const id = await semer(b);
+    await remettreDemoAZero(id, b);
+    const lignes = await avecCave(id, (tx) => tx.select().from(paiements), b);
+    expect(lignes.filter((l) => l.sens === "encaissement" && l.etat === "reussi")).toHaveLength(1);
+  });
 });
 
 describe("E8.6 — le compte Stripe de la cave", () => {

@@ -1,9 +1,10 @@
 import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
+import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import type { Metadata } from "next";
 import Form from "next/form";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Clock, ShieldCheck, Users } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clock, ShieldCheck, Users } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Lien, AttenteEnvoi } from "@/composants/attente";
 import { trouverCave } from "@/db/offres";
@@ -17,6 +18,7 @@ import type { Langue } from "@/domaine/offres/choix";
 import { montantReservation } from "@/domaine/reservations/regles";
 import { adresse, COOKIE_SAISIE, Coquille, Erreur, formaterChf, lireSaisie, prixOffre, Recap, Vignette, type Etat } from "./commun";
 import { reserver } from "./actions";
+import { Compteur } from "./compteur";
 
 export const metadata: Metadata = { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
 
@@ -133,29 +135,37 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
         <Form action={`/r/${slug}`} className="mod-form">
           <Cache etat={etat} sans={["a", "e", "etape", "erreur"]} options={false} />
           <input type="hidden" name="etape" value="coord" />
-          <label className="mod-line">
-            <span>{T.adultes}</span>
-            <input className="ec-input mod-nombre" type="number" name="a" inputMode="numeric" min={avecEnfants ? 1 : Math.max(1, o.personnesMin)} max={plafond} defaultValue={adultes} required />
-          </label>
-          {avecEnfants && (
-            <label className="mod-line">
-              <span>
-                {T.enfants(cave.ageMaxEnfant)} · {o.prixEnfantCentimes === 0 ? T.gratuit.toLowerCase() : formaterChf(o.prixEnfantCentimes!)}
-              </span>
-              <input className="ec-input mod-nombre" type="number" name="e" inputMode="numeric" min={0} max={plafond} defaultValue={enfants} />
+          <div className="mod-lignes">
+          <div className="mod-line mod-field">
+            <label className="mod-line-t" htmlFor="champ-a">
+              <b>{T.adultes}</b>
             </label>
+            <Compteur id="champ-a" name="a" min={avecEnfants ? 1 : Math.max(1, o.personnesMin)} max={plafond} defaultValue={adultes} required moins={T.moins} plus={T.plusUn} />
+          </div>
+          {avecEnfants && (
+            <div className="mod-line mod-field">
+              <label className="mod-line-t" htmlFor="champ-e">
+                <b>{T.enfants(cave.ageMaxEnfant)}</b>
+                <small>{o.prixEnfantCentimes === 0 ? T.gratuit : formaterChf(o.prixEnfantCentimes!)}</small>
+              </label>
+              <Compteur id="champ-e" name="e" min={0} max={plafond} defaultValue={enfants} moins={T.moins} plus={T.plusUn} />
+            </div>
           )}
+          </div>
           {o.options.length > 0 && (
             <>
               <h2 className="mod-sous-titre">{T.options}</h2>
-              {choisies.map((op) => (
-                <label key={op.id} className="mod-line">
-                  <span>
-                    {op.nom} · {formaterChf(op.prixCentimes)}
-                  </span>
-                  <input className="ec-input mod-nombre" type="number" name={`o_${op.id}`} inputMode="numeric" min={0} max={o.personnesMax} defaultValue={op.quantite} />
-                </label>
-              ))}
+              <div className="mod-lignes">
+                {choisies.map((op) => (
+                  <div key={op.id} className="mod-line mod-field">
+                    <label className="mod-line-t" htmlFor={`champ-o-${op.id}`}>
+                      <b>{op.nom}</b>
+                      <small>{formaterChf(op.prixCentimes)}</small>
+                    </label>
+                    <Compteur id={`champ-o-${op.id}`} name={`o_${op.id}`} min={0} max={o.personnesMax} defaultValue={op.quantite} moins={T.moins} plus={T.plusUn} />
+                  </div>
+                ))}
+              </div>
             </>
           )}
           <p className="mod-hint">
@@ -179,7 +189,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const total = montantReservation(o, adultes, enfants, choisies.filter((x) => x.quantite > 0).map((x) => ({ nom: x.nom, prixCentimes: x.prixCentimes, quantite: x.quantite })));
   const jeton = signerFormulaire(maintenant, cleFormulaire());
   // E8.1 — Ce qui se paie en ligne maintenant (rien pour une demande : la cave décide d'abord).
-  const enLigne = issue.type === "confirmee" ? aPayerEnLigne(o.modePaiement, total, o.acomptePourcent) : 0;
+  const enLigne = issue.type === "confirmee" && enLigneDisponible(cave) ? aPayerEnLigne(o.modePaiement, total, o.acomptePourcent) : 0;
   const saisie = lireSaisie((await cookies()).get(COOKIE_SAISIE)?.value);
   return (
     <Coquille {...base} etape={3}>
@@ -188,6 +198,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
       <form action={reserver.bind(null, slug)} className="mod-form">
         <Cache etat={etat} sans={["etape", "erreur"]} options />
         <input type="hidden" name="jeton" value={jeton} />
+        <div className="mod-bloc">
         <label className="ec-field">
           <span className="ec-label">{T.nom}</span>
           <input className="ec-input" name="nom" autoComplete="name" required maxLength={120} defaultValue={saisie?.nom} />
@@ -204,6 +215,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           <span className="ec-label">{o.surDemande || issue.type === "devis" ? T.envies : T.remarque}</span>
           {o.surDemande || issue.type === "devis" ? <textarea className="ec-input" name="remarques" rows={3} maxLength={1000} defaultValue={saisie?.remarques} /> : <input className="ec-input" name="remarques" maxLength={1000} defaultValue={saisie?.remarques} />}
         </label>
+        </div>
         {/* E5.8 — Champ piège : invisible pour un humain, rempli par un robot. */}
         <div className="mod-piege" aria-hidden="true">
           <input name="site_web" tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -213,19 +225,16 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           <span>{T.accord}</span>
         </label>
         <ul className="mod-terms">
-          <li>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(cave.demandeDelaiHeures) : T.immediate}</li>
-          {issue.type !== "devis" && <li>{T.annulation(o.annulationGratuiteHeures)}</li>}
+          <Condition>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(cave.demandeDelaiHeures) : T.immediate}</Condition>
+          {issue.type !== "devis" && <Condition>{T.annulation(o.annulationGratuiteHeures)}</Condition>}
           {enLigne > 0 ? (
-            <li>{enLigne < (total ?? 0) ? T.payerAcompte(formaterChf(enLigne), formaterChf((total ?? 0) - enLigne)) : T.payerComplet(formaterChf(enLigne))}</li>
+            <Condition>{enLigne < (total ?? 0) ? T.payerAcompte(formaterChf(enLigne), formaterChf((total ?? 0) - enLigne)) : T.payerComplet(formaterChf(enLigne))}</Condition>
           ) : total ? (
-            <li>{T.surPlace}</li>
+            <Condition>{T.surPlace}</Condition>
           ) : null}
-          {enLigne > 0 && <li>{T.paiementTenue(REGLES_PAIEMENT.tenueMinutes)}</li>}
-          <li>{T.age(cave.ageMinimum)}</li>
-          <li>
-            <Icone icone={ShieldCheck} taille={14} />
-            {T.robots}
-          </li>
+          {enLigne > 0 && <Condition>{T.paiementTenue(REGLES_PAIEMENT.tenueMinutes)}</Condition>}
+          <Condition>{T.age(cave.ageMinimum)}</Condition>
+          <Condition icone={ShieldCheck}>{T.robots}</Condition>
         </ul>
         {total !== null && total > 0 && (
           <div className="mod-total">
@@ -244,6 +253,16 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
         </div>
       </form>
     </Coquille>
+  );
+}
+
+/** Une ligne de conditions, avec sa coche : ce que le visiteur accepte avant de valider. */
+function Condition({ children, icone = Check }: { children: React.ReactNode; icone?: typeof Check }) {
+  return (
+    <li>
+      <Icone icone={icone} taille={14} />
+      <span>{children}</span>
+    </li>
   );
 }
 

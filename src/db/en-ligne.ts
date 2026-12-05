@@ -5,7 +5,7 @@
  * sont préparés (mode essai, D-064) et `src/db/notifications.ts` les envoie.
  */
 import { paiements } from "./schema";
-import { PaiementReelIndisponible, prestatairePour, referenceSimulee } from "@/connecteurs/paiement/prestataire";
+import { enLigneDisponible, prestatairePour, referenceSimulee } from "@/connecteurs/paiement/prestataire";
 import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { and, count, eq, gte, lt } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
@@ -231,8 +231,7 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
   try {
     return await avecCave(cave.id, (tx) => ecrire(tx, cave, d, ctx.maintenant), b);
   } catch (e) {
-    // En réel, une cave sans compte de paiement prêt refuse proprement la réservation payante (D-083).
-    if (e instanceof SaisieReservationRefusee || e instanceof PaiementReelIndisponible) return { ok: false, refus: "indisponible" };
+    if (e instanceof SaisieReservationRefusee) return { ok: false, refus: "indisponible" };
     throw e;
   }
 }
@@ -265,7 +264,8 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   const options: OptionReservee[] = await optionsChoisies(tx, o.id, optionsBornees(d));
   const montant = montantReservation(o, adultes, enfants, options);
   // E8 — Paiement en ligne demandé : la réservation attend le paiement, places tenues 15 minutes, rien n'est encore annoncé.
-  const aPayer = issue.type === "confirmee" ? aPayerEnLigne(o.modePaiement, montant, o.acomptePourcent) : 0;
+  // Sans prestataire prêt (réel, cave sans Stripe), l'offre se paie sur place : jamais de refus faute de Stripe.
+  const aPayer = issue.type === "confirmee" && enLigneDisponible(cave) ? aPayerEnLigne(o.modePaiement, montant, o.acomptePourcent) : 0;
   const statut = aPayer > 0 ? ("a_payer" as const) : issue.statut;
   const [r] = await tx
     .insert(reservations)
