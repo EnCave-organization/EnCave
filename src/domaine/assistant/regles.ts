@@ -51,12 +51,12 @@ function jourValide(annee: number, mois: number, jour: number): DateLocale | nul
  */
 /** Jours dictés en lettres (« dix-huit décembre », « premier ») : remis en chiffres pour la lecture de date. */
 const UNITES = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
-const JOURS_EN_LETTRES: [string, number][] = [
+const JOURS_EN_LETTRES: [string, number][] = ([
   ...UNITES.slice(1).map((m, i) => [m, i + 1] as [string, number]),
   ["vingt", 20], ["vingt-et-un", 21], ["vingt et un", 21], ["trente", 30], ["trente-et-un", 31], ["trente et un", 31],
   ...UNITES.slice(2, 10).map((m, i) => [`vingt-${m}`, 22 + i] as [string, number]),
   ["premier", 1], ["1er", 1],
-].sort((a, b) => b[0].length - a[0].length) as [string, number][];
+] as [string, number][]).sort((a, b) => b[0].length - a[0].length);
 
 const MOIS_EN_LETTRES = "(?:janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)";
 
