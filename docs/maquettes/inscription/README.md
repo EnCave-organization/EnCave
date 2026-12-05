@@ -3,7 +3,7 @@
 Maquette cliquable : `index.html` (un seul fichier, ouvrable tel quel). Le menu « Écran : » en haut saute à n'importe quel écran. Cave et personne fictives.
 
 - **Écrans :** Entrer, Code, Ouvrir ma cave, Premiers pas 1/4 à 4/4, Aujourd'hui (premier jour). Trois écrans avant d'être dans sa cave (D-099).
-- **Entrer** : Google, Microsoft ou code par e-mail, le même chemin pour se connecter et s'inscrire. Google et Microsoft arrivent avec la connexion des agendas.
+- **Entrer** : Google, Microsoft ou code par e-mail, le même chemin pour se connecter et s'inscrire. Google et Microsoft viendront plus tard (connexion OAuth à part).
 - **Une adresse inconnue mène droit à « Ouvrir ma cave »** : la cave, le prénom, le nom et les conditions sur un seul écran. Le téléphone pour WhatsApp passe dans « Pour aller plus loin ».
 - **Une carte à double bord, centrée** (440 px, 520 px pour les premiers pas) ; sur téléphone, le bouton principal reste collé en bas, sous le pouce.
 - **Code à 6 cases** qui avance seul et accepte le collage ; l'erreur se lit dans le champ, pas dans une alerte.

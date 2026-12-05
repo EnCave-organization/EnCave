@@ -127,3 +127,56 @@ export function minutesDe(heure: HeureLocale): number {
   const [h, m] = heure.split(":").map(Number);
   return h * 60 + m;
 }
+
+/* ---------- Autres fuseaux (E2.6 : lire les agendas d'Outlook et de Google) ---------- */
+
+/** Une date et une heure « au mur », sans fuseau. */
+export type Mural = { annee: number; mois: number; jour: number; heure: number; minute: number; seconde: number };
+
+const lecteurs = new Map<string, Intl.DateTimeFormat | null>();
+
+function lecteurDe(fuseau: string): Intl.DateTimeFormat | null {
+  let l = lecteurs.get(fuseau);
+  if (l === undefined) {
+    try {
+      l = new Intl.DateTimeFormat("en-CA", { timeZone: fuseau, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+    } catch {
+      l = null;
+    }
+    lecteurs.set(fuseau, l);
+  }
+  return l;
+}
+
+/** Ce fuseau existe-t-il (nom IANA, « UTC »…) ? */
+export function fuseauConnu(fuseau: string): boolean {
+  return !!fuseau && lecteurDe(fuseau) !== null;
+}
+
+/** L'heure qu'il est au mur, dans ce fuseau, à cet instant. */
+export function muralDepuis(instant: Date, fuseau: string): Mural {
+  const l = lecteurDe(fuseau);
+  if (!l) throw new Error("Fuseau inconnu.");
+  const p = Object.fromEntries(l.formatToParts(instant).map((x) => [x.type, x.value]));
+  return { annee: +p.year, mois: +p.month, jour: +p.day, heure: +p.hour, minute: +p.minute, seconde: +p.second };
+}
+
+/**
+ * L'instant d'une heure au mur dans un fuseau. Une heure qui n'existe pas (saut du printemps) avance d'une heure ;
+ * une heure qui existe deux fois (automne) donne la première.
+ */
+export function instantDepuisMural(m: Mural, fuseau: string): Date {
+  const naif = Date.UTC(m.annee, m.mois - 1, m.jour, m.heure, m.minute, m.seconde);
+  const decalageA = (t: number) => {
+    const x = muralDepuis(new Date(t), fuseau);
+    return Date.UTC(x.annee, x.mois - 1, x.jour, x.heure, x.minute, x.seconde) - Math.floor(t / 1000) * 1000;
+  };
+  const premier = naif - decalageA(naif - JOUR / 2);
+  const second = naif - decalageA(naif + JOUR / 2);
+  for (const t of premier <= second ? [premier, second] : [second, premier]) {
+    const x = muralDepuis(new Date(t), fuseau);
+    if (Date.UTC(x.annee, x.mois - 1, x.jour, x.heure, x.minute, x.seconde) === naif) return new Date(t);
+  }
+  // Heure inexistante : on garde le décalage d'avant le saut (l'heure avance).
+  return new Date(Math.max(premier, second));
+}

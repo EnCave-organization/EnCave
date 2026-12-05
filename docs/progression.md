@@ -29,7 +29,8 @@ maj: 2026-12-05
 - **E7 « Jour J et suivi » en code depuis le 3.12.2026 (D-078), livraison 3 :** page « Aujourd'hui » (première page) : à faire, liste du jour par créneau, Arrivé ou Absent d'un geste, note après la visite, visiteurs sans réservation ; merci du lendemain dans la langue du visiteur, avec le lien d'avis Google une fois par an (lien collé par la cave). Mode essai : rien ne part.
 - **E8 « Paiement en ligne » en code depuis le 3.12.2026 (D-079), livraison 4 :** par offre, sans paiement, sur place, acompte ou paiement complet ; le visiteur paie par TWINT ou carte à la réservation, places tenues 15 minutes ; remboursement automatique à l'annulation et manuel depuis la fiche ; onglet Paiements avec le relevé du mois et l'export pour la comptabilité. Stripe Connect retenu. **Stripe branché en mode test le 4.12.2026 (D-083, PR #76, #77)** : la cave relie son compte dans Réglages, Paiement (inscription hébergée chez Stripe), le visiteur paie sur la page Stripe en CHF (TWINT une fois validé pour la cave, et carte), les remboursements partent chez Stripe. Clé de test : aucun argent réel. Les caves non reliées restent simulées.
 - **Refonte UX du back-office le 4.12.2026 (D-087 à D-091, PR #88 à #92) :** finition commune (panneau, double bordure, pilules), nouvelle offre en 6 étapes avec ses créneaux, retour à l'écran de départ après chaque action avec « Voir », demandes en deux colonnes sur ordinateur, page visiteur plus moderne (barre d'étapes, cartes d'offre), puis les frictions trouvées par la secrétaire et le vigneron. [Avant et après, 20 écrans](https://claude.ai/artifact/Y9Jhe9eE7ptYZFjsAbF6PF).
-- **Prochaine étape :** le rang 1 est complet en code. Reste : E2.6 Outlook et Google Agenda (D-061), puis une vraie cave pilote.
+- **E2.6 « Outlook et Google Agenda » en code depuis le 5.12.2026 (D-100) :** Réglages, Agenda relié. La cave colle l'adresse iCal secrète de son agenda Google ou Outlook ; un rendez-vous y rend le créneau indisponible dans EnCave en moins de 5 minutes (relu à la demande, sans compte au nom de Sam), affiché « Occupé dans Outlook » dans l'Agenda. Dans l'autre sens, un flux privé des réservations s'ajoute à Google ou Outlook (qui le relisent toutes les quelques heures). Plan : `docs/produit/plans/e2-6-agendas.md`.
+- **Prochaine étape :** le rang 1 est complet en code, E2.6 compris. Reste : une vraie cave pilote (et vérifier avec elle les étapes Google et Outlook, H-24).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
@@ -42,7 +43,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
   - [x] E1 étapes A, B, C : données, écrans, traduction par l'IA (PR #35, #36, #37).
   - [x] E1 étape D : photos des offres (E1.6, Vercel Blob, D-052).
   - [x] E1 étape E : dictée d'une offre par message vocal (E1.8, D-053). E1 est complet ; à essayer en vrai avec une cave.
-  - [x] E2 Calendrier (PR #47, D-060). Reste E2.6 Outlook/Google, après E3 (D-061).
+  - [x] E2 Calendrier (PR #47, D-060). E2.6 Outlook et Google fait le 5.12.2026 (D-100).
   - [x] E3 Réservations (D-063).
   - [x] E4 Notifications (D-064). En mode essai : aucun e-mail ne part tant que Sam n'a pas ouvert Brevo et dit oui.
 - [x] **E5 Module pour le site** (D-072), écarts des campagnes corrigés (D-073). Reste : options et adresse de la cave pas traduites, code à coller à essayer sur un vrai WordPress.
@@ -94,6 +95,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 05.12.2026 — E2.6 Outlook et Google Agenda
+- Demande de Sam : « connexion à Google et Outlook, faut faire ça ». Fait par abonnement iCal, dans les deux sens (D-100), sans compte Google ni Microsoft au nom de Sam.
+- Entrée : adresse iCal secrète collée dans Réglages, Agenda relié, relue quand elle a plus de 5 minutes (pages visiteur et création de réservation) ; créneau `externe` refusé au visiteur, forçable par la cave ; récurrences, journées entières et fuseaux Outlook gérés par `ical.js`. Sortie : flux privé des réservations, bouton « Ajouter à Google Agenda ».
+- Tests : Vitest 700, e2e 92 (dont 12 nouveaux à 390 px). Perf : aucune page au-dessus de 300 ms en local. Captures : `/mnt/project-files/agendas/`.
+- À vérifier avec une vraie cave : libellés des menus Google et Outlook, délai de publication (H-24).
 
 ### 05.12.2026 — Stratégie réseaux sociaux
 - Demande de Sam : creuser les réseaux sociaux dans un fil dédié. Proposition écrite dans `docs/reseaux-sociaux.md` (D-098, H-23) : réseaux tournés vers les caves, Instagram et Facebook pour la marque, LinkedIn de Sam pour la vision IA, l'agent rédige et Sam publie, 0 CHF. Ouverture proposée quand la cave pilote est choisie.

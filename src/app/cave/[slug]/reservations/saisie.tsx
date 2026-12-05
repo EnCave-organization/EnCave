@@ -67,7 +67,7 @@ const ATTENTE_RECHERCHE_MS = 400;
 /** Au-delà, les offres se choisissent dans une liste : des puces prendraient tout l'écran du téléphone. */
 const OFFRES_EN_PUCES = 6;
 
-const ETATS_FERMES: Record<string, string> = { bloque: "bloqué", ferme: "fermé", occupe: "occupé", passe: "passé" };
+const ETATS_FERMES: Record<string, string> = { bloque: "bloqué", ferme: "fermé", occupe: "occupé", externe: "occupé ailleurs", passe: "passé" };
 
 export function Saisie({
   slug,
@@ -125,7 +125,7 @@ export function Saisie({
   const courant = creneaux.find((c) => c.heure === heure);
   const probleme = courant
     ? ETATS_FERMES[courant.etat] && courant.etat !== "passe"
-      ? MESSAGES_RESERVATION[courant.etat as "bloque" | "ferme" | "occupe"]
+      ? MESSAGES_RESERVATION[courant.etat as "bloque" | "ferme" | "occupe" | "externe"]
       : n > courant.restantes
         ? placesInsuffisantes(courant.restantes, n)
         : null

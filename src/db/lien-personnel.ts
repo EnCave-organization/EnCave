@@ -6,6 +6,8 @@
 import { and, eq } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
+import { actualiserAgendas } from "./agendas";
+import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
 import { alerterCave } from "./notifications";
 import { abandonnerEnAttente, payeDe, rembourserALAnnulation } from "./argent";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
@@ -127,6 +129,8 @@ export function annulerParVisiteur(cave: Cave, jeton: string, maintenant: Date, 
 
 /** Le visiteur change d'heure le même jour, vers une heure libre. */
 export async function changerHeureParVisiteur(cave: Cave, jeton: string, heure: string, maintenant: Date, b?: Base): Promise<void> {
+  // E2.6 — Les agendas reliés périmés sont relus avant de vérifier que l'heure est libre.
+  await actualiserAgendas(cave, maintenant, DELAI_CREATION_MS, b);
   const r = await lireParJeton(cave, jeton, maintenant, b);
   if (!r || r.etat !== "modifiable" || !r.autresHeures.some((h) => h.heure === heure)) refuser();
   const ligne = (await avecCave(cave.id, (tx) => parJeton(tx, jeton), b)) ?? refuser();
