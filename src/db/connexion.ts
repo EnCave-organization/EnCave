@@ -5,11 +5,14 @@
  */
 import { and, asc, eq, gt, gte, isNull, sql } from "drizzle-orm";
 import { avecCave, base, type Base } from "./client";
+import { compterIp, noterIp } from "./limites";
 import { caves, codesConnexion, journal, membres, sessions } from "./schema";
 import {
   CODE_ESSAIS_MAX,
   CODE_VALIDITE_MINUTES,
   CODES_PAR_HEURE_MAX,
+  CODES_PAR_IP_HEURE_MAX,
+  codeAffiche,
   SESSION_JOURS,
   SESSION_PROLONGEE_APRES_HEURES,
   empreinte,
@@ -44,22 +47,32 @@ function versAcces(l: { cave: typeof caves.$inferSelect; membreId: string; nom: 
 }
 
 export type CodeDemande =
+  /** Toute adresse valide reçoit un code (D-099) : `acces` est vide pour une adresse sans cave, l'écran ne le dit pas. */
   | { etat: "envoye"; code: string; acces: Acces[] }
-  /** Adresse sans accès : on ne le dit pas à l'écran (personne ne devine qui est client). */
-  | { etat: "inconnu" }
   | { etat: "trop_de_codes" };
 
-/** Prépare un code pour cette adresse. L'envoi par e-mail se fait à côté, derrière le garde-fou (D-064). */
-export async function demanderCode(emailSaisi: string, { maintenant = new Date(), b = base() }: { maintenant?: Date; b?: Base } = {}): Promise<CodeDemande> {
+type OptionsCode = { maintenant?: Date; b?: Base; ip?: string; env?: Record<string, string | undefined> };
+
+/**
+ * Prépare un code pour cette adresse, connue ou non (D-099 : même écran pour se connecter et s'inscrire).
+ * L'envoi par e-mail se fait à côté, derrière le garde-fou (D-064).
+ * Limites : par adresse et par IP, sauf quand le code s'affiche à l'écran (aucun e-mail ne part, aucune vraie boîte).
+ */
+export async function demanderCode(emailSaisi: string, { maintenant = new Date(), b = base(), ip, env = process.env }: OptionsCode = {}): Promise<CodeDemande> {
   const email = normaliserEmail(emailSaisi);
   const acces = await accesDe(email, b);
-  if (!acces.length) return { etat: "inconnu" };
-  const [{ n }] = await b
-    .select({ n: sql<number>`count(*)::int` })
-    .from(codesConnexion)
-    .where(and(eq(codesConnexion.email, email), gte(codesConnexion.creeLe, new Date(maintenant.getTime() - HEURE))));
-  // La limite protège une vraie boîte e-mail ; une cave fictive affiche son code et n'envoie rien (parcours, campagnes de test).
-  if (n >= CODES_PAR_HEURE_MAX && !acces.every((a) => a.demonstration)) return { etat: "trop_de_codes" };
+  const exemptee = codeAffiche(acces, email, env);
+  if (!exemptee) {
+    const [{ n }] = await b
+      .select({ n: sql<number>`count(*)::int` })
+      .from(codesConnexion)
+      .where(and(eq(codesConnexion.email, email), gte(codesConnexion.creeLe, new Date(maintenant.getTime() - HEURE))));
+    if (n >= CODES_PAR_HEURE_MAX) return { etat: "trop_de_codes" };
+    if (ip !== undefined) {
+      if ((await compterIp("code", ip, new Date(maintenant.getTime() - HEURE), b)) >= CODES_PAR_IP_HEURE_MAX) return { etat: "trop_de_codes" };
+      await noterIp("code", ip, maintenant, b);
+    }
+  }
   const code = genererCode();
   await b.insert(codesConnexion).values({
     email,
@@ -122,6 +135,19 @@ export async function sessionDuJeton(jeton: string, { maintenant = new Date(), b
       .where(eq(sessions.id, sessionId));
   }
   return { email, acces: lignes.map(versAcces) };
+}
+
+/**
+ * L'adresse e-mail d'une session valide, avec ou sans cave (D-099) : pour « Ouvrir ma cave »,
+ * quand l'adresse est confirmée mais n'a encore aucun accès. Ne lit que `sessions`.
+ */
+export async function emailDeSession(jeton: string, { maintenant = new Date(), b = base() }: { maintenant?: Date; b?: Base } = {}): Promise<string | null> {
+  if (!jeton) return null;
+  const [s] = await b
+    .select({ email: sessions.email })
+    .from(sessions)
+    .where(and(eq(sessions.empreinte, empreinte(jeton)), gt(sessions.expireLe, maintenant)));
+  return s?.email ?? null;
 }
 
 /** Se déconnecter : la session de cet appareil est effacée. */

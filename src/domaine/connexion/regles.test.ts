@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailValide, empreinteCode, genererCode, genererJeton, nettoyerCode, normaliserEmail, pageDeDepart, peutAcceder, resteUnProprietaire, suiteSure } from "./regles";
+import { adresseDeTest, codeAffiche, emailValide, empreinteCode, genererCode, genererJeton, nettoyerCode, normaliserEmail, pageDeDepart, peutAcceder, resteUnProprietaire, suiteSure } from "./regles";
 
 describe("connexion : règles", () => {
   it("compare les adresses sans majuscules ni espaces", () => {
@@ -49,5 +49,25 @@ describe("connexion : règles", () => {
   it("garde toujours au moins un propriétaire", () => {
     expect(resteUnProprietaire(["bureau", "accueil"])).toBe(false);
     expect(resteUnProprietaire(["proprietaire", "accueil"])).toBe(true);
+  });
+});
+
+describe("adresse de test et code à l'écran (D-099)", () => {
+  it("adresseDeTest : seulement le domaine réservé .example", () => {
+    expect(adresseDeTest("a@b.example")).toBe(true);
+    expect(adresseDeTest(" A@B.EXAMPLE ")).toBe(true);
+    expect(adresseDeTest("a@b.ch")).toBe(false);
+    expect(adresseDeTest("a@example.com")).toBe(false);
+  });
+
+  it("le code ne s'affiche que pour une cave de démonstration, ou une adresse .example en mode essai", () => {
+    const demo = [{ demonstration: true }];
+    const vraie = [{ demonstration: false }];
+    expect(codeAffiche(demo, "claire@trois-murets.example", {})).toBe(true);
+    expect(codeAffiche([...demo, ...vraie], "x@y.ch", {})).toBe(false);
+    // Piège : « every » vaut vrai sur une liste vide.
+    expect(codeAffiche([], "x@exemple.ch", { ENCAVE_DEMO: "oui" })).toBe(false);
+    expect(codeAffiche([], "x@exemple.example", {})).toBe(false);
+    expect(codeAffiche([], "x@exemple.example", { ENCAVE_DEMO: "oui" })).toBe(true);
   });
 });

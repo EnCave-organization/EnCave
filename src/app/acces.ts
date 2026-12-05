@@ -5,15 +5,19 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { definirAuteur } from "@/db/client";
 import type { Cave } from "@/db/offres";
-import { sessionDuJeton, type Acces, type Session } from "@/db/connexion";
+import { emailDeSession, sessionDuJeton, type Acces, type Session } from "@/db/connexion";
 import { COOKIE_SESSION, pageDeDepart, peutAcceder, type Partie } from "@/domaine/connexion/regles";
 
 /** La session de cette requête : lue une fois par affichage (`cache`), et une fois par action (mémoire par requête). */
 const memoire = new WeakMap<object, Promise<Session | null>>();
 
 async function lireSession(): Promise<Session | null> {
+  // Cache Components : la session est lue à chaque demande. Sans `connection()`, la lecture de l'heure qui suit
+  // (`new Date()` dans `sessionDuJeton`) était signalée pendant le pré-rendu des liens (page « Aujourd'hui », « /connexion »).
+  await connection();
   const pot = await cookies();
   const deja = memoire.get(pot);
   if (deja) return deja;
@@ -24,6 +28,16 @@ async function lireSession(): Promise<Session | null> {
 }
 
 export const sessionCourante = cache(lireSession);
+
+/**
+ * D-099 — L'adresse e-mail confirmée par un code, avec ou sans cave : pour « Ouvrir ma cave ».
+ * Ne donne accès à aucune cave (`sessionCourante` reste la seule porte du back-office).
+ */
+export const emailConnecte = cache(async (): Promise<string | null> => {
+  await connection();
+  const jeton = (await cookies()).get(COOKIE_SESSION)?.value;
+  return jeton ? emailDeSession(jeton) : null;
+});
 
 // Le journal note la personne connectée (traçabilité, section 9).
 definirAuteur(async (caveId) => {

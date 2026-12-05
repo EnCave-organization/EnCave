@@ -1,4 +1,4 @@
-// Monte et rend le film « Voir une démo » en deux formats (D-102), avec HyperFrames.
+// Monte et rend le film « Voir une démo » en deux formats (D-103), avec HyperFrames.
 // Usage : node scripts/demo-video/monter.mjs [--apercu 2,14,30]
 //   sans option : rend public/demo/encave-demo-paysage.mp4 et public/demo/encave-demo-portrait.mp4,
 //   et leurs images d'aperçu (.jpg) ;

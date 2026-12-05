@@ -13,6 +13,7 @@
 @import "../styles/demandes.css";
 @import "../styles/jour.css";
 @import "../styles/paiement.css";
+@import "../styles/inscription.css";
 /* Refonte du back-office (4.12.2026) : la finition du skill high-end-visual-design, en dernier. */
 @import "../styles/finition.css";
 
@@ -60,3 +61,7 @@
   --font-ui: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+
+/* Visible seulement pour les lecteurs d'écran et le clavier */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ec-btn:has(.sr-only:focus-visible){outline:2px solid var(--brand-text);outline-offset:2px}

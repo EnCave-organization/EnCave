@@ -1,5 +1,5 @@
 /**
- * Le film de la démo (D-102), rendu par scripts/demo-video/monter.mjs à partir des vrais écrans de la cave fictive.
+ * Le film de la démo (D-103), rendu par scripts/demo-video/monter.mjs à partir des vrais écrans de la cave fictive.
  * Deux formats : l'un ou l'autre est masqué par la feuille de style selon l'écran. Rien ne se télécharge avant
  * le toucher sur « lecture » (preload="none") : la page reste légère, seule l'image d'aperçu se charge.
  */

@@ -1,0 +1,173 @@
+/**
+ * Les règles pures des quatre premiers pas et du premier jour dans Aujourd'hui (D-099).
+ * Rien n'y touche la base ni le réseau.
+ */
+import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { LANGUES, type Langue } from "@/domaine/offres/choix";
+import { texteDans, titreOffre, type Offre } from "@/domaine/offres/regles";
+import { erreursParChamp, lireMontant, schemaSaisieOffre, type OffreSaisie } from "@/domaine/offres/saisie";
+import {
+  ADRESSE_MAX,
+  DUREE_PREMIERE_OFFRE,
+  ENTREES_LISTE,
+  MESSAGES_PAS,
+  PAS_DE_DEPART,
+  PLACES_PREMIERE_OFFRE,
+  TITRE_OFFRE_MAX,
+  type EntreeListe,
+  type PasDeDepart,
+} from "./choix";
+
+/* ---------- Les pas ---------- */
+
+export function estPas(valeur: string): valeur is PasDeDepart {
+  return (PAS_DE_DEPART as readonly string[]).includes(valeur);
+}
+/** 1 à 4. */
+export const numeroDuPas = (pas: PasDeDepart): number => PAS_DE_DEPART.indexOf(pas) + 1;
+export const pasSuivant = (pas: PasDeDepart): PasDeDepart | null => PAS_DE_DEPART[PAS_DE_DEPART.indexOf(pas) + 1] ?? null;
+export const pasPrecedent = (pas: PasDeDepart): PasDeDepart | null => PAS_DE_DEPART[PAS_DE_DEPART.indexOf(pas) - 1] ?? null;
+
+/** Une offre « sur demande » n'a pas d'horaires : après elle, on passe directement au lien. */
+export function pasApresOffre(mode: ModeDisponibilite): PasDeDepart {
+  return mode === "sur_demande" ? "lien" : "horaires";
+}
+
+/* ---------- Pas 1 : ta cave ---------- */
+
+export type SaisiePas1 = { langues: string[]; jours: string[]; adresse: string };
+export type ValeursPas1 = {
+  langues: Langue[];
+  /** `null` : aucun jour choisi (on ne l'écrit pas comme « fermé »). */
+  jours: number[] | null;
+  /** `null` : on garde l'adresse actuelle (la commune, au départ). */
+  adresse: string | null;
+};
+
+/** Langues, jours d'ouverture (1 = lundi … 7 = dimanche) et adresse du caveau. */
+export function validerPas1(s: SaisiePas1): { ok: true; valeurs: ValeursPas1 } | { ok: false; erreurs: Partial<Record<keyof SaisiePas1, string>> } {
+  const erreurs: Partial<Record<keyof SaisiePas1, string>> = {};
+  const connues = new Set(s.langues.filter((l): l is Langue => (LANGUES as readonly string[]).includes(l)));
+  if (!s.langues.length || connues.size !== new Set(s.langues).size) erreurs.langues = MESSAGES_PAS.langues;
+  const nombres = s.jours.map((j) => (/^\d$/.test(j) ? Number(j) : Number.NaN));
+  if (nombres.some((j) => !(j >= 1 && j <= 7))) erreurs.jours = MESSAGES_PAS.jours;
+  const adresse = s.adresse.trim();
+  if (adresse.length > ADRESSE_MAX) erreurs.adresse = MESSAGES_PAS.adresse;
+  if (Object.keys(erreurs).length) return { ok: false, erreurs };
+  const jours = [...new Set(nombres)].sort((a, b) => a - b);
+  return {
+    ok: true,
+    valeurs: { langues: LANGUES.filter((l) => connues.has(l)).sort((a, b) => s.langues.indexOf(a) - s.langues.indexOf(b)), jours: jours.length ? jours : null, adresse: adresse || null },
+  };
+}
+
+/* ---------- Pas 2 : la première offre ---------- */
+
+export type ChampsPremiereOffre = { titre: string; prix: string; duree: string; places: string };
+export type ErreursPremiereOffre = Partial<Record<keyof ChampsPremiereOffre | "autre", string>>;
+
+const francs = (centimes: number | null) => (centimes === null ? "" : String(Math.round(centimes) / 100));
+
+/**
+ * Ce que la cave saisit au deuxième pas (titre, prix, durée, places) posé sur une offre de départ :
+ * une offre neuve (`nouvelleOffre`), ou la première offre déjà écrite, qui garde alors tout le reste.
+ * Passe par le même contrôle que la fiche de l'offre.
+ */
+export function saisieDepuisPremiereOffre(
+  c: ChampsPremiereOffre,
+  depart: Offre,
+): { ok: true; saisie: OffreSaisie } | { ok: false; erreurs: ErreursPremiereOffre } {
+  const erreurs: ErreursPremiereOffre = {};
+  const titre = c.titre.trim();
+  if (!titre) erreurs.titre = MESSAGES_PAS.titre;
+  else if (titre.length > TITRE_OFFRE_MAX) erreurs.titre = MESSAGES_PAS.titreLong;
+  const prix = lireMontant(c.prix);
+  if (prix === null || prix === 0) erreurs.prix = MESSAGES_PAS.prix;
+  else if (Number.isNaN(prix)) erreurs.prix = MESSAGES_PAS.prixIllisible;
+  const duree = /^\d+$/.test(c.duree.trim()) ? Number(c.duree) : Number.NaN;
+  if (!(duree >= DUREE_PREMIERE_OFFRE.min && duree <= DUREE_PREMIERE_OFFRE.max)) erreurs.duree = MESSAGES_PAS.duree;
+  const places = /^\d+$/.test(c.places.trim()) ? Number(c.places) : Number.NaN;
+  if (!(places >= PLACES_PREMIERE_OFFRE.min && places <= PLACES_PREMIERE_OFFRE.max)) erreurs.places = MESSAGES_PAS.places;
+  if (Object.keys(erreurs).length) return { ok: false, erreurs };
+
+  const lu = schemaSaisieOffre.safeParse({
+    type: depart.type,
+    titre,
+    description: texteDans(depart, "fr")?.description ?? "",
+    modePrix: depart.modePrix,
+    prix: francs(prix),
+    prixEnfant: francs(depart.prixEnfantCentimes),
+    duree: String(duree),
+    personnesMin: String(Math.min(depart.personnesMin, places)),
+    personnesMax: String(places),
+    languesParlees: [...depart.languesParlees],
+    confirmation: depart.confirmation,
+    delaiMinHeures: String(depart.delaiMinHeures),
+    annulationGratuiteHeures: String(depart.annulationGratuiteHeures),
+    modePaiement: depart.modePaiement,
+    acomptePourcent: depart.acomptePourcent === null ? "" : String(depart.acomptePourcent),
+    lieu: depart.lieu,
+    infosPratiques: depart.infosPratiques,
+    options: depart.options.map((o) => ({ nom: o.nom, prix: francs(o.prixCentimes) })),
+    traductions: [],
+  });
+  if (!lu.success) return { ok: false, erreurs: { autre: Object.values(erreursParChamp(lu.error))[0] ?? MESSAGES_PAS.autre } };
+  return { ok: true, saisie: lu.data };
+}
+
+export { resumeCreneaux } from "./resume-creneaux";
+
+/* ---------- Aujourd'hui, premier jour ---------- */
+
+export type EtatOuverture = "publier" | "horaires" | "ouverte" | "masquee";
+
+/** La carte dorée : pas d'offre en ligne, offre sans créneau, cave ouverte ; plus rien dès la première réservation. */
+export function etatOuverture(e: { offresPubliees: number; offresReservables: number; reservations: number }): EtatOuverture {
+  if (e.reservations > 0) return "masquee";
+  if (e.offresPubliees === 0) return "publier";
+  return e.offresReservables === 0 ? "horaires" : "ouverte";
+}
+
+export type EntreeDeListe = { cle: EntreeListe; fait: boolean; bientot?: boolean };
+
+/** Une offre publiée est « traduite » quand chaque autre langue de la cave a un texte relu. */
+export function offreTraduite(offre: Offre, languesCave: readonly Langue[]): boolean {
+  return languesCave.filter((l) => l !== "fr").every((l) => {
+    const t = texteDans(offre, l);
+    return !!t && t.etat === "relu" && !!t.titre.trim();
+  }) && !!titreOffre(offre);
+}
+
+/** La liste « Pour aller plus loin », cochée d'après ce qui existe vraiment en base. */
+export function entreesDeLaListe(e: {
+  offrePubliee: boolean;
+  paiementPret: boolean;
+  membres: number;
+  pasOuverts: readonly string[];
+  languesCave: readonly string[];
+  offreTraduite: boolean;
+}): EntreeDeListe[] {
+  const autresLangues = e.languesCave.some((l) => l !== "fr");
+  const fait: Record<EntreeListe, boolean> = {
+    offre: e.offrePubliee,
+    whatsapp: false,
+    paiement: e.paiementPret,
+    equipe: e.membres > 1,
+    module: e.pasOuverts.includes("module"),
+    messages: e.pasOuverts.includes("messages"),
+    traduction: e.offreTraduite,
+  };
+  return ENTREES_LISTE.filter((cle) => cle !== "traduction" || autresLangues).map((cle) => ({ cle, fait: fait[cle], ...(cle === "whatsapp" ? { bientot: true } : {}) }));
+}
+
+/** « 2 sur 5 » : « Bientôt » ne compte pas. */
+export function avancementListe(liste: EntreeDeListe[]): { faits: number; total: number } {
+  const comptees = liste.filter((e) => !e.bientot);
+  return { faits: comptees.filter((e) => e.fait).length, total: comptees.length };
+}
+
+/** La liste s'affiche tant que la cave ne l'a pas masquée et qu'il reste quelque chose à faire. */
+export function listeVisible(liste: EntreeDeListe[], masqueeLe: Date | null): boolean {
+  const { faits, total } = avancementListe(liste);
+  return !masqueeLe && faits < total;
+}

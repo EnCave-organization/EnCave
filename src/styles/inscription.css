@@ -1,0 +1,112 @@
+/*
+ * Inscription des caves (D-099) : « Entrer » et « Ouvrir ma cave ». Mise en page de la maquette
+ * (docs/maquettes/inscription), avec les variables du design system : aucune couleur ni police en dur.
+ */
+.inscription{align-items:center}
+.inscription .connexion-boite{max-width:440px;padding:var(--space-6);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);box-shadow:var(--shadow-raised)}
+.inscription .eyebrow{margin:0;font:600 12px/16px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--brand-text)}
+.inscription .eyebrow-ligne{display:flex;align-items:center;gap:var(--space-2)}
+.inscription .ec-btn--block{display:flex;align-items:center;justify-content:center;gap:var(--space-2);width:100%}
+.inscription .ec-btn--lien{min-height:0;padding:0;border:0;background:none;color:var(--brand-text);font:500 14px/20px var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
+.inscription .banniere-ouvrir{margin-top:0}
+
+/* Code à 6 cases */
+.saisie-code-cases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-2)}
+.saisie-code-case{height:56px;min-height:56px;padding:0;text-align:center;font:700 24px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.saisie-code.is-error .saisie-code-case{border-color:var(--danger-text);color:var(--danger-text)}
+.saisie-code-erreur{font-size:13px;font-weight:500;color:var(--danger-text)}
+
+/* Retrouver sa cave */
+.ouvrir-recherche{display:grid;gap:var(--space-3)}
+.ouvrir-resultats{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.ouvrir-resultat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--touch-min);padding:var(--space-3) var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ouvrir-resultat:hover{background:var(--surface-hover)}
+.ouvrir-resultat b{font-weight:600}
+.ouvrir-resultat span{color:var(--ink-2);font-size:13px}
+.ouvrir-resultat[disabled]{opacity:.6;cursor:not-allowed}
+.ouvrir-vide{margin:0;color:var(--ink-2);font-size:14px}
+.ouvrir-champs{display:grid;gap:var(--space-4)}
+.ouvrir-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.ouvrir-case{display:flex;gap:var(--space-3);align-items:flex-start;min-height:var(--touch-min);font-size:14px;line-height:20px}
+.ouvrir-case input{margin-top:3px;width:18px;height:18px;accent-color:var(--brand)}
+.ouvrir-case a{color:var(--brand-text);text-decoration:underline;text-underline-offset:3px}
+.ouvrir-erreur{color:var(--danger-text);font-size:13px;font-weight:500}
+.ouvrir-pied{display:grid;gap:var(--space-2);margin-top:var(--space-2)}
+@media (max-width:599px){
+  .inscription{padding:var(--space-4)}
+  .inscription .connexion-boite{padding:var(--space-4)}
+  /* Le bouton principal reste sous le pouce. */
+  .ouvrir-pied{position:sticky;bottom:0;padding:var(--space-3) 0;background:var(--surface)}
+}
+
+/* Pages « conditions » et « confidentialité » provisoires */
+.texte-legal{max-width:640px;margin:0 auto;padding:var(--space-8) var(--space-4);display:grid;gap:var(--space-4)}
+
+/* Les quatre premiers pas (D-099) : même carte, un peu plus large */
+.inscription--pas .connexion-boite{max-width:520px}
+.inscription--pas .form{display:grid;gap:var(--space-4)}
+.pas-haut{display:flex;align-items:center;gap:var(--space-2)}
+.pas-retour{display:grid;place-items:center;width:var(--touch-min);height:var(--touch-min);margin-left:calc(var(--space-3) * -1);border-radius:50%;color:var(--ink-2)}
+.pas-retour:hover{background:var(--surface-hover)}
+.pas-barre{flex:1;display:flex;align-items:center;gap:var(--space-3);font:700 12px/1 var(--font-ui);color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pas-segments{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-1)}
+.pas-segments i{height:6px;border-radius:var(--radius-pill);background:var(--surface-muted);box-shadow:inset 0 0 0 1px var(--line)}
+.pas-segments i.on{background:var(--brand);box-shadow:none}
+.pas-groupe{border:0;margin:0;padding:0;min-width:0}
+.pas-groupe legend{padding:0;margin-bottom:var(--space-2)}
+.pas-ou{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-2);font-size:13px;color:var(--ink-3)}
+.pas-ou::before,.pas-ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.pas-modeles{display:grid;gap:var(--space-2)}
+.pas-modele{display:block;width:100%;min-height:var(--touch-min);padding:var(--space-3) var(--space-4);text-align:left;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .1s ease-out}
+.pas-modele:active{transform:scale(.98)}
+.pas-modele b{display:block;font-weight:600}
+.pas-modele small{font-size:13px;color:var(--ink-2)}
+.pas-modele[aria-pressed=true]{background:var(--brand-tint);border-color:var(--brand-text);box-shadow:inset 0 0 0 1px var(--brand-text)}
+.pas-note{display:flex;gap:var(--space-3);align-items:flex-start;background:var(--ai-tint);color:var(--ai-ink)}
+.pas-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.pas-prix{position:relative}
+.pas-prix .ec-input{padding-right:56px}
+.pas-prix span{position:absolute;right:var(--space-4);top:50%;translate:0 -50%;font-size:13px;color:var(--ink-3);pointer-events:none}
+.pas-valeur{min-width:64px}
+.pas-aide{margin:0}
+.pas-pied{display:grid;gap:var(--space-2);margin-top:var(--space-2)}
+.pas-plus-tard{display:block;margin:var(--space-2) auto 0;text-align:center}
+.pas-dicter .ec-card{margin-top:var(--space-2)}
+.pas-heure{display:inline-flex;align-items:center;gap:var(--space-1);padding-right:2px;font-size:16px;font-variant-numeric:tabular-nums;cursor:default}
+.pas-heure button{display:grid;place-items:center;width:var(--control-md);height:var(--control-md);border:0;border-radius:50%;background:none;color:var(--ink-3);cursor:pointer}
+.pas-heure button:hover{background:var(--surface-hover)}
+ul.chips{list-style:none;margin:0;padding:0}
+.pas-ajout{display:grid;grid-template-columns:1fr auto;gap:var(--space-3);align-items:end;margin-top:var(--space-2)}
+.pas-resume{margin:0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--surface-muted);color:var(--ink-2)}
+.pas-lien{display:flex;align-items:center;gap:var(--space-3);min-height:var(--control-md);padding:var(--space-1) var(--space-4);border-radius:var(--radius-md);background:var(--surface-muted);font:600 16px/1.2 var(--font-ui);overflow-wrap:anywhere}
+.pas-qr{display:grid;place-items:center;margin:var(--space-4) 0 var(--space-2)}
+.pas-qr-cadre{width:176px;height:176px;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-lg);background:#fff;box-shadow:var(--shadow-raised)}
+.pas-qr-cadre svg{display:block;width:100%;height:100%}
+.pas-aide-qr{margin:0;text-align:center;color:var(--ink-2);font-size:13px}
+.pas-paire{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin-top:var(--space-2)}
+.pas-paire .ec-btn{display:inline-flex;justify-content:center;align-items:center;gap:var(--space-2)}
+.pas-copie{display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:20px;margin:0;color:var(--ok-ink);font-weight:600;font-size:14px}
+
+/* Aujourd'hui, premier jour : la carte et la liste « Pour aller plus loin » */
+.carte-ouverture{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--brand-line);border-radius:var(--radius-lg);background:var(--brand-tint)}
+.carte-ouverture h2{margin:0;font:700 18px/24px var(--font-ui)}
+.carte-ouverture p{margin:0;color:var(--ink-2)}
+.carte-ouverture .acts-ligne{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.liste-loin{padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.liste-loin-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.liste-loin-tete h2{margin:0;font:700 16px/22px var(--font-ui)}
+.liste-loin .progres{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-3);font-size:13px;color:var(--ink-2)}
+.liste-loin .jauge{flex:1;height:6px;border-radius:var(--radius-pill);background:var(--surface-muted);overflow:hidden}
+.liste-loin .jauge b{display:block;height:100%;border-radius:var(--radius-pill);background:var(--ok-mark);transform-origin:left;transform:scaleX(var(--p))}
+.liste-loin ul{list-style:none;margin:var(--space-3) 0 0;padding:0}
+.liste-loin li+li{border-top:1px solid var(--line)}
+.liste-loin .entree{display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:56px;padding:var(--space-2) 0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.liste-loin .entree.is-fait,.liste-loin .entree.is-bientot{cursor:default}
+.liste-loin .coche{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-control);flex:none;color:transparent}
+.liste-loin .is-fait .coche{background:var(--ok-mark);color:var(--on-brand);box-shadow:none}
+.liste-loin .entree b{display:block;font-weight:600}
+.liste-loin .is-fait b{color:var(--ink-2)}
+.liste-loin .entree small{display:block;font-size:13px;color:var(--ink-2)}
+.liste-loin .entree>.ec-icon:last-child{margin-left:auto;color:var(--ink-3)}
+.liste-loin .bientot{margin-left:auto;padding:2px var(--space-2);border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--ink-2);font-size:12px;font-weight:600}
+.liste-loin .masquer{margin-top:var(--space-2)}

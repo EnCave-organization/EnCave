@@ -1,0 +1,53 @@
+"use server";
+/**
+ * « Ouvrir ma cave » (D-099) : chercher sa cave dans le registre, puis l'ouvrir.
+ * Les deux actions demandent une adresse confirmée par un code (session, avec ou sans cave).
+ */
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { emailConnecte } from "@/app/acces";
+import { chercherDansRegistre, RechercheRefusee } from "@/db/registre";
+import { ouvrirCave } from "@/db/inscription";
+import { adresseIp } from "@/domaine/module/regles";
+import { MESSAGES_REFUS_OUVERTURE, pageApresOuverture, validerOuverture, type ErreursOuverture } from "@/domaine/inscription/regles";
+
+export type FicheProposee = { slug: string; nom: string; commune: string; site: string | null; dejaOuverte: boolean };
+
+/** Trois fiches au plus. Sans session ou avec une recherche trop courte : rien. */
+export async function chercherCaveAction(q: string): Promise<FicheProposee[]> {
+  if (!(await emailConnecte())) return [];
+  try {
+    const fiches = await chercherDansRegistre(String(q));
+    return fiches.map(({ slug, nom, commune, site, dejaOuverte }) => ({ slug, nom, commune, site, dejaOuverte }));
+  } catch (e) {
+    if (e instanceof RechercheRefusee) return [];
+    throw e;
+  }
+}
+
+export type EtatOuverture = {
+  valeurs?: { nom: string; commune: string; site: string; prenom: string; nomFamille: string; conditions: boolean; registreSlug: string };
+  erreurs?: ErreursOuverture;
+  refus?: string;
+};
+
+export async function ouvrirCaveAction(_avant: EtatOuverture, fd: FormData): Promise<EtatOuverture> {
+  const email = await emailConnecte();
+  if (!email) redirect("/inscription");
+  const texte = (k: string) => String(fd.get(k) ?? "");
+  const valeurs = {
+    nom: texte("nom"),
+    commune: texte("commune"),
+    site: texte("site"),
+    prenom: texte("prenom"),
+    nomFamille: texte("nomFamille"),
+    conditions: texte("conditions") === "oui",
+    registreSlug: texte("registreSlug"),
+  };
+  const v = validerOuverture(valeurs);
+  if (!v.ok) return { valeurs, erreurs: v.erreurs };
+  const r = await ouvrirCave({ email, saisie: v.saisie, registreSlug: valeurs.registreSlug || null, ip: adresseIp(await headers()) });
+  if (r.etat === "ouverte") redirect(pageApresOuverture(r.slug));
+  if (r.raison === "deja_ouverte") redirect(pageApresOuverture(r.slug));
+  return { valeurs, refus: MESSAGES_REFUS_OUVERTURE[r.raison] };
+}

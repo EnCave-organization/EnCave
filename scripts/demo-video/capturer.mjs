@@ -1,4 +1,4 @@
-// Capture les vrais écrans de la cave de démonstration pour la vidéo « Voir une démo » (D-102).
+// Capture les vrais écrans de la cave de démonstration pour la vidéo « Voir une démo » (D-103).
 // Usage : node scripts/demo-video/capturer.mjs [adresse de l'application, défaut http://localhost:3000]
 // Écrit les images dans scripts/demo-video/film/captures/. Le film (HyperFrames) les anime ensuite.
 // Le visiteur réserve vraiment : à lancer sur une application locale ou de test (mode essai, rien ne part),
