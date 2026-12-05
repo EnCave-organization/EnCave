@@ -1,12 +1,16 @@
-import { AlertTriangle, Ban, ChevronLeft, ChevronRight, Lock, Plus, Undo2, X } from "lucide-react";
+import { after } from "next/server";
+import { AlertTriangle, Ban, CalendarDays, ChevronLeft, ChevronRight, Lock, Plus, RefreshCw, Undo2, X } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { MESSAGE_REFUS_ROLE } from "@/domaine/connexion/regles";
 import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import { libelleEtatCreneau, libelleJour, libelleMois, libellePlage, libelleSemaine } from "@/domaine/calendrier/format";
-import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
-import { creneauxSurPlage, fermetureDu, JOURS_SEMAINE, messageFermeture, type Creneau } from "@/domaine/calendrier/regles";
+import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, instantDepuis, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
+import { creneauxSurPlage, externesDuCreneau, externesDuJour, fermetureDu, JOURS_SEMAINE, messageFermeture, type Creneau } from "@/domaine/calendrier/regles";
+import { actualiserAgendas } from "@/db/agendas";
+import { DELAI_ARRIERE_PLAN_MS, LIBELLES_SOURCE_AGENDA, type EvenementExterne } from "@/domaine/agendas/choix";
+import { enRetard, lectureLaPlusAncienne, libelleAge, nomSource, plageExterne, titreAffiche } from "@/domaine/agendas/regles";
 import { titreOffre } from "@/domaine/offres/regles";
 import { libelleDuree } from "@/domaine/offres/format";
 import type { OffreEnBase } from "@/db/offres";
@@ -39,12 +43,14 @@ const MESSAGES: Record<string, string> = {
 const ancre = (c: Pick<Creneau, "offreId" | "heure">) => `c-${c.offreId}-${c.heure.replace(":", "")}`;
 
 function classeTuile(c: Creneau, offre: OffreEnBase): string {
+  if (c.etat === "externe") return " ec-slot--external";
   if (c.etat === "ferme" || c.etat === "bloque" || c.etat === "occupe") return " ec-slot--closed";
   if (c.etat === "complet") return " ec-slot--full";
   return offre.type === "visite" ? " ec-slot--visit" : "";
 }
 
-function ligneTuile(c: Creneau): string {
+function ligneTuile(c: Creneau, occupeDans: string): string {
+  if (c.etat === "externe") return `Occupé dans ${occupeDans}`;
   if (c.etat === "bloque") return "Bloqué";
   if (c.etat === "occupe") return "Pas proposé";
   if (c.etat === "complet") return `Complet · ${c.prises} / ${c.capacite}`;
@@ -89,7 +95,18 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   // où on les glisse d'un jour à l'autre sur ordinateur (retour de Sam, 4.12.2026).
   const detaille = vue === "jour" ? jour : choisi;
   const joursDetailles = vue === "semaine" ? Array.from({ length: 7 }, (_, i) => ajouterJours(du, i)) : detaille ? [detaille] : [];
-  const { offres, dispo, reservations } = await chargerCalendrier(cave.id, undefined, { reservationsDes: joursDetailles });
+  const { offres, dispo, reservations, agendas } = await chargerCalendrier(cave.id, undefined, { reservationsDes: joursDetailles, avecAgendas: true });
+  // E2.6 — Les agendas reliés se relisent après la réponse : l'Agenda n'attend jamais un agenda lent.
+  if (agendas.length) after(() => actualiserAgendas(cave, new Date(), DELAI_ARRIERE_PLAN_MS));
+  const agendaDe = new Map(agendas.map((a) => [a.id, a]));
+  const role = cave.acces.role;
+  const nomOccupe = (liste: EvenementExterne[]) => nomSource(liste.map((e) => agendaDe.get(e.agendaId ?? "")?.source ?? "autre"));
+  const sourceEtNom = (e: EvenementExterne) => {
+    const a = agendaDe.get(e.agendaId ?? "");
+    return a ? `${LIBELLES_SOURCE_AGENDA[a.source]} · ${a.nom}` : LIBELLES_SOURCE_AGENDA.autre;
+  };
+  const enRetards = agendas.filter((a) => enRetard(a.derniereLectureOk, maintenant));
+  const lecture = lectureLaPlusAncienne(agendas);
   // Le planning montre ce que les visiteurs peuvent réserver : les offres publiées et en service.
   // Une offre sortie du service garde ses réservations visibles, sans ses créneaux (traitée comme « sur demande »).
   const visibles = offres.flatMap((o) =>
@@ -97,6 +114,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   );
   const ctx = contexteDe(cave, maintenant);
   const creneaux = creneauxSurPlage(visibles, du, au, dispo, ctx);
+  const occupeDuCreneau = (c: Creneau) => (c.etat === "externe" ? nomOccupe(externesDuCreneau(c, offreDe(c.offreId), dispo, ctx)) : "");
   const duChoisi = choisi ? creneauxSurPlage(visibles, choisi, choisi, dispo, ctx) : [];
   const offreDe = (id: string) => visibles.find((o) => o.id === id)!;
   const dansCreneau = (c: Creneau) => reservations.filter((r) => r.offreId === c.offreId && r.date === c.date && r.heure === c.heure);
@@ -121,7 +139,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         <b>
           <span className="num">{c.heure}</span> {titreOffre(o)}
         </b>
-        <span className="num">{ligneTuile(c)}</span>
+        <span className="num">{ligneTuile(c, occupeDuCreneau(c))}</span>
       </>
     );
     if (vue !== "semaine") {
@@ -164,6 +182,26 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     );
   };
 
+  /** Un rendez-vous d'un agenda relié, dans la vue semaine. */
+  function rendezVousExterne(e: EvenementExterne, date: DateLocale) {
+    return (
+      <span key={`${e.agendaId}-${e.uid}-${e.debut.getTime()}`} className="ec-slot ec-slot--external ag-ext">
+        <b className="num">{plageExterne(e, date)}</b>
+        {titreAffiche(e.titre, role)} · {sourceEtNom(e)}
+      </span>
+    );
+  }
+
+  /** Les créneaux et les rendez-vous externes d'un jour, dans l'ordre des heures. */
+  function melanger(liste: Creneau[], rendezVous: EvenementExterne[], date: DateLocale) {
+    const minuit = instantDepuis(date, "00:00")!.getTime();
+    const items = [
+      ...liste.map((c) => ({ t: c.debut.getTime(), noeud: tuile(c) })),
+      ...rendezVous.map((e) => ({ t: Math.max(e.debut.getTime(), minuit), noeud: rendezVousExterne(e, date) })),
+    ];
+    return items.sort((a, b) => a.t - b.t).map((i) => i.noeud);
+  }
+
   function vueSemaine() {
     return (
       <div className="ag-week">
@@ -172,6 +210,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           const fermeture = fermetureDu(d, dispo.fermetures);
           const liste = duJour(d);
           const personnes = liste.reduce((n, c) => n + c.prises, 0);
+          const rendezVous = externesDuJour(dispo.externes, d);
           return (
             <section key={d} className={`ag-day${d === aujourdhui ? " is-today" : ""}`} aria-label={libelleJour(d)} data-jour={d}>
               <h3>
@@ -189,9 +228,10 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
                     </span>
                     {/* Une fermeture n'annule rien : les réservations déjà prises restent visibles. */}
                     {liste.filter((c) => c.prises > 0).map(tuile)}
+                    {rendezVous.map((e) => rendezVousExterne(e, d))}
                   </>
-                ) : liste.length ? (
-                  liste.map(tuile)
+                ) : liste.length || rendezVous.length ? (
+                  melanger(liste, rendezVous, d)
                 ) : (
                   <span className="ag-none">Aucun créneau</span>
                 )}
@@ -216,7 +256,8 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           {Array.from({ length: 42 }, (_, i) => {
             const d = ajouterJours(du, i);
             const fermeture = fermetureDu(d, dispo.fermetures);
-            const ouverts = duJour(d).filter((c) => c.etat !== "ferme" && c.etat !== "bloque");
+            const ouverts = duJour(d).filter((c) => c.etat !== "ferme" && c.etat !== "bloque" && c.etat !== "externe");
+            const nbExternes = externesDuJour(dispo.externes, d).length;
             const personnes = ouverts.reduce((n, c) => n + c.prises, 0);
             const attendues = fermeture ? duJour(d).reduce((n, c) => n + c.prises, 0) : 0;
             const capacite = ouverts.reduce((n, c) => n + c.capacite, 0);
@@ -224,7 +265,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             const part = capacite ? personnes / capacite : 0;
             const classes = `ag-cell${d.slice(0, 7) !== mois ? " is-out" : ""}${d === aujourdhui ? " is-today" : ""}${fermeture || !ouverts.length ? " is-closed" : ""}`;
             return (
-              <Lien key={d} className={`${classes}${d === choisi ? " is-choisi" : ""}`} href={lienMois(d)} draggable={false} data-date={d} aria-current={d === choisi ? "date" : undefined} aria-label={`${libelleJour(d)}${fermeture ? `, fermé${attendues ? `, ${attendues} personnes réservées quand même` : ""}` : `, ${ouverts.length} créneaux, ${personnes} personnes`}`}>
+              <Lien key={d} className={`${classes}${d === choisi ? " is-choisi" : ""}`} href={lienMois(d)} draggable={false} data-date={d} aria-current={d === choisi ? "date" : undefined} aria-label={`${libelleJour(d)}${fermeture ? `, fermé${attendues ? `, ${attendues} personnes réservées quand même` : ""}` : `, ${ouverts.length} créneaux, ${personnes} personnes`}${nbExternes ? `, ${nbExternes} rendez-vous dans tes autres agendas` : ""}`}>
                 <b className="num">{Number(d.slice(8))}</b>
                 {fermeture ? (
                   <>
@@ -240,6 +281,12 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
                     {complets > 0 && <span className="ag-full">{complets > 1 ? `${complets} complets` : "1 complet"}</span>}
                   </>
                 ) : null}
+                {nbExternes > 0 && (
+                  <span className="ag-ext-p num" aria-hidden="true">
+                    <i />
+                    {nbExternes}
+                  </span>
+                )}
               </Lien>
             );
           })}
@@ -257,8 +304,39 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     );
   }
 
-  /** Le détail d'un jour : la vue jour, et le jour agrandi dans le mois. */
+  /** Le détail d'un jour : la vue jour, et le jour agrandi dans le mois, suivi de ce qui est noté dans les autres agendas. */
   function cartesDuJour(date: DateLocale, liste: Creneau[]) {
+    return (
+      <>
+        {cartesSansExternes(date, liste)}
+        {blocExternes(date)}
+      </>
+    );
+  }
+
+  /** E2.6 — « Dans tes autres agendas » : les rendez-vous du jour lus dans Outlook ou Google. */
+  function blocExternes(date: DateLocale) {
+    const liste = externesDuJour(dispo.externes, date);
+    if (!liste.length) return null;
+    return (
+      <section className="ec-card ag-externes" aria-label="Dans tes autres agendas">
+        <h3 className="ec-card-title">Dans tes autres agendas</h3>
+        <ul>
+          {liste.map((e) => (
+            <li key={`${e.agendaId}-${e.uid}-${e.debut.getTime()}`}>
+              <span className="num">{plageExterne(e, date)}</span>
+              <span className="t">
+                <b>{titreAffiche(e.titre, role)}</b>
+                <span>{sourceEtNom(e)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
+  function cartesSansExternes(date: DateLocale, liste: Creneau[]) {
     const fermeture = fermetureDu(date, dispo.fermetures);
     const reservees = liste.filter((c) => c.prises > 0);
     if (fermeture && reservees.length) {
@@ -314,8 +392,12 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   /** Un créneau du jour détaillé : qui vient, réserver, bloquer. */
   function carte(c: Creneau) {
     const o = offreDe(c.offreId);
-    const etat = libelleEtatCreneau(c);
-    const peutBloquer = c.etat !== "passe" && c.etat !== "bloque" && c.etat !== "ferme";
+    // Un créneau occupé dans un agenda relié a son bandeau : pas de pastille, et rien à bloquer ni débloquer.
+    const etat = c.etat === "externe" ? null : libelleEtatCreneau(c);
+    const peutBloquer = c.etat !== "passe" && c.etat !== "bloque" && c.etat !== "ferme" && c.etat !== "externe";
+    const externes = c.etat === "externe" ? externesDuCreneau(c, o, dispo, ctx) : [];
+    const occupe = nomOccupe(externes);
+    const titres = [...new Set(externes.map((e) => titreAffiche(e.titre, role)))].filter((t) => t !== titreAffiche(null, role));
     return (
       <section
         key={ancre(c)}
@@ -352,6 +434,16 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         ) : (
           <p className="slot-none">Personne pour l&apos;instant.</p>
         )}
+        {c.etat === "externe" && (
+          <div className="banner">
+            <Icone icone={CalendarDays} />
+            <span className="t">
+              <b>Occupé dans {occupe}</b>
+              {titres.length > 0 && <>Rendez-vous : {titres.join(", ")}. </>}
+              Pour libérer le créneau, déplace le rendez-vous dans {occupe}.
+            </span>
+          </div>
+        )}
         {gere && <div className="ag-card-acts">
           {c.etat !== "passe" && c.etat !== "ferme" && (
             <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/nouvelle?o=${c.offreId}&d=${c.date}&h=${c.heure}`}>
@@ -359,7 +451,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
               Réserver
             </Lien>
           )}
-          {c.etat === "bloque" ? (
+          {c.etat === "externe" ? null : c.etat === "bloque" ? (
             <form action={debloquer.bind(null, slug, c.offreId, c.date, c.heure)}>
               <input type="hidden" name="retour" value={retour} />
               <button type="submit" className="ec-btn ec-btn--sm">
@@ -432,6 +524,26 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           </div>
         )}
       </div>
+      {agendas.length > 0 && (
+        <p className="ag-lecture sync">
+          <Icone icone={RefreshCw} />
+          {lecture ? `Agendas reliés lus ${libelleAge(lecture, maintenant)}` : "Agendas reliés : pas encore lus"}
+        </p>
+      )}
+      {enRetards.length > 0 && (
+        <div className="banner banner--warn" role="alert">
+          <Icone icone={AlertTriangle} />
+          <span className="t">
+            <b>Agenda relié non lu depuis plus d&apos;une heure</b>
+            {enRetards.map((a) => a.nom).join(", ")} : les rendez-vous affichés ne sont peut-être plus à jour. Les réservations ne sont pas bloquées pour autant.
+          </span>
+          {peutAcceder(role, "agendas") && (
+            <Lien className="lnk" href={`/cave/${slug}/reglages/agenda`}>
+              Voir dans Réglages
+            </Lien>
+          )}
+        </div>
+      )}
       {String(q.erreur ?? "").startsWith("r-") ? <ErreurReservation erreur={q.erreur} /> : <ErreurCalendrier erreur={q.erreur} />}
       <div className="ag-bar">
         <div className="ag-nav">
@@ -491,6 +603,12 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             <i className="ec-slot ec-slot--closed" />
             Bloqué ou fermé
           </span>
+          {agendas.length > 0 && (
+            <span>
+              <i className="ec-slot ec-slot--external" />
+              Occupé dans {nomSource(agendas.map((a) => a.source))}
+            </span>
+          )}
         </div>
       )}
       <p className="foot">

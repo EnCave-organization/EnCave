@@ -27,6 +27,7 @@ export const MESSAGES_RESERVATION = {
   bloque: "Ce créneau est bloqué.",
   ferme: "La cave est fermée ce jour-là.",
   occupe: "Une offre incompatible est réservée à cette heure.",
+  externe: "Un rendez-vous de ton agenda relié occupe ce créneau.",
   motif: "Choisis un motif : il est noté dans l'historique.",
   action: "Cette action n'est plus possible pour cette réservation.",
   prix: "Indique un prix par personne.",
@@ -40,7 +41,7 @@ export const placesInsuffisantes = (restantes: number, demandees: number) =>
   `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} sur ce créneau, pas ${demandees}.`;
 
 /** Les états où la cave ne peut pas saisir sans forcer (le passé, jamais). */
-const FERMES_A_LA_SAISIE: EtatCreneau[] = ["bloque", "ferme", "occupe", "passe"];
+const FERMES_A_LA_SAISIE: EtatCreneau[] = ["bloque", "ferme", "occupe", "externe", "passe"];
 
 /**
  * E3.1 — L'heure que la saisie retient : celle que la cave a choisie si elle existe ce jour-là ;
@@ -101,6 +102,7 @@ export function verifierPlace(c: Pick<Creneau, "etat" | "restantes">, demandees:
     bloque: MESSAGES_RESERVATION.bloque,
     ferme: MESSAGES_RESERVATION.ferme,
     occupe: MESSAGES_RESERVATION.occupe,
+    externe: MESSAGES_RESERVATION.externe,
   };
   if (c.etat === "passe") return refus.passe!;
   if (forcer) return null;

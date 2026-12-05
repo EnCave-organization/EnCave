@@ -27,6 +27,7 @@ import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/
 import { ETATS_ENVOI, TYPES_ALERTE } from "@/domaine/notifications/choix";
 import { ROLES } from "@/domaine/connexion/choix";
 import { CANAUX_DEMANDE, CATEGORIES, ETATS_DEMANDE } from "@/domaine/demandes/choix";
+import { ERREURS_AGENDA } from "@/domaine/agendas/choix";
 import { ETATS_PAIEMENT, FOURNISSEURS_PAIEMENT, MODES_PAIEMENT, MOYENS_PAIEMENT, SENS_PAIEMENT } from "@/domaine/paiement/choix";
 
 export const langue = pgEnum("langue", LANGUES);
@@ -50,6 +51,7 @@ export const modePaiement = pgEnum("mode_paiement", MODES_PAIEMENT);
 export const moyenPaiement = pgEnum("moyen_paiement", MOYENS_PAIEMENT);
 export const sensPaiement = pgEnum("sens_paiement", SENS_PAIEMENT);
 export const etatPaiement = pgEnum("etat_paiement", ETATS_PAIEMENT);
+export const erreurAgenda = pgEnum("erreur_agenda", ERREURS_AGENDA);
 export const fournisseurPaiement = pgEnum("fournisseur_paiement", FOURNISSEURS_PAIEMENT);
 
 const horodatage = () => timestamp({ withTimezone: true }).notNull().defaultNow();
@@ -116,6 +118,11 @@ export const caves = pgTable("caves", {
   paiementPret: boolean().notNull().default(false),
   /** E8.2 — TWINT est actif sur ce compte (validé cave par cave par Stripe). Sinon : carte seulement. */
   paiementTwint: boolean().notNull().default(false),
+  /** E2.6 — Le secret de l'adresse du flux iCal des réservations (Google, Outlook « par URL »). Régénérable. */
+  fluxJeton: text()
+    .notNull()
+    .unique()
+    .default(sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
 
@@ -658,4 +665,61 @@ export const paiements = pgTable(
     regleLe: timestamp({ withTimezone: true }),
   },
   (t) => [index("paiements_reservation_idx").on(t.reservationId), index("paiements_cave_regle_idx").on(t.caveId, t.regleLe), check("paiements_montant", sql`${t.montantCentimes} > 0`)],
+);
+
+/**
+ * E2.6 — Un agenda Outlook ou Google que la cave a relié (un par personne). EnCave le lit par son adresse iCal secrète.
+ * L'adresse reste en clair derrière la sécurité au niveau des lignes (comme le jeton des réservations) :
+ * jamais dans un journal, jamais envoyée à un composant du navigateur.
+ */
+export const agendasExternes = pgTable(
+  "agendas_externes",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    nom: text().notNull(),
+    url: text().notNull(),
+    creeLe: horodatage(),
+    /** La dernière fois qu'on a essayé de lire (réussie ou non) : la fraîcheur se juge là-dessus. */
+    derniereTentative: timestamp({ withTimezone: true }),
+    derniereLectureOk: timestamp({ withTimezone: true }),
+    derniereErreur: erreurAgenda(),
+    nbEvenements: integer().notNull().default(0),
+    /** La lecture a dépassé le plafond d'événements : le surplus est ignoré. */
+    tronque: boolean().notNull().default(false),
+    /** Une seule lecture à la fois : tant que ce moment n'est pas passé, personne d'autre ne lit cet agenda. */
+    verrouJusqua: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    unique("agendas_externes_url_unique").on(t.caveId, t.url),
+    check("agendas_externes_nom", sql`char_length(${t.nom}) between 1 and 80`),
+    check("agendas_externes_url", sql`char_length(${t.url}) <= 2048`),
+  ],
+);
+
+/** E2.6 — Les rendez-vous lus dans un agenda relié, développés (répétitions) dans la fenêtre de lecture. */
+export const evenementsExternes = pgTable(
+  "evenements_externes",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    agendaId: uuid()
+      .notNull()
+      .references(() => agendasExternes.id, { onDelete: "cascade" }),
+    uid: text().notNull(),
+    debut: timestamp({ withTimezone: true }).notNull(),
+    fin: timestamp({ withTimezone: true }).notNull(),
+    journeeEntiere: boolean().notNull().default(false),
+    /** Vide pour un rendez-vous privé. */
+    titre: text(),
+  },
+  (t) => [
+    unique("evenements_externes_unique").on(t.agendaId, t.uid, t.debut),
+    index("evenements_externes_cave_debut_idx").on(t.caveId, t.debut),
+    check("evenements_externes_fin", sql`${t.fin} >= ${t.debut}`),
+  ],
 );

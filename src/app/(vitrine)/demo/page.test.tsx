@@ -10,7 +10,7 @@ import PageDemo, { metadata } from "./page";
 const texte = (el: Element | null) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
 const publicDir = join(process.cwd(), "public");
 
-describe("« Voir une démo » (/demo, D-098)", () => {
+describe("« Voir une démo » (/demo, D-102)", () => {
   it("n'a qu'un titre de niveau 1 et se présente aux moteurs comme /demo", () => {
     const { container } = render(<PageDemo />);
     expect([...container.querySelectorAll("h1")].map(texte)).toEqual(["EnCave en une minute."]);

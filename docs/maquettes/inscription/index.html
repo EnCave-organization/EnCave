@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ouvrir ma cave : inscription et premiers pas (maquette)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Inscription en libre-service et premiers pas (décision de Sam du 4.12.2026).
+   Style de la refonte (D-087 à D-091) : crème et cornalin, Archivo et Geist, double bord, pilules avec icône en bulle,
+   courbe de ressort. Téléphone d'abord (390 px), carte centrée à partir de 900 px, sans barre latérale pendant l'inscription.
+   Toutes les valeurs vivent dans :root. Exceptions : les points de rupture des @media et les illustrations en SVG. */
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#fbf7f1,#14100e);
+  --shell:light-dark(#f1eae0,#1d1815);
+  --shell-ring:light-dark(rgba(60,35,20,.10),rgba(255,240,225,.09));
+  --core:light-dark(#fffdf9,#26201c);
+  --core-hi:light-dark(rgba(255,255,255,.95),rgba(255,240,225,.07));
+  --glass:light-dark(rgba(251,247,241,.82),rgba(29,24,21,.82));
+  --tint:light-dark(#f1ebe2,#312a25);
+  --hover:light-dark(#f6f0e7,#2d2621);
+  --ink:light-dark(#1f1a17,#f4ede5);
+  --ink2:light-dark(#554b43,#c0b5aa);
+  --ink3:light-dark(#695e55,#a3978b);
+  --line:light-dark(#d9cfc2,#4a403a);
+  --control:light-dark(#8d8176,#8a7e72);
+  --vin:light-dark(#8a1c2c,#b02a40);
+  --vin-press:light-dark(#6f1423,#c93a51);
+  --vin-text:light-dark(#8a1c2c,#f3a6b1);
+  --vin-tint:light-dark(#f7e6e8,#3a1a20);
+  --on-vin:#ffffff;
+  --bub-vin:light-dark(#9f4552,#be5062);
+  --gold-tint:light-dark(#fbf1d6,#2f2713);
+  --gold-ring:light-dark(#e7d193,#5c4c1f);
+  --gold-ink:light-dark(#5c4300,#f2d98f);
+  --gold-dot:light-dark(#b0811a,#e0b84f);
+  --ok-dot:light-dark(#3d8a4c,#6cc47d);
+  --ok-tint:light-dark(#e3f1e5,#1c2e20);
+  --ok-ink:light-dark(#1f5a2c,#a8dfb3);
+  --err:light-dark(#a3231a,#ff9d90);
+  --err-tint:light-dark(#fbe3d6,#40231a);
+  --toast-bg:light-dark(#1f1a17,#f4ede5);
+  --toast-ink:light-dark(#fbf7f1,#14100e);
+  --qr-dark:#1f1a17;
+  --qr-light:#fffdf9;
+  --relect-bg:light-dark(#e9e1d5,#2a231f);
+
+  --sh-c:light-dark(rgba(70,35,20,.22),rgba(0,0,0,.6));
+  --sh-c-strong:light-dark(rgba(70,35,20,.32),rgba(0,0,0,.78));
+  --sh-c-vin:light-dark(rgba(138,28,44,.5),rgba(176,42,64,.5));
+  --sh-card:0 14px 22px -16px var(--sh-c);
+  --sh-pop:0 24px 48px -18px var(--sh-c-strong);
+  --sh-btn:0 10px 18px -10px var(--sh-c-vin);
+
+  --display:Archivo,"Arial Narrow",system-ui,sans-serif;
+  --ui:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --stretch-display:112%;
+
+  --fs-xs:12px;
+  --fs-sm:13px;
+  --fs-md:15px;
+  --fs-lg:16px;
+  --fs-h1:28px;
+  --fs-code:24px;
+  --lh-text:1.45;
+  --track-eyebrow:.12em;
+  --track-title:-.02em;
+
+  --s-1:4px;
+  --s-2:8px;
+  --s-3:12px;
+  --s-4:16px;
+  --s-5:24px;
+  --s-6:32px;
+  --s-7:48px;
+  --page-pad:12px;
+  --touch:44px;
+  --field:52px;
+  --code-h:56px;
+  --bub:calc(var(--touch) - var(--s-2));
+  --hair:1px;
+  --stroke:1.5;
+  --r-shell:28px;
+  --pad-shell:6px;
+  --r-core:calc(var(--r-shell) - var(--pad-shell));
+  --r-md:14px;
+  --r-sm:10px;
+  --r-pill:999px;
+  --core-pad:var(--s-3);
+  --card-w:440px;
+  --card-w-wide:520px;
+  --logo-big:72px;
+  --qr:176px;
+  --side-w:248px;
+  --nav-h:60px;
+  --nav-gap:12px;
+  --menu-reserve:calc(var(--nav-h) + var(--nav-gap) * 2);
+
+  --ease:cubic-bezier(.32,.72,0,1);
+  --d-move:450ms;
+  --d-touch:180ms;
+  --d-pop:220ms;
+  --d-rise:520ms;
+  --stagger:45ms;
+  --press:.97;
+  --nudge-x:3px;
+  --nudge-y:-1px;
+  --rise:14px;
+
+  --z-bar:5;
+  --z-relect:20;
+  --z-nav:10;
+  --z-toast:30;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media(min-width:900px){
+  :root{--fs-h1:32px;--core-pad:var(--s-5);--page-pad:var(--s-5)}
+}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--paper);color:var(--ink);font:400 var(--fs-md)/var(--lh-text) var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--vin);color:var(--on-vin)}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--vin-text);outline-offset:3px;border-radius:var(--r-sm)}
+svg{display:block;flex:none}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---- barre de relecture (hors maquette) ---- */
+.relect{position:sticky;top:0;z-index:var(--z-relect);display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--page-pad);background:var(--relect-bg);font-size:var(--fs-sm);color:var(--ink2)}
+.relect label{display:flex;align-items:center;gap:var(--s-2);flex:1}
+.relect select{flex:1;max-width:320px;min-height:var(--touch);border-radius:var(--r-sm);border:0;padding:0 var(--s-3);background:var(--core);box-shadow:inset 0 0 0 var(--hair) var(--control)}
+.relect button{min-height:var(--touch);padding:0 var(--s-3);border-radius:var(--r-pill);box-shadow:inset 0 0 0 var(--hair) var(--control);font-weight:600}
+
+/* ---- scène ---- */
+.stage{min-height:calc(100dvh - var(--touch) - var(--s-2) * 2);display:flex;flex-direction:column;align-items:center;padding:var(--s-4) var(--page-pad) var(--s-5)}
+.brand{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:var(--card-w);min-height:var(--touch);margin-bottom:var(--s-3);padding:0 var(--s-1)}
+.mark{font:800 var(--fs-lg)/1 var(--display);font-stretch:var(--stretch-display);letter-spacing:-.01em;color:var(--vin-text)}
+.scr{width:100%;max-width:var(--card-w)}
+.scr.wide{max-width:var(--card-w-wide)}
+body[data-wide] .brand{max-width:var(--card-w-wide)}
+
+.shell{padding:var(--pad-shell);border-radius:var(--r-shell);background:var(--shell);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-card)}
+.core{position:relative;border-radius:var(--r-core);background:var(--core);box-shadow:inset 0 var(--hair) 0 var(--core-hi);padding:var(--s-5) var(--core-pad) var(--core-pad)}
+
+/* entrée : un fondu qui monte, par transform et opacity seulement */
+@keyframes rise{from{opacity:0;transform:translateY(var(--rise))}to{opacity:1;transform:none}}
+.scr.ent .core>*{animation:rise var(--d-rise) var(--ease) both;animation-delay:calc(var(--i,0) * var(--stagger))}
+@media(prefers-reduced-motion:reduce){.scr.ent .core>*{animation:none}}
+
+.eyebrow{display:inline-flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--tint);color:var(--ink2);font:600 var(--fs-xs)/1.2 var(--ui);text-transform:uppercase;letter-spacing:var(--track-eyebrow)}
+h1{font:800 var(--fs-h1)/1.05 var(--display);font-stretch:var(--stretch-display);letter-spacing:var(--track-title);margin:var(--s-3) 0 0;text-wrap:balance}
+h1:focus{outline:0}
+h2{font:700 var(--fs-lg)/1.25 var(--display);font-stretch:104%;margin:0}
+.sum{margin:var(--s-2) 0 0;color:var(--ink2)}
+.sum b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.quiet{margin:var(--s-4) 0 0;font-size:var(--fs-sm);color:var(--ink3)}
+.sso{display:grid;gap:var(--s-2)}
+.sso .btn{justify-content:center;gap:var(--s-2)}
+.sso .lg{font-weight:700;width:18px;text-align:center}
+.ou{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0;font-size:var(--fs-sm);color:var(--ink3)}
+.ou::before,.ou::after{content:"";flex:1;height:var(--hair);background:var(--line)}
+.form{display:grid;gap:var(--s-4);margin-top:var(--s-5)}
+
+/* champs */
+.field{display:grid;gap:6px;align-content:start}
+.lab{font:600 var(--fs-sm)/1.3 var(--ui);color:var(--ink2)}
+.opt{font-weight:400;color:var(--ink3)}
+.inp{width:100%;min-height:var(--field);padding:var(--s-3) var(--s-4);border:0;border-radius:var(--r-md);background:var(--core);color:var(--ink);box-shadow:inset 0 0 0 var(--hair) var(--control);font:400 var(--fs-lg)/1.3 var(--ui);transition:box-shadow var(--d-touch) var(--ease)}
+.inp::placeholder{color:var(--ink3)}
+.inp:focus{outline:0;box-shadow:inset 0 0 0 2px var(--vin-text),0 0 0 4px var(--vin-tint)}
+.inp[readonly]{background:var(--tint);box-shadow:inset 0 0 0 var(--hair) var(--line)}
+.field.bad .inp{box-shadow:inset 0 0 0 2px var(--err)}
+.help{font-size:var(--fs-sm);color:var(--ink3)}
+.err{display:none;font-size:var(--fs-sm);font-weight:500;color:var(--err)}
+.bad>.err,.bad .err{display:block}
+.affix{position:relative}
+.affix .inp{padding-right:calc(var(--s-7) + var(--s-2))}
+.affix span{position:absolute;right:var(--s-4);top:50%;translate:0 -50%;font-size:var(--fs-sm);color:var(--ink3);pointer-events:none}
+.verified{display:flex;align-items:center;gap:var(--s-3);min-height:var(--field);padding:var(--s-2) var(--s-4);border-radius:var(--r-md);background:var(--ok-tint);color:var(--ok-ink);font-weight:500;overflow-wrap:anywhere}
+.verified small{display:block;font-size:var(--fs-xs);font-weight:600}
+
+/* boutons : pilule, icône dans sa bulle */
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:var(--touch);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-4);border-radius:var(--r-pill);font-weight:600;font-size:var(--fs-sm);line-height:1;white-space:nowrap;background:var(--core);color:var(--ink);box-shadow:0 0 0 var(--hair) var(--line);transition:transform var(--d-touch) var(--ease),background var(--d-touch) var(--ease)}
+.btn:not(:has(.bub)){padding-right:var(--s-4);justify-content:center}
+.btn .bub{display:grid;place-items:center;width:var(--bub);height:var(--bub);border-radius:50%;background:var(--tint);transition:transform var(--d-move) var(--ease)}
+.btn .ic{width:18px;height:18px}
+.btn:active{transform:scale(var(--press))}
+.btn.pri{background:var(--vin);color:var(--on-vin);box-shadow:var(--sh-btn)}
+.btn.pri .bub{background:var(--bub-vin)}
+.btn.lnk{background:none;box-shadow:none;color:var(--vin-text);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:var(--hair)}
+.btn.block{width:100%}
+.btn.pri.block{min-height:var(--field)}
+@media(hover:hover){
+  .btn:hover{background:var(--hover)}
+  .btn.pri:hover{background:var(--vin-press)}
+  .btn.lnk:hover{background:var(--tint)}
+  .btn:hover .bub{transform:translate(var(--nudge-x),var(--nudge-y)) scale(1.06)}
+}
+.btn[aria-busy=true]{pointer-events:none;opacity:.85}
+
+/* pied d'écran : le bouton principal reste sous le pouce */
+.bar{display:grid;gap:var(--s-2);margin:var(--s-5) calc(var(--core-pad) * -1) calc(var(--core-pad) * -1);padding:var(--s-4) var(--core-pad) var(--core-pad);position:sticky;bottom:0;z-index:var(--z-bar);background:linear-gradient(to bottom,transparent,var(--core) var(--s-4));border-radius:0 0 var(--r-core) var(--r-core)}
+.bar .btn{justify-self:stretch}
+.form>.bar{margin-top:0}
+@media(min-width:900px){.bar{position:static;background:none}.bar.row{grid-auto-flow:column;grid-template-columns:auto auto;justify-content:space-between}.bar.row .btn{justify-self:auto}}
+
+/* code à 6 cases */
+.code{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--s-2)}
+.code input{width:100%;height:var(--code-h);text-align:center;padding:0;border:0;border-radius:var(--r-md);background:var(--core);box-shadow:inset 0 0 0 var(--hair) var(--control);font:700 var(--fs-code)/1 var(--display);font-variant-numeric:tabular-nums;transition:box-shadow var(--d-touch) var(--ease)}
+.code input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--vin-text),0 0 0 4px var(--vin-tint)}
+.code.bad input{box-shadow:inset 0 0 0 2px var(--err);color:var(--err)}
+
+/* message */
+.note{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--gold-tint);color:var(--gold-ink);box-shadow:inset 0 0 0 var(--hair) var(--gold-ring);font-size:var(--fs-md)}
+.note b{font-weight:600}
+.note.ok{background:var(--ok-tint);color:var(--ok-ink);box-shadow:none}
+.maq{margin-top:var(--s-4);padding:var(--s-3);border-radius:var(--r-md);box-shadow:inset 0 0 0 var(--hair) var(--line);font-size:var(--fs-xs);color:var(--ink3)}
+
+/* illustration d'écran (adresse inconnue) */
+.seal{display:grid;place-items:center;width:var(--logo-big);height:var(--logo-big);border-radius:50%;background:var(--vin-tint);color:var(--vin-text)}
+.seal .ic{width:32px;height:32px}
+
+/* recherche de cave */
+.search{position:relative}
+.search .ic{position:absolute;left:var(--s-4);top:50%;translate:0 -50%;color:var(--ink3);pointer-events:none}
+.search .inp{padding-left:calc(var(--s-4) + var(--s-5) + var(--s-2))}
+.results{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;gap:var(--s-2)}
+.res{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:calc(var(--touch) + var(--s-5));padding:var(--s-3) var(--s-4);border-radius:var(--r-md);text-align:left;background:var(--core);box-shadow:inset 0 0 0 var(--hair) var(--line);transition:box-shadow var(--d-touch) var(--ease),background var(--d-touch) var(--ease),transform var(--d-touch) var(--ease)}
+.res:active{transform:scale(var(--press))}
+.res b{display:block;font:700 var(--fs-lg)/1.2 var(--display);font-stretch:104%}
+.res small{display:block;margin-top:2px;font-size:var(--fs-sm);color:var(--ink2)}
+.res .tick{margin-left:auto;display:grid;place-items:center;width:var(--s-5);height:var(--s-5);border-radius:50%;box-shadow:inset 0 0 0 var(--hair) var(--control);color:transparent;flex:none}
+.res .tick .ic{width:14px;height:14px;stroke-width:2.2}
+.res[aria-pressed=true]{background:var(--vin-tint);box-shadow:inset 0 0 0 2px var(--vin-text)}
+.res[aria-pressed=true] .tick{background:var(--vin);color:var(--on-vin);box-shadow:none}
+@media(hover:hover){.res:hover{background:var(--hover)}.res[aria-pressed=true]:hover{background:var(--vin-tint)}}
+.empty{padding:var(--s-4);border-radius:var(--r-md);background:var(--tint);color:var(--ink2);font-size:var(--fs-md)}
+.picked{display:grid;gap:var(--s-4);margin-top:var(--s-5);padding-top:var(--s-5);border-top:var(--hair) solid var(--shell-ring)}
+
+/* progression des premiers pas */
+.steps{display:flex;align-items:center;gap:var(--s-3)}
+.steps .seg{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-1)}
+.steps .seg i{height:6px;border-radius:var(--r-pill);background:var(--tint);box-shadow:inset 0 0 0 var(--hair) var(--line);transition:background var(--d-move) var(--ease)}
+.steps .seg i.on{background:var(--vin);box-shadow:none}
+.steps span{font:700 var(--fs-xs)/1 var(--ui);color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.back{display:grid;place-items:center;width:var(--touch);height:var(--touch);margin-left:calc(var(--s-3) * -1);border-radius:50%;color:var(--ink2);transition:background var(--d-touch) var(--ease)}
+.back:hover{background:var(--tint)}
+.toprow{display:flex;align-items:center;gap:var(--s-2);margin-top:calc(var(--s-3) * -1)}
+.toprow .steps{flex:1}
+
+/* blocs de formulaire des premiers pas */
+.blk{display:grid;gap:var(--s-3)}
+.blk+.blk{margin-top:var(--s-5)}
+.blk>.lab{font-size:var(--fs-md);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+
+.logo-up{display:flex;align-items:center;gap:var(--s-4)}
+.logo-pick{display:grid;place-items:center;width:var(--logo-big);height:var(--logo-big);border-radius:50%;background:var(--core);color:var(--ink3);box-shadow:inset 0 0 0 var(--hair) var(--control);border:0;flex:none;transition:transform var(--d-touch) var(--ease)}
+.logo-pick:active{transform:scale(var(--press))}
+.logo-pick .ic{width:28px;height:28px}
+.logo-pick.has{background:var(--vin);color:var(--on-vin);box-shadow:none;font:800 var(--fs-lg)/1 var(--display);font-stretch:108%}
+
+.chips{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:var(--touch);min-width:var(--touch);padding:0 var(--s-4);border-radius:var(--r-pill);background:var(--core);box-shadow:inset 0 0 0 var(--hair) var(--control);font-weight:600;font-size:var(--fs-md);color:var(--ink);transition:background var(--d-touch) var(--ease),color var(--d-touch) var(--ease),transform var(--d-touch) var(--ease)}
+.chip:active{transform:scale(var(--press))}
+.chip[aria-pressed=true]{background:var(--vin);color:var(--on-vin);box-shadow:none}
+.chip .ic{width:16px;height:16px;stroke-width:2.2}
+.chip .ic.ck{display:none}
+.chip[aria-pressed=true] .ic.ck{display:block}
+@media(hover:hover){.chip:hover{background:var(--hover)}.chip[aria-pressed=true]:hover{background:var(--vin-press)}}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s-1)}
+.days .chip{padding:0;min-width:0}
+.chip.slot{padding:0 var(--s-1) 0 var(--s-4);font-variant-numeric:tabular-nums;font-size:var(--fs-lg);cursor:default}
+.chip.slot button{display:grid;place-items:center;width:var(--touch);height:var(--touch);margin-block:calc((var(--touch) - var(--touch)) / 2);border-radius:50%;color:var(--ink3)}
+.chip.slot button:hover{background:var(--tint)}
+
+/* dictée et modèles */
+.dict{display:flex;align-items:center;gap:var(--s-4);width:100%;padding:var(--s-3);padding-right:var(--s-4);border-radius:var(--r-shell);text-align:left;background:var(--vin-tint);box-shadow:inset 0 0 0 var(--hair) var(--vin-text);transition:transform var(--d-touch) var(--ease)}
+.dict:active{transform:scale(var(--press))}
+.dict .mic{position:relative;display:grid;place-items:center;width:var(--logo-big);height:var(--logo-big);flex:none;border-radius:50%;background:var(--vin);color:var(--on-vin);box-shadow:var(--sh-btn)}
+.dict .mic .ic{width:30px;height:30px}
+.dict b{display:block;font:800 var(--fs-lg)/1.2 var(--display);font-stretch:106%;color:var(--vin-text)}
+.dict small{display:block;margin-top:2px;font-size:var(--fs-sm);color:var(--ink2)}
+@keyframes pulse{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.55);opacity:0}}
+.dict[data-etat=ecoute] .mic::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--vin);animation:pulse 1.1s var(--ease) infinite}
+@media(prefers-reduced-motion:reduce){.dict[data-etat=ecoute] .mic::after{animation:none;opacity:.35}}
+.or{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-4) 0 var(--s-1);font-size:var(--fs-sm);color:var(--ink3)}
+.or::before,.or::after{content:"";flex:1;height:var(--hair);background:var(--shell-ring)}
+.models{display:grid;gap:var(--s-2)}
+.model{display:block;width:100%;text-align:left;min-height:var(--touch);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--core);box-shadow:inset 0 0 0 var(--hair) var(--line);transition:box-shadow var(--d-touch) var(--ease),background var(--d-touch) var(--ease),transform var(--d-touch) var(--ease)}
+.model:active{transform:scale(var(--press))}
+.model b{display:block;font-weight:600}
+.model small{font-size:var(--fs-sm);color:var(--ink2)}
+.model[aria-pressed=true]{background:var(--vin-tint);box-shadow:inset 0 0 0 2px var(--vin-text)}
+@media(hover:hover){.model:hover{background:var(--hover)}.model[aria-pressed=true]:hover{background:var(--vin-tint)}}
+.stepper{display:grid;grid-template-columns:var(--field) 1fr var(--field);align-items:center;min-height:var(--field);border-radius:var(--r-md);background:var(--core);box-shadow:inset 0 0 0 var(--hair) var(--control)}
+.stepper button{display:grid;place-items:center;height:var(--field);border-radius:var(--r-md);color:var(--vin-text);transition:background var(--d-touch) var(--ease),transform var(--d-touch) var(--ease)}
+.stepper button:active{transform:scale(var(--press))}
+.stepper button:hover{background:var(--tint)}
+.stepper output{text-align:center;font:600 var(--fs-lg)/1 var(--ui);font-variant-numeric:tabular-nums}
+
+.sumbox{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-5);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--tint);color:var(--ink2)}
+.sumbox b{color:var(--ink);font-weight:600}
+
+/* lien et code QR */
+.link{display:flex;align-items:center;gap:var(--s-3);min-height:var(--field);padding:var(--s-1) var(--s-4);border-radius:var(--r-md);background:var(--tint);font:600 var(--fs-lg)/1.2 var(--ui);overflow-wrap:anywhere}
+.qrwrap{display:grid;place-items:center;margin:var(--s-5) 0 var(--s-2)}
+.qrshell{padding:var(--s-2);border-radius:calc(var(--r-md) + var(--s-2));background:var(--shell);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-card)}
+.qr{width:var(--qr);height:var(--qr);display:block;border-radius:var(--r-md);background:var(--qr-light);padding:var(--s-3)}
+.qr rect{fill:var(--qr-dark)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin-top:var(--s-4)}
+.pair .btn{justify-content:center;gap:var(--s-2);padding-left:var(--s-3);padding-right:var(--s-3)}
+.pair .btn .ic{width:18px;height:18px}
+
+/* cases à cocher */
+.check{display:flex;align-items:flex-start;gap:var(--s-3);min-height:var(--touch);padding:var(--s-2) 0;cursor:pointer}
+.check input{position:absolute;opacity:0;width:var(--touch);height:var(--touch);margin:0}
+.check .box{display:grid;place-items:center;width:var(--s-5);height:var(--s-5);margin-top:var(--s-1);border-radius:var(--r-sm);background:var(--core);box-shadow:inset 0 0 0 var(--hair) var(--control);color:transparent;flex:none;transition:background var(--d-touch) var(--ease)}
+.check .box .ic{width:16px;height:16px;stroke-width:2.4}
+.check input:checked+.box{background:var(--vin);color:var(--on-vin);box-shadow:none}
+.check input:focus-visible+.box{outline:2px solid var(--vin-text);outline-offset:3px}
+.check a{color:var(--vin-text);text-decoration:underline;text-underline-offset:3px}
+.field.bad .check .box{box-shadow:inset 0 0 0 2px var(--err)}
+
+/* ---- Aujourd'hui, premier jour ---- */
+.side,.tabs,.app{display:none}
+body[data-mode=app] .app{display:block}
+body[data-mode=app] .stage{display:none}
+.main{padding:var(--s-3) var(--page-pad) calc(var(--menu-reserve) + env(safe-area-inset-bottom,0px))}
+.in{max-width:1120px;margin:0 auto}
+.logo{width:36px;height:36px;border-radius:50%;background:var(--vin);color:var(--on-vin);display:grid;place-items:center;font:800 var(--fs-xs)/1 var(--display);font-stretch:108%;flex:none}
+.topcave{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-sm);font-weight:600;min-height:var(--touch)}
+.head{margin-top:var(--s-3)}
+.cols{display:grid;gap:var(--s-4);margin-top:var(--s-4)}
+.card .core{padding:var(--s-4)}
+.card h2{margin-bottom:var(--s-1)}
+.card .sub{margin:0;color:var(--ink2);font-size:var(--fs-md)}
+.card+.card{margin-top:var(--s-4)}
+.gold.shell{background:var(--gold-tint);box-shadow:0 0 0 var(--hair) var(--gold-ring),var(--sh-card)}
+.gold .core{background:var(--core)}
+.todo{list-style:none;margin:var(--s-3) 0 0;padding:0}
+.todo li+li{border-top:var(--hair) solid var(--shell-ring)}
+.todo a,.todo .done{display:flex;align-items:center;gap:var(--s-3);min-height:calc(var(--touch) + var(--s-4));padding:var(--s-2) 0}
+.todo .ck{display:grid;place-items:center;width:var(--s-5);height:var(--s-5);border-radius:50%;box-shadow:inset 0 0 0 var(--hair) var(--control);flex:none;color:transparent}
+.todo .ck .ic{width:14px;height:14px;stroke-width:2.4}
+.todo .done .ck{background:var(--ok-dot);color:var(--paper);box-shadow:none}
+.todo b{display:block;font-weight:600}
+.todo small{display:block;font-size:var(--fs-sm);color:var(--ink2)}
+.todo .done b{color:var(--ink2)}
+.todo .chev{margin-left:auto;color:var(--ink3);width:16px;height:16px}
+.prog{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-3);font-size:var(--fs-sm);color:var(--ink2)}
+.prog .meter{flex:1;height:6px;border-radius:var(--r-pill);background:var(--tint);overflow:hidden}
+.prog .meter b{display:block;height:100%;width:100%;border-radius:var(--r-pill);background:var(--ok-dot);transform-origin:left;transform:scaleX(var(--p))}
+.hero{display:flex;flex-direction:column;gap:var(--s-3)}
+.void{display:grid;justify-items:start;gap:var(--s-2);padding:var(--s-3) 0 var(--s-1);color:var(--ink2)}
+
+.tabs{position:fixed;z-index:var(--z-nav);left:50%;translate:-50% 0;bottom:calc(var(--nav-gap) + env(safe-area-inset-bottom,0px));gap:var(--s-1);padding:var(--s-1);height:var(--nav-h);border-radius:var(--r-pill);background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop)}
+body[data-mode=app] .tabs{display:flex}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:76px;padding:0 var(--s-2);border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:500;color:var(--ink3)}
+.tabs a[aria-current]{background:var(--vin);color:var(--on-vin);font-weight:600}
+.tabs .ic{width:22px;height:22px}
+.mark.side-mark{padding:var(--s-1) var(--s-3) var(--s-4)}
+.cave{display:flex;align-items:center;gap:var(--s-3);min-height:var(--touch);padding:var(--s-1) var(--s-3) var(--s-1) var(--s-1);margin-bottom:var(--s-3)}
+.cave b{display:block;font-weight:600;font-size:var(--fs-sm);line-height:1.2}
+.cave small{font-size:var(--fs-xs);color:var(--ink3)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:var(--s-3);min-height:var(--touch);padding:0 var(--s-4);border-radius:var(--r-pill);color:var(--ink2);font-weight:500;font-size:var(--fs-sm)}
+.nav a:hover{background:var(--tint);color:var(--ink)}
+.nav a[aria-current]{background:var(--core);color:var(--vin-text);font-weight:600;box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-card)}
+.nav.low{margin-top:auto;padding-top:var(--s-3);border-top:var(--hair) solid var(--shell-ring)}
+
+@media(min-width:900px){
+  body[data-mode=app] .app{display:grid;grid-template-columns:calc(var(--side-w) + var(--s-3)) 1fr;align-items:start}
+  body[data-mode=app] .side{display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(var(--touch) + var(--s-2) * 2 + var(--s-3));margin:var(--s-3) 0 var(--s-3) var(--s-3);height:calc(100dvh - var(--touch) - var(--s-2) * 2 - var(--s-5));padding:var(--s-3) var(--s-2);border-radius:var(--r-shell);background:var(--shell);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-card)}
+  body[data-mode=app] .tabs{display:none}
+  .main{padding-top:var(--s-4);padding-bottom:var(--s-6)}
+  .topcave{display:none}
+  .cols{grid-template-columns:minmax(0,1fr) 380px;align-items:start}
+  .card+.card{margin-top:0}
+  .hero .btn{align-self:flex-start}
+}
+@media(max-width:899px){
+  .hero .btn{width:100%}
+}
+
+/* message bref */
+.toast{position:fixed;z-index:var(--z-toast);left:50%;bottom:calc(var(--nav-gap) * 2 + var(--nav-h) + env(safe-area-inset-bottom,0px));translate:-50% 0;width:max-content;max-width:min(520px,calc(100vw - var(--s-4) * 2));display:flex;align-items:center;background:var(--toast-bg);color:var(--toast-ink);border-radius:var(--r-pill);padding:var(--s-3) var(--s-5);font-size:var(--fs-sm);font-weight:600;opacity:0;transform:translateY(var(--s-3));pointer-events:none;transition:opacity var(--d-pop) var(--ease),transform var(--d-pop) var(--ease);box-shadow:var(--sh-pop)}
+.toast.on{opacity:1;transform:none}
+body:not([data-mode=app]) .toast{bottom:var(--s-5)}
+@media(min-width:900px){.toast{bottom:var(--s-5)}}
+</style>
+</head>
+<body data-mode="signup">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
+ <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+ <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></symbol>
+ <symbol id="i-glass" viewBox="0 0 24 24"><path d="M7 3h10l-1 7a4 4 0 0 1-8 0L7 3zM12 14v7M8 21h8"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+</svg>
+
+<div class="relect" role="group" aria-label="Relecture de la maquette">
+ <label>Écran :
+  <select id="saut" aria-label="Sauter à un écran">
+   <option value="entrer">1 · Entrer</option>
+   <option value="code">2 · Code</option>
+   <option value="code-faux">2 · Code faux</option>
+   <option value="cave">3 · Ouvrir ma cave</option>
+   <option value="cave-choisie">3 · Cave choisie</option>
+   <option value="cave-main">3 · Ma cave n'est pas dans la liste</option>
+   <option value="pas1">4 · Premiers pas 1/4 Ta cave</option>
+   <option value="pas2">4 · Premiers pas 2/4 Ta première offre</option>
+   <option value="pas2-dicte">4 · 2/4 Offre dictée</option>
+   <option value="pas3">4 · Premiers pas 3/4 Tes horaires</option>
+   <option value="pas4">4 · Premiers pas 4/4 Ton lien</option>
+   <option value="aujourdhui">5 · Aujourd'hui, premier jour</option>
+  </select>
+ </label>
+ <button type="button" id="theme" aria-pressed="false">Sombre</button>
+</div>
+
+<main class="stage" id="stage">
+ <div class="brand"><span class="mark">EnCave</span></div>
+
+ <!-- 1 · Entrer -->
+ <section class="scr" id="s-entrer" hidden aria-labelledby="h-entrer"><div class="shell"><div class="core">
+  <div style="--i:0"><span class="eyebrow">Se connecter ou ouvrir sa cave</span></div>
+  <h1 id="h-entrer" tabindex="-1" style="--i:1">Entre dans ta cave</h1>
+  <p class="sum" style="--i:2">Sans mot de passe : ton compte Google ou Microsoft, ou un code de 6 chiffres reçu par e-mail.</p>
+  <div class="sso" style="--i:3">
+   <button class="btn block" type="button" data-say="Maquette : la fenêtre Google s'ouvre ici. Viendra plus tard."><span class="lg" aria-hidden="true">G</span>Continuer avec Google</button>
+   <button class="btn block" type="button" data-say="Maquette : la fenêtre Microsoft s'ouvre ici. Viendra plus tard."><span class="lg" aria-hidden="true">M</span>Continuer avec Microsoft</button>
+  </div>
+  <div class="ou" style="--i:3">ou avec ton e-mail</div>
+  <form class="form" id="f-entrer" novalidate style="--i:3">
+   <div class="field" id="fl-email">
+    <label class="lab" for="email">Adresse e-mail</label>
+    <input class="inp" id="email" type="email" inputmode="email" autocomplete="email" placeholder="toi@ta-cave.ch" value="camille@trois-murets.example">
+    <span class="err" id="err-email">Cette adresse e-mail n'est pas valable.</span>
+   </div>
+   <div class="bar">
+    <button class="btn pri block" type="submit">Recevoir mon code<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+   </div>
+  </form>
+  <p class="quiet" style="--i:4">Tu as déjà une cave ou tu veux en ouvrir une : le chemin est le même. Tu restes connecté 60 jours sur cet appareil. 30 jours gratuits, sans carte.</p>
+ </div></div></section>
+
+ <!-- 2 · Code -->
+ <section class="scr" id="s-code" hidden aria-labelledby="h-code"><div class="shell"><div class="core">
+  <div style="--i:0"><span class="eyebrow">Code par e-mail</span></div>
+  <h1 id="h-code" tabindex="-1" style="--i:1">Ton code</h1>
+  <p class="sum" style="--i:2">Un code de 6 chiffres vient de partir pour <b data-email>camille@trois-murets.example</b>. Il est valable 10 minutes.</p>
+  <form class="form" id="f-code" novalidate style="--i:3">
+   <div class="field" id="fl-code">
+    <span class="lab" id="lab-code">Code reçu</span>
+    <div class="code" id="code" role="group" aria-labelledby="lab-code"></div>
+    <span class="err" id="err-code">Ce code n'est pas bon. Il reste 2 essais.</span>
+   </div>
+   <div class="bar">
+    <button class="btn pri block" type="submit">Entrer<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+    <button class="btn lnk block" type="button" data-go="entrer">Changer d'adresse ou recevoir un nouveau code</button>
+   </div>
+  </form>
+  <p class="maq" style="--i:4">Maquette : tape 6 chiffres au hasard (000000 pour voir l'erreur). Une adresse qui commence par « demo » est connue et entre directement. Toute autre est inconnue.</p>
+ </div></div></section>
+
+ <!-- 4 · Retrouver ma cave -->
+ <section class="scr" id="s-cave" hidden aria-labelledby="h-cave"><div class="shell"><div class="core">
+  <div class="toprow" style="--i:0"><button class="back" type="button" data-go="entrer" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button><span class="eyebrow">Ouvrir ma cave</span></div>
+  <h1 id="h-cave" tabindex="-1" style="--i:1">Bienvenue. Retrouve ta cave</h1>
+  <p class="sum" style="--i:2"><b data-email>camille@trois-murets.example</b> est confirmée et n'a pas encore de cave. Cherche la tienne par nom ou par commune, on remplit le reste. <button class="btn lnk" type="button" data-go="entrer" style="min-height:0;padding:0;display:inline">Pas la bonne adresse ?</button></p>
+  <div class="form" style="--i:3">
+   <div id="zone-recherche" class="blk">
+    <div class="search">
+     <svg class="ic"><use href="#i-search"/></svg>
+     <input class="inp" id="q" type="search" inputmode="search" autocomplete="off" placeholder="Nom ou commune" aria-label="Nom ou commune de ta cave" value="">
+    </div>
+    <ul class="results" id="results" aria-live="polite"></ul>
+    <button class="btn lnk" type="button" id="btn-main" style="justify-self:start">Ma cave n'est pas dans la liste</button>
+   </div>
+   <div class="picked" id="picked" hidden>
+    <div class="field"><label class="lab" for="c-nom">Nom de la cave</label><input class="inp" id="c-nom" autocomplete="organization"><span class="err">Écris le nom de ta cave.</span></div>
+    <div class="field"><label class="lab" for="c-com">Commune</label><input class="inp" id="c-com" autocomplete="address-level2"><span class="err">Écris ta commune.</span></div>
+    <div class="field"><label class="lab" for="c-site">Site web <span class="opt">(facultatif)</span></label><input class="inp" id="c-site" inputmode="url" autocomplete="url" placeholder="www.ta-cave.ch"></div>
+    <div class="row2">
+     <div class="field" id="fl-pre"><label class="lab" for="pre">Ton prénom</label><input class="inp" id="pre" autocomplete="given-name" value="Camille"><span class="err">Écris ton prénom.</span></div>
+     <div class="field" id="fl-nom"><label class="lab" for="nom">Ton nom</label><input class="inp" id="nom" autocomplete="family-name" value="Dorsaz"><span class="err">Écris ton nom.</span></div>
+    </div>
+    <div class="field" id="fl-cgu">
+     <label class="check"><input type="checkbox" id="cgu"><span class="box"><svg class="ic"><use href="#i-check"/></svg></span><span>J'accepte les <a href="#" data-say="Maquette : les conditions s'ouvrent ici.">conditions d'utilisation</a> et la <a href="#" data-say="Maquette : la politique de confidentialité s'ouvre ici.">politique de confidentialité</a>.</span></label>
+     <span class="err">Coche la case pour ouvrir ta cave.</span>
+    </div>
+   </div>
+  </div>
+  <div class="bar" style="--i:4">
+   <button class="btn pri block" type="button" id="btn-cave">Ouvrir ma cave<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+   <p class="quiet" style="margin:0;text-align:center">30 jours gratuits, sans carte. Rien à payer maintenant.</p>
+  </div>
+ </div></div></section>
+
+ <!-- 6.1 · Ta cave -->
+ <section class="scr" id="s-pas1" hidden aria-labelledby="h-pas1"><div class="shell"><div class="core">
+  <div class="steps" data-steps="1" style="--i:0"></div>
+  <h1 id="h-pas1" tabindex="-1" style="--i:1">Ta cave</h1>
+  <p class="sum" style="--i:2">Ce que tes visiteurs voient en premier sur ta page.</p>
+  <div class="form" style="--i:3">
+   <div class="blk">
+    <span class="lab">Logo</span>
+    <div class="logo-up">
+     <button class="logo-pick" type="button" id="logo" aria-label="Ajouter une photo"><svg class="ic"><use href="#i-cam"/></svg></button>
+     <div><button class="btn" type="button" id="logo-b">Ajouter une photo</button><p class="help" style="margin:var(--s-2) 0 0">Le logo ou la façade de ta cave.</p></div>
+    </div>
+   </div>
+   <div class="blk">
+    <span class="lab" id="lab-lang">Langues parlées à l'accueil</span>
+    <div class="chips" role="group" aria-labelledby="lab-lang" id="langs">
+     <button class="chip" type="button" aria-pressed="true" data-v="FR"><svg class="ic ck"><use href="#i-check"/></svg>Français</button>
+     <button class="chip" type="button" aria-pressed="false" data-v="DE"><svg class="ic ck"><use href="#i-check"/></svg>Allemand</button>
+     <button class="chip" type="button" aria-pressed="false" data-v="EN"><svg class="ic ck"><use href="#i-check"/></svg>Anglais</button>
+    </div>
+   </div>
+   <div class="blk">
+    <span class="lab" id="lab-days">Jours d'ouverture</span>
+    <div class="days" role="group" aria-labelledby="lab-days" id="days1"></div>
+   </div>
+  </div>
+  <div class="bar" style="--i:4">
+   <button class="btn pri block" type="button" data-go="pas2">Continuer<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+   <button class="btn lnk block" type="button" data-go="pas2">Plus tard</button>
+  </div>
+ </div></div></section>
+
+ <!-- 6.2 · Ta première offre -->
+ <section class="scr" id="s-pas2" hidden aria-labelledby="h-pas2"><div class="shell"><div class="core">
+  <div class="toprow" style="--i:0"><button class="back" type="button" data-go="pas1" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button><div class="steps" data-steps="2"></div></div>
+  <h1 id="h-pas2" tabindex="-1" style="--i:1">Ta première offre</h1>
+  <p class="sum" style="--i:2">Une seule suffit pour commencer. Tu pourras en ajouter d'autres.</p>
+  <div style="--i:3">
+   <div class="blk" style="margin-top:var(--s-5)">
+    <button class="dict" type="button" id="dict" data-etat="repos" aria-live="polite">
+     <span class="mic"><svg class="ic"><use href="#i-mic"/></svg></span>
+     <span><b id="dict-t">Dicter au micro</b><small id="dict-s">Dis-la comme tu la dirais à un client. L'IA remplit, tu relis.</small></span>
+    </button>
+    <div class="or">ou pars d'un modèle</div>
+    <div class="models" id="models" role="group" aria-label="Modèles d'offre">
+     <button class="model" type="button" aria-pressed="false" data-m="0"><b>Dégustation de 5 vins</b><small>25 CHF · 1 h · 8 places</small></button>
+     <button class="model" type="button" aria-pressed="false" data-m="1"><b>Visite de cave et dégustation</b><small>35 CHF · 1 h 30 · 10 places</small></button>
+     <button class="model" type="button" aria-pressed="false" data-m="2"><b>Apéro au carnotzet sur demande</b><small>45 CHF · 2 h · 12 places</small></button>
+    </div>
+   </div>
+   <div id="ia-note" hidden style="margin-top:var(--s-4)"><div class="note"><span><b>L'IA a rempli les champs d'après ta voix.</b> Relis le titre, le prix et la durée avant de continuer.</span></div></div>
+   <div class="form" style="margin-top:var(--s-5)">
+    <div class="field" id="fl-titre"><label class="lab" for="titre">Titre</label><input class="inp" id="titre" placeholder="Ex. Dégustation de 5 vins"><span class="err">Donne un titre à ton offre.</span></div>
+    <div class="row2">
+     <div class="field" id="fl-prix"><label class="lab" for="prix">Prix par personne</label><div class="affix"><input class="inp" id="prix" inputmode="decimal" placeholder="25"><span>CHF</span></div><span class="err">Indique un prix.</span></div>
+     <div class="field"><span class="lab">Durée</span><div class="stepper" id="st-duree"><button type="button" data-d="-15" aria-label="Moins long"><svg class="ic"><use href="#i-minus"/></svg></button><output id="v-duree">1 h</output><button type="button" data-d="15" aria-label="Plus long"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+    </div>
+    <div class="field"><span class="lab">Places par créneau</span><div class="stepper" id="st-places"><button type="button" data-p="-1" aria-label="Moins de places"><svg class="ic"><use href="#i-minus"/></svg></button><output id="v-places">8</output><button type="button" data-p="1" aria-label="Plus de places"><svg class="ic"><use href="#i-plus"/></svg></button></div></div>
+   </div>
+  </div>
+  <div class="bar" style="--i:4">
+   <button class="btn pri block" type="button" id="btn-offre">Continuer<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+  </div>
+ </div></div></section>
+
+ <!-- 6.3 · Tes horaires -->
+ <section class="scr" id="s-pas3" hidden aria-labelledby="h-pas3"><div class="shell"><div class="core">
+  <div class="toprow" style="--i:0"><button class="back" type="button" data-go="pas2" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button><div class="steps" data-steps="3"></div></div>
+  <h1 id="h-pas3" tabindex="-1" style="--i:1">Tes horaires</h1>
+  <p class="sum" style="--i:2">Quand les visiteurs peuvent venir pour <b data-offre>Dégustation de 5 vins</b>.</p>
+  <div class="form" style="--i:3">
+   <div class="blk">
+    <span class="lab" id="lab-days3">Les jours</span>
+    <div class="days" role="group" aria-labelledby="lab-days3" id="days3"></div>
+   </div>
+   <div class="blk">
+    <span class="lab" id="lab-slots">Les heures de début</span>
+    <div class="chips" id="slots" role="list" aria-labelledby="lab-slots"></div>
+    <div class="row2" style="grid-template-columns:1fr auto;align-items:end;margin-top:var(--s-2)">
+     <div class="field"><label class="lab" for="newslot">Ajouter une heure</label><input class="inp" id="newslot" type="time" value="16:00"></div>
+     <button class="btn" type="button" id="addslot" style="min-height:var(--field)">Ajouter</button>
+    </div>
+   </div>
+  </div>
+  <div class="sumbox" id="resume" style="--i:4" aria-live="polite"></div>
+  <div class="bar" style="--i:5">
+   <button class="btn pri block" type="button" data-go="pas4">Continuer<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+   <button class="btn lnk block" type="button" data-go="pas4">Plus tard</button>
+  </div>
+ </div></div></section>
+
+ <!-- 6.4 · Ton lien -->
+ <section class="scr" id="s-pas4" hidden aria-labelledby="h-pas4"><div class="shell"><div class="core">
+  <div class="toprow" style="--i:0"><button class="back" type="button" data-go="pas3" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button><div class="steps" data-steps="4"></div></div>
+  <h1 id="h-pas4" tabindex="-1" style="--i:1">Ton lien est prêt</h1>
+  <p class="sum" style="--i:2">Tes visiteurs réservent ici. Mets-le sur ton site, sur Instagram ou sur ta porte.</p>
+  <div style="--i:3">
+   <div class="form" style="margin-top:var(--s-5)"><div class="link"><svg class="ic"><use href="#i-pin"/></svg><span id="lien">encave.ch/r/trois-murets</span></div></div>
+   <div class="qrwrap"><div class="qrshell"><svg class="qr" id="qr" viewBox="0 0 25 25" role="img" aria-label="Code QR de ta page de réservation" shape-rendering="crispEdges"></svg></div></div>
+   <p class="help" style="text-align:center;margin:0">Le visiteur le scanne avec son téléphone et arrive sur ta page.</p>
+   <div class="pair">
+    <button class="btn" type="button" id="copier"><svg class="ic"><use href="#i-copy"/></svg>Copier le lien</button>
+    <button class="btn" type="button" id="partager"><svg class="ic"><use href="#i-share"/></svg>Partager</button>
+   </div>
+  </div>
+  <div class="bar" style="--i:4">
+   <button class="btn pri block" type="button" data-go="aujourdhui">Aller à Aujourd'hui<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+  </div>
+ </div></div></section>
+</main>
+
+<!-- 7 · Aujourd'hui, premier jour -->
+<div class="app" id="app">
+ <aside class="side" aria-label="Navigation">
+  <div class="mark side-mark">EnCave</div>
+  <div class="cave"><span class="logo" data-init>TM</span><span><b data-cave>Cave des Trois Murets</b><small>Fully</small></span></div>
+  <nav class="nav" aria-label="Menu">
+   <a href="#" aria-current="page"><svg class="ic"><use href="#i-today"/></svg>Aujourd'hui</a>
+   <a href="#" data-say="Maquette : l'agenda existe déjà."><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+   <a href="#" data-say="Maquette : les réservations existent déjà."><svg class="ic"><use href="#i-list"/></svg>Réservations</a>
+   <a href="#" data-say="Maquette : les demandes existent déjà."><svg class="ic"><use href="#i-inbox"/></svg>Demandes</a>
+   <a href="#" data-say="Maquette : les offres existent déjà."><svg class="ic"><use href="#i-glass"/></svg>Offres</a>
+   <a href="#" data-say="Maquette : les visiteurs existent déjà."><svg class="ic"><use href="#i-user"/></svg>Visiteurs</a>
+  </nav>
+  <nav class="nav low" aria-label="Réglages">
+   <a href="#" data-say="Maquette : les notifications existent déjà."><svg class="ic"><use href="#i-bell"/></svg>Notifications</a>
+   <a href="#" data-say="Maquette : les réglages existent déjà."><svg class="ic"><use href="#i-gear"/></svg>Réglages</a>
+  </nav>
+ </aside>
+
+ <div class="main" id="s-aujourdhui" aria-labelledby="h-aj"><div class="in">
+  <div class="topcave"><span class="logo" data-init>TM</span><span data-cave>Cave des Trois Murets</span></div>
+  <div class="head">
+   <span class="eyebrow">Vendredi 4 décembre</span>
+   <h1 id="h-aj" tabindex="-1">Aujourd'hui</h1>
+  </div>
+  <div class="cols">
+   <div>
+    <div class="shell gold card"><div class="core hero">
+     <div><h2>Ta cave est ouverte aux réservations</h2><p class="sub" style="margin-top:var(--s-1)">Envoie ton lien à un ami ou mets-le sur ton site : la première réservation peut tomber aujourd'hui.</p></div>
+     <button class="btn pri" type="button" id="copier2">Copier mon lien<span class="bub"><svg class="ic"><use href="#i-copy"/></svg></span></button>
+    </div></div>
+    <div class="shell card" style="margin-top:var(--s-4)"><div class="core">
+     <h2>Rien de prévu aujourd'hui</h2>
+     <div class="void"><span>Les réservations du jour s'afficheront ici, avec les visiteurs et les places libres.</span></div>
+    </div></div>
+   </div>
+   <div class="shell card"><div class="core">
+    <h2>Pour aller plus loin</h2>
+    <div class="prog"><div class="meter" style="--p:.17"><b></b></div><span>1 sur 6</span></div>
+    <ul class="todo">
+     <li><div class="done"><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Ta première offre est en ligne</b><small>Fait.</small></span></div></li>
+     <li><a href="#" data-say="Maquette : on te demande ton numéro et on t'envoie un message d'essai."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Recevoir les alertes sur WhatsApp</b><small>Ton numéro, pour savoir dès qu'une réservation arrive.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
+     <li><a href="#" data-say="Maquette : l'inscription Stripe s'ouvre ici."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Encaisser en ligne</b><small>L'inscription chez Stripe est longue : prévois un moment calme.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
+     <li><a href="#" data-say="Maquette : Réglages, Équipe."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Ajouter ton équipe</b><small>Une secrétaire, un associé : chacun a son accès.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
+     <li><a href="#" data-say="Maquette : Réglages, Module du site."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Mettre le module sur ton site</b><small>Un bouton « Réserver » directement chez toi.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
+     <li><a href="#" data-say="Maquette : Réglages, Messages."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Relire tes messages</b><small>Ce que reçoit un visiteur après sa réservation.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
+    </ul>
+   </div></div>
+  </div>
+ </div></div>
+
+ <nav class="tabs" aria-label="Menu">
+  <a href="#" aria-current="page"><svg class="ic"><use href="#i-today"/></svg>Aujourd'hui</a>
+  <a href="#" data-say="Maquette : l'agenda existe déjà."><svg class="ic"><use href="#i-cal"/></svg>Agenda</a>
+  <a href="#" data-say="Maquette : les réservations existent déjà."><svg class="ic"><use href="#i-list"/></svg>Réservations</a>
+  <a href="#" data-say="Maquette : les offres existent déjà."><svg class="ic"><use href="#i-glass"/></svg>Offres</a>
+ </nav>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+  /* cave fictive : les noms sont inventés, aucune vraie cave */
+  var CAVES=[
+    {nom:"Cave des Trois Murets",commune:"Fully",site:"www.trois-murets.example",langues:"FR / EN"},
+    {nom:"Cave de la Tour Ronde",commune:"Salquenen",site:"www.tour-ronde.example",langues:"DE / EN / FR"},
+    {nom:"Domaine des Quatre Pierres",commune:"Chamoson",site:"www.quatre-pierres.example",langues:"FR"},
+    {nom:"Cave des Sept Ceps",commune:"Fully",site:"www.sept-ceps.example",langues:"FR / DE"}
+  ];
+  var MODELES=[
+    {titre:"Dégustation de 5 vins",prix:"25",duree:60,places:8},
+    {titre:"Visite de cave et dégustation",prix:"35",duree:90,places:10},
+    {titre:"Apéro au carnotzet sur demande",prix:"45",duree:120,places:12}
+  ];
+  var JOURS=["Lu","Ma","Me","Je","Ve","Sa","Di"],JOURS_LONGS=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+  var etat={email:"camille@trois-murets.example",cave:null,days:[3,4,5],slots:["10:00","14:00"],duree:60,places:8,logo:false};
+
+  var norm=function(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()};
+  var duree=function(m){var h=Math.floor(m/60),r=m%60;return h?(r?h+" h "+(r<10?"0"+r:r):h+" h"):r+" min"};
+  var slug=function(n){return norm(n).replace(/^(cave|domaine|maison)\s+(des|du|de la|de l'|de|d')?\s*/,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")};
+  var initiales=function(n){var m=n.replace(/^(cave|domaine)\s+(des|du|de la|de l'|de|d')?\s*/i,"").split(/\s+/);return (m[0]||"?").charAt(0).toUpperCase()+((m[1]||"").charAt(0).toUpperCase())};
+
+  var toastT;
+  function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove("on")},2400)}
+
+  /* ---- éléments répétés ---- */
+  $$("[data-steps]").forEach(function(el){
+    var n=+el.dataset.steps,s='<div class="seg" aria-hidden="true">';
+    for(var i=1;i<=4;i++)s+='<i class="'+(i<=n?"on":"")+'"></i>';
+    el.innerHTML=s+'</div><span>Premiers pas : '+n+' sur 4</span>';
+  });
+  function jours(box,key,refresh){
+    box.innerHTML=JOURS.map(function(j,i){return '<button class="chip" type="button" aria-pressed="'+(etat.days.indexOf(i)>-1)+'" aria-label="'+JOURS_LONGS[i]+'" data-d="'+i+'">'+j+'</button>'}).join("");
+    box.addEventListener("click",function(e){
+      var b=e.target.closest(".chip");if(!b)return;var i=+b.dataset.d,k=etat.days.indexOf(i);
+      if(k>-1)etat.days.splice(k,1);else etat.days.push(i);
+      etat.days.sort();b.setAttribute("aria-pressed",k===-1);if(refresh)refresh();
+    });
+  }
+  jours($("#days1"));
+  jours($("#days3"),0,resume);
+  function majJours(){$$(".days").forEach(function(b){$$(".chip",b).forEach(function(c){c.setAttribute("aria-pressed",etat.days.indexOf(+c.dataset.d)>-1)})})}
+
+  /* code à 6 cases */
+  var codeBox=$("#code");
+  for(var i=0;i<6;i++){var inp=document.createElement("input");inp.inputMode="numeric";inp.maxLength=1;inp.autocomplete=i?"off":"one-time-code";inp.setAttribute("aria-label","Chiffre "+(i+1)+" sur 6");codeBox.appendChild(inp)}
+  var cases=$$("input",codeBox);
+  cases.forEach(function(c,i){
+    c.addEventListener("input",function(){c.value=c.value.replace(/\D/g,"").slice(0,1);$("#fl-code").classList.remove("bad");codeBox.classList.remove("bad");if(c.value&&cases[i+1])cases[i+1].focus();if(valeurCode().length===6)verifier()});
+    c.addEventListener("keydown",function(e){if(e.key==="Backspace"&&!c.value&&cases[i-1]){cases[i-1].focus()}});
+    c.addEventListener("paste",function(e){var t=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);if(!t)return;e.preventDefault();cases.forEach(function(x,k){x.value=t[k]||""});(cases[Math.min(t.length,5)]).focus();if(t.length===6)verifier()});
+  });
+  function valeurCode(){return cases.map(function(c){return c.value}).join("")}
+  function codeFaux(){$("#fl-code").classList.add("bad");codeBox.classList.add("bad")}
+  function verifier(){
+    var v=valeurCode();if(v.length<6){codeFaux();$("#err-code").textContent="Il manque des chiffres : le code en a 6.";return}
+    if(v==="000000"){$("#err-code").textContent="Ce code n'est pas bon. Il reste 2 essais.";codeFaux();return}
+    go(/^demo/i.test(etat.email)?"aujourdhui":"cave");
+  }
+
+  /* ---- formulaires ---- */
+  var emailOk=function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)};
+  $("#f-entrer").addEventListener("submit",function(e){
+    e.preventDefault();var v=$("#email").value.trim(),f=$("#fl-email");
+    if(!emailOk(v)){f.classList.add("bad");$("#email").setAttribute("aria-invalid","true");return}
+    f.classList.remove("bad");etat.email=v;go("code");
+  });
+  $("#f-code").addEventListener("submit",function(e){e.preventDefault();verifier()});
+
+  var qIn=$("#q"),res=$("#results");
+  function liste(){
+    var q=norm(qIn.value.trim());
+    if(!q){res.innerHTML='<li class="empty">Écris quelques lettres : le nom de ta cave ou ta commune.</li>';return}
+    var r=CAVES.filter(function(c){return norm(c.nom+" "+c.commune).indexOf(q)>-1}).slice(0,3);
+    res.innerHTML=r.length?r.map(function(c,i){var k=CAVES.indexOf(c);return '<li><button class="res" type="button" data-k="'+k+'" aria-pressed="'+(etat.cave===k)+'"><span><b>'+c.nom+'</b><small>'+c.commune+' · '+c.langues+'</small></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></button></li>'}).join(""):'<li class="empty">Aucune cave ne correspond à « '+qIn.value.replace(/</g,"&lt;")+' ». Essaie un autre mot, ou saisis ta cave à la main.</li>';
+  }
+  qIn.addEventListener("input",function(){etat.cave=null;$("#picked").hidden=true;liste()});
+  res.addEventListener("click",function(e){var b=e.target.closest(".res");if(!b)return;choisir(+b.dataset.k)});
+  function choisir(k){
+    etat.cave=k;var c=CAVES[k];
+    $("#c-nom").value=c.nom;$("#c-com").value=c.commune;$("#c-site").value=c.site;
+    $("#picked").hidden=false;$("#btn-main").hidden=false;
+    $$(".res",res).forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.k===k)});
+    $("#btn-cave").scrollIntoView({block:"nearest",behavior:"smooth"});
+  }
+  $("#btn-main").addEventListener("click",function(){main()});
+  function main(){
+    etat.cave=null;res.innerHTML="";qIn.value="";
+    $("#c-nom").value="";$("#c-com").value="";$("#c-site").value="";
+    $("#picked").hidden=false;$("#btn-main").hidden=true;$("#c-nom").focus({preventScroll:true});
+  }
+  $("#btn-cave").addEventListener("click",function(){
+    if($("#picked").hidden){qIn.focus();toast("Choisis ta cave dans la liste, ou saisis-la à la main.");return}
+    var ok=true;[["#c-nom"],["#c-com"]].forEach(function(s){var el=$(s[0]),f=el.closest(".field"),b=!el.value.trim();f.classList.toggle("bad",b);if(b)ok=false});
+    [["#pre","#fl-pre"],["#nom","#fl-nom"]].forEach(function(s){var f=$(s[1]),b=!$(s[0]).value.trim();f.classList.toggle("bad",b);if(b)ok=false});
+    var c=$("#cgu").checked;$("#fl-cgu").classList.toggle("bad",!c);if(!c)ok=false;
+    if(!ok)return;
+    majCave();go("pas1");
+  });
+  function majCave(){
+    var n=$("#c-nom").value.trim()||CAVES[0].nom;
+    $$("[data-cave]").forEach(function(e){e.textContent=n});
+    $$("[data-init]").forEach(function(e){e.textContent=initiales(n)});
+    $$(".side .cave small").forEach(function(e){e.textContent=$("#c-com").value||"Fully"});
+    var s=slug(n)||"ma-cave";$("#lien").textContent="encave.ch/r/"+s;etat.slug=s;
+  }
+
+
+  /* premiers pas */
+  function logo(on){
+    etat.logo=on;var l=$("#logo");l.classList.toggle("has",on);
+    l.innerHTML=on?initiales($("#c-nom").value||CAVES[0].nom):'<svg class="ic"><use href="#i-cam"/></svg>';
+    $("#logo-b").textContent=on?"Changer la photo":"Ajouter une photo";
+    $$(".logo[data-init]").forEach(function(e){e.textContent=on?initiales($("#c-nom").value||CAVES[0].nom):e.textContent});
+  }
+  $("#logo").addEventListener("click",function(){logo(!etat.logo);if(etat.logo)toast("Photo ajoutée.")});
+  $("#logo-b").addEventListener("click",function(){logo(true);toast("Photo ajoutée.")});
+  $("#langs").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+
+  function majOffre(){$("#v-duree").textContent=duree(etat.duree);$("#v-places").textContent=etat.places}
+  function remplir(m){
+    $("#titre").value=m.titre;$("#prix").value=m.prix;etat.duree=m.duree;etat.places=m.places;majOffre();
+    $$(".field").forEach(function(f){if(f.id==="fl-titre"||f.id==="fl-prix")f.classList.remove("bad")});
+  }
+  $("#models").addEventListener("click",function(e){
+    var b=e.target.closest(".model");if(!b)return;
+    $$(".model").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+    $("#ia-note").hidden=true;stopDict();remplir(MODELES[+b.dataset.m]);
+  });
+  var dictT;
+  function stopDict(){clearTimeout(dictT);var d=$("#dict");d.dataset.etat="repos";$("#dict-t").textContent="Dicter au micro";$("#dict-s").textContent="Dis-la comme tu la dirais à un client. L'IA remplit, tu relis."}
+  function dicter(){
+    var d=$("#dict");
+    if(d.dataset.etat==="ecoute"){return}
+    $$(".model").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    d.dataset.etat="ecoute";$("#dict-t").textContent="Je t'écoute…";$("#dict-s").textContent="Parle, puis touche à nouveau pour finir.";
+    dictT=setTimeout(function(){
+      d.dataset.etat="repos";$("#dict-t").textContent="Dicter à nouveau";$("#dict-s").textContent="Tu peux refaire la dictée si ça ne va pas.";
+      remplir({titre:"Dégustation de 5 vins",prix:"25",duree:60,places:8});$("#ia-note").hidden=false;
+      $("#titre").scrollIntoView({block:"center",behavior:"smooth"});
+    },1600);
+  }
+  $("#dict").addEventListener("click",dicter);
+  $("#st-duree").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;etat.duree=Math.min(480,Math.max(15,etat.duree+ +b.dataset.d));majOffre()});
+  $("#st-places").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;etat.places=Math.min(200,Math.max(1,etat.places+ +b.dataset.p));majOffre()});
+  $("#btn-offre").addEventListener("click",function(){
+    var ok=true;
+    [["#titre","#fl-titre"],["#prix","#fl-prix"]].forEach(function(p){var b=!$(p[0]).value.trim();$(p[1]).classList.toggle("bad",b);if(b)ok=false});
+    if(!ok){var m=$(".bad .inp");if(m)m.focus();return}
+    $$("[data-offre]").forEach(function(e){e.textContent=$("#titre").value.trim()});
+    go("pas3");
+  });
+
+  /* horaires */
+  function resume(){
+    var n=etat.days.length*etat.slots.length,fin=function(h){var p=h.split(":"),t=+p[0]*60+ +p[1]+etat.duree;return ("0"+Math.floor(t/60)%24).slice(-2)+":"+("0"+t%60).slice(-2)};
+    $("#resume").innerHTML=n?'<span><b>'+n+' créneau'+(n>1?"x":"")+' par semaine</b>, de '+duree(etat.duree)+' chacun, '+etat.places+' places. Le premier finit à '+fin(etat.slots[0])+'.</span>':'<span>Choisis au moins un jour et une heure pour ouvrir des créneaux.</span>';
+  }
+  function slots(){
+    $("#slots").innerHTML=etat.slots.map(function(s,i){return '<span class="chip slot" role="listitem">'+s+'<button type="button" data-i="'+i+'" aria-label="Retirer '+s+'"><svg class="ic"><use href="#i-x"/></svg></button></span>'}).join("");
+    resume();
+  }
+  $("#slots").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;etat.slots.splice(+b.dataset.i,1);slots()});
+  $("#addslot").addEventListener("click",function(){var v=$("#newslot").value;if(!v)return;if(etat.slots.indexOf(v)===-1){etat.slots.push(v);etat.slots.sort()}slots()});
+
+  /* lien et code QR : motif illustratif, pas un vrai code */
+  (function(){
+    var N=25,g=[],seed=7,r=function(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+    for(var y=0;y<N;y++){g[y]=[];for(var x=0;x<N;x++)g[y][x]=r()>.52}
+    function finder(ox,oy){for(var y=-1;y<=7;y++)for(var x=-1;x<=7;x++){var X=ox+x,Y=oy+y;if(X<0||Y<0||X>=N||Y>=N)continue;
+      var on=x>=0&&x<=6&&y>=0&&y<=6&&(x===0||x===6||y===0||y===6||(x>=2&&x<=4&&y>=2&&y<=4));g[Y][X]=on}}
+    finder(0,0);finder(N-7,0);finder(0,N-7);
+    var s="";for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(g[y][x])s+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>';
+    $("#qr").innerHTML=s;
+  })();
+  function copier(){var u="https://"+$("#lien").textContent;if(navigator.clipboard)navigator.clipboard.writeText(u).catch(function(){});toast("Lien copié.")}
+  $("#copier").addEventListener("click",copier);$("#copier2").addEventListener("click",copier);
+  $("#partager").addEventListener("click",function(){
+    var u="https://"+$("#lien").textContent;
+    if(navigator.share)navigator.share({title:"Réserve chez nous",url:u}).catch(function(){});else toast("Partage : sur ton téléphone, la feuille de partage s'ouvre ici.");
+  });
+
+  /* ---- navigation ---- */
+  var ECRANS=["entrer","code","cave","pas1","pas2","pas3","pas4"];
+  var cur="entrer";
+  function go(nom,focus){
+    var base=nom,variante="";
+    if(nom==="code-faux"){base="code";variante="faux"}
+    if(nom==="cave-choisie"){base="cave";variante="choisie"}
+    if(nom==="cave-main"){base="cave";variante="main"}
+    if(nom==="pas2-dicte"){base="pas2";variante="dicte"}
+    cur=nom;
+    var app=base==="aujourdhui";
+    document.body.dataset.mode=app?"app":"signup";
+    document.body.toggleAttribute("data-wide",/^pas/.test(base));
+    $$(".stage>.scr").forEach(function(s){s.hidden=true;s.classList.remove("ent")});
+    var t;
+    if(app){majCave();t=$("#h-aj")}
+    else{
+      t=$("#s-"+base);t.hidden=false;void t.offsetWidth;t.classList.add("ent");
+      t.classList.toggle("wide",/^pas/.test(base));
+      if(base==="cave"){
+        if(variante==="choisie"){qIn.value="tr";liste();choisir(0)}
+        else if(variante==="main"){main()}
+        else if(!etat.cave&&$("#picked").hidden){liste()}
+      }
+      if(base==="code"){cases.forEach(function(c){c.value=""});$("#fl-code").classList.remove("bad");codeBox.classList.remove("bad");if(variante==="faux"){"000000".split("").forEach(function(d,i){cases[i].value=d});codeFaux()}}
+      if(base==="pas2"&&variante==="dicte"){$$(".model").forEach(function(x){x.setAttribute("aria-pressed","false")});remplir(MODELES[0]);$("#ia-note").hidden=false}
+      if(base==="pas1"||base==="pas3")majCave();
+      if(base==="pas3"){majJours();slots()}
+      if(base==="pas4")majCave();
+      $$("[data-email]").forEach(function(e){e.textContent=etat.email});
+    }
+    $("#saut").value=nom;
+    window.scrollTo(0,0);
+    if(focus!==false&&t)t.focus({preventScroll:true});
+    if(history.replaceState)history.replaceState(null,"","#"+nom);
+  }
+  document.addEventListener("click",function(e){
+    var g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go);return}
+    var s=e.target.closest("[data-say]");if(s){e.preventDefault();toast(s.dataset.say)}
+  });
+  $("#saut").addEventListener("change",function(){go(this.value)});
+  $("#theme").addEventListener("click",function(){
+    var d=document.documentElement,sombre=d.dataset.theme==="dark";
+    d.dataset.theme=sombre?"light":"dark";this.setAttribute("aria-pressed",!sombre);this.textContent=sombre?"Sombre":"Clair";
+  });
+  liste();slots();
+  var h=location.hash.slice(1);
+  go($("#saut option[value='"+h+"']")?h:"entrer",false);
+})();
+</script>
+</body>
+</html>

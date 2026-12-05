@@ -5,9 +5,10 @@
  */
 import { and, asc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
+import { lireAgendas, type AgendaEtat } from "./agendas";
 import { avecCave, type Base, type Transaction } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
-import { creneauxBloques, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
+import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
 import { STATUTS_ANNULES, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
@@ -61,6 +62,11 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string): Pro
   const ferm = await tx.select().from(fermetures).orderBy(asc(fermetures.du));
   const blocages = await tx.select().from(creneauxBloques);
   const paires = await tx.select().from(offresIncompatibles);
+  // E2.6 — Les rendez-vous des agendas reliés : une requête de plus, sans les adresses.
+  const externes = await tx
+    .select({ agendaId: evenementsExternes.agendaId, uid: evenementsExternes.uid, debut: evenementsExternes.debut, fin: evenementsExternes.fin, journeeEntiere: evenementsExternes.journeeEntiere, titre: evenementsExternes.titre })
+    .from(evenementsExternes)
+    .orderBy(asc(evenementsExternes.debut));
   return {
     horaires: horaires.map((h) => ({ offreId: h.offreId, jour: h.jour, heure: h.heure })),
     dates: dates.map((d) => ({ id: d.id, offreId: d.offreId, date: d.date, heure: d.heure })),
@@ -68,6 +74,7 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string): Pro
     blocages: blocages.map((b) => ({ offreId: b.offreId, date: b.date, heure: b.heure, motif: b.motif })),
     incompatibles: paires.map((p) => [p.offreA, p.offreB] as [string, string]),
     reservations: await placesReservees(tx, exclure),
+    externes,
   };
 }
 
@@ -81,8 +88,8 @@ export type ReservationAgenda = { id: string; offreId: string; date: string; heu
 export function chargerCalendrier(
   caveId: string,
   b?: Base,
-  opts: { exclure?: string; reservationsDes?: string[] } = {},
-): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[] }> {
+  opts: { exclure?: string; reservationsDes?: string[]; avecAgendas?: boolean } = {},
+): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[]; agendas: AgendaEtat[] }> {
   return avecCave(
     caveId,
     async (tx) => {
@@ -106,7 +113,9 @@ export function chargerCalendrier(
             .where(and(inArray(reservations.date, jours), notInArray(reservations.statut, [...STATUTS_ANNULES])))
             .orderBy(asc(reservations.creeeLe))
         : [];
-      return { offres: liste, dispo, reservations: detail };
+      // E2.6 — L'état des agendas reliés, dans la même transaction (l'Agenda dit quand ils ont été lus).
+      const agendas = opts.avecAgendas ? await lireAgendas(tx) : [];
+      return { offres: liste, dispo, reservations: detail, agendas };
     },
     b,
   );
