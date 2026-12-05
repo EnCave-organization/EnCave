@@ -12,13 +12,13 @@ const navigateur = await chromium.launch();
 const page = await navigateur.newPage({ viewport: { width: 390, height: 844 } });
 // D-075 : le back-office demande une connexion. Une cave de démonstration affiche son code à l'écran.
 await page.goto(adresse);
-await page.getByRole("heading", { level: 1, name: /^(Offres|Se connecter)$/ }).waitFor();
+await page.getByRole("heading", { level: 1, name: /^(Offres|Entre dans ta cave)$/ }).waitFor();
 if (page.url().includes("/connexion")) {
   await page.getByLabel("Adresse e-mail").fill(process.env.ENCAVE_EMAIL ?? "claire@trois-murets.example");
-  await page.getByRole("button", { name: "Recevoir un code" }).click();
+  await page.getByRole("button", { name: "Recevoir mon code" }).click();
   const texte = await page.getByText(/ton code est \d{3} \d{3}/).textContent();
-  await page.getByLabel("Code reçu").fill(texte.match(/(\d{3}) (\d{3})/).slice(1).join(""));
-  await page.getByRole("button", { name: "Entrer" }).click();
+  // Le code à 6 cases s'envoie tout seul au 6e chiffre (D-099).
+  await page.getByLabel("Chiffre 1 sur 6").fill(texte.match(/(\d{3}) (\d{3})/).slice(1).join(""));
   await page.waitForURL(/\/cave\//);
   await page.goto(adresse);
 }

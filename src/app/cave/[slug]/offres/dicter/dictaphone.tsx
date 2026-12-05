@@ -15,7 +15,7 @@ type Etat = "pret" | "ecoute" | "envoi";
 
 const minutesSecondes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-export function Dictaphone({ slug }: { slug: string }) {
+export function Dictaphone({ slug, action }: { slug: string; action?: (fd: FormData) => Promise<{ erreur?: string } | void> }) {
   const [etat, setEtat] = useState<Etat>("pret");
   const [erreur, setErreur] = useState<string | null>(null);
   const [secondes, setSecondes] = useState(0);
@@ -44,7 +44,7 @@ export function Dictaphone({ slug }: { slug: string }) {
     demarrer(async () => {
       const fd = new FormData();
       fd.append("audio", audio, nom);
-      const r = await dicter(slug, fd);
+      const r = await (action ? action(fd) : dicter(slug, fd));
       if (r?.erreur) {
         setErreur(r.erreur);
         setEtat("pret");
@@ -126,10 +126,11 @@ export function Dictaphone({ slug }: { slug: string }) {
         )}
       </div>
       {etat === "pret" && (
-        <label className="ec-field" style={{ marginTop: "var(--space-6)" }}>
-          <span className="ec-label">Ou choisis un message vocal déjà enregistré</span>
+        <label className="ec-btn" style={{ marginTop: "var(--space-6)", position: "relative" }}>
+          Ou choisis un message vocal déjà enregistré
+          {/* Le champ natif reste lisible par le clavier et les lecteurs d'écran, mais invisible : il affichait « Choose File » en anglais. */}
           <input
-            className="ec-input"
+            className="sr-only"
             type="file"
             accept="audio/*"
             onChange={(ev) => {

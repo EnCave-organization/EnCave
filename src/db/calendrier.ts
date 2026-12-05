@@ -190,6 +190,29 @@ export function ajouterHoraires(caveId: string, offreId: string, jours: number[]
   );
 }
 
+/**
+ * D-099, troisième pas — Remplacer tous les horaires réguliers d'une offre par « ces jours à ces heures », en une
+ * transaction : tout est vérifié avant d'écrire, et les anciens horaires ne partent qu'avec les nouveaux.
+ */
+export function remplacerHoraires(caveId: string, offreId: string, jours: number[], heures: string[], b?: Base): Promise<void> {
+  const joursUniques = [...new Set(jours)].sort((x, y) => x - y);
+  const heuresUniques = [...new Set(heures)].sort();
+  if (!joursUniques.length) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.jour));
+  if (!heuresUniques.length) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.heure));
+  const refus = joursUniques.flatMap((j) => heuresUniques.map((h) => verifierHoraire(j, h))).find(Boolean);
+  if (refus) return Promise.reject(new SaisieCalendrierRefusee(refus));
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await offreDeLaCave(tx, offreId);
+      await tx.delete(offreHoraires).where(eq(offreHoraires.offreId, offreId));
+      await tx.insert(offreHoraires).values(joursUniques.flatMap((jour) => heuresUniques.map((heure) => ({ offreId, caveId, jour, heure }))));
+      await noter(tx, caveId, "offre", offreId, "horaires_remplaces", { jours: joursUniques, heures: heuresUniques });
+    },
+    b,
+  );
+}
+
 /** E2.2 — Ajouter une date précise (à venir, et qui existe en heure suisse). */
 export function ajouterDateOffre(caveId: string, offreId: string, date: string, heure: string, maintenant: Date, b?: Base): Promise<void> {
   const refus = verifierDateOffre(date, heure, maintenant);

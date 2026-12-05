@@ -5,10 +5,12 @@ import { Toast } from "@/composants/toast";
 import { ToastRetour } from "../toast-retour";
 import { ficheDepuis } from "../retour";
 import { lireJournee, type InviteDuJour } from "@/db/jour";
+import { lireOuverture } from "@/db/premiers-pas";
+import { adresseApp } from "@/db/notifications";
 import { contexteDe } from "@/db/calendrier";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { dateLocale } from "@/domaine/calendrier/heure";
-import { creneauxSurPlage, fermetureDu, type Creneau } from "@/domaine/calendrier/regles";
+import { creneauxSurPlage, fermetureDu, resumerCalendrier, type Creneau } from "@/domaine/calendrier/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { messageRefusJour, REGLES_SUIVI } from "@/domaine/jour/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
@@ -17,7 +19,9 @@ import { Jauge } from "../calendrier-ui";
 import { caveOu404 } from "../donnees";
 import { Montant, Statut } from "../reservations/ui";
 import { etatEncaissement } from "@/domaine/paiement/regles";
+import { entreesDeLaListe, etatOuverture, listeVisible, offreTraduite } from "@/domaine/inscription/premiers-pas";
 import { noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
+import { CarteOuverture, ListePlusLoin } from "./ouverture";
 import { NoteApres } from "./note";
 
 export const metadata = { title: "Aujourd'hui · EnCave" };
@@ -45,7 +49,9 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
   const gere = peutAcceder(role, "gerer_reservations");
   const maintenant = new Date();
   const jour = dateLocale(maintenant);
-  const j = await lireJournee(cave.id, jour);
+  // D-099 : le premier jour guidé, seulement pour une cave inscrite seule, et seulement pour son propriétaire.
+  const premierJour = cave.origine === "inscription" && role === "proprietaire";
+  const [j, ouverture] = await Promise.all([lireJournee(cave.id, jour), premierJour ? lireOuverture(cave.id) : null]);
 
   // Comme l'agenda : les offres en service, et celles sorties du service qui gardent des réservations.
   const visibles = j.offres.flatMap((o) =>
@@ -64,6 +70,26 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
     else groupes.push({ cle, offreId: i.offreId, heure: i.heure, creneau: null, invites: [i] });
   }
   groupes.sort((a, b) => a.heure.localeCompare(b.heure));
+
+  let carte: ReturnType<typeof etatOuverture> = "masquee";
+  let liste: ReturnType<typeof entreesDeLaListe> = [];
+  if (ouverture) {
+    const publiees = j.offres.filter((o) => o.statut === "publiee" && !o.archiveeLe);
+    const resume = resumerCalendrier(publiees, j.dispo, contexteDe(cave, maintenant), jour, cave.horizonJours);
+    carte = etatOuverture({
+      offresPubliees: publiees.length,
+      offresReservables: [...resume.values()].filter((r) => r.etat === "reservable").length,
+      reservations: ouverture.reservations,
+    });
+    liste = entreesDeLaListe({
+      offrePubliee: publiees.length > 0,
+      paiementPret: cave.paiementPret,
+      membres: ouverture.membres,
+      pasOuverts: cave.pasOuverts,
+      languesCave: cave.langues,
+      offreTraduite: publiees.some((o) => offreTraduite(o, cave.langues)),
+    });
+  }
 
   const attendues = j.invites.reduce((n, i) => n + personnes(i), 0);
   const la = j.invites.filter((i) => i.statut === "venue").reduce((n, i) => n + personnes(i), 0);
@@ -245,6 +271,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
       )}
 
       <div className="stack">
+        {carte !== "masquee" && <CarteOuverture slug={slug} etat={carte} url={`${adresseApp()}/r/${slug}`} />}
         {nAFaire > 0 && (
           <section aria-labelledby="a-faire">
             <h2 className="ec-group-title" id="a-faire">
@@ -306,6 +333,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
             </div>
           )}
         </section>
+        {ouverture && listeVisible(liste, cave.listeMasqueeLe) && <ListePlusLoin slug={slug} liste={liste} />}
       </div>
       {message && <Toast texte={message} />}
       <ToastRetour slug={slug} q={q} />

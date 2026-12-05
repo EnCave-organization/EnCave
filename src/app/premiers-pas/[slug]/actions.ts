@@ -1,0 +1,93 @@
+"use server";
+/**
+ * Les actions des quatre premiers pas (D-099). Chacune vérifie d'abord la personne connectée : propriétaire seulement
+ * (même droit que le module du site). Un refus revient dans l'adresse par une clé, jamais en texte libre.
+ */
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { exigerAccesAction } from "@/app/acces";
+import { remplisseurOpenRouter, transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
+import { dicterOffre, ecrirePremiereOffre, lireOffre, OffreIntrouvable } from "@/db/offres";
+import { listerModeles } from "@/db/modeles";
+import { remplacerHoraires, SaisieCalendrierRefusee } from "@/db/calendrier";
+import { enregistrerPas1, noterLienCopie } from "@/db/premiers-pas";
+import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
+import { DicteeImpossible } from "@/domaine/offres/dictee";
+import { nouvelleOffre } from "@/domaine/offres/regles";
+import { MESSAGES_PAS } from "@/domaine/inscription/choix";
+import { pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPremiereOffre } from "@/domaine/inscription/premiers-pas";
+
+const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
+const page = (slug: string, pas: string, q = "") => `/premiers-pas/${slug}/${pas}${q}`;
+
+async function proprietaire(slug: string) {
+  return exigerAccesAction(slug, "module");
+}
+
+/** Pas 1 : langues, jours, adresse. Le logo part tout seul, par son propre bouton. */
+export async function enregistrerPasCave(slug: string, fd: FormData) {
+  const c = await proprietaire(slug);
+  const v = validerPas1({ langues: fd.getAll("langues").map(String), jours: fd.getAll("jours").map(String), adresse: texte(fd, "adresse") });
+  if (!v.ok) redirect(page(slug, "cave", `?erreur=${Object.keys(v.erreurs)[0]}`));
+  await enregistrerPas1(c.id, v.valeurs);
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(page(slug, "offre"));
+}
+
+/** Pas 2, dictée (E1.8) : le brouillon est écrit, on revient sur le pas pour relire (jamais sur la fiche des offres). */
+export async function dicterPremiereOffre(slug: string, fd: FormData): Promise<{ erreur?: string }> {
+  const c = await proprietaire(slug);
+  const audio = fd.get("audio");
+  if (!(audio instanceof Blob)) return { erreur: "Enregistre un message d'abord." };
+  let id: string;
+  try {
+    id = await dicterOffre(c, audio, transcripteurOpenRouter, remplisseurOpenRouter);
+  } catch (err) {
+    if (!(err instanceof DicteeImpossible)) throw err;
+    return { erreur: `${err.message} Tu peux réessayer ou remplir les champs toi-même.` };
+  }
+  redirect(page(slug, "offre", `?offre=${id}&dicte=1`));
+}
+
+export type EtatPremiereOffre = { erreurs?: ErreursPremiereOffre };
+
+/** Pas 2 : titre, prix, durée, places. Écrit et publie l'offre (la même au retour), puis passe aux horaires ou au lien. */
+export async function enregistrerPremiereOffre(slug: string, _avant: EtatPremiereOffre, fd: FormData): Promise<EtatPremiereOffre> {
+  const c = await proprietaire(slug);
+  const existante = texte(fd, "offreId") ? await lireOffre(c.id, texte(fd, "offreId")) : null;
+  const modele = texte(fd, "modele") ? (await listerModeles()).find((m) => String(m.position) === texte(fd, "modele")) : undefined;
+  const depart = existante ?? nouvelleOffre(c);
+  const type = modele?.type ?? depart.type;
+  const r = saisieDepuisPremiereOffre(
+    { titre: texte(fd, "titre"), prix: texte(fd, "prix"), duree: texte(fd, "duree"), places: texte(fd, "places") },
+    { ...depart, type },
+  );
+  if (!r.ok) return { erreurs: r.erreurs };
+  const mode = modele?.modeDisponibilite ?? existante?.modeDisponibilite ?? modeDisponibiliteParDefaut(r.saisie.type);
+  const ecrite = await ecrirePremiereOffre(c, r.saisie, { offreId: existante?.id ?? null, mode });
+  if (!ecrite.ok) return { erreurs: { autre: MESSAGES_PAS.publication } };
+  revalidatePath(`/cave/${slug}`, "layout");
+  revalidatePath(`/r/${slug}`, "layout");
+  redirect(page(slug, pasApresOffre(mode), `?offre=${ecrite.id}`));
+}
+
+/** Pas 3 : jours × heures, en remplacement des horaires réguliers de l'offre. */
+export async function enregistrerHoraires(slug: string, offreId: string, fd: FormData) {
+  const c = await proprietaire(slug);
+  try {
+    await remplacerHoraires(c.id, offreId, fd.getAll("jour").map(Number), fd.getAll("heure").map(String));
+  } catch (e) {
+    if (e instanceof SaisieCalendrierRefusee) redirect(page(slug, "horaires", `?offre=${offreId}&erreur=horaires`));
+    if (e instanceof OffreIntrouvable) redirect(page(slug, "offre"));
+    throw e;
+  }
+  revalidatePath(`/cave/${slug}`, "layout");
+  revalidatePath(`/r/${slug}`, "layout");
+  redirect(page(slug, "lien"));
+}
+
+/** Pas 4 et Aujourd'hui : « Copier le lien » est fait. Le premier est noté (la mesure du premier résultat). */
+export async function copierLien(slug: string): Promise<void> {
+  const c = await proprietaire(slug);
+  if (await noterLienCopie(c.id)) revalidatePath(`/cave/${slug}`, "layout");
+}

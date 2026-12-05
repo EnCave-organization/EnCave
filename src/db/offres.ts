@@ -8,7 +8,7 @@ import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { caves, journal, offreDates, offreHoraires, offreOptions, offrePhotos, offreTextes, offres, offresIncompatibles } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import type { CreneauxSaisis } from "@/domaine/calendrier/saisie-creneaux";
-import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
+import { modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import {
   appliquerTexteFrancais,
@@ -299,6 +299,50 @@ export function publierOffre(
     },
     b,
   );
+}
+
+/**
+ * D-099, deuxième pas — Écrire la première offre et la publier, en une transaction : l'offre neuve (avec son mode
+ * de réservation) ou la première offre déjà écrite, modifiée. Publiée en français seulement : la traduction reste
+ * un geste de la cave. Si la publication est refusée, rien n'est écrit.
+ */
+export function ecrirePremiereOffre(
+  cave: Cave,
+  s: OffreSaisie,
+  opts: { offreId: string | null; mode: ModeDisponibilite },
+  b?: Base,
+): Promise<{ ok: true; id: string } | { ok: false; raisons: string[] }> {
+  class PublicationRefusee extends Error {
+    constructor(public raisons: string[]) {
+      super("Publication refusée.");
+    }
+  }
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const sansLangues = cave.langues.filter((l) => l !== LANGUE_DE_SAISIE);
+      const existante = opts.offreId ? await charger(tx, opts.offreId) : null;
+      const ecrite = existante ? appliquerSaisie(existante, s) : offreNeuve(cave, s);
+      const finale = retirerLangues({ ...ecrite, modeDisponibilite: opts.mode, statut: "publiee", archiveeLe: null, languesPubliees: [...cave.langues] }, sansLangues);
+      const verdict = verifierPublication(finale);
+      if (!verdict.ok) throw new PublicationRefusee(verdict.raisons);
+      let id: string;
+      if (existante) {
+        id = opts.offreId!;
+        await remplacer(tx, cave.id, id, finale);
+        await noter(tx, cave.id, id, "modifiee");
+      } else {
+        id = await insererOffre(tx, cave.id, finale);
+        await noter(tx, cave.id, id, "creee", { premiere: true });
+      }
+      await noter(tx, cave.id, id, "publiee", { langues: finale.languesPubliees });
+      return { ok: true as const, id };
+    },
+    b,
+  ).catch((e) => {
+    if (e instanceof PublicationRefusee) return { ok: false as const, raisons: e.raisons };
+    throw e;
+  });
 }
 
 /** E1.1 — Dupliquer : un nouveau brouillon. */

@@ -49,9 +49,10 @@ async function seConnecter(email: string, maintenant = T0) {
 }
 
 describe("connexion par code (D-075)", () => {
-  it("une adresse inconnue ne reçoit rien et rien n'est gardé", async () => {
-    expect(await demanderCode("personne@ailleurs.ch", { maintenant: T0, b })).toEqual({ etat: "inconnu" });
-    expect(await b.select().from(codesConnexion).where(eq(codesConnexion.email, "personne@ailleurs.ch"))).toHaveLength(0);
+  it("une adresse inconnue reçoit un code comme les autres (D-099), sans que l'écran le dise", async () => {
+    const r = await demanderCode("personne@ailleurs.ch", { maintenant: T0, b, env: {} });
+    expect(r).toMatchObject({ etat: "envoye", acces: [] });
+    expect(await b.select().from(codesConnexion).where(eq(codesConnexion.email, "personne@ailleurs.ch"))).toHaveLength(1);
   });
 
   it("le bon code ouvre une session sur toutes les caves de la personne ; le code n'est jamais gardé en clair", async () => {

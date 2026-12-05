@@ -2,7 +2,7 @@
  * Les règles pures de la connexion : codes, sessions, rôles. Rien n'y touche la base ni le réseau.
  */
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { ACCES, CODE_CHIFFRES, ROLES, type Partie, type Role } from "./choix";
+import { ACCES, CODE_CHIFFRES, DOMAINE_DE_TEST, ROLES, type Partie, type Role } from "./choix";
 
 export * from "./choix";
 
@@ -14,6 +14,26 @@ export function normaliserEmail(email: string): string {
 /** Une adresse plausible : quelque chose@domaine.ext, sans espace. */
 export function emailValide(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normaliserEmail(email)) && email.length <= 254;
+}
+
+/** Une adresse d'essai : le domaine réservé « .example », qui n'a jamais de boîte (RFC 2606). */
+export function adresseDeTest(email: string): boolean {
+  return normaliserEmail(email).endsWith(`.${DOMAINE_DE_TEST}`);
+}
+
+/** Une adresse d'essai est acceptée comme une vraie seulement tant que `ENCAVE_DEMO` est à « oui » (retiré en production à la première vraie cave). */
+export function essaiPermis(email: string, env: Record<string, string | undefined>): boolean {
+  return env.ENCAVE_DEMO === "oui" && adresseDeTest(email);
+}
+
+/**
+ * Le code s'affiche à l'écran (aucun e-mail ne part) pour une cave de démonstration, ou pour une adresse
+ * d'essai inconnue quand `ENCAVE_DEMO` est à « oui ». Jamais pour une vraie adresse : la liste vide
+ * ne compte pas pour « toutes les caves sont fictives » (piège de `every`).
+ */
+export function codeAffiche(acces: { demonstration: boolean }[], email: string, env: Record<string, string | undefined>): boolean {
+  if (acces.length) return acces.every((a) => a.demonstration);
+  return essaiPermis(email, env);
 }
 
 /** Un code de six chiffres tiré au hasard (générateur cryptographique). */

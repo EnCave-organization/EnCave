@@ -56,6 +56,10 @@ export const CODE_VALIDITE_MINUTES = 10;
 export const CODE_ESSAIS_MAX = 5;
 /** Pas plus de tant de codes demandés pour une adresse en une heure. */
 export const CODES_PAR_HEURE_MAX = 5;
+/** D-099 — Pas plus de tant de codes demandés depuis une même adresse IP en une heure (le code part vers n'importe quelle adresse). */
+export const CODES_PAR_IP_HEURE_MAX = 20;
+/** Le domaine réservé aux essais (RFC 2606) : il ne reçoit jamais d'e-mail. */
+export const DOMAINE_DE_TEST = "example";
 
 /** Le vigneron reste connecté sur son téléphone : la session dure 60 jours et se prolonge à l'usage. */
 export const SESSION_JOURS = 60;

@@ -7,7 +7,6 @@
 import { paiements } from "./schema";
 import { PaiementReelIndisponible, prestatairePour, referenceSimulee } from "@/connecteurs/paiement/prestataire";
 import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
-import { createHash } from "node:crypto";
 import { and, count, eq, gte, lt } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
@@ -314,20 +313,8 @@ export function lireAccords(caveId: string, visiteurId: string, b?: Base) {
   return avecCave(caveId, (tx) => tx.select().from(accordsNouvelles).where(eq(accordsNouvelles.visiteurId, visiteurId)).orderBy(accordsNouvelles.donneLe), b);
 }
 
-/**
- * La clé qui signe le formulaire et les empreintes (E5.8). `ENCAVE_SECRET_FORMULAIRE` si elle est posée ;
- * sinon dérivée de l'adresse de la base, déjà secrète : rien à régler dans Vercel pour que la protection marche.
- */
-export function cleFormulaire(env: Record<string, string | undefined> = process.env): string {
-  const propre = env.ENCAVE_SECRET_FORMULAIRE?.trim();
-  if (propre) return propre;
-  return createHash("sha256").update(`encave-formulaire:${env.DATABASE_URL ?? ""}`).digest("hex");
-}
-
-/** L'adresse IP du visiteur, telle que Vercel la transmet (première de la liste). */
-export function adresseIp(enTetes: { get(nom: string): string | null }): string {
-  return (enTetes.get("x-forwarded-for") ?? "").split(",")[0].trim() || enTetes.get("x-real-ip") || "";
-}
+// La clé des empreintes et la lecture de l'adresse IP vivent dans le domaine (D-099 : la connexion s'en sert aussi).
+export { adresseIp, cleFormulaire } from "@/domaine/module/regles";
 
 /* ---------- Réglages du module (E5.5) ---------- */
 

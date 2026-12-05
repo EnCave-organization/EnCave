@@ -2,7 +2,7 @@
 /**
  * Se connecter avec un code reçu par e-mail, et se déconnecter (D-075).
  */
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { demanderCode, fermerSession, verifierCode, type Acces } from "@/db/connexion";
 import {
@@ -16,8 +16,10 @@ import {
   pageDeDepart,
   suiteSure,
 } from "@/domaine/connexion/regles";
+import { adresseIp } from "@/domaine/module/regles";
 import { envoyerCode } from "./envoi";
-import { lireAttente, type Attente } from "./attente";
+import { attenteDe, lireAttente } from "./attente";
+import { cheminDe } from "./textes";
 
 const securise = process.env.NODE_ENV === "production";
 
@@ -29,27 +31,23 @@ function avecSuite(chemin: string, suite: string | null, extra: Record<string, s
 
 export async function demanderCodeAction(fd: FormData) {
   const suite = suiteSure(String(fd.get("suite") ?? ""));
+  const chemin = cheminDe(String(fd.get("depuis") ?? ""));
   const email = normaliserEmail(String(fd.get("email") ?? ""));
-  if (!emailValide(email)) redirect(avecSuite("/connexion", suite, { erreur: "email" }));
-  const r = await demanderCode(email);
-  if (r.etat === "trop_de_codes") redirect(avecSuite("/connexion", suite, { erreur: "trop" }));
-  const attente: Attente = { email };
-  if (r.etat === "envoye") {
-    const envoi = await envoyerCode(email, r.code);
-    if (envoi === "echec") redirect(avecSuite("/connexion", suite, { erreur: "envoi" }));
-    // Cave fictive seulement : aucun e-mail ne part en mode essai, le code s'affiche (aucune vraie donnée derrière).
-    if (r.acces.every((a) => a.demonstration)) attente.demo = r.code;
-    else if (envoi === "retenu") attente.retenu = true;
-  }
-  // Adresse inconnue : même écran, pour ne pas dire qui a un accès.
-  (await cookies()).set(COOKIE_CONNEXION, JSON.stringify(attente), {
+  if (!emailValide(email)) redirect(avecSuite(chemin, suite, { erreur: "email" }));
+  const r = await demanderCode(email, { ip: adresseIp(await headers()) });
+  if (r.etat === "trop_de_codes") redirect(avecSuite(chemin, suite, { erreur: "trop" }));
+  const envoi = await envoyerCode(email, r.code);
+  if (envoi === "echec") redirect(avecSuite(chemin, suite, { erreur: "envoi" }));
+  // D-099 : un seul écran pour une adresse connue et une inconnue. Seul le code d'une cave fictive
+  // (ou d'une adresse d'essai en mode essai) s'affiche ; le cookie a la même forme dans tous les autres cas.
+  (await cookies()).set(COOKIE_CONNEXION, JSON.stringify(attenteDe(email, r, envoi)), {
     httpOnly: true,
     secure: securise,
     sameSite: "lax",
     path: "/",
     maxAge: CODE_VALIDITE_MINUTES * 60,
   });
-  redirect(avecSuite("/connexion", suite, { etape: "code" }));
+  redirect(avecSuite(chemin, suite, { etape: "code" }));
 }
 
 function destination(acces: Acces[], suite: string | null): string {
@@ -60,17 +58,20 @@ function destination(acces: Acces[], suite: string | null): string {
 
 export async function verifierCodeAction(fd: FormData) {
   const suite = suiteSure(String(fd.get("suite") ?? ""));
+  const chemin = cheminDe(String(fd.get("depuis") ?? ""));
   const pot = await cookies();
   const attente = lireAttente(pot.get(COOKIE_CONNEXION)?.value);
-  if (!attente) redirect(avecSuite("/connexion", suite, { erreur: "expire" }));
+  if (!attente) redirect(avecSuite(chemin, suite, { erreur: "expire" }));
   const r = await verifierCode(attente.email, nettoyerCode(String(fd.get("code") ?? "")));
-  if (r.etat === "faux") redirect(avecSuite("/connexion", suite, { etape: "code", erreur: "faux", restants: String(r.essaisRestants) }));
+  if (r.etat === "faux") redirect(avecSuite(chemin, suite, { etape: "code", erreur: "faux", restants: String(r.essaisRestants) }));
   if (r.etat === "expire") {
     pot.delete(COOKIE_CONNEXION);
-    redirect(avecSuite("/connexion", suite, { erreur: "expire" }));
+    redirect(avecSuite(chemin, suite, { erreur: "expire" }));
   }
   pot.delete(COOKIE_CONNEXION);
   pot.set(COOKIE_SESSION, r.jeton, { httpOnly: true, secure: securise, sameSite: "lax", path: "/", maxAge: SESSION_JOURS * 86_400 });
+  // Adresse confirmée sans aucune cave : « Ouvrir ma cave » (D-099).
+  if (!r.session.acces.length) redirect("/inscription/cave");
   redirect(destination(r.session.acces, suite));
 }
 

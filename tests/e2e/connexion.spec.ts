@@ -8,7 +8,7 @@ test.describe("connexion des caves (D-075)", () => {
     await page.goto("/cave/trois-murets/offres?f=brouillons");
     // La page demandée est gardée en entier, pas seulement la cave (campagne connexion).
     await expect(page).toHaveURL(/\/connexion\?suite=%2Fcave%2Ftrois-murets%2Foffres%3Ff%3Dbrouillons/);
-    await expect(page.getByRole("heading", { name: "Se connecter" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Entre dans ta cave" })).toBeVisible();
     await seConnecter(page, "claire@trois-murets.example", "/cave/trois-murets/offres");
     await expect(page).toHaveURL(/\/cave\/trois-murets\/offres/);
   });
@@ -16,18 +16,19 @@ test.describe("connexion des caves (D-075)", () => {
   test("un mauvais code est refusé et dit combien d'essais restent", async ({ page }) => {
     await page.goto("/connexion");
     await page.getByLabel("Adresse e-mail").fill("pierre@trois-murets.example");
-    await page.getByRole("button", { name: "Recevoir un code" }).click();
+    await page.getByRole("button", { name: "Recevoir mon code" }).click();
     const code = (await page.getByText(/ton code est/).textContent())!.match(/(\d{3}) (\d{3})/)!.slice(1).join("");
-    await page.getByLabel("Code reçu").fill(code === "000000" ? "111111" : "000000");
-    await page.getByRole("button", { name: "Entrer" }).click();
+    await page.getByLabel("Chiffre 1 sur 6").fill(code === "000000" ? "111111" : "000000");
     await expect(page.getByText("Ce n'est pas le bon code. Encore 4 essais.")).toBeVisible();
   });
 
-  test("une adresse inconnue voit le même écran, sans code", async ({ page }) => {
+  test("une adresse inconnue voit le même écran, sans code à l'écran", async ({ page }) => {
     await page.goto("/connexion");
-    await page.getByLabel("Adresse e-mail").fill("inconnu@exemple.ch");
-    await page.getByRole("button", { name: "Recevoir un code" }).click();
-    await expect(page.getByText(/a un accès, un code de 6 chiffres/)).toBeVisible();
+    // Une adresse neuve à chaque passage : la limite de 5 codes par heure et par adresse ne s'use pas d'un passage à l'autre.
+    await page.getByLabel("Adresse e-mail").fill(`inconnu-${Date.now()}-${Math.floor(Math.random() * 1e6)}@exemple.ch`);
+    await page.getByRole("button", { name: "Recevoir mon code" }).click();
+    // En mode essai (cas du parcours), aucun e-mail ne part et l'écran le dit, pour toute adresse sauf une cave fictive.
+    await expect(page.getByText("Mode essai : aucun e-mail ne part.")).toBeVisible();
     await expect(page.getByText(/ton code est/)).toHaveCount(0);
   });
 
@@ -37,6 +38,8 @@ test.describe("connexion des caves (D-075)", () => {
     await expect(page.getByRole("heading", { name: "Mon compte" })).toBeVisible();
     await expect(page.getByText("Remettre la démo à zéro")).toHaveCount(0);
     await page.getByRole("button", { name: "Se déconnecter" }).click();
+    // Attendre la fin de la déconnexion : sinon /connexion voit encore la session et renvoie vers la cave.
+    await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
     await seConnecter(page, "claire@trois-murets.example");
     await page.goto("/cave/trois-murets/compte");
     await page.getByText("Remettre la démo à zéro").click();
