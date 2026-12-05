@@ -169,3 +169,45 @@ test("retour de Sam 7.1 — changer de langue à l'étape des personnes garde l'
   await expect(page.getByText("Erwachsene")).toBeVisible();
   await expect(page.locator("input[name=a]")).toHaveValue("3");
 });
+
+test("retour de Sam 7.1a — la page défile quand elle dépasse l'écran (390 × 700 et 1280 × 720)", async ({ page }) => {
+  for (const [largeur, hauteur] of [[390, 700], [1280, 720]]) {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await page.goto(`${R}?lang=fr`);
+    await expect(page.locator(".mod-offer").first()).toBeVisible();
+    expect(await page.evaluate(() => document.scrollingElement!.scrollHeight)).toBeGreaterThan(hauteur);
+    // À la molette, comme un visiteur : la page descend.
+    await page.mouse.move(largeur / 2, hauteur / 2);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.evaluate(() => document.scrollingElement!.scrollTop)).toBeGreaterThan(100);
+  }
+});
+
+test("retour de Sam 7.1a — la barre d'étapes : les étapes faites se rouvrent avec les choix gardés, les étapes à venir ne se touchent pas", async ({ page }) => {
+  await page.goto(`${R}?lang=fr`);
+  await expect(page.locator(".mod-steps a")).toHaveCount(0);
+  await page.locator(".mod-offer").filter({ hasText: /Dégustation des cépages/ }).click();
+  await expect(page.locator(".mod-cal")).toBeVisible();
+  await expect(page.locator(".mod-steps a")).toHaveCount(1);
+  await page.locator("a.mod-time").first().click();
+  await expect(page.locator("input[name=a]")).toBeVisible();
+  await expect(page.locator(".mod-steps a")).toHaveCount(2);
+  await page.locator("input[name=a]").fill("3");
+  await page.locator("form button[type=submit]").click();
+  await expect(page.locator("input[name=nom]")).toBeVisible();
+  // Trois étapes faites, la quatrième est l'étape courante : rien après elle à toucher.
+  await expect(page.locator(".mod-steps a")).toHaveCount(3);
+  // Retour à la date : le jour et l'heure choisis restent marqués.
+  await page.getByRole("link", { name: /Revenir à l'étape : Date/ }).click();
+  await expect(page.locator(".mod-cal")).toBeVisible();
+  await expect(page.locator("a.mod-time.is-on")).toHaveCount(1);
+  await expect(page.locator(".mod-day.is-on")).toHaveCount(1);
+  // On reprend avec la même heure : le nombre de personnes choisi n'est pas perdu.
+  await page.locator("a.mod-time.is-on").click();
+  await expect(page.locator("input[name=a]")).toHaveValue("3");
+  // Retour à l'offre : la liste, avec l'offre choisie marquée ; la reprendre garde tout.
+  await page.getByRole("link", { name: /Revenir à l'étape : Offre/ }).click();
+  await expect(page.locator(".mod-offer.is-on")).toHaveCount(1);
+  await page.locator(".mod-offer.is-on").click();
+  await expect(page.locator("input[name=a]")).toHaveValue("3");
+});
