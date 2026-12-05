@@ -52,7 +52,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `/fin-de-session` — met à jour progression, décisions, hypothèses, commit, relecture. **À lancer avant de fermer chaque thread.**
 - `/decision` — enregistre une décision au registre.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
-- Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, et la pile design (D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et `gsap-*` pour le mouvement, et `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085).
+- Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, et la pile design (D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et `gsap-*` pour le mouvement, et `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085). Réseaux sociaux (D-101) : `social`, `video` (HyperFrames), `studio-script`, `broll`, `publish`, `insta-audit`, `outliers`.
 
 ## Structure du repo
 ```
