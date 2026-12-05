@@ -17,7 +17,7 @@ import {
 export * from "./choix";
 
 /** Sans accents ni majuscules, tout ce qui n'est pas une lettre ou un chiffre devient une espace. */
-function aplatir(texte: string): string {
+export function aplatir(texte: string): string {
   return texte
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
