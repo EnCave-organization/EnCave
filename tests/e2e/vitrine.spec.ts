@@ -47,14 +47,10 @@ test("« Ouvrir ma cave » mène à /inscription, l'inscription en libre-service
   await expect(page.getByRole("link", { name: "Ouvrir ma cave" }).first()).toHaveAttribute("href", "/inscription");
 });
 
-test("la démo mène à la page de réservation de la cave fictive", async ({ page }) => {
+test("la landing ne propose plus d'essayer la démo librement : seulement le film", async ({ page }) => {
   await page.goto("/");
-  const demo = page.getByRole("link", { name: "Essayer la démo" });
-  await expect(demo).toHaveAttribute("href", "/r/trois-murets");
-  await demo.scrollIntoViewIfNeeded();
-  await demo.click();
-  await expect(page).toHaveURL(/\/r\/trois-murets$/);
-  await expect(page.locator("body")).not.toContainText("Page introuvable");
+  await expect(page.getByRole("link", { name: /Essayer/ })).toHaveCount(0);
+  await expect(page.locator('a[href="/r/trois-murets"]')).toHaveCount(0);
 });
 
 test.describe("sans session", () => {
@@ -265,7 +261,7 @@ test.describe("sans JavaScript", () => {
   });
 });
 
-test("« Voir une démo » mène au film ; au téléphone, seul le format portrait est montré et rien ne se télécharge avant la lecture", async ({ page }) => {
+test("« Voir une démo » mène au film ; au téléphone, seul le format portrait est montré et démarre seul, sans le son", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Voir une démo" }).click();
   await page.waitForURL(/\/demo$/);
@@ -273,8 +269,9 @@ test("« Voir une démo » mène au film ; au téléphone, seul le format portra
   await expect(page.locator("video.pdemo-portrait")).toBeVisible();
   await expect(page.locator("video.pdemo-paysage")).toBeHidden();
   expect(await largeurPage(page)).toBeLessThanOrEqual(page.viewportSize()!.width);
-  // preload="none" : l'aperçu se charge, la vidéo attend le toucher sur lecture.
-  const telecharge = await page.evaluate(() => [...document.querySelectorAll("video")].map((v) => v.networkState === HTMLMediaElement.NETWORK_LOADING || v.readyState > 0));
-  expect(telecharge).toEqual([false, false]);
-  await expect(page.getByRole("link", { name: /Essayer vous-même/ })).toHaveAttribute("href", "/r/trois-murets");
+  // Le film visible démarre seul, sans le son ; l'autre format ne télécharge rien.
+  await expect(page.getByRole("button", { name: "Activer le son" })).toBeVisible();
+  const lecture = await page.evaluate(() => [...document.querySelectorAll("video")].map((v) => ({ muet: v.muted, charge: v.readyState > 0 })));
+  expect(lecture[0]).toEqual({ muet: true, charge: false });
+  await expect(page.getByRole("link", { name: /Essayer vous-même/ })).toHaveCount(0);
 });

@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { MODES_PAIEMENT } from "@/domaine/paiement/choix";
 import { acompteValide, MESSAGES_PAIEMENT } from "@/domaine/paiement/regles";
-import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, TYPES_OFFRE } from "./choix";
+import { CONFIRMATIONS, DUREE_OFFRE, ETATS_TEXTE, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, TYPES_OFFRE } from "./choix";
 
 /** Le lieu de rendez-vous, dans chaque langue (aussi la limite donnée à l'IA qui le traduit). */
 export const LIEU_MAX = 300;
@@ -42,7 +42,9 @@ export const schemaSaisieOffre = z
       .string()
       .default("")
       .transform((v) => (v === "" ? null : Number(v)))
-      .refine((v) => v === null || (Number.isInteger(v) && v > 0), { message: "Choisis une durée." }),
+      .refine((v) => v === null || (Number.isInteger(v) && v >= DUREE_OFFRE.min && v <= DUREE_OFFRE.max), {
+        message: `Écris la durée en minutes, entre ${DUREE_OFFRE.min} et ${DUREE_OFFRE.max} minutes (par exemple 75).`,
+      }),
     personnesMin: entier("Le minimum est d'au moins 1 personne.", 1),
     personnesMax: entier("Le maximum est d'au moins 1 personne.", 1),
     languesParlees: z

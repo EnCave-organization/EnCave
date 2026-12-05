@@ -6,7 +6,7 @@
 import { and, asc, eq, gt, gte, isNull, sql } from "drizzle-orm";
 import { avecCave, base, type Base } from "./client";
 import { compterIp, noterIp } from "./limites";
-import { caves, codesConnexion, journal, membres, sessions } from "./schema";
+import { caves, codesConnexion, journal, membres, retraitsEquipe, sessions } from "./schema";
 import {
   CODE_ESSAIS_MAX,
   CODE_VALIDITE_MINUTES,
@@ -219,7 +219,29 @@ export async function retirerMembre(caveId: string, membreId: string, b?: Base) 
       const faits = await tx.delete(membres).where(eq(membres.id, membreId)).returning({ id: membres.id, email: membres.email });
       if (!faits.length) throw new EquipeRefusee("Cette personne ne fait plus partie de l'équipe.");
       await noter(tx, caveId, membreId, "retire", { email: faits[0].email });
+      await tx.insert(retraitsEquipe).values({ caveId, email: faits[0].email });
     },
     b,
   );
+}
+
+/**
+ * 2.6 — La dernière cave qui a retiré cette adresse de son équipe, si l'adresse n'en fait plus partie.
+ * À n'appeler qu'après un code juste (jamais avant : ce serait dire à n'importe qui qui travaille où).
+ */
+export async function dernierRetrait(emailSaisi: string, b: Base = base()): Promise<{ caveNom: string; le: Date } | null> {
+  const email = normaliserEmail(emailSaisi);
+  const [r] = await b
+    .select({ caveNom: caves.nom, le: retraitsEquipe.retireLe })
+    .from(retraitsEquipe)
+    .innerJoin(caves, eq(caves.id, retraitsEquipe.caveId))
+    .where(
+      and(
+        eq(retraitsEquipe.email, email),
+        sql`not exists (select 1 from ${membres} where ${membres.email} = ${retraitsEquipe.email} and ${membres.caveId} = ${retraitsEquipe.caveId})`,
+      ),
+    )
+    .orderBy(sql`${retraitsEquipe.retireLe} desc`)
+    .limit(1);
+  return r ?? null;
 }

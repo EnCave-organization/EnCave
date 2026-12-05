@@ -13,7 +13,6 @@ import {
   ANNULATIONS_PROPOSEES,
   CONFIRMATIONS,
   DELAIS_PROPOSES,
-  DUREES_PROPOSEES,
   LANGUES,
   LANGUE_DE_SAISIE,
   LIBELLES_CONFIRMATION,
@@ -30,12 +29,14 @@ import {
   type TypeOffre,
 } from "@/domaine/offres/choix";
 import { LIBELLES_MODE_DISPONIBILITE, modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { ChampDuree } from "./champ-duree";
 import { CreneauxSaisie } from "./creneaux-saisie";
 import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/format";
 import { bandeauLangues, type Offre } from "@/domaine/offres/regles";
 import { enregistrerFiche, type EtatFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
 import { PhotosOffre } from "./photos-offre";
+import { PhotoCreation, type PhotoChoisie } from "./photo-creation";
 import type { PhotoOffre } from "@/domaine/offres/photos";
 
 type Props = {
@@ -152,6 +153,8 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
   /** Nouvelle offre : l'étape montrée, et ce que l'étape 6 récapitule (relu dans le formulaire en y arrivant). */
   const [etape, setEtape] = useState(0);
   const [recap, setRecap] = useState<FormData | null>(null);
+  /** 3.6 — La photo choisie pendant la création : elle part avec le formulaire. */
+  const [photo, setPhoto] = useState<PhotoChoisie | null>(null);
   const formulaire = useRef<HTMLFormElement>(null);
   const titreEtape = useRef<HTMLHeadingElement>(null);
   const premierAffichage = useRef(true);
@@ -198,6 +201,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
     const champs = [...section.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")];
     const valides = champs.map((c) => c.checkValidity()).every(Boolean);
     const heureSansJour = section.querySelector<HTMLElement>("[data-creneau-invalide] button");
+    // 3.2 : une heure sans aucun jour coché bloque l'étape (message sous l'heure).
     if (heureSansJour) heureSansJour.focus();
     if (valides && !heureSansJour) allerA(etape + 1);
   }
@@ -211,6 +215,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
       fd.set("intention", "publier-sans");
       for (const l of etrangeres) if (!String(fd.get(`titre_${l}`) ?? "").trim()) fd.append("sansLangue", l);
     }
+    if (enEtapes && photo) fd.set("photo", photo.blob, photo.nom);
     setIntention(submitter?.value ?? null);
     startTransition(() => envoyer(fd));
   }
@@ -442,18 +447,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
   const blocDeroulement = (
     <>
       <div className="row3">
-        <Champ label="Durée" erreur={e.duree}>
-          <select className="ec-input" name="duree" defaultValue={offre.dureeMinutes ?? ""}>
-            {DUREES_PROPOSEES.map((d) => (
-              <option key={d ?? "variable"} value={d ?? ""}>
-                {d === null ? "Variable" : libelleDuree(d)}
-              </option>
-            ))}
-            {offre.dureeMinutes !== null && !DUREES_PROPOSEES.includes(offre.dureeMinutes) && (
-              <option value={offre.dureeMinutes}>{libelleDuree(offre.dureeMinutes)}</option>
-            )}
-          </select>
-        </Champ>
+        <ChampDuree defaut={offre.dureeMinutes} erreur={e.duree} />
         <Champ label="Personnes au minimum" erreur={e.personnesMin}>
           <input
             className="ec-input"
@@ -665,7 +659,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                 <>
                   {blocType}
                   {panneau(LANGUE_DE_SAISIE)}
-                  <p className="quiet">Les photos s&apos;ajoutent sur la fiche de l&apos;offre, une fois enregistrée.</p>
+                  <PhotoCreation surChoix={setPhoto} />
                 </>
               )}
               {i === 1 && (

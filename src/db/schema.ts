@@ -610,6 +610,24 @@ export const membres = pgTable(
   (t) => [unique("membres_cave_email").on(t.caveId, t.email), index("membres_email_idx").on(t.email)],
 );
 
+/**
+ * Une personne retirée de l'équipe d'une cave (Réglages, Équipe). Sert à lui dire clairement, après son code,
+ * pourquoi elle n'a plus accès (2.6). Lue seulement avec la connexion propriétaire, jamais par une cave.
+ */
+export const retraitsEquipe = pgTable(
+  "retraits_equipe",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    /** En minuscules (`normaliserEmail`). */
+    email: text().notNull(),
+    retireLe: horodatage(),
+  },
+  (t) => [index("retraits_equipe_email_idx").on(t.email, t.retireLe)],
+);
+
 /** Un code de connexion envoyé par e-mail. On garde son empreinte, jamais le code. */
 export const codesConnexion = pgTable(
   "codes_connexion",

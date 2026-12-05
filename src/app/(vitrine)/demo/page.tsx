@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LIEN_DEMO } from "../liens";
 import { BoutonOuvrir } from "../sections/bouton-ouvrir";
-import { Icone, Sprite } from "../sections/icones";
-import { CREDIT_MUSIQUE, FILM, SCENES } from "./film";
+import { Sprite } from "../sections/icones";
+import { CREDIT_MUSIQUE } from "./film";
+import { LecteurFilm } from "./lecteur-film";
 
 const TITRE = "Voir une démo · EnCave";
 const DESCRIPTION =
@@ -28,34 +28,8 @@ export default function PageDemo() {
         <div className="wrap">
           <h1>EnCave en une minute.</h1>
           <p className="lead">Du bouton Réserver sur votre site jusqu&apos;au jour de la visite. Ce sont les vrais écrans d&apos;EnCave, avec une cave fictive.</p>
-          <div className="pdemo-film">
-            {(["paysage", "portrait"] as const).map((format) => {
-              const f = FILM[format];
-              return (
-                <video
-                  key={format}
-                  className={`pdemo-${format}`}
-                  controls
-                  playsInline
-                  preload="none"
-                  poster={f.apercu}
-                  width={f.largeur}
-                  height={f.hauteur}
-                  aria-label="Film de la démo EnCave, une minute, avec voix off"
-                  aria-describedby="pdemo-scenes"
-                >
-                  <source src={f.video} type="video/mp4" />
-                </video>
-              );
-            })}
-          </div>
-          <ol className="pdemo-scenes" id="pdemo-scenes">
-            {SCENES.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
+          <LecteurFilm />
           <div className="pdemo-acts">
-            <a className="btn lg" href={LIEN_DEMO}>Essayer vous-même<span className="bub"><Icone nom="arrow" /></span></a>
             <BoutonOuvrir classe="pri lg" />
           </div>
           <p className="note">Cave fictive, aucune vraie réservation.</p>
