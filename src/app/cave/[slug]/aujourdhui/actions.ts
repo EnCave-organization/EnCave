@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
 import { ajouterSansReservation, noterApresVisite } from "@/db/jour";
+import { marquerPasOuvert, masquerListe } from "@/db/premiers-pas";
+import { PAS_OUVRABLES, type PasOuvrable } from "@/domaine/inscription/choix";
 import { marquerPresence, SaisieReservationRefusee } from "@/db/reservations";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { cleRefusJour } from "@/domaine/jour/regles";
@@ -46,4 +48,26 @@ export async function sansReservationDuJour(slug: string, offreId: string, heure
     () => ajouterSansReservation(c, { offreId, date: dateLocale(new Date()), heure, personnes: Number(texte(fd, "personnes")), nom: texte(fd, "nom"), langue: texte(fd, "langue") }),
     "passage",
   );
+}
+
+/* ---------- D-099 — Premier jour : la liste « Pour aller plus loin » (propriétaire seulement) ---------- */
+
+/** « Masquer » : la liste ne revient plus. */
+export async function masquerListeAction(slug: string) {
+  const c = await exigerAccesAction(slug, "module");
+  await masquerListe(c.id);
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(page(slug));
+}
+
+/** Où mène chaque entrée qui se coche en l'ouvrant. */
+const DESTINATIONS: Record<PasOuvrable, string> = { module: "reglages/site", messages: "reglages/messages" };
+
+/** Ouvrir « le module sur ton site » ou « relire tes messages » : l'entrée se coche, puis on y va. */
+export async function ouvrirPasAction(slug: string, cle: string) {
+  const c = await exigerAccesAction(slug, "module");
+  if (!(PAS_OUVRABLES as readonly string[]).includes(cle)) throw new Error("Étape inconnue.");
+  await marquerPasOuvert(c.id, cle as PasOuvrable);
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(`/cave/${slug}/${DESTINATIONS[cle as PasOuvrable]}`);
 }

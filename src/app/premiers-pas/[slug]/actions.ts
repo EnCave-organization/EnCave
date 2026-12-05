@@ -6,7 +6,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
-import { stockageVercelBlob } from "@/connecteurs/vercel-blob/stockage";
 import { remplisseurOpenRouter, transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
 import { dicterOffre, ecrirePremiereOffre, lireOffre, OffreIntrouvable } from "@/db/offres";
 import { listerModeles } from "@/db/modeles";
