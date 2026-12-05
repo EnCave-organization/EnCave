@@ -1,12 +1,12 @@
 ---
 type: strategie
 maj: 2026-12-05
-statut: proposition, à valider par Sam
+statut: validée par Sam le 5.12.2026 (LinkedIn de Sam + marque sur Instagram)
 ---
 
 # Réseaux sociaux d'EnCave
 
-> Proposition du 5.12.2026 (D-098). Rien n'est publié sans Sam : chaque post est une action en son nom.
+> Validée par Sam le 5.12.2026 (D-098) : Sam parle en son nom sur LinkedIn, la marque parle aux caves sur Instagram. Rien n'est publié sans Sam : chaque post est une action en son nom.
 
 ## 1. À quoi servent les réseaux pour EnCave
 On vend à **343 caves**, pas au grand public. Avec si peu de clients possibles, les réseaux ne seront pas la première source de caves : celles-ci viendront du contact direct, du bouche-à-oreille entre vignerons et des événements (Caves ouvertes, Swiss Wine Valais).
