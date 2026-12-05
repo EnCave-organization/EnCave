@@ -58,6 +58,7 @@ export function libelleEtatCreneau(c: Pick<Creneau, "etat" | "motif">): string |
     occupe: "Pas proposé : une offre incompatible est réservée",
     trop_proche: "Trop proche pour être réservé",
     passe: "Passé",
+    externe: "Occupé dans un agenda relié",
   };
   return libelles[c.etat];
 }

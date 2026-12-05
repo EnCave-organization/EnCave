@@ -7,6 +7,7 @@ import { exigerAccesAction } from "@/app/acces";
 import { redirect } from "next/navigation";
 import { MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { revalidatePath } from "next/cache";
+import { regenererJetonFlux, relierAgenda, retirerAgenda } from "@/db/agendas";
 import { enregistrerModele, enregistrerReglagesMessages, ReglageRefuse, retablirModele } from "@/db/notifications";
 import { TYPES_ALERTE, type TypeAlerte } from "@/domaine/notifications/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
@@ -58,4 +59,35 @@ export async function retablirModeleAction(slug: string, type: string, langue: s
   const c = await cave(slug);
   const [t, l] = verifierModele(type, langue);
   await faire(`${reglages(slug)}/${t}/${l}`, slug, () => retablirModele(c.id, t, l), "retabli");
+}
+
+/* ---------- E2.6 — Agendas reliés (Outlook, Google) et flux des réservations ---------- */
+
+const pageAgendas = (slug: string) => `/cave/${slug}/reglages/agenda`;
+
+/** Comme `faire`, pour les agendas : le résultat revient dans l'adresse par une clé (jamais de texte libre, jamais l'adresse de l'agenda). */
+function terminerAgendas(slug: string, resultat: { cle: string } | { erreur: string }): never {
+  if ("erreur" in resultat) redirect(`${pageAgendas(slug)}?erreur=${resultat.erreur}`);
+  revalidatePath(`/cave/${slug}`, "layout");
+  redirect(`${pageAgendas(slug)}?fait=${resultat.cle}`);
+}
+
+/** Relier un agenda : lecture d'essai (6 s) avant d'enregistrer. Champs du formulaire : `nom`, `adresse`. Propriétaire et bureau. */
+export async function relierAgendaAction(slug: string, fd: FormData) {
+  const c = await exigerAccesAction(slug, "agendas");
+  const r = await relierAgenda(c, { nom: texte(fd, "nom"), adresse: texte(fd, "adresse") }, new Date());
+  terminerAgendas(slug, r.ok ? { cle: "relie" } : { erreur: r.erreur });
+}
+
+/** Retirer un agenda relié, avec tous ses rendez-vous. */
+export async function retirerAgendaAction(slug: string, agendaId: string) {
+  const c = await exigerAccesAction(slug, "agendas");
+  terminerAgendas(slug, (await retirerAgenda(c.id, agendaId)) ? { cle: "retire" } : { erreur: "introuvable" });
+}
+
+/** Une nouvelle adresse pour le flux des réservations : l'ancienne cesse de marcher. */
+export async function regenererFluxAction(slug: string) {
+  const c = await exigerAccesAction(slug, "agendas");
+  await regenererJetonFlux(c.id);
+  terminerAgendas(slug, { cle: "flux" });
 }
