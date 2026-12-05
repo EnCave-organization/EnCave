@@ -101,7 +101,9 @@ test("lien personnel : le visiteur annule en allemand, la cave le voit", async (
   await page.goto(fiche);
   const lien = await page.getByRole("link", { name: "Page du visiteur" }).getAttribute("href");
   await page.goto(lien!);
-  await expect(page.getByRole("heading", { level: 1, name: /Ihre Buchung/ })).toBeVisible();
+  // Refonte 1.7 : « Ihre Buchung » passe en surtitre, le titre est l'offre.
+  await expect(page.locator(".visiteur-surtitre")).toContainText("Ihre Buchung");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("lang", "de");
   await expect(page.getByText("Kostenlose Stornierung bis 24 Stunden vor dem Besuch.")).toBeVisible();
   await sansDefilementHorizontal(page);
