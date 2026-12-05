@@ -1,0 +1,26 @@
+[
+{"id":"c1-reserver-en-ligne","slides":[
+{"cls":"deep","html":"<div class='k'>Caves du Valais</div><h1>Samedi, 21 h. Un couple veut venir déguster demain.</h1><p>Il ouvre votre site. Qu'est-ce qu'il trouve&nbsp;?</p>"},
+{"html":"<div class='k'>Ce qu'on a relevé</div><div class='big'>92</div><h2>sites de caves sur 224 renvoient vers «&nbsp;sur rendez-vous&nbsp;», un formulaire, un e-mail ou le téléphone.</h2><div class='src'>Relevé EnCave des sites listés par Swiss Wine Valais, novembre 2026.</div>"},
+{"html":"<div class='k'>Le problème</div><h2>À 21 h, personne ne répond au téléphone. Et c'est normal.</h2><p>Mais le couple, lui, réserve ailleurs. Celui qui répond le premier gagne la dégustation.</p>"},
+{"html":"<div class='k'>Ce qui marche</div><h2>Trois choses simples sur votre site&nbsp;:</h2><ol><li>Un bouton «&nbsp;Réserver&nbsp;» visible dès l'arrivée</li><li>Les créneaux libres, pas un formulaire</li><li>Une confirmation immédiate, dans la langue du visiteur</li></ol>"},
+{"cls":"vine","html":"<div class='k'>EnCave</div><h2>C'est exactement ce que fait EnCave.</h2><p>Le visiteur réserve seul, de jour comme de nuit. Vous retrouvez tout le matin, sur votre téléphone.</p>"},
+{"cls":"deep","html":"<div class='k'>Toi à la vigne</div><h1>Vos dégustations se remplissent pendant que vous êtes à la vigne.</h1><div class='tag'>Lien en bio</div>"}
+]},
+{"id":"c2-allemand","slides":[
+{"cls":"deep","html":"<div class='k'>Caves du Valais</div><h1>Vos prochains visiteurs parlent peut-être allemand.</h1><p>Et ils vous cherchent déjà.</p>"},
+{"html":"<div class='k'>Recherches Google par mois</div><div class='big'>510</div><h2>pour «&nbsp;wein wallis&nbsp;» et proches, contre <span class='vin'>260</span> pour «&nbsp;vin valais&nbsp;».</h2><div class='src'>Étude de marché EnCave, novembre 2026.</div>"},
+{"html":"<div class='k'>Et en face</div><div class='big'>48&nbsp;%</div><h2>seulement des sites de caves du Valais ont une version allemande.</h2><div class='src'>Relevé EnCave de 224 sites, novembre 2026.</div>"},
+{"html":"<div class='k'>Ce qui marche</div><h2>Pas besoin de parler allemand pour bien accueillir&nbsp;:</h2><ol><li>Une page de réservation en allemand</li><li>Une réponse aux demandes dans leur langue</li><li>La confirmation et le rappel en allemand</li></ol>"},
+{"cls":"vine","html":"<div class='k'>EnCave</div><h2>Vous écrivez en français. EnCave répond en allemand.</h2><p>Vous relisez, vous validez, c'est parti. Pareil en anglais.</p>"},
+{"cls":"deep","html":"<div class='k'>Toi à la vigne</div><h1>Willkommen im Wallis. Sans prendre de cours du soir.</h1><div class='tag'>Lien en bio</div>"}
+]},
+{"id":"c3-demande-de-groupe","slides":[
+{"cls":"deep","html":"<div class='k'>Caves du Valais</div><h1>«&nbsp;Bonjour, nous serions 18 pour une dégustation le 14&nbsp;juin…&nbsp;»</h1><p>Vous la lisez quand, cette demande&nbsp;?</p>"},
+{"html":"<div class='k'>Le constat</div><h2>Une demande de groupe qui attend trois jours est souvent une demande perdue.</h2><p>Le groupe a écrit à trois caves. Il ira chez celle qui répond avec une date et un prix.</p>"},
+{"html":"<div class='k'>Une bonne réponse contient</div><ol><li>Les créneaux libres ce jour-là</li><li>Le prix par personne</li><li>Ce qui est servi, et combien de temps</li><li>Un lien pour confirmer tout de suite</li></ol>"},
+{"html":"<div class='k'>Exemple</div><div class='card'>Bonjour Madame Keller,<br><br>Le samedi 14 juin, nous pouvons vous accueillir à <b>10 h 30</b> ou à <b>16 h</b>. Dégustation de 6 vins avec assiette valaisanne, <b>35 CHF</b> par personne, environ 1 h 30.<br><br>Pour confirmer&nbsp;: <b>lien de réservation</b></div>"},
+{"cls":"vine","html":"<div class='k'>EnCave</div><h2>EnCave lit la demande et prépare cette réponse.</h2><p>Avec vos vrais créneaux et vos prix, dans la langue du visiteur. Vous validez d'un geste.</p>"},
+{"cls":"deep","html":"<div class='k'>Toi à la vigne</div><h1>Répondre en 2 minutes, même en pleine vendange.</h1><div class='tag'>Lien en bio</div>"}
+]}
+]
