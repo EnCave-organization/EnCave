@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-04
+maj: 2026-12-05
 ---
 
 # Hypothèses
@@ -20,6 +20,7 @@ maj: 2026-12-04
 | H-20 | Après 3 mois, plus de la moitié des réservations d'une cave arrivent en ligne ou par l'assistant. | Indicateur de la référence (section 13), mesuré chez les caves pilotes. | à tester |
 | H-21 | L'assistant comprend les demandes réelles : date et nombre de personnes justes dans au moins 95 cas sur 100, et 80 % des brouillons envoyés sans correction. | Jeu de 100 demandes réelles en français, allemand et anglais (anonymisées, données par la cave pilote) passé dans `analyseurOpenRouter` avant d'activer l'assistant chez elle ; puis suivi chez les pilotes. Garanti par construction depuis D-076 : aucun créneau complet n'est confirmé (EnCave décide et revérifie à l'envoi), seule la lecture peut se tromper. | à tester |
 | H-22 | Sans captcha, le champ piège, le jeton signé et les limites par e-mail et par adresse suffisent contre les robots et les réservations abusives (E5.8, D-072). | Compter les tentatives refusées et les réservations en ligne annulées comme fausses par la cave pilote pendant 3 mois ; ajouter un captcha seulement si plus d'une fausse réservation par mois passe. | à tester |
+| H-23 | Les caves acceptent de coller l'adresse iCal de leur agenda, et Google et Outlook publient un changement assez vite pour que « moins de 5 minutes » tienne en vrai (D-098). | Avec la cave pilote : relier son agenda en moins de 5 minutes sans aide, puis mesurer le délai entre un rendez-vous ajouté dans Google ou Outlook et le créneau fermé dans EnCave, et entre une réservation et son arrivée dans son agenda. Si c'est trop lent ou trop compliqué : OAuth Google et Microsoft (comptes au nom de Sam). | à tester |
 | H-06 | Côté visiteurs, la demande en ligne est plus forte en Suisse alémanique : tout doit exister en allemand. | Volumes Google : « wein wallis » et proches 510 recherches par mois contre 260 pour « vin valais » ([[etude-marche-2026-12]]). Seuls 48 % des 224 sites ont une version allemande. À confirmer par la part des réservations faites en allemand. | en test |
 | H-12 | Une cave qui paie reste. | **80 % des caves restent après 3 mois** (indicateur de la référence). | à tester |
 | H-05 | Un atelier « IA pour vignerons » sert à la fois de revenu et de prospection. | Organiser 1 atelier avec 10 à 15 caves. | à tester |
