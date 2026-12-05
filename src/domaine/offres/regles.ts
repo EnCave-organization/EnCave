@@ -156,13 +156,9 @@ export function verifierPublication(offre: Offre): VerdictPublication {
   if (!offre.languesPubliees.includes(LANGUE_DE_SAISIE)) {
     raisons.push("Le français est toujours publié.");
   }
-  const languesARelire = offre.languesPubliees.filter((langue) => {
-    if (langue === LANGUE_DE_SAISIE) return false;
-    const texte = texteDans(offre, langue);
-    return !texte || texte.etat !== "relu" || !texte.titre.trim();
-  });
-  if (languesARelire.length) raisons.push("Une langue reste à relire.");
-  return raisons.length ? { ok: false, raisons, languesARelire } : { ok: true };
+  const aRelire = languesARelire(offre);
+  if (aRelire.length) raisons.push("Une langue reste à relire.");
+  return raisons.length ? { ok: false, raisons, languesARelire: aRelire } : { ok: true };
 }
 
 /**

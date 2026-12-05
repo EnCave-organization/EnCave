@@ -5,8 +5,7 @@
  */
 import { abandonnerEnAttente, rembourserALAnnulation } from "./argent";
 import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
-import { z } from "zod";
-import { avecCave, type Base, type Transaction } from "./client";
+import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave } from "./notifications";
@@ -43,10 +42,20 @@ import {
 /** Une saisie refusée par une règle des réservations : le message est pour la cave. */
 export class SaisieReservationRefusee extends Error {}
 
-const estUuid = (v: string) => z.uuid().safeParse(v).success;
 const HEURE_MS = 3_600_000;
 /** Au-delà, la recherche demande de préciser (la liste reste rapide sur téléphone). */
 export const LIMITE_LISTE = 200;
+
+/** Un jeton de lien personnel bien formé : rien d'autre n'est cherché en base. */
+export const estJeton = (j: string) => /^[0-9a-f]{64}$/.test(j);
+
+/** La réservation d'un lien personnel. `verrou` : pour l'écrire ensuite. */
+export async function parJeton(tx: Transaction, jeton: string, verrou = false) {
+  if (!estJeton(jeton)) return null;
+  const q = tx.select().from(reservations).where(eq(reservations.jeton, jeton));
+  const [r] = verrou ? await q.for("update") : await q;
+  return r ?? null;
+}
 
 export type NouvelleReservation = {
   offreId: string;
@@ -484,7 +493,6 @@ function enLigne(r: Omit<LigneReservation, "titreOffre" | "debut">, t: Map<strin
   return { ...r, titreOffre: t.get(r.offreId) ?? "Sans titre", debut: instantDepuis(r.date, r.heure) ?? new Date(`${r.date}T00:00:00Z`) };
 }
 
-/** Le texte cherché, tel qu'on peut le comparer à un téléphone enregistré (« 079 111 22 33 » → « +41791112233 »). */
 /** La colonne en minuscules et sans accents, comparée au texte cherché passé par `sansAccents`. */
 const sansAccentsSql = (colonne: AnyColumn) => sql`translate(lower(${colonne}), ${LETTRES_ACCENTUEES.avec}, ${LETTRES_ACCENTUEES.sans})`;
 const contient = (colonne: AnyColumn, t: string) => sql`${sansAccentsSql(colonne)} like ${`%${sansAccents(t).replace(/[\\%_]/g, "\\$&")}%`}`;

@@ -6,6 +6,7 @@
 import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { z } from "zod";
 import * as schema from "./schema";
 
 export type Base = NodePgDatabase<typeof schema> & { $client: Pool };
@@ -74,3 +75,6 @@ export async function sansCave<T>(fn: (tx: Transaction) => Promise<T>, b: Base =
     return fn(tx);
   });
 }
+
+/** Un identifiant bien formé : rien d'autre n'est cherché en base. */
+export const estUuid = (v: string) => z.uuid().safeParse(v).success;

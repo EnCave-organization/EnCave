@@ -16,10 +16,7 @@ import { TYPES_ALERTE, type TypeAlerte } from "@/domaine/notifications/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { TYPES_MESSAGE, type TypeMessage } from "@/domaine/reservations/choix";
 
-async function cave(slug: string) {
-  const c = await exigerAccesAction(slug, "messages");
-  return c;
-}
+const cave = (slug: string) => exigerAccesAction(slug, "messages");
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const reglages = (slug: string) => `/cave/${slug}/reglages/messages`;

@@ -4,14 +4,13 @@ import { Icone } from "@/composants/icones";
 import { lireReleve } from "@/db/paiements";
 import { configPaiement, prestatairePour } from "@/connecteurs/paiement/prestataire";
 import { dateLocale } from "@/domaine/calendrier/heure";
-import { formaterChf } from "@/domaine/offres/format";
+import { FORMAT_INSTANT, formaterChf } from "@/domaine/offres/format";
 import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
 import { libelleMois, moisValide, moisVoisin, totauxReleve } from "@/domaine/paiement/regles";
 import { caveOu404 } from "../donnees";
 
 export const metadata = { title: "Paiements · EnCave" };
 
-const fmtJour = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** E8.5 — Le relevé du mois : ce qui est arrivé, ce qui est reparti, et l'export pour la comptabilité. */
 export default async function PagePaiements({ params, searchParams }: PageProps<"/cave/[slug]/paiements">) {
@@ -100,7 +99,7 @@ export default async function PagePaiements({ params, searchParams }: PageProps<
                   {l.nom} · N° {l.numero}
                 </b>
                 <span className="quiet">
-                  {fmtJour.format(l.le)} · {l.offre}
+                  {FORMAT_INSTANT.format(l.le)} · {l.offre}
                   {l.moyen ? ` · ${LIBELLES_MOYEN[l.moyen]}` : ""}
                 </span>
               </span>

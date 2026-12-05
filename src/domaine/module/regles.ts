@@ -139,16 +139,6 @@ export function empreinte(caveId: string, valeur: string, cle: string): string {
   return createHmac("sha256", cle).update(`${caveId}:${valeur.trim().toLowerCase()}`).digest("hex");
 }
 
-/** La limite est-elle atteinte ? `deja` = tentatives dans la fenêtre, celle-ci non comprise. */
-export function limiteAtteinte(deja: number, max: number): boolean {
-  return deja >= max;
-}
-
-/** Un e-mail plausible : quelque chose, @, un domaine avec un point. Le reste, c'est la confirmation qui le dira. */
-export function emailPlausible(v: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) && v.trim().length <= 254;
-}
-
 /** Les deux encres du design system (`--surface` et `--ink`, tokens.css) entre lesquelles on choisit sur la couleur de la cave. */
 export const ENCRES = { claire: "#ffffff", foncee: "#1c1917" } as const;
 

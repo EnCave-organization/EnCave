@@ -4,9 +4,8 @@
  * Lecture : une transaction, une requête par table (règle de performance D-057).
  */
 import { and, asc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
-import { z } from "zod";
 import { lireAgendas, type AgendaEtat } from "./agendas";
-import { avecCave, type Base, type Transaction } from "./client";
+import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
 import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
 import { STATUTS_ANNULES, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
@@ -31,7 +30,6 @@ export class SaisieCalendrierRefusee extends Error {}
 export type DateOffreEnBase = { id: string; offreId: string; date: DateLocale; heure: HeureLocale };
 export type CalendrierEnBase = Omit<Disponibilites, "dates"> & { dates: DateOffreEnBase[] };
 
-const estUuid = (v: string) => z.uuid().safeParse(v).success;
 
 /** Le contexte de calcul des créneaux d'une cave à un instant. */
 export function contexteDe(cave: Pick<Cave, "offreDureeMinutesDefaut">, maintenant: Date): Contexte {

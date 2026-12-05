@@ -24,17 +24,9 @@ import {
 import { cleDuMessage } from "@/domaine/calendrier/regles";
 import { envoyerBientot } from "@/app/envois";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { retourValide } from "./retour";
 
-async function cave(slug: string) {
-  const c = await exigerAccesAction(slug, "gerer_reservations");
-  return c;
-}
-
-/** Revenir seulement vers un écran de la même cave. */
-function retourSur(slug: string, fd: FormData): string {
-  const r = String(fd.get("retour") ?? "");
-  return r.startsWith(`/cave/${slug}/`) && !r.includes("//") ? r : `/cave/${slug}/offres`;
-}
+const cave = (slug: string) => exigerAccesAction(slug, "gerer_reservations");
 
 function avecParams(chemin: string, params: Record<string, string | undefined>): string {
   const [base, requete = ""] = chemin.split("?");
@@ -49,7 +41,7 @@ function avecParams(chemin: string, params: Record<string, string | undefined>):
 type Extra = Record<string, string | undefined>;
 
 async function faire(slug: string, fd: FormData, ecrire: () => Promise<unknown>, fait: string, extra: Extra | (() => Extra) = {}) {
-  const retour = retourSur(slug, fd);
+  const retour = retourValide(slug, fd.get("retour")) ?? `/cave/${slug}/offres`;
   const avant = String(fd.get("avant") ?? "") || undefined;
   try {
     await ecrire();
