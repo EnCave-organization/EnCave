@@ -5,7 +5,7 @@
 import { interpreteurOpenRouter } from "@/connecteurs/openrouter/assistant";
 import { jourPourIA, offresPourAssistant, placesDuJour, quiVient } from "@/db/demandes";
 import type { Cave } from "@/db/offres";
-import { lirePhraseSimple, manquePourBloquer, manquePourInscrire, offreDuCreneau, AIDE_ASSISTANT } from "@/domaine/assistant/regles";
+import { dateEnChiffres, lirePhraseSimple, manquePourBloquer, manquePourInscrire, offresDuCreneau, signaleUneDate, AIDE_ASSISTANT } from "@/domaine/assistant/regles";
 import { IntentionImpossible, LONGUEUR_MAX_PHRASE, type Intention } from "@/domaine/assistant/intention";
 import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
 import { libelleEtatCreneau, libelleJour } from "@/domaine/calendrier/format";
@@ -15,6 +15,8 @@ import { peutAcceder, type Role } from "@/domaine/connexion/regles";
 import type { ReponseAssistant } from "./types";
 
 const pers = (n: number) => `${n} pers.`;
+const DATE_PAS_COMPRISE = "Je n'ai pas compris le jour. Écris-le par exemple « le 18 décembre », « samedi » ou « demain ».";
+const EXEMPLE_PHRASE = "Redis la phrase en entier, par exemple « Ajoute 6 personnes samedi 15h, groupe Müller ».";
 
 export async function repondre(cave: Cave, role: Role, phrase: string, maintenant: Date = new Date()): Promise<ReponseAssistant> {
   const propre = phrase.trim().slice(0, LONGUEUR_MAX_PHRASE);
@@ -29,8 +31,10 @@ export async function repondre(cave: Cave, role: Role, phrase: string, maintenan
       return { type: "erreur", texte: "L'assistant ne répond pas pour l'instant. Réessaie dans un moment, ou passe par le menu." };
     }
   }
-  const date = i.date && estDateLocale(i.date) ? i.date : null;
+  // Une date écrite en chiffres se lit en code (sûr) ; sinon celle de l'IA. Une date donnée mais pas comprise ne retombe jamais sur aujourd'hui.
+  const date = dateEnChiffres(propre, aujourdhui) ?? (i.date && estDateLocale(i.date) ? i.date : null);
   const jour = date ? libelleJour(date) : "";
+  if (i.intention !== "inconnu" && !date && signaleUneDate(propre)) return { type: "texte", texte: DATE_PAS_COMPRISE };
 
   if (i.intention === "qui_vient") {
     const d = date ?? aujourdhui;
@@ -56,21 +60,7 @@ export async function repondre(cave: Cave, role: Role, phrase: string, maintenan
   if (i.intention === "inscrire" || i.intention === "bloquer") {
     if (!peutAcceder(role, "gerer_reservations")) return { type: "texte", texte: "Ton rôle permet de voir les réservations, pas d'en inscrire ni de bloquer un créneau." };
   }
-  if (i.intention === "inscrire") {
-    const places = date ? await placesDuJour(cave, date, maintenant) : [];
-    if (!i.offreId) i = { ...i, offreId: offreDuCreneau(i.heure, places) };
-    const manque = manquePourInscrire(i);
-    if (manque || !date) return { type: "texte", texte: `${manque ?? "Pour quel jour ?"} Redis la phrase en entier, par exemple « Ajoute 6 personnes samedi 15h, groupe Müller ».` };
-    const c = places.find((p) => p.offreId === i!.offreId && p.heure === i!.heure);
-    if (!c) return { type: "texte", texte: `Il n'y a pas de créneau ${jour.toLowerCase()} à ${i.heure} pour cette offre.` };
-    const n = (i.adultes ?? 0) + (i.enfants ?? 0);
-    const langue = i.langue && (LANGUES as readonly string[]).includes(i.langue) ? i.langue : LANGUE_DE_SAISIE;
-    return {
-      type: "inscrire",
-      texte: c.etat !== "ouvert" || c.restantes < n ? `Attention : il ne reste que ${c.etat === "ouvert" ? c.restantes : 0} place${c.restantes > 1 ? "s" : ""} à ce créneau. L'inscription sera refusée.` : `J'ai compris ceci. Il reste ${c.restantes} places à ce créneau.`,
-      carte: { offreId: c.offreId, offre: c.offre, date, jour, heure: c.heure, adultes: i.adultes ?? 0, enfants: i.enfants ?? 0, nom: i.nom!.trim(), contact: i.contact?.trim() ?? "", langue, restantes: c.restantes, remarques: i.remarques },
-    };
-  }
+  if (i.intention === "inscrire") return preparerInscription(cave, i, date, maintenant);
   if (i.intention === "bloquer") {
     const manque = manquePourBloquer(i);
     if (manque || !date) return { type: "texte", texte: manque ?? "Quel jour faut-il bloquer ?" };
@@ -83,4 +73,37 @@ export async function repondre(cave: Cave, role: Role, phrase: string, maintenan
     };
   }
   return { type: "texte", texte: AIDE_ASSISTANT };
+}
+
+/**
+ * « Ajoute 13 personnes samedi 10h, groupe Bovier » : une seule offre à cette heure, c'est elle ; plusieurs, le vigneron choisit
+ * parmi elles (boutons) ; aucune, on le dit. Rien ne s'écrit : on rend une carte à valider.
+ */
+export async function preparerInscription(cave: Cave, i: Intention, date: string | null, maintenant: Date = new Date()): Promise<ReponseAssistant> {
+  const places = date ? await placesDuJour(cave, date, maintenant) : [];
+  const jour = date ? libelleJour(date) : "";
+  if (!i.offreId && date && i.heure) {
+    const options = offresDuCreneau(i.heure, places);
+    if (options.length === 1) i = { ...i, offreId: options[0].offreId };
+    else if (options.length === 0) {
+      const heures = [...new Set(places.map((p) => p.heure))];
+      return { type: "texte", texte: `Aucune offre n'a de créneau ${jour.toLowerCase()} à ${i.heure}.${heures.length ? ` Ce jour-là, il y a des créneaux à ${heures.join(", ")}.` : " Aucun créneau ce jour-là."}` };
+    } else {
+      const manqueAilleurs = manquePourInscrire({ ...i, offreId: options[0].offreId });
+      if (manqueAilleurs && manqueAilleurs !== "À quel nom ?") return { type: "texte", texte: `${manqueAilleurs} ${EXEMPLE_PHRASE}` };
+      return { type: "choisir_offre", texte: `Plusieurs offres ont un créneau ${jour.toLowerCase()} à ${i.heure}. Pour laquelle ?`, options, brouillon: { ...i, date } };
+    }
+  }
+  const manque = manquePourInscrire(i);
+  if (manque || !date) return { type: "texte", texte: `${manque ?? "Pour quel jour ?"} ${EXEMPLE_PHRASE}` };
+  const c = places.find((p) => p.offreId === i.offreId && p.heure === i.heure);
+  if (!c) return { type: "texte", texte: `Il n'y a pas de créneau ${jour.toLowerCase()} à ${i.heure} pour cette offre.` };
+  const n = (i.adultes ?? 0) + (i.enfants ?? 0);
+  const langue = i.langue && (LANGUES as readonly string[]).includes(i.langue) ? i.langue : LANGUE_DE_SAISIE;
+  const libres = c.etat === "ouvert" ? c.restantes : 0;
+  return {
+    type: "inscrire",
+    texte: libres < n ? `Attention : il ne reste que ${libres} place${libres > 1 ? "s" : ""} à ce créneau. L'inscription sera refusée.` : `J'ai compris ceci. Il reste ${c.restantes} places à ce créneau.`,
+    carte: { offreId: c.offreId, offre: c.offre, date, jour, heure: c.heure, adultes: i.adultes ?? 0, enfants: i.enfants ?? 0, nom: i.nom!.trim(), contact: i.contact?.trim() ?? "", langue, restantes: c.restantes, remarques: i.remarques },
+  };
 }

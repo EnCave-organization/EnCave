@@ -3,7 +3,7 @@
  * « qui vient demain ? », « combien de places samedi ? ». Le reste (inscrire, bloquer, phrases libres)
  * passe par l'IA, qui remplit seulement la fiche (`intention.ts`).
  */
-import { ajouterJours, jourDeSemaine, type DateLocale } from "@/domaine/calendrier/heure";
+import { ajouterJours, estDateLocale, jourDeSemaine, type DateLocale } from "@/domaine/calendrier/heure";
 import type { Intention } from "./intention";
 
 /** Les jours de la semaine, 1 = lundi (comme `jourDeSemaine`). */
@@ -16,9 +16,88 @@ const MOTS_PLACES = /\b(combien de places|places?|libres?|complets?|reste)\b/;
 
 const sansAccents = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "");
 
-/** La date dite dans la phrase : aujourd'hui, demain, après-demain, ou un jour de la semaine (le prochain à venir, aujourd'hui compris). */
+/** Les mois, par leur début (« déc. », « décembre » → 12). */
+const MOIS: [RegExp, number][] = [
+  [/^janv/, 1],
+  [/^fevr/, 2],
+  [/^mars/, 3],
+  [/^avr/, 4],
+  [/^mai/, 5],
+  [/^juin/, 6],
+  [/^juil/, 7],
+  [/^aout/, 8],
+  [/^sept/, 9],
+  [/^oct/, 10],
+  [/^nov/, 11],
+  [/^dec/, 12],
+];
+const NOM_MOIS = "janv\\w*|fevr\\w*|mars|avr\\w*|mai|juin|juil\\w*|aout|sept\\w*|oct\\w*|nov\\w*|dec\\w*";
+const DATE_AVEC_MOIS = new RegExp(`\\b(\\d{1,2})(?:er)?\\s*(${NOM_MOIS})\\b\\.?(?:\\s*(\\d{4}))?`);
+const DATE_EN_CHIFFRES = /\b(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}))?\b/;
+const LE_JOUR_SEUL = /\ble\s+(\d{1,2})(?:er)?\b(?!\s*(?:h\b|:|pers|adulte|enfant|chf))/;
+const JOUR_RELATIF = /\b(apres[- ]demain|demain|aujourd'?hui|ce soir|ce matin|cet apres-midi|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/;
+
+const deuxChiffres = (n: number) => String(n).padStart(2, "0");
+
+/** Un jour du calendrier qui existe vraiment (pas de 31 février), sinon `null`. */
+function jourValide(annee: number, mois: number, jour: number): DateLocale | null {
+  const d = `${annee}-${deuxChiffres(mois)}-${deuxChiffres(jour)}`;
+  return estDateLocale(d) && new Date(`${d}T00:00:00Z`).getUTCDate() === jour ? d : null;
+}
+
+/**
+ * Une date écrite en chiffres : « 18 décembre », « 18 déc. », « 18.12 », « 18/12/2026 », « le 18 ».
+ * Sans année, c'est la prochaine fois que ce jour revient (aujourd'hui compris). `null` si on ne la lit pas.
+ */
+export function dateEnChiffres(phrase: string, aujourdhui: DateLocale): DateLocale | null {
+  const p = sansAccents(phrase.toLowerCase());
+  const [annee0, mois0] = aujourdhui.split("-").map(Number);
+  let jour: number;
+  let mois: number | null = null;
+  let annee: number | null = null;
+  const m1 = DATE_AVEC_MOIS.exec(p);
+  const m2 = m1 ? null : DATE_EN_CHIFFRES.exec(p);
+  const m3 = m1 || m2 ? null : LE_JOUR_SEUL.exec(p);
+  if (m1) {
+    jour = Number(m1[1]);
+    mois = MOIS.find(([re]) => re.test(m1[2]))?.[1] ?? null;
+    if (mois === null) return null;
+    annee = m1[3] ? Number(m1[3]) : null;
+  } else if (m2) {
+    jour = Number(m2[1]);
+    mois = Number(m2[2]);
+    annee = m2[3] ? (m2[3].length === 2 ? 2000 + Number(m2[3]) : Number(m2[3])) : null;
+  } else if (m3) {
+    jour = Number(m3[1]);
+  } else return null;
+
+  if (mois === null) {
+    // « le 18 » : ce mois-ci si le jour n'est pas passé, sinon le prochain mois qui a ce jour.
+    for (let k = 0; k < 13; k++) {
+      const total = mois0 - 1 + k;
+      const d = jourValide(annee0 + Math.floor(total / 12), (total % 12) + 1, jour);
+      if (d && d >= aujourdhui) return d;
+    }
+    return null;
+  }
+  if (mois < 1 || mois > 12) return null;
+  if (annee !== null) return jourValide(annee, mois, jour);
+  const cetteAnnee = jourValide(annee0, mois, jour);
+  if (cetteAnnee && cetteAnnee >= aujourdhui) return cetteAnnee;
+  return jourValide(annee0 + 1, mois, jour);
+}
+
+/** La phrase parle-t-elle d'un jour (en chiffres, en mots, « demain »…) ? Sert à ne jamais retomber sur aujourd'hui sans le dire. */
+export function signaleUneDate(phrase: string): boolean {
+  const p = sansAccents(phrase.toLowerCase());
+  return DATE_AVEC_MOIS.test(p) || DATE_EN_CHIFFRES.test(p) || LE_JOUR_SEUL.test(p) || JOUR_RELATIF.test(p);
+}
+
+/** La date dite dans la phrase : un jour en chiffres, aujourd'hui, demain, après-demain, ou un jour de la semaine (le prochain à venir, aujourd'hui compris). */
 export function dateDite(phrase: string, aujourdhui: DateLocale): DateLocale | null {
   const p = sansAccents(phrase.toLowerCase());
+  const enChiffres = dateEnChiffres(p, aujourdhui);
+  if (enChiffres) return enChiffres;
   if (/\bapres[- ]demain\b/.test(p)) return ajouterJours(aujourdhui, 2);
   if (/\bdemain\b/.test(p)) return ajouterJours(aujourdhui, 1);
   if (/\b(aujourd'?hui|ce soir|ce matin|cet apres-midi)\b/.test(p)) return aujourdhui;
@@ -31,12 +110,12 @@ export function dateDite(phrase: string, aujourdhui: DateLocale): DateLocale | n
 /** Une question simple, lue sans IA ; `null` si la phrase demande l'IA. */
 export function lirePhraseSimple(phrase: string, aujourdhui: DateLocale): Intention | null {
   const p = phrase.toLowerCase().trim();
-  if (!p || MOTS_ACTION.test(sansAccents(p)) || /\d{1,2}\s*h|\d{1,2}:\d{2}/.test(p)) return null;
+  if (!p || MOTS_ACTION.test(sansAccents(p)) || /\d{1,2}\s*h\b|\d{1,2}:\d{2}/.test(p)) return null;
   const intention = MOTS_QUI_VIENT.test(p) ? "qui_vient" : MOTS_PLACES.test(p) ? "places" : null;
   if (!intention) return null;
   const date = dateDite(p, aujourdhui);
-  // « qui vient le 12 ? » : une date en chiffres se lit mieux par l'IA.
-  if (!date && /\d/.test(p)) return null;
+  // Une date donnée mais pas lue (« le 31 février ») : on passe la main à l'IA, jamais à aujourd'hui.
+  if (!date && signaleUneDate(p)) return null;
   return { intention, date: date ?? aujourdhui, heure: null, offreId: null, adultes: null, enfants: null, nom: null, contact: null, langue: null, remarques: "" };
 }
 
@@ -55,6 +134,14 @@ export function offreDuCreneau(heure: string | null, creneaux: { offreId: string
   if (!heure) return null;
   const ids = new Set(creneaux.filter((c) => c.heure === heure).map((c) => c.offreId));
   return ids.size === 1 ? [...ids][0] : null;
+}
+
+/** Toutes les offres qui ont un créneau à cette heure-là, chacune une fois : le vigneron choisit parmi elles. */
+export function offresDuCreneau(heure: string | null, creneaux: { offreId: string; offre: string; heure: string }[]): { offreId: string; offre: string }[] {
+  if (!heure) return [];
+  const vues = new Map<string, string>();
+  for (const c of creneaux) if (c.heure === heure && !vues.has(c.offreId)) vues.set(c.offreId, c.offre);
+  return [...vues].map(([offreId, offre]) => ({ offreId, offre }));
 }
 
 /** Ce qui manque pour inscrire : l'assistant le demande au lieu de deviner. */

@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, ChevronLeft, Coins, Inbox, Mail, MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Check, ChevronLeft, ClipboardPaste, Coins, Inbox, Mail, MessageCircle, Send, ShieldCheck } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Copier } from "@/composants/copier";
 import { Icone } from "@/composants/icones";
@@ -342,7 +342,11 @@ function Detail({ slug, d, ecrire, gere, maintenant }: { slug: string; d: FicheD
 function Coller({ slug }: { slug: string }) {
   return (
     <details className="ib-coller">
-      <summary>Coller un message reçu</summary>
+      <summary className="ec-btn ec-btn--primary">
+        <Icone icone={ClipboardPaste} />
+        Coller un message reçu
+      </summary>
+      <p className="ib-coller-aide">Un client t&apos;a écrit par e-mail ou WhatsApp ? Colle son message ici : l&apos;assistant le lit, trouve l&apos;offre et prépare une réponse dans sa langue. Tu relis, puis tu envoies.</p>
       <form action={collerMessage.bind(null, slug)} className="form" style={{ marginTop: 12 }}>
         <div className="ec-seg" role="radiogroup" aria-label="Reçu par">
           {CANAUX_DEMANDE.map((c, i) => (
@@ -437,6 +441,7 @@ export async function Boite({
       )}
       <div className="inbox" data-open={ouverte ? "" : undefined}>
         <div className="ib-list">
+          {gere && <Coller slug={slug} />}
           {liste.length ? (
             <ul className="ec-list">
               {liste.map((d) => (
@@ -447,14 +452,13 @@ export async function Boite({
             <div className="empty">
               <Icone icone={Inbox} />
               <b>{filtre === "traiter" ? "Rien à traiter" : "Rien de traité pour l'instant"}</b>
-              <p>Les nouvelles demandes par e-mail et WhatsApp arriveront ici, avec une réponse préparée.</p>
+              <p>Les nouvelles demandes par e-mail et WhatsApp arriveront ici, avec une réponse préparée. En attendant, colle un message reçu ailleurs (bouton ci-dessus) : l&apos;assistant le lit et prépare la réponse.</p>
             </div>
           )}
           <p className="quiet ib-foot">
             <Icone icone={ShieldCheck} />
             {ignoreesSemaine} message{ignoreesSemaine > 1 ? "s" : ""} sans rapport avec une réservation cette semaine : ni lus en détail, ni conservés.
           </p>
-          <Coller slug={slug} />
         </div>
         <div className="ib-detail">{ouverte && <Detail slug={slug} d={ouverte} ecrire={q.ecrire === "1"} gere={gere} maintenant={maintenant} />}</div>
       </div>

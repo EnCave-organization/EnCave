@@ -11,7 +11,7 @@ import { formatEnregistrement } from "@/composants/micro";
 import { Lien } from "@/composants/attente";
 import { REGLES_DICTEE } from "@/domaine/offres/dictee";
 import { EXEMPLES_ASSISTANT } from "@/domaine/assistant/regles";
-import { bloquer, demander, dicter, inscrire } from "./actions";
+import { bloquer, choisirOffre, demander, dicter, inscrire } from "./actions";
 import type { ReponseAssistant, Tour } from "./types";
 
 function Reponse({ r }: { r: ReponseAssistant }) {
@@ -127,6 +127,34 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
               </span>
               <div className="chat-b">
                 <Reponse r={t.reponse} />
+                {t.reponse.type === "choisir_offre" &&
+                  (t.fait ? (
+                    <p className="ib-check">
+                      <Icone icone={Check} />
+                      {t.fait}
+                    </p>
+                  ) : (
+                    <div className="chat-acts">
+                      {t.reponse.options.map((o) => (
+                        <button
+                          key={o.offreId}
+                          type="button"
+                          className="ec-btn ec-btn--sm ec-btn--primary"
+                          disabled={enCours}
+                          onClick={() => {
+                            const rep = t.reponse as Extract<ReponseAssistant, { type: "choisir_offre" }>;
+                            demarrer(async () => {
+                              const suite = await choisirOffre(slug, rep.brouillon, o.offreId);
+                              setTours((x) => x.map((u, j) => (j === i && u.de === "assistant" ? { ...u, fait: o.offre } : u)));
+                              ajouter({ de: "assistant", reponse: suite });
+                            });
+                          }}
+                        >
+                          {o.offre}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
                 {t.reponse.type === "inscrire" && (
                   <div className="chat-card">
                     <dl className="ec-kv">

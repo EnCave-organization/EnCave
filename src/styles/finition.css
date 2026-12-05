@@ -115,6 +115,9 @@ body{font-size:var(--fs-md)}
   transition:background var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
 .ec-sidenav a:active{transform:scale(var(--press))}
 .ec-sidenav a[aria-current]{background:var(--surface);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-card)}
+/* La barre latérale reste entière à l'écran : la page défile dans `.main`, jamais la barre (Assistant, Réglages et Mon compte restent visibles). */
+.app{grid-template-rows:minmax(0,1fr)}
+.side.ec-sidenav{position:sticky;top:0;align-self:start;height:calc(100dvh - var(--space-3) * 2);max-height:calc(100% - var(--space-3) * 2);overflow-y:auto}
 .side .cave{border-radius:var(--radius-pill);padding:6px var(--space-3) 6px 6px}
 .side .cave .logo{width:36px;height:36px;border-radius:50%}
 .side .low{border-top-color:var(--ring)}
@@ -277,10 +280,10 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 
 /* ---------- 12. Téléphone ---------- */
 @container app (max-width:899px){
-  .app{grid-template-columns:minmax(0,1fr)}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
   .main{padding:var(--space-3) var(--space-4) calc(var(--nav-h) + var(--nav-gap) * 2 + var(--space-6))}
   /* L'îlot de navigation : détaché du bas, en verre (seul flou permis : il est fixe). */
-  .tabs.ec-tabbar{position:absolute;left:var(--space-3);right:var(--space-3);bottom:calc(var(--nav-gap) + env(safe-area-inset-bottom,0px));z-index:var(--z-nav);
+  .tabs.ec-tabbar{position:fixed;left:var(--space-3);right:var(--space-3);bottom:calc(var(--nav-gap) + env(safe-area-inset-bottom,0px));z-index:var(--z-nav);
     height:var(--nav-h);padding:var(--space-1);gap:var(--space-1);border:0;border-radius:var(--radius-pill);background:var(--surface-glass);
     -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-overlay)}
   .ec-tabbar a{border-radius:var(--radius-pill);transition:background var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
@@ -379,8 +382,9 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .inbox:not([data-open]) .ib-top{flex-direction:column;align-items:flex-start;gap:2px}
 .inbox:not([data-open]) .ib-text{-webkit-line-clamp:1;margin:0}
 .inbox:not([data-open]) .ib-pill{margin:0;justify-content:flex-end}
-.ib-item.is-cur{background:var(--brand-tint)}
-.ib-item.is-cur .ec-row-title{color:var(--brand-text)}
+/* Le message ouvert : le bleu « information » du design system, pas le rouge de la marque (qui dit « erreur »). */
+.ib-item.is-cur{background:var(--info-tint)}
+.ib-item.is-cur .ec-row-title{color:var(--info-ink)}
 
 @container app (max-width:899px){
   .inbox[data-open]{grid-template-columns:minmax(0,1fr)}
