@@ -26,6 +26,7 @@ import { CANAUX, ETATS_DEVIS, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domai
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
 import { ETATS_ENVOI, TYPES_ALERTE } from "@/domaine/notifications/choix";
 import { ROLES } from "@/domaine/connexion/choix";
+import { ORIGINES_CAVE } from "@/domaine/inscription/choix";
 import { CANAUX_DEMANDE, CATEGORIES, ETATS_DEMANDE } from "@/domaine/demandes/choix";
 import { ERREURS_AGENDA } from "@/domaine/agendas/choix";
 import { ETATS_PAIEMENT, FOURNISSEURS_PAIEMENT, MODES_PAIEMENT, MOYENS_PAIEMENT, SENS_PAIEMENT } from "@/domaine/paiement/choix";
@@ -53,6 +54,7 @@ export const sensPaiement = pgEnum("sens_paiement", SENS_PAIEMENT);
 export const etatPaiement = pgEnum("etat_paiement", ETATS_PAIEMENT);
 export const erreurAgenda = pgEnum("erreur_agenda", ERREURS_AGENDA);
 export const fournisseurPaiement = pgEnum("fournisseur_paiement", FOURNISSEURS_PAIEMENT);
+export const origineCave = pgEnum("origine_cave", ORIGINES_CAVE);
 
 const horodatage = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -123,8 +125,65 @@ export const caves = pgTable("caves", {
     .notNull()
     .unique()
     .default(sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`),
+  /** D-099 — Comment la cave est arrivée : ouverte à la main, ou inscrite seule. Seules les caves inscrites ont le premier jour guidé. */
+  origine: origineCave().notNull().default("manuelle"),
+  /** D-099 — La fiche du registre que la cave a reprise : une fiche ne s'ouvre qu'une fois. */
+  registreSlug: text().unique().references(() => registreCaves.slug, { onDelete: "restrict" }),
+  /** D-099 — Le site web de la cave (« https://… »), saisi à l'ouverture. */
+  siteWeb: text(),
+  /** D-099 — Les jours où la cave reçoit (1 = lundi … 7 = dimanche), choisis au premier pas. */
+  joursOuverture: smallint().array(),
+  /** D-099 — Les entrées de la liste « Pour aller plus loin » que la cave a ouvertes (module, messages). */
+  pasOuverts: text().array().notNull().default(sql`'{}'::text[]`),
+  /** D-099 — La cave a masqué la liste « Pour aller plus loin ». */
+  listeMasqueeLe: timestamp({ withTimezone: true }),
+  /** D-099 — Le premier « Copier le lien » : la mesure du premier résultat. */
+  lienCopieLe: timestamp({ withTimezone: true }),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
+
+/** D-099 — Les caves du Valais connues (caves/registre.csv, importé au build). Lecture seule, sans cloisonnement : ce sont des données publiques. */
+export const registreCaves = pgTable(
+  "registre_caves",
+  {
+    slug: text().primaryKey(),
+    nom: text().notNull(),
+    commune: text().notNull(),
+    site: text(),
+    langues: langue().array().notNull().default(sql`'{}'::langue[]`),
+    /** Nom et commune sans accents ni majuscules : ce que la recherche lit. */
+    recherche: text().notNull(),
+    importeLe: horodatage(),
+  },
+);
+
+/** D-099 — Les trois offres de départ proposées au premier pas (« 5 vins », visite, apéro). Lecture seule. */
+export const modelesOffre = pgTable("modeles_offre", {
+  position: smallint().primaryKey(),
+  type: typeOffre().notNull(),
+  modeDisponibilite: modeDisponibilite().notNull(),
+  titre: text().notNull(),
+  prixCentimes: integer().notNull(),
+  dureeMinutes: integer().notNull(),
+  places: integer().notNull(),
+  /** 1 = lundi … 7 = dimanche. */
+  joursProposes: smallint().array().notNull().default(sql`'{}'::smallint[]`),
+  /** « 10:00 », heure suisse. */
+  heuresProposees: text().array().notNull().default(sql`'{}'::text[]`),
+  actif: boolean().notNull().default(true),
+});
+
+/** D-099 — Les demandes de code et les caves ouvertes depuis une adresse IP, par empreinte (jamais l'adresse en clair). Sans cave, jamais lisible par `encave_app`. */
+export const limitesAcces = pgTable(
+  "limites_acces",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    type: text().notNull(),
+    empreinte: text().notNull(),
+    le: horodatage(),
+  },
+  (t) => [index("limites_acces_idx").on(t.type, t.empreinte, t.le)],
+);
 
 /** Une offre : ce que la cave vend (E1). */
 export const offres = pgTable(
@@ -544,6 +603,9 @@ export const membres = pgTable(
     nom: text().notNull(),
     role: roleMembre().notNull(),
     ajouteLe: horodatage(),
+    /** D-099 — Quand la personne a accepté les conditions à l'ouverture de sa cave, et quelle version (`src/lib/conditions.ts`). */
+    conditionsAccepteesLe: timestamp({ withTimezone: true }),
+    conditionsVersion: text(),
   },
   (t) => [unique("membres_cave_email").on(t.caveId, t.email), index("membres_email_idx").on(t.email)],
 );
