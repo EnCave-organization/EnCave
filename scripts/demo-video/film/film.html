@@ -1,0 +1,302 @@
+<!doctype html>
+<!--
+  « Voir une démo » : le film d'une réservation, du site de la cave au back-office (D-103).
+  Les textes qui reprennent des données (alerte de la scène 3 : nom, date, heure) suivent la réservation faite
+  par capturer.mjs, une semaine après le jour de la capture : à corriger ici après une nouvelle capture.
+  Gabarit HyperFrames : monter.mjs le copie en deux formats (paysage 1920×1080, portrait 1080×1920)
+  en remplaçant __FORMAT__, __L__ et __H__, puis le rend en MP4. Les écrans sont de vraies captures
+  de la cave de démonstration (capturer.mjs). Tout le texte du film est ici, en français.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__L__, height=__H__" />
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; src: url("fonts/fraunces-latin-standard-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; }
+      @font-face { font-family: "Fraunces"; src: url("fonts/fraunces-latin-standard-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; }
+      @font-face { font-family: "Hanken"; src: url("fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+      /* Couleurs de la landing (src/app/(vitrine)/vitrine.css), version claire. */
+      :root {
+        --paper: #fbf7f1; --shell: #f1eae0; --core: #fffdf9; --ink: #1f1a17; --ink2: #554b43;
+        --line: #d9cfc2; --vin: #8a1c2c; --vin-tint: #f7e6e8; --deep: #4a0d19; --deep-ink: #fff6f2;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __L__px; height: __H__px; overflow: hidden; background: var(--paper); }
+      body { font-family: "Hanken", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .clip { position: absolute; inset: 0; }
+
+      /* Fond commun : papier et deux halos lents. */
+      .fond { background: radial-gradient(1200px 800px at 85% 10%, #f6e9e4 0%, transparent 60%), radial-gradient(900px 700px at 0% 100%, #efe5d6 0%, transparent 60%), var(--paper); }
+
+      /* Légende : numéro, titre, phrase. */
+      .legende { position: absolute; }
+      .num { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--vin); color: #fff; font: 600 30px/1 "Hanken"; margin-bottom: 36px; }
+      .titre { font: 500 76px/1.04 "Fraunces", serif; letter-spacing: -0.02em; }
+      .phrase { margin-top: 28px; font: 400 34px/1.38 "Hanken"; color: var(--ink2); max-width: 30ch; }
+      .paysage .legende { left: 140px; top: 50%; transform: translateY(-50%); width: 720px; }
+      .paysage #s2 .legende { top: 42%; }
+      .portrait .legende { left: 90px; right: 90px; top: 130px; }
+      .portrait .titre { font-size: 72px; }
+      .portrait .phrase { font-size: 36px; max-width: none; }
+
+      /* Téléphone : une vraie capture de 390 × 844, dans un cadre. */
+      .tel { position: absolute; width: 414px; height: 868px; border-radius: 62px; background: #1b1614; padding: 12px; box-shadow: 0 50px 100px -30px rgba(74, 13, 25, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.3); transform-origin: 50% 50%; }
+      .ecran { position: relative; width: 390px; height: 844px; border-radius: 50px; overflow: hidden; background: var(--paper); }
+      .ecran img { position: absolute; left: 0; top: 0; width: 390px; display: block; }
+      .paysage .tel { left: 1160px; top: 106px; transform: scale(1.1); }
+      .portrait .tel { left: 333px; top: 600px; transform: scale(1.48); transform-origin: 50% 0; }
+      .tap { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(138, 28, 44, 0.22); border: 3px solid rgba(138, 28, 44, 0.7); opacity: 0; }
+
+      /* Scène 1 et fin : titre seul au centre. */
+      .centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 120px; }
+      .marque { font: 600 34px/1 "Hanken"; color: var(--vin); letter-spacing: 0.02em; margin-bottom: 40px; }
+      .grand { font: 500 104px/1.02 "Fraunces", serif; letter-spacing: -0.025em; max-width: 16ch; }
+      .portrait .grand { font-size: 96px; }
+      .sous { margin-top: 36px; font: 400 36px/1.4 "Hanken"; color: var(--ink2); }
+      .fin { background: radial-gradient(900px 700px at 50% 30%, var(--deep) 0%, #2a070e 100%); color: var(--deep-ink); }
+      .fin .sous { color: #f3d9dd; }
+      .fin .signature { font: italic 400 96px/1.05 "Fraunces", serif; letter-spacing: -0.02em; max-width: 14ch; }
+      .bouton-fin { margin-top: 56px; display: inline-flex; align-items: center; height: 84px; padding: 0 44px; border-radius: 999px; background: #fff6f2; color: var(--deep); font: 600 34px/1 "Hanken"; }
+
+      /* Scène 2 : le site de la cave, dans une fenêtre de navigateur. */
+      .fenetre { position: absolute; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 50px 100px -30px rgba(74, 13, 25, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.08); }
+      .paysage .fenetre { left: 880px; top: 170px; width: 940px; height: 740px; }
+      .portrait .fenetre { left: 90px; top: 720px; width: 900px; height: 1060px; }
+      .barre-nav { height: 52px; background: #f1ece6; display: flex; align-items: center; gap: 10px; padding: 0 20px; }
+      .barre-nav i { width: 14px; height: 14px; border-radius: 50%; background: #d7cdc3; display: block; }
+      .barre-nav span { margin-left: 18px; flex: 1; height: 30px; border-radius: 8px; background: #fff; font: 400 17px/30px "Hanken"; color: #7a6e64; padding: 0 14px; }
+      .site { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; }
+      .site-photo { position: absolute; inset: 0; background: url("captures/hero-fully.webp") center/cover; }
+      .site-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 12, 8, 0.15) 0%, rgba(20, 12, 8, 0.65) 100%); }
+      .site-menu { position: absolute; top: 28px; left: 40px; right: 40px; display: flex; justify-content: space-between; color: #fff; font: 500 20px/1 "Hanken"; }
+      .site-menu b { font: 600 26px/1 "Fraunces", serif; }
+      .site-texte { position: absolute; left: 48px; right: 48px; bottom: 56px; color: #fff; }
+      .site-texte h2 { font: 500 64px/1.02 "Fraunces", serif; max-width: 12ch; }
+      .site-texte p { margin: 18px 0 30px; font: 400 24px/1.4 "Hanken"; opacity: 0.9; }
+      .encave-reserver { display: inline-flex; align-items: center; min-height: 56px; padding: 0 30px; border-radius: 999px; background: var(--vin); color: #fff; font: 600 21px/1 "Hanken"; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6); }
+      .code { position: absolute; border-radius: 16px; background: #1f1a17; color: #f4ede5; font: 400 19px/1.5 ui-monospace, Menlo, monospace; padding: 18px 22px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.4); }
+      .code em { color: #f3a6b1; font-style: normal; }
+      .paysage .code { left: 140px; top: 760px; width: 700px; font-size: 18px; }
+      .portrait .code { left: 90px; top: 590px; width: 900px; }
+      .souris { position: absolute; left: 0; top: 0; width: 34px; height: 34px; }
+
+      /* Scène 4 : l'écran verrouillé du vigneron et l'alerte. */
+      .verrou { position: absolute; inset: 0; background: url("captures/hero-fully.webp") center/cover; }
+      .verrou::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 6, 4, 0.35), rgba(10, 6, 4, 0.6)); }
+      .heure { position: absolute; z-index: 1; top: 120px; left: 0; right: 0; text-align: center; color: #fff; font: 300 96px/1 "Hanken"; }
+      .date-verrou { position: absolute; z-index: 1; top: 92px; left: 0; right: 0; text-align: center; color: #fff; font: 500 20px/1 "Hanken"; }
+      .alerte { position: absolute; z-index: 2; left: 14px; right: 14px; top: 300px; border-radius: 24px; background: rgba(255, 253, 249, 0.92); padding: 16px 18px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+      .alerte .logo { width: 44px; height: 44px; border-radius: 11px; background: var(--vin); color: #fff; font: 600 22px/44px "Fraunces", serif; text-align: center; }
+      .alerte b { display: block; font: 600 17px/1.25 "Hanken"; }
+      .alerte span { display: block; font: 400 16px/1.35 "Hanken"; color: #3d342e; margin-top: 2px; }
+      .alerte small { float: right; font: 400 14px/1 "Hanken"; color: #7a6e64; }
+      .toast { position: absolute; left: 24px; right: 24px; bottom: 104px; border-radius: 18px; background: #1f1a17; color: #fff; font: 500 18px/1.3 "Hanken"; padding: 16px 20px; opacity: 0; }
+      .nav-fixe { position: absolute; left: 0; bottom: 0; width: 390px; height: 76px; background: url("captures/c4-demande.png") 0 100%/390px auto no-repeat; }
+    </style>
+  </head>
+  <body class="__FORMAT__">
+    <div id="root" data-composition-id="demo" data-start="0" data-duration="60" data-width="__L__" data-height="__H__">
+      <div class="clip fond" data-start="0" data-duration="60" data-track-index="0"></div>
+
+      <!-- 1. Titre -->
+      <section id="s1" class="clip" data-start="0" data-duration="4.6" data-track-index="1">
+        <div class="centre">
+          <div class="marque">EnCave · la démo en une minute</div>
+          <div class="grand">Une réservation, de votre site à votre agenda.</div>
+        </div>
+      </section>
+
+      <!-- 2. Le site de la cave, avec le bouton du module -->
+      <section id="s2" class="clip" data-start="4.6" data-duration="6.6" data-track-index="1">
+        <div class="legende">
+          <div class="num">1</div>
+          <div class="titre">Votre site, avec un bouton Réserver.</div>
+          <div class="phrase">Une ligne à coller. Votre site garde son allure.</div>
+        </div>
+        <div class="fenetre">
+          <div class="barre-nav"><i></i><i></i><i></i><span>trois-murets.ch</span></div>
+          <div class="site">
+            <div class="site-photo"></div>
+            <div class="site-voile"></div>
+            <div class="site-menu"><b>Cave des Trois Murets</b><span>Nos vins · Le domaine · Contact</span></div>
+            <div class="site-texte">
+              <h2>Nos cépages, au caveau de Fully.</h2>
+              <p>Dégustations, visites des vignes en terrasses, soirées raclette.</p>
+              <div class="encave-reserver" id="s2-bouton">Réserver</div>
+            </div>
+          </div>
+        </div>
+        <div class="code" id="s2-code">&lt;script src="…/module.js" <em>data-cave="trois-murets"</em>&gt;&lt;/script&gt;</div>
+        <svg class="souris" id="s2-souris" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#1f1a17" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" /></svg>
+      </section>
+
+      <!-- 3. Le visiteur réserve, au téléphone -->
+      <section id="s3" class="clip" data-start="11.2" data-duration="15.8" data-track-index="1">
+        <div class="legende">
+          <div class="num">2</div>
+          <div class="titre">Le visiteur réserve seul.</div>
+          <div class="phrase">Quatre étapes, en français, en allemand ou en anglais. Les places sont vérifiées en direct.</div>
+        </div>
+        <div class="tel">
+          <div class="ecran">
+            <img id="v1" src="captures/v1-offres.png" alt="" />
+            <img id="v2" src="captures/v2-jour.png" alt="" />
+            <img id="v3" src="captures/v3-personnes.png" alt="" />
+            <img id="v4" src="captures/v4-coordonnees.png" alt="" />
+            <img id="v5" src="captures/v5-reserve.png" alt="" />
+            <div class="tap" id="t1" style="left: 200px; top: 300px"></div>
+            <div class="tap" id="t2" style="left: 232px; top: 752px"></div>
+            <div class="tap" id="t3" style="left: 244px; top: 717px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. L'alerte chez le vigneron, puis la fiche -->
+      <section id="s4" class="clip" data-start="27" data-duration="7.4" data-track-index="1">
+        <div class="legende">
+          <div class="num">3</div>
+          <div class="titre">Vous êtes à la vigne. C'est déjà noté.</div>
+          <div class="phrase">L'alerte arrive par e-mail, la réservation est dans votre agenda. Le visiteur reçoit sa confirmation dans sa langue.</div>
+        </div>
+        <div class="tel">
+          <div class="ecran">
+            <div class="verrou"></div>
+            <div class="date-verrou">samedi 5 décembre</div>
+            <div class="heure">11:56</div>
+            <div class="alerte" id="s4-alerte">
+              <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" style="margin-top: 10px"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="1.8" /><path d="M4 7l8 6 8-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" /></svg></div>
+              <div><small>E-mail · maintenant</small><b>EnCave</b><span>Nouvelle réservation : Julie Favre, samedi 12 décembre<br />Dégustation des cépages autochtones · 15:00 · 6 pers.</span></div>
+            </div>
+            <img id="c2" src="captures/c2-fiche.png" alt="" style="z-index: 3" />
+            <div class="tap" id="t4" style="left: 195px; top: 350px; z-index: 4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Un e-mail en allemand : l'assistant rédige -->
+      <section id="s5" class="clip" data-start="34.4" data-duration="12.8" data-track-index="1">
+        <div class="legende">
+          <div class="num">4</div>
+          <div class="titre">Un e-mail en allemand&nbsp;? L'assistant répond.</div>
+          <div class="phrase">Il lit le message, trouve le créneau libre et rédige la réponse. Vous relisez, vous envoyez.</div>
+        </div>
+        <div class="tel">
+          <div class="ecran">
+            <img id="c3" src="captures/c3-demandes.png" alt="" />
+            <img id="c5" src="captures/c5-demande-entiere.png" alt="" />
+            <div class="nav-fixe" id="s5-nav"></div>
+            <div class="tap" id="t5" style="left: 195px; top: 415px"></div>
+            <div class="tap" id="t6" style="left: 195px; top: 722px"></div>
+            <div class="toast" id="s5-toast">Réponse validée. Elle part maintenant.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Le jour J -->
+      <section id="s6" class="clip" data-start="47.2" data-duration="6" data-track-index="1">
+        <div class="legende">
+          <div class="num">5</div>
+          <div class="titre">Le jour J, la liste est prête.</div>
+          <div class="phrase">Qui vient, à quelle heure, combien de personnes. Arrivé, d'un geste.</div>
+        </div>
+        <div class="tel">
+          <div class="ecran">
+            <img id="c6" src="captures/c6-aujourdhui.png" alt="" />
+            <div class="tap" id="t7" style="left: 130px; top: 706px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Fin -->
+      <section id="s7" class="clip fin" data-start="53.2" data-duration="6.8" data-track-index="1">
+        <div class="centre">
+          <div class="signature">Toi à la vigne, tes agents au bureau.</div>
+          <div class="sous">EnCave, le gestionnaire de réservations des caves du Valais.</div>
+          <div class="bouton-fin">Essayer la démo</div>
+        </div>
+      </section>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const entree = { opacity: 0, y: 40 };
+      const vers = { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" };
+
+      function tape(id, t) {
+        tl.fromTo(id, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power2.out" }, t);
+        tl.to(id, { opacity: 0, scale: 1.5, duration: 0.35, ease: "power2.in" }, t + 0.25);
+      }
+      function glisse(sortant, entrant, t) {
+        tl.fromTo(entrant, { xPercent: 100 }, { xPercent: 0, duration: 0.55, ease: "power3.inOut" }, t);
+        tl.to(sortant, { xPercent: -30, duration: 0.55, ease: "power3.inOut" }, t);
+      }
+
+      // 1. Titre
+      tl.from("#s1 .marque", { ...entree, duration: 0.8, ease: "power3.out" }, 0.2);
+      tl.from("#s1 .grand", { ...entree, duration: 1, ease: "power3.out" }, 0.5);
+      tl.to("#s1 .centre", { opacity: 0, y: -30, duration: 0.5, ease: "power2.in" }, 4.1);
+
+      // 2. Le site
+      tl.from("#s2 .legende > *", { opacity: 0, y: 30, duration: 0.7, stagger: 0.12, ease: "power3.out" }, 4.8);
+      tl.from("#s2 .fenetre", { opacity: 0, y: 60, scale: 0.96, duration: 0.9, ease: "power3.out" }, 4.9);
+      tl.from("#s2-code", { opacity: 0, y: 30, duration: 0.6, ease: "power3.out" }, 6.2);
+      tl.fromTo("#s2-souris", { opacity: 0, x: "__SOURIS_X0__", y: "__SOURIS_Y0__" }, { opacity: 1, x: "__SOURIS_X1__", y: "__SOURIS_Y1__", duration: 1.6, ease: "power2.inOut" }, 7.2);
+      tl.to("#s2-bouton", { scale: 0.94, duration: 0.12, yoyo: true, repeat: 1 }, 8.9);
+      tl.to("#s2-bouton", { boxShadow: "0 0 0 18px rgba(255,255,255,0)", duration: 0.7 }, 8.95);
+      tl.to("#s2 .fenetre, #s2-code, #s2-souris, #s2 .legende", { opacity: 0, duration: 0.45, ease: "power2.in" }, 10.7);
+
+      // 3. Le visiteur
+      tl.from("#s3 .legende > *", { opacity: 0, y: 30, duration: 0.7, stagger: 0.12, ease: "power3.out" }, 11.3);
+      tl.from("#s3 .tel", { opacity: 0, y: 80, duration: 0.9, ease: "power3.out" }, 11.3);
+      tl.set("#v2, #v3, #v4, #v5", { xPercent: 100 }, 0);
+      tape("#t1", 13.6);
+      glisse("#v1", "#v2", 14);
+      tape("#t2", 16.8);
+      glisse("#v2", "#v3", 17.2);
+      tape("#t3", 19.8);
+      glisse("#v3", "#v4", 20.2);
+      glisse("#v4", "#v5", 23.4);
+      tl.from("#v5", { scale: 0.98, duration: 0.6 }, 23.9);
+      tl.to("#s3 .tel, #s3 .legende", { opacity: 0, duration: 0.45, ease: "power2.in" }, 26.5);
+
+      // 4. L'alerte
+      tl.from("#s4 .legende > *", { opacity: 0, y: 30, duration: 0.7, stagger: 0.12, ease: "power3.out" }, 27.1);
+      tl.from("#s4 .tel", { opacity: 0, y: 80, duration: 0.9, ease: "power3.out" }, 27.1);
+      tl.from("#s4-alerte", { opacity: 0, y: -60, scale: 0.95, duration: 0.6, ease: "back.out(1.6)" }, 28.2);
+      tl.set("#c2", { yPercent: 100 }, 0);
+      tape("#t4", 30.4);
+      tl.to("#s4-alerte", { opacity: 0, duration: 0.3 }, 30.7);
+      tl.to("#c2", { yPercent: 0, duration: 0.6, ease: "power3.inOut" }, 30.8);
+      tl.to("#s4 .tel, #s4 .legende", { opacity: 0, duration: 0.45, ease: "power2.in" }, 33.9);
+
+      // 5. La demande en allemand
+      tl.from("#s5 .legende > *", { opacity: 0, y: 30, duration: 0.7, stagger: 0.12, ease: "power3.out" }, 34.5);
+      tl.from("#s5 .tel", { opacity: 0, y: 80, duration: 0.9, ease: "power3.out" }, 34.5);
+      tl.set("#c5, #s5-nav", { xPercent: 100 }, 0);
+      tape("#t5", 36.6);
+      glisse("#c3", "#c5", 37);
+      tl.fromTo("#s5-nav", { xPercent: 100 }, { xPercent: 0, duration: 0.55, ease: "power3.inOut" }, 37);
+      tl.to("#c5", { y: -400, duration: 2.6, ease: "power2.inOut" }, 39.2);
+      tape("#t6", 43.6);
+      tl.to("#s5-toast", { opacity: 1, y: -8, duration: 0.4, ease: "power2.out" }, 44.1);
+      tl.to("#s5 .tel, #s5 .legende", { opacity: 0, duration: 0.45, ease: "power2.in" }, 46.7);
+
+      // 6. Le jour J
+      tl.from("#s6 .legende > *", { opacity: 0, y: 30, duration: 0.7, stagger: 0.12, ease: "power3.out" }, 47.3);
+      tl.from("#s6 .tel", { opacity: 0, y: 80, duration: 0.9, ease: "power3.out" }, 47.3);
+      tape("#t7", 50.6);
+      tl.to("#s6 .tel, #s6 .legende", { opacity: 0, duration: 0.45, ease: "power2.in" }, 52.7);
+
+      // 7. Fin
+      tl.from("#s7", { opacity: 0, duration: 0.6 }, 53.2);
+      tl.from("#s7 .signature", { opacity: 0, y: 40, duration: 1, ease: "power3.out" }, 53.5);
+      tl.from("#s7 .sous", { opacity: 0, y: 30, duration: 0.8, ease: "power3.out" }, 54.4);
+      tl.from("#s7 .bouton-fin", { opacity: 0, y: 30, duration: 0.8, ease: "power3.out" }, 55);
+
+      window.__timelines["demo"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

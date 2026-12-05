@@ -26,4 +26,5 @@ next-env.d.ts
 *.pem
 .pnpm-debug.log*
 tests/e2e/.session-*.json
+scripts/demo-video/.montage/
 video-agent/

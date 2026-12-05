@@ -631,3 +631,13 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
   .vitrine .plan.hot .shell{--ang:135deg}
   .vitrine .progress{display:none}
 }
+
+/* « Voir une démo » (/demo, D-103) : le film, puis les deux suites. Un format par écran ; le masqué ne charge rien (preload="none"). */
+.vitrine .pdemo{padding:calc(var(--nav-h) + var(--nav-top) + var(--s-7)) 0 var(--s-8)}
+.vitrine .pdemo h1{font:var(--w-display) var(--fs-h2)/var(--lh-tight) var(--display);letter-spacing:var(--track-title);text-wrap:balance}
+.vitrine .pdemo-film{margin-top:var(--s-6);border-radius:var(--r-shell);overflow:hidden;background:var(--shell);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-card)}
+.vitrine .pdemo-film video{display:block;width:100%;height:auto;background:var(--shell)}
+.vitrine .pdemo-portrait{display:none !important}
+@media(max-width:700px) and (orientation:portrait){.vitrine .pdemo-portrait{display:block !important}.vitrine .pdemo-paysage{display:none !important}.vitrine .pdemo-film{max-width:420px;margin-inline:auto}}
+.vitrine .pdemo-scenes{margin-top:var(--s-6);padding-left:1.4em;display:grid;gap:var(--s-2);max-width:var(--measure);color:var(--ink2);line-height:1.5}
+.vitrine .pdemo-acts{display:flex;flex-wrap:wrap;gap:var(--s-3);margin:var(--s-6) 0 var(--s-3)}

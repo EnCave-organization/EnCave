@@ -28,8 +28,8 @@ describe("robots.txt et sitemap.xml", () => {
     expect(r.sitemap).toBe("https://encave.exemple.test/sitemap.xml");
   });
 
-  it("ne liste que la page d'accueil", () => {
+  it("liste l'accueil et le film de la démo", () => {
     vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "encave.exemple.test");
-    expect(sitemap().map((e) => e.url)).toEqual(["https://encave.exemple.test/"]);
+    expect(sitemap().map((e) => e.url)).toEqual(["https://encave.exemple.test/", "https://encave.exemple.test/demo"]);
   });
 });
