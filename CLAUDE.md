@@ -67,6 +67,7 @@ docs/hypotheses.md            ce qu'on doit encore prouver
 docs/ecosysteme.md            le monde d'une cave : clients, canaux, outils, portails
 docs/carte-caves.md           carte des 343 caves (instantané du 30.11.2026)
 docs/etude-marche-2026-12.md  première étude de Sam (chiffres encore utiles)
+docs/reseaux-sociaux.md       stratégie réseaux sociaux (D-098)
 docs/depenses.md              journal des dépenses (Treg…)
 docs/relecture-pr.md          relecture des PR par Claude sur GitHub
 docs/architecture.md          architecture et pile technique (D-040)
