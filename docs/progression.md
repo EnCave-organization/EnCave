@@ -103,7 +103,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - À vérifier avec une vraie cave : libellés des menus Google et Outlook, délai de publication (H-24).
 
 ### 05.12.2026 — Stratégie réseaux sociaux
-- Demande de Sam : creuser les réseaux sociaux dans un fil dédié. Proposition écrite dans `docs/reseaux-sociaux.md` (D-098, H-23) : réseaux tournés vers les caves, Instagram et Facebook pour la marque, LinkedIn de Sam pour la vision IA, l'agent rédige et Sam publie, 0 CHF. Ouverture proposée quand la cave pilote est choisie.
+- Demande de Sam : creuser les réseaux sociaux dans un fil dédié. Proposition écrite dans `docs/reseaux-sociaux.md` (D-098, H-23) : réseaux tournés vers les caves, Instagram et Facebook pour la marque, LinkedIn de Sam pour la vision IA, l'agent rédige et Sam publie, 0 CHF. Ouverture proposée quand la cave pilote est choisie. Sam a choisi : lui sur LinkedIn, la marque sur Instagram. Puis il veut tout automatiser (Instagram, TikTok, montage) : 7 skills installés (D-101), publication par Treg sur ses comptes reliés, photos depuis un album « EnCave » de son Google Photos.
 
 ### 04.12.2026 — Prix et formules
 - Landing et inscription mises en pause par Sam pour parler business d'abord.
