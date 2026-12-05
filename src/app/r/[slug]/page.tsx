@@ -16,7 +16,7 @@ import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, LOCALES } from "@/domaine/notifications/textes";
 import type { Langue } from "@/domaine/offres/choix";
 import { montantReservation } from "@/domaine/reservations/regles";
-import { adresse, COOKIE_SAISIE, Coquille, Erreur, formaterChf, lireSaisie, prixOffre, Recap, Vignette, type Etat } from "./commun";
+import { adresse, COOKIE_SAISIE, Coquille, Erreur, Fleche, formaterChf, lireSaisie, prixOffre, Recap, Vignette, type Etat } from "./commun";
 import { reserver } from "./actions";
 import { Compteur } from "./compteur";
 
@@ -47,7 +47,8 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const base = { cave, langue, T, etat, slug };
   const o = m.offre;
 
-  if (!o) {
+  // Une étape déjà faite se rouvre par la barre de progression : `etape=offre` ou `etape=date` montre la liste ou le calendrier, les choix restent dans l'adresse.
+  if (!o || etat.etape === "offre") {
     return (
       <Coquille {...base} etape={0}>
         <Erreur texte={erreur} />
@@ -56,7 +57,12 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           <ul className="mod-offers">
             {m.offres.map((x) => (
               <li key={x.id}>
-                <Lien className="mod-offer" href={adresse(slug, { lang: etat.lang, cadre: etat.cadre }, { offre: x.id })}>
+                <Lien
+                  className={`mod-offer${x.id === o?.id ? " is-on" : ""}`}
+                  aria-current={x.id === o?.id ? "true" : undefined}
+                  // La même offre reprend le parcours où il en était ; une autre repart de zéro (sa date et ses personnes ne vaudraient plus rien).
+                  href={x.id === o?.id ? adresse(slug, etat, { etape: undefined, erreur: undefined }) : adresse(slug, { lang: etat.lang, cadre: etat.cadre }, { offre: x.id })}
+                >
                   <Vignette photo={x.photo} />
                   <span className="mo-t">
                     <b lang={x.enFrancais ? "fr" : undefined}>{x.titre}</b>
@@ -94,10 +100,10 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
 
   const L = LIBELLES[langue];
   const jourHeure = etat.date && etat.heure ? `${majuscule(jourEnLangue(etat.date, langue, { annee: false }))}, ${L.heure(etat.heure)}` : null;
-  const retourOffres = adresse(slug, { lang: etat.lang, cadre: etat.cadre });
+  const retourOffres = adresse(slug, etat, { etape: "offre", erreur: undefined });
 
   // Étape 2 : la date et l'heure (calendrier), ou la date souhaitée pour une offre sur demande.
-  if (!etat.date || !etat.heure) {
+  if (!etat.date || !etat.heure || etat.etape === "date") {
     return (
       <Coquille {...base} etape={1}>
         <Recap o={o} ligne={[o.dureeMinutes ? duree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
@@ -177,6 +183,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
             </Lien>
             <button type="submit" className="mod-btn">
               {T.suivant}
+              <Fleche />
             </button>
           </div>
         </Form>
@@ -248,6 +255,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           </Lien>
           <button type="submit" className="mod-btn">
             {enLigne > 0 ? T.payer(formaterChf(enLigne)) : issue.type === "confirmee" ? T.confirmer(total ? formaterChf(total) : null) : T.envoyerDemande}
+            <Fleche />
           </button>
           <AttenteEnvoi />
         </div>
@@ -362,7 +370,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
               <div className="mod-chips">
                 {creneaux.map((c) =>
                   c.restantes > 0 ? (
-                    <Lien key={c.heure} className="mod-time" href={adresse(slug, etat, { date: choisi, heure: c.heure, erreur: undefined })}>
+                    <Lien key={c.heure} className={`mod-time${choisi === etat.date && c.heure === etat.heure ? " is-on" : ""}`} aria-current={choisi === etat.date && c.heure === etat.heure ? "true" : undefined} href={adresse(slug, etat, { date: choisi, heure: c.heure, etape: undefined, erreur: undefined })}>
                       <span className="num">{L.heure(c.heure)}</span>
                       <small>
                         {c.restantes <= 4 ? `${T.plusQue} ` : ""}
@@ -391,7 +399,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
 function Souhait({ o, etat, slug, T, min, max }: { o: OffreModule; etat: Etat; slug: string; T: TextesModule; min: string; max: string }) {
   return (
     <Form action={`/r/${slug}`} className="mod-form">
-      <Cache etat={etat} sans={["date", "heure", "erreur"]} options={false} />
+      <Cache etat={etat} sans={["date", "heure", "etape", "erreur"]} options={false} />
       <label className="ec-field">
         <span className="ec-label">{T.dateSouhaitee}</span>
         <input className="ec-input" type="date" name="date" min={min} max={max} defaultValue={etat.date} required />
@@ -402,11 +410,12 @@ function Souhait({ o, etat, slug, T, min, max }: { o: OffreModule; etat: Etat; s
       </label>
       <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
       <div className="mod-foot">
-        <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, { lang: etat.lang, cadre: etat.cadre })}>
+        <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat, { etape: "offre", erreur: undefined })}>
           {T.retour}
         </Lien>
         <button type="submit" className="mod-btn">
           {T.suivant}
+          <Fleche />
         </button>
       </div>
     </Form>

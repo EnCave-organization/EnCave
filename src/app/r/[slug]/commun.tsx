@@ -2,8 +2,9 @@
  * E5 — L'habillage du module de réservation : en-tête de la cave (page hébergée), étapes, couleur de la cave.
  * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`, `.mod`, `.hpage`).
  */
-import { Lock, MapPin, Wine } from "lucide-react";
+import { ArrowRight, Lock, MapPin, Wine } from "lucide-react";
 import { Icone } from "@/composants/icones";
+import { Lien } from "@/composants/attente";
 import type { Cave } from "@/db/offres";
 import { ENCRES, texteSurCouleur } from "@/domaine/module/regles";
 import type { TextesModule } from "@/domaine/module/textes";
@@ -42,6 +43,11 @@ export function adresse(slug: string, etat: Etat, changements: Etat = {}): strin
   for (const [id, n] of Object.entries(tout.options ?? {})) if (n && n !== "0") q.set(`o_${id}`, n);
   const s = q.toString();
   return `/r/${slug}${s ? `?${s}` : ""}`;
+}
+
+/** L'adresse d'une étape déjà faite du parcours (0 : l'offre, 1 : la date et l'heure, 2 : les personnes), avec tous les choix gardés. */
+export function lienEtape(slug: string, etat: Etat, i: number): string {
+  return adresse(slug, etat, { etape: i === 0 ? "offre" : i === 1 ? "date" : undefined, erreur: undefined });
 }
 
 /** Le style qui habille le module aux couleurs de la cave (E5.5). */
@@ -101,18 +107,32 @@ export function Coquille({
   const choixLangue = langues.length > 1 ? <ChoixLangue libelle={T.langue} choix={langues.map((l) => ({ langue: l, href: lienLangue(l), courant: l === langue }))} /> : null;
   const corps = (
     <div className={`mod${cadre ? "" : " mod--in"}`} lang={langue}>
+      <div className="mod-noyau">
       {cadre && choixLangue && <div className="mod-haut">{choixLangue}</div>}
       {etape !== null && (
         <div className="mod-progres">
           <p className="mod-progres-l">
-            <b>{T.etapeSur(etape + 1, T.etapes.length)}</b> · {T.etapes[etape]}
+            <span className="mod-pastille">{T.etapeSur(etape + 1, T.etapes.length)}</span>
+            <b>{T.etapes[etape]}</b>
           </p>
           <ol className="mod-steps">
-            {T.etapes.map((s, i) => (
-              <li key={s} className={i === etape ? "is-cur" : i < etape ? "is-done" : ""} aria-current={i === etape ? "step" : undefined} aria-label={s}>
-                <i className="mod-seg-nom">{s}</i>
-              </li>
-            ))}
+            {T.etapes.map((s, i) => {
+              // Les étapes déjà faites se rouvrent, avec les choix gardés dans l'adresse ; les étapes à venir ne se touchent pas.
+              const lien = !chemin && i < etape ? lienEtape(slug, etat, i) : null;
+              return (
+                <li key={s} className={i === etape ? "is-cur" : i < etape ? "is-done" : ""} aria-current={i === etape ? "step" : undefined}>
+                  {lien ? (
+                    <Lien href={lien} className="mod-seg" aria-label={`${T.etapeRetour} : ${s}`}>
+                      <i className="mod-seg-nom">{s}</i>
+                    </Lien>
+                  ) : (
+                    <span className="mod-seg" aria-label={s}>
+                      <i className="mod-seg-nom">{s}</i>
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </div>
       )}
@@ -120,6 +140,7 @@ export function Coquille({
       <div className="mod-by">
         <Icone icone={Lock} taille={12} />
         {T.par}
+      </div>
       </div>
     </div>
   );
@@ -162,6 +183,15 @@ export function Recap({ o, ligne }: { o: OffreModule; ligne: string }) {
         <span>{ligne}</span>
       </div>
     </div>
+  );
+}
+
+/** La flèche d'un bouton principal : dans sa propre pastille, au bout du bouton (la pastille glisse au toucher). */
+export function Fleche() {
+  return (
+    <span className="mod-btn-ic" aria-hidden="true">
+      <Icone icone={ArrowRight} taille={16} />
+    </span>
   );
 }
 

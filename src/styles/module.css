@@ -280,3 +280,156 @@ a.mod-time{text-decoration:none}
 .visiteur-validation-actions .ec-btn{width:100%;justify-content:center;min-height:var(--touch-min)}
 .visiteur-securite{justify-content:center;text-align:center}
 .visiteur-note{margin:0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--surface-muted);color:var(--ink-2);font:400 14px/20px var(--font-ui)}
+
+/* ==========================================================================================================
+   Passe de design du parcours visiteur (retour de Sam, 5.12.2026 au soir) : le skill high-end-visual-design,
+   appliqué dans les limites du repo. « Éditorial » : crème, Archivo en titres, double bord (coque + noyau),
+   pastille d'étape, bouton pilule avec sa flèche dans une bulle, ombres teintées, ressort unique, entrée en fondu.
+   Les jetons viennent de finition.css (--pad-shell, --radius-*, --ease-spring, --core-hi, --shadow-*). Aucune
+   couleur en dur ; on n'anime que transform et opacity ; pas de flou sur le contenu (budget téléphone).
+   ========================================================================================================== */
+
+/* L'ascenseur : le corps de l'application a la hauteur de l'écran et ne défile pas (application.css), parce que
+   le back-office défile dans ses panneaux. La page du visiteur, elle, défile avec la fenêtre. */
+body:has(.hpage,.visiteur){overflow-y:auto;overscroll-behavior-y:contain}
+.hpage,.visiteur{flex:none}
+
+.hpage,.visiteur{--mod-bulle:color-mix(in srgb,var(--mod-ink,var(--on-brand)) 18%,transparent);--mod-teinte:color-mix(in srgb,var(--mod,var(--brand)) 9%,var(--surface))}
+
+/* La coque (la plaque de verre dans son plateau) et son noyau. */
+.mod--in{padding:calc(var(--pad-shell) + 2px);border:0;border-radius:calc(var(--radius-shell) + var(--pad-shell) + 6px);background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-lift)}
+.mod--in .mod-noyau{padding:var(--space-6);border-radius:calc(var(--radius-shell) + 4px);background:var(--surface);box-shadow:inset 0 var(--hair) 0 var(--core-hi)}
+.mod-noyau{display:grid;gap:var(--space-4);min-width:0}
+.mod-noyau>.mod-haut{margin:0}
+
+/* En-tête : le nom de la cave en grand, adresse discrète. */
+.hp-top b{font:800 22px/26px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
+.v-lang{border:0;background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring)}
+.v-lang a{transition:background-color var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.v-lang a:active{transform:scale(var(--press))}
+
+/* Progression : une pastille « Étape n sur 4 » (l'étiquette), le nom de l'étape, puis les quatre barres. */
+.mod-progres{gap:var(--space-3);padding-bottom:var(--space-4)}
+.mod-progres-l{display:flex;align-items:center;gap:var(--space-3);font:600 15px/20px var(--font-display);letter-spacing:-.005em;color:var(--ink)}
+.mod-progres-l b{font-weight:700}
+.mod-pastille{display:inline-flex;align-items:center;min-height:24px;padding:0 var(--space-3);border-radius:var(--radius-pill);background:var(--mod-teinte);box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--mod,var(--brand)) 22%,transparent);color:var(--ink);font:600 12px/1 var(--font-ui);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.mod-progres .mod-steps{gap:var(--space-2)}
+.mod-progres .mod-steps li{display:block;overflow:visible}
+.mod-progres .mod-steps li::before{content:none}
+.mod-seg::before{content:"";height:5px;border-radius:var(--radius-pill);background:var(--line);transition:background-color var(--dur-move) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.mod-progres .mod-steps .is-done .mod-seg::before{background:var(--mod)}
+.mod-progres .mod-steps .is-cur .mod-seg::before{background:var(--mod);box-shadow:0 0 0 3px color-mix(in srgb,var(--mod) 16%,transparent)}
+.mod-seg{position:relative;display:grid;gap:6px;min-width:0;color:inherit;text-decoration:none}
+.mod-seg::after{content:"";position:absolute;inset:-20px -4px -14px}
+a.mod-seg{cursor:pointer}
+a.mod-seg:hover{color:var(--ink)}
+a.mod-seg:hover::before{transform:scaleY(1.6)}
+a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:6px;border-radius:var(--radius-sm)}
+.mod-seg-nom{text-overflow:ellipsis}
+
+/* Titres : Archivo, serré, plus grand. */
+.mod-titre{font:800 28px/32px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
+.mod-sous-titre{font:600 12px/16px var(--font-ui);letter-spacing:.1em;text-transform:uppercase;margin-top:var(--space-3)}
+
+/* Les offres : chaque carte est un noyau dans sa coque ; la flèche est dans sa bulle et glisse en diagonale. */
+.mod-offers{gap:var(--space-3)}
+.mod-offers>li{padding:var(--pad-shell);border-radius:calc(var(--radius-lg) + var(--pad-shell) + 4px);background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring);transition:box-shadow var(--dur-move) var(--ease-spring),transform var(--dur-move) var(--ease-spring)}
+.mod-offers>li:has(.mod-offer:hover),.mod-offers>li:has(.mod-offer.is-on){box-shadow:0 0 0 var(--hair) color-mix(in srgb,var(--mod) 55%,transparent),var(--shadow-card)}
+.mod-offers>li:has(.mod-offer:active){transform:scale(var(--press))}
+.mod-offer{border:0;border-radius:calc(var(--radius-lg) + 4px);box-shadow:inset 0 var(--hair) 0 var(--core-hi);transition:none;padding:var(--space-2)}
+.mod-offer:hover{box-shadow:inset 0 var(--hair) 0 var(--core-hi);background:var(--surface)}
+.mod-offer:active{transform:none}
+.mod-offer.is-on{background:var(--mod-teinte)}
+.mod-offer .mod-photo{border-radius:calc(var(--radius-lg) - var(--space-1))}
+.mo-t b{font:700 17px/22px var(--font-display);letter-spacing:-.01em;font-stretch:108%}
+.mo-p{border:0;background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring);font-weight:700}
+.mo-fleche{transition:transform var(--dur-move) var(--ease-spring)}
+.mod-offer:hover .mo-fleche{transform:none}
+@media (hover:hover){.mod-offer:hover .mo-fleche{transform:translate(var(--nudge-x),var(--nudge-y)) scale(1.06)}}
+.mod-photo--vide{background:var(--mod-teinte)}
+
+/* Le récapitulatif : l'offre choisie, teintée de la couleur de la cave. */
+.mod-recap{padding:var(--space-3);border:0;border-radius:var(--radius-lg);background:var(--mod-teinte);box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--mod) 20%,transparent)}
+.mod-recap b{font:700 17px/22px var(--font-display);letter-spacing:-.01em;font-stretch:108%}
+.mod-recap .mod-photo{border-radius:var(--radius-md)}
+
+/* Le calendrier et les heures. */
+.mod-cal{padding:var(--space-3);border-radius:var(--radius-lg);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+.mod-cal-h b{font:700 16px/20px var(--font-display);letter-spacing:-.01em}
+.mod-ic{transition:background-color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.mod-ic:active{transform:scale(var(--press))}
+.mod-day{transition:background-color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.mod-day:active{transform:scale(var(--press))}
+.mod-day.is-on,.mod-day.is-on:hover{box-shadow:0 8px 14px -8px var(--shadow-tint-brand)}
+.mod-time{border:0;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 var(--hair) var(--line-control),inset 0 calc(var(--hair) * 2) 0 var(--core-hi);transition:box-shadow var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring),background-color var(--dur-touch) var(--ease-spring)}
+.mod-time:hover:not(:disabled){box-shadow:inset 0 0 0 calc(var(--hair) * 2) var(--mod)}
+.mod-time:active{transform:scale(var(--press))}
+.mod-time.is-on,.mod-time.is-on:hover{box-shadow:0 8px 14px -8px var(--shadow-tint-brand)}
+.mod-time.is-full{box-shadow:none}
+
+/* Les compteurs : un plateau, une ligne par noyau. */
+.mod-lignes{gap:var(--pad-shell);padding:var(--pad-shell);border:0;border-radius:calc(var(--radius-lg) + var(--pad-shell));background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring);overflow:visible}
+.mod-lignes>.mod-line+.mod-line{border-top:0}
+.mod-lignes .mod-line{border-radius:var(--radius-lg);background:var(--surface);box-shadow:inset 0 var(--hair) 0 var(--core-hi);transition:background-color var(--dur-move) var(--ease-spring),box-shadow var(--dur-move) var(--ease-spring)}
+.mod-lignes .mod-line.is-error{background:color-mix(in srgb,var(--danger) 5%,var(--surface));box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--danger) 35%,transparent)}
+.mod-line-t b{font:700 16px/22px var(--font-display);letter-spacing:-.005em}
+.mod-pas{border:0;background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring);transition:transform var(--dur-touch) var(--ease-spring),background-color var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring)}
+.mod-pas:hover{background:var(--surface-muted);box-shadow:inset 0 0 0 var(--hair) var(--mod)}
+.mod-pas:active{transform:scale(.9)}
+/* Le message de limite (« Au plus 12. ») : un bandeau sous la ligne, sur toute sa largeur, qui descend en douceur. */
+.mod-lignes .mod-line>.ec-erreur-champ{align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:color-mix(in srgb,var(--danger) 9%,var(--surface));box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--danger) 25%,transparent);font:600 14px/20px var(--font-ui);animation:mod-limite var(--dur-move) var(--ease-spring) both}
+.mod-lignes .mod-line>.ec-erreur-champ::before{width:20px;height:20px;margin:0;font-size:13px;box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 16%,transparent)}
+@keyframes mod-limite{from{opacity:0;transform:translateY(-6px)}}
+
+/* Coordonnées : un plateau net, des champs larges, des conditions, un total, un bouton plein. */
+.mod-bloc{padding:var(--space-4);border:0;border-radius:var(--radius-lg);background:var(--surface);box-shadow:0 0 0 var(--pad-shell) var(--surface-side),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--ring),inset 0 var(--hair) 0 var(--core-hi);margin:var(--pad-shell)}
+.mod-form>.mod-check{border:0;border-radius:var(--radius-lg);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+.mod-terms{border-radius:var(--radius-lg);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+.mod-total{border:0;border-radius:var(--radius-lg);background:var(--mod-teinte);box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--mod) 20%,transparent)}
+.mod-total b{font:800 24px/28px var(--font-display);letter-spacing:-.02em}
+
+/* Les boutons : pilule, flèche dans sa bulle, ressort, appui. */
+.mod-btn{gap:var(--space-3);border:0;font-weight:700;box-shadow:var(--shadow-button);transition:transform var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring),filter var(--dur-touch) var(--ease-spring)}
+.mod-btn:hover{filter:brightness(1.08)}
+.mod-btn:active{transform:scale(var(--press))}
+.mod-btn--quiet{box-shadow:inset 0 0 0 var(--hair) var(--line-control);font-weight:600}
+.mod-btn--quiet:hover{filter:none}
+.mod-btn:disabled{box-shadow:none}
+.mod-btn:has(.mod-btn-ic){padding-right:var(--space-2)}
+.mod-btn-ic{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--mod-bulle);transition:transform var(--dur-move) var(--ease-spring)}
+.mod-btn-ic .ec-icon{width:16px;height:16px}
+@media (hover:hover){.mod-btn:hover .mod-btn-ic{transform:translate(var(--nudge-x),var(--nudge-y)) scale(1.06)}}
+.mod-by{margin-top:var(--space-2)}
+
+/* L'entrée : un fondu qui monte, étagé. Seulement transform et opacity ; rien ne bouge pour qui préfère moins de mouvement. */
+@keyframes mod-entree{from{opacity:0;transform:translateY(14px)}}
+.mod-progres,.mod-body>*,.mod-offers>li,.visiteur-cave,.visiteur-carte,.visiteur-securite{animation:mod-entree 700ms var(--ease-spring) both}
+.mod-body>:nth-child(2),.mod-offers>li:nth-child(2){animation-delay:70ms}
+.mod-body>:nth-child(3),.mod-offers>li:nth-child(3){animation-delay:140ms}
+.mod-body>:nth-child(4),.mod-offers>li:nth-child(4){animation-delay:200ms}
+.mod-body>:nth-child(n+5),.mod-offers>li:nth-child(n+5){animation-delay:260ms}
+@media (prefers-reduced-motion:reduce){
+  .mod-progres,.mod-body>*,.mod-offers>li,.visiteur-cave,.visiteur-carte,.visiteur-securite,.mod-lignes .mod-line>.ec-erreur-champ{animation:none}
+  .mod-btn,.mod-btn-ic,.mo-fleche,.mod-pas,.mod-time,.mod-day{transition:none}
+}
+
+/* ---- Ma réservation (/v/) : même plateau, même étiquette, mêmes boutons. ---- */
+.visiteur-cave b{font:800 20px/24px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
+.visiteur-carte{padding:var(--space-6);border:0;border-radius:calc(var(--radius-shell) + 4px);background:var(--surface);box-shadow:0 0 0 calc(var(--pad-shell) + 2px) var(--surface-side),0 0 0 calc(var(--pad-shell) + 2px + var(--hair)) var(--ring),var(--shadow-lift),inset 0 var(--hair) 0 var(--core-hi);margin:calc(var(--pad-shell) + 2px)}
+.visiteur-surtitre{display:inline-flex;align-items:center;gap:.5em;min-height:24px;padding:0 var(--space-3);border-radius:var(--radius-pill);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring);font:600 12px/1 var(--font-ui);letter-spacing:.1em}
+.visiteur-titre{font:800 28px/32px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
+.visiteur-infos li{padding:var(--space-3);border-radius:var(--radius-lg);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+.visiteur-heures,.visiteur-validation{border:0;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+.visiteur-validation{box-shadow:inset 0 0 0 var(--hair) var(--attention-line)}
+.visiteur-heures .ec-chip{border-radius:var(--radius-md);transition:transform var(--dur-touch) var(--ease-spring),border-color var(--dur-touch) var(--ease-spring)}
+.visiteur-heures .ec-chip:active{transform:scale(var(--press))}
+
+@media (max-width:599px){
+  .mod--in{padding:var(--pad-shell);border-radius:calc(var(--radius-shell) + var(--pad-shell) + 2px)}
+  .mod--in .mod-noyau{padding:var(--space-4);border-radius:var(--radius-shell)}
+  .hp-top b{font-size:20px;line-height:24px}
+  .mod-titre,.visiteur-titre{font-size:25px;line-height:29px}
+  .mod-progres-l{font-size:14px}
+  .visiteur-carte{padding:var(--space-4);margin:var(--pad-shell)}
+  .mod-cal{padding:var(--space-2)}
+}

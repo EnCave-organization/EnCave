@@ -12,6 +12,7 @@ export type TextesModule = {
   etapes: [string, string, string, string];
   /** « Étape 2 sur 4 », au-dessus de la barre de progression. */
   etapeSur: (n: number, total: number) => string;
+  etapeRetour: string;
   choisirOffre: string;
   aucuneOffre: string;
   quand: string;
@@ -94,6 +95,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     reserver: "Réserver",
     etapes: ["Offre", "Date", "Personnes", "Coordonnées"],
     etapeSur: (n, t) => `Étape ${n} sur ${t}`,
+    etapeRetour: "Revenir à l'étape",
     choisirOffre: "Que souhaitez-vous faire ?",
     aucuneOffre: "Aucune offre n'est ouverte à la réservation en ligne pour le moment.",
     quand: "Choisissez une date et une heure",
@@ -180,6 +182,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     reserver: "Buchen",
     etapes: ["Angebot", "Datum", "Personen", "Kontakt"],
     etapeSur: (n, t) => `Schritt ${n} von ${t}`,
+    etapeRetour: "Zurück zum Schritt",
     choisirOffre: "Was möchten Sie erleben?",
     aucuneOffre: "Im Moment ist kein Angebot online buchbar.",
     quand: "Wählen Sie Datum und Uhrzeit",
@@ -266,6 +269,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     reserver: "Book",
     etapes: ["Experience", "Date", "Guests", "Details"],
     etapeSur: (n, t) => `Step ${n} of ${t}`,
+    etapeRetour: "Back to step",
     choisirOffre: "What would you like to do?",
     aucuneOffre: "No experience can be booked online at the moment.",
     quand: "Choose a date and time",
