@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-02
+maj: 2026-12-05
 ---
 
 # Journal des dépenses
