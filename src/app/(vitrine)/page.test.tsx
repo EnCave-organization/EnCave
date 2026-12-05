@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Accueil, { metadata } from "./page";
-import { LIEN_DEMO, lienOuvrirCave } from "./liens";
+import { lienOuvrirCave } from "./liens";
 import { OFFRE_DEMO, totalDemo } from "./sections/demo";
 
 const texte = (el: Element | null) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -139,11 +139,11 @@ describe("landing « / »", () => {
     expect(lienOuvrirCave()).toBe("/inscription");
   });
 
-  it("mène la démo à une adresse relative de la même application", () => {
+  it("ne propose aucune démo à essayer librement : ni lien vers la cave fictive, ni « Essayer »", () => {
     const { container } = render(<Accueil />);
-    const demo = [...container.querySelectorAll("a")].find((a) => texte(a).startsWith("Essayer la démo"));
-    expect(demo?.getAttribute("href")).toBe(LIEN_DEMO);
-    expect(LIEN_DEMO.startsWith("/")).toBe(true);
+    const liens = [...container.querySelectorAll("a")];
+    expect(liens.some((a) => /essayer/i.test(texte(a)))).toBe(false);
+    expect(liens.some((a) => (a.getAttribute("href") ?? "").startsWith("/r/"))).toBe(false);
   });
 
   it("mène « Déjà client ? Se connecter » à /connexion", () => {

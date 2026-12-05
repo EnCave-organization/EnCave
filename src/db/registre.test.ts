@@ -6,6 +6,7 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, registreCaves } from "./schema";
 import { chercherDansRegistre, importerRegistre, RechercheRefusee } from "./registre";
+import { RESULTATS_RECHERCHE_MAX } from "@/domaine/inscription/choix";
 import { enregistrementsCsv } from "@/domaine/inscription/csv";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 
@@ -48,30 +49,44 @@ describe("registre des caves : import", () => {
 });
 
 describe("registre des caves : recherche", () => {
-  it("« mathier » rend des fiches Mathier, trois au plus", async () => {
-    const r = await chercherDansRegistre("mathier", b);
-    expect(r).toHaveLength(3);
-    for (const f of r) expect(f.nom.toLowerCase()).toContain("mathier");
+  it("« mathier » rend des fiches Mathier, une page au plus", async () => {
+    const { fiches } = await chercherDansRegistre("mathier", b);
+    expect(fiches.length).toBeGreaterThan(0);
+    expect(fiches.length).toBeLessThanOrEqual(RESULTATS_RECHERCHE_MAX);
+    for (const f of fiches) expect(f.nom.toLowerCase()).toContain("mathier");
+  });
+
+  it("« Voir plus » : la page suivante continue sans doublon, et le dernier résultat dit qu'il n'y a plus rien", async () => {
+    const lignes = Array.from({ length: 11 }, (_, i) => `p${i},Cave Pagin ${String(i).padStart(2, "0")},Sion,,FR`).join("\n");
+    await importerRegistre(`slug,nom,commune,site,langues\n${lignes}\n`, b);
+    const p1 = await chercherDansRegistre("pagin", b);
+    expect(p1.fiches).toHaveLength(RESULTATS_RECHERCHE_MAX);
+    expect(p1.reste).toBe(true);
+    const p2 = await chercherDansRegistre("pagin", b, p1.fiches.length);
+    expect(p2.fiches).toHaveLength(11 - RESULTATS_RECHERCHE_MAX);
+    expect(p2.reste).toBe(false);
+    const slugs = [...p1.fiches, ...p2.fiches].map((f) => f.slug);
+    expect(new Set(slugs).size).toBe(11);
   });
 
   it("avec ou sans accents, ou majuscules : mêmes résultats", async () => {
     const a = await chercherDansRegistre("Sierre", b);
     const c = await chercherDansRegistre("SIERRE", b);
-    expect(a.map((f) => f.slug)).toEqual(c.map((f) => f.slug));
+    expect(a.fiches.map((f) => f.slug)).toEqual(c.fiches.map((f) => f.slug));
     const e1 = await chercherDansRegistre("Étoile", b);
     const e2 = await chercherDansRegistre("etoile", b);
-    expect(e1.map((f) => f.slug)).toEqual(e2.map((f) => f.slug));
+    expect(e1.fiches.map((f) => f.slug)).toEqual(e2.fiches.map((f) => f.slug));
   });
 
   it("tous les mots doivent être présents : nom et commune ensemble", async () => {
-    const r = await chercherDansRegistre("mathier salquenen", b);
-    expect(r.length).toBeGreaterThan(0);
-    for (const f of r) expect(f.commune).toBe("Salquenen");
+    const { fiches } = await chercherDansRegistre("mathier salquenen", b);
+    expect(fiches.length).toBeGreaterThan(0);
+    for (const f of fiches) expect(f.commune).toBe("Salquenen");
   });
 
   it("le nom qui commence par le premier mot passe d'abord, puis l'ordre alphabétique", async () => {
     await importerRegistre("slug,nom,commune,site,langues\nb1,Zeta Vins,Sion,,FR\nb2,Cave Zeta,Sion,,FR\nb3,Zeta Ancienne,Sion,,FR\n", b);
-    const r = await chercherDansRegistre("zeta", b);
+    const r = (await chercherDansRegistre("zeta", b)).fiches;
     expect(r.map((f) => f.nom)).toEqual(["Zeta Ancienne", "Zeta Vins", "Cave Zeta"]);
   });
 
@@ -83,7 +98,7 @@ describe("registre des caves : recherche", () => {
   it("une fiche déjà ouverte est rendue « déjà sur EnCave », les autres non", async () => {
     const id = crypto.randomUUID();
     await avecCave(id, (tx) => tx.insert(caves).values({ id, slug: "prise", nom: "Prise", adresse: "x", registreSlug: "b1", ...REGLAGES_DEPART_CAVE }), b);
-    const r = await chercherDansRegistre("zeta", b);
+    const r = (await chercherDansRegistre("zeta", b)).fiches;
     expect(r.find((f) => f.slug === "b1")?.dejaOuverte).toBe(true);
     expect(r.find((f) => f.slug === "b3")?.dejaOuverte).toBe(false);
   });

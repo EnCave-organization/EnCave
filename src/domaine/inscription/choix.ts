@@ -15,10 +15,10 @@ export const CAVES_PAR_IP_JOUR_MAX = 10;
 /** Un jour, en heures, pour la limite par IP. */
 export const FENETRE_CAVES_IP_HEURES = 24;
 
-/** La recherche dans le registre : au moins 2 caractères, au plus 60, trois fiches au plus. */
+/** La recherche dans le registre : au moins 2 caractères, au plus 60, huit fiches par page (« Voir plus » donne la page suivante). */
 export const RECHERCHE_MIN = 2;
 export const RECHERCHE_MAX = 60;
-export const RESULTATS_RECHERCHE_MAX = 3;
+export const RESULTATS_RECHERCHE_MAX = 8;
 
 /** Le slug : combien de candidats on essaie dans l'ordre, et combien de fois on réessaie si deux ouvertures se croisent. */
 export const CANDIDATS_SLUG_MAX = 8;

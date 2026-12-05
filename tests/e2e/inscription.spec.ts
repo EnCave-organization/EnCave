@@ -78,7 +78,7 @@ test.describe("inscription des caves (D-099)", () => {
     await page.getByLabel("Nom ou commune de ta cave").fill("fully");
     const fiche = page.locator(".ouvrir-resultat:not([disabled])").first();
     await expect(fiche).toBeVisible();
-    expect(await page.locator(".ouvrir-resultat").count()).toBeLessThanOrEqual(3);
+    expect(await page.locator(".ouvrir-resultat").count()).toBeLessThanOrEqual(8);
     const nomFiche = (await fiche.locator("b").textContent())!;
     await fiche.click();
     await expect(page.getByLabel("Nom de la cave")).toHaveValue(nomFiche);
@@ -86,6 +86,18 @@ test.describe("inscription des caves (D-099)", () => {
     await expect(page.getByLabel("Ton prénom")).toBeFocused();
     await page.getByLabel("Commune").fill("Fully (Valais)");
     await expect(page.getByLabel("Commune")).toHaveValue("Fully (Valais)");
+  });
+
+  test("« Voir plus de caves » ajoute la page suivante sans doublon", async ({ page }) => {
+    await arriverSurOuvrir(page);
+    await page.getByLabel("Nom ou commune de ta cave").fill("cave");
+    const plus = page.getByRole("button", { name: "Voir plus de caves" });
+    await expect(plus).toBeVisible();
+    const avant = await page.locator(".ouvrir-resultat").count();
+    await plus.click();
+    await expect.poll(() => page.locator(".ouvrir-resultat").count()).toBeGreaterThan(avant);
+    const noms = await page.locator(".ouvrir-resultat b").allTextContents();
+    expect(new Set(noms).size).toBe(noms.length);
   });
 
   test("« Ma cave n'est pas dans la liste » : champs vides, curseur sur le nom", async ({ page }) => {
