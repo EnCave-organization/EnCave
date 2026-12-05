@@ -12,7 +12,7 @@ import { Lien } from "@/composants/attente";
 import { REGLES_DICTEE } from "@/domaine/offres/dictee";
 import { EXEMPLES_ASSISTANT } from "@/domaine/assistant/regles";
 import { bloquer, choisirOffre, demander, dicter, inscrire } from "./actions";
-import type { ReponseAssistant, Tour } from "./types";
+import type { CarteInscrire, ReponseAssistant, Tour } from "./types";
 
 function Reponse({ r }: { r: ReponseAssistant }) {
   if (r.type === "liste")
@@ -33,11 +33,50 @@ function Reponse({ r }: { r: ReponseAssistant }) {
   return <>{r.texte}</>;
 }
 
+/** Les gestes sous une carte d'inscription. Au-delà des places, « Inscrire quand même » demande une confirmation. */
+function Actions({ carte, enCours, confirme, onEcarter, onConfirmer, onInscrire }: { carte: CarteInscrire; enCours: boolean; confirme: boolean; onEcarter: () => void; onConfirmer: (oui: boolean) => void; onInscrire: (forcer: boolean) => void }) {
+  const n = carte.adultes + carte.enfants;
+  if (carte.peutForcer && confirme)
+    return (
+      <>
+        <p className="chat-alerte" role="alert">
+          Tu dépasses la capacité : {n} personnes pour {carte.restantes} place{carte.restantes > 1 ? "s" : ""}. L&apos;inscription sera notée « saisie forcée » dans l&apos;historique.
+        </p>
+        <div className="chat-acts">
+          <button type="button" className="ec-btn ec-btn--sm" onClick={() => onConfirmer(false)} disabled={enCours}>
+            Non, revenir
+          </button>
+          <button type="button" className="ec-btn ec-btn--sm ec-btn--primary" onClick={() => onInscrire(true)} disabled={enCours}>
+            Oui, inscrire quand même
+          </button>
+        </div>
+      </>
+    );
+  return (
+    <div className="chat-acts">
+      <button type="button" className="ec-btn ec-btn--sm" onClick={onEcarter} disabled={enCours}>
+        Écarter
+      </button>
+      {carte.peutForcer ? (
+        <button type="button" className="ec-btn ec-btn--sm ec-btn--primary" onClick={() => onConfirmer(true)} disabled={enCours}>
+          Inscrire quand même ({n} sur {carte.restantes} place{carte.restantes > 1 ? "s" : ""})
+        </button>
+      ) : (
+        <button type="button" className="ec-btn ec-btn--sm ec-btn--primary" onClick={() => onInscrire(false)} disabled={enCours}>
+          Inscrire la réservation
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Conversation({ slug, prenom, micro }: { slug: string; prenom: string; micro: boolean }) {
   const [tours, setTours] = useState<Tour[]>([{ de: "assistant", reponse: { type: "texte", texte: `Bonjour ${prenom}. Pose-moi une question ou dicte-moi une réservation. Je ne fais rien sans ton accord.` } }]);
   const [enCours, demarrer] = useTransition();
   const [ecoute, setEcoute] = useState(false);
   const [texte, setTexte] = useState("");
+  // La carte dont le vigneron confirme le dépassement (« Inscrire quand même »).
+  const [confirmeForcage, setConfirmeForcage] = useState<number | null>(null);
   const enregistreur = useRef<MediaRecorder | null>(null);
   const fin = useRef<HTMLDivElement>(null);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -186,25 +225,21 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
                     ) : t.ecartee ? (
                       <p className="quiet">Écartée.</p>
                     ) : (
-                      <div className="chat-acts">
-                        <button type="button" className="ec-btn ec-btn--sm" onClick={() => ecarter(i)} disabled={enCours}>
-                          Écarter
-                        </button>
-                        <button
-                          type="button"
-                          className="ec-btn ec-btn--sm ec-btn--primary"
-                          disabled={enCours}
-                          onClick={() => {
-                            const carte = (t.reponse as Extract<ReponseAssistant, { type: "inscrire" }>).carte;
-                            agir(i, async () => {
-                              const r = await inscrire(slug, carte);
-                              return r.id ? `/cave/${slug}/reservations/${r.id}` : `Pas inscrite : ${r.erreur}`;
-                            });
-                          }}
-                        >
-                          Inscrire la réservation
-                        </button>
-                      </div>
+                      <Actions
+                        carte={(t.reponse as Extract<ReponseAssistant, { type: "inscrire" }>).carte}
+                        enCours={enCours}
+                        confirme={confirmeForcage === i}
+                        onEcarter={() => ecarter(i)}
+                        onConfirmer={(oui) => setConfirmeForcage(oui ? i : null)}
+                        onInscrire={(forcer) => {
+                          const carte = (t.reponse as Extract<ReponseAssistant, { type: "inscrire" }>).carte;
+                          setConfirmeForcage(null);
+                          agir(i, async () => {
+                            const r = await inscrire(slug, carte, forcer);
+                            return r.id ? `/cave/${slug}/reservations/${r.id}` : `Pas inscrite : ${r.erreur}`;
+                          });
+                        }}
+                      />
                     )}
                   </div>
                 )}

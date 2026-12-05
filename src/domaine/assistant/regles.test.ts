@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateDite, lirePhraseSimple, manquePourBloquer, manquePourInscrire, offreDuCreneau, offresDuCreneau, signaleUneDate } from "./regles";
+import { dateDite, lirePhraseSimple, manquePourBloquer, manquePourInscrire, nomDuTexte, offreDuCreneau, offresDuCreneau, signaleUneDate } from "./regles";
 
 // Mardi 1er décembre 2026.
 const MARDI = "2026-12-01";
@@ -93,5 +93,25 @@ describe("8.6 — plusieurs offres au même créneau : on propose de choisir", (
     expect(offresDuCreneau("13:00", creneaux)).toHaveLength(1);
     expect(offresDuCreneau("18:00", creneaux)).toEqual([]);
     expect(offresDuCreneau(null, creneaux)).toEqual([]);
+  });
+});
+
+describe("8.6 — le nom dit est repris tel quel", () => {
+  it("remplace un nom que l'IA a « corrigé »", () => {
+    expect(nomDuTexte("Inscris 13 personnes samedi 10h, groupe Bovier", "Groupe Beauvilliers")).toBe("Groupe Bovier");
+    expect(nomDuTexte("Ajoute 4 personnes demain 15h, famille Zufferey", "Famille Zuber")).toBe("Famille Zufferey");
+    expect(nomDuTexte("Inscris 2 personnes samedi 10h pour Marie Dupont", "Marie Dubois")).toBe("Marie Dupont");
+  });
+  it("garde le nom de l'IA quand il est écrit dans la phrase ou que la phrase n'en donne pas", () => {
+    expect(nomDuTexte("Ajoute 6 personnes samedi 15h, groupe Müller", "Groupe Müller")).toBe("Groupe Müller");
+    expect(nomDuTexte("ajoute 6 personnes samedi 15h, groupe muller", "Groupe Müller")).toBe("Groupe Müller");
+    expect(nomDuTexte("Ajoute 6 personnes samedi 15h", "Groupe Müller")).toBe("Groupe Müller");
+    expect(nomDuTexte("Ajoute 6 personnes samedi 15h", null)).toBeNull();
+  });
+});
+
+describe("8.6 — « dispo » est une question de places", () => {
+  it("dispo le 18.12", () => {
+    expect(lirePhraseSimple("dispo le 18.12", MARDI)).toMatchObject({ intention: "places", date: "2026-12-18" });
   });
 });

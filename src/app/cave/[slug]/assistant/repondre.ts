@@ -5,8 +5,8 @@
 import { interpreteurOpenRouter } from "@/connecteurs/openrouter/assistant";
 import { jourPourIA, offresPourAssistant, placesDuJour, quiVient } from "@/db/demandes";
 import type { Cave } from "@/db/offres";
-import { dateEnChiffres, lirePhraseSimple, manquePourBloquer, manquePourInscrire, offresDuCreneau, signaleUneDate, AIDE_ASSISTANT } from "@/domaine/assistant/regles";
-import { IntentionImpossible, LONGUEUR_MAX_PHRASE, type Intention } from "@/domaine/assistant/intention";
+import { dateDite, dateEnChiffres, lirePhraseSimple, nomDuTexte, signaleUneDateEnChiffres, manquePourBloquer, manquePourInscrire, offresDuCreneau, signaleUneDate, AIDE_ASSISTANT } from "@/domaine/assistant/regles";
+import { IntentionImpossible, LONGUEUR_MAX_PHRASE, type Intention, type Interpreteur } from "@/domaine/assistant/intention";
 import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
 import { libelleEtatCreneau, libelleJour } from "@/domaine/calendrier/format";
 import type { EtatCreneau } from "@/domaine/calendrier/regles";
@@ -18,21 +18,23 @@ const pers = (n: number) => `${n} pers.`;
 const DATE_PAS_COMPRISE = "Je n'ai pas compris le jour. Écris-le par exemple « le 18 décembre », « samedi » ou « demain ».";
 const EXEMPLE_PHRASE = "Redis la phrase en entier, par exemple « Ajoute 6 personnes samedi 15h, groupe Müller ».";
 
-export async function repondre(cave: Cave, role: Role, phrase: string, maintenant: Date = new Date()): Promise<ReponseAssistant> {
+export async function repondre(cave: Cave, role: Role, phrase: string, maintenant: Date = new Date(), interprete: Interpreteur = interpreteurOpenRouter): Promise<ReponseAssistant> {
   const propre = phrase.trim().slice(0, LONGUEUR_MAX_PHRASE);
   if (!propre) return { type: "texte", texte: AIDE_ASSISTANT };
   const aujourdhui = dateLocale(maintenant);
   let i: Intention | null = lirePhraseSimple(propre, aujourdhui);
   if (!i) {
     try {
-      i = await interpreteurOpenRouter(propre, { aujourdhui: jourPourIA(aujourdhui), offres: await offresPourAssistant(cave.id) });
+      i = await interprete(propre, { aujourdhui: jourPourIA(aujourdhui), offres: await offresPourAssistant(cave.id) });
     } catch (e) {
       if (!(e instanceof IntentionImpossible)) throw e;
       return { type: "erreur", texte: "L'assistant ne répond pas pour l'instant. Réessaie dans un moment, ou passe par le menu." };
     }
   }
-  // Une date écrite en chiffres se lit en code (sûr) ; sinon celle de l'IA. Une date donnée mais pas comprise ne retombe jamais sur aujourd'hui.
-  const date = dateEnChiffres(propre, aujourdhui) ?? (i.date && estDateLocale(i.date) ? i.date : null);
+  // La date écrite dans la phrase gagne sur celle de l'IA : un jour en chiffres se lit en code (sûr). Écrit mais illisible
+  // (« le 31 février »), on ne prend jamais la date de l'IA, qui retombe sur aujourd'hui. Sinon : la date de l'IA, puis celle des mots.
+  const dateIA = i.date && estDateLocale(i.date) ? i.date : null;
+  const date = dateEnChiffres(propre, aujourdhui) ?? (signaleUneDateEnChiffres(propre) ? null : (dateIA ?? dateDite(propre, aujourdhui)));
   const jour = date ? libelleJour(date) : "";
   if (i.intention !== "inconnu" && !date && signaleUneDate(propre)) return { type: "texte", texte: DATE_PAS_COMPRISE };
 
@@ -60,7 +62,7 @@ export async function repondre(cave: Cave, role: Role, phrase: string, maintenan
   if (i.intention === "inscrire" || i.intention === "bloquer") {
     if (!peutAcceder(role, "gerer_reservations")) return { type: "texte", texte: "Ton rôle permet de voir les réservations, pas d'en inscrire ni de bloquer un créneau." };
   }
-  if (i.intention === "inscrire") return preparerInscription(cave, i, date, maintenant);
+  if (i.intention === "inscrire") return preparerInscription(cave, { ...i, nom: nomDuTexte(propre, i.nom) }, date, maintenant);
   if (i.intention === "bloquer") {
     const manque = manquePourBloquer(i);
     if (manque || !date) return { type: "texte", texte: manque ?? "Quel jour faut-il bloquer ?" };
@@ -103,7 +105,7 @@ export async function preparerInscription(cave: Cave, i: Intention, date: string
   const libres = c.etat === "ouvert" ? c.restantes : 0;
   return {
     type: "inscrire",
-    texte: libres < n ? `Attention : il ne reste que ${libres} place${libres > 1 ? "s" : ""} à ce créneau. L'inscription sera refusée.` : `J'ai compris ceci. Il reste ${c.restantes} places à ce créneau.`,
-    carte: { offreId: c.offreId, offre: c.offre, date, jour, heure: c.heure, adultes: i.adultes ?? 0, enfants: i.enfants ?? 0, nom: i.nom!.trim(), contact: i.contact?.trim() ?? "", langue, restantes: c.restantes, remarques: i.remarques },
+    texte: libres < n ? `Attention : il ne reste que ${libres} place${libres > 1 ? "s" : ""} à ce créneau, pour ${n} personnes. Tu peux quand même inscrire : c'est toi qui connais ton caveau.` : `J'ai compris ceci. Il reste ${c.restantes} places à ce créneau.`,
+    carte: { offreId: c.offreId, offre: c.offre, date, jour, heure: c.heure, adultes: i.adultes ?? 0, enfants: i.enfants ?? 0, nom: i.nom!.trim(), contact: i.contact?.trim() ?? "", langue, restantes: libres, peutForcer: libres < n, remarques: i.remarques },
   };
 }
