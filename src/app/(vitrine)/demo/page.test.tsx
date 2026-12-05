@@ -49,6 +49,11 @@ describe("« Voir une démo » (/demo, D-103)", () => {
     for (const v of container.querySelectorAll("video")) expect(v.getAttribute("aria-describedby")).toBe("pdemo-scenes");
   });
 
+  it("crédite la musique du film, comme le demande sa licence CC BY 4.0", () => {
+    const { container } = render(<PageDemo />);
+    expect(texte(container.querySelector("main"))).toContain("« Bossa Antigua », Kevin MacLeod (incompetech.com), licence CC BY 4.0");
+  });
+
   it("mène ensuite à la vraie démo et à « Ouvrir ma cave »", () => {
     const { container } = render(<PageDemo />);
     const liens = [...container.querySelectorAll("a")];

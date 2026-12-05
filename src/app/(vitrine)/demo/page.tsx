@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LIEN_DEMO } from "../liens";
 import { BoutonOuvrir } from "../sections/bouton-ouvrir";
 import { Icone, Sprite } from "../sections/icones";
-import { FILM, SCENES } from "./film";
+import { CREDIT_MUSIQUE, FILM, SCENES } from "./film";
 
 const TITRE = "Voir une démo · EnCave";
 const DESCRIPTION =
@@ -41,7 +41,7 @@ export default function PageDemo() {
                   poster={f.apercu}
                   width={f.largeur}
                   height={f.hauteur}
-                  aria-label="Film de la démo EnCave, une minute, sans son"
+                  aria-label="Film de la démo EnCave, une minute, avec voix off"
                   aria-describedby="pdemo-scenes"
                 >
                   <source src={f.video} type="video/mp4" />
@@ -59,6 +59,7 @@ export default function PageDemo() {
             <BoutonOuvrir classe="pri lg" />
           </div>
           <p className="note">Cave fictive, aucune vraie réservation.</p>
+          <p className="note">{CREDIT_MUSIQUE} <a className="ul" href="https://creativecommons.org/licenses/by/4.0/deed.fr">Lire la licence</a></p>
         </div>
       </main>
     </>

@@ -16,3 +16,6 @@ export const SCENES = [
   "Un e-mail arrive en allemand. L'assistant le comprend et rédige la réponse ; le vigneron l'envoie.",
   "Le jour de la visite, la page Aujourd'hui montre qui vient. Arrivé, d'un geste.",
 ];
+
+/** La musique du film est sous licence CC BY 4.0 : le crédit doit être visible là où le film est montré. */
+export const CREDIT_MUSIQUE = "Musique : « Bossa Antigua », Kevin MacLeod (incompetech.com), licence CC BY 4.0.";
