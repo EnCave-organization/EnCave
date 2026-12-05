@@ -64,11 +64,25 @@ test("la démo mène à la page de réservation de la cave fictive", async ({ pa
   await expect(page.locator("body")).not.toContainText("Page introuvable");
 });
 
+test.describe("sans session", () => {
+  // Une cave déjà connectée qui ouvre /connexion repart vers sa page « Aujourd'hui » :
+  // ce test regarde le lien lui-même, donc sans la session du projet « telephone ».
+  test.use({ storageState: { cookies: [], origins: [] } });
+
 test("« Déjà client ? Se connecter » mène à /connexion, depuis le hero comme depuis le pied de page", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Déjà client ? Se connecter" })).toHaveCount(2);
   await page.locator(".hero").getByRole("link", { name: "Déjà client ? Se connecter" }).click();
   await expect(page).toHaveURL(/\/connexion$/);
+});
+
+test("« Se connecter » de la barre du haut mène à /connexion, même au téléphone", async ({ page }) => {
+  await page.goto("/");
+  const lien = page.locator("header.nav").getByRole("link", { name: "Se connecter", exact: true });
+  await expect(lien).toBeVisible();
+  await lien.click();
+  await expect(page).toHaveURL(/\/connexion$/);
+});
 });
 
 test("l'interrupteur part sur le prix fondateur, passe aux prix normaux et revient", async ({ page }) => {

@@ -228,6 +228,10 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .v-mark{flex:none;font:var(--w-display) var(--fs-lg)/1 var(--display);letter-spacing:-.01em;color:var(--vin-text);display:inline-flex;align-items:center;min-height:var(--touch);margin-right:var(--s-2)}
 .vitrine .nav .lk{white-space:nowrap;display:none;align-items:center;min-height:var(--touch);padding:0 var(--s-4);border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:500;color:var(--ink2);transition:background var(--d-touch) var(--ease),color var(--d-touch) var(--ease)}
 @media(hover:hover){.vitrine .nav .lk:hover{background:var(--tint);color:var(--ink)}}
+/* « Se connecter » : lien secondaire, visible même au téléphone (accès des caves au back-office) */
+.vitrine .nav .co{white-space:nowrap;display:inline-flex;align-items:center;min-height:var(--touch);padding:0 var(--s-3);margin-left:auto;border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:600;color:var(--ink)}
+@media(hover:hover){.vitrine .nav .co:hover{background:var(--tint)}}
+@media(min-width:900px){.vitrine .nav .co{margin-left:var(--s-2);padding:0 var(--s-4)}}
 @media(min-width:900px){.vitrine .nav .lk{display:inline-flex}.vitrine .nav{gap:var(--s-1)}.vitrine .v-mark{margin-right:var(--s-5)}}
 
 /* ---- boutons : pilule, icône dans sa bulle ---- */
