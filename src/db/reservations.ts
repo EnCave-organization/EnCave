@@ -520,16 +520,6 @@ async function lignesFiltrees(tx: Transaction, f: { filtre: Filtre; q?: string; 
   };
 }
 
-/** E3.9 — Liste et recherche : une transaction, deux requêtes. */
-export function listerReservations(
-  caveId: string,
-  f: { filtre: Filtre; q?: string; offreId?: string; date?: string },
-  maintenant: Date,
-  b?: Base,
-): Promise<LigneReservation[]> {
-  return avecCave(caveId, async (tx) => (await lignesFiltrees(tx, f, maintenant)).lignes, b);
-}
-
 /** L'écran « Réservations » : la liste, les compteurs et les offres du filtre, en une transaction. */
 export function chargerListe(
   caveId: string,
@@ -554,18 +544,6 @@ export function chargerListe(
         aVenir: avecDebut.filter((r) => filtrer("avenir", r, maintenant)).length,
         offres: ids.map((o) => ({ id: o.id, titre: t.get(o.id) ?? "Sans titre" })),
       };
-    },
-    b,
-  );
-}
-
-/** Combien de demandes attendent la cave (badge du menu, en-tête de liste). */
-export function compterATraiter(caveId: string, b?: Base): Promise<number> {
-  return avecCave(
-    caveId,
-    async (tx) => {
-      const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(reservations).where(eq(reservations.statut, "demandee"));
-      return n;
     },
     b,
   );

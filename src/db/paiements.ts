@@ -372,13 +372,6 @@ export function rembourserManuellement(cave: Cave, id: string, montantCentimes: 
   );
 }
 
-export type MouvementEnBase = typeof paiements.$inferSelect;
-
-/** Les mouvements d'une réservation, pour sa fiche. */
-export function paiementsDe(caveId: string, reservationId: string, b?: Base): Promise<MouvementEnBase[]> {
-  return avecCave(caveId, (tx) => tx.select().from(paiements).where(eq(paiements.reservationId, reservationId)).orderBy(asc(paiements.creeLe)), b);
-}
-
 /** E8.5 — Le relevé d'un mois (« 2026-12 », à l'heure de la cave) : les mouvements réussis, dans l'ordre. */
 export function lireReleve(caveId: string, mois: string, b?: Base): Promise<LigneReleve[]> {
   if (!moisValide(mois)) return Promise.resolve([]);

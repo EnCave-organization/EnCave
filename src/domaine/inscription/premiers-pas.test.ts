@@ -10,7 +10,6 @@ import {
   offreTraduite,
   pasApresOffre,
   pasPrecedent,
-  pasSuivant,
   resumeCreneaux,
   saisieDepuisPremiereOffre,
   validerPas1,
@@ -26,8 +25,6 @@ describe("les quatre pas", () => {
     expect(estPas("plus-tard")).toBe(false);
     expect(numeroDuPas("cave")).toBe(1);
     expect(numeroDuPas("lien")).toBe(4);
-    expect(pasSuivant("cave")).toBe("offre");
-    expect(pasSuivant("lien")).toBeNull();
     expect(pasPrecedent("cave")).toBeNull();
     expect(pasPrecedent("horaires")).toBe("offre");
   });

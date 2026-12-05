@@ -121,10 +121,6 @@ export function etatOffre(offre: Pick<Offre, "statut" | "archiveeLe">, creneauxA
   return creneauxAVenir > 0 ? "reservable" : "sans_creneau";
 }
 
-export function estReservable(offre: Pick<Offre, "statut" | "archiveeLe">, creneauxAVenir: number): boolean {
-  return etatOffre(offre, creneauxAVenir) === "reservable";
-}
-
 /** Les trois groupes de la liste des offres : ce qui attend la cave d'abord (design system, principe 2). */
 export type GroupeCatalogue = "a_regler" | "reservables" | "archivees";
 
@@ -195,12 +191,6 @@ export function retirerLangues(offre: Offre, langues: Langue[]): Offre {
   };
 }
 
-/** Ce que le visiteur peut lire : seulement les textes relus, dans les langues publiées. */
-export function textesPublics(offre: Offre): TexteOffre[] {
-  if (offre.statut !== "publiee" || offre.archiveeLe) return [];
-  return offre.textes.filter((t) => t.etat === "relu" && offre.languesPubliees.includes(t.langue));
-}
-
 /**
  * Quand le français change, les traductions relues ne correspondent plus :
  * elles repassent « à relire » (choix le plus sûr : un visiteur ne lit jamais
@@ -233,19 +223,6 @@ export function copieDeOffre(offre: Offre): Offre {
     ),
     options: offre.options.map((o) => ({ nom: o.nom, prixCentimes: o.prixCentimes })),
   };
-}
-
-/**
- * E1.10 — Le visiteur annule gratuitement tant qu'il reste au moins
- * `annulationGratuiteHeures` avant le début.
- */
-export function annulationGratuite(
-  offre: Pick<Offre, "annulationGratuiteHeures">,
-  debut: Date,
-  maintenant: Date,
-): boolean {
-  const limite = debut.getTime() - offre.annulationGratuiteHeures * 3_600_000;
-  return maintenant.getTime() <= limite;
 }
 
 export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte; lieu?: string };

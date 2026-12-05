@@ -25,7 +25,6 @@ export function estPas(valeur: string): valeur is PasDeDepart {
 }
 /** 1 à 4. */
 export const numeroDuPas = (pas: PasDeDepart): number => PAS_DE_DEPART.indexOf(pas) + 1;
-export const pasSuivant = (pas: PasDeDepart): PasDeDepart | null => PAS_DE_DEPART[PAS_DE_DEPART.indexOf(pas) + 1] ?? null;
 export const pasPrecedent = (pas: PasDeDepart): PasDeDepart | null => PAS_DE_DEPART[PAS_DE_DEPART.indexOf(pas) - 1] ?? null;
 
 /** Une offre « sur demande » n'a pas d'horaires : après elle, on passe directement au lien. */

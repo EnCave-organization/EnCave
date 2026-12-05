@@ -308,11 +308,6 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   return { ok: true, jeton: r.jeton, issue: issue.type };
 }
 
-/** Pour les tests et la fiche du visiteur : ses accords, du plus ancien au plus récent. */
-export function lireAccords(caveId: string, visiteurId: string, b?: Base) {
-  return avecCave(caveId, (tx) => tx.select().from(accordsNouvelles).where(eq(accordsNouvelles.visiteurId, visiteurId)).orderBy(accordsNouvelles.donneLe), b);
-}
-
 // La clé des empreintes et la lecture de l'adresse IP vivent dans le domaine (D-099 : la connexion s'en sert aussi).
 export { adresseIp, cleFormulaire } from "@/domaine/module/regles";
 

@@ -126,16 +126,6 @@ export const AIDE_ASSISTANT =
 /** Les exemples proposés sous le champ (maquette : assistant). */
 export const EXEMPLES_ASSISTANT = ["Qui vient demain ?", "Combien de places samedi ?", "Ajoute 6 personnes samedi 15h, groupe Müller", "Bloque mardi 10h"] as const;
 
-/**
- * « Ajoute 6 personnes samedi 15h » ne nomme pas d'offre : si une seule offre a un créneau à cette heure-là
- * ce jour-là, c'est elle. Plusieurs ou aucune : `null`, l'assistant demande.
- */
-export function offreDuCreneau(heure: string | null, creneaux: { offreId: string; heure: string }[]): string | null {
-  if (!heure) return null;
-  const ids = new Set(creneaux.filter((c) => c.heure === heure).map((c) => c.offreId));
-  return ids.size === 1 ? [...ids][0] : null;
-}
-
 /** Toutes les offres qui ont un créneau à cette heure-là, chacune une fois : le vigneron choisit parmi elles. */
 export function offresDuCreneau(heure: string | null, creneaux: { offreId: string; offre: string; heure: string }[]): { offreId: string; offre: string }[] {
   if (!heure) return [];
