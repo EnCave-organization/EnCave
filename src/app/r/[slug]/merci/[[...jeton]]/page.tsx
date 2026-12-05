@@ -12,11 +12,10 @@ import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { adresse, Coquille } from "../../commun";
 import { formaterChf } from "@/domaine/offres/format";
+import { majuscule } from "@/domaine/calendrier/format";
 
 // La page porte le jeton du lien personnel : ni indexée ni transmise par Referer.
 export const metadata: Metadata = { title: "EnCave", robots: { index: false, follow: false }, referrer: "no-referrer" };
-
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** E5.3 — Fin du parcours : « C'est réservé », « Demande envoyée ». La réservation est relue en base, pas dans l'adresse. */
 export default async function PageMerci({ params, searchParams }: PageProps<"/r/[slug]/merci/[[...jeton]]">) {

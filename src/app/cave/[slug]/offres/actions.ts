@@ -39,10 +39,7 @@ export type EtatFiche = {
   languesARelire?: Langue[];
 };
 
-async function cave(slug: string) {
-  const c = await exigerAccesAction(slug, "offres");
-  return c;
-}
+const cave = (slug: string) => exigerAccesAction(slug, "offres");
 
 const chemin = (slug: string, offreId?: string) => `/cave/${slug}/offres${offreId ? `/${offreId}` : ""}`;
 

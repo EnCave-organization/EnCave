@@ -6,8 +6,7 @@
  */
 import { timingSafeEqual } from "node:crypto";
 import { and, asc, eq, gte, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
-import { z } from "zod";
-import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
 import type { Cave } from "./offres";
 import { agendasExternes, caves, evenementsExternes, journal, offreTextes, offres, reservations, visiteurs } from "./schema";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
@@ -21,7 +20,6 @@ import { lireIcs } from "@/domaine/agendas/lire-ics";
 import { fenetreDeLecture, verifierSaisieAgenda } from "@/domaine/agendas/regles";
 
 const MINUTE = 60_000;
-const estUuid = (v: string) => z.uuid().safeParse(v).success;
 
 type CavePourLire = Pick<Cave, "id" | "horizonJours">;
 
@@ -47,10 +45,10 @@ async function noter(tx: Transaction, caveId: string, objetId: string, action: "
   await tx.insert(journal).values({ caveId, objet: "agenda", objetId, action, details });
 }
 
-/** Remplace les rendez-vous d'un agenda par ceux qu'on vient de lire, par paquets (limite de paramètres de Postgres). */
 /** Lignes par insertion : sous la limite de 65 535 paramètres de Postgres (7 colonnes par ligne). */
 const LIGNES_PAR_INSERTION = 500;
 
+/** Remplace les rendez-vous d'un agenda par ceux qu'on vient de lire, par paquets (limite de paramètres de Postgres). */
 async function remplacerEvenements(tx: Transaction, caveId: string, agendaId: string, liste: EvenementExterne[]) {
   await tx.delete(evenementsExternes).where(eq(evenementsExternes.agendaId, agendaId));
   for (let i = 0; i < liste.length; i += LIGNES_PAR_INSERTION) {

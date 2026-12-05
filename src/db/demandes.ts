@@ -4,8 +4,7 @@
  * Rien ne part sans validation de la cave, sauf le cas « automatique simple » qu'elle a activé (section 11).
  */
 import { and, asc, desc, eq, inArray, lt, notInArray, or, sql } from "drizzle-orm";
-import { z } from "zod";
-import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
@@ -39,7 +38,6 @@ import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
 export type Demande = typeof demandes.$inferSelect;
 export class DemandeRefusee extends Error {}
 
-const estUuid = (v: string) => z.uuid().safeParse(v).success;
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 
 const enCalendrier = (o: OffreEnBase): OffreCalendrier => ({ ...o, id: o.id });

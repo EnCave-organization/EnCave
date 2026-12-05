@@ -20,8 +20,9 @@ import { accordsNouvelles, caves, journal, reservations, tentativesEnLigne, visi
 import { verifierPhoto, type Stockage } from "@/domaine/offres/photos";
 import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
-import { couleurValide, creneauVisible, emailPlausible, empreinte, issueEnLigne, limiteAtteinte, refusCreneau, verifierFormulaire, type IssueEnLigne } from "@/domaine/module/regles";
+import { couleurValide, creneauVisible, empreinte, issueEnLigne, refusCreneau, verifierFormulaire, type IssueEnLigne } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
+import { emailValide } from "@/domaine/connexion/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { lieuDans, texteDans } from "@/domaine/offres/regles";
 import { montantReservation, normaliserContact, PERSONNES_MAX, type OptionReservee } from "@/domaine/reservations/regles";
@@ -205,7 +206,7 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
   if (verdict === "faux" || verdict === "trop_vite") return { ok: false, refus: "robot" };
   if (verdict === "expire") return { ok: false, refus: "expire" };
   if (!d.nom.trim()) return { ok: false, refus: "nom" };
-  if (!emailPlausible(d.email)) return { ok: false, refus: "email" };
+  if (!emailValide(d.email)) return { ok: false, refus: "email" };
   if (!estDateLocale(d.date) || !estHeureLocale(d.heure) || !instantDepuis(d.date, d.heure)) return { ok: false, refus: "date" };
   if (!Number.isInteger(d.adultes) || !Number.isInteger(d.enfants) || d.adultes < 1 || d.enfants < 0 || d.adultes + d.enfants > PERSONNES_MAX) return { ok: false, refus: "personnes" };
 
@@ -218,7 +219,7 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
     async (tx) => {
       await tx.delete(tentativesEnLigne).where(lt(tentativesEnLigne.le, depuis));
       const compte = async (cle: string) => (await tx.select({ n: count() }).from(tentativesEnLigne).where(and(eq(tentativesEnLigne.cle, cle), gte(tentativesEnLigne.le, depuis))))[0].n;
-      const atteinte = limiteAtteinte(await compte(cleVisiteur), cave.moduleMaxParVisiteur) || limiteAtteinte(await compte(cleAdresse), cave.moduleMaxParAdresse);
+      const atteinte = (await compte(cleVisiteur)) >= cave.moduleMaxParVisiteur || (await compte(cleAdresse)) >= cave.moduleMaxParAdresse;
       if (!atteinte) await tx.insert(tentativesEnLigne).values([cleVisiteur, cleAdresse].map((cle) => ({ caveId: cave.id, cle, le: ctx.maintenant })));
       return atteinte;
     },
@@ -306,11 +307,6 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   // E5.7 — L'accord est séparé de la réservation, daté, et ne se retire pas en décochant une autre fois.
   if (d.accord) await tx.insert(accordsNouvelles).values({ caveId: cave.id, visiteurId: visiteurId!, reservationId: r.id, canal: "site", texte: TEXTES_MODULE[langue].accord, langue });
   return { ok: true, jeton: r.jeton, issue: issue.type };
-}
-
-/** Pour les tests et la fiche du visiteur : ses accords, du plus ancien au plus récent. */
-export function lireAccords(caveId: string, visiteurId: string, b?: Base) {
-  return avecCave(caveId, (tx) => tx.select().from(accordsNouvelles).where(eq(accordsNouvelles.visiteurId, visiteurId)).orderBy(accordsNouvelles.donneLe), b);
 }
 
 // La clé des empreintes et la lecture de l'adresse IP vivent dans le domaine (D-099 : la connexion s'en sert aussi).

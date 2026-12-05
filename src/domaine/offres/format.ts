@@ -16,6 +16,9 @@ export function formaterDate(date: Date): string {
   return date.toLocaleDateString(LOCALE_INTERFACE, { timeZone: FUSEAU });
 }
 
+/** « 5 déc., 14:30 », en heure suisse : l'instant d'un envoi, d'un paiement ou d'une ligne d'historique. */
+export const FORMAT_INSTANT = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: FUSEAU, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
 const CHF = new Intl.NumberFormat("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** 2500 → « 25 CHF » ; 2550 → « 25.50 CHF ». */

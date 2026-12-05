@@ -13,15 +13,12 @@ import { abandonnerEnAttente, payeDe, rembourserALAnnulation } from "./argent";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Cave } from "./offres";
 import { lieuDans } from "@/domaine/offres/regles";
-import { accepterDevis, modifierReservation, noter, prevenir, SaisieReservationRefusee } from "./reservations";
+import { accepterDevis, modifierReservation, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
 import { offreTextes, offres, reservations } from "./schema";
 import { creneauxDuJour } from "@/domaine/calendrier/regles";
 import { etatLien, type EtatLien } from "@/domaine/notifications/regles";
 import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/choix";
 import { MOTIF_VISITEUR, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
-
-/** Un jeton bien formé : rien d'autre n'est cherché en base. */
-const estJeton = (j: string) => /^[0-9a-f]{64}$/.test(j);
 
 export type ReservationVisiteur = {
   numero: number;
@@ -44,13 +41,6 @@ export type ReservationVisiteur = {
   /** Les autres heures libres le même jour, pour le même nombre de personnes (si l'état le permet). */
   autresHeures: { heure: string; restantes: number }[];
 };
-
-async function parJeton(tx: Transaction, jeton: string, verrou = false) {
-  if (!estJeton(jeton)) return null;
-  const q = tx.select().from(reservations).where(eq(reservations.jeton, jeton));
-  const [r] = verrou ? await q.for("update") : await q;
-  return r ?? null;
-}
 
 /** Les heures où le visiteur peut passer : créneau ouvert (délai minimum compris), assez de places. */
 async function heuresLibres(tx: Transaction, cave: Cave, r: typeof reservations.$inferSelect, maintenant: Date) {

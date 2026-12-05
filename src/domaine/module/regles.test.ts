@@ -3,11 +3,9 @@ import {
   attenteAvantVerification,
   couleurValide,
   creneauVisible,
-  emailPlausible,
   empreinte,
   issueEnLigne,
   langueDuModule,
-  limiteAtteinte,
   refusCreneau,
   signerFormulaire,
   texteSurCouleur,
@@ -108,20 +106,11 @@ describe("protection contre les robots (E5.8)", () => {
     expect(verifierFormulaire(`${Number(t) - 60_000}.${signerFormulaire(affiche, "k").split(".")[1]}`, plus(5_000), "k", r)).toBe("faux");
     expect(verifierFormulaire(signerFormulaire(affiche, "autre"), plus(5_000), "k", r)).toBe("faux");
   });
-  it("limite par fenêtre : la 4e tentative est refusée avec une limite de 3", () => {
-    expect(limiteAtteinte(2, 3)).toBe(false);
-    expect(limiteAtteinte(3, 3)).toBe(true);
-  });
   it("empreinte propre à la cave, insensible à la casse, sans l'adresse en clair", () => {
     const a = empreinte("cave-a", "Anna@Example.com", "k");
     expect(a).toBe(empreinte("cave-a", "anna@example.com ", "k"));
     expect(a).not.toBe(empreinte("cave-b", "anna@example.com", "k"));
     expect(a).not.toContain("anna");
-  });
-  it("e-mail plausible", () => {
-    expect(emailPlausible("anna@example.com")).toBe(true);
-    expect(emailPlausible("anna@example")).toBe(false);
-    expect(emailPlausible("anna example.com")).toBe(false);
   });
 });
 

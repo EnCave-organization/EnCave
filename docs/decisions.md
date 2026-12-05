@@ -670,3 +670,10 @@ maj: 2026-12-05
 **Alternatives écartées :** suivre la branche `main` du plugin (code tiers qui change sans relecture) ; copier ses skills dans `.claude/skills/` (perd les hooks et les mises à jour).
 **Décidé par :** Sam (installer), agent (forme et version)
 **Statut :** active
+
+## D-108 · 05.12.2026 · Audit du code et refactor sans changement visible
+**Décision :** audit complet du code avec la méthode `ponytail-audit` (rapport : `docs/audits/2026-12-05-audit-code.md`), puis un refactor qui ne change rien de visible : code mort retiré, doublons fusionnés, compteur des Demandes lu une fois par page. Les 16 corrections trouvées (argent, envois en double, pages qui plantent sur une adresse piégée) partent dans un thread à part, une PR par groupe.
+**Pourquoi :** Sam a demandé un refactor « dans une branche dédiée pour ne rien casser ». Mélanger corrections et simplification rendrait la relecture et un éventuel retour en arrière plus difficiles.
+**Alternatives écartées :** tout corriger dans la même PR ; découper dès maintenant `fiche.tsx` et `agenda/page.tsx` (gros risque pour un gain de lecture seulement, à faire quand on y retouche).
+**Décidé par :** Sam (audit et refactor), agent (périmètre et découpage)
+**Statut :** active

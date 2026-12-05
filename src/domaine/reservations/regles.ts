@@ -8,6 +8,7 @@ import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { formaterChf } from "@/domaine/offres/format";
 import { CANAUX, type EtatDevis, type StatutReservation } from "./choix";
+import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
 
@@ -208,8 +209,6 @@ export function filtrer(f: Filtre, r: { statut: StatutReservation; debut: Date }
   if (f === "annulees") return annulee;
   return true;
 }
-
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Une ligne de l'historique d'une réservation (journal). */
 export function libelleHistorique(action: string, d: Record<string, unknown>): string {

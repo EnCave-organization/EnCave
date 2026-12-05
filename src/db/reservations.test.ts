@@ -9,12 +9,12 @@ import { ajouterDateOffre, ajouterFermeture, ajouterHoraires, bloquerCreneau, ch
 import {
   accepterDevis,
   annulerReservation,
+  chargerListe,
   chiffrerDemande,
   confirmerDemande,
   creerReservation,
   deplacerReservation,
   doublonsPossibles,
-  listerReservations,
   listerVisiteurs,
   lireReservation,
   lireVisiteur,
@@ -291,18 +291,22 @@ describe("E2 + E3 — une date d'événement réservée", () => {
   });
 });
 
+// La liste de l'écran « Réservations » : seules les lignes comptent ici.
+const lister = async (caveId: string, f: Parameters<typeof chargerListe>[1], maintenant: Date, base: Base) =>
+  (await chargerListe(caveId, f, maintenant, "2026-12-01", base)).lignes;
+
 describe("E3.9 — liste et recherche", () => {
   it("par nom, e-mail, téléphone, numéro, remarque ; par offre et par date", async () => {
     const { numero } = await creerReservation(caveA, saisie({ date: "2026-12-22", nom: "Lukas Zürcher", contact: "lukas@exemple.ch", remarques: "Poussette" }), MAINTENANT, b);
-    const q = (texte: string) => listerReservations(caveA.id, { filtre: "toutes", q: texte }, MAINTENANT, b);
+    const q = (texte: string) => lister(caveA.id, { filtre: "toutes", q: texte }, MAINTENANT, b);
     for (const t of ["zürcher", "lukas@", "poussette", String(numero)]) expect((await q(t)).map((r) => r.numero)).toContain(numero);
     // Sans les accents, comme on tape au téléphone (campagne métier du 3.12.2026).
     for (const t of ["zurcher", "ZURCHER", "Zürcher"]) expect((await q(t)).map((r) => r.numero)).toContain(numero);
     expect((await listerVisiteurs(caveA.id, "zurcher", b)).map((v) => v.nom)).toContain("Lukas Zürcher");
     expect((await q("079 111 22 33")).length).toBeGreaterThan(0);
-    expect((await listerReservations(caveA.id, { filtre: "toutes", date: "2026-12-22" }, MAINTENANT, b)).every((r) => r.date === "2026-12-22")).toBe(true);
-    expect((await listerReservations(caveA.id, { filtre: "toutes", offreId: devis }, MAINTENANT, b)).every((r) => r.offreId === devis)).toBe(true);
-    expect((await listerReservations(caveA.id, { filtre: "annulees" }, MAINTENANT, b)).every((r) => r.statut.startsWith("annulee"))).toBe(true);
+    expect((await lister(caveA.id, { filtre: "toutes", date: "2026-12-22" }, MAINTENANT, b)).every((r) => r.date === "2026-12-22")).toBe(true);
+    expect((await lister(caveA.id, { filtre: "toutes", offreId: devis }, MAINTENANT, b)).every((r) => r.offreId === devis)).toBe(true);
+    expect((await lister(caveA.id, { filtre: "annulees" }, MAINTENANT, b)).every((r) => r.statut.startsWith("annulee"))).toBe(true);
   });
 
   it("fiche visiteur : historique ; coordonnées modifiables", async () => {
@@ -357,7 +361,7 @@ describe("Cloisonnement entre caves", () => {
   it("B ne voit ni ne touche les réservations de A", async () => {
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-23", nom: "Secret" }), MAINTENANT, b);
     expect(await lireReservation(caveB.id, id, b)).toBeNull();
-    expect(await listerReservations(caveB.id, { filtre: "toutes", q: "Secret" }, MAINTENANT, b)).toEqual([]);
+    expect(await lister(caveB.id, { filtre: "toutes", q: "Secret" }, MAINTENANT, b)).toEqual([]);
     expect(await listerVisiteurs(caveB.id, "", b)).toEqual([]);
     expect(await refus(annulerReservation(caveB.id, id, "Météo", "", b))).toBe(MESSAGES_RESERVATION.introuvable);
     expect(await refus(creerReservation(caveB, saisie({ offreId: degustation }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.offre);

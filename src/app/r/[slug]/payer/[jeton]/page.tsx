@@ -14,11 +14,10 @@ import { LIBELLES } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
 import { adresse, Coquille } from "../../commun";
 import { payer, payerAvecStripe } from "./actions";
+import { majuscule } from "@/domaine/calendrier/format";
 
 // La page porte le jeton de la réservation : ni indexée ni transmise par Referer.
 export const metadata: Metadata = { title: "EnCave", robots: { index: false, follow: false }, referrer: "no-referrer" };
-
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * E8.2 — Payer par TWINT ou par carte. En mode essai (D-079), c'est une simulation, et la page le dit :

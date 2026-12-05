@@ -6,10 +6,9 @@ import { apercuMessage } from "@/db/notifications";
 import { configEnvoi, libelleEnvoi } from "@/domaine/notifications/regles";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { caveOu404 } from "../../../../donnees";
+import { FORMAT_INSTANT } from "@/domaine/offres/format";
 
 export const metadata = { title: "Message au visiteur · EnCave" };
-
-const fmtHeure = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** Les liens du message s'ouvrent hors du cadre : le premier `<base target>` du document compte. */
 function dansUnOnglet(html: string) {
@@ -33,7 +32,7 @@ export default async function PageMessage({ params }: PageProps<"/cave/[slug]/re
         <div>
           <h1 className="title-page">{m.sujet}</h1>
           <p className="sum">
-            {libelleEnvoi(m, configEnvoi(process.env), m.destinataire, (d) => fmtHeure.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
+            {libelleEnvoi(m, configEnvoi(process.env), m.destinataire, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
             {m.destinataire ? ` · à ${m.destinataire}` : ""}
           </p>
         </div>

@@ -9,7 +9,7 @@ import { Toast } from "@/composants/toast";
 import { lireReservation } from "@/db/reservations";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
-import { formaterChf, libelleDuree } from "@/domaine/offres/format";
+import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, etatDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
 import { configEnvoi, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
@@ -37,8 +37,6 @@ const MESSAGES: Record<string, string> = {
   note: "Note enregistrée dans la fiche.",
   remboursee: "Remboursement fait. Le message au visiteur est prêt.",
 };
-
-const fmtHeure = new Intl.DateTimeFormat("fr-CH", { timeZone: "Europe/Zurich", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** E3.3 à E3.5, E3.8 — La fiche d'une réservation (maquette : reservations/:id). */
 export default async function PageReservation({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]">) {
@@ -268,7 +266,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                   <div>
                     <b>{h.libelle}</b>
                     <span>
-                      {fmtHeure.format(h.le)} · {h.par === "visiteur" ? "Le visiteur" : h.par === "assistant" ? "L'assistant" : (h.qui ?? "La cave")}
+                      {FORMAT_INSTANT.format(h.le)} · {h.par === "visiteur" ? "Le visiteur" : h.par === "assistant" ? "L'assistant" : (h.qui ?? "La cave")}
                     </span>
                   </div>
                 </li>
@@ -288,7 +286,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                       {m.sens === "encaissement" ? "Payé" : "Remboursé"} {m.moyen ? `par ${LIBELLES_MOYEN[m.moyen]}` : ""}
                     </b>
                     <span>
-                      {m.regleLe ? fmtHeure.format(m.regleLe) : ""}
+                      {m.regleLe ? FORMAT_INSTANT.format(m.regleLe) : ""}
                       {m.motif ? ` · ${m.motif}` : ""}
                     </span>
                   </span>
@@ -364,7 +362,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                     <span className="t">
                       <b>{LIBELLES_MESSAGE[m.type]}</b>
                       <span>
-                        {libelleEnvoi(m, configEnvoi(process.env), v.email, (d) => fmtHeure.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
+                        {libelleEnvoi(m, configEnvoi(process.env), v.email, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
                       </span>
                     </span>
                     <Lien className="lnk" href={`/cave/${slug}/reservations/${r.id}/messages/${m.id}`}>
@@ -390,7 +388,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                 <div key={a.id} className="line">
                   <span className="t">
                     <b>{a.sujet ?? (r.canal === "site" ? "Nouvelle réservation du site" : "Alerte")}</b>
-                    <span>{libelleEnvoi({ etat: a.etat, erreur: null, envoyeLe: a.envoyeLe }, configEnvoi(process.env), cave.email, (d) => fmtHeure.format(d))}</span>
+                    <span>{libelleEnvoi({ etat: a.etat, erreur: null, envoyeLe: a.envoyeLe }, configEnvoi(process.env), cave.email, (d) => FORMAT_INSTANT.format(d))}</span>
                   </span>
                 </div>
               ))}
