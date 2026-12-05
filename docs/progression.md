@@ -110,7 +110,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - À vérifier avec une vraie cave : libellés des menus Google et Outlook, délai de publication (H-24).
 
 ### 05.12.2026 — Stratégie réseaux sociaux
-- Suite : Instagram `@encaveapp` relié à Treg (compte Entreprise, 22 abonnés). Sam ne veut pas encore montrer l'app (D-105) : vitrine du Valais (vin, fête, terroir, ski), 3 reels, 1 photo, 1 carrousel et environ 5 stories par semaine, calendrier dans `docs/reseaux/hiver-2026-27.md`. Lot de démo (bio, 3 carrousels) en réserve. Attend les photos et vidéos de Sam.
+- Suite : Instagram `@encaveapp` relié à Treg (compte Entreprise, 22 abonnés). Sam ne veut pas encore montrer l'app (D-105) : vitrine du Valais (vin, fête, terroir, ski), 3 reels, 1 photo, 1 carrousel et environ 5 stories par semaine, calendrier dans `docs/reseaux/hiver-2026-27.md`. Lot de démo (bio, 3 carrousels) en réserve. Semaine 1 montée avec les photos de Sam (2 reels avec et sans musique, 1 photo, 1 carrousel, `docs/reseaux/2026-s50.md`), puis **tout mis en pause par Sam** le 5.12.2026 : rien publié.
 - Demande de Sam : creuser les réseaux sociaux dans un fil dédié. Proposition écrite dans `docs/reseaux-sociaux.md` (D-098, H-23) : réseaux tournés vers les caves, Instagram et Facebook pour la marque, LinkedIn de Sam pour la vision IA, l'agent rédige et Sam publie, 0 CHF. Ouverture proposée quand la cave pilote est choisie. Sam a choisi : lui sur LinkedIn, la marque sur Instagram. Puis il veut tout automatiser (Instagram, TikTok, montage) : 7 skills installés (D-101), publication par Treg sur ses comptes reliés, photos depuis un album « EnCave » de son Google Photos.
 
 ### 04.12.2026 — Prix et formules
