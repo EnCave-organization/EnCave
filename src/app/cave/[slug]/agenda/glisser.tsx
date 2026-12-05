@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { Loader } from "@/composants/loader";
 import { libellePlage } from "@/domaine/calendrier/format";
+import { refusDeplacement } from "@/domaine/reservations/regles";
 import { deplacerDate, nouvelleFermeture } from "../calendrier-actions";
 import { deplacer } from "../reservations/actions";
 import { AttenteEnvoi } from "@/composants/attente";
@@ -350,7 +351,7 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
  */
 export function GlisserReservations({ slug, retour, aujourdhui, children }: { slug: string; retour: string; aujourdhui: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [choix, setChoix] = useState<{ id: string; nom: string; date: string; heure: string } | null>(null);
+  const [choix, setChoix] = useState<{ id: string; nom: string; date: string; heure: string; refus: string | null } | null>(null);
   const resa = useRef<HTMLElement | null>(null);
   const cible = useRef<{ date: string; heure: string; el: HTMLElement } | null>(null);
   const CIBLES = "[data-c-heure], .ag-cell[data-date], [data-jour]";
@@ -363,11 +364,13 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
     },
     survoler: (sous) => {
       const r = resa.current;
-      const el = sous as HTMLElement | null;
+      let el = sous as HTMLElement | null;
       cible.current = null;
+      // Sur la tuile d'une AUTRE offre, dans la semaine : on vise le jour, à la même heure (5.7 : avant, ce lâcher ne faisait rien).
+      if (r && el?.dataset.cHeure && el.dataset.cOffre !== r.dataset.rOffre) el = el.closest<HTMLElement>("[data-jour]");
       if (r && el?.dataset.cHeure) {
         // Un autre créneau de la même offre.
-        if (el.dataset.cOffre === r.dataset.rOffre && el.dataset.cDate! >= aujourdhui) cible.current = { date: el.dataset.cDate!, heure: el.dataset.cHeure, el };
+        if (el.dataset.cDate! >= aujourdhui) cible.current = { date: el.dataset.cDate!, heure: el.dataset.cHeure, el };
       } else {
         // Un autre jour du mois ou de la semaine, à la même heure.
         const jour = el?.dataset.date ?? el?.dataset.jour;
@@ -383,7 +386,9 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
       resa.current = null;
       cible.current = null;
       if (!r || !c || (c.date === r.dataset.rDate && c.heure === r.dataset.rHeure)) return;
-      setChoix({ id: r.dataset.reservation!, nom: r.dataset.rNom ?? "", date: c.date, heure: c.heure });
+      // 5.7 : le créneau visé dit tout de suite s'il peut prendre ces personnes (places, blocage, fermeture), avant la confirmation.
+      const refus = refusDeplacement(verifierCible(c.el, r.dataset.rOffre ?? "", c.heure), Number(r.dataset.rPers ?? "0"));
+      setChoix({ id: r.dataset.reservation!, nom: r.dataset.rNom ?? "", date: c.date, heure: c.heure, refus });
     },
     annuler: () => {
       resa.current?.removeAttribute("data-glisse");
@@ -401,16 +406,22 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
             <input type="hidden" name="date" value={choix.date} />
             <input type="hidden" name="heure" value={choix.heure} />
             <div>
-              <h2 className="ec-card-title">Déplacer la réservation ?</h2>
+              <h2 className="ec-card-title">{choix.refus ? "Impossible de la déplacer là" : "Déplacer la réservation ?"}</h2>
               <p className="muted">
-                {choix.nom} : {libellePlage(choix.date, choix.date).toLowerCase()}, {choix.heure}. Le visiteur reçoit un message avec la nouvelle heure.
+                {choix.nom} : {libellePlage(choix.date, choix.date).toLowerCase()}, {choix.heure}.{" "}
+                {choix.refus ? "" : "Le visiteur reçoit un message avec la nouvelle heure."}
               </p>
+              {choix.refus && (
+                <p className="banner banner--attention" role="alert">
+                  <span className="t">{choix.refus}</span>
+                </p>
+              )}
             </div>
             <div className="sh-foot">
               <button type="button" className="ec-btn" onClick={() => setChoix(null)}>
                 Annuler
               </button>
-              <button type="submit" className="ec-btn ec-btn--primary">
+              <button type="submit" className="ec-btn ec-btn--primary" disabled={choix.refus !== null}>
                 Déplacer et prévenir
               </button>
               <AttenteEnvoi />
@@ -420,4 +431,14 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
       )}
     </div>
   );
+}
+
+/**
+ * Le créneau visé par le glisser, tel que l'agenda le montre : une tuile (ou une carte) du même jour, ou, pour un jour de la semaine,
+ * la tuile de la même offre à la même heure. `null` : la vue ne le montre pas (mois), le serveur décide.
+ */
+function verifierCible(el: HTMLElement, offreId: string, heure: string): { existe: boolean; restantes: number; etat: string } | null {
+  const tuile = el.dataset.cHeure ? el : (Array.from(el.querySelectorAll<HTMLElement>("[data-c-heure]")).find((t) => t.dataset.cOffre === offreId && t.dataset.cHeure === heure) ?? null);
+  if (tuile) return { existe: true, restantes: Number(tuile.dataset.cRestantes ?? "0"), etat: tuile.dataset.cEtat ?? "ouvert" };
+  return el.dataset.jour ? { existe: false, restantes: 0, etat: "" } : null;
 }

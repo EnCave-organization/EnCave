@@ -13,6 +13,7 @@ import {
   confirmerDemande,
   creerReservation,
   deplacerReservation,
+  doublonsPossibles,
   listerReservations,
   listerVisiteurs,
   lireReservation,
@@ -242,6 +243,22 @@ describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
     expect(await refus(deplacerReservation(caveA, id, "2026-12-18", "12:00", MAINTENANT, b))).toBe(MESSAGES_RESERVATION.heure);
   });
 
+  it("déplacer vers un autre jour une réservation d'un créneau presque plein : elle ne compte pas contre elle-même (retour 5.7)", async () => {
+    // Samedi 9.1.2027, 15:00 : 11 places sur 12 prises, dont Hans (3). Il va au mercredi, où il y a toute la place.
+    const samedi = "2027-01-09";
+    const { id } = await creerReservation(caveA, saisie({ date: samedi, heure: "15:00", adultes: 3, nom: "Hans Zimmermann", contact: "hans57@exemple.ch" }), MAINTENANT, b);
+    for (const [nom, n] of [["Lucie", 2], ["Camille", 2], ["Petra", 4]] as const) await creerReservation(caveA, saisie({ date: samedi, heure: "15:00", adultes: n, nom }), MAINTENANT, b);
+    expect((await creneau(caveA, degustation, samedi, "15:00")).restantes).toBe(1);
+    await deplacerReservation(caveA, id, "2027-01-06", "15:00", MAINTENANT, b);
+    expect([(await lireReservation(caveA.id, id, b))!.date, (await creneau(caveA, degustation, samedi, "15:00")).prises]).toEqual(["2027-01-06", 8]);
+    // Le même jour, une autre heure : la réservation ne compte pas non plus contre elle-même.
+    await deplacerReservation(caveA, id, "2027-01-09", "10:00", MAINTENANT, b);
+    expect((await creneau(caveA, degustation, samedi, "10:00")).prises).toBe(3);
+    // Et le refus dit le vrai nombre de places quand il manque de la place.
+    await creerReservation(caveA, saisie({ date: samedi, heure: "15:00", adultes: 3, nom: "Remplissage" }), MAINTENANT, b);
+    expect(await refus(deplacerReservation(caveA, id, samedi, "15:00", MAINTENANT, b))).toBe("Il reste 1 place sur ce créneau, pas 3.");
+  });
+
   it("venue le jour même ; pas avant", async () => {
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-01", heure: "15:00" }), MAINTENANT, b);
     await marquerPresence(caveA.id, id, "venue", "2026-12-01", b);
@@ -294,6 +311,25 @@ describe("E3.9 — liste et recherche", () => {
     const fiche = (await lireVisiteur(caveA.id, v.id, b))!;
     expect(fiche).toMatchObject({ telephone: "+41795556677", langue: "en" });
     expect(fiche.reservations).toHaveLength(1);
+  });
+});
+
+describe("5.9 — prévenir d'un doublon avant de créer la réservation", () => {
+  it("rend les réservations que ce visiteur a déjà ce jour-là (même contact), sauf les annulées", async () => {
+    const jour = "2027-02-10";
+    const { id: premiere } = await creerReservation(caveA, saisie({ date: jour, heure: "15:00", adultes: 2, nom: "Lucie Martin", contact: "lucie.doublon@exemple.ch" }), MAINTENANT, b);
+    const autre = await creerReservation(caveA, saisie({ date: jour, heure: "10:00", adultes: 3, nom: "Lucie Martin", contact: "lucie.doublon@exemple.ch" }), MAINTENANT, b);
+    await annulerReservation(caveA.id, autre.id, "Météo", "", b);
+    const d = (await doublonsPossibles(caveA.id, " Lucie.Doublon@exemple.ch ", jour, b))!;
+    expect(d.nom).toBe("Lucie Martin");
+    expect(d.reservations).toEqual([expect.objectContaining({ id: premiere, heure: "15:00", personnes: 2, offreId: degustation, titreOffre: "Dégustation" })]);
+    // Un autre jour, ou un contact inconnu : rien à signaler.
+    expect((await doublonsPossibles(caveA.id, "lucie.doublon@exemple.ch", "2027-02-11", b))!.reservations).toEqual([]);
+    expect(await doublonsPossibles(caveA.id, "personne@exemple.ch", jour, b)).toBeNull();
+    // Jamais par le nom seul.
+    expect(await doublonsPossibles(caveA.id, "Lucie Martin", jour, b)).toBeNull();
+    // Une autre cave ne voit rien.
+    expect(await doublonsPossibles(caveB.id, "lucie.doublon@exemple.ch", jour, b)).toBeNull();
   });
 });
 

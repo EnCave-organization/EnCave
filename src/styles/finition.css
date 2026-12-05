@@ -254,8 +254,7 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 @keyframes fin-monte{from{opacity:0;transform:translateY(16px) scale(.98)}}
 
 /* ---------- 10. Pastilles, étiquettes, jauges ---------- */
-.ec-pill{border:0;min-height:24px;padding:0 var(--space-2) 0 7px}
-.ec-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.ec-pill{border:0;min-height:24px;padding:0 var(--space-2)}
 .ec-pill--attention{box-shadow:inset 0 0 0 var(--hair) var(--attention-line)}
 .ec-pill--draft{background:none;box-shadow:inset 0 0 0 var(--hair) var(--line-control)}
 .ec-tag{border-radius:var(--radius-pill);padding:0 7px;letter-spacing:.04em}
@@ -405,3 +404,12 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
   .offre-etapes .savebar{bottom:calc(var(--nav-gap) + env(safe-area-inset-bottom,0px))}
 }
 .g-act .lnk{display:inline-flex;align-items:center;min-height:var(--touch-min)}
+
+/* 4.4 — « Synchroniser maintenant » : l'icône tourne pendant la lecture, le texte d'aide reste discret. */
+.tourne { display: inline-flex; animation: ec-tourne 1s linear infinite; }
+@keyframes ec-tourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tourne { animation: none; } }
+.agenda-synchro { display: grid; gap: var(--space-2); justify-items: start; margin-bottom: var(--space-4); }
+.agenda-synchro .muted { margin: 0; }
+.ag-lecture.sync { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ag-lecture.sync form { margin-left: auto; }

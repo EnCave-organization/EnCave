@@ -16,11 +16,12 @@ import {
   confirmerDemande,
   creerReservation,
   deplacerReservation,
+  doublonsPossibles,
+  type DoublonPossible,
   marquerPresence,
   modifierReservation,
   modifierVisiteur,
   SaisieReservationRefusee,
-  visiteurParContact,
 } from "@/db/reservations";
 import { rembourserManuellement } from "@/db/paiements";
 import { MESSAGES_PAIEMENT } from "@/domaine/paiement/regles";
@@ -98,12 +99,15 @@ async function essayer(ecrire: () => Promise<void>): Promise<EtatFormulaire | un
 /** Un e-mail ou un téléphone ne dépasse jamais cette longueur ; au-delà, on ne cherche pas. */
 const LONGUEUR_CONTACT_MAX = 200;
 
-/** E3.1 — Pendant la saisie : le visiteur est-il déjà connu de la cave (pour reprendre sa langue) ? Lecture seule. */
-export async function chercherVisiteur(slug: string, contact: string): Promise<{ nom: string; langue: Langue } | null> {
+/**
+ * E3.1 — Pendant la saisie : le visiteur est-il déjà connu de la cave (pour reprendre sa langue) ?
+ * 5.9 — A-t-il déjà une réservation ce jour-là (doublon possible) ? Lecture seule.
+ */
+export async function chercherVisiteur(slug: string, contact: string, date: string): Promise<{ nom: string; langue: Langue; doublons: DoublonPossible["reservations"] } | null> {
   const c = await exigerAccesAction(slug, "gerer_reservations").catch(() => null);
   if (!c) return null;
-  const v = await visiteurParContact(c.id, contact.slice(0, LONGUEUR_CONTACT_MAX));
-  return v && { nom: v.nom, langue: v.langue };
+  const v = await doublonsPossibles(c.id, contact.slice(0, LONGUEUR_CONTACT_MAX), date.slice(0, 10));
+  return v && { nom: v.nom, langue: v.langue, doublons: v.reservations };
 }
 
 const fiche = (slug: string, id: string) => `/cave/${slug}/reservations/${id}`;

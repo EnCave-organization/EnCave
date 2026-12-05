@@ -10,7 +10,7 @@ import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, chargerCalendrier, changerModeDisponibilite } from "./calendrier";
 import { creerReservation, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
 import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
-import { actualiserAgendas, jetonFlux, listerAgendas, regenererJetonFlux, relierAgenda, retirerAgenda } from "./agendas";
+import { actualiserAgendas, synchroniserAgendas, jetonFlux, listerAgendas, regenererJetonFlux, relierAgenda, retirerAgenda } from "./agendas";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { signerFormulaire } from "@/domaine/module/regles";
 import { AGENDAS_MAX } from "@/domaine/agendas/choix";
@@ -315,6 +315,53 @@ describe("E2.6 relire : fraîcheur, remplacement, échec, verrou", () => {
     await expect(actualiserAgendas(caveB, apres(6), 100, b)).resolves.toBeUndefined();
     const morte = { ...caveB, id: "pas-un-uuid" };
     await expect(actualiserAgendas(morte, apres(6), 100, b)).resolves.toBeUndefined();
+  });
+});
+
+describe("4.4 Synchroniser maintenant", () => {
+  it("relit tout de suite, sans attendre les 5 minutes, et rend ce qui a été lu", async () => {
+    const cave = await nouvelleCave("agendas-sync");
+    const s = source("/sync.ics", ics());
+    await relier(cave, "/sync.ics");
+    s.corps = ics(MARDI_10H, vevent("rdv-2", "20261209T090000Z", "20261209T100000Z"));
+    // 10 secondes plus tard : actualiserAgendas ne relirait pas, la synchronisation si.
+    await actualiserAgendas(cave, apres(0.2), 2000, b);
+    expect(await evenements(cave)).toHaveLength(0);
+    const r = await synchroniserAgendas(cave, apres(0.2), 2000, b);
+    expect(r).toEqual({ agendas: 1, lus: 1, enErreur: 0, dejaEnCours: 0, evenements: 2 });
+    expect(await evenements(cave)).toHaveLength(2);
+  });
+  it("dit combien d'agendas n'ont pas pu être lus et garde les derniers rendez-vous connus", async () => {
+    const cave = await nouvelleCave("agendas-sync-echec");
+    const s = source("/sync-echec.ics", ics(MARDI_10H));
+    await relier(cave, "/sync-echec.ics");
+    s.statut = 500;
+    const r = await synchroniserAgendas(cave, apres(0.2), 2000, b);
+    expect(r).toMatchObject({ agendas: 1, lus: 0, enErreur: 1 });
+    expect(await evenements(cave)).toHaveLength(1);
+  });
+  it("ne double pas une lecture déjà en cours", async () => {
+    const cave = await nouvelleCave("agendas-sync-verrou");
+    const s = source("/sync-verrou.ics", ics(MARDI_10H));
+    await relier(cave, "/sync-verrou.ics");
+    s.attenteMs = 300;
+    const [x, y] = await Promise.all([synchroniserAgendas(cave, apres(1), 2000, b), synchroniserAgendas(cave, apres(1), 2000, b)]);
+    expect(s.coups).toBe(2); // essai + une seule relecture
+    expect(x.dejaEnCours + y.dejaEnCours).toBe(1);
+  });
+  it("sans agenda relié, il n'y a rien à lire", async () => {
+    expect(await synchroniserAgendas(await nouvelleCave("agendas-sync-vide"), apres(1), 2000, b)).toEqual({ agendas: 0, lus: 0, enErreur: 0, dejaEnCours: 0, evenements: 0 });
+  });
+  it("un rendez-vous de 10:15 à 11:30 bloque la dégustation de 10:00 dès la synchronisation", async () => {
+    const cave = await nouvelleCave("agendas-sync-bloque");
+    const o = await offre(cave);
+    await ajouterHoraires(cave.id, o, [2], "10:00", b);
+    const s = source("/sync-bloque.ics", ics());
+    await relier(cave, "/sync-bloque.ics");
+    s.corps = ics(vevent("rdv-3", "20261208T091500Z", "20261208T103000Z", "SUMMARY:Dentiste"));
+    await synchroniserAgendas(cave, apres(0.2), 2000, b);
+    const { dispo } = await chargerCalendrier(cave.id, b, { avecAgendas: true });
+    expect(dispo.externes.map((e) => e.uid)).toEqual(["rdv-3"]);
   });
 });
 

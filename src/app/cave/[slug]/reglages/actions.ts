@@ -7,7 +7,10 @@ import { exigerAccesAction } from "@/app/acces";
 import { redirect } from "next/navigation";
 import { MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { revalidatePath } from "next/cache";
-import { regenererJetonFlux, relierAgenda, retirerAgenda } from "@/db/agendas";
+import { regenererJetonFlux, relierAgenda, retirerAgenda, synchroniserAgendas } from "@/db/agendas";
+import { DELAI_SYNCHRO_MS } from "@/domaine/agendas/choix";
+import { cleBilan } from "@/domaine/agendas/regles";
+import { retourValide } from "../retour";
 import { enregistrerModele, enregistrerReglagesMessages, ReglageRefuse, retablirModele } from "@/db/notifications";
 import { TYPES_ALERTE, type TypeAlerte } from "@/domaine/notifications/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
@@ -90,4 +93,16 @@ export async function regenererFluxAction(slug: string) {
   const c = await exigerAccesAction(slug, "agendas");
   await regenererJetonFlux(c.id);
   terminerAgendas(slug, { cle: "flux" });
+}
+
+/**
+ * 4.4 — « Synchroniser maintenant » : relit tous les agendas reliés tout de suite et revient là d'où l'on vient
+ * (Réglages ou Agenda, champ `retour`) avec un message qui dit ce qui a été lu. Propriétaire et bureau.
+ */
+export async function synchroniserAgendasAction(slug: string, fd: FormData) {
+  const c = await exigerAccesAction(slug, "agendas");
+  const bilan = await synchroniserAgendas(c, new Date(), DELAI_SYNCHRO_MS);
+  revalidatePath(`/cave/${slug}`, "layout");
+  const retour = retourValide(slug, fd.get("retour")) ?? pageAgendas(slug);
+  redirect(`${retour}${retour.includes("?") ? "&" : "?"}fait=${cleBilan(bilan)}`);
 }
