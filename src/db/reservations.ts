@@ -131,6 +131,8 @@ export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.
     // Sur demande : le créneau est celui que la cave et le visiteur choisissent.
     calcul = { ...calcul, modeDisponibilite: "dates" };
     dispo.dates.push({ id: "", offreId: o.id, date, heure });
+    // E2.6 — Une offre sur demande n'est jamais bloquée par un rendez-vous d'un agenda relié.
+    dispo.externes = [];
   }
   return creneauxDuJour(calcul, date, autres, dispo, contexteDe(cave, maintenant)).find((x) => x.heure === heure && !x.horsGrille);
 }

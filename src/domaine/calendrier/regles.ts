@@ -4,9 +4,11 @@
  * et des blocages (plan : docs/produit/plans/e2-calendrier.md).
  */
 import { etatOffre, type EtatOffre, type Offre } from "@/domaine/offres/regles";
+import type { EvenementExterne } from "@/domaine/agendas/choix";
 import type { ModeDisponibilite } from "./choix";
 import {
   ajouterJours,
+  dateLocale,
   estDateLocale,
   estHeureLocale,
   instantDepuis,
@@ -48,6 +50,8 @@ export type Disponibilites = {
   /** Paires d'offres qui ne peuvent pas avoir lieu en même temps (règle E2, rang 1). */
   incompatibles: [string, string][];
   reservations: ReservationPlaces[];
+  /** E2.6 — Les rendez-vous lus dans les agendas reliés (Outlook, Google) de la cave. */
+  externes: EvenementExterne[];
 };
 
 export const DISPONIBILITES_VIDES: Disponibilites = {
@@ -57,6 +61,7 @@ export const DISPONIBILITES_VIDES: Disponibilites = {
   blocages: [],
   incompatibles: [],
   reservations: [],
+  externes: [],
 };
 
 export type Contexte = {
@@ -69,12 +74,13 @@ export type Contexte = {
  * - `ferme` : une fermeture de la cave couvre ce jour (elle l'emporte sur tout) ;
  * - `bloque` : bloqué à la main (E2.7) ;
  * - `passe` : déjà commencé ;
+ * - `externe` : un rendez-vous d'un agenda relié (Outlook, Google) occupe la cave à cette heure (E2.6) ;
  * - `complet` : plus aucune place ;
  * - `occupe` : une offre incompatible est réservée à une heure qui chevauche ;
  * - `trop_proche` : plus proche que le délai minimum de l'offre (E1.9) ;
  * - `ouvert` : réservable.
  */
-export type EtatCreneau = "ouvert" | "complet" | "bloque" | "ferme" | "occupe" | "trop_proche" | "passe";
+export type EtatCreneau = "ouvert" | "complet" | "bloque" | "ferme" | "occupe" | "trop_proche" | "passe" | "externe";
 
 export type Creneau = {
   offreId: string;
@@ -164,6 +170,44 @@ function heuresReservees(offreId: string, date: DateLocale, r: ReservationPlaces
     .map((x) => x.heure);
 }
 
+/**
+ * E2.6 — Les rendez-vous externes, rangés par jour suisse (tous les jours qu'ils touchent), une seule fois par liste :
+ * un créneau ne regarde que les rendez-vous de son jour et du lendemain.
+ */
+const JOURS_INDEXES_MAX = 800;
+const indexExternes = new WeakMap<EvenementExterne[], Map<DateLocale, EvenementExterne[]>>();
+
+function externesParJour(liste: EvenementExterne[]): Map<DateLocale, EvenementExterne[]> {
+  let m = indexExternes.get(liste);
+  if (!m) {
+    m = new Map();
+    for (const e of liste) {
+      const premier = dateLocale(e.debut);
+      const dernier = e.fin > e.debut ? dateLocale(new Date(e.fin.getTime() - 1)) : premier;
+      let n = 0;
+      for (let j = premier; j <= dernier && n < JOURS_INDEXES_MAX; j = ajouterJours(j, 1), n++) {
+        const l = m.get(j);
+        if (l) l.push(e);
+        else m.set(j, [e]);
+      }
+    }
+    indexExternes.set(liste, m);
+  }
+  return m;
+}
+
+/** E2.6 — Les rendez-vous externes du jour (même regroupés que `externesParJour`), pour l'agenda. */
+export function externesDuJour(liste: EvenementExterne[], date: DateLocale): EvenementExterne[] {
+  return liste.length ? (externesParJour(liste).get(date) ?? []) : [];
+}
+
+function estExterne(date: DateLocale, debut: Date, dureeMinutes: number, d: Disponibilites): boolean {
+  if (!d.externes.length) return false;
+  const index = externesParJour(d.externes);
+  const candidats = [...(index.get(date) ?? []), ...(index.get(ajouterJours(date, 1)) ?? [])];
+  return candidats.some((e) => chevauche(debut, dureeMinutes, e.debut, (e.fin.getTime() - e.debut.getTime()) / MINUTE_MS));
+}
+
 /** Les offres incompatibles avec celle-ci (la paire vaut dans les deux sens). */
 export function incompatiblesDe(offreId: string, paires: [string, string][]): string[] {
   return paires.flatMap(([a, b]) => (a === offreId ? [b] : b === offreId ? [a] : []));
@@ -205,6 +249,8 @@ export function creneauxDuJour(
     if (fermeture) [etat, motif] = ["ferme", fermeture.motif];
     else if (blocage) [etat, motif] = ["bloque", blocage.motif];
     else if (debut <= ctx.maintenant) etat = "passe";
+    // E2.6 — Une offre sur demande n'est jamais bloquée : la cave valide la date elle-même.
+    else if (offre.modeDisponibilite !== "sur_demande" && estExterne(date, debut, duree(offre, ctx), d)) etat = "externe";
     else if (prises >= capacite) etat = "complet";
     else if (estOccupee(offre, date, debut, offres, d, ctx)) etat = "occupe";
     else if (debut.getTime() - ctx.maintenant.getTime() < offre.delaiMinHeures * HEURE_MS) etat = "trop_proche";
@@ -229,9 +275,9 @@ export function creneauxSurPlage(
   return out.sort((a, b) => a.debut.getTime() - b.debut.getTime());
 }
 
-/** Un créneau « à venir » existe pour le visiteur : ni passé, ni fermé, ni bloqué, et dans la grille de l'offre. */
+/** Un créneau « à venir » existe pour le visiteur : ni passé, ni fermé, ni bloqué, ni occupé ailleurs, et dans la grille de l'offre. */
 export function estAVenir(c: Creneau): boolean {
-  return c.etat !== "passe" && c.etat !== "ferme" && c.etat !== "bloque" && !c.horsGrille;
+  return c.etat !== "passe" && c.etat !== "ferme" && c.etat !== "bloque" && c.etat !== "externe" && !c.horsGrille;
 }
 
 /** Les créneaux à venir d'une offre, d'aujourd'hui jusqu'à l'horizon de la cave (en jours, bornes incluses). */

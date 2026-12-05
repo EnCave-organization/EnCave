@@ -45,6 +45,8 @@ export const ACCES = {
   paiements: ["proprietaire", "bureau"],
   /** E8.6 — Relier le compte Stripe de la cave : là où arrive l'argent, le propriétaire seul. */
   reglages_paiement: ["proprietaire"],
+  /** E2.6 — Relier, retirer un agenda Outlook ou Google, voir l'adresse du flux : le propriétaire et le bureau. */
+  agendas: ["proprietaire", "bureau"],
 } as const satisfies Record<string, readonly Role[]>;
 export type Partie = keyof typeof ACCES;
 

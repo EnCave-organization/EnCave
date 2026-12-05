@@ -11,6 +11,8 @@ import { createHash } from "node:crypto";
 import { and, count, eq, gte, lt } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
+import { actualiserAgendas } from "./agendas";
+import { DELAI_CREATION_MS, DELAI_PAGE_MS } from "@/domaine/agendas/choix";
 import { alerterCave } from "./notifications";
 import { lierDemandeEnLigne } from "./demandes";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
@@ -109,7 +111,7 @@ export type JourModule = { date: string; creneaux: { heure: string; restantes: n
  * Tout ce que le module affiche, en une transaction (règle de performance D-057) :
  * les offres visibles dans la langue et, pour l'offre choisie, les créneaux du mois demandé.
  */
-export function lireModule(
+export async function lireModule(
   cave: Cave,
   langue: Langue,
   maintenant: Date,
@@ -118,6 +120,8 @@ export function lireModule(
 ): Promise<{ offres: OffreModule[]; offre: OffreModule | null; mois: string | null; jours: JourModule[]; premierMois: string; aujourdhui: string; dernierJour: string }> {
   const aujourdhui = dateLocale(maintenant);
   const dernierJour = ajouterJours(aujourdhui, cave.horizonJours);
+  // E2.6 — Les agendas reliés périmés sont relus avant, hors transaction (2,5 s au plus ; sinon, les derniers rendez-vous connus).
+  await actualiserAgendas(cave, maintenant, DELAI_PAGE_MS, b);
   return avecCave(
     cave.id,
     async (tx) => {
@@ -223,6 +227,8 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
   );
   if (limite) return { ok: false, refus: "limite" };
 
+  // E2.6 — Un rendez-vous noté dans l'agenda de la cave doit compter : relecture avant la transaction (4 s au plus).
+  await actualiserAgendas(cave, ctx.maintenant, DELAI_CREATION_MS, b);
   try {
     return await avecCave(cave.id, (tx) => ecrire(tx, cave, d, ctx.maintenant), b);
   } catch (e) {

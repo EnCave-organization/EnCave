@@ -7,6 +7,8 @@ import { and, asc, desc, eq, inArray, lt, notInArray, or, sql } from "drizzle-or
 import { z } from "zod";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
+import { actualiserAgendas } from "./agendas";
+import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
 import { adresseApp } from "./notifications";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { creerReservation } from "./reservations";
@@ -68,6 +70,8 @@ export function jourPourIA(d: DateLocale): string {
 
 /** Tout ce qu'il faut pour lire et décider, en une transaction (offres, calendrier, places). */
 async function chargerContexte(cave: Cave, maintenant: Date, b?: Base) {
+  // E2.6 — L'assistant vérifie des créneaux : les agendas reliés périmés sont relus d'abord, hors transaction.
+  await actualiserAgendas(cave, maintenant, DELAI_CREATION_MS, b);
   return avecCave(
     cave.id,
     async (tx) => {
