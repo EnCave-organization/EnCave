@@ -8,6 +8,7 @@ import {
   listeVisible,
   numeroDuPas,
   offreTraduite,
+  pasApresOffre,
   pasPrecedent,
   pasSuivant,
   resumeCreneaux,
@@ -29,6 +30,14 @@ describe("les quatre pas", () => {
     expect(pasSuivant("lien")).toBeNull();
     expect(pasPrecedent("cave")).toBeNull();
     expect(pasPrecedent("horaires")).toBe("offre");
+  });
+});
+
+describe("l'offre « sur demande » saute les horaires", () => {
+  it("créneaux réguliers : horaires ; sur demande : directement le lien", () => {
+    expect(pasApresOffre("reguliers")).toBe("horaires");
+    expect(pasApresOffre("dates")).toBe("horaires");
+    expect(pasApresOffre("sur_demande")).toBe("lien");
   });
 });
 

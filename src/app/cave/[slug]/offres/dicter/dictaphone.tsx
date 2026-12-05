@@ -15,7 +15,7 @@ type Etat = "pret" | "ecoute" | "envoi";
 
 const minutesSecondes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-export function Dictaphone({ slug }: { slug: string }) {
+export function Dictaphone({ slug, action }: { slug: string; action?: (fd: FormData) => Promise<{ erreur?: string } | void> }) {
   const [etat, setEtat] = useState<Etat>("pret");
   const [erreur, setErreur] = useState<string | null>(null);
   const [secondes, setSecondes] = useState(0);
@@ -44,7 +44,7 @@ export function Dictaphone({ slug }: { slug: string }) {
     demarrer(async () => {
       const fd = new FormData();
       fd.append("audio", audio, nom);
-      const r = await dicter(slug, fd);
+      const r = await (action ? action(fd) : dicter(slug, fd));
       if (r?.erreur) {
         setErreur(r.erreur);
         setEtat("pret");

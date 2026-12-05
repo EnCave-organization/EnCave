@@ -2,8 +2,8 @@
  * Les règles pures des quatre premiers pas et du premier jour dans Aujourd'hui (D-099).
  * Rien n'y touche la base ni le réseau.
  */
+import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
-import { libelleDuree } from "@/domaine/offres/format";
 import { texteDans, titreOffre, type Offre } from "@/domaine/offres/regles";
 import { erreursParChamp, lireMontant, schemaSaisieOffre, type OffreSaisie } from "@/domaine/offres/saisie";
 import {
@@ -27,6 +27,11 @@ export function estPas(valeur: string): valeur is PasDeDepart {
 export const numeroDuPas = (pas: PasDeDepart): number => PAS_DE_DEPART.indexOf(pas) + 1;
 export const pasSuivant = (pas: PasDeDepart): PasDeDepart | null => PAS_DE_DEPART[PAS_DE_DEPART.indexOf(pas) + 1] ?? null;
 export const pasPrecedent = (pas: PasDeDepart): PasDeDepart | null => PAS_DE_DEPART[PAS_DE_DEPART.indexOf(pas) - 1] ?? null;
+
+/** Une offre « sur demande » n'a pas d'horaires : après elle, on passe directement au lien. */
+export function pasApresOffre(mode: ModeDisponibilite): PasDeDepart {
+  return mode === "sur_demande" ? "lien" : "horaires";
+}
 
 /* ---------- Pas 1 : ta cave ---------- */
 
@@ -110,18 +115,7 @@ export function saisieDepuisPremiereOffre(
   return { ok: true, saisie: lu.data };
 }
 
-/* ---------- Pas 3 : les horaires ---------- */
-
-const minutes = (heure: string) => Number(heure.slice(0, 2)) * 60 + Number(heure.slice(3, 5));
-const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-
-/** « 6 créneaux par semaine, de 1 h chacun, 8 places. Le premier finit à 11:00. » */
-export function resumeCreneaux(r: { jours: number[]; heures: string[]; dureeMinutes: number; places: number }): string {
-  const n = r.jours.length * r.heures.length;
-  if (!n) return MESSAGES_PAS.sansHoraire;
-  const premiere = [...r.heures].sort()[0];
-  return `${n} créneau${n > 1 ? "x" : ""} par semaine, de ${libelleDuree(r.dureeMinutes)} chacun, ${r.places} place${r.places > 1 ? "s" : ""}. Le premier finit à ${hhmm(minutes(premiere) + r.dureeMinutes)}.`;
-}
+export { resumeCreneaux } from "./resume-creneaux";
 
 /* ---------- Aujourd'hui, premier jour ---------- */
 

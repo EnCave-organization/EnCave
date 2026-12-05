@@ -73,9 +73,9 @@ export const TITRES_PAS: Record<PasDeDepart, { titre: string; phrase: string }> 
 };
 
 /** La durée de la première offre : bornes et pas du stepper, en minutes. */
-export const DUREE_PREMIERE_OFFRE = { min: 15, max: 480, pas: 15 } as const;
+export const DUREE_PREMIERE_OFFRE = { min: 15, max: 480, pas: 15, defaut: 60 } as const;
 /** Les places par créneau de la première offre. */
-export const PLACES_PREMIERE_OFFRE = { min: 1, max: 60 } as const;
+export const PLACES_PREMIERE_OFFRE = { min: 1, max: 60, defaut: 8 } as const;
 /** Le titre d'une offre tient en 120 caractères (fiche des offres). */
 export const TITRE_OFFRE_MAX = 120;
 /** L'adresse du caveau, au premier pas. */
