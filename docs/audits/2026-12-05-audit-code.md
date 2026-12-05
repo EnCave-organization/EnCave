@@ -13,7 +13,7 @@ Tout le code a été relu : `src/db`, `src/connecteurs`, `src/domaine`, `src/lib
 ## En bref
 
 - **Le cloisonnement entre caves est solide.** Aucune faille trouvée : une cave ne peut ni lire ni écrire les données d'une autre, même en changeant l'adresse ou un identifiant. Chaque action vérifie le rôle de la personne connectée.
-- **Le cœur métier est bien testé** : 922 tests unitaires et 118 parcours au téléphone, tous verts.
+- **Le cœur métier est bien testé** : 922 tests unitaires et 118 parcours au téléphone, tous verts avant le refactor.
 - **Dette « shortcut » (ponytail-debt) :** aucun raccourci marqué, aucun `TODO`. Registre vide.
 - **Ce qui reste à corriger :** des cas rares mais réels autour de l'argent et des envois en double (liste ci-dessous). Ils changent le comportement de l'application, donc ils ne sont pas dans cette PR, qui ne fait que simplifier.
 
@@ -33,7 +33,9 @@ Tout le code a été relu : `src/db`, `src/connecteurs`, `src/domaine`, `src/lib
 | 10 | Le compteur des Demandes était lu deux fois à chaque page (menu et barre d'onglets) : une seule lecture | 0 |
 | 11 | La liste des langues à relire n'est plus écrite deux fois dans `verifierPublication` | −4 |
 
-**Mesure de navigation (390 px, local) :** médiane 143 ms avant, 132 ms après (budget 300 ms).
+**Mesure de navigation (390 px, local, `scripts/mesurer-navigation.mjs`, 3 séries chacun) :** médianes de 125 à 131 ms avant, de 116 à 134 ms après. Pas de différence mesurable, budget de 300 ms tenu.
+
+**Tests après le refactor :** 916 tests unitaires (6 retirés avec le code mort) et 119 parcours au téléphone, tous verts.
 
 ## À corriger ensuite (change le comportement, thread suivant)
 
