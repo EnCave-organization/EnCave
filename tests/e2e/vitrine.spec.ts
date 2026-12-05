@@ -130,7 +130,7 @@ test("les métadonnées de partage sont dans la page", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "EnCave");
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/vitrine\/hero-1600\.webp$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/vitrine\/og-fully\.jpg$/);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
 });

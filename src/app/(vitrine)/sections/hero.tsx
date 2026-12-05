@@ -8,7 +8,7 @@ export function Hero() {
   return (
     <section className="hero">
       <div className="ph">
-        <Image className="v-photo" src="/vitrine/hero-1600.webp" alt="" width={1600} height={1198} sizes="100vw" preload />
+        <Image className="v-photo" src="/vitrine/hero-fully.webp" alt="" width={2000} height={1125} sizes="100vw" preload />
       </div>
       <div className="wrap in-hero">
         <h1 data-split>Vos dégustations se remplissent pendant que vous êtes à la vigne.</h1>
