@@ -88,6 +88,16 @@ test.describe("inscription des caves (D-099)", () => {
     await expect(page.getByLabel("Commune")).toHaveValue("Fully (Valais)");
   });
 
+  test("« Pas la bonne adresse ? » ferme la session et ramène à l'écran de connexion (2.6)", async ({ page }) => {
+    await arriverSurOuvrir(page);
+    await page.getByRole("button", { name: /Pas la bonne adresse/ }).click();
+    await expect(page).toHaveURL(/\/connexion/);
+    await expect(page.getByRole("heading", { name: "Entre dans ta cave" })).toBeVisible();
+    // La session est bien partie : on n'est pas renvoyé à « Ouvrir ma cave ».
+    await page.goto("/inscription/cave");
+    await expect(page).toHaveURL(/\/inscription$/);
+  });
+
   test("« Voir plus de caves » ajoute la page suivante sans doublon", async ({ page }) => {
     await arriverSurOuvrir(page);
     await page.getByLabel("Nom ou commune de ta cave").fill("cave");

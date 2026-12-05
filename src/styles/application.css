@@ -314,7 +314,7 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .visiteur-securite{display:flex;gap:var(--space-2);align-items:center;color:var(--ink-2);font-size:13px}
 
 /* Connexion des caves (D-075) : une colonne étroite, au centre, pensée pour le pouce. */
-.connexion{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:var(--space-8) var(--space-4);background:var(--surface-muted)}
+.connexion{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start;padding:var(--space-8) var(--space-4);background:var(--surface-muted)}
 .connexion-boite{width:100%;max-width:380px;display:flex;flex-direction:column;gap:var(--space-4)}
 .connexion-boite .mark{padding:0;font-size:22px}
 .connexion .code-saisie{font:600 24px/1 var(--font-ui);letter-spacing:.3em;text-align:center;min-height:52px}
