@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { Check, ChevronLeft, ChevronRight, Clock, ShieldCheck, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Lien, AttenteEnvoi } from "@/composants/attente";
 import { trouverCave } from "@/db/offres";
@@ -68,24 +68,11 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                     <b lang={x.enFrancais ? "fr" : undefined}>{x.titre}</b>
                     {x.enFrancais && <span className="mod-tag">{T.enFrancais}</span>}
                     {x.description && <span>{x.description}</span>}
-                    <span className="mo-f">
-                      {x.dureeMinutes ? (
-                        <span>
-                          <Icone icone={Clock} taille={14} />
-                          {duree(x.dureeMinutes)}
-                        </span>
-                      ) : null}
-                      <span>
-                        <Icone icone={Users} taille={14} />
-                        {T.minMax(Math.max(1, x.personnesMin), x.personnesMax)}
-                      </span>
-                    </span>
+                    <span className="mo-f">{[x.dureeMinutes ? duree(x.dureeMinutes) : null, T.minMax(Math.max(1, x.personnesMin), x.personnesMax)].filter(Boolean).join(" · ")}</span>
+                    <span className="mo-p num">{prixOffre(x, T)}</span>
                   </span>
-                  <span className="mo-p num">
-                    {prixOffre(x, T)}
-                    <span className="mo-fleche" aria-hidden="true">
-                      <Icone icone={ChevronRight} taille={16} />
-                    </span>
+                  <span className="mo-fleche" aria-hidden="true">
+                    <Icone icone={ChevronRight} taille={20} />
                   </span>
                 </Lien>
               </li>
@@ -137,6 +124,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
       <Coquille {...base} etape={2}>
         <Recap o={o} ligne={jourHeure!} />
         <Erreur texte={horsLimites ? T.refus.personnes : erreur} />
+        <h1 className="mod-titre">{T.titrePersonnes}</h1>
         <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
         <Form action={`/r/${slug}`} className="mod-form">
           <Cache etat={etat} sans={["a", "e", "etape", "erreur"]} options={false} />
@@ -202,11 +190,12 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
     <Coquille {...base} etape={3}>
       <Recap o={o} ligne={`${jourHeure} · ${T.personnes(n)}`} />
       <Erreur texte={erreur} />
+      <h1 className="mod-titre">{T.titreCoord}</h1>
       <form action={reserver.bind(null, slug)} className="mod-form">
         <Cache etat={etat} sans={["etape", "erreur"]} options />
         <input type="hidden" name="jeton" value={jeton} />
         <div className="mod-bloc">
-        <label className="ec-field">
+          <label className="ec-field">
           <span className="ec-label">{T.nom}</span>
           <input className="ec-input" name="nom" autoComplete="name" required maxLength={120} defaultValue={saisie?.nom} />
         </label>
@@ -241,7 +230,6 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           ) : null}
           {enLigne > 0 && <Condition>{T.paiementTenue(REGLES_PAIEMENT.tenueMinutes)}</Condition>}
           <Condition>{T.age(cave.ageMinimum)}</Condition>
-          <Condition icone={ShieldCheck}>{T.robots}</Condition>
         </ul>
         {total !== null && total > 0 && (
           <div className="mod-total">
@@ -264,14 +252,9 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   );
 }
 
-/** Une ligne de conditions, avec sa coche : ce que le visiteur accepte avant de valider. */
-function Condition({ children, icone = Check }: { children: React.ReactNode; icone?: typeof Check }) {
-  return (
-    <li>
-      <Icone icone={icone} taille={14} />
-      <span>{children}</span>
-    </li>
-  );
+/** Une ligne de conditions : ce que le visiteur accepte avant de valider. */
+function Condition({ children }: { children: React.ReactNode }) {
+  return <li>{children}</li>;
 }
 
 /** Les valeurs du parcours, recopiées dans un formulaire. */
