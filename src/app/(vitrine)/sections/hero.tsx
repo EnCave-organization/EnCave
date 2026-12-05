@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { phraseOffreFondatrice } from "@/lib/offre-commerciale";
-import { LIEN_CONNEXION } from "../liens";
+import { LIEN_CONNEXION, LIEN_FILM_DEMO } from "../liens";
 import { BoutonOuvrir } from "./bouton-ouvrir";
 
 export function Hero() {
@@ -15,7 +15,7 @@ export function Hero() {
         <p className="sub stg">EnCave prend les réservations de votre cave valaisanne, pour les dégustations, les visites et les événements, et répond à vos visiteurs en français, en allemand et en anglais.</p>
         <div className="v-acts stg">
           <span className="magz"><BoutonOuvrir classe="pri lg" magnetique /></span>
-          <a className="tlink" href="#demo">Voir une démo</a>
+          <Link className="tlink" href={LIEN_FILM_DEMO}>Voir une démo</Link>
         </div>
         <p className="assure stg">Sans commission, sans engagement.</p>
         <p className="founders stg">{phraseOffreFondatrice()}</p>

@@ -29,6 +29,7 @@ maj: 2026-12-05
 - **E7 « Jour J et suivi » en code depuis le 3.12.2026 (D-078), livraison 3 :** page « Aujourd'hui » (première page) : à faire, liste du jour par créneau, Arrivé ou Absent d'un geste, note après la visite, visiteurs sans réservation ; merci du lendemain dans la langue du visiteur, avec le lien d'avis Google une fois par an (lien collé par la cave). Mode essai : rien ne part.
 - **E8 « Paiement en ligne » en code depuis le 3.12.2026 (D-079), livraison 4 :** par offre, sans paiement, sur place, acompte ou paiement complet ; le visiteur paie par TWINT ou carte à la réservation, places tenues 15 minutes ; remboursement automatique à l'annulation et manuel depuis la fiche ; onglet Paiements avec le relevé du mois et l'export pour la comptabilité. Stripe Connect retenu. **Stripe branché en mode test le 4.12.2026 (D-083, PR #76, #77)** : la cave relie son compte dans Réglages, Paiement (inscription hébergée chez Stripe), le visiteur paie sur la page Stripe en CHF (TWINT une fois validé pour la cave, et carte), les remboursements partent chez Stripe. Clé de test : aucun argent réel. Les caves non reliées restent simulées.
 - **Refonte UX du back-office le 4.12.2026 (D-087 à D-091, PR #88 à #92) :** finition commune (panneau, double bordure, pilules), nouvelle offre en 6 étapes avec ses créneaux, retour à l'écran de départ après chaque action avec « Voir », demandes en deux colonnes sur ordinateur, page visiteur plus moderne (barre d'étapes, cartes d'offre), puis les frictions trouvées par la secrétaire et le vigneron. [Avant et après, 20 écrans](https://claude.ai/artifact/Y9Jhe9eE7ptYZFjsAbF6PF).
+- **« Voir une démo » le 5.12.2026 (D-098) :** page `/demo`, reliée depuis la landing, avec un film d'une minute fait avec HyperFrames à partir des vrais écrans de la cave fictive (site de la cave, visiteur qui réserve, alerte, assistant qui répond en allemand, jour J). Deux formats (ordinateur, téléphone et Instagram) dans `public/demo/`. Se refait en deux commandes : `scripts/demo-video/README.md`. Plus tard, avec l'accord de Sam : une version par cave, avec son propre site.
 - **Prochaine étape :** le rang 1 est complet en code. Reste : E2.6 Outlook et Google Agenda (D-061), puis une vraie cave pilote.
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
@@ -93,6 +94,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 05.12.2026 — Démo vidéo pour l'onboarding des caves
+- Idée de Sam : une page « Voir une démo » avec un film HyperFrames. Proposé puis choisi par Sam : vidéo générique d'abord (D-098).
+- Fait : captures réelles (Playwright, base locale neuve, rien ne part), film de 60 s en 16:9 et 9:16, page `/demo`, liens depuis la landing, sitemap.
+- Reste à Sam : regarder le film, dire ce qui change (textes, rythme, voix allemande ou musique).
 
 ### 04.12.2026 — Prix et formules
 - Landing et inscription mises en pause par Sam pour parler business d'abord.

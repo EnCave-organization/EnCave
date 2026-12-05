@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { urlDuSite } from "@/lib/url-site";
 
-/** Une seule page publique à indexer : l'accueil. */
+/** Les pages publiques à indexer : l'accueil et le film de la démo. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: new URL("/", urlDuSite()).href }];
+  return ["/", "/demo"].map((chemin) => ({ url: new URL(chemin, urlDuSite()).href }));
 }

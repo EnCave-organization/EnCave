@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { LIEN_DEMO } from "../liens";
+import Link from "next/link";
+import { LIEN_DEMO, LIEN_FILM_DEMO } from "../liens";
 import { Icone } from "./icones";
 
 /**
@@ -38,6 +39,7 @@ export function Demo() {
           <p className="lead rv">Voici la page de réservation d&apos;une cave fictive, la Cave des Trois Murets. Choisissez un créneau et réservez.</p>
           <div className="v-acts rv">
             <a className="btn inv lg" href={LIEN_DEMO}>Essayer la démo<span className="bub"><Icone nom="arrow" /></span></a>
+            <Link className="tlink" href={LIEN_FILM_DEMO}>Voir le film, 1 minute</Link>
           </div>
           <p className="note rv" style={{ marginTop: "var(--s-4)" }}>Cave fictive, aucune vraie réservation.</p>
         </div>

@@ -30,6 +30,6 @@ describe("robots.txt et sitemap.xml", () => {
 
   it("ne liste que la page d'accueil", () => {
     vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "encave.exemple.test");
-    expect(sitemap().map((e) => e.url)).toEqual(["https://encave.exemple.test/"]);
+    expect(sitemap().map((e) => e.url)).toEqual(["https://encave.exemple.test/", "https://encave.exemple.test/demo"]);
   });
 });

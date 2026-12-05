@@ -257,3 +257,17 @@ test.describe("sans JavaScript", () => {
     expect(caches).toBe(0);
   });
 });
+
+test("« Voir une démo » mène au film ; au téléphone, seul le format portrait est montré et rien ne se télécharge avant la lecture", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Voir une démo" }).click();
+  await page.waitForURL(/\/demo$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("EnCave en une minute.");
+  await expect(page.locator("video.pdemo-portrait")).toBeVisible();
+  await expect(page.locator("video.pdemo-paysage")).toBeHidden();
+  expect(await largeurPage(page)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  // preload="none" : l'aperçu se charge, la vidéo attend le toucher sur lecture.
+  const telecharge = await page.evaluate(() => [...document.querySelectorAll("video")].map((v) => v.networkState === HTMLMediaElement.NETWORK_LOADING || v.readyState > 0));
+  expect(telecharge).toEqual([false, false]);
+  await expect(page.getByRole("link", { name: /Essayer vous-même/ })).toHaveAttribute("href", "/r/trois-murets");
+});
