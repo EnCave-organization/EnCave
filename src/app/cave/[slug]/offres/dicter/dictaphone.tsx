@@ -126,10 +126,11 @@ export function Dictaphone({ slug, action }: { slug: string; action?: (fd: FormD
         )}
       </div>
       {etat === "pret" && (
-        <label className="ec-field" style={{ marginTop: "var(--space-6)" }}>
-          <span className="ec-label">Ou choisis un message vocal déjà enregistré</span>
+        <label className="ec-btn" style={{ marginTop: "var(--space-6)", position: "relative" }}>
+          Ou choisis un message vocal déjà enregistré
+          {/* Le champ natif reste lisible par le clavier et les lecteurs d'écran, mais invisible : il affichait « Choose File » en anglais. */}
           <input
-            className="ec-input"
+            className="sr-only"
             type="file"
             accept="audio/*"
             onChange={(ev) => {
