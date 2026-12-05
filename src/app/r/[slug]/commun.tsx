@@ -2,7 +2,7 @@
  * E5 — L'habillage du module de réservation : en-tête de la cave (page hébergée), étapes, couleur de la cave.
  * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`, `.mod`, `.hpage`).
  */
-import { ArrowRight, Lock, MapPin, Wine } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Lien } from "@/composants/attente";
 import type { Cave } from "@/db/offres";
@@ -61,17 +61,11 @@ export function prixOffre(o: Pick<OffreModule, "modePrix" | "prixCentimes">, T: 
   return `${formaterChf(o.prixCentimes)} ${o.modePrix === "par_personne" ? T.parPersonne : T.parGroupe}`;
 }
 
+/** La photo de l'offre, à taille fixe (règle de performance : images légères, taille fixe à l'affichage). Sans photo, rien : pas de vignette à la place. */
 export function Vignette({ photo }: { photo: string | null }) {
-  // Une photo de l'offre, à taille fixe (règle de performance : images légères, taille fixe à l'affichage).
-  // Sans photo, une vignette dessinée garde la même place : la liste reste alignée.
-  return photo ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className="ec-thumb mod-photo" src={photo} alt="" width={64} height={64} loading="lazy" />
-  ) : (
-    <span className="mod-photo mod-photo--vide" aria-hidden="true">
-      <Icone icone={Wine} taille={24} />
-    </span>
-  );
+  if (!photo) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="ec-thumb mod-photo" src={photo} alt="" width={80} height={80} loading="lazy" />;
 }
 
 export function Coquille({
@@ -112,7 +106,7 @@ export function Coquille({
       {etape !== null && (
         <div className="mod-progres">
           <p className="mod-progres-l">
-            <span className="mod-pastille">{T.etapeSur(etape + 1, T.etapes.length)}</span>
+            <span className="mod-etape">{T.etapeSur(etape + 1, T.etapes.length)}</span>
             <b>{T.etapes[etape]}</b>
           </p>
           <ol className="mod-steps">
@@ -137,10 +131,7 @@ export function Coquille({
         </div>
       )}
       <div className="mod-body">{children}</div>
-      <div className="mod-by">
-        <Icone icone={Lock} taille={12} />
-        {T.par}
-      </div>
+      <p className="mod-by">{T.par}</p>
       </div>
     </div>
   );
@@ -158,12 +149,7 @@ export function Coquille({
           )}
           <div>
             <b>{cave.nom}</b>
-            {cave.adresse && (
-              <span className="hp-adresse">
-                <Icone icone={MapPin} taille={14} />
-                {cave.adresse}
-              </span>
-            )}
+            {cave.adresse && <span className="hp-adresse">{cave.adresse}</span>}
           </div>
           {choixLangue}
         </header>

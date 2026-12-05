@@ -29,6 +29,7 @@ async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp) {
   await sansDefilementHorizontal(page);
   await page.locator("a.mod-time").first().click();
   await expect(page.locator("input[name=a]")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await sansDefilementHorizontal(page);
   await page.locator("input[name=a]").fill("2");
   await page.locator("form button[type=submit]").click();
@@ -39,8 +40,10 @@ async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp) {
 test("E5.3 — un visiteur francophone réserve en quatre étapes, en moins de 2 minutes", async ({ page }) => {
   const debut = Date.now();
   await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/);
+  // Chaque étape porte son titre (passe de design du 5.12.2026).
+  await expect(page.getByRole("heading", { level: 1, name: "Vos coordonnées" })).toBeVisible();
   await expect(page.getByText("La dégustation de vin est réservée aux personnes de 18 ans et plus.")).toBeVisible();
-  await expect(page.getByLabel("Je souhaite recevoir des nouvelles de la cave, quelques fois par an.")).not.toBeChecked();
+  await expect(page.getByLabel("Je veux bien recevoir des nouvelles de la cave, quelques fois par an.")).not.toBeChecked();
   await page.getByLabel("Prénom et nom").fill(`TEST module ${marque}`);
   await page.getByLabel("E-mail").fill(`module-${marque}@example.com`);
   // Un humain ne valide pas en moins de 3 secondes (réglage de la cave, E5.8).

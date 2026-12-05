@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { notFound } from "next/navigation";
-import { CalendarDays, CalendarPlus, Check, Lock, MapPin, Phone, Users, Wallet } from "lucide-react";
-import { Icone } from "@/composants/icones";
 import { trouverCave } from "@/db/offres";
 import { lireParJeton } from "@/db/lien-personnel";
 import { jourEnLangue } from "@/domaine/notifications/regles";
@@ -77,40 +75,28 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           </p>
           <h1 className="visiteur-titre">{titre}</h1>
           <p className="visiteur-quand">
-            <Icone icone={CalendarDays} taille={18} />
-            <span>
-              {jourMaj}, <b className="num">{L.heure(r.heure)}</b>
-            </span>
+            {jourMaj}, <b className="num">{L.heure(r.heure)}</b>
           </p>
-          {vivante && <span className={`visiteur-etat visiteur-etat--${ton}`}>{etat}</span>}
+          {vivante && <p className={`visiteur-etat visiteur-etat--${ton}`}>{etat}</p>}
         </div>
-        <ul className="visiteur-infos">
-          <li>
-            <Icone icone={Users} taille={18} />
-            <span>
-              <small>{L.qui}</small>
-              {L.personnes(r.personnes)}
-            </span>
-          </li>
+        <dl className="visiteur-infos">
+          <div>
+            <dt>{L.qui}</dt>
+            <dd>{L.personnes(r.personnes)}</dd>
+          </div>
           {r.lieu && (
-            <li>
-              <Icone icone={MapPin} taille={18} />
-              <span>
-                <small>{L.lieu}</small>
-                {r.lieu}
-              </span>
-            </li>
+            <div>
+              <dt>{L.lieu}</dt>
+              <dd>{r.lieu}</dd>
+            </div>
           )}
           {montant && (
-            <li>
-              <Icone icone={Wallet} taille={18} />
-              <span>
-                <small>{r.etat === "devis" ? T.prixPropose : L.montant}</small>
-                {montant}
-              </span>
-            </li>
+            <div>
+              <dt>{r.etat === "devis" ? T.prixPropose : L.montant}</dt>
+              <dd>{montant}</dd>
+            </div>
           )}
-        </ul>
+        </dl>
         {r.etat === "annulee" && <p className="visiteur-note">{T.annulee}</p>}
         {r.etat === "passee" && <p className="visiteur-note">{T.passee}</p>}
         {r.statut === "a_payer" && (
@@ -121,7 +107,6 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
 
         {r.etat === "trop_tard" && (
           <p className="visiteur-tard">
-            <Icone icone={Phone} />
             {cave.telephone ? T.tropTard(cave.telephone) : T.tropTardSansTel}
           </p>
         )}
@@ -136,7 +121,6 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
 
         {(r.etat === "modifiable" || r.etat === "trop_tard") && (
           <a className="ec-btn visiteur-bouton" href={`${page}/agenda.ics`}>
-            <Icone icone={CalendarPlus} />
             {T.agenda}
           </a>
         )}
@@ -152,7 +136,6 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
                 <input type="hidden" name="heure" value={heureVisee.heure} />
                 <div className="visiteur-validation-actions">
                   <button type="submit" className="ec-btn ec-btn--primary">
-                    <Icone icone={Check} />
                     {T.confirmerHeure}
                   </button>
                   <a className="ec-btn ec-btn--quiet" href={page}>
@@ -191,10 +174,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
             </a>
           ))}
       </section>
-      <p className="visiteur-securite">
-        <Icone icone={Lock} />
-        {T.securite}
-      </p>
+      <p className="visiteur-securite">{T.securite}</p>
     </main>
   );
 }

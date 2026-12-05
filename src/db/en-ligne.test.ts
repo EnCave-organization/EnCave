@@ -193,7 +193,7 @@ describe("E5.7 — accord pour recevoir des nouvelles", () => {
     expect(vs[0]).toMatchObject({ nom: "Claire", langue: "fr" });
     const accords = await avecCave(caveA.id, (tx) => tx.select().from(accordsNouvelles).where(eq(accordsNouvelles.visiteurId, vs[0].id)), b);
     expect(accords).toHaveLength(1);
-    expect(accords[0]).toMatchObject({ canal: "site", langue: "fr", texte: "Je souhaite recevoir des nouvelles de la cave, quelques fois par an." });
+    expect(accords[0]).toMatchObject({ canal: "site", langue: "fr", texte: "Je veux bien recevoir des nouvelles de la cave, quelques fois par an." });
     if (!second.ok || !second.jeton) throw new Error();
     const r2 = await reservationPar(second.jeton);
     expect(r2.langue).toBe("fr");

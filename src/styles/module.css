@@ -82,8 +82,6 @@
 .mod-done{display:grid;gap:var(--space-3);justify-items:center;text-align:center;padding:var(--space-4) 0}
 .mod-done>p{color:var(--ink-2);max-width:44ch}
 .mod-done .mod-recap{text-align:left;width:min(100%,420px)}
-.mod-ok{width:56px;height:56px;border-radius:50%;background:var(--ok-tint);color:var(--ok-ink);display:grid;place-items:center}
-.mod-ok .ec-icon{width:28px;height:28px}
 .mod-titre{font:700 19px/24px var(--font-ui);letter-spacing:-.01em;margin:0}
 .mod-sous-titre{font:600 13px/18px var(--font-ui);color:var(--ink-2);margin:var(--space-2) 0 0}
 .mod-offers{list-style:none;margin:0;padding:0}
@@ -195,19 +193,6 @@ a.mod-time{text-decoration:none}
 .mo-fleche{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mod);color:var(--mod-ink);transition:transform .2s}
 .mo-fleche .ec-icon{width:16px;height:16px}
 .mod-offer:hover .mo-fleche{transform:translateX(2px)}
-.mod-ok{width:72px;height:72px;background:var(--mod);color:var(--mod-ink);box-shadow:0 0 0 8px color-mix(in srgb,var(--mod) 12%,transparent);animation:mod-ok .45s cubic-bezier(.2,.9,.3,1.3) both}
-.mod-ok .ec-icon{width:32px;height:32px}
-@keyframes mod-ok{from{transform:scale(.6);opacity:0}}
-@media (prefers-reduced-motion:reduce){.mod-ok,.mod-offer,.mo-fleche{animation:none;transition:none}}
-@media (max-width:599px){
-  .hp-top b{font-size:18px;line-height:24px}
-  .mod-seg-nom{display:none}
-  .mod-offer .mo-t{padding-right:var(--space-2)}
-  .mod-offer{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"ph t" "ph p";padding:var(--space-2)}
-  .mod-offer .mod-photo{grid-area:ph;align-self:start;width:64px;height:64px}
-  .mod-offer .mo-t{grid-area:t;padding-bottom:0}
-  .mod-offer .mo-p{grid-area:p;justify-self:start;margin:0 0 var(--space-2);padding:4px 4px 4px 10px}
-}
 
 /* Retours de Sam (5.12.2026) — étape 3 et 4 de la page visiteur : compteurs, coordonnées, message de limite propre. */
 .mod-lignes{display:grid;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
@@ -282,154 +267,203 @@ a.mod-time{text-decoration:none}
 .visiteur-note{margin:0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--surface-muted);color:var(--ink-2);font:400 14px/20px var(--font-ui)}
 
 /* ==========================================================================================================
-   Passe de design du parcours visiteur (retour de Sam, 5.12.2026 au soir) : le skill high-end-visual-design,
-   appliqué dans les limites du repo. « Éditorial » : crème, Archivo en titres, double bord (coque + noyau),
-   pastille d'étape, bouton pilule avec sa flèche dans une bulle, ombres teintées, ressort unique, entrée en fondu.
-   Les jetons viennent de finition.css (--pad-shell, --radius-*, --ease-spring, --core-hi, --shadow-*). Aucune
-   couleur en dur ; on n'anime que transform et opacity ; pas de flou sur le contenu (budget téléphone).
+   Passe de design du parcours visiteur (retour de Sam, 5.12.2026 au soir), 2e version : le skill
+   high-end-visual-design, dans les limites du repo (tokens, marque, budgets téléphone, pouce de 44 px).
+   « Éditorial » : crème, Archivo en titres, une seule carte (un seul bord), des listes séparées par un filet
+   plutôt que des cartes dans des cartes, une seule couleur d'accent (celle de la cave), aucune pastille
+   ni icône décorative, aucune ombre autre que celle de la carte. Ressort unique, entrée en fondu
+   (transform et opacité seulement, rien pour qui préfère moins de mouvement). Aucune valeur de couleur en dur.
    ========================================================================================================== */
 
 /* L'ascenseur : le corps de l'application a la hauteur de l'écran et ne défile pas (application.css), parce que
    le back-office défile dans ses panneaux. La page du visiteur, elle, défile avec la fenêtre. */
 body:has(.hpage,.visiteur){overflow-y:auto;overscroll-behavior-y:contain}
 .hpage,.visiteur{flex:none}
+.hpage,.visiteur{--mod-bulle:color-mix(in srgb,var(--mod-ink,var(--on-brand)) 18%,transparent);--mod-teinte:color-mix(in srgb,var(--mod,var(--brand)) 7%,var(--surface))}
 
-.hpage,.visiteur{--mod-bulle:color-mix(in srgb,var(--mod-ink,var(--on-brand)) 18%,transparent);--mod-teinte:color-mix(in srgb,var(--mod,var(--brand)) 9%,var(--surface))}
+/* La page : une colonne étroite, de l'air autour. */
+.hpage{max-width:640px;gap:var(--space-6);margin:var(--space-6) auto var(--space-10)}
+.hp-top{gap:var(--space-4)}
+.hp-top b{font:800 22px/26px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
+.hp-top div span{font-size:14px;line-height:20px}
+.hp-adresse{display:block}
 
-/* La coque (la plaque de verre dans son plateau) et son noyau. */
-.mod--in{padding:calc(var(--pad-shell) + 2px);border:0;border-radius:calc(var(--radius-shell) + var(--pad-shell) + 6px);background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-lift)}
-.mod--in .mod-noyau{padding:var(--space-6);border-radius:calc(var(--radius-shell) + 4px);background:var(--surface);box-shadow:inset 0 var(--hair) 0 var(--core-hi)}
-.mod-noyau{display:grid;gap:var(--space-4);min-width:0}
+/* Les langues : trois mots, sans cadre ; la langue courante est soulignée. */
+.v-lang{gap:0;padding:0;border:0;background:none;box-shadow:none}
+.v-lang a{position:relative;min-width:44px;height:44px;border-radius:var(--radius-md);background:none;color:var(--ink-3);font:600 13px/1 var(--font-ui);letter-spacing:.08em;transition:color var(--dur-touch) var(--ease-spring)}
+.v-lang a:hover{color:var(--ink)}
+.v-lang a[aria-current]{background:none;color:var(--ink)}
+.v-lang a[aria-current]::after{content:"";position:absolute;left:12px;right:12px;bottom:8px;height:2px;border-radius:1px;background:var(--mod,var(--ink))}
+
+/* La carte : un seul bord, un filet clair et une ombre large et douce. Pas de coque, pas de noyau. */
+.mod--in{padding:0;border:0;border-radius:var(--radius-shell);background:var(--surface);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-lift)}
+.mod--in .mod-noyau{padding:var(--space-8);border-radius:0;background:none;box-shadow:none}
+.mod-noyau{display:grid;gap:var(--space-6);min-width:0}
+.mod-body{gap:var(--space-6)}
 .mod-noyau>.mod-haut{margin:0}
 
-/* En-tête : le nom de la cave en grand, adresse discrète. */
-.hp-top b{font:800 22px/26px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
-.v-lang{border:0;background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring)}
-.v-lang a{transition:background-color var(--dur-touch) var(--ease-spring),color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
-.v-lang a:active{transform:scale(var(--press))}
-
-/* Progression : une pastille « Étape n sur 4 » (l'étiquette), le nom de l'étape, puis les quatre barres. */
-.mod-progres{gap:var(--space-3);padding-bottom:var(--space-4)}
-.mod-progres-l{display:flex;align-items:center;gap:var(--space-3);font:600 15px/20px var(--font-display);letter-spacing:-.005em;color:var(--ink)}
-.mod-progres-l b{font-weight:700}
-.mod-pastille{display:inline-flex;align-items:center;min-height:24px;padding:0 var(--space-3);border-radius:var(--radius-pill);background:var(--mod-teinte);box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--mod,var(--brand)) 22%,transparent);color:var(--ink);font:600 12px/1 var(--font-ui);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+/* Progression : « Étape 2 sur 4 » à gauche, le nom de l'étape à droite, quatre filets fins. Les étapes faites se rouvrent. */
+.mod-progres{gap:var(--space-3);padding:0;border:0}
+.mod-progres-l{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:0}
+.mod-etape{font:600 12px/16px var(--font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.mod-progres-l b{font:600 14px/20px var(--font-ui);color:var(--ink)}
 .mod-progres .mod-steps{gap:var(--space-2)}
 .mod-progres .mod-steps li{display:block;overflow:visible}
 .mod-progres .mod-steps li::before{content:none}
-.mod-seg::before{content:"";height:5px;border-radius:var(--radius-pill);background:var(--line);transition:background-color var(--dur-move) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
-.mod-progres .mod-steps .is-done .mod-seg::before{background:var(--mod)}
-.mod-progres .mod-steps .is-cur .mod-seg::before{background:var(--mod);box-shadow:0 0 0 3px color-mix(in srgb,var(--mod) 16%,transparent)}
-.mod-seg{position:relative;display:grid;gap:6px;min-width:0;color:inherit;text-decoration:none}
-.mod-seg::after{content:"";position:absolute;inset:-20px -4px -14px}
+.mod-seg{position:relative;display:block;min-width:0;color:inherit;text-decoration:none}
+.mod-seg::before{content:"";display:block;height:3px;border-radius:var(--radius-pill);background:var(--line);transition:background-color var(--dur-move) var(--ease-spring)}
+.mod-progres .mod-steps .is-done .mod-seg::before,.mod-progres .mod-steps .is-cur .mod-seg::before{background:var(--mod);box-shadow:none}
+.mod-progres .mod-steps .is-done .mod-seg::before{opacity:.45}
+.mod-seg::after{content:"";position:absolute;inset:-21px -4px -20px}
+.mod-seg-nom{display:none}
 a.mod-seg{cursor:pointer}
-a.mod-seg:hover{color:var(--ink)}
-a.mod-seg:hover::before{transform:scaleY(1.6)}
-a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:6px;border-radius:var(--radius-sm)}
-.mod-seg-nom{text-overflow:ellipsis}
+a.mod-seg:hover::before{opacity:1}
+a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:8px;border-radius:var(--radius-sm)}
 
-/* Titres : Archivo, serré, plus grand. */
-.mod-titre{font:800 28px/32px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
-.mod-sous-titre{font:600 12px/16px var(--font-ui);letter-spacing:.1em;text-transform:uppercase;margin-top:var(--space-3)}
+/* Titres : Archivo, serré. Une seule taille pour tous les titres d'étape. */
+.mod-titre{margin:0;font:800 28px/32px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
+.mod-sous-titre{margin:var(--space-2) 0 0;font:600 12px/16px var(--font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.mod-hint{font-size:14px;line-height:20px;color:var(--ink-2)}
 
-/* Les offres : chaque carte est un noyau dans sa coque ; la flèche est dans sa bulle et glisse en diagonale. */
-.mod-offers{gap:var(--space-3)}
-.mod-offers>li{padding:var(--pad-shell);border-radius:calc(var(--radius-lg) + var(--pad-shell) + 4px);background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring);transition:box-shadow var(--dur-move) var(--ease-spring),transform var(--dur-move) var(--ease-spring)}
-.mod-offers>li:has(.mod-offer:hover),.mod-offers>li:has(.mod-offer.is-on){box-shadow:0 0 0 var(--hair) color-mix(in srgb,var(--mod) 55%,transparent),var(--shadow-card)}
-.mod-offers>li:has(.mod-offer:active){transform:scale(var(--press))}
-.mod-offer{border:0;border-radius:calc(var(--radius-lg) + 4px);box-shadow:inset 0 var(--hair) 0 var(--core-hi);transition:none;padding:var(--space-2)}
-.mod-offer:hover{box-shadow:inset 0 var(--hair) 0 var(--core-hi);background:var(--surface)}
+/* Les offres : une liste, un filet entre deux offres. Le texte d'abord (titre, description, durée et personnes, prix),
+   une photo seulement si la cave en a mis une, un chevron à droite. Aucune vignette à la place d'une photo absente. */
+.mod-offers{gap:0}
+.mod-offers>li{border-top:var(--hair) solid var(--line)}
+.mod-offers>li:last-child{border-bottom:var(--hair) solid var(--line)}
+.mod-offer{display:flex;align-items:center;gap:var(--space-4);margin:0 calc(var(--space-4) * -1);width:auto;padding:var(--space-5) var(--space-4);border:0;border-radius:var(--radius-lg);background:none;box-shadow:none;transition:background-color var(--dur-touch) var(--ease-spring)}
+.mod-offer:hover,.mod-offer.is-on{background:var(--mod-teinte)}
 .mod-offer:active{transform:none}
-.mod-offer.is-on{background:var(--mod-teinte)}
-.mod-offer .mod-photo{border-radius:calc(var(--radius-lg) - var(--space-1))}
-.mo-t b{font:700 17px/22px var(--font-display);letter-spacing:-.01em;font-stretch:108%}
-.mo-p{border:0;background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring);font-weight:700}
-.mo-fleche{transition:transform var(--dur-move) var(--ease-spring)}
-.mod-offer:hover .mo-fleche{transform:none}
-@media (hover:hover){.mod-offer:hover .mo-fleche{transform:translate(var(--nudge-x),var(--nudge-y)) scale(1.06)}}
-.mod-photo--vide{background:var(--mod-teinte)}
+.mod-offer .mo-t{padding:0;gap:var(--space-1)}
+.mo-t b{font:700 18px/24px var(--font-display);letter-spacing:-.01em;font-stretch:106%}
+.mo-t>span{font-size:14px;line-height:20px}
+.mo-t .mo-f{color:var(--ink-3);-webkit-line-clamp:none;display:block;font-size:13px}
+.mo-t .mo-p{display:block;margin:var(--space-1) 0 0;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font:700 15px/22px var(--font-ui);-webkit-line-clamp:none}
+.mod-offer .mod-photo{width:80px;height:80px;border-radius:var(--radius-md);align-self:flex-start}
+.mo-fleche{display:grid;place-items:center;flex:none;width:auto;height:auto;background:none;color:var(--ink-3);transition:transform var(--dur-move) var(--ease-spring),color var(--dur-touch) var(--ease-spring)}
+@media (hover:hover){.mod-offer:hover .mo-fleche{transform:translateX(var(--nudge-x));color:var(--mod)}}
 
-/* Le récapitulatif : l'offre choisie, teintée de la couleur de la cave. */
-.mod-recap{padding:var(--space-3);border:0;border-radius:var(--radius-lg);background:var(--mod-teinte);box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--mod) 20%,transparent)}
-.mod-recap b{font:700 17px/22px var(--font-display);letter-spacing:-.01em;font-stretch:108%}
-.mod-recap .mod-photo{border-radius:var(--radius-md)}
+/* Le rappel de l'offre choisie : un titre, une ligne, un filet dessous. Pas de boîte. */
+.mod-recap{display:flex;align-items:center;gap:var(--space-4);padding:0 0 var(--space-6);border:0;border-bottom:var(--hair) solid var(--line);border-radius:0;background:none;box-shadow:none}
+.mod-recap b{font:700 19px/26px var(--font-display);letter-spacing:-.01em;font-stretch:106%}
+.mod-recap span{font-size:15px;line-height:22px}
+.mod-recap .mod-photo{width:64px;height:64px;border-radius:var(--radius-md)}
 
-/* Le calendrier et les heures. */
-.mod-cal{padding:var(--space-3);border-radius:var(--radius-lg);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
-.mod-cal-h b{font:700 16px/20px var(--font-display);letter-spacing:-.01em}
+/* Le calendrier et les heures : à plat, sur la carte. */
+.mod-cal{padding:0;border-radius:0;background:none;box-shadow:none}
+.mod-cal-h{margin-bottom:var(--space-3)}
+.mod-cal-h b{font:700 17px/22px var(--font-display);letter-spacing:-.01em}
 .mod-ic{transition:background-color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
 .mod-ic:active{transform:scale(var(--press))}
 .mod-day{transition:background-color var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
 .mod-day:active{transform:scale(var(--press))}
-.mod-day.is-on,.mod-day.is-on:hover{box-shadow:0 8px 14px -8px var(--shadow-tint-brand)}
-.mod-time{border:0;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 var(--hair) var(--line-control),inset 0 calc(var(--hair) * 2) 0 var(--core-hi);transition:box-shadow var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring),background-color var(--dur-touch) var(--ease-spring)}
+.mod-day.is-on,.mod-day.is-on:hover{box-shadow:none}
+.mod-times>b{font:700 17px/22px var(--font-display);letter-spacing:-.01em}
+.mod-time{border:0;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 var(--hair) var(--line-control);transition:box-shadow var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring),background-color var(--dur-touch) var(--ease-spring)}
 .mod-time:hover:not(:disabled){box-shadow:inset 0 0 0 calc(var(--hair) * 2) var(--mod)}
 .mod-time:active{transform:scale(var(--press))}
-.mod-time.is-on,.mod-time.is-on:hover{box-shadow:0 8px 14px -8px var(--shadow-tint-brand)}
+.mod-time.is-on,.mod-time.is-on:hover{box-shadow:none}
 .mod-time.is-full{box-shadow:none}
 
-/* Les compteurs : un plateau, une ligne par noyau. */
-.mod-lignes{gap:var(--pad-shell);padding:var(--pad-shell);border:0;border-radius:calc(var(--radius-lg) + var(--pad-shell));background:var(--surface-side);box-shadow:0 0 0 var(--hair) var(--ring);overflow:visible}
+/* Les compteurs : une ligne par réglage, séparées par un filet. */
+.mod-lignes{display:grid;gap:0;padding:0;border:0;border-top:var(--hair) solid var(--line);border-radius:0;background:none;box-shadow:none;overflow:visible}
 .mod-lignes>.mod-line+.mod-line{border-top:0}
-.mod-lignes .mod-line{border-radius:var(--radius-lg);background:var(--surface);box-shadow:inset 0 var(--hair) 0 var(--core-hi);transition:background-color var(--dur-move) var(--ease-spring),box-shadow var(--dur-move) var(--ease-spring)}
-.mod-lignes .mod-line.is-error{background:color-mix(in srgb,var(--danger) 5%,var(--surface));box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--danger) 35%,transparent)}
-.mod-line-t b{font:700 16px/22px var(--font-display);letter-spacing:-.005em}
-.mod-pas{border:0;background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring);transition:transform var(--dur-touch) var(--ease-spring),background-color var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring)}
-.mod-pas:hover{background:var(--surface-muted);box-shadow:inset 0 0 0 var(--hair) var(--mod)}
+.mod-lignes .mod-line{min-height:76px;row-gap:var(--space-2);padding:var(--space-3) 0;border-bottom:var(--hair) solid var(--line);border-radius:0;background:none;box-shadow:none}
+.mod-lignes .mod-line.is-error{background:color-mix(in srgb,var(--danger) 5%,var(--surface))}
+.mod-line-t b{font:600 16px/22px var(--font-ui)}
+.mod-pas{border:0;background:none;box-shadow:inset 0 0 0 var(--hair) var(--line-control);transition:transform var(--dur-touch) var(--ease-spring),background-color var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring)}
+.mod-pas:hover{background:var(--surface-muted);box-shadow:inset 0 0 0 var(--hair) var(--ink-3)}
 .mod-pas:active{transform:scale(.9)}
-/* Le message de limite (« Au plus 12. ») : un bandeau sous la ligne, sur toute sa largeur, qui descend en douceur. */
-.mod-lignes .mod-line>.ec-erreur-champ{align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:color-mix(in srgb,var(--danger) 9%,var(--surface));box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--danger) 25%,transparent);font:600 14px/20px var(--font-ui);animation:mod-limite var(--dur-move) var(--ease-spring) both}
-.mod-lignes .mod-line>.ec-erreur-champ::before{width:20px;height:20px;margin:0;font-size:13px;box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 16%,transparent)}
-@keyframes mod-limite{from{opacity:0;transform:translateY(-6px)}}
+.mod-compteur .mod-nombre{font:700 20px/26px var(--font-ui)}
+/* Le message de limite (« Au plus 12. ») : sous la ligne, sur toute sa largeur, il descend en douceur. */
+.mod-lignes .mod-line>.ec-erreur-champ{align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:color-mix(in srgb,var(--danger) 9%,var(--surface));box-shadow:none;font:600 14px/20px var(--font-ui);animation:mod-limite var(--dur-move) var(--ease-spring) both}
+.mod-lignes .mod-line>.ec-erreur-champ::before{box-shadow:none}
+@keyframes mod-limite{from{opacity:0}}
 
-/* Coordonnées : un plateau net, des champs larges, des conditions, un total, un bouton plein. */
-.mod-bloc{padding:var(--space-4);border:0;border-radius:var(--radius-lg);background:var(--surface);box-shadow:0 0 0 var(--pad-shell) var(--surface-side),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--ring),inset 0 var(--hair) 0 var(--core-hi);margin:var(--pad-shell)}
-.mod-form>.mod-check{border:0;border-radius:var(--radius-lg);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
-.mod-terms{border-radius:var(--radius-lg);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
-.mod-total{border:0;border-radius:var(--radius-lg);background:var(--mod-teinte);box-shadow:inset 0 0 0 var(--hair) color-mix(in srgb,var(--mod) 20%,transparent)}
-.mod-total b{font:800 24px/28px var(--font-display);letter-spacing:-.02em}
+/* Les coordonnées : des champs larges sur la carte, sans boîte. Les conditions en petit, un total net, un bouton plein. */
+.mod-bloc{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;gap:var(--space-4)}
+.mod-form{gap:var(--space-6)}
+.mod-form>.mod-check{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.mod-terms{margin:0;padding:var(--space-4) 0 0;border-top:var(--hair) solid var(--line);border-radius:0;background:none;box-shadow:none;gap:var(--space-2);font-size:14px;line-height:20px}
+.mod-terms li{display:block}
+.mod-total{padding:var(--space-4) 0 0;border:0;border-top:var(--hair) solid var(--line);border-radius:0;background:none;box-shadow:none}
+.mod-total b{font:800 28px/32px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
 
-/* Les boutons : pilule, flèche dans sa bulle, ressort, appui. */
-.mod-btn{gap:var(--space-3);border:0;font-weight:700;box-shadow:var(--shadow-button);transition:transform var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring),filter var(--dur-touch) var(--ease-spring)}
+/* Les boutons : pilule, flèche dans sa bulle (bouton principal seulement), ressort, appui. Aucune ombre. */
+.mod-foot{padding-top:0}
+.mod-btn{gap:var(--space-3);border:0;font-weight:700;box-shadow:none;transition:transform var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring),filter var(--dur-touch) var(--ease-spring)}
 .mod-btn:hover{filter:brightness(1.08)}
 .mod-btn:active{transform:scale(var(--press))}
-.mod-btn--quiet{box-shadow:inset 0 0 0 var(--hair) var(--line-control);font-weight:600}
+.mod-btn--quiet{background:none;box-shadow:inset 0 0 0 var(--hair) var(--line-control);font-weight:600}
 .mod-btn--quiet:hover{filter:none}
 .mod-btn:disabled{box-shadow:none}
 .mod-btn:has(.mod-btn-ic){padding-right:var(--space-2)}
 .mod-btn-ic{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--mod-bulle);transition:transform var(--dur-move) var(--ease-spring)}
 .mod-btn-ic .ec-icon{width:16px;height:16px}
-@media (hover:hover){.mod-btn:hover .mod-btn-ic{transform:translate(var(--nudge-x),var(--nudge-y)) scale(1.06)}}
-.mod-by{margin-top:var(--space-2)}
+@media (hover:hover){.mod-btn:hover .mod-btn-ic{transform:translate(var(--nudge-x),var(--nudge-y))}}
+.mod-by{margin:var(--space-2) 0 0;font-size:12px;line-height:16px;color:var(--ink-3)}
 
-/* L'entrée : un fondu qui monte, étagé. Seulement transform et opacity ; rien ne bouge pour qui préfère moins de mouvement. */
-@keyframes mod-entree{from{opacity:0;transform:translateY(14px)}}
-.mod-progres,.mod-body>*,.mod-offers>li,.visiteur-cave,.visiteur-carte,.visiteur-securite{animation:mod-entree 700ms var(--ease-spring) both}
-.mod-body>:nth-child(2),.mod-offers>li:nth-child(2){animation-delay:70ms}
-.mod-body>:nth-child(3),.mod-offers>li:nth-child(3){animation-delay:140ms}
-.mod-body>:nth-child(4),.mod-offers>li:nth-child(4){animation-delay:200ms}
-.mod-body>:nth-child(n+5),.mod-offers>li:nth-child(n+5){animation-delay:260ms}
+/* La fin du parcours et la page de paiement : à gauche, un grand titre, une phrase, puis une fiche à filets. Pas de rond, pas de coche. */
+.mod-done{justify-items:start;gap:var(--space-4);padding:0;text-align:left}
+.mod-done>p{max-width:46ch}
+.mod-titre--fin{font-size:36px;line-height:40px}
+.mod-lead{margin:0;color:var(--ink-2);font:400 17px/26px var(--font-ui)}
+.mod-fiche{display:grid;width:100%;margin:var(--space-2) 0 0;border-top:var(--hair) solid var(--line)}
+.mod-fiche>div{display:grid;grid-template-columns:minmax(88px,120px) minmax(0,1fr);gap:var(--space-4);padding:var(--space-3) 0;border-bottom:var(--hair) solid var(--line)}
+.mod-fiche dt{color:var(--ink-3);font:500 14px/22px var(--font-ui)}
+.mod-fiche dd{margin:0;overflow-wrap:anywhere;font:500 16px/22px var(--font-ui)}
+.mod-done .mod-recap{width:100%;text-align:left}
+.mod-foot--center{justify-content:flex-start}
+.pay-total{margin:0}
+
+/* L'entrée : un fondu qui monte, étagé. Seulement transform et opacité ; rien pour qui préfère moins de mouvement. */
+@keyframes mod-entree{from{opacity:0;transform:translateY(10px)}}
+.mod-body>*,.mod-offers>li,.visiteur-cave,.visiteur-carte,.visiteur-securite{animation:mod-entree 600ms var(--ease-spring) both}
+.mod-body>:nth-child(2),.mod-offers>li:nth-child(2){animation-delay:60ms}
+.mod-body>:nth-child(3),.mod-offers>li:nth-child(3){animation-delay:120ms}
+.mod-body>:nth-child(4),.mod-offers>li:nth-child(4){animation-delay:170ms}
+.mod-body>:nth-child(n+5),.mod-offers>li:nth-child(n+5){animation-delay:220ms}
 @media (prefers-reduced-motion:reduce){
-  .mod-progres,.mod-body>*,.mod-offers>li,.visiteur-cave,.visiteur-carte,.visiteur-securite,.mod-lignes .mod-line>.ec-erreur-champ{animation:none}
+  .mod-body>*,.mod-offers>li,.visiteur-cave,.visiteur-carte,.visiteur-securite,.mod-lignes .mod-line>.ec-erreur-champ{animation:none}
   .mod-btn,.mod-btn-ic,.mo-fleche,.mod-pas,.mod-time,.mod-day{transition:none}
 }
 
-/* ---- Ma réservation (/v/) : même plateau, même étiquette, mêmes boutons. ---- */
-.visiteur-cave b{font:800 20px/24px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
-.visiteur-carte{padding:var(--space-6);border:0;border-radius:calc(var(--radius-shell) + 4px);background:var(--surface);box-shadow:0 0 0 calc(var(--pad-shell) + 2px) var(--surface-side),0 0 0 calc(var(--pad-shell) + 2px + var(--hair)) var(--ring),var(--shadow-lift),inset 0 var(--hair) 0 var(--core-hi);margin:calc(var(--pad-shell) + 2px)}
-.visiteur-surtitre{display:inline-flex;align-items:center;gap:.5em;min-height:24px;padding:0 var(--space-3);border-radius:var(--radius-pill);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring);font:600 12px/1 var(--font-ui);letter-spacing:.1em}
-.visiteur-titre{font:800 28px/32px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
-.visiteur-infos li{padding:var(--space-3);border-radius:var(--radius-lg);background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
-.visiteur-heures,.visiteur-validation{border:0;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
-.visiteur-validation{box-shadow:inset 0 0 0 var(--hair) var(--attention-line)}
+/* ---- Ma réservation (/v/) : même carte, même typographie, mêmes boutons. ---- */
+.visiteur{max-width:560px;gap:var(--space-6);padding-top:var(--space-6);padding-bottom:var(--space-10)}
+.visiteur-cave{gap:var(--space-4)}
+.visiteur-cave b{font:800 22px/26px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
+.visiteur-carte{gap:var(--space-6);margin:0;padding:var(--space-8);border:0;border-radius:var(--radius-shell);background:var(--surface);box-shadow:0 0 0 var(--hair) var(--ring),var(--shadow-lift)}
+.visiteur-hero{gap:var(--space-3);padding-bottom:0;border-bottom:0}
+.visiteur-surtitre{display:block;min-height:0;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink-3);font:600 12px/16px var(--font-ui);letter-spacing:.12em}
+.visiteur-titre{font:800 30px/34px var(--font-display);letter-spacing:-.02em;font-stretch:var(--stretch-display)}
+.visiteur-quand{display:block;font:500 17px/24px var(--font-ui)}
+.visiteur-etat{display:block;min-height:0;padding:0;border-radius:0;background:none;font:600 15px/22px var(--font-ui)}
+.visiteur-etat--ok{color:var(--ok-ink)}
+.visiteur-etat--attente{color:var(--attention-ink)}
+.visiteur-etat--annulee,.visiteur-etat--passee{color:var(--ink-2)}
+.visiteur-infos{display:grid;gap:0;margin:0;padding:0;border-top:var(--hair) solid var(--line)}
+.visiteur-infos>div{display:grid;grid-template-columns:minmax(88px,120px) minmax(0,1fr);gap:var(--space-4);padding:var(--space-3) 0;border-bottom:var(--hair) solid var(--line);border-radius:0;background:none;box-shadow:none}
+.visiteur-infos dt{color:var(--ink-3);font:500 14px/22px var(--font-ui)}
+.visiteur-infos dd{margin:0;overflow-wrap:anywhere;font:500 16px/22px var(--font-ui)}
+.visiteur-tard{display:block;margin:0}
+.visiteur-note{padding:0;border-radius:0;background:none;font-size:15px;line-height:22px}
+.visiteur-bouton{min-height:48px}
+.visiteur-heures,.visiteur-validation{padding:var(--space-4);border:0;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 var(--hair) var(--line-control);background:none}
+.visiteur-validation{box-shadow:inset 0 0 0 var(--hair) var(--attention-line);background:var(--attention-tint)}
 .visiteur-heures .ec-chip{border-radius:var(--radius-md);transition:transform var(--dur-touch) var(--ease-spring),border-color var(--dur-touch) var(--ease-spring)}
 .visiteur-heures .ec-chip:active{transform:scale(var(--press))}
+.visiteur-securite{display:block;text-align:left;font-size:13px;line-height:18px;color:var(--ink-3)}
 
 @media (max-width:599px){
-  .mod--in{padding:var(--pad-shell);border-radius:calc(var(--radius-shell) + var(--pad-shell) + 2px)}
-  .mod--in .mod-noyau{padding:var(--space-4);border-radius:var(--radius-shell)}
+  .hpage{margin-top:var(--space-4);gap:var(--space-4)}
+  .mod--in .mod-noyau{padding:var(--space-6) var(--space-4)}
   .hp-top b{font-size:20px;line-height:24px}
-  .mod-titre,.visiteur-titre{font-size:25px;line-height:29px}
-  .mod-progres-l{font-size:14px}
-  .visiteur-carte{padding:var(--space-4);margin:var(--pad-shell)}
-  .mod-cal{padding:var(--space-2)}
+  .mod-titre,.visiteur-titre{font-size:26px;line-height:30px}
+  .mod-titre--fin{font-size:32px;line-height:36px}
+  .mod-offer{margin:0 calc(var(--space-2) * -1);padding:var(--space-4) var(--space-2)}
+  .mod-offer .mod-photo{width:64px;height:64px}
+  .mod-fiche>div,.visiteur-infos>div{grid-template-columns:96px minmax(0,1fr);gap:var(--space-3)}
+  .visiteur-carte{padding:var(--space-6) var(--space-4)}
+  .visiteur{padding-inline:var(--space-3)}
 }
+.visiteur{background:none}
+.pay-moyens .mod-btn{width:100%}
