@@ -9,8 +9,10 @@ import { libelleEtatCreneau, libelleJour, libelleMois, libellePlage, libelleSema
 import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, instantDepuis, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
 import { creneauxSurPlage, externesDuCreneau, externesDuJour, fermetureDu, JOURS_SEMAINE, messageFermeture, type Creneau } from "@/domaine/calendrier/regles";
 import { actualiserAgendas } from "@/db/agendas";
+import { synchroniserAgendasAction } from "../reglages/actions";
+import { BoutonSynchroniser } from "../reglages/agenda/boutons";
 import { DELAI_ARRIERE_PLAN_MS, LIBELLES_SOURCE_AGENDA, type EvenementExterne } from "@/domaine/agendas/choix";
-import { enRetard, lectureLaPlusAncienne, libelleAge, nomSource, plageExterne, titreAffiche } from "@/domaine/agendas/regles";
+import { bilanDepuisCle, enRetard, lectureLaPlusAncienne, libelleAge, messageSynchro, nomSource, plageExterne, titreAffiche } from "@/domaine/agendas/regles";
 import { titreOffre } from "@/domaine/offres/regles";
 import { libelleDuree } from "@/domaine/offres/format";
 import type { OffreEnBase } from "@/db/offres";
@@ -127,7 +129,8 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     offreDe(c.offreId).modeDisponibilite === "dates" && c.etat !== "passe" && c.etat !== "ferme"
       ? dispo.dates.find((x) => x.offreId === c.offreId && x.date === c.date && x.heure === c.heure)?.id
       : undefined;
-  const message = q.fait === "fermeture" ? messageFermeture(Number(q.rf) || 0) : typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
+  const bilan = bilanDepuisCle(q.fait);
+  const message = bilan ? messageSynchro(bilan) : q.fait === "fermeture" ? messageFermeture(Number(q.rf) || 0) : typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
 
   const tuile = (c: Creneau) => {
     const o = offreDe(c.offreId);
@@ -158,6 +161,8 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         data-c-offre={c.offreId}
         data-c-date={c.date}
         data-c-heure={c.heure}
+        data-c-restantes={c.restantes}
+        data-c-etat={c.etat}
         {...(dateId ? { "data-deplacer": dateId, "data-offre": c.offreId, "data-date": c.date, "data-prises": c.prises, title: "Glisse-le vers un autre jour pour le déplacer" } : {})}
       >
         <Lien className="ag-slot-lien" href={lienTuile} draggable={false}>
@@ -168,7 +173,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             {qui.map((r) => (
               <li
                 key={r.id}
-                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
               >
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}
@@ -407,6 +412,8 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         data-c-offre={c.offreId}
         data-c-date={c.date}
         data-c-heure={c.heure}
+        data-c-restantes={c.restantes}
+        data-c-etat={c.etat}
       >
         <h3 className="slot-h">
           <span className="num slot-time">{c.heure}</span>
@@ -421,7 +428,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             {dansCreneau(c).map((r) => (
               <li
                 key={r.id}
-                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
               >
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}
@@ -525,10 +532,16 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         )}
       </div>
       {agendas.length > 0 && (
-        <p className="ag-lecture sync">
+        <div className="ag-lecture sync">
           <Icone icone={RefreshCw} />
-          {lecture ? `Agendas reliés lus ${libelleAge(lecture, maintenant)}` : "Agendas reliés : pas encore lus"}
-        </p>
+          <span>{lecture ? `Agendas reliés lus ${libelleAge(lecture, maintenant)}` : "Agendas reliés : pas encore lus"}</span>
+          {peutAcceder(role, "agendas") && (
+            <form action={synchroniserAgendasAction.bind(null, slug)}>
+              <input type="hidden" name="retour" value={retour} />
+              <BoutonSynchroniser petit />
+            </form>
+          )}
+        </div>
       )}
       {enRetards.length > 0 && (
         <div className="banner banner--warn" role="alert">

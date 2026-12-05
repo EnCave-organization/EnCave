@@ -75,3 +75,29 @@ export function plageExterne(e: EvenementExterne, date: string): string {
   const fin = dateLocale(new Date(e.fin.getTime() - 1)) > date ? "24:00" : heureLocale(e.fin);
   return `${debut}–${fin}`;
 }
+
+/** Ce que « Synchroniser maintenant » a fait, pour le dire à la cave (voir `synchroniserAgendas`). */
+export type BilanSynchronisation = { agendas: number; lus: number; enErreur: number; dejaEnCours: number; evenements: number };
+
+/** Le message affiché après « Synchroniser maintenant ». */
+export function messageSynchro(b: BilanSynchronisation): string {
+  if (b.agendas === 0) return "Aucun agenda relié à relire.";
+  const reste = "les derniers rendez-vous connus restent pris en compte";
+  if (b.lus === 0 && b.enErreur === 0) return "Une lecture est déjà en cours. Réessaie dans quelques secondes.";
+  if (b.lus === 0) return `${b.agendas > 1 ? "Aucun agenda n'a pu être lu" : "L'agenda n'a pas pu être lu"} : ${reste}.`;
+  if (b.enErreur > 0) return `${b.lus} agenda${b.lus > 1 ? "s" : ""} sur ${b.agendas} relu${b.lus > 1 ? "s" : ""}. ${b.enErreur} n'a pas pu être lu : ${reste}.`;
+  const quand = b.lus > 1 ? `${b.lus} agendas relus` : "Agenda relu";
+  return `${quand} à l'instant : ${b.evenements === 0 ? "aucun rendez-vous" : `${b.evenements} rendez-vous`}.`;
+}
+
+/** Le bilan voyage dans l'adresse de retour (`?fait=sync_1_1_0_0_12`) : cinq nombres, jamais de texte libre. */
+export function cleBilan(b: BilanSynchronisation): string {
+  return `sync_${b.agendas}_${b.lus}_${b.enErreur}_${b.dejaEnCours}_${b.evenements}`;
+}
+
+export function bilanDepuisCle(cle: unknown): BilanSynchronisation | null {
+  const m = typeof cle === "string" ? /^sync_(\d{1,4})_(\d{1,4})_(\d{1,4})_(\d{1,4})_(\d{1,6})$/.exec(cle) : null;
+  if (!m) return null;
+  const [agendas, lus, enErreur, dejaEnCours, evenements] = m.slice(1).map(Number);
+  return { agendas, lus, enErreur, dejaEnCours, evenements };
+}

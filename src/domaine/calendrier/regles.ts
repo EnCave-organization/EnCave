@@ -389,6 +389,40 @@ export function verifierFermeture(f: { du: string; au: string; motif: string }):
   return null;
 }
 
+/**
+ * 5.6 — Les jours que la saisie propose d'un toucher : les `combien` prochains jours où la cave peut encore prendre
+ * quelqu'un (ni fermé, ni bloqué, ni passé), de `depuis` à `fin` inclus. `suite` : le jour d'où repartir pour voir
+ * les suivants (`null` s'il n'y en a plus avant `fin`). Avant, la liste s'arrêtait à la première semaine et la cave
+ * ne voyait pas comment réserver trois mois plus loin.
+ */
+export function joursOuverts(
+  offre: OffreCalendrier,
+  offres: OffreCalendrier[],
+  d: Disponibilites,
+  ctx: Contexte,
+  depuis: DateLocale,
+  fin: DateLocale,
+  combien: number,
+): { jours: DateLocale[]; suite: DateLocale | null } {
+  const jours: DateLocale[] = [];
+  for (let jour = depuis; jour <= fin; jour = ajouterJours(jour, 1)) {
+    if (!creneauxDuJour(offre, jour, offres, d, ctx).some((c) => c.etat !== "ferme" && c.etat !== "bloque" && c.etat !== "passe" && !c.horsGrille)) continue;
+    if (jours.length === combien) return { jours, suite: jour };
+    jours.push(jour);
+  }
+  return { jours, suite: null };
+}
+
+/**
+ * E2.4 — Les champs d'une fermeture : « au » commence au jour choisi dans « du » (retour 4.3 de Sam),
+ * sinon le sélecteur s'ouvrait sur un mois avant la date de début. Un « au » trop tôt suit le début.
+ */
+export function bornesFermeture(du: string, au: string, aujourdhui: DateLocale): { minAu: DateLocale; au: string } {
+  if (!estDateLocale(du)) return { minAu: aujourdhui, au };
+  const minAu = du < aujourdhui ? aujourdhui : du;
+  return { minAu, au: !au || au < minAu ? minAu : au };
+}
+
 /** Une paire s'enregistre dans un seul ordre (la plus petite d'abord). */
 export function paireOrdonnee(a: string, b: string): [string, string] {
   if (a === b) throw new Error(MESSAGES_CALENDRIER.soiMeme);

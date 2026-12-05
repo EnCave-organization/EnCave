@@ -17,7 +17,7 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
   const q = await searchParams;
   const cave = await caveOu404(slug, "gerer_reservations");
   const [donnees, visiteur] = await Promise.all([
-    donneesSaisie(cave, { offreId: texte(q.o), date: texte(q.d) }),
+    donneesSaisie(cave, { offreId: texte(q.o), date: texte(q.d), depuis: texte(q.p) }),
     texte(q.v) ? lireVisiteur(cave.id, texte(q.v)!) : Promise.resolve(null),
   ]);
   return (

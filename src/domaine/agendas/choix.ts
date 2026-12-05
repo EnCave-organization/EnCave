@@ -36,6 +36,8 @@ export const ITERATIONS_MAX = 20_000;
 export const DELAI_PAGE_MS = 2_500;
 export const DELAI_CREATION_MS = 4_000;
 export const DELAI_ESSAI_MS = 6_000;
+/** « Synchroniser maintenant » : la cave attend la réponse, comme pour la lecture d'essai. */
+export const DELAI_SYNCHRO_MS = 6_000;
 /** Dans le back-office, la relecture part après la réponse (`after`) : personne n'attend, on peut laisser un peu plus de temps. */
 export const DELAI_ARRIERE_PLAN_MS = 4_000;
 

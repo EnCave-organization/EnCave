@@ -15,6 +15,7 @@ import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { messageRefusJour, REGLES_SUIVI } from "@/domaine/jour/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { titreOffre } from "@/domaine/offres/regles";
+import { libelleDuree } from "@/domaine/offres/format";
 import { Jauge } from "../calendrier-ui";
 import { caveOu404 } from "../donnees";
 import { Montant, Statut } from "../reservations/ui";
@@ -188,10 +189,13 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
     const c = g.creneau;
     const titre = o ? titreOffre(o) : "Offre retirée";
     return (
-      <section className="slot" aria-label={`${g.heure}, ${titre}`}>
+      <section className="ec-card ag-card slot" aria-label={`${g.heure}, ${titre}`}>
         <h3 className="slot-h">
           <span className="num slot-time">{g.heure}</span>
-          <span className="slot-name">{titre}</span>
+          <span className="slot-name">
+            {titre}
+            {o && <span className="quiet"> · {libelleDuree(o.dureeMinutes)}</span>}
+          </span>
           {c && c.etat === "bloque" ? <span className="ec-pill ec-pill--neutral">Bloqué</span> : c ? <Jauge prises={c.prises} capacite={c.capacite} /> : null}
           {c?.etat === "complet" && <span className="ec-pill ec-pill--cancel">Complet</span>}
         </h3>
@@ -275,7 +279,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
         {nAFaire > 0 && (
           <section aria-labelledby="a-faire">
             <h2 className="ec-group-title" id="a-faire">
-              <span className="ec-dot ec-dot--attention" />À faire <span>{nAFaire}</span>
+              À faire <span>{nAFaire}</span>
             </h2>
             <ul className="ec-list ec-list--attention">
               {voitDemandes && j.demandes > 0 && (
@@ -312,7 +316,6 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
 
         <section aria-labelledby="liste-du-jour">
           <h2 className="ec-group-title" id="liste-du-jour">
-            <span className="ec-dot ec-dot--ok" />
             Liste du jour <span>{attendues} pers.</span>
           </h2>
           {fermeture && <p className="quiet">Fermé : {fermeture.motif}.</p>}

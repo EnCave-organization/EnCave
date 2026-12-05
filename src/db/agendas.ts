@@ -165,11 +165,14 @@ export async function retirerAgenda(caveId: string, agendaId: string, b?: Base):
   );
 }
 
+/** Ce qu'a donné la relecture d'un agenda : lu (avec son nombre de rendez-vous), en erreur, ou déjà en cours ailleurs. */
+type IssueRelecture = { etat: "lu"; evenements: number } | { etat: "erreur" } | { etat: "en_cours" };
+
 /**
  * Relire un agenda, si personne ne le lit déjà : le verrou se prend d'un coup (`UPDATE … WHERE verrou expiré`).
  * Un échec ne touche aucun rendez-vous : on garde les derniers connus et on note pourquoi.
  */
-async function relireAgenda(cave: CavePourLire, agendaId: string, maintenant: Date, delaiMs: number, b?: Base): Promise<void> {
+async function relireAgenda(cave: CavePourLire, agendaId: string, maintenant: Date, delaiMs: number, b?: Base): Promise<IssueRelecture> {
   const pris = await avecCave(
     cave.id,
     (tx) =>
@@ -180,7 +183,7 @@ async function relireAgenda(cave: CavePourLire, agendaId: string, maintenant: Da
         .returning({ url: agendasExternes.url }),
     b,
   );
-  if (!pris.length) return;
+  if (!pris.length) return { etat: "en_cours" };
 
   const lu = await lire(pris[0].url, cave, maintenant, delaiMs);
   await avecCave(
@@ -198,6 +201,32 @@ async function relireAgenda(cave: CavePourLire, agendaId: string, maintenant: Da
     },
     b,
   );
+  return lu.ok ? { etat: "lu", evenements: lu.evenements.length } : { etat: "erreur" };
+}
+
+/** Ce que dit « Synchroniser maintenant » : combien d'agendas, combien lus, combien en erreur, combien déjà en cours de lecture. */
+export type BilanSynchro = { agendas: number; lus: number; enErreur: number; dejaEnCours: number; evenements: number };
+
+/**
+ * 4.4 — « Synchroniser maintenant » : relit tous les agendas reliés tout de suite, sans attendre les 5 minutes,
+ * et rend un bilan que l'écran montre. Ne lève jamais : un agenda qui échoue garde ses derniers rendez-vous connus.
+ */
+export async function synchroniserAgendas(cave: CavePourLire, maintenant: Date, delaiMs: number, b?: Base): Promise<BilanSynchro> {
+  const bilan: BilanSynchro = { agendas: 0, lus: 0, enErreur: 0, dejaEnCours: 0, evenements: 0 };
+  try {
+    const tous = await avecCave(cave.id, (tx) => tx.select({ id: agendasExternes.id }).from(agendasExternes), b);
+    bilan.agendas = tous.length;
+    const issues = await Promise.all(tous.map((a) => relireAgenda(cave, a.id, maintenant, delaiMs, b).catch((): IssueRelecture => ({ etat: "erreur" }))));
+    for (const i of issues) {
+      if (i.etat === "lu") [bilan.lus, bilan.evenements] = [bilan.lus + 1, bilan.evenements + i.evenements];
+      else if (i.etat === "erreur") bilan.enErreur++;
+      else bilan.dejaEnCours++;
+    }
+  } catch {
+    // Jamais d'adresse ni de détail : le bilan dit ce qui a été fait.
+    bilan.enErreur = Math.max(bilan.enErreur, bilan.agendas - bilan.lus - bilan.dejaEnCours);
+  }
+  return bilan;
 }
 
 /**

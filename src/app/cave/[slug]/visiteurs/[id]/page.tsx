@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ChevronLeft, Plus } from "lucide-react";
+import { ChevronLeft, NotebookPen, Plus } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -59,7 +59,12 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
                   <div className="ec-row-sub">
                     {r.heure} · {r.adultes + r.enfants} pers.
                   </div>
-                  {r.noteApres && <div className="g-note g-after">{r.noteApres}</div>}
+                  {r.noteApres && (
+                    <div className="g-note g-after">
+                      <Icone icone={NotebookPen} />
+                      {r.noteApres}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <Statut statut={r.statut} devis={r.devis} />

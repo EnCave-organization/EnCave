@@ -5,6 +5,7 @@
 import { LIBELLES_MOYEN, type MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Creneau, EtatCreneau } from "@/domaine/calendrier/regles";
 import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
+import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { formaterChf } from "@/domaine/offres/format";
 import { CANAUX, type EtatDevis, type StatutReservation } from "./choix";
 
@@ -250,4 +251,23 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
     default:
       return majuscule(action.replaceAll("_", " "));
   }
+}
+
+/**
+ * 5.6 — À la saisie, les offres courantes (horaires réguliers, prix connu) se choisissent d'un toucher ; les offres
+ * sur devis et les événements ponctuels (sortie d'entreprise, soirée à dates précises) forment un groupe à part.
+ */
+export function separerOffres<T extends { mode: ModeDisponibilite; modePrix: ModePrix }>(offres: T[]): { courantes: T[]; ponctuelles: T[] } {
+  const ponctuelle = (o: T) => o.mode !== "reguliers" || o.modePrix === "sur_devis";
+  return { courantes: offres.filter((o) => !ponctuelle(o)), ponctuelles: offres.filter(ponctuelle) };
+}
+
+/**
+ * 5.7 — Glisser une réservation dans l'agenda : le créneau visé peut-il la prendre (sans forcer, comme le serveur) ?
+ * Dit le vrai motif avant la confirmation, au lieu d'un refus après coup. Sans refus (ou impossible à vérifier ici) : « null ».
+ */
+export function refusDeplacement(c: { existe: boolean; restantes: number; etat: string } | null, personnes: number): string | null {
+  if (!c) return null;
+  if (!c.existe) return MESSAGES_RESERVATION.heure;
+  return verifierPlace({ etat: c.etat as EtatCreneau, restantes: c.restantes }, personnes, false);
 }

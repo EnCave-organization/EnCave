@@ -149,3 +149,13 @@ form.ec-seg button{flex:1;white-space:normal;line-height:1.2;padding-block:6px}
 .ag-externes .num{min-width:3.2em;color:var(--ink-2)}
 .ag-lecture{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 0;color:var(--ink-2);font-size:13px}
 .ag-card .banner{margin-top:var(--space-3)}
+/* Champs date (retour 4.3) : même hauteur et même ton que les autres champs, icône du calendrier à la couleur du texte. */
+input[type=date].ec-input{appearance:none;min-width:0;font-variant-numeric:tabular-nums;cursor:pointer}
+input[type=date].ec-input::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
+input[type=date].ec-input::-webkit-calendar-picker-indicator{width:20px;height:20px;padding:6px;margin:-6px -6px -6px 0;border-radius:var(--radius-sm);opacity:.65;cursor:pointer;background-size:20px}
+input[type=date].ec-input::-webkit-calendar-picker-indicator:hover{opacity:1;background-color:var(--surface-hover)}
+input[type=date].ec-input:invalid:not(:focus){color:var(--ink-3)}
+/* Une période : deux dates reliées par une flèche, sur une seule ligne même à 390 px. */
+.periode{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:var(--space-2)}
+.periode-fleche{display:grid;place-items:center;min-height:var(--control-md);color:var(--ink-3)}
+.periode-fleche .ec-icon{width:16px;height:16px}

@@ -5,12 +5,12 @@ import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { actualiserAgendas, jetonFlux, listerAgendas } from "@/db/agendas";
 import { AGENDAS_MAX, DELAI_ARRIERE_PLAN_MS, ERREURS_AGENDA, LIBELLES_SOURCE_AGENDA, MESSAGES_ERREUR_AGENDA, NOM_AGENDA_MAX, type ErreurRelier } from "@/domaine/agendas/choix";
-import { libelleAge } from "@/domaine/agendas/regles";
+import { bilanDepuisCle, libelleAge, messageSynchro } from "@/domaine/agendas/regles";
 import { urlDuSite } from "@/lib/url-site";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
-import { regenererFluxAction, relierAgendaAction, retirerAgendaAction } from "../actions";
-import { BoutonRelier, CopierAdresseFlux } from "./boutons";
+import { regenererFluxAction, relierAgendaAction, retirerAgendaAction, synchroniserAgendasAction } from "../actions";
+import { BoutonRelier, BoutonSynchroniser, CopierAdresseFlux } from "./boutons";
 
 export const metadata = { title: "Agenda relié · Réglages · EnCave" };
 
@@ -71,7 +71,8 @@ export default async function PageReglagesAgenda({ params, searchParams }: PageP
   if (agendas.length) after(() => actualiserAgendas(cave, new Date(), DELAI_ARRIERE_PLAN_MS));
   const flux = adressesFlux(cave.slug, jeton);
   const erreur = messageErreur(q.erreur);
-  const message = typeof q.fait === "string" ? MESSAGES_FAIT[q.fait] : undefined;
+  const bilan = bilanDepuisCle(q.fait);
+  const message = bilan ? messageSynchro(bilan) : typeof q.fait === "string" ? MESSAGES_FAIT[q.fait] : undefined;
   const complet = agendas.length >= AGENDAS_MAX;
 
   return (
@@ -92,6 +93,16 @@ export default async function PageReglagesAgenda({ params, searchParams }: PageP
         <section className="stack">
           <section className="ec-card">
             <h2 className="ec-card-title">Agendas lus par EnCave</h2>
+            {agendas.length > 0 && (
+              <form action={synchroniserAgendasAction.bind(null, slug)} className="agenda-synchro">
+                <input type="hidden" name="retour" value={`/cave/${slug}/reglages/agenda`} />
+                <BoutonSynchroniser />
+                <p className="muted">
+                  EnCave relit tes agendas tout seul à chaque visite (au plus toutes les 5 minutes). Ce bouton relit tout de suite. Google met parfois plusieurs heures à publier un
+                  nouveau rendez-vous : s&apos;il n&apos;apparaît pas, il n&apos;est pas encore dans l&apos;adresse.
+                </p>
+              </form>
+            )}
             {agendas.length ? (
               <ul className="agenda-liste">
                 {agendas.map((a) => (

@@ -7,13 +7,13 @@
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Minus, Plus } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { libelleJourRelatif } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
-import { CANAUX_SAISIE, heureRetenue, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { CANAUX_SAISIE, heureRetenue, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
 import type { DonneesSaisie } from "./saisie-donnees";
 import { texteManques } from "@/domaine/offres/regles";
@@ -28,7 +28,7 @@ function Compteur({ nom, libelle, valeur, min, onChange }: { nom: string; libell
   const [frappe, setFrappe] = useState<string | null>(null);
   const changer = (n: number) => (setFrappe(null), onChange(n));
   return (
-    <div className="line">
+    <div className="line compteur">
       <span className="t">
         <b id={`l-${nom}`}>{libelle}</b>
       </span>
@@ -57,6 +57,32 @@ function Compteur({ nom, libelle, valeur, min, onChange }: { nom: string; libell
         </button>
       </span>
       <input type="hidden" name={nom} value={valeur} />
+    </div>
+  );
+}
+
+/**
+ * 5.9 — Ce visiteur a déjà une réservation ce jour-là : un bandeau bien visible, avant d'enregistrer.
+ * Sur le même créneau, le message le dit plus fort : c'est presque sûrement une erreur de saisie.
+ */
+function AlerteDoublon({ slug, nom, date, aujourdhui, doublons, offreId, heure }: { slug: string; nom: string; date: string; aujourdhui: string; doublons: NonNullable<Awaited<ReturnType<typeof chercherVisiteur>>>["doublons"]; offreId: string; heure: string }) {
+  const meme = doublons.some((d) => d.offreId === offreId && d.heure === heure);
+  return (
+    <div className={`banner banner--attention doublon${meme ? " doublon--meme" : ""}`} role="alert">
+      <Icone icone={AlertTriangle} />
+      <span className="t">
+        <b>{meme ? "Doublon probable : même créneau" : "Déjà une réservation ce jour-là"}</b>
+        {nom} a déjà réservé {libelleJourRelatif(date, aujourdhui).toLowerCase()} :{" "}
+        {doublons.map((d, i) => (
+          <span key={d.id}>
+            {i > 0 && ", "}
+            <a className="lnk" href={`/cave/${slug}/reservations/${d.id}`} target="_blank" rel="noreferrer">
+              {d.titreOffre}, {d.heure}, {d.personnes} pers.
+            </a>
+          </span>
+        ))}
+        . {meme ? "Si c'est une erreur, ne l'enregistre pas une deuxième fois." : "Vérifie que ce n'est pas un doublon avant d'enregistrer."}
+      </span>
     </div>
   );
 }
@@ -96,12 +122,12 @@ export function Saisie({
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
   const [langue, setLangue] = useState<Langue>(visiteur?.langue ?? langueCave);
   const [contact, setContact] = useState("");
-  const [connu, setConnu] = useState<{ nom: string; langue: Langue } | null>(null);
+  const [connu, setConnu] = useState<Awaited<ReturnType<typeof chercherVisiteur>>>(null);
   useEffect(() => {
     if (visiteur || !contact.trim()) return;
     let actif = true;
     const minuterie = setTimeout(async () => {
-      const v = await chercherVisiteur(slug, contact).catch(() => null);
+      const v = await chercherVisiteur(slug, contact, donnees.date).catch(() => null);
       if (!actif) return;
       setConnu(v);
       if (v) setLangue(v.langue);
@@ -110,7 +136,7 @@ export function Saisie({
       actif = false;
       clearTimeout(minuterie);
     };
-  }, [contact, slug, visiteur]);
+  }, [contact, slug, visiteur, donnees.date]);
   const offre = donnees.offres.find((o) => o.id === donnees.offreId);
   const n = adultes + enfants;
   /** La langue que la cave connaît pour ce visiteur, dite près des boutons de langue (campagne 2 du 3.12.2026). */
@@ -131,8 +157,11 @@ export function Saisie({
         : null
     : null;
 
-  const aller = (m: { o?: string; d?: string }) => {
+  /** Changer d'offre, de jour ou de page de jours (« Jours suivants », 5.6) : la page se recharge depuis le serveur. */
+  const aller = (m: { o?: string; d?: string; p?: string }) => {
     const p = new URLSearchParams({ o: m.o ?? donnees.offreId, ...(m.d && { d: m.d }) });
+    const depuis = m.p ?? (m.o ? "" : donnees.depuis);
+    if (depuis > donnees.aujourdhui) p.set("p", depuis);
     if (visiteur) p.set("v", visiteur.id);
     setForcer(false);
     recharger(() => router.replace(`?${p}`, { scroll: false }));
@@ -147,6 +176,13 @@ export function Saisie({
     );
   }
 
+  const { courantes, ponctuelles } = separerOffres(donnees.offres);
+  const puceOffre = (o: (typeof donnees.offres)[number]) => (
+    <label key={o.id} className="ec-chip">
+      <input type="radio" name="choix-offre" value={o.id} checked={o.id === offre.id} onChange={() => aller({ o: o.id })} />
+      {o.titre}
+    </label>
+  );
   const options = offre.options.map((o) => ({ ...o, quantite: quantites[o.id] ?? 0 }));
   const montant = montantReservation(offre, adultes, enfants, edition ? [] : options.map((o) => ({ nom: o.nom, prixCentimes: o.prixCentimes, quantite: o.quantite })));
 
@@ -155,31 +191,44 @@ export function Saisie({
       <input type="hidden" name="offre" value={offre.id} />
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
 
-      {!edition &&
-        (donnees.offres.length > OFFRES_EN_PUCES ? (
-          <label className="ec-field">
-            <span className="ec-label">Offre</span>
-            <select className="ec-input" value={offre.id} onChange={(e) => aller({ o: e.target.value })}>
-              {donnees.offres.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.titre}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <fieldset className="ec-field">
-            <legend className="ec-label">Offre</legend>
-            <div className="chips">
-              {donnees.offres.map((o) => (
-                <label key={o.id} className="ec-chip">
-                  <input type="radio" name="choix-offre" value={o.id} checked={o.id === offre.id} onChange={() => aller({ o: o.id })} />
-                  {o.titre}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
+      {!edition && (
+        <>
+          {donnees.offres.length > OFFRES_EN_PUCES ? (
+            <label className="ec-field">
+              <span className="ec-label">Offre</span>
+              <select className="ec-input" value={offre.id} onChange={(e) => aller({ o: e.target.value })}>
+                <optgroup label="Offres courantes">
+                  {courantes.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.titre}
+                    </option>
+                  ))}
+                </optgroup>
+                {ponctuelles.length > 0 && (
+                  <optgroup label="Sur devis et événements">
+                    {ponctuelles.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.titre}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+            </label>
+          ) : (
+            <fieldset className="ec-field">
+              <legend className="ec-label">Offre</legend>
+              <div className="chips">{courantes.map(puceOffre)}</div>
+              {ponctuelles.length > 0 && (
+                <div className="nb-groupe">
+                  <span className="nb-groupe-titre">Sur devis et événements ponctuels</span>
+                  <div className="chips">{ponctuelles.map(puceOffre)}</div>
+                </div>
+              )}
+            </fieldset>
+          )}
+        </>
+      )}
 
       {offre.surDemande ? (
         <div className="row2 keep">
@@ -198,20 +247,29 @@ export function Saisie({
           <fieldset className="ec-field">
             <legend className="ec-label">Jour</legend>
             <div className="chips">
+              {donnees.depuis > donnees.aujourdhui && (
+                <button type="button" className="ec-chip nb-pas" onClick={() => aller({ p: "" })}>
+                  <Icone icone={ChevronLeft} />
+                  Dès aujourd&apos;hui
+                </button>
+              )}
               {donnees.jours.map((d) => (
                 <label key={d} className="ec-chip">
                   <input type="radio" name="choix-jour" value={d} checked={d === donnees.date} onChange={() => aller({ d })} />
                   {libelleJourRelatif(d, donnees.aujourdhui)}
                 </label>
               ))}
-              <input
-                className="ec-input nb-autre"
-                type="date"
-                aria-label="Autre jour"
-                min={donnees.aujourdhui}
-                onChange={(e) => e.target.value && aller({ d: e.target.value })}
-              />
+              {donnees.suite && (
+                <button type="button" className="ec-chip nb-pas" onClick={() => aller({ p: donnees.suite! })}>
+                  Jours suivants
+                  <Icone icone={ChevronRight} />
+                </button>
+              )}
             </div>
+            <label className="nb-date">
+              <span>Une autre date, plus loin dans l&apos;année</span>
+              <input className="ec-input" type="date" aria-label="Autre jour" min={donnees.aujourdhui} onChange={(e) => e.target.value && aller({ d: e.target.value, p: e.target.value })} />
+            </label>
           </fieldset>
           <fieldset className="ec-field">
             <legend className="ec-label">Heure</legend>
@@ -287,6 +345,7 @@ export function Saisie({
               Déjà venu : {connu.nom}.
             </p>
           )}
+          {connu && contact.trim() && connu.doublons.length > 0 && <AlerteDoublon slug={slug} nom={connu.nom} date={donnees.date} aujourdhui={donnees.aujourdhui} doublons={connu.doublons} offreId={offre.id} heure={heure} />}
           <div className="nb-segs">
             <fieldset className="ec-field">
               <legend className="ec-label">Langue</legend>

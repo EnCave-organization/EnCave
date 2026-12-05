@@ -15,6 +15,7 @@ import { actionsPossibles, etatDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUT
 import { configEnvoi, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../../donnees";
+import { ChiffrerPrix } from "./chiffrer-prix";
 import { accepter, chiffrer, confirmer, presence, rembourser } from "../actions";
 import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
 import { etatEncaissement, MESSAGES_PAIEMENT, payeNet, remboursePar } from "@/domaine/paiement/regles";
@@ -186,13 +187,8 @@ export default async function PageReservation({ params, searchParams }: PageProp
             <section className="ec-card ec-card--attention">
               <h2 className="ec-card-title">{r.devis === "envoye" ? "Changer le prix" : "Chiffrer la demande"}</h2>
               <form action={chiffrer.bind(null, slug, id)} className="form">
-                <label className="ec-field">
-                  <span className="ec-label">Prix par personne, en CHF</span>
-                  <input className="ec-input" name="prix" inputMode="decimal" required defaultValue={r.prixDevisCentimes ? r.prixDevisCentimes / 100 : ""} />
-                  <span className="ec-help">
-                    Pour {r.adultes + r.enfants} personnes. {r.remarques}
-                  </span>
-                </label>
+                <ChiffrerPrix personnes={r.adultes + r.enfants} depart={r.prixDevisCentimes ? r.prixDevisCentimes / 100 : null} />
+                {r.remarques && <p className="ec-help chiffrer-remarque">{r.remarques}</p>}
                 <div className="sh-foot" style={{ marginTop: 0 }}>
                   <button type="submit" className="ec-btn ec-btn--primary">
                     <Icone icone={Send} />

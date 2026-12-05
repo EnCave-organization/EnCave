@@ -185,6 +185,36 @@ export function visiteurParContact(caveId: string, contact: string, b?: Base): P
   );
 }
 
+export type DoublonPossible = {
+  nom: string;
+  langue: Langue;
+  reservations: { id: string; offreId: string; titreOffre: string; heure: string; personnes: number }[];
+};
+
+/**
+ * 5.9 — Avant d'enregistrer : ce visiteur (retrouvé par son e-mail ou son téléphone, jamais par le nom seul)
+ * a-t-il déjà une réservation ce jour-là ? Sert à prévenir d'un doublon. `null` : visiteur inconnu. Lecture seule.
+ */
+export async function doublonsPossibles(caveId: string, contact: string, date: string, b?: Base): Promise<DoublonPossible | null> {
+  if (!estDateLocale(date)) return null;
+  const v = await visiteurParContact(caveId, contact, b);
+  if (!v) return null;
+  const lignes = await avecCave(
+    caveId,
+    async (tx) => {
+      const l = await tx
+        .select({ id: reservations.id, offreId: reservations.offreId, heure: reservations.heure, adultes: reservations.adultes, enfants: reservations.enfants })
+        .from(reservations)
+        .where(and(eq(reservations.visiteurId, v.id), eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+        .orderBy(asc(reservations.heure));
+      const t = l.length ? await titres(tx) : new Map<string, string>();
+      return l.map((r) => ({ id: r.id, offreId: r.offreId, titreOffre: t.get(r.offreId) ?? "Sans titre", heure: r.heure, personnes: r.adultes + r.enfants }));
+    },
+    b,
+  );
+  return { nom: v.nom, langue: v.langue, reservations: lignes };
+}
+
 /** E3.1 — Saisie par la cave. Confirmée d'emblée, sauf offre sur devis : demande à chiffrer (E3.8). */
 export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<{ id: string; numero: number }> {
   const refus = verifierSaisie(s);
