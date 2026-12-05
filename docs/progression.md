@@ -103,6 +103,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - **Fait :** à la demande de Sam (« tout est collé, le bouton Envoyer est bizarre, on ne comprend pas le bouton parler »), l'îlot du bas de `/assistant` est refait avec `high-end-visual-design` et `impeccable layout` : « Essaie par exemple » au-dessus des exemples, champ large dans une carte à double bord, bouton « Parler » écrit en toutes lettres (« J'ai fini » pendant l'écoute), « Envoyer » écrit, grisé tant que le champ est vide. L'îlot reste en bas de l'écran, au-dessus de la barre du téléphone. Seule l'interface change, pas la logique de l'assistant.
 - **À trancher par Sam :** rien.
 
+### 05.12.2026 — Plugin ponytail
+- Fait : code du plugin relu (hooks locaux, aucun appel réseau par défaut, gratuit), activé pour tout le repo dans `.claude/settings.json`, figé sur v5.3.3 (D-107).
+- À trancher par Sam : rien. S'il trouve les réponses trop sèches : `/ponytail lite` ou `/ponytail off`.
+
 ### 05.12.2026 — Correctifs du 2e tour de test de Sam
 - Fait : 31 retours lus (dont 9 bloquants), quatre lots corrigés : inscription et offres, agenda et réservations, page des visiteurs et paiement, demandes, assistant et navigation (D-106).
 - Trouvé : la tâche du soir (résumé, rappels, places des paiements expirés) ne tourne pas, `CRON_SECRET` manque chez Vercel.
