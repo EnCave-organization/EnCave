@@ -6,8 +6,8 @@ allowed-tools: Bash(ffmpeg *) Bash(ffprobe *) Bash(treg --version) Bash(treg con
 ---
 
 > **Encadré EnCave (D-101).** Les règles du repo passent avant celles de ce skill (`CLAUDE.md`, `.claude/rules/`, [[reseaux-sociaux]]).
-> - Treg passe par les outils `mcp__Treg__*` ou l'agent `treg`. Ne jamais lancer `curl … install.sh | sh`, `npx skills` ni `npx playwright install` : ffmpeg, Node et Playwright sont déjà là. `npx hyperframes` est permis (open source, gratuit).
-> - Rien ne part sur Instagram, TikTok, YouTube ou LinkedIn sans le oui de Sam (D-098). Un appel payant reste sous 10 $ par tâche et va dans `docs/depenses.md`.
+> - Treg passe par les outils `mcp__Treg__*` ou l'agent `treg`. Ne jamais lancer `curl … install.sh | sh`, `npx skills` ni `npx playwright install` : ffmpeg, Node et Playwright sont déjà là. `npx hyperframes` est permis (open source, gratuit). Saute toute étape d'installation du texte plus bas (`treg login`, `claude mcp add`, `brew install`…).
+> - Rien ne part sur Instagram, TikTok, YouTube ou LinkedIn sans le oui de Sam (D-098). Un appel payant (Treg, Veo, Runway, HeyGen, ElevenLabs…) reste sous 10 $ par tâche et va dans `docs/depenses.md` ; un outil payant par abonnement demande l'accord de Sam.
 > - `short-editing`, `studio-setup`, `editing`, `steal`, `vox`, `clips`, `short-translate`, `codex-images` ne sont pas installés : le montage passe par HyperFrames (skill `video`) et ffmpeg. Quand ce skill les cite, fais l'étape avec HyperFrames ou saute-la.
 > - On parle aux caves du Valais, en français, au vouvoiement (D-095). Le vin et le terroir d'abord. Dossier de travail `video-agent/` : jamais commité.
 
