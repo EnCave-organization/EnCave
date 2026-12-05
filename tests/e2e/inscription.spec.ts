@@ -273,6 +273,8 @@ test.describe("premiers pas (D-099)", () => {
     await puce(page, "Mer").click();
     await page.getByLabel("Adresse du caveau").fill("Rue du Caveau 3, Fully");
     await continuer(page);
+    // Attendre la fin de l'enregistrement avant de revenir : sinon le retour coupe l'action en cours.
+    await expect(page.getByText("Premiers pas : 2 sur 4")).toBeVisible();
     await page.goto(`/premiers-pas/${slug}/cave`);
     await expect(page.getByRole("checkbox", { name: "Allemand" })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: "Mercredi" })).toBeChecked();
