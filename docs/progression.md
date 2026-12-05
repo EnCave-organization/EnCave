@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-04
+maj: 2026-12-05
 ---
 
 # Progression
