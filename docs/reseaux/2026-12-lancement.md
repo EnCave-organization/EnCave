@@ -2,7 +2,7 @@
 type: lot-reseaux
 compte: "@encaveapp (Instagram)"
 maj: 2026-12-05
-statut: à relire par Sam
+statut: en réserve (D-105), pour le lancement auprès des caves
 ---
 
 # Lancement d'Instagram : profil et 9 premiers posts
