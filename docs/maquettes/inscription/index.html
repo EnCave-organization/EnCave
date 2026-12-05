@@ -162,6 +162,11 @@ h2{font:700 var(--fs-lg)/1.25 var(--display);font-stretch:104%;margin:0}
 .sum{margin:var(--s-2) 0 0;color:var(--ink2)}
 .sum b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .quiet{margin:var(--s-4) 0 0;font-size:var(--fs-sm);color:var(--ink3)}
+.sso{display:grid;gap:var(--s-2)}
+.sso .btn{justify-content:center;gap:var(--s-2)}
+.sso .lg{font-weight:700;width:18px;text-align:center}
+.ou{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0;font-size:var(--fs-sm);color:var(--ink3)}
+.ou::before,.ou::after{content:"";flex:1;height:var(--hair);background:var(--line)}
 .form{display:grid;gap:var(--s-4);margin-top:var(--s-5)}
 
 /* champs */
@@ -427,17 +432,15 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
    <option value="entrer">1 · Entrer</option>
    <option value="code">2 · Code</option>
    <option value="code-faux">2 · Code faux</option>
-   <option value="inconnue">3 · Adresse inconnue</option>
-   <option value="cave">4 · Retrouver ma cave</option>
-   <option value="cave-choisie">4 · Cave choisie</option>
-   <option value="cave-main">4 · Ma cave n'est pas dans la liste</option>
-   <option value="toi">5 · Toi</option>
-   <option value="pas1">6 · Premiers pas 1/4 Ta cave</option>
-   <option value="pas2">6 · Premiers pas 2/4 Ta première offre</option>
-   <option value="pas2-dicte">6 · 2/4 Offre dictée</option>
-   <option value="pas3">6 · Premiers pas 3/4 Tes horaires</option>
-   <option value="pas4">6 · Premiers pas 4/4 Ton lien</option>
-   <option value="aujourdhui">7 · Aujourd'hui, premier jour</option>
+   <option value="cave">3 · Ouvrir ma cave</option>
+   <option value="cave-choisie">3 · Cave choisie</option>
+   <option value="cave-main">3 · Ma cave n'est pas dans la liste</option>
+   <option value="pas1">4 · Premiers pas 1/4 Ta cave</option>
+   <option value="pas2">4 · Premiers pas 2/4 Ta première offre</option>
+   <option value="pas2-dicte">4 · 2/4 Offre dictée</option>
+   <option value="pas3">4 · Premiers pas 3/4 Tes horaires</option>
+   <option value="pas4">4 · Premiers pas 4/4 Ton lien</option>
+   <option value="aujourdhui">5 · Aujourd'hui, premier jour</option>
   </select>
  </label>
  <button type="button" id="theme" aria-pressed="false">Sombre</button>
@@ -448,9 +451,14 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
 
  <!-- 1 · Entrer -->
  <section class="scr" id="s-entrer" hidden aria-labelledby="h-entrer"><div class="shell"><div class="core">
-  <div style="--i:0"><span class="eyebrow">Cave du Valais</span></div>
+  <div style="--i:0"><span class="eyebrow">Se connecter ou ouvrir sa cave</span></div>
   <h1 id="h-entrer" tabindex="-1" style="--i:1">Entre dans ta cave</h1>
-  <p class="sum" style="--i:2">Ton adresse e-mail suffit. Tu reçois un code de 6 chiffres, sans mot de passe à retenir.</p>
+  <p class="sum" style="--i:2">Sans mot de passe : ton compte Google ou Microsoft, ou un code de 6 chiffres reçu par e-mail.</p>
+  <div class="sso" style="--i:3">
+   <button class="btn block" type="button" data-say="Maquette : la fenêtre Google s'ouvre ici. Livré avec la connexion de l'agenda Google."><span class="lg" aria-hidden="true">G</span>Continuer avec Google</button>
+   <button class="btn block" type="button" data-say="Maquette : la fenêtre Microsoft s'ouvre ici. Livré avec la connexion d'Outlook."><span class="lg" aria-hidden="true">M</span>Continuer avec Microsoft</button>
+  </div>
+  <div class="ou" style="--i:3">ou avec ton e-mail</div>
   <form class="form" id="f-entrer" novalidate style="--i:3">
    <div class="field" id="fl-email">
     <label class="lab" for="email">Adresse e-mail</label>
@@ -461,7 +469,7 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
     <button class="btn pri block" type="submit">Recevoir mon code<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
    </div>
   </form>
-  <p class="quiet" style="--i:4">Tu as déjà une cave ou tu veux en ouvrir une : le chemin est le même. Tu restes connecté 60 jours sur cet appareil. Gratuit pendant le pilote.</p>
+  <p class="quiet" style="--i:4">Tu as déjà une cave ou tu veux en ouvrir une : le chemin est le même. Tu restes connecté 60 jours sur cet appareil. 30 jours gratuits, sans carte.</p>
  </div></div></section>
 
  <!-- 2 · Code -->
@@ -483,22 +491,11 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
   <p class="maq" style="--i:4">Maquette : tape 6 chiffres au hasard (000000 pour voir l'erreur). Une adresse qui commence par « demo » est connue et entre directement. Toute autre est inconnue.</p>
  </div></div></section>
 
- <!-- 3 · Adresse inconnue -->
- <section class="scr" id="s-inconnue" hidden aria-labelledby="h-inconnue"><div class="shell"><div class="core">
-  <div class="seal" style="--i:0"><svg class="ic"><use href="#i-glass"/></svg></div>
-  <h1 id="h-inconnue" tabindex="-1" style="--i:1">Cette adresse n'a pas encore de cave</h1>
-  <p class="sum" style="--i:2"><b data-email>camille@trois-murets.example</b> est bien confirmée. Aucune cave n'y est encore liée. Ouvre la tienne, ça prend quelques minutes.</p>
-  <div class="bar" style="--i:3">
-   <button class="btn pri block" type="button" data-go="cave">Ouvrir ma cave<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
-   <button class="btn lnk block" type="button" data-go="entrer">Je me suis trompé d'adresse</button>
-  </div>
- </div></div></section>
-
  <!-- 4 · Retrouver ma cave -->
  <section class="scr" id="s-cave" hidden aria-labelledby="h-cave"><div class="shell"><div class="core">
-  <div class="toprow" style="--i:0"><button class="back" type="button" data-go="inconnue" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button><span class="eyebrow">Ouvrir ma cave · 1 sur 2</span></div>
-  <h1 id="h-cave" tabindex="-1" style="--i:1">Retrouve ta cave</h1>
-  <p class="sum" style="--i:2">Cherche par nom ou par commune. On remplit le reste pour toi.</p>
+  <div class="toprow" style="--i:0"><button class="back" type="button" data-go="entrer" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button><span class="eyebrow">Ouvrir ma cave</span></div>
+  <h1 id="h-cave" tabindex="-1" style="--i:1">Bienvenue. Retrouve ta cave</h1>
+  <p class="sum" style="--i:2"><b data-email>camille@trois-murets.example</b> est confirmée et n'a pas encore de cave. Cherche la tienne par nom ou par commune, on remplit le reste. <button class="btn lnk" type="button" data-go="entrer" style="min-height:0;padding:0;display:inline">Pas la bonne adresse ?</button></p>
   <div class="form" style="--i:3">
    <div id="zone-recherche" class="blk">
     <div class="search">
@@ -512,34 +509,20 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
     <div class="field"><label class="lab" for="c-nom">Nom de la cave</label><input class="inp" id="c-nom" autocomplete="organization"><span class="err">Écris le nom de ta cave.</span></div>
     <div class="field"><label class="lab" for="c-com">Commune</label><input class="inp" id="c-com" autocomplete="address-level2"><span class="err">Écris ta commune.</span></div>
     <div class="field"><label class="lab" for="c-site">Site web <span class="opt">(facultatif)</span></label><input class="inp" id="c-site" inputmode="url" autocomplete="url" placeholder="www.ta-cave.ch"></div>
+    <div class="row2">
+     <div class="field" id="fl-pre"><label class="lab" for="pre">Ton prénom</label><input class="inp" id="pre" autocomplete="given-name" value="Camille"><span class="err">Écris ton prénom.</span></div>
+     <div class="field" id="fl-nom"><label class="lab" for="nom">Ton nom</label><input class="inp" id="nom" autocomplete="family-name" value="Dorsaz"><span class="err">Écris ton nom.</span></div>
+    </div>
+    <div class="field" id="fl-cgu">
+     <label class="check"><input type="checkbox" id="cgu"><span class="box"><svg class="ic"><use href="#i-check"/></svg></span><span>J'accepte les <a href="#" data-say="Maquette : les conditions s'ouvrent ici.">conditions d'utilisation</a> et la <a href="#" data-say="Maquette : la politique de confidentialité s'ouvre ici.">politique de confidentialité</a>.</span></label>
+     <span class="err">Coche la case pour ouvrir ta cave.</span>
+    </div>
    </div>
   </div>
   <div class="bar" style="--i:4">
-   <button class="btn pri block" type="button" id="btn-cave">Continuer<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+   <button class="btn pri block" type="button" id="btn-cave">Ouvrir ma cave<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+   <p class="quiet" style="margin:0;text-align:center">30 jours gratuits, sans carte. Rien à payer maintenant.</p>
   </div>
- </div></div></section>
-
- <!-- 5 · Toi -->
- <section class="scr" id="s-toi" hidden aria-labelledby="h-toi"><div class="shell"><div class="core">
-  <div class="toprow" style="--i:0"><button class="back" type="button" data-go="cave-choisie" aria-label="Retour"><svg class="ic"><use href="#i-back"/></svg></button><span class="eyebrow">Ouvrir ma cave · 2 sur 2</span></div>
-  <h1 id="h-toi" tabindex="-1" style="--i:1">Et toi ?</h1>
-  <p class="sum" style="--i:2">De quoi te joindre, rien de plus.</p>
-  <form class="form" id="f-toi" novalidate style="--i:3">
-   <div class="row2">
-    <div class="field" id="fl-pre"><label class="lab" for="pre">Prénom</label><input class="inp" id="pre" autocomplete="given-name" value="Camille"><span class="err">Écris ton prénom.</span></div>
-    <div class="field" id="fl-nom"><label class="lab" for="nom">Nom</label><input class="inp" id="nom" autocomplete="family-name" value="Dorsaz"><span class="err">Écris ton nom.</span></div>
-   </div>
-   <div class="field" id="fl-tel"><label class="lab" for="tel">Téléphone</label><input class="inp" id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="079 123 45 67" value="079 555 01 23"><span class="help">On t'écrit sur WhatsApp quand une réservation arrive. Jamais de publicité.</span><span class="err">Ce numéro n'est pas valable.</span></div>
-   <div class="field"><span class="lab">Adresse e-mail</span><div class="verified"><svg class="ic"><use href="#i-check"/></svg><span><span data-email>camille@trois-murets.example</span><small>Confirmée par le code reçu</small></span></div></div>
-   <div class="field" id="fl-cgu">
-    <label class="check"><input type="checkbox" id="cgu"><span class="box"><svg class="ic"><use href="#i-check"/></svg></span><span>J'accepte les <a href="#" data-say="Maquette : les conditions s'ouvrent ici.">conditions d'utilisation</a> et la <a href="#" data-say="Maquette : la politique de confidentialité s'ouvre ici.">politique de confidentialité</a>.</span></label>
-    <span class="err">Coche la case pour ouvrir ta cave.</span>
-   </div>
-   <div class="bar">
-    <button class="btn pri block" type="submit">Ouvrir ma cave<span class="bub"><svg class="ic"><use href="#i-arrow"/></svg></span></button>
-    <p class="quiet" style="margin:0;text-align:center">Gratuit pendant le pilote : rien à payer maintenant.</p>
-   </div>
-  </form>
  </div></div></section>
 
  <!-- 6.1 · Ta cave -->
@@ -691,9 +674,10 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
    </div>
    <div class="shell card"><div class="core">
     <h2>Pour aller plus loin</h2>
-    <div class="prog"><div class="meter" style="--p:.2"><b></b></div><span>1 sur 5</span></div>
+    <div class="prog"><div class="meter" style="--p:.17"><b></b></div><span>1 sur 6</span></div>
     <ul class="todo">
      <li><div class="done"><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Ta première offre est en ligne</b><small>Fait.</small></span></div></li>
+     <li><a href="#" data-say="Maquette : on te demande ton numéro et on t'envoie un message d'essai."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Recevoir les alertes sur WhatsApp</b><small>Ton numéro, pour savoir dès qu'une réservation arrive.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
      <li><a href="#" data-say="Maquette : l'inscription Stripe s'ouvre ici."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Encaisser en ligne</b><small>L'inscription chez Stripe est longue : prévois un moment calme.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
      <li><a href="#" data-say="Maquette : Réglages, Équipe."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Ajouter ton équipe</b><small>Une secrétaire, un associé : chacun a son accès.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
      <li><a href="#" data-say="Maquette : Réglages, Module du site."><span class="ck"><svg class="ic"><use href="#i-check"/></svg></span><span><b>Mettre le module sur ton site</b><small>Un bouton « Réserver » directement chez toi.</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a></li>
@@ -723,7 +707,7 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
     {nom:"Cave des Trois Murets",commune:"Fully",site:"www.trois-murets.example",langues:"FR / EN"},
     {nom:"Cave de la Tour Ronde",commune:"Salquenen",site:"www.tour-ronde.example",langues:"DE / EN / FR"},
     {nom:"Domaine des Quatre Pierres",commune:"Chamoson",site:"www.quatre-pierres.example",langues:"FR"},
-    {nom:"Cave du Vieux Pressoir",commune:"Fully",site:"www.vieux-pressoir.example",langues:"FR / DE"}
+    {nom:"Cave des Sept Ceps",commune:"Fully",site:"www.sept-ceps.example",langues:"FR / DE"}
   ];
   var MODELES=[
     {titre:"Dégustation de 5 vins",prix:"25",duree:60,places:8},
@@ -773,7 +757,7 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
   function verifier(){
     var v=valeurCode();if(v.length<6){codeFaux();$("#err-code").textContent="Il manque des chiffres : le code en a 6.";return}
     if(v==="000000"){$("#err-code").textContent="Ce code n'est pas bon. Il reste 2 essais.";codeFaux();return}
-    go(/^demo/i.test(etat.email)?"aujourdhui":"inconnue");
+    go(/^demo/i.test(etat.email)?"aujourdhui":"cave");
   }
 
   /* ---- formulaires ---- */
@@ -810,8 +794,10 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
   $("#btn-cave").addEventListener("click",function(){
     if($("#picked").hidden){qIn.focus();toast("Choisis ta cave dans la liste, ou saisis-la à la main.");return}
     var ok=true;[["#c-nom"],["#c-com"]].forEach(function(s){var el=$(s[0]),f=el.closest(".field"),b=!el.value.trim();f.classList.toggle("bad",b);if(b)ok=false});
+    [["#pre","#fl-pre"],["#nom","#fl-nom"]].forEach(function(s){var f=$(s[1]),b=!$(s[0]).value.trim();f.classList.toggle("bad",b);if(b)ok=false});
+    var c=$("#cgu").checked;$("#fl-cgu").classList.toggle("bad",!c);if(!c)ok=false;
     if(!ok)return;
-    majCave();go("toi");
+    majCave();go("pas1");
   });
   function majCave(){
     var n=$("#c-nom").value.trim()||CAVES[0].nom;
@@ -821,14 +807,6 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
     var s=slug(n)||"ma-cave";$("#lien").textContent="encave.ch/r/"+s;etat.slug=s;
   }
 
-  $("#f-toi").addEventListener("submit",function(e){
-    e.preventDefault();var ok=true;
-    function t(id,fl,test){var f=$(fl);var b=!test($(id).value.trim());f.classList.toggle("bad",b);if(b)ok=false}
-    t("#pre","#fl-pre",function(v){return v});t("#nom","#fl-nom",function(v){return v});
-    t("#tel","#fl-tel",function(v){return v.replace(/\D/g,"").length>=9});
-    var c=$("#cgu").checked;$("#fl-cgu").classList.toggle("bad",!c);if(!c)ok=false;
-    if(!ok)return;majCave();go("pas1");
-  });
 
   /* premiers pas */
   function logo(on){
@@ -905,7 +883,7 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
   });
 
   /* ---- navigation ---- */
-  var ECRANS=["entrer","code","inconnue","cave","toi","pas1","pas2","pas3","pas4"];
+  var ECRANS=["entrer","code","cave","pas1","pas2","pas3","pas4"];
   var cur="entrer";
   function go(nom,focus){
     var base=nom,variante="";
@@ -930,7 +908,7 @@ body:not([data-mode=app]) .toast{bottom:var(--s-5)}
       }
       if(base==="code"){cases.forEach(function(c){c.value=""});$("#fl-code").classList.remove("bad");codeBox.classList.remove("bad");if(variante==="faux"){"000000".split("").forEach(function(d,i){cases[i].value=d});codeFaux()}}
       if(base==="pas2"&&variante==="dicte"){$$(".model").forEach(function(x){x.setAttribute("aria-pressed","false")});remplir(MODELES[0]);$("#ia-note").hidden=false}
-      if(base==="pas1"||base==="toi"||base==="pas3")majCave();
+      if(base==="pas1"||base==="pas3")majCave();
       if(base==="pas3"){majJours();slots()}
       if(base==="pas4")majCave();
       $$("[data-email]").forEach(function(e){e.textContent=etat.email});

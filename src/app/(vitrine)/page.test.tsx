@@ -203,6 +203,13 @@ describe("landing « / »", () => {
     expect(barre.querySelectorAll("a.btn")).toHaveLength(1);
   });
 
+  it("montre « Se connecter » dans la barre, à toutes les tailles, vers la connexion", () => {
+    const { container } = render(<Accueil />);
+    const lien = container.querySelector("header.nav a.co")!;
+    expect(texte(lien)).toBe("Se connecter");
+    expect(lien.getAttribute("href")).toBe("/connexion");
+  });
+
   it("garde six questions dans la FAQ, repliées au départ", () => {
     const { container } = render(<Accueil />);
     const questions = container.querySelectorAll(".qa details");
