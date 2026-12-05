@@ -29,8 +29,8 @@ test("E8.1, E8.2 — le visiteur paie l'événement en entier avec TWINT, la ré
   await page.getByRole("button", { name: "Payer · 130 CHF" }).click();
 
   await expect(page.getByRole("heading", { name: "Paiement" })).toBeVisible();
-  await expect(page.getByText("Démonstration : aucun montant n'est débité.")).toBeVisible();
-  await expect(page.locator(".mod-hint", { hasText: "Vos places sont tenues 15 minutes pendant le paiement." })).toBeVisible();
+  await expect(page.getByText("Mode démonstration : rien n'est débité.")).toBeVisible();
+  await expect(page.locator(".mod-hint", { hasText: "Vos places sont gardées pour vous 15 minutes, le temps de payer." })).toBeVisible();
   await sansDefilementHorizontal(page);
   await page.getByRole("button", { name: "Payer avec TWINT" }).click();
 

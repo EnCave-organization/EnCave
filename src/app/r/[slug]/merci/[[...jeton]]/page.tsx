@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { Check } from "lucide-react";
-import { Icone } from "@/composants/icones";
 import { Lien } from "@/composants/attente";
 import { trouverCave } from "@/db/offres";
 import { lireParJeton } from "@/db/lien-personnel";
@@ -39,44 +37,52 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
   return (
     <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/merci${jeton?.[0] ? `/${jeton[0]}` : ""}`}>
       <div className="mod-done" role="status">
-        <span className="mod-ok">
-          <Icone icone={Check} taille={28} />
-        </span>
-        <h1 className="mod-titre">{titre}</h1>
-        <p>{texte}</p>
+        <h1 className="mod-titre mod-titre--fin">{titre}</h1>
+        <p className="mod-lead">{texte}</p>
         {r && (
-          <div className="mod-recap">
+          <dl className="mod-fiche">
             <div>
-              <b>{r.offreTitre ?? TYPE_OFFRE_PAR_LANGUE[langue][r.typeOffre]}</b>
-              <span>
-                {majuscule(jourEnLangue(r.date, langue, { annee: false }))}, {L.heure(r.heure)} · {T.personnes(r.personnes)}
-              </span>
-              <span>{r.lieu}</span>
-              {r.paye.centimes > 0 && (
-                <span>
+              <dt>{L.offre}</dt>
+              <dd>{r.offreTitre ?? TYPE_OFFRE_PAR_LANGUE[langue][r.typeOffre]}</dd>
+            </div>
+            <div>
+              <dt>{L.date}</dt>
+              <dd>
+                {majuscule(jourEnLangue(r.date, langue, { annee: false }))}, {L.heure(r.heure)}
+              </dd>
+            </div>
+            <div>
+              <dt>{L.qui}</dt>
+              <dd>{T.personnes(r.personnes)}</dd>
+            </div>
+            {r.lieu && (
+              <div>
+                <dt>{L.lieu}</dt>
+                <dd>{r.lieu}</dd>
+              </div>
+            )}
+            {r.paye.centimes > 0 && (
+              <div>
+                <dt>{L.montant}</dt>
+                <dd>
                   {L.paye(formaterChf(r.paye.centimes), r.paye.moyen ? L.moyens[r.paye.moyen] : "")}
                   {r.montantCentimes && r.montantCentimes > r.paye.centimes ? `, ${L.solde(formaterChf(r.montantCentimes - r.paye.centimes))}` : ""}
-                </span>
-              )}
-            </div>
-          </div>
+                </dd>
+              </div>
+            )}
+          </dl>
         )}
         {/* Une demande sur devis n'a pas de créneau vérifié : on ne le dit pas (campagne E5 de la secrétaire). */}
-        {r && !r.devis && (
-          <p className="mod-hint">
-            <Icone icone={Check} taille={14} />
-            {T.reverifiees}
-          </p>
-        )}
+        {r && !r.devis && <p className="mod-hint">{T.reverifiees}</p>}
         <div className="mod-foot mod-foot--center">
-          <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat)}>
-            {T.encore}
-          </Lien>
           {r && jeton && (
             <a className="mod-btn" href={`/v/${slug}/${jeton[0]}`} target="_blank" rel="noopener noreferrer">
               {T.voirReservation}
             </a>
           )}
+          <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat)}>
+            {T.encore}
+          </Lien>
         </div>
       </div>
     </Coquille>

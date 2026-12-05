@@ -670,3 +670,10 @@ maj: 2026-12-05
 **Alternatives écartées :** suivre la branche `main` du plugin (code tiers qui change sans relecture) ; copier ses skills dans `.claude/skills/` (perd les hooks et les mises à jour).
 **Décidé par :** Sam (installer), agent (forme et version)
 **Statut :** active
+
+## D-108 · 05.12.2026 · Correctifs du retest de Sam
+**Décision :** (1) **Un seul sélecteur de date maison** dans le back-office (`SelecteurDate`, `<dialog>` modal, feuille en bas sur téléphone, cibles de 44 px, jours sans créneau grisés, flèches de mois bornées, motif WAI-ARIA), à la place du champ natif : création d'offre, disponibilités, fermetures, offre sur demande. (2) **Nouvelle réservation :** les 7 prochains jours ouverts en pastilles, puis « Plus tard » qui ouvre ce calendrier jusqu'à l'horizon ; « Jours suivants » de D-106 retiré. (3) **Durée d'une offre :** 4 raccourcis au plus et le champ minutes. (4) **Assistant :** une date écrite (en chiffres ou en lettres) gagne toujours sur l'IA ; le nom dit dans la phrase gagne sur le nom recopié par l'IA ; « Inscrire quand même » réutilise le forçage de la saisie au bureau, avec confirmation. (5) **Page des visiteurs :** une seule carte bordée, listes à filets, aucune icône décorative, textes passés au skill `humanizer` en fr, de et en ; les étapes faites du stepper sont cliquables (`etape=offre|date` dans l'adresse) ; les pages publiques défilent (`overflow-y:auto`).
+**Pourquoi :** retest de Sam du 5.12.2026 au soir (collection `retours3`) et sa demande de la nuit (« pas assez unslop, humanizer, revois le UI de toutes les étapes »). Bonnes pratiques du choix de date : NN/g https://www.nngroup.com/articles/date-input/ , Smashing https://smashingmagazine.com/2017/07/designing-perfect-date-time-picker , Census Bureau https://www.census.gov/library/working-papers/2026/adrm/rsm2026-08.html .
+**Alternatives écartées :** garder le champ natif (ne grise pas les jours fermés) ; pagination par 7 jours (refusée par Sam) ; double bord et icônes sur chaque élément du parcours visiteur (trop chargé).
+**Décidé par :** Sam (retours), agent (solutions)
+**Statut :** active, précise D-106

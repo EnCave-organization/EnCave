@@ -47,7 +47,8 @@ export async function dicter(slug: string, fd: FormData): Promise<{ phrase?: str
   return { phrase, reponse: await repondre(c, c.acces.role, phrase) };
 }
 
-export async function inscrire(slug: string, carte: CarteInscrire): Promise<{ id?: string; erreur?: string }> {
+/** `forcer` : « Inscrire quand même », au-delà des places (même règle que la saisie au bureau ; le visiteur ne peut jamais). */
+export async function inscrire(slug: string, carte: CarteInscrire, forcer = false): Promise<{ id?: string; erreur?: string }> {
   const c = await exigerAccesAction(slug, "gerer_reservations");
   try {
     const { id } = await creerReservation(
@@ -64,7 +65,7 @@ export async function inscrire(slug: string, carte: CarteInscrire): Promise<{ id
         canal: "telephone",
         remarques: `${carte.remarques ? `${carte.remarques} · ` : ""}Dictée à l'assistant.`.slice(0, 1000),
         options: [],
-        forcer: false,
+        forcer: forcer === true,
       },
       new Date(),
     );

@@ -107,6 +107,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - Fait : code du plugin relu (hooks locaux, aucun appel réseau par défaut, gratuit), activé pour tout le repo dans `.claude/settings.json`, figé sur v5.3.3 (D-107).
 - À trancher par Sam : rien. S'il trouve les réponses trop sèches : `/ponytail lite` ou `/ponytail off`.
 
+### 05.12.2026 — Correctifs du retest de Sam
+- Fait : 10 points du retest (calendrier maison, 7 jours en pastilles, assistant, notes, page des visiteurs refaite avec `high-end-visual-design` et `humanizer`) (D-108).
+- Reste à Sam : refaire le retest ; ajouter `CRON_SECRET` dans Vercel.
 ### 05.12.2026 — Correctifs du 2e tour de test de Sam
 - Fait : 31 retours lus (dont 9 bloquants), quatre lots corrigés : inscription et offres, agenda et réservations, page des visiteurs et paiement, demandes, assistant et navigation (D-106).
 - Trouvé : la tâche du soir (résumé, rappels, places des paiements expirés) ne tourne pas, `CRON_SECRET` manque chez Vercel.

@@ -1,6 +1,17 @@
 import { expect, type Page } from "@playwright/test";
 
 /**
+ * Choisit une date (« AAAA-MM-JJ ») dans le calendrier maison du back-office (composants/selecteur-date.tsx) :
+ * ouvre le champ nommé `libelle`, feuillette les mois jusqu'au jour, le touche.
+ */
+export async function choisirDate(page: Page, libelle: string, date: string) {
+  await page.getByRole("button", { name: new RegExp(`^${libelle} :`) }).click();
+  const jour = page.locator(`dialog[open] [data-date="${date}"]`);
+  for (let i = 0; i < 36 && !(await jour.count()); i++) await page.getByRole("button", { name: "Mois suivant" }).click();
+  await jour.click();
+}
+
+/**
  * Refonte (D-088) : une nouvelle offre se saisit en six étapes, créneaux compris,
  * puis on revient à la liste des offres. Rend l'identifiant de l'offre (lien du message).
  */
@@ -30,10 +41,10 @@ export async function creerOffreEnEtapes(
   if (o.dates?.length) {
     await page.getByText("Dates précises", { exact: true }).click();
     for (const d of o.dates) {
-      await page.getByLabel("Date à ajouter").fill(d.date);
+      await choisirDate(page, "Date à ajouter", d.date);
       await page.getByLabel("Heure de cette date").fill(d.heure);
       await page.getByLabel("Heure de cette date").blur();
-      await expect(page.getByLabel("Date à ajouter")).toHaveValue("");
+      await expect(page.getByRole("button", { name: /^Date à ajouter : Choisir la date/ })).toBeVisible();
     }
   }
   await continuer();

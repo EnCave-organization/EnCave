@@ -184,7 +184,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
       <div className="detail">
         <div className="stack">
           {bouton("chiffrer") && (
-            <section className="ec-card ec-card--attention">
+            <section className="ec-card">
               <h2 className="ec-card-title">{r.devis === "envoye" ? "Changer le prix" : "Chiffrer la demande"}</h2>
               <form action={chiffrer.bind(null, slug, id)} className="form">
                 <ChiffrerPrix personnes={r.adultes + r.enfants} depart={r.prixDevisCentimes ? r.prixDevisCentimes / 100 : null} />

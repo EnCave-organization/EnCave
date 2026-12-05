@@ -12,7 +12,7 @@ const JOURS: Record<string, number> = { lundi: 1, mardi: 2, mercredi: 3, jeudi: 
 /** Les mots qui demandent une action : jamais lus sans l'IA, qui doit trouver l'offre, l'heure, le nom. */
 const MOTS_ACTION = /\b(ajoute|ajouter|inscri\w*|r[ée]serve\w*|bloque\w*|ferme\w*|annule\w*)\b/;
 const MOTS_QUI_VIENT = /\b(qui vient|qui viennent|qui est inscrit|qui sont inscrits|programme|qui passe|il y a qui)\b/;
-const MOTS_PLACES = /\b(combien de places|places?|libres?|complets?|reste)\b/;
+const MOTS_PLACES = /\b(combien de places|places?|libres?|complets?|reste|dispo\w*)\b/;
 
 const sansAccents = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "");
 
@@ -49,8 +49,30 @@ function jourValide(annee: number, mois: number, jour: number): DateLocale | nul
  * Une date écrite en chiffres : « 18 décembre », « 18 déc. », « 18.12 », « 18/12/2026 », « le 18 ».
  * Sans année, c'est la prochaine fois que ce jour revient (aujourd'hui compris). `null` si on ne la lit pas.
  */
+/** Jours dictés en lettres (« dix-huit décembre », « premier ») : remis en chiffres pour la lecture de date. */
+const UNITES = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+const JOURS_EN_LETTRES: [string, number][] = ([
+  ...UNITES.slice(1).map((m, i) => [m, i + 1] as [string, number]),
+  ["vingt", 20], ["vingt-et-un", 21], ["vingt et un", 21], ["trente", 30], ["trente-et-un", 31], ["trente et un", 31],
+  ...UNITES.slice(2, 10).map((m, i) => [`vingt-${m}`, 22 + i] as [string, number]),
+  ["premier", 1], ["1er", 1],
+] as [string, number][]).sort((a, b) => b[0].length - a[0].length);
+
+const MOIS_EN_LETTRES = "(?:janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)";
+
+/** Seulement devant un mois (« dix-huit décembre ») ou après « le » (« le premier ») : « sept » reste septembre, « huit personnes » reste tel quel. */
+export function joursEnChiffres(p: string): string {
+  let r = p;
+  for (const [mot, n] of JOURS_EN_LETTRES) {
+    const m = mot.replace(/[ -]/g, "[ -]");
+    r = r.replace(new RegExp(`(^|[^a-z0-9-])${m}(?= ${MOIS_EN_LETTRES})`, "g"), `$1${n}`);
+    r = r.replace(new RegExp(`(\\ble )${m}(?=[^a-z0-9-]|$)`, "g"), `$1${n}`);
+  }
+  return r;
+}
+
 export function dateEnChiffres(phrase: string, aujourdhui: DateLocale): DateLocale | null {
-  const p = sansAccents(phrase.toLowerCase());
+  const p = joursEnChiffres(sansAccents(phrase.toLowerCase()));
   const [annee0, mois0] = aujourdhui.split("-").map(Number);
   let jour: number;
   let mois: number | null = null;
@@ -87,6 +109,12 @@ export function dateEnChiffres(phrase: string, aujourdhui: DateLocale): DateLoca
   return jourValide(annee0 + 1, mois, jour);
 }
 
+/** La phrase écrit-elle un jour en chiffres (« 18 décembre », « 18.12 », « le 18 »), qu'on sache le lire ou non ? */
+export function signaleUneDateEnChiffres(phrase: string): boolean {
+  const p = joursEnChiffres(sansAccents(phrase.toLowerCase()));
+  return DATE_AVEC_MOIS.test(p) || DATE_EN_CHIFFRES.test(p) || LE_JOUR_SEUL.test(p);
+}
+
 /** La phrase parle-t-elle d'un jour (en chiffres, en mots, « demain »…) ? Sert à ne jamais retomber sur aujourd'hui sans le dire. */
 export function signaleUneDate(phrase: string): boolean {
   const p = sansAccents(phrase.toLowerCase());
@@ -105,6 +133,26 @@ export function dateDite(phrase: string, aujourdhui: DateLocale): DateLocale | n
     if (new RegExp(`\\b${nom}\\b`).test(p)) return ajouterJours(aujourdhui, (n - jourDeSemaine(aujourdhui) + 7) % 7);
   }
   return null;
+}
+
+const MOTS_GROUPE = /^(groupe|famille)$/i;
+const NOM_DIT = /(?:^|[\s,;(])(groupe|famille|au nom de|pour|chez|monsieur|madame|mme|m\.)\s+(\p{Lu}[\p{L}'’-]*(?:\s+(?:(?:de|du|von|van|le|la)\s+)?\p{Lu}[\p{L}'’-]*){0,2})/giu;
+
+/**
+ * Le nom dit gagne sur celui de l'IA : « groupe Bovier » ne devient jamais « Groupe Beauvilliers ».
+ * Si le nom rendu par l'IA est écrit tel quel dans la phrase, on le garde ; sinon on reprend le nom écrit après « groupe », « famille », « pour »…
+ * Sans nom lisible dans la phrase, on garde celui de l'IA.
+ */
+export function nomDuTexte(phrase: string, nomIA: string | null): string | null {
+  const nom = nomIA?.trim();
+  if (!nom) return nomIA;
+  const p = sansAccents(phrase.toLowerCase());
+  const motsDuNom = nom.split(/\s+/).filter((m) => m.length >= 3 && !MOTS_GROUPE.test(m));
+  if (motsDuNom.length && motsDuNom.every((m) => p.includes(sansAccents(m.toLowerCase())))) return nom;
+  const dit = [...phrase.matchAll(NOM_DIT)].at(-1);
+  if (!dit) return nom;
+  const mot = dit[1].toLowerCase();
+  return MOTS_GROUPE.test(mot) ? `${mot[0].toUpperCase()}${mot.slice(1)} ${dit[2]}` : dit[2];
 }
 
 /** Une question simple, lue sans IA ; `null` si la phrase demande l'IA. */

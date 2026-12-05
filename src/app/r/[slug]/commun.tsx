@@ -2,8 +2,9 @@
  * E5 — L'habillage du module de réservation : en-tête de la cave (page hébergée), étapes, couleur de la cave.
  * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`, `.mod`, `.hpage`).
  */
-import { Lock, MapPin, Wine } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Icone } from "@/composants/icones";
+import { Lien } from "@/composants/attente";
 import type { Cave } from "@/db/offres";
 import { ENCRES, texteSurCouleur } from "@/domaine/module/regles";
 import type { TextesModule } from "@/domaine/module/textes";
@@ -44,6 +45,11 @@ export function adresse(slug: string, etat: Etat, changements: Etat = {}): strin
   return `/r/${slug}${s ? `?${s}` : ""}`;
 }
 
+/** L'adresse d'une étape déjà faite du parcours (0 : l'offre, 1 : la date et l'heure, 2 : les personnes), avec tous les choix gardés. */
+export function lienEtape(slug: string, etat: Etat, i: number): string {
+  return adresse(slug, etat, { etape: i === 0 ? "offre" : i === 1 ? "date" : undefined, erreur: undefined });
+}
+
 /** Le style qui habille le module aux couleurs de la cave (E5.5). */
 export function styleCave(cave: Pick<Cave, "couleur">): React.CSSProperties {
   return { "--mod": cave.couleur, "--mod-ink": texteSurCouleur(cave.couleur, ENCRES.claire, ENCRES.foncee) } as React.CSSProperties;
@@ -55,17 +61,11 @@ export function prixOffre(o: Pick<OffreModule, "modePrix" | "prixCentimes">, T: 
   return `${formaterChf(o.prixCentimes)} ${o.modePrix === "par_personne" ? T.parPersonne : T.parGroupe}`;
 }
 
+/** La photo de l'offre, à taille fixe (règle de performance : images légères, taille fixe à l'affichage). Sans photo, rien : pas de vignette à la place. */
 export function Vignette({ photo }: { photo: string | null }) {
-  // Une photo de l'offre, à taille fixe (règle de performance : images légères, taille fixe à l'affichage).
-  // Sans photo, une vignette dessinée garde la même place : la liste reste alignée.
-  return photo ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className="ec-thumb mod-photo" src={photo} alt="" width={64} height={64} loading="lazy" />
-  ) : (
-    <span className="mod-photo mod-photo--vide" aria-hidden="true">
-      <Icone icone={Wine} taille={24} />
-    </span>
-  );
+  if (!photo) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="ec-thumb mod-photo" src={photo} alt="" width={80} height={80} loading="lazy" />;
 }
 
 export function Coquille({
@@ -101,25 +101,37 @@ export function Coquille({
   const choixLangue = langues.length > 1 ? <ChoixLangue libelle={T.langue} choix={langues.map((l) => ({ langue: l, href: lienLangue(l), courant: l === langue }))} /> : null;
   const corps = (
     <div className={`mod${cadre ? "" : " mod--in"}`} lang={langue}>
+      <div className="mod-noyau">
       {cadre && choixLangue && <div className="mod-haut">{choixLangue}</div>}
       {etape !== null && (
         <div className="mod-progres">
           <p className="mod-progres-l">
-            <b>{T.etapeSur(etape + 1, T.etapes.length)}</b> · {T.etapes[etape]}
+            <span className="mod-etape">{T.etapeSur(etape + 1, T.etapes.length)}</span>
+            <b>{T.etapes[etape]}</b>
           </p>
           <ol className="mod-steps">
-            {T.etapes.map((s, i) => (
-              <li key={s} className={i === etape ? "is-cur" : i < etape ? "is-done" : ""} aria-current={i === etape ? "step" : undefined} aria-label={s}>
-                <i className="mod-seg-nom">{s}</i>
-              </li>
-            ))}
+            {T.etapes.map((s, i) => {
+              // Les étapes déjà faites se rouvrent, avec les choix gardés dans l'adresse ; les étapes à venir ne se touchent pas.
+              const lien = !chemin && i < etape ? lienEtape(slug, etat, i) : null;
+              return (
+                <li key={s} className={i === etape ? "is-cur" : i < etape ? "is-done" : ""} aria-current={i === etape ? "step" : undefined}>
+                  {lien ? (
+                    <Lien href={lien} className="mod-seg" aria-label={`${T.etapeRetour} : ${s}`}>
+                      <i className="mod-seg-nom">{s}</i>
+                    </Lien>
+                  ) : (
+                    <span className="mod-seg" aria-label={s}>
+                      <i className="mod-seg-nom">{s}</i>
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </div>
       )}
       <div className="mod-body">{children}</div>
-      <div className="mod-by">
-        <Icone icone={Lock} taille={12} />
-        {T.par}
+      <p className="mod-by">{T.par}</p>
       </div>
     </div>
   );
@@ -137,12 +149,7 @@ export function Coquille({
           )}
           <div>
             <b>{cave.nom}</b>
-            {cave.adresse && (
-              <span className="hp-adresse">
-                <Icone icone={MapPin} taille={14} />
-                {cave.adresse}
-              </span>
-            )}
+            {cave.adresse && <span className="hp-adresse">{cave.adresse}</span>}
           </div>
           {choixLangue}
         </header>
@@ -162,6 +169,15 @@ export function Recap({ o, ligne }: { o: OffreModule; ligne: string }) {
         <span>{ligne}</span>
       </div>
     </div>
+  );
+}
+
+/** La flèche d'un bouton principal : dans sa propre pastille, au bout du bouton (la pastille glisse au toucher). */
+export function Fleche() {
+  return (
+    <span className="mod-btn-ic" aria-hidden="true">
+      <Icone icone={ArrowRight} taille={16} />
+    </span>
   );
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { creerOffreEnEtapes } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes } from "./aide-offre";
 
 // Parcours E2 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -58,7 +58,7 @@ test("dates précises, puis sur demande", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Dates précises" })).toHaveAttribute("aria-pressed", "true");
   const ajout = page.getByRole("form", { name: "Ajouter une date" });
   const dans10Jours = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
-  await ajout.getByLabel("Date").fill(dans10Jours);
+  await choisirDate(page, "Date", dans10Jours);
   await ajout.getByLabel("Heure").fill("19:00");
   await ajout.getByRole("button", { name: "Ajouter la date" }).click();
   await expect(page.getByText(`« ${titre} » est maintenant réservable.`)).toBeVisible();
@@ -108,8 +108,9 @@ test("fermeture : ajoutée, visible dans l'agenda, retirée", async ({ page }) =
   const jour = new Date(Date.now() + 200 * 86_400_000).toISOString().slice(0, 10);
   await page.goto(`${CAVE}/agenda/fermetures`);
   await page.getByLabel("Motif").fill("Vendanges e2e");
-  await page.getByLabel("Du", { exact: true }).fill(jour);
-  await page.getByLabel("Au", { exact: true }).fill(jour);
+  await choisirDate(page, "Du", jour);
+  // « Au » reprend tout de suite le jour choisi dans « Du » : une fermeture d'un seul jour n'a rien d'autre à choisir.
+  await expect(page.getByRole("button", { name: /^Au : (?!Choisir)/ })).toBeVisible();
   await page.getByRole("button", { name: "Ajouter la fermeture" }).click();
   await expect(page.getByText("Fermeture ajoutée.")).toBeVisible();
   await page.goto(`${CAVE}/agenda?v=jour&d=${jour}`);
