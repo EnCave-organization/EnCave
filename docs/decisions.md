@@ -661,3 +661,12 @@ maj: 2026-12-05
 **Alternatives écartées :** dire avant le code qu'une adresse a été retirée (fuite d'information) ; bloquer une offre faute de Stripe ; charger les 343 caves du registre d'un coup.
 **Décidé par :** Sam (retours), agent (solutions)
 **Statut :** active
+
+## D-107 · 05.12.2026 · Plugin Claude Code « ponytail » activé pour tout le repo
+**Décision :** le plugin tiers [ponytail](https://github.com/DietrichGebert/ponytail) (MIT, gratuit) est déclaré dans `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`), figé sur la version `v5.3.3`. Chaque session du repo, cloud ou locale, le charge sans `/plugin install`. Il pousse l'agent vers la solution la plus courte qui marche (YAGNI, rien d'inutile, tests sur la logique risquée) et ajoute les commandes `/ponytail` (niveaux `lite`, `full`, `ultra`, `off`), `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`.
+**Code relu avant (5.12.2026) :** trois hooks Node (début de session, sous-agent, message) qui injectent les règles et retiennent le niveau choisi dans `~/.claude` ; un tableau de bord local (`~/.config/ponytail/band/`, un CSV par projet). Aucun appel réseau par défaut : le seul envoi possible est un webhook optionnel, vide tant qu'on ne le remplit pas. Pas de MCP, pas de clé, pas de coût.
+**Pourquoi :** demandé par Sam. Il colle au garde-fou 3 (« le plus simple qui fonctionne ») et réduit le code et les tokens des threads.
+**Garde-fous :** version figée (une mise à jour = changer `ref` dans une PR, après relecture du nouveau code) ; ne jamais remplir le webhook. Si le plugin gêne (réponses trop sèches pour Sam, conflit avec les agents), `/ponytail off` dans la session ou retirer les deux blocs du fichier.
+**Alternatives écartées :** suivre la branche `main` du plugin (code tiers qui change sans relecture) ; copier ses skills dans `.claude/skills/` (perd les hooks et les mises à jour).
+**Décidé par :** Sam (installer), agent (forme et version)
+**Statut :** active
