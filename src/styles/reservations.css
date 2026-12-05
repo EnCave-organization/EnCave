@@ -42,11 +42,10 @@
   .tr > .b-offer ~ div{order:5}
   .nb-total{flex:1 1 100%}
 }
-/* 5.6 — La date précise, plus loin : un champ sous les jours, avec sa phrase ; « Jours suivants » avance de sept jours ouverts. */
-.nb-date{display:grid;gap:var(--space-2);margin-top:var(--space-3);color:var(--ink-2);font-size:13px}
-.nb-date .ec-input{max-width:240px}
-.nb-pas{color:var(--brand-text);gap:var(--space-1)}
-.nb-pas .ec-icon{width:16px;height:16px}
+/* 5.1 et 5.6 — Les sept prochains jours en pastilles, puis « Plus tard » : la pastille qui ouvre le calendrier (composants/selecteur-date.tsx). */
+.nb-jour{min-width:56px;justify-content:center}
+.nb-plus{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--brand-text)}
+.nb-plus .ec-icon{width:16px;height:16px}
 .nb-groupe{display:grid;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px dashed var(--line-strong)}
 .nb-groupe-titre{color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
 /* 5.1 — Adultes et Enfants : deux cartes pareilles, avec leur trait tout le tour (le premier enfant du .line n'avait pas de trait en haut). */

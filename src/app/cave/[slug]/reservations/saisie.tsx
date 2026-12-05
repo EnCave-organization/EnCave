@@ -7,10 +7,11 @@
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { AlertTriangle, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
+import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
-import { libelleJourRelatif } from "@/domaine/calendrier/format";
+import { FeuilleCalendrier, SelecteurDate } from "@/composants/selecteur-date";
+import { libelleJour, libelleJourRelatif, libellePuceJour } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
 import { CANAUX_SAISIE, heureRetenue, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
@@ -117,6 +118,8 @@ export function Saisie({
   const [adultes, setAdultes] = useState(edition?.adultes ?? 2);
   const [enfants, setEnfants] = useState(edition?.enfants ?? 0);
   const [forcer, setForcer] = useState(false);
+  const [calendrierOuvert, setCalendrierOuvert] = useState(false);
+  const [dateDemande, setDateDemande] = useState<string>(donnees.date);
   const [heureChoisie, setHeure] = useState(edition?.heure ?? heureVoulue ?? "");
   const [quantites, setQuantites] = useState<Record<string, number>>({});
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
@@ -157,11 +160,9 @@ export function Saisie({
         : null
     : null;
 
-  /** Changer d'offre, de jour ou de page de jours (« Jours suivants », 5.6) : la page se recharge depuis le serveur. */
-  const aller = (m: { o?: string; d?: string; p?: string }) => {
+  /** Changer d'offre ou de jour : la page se recharge depuis le serveur. */
+  const aller = (m: { o?: string; d?: string }) => {
     const p = new URLSearchParams({ o: m.o ?? donnees.offreId, ...(m.d && { d: m.d }) });
-    const depuis = m.p ?? (m.o ? "" : donnees.depuis);
-    if (depuis > donnees.aujourdhui) p.set("p", depuis);
     if (visiteur) p.set("v", visiteur.id);
     setForcer(false);
     recharger(() => router.replace(`?${p}`, { scroll: false }));
@@ -234,7 +235,7 @@ export function Saisie({
         <div className="row2 keep">
           <label className="ec-field">
             <span className="ec-label">Date</span>
-            <input className="ec-input" type="date" name="date" required min={donnees.aujourdhui} defaultValue={donnees.date} />
+            <SelecteurDate nom="date" libelle="Date" valeur={dateDemande} surChangement={setDateDemande} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={donnees.horizon} requis />
           </label>
           <label className="ec-field">
             <span className="ec-label">Heure</span>
@@ -247,29 +248,29 @@ export function Saisie({
           <fieldset className="ec-field">
             <legend className="ec-label">Jour</legend>
             <div className="chips">
-              {donnees.depuis > donnees.aujourdhui && (
-                <button type="button" className="ec-chip nb-pas" onClick={() => aller({ p: "" })}>
-                  <Icone icone={ChevronLeft} />
-                  Dès aujourd&apos;hui
-                </button>
-              )}
               {donnees.jours.map((d) => (
-                <label key={d} className="ec-chip">
-                  <input type="radio" name="choix-jour" value={d} checked={d === donnees.date} onChange={() => aller({ d })} />
-                  {libelleJourRelatif(d, donnees.aujourdhui)}
+                <label key={d} className="ec-chip nb-jour">
+                  <input type="radio" name="choix-jour" value={d} checked={d === donnees.date} aria-label={libelleJour(d)} onChange={() => aller({ d })} />
+                  {libellePuceJour(d, donnees.aujourdhui)}
                 </label>
               ))}
-              {donnees.suite && (
-                <button type="button" className="ec-chip nb-pas" onClick={() => aller({ p: donnees.suite! })}>
-                  Jours suivants
-                  <Icone icone={ChevronRight} />
-                </button>
-              )}
+              <button type="button" className="ec-chip nb-plus" aria-haspopup="dialog" aria-pressed={!donnees.jours.includes(donnees.date)} onClick={() => setCalendrierOuvert(true)}>
+                <Icone icone={Calendar} />
+                {donnees.jours.includes(donnees.date) ? "Plus tard" : libelleJourRelatif(donnees.date, donnees.aujourdhui)}
+              </button>
             </div>
-            <label className="nb-date">
-              <span>Une autre date, plus loin dans l&apos;année</span>
-              <input className="ec-input" type="date" aria-label="Autre jour" min={donnees.aujourdhui} onChange={(e) => e.target.value && aller({ d: e.target.value, p: e.target.value })} />
-            </label>
+            {calendrierOuvert && (
+              <FeuilleCalendrier
+                titre="Choisir le jour"
+                aujourdhui={donnees.aujourdhui}
+                min={donnees.aujourdhui}
+                max={donnees.horizon}
+                ouverts={donnees.ouverts}
+                choisi={donnees.date}
+                surChoix={(d) => aller({ d })}
+                surFermeture={() => setCalendrierOuvert(false)}
+              />
+            )}
           </fieldset>
           <fieldset className="ec-field">
             <legend className="ec-label">Heure</legend>

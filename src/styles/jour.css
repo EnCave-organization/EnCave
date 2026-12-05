@@ -1,6 +1,6 @@
 /* E7 — La page du jour (maquette : e-jour.js, ecrans.css). */
 /* Chaque créneau est une carte, comme dans la vue Jour de l'Agenda (retour de Sam, 2.5). */
-.slots{display:grid;gap:var(--space-4);max-width:760px}
+.slots{display:grid;gap:var(--space-4)}
 .slot-add{display:inline-flex;align-items:center;gap:6px;margin:var(--space-2) 0 0;font-size:13px;text-decoration:none;min-height:var(--touch-min);cursor:pointer;list-style:none}
 .slot-add::-webkit-details-marker{display:none}
 .slot-add .ec-icon{width:14px;height:14px}
@@ -16,7 +16,8 @@
 .g-note .ec-icon{width:14px;height:14px;margin-top:3px;color:var(--ink-3);flex:none}
 .g-after{color:var(--ink)}
 .g-act{display:flex;align-items:center;gap:var(--space-2);flex:none;flex-wrap:wrap}
-.g-act form{display:contents}
+/* Les boutons Arrivé / Absent / Corriger se rangent en ligne : leurs formulaires s'effacent. Pas celui de la note, qui doit rester une vraie boîte (retour 9.2 : « rien n'a changé », elle était écrasée par cette règle). */
+.g-act form:not(.j-note){display:contents}
 .g-yes{border-color:var(--ok-mark);color:var(--ok-ink)}
 .g-yes:hover{background:var(--ok-tint);border-color:var(--ok-mark)}
 .guest.is-done .ec-row-title a{color:var(--ink-2)}
@@ -24,8 +25,18 @@
 .g-plus > summary{list-style:none;cursor:pointer}
 .g-plus > summary::-webkit-details-marker{display:none}
 .g-plus[open] > summary{margin-bottom:var(--space-3)}
-.g-plus .j-note{margin-bottom:var(--space-3);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--surface-side)}
-.j-note .chips{gap:var(--space-2)}
+/* Ouverte, la note prend toute la ligne de la carte : elle ne se glisse plus à côté de « Corriger » (retour 9.2 de Sam : « tout est collé »). */
+.g-plus[open]{flex:1 1 100%;order:3}
+.g-plus .j-note{margin-bottom:var(--space-3);padding:var(--space-5, 20px);border-radius:var(--radius-lg);background:var(--surface);box-shadow:inset 0 0 0 var(--hair,1px) var(--line-strong)}
+/* Dans la fiche d'une réservation, la note ouverte passe sous son titre, à toute la largeur (elle était serrée dans la colonne de droite). */
+.ec-kv dd:has(> .g-plus[open]){grid-column:1/-1}
+/* 9.2 — La note après la visite respire : du champ aux mots rapides, des mots rapides à la phrase d'aide, puis au bouton. */
+.form.j-note{gap:var(--space-5, 20px)}
+.j-note .ec-field{gap:var(--space-2)}
+.j-note textarea{min-height:112px;padding:var(--space-3) var(--space-4);line-height:22px;resize:vertical}
+.j-note .chips{gap:var(--space-2) var(--space-2)}
+.j-note .quiet{margin:0;line-height:20px}
+.j-note > div:last-child{padding-top:var(--space-1)}
 .g-plus .lnk{font-size:13px;min-height:var(--touch-min)}
 @container app (max-width:899px){
   .guest{flex-direction:column;gap:var(--space-3)}

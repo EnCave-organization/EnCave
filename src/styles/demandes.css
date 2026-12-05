@@ -58,9 +58,9 @@
   .chat-form .ec-btn{width:var(--touch-min)}
   .chat-acts .ec-btn{flex:1 1 auto}
 }
-/* « Coller un message reçu » : une fonction clé, en tête de la liste, avec un bouton principal et une phrase qui explique. */
-.ib-coller{margin:0 0 var(--space-4);padding:var(--space-3);border-radius:var(--radius-lg);background:var(--surface);border:1px solid var(--line-strong)}
+/* 8.2 — « Coller un message reçu » : un bouton seul en tête de la liste, sans carte autour. Le formulaire ouvert, lui, a la sienne. */
+.ib-coller{margin:0 0 var(--space-4)}
 .ib-coller summary{list-style:none;cursor:pointer;width:max-content;max-width:100%}
 .ib-coller summary::-webkit-details-marker{display:none}
-.ib-coller-aide{margin-top:var(--space-2);color:var(--ink-2);font-size:14px;line-height:20px}
-.ib-coller[open] .ib-coller-aide{margin-bottom:var(--space-2)}
+.ib-coller-form{margin-top:var(--space-3);padding:var(--space-4);border-radius:var(--radius-lg);background:var(--surface);box-shadow:inset 0 0 0 var(--hair,1px) var(--ring,var(--line-strong))}
+.ib-coller-aide{color:var(--ink-2);font-size:14px;line-height:20px}

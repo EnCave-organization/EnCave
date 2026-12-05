@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
+import { SelecteurDate } from "@/composants/selecteur-date";
 import { DELAI_AJOUT_AUTO_MS, LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { JOURS_SEMAINE, MESSAGES_CALENDRIER } from "@/domaine/calendrier/regles";
@@ -197,13 +198,13 @@ export function CreneauxSaisie({
             ))}
           </ul>
           <div className="optadd">
-            <input
-              className="ec-input"
-              type="date"
-              aria-label="Date à ajouter"
+            <SelecteurDate
+              libelle="Date à ajouter"
+              vide="Choisir la date"
+              aujourdhui={aujourdhui}
               min={aujourdhui}
-              value={nouvelleDate.date}
-              onChange={(e) => setNouvelleDate((x) => ({ ...x, date: e.target.value }))}
+              valeur={nouvelleDate.date}
+              surChangement={(date) => setNouvelleDate((x) => ({ ...x, date }))}
             />
             <input
               className="ec-input cr-champ-heure"

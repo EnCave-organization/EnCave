@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DUREES_PROPOSEES, DUREE_OFFRE } from "@/domaine/offres/choix";
+import { DUREES_RACCOURCIS, DUREE_OFFRE } from "@/domaine/offres/choix";
 import { ChampDuree } from "./champ-duree";
 
 afterEach(cleanup);
@@ -18,13 +18,14 @@ describe("3.2 : la durée se saisit en minutes", () => {
     expect(champ.value).toBe("75");
   });
 
-  it("des raccourcis courants remplissent le champ ; « Variable » le vide", () => {
+  it("retour 3.2 : quatre raccourcis au plus (pas de mur de badges) ; le champ se vide à la main pour « variable »", () => {
     render(<ChampDuree defaut={60} />);
     const champ = screen.getByLabelText("Durée (en minutes)") as HTMLInputElement;
-    expect(screen.getAllByRole("button")).toHaveLength(DUREES_PROPOSEES.length + 1);
+    expect(DUREES_RACCOURCIS.length).toBeLessThanOrEqual(4);
+    expect(screen.getAllByRole("button")).toHaveLength(DUREES_RACCOURCIS.length);
     fireEvent.click(screen.getByRole("button", { name: "1 h 30" }));
     expect(champ.value).toBe("90");
-    fireEvent.click(screen.getByRole("button", { name: "Variable" }));
+    fireEvent.change(champ, { target: { value: "" } });
     expect(champ.value).toBe("");
   });
 
