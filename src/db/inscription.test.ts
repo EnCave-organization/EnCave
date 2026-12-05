@@ -1,0 +1,185 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { caves, journal, limitesAcces, membres } from "./schema";
+import { ouvrirCave, type EntreeOuverture } from "./inscription";
+import { importerRegistre } from "./registre";
+import { CAVES_PAR_ADRESSE_MAX, CAVES_PAR_IP_JOUR_MAX } from "@/domaine/inscription/regles";
+import { CONDITIONS_VERSION } from "@/lib/conditions";
+
+let b: Base;
+let fermer: () => Promise<void>;
+const T0 = new Date("2026-12-05T09:00:00Z");
+let n = 0;
+
+const saisie = (surcharge: Partial<EntreeOuverture["saisie"]> = {}) => ({
+  nom: "Cave des Trois Murets",
+  commune: "Fully",
+  site: "",
+  prenom: "Claire",
+  nomFamille: "Dorsaz",
+  ...surcharge,
+});
+/** Une entrée avec une adresse et une IP neuves, pour que les essais ne se gênent pas. */
+function entree(surcharge: Partial<EntreeOuverture> = {}): EntreeOuverture {
+  n++;
+  return { email: `claire${n}@exemple.ch`, saisie: saisie(), registreSlug: null, ip: `198.51.100.${n}`, maintenant: T0, b, env: {}, ...surcharge };
+}
+
+beforeAll(async () => {
+  ({ b, fermer } = await creerBaseDeTest());
+  await importerRegistre(
+    "slug,nom,commune,site,langues\nfiche-de,Cave Allemande,Salquenen,https://www.allemande.ch,DE / EN / FR\nfiche-sans,Cave Sans Langue,Sion,,\nfiche-prise,Cave Prise,Sierre,,FR\n",
+    b,
+  );
+});
+afterAll(() => fermer());
+
+async function lireCave(slug: string) {
+  const [c] = await b.select().from(caves).where(eq(caves.slug, slug));
+  return c;
+}
+
+describe("ouvrirCave (D-099)", () => {
+  it("ouverture standard : la cave, son propriétaire avec les conditions, le journal", async () => {
+    const e = entree({ email: "Claire@Trois-Murets.ch", saisie: saisie({ site: "www.trois-murets.ch" }) });
+    const r = await ouvrirCave(e);
+    expect(r).toMatchObject({ etat: "ouverte", slug: "trois-murets" });
+    const c = await lireCave("trois-murets");
+    expect(c).toMatchObject({
+      nom: "Cave des Trois Murets",
+      adresse: "Fully",
+      email: "claire@trois-murets.ch",
+      siteWeb: "https://www.trois-murets.ch",
+      origine: "inscription",
+      registreSlug: null,
+      demonstration: false,
+      langues: ["fr"],
+      offrePersonnesMaxDefaut: 12,
+    });
+    expect(c.creeeLe).toEqual(T0);
+    const [m] = await b.select().from(membres).where(eq(membres.caveId, c.id));
+    expect(m).toMatchObject({ email: "claire@trois-murets.ch", nom: "Claire Dorsaz", role: "proprietaire", conditionsVersion: CONDITIONS_VERSION });
+    expect(m.conditionsAccepteesLe).toEqual(T0);
+    const [j] = await b.select().from(journal).where(and(eq(journal.caveId, c.id), eq(journal.action, "ouverte")));
+    expect(j.objet).toBe("cave");
+    expect(j.details).toMatchObject({ origine: "inscription", registre: null, domaineEmail: true });
+  });
+
+  it("slug pris : le nom et la commune", async () => {
+    const r = await ouvrirCave(entree({ saisie: saisie({ commune: "Sion" }) }));
+    expect(r).toMatchObject({ etat: "ouverte", slug: "trois-murets-sion" });
+    const r2 = await ouvrirCave(entree({ saisie: saisie({ commune: "Sion" }) }));
+    expect(r2).toMatchObject({ etat: "ouverte", slug: "trois-murets-sion-2" });
+  });
+
+  it("langues : celles de la fiche du registre, sinon français ; la fiche est liée à la cave", async () => {
+    const a = await ouvrirCave(entree({ registreSlug: "fiche-de", saisie: saisie({ nom: "Cave Allemande", commune: "Salquenen", site: "https://www.allemande.ch" }) }));
+    expect(a.etat).toBe("ouverte");
+    const ca = await lireCave("allemande");
+    expect([ca.langues, ca.registreSlug]).toEqual([["de", "en", "fr"], "fiche-de"]);
+    const [j] = await b.select().from(journal).where(and(eq(journal.caveId, ca.id), eq(journal.action, "ouverte")));
+    expect(j.details).toMatchObject({ registre: "fiche-de" });
+    // Fiche sans langue : français ; saisie à la main : français.
+    await ouvrirCave(entree({ registreSlug: "fiche-sans", saisie: saisie({ nom: "Cave Sans Langue", commune: "Sion" }) }));
+    expect((await lireCave("sans-langue")).langues).toEqual(["fr"]);
+    await ouvrirCave(entree({ saisie: saisie({ nom: "Cave À la main", commune: "Savièse" }) }));
+    expect((await lireCave("a-la-main")).langues).toEqual(["fr"]);
+  });
+
+  it("une fiche du registre déjà prise est refusée, rien n'est écrit", async () => {
+    expect((await ouvrirCave(entree({ registreSlug: "fiche-prise", saisie: saisie({ nom: "Cave Prise", commune: "Sierre" }) }))).etat).toBe("ouverte");
+    const avant = (await b.select().from(caves)).length;
+    const r = await ouvrirCave(entree({ registreSlug: "fiche-prise", saisie: saisie({ nom: "Cave Prise bis", commune: "Sierre" }) }));
+    expect(r).toEqual({ etat: "refusee", raison: "fiche_prise" });
+    expect((await b.select().from(caves)).length).toBe(avant);
+  });
+
+  it("une fiche inconnue est ignorée : la cave s'ouvre comme à la main", async () => {
+    const r = await ouvrirCave(entree({ registreSlug: "n-existe-pas", saisie: saisie({ nom: "Cave Fantôme", commune: "Sion" }) }));
+    expect(r.etat).toBe("ouverte");
+    expect((await lireCave("fantome")).registreSlug).toBeNull();
+  });
+
+  it("un échec à l'insertion du membre n'écrit aucune cave : tout ou rien", async () => {
+    const avant = (await b.select().from(caves)).length;
+    await expect(
+      ouvrirCave({
+        ...entree({ saisie: saisie({ nom: "Cave Échec", commune: "Sion" }) }),
+        apresCave: async () => {
+          throw new Error("panne simulée");
+        },
+      }),
+    ).rejects.toThrow("panne simulée");
+    expect((await b.select().from(caves)).length).toBe(avant);
+    expect(await b.select().from(caves).where(eq(caves.slug, "echec"))).toHaveLength(0);
+  });
+
+  it("deux ouvertures simultanées de la même adresse et du même nom : une seule cave", async () => {
+    const e = entree({ saisie: saisie({ nom: "Cave Jumelle", commune: "Leytron" }) });
+    const [x, y] = await Promise.all([ouvrirCave({ ...e, ip: "198.51.100.200" }), ouvrirCave({ ...e, ip: "198.51.100.201" })]);
+    const etats = [x.etat, y.etat].sort();
+    expect(etats).toEqual(["ouverte", "refusee"]);
+    const refus = [x, y].find((r) => r.etat === "refusee")!;
+    expect(refus).toMatchObject({ etat: "refusee", raison: "deja_ouverte", slug: "jumelle" });
+    expect(await b.select().from(caves).where(eq(caves.nom, "Cave Jumelle"))).toHaveLength(1);
+  });
+
+  it("deux ouvertures simultanées de personnes différentes au même nom : deux caves, deux slugs", async () => {
+    const [x, y] = await Promise.all([
+      ouvrirCave(entree({ saisie: saisie({ nom: "Cave Double", commune: "Ardon" }) })),
+      ouvrirCave(entree({ saisie: saisie({ nom: "Cave Double", commune: "Ardon" }) })),
+    ]);
+    expect(x.etat).toBe("ouverte");
+    expect(y.etat).toBe("ouverte");
+    const slugs = [x, y].map((r) => (r.etat === "ouverte" ? r.slug : "")).sort();
+    expect(new Set(slugs).size).toBe(2);
+  });
+
+  it("la 4e cave de la même adresse est refusée", async () => {
+    const email = "multi@exemple.ch";
+    for (let i = 0; i < CAVES_PAR_ADRESSE_MAX; i++) {
+      expect((await ouvrirCave(entree({ email, saisie: saisie({ nom: `Cave Multi ${i}`, commune: "Chamoson" }) }))).etat).toBe("ouverte");
+    }
+    const r = await ouvrirCave(entree({ email, saisie: saisie({ nom: "Cave Multi 4", commune: "Chamoson" }) }));
+    expect(r).toEqual({ etat: "refusee", raison: "trop_de_caves_adresse" });
+    expect(await b.select().from(caves).where(eq(caves.slug, "multi-4"))).toHaveLength(0);
+  });
+
+  it("la 11e cave depuis la même adresse IP dans la journée est refusée, un jour plus tard elle passe", async () => {
+    const ip = "192.0.2.50";
+    for (let i = 0; i < CAVES_PAR_IP_JOUR_MAX; i++) {
+      expect((await ouvrirCave(entree({ ip, saisie: saisie({ nom: `Cave Ip ${i}`, commune: "Vétroz" }) }))).etat).toBe("ouverte");
+    }
+    const r = await ouvrirCave(entree({ ip, saisie: saisie({ nom: "Cave Ip 11", commune: "Vétroz" }) }));
+    expect(r).toEqual({ etat: "refusee", raison: "trop_de_caves_ip" });
+    const lendemain = new Date(T0.getTime() + 25 * 3_600_000);
+    expect((await ouvrirCave(entree({ ip, maintenant: lendemain, saisie: saisie({ nom: "Cave Ip 12", commune: "Vétroz" }) }))).etat).toBe("ouverte");
+    // L'adresse IP n'est jamais gardée en clair.
+    for (const l of await b.select().from(limitesAcces)) expect(l.empreinte).not.toContain("192.0.2");
+  });
+
+  it("une adresse .example est une cave de démonstration seulement avec ENCAVE_DEMO=oui", async () => {
+    await ouvrirCave(entree({ email: "a@essai.example", env: {}, saisie: saisie({ nom: "Cave Essai Un", commune: "Sion" }) }));
+    await ouvrirCave(entree({ email: "b@essai.example", env: { ENCAVE_DEMO: "oui" }, saisie: saisie({ nom: "Cave Essai Deux", commune: "Sion" }) }));
+    await ouvrirCave(entree({ email: "c@essai.ch", env: { ENCAVE_DEMO: "oui" }, saisie: saisie({ nom: "Cave Essai Trois", commune: "Sion" }) }));
+    expect((await lireCave("essai-un")).demonstration).toBe(false);
+    expect((await lireCave("essai-deux")).demonstration).toBe(true);
+    expect((await lireCave("essai-trois")).demonstration).toBe(false);
+  });
+
+  it("cloisonnement : l'équipe et le journal d'une cave créée restent invisibles d'une autre cave", async () => {
+    const a = await ouvrirCave(entree({ saisie: saisie({ nom: "Cave Voisine A", commune: "Sion" }) }));
+    const c = await ouvrirCave(entree({ saisie: saisie({ nom: "Cave Voisine B", commune: "Sion" }) }));
+    if (a.etat !== "ouverte" || c.etat !== "ouverte") throw new Error("ouverture");
+    const vuDeB = await avecCave(c.caveId, async (tx) => ({
+      membres: await tx.select().from(membres),
+      journal: await tx.select().from(journal),
+    }), b);
+    expect(vuDeB.membres.every((m) => m.caveId === c.caveId)).toBe(true);
+    expect(vuDeB.journal.every((l) => l.caveId === c.caveId)).toBe(true);
+    expect(vuDeB.membres.length).toBeGreaterThan(0);
+  });
+});

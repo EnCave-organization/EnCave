@@ -111,3 +111,28 @@ export function validerOuverture(s: SaisieOuverture): { ok: true; saisie: Ouvert
   if (Object.keys(erreurs).length) return { ok: false, erreurs };
   return { ok: true, saisie: { nom, commune, site: site!, prenom, nomFamille } };
 }
+
+/** Le domaine d'un site (« https://www.ta-cave.ch/vins » donne « ta-cave.ch »), sans « www. ». */
+function domaineDuSite(site: string): string | null {
+  try {
+    return new URL(site).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/** Le journal d'ouverture note si le domaine de l'e-mail est celui du site : un signe contre le squat d'une fiche du registre. */
+export function domaineCorrespond(email: string, site: string | null): boolean {
+  if (!site) return false;
+  const domaine = domaineDuSite(site);
+  const arobase = email.trim().toLowerCase().split("@")[1];
+  return !!domaine && !!arobase && (arobase === domaine || arobase.endsWith(`.${domaine}`));
+}
+
+/**
+ * Où va la personne juste après « Ouvrir ma cave ».
+ * Étape 4 du plan : Aujourd'hui de sa cave. L'étape 5 le remplace par `/premiers-pas/<slug>/cave`.
+ */
+export function pageApresOuverture(slug: string): string {
+  return `/cave/${slug}/aujourdhui`;
+}

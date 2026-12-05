@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   candidatsDeSlug,
+  domaineCorrespond,
+  pageApresOuverture,
   languesDuRegistre,
   motsDeRecherche,
   normaliserSite,
@@ -115,5 +117,21 @@ describe("recherche dans le registre", () => {
     expect(motsDeRecherche(" a ")).toBeNull();
     expect(motsDeRecherche("x".repeat(61))).toBeNull();
     expect(motsDeRecherche("ma")).toEqual(["ma"]);
+  });
+});
+
+describe("domaine de l'e-mail et du site", () => {
+  it("le domaine de l'e-mail est celui du site (www ou sous-domaine compris)", () => {
+    expect(domaineCorrespond("claire@ta-cave.ch", "https://www.ta-cave.ch/vins")).toBe(true);
+    expect(domaineCorrespond("claire@mail.ta-cave.ch", "https://ta-cave.ch")).toBe(true);
+    expect(domaineCorrespond("claire@gmail.com", "https://ta-cave.ch")).toBe(false);
+    expect(domaineCorrespond("claire@ta-cave.ch", null)).toBe(false);
+    expect(domaineCorrespond("claire@ta-cave.ch", "")).toBe(false);
+  });
+});
+
+describe("après l'ouverture", () => {
+  it("la personne arrive dans sa cave (les premiers pas viennent à l'étape 5)", () => {
+    expect(pageApresOuverture("trois-murets")).toBe("/cave/trois-murets/aujourdhui");
   });
 });
