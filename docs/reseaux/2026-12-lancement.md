@@ -49,12 +49,12 @@ Pas besoin de cours du soir : vous écrivez en français, EnCave répond dans le
 #weinwallis #caveduvalais #vinsduvalais #oenotourisme
 
 ### 7. Carrousel « La demande de groupe »
-« Bonjour, nous serions 18 pour une dégustation le 14 juin… » Une demande de groupe qui attend trois jours est souvent perdue : le groupe a écrit à trois caves.
+« Bonjour, nous serions 18 pour une dégustation le 14 juin… » Plus une demande de groupe attend, plus le groupe risque de réserver ailleurs : il a peut-être écrit à plusieurs caves.
 
 Ce qu'une bonne réponse contient, avec un exemple, dans le carrousel.
 
 #caveduvalais #vinsduvalais #oenotourisme #degustation
 
 ## Sources des chiffres
-- 92 sites sur 224, 48 % en allemand : [[ecosysteme]], relevé du 30.11.2026 des sites listés par Swiss Wine Valais.
+- 92 sites sur 224, 48 % en allemand : [[ecosysteme]], scan de 224 sites de caves (30.11.2026).
 - 510 contre 260 recherches par mois : [[etude-marche-2026-12]].

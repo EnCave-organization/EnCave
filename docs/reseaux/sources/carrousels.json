@@ -17,7 +17,7 @@
 ]},
 {"id":"c3-demande-de-groupe","slides":[
 {"cls":"deep","html":"<div class='k'>Caves du Valais</div><h1>«&nbsp;Bonjour, nous serions 18 pour une dégustation le 14&nbsp;juin…&nbsp;»</h1><p>Vous la lisez quand, cette demande&nbsp;?</p>"},
-{"html":"<div class='k'>Le constat</div><h2>Une demande de groupe qui attend trois jours est souvent une demande perdue.</h2><p>Le groupe a écrit à trois caves. Il ira chez celle qui répond avec une date et un prix.</p>"},
+{"html":"<div class='k'>Le constat</div><h2>Plus une demande de groupe attend, plus le groupe risque de réserver ailleurs.</h2><p>Il a peut-être écrit à plusieurs caves. Il ira chez celle qui répond avec une date et un prix.</p>"},
 {"html":"<div class='k'>Une bonne réponse contient</div><ol><li>Les créneaux libres ce jour-là</li><li>Le prix par personne</li><li>Ce qui est servi, et combien de temps</li><li>Un lien pour confirmer tout de suite</li></ol>"},
 {"html":"<div class='k'>Exemple</div><div class='card'>Bonjour Madame Keller,<br><br>Le samedi 14 juin, nous pouvons vous accueillir à <b>10 h 30</b> ou à <b>16 h</b>. Dégustation de 6 vins avec assiette valaisanne, <b>35 CHF</b> par personne, environ 1 h 30.<br><br>Pour confirmer&nbsp;: <b>lien de réservation</b></div>"},
 {"cls":"vine","html":"<div class='k'>EnCave</div><h2>EnCave lit la demande et prépare cette réponse.</h2><p>Avec vos vrais créneaux et vos prix, dans la langue du visiteur. Vous validez d'un geste.</p>"},
