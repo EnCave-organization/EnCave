@@ -65,6 +65,13 @@ test.describe("E6 — Demandes et assistant", () => {
     await sansDefilementHorizontal(page);
   });
 
+  test("l'assistant lit une date en toutes lettres et ne retombe jamais sur aujourd'hui", async ({ page }) => {
+    await page.goto(`${CAVE}/assistant`);
+    await page.getByLabel("Message à l'assistant").fill("Combien de places le 18 décembre ?");
+    await page.getByRole("button", { name: "Envoyer" }).click();
+    await expect(page.locator(".chat-ai").nth(1)).toContainText(/18 décembre/);
+  });
+
   test("couper l'assistant : la boîte le dit, puis on le remet", async ({ page }) => {
     await page.goto(`${CAVE}/reglages/assistant`);
     await page.getByText("Coupé", { exact: true }).click();

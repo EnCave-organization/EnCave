@@ -54,9 +54,12 @@ export type FicheRegistre = { slug: string; nom: string; commune: string; site: 
 /**
  * Cherche une cave par nom ou commune (sans accents ni majuscules, tous les mots présents).
  * Une seule requête. Le nom qui commence par le premier mot passe d'abord, puis l'ordre alphabétique.
- * La session se vérifie avant, dans l'action (le registre lui-même est public).
+ * Chaque page vient d'une seule requête. La session se vérifie avant, dans l'action (le registre lui-même est public).
  */
-export async function chercherDansRegistre(saisie: string, b: Base = base()): Promise<FicheRegistre[]> {
+export type PageRegistre = { fiches: FicheRegistre[]; reste: boolean };
+
+/** Une page de résultats : `decalage` fiches sautées, `RESULTATS_RECHERCHE_MAX` rendues, `reste` dit s'il y en a d'autres. */
+export async function chercherDansRegistre(saisie: string, b: Base = base(), decalage = 0): Promise<PageRegistre> {
   const mots = motsDeRecherche(saisie);
   if (!mots) throw new RechercheRefusee("Écris au moins deux lettres du nom ou de la commune.");
   const motifs = sql.join(
@@ -69,12 +72,13 @@ export async function chercherDansRegistre(saisie: string, b: Base = base()): Pr
     from registre_caves r
     where r.recherche like all (array[${motifs}])
   `);
-  return lignes.rows
+  const triees = lignes.rows
     .map((l) => ({ slug: l.slug, nom: l.nom, commune: l.commune, site: l.site, langues: l.langues, dejaOuverte: l.deja_ouverte }))
     .sort((x, y) => {
       const dx = aplatir(x.nom).startsWith(mots[0]) ? 0 : 1;
       const dy = aplatir(y.nom).startsWith(mots[0]) ? 0 : 1;
       return dx - dy || x.nom.localeCompare(y.nom, "fr");
-    })
-    .slice(0, RESULTATS_RECHERCHE_MAX);
+    });
+  const debut = Math.max(0, Math.floor(decalage));
+  return { fiches: triees.slice(debut, debut + RESULTATS_RECHERCHE_MAX), reste: triees.length > debut + RESULTATS_RECHERCHE_MAX };
 }

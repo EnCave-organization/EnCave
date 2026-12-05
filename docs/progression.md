@@ -99,6 +99,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 05.12.2026 — Correctifs du 2e tour de test de Sam
+- Fait : 31 retours lus (dont 9 bloquants), quatre lots corrigés : inscription et offres, agenda et réservations, page des visiteurs et paiement, demandes, assistant et navigation (D-106).
+- Trouvé : la tâche du soir (résumé, rappels, places des paiements expirés) ne tourne pas, `CRON_SECRET` manque chez Vercel.
+- Reste à Sam : ajouter `CRON_SECRET` dans Vercel, puis refaire les étapes revues ; 4.2 (copie d'offre) et 5.7 (glisser) pas reproduits.
 ### 05.12.2026 — Démo vidéo pour l'onboarding des caves
 - Idée de Sam : une page « Voir une démo » avec un film HyperFrames. Proposé puis choisi par Sam : vidéo générique d'abord (D-103).
 - Fait : captures réelles (Playwright, base locale neuve, rien ne part), film de 60 s en 16:9 et 9:16, page `/demo`, liens depuis la landing, sitemap.

@@ -141,9 +141,9 @@ export type MessageRendu = { sujet: string; texte: string; html: string };
  * Les couleurs des e-mails : les valeurs claires des jetons du design system (`src/styles/tokens.css`).
  * Les logiciels de messagerie ignorent les variables CSS : elles sont recopiées ici, et seulement ici.
  */
-const C = { brand: "#8a1c2c", onBrand: "#ffffff", ink: "#1c1917", ink2: "#5f5750", surface: "#ffffff", side: "#f6f2ee", muted: "#f1ede8", line: "#ebe5de" } as const;
+export const COULEURS_COURRIEL = { brand: "#8a1c2c", onBrand: "#ffffff", ink: "#1c1917", ink2: "#5f5750", surface: "#ffffff", side: "#f6f2ee", muted: "#f1ede8", line: "#ebe5de" } as const;
 
-const echapperHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const echapperHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** « Samstag, 19. Dezember 2026 », « samedi 19 décembre 2026 », « Saturday 19 December 2026 ». */
 export function jourEnLangue(date: string, langue: Langue, { annee = true } = {}): string {
@@ -245,26 +245,26 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
 
   const h = echapperHtml;
   const html = `<!doctype html><html lang="${d.langue}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${h(sujet)}</title></head>
-<body style="margin:0;padding:24px 12px;background:${C.side};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${C.ink}">
-<div style="max-width:560px;margin:0 auto;background:${C.surface};border-radius:12px;overflow:hidden">
-<div style="padding:16px 24px;background:${C.brand};color:${C.onBrand};font-weight:600">${h(d.cave.nom)}</div>
+<body style="margin:0;padding:24px 12px;background:${COULEURS_COURRIEL.side};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${COULEURS_COURRIEL.ink}">
+<div style="max-width:560px;margin:0 auto;background:${COULEURS_COURRIEL.surface};border-radius:12px;overflow:hidden">
+<div style="padding:16px 24px;background:${COULEURS_COURRIEL.brand};color:${COULEURS_COURRIEL.onBrand};font-weight:600">${h(d.cave.nom)}</div>
 <div style="padding:24px;line-height:1.5;font-size:16px">
 <h1 style="font-size:20px;margin:0 0 16px">${h(sujet)}</h1>
 <p style="margin:0 0 12px">${h(salut)}</p>
 <p style="margin:0 0 16px">${h(paragraphe)}</p>
 ${extra.map((e) => `<p style="margin:0 0 16px">${h(e)}</p>`).join("")}
 <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 20px">${lignes
-    .map(([k, val]) => `<tr><td style="padding:6px 12px 6px 0;color:${C.ink2};vertical-align:top;white-space:nowrap">${h(k)}</td><td style="padding:6px 0">${h(val)}</td></tr>`)
+    .map(([k, val]) => `<tr><td style="padding:6px 12px 6px 0;color:${COULEURS_COURRIEL.ink2};vertical-align:top;white-space:nowrap">${h(k)}</td><td style="padding:6px 0">${h(val)}</td></tr>`)
     .join("")}</table>
 ${boutons
   .map(
     ([k, u], i) =>
-      `<a href="${h(u)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600;${i === 0 ? `background:${C.brand};color:${C.onBrand}` : `background:${C.muted};color:${C.ink}`}">${h(k)}</a>`,
+      `<a href="${h(u)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600;${i === 0 ? `background:${COULEURS_COURRIEL.brand};color:${COULEURS_COURRIEL.onBrand}` : `background:${COULEURS_COURRIEL.muted};color:${COULEURS_COURRIEL.ink}`}">${h(k)}</a>`,
   )
   .join("")}
 <p style="margin:20px 0 0">${signature.map(h).join("<br>")}</p>
 </div>
-<div style="padding:16px 24px;font-size:13px;color:${C.ink2};border-top:1px solid ${C.line}">${h(L.pied(d.cave.nom))}</div>
+<div style="padding:16px 24px;font-size:13px;color:${COULEURS_COURRIEL.ink2};border-top:1px solid ${COULEURS_COURRIEL.line}">${h(L.pied(d.cave.nom))}</div>
 </div></body></html>`;
 
   return { sujet, texte, html };
@@ -329,12 +329,12 @@ export function rendreResume(r: { caveNom: string; date: string; lignes: LigneRe
 function htmlCave(cave: string, titre: string, lignes: string[], lien: string): string {
   const h = echapperHtml;
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${h(titre)}</title></head>
-<body style="margin:0;padding:24px 12px;background:${C.side};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${C.ink}">
-<div style="max-width:560px;margin:0 auto;background:${C.surface};border-radius:12px;padding:24px;line-height:1.5">
-<p style="margin:0 0 4px;color:${C.ink2};font-size:14px">EnCave · ${h(cave)}</p>
+<body style="margin:0;padding:24px 12px;background:${COULEURS_COURRIEL.side};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${COULEURS_COURRIEL.ink}">
+<div style="max-width:560px;margin:0 auto;background:${COULEURS_COURRIEL.surface};border-radius:12px;padding:24px;line-height:1.5">
+<p style="margin:0 0 4px;color:${COULEURS_COURRIEL.ink2};font-size:14px">EnCave · ${h(cave)}</p>
 <h1 style="font-size:20px;margin:0 0 16px">${h(titre)}</h1>
 ${lignes.map((l) => (l ? `<p style="margin:0 0 6px">${h(l)}</p>` : `<div style="height:10px"></div>`)).join("")}
-<p style="margin:20px 0 0"><a href="${h(lien)}" style="display:inline-block;padding:12px 18px;border-radius:8px;background:${C.brand};color:${C.onBrand};text-decoration:none;font-weight:600">Ouvrir dans EnCave</a></p>
+<p style="margin:20px 0 0"><a href="${h(lien)}" style="display:inline-block;padding:12px 18px;border-radius:8px;background:${COULEURS_COURRIEL.brand};color:${COULEURS_COURRIEL.onBrand};text-decoration:none;font-weight:600">Ouvrir dans EnCave</a></p>
 </div></body></html>`;
 }
 

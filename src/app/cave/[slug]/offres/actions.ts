@@ -125,6 +125,18 @@ export async function enregistrerFiche(
     id = await creerOffre(c, lu.data);
   }
 
+  // 3.6 — La photo choisie pendant la création est ajoutée tout de suite après l'offre. Si elle échoue, l'offre reste créée
+  // (la refaire créerait un doublon) : un message dit d'ajouter la photo sur la fiche.
+  let sansPhoto = false;
+  const photoChoisie = fd.get("photo");
+  if (!offreId && photoChoisie instanceof Blob && photoChoisie.size > 0) {
+    try {
+      await ajouterPhoto(c.id, id, photoChoisie, stockageVercelBlob);
+    } catch {
+      sansPhoto = true;
+    }
+  }
+
   if (intention.startsWith(INTENTION_TRADUIRE)) {
     const langue = intention.slice(INTENTION_TRADUIRE.length) as Langue;
     if (!LANGUES.includes(langue) || langue === LANGUE_DE_SAISIE) throw new Error("Langue inconnue.");
@@ -152,10 +164,10 @@ export async function enregistrerFiche(
       redirect(`${chemin(slug, id)}?${q}`);
     }
     // Refonte (retour de Sam) : après l'enregistrement, on revient à la liste, un message propose d'ouvrir l'offre.
-    redirect(`${chemin(slug)}?fait=publiee&offre=${id}`);
+    redirect(`${chemin(slug)}?fait=${sansPhoto ? "publiee-sans-photo" : "publiee"}&offre=${id}`);
   }
   revalidatePath(chemin(slug));
-  redirect(`${chemin(slug)}?fait=${offreId ? "enregistree" : "brouillon"}&offre=${id}`);
+  redirect(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}`);
 }
 
 export async function dupliquer(slug: string, offreId: string) {

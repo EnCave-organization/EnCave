@@ -14,9 +14,6 @@ export function lienOuvrirCave(): string {
 /** « Voir une démo » : le film d'une minute (D-103). */
 export const LIEN_FILM_DEMO = "/demo";
 
-/** La démo : la page de réservation de la cave fictive des Trois Murets. */
-export const LIEN_DEMO = "/r/trois-murets";
-
 /** « Déjà client ? Se connecter ». */
 export const LIEN_CONNEXION = "/connexion";
 

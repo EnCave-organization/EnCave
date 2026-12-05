@@ -11,8 +11,18 @@ import { bloquerCreneau, SaisieCalendrierRefusee } from "@/db/calendrier";
 import { creerReservation, SaisieReservationRefusee } from "@/db/reservations";
 import { DicteeImpossible, formatAudio, verifierEnregistrement } from "@/domaine/offres/dictee";
 import { LANGUES, LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
-import { repondre } from "./repondre";
+import { schemaIntention } from "@/domaine/assistant/intention";
+import { estDateLocale } from "@/domaine/calendrier/heure";
+import { preparerInscription, repondre } from "./repondre";
 import type { CarteBloquer, CarteInscrire, ReponseAssistant } from "./types";
+
+/** 8.6 — Plusieurs offres au même créneau : le vigneron a choisi, on reprend la fiche là où elle s'était arrêtée. */
+export async function choisirOffre(slug: string, brouillon: unknown, offreId: string): Promise<ReponseAssistant> {
+  const c = await exigerAccesAction(slug, "gerer_reservations");
+  const lu = schemaIntention.safeParse(brouillon);
+  if (!lu.success || !lu.data.date || !estDateLocale(lu.data.date)) return { type: "erreur", texte: "Je ne retrouve plus la demande. Redis la phrase en entier." };
+  return preparerInscription(c, { ...lu.data, offreId: String(offreId) }, lu.data.date);
+}
 
 export async function demander(slug: string, phrase: string): Promise<ReponseAssistant> {
   const c = await exigerAccesAction(slug, "assistant");

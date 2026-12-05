@@ -13,14 +13,16 @@ import { MESSAGES_REFUS_OUVERTURE, pageApresOuverture, validerOuverture, type Er
 
 export type FicheProposee = { slug: string; nom: string; commune: string; site: string | null; dejaOuverte: boolean };
 
-/** Trois fiches au plus. Sans session ou avec une recherche trop courte : rien. */
-export async function chercherCaveAction(q: string): Promise<FicheProposee[]> {
-  if (!(await emailConnecte())) return [];
+export type PageProposee = { fiches: FicheProposee[]; reste: boolean };
+
+/** Une page de fiches (`decalage` pour « Voir plus »). Sans session ou avec une recherche trop courte : rien. */
+export async function chercherCaveAction(q: string, decalage = 0): Promise<PageProposee> {
+  if (!(await emailConnecte())) return { fiches: [], reste: false };
   try {
-    const fiches = await chercherDansRegistre(String(q));
-    return fiches.map(({ slug, nom, commune, site, dejaOuverte }) => ({ slug, nom, commune, site, dejaOuverte }));
+    const page = await chercherDansRegistre(String(q), undefined, Number(decalage) || 0);
+    return { fiches: page.fiches.map(({ slug, nom, commune, site, dejaOuverte }) => ({ slug, nom, commune, site, dejaOuverte })), reste: page.reste };
   } catch (e) {
-    if (e instanceof RechercheRefusee) return [];
+    if (e instanceof RechercheRefusee) return { fiches: [], reste: false };
     throw e;
   }
 }

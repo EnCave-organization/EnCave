@@ -17,7 +17,7 @@ export default async function PageModifier({ params, searchParams }: PageProps<"
   const r = await lireReservation(cave.id, id);
   if (!r) notFound();
   const date = typeof q.d === "string" ? q.d : r.date;
-  const donnees = await donneesSaisie(cave, { offreId: r.offreId, date, exclure: r.id });
+  const donnees = await donneesSaisie(cave, { offreId: r.offreId, date, exclure: r.id, depuis: typeof q.p === "string" ? q.p : undefined });
   return (
     <>
       <Lien className="backlink" href={`/cave/${slug}/reservations/${id}`}>

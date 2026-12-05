@@ -208,3 +208,75 @@ a.mod-time{text-decoration:none}
   .mod-offer .mo-t{grid-area:t;padding-bottom:0}
   .mod-offer .mo-p{grid-area:p;justify-self:start;margin:0 0 var(--space-2);padding:4px 4px 4px 10px}
 }
+
+/* Retours de Sam (5.12.2026) — étape 3 et 4 de la page visiteur : compteurs, coordonnées, message de limite propre. */
+.mod-lignes{display:grid;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
+.mod-lignes>.mod-line+.mod-line{border-top:1px solid var(--line)}
+.mod-lignes .mod-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--space-4);row-gap:var(--space-1);min-height:68px;padding:var(--space-3) var(--space-4)}
+.mod-line-t{display:grid;gap:2px;min-width:0}
+.mod-line-t b{font:600 16px/22px var(--font-ui)}
+.mod-line-t small{color:var(--ink-2);font:400 13px/18px var(--font-ui)}
+/* Le message de limite passe sous la ligne, sur toute sa largeur : rien ne bouge, rien ne se pousse à droite. */
+.mod-lignes .mod-line>.ec-erreur-champ{grid-column:1/-1;margin:0;text-align:left;font:500 13px/18px var(--font-ui)}
+.mod-lignes .mod-line.is-error{background:var(--danger-tint, var(--surface-muted))}
+.mod-compteur{display:inline-flex;align-items:center;gap:var(--space-2)}
+.mod-pas{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid var(--line-control);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .15s,background-color .15s,transform .1s}
+.mod-pas:hover{border-color:var(--mod);background:var(--surface-hover)}
+.mod-pas:active{transform:scale(.94)}
+.mod-compteur .mod-nombre{width:56px;min-width:0;padding-inline:0;border-color:transparent;background:transparent;font:700 18px/24px var(--font-ui);-moz-appearance:textfield;appearance:textfield}
+.mod-compteur .mod-nombre::-webkit-outer-spin-button,.mod-compteur .mod-nombre::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mod-compteur .mod-nombre:focus{border-color:var(--mod)}
+.mod-compteur .mod-nombre[aria-invalid=true]{border-color:var(--danger-text)}
+@media (max-width:599px){.mod-compteur .mod-nombre{width:48px}}
+/* Le récapitulatif : le nom de l'offre en titre, la date et les personnes en dessous. */
+.mod-recap{padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-left:4px solid var(--mod);background:var(--surface)}
+.mod-recap b{font:700 17px/24px var(--font-display, var(--font-ui));letter-spacing:-.01em;font-stretch:108%}
+.mod-recap span{font-size:14px;line-height:20px}
+/* Les coordonnées : un bloc, des champs généreux, des conditions cochées, un total net, un bouton plein. */
+.mod-bloc{display:grid;gap:var(--space-4);padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.mod-bloc .ec-input{min-height:48px;font-size:16px}
+.mod-form>.mod-check{padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.mod-terms{padding:var(--space-4);gap:var(--space-2)}
+.mod-terms li{align-items:flex-start;gap:var(--space-2)}
+.mod-terms .ec-icon{color:var(--ok-mark)}
+.mod-total{padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-muted)}
+.mod-total b{font-size:22px;line-height:28px}
+@media (max-width:599px){
+  .mod-lignes .mod-line{padding:var(--space-3)}
+  .mod-bloc{padding:var(--space-3)}
+}
+
+/* Retour de Sam (5.12.2026) — « Voir ma réservation » (lien personnel) : une carte d'identité de la visite, des infos à icônes,
+   des actions groupées, et une validation avant de changer l'heure. Même design system, mêmes jetons. */
+.visiteur{max-width:520px;gap:var(--space-4)}
+.visiteur-cave{flex-direction:row;align-items:center;gap:var(--space-3)}
+.visiteur-cave>div{display:grid;min-width:0}
+.visiteur-cave .m-logo{background:var(--brand-text,var(--ink));color:var(--surface)}
+.visiteur-carte{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-5, var(--space-4));border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);box-shadow:0 12px 32px -22px rgb(40 20 10 / .25)}
+.visiteur-carte .banner{margin:0}
+.visiteur-hero{display:grid;gap:var(--space-2);justify-items:start;padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.visiteur-surtitre{margin:0;color:var(--ink-2);font:600 12px/16px var(--font-ui);letter-spacing:.06em;text-transform:uppercase}
+.visiteur-titre{margin:0;font:700 24px/30px var(--font-display, var(--font-ui));letter-spacing:-.01em;overflow-wrap:anywhere}
+.visiteur-quand{display:flex;align-items:center;gap:var(--space-2);margin:0;font:400 16px/22px var(--font-ui)}
+.visiteur-quand .ec-icon{flex:none;color:var(--ink-2)}
+.visiteur-quand b{font-weight:700}
+.visiteur-etat{display:inline-flex;align-items:center;min-height:28px;padding:0 var(--space-3);border-radius:var(--radius-pill);font:600 13px/1.2 var(--font-ui)}
+.visiteur-etat--ok{background:var(--ok-tint);color:var(--ok-ink)}
+.visiteur-etat--attente{background:var(--attention-tint);color:var(--attention-ink)}
+.visiteur-etat--annulee,.visiteur-etat--passee{background:var(--surface-muted);color:var(--ink-2)}
+.visiteur-infos{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3)}
+.visiteur-infos li{display:flex;align-items:flex-start;gap:var(--space-3)}
+.visiteur-infos .ec-icon{flex:none;margin-top:2px;color:var(--ink-2)}
+.visiteur-infos span{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere;font:500 15px/21px var(--font-ui)}
+.visiteur-infos small{color:var(--ink-2);font:400 12px/16px var(--font-ui)}
+.visiteur-bouton{width:100%;justify-content:center;min-height:var(--touch-min)}
+.visiteur-heures{display:grid;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-side)}
+.visiteur-heures .chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.visiteur-heures .ec-chip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;min-height:var(--touch-min);padding:var(--space-1) var(--space-4);border-radius:var(--radius-md);text-decoration:none}
+.visiteur-heures .ec-chip:hover{border-color:var(--brand-text,var(--ink))}
+.visiteur-validation{display:grid;gap:var(--space-3);padding:var(--space-4);border:1px solid var(--attention-line);border-radius:var(--radius-md);background:var(--attention-tint);color:var(--attention-ink)}
+.visiteur-validation-q{margin:0;font:700 17px/24px var(--font-ui)}
+.visiteur-validation-actions{display:grid;gap:var(--space-2)}
+.visiteur-validation-actions .ec-btn{width:100%;justify-content:center;min-height:var(--touch-min)}
+.visiteur-securite{justify-content:center;text-align:center}
+.visiteur-note{margin:0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--surface-muted);color:var(--ink-2);font:400 14px/20px var(--font-ui)}

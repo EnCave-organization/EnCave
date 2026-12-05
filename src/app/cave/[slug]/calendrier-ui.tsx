@@ -6,6 +6,7 @@ import { libellePlage } from "@/domaine/calendrier/format";
 import { MESSAGES_CALENDRIER, personnesPendant, type CleMessageCalendrier, type Fermeture, type ReservationPlaces } from "@/domaine/calendrier/regles";
 import type { DateLocale } from "@/domaine/calendrier/heure";
 import { nouvelleFermeture, supprimerFermeture } from "./calendrier-actions";
+import { ChampsPeriode } from "./champs-periode";
 
 /** Seuil à partir duquel la jauge passe en couleur (maquette : 75 %). */
 const PART_HAUTE = 0.75;
@@ -95,16 +96,7 @@ export function CarteFermetures({
           <span className="ec-label">Motif</span>
           <input className="ec-input" name="motif" placeholder="Ex. : vendanges" required />
         </label>
-        <div className="row2 keep">
-          <label className="ec-field">
-            <span className="ec-label">Du</span>
-            <input className="ec-input" type="date" name="du" min={aujourdhui} required />
-          </label>
-          <label className="ec-field">
-            <span className="ec-label">Au</span>
-            <input className="ec-input" type="date" name="au" min={aujourdhui} required />
-          </label>
-        </div>
+        <ChampsPeriode aujourdhui={aujourdhui} />
         <p>
           <button type="submit" className="ec-btn">
             <Icone icone={Plus} />

@@ -19,8 +19,12 @@ export async function creerOffreEnEtapes(
   await continuer();
   await expect(page.getByRole("heading", { name: "Les créneaux" })).toBeVisible();
   for (const heure of o.heures ?? []) {
+    // L'heure s'ajoute toute seule (3.2), sans aucun jour : on coche tous les jours, comme avant.
     await page.getByLabel("Heure à ajouter").fill(heure);
-    await page.getByRole("button", { name: "Ajouter l'heure" }).click();
+    await page.getByLabel("Heure à ajouter").blur();
+    for (const jour of ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]) {
+      await page.getByRole("button", { name: `${jour} ${heure}` }).click();
+    }
     await expect(page.getByRole("button", { name: `Lundi ${heure}` })).toHaveAttribute("aria-pressed", "true");
   }
   if (o.dates?.length) {
@@ -28,7 +32,8 @@ export async function creerOffreEnEtapes(
     for (const d of o.dates) {
       await page.getByLabel("Date à ajouter").fill(d.date);
       await page.getByLabel("Heure de cette date").fill(d.heure);
-      await page.getByRole("button", { name: "Ajouter la date" }).click();
+      await page.getByLabel("Heure de cette date").blur();
+      await expect(page.getByLabel("Date à ajouter")).toHaveValue("");
     }
   }
   await continuer();

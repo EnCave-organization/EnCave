@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   heureRetenue,
+  separerOffres,
+  refusDeplacement,
   sansAccents,
   actionsPossibles,
   etatDemande,
@@ -150,5 +152,41 @@ describe("heure retenue à la saisie (E3.1, campagne métier du 3.12.2026)", () 
 describe("recherche sans accents (E3.9)", () => {
   it("Müller, Zürcher, Hélène deviennent muller, zurcher, helene", () => {
     expect(["Müller", "ZÜRCHER", "Hélène", "Françoise"].map(sansAccents)).toEqual(["muller", "zurcher", "helene", "francoise"]);
+  });
+});
+
+describe("5.6 — la saisie sépare les offres courantes des offres sur devis et des événements ponctuels", () => {
+  const o = (id: string, mode: "reguliers" | "dates" | "sur_demande", modePrix: "par_personne" | "sur_devis" | "gratuit" = "par_personne") => ({ id, mode, modePrix });
+  it("les offres à horaires réguliers, au prix connu, sont courantes", () => {
+    const r = separerOffres([o("degustation", "reguliers"), o("visite", "reguliers", "gratuit")]);
+    expect(r.courantes.map((x) => x.id)).toEqual(["degustation", "visite"]);
+    expect(r.ponctuelles).toEqual([]);
+  });
+  it("une sortie d'entreprise (sur demande, sur devis) et une soirée à dates précises sont à part, dans l'ordre d'origine", () => {
+    const r = separerOffres([o("a", "reguliers"), o("sortie", "sur_demande", "sur_devis"), o("raclette", "dates"), o("b", "reguliers"), o("groupe-reguliers", "reguliers", "sur_devis")]);
+    expect(r.courantes.map((x) => x.id)).toEqual(["a", "b"]);
+    expect(r.ponctuelles.map((x) => x.id)).toEqual(["sortie", "raclette", "groupe-reguliers"]);
+  });
+});
+
+describe("5.7 — glisser une réservation : l'écran dit tout de suite si le créneau visé peut la prendre", () => {
+  it("assez de place : pas de refus", () => {
+    expect(refusDeplacement({ existe: true, restantes: 12, etat: "ouvert" }, 3)).toBeNull();
+    expect(refusDeplacement({ existe: true, restantes: 3, etat: "ouvert" }, 3)).toBeNull();
+  });
+  it("pas assez de place : le vrai nombre de places est dit (jamais « plus assez » sans chiffres)", () => {
+    expect(refusDeplacement({ existe: true, restantes: 1, etat: "ouvert" }, 3)).toBe("Il reste 1 place sur ce créneau, pas 3.");
+    expect(refusDeplacement({ existe: true, restantes: 0, etat: "complet" }, 3)).toBe("Il reste 0 place sur ce créneau, pas 3.");
+  });
+  it("créneau bloqué, fermé, occupé ou passé : son motif", () => {
+    expect(refusDeplacement({ existe: true, restantes: 12, etat: "bloque" }, 2)).toBe(MESSAGES_RESERVATION.bloque);
+    expect(refusDeplacement({ existe: true, restantes: 12, etat: "externe" }, 2)).toBe(MESSAGES_RESERVATION.externe);
+    expect(refusDeplacement({ existe: true, restantes: 12, etat: "passe" }, 2)).toBe(MESSAGES_RESERVATION.passe);
+  });
+  it("pas de créneau de cette offre à cette heure ce jour-là", () => {
+    expect(refusDeplacement({ existe: false, restantes: 0, etat: "" }, 2)).toBe(MESSAGES_RESERVATION.heure);
+  });
+  it("créneau qu'on ne peut pas vérifier (vue mois) : on laisse le serveur décider", () => {
+    expect(refusDeplacement(null, 2)).toBeNull();
   });
 });

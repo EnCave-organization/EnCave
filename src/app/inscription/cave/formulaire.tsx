@@ -1,7 +1,7 @@
 "use client";
 /**
  * Retrouver sa cave, puis l'ouvrir (D-099, maquette « Retrouver ma cave »). La recherche interroge le registre
- * (trois résultats au plus) ; choisir une fiche remplit les champs, tous modifiables. La saisie à la main passe
+ * (une page de résultats, « Voir plus » pour la suite) ; choisir une fiche remplit les champs, tous modifiables. La saisie à la main passe
  * par un lien discret. Les valeurs restent dans l'écran quand le serveur refuse : rien n'est à retaper.
  */
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
@@ -34,6 +34,7 @@ export function FormulaireOuvrir() {
   const [etat, envoyer] = useActionState<EtatOuverture, FormData>(ouvrirCaveAction, {});
   const [q, setQ] = useState("");
   const [fiches, setFiches] = useState<FicheProposee[] | null>(null);
+  const [reste, setReste] = useState(false);
   const [, chercher] = useTransition();
   const [choisi, setChoisi] = useState(false);
   const [nom, setNom] = useState("");
@@ -52,7 +53,9 @@ export function FormulaireOuvrir() {
     if (q.trim().length < RECHERCHE_MIN) return;
     const minuteur = setTimeout(() => {
       chercher(async () => {
-        setFiches(await chercherCaveAction(q));
+        const page = await chercherCaveAction(q);
+        setFiches(page.fiches);
+        setReste(page.reste);
       });
     }, DEBOUNCE_MS);
     return () => clearTimeout(minuteur);
@@ -63,6 +66,15 @@ export function FormulaireOuvrir() {
     (aFocaliser.current === "nom" ? champNom : champPrenom).current?.focus();
     aFocaliser.current = null;
   }, [choisi]);
+
+  function voirPlus() {
+    const deja = fiches?.length ?? 0;
+    chercher(async () => {
+      const page = await chercherCaveAction(q, deja);
+      setFiches((avant) => [...(avant ?? []), ...page.fiches.filter((n) => !(avant ?? []).some((a) => a.slug === n.slug))]);
+      setReste(page.reste);
+    });
+  }
 
   function choisir(f: FicheProposee) {
     if (f.dejaOuverte) return;
@@ -114,6 +126,11 @@ export function FormulaireOuvrir() {
               </li>
             ))}
           </ul>
+          {proposees && reste && (
+            <button type="button" className="ec-btn ec-btn--block" onClick={voirPlus}>
+              Voir plus de caves
+            </button>
+          )}
           {proposees && !proposees.length && <p className="ouvrir-vide">Aucune cave trouvée. Essaie un autre mot, ou saisis ta cave à la main.</p>}
           <button type="button" className="ec-btn--lien" onClick={saisirALaMain}>
             Ma cave n&apos;est pas dans la liste

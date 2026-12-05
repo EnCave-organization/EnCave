@@ -1,10 +1,10 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import Accueil from "../page";
-import { LIEN_DEMO, LIEN_FILM_DEMO } from "../liens";
-import { FILM, SCENES } from "./film";
+import { LIEN_FILM_DEMO } from "../liens";
+import { FILM } from "./film";
 import PageDemo, { metadata } from "./page";
 
 const texte = (el: Element | null) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -17,13 +17,15 @@ describe("« Voir une démo » (/demo, D-103)", () => {
     expect(metadata.alternates?.canonical).toBe("/demo");
   });
 
-  it("propose le film en deux formats, sans rien télécharger avant la lecture", () => {
+  it("propose le film en deux formats, muet et sans rien télécharger avant que le bon format démarre", () => {
     const { container } = render(<PageDemo />);
     const videos = [...container.querySelectorAll("video")];
     expect(videos).toHaveLength(2);
+    // Un seul film se charge : celui du format montré (ici paysage, sans téléphone). L'autre attend.
+    expect(videos.map((v) => v.getAttribute("preload"))).toEqual(["auto", "none"]);
     for (const v of videos) {
-      expect(v.getAttribute("preload")).toBe("none");
       expect(v.hasAttribute("controls")).toBe(true);
+      expect(v.muted).toBe(true);
       expect(v.hasAttribute("playsinline")).toBe(true);
       expect(v.getAttribute("poster")).toMatch(/^\/demo\/.+\.jpg$/);
     }
@@ -42,11 +44,32 @@ describe("« Voir une démo » (/demo, D-103)", () => {
     }
   });
 
-  it("dit en texte ce que montre le film, pour qui ne le lance pas", () => {
+  it("n'a plus de légende sous la vidéo (retour de Sam, 5.12.2026)", () => {
     const { container } = render(<PageDemo />);
-    const liste = container.querySelector("#pdemo-scenes");
-    expect([...liste!.querySelectorAll("li")].map(texte)).toEqual(SCENES);
-    for (const v of container.querySelectorAll("video")) expect(v.getAttribute("aria-describedby")).toBe("pdemo-scenes");
+    expect(container.querySelector("#pdemo-scenes")).toBeNull();
+    expect(container.querySelector("ol")).toBeNull();
+    expect(texte(container.querySelector("main"))).not.toContain("Arrivé, d'un geste");
+  });
+
+  it("lance le film seul (muet), propose de remettre le son, et ne démarre rien en mouvement réduit", () => {
+    const joue = vi.fn(() => Promise.resolve());
+    HTMLMediaElement.prototype.play = joue;
+    const original = window.matchMedia;
+    const faux = (reduit: boolean) => (q: string) => ({ matches: q.includes("reduce") ? reduit : false, media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList;
+    window.matchMedia = faux(false);
+    const { container, unmount } = render(<PageDemo />);
+    expect(joue).toHaveBeenCalledTimes(1);
+    const bouton = [...container.querySelectorAll("button")].find((b) => texte(b) === "Activer le son")!;
+    expect(bouton).toBeDefined();
+    act(() => bouton.click());
+    expect(texte(bouton)).toBe("Couper le son");
+    expect(container.querySelector<HTMLVideoElement>("video.pdemo-paysage")!.muted).toBe(false);
+    unmount();
+    joue.mockClear();
+    window.matchMedia = faux(true);
+    render(<PageDemo />);
+    expect(joue).not.toHaveBeenCalled();
+    window.matchMedia = original;
   });
 
   it("crédite la musique du film, comme le demande sa licence CC BY 4.0", () => {
@@ -54,10 +77,10 @@ describe("« Voir une démo » (/demo, D-103)", () => {
     expect(texte(container.querySelector("main"))).toContain("« Bossa Antigua », Kevin MacLeod (incompetech.com), licence CC BY 4.0");
   });
 
-  it("mène ensuite à la vraie démo et à « Ouvrir ma cave »", () => {
+  it("ne mène plus à la cave fictive, seulement à « Ouvrir ma cave »", () => {
     const { container } = render(<PageDemo />);
     const liens = [...container.querySelectorAll("a")];
-    expect(liens.find((a) => texte(a).startsWith("Essayer vous-même"))?.getAttribute("href")).toBe(LIEN_DEMO);
+    expect(liens.some((a) => (a.getAttribute("href") ?? "").startsWith("/r/"))).toBe(false);
     expect(liens.some((a) => texte(a).startsWith("Ouvrir ma cave"))).toBe(true);
     expect(liens.find((a) => texte(a) === "EnCave")?.getAttribute("href")).toBe("/");
   });

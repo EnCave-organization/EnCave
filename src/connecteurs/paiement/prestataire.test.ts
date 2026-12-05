@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { configPaiement, PaiementReelIndisponible, prestatairePour } from "./prestataire";
+import { configPaiement, enLigneDisponible, PaiementReelIndisponible, prestatairePour } from "./prestataire";
 import { etatDepuisCompte, lireSessionObjet } from "./stripe";
 import type Stripe from "stripe";
 
@@ -22,6 +22,20 @@ describe("D-083 — le garde-fou du paiement", () => {
     expect(prestatairePour({ paiementCompte: "acct_1", paiementPret: true }, reel)).toEqual({ nom: "stripe", compte: "acct_1", test: false });
     expect(() => prestatairePour({ paiementCompte: null, paiementPret: false }, reel)).toThrow(PaiementReelIndisponible);
     expect(() => prestatairePour({ paiementCompte: "acct_1", paiementPret: false }, reel)).toThrow(PaiementReelIndisponible);
+  });
+});
+
+describe("Retour de Sam (5.12.2026) — le paiement sur place ne bloque jamais, Stripe est facultatif", () => {
+  it("le paiement en ligne se propose quand le prestataire est prêt ; sinon l'offre retombe sur « sur place », sans refuser le visiteur", () => {
+    const test = configPaiement({ STRIPE_SECRET_KEY: "sk_test_abc" });
+    const reel = configPaiement({ STRIPE_SECRET_KEY: "sk_live_abc", PAIEMENTS_MODE: "reel" });
+    const essai = configPaiement({});
+    expect(enLigneDisponible({ paiementCompte: "acct_1", paiementPret: true }, test)).toBe(true);
+    expect(enLigneDisponible({ paiementCompte: null, paiementPret: false }, test)).toBe(true); // simulé : la démonstration continue
+    expect(enLigneDisponible({ paiementCompte: null, paiementPret: false }, essai)).toBe(true);
+    expect(enLigneDisponible({ paiementCompte: "acct_1", paiementPret: true }, reel)).toBe(true);
+    expect(enLigneDisponible({ paiementCompte: null, paiementPret: false }, reel)).toBe(false);
+    expect(enLigneDisponible({ paiementCompte: "acct_1", paiementPret: false }, reel)).toBe(false);
   });
 });
 

@@ -80,5 +80,7 @@ test("E8.6 — Réglages, Paiement : le propriétaire voit son compte de paiemen
   await expect(page.getByText("Pas relié")).toBeVisible();
   await expect(page.getByRole("button", { name: "Relier mon compte Stripe" })).toHaveCount(0);
   await expect(page.getByText("TWINT 1,9 % + 0,30 CHF")).toBeVisible();
+  // Retour de Sam (5.12.2026) : Stripe est facultatif, et la page le dit.
+  await expect(page.getByRole("heading", { name: "Tu peux t'en passer" })).toBeVisible();
   await sansDefilementHorizontal(page);
 });

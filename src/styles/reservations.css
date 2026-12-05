@@ -42,4 +42,27 @@
   .tr > .b-offer ~ div{order:5}
   .nb-total{flex:1 1 100%}
 }
-.nb-autre{width:auto;min-height:var(--control-sm);border-radius:var(--radius-pill);padding:0 var(--space-3)}
+/* 5.6 — La date précise, plus loin : un champ sous les jours, avec sa phrase ; « Jours suivants » avance de sept jours ouverts. */
+.nb-date{display:grid;gap:var(--space-2);margin-top:var(--space-3);color:var(--ink-2);font-size:13px}
+.nb-date .ec-input{max-width:240px}
+.nb-pas{color:var(--brand-text);gap:var(--space-1)}
+.nb-pas .ec-icon{width:16px;height:16px}
+.nb-groupe{display:grid;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px dashed var(--line-strong)}
+.nb-groupe-titre{color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+/* 5.1 — Adultes et Enfants : deux cartes pareilles, avec leur trait tout le tour (le premier enfant du .line n'avait pas de trait en haut). */
+.row2 > .line.compteur{padding:var(--space-2) var(--space-3);border:1px solid var(--line-control);border-radius:var(--radius-md);background:var(--surface)}
+/* 5.9 — Le doublon possible se voit avant d'enregistrer : gros bandeau, trait épais, un anneau autour. */
+.doublon{margin-top:0;padding:var(--space-4);border:2px solid var(--attention-mark);box-shadow:0 0 0 4px var(--attention-tint);font-size:14px;line-height:20px}
+.doublon > .ec-icon{width:22px;height:22px;flex:none}
+.doublon .t b{margin-bottom:2px;font-size:16px;line-height:22px}
+.doublon .lnk{font-weight:600}
+.doublon--meme{background:var(--warn-tint);border-color:var(--danger);box-shadow:0 0 0 4px var(--warn-tint);color:var(--warn-ink)}
+.doublon--meme > .ec-icon{color:var(--danger)}
+
+/* 5.5 — Chiffrer une demande : prix avec l'unité dans le champ, total en direct. */
+.chiffrer { display: grid; gap: var(--space-3); }
+.chiffrer-champ { position: relative; display: block; max-width: 220px; }
+.chiffrer-champ .ec-input { padding-right: 3.5rem; font-variant-numeric: tabular-nums; }
+.chiffrer-unite { position: absolute; inset-block: 0; right: var(--space-3); display: flex; align-items: center; opacity: .7; font-size: .875rem; pointer-events: none; }
+.chiffrer-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md, 12px); background: var(--surface-soft, rgba(0,0,0,.04)); }
+.chiffrer-remarque { margin: 0; }

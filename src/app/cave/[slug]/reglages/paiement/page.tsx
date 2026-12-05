@@ -128,6 +128,17 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
           </section>
         </section>
         <aside className="stack">
+          <section className="ec-card" id="sans-stripe">
+            <h2 className="ec-card-title">Tu peux t&apos;en passer</h2>
+            <p className="muted">
+              Stripe est facultatif. Si tu préfères encaisser au caveau, ne relie rien : garde le paiement sur place pour tes offres (c&apos;est le réglage de départ) et les visiteurs réservent sans payer en ligne.
+            </p>
+            <p className="muted" style={{ marginTop: "var(--space-2)" }}>
+              {etat.pret
+                ? "Une offre peut toujours rester « sur place » : tu choisis offre par offre, dans sa fiche, à la rubrique Paiement."
+                : "En attendant, une offre réglée en ligne se réserve quand même : le visiteur paie sur place. Aucune réservation n'est refusée faute de Stripe."}
+            </p>
+          </section>
           <section className="ec-card">
             <h2 className="ec-card-title">Les frais</h2>
             <p className="muted">

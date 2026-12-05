@@ -4,7 +4,6 @@
  */
 import { Lock, MapPin, Wine } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { Lien } from "@/composants/attente";
 import type { Cave } from "@/db/offres";
 import { ENCRES, texteSurCouleur } from "@/domaine/module/regles";
 import type { TextesModule } from "@/domaine/module/textes";
@@ -12,6 +11,7 @@ import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { formaterChf } from "@/domaine/offres/format";
 import type { OffreModule } from "@/db/en-ligne";
 import { Hauteur } from "./hauteur";
+import { ChoixLangue } from "./choix-langue";
 
 /** Les paramètres de l'adresse qui portent l'état du parcours (aucun état dans le navigateur). */
 export type Etat = Partial<Record<"lang" | "offre" | "mois" | "date" | "heure" | "a" | "e" | "etape" | "cadre" | "erreur", string>> & { options?: Record<string, string> };
@@ -75,6 +75,7 @@ export function Coquille({
   etat,
   slug,
   etape,
+  chemin,
   children,
 }: {
   cave: Cave;
@@ -84,20 +85,20 @@ export function Coquille({
   slug: string;
   /** 0 à 3, ou `null` pour l'écran de fin. */
   etape: number | null;
+  /** La page courante, quand elle n'est pas dans le parcours (« C'est réservé », paiement) : le changement de langue y reste. */
+  chemin?: string;
   children: React.ReactNode;
 }) {
   const cadre = etat.cadre === "1";
   const langues = LANGUES.filter((l) => cave.langues.includes(l));
-  const choixLangue =
-    langues.length > 1 ? (
-      <nav className="v-lang" aria-label={T.langue}>
-        {langues.map((l) => (
-          <Lien key={l} href={adresse(slug, etat, { lang: l, erreur: undefined })} aria-current={l === langue ? "true" : undefined} hrefLang={l} lang={l}>
-            {l.toUpperCase()}
-          </Lien>
-        ))}
-      </nav>
-    ) : null;
+  // Sur les pages de fin et de paiement (`chemin`), la langue change sans quitter la page : jamais de retour au début.
+  const lienLangue = (l: Langue) => {
+    if (!chemin) return adresse(slug, etat, { lang: l, erreur: undefined });
+    const q = new URLSearchParams({ lang: l });
+    if (etat.cadre) q.set("cadre", etat.cadre);
+    return `${chemin}?${q}`;
+  };
+  const choixLangue = langues.length > 1 ? <ChoixLangue libelle={T.langue} choix={langues.map((l) => ({ langue: l, href: lienLangue(l), courant: l === langue }))} /> : null;
   const corps = (
     <div className={`mod${cadre ? "" : " mod--in"}`} lang={langue}>
       {cadre && choixLangue && <div className="mod-haut">{choixLangue}</div>}

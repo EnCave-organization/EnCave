@@ -30,6 +30,8 @@ const MESSAGES: Record<string, string> = {
   enregistree: "Offre enregistrée.",
   brouillon: "Brouillon enregistré. Il n'est visible que par la cave.",
   publiee: "Offre publiée : les visiteurs peuvent la réserver.",
+  "brouillon-sans-photo": "Brouillon enregistré, mais la photo n'a pas pu être ajoutée. Ajoute-la sur la fiche de l'offre.",
+  "publiee-sans-photo": "Offre publiée, mais la photo n'a pas pu être ajoutée. Ajoute-la sur la fiche de l'offre.",
 };
 
 /** Après « Publier » sans créneau à venir, le message le dit. */
@@ -232,7 +234,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
                 <AttenteEnvoi />
               </form>
             ) : offreTouchee && fait !== "restauree" ? (
-              <Lien href={`/cave/${slug}/offres/${offreTouchee.o.id}`}>{fait === "brouillon" ? "Reprendre" : "Voir"}</Lien>
+              <Lien href={`/cave/${slug}/offres/${offreTouchee.o.id}`}>{typeof fait === "string" && fait.startsWith("brouillon") ? "Reprendre" : "Voir"}</Lien>
             ) : undefined
           }
         />

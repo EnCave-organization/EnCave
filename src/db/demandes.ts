@@ -31,6 +31,7 @@ import {
 } from "@/domaine/demandes/regles";
 import { TraductionReponseImpossible, type TraducteurReponse } from "@/domaine/demandes/traduction";
 import { configEnvoi, decisionEnvoi, ERREUR_DE, ETAT_DE, redirigerEnTest, type ConfigEnvoi } from "@/domaine/notifications/regles";
+import { rendreCourrielReponse } from "@/domaine/notifications/courriel-reponse";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { texteDans } from "@/domaine/offres/regles";
 import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
@@ -496,17 +497,16 @@ export async function expedierReponses(
     else if (decision !== "envoyer") [etat, erreur] = [ETAT_DE[decision], ERREUR_DE[decision] ?? null];
     else {
       try {
+        // 8.5 — Mis en page avec le nom et les coordonnées de la cave, dans la langue du visiteur.
+        const courriel = rendreCourrielReponse({ langue: d.langue, cave, sujet: d.reponseSujet ?? (d.sujet ? `Re: ${d.sujet}` : cave.nom), texte: d.reponse ?? "" });
         await (envoyer ?? envoyerEmail)(
           redirigerEnTest(config, {
             de: { nom: cave.nom, email: config.expediteur ?? "" },
             a: { nom: d.expediteurNom, email: d.expediteurContact },
             repondreA: cave.email ? { nom: cave.nom, email: cave.email } : null,
-            sujet: d.reponseSujet ?? (d.sujet ? `Re: ${d.sujet}` : cave.nom),
-            texte: d.reponse ?? "",
-            html: (d.reponse ?? "")
-              .split("\n")
-              .map((l) => l.replace(/&/g, "&amp;").replace(/</g, "&lt;"))
-              .join("<br>"),
+            sujet: courriel.sujet,
+            texte: courriel.texte,
+            html: courriel.html,
           }),
           { cle: config.cle! },
         );

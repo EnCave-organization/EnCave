@@ -78,11 +78,32 @@ test("le lieu de rendez-vous est dit en allemand quand la cave l'a traduit", asy
   await expect(mail.getByText(/Au caveau/)).toHaveCount(0);
 });
 
+test("retour de Sam 1.7 — sur « Voir ma réservation », changer l'heure demande d'abord une validation", async ({ page }) => {
+  await page.goto(fiche);
+  const lien = await page.getByRole("link", { name: "Page du visiteur" }).getAttribute("href");
+  await page.goto(lien!);
+  const heure = page.locator(".visiteur-heures a.ec-chip").first();
+  await expect(heure).toBeVisible();
+  await heure.click();
+  // Rien n'est enregistré : une question, deux boutons.
+  await expect(page.getByRole("heading", { name: /^Von .* auf .* wechseln\?$/ })).toBeVisible();
+  await expect(page.getByText("Neue Uhrzeit gespeichert")).toHaveCount(0);
+  await page.getByRole("link", { name: "Meine Uhrzeit behalten" }).click();
+  await expect(page.locator(".visiteur-validation")).toHaveCount(0);
+  await sansDefilementHorizontal(page);
+  // Validée, l'heure change.
+  await page.locator(".visiteur-heures a.ec-chip").first().click();
+  await page.getByRole("button", { name: "Ja, Uhrzeit ändern" }).click();
+  await expect(page.getByText(/^Neue Uhrzeit gespeichert/)).toBeVisible();
+});
+
 test("lien personnel : le visiteur annule en allemand, la cave le voit", async ({ page }) => {
   await page.goto(fiche);
   const lien = await page.getByRole("link", { name: "Page du visiteur" }).getAttribute("href");
   await page.goto(lien!);
-  await expect(page.getByRole("heading", { level: 1, name: /Ihre Buchung/ })).toBeVisible();
+  // Refonte 1.7 : « Ihre Buchung » passe en surtitre, le titre est l'offre.
+  await expect(page.locator(".visiteur-surtitre")).toContainText("Ihre Buchung");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("lang", "de");
   await expect(page.getByText("Kostenlose Stornierung bis 24 Stunden vor dem Besuch.")).toBeVisible();
   await sansDefilementHorizontal(page);
