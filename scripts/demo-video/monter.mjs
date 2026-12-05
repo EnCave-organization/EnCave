@@ -1,12 +1,14 @@
 // Monte et rend le film « Voir une démo » en deux formats (D-103), avec HyperFrames.
-// Usage : node scripts/demo-video/monter.mjs [--apercu 2,14,30]
+// Usage : node scripts/demo-video/monter.mjs [--apercu 2,14,30 | --son]
 //   sans option : rend public/demo/encave-demo-paysage.mp4 et public/demo/encave-demo-portrait.mp4,
 //   et leurs images d'aperçu (.jpg) ;
-//   --apercu : seulement des images fixes aux secondes données, dans scripts/demo-video/.montage/.
+//   --apercu : seulement des images fixes aux secondes données, dans scripts/demo-video/.montage/ ;
+//   --son : seulement la bande-son (son.mjs), reposée sur les vidéos déjà rendues, sans refaire l'image.
 // Avant : node scripts/demo-video/capturer.mjs (les écrans de la cave de démonstration).
 import { cp, mkdir, readFile, rm, writeFile, readdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { mixer } from "./son.mjs";
 
 const VERSION_HYPERFRAMES = "0.10.15"; // épinglée : le même film se rend pareil dans six mois
 const ici = fileURLToPath(new URL(".", import.meta.url));
@@ -21,6 +23,23 @@ const FORMATS = {
 
 const i = process.argv.indexOf("--apercu");
 const apercu = i > 0 ? process.argv[i + 1] : null;
+const sonSeulement = process.argv.includes("--son");
+
+/** Pose la bande-son sur une vidéo rendue (l'image est copiée telle quelle). */
+async function sonoriser(mp4) {
+  const son = `${montage}son.m4a`;
+  await mkdir(montage, { recursive: true });
+  await mixer(`${ici}film/`, `${montage}son/`, son);
+  const muette = `${montage}muette.mp4`;
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", mp4, "-map", "0:v", "-c", "copy", muette]);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", muette, "-i", son, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", mp4]);
+}
+
+if (sonSeulement) {
+  for (const nom of Object.keys(FORMATS)) await sonoriser(`${sortie}encave-demo-${nom}.mp4`);
+  console.log("Bande-son posée sur les deux vidéos.");
+  process.exit(0);
+}
 const gabarit = await readFile(`${ici}film/film.html`, "utf8");
 await mkdir(sortie, { recursive: true });
 
@@ -52,6 +71,7 @@ for (const [nom, f] of Object.entries(FORMATS)) {
   const mp4 = `${sortie}encave-demo-${nom}.mp4`;
   // 30 images par seconde et un débit plafonné : la vidéo reste légère pour un téléphone en 4G.
   hf("render", "--output", mp4, "--fps", "30", "--crf", "26", "--quiet");
+  await sonoriser(mp4);
   // Image d'aperçu, montrée avant que la vidéo ne se charge : la scène du visiteur.
   const largeur = nom === "paysage" ? "1280:-2" : "720:-2";
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", "15.5", "-i", mp4, "-frames:v", "1", "-vf", `scale=${largeur}`, "-q:v", "4", `${sortie}encave-demo-${nom}.jpg`]);
