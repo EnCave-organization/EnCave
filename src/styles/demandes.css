@@ -38,13 +38,28 @@
 .chat-card{margin-top:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--line)}
 .chat-alerte{margin:var(--space-3) 0 0;font-weight:600;line-height:1.4}
 .chat-acts{display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-3);flex-wrap:wrap}
-.chat-foot{position:sticky;bottom:-56px;background:var(--surface);padding:var(--space-3) 0 calc(56px + var(--space-3));margin-bottom:-56px;border-top:1px solid var(--line)}
-.chat-tips{margin-bottom:var(--space-3)}
-.chat-form{display:flex;gap:var(--space-2)}
-.chat-form .ec-input{flex:1}
-.chat-form .ec-btn--primary{width:var(--control-md);padding:0}
-.chat-mic{border-color:var(--line-strong)!important;color:var(--ink)!important}
-.chat-mic[aria-pressed="true"]{background:var(--brand-tint);color:var(--brand-text)!important}
+/* Zone de saisie de l'assistant : un îlot qui reste au bas de l'écran (exemples, champ, Parler, Envoyer). */
+.main:has(.chat) .in{min-height:100%;display:flex;flex-direction:column}
+.main:has(.chat) .chat{flex:1}
+.chat-log{flex:1}
+.chat-me--ecoute{background:var(--surface-muted);color:var(--ink-2)}
+/* Chrome colle l'élément au bord intérieur du défilement : on retire le bas de .main (56 px, application.css) pour toucher le bas de l'écran. */
+.chat-foot{position:sticky;bottom:-56px;z-index:1;background:var(--canvas);padding:var(--space-4) 0 var(--space-6);margin-bottom:-56px}
+.chat-foot::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--space-6);background:linear-gradient(to bottom,transparent,var(--canvas));pointer-events:none}
+.chat-tips-titre{margin:0 0 var(--space-2);font-size:var(--fs-xs);font-weight:500;color:var(--ink-3)}
+.chat-tips{margin-bottom:var(--space-4)}
+.chat-compose{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2);border-radius:var(--radius-core);background:var(--surface);box-shadow:var(--double-bord);
+  transition:box-shadow var(--dur-touch) var(--ease-spring)}
+.chat-compose:focus-within{box-shadow:0 0 0 var(--pad-shell) var(--brand-tint),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--brand-line),var(--shadow-card)}
+.chat-champ{width:100%;min-height:var(--control-md);padding:var(--space-2) var(--space-3);border:0;background:none;color:var(--ink);font:400 var(--fs-lg)/1.4 var(--font-ui);outline:0}
+.chat-champ::placeholder{color:var(--ink-3)}
+.chat-barre{display:flex;align-items:center;gap:var(--space-3)}
+.chat-parler[aria-pressed="true"]{background:var(--brand-tint);color:var(--brand-text);box-shadow:inset 0 0 0 1.5px var(--brand-text)}
+.chat-parler[aria-pressed="true"] > .ec-icon{background:var(--surface)}
+.chat-astuce{flex:1;text-align:right;font-size:var(--fs-xs);color:var(--ink-3)}
+.chat-envoyer{margin-left:auto}
+.chat-envoyer:disabled{color:var(--ink-3)}
+.chat-envoyer:disabled > .ec-icon{background:var(--surface)!important}
 
 @container app (max-width:899px){
   .inbox{grid-template-columns:minmax(0,1fr);margin-top:var(--space-4)}
@@ -53,10 +68,13 @@
   .ib-item{padding:var(--space-3) 0}
   .ib-item.is-cur{background:none}
   .bubble--out{margin-left:var(--space-4)}
-  .chat-foot{bottom:calc(-1 * var(--space-8));padding-bottom:calc(var(--space-8) + var(--space-3));margin-bottom:calc(-1 * var(--space-8))}
-  .chat-tips{flex-wrap:nowrap;overflow-x:auto}
+  /* Au téléphone, l'îlot se pose juste au-dessus de la barre de navigation. */
+  .chat-foot{--sous-main:calc(var(--nav-h) + var(--nav-gap) * 2 + var(--space-6));bottom:calc(-1 * var(--sous-main));margin-bottom:calc(-1 * var(--sous-main));
+    padding-bottom:calc(var(--nav-h) + var(--nav-gap) * 2 + env(safe-area-inset-bottom,0px) + var(--space-3))}
+  .chat-tips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * var(--space-4));padding-right:var(--space-4);
+    mask-image:linear-gradient(to right,currentColor calc(100% - var(--space-8)),transparent)}
   .chat-tips .ec-chip{flex:none;white-space:nowrap}
-  .chat-form .ec-btn{width:var(--touch-min)}
+  .chat-astuce{display:none}
   .chat-acts .ec-btn{flex:1 1 auto}
 }
 /* 8.2 — « Coller un message reçu » : un bouton seul en tête de la liste, sans carte autour. Le formulaire ouvert, lui, a la sienne. */

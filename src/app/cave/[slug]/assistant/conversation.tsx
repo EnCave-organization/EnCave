@@ -82,7 +82,9 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    fin.current?.scrollIntoView({ block: "end" });
+    // Tout en bas de la page : le dernier message s'affiche au-dessus de l'îlot de saisie, pas dessous.
+    const page = fin.current?.closest(".main");
+    page?.scrollTo({ top: page.scrollHeight });
   }, [tours, enCours, ecoute]);
   useEffect(
     () => () => {
@@ -96,7 +98,7 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
 
   function poser(phrase: string) {
     const p = phrase.trim();
-    if (!p || enCours) return;
+    if (!p || enCours || ecoute) return;
     setTexte("");
     ajouter({ de: "moi", texte: p });
     demarrer(async () => ajouter({ de: "assistant", reponse: await demander(slug, p) }));
@@ -280,7 +282,7 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
           ),
         )}
         {ecoute && (
-          <div className="chat-me" role="status" style={{ background: "var(--surface-muted)", color: "var(--ink-2)" }}>
+          <div className="chat-me chat-me--ecoute" role="status">
             <span className="wave" aria-hidden="true">
               <i />
               <i />
@@ -288,34 +290,55 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
               <i />
               <i />
             </span>
-            Je t&apos;écoute. Touche le micro pour finir.
+            Je t&apos;écoute. Touche « J&apos;ai fini » quand c&apos;est dit.
           </div>
         )}
         {enCours && <Loader taille="sm" texte="L'assistant cherche" />}
         <div ref={fin} />
       </div>
       <div className="chat-foot">
-        <div className="chips chat-tips">
+        <p className="chat-tips-titre" id="chat-exemples">
+          Essaie par exemple
+        </p>
+        <div className="chips chat-tips" role="group" aria-labelledby="chat-exemples">
           {EXEMPLES_ASSISTANT.map((e) => (
-            <button key={e} type="button" className="ec-chip" onClick={() => poser(e)} disabled={enCours}>
+            <button key={e} type="button" className="ec-chip" onClick={() => poser(e)} aria-disabled={enCours || ecoute || undefined}>
               {e}
             </button>
           ))}
         </div>
         <form
-          className="chat-form"
+          className="chat-compose"
+          data-ecoute={ecoute || undefined}
           onSubmit={(ev) => {
             ev.preventDefault();
             poser(texte);
           }}
         >
-          <input className="ec-input" name="t" value={texte} onChange={(e) => setTexte(e.target.value)} autoComplete="off" placeholder="Qui vient demain ?" aria-label="Message à l'assistant" />
-          <button type="button" className="ec-btn ec-btn--icon chat-mic" onClick={parler} aria-pressed={ecoute} aria-label={ecoute ? "Arrêter et envoyer" : "Dicter"} disabled={enCours}>
-            <Icone icone={ecoute ? Square : Mic} />
-          </button>
-          <button type="submit" className="ec-btn ec-btn--primary" aria-label="Envoyer" disabled={enCours}>
-            <Icone icone={Send} />
-          </button>
+          <input
+            className="chat-champ"
+            name="t"
+            value={texte}
+            onChange={(e) => setTexte(e.target.value)}
+            autoComplete="off"
+            enterKeyHint="send"
+            placeholder={ecoute ? "Je t'écoute…" : "Écris ta question, ou touche Parler"}
+            aria-label="Message à l'assistant"
+            disabled={ecoute}
+          />
+          <div className="chat-barre">
+            <button type="button" className="ec-btn chat-parler" onClick={parler} aria-pressed={ecoute} disabled={enCours}>
+              {ecoute ? "J'ai fini" : "Parler"}
+              <Icone icone={ecoute ? Square : Mic} />
+            </button>
+            <span className="chat-astuce" aria-hidden="true">
+              Entrée pour envoyer
+            </span>
+            <button type="submit" className="ec-btn ec-btn--primary chat-envoyer" disabled={enCours || ecoute || !texte.trim()}>
+              Envoyer
+              <Icone icone={Send} />
+            </button>
+          </div>
         </form>
       </div>
     </div>
