@@ -16,7 +16,7 @@ maj: 2026-12-05
   - **Sortie :** EnCave publie un flux iCal privé de ses réservations, que la cave ajoute à Google ou Outlook « par URL ».
 - Vercel Hobby n'a qu'un cron par jour : la relecture se fait à la demande (voir « Fraîcheur »).
 
-## Choix du chef de cave (D-098)
+## Choix du chef de cave (D-100)
 1. **Parseur `ical.js`, côté serveur seulement.** Sans dépendance, maintenu, fait RRULE, EXDATE, RECURRENCE-ID, VTIMEZONE et journées entières. Un parseur maison serait long et risqué ; `node-ical` est plus lourd. Version épinglée, importée seulement sous `src/domaine/agendas/` et `src/connecteurs/agendas/`.
 2. **Nouvel état de créneau `externe`**, distinct de `occupe` (offre incompatible réservée).
    - Priorité : `ferme` > `bloque` > `passe` > `externe` > `complet` > `occupe` > `trop_proche` > `ouvert`.
