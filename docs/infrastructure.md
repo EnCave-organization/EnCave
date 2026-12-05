@@ -88,3 +88,5 @@ Les fils de Claude ne peuvent pas changer les réglages du repo : c'est Sam qui 
 | Secret des messages entrants (E6.1) | Porte `/api/demandes/entrant` pour la boîte e-mail et WhatsApp reliées (D-076) | Vercel : `ENCAVE_SECRET_ENTRANT` (au hasard, 32 caractères ou plus). Sans lui, la porte reste fermée (401) |
 | Secret de la tâche du soir | Rappels, résumé du soir, reprise des envois (Vercel Cron, `vercel.json`) | Vercel : `CRON_SECRET` (au hasard, 32 caractères ou plus). Sans lui, la tâche refuse de tourner |
 | Clé du formulaire en ligne (facultative) | Signer le jeton du module de réservation (E5.8, D-072) | Vercel : `ENCAVE_SECRET_FORMULAIRE` (au hasard, 32 caractères ou plus). Sans elle, la clé est dérivée de `DATABASE_URL` : rien à faire pour démarrer |
+
+**Premiers pas (D-099, D-101)** : `ENCAVE_DEMO=oui` ouvre aussi le chemin d'essai de l'inscription (adresses `.example`, code à l'écran, cave de démonstration). À retirer de Vercel à la première vraie cave. Les modèles d'offre sont dans la table `modeles_offre` (migration 0016).
