@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creneauxAVenir, creneauxDuJour, DISPONIBILITES_VIDES, estAVenir, resumerCalendrier, type Disponibilites, type OffreCalendrier } from "./regles";
+import { creneauxAVenir, creneauxDuJour, externesDuCreneau, DISPONIBILITES_VIDES, estAVenir, resumerCalendrier, type Disponibilites, type OffreCalendrier } from "./regles";
 import { libelleEtatCreneau } from "./format";
 import { heureRetenue, MESSAGES_RESERVATION, verifierPlace } from "@/domaine/reservations/regles";
 import { creneauVisible, refusCreneau } from "@/domaine/module/regles";
@@ -126,5 +126,24 @@ describe("E2.6 créneau externe : ce qu'il devient ailleurs", () => {
   });
   it("a un libellé", () => {
     expect(libelleEtatCreneau({ etat: "externe", motif: undefined })).toBe("Occupé dans un agenda relié");
+  });
+});
+
+describe("E2.6 externesDuCreneau : quels rendez-vous occupent ce créneau", () => {
+  const o = offre();
+  const d = dispo({
+    horaires: [mardi10],
+    externes: [
+      externe("2026-12-08T09:30:00Z", "2026-12-08T11:00:00Z", { uid: "chevauche", agendaId: "g" }),
+      externe("2026-12-08T13:00:00Z", "2026-12-08T14:00:00Z", { uid: "loin", agendaId: "o" }),
+    ],
+  });
+  it("rend ceux qui chevauchent le créneau, pas les autres", () => {
+    const c = creneauxDuJour(o, "2026-12-08", [o], d, ctx)[0];
+    expect(externesDuCreneau(c, o, d, ctx).map((e) => e.uid)).toEqual(["chevauche"]);
+  });
+  it("rien quand rien n'est relié", () => {
+    const c = creneauxDuJour(o, "2026-12-08", [o], dispo({ horaires: [mardi10] }), ctx)[0];
+    expect(externesDuCreneau(c, o, dispo(), ctx)).toEqual([]);
   });
 });

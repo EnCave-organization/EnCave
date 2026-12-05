@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agendaPerime, enRetard, fenetreDeLecture, libelleAge, titreAffiche, verifierSaisieAgenda } from "./regles";
+import { agendaPerime, enRetard, fenetreDeLecture, lectureLaPlusAncienne, libelleAge, nomSource, plageExterne, titreAffiche, verifierSaisieAgenda } from "./regles";
 
 const MAINT = new Date("2026-12-08T10:00:00Z");
 const ilYa = (minutes: number) => new Date(MAINT.getTime() - minutes * 60_000);
@@ -55,4 +55,44 @@ describe("verifierSaisieAgenda", () => {
   it("refuse un nom vide", () => expect(verifierSaisieAgenda("  ", "https://calendar.google.com/a.ics")).toEqual({ ok: false, erreur: "nom" }));
   it("refuse un nom de plus de 80 caractères", () => expect(verifierSaisieAgenda("a".repeat(81), "https://calendar.google.com/a.ics")).toEqual({ ok: false, erreur: "nom" }));
   it("refuse une adresse qui n'en est pas une", () => expect(verifierSaisieAgenda("Claire", "http://x.ch/a.ics")).toEqual({ ok: false, erreur: "adresse" }));
+});
+
+describe("nomSource : ce que dit une tuile occupée", () => {
+  it("une seule source : son nom", () => {
+    expect(nomSource(["outlook", "outlook"])).toBe("Outlook");
+    expect(nomSource(["google"])).toBe("Google");
+  });
+  it("plusieurs sources, une source inconnue ou aucune : « ton agenda »", () => {
+    expect(nomSource(["google", "outlook"])).toBe("ton agenda");
+    expect(nomSource(["autre"])).toBe("ton agenda");
+    expect(nomSource([])).toBe("ton agenda");
+  });
+});
+
+describe("lectureLaPlusAncienne : le plus en retard des agendas", () => {
+  it("rend la plus vieille lecture réussie", () => {
+    expect(lectureLaPlusAncienne([{ derniereLectureOk: ilYa(2) }, { derniereLectureOk: ilYa(90) }])).toEqual(ilYa(90));
+  });
+  it("un agenda jamais lu l'emporte, une liste vide n'a rien à dire", () => {
+    expect(lectureLaPlusAncienne([{ derniereLectureOk: ilYa(2) }, { derniereLectureOk: null }])).toBeNull();
+    expect(lectureLaPlusAncienne([])).toBeNull();
+  });
+});
+
+describe("plageExterne : l'heure d'un rendez-vous, un jour donné", () => {
+  const rdv = (debut: string, fin: string, journeeEntiere = false) => ({ uid: "x", debut: new Date(debut), fin: new Date(fin), journeeEntiere, titre: null });
+  it("de l'heure de début à l'heure de fin, en heure suisse", () => {
+    expect(plageExterne(rdv("2026-12-08T09:00:00Z", "2026-12-08T10:30:00Z"), "2026-12-08")).toBe("10:00–11:30");
+  });
+  it("sans durée : l'heure de début seule", () => {
+    expect(plageExterne(rdv("2026-12-08T09:00:00Z", "2026-12-08T09:00:00Z"), "2026-12-08")).toBe("10:00");
+  });
+  it("journée entière : « Journée »", () => {
+    expect(plageExterne(rdv("2026-12-07T23:00:00Z", "2026-12-08T23:00:00Z", true), "2026-12-08")).toBe("Journée");
+  });
+  it("un rendez-vous qui déborde sur la nuit : de minuit ou jusqu'à minuit", () => {
+    const nuit = rdv("2026-12-08T21:00:00Z", "2026-12-09T05:00:00Z");
+    expect(plageExterne(nuit, "2026-12-08")).toBe("22:00–24:00");
+    expect(plageExterne(nuit, "2026-12-09")).toBe("00:00–06:00");
+  });
 });

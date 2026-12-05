@@ -201,11 +201,21 @@ export function externesDuJour(liste: EvenementExterne[], date: DateLocale): Eve
   return liste.length ? (externesParJour(liste).get(date) ?? []) : [];
 }
 
-function estExterne(date: DateLocale, debut: Date, dureeMinutes: number, d: Disponibilites): boolean {
-  if (!d.externes.length) return false;
+/** Les rendez-vous externes qui chevauchent une plage (début, durée en minutes). */
+function externesQuiChevauchent(date: DateLocale, debut: Date, dureeMinutes: number, d: Pick<Disponibilites, "externes">): EvenementExterne[] {
+  if (!d.externes.length) return [];
   const index = externesParJour(d.externes);
   const candidats = [...(index.get(date) ?? []), ...(index.get(ajouterJours(date, 1)) ?? [])];
-  return candidats.some((e) => chevauche(debut, dureeMinutes, e.debut, (e.fin.getTime() - e.debut.getTime()) / MINUTE_MS));
+  return candidats.filter((e) => chevauche(debut, dureeMinutes, e.debut, (e.fin.getTime() - e.debut.getTime()) / MINUTE_MS));
+}
+
+function estExterne(date: DateLocale, debut: Date, dureeMinutes: number, d: Disponibilites): boolean {
+  return externesQuiChevauchent(date, debut, dureeMinutes, d).length > 0;
+}
+
+/** E2.6 — Les rendez-vous des agendas reliés qui occupent ce créneau, pour dire à la cave lesquels déplacer. */
+export function externesDuCreneau(c: Pick<Creneau, "date" | "debut">, offre: Pick<OffreCalendrier, "dureeMinutes">, d: Pick<Disponibilites, "externes">, ctx: Contexte): EvenementExterne[] {
+  return externesQuiChevauchent(c.date, c.debut, duree(offre, ctx), d);
 }
 
 /** Les offres incompatibles avec celle-ci (la paire vaut dans les deux sens). */

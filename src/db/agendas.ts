@@ -125,8 +125,13 @@ export async function relierAgenda(
 }
 
 /** Les agendas reliés, leur état de lecture. Sans leur adresse. */
-export async function listerAgendas(caveId: string, b?: Base): Promise<AgendaEtat[]> {
-  const lignes = await avecCave(caveId, (tx) => tx.select().from(agendasExternes).orderBy(asc(agendasExternes.creeLe), asc(agendasExternes.nom)), b);
+export function listerAgendas(caveId: string, b?: Base): Promise<AgendaEtat[]> {
+  return avecCave(caveId, (tx) => lireAgendas(tx), b);
+}
+
+/** Comme `listerAgendas`, dans une transaction déjà ouverte (l'Agenda lit tout en une fois). */
+export async function lireAgendas(tx: Transaction): Promise<AgendaEtat[]> {
+  const lignes = await tx.select().from(agendasExternes).orderBy(asc(agendasExternes.creeLe), asc(agendasExternes.nom));
   return lignes.map((a) => ({
     id: a.id,
     nom: a.nom,

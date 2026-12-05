@@ -2,10 +2,10 @@
  * E2.6 — Règles des agendas reliés, sans base ni réseau : la fenêtre de lecture, la fraîcheur,
  * ce que chaque rôle voit d'un rendez-vous, la saisie d'un agenda.
  */
-import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { ajouterJours, dateLocale, heureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import type { Role } from "@/domaine/connexion/choix";
 import { normaliserAdresse } from "./adresse";
-import { ALERTE_RETARD_MINUTES, NOM_AGENDA_MAX, PEREMPTION_MINUTES } from "./choix";
+import { ALERTE_RETARD_MINUTES, LIBELLES_SOURCE_AGENDA, NOM_AGENDA_MAX, NOM_AGENDA_PAR_DEFAUT, PEREMPTION_MINUTES, type EvenementExterne, type SourceAgenda } from "./choix";
 
 const MINUTE = 60_000;
 
@@ -53,4 +53,25 @@ export function verifierSaisieAgenda(nom: string, adresse: string, local = false
   if (!n || n.length > NOM_AGENDA_MAX) return { ok: false, erreur: "nom" };
   const a = normaliserAdresse(adresse, local);
   return a.ok ? { ok: true, nom: n, url: a.url } : { ok: false, erreur: "adresse" };
+}
+
+/** « Outlook », « Google », ou « ton agenda » quand plusieurs sources (ou une source inconnue) occupent le créneau. */
+export function nomSource(sources: SourceAgenda[]): string {
+  const uniques = [...new Set(sources)];
+  return uniques.length === 1 && uniques[0] !== "autre" ? LIBELLES_SOURCE_AGENDA[uniques[0]] : NOM_AGENDA_PAR_DEFAUT;
+}
+
+/** La lecture réussie la plus ancienne des agendas reliés ; `null` si l'un n'a jamais été lu, ou s'il n'y en a aucun. */
+export function lectureLaPlusAncienne(agendas: { derniereLectureOk: Date | null }[]): Date | null {
+  if (!agendas.length || agendas.some((a) => !a.derniereLectureOk)) return null;
+  return new Date(Math.min(...agendas.map((a) => a.derniereLectureOk!.getTime())));
+}
+
+/** Ce que l'Agenda écrit pour l'heure d'un rendez-vous externe un jour donné : « 10:00–11:30 », « 10:00 » ou « Journée ». */
+export function plageExterne(e: EvenementExterne, date: string): string {
+  if (e.journeeEntiere) return "Journée";
+  const debut = dateLocale(e.debut) < date ? "00:00" : heureLocale(e.debut);
+  if (e.fin.getTime() <= e.debut.getTime()) return debut;
+  const fin = dateLocale(new Date(e.fin.getTime() - 1)) > date ? "24:00" : heureLocale(e.fin);
+  return `${debut}–${fin}`;
 }

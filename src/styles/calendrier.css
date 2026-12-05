@@ -134,3 +134,18 @@ form.ec-seg button{flex:1;white-space:normal;line-height:1.2;padding-block:6px}
 .ag-slot-qui li[data-glisse]{opacity:.5}
 .ag-slot-qui a{color:var(--ink);text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ag-slot--semaine[data-cible]{outline:2px dashed var(--brand-text);outline-offset:-2px}
+
+/* E2.6 — Agendas reliés (Outlook, Google) : tuile occupée, bloc du jour, ligne de lecture. */
+.ag-ext{display:block}
+.ag-ext b{display:block;font-weight:600}
+.ag-ext-p{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);font-size:12px;line-height:16px}
+.ag-ext-p i{width:8px;height:8px;border-radius:50%;border:1px dashed var(--ink-3);background:var(--surface-muted)}
+.ag-externes.ec-card{max-width:760px;margin:var(--space-4) 0 0}
+.ag-externes ul{list-style:none;margin:0;padding:0}
+.ag-externes li{display:flex;gap:var(--space-3);align-items:baseline;padding:var(--space-2) 0;border-top:1px solid var(--line)}
+.ag-externes li:first-child{border-top:0}
+.ag-externes .t{display:grid;gap:2px;min-width:0}
+.ag-externes .t span{color:var(--ink-2);font-size:13px}
+.ag-externes .num{min-width:3.2em;color:var(--ink-2)}
+.ag-lecture{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 0;color:var(--ink-2);font-size:13px}
+.ag-card .banner{margin-top:var(--space-3)}

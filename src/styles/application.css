@@ -326,3 +326,17 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .radio-ligne input{margin-top:3px;accent-color:var(--brand)}
 .erreur-ecran{max-width:560px;margin:var(--space-10) auto;display:grid;gap:var(--space-3)}
 .erreur-acts{display:flex;gap:var(--space-2);flex-wrap:wrap}
+
+/* E2.6 — Réglages, Agenda relié. */
+.agenda-liste{list-style:none;margin:0;padding:0}
+.agenda-ligne{flex-wrap:wrap}
+.agenda-ligne .t{flex:1 1 200px;min-width:0}
+.agenda-erreur{display:block;margin-top:var(--space-1);color:var(--attention-ink)}
+.agenda-retrait{flex:1 1 100%}
+.agenda-retrait summary,.agenda-etapes summary{display:inline-flex;align-items:center;min-height:var(--touch-min);cursor:pointer}
+.agenda-retrait .form{margin-top:var(--space-2)}
+.agenda-etapes{margin-top:var(--space-3);border-top:1px solid var(--line)}
+.agenda-flux{display:grid;gap:var(--space-2);margin:var(--space-3) 0}
+.agenda-flux .ec-btn,.reglages-agenda .sh-foot .ec-btn,.agenda-retrait .ec-btn{min-height:var(--touch-min)}
+.agenda-copie{display:grid;gap:var(--space-2)}
+.reglages-agenda .ec-help .ec-icon{width:14px;height:14px;vertical-align:-2px}

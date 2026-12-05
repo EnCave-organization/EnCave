@@ -24,6 +24,8 @@ export default defineConfig({
   webServer: {
     command: "pnpm build && pnpm start",
     url: "http://localhost:3000",
+    // E2.6 : le parcours des agendas reliés lit un petit agenda servi par l'essai, sur la machine (jamais sur Vercel).
+    env: { E2E_AGENDAS_LOCAL: "1" },
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },
