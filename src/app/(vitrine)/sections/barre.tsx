@@ -1,6 +1,8 @@
+import Link from "next/link";
+import { LIEN_CONNEXION } from "../liens";
 import { BoutonOuvrir } from "./bouton-ouvrir";
 
-/** La barre flottante du haut. Cinq liens (ordinateur) et le bouton « Ouvrir ma cave ». */
+/** La barre flottante du haut. Cinq liens (ordinateur), « Se connecter » (toujours visible) et le bouton « Ouvrir ma cave ». */
 export function Barre() {
   return (
     <header className="nav" role="banner">
@@ -10,6 +12,7 @@ export function Barre() {
       <a className="lk" href="#vision">Où va EnCave</a>
       <a className="lk" href="#prix">Prix</a>
       <a className="lk" href="#faq">Questions</a>
+      <Link className="co" href={LIEN_CONNEXION}>Se connecter</Link>
       <BoutonOuvrir classe="pri sm" />
     </header>
   );
