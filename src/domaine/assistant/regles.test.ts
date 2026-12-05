@@ -115,3 +115,14 @@ describe("8.6 — « dispo » est une question de places", () => {
     expect(lirePhraseSimple("dispo le 18.12", MARDI)).toMatchObject({ intention: "places", date: "2026-12-18" });
   });
 });
+
+describe("jours dictés en lettres", () => {
+  it("lit « dix-huit décembre », « le premier », garde « sept » comme mois", async () => {
+    const { dateEnChiffres, joursEnChiffres } = await import("./regles");
+    expect(dateEnChiffres("combien de places le dix-huit décembre", "2026-12-05")).toBe("2026-12-18");
+    expect(dateEnChiffres("et le vingt-trois décembre ?", "2026-12-05")).toBe("2026-12-23");
+    expect(dateEnChiffres("le premier janvier", "2026-12-05")).toBe("2027-01-01");
+    expect(dateEnChiffres("le 18 sept", "2026-12-05")).toBe("2027-09-18");
+    expect(joursEnChiffres("huit personnes samedi")).toBe("huit personnes samedi");
+  });
+});

@@ -49,8 +49,30 @@ function jourValide(annee: number, mois: number, jour: number): DateLocale | nul
  * Une date écrite en chiffres : « 18 décembre », « 18 déc. », « 18.12 », « 18/12/2026 », « le 18 ».
  * Sans année, c'est la prochaine fois que ce jour revient (aujourd'hui compris). `null` si on ne la lit pas.
  */
+/** Jours dictés en lettres (« dix-huit décembre », « premier ») : remis en chiffres pour la lecture de date. */
+const UNITES = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+const JOURS_EN_LETTRES: [string, number][] = [
+  ...UNITES.slice(1).map((m, i) => [m, i + 1] as [string, number]),
+  ["vingt", 20], ["vingt-et-un", 21], ["vingt et un", 21], ["trente", 30], ["trente-et-un", 31], ["trente et un", 31],
+  ...UNITES.slice(2, 10).map((m, i) => [`vingt-${m}`, 22 + i] as [string, number]),
+  ["premier", 1], ["1er", 1],
+].sort((a, b) => b[0].length - a[0].length) as [string, number][];
+
+const MOIS_EN_LETTRES = "(?:janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)";
+
+/** Seulement devant un mois (« dix-huit décembre ») ou après « le » (« le premier ») : « sept » reste septembre, « huit personnes » reste tel quel. */
+export function joursEnChiffres(p: string): string {
+  let r = p;
+  for (const [mot, n] of JOURS_EN_LETTRES) {
+    const m = mot.replace(/[ -]/g, "[ -]");
+    r = r.replace(new RegExp(`(^|[^a-z0-9-])${m}(?= ${MOIS_EN_LETTRES})`, "g"), `$1${n}`);
+    r = r.replace(new RegExp(`(\\ble )${m}(?=[^a-z0-9-]|$)`, "g"), `$1${n}`);
+  }
+  return r;
+}
+
 export function dateEnChiffres(phrase: string, aujourdhui: DateLocale): DateLocale | null {
-  const p = sansAccents(phrase.toLowerCase());
+  const p = joursEnChiffres(sansAccents(phrase.toLowerCase()));
   const [annee0, mois0] = aujourdhui.split("-").map(Number);
   let jour: number;
   let mois: number | null = null;
@@ -89,7 +111,7 @@ export function dateEnChiffres(phrase: string, aujourdhui: DateLocale): DateLoca
 
 /** La phrase écrit-elle un jour en chiffres (« 18 décembre », « 18.12 », « le 18 »), qu'on sache le lire ou non ? */
 export function signaleUneDateEnChiffres(phrase: string): boolean {
-  const p = sansAccents(phrase.toLowerCase());
+  const p = joursEnChiffres(sansAccents(phrase.toLowerCase()));
   return DATE_AVEC_MOIS.test(p) || DATE_EN_CHIFFRES.test(p) || LE_JOUR_SEUL.test(p);
 }
 
