@@ -129,10 +129,7 @@ export function domaineCorrespond(email: string, site: string | null): boolean {
   return !!domaine && !!arobase && (arobase === domaine || arobase.endsWith(`.${domaine}`));
 }
 
-/**
- * Où va la personne juste après « Ouvrir ma cave ».
- * Étape 4 du plan : Aujourd'hui de sa cave. L'étape 5 le remplace par `/premiers-pas/<slug>/cave`.
- */
+/** Où va la personne juste après « Ouvrir ma cave » : le premier des quatre premiers pas. */
 export function pageApresOuverture(slug: string): string {
-  return `/cave/${slug}/aujourdhui`;
+  return `/premiers-pas/${slug}/cave`;
 }

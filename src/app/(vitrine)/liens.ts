@@ -4,13 +4,11 @@
  */
 
 /**
- * « Ouvrir ma cave » : un e-mail préparé à l'adresse de contact quand elle est donnée (NEXT_PUBLIC_CONTACT_EMAIL),
- * sinon la connexion. Une page de connexion perd un nouveau venu : on la garde seulement faute d'inscription libre-service.
- * Une fonction, pas une constante : la valeur se lit à chaque affichage, et les tests la changent.
+ * « Ouvrir ma cave » : l'inscription en libre-service (D-099), sans passer par Sam.
+ * Une fonction, pas une constante, pour rester l'unique endroit où la landing choisit cette adresse.
  */
 export function lienOuvrirCave(): string {
-  const adresse = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
-  return adresse ? `mailto:${adresse}?subject=${encodeURIComponent("Ouvrir ma cave sur EnCave")}` : "/connexion";
+  return "/inscription";
 }
 
 /** La démo : la page de réservation de la cave fictive des Trois Murets. */

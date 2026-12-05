@@ -131,7 +131,7 @@ describe("domaine de l'e-mail et du site", () => {
 });
 
 describe("après l'ouverture", () => {
-  it("la personne arrive dans sa cave (les premiers pas viennent à l'étape 5)", () => {
-    expect(pageApresOuverture("trois-murets")).toBe("/cave/trois-murets/aujourdhui");
+  it("la personne arrive au premier des quatre premiers pas, « Ta cave »", () => {
+    expect(pageApresOuverture("trois-murets")).toBe("/premiers-pas/trois-murets/cave");
   });
 });

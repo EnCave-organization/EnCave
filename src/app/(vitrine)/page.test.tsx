@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Accueil, { metadata } from "./page";
 import { LIEN_DEMO, lienOuvrirCave } from "./liens";
@@ -127,21 +127,16 @@ describe("landing « / »", () => {
     expect(metadata.metadataBase).toBeInstanceOf(URL);
   });
 
-  it("mène chaque « Ouvrir ma cave » à /connexion tant qu'aucune adresse de contact n'est donnée", () => {
-    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "");
-    const { container } = render(<Accueil />);
-    const liens = [...container.querySelectorAll("a")].filter((a) => texte(a).startsWith("Ouvrir ma cave"));
-    expect(liens.length).toBeGreaterThanOrEqual(5);
-    for (const a of liens) expect(a.getAttribute("href")).toBe(lienOuvrirCave());
-    expect(lienOuvrirCave()).toBe("/connexion");
-  });
-
-  it("mène chaque « Ouvrir ma cave » à un e-mail préparé quand l'adresse de contact est donnée", () => {
-    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "contact@exemple.test");
-    const { container } = render(<Accueil />);
-    const liens = [...container.querySelectorAll("a")].filter((a) => texte(a).startsWith("Ouvrir ma cave"));
-    expect(liens.length).toBeGreaterThanOrEqual(5);
-    for (const a of liens) expect(a.getAttribute("href")).toBe("mailto:contact@exemple.test?subject=Ouvrir%20ma%20cave%20sur%20EnCave");
+  it("mène chaque « Ouvrir ma cave » à /inscription, avec ou sans adresse de contact", () => {
+    for (const contact of ["", "contact@exemple.test"]) {
+      vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", contact);
+      const { container } = render(<Accueil />);
+      const liens = [...container.querySelectorAll("a")].filter((a) => texte(a).startsWith("Ouvrir ma cave"));
+      expect(liens.length).toBeGreaterThanOrEqual(5);
+      for (const a of liens) expect(a.getAttribute("href")).toBe("/inscription");
+      cleanup();
+    }
+    expect(lienOuvrirCave()).toBe("/inscription");
   });
 
   it("mène la démo à une adresse relative de la même application", () => {

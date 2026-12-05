@@ -57,3 +57,68 @@ export type RefusOuverture = keyof typeof MESSAGES_REFUS_OUVERTURE;
 
 /** Au-dessus d'une fiche déjà ouverte dans la recherche du registre. */
 export const TEXTE_FICHE_PRISE = "Déjà sur EnCave : demande au propriétaire de t'ajouter (Réglages, Équipe)";
+
+/* ---------- Les quatre premiers pas et le premier jour (D-099) ---------- */
+
+/** Les quatre premiers pas, dans l'ordre : l'adresse est `/premiers-pas/<slug>/<pas>`. */
+export const PAS_DE_DEPART = ["cave", "offre", "horaires", "lien"] as const;
+export type PasDeDepart = (typeof PAS_DE_DEPART)[number];
+
+/** Ce que la barre « Premiers pas : 2 sur 4 » et le titre de chaque pas disent. */
+export const TITRES_PAS: Record<PasDeDepart, { titre: string; phrase: string }> = {
+  cave: { titre: "Ta cave", phrase: "Ce que tes visiteurs voient en premier sur ta page." },
+  offre: { titre: "Ta première offre", phrase: "Une seule suffit pour commencer. Tu pourras en ajouter d'autres." },
+  horaires: { titre: "Tes horaires", phrase: "Quand les visiteurs peuvent venir pour" },
+  lien: { titre: "Ton lien est prêt", phrase: "Tes visiteurs réservent ici. Mets-le sur ton site, sur Instagram ou sur ta porte." },
+};
+
+/** La durée de la première offre : bornes et pas du stepper, en minutes. */
+export const DUREE_PREMIERE_OFFRE = { min: 15, max: 480, pas: 15 } as const;
+/** Les places par créneau de la première offre. */
+export const PLACES_PREMIERE_OFFRE = { min: 1, max: 60 } as const;
+/** Le titre d'une offre tient en 120 caractères (fiche des offres). */
+export const TITRE_OFFRE_MAX = 120;
+/** L'adresse du caveau, au premier pas. */
+export const ADRESSE_MAX = 200;
+
+export const MESSAGES_PAS = {
+  titre: "Donne un titre à ton offre.",
+  titreLong: `Le titre tient en ${TITRE_OFFRE_MAX} caractères.`,
+  prix: "Indique un prix.",
+  prixIllisible: "Écris le prix en francs, par exemple 25 ou 25,50.",
+  duree: `Choisis une durée entre ${DUREE_PREMIERE_OFFRE.min} minutes et ${DUREE_PREMIERE_OFFRE.max / 60} h.`,
+  places: `Indique entre ${PLACES_PREMIERE_OFFRE.min} et ${PLACES_PREMIERE_OFFRE.max} places.`,
+  autre: "Cette offre n'a pas pu être enregistrée : vérifie les champs.",
+  langues: "Garde au moins une langue.",
+  jours: "Choisis des jours entre lundi et dimanche.",
+  adresse: `L'adresse tient en ${ADRESSE_MAX} caractères.`,
+  sansHoraire: "Choisis au moins un jour et une heure pour ouvrir des créneaux.",
+  heure: "Indique une heure, par exemple 10:00.",
+  publication: "L'offre n'a pas pu être publiée : vérifie le titre, le prix et l'adresse de ta cave.",
+  sansOffre: "Crée d'abord ta première offre.",
+} as const;
+
+/** Les entrées de « Pour aller plus loin » que la cave ouvre depuis Aujourd'hui (clé gardée dans `caves.pas_ouverts`). */
+export const PAS_OUVRABLES = ["module", "messages"] as const;
+export type PasOuvrable = (typeof PAS_OUVRABLES)[number];
+
+/** La liste « Pour aller plus loin », dans l'ordre de la maquette. */
+export const ENTREES_LISTE = ["offre", "whatsapp", "paiement", "equipe", "module", "messages", "traduction"] as const;
+export type EntreeListe = (typeof ENTREES_LISTE)[number];
+
+export const TEXTES_LISTE: Record<EntreeListe, { titre: string; aide: string; fait?: string }> = {
+  offre: { titre: "Ta première offre est en ligne", aide: "Fait.", fait: "Fait." },
+  whatsapp: { titre: "Recevoir les alertes sur WhatsApp", aide: "Ton numéro, pour savoir dès qu'une réservation arrive." },
+  paiement: { titre: "Encaisser en ligne", aide: "L'inscription chez Stripe est longue : prévois un moment calme." },
+  equipe: { titre: "Ajouter ton équipe", aide: "Une secrétaire, un associé : chacun a son accès." },
+  module: { titre: "Mettre le module sur ton site", aide: "Un bouton « Réserver » directement chez toi." },
+  messages: { titre: "Relire tes messages", aide: "Ce que reçoit un visiteur après sa réservation." },
+  traduction: { titre: "Traduire ta première offre", aide: "Pour tes visiteurs qui lisent l'allemand ou l'anglais." },
+};
+
+/** Le texte de la carte dorée selon l'état d'ouverture. */
+export const TEXTES_OUVERTURE = {
+  publier: { titre: "Publie ta première offre", phrase: "Une seule suffit : tes visiteurs pourront réserver dès qu'elle a des horaires.", bouton: "Créer mon offre" },
+  horaires: { titre: "Ajoute tes horaires", phrase: "Ton offre est en ligne, mais sans créneau personne ne peut encore réserver.", bouton: "Ajouter mes horaires" },
+  ouverte: { titre: "Ta cave est ouverte aux réservations", phrase: "Envoie ton lien à un ami ou mets-le sur ton site : la première réservation peut tomber aujourd'hui.", bouton: "Copier mon lien" },
+} as const;

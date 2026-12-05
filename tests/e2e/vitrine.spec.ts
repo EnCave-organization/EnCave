@@ -42,16 +42,9 @@ test("aucune erreur dans la console, de l'arrivée au bas de la page", async ({ 
   expect(erreurs).toEqual([]);
 });
 
-test("« Ouvrir ma cave » mène à /connexion, ou à un e-mail préparé si l'adresse de contact est donnée", async ({ page }) => {
+test("« Ouvrir ma cave » mène à /inscription, l'inscription en libre-service (D-099)", async ({ page }) => {
   await page.goto("/");
-  const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
-  const lien = page.getByRole("link", { name: "Ouvrir ma cave" }).first();
-  if (contact) {
-    await expect(lien).toHaveAttribute("href", `mailto:${contact}?subject=Ouvrir%20ma%20cave%20sur%20EnCave`);
-    return;
-  }
-  await lien.click();
-  await expect(page).toHaveURL(/\/connexion$/);
+  await expect(page.getByRole("link", { name: "Ouvrir ma cave" }).first()).toHaveAttribute("href", "/inscription");
 });
 
 test("la démo mène à la page de réservation de la cave fictive", async ({ page }) => {
