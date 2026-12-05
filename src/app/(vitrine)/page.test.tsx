@@ -121,7 +121,7 @@ describe("landing « / »", () => {
       description: metadata.description,
     });
     const images = metadata.openGraph?.images as { url: string }[];
-    expect(images[0].url).toBe("/vitrine/hero-1600.webp");
+    expect(images[0].url).toBe("/vitrine/og-fully.jpg");
     expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
     expect(metadata.alternates?.canonical).toBe("/");
     expect(metadata.metadataBase).toBeInstanceOf(URL);
