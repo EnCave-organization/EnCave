@@ -43,7 +43,9 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    fin.current?.scrollIntoView({ block: "end" });
+    // Tout en bas de la page : le dernier message s'affiche au-dessus de l'îlot de saisie, pas dessous.
+    const page = fin.current?.closest(".main");
+    page?.scrollTo({ top: page.scrollHeight });
   }, [tours, enCours, ecoute]);
   useEffect(
     () => () => {
