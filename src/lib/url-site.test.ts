@@ -18,13 +18,13 @@ describe("adresse publique du site", () => {
 });
 
 describe("robots.txt et sitemap.xml", () => {
-  it("autorise tout sauf la cave, l'API, les liens visiteur, la connexion et les flux d'agenda", () => {
+  it("autorise tout sauf la cave, l'API, les liens visiteur, la connexion, l'inscription et les flux d'agenda", () => {
     vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "encave.exemple.test");
     const r = robots();
     const regle = Array.isArray(r.rules) ? r.rules[0] : r.rules;
     expect(regle.userAgent).toBe("*");
     expect(regle.allow).toBe("/");
-    expect(regle.disallow).toEqual(["/cave/", "/api/", "/v/", "/connexion", "/flux/"]);
+    expect(regle.disallow).toEqual(["/cave/", "/api/", "/v/", "/connexion", "/inscription", "/premiers-pas/", "/flux/"]);
     expect(r.sitemap).toBe("https://encave.exemple.test/sitemap.xml");
   });
 

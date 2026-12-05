@@ -1,0 +1,43 @@
+/*
+ * Inscription des caves (D-099) : « Entrer » et « Ouvrir ma cave ». Mise en page de la maquette
+ * (docs/maquettes/inscription), avec les variables du design system : aucune couleur ni police en dur.
+ */
+.inscription{align-items:center}
+.inscription .connexion-boite{max-width:440px;padding:var(--space-6);border:1px solid var(--line);border-radius:var(--radius-xl);background:var(--surface);box-shadow:var(--shadow-raised)}
+.inscription .eyebrow{margin:0;font:600 12px/16px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--brand-text)}
+.inscription .eyebrow-ligne{display:flex;align-items:center;gap:var(--space-2)}
+.inscription .ec-btn--block{display:flex;align-items:center;justify-content:center;gap:var(--space-2);width:100%}
+.inscription .ec-btn--lien{min-height:0;padding:0;border:0;background:none;color:var(--brand-text);font:500 14px/20px var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
+.inscription .banniere-ouvrir{margin-top:0}
+
+/* Code à 6 cases */
+.saisie-code-cases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-2)}
+.saisie-code-case{height:56px;min-height:56px;padding:0;text-align:center;font:700 24px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.saisie-code.is-error .saisie-code-case{border-color:var(--danger-text);color:var(--danger-text)}
+.saisie-code-erreur{font-size:13px;font-weight:500;color:var(--danger-text)}
+
+/* Retrouver sa cave */
+.ouvrir-recherche{display:grid;gap:var(--space-3)}
+.ouvrir-resultats{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.ouvrir-resultat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--touch-min);padding:var(--space-3) var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ouvrir-resultat:hover{background:var(--surface-hover)}
+.ouvrir-resultat b{font-weight:600}
+.ouvrir-resultat span{color:var(--ink-2);font-size:13px}
+.ouvrir-resultat[disabled]{opacity:.6;cursor:not-allowed}
+.ouvrir-vide{margin:0;color:var(--ink-2);font-size:14px}
+.ouvrir-champs{display:grid;gap:var(--space-4)}
+.ouvrir-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.ouvrir-case{display:flex;gap:var(--space-3);align-items:flex-start;min-height:var(--touch-min);font-size:14px;line-height:20px}
+.ouvrir-case input{margin-top:3px;width:18px;height:18px;accent-color:var(--brand)}
+.ouvrir-case a{color:var(--brand-text);text-decoration:underline;text-underline-offset:3px}
+.ouvrir-erreur{color:var(--danger-text);font-size:13px;font-weight:500}
+.ouvrir-pied{display:grid;gap:var(--space-2);margin-top:var(--space-2)}
+@media (max-width:599px){
+  .inscription{padding:var(--space-4)}
+  .inscription .connexion-boite{padding:var(--space-4)}
+  /* Le bouton principal reste sous le pouce. */
+  .ouvrir-pied{position:sticky;bottom:0;padding:var(--space-3) 0;background:var(--surface)}
+}
+
+/* Pages « conditions » et « confidentialité » provisoires */
+.texte-legal{max-width:640px;margin:0 auto;padding:var(--space-8) var(--space-4);display:grid;gap:var(--space-4)}

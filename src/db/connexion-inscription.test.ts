@@ -1,0 +1,103 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { avecCave, type Base } from "./client";
+import { creerBaseDeTest } from "./base-de-test";
+import { caves, codesConnexion, limitesAcces, membres, sessions } from "./schema";
+import { demanderCode, emailDeSession, sessionDuJeton, verifierCode } from "./connexion";
+import { CODES_PAR_HEURE_MAX, CODES_PAR_IP_HEURE_MAX } from "@/domaine/connexion/regles";
+import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
+
+let b: Base;
+let fermer: () => Promise<void>;
+const T0 = new Date("2026-12-05T08:00:00Z");
+const plus = (minutes: number) => new Date(T0.getTime() + minutes * 60_000);
+
+beforeAll(async () => {
+  ({ b, fermer } = await creerBaseDeTest());
+  const id = crypto.randomUUID();
+  await avecCave(
+    id,
+    async (tx) => {
+      await tx.insert(caves).values({ id, slug: "vraie", nom: "Vraie", adresse: "x", ...REGLAGES_DEPART_CAVE });
+      await tx.insert(membres).values({ caveId: id, email: "marie@vraie.ch", nom: "Marie", role: "proprietaire" });
+    },
+    b,
+  );
+});
+afterAll(() => fermer());
+
+describe("D-099 : le code part pour toute adresse", () => {
+  it("une adresse sans accès reçoit un code, et une ligne l'atteste", async () => {
+    const r = await demanderCode("nouveau@exemple.ch", { maintenant: T0, b, env: {} });
+    expect(r).toMatchObject({ etat: "envoye", acces: [] });
+    expect(await b.select().from(codesConnexion).where(eq(codesConnexion.email, "nouveau@exemple.ch"))).toHaveLength(1);
+  });
+
+  it("la 6e demande de la même adresse en une heure est refusée", async () => {
+    for (let i = 0; i < CODES_PAR_HEURE_MAX; i++) {
+      expect((await demanderCode("insistant@exemple.ch", { maintenant: plus(i), b, env: {} })).etat).toBe("envoye");
+    }
+    expect(await demanderCode("insistant@exemple.ch", { maintenant: plus(10), b, env: {} })).toEqual({ etat: "trop_de_codes" });
+    // Une heure plus tard, la fenêtre est passée.
+    expect((await demanderCode("insistant@exemple.ch", { maintenant: plus(75), b, env: {} })).etat).toBe("envoye");
+  });
+
+  it("la 21e demande depuis la même adresse IP en une heure est refusée, une autre IP passe", async () => {
+    for (let i = 0; i < CODES_PAR_IP_HEURE_MAX; i++) {
+      const r = await demanderCode(`ip${i}@exemple.ch`, { maintenant: plus(i % 30), b, env: {}, ip: "203.0.113.7" });
+      expect(r.etat).toBe("envoye");
+    }
+    expect(await demanderCode("ip-de-trop@exemple.ch", { maintenant: plus(31), b, env: {}, ip: "203.0.113.7" })).toEqual({ etat: "trop_de_codes" });
+    expect((await demanderCode("ip-autre@exemple.ch", { maintenant: plus(31), b, env: {}, ip: "203.0.113.8" })).etat).toBe("envoye");
+    // Refusé : aucun code n'a été écrit pour cette demande.
+    expect(await b.select().from(codesConnexion).where(eq(codesConnexion.email, "ip-de-trop@exemple.ch"))).toHaveLength(0);
+  });
+
+  it("l'adresse IP n'est jamais gardée en clair", async () => {
+    const lignes = await b.select().from(limitesAcces);
+    expect(lignes.length).toBeGreaterThan(0);
+    for (const l of lignes) expect(l.empreinte).not.toContain("203.0.113");
+  });
+
+  it("une adresse d'essai en mode essai n'use ni la limite par adresse ni celle par IP (aucun e-mail ne part)", async () => {
+    for (let i = 0; i < CODES_PAR_HEURE_MAX + 2; i++) {
+      const r = await demanderCode("claire@demo.example", { maintenant: plus(i), b, env: { ENCAVE_DEMO: "oui" }, ip: "203.0.113.99" });
+      expect(r.etat).toBe("envoye");
+    }
+  });
+
+  it("un code juste pour une adresse sans accès ouvre une session sans cave", async () => {
+    const d = await demanderCode("sans-cave@exemple.ch", { maintenant: T0, b, env: {} });
+    if (d.etat !== "envoye") throw new Error(d.etat);
+    const v = await verifierCode("sans-cave@exemple.ch", d.code, { maintenant: plus(1), b });
+    expect(v.etat).toBe("ok");
+    if (v.etat !== "ok") return;
+    expect(v.session).toEqual({ email: "sans-cave@exemple.ch", acces: [] });
+    expect(await b.select().from(sessions).where(eq(sessions.email, "sans-cave@exemple.ch"))).toHaveLength(1);
+    // Sans cave, la session ne donne accès à aucune cave.
+    expect(await sessionDuJeton(v.jeton, { maintenant: plus(2), b })).toBeNull();
+    // Mais elle dit à qui elle est, pour « Ouvrir ma cave ».
+    expect(await emailDeSession(v.jeton, { maintenant: plus(2), b })).toBe("sans-cave@exemple.ch");
+  });
+
+  it("emailDeSession : jeton inconnu, vide ou session expirée rendent rien", async () => {
+    const d = await demanderCode("expire@exemple.ch", { maintenant: T0, b, env: {} });
+    if (d.etat !== "envoye") throw new Error(d.etat);
+    const v = await verifierCode("expire@exemple.ch", d.code, { maintenant: plus(1), b });
+    if (v.etat !== "ok") throw new Error(v.etat);
+    expect(await emailDeSession(v.jeton, { maintenant: plus(60 * 24 * 61), b })).toBeNull();
+    expect(await emailDeSession("jeton-inconnu", { maintenant: plus(2), b })).toBeNull();
+    expect(await emailDeSession("", { maintenant: plus(2), b })).toBeNull();
+  });
+
+  it("emailDeSession d'un propriétaire déjà inscrit rend aussi son adresse", async () => {
+    const d = await demanderCode("marie@vraie.ch", { maintenant: T0, b, env: {} });
+    if (d.etat !== "envoye") throw new Error(d.etat);
+    expect(d.acces).toHaveLength(1);
+    const v = await verifierCode("marie@vraie.ch", d.code, { maintenant: plus(1), b });
+    if (v.etat !== "ok") throw new Error(v.etat);
+    expect(await emailDeSession(v.jeton, { maintenant: plus(2), b })).toBe("marie@vraie.ch");
+    expect((await sessionDuJeton(v.jeton, { maintenant: plus(2), b }))?.acces).toHaveLength(1);
+  });
+});

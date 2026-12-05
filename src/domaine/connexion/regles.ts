@@ -21,6 +21,11 @@ export function adresseDeTest(email: string): boolean {
   return normaliserEmail(email).endsWith(`.${DOMAINE_DE_TEST}`);
 }
 
+/** Une adresse d'essai est acceptée comme une vraie seulement tant que `ENCAVE_DEMO` est à « oui » (retiré en production à la première vraie cave). */
+export function essaiPermis(email: string, env: Record<string, string | undefined>): boolean {
+  return env.ENCAVE_DEMO === "oui" && adresseDeTest(email);
+}
+
 /**
  * Le code s'affiche à l'écran (aucun e-mail ne part) pour une cave de démonstration, ou pour une adresse
  * d'essai inconnue quand `ENCAVE_DEMO` est à « oui ». Jamais pour une vraie adresse : la liste vide
@@ -28,7 +33,7 @@ export function adresseDeTest(email: string): boolean {
  */
 export function codeAffiche(acces: { demonstration: boolean }[], email: string, env: Record<string, string | undefined>): boolean {
   if (acces.length) return acces.every((a) => a.demonstration);
-  return env.ENCAVE_DEMO === "oui" && adresseDeTest(email);
+  return essaiPermis(email, env);
 }
 
 /** Un code de six chiffres tiré au hasard (générateur cryptographique). */

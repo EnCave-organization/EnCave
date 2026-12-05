@@ -3,7 +3,7 @@
  * Plan : docs/produit/plans/e5-module.md. Toutes les limites viennent de la cave (table `caves`) ;
  * ce fichier ne garde que les règles écrites dans la référence (section E5, section 12).
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { Creneau } from "@/domaine/calendrier/regles";
 import { LANGUES, type Confirmation, type Langue, type ModePrix } from "@/domaine/offres/choix";
 import type { EtatDevis, StatutReservation } from "@/domaine/reservations/choix";
@@ -151,3 +151,18 @@ export function emailPlausible(v: string): boolean {
 
 /** Les deux encres du design system (`--surface` et `--ink`, tokens.css) entre lesquelles on choisit sur la couleur de la cave. */
 export const ENCRES = { claire: "#ffffff", foncee: "#1c1917" } as const;
+
+/**
+ * La clé qui signe le formulaire et les empreintes (E5.8). `ENCAVE_SECRET_FORMULAIRE` si elle est posée ;
+ * sinon dérivée de l'adresse de la base, déjà secrète : rien à régler dans Vercel pour que la protection marche.
+ */
+export function cleFormulaire(env: Record<string, string | undefined> = process.env): string {
+  const propre = env.ENCAVE_SECRET_FORMULAIRE?.trim();
+  if (propre) return propre;
+  return createHash("sha256").update(`encave-formulaire:${env.DATABASE_URL ?? ""}`).digest("hex");
+}
+
+/** L'adresse IP du visiteur, telle que Vercel la transmet (première de la liste). */
+export function adresseIp(enTetes: { get(nom: string): string | null }): string {
+  return (enTetes.get("x-forwarded-for") ?? "").split(",")[0].trim() || enTetes.get("x-real-ip") || "";
+}
