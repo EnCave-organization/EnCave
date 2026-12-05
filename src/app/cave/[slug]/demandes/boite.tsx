@@ -346,8 +346,8 @@ function Coller({ slug }: { slug: string }) {
         <Icone icone={ClipboardPaste} />
         Coller un message reçu
       </summary>
-      <p className="ib-coller-aide">Un client t&apos;a écrit par e-mail ou WhatsApp ? Colle son message ici : l&apos;assistant le lit, trouve l&apos;offre et prépare une réponse dans sa langue. Tu relis, puis tu envoies.</p>
-      <form action={collerMessage.bind(null, slug)} className="form" style={{ marginTop: 12 }}>
+      <form action={collerMessage.bind(null, slug)} className="form ib-coller-form">
+        <p className="ib-coller-aide">Un client t&apos;a écrit par e-mail ou WhatsApp ? Colle son message ici : l&apos;assistant le lit, trouve l&apos;offre et prépare une réponse dans sa langue. Tu relis, puis tu envoies.</p>
         <div className="ec-seg" role="radiogroup" aria-label="Reçu par">
           {CANAUX_DEMANDE.map((c, i) => (
             <label key={c}>

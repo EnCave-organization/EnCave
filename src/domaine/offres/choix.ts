@@ -83,8 +83,14 @@ export const LIBELLES_LANGUE: Record<Langue, string> = {
 export const ETATS_TEXTE = ["a_relire", "relu"] as const;
 export type EtatTexte = (typeof ETATS_TEXTE)[number];
 
-/** E1.4 — Raccourcis de durée, en minutes (la cave peut aussi écrire n'importe quelle durée). */
+/** E1.4 — Les durées auxquelles la dictée ramène ce que dit le vigneron, en minutes (la cave peut aussi écrire n'importe quelle durée). */
 export const DUREES_PROPOSEES: readonly number[] = [30, 45, 60, 90, 120, 180, 240, 360];
+
+/**
+ * 3.2 (retest) — Les raccourcis du champ durée : quatre au plus, sinon « trop de badges ». Ce sont les durées de nos
+ * dégustations et visites ; au-delà, la cave tape les minutes. Une durée vide reste « variable » (dit sous le champ).
+ */
+export const DUREES_RACCOURCIS: readonly number[] = [30, 60, 90, 120];
 
 /** 3.2 — Une durée se saisit en minutes : de 5 minutes à une journée. Vide = durée variable. */
 export const DUREE_OFFRE = { min: 5, max: 1440 } as const;

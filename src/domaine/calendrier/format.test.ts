@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { libellePlage, libelleEtatCreneau, libelleJour, libelleJourRelatif, libelleMois, libelleSemaine } from "./format";
+import { libellePlage, libelleEtatCreneau, libelleJour, libelleJourRelatif, libellePuceJour, libelleMois, libelleSemaine } from "./format";
 
 describe("dates du calendrier à l'écran", () => {
   it("jours, mois, semaines", () => {
@@ -11,6 +11,12 @@ describe("dates du calendrier à l'écran", () => {
     expect(libelleMois("2026-12-15")).toBe("Décembre 2026");
     expect(libelleSemaine("2026-12-07")).toBe("Semaine du 7 au 13 décembre");
     expect(libelleSemaine("2026-12-28")).toBe("Semaine du 28 décembre au 3 janvier");
+  });
+  it("pastille d'un jour (saisie d'une réservation) : « Auj. », « Demain », puis « Sam 12 »", () => {
+    expect(libellePuceJour("2026-12-05", "2026-12-05")).toBe("Auj.");
+    expect(libellePuceJour("2026-12-06", "2026-12-05")).toBe("Demain");
+    expect(libellePuceJour("2026-12-12", "2026-12-05")).toBe("Sam 12");
+    expect(libellePuceJour("2027-01-04", "2026-12-05")).toBe("Lun 4");
   });
   it("état d'un créneau", () => {
     expect(libelleEtatCreneau({ etat: "ouvert" })).toBeNull();

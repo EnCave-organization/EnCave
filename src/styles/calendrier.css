@@ -41,7 +41,7 @@
 .ag-legend{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-top:var(--space-4);font-size:13px;color:var(--ink-2)}
 .ag-legend span{display:inline-flex;align-items:center;gap:6px}
 .ag-legend i{width:18px;height:14px;padding:0}
-.ag-daylist{display:grid;gap:var(--space-4);margin-top:var(--space-4);max-width:760px}
+.ag-daylist{display:grid;gap:var(--space-4);margin-top:var(--space-4)}
 .ag-card{scroll-margin-top:var(--space-6)}
 .ag-card:target{outline:2px solid var(--brand-text);outline-offset:2px}
 .ag-card-acts{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3)}
@@ -140,7 +140,7 @@ form.ec-seg button{flex:1;white-space:normal;line-height:1.2;padding-block:6px}
 .ag-ext b{display:block;font-weight:600}
 .ag-ext-p{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);font-size:12px;line-height:16px}
 .ag-ext-p i{width:8px;height:8px;border-radius:50%;border:1px dashed var(--ink-3);background:var(--surface-muted)}
-.ag-externes.ec-card{max-width:760px;margin:var(--space-4) 0 0}
+.ag-externes.ec-card{margin:var(--space-4) 0 0}
 .ag-externes ul{list-style:none;margin:0;padding:0}
 .ag-externes li{display:flex;gap:var(--space-3);align-items:baseline;padding:var(--space-2) 0;border-top:1px solid var(--line)}
 .ag-externes li:first-child{border-top:0}

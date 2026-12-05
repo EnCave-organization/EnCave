@@ -152,6 +152,11 @@ describe("5.6 — les jours proposés à la saisie : on peut aller plus loin que
     const r = joursOuverts(o, [o], d, c, "2026-12-01", "2026-12-04", 7);
     expect(r).toEqual({ jours: ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], suite: null });
   });
+  it("retour 5.1 : sans limite de nombre, rend tous les jours ouverts jusqu'à l'horizon (le calendrier grise les autres)", () => {
+    const r = joursOuverts(o, [o], d, c, "2026-12-01", "2026-12-12", Number.POSITIVE_INFINITY);
+    expect(r.jours).toEqual(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"]);
+    expect(r.suite).toBeNull();
+  });
   it("saute les jours fermés", () => {
     const f = dispo({ horaires: mardiSamedi, fermetures: [{ id: "f", du: "2026-12-02", au: "2026-12-04", motif: "Fête" }] });
     expect(joursOuverts(o, [o], f, c, "2026-12-01", "2027-05-30", 3).jours).toEqual(["2026-12-01", "2026-12-05", "2026-12-08"]);
