@@ -127,3 +127,45 @@ test("E5.5 — la couleur de la cave habille la page ; le back-office refuse d'�
   const c = await request.get("/cave/trois-murets/offres");
   expect(c.headers()["x-frame-options"]).toBe("SAMEORIGIN");
 });
+
+test("retour de Sam 7.4 — 41 personnes : le message de limite se pose sous le champ, rien ne se décale (390 px)", async ({ page }) => {
+  await page.goto(`${R}?lang=fr`);
+  await page.locator(".mod-offer").filter({ hasText: /Soirée raclette/ }).click();
+  await expect(page.locator(".mod-cal")).toBeVisible();
+  await page.locator("a.mod-time").first().click();
+  const champ = page.locator("input[name=a]");
+  await expect(champ).toBeVisible();
+  const avant = await champ.boundingBox();
+  await champ.fill("41");
+  await page.locator("form button[type=submit]").click();
+  const message = page.locator(".mod-line .ec-erreur-champ");
+  await expect(message).toBeVisible();
+  const apres = await champ.boundingBox();
+  const m = await message.boundingBox();
+  // Le champ n'a pas bougé ; le message est en dessous, pas à droite.
+  expect(Math.abs((apres?.x ?? 0) - (avant?.x ?? 0))).toBeLessThan(2);
+  expect(m!.y).toBeGreaterThan(apres!.y + apres!.height - 2);
+  await sansDefilementHorizontal(page);
+});
+
+test("retour de Sam 7.1 — changer de langue sur « C'est réservé » reste sur la réservation, sans retour au début", async ({ page }) => {
+  await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/);
+  await page.getByLabel("Prénom et nom").fill(`TEST langue ${marque}`);
+  await page.getByLabel("E-mail").fill(`langue-${marque}@example.com`);
+  await page.waitForTimeout(3_200);
+  await page.getByRole("button", { name: /^Réserver/ }).click();
+  await expect(page.getByRole("heading", { name: "C'est réservé" })).toBeVisible();
+  await page.getByRole("link", { name: "DE", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Ihre Buchung ist bestätigt" })).toBeVisible();
+  await expect(page).toHaveURL(/\/merci\//);
+});
+
+test("retour de Sam 7.1 — changer de langue à l'étape des personnes garde l'étape et le nombre choisi", async ({ page }) => {
+  await page.goto(`${R}?lang=fr`);
+  await page.locator(".mod-offer").filter({ hasText: /Dégustation des cépages/ }).click();
+  await page.locator("a.mod-time").first().click();
+  await page.locator("input[name=a]").fill("3");
+  await page.getByRole("link", { name: "DE", exact: true }).click();
+  await expect(page.getByText("Erwachsene")).toBeVisible();
+  await expect(page.locator("input[name=a]")).toHaveValue("3");
+});

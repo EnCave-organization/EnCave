@@ -31,6 +31,9 @@ export type TextesModule = {
   aucunJour: string;
   minMax: (min: number, max: number) => string;
   adultes: string;
+  /** Les boutons − et + du compteur de personnes (étape 3). */
+  moins: string;
+  plusUn: string;
   enfants: (ageMax: number) => string;
   options: string;
   total: string;
@@ -110,6 +113,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     aucunJour: "Aucun jour libre ce mois-ci.",
     minMax: (a, b) => (a === b ? `${a} personnes` : `De ${a} à ${b} personnes`),
     adultes: "Adultes",
+    moins: "Retirer un",
+    plusUn: "Ajouter un",
     enfants: (age) => `Enfants (jusqu'à ${age} ans)`,
     options: "Options",
     total: "Total",
@@ -194,6 +199,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     aucunJour: "In diesem Monat ist kein Tag frei.",
     minMax: (a, b) => (a === b ? `${a} Personen` : `${a} bis ${b} Personen`),
     adultes: "Erwachsene",
+    moins: "Einen weniger",
+    plusUn: "Einen mehr",
     enfants: (age) => `Kinder (bis ${age} Jahre)`,
     options: "Zusatzangebote",
     total: "Total",
@@ -278,6 +285,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     aucunJour: "No free day this month.",
     minMax: (a, b) => (a === b ? `${a} guests` : `${a} to ${b} guests`),
     adultes: "Adults",
+    moins: "Remove one",
+    plusUn: "Add one",
     enfants: (age) => `Children (up to ${age})`,
     options: "Extras",
     total: "Total",

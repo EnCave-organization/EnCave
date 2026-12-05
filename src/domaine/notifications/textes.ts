@@ -210,12 +210,17 @@ export const TEXTES_LIEN: Record<
     annuler: string;
     confirmerAnnulation: string;
     annulee: string;
+    confirmee: string;
     annuleeOk: string;
     tropTard: (tel: string) => string;
     tropTardSansTel: string;
     passee: string;
     annulationGratuite: (heures: number) => string;
     autresHeures: string;
+    /** Retour de Sam (5.12.2026) : changer d'heure demande d'abord une validation. */
+    questionHeure: (de: string, vers: string) => string;
+    confirmerHeure: string;
+    garderHeure: string;
     heureChangee: string;
     accepter: string;
     accepte: string;
@@ -233,12 +238,16 @@ export const TEXTES_LIEN: Record<
     annuler: "Annuler la réservation",
     confirmerAnnulation: "Oui, annuler",
     annulee: "Cette réservation est annulée.",
+    confirmee: "Réservation confirmée",
     annuleeOk: "Annulée. La cave est prévenue et un message de confirmation vous est envoyé.",
     tropTard: (t) => `Il est trop tard pour modifier ou annuler en ligne. Appelez la cave au ${t}.`,
     tropTardSansTel: "Il est trop tard pour modifier ou annuler en ligne. Répondez au message reçu pour écrire à la cave.",
     passee: "Cette visite est passée. Merci d'être venus.",
     annulationGratuite: (h) => (h > 0 ? `Annulation gratuite jusqu'à ${delai(h, "fr")} avant la visite.` : "Annulation gratuite jusqu'au début de la visite."),
     autresHeures: "Changer d'heure, le même jour",
+    questionHeure: (de, vers) => `Passer de ${de} à ${vers} ?`,
+    confirmerHeure: "Oui, changer l'heure",
+    garderHeure: "Garder mon heure",
     heureChangee: "Nouvelle heure enregistrée. Un message de confirmation vous est envoyé.",
     accepter: "Accepter le prix",
     accepte: "Merci, votre réservation est confirmée.",
@@ -255,12 +264,16 @@ export const TEXTES_LIEN: Record<
     annuler: "Buchung stornieren",
     confirmerAnnulation: "Ja, stornieren",
     annulee: "Diese Buchung wurde storniert.",
+    confirmee: "Buchung bestätigt",
     annuleeOk: "Storniert. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
     tropTard: (t) => `Für eine Online-Änderung oder Stornierung ist es zu spät. Rufen Sie den Weinkeller an: ${t}.`,
     tropTardSansTel: "Für eine Online-Änderung oder Stornierung ist es zu spät. Antworten Sie auf die erhaltene Nachricht, um dem Weinkeller zu schreiben.",
     passee: "Dieser Besuch ist vorbei. Danke für Ihren Besuch.",
     annulationGratuite: (h) => (h > 0 ? `Kostenlose Stornierung bis ${delai(h, "de")} vor dem Besuch.` : "Kostenlose Stornierung bis zum Beginn des Besuchs."),
     autresHeures: "Uhrzeit ändern, am selben Tag",
+    questionHeure: (de, vers) => `Von ${de} auf ${vers} wechseln?`,
+    confirmerHeure: "Ja, Uhrzeit ändern",
+    garderHeure: "Meine Uhrzeit behalten",
     heureChangee: "Neue Uhrzeit gespeichert. Eine Bestätigung wird Ihnen gesendet.",
     accepter: "Preis annehmen",
     accepte: "Vielen Dank, Ihre Buchung ist bestätigt.",
@@ -277,12 +290,16 @@ export const TEXTES_LIEN: Record<
     annuler: "Cancel the booking",
     confirmerAnnulation: "Yes, cancel",
     annulee: "This booking is cancelled.",
+    confirmee: "Booking confirmed",
     annuleeOk: "Cancelled. The cellar has been told and a confirmation is on its way to you.",
     tropTard: (t) => `It is too late to change or cancel online. Please call the cellar on ${t}.`,
     tropTardSansTel: "It is too late to change or cancel online. Reply to the message you received to write to the cellar.",
     passee: "This visit is over. Thank you for coming.",
     annulationGratuite: (h) => (h > 0 ? `Free cancellation up to ${delai(h, "en")} before the visit.` : "Free cancellation until the visit starts."),
     autresHeures: "Change the time, same day",
+    questionHeure: (de, vers) => `Change from ${de} to ${vers}?`,
+    confirmerHeure: "Yes, change the time",
+    garderHeure: "Keep my time",
     heureChangee: "New time saved. A confirmation is on its way to you.",
     accepter: "Accept the price",
     accepte: "Thank you, your booking is confirmed.",

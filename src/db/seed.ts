@@ -18,6 +18,7 @@ import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
 import { montantReservation } from "@/domaine/reservations/regles";
+import { referenceSimulee } from "@/connecteurs/paiement/prestataire";
 import type { Langue } from "@/domaine/offres/choix";
 
 const CAVE = {
@@ -259,7 +260,7 @@ export async function semerReservations(b: Base, caveId: string) {
     async (tx) => {
       if ((await tx.select({ id: reservations.id }).from(reservations).limit(1)).length) return;
       const titres = await tx.select({ id: offreTextes.offreId, titre: offreTextes.titre }).from(offreTextes).where(eq(offreTextes.langue, "fr"));
-      const prix = await tx.select({ id: offres.id, modePrix: offres.modePrix, prixCentimes: offres.prixCentimes, prixEnfantCentimes: offres.prixEnfantCentimes }).from(offres);
+      const prix = await tx.select({ id: offres.id, modePaiement: offres.modePaiement, modePrix: offres.modePrix, prixCentimes: offres.prixCentimes, prixEnfantCentimes: offres.prixEnfantCentimes }).from(offres);
       const v = await tx.insert(visiteurs).values(VISITEURS.map((x) => ({ ...x, caveId }))).returning();
       const lignes = reservationsDemo(dateLocale(new Date())).flatMap((r) => {
         const offreId = titres.find((t) => t.titre === r.titre)?.id;
@@ -277,6 +278,14 @@ export async function semerReservations(b: Base, caveId: string) {
       if (!lignes.length) return;
       const faites = await tx.insert(reservations).values(lignes).returning();
       await tx.insert(journal).values(faites.map((r) => ({ caveId, objet: "reservation", objetId: r.id, action: r.devis ? "demande_creee" : "creee", details: { canal: r.canal, par: "cave" } })));
+      // E8 — Une soirée qui se paie en entier à la réservation a déjà son paiement en ligne : la démo montre « Payé en ligne »,
+      // et le remboursement, l'annulation et le relevé se testent sans refaire une réservation (retour de Sam, 5.12.2026).
+      const payees = faites.filter((r) => r.statut === "confirmee" && prix.find((p) => p.id === r.offreId)?.modePaiement === "complet" && r.montantCentimes);
+      if (payees.length) {
+        await tx.insert(paiements).values(
+          payees.map((r) => ({ caveId, reservationId: r.id, sens: "encaissement" as const, etat: "reussi" as const, montantCentimes: r.montantCentimes!, moyen: "carte" as const, fournisseur: "simulation" as const, reference: referenceSimulee("sim"), regleLe: new Date() })),
+        );
+      }
       const confirmees = faites.filter((r) => r.statut !== "demandee");
       if (confirmees.length) {
         await tx.insert(messagesVisiteur).values(confirmees.map((r) => ({ caveId, reservationId: r.id, type: "confirmation" as const, langue: r.langue })));

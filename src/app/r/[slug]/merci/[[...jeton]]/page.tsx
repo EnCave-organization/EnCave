@@ -29,14 +29,15 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
   const enTetes = await headers();
   const r = jeton?.[0] ? await lireParJeton(cave, jeton[0], new Date()) : null;
   if (jeton?.[0] && !r) notFound();
-  const langue = r?.langue ?? langueDuModule(etat.lang, enTetes.get("accept-language"), cave.langues);
+  // La langue touchée par le visiteur passe d'abord : changer de langue ici garde « C'est réservé », sans retour au début.
+  const langue = etat.lang ? langueDuModule(etat.lang, null, cave.langues) : (r?.langue ?? langueDuModule(undefined, enTetes.get("accept-language"), cave.langues));
   const T = TEXTES_MODULE[langue];
   const L = LIBELLES[langue];
   const [titre, texte] =
     r?.statut === "demandee" ? (r.devis ? [T.devis, T.devisFin] : [T.demande, T.demandeTexte(cave.demandeDelaiHeures)]) : [T.fait, T.faitTexte];
 
   return (
-    <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null}>
+    <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/merci${jeton?.[0] ? `/${jeton[0]}` : ""}`}>
       <div className="mod-done" role="status">
         <span className="mod-ok">
           <Icone icone={Check} taille={28} />
