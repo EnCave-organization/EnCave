@@ -605,3 +605,10 @@ maj: 2026-12-04
 **Pourquoi :** Sam a demandé le 4.12.2026 une relecture de la landing par trois personas (une vigneronne de 25 ans, un vigneron de 52 ans, une directrice d'agence digitale). Leurs écarts : le moment clé de l'assistant se jouait hors de vue, la première phrase de l'offre se contredisait (« 5 places… il en reste 5 »), « Ouvrir ma cave » menait à une page de connexion, la démo ne montrait pas la vraie offre, des mots techniques perdaient le vigneron. Ne change rien aux choix de Sam (prix, places, libellé, signature, « Où va EnCave », Fully, polices).
 **Décidé par :** agent
 **Statut :** active
+
+## D-098 · 05.12.2026 · Réseaux sociaux : servir à vendre aux caves, Instagram et LinkedIn de Sam
+**Décision :** (1) Les réseaux d'EnCave s'adressent aux caves (B2B), pas aux touristes : rassurer, montrer le produit en vidéo courte, porter la réputation de Sam en IA. (2) Instagram `@encave` avec copie automatique sur Facebook, et le profil LinkedIn personnel de Sam ; YouTube seulement pour héberger la démo. Pas de TikTok, X ni page LinkedIn d'entreprise pour l'instant. (3) Quatre piliers : démos « à la vigne, pas au bureau », conseils pour remplir son caveau, Valais et vin, coulisses avec les agents IA. (4) L'agent rédige un lot par semaine, Sam relit et programme (Meta Business Suite, LinkedIn), 0 CHF, pas de publicité avant la porte du rang 1. (5) On mesure les conversations avec des caves et leur origine (H-23), pas les abonnés. Détail : [[reseaux-sociaux]].
+**Pourquoi :** 343 caves possibles : le contact direct trouvera les pilotes, les réseaux rendent EnCave crédible quand un vigneron le cherche. 207 caves ont Instagram, 240 Facebook. LinkedIn sert la vision n° 2 (vendre la compétence IA).
+**Alternatives écartées :** publicité Meta (trop tôt, peu de cibles) ; TikTok (les caves n'y sont pas) ; publication automatique par l'API Meta (validation de l'app, et chaque post est une action au nom de Sam).
+**Décidé par :** agent, à valider par Sam (visage de Sam sur LinkedIn, date d'ouverture).
+**Statut :** proposée.
