@@ -48,10 +48,13 @@ async function noter(tx: Transaction, caveId: string, objetId: string, action: "
 }
 
 /** Remplace les rendez-vous d'un agenda par ceux qu'on vient de lire, par paquets (limite de paramètres de Postgres). */
+/** Lignes par insertion : sous la limite de 65 535 paramètres de Postgres (7 colonnes par ligne). */
+const LIGNES_PAR_INSERTION = 500;
+
 async function remplacerEvenements(tx: Transaction, caveId: string, agendaId: string, liste: EvenementExterne[]) {
   await tx.delete(evenementsExternes).where(eq(evenementsExternes.agendaId, agendaId));
-  for (let i = 0; i < liste.length; i += 500) {
-    await tx.insert(evenementsExternes).values(liste.slice(i, i + 500).map((e) => ({ caveId, agendaId, uid: e.uid, debut: e.debut, fin: e.fin, journeeEntiere: e.journeeEntiere, titre: e.titre })));
+  for (let i = 0; i < liste.length; i += LIGNES_PAR_INSERTION) {
+    await tx.insert(evenementsExternes).values(liste.slice(i, i + LIGNES_PAR_INSERTION).map((e) => ({ caveId, agendaId, uid: e.uid, debut: e.debut, fin: e.fin, journeeEntiere: e.journeeEntiere, titre: e.titre })));
   }
 }
 
@@ -120,7 +123,9 @@ export async function relierAgenda(
   } catch (e) {
     // Même adresse reliée entre-temps (contrainte d'unicité).
     if ((e as { code?: string; cause?: { code?: string } }).code === "23505" || (e as { cause?: { code?: string } }).cause?.code === "23505") return { ok: false, erreur: "doublon" };
-    throw e;
+    // L'erreur de la base porte les paramètres de la requête, dont l'adresse secrète : on ne la relance pas telle quelle.
+    const code = (e as { code?: string; cause?: { code?: string } }).code ?? (e as { cause?: { code?: string } }).cause?.code ?? "inconnu";
+    throw new Error(`Relier un agenda : erreur de la base (${code}).`);
   }
 }
 
