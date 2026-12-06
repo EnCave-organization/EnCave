@@ -406,7 +406,8 @@ export function joursOuverts(
 ): { jours: DateLocale[]; suite: DateLocale | null } {
   const jours: DateLocale[] = [];
   for (let jour = depuis; jour <= fin; jour = ajouterJours(jour, 1)) {
-    if (!creneauxDuJour(offre, jour, offres, d, ctx).some((c) => c.etat !== "ferme" && c.etat !== "bloque" && c.etat !== "passe" && !c.horsGrille)) continue;
+    // Un jour pris dans Outlook ou Google se ferme comme un jour bloqué : sinon la saisie le propose puis le refuse (audit n° 14).
+    if (!creneauxDuJour(offre, jour, offres, d, ctx).some((c) => c.etat !== "ferme" && c.etat !== "bloque" && c.etat !== "externe" && c.etat !== "passe" && !c.horsGrille)) continue;
     if (jours.length === combien) return { jours, suite: jour };
     jours.push(jour);
   }

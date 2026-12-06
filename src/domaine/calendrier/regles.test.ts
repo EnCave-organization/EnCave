@@ -161,6 +161,10 @@ describe("5.6 — les jours proposés à la saisie : on peut aller plus loin que
     const f = dispo({ horaires: mardiSamedi, fermetures: [{ id: "f", du: "2026-12-02", au: "2026-12-04", motif: "Fête" }] });
     expect(joursOuverts(o, [o], f, c, "2026-12-01", "2027-05-30", 3).jours).toEqual(["2026-12-01", "2026-12-05", "2026-12-08"]);
   });
+  it("audit n° 14 : saute un jour pris toute la journée dans Outlook, comme un jour bloqué", () => {
+    const e = dispo({ horaires: mardiSamedi, externes: [{ uid: "x", debut: new Date("2026-12-01T23:00:00Z"), fin: new Date("2026-12-02T23:00:00Z"), journeeEntiere: true, titre: null }] });
+    expect(joursOuverts(o, [o], e, c, "2026-12-01", "2027-05-30", 3).jours).toEqual(["2026-12-01", "2026-12-03", "2026-12-04"]);
+  });
 });
 
 describe("Capacité, blocage, passé, délai", () => {

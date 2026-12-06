@@ -173,7 +173,8 @@ export function normaliserContact(v: string): { email: string | null; telephone:
   const t = v.trim();
   if (!t) return { email: null, telephone: null };
   if (t.includes("@")) return { email: t.toLowerCase(), telephone: null };
-  let chiffres = t.replace(/[^\d+]/g, "");
+  // « +41 (0)27 746 12 34 » : le (0) suisse ou allemand ne se compose pas depuis l'étranger (audit n° 13).
+  let chiffres = t.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
   if (chiffres.startsWith("00")) chiffres = `+${chiffres.slice(2)}`;
   else if (chiffres.startsWith("0")) chiffres = `${INDICATIF_PAR_DEFAUT}${chiffres.slice(1)}`;
   return { email: null, telephone: chiffres };
