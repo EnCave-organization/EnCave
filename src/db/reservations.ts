@@ -480,7 +480,8 @@ const colonnesListe = {
   noteApres: reservations.noteApres,
   montantCentimes: reservations.montantCentimes,
   // Une sous-requête par ligne, dans la même requête (pas d'aller-retour de plus) ; la RLS s'y applique aussi.
-  payeCentimes: sql<number>`coalesce((select sum(case when p.sens = 'encaissement' then p.montant_centimes else -p.montant_centimes end) from paiements p where p.reservation_id = ${reservations.id} and p.etat = 'reussi'), 0)::int`,
+  // Comme `payeNet` : un remboursement en route compte déjà (audit n° 5).
+  payeCentimes: sql<number>`coalesce((select sum(case when p.sens = 'encaissement' then p.montant_centimes else -p.montant_centimes end) from paiements p where p.reservation_id = ${reservations.id} and (p.etat = 'reussi' or (p.sens = 'remboursement' and p.etat = 'en_attente'))), 0)::int`,
   visiteurId: reservations.visiteurId,
   nom: visiteurs.nom,
 };

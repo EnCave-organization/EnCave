@@ -7,7 +7,7 @@ import { caves, messagesVisiteur, paiements, reservations } from "./schema";
 import { creerOffre, listerOffres, publierOffre, trouverCave, type Cave } from "./offres";
 import { remettreDemoAZero, semer } from "./seed";
 import { ajouterHoraires } from "./calendrier";
-import { annulerReservation, SaisieReservationRefusee } from "./reservations";
+import { annulerReservation, chargerListe, SaisieReservationRefusee } from "./reservations";
 import { definirIncompatibles } from "./calendrier";
 import { reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { confirmerPaiement, confirmerPaiementStripe, executerRemboursements, lirePaiementVisiteur, lireReleve, ouvrirPaiementStripe, rembourserManuellement, type PorteStripe } from "./paiements";
@@ -390,5 +390,41 @@ describe("Audit du 5.12.2026 — l'argent ne se compte jamais deux fois", () => 
     await definirIncompatibles(cave.id, a, [c], b);
     const essais = await Promise.allSettled([reserver(cave, a), reserver(cave, c)]);
     expect(essais.filter((e) => e.status === "fulfilled")).toHaveLength(1);
+  });
+
+  it("n° 5 : annulée après paiement, remboursement en route : la liste ne dit plus « payé », comme la fiche", async () => {
+    const cave = await caveStripe("audit-cinq");
+    const s = fauxStripe();
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    s.payer("cs_test_1");
+    await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b);
+    const paye = async () => (await chargerListe(cave.id, { filtre: "toutes" }, MAINTENANT, JOUR, b)).lignes.find((l) => l.id === r.id)!.payeCentimes;
+    expect(await paye()).toBe(5000);
+    await annulerReservation(cave.id, r.id, "Empêchement de la cave", "", b);
+    expect(await paye()).toBe(0);
+  });
+
+  it("n° 6 : payée deux fois, le double rendu ; puis annulée : le remboursement vise le premier paiement, pas le double", async () => {
+    const cave = await caveStripe("audit-six");
+    const s = fauxStripe();
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    s.payer("cs_test_1");
+    expect((await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b)).issue).toBe("payee");
+    // Une seconde page payée pour le même paiement (deux onglets) : l'argent en trop est rendu.
+    await s.porte.creerSession(s.sessions.get("cs_test_1")!.demande);
+    s.payer("cs_test_2");
+    expect((await confirmerPaiementStripe(cave.compte, "cs_test_2", MAINTENANT, s.porte, b)).issue).toBe("rembourse");
+    expect(await statut(cave, r.id)).toBe("confirmee");
+    await executerRemboursements(cave.id, MAINTENANT, s.porte, b);
+    await annulerReservation(cave.id, r.id, "Empêchement de la cave", "", b);
+    await executerRemboursements(cave.id, MAINTENANT, s.porte, b);
+    expect(s.remboursements.map((x) => [x.pi, x.montant])).toEqual([
+      ["pi_cs_test_2", 5000],
+      ["pi_cs_test_1", 5000],
+    ]);
   });
 });

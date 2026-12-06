@@ -49,6 +49,8 @@ describe("E8 — règles du paiement", () => {
     // Campagne vigneron : un geste commercial de 300 sur 1300 ne laisse pas « 300 CHF à payer sur place ».
     expect(etatEncaissement({ mode: "complet", montantCentimes: 130000, paye: 100000, rembourse: 30000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne, 300 CHF remboursés");
     expect(etatEncaissement({ mode: "acompte", montantCentimes: 15000, paye: 2500, rembourse: 2000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne, 20 CHF remboursés, solde de 105 CHF sur place");
+    // Audit n° 4 : 150 payés, le total tombe à 100, la cave rend 20 : il reste 30 à rendre, pas « payé ».
+    expect(etatEncaissement({ mode: "complet", montantCentimes: 10000, paye: 13000, rembourse: 2000, annulee: false, aPayer: false })).toEqual({ libelle: "Trop-perçu : 30 CHF à rembourser", ton: "attention" });
   });
 
   it("E8.5 : le relevé tombe juste au centime et s'ouvre dans Excel", () => {

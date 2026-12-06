@@ -741,6 +741,8 @@ export const paiements = pgTable(
     reference: text().notNull().default(""),
     /** Pourquoi : « annulation par la cave », « geste commercial »… */
     motif: text().notNull().default(""),
+    /** Un remboursement Stripe : le paiement qu'il rend (`pi_…`), fixé à sa création (audit n° 6). */
+    cible: text().notNull().default(""),
     creeLe: horodatage(),
     regleLe: timestamp({ withTimezone: true }),
   },

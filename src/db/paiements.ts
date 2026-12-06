@@ -249,6 +249,7 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
         moyen: session.moyen,
         fournisseur: "stripe",
         reference: "",
+        cible: pi,
         motif: attendu ? MOTIF_EXPIRE : "Paiement reçu sans réservation à confirmer",
       });
       await noter(tx, cave.id, "reservation", r.id, "remboursee", { montantCentimes: enc.montantCentimes, motif: "paiement sans place" }, "visiteur");
@@ -277,6 +278,11 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
         .orderBy(asc(paiements.creeLe));
       const lignes = [];
       for (const rb of enAttente) {
+        // Le paiement visé est fixé à la création (audit n° 6) ; une ligne plus ancienne retrouve le dernier encaissement.
+        if (rb.cible.startsWith("pi_")) {
+          lignes.push({ id: rb.id, montant: rb.montantCentimes, pi: rb.cible });
+          continue;
+        }
         const [enc] = await tx
           .select({ reference: paiements.reference })
           .from(paiements)
