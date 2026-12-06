@@ -400,6 +400,8 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
     cave.id,
     async (tx) => {
       const d = await demandeDeLaCave(tx, id);
+      // Le second toucher trouve la réservation déjà inscrite : il la montre, sans erreur (campagne de l'audit).
+      if (d.etat === "inscrite" && d.reservationId) return { reservationId: d.reservationId };
       if (!d.offreId) throw new DemandeRefusee("Cette demande n'a pas d'offre à inscrire.");
       if (d.etat !== "envoyee") throw new DemandeRefusee("Cette demande n'attend pas de confirmation.");
       if (!(d.creneaux as CreneauPropose[]).some((c) => c.date === choix.date && c.heure === choix.heure)) throw new DemandeRefusee("Ce créneau n'a pas été proposé.");

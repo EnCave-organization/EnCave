@@ -37,7 +37,15 @@ Tout le code a été relu : `src/db`, `src/connecteurs`, `src/domaine`, `src/lib
 
 **Tests après le refactor :** 916 tests unitaires (6 retirés avec le code mort) et 119 parcours au téléphone, tous verts.
 
-## À corriger ensuite (change le comportement, thread suivant)
+## Corrigés le 6.12.2026, sur la même branche (demande de Sam)
+
+Les 16 points ci-dessous sont corrigés, chacun avec un test qui échoue si le bug revient (`Audit du 5.12.2026` dans les noms de tests, et `tests/e2e/audit.spec.ts`). Pour les courses entre deux requêtes (n° 3 paiements tardifs, 7, 9), le test ne reproduit pas la course à coup sûr : la correction tient par construction (verrou ou requête unique).
+
+- Tests : 990 unitaires et 128 parcours au téléphone, tous verts. Vérificateur : OK pour merge.
+- Campagne de la secrétaire de cave sur la branche lancée en local : 16 sur 16 corrigés ou couverts par les tests, aucune régression ([[tests-metier/2026-12-06-campagne-audit]]). Deux retours corrigés dans la foulée : le second toucher sur « Inscrire » montre la réservation sans erreur, et la liste des réservations affiche le trop-perçu.
+- Le n° 6 ajoute une colonne `paiements.cible` (migration `0018_cible_remboursement`).
+
+## Les 16 constats
 
 Classés du plus grave au moins grave. Chacun a un cas concret.
 

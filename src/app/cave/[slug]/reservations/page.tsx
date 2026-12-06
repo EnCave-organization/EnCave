@@ -41,7 +41,16 @@ function Ligne({ r, slug, de }: { r: LigneReservation; slug: string; de: string 
       </div>
       <div className="num c-end c-strong">
         <Montant centimes={r.montantCentimes} />
-        {r.payeCentimes > 0 && <span className="b-paye">{r.montantCentimes !== null && r.payeCentimes >= r.montantCentimes ? "Payé" : `${formaterChf(r.payeCentimes)} payés`}</span>}
+        {r.payeCentimes > 0 && (
+          <span className="b-paye">
+            {/* Comme la fiche : un trop-perçu se voit dès la liste (campagne de l'audit). */}
+            {r.montantCentimes !== null && r.payeCentimes > r.montantCentimes
+              ? `Trop-perçu : ${formaterChf(r.payeCentimes - r.montantCentimes)}`
+              : r.montantCentimes !== null && r.payeCentimes >= r.montantCentimes
+                ? "Payé"
+                : `${formaterChf(r.payeCentimes)} payés`}
+          </span>
+        )}
       </div>
     </li>
   );

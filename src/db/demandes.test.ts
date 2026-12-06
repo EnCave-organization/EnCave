@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, demandes, journal } from "./schema";
+import { caves, demandes, journal, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { creerReservation } from "./reservations";
@@ -339,8 +339,12 @@ describe("Audit du 5.12.2026 — rien ne part ni ne s'inscrit deux fois", () => 
     const r = await recevoir(caveA);
     const id = (r as { id: string }).id;
     await validerReponse(caveA, id, "ok", "Claire", { maintenant: MAINTENANT, b });
-    const essais = await Promise.allSettled([1, 2].map(() => inscrireDepuisDemande(caveA, id, { date: SAMEDI, heure: "15:00" }, MAINTENANT, b)));
-    expect(essais.filter((e) => e.status === "fulfilled")).toHaveLength(1);
-    expect((await lireDemande(caveA.id, id, b))!.etat).toBe("inscrite");
+    const essais = await Promise.all([1, 2].map(() => inscrireDepuisDemande(caveA, id, { date: SAMEDI, heure: "15:00" }, MAINTENANT, b)));
+    // Le second toucher montre la même réservation, sans en créer une autre ni afficher d'erreur.
+    expect(essais[0].reservationId).toBe(essais[1].reservationId);
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d).toMatchObject({ etat: "inscrite", reservationId: essais[0].reservationId });
+    const lignes = await avecCave(caveA.id, (tx) => tx.select().from(reservations).where(eq(reservations.visiteurId, d.visiteurId!)), b);
+    expect(lignes.filter((l) => l.date === SAMEDI && l.heure === "15:00")).toHaveLength(1);
   });
 });
