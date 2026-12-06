@@ -1,6 +1,6 @@
 # Campagne de contrôle des corrections de l'audit (branche locale, mode essai)
 
-Joué sur http://localhost:3000, cave « trois-murets », à 390 px et 1280 px. Rien n'est parti (chaque message porte « Mode essai : rien n'est parti »). Les captures sont dans `/tmp/campagne-audit/captures/`.
+Joué sur http://localhost:3000, cave « trois-murets », à 390 px et 1280 px. Rien n'est parti (chaque message porte « Mode essai : rien n'est parti »). Les captures sont restées dans le conteneur du thread, elles ne sont pas gardées.
 
 ## En bref
 - Les 16 points de l'audit sont réglés ou couverts. Aucune régression grave trouvée.
