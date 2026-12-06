@@ -99,6 +99,8 @@ export async function offreVerrouillee(tx: Transaction, offreId: string) {
   if (!estUuid(offreId)) refuser(MESSAGES_RESERVATION.offre);
   const [o] = await tx.select().from(offres).where(eq(offres.id, offreId)).for("update");
   if (!o || o.statut !== "publiee" || o.archiveeLe) refuser(MESSAGES_RESERVATION.offre);
+  // Les places se comptent sur toute la cave (offres incompatibles, même salle) : une réservation à la fois par cave (audit n° 3).
+  await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, o.caveId)).for("update");
   return o;
 }
 
