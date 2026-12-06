@@ -74,6 +74,8 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
   return avecCave(
     cave.id,
     async (tx) => {
+      // La tâche lancée deux fois au même instant (Vercel peut la rejouer) : la seconde attend et ne trouve plus rien à faire (audit n° 9).
+      await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, cave.id)).for("update");
       const candidates = await tx
         .select({ id: reservations.id, statut: reservations.statut, date: reservations.date, heure: reservations.heure, creeeLe: reservations.creeeLe, langue: reservations.langue, email: visiteurs.email })
         .from(reservations)

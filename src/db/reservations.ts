@@ -230,42 +230,41 @@ export async function doublonsPossibles(caveId: string, contact: string, date: s
 export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<{ id: string; numero: number }> {
   const refus = verifierSaisie(s);
   if (refus) return Promise.reject(new SaisieReservationRefusee(refus));
-  return avecCave(
-    cave.id,
-    async (tx) => {
-      const o = await offreVerrouillee(tx, s.offreId);
-      const forcee = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant);
-      const langue = s.langue as Langue;
-      const options = await optionsChoisies(tx, o.id, s.options);
-      const surDevis = o.modePrix === "sur_devis";
-      const visiteurId = await visiteurPour(tx, cave.id, s, langue);
-      const [r] = await tx
-        .insert(reservations)
-        .values({
-          caveId: cave.id,
-          offreId: o.id,
-          visiteurId,
-          date: s.date,
-          heure: s.heure,
-          adultes: s.adultes,
-          enfants: s.enfants,
-          langue,
-          canal: s.canal as Canal,
-          statut: surDevis ? "demandee" : "confirmee",
-          devis: surDevis ? "a_chiffrer" : null,
-          remarques: s.remarques.trim(),
-          options,
-          montantCentimes: montantReservation(o, s.adultes, s.enfants, options),
-          forcee,
-          tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
-        })
-        .returning();
-      await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee });
-      if (!surDevis) await prevenir(tx, cave.id, r, "confirmation");
-      return { id: r.id, numero: r.numero };
-    },
-    b,
-  );
+  return avecCave(cave.id, (tx) => creerDans(tx, cave, s, maintenant), b);
+}
+
+/** La réservation écrite dans la transaction de l'appelant (une demande inscrite, par exemple). La saisie est déjà vérifiée. */
+export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservation, maintenant: Date): Promise<{ id: string; numero: number }> {
+  const o = await offreVerrouillee(tx, s.offreId);
+  const forcee = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant);
+  const langue = s.langue as Langue;
+  const options = await optionsChoisies(tx, o.id, s.options);
+  const surDevis = o.modePrix === "sur_devis";
+  const visiteurId = await visiteurPour(tx, cave.id, s, langue);
+  const [r] = await tx
+    .insert(reservations)
+    .values({
+      caveId: cave.id,
+      offreId: o.id,
+      visiteurId,
+      date: s.date,
+      heure: s.heure,
+      adultes: s.adultes,
+      enfants: s.enfants,
+      langue,
+      canal: s.canal as Canal,
+      statut: surDevis ? "demandee" : "confirmee",
+      devis: surDevis ? "a_chiffrer" : null,
+      remarques: s.remarques.trim(),
+      options,
+      montantCentimes: montantReservation(o, s.adultes, s.enfants, options),
+      forcee,
+      tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
+    })
+    .returning();
+  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee });
+  if (!surDevis) await prevenir(tx, cave.id, r, "confirmation");
+  return { id: r.id, numero: r.numero };
 }
 
 export async function optionsChoisies(tx: Transaction, offreId: string, choix: NouvelleReservation["options"]): Promise<OptionReservee[]> {

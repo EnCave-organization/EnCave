@@ -366,3 +366,15 @@ describe("E4.4 et E4.6 — réglages de la cave", () => {
     expect((await lireModeles(autre.id, b)).modeles.every((m) => !m.perso)).toBe(true);
   });
 });
+
+describe("Audit du 5.12.2026 — n° 9", () => {
+  it("la tâche du soir lancée deux fois au même instant : un seul rappel par visiteur", async () => {
+    const SOIR = new Date("2026-12-07T17:00:00Z");
+    const cave = await nouvelleCave("soir-double");
+    const o = await degustation(cave);
+    const r = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const faits = await Promise.all([1, 2, 3, 4].map(() => preparerSoir(cave, SOIR, b)));
+    expect(faits.reduce((n, f) => n + f.rappels, 0)).toBe(1);
+    expect((await messagesDe(cave, r.id)).filter((m) => m.type === "rappel")).toHaveLength(1);
+  });
+});

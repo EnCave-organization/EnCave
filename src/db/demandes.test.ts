@@ -316,3 +316,31 @@ describe("la base", () => {
     expect(vues).toEqual([]);
   });
 });
+
+describe("Audit du 5.12.2026 — rien ne part ni ne s'inscrit deux fois", () => {
+  it("n° 7 : deux envois lancés au même instant (deux e-mails reçus ensemble) : la réponse part une seule fois", async () => {
+    const r = await recevoir(caveA, {}, { expediteurContact: "double@example.com" });
+    await validerReponse(caveA, (r as { id: string }).id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    const vers: string[] = [];
+    const envoi = () =>
+      expedierReponses(caveA.id, {
+        config: { mode: "reel", cle: "cle", expediteur: "cave@example.com", adressesTest: [] },
+        envoyer: async (e) => {
+          vers.push(e.a.email);
+          return { id: null };
+        },
+        b,
+      });
+    await Promise.all([envoi(), envoi(), envoi()]);
+    expect(vers.filter((v) => v === "double@example.com")).toHaveLength(1);
+  });
+
+  it("n° 8 : deux touchers sur « Inscrire » : une seule réservation", async () => {
+    const r = await recevoir(caveA);
+    const id = (r as { id: string }).id;
+    await validerReponse(caveA, id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    const essais = await Promise.allSettled([1, 2].map(() => inscrireDepuisDemande(caveA, id, { date: SAMEDI, heure: "15:00" }, MAINTENANT, b)));
+    expect(essais.filter((e) => e.status === "fulfilled")).toHaveLength(1);
+    expect((await lireDemande(caveA.id, id, b))!.etat).toBe("inscrite");
+  });
+});

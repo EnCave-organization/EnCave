@@ -10,7 +10,8 @@ import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
 import { adresseApp } from "./notifications";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
-import { creerReservation } from "./reservations";
+import { creerDans, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { verifierSaisie } from "@/domaine/reservations/regles";
 import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
 import { ajouterJours, dateLocale, jourDeSemaine, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
@@ -393,41 +394,40 @@ export function classerDemande(caveId: string, id: string, b?: Base): Promise<vo
 /**
  * E6.6 — Le visiteur a confirmé un des créneaux proposés : la réservation s'inscrit, places revérifiées (E3).
  */
-export async function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string }> {
-  const d = await lireDemande(cave.id, id, b);
-  if (!d || !d.offreId) throw new DemandeRefusee("Cette demande n'a pas d'offre à inscrire.");
-  if (d.etat !== "envoyee") throw new DemandeRefusee("Cette demande n'attend pas de confirmation.");
-  if (!d.creneauxProposes.some((c) => c.date === choix.date && c.heure === choix.heure)) throw new DemandeRefusee("Ce créneau n'a pas été proposé.");
-  const { id: reservationId } = await creerReservation(
-    cave,
-    {
-      offreId: d.offreId,
-      date: choix.date,
-      heure: choix.heure,
-      adultes: d.adultes ?? 1,
-      enfants: d.enfants ?? 0,
-      nom: d.expediteurNom || d.expediteurContact,
-      contact: d.expediteurContact,
-      langue: d.langue,
-      canal: d.canal,
-      remarques: ((d.analyse as Analyse | null)?.remarques ?? "").slice(0, 1000),
-      options: [],
-      forcer: false,
-      visiteurId: d.visiteurId ?? undefined,
-    },
-    maintenant,
-    b,
-  );
-  await avecCave(
+export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string }> {
+  // Une seule transaction, la demande verrouillée : deux touchers sur « Inscrire » ne font jamais deux réservations (audit n° 8).
+  return avecCave(
     cave.id,
     async (tx) => {
+      const d = await demandeDeLaCave(tx, id);
+      if (!d.offreId) throw new DemandeRefusee("Cette demande n'a pas d'offre à inscrire.");
+      if (d.etat !== "envoyee") throw new DemandeRefusee("Cette demande n'attend pas de confirmation.");
+      if (!(d.creneaux as CreneauPropose[]).some((c) => c.date === choix.date && c.heure === choix.heure)) throw new DemandeRefusee("Ce créneau n'a pas été proposé.");
+      const s: NouvelleReservation = {
+        offreId: d.offreId,
+        date: choix.date,
+        heure: choix.heure,
+        adultes: d.adultes ?? 1,
+        enfants: d.enfants ?? 0,
+        nom: d.expediteurNom || d.expediteurContact,
+        contact: d.expediteurContact,
+        langue: d.langue,
+        canal: d.canal,
+        remarques: ((d.analyse as Analyse | null)?.remarques ?? "").slice(0, 1000),
+        options: [],
+        forcer: false,
+        visiteurId: d.visiteurId ?? undefined,
+      };
+      const refus = verifierSaisie(s);
+      if (refus) throw new SaisieReservationRefusee(refus);
+      const { id: reservationId } = await creerDans(tx, cave, s, maintenant);
       const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
       await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
       await noterDemande(tx, cave.id, id, "inscrite", { reservationId });
+      return { reservationId };
     },
     b,
   );
-  return { reservationId };
 }
 
 /**
@@ -476,12 +476,13 @@ export async function expedierReponses(
       const [cave] = await tx.select().from(caves).where(eq(caves.id, caveId));
       // Un envoi coupé en route (« en cours » depuis trop longtemps) est repris, sans risque de doublon rapide.
       const coupe = new Date(Date.now() - REGLAGES_ASSISTANT.repriseApresMinutes * 60_000);
+      // Prendre et marquer en une seule requête : deux appels au même instant ne prennent jamais la même réponse (audit n° 7).
       const aEnvoyer = await tx
-        .select()
-        .from(demandes)
+        .update(demandes)
+        .set({ envoi: "en_cours", modifieeLe: new Date() })
         .where(or(eq(demandes.envoi, "a_envoyer"), and(eq(demandes.envoi, "en_cours"), lt(demandes.modifieeLe, coupe))))
-        .orderBy(asc(demandes.reponduLe));
-      if (aEnvoyer.length) await tx.update(demandes).set({ envoi: "en_cours", modifieeLe: new Date() }).where(inArray(demandes.id, aEnvoyer.map((d) => d.id)));
+        .returning();
+      aEnvoyer.sort((x, y) => (x.reponduLe?.getTime() ?? 0) - (y.reponduLe?.getTime() ?? 0));
       return { cave, aEnvoyer };
     },
     b,
