@@ -7,6 +7,7 @@ import { dateLocale } from "@/domaine/calendrier/heure";
 import { messageFermeture } from "@/domaine/calendrier/regles";
 import { caveOu404 } from "../../donnees";
 import { CarteFermetures, ErreurCalendrier } from "../../calendrier-ui";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Fermetures · EnCave" };
 
@@ -20,7 +21,7 @@ export default async function PageFermetures({ params, searchParams }: PageProps
   const { fait, erreur, rf } = await searchParams;
   const cave = await caveOu404(slug, "gerer_reservations");
   const { dispo } = await chargerCalendrier(cave.id);
-  const message = fait === "fermeture" ? messageFermeture(Number(rf) || 0) : typeof fait === "string" ? MESSAGES[fait] : undefined;
+  const message = fait === "fermeture" ? messageFermeture(Number(rf) || 0) : messageDe(MESSAGES, fait);
   return (
     <>
       <Lien className="backlink" href={`/cave/${slug}/agenda`}>

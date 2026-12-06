@@ -10,10 +10,7 @@ import { changerLogo, enregistrerCouleur, ReglageModuleRefuse } from "@/db/en-li
 import { stockageVercelBlob } from "@/connecteurs/vercel-blob/stockage";
 import { PhotoRefusee } from "@/domaine/offres/photos";
 
-async function cave(slug: string) {
-  const c = await exigerAccesAction(slug, "module");
-  return c;
-}
+const cave = (slug: string) => exigerAccesAction(slug, "module");
 
 const page = (slug: string) => `/cave/${slug}/reglages/site`;
 

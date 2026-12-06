@@ -1,18 +1,15 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { analyseurOpenRouter } from "@/connecteurs/openrouter/assistant";
 import { DemandeRefusee, expedierReponses, recevoirDemande } from "@/db/demandes";
 import { trouverCave } from "@/db/offres";
 import { CANAUX_DEMANDE } from "@/domaine/demandes/choix";
+import { memeTexte } from "../../secret";
 
 /**
  * E6.1 — La porte d'entrée des messages, prête pour la boîte e-mail et WhatsApp reliées (transfert d'e-mails,
  * webhook de Meta, via un service qui poste ici). Dormante tant que `ENCAVE_SECRET_ENTRANT` n'est pas réglé.
  */
 export const maxDuration = 60;
-
-/** Comparer le secret en temps constant (empreintes de même longueur). */
-const memeTexte = (a: string, b: string) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 
 const schema = z.object({
   cave: z.string().min(1).max(100),

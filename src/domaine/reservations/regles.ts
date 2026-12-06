@@ -8,6 +8,7 @@ import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { formaterChf } from "@/domaine/offres/format";
 import { CANAUX, type EtatDevis, type StatutReservation } from "./choix";
+import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
 
@@ -172,7 +173,8 @@ export function normaliserContact(v: string): { email: string | null; telephone:
   const t = v.trim();
   if (!t) return { email: null, telephone: null };
   if (t.includes("@")) return { email: t.toLowerCase(), telephone: null };
-  let chiffres = t.replace(/[^\d+]/g, "");
+  // « +41 (0)27 746 12 34 » : le (0) suisse ou allemand ne se compose pas depuis l'étranger (audit n° 13).
+  let chiffres = t.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
   if (chiffres.startsWith("00")) chiffres = `+${chiffres.slice(2)}`;
   else if (chiffres.startsWith("0")) chiffres = `${INDICATIF_PAR_DEFAUT}${chiffres.slice(1)}`;
   return { email: null, telephone: chiffres };
@@ -208,8 +210,6 @@ export function filtrer(f: Filtre, r: { statut: StatutReservation; debut: Date }
   if (f === "annulees") return annulee;
   return true;
 }
-
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Une ligne de l'historique d'une réservation (journal). */
 export function libelleHistorique(action: string, d: Record<string, unknown>): string {

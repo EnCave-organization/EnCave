@@ -16,13 +16,15 @@ import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, LOCALES } from "@/domaine/notifications/textes";
 import type { Langue } from "@/domaine/offres/choix";
 import { montantReservation } from "@/domaine/reservations/regles";
-import { adresse, COOKIE_SAISIE, Coquille, Erreur, Fleche, formaterChf, lireSaisie, prixOffre, Recap, Vignette, type Etat } from "./commun";
+import { adresse, COOKIE_SAISIE, Coquille, Erreur, Fleche, lireSaisie, prixOffre, Recap, Vignette, type Etat } from "./commun";
 import { reserver } from "./actions";
 import { Compteur } from "./compteur";
+import { majuscule } from "@/domaine/calendrier/format";
+import { formaterChf, libelleDuree } from "@/domaine/offres/format";
+import { messageDe } from "@/lib/message";
 
 export const metadata: Metadata = { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
 
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const entier = (v: string | undefined, defaut: number) => (v && /^\d{1,3}$/.test(v) ? Number(v) : defaut);
 
 /** Les paramètres de l'adresse, tels quels : tout est revérifié au moment de valider. */
@@ -43,7 +45,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const T = TEXTES_MODULE[langue];
   const maintenant = new Date();
   const m = await lireModule(cave, langue, maintenant, { offreId: etat.offre, mois: etat.mois });
-  const erreur = etat.erreur && etat.erreur in T.refus ? T.refus[etat.erreur as keyof TextesModule["refus"]] : undefined;
+  const erreur = messageDe<string>(T.refus, etat.erreur);
   const base = { cave, langue, T, etat, slug };
   const o = m.offre;
 
@@ -68,7 +70,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                     <b lang={x.enFrancais ? "fr" : undefined}>{x.titre}</b>
                     {x.enFrancais && <span className="mod-tag">{T.enFrancais}</span>}
                     {x.description && <span>{x.description}</span>}
-                    <span className="mo-f">{[x.dureeMinutes ? duree(x.dureeMinutes) : null, T.minMax(Math.max(1, x.personnesMin), x.personnesMax)].filter(Boolean).join(" · ")}</span>
+                    <span className="mo-f">{[x.dureeMinutes ? libelleDuree(x.dureeMinutes) : null, T.minMax(Math.max(1, x.personnesMin), x.personnesMax)].filter(Boolean).join(" · ")}</span>
                     <span className="mo-p num">{prixOffre(x, T)}</span>
                   </span>
                   <span className="mo-fleche" aria-hidden="true">
@@ -93,7 +95,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   if (!etat.date || !etat.heure || etat.etape === "date") {
     return (
       <Coquille {...base} etape={1}>
-        <Recap o={o} ligne={[o.dureeMinutes ? duree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
+        <Recap o={o} ligne={[o.dureeMinutes ? libelleDuree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
         <Erreur texte={erreur} />
         {o.surDemande ? <Souhait o={o} etat={etat} slug={slug} T={T} min={m.aujourdhui} max={m.dernierJour} /> : <Calendrier m={m} etat={etat} slug={slug} T={T} langue={langue} />}
         {!o.surDemande && (
@@ -268,13 +270,6 @@ function Cache({ etat, sans, options }: { etat: Etat; sans: (keyof Etat)[]; opti
       {options && Object.entries(etat.options ?? {}).map(([id, n]) => <input key={id} type="hidden" name={`o_${id}`} value={n} />)}
     </>
   );
-}
-
-function duree(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const mn = minutes % 60;
-  if (!h) return `${mn} min`;
-  return mn ? `${h} h ${String(mn).padStart(2, "0")}` : `${h} h`;
 }
 
 function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof lireModule>>; etat: Etat; slug: string; T: TextesModule; langue: Langue }) {

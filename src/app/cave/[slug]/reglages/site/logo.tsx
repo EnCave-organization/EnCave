@@ -6,24 +6,15 @@ import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { REGLES_PHOTOS } from "@/domaine/offres/photos";
 import { changerLogoCave } from "./actions";
+import { reduire } from "../../offres/reduire-photo";
 
 /** Le logo s'affiche à 40 px : 400 px suffisent largement, même sur un écran très fin. */
 const COTE_LOGO_PX = 400;
 
-async function reduire(fichier: File): Promise<Blob> {
-  try {
-    const image = await createImageBitmap(fichier);
-    const echelle = Math.min(1, COTE_LOGO_PX / Math.max(image.width, image.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(image.width * echelle);
-    canvas.height = Math.round(image.height * echelle);
-    canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-    // PNG garde la transparence d'un logo.
-    const reduite = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/png"));
-    return reduite && reduite.size <= REGLES_PHOTOS.poidsMaxOctets ? reduite : fichier;
-  } catch {
-    return fichier;
-  }
+/** Même réduction que les photos (décodée directement en petit : pas d'écran blanc sur iPhone, audit n° 11). PNG garde la transparence. */
+async function reduireLogo(fichier: File): Promise<Blob> {
+  const reduite = await reduire(fichier, { cote: COTE_LOGO_PX, type: "image/png" });
+  return reduite.size <= REGLES_PHOTOS.poidsMaxOctets ? reduite : fichier;
 }
 
 export function Logo({ slug, url }: { slug: string; url: string | null }) {
@@ -36,7 +27,7 @@ export function Logo({ slug, url }: { slug: string; url: string | null }) {
     setErreur(null);
     demarrer(async () => {
       const fd = new FormData();
-      fd.append("logo", await reduire(f), f.name);
+      fd.append("logo", await reduireLogo(f), f.name);
       const r = await changerLogoCave(slug, fd);
       if (r.erreur) setErreur(r.erreur);
       if (entree.current) entree.current.value = "";

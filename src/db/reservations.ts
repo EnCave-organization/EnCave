@@ -5,8 +5,7 @@
  */
 import { abandonnerEnAttente, rembourserALAnnulation } from "./argent";
 import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
-import { z } from "zod";
-import { avecCave, type Base, type Transaction } from "./client";
+import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave } from "./notifications";
@@ -43,10 +42,20 @@ import {
 /** Une saisie refusée par une règle des réservations : le message est pour la cave. */
 export class SaisieReservationRefusee extends Error {}
 
-const estUuid = (v: string) => z.uuid().safeParse(v).success;
 const HEURE_MS = 3_600_000;
 /** Au-delà, la recherche demande de préciser (la liste reste rapide sur téléphone). */
 export const LIMITE_LISTE = 200;
+
+/** Un jeton de lien personnel bien formé : rien d'autre n'est cherché en base. */
+export const estJeton = (j: string) => /^[0-9a-f]{64}$/.test(j);
+
+/** La réservation d'un lien personnel. `verrou` : pour l'écrire ensuite. */
+export async function parJeton(tx: Transaction, jeton: string, verrou = false) {
+  if (!estJeton(jeton)) return null;
+  const q = tx.select().from(reservations).where(eq(reservations.jeton, jeton));
+  const [r] = verrou ? await q.for("update") : await q;
+  return r ?? null;
+}
 
 export type NouvelleReservation = {
   offreId: string;
@@ -90,6 +99,8 @@ export async function offreVerrouillee(tx: Transaction, offreId: string) {
   if (!estUuid(offreId)) refuser(MESSAGES_RESERVATION.offre);
   const [o] = await tx.select().from(offres).where(eq(offres.id, offreId)).for("update");
   if (!o || o.statut !== "publiee" || o.archiveeLe) refuser(MESSAGES_RESERVATION.offre);
+  // Les places se comptent sur toute la cave (offres incompatibles, même salle) : une réservation à la fois par cave (audit n° 3).
+  await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, o.caveId)).for("update");
   return o;
 }
 
@@ -219,42 +230,41 @@ export async function doublonsPossibles(caveId: string, contact: string, date: s
 export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<{ id: string; numero: number }> {
   const refus = verifierSaisie(s);
   if (refus) return Promise.reject(new SaisieReservationRefusee(refus));
-  return avecCave(
-    cave.id,
-    async (tx) => {
-      const o = await offreVerrouillee(tx, s.offreId);
-      const forcee = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant);
-      const langue = s.langue as Langue;
-      const options = await optionsChoisies(tx, o.id, s.options);
-      const surDevis = o.modePrix === "sur_devis";
-      const visiteurId = await visiteurPour(tx, cave.id, s, langue);
-      const [r] = await tx
-        .insert(reservations)
-        .values({
-          caveId: cave.id,
-          offreId: o.id,
-          visiteurId,
-          date: s.date,
-          heure: s.heure,
-          adultes: s.adultes,
-          enfants: s.enfants,
-          langue,
-          canal: s.canal as Canal,
-          statut: surDevis ? "demandee" : "confirmee",
-          devis: surDevis ? "a_chiffrer" : null,
-          remarques: s.remarques.trim(),
-          options,
-          montantCentimes: montantReservation(o, s.adultes, s.enfants, options),
-          forcee,
-          tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
-        })
-        .returning();
-      await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee });
-      if (!surDevis) await prevenir(tx, cave.id, r, "confirmation");
-      return { id: r.id, numero: r.numero };
-    },
-    b,
-  );
+  return avecCave(cave.id, (tx) => creerDans(tx, cave, s, maintenant), b);
+}
+
+/** La réservation écrite dans la transaction de l'appelant (une demande inscrite, par exemple). La saisie est déjà vérifiée. */
+export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservation, maintenant: Date): Promise<{ id: string; numero: number }> {
+  const o = await offreVerrouillee(tx, s.offreId);
+  const forcee = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant);
+  const langue = s.langue as Langue;
+  const options = await optionsChoisies(tx, o.id, s.options);
+  const surDevis = o.modePrix === "sur_devis";
+  const visiteurId = await visiteurPour(tx, cave.id, s, langue);
+  const [r] = await tx
+    .insert(reservations)
+    .values({
+      caveId: cave.id,
+      offreId: o.id,
+      visiteurId,
+      date: s.date,
+      heure: s.heure,
+      adultes: s.adultes,
+      enfants: s.enfants,
+      langue,
+      canal: s.canal as Canal,
+      statut: surDevis ? "demandee" : "confirmee",
+      devis: surDevis ? "a_chiffrer" : null,
+      remarques: s.remarques.trim(),
+      options,
+      montantCentimes: montantReservation(o, s.adultes, s.enfants, options),
+      forcee,
+      tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
+    })
+    .returning();
+  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee });
+  if (!surDevis) await prevenir(tx, cave.id, r, "confirmation");
+  return { id: r.id, numero: r.numero };
 }
 
 export async function optionsChoisies(tx: Transaction, offreId: string, choix: NouvelleReservation["options"]): Promise<OptionReservee[]> {
@@ -469,7 +479,8 @@ const colonnesListe = {
   noteApres: reservations.noteApres,
   montantCentimes: reservations.montantCentimes,
   // Une sous-requête par ligne, dans la même requête (pas d'aller-retour de plus) ; la RLS s'y applique aussi.
-  payeCentimes: sql<number>`coalesce((select sum(case when p.sens = 'encaissement' then p.montant_centimes else -p.montant_centimes end) from paiements p where p.reservation_id = ${reservations.id} and p.etat = 'reussi'), 0)::int`,
+  // Comme `payeNet` : un remboursement en route compte déjà (audit n° 5).
+  payeCentimes: sql<number>`coalesce((select sum(case when p.sens = 'encaissement' then p.montant_centimes else -p.montant_centimes end) from paiements p where p.reservation_id = ${reservations.id} and (p.etat = 'reussi' or (p.sens = 'remboursement' and p.etat = 'en_attente'))), 0)::int`,
   visiteurId: reservations.visiteurId,
   nom: visiteurs.nom,
 };
@@ -484,7 +495,6 @@ function enLigne(r: Omit<LigneReservation, "titreOffre" | "debut">, t: Map<strin
   return { ...r, titreOffre: t.get(r.offreId) ?? "Sans titre", debut: instantDepuis(r.date, r.heure) ?? new Date(`${r.date}T00:00:00Z`) };
 }
 
-/** Le texte cherché, tel qu'on peut le comparer à un téléphone enregistré (« 079 111 22 33 » → « +41791112233 »). */
 /** La colonne en minuscules et sans accents, comparée au texte cherché passé par `sansAccents`. */
 const sansAccentsSql = (colonne: AnyColumn) => sql`translate(lower(${colonne}), ${LETTRES_ACCENTUEES.avec}, ${LETTRES_ACCENTUEES.sans})`;
 const contient = (colonne: AnyColumn, t: string) => sql`${sansAccentsSql(colonne)} like ${`%${sansAccents(t).replace(/[\\%_]/g, "\\$&")}%`}`;
@@ -520,16 +530,6 @@ async function lignesFiltrees(tx: Transaction, f: { filtre: Filtre; q?: string; 
   };
 }
 
-/** E3.9 — Liste et recherche : une transaction, deux requêtes. */
-export function listerReservations(
-  caveId: string,
-  f: { filtre: Filtre; q?: string; offreId?: string; date?: string },
-  maintenant: Date,
-  b?: Base,
-): Promise<LigneReservation[]> {
-  return avecCave(caveId, async (tx) => (await lignesFiltrees(tx, f, maintenant)).lignes, b);
-}
-
 /** L'écran « Réservations » : la liste, les compteurs et les offres du filtre, en une transaction. */
 export function chargerListe(
   caveId: string,
@@ -554,18 +554,6 @@ export function chargerListe(
         aVenir: avecDebut.filter((r) => filtrer("avenir", r, maintenant)).length,
         offres: ids.map((o) => ({ id: o.id, titre: t.get(o.id) ?? "Sans titre" })),
       };
-    },
-    b,
-  );
-}
-
-/** Combien de demandes attendent la cave (badge du menu, en-tête de liste). */
-export function compterATraiter(caveId: string, b?: Base): Promise<number> {
-  return avecCave(
-    caveId,
-    async (tx) => {
-      const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(reservations).where(eq(reservations.statut, "demandee"));
-      return n;
     },
     b,
   );

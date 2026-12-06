@@ -169,8 +169,12 @@ describe("E8.1, E8.2, E8.5 — payer en ligne", () => {
     const cave = await nouvelleCave("pay-soir");
     const o = await offre(cave, { modePaiement: "complet" });
     const r = await reserver(cave, o);
-    expect(await libererPaiementsExpires(cave, new Date(Date.now() + 16 * 60_000), b)).toBe(1);
+    // Audit n° 2 : la page Stripe reste ouverte 31 minutes ; avant qu'elle ferme, le visiteur peut encore payer.
+    expect(await libererPaiementsExpires(cave, new Date(Date.now() + 16 * 60_000), b)).toBe(0);
+    expect(await statut(cave, r.id)).toBe("a_payer");
+    expect(await libererPaiementsExpires(cave, new Date(Date.now() + 47 * 60_000), b)).toBe(1);
     expect(await statut(cave, r.id)).toBe("annulee_visiteur");
+    expect(await libererPaiementsExpires(cave, new Date(Date.now() + 48 * 60_000), b)).toBe(0);
   });
 });
 

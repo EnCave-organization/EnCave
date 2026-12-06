@@ -19,8 +19,10 @@ import {
   empreinteCode,
   genererCode,
   genererJeton,
+  MESSAGES_EQUIPE,
   normaliserEmail,
   resteUnProprietaire,
+  type CleEquipe,
   type Role,
 } from "@/domaine/connexion/regles";
 
@@ -159,7 +161,11 @@ export async function fermerSession(jeton: string, b: Base = base()) {
 
 export type Membre = { id: string; email: string; nom: string; role: Role; ajouteLe: Date };
 
-export class EquipeRefusee extends Error {}
+export class EquipeRefusee extends Error {
+  constructor(readonly cle: CleEquipe) {
+    super(MESSAGES_EQUIPE[cle]);
+  }
+}
 
 export async function listerMembres(caveId: string, b?: Base): Promise<Membre[]> {
   return avecCave(
@@ -183,7 +189,7 @@ export async function ajouterMembre(caveId: string, m: { email: string; nom: str
     caveId,
     async (tx) => {
       const [deja] = await tx.select({ id: membres.id }).from(membres).where(eq(membres.email, email));
-      if (deja) throw new EquipeRefusee("Cette adresse fait déjà partie de l'équipe.");
+      if (deja) throw new EquipeRefusee("doublon");
       const [{ id }] = await tx.insert(membres).values({ caveId, email, nom: m.nom.trim(), role: m.role }).returning({ id: membres.id });
       await noter(tx, caveId, id, "ajoute", { email, role: m.role });
       return id;
@@ -201,9 +207,9 @@ export async function changerRole(caveId: string, membreId: string, role: Role, 
   await avecCave(
     caveId,
     async (tx) => {
-      if (!resteUnProprietaire(await rolesApres(tx, membreId, role))) throw new EquipeRefusee("Il faut garder au moins un propriétaire.");
+      if (!resteUnProprietaire(await rolesApres(tx, membreId, role))) throw new EquipeRefusee("proprietaire");
       const faits = await tx.update(membres).set({ role }).where(eq(membres.id, membreId)).returning({ id: membres.id });
-      if (!faits.length) throw new EquipeRefusee("Cette personne ne fait plus partie de l'équipe.");
+      if (!faits.length) throw new EquipeRefusee("absent");
       await noter(tx, caveId, membreId, "role_change", { role });
     },
     b,
@@ -215,9 +221,9 @@ export async function retirerMembre(caveId: string, membreId: string, b?: Base) 
   await avecCave(
     caveId,
     async (tx) => {
-      if (!resteUnProprietaire(await rolesApres(tx, membreId, null))) throw new EquipeRefusee("Il faut garder au moins un propriétaire.");
+      if (!resteUnProprietaire(await rolesApres(tx, membreId, null))) throw new EquipeRefusee("proprietaire");
       const faits = await tx.delete(membres).where(eq(membres.id, membreId)).returning({ id: membres.id, email: membres.email });
-      if (!faits.length) throw new EquipeRefusee("Cette personne ne fait plus partie de l'équipe.");
+      if (!faits.length) throw new EquipeRefusee("absent");
       await noter(tx, caveId, membreId, "retire", { email: faits[0].email });
       await tx.insert(retraitsEquipe).values({ caveId, email: faits[0].email });
     },

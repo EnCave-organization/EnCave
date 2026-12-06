@@ -104,6 +104,8 @@ describe("saisie (E3.1)", () => {
     expect(normaliserContact(" Anna@Exemple.ch ")).toEqual({ email: "anna@exemple.ch", telephone: null });
     expect(normaliserContact("079 123 45 67")).toEqual({ email: null, telephone: "+41791234567" });
     expect(normaliserContact("+41 79 123 45 67")).toEqual({ email: null, telephone: "+41791234567" });
+    // Audit n° 13 : la même cave écrite de trois façons reste un seul visiteur.
+    for (const v of ["+41 (0)27 746 12 34", "027 746 12 34", "0041 27 746 12 34"]) expect(normaliserContact(v).telephone).toBe("+41277461234");
     expect(normaliserContact("")).toEqual({ email: null, telephone: null });
   });
 });

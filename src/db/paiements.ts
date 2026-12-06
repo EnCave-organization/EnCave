@@ -6,7 +6,7 @@ import { and, asc, desc, eq, lt, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import type { Cave } from "./offres";
 import { abandonnerEnAttente, payeDe, rembourserDans } from "./argent";
-import { creneauVise, noter, prevenir, SaisieReservationRefusee } from "./reservations";
+import { creneauVise, estJeton, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
 import { alerterCave } from "./notifications";
 import { caves, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
@@ -21,14 +21,7 @@ import type { FournisseurPaiement } from "@/domaine/paiement/choix";
 export type PorteStripe = Pick<typeof stripeReel, "creerSession" | "lireSession" | "rembourser">;
 const STRIPE: PorteStripe = stripeReel;
 
-const estJeton = (j: string) => /^[0-9a-f]{64}$/.test(j);
 const MOTIF_EXPIRE = "Paiement non reçu à temps";
-
-async function parJeton(tx: Transaction, jeton: string) {
-  if (!estJeton(jeton)) return null;
-  const [r] = await tx.select().from(reservations).where(eq(reservations.jeton, jeton)).for("update");
-  return r ?? null;
-}
 
 export type PaiementVisiteur = {
   etat: "a_payer" | "payee" | "expiree";
@@ -93,7 +86,7 @@ export function confirmerPaiement(cave: Cave, jeton: string, moyen: MoyenPaiemen
   return avecCave(
     cave.id,
     async (tx) => {
-      const r = await parJeton(tx, jeton);
+      const r = await parJeton(tx, jeton, true);
       if (!r) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.introuvable);
       if (r.statut !== "a_payer") {
         if ((await payeDe(tx, r.id)).centimes > 0) return "payee";
@@ -120,6 +113,8 @@ type Reservation = typeof reservations.$inferSelect;
 /** Dans le délai, la place est tenue. Après, on encaisse seulement si le créneau en a encore. */
 async function placeEncore(tx: Transaction, cave: Cave, r: Reservation, maintenant: Date): Promise<boolean> {
   if (!r.tenueJusquAu || r.tenueJusquAu >= maintenant) return true;
+  // Deux paiements tardifs au même instant : un seul à la fois compte les places de la cave (audit n° 3).
+  await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, cave.id)).for("update");
   const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
   const c = await creneauVise(tx, cave, o, r.date, r.heure, maintenant, r.id);
   return !!c && !verifierPlace(c, r.adultes + r.enfants, false);
@@ -219,7 +214,12 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
       const [p] = await tx.select().from(paiements).where(and(eq(paiements.id, session.paiementId!), eq(paiements.sens, "encaissement"), eq(paiements.fournisseur, "stripe"))).for("update");
       if (!p) return "inconnu";
       const [r] = await tx.select().from(reservations).where(eq(reservations.id, p.reservationId)).for("update");
-      if (p.etat === "reussi" && p.reference === pi) return "payee";
+      // Stripe prévient deux fois (avis signé et retour du visiteur) : un paiement déjà noté ne s'écrit jamais deux fois (audit n° 1).
+      const [deja] = await tx
+        .select({ id: paiements.id })
+        .from(paiements)
+        .where(and(eq(paiements.reservationId, r.id), eq(paiements.sens, "encaissement"), eq(paiements.etat, "reussi"), eq(paiements.reference, pi)));
+      if (deja) return r.statut === "confirmee" ? "payee" : "rembourse";
       const attendu = p.etat === "en_attente" && r.statut === "a_payer";
       if (attendu && (await placeEncore(tx, cave, r, maintenant))) {
         await encaisser(tx, cave.id, r, p.id, { moyen: session.moyen, reference: pi }, maintenant);
@@ -249,6 +249,7 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
         moyen: session.moyen,
         fournisseur: "stripe",
         reference: "",
+        cible: pi,
         motif: attendu ? MOTIF_EXPIRE : "Paiement reçu sans réservation à confirmer",
       });
       await noter(tx, cave.id, "reservation", r.id, "remboursee", { montantCentimes: enc.montantCentimes, motif: "paiement sans place" }, "visiteur");
@@ -277,6 +278,11 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
         .orderBy(asc(paiements.creeLe));
       const lignes = [];
       for (const rb of enAttente) {
+        // Le paiement visé est fixé à la création (audit n° 6) ; une ligne plus ancienne retrouve le dernier encaissement.
+        if (rb.cible.startsWith("pi_")) {
+          lignes.push({ id: rb.id, montant: rb.montantCentimes, pi: rb.cible });
+          continue;
+        }
         const [enc] = await tx
           .select({ reference: paiements.reference })
           .from(paiements)
@@ -324,23 +330,36 @@ export async function executerRemboursementsPourToutes(maintenant: Date, b?: Bas
   return n;
 }
 
-async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date) {
+/** Seulement une réservation encore « à payer » : un paiement confirmé entre-temps n'est jamais annulé (audit n° 2). */
+async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date): Promise<boolean> {
+  const [fait] = await tx
+    .update(reservations)
+    .set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_EXPIRE, tenueJusquAu: null, modifieeLe: maintenant })
+    .where(and(eq(reservations.id, reservationId), eq(reservations.statut, "a_payer")))
+    .returning({ id: reservations.id });
+  if (!fait) return false;
   await abandonnerEnAttente(tx, reservationId);
-  await tx.update(reservations).set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_EXPIRE, tenueJusquAu: null, modifieeLe: maintenant }).where(eq(reservations.id, reservationId));
   await noter(tx, caveId, "reservation", reservationId, "annulee", { motif: MOTIF_EXPIRE }, "visiteur");
+  return true;
 }
 
-/** La tâche du soir : les paiements jamais faits rendent leurs places pour de bon (elles ne comptaient déjà plus). */
+/**
+ * La tâche du soir : les paiements jamais faits rendent leurs places pour de bon (elles ne comptaient déjà plus).
+ * Seulement une fois la page Stripe fermée (`SESSION_MINUTES` après la fin du délai) : avant, le visiteur peut encore payer,
+ * et `placeEncore` le confirme s'il reste de la place (audit n° 2).
+ */
 export function libererPaiementsExpires(cave: Cave, maintenant: Date, b?: Base): Promise<number> {
   return avecCave(
     cave.id,
     async (tx) => {
+      const pageFermee = new Date(maintenant.getTime() - SESSION_MINUTES * 60_000);
       const expirees = await tx
         .select({ id: reservations.id })
         .from(reservations)
-        .where(and(eq(reservations.statut, "a_payer"), lt(reservations.tenueJusquAu, maintenant)));
-      for (const r of expirees) await liberer(tx, cave.id, r.id, maintenant);
-      return expirees.length;
+        .where(and(eq(reservations.statut, "a_payer"), lt(reservations.tenueJusquAu, pageFermee)));
+      let n = 0;
+      for (const r of expirees) if (await liberer(tx, cave.id, r.id, maintenant)) n++;
+      return n;
     },
     b,
   );
@@ -370,13 +389,6 @@ export function rembourserManuellement(cave: Cave, id: string, montantCentimes: 
     },
     b,
   );
-}
-
-export type MouvementEnBase = typeof paiements.$inferSelect;
-
-/** Les mouvements d'une réservation, pour sa fiche. */
-export function paiementsDe(caveId: string, reservationId: string, b?: Base): Promise<MouvementEnBase[]> {
-  return avecCave(caveId, (tx) => tx.select().from(paiements).where(eq(paiements.reservationId, reservationId)).orderBy(asc(paiements.creeLe)), b);
 }
 
 /** E8.5 — Le relevé d'un mois (« 2026-12 », à l'heure de la cave) : les mouvements réussis, dans l'ordre. */

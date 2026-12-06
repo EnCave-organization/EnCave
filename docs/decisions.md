@@ -677,3 +677,10 @@ maj: 2026-12-05
 **Alternatives écartées :** garder le champ natif (ne grise pas les jours fermés) ; pagination par 7 jours (refusée par Sam) ; double bord et icônes sur chaque élément du parcours visiteur (trop chargé).
 **Décidé par :** Sam (retours), agent (solutions)
 **Statut :** active, précise D-106
+
+## D-109 · 05.12.2026 · Audit du code et refactor sans changement visible
+**Décision :** audit complet du code avec la méthode `ponytail-audit` (rapport : `docs/audits/2026-12-05-audit-code.md`), puis un refactor qui ne change rien de visible : code mort retiré, doublons fusionnés, compteur des Demandes lu une fois par page. **Mise à jour du 6.12.2026 (Sam) :** les 16 corrections (argent, envois en double, pages qui plantent sur une adresse piégée) se font sur la même branche, chacune avec un test unitaire qui empêche le bug de revenir, puis une campagne de test sur la branche avant de basculer sur main. Choix techniques : verrou sur la cave pour compter les places, verrou propre à la tâche du soir (pas celui de la cave, pour ne jamais croiser un paiement), colonne `paiements.cible` pour qu'un remboursement vise le bon paiement Stripe.
+**Pourquoi :** Sam a demandé un refactor « dans une branche dédiée pour ne rien casser ». Mélanger corrections et simplification rendrait la relecture et un éventuel retour en arrière plus difficiles.
+**Alternatives écartées :** tout corriger dans la même PR ; découper dès maintenant `fiche.tsx` et `agenda/page.tsx` (gros risque pour un gain de lecture seulement, à faire quand on y retouche).
+**Décidé par :** Sam (audit et refactor), agent (périmètre et découpage)
+**Statut :** active

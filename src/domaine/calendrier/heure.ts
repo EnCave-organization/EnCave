@@ -108,10 +108,6 @@ export function ajouterMois(date: DateLocale, n: number): DateLocale {
   return d.toISOString().slice(0, 10);
 }
 
-export function differenceJours(du: DateLocale, au: DateLocale): number {
-  return Math.round((enUtc(au, "00:00") - enUtc(du, "00:00")) / JOUR);
-}
-
 /** « 2026-12-15 » valide (et existante). */
 export function estDateLocale(v: string): v is DateLocale {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;

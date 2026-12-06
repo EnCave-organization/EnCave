@@ -14,6 +14,7 @@ import { titreOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../../donnees";
 import { CarteFermetures, ErreurCalendrier, Jauge } from "../../../calendrier-ui";
 import { ajouterDate, ajouterHeure, basculer, choisirMode, enregistrerIncompatibles, retirerDate } from "../../../calendrier-actions";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Disponibilités · EnCave" };
 
@@ -45,7 +46,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
   const aVenir = creneauxAVenir(offre, offres, dispo, ctx, aujourdhui, cave.horizonJours);
   const etat = etatOffreCalendrier(offre, aVenir.length);
   const devenueReservable = typeof avant === "string" && avant !== "reservable" && etat === "reservable" && offre.statut === "publiee";
-  const message = devenueReservable ? `« ${titreOffre(offre)} » est maintenant réservable.` : fait === "fermeture" ? messageFermeture(Number(rf) || 0) : typeof fait === "string" ? MESSAGES[fait] : undefined;
+  const message = devenueReservable ? `« ${titreOffre(offre)} » est maintenant réservable.` : fait === "fermeture" ? messageFermeture(Number(rf) || 0) : messageDe(MESSAGES, fait);
 
   const retour = `/cave/${slug}/offres/${id}/disponibilites`;
   const horaires = dispo.horaires.filter((h) => h.offreId === id);

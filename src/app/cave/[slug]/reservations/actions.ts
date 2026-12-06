@@ -43,12 +43,6 @@ async function cave(slug: string, partie: Partie = "gerer_reservations") {
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "").trim();
 const entier = (fd: FormData, cle: string) => Number(texte(fd, cle) || "0");
 
-/** Revenir seulement vers un écran de la même cave. */
-function retourSur(slug: string, fd: FormData, defaut: string): string {
-  const r = texte(fd, "retour");
-  return r.startsWith(`/cave/${slug}/`) && !r.includes("//") && !r.includes("..") && !r.includes("\\") ? r : defaut;
-}
-
 function avec(chemin: string, params: Record<string, string>): string {
   const [base, requete = ""] = chemin.split("?");
   const q = new URLSearchParams(requete);
@@ -207,7 +201,7 @@ export async function accepter(slug: string, id: string, fd: FormData) {
 /** Glisser une réservation dans l'agenda (D-062), après confirmation. */
 export async function deplacer(slug: string, id: string, fd: FormData) {
   const c = await cave(slug);
-  const retour = retourSur(slug, fd, `/cave/${slug}/agenda`);
+  const retour = retourValide(slug, texte(fd, "retour")) ?? `/cave/${slug}/agenda`;
   await faire(slug, retour, () => deplacerReservation(c, id, texte(fd, "date"), texte(fd, "heure"), new Date()), "reservation-deplacee");
 }
 

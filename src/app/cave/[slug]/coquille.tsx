@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { Lien } from "@/composants/attente";
 import { Menu, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -8,9 +8,12 @@ import { BAS, ONGLETS_TELEPHONE, SECTIONS, type Section } from "./sections";
 import { caveOu404, initiales } from "./donnees";
 import { NavLien } from "./nav-lien";
 
+// Le compteur paraît deux fois au téléphone (menu et barre d'onglets) : une seule lecture par affichage.
+const compter = cache(compterDemandes);
+
 /** Le nombre de demandes qui attendent la cave. Rendu à part : il ne retarde pas la page. */
 async function Compteur({ caveId }: { caveId: string }) {
-  const n = await compterDemandes(caveId);
+  const n = await compter(caveId);
   return n ? (
     <span className="ec-count" aria-label={`${n} à traiter`}>
       {n}

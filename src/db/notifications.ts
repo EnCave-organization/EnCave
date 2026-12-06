@@ -74,6 +74,9 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
   return avecCave(
     cave.id,
     async (tx) => {
+      // La tâche lancée deux fois au même instant (Vercel peut la rejouer) : la seconde attend et ne trouve plus rien à faire (audit n° 9).
+      // Un verrou propre à la tâche du soir, pas celui de la cave : il ne croise jamais une réservation ou un paiement en cours.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`soir:${cave.id}`}))`);
       const candidates = await tx
         .select({ id: reservations.id, statut: reservations.statut, date: reservations.date, heure: reservations.heure, creeeLe: reservations.creeeLe, langue: reservations.langue, email: visiteurs.email })
         .from(reservations)

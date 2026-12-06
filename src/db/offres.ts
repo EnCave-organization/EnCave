@@ -3,8 +3,7 @@
  * une cave ne voit et ne modifie jamais les offres d'une autre.
  */
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
-import { z } from "zod";
-import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
 import { caves, journal, offreDates, offreHoraires, offreOptions, offrePhotos, offreTextes, offres, offresIncompatibles } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import type { CreneauxSaisis } from "@/domaine/calendrier/saisie-creneaux";
@@ -40,8 +39,6 @@ export type OffreEnBase = Offre & {
   /** E1.8 — La transcription, si l'offre a été dictée. */
   dictee: string | null;
 };
-
-const estUuid = (v: string) => z.uuid().safeParse(v).success;
 
 /** Retrouve une cave par son adresse (`/cave/<slug>`). Ses informations sont publiques. */
 export async function trouverCave(slug: string, b?: Base): Promise<Cave | null> {

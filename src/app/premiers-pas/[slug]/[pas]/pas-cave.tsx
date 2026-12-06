@@ -8,12 +8,13 @@ import { ADRESSE_MAX, MESSAGES_PAS, TITRES_PAS } from "@/domaine/inscription/cho
 import { Logo } from "@/app/cave/[slug]/reglages/site/logo";
 import { enregistrerPasCave } from "../actions";
 import { Barre } from "./barre";
+import { messageDe } from "@/lib/message";
 
 const ERREURS: Record<string, string> = { langues: MESSAGES_PAS.langues, jours: MESSAGES_PAS.jours, adresse: MESSAGES_PAS.adresse };
 
 /** Pas 1 : le logo, les langues parlées à l'accueil, les jours d'ouverture, l'adresse du caveau. */
 export function PasCave({ cave, erreur }: { cave: Cave; erreur?: string }) {
-  const message = erreur ? ERREURS[erreur] : undefined;
+  const message = messageDe(ERREURS, erreur);
   return (
     <>
       <Barre pas="cave" />

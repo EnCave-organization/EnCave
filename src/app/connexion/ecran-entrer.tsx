@@ -9,6 +9,7 @@ import { CODE_CHIFFRES, CODE_VALIDITE_MINUTES, COOKIE_CONNEXION, SESSION_JOURS, 
 import { demanderCodeAction, verifierCodeAction } from "./actions";
 import { lireAttente } from "./attente";
 import { cheminDe, ERREURS, type Depuis } from "./textes";
+import { messageDe } from "@/lib/message";
 
 type Parametres = Record<string, string | string[] | undefined>;
 
@@ -27,7 +28,7 @@ export async function EcranEntrer({ depuis, q }: { depuis: Depuis; q: Parametres
   // Adresse déjà confirmée mais sans cave : on reprend à « Ouvrir ma cave » (sauf si elle veut changer d'adresse).
   if (!session && !q.etape && !q.changer && !q.email && (await emailConnecte())) redirect("/inscription/cave");
   const attente = q.etape === "code" ? lireAttente((await cookies()).get(COOKIE_CONNEXION)?.value) : null;
-  const erreur = typeof q.erreur === "string" ? ERREURS[q.erreur] : undefined;
+  const erreur = messageDe(ERREURS, q.erreur);
   const restants = typeof q.restants === "string" ? Number(q.restants) : null;
   const faux = q.erreur === "faux" ? `Ce n'est pas le bon code.${restants ? ` Encore ${restants} essai${restants > 1 ? "s" : ""}.` : ""}` : undefined;
 

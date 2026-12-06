@@ -8,6 +8,7 @@ import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
 import { LIBELLES_MESSAGE, TYPES_MESSAGE, type TypeMessage } from "@/domaine/reservations/choix";
 import { caveOu404 } from "../../../../donnees";
 import { enregistrerModeleAction, retablirModeleAction } from "../../../actions";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Modèle de message · EnCave" };
 
@@ -24,7 +25,7 @@ export default async function PageModele({ params, searchParams }: PageProps<"/c
   const { modeles } = await lireModeles(cave.id);
   const m = modeles.find((x) => x.type === t && x.langue === l)!;
   const apercu = await apercuModele(cave, t, l, m, new Date());
-  const toast = typeof q.fait === "string" ? TOASTS[q.fait] : undefined;
+  const toast = messageDe(TOASTS, q.fait);
 
   return (
     <>

@@ -9,6 +9,7 @@ import { formaterChf } from "@/domaine/offres/format";
 import type { EtatDevis, StatutReservation, TypeMessage } from "@/domaine/reservations/choix";
 import { LIBELLES_ALERTE, LIBELLES_ETAT_ENVOI, MODE_ENVOI_PAR_DEFAUT, MODES_ENVOI, RAPPEL_DELAI_MIN_HEURES, type EtatEnvoi, type ModeEnvoi, type TypeAlerte } from "./choix";
 import { LIBELLES, LOCALES, MODELES_DEPART, MOTIFS_TRADUITS, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
+import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
 
@@ -153,7 +154,6 @@ export function jourEnLangue(date: string, langue: Langue, { annee = true } = {}
   );
 }
 
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const deuxPoints = (langue: Langue) => (langue === "fr" ? " : " : ": ");
 
 function remplir(gabarit: string, v: { offre: string; date: string; cave: string }): string {

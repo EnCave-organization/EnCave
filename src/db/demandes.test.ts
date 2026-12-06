@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, demandes, journal } from "./schema";
+import { caves, demandes, journal, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { creerReservation } from "./reservations";
@@ -314,5 +314,37 @@ describe("la base", () => {
   it("les demandes d'une cave sont invisibles sous le rôle de l'application pour une autre", async () => {
     const vues = await avecCave(caveB.id, (tx) => tx.select({ id: demandes.id }).from(demandes), b);
     expect(vues).toEqual([]);
+  });
+});
+
+describe("Audit du 5.12.2026 — rien ne part ni ne s'inscrit deux fois", () => {
+  it("n° 7 : deux envois lancés au même instant (deux e-mails reçus ensemble) : la réponse part une seule fois", async () => {
+    const r = await recevoir(caveA, {}, { expediteurContact: "double@example.com" });
+    await validerReponse(caveA, (r as { id: string }).id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    const vers: string[] = [];
+    const envoi = () =>
+      expedierReponses(caveA.id, {
+        config: { mode: "reel", cle: "cle", expediteur: "cave@example.com", adressesTest: [] },
+        envoyer: async (e) => {
+          vers.push(e.a.email);
+          return { id: null };
+        },
+        b,
+      });
+    await Promise.all([envoi(), envoi(), envoi()]);
+    expect(vers.filter((v) => v === "double@example.com")).toHaveLength(1);
+  });
+
+  it("n° 8 : deux touchers sur « Inscrire » : une seule réservation", async () => {
+    const r = await recevoir(caveA);
+    const id = (r as { id: string }).id;
+    await validerReponse(caveA, id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    const essais = await Promise.all([1, 2].map(() => inscrireDepuisDemande(caveA, id, { date: SAMEDI, heure: "15:00" }, MAINTENANT, b)));
+    // Le second toucher montre la même réservation, sans en créer une autre ni afficher d'erreur.
+    expect(essais[0].reservationId).toBe(essais[1].reservationId);
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d).toMatchObject({ etat: "inscrite", reservationId: essais[0].reservationId });
+    const lignes = await avecCave(caveA.id, (tx) => tx.select().from(reservations).where(eq(reservations.visiteurId, d.visiteurId!)), b);
+    expect(lignes.filter((l) => l.date === SAMEDI && l.heure === "15:00")).toHaveLength(1);
   });
 });

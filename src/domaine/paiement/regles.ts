@@ -60,6 +60,20 @@ export function payeNet(ms: Mouvement[]): number {
 }
 
 /**
+ * Le paiement Stripe à rembourser : celui qui a le plus à rendre. Un paiement en double, déjà rendu,
+ * n'est jamais visé une seconde fois (audit n° 6). Vide s'il n'y a rien chez Stripe.
+ */
+export function cibleStripe(ms: (Mouvement & { fournisseur: string; reference: string; cible: string })[]): string {
+  let meilleur = { pi: "", reste: 0 };
+  for (const e of ms) {
+    if (e.sens !== "encaissement" || e.etat !== "reussi" || e.fournisseur !== "stripe") continue;
+    const rendu = ms.filter((r) => r.sens === "remboursement" && r.cible === e.reference && compte(r)).reduce((n, r) => n + r.montantCentimes, 0);
+    if (e.montantCentimes - rendu > meilleur.reste) meilleur = { pi: e.reference, reste: e.montantCentimes - rendu };
+  }
+  return meilleur.pi;
+}
+
+/**
  * E8.3 — Le remboursement prévu à l'annulation. Par la cave : toujours intégral (règle E8).
  * Par le visiteur : intégral dans le délai d'annulation gratuite de l'offre, rien après.
  */
@@ -82,13 +96,14 @@ export function etatEncaissement(p: { mode: ModePaiement; montantCentimes: numbe
   if (p.aPayer) return { libelle: "Paiement en cours", ton: "attention" };
   if (total === null) return { libelle: "Prix à fixer", ton: "attention" };
   if (total === 0) return { libelle: "Gratuit", ton: "neutral" };
+  // Un groupe qui a diminué après paiement : la cave voit ce qu'elle doit rendre (campagne secrétaire E6 à E8),
+  // même après un premier remboursement partiel (audit n° 4).
+  if (paye > total) return { libelle: `Trop-perçu : ${formaterChf(paye - total)} à rembourser`, ton: "attention" };
   // Un geste commercial ne crée pas de dette : ce qui reste dû se compte sur l'encaissé, pas sur le net.
   if (rembourse > 0) {
     const reste = Math.max(0, total - paye - rembourse);
     return { libelle: `Payé en ligne, ${formaterChf(rembourse)} remboursés${reste > 0 ? `, solde de ${formaterChf(reste)} sur place` : ""}`, ton: reste > 0 ? "info" : "ok" };
   }
-  // Un groupe qui a diminué après paiement : la cave voit ce qu'elle doit rendre (campagne secrétaire E6 à E8).
-  if (paye > total) return { libelle: `Trop-perçu : ${formaterChf(paye - total)} à rembourser`, ton: "attention" };
   const du = Math.max(0, total - paye);
   if (paye > 0 && du === 0) return { libelle: "Payé en ligne", ton: "ok" };
   if (paye > 0) return { libelle: `Acompte payé, solde de ${formaterChf(du)} sur place`, ton: "info" };

@@ -14,7 +14,7 @@ const jourCourt = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", w
 const mois = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", month: "long", year: "numeric" });
 const moisCourt = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", month: "long" });
 
-const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** « Mardi 8 décembre » ; dans une phrase : « mardi 8 décembre ». */
 export function libelleJour(date: DateLocale, { debutDePhrase = true } = {}): string {

@@ -121,10 +121,6 @@ export function etatOffre(offre: Pick<Offre, "statut" | "archiveeLe">, creneauxA
   return creneauxAVenir > 0 ? "reservable" : "sans_creneau";
 }
 
-export function estReservable(offre: Pick<Offre, "statut" | "archiveeLe">, creneauxAVenir: number): boolean {
-  return etatOffre(offre, creneauxAVenir) === "reservable";
-}
-
 /** Les trois groupes de la liste des offres : ce qui attend la cave d'abord (design system, principe 2). */
 export type GroupeCatalogue = "a_regler" | "reservables" | "archivees";
 
@@ -160,13 +156,9 @@ export function verifierPublication(offre: Offre): VerdictPublication {
   if (!offre.languesPubliees.includes(LANGUE_DE_SAISIE)) {
     raisons.push("Le français est toujours publié.");
   }
-  const languesARelire = offre.languesPubliees.filter((langue) => {
-    if (langue === LANGUE_DE_SAISIE) return false;
-    const texte = texteDans(offre, langue);
-    return !texte || texte.etat !== "relu" || !texte.titre.trim();
-  });
-  if (languesARelire.length) raisons.push("Une langue reste à relire.");
-  return raisons.length ? { ok: false, raisons, languesARelire } : { ok: true };
+  const aRelire = languesARelire(offre);
+  if (aRelire.length) raisons.push("Une langue reste à relire.");
+  return raisons.length ? { ok: false, raisons, languesARelire: aRelire } : { ok: true };
 }
 
 /**
@@ -193,12 +185,6 @@ export function retirerLangues(offre: Offre, langues: Langue[]): Offre {
     ...offre,
     languesPubliees: offre.languesPubliees.filter((l) => l === LANGUE_DE_SAISIE || !langues.includes(l)),
   };
-}
-
-/** Ce que le visiteur peut lire : seulement les textes relus, dans les langues publiées. */
-export function textesPublics(offre: Offre): TexteOffre[] {
-  if (offre.statut !== "publiee" || offre.archiveeLe) return [];
-  return offre.textes.filter((t) => t.etat === "relu" && offre.languesPubliees.includes(t.langue));
 }
 
 /**
@@ -233,19 +219,6 @@ export function copieDeOffre(offre: Offre): Offre {
     ),
     options: offre.options.map((o) => ({ nom: o.nom, prixCentimes: o.prixCentimes })),
   };
-}
-
-/**
- * E1.10 — Le visiteur annule gratuitement tant qu'il reste au moins
- * `annulationGratuiteHeures` avant le début.
- */
-export function annulationGratuite(
-  offre: Pick<Offre, "annulationGratuiteHeures">,
-  debut: Date,
-  maintenant: Date,
-): boolean {
-  const limite = debut.getTime() - offre.annulationGratuiteHeures * 3_600_000;
-  return maintenant.getTime() <= limite;
 }
 
 export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte; lieu?: string };

@@ -7,19 +7,25 @@ const echapper = (v: string) => v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").re
 
 const horodatage = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-/** RFC 5545, 3.1 : une ligne de plus de 75 octets continue sur la suivante, précédée d'une espace. */
-function replier(ligne: string): string {
+/**
+ * RFC 5545, 3.1 : une ligne de plus de 75 octets continue sur la suivante, précédée d'une espace.
+ * Coupée entre deux caractères, jamais au milieu d'un émoji (« Famille Dupont 🍷 », audit n° 15).
+ */
+export function replier(ligne: string): string {
   const morceaux: string[] = [];
-  let reste = ligne;
+  let courant = "";
+  let octets = 0;
   let limite = 75;
-  while (new TextEncoder().encode(reste).length > limite) {
-    let n = limite;
-    while (new TextEncoder().encode(reste.slice(0, n)).length > limite) n--;
-    morceaux.push(reste.slice(0, n));
-    reste = reste.slice(n);
-    limite = 74; // la suite commence par une espace
+  for (const c of ligne) {
+    const n = new TextEncoder().encode(c).length;
+    if (octets + n > limite) {
+      morceaux.push(courant);
+      [courant, octets, limite] = ["", 0, 74]; // la suite commence par une espace
+    }
+    courant += c;
+    octets += n;
   }
-  morceaux.push(reste);
+  morceaux.push(courant);
   return morceaux.join("\r\n ");
 }
 

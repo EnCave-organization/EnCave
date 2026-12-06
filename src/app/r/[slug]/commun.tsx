@@ -189,5 +189,3 @@ export function Erreur({ texte }: { texte: string | undefined }) {
     </div>
   );
 }
-
-export { formaterChf };

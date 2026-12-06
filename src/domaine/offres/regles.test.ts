@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  annulationGratuite,
   appliquerTraductions,
   languesARelire,
   appliquerTexteFrancais,
   copieDeOffre,
-  estReservable,
   etatOffre,
   groupeCatalogue,
   lieuDans,
@@ -14,7 +12,6 @@ import {
   texteManques,
   nouvelleOffre,
   retirerLangues,
-  textesPublics,
   verifierPublication,
   type Offre,
   type ReglagesNouvelleOffre,
@@ -50,7 +47,7 @@ function offre(modif: Partial<Offre> = {}): Offre {
 
 describe("E1 — une offre est réservable si elle est publiée et a un créneau à venir", () => {
   it("publiée avec 1 créneau à venir : réservable", () => {
-    expect(estReservable({ statut: "publiee", archiveeLe: null }, 1)).toBe(true);
+    expect(etatOffre({ statut: "publiee", archiveeLe: null }, 1)).toBe("reservable");
   });
   it("publiée sans créneau : non réservable, à régler", () => {
     const etat = etatOffre({ statut: "publiee", archiveeLe: null }, 0);
@@ -58,8 +55,8 @@ describe("E1 — une offre est réservable si elle est publiée et a un créneau
     expect(groupeCatalogue(etat)).toBe("a_regler");
   });
   it("brouillon avec créneaux, ou archivée : non réservable", () => {
-    expect(estReservable({ statut: "brouillon", archiveeLe: null }, 5)).toBe(false);
-    expect(estReservable({ statut: "publiee", archiveeLe: new Date() }, 5)).toBe(false);
+    expect(etatOffre({ statut: "brouillon", archiveeLe: null }, 5)).toBe("brouillon");
+    expect(etatOffre({ statut: "publiee", archiveeLe: new Date() }, 5)).toBe("archivee");
     expect(groupeCatalogue(etatOffre({ statut: "publiee", archiveeLe: new Date() }, 5))).toBe("archivees");
   });
 });
@@ -125,12 +122,6 @@ describe("E1 — publication et langues (critère : trois langues ou choix expli
   it("E1.6 : lieu vide : refusé", () => {
     expect(verifierPublication(offre({ lieu: "  " })).ok).toBe(false);
   });
-  it("un texte non relu n'est jamais montré au visiteur", () => {
-    const o = offre({ statut: "publiee" });
-    o.textes[2].etat = "a_relire";
-    expect(textesPublics(o).map((t) => t.langue)).toEqual(["fr", "de"]);
-    expect(textesPublics({ ...o, statut: "brouillon" })).toEqual([]);
-  });
   it("modifier le français fait repasser les traductions relues « à relire »", () => {
     const o = offre();
     const apres = appliquerTexteFrancais(o.textes, "Dégustation des cépages", "Six vins.");
@@ -153,15 +144,6 @@ describe("E1.1 — dupliquer", () => {
     expect(c.textes[0].titre).toBe("Dégustation (copie)");
     expect(c.textes[1].titre).toBe("Degustation");
     expect(o.textes[0].titre).toBe("Dégustation");
-  });
-});
-
-describe("E1.10 — annulation gratuite", () => {
-  it("24 h avant une visite le 20.12 à 18:00 : gratuite le 19.12 à 17:59, plus à 18:01", () => {
-    const debut = new Date("2026-12-20T18:00:00+01:00");
-    const o = { annulationGratuiteHeures: 24 };
-    expect(annulationGratuite(o, debut, new Date("2026-12-19T17:59:00+01:00"))).toBe(true);
-    expect(annulationGratuite(o, debut, new Date("2026-12-19T18:01:00+01:00"))).toBe(false);
   });
 });
 

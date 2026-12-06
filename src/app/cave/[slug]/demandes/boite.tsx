@@ -14,6 +14,7 @@ import { configEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
 import { classer, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
+import { messageDe } from "@/lib/message";
 
 const CANAL: Record<CanalDemande, { libelle: string; icone: typeof Mail }> = {
   email: { libelle: "E-mail", icone: Mail },
@@ -401,8 +402,8 @@ export async function Boite({
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   // Mode essai (D-064) : la bulle ne promet pas un envoi qui n'a pas lieu (campagne vigneron E6 à E8).
   const essai = configEnvoi(process.env).mode === "essai";
-  const fait = typeof q.fait === "string" ? (essai && q.fait === "envoyee" ? MESSAGE_ENVOYEE_ESSAI : essai && q.fait === "auto" ? MESSAGE_AUTO_ESSAI : MESSAGES[q.fait]) : undefined;
-  const erreur = typeof q.erreur === "string" ? ERREURS[q.erreur] : undefined;
+  const fait = typeof q.fait === "string" ? (essai && q.fait === "envoyee" ? MESSAGE_ENVOYEE_ESSAI : essai && q.fait === "auto" ? MESSAGE_AUTO_ESSAI : messageDe(MESSAGES, q.fait)) : undefined;
+  const erreur = messageDe(ERREURS, q.erreur);
   return (
     <>
       <div className="head ib-entete">
