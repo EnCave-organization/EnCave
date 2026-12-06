@@ -7,8 +7,10 @@ const echapper = (v: string) => v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").re
 
 const horodatage = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-/** RFC 5545, 3.1 : une ligne de plus de 75 octets continue sur la suivante, précédée d'une espace. */
-/** Coupé entre deux caractères, jamais au milieu d'un émoji (« Famille Dupont 🍷 », audit n° 15). */
+/**
+ * RFC 5545, 3.1 : une ligne de plus de 75 octets continue sur la suivante, précédée d'une espace.
+ * Coupée entre deux caractères, jamais au milieu d'un émoji (« Famille Dupont 🍷 », audit n° 15).
+ */
 export function replier(ligne: string): string {
   const morceaux: string[] = [];
   let courant = "";
