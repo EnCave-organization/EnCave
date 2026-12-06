@@ -11,6 +11,7 @@ import { libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/fo
 import { retirerLangues, titreOffre, verifierPublication } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../donnees";
 import { FicheOffre } from "../fiche";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Offre · EnCave" };
 
@@ -43,7 +44,7 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
   const aVenir = creneauxAVenir(offre, offres, dispo, contexteDe(cave, maintenant), dateLocale(maintenant), cave.horizonJours);
   const [classe, libelle] = PASTILLES[etatOffreCalendrier(offre, aVenir.length)];
   const [montant, base] = libellePrix(offre);
-  const message = typeof fait === "string" ? MESSAGES[fait] : undefined;
+  const message = messageDe(MESSAGES, fait);
   // Après « Publier » refusé : on montre pourquoi, en tenant compte des langues que la cave a déjà retirées.
   const retirees = LANGUES.filter((x) => (Array.isArray(sans) ? sans : [sans]).includes(x));
   const verdict = a === "relire" ? verifierPublication(retirerLangues({ ...offre, languesPubliees: [...cave.langues] }, retirees)) : null;

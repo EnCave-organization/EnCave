@@ -10,6 +10,7 @@ import { LIBELLES_MESSAGE, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { caveOu404 } from "../../donnees";
 import { enregistrerReglages } from "../actions";
 import { OngletsReglages } from "../onglets";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Messages · Réglages · EnCave" };
 
@@ -33,7 +34,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
   const cave = await caveOu404(slug, "messages");
   const [{ modeles }, compte] = await Promise.all([lireModeles(cave.id), compterEnvois(cave.id)]);
   const mode = configEnvoi(process.env).mode;
-  const erreur = typeof q.erreur === "string" ? ERREURS[q.erreur] : undefined;
+  const erreur = messageDe(ERREURS, q.erreur);
   const etats = (Object.keys(compte) as EtatEnvoi[]).filter((e) => compte[e] > 0);
 
   return (

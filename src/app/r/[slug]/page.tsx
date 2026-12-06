@@ -21,6 +21,7 @@ import { reserver } from "./actions";
 import { Compteur } from "./compteur";
 import { majuscule } from "@/domaine/calendrier/format";
 import { formaterChf, libelleDuree } from "@/domaine/offres/format";
+import { messageDe } from "@/lib/message";
 
 export const metadata: Metadata = { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
 
@@ -44,7 +45,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const T = TEXTES_MODULE[langue];
   const maintenant = new Date();
   const m = await lireModule(cave, langue, maintenant, { offreId: etat.offre, mois: etat.mois });
-  const erreur = etat.erreur && etat.erreur in T.refus ? T.refus[etat.erreur as keyof TextesModule["refus"]] : undefined;
+  const erreur = messageDe<string>(T.refus, etat.erreur);
   const base = { cave, langue, T, etat, slug };
   const o = m.offre;
 

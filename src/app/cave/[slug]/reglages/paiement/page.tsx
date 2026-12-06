@@ -7,6 +7,7 @@ import { noterEtatCompte } from "@/db/compte-paiement";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
 import { recommencerStripeAction, relierStripeAction } from "./actions";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Paiement · Réglages · EnCave" };
 
@@ -34,7 +35,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
       console.error("Stripe : état du compte illisible.", e instanceof Error ? e.message : e);
     }
   }
-  const erreur = typeof q.erreur === "string" ? ERREURS[q.erreur] : undefined;
+  const erreur = messageDe(ERREURS, q.erreur);
   const relie = !!cave.paiementCompte;
 
   return (

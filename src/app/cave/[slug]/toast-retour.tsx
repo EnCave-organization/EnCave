@@ -1,5 +1,6 @@
 import { Lien } from "@/composants/attente";
 import { Toast } from "@/composants/toast";
+import { messageDe } from "@/lib/message";
 
 /** Les messages d'une action faite sur une fiche de réservation, montrés sur l'écran où l'on revient. */
 export const MESSAGES_RETOUR: Record<string, string> = {
@@ -13,7 +14,7 @@ export const MESSAGES_RETOUR: Record<string, string> = {
 
 /** Le message, avec « Voir » pour rouvrir la fiche. Rien si l'adresse ne porte pas un de ces messages. */
 export function ToastRetour({ slug, q }: { slug: string; q: Record<string, string | string[] | undefined> }) {
-  const texte = typeof q.fait === "string" ? MESSAGES_RETOUR[q.fait] : undefined;
+  const texte = messageDe(MESSAGES_RETOUR, q.fait);
   if (!texte) return null;
   const id = typeof q.r === "string" && /^[0-9a-f-]{36}$/.test(q.r) ? q.r : null;
   return <Toast key={`${q.fait}-${id}`} texte={texte} annuler={id ? <Lien href={`/cave/${slug}/reservations/${id}`}>Voir</Lien> : undefined} />;

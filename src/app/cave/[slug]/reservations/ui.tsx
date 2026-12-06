@@ -1,6 +1,7 @@
 /** Morceaux d'écran des réservations (E3), partagés par la liste, la fiche, l'agenda et les visiteurs. */
 import { formaterChf } from "@/domaine/offres/format";
-import { LIBELLES_STATUT, MESSAGES_RESERVATION, type CleMessageReservation, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { LIBELLES_STATUT, MESSAGES_RESERVATION, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { messageDe } from "@/lib/message";
 
 const TONS: Record<StatutReservation, string> = {
   demandee: "ec-pill--attention",
@@ -30,12 +31,13 @@ export const libellePersonnesResa = (r: { adultes: number; enfants: number }) =>
 export function ErreurReservation({ erreur }: { erreur?: string | string[] }) {
   // Les clés arrivent préfixées (« r-places ») pour ne pas se confondre avec celles du calendrier.
   const cle = typeof erreur === "string" ? erreur.replace(/^r-/, "") : "";
-  if (!(cle in MESSAGES_RESERVATION)) return null;
+  const message = messageDe<string>(MESSAGES_RESERVATION, cle);
+  if (!message) return null;
   return (
     <div className="banner banner--attention" role="alert">
       <span className="t">
         <b>Pas enregistré</b>
-        {MESSAGES_RESERVATION[cle as CleMessageReservation]}
+        {message}
       </span>
     </div>
   );

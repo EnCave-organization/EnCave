@@ -3,10 +3,11 @@ import { Copier } from "@/composants/copier";
 import { adresseApp } from "@/db/notifications";
 import { Toast } from "@/composants/toast";
 import { listerMembres } from "@/db/connexion";
-import { DESCRIPTIONS_ROLE, LIBELLES_ROLE, ROLE_PAR_DEFAUT, ROLES } from "@/domaine/connexion/regles";
+import { DESCRIPTIONS_ROLE, LIBELLES_ROLE, MESSAGES_EQUIPE, ROLE_PAR_DEFAUT, ROLES } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
 import { ajouterMembreAction, changerRoleAction, retirerMembreAction } from "./actions";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Équipe · Réglages · EnCave" };
 
@@ -18,8 +19,8 @@ export default async function PageEquipe({ params, searchParams }: PageProps<"/c
   const q = await searchParams;
   const cave = await caveOu404(slug, "equipe");
   const membres = await listerMembres(cave.id);
-  const erreur = typeof q.erreur === "string" ? q.erreur : undefined;
-  const fait = typeof q.fait === "string" ? FAITS[q.fait] : undefined;
+  const erreur = messageDe<string>(MESSAGES_EQUIPE, q.erreur);
+  const fait = messageDe(FAITS, q.fait);
   const connexion = `${adresseApp()}/connexion`;
 
   return (

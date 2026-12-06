@@ -21,6 +21,7 @@ import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
 import { etatEncaissement, MESSAGES_PAIEMENT, payeNet, remboursePar } from "@/domaine/paiement/regles";
 import { ErreurReservation, Montant, Statut } from "../ui";
 import { libelleRetour, retourValide } from "../../retour";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Réservation · EnCave" };
 
@@ -50,7 +51,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const actions = actionsPossibles(r, aujourdhui);
   const v = r.visiteur;
   const options = (r.options as OptionReservee[]).filter((o) => o.quantite > 0);
-  const message = typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
+  const message = messageDe(MESSAGES, q.fait);
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
   const prevenu = v.email || v.telephone;
   // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.
@@ -59,7 +60,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const annulee = (STATUTS_ANNULES as readonly string[]).includes(r.statut);
   const encaissement = etatEncaissement({ mode: r.offre.modePaiement, montantCentimes: r.montantCentimes, paye, rembourse: remboursePar(r.paiements), annulee, aPayer: r.statut === "a_payer" });
   const mouvements = r.paiements.filter((p) => p.etat === "reussi");
-  const erreurPaiement = typeof q.erreur === "string" && q.erreur.startsWith("p-") ? MESSAGES_PAIEMENT[q.erreur.slice(2) as keyof typeof MESSAGES_PAIEMENT] : undefined;
+  const erreurPaiement = typeof q.erreur === "string" && q.erreur.startsWith("p-") ? messageDe<string>(MESSAGES_PAIEMENT, q.erreur.slice(2)) : undefined;
   // L'écran d'où l'on vient (Aujourd'hui, agenda…) : le lien de retour y mène, et « Confirmer » ou « Refuser » y ramènent.
   const de = retourValide(slug, q.de);
   const champDe = de ? <input type="hidden" name="de" value={de} /> : null;

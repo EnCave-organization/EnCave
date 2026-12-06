@@ -24,6 +24,7 @@ import { entreesDeLaListe, etatOuverture, listeVisible, offreTraduite } from "@/
 import { noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
 import { CarteOuverture, ListePlusLoin } from "./ouverture";
 import { NoteApres } from "./note";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Aujourd'hui · EnCave" };
 
@@ -100,7 +101,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
   const aFaire = gere ? j.aTraiter : [];
   const nAFaire = aFaire.length + (voitDemandes && j.demandes ? 1 : 0);
   const erreur = messageRefusJour(typeof q.erreur === "string" ? q.erreur : undefined);
-  const message = q.refus === "role" ? MESSAGE_REFUS_ROLE : typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
+  const message = q.refus === "role" ? MESSAGE_REFUS_ROLE : messageDe(MESSAGES, q.fait);
 
   function Invite({ i }: { i: InviteDuJour }) {
     const o = offreDe(i.offreId);

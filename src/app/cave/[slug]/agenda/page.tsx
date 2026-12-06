@@ -22,6 +22,7 @@ import { ErreurCalendrier, Jauge } from "../calendrier-ui";
 import { bloquer, debloquer } from "../calendrier-actions";
 import { GlisserCreneaux, GlisserPlage, GlisserReservations } from "./glisser";
 import { ErreurReservation, Statut } from "../reservations/ui";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Agenda · EnCave" };
 
@@ -130,7 +131,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
       ? dispo.dates.find((x) => x.offreId === c.offreId && x.date === c.date && x.heure === c.heure)?.id
       : undefined;
   const bilan = bilanDepuisCle(q.fait);
-  const message = bilan ? messageSynchro(bilan) : q.fait === "fermeture" ? messageFermeture(Number(q.rf) || 0) : typeof q.fait === "string" ? MESSAGES[q.fait] : undefined;
+  const message = bilan ? messageSynchro(bilan) : q.fait === "fermeture" ? messageFermeture(Number(q.rf) || 0) : messageDe(MESSAGES, q.fait);
 
   const tuile = (c: Creneau) => {
     const o = offreDe(c.offreId);

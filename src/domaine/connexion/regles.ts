@@ -89,3 +89,14 @@ export function pageDeDepart(slug: string): string {
 export function resteUnProprietaire(roles: Role[]): boolean {
   return roles.includes("proprietaire");
 }
+
+/** Les refus de Réglages, Équipe. Seule la clé passe dans l'adresse, jamais le texte (audit n° 12). */
+export const MESSAGES_EQUIPE = {
+  nom: "Écris le nom de la personne.",
+  email: "Cette adresse e-mail n'est pas valable.",
+  role: "Choisis un rôle.",
+  doublon: "Cette adresse fait déjà partie de l'équipe.",
+  proprietaire: "Il faut garder au moins un propriétaire.",
+  absent: "Cette personne ne fait plus partie de l'équipe.",
+} as const;
+export type CleEquipe = keyof typeof MESSAGES_EQUIPE;

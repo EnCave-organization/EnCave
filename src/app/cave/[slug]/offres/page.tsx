@@ -15,6 +15,7 @@ import { groupeCatalogue, languesARelire, titreOffre, type EtatOffre } from "@/d
 import { caveOu404 } from "../donnees";
 import { restaurer } from "./actions";
 import { MenuOffre } from "./menu-offre";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Offres · EnCave" };
 
@@ -129,7 +130,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
   const archivees = groupe("archivees");
   const offreTouchee = typeof offre === "string" ? avecEtat.find((x) => x.o.id === offre) : undefined;
   const message =
-    fait === "publiee" && offreTouchee?.etat === "sans_creneau" ? PUBLIEE_SANS_CRENEAU : typeof fait === "string" ? MESSAGES[fait] : undefined;
+    fait === "publiee" && offreTouchee?.etat === "sans_creneau" ? PUBLIEE_SANS_CRENEAU : messageDe(MESSAGES, fait);
 
   return (
     <>

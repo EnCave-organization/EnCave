@@ -11,6 +11,7 @@ import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
 import { regenererFluxAction, relierAgendaAction, retirerAgendaAction, synchroniserAgendasAction } from "../actions";
 import { BoutonRelier, BoutonSynchroniser, CopierAdresseFlux } from "./boutons";
+import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Agenda relié · Réglages · EnCave" };
 
@@ -72,7 +73,7 @@ export default async function PageReglagesAgenda({ params, searchParams }: PageP
   const flux = adressesFlux(cave.slug, jeton);
   const erreur = messageErreur(q.erreur);
   const bilan = bilanDepuisCle(q.fait);
-  const message = bilan ? messageSynchro(bilan) : typeof q.fait === "string" ? MESSAGES_FAIT[q.fait] : undefined;
+  const message = bilan ? messageSynchro(bilan) : messageDe(MESSAGES_FAIT, q.fait);
   const complet = agendas.length >= AGENDAS_MAX;
 
   return (
