@@ -60,7 +60,11 @@ test("le lieu de rendez-vous est dit en allemand quand la cave l'a traduit", asy
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
   // La première offre publiée de la démo est proposée d'office.
   await expect(form.getByText("Dégustation des cépages autochtones").first()).toBeAttached();
-  await form.getByLabel("Autre jour").fill(d.toISOString().slice(0, 10));
+  // Un jour au-delà des sept pastilles : « Plus tard » ouvre le calendrier.
+  await form.getByRole("button", { name: "Plus tard" }).click();
+  const jour = page.locator(`dialog[open] [data-date="${d.toISOString().slice(0, 10)}"]`);
+  for (let i = 0; i < 12 && !(await jour.count()); i++) await page.getByRole("button", { name: "Mois suivant" }).click();
+  await jour.click();
   await expect(form.getByRole("radio", { name: /15:00/ })).toBeVisible();
   await form.getByText("15:00").click();
   await form.getByLabel("Nom").fill(`Lieu e2e ${marque}`);

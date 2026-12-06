@@ -162,7 +162,10 @@ body{font-size:var(--fs-md)}
 .ec-card--attention{background:var(--attention-tint);box-shadow:0 0 0 var(--pad-shell) var(--attention-tint),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--attention-line),var(--shadow-card)}
 .ec-card .ec-card{box-shadow:inset 0 0 0 var(--hair) var(--line);margin:0;background:var(--surface-side)}
 .ec-card-title{font:700 var(--fs-lg)/1.25 var(--font-display);font-stretch:104%;letter-spacing:-.01em}
-.banner{border:0;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+/* Retour 10.5 : l'encart bleu (et tous les encarts) respire, au dedans (texte loin des bords) comme au dehors (écart avec la carte qui suit). */
+.banner{padding:var(--space-4) var(--space-5);gap:var(--space-3);line-height:1.5;border:0;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
+.banner .t b{margin-bottom:var(--space-1)}
+.banner + .ec-card,.banner + form,.banner + .banner,.banner + .stack,.banner + section{margin-top:var(--space-4)}
 .banner--attention{box-shadow:inset 0 0 0 var(--hair) var(--attention-line)}
 .empty{border:0;background:var(--surface-side);box-shadow:inset 0 0 0 var(--hair) var(--ring)}
 

@@ -671,7 +671,14 @@ maj: 2026-12-05
 **Décidé par :** Sam (installer), agent (forme et version)
 **Statut :** active
 
-## D-108 · 05.12.2026 · Audit du code et refactor sans changement visible
+## D-108 · 05.12.2026 · Correctifs du retest de Sam
+**Décision :** (1) **Un seul sélecteur de date maison** dans le back-office (`SelecteurDate`, `<dialog>` modal, feuille en bas sur téléphone, cibles de 44 px, jours sans créneau grisés, flèches de mois bornées, motif WAI-ARIA), à la place du champ natif : création d'offre, disponibilités, fermetures, offre sur demande. (2) **Nouvelle réservation :** les 7 prochains jours ouverts en pastilles, puis « Plus tard » qui ouvre ce calendrier jusqu'à l'horizon ; « Jours suivants » de D-106 retiré. (3) **Durée d'une offre :** 4 raccourcis au plus et le champ minutes. (4) **Assistant :** une date écrite (en chiffres ou en lettres) gagne toujours sur l'IA ; le nom dit dans la phrase gagne sur le nom recopié par l'IA ; « Inscrire quand même » réutilise le forçage de la saisie au bureau, avec confirmation. (5) **Page des visiteurs :** une seule carte bordée, listes à filets, aucune icône décorative, textes passés au skill `humanizer` en fr, de et en ; les étapes faites du stepper sont cliquables (`etape=offre|date` dans l'adresse) ; les pages publiques défilent (`overflow-y:auto`).
+**Pourquoi :** retest de Sam du 5.12.2026 au soir (collection `retours3`) et sa demande de la nuit (« pas assez unslop, humanizer, revois le UI de toutes les étapes »). Bonnes pratiques du choix de date : NN/g https://www.nngroup.com/articles/date-input/ , Smashing https://smashingmagazine.com/2017/07/designing-perfect-date-time-picker , Census Bureau https://www.census.gov/library/working-papers/2026/adrm/rsm2026-08.html .
+**Alternatives écartées :** garder le champ natif (ne grise pas les jours fermés) ; pagination par 7 jours (refusée par Sam) ; double bord et icônes sur chaque élément du parcours visiteur (trop chargé).
+**Décidé par :** Sam (retours), agent (solutions)
+**Statut :** active, précise D-106
+
+## D-109 · 05.12.2026 · Audit du code et refactor sans changement visible
 **Décision :** audit complet du code avec la méthode `ponytail-audit` (rapport : `docs/audits/2026-12-05-audit-code.md`), puis un refactor qui ne change rien de visible : code mort retiré, doublons fusionnés, compteur des Demandes lu une fois par page. Les 16 corrections trouvées (argent, envois en double, pages qui plantent sur une adresse piégée) partent dans un thread à part, une PR par groupe.
 **Pourquoi :** Sam a demandé un refactor « dans une branche dédiée pour ne rien casser ». Mélanger corrections et simplification rendrait la relecture et un éventuel retour en arrière plus difficiles.
 **Alternatives écartées :** tout corriger dans la même PR ; découper dès maintenant `fiche.tsx` et `agenda/page.tsx` (gros risque pour un gain de lecture seulement, à faire quand on y retouche).

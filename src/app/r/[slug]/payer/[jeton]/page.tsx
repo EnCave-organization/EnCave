@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CreditCard, Info, Smartphone } from "lucide-react";
-import { Icone } from "@/composants/icones";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { trouverCave } from "@/db/offres";
 import { lirePaiementVisiteur } from "@/db/paiements";
@@ -47,7 +45,7 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
   return (
     <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/payer/${jeton}`}>
       <div className="mod-done">
-        <h1 className="mod-titre">{T.paiementTitre}</h1>
+        <h1 className="mod-titre mod-titre--fin">{T.paiementTitre}</h1>
         <div className="mod-recap">
           <div>
             <b>{p.offreTitre ?? cave.nom}</b>
@@ -73,7 +71,6 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
             {simulation ? (
               <>
                 <p className="mod-hint" role="note">
-                  <Icone icone={Info} taille={14} />
                   {T.paiementEssai}
                 </p>
                 <div className="pay-moyens">
@@ -81,7 +78,6 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
                     <input type="hidden" name="lang" value={etat.lang ?? ""} />
                     <input type="hidden" name="cadre" value={etat.cadre ?? ""} />
                     <button type="submit" className="mod-btn">
-                      <Icone icone={Smartphone} />
                       {T.paiementTwint}
                       <AttenteEnvoi />
                     </button>
@@ -90,7 +86,6 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
                     <input type="hidden" name="lang" value={etat.lang ?? ""} />
                     <input type="hidden" name="cadre" value={etat.cadre ?? ""} />
                     <button type="submit" className="mod-btn mod-btn--quiet">
-                      <Icone icone={CreditCard} />
                       {T.paiementCarte}
                       <AttenteEnvoi />
                     </button>
@@ -104,7 +99,6 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
                 <p className="mod-hint">{T.paiementStripe(cave.paiementTwint)}</p>
                 {test && (
                   <p className="mod-hint" role="note">
-                    <Icone icone={Info} taille={14} />
                     {T.paiementTest}
                   </p>
                 )}
@@ -113,7 +107,6 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
                     <input type="hidden" name="lang" value={etat.lang ?? ""} />
                     <input type="hidden" name="cadre" value={etat.cadre ?? ""} />
                     <button type="submit" className="mod-btn">
-                      <Icone icone={cave.paiementTwint ? Smartphone : CreditCard} />
                       {T.payer(formaterChf(p.aPayerCentimes))}
                       <AttenteEnvoi />
                     </button>

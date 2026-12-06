@@ -1,7 +1,7 @@
 import type { Intention } from "@/domaine/assistant/intention";
 
 /** E6.7 et E6.8 — Ce que l'assistant renvoie au fil de la conversation. Rien ne s'écrit sans un geste du vigneron. */
-export type CarteInscrire = { offreId: string; offre: string; date: string; jour: string; heure: string; adultes: number; enfants: number; nom: string; contact: string; langue: string; restantes: number; remarques: string };
+export type CarteInscrire = { offreId: string; offre: string; date: string; jour: string; heure: string; adultes: number; enfants: number; nom: string; contact: string; langue: string; restantes: number; peutForcer: boolean; remarques: string };
 export type CarteBloquer = { offreId: string; offre: string; date: string; jour: string; heure: string; inscrits: number };
 
 export type ReponseAssistant =

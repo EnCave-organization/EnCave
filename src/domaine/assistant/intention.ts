@@ -57,7 +57,7 @@ export function consignesIntention(ctx: ContexteIntention): string {
     "heure : HH:MM sur 24 heures (« 15h » → 15:00), sinon null.",
     "offreId : l'identifiant exact d'une offre de la liste si la phrase la nomme, sinon null.",
     "adultes, enfants : les nombres dits (« 6 personnes » → adultes 6, enfants 0), sinon null.",
-    "nom : le nom du visiteur ou du groupe (« groupe Müller » → « Groupe Müller »), sinon null. contact : téléphone ou e-mail dit, sinon null.",
+    "nom : le nom du visiteur ou du groupe, recopié exactement comme il est écrit ou dit, sans le corriger ni le remplacer par un nom connu (« groupe Müller » → « Groupe Müller »), sinon null. contact : téléphone ou e-mail dit, sinon null.",
     "langue : la langue du visiteur si elle est dite ou évidente (un nom n'est pas une langue), sinon null. remarques : le reste utile, sinon vide.",
     `Offres : ${JSON.stringify(ctx.offres)}`,
   ].join("\n");

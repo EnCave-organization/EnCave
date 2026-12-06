@@ -32,16 +32,17 @@ export type DonneesSaisie = {
   offres: OffreSaisie[];
   offreId: string;
   date: DateLocale;
+  /** Les sept prochains jours ouverts, en pastilles. */
   jours: DateLocale[];
-  /** Le jour d'où repartir pour voir les jours suivants (5.6), ou "null" s'il n'y en a plus dans l'horizon de la cave. */
-  suite: DateLocale | null;
-  /** Le premier jour proposé : aujourd'hui, ou plus loin quand la cave a avancé. */
-  depuis: DateLocale;
+  /** Tous les jours ouverts jusqu'à l'horizon de la cave : le calendrier grise et désactive les autres (5.1, 5.6). */
+  ouverts: DateLocale[];
+  /** Le dernier jour réservable (aujourd'hui + l'horizon de la cave). */
+  horizon: DateLocale;
   creneaux: CreneauSaisie[];
   aujourdhui: DateLocale;
 };
 
-export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date?: string; exclure?: string; depuis?: string }): Promise<DonneesSaisie> {
+export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date?: string; exclure?: string }): Promise<DonneesSaisie> {
   const maintenant = new Date();
   const aujourdhui = dateLocale(maintenant);
   const { offres, dispo } = await chargerCalendrier(cave.id, undefined, { exclure: voulue.exclure });
@@ -60,23 +61,18 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
     options: o.options.map((x) => ({ id: x.id!, nom: x.nom, prixCentimes: x.prixCentimes })),
     manques: Object.fromEntries(LANGUES.map((l) => [l, manquesDans(o, l)]).filter(([, m]) => m.length)),
   });
-  if (!offre) return { offres: [], offreId: "", date: aujourdhui, jours: [], suite: null, depuis: aujourdhui, creneaux: [], aujourdhui };
+  if (!offre) return { offres: [], offreId: "", date: aujourdhui, jours: [], ouverts: [], horizon: ajouterJours(aujourdhui, cave.horizonJours), creneaux: [], aujourdhui };
 
-  // Les jours proposés d'un toucher : sept jours ouverts à partir d'aujourd'hui, ou de plus loin (« Jours suivants », 5.6).
-  const depuis = voulue.depuis && estDateLocale(voulue.depuis) && voulue.depuis > aujourdhui ? voulue.depuis : aujourdhui;
-  let jours: DateLocale[] = [];
-  let suite: DateLocale | null = null;
-  if (offre.modeDisponibilite !== "sur_demande") {
-    ({ jours, suite } = joursOuverts(offre, enService, dispo, ctx, depuis, ajouterJours(aujourdhui, cave.horizonJours), JOURS_PROPOSES));
-  }
+  // Les jours proposés : sept pastilles d'un toucher, et tous les jours ouverts jusqu'à l'horizon pour le calendrier.
+  const horizon = ajouterJours(aujourdhui, cave.horizonJours);
+  const ouverts = offre.modeDisponibilite === "sur_demande" ? [] : joursOuverts(offre, enService, dispo, ctx, aujourdhui, horizon, Number.POSITIVE_INFINITY).jours;
+  const jours = ouverts.slice(0, JOURS_PROPOSES);
   const date = voulue.date && estDateLocale(voulue.date) ? voulue.date : (jours[0] ?? aujourdhui);
-  if (!jours.includes(date)) jours.push(date);
-  jours.sort();
   const creneaux =
     offre.modeDisponibilite === "sur_demande"
       ? []
       : creneauxDuJour(offre, date, enService, dispo, ctx)
           .filter((c) => !c.horsGrille)
           .map((c) => ({ heure: c.heure, restantes: c.restantes, capacite: c.capacite, etat: c.etat }));
-  return { offres: enService.map(versSaisie), offreId: offre.id, date, jours, suite, depuis, creneaux, aujourdhui };
+  return { offres: enService.map(versSaisie), offreId: offre.id, date, jours, ouverts, horizon, creneaux, aujourdhui };
 }

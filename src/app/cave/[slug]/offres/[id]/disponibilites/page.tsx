@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Calendar, Check, ChevronLeft, Info, Plus, Trash2 } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
+import { ChampDate } from "@/composants/selecteur-date";
 import { Toast } from "@/composants/toast";
 import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
@@ -198,7 +199,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                   <form action={ajouterDate.bind(null, slug, id)} className="optadd" aria-label="Ajouter une date">
                     {cache}
                     {avantChamp}
-                    <input className="ec-input" type="date" name="date" min={aujourdhui} required aria-label="Date" />
+                    <ChampDate nom="date" libelle="Date" vide="Choisir la date" aujourdhui={aujourdhui} min={aujourdhui} requis />
                     <input className="ec-input cr-champ-heure" type="time" name="heure" required aria-label="Heure" />
                     <button type="submit" className="ec-btn">
                       <Icone icone={Plus} />

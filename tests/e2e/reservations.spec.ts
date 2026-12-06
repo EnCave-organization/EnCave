@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { creerOffreEnEtapes } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes } from "./aide-offre";
 
 // Parcours E3 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -63,6 +63,28 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   const carte = page.locator(`[data-c-offre="${offreId}"][data-c-heure="11:00"]`);
   await expect(carte.getByRole("link", { name: nom })).toBeVisible();
   await expect(carte.getByText("3 / 12")).toBeVisible();
+});
+
+test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calendrier maison (jours fermés grisés)", async ({ page }) => {
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await expect(form.locator('input[name="choix-jour"]')).toHaveCount(7);
+  await expect(form.locator('input[type="date"]')).toHaveCount(0);
+  await form.getByRole("button", { name: "Plus tard" }).click();
+  const feuille = page.getByRole("dialog");
+  await expect(feuille).toBeVisible();
+  // Les jours passés ne se choisissent pas, les jours ouverts portent un point.
+  const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const jourDuMois = Number(hier.slice(8, 10));
+  if (jourDuMois < 28) await expect(feuille.locator(`[data-date="${hier}"]`)).toHaveAttribute("aria-disabled", "true");
+  await expect(feuille.locator("[data-point]").first()).toBeVisible();
+  await sansDefilementHorizontal(page);
+  // Un jour plus loin : un seul toucher le choisit, la feuille se ferme, les créneaux réels s'affichent juste après.
+  await page.getByRole("button", { name: "Mois suivant" }).click();
+  await feuille.locator("[data-date]:not([aria-disabled=true])").last().click();
+  await expect(feuille).toBeHidden();
+  await expect(form.getByRole("radio", { name: /11:00/ })).toBeVisible();
+  await expect(form.getByRole("button", { name: /Plus tard/ })).toHaveCount(0);
 });
 
 test("glisser la réservation vers un autre créneau : confirmation, puis déplacée", async ({ page }) => {
@@ -204,8 +226,7 @@ test("fermer un jour qui a des réservations : elles restent visibles, avec une 
   const jour = dansTroisJours();
   await page.goto(`${CAVE}/agenda/fermetures`);
   await page.getByLabel("Motif").fill("Vendanges e2e réservées");
-  await page.getByLabel("Du").fill(jour);
-  await page.getByLabel("Au").fill(jour);
+  await choisirDate(page, "Du", jour);
   await page.getByRole("button", { name: "Ajouter la fermeture" }).click();
   await expect(page.getByText(/1 réservation tombe dans ces jours\. Elle n'est pas annulée/)).toBeVisible();
   await expect(page.getByText("11 pers. réservées quand même : à prévenir")).toBeVisible();

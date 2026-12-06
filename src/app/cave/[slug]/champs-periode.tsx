@@ -1,11 +1,13 @@
 "use client";
 /**
  * Les deux dates d'une période (fermeture) : « au » commence au jour choisi dans « du » (retour 4.3 de Sam).
- * Le sélecteur de « au » s'ouvre donc sur le mois du début, et ne propose rien avant.
+ * Les deux champs sont le calendrier maison du back-office (composants/selecteur-date.tsx) : « au » s'ouvre
+ * donc sur le mois du début, et ne propose aucun jour avant.
  */
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Icone } from "@/composants/icones";
+import { SelecteurDate } from "@/composants/selecteur-date";
 import { bornesFermeture } from "@/domaine/calendrier/regles";
 
 export function ChampsPeriode({ aujourdhui }: { aujourdhui: string }) {
@@ -14,33 +16,17 @@ export function ChampsPeriode({ aujourdhui }: { aujourdhui: string }) {
   const { minAu, au } = bornesFermeture(du, auChoisi, aujourdhui);
   return (
     <div className="periode">
-      <label className="ec-field">
+      <div className="ec-field">
         <span className="ec-label">Du</span>
-        <input
-          className="ec-input"
-          type="date"
-          name="du"
-          min={aujourdhui}
-          required
-          value={du}
-          onChange={(e) => setDu(e.target.value)}
-        />
-      </label>
+        <SelecteurDate nom="du" libelle="Du" valeur={du} surChangement={setDu} aujourdhui={aujourdhui} min={aujourdhui} requis />
+      </div>
       <span className="periode-fleche" aria-hidden="true">
         <Icone icone={ArrowRight} />
       </span>
-      <label className="ec-field">
+      <div className="ec-field">
         <span className="ec-label">Au</span>
-        <input
-          className="ec-input"
-          type="date"
-          name="au"
-          min={minAu}
-          required
-          value={au}
-          onChange={(e) => setAuChoisi(e.target.value)}
-        />
-      </label>
+        <SelecteurDate nom="au" libelle="Au" valeur={au} surChangement={setAuChoisi} aujourdhui={aujourdhui} min={minAu} requis />
+      </div>
     </div>
   );
 }

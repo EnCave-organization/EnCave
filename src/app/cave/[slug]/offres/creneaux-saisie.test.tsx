@@ -100,7 +100,11 @@ describe("3.2 : les dates précises s'ajoutent aussi toutes seules", () => {
   it("date puis heure choisies : la ligne entre dans la liste, sans bouton « Ajouter la date »", () => {
     const { container } = montrer("dates");
     expect(screen.queryByRole("button", { name: /Ajouter la date/ })).toBeNull();
-    fireEvent.change(screen.getByLabelText("Date à ajouter"), { target: { value: "2026-12-12" } });
+    // La date se choisit dans le calendrier maison (plus de champ natif du navigateur).
+    expect(container.querySelector('input[type="date"]')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Date à ajouter/ }));
+    fireEvent.click(screen.getByRole("button", { name: /samedi 12 décembre 2026/ }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(container.querySelectorAll('input[name="dateCreneau"]')).toHaveLength(0);
     fireEvent.change(screen.getByLabelText("Heure de cette date"), { target: { value: "15:00" } });
     act(() => void vi.advanceTimersByTime(DELAI_AJOUT_AUTO_MS + 50));

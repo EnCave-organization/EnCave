@@ -10,6 +10,7 @@ import type { Creneau, EtatCreneau } from "./regles";
 const aMidi = (date: DateLocale) => new Date(`${date}T12:00:00Z`);
 const long = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 const court = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const jourCourt = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", weekday: "short" });
 const mois = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", month: "long", year: "numeric" });
 const moisCourt = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", month: "long" });
 
@@ -32,6 +33,13 @@ export function libelleJourRelatif(date: DateLocale, aujourdhui: DateLocale): st
   if (date === aujourdhui) return "Aujourd'hui";
   if (date === ajouterJours(aujourdhui, 1)) return "Demain";
   return majuscule(court.format(aMidi(date)));
+}
+
+/** La pastille d'un jour proche : « Auj. », « Demain », puis « Sam 12 » (jour de la semaine et numéro, sans point). */
+export function libellePuceJour(date: DateLocale, aujourdhui: DateLocale): string {
+  if (date === aujourdhui) return "Auj.";
+  if (date === ajouterJours(aujourdhui, 1)) return "Demain";
+  return `${majuscule(jourCourt.format(aMidi(date)).replace(".", ""))} ${Number(date.slice(8, 10))}`;
 }
 
 /** « Décembre 2026 » */

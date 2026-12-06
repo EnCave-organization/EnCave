@@ -32,7 +32,7 @@ maj: 2026-12-05
 - **Refonte UX du back-office le 4.12.2026 (D-087 à D-091, PR #88 à #92) :** finition commune (panneau, double bordure, pilules), nouvelle offre en 6 étapes avec ses créneaux, retour à l'écran de départ après chaque action avec « Voir », demandes en deux colonnes sur ordinateur, page visiteur plus moderne (barre d'étapes, cartes d'offre), puis les frictions trouvées par la secrétaire et le vigneron. [Avant et après, 20 écrans](https://claude.ai/artifact/Y9Jhe9eE7ptYZFjsAbF6PF).
 - **« Voir une démo » le 5.12.2026 (D-103) :** page `/demo`, reliée depuis la landing, avec un film d'une minute fait avec HyperFrames à partir des vrais écrans de la cave fictive (site de la cave, visiteur qui réserve, alerte, assistant qui répond en allemand, jour J). Deux formats (ordinateur, téléphone et Instagram) dans `public/demo/`. Se refait en deux commandes : `scripts/demo-video/README.md`. Voix off en français, musique de fond (« Bossa Antigua », Kevin MacLeod, CC BY 4.0, crédit sous le film) et bruitages ajoutés le 5.12.2026 (D-104). Plus tard, avec l'accord de Sam : une version par cave, avec son propre site.
 - **E2.6 « Outlook et Google Agenda » en code depuis le 5.12.2026 (D-100) :** Réglages, Agenda relié. La cave colle l'adresse iCal secrète de son agenda Google ou Outlook ; un rendez-vous y rend le créneau indisponible dans EnCave en moins de 5 minutes (relu à la demande, sans compte au nom de Sam), affiché « Occupé dans Outlook » dans l'Agenda. Dans l'autre sens, un flux privé des réservations s'ajoute à Google ou Outlook (qui le relisent toutes les quelques heures). Plan : `docs/produit/plans/e2-6-agendas.md`.
-- **Audit du code le 5.12.2026 (D-108) :** cloisonnement entre caves solide ; refactor sans changement visible (−172 lignes dans `src`, tests compris ; doublons fusionnés). 16 corrections à faire, classées dans [[audits/2026-12-05-audit-code]] : d'abord l'argent (paiement Stripe tardif, tâche du soir, places prises deux fois), puis les envois en double.
+- **Audit du code le 5.12.2026 (D-109) :** cloisonnement entre caves solide ; refactor sans changement visible (−172 lignes dans `src`, tests compris ; doublons fusionnés). 16 corrections à faire, classées dans [[audits/2026-12-05-audit-code]] : d'abord l'argent (paiement Stripe tardif, tâche du soir, places prises deux fois), puis les envois en double.
 - **Prochaine étape :** le rang 1 est complet en code, E2.6 compris. Reste : une vraie cave pilote (et vérifier avec elle les étapes Google et Outlook, H-24).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
@@ -108,6 +108,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - Fait : code du plugin relu (hooks locaux, aucun appel réseau par défaut, gratuit), activé pour tout le repo dans `.claude/settings.json`, figé sur v5.3.3 (D-107).
 - À trancher par Sam : rien. S'il trouve les réponses trop sèches : `/ponytail lite` ou `/ponytail off`.
 
+### 05.12.2026 — Correctifs du retest de Sam
+- Fait : 10 points du retest (calendrier maison, 7 jours en pastilles, assistant, notes, page des visiteurs refaite avec `high-end-visual-design` et `humanizer`) (D-108).
+- Reste à Sam : refaire le retest ; ajouter `CRON_SECRET` dans Vercel.
 ### 05.12.2026 — Correctifs du 2e tour de test de Sam
 - Fait : 31 retours lus (dont 9 bloquants), quatre lots corrigés : inscription et offres, agenda et réservations, page des visiteurs et paiement, demandes, assistant et navigation (D-106).
 - Trouvé : la tâche du soir (résumé, rappels, places des paiements expirés) ne tourne pas, `CRON_SECRET` manque chez Vercel.
