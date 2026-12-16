@@ -44,7 +44,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `ux-ui` — tranche les questions de maquette et d'interface, avec le seul skill `high-end-visual-design` (D-085).
 - `secretaire-cave` — teste l'application comme une secrétaire de cave, sur des scénarios réels, et rend les écarts avec la référence.
 - `vigneron-novice` — teste l'application comme un vigneron seul, novice, au téléphone : ce qui est simple, ce qui le perd, ce qui est trop lent.
-- `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md`.
+- `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md` ; vision IA du vin en 2031 : `docs/produit/vision-ia-2031.md` (D-111).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
 
 **Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).

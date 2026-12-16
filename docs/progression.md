@@ -86,6 +86,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
+> **Vision IA du vin en 2031** (16.12.2026, agent `tech-lead`, D-111) : [[produit/vision-ia-2031]], le monde du vin quand chaque client a un assistant IA, sept changements de paradigme, 19 idées, 4 paris à essayer en un week-end chacun. Proposition à relire par Sam.
 
 Détail des epics dans la référence, section 5. On ne passe au rang suivant que si la porte est franchie.
 
@@ -101,6 +102,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 16.12.2026 — Vision IA du vin en 2031
+- Demande de Sam : les usages IA les plus innovants, où va l'IA d'ici 5 ans, et les changements de paradigme (exemple : Skydive d'OpenAI, l'ordinateur dirigé à la voix). Fait par l'agent `tech-lead` sur Fable, à la demande de Sam : `docs/produit/vision-ia-2031.md` (D-111), hypothèses H-33 à H-41.
+- À trancher par Sam : les 5 questions de la section 9 (guichet pour les agents, goût des visiteurs, voix du vigneron, rythme des essais, partenaires de recherche).
 
 ### 16.12.2026 — Roadmap sur 5 ans
 - Demande de Sam : un agent entrepreneur-ingénieur, type tech lead d'un labo d'IA, pour la roadmap sur 5 ans. Fait : agent `tech-lead` (`.claude/agents/tech-lead.md`) et `docs/produit/roadmap-5-ans.md` (D-110), hypothèses H-26 à H-32.

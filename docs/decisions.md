@@ -691,3 +691,10 @@ maj: 2026-12-16
 **Écarté :** des dates fermes (garde-fou 7) ; mettre la vinification dans la référence sans essai (touche D-036, à Sam).
 **Décidé par :** agent, à la demande de Sam.
 **Statut :** active
+
+## D-111 · 16.12.2026 · Vision IA du vin en 2031
+**Décision :** `docs/produit/vision-ia-2031.md` complète la roadmap sur 5 ans (D-110) : le monde du vin quand chaque client a un assistant IA, sept changements de paradigme, 19 cas d'usage, et 4 paris à essayer en un week-end chacun après la mise en service de la cave pilote (cave lisible par les assistants, mémoire du goût, voix du vigneron dans la langue du visiteur, mémoire de la cave). Rien ne change dans la référence produit (D-036) : le guichet pour les agents, le goût des visiteurs et la voix du vigneron reviennent à Sam.
+**Pourquoi :** demande de Sam (« voir avant les autres le monde du vin de 2031 », « les changements de paradigme »).
+**Écarté pour EnCave :** robots, capteurs, jumeaux numériques, vin sur mesure (horizon ou partenariat) ; bâtir sur un protocole d'agents encore jeune.
+**Décidé par :** agent, à la demande de Sam.
+**Statut :** active
