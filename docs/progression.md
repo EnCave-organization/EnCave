@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-05
+maj: 2026-12-16
 ---
 
 # Progression
@@ -85,6 +85,8 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - **Solde Treg : 10,39 $ le 2.12.2026** (lu avec l'outil `balance` de Treg). Journal : `docs/depenses.md`.
 
 ## La roadmap (sans dates)
+> **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
+
 Détail des epics dans la référence, section 5. On ne passe au rang suivant que si la porte est franchie.
 
 | Rang | Objectif | Epics | Porte pour passer au suivant |
@@ -99,6 +101,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 16.12.2026 — Roadmap sur 5 ans
+- Demande de Sam : un agent entrepreneur-ingénieur, type tech lead d'un labo d'IA, pour la roadmap sur 5 ans. Fait : agent `tech-lead` (`.claude/agents/tech-lead.md`) et `docs/produit/roadmap-5-ans.md` (D-110), hypothèses H-26 à H-32.
+- À trancher par Sam : les 5 questions de la section 8 de la roadmap (carnet de cave à la voix, site à 1 500 CHF, Vaud, temps disponible, missions IA hors vin).
 
 ### 05.12.2026 — Zone de saisie de l'assistant refaite
 - **Fait :** à la demande de Sam (« tout est collé, le bouton Envoyer est bizarre, on ne comprend pas le bouton parler »), l'îlot du bas de `/assistant` est refait avec `high-end-visual-design` et `impeccable layout` : « Essaie par exemple » au-dessus des exemples, champ large dans une carte à double bord, bouton « Parler » écrit en toutes lettres (« J'ai fini » pendant l'écoute), « Envoyer » écrit, grisé tant que le champ est vide. L'îlot reste en bas de l'écran, au-dessus de la barre du téléphone. Seule l'interface change, pas la logique de l'assistant.
