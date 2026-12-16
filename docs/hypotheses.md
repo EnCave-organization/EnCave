@@ -30,6 +30,15 @@ maj: 2026-12-16
 | H-30 | Le LinkedIn de Sam amène au moins une demande de mission IA par trimestre dès 2028. | Noter l'origine de chaque demande ; pas de demande en 4 trimestres : LinkedIn ne sert qu'à vendre EnCave. | à tester |
 | H-31 | Sam tient 60 caves seul, avec moins d'une heure de support par cave et par trimestre. | Journal du support dès la cave pilote ; au-dessus, gel des nouveautés et aide intégrée. | à tester |
 | H-32 | Le coût de l'IA reste sous 10 % de l'abonnement de chaque cave. | Coût OpenRouter suivi par cave chaque mois ; au-dessus, modèle moins cher ou plafond d'usage. | à tester |
+| H-33 | Une cave dont les offres sont publiées pour les machines est citée plus souvent, et sans erreur, par les assistants IA. | 20 questions à 3 assistants, avant puis un mois après, pour la cave pilote : citée juste dans la moitié des réponses au moins, contre moins d'un quart avant. | à tester |
+| H-34 | D'ici fin 2028, une part mesurable des réservations en ligne arrive par un assistant IA. | Noter l'origine de chaque réservation du module ; à 5 % chez une cave, on ouvre la réservation aux agents. | à tester |
+| H-35 | Un vigneron dicte une note de goût de dix secondes après une visite. | Un week-end chez la cave pilote : note dictée pour 2 visites sur 3, sans rappel. | à tester |
+| H-36 | Un visiteur accepte que la cave garde ce qu'il a aimé. | Case d'accord à la réservation : 6 visiteurs sur 10 la cochent. | à tester |
+| H-37 | Une relance qui cite le goût du visiteur marche mieux qu'un message général. | Deux groupes de visiteurs d'une même cave : deux fois plus de réponses ou d'achats. | à tester |
+| H-38 | La transcription comprend le vocabulaire de cave et l'accent valaisan. | 50 notes dictées par deux vignerons : moins d'une erreur gênante pour 10 notes. Le haut-valaisan se teste à part. | à tester |
+| H-39 | La traduction en direct aide une dégustation au lieu de la gêner. | Un samedi, trois questions aux visiteurs alémaniques : plus de la moitié des groupes disent oui, et le vigneron veut recommencer. | à tester |
+| H-40 | Les caves partagent des chiffres anonymes si elles reçoivent un comparatif en retour. | Proposer aux 5 caves pilotes : 4 acceptent par écrit. | à tester |
+| H-41 | Un agent qui conduit un navigateur remplit la fiche d'une offre sur un portail, sans connexion technique. | Avec la cave pilote, en brouillon, sans publier : 9 champs justes sur 10, et la cave n'a plus qu'à relire. Vérifier d'abord que les conditions du portail le permettent. | à tester |
 | H-06 | Côté visiteurs, la demande en ligne est plus forte en Suisse alémanique : tout doit exister en allemand. | Volumes Google : « wein wallis » et proches 510 recherches par mois contre 260 pour « vin valais » ([[etude-marche-2026-12]]). Seuls 48 % des 224 sites ont une version allemande. À confirmer par la part des réservations faites en allemand. | en test |
 | H-12 | Une cave qui paie reste. | **80 % des caves restent après 3 mois** (indicateur de la référence). | à tester |
 | H-05 | Un atelier « IA pour vignerons » sert à la fois de revenu et de prospection. | Organiser 1 atelier avec 10 à 15 caves. | à tester |
