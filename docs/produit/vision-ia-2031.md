@@ -209,7 +209,7 @@ Chaque idée dit ce qui est nouveau, ce qu'il faut, et qui s'en approche aujourd
 
 **13. Le jumeau du millésime** (pari, en partenariat). Avant d'assembler, le vigneron demande comment la cuvée évoluerait avec dix pour cent de barrique en plus.
 - Nouveau : une simulation nourrie par ses propres cuves.
-- Il faut : des analyses de laboratoire, des capteurs, des modèles de recherche. C'est hors de portée de Sam seul, et proche de la ligne à ne pas franchir (section 6).
+- Il faut : des analyses de laboratoire, des capteurs, des modèles de recherche. C'est hors de portée de Sam seul, et proche de la ligne à ne pas franchir (section 7).
 - Aujourd'hui : le CSIC espagnol construit des jumeaux numériques de la fermentation, encore en usine pilote ([Vinetur, février 2026](https://vinetur.com/en/2026020996087/spanish-scientists-use-artificial-intelligence-to-revolutionize-wine-fermentation-modeling.html)), et Tastry prédit des assemblages pour de gros volumes (roadmap).
 
 **14. La mémoire de la cave transmise à la relève** (vers 2030). La fille de Christophe reprend le domaine. Elle demande pourquoi son père cueille toujours le haut en dernier, et entend sa réponse, dictée en 2028.
@@ -317,7 +317,7 @@ La compétence de 2027 est la plus vendable hors du vin : tout hôtel, restauran
 
 **Dépendance aux modèles.** Les parades de la roadmap restent : évaluations automatiques, deux fournisseurs testés, un produit qui marche sans l'assistant.
 
-**Agents malveillants.** Un agent inconnu peut envoyer de fausses réservations ou glisser des consignes dans un message. Parade : l'assistant de la cave ne suit jamais une consigne lue dans un message, et les places sont revérifiées à l'envoi (référence, section 11).
+**Agents malveillants.** Un agent inconnu peut envoyer de fausses réservations ou glisser des consignes dans un message. Parade proposée : l'assistant de la cave ne suit jamais une consigne lue dans un message. Les places sont déjà revérifiées à l'envoi (référence, section 11).
 
 **Crise du vin.** La consommation mondiale de 2024 était la plus basse depuis 1961 ([bluewin, d'après l'OIV](https://www.bluewin.ch/en/news/global-wine-consumption-at-lowest-level-since-li.2655197)), et le Valais arrache des vignes (roadmap, section 6). Une cave qui coupe ses dépenses ne paiera pas pour une idée folle. Chaque pari doit donc aider à vendre du vin en direct, et se prouver en un week-end.
 
