@@ -188,6 +188,8 @@ describe("E4.2, E4.5 et rappel des demandes — la tâche du soir", () => {
     const cave = await nouvelleCave("soir");
     const o = await degustation(cave);
     const tot = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    // creeeLe vient de l'horloge de la base : on la fige, sinon le test casse une fois la date passée.
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ creeeLe: MAINTENANT }).where(eq(reservations.id, tot.id)), b);
     const tard = await creerReservation(cave, saisie(o, { heure: "15:00", nom: "Lena Graf", contact: "lena@test.ch" }), new Date("2026-12-07T16:00:00Z"), b);
     await avecCave(cave.id, (tx) => tx.update(reservations).set({ creeeLe: new Date("2026-12-07T16:00:00Z") }).where(eq(reservations.id, tard.id)), b);
     expect(await preparerSoir(cave, SOIR, b)).toEqual({ rappels: 1, resume: true, demandes: 0, mercis: 0 });
@@ -373,6 +375,7 @@ describe("Audit du 5.12.2026 — n° 9", () => {
     const cave = await nouvelleCave("soir-double");
     const o = await degustation(cave);
     const r = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ creeeLe: MAINTENANT }).where(eq(reservations.id, r.id)), b);
     const faits = await Promise.all([1, 2, 3, 4].map(() => preparerSoir(cave, SOIR, b)));
     expect(faits.reduce((n, f) => n + f.rappels, 0)).toBe(1);
     expect((await messagesDe(cave, r.id)).filter((m) => m.type === "rappel")).toHaveLength(1);

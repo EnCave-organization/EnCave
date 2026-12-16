@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirDate, creerOffreEnEtapes } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes, jourOuvert } from "./aide-offre";
 
 // Parcours E3 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -16,10 +16,7 @@ async function offreReservable(page: Page, titre: string): Promise<string> {
   return creerOffreEnEtapes(page, CAVE, { titre, heures: ["11:00", "16:00"] });
 }
 
-const demain = () => {
-  const d = new Date(Date.now() + 2 * 86_400_000);
-  return d.toISOString().slice(0, 10);
-};
+const demain = () => jourOuvert(2);
 
 let offreId = "";
 let ficheUrl = "";
@@ -154,7 +151,7 @@ test("dépasser la capacité demande de forcer", async ({ page }) => {
   await expect(page.getByText("Réservation créée (saisie forcée)")).toBeVisible();
 });
 
-const dansTroisJours = () => new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+const dansTroisJours = () => jourOuvert(3);
 
 test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se tape", async ({ page }) => {
   // 11:00 n'a plus qu'une place : la saisie propose 16:00.

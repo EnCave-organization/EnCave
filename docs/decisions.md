@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-05
+maj: 2026-12-16
 ---
 
 # Registre des décisions
@@ -683,4 +683,11 @@ maj: 2026-12-05
 **Pourquoi :** Sam a demandé un refactor « dans une branche dédiée pour ne rien casser ». Mélanger corrections et simplification rendrait la relecture et un éventuel retour en arrière plus difficiles.
 **Alternatives écartées :** tout corriger dans la même PR ; découper dès maintenant `fiche.tsx` et `agenda/page.tsx` (gros risque pour un gain de lecture seulement, à faire quand on y retouche).
 **Décidé par :** Sam (audit et refactor), agent (périmètre et découpage)
+**Statut :** active
+
+## D-110 · 16.12.2026 · Agent tech-lead et roadmap sur 5 ans
+**Décision :** nouvel agent `tech-lead` (entrepreneur-ingénieur, rigueur d'un labo d'IA, modèle Opus car c'est de la stratégie) et une vue sur 5 ans dans `docs/produit/roadmap-5-ans.md`. Elle place les rangs de la référence dans des horizons indicatifs, avec une porte et un plan B par étape ; la référence produit reste la seule référence (D-036) et rien n'y change tant que Sam n'a pas tranché.
+**Pourquoi :** demande de Sam (« un agent type tech lead pour la roadmap sur 5 ans »), et ranger ses idées (marque, sites, formation, IA en vinification) face à l'objectif de 10 à 20k CHF par mois.
+**Écarté :** des dates fermes (garde-fou 7) ; mettre la vinification dans la référence sans essai (touche D-036, à Sam).
+**Décidé par :** agent, à la demande de Sam.
 **Statut :** active

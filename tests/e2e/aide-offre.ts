@@ -59,3 +59,16 @@ export async function creerOffreEnEtapes(
   const href = (await lien.getAttribute("href"))!;
   return href.split("/offres/")[1];
 }
+
+/** Fermetures de la cave de démonstration (src/db/seed.ts) : fêtes de fin d'année et carnaval. */
+const FERMETURES_DEMO: [string, string][] = [
+  ["2026-12-24", "2027-01-04"],
+  ["2027-02-15", "2027-02-21"],
+];
+
+/** Le jour « AAAA-MM-JJ » dans `jours` jours, repoussé après les fermetures de la démo : sinon le test casse quand il tourne juste avant. */
+export function jourOuvert(jours: number): string {
+  let d = new Date(Date.now() + jours * 86_400_000).toISOString().slice(0, 10);
+  for (const [du, au] of FERMETURES_DEMO) if (d >= du && d <= au) d = new Date(Date.parse(au) + 86_400_000).toISOString().slice(0, 10);
+  return d;
+}
