@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirDate, creerOffreEnEtapes } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes, jourOuvert } from "./aide-offre";
 
 // Parcours E2 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -57,7 +57,7 @@ test("dates précises, puis sur demande", async ({ page }) => {
   await page.getByRole("button", { name: "Dates précises" }).click();
   await expect(page.getByRole("button", { name: "Dates précises" })).toHaveAttribute("aria-pressed", "true");
   const ajout = page.getByRole("form", { name: "Ajouter une date" });
-  const dans10Jours = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+  const dans10Jours = jourOuvert(10);
   await choisirDate(page, "Date", dans10Jours);
   await ajout.getByLabel("Heure").fill("19:00");
   await ajout.getByRole("button", { name: "Ajouter la date" }).click();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { creerOffreEnEtapes } from "./aide-offre";
+import { creerOffreEnEtapes, jourOuvert } from "./aide-offre";
 
 // Parcours E4 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 // Sans EMAILS_MODE, l'application est en mode essai (D-064) : rien ne part, tout est visible.
@@ -17,7 +17,7 @@ async function offreReservable(page: Page, titre: string): Promise<string> {
   return creerOffreEnEtapes(page, CAVE, { titre, heures: ["11:00", "16:00"] });
 }
 
-const dansDixJours = () => new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+const dansDixJours = () => jourOuvert(10);
 
 let fiche = "";
 const marque = Date.now();
