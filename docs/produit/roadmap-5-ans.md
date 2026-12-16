@@ -26,7 +26,7 @@ statut: proposition, à relire par Sam
 | 2030 | 80 | ~15 400 CHF |
 | 2031 | 100 | ~20 000 CHF |
 
-**Le calcul.** Les 5 caves pilotes paient la moitié à vie (D-093), environ 70 CHF en moyenne, soit 350 CHF par mois. Les autres paient le prix plein (D-092). Je suppose deux caves sur trois en formule Cave (190 CHF) et une sur trois en Essentiel (90 CHF), soit environ 157 CHF en moyenne, qui monte avec Domaine (390 CHF) une fois le rang 2 construit :
+**Le calcul.** Les 5 caves pilotes paient la moitié à vie (D-093), environ 70 à 80 CHF en moyenne, soit 350 CHF par mois (arrondi bas). Elles sont gratuites pendant le pilote : ces 350 CHF ne comptent qu'une fois la porte du rang 1 franchie. Les autres paient le prix plein (D-092). Je suppose deux caves sur trois en formule Cave (190 CHF) et une sur trois en Essentiel (90 CHF), soit environ 157 CHF en moyenne, qui monte avec Domaine (390 CHF) une fois le rang 2 construit :
 - 2027 : 350 + 10 × 157 = 1 920 CHF.
 - 2028 : 350 + 30 × 175 = 5 600 CHF (premières caves en Domaine).
 - 2029 : 350 + 55 × 190 = 10 800 CHF.
@@ -45,7 +45,7 @@ Chaque étape reprend les rangs de la référence (section 5). Les horizons sont
 - **On construit :** rien de neuf. Le rang 1 (E1 à E8) est en code. On le met en vrai : Brevo pour de vrais visiteurs, Stripe en réel, Gmail ou Outlook (E6.1), le jeu de 100 demandes (H-21), puis les écarts trouvés chez la cave pilote.
 - **Ça rapporte :** 15 caves et environ 1 900 CHF par mois en fin d'étape, plus 2 ou 3 sites (section 3).
 - **Sam apprend :** vendre un logiciel à une cave, faire passer une IA du test au réel avec des évaluations, tenir un service en production. C'est ce qu'il revendra ensuite.
-- **Porte :** 5 caves payantes, actives chaque semaine pendant 8 semaines de suite, et au moins 15 caves payantes avant de lancer le rang 2.
+- **Porte :** 5 caves payantes, actives chaque semaine pendant 8 semaines de suite (porte du rang 1 de la référence). Ajout de cette roadmap, plus prudent que la référence : au moins 15 caves payantes avant de lancer le rang 2.
 - **Plan B :** si 6 mois après la première cave pilote il y a moins de 5 caves actives, on arrête de coder. Sam fait 15 visites de caves pour comprendre pourquoi. Si le blocage est le prix, on teste une offre petite cave (D-094). Si c'est l'usage, on réduit le produit à l'agenda et au lien de réservation.
 
 ### Étape 2 : vendre en Valais (2028)

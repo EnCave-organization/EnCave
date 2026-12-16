@@ -691,4 +691,3 @@ maj: 2026-12-16
 **Écarté :** des dates fermes (garde-fou 7) ; mettre la vinification dans la référence sans essai (touche D-036, à Sam).
 **Décidé par :** agent, à la demande de Sam.
 **Statut :** active
-
