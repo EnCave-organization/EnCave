@@ -55,14 +55,14 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [x] **E5 Module pour le site** (D-072), écarts des campagnes corrigés (D-073). Reste : options et adresse de la cave pas traduites, code à coller à essayer sur un vrai WordPress.
 - [x] **Connexion avant toute vraie cave** (D-075) : code par e-mail, rôles, équipe. Les codes d'une vraie cave ne partent qu'une fois Brevo ouvert. Écarts des campagnes corrigés (D-077).
 - [x] **E7 Jour J** (D-078). Reste : essayer la page du jour avec une vraie cave un samedi.
-- [x] **E8 Paiement** (D-079), Stripe en test (D-083). Cave de démonstration reliée et paiement carte + remboursement testés en production le 4.12.2026. Reste : TWINT (validation Stripe pour la cave), le paiement d'une offre validée par la cave. Avant le réel : tests de la route des avis et de l'installation du webhook (relecture PR #76).
+- [x] **E8 Paiement** (D-079), Stripe en test (D-083). Cave de démonstration reliée et paiement carte + remboursement testés en production le 4.12.2026. Reste : TWINT (validation Stripe pour la cave : mentions et conditions sur sa page depuis le 18.12.2026, D-114), le paiement d'une offre validée par la cave. Tests de la route des avis et de l'installation faits le 18.12.2026 (D-114). Passage en réel : [[bascule-reel]].
 - [x] **E6 Assistant** (D-076). Reste : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [x] **WhatsApp relié directement (18.12.2026, D-113)** : la cave relie son WhatsApp Business dans Réglages, Assistant et garde son application ; messages et vocaux des visiteurs dans Demandes ; réponse validée envoyée de son numéro (mode essai : rien ne part). **Dormant tant que Sam n'a pas ouvert l'application Meta d'EnCave** (étapes dans la PR, variables dans [[infrastructure]]). Ensuite : alertes à la cave par WhatsApp (E4.4, D-065), et H-42 avec la cave pilote.
 - [x] **Écarts de la campagne métier E1 à E4 corrigés** (3.12.2026, D-070) : heure qui ne saute plus, fermeture qui montre ses réservations, « Publier » qui dit pourquoi, recherche sans accents, nombre de personnes au clavier, langue du visiteur reprise, lieu traduit, « Bloquer 10:00 » nommé, onglets à 390 px, « 7 jours » côté visiteur, motif « Doublon ou erreur de saisie » sans message (D-068), signature sans doublon, compteur de recherche, dernière visite sans les annulées. Seconde campagne de la secrétaire (`docs/tests-metier/2026-12-03-campagne-2-correctifs.md`) : 9 points sur 10 tenus, les 6 restes corrigés à leur tour.
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive : la cave fictive ne doit plus être recréée.
 - [ ] **Vérifier tôt** (référence, section 10) : conditions et délai d'un compte WhatsApp professionnel, vérification de sécurité Google pour lire Gmail, prestataire de paiement avec Twint. Recherche seulement : aucune demande ne part au nom de Sam.
 
-- [ ] **Suite de la refonte (retours des testeurs, D-091) :** confirmer ou refuser depuis la ligne de liste et Aujourd'hui (à maquetter avec `ux-ui`) ; options et adresse traduites côté visiteur ; jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; « Lire en français » sous une réponse rédigée en allemand ; filtres de la liste qui débordent au téléphone ; vignette 96 px et nom de cave 26 px (spec 3.22).
+- [ ] **Suite de la refonte (retours des testeurs, D-091) :** faits le 18.12.2026 (D-115) : confirmer ou refuser depuis la liste et Aujourd'hui, options traduites côté visiteur (l'adresse postale reste telle quelle, le lieu était déjà traduit), filtre par date visible au téléphone. Restent : jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; « Lire en français » sous une réponse rédigée en allemand ; vignette 96 px et nom de cave 26 px (spec 3.22).
 
 **Sam**
 - [ ] **Mentions légales et confidentialité de la landing** (LCD, nLPD) : Sam y reviendra plus tard (5.12.2026). Aucun skill dédié ; l'agent rédige des textes types quand Sam donne le nom de l'éditeur (raison individuelle ou société), l'adresse à publier, l'e-mail de contact et le numéro IDE s'il existe. À relier à la vérification du contrat de travail (activité accessoire).
@@ -110,6 +110,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 18.12.2026 — Finaliser l'app pour les entretiens
+- Demande de Sam : finaliser l'app à montrer aux caves de Chamoson. Fait (D-115) : page de mentions légales et conditions de chaque cave en trois langues (exigence de TWINT), saisie dans Réglages, Paiement ; options traduites pour le visiteur ; confirmer ou refuser une demande d'un geste depuis la liste et Aujourd'hui ; filtre par date qui était caché au téléphone ; démo qui suit le jour de la remise à zéro ; tests des avis Stripe. Rien n'est basculé en réel.
+- Docs : [[vente/demo-10-minutes]] (la démo guidée sur téléphone) et [[bascule-reel]] (qui fait quoi pour passer en réel).
+- À trancher par Sam : ajouter `CRON_SECRET` ; confirmer la gratuité du pilote ; le jour venu, « on passe les e-mails en réel » et « on retire la démo ».
 
 ### 18.12.2026 — Fiche Google des caves
 - Demande de Sam : « doper » les caves partenaires et automatiser la fiche Google. Fait (D-114, H-43) : plan E9 (API Business Profile, lien « Réserver », horaires, description, photos, relecture par la cave, garde-fou `GOOGLE_FICHE_MODE`, étape 0 sans API) et guide de la demande d'accès pour Sam. Pas de code : l'étape 0 attend sa maquette, la suite l'accès Google.

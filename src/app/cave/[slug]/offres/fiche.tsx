@@ -310,6 +310,13 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
             <input className="ec-input" name={`lieu_${l}`} defaultValue={t?.lieu ?? ""} onChange={marquerEcrit} />
           </Champ>
         )}
+        {/* Retour des testeurs (D-091) : les options se lisent aussi dans la langue du visiteur. Vide : le nom français. */}
+        {!fr &&
+          offre.options.map((op, i) => (
+            <Champ key={`${l}-${i}-${op.nom}`} label={`Option « ${op.nom} » en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={e[`traductions.${l}.options.${i}`]} aide={i === 0 ? "Vide : le visiteur lit le nom en français." : undefined}>
+              <input className="ec-input" name={`option_${l}`} defaultValue={t?.options?.[i] ?? ""} onChange={marquerEcrit} />
+            </Champ>
+          ))}
       </div>
     );
   };

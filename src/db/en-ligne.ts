@@ -25,7 +25,7 @@ import { TEXTES_MODULE } from "@/domaine/module/textes";
 import type { AssistantIa } from "@/domaine/visibilite-ia/regles";
 import { emailValide } from "@/domaine/connexion/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
-import { lieuDans, texteDans } from "@/domaine/offres/regles";
+import { lieuDans, nomsOptionsDans, texteDans } from "@/domaine/offres/regles";
 import { montantReservation, normaliserContact, PERSONNES_MAX, type OptionReservee } from "@/domaine/reservations/regles";
 
 const HEURE_MS = 3_600_000;
@@ -81,6 +81,7 @@ const enCalendrier = (o: OffreEnBase): OffreCalendrier => ({ ...o, id: o.id });
 
 function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: string | null): OffreModule {
   const { t, enFrancais } = texteVisible(o, langue)!;
+  const noms = nomsOptionsDans(o, langue);
   return {
     id: o.id,
     titre: t.titre.trim(),
@@ -101,7 +102,8 @@ function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: str
     delaiMinHeures: o.delaiMinHeures,
     lieu: lieuDans(o, langue, cave.adresse),
     photo: o.photos[0]?.url ?? null,
-    options: o.options.filter((x): x is typeof x & { id: string } => !!x.id).map((x) => ({ id: x.id, nom: x.nom, prixCentimes: x.prixCentimes })),
+    // Retour des testeurs (D-091) : le nom de l'option dans la langue du visiteur, relu par la cave ; sinon en français.
+    options: o.options.flatMap((x, i) => (x.id ? [{ id: x.id, nom: noms[i], prixCentimes: x.prixCentimes }] : [])),
     premierJour,
   };
 }
@@ -162,6 +164,19 @@ export async function lireModule(
       }
       return { offres: liste, offre, mois, jours, premierMois: debutDuMois(aujourdhui), aujourdhui, dernierJour };
     },
+    b,
+  );
+}
+
+/** TWINT (Stripe) — Les offres que montre la page des conditions : publiées et visibles dans la langue, sans calcul de créneaux. */
+export function offresDesConditions(cave: Cave, langue: Langue, b?: Base): Promise<{ titre: string; annulationGratuiteHeures: number; modePaiement: OffreModule["modePaiement"] }[]> {
+  return avecCave(
+    cave.id,
+    async (tx) =>
+      (await chargerOffres(tx)).flatMap((o) => {
+        const v = texteVisible(o, langue);
+        return v ? [{ titre: v.t.titre.trim(), annulationGratuiteHeures: o.annulationGratuiteHeures, modePaiement: o.modePaiement }] : [];
+      }),
     b,
   );
 }

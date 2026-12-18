@@ -135,6 +135,12 @@ export const caves = pgTable("caves", {
   origine: origineCave().notNull().default("manuelle"),
   /** D-099 — La fiche du registre que la cave a reprise : une fiche ne s'ouvre qu'une fois. */
   registreSlug: text().unique().references(() => registreCaves.slug, { onDelete: "restrict" }),
+  /** TWINT (Stripe) — Les mentions légales de la page de réservation : nom légal (raison individuelle : prénom et nom) et forme juridique. */
+  raisonSociale: text().notNull().default(""),
+  /** Une valeur de `FORMES_JURIDIQUES` (domaine/caves/mentions.ts) ; vide : pas encore dite. */
+  formeJuridique: text().notNull().default(""),
+  /** Les conditions propres à la cave, ajoutées sous les conditions de réservation d'EnCave. En français. */
+  conditionsParticulieres: text().notNull().default(""),
   /** D-099 — Le site web de la cave (« https://… »), saisi à l'ouverture. */
   siteWeb: text(),
   /** D-099 — Les jours où la cave reçoit (1 = lundi … 7 = dimanche), choisis au premier pas. */
@@ -245,6 +251,8 @@ export const offreTextes = pgTable(
     etat: etatTexte().notNull(),
     /** Le lieu de rendez-vous dans cette langue ; vide : celui de l'offre (E4.1, aucun texte français au visiteur). */
     lieu: text().notNull().default(""),
+    /** Les noms des options dans cette langue, dans l'ordre des options (retour des testeurs, D-091). Vide : les noms français. */
+    options: text().array().notNull().default(sql`'{}'::text[]`),
   },
   (t) => [primaryKey({ columns: [t.offreId, t.langue] })],
 );

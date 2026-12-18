@@ -18,7 +18,7 @@ import { titreOffre } from "@/domaine/offres/regles";
 import { libelleDuree } from "@/domaine/offres/format";
 import { Jauge } from "../calendrier-ui";
 import { caveOu404 } from "../donnees";
-import { Montant, Statut } from "../reservations/ui";
+import { ActionsDemande, Montant, Statut } from "../reservations/ui";
 import { etatEncaissement } from "@/domaine/paiement/regles";
 import { entreesDeLaListe, etatOuverture, listeVisible, offreTraduite } from "@/domaine/inscription/premiers-pas";
 import { noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
@@ -300,15 +300,20 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
                   <Icone icone={r.devis ? Coins : Hourglass} />
                   <span className="t">
                     <b>
-                      {r.nom} · {r.personnes} pers.
+                      <Lien href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>{r.nom}</Lien> · {r.personnes} pers.
                     </b>
                     <span>
                       {r.devis === "a_chiffrer" ? "Groupe à chiffrer" : r.devis === "envoye" ? "Prix envoyé, en attente du visiteur" : "À valider"} pour {libelleJourRelatif(r.date, jour).toLowerCase()}, {r.heure}.
                     </span>
                   </span>
-                  <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>
-                    {r.devis === "a_chiffrer" ? "Chiffrer" : r.devis === "envoye" ? "Voir" : "Valider ou refuser"}
-                  </Lien>
+                  {r.devis ? (
+                    <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>
+                      {r.devis === "a_chiffrer" ? "Chiffrer" : "Voir"}
+                    </Lien>
+                  ) : (
+                    // Retour des testeurs (D-091) : une demande simple se confirme ou se refuse d'ici.
+                    <ActionsDemande slug={slug} id={r.id} de={`/cave/${slug}/aujourdhui`} />
+                  )}
                 </li>
               ))}
             </ul>

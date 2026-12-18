@@ -12,6 +12,7 @@ import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import {
   appliquerTexteFrancais,
   appliquerTraductions,
+  optionsChangees,
   copieDeOffre,
   nouvelleOffre,
   retirerLangues,
@@ -94,7 +95,7 @@ async function chargerOffres(tx: Transaction, filtre?: string): Promise<OffreEnB
     modeDisponibilite: l.modeDisponibilite,
     textes: textes
       .filter((t) => t.offreId === l.id)
-      .map((t) => ({ langue: t.langue, titre: t.titre, description: t.description, etat: t.etat, ...(t.lieu ? { lieu: t.lieu } : {}) })),
+      .map((t) => ({ langue: t.langue, titre: t.titre, description: t.description, etat: t.etat, ...(t.lieu ? { lieu: t.lieu } : {}), ...(t.options.length ? { options: t.options } : {}) })),
     options: options
       .filter((o) => o.offreId === l.id)
       .map((o) => ({ id: o.id, nom: o.nom, prixCentimes: o.prixCentimes })),
@@ -170,8 +171,8 @@ function appliquerSaisie(o: Offre, s: OffreSaisie): Offre {
     acomptePourcent: s.modePaiement === "acompte" ? s.acomptePourcent : null,
     lieu: s.lieu,
     infosPratiques: s.infosPratiques,
-    // Un lieu changé en français fait relire ses traductions, comme le titre et la description.
-    textes: appliquerTraductions(o.textes, appliquerTexteFrancais(o.textes, s.titre, s.description, o.lieu !== s.lieu), s.traductions),
+    // Un lieu ou des noms d'options changés en français font relire ses traductions, comme le titre et la description.
+    textes: appliquerTraductions(o.textes, appliquerTexteFrancais(o.textes, s.titre, s.description, o.lieu !== s.lieu || optionsChangees(o.options, s.options)), s.traductions),
     options: s.options,
   };
 }
@@ -410,13 +411,15 @@ export async function proposerTraduction(
   const fr = o.textes.find((t) => t.langue === LANGUE_DE_SAISIE);
   if (!fr?.titre.trim()) throw new TraductionImpossible(MESSAGE_SANS_TITRE);
   // L'appel à l'IA se fait hors transaction : il peut durer plusieurs secondes.
-  const propose = await traduire({ titre: fr.titre, description: fr.description, lieu: o.lieu }, langue);
+  const propose = await traduire({ titre: fr.titre, description: fr.description, lieu: o.lieu, options: o.options.map((x) => x.nom) }, langue);
   await avecCave(
     caveId,
     async (tx) => {
       await charger(tx, offreId);
       await tx.delete(offreTextes).where(and(eq(offreTextes.offreId, offreId), eq(offreTextes.langue, langue)));
-      await tx.insert(offreTextes).values({ offreId, caveId, langue, ...propose, etat: "a_relire" });
+      // Autant de noms que d'options : une réponse bancale de l'IA ne décale jamais un nom sur une autre option.
+      const options = propose.options.length === o.options.length ? propose.options : [];
+      await tx.insert(offreTextes).values({ offreId, caveId, langue, ...propose, options, etat: "a_relire" });
       await tx.update(offres).set({ modifieeLe: new Date() }).where(eq(offres.id, offreId));
       await noter(tx, caveId, offreId, "traduction_proposee", { langue });
     },

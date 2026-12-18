@@ -182,7 +182,7 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
 });
 
 describe("E1.7 — l'IA propose l'allemand et l'anglais", () => {
-  const fauxTraducteur: Traducteur = async (t, vers) => ({ titre: `[${vers}] ${t.titre}`, description: `[${vers}] ${t.description}`, lieu: `[${vers}] ${t.lieu}` });
+  const fauxTraducteur: Traducteur = async (t, vers) => ({ titre: `[${vers}] ${t.titre}`, description: `[${vers}] ${t.description}`, lieu: `[${vers}] ${t.lieu}`, options: t.options.map((x) => `[${vers}] ${x}`) });
   const enPanne: Traducteur = async () => {
     throw new TraductionImpossible("L'IA n'a pas répondu à temps.");
   };
@@ -192,7 +192,7 @@ describe("E1.7 — l'IA propose l'allemand et l'anglais", () => {
     await proposerTraduction(caveA.id, id, "de", fauxTraducteur, b);
     const o = (await lireOffre(caveA.id, id, b))!;
     expect(o.textes.find((t) => t.langue === "de")).toEqual({
-      langue: "de", titre: "[de] Dégustation", description: "[de] Six vins.", etat: "a_relire", lieu: "[de] Au caveau",
+      langue: "de", titre: "[de] Dégustation", description: "[de] Six vins.", etat: "a_relire", lieu: "[de] Au caveau", options: ["[de] Planchette"],
     });
     const refus = await publierOffre(caveA, id, ["en"], b);
     expect(refus.ok || refus.languesARelire).toEqual(["de"]);
@@ -209,9 +209,19 @@ describe("E1.7 — l'IA propose l'allemand et l'anglais", () => {
     await proposerTraduction(caveA.id, id, "en", fauxTraducteur, b);
     const o = (await lireOffre(caveA.id, id, b))!;
     expect(o.textes.filter((t) => t.langue === "en")).toEqual([
-      { langue: "en", titre: "[en] Visite", description: "[en] Six vins.", etat: "a_relire", lieu: "[en] Au caveau" },
+      { langue: "en", titre: "[en] Visite", description: "[en] Six vins.", etat: "a_relire", lieu: "[en] Au caveau", options: ["[en] Planchette"] },
     ]);
     expect(o.textes.find((t) => t.langue === "fr")?.titre).toBe("Visite");
+  });
+
+  it("les options voyagent avec la traduction ; un nom français changé la fait relire (D-091)", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await proposerTraduction(caveA.id, id, "de", fauxTraducteur, b);
+    const de = { langue: "de" as const, titre: "[de] Dégustation", description: "[de] Six vins.", lieu: "[de] Au caveau", etat: "relu" as const, options: ["Brettchen"] };
+    await enregistrerOffre(caveA.id, id, saisie({ traductions: [de] }), b);
+    expect((await lireOffre(caveA.id, id, b))!.textes.find((t) => t.langue === "de")).toMatchObject({ etat: "relu", options: ["Brettchen"] });
+    await enregistrerOffre(caveA.id, id, saisie({ options: [{ nom: "Planchette valaisanne", prix: "18" }], traductions: [de] }), b);
+    expect((await lireOffre(caveA.id, id, b))!.textes.find((t) => t.langue === "de")?.etat).toBe("a_relire");
   });
 
   it("si l'IA échoue, rien n'est écrit", async () => {

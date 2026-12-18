@@ -9,6 +9,8 @@ import { CONFIRMATIONS, DUREE_OFFRE, ETATS_TEXTE, LANGUES, MODES_AVEC_PRIX, MODE
 
 /** Le lieu de rendez-vous, dans chaque langue (aussi la limite donnée à l'IA qui le traduit). */
 export const LIEU_MAX = 300;
+/** Le nom d'une option, dans chaque langue. */
+export const OPTION_MAX = 120;
 
 /** « 25 », « 25,50 », « 25.5 », « 1'250 » → centimes. Vide → null. Autre chose → NaN. */
 export function lireMontant(saisie: string): number | null {
@@ -64,7 +66,7 @@ export const schemaSaisieOffre = z
     options: z
       .array(
         z.object({
-          nom: z.string().trim().min(1, { message: "Donne un nom à chaque option." }),
+          nom: z.string().trim().min(1, { message: "Donne un nom à chaque option." }).max(OPTION_MAX, { message: `Le nom d'une option tient en ${OPTION_MAX} caractères.` }),
           prix: montant("Écris le prix de l'option en francs."),
         }),
       )
@@ -76,6 +78,7 @@ export const schemaSaisieOffre = z
           titre: z.string().max(120, { message: "Le titre tient en 120 caractères." }).default(""),
           description: z.string().max(2000, { message: "La description tient en 2000 caractères." }).default(""),
           lieu: z.string().max(LIEU_MAX, { message: `Le lieu tient en ${LIEU_MAX} caractères.` }).default(""),
+          options: z.array(z.string().max(OPTION_MAX, { message: `Le nom d'une option tient en ${OPTION_MAX} caractères.` })).optional(),
           etat: z.enum(ETATS_TEXTE),
         }),
       )

@@ -77,6 +77,12 @@ const LIEUX_TRADUITS: Record<string, Partial<Record<Langue, string>>> = {
   [CAVE.adresse]: { de: "Im Weinkeller, Chemin des Murets 3, 1926 Fully", en: "In the cellar, Chemin des Murets 3, 1926 Fully" },
   "Gare de Charrat-Fully, devant le kiosque": { de: "Bahnhof Charrat-Fully, vor dem Kiosk", en: "Charrat-Fully station, in front of the kiosk" },
 };
+/** D-091 — Les options de la démo, traduites et relues comme le reste de la fiche. */
+const OPTIONS_TRADUITES: Record<string, Partial<Record<Langue, string>>> = {
+  "Planchette valaisanne": { de: "Walliser Plättli", en: "Valais platter" },
+  "Une bouteille à emporter": { de: "Eine Flasche zum Mitnehmen", en: "A bottle to take home" },
+  "Transport depuis la gare de Martigny": { de: "Transfer ab Bahnhof Martigny", en: "Transfer from Martigny station" },
+};
 type Exemple = Partial<Offre> & { t: Textes };
 
 const EXEMPLES: Exemple[] = [
@@ -165,9 +171,10 @@ const CALENDRIER = {
     ...MARDI_SAMEDI.map((jour) => ({ titre: "Visite des vignes en terrasses", jour, heure: "13:00" })),
     { titre: "Apéro du vendredi au caveau", jour: 5, heure: "17:30" },
   ],
+  // Les soirées suivent le jour du semis (démo fraîche pour chaque présentation) : deux vendredis à venir.
   dates: [
-    { titre: "Soirée raclette et Cornalin", date: "2026-12-18", heure: "19:00" },
-    { titre: "Soirée raclette et Cornalin", date: "2027-01-29", heure: "19:00" },
+    { titre: "Soirée raclette et Cornalin", ecart: 14, heure: "19:00" },
+    { titre: "Soirée raclette et Cornalin", ecart: 42, heure: "19:00" },
   ],
   fermetures: [
     { du: "2026-12-24", au: "2027-01-04", motif: "Fêtes de fin d'année" },
@@ -200,7 +207,8 @@ export async function semerCalendrier(b: Base, caveId: string) {
         l.flatMap(({ titre, ...reste }) => (id(titre) ? [{ ...reste, offreId: id(titre)!, caveId }] : []));
       const horaires = avec(CALENDRIER.horaires);
       if (horaires.length) await tx.insert(offreHoraires).values(horaires);
-      const dates = avec(CALENDRIER.dates);
+      const aujourdhui = dateLocale(new Date());
+      const dates = avec(CALENDRIER.dates.map(({ ecart, ...d }) => ({ ...d, date: vendrediDemo(aujourdhui, ecart) })));
       if (dates.length) await tx.insert(offreDates).values(dates);
       await tx.insert(fermetures).values(CALENDRIER.fermetures.map((f) => ({ ...f, caveId })));
       const blocages = avec(CALENDRIER.blocages);
@@ -219,7 +227,7 @@ export async function semerCalendrier(b: Base, caveId: string) {
 }
 
 /**
- * E3 — Visiteurs et réservations de démonstration (maquette, data.js), autour du 3.12.2026.
+ * E3 — Visiteurs et réservations de démonstration (maquette, data.js), autour du jour du semis.
  * Ajoutés une seule fois : rien n'est fait si la cave a déjà une réservation.
  */
 const VISITEURS = [
@@ -230,25 +238,45 @@ const VISITEURS = [
   { nom: "Famille Vouilloz", email: null, telephone: "+41792223344", langue: "fr" as const },
 ];
 type ReservationDemo = {
-  visiteur: string; titre: string; date: string; heure: string; adultes: number; enfants?: number;
+  /** Un écart en jours depuis le semis, « AUJOURDHUI », ou « RACLETTE » (la prochaine soirée). */
+  visiteur: string; titre: string; date: number | "AUJOURDHUI" | "RACLETTE"; heure: string; adultes: number; enfants?: number;
   statut: "demandee" | "confirmee" | "venue" | "absente" | "annulee_visiteur"; canal: "telephone" | "email" | "sur_place" | "whatsapp";
   remarques?: string; devis?: "a_chiffrer"; motif?: string;
 };
-/** Les réservations de démonstration, plus deux visites le jour où la base est semée (heure de la cave). */
-function reservationsDemo(aujourdhui: string): ReservationDemo[] {
-  const jour = RESERVATIONS.filter((r) => r.date === "AUJOURDHUI").map((r) => ({ ...r, date: aujourdhui }));
+/**
+ * Une date de démonstration, relative au jour du semis (retour du 18.12.2026 : la démo des entretiens doit vivre au présent).
+ * Le jour visé, ou le plus proche dans le même sens, où la cave reçoit (mardi à samedi) et n'est pas fermée.
+ */
+export function jourDemo(aujourdhui: string, ecart: number): string {
+  const pas = ecart < 0 ? -1 : 1;
+  let d = ajouterJours(aujourdhui, ecart);
+  const ferme = (x: string) => CALENDRIER.fermetures.some((f) => x >= f.du && x <= f.au);
+  while (!MARDI_SAMEDI.includes(jourDeSemaine(d)) || ferme(d) || (ecart !== 0 && d === aujourdhui)) d = ajouterJours(d, pas);
+  return d;
+}
+
+/** Le premier vendredi ouvert à partir de l'écart (les soirées raclette). */
+export function vendrediDemo(aujourdhui: string, ecart: number): string {
+  let d = jourDemo(aujourdhui, ecart);
+  while (jourDeSemaine(d) !== 5) d = jourDemo(d, 1);
+  return d;
+}
+
+/** Les réservations de démonstration, aux dates relatives au jour du semis, plus deux visites le jour même. */
+function reservationsDemo(aujourdhui: string): (Omit<ReservationDemo, "date"> & { date: string })[] {
+  const date = (r: ReservationDemo) => (r.date === "AUJOURDHUI" ? aujourdhui : r.date === "RACLETTE" ? vendrediDemo(aujourdhui, 14) : jourDemo(aujourdhui, r.date));
+  const toutes = RESERVATIONS.map((r) => ({ ...r, date: date(r) }));
   // Une visite déjà prévue ce jour-là à la même heure n'est pas doublée.
-  const fixes = RESERVATIONS.filter((r) => r.date !== "AUJOURDHUI" && !jour.some((j) => j.visiteur === r.visiteur && j.date === r.date && j.heure === r.heure));
-  return [...fixes, ...jour];
+  return toutes.filter((r, i) => !toutes.some((x, j) => j < i && x.visiteur === r.visiteur && x.date === r.date && x.heure === r.heure));
 }
 const RESERVATIONS: ReservationDemo[] = [
-  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "2026-12-02", heure: "15:00", adultes: 3, statut: "venue", canal: "telephone" },
-  { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: "2026-12-04", heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
-  { visiteur: "Anna Müller", titre: "Dégustation des cépages autochtones", date: "2026-12-05", heure: "15:00", adultes: 4, enfants: 2, statut: "confirmee", canal: "telephone", remarques: "Anniversaire de mariage" },
-  { visiteur: "Famille Vouilloz", titre: "Visite des vignes en terrasses", date: "2026-12-05", heure: "13:00", adultes: 4, statut: "demandee", canal: "whatsapp" },
-  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "2026-12-12", heure: "10:00", adultes: 2, statut: "annulee_visiteur", canal: "telephone", motif: "À la demande du visiteur" },
-  { visiteur: "Fiduciaire Morand", titre: "Sortie d'entreprise", date: "2026-12-17", heure: "16:00", adultes: 14, statut: "demandee", canal: "email", devis: "a_chiffrer", remarques: "Budget d'environ 60 CHF par personne" },
-  { visiteur: "Anna Müller", titre: "Soirée raclette et Cornalin", date: "2026-12-18", heure: "19:00", adultes: 8, statut: "confirmee", canal: "email" },
+  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: -3, heure: "15:00", adultes: 3, statut: "venue", canal: "telephone" },
+  { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: -1, heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
+  { visiteur: "Anna Müller", titre: "Dégustation des cépages autochtones", date: 2, heure: "10:00", adultes: 4, enfants: 2, statut: "confirmee", canal: "telephone", remarques: "Anniversaire de mariage" },
+  { visiteur: "Famille Vouilloz", titre: "Visite des vignes en terrasses", date: 2, heure: "13:00", adultes: 4, statut: "demandee", canal: "whatsapp" },
+  { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: 9, heure: "10:00", adultes: 2, statut: "annulee_visiteur", canal: "telephone", motif: "À la demande du visiteur" },
+  { visiteur: "Fiduciaire Morand", titre: "Sortie d'entreprise", date: 13, heure: "16:00", adultes: 14, statut: "demandee", canal: "email", devis: "a_chiffrer", remarques: "Budget d'environ 60 CHF par personne" },
+  { visiteur: "Anna Müller", titre: "Soirée raclette et Cornalin", date: "RACLETTE", heure: "19:00", adultes: 8, statut: "confirmee", canal: "email" },
   // E7 — La page du jour : deux visites le jour du semis (base neuve des tests, ou démo fraîche).
   { visiteur: "James Carter", titre: "Dégustation des cépages autochtones", date: "AUJOURDHUI", heure: "10:00", adultes: 2, statut: "confirmee", canal: "email" },
   { visiteur: "Claire Rochat", titre: "Dégustation des cépages autochtones", date: "AUJOURDHUI", heure: "15:00", adultes: 3, enfants: 1, statut: "confirmee", canal: "telephone", remarques: "Allergie aux noix" },
@@ -437,6 +465,7 @@ export async function semer(b: Base, { reset = false } = {}) {
         const textes = Object.entries(t).map(([langue, [titre, description, etat]]) => ({
           offreId, caveId: id, langue: langue as Langue, titre, description, etat,
           lieu: LIEUX_TRADUITS[o.lieu]?.[langue as Langue] ?? "",
+          options: langue === "fr" ? [] : options.map((op) => OPTIONS_TRADUITES[op.nom]?.[langue as Langue] ?? ""),
         }));
         await tx.insert(offreTextes).values(textes);
         if (options.length) {

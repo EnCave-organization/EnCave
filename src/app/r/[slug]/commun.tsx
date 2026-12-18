@@ -131,7 +131,10 @@ export function Coquille({
         </div>
       )}
       <div className="mod-body">{children}</div>
-      <p className="mod-by">{T.par}</p>
+      <p className="mod-by">
+        {T.par} ·{" "}
+        <Lien href={`/r/${slug}/conditions?${new URLSearchParams({ lang: langue, ...(cadre && { cadre: "1" }) })}`}>{T.conditions}</Lien>
+      </p>
       </div>
     </div>
   );

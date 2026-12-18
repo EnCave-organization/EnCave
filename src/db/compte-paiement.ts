@@ -6,6 +6,7 @@ import { and, count, eq } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { caves, journal } from "./schema";
 import type { EtatCompte } from "@/connecteurs/paiement/stripe";
+import type { SaisieMentions } from "@/domaine/caves/mentions";
 
 /** Le compte Stripe créé pour la cave : gardé tout de suite, pour reprendre l'inscription là où elle s'est arrêtée. */
 export function garderCompte(caveId: string, compte: string, b?: Base): Promise<void> {
@@ -65,4 +66,19 @@ const ACTION_ABANDON = "paiement_compte_abandonne";
 export async function comptesAbandonnes(caveId: string, b?: Base): Promise<number> {
   const [r] = await avecCave(caveId, (tx) => tx.select({ n: count() }).from(journal).where(and(eq(journal.caveId, caveId), eq(journal.action, ACTION_ABANDON))), b);
   return r?.n ?? 0;
+}
+
+/** TWINT (Stripe) — Les mentions légales et les conditions propres à la cave, montrées sur sa page de réservation. */
+export function enregistrerMentions(caveId: string, m: SaisieMentions, b?: Base): Promise<void> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      await tx
+        .update(caves)
+        .set({ raisonSociale: m.raisonSociale, formeJuridique: m.formeJuridique, adresse: m.adresse, conditionsParticulieres: m.conditions })
+        .where(eq(caves.id, caveId));
+      await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "mentions_enregistrees" });
+    },
+    b,
+  );
 }

@@ -31,6 +31,13 @@
 .ag-card[data-cible],.ag-cell[data-cible]{outline:2px dashed var(--brand-text);outline-offset:2px}
 .ag-reserver{margin-top:var(--space-2)}
 
+/* Le filtre par offre et par date : sans la classe .chips, qui cachait le champ de date (.chips input). */
+.filtres-plus{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+/* D-091 — Confirmer ou refuser une demande depuis la liste et Aujourd'hui. */
+.b-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.b-acts form{display:contents}
+.todo-row .b-acts{margin-top:0;flex:none}
+
 @container app (max-width:899px){
   .filters .ec-search{max-width:none;flex-basis:100%}
   .filters .chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}
@@ -40,6 +47,14 @@
   .tr > .b-time + .c-main{flex:1 1 60%;order:2}
   .tr > .b-offer{flex:1 1 100%;order:4;color:var(--ink-2);font-size:13px}
   .tr > .b-offer ~ div{order:5}
+  /* Une demande : l'état et les deux boutons sur leur propre ligne, larges pour le pouce. */
+  .tr > .b-etat{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);flex:1 1 100%;order:6}
+  .tr > .b-etat .b-acts{margin:0 0 0 auto}
+  .todo-row{flex-wrap:wrap}
+  .todo-row .b-acts{flex:1 1 100%;justify-content:flex-end}
+  /* Filtres au téléphone : l'offre sur toute la largeur, puis la date et « Filtrer » côte à côte, sans rien de caché. */
+  .filters .filtres-plus{display:grid;grid-template-columns:1fr auto;gap:var(--space-2);overflow:visible;width:100%}
+  .filters .filtres-plus select{grid-column:1 / -1}
   .nb-total{flex:1 1 100%}
 }
 /* 5.1 et 5.6 — Les sept prochains jours en pastilles, puis « Plus tard » : la pastille qui ouvre le calendrier (composants/selecteur-date.tsx). */

@@ -7,6 +7,8 @@ import {
   etatOffre,
   groupeCatalogue,
   lieuDans,
+  nomsOptionsDans,
+  optionsChangees,
   manquesDans,
   bandeauLangues,
   texteManques,
@@ -327,5 +329,38 @@ describe("Campagne 3 du 3.12.2026 — le bandeau de publication", () => {
     const b = bandeauLangues(offre, ["de", "en"]);
     expect(b.titre).toBe("Des langues restent à relire");
     expect(b.texte).toBe("Pas de texte en anglais. Le texte en allemand n'est pas encore relu. Un visiteur ne lit jamais un texte que tu n'as pas validé.");
+  });
+});
+
+describe("Refonte — les options dans la langue du visiteur (D-091)", () => {
+  const offre = {
+    options: [{ nom: "Plateau de fromages", prixCentimes: 1500 }, { nom: "Bouteille à emporter", prixCentimes: 2500 }],
+    textes: [
+      { langue: "de" as const, titre: "Degustation", description: "", etat: "relu" as const, options: ["Käseplatte", "Flasche zum Mitnehmen"] },
+      { langue: "en" as const, titre: "Tasting", description: "", etat: "a_relire" as const, options: ["Cheese board", "Bottle to take away"] },
+    ],
+  };
+  it("allemand relu : les noms allemands", () => {
+    expect(nomsOptionsDans(offre, "de")).toEqual(["Käseplatte", "Flasche zum Mitnehmen"]);
+  });
+  it("traduction pas relue, ou français : les noms français", () => {
+    expect(nomsOptionsDans(offre, "en")).toEqual(["Plateau de fromages", "Bouteille à emporter"]);
+    expect(nomsOptionsDans(offre, "fr")).toEqual(["Plateau de fromages", "Bouteille à emporter"]);
+  });
+  it("un nom traduit vide, ou une option ajoutée depuis : le nom français pour celle-là", () => {
+    const de = { ...offre.textes[0], options: ["Käseplatte", " "] };
+    expect(nomsOptionsDans({ ...offre, textes: [de] }, "de")).toEqual(["Käseplatte", "Bouteille à emporter"]);
+    const plus = { ...offre, options: [...offre.options, { nom: "Visite de la cave", prixCentimes: 0 }] };
+    expect(nomsOptionsDans(plus, "de")).toEqual(["Käseplatte", "Flasche zum Mitnehmen", "Visite de la cave"]);
+  });
+  it("les noms français changent : changement repéré (les traductions repassent à relire)", () => {
+    expect(optionsChangees(offre.options, [{ nom: "Plateau de fromages" }, { nom: "Bouteille à emporter" }])).toBe(false);
+    expect(optionsChangees(offre.options, [{ nom: "Plateau de fromages du Valais" }, { nom: "Bouteille à emporter" }])).toBe(true);
+    expect(optionsChangees(offre.options, [{ nom: "Plateau de fromages" }])).toBe(true);
+  });
+  it("une traduction d'options écrite par la cave est gardée", () => {
+    const de = offre.textes[0];
+    const apres = appliquerTraductions([de], [de], [{ ...de, options: ["Käse", "Flasche"] }]);
+    expect(apres.find((t) => t.langue === "de")?.options).toEqual(["Käse", "Flasche"]);
   });
 });

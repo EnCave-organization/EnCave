@@ -85,6 +85,8 @@ export type TextesModule = {
   /** Une offre pas encore traduite, montrée dans le français de la cave. */
   enFrancais: string;
   par: string;
+  /** TWINT (Stripe) : le lien vers les mentions légales et conditions de la cave, au pied de chaque page. */
+  conditions: string;
   langue: string;
   fermer: string;
   personnes: (n: number) => string;
@@ -165,6 +167,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     reverifiees: "Les places viennent d'être vérifiées.",
     enFrancais: "En français",
     par: "Réservation par EnCave",
+    conditions: "Mentions légales et conditions",
     langue: "Langue",
     fermer: "Fermer",
     personnes: (n) => `${n} ${n > 1 ? "personnes" : "personne"}`,
@@ -253,6 +256,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     reverifiees: "Die Plätze wurden soeben geprüft.",
     enFrancais: "Auf Französisch",
     par: "Buchung mit EnCave",
+    conditions: "Impressum und Bedingungen",
     langue: "Sprache",
     fermer: "Schliessen",
     personnes: (n) => `${n} ${n > 1 ? "Personen" : "Person"}`,
@@ -341,6 +345,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     reverifiees: "Availability was just checked.",
     enFrancais: "In French",
     par: "Booking by EnCave",
+    conditions: "Legal notice and terms",
     langue: "Language",
     fermer: "Close",
     personnes: (n) => `${n} ${n > 1 ? "guests" : "guest"}`,
