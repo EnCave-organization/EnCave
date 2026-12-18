@@ -164,7 +164,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
             <form action={mentionsAction.bind(null, slug)} className="form stack-sm" style={{ marginTop: "var(--space-3)" }}>
               <label className="ec-field">
                 <span className="ec-label">Nom légal</span>
-                <input className="ec-input" name="raisonSociale" defaultValue={cave.raisonSociale} maxLength={MENTIONS_MAX.raisonSociale} placeholder="Raison individuelle : ton prénom et ton nom" />
+                <input className="ec-input" name="raisonSociale" defaultValue={cave.raisonSociale} maxLength={MENTIONS_MAX.raisonSociale} placeholder="Ex. : Claire Dubuis, ou Cave Dubuis SA" />
               </label>
               <label className="ec-field">
                 <span className="ec-label">Forme juridique</span>
