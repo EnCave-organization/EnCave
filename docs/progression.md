@@ -35,6 +35,7 @@ maj: 2026-12-18
 - **Audit du code le 5.12.2026 (D-109) :** cloisonnement entre caves solide ; refactor sans changement visible (−172 lignes dans `src`, tests compris ; doublons fusionnés). 16 bugs rares corrigés le 6.12.2026 sur la même branche, chacun avec son test (PR #114), campagne de la secrétaire sur la branche : aucune régression ; mergée et déployée sur demande de Sam le 6.12.2026 ([[audits/2026-12-05-audit-code]]). Question pour Sam (retour de la campagne) : quand la cave choisit une autre langue pour un visiteur connu, la langue connue prime-t-elle ?
 - **Caves lisibles par les assistants IA le 18.12.2026 (D-112, pari 1 de la vision IA) :** la page `/r/<cave>` porte les offres en schema.org, `/r/<cave>/llms.txt` les donne en texte (fr, de, en, jours libres en direct), `/llms.txt` décrit EnCave sans lister les caves. Chaque réservation en ligne venue de ChatGPT, Perplexity, Claude, Gemini, Copilot ou Le Chat le note au journal (H-34). À Sam : le guichet commun et la réservation directe par les agents.
 - **WhatsApp relié directement le 18.12.2026 (D-113) :** la cave relie son propre WhatsApp Business (coexistence Meta) dans Réglages, Assistant, sans changer de numéro ni d'application. Les messages des visiteurs, vocaux compris, arrivent dans Demandes ; la réponse validée part de son numéro dans les 24 heures ; ce qu'elle répond depuis son téléphone range la demande. Garde-fou `WHATSAPP_MODE` (essai par défaut). En attente : l'application Meta d'EnCave, au nom de Sam.
+- **Fiche Google des caves (E9) préparée le 18.12.2026 (D-114) :** automatisable par l'API Google Business Profile (gratuite) : lien « Réserver » vers la page EnCave, horaires et fermetures, description, photos, relus par la cave avant publication. Plan : [[produit/plans/e9-fiche-google]]. Attend l'accès Google, à demander par Sam ([[acces-api-google-business]]) ; l'étape 0 (tout préparé, la cave colle) attend sa maquette.
 - **Prochaine étape :** le rang 1 est complet en code, E2.6 compris. Reste : une vraie cave pilote (et vérifier avec elle les étapes Google et Outlook, H-24).
 - **Repo nettoyé le 2.12.2026 (D-038) :** il ne garde que le produit. L'outillage Python des niveaux 2 et 3 (scripts, tests, hooks, CI) est retiré ; il reste dans l'historique git.
 
@@ -75,6 +76,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Brevo : signature DKIM d'`encave.ch`** (D-082). Les e-mails partent depuis `samuel@encave.ch` (livrés, tous vers toi en mode test). Pour moins d'indésirables : Brevo, Domaines, `encave.ch`, « Authentifier », puis ajouter les lignes DKIM dans le DNS. Le passage aux vrais visiteurs reste ta décision.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant de choisir la cave pilote, puis écrire « j'ai fini le test » dans le fil.
 - [ ] **Ouvrir l'application Meta d'EnCave pour WhatsApp** (D-113) : portefeuille Meta Business au nom d'EnCave, vérification de l'entreprise, application « WhatsApp », statut de fournisseur technique, puis les variables `WHATSAPP_*` dans Vercel (liste dans `docs/infrastructure.md`). Gratuit chez Meta. Tant que ce n'est pas fait, la carte WhatsApp dit « Bientôt ».
+- [ ] **Demander à Google l'accès à l'API Business Profile** (D-114, gratuit, ≈ 20 min) : étapes dans [[acces-api-google-business]]. Le plus court : te faire ajouter gestionnaire de la fiche d'une cave amie qui a un site. Puis écrire « demande Google envoyée » dans le fil.
 - [ ] Linear : facultatif. Le suivi vit dans ce fichier.
 
 ## À trancher par Sam
@@ -108,6 +110,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 18.12.2026 — Fiche Google des caves
+- Demande de Sam : « doper » les caves partenaires et automatiser la fiche Google. Fait (D-114, H-43) : plan E9 (API Business Profile, lien « Réserver », horaires, description, photos, relecture par la cave, garde-fou `GOOGLE_FICHE_MODE`, étape 0 sans API) et guide de la demande d'accès pour Sam. Pas de code : l'étape 0 attend sa maquette, la suite l'accès Google.
 
 ### 18.12.2026 — WhatsApp relié directement
 - Demande de Sam : intégrer WhatsApp directement dans l'app. Fait (D-113, H-42) : la cave relie son WhatsApp Business en coexistence (elle garde son application), webhook `/api/whatsapp` signé, messages et vocaux dans Demandes, réponse depuis son numéro derrière `WHATSAPP_MODE`, réponses faites depuis le téléphone rangées, jeton chiffré. Essai local : un message signé de bout en bout, compté une seule fois. Attend l'application Meta d'EnCave (Sam).
