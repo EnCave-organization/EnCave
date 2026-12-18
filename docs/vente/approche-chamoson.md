@@ -7,7 +7,7 @@ maj: 2026-12-18
 
 > Pour Sam, qui passe par ses contacts à Chamoson. Rien ne part en ton nom sans toi : ce guide te prépare, tu parles.
 
-**En bref.** Au contact, demande une présentation, pas une vente : « vingt minutes avec la cave pour comprendre comment elle gère ses visites ». À la cave, écoute d'abord (20 minutes), montre ensuite sur *ses* offres (10 minutes), puis imaginez ensemble sa cave en 2030 (10 minutes). Tu repars avec une réponse claire : pilote ou non.
+**En bref.** Au contact, demande une présentation, pas une vente : « trois quarts d'heure avec la cave pour comprendre comment elle gère ses visites ». À la cave, écoute d'abord (20 minutes), montre ensuite sur *ses* offres (10 minutes), puis imaginez ensemble sa cave en 2030 (10 minutes). Tu repars avec une réponse claire : pilote ou non.
 
 ## 1. Quelles caves demander à ton contact
 
@@ -38,7 +38,7 @@ Le contact te prête sa confiance. Demande-lui peu, et dis-lui ce que tu ne fera
 
 > Salut [prénom] ! Je développe EnCave, un outil pour que les caves du Valais gèrent leurs dégustations et leurs visites sans y passer leurs soirées : les réservations arrivent toutes seules, en allemand comme en français, et un assistant répond aux demandes.
 >
-> Je cherche deux ou trois caves de Chamoson pour le tester cet hiver et le construire avec elles. Tu connais bien [cave] : tu serais d'accord de me présenter ? Vingt minutes, à la cave, quand ça les arrange. Je ne viens pas vendre, je veux surtout comprendre comment ils s'organisent.
+> Je cherche deux ou trois caves de Chamoson pour le tester cet hiver et le construire avec elles. Tu connais bien [cave] : tu serais d'accord de me présenter ? Trois quarts d'heure, à la cave, quand ça les arrange. Je ne viens pas vendre, je veux surtout comprendre comment ils s'organisent.
 >
 > Si ce n'est pas le moment pour eux, aucun souci.
 
