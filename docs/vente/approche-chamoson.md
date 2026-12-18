@@ -11,15 +11,22 @@ maj: 2026-12-18
 
 ## 1. Quelles caves demander à ton contact
 
-Chamoson compte 40 caves au registre, dont 25 dans l'association Chamoson Swiss Wine. Ce tri vient de `caves/registre.csv` et de la vérification du 18.12.2026. Les chiffres sont à revérifier avant chaque entretien.
+La commune de Chamoson (avec le village de Saint-Pierre-de-Clages) compte 38 caves au registre, dont 25 dans l'association Chamoson Swiss Wine. Source : `caves/registre.csv` (relevés des 30.11 et 2.12.2026). Les chiffres sont à revérifier avant chaque entretien.
 
-| Ordre | Cave | Pourquoi elle | Ce qu'on lui apporte d'abord |
-| --- | --- | --- | --- |
-| 1 | **Sélection Comby** | Jusqu'à 200 personnes, visites, vignoble, vendanges, 32 avis Google. Site Wix, aucune réservation en ligne, pas de version allemande relevée au scan du 2.12. | Groupes et devis (E3), réservation en allemand (E5), assistant qui répond aux demandes (E6). |
-| 2 | **La Tornale**, **Petite Vertu** | 50 personnes chacune, visites et dégustations, aucune réservation en ligne. | Module sur le site existant (E5), agenda unique. |
-| 3 | **Le Banneret**, **Vieux Pressoir (Crittin)**, **Cave St-Pierre** | Elles paient déjà Eventbrite ou Weezevent pour leurs événements : le besoin est prouvé. | Tout au même endroit, sans commission par billet. |
-| 4 | **Cave Cybèle** | Pas de site. 1,5 ha, 23 vins, visites, vendanges, allemand et italien. Petit budget. | La page de réservation hébergée par EnCave (`/r/<cave>`), sans site à faire. |
-| 4 | **Cave Claire Remondeulaz** | Pas de site, jeune vigneronne active sur Instagram, sur rendez-vous jusqu'à 10 personnes. | Le lien de réservation dans sa bio Instagram, le code QR à la cave. |
+**1. Sélection Comby.** Jusqu'à 200 personnes, visites, vignoble, vendanges, 32 avis Google. Site Wix, aucune réservation en ligne, pas de version allemande relevée.
+*Ce qu'on lui apporte :* groupes et devis (E3), réservation en allemand (E5), assistant qui répond aux demandes (E6).
+
+**2. La Tornale et Petite Vertu.** 50 personnes chacune, visites et dégustations, aucune réservation en ligne.
+*Ce qu'on leur apporte :* le module sur leur site (E5), un seul agenda.
+
+**3. Le Banneret, Vieux Pressoir (Crittin), Cave St-Pierre.** Elles utilisent déjà Eventbrite ou Weezevent pour leurs événements : le besoin existe.
+*Ce qu'on leur apporte :* tout au même endroit, sans frais par billet.
+
+**4. Cave Cybèle.** Pas de site. Petit domaine (1,5 ha), 23 vins, visites, vendanges, allemand et italien.
+*Ce qu'on lui apporte :* la page de réservation hébergée par EnCave (`/r/<cave>`), sans site à faire.
+
+**4. Cave Claire Remondeulaz.** Pas de site, active sur Instagram, 10 personnes au plus.
+*Ce qu'on lui apporte :* le lien de réservation dans sa bio Instagram, le code QR à la cave.
 
 Mon conseil : vise une cave du haut du tableau pour le pilote (beaucoup de visiteurs, un vrai test) et une petite cave sans site pour vérifier que l'outil tient pour une personne seule. Si ton contact connaît quelqu'un d'autre, prends : la meilleure cave est celle qui accepte de te recevoir.
 
@@ -31,7 +38,7 @@ Le contact te prête sa confiance. Demande-lui peu, et dis-lui ce que tu ne fera
 
 > Salut [prénom] ! Je développe EnCave, un outil pour que les caves du Valais gèrent leurs dégustations et leurs visites sans y passer leurs soirées : les réservations arrivent toutes seules, en allemand comme en français, et un assistant répond aux demandes.
 >
-> Je cherche deux ou trois caves de Chamoson pour le tester gratuitement cet hiver et le construire avec elles. Tu connais bien [cave] : tu serais d'accord de me présenter ? Vingt minutes, à la cave, quand ça les arrange. Je ne viens pas vendre, je veux surtout comprendre comment ils s'organisent.
+> Je cherche deux ou trois caves de Chamoson pour le tester cet hiver et le construire avec elles. Tu connais bien [cave] : tu serais d'accord de me présenter ? Vingt minutes, à la cave, quand ça les arrange. Je ne viens pas vendre, je veux surtout comprendre comment ils s'organisent.
 >
 > Si ce n'est pas le moment pour eux, aucun souci.
 
@@ -41,7 +48,7 @@ Le contact te prête sa confiance. Demande-lui peu, et dis-lui ce que tu ne fera
 - Qui, dans la cave, s'occupe des visites et des e-mails (le vigneron, sa femme ou son mari, une secrétaire) ? C'est cette personne qu'il faut voir, pas seulement le patron.
 - Est-ce qu'il y a eu une galère récente (groupe oublié, double réservation, Alémaniques sans réponse) ? Ça te donne la première question de l'entretien.
 
-**Moment.** D'ici le 24 décembre, les caves vendent leurs cartons de fin d'année. Lance les présentations maintenant, et place les entretiens dès la mi-janvier, avant que la taille ne reprenne tout le temps.
+**Moment (mon conseil) :** lance les présentations maintenant, et place les entretiens après les fêtes, dès la mi-janvier. Demande au contact quelle période la cave préfère.
 
 ## 3. Préparer l'entretien
 
@@ -94,7 +101,7 @@ Voir la section 5. C'est le moment où la cave cesse d'être cliente et devient 
 
 ### Conclure (5 min)
 Une seule proposition, simple :
-- **Le pilote :** on met ses offres en ligne ensemble (une heure, je fais la saisie), il utilise EnCave jusqu'aux Caves ouvertes, gratuitement, et on se voit une fois par mois pour corriger ce qui gêne.
+- **Le pilote :** on met ses offres en ligne ensemble (une heure, je fais la saisie), il utilise EnCave sans payer pendant le pilote, et on se voit une fois par mois pour corriger ce qui gêne. *À confirmer par toi avant le premier entretien (D-093) : la gratuité court jusqu'à la porte du rang 1, quand 5 caves paient et utilisent l'agenda chaque semaine.*
 - **En échange :** son avis franc, et le droit de dire « Cave X à Chamoson l'utilise » si ça lui plaît.
 - **Après le pilote :** il fait partie des 5 caves fondatrices, -50 % à vie (D-093), soit 45 CHF par mois pour Essentiel ou 95 CHF pour Cave avec l'assistant.
 
@@ -114,15 +121,13 @@ Le but : que la cave construise EnCave avec toi, pas qu'elle achète un logiciel
 
 **3. Les quatre paris, comme une carte à choisir.** Montre-les et demande lequel il voudrait essayer en premier, avec toi :
 
-| Le pari | Dit simplement | Ce qu'on essaierait avec lui en 2027 |
-| --- | --- | --- |
-| La cave lisible par les assistants | « Quand un Zurichois demande à ChatGPT où goûter du Johannisberg à Chamoson, c'est toi qui sors, avec tes vrais horaires. » | On pose 20 questions à trois assistants, on publie ses offres, on recommence un mois plus tard. Zéro franc. |
-| La mémoire du goût | « Tu te souviens de ce que chaque client a aimé, même trois ans après. » | Un week-end, après chaque visite, il dicte dix secondes. |
-| Ta voix dans la langue du visiteur | « Tu racontes en français, ils t'entendent en allemand. » | Un samedi avec des Alémaniques, son téléphone et des écouteurs. |
-| La mémoire de la cave | « Ton carnet de cuve, dicté, qui répond à tes questions. » | Un week-end de travail en cave, notes à la voix. |
+- **La cave lisible par les assistants.** « Quand un Zurichois demande à ChatGPT où goûter du Johannisberg à Chamoson, c'est toi qui sors, avec tes vrais horaires. » *Essai :* on pose 20 questions à trois assistants, on publie ses offres, on recommence un mois plus tard. Zéro franc.
+- **La mémoire du goût.** « Tu te souviens de ce que chaque client a aimé, même trois ans après. » *Essai :* un week-end, après chaque visite, il dicte dix secondes.
+- **Ta voix dans la langue du visiteur.** « Tu racontes en français, ils t'entendent en allemand. » *Essai :* un samedi avec des Alémaniques, son téléphone et des écouteurs.
+- **La mémoire de la cave.** « Ton carnet de cuve, dicté, qui répond à tes questions. » *Essai :* un week-end de travail en cave, notes à la voix.
 
 ### Chamoson, premier village pilote
-Une idée à tester sur le contact et la première cave, sans rien promettre : Chamoson a 25 caves dans la même association. **« Chamoson, le premier village du vin réservable en ligne, en trois langues, et par les assistants IA. »** Une page commune « Que faire à Chamoson ce samedi ? » avec les créneaux de toutes les caves participantes, un week-end d'essai partagé, un comparatif anonyme des chiffres dès cinq caves (vision, section 5). C'est le terroir avant l'outil, et ça parle à l'association. Contacter l'association est une action en ton nom : à décider après les deux premiers entretiens.
+Une idée à tester sur le contact et la première cave, sans rien promettre : 25 caves de Chamoson et Saint-Pierre-de-Clages sont dans la même association. **« Chamoson, le premier village du vin réservable en ligne, en trois langues, et par les assistants IA. »** Une page commune « Que faire à Chamoson ce samedi ? » avec les créneaux de toutes les caves participantes, un week-end d'essai partagé, un comparatif anonyme des chiffres dès cinq caves (vision, section 5). C'est le terroir avant l'outil, et ça parle à l'association. Contacter l'association est une action en ton nom : à décider après les deux premiers entretiens.
 
 ### Ce qu'il faut dire clairement
 - Le vigneron décide toujours. Les agents font le bureau, pas le vin ni le prix.
@@ -148,5 +153,5 @@ Une idée à tester sur le contact et la première cave, sans rien promettre : C
 4. Remercie ton contact, quel que soit le résultat.
 
 ## À trancher par Sam
-- **Gratuité pendant le pilote :** je l'ai proposée en D-093, tu ne l'as pas confirmée. Ce guide la propose aux caves de Chamoson.
+- **Gratuité pendant le pilote :** je l'ai proposée en D-093, tu ne l'as pas confirmée. Le guide ne la promet qu'une fois que tu as dit oui.
 - **L'idée « Chamoson village pilote »** : on la teste seulement en entretien, ou tu en parles à l'association ?
