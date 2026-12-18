@@ -1,5 +1,5 @@
 /**
- * E6.1 — Le WhatsApp de la cave relié à EnCave (D-112) : relier, délier, retrouver la cave d'un message,
+ * E6.1 — Le WhatsApp de la cave relié à EnCave (D-113) : relier, délier, retrouver la cave d'un message,
  * lire le jeton (chiffré), et noter quand la cave a répondu elle-même depuis son téléphone.
  */
 import { and, eq, inArray } from "drizzle-orm";

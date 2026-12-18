@@ -1,6 +1,6 @@
 "use client";
 /**
- * E6.1 — « Relier mon WhatsApp » (D-112) : l'inscription intégrée de Meta s'ouvre dans une fenêtre ; la cave
+ * E6.1 — « Relier mon WhatsApp » (D-113) : l'inscription intégrée de Meta s'ouvre dans une fenêtre ; la cave
  * choisit son application WhatsApp Business et scanne un code avec son téléphone. Elle garde son application.
  * Le kit de Meta n'est chargé qu'au toucher du bouton (D-057 : rien de lourd au chargement de la page).
  */

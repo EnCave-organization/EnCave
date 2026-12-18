@@ -16,7 +16,7 @@ export async function reglerAssistantAction(slug: string, fd: FormData) {
 }
 
 /**
- * E6.1 — Fin de l'inscription intégrée de Meta (D-112) : le code devient le jeton du WhatsApp de la cave,
+ * E6.1 — Fin de l'inscription intégrée de Meta (D-113) : le code devient le jeton du WhatsApp de la cave,
  * EnCave s'abonne à ses messages et garde le numéro. Le propriétaire seul.
  */
 export async function relierWhatsAppAction(slug: string, p: { code: string; compte: string; numeroId?: string }): Promise<{ erreur: string } | { ok: true }> {

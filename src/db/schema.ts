@@ -121,7 +121,7 @@ export const caves = pgTable("caves", {
   paiementPret: boolean().notNull().default(false),
   /** E8.2 — TWINT est actif sur ce compte (validé cave par cave par Stripe). Sinon : carte seulement. */
   paiementTwint: boolean().notNull().default(false),
-  /** E6.1 — Le WhatsApp de la cave relié à EnCave (D-112) : l'identifiant Meta du numéro. Vide : pas relié. */
+  /** E6.1 — Le WhatsApp de la cave relié à EnCave (D-113) : l'identifiant Meta du numéro. Vide : pas relié. */
   whatsappNumeroId: text().unique(),
   /** E6.1 — Le numéro tel que Meta l'affiche (« +41 79 123 45 67 ») et le compte WhatsApp Business (WABA). */
   whatsappNumero: text(),
@@ -716,7 +716,7 @@ export const demandes = pgTable(
   ],
 );
 
-/** E6.1 — Le jeton d'accès au WhatsApp de la cave (D-112), chiffré (`WHATSAPP_CLE`). À part : jamais lu avec la cave. */
+/** E6.1 — Le jeton d'accès au WhatsApp de la cave (D-113), chiffré (`WHATSAPP_CLE`). À part : jamais lu avec la cave. */
 export const whatsappJetons = pgTable("whatsapp_jetons", {
   caveId: uuid()
     .primaryKey()

@@ -481,7 +481,7 @@ export function reglerAssistant(caveId: string, r: { actif: boolean; automatique
 
 /**
  * Envoie les réponses validées. E-mail : par Brevo, au nom de la cave, derrière le garde-fou.
- * WhatsApp (D-112) : du numéro de la cave relié, derrière le même garde-fou, dans les 24 heures qui suivent
+ * WhatsApp (D-113) : du numéro de la cave relié, derrière le même garde-fou, dans les 24 heures qui suivent
  * le message du visiteur ; sinon (pas relié, fenêtre fermée) la réponse reste à copier.
  */
 export async function expedierReponses(

@@ -1,5 +1,5 @@
 /**
- * E6.1 — WhatsApp relié (D-112) : règles pures. La cave garde son application WhatsApp Business ;
+ * E6.1 — WhatsApp relié (D-113) : règles pures. La cave garde son application WhatsApp Business ;
  * son numéro est aussi relié à EnCave par l'API Cloud de Meta (« coexistence »). Les messages des visiteurs
  * arrivent dans Demandes, et la réponse validée part de son propre numéro.
  * Rien n'envoie ici : l'envoi passe par `src/connecteurs/whatsapp/client.ts`, derrière le garde-fou ci-dessous.

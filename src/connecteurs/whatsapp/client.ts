@@ -1,5 +1,5 @@
 /**
- * WhatsApp : l'API Cloud de Meta (D-112). EnCave est « fournisseur technique » : la cave relie son numéro par
+ * WhatsApp : l'API Cloud de Meta (D-113). EnCave est « fournisseur technique » : la cave relie son numéro par
  * l'inscription intégrée de Meta (Embedded Signup, en coexistence avec son application WhatsApp Business).
  * Ce connecteur fait ce qu'on lui demande : la décision d'envoyer (garde-fou) se prend avant, dans `src/db/demandes.ts`.
  * Doc : https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users

@@ -5,7 +5,7 @@ import { configWhatsApp, lireWebhook, signatureValide } from "@/domaine/whatsapp
 import { memeTexte } from "../secret";
 
 /**
- * E6.1 — Le webhook de Meta (D-112) : les messages WhatsApp des visiteurs aux caves reliées.
+ * E6.1 — Le webhook de Meta (D-113) : les messages WhatsApp des visiteurs aux caves reliées.
  * GET : Meta vérifie l'adresse une fois (jeton de `WHATSAPP_JETON_VERIFICATION`).
  * POST : un avis n'est cru que signé par le secret de l'application. Le message est lu avant de répondre :
  * une erreur rend 500 et Meta renvoie l'avis plus tard ; un avis renvoyé ne compte qu'une fois.

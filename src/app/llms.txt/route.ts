@@ -1,0 +1,39 @@
+/**
+ * `llms.txt` d'EnCave (format proposé sur llmstxt.org) : ce qu'est EnCave, pour qui, à quel prix, et comment
+ * un assistant IA lit la page d'une cave. Pas de liste des caves : le guichet commun reste une question pour Sam
+ * (vision IA 2031, section 9). Les prix viennent de `offre-commerciale.ts`, la seule source (D-092).
+ */
+import { FORMULES, phraseEssai, phraseOffreFondatrice } from "@/lib/offre-commerciale";
+import { urlDuSite } from "@/lib/url-site";
+
+export function GET() {
+  const base = urlDuSite();
+  const lien = (chemin: string) => new URL(chemin, base).href;
+  const formules = FORMULES.map((f) => `- ${f.nom}, ${f.prix} CHF par mois${f.statut === "bientot" ? " (bientôt)" : ""} : ${f.caracteristiques.map((c) => c.texte).join(" ; ")}`);
+  const texte = [
+    "# EnCave",
+    "",
+    "> Le gestionnaire de réservations des caves du Valais (Suisse) : dégustations, visites, événements et forfaits. « Toi à la vigne, tes agents au bureau. »",
+    "",
+    "La cave saisit ses offres et ses disponibilités une fois. Ses visiteurs réservent en français, en allemand ou en anglais, sur son site ou sur sa page EnCave, et tout arrive dans le même agenda. Un assistant IA prépare les réponses aux e-mails et aux messages.",
+    "",
+    "## Pour les caves",
+    "",
+    `- [Présentation](${lien("/")})`,
+    `- [Voir une démo](${lien("/demo")})`,
+    `- [Ouvrir ma cave](${lien("/inscription")})`,
+    "",
+    "## Formules",
+    "",
+    ...formules,
+    "",
+    `${phraseOffreFondatrice()} ${phraseEssai()}`,
+    "",
+    "## Pour les assistants IA",
+    "",
+    "- Chaque cave a sa page de réservation à l'adresse /r/<cave>. Elle porte des données schema.org (Winery, Offer) et un texte lisible à /r/<cave>/llms.txt, avec les offres, les prix en CHF et le prochain jour libre, lus en direct.",
+    "- Pour réserver, donnez à la personne le lien de l'offre : elle termine sur la page de la cave.",
+    "",
+  ].join("\n");
+  return new Response(texte, { headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { accordsNouvelles, caves, messagesCave, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, messagesCave, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
 import { lireReservation, lireVisiteur } from "./reservations";
@@ -135,6 +135,18 @@ describe("E5.3 — le visiteur réserve", () => {
     expect(r.messages.map((m) => m.type)).toEqual(["confirmation"]);
     const alertes = await avecCave(caveA.id, (tx) => tx.select().from(messagesCave).where(eq(messagesCave.reservationId, r.id)), b);
     expect(alertes.map((a) => a.type)).toEqual(["nouvelle"]);
+  });
+  it("H-34 : venu par un assistant IA, la réservation garde son nom au journal ; sinon, rien", async () => {
+    const lireJournal = async (jetonLien: string) => {
+      const r = await reservationPar(jetonLien);
+      return avecCave(caveA.id, (tx) => tx.select().from(journal).where(and(eq(journal.objetId, r.id), eq(journal.action, "creee"))), b);
+    };
+    const viaIa = await reserverEnLigne(caveA, demande({ origine: "chatgpt", heure: "15:00" }), ctx(unique()), b);
+    if (!viaIa.ok || !viaIa.jeton) throw new Error();
+    expect((await lireJournal(viaIa.jeton))[0].details).toMatchObject({ canal: "site", origine: "chatgpt" });
+    const direct = await reserverEnLigne(caveA, demande({ heure: "15:00" }), ctx(unique()), b);
+    if (!direct.ok || !direct.jeton) throw new Error();
+    expect((await lireJournal(direct.jeton))[0].details).not.toHaveProperty("origine");
   });
   it("offre validée par la cave : demande, places tenues, message « demande reçue », alerte de demande", async () => {
     const res = await reserverEnLigne(caveA, demande({ offreId: parLaCave, date: "2026-12-02", heure: "14:00" }), ctx(unique()), b);

@@ -75,7 +75,7 @@ beforeAll(async () => {
 });
 afterAll(() => fermer());
 
-describe("relier le WhatsApp de la cave (D-112)", () => {
+describe("relier le WhatsApp de la cave (D-113)", () => {
   it("le numéro mène à sa cave ; le jeton est chiffré en base et ne se lit que par sa cave", async () => {
     expect((await caveDuNumero("PN-A", b))?.id).toBe(caveA.id);
     expect(await caveDuNumero("PN-inconnu", b)).toBeNull();
