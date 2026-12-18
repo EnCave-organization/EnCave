@@ -20,7 +20,7 @@ Le secteur de Chamoson compte 38 caves au registre (26 à Chamoson, 12 à Saint-
 *Ce qu'on leur apporte :* le module sur leur site (E5), un seul agenda.
 
 **3. Le Banneret, Vieux Pressoir (Crittin), Cave St-Pierre.** Elles utilisent déjà Eventbrite ou Weezevent pour leurs événements : le besoin existe.
-*Ce qu'on leur apporte :* tout au même endroit, sans frais par billet.
+*Ce qu'on leur apporte :* tout au même endroit, sans commission EnCave sur les billets (les frais de paiement en ligne de Stripe restent à la cave).
 
 **4. Cave Cybèle.** Pas de site. Petit domaine (1,5 ha), 23 vins, visites, vendanges, allemand et italien.
 *Ce qu'on lui apporte :* la page de réservation hébergée par EnCave (`/r/<cave>`), sans site à faire.
@@ -36,7 +36,7 @@ Le contact te prête sa confiance. Demande-lui peu, et dis-lui ce que tu ne fera
 
 **Message (WhatsApp ou de vive voix), à adapter à ta façon de parler :**
 
-> Salut [prénom] ! Je développe EnCave, un outil pour que les caves du Valais gèrent leurs dégustations et leurs visites sans y passer leurs soirées : les réservations arrivent toutes seules, en allemand comme en français, et un assistant prépare les réponses aux demandes, qu'il n'a plus qu'à valider.
+> Salut [prénom] ! Je développe EnCave, un outil pour que les caves du Valais gèrent leurs dégustations et leurs visites sans y passer leurs soirées : les visiteurs réservent seuls en ligne, en allemand comme en français, et un assistant prépare les réponses aux demandes, qu'il n'a plus qu'à valider.
 >
 > Je cherche deux ou trois caves de Chamoson pour le tester cet hiver et le construire avec elles. Tu connais bien [cave] : tu serais d'accord de me présenter ? Trois quarts d'heure, à la cave, quand ça les arrange. Je ne viens pas vendre, je veux surtout comprendre comment ils s'organisent.
 >
@@ -65,7 +65,7 @@ Donne-moi le nom de la cave : je fais sa fiche (`/fiche-cave`) et je te prépare
 ### L'état réel du produit, pour ne rien promettre de faux
 - **Prêt :** offres en trois langues, agenda, réservations, page et module de réservation, liste du jour, paiement par carte (test), lien avec Google ou Outlook Agenda.
 - **Pas encore branché :** les e-mails aux visiteurs sont en mode essai (ils partent vers toi tant que tu n'as pas dit « on passe en réel »). La boîte e-mail et le WhatsApp de la cave ne sont pas encore reliés : pour l'instant, on colle le message reçu dans l'assistant. TWINT attend la validation de Stripe.
-- Phrase honnête : « Tout ce que je te montre marche. Pour les e-mails et WhatsApp, on les branche ensemble pendant le pilote. »
+- Phrase honnête : « Tout ce que je te montre marche, en mode essai. Les vrais envois, les e-mails et WhatsApp, on les branche ensemble pendant le pilote. »
 
 ## 4. L'entretien (45 minutes)
 
