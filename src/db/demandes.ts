@@ -14,6 +14,9 @@ import { creerDans, SaisieReservationRefusee, type NouvelleReservation } from ".
 import { verifierSaisie } from "@/domaine/reservations/regles";
 import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
+import { envoyerTexte } from "@/connecteurs/whatsapp/client";
+import { configWhatsApp, decisionWhatsApp, RAISON_WHATSAPP, type ConfigWhatsApp } from "@/domaine/whatsapp/regles";
+import { jetonWhatsApp } from "./whatsapp";
 import { ajouterJours, dateLocale, jourDeSemaine, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
 import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { AnalyseImpossible, langueRetenue, type Analyse, type Analyseur, type ContexteAnalyse } from "@/domaine/demandes/analyse";
@@ -111,7 +114,15 @@ export function lienReservation(slug: string, p: { langue: Langue; offreId: stri
   return `${adresseApp()}/r/${slug}?${q}`;
 }
 
-export type Entrant = { canal: CanalDemande; expediteurNom: string; expediteurContact: string; sujet: string; texte: string };
+export type Entrant = {
+  canal: CanalDemande;
+  expediteurNom: string;
+  expediteurContact: string;
+  sujet: string;
+  texte: string;
+  /** E6.1 — L'identifiant du message chez Meta : un même message ne s'inscrit qu'une fois. */
+  idExterne?: string;
+};
 
 export type Reception = { ignoree: true } | { ignoree: false; id: string; etat: EtatDemande; envoiAuto: boolean };
 
@@ -204,9 +215,13 @@ export async function recevoirDemande(
           reponduLe: auto ? maintenant : null,
           envoi: auto ? "a_envoyer" : null,
           visiteurId: connu?.id ?? null,
+          idExterne: e.idExterne ?? null,
           modifieeLe: maintenant,
         })
+        .onConflictDoNothing({ target: [demandes.caveId, demandes.idExterne] })
         .returning({ id: demandes.id, etat: demandes.etat });
+      // Le même message, reçu deux fois au même instant : le second ne compte pas.
+      if (!r) return { ignoree: true as const };
       await noterDemande(tx, cave.id, r.id, "recue", { canal: e.canal, etat: r.etat, auto });
       return { ignoree: false as const, id: r.id, etat: r.etat, envoiAuto: auto };
     },
@@ -466,13 +481,21 @@ export function reglerAssistant(caveId: string, r: { actif: boolean; automatique
 
 /**
  * Envoie les réponses validées. E-mail : par Brevo, au nom de la cave, derrière le garde-fou.
- * WhatsApp : le compte de la cave n'est pas encore relié (E6.1) ; la réponse reste à copier.
+ * WhatsApp (D-112) : du numéro de la cave relié, derrière le même garde-fou, dans les 24 heures qui suivent
+ * le message du visiteur ; sinon (pas relié, fenêtre fermée) la réponse reste à copier.
  */
 export async function expedierReponses(
   caveId: string,
-  { config = configEnvoi(process.env), envoyer, b }: { config?: ConfigEnvoi; envoyer?: typeof envoyerEmail; b?: Base } = {},
+  {
+    config = configEnvoi(process.env),
+    configWa = configWhatsApp(process.env),
+    envoyer,
+    envoyerWa = envoyerTexte,
+    maintenant = new Date(),
+    b,
+  }: { config?: ConfigEnvoi; configWa?: ConfigWhatsApp; envoyer?: typeof envoyerEmail; envoyerWa?: typeof envoyerTexte; maintenant?: Date; b?: Base } = {},
 ): Promise<number> {
-  const { cave, aEnvoyer } = await avecCave(
+  const { cave, aEnvoyer, jetonWa } = await avecCave(
     caveId,
     async (tx) => {
       const [cave] = await tx.select().from(caves).where(eq(caves.id, caveId));
@@ -485,17 +508,23 @@ export async function expedierReponses(
         .where(or(eq(demandes.envoi, "a_envoyer"), and(eq(demandes.envoi, "en_cours"), lt(demandes.modifieeLe, coupe))))
         .returning();
       aEnvoyer.sort((x, y) => (x.reponduLe?.getTime() ?? 0) - (y.reponduLe?.getTime() ?? 0));
-      return { cave, aEnvoyer };
+      const jetonWa = cave.whatsappNumeroId && aEnvoyer.some((d) => d.canal === "whatsapp") ? await jetonWhatsApp(tx, configWa.cle) : null;
+      return { cave, aEnvoyer, jetonWa };
     },
     b,
   );
   let partis = 0;
   for (const d of aEnvoyer) {
-    const decision = d.canal === "whatsapp" ? "bloquer" : decisionEnvoi(config, d.expediteurContact);
     let etat: Demande["envoi"] = "envoye";
     let erreur: string | null = null;
-    if (d.canal === "whatsapp") [etat, erreur] = ["bloque", "WhatsApp n'est pas encore relié : copie la réponse dans WhatsApp."];
-    else if (decision !== "envoyer") [etat, erreur] = [ETAT_DE[decision], ERREUR_DE[decision] ?? null];
+    if (d.canal === "whatsapp") {
+      [etat, erreur] = await repondreSurWhatsApp(d, { numeroId: cave.whatsappNumeroId, jeton: jetonWa }, { configWa, envoyerWa, maintenant });
+      if (etat === "envoye") partis++;
+      await avecCave(caveId, (tx) => tx.update(demandes).set({ envoi: etat, erreurEnvoi: erreur }).where(eq(demandes.id, d.id)), b);
+      continue;
+    }
+    const decision = decisionEnvoi(config, d.expediteurContact);
+    if (decision !== "envoyer") [etat, erreur] = [ETAT_DE[decision], ERREUR_DE[decision] ?? null];
     else {
       try {
         // 8.5 — Mis en page avec le nom et les coordonnées de la cave, dans la langue du visiteur.
@@ -519,6 +548,24 @@ export async function expedierReponses(
     await avecCave(caveId, (tx) => tx.update(demandes).set({ envoi: etat, erreurEnvoi: erreur }).where(eq(demandes.id, d.id)), b);
   }
   return partis;
+}
+
+/** E6.1 — Une réponse WhatsApp : du numéro de la cave, ou à copier quand elle ne peut pas partir. */
+async function repondreSurWhatsApp(
+  d: Demande,
+  relie: { numeroId: string | null; jeton: string | null },
+  { configWa, envoyerWa, maintenant }: { configWa: ConfigWhatsApp; envoyerWa: typeof envoyerTexte; maintenant: Date },
+): Promise<[NonNullable<Demande["envoi"]>, string | null]> {
+  if (!relie.numeroId || !relie.jeton) return ["bloque", "WhatsApp n'est pas relié : copie la réponse dans WhatsApp."];
+  const decision = decisionWhatsApp(configWa, d.expediteurContact, d.recueLe, maintenant);
+  if (decision === "simuler") return ["simule", RAISON_WHATSAPP.simuler];
+  if (decision !== "envoyer") return ["bloque", RAISON_WHATSAPP[decision]];
+  try {
+    await envoyerWa({ numeroId: relie.numeroId, jeton: relie.jeton, a: d.expediteurContact, texte: d.reponse ?? "" }, { version: configWa.versionApi });
+    return ["envoye", null];
+  } catch (e) {
+    return ["echec", e instanceof Error ? e.message : "Échec de l'envoi."];
+  }
 }
 
 /** La tâche du soir reprend les réponses validées restées sans envoi (envoi interrompu). */

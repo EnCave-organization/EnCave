@@ -134,6 +134,13 @@
       "when": 1796547420823,
       "tag": "0018_cible_remboursement",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797615296873,
+      "tag": "0019_whatsapp",
+      "breakpoints": true
     }
   ]
 }

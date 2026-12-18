@@ -280,7 +280,7 @@ function Actions({ slug, d, ecrire, gere }: { slug: string; d: FicheDemande; ecr
 
 function Envoi({ d }: { d: FicheDemande }) {
   if (!d.reponse || !d.reponduLe || !["envoyee", "inscrite", "repondue"].includes(d.etat)) return null;
-  const aCopier = d.envoi === "bloque" && d.canal === "whatsapp";
+  const aCopier = (d.envoi === "bloque" || d.envoi === "simule") && d.canal === "whatsapp";
   return (
     <div className="bubble bubble--out">
       <div className="bubble-meta">

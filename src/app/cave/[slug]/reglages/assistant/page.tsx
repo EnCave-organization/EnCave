@@ -3,7 +3,9 @@ import { Toast } from "@/composants/toast";
 import { LIBELLES_CATEGORIE, TOUJOURS_DEMANDER } from "@/domaine/demandes/choix";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
-import { reglerAssistantAction } from "./actions";
+import { delierWhatsAppAction, reglerAssistantAction } from "./actions";
+import { RelierWhatsApp } from "./relier-whatsapp";
+import { configWhatsApp, reliable } from "@/domaine/whatsapp/regles";
 
 export const metadata = { title: "Assistant · Réglages · EnCave" };
 
@@ -25,6 +27,7 @@ export default async function PageReglagesAssistant({ params, searchParams }: Pa
   const { slug } = await params;
   const q = await searchParams;
   const cave = await caveOu404(slug, "reglages_assistant");
+  const config = configWhatsApp(process.env);
   return (
     <>
       <div className="head">
@@ -67,15 +70,48 @@ export default async function PageReglagesAssistant({ params, searchParams }: Pa
               Les groupes et les devis, et ces messages : {TOUJOURS_DEMANDER.map((c) => LIBELLES_CATEGORIE[c].toLowerCase()).join(", ")}. L&apos;assistant ne propose jamais de prix ni de place qui ne sont pas dans EnCave.
             </p>
           </section>
+          <section className="ec-card" id="whatsapp">
+            <h2 className="ec-card-title">WhatsApp</h2>
+            {cave.whatsappNumero ? (
+              <>
+                <p className="muted">
+                  Relié : <b>{cave.whatsappNumero}</b>. Les messages de tes visiteurs arrivent dans Demandes, messages vocaux compris, et tes réponses partent de ton numéro. Tu
+                  gardes ton application WhatsApp Business : ce que tu y réponds range la demande.
+                </p>
+                {config.mode !== "reel" && <p className="ec-help">{config.mode === "essai" ? "Mode essai : les réponses sont préparées, rien ne part encore." : "Mode test : les réponses ne partent que vers les numéros de test."}</p>}
+                <form action={delierWhatsAppAction.bind(null, slug)} style={{ marginTop: 12 }}>
+                  <button type="submit" className="ec-btn ec-btn--sm">
+                    Délier mon WhatsApp
+                  </button>
+                </form>
+              </>
+            ) : reliable(config) ? (
+              <>
+                <p className="muted">
+                  Relie le WhatsApp Business de la cave : les messages de tes visiteurs arrivent dans Demandes, et tes réponses partent de ton numéro. Tu gardes ton
+                  application sur ton téléphone. Il faut WhatsApp Business (gratuit) et ton téléphone à portée de main pour scanner un code.
+                </p>
+                <div style={{ marginTop: 16, display: "grid", gap: 8, justifyItems: "start" }}>
+                  <RelierWhatsApp slug={slug} appId={config.appId!} configId={config.configId!} version={config.versionApi} />
+                </div>
+              </>
+            ) : (
+              <p className="muted">
+                Bientôt : relier le WhatsApp de la cave en un geste. En attendant, colle un message reçu dans Demandes : l&apos;assistant le lit de la même façon.
+              </p>
+            )}
+          </section>
           <section className="ec-card">
-            <h2 className="ec-card-title">Canaux</h2>
+            <h2 className="ec-card-title">E-mail</h2>
             <p className="muted">
-              E-mail et WhatsApp ne sont pas encore reliés. En attendant, colle un message reçu dans Demandes : l&apos;assistant le lit de la même façon. Les messages sans rapport avec une réservation ne sont ni lus en détail ni conservés.
+              Pas encore relié. En attendant, colle un message reçu dans Demandes. Les messages sans rapport avec une réservation ne sont ni lus en détail ni conservés.
             </p>
           </section>
         </aside>
       </div>
       {q.fait === "assistant" && <Toast texte="Réglages de l'assistant enregistrés." />}
+      {q.fait === "whatsapp" && <Toast texte="WhatsApp relié : les messages de tes visiteurs arrivent dans Demandes." />}
+      {q.fait === "whatsapp_delie" && <Toast texte="WhatsApp délié." />}
     </>
   );
 }
