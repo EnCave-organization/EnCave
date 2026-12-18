@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-16
+maj: 2026-12-18
 ---
 
 # Progression
@@ -76,6 +76,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
+  - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. À confirmer par Sam : la gratuité pendant le pilote (D-093).
 - **Questions ouvertes de la référence (section 13) :** séjours, paiement par offre, prix, portails. Elles se tranchent avec la cave pilote.
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
 - **Vérifier ton contrat de travail** (autorisation d'activité accessoire) avant de facturer quoi que ce soit.
@@ -102,6 +103,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 18.12.2026 — Approcher les caves de Chamoson
+- Demande de Sam : quoi dire à ses contacts de Chamoson, comment préparer l'entretien avec une cave, et imaginer son futur avec elle. Fait : `docs/vente/approche-chamoson.md` (message au contact, préparation, entretien de 45 min, quatre paris de la vision racontés à la cave, idée « Chamoson village pilote »). Aucun contact pris par l'agent.
 
 ### 16.12.2026 — Vision IA du vin en 2031
 - Demande de Sam : les usages IA les plus innovants, où va l'IA d'ici 5 ans, et les changements de paradigme (exemple : Skydive d'OpenAI, l'ordinateur dirigé à la voix). Fait par l'agent `tech-lead` sur Fable, à la demande de Sam : `docs/produit/vision-ia-2031.md` (D-111), hypothèses H-33 à H-41.
