@@ -10,6 +10,7 @@ import { envoyerBientot } from "@/app/envois";
 import { trouverCave } from "@/db/offres";
 import { adresseIp, cleFormulaire, reserverEnLigne } from "@/db/en-ligne";
 import { attenteAvantVerification, langueDuModule } from "@/domaine/module/regles";
+import { assistantConnu, COOKIE_ORIGINE } from "@/domaine/visibilite-ia/regles";
 import { adresse, COOKIE_SAISIE, type Etat, type Saisie } from "./commun";
 
 const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "");
@@ -39,6 +40,7 @@ export async function reserver(slug: string, fd: FormData) {
     remarques: texte(fd, "remarques").slice(0, 1000),
   };
   const cle = cleFormulaire();
+  const pot = await cookies();
   // E5.8 — Un visiteur trop rapide (remplissage automatique) attend le reste du délai, il n'est pas refusé.
   const attente = attenteAvantVerification(texte(fd, "jeton"), new Date(), cle, { delaiMinSecondes: cave.moduleDelaiMinSecondes, delaiMaxMinutes: cave.moduleDelaiMaxMinutes });
   // Un robot qui a rempli le champ piège n'attend pas : il reçoit tout de suite la même réponse que tout le monde.
@@ -57,10 +59,10 @@ export async function reserver(slug: string, fd: FormData) {
       langue,
       jetonFormulaire: texte(fd, "jeton"),
       piege: texte(fd, "site_web"),
+      origine: assistantConnu(pot.get(COOKIE_ORIGINE)?.value),
     },
     { maintenant: new Date(), adresseIp: adresseIp(enTetes), cle },
   );
-  const pot = await cookies();
   if (!r.ok) {
     // Le visiteur ne retape rien : sa saisie revient dans le formulaire (gardée 10 minutes dans son navigateur, rien en base).
     // SameSite=None et Partitioned : le module vit souvent dans un cadre, sur le site de la cave.

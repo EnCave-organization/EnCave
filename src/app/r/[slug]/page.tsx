@@ -1,6 +1,7 @@
 import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import type { Metadata } from "next";
+import { cache } from "react";
 import Form from "next/form";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -22,8 +23,22 @@ import { Compteur } from "./compteur";
 import { majuscule } from "@/domaine/calendrier/format";
 import { formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { messageDe } from "@/lib/message";
+import { urlDuSite } from "@/lib/url-site";
+import { donneesStructurees, jsonLdSur } from "@/domaine/visibilite-ia/regles";
 
-export const metadata: Metadata = { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
+/** Une seule lecture de la cave par affichage : les métadonnées et la page la partagent (D-057). */
+const caveDe = cache(trouverCave);
+
+/** Le nom de la cave dans le titre, et le lien vers sa version texte pour les assistants IA (pari 1, H-33). */
+export async function generateMetadata({ params }: PageProps<"/r/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const cave = await caveDe(slug);
+  return {
+    title: cave ? `Réserver · ${cave.nom}` : "Réserver",
+    referrer: "strict-origin-when-cross-origin",
+    ...(cave ? { alternates: { types: { "text/markdown": `/r/${encodeURIComponent(slug)}/llms.txt` } } } : {}),
+  };
+}
 
 const entier = (v: string | undefined, defaut: number) => (v && /^\d{1,3}$/.test(v) ? Number(v) : defaut);
 
@@ -38,7 +53,7 @@ function lireEtat(q: Record<string, string | string[] | undefined>): Etat {
 export default async function PageModule({ params, searchParams }: PageProps<"/r/[slug]">) {
   const { slug } = await params;
   const etat = lireEtat(await searchParams);
-  const cave = await trouverCave(slug);
+  const cave = await caveDe(slug);
   if (!cave) notFound();
   const enTetes = await headers();
   const langue = langueDuModule(etat.lang, enTetes.get("accept-language"), cave.langues);
@@ -53,6 +68,8 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   if (!o || etat.etape === "offre") {
     return (
       <Coquille {...base} etape={0}>
+        {/* Pari 1 (H-33) : la cave et ses offres en données schema.org, pour les moteurs et les assistants IA. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSur(donneesStructurees(cave, m.offres, langue, urlDuSite())) }} />
         <Erreur texte={erreur} />
         <h1 className="mod-titre">{T.choisirOffre}</h1>
         {m.offres.length ? (
