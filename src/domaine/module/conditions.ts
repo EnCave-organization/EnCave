@@ -177,8 +177,8 @@ export function sectionsConditions(cave: CaveConditions, offres: OffreConditions
       lignes: [
         T.exploitant(nomLegal, forme),
         `${T.adresse}${sep}${cave.adresse}`,
-        ...(cave.email?.trim() ? [`${T.email}${sep}${cave.email.trim()}`] : []),
-        ...(cave.telephone?.trim() ? [`${T.telephone}${sep}${cave.telephone.trim()}`] : []),
+        // TWINT demande un e-mail ou un téléphone : le téléphone d'abord ; l'e-mail seulement sans téléphone (D-112 : le moins publié possible).
+        ...(cave.telephone?.trim() ? [`${T.telephone}${sep}${cave.telephone.trim()}`] : cave.email?.trim() ? [`${T.email}${sep}${cave.email.trim()}`] : []),
         T.role(cave.nom),
       ],
     },

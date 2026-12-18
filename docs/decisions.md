@@ -705,3 +705,15 @@ maj: 2026-12-16
 **Alternatives écartées :** un serveur MCP public ou un annuaire des caves (c'est le guichet commun, qui touche « pas de portail EnCave », à Sam) ; ouvrir la réservation directe aux agents (attend le signal de H-34, 5 % des réservations en ligne) ; une colonne en base pour l'origine (le journal suffit à mesurer, sans migration).
 **Décidé par :** agent, à la demande de Sam.
 **Statut :** active
+
+## D-114 · 18.12.2026 · L'app prête à montrer et à passer en réel pour la cave pilote
+**Décision :** cinq changements pour les entretiens de janvier (« finaliser l'app à montrer », Sam).
+1. **TWINT :** chaque cave a une page publique de mentions légales et de conditions (`/r/<cave>/conditions`, en français, allemand, anglais), reliée au pied de sa page de réservation : nom légal, forme juridique, adresse, téléphone (ou e-mail sans téléphone), prix en CHF, règles de réservation, d'annulation et de remboursement de chaque offre, âge minimum, données. Saisie dans Réglages, Paiement, avec la liste de ce qui manque encore. Le compte Stripe d'une nouvelle cave annonce cette page comme site. Source des exigences : https://docs.stripe.com/payments/twint (« Account eligibility »).
+2. **Options traduites :** le nom des options voyage avec la traduction de l'offre (proposé par l'IA, relu par la cave) ; le visiteur le lit dans sa langue ; un nom français changé fait relire la traduction, comme le lieu.
+3. **Refonte (D-091) :** une demande simple se confirme ou se refuse depuis la liste « À traiter » et depuis Aujourd'hui ; un groupe à chiffrer garde la fiche. Le filtre par date des réservations, caché par la règle des pastilles, est visible au téléphone.
+4. **Démo au présent :** les réservations et les soirées de la cave fictive suivent le jour du semis (mardi à samedi, hors fermetures) ; « Remettre la démo à zéro » la recale avant chaque entretien.
+5. **Avis Stripe testés** (relecture de la PR #76) : route des avis et installation au build ; aucune bascule faite. La liste [[bascule-reel]] dit qui fait quoi, dans quel ordre. Démo guidée : [[vente/demo-10-minutes]].
+**Pourquoi :** sans mentions ni conditions sur la page de la cave, Stripe ne valide pas TWINT ; une démo aux dates passées montre une cave morte ; les testeurs demandaient la confirmation en un geste.
+**Alternatives écartées :** un lien vers les conditions générales du site de la cave (beaucoup n'en ont pas) ; un modèle de CGV à recopier (EnCave écrit déjà les règles qu'il applique) ; maquette `ux-ui` pour deux boutons qui reprennent ceux de la fiche ; options traduites dans une table à part (une colonne dans les textes de l'offre suffit).
+**Décidé par :** agent, à la demande de Sam.
+**Statut :** active

@@ -13,6 +13,10 @@ describe("TWINT — les mentions et conditions de la page de la cave", () => {
     expect(t).toContain("Claire Dubuis (raison individuelle)");
     expect(t).toContain("Adresse : Chemin des Murets 3, 1926 Fully");
     expect(t).toContain("E-mail : cave@example.ch");
+    // Avec un téléphone, l'e-mail n'est plus publié.
+    const avecTel = texte(sectionsConditions({ ...cave, telephone: "027 746 00 00" }, [], "fr"));
+    expect(avecTel).toContain("Téléphone : 027 746 00 00");
+    expect(avecTel).not.toContain("cave@example.ch");
     expect(t).toContain("francs suisses (CHF)");
     expect(t).toContain("Dégustation : annulation gratuite jusqu'à 2 jours avant.");
     expect(t).toContain("18 ans");
