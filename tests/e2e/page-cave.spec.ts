@@ -23,6 +23,8 @@ test("la page hébergée montre la cave sous ses offres, dans la langue du visit
 
 test("Réglages, Page de la cave : un cépage ajouté apparaît sur la page, puis se retire", async ({ page }) => {
   await page.goto("/cave/trois-murets/reglages/presentation");
+  // Le formulaire s'envoie sans recharger : attendre que la page soit prête avant de taper.
+  await page.waitForLoadState("networkidle");
   const cepages = page.getByLabel("Cépages");
   const avant = await cepages.inputValue();
   await cepages.fill(`${avant}, Syrah`);
@@ -31,6 +33,8 @@ test("Réglages, Page de la cave : un cépage ajouté apparaît sur la page, pui
   await page.goto(`${R}?lang=fr`);
   await expect(page.getByRole("region", { name: "La cave" }).getByRole("listitem").filter({ hasText: "Syrah" })).toBeVisible();
   await page.goto("/cave/trois-murets/reglages/presentation");
+  // Le formulaire s'envoie sans recharger : attendre que la page soit prête avant de taper.
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Cépages").fill(avant);
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Page enregistrée.")).toBeVisible();
@@ -38,6 +42,8 @@ test("Réglages, Page de la cave : un cépage ajouté apparaît sur la page, pui
 
 test("Réglages, Page de la cave : une adresse qui n'en est pas une est refusée avec une phrase claire", async ({ page }) => {
   await page.goto("/cave/trois-murets/reglages/presentation");
+  // Le formulaire s'envoie sans recharger : attendre que la page soit prête avant de taper.
+  await page.waitForLoadState("networkidle");
   const histoire = page.getByLabel("En français");
   await histoire.fill("Un texte en cours d'écriture.");
   await page.getByLabel("Autres pages (Instagram, Facebook…)").fill("bonjour");
