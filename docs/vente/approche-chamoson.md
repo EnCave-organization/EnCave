@@ -11,10 +11,10 @@ maj: 2026-12-18
 
 ## 1. Quelles caves demander à ton contact
 
-La commune de Chamoson (avec le village de Saint-Pierre-de-Clages) compte 38 caves au registre, dont 25 dans l'association Chamoson Swiss Wine. Source : `caves/registre.csv` (relevés des 30.11 et 2.12.2026). Les chiffres sont à revérifier avant chaque entretien.
+Le secteur de Chamoson compte 38 caves au registre (26 à Chamoson, 12 à Saint-Pierre-de-Clages), dont 25 dans l'association Chamoson Swiss Wine. Source : `caves/registre.csv` (relevés des 30.11 et 2.12.2026). Les chiffres sont à revérifier avant chaque entretien.
 
 **1. Sélection Comby.** Jusqu'à 200 personnes, visites, vignoble, vendanges, 32 avis Google. Site Wix, aucune réservation en ligne, pas de version allemande relevée.
-*Ce qu'on lui apporte :* groupes et devis (E3), réservation en allemand (E5), assistant qui répond aux demandes (E6).
+*Ce qu'on lui apporte :* groupes et devis (E3), réservation en allemand (E5), assistant qui prépare les réponses aux demandes (E6).
 
 **2. La Tornale et Petite Vertu.** 50 personnes chacune, visites et dégustations, aucune réservation en ligne.
 *Ce qu'on leur apporte :* le module sur leur site (E5), un seul agenda.
@@ -25,7 +25,7 @@ La commune de Chamoson (avec le village de Saint-Pierre-de-Clages) compte 38 cav
 **4. Cave Cybèle.** Pas de site. Petit domaine (1,5 ha), 23 vins, visites, vendanges, allemand et italien.
 *Ce qu'on lui apporte :* la page de réservation hébergée par EnCave (`/r/<cave>`), sans site à faire.
 
-**4. Cave Claire Remondeulaz.** Pas de site, active sur Instagram, 10 personnes au plus.
+**5. Cave Claire Remondeulaz.** Pas de site, active sur Instagram, 10 personnes au plus.
 *Ce qu'on lui apporte :* le lien de réservation dans sa bio Instagram, le code QR à la cave.
 
 Mon conseil : vise une cave du haut du tableau pour le pilote (beaucoup de visiteurs, un vrai test) et une petite cave sans site pour vérifier que l'outil tient pour une personne seule. Si ton contact connaît quelqu'un d'autre, prends : la meilleure cave est celle qui accepte de te recevoir.
@@ -36,7 +36,7 @@ Le contact te prête sa confiance. Demande-lui peu, et dis-lui ce que tu ne fera
 
 **Message (WhatsApp ou de vive voix), à adapter à ta façon de parler :**
 
-> Salut [prénom] ! Je développe EnCave, un outil pour que les caves du Valais gèrent leurs dégustations et leurs visites sans y passer leurs soirées : les réservations arrivent toutes seules, en allemand comme en français, et un assistant répond aux demandes.
+> Salut [prénom] ! Je développe EnCave, un outil pour que les caves du Valais gèrent leurs dégustations et leurs visites sans y passer leurs soirées : les réservations arrivent toutes seules, en allemand comme en français, et un assistant prépare les réponses aux demandes, qu'il n'a plus qu'à valider.
 >
 > Je cherche deux ou trois caves de Chamoson pour le tester cet hiver et le construire avec elles. Tu connais bien [cave] : tu serais d'accord de me présenter ? Trois quarts d'heure, à la cave, quand ça les arrange. Je ne viens pas vendre, je veux surtout comprendre comment ils s'organisent.
 >
@@ -56,7 +56,7 @@ Le contact te prête sa confiance. Demande-lui peu, et dis-lui ce que tu ne fera
 Donne-moi le nom de la cave : je fais sa fiche (`/fiche-cave`) et je te prépare une page d'une seule feuille.
 - Ce qu'elle propose aujourd'hui (offres, prix, capacité, langues) et comment on réserve chez elle (téléphone, formulaire, Eventbrite…).
 - Ses avis Google : ce que les visiteurs aiment, ce dont ils se plaignent (réponse lente, pas d'allemand…).
-- **Ses propres offres saisies dans EnCave**, en français et en allemand, en captures d'écran sur ton téléphone. Rien n'est mis en ligne à son nom. Une cave réagit dix fois plus à son « Apéro sur la terrasse à 25 CHF » qu'à une cave fictive.
+- **Ses propres offres saisies dans EnCave**, en français et en allemand, en captures d'écran sur ton téléphone. Rien n'est mis en ligne à son nom. Une cave réagit mieux à ses propres offres qu'à une cave fictive.
 
 ### Ce que tu prends
 - Ton téléphone avec la démo et les captures de sa cave. Pas d'ordinateur : le vigneron ne touche jamais un logiciel de bureau (D-037), et c'est un argument.
@@ -90,7 +90,7 @@ Note les mots exacts : ce sont ceux de la landing et des messages de demain.
 ### Montrer (10 min)
 Sur ton téléphone, dans cet ordre, en reprenant ce qu'il vient de dire :
 1. **Ses offres**, déjà en allemand : « Voilà ta dégustation, telle qu'un Zurichois la voit. »
-2. **Le visiteur qui réserve** en deux minutes, de jour comme de nuit, sur la page de la cave.
+2. **Le visiteur qui réserve** seul, de jour comme de nuit, sur la page de la cave.
 3. **L'assistant** qui lit une demande de groupe en allemand et prépare la réponse avec les vrais créneaux et le prix. Le vigneron valide d'un geste.
 4. **La liste du jour** : qui vient, combien, quelle langue.
 
@@ -140,7 +140,7 @@ Une idée à tester sur le contact et la première cave, sans rien promettre : 2
 - Qu'est-ce qu'il aimerait que ses visiteurs retrouvent de lui après la visite ?
 
 ## 6. Ce qu'il ne faut pas faire
-- **Ne pas critiquer son site** ni lui envoyer un audit (règle du 2.12.2026 : aucun audit ne part).
+- **Ne pas critiquer son site** ni lui envoyer un audit (D-030 : aucun audit ne part).
 - **Ne pas parler d'IA en premier.** On parle de temps gagné, de visiteurs, d'allemand. L'IA vient dans la partie « futur ».
 - **Ne pas promettre une date** pour WhatsApp ou Gmail. « On le branche ensemble pendant le pilote. »
 - **Ne pas laisser l'appli à installer.** On fait la mise en route ensemble, sur place ou au téléphone.
