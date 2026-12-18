@@ -22,6 +22,7 @@ import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regle
 import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { couleurValide, creneauVisible, empreinte, issueEnLigne, refusCreneau, verifierFormulaire, type IssueEnLigne } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
+import type { AssistantIa } from "@/domaine/visibilite-ia/regles";
 import { emailValide } from "@/domaine/connexion/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { lieuDans, nomsOptionsDans, texteDans } from "@/domaine/offres/regles";
@@ -199,6 +200,8 @@ export type DemandeEnLigne = {
   jetonFormulaire: string;
   /** Le champ piège : un humain ne le voit pas, un robot le remplit. */
   piege: string;
+  /** H-34 — L'assistant IA qui a envoyé le visiteur, noté au journal de la réservation. */
+  origine?: AssistantIa | null;
 };
 
 export type ContexteEnLigne = { maintenant: Date; adresseIp: string; cle: string };
@@ -310,11 +313,11 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
     const prestataire = prestatairePour(cave);
     const reference = prestataire.nom === "simulation" ? referenceSimulee("sim") : "";
     await tx.insert(paiements).values({ caveId: cave.id, reservationId: r.id, sens: "encaissement", etat: "en_attente", montantCentimes: aPayer, fournisseur: prestataire.nom, reference });
-    await noter(tx, cave.id, "reservation", r.id, "paiement_demande", { canal: "site", montantCentimes: aPayer }, "visiteur");
+    await noter(tx, cave.id, "reservation", r.id, "paiement_demande", { canal: "site", montantCentimes: aPayer, ...(d.origine ? { origine: d.origine } : {}) }, "visiteur");
     if (d.accord) await tx.insert(accordsNouvelles).values({ caveId: cave.id, visiteurId: visiteurId!, reservationId: r.id, canal: "site", texte: TEXTES_MODULE[langue].accord, langue });
     return { ok: true, jeton: r.jeton, issue: "paiement" };
   }
-  await noter(tx, cave.id, "reservation", r.id, issue.type === "confirmee" ? "creee" : issue.type === "devis" ? "demande_creee" : "demande_recue", { canal: "site" }, "visiteur");
+  await noter(tx, cave.id, "reservation", r.id, issue.type === "confirmee" ? "creee" : issue.type === "devis" ? "demande_creee" : "demande_recue", { canal: "site", ...(d.origine ? { origine: d.origine } : {}) }, "visiteur");
   await prevenir(tx, cave.id, r, issue.type === "confirmee" ? "confirmation" : "demande_recue");
   await alerterCave(tx, cave.id, r.id, "nouvelle", issue.type === "confirmee" ? {} : { demande: true });
   // E6.6 — Le visiteur a réservé avec le lien de la réponse de l'assistant : sa demande est inscrite.
