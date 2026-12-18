@@ -467,3 +467,26 @@ a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:8px;b
 }
 .visiteur{background:none}
 .pay-moyens .mod-btn{width:100%}
+
+/* D-114 — La cave, sous ses offres, sur la page hébergée. */
+.hp-cave{display:grid;gap:var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:var(--space-6);background:var(--surface);max-width:720px;width:100%}
+.hp-cave-titre{font:600 22px/28px Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0}
+.hp-photos{list-style:none;margin:0 calc(var(--space-6) * -1);padding:0 var(--space-6);display:flex;gap:var(--space-2);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hp-photos::-webkit-scrollbar{display:none}
+.hp-photos li{flex:none;scroll-snap-align:start}
+.hp-photos img{display:block;width:240px;height:180px;object-fit:cover;border-radius:var(--radius-md);background:var(--surface-muted)}
+.hp-histoire{display:grid;gap:var(--space-2);color:var(--ink);font-size:15px;line-height:24px}
+.hp-histoire p{margin:0;white-space:pre-line}
+.hp-histoire .mod-tag{justify-self:start;padding:0 8px;border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--ink-2);font-size:12px;line-height:20px}
+.hp-bloc{display:grid;gap:var(--space-2)}
+.hp-bloc h3{font:600 13px/18px var(--font-ui);color:var(--ink-2);margin:0;text-transform:uppercase;letter-spacing:.06em}
+.hp-cepages{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.hp-cepages li{padding:4px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-pill);font-size:14px;line-height:20px}
+.hp-acces,.hp-liens{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px;line-height:22px}
+.hp-liens{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
+.hp-liens a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:var(--touch-min);display:inline-flex;align-items:center}
+@media (max-width:600px){
+  .hp-cave{padding:var(--space-4)}
+  .hp-photos{margin:0 calc(var(--space-4) * -1);padding:0 var(--space-4)}
+  .hp-photos img{width:220px;height:165px}
+}

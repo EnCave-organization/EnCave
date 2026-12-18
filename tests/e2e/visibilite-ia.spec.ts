@@ -11,7 +11,7 @@ test("la page de réservation porte la cave et ses offres en schema.org, et renv
   expect(d.makesOffer.length).toBeGreaterThan(0);
   expect(d.makesOffer[0].url).toContain(`${R}?lang=fr&offre=`);
   await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute("href", `${R}/llms.txt`);
-  await expect(page).toHaveTitle(/Réserver · /);
+  await expect(page).toHaveTitle(/ · Réserver/);
 });
 
 test("le llms.txt de la cave liste ses offres en direct, dans la langue demandée", async ({ request }) => {

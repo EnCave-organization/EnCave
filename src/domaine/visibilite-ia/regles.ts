@@ -8,9 +8,26 @@
 import type { Langue } from "@/domaine/offres/choix";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
+import { accesDetaille, accesEnLangue, histoireEn, MOTS_PAGE_CAVE, pagesDeLaCave, type PresentationCave } from "@/domaine/page-cave/regles";
 
 /** Ce qu'il faut savoir d'une cave pour la décrire. */
-export type CaveLisible = { slug: string; nom: string; adresse: string; telephone: string | null; langues: readonly Langue[]; logoUrl: string | null };
+export type CaveLisible = { slug: string; nom: string; adresse: string; telephone: string | null; langues: readonly Langue[]; logoUrl: string | null } & Partial<Omit<PresentationCave, "langues">>;
+
+/** La page de la cave (D-114) avec ses valeurs vides quand une cave ne l'a pas remplie. */
+function presentation(cave: CaveLisible): PresentationCave {
+  return {
+    histoire: cave.histoire ?? {},
+    cepages: cave.cepages ?? [],
+    gare: cave.gare ?? "",
+    gareMinutes: cave.gareMinutes ?? null,
+    parkingPlaces: cave.parkingPlaces ?? null,
+    accueilCars: cave.accueilCars ?? false,
+    liens: cave.liens ?? [],
+    photos: cave.photos ?? [],
+    siteWeb: cave.siteWeb ?? null,
+    langues: cave.langues,
+  };
+}
 
 /** Ce qu'il faut savoir d'une offre visible en ligne (un sous-ensemble de `OffreModule`). */
 export type OffreLisible = {
@@ -88,15 +105,25 @@ const enChf = (centimes: number) => (centimes / 100).toFixed(2);
  */
 export function donneesStructurees(cave: CaveLisible, offres: OffreLisible[], langue: Langue, base: URL): Record<string, unknown> {
   const page = adresseReservation(base, cave.slug, langue);
+  const p = presentation(cave);
+  const histoire = histoireEn(p.histoire, langue);
+  const pages = pagesDeLaCave(p);
+  const acces = accesDetaille(p, langue);
   return {
     "@context": "https://schema.org",
     "@type": "Winery",
     "@id": `${new URL(`/r/${encodeURIComponent(cave.slug)}`, base).href}#cave`,
     name: cave.nom,
     url: page,
+    ...(histoire ? { description: histoire.texte } : {}),
     address: cave.adresse,
     ...(cave.telephone ? { telephone: cave.telephone } : {}),
     ...(cave.logoUrl ? { logo: cave.logoUrl } : {}),
+    ...(p.photos.length ? { image: p.photos } : {}),
+    ...(pages.length ? { sameAs: pages } : {}),
+    ...(p.cepages.length ? { knowsAbout: p.cepages } : {}),
+    // D-114 — Comment venir : ce que la cave a dit (train, parking, car), en phrases dans la langue de la page.
+    ...(acces.length ? { amenityFeature: acces.map((a) => ({ "@type": "LocationFeatureSpecification", name: a.texte, value: a.oui })) } : {}),
     availableLanguage: cave.langues,
     makesOffer: offres.map((o) => ({
       "@type": "Offer",
@@ -220,7 +247,22 @@ export function llmsTxtCave(cave: CaveLisible, offres: OffreLisible[], langue: L
   lignes.push(`- ${M.adresse}${dp}${uneLigne(cave.adresse)}`);
   if (cave.telephone) lignes.push(`- ${M.telephone}${dp}${uneLigne(cave.telephone)}`);
   lignes.push(`- ${M.langues}${dp}${cave.langues.map((l) => M.nomsLangues[l]).join(", ")}`);
-  lignes.push(`- ${T.reserver}${dp}${adresseReservation(base, cave.slug, langue)}`, "", `## ${M.offres}`, "");
+  lignes.push(`- ${T.reserver}${dp}${adresseReservation(base, cave.slug, langue)}`, "");
+  // D-114 — La page de la cave : son histoire, ses cépages, comment venir, ses autres pages.
+  const p = presentation(cave);
+  const P = MOTS_PAGE_CAVE[langue];
+  const histoire = histoireEn(p.histoire, langue);
+  const acces = accesEnLangue(p, langue);
+  const pages = pagesDeLaCave(p);
+  if (histoire || p.cepages.length || acces.length || pages.length) {
+    lignes.push(`## ${P.laCave}${histoire?.enFrancais ? ` (${M.enFrancais})` : ""}`, "");
+    if (histoire) lignes.push(...histoire.texte.split(/\n{2,}/).flatMap((para) => [uneLigne(para), ""]));
+    if (p.cepages.length) lignes.push(`- ${P.cepages}${dp}${p.cepages.map(uneLigne).join(", ")}`);
+    for (const a of acces) lignes.push(`- ${a}`);
+    for (const u of pages) lignes.push(`- ${u}`);
+    lignes.push("");
+  }
+  lignes.push(`## ${M.offres}`, "");
   if (!offres.length) lignes.push(M.aucune, "");
   for (const o of offres) {
     lignes.push(`### ${uneLigne(o.titre)}${o.enFrancais ? ` (${M.enFrancais})` : ""}`, "");

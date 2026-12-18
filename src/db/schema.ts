@@ -145,6 +145,19 @@ export const caves = pgTable("caves", {
   listeMasqueeLe: timestamp({ withTimezone: true }),
   /** D-099 — Le premier « Copier le lien » : la mesure du premier résultat. */
   lienCopieLe: timestamp({ withTimezone: true }),
+  /** D-114 — La page de la cave (`/r/<slug>`) : son histoire, par langue (`{ fr, de, en }`), relue par la cave. */
+  histoire: jsonb().$type<Partial<Record<"fr" | "de" | "en", string>>>().notNull().default(sql`'{}'::jsonb`),
+  /** D-114 — Les cépages de la cave (noms propres, jamais traduits). */
+  cepages: text().array().notNull().default(sql`'{}'::text[]`),
+  /** D-114 — Accès : la gare la plus proche, à combien de minutes à pied ; places de parking (0 : aucune, vide : pas dit) ; car de groupe possible. */
+  gare: text().notNull().default(""),
+  gareMinutes: integer(),
+  parkingPlaces: integer(),
+  accueilCars: boolean().notNull().default(false),
+  /** D-114 — Les autres pages de la cave (Instagram, Facebook…), en plus du site : `sameAs` de schema.org. */
+  liens: text().array().notNull().default(sql`'{}'::text[]`),
+  /** D-114 — Les photos de la cave (caveau, vignes), Vercel Blob, dans l'ordre montré. */
+  photos: text().array().notNull().default(sql`'{}'::text[]`),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
 

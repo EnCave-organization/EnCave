@@ -25,6 +25,8 @@ import { formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { messageDe } from "@/lib/message";
 import { urlDuSite } from "@/lib/url-site";
 import { donneesStructurees, jsonLdSur } from "@/domaine/visibilite-ia/regles";
+import { histoireEn } from "@/domaine/page-cave/regles";
+import { PresentationCave } from "./presentation";
 
 /** Une seule lecture de la cave par affichage : les métadonnées et la page la partagent (D-057). */
 const caveDe = cache(trouverCave);
@@ -33,10 +35,18 @@ const caveDe = cache(trouverCave);
 export async function generateMetadata({ params }: PageProps<"/r/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const cave = await caveDe(slug);
+  if (!cave) return { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
+  // D-114 — Une seule adresse pour les moteurs (encave.ch, sans les paramètres du parcours) ; l'histoire et la première photo pour les aperçus.
+  const page = `/r/${encodeURIComponent(slug)}`;
+  const resume = histoireEn(cave.histoire, "fr")?.texte.replace(/\s+/g, " ").slice(0, 160);
   return {
-    title: cave ? `Réserver · ${cave.nom}` : "Réserver",
+    title: `${cave.nom} · Réserver`,
+    // La cave fictive de démonstration ne doit jamais sortir dans Google.
+    ...(cave.demonstration ? { robots: { index: false, follow: false } } : {}),
+    ...(resume ? { description: resume } : {}),
     referrer: "strict-origin-when-cross-origin",
-    ...(cave ? { alternates: { types: { "text/markdown": `/r/${encodeURIComponent(slug)}/llms.txt` } } } : {}),
+    alternates: { canonical: new URL(page, urlDuSite()).href, types: { "text/markdown": `${page}/llms.txt` } },
+    openGraph: { title: cave.nom, url: new URL(page, urlDuSite()).href, ...(resume ? { description: resume } : {}), ...(cave.photos[0] ? { images: [cave.photos[0]] } : {}) },
   };
 }
 
@@ -67,7 +77,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   // Une étape déjà faite se rouvre par la barre de progression : `etape=offre` ou `etape=date` montre la liste ou le calendrier, les choix restent dans l'adresse.
   if (!o || etat.etape === "offre") {
     return (
-      <Coquille {...base} etape={0}>
+      <Coquille {...base} etape={0} apres={<PresentationCave cave={cave} langue={langue} enFrancais={T.enFrancais} />}>
         {/* Pari 1 (H-33) : la cave et ses offres en données schema.org, pour les moteurs et les assistants IA. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSur(donneesStructurees(cave, m.offres, langue, urlDuSite())) }} />
         <Erreur texte={erreur} />
