@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-16
+maj: 2026-12-18
 ---
 
 # Registre des décisions
@@ -728,5 +728,9 @@ maj: 2026-12-16
 5. **Avis Stripe testés** (relecture de la PR #76) : route des avis et installation au build ; aucune bascule faite. La liste [[bascule-reel]] dit qui fait quoi, dans quel ordre. Démo guidée : [[vente/demo-10-minutes]].
 **Pourquoi :** sans mentions ni conditions sur la page de la cave, Stripe ne valide pas TWINT ; une démo aux dates passées montre une cave morte ; les testeurs demandaient la confirmation en un geste.
 **Alternatives écartées :** un lien vers les conditions générales du site de la cave (beaucoup n'en ont pas) ; un modèle de CGV à recopier (EnCave écrit déjà les règles qu'il applique) ; maquette `ux-ui` pour deux boutons qui reprennent ceux de la fiche ; options traduites dans une table à part (une colonne dans les textes de l'offre suffit).
+## D-116 · 18.12.2026 · La page de chaque cave enrichie, pour les visiteurs, Google et les assistants IA
+**Décision :** (1) **La page de réservation de la cave (`/r/<cave>`) montre la cave sous ses offres** : photos (6 au plus), son histoire, ses cépages, comment venir (gare la plus proche et minutes à pied, places de parking, car de groupe), son adresse, les langues de l'accueil et ses autres pages (site, Instagram…). Pas dans le cadre du site de la cave, qui montre déjà tout ça. (2) **La cave l'écrit elle-même** dans Réglages, Page de la cave. L'histoire s'écrit en français ; l'IA propose l'allemand et l'anglais dans le champ, rien n'est publié avant « Enregistrer ». Tout le reste est structuré et se dit dans les trois langues sans IA. Sans traduction, l'histoire s'affiche en français, signalée comme telle. (3) **Les mêmes données passent dans le JSON-LD** (`description`, `image`, `sameAs`, `knowsAbout` pour les cépages, `amenityFeature` pour l'accès) **et dans le `llms.txt`** de la cave (section « La cave »). (4) **Adresse canonique** sans les paramètres du parcours, aperçu de partage avec la première photo ; **la cave fictive de démonstration n'est jamais indexée** (`noindex`). (5) **Domaine :** `encave.ch` pointe déjà sur Vercel (DNS Infomaniak en place) mais sert l'ancienne page « bientôt » du projet `encave-app` ; il passe au projet `encave`. Les liens des e-mails, les codes QR, l'avis Stripe et les métadonnées suivent seuls (`VERCEL_PROJECT_PRODUCTION_URL`). L'ancienne adresse `encave-ashen.vercel.app` continue de marcher.
+**Pourquoi :** Sam veut « doper » les caves partenaires en SEO et GEO (18.12.2026, « je te suis »). Un moteur ou un assistant cite mieux une cave dont la page dit qui elle est, ce qu'elle cultive et comment venir, avec des liens vers ses autres pages (H-33). Seulement ce que la cave écrit : **pas de faux avis, pas de texte caché, pas de mots-clés ajoutés**.
+**Alternatives écartées :** un sitemap des caves (une cave sans offre y serait une page vide ; Google trouve la page par la fiche Google et le site de la cave) ; une table des photos (un tableau d'adresses suffit à 6 photos) ; traduire l'accès par l'IA (des phrases fixes suffisent) ; la note Google ou des avis dans le JSON-LD (pas sans avis réels et vérifiés).
 **Décidé par :** agent, à la demande de Sam.
 **Statut :** active

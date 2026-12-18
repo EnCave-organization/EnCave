@@ -340,3 +340,8 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .agenda-flux .ec-btn,.reglages-agenda .sh-foot .ec-btn,.agenda-retrait .ec-btn{min-height:var(--touch-min)}
 .agenda-copie{display:grid;gap:var(--space-2)}
 .reglages-agenda .ec-help .ec-icon{width:14px;height:14px;vertical-align:-2px}
+
+/* D-116 — Réglages, Page de la cave : les photos en vignettes. */
+.page-cave-photos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-3)}
+.page-cave-photos li{display:grid;gap:var(--space-2)}
+.page-cave-photos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-md);background:var(--surface-muted)}

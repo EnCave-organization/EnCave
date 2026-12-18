@@ -76,6 +76,7 @@ export function Coquille({
   slug,
   etape,
   chemin,
+  apres,
   children,
 }: {
   cave: Cave;
@@ -87,6 +88,8 @@ export function Coquille({
   etape: number | null;
   /** La page courante, quand elle n'est pas dans le parcours (« C'est réservé », paiement) : le changement de langue y reste. */
   chemin?: string;
+  /** D-116 — Sous le parcours, sur la page hébergée seulement : la présentation de la cave. */
+  apres?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const cadre = etat.cadre === "1";
@@ -158,6 +161,7 @@ export function Coquille({
         </header>
       )}
       {corps}
+      {!cadre && apres}
       {cadre && <Hauteur />}
     </main>
   );

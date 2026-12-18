@@ -107,3 +107,43 @@ describe("llmsTxtCave", () => {
     expect(llmsTxtCave(cave, [], "en", base, maintenant)).toContain("No offer is open for booking right now.");
   });
 });
+
+describe("page de la cave dans les données ouvertes (D-116)", () => {
+  const enrichie: CaveLisible = {
+    ...cave,
+    histoire: { fr: "Depuis 1890 sur les coteaux de Fully.\n\nTrois murets, trois générations." },
+    cepages: ["Petite Arvine", "Cornalin"],
+    gare: "Fully",
+    gareMinutes: 10,
+    parkingPlaces: 0,
+    accueilCars: false,
+    liens: ["https://instagram.com/troismurets"],
+    photos: ["https://blob.example/cave-1.jpg"],
+    siteWeb: "https://trois-murets.ch/",
+  };
+  it("le JSON-LD porte l'histoire, les photos, les autres pages, les cépages et l'accès", () => {
+    const d = donneesStructurees(enrichie, [degustation], "fr", base);
+    expect(d.description).toBe(enrichie.histoire!.fr);
+    expect(d.image).toEqual(["https://blob.example/cave-1.jpg"]);
+    expect(d.sameAs).toEqual(["https://trois-murets.ch/", "https://instagram.com/troismurets"]);
+    expect(d.knowsAbout).toEqual(["Petite Arvine", "Cornalin"]);
+    expect(d.amenityFeature).toEqual([
+      { "@type": "LocationFeatureSpecification", name: "En train : gare de Fully, à 10 min à pied.", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Pas de parking à la cave.", value: false },
+    ]);
+  });
+  it("une cave sans page enrichie n'ajoute rien", () => {
+    const d = donneesStructurees(cave, [degustation], "fr", base);
+    for (const k of ["description", "image", "sameAs", "knowsAbout", "amenityFeature"]) expect(d).not.toHaveProperty(k);
+  });
+  it("le llms.txt a une section La cave, l'histoire en français signalée pour un germanophone", () => {
+    const t = llmsTxtCave(enrichie, [degustation], "de", base, maintenant);
+    expect(t).toContain("## Die Kellerei (");
+    expect(t).toContain("Depuis 1890 sur les coteaux de Fully.\n\nTrois murets, trois générations.");
+    expect(t).toContain("- Rebsorten: Petite Arvine, Cornalin");
+    expect(t).toContain("- Mit dem Zug: Bahnhof Fully, 10 Min. zu Fuss.");
+    expect(t).toContain("- https://instagram.com/troismurets");
+    expect(t.indexOf("## Die Kellerei")).toBeLessThan(t.indexOf("## Angebote"));
+    expect(llmsTxtCave(cave, [degustation], "fr", base, maintenant)).not.toContain("## La cave");
+  });
+});

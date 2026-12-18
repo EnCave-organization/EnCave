@@ -43,6 +43,19 @@ const CAVE = {
   signature: "Pierre & Claire",
   // D-075 : cave fictive, son code de connexion s'affiche à l'écran.
   demonstration: true,
+  // D-116 : la page de la cave, fictive elle aussi (aucune vraie cave ne s'appelle ainsi).
+  histoire: {
+    fr: "Trois murets de pierre sèche, trois générations. Pierre et Claire cultivent quatre hectares en terrasses au-dessus de Fully, à la main.\n\nOn vous reçoit au caveau, au milieu des barriques, pour goûter ce que donne la Petite Arvine sur le granit.",
+    de: "Drei Trockenmauern, drei Generationen. Pierre und Claire bewirtschaften vier Hektar Terrassen oberhalb von Fully, von Hand.\n\nWir empfangen Sie im Weinkeller, zwischen den Fässern, um zu probieren, was die Petite Arvine auf Granit ergibt.",
+    en: "Three dry-stone walls, three generations. Pierre and Claire tend four hectares of terraces above Fully, by hand.\n\nWe welcome you in the cellar, among the barrels, to taste what Petite Arvine gives on granite.",
+  },
+  cepages: ["Petite Arvine", "Cornalin", "Humagne rouge", "Chasselas"],
+  gare: "Fully",
+  gareMinutes: 12,
+  parkingPlaces: 6,
+  accueilCars: false,
+  liens: [] as string[],
+  photos: [] as string[],
 };
 
 /** D-075 — L'équipe de démonstration : un compte par rôle (adresses « .example », qui ne reçoivent rien). */

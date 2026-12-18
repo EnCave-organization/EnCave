@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+
+// D-116 — La page de la cave : histoire, cépages, accès, langues, sous les offres de la page hébergée.
+const R = "/r/trois-murets";
+
+test("la page hébergée montre la cave sous ses offres, dans la langue du visiteur, et pas dans le cadre du site", async ({ page }) => {
+  await page.goto(`${R}?lang=de`);
+  const cave = page.getByRole("region", { name: "Die Kellerei" });
+  await expect(cave).toBeVisible();
+  await expect(cave).toContainText("Drei Trockenmauern");
+  await expect(cave.getByRole("listitem").filter({ hasText: "Petite Arvine" })).toBeVisible();
+  await expect(cave).toContainText("Mit dem Zug: Bahnhof Fully, 12 Min. zu Fuss.");
+  await expect(cave).toContainText("Wir empfangen Sie auf Französisch, Deutsch und Englisch.");
+  const d = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
+  expect(d.knowsAbout).toContain("Cornalin");
+  expect(d.description).toContain("Drei Trockenmauern");
+  // La cave fictive ne sort jamais dans les moteurs ; l'adresse canonique est celle de la page, sans paramètres.
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/r\/trois-murets$/);
+  await page.goto(`${R}?lang=de&cadre=1`);
+  await expect(page.getByRole("region", { name: "Die Kellerei" })).toHaveCount(0);
+});
+
+test("Réglages, Page de la cave : un cépage ajouté apparaît sur la page, puis se retire", async ({ page }) => {
+  await page.goto("/cave/trois-murets/reglages/presentation");
+  // Le formulaire s'envoie sans recharger : attendre que la page soit prête avant de taper.
+  await page.waitForLoadState("networkidle");
+  const cepages = page.getByLabel("Cépages");
+  const avant = await cepages.inputValue();
+  await cepages.fill(`${avant}, Syrah`);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Page enregistrée.")).toBeVisible();
+  await page.goto(`${R}?lang=fr`);
+  await expect(page.getByRole("region", { name: "La cave" }).getByRole("listitem").filter({ hasText: "Syrah" })).toBeVisible();
+  await page.goto("/cave/trois-murets/reglages/presentation");
+  // Le formulaire s'envoie sans recharger : attendre que la page soit prête avant de taper.
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Cépages").fill(avant);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Page enregistrée.")).toBeVisible();
+});
+
+test("Réglages, Page de la cave : une adresse qui n'en est pas une est refusée avec une phrase claire", async ({ page }) => {
+  await page.goto("/cave/trois-murets/reglages/presentation");
+  // Le formulaire s'envoie sans recharger : attendre que la page soit prête avant de taper.
+  await page.waitForLoadState("networkidle");
+  const histoire = page.getByLabel("En français");
+  await histoire.fill("Un texte en cours d'écriture.");
+  await page.getByLabel("Autres pages (Instagram, Facebook…)").fill("bonjour");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.locator(".banner[role=alert]")).toContainText("« bonjour » n'est pas une adresse web.");
+  // Ce que la cave écrivait n'est pas perdu.
+  await expect(histoire).toHaveValue("Un texte en cours d'écriture.");
+});
