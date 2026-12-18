@@ -21,6 +21,8 @@ export async function GET(requete: Request, { params }: RouteContext<"/r/[slug]/
       // Cinq minutes au plus : les jours libres changent. Jamais dans un cache partagé entre caves (D-049).
       "Cache-Control": "private, max-age=300",
       Vary: "Accept-Language",
+      // La cave fictive de démonstration ne sort jamais dans les moteurs (D-114).
+      ...(cave.demonstration ? { "X-Robots-Tag": "noindex" } : {}),
     },
   });
 }

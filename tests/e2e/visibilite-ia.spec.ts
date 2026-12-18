@@ -18,6 +18,7 @@ test("le llms.txt de la cave liste ses offres en direct, dans la langue demandé
   const fr = await request.get(`${R}/llms.txt?lang=fr`);
   expect(fr.status()).toBe(200);
   expect(fr.headers()["content-type"]).toContain("text/markdown");
+  expect(fr.headers()["x-robots-tag"]).toBe("noindex");
   const t = await fr.text();
   expect(t).toMatch(/^# /);
   expect(t).toContain("## Offres");
