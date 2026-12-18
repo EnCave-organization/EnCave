@@ -18,9 +18,9 @@ Délai de réponse : non précisé par Google (le formulaire parle de jusqu'à d
 ## Le chemin le plus court (recommandé)
 **Te faire ajouter comme gestionnaire de la fiche d'une cave amie qui a un site**, et dont la fiche existe depuis plus de 60 jours (une cave de Chamoson, la cave pilote…). Ça marche tout de suite, sans attendre 60 jours. C'est un message de toi à la cave : je ne l'envoie pas.
 
-**Plan B :** créer la fiche Google d'EnCave (Fully, zone desservie « Valais », sans adresse publique, site `encave.ch`). Il faut alors attendre 60 jours après la vérification : à lancer aujourd'hui si tu préfères ne rien demander à une cave.
+**Plan B :** créer la fiche Google d'EnCave (Fully, zone desservie « Valais », sans adresse publique, avec le site où la landing est en ligne). Il faut alors attendre 60 jours après la vérification : à lancer aujourd'hui si tu préfères ne rien demander à une cave.
 
-## Étapes (≈ 20 minutes, le 3 se fait mieux sur ordinateur)
+## Étapes (≈ 20 minutes ; tout se fait au téléphone sauf l'étape 3, sur ordinateur)
 
 **1. Choisir le compte Google d'EnCave.** Le même pour tout : la fiche, le projet, la demande. Si tu as une adresse `@encave.ch` reliée à Google, prends-la ; sinon ton Gmail.
 
@@ -41,7 +41,7 @@ Les libellés peuvent changer un peu selon la version de Google Maps ; l'aide de
 2. Choisir **« Application for Basic API Access »**.
 3. Remplir (en anglais, à copier ; si le formulaire pose ses questions autrement, l'essentiel est le texte du cas d'usage) :
    - *Company name :* EnCave
-   - *Company website :* https://encave.ch
+   - *Company website :* https://encave-ashen.vercel.app (le 18.12.2026, `encave.ch` affiche encore « coming soon » : tant que c'est le cas, donne l'adresse où la landing est en ligne)
    - *Business email :* l'adresse du point 1
    - *Project number :* le numéro du point 3
    - *Use case / description :*
