@@ -20,6 +20,7 @@ import {
   index,
   smallint,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { CANAUX, ETATS_DEVIS, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
@@ -120,6 +121,11 @@ export const caves = pgTable("caves", {
   paiementPret: boolean().notNull().default(false),
   /** E8.2 — TWINT est actif sur ce compte (validé cave par cave par Stripe). Sinon : carte seulement. */
   paiementTwint: boolean().notNull().default(false),
+  /** E6.1 — Le WhatsApp de la cave relié à EnCave (D-113) : l'identifiant Meta du numéro. Vide : pas relié. */
+  whatsappNumeroId: text().unique(),
+  /** E6.1 — Le numéro tel que Meta l'affiche (« +41 79 123 45 67 ») et le compte WhatsApp Business (WABA). */
+  whatsappNumero: text(),
+  whatsappCompte: text(),
   /** E2.6 — Le secret de l'adresse du flux iCal des réservations (Google, Outlook « par URL »). Régénérable. */
   fluxJeton: text()
     .notNull()
@@ -699,10 +705,25 @@ export const demandes = pgTable(
     erreurEnvoi: text(),
     visiteurId: uuid().references(() => visiteurs.id, { onDelete: "set null" }),
     reservationId: uuid().references(() => reservations.id, { onDelete: "set null" }),
+    /** E6.1 — L'identifiant du message chez Meta (« wamid… ») : Meta renvoie parfois le même avis, il ne compte qu'une fois. */
+    idExterne: text(),
     modifieeLe: horodatage(),
   },
-  (t) => [index("demandes_cave_idx").on(t.caveId, t.etat, t.recueLe), index("demandes_contact_idx").on(t.caveId, t.expediteurContact)],
+  (t) => [
+    index("demandes_cave_idx").on(t.caveId, t.etat, t.recueLe),
+    index("demandes_contact_idx").on(t.caveId, t.expediteurContact),
+    uniqueIndex("demandes_externe_idx").on(t.caveId, t.idExterne),
+  ],
 );
+
+/** E6.1 — Le jeton d'accès au WhatsApp de la cave (D-113), chiffré (`WHATSAPP_CLE`). À part : jamais lu avec la cave. */
+export const whatsappJetons = pgTable("whatsapp_jetons", {
+  caveId: uuid()
+    .primaryKey()
+    .references(() => caves.id, { onDelete: "cascade" }),
+  jeton: text().notNull(),
+  creeLe: horodatage(),
+});
 
 /** E6 et section 12 — Les messages sans rapport : seulement comptés, par semaine, jamais gardés. */
 export const demandesIgnorees = pgTable(

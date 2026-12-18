@@ -28,6 +28,17 @@ export const transcripteurOpenRouter: Transcripteur = async (audio, format) => {
   }
 };
 
+/** E6.1 — Le message vocal d'un visiteur sur WhatsApp (D-113) : sa langue n'est pas connue d'avance. */
+export const transcripteurVisiteur: Transcripteur = async (audio, format) =>
+  transcrire({
+    modele: process.env.OPENROUTER_MODELE_TRANSCRIPTION || REGLAGES_DICTEE.modeleTranscription,
+    audio,
+    format,
+    langue: "",
+    motsCles: VOCABULAIRE_CAVE,
+    delaiMs: REGLAGES_DICTEE.delaiMs,
+  });
+
 /** Claude via OpenRouter : de la transcription aux champs de la fiche. */
 export const remplisseurOpenRouter: Remplisseur = async (transcription) => {
   let brut: unknown;
