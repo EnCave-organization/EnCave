@@ -72,6 +72,7 @@ function lireFormulaire(fd: FormData) {
       titre: texte(`titre_${langue}`),
       description: texte(`description_${langue}`),
       lieu: texte(`lieu_${langue}`),
+      ...(fd.has(`option_${langue}`) && { options: fd.getAll(`option_${langue}`).map(String) }),
       etat: texte(`etat_${langue}`),
     })),
   };

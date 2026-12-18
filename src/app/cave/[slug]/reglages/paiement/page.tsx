@@ -6,7 +6,9 @@ import { lireCompte, type EtatCompte } from "@/connecteurs/paiement/stripe";
 import { noterEtatCompte } from "@/db/compte-paiement";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
-import { recommencerStripeAction, relierStripeAction } from "./actions";
+import { mentionsAction, recommencerStripeAction, relierStripeAction } from "./actions";
+import { FORMES_JURIDIQUES, LIBELLES_FORME, LIBELLES_MANQUE, MENTIONS_MAX, manquesTwint } from "@/domaine/caves/mentions";
+import { Toast } from "@/composants/toast";
 import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Paiement · Réglages · EnCave" };
@@ -36,6 +38,8 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
     }
   }
   const erreur = messageDe(ERREURS, q.erreur);
+  const manques = manquesTwint(cave);
+  const erreurMentions = typeof q.mentions === "string" ? q.mentions : undefined;
   const relie = !!cave.paiementCompte;
 
   return (
@@ -122,10 +126,73 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
             <div className="line">
               <span className="t">
                 <b>TWINT</b>
-                <span>Stripe valide TWINT cave par cave : il lui faut tes mentions légales, tes conditions générales de vente et des prix en CHF sur ta page de réservation.</span>
+                <span>Stripe valide TWINT cave par cave, d&apos;après ta page de réservation : mentions légales et conditions (juste en dessous), prix en CHF.</span>
               </span>
-              <span className={`ec-pill ${etat.twint ? "ec-pill--ok" : "ec-pill--attention"}`}>{etat.twint ? "Actif" : "En attente de Stripe"}</span>
+              <span className={`ec-pill ${etat.twint ? "ec-pill--ok" : "ec-pill--attention"}`}>{etat.twint ? "Actif" : manques.length ? "Mentions à compléter" : "En attente de Stripe"}</span>
             </div>
+          </section>
+          {/* TWINT (Stripe) : nom légal, forme, adresse complète, contact et conditions, publiés sur la page de réservation. */}
+          <section className="ec-card" id="mentions">
+            <h2 className="ec-card-title">Mentions légales et conditions</h2>
+            <p className="muted">
+              Elles s&apos;affichent sur ta page de réservation, dans la langue du visiteur. TWINT les exige avant de s&apos;ouvrir pour ta cave.{" "}
+              <a className="lnk" href={`/r/${slug}/conditions`} target="_blank" rel="noopener noreferrer">
+                Voir la page
+              </a>
+            </p>
+            {manques.length > 0 ? (
+              <div className="banner banner--attention" style={{ marginTop: "var(--space-3)" }}>
+                <span className="t">
+                  <b>Pour TWINT, il manque encore :</b>
+                  {manques.map((m) => (
+                    <span key={m} style={{ display: "block" }}>
+                      · {LIBELLES_MANQUE[m]}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            ) : (
+              <p className="quiet" style={{ marginTop: "var(--space-3)" }}>
+                Tout ce que TWINT demande est sur ta page. Stripe valide ensuite, en quelques jours.
+              </p>
+            )}
+            {erreurMentions && (
+              <p role="alert" className="banner banner--warn" style={{ marginTop: "var(--space-3)" }}>
+                {erreurMentions}
+              </p>
+            )}
+            <form action={mentionsAction.bind(null, slug)} className="form stack-sm" style={{ marginTop: "var(--space-3)" }}>
+              <label className="ec-field">
+                <span className="ec-label">Nom légal</span>
+                <input className="ec-input" name="raisonSociale" defaultValue={cave.raisonSociale} maxLength={MENTIONS_MAX.raisonSociale} placeholder="Raison individuelle : ton prénom et ton nom" />
+              </label>
+              <label className="ec-field">
+                <span className="ec-label">Forme juridique</span>
+                <select className="ec-input" name="formeJuridique" defaultValue={cave.formeJuridique}>
+                  <option value="">À choisir</option>
+                  {FORMES_JURIDIQUES.map((f) => (
+                    <option key={f} value={f}>
+                      {LIBELLES_FORME[f]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="ec-field">
+                <span className="ec-label">Adresse de la cave</span>
+                <input className="ec-input" name="adresse" defaultValue={cave.adresse} maxLength={MENTIONS_MAX.adresse} required placeholder="Rue et numéro, NPA et localité" />
+              </label>
+              <label className="ec-field">
+                <span className="ec-label">Tes conditions (facultatif)</span>
+                <textarea className="ec-input" name="conditions" rows={3} defaultValue={cave.conditionsParticulieres} maxLength={MENTIONS_MAX.conditions} placeholder="Ex. : chiens bienvenus, parking derrière la cave." />
+                <span className="quiet">EnCave écrit déjà les règles de réservation, d&apos;annulation et de remboursement de tes offres. Ajoute seulement ce qui t&apos;est propre.</span>
+              </label>
+              <div>
+                <button type="submit" className="ec-btn ec-btn--primary">
+                  Enregistrer
+                </button>
+                <AttenteEnvoi />
+              </div>
+            </form>
           </section>
         </section>
         <aside className="stack">
@@ -152,6 +219,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
           </section>
         </aside>
       </div>
+      {q.fait === "mentions" && <Toast texte="Mentions enregistrées. Elles sont sur ta page de réservation." />}
     </>
   );
 }

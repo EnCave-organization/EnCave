@@ -15,7 +15,7 @@ export async function adresseInscription(cave: CaveConnectee): Promise<{ url: st
   try {
     let compte = cave.paiementCompte;
     if (!compte) {
-      compte = await creerCompte({ id: cave.id, nom: cave.nom, email: cave.email }, await comptesAbandonnes(cave.id));
+      compte = await creerCompte({ id: cave.id, nom: cave.nom, email: cave.email, site: `${adresseApp()}/r/${cave.slug}` }, await comptesAbandonnes(cave.id));
       await garderCompte(cave.id, compte);
     }
     return { url: await lienInscription(compte, `${ici}?retour=1`, `${ici}/relier`) };

@@ -8,7 +8,7 @@ import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type C
 import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
 import { lireReservation, lireVisiteur } from "./reservations";
 import { envoyerPourCave } from "./notifications";
-import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
+import { lireModule, offresDesConditions, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { signerFormulaire } from "@/domaine/module/regles";
 
@@ -55,7 +55,7 @@ async function offre(cave: Cave, m: Record<string, unknown> = {}, allemand = tru
     options: [{ nom: "Planchette", prix: "18" }], ...m,
   });
   const id = await creerOffre(cave, s, b);
-  if (allemand) await avecCave(cave.id, (tx) => tx.insert(offreTextes).values({ offreId: id, caveId: cave.id, langue: "de", titre: "Degustation", description: "Fünf Weine", etat: "relu", lieu: "Im Weinkeller" }), b);
+  if (allemand) await avecCave(cave.id, (tx) => tx.insert(offreTextes).values({ offreId: id, caveId: cave.id, langue: "de", titre: "Degustation", description: "Fünf Weine", etat: "relu", lieu: "Im Weinkeller", options: ["Brettchen"] }), b);
   expect(await publierOffre(cave, id, allemand ? [] : ["de"], b)).toEqual({ ok: true });
   return id;
 }
@@ -97,10 +97,20 @@ describe("E5.3 et E5.4 — ce que le module montre", () => {
     expect(m.offres.filter((o) => !o.enFrancais).map((o) => o.titre)).toEqual(["Degustation", "Degustation", "Degustation"]);
     expect(m.offres.find((o) => o.id === immediate)).toMatchObject({ premierJour: "2026-12-01", lieu: "Im Weinkeller", enFrancais: false });
     expect(m.offres.find((o) => o.id === surDemande)).toMatchObject({ titre: "Sur demande", enFrancais: true });
+    // Retour des testeurs (D-091) : l'option dans la langue du visiteur.
+    expect(m.offres.find((o) => o.id === immediate)?.options.map((x) => x.nom)).toEqual(["Brettchen"]);
   });
+  it("TWINT : la page des conditions liste les offres visibles dans la langue, avec leur délai d'annulation", async () => {
+    const de = await offresDesConditions(caveA, "de", b);
+    expect(de.length).toBeGreaterThan(0);
+    expect(de[0]).toMatchObject({ titre: "Degustation", annulationGratuiteHeures: 24 });
+    expect((await offresDesConditions(caveA, "fr", b)).map((o) => o.titre)).toContain("Sur demande");
+  });
+
   it("en français : l'offre sur demande aussi, sans premier jour", async () => {
     const m = await lireModule(caveA, "fr", MAINTENANT, {}, b);
     expect(m.offres.find((o) => o.id === surDemande)).toMatchObject({ surDemande: true, premierJour: null });
+    expect(m.offres.find((o) => o.id === immediate)?.options.map((x) => x.nom)).toEqual(["Planchette"]);
   });
   it("les créneaux du mois : le délai minimum et les blocages ne s'affichent pas", async () => {
     await bloquerCreneau(caveA.id, immediate, "2026-12-02", "10:00", "Mise en bouteille", MAINTENANT, b);
