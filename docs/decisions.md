@@ -706,4 +706,3 @@ maj: 2026-12-16
 **Précise :** D-065 (la cave ouvre un compte WhatsApp Business gratuit si elle n'en a pas, pour l'assistant seulement) et D-076 (5).
 **Décidé par :** agent, à la demande de Sam.
 **Statut :** active
-

@@ -94,6 +94,9 @@ describe("relier le WhatsApp de la cave (D-112)", () => {
 
   it("délier oublie le numéro et le jeton", async () => {
     await relierWhatsApp(caveB.id, { numeroId: "PN-B", numero: "+41 27 111 11 11", compte: "WABA-B", jeton: "EAAG-b", cle: CLE }, b);
+    // Deux caves reliées : chacune ne lit que son propre jeton.
+    expect(await lireJetonWhatsApp(caveB.id, CLE, b)).toBe("EAAG-b");
+    expect(await lireJetonWhatsApp(caveA.id, CLE, b)).toBe("EAAG-secret-a");
     await delierWhatsApp(caveB.id, b);
     expect(await caveDuNumero("PN-B", b)).toBeNull();
     expect(await lireJetonWhatsApp(caveB.id, CLE, b)).toBeNull();
