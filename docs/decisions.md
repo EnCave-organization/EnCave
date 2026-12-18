@@ -698,3 +698,10 @@ maj: 2026-12-16
 **Écarté pour EnCave :** robots, capteurs, jumeaux numériques, vin sur mesure (horizon ou partenariat) ; bâtir sur un protocole d'agents encore jeune.
 **Décidé par :** agent, à la demande de Sam.
 **Statut :** active
+
+## D-112 · 18.12.2026 · Chaque cave lisible par les assistants IA, sur sa propre page
+**Décision :** premier pas du pari 1 de la vision IA ([[produit/vision-ia-2031]], section 5). La page de réservation de chaque cave (`/r/<cave>`) porte ses offres en données schema.org (`Winery`, `Offer` : prix en CHF, nombre de personnes, durée, premier jour libre, lien direct vers l'offre) et a une version texte pour les assistants à `/r/<cave>/llms.txt`, en français, allemand ou anglais, lue en direct dans l'agenda. EnCave a son propre `/llms.txt` (le produit, les formules), **sans liste des caves**. Mesure de H-34 : un visiteur qui arrive de ChatGPT, Perplexity, Claude, Gemini, Copilot ou Le Chat (par `utm_source` ou le site d'origine) garde le nom de l'assistant dans un cookie d'une journée, noté au journal de sa réservation (`origine`). Les pages merci et paiement du module sortent de l'indexation (`robots.txt`).
+**Pourquoi :** demande de Sam (« songer à la partie visible par l'IA »). La vision dit que publier les offres d'une cave pour les machines ne change rien à la référence, et coûte zéro franc. On ne publie que ce que la page publique montre déjà : ni l'e-mail de la cave, ni rien d'un visiteur, ni rien d'une autre cave (D-049). Formats ouverts, pas de protocole d'un seul éditeur (vision, section 7).
+**Alternatives écartées :** un serveur MCP public ou un annuaire des caves (c'est le guichet commun, qui touche « pas de portail EnCave », à Sam) ; ouvrir la réservation directe aux agents (attend le signal de H-34, 5 % des réservations en ligne) ; une colonne en base pour l'origine (le journal suffit à mesurer, sans migration).
+**Décidé par :** agent, à la demande de Sam.
+**Statut :** active

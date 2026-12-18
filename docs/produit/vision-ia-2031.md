@@ -257,6 +257,7 @@ J'en retiens quatre, dans cet ordre, et j'en garde un en réserve. Deux règles 
 - **Essai 2027.** Avec la cave pilote, on pose vingt questions à trois assistants (ChatGPT, Claude, Gemini), du type « où goûter de la Petite Arvine à Fully samedi, en allemand ? ». On publie ensuite ses offres en données structurées sur sa page de réservation, et on repose les questions un mois plus tard. Coût : une journée d'agent, zéro franc.
 - **Signal.** On continue si la cave est citée avec des informations justes dans au moins la moitié des réponses, contre moins d'un quart avant (H-33). Sinon, on refait le test chaque année sans rien construire. La réservation par un agent attend que 5 % des réservations en ligne d'une cave viennent d'un assistant (H-34).
 - **Rangs.** C'est un nouveau canal du rang 2 (diffusion), à côté de la fiche Google (E9). Un point technique à régler : la protection contre les robots du module (H-22) bloquera aussi les bons agents, il faudra leur ouvrir une porte à part.
+- **Fait le 18.12.2026 (D-112).** La page de réservation de chaque cave porte ses offres en schema.org et a son `llms.txt` ; l'origine « assistant IA » de chaque réservation en ligne est notée (H-34).
 - **Revient à Sam.** Publier les offres d'une cave pour les machines ne change rien à la référence. Le guichet commun à toutes les caves (idée 2) la change : elle dit « pas de portail EnCave au départ ».
 
 ### Pari 2 : la mémoire du goût
