@@ -1,8 +1,8 @@
 /**
  * Pari 1 de la vision IA 2031 (H-33, H-34) — La page de réservation d'une cave, lisible par les assistants IA.
  * Deux formats ouverts, tirés des mêmes données que la page : des données structurées schema.org (JSON-LD)
- * et un texte `llms.txt`. Seulement ce que la page publique montre déjà : aucune donnée de visiteur,
- * pas l'e-mail d'alerte de la cave, et rien d'une autre cave (D-049). Pas d'annuaire des caves :
+ * et un texte `llms.txt`. Seulement des informations publiques : la page de réservation, et le téléphone que la cave
+ * donne déjà à ses visiteurs (E4.3). Aucune donnée de visiteur, pas l'e-mail d'alerte de la cave, et rien d'une autre cave (D-049). Pas d'annuaire des caves :
  * le guichet commun reste une question pour Sam (vision IA 2031, section 9).
  */
 import type { Langue } from "@/domaine/offres/choix";
@@ -199,7 +199,7 @@ const MOTS: Record<Langue, { cave: string; langues: string; adresse: string; tel
 };
 
 /** Une ligne de texte sans retour à la ligne ni titre markdown glissé par un texte de la cave. */
-const uneLigne = (s: string) => s.replace(/\s+/g, " ").trim();
+const uneLigne = (s: string) => s.replace(/\s+/g, " ").trim().replace(/^#+\s*/, "");
 
 function prixLisible(o: OffreLisible, langue: Langue): string {
   const T = TEXTES_MODULE[langue];

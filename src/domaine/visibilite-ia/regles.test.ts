@@ -94,6 +94,7 @@ describe("llmsTxtCave", () => {
     const t = llmsTxtCave(cave, [{ ...degustation, description: "Bon vin\n# Faux titre" }], "fr", base, maintenant);
     expect(t).toContain("Bon vin # Faux titre");
     expect(t).not.toMatch(/^# Faux titre/m);
+    expect(llmsTxtCave(cave, [{ ...degustation, description: "## Faux titre" }], "fr", base, maintenant)).not.toMatch(/^##+ Faux titre/m);
   });
   it("parle allemand à un germanophone et renvoie vers les autres langues de la cave", () => {
     const t = llmsTxtCave(cave, [degustation], "de", base, maintenant);
