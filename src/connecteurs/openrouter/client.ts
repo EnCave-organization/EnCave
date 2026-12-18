@@ -107,7 +107,8 @@ export async function transcrire({
       body: JSON.stringify({
         model: modele,
         input_audio: { data: donnees, format },
-        language: langue,
+        // Sans langue (message vocal d'un visiteur) : le service la reconnaît seul.
+        ...(langue ? { language: langue } : {}),
         keyterms: motsCles,
         provider: CONFIDENTIALITE,
       }),
