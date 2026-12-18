@@ -11,7 +11,7 @@ import { PhotosCave } from "./photos";
 export const metadata = { title: "Page de la cave · Réglages · EnCave" };
 
 /**
- * D-114 — Réglages, Page de la cave : ce que la page de réservation (`/r/<slug>`) montre sous les offres,
+ * D-116 — Réglages, Page de la cave : ce que la page de réservation (`/r/<slug>`) montre sous les offres,
  * et ce que lisent Google et les assistants IA (schema.org, llms.txt). Écrit par la cave, rien d'inventé.
  */
 export default async function PageReglagesPresentation({ params }: PageProps<"/cave/[slug]/reglages/presentation">) {

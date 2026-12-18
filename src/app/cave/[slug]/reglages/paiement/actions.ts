@@ -1,7 +1,9 @@
 "use server";
 import { redirect } from "next/navigation";
 import { exigerAccesAction } from "@/app/acces";
-import { oublierCompte } from "@/db/compte-paiement";
+import { revalidatePath } from "next/cache";
+import { enregistrerMentions, oublierCompte } from "@/db/compte-paiement";
+import { lireMentions } from "@/domaine/caves/mentions";
 import { adresseInscription } from "./inscription";
 
 /** E8.6 — « Relier mon compte Stripe » : le propriétaire part sur l'inscription hébergée chez Stripe. */
@@ -19,4 +21,19 @@ export async function recommencerStripeAction(slug: string) {
   const r = await adresseInscription({ ...c, paiementCompte: null, paiementPret: false, paiementTwint: false });
   if ("url" in r) redirect(r.url);
   redirect(`/cave/${slug}/reglages/paiement?erreur=${r.erreur}`);
+}
+
+/** TWINT (Stripe) — Les mentions légales et les conditions de la cave, montrées sur sa page de réservation. */
+export async function mentionsAction(slug: string, fd: FormData) {
+  const c = await exigerAccesAction(slug, "reglages_paiement");
+  const lu = lireMentions({
+    raisonSociale: String(fd.get("raisonSociale") ?? ""),
+    formeJuridique: String(fd.get("formeJuridique") ?? ""),
+    adresse: String(fd.get("adresse") ?? ""),
+    conditions: String(fd.get("conditions") ?? ""),
+  });
+  if (!lu.ok) redirect(`/cave/${slug}/reglages/paiement?${new URLSearchParams({ mentions: lu.erreur })}#mentions`);
+  await enregistrerMentions(c.id, lu.valeurs);
+  revalidatePath(`/r/${c.slug}`, "layout");
+  redirect(`/cave/${slug}/reglages/paiement?fait=mentions#mentions`);
 }

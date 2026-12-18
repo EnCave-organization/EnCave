@@ -68,13 +68,15 @@ test.describe("E7 — Jour J et suivi", () => {
     await expect(page.getByLabel("Lien pour laisser un avis Google")).toHaveValue("https://g.page/r/trois-murets/review");
   });
 
-  test("refonte : confirmer une demande depuis Aujourd'hui ramène à Aujourd'hui, avec « Voir »", async ({ page }) => {
+  test("D-091 : confirmer une demande d'un geste depuis Aujourd'hui, sans ouvrir la fiche ; « Voir » rouvre la fiche", async ({ page }) => {
     await page.goto(`${CAVE}/aujourdhui`);
-    await page.getByRole("link", { name: "Valider ou refuser" }).first().click();
-    await expect(page.locator(".backlink", { hasText: "Aujourd'hui" })).toBeVisible();
-    await page.getByRole("button", { name: "Confirmer la réservation" }).click();
+    const demande = page.locator(".todo-row", { hasText: "À valider" }).first();
+    await expect(demande.getByRole("link", { name: "Refuser" })).toBeVisible();
+    await demande.getByRole("button", { name: "Confirmer" }).click();
     await expect(page).toHaveURL(/\/aujourdhui\?/);
     await expect(page.getByText("Réservation confirmée. Le message au visiteur est prêt.")).toBeVisible();
-    await expect(page.locator(".ec-toast a", { hasText: "Voir" })).toBeVisible();
+    await page.locator(".ec-toast a", { hasText: "Voir" }).click();
+    await expect(page.locator(".backlink")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 });

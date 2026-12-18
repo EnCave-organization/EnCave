@@ -366,7 +366,7 @@ Objectif : la cave saisit une offre et ses disponibilités une fois, EnCave les 
 
 | # | Epic | Périmètre |
 | --- | --- | --- |
-| E9 | Fiche Google | Horaires, offres et événements mis à jour depuis EnCave ; lien « Réserver » vers le module ; réponses aux avis préparées par l'IA |
+| E9 | Fiche Google | Horaires, offres et événements mis à jour depuis EnCave ; lien « Réserver » vers le module ; réponses aux avis préparées par l'IA. La cave relie sa fiche et relit avant la première publication ; en attendant l'accès Google, EnCave prépare tout et la cave colle (D-114, plan : `docs/produit/plans/e9-fiche-google.md`) |
 | E10 | Portails locaux | valais.ch, offices du tourisme (dont Sierre Tourisme), swisswinevalais.ch, Caves ouvertes du Valais. Là où il n'y a pas de connexion possible : fiche prête à envoyer et rappel à chaque changement |
 | E11 | GetYourGuide et Winalist | Disponibilités envoyées, réservations reçues dans l'agenda EnCave ; pour les caves qui y sont déjà |
 
@@ -445,7 +445,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 | 1 | Gmail et Outlook (lecture) | Recevoir les demandes | E6 | Interfaces publiques ; validation de sécurité par Google à prévoir |
 | 1 | WhatsApp professionnel | Recevoir les demandes, parler au vigneron | E6 | Passe par un compte validé par Meta ; conversations facturées par Meta |
 | 1 | Prestataire de paiement | Twint, cartes, remboursements | E8 | À choisir |
-| 2 | Fiche Google | Horaires, offres, avis | E9 | Accès à demander à Google |
+| 2 | Fiche Google | Horaires, offres, avis | E9 | API Business Profile, gratuite ; accès à demander par Sam (`docs/acces-api-google-business.md`) |
 | 2 | valais.ch, offices du tourisme, Caves ouvertes | Publier les offres | E10 | Aucune interface publique trouvée : à vérifier avec chaque organisme |
 | 2 | GetYourGuide, Winalist | Synchroniser les disponibilités | E11 | Réservé aux systèmes partenaires : conditions à vérifier |
 | 3 | Mailchimp, Brevo | Envoyer aux listes existantes | E13 | Interfaces publiques |

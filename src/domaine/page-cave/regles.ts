@@ -1,5 +1,5 @@
 /**
- * D-114 — La page de la cave (`/r/<slug>`) : ce qu'un visiteur, un moteur de recherche ou un assistant IA
+ * D-116 — La page de la cave (`/r/<slug>`) : ce qu'un visiteur, un moteur de recherche ou un assistant IA
  * doit savoir avant de venir. Son histoire, ses cépages, comment venir (train, parking, car), les langues
  * de l'accueil, ses photos. Seulement ce que la cave écrit elle-même : pas d'avis, pas de texte caché.
  * Tout ce qui n'est pas du texte libre est structuré, pour se dire en français, allemand et anglais sans IA.

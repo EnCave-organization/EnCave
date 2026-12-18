@@ -59,7 +59,7 @@ beforeAll(async () => {
 });
 afterAll(() => fermer());
 
-describe("enregistrerPresentation (D-114)", () => {
+describe("enregistrerPresentation (D-116)", () => {
   it("écrit la page de la cave, sans les langues vides, et le note au journal", async () => {
     await enregistrerPresentation(caveA.id, saisie, b);
     const c = (await trouverCave("page-a", b))!;
@@ -111,9 +111,9 @@ describe("photos de la cave", () => {
 describe("proposerHistoire", () => {
   it("traduit depuis le français en gardant le nom de la cave, sans rien écrire", async () => {
     const vu: unknown[] = [];
-    const traduire: Traducteur = async (t, vers) => (vu.push([t, vers]), { titre: t.titre, description: `[${vers}] ${t.description}`, lieu: "" });
+    const traduire: Traducteur = async (t, vers) => (vu.push([t, vers]), { titre: t.titre, description: `[${vers}] ${t.description}`, lieu: "", options: [] });
     expect(await proposerHistoire("Cave A", " Depuis 1890. ", "de", traduire)).toBe("[de] Depuis 1890.");
-    expect(vu).toEqual([[{ titre: "Cave A", description: "Depuis 1890.", lieu: "" }, "de"]]);
+    expect(vu).toEqual([[{ titre: "Cave A", description: "Depuis 1890.", lieu: "", options: [] }, "de"]]);
   });
   it("refuse sans français", async () => {
     await expect(proposerHistoire("Cave A", " ", "en", async (t) => t)).rejects.toThrow(TraductionImpossible);

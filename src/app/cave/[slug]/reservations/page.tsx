@@ -10,7 +10,7 @@ import { Toast } from "@/composants/toast";
 import { ficheDepuis } from "../retour";
 import { ToastRetour } from "../toast-retour";
 import { caveOu404 } from "../donnees";
-import { Montant, Statut } from "./ui";
+import { ActionsDemande, Montant, Statut } from "./ui";
 import { formaterChf } from "@/domaine/offres/format";
 
 export const metadata = { title: "Réservations · EnCave" };
@@ -19,7 +19,9 @@ const estFiltre = (v: unknown): v is Filtre => FILTRES.some(([f]) => f === v);
 /** Les listes qui regardent en arrière se lisent de la plus récente à la plus ancienne. */
 const DECROISSANT: readonly Filtre[] = ["passees", "annulees", "toutes"];
 
-function Ligne({ r, slug, de }: { r: LigneReservation; slug: string; de: string }) {
+function Ligne({ r, slug, de, gere }: { r: LigneReservation; slug: string; de: string; gere: boolean }) {
+  // Retour des testeurs (D-091) : une demande simple se confirme ou se refuse sans ouvrir la fiche. Un groupe à chiffrer garde la fiche.
+  const rapide = gere && r.statut === "demandee" && !r.devis;
   return (
     <li className="ec-row tr tr--b" style={{ "--cols": "var(--bcols)" } as React.CSSProperties}>
       <div className="num c-strong b-time">{r.heure}</div>
@@ -36,8 +38,9 @@ function Ligne({ r, slug, de }: { r: LigneReservation; slug: string; de: string 
       </div>
       <div className="b-offer">{r.titreOffre}</div>
       <div className="c-hide">{LIBELLES_CANAL[r.canal]}</div>
-      <div>
+      <div className={rapide ? "b-etat" : undefined}>
         <Statut statut={r.statut} devis={r.devis} />
+        {rapide && <ActionsDemande slug={slug} id={r.id} de={de} />}
       </div>
       <div className="num c-end c-strong">
         <Montant centimes={r.montantCentimes} />
@@ -67,6 +70,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
   const date = typeof q.d === "string" && estDateLocale(q.d) ? q.d : "";
   const maintenant = new Date();
   const aujourdhui = dateLocale(maintenant);
+  const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   const { lignes: liste, aTraiter, aVenir, offres } = await chargerListe(cave.id, { filtre, q: texte, offreId, date }, maintenant, aujourdhui);
   const ordre = DECROISSANT.includes(filtre) ? [...liste].reverse() : liste;
   const jours = [...new Set(ordre.map((r) => r.date))];
@@ -98,7 +102,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
             {aTraiter > 0 && ` · ${aTraiter} à traiter`}
           </p>
         </div>
-        {peutAcceder(cave.acces.role, "gerer_reservations") && (
+        {gere && (
           <div className="acts">
             <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/reservations/nouvelle`}>
               <Icone icone={Plus} />
@@ -122,7 +126,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
             </Lien>
           ))}
         </div>
-        <form className="chips" action={`/cave/${slug}/reservations`} aria-label="Filtrer par offre et par date">
+        <form className="filtres-plus" action={`/cave/${slug}/reservations`} aria-label="Filtrer par offre et par date">
           {texte && <input type="hidden" name="q" value={texte} />}
           <input type="hidden" name="f" value={filtre} />
           <select className="ec-input" name="o" defaultValue={offreId} aria-label="Filtrer par offre">
@@ -161,7 +165,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
                 </h2>
                 <ul className="ec-list cards">
                   {duJour.map((r) => (
-                    <Ligne key={r.id} r={r} slug={slug} de={lien({})} />
+                    <Ligne key={r.id} r={r} slug={slug} de={lien({})} gere={gere} />
                   ))}
                 </ul>
               </section>

@@ -1,5 +1,5 @@
 /**
- * D-114 — La cave, sous ses offres, sur sa page hébergée (`/r/<slug>`, pas dans le cadre du site de la cave) :
+ * D-116 — La cave, sous ses offres, sur sa page hébergée (`/r/<slug>`, pas dans le cadre du site de la cave) :
  * photos, histoire, cépages, comment venir, langues de l'accueil, autres pages. Ce que la cave a écrit, rien d'autre.
  */
 import type { Cave } from "@/db/offres";

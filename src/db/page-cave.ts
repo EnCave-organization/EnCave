@@ -1,5 +1,5 @@
 /**
- * D-114 — La page de la cave : histoire, cépages, accès, liens et photos.
+ * D-116 — La page de la cave : histoire, cépages, accès, liens et photos.
  * Écrits par la cave dans Réglages, Page de la cave ; lus par `/r/<slug>`, son JSON-LD et son `llms.txt`.
  */
 import { eq } from "drizzle-orm";
@@ -37,7 +37,7 @@ export async function proposerHistoire(nomCave: string, francais: string, vers: 
   if (vers === LANGUE_DE_SAISIE) throw new TraductionImpossible("Le français est la langue de saisie.");
   if (!francais.trim()) throw new TraductionImpossible("Écris d'abord l'histoire en français : l'IA traduit à partir d'elle.");
   // Le titre porte le nom de la cave, que l'IA garde tel quel (consigne : pas de traduction des noms).
-  const r = await traduire({ titre: nomCave, description: francais.trim(), lieu: "" }, vers);
+  const r = await traduire({ titre: nomCave, description: francais.trim(), lieu: "", options: [] }, vers);
   return r.description;
 }
 

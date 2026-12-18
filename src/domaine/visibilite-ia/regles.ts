@@ -13,7 +13,7 @@ import { accesDetaille, accesEnLangue, histoireEn, MOTS_PAGE_CAVE, pagesDeLaCave
 /** Ce qu'il faut savoir d'une cave pour la décrire. */
 export type CaveLisible = { slug: string; nom: string; adresse: string; telephone: string | null; langues: readonly Langue[]; logoUrl: string | null } & Partial<Omit<PresentationCave, "langues">>;
 
-/** La page de la cave (D-114) avec ses valeurs vides quand une cave ne l'a pas remplie. */
+/** La page de la cave (D-116) avec ses valeurs vides quand une cave ne l'a pas remplie. */
 function presentation(cave: CaveLisible): PresentationCave {
   return {
     histoire: cave.histoire ?? {},
@@ -122,7 +122,7 @@ export function donneesStructurees(cave: CaveLisible, offres: OffreLisible[], la
     ...(p.photos.length ? { image: p.photos } : {}),
     ...(pages.length ? { sameAs: pages } : {}),
     ...(p.cepages.length ? { knowsAbout: p.cepages } : {}),
-    // D-114 — Comment venir : ce que la cave a dit (train, parking, car), en phrases dans la langue de la page.
+    // D-116 — Comment venir : ce que la cave a dit (train, parking, car), en phrases dans la langue de la page.
     ...(acces.length ? { amenityFeature: acces.map((a) => ({ "@type": "LocationFeatureSpecification", name: a.texte, value: a.oui })) } : {}),
     availableLanguage: cave.langues,
     makesOffer: offres.map((o) => ({
@@ -248,7 +248,7 @@ export function llmsTxtCave(cave: CaveLisible, offres: OffreLisible[], langue: L
   if (cave.telephone) lignes.push(`- ${M.telephone}${dp}${uneLigne(cave.telephone)}`);
   lignes.push(`- ${M.langues}${dp}${cave.langues.map((l) => M.nomsLangues[l]).join(", ")}`);
   lignes.push(`- ${T.reserver}${dp}${adresseReservation(base, cave.slug, langue)}`, "");
-  // D-114 — La page de la cave : son histoire, ses cépages, comment venir, ses autres pages.
+  // D-116 — La page de la cave : son histoire, ses cépages, comment venir, ses autres pages.
   const p = presentation(cave);
   const P = MOTS_PAGE_CAVE[langue];
   const histoire = histoireEn(p.histoire, langue);

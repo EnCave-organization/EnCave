@@ -5,13 +5,13 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, messagesVisiteur, paiements, reservations } from "./schema";
 import { creerOffre, listerOffres, publierOffre, trouverCave, type Cave } from "./offres";
-import { remettreDemoAZero, semer } from "./seed";
+import { remettreDemoAZero, semer, vendrediDemo } from "./seed";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, chargerListe, SaisieReservationRefusee } from "./reservations";
 import { definirIncompatibles } from "./calendrier";
 import { reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { confirmerPaiement, confirmerPaiementStripe, executerRemboursements, lirePaiementVisiteur, lireReleve, ouvrirPaiementStripe, rembourserManuellement, type PorteStripe } from "./paiements";
-import { garderCompte, noterEtatCompte, caveDuCompte, oublierCompte, comptesAbandonnes } from "./compte-paiement";
+import { garderCompte, noterEtatCompte, caveDuCompte, oublierCompte, comptesAbandonnes, enregistrerMentions } from "./compte-paiement";
 import type { SessionLue, DemandeSession } from "@/connecteurs/paiement/stripe";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { signerFormulaire } from "@/domaine/module/regles";
@@ -162,8 +162,10 @@ describe("Retour de Sam (5.12.2026) — Stripe facultatif, démo remise à zéro
     expect(raclette.modePaiement).toBe("complet");
     // Une réservation de visiteur sur la soirée : à payer, chez Stripe.
     await avecCave(id, (tx) => tx.update(caves).set({ moduleMaxParVisiteur: 100, moduleMaxParAdresse: 100 }).where(eq(caves.id, id)), b);
-    const jourDemo = new Date("2026-12-05T10:00:00Z");
-    const d = demande(raclette.id, { date: "2026-12-18", heure: "19:00", adultes: 2, enfants: 1, jetonFormulaire: signerFormulaire(new Date(jourDemo.getTime() - 10_000), CLE) });
+    // Les dates de la démo suivent le jour du semis : la première soirée est un vendredi dans environ deux semaines.
+    const soiree = vendrediDemo(dateLocale(new Date()), 14);
+    const jourDemo = new Date();
+    const d = demande(raclette.id, { date: soiree, heure: "19:00", adultes: 2, enfants: 1, jetonFormulaire: signerFormulaire(new Date(jourDemo.getTime() - 10_000), CLE) });
     const r = await reserverEnLigne(cave, d, { ...ctx(), maintenant: jourDemo }, b);
     expect(r).toMatchObject({ ok: true, issue: "paiement" });
     const [p] = await avecCave(id, (tx) => tx.select().from(paiements).where(eq(paiements.etat, "en_attente")), b);
@@ -199,6 +201,14 @@ describe("E8.6 — le compte Stripe de la cave", () => {
     expect(await oublierCompte(cave.id, b)).toBe(false);
     expect((await trouverCave("stripe-recommencer", b))!.paiementCompte).toBe("acct_pret");
     expect(await comptesAbandonnes(cave.id, b)).toBe(1);
+  });
+
+  it("TWINT : les mentions légales s'enregistrent pour la seule cave, et se lisent sur sa fiche", async () => {
+    const cave = await nouvelleCave("stripe-mentions");
+    const autre = await nouvelleCave("stripe-mentions-autre");
+    await enregistrerMentions(cave.id, { raisonSociale: "Claire Dubuis", formeJuridique: "raison_individuelle", adresse: "Chemin des Murets 3, 1926 Fully", conditions: "Chiens bienvenus." }, b);
+    expect(await trouverCave("stripe-mentions", b)).toMatchObject({ raisonSociale: "Claire Dubuis", formeJuridique: "raison_individuelle", adresse: "Chemin des Murets 3, 1926 Fully", conditionsParticulieres: "Chiens bienvenus." });
+    expect(await trouverCave("stripe-mentions-autre", b)).toMatchObject({ raisonSociale: "", adresse: autre.adresse });
   });
 
   it("une cave pas encore prête reste simulée en mode test", async () => {

@@ -1,6 +1,6 @@
 "use server";
 /**
- * D-114 — Réglages, Page de la cave : histoire, cépages, accès, liens et photos.
+ * D-116 — Réglages, Page de la cave : histoire, cépages, accès, liens et photos.
  * Chaque action vérifie d'abord la personne connectée et son rôle (D-075), comme le module du site.
  */
 import { revalidatePath } from "next/cache";

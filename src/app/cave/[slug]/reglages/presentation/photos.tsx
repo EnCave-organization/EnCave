@@ -1,5 +1,5 @@
 "use client";
-/** D-114 — Les photos de la cave : réduites par le navigateur avant l'envoi, comme celles des offres (E1.6). */
+/** D-116 — Les photos de la cave : réduites par le navigateur avant l'envoi, comme celles des offres (E1.6). */
 import { useRef, useState, useTransition } from "react";
 import { ImagePlus } from "lucide-react";
 import { Icone } from "@/composants/icones";

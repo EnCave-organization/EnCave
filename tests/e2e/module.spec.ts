@@ -214,3 +214,49 @@ test("retour de Sam 7.1a — la barre d'étapes : les étapes faites se rouvrent
   await page.locator(".mod-offer.is-on").click();
   await expect(page.locator("input[name=a]")).toHaveValue("3");
 });
+
+test("D-091 — en allemand, les options se lisent en allemand", async ({ page }) => {
+  await page.goto(`${R}?lang=de`);
+  await page.locator(".mod-offer").filter({ hasText: /Degustation der einheimischen/ }).click();
+  await page.locator("a.mod-time").first().click();
+  await expect(page.getByText("Walliser Plättli")).toBeVisible();
+  await expect(page.getByText("Planchette valaisanne")).toHaveCount(0);
+});
+
+test("TWINT — les mentions légales et conditions de la cave, en allemand, depuis le pied de la page", async ({ page }) => {
+  await page.goto(`${R}?lang=de`);
+  await page.getByRole("link", { name: "Impressum und Bedingungen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Impressum und Buchungsbedingungen" })).toBeVisible();
+  const texte = await page.locator(".mod-conditions").innerText();
+  expect(texte).toContain("Schweizer Franken (CHF)");
+  expect(texte).toContain("1926 Fully");
+  for (const mot of ["Annulation", "Réservation", "Paiement", "Adresse :"]) expect(texte).not.toContain(mot);
+  await sansDefilementHorizontal(page);
+});
+
+test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « À traiter »", async ({ page }) => {
+  const nom = `TEST demande ${marque}`;
+  await page.goto(`${R}?lang=fr`);
+  await page.locator(".mod-offer").filter({ hasText: /Visite des vignes/ }).click();
+  // Le dernier jour libre du mois : les premiers créneaux peuvent être pris par les autres parcours.
+  await page.locator("a.mod-day:not(.is-full)").last().click();
+  await page.locator("a.mod-time").first().click();
+  await page.locator("input[name=a]").fill("4");
+  await page.locator("form button[type=submit]").click();
+  await page.getByLabel("Prénom et nom").fill(nom);
+  await page.getByLabel("E-mail").fill(`demande-${marque}@example.com`);
+  await page.waitForTimeout(3_200);
+  await page.getByRole("button", { name: /^(Réserver|Envoyer)/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Demande envoyée" })).toBeVisible();
+
+  await page.goto("/cave/trois-murets/reservations?f=traiter");
+  const ligne = page.locator("li", { has: page.getByRole("link", { name: nom }) });
+  // Le filtre par date se voit au téléphone (il était caché par la règle des pastilles).
+  await expect(page.getByLabel("Filtrer par date")).toBeVisible();
+  await expect(ligne.getByRole("link", { name: "Refuser" })).toHaveAttribute("href", /\/annuler\?refus=1/);
+  await ligne.getByRole("button", { name: "Confirmer" }).click();
+  await expect(page).toHaveURL(/f=traiter/);
+  await expect(page.getByText("Réservation confirmée. Le message au visiteur est prêt.")).toBeVisible();
+  await expect(page.getByRole("link", { name: nom })).toHaveCount(0);
+  await sansDefilementHorizontal(page);
+});

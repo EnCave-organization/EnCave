@@ -1,6 +1,6 @@
 "use client";
 /**
- * D-114 — L'histoire de la cave, en français et dans ses autres langues. L'IA propose l'allemand et l'anglais
+ * D-116 — L'histoire de la cave, en français et dans ses autres langues. L'IA propose l'allemand et l'anglais
  * à partir du français ; la proposition arrive dans le champ, la cave la relit, rien n'est publié avant « Enregistrer ».
  */
 import { useState, useTransition } from "react";

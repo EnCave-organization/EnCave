@@ -1,5 +1,5 @@
 {
-  "id": "7678ba27-c404-43f4-ae15-f38abef18d33",
+  "id": "368956d3-a6a3-4ec8-8c2a-cef4f921c074",
   "prevId": "3518f3f7-5714-4c89-82a7-1ad2678bdfea",
   "version": "7",
   "dialect": "postgresql",
@@ -521,6 +521,27 @@
           "primaryKey": false,
           "notNull": false
         },
+        "raison_sociale": {
+          "name": "raison_sociale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "forme_juridique": {
+          "name": "forme_juridique",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "conditions_particulieres": {
+          "name": "conditions_particulieres",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "site_web": {
           "name": "site_web",
           "type": "text",
@@ -551,60 +572,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "histoire": {
-          "name": "histoire",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        },
-        "cepages": {
-          "name": "cepages",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::text[]"
-        },
-        "gare": {
-          "name": "gare",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "gare_minutes": {
-          "name": "gare_minutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parking_places": {
-          "name": "parking_places",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "accueil_cars": {
-          "name": "accueil_cars",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "liens": {
-          "name": "liens",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::text[]"
-        },
-        "photos": {
-          "name": "photos",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::text[]"
         },
         "creee_le": {
           "name": "creee_le",
@@ -2616,6 +2583,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
+        },
+        "options": {
+          "name": "options",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
         }
       },
       "indexes": {},

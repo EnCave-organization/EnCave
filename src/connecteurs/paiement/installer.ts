@@ -7,14 +7,20 @@
 import { configPaiement } from "./prestataire";
 import { installerWebhook } from "./stripe";
 
-async function main() {
-  const config = configPaiement();
-  const hote = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (config.mode === "simulation" || !config.cle) return console.log("Stripe : pas de clé, paiements simulés.");
-  if (process.env.VERCEL_ENV !== "production" || !hote) return console.log("Stripe : hors production, avis non installés.");
-  const url = `${(process.env.ENCAVE_ADRESSE?.trim() || `https://${hote}`).replace(/\/+$/, "")}/api/paiement/stripe`;
-  const r = await installerWebhook(url);
-  console.log(`Stripe (${config.mode}) : adresse des avis ${r === "cree" ? "créée" : r === "mis_a_jour" ? "mise à jour" : "déjà en place"} (${url}).`);
+/** Ce que fait l'installation, selon l'environnement ; renvoie la ligne écrite dans le journal du build. */
+export async function installerAvis(env: Record<string, string | undefined> = process.env, installer: (url: string) => ReturnType<typeof installerWebhook> = installerWebhook): Promise<string> {
+  const config = configPaiement(env);
+  const hote = env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (config.mode === "simulation" || !config.cle) return "Stripe : pas de clé, paiements simulés.";
+  if (env.VERCEL_ENV !== "production" || !hote) return "Stripe : hors production, avis non installés.";
+  const url = `${(env.ENCAVE_ADRESSE?.trim() || `https://${hote}`).replace(/\/+$/, "")}/api/paiement/stripe`;
+  const r = await installer(url);
+  return `Stripe (${config.mode}) : adresse des avis ${r === "cree" ? "créée" : r === "mis_a_jour" ? "mise à jour" : "déjà en place"} (${url}).`;
 }
 
-main().catch((e) => console.error("Stripe : installation des avis impossible.", e instanceof Error ? e.message : e));
+// Lancé par `pnpm build` (tsx), jamais à l'import par un test.
+if (process.argv[1]?.endsWith("installer.ts")) {
+  installerAvis()
+    .then(console.log)
+    .catch((e) => console.error("Stripe : installation des avis impossible.", e instanceof Error ? e.message : e));
+}

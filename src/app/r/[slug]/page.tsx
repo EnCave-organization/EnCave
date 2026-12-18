@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/r/[slug]">): Prom
   const { slug } = await params;
   const cave = await caveDe(slug);
   if (!cave) return { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
-  // D-114 — Une seule adresse pour les moteurs (encave.ch, sans les paramètres du parcours) ; l'histoire et la première photo pour les aperçus.
+  // D-116 — Une seule adresse pour les moteurs (encave.ch, sans les paramètres du parcours) ; l'histoire et la première photo pour les aperçus.
   const page = `/r/${encodeURIComponent(slug)}`;
   const resume = histoireEn(cave.histoire, "fr")?.texte.replace(/\s+/g, " ").slice(0, 160);
   return {

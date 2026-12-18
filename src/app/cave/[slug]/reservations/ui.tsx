@@ -2,6 +2,8 @@
 import { formaterChf } from "@/domaine/offres/format";
 import { LIBELLES_STATUT, MESSAGES_RESERVATION, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
 import { messageDe } from "@/lib/message";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { confirmer } from "./actions";
 
 const TONS: Record<StatutReservation, string> = {
   demandee: "ec-pill--attention",
@@ -39,6 +41,27 @@ export function ErreurReservation({ erreur }: { erreur?: string | string[] }) {
         <b>Pas enregistré</b>
         {message}
       </span>
+    </div>
+  );
+}
+
+/**
+ * Retour des testeurs (D-091) — Confirmer ou refuser une demande depuis une liste (Réservations, Aujourd'hui), sans ouvrir la fiche.
+ * « Confirmer » agit tout de suite et revient à la liste ; « Refuser » ouvre l'écran du motif (le visiteur est prévenu).
+ */
+export function ActionsDemande({ slug, id, de }: { slug: string; id: string; de: string }) {
+  return (
+    <div className="b-acts lift">
+      <form action={confirmer.bind(null, slug, id)}>
+        <input type="hidden" name="de" value={de} />
+        <button type="submit" className="ec-btn ec-btn--sm ec-btn--primary">
+          <AttenteEnvoi />
+          Confirmer
+        </button>
+      </form>
+      <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/${id}/annuler?${new URLSearchParams({ refus: "1", de })}`}>
+        Refuser
+      </Lien>
     </div>
   );
 }

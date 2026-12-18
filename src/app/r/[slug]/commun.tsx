@@ -88,7 +88,7 @@ export function Coquille({
   etape: number | null;
   /** La page courante, quand elle n'est pas dans le parcours (« C'est réservé », paiement) : le changement de langue y reste. */
   chemin?: string;
-  /** D-114 — Sous le parcours, sur la page hébergée seulement : la présentation de la cave. */
+  /** D-116 — Sous le parcours, sur la page hébergée seulement : la présentation de la cave. */
   apres?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -134,7 +134,10 @@ export function Coquille({
         </div>
       )}
       <div className="mod-body">{children}</div>
-      <p className="mod-by">{T.par}</p>
+      <p className="mod-by">
+        {T.par} ·{" "}
+        <Lien href={`/r/${slug}/conditions?${new URLSearchParams({ lang: langue, ...(cadre && { cadre: "1" }) })}`}>{T.conditions}</Lien>
+      </p>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// D-114 — La page de la cave : histoire, cépages, accès, langues, sous les offres de la page hébergée.
+// D-116 — La page de la cave : histoire, cépages, accès, langues, sous les offres de la page hébergée.
 const R = "/r/trois-murets";
 
 test("la page hébergée montre la cave sous ses offres, dans la langue du visiteur, et pas dans le cadre du site", async ({ page }) => {

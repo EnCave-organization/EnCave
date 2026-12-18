@@ -467,8 +467,14 @@ a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:8px;b
 }
 .visiteur{background:none}
 .pay-moyens .mod-btn{width:100%}
+/* TWINT (Stripe) — La page des mentions légales et conditions de la cave. */
+.mod-by a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.mod-retour{display:inline-flex;align-items:center;gap:4px;margin-bottom:var(--space-3);color:var(--ink-2);font-size:14px;text-decoration:none}
+.mod-conditions{display:grid;gap:var(--space-5);margin-top:var(--space-4)}
+.mod-conditions h2{margin:0 0 var(--space-2);font:700 16px/22px var(--font-ui)}
+.mod-conditions p{margin:0 0 var(--space-2);color:var(--ink-2);font-size:15px;line-height:22px}
 
-/* D-114 — La cave, sous ses offres, sur la page hébergée. */
+/* D-116 — La cave, sous ses offres, sur la page hébergée. */
 .hp-cave{display:grid;gap:var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:var(--space-6);background:var(--surface);max-width:720px;width:100%}
 .hp-cave-titre{font:600 22px/28px Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0}
 .hp-photos{list-style:none;margin:0 calc(var(--space-6) * -1);padding:0 var(--space-6);display:flex;gap:var(--space-2);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}

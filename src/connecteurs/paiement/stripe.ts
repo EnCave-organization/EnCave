@@ -37,13 +37,14 @@ export function etatDepuisCompte(a: Pick<Stripe.Account, "charges_enabled" | "de
  * Le compte connecté de la cave, en Suisse. TWINT est demandé dès la création ; Stripe le valide cave par cave
  * (mentions légales, conditions générales, prix en CHF sur la page de réservation).
  */
-export async function creerCompte(cave: { id: string; nom: string; email: string | null }, essai = 0): Promise<string> {
+export async function creerCompte(cave: { id: string; nom: string; email: string | null; site?: string }, essai = 0): Promise<string> {
   const a = await stripe().accounts.create(
     {
       country: "CH",
       default_currency: "chf",
       ...(cave.email ? { email: cave.email } : {}),
-      business_profile: { name: cave.nom, mcc: "5921" },
+      // Le site que Stripe relit pour valider TWINT : la page de réservation EnCave de la cave, qui porte ses mentions et conditions.
+      business_profile: { name: cave.nom, mcc: "5921", ...(cave.site ? { url: cave.site } : {}) },
       controller: { fees: { payer: "account" }, losses: { payments: "stripe" }, requirement_collection: "stripe", stripe_dashboard: { type: "full" } },
       // Stripe exige « transfers » avec « card_payments » (vu en test le 4.12.2026) ; EnCave ne fait aucun transfert.
       capabilities: { card_payments: { requested: true }, transfers: { requested: true }, twint_payments: { requested: true } },

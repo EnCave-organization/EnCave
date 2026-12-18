@@ -25,6 +25,8 @@ export type TexteOffre = {
    * En français, et quand il est vide, c'est le lieu de l'offre qui vaut.
    */
   lieu?: string;
+  /** Les noms des options dans cette langue, dans l'ordre des options de l'offre. Vide : les noms français. */
+  options?: string[];
 };
 
 export type OptionOffre = {
@@ -221,7 +223,14 @@ export function copieDeOffre(offre: Offre): Offre {
   };
 }
 
-export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte; lieu?: string };
+export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte; lieu?: string; options?: string[] };
+
+const memesNoms = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** Des noms d'options gardés seulement s'il y en a un d'écrit (une traduction sans options reste comme avant). */
+const avecOptions = (noms: string[] | undefined) => {
+  const n = (noms ?? []).map((x) => x.trim());
+  return n.some(Boolean) ? { options: n } : {};
+};
 
 /**
  * E1.7 — Applique les traductions saisies dans la fiche.
@@ -245,11 +254,12 @@ export function appliquerTraductions(
       ancien.titre === t.titre &&
       ancien.description === t.description &&
       (ancien.lieu ?? "") === (t.lieu ?? "") &&
+      (t.options === undefined || memesNoms(ancien.options, t.options)) &&
       ancien.etat === t.etat;
     if (inchange) continue;
     textes = textes.filter((x) => x.langue !== t.langue);
-    if (t.titre.trim() || t.description.trim() || (t.lieu ?? "").trim()) {
-      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat: t.etat, lieu: (t.lieu ?? "").trim() });
+    if (t.titre.trim() || t.description.trim() || (t.lieu ?? "").trim() || (t.options ?? []).some((x) => x.trim())) {
+      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat: t.etat, lieu: (t.lieu ?? "").trim(), ...avecOptions(t.options) });
     }
   }
   return textes;
@@ -263,6 +273,21 @@ export function lieuDans(offre: Pick<Offre, "lieu" | "textes">, langue: Langue, 
   const t = langue === LANGUE_DE_SAISIE ? undefined : texteDans(offre, langue);
   if (t && t.etat === "relu" && t.lieu?.trim()) return t.lieu.trim();
   return offre.lieu.trim() || adresseCave;
+}
+
+/**
+ * Retour des testeurs (D-091) — Les options dites au visiteur dans sa langue : le nom traduit et relu,
+ * sinon le nom français (une option ajoutée après la traduction reste en français jusqu'à la relecture).
+ */
+export function nomsOptionsDans(offre: Pick<Offre, "options" | "textes">, langue: Langue): string[] {
+  const t = langue === LANGUE_DE_SAISIE ? undefined : texteDans(offre, langue);
+  const traduits = t?.etat === "relu" ? (t.options ?? []) : [];
+  return offre.options.map((o, i) => traduits[i]?.trim() || o.nom);
+}
+
+/** Les noms français des options ont changé : les traductions relues repassent « à relire », comme pour le lieu. */
+export function optionsChangees(avant: Pick<OptionOffre, "nom">[], apres: Pick<OptionOffre, "nom">[]): boolean {
+  return !memesNoms(avant.map((o) => o.nom), apres.map((o) => o.nom));
 }
 
 /** Ce qu'un message dans cette langue ne pourra pas dire au visiteur, faute de traduction relue (campagne 2 du 3.12.2026). */

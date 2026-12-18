@@ -99,7 +99,7 @@ La même offre est recopiée à la main sur chacun : c'est le problème n° 1 ci
 
 | Portail | Connexion possible | Epic |
 |---|---|---|
-| Fiche Google | Oui, accès à demander à Google | E9 |
+| Fiche Google | Oui, API Business Profile ; accès à demander à Google (D-114) | E9 |
 | valais.ch, offices du tourisme, swisswinevalais.ch, Caves ouvertes du Valais | Aucune interface publique trouvée : à vérifier avec chaque organisme | E10 |
 | GetYourGuide, Winalist | Réservé aux systèmes partenaires | E11 |
 

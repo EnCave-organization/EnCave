@@ -135,6 +135,12 @@ export const caves = pgTable("caves", {
   origine: origineCave().notNull().default("manuelle"),
   /** D-099 — La fiche du registre que la cave a reprise : une fiche ne s'ouvre qu'une fois. */
   registreSlug: text().unique().references(() => registreCaves.slug, { onDelete: "restrict" }),
+  /** TWINT (Stripe) — Les mentions légales de la page de réservation : nom légal (raison individuelle : prénom et nom) et forme juridique. */
+  raisonSociale: text().notNull().default(""),
+  /** Une valeur de `FORMES_JURIDIQUES` (domaine/caves/mentions.ts) ; vide : pas encore dite. */
+  formeJuridique: text().notNull().default(""),
+  /** Les conditions propres à la cave, ajoutées sous les conditions de réservation d'EnCave. En français. */
+  conditionsParticulieres: text().notNull().default(""),
   /** D-099 — Le site web de la cave (« https://… »), saisi à l'ouverture. */
   siteWeb: text(),
   /** D-099 — Les jours où la cave reçoit (1 = lundi … 7 = dimanche), choisis au premier pas. */
@@ -145,18 +151,18 @@ export const caves = pgTable("caves", {
   listeMasqueeLe: timestamp({ withTimezone: true }),
   /** D-099 — Le premier « Copier le lien » : la mesure du premier résultat. */
   lienCopieLe: timestamp({ withTimezone: true }),
-  /** D-114 — La page de la cave (`/r/<slug>`) : son histoire, par langue (`{ fr, de, en }`), relue par la cave. */
+  /** D-116 — La page de la cave (`/r/<slug>`) : son histoire, par langue (`{ fr, de, en }`), relue par la cave. */
   histoire: jsonb().$type<Partial<Record<"fr" | "de" | "en", string>>>().notNull().default(sql`'{}'::jsonb`),
-  /** D-114 — Les cépages de la cave (noms propres, jamais traduits). */
+  /** D-116 — Les cépages de la cave (noms propres, jamais traduits). */
   cepages: text().array().notNull().default(sql`'{}'::text[]`),
-  /** D-114 — Accès : la gare la plus proche, à combien de minutes à pied ; places de parking (0 : aucune, vide : pas dit) ; car de groupe possible. */
+  /** D-116 — Accès : la gare la plus proche, à combien de minutes à pied ; places de parking (0 : aucune, vide : pas dit) ; car de groupe possible. */
   gare: text().notNull().default(""),
   gareMinutes: integer(),
   parkingPlaces: integer(),
   accueilCars: boolean().notNull().default(false),
-  /** D-114 — Les autres pages de la cave (Instagram, Facebook…), en plus du site : `sameAs` de schema.org. */
+  /** D-116 — Les autres pages de la cave (Instagram, Facebook…), en plus du site : `sameAs` de schema.org. */
   liens: text().array().notNull().default(sql`'{}'::text[]`),
-  /** D-114 — Les photos de la cave (caveau, vignes), Vercel Blob, dans l'ordre montré. */
+  /** D-116 — Les photos de la cave (caveau, vignes), Vercel Blob, dans l'ordre montré. */
   photos: text().array().notNull().default(sql`'{}'::text[]`),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
@@ -258,6 +264,8 @@ export const offreTextes = pgTable(
     etat: etatTexte().notNull(),
     /** Le lieu de rendez-vous dans cette langue ; vide : celui de l'offre (E4.1, aucun texte français au visiteur). */
     lieu: text().notNull().default(""),
+    /** Les noms des options dans cette langue, dans l'ordre des options (retour des testeurs, D-091). Vide : les noms français. */
+    options: text().array().notNull().default(sql`'{}'::text[]`),
   },
   (t) => [primaryKey({ columns: [t.offreId, t.langue] })],
 );

@@ -108,7 +108,7 @@ describe("llmsTxtCave", () => {
   });
 });
 
-describe("page de la cave dans les données ouvertes (D-114)", () => {
+describe("page de la cave dans les données ouvertes (D-116)", () => {
   const enrichie: CaveLisible = {
     ...cave,
     histoire: { fr: "Depuis 1890 sur les coteaux de Fully.\n\nTrois murets, trois générations." },

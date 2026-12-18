@@ -3,7 +3,7 @@ import { accesDetaille, accesEnLangue, histoireEn, languesEnLangue, lireCepages,
 
 const vide: PresentationCave = { histoire: {}, cepages: [], gare: "", gareMinutes: null, parkingPlaces: null, accueilCars: false, liens: [], photos: [], siteWeb: null, langues: ["fr"] };
 
-describe("lireCepages (D-114)", () => {
+describe("lireCepages (D-116)", () => {
   it("sépare par virgules ou lignes, retire les doublons sans tenir compte des majuscules", () => {
     expect(lireCepages("Petite Arvine, cornalin\nCornalin ; Humagne  rouge,,")).toEqual(["Petite Arvine", "cornalin", "Humagne rouge"]);
   });
