@@ -66,6 +66,9 @@ const FERMETURES_DEMO: [string, string][] = [
   ["2027-02-15", "2027-02-21"],
 ];
 
+/** Vrai si la cave de démonstration est fermée ce jour-là. */
+export const estFerme = (jour: string): boolean => FERMETURES_DEMO.some(([du, au]) => jour >= du && jour <= au);
+
 /** Le jour « AAAA-MM-JJ » dans `jours` jours, repoussé après les fermetures de la démo : sinon le test casse quand il tourne juste avant. */
 export function jourOuvert(jours: number): string {
   let d = new Date(Date.now() + jours * 86_400_000).toISOString().slice(0, 10);
