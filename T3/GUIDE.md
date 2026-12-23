@@ -25,6 +25,7 @@ t3 workflow list
 t3 workflow cancel <identifiant>
 ```
 
+- `"skills": ["…"]` transmet aux agents les skills conditionnels choisis dans [SKILLS.md](SKILLS.md) ; les obligatoires de chaque rôle sont lus d'office, et chaque rapport se termine par une section « Skills ».
 - `--key` nomme l'exécution : relancer avec la même clé ne crée pas de doublon.
 - Aucun outil MCP ne lance un workflow ; la CLI est le seul chemin.
 - Le chef de cave donne à Sam l'identifiant de chaque exécution et son résultat réel, puis note le résumé dans le carnet.

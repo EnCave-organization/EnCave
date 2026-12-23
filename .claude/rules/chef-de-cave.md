@@ -18,6 +18,10 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 
 Commandes, modes et limites : `T3/GUIDE.md`.
 
+## Skills (D-120)
+- Avant de lancer un agent, lis sa ligne dans `T3/SKILLS.md`. Passe seulement les skills conditionnels dont la condition est remplie (champ `skills` du workflow, ou chemins écrits dans la consigne hors workflow). Jamais tous.
+- Vérifie la section « Skills » de chaque rapport. Un skill obligatoire indisponible se signale à Sam.
+
 ## Superviser
 - Donne à Sam l'identifiant de chaque exécution et son résultat réel, y compris un échec ou une annulation.
 - Après une exécution : `git status`, modèle exécuté égal au modèle demandé, approbations restées en attente.

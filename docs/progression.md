@@ -44,7 +44,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## Prochaines actions
 **Agents**
-- [ ] **Deux échecs Playwright du 23.12.2026** (`agenda-relie.spec.ts:110`, `reservations.spec.ts:156`) : dates de test qui tombent dans la fermeture de la démo. Plan par le workflow `encave`, puis correctif des dates sans toucher aux règles de réservation. Suivi : `docs/cerveau/carnet.md`.
+- [ ] **Deux échecs Playwright du 23.12.2026** (`agenda-relie.spec.ts:110`, `reservations.spec.ts:156`) : dates de test qui tombent dans la fermeture de la démo. Plan rendu le 23.12.2026 (exécution T3 `19f923da…`) ; reste le correctif des dates, sans toucher aux règles de réservation. **Tant qu'il n'est pas fait, la CI est rouge sur toute PR.** Suivi : `docs/cerveau/carnet.md`.
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
 - [x] **Socle du code** (2.12.2026, D-045) : projet Next.js, CI GitHub Actions, `vercel.json`. Neon viendra avec la première table (E1) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
@@ -116,6 +116,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ### 23.12.2026 — Factory T3 v4 et chef de cave permanent
 - Demande de Sam : un chef de cave autonome et permanent, qui lance lui-même les workflows T3. Fait (D-117 à D-119) : `T3/` dans le dépôt, workflow `encave` v4 (mode `auto` pour Claude, Codex et Gemini, jamais `full-access` ; mode `revue` à trois modèles), lancement par la CLI `t3 workflow start`, deuxième cerveau dans `docs/cerveau/` avec un carnet sur la branche `carnet`. Aucune fonctionnalité du produit n'a changé.
+- Skills (D-120) : `T3/SKILLS.md` dit quel rôle lit quel skill sur quel fournisseur ; le chef de cave les transmet, chaque rapport les trace. Testé sur les trois fournisseurs.
 - Appris : le pilote du matin s'était figé sur des demandes d'approbation ; PowerShell 5.1 casse les accents hors du harnais (parade : `chcp 65001`).
 - Changé par Sam : il valide désormais les merges, les déploiements et les opérations irréversibles (D-118).
 - Ouvert : deux parcours Playwright échouent à cause des dates de test autour de la fermeture de la démo (plan demandé, pas de correction).

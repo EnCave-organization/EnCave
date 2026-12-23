@@ -21,6 +21,8 @@ La revue collective (mode `revue`) ajoute trois voix indépendantes : Claude Fab
 
 Ces dix rôles utilisent quatre modèles, cinq avec Fable 5.2. T3 les ouvre à la demande. Le contradicteur réutilise la fiche du planificateur. L’arbitrage revient au planificateur. Les identifiants sont `claude-fable-5-2`, `claude-sonnet-5-6`, `claude-opus-5-6`, `gpt-6.3-astra` et `gemini-4-carbon`. Les réglages T3 priment pour la sélection des modèles. Le contenu des fiches de rôle reste dans EnCave.
 
+Les skills de chaque rôle, par fournisseur, sont dans [SKILLS.md](SKILLS.md).
+
 ## Comment parler au chef de cave
 
 > Reprends EnCave. Relis le dernier point, choisis ce qui aide le plus la prochaine cave pilote, fais avancer une étape et donne-moi le résultat, la preuve et ce qui reste à décider.

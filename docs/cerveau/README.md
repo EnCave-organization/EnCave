@@ -34,6 +34,7 @@ maj: 2026-12-23
 | Dette technique | carnet | chef de cave |
 | Désaccords entre agents | carnet | chef de cave |
 | Enseignements des missions | carnet | chef de cave |
+| Skills des agents, par rôle et par fournisseur | `T3/SKILLS.md` | chef de cave |
 | Caves et contacts | `caves/` | `/fiche-cave` |
 
 ## Trois couches

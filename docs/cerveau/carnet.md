@@ -21,8 +21,8 @@ maj: 2026-12-23
 
 | Mission | État | Source | Suite |
 |---|---|---|---|
-| Factory T3 v4 (orchestration, autonomie, mémoire, revue collective) | PR ouverte, attend le merge de Sam | branche `factory-t3-v4`, D-117 à D-119 | Sam valide le merge |
-| Deux échecs Playwright du 23.12.2026 | Plan demandé, sans correction | `tests/e2e/agenda-relie.spec.ts:110`, `reservations.spec.ts:156`, `aide-offre.ts:70` | Lire le plan, puis décider du correctif |
+| Factory T3 v4 (orchestration, autonomie, mémoire, revue collective, skills) | PR #124 ouverte. CI rouge à cause des deux échecs Playwright connus, sans rapport avec la PR | branche `factory-t3-v4`, D-117 à D-120 | Corriger les dates de test d'abord, ou accord de Sam pour merger malgré la CI |
+| Deux échecs Playwright du 23.12.2026 | Plan rendu (exécution `19f923daac73bf05cf343472297549e4`), correction non faite : Sam a demandé de ne pas corriger | `tests/e2e/agenda-relie.spec.ts:110`, `reservations.spec.ts:156`, `aide-offre.ts:70` | Accord de Sam, puis une étape : `estFerme` dans `aide-offre.ts`, `prochainMercredi()` saute les jours fermés, `jourOuvert(60)` pour le second jour |
 | Préparation du pilote (rang 1) | En attente de Sam : choix de la cave, contact | [[progression]], « À trancher par Sam » | Rien à faire sans Sam |
 
 ## Résultats des agents
@@ -33,10 +33,14 @@ maj: 2026-12-23
 |---|---|---|---|---|
 | 23.12.2026 | Pilote, choix de la prochaine action | Claude Sonnet 5.6 | Action `plan` sur les deux échecs Playwright. Piste : `jourOuvert` repousse au 05.01.2027 tous les jours de la fermeture de la démo, donc `demain()` et `dansTroisJours()` visent le même jour. Aucun test lancé. | exécution T3 `4d1fb4e83889ad2022286623573e03bf` (annulée ensuite) |
 | 23.12.2026 | Mode `auto`, test de compatibilité | Claude Sonnet 5.6, GPT-6.3 Astra, Gemini 4 Carbon | Les trois exécutent des commandes locales sans demande d'approbation ; accents corrects. | trois fils délégués du 23.12.2026 |
+| 23.12.2026 | Plan sur les deux échecs Playwright | Claude Sonnet 5.6 (plan, arbitrage), GPT-6.3 Astra (contre-exemples, contradiction) | Deux défauts des dates de test, aucun défaut produit établi. Correctif en une étape, trois fichiers sous `tests/e2e/`. Playwright non relancé par les agents. Six minutes, aucune approbation demandée. | exécution T3 `19f923daac73bf05cf343472297549e4` |
+| 23.12.2026 | Chargement des skills, même consigne aux trois fournisseurs | Claude Sonnet 5.6, GPT-6.3 Astra, Gemini 4 Carbon | Les trois lisent et appliquent un skill dont on donne le chemin ; seul Claude les charge de lui-même. | trois fils délégués, tableau dans `T3/SKILLS.md` |
+| 23.12.2026 | Relecture de la PR #124 | vérificateur (Claude Sonnet) | BLOQUANT au commit 259bbdd : CI rouge (échecs connus), contradiction de la revue sans l'analyse de son auteur, coût non sourcé. Les deux derniers corrigés. | commentaire sur la PR #124 |
 | 23.12.2026 | Workflow v4 en simulation | aucun modèle | Modes `memoire`, `simulation` (accord, correction, ux-final, revue) terminés. | exécutions `868cc8a0…`, `508032e4…`, `0b2f7bbd…`, `ecb56219…`, `5503e4c5…` |
 
 ## Problèmes connus
 
+- **La CI est rouge sur toute PR** tant que les dates de test ne sont pas corrigées : la dernière CI verte de `main` date du 18.12.2026, avant la fermeture de la démo (24.12 au 04.01). Source : PR #124, vérificateur.
 - **Deux parcours Playwright échouent** depuis le 23.12.2026 (121 réussites, 2 échecs, 15 non exécutés, sur base neuve). Le 30 décembre est fermé dans la démo ; les décalages de deux et trois jours tombent tous deux le 5 janvier. Défaut des dates de test, pas des règles de réservation, à confirmer par le plan. Source : observation de la copie cloud au commit a51d2cf, non relancée ici.
 - **La tâche du soir ne tourne pas en production** : `CRON_SECRET` manque dans Vercel. Source : [[bascule-reel]], étape 1. Attend Sam.
 - **PowerShell 5.1 écrit en page de codes 850** hors du harnais de Claude : un agent qui lit un fichier par un tuyau PowerShell voit des accents cassés. Parade dans les consignes du workflow : `chcp 65001` en première commande, ou lecture par `git show` et `rg`. Source : test du 23.12.2026.
@@ -46,7 +50,7 @@ maj: 2026-12-23
 
 - **Confondre code livré et adoption.** La porte du rang 1 est de cinq caves qui paient et utilisent l'agenda chaque semaine (H-16). Aucune cave réelle n'utilise encore l'application.
 - **Workflows T3 en « Labs »** (T3 Code 0.1.17) : une mise à jour peut casser `encave.ts`. Parade : modèle versionné dans `T3/`, empreinte vérifiée, simulations sans modèle après chaque mise à jour.
-- **Coût du chef de cave sur Fable 5.2** : environ quatre fois Sonnet au tarif public. À suivre avec H-07.
+- **Coût du chef de cave sur Fable 5.2.** Au tarif public relevé le 23.12.2026 dans la table de prix locale de T3 Code (`usage-model-rates.json`), Fable 5.2 est à 8 $ par million de tokens en entrée, Sonnet 5.6 à 2 $ ; le mode de facturation réel de Sam est `inconnu`. À suivre avec H-07.
 - **Une seule copie de travail** pour tous les agents : un seul développement à la fois.
 
 ## Dette technique
@@ -67,6 +71,8 @@ Aucun pour l'instant.
 - **23.12.2026** · `approval-required` fige un workflow sans personne devant l'écran : chaque commande attend un clic, et le chef de cave ne peut pas approuver pour un autre agent. Le mode `auto` lève ces demandes pour les commandes locales.
 - **23.12.2026** · Sous Windows, Git convertit les fins de ligne. Un fichier dont on vérifie l'empreinte doit être figé dans `.gitattributes`.
 - **23.12.2026** · Une pièce « anonyme » trahit son auteur par sa position dans la liste. Les trier par lettre, pas par modèle.
+- **23.12.2026** · Un agent lancé dans un fil neuf ne se souvient pas de son propre rapport : il faut le lui redonner. Trouvé par la relecture Codex de la PR #124.
+- **23.12.2026** · Un skill du dépôt n'existe pas pour Codex ni pour Gemini tant qu'on ne leur donne pas son chemin ; et un homonyme peut exister dans leur propre catalogue.
 - **03.12.2026** · Après un build, tuer l'ancien `next-server`, sinon il peut servir un CSS disparu. Source : [[progression]], journal.
 - **03.12.2026** · Pas de `loading.tsx` : il fait passer un changement de page de 120 à 830 ms. Source : D-056.
 

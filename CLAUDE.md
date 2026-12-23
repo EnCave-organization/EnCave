@@ -48,7 +48,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md` ; vision IA du vin en 2031 : `docs/produit/vision-ia-2031.md` (D-111).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
 
-**Factory T3 (D-117) :** les mêmes rôles tournent sur trois fournisseurs dans le workflow `encave` de T3 Code (Claude, Codex pour le contradicteur et le codeur, Gemini pour l'UX), en mode `auto`, jamais en `full-access`. Tu le lances par la CLI `t3 workflow start` ; le mode `revue` fait challenger une décision par trois modèles. Guide : `T3/GUIDE.md`, rôles : `T3/EQUIPE.md`.
+**Factory T3 (D-117) :** les mêmes rôles tournent sur trois fournisseurs dans le workflow `encave` de T3 Code (Claude, Codex pour le contradicteur et le codeur, Gemini pour l'UX), en mode `auto`, jamais en `full-access`. Tu le lances par la CLI `t3 workflow start` ; le mode `revue` fait challenger une décision par trois modèles. Guide : `T3/GUIDE.md`, rôles : `T3/EQUIPE.md`. Skills par rôle et par fournisseur : `T3/SKILLS.md` (D-120) ; seul Claude Code charge les skills de lui-même, donne toujours le chemin aux autres.
 
 **Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
 
