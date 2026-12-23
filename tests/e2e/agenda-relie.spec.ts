@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { Pool } from "pg";
 import { expect, test, type Page } from "@playwright/test";
 import { seConnecter } from "./aide-connexion";
+import { estFerme } from "./aide-offre";
 
 // Parcours E2.6 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 // Le serveur de l'essai tourne avec E2E_AGENDAS_LOCAL=1 : il peut lire un petit agenda servi par ce fichier, sur la machine.
@@ -18,7 +19,7 @@ test.describe.configure({ mode: "serial" });
 /** Le prochain mercredi, au moins 2 jours plus loin, hors du blocage et de la fermeture de la démo : la dégustation de 10:00 y existe. */
 function prochainMercredi(): string {
   const d = new Date(Date.now() + 2 * JOUR_MS);
-  while (d.getUTCDay() !== 3 || d.toISOString().slice(0, 10) === "2026-12-16") d.setTime(d.getTime() + JOUR_MS);
+  while (d.getUTCDay() !== 3 || d.toISOString().slice(0, 10) === "2026-12-16" || estFerme(d.toISOString().slice(0, 10))) d.setTime(d.getTime() + JOUR_MS);
   return d.toISOString().slice(0, 10);
 }
 const JOUR = prochainMercredi();
