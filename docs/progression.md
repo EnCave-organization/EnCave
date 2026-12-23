@@ -84,9 +84,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
 - **Valider le merge de la PR « Factory T3 v4 »** (D-118 : les merges passent par toi). La CI y est rouge à cause des échecs Playwright connus : corriger les dates de test d'abord, ou merger malgré la CI.
-- **Fin du pilote (revue du 23.12.2026) :** une cave fondatrice gratuite (D-093) compte-t-elle pour la porte « 5 caves paient » ? La gratuité elle-même attend ta confirmation, alors que la landing l'annonce.
-- **Registre des décisions :** cinq champs « Décidé par : Sam » ont été écrasés au commit a208a80 (dont D-012). Ton accord pour une entrée corrective.
-- **D-085 :** « uniquement lui » couvre-t-il aussi `humanizer` (textes visibles) pour l'agent UX, ou seulement les skills de design ?
+- **Gratuité pendant le pilote (D-093) :** toujours « à confirmer » par toi, alors que la landing l'annonce. Tranché le 23.12.2026 (D-121) : une cave fondatrice gratuite ne compte pas pour la porte tant qu'elle ne paie pas.
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
   - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. À confirmer par Sam : la gratuité pendant le pilote (D-093).
 - **Visibilité IA (D-112) :** le guichet commun pour les assistants (annuaire de toutes les caves EnCave, serveur MCP public) touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
@@ -106,7 +104,7 @@ Détail des epics dans la référence, section 5. On ne passe au rang suivant qu
 
 | Rang | Objectif | Epics | Porte pour passer au suivant |
 |---|---|---|---|
-| **1** ← ici | Gestionnaire de réservations | E1 à E8 | 5 caves paient et utilisent l'agenda chaque semaine |
+| **1** ← ici | Gestionnaire de réservations | E1 à E8 | 5 caves paient et utilisent l'agenda chaque semaine (validation commerciale ; les caves fondatrices gratuites valident le produit, D-121) |
 | 2 | Diffusion vers les portails | E9 à E11 | Une cave publie sur 3 canaux sans ressaisie ; 15 caves payantes |
 | 3 | Faire revenir les visiteurs | E12 à E15 | Les caves envoient au moins une campagne par trimestre |
 | 4 | Relier à la vente de vin | E16 à E18 | Des ventes attribuées à une relance EnCave |
@@ -120,6 +118,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ### 23.12.2026 — Factory T3 v4 et chef de cave permanent
 - Demande de Sam : un chef de cave autonome et permanent, qui lance lui-même les workflows T3. Fait (D-117 à D-119) : `T3/` dans le dépôt, workflow `encave` v4 (mode `auto` pour Claude, Codex et Gemini, jamais `full-access` ; mode `revue` à trois modèles), lancement par la CLI `t3 workflow start`, deuxième cerveau dans `docs/cerveau/` avec un carnet sur la branche `carnet`. Aucune fonctionnalité du produit n'a changé.
 - Skills (D-120) : `T3/SKILLS.md` dit quel rôle lit quel skill sur quel fournisseur ; le chef de cave les transmet, chaque rapport les trace. Testé sur les trois fournisseurs.
+- Arbitrages de Sam : validation fonctionnelle et commerciale distinguées (D-121) ; registre des décisions réparé depuis Git (D-122) ; `humanizer` permis à l'agent UX, `grilling` en workflow sans interlocuteur, modèle demandé et modèle vérifié (D-123).
 - Appris : le pilote du matin s'était figé sur des demandes d'approbation ; PowerShell 5.1 casse les accents hors du harnais (parade : `chcp 65001`).
 - Changé par Sam : il valide désormais les merges, les déploiements et les opérations irréversibles (D-118).
 - Ouvert : deux parcours Playwright échouent à cause des dates de test autour de la fermeture de la démo (plan demandé, pas de correction).

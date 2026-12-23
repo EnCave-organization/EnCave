@@ -69,6 +69,18 @@ Sept appels, en lecture seule, pour challenger une décision ou auditer un sujet
 
 Un désaccord sans preuve reste ouvert et va dans le carnet. Si une voix manque, la revue s'arrête : pas de repli sur deux voix ni sur un autre modèle. Après chaque revue, le chef de cave vérifie dans les fils T3 que le modèle exécuté est bien le modèle demandé.
 
+## Modèle demandé, modèle vérifié (D-123)
+
+Après chaque exécution, le chef de cave note pour chaque agent le modèle demandé et le modèle vérifié, avec la source. Sans source : « non vérifié ».
+
+| Fournisseur | Où lire le modèle exécuté |
+|---|---|
+| Claude Code | T3 : champ `executedModel` du fil (outil `t3_thread_read`) |
+| Antigravity | T3 : champ `executedModel` du fil (par exemple `gemini-4-carbon-high`) |
+| Codex | T3 ne le rapporte pas. Journal de Codex : `%USERPROFILE%\.codex\sessions\<année>\<mois>\<jour>\rollout-<heure>-<id>.jsonl`, champs `model` et `model_provider` ; on retrouve la session par l'heure de début de l'étape (`t3 workflow show <id> --json`) |
+
+Le journal de Codex est écrit par le client sur ce PC : c'est une preuve locale, pas une attestation du fournisseur. Il donne aussi le bac à sable réel (`workspace-write` en mode `auto`).
+
 ## Ce qui reste à la charge du chef de cave
 
 Un sujet, une branche, une PR. Le chef de cave garde la coordination, les décisions, les maquettes validées par Sam, la mémoire du projet et les agents spécialisés. Les consignes existantes de `CLAUDE.md`, `.claude/agents/` et `.claude/rules/` restent la référence. Les rôles UX, secrétaire, vigneron, tech lead et Treg ne sont pas lancés systématiquement.

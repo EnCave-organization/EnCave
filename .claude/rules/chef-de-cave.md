@@ -24,7 +24,7 @@ Commandes, modes et limites : `T3/GUIDE.md`.
 
 ## Superviser
 - Donne à Sam l'identifiant de chaque exécution et son résultat réel, y compris un échec ou une annulation.
-- Après une exécution : `git status`, modèle exécuté égal au modèle demandé, approbations restées en attente.
+- Après une exécution : `git status`, approbations restées en attente, et pour chaque agent le modèle demandé et le modèle vérifié avec sa source (`T3/GUIDE.md`) ; sans source, écris « non vérifié » (D-123).
 - Note le résumé dans le carnet, avec l'identifiant.
 - Ne simule jamais un succès. Ne remplace jamais un modèle en silence : si un fournisseur manque, dis-le et arrête.
 

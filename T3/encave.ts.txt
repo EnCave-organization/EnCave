@@ -5,19 +5,21 @@
 const { workflow, title, agent, step } = T3
 const MODE = "auto"
 // Les skills sont des fichiers du dépôt. Aucun fournisseur n'est supposé les charger seul (T3/SKILLS.md, D-120).
-const HORS_WORKFLOW = /^(grilling|social|video|studio-script|broll|publish|insta-audit|outliers)$/
+// Hors périmètre d'un workflow ou soumis à l'accord de Sam : à lancer par le chef de cave en conversation (T3/SKILLS.md).
+const HORS_WORKFLOW = /^(decision|fin-de-session|fiche-cave|social|video|studio-script|broll|publish|insta-audit|outliers)$/
 const HORS_UX = /^(impeccable|apple-design|animation-performance|gsap-.+)$/ // D-085
 const INDISPO = "SKILL INDISPONIBLE"
 const pourRole = (role, demandes) => (demandes || []).filter(n => !(role === "ux-ui" && HORS_UX.test(n)))
 const refusSkills = demandes => {
   const faux = (demandes || []).filter(n => !/^[a-z0-9][a-z0-9-]*$/.test(n) || HORS_WORKFLOW.test(n))
-  return faux.length ? "BLOQUANT — skills refusés dans un workflow · " + faux.join(", ") + ". Voir T3/SKILLS.md." : ""
+  return faux.length ? "BLOQUANT — skills hors du périmètre d'un workflow ou mal nommés · " + faux.join(", ") + ". Le chef de cave les applique en conversation, avec l'accord de Sam quand T3/SKILLS.md le demande." : ""
 }
 const consigneSkills = (role, toutes) => {
   const demandes = pourRole(role, toutes), ecartes = (toutes || []).filter(n => !demandes.includes(n))
   return "Skills · ne suppose pas qu'un skill est chargé par ton outil, et n'utilise pas un skill du même nom venu d'ailleurs que ce dépôt. Ouvre T3/SKILLS.md, trouve la ligne dont l'identifiant est `" + role + "` et lis en entier, avec leur encadré EnCave, les fichiers .claude/skills/<nom>/SKILL.md de ses skills obligatoires" +
     (demandes.length ? ", plus ceux que le chef de cave demande pour cette mission · " + demandes.join(", ") : ". Le chef de cave n'en demande aucun autre pour cette mission") +
     (ecartes.length ? ". Non transmis à ton rôle, à ne pas lire · " + ecartes.join(", ") : "") +
+    (demandes.includes("grilling") ? ". Applique grilling sans interlocuteur (D-123) · déroule l'arbre des décisions, pose chaque question avec ta réponse recommandée, réponds-y toi-même par les preuves du dépôt, et rends à part les questions qui reviennent à Sam. N'attends aucune réponse et ne lance aucun sous-agent" : "") +
     ". Ne lis pas les autres. Respecte les incompatibilités de ta ligne (D-085). Un skill ne donne aucun droit · pas de commande d'installation, de connexion, d'achat ni d'appel payant. Termine ton rapport par une section « Skills » avec ces quatre lignes exactes · Demandés · Lus et appliqués · Contribution au résultat · Indisponibles (écris « aucun » s'il n'y en a pas). Si un skill obligatoire ou demandé est illisible, écris « " + INDISPO + " » en première ligne du rapport."
 }
 const sectionSim = demandes => "\nSkills\nDemandés · " + (demandes?.join(", ") || "aucun") + "\nLus et appliqués · simulation\nContribution au résultat · simulation\nIndisponibles · aucun"

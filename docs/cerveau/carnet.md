@@ -16,6 +16,10 @@ maj: 2026-12-23
 - **23.12.2026** · Aucun agent en `full-access`. Mode `auto` pour les trois fournisseurs. Source : D-117.
 - **23.12.2026** · Pas de changement des paramètres globaux de Windows ; une correction locale d'abord. Source : consigne de Sam.
 - **23.12.2026** · Revue collective : pas de consensus artificiel, pas de modèle remplacé en silence. Source : D-117.
+- **23.12.2026** · Les caves fondatrices gratuites valident le produit ; elles ne comptent comme payantes que lorsqu'elles paient. La porte du rang 1 reste cinq caves payantes qui utilisent l'agenda chaque semaine. Source : D-121.
+- **23.12.2026** · `high-end-visual-design` est exclusif pour la direction artistique et les skills de design ; `humanizer` est permis pour les textes visibles, les messages et les rapports. Source : D-123.
+- **23.12.2026** · Sam veut la contradiction de `grilling` dans les workflows quand c'est compatible ; chaque compte rendu distingue modèle demandé et modèle vérifié. Source : D-123.
+- **23.12.2026** · Aucune fusion sans l'accord explicite de Sam. Source : D-118, redit le même jour.
 
 ## Missions en cours
 
@@ -28,6 +32,7 @@ maj: 2026-12-23
 ## Résultats des agents
 
 > Les 20 derniers. Le rapport complet reste dans le fil T3 ou la PR cités.
+> Modèles du 23.12.2026, demandés puis vérifiés : Claude Sonnet 5.6 et Fable 5.2, vérifiés par T3 (`executedModel`) ; Gemini 4 Carbon, vérifié par T3 (`gemini-4-carbon-high`) ; GPT-6.3 Astra, vérifié par le journal de Codex pour les quatre sessions des exécutions `19f923da…` et `aa417aab…` (10:41, 10:43, 10:50 et 11:15, heure locale).
 
 | Date | Mission | Agents | Résultat | Preuve |
 |---|---|---|---|---|
@@ -44,7 +49,6 @@ maj: 2026-12-23
 
 - **La CI est rouge sur toute PR** tant que les dates de test ne sont pas corrigées : la dernière CI verte de `main` date du 18.12.2026, avant la fermeture de la démo (24.12 au 04.01). Source : PR #124, vérificateur.
 - **Un troisième parcours a échoué une fois en CI** le 23.12.2026 : `module.spec.ts:69` (E5.8), « C'est réservé » absent après 5 s. Cause `inconnu`, peut-être intermittent. Source : CI de la PR #124 au commit 8fbe944.
-- **Cinq champs « Décidé par : Sam » écrasés dans `docs/decisions.md`** au commit a208a80 (dont D-012) : ils portent le texte de D-093. Le contenu des décisions est intact. Correction : une entrée au registre, avec l'accord de Sam. Source : revue `aa417aab…`, vérifié par `git show a208a80`.
 - **Sous Windows, `amorce.test.ts` découpe ses chemins sur « / »** et échouerait sur le poste de Sam ; la CI (Linux) passe. Source : revue `aa417aab…`, non relancé.
 - **`node_modules` absent sur le poste de Sam, Node 26 contre 22 en CI** : les agents du workflow ne peuvent pas lancer les tests en local.
 - **Deux parcours Playwright échouent** depuis le 23.12.2026 (121 réussites, 2 échecs, 15 non exécutés, sur base neuve). Le 30 décembre est fermé dans la démo ; les décalages de deux et trois jours tombent tous deux le 5 janvier. Défaut des dates de test, pas des règles de réservation, à confirmer par le plan. Source : observation de la copie cloud au commit a51d2cf, non relancée ici.
@@ -82,6 +86,7 @@ Source des trois : revue `aa417aab2eabfeea888a0fd8d8109e45`, section « Désacco
 - **23.12.2026** · Sous Windows, Git convertit les fins de ligne. Un fichier dont on vérifie l'empreinte doit être figé dans `.gitattributes`.
 - **23.12.2026** · Une pièce « anonyme » trahit son auteur par sa position dans la liste. Les trier par lettre, pas par modèle.
 - **23.12.2026** · Un agent lancé dans un fil neuf ne se souvient pas de son propre rapport : il faut le lui redonner. Trouvé par la relecture Codex de la PR #124.
+- **23.12.2026** · Un registre « en ajout seulement » se contrôle : sept décisions avaient perdu ou vu écraser leur champ « Décidé par » lors de fusions (D-122). Comparer le registre à son historique avant une clôture importante.
 - **23.12.2026** · Une matrice n'est pas un contrôle : ce que le document promet, le code doit le faire. La revue à trois modèles a trouvé deux garanties écrites et non tenues.
 - **23.12.2026** · Un skill du dépôt n'existe pas pour Codex ni pour Gemini tant qu'on ne leur donne pas son chemin ; et un homonyme peut exister dans leur propre catalogue.
 - **03.12.2026** · Après un build, tuer l'ancien `next-server`, sinon il peut servir un CSS disparu. Source : [[progression]], journal.
