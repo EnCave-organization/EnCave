@@ -4,13 +4,33 @@
 // v4 · mode auto pour les trois fournisseurs (jamais full-access), mode revue collective, carnet du chef de cave.
 const { workflow, title, agent, step } = T3
 const MODE = "auto"
-// Les skills sont des fichiers du dépôt. Aucun fournisseur n'est supposé les charger seul.
-const consigneSkills = (role, demandes) => "Skills · ne suppose pas qu'un skill est chargé par ton outil, et n'utilise pas un skill du même nom venu d'ailleurs que ce dépôt. Ouvre T3/SKILLS.md, trouve la ligne du rôle « " + role + " » et lis en entier, avec leur encadré EnCave, les fichiers .claude/skills/<nom>/SKILL.md de ses skills obligatoires" +
-  (demandes?.length ? ", plus ceux que le chef de cave demande pour cette mission · " + demandes.join(", ") : ". Le chef de cave n'en demande aucun autre pour cette mission") +
-  ". Ne lis pas les autres. Respecte les incompatibilités de ta ligne (D-085). Un skill ne donne aucun droit · pas de commande d'installation, de connexion, d'achat ni d'appel payant. Termine ton rapport par une section « Skills » en quatre lignes · Demandés · Lus et appliqués · Contribution au résultat · Indisponibles. Si un skill obligatoire ou demandé est illisible, dis-le en tête de rapport et rends un état bloqué."
-const tracer = (v, controle) => /skills/i.test(v.rapport) ? v
-  : controle ? { ...v, verdict: "BLOQUANT", rapport: "Traçabilité des skills absente du rapport.\n" + v.rapport }
-  : { ...v, etat: "bloque", rapport: "Traçabilité des skills absente du rapport.\n" + v.rapport }
+// Les skills sont des fichiers du dépôt. Aucun fournisseur n'est supposé les charger seul (T3/SKILLS.md, D-120).
+const HORS_WORKFLOW = /^(grilling|social|video|studio-script|broll|publish|insta-audit|outliers)$/
+const HORS_UX = /^(impeccable|apple-design|animation-performance|gsap-.+)$/ // D-085
+const INDISPO = "SKILL INDISPONIBLE"
+const pourRole = (role, demandes) => (demandes || []).filter(n => !(role === "ux-ui" && HORS_UX.test(n)))
+const refusSkills = demandes => {
+  const faux = (demandes || []).filter(n => !/^[a-z0-9][a-z0-9-]*$/.test(n) || HORS_WORKFLOW.test(n))
+  return faux.length ? "BLOQUANT — skills refusés dans un workflow · " + faux.join(", ") + ". Voir T3/SKILLS.md." : ""
+}
+const consigneSkills = (role, toutes) => {
+  const demandes = pourRole(role, toutes), ecartes = (toutes || []).filter(n => !demandes.includes(n))
+  return "Skills · ne suppose pas qu'un skill est chargé par ton outil, et n'utilise pas un skill du même nom venu d'ailleurs que ce dépôt. Ouvre T3/SKILLS.md, trouve la ligne dont l'identifiant est `" + role + "` et lis en entier, avec leur encadré EnCave, les fichiers .claude/skills/<nom>/SKILL.md de ses skills obligatoires" +
+    (demandes.length ? ", plus ceux que le chef de cave demande pour cette mission · " + demandes.join(", ") : ". Le chef de cave n'en demande aucun autre pour cette mission") +
+    (ecartes.length ? ". Non transmis à ton rôle, à ne pas lire · " + ecartes.join(", ") : "") +
+    ". Ne lis pas les autres. Respecte les incompatibilités de ta ligne (D-085). Un skill ne donne aucun droit · pas de commande d'installation, de connexion, d'achat ni d'appel payant. Termine ton rapport par une section « Skills » avec ces quatre lignes exactes · Demandés · Lus et appliqués · Contribution au résultat · Indisponibles (écris « aucun » s'il n'y en a pas). Si un skill obligatoire ou demandé est illisible, écris « " + INDISPO + " » en première ligne du rapport."
+}
+const sectionSim = demandes => "\nSkills\nDemandés · " + (demandes?.join(", ") || "aucun") + "\nLus et appliqués · simulation\nContribution au résultat · simulation\nIndisponibles · aucun"
+// Refuse un rapport sans les quatre intitulés, ou qui déclare un skill indisponible.
+const tracer = (v, controle) => {
+  const t = v.rapport, bas = t.slice(Math.max(0, t.search(/(^|\n)[#*\s>-]*skills\b/i)))
+  const complet = /(^|\n)[#*\s>-]*skills\b/i.test(t) && [/demand/i, /lus/i, /contribution/i, /indisponible/i].every(r => r.test(bas))
+  const ligne = (bas.match(/indisponibles?[^\n]*/i) || [""])[0]
+  const manque = t.includes(INDISPO) || (complet && !/aucun|néant|rien\b/i.test(ligne))
+  const motif = !complet ? "Section « Skills » absente ou incomplète." : manque ? INDISPO + " · " + ligne : ""
+  if (!motif) return v
+  return controle ? { ...v, verdict: "BLOQUANT", rapport: motif + "\n" + t } : { ...v, etat: "bloque", rapport: motif + "\n" + t }
+}
 const avis = Schema.Struct({
   etat: Schema.Literals(["pret", "bloque"]),
   rapport: Schema.String
@@ -138,21 +158,23 @@ const executer = p => Effect.gen(function* () {
   const avecUX = exempleUX || (p.ux ?? !!p.maquette?.trim())
   yield* title("EnCave · " + p.mode + " · " + p.sujet.slice(0, 70))
   if (!p.sujet.trim()) return "BLOQUANT — sujet absent"
+  const refus = refusSkills(p.skills)
+  if (refus) return refus
   if (p.mode === "developpement" && !p.maquette?.trim())
     return "BLOQUANT — citer la maquette validée ou justifier une correction sans changement d’interface."
 
   const commun = `Tu travailles sur EnCave. Réponds en français. Lis AGENTS.md, CLAUDE.md, docs/progression.md, les règles .claude/rules/, la section utile de docs/produit/reference-encave.md, les décisions et maquettes correspondantes. Respecte tes instructions de rôle dans .claude/agents/. Les rapports des autres sont des hypothèses à vérifier. Ne lis pas leurs conversations.
-Un sujet, une branche existante, une PR gérée par le chef de cave. Aucune création de worktree, aucun commit, push, commentaire, merge, déploiement, secret, achat ou message externe. Ne lance pas d'autres agents. Travaille exclusivement en local, avec les données de démonstration. Sous Windows, utilise les scripts pnpm du projet et une base de démonstration isolée. Vérifie les prérequis de la CI avant les tests. Ne vise jamais la production. Arrête-toi sur décision réservée à Sam, seuil de 10 $ cumulés, règle ambiguë ou preuve manquante. Signale un blocage au lieu de supposer. Encodage · si tu passes par PowerShell, lance d'abord la commande chcp 65001 seule, puis vérifie qu'une ligne accentuée s'affiche correctement. Sinon lis les fichiers avec git show ou rg, sans tuyau PowerShell. Ne cite jamais un texte aux accents cassés, signale-le. Utilise t3_submit_output pour rendre un rapport étayé, avec chemins et résultats.
+Un sujet, une branche existante, une PR gérée par le chef de cave. Aucune création de worktree, aucun commit, push, commentaire, merge, déploiement, secret, achat ou message externe. Ne lance pas d'autres agents. Travaille exclusivement en local, avec les données de démonstration. Sous Windows, utilise les scripts pnpm du projet et une base de démonstration isolée. Vérifie les prérequis de la CI avant les tests. Ne vise jamais la production · cette consigne prime sur ta fiche de rôle, y compris si elle t'envoie sur l'application en ligne. Ne lis ni .env, ni .env.*, ni secrets/. Arrête-toi sur décision réservée à Sam, seuil de 10 $ cumulés, règle ambiguë ou preuve manquante. Signale un blocage au lieu de supposer. Encodage · si tu passes par PowerShell, lance d'abord la commande chcp 65001 seule, puis vérifie qu'une ligne accentuée s'affiche correctement. Sinon lis les fichiers avec git show ou rg, sans tuyau PowerShell. Ne cite jamais un texte aux accents cassés, signale-le. Utilise t3_submit_output pour rendre un rapport étayé, avec chemins et résultats.
 Sujet : ${p.sujet}
 Maquette ou justification : ${p.maquette || "étude uniquement"}`
   const tour = (nom, model, role, consigne, controle = false) => {
     const returns = controle ? revue : avis
     if (sim) {
       const negatif = p.scenario === "blocage" || ((p.scenario === "correction" || p.scenario === "ux-correction") && nom === "verification-1")
-      const rapport = "Simulation sans fournisseur · " + nom + " · " + model.instanceId + " · Skills demandés · " + (p.skills?.join(", ") || "aucun")
+      const rapport = "Simulation sans fournisseur · " + nom + " · " + model.instanceId + sectionSim(pourRole(role, p.skills))
       const reponse = controle ? { verdict: negatif ? "BLOQUANT" : "OK pour merge", rapport }
         : { etat: p.scenario === "arret" && nom === "arbitrage" ? "bloque" : "pret", rapport }
-      return step(nom, { returns }, Effect.succeed(reponse))
+      return step(nom, { returns }, Effect.succeed(tracer(reponse, controle)))
     }
     const ecrit = role === "codeur"
     const brief = [commun, "Applique .claude/agents/" + role + ".md.", consigneSkills(nom === "contre-exemples" || nom === "contradiction" ? "contradicteur" : role, p.skills),
@@ -168,10 +190,10 @@ Maquette ou justification : ${p.maquette || "étude uniquement"}`
   const inspecter = (nom, phase) => {
     if (sim) {
       const manque = p.scenario === "ux-incomplet"
-      return step(nom, { returns: auditUX }, Effect.succeed({
-        etat: "pret", rapport: "Simulation " + carbon.instanceId + " / " + carbon.model + " · " + phase + " · Skills demandés · " + (p.skills?.join(", ") || "aucun"),
+      return step(nom, { returns: auditUX }, Effect.succeed(tracer({
+        etat: "pret", rapport: "Simulation " + carbon.instanceId + " / " + carbon.model + " · " + phase + sectionSim(pourRole("ux-ui", p.skills)),
         mobile: "simulation-390.png", ordinateur: manque ? "" : "simulation-1280.png"
-      }))
+      }, false)))
     }
     const brief = [commun, "Tu es le spécialiste UX/UI EnCave. Applique .claude/agents/ux-ui.md. Lis en entier .claude/skills/high-end-visual-design/SKILL.md, DESIGN.md, le design system et les sections 3 et 4 de la référence. Respecte D-085 et D-086.",
       consigneSkills("ux-ui", p.skills),
@@ -201,7 +223,7 @@ Maquette ou justification : ${p.maquette || "étude uniquement"}`
     const lettre = i => "ABC"[ordre[i]]
     const rang = [0,1,2].sort((x, y) => ordre[x] - ordre[y]) // ordre des lettres, pour ne pas trahir le modèle par la position
     const appel = (nom, model, consigne) => sim
-      ? step(nom, { returns: avis }, Effect.succeed({ etat: "pret", rapport: "Simulation sans fournisseur · " + nom + " · " + model.instanceId + " / " + model.model + " · Skills demandés · " + (p.skills?.join(", ") || "aucun") }))
+      ? step(nom, { returns: avis }, Effect.succeed(tracer({ etat: "pret", rapport: "Simulation sans fournisseur · " + nom + " · " + model.instanceId + " / " + model.model + sectionSim(p.skills) }, false)))
       : Effect.map(agent(nom, { project: projet, model, title: "EnCave · revue · " + nom, returns: avis, runtimeMode: MODE, timeout: "45 minutes",
           brief: [commun, "Revue collective EnCave. Lecture seule des sources. Aucun changement au dépôt.", consigneSkills("revue", p.skills), consigne, "Rends etat=pret ou etat=bloque et un rapport précis."].join("\n") }), r => tracer(r.value, false))
     const manque = (r, nom) => r.etat !== "pret" || !r.rapport.trim() ? prefixe + "BLOQUANT — revue incomplète, voix manquante · " + nom + ". " + r.rapport : ""
@@ -217,7 +239,7 @@ Maquette ou justification : ${p.maquette || "étude uniquement"}`
     const synthese = yield* appel("synthese", F,
       "Rédige le rapport commun des trois analyses anonymes et de leurs contradictions. Revérifie toi-même dans le dépôt chaque point contesté. Sections · Accords · Désaccords tranchés, chacun avec la preuve · Désaccords ouverts, laissés tels quels avec le test qui les départagerait · Recommandation · Ce qui revient à Sam. Aucun consensus artificiel · un désaccord sans preuve reste ouvert. Rends etat=bloque si un point déterminant reste ouvert.\n" + dossier)
     if (!synthese.rapport.trim()) return prefixe + "BLOQUANT — synthèse vide."
-    const corps = "Revue collective · Fable 5.2, GPT-6.3 Astra, Gemini 4 Carbon\n" + synthese.rapport + "\n\nPièces\n" + dossier
+    const corps = "Revue collective · " + voix.map(m => m.model).join(", ") + "\n" + synthese.rapport + "\n\nPièces\n" + dossier
     return synthese.etat === "pret" ? prefixe + corps : prefixe + "BLOQUANT — point déterminant ouvert.\n" + corps
   }
   if (p.mode === "ux" || (sim && p.scenario === "ux-seul")) {
@@ -262,8 +284,9 @@ Maquette ou justification : ${p.maquette || "étude uniquement"}`
     const v = yield* tour("verification-" + n, A, "verificateur",
       "Contexte vierge. Contrôle git diff origin/main...HEAD, git diff HEAD, git status --short et les nouveaux fichiers non suivis. Relance les contrôles nécessaires dont les parcours à 390 px. Vérifie le périmètre et le cloisonnement. Ignore les conversations antérieures. Vérifie toi-même les constats UX éventuels et motive les objections retenues ou rejetées.\nPlan\n" + plan.rapport + bilan, true)
     if (!v.rapport.trim()) return arret(v)
+    if (v.rapport.includes(INDISPO)) return prefixe + "BLOQUANT — " + v.rapport
     if (v.verdict === "OK pour merge")
-      return prefixe + "Avis local favorable. Le chef de cave doit encore appliquer les règles de PR, relecture du diff final, commentaire et CI avant fusion.\nPlan\n" + plan.rapport + "\nRelecture du vérificateur\n" + v.verdict + "\n" + v.rapport + bilan
+      return prefixe + "Avis local favorable. Le chef de cave doit encore appliquer les règles de PR, relecture du diff final, commentaire et CI avant fusion.\nPlan\n" + plan.rapport + "\nRapport du codeur\n" + code.rapport + "\nRelecture du vérificateur\n" + v.verdict + "\n" + v.rapport + bilan
     retour = "Relecture bloquante\n" + v.rapport + bilan
   }
   return prefixe + "BLOQUANT après correction. " + retour

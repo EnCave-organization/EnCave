@@ -36,11 +36,17 @@ maj: 2026-12-23
 | 23.12.2026 | Plan sur les deux échecs Playwright | Claude Sonnet 5.6 (plan, arbitrage), GPT-6.3 Astra (contre-exemples, contradiction) | Deux défauts des dates de test, aucun défaut produit établi. Correctif en une étape, trois fichiers sous `tests/e2e/`. Playwright non relancé par les agents. Six minutes, aucune approbation demandée. | exécution T3 `19f923daac73bf05cf343472297549e4` |
 | 23.12.2026 | Chargement des skills, même consigne aux trois fournisseurs | Claude Sonnet 5.6, GPT-6.3 Astra, Gemini 4 Carbon | Les trois lisent et appliquent un skill dont on donne le chemin ; seul Claude les charge de lui-même. | trois fils délégués, tableau dans `T3/SKILLS.md` |
 | 23.12.2026 | Relecture de la PR #124 | vérificateur (Claude Sonnet) | BLOQUANT au commit 259bbdd : CI rouge (échecs connus), contradiction de la revue sans l'analyse de son auteur, coût non sourcé. Les deux derniers corrigés. | commentaire sur la PR #124 |
+| 23.12.2026 | Revue collective de D-120 et de `T3/SKILLS.md` | Claude Fable 5.2, GPT-6.3 Astra, Gemini 4 Carbon | Principe gardé ; deux garanties non tenues par le code (filtre par rôle, contrôle d'un seul mot), corrigées ensuite ; liste des compétences manquantes refaite. Sept appels, 37 minutes. | exécution T3 `aa417aab2eabfeea888a0fd8d8109e45` |
+| 23.12.2026 | Seconde relecture de la PR #124 | vérificateur (Claude Sonnet) | BLOQUANT au commit 8fbe944 : l'agent UX recevait des skills interdits par D-085 (corrigé) ; CI rouge, trois échecs Playwright. | commentaire sur la PR #124 |
 | 23.12.2026 | Workflow v4 en simulation | aucun modèle | Modes `memoire`, `simulation` (accord, correction, ux-final, revue) terminés. | exécutions `868cc8a0…`, `508032e4…`, `0b2f7bbd…`, `ecb56219…`, `5503e4c5…` |
 
 ## Problèmes connus
 
 - **La CI est rouge sur toute PR** tant que les dates de test ne sont pas corrigées : la dernière CI verte de `main` date du 18.12.2026, avant la fermeture de la démo (24.12 au 04.01). Source : PR #124, vérificateur.
+- **Un troisième parcours a échoué une fois en CI** le 23.12.2026 : `module.spec.ts:69` (E5.8), « C'est réservé » absent après 5 s. Cause `inconnu`, peut-être intermittent. Source : CI de la PR #124 au commit 8fbe944.
+- **Cinq champs « Décidé par : Sam » écrasés dans `docs/decisions.md`** au commit a208a80 (dont D-012) : ils portent le texte de D-093. Le contenu des décisions est intact. Correction : une entrée au registre, avec l'accord de Sam. Source : revue `aa417aab…`, vérifié par `git show a208a80`.
+- **Sous Windows, `amorce.test.ts` découpe ses chemins sur « / »** et échouerait sur le poste de Sam ; la CI (Linux) passe. Source : revue `aa417aab…`, non relancé.
+- **`node_modules` absent sur le poste de Sam, Node 26 contre 22 en CI** : les agents du workflow ne peuvent pas lancer les tests en local.
 - **Deux parcours Playwright échouent** depuis le 23.12.2026 (121 réussites, 2 échecs, 15 non exécutés, sur base neuve). Le 30 décembre est fermé dans la démo ; les décalages de deux et trois jours tombent tous deux le 5 janvier. Défaut des dates de test, pas des règles de réservation, à confirmer par le plan. Source : observation de la copie cloud au commit a51d2cf, non relancée ici.
 - **La tâche du soir ne tourne pas en production** : `CRON_SECRET` manque dans Vercel. Source : [[bascule-reel]], étape 1. Attend Sam.
 - **PowerShell 5.1 écrit en page de codes 850** hors du harnais de Claude : un agent qui lit un fichier par un tuyau PowerShell voit des accents cassés. Parade dans les consignes du workflow : `chcp 65001` en première commande, ou lecture par `git show` et `rg`. Source : test du 23.12.2026.
@@ -63,7 +69,11 @@ maj: 2026-12-23
 
 > Un désaccord reste ici tant qu'un test ne l'a pas départagé. Format : date, sujet, positions, test qui départage, état.
 
-Aucun pour l'instant.
+- **23.12.2026 · Un agent qui reçoit un skill interdit le lit-il ?** La consigne contradictoire est prouvée (et corrigée), le comportement non observé. Test : mode `ux` avec `skills:["gsap-core"]`, lire la section « Skills » de Carbon. Ouvert.
+- **23.12.2026 · Codex et Antigravity peuvent-ils lire un `.env` en mode `auto` ?** Une voix l'affirme, rien ne le prouve. Test : fichier factice sans secret dans une copie à part. Ouvert.
+- **23.12.2026 · Les voix Claude partent-elles à contexte égal ?** Un plugin du poste de Sam (Vercel) injecte des consignes à l'ouverture des fils Claude. Test : comparer l'ouverture d'un fil avec et sans le plugin. Ouvert.
+
+Source des trois : revue `aa417aab2eabfeea888a0fd8d8109e45`, section « Désaccords ouverts ».
 
 ## Enseignements
 
@@ -72,6 +82,7 @@ Aucun pour l'instant.
 - **23.12.2026** · Sous Windows, Git convertit les fins de ligne. Un fichier dont on vérifie l'empreinte doit être figé dans `.gitattributes`.
 - **23.12.2026** · Une pièce « anonyme » trahit son auteur par sa position dans la liste. Les trier par lettre, pas par modèle.
 - **23.12.2026** · Un agent lancé dans un fil neuf ne se souvient pas de son propre rapport : il faut le lui redonner. Trouvé par la relecture Codex de la PR #124.
+- **23.12.2026** · Une matrice n'est pas un contrôle : ce que le document promet, le code doit le faire. La revue à trois modèles a trouvé deux garanties écrites et non tenues.
 - **23.12.2026** · Un skill du dépôt n'existe pas pour Codex ni pour Gemini tant qu'on ne leur donne pas son chemin ; et un homonyme peut exister dans leur propre catalogue.
 - **03.12.2026** · Après un build, tuer l'ancien `next-server`, sinon il peut servir un CSS disparu. Source : [[progression]], journal.
 - **03.12.2026** · Pas de `loading.tsx` : il fait passer un changement de page de 120 à 830 ms. Source : D-056.

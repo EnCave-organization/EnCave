@@ -83,7 +83,10 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Valider le merge de la PR « Factory T3 v4 »** (D-118 : les merges passent par toi).
+- **Valider le merge de la PR « Factory T3 v4 »** (D-118 : les merges passent par toi). La CI y est rouge à cause des échecs Playwright connus : corriger les dates de test d'abord, ou merger malgré la CI.
+- **Fin du pilote (revue du 23.12.2026) :** une cave fondatrice gratuite (D-093) compte-t-elle pour la porte « 5 caves paient » ? La gratuité elle-même attend ta confirmation, alors que la landing l'annonce.
+- **Registre des décisions :** cinq champs « Décidé par : Sam » ont été écrasés au commit a208a80 (dont D-012). Ton accord pour une entrée corrective.
+- **D-085 :** « uniquement lui » couvre-t-il aussi `humanizer` (textes visibles) pour l'agent UX, ou seulement les skills de design ?
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
   - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. À confirmer par Sam : la gratuité pendant le pilote (D-093).
 - **Visibilité IA (D-112) :** le guichet commun pour les assistants (annuaire de toutes les caves EnCave, serveur MCP public) touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.

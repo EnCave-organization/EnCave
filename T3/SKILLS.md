@@ -14,7 +14,7 @@
 1. Il lit la ligne du rôle ci-dessous : les **obligatoires** partent toujours, l'agent les lit sans qu'on le lui dise.
 2. Il ajoute les **conditionnels** dont la condition est remplie par la mission, dans le champ `skills` du lancement :
    `t3 workflow start encave --key … --input '{"mode":"plan","sujet":"…","skills":["gsap-core","gsap-react"]}'`
-3. Le workflow écrit la consigne dans le brief de chaque agent, et refuse un rapport sans section « Skills ».
+3. Le workflow écrit la consigne dans le brief de chaque agent, sous l'identifiant exact du rôle. Il refuse avant tout appel un skill interdit en workflow (`grilling`, réseaux sociaux), ne transmet pas à l'agent UX les skills que D-085 lui interdit, et rend bloqué un rapport sans les quatre lignes de la section « Skills » ou qui déclare un skill indisponible. Il ne connaît pas la liste des skills : un nom inconnu est signalé par l'agent, qui ne trouve pas le fichier.
 4. Hors workflow (agent de `.claude/agents/`, délégation directe), le chef de cave écrit lui-même les chemins dans la consigne.
 
 ## Ce que chaque rapport doit dire
@@ -26,25 +26,26 @@ Une section « Skills » en quatre lignes :
 - **Contribution au résultat** : ce que le skill a changé dans le rapport ou le code.
 - **Indisponibles** : fichier absent ou illisible.
 
-Un skill obligatoire ou demandé indisponible se signale en tête de rapport et bloque l'étape. Un rapport sans cette section est rendu bloqué par le workflow.
+Un skill obligatoire ou demandé indisponible se signale en tête de rapport (« SKILL INDISPONIBLE ») et bloque l'étape, sans relancer le codeur. Un rapport sans les quatre lignes est rendu bloqué par le workflow.
 
 ## Matrice par rôle
 
-| Rôle (workflow) | Fournisseur | Obligatoires | Conditionnels et leur condition | Incompatibles |
+| Rôle et identifiant | Fournisseur | Obligatoires | Conditionnels et leur condition | Incompatibles |
 |---|---|---|---|---|
-| Chef de cave (conversation, `pilote`) | Claude | aucun | `decision` : un choix structurant est pris · `fin-de-session` : clôture · `fiche-cave` : Sam demande une fiche · `grilling` : Sam demande à être passé au crible · skills réseaux sociaux : Sam le demande (voir plus bas) | aucun |
-| Planificateur (`plan`, `developpement`) | Claude | aucun | `gsap-core` et le skill GSAP du sujet : l'étape touche une animation · `animation-performance` : une animation doit tenir le budget · `humanizer` : l'étape écrit un texte que lit un visiteur ou une cave | `grilling` (il interroge l'utilisateur, D-012) · skills de design |
-| Contradicteur (`plan`, `developpement`) | Codex | aucun | comme le planificateur | comme le planificateur |
-| Codeur (`developpement`) | Codex | aucun | `gsap-core` + `gsap-react` : il écrit une animation GSAP dans l'application · `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils` : seulement celui dont il se sert · `gsap-performance`, `animation-performance` : animation au téléphone · `humanizer` : texte visible (offres, messages, interface) | `high-end-visual-design`, `impeccable`, `apple-design` : il suit la maquette validée, il ne redessine pas · `gsap-frameworks` (Vue, Svelte : pas notre pile) · `grilling` |
-| Vérificateur (`developpement`, `relecture`) | Claude | aucun | `gsap-performance`, `animation-performance` : le diff contient une animation · `humanizer` : le diff contient un texte visible | skills de design (il vérifie les règles du dépôt, pas le goût) · `grilling` |
-| Spécialiste UX/UI (`ux`, revue UX) | Antigravity | `high-end-visual-design` (D-085) | `humanizer` : il propose un texte visible | `impeccable`, `apple-design`, `animation-performance`, `gsap-*` (D-085, choix de Sam) · `grilling` |
-| Secrétaire de cave | Claude | `humanizer` (relecture du rapport, fiche du rôle) | aucun | skills de design et d'animation · `grilling` |
-| Vigneron novice | Claude | `humanizer` (relecture du rapport, fiche du rôle) | aucun | skills de design et d'animation · `grilling` |
-| Responsable technique (`tech-lead`) | Claude | aucun | `humanizer` : il rend un document que lit Sam | `grilling` · skills de design |
-| Spécialiste Treg | Claude | aucun | aucun dans le workflow (aucun appel payant) | skills réseaux sociaux tant que Sam ne les a pas relancés |
-| Voix de la revue collective (`revue`) | Claude, Codex, Antigravity | aucun | le ou les skills du sujet examiné, les mêmes pour les trois voix · `humanizer` : le rapport va à Sam | `grilling` · un skill donné à une seule voix (la revue ne serait plus comparable) |
+| Chef de cave, en conversation avec Sam | Claude | aucun | `decision` : un choix structurant est pris · `fin-de-session` : clôture · `fiche-cave` : Sam demande une fiche · `grilling` : Sam demande à être passé au crible · skills réseaux sociaux : Sam le demande (voir plus bas) · `impeccable`, `apple-design` : Sam demande un travail de design hors de l'agent UX | aucun |
+| Sélecteur du mode `pilote` (`chef-de-cave`) | Claude | aucun : il choisit les skills des autres, il n'en lit pas | aucun | tous |
+| Planificateur `planificateur` | Claude | aucun | `gsap-core` et le skill GSAP du sujet : l'étape touche une animation de la vitrine · `animation-performance` : une animation doit tenir le budget · `humanizer` : l'étape écrit un texte que lit un visiteur ou une cave | `grilling` (il interroge l'utilisateur, D-012) · skills de design |
+| Contradicteur `contradicteur` | Codex | aucun | comme le planificateur | comme le planificateur |
+| Codeur `codeur` | Codex | aucun | `gsap-core` : il écrit une animation GSAP de la vitrine ou du film de démo, jamais de l'application (D-095) · `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils` : seulement celui dont il se sert · `gsap-react` : seulement si le paquet `@gsap/react` est ajouté au projet (absent aujourd'hui) · `gsap-performance`, `animation-performance` : animation au téléphone · `humanizer` : texte visible (offres, messages, interface) | `high-end-visual-design`, `impeccable`, `apple-design` : il suit la maquette validée, il ne redessine pas · `gsap-frameworks` (Vue, Svelte : pas notre pile) · `grilling` |
+| Vérificateur `verificateur` | Claude | aucun | `gsap-performance`, `animation-performance` : le diff contient une animation · `humanizer` : le diff contient un texte visible | skills de design (il vérifie les règles du dépôt, pas le goût) · `grilling` |
+| Spécialiste UX/UI `ux-ui` | Antigravity | `high-end-visual-design`, son seul skill de design (D-085) | `humanizer` : il propose un texte visible (fiche du rôle ; portée exacte de D-085 à confirmer par Sam) | `impeccable`, `apple-design`, `animation-performance`, `gsap-*` (D-085, choix de Sam) · `grilling` |
+| Secrétaire de cave `secretaire-cave` | Claude | `humanizer` (relecture du rapport, fiche du rôle) | aucun | skills de design et d'animation · `grilling` |
+| Vigneron novice `vigneron-novice` | Claude | `humanizer` (relecture du rapport, fiche du rôle) | aucun | skills de design et d'animation · `grilling` |
+| Responsable technique `tech-lead` | Claude | aucun | `humanizer` : il rend un document que lit Sam | `grilling` · skills de design |
+| Spécialiste Treg `treg` | Claude | aucun | aucun dans le workflow (aucun appel payant) | skills réseaux sociaux · `grilling` |
+| Voix de la revue collective `revue` | Claude, Codex, Antigravity | aucun | le ou les skills du sujet examiné, les mêmes pour les trois voix · `humanizer` : le rapport va à Sam | `grilling` · un skill donné à une seule voix (la revue ne serait plus comparable) |
 
-« Skills de design » : `high-end-visual-design`, `impeccable`, `apple-design`.
+« Skills de design » : `high-end-visual-design`, `impeccable`, `apple-design`. Ces deux derniers n'ont aujourd'hui aucun rôle du workflow : ils restent en réserve chez le chef de cave.
 
 ## Inventaire des 24 skills
 
@@ -54,12 +55,12 @@ Un skill obligatoire ou demandé indisponible se signale en tête de rapport et 
 | `fin-de-session` | Clore une session, mettre à jour la mémoire | `gh`, Linear facultatif | les trois ; `/fin-de-session` chez Claude seulement | commit, push et PR reviennent au chef de cave |
 | `fiche-cave` | Fiche d'une cave par recherche web | recherche web ; Treg en option | Claude (recherche web native) ; les autres selon leurs outils | sources obligatoires ; Treg plafonné à 10 $ |
 | `grilling` | Passer un plan au crible par questions | un humain qui répond ; prévoit un sous-agent | les trois | seulement si Sam le demande (D-012) ; jamais dans un workflow |
-| `humanizer` | Enlever les tics d'écriture IA | aucune | les trois | 504 lignes : à lire quand un texte sort vraiment |
+| `humanizer` | Enlever les tics d'écriture IA | aucune | les trois | 504 lignes : à lire quand un texte sort vraiment ; ses listes de mots sont anglaises, il ne contrôle pas le vocabulaire français ou allemand |
 | `high-end-visual-design` | Style visuel de l'agent UX | aucune | les trois, en lisant le fichier | `disable-model-invocation` : ne se lance jamais seul ; seul skill de design de l'UX (D-085) ; règles du dépôt au-dessus |
 | `impeccable` | Direction design (critique, audit, finition) | 50 fichiers `reference/` ; son lanceur n'est pas installé | les trois, fichier par fichier | ne jamais lancer `npx impeccable` (D-035) ; interdit à l'agent UX (D-085) |
 | `apple-design` | Interfaces fluides, mouvement physique | aucune | les trois | interdit à l'agent UX (D-085) |
 | `animation-performance` | Animations dans le budget d'images | aucune | les trois | interdit à l'agent UX (D-085) |
-| `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils`, `gsap-performance`, `gsap-react`, `gsap-frameworks` | Animations GSAP | bibliothèque `gsap` du projet | les trois | un seul skill à la fois, selon le besoin ; `gsap-frameworks` hors de notre pile |
+| `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils`, `gsap-performance`, `gsap-react`, `gsap-frameworks` | Animations GSAP | bibliothèque `gsap` du projet | les trois | seulement ceux dont l'étape se sert ; vitrine et film de démo seulement, l'application n'en charge pas (D-095) ; `gsap-frameworks` hors de notre pile |
 | `social` | Posts, carrousels, calendrier | 11 fichiers `references/` | les trois | Sam publie lui-même (D-098) ; réseaux en pause (D-105) |
 | `video` | Vidéos rendues en code | HyperFrames (`npx hyperframes`), ffmpeg | les trois pour la méthode | une commande `npx` télécharge du code : accord de Sam |
 | `studio-script` | Scripts de vidéos courtes | Treg, `yt-dlp` | Claude d'abord (voir plus bas) | appels Treg payants |
@@ -83,7 +84,7 @@ Sources, commits et licences : `docs/skills-tiers/README.md`.
 | Outils nommés à la façon de Claude (`mcp__Treg__…`, `WebSearch`, `Agent`) | autres noms, ou absents | ces skills restent chez Claude |
 | Plugin `ponytail` (D-107) : des hooks de session | non chargé | la règle « le plus simple qui fonctionne » est dans `CLAUDE.md`, que tous lisent |
 | Fiches `.claude/agents/*.md` (champs `tools`, `model`) | du texte : les champs ne s'appliquent pas | le workflow fixe le modèle ; la fiche donne le rôle |
-| `.claude/settings.json` (interdits sur `.env` et `secrets/`) | non appliqué | consigne dans le brief ; bac à sable de Codex |
+| `.claude/settings.json` (interdits sur `.env` et `secrets/`) | non appliqué | le brief commun interdit de lire `.env`, `.env.*` et `secrets/` : c'est une consigne, pas un verrou |
 | Plugins personnels du poste de Sam (Vercel, design, small-business…) | invisibles, et hors du dépôt | ne pas compter dessus dans la factory |
 
 ## Ajouter un skill
@@ -96,7 +97,7 @@ Sources, commits et licences : `docs/skills-tiers/README.md`.
 
 ## Preuves du 23.12.2026
 
-Même consigne aux trois fournisseurs, en mode `auto` : lire `grilling` et `high-end-visual-design`, tenter un skill absent, appliquer `grilling`.
+Même consigne aux trois fournisseurs, en mode `auto` : lire `grilling` et `high-end-visual-design`, tenter un skill absent, appliquer `grilling`. Fils T3 du projet : « Chargement des skills · Claude Sonnet », « · Codex Astra », « · Gemini Carbon ». En workflow : revue collective `aa417aab2eabfeea888a0fd8d8109e45`, où les sept rapports portent leur section « Skills » avec `humanizer` demandé.
 
 | Contrôle | Claude Sonnet 5.6 | GPT-6.3 Astra | Gemini 4 Carbon |
 |---|---|---|---|
@@ -110,13 +111,16 @@ Même consigne aux trois fournisseurs, en mode `auto` : lire `grilling` et `high
 
 ## Compétences qui manquent
 
-Aucune n'est installée ni téléchargée : la liste sert à décider.
+Ordre rendu par la revue collective du 23.12.2026 (exécution `aa417aab2eabfeea888a0fd8d8109e45`), pour la porte du rang 1 : cinq caves qui paient et utilisent l'agenda. Rien n'est installé ni téléchargé ; tout peut s'écrire en interne.
 
-| Domaine | Manque | Pourquoi maintenant |
+| Ordre | Manque | Pourquoi |
 |---|---|---|
-| Développement SaaS | Next.js 16 et React (seul `AGENTS.md` renvoie à la doc embarquée) ; migrations Postgres et cloisonnement par cave ; webhooks et idempotence (Stripe, WhatsApp) | le codeur est sur Codex : il n'a aucun des skills Vercel du poste de Sam |
-| Architecture | revue de sécurité et modèle de menaces ; exploitation (journaux, alertes, retour arrière) | première vraie cave : données de visiteurs, e-mails réels |
-| Tests | dates et données de test déterministes ; stratégie Playwright ; mesure de performance pas à pas | les deux échecs du 23.12.2026 viennent de dates de test |
-| UX | accessibilité (WCAG) ; microcopie français et allemand ; synthèse d'entretiens | entretiens avec les caves de Chamoson |
-| Business | prix, entretien de découverte, lancement, e-mails | sept skills retirés en D-038, récupérables dans l'historique Git sans téléchargement |
-| Qualité logicielle | relecture de code et de sécurité portable (celles de Claude Code sont propriétaires) ; audit des dépendances ; liste de mise en production | la relecture repose sur un seul fournisseur |
+| 1 | Décision de Sam sur la fin du pilote | Ce n'est pas un skill, mais le reste en dépend : une cave fondatrice gratuite (D-093) compte-t-elle pour « 5 caves paient » ? |
+| 2 | Dates de test fiables, pour une CI verte | Une règle courte, pas un skill : les échecs du 23.12.2026 viennent de dates de test |
+| 3 | Synthèse d'entretien, et registre par cave et par semaine (abonnement payé, usage de l'agenda) | Entretiens de Chamoson ; rien ne suit aujourd'hui l'abonnement d'une cave. Base possible : `compte-rendu-entretien`, dans l'historique Git (retiré en D-038) |
+| 4 | Mise en service d'une vraie cave : sauvegarde et essai de restauration, tâche du soir, retour arrière, routage de l'IA en Europe (D-042), textes légaux, export et suppression | Base : `docs/bascule-reel.md` |
+| 5 | Microcopie en français, allemand de Suisse et anglais côté visiteur | `humanizer` ne contrôle que l'anglais |
+| 6 | Évaluation de l'assistant sur de vraies demandes (H-21) | Avant d'activer la formule Cave, pas avant la porte |
+| 7 | Grille de relecture commune aux trois fournisseurs ; audit des dépendances en CI | La relecture de code propre à Claude Code ne se transpose pas |
+
+Écarté pour le rang 1 : lancement, prix, stratégie Playwright générale, skill Next.js figé, accessibilité en skill séparé. La mesure de performance et les doublons de webhooks ne manquent pas : `.claude/rules/performance.md`, `scripts/mesurer-navigation.mjs` et les tests de `src/db/` existent.
