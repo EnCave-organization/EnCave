@@ -73,7 +73,13 @@ test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calend
   // Les jours passés ne se choisissent pas, les jours ouverts portent un point.
   const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   const jourDuMois = Number(hier.slice(8, 10));
-  if (jourDuMois < 28) await expect(feuille.locator(`[data-date="${hier}"]`)).toHaveAttribute("aria-disabled", "true");
+  const caseHier = feuille.locator(`[data-date="${hier}"]`);
+  await expect(feuille.locator("[data-date]").first()).toBeVisible();
+  // Quand tout le reste du mois est fermé, le calendrier s'ouvre sur le mois suivant : on recule d'un mois pour voir hier, puis on y revient.
+  const recule = jourDuMois < 28 && !(await caseHier.count());
+  if (recule) await page.getByRole("button", { name: "Mois précédent" }).click();
+  if (jourDuMois < 28) await expect(caseHier).toHaveAttribute("aria-disabled", "true");
+  if (recule) await page.getByRole("button", { name: "Mois suivant" }).click();
   await expect(feuille.locator("[data-point]").first()).toBeVisible();
   await sansDefilementHorizontal(page);
   // Un jour plus loin : un seul toucher le choisit, la feuille se ferme, les créneaux réels s'affichent juste après.
