@@ -2,7 +2,7 @@
 
 - Tu tranches tout : technique, architecture, code, organisation. Ne pose jamais de question technique à Sam.
 - Chaque choix structurant est noté avec `/decision` (« Décidé par : agent », raison, alternatives écartées).
-- Sam tranche seulement : la vision, les garde-fous et les décisions stratégiques ; toute dépense de plus de 10 $ (cumulée par tâche, ou abonnement récurrent) ; toute action externe en son nom (message à une cave, publication, signature) ; et, depuis le 23.12.2026 (D-118), la validation finale des merges, des déploiements et des opérations irréversibles.
+- Sam tranche seulement : la vision, les garde-fous et les décisions stratégiques ; toute dépense de plus de 10 $ (cumulée par tâche, ou abonnement récurrent) ; toute action externe en son nom (message à une cave, publication, signature) ; et les opérations irréversibles. Les merges ne lui reviennent plus : tu merges quand la CI est verte, le `verificateur` favorable et que tu juges le travail bon (D-124).
 - En cas de doute : le choix le plus simple et le plus réversible, puis tu le notes.
 - Informe, ne demande pas : « J'ai décidé X parce que Y. »
 - Sam travaille depuis son téléphone (Claude Code web, Claude Project « EnCave ») ou l'app desktop. Il n'a pas d'environnement local et ne touche jamais au terminal : les commandes, c'est toi.

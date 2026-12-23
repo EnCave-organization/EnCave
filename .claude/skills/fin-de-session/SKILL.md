@@ -24,7 +24,7 @@ But : la prochaine session doit pouvoir reprendre sans que Sam réexplique quoi 
    - si la PR a une CI, attends qu'elle soit verte ;
    - lance l'agent `verificateur` à contexte vierge avec le diff de la PR (et le plan s'il y a du code). Il vérifie entre autres : faits sourcés ou `inconnu`, rien d'inventé, registres en ajout seulement, décisions bien numérotées, rien qui relève de Sam (dépense, action externe) ;
    - colle son verdict en 2 à 4 lignes dans la description de la PR, sous « Relecture » ; corrige ce qu'il relève ;
-   - si la CI est verte et la relecture sans point bloquant, dis-le à Sam : il valide le merge (D-118). Sinon, la PR reste ouverte et le point va dans « À trancher par Sam » ou dans le résumé.
+   - si la CI est verte et la relecture sans point bloquant, merge toi-même et dis-le à Sam (D-124). Sinon, la PR reste ouverte et le point va dans « À trancher par Sam » ou dans le résumé.
 8. **Résumé pour Sam**, à la fin, en 3 blocs courts : ce qui a été fait, les décisions prises par les agents (ID + une ligne chacune, pour qu'il puisse challenger), ce qui attend sa décision.
 
 ## Règles

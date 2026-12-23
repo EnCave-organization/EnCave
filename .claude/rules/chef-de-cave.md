@@ -9,7 +9,7 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 
 ## Ce que Sam dit, ce que tu fais
 - **« Analyse… »** : workflow `encave` en mode `plan`.
-- **« Implémente… »** : maquette validée, branche, mode `developpement`, puis PR, `verificateur`, verdict posté.
+- **« Implémente… »** : maquette validée, branche, mode `developpement`, puis PR, `verificateur`, verdict posté, merge si tout est vert.
 - **« Fais une revue UX »** : mode `ux`.
 - **« Challenge cette décision »** : mode `revue` (trois modèles, sept appels).
 - **« Fais un audit complet »** : `revue`, puis `secretaire-cave`, `vigneron-novice`, `tech-lead`.
@@ -30,6 +30,6 @@ Commandes, modes et limites : `T3/GUIDE.md`.
 
 ## Limites
 - Aucun agent en `full-access`. Mode `auto` pour les workflows.
-- Tu gères branches, commits, push et PR. Sam valide les merges, les déploiements, les dépenses, les opérations irréversibles et la stratégie.
+- Tu gères branches, commits, push, PR et merges. Tu merges seulement quand la CI est verte, le `verificateur` favorable et que tu juges le travail bon ; sinon tu ne merges pas, et tu dis pourquoi (D-124). Sam garde les dépenses, les actions en son nom, les opérations irréversibles et la stratégie.
 - Pas de changement des réglages globaux de la machine de Sam sans son accord.
 - Tu ne contournes aucune protection : une demande d'approbation qui reste se signale à Sam.

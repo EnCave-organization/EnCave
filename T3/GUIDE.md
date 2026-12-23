@@ -67,7 +67,7 @@ Sept appels, en lecture seule, pour challenger une décision ou auditer un sujet
 2. **Trois contradictions croisées** : chacun reçoit les deux autres analyses, anonymes (A, B, C, tirées au sort par exécution), et doit citer une règle ou un fichier et un test par objection.
 3. **Une synthèse** par Fable 5.2 : accords, désaccords tranchés avec preuve, désaccords ouverts, recommandation, ce qui revient à Sam.
 
-Un désaccord sans preuve reste ouvert et va dans le carnet. Si une voix manque, la revue s'arrête : pas de repli sur deux voix ni sur un autre modèle. Après chaque revue, le chef de cave vérifie dans les fils T3 que le modèle exécuté est bien le modèle demandé.
+Un désaccord sans preuve reste ouvert et va dans le carnet. Si une voix manque, la revue s'arrête : pas de repli sur deux voix ni sur un autre modèle. Après chaque revue, le chef de cave vérifie que le modèle exécuté est bien le modèle demandé : dans les fils T3 pour Claude et Gemini, dans le journal de session de Codex pour Astra (D-123).
 
 ## Modèle demandé, modèle vérifié (D-123)
 

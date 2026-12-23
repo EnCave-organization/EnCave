@@ -49,7 +49,7 @@ Le carnet change plusieurs fois par jour. Pour que `git status` reste propre dan
 
 - Le carnet vivant est sur la branche **`carnet`**, ouverte dans une copie à part : `git worktree add ../EnCave-carnet carnet`.
 - Le chef de cave y écrit, puis `git commit` et `git push origin carnet` tout de suite. La copie de travail principale ne bouge pas.
-- Le carnet de `main` est un instantané : la branche `carnet` y revient par une petite PR « Carnet », quand Sam valide un merge.
+- Le carnet de `main` est un instantané : la branche `carnet` y revient par une petite PR « Carnet », au fil des merges.
 - Avant d'écrire : `git -C ../EnCave-carnet merge origin/main` pour rester à jour.
 
 ## Règles d'écriture

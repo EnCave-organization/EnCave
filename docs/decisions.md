@@ -783,3 +783,10 @@ maj: 2026-12-23
 **Précise :** D-085, D-120.
 **Décidé par :** Sam (portée de D-085, `grilling`, traçabilité), agent (mise en œuvre)
 **Statut :** active
+
+## D-124 · 23.12.2026 · Le chef de cave merge lui-même quand la CI est verte et que le travail est bon
+**Décision :** le chef de cave merge les PR sans attendre Sam, à trois conditions réunies : CI verte, verdict `OK pour merge` du `verificateur`, et son propre jugement que le travail est bon. Une condition manque : pas de merge, et il dit laquelle. Jamais de merge avec une CI rouge. Il informe Sam après coup, en une ligne. Sam garde les dépenses, les actions en son nom, les opérations irréversibles et la stratégie.
+**Pourquoi :** Sam, le 23.12.2026 : « je vais pas m'amuser à relire et merge toutes les PR ; si elle est verte et que tu penses que c'est ok, tu merges ». Relire chaque PR est le travail répétitif qu'il ne veut pas faire ; la CI et le vérificateur à contexte vierge tiennent déjà lieu de garde-fou. Un merge sur `main` déploie en production : le chef de cave vérifie le déploiement.
+**Remplace :** le point 3 de D-118 pour les merges et les déploiements qui en découlent. Le reste de D-118 tient.
+**Décidé par :** Sam
+**Statut :** active

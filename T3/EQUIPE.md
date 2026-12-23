@@ -34,7 +34,7 @@ Demander « Où en est EnCave ? » pour consulter les dernières transmissions s
 1. La source de vérité reste dans `CLAUDE.md`, `docs/progression.md`, `docs/produit/reference-encave.md`, `docs/decisions.md` et `docs/hypotheses.md`. Relire les derniers commits avant de reprendre une case ouverte.
 2. Le chef de cave compare les demandes au rang du produit et à sa condition de passage. Au rang 1, cinq caves doivent payer et utiliser l’agenda chaque semaine. Il préfère les preuves des utilisateurs aux suppositions.
 3. Il choisit un travail utile, appelle les rôles nécessaires et consigne le résultat avec la référence d’exécution. Une action bloquée laisse la place à un travail indépendant.
-4. Sam garde la vision, les garde-fous, les actions en son nom, les abonnements et les dépenses cumulées supérieures à 10 $ par tâche, ainsi que la validation finale des merges, des déploiements et des opérations irréversibles (D-118). Le workflow ne publie rien et n’effectue aucun achat. Le plafond est une consigne métier, sans suivi automatique de facturation.
+4. Sam garde la vision, les garde-fous, les actions en son nom, les abonnements et les dépenses cumulées supérieures à 10 $ par tâche, ainsi que les opérations irréversibles (D-118). Le chef de cave merge lui-même quand la CI est verte, le vérificateur favorable et le travail bon (D-124). Le workflow ne publie rien et n’effectue aucun achat. Le plafond est une consigne métier, sans suivi automatique de facturation.
 5. Le chef de cave de la session reporte les décisions et les hypothèses validées dans le dépôt selon les règles de notes et de fin de session, lors d’une tâche qui autorise ces changements. Une transmission T3 n’est jamais un accord de Sam.
 
 ### Mémoire et autonomie
