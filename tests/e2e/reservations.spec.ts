@@ -151,7 +151,8 @@ test("dépasser la capacité demande de forcer", async ({ page }) => {
   await expect(page.getByText("Réservation créée (saisie forcée)")).toBeVisible();
 });
 
-const dansTroisJours = () => jourOuvert(3);
+// Loin de « demain » : à 3 jours, une fermeture de la démo repoussait les deux dates sur le même jour, et les places ne tombaient plus juste.
+const dansTroisJours = () => jourOuvert(60);
 
 test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se tape", async ({ page }) => {
   // 11:00 n'a plus qu'une place : la saisie propose 16:00.
