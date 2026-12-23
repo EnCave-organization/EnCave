@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-18
+maj: 2026-12-23
 ---
 
 # Progression
@@ -44,6 +44,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## Prochaines actions
 **Agents**
+- [ ] **Deux échecs Playwright du 23.12.2026** (`agenda-relie.spec.ts:110`, `reservations.spec.ts:156`) : dates de test qui tombent dans la fermeture de la démo. Plan par le workflow `encave`, puis correctif des dates sans toucher aux règles de réservation. Suivi : `docs/cerveau/carnet.md`.
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
 - [x] **Socle du code** (2.12.2026, D-045) : projet Next.js, CI GitHub Actions, `vercel.json`. Neon viendra avec la première table (E1) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
@@ -82,6 +83,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Valider le merge de la PR « Factory T3 v4 »** (D-118 : les merges passent par toi).
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
   - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. À confirmer par Sam : la gratuité pendant le pilote (D-093).
 - **Visibilité IA (D-112) :** le guichet commun pour les assistants (annuaire de toutes les caves EnCave, serveur MCP public) touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
@@ -111,6 +113,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 23.12.2026 — Factory T3 v4 et chef de cave permanent
+- Demande de Sam : un chef de cave autonome et permanent, qui lance lui-même les workflows T3. Fait (D-117 à D-119) : `T3/` dans le dépôt, workflow `encave` v4 (mode `auto` pour Claude, Codex et Gemini, jamais `full-access` ; mode `revue` à trois modèles), lancement par la CLI `t3 workflow start`, deuxième cerveau dans `docs/cerveau/` avec un carnet sur la branche `carnet`. Aucune fonctionnalité du produit n'a changé.
+- Appris : le pilote du matin s'était figé sur des demandes d'approbation ; PowerShell 5.1 casse les accents hors du harnais (parade : `chcp 65001`).
+- Changé par Sam : il valide désormais les merges, les déploiements et les opérations irréversibles (D-118).
+- Ouvert : deux parcours Playwright échouent à cause des dates de test autour de la fermeture de la démo (plan demandé, pas de correction).
 
 ### 18.12.2026 — Finaliser l'app pour les entretiens
 - Demande de Sam : finaliser l'app à montrer aux caves de Chamoson. Fait (D-115) : page de mentions légales et conditions de chaque cave en trois langues (exigence de TWINT), saisie dans Réglages, Paiement ; options traduites pour le visiteur ; confirmer ou refuser une demande d'un geste depuis la liste et Aujourd'hui ; filtre par date qui était caché au téléphone ; démo qui suit le jour de la remise à zéro ; tests des avis Stripe. Rien n'est basculé en réel.

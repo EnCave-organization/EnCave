@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-18
+maj: 2026-12-23
 ---
 
 # Registre des décisions
@@ -733,4 +733,23 @@ maj: 2026-12-18
 **Pourquoi :** Sam veut « doper » les caves partenaires en SEO et GEO (18.12.2026, « je te suis »). Un moteur ou un assistant cite mieux une cave dont la page dit qui elle est, ce qu'elle cultive et comment venir, avec des liens vers ses autres pages (H-33). Seulement ce que la cave écrit : **pas de faux avis, pas de texte caché, pas de mots-clés ajoutés**.
 **Alternatives écartées :** un sitemap des caves (une cave sans offre y serait une page vide ; Google trouve la page par la fiche Google et le site de la cave) ; une table des photos (un tableau d'adresses suffit à 6 photos) ; traduire l'accès par l'IA (des phrases fixes suffisent) ; la note Google ou des avis dans le JSON-LD (pas sans avis réels et vérifiés).
 **Décidé par :** agent, à la demande de Sam.
+**Statut :** active
+
+## D-117 · 23.12.2026 · Factory T3 v4 : workflows lancés par le chef de cave, mode auto, revue à trois modèles
+**Décision :** (1) **Le dossier `T3/` entre dans le dépôt** : le modèle du workflow `encave` (`encave.ts.txt`), son activateur, le guide, les rôles et les missions types. `.gitattributes` fige les fins de ligne, parce que l'activateur vérifie l'empreinte SHA-256 du modèle. (2) **Le chef de cave lance les workflows par la CLI** (`t3 workflow start encave --key … --input …`) depuis sa conversation ; aucun outil MCP de T3 ne le permet. (3) **Tous les agents du workflow passent de `approval-required` à `auto`**, pour Claude Code, Codex et Antigravity ; **aucun en `full-access`**. Vérifié le 23.12.2026 : les trois exécutent des commandes locales sans demande d'approbation. (4) **Nouveau mode `revue`**, sept appels en lecture seule : trois analyses indépendantes (Claude Fable 5.2, GPT-6.3 Astra, Gemini 4 Carbon), trois contradictions croisées anonymes, une synthèse par Fable. Un désaccord sans preuve reste ouvert ; une voix manquante arrête la revue, sans repli sur un autre modèle. (5) **Accents :** les consignes du workflow demandent `chcp 65001` en première commande PowerShell, ou une lecture par `git show` et `rg`. (6) L'activateur sauvegarde la version en place avant de la remplacer. Les rôles, leurs modèles et les règles de PR ne changent pas.
+**Pourquoi :** le pilote du 23.12.2026 s'est figé : chaque commande d'un agent attendait un clic de Sam, et le chef de cave ne peut pas approuver pour un autre agent. Sam veut parler en langage naturel et que les workflows partent seuls, visibles dans T3 Code. `auto` garde un garde-fou (mode automatique de Claude Code, bac à sable de Codex limité au dépôt) que `full-access` supprime. Écarté : le réglage UTF-8 global de Windows (refusé par Sam) ; une liste de commandes autorisées par fournisseur (trois syntaxes à maintenir) ; une revue à deux voix quand un fournisseur manque (consensus affaibli sans le dire).
+**Décidé par :** agent, sur le « GO » de Sam du 23.12.2026.
+**Statut :** active
+
+## D-118 · 23.12.2026 · Un chef de cave permanent sur Fable 5.2 ; Sam valide les merges
+**Décision :** (1) Sam parle à un seul interlocuteur, le chef de cave, en langage naturel ; le chef de cave choisit lui-même les agents et les workflows, les supervise et rend compte (`.claude/rules/chef-de-cave.md`). (2) Le chef de cave tourne sur **Claude Fable 5.2** ; les agents gardent Sonnet par défaut. (3) Le chef de cave gère branches, commits, push et PR. **Sam garde la validation finale des merges, des déploiements, des dépenses, des opérations irréversibles et des décisions stratégiques.**
+**Pourquoi :** choix de Sam (23.12.2026) : ne plus répéter le prompt d'initialisation, et garder la main sur ce qui ne se rattrape pas. Fable 5.2 coûte environ quatre fois Sonnet au tarif public : à suivre avec H-07.
+**Précise :** D-012 (qui tranche) et D-039 (le chef de cave ne merge plus de lui-même : il attend l'accord de Sam). La règle « Sonnet par défaut » de `CLAUDE.md` vaut désormais pour les agents, pas pour le chef de cave.
+**Décidé par :** Sam
+**Statut :** active
+
+## D-119 · 23.12.2026 · Le deuxième cerveau vit dans le dépôt, le carnet sur une branche à part
+**Décision :** (1) **`docs/cerveau/README.md`** dit où vit chaque chose (vision, objectifs, état, priorités, décisions, hypothèses, risques, préférences de Sam, missions, résultats des agents, dette, désaccords, enseignements) et comment reprendre le pilotage en dix minutes. (2) **`docs/cerveau/carnet.md`** porte ce qui n'avait pas de place : préférences et arbitrages de Sam, missions en cours, résultats des agents, problèmes connus, risques de pilotage, dette technique, désaccords entre agents, enseignements. Il remplace `T3/MEMOIRE.md`. (3) **Le carnet vivant est sur la branche `carnet`**, écrit depuis une copie à part (`git worktree`) et poussé tout de suite ; il revient sur `main` par une PR « Carnet ». La copie de travail principale reste propre. (4) Trois couches : Git fait foi ; le stockage des workflows T3 (12 transmissions) sert la reprise rapide ; la mémoire automatique de l'outil ne garde que des consignes de travail.
+**Pourquoi :** Sam veut une mémoire indépendante de Claude, de Fable et de la conversation, qui permette à un nouveau chef de cave de tout reprendre, sans salir la copie de travail (le codeur et le vérificateur du workflow refusent une copie sale). Écarté : un carnet hors de Git (perdu avec le PC) ; un fichier par rubrique (huit fichiers à tenir pour peu de lignes) ; des commits du carnet dans chaque branche de travail (bruit dans les PR).
+**Décidé par :** agent, sur le « GO » de Sam du 23.12.2026.
 **Statut :** active
