@@ -14,7 +14,7 @@
 1. Il lit la ligne du rôle ci-dessous : les **obligatoires** partent toujours, l'agent les lit sans qu'on le lui dise.
 2. Il ajoute les **conditionnels** dont la condition est remplie par la mission, dans le champ `skills` du lancement :
    `t3 workflow start encave --key … --input '{"mode":"plan","sujet":"…","skills":["gsap-core","gsap-react"]}'`
-3. Le workflow écrit la consigne dans le brief de chaque agent, sous l'identifiant exact du rôle. Il refuse avant tout appel un skill hors du périmètre d'un workflow (voir « Trois cas »), ne transmet pas à l'agent UX les skills que D-085 lui interdit, et rend bloqué un rapport sans les quatre lignes de la section « Skills » ou qui déclare un skill indisponible. Il ne connaît pas la liste des skills : un nom inconnu est signalé par l'agent, qui ne trouve pas le fichier.
+3. Le workflow écrit la consigne dans le brief de chaque agent, sous l'identifiant exact du rôle. Il refuse, avant d'appeler un agent de travail, un skill hors du périmètre d'un workflow (voir « Trois cas » ; en mode `pilote`, le sélecteur a déjà tourné), ne transmet pas à l'agent UX les skills que D-085 lui interdit, et rend bloqué un rapport sans les quatre lignes de la section « Skills » ou qui déclare un skill indisponible. Il ne connaît pas la liste des skills : un nom inconnu est signalé par l'agent, qui ne trouve pas le fichier.
 4. Hors workflow (agent de `.claude/agents/`, délégation directe), le chef de cave écrit lui-même les chemins dans la consigne.
 
 ## Ce que chaque rapport doit dire
@@ -107,7 +107,7 @@ Sources, commits et licences : `docs/skills-tiers/README.md`.
 2. Copier le dossier dans `.claude/skills/<nom>/`, avec un encadré EnCave en tête si le skill contredit une règle du dépôt.
 3. Noter source, commit et licence dans `docs/skills-tiers/README.md`.
 4. Ajouter **une ligne** à l'inventaire, et le nom dans la colonne voulue de la matrice (obligatoire, conditionnel avec sa condition, ou incompatible).
-5. Rien à changer dans le workflow : les agents lisent cette page.
+5. Rien à changer dans le workflow pour un skill ordinaire : les agents lisent cette page. Exception : un nouveau skill de design à écarter de l'agent UX, ou un nouveau skill à tenir hors des workflows, s'ajoute aussi à l'une des deux listes `HORS_UX` et `HORS_WORKFLOW` en tête de `T3/encave.ts.txt` (une ligne, puis l'empreinte de l'activateur).
 
 ## Preuves du 23.12.2026
 

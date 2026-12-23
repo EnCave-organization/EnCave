@@ -24,11 +24,13 @@ const consigneSkills = (role, toutes) => {
 }
 const sectionSim = demandes => "\nSkills\nDemandés · " + (demandes?.join(", ") || "aucun") + "\nLus et appliqués · simulation\nContribution au résultat · simulation\nIndisponibles · aucun"
 // Refuse un rapport sans les quatre intitulés, ou qui déclare un skill indisponible.
+const TITRE = /(^|\n)[#*\s>|\d.-]*skills\b/i
 const tracer = (v, controle) => {
-  const t = v.rapport, bas = t.slice(Math.max(0, t.search(/(^|\n)[#*\s>-]*skills\b/i)))
-  const complet = /(^|\n)[#*\s>-]*skills\b/i.test(t) && [/demand/i, /lus/i, /contribution/i, /indisponible/i].every(r => r.test(bas))
+  const t = v.rapport, bas = t.slice(Math.max(0, t.search(TITRE)))
+  const complet = TITRE.test(t) && [/demand/i, /lus/i, /contribution/i, /indisponible/i].every(r => r.test(bas))
   const ligne = (bas.match(/indisponibles?[^\n]*/i) || [""])[0]
-  const manque = t.includes(INDISPO) || (complet && !/aucun|néant|rien\b/i.test(ligne))
+  const reste = ligne.replace(/indisponibles?/i, "").replace(/[\s*_`|·:—–.\-]/g, "")
+  const manque = t.trimStart().startsWith(INDISPO) || (complet && !/^(aucune?|néant|rien)?$/i.test(reste))
   const motif = !complet ? "Section « Skills » absente ou incomplète." : manque ? INDISPO + " · " + ligne : ""
   if (!motif) return v
   return controle ? { ...v, verdict: "BLOQUANT", rapport: motif + "\n" + t } : { ...v, etat: "bloque", rapport: motif + "\n" + t }
@@ -286,7 +288,7 @@ Maquette ou justification : ${p.maquette || "étude uniquement"}`
     const v = yield* tour("verification-" + n, A, "verificateur",
       "Contexte vierge. Contrôle git diff origin/main...HEAD, git diff HEAD, git status --short et les nouveaux fichiers non suivis. Relance les contrôles nécessaires dont les parcours à 390 px. Vérifie le périmètre et le cloisonnement. Ignore les conversations antérieures. Vérifie toi-même les constats UX éventuels et motive les objections retenues ou rejetées.\nPlan\n" + plan.rapport + bilan, true)
     if (!v.rapport.trim()) return arret(v)
-    if (v.rapport.includes(INDISPO)) return prefixe + "BLOQUANT — " + v.rapport
+    if (v.rapport.trimStart().startsWith(INDISPO)) return prefixe + "BLOQUANT — " + v.rapport
     if (v.verdict === "OK pour merge")
       return prefixe + "Avis local favorable. Le chef de cave doit encore appliquer les règles de PR, relecture du diff final, commentaire et CI avant fusion.\nPlan\n" + plan.rapport + "\nRapport du codeur\n" + code.rapport + "\nRelecture du vérificateur\n" + v.verdict + "\n" + v.rapport + bilan
     retour = "Relecture bloquante\n" + v.rapport + bilan
