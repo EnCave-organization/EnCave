@@ -41,6 +41,9 @@ importers:
       stripe:
         specifier: 23.2.0
         version: 23.2.0(@types/node@20.19.43)
+      tldts:
+        specifier: 7.6.4
+        version: 7.6.4
       zod:
         specifier: ^4.6.7
         version: 4.6.7

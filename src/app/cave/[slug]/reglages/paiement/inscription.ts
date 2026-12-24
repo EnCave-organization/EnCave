@@ -1,4 +1,4 @@
-import { configPaiement } from "@/connecteurs/paiement/prestataire";
+import { compteDuMode, peutRelierStripe } from "@/connecteurs/paiement/prestataire";
 import { creerCompte, lienInscription } from "@/connecteurs/paiement/stripe";
 import { comptesAbandonnes, garderCompte } from "@/db/compte-paiement";
 import { adresseApp } from "@/db/notifications";
@@ -10,10 +10,10 @@ import type { CaveConnectee } from "@/app/acces";
  * Renvoie la clé d'une erreur à afficher plutôt que de lever : la cave voit ce qui bloque.
  */
 export async function adresseInscription(cave: CaveConnectee): Promise<{ url: string } | { erreur: "config" | "stripe" }> {
-  if (configPaiement().mode === "simulation") return { erreur: "config" };
+  if (!peutRelierStripe(cave)) return { erreur: "config" };
   const ici = `${adresseApp()}/cave/${cave.slug}/reglages/paiement`;
   try {
-    let compte = cave.paiementCompte;
+    let compte = compteDuMode(cave);
     if (!compte) {
       compte = await creerCompte({ id: cave.id, nom: cave.nom, email: cave.email, site: `${adresseApp()}/r/${cave.slug}` }, await comptesAbandonnes(cave.id));
       await garderCompte(cave.id, compte);

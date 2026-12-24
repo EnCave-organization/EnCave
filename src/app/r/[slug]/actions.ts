@@ -7,7 +7,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { envoyerBientot } from "@/app/envois";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { adresseIp, cleFormulaire, reserverEnLigne } from "@/db/en-ligne";
 import { attenteAvantVerification, langueDuModule } from "@/domaine/module/regles";
 import { assistantConnu, COOKIE_ORIGINE } from "@/domaine/visibilite-ia/regles";
@@ -17,7 +17,7 @@ const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 const entier = (v: string) => (/^\d{1,3}$/.test(v) ? Number(v) : NaN);
 
 export async function reserver(slug: string, fd: FormData) {
-  const cave = await trouverCave(slug);
+  const cave = await trouverCavePublique(slug);
   if (!cave) redirect(`/r/${slug}`);
   const enTetes = await headers();
   const options = Object.fromEntries([...fd.keys()].filter((k) => k.startsWith("o_")).map((k) => [k.slice(2), texte(fd, k)]));

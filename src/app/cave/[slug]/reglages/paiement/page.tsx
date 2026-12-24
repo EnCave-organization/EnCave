@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
-import { configPaiement } from "@/connecteurs/paiement/prestataire";
+import { compteDuMode, configPaiement, peutRelierStripe } from "@/connecteurs/paiement/prestataire";
 import { lireCompte, type EtatCompte } from "@/connecteurs/paiement/stripe";
 import { noterEtatCompte } from "@/db/compte-paiement";
 import { caveOu404 } from "../../donnees";
@@ -27,11 +27,14 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
   const q = await searchParams;
   const cave = await caveOu404(slug, "reglages_paiement");
   const config = configPaiement();
-  let etat: EtatCompte = { pret: cave.paiementPret, twint: cave.paiementTwint, inscriptionFaite: cave.paiementPret };
+  const disponible = peutRelierStripe(cave, config);
+  const compte = compteDuMode(cave, config);
+  const relie = !!compte;
+  let etat: EtatCompte = { pret: relie && cave.paiementPret, twint: relie && cave.paiementTwint, inscriptionFaite: relie && cave.paiementPret };
   // Pas encore prêt (ou retour de l'inscription) : on demande à Stripe où en est le compte. Sinon, la base suffit (avis de Stripe).
-  if (config.mode !== "simulation" && cave.paiementCompte && (!cave.paiementPret || q.retour === "1")) {
+  if (compte && (!cave.paiementPret || q.retour === "1")) {
     try {
-      etat = await lireCompte(cave.paiementCompte);
+      etat = await lireCompte(compte);
       await noterEtatCompte(cave.id, etat);
     } catch (e) {
       console.error("Stripe : état du compte illisible.", e instanceof Error ? e.message : e);
@@ -40,7 +43,6 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
   const erreur = messageDe(ERREURS, q.erreur);
   const manques = manquesTwint(cave);
   const erreurMentions = typeof q.mentions === "string" ? q.mentions : undefined;
-  const relie = !!cave.paiementCompte;
 
   return (
     <>
@@ -51,7 +53,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
         </div>
       </div>
       <OngletsReglages slug={slug} courant="paiement" role={cave.acces.role} />
-      {config.mode === "simulation" && (
+      {cave.demonstration && config.mode === "simulation" && (
         <div className="banner banner--info">
           <span className="t">
             <b>Mode essai</b>
@@ -59,7 +61,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
           </span>
         </div>
       )}
-      {config.mode === "test" && (
+      {cave.demonstration && config.mode === "test" && (
         <div className="banner banner--info">
           <span className="t">
             <b>Mode test</b>
@@ -80,7 +82,9 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
               <span className="t">
                 <b>Stripe</b>
                 <span>
-                  {etat.pret
+                  {!disponible && !cave.demonstration
+                    ? "Le paiement en ligne est indisponible. Tes visiteurs paieront sur place."
+                    : etat.pret
                     ? "Les visiteurs paient en ligne sur ton compte. Stripe te verse l'argent sur ton compte bancaire."
                     : relie
                       ? "Ton inscription chez Stripe n'est pas terminée : il manque encore des informations sur la cave ou ton compte bancaire."
@@ -89,7 +93,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
               </span>
               {etat.pret ? <span className="ec-pill ec-pill--ok">Relié</span> : relie ? <span className="ec-pill ec-pill--attention">Inscription à terminer</span> : <span className="ec-pill ec-pill--neutral">Pas relié</span>}
             </div>
-            {!etat.pret && config.mode !== "simulation" && (
+            {!etat.pret && disponible && (
               <form action={relierStripeAction.bind(null, slug)} className="sh-foot" style={{ marginTop: "var(--space-3)" }}>
                 <button type="submit" className="ec-btn ec-btn--primary">
                   {relie ? "Terminer l'inscription chez Stripe" : "Relier mon compte Stripe"}
@@ -97,7 +101,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
                 <AttenteEnvoi />
               </form>
             )}
-            {!etat.pret && relie && config.mode !== "simulation" && (
+            {!etat.pret && relie && disponible && (
               <form action={recommencerStripeAction.bind(null, slug)} style={{ marginTop: "var(--space-3)" }}>
                 <p className="muted">Bloqué chez Stripe (mot de passe oublié, mauvaise adresse e-mail) ? Recommence avec un nouveau compte : chez Stripe, mets ton adresse e-mail à toi.</p>
                 <button type="submit" className="ec-btn" style={{ marginTop: "var(--space-2)" }}>

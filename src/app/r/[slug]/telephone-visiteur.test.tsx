@@ -22,7 +22,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("next/headers", () => ({ headers: () => new Headers() }));
 vi.mock("./actions", () => ({ reserver: vi.fn() }));
 vi.mock("@/db/offres", () => ({
-  trouverCave: () => ({ nom: "Cave", couleur: "#800000", adresse, langues: ["fr", "de", "en"] }),
+  trouverCavePublique: () => ({ nom: "Cave", couleur: "#800000", adresse, langues: ["fr", "de", "en"] }),
 }));
 vi.mock("@/db/en-ligne", () => ({
   lireModule: (_cave: unknown, langue: string) => ({

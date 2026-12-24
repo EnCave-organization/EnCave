@@ -506,6 +506,8 @@ export async function expedierReponses(
       const cave = bilan
         ? await caveAvecBilan(tx, caveId, bilan)
         : (await tx.select().from(caves).where(eq(caves.id, caveId)))[0];
+      // D-125 : laisser les deux canaux dans la file pour la prochaine reprise.
+      if (cave.validation !== "validee") return { cave, aEnvoyer: [], jetonWa: null };
       // Un envoi coupé en route (« en cours » depuis trop longtemps) est repris, sans risque de doublon rapide.
       const coupe = new Date(Date.now() - REGLAGES_ASSISTANT.repriseApresMinutes * 60_000);
       // Prendre et marquer en une seule requête : deux appels au même instant ne prennent jamais la même réponse (audit n° 7).

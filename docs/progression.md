@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-23
+maj: 2026-12-24
 ---
 
 # Progression
@@ -43,6 +43,9 @@ maj: 2026-12-23
 Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de dev, carte des 343 caves, puis plusieurs positionnements (bureau du vigneron, fiches et newsletters) abandonnés au profit des réservations. Le détail est dans le journal plus bas et dans [[decisions]].
 
 ## Prochaines actions
+- [ ] **Domaines du registre (D-125)** — Avant chaque import et une fois par mois, lancer `pnpm registre:domaines --reseau`. Vérifier les domaines signalés par RDAP et les réponses incertaines, puis mettre à jour les exceptions avant l’import. Sans `--reseau`, la commande classe les fiches localement.
+- [ ] **Inscriptions (D-125)** — Configurer `ENCAVE_EMAIL_ALERTES` dans Vercel avec la boîte interne d’EnCave. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. Faire confirmer D-125 par Sam à son retour.
+
 **Agents**
 - [ ] **Deux échecs Playwright du 23.12.2026** (`agenda-relie.spec.ts:110`, `reservations.spec.ts:156`) : dates de test qui tombent dans la fermeture de la démo. Plan rendu le 23.12.2026 (exécution T3 `19f923da…`) ; reste le correctif des dates, sans toucher aux règles de réservation. **Tant qu'il n'est pas fait, la CI est rouge sur toute PR.** Suivi : `docs/cerveau/carnet.md`.
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).

@@ -348,3 +348,21 @@ describe("Audit du 5.12.2026 — rien ne part ni ne s'inscrit deux fois", () => 
     expect(lignes.filter((l) => l.date === SAMEDI && l.heure === "15:00")).toHaveLength(1);
   });
 });
+
+it("les réponses e-mail et WhatsApp attendent la validation", async () => {
+  const c = await nouvelleCave("reponses-privees");
+  const ids = [];
+  for (const canal of ["email", "whatsapp"] as const) {
+    const r = await recevoir(c, { offreId: null }, { canal, expediteurContact: canal === "email" ? "test@test.ch" : "+41790000000" });
+    if (r.ignoree) throw new Error();
+    await validerReponse(c, r.id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    ids.push(r.id);
+  }
+  for (const validation of ["en_attente", "refusee", "validee"] as const) {
+    await avecCave(c.id, tx => tx.update(caves).set({ validation }).where(eq(caves.id, c.id)), b);
+    const bilan = { fait: 0, echec: 0, alertes: [] };
+    await expedierReponses(c.id, { b, bilan, config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] } });
+    if (validation !== "validee") expect(bilan).toEqual({ fait: 0, echec: 0, alertes: [] });
+    for (const id of ids) expect((await lireDemande(c.id, id, b))?.envoi === "a_envoyer").toBe(validation !== "validee");
+  }
+});

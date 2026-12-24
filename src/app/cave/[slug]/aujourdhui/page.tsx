@@ -1,3 +1,4 @@
+import { compteDuMode } from "@/connecteurs/paiement/prestataire";
 import { Check, ChevronRight, Coins, Hourglass, Inbox, MessageSquareText, NotebookPen, Plus } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
@@ -83,9 +84,10 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
       offresReservables: [...resume.values()].filter((r) => r.etat === "reservable").length,
       reservations: ouverture.reservations,
     });
+    if (carte === "ouverte" && cave.validation !== "validee") carte = "masquee";
     liste = entreesDeLaListe({
       offrePubliee: publiees.length > 0,
-      paiementPret: cave.paiementPret,
+      paiementPret: cave.paiementPret && !!compteDuMode(cave),
       membres: ouverture.membres,
       pasOuverts: cave.pasOuverts,
       languesCave: cave.langues,
@@ -276,7 +278,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
       )}
 
       <div className="stack">
-        {carte !== "masquee" && <CarteOuverture slug={slug} etat={carte} url={`${adresseApp()}/r/${slug}`} />}
+        {carte !== "masquee" && <CarteOuverture publiee={cave.validation === "validee"} slug={slug} etat={carte} url={`${adresseApp()}/r/${slug}`} />}
         {nAFaire > 0 && (
           <section aria-labelledby="a-faire">
             <h2 className="ec-group-title" id="a-faire">

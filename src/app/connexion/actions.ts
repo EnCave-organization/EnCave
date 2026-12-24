@@ -4,12 +4,13 @@
  */
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { demanderCode, fermerSession, verifierCode, type Acces } from "@/db/connexion";
+import { confirmerEnvoiCode, demanderCode, fermerSession, verifierCode, type Acces } from "@/db/connexion";
 import {
   CODE_VALIDITE_MINUTES,
   COOKIE_CONNEXION,
   COOKIE_SESSION,
   SESSION_JOURS,
+  codeAffiche,
   emailValide,
   nettoyerCode,
   normaliserEmail,
@@ -36,7 +37,9 @@ export async function demanderCodeAction(fd: FormData) {
   if (!emailValide(email)) redirect(avecSuite(chemin, suite, { erreur: "email" }));
   const r = await demanderCode(email, { ip: adresseIp(await headers()) });
   if (r.etat === "trop_de_codes") redirect(avecSuite(chemin, suite, { erreur: "trop" }));
-  const envoi = await envoyerCode(email, r.code);
+  const affiche = codeAffiche(r.acces, email, process.env);
+  const envoi = affiche ? "retenu" : await envoyerCode(email, r.code);
+  if (envoi === "envoye") await confirmerEnvoiCode(r.id);
   if (envoi === "echec") redirect(avecSuite(chemin, suite, { erreur: "envoi" }));
   // D-099 : un seul écran pour une adresse connue et une inconnue. Seul le code d'une cave fictive
   // (ou d'une adresse d'essai en mode essai) s'affiche ; le cookie a la même forme dans tous les autres cas.

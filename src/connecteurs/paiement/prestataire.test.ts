@@ -3,6 +3,16 @@ import { configPaiement, enLigneDisponible, PaiementReelIndisponible, prestatair
 import { etatDepuisCompte, lireSessionObjet } from "./stripe";
 import type Stripe from "stripe";
 
+it("une vraie cave ne simule jamais, même avec un ancien compte de test prêt", () => {
+  const cave = { demonstration: false, paiementCompteReel: true, paiementCompte: "acct_1", paiementPret: true };
+  const reel = configPaiement({ STRIPE_SECRET_KEY: "sk_live_faux", PAIEMENTS_MODE: "reel" });
+  expect(enLigneDisponible({ ...cave, paiementCompteReel: false }, reel)).toBe(false);
+  for (const config of [configPaiement({}), configPaiement({ STRIPE_SECRET_KEY: "sk_test_faux" })]) {
+    expect(enLigneDisponible(cave, config)).toBe(false);
+    expect(() => prestatairePour(cave, config)).toThrow(PaiementReelIndisponible);
+  }
+});
+
 describe("D-083 — le garde-fou du paiement", () => {
   it("sans clé : simulation ; clé de test : Stripe en test ; clé réelle seule : rien de réel", () => {
     expect(configPaiement({})).toEqual({ mode: "simulation", cle: null });
@@ -16,12 +26,12 @@ describe("D-083 — le garde-fou du paiement", () => {
   it("par cave : Stripe seulement pour un compte relié et prêt ; en réel, jamais de simulation", () => {
     const test = configPaiement({ STRIPE_SECRET_KEY: "sk_test_abc" });
     const reel = configPaiement({ STRIPE_SECRET_KEY: "sk_live_abc", PAIEMENTS_MODE: "reel" });
-    expect(prestatairePour({ paiementCompte: "acct_1", paiementPret: true }, test)).toEqual({ nom: "stripe", compte: "acct_1", test: true });
-    expect(prestatairePour({ paiementCompte: "acct_1", paiementPret: false }, test)).toEqual({ nom: "simulation" });
-    expect(prestatairePour({ paiementCompte: null, paiementPret: false }, test)).toEqual({ nom: "simulation" });
-    expect(prestatairePour({ paiementCompte: "acct_1", paiementPret: true }, reel)).toEqual({ nom: "stripe", compte: "acct_1", test: false });
-    expect(() => prestatairePour({ paiementCompte: null, paiementPret: false }, reel)).toThrow(PaiementReelIndisponible);
-    expect(() => prestatairePour({ paiementCompte: "acct_1", paiementPret: false }, reel)).toThrow(PaiementReelIndisponible);
+    expect(prestatairePour({ demonstration: true, paiementCompteReel: false, paiementCompte: "acct_1", paiementPret: true }, test)).toEqual({ nom: "stripe", compte: "acct_1", test: true });
+    expect(prestatairePour({ demonstration: true, paiementCompteReel: false, paiementCompte: "acct_1", paiementPret: false }, test)).toEqual({ nom: "simulation" });
+    expect(prestatairePour({ demonstration: true, paiementCompteReel: false, paiementCompte: null, paiementPret: false }, test)).toEqual({ nom: "simulation" });
+    expect(prestatairePour({ demonstration: false, paiementCompteReel: true, paiementCompte: "acct_1", paiementPret: true }, reel)).toEqual({ nom: "stripe", compte: "acct_1", test: false });
+    expect(() => prestatairePour({ demonstration: false, paiementCompteReel: true, paiementCompte: null, paiementPret: false }, reel)).toThrow(PaiementReelIndisponible);
+    expect(() => prestatairePour({ demonstration: false, paiementCompteReel: true, paiementCompte: "acct_1", paiementPret: false }, reel)).toThrow(PaiementReelIndisponible);
   });
 });
 
@@ -30,12 +40,12 @@ describe("Retour de Sam (5.12.2026) — le paiement sur place ne bloque jamais, 
     const test = configPaiement({ STRIPE_SECRET_KEY: "sk_test_abc" });
     const reel = configPaiement({ STRIPE_SECRET_KEY: "sk_live_abc", PAIEMENTS_MODE: "reel" });
     const essai = configPaiement({});
-    expect(enLigneDisponible({ paiementCompte: "acct_1", paiementPret: true }, test)).toBe(true);
-    expect(enLigneDisponible({ paiementCompte: null, paiementPret: false }, test)).toBe(true); // simulé : la démonstration continue
-    expect(enLigneDisponible({ paiementCompte: null, paiementPret: false }, essai)).toBe(true);
-    expect(enLigneDisponible({ paiementCompte: "acct_1", paiementPret: true }, reel)).toBe(true);
-    expect(enLigneDisponible({ paiementCompte: null, paiementPret: false }, reel)).toBe(false);
-    expect(enLigneDisponible({ paiementCompte: "acct_1", paiementPret: false }, reel)).toBe(false);
+    expect(enLigneDisponible({ demonstration: true, paiementCompteReel: false, paiementCompte: "acct_1", paiementPret: true }, test)).toBe(true);
+    expect(enLigneDisponible({ demonstration: true, paiementCompteReel: false, paiementCompte: null, paiementPret: false }, test)).toBe(true); // simulé : la démonstration continue
+    expect(enLigneDisponible({ demonstration: true, paiementCompteReel: false, paiementCompte: null, paiementPret: false }, essai)).toBe(true);
+    expect(enLigneDisponible({ demonstration: false, paiementCompteReel: true, paiementCompte: "acct_1", paiementPret: true }, reel)).toBe(true);
+    expect(enLigneDisponible({ demonstration: false, paiementCompteReel: true, paiementCompte: null, paiementPret: false }, reel)).toBe(false);
+    expect(enLigneDisponible({ demonstration: false, paiementCompteReel: true, paiementCompte: "acct_1", paiementPret: false }, reel)).toBe(false);
   });
 });
 

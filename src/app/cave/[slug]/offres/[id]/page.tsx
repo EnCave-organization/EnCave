@@ -1,3 +1,4 @@
+import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { Lien } from "@/composants/attente";
 import { notFound } from "next/navigation";
 import { CalendarDays, ChevronLeft, Mic } from "lucide-react";
@@ -82,7 +83,7 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
           </span>
         </div>
       )}
-      <FicheOffre cave={{ adresse: cave.adresse, langues: cave.langues }} key={offre.modifieeLe.toISOString()} slug={slug} offreId={offre.id} offre={offre} ageMaxEnfant={cave.ageMaxEnfant} etatInitial={etatInitial} langueInitiale={langueInitiale} photos={offre.photos} />
+      <FicheOffre paiementDisponible={enLigneDisponible(cave)} cave={{ adresse: cave.adresse, langues: cave.langues }} key={offre.modifieeLe.toISOString()} slug={slug} offreId={offre.id} offre={offre} ageMaxEnfant={cave.ageMaxEnfant} etatInitial={etatInitial} langueInitiale={langueInitiale} photos={offre.photos} />
       {message && <Toast key={fait as string} texte={message} />}
     </>
   );

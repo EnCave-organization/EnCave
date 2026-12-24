@@ -2,7 +2,7 @@
  * Ouvrir sa cave en libre-service (D-099). Une transaction : verrous sur l'adresse e-mail et sur la fiche,
  * contrôles des limites, puis la cave, son propriétaire et une ligne de journal. Tout ou rien.
  */
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { base, type Base, type Transaction } from "./client";
 import { compterIp, noterIp } from "./limites";
 import { caves, journal, membres, registreCaves } from "./schema";
@@ -21,11 +21,13 @@ import {
   type OuvertureValide,
   type RefusOuverture,
 } from "@/domaine/inscription/regles";
+import { publicationAutomatique } from "@/domaine/inscription/validation";
 import { CONDITIONS_VERSION } from "@/lib/conditions";
 
 export type EntreeOuverture = {
   /** L'adresse confirmée par le code : celle du propriétaire. */
   email: string;
+  codeParEmail?: boolean;
   saisie: OuvertureValide;
   /** La fiche du registre choisie, ou rien pour une saisie à la main. */
   registreSlug: string | null;
@@ -40,7 +42,7 @@ export type EntreeOuverture = {
 };
 
 export type ResultatOuverture =
-  | { etat: "ouverte"; caveId: string; slug: string }
+  | { etat: "ouverte"; caveId: string; slug: string; demonstration: boolean; automatique: boolean; antecedent: string | null; nomRegistre: string | null; siteRegistre: string | null }
   | { etat: "refusee"; raison: Exclude<RefusOuverture, "deja_ouverte"> }
   /** La personne a déjà ouvert cette cave (double envoi) : on la renvoie vers elle. */
   | { etat: "refusee"; raison: "deja_ouverte"; slug: string };
@@ -52,6 +54,24 @@ function slugPris(e: unknown): boolean {
   const x = e as { code?: string; constraint?: string; cause?: { code?: string; constraint?: string } };
   const c = x.cause ?? x;
   return c.code === "23505" && (c.constraint ?? "").includes("slug") && !(c.constraint ?? "").includes("registre");
+}
+
+/** Seul un refus libère une fiche suspendue. Le journal est cloisonné, y compris pour le propriétaire.
+ * On ne lit que la décision concernant la fiche demandée, avant de déclarer la nouvelle cave. */
+async function precedent(tx: Transaction, slug: string) {
+  const refusees = await tx.select({ id: caves.id }).from(caves).where(eq(caves.validation, "refusee"));
+  let dernier: { action: string; le: Date } | undefined;
+  for (const { id } of refusees) {
+    await tx.execute(sql`select set_config('app.cave_id', ${id}, true)`);
+    const [decision] = await tx.select({ action: journal.action, le: journal.le }).from(journal)
+      .where(and(eq(journal.caveId, id), eq(journal.objet, "cave"), eq(journal.objetId, id),
+        inArray(journal.action, ["refusee", "suspendue"]), sql`${journal.details}->>'registre' = ${slug}`))
+      .orderBy(desc(journal.le), desc(sql`(${journal.action} = 'refusee')`)).limit(1);
+    if (decision && (!dernier || decision.le > dernier.le)) dernier = decision;
+  }
+  if (!dernier) return null;
+  const date = dernier.le.toLocaleDateString("fr-CH", { timeZone: "Europe/Zurich" });
+  return "Fiche déjà " + (dernier.action === "refusee" ? "refusée" : "suspendue") + " le " + date;
 }
 
 async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> {
@@ -67,12 +87,12 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
     if (e.registreSlug) await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`ouvrir-fiche:${e.registreSlug}`}))`);
 
     const possedees = await tx
-      .select({ slug: caves.slug, nom: caves.nom })
+      .select({ slug: caves.slug, nom: caves.nom, validation: caves.validation })
       .from(membres)
       .innerJoin(caves, eq(caves.id, membres.caveId))
       .where(and(eq(membres.email, email), eq(membres.role, "proprietaire")));
     const nomVoulu = aplatir(saisie.nom);
-    const meme = possedees.find((c) => aplatir(c.nom) === nomVoulu);
+    const meme = possedees.find((c) => c.validation !== "refusee" && aplatir(c.nom) === nomVoulu);
     if (meme) return { etat: "refusee" as const, raison: "deja_ouverte" as const, slug: meme.slug };
     if (possedees.length >= CAVES_PAR_ADRESSE_MAX) return { etat: "refusee" as const, raison: "trop_de_caves_adresse" as const };
     if ((await compterIp("cave", e.ip, new Date(maintenant.getTime() - FENETRE_CAVES_IP_HEURES * HEURE), tx)) >= CAVES_PAR_IP_JOUR_MAX) {
@@ -80,15 +100,20 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
     }
 
     // Une fiche du registre ne s'ouvre qu'une fois ; une fiche qui n'existe pas est ignorée (saisie à la main).
-    let fiche: { slug: string; langues: (typeof REGLAGES_DEPART_CAVE.langues)[number][] } | null = null;
+    const demonstration = essaiPermis(email, env);
+    let fiche: { nom: string; slug: string; site: string | null; langues: (typeof REGLAGES_DEPART_CAVE.langues)[number][] } | null = null;
     if (e.registreSlug) {
-      const [f] = await tx.select({ slug: registreCaves.slug, langues: registreCaves.langues }).from(registreCaves).where(eq(registreCaves.slug, e.registreSlug));
+      const [f] = await tx.select({ nom: registreCaves.nom, slug: registreCaves.slug, site: registreCaves.site, langues: registreCaves.langues }).from(registreCaves).where(eq(registreCaves.slug, e.registreSlug));
       if (f) {
         const [prise] = await tx.select({ id: caves.id }).from(caves).where(eq(caves.registreSlug, f.slug));
         if (prise) return { etat: "refusee" as const, raison: "fiche_prise" as const };
         fiche = f;
       }
     }
+
+    const antecedent = fiche && !demonstration ? await precedent(tx, fiche.slug) : null;
+    const automatique = !!fiche && !antecedent && !demonstration && !!e.codeParEmail && domaineCorrespond(email, fiche.site)
+      && publicationAutomatique(email, e.codeParEmail, saisie.nom, fiche, await tx.select({ slug: registreCaves.slug, site: registreCaves.site }).from(registreCaves));
 
     const candidats = candidatsDeSlug(saisie.nom, saisie.commune);
     const pris = new Set((await tx.select({ slug: caves.slug }).from(caves).where(inArray(caves.slug, candidats))).map((c) => c.slug));
@@ -108,8 +133,9 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
       siteWeb: site,
       langues: fiche?.langues.length ? fiche.langues : [LANGUE_DE_SAISIE],
       origine: "inscription",
-      registreSlug: fiche?.slug ?? null,
-      demonstration: essaiPermis(email, env),
+      registreSlug: demonstration ? null : fiche?.slug ?? null,
+      demonstration,
+      validation: demonstration || automatique ? "validee" : "en_attente",
       creeeLe: maintenant,
     });
     await e.apresCave?.(tx);
@@ -127,11 +153,11 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
       objet: "cave",
       objetId: caveId,
       action: "ouverte",
-      details: { origine: "inscription", registre: fiche?.slug ?? null, domaineEmail: domaineCorrespond(email, site) },
+      details: { origine: "inscription", automatique, registre: fiche?.slug ?? null, domaineEmail: domaineCorrespond(email, fiche ? fiche.site : site) },
       le: maintenant,
     });
     await noterIp("cave", e.ip, maintenant, tx);
-    return { etat: "ouverte" as const, caveId, slug };
+    return { etat: "ouverte" as const, caveId, slug, demonstration, automatique, antecedent, nomRegistre: fiche?.nom ?? null, siteRegistre: fiche?.site ?? null };
   });
 }
 

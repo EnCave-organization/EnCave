@@ -7,12 +7,12 @@ import { TEXTES_LISTE, TEXTES_OUVERTURE, type EntreeListe } from "@/domaine/insc
 import { masquerListeAction, ouvrirPasAction } from "./actions";
 
 /** La carte du premier jour : publier, ajouter les horaires, ou copier son lien (disparaît à la première réservation). */
-export function CarteOuverture({ slug, etat, url }: { slug: string; etat: Exclude<EtatOuverture, "masquee">; url: string }) {
+export function CarteOuverture({ slug, etat, url, publiee }: { publiee: boolean; slug: string; etat: Exclude<EtatOuverture, "masquee">; url: string }) {
   const t = TEXTES_OUVERTURE[etat];
   return (
     <section className="carte-ouverture" aria-labelledby="carte-ouverture">
       <h2 id="carte-ouverture">{t.titre}</h2>
-      <p>{t.phrase}</p>
+      <p>{publiee ? t.phrase : "Tu peux tout préparer avant la validation de ta cave."}</p>
       <div className="acts-ligne">
         {etat === "ouverte" ? (
           <BoutonCopierMonLien slug={slug} url={url} />

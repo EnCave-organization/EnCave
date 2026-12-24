@@ -278,14 +278,14 @@ function Actions({ slug, d, ecrire, gere }: { slug: string; d: FicheDemande; ecr
   return null;
 }
 
-function Envoi({ d }: { d: FicheDemande }) {
+function Envoi({ d, privee }: { privee: boolean; d: FicheDemande }) {
   if (!d.reponse || !d.reponduLe || !["envoyee", "inscrite", "repondue"].includes(d.etat)) return null;
   const aCopier = (d.envoi === "bloque" || d.envoi === "simule") && d.canal === "whatsapp";
   return (
     <div className="bubble bubble--out">
       <div className="bubble-meta">
-        {d.valideePar === "automatique" ? <span className="ec-tag ec-tag--ai">Envoyé en automatique</span> : `Validée par ${d.valideePar}`}
-        {d.envoi && ` · ${LIBELLES_ETAT_ENVOI[d.envoi]}`}
+        {d.valideePar === "automatique" ? <span className="ec-tag ec-tag--ai">{privee ? "Réponse automatique" : "Envoyé en automatique"}</span> : `Validée par ${d.valideePar}`}
+        {d.envoi && ` · ${privee && d.envoi === "a_envoyer" ? "En attente de validation de la cave" : LIBELLES_ETAT_ENVOI[d.envoi]}`}
         {d.erreurEnvoi && ` · ${d.erreurEnvoi}`}
       </div>
       {d.reponse}
@@ -298,7 +298,7 @@ function Envoi({ d }: { d: FicheDemande }) {
   );
 }
 
-function Detail({ slug, d, ecrire, gere, maintenant }: { slug: string; d: FicheDemande; ecrire: boolean; gere: boolean; maintenant: Date }) {
+function Detail({ slug, d, ecrire, gere, maintenant, privee }: { privee: boolean; slug: string; d: FicheDemande; ecrire: boolean; gere: boolean; maintenant: Date }) {
   const a = d.analyse as Analyse | null;
   return (
     <>
@@ -331,7 +331,7 @@ function Detail({ slug, d, ecrire, gere, maintenant }: { slug: string; d: FicheD
             </details>
           )}
         </div>
-        <Envoi d={d} />
+        <Envoi privee={privee} d={d} />
         <Compris d={d} />
         <Actions slug={slug} d={d} ecrire={ecrire} gere={gere} />
       </div>
@@ -402,7 +402,9 @@ export async function Boite({
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   // Mode essai (D-064) : la bulle ne promet pas un envoi qui n'a pas lieu (campagne vigneron E6 à E8).
   const essai = configEnvoi(process.env).mode === "essai";
-  const fait = typeof q.fait === "string" ? (essai && q.fait === "envoyee" ? MESSAGE_ENVOYEE_ESSAI : essai && q.fait === "auto" ? MESSAGE_AUTO_ESSAI : messageDe(MESSAGES, q.fait)) : undefined;
+  const fait = cave.validation !== "validee" && (q.fait === "envoyee" || q.fait === "auto")
+    ? "Réponse enregistrée. Elle attend la validation de ta cave."
+    : typeof q.fait === "string" ? (essai && q.fait === "envoyee" ? MESSAGE_ENVOYEE_ESSAI : essai && q.fait === "auto" ? MESSAGE_AUTO_ESSAI : messageDe(MESSAGES, q.fait)) : undefined;
   const erreur = messageDe(ERREURS, q.erreur);
   return (
     <>
@@ -461,7 +463,7 @@ export async function Boite({
             {ignoreesSemaine} message{ignoreesSemaine > 1 ? "s" : ""} sans rapport avec une réservation cette semaine : ni lus en détail, ni conservés.
           </p>
         </div>
-        <div className="ib-detail">{ouverte && <Detail slug={slug} d={ouverte} ecrire={q.ecrire === "1"} gere={gere} maintenant={maintenant} />}</div>
+        <div className="ib-detail">{ouverte && <Detail privee={cave.validation !== "validee"} slug={slug} d={ouverte} ecrire={q.ecrire === "1"} gere={gere} maintenant={maintenant} />}</div>
       </div>
       {fait && (
         <Toast

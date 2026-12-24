@@ -1,10 +1,11 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { confirmerPaiement, ouvrirPaiementStripe } from "@/db/paiements";
+import { trouverCavePublique } from "@/db/offres";
 import { preuvePaiement } from "@/domaine/module/regles";
 import { POST } from "./route";
 
-vi.mock("@/db/offres", () => ({ trouverCave: async () => ({ id: "cave" }) }));
+vi.mock("@/db/offres", () => ({ trouverCavePublique: vi.fn(async () => ({ id: "cave", demonstration: true })) }));
 vi.mock("@/db/notifications", () => ({ adresseApp: () => "https://encave.example" }));
 vi.mock("@/db/paiements", () => ({
   ouvrirPaiementStripe: vi.fn(async () => ({ url: "https://checkout.example/session" })),
@@ -49,7 +50,7 @@ it("ouvre Stripe en GET et garde la langue sans le cadre au retour et à l'annul
   const reponse = await ouvrir();
   expect(reponse.status).toBe(303);
   expect(reponse.headers.get("location")).toBe("https://checkout.example/session");
-  expect(ouvrirPaiementStripe).toHaveBeenCalledWith({ id: "cave" }, "abc", {
+  expect(ouvrirPaiementStripe).toHaveBeenCalledWith({ id: "cave", demonstration: true }, "abc", {
     succes: "https://encave.example/r/cave/payer/abc/retour?lang=de&session={CHECKOUT_SESSION_ID}",
     annulation: "https://encave.example/r/cave/payer/abc?lang=de",
   }, expect.any(Date));
@@ -59,6 +60,15 @@ it.each(["twint", "carte"])("en démonstration, %s revient à la réservation en
   const reponse = await ouvrir(moyen);
   expect(reponse.status).toBe(303);
   expect(reponse.headers.get("location")).toBe("/r/cave/merci/abc?lang=de");
+});
+
+it.each(["twint", "carte", ""])("une vraie cave en mode test ne peut pas encaisser via ouvrir (%s)", async (moyen) => {
+  vi.clearAllMocks();
+  config.mockReturnValueOnce({ mode: "test" });
+  vi.mocked(trouverCavePublique).mockResolvedValueOnce({ id: "cave", demonstration: false } as NonNullable<Awaited<ReturnType<typeof trouverCavePublique>>>);
+  await ouvrir(moyen);
+  expect(confirmerPaiement).not.toHaveBeenCalled();
+  expect(ouvrirPaiementStripe).not.toHaveBeenCalled();
 });
 
 it.each([

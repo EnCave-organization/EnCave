@@ -5,13 +5,17 @@
  */
 import { and, asc, eq, gt, gte, isNull, sql } from "drizzle-orm";
 import { avecCave, base, type Base } from "./client";
-import { compterIp, noterIp } from "./limites";
+import { domaineAdresse } from "@/domaine/inscription/regles";
+import { autoriserPublication, compterIp, noterIp } from "./limites";
 import { caves, codesConnexion, journal, membres, retraitsEquipe, sessions } from "./schema";
 import {
   CODE_ESSAIS_MAX,
+  CODES_PAR_DOMAINE_HEURE_MAX,
+  VERIFICATIONS_PAR_DOMAINE_HEURE_MAX,
   CODE_VALIDITE_MINUTES,
   CODES_PAR_HEURE_MAX,
   CODES_PAR_IP_HEURE_MAX,
+  adresseDeTest,
   codeAffiche,
   SESSION_JOURS,
   SESSION_PROLONGEE_APRES_HEURES,
@@ -50,7 +54,7 @@ function versAcces(l: { cave: typeof caves.$inferSelect; membreId: string; nom: 
 
 export type CodeDemande =
   /** Toute adresse valide reçoit un code (D-099) : `acces` est vide pour une adresse sans cave, l'écran ne le dit pas. */
-  | { etat: "envoye"; code: string; acces: Acces[] }
+  | { etat: "envoye"; id: string; code: string; acces: Acces[] }
   | { etat: "trop_de_codes" };
 
 type OptionsCode = { maintenant?: Date; b?: Base; ip?: string; env?: Record<string, string | undefined> };
@@ -58,7 +62,7 @@ type OptionsCode = { maintenant?: Date; b?: Base; ip?: string; env?: Record<stri
 /**
  * Prépare un code pour cette adresse, connue ou non (D-099 : même écran pour se connecter et s'inscrire).
  * L'envoi par e-mail se fait à côté, derrière le garde-fou (D-064).
- * Limites : par adresse et par IP, sauf quand le code s'affiche à l'écran (aucun e-mail ne part, aucune vraie boîte).
+ * Limites : par adresse, IP et domaine, sauf quand le code s'affiche à l'écran (aucun e-mail ne part, aucune vraie boîte).
  */
 export async function demanderCode(emailSaisi: string, { maintenant = new Date(), b = base(), ip, env = process.env }: OptionsCode = {}): Promise<CodeDemande> {
   const email = normaliserEmail(emailSaisi);
@@ -70,19 +74,28 @@ export async function demanderCode(emailSaisi: string, { maintenant = new Date()
       .from(codesConnexion)
       .where(and(eq(codesConnexion.email, email), gte(codesConnexion.creeLe, new Date(maintenant.getTime() - HEURE))));
     if (n >= CODES_PAR_HEURE_MAX) return { etat: "trop_de_codes" };
-    if (ip !== undefined) {
-      if ((await compterIp("code", ip, new Date(maintenant.getTime() - HEURE), b)) >= CODES_PAR_IP_HEURE_MAX) return { etat: "trop_de_codes" };
-      await noterIp("code", ip, maintenant, b);
-    }
+    if (ip !== undefined && await compterIp("code", ip, new Date(maintenant.getTime() - HEURE), b) >= CODES_PAR_IP_HEURE_MAX) return { etat: "trop_de_codes" };
+    const domaine = domaineAdresse(email);
+    if (domaine) await noterIp("demande_domaine", domaine, maintenant, b);
+    if (ip !== undefined) await noterIp("code", ip, maintenant, b);
   }
   const code = genererCode();
-  await b.insert(codesConnexion).values({
+  const [{ id }] = await b.insert(codesConnexion).values({
     email,
     empreinte: empreinteCode(email, code),
     expireLe: new Date(maintenant.getTime() + CODE_VALIDITE_MINUTES * MINUTE),
     creeLe: maintenant,
-  });
-  return { etat: "envoye", code, acces };
+  }).returning({ id: codesConnexion.id });
+  return { etat: "envoye", id, code, acces };
+}
+
+// Le préfixe du code est écrit côté serveur après succès de Brevo, jamais d'après le cookie d'attente.
+// Celui du jeton est inclus dans son empreinte en base : le client ne peut pas l'ajouter à une session.
+const ENVOI_REEL = "mail.";
+
+export async function confirmerEnvoiCode(id: string, b: Base = base()) {
+  await b.update(codesConnexion).set({ empreinte: sql`${ENVOI_REEL} || ${codesConnexion.empreinte}` })
+    .where(and(eq(codesConnexion.id, id), isNull(codesConnexion.utiliseLe)));
 }
 
 export type Verification = { etat: "ok"; jeton: string; session: Session } | { etat: "faux"; essaisRestants: number } | { etat: "expire" };
@@ -103,13 +116,18 @@ export async function verifierCode(
       .limit(1)
       .for("update");
     if (!dernier || dernier.essais >= CODE_ESSAIS_MAX) return { etat: "expire" as const };
-    if (dernier.empreinte !== empreinteCode(email, code)) {
+    // Le quota du domaine limite la publication, jamais l'accès à une cave existante.
+    const domaine = domaineAdresse(email);
+    const verificationPermise = await autoriserPublication(tx, domaine, VERIFICATIONS_PAR_DOMAINE_HEURE_MAX, maintenant);
+    const prefixe = dernier.empreinte.startsWith(ENVOI_REEL) ? ENVOI_REEL : "";
+    if (dernier.empreinte !== prefixe + empreinteCode(email, code)) {
       await tx.update(codesConnexion).set({ essais: dernier.essais + 1 }).where(eq(codesConnexion.id, dernier.id));
       const restants = CODE_ESSAIS_MAX - dernier.essais - 1;
       return restants > 0 ? { etat: "faux" as const, essaisRestants: restants } : { etat: "expire" as const };
     }
     await tx.update(codesConnexion).set({ utiliseLe: maintenant }).where(eq(codesConnexion.id, dernier.id));
-    const jeton = genererJeton();
+    const demandesPermises = !domaine || await compterIp("demande_domaine", domaine, new Date(maintenant.getTime() - HEURE), tx) <= CODES_PAR_DOMAINE_HEURE_MAX;
+    const jeton = (verificationPermise && demandesPermises ? prefixe : "") + genererJeton();
     await tx.insert(sessions).values({ empreinte: empreinte(jeton), email, expireLe: new Date(maintenant.getTime() + SESSION_JOURS * JOUR), vueLe: maintenant, creeeLe: maintenant });
     return { etat: "ok" as const, jeton, session: { email, acces: await accesDe(email, tx as unknown as Base) } };
   });
@@ -143,13 +161,17 @@ export async function sessionDuJeton(jeton: string, { maintenant = new Date(), b
  * L'adresse e-mail d'une session valide, avec ou sans cave (D-099) : pour « Ouvrir ma cave »,
  * quand l'adresse est confirmée mais n'a encore aucun accès. Ne lit que `sessions`.
  */
-export async function emailDeSession(jeton: string, { maintenant = new Date(), b = base() }: { maintenant?: Date; b?: Base } = {}): Promise<string | null> {
+export async function identiteDeSession(jeton: string, { maintenant = new Date(), b = base() }: { maintenant?: Date; b?: Base } = {}) {
   if (!jeton) return null;
   const [s] = await b
     .select({ email: sessions.email })
     .from(sessions)
     .where(and(eq(sessions.empreinte, empreinte(jeton)), gt(sessions.expireLe, maintenant)));
-  return s?.email ?? null;
+  return s ? { email: s.email, codeParEmail: jeton.startsWith(ENVOI_REEL) } : null;
+}
+
+export async function emailDeSession(jeton: string, options?: { maintenant?: Date; b?: Base }) {
+  return (await identiteDeSession(jeton, options))?.email ?? null;
 }
 
 /** Se déconnecter : la session de cet appareil est effacée. */
@@ -188,6 +210,10 @@ export async function ajouterMembre(caveId: string, m: { email: string; nom: str
   return avecCave(
     caveId,
     async (tx) => {
+      if (!adresseDeTest(email)) {
+        const [cave] = await tx.select({ demonstration: caves.demonstration }).from(caves).where(eq(caves.id, caveId));
+        if (cave.demonstration) throw new EquipeRefusee("demonstration");
+      }
       const [deja] = await tx.select({ id: membres.id }).from(membres).where(eq(membres.email, email));
       if (deja) throw new EquipeRefusee("doublon");
       const [{ id }] = await tx.insert(membres).values({ caveId, email, nom: m.nom.trim(), role: m.role }).returning({ id: membres.id });

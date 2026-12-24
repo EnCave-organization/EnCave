@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Lien, AttenteEnvoi } from "@/composants/attente";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { cleFormulaire, lireModule, type OffreModule } from "@/db/en-ligne";
 import { ajouterMois, debutDuMois, jourDeSemaine, lundiDe, ajouterJours } from "@/domaine/calendrier/heure";
 import { issueEnLigne, langueDuModule, signerFormulaire } from "@/domaine/module/regles";
@@ -29,13 +29,13 @@ import { histoireEn } from "@/domaine/page-cave/regles";
 import { PresentationCave } from "./presentation";
 
 /** Une seule lecture de la cave par affichage : les métadonnées et la page la partagent (D-057). */
-const caveDe = cache(trouverCave);
+const caveDe = cache(trouverCavePublique);
 
 /** Le nom de la cave dans le titre, et le lien vers sa version texte pour les assistants IA (pari 1, H-33). */
 export async function generateMetadata({ params }: PageProps<"/r/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const cave = await caveDe(slug);
-  if (!cave) return { title: "Réserver", referrer: "strict-origin-when-cross-origin" };
+  if (!cave) return { title: "Réserver", robots: { index: false, follow: false }, referrer: "strict-origin-when-cross-origin" };
   // D-116 — Une seule adresse pour les moteurs (encave.ch, sans les paramètres du parcours) ; l'histoire et la première photo pour les aperçus.
   const page = `/r/${encodeURIComponent(slug)}`;
   const resume = histoireEn(cave.histoire, "fr")?.texte.replace(/\s+/g, " ").slice(0, 160);

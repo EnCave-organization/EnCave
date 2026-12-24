@@ -64,6 +64,11 @@ test.describe("connexion des caves (D-075)", () => {
   test("le propriétaire ajoute une personne à l'équipe, puis se déconnecte", async ({ page }) => {
     await seConnecter(page, "claire@trois-murets.example");
     await page.goto("/cave/trois-murets/reglages/equipe");
+    await page.getByLabel("Nom").fill("Contact");
+    await page.getByLabel("Adresse e-mail").fill("contact@provins.ch");
+    await page.getByLabel(/^Bureau/).check();
+    await page.getByRole("button", { name: "Ajouter" }).click();
+    await expect(page.getByText(/utilise une adresse d’essai en .example/i)).toBeVisible();
     const email = `essai-${Date.now()}@trois-murets.example`;
     const nom = `Essai ${Date.now()}`;
     await page.getByLabel("Nom").fill(nom);

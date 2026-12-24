@@ -4,7 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
-import { base, type Base } from "./client";
+import { base, type Base, type Transaction } from "./client";
 import { registreCaves } from "./schema";
 import { enregistrementsCsv } from "@/domaine/inscription/csv";
 import { aplatir, languesDuRegistre, motsDeRecherche, normaliserSite, rechercheDe, RESULTATS_RECHERCHE_MAX } from "@/domaine/inscription/regles";
@@ -45,6 +45,19 @@ export async function importerRegistre(csv: string, b: Base = base()): Promise<n
 /** Lit `caves/registre.csv` (à la racine du dépôt) et l'importe. */
 export function importerRegistreDuDepot(b?: Base): Promise<number> {
   return importerRegistre(readFileSync("caves/registre.csv", "utf8"), b);
+}
+
+/** Le pilote peut avoir choisi une autre adresse que celle du registre. */
+export async function fichePourCreation(tx: Transaction, slug: string, nom: string, explicite?: string) {
+  const fiches = await tx.select({ slug: registreCaves.slug, nom: registreCaves.nom }).from(registreCaves);
+  if (explicite) {
+    if (!fiches.some((f) => f.slug === explicite)) throw new Error("Fiche inconnue dans le registre.");
+    return explicite;
+  }
+  const cible = aplatir(nom);
+  const possibles = fiches.filter((f) => f.slug === slug || aplatir(f.nom) === cible);
+  if (possibles.length > 1) throw new Error("Plusieurs fiches possibles. Précise --registre <slug>.");
+  return possibles[0]?.slug ?? null;
 }
 
 export class RechercheRefusee extends Error {}

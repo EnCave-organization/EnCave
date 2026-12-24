@@ -7,7 +7,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { envoyerBientot } from "@/app/envois";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { confirmerPaiement, ouvrirPaiementStripe } from "@/db/paiements";
 import { adresseApp } from "@/db/notifications";
 import { SaisieReservationRefusee } from "@/db/reservations";
@@ -31,8 +31,8 @@ export async function payer(slug: string, jeton: string, moyen: MoyenPaiement, f
 export async function destinationPaiement(slug: string, jeton: string, moyen: MoyenPaiement, fd: FormData) {
   // Ce geste ne vaut paiement qu'en simulation ; jamais quand l'argent est réel.
   if (configPaiement().mode === "reel") return `/r/${slug}/payer/${jeton}`;
-  const cave = await trouverCave(slug);
-  if (!cave || !(MOYENS_PAIEMENT as readonly string[]).includes(moyen)) return `/r/${slug}`;
+  const cave = await trouverCavePublique(slug);
+  if (!cave?.demonstration || !(MOYENS_PAIEMENT as readonly string[]).includes(moyen)) return `/r/${slug}`;
   const q = suiteDe(fd);
   let issue: "payee" | "expiree";
   try {
@@ -55,8 +55,8 @@ export async function payerAvecStripe(slug: string, jeton: string, fd: FormData)
 }
 
 export async function destinationStripe(slug: string, jeton: string, fd: FormData) {
-  const cave = await trouverCave(slug);
-  if (!cave) return `/r/${slug}`;
+  const cave = await trouverCavePublique(slug);
+  if (!cave || (!cave.demonstration && configPaiement().mode !== "reel")) return `/r/${slug}`;
   const q = suiteDe(fd);
   const ici = `${adresseApp()}/r/${slug}/payer/${jeton}`;
   const retour = new URLSearchParams(q.slice(1));

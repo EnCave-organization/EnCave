@@ -6,12 +6,12 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { envoyerBientot } from "@/app/envois";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { accepterPrixParVisiteur, annulerParVisiteur, changerHeureParVisiteur } from "@/db/lien-personnel";
 import { SaisieReservationRefusee } from "@/db/reservations";
 
-async function faire(slug: string, jeton: string, ecrire: (cave: NonNullable<Awaited<ReturnType<typeof trouverCave>>>) => Promise<void>, fait: string) {
-  const cave = await trouverCave(slug);
+async function faire(slug: string, jeton: string, ecrire: (cave: NonNullable<Awaited<ReturnType<typeof trouverCavePublique>>>) => Promise<void>, fait: string) {
+  const cave = await trouverCavePublique(slug);
   const page = `/v/${slug}/${jeton}`;
   if (!cave) redirect(page);
   try {

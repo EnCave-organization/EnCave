@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { lirePaiementVisiteur } from "@/db/paiements";
 import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
-import { configPaiement } from "@/connecteurs/paiement/prestataire";
+import { configPaiement, enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { langueDuModule, preuvePaiement } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
@@ -27,10 +27,11 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
   const q = await searchParams;
   const s = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : undefined);
   const etat = { lang: s("lang"), cadre: s("cadre") };
-  const cave = await trouverCave(slug);
+  const cave = await trouverCavePublique(slug);
   if (!cave) notFound();
   const p = await lirePaiementVisiteur(cave, jeton, new Date());
   if (!p) notFound();
+  const surPlace = !enLigneDisponible(cave) || (p.fournisseur === "simulation" && (!cave.demonstration || configPaiement().mode === "reel"));
   const suite = new URLSearchParams(Object.entries(etat).filter((x): x is [string, string] => !!x[1]));
   if (p.etat === "payee") redirect(`/r/${slug}/merci/${jeton}${suite.size ? `?${suite}` : ""}`);
   // La langue touchée par le visiteur passe d'abord : changer de langue ici garde la page de paiement.
@@ -56,7 +57,7 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
   return (
     <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/payer/${jeton}`}>
       <div className="mod-done">
-        <h1 className="mod-titre mod-titre--fin">{T.paiementTitre}</h1>
+        <h1 className="mod-titre mod-titre--fin">{surPlace && p.etat !== "expiree" ? T.surPlace : T.paiementTitre}</h1>
         <div className="mod-recap">
           <div>
             <b>{p.offreTitre ?? cave.nom}</b>
@@ -74,6 +75,8 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
               </Lien>
             </div>
           </>
+        ) : surPlace ? (
+          <p>{T.paiementSurPlace}</p>
         ) : (
           <>
             <p className="pay-total num">{formaterChf(p.aPayerCentimes)}</p>

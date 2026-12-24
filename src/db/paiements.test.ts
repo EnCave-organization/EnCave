@@ -27,13 +27,13 @@ let b: Base;
 let fermer: () => Promise<void>;
 let n = 0;
 
-async function nouvelleCave(slug: string): Promise<Cave> {
+async function nouvelleCave(slug: string, demonstration = true): Promise<Cave> {
   const id = crypto.randomUUID();
   await avecCave(
     id,
     (tx) =>
       tx.insert(caves).values({
-        id, slug, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
+        id, slug, demonstration, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
         offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 1,
         offrePersonnesMaxDefaut: 6, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
         offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours: 60, demandeDelaiHeures: 48, email: `${slug}@example.com`,
@@ -88,6 +88,40 @@ beforeAll(async () => {
   ({ b, fermer } = await creerBaseDeTest());
 });
 afterAll(async () => fermer());
+
+it("une offre prête dans une cave privée ne peut pas recevoir de réservation publique", async () => {
+  const cave = await nouvelleCave("privee", false);
+  const o = await offre(cave, {});
+  for (const validation of ["en_attente", "refusee"] as const) {
+    expect(await reserverEnLigne({ ...cave, validation }, demande(o), ctx(), b)).toEqual({ ok: false, refus: "indisponible" });
+  }
+});
+
+it.each(["acompte", "complet"])("vraie cave sans Stripe : %s devient sur place, sans encaissement", async (modePaiement) => {
+  const cave = await nouvelleCave("place-" + modePaiement, false);
+  const o = await offre(cave, { modePaiement, acomptePourcent: "30" });
+  const r = await reserver(cave, o);
+  expect(r.issue).toBe("confirmee");
+  expect(await mouvements(cave, r.id)).toEqual([]);
+  expect((await lireModule(cave, "fr", MAINTENANT, {}, b)).offres[0].modePaiement).toBe("sur_place");
+});
+
+it("une vraie cave ne rembourse pas fictivement une ancienne simulation", async () => {
+  const cave = await nouvelleCave("ancien-recu");
+  const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));
+  await confirmerPaiement(cave, r.jeton, "twint", MAINTENANT, b);
+  await expect(rembourserManuellement({ ...cave, demonstration: false }, r.id, 100, "", MAINTENANT, b)).rejects.toThrow(SaisieReservationRefusee);
+  expect(await mouvements(cave, r.id)).toHaveLength(1);
+  await avecCave(cave.id, tx => tx.update(caves).set({ demonstration: false }).where(eq(caves.id, cave.id)), b);
+  expect(await lireReleve(cave.id, MOIS, b)).toEqual([]);
+});
+
+it("une ancienne simulation ne peut pas être encaissée par une vraie cave", async () => {
+  const cave = await nouvelleCave("ancienne-simulation");
+  const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));
+  await expect(confirmerPaiement({ ...cave, demonstration: false }, r.jeton, "twint", MAINTENANT, b)).rejects.toThrow(SaisieReservationRefusee);
+  expect(await messages(cave, r.id)).toEqual([]);
+});
 
 describe("E8.1, E8.2, E8.5 — payer en ligne", () => {
   it("paiement complet : places tenues pendant le paiement, rien d'annoncé avant ; payé par TWINT, confirmée avec le reçu ; au relevé", async () => {

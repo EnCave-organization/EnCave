@@ -5,6 +5,10 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, limitesAcces, membres } from "./schema";
 import { ouvrirCave, type EntreeOuverture } from "./inscription";
+import { ajouterMembre, demanderCode, verifierCode, identiteDeSession, confirmerEnvoiCode } from "./connexion";
+import { codeAffiche } from "@/domaine/connexion/regles";
+import { deciderInscription, inscriptionsEnAttente } from "./validation";
+import { trouverCavePublique } from "./offres";
 import { importerRegistre } from "./registre";
 import { CAVES_PAR_ADRESSE_MAX, CAVES_PAR_IP_JOUR_MAX } from "@/domaine/inscription/regles";
 import { CONDITIONS_VERSION } from "@/lib/conditions";
@@ -166,7 +170,7 @@ describe("ouvrirCave (D-099)", () => {
     await ouvrirCave(entree({ email: "b@essai.example", env: { ENCAVE_DEMO: "oui" }, saisie: saisie({ nom: "Cave Essai Deux", commune: "Sion" }) }));
     await ouvrirCave(entree({ email: "c@essai.ch", env: { ENCAVE_DEMO: "oui" }, saisie: saisie({ nom: "Cave Essai Trois", commune: "Sion" }) }));
     expect((await lireCave("essai-un")).demonstration).toBe(false);
-    expect((await lireCave("essai-deux")).demonstration).toBe(true);
+    expect(await trouverCavePublique("essai-deux", b)).toMatchObject({ demonstration: true });
     expect((await lireCave("essai-trois")).demonstration).toBe(false);
   });
 
@@ -182,4 +186,115 @@ describe("ouvrirCave (D-099)", () => {
     expect(vuDeB.journal.every((l) => l.caveId === c.caveId)).toBe(true);
     expect(vuDeB.membres.length).toBeGreaterThan(0);
   });
+});
+
+it("la validation publie la cave une seule fois et le refus libère sa fiche", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\ncontrole,Cave Contrôle,Sion,https://controle.ch,FR\n", b);
+  const demande = () => entree({ registreSlug: "controle", saisie: saisie({ nom: "Cave Contrôle", site: "https://exemple.ch" }) });
+  const r = await ouvrirCave(demande());
+  expect(r).toMatchObject({ etat: "ouverte", siteRegistre: "https://controle.ch" });
+  if (r.etat !== "ouverte") throw new Error();
+  expect(await trouverCavePublique(r.slug, b)).toBeNull();
+  expect(await inscriptionsEnAttente(b)).toContainEqual(expect.objectContaining({ slug: r.slug }));
+  expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
+  expect(await deciderInscription(r.slug, "validee", b)).toBe(false);
+  expect((await lireCave(r.slug)).registreSlug).toBeNull();
+  const autre = await ouvrirCave(demande());
+  if (autre.etat !== "ouverte") throw new Error();
+  expect(await deciderInscription(autre.slug, "validee", b)).toBe(true);
+  expect(await trouverCavePublique(autre.slug, b)).toMatchObject({ registreSlug: "controle" });
+  expect(await deciderInscription(autre.slug, "refusee", b)).toBe(false);
+  expect(await trouverCavePublique(r.slug, b)).toBeNull();
+});
+
+it("seul le site du registre peut déclencher la publication immédiate", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nprive,Cave Privée,Sion,https://www.prive.ch,FR\n", b);
+  const r = await ouvrirCave(entree({ email: "a@prive.ch", codeParEmail: true, registreSlug: "prive", saisie: saisie({ nom: "Cave Privée", site: "" }) }));
+  if (r.etat !== "ouverte") throw new Error();
+  expect(await trouverCavePublique(r.slug, b)).toMatchObject({ validation: "validee" });
+  expect(await trouverCavePublique("trois-murets", b)).toBeNull();
+  expect(await inscriptionsEnAttente(b)).not.toContainEqual(expect.objectContaining({ slug: r.slug }));
+});
+
+it("une démo ne permet pas de publier Provins sans avoir reçu le code", async () => {
+  const env = { ENCAVE_DEMO: "oui" };
+  const demo = await ouvrirCave(entree({ email: "claire@demo.example", env, saisie: saisie({ nom: "Cave Démo" }) }));
+  if (demo.etat !== "ouverte") throw new Error();
+  const email = "contact@provins.ch";
+  const m = { email, nom: "Contact", role: "bureau" as const };
+  await expect(ajouterMembre(demo.caveId, m, b)).rejects.toThrow(/example/);
+  // Ancien membre, créé avant le correctif.
+  await avecCave(demo.caveId, tx => tx.insert(membres).values({ ...m, caveId: demo.caveId }), b);
+  const d = await demanderCode(email, { maintenant: T0, b, env });
+  if (d.etat !== "envoye") throw new Error();
+  expect(codeAffiche(d.acces, email, env)).toBe(false);
+  const v = await verifierCode(email, d.code, { maintenant: T0, b });
+  if (v.etat !== "ok") throw new Error();
+  const session = await identiteDeSession(v.jeton, { maintenant: T0, b });
+  expect(session?.codeParEmail).toBe(false);
+  expect(await identiteDeSession("mail." + v.jeton, { maintenant: T0, b })).toBeNull();
+  await importerRegistre("slug,nom,commune,site,langues\nprovins,Provins,Sion,https://provins.ch,FR\n", b);
+  const r = await ouvrirCave(entree({ email, codeParEmail: session?.codeParEmail, registreSlug: "provins", saisie: saisie({ nom: "Provins" }) }));
+  if (r.etat !== "ouverte") throw new Error();
+  expect(await trouverCavePublique(r.slug, b)).toBeNull();
+});
+
+it("seul le code marqué après un envoi réel produit une session prouvée", async () => {
+  const email = "a@domaine.ch";
+  const d = await demanderCode(email, { maintenant: T0, b });
+  if (d.etat !== "envoye") throw new Error();
+  await confirmerEnvoiCode(d.id, b);
+  const v = await verifierCode(email, d.code, { maintenant: T0, b });
+  if (v.etat !== "ok") throw new Error();
+  expect(await identiteDeSession(v.jeton, { maintenant: T0, b })).toEqual({ email, codeParEmail: true });
+});
+
+it("un autre nom laisse la cave privée malgré le domaine confirmé", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nmont,Clos du Mont,Sion,https://mont.ch,FR\n", b);
+  const r = await ouvrirCave(entree({ email: "a@mont.ch", codeParEmail: true, registreSlug: "mont", saisie: saisie({ nom: "Clos du Lac" }) }));
+  expect(r).toMatchObject({ etat: "ouverte", automatique: false, nomRegistre: "Clos du Mont" });
+});
+
+it("suspend, republie puis refuse une cave publiée automatiquement sans perdre ses données", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nsommet,Clos du Sommet,Sion,https://sommet.ch,FR\n", b);
+  const r = await ouvrirCave(entree({ email: "a@sommet.ch", codeParEmail: true, registreSlug: "sommet", saisie: saisie({ nom: "Clos du Sommet" }) }));
+  if (r.etat !== "ouverte") throw new Error();
+  expect(r.automatique).toBe(true);
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(true);
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(false);
+  expect(await trouverCavePublique(r.slug, b)).toBeNull();
+  expect(await lireCave(r.slug)).toMatchObject({ id: r.caveId, validation: "en_attente", registreSlug: "sommet" });
+  const traces = await avecCave(r.caveId, tx => tx.select().from(journal).where(eq(journal.action, "suspendue")), b);
+  expect(traces).toHaveLength(1);
+  expect(await deciderInscription(r.slug, "validee", b)).toBe(true);
+  expect(await trouverCavePublique(r.slug, b)).toMatchObject({ id: r.caveId });
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(true);
+  expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
+  expect(await lireCave(r.slug)).toMatchObject({ id: r.caveId, validation: "refusee", registreSlug: null });
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(false);
+});
+
+it("refuse explicitement de suspendre la démo", async () => {
+  const r = await ouvrirCave(entree({ email: "a@deux.example", env: { ENCAVE_DEMO: "oui" }, saisie: saisie({ nom: "Démo publique" }) }));
+  if (r.etat !== "ouverte") throw new Error();
+  await expect(deciderInscription(r.slug, "en_attente", b)).rejects.toThrow(/démonstration/);
+  expect(await trouverCavePublique(r.slug, b)).toMatchObject({ demonstration: true });
+});
+
+it("après suspension et refus, la même boîte et une autre du domaine restent en attente", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nrive,Clos Rive,Sion,https://rive.ch,FR\n", b);
+  const ouvrir = (email: string) => ouvrirCave(entree({ email, codeParEmail: true, registreSlug: "rive", saisie: saisie({ nom: "Clos Rive" }) }));
+  const r = await ouvrir("a@rive.ch");
+  if (r.etat !== "ouverte") throw new Error();
+  expect(r.automatique).toBe(true);
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(true);
+  expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
+  for (const email of ["a@rive.ch", "b@rive.ch"]) {
+    const suite = await ouvrir(email);
+    if (suite.etat !== "ouverte") throw new Error(suite.raison);
+    expect(suite.automatique).toBe(false);
+    expect(suite.antecedent).toMatch(/Fiche déjà refusée le/);
+    expect(await trouverCavePublique(suite.slug, b)).toBeNull();
+    expect(await deciderInscription(suite.slug, "refusee", b)).toBe(true);
+  }
 });

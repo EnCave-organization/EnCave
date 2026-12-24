@@ -135,3 +135,24 @@ describe("après l'ouverture", () => {
     expect(pageApresOuverture("trois-murets")).toBe("/premiers-pas/trois-murets/cave");
   });
 });
+
+it.each([
+  ["a@CAVE.CH", "www.cave.ch", true],
+  ["a@cave.co.uk", "visite.cave.co.uk", true],
+  ["a@cave.ch.evil.com", "cave.ch", false],
+  ["a@xcave.ch", "cave.ch", false],
+  ["a@autre.co.uk", "cave.co.uk", false],
+  ["a@gmail.com", "gmail.com", false],
+  ["a@mail.bluewin.ch", "www.bluewin.ch", false],
+  ["a@outlook.com", "outlook.com", false],
+  ["a@autre.github.io", "cave.github.io", false],
+  ["a@co.uk", "co.uk", false],
+  ["a@cave.ch@evil.com", "cave.ch", false],
+  ["a@cave.ch", "cave.ch.evil.com", false],
+] as const)("D-125 : %s et %s", (email, site, attendu) => {
+  expect(domaineCorrespond(email, "https://" + site)).toBe(attendu);
+});
+
+it.each(["freesurf.ch", "netplus.ch", "edu.vs.ch", "vs.ch", "admin.ch", "valdanniviers.ch", "facebook.com", "instagram.com", "cave.jimdofree.com", "cave.business.site", "gmx.net", "proton.me"])("aucune preuve via %s", domaine => {
+  expect(domaineCorrespond("contact@" + domaine, "https://" + domaine)).toBe(false);
+});

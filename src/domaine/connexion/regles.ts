@@ -27,12 +27,12 @@ export function essaiPermis(email: string, env: Record<string, string | undefine
 }
 
 /**
- * Le code s'affiche à l'écran (aucun e-mail ne part) pour une cave de démonstration, ou pour une adresse
+ * Le code s'affiche à l'écran (aucun e-mail ne part) pour une adresse d’essai liée uniquement à des démos, ou pour une adresse
  * d'essai inconnue quand `ENCAVE_DEMO` est à « oui ». Jamais pour une vraie adresse : la liste vide
  * ne compte pas pour « toutes les caves sont fictives » (piège de `every`).
  */
 export function codeAffiche(acces: { demonstration: boolean }[], email: string, env: Record<string, string | undefined>): boolean {
-  if (acces.length) return acces.every((a) => a.demonstration);
+  if (acces.length) return adresseDeTest(email) && acces.every((a) => a.demonstration);
   return essaiPermis(email, env);
 }
 
@@ -92,6 +92,7 @@ export function resteUnProprietaire(roles: Role[]): boolean {
 
 /** Les refus de Réglages, Équipe. Seule la clé passe dans l'adresse, jamais le texte (audit n° 12). */
 export const MESSAGES_EQUIPE = {
+  demonstration: "Dans la démo, utilise une adresse d’essai en .example, par exemple lea@cave.example.",
   nom: "Écris le nom de la personne.",
   email: "Cette adresse e-mail n'est pas valable.",
   role: "Choisis un rôle.",

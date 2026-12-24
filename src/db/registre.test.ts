@@ -5,7 +5,7 @@ import { count, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, registreCaves } from "./schema";
-import { chercherDansRegistre, importerRegistre, RechercheRefusee } from "./registre";
+import { fichePourCreation, chercherDansRegistre, importerRegistre, RechercheRefusee } from "./registre";
 import { RESULTATS_RECHERCHE_MAX } from "@/domaine/inscription/choix";
 import { enregistrementsCsv } from "@/domaine/inscription/csv";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
@@ -20,6 +20,15 @@ beforeAll(async () => {
   await importerRegistre(CSV, b);
 });
 afterAll(() => fermer());
+
+it("création pilote : retrouve la fiche par slug ou par nom sans tenir compte des accents", async () => {
+  const fiche = FICHES.find((f) => f.slug === "adrian-diego-mathier")!;
+  await avecCave(crypto.randomUUID(), async (tx) => {
+    expect(await fichePourCreation(tx, fiche.slug, "Nom abrégé")).toBe(fiche.slug);
+    expect(await fichePourCreation(tx, "adresse-personnalisee", fiche.nom.toUpperCase())).toBe(fiche.slug);
+    expect(await fichePourCreation(tx, "absente", "Cave absente du registre")).toBeNull();
+  }, b);
+});
 
 describe("registre des caves : import", () => {
   it("importer deux fois le CSV laisse une ligne par fiche, sans doublon", async () => {

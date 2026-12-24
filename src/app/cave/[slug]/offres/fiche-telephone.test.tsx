@@ -15,7 +15,7 @@ it("signale le lieu et les options encore en français avant publication", () =>
   const cave = { adresse: "Rue du Vin 1", langues: ["fr", "de"] as const };
   offre.options = [{ nom: "Planchette", prixCentimes: 1800 }];
   offre.textes = [{ langue: "de", titre: "Besuch", description: "", etat: "relu" }];
-  const { unmount } = render(<FicheOffre cave={cave} slug="cave" offreId="1" offre={offre} ageMaxEnfant={15} langueInitiale="de" />);
+  const { unmount } = render(<FicheOffre paiementDisponible={false} cave={cave} slug="cave" offreId="1" offre={offre} ageMaxEnfant={15} langueInitiale="de" />);
   expect(screen.getByText("En allemand, le lieu et une option restent en français. Tu peux compléter la traduction dans l'onglet Allemand.")).toBeVisible();
   fireEvent.change(screen.getByLabelText(/Lieu de rendez-vous en allemand/), { target: { value: "Im Keller" } });
   expect(screen.getByText(/En allemand, une option reste en français/)).toBeVisible();
@@ -30,7 +30,7 @@ it("signale le lieu et les options encore en français avant publication", () =>
   unmount();
   offre.options.push({ nom: "Vin", prixCentimes: 2400 });
   offre.textes = [{ langue: "de", titre: "Besuch", description: "", etat: "a_relire", lieu: "Im Keller", options: ["Plättli", "Wein"] }];
-  render(<FicheOffre cave={cave} slug="cave" offreId="1" offre={offre} ageMaxEnfant={15} langueInitiale="de" />);
+  render(<FicheOffre paiementDisponible={false} cave={cave} slug="cave" offreId="1" offre={offre} ageMaxEnfant={15} langueInitiale="de" />);
   expect(screen.getByText("En allemand, le lieu et 2 options restent en français. Relis la traduction dans l'onglet Allemand.")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /ai relu/ }));
   expect(screen.queryByText(/En allemand, .*en français/)).toBeNull();

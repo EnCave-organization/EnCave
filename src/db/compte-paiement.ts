@@ -5,6 +5,7 @@
 import { and, count, eq } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { caves, journal } from "./schema";
+import { compteDuMode, configPaiement, peutRelierStripe, PaiementReelIndisponible } from "@/connecteurs/paiement/prestataire";
 import type { EtatCompte } from "@/connecteurs/paiement/stripe";
 import type { SaisieMentions } from "@/domaine/caves/mentions";
 
@@ -13,7 +14,9 @@ export function garderCompte(caveId: string, compte: string, b?: Base): Promise<
   return avecCave(
     caveId,
     async (tx) => {
-      await tx.update(caves).set({ paiementCompte: compte, paiementPret: false, paiementTwint: false }).where(eq(caves.id, caveId));
+      const [cave] = await tx.select({ demonstration: caves.demonstration }).from(caves).where(eq(caves.id, caveId));
+      if (!cave || !peutRelierStripe(cave)) throw new PaiementReelIndisponible();
+      await tx.update(caves).set({ paiementCompte: compte, paiementCompteReel: configPaiement().mode === "reel", paiementPret: false, paiementTwint: false }).where(eq(caves.id, caveId));
       await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "paiement_compte_cree", details: { compte } });
     },
     b,
@@ -37,8 +40,8 @@ export function noterEtatCompte(caveId: string, etat: EtatCompte, b?: Base): Pro
 /** La cave d'un compte Stripe (avis de Stripe) ; aucune si le compte n'est relié à aucune cave. */
 export async function caveDuCompte(compte: string, b?: Base): Promise<string | null> {
   if (!/^acct_[A-Za-z0-9]+$/.test(compte)) return null;
-  const [c] = await sansCave((tx) => tx.select({ id: caves.id }).from(caves).where(eq(caves.paiementCompte, compte)), b);
-  return c?.id ?? null;
+  const [c] = await sansCave((tx) => tx.select({ id: caves.id, demonstration: caves.demonstration, paiementCompte: caves.paiementCompte, paiementCompteReel: caves.paiementCompteReel }).from(caves).where(eq(caves.paiementCompte, compte)), b);
+  return c && compteDuMode(c) ? c.id : null;
 }
 
 /**
@@ -52,7 +55,7 @@ export function oublierCompte(caveId: string, b?: Base): Promise<boolean> {
     async (tx) => {
       const [c] = await tx.select({ compte: caves.paiementCompte, pret: caves.paiementPret }).from(caves).where(eq(caves.id, caveId)).for("update");
       if (!c?.compte || c.pret) return false;
-      await tx.update(caves).set({ paiementCompte: null, paiementPret: false, paiementTwint: false }).where(eq(caves.id, caveId));
+      await tx.update(caves).set({ paiementCompte: null, paiementCompteReel: false, paiementPret: false, paiementTwint: false }).where(eq(caves.id, caveId));
       await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: ACTION_ABANDON, details: { compte: c.compte } });
       return true;
     },

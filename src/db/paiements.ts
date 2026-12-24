@@ -9,12 +9,12 @@ import type { Cave } from "./offres";
 import { abandonnerEnAttente, payeDe, rembourserDans } from "./argent";
 import { creneauVise, estJeton, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
 import { alerterCave } from "./notifications";
-import { caves, messagesVisiteur, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
+import { caves, journal, messagesVisiteur, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, type LigneReleve } from "@/domaine/paiement/regles";
 import { verifierPlace } from "@/domaine/reservations/regles";
-import { configPaiement, prestatairePour } from "@/connecteurs/paiement/prestataire";
+import { compteDuMode, configPaiement, enLigneDisponible, prestatairePour } from "@/connecteurs/paiement/prestataire";
 import * as stripeReel from "@/connecteurs/paiement/stripe";
 import type { FournisseurPaiement } from "@/domaine/paiement/choix";
 
@@ -83,7 +83,8 @@ export function lirePaiementVisiteur(cave: Cave, jeton: string, maintenant: Date
  * Dans le délai, ou après s'il reste la place : confirmée, reçu et alerte. Sinon : rien n'est débité, les places sont rendues.
  * Seulement pour un encaissement simulé : un paiement Stripe ne se confirme que par Stripe.
  */
-export function confirmerPaiement(cave: Cave, jeton: string, moyen: MoyenPaiement, maintenant: Date, b?: Base): Promise<"payee" | "expiree"> {
+export async function confirmerPaiement(cave: Cave, jeton: string, moyen: MoyenPaiement, maintenant: Date, b?: Base): Promise<"payee" | "expiree"> {
+  if (!cave.demonstration || configPaiement().mode === "reel") throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.introuvable);
   return avecCave(
     cave.id,
     async (tx) => {
@@ -172,6 +173,7 @@ export async function ouvrirPaiementStripe(
   const { r, p } = lu;
   if (p.etat === "reussi") return { refus: "payee" };
   if (r.statut !== "a_payer" || p.etat !== "en_attente" || (r.tenueJusquAu && r.tenueJusquAu < maintenant)) return { refus: "expiree" };
+  if (!enLigneDisponible(cave)) return { refus: "introuvable" };
   const prestataire = prestatairePour(cave);
   if (prestataire.nom !== "stripe") return { refus: "introuvable" };
   if (p.reference.startsWith("cs_")) {
@@ -204,10 +206,11 @@ export type IssueStripe = "payee" | "attente" | "expiree" | "rembourse" | "incon
  * il est rendu en entier, tout de suite, et le visiteur en est prévenu.
  */
 export async function confirmerPaiementStripe(compte: string, sessionId: string, maintenant: Date, porte: PorteStripe = STRIPE, b?: Base): Promise<{ issue: IssueStripe; caveId: string | null }> {
+  const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.paiementCompte, compte)), b);
+  if (!cave || !compteDuMode(cave)) return { issue: "inconnu", caveId: null };
   const session = await porte.lireSession(compte, sessionId);
   if (session.etat !== "payee") return { issue: session.etat === "expiree" ? "expiree" : "attente", caveId: null };
-  const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.paiementCompte, compte)), b);
-  if (!cave || !session.paiementId || !session.paymentIntent || !/^[0-9a-f-]{36}$/.test(session.paiementId)) return { issue: "inconnu", caveId: null };
+  if (!session.paiementId || !session.paymentIntent || !/^[0-9a-f-]{36}$/.test(session.paiementId)) return { issue: "inconnu", caveId: null };
   const pi = session.paymentIntent;
   const issue = await avecCave(
     cave.id,
@@ -267,7 +270,6 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
  * et sinon à la tâche du soir. La clé d'idempotence (la ligne EnCave) empêche Stripe de rembourser deux fois.
  */
 export async function executerRemboursements(caveId: string, maintenant: Date, porte: PorteStripe = STRIPE, b?: Base, bilan?: Bilan): Promise<number> {
-  if (porte === STRIPE && configPaiement().mode === "simulation") return 0;
   const a = await avecCave(
     caveId,
     async (tx) => {
@@ -277,6 +279,16 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
         .from(paiements)
         .where(and(eq(paiements.sens, "remboursement"), eq(paiements.etat, "en_attente"), eq(paiements.fournisseur, "stripe")))
         .orderBy(asc(paiements.creeLe));
+      const compte = cave && compteDuMode(cave);
+      if (!compte && enAttente.length) {
+        const deja = await tx.select({ id: journal.objetId }).from(journal).where(eq(journal.action, "remboursement_retenu"));
+        const nouveaux = enAttente.filter(rb => !deja.some(j => j.id === rb.id));
+        if (nouveaux.length) await tx.insert(journal).values(nouveaux.map(rb => ({
+          caveId, objet: "paiement", objetId: rb.id, action: "remboursement_retenu",
+          details: { reservationId: rb.reservationId, mode: configPaiement().mode, motif: "Compte Stripe indisponible dans ce mode" },
+        })));
+        return { compte: null, lignes: [] };
+      }
       const lignes = [];
       for (const rb of enAttente) {
         // Le paiement visé est fixé à la création (audit n° 6) ; une ligne plus ancienne retrouve le dernier encaissement.
@@ -291,7 +303,7 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
           .orderBy(desc(paiements.regleLe));
         lignes.push({ id: rb.id, montant: rb.montantCentimes, pi: enc?.reference ?? "" });
       }
-      return { compte: cave?.paiementCompte ?? null, lignes };
+      return { compte, lignes };
     },
     b,
   );
@@ -335,7 +347,6 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
 
 /** Pour la tâche du soir : les remboursements restés en route, cave par cave. */
 export async function executerRemboursementsPourToutes(maintenant: Date, b?: Base): Promise<Bilan> {
-  if (configPaiement().mode === "simulation") return { fait: 0, echec: 0, alertes: [] };
   return pourChaqueCave((cave, bilan) => executerRemboursements(cave.id, maintenant, STRIPE, b, bilan), b);
 }
 
@@ -386,8 +397,8 @@ export function rembourserManuellement(cave: Cave, id: string, montantCentimes: 
     async (tx) => {
       const [r] = await tx.select().from(reservations).where(eq(reservations.id, id)).for("update");
       if (!r) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.introuvable);
-      const { centimes } = await payeDe(tx, id);
-      if (centimes <= 0) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.rien);
+      const { centimes, fournisseur } = await payeDe(tx, id);
+      if (centimes <= 0 || (fournisseur === "simulation" && !cave.demonstration)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.rien);
       if (!remboursementPermis(montantCentimes, centimes)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.montant);
       const remboursement = await rembourserDans(tx, cave, id, montantCentimes, motif.trim() || "Remboursement par la cave", maintenant);
       await noter(tx, cave.id, "reservation", id, "remboursee", { montantCentimes, motif: motif.trim() });
@@ -406,9 +417,10 @@ export function lireReleve(caveId: string, mois: string, b?: Base): Promise<Lign
       const lignes = await tx
         .select({ p: paiements, numero: reservations.numero, nom: visiteurs.nom, offreId: reservations.offreId })
         .from(paiements)
+        .innerJoin(caves, eq(caves.id, paiements.caveId))
         .innerJoin(reservations, eq(reservations.id, paiements.reservationId))
         .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-        .where(and(eq(paiements.etat, "reussi"), sql`to_char(${paiements.regleLe} at time zone 'Europe/Zurich', 'YYYY-MM') = ${mois}`))
+        .where(and(sql`(${caves.demonstration} or ${paiements.fournisseur} = 'stripe')`, eq(paiements.etat, "reussi"), sql`to_char(${paiements.regleLe} at time zone 'Europe/Zurich', 'YYYY-MM') = ${mois}`))
         .orderBy(asc(paiements.regleLe));
       const titres = await tx.select({ id: offreTextes.offreId, titre: offreTextes.titre }).from(offreTextes).where(eq(offreTextes.langue, LANGUE_DE_SAISIE));
       return lignes.map((l) => ({

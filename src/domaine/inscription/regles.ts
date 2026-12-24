@@ -1,3 +1,4 @@
+import { parse } from "tldts";
 /**
  * Les règles pures de l'inscription : slug, recherche, saisie de « Ouvrir ma cave ».
  * Rien n'y touche la base ni le réseau.
@@ -112,21 +113,48 @@ export function validerOuverture(s: SaisieOuverture): { ok: true; saisie: Ouvert
   return { ok: true, saisie: { nom, commune, site: site!, prenom, nomFamille } };
 }
 
-/** Le domaine d'un site (« https://www.ta-cave.ch/vins » donne « ta-cave.ch »), sans « www. ». */
-function domaineDuSite(site: string): string | null {
+/** D-125 : une boîte partagée par le public ne prouve pas le rattachement à une cave. */
+const MESSAGERIES = new Set([
+  "gmail.com", "googlemail.com", "bluewin.ch", "bluemail.ch", "sunrise.ch", "hispeed.ch", "upcmail.ch",
+  "freesurf.ch", "sunrise.net", "green.ch", "tele2.ch", "econophone.ch", "dplanet.ch", "solnet.ch",
+  "netplus.ch", "net2000.ch", "vtx.ch", "swissonline.ch", "quickline.ch", "romandie.com", "laposte.net",
+  "icloud.com", "me.com", "mac.com", "proton.me", "protonmail.com", "protonmail.ch", "pm.me",
+  "ik.me", "etik.com", "ikmail.com", "mail.com", "aol.com", "web.de", "yandex.com", "orange.fr", "free.fr",
+  "tuta.com", "tuta.io", "tutanota.com", "msn.com", "ymail.com", "hey.com", "fastmail.com",
+]);
+
+const DOMAINES_TIERS = new Set([
+  "vs.ch", "admin.ch", "valdanniviers.ch", "valais.ch", "myswitzerland.com",
+  "business.site", "jimdofree.com", "jimdo.com", "wixsite.com", "wordpress.com", "webnode.ch",
+  "facebook.com", "instagram.com", "linkedin.com", "youtube.com", "linktr.ee", "google.com", "sites.google.com",
+]);
+
+function enregistrable(hote: string, pourPublication = true) {
+  const { domain, domainWithoutSuffix, isIcann, isPrivate } = parse(hote, { allowPrivateDomains: true, extractHostname: false });
+  if (!domain || !isIcann || isPrivate || MESSAGERIES.has(domain) || (pourPublication && DOMAINES_TIERS.has(domain))) return null;
+  if (/^(hotmail|outlook|live|yahoo|gmx)$/.test(domainWithoutSuffix ?? "")) return null;
+  return domain;
+}
+
+export function domaineAdresse(email: string) {
+  const adresse = /^[^@\s]+@([a-z0-9.-]+)$/i.exec(email.trim());
+  return adresse ? enregistrable(adresse[1].toLowerCase(), false) : null;
+}
+
+export function domaineSite(site: string | null) {
+  if (!site) return null;
   try {
-    return new URL(site).hostname.replace(/^www\./, "").toLowerCase();
+    const url = new URL(site);
+    return ["https:", "http:"].includes(url.protocol) ? enregistrable(url.hostname) : null;
   } catch {
     return null;
   }
 }
 
-/** Le journal d'ouverture note si le domaine de l'e-mail est celui du site : un signe contre le squat d'une fiche du registre. */
+/** Seul le site importé du registre fait foi pour publier automatiquement. */
 export function domaineCorrespond(email: string, site: string | null): boolean {
-  if (!site) return false;
-  const domaine = domaineDuSite(site);
-  const arobase = email.trim().toLowerCase().split("@")[1];
-  return !!domaine && !!arobase && (arobase === domaine || arobase.endsWith(`.${domaine}`));
+  const domaine = domaineSite(site);
+  return !!domaine && domaine === domaineAdresse(email);
 }
 
 /** Où va la personne juste après « Ouvrir ma cave » : le premier des quatre premiers pas. */
