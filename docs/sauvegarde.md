@@ -5,7 +5,7 @@ maj: 2026-12-24
 
 # Sauvegarde et restauration
 
-> Préalable à la première vraie cave ([[bascule-reel]]). **Tant que les deux secrets ne sont pas posés, AUCUNE sauvegarde n'est faite et personne n'est prévenu par e-mail** : le passage de nuit finit en vert avec un simple avertissement dans l'exécution. Seul un lancement à la main échoue.
+> Préalable à la première vraie cave ([[bascule-reel]]). **Tant que les deux secrets ne sont pas posés, AUCUNE sauvegarde n'est faite et personne n'est prévenu par e-mail** : le passage de nuit finit en vert avec un simple avertissement dans l'exécution. Sans aucun secret, seul un lancement à la main échoue ; avec un seul des deux posé, le passage de nuit échoue aussi.
 
 ## En bref
 

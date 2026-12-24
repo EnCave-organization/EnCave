@@ -133,7 +133,7 @@ describe("effacer un visiteur", () => {
     const r = await effacerVisiteur("cave-a", "anna@exemple.ch", { b, maintenant: MAINTENANT });
     expect(r).toMatchObject({ confirme: false, demandes: 1, messages: 1 });
     expect(r.visiteurs).toHaveLength(1);
-    expect(r.reservations).toEqual([expect.objectContaining({ date: "2026-12-08", aVenir: true })]);
+    expect(r.reservations).toEqual([expect.objectContaining({ date: "2026-12-08", avertissement: expect.stringContaining("ne pourra plus annuler en ligne") })]);
     expect(await photo(caveA)).toBe(avant);
   });
 
