@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { FicheOffre } from "./fiche";
@@ -38,15 +39,19 @@ it("signale le lieu et les options encore en français avant publication", () =>
   expect(screen.queryByText(/En allemand, .*en français/)).toBeNull();
 });
 
-it("reprend la création après rechargement dans la seule cave concernée", async () => {
+function fiche(slug: string) {
   const offre = nouvelleOffre({
     adresse: "Au caveau", langues: ["fr", "de", "en"], offreTypeDefaut: "degustation",
     offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 2,
     offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 24, offreAnnulationHeuresDefaut: 24,
   });
 
-  const fiche = (slug: string) => <FicheOffre paiementDisponible={false} cave={{ adresse: "Ici", langues: ["fr"] }} slug={slug} offreId={null} offre={offre} ageMaxEnfant={15} />;
-  const titre = () => document.querySelector<HTMLInputElement>('[name="titre"]')!;
+  return <FicheOffre paiementDisponible={false} cave={{ adresse: "Ici", langues: ["fr"] }} slug={slug} offreId={null} offre={offre} ageMaxEnfant={15} />;
+}
+
+const titre = () => document.querySelector<HTMLInputElement>('[name="titre"]')!;
+
+it("reprend la création après rechargement dans la seule cave concernée", async () => {
   const a = render(fiche("a"));
   fireEvent.input(titre(), { target: { value: "Vendanges" } });
   const fichier = new File(["photo"], "cave.jpg", { type: "image/jpeg" });
@@ -57,6 +62,7 @@ it("reprend la création après rechargement dans la seule cave concernée", asy
   expect(titre()).toHaveValue("");
   b.unmount();
   const reprise = render(fiche("a"));
+  fireEvent.click(screen.getByText("Reprendre ta saisie"));
   expect(titre()).toHaveValue("Vendanges");
   expect(screen.getByAltText("Photo choisie")).toBeVisible();
   expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
@@ -66,4 +72,39 @@ it("reprend la création après rechargement dans la seule cave concernée", asy
   await waitFor(() => expect(sessionStorage.getItem("encave:creation:v1:a")).toBeNull());
   expect(sessionStorage.getItem("encave:creation:v1:a:photo")).toBeNull();
   reprise.unmount();
+});
+
+it("garde le même champ et son contenu pendant l’hydratation", async () => {
+
+  sessionStorage.clear();
+  const container = document.body.appendChild(document.createElement("div"));
+  container.innerHTML = renderToString(fiche("a"));
+  const avant = titre();
+  avant.value = "Visite du chai";
+  render(fiche("a"), { container, hydrate: true });
+  await act(async () => {});
+  expect(sessionStorage.getItem("encave:creation:v1:a")).toContain("Visite du chai");
+  expect(titre() === avant).toBe(true);
+  expect(titre()).toHaveValue("Visite du chai");
+  expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
+});
+
+it("signale une photo qui ne tient pas dans le stockage", async () => {
+  sessionStorage.clear();
+  render(fiche("a"));
+  const stockage = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("quota"); });
+  try {
+    fireEvent.change(screen.getByLabelText("Choisir une photo"), { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
+    expect(await screen.findByText(/La photo n.a pas pu être gardée/)).toBeVisible();
+  } finally { stockage.mockRestore(); }
+});
+
+it("à la déconnexion retire les offres des caves de cet onglet uniquement", async () => {
+  const { effacerCreations } = await import("./reprise");
+  sessionStorage.setItem("encave:creation:v1:a", "a");
+  sessionStorage.setItem("encave:creation:v1:b:photo", "photo");
+  sessionStorage.setItem("autre", "x");
+  effacerCreations();
+  expect(Object.keys(sessionStorage)).toEqual(["autre"]);
+  sessionStorage.clear();
 });

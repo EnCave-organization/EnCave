@@ -10,6 +10,7 @@ import { creerReservation } from "./reservations";
 import { reserverEnLigne } from "./en-ligne";
 import {
   classerDemande,
+  rouvrirDemande,
   compterDemandes,
   expedierReponses,
   inscrireDepuisDemande,
@@ -385,4 +386,26 @@ it("ne remet pas au transport une réponse qui a expiré dans la file", async ()
   await expedierReponses(caveA.id, { maintenant: new Date("2026-12-06T10:00:00Z"), b,
     config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] } });
   expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "a_la_main", envoi: null });
+});
+
+it("annule un classement dans la seule cave concernée", async () => {
+  const { id } = await recevoir(caveA, { categorie: "groupe" }) as { id: string };
+  await classerDemande(caveA.id, id, b);
+  await expect(rouvrirDemande(caveB.id, id, b)).rejects.toThrow();
+  await rouvrirDemande(caveA.id, id, b);
+  expect((await lireDemande(caveA.id, id, b))?.etat).toBe("a_chiffrer");
+  await expect(rouvrirDemande(caveA.id, id, b)).rejects.toThrow();
+});
+
+it.each(["classee", "inscrite"] as const)("retire une seule fois la réponse périmée déjà %s", async etat => {
+  const { id } = await recevoir(caveA) as { id: string };
+  await avecCave(caveA.id, tx => tx.update(demandes).set({ etat, envoi: "a_envoyer",
+    creneaux: [{ date: SAMEDI, heure: "15:00", restantes: 6 }] }).where(eq(demandes.id, id)), b);
+  for (let i = 0; i < 2; i++) {
+    await expedierReponses(caveA.id, { maintenant: new Date("2026-12-06T10:00:00Z"), b,
+      config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] } });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: etat === "classee" ? "classee" : "a_la_main", envoi: null });
+  }
+  const lignes = await avecCave(caveA.id, tx => tx.select().from(journal).where(eq(journal.objetId, id)), b);
+  expect(lignes.filter(l => l.action === "creneaux_remplis")).toHaveLength(1);
 });

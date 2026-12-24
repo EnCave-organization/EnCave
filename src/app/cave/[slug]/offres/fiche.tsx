@@ -5,7 +5,7 @@
  */
 import { AIDES_MODE_PAIEMENT, LIBELLES_MODE_PAIEMENT, MODES_PAIEMENT } from "@/domaine/paiement/choix";
 import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
-import { lireReprise, useReprise } from "./reprise";
+import { lireReprise, useReprise, type Reprise } from "./reprise";
 import { useSyncExternalStore, useActionState, useEffect, useRef, useState, startTransition, type FormEvent } from "react";
 import { AlertTriangle, ArrowRight, Check, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -140,15 +140,25 @@ const sansAbonnement = () => () => {};
 
 export function FicheOffre(props: Props) {
   const navigateur = useSyncExternalStore(sansAbonnement, () => true, () => false);
-  return <Fiche key={props.offreId ?? String(navigateur)} {...props} navigateur={navigateur} />;
+  const [reprise, reprendre] = useState<Reprise | null>(null);
+  return (
+    <>
+      {navigateur && !props.offreId && !reprise && <ProposerReprise slug={props.slug} reprendre={reprendre} />}
+      <Fiche key={reprise ? "reprise" : props.offreId ?? props.slug} {...props} navigateur={navigateur} reprise={reprise} />
+    </>
+  );
 }
 
-function Fiche({ navigateur, paiementDisponible, cave, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean }) {
-  const [reprise] = useState(() => navigateur && !offreId ? lireReprise(slug) : null);
+function ProposerReprise({ slug, reprendre }: { slug: string; reprendre: (r: Reprise) => void }) {
+  const [copie] = useState(() => lireReprise(slug));
+  return copie && <button type="button" className="ec-btn" onClick={() => reprendre(copie)}>Reprendre ta saisie</button>;
+}
+
+function Fiche({ navigateur, reprise, paiementDisponible, cave, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean; reprise: Reprise | null }) {
   const champs = new URLSearchParams(reprise?.champs);
 
   const formulaire = useRef<HTMLFormElement>(null);
-  const { garder, garderPhoto, abandonner, effacer } = useReprise(slug, formulaire, reprise);
+  const { garder, garderPhoto, abandonner, effacer, photoPerdue } = useReprise(slug, formulaire, reprise);
   const router = useRouter();
   const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(async (avant, fd) => {
     const resultat = await enregistrerFiche(slug, offreId, avant, fd);
@@ -663,6 +673,7 @@ function Fiche({ navigateur, paiementDisponible, cave, slug, offreId, offre, age
     return (
       <form
         ref={formulaire}
+        data-prete={navigateur ? "oui" : undefined}
         data-choix={JSON.stringify({ type, modePrix, paiement, modeDispo, etape, traductions })}
         onInput={garder}
         onChange={garder}
@@ -679,6 +690,7 @@ function Fiche({ navigateur, paiementDisponible, cave, slug, offreId, offre, age
           }
         }}
       >
+        {photoPerdue && <p role="alert" className="banner banner--attention">La photo n’a pas pu être gardée, remets-la avant de publier.</p>}
         <Lien href={`/cave/${slug}/offres`} data-abandon="" className="ec-btn ec-btn--quiet" onClick={abandonner}>Abandonner la saisie</Lien>
         <ol className="etapes" aria-label="Étapes de la nouvelle offre">
           {ETAPES.map(([id, nom], i) => {

@@ -11,10 +11,10 @@ import { ETATS_A_TRAITER, CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMA
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { LANGUE_DE_SAISIE, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
-import { configEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
+import { configEnvoi, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
-import { classer, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
+import { classer, rouvrir, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
 import { messageDe } from "@/lib/message";
 
 const CANAL: Record<CanalDemande, { libelle: string; icone: typeof Mail }> = {
@@ -91,7 +91,7 @@ function Ligne({ d, slug, courant, maintenant }: { d: LigneDemande; slug: string
         <div className="ec-row-sub ib-text">{`${d.sujet ? `${d.sujet} · ` : ""}${d.texte.replace(/\s+/g, " ")}`}</div>
         <div className="ib-pill">
           <Pastille etat={d.etat} /> <span className="ec-tag">{d.langue.toUpperCase()}</span>
-          {(passee || retard) && <strong>{[passee && "date passée", retard && retardEnJours(age - 48 * 3_600_000)].filter(Boolean).join(" · ")}</strong>}
+          {(passee || retard) && <strong>{[passee && "date passée", retard && retardEnJours(new Date(+d.recueLe + 48 * 3_600_000), maintenant)].filter(Boolean).join(" · ")}</strong>}
           {passee && <form action={classer.bind(null, slug, d.id)} style={{ position: "relative" }}>
             <button className="ec-btn" type="submit">Classer</button>
           </form>}
@@ -172,6 +172,13 @@ function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titr
 }
 
 function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug: string; d: FicheDemande; ecrire: boolean; gere: boolean }) {
+  if (d.etat === "classee") {
+    return (
+      <form action={rouvrir.bind(null, slug, d.id)}>
+        <button className="ec-btn" type="submit">Remettre dans les demandes à traiter</button>
+      </form>
+    );
+  }
   if (d.etat === "brouillon" && !ecrire) {
     const passee = d.creneauxProposes.some(c => {
       const debut = instantDepuis(c.date, c.heure);
@@ -297,13 +304,15 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
 
 function Envoi({ d, privee }: { privee: boolean; d: FicheDemande }) {
   if (!d.reponse || !d.reponduLe || !["envoyee", "inscrite", "repondue"].includes(d.etat)) return null;
+  const statut = !d.envoi ? null : privee && d.envoi === "a_envoyer" ? "Ta cave est en cours de vérification" :
+    d.canal === "whatsapp" ? d.erreurEnvoi || LIBELLES_ETAT_ENVOI[d.envoi] :
+    libelleEnvoi({ etat: d.envoi, erreur: d.erreurEnvoi, envoyeLe: null }, configEnvoi(process.env), d.expediteurContact, heureLocale);
   const aCopier = (d.envoi === "bloque" || d.envoi === "simule") && d.canal === "whatsapp";
   return (
     <div className="bubble bubble--out">
       <div className="bubble-meta">
-        {d.valideePar === "automatique" ? <span className="ec-tag ec-tag--ai">{privee ? "Réponse automatique" : "Envoyé en automatique"}</span> : `Validée par ${d.valideePar}`}
-        {d.envoi && ` · ${privee && d.envoi === "a_envoyer" ? "En attente de validation de la cave" : LIBELLES_ETAT_ENVOI[d.envoi]}`}
-        {d.erreurEnvoi && ` · ${d.erreurEnvoi}`}
+        {d.valideePar === "automatique" ? <span className="ec-tag ec-tag--ai">{privee ? "Réponse automatique" : "Validée en automatique"}</span> : `Validée par ${d.valideePar}`}
+        {statut && ` · ${statut}`}
       </div>
       {d.reponse}
       {d.langue !== LANGUE_DE_SAISIE && <p>{d.reponseFr?.trim() || "Traduction non disponible"}</p>}
@@ -487,7 +496,10 @@ export async function Boite({
         <Toast
           key={`${q.fait}-${q.d}`}
           texte={fait}
-          annuler={typeof q.d === "string" && /^[0-9a-f-]{36}$/.test(q.d) && !ouverte ? <Lien href={`/cave/${slug}/demandes/${q.d}`}>Voir</Lien> : undefined}
+          annuler={typeof q.d === "string" && /^[0-9a-f-]{36}$/.test(q.d) && !ouverte ? (
+            q.fait === "classee" ? <form action={rouvrir.bind(null, slug, q.d)}><button type="submit">Annuler</button></form>
+              : <Lien href={`/cave/${slug}/demandes/${q.d}`}>Voir</Lien>
+          ) : undefined}
         />
       )}
     </>

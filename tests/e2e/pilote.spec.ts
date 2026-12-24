@@ -154,3 +154,36 @@ test("les liens restent accessibles avant hydratation puis le sélecteur prend l
   await page.getByRole("dialog").getByRole("link", { name: "Paiement" }).click();
   await expect(page.getByRole("heading", { name: "Paiement en ligne" })).toBeVisible();
 });
+
+test("le titre tapé avant le chargement des scripts survit à l’hydratation", async ({ page }) => {
+  let liberer!: () => void;
+  const attente = new Promise<void>(resolve => { liberer = resolve; });
+  await page.route("**/_next/static/**", async route => {
+    if (route.request().resourceType() === "script") await attente;
+    await route.continue();
+  });
+  const titre = page.locator('input[name="titre"]');
+  try {
+    await page.goto(cave + "/offres/nouvelle", { waitUntil: "commit" });
+    await titre.fill("Visite du chai");
+  } finally {
+    liberer();
+  }
+  await expect(page.locator("form.offre-etapes")).toHaveAttribute("data-prete", "oui");
+  await expect(titre).toHaveValue("Visite du chai");
+});
+
+test("refuser deux retours garde l’offre et redemande confirmation", async ({ page }) => {
+  await page.goto(cave + "/offres");
+  await page.getByRole("link", { name: "Nouvelle offre" }).click();
+  await expect(page.locator("form.offre-etapes")).toHaveAttribute("data-prete", "oui");
+  const titre = page.locator('input[name="titre"]');
+  await titre.fill("Dégustation");
+  for (let i = 0; i < 2; i++) {
+    const dialogue = page.waitForEvent("dialog");
+    await page.evaluate(() => history.back());
+    await (await dialogue).dismiss();
+    await expect(page).toHaveURL(/offres\/nouvelle$/);
+    await expect(titre).toHaveValue("Dégustation");
+  }
+});

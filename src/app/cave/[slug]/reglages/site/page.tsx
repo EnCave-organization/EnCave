@@ -20,7 +20,7 @@ const PLATEFORMES = {
       "Touche « Copier le code » ci-dessus.",
       "Dans WordPress, ouvre « Pages », choisis ta page et touche « Modifier ».",
       "À l’endroit voulu, touche +, cherche « HTML personnalisé » et choisis ce résultat.",
-      "Colle ce que tu as copié dans la case, puis touche « Mettre à jour ».",
+      "Colle ce que tu as copié dans la case, puis touche « Enregistrer (ou Mettre à jour) ».",
     ],
   },
   wix: {
@@ -89,7 +89,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                 <p className="muted">Pour une cave sans site, pour le lien Instagram, ou en code QR au caveau.</p>
                 <div className="snippet">
                   <span className="adresse-page">{page}</span>
-                  <Copier texte={page} libelle="Copier l’adresse de la page" />
+                  <Copier explicite texte={page} libelle="Copier l’adresse de la page" />
                 </div>
                 <p className="acts-ligne">
                   <a className="ec-btn" href={`/r/${cave.slug}`} target="_blank" rel="noopener">
@@ -123,7 +123,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                 <span className="ec-label">Ligne à copier dans ton site, une seule fois</span>
                 <div className="snippet">
                   <code>{code}</code>
-                  <Copier texte={code} libelle="Copier le code" />
+                  <Copier explicite texte={code} libelle="Copier le code" />
                 </div>
               </div>
               <div className="ec-field">

@@ -13,7 +13,7 @@ export const LIBELLES_ETAT_ENVOI: Record<EtatEnvoi, string> = {
   en_cours: "En cours d'envoi",
   envoye: "Envoyé",
   simule: "Mode essai : rien n'est parti",
-  bloque: "Non envoyé : les e-mails ne sont pas encore ouverts aux vrais visiteurs",
+  bloque: "Non envoyé",
   echec: "Échec de l'envoi",
 };
 

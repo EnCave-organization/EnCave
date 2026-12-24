@@ -161,25 +161,28 @@ it("transmet la demande à la saisie sans exposer les coordonnées", async () =>
   expect(Object.fromEntries(url.searchParams)).toEqual({ demande: "d", o: "o", d: exemple.date, h: exemple.heure });
 });
 
-it("propose de classer la visite passée et annonce la prochaine à la cave vide", async () => {
+it("propose d’ouvrir la visite passée et annonce la prochaine à la cave vide", async () => {
   const { lireJournee } = await import("@/db/jour");
   vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites: [], prochaine: { date: "2099-01-09", heure: "10:00", nom: "Rey", personnes: 2 },
-    aTraiter: [{ ...jour.aTraiter[0], date: "2020-01-01", tenueJusquAu: new Date(Date.now() - 404 * 3600000) }] } as unknown as Awaited<ReturnType<typeof lireJournee>>);
+    aTraiter: [{ ...jour.aTraiter[0], date: "2020-01-01", tenueJusquAu: new Date(Date.now() - 17 * 86400000) }] } as unknown as Awaited<ReturnType<typeof lireJournee>>);
   render(await Jour(props));
   expect(screen.getByText(/Prochaine visite.*Rey, 2 personnes/)).toBeVisible();
   expect(screen.getByText(/date passée.*en retard de 17 jours/)).toBeVisible();
-  expect(screen.getByText("Classer")).toBeVisible();
+  expect(screen.getByText(/date passée.*en retard/).closest("li")).toHaveTextContent("Ouvrir");
 });
 
-it("accorde les nombres de messages et explique le blocage", async () => {
+it("accorde les nombres de messages sans supposer la cause du blocage", async () => {
   const { default: Messages } = await import("./reglages/messages/page");
   render(await Messages(props));
-  expect(screen.getByText(/4 envoyés, 17 non envoyés.*les e-mails ne sont pas encore ouverts aux vrais visiteurs/)).toBeVisible();
+  expect(screen.getByText(/4 envoyés, 17 non envoyés/)).not.toHaveTextContent(/aux vrais visiteurs/);
 });
 
 it("propose le lien et le QR avant le code", async () => {
   const { default: Site } = await import("./reglages/site/page");
   const { container } = render(await Site(props));
+  expect(screen.getByText("Copier le code")).toBeVisible();
+  expect(screen.getByText("Copier l’adresse de la page")).toBeVisible();
+  expect(screen.getByText(/Enregistrer \(ou Mettre à jour\)/)).toBeVisible();
   expect(container.querySelector(".reglages-module h2")).toHaveTextContent("Le plus simple");
   expect(screen.getByLabelText("Comment montrer la réservation")).toHaveClass("choix-site");
 });
@@ -194,4 +197,33 @@ it("permet de classer depuis la liste et compte les jours après 48 h", async ()
   render(await Boite({ cave: cave as unknown as Parameters<typeof Boite>[0]["cave"], q: {} }));
   expect(screen.getByText(/date passée.*en retard de 17 jours/)).toBeVisible();
   expect(screen.getByRole("button", { name: "Classer" })).toBeVisible();
+});
+
+it("masque le nom de la prochaine visite à l’accueil", async () => {
+  const { lireJournee } = await import("@/db/jour");
+  const { caveOu404 } = await import("./donnees");
+  vi.mocked(caveOu404).mockResolvedValueOnce({ ...cave, acces: { role: "accueil" } } as never);
+  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites: [], prochaine: { date: "2099-01-09", heure: "10:00", nom: "Rey", personnes: 2 } } as never);
+  render(await Jour(props));
+  expect(screen.getByText(/Prochaine visite.*10:00.*2 personnes/)).not.toHaveTextContent("Rey");
+});
+
+it("permet de rouvrir une demande classée", async () => {
+  await ouvrir({ etat: "classee" });
+  expect(screen.getByText("Remettre dans les demandes à traiter")).toBeVisible();
+});
+
+it("compte les jours civils suisses même à l’heure d’hiver", async () => {
+  const { retardEnJours } = await import("@/domaine/jour/regles");
+  expect(retardEnJours(new Date("2026-10-24T09:00Z"), new Date("2026-10-25T10:00Z"))).toBe("en retard de 1 jour");
+  expect(retardEnJours(new Date("2026-12-20T23:01Z"), new Date("2026-12-21T22:30Z"))).toBe("en retard depuis aujourd’hui");
+});
+
+it.each([
+  ["whatsapp", "bloque", "WhatsApp n'est pas relié : copie la réponse dans WhatsApp.", "WhatsApp n'est pas relié"],
+  ["email", "a_envoyer", null, "Ta cave est en cours de vérification"],
+] as const)("explique le blocage %s", async (canal, envoi, erreurEnvoi, motif) => {
+  const { container } = await ouvrir({ etat: "repondue", canal, envoi, erreurEnvoi, reponduLe: new Date() });
+  expect(container.querySelector(".bubble--out")).toHaveTextContent(motif);
+  expect(container.querySelector(".bubble--out")).not.toHaveTextContent("aux vrais visiteurs");
 });

@@ -158,12 +158,12 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
             {r.date < jour ? "Visite du" : r.devis === "a_chiffrer" ? "Groupe à chiffrer pour" : r.devis === "envoye" ? "Prix envoyé, en attente du visiteur pour" : "À valider pour"}{" "}
             {libelleJourRelatif(r.date, jour).toLowerCase()}, {r.heure}
             {r.date < jour && " · date passée"}
-            {r.tenueJusquAu && r.tenueJusquAu < maintenant && ` · ${retardEnJours(+maintenant - +r.tenueJusquAu)}`}
+            {r.tenueJusquAu && r.tenueJusquAu < maintenant && ` · ${retardEnJours(r.tenueJusquAu, maintenant)}`}
           </span>
         </span>
         {r.date < jour || r.devis ? (
           <Lien className={r.date < jour ? "ec-btn" : "ec-btn ec-btn--sm"} href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>
-            {r.date < jour ? "Classer" : r.devis === "a_chiffrer" ? "Chiffrer" : "Voir"}
+            {r.date < jour ? "Ouvrir" : r.devis === "a_chiffrer" ? "Chiffrer" : "Voir"}
           </Lien>
         ) : (
           // Retour des testeurs (D-091) : une demande simple se confirme ou se refuse d'ici.
@@ -326,7 +326,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
           <h1 className="title-page">{libelleJour(jour)}</h1>
           {j.prochaine && (
             <p className="sum">
-              Prochaine visite : {libelleJour(j.prochaine.date, { debutDePhrase: false })}, {j.prochaine.heure}, {j.prochaine.nom}, {pluriel(j.prochaine.personnes, "personne", "personnes")}
+              Prochaine visite : {libelleJour(j.prochaine.date, { debutDePhrase: false })}, {j.prochaine.heure}, {gere && `${j.prochaine.nom}, `}{pluriel(j.prochaine.personnes, "personne", "personnes")}
             </p>
           )}
           <p className="sum jour-resume">

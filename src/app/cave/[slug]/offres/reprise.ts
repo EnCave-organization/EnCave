@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent as Clic, type RefObject } from "react";
+import { useEffectEvent, useEffect, useState, useRef, type MouseEvent as Clic, type RefObject } from "react";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import type { ModePrix, TypeOffre } from "@/domaine/offres/choix";
 import type { PhotoChoisie } from "./photo-creation";
@@ -13,6 +13,7 @@ export type Plages = {
 
 export type Reprise = {
   photo?: PhotoChoisie;
+  photoAttendue?: boolean;
   champs: [string, string][];
   etape: number;
   type: TypeOffre;
@@ -23,7 +24,16 @@ export type Reprise = {
   traductions: Record<string, string>;
 };
 
-const cle = (slug: string) => "encave:creation:v1:" + slug;
+const prefixe = "encave:creation:";
+const cle = (slug: string) => prefixe + "v1:" + slug;
+
+export function effacerCreations() {
+  try {
+    for (const nom of Object.keys(sessionStorage)) {
+      if (nom.startsWith(prefixe)) sessionStorage.removeItem(nom);
+    }
+  } catch { /* stockage désactivé */ }
+}
 
 export function lireReprise(slug: string): Reprise | null {
   try {
@@ -43,6 +53,8 @@ export function lireReprise(slug: string): Reprise | null {
 
 /** Le stockage peut être désactivé. On garde alors au moins l’avertissement de sortie. */
 export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement | null>, reprise: Reprise | null) {
+  const [photoPerdue, signalerPerte] = useState(!!reprise?.photoAttendue && !reprise.photo);
+  const photoAttendue = useRef(!!reprise?.photoAttendue);
   const modifie = useRef(!!reprise);
   function effacer() {
     modifie.current = false;
@@ -52,10 +64,36 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
     } catch { /* stockage désactivé */ }
   }
 
+  const enAttente = useRef(false);
+  function garder() {
+    if (enAttente.current) return;
+    enAttente.current = true;
+    if (!modifie.current) {
+      try { sessionStorage.removeItem(cle(slug) + ":photo"); } catch { /* stockage désactivé */ }
+    }
+    modifie.current = true;
+    queueMicrotask(() => {
+      enAttente.current = false;
+      const form = formulaire.current;
+      if (!form || !modifie.current) return;
+      const champs = [...new FormData(form)].filter((p): p is [string, string] => typeof p[1] === "string");
+      const plages = form.querySelector<HTMLElement>(".creneaux-saisie")?.dataset.plages;
+      if (!plages) return;
+      const saisie = { ...JSON.parse(form.dataset.choix!), plages: JSON.parse(plages), champs, photoAttendue: photoAttendue.current };
+      try { sessionStorage.setItem(cle(slug), JSON.stringify(saisie)); } catch { /* stockage désactivé */ }
+    });
+  }
+  const garderAvantHydratation = useEffectEvent(garder);
+
   useEffect(() => {
     const form = formulaire.current;
     if (!form) return;
+    // Une frappe avant hydratation n’a pas déclenché notre gestionnaire React.
+    if (!reprise && [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[name=titre], textarea")].some(champ =>
+      champ.value !== champ.defaultValue
+    )) garderAvantHydratation();
     const chemin = location.pathname;
+    let retourRefuse = false;
     function avertir(e: BeforeUnloadEvent) {
       if (!modifie.current) return;
       e.preventDefault();
@@ -70,9 +108,15 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
       }
     }
     function retour(e: PopStateEvent) {
+      if (retourRefuse && location.pathname === chemin) {
+        retourRefuse = false;
+        e.stopImmediatePropagation();
+        return;
+      }
       if (!modifie.current || location.pathname === chemin) return;
       if (!confirm("Quitter cette offre non enregistrée ?")) {
         e.stopImmediatePropagation();
+        retourRefuse = true;
         history.forward();
       }
     }
@@ -84,24 +128,7 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
       window.removeEventListener("popstate", retour, true);
       document.removeEventListener("click", quitter, true);
     };
-  }, [slug, formulaire]);
-
-  const enAttente = useRef(false);
-  function garder() {
-    if (enAttente.current) return;
-    enAttente.current = true;
-    modifie.current = true;
-    queueMicrotask(() => {
-      enAttente.current = false;
-      const form = formulaire.current;
-      if (!form || !modifie.current) return;
-      const champs = [...new FormData(form)].filter((p): p is [string, string] => typeof p[1] === "string");
-      const plages = form.querySelector<HTMLElement>(".creneaux-saisie")?.dataset.plages;
-      if (!plages) return;
-      const saisie = { ...JSON.parse(form.dataset.choix!), plages: JSON.parse(plages), champs };
-      try { sessionStorage.setItem(cle(slug), JSON.stringify(saisie)); } catch { /* stockage désactivé */ }
-    });
-  }
+  }, [formulaire, reprise]);
 
   function abandonner(e: Clic) {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -111,13 +138,15 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
 
   // La photo réduite est écrite une seule fois, séparément des champs.
   function garderPhoto(url?: string) {
+    photoAttendue.current = !!url;
     garder();
     try {
       const nom = cle(slug) + ":photo";
+      sessionStorage.removeItem(nom);
       if (url) sessionStorage.setItem(nom, url);
-      else sessionStorage.removeItem(nom);
-    } catch { /* quota de stockage atteint */ }
+      signalerPerte(false);
+    } catch { signalerPerte(!!url); }
   }
 
-  return { garder, garderPhoto, abandonner, effacer };
+  return { garder, garderPhoto, abandonner, effacer, photoPerdue };
 }

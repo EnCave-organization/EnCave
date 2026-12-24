@@ -217,7 +217,7 @@ describe("Campagne 3 du 3.12.2026 — l'état d'un message tout juste préparé"
     expect(libelleEnvoi(pret, configEnvoi({}), "katrin@example.ch", h)).toBe("Mode essai : rien n'est parti");
   });
   it("sans e-mail, la fiche le dit tout de suite", () => {
-    expect(libelleEnvoi(pret, configEnvoi({}), null, h)).toBe("Pas d'adresse e-mail.");
+    expect(libelleEnvoi(pret, configEnvoi({}), null, h)).toBe("Pas d’adresse e-mail pour ce visiteur");
   });
   it("en mode réel, le message est prêt à partir ; envoyé, l'heure", () => {
     const reel = configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "a@b.ch" });
@@ -355,4 +355,15 @@ it("distingue la date de visite et donne une marche à suivre en cas d'échec", 
 it("aperçu sur une visite passée : aucune consigne d'annulation", () => {
   const m = rendreMessageVisiteur({ ...base, langue: "fr", type: "rappel", etat: "passee" });
   expect(m.texte).not.toMatch(/délai|annuler/);
+});
+
+it("distingue les motifs de non-envoi", () => {
+  const reel = configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "a@b.ch" });
+  const etat = (erreur: string | null, config = reel) => libelleEnvoi({ etat: "bloque", erreur, envoyeLe: null }, config, "a@b.ch", () => "");
+  expect(etat(null)).toBe("Non envoyé");
+  expect(etat("Non envoyé : visite passée avant la validation de ta cave.")).toContain("Visite déjà passée");
+  expect(etat("Pas d'adresse e-mail.")).toContain("pour ce visiteur");
+  expect(etat("Envoi retenu.", configEnvoi({}))).toContain("aux vrais visiteurs");
+  expect(etat("Envoi retenu.", { ...reel, mode: "test" })).toContain("aux vrais visiteurs");
+  expect(etat("Envoi retenu.")).not.toContain("aux vrais visiteurs");
 });

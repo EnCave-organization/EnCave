@@ -78,6 +78,11 @@ export function libelleEnvoi(
   formaterHeure: (d: Date) => string,
 ): string {
   if (m.envoyeLe) return `Envoyé le ${formaterHeure(m.envoyeLe)}`;
+  if (m.etat === "bloque" && m.erreur?.includes("visite passée")) return "Visite déjà passée avant la validation de ta cave";
+  if (m.erreur === ERREUR_DE.sans_adresse || (!destinataire && ["bloque", "a_envoyer"].includes(m.etat))) return "Pas d’adresse e-mail pour ce visiteur";
+  if (m.etat === "bloque" && m.erreur === ERREUR_DE.bloquer) {
+    return c.mode === "reel" ? "Non envoyé" : "Non envoyé : les e-mails ne sont pas encore ouverts aux vrais visiteurs";
+  }
   if (m.erreur) return m.erreur;
   if (m.etat === "a_envoyer") {
     const d = decisionEnvoi(c, destinataire);

@@ -412,10 +412,31 @@ export function classerDemande(caveId: string, id: string, b?: Base): Promise<vo
       const d = await demandeDeLaCave(tx, id);
       if (!["brouillon", "a_la_main", "a_chiffrer", "envoyee"].includes(d.etat)) throw new DemandeRefusee("Cette demande est déjà traitée.");
       await tx.update(demandes).set({ etat: "classee", modifieeLe: new Date() }).where(eq(demandes.id, id));
-      await noterDemande(tx, caveId, id, "classee");
+      await noterDemande(tx, caveId, id, "classee", { avant: d.etat });
     },
     b,
   );
+}
+
+/** Annuler le classement sans renvoyer de message ni réactiver une proposition périmée. */
+export function rouvrirDemande(caveId: string, id: string, b?: Base) {
+  return avecCave(caveId, async tx => {
+    const d = await demandeDeLaCave(tx, id);
+    if (d.etat !== "classee") throw new DemandeRefusee("Cette demande est déjà ouverte.");
+    const [trace] = await tx.select({ details: journal.details }).from(journal)
+      .where(and(eq(journal.objet, "demande"), eq(journal.objetId, id), eq(journal.action, "classee")))
+      .orderBy(desc(journal.le)).limit(1);
+    const avant = (trace?.details as { avant?: EtatDemande } | undefined)?.avant;
+    // Une réponse retirée de la file pendant le classement a perdu sa date de validation.
+    let etat: EtatDemande = "a_la_main";
+    if (avant && ETATS_OUVERTS.includes(avant)) {
+      if (avant !== "envoyee" || d.reponduLe) etat = avant;
+    } else if (d.reponduLe) etat = "envoyee";
+    else if (d.categorie === "groupe") etat = "a_chiffrer";
+    else if (d.reponse && !d.raison) etat = "brouillon";
+    await tx.update(demandes).set({ etat, modifieeLe: new Date() }).where(eq(demandes.id, id));
+    await noterDemande(tx, caveId, id, "rouverte", { etat });
+  }, b);
 }
 
 /**
@@ -538,9 +559,12 @@ export async function expedierReponses(
   for (const d of aEnvoyer) {
     if (contexte && indisponibles(d, contexte.decision)) {
       await avecCave(caveId, async tx => {
-        await tx.update(demandes).set({ ...aRevoir, modifieeLe: maintenant })
-          .where(and(eq(demandes.id, d.id), eq(demandes.etat, "envoyee"), eq(demandes.envoi, "en_cours")));
-        await noterDemande(tx, caveId, d.id, "creneaux_remplis");
+        const [retiree] = await tx.update(demandes).set({
+          ...aRevoir,
+          etat: sql`case when ${demandes.etat} = 'classee' then ${demandes.etat} else 'a_la_main' end`,
+          modifieeLe: maintenant,
+        }).where(and(eq(demandes.id, d.id), eq(demandes.envoi, "en_cours"))).returning({ id: demandes.id });
+        if (retiree) await noterDemande(tx, caveId, d.id, "creneaux_remplis");
       }, b);
       continue;
     }

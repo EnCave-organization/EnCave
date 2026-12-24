@@ -2,6 +2,7 @@
  * E7 — Jour J et suivi : la liste du jour, l'arrivée, la note après la visite, le merci du lendemain
  * et l'invitation à laisser un avis Google (référence, E7). Maquette : `docs/maquettes/app/e-jour.js`.
  */
+import { dateLocale } from "@/domaine/calendrier/heure";
 import type { StatutReservation } from "@/domaine/reservations/choix";
 import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 
@@ -69,8 +70,9 @@ export function messageRefusJour(cle: string | undefined): string | null {
   return Object.hasOwn(REFUS_JOUR, cle) ? REFUS_JOUR[cle] : "Ce geste n'a pas pu être enregistré. Recharge la page et réessaie.";
 }
 
-/** Chaque journée de retard commencée compte, même la première. */
-export function retardEnJours(ms: number) {
-  const jours = Math.ceil(ms / 86_400_000);
-  return jours > 0 ? `en retard de ${jours} jour${jours > 1 ? "s" : ""}` : "";
+/** Les deux dates civiles suisses sont comparées indépendamment du changement d’heure. */
+export function retardEnJours(echeance: Date, maintenant: Date) {
+  if (maintenant <= echeance) return "";
+  const jours = (Date.parse(dateLocale(maintenant)) - Date.parse(dateLocale(echeance))) / 86_400_000;
+  return jours ? `en retard de ${jours} jour${jours > 1 ? "s" : ""}` : "en retard depuis aujourd’hui";
 }

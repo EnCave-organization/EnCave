@@ -2,7 +2,7 @@ import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Toast } from "@/composants/toast";
 import { sessionCourante } from "@/app/acces";
 import { LIBELLES_ROLE, DESCRIPTIONS_ROLE, pageDeDepart } from "@/domaine/connexion/regles";
-import { seDeconnecter } from "@/app/connexion/actions";
+import { Deconnexion } from "./deconnexion";
 import { caveOu404 } from "../donnees";
 import { remettreDemoAction } from "./actions";
 
@@ -73,11 +73,7 @@ export default async function PageCompte({ params, searchParams }: PageProps<"/c
               </details>
             </section>
           )}
-          <form action={seDeconnecter}>
-            <button type="submit" className="ec-btn ec-btn--block">
-              Se déconnecter
-            </button>
-          </form>
+          <Deconnexion />
         </section>
       </div>
       {q.fait === "demo" && <Toast texte="La démo est remise à zéro." />}

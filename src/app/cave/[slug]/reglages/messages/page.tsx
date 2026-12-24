@@ -31,7 +31,7 @@ function bilan(etat: EtatEnvoi, n: number) {
   const s = n > 1 ? "s" : "";
   const texte = {
     a_envoyer: `prêt${s} à partir`, en_cours: "en cours d’envoi", envoye: `envoyé${s}`,
-    simule: "en mode essai, sans envoi", bloque: `non envoyé${s} : les e-mails ne sont pas encore ouverts aux vrais visiteurs`,
+    simule: "en mode essai, sans envoi", bloque: `non envoyé${s}`,
     echec: "en échec",
   };
   return `${n} ${texte[etat]}`;
