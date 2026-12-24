@@ -179,6 +179,7 @@ export async function recevoirDemande(
           langue: langueVisiteur,
           nom: nom || null,
           offre: { ...versDemande(o), titre: titreEn(o, langueVisiteur) },
+          modePaiement: o.modePaiement,
           dateVoulue: analyse!.date!,
           personnes: d.personnes,
           creneaux: d.creneaux,

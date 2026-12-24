@@ -2,7 +2,7 @@
  * Les règles pures des notifications (E4) : quand un message part, ce qu'il dit, à qui il peut partir.
  * Aucune n'envoie rien : l'envoi passe par `src/db/notifications.ts` et le connecteur Brevo.
  */
-import type { MoyenPaiement } from "@/domaine/paiement/choix";
+import type { EtatPaiement, MoyenPaiement } from "@/domaine/paiement/choix";
 import { instantDepuis } from "@/domaine/calendrier/heure";
 import { LIBELLES_LANGUE, type Langue, type ModePrix, type TypeOffre } from "@/domaine/offres/choix";
 import { formaterChf } from "@/domaine/offres/format";
@@ -113,6 +113,8 @@ export function etatLien(
 /* ---------- Ce que dit un message au visiteur ---------- */
 
 export type DonneesMessage = {
+  etat?: EtatLien;
+  remboursement?: EtatPaiement;
   type: TypeMessage;
   langue: Langue;
   cave: { nom: string; telephone: string | null; signature: string };
@@ -168,6 +170,20 @@ function motifPour(motif: unknown, langue: Langue): string | null {
   return langue === "fr" ? motif.trim() : null;
 }
 
+/** Les anciens messages ne contiennent parfois que les deux dates. */
+function changements(details: Record<string, unknown>, langue: Langue): string[] {
+  const { de, vers, heureAvant, heure, personnesAvant, personnes } = details;
+  const L = LIBELLES[langue];
+  const lignes: string[] = [];
+  if (typeof de === "string" && typeof vers === "string" && de !== vers)
+    lignes.push(`${jourEnLangue(de, langue)} → ${jourEnLangue(vers, langue)}`);
+  if (typeof heureAvant === "string" && typeof heure === "string" && heureAvant !== heure)
+    lignes.push(`${L.heure(heureAvant)} → ${L.heure(heure)}`);
+  if (typeof personnesAvant === "number" && typeof personnes === "number" && personnesAvant !== personnes)
+    lignes.push(`${L.personnes(personnesAvant)} → ${L.personnes(personnes)}`);
+  return lignes;
+}
+
 /** E4.1 — Le message au visiteur, en texte et en HTML, entièrement dans sa langue. */
 export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const L = LIBELLES[d.langue];
@@ -176,7 +192,14 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const jour = jourEnLangue(d.date, d.langue);
   const modele = d.modele ?? MODELES_DEPART[d.type][d.langue];
   const v = { offre, date: jour, cave: d.cave.nom };
-  const sujet = remplir(modele.sujet, v).trim();
+  const etat = d.remboursement === "reussi" && d.details.remboursementDiffere ? "en_attente" : d.remboursement;
+  const remboursement = etat === "reussi" ? L.rembourse
+    : etat === "en_attente" ? L.lance
+    : etat ? L.echec : L.inconnu;
+  const defaut = MODELES_DEPART[d.type][d.langue];
+  const titre = d.type === "remboursement" && d.remboursement && modele.sujet === defaut.sujet
+    ? remboursement : remplir(modele.sujet, v).trim();
+  const sujet = modele.sujet === defaut.sujet ? `${titre} · ${jour}, ${L.heure(d.heure)}` : titre;
   const paragraphe = remplir(modele.texte, v).trim();
 
   const merci = d.type === "remerciement";
@@ -194,7 +217,7 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     if (prix > 0 && total > 0) lignes.push([L.montant, L.prixPropose(formaterChf(prix), formaterChf(total))]);
   } else if (d.type === "remboursement") {
     const c = Number(d.details.montantCentimes);
-    if (c > 0) lignes.push([L.rembourse, formaterChf(c)]);
+    if (c > 0) lignes.push([remboursement, formaterChf(c)]);
   } else if (d.type !== "annulation") {
     const paye = d.paye && d.paye.centimes > 0 ? d.paye : null;
     if (paye) {
@@ -205,13 +228,15 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   }
   if (!merci) lignes.push([L.numero, String(d.numero)]);
 
-  const extra: string[] = [];
+  const extra = d.type === "modification" ? changements(d.details, d.langue) : [];
+  const ferme = d.type === "rappel" && d.etat !== "modifiable";
+  if (d.type === "rappel") extra.push(ferme || !d.lien ? L.contact : L.ouvert);
   if (d.type === "annulation") {
     const motif = motifPour(d.details.motif, d.langue);
     if (motif) lignes.push([L.motif, motif]);
     // E8.3 — Le remboursement parti avec l'annulation.
     const rembourse = Number(d.details.rembourseCentimes);
-    if (rembourse > 0) lignes.push([L.rembourse, formaterChf(rembourse)]);
+    if (rembourse > 0) lignes.push([remboursement, formaterChf(rembourse)]);
     // Le mot de la cave est écrit en français : il n'est repris que pour un visiteur francophone.
     if (d.langue === "fr" && typeof d.details.mot === "string" && d.details.mot.trim()) extra.push(d.details.mot.trim());
   }
@@ -220,13 +245,18 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   if (merci) {
     if (typeof d.details.avis === "string" && /^https:\/\//.test(d.details.avis)) boutons.push([L.avis, d.details.avis]);
   } else if (d.lien && d.type === "devis") boutons.push([L.accepter, d.lien]);
-  else if (d.lien && d.type !== "annulation" && d.type !== "remboursement") boutons.push([L.gerer, d.lien], [L.agenda, `${d.lien}/agenda.ics`]);
+  else if (d.lien && d.type === "demande_recue") boutons.push([L.demande, d.lien]);
+  else if (d.lien && d.type !== "annulation" && d.type !== "remboursement") {
+    if (!ferme) boutons.push([L.gerer, d.lien]);
+    boutons.push([L.agenda, `${d.lien}/agenda.ics`]);
+  }
 
   const salut = d.nom.trim() ? `${L.bonjour} ${d.nom.trim()},` : `${L.bonjour},`;
   // Le nom de la cave une seule fois dans la signature (campagne métier du 3.12.2026 : il apparaissait deux fois).
   const qui = d.cave.signature.trim();
   const tel = d.cave.telephone?.trim();
-  const signature = [L.aBientot, qui || (tel ? `${d.cave.nom} · ${tel}` : d.cave.nom), ...(qui ? [tel ? `${d.cave.nom} · ${tel}` : d.cave.nom] : [])];
+  const fin = ["confirmation", "modification", "rappel"].includes(d.type) ? L.aBientot : L.salutations;
+  const signature = [fin, qui || (tel ? `${d.cave.nom} · ${tel}` : d.cave.nom), ...(qui ? [tel ? `${d.cave.nom} · ${tel}` : d.cave.nom] : [])];
 
   const texte = [
     salut,
@@ -284,6 +314,7 @@ export type DonneesAlerte = {
   lien: string;
   /** E5 — Une demande arrivée en ligne (à valider ou à chiffrer), pas une réservation confirmée. */
   demande?: boolean;
+  details?: Record<string, unknown>;
 };
 
 const SUJETS_ALERTE: Record<Exclude<TypeAlerte, "resume">, string> = {
@@ -297,16 +328,17 @@ const SUJETS_ALERTE: Record<Exclude<TypeAlerte, "resume">, string> = {
 export function rendreAlerte(a: DonneesAlerte): MessageRendu {
   const jour = jourEnLangue(a.date, "fr", { annee: false });
   const titre = a.type === "nouvelle" && a.demande ? "Nouvelle demande en ligne, à traiter" : SUJETS_ALERTE[a.type];
-  const sujet = `${titre} : ${a.nom}, ${jour}`;
+  const sujet = `${titre} · ${jour}, ${a.heure} · ${a.personnes} pers.`;
   const lignes = [
     `${a.titreOffre}`,
     `${majuscule(jour)}, ${a.heure} · ${a.personnes} pers. · ${LIBELLES_LANGUE[a.langue].toLowerCase()}`,
     a.nom,
+    ...(a.type === "modification" ? changements(a.details ?? {}, "fr") : []),
     "",
     `Ouvrir dans EnCave : ${a.lien}`,
   ];
   const texte = lignes.join("\n");
-  return { sujet, texte, html: htmlCave(a.caveNom, titre, lignes.slice(0, 3), a.lien) };
+  return { sujet, texte, html: htmlCave(a.caveNom, titre, lignes.slice(0, -2), a.lien) };
 }
 
 export type LigneResume = { heure: string; titreOffre: string; nom: string; personnes: number; langue: Langue; statut: StatutReservation };
@@ -314,14 +346,15 @@ export type LigneResume = { heure: string; titreOffre: string; nom: string; pers
 /** E4.5 — Le résumé du soir : qui vient demain. */
 export function rendreResume(r: { caveNom: string; date: string; lignes: LigneResume[]; lien: string }): MessageRendu {
   const jour = jourEnLangue(r.date, "fr", { annee: false });
-  const total = r.lignes.reduce((s, l) => s + l.personnes, 0);
-  const demandes = r.lignes.filter((l) => l.statut === "demandee").length;
-  const sujet = `Demain, ${jour} : ${total === 0 ? "personne" : `${total} ${total > 1 ? "personnes" : "personne"}`}`;
-  const lignes = [...r.lignes]
-    .sort((a, b) => a.heure.localeCompare(b.heure))
-    .map((l) => `${l.heure} ${l.titreOffre} : ${l.nom}, ${l.personnes} pers., ${LIBELLES_LANGUE[l.langue].toLowerCase()}${l.statut === "demandee" ? " (demande à valider)" : ""}`);
-  const fin = demandes ? `${demandes} ${demandes > 1 ? "demandes" : "demande"} à valider.` : "Rien à valider.";
-  const corps = lignes.length ? [...lignes, "", fin] : ["Aucune réservation demain."];
+  const triees = [...r.lignes].sort((a, b) => a.heure.localeCompare(b.heure));
+  const confirmees = triees.filter((l) => l.statut === "confirmee");
+  const demandes = triees.filter((l) => l.statut === "demandee");
+  const total = confirmees.reduce((s, l) => s + l.personnes, 0);
+  const bilan = total === 0 ? "aucune réservation confirmée" : total === 1 ? "1 personne confirmée" : `${total} personnes confirmées`;
+  const sujet = `Demain, ${jour} : ${bilan}`;
+  const ligne = (l: LigneResume) => `${l.heure} ${l.titreOffre} : ${l.nom}, ${l.personnes} pers., ${LIBELLES_LANGUE[l.langue].toLowerCase()}`;
+  const corps = [majuscule(bilan), ...confirmees.map(ligne)];
+  if (demandes.length) corps.push("", `${demandes.length} ${demandes.length > 1 ? "demandes" : "demande"} à valider`, ...demandes.map(ligne));
   const texte = [...corps, "", `Ouvrir l'agenda : ${r.lien}`].join("\n");
   return { sujet, texte, html: htmlCave(r.caveNom, majuscule(`demain, ${jour}`), corps, r.lien) };
 }

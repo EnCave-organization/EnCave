@@ -9,6 +9,7 @@ import { formaterChf } from "@/domaine/offres/format";
 import type { Langue, ModePrix } from "@/domaine/offres/choix";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { montantReservation } from "@/domaine/reservations/regles";
+import type { ModePaiement } from "@/domaine/paiement/choix";
 import type { Analyse } from "./analyse";
 import { LIBELLES_CATEGORIE, REGLAGES_ASSISTANT, TOUJOURS_DEMANDER, type EtatDemande } from "./choix";
 
@@ -128,7 +129,7 @@ type Mots = {
   libres: (n: number) => string;
   ligne: (jour: string, heure: string, restantes: number) => string;
   prix: { par_personne: (unitaire: string, total: string, n: number) => string; forfait_groupe: (total: string) => string; gratuit: string; sur_devis: string };
-  surPlace: string;
+  paiement: Record<ModePaiement, string>;
   reserver: string;
   ouRepondre: string;
   salut: string;
@@ -140,16 +141,20 @@ export const MOTS_REPONSE: Record<Langue, Mots> = {
   fr: {
     bonjour: (nom) => (nom ? `Bonjour ${nom},` : "Bonjour,"),
     merci: (offre, jour) => `Merci pour votre message. Pour « ${offre} » le ${jour}, nous pouvons vous accueillir :`,
-    complet: (offre, jour) => `Merci pour votre message. « ${offre} » est complet le ${jour}. Nous pouvons vous proposer :`,
+    complet: (offre, jour) => `Merci pour votre message. Nous sommes complets le ${jour} pour « ${offre} ». Voici les autres dates possibles :`,
     libres: (n) => `${n} ${n > 1 ? "places libres" : "place libre"}`,
     ligne: (jour, heure, r) => `- ${jour} à ${heure} (${MOTS_REPONSE.fr.libres(r)})`,
     prix: {
-      par_personne: (u, t, n) => `Prix : ${u} par personne, soit ${t} pour ${n} personnes.`,
+      par_personne: (u, t, n) => `Prix : ${u} par personne, soit ${t} pour ${n} ${n === 1 ? "personne" : "personnes"}.`,
       forfait_groupe: (t) => `Prix : ${t} pour le groupe.`,
       gratuit: "La visite est gratuite.",
       sur_devis: "",
     },
-    surPlace: "Le paiement se fait sur place.",
+    paiement: {
+      aucun: "", sur_place: "Vous pourrez régler sur place.",
+      acompte: "Vous versez un acompte en ligne à la réservation et le solde sur place.",
+      complet: "Vous réglez en totalité en ligne à la réservation.",
+    },
     reserver: "Pour réserver, choisissez votre heure ici :",
     ouRepondre: "Vous pouvez aussi simplement répondre à ce message.",
     salut: "Avec nos meilleures salutations,",
@@ -157,17 +162,21 @@ export const MOTS_REPONSE: Record<Langue, Mots> = {
   },
   de: {
     bonjour: (nom) => (nom ? `Guten Tag ${nom},` : "Guten Tag,"),
-    merci: (offre, jour) => `Vielen Dank für Ihre Nachricht. Für «${offre}» am ${jour} können wir Sie gerne empfangen:`,
+    merci: (offre, jour) => `Vielen Dank für Ihre Nachricht. Für «${offre}» haben wir am ${jour} noch folgende Termine frei:`,
     complet: (offre, jour) => `Vielen Dank für Ihre Nachricht. «${offre}» ist am ${jour} ausgebucht. Wir können Ihnen anbieten:`,
     libres: (n) => `${n} ${n > 1 ? "freie Plätze" : "freier Platz"}`,
     ligne: (jour, heure, r) => `- ${jour} um ${heure} Uhr (${MOTS_REPONSE.de.libres(r)})`,
     prix: {
-      par_personne: (u, t, n) => `Preis: ${u} pro Person, also ${t} für ${n} Personen.`,
+      par_personne: (u, t, n) => `Preis: ${u} pro Person, also ${t} für ${n} ${n === 1 ? "Person" : "Personen"}.`,
       forfait_groupe: (t) => `Preis: ${t} für die Gruppe.`,
       gratuit: "Der Besuch ist kostenlos.",
       sur_devis: "",
     },
-    surPlace: "Bezahlt wird vor Ort.",
+    paiement: {
+      aucun: "", sur_place: "Sie können vor Ort bezahlen.",
+      acompte: "Bei der Buchung leisten Sie online eine Anzahlung. Den Rest bezahlen Sie vor Ort.",
+      complet: "Sie bezahlen den gesamten Betrag online bei der Buchung.",
+    },
     reserver: "Zum Buchen wählen Sie Ihre Uhrzeit hier:",
     ouRepondre: "Sie können auch einfach auf diese Nachricht antworten.",
     salut: "Freundliche Grüsse",
@@ -175,17 +184,21 @@ export const MOTS_REPONSE: Record<Langue, Mots> = {
   },
   en: {
     bonjour: (nom) => (nom ? `Dear ${nom},` : "Hello,"),
-    merci: (offre, jour) => `Thank you for your message. For "${offre}" on ${jour}, we can welcome you:`,
+    merci: (offre, jour) => `Thank you for your message. We have space for "${offre}" on ${jour} at the following times:`,
     complet: (offre, jour) => `Thank you for your message. "${offre}" is fully booked on ${jour}. We can offer you:`,
     libres: (n) => `${n} ${n > 1 ? "places left" : "place left"}`,
     ligne: (jour, heure, r) => `- ${jour} at ${heure} (${MOTS_REPONSE.en.libres(r)})`,
     prix: {
-      par_personne: (u, t, n) => `Price: ${u} per person, ${t} for ${n} people.`,
+      par_personne: (u, t, n) => `Price: ${u} per person, ${t} for ${n} ${n === 1 ? "person" : "people"}.`,
       forfait_groupe: (t) => `Price: ${t} for the group.`,
       gratuit: "The visit is free of charge.",
       sur_devis: "",
     },
-    surPlace: "Payment is made on site.",
+    paiement: {
+      aucun: "", sur_place: "You can pay when you arrive.",
+      acompte: "You pay a deposit online when you book and the balance on arrival.",
+      complet: "You pay in full online when you book.",
+    },
     reserver: "To book, choose your time here:",
     ouRepondre: "You can also simply reply to this message.",
     salut: "Kind regards,",
@@ -206,8 +219,7 @@ export function composerReponse(p: {
   alternatives: boolean;
   lien: string;
   signature: string;
-  /** La phrase de paiement de l'offre (E8) ; vide : « sur place ». */
-  paiement?: string;
+  modePaiement: ModePaiement;
 }): ReponseComposee {
   const M = MOTS_REPONSE[p.langue];
   const jour = (d: DateLocale) => jourEnLangue(d, p.langue, { annee: false });
@@ -225,7 +237,7 @@ export function composerReponse(p: {
     (p.alternatives ? M.complet : M.merci)(p.offre.titre, jour(p.dateVoulue)),
     ...p.creneaux.map((c) => M.ligne(jour(c.date), c.heure, c.restantes)),
     "",
-    [prix, p.offre.modePrix === "gratuit" ? "" : p.paiement || M.surPlace].filter(Boolean).join(" "),
+    [prix, p.offre.modePrix === "gratuit" ? "" : M.paiement[p.modePaiement]].filter(Boolean).join(" "),
     "",
     `${M.reserver} ${p.lien}`,
     M.ouRepondre,
@@ -233,5 +245,8 @@ export function composerReponse(p: {
     M.salut,
     p.signature,
   ];
-  return { sujet: M.sujet(p.offre.titre), texte: lignes.join("\n").replace(/\n{3,}/g, "\n\n").trim() };
+  const dates = [...new Set(p.creneaux.map((c) => c.date))];
+  const horaire = dates.length === 1 ? `, ${p.creneaux.map((c) => c.heure).join(" / ")}${p.langue === "de" ? " Uhr" : ""}` : "";
+  const sujet = `${M.sujet(p.offre.titre)} · ${jour(dates.length === 1 ? dates[0] : p.dateVoulue)}${horaire}`;
+  return { sujet, texte: lignes.join("\n").replace(/\n{3,}/g, "\n\n").trim() };
 }

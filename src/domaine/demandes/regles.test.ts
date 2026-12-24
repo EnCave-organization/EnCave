@@ -91,6 +91,7 @@ describe("E6.4 — la réponse au visiteur", () => {
     alternatives: false,
     lien: "https://encave.test/r/x?offre=deg",
     signature: "Pierre & Claire",
+    modePaiement: "sur_place" as const,
   };
 
   it("en allemand, avec le créneau, le prix d'EnCave et le lien, sans un mot de français", () => {
@@ -100,12 +101,30 @@ describe("E6.4 — la réponse au visiteur", () => {
     expect(r.texte).toMatch(/Preis: 25 CHF pro Person, also 150 CHF für 6 Personen\./);
     expect(r.texte).toContain("https://encave.test/r/x?offre=deg");
     expect(r.texte).not.toMatch(/Bonjour|places|personne\b/);
-    expect(r.sujet).toBe("Ihre Anfrage: Degustation");
+    expect(r.sujet).toBe("Ihre Anfrage: Degustation · Samstag, 12. Dezember, 15:00 Uhr");
+  });
+
+  it.each([
+    ["fr", "acompte", "en totalité", "1 personne."],
+    ["de", "Anzahlung", "gesamten Betrag", "1 Person."],
+    ["en", "deposit", "in full", "1 person."],
+  ] as const)("paiement et singulier en %s", (langue, acompte, complet, personne) => {
+    const p = { ...base, langue, personnes: { adultes: 1, enfants: 0 } };
+    expect(composerReponse({ ...p, modePaiement: "acompte" }).texte).toContain(acompte);
+    expect(composerReponse({ ...p, modePaiement: "complet" }).texte).toContain(complet);
+    const sans = composerReponse({ ...p, modePaiement: "aucun" }).texte;
+    expect(sans).toContain(personne);
+    expect(sans).not.toMatch(/sur place|vor Ort|on site|we can welcome you/);
+  });
+
+  it("plusieurs heures possibles le même jour figurent dans l'objet", () => {
+    const r = composerReponse({ ...base, langue: "fr", creneaux: [...base.creneaux, { ...base.creneaux[0], heure: "17:00" }] });
+    expect(r.sujet).toContain("samedi 12 décembre, 15:00 / 17:00");
   });
 
   it("jour complet : le dit et propose les autres jours", () => {
     const r = composerReponse({ ...base, langue: "fr", alternatives: true, creneaux: [{ date: "2026-12-14", heure: "15:00", restantes: 12 }] });
-    expect(r.texte).toContain("est complet le samedi 12 décembre");
+    expect(r.texte).toContain("sommes complets le samedi 12 décembre");
     expect(r.texte).toContain("- lundi 14 décembre à 15:00 (12 places libres)");
   });
 });

@@ -109,7 +109,7 @@ describe("E4.3 — lien personnel", () => {
 describe("E4.1 — message au visiteur", () => {
   it("en allemand : sujet, offre, date, heure, lieu, montant et lien, sans un mot de français", () => {
     const m = rendreMessageVisiteur(base);
-    expect(m.sujet).toBe("Ihre Buchung ist bestätigt");
+    expect(m.sujet).toBe("Ihre Buchung ist bestätigt · Samstag, 19. Dezember 2026, 15:00 Uhr");
     expect(m.texte).toContain("Guten Tag Katrin Weber");
     expect(m.texte).toContain("Samstag, 19. Dezember 2026, 15:00 Uhr");
     expect(m.texte).toContain("4 Personen");
@@ -144,7 +144,7 @@ describe("E4.1 — message au visiteur", () => {
   it("prix proposé (devis) : prix par personne, total et bouton pour accepter", () => {
     const m = rendreMessageVisiteur({ ...base, langue: "en", type: "devis", modePrix: "sur_devis", montantCentimes: null, details: { prixCentimes: 5800, montantCentimes: 81200 } });
     expect(m.texte).toContain("58 CHF per person, 812 CHF in total");
-    expect(m.texte).toContain("Accept the price");
+    expect(m.texte).toContain("Accept quote and book");
   });
   it("modèle de la cave : son sujet et son texte, avec {offre} et {date}", () => {
     const m = rendreMessageVisiteur({ ...base, modele: { sujet: "Bis bald: {offre}", texte: "Wir sehen uns am {date}." } });
@@ -163,7 +163,7 @@ describe("E4.1 — message au visiteur", () => {
 describe("E4.4 et E4.5 — ce que reçoit la cave", () => {
   it("alerte : nouvelle réservation du visiteur, en français", () => {
     const a = rendreAlerte({ type: "annulation", caveNom: "Cave des Trois Murets", titreOffre: "Dégustation", date: "2026-12-19", heure: "15:00", personnes: 2, nom: "Katrin Weber", langue: "de", lien: "https://encave.example/cave/trois-murets/reservations/1" });
-    expect(a.sujet).toBe("Annulation : Katrin Weber, samedi 19 décembre");
+    expect(a.sujet).toBe("Annulation · samedi 19 décembre, 15:00 · 2 pers.");
     expect(a.texte).toContain("15:00");
     expect(a.texte).toContain("allemand");
   });
@@ -177,10 +177,10 @@ describe("E4.4 et E4.5 — ce que reçoit la cave", () => {
       ],
       lien: "https://encave.example/cave/trois-murets/agenda",
     });
-    expect(r.sujet).toBe("Demain, samedi 19 décembre : 8 personnes");
+    expect(r.sujet).toBe("Demain, samedi 19 décembre : 2 personnes confirmées");
     expect(r.texte).toContain("10:00 Dégustation : Laura Bianchi, 2 pers., anglais");
     expect(r.texte).toContain("1 demande à valider");
-    expect(rendreResume({ caveNom: "X", date: "2026-12-19", lignes: [], lien: "" }).sujet).toBe("Demain, samedi 19 décembre : personne");
+    expect(rendreResume({ caveNom: "X", date: "2026-12-19", lignes: [], lien: "" }).sujet).toBe("Demain, samedi 19 décembre : aucune réservation confirmée");
   });
 });
 
@@ -224,4 +224,93 @@ describe("Campagne 3 du 3.12.2026 — l'état d'un message tout juste préparé"
     expect(libelleEnvoi(pret, reel, "katrin@example.ch", h)).toBe("Prêt à partir");
     expect(libelleEnvoi({ ...pret, etat: "envoye", envoyeLe: new Date() }, reel, "katrin@example.ch", h)).toBe("Envoyé le 10:00");
   });
+});
+
+describe("Messages du pilote", () => {
+  const langues = [
+    ["fr", "nous vous répondrons", "reste à confirmer", "Modifier ou annuler", "contactez-nous", "Remboursement lancé", "Remboursement effectué", "Meilleures salutations"],
+    ["de", "melden uns", "noch nicht bestätigt", "Ändern oder stornieren", "kontaktieren Sie uns", "Rückerstattung eingeleitet", "Rückerstattung ausgeführt", "Freundliche Grüsse"],
+    ["en", "reply", "not yet confirmed", "Change or cancel", "contact us", "Refund initiated", "Refund issued", "Kind regards"],
+  ] as const;
+  it.each(langues)("%s : demande en attente", (langue, reponse, attente, gerer) => {
+    const d = { ...base, langue };
+    const demande = rendreMessageVisiteur({ ...d, type: "demande_recue" });
+    for (const corps of [demande.texte, demande.html]) {
+      expect(corps).toContain(reponse);
+      expect(corps).toContain(attente);
+      expect(corps).not.toContain(gerer);
+      expect(corps).not.toContain("agenda.ics");
+      expect(corps).not.toMatch(/avez réservé|gebucht haben|you booked/);
+    }
+  });
+  it.each(langues)("%s : délai du rappel", (langue, _r, _a, gerer, contact) => {
+    const rappel = { ...base, langue, type: "rappel" as const };
+    expect(rendreMessageVisiteur({ ...rappel, etat: "modifiable" }).texte).toContain(gerer);
+    const ferme = rendreMessageVisiteur({ ...rappel, etat: "trop_tard" });
+    expect(ferme.texte).toContain(contact);
+    expect(ferme.html).not.toContain(gerer);
+  });
+  it.each(langues)("%s : formule de politesse", (langue, _r, _a, _g, _c, _l, _f, fin) => {
+    for (const type of ["annulation", "remboursement"] as const) {
+      expect(rendreMessageVisiteur({ ...base, langue, type }).html).toContain(fin);
+    }
+  });
+  it.each(langues)("%s : état du remboursement", (langue, _r, _a, _g, _c, lance, fait, fin) => {
+    const d = { ...base, langue };
+    for (const type of ["annulation", "remboursement"] as const) {
+      const p = { ...d, type, details: { montantCentimes: 5000, rembourseCentimes: 5000 } };
+      const enCours = rendreMessageVisiteur({ ...p, remboursement: "en_attente" });
+      expect(enCours.texte).toContain(lance);
+      expect(enCours.html).toContain(fin);
+      expect(enCours.texte).not.toMatch(/À bientôt|Bis bald|See you soon|Remboursé|Refunded|Zurückerstattet/);
+      expect(rendreMessageVisiteur({ ...p, remboursement: "reussi" }).texte).toContain(fait);
+      expect(rendreMessageVisiteur({ ...p, remboursement: "echoue" }).texte).not.toContain(fait);
+    }
+  });
+
+  it("montre seulement les valeurs modifiées au visiteur et à la cave", () => {
+    const details = { de: base.date, heureAvant: "12:30", personnesAvant: 2, vers: base.date, heure: "15:00", personnes: 4 };
+    const m = rendreMessageVisiteur({ ...base, type: "modification", details });
+    expect(m.texte).toContain("12:30 Uhr → 15:00 Uhr");
+    expect(m.html).toContain("2 Personen → 4 Personen");
+    const a = rendreAlerte({ ...base, type: "modification", caveNom: "Test", titreOffre: "Visite", lien: "/", details });
+    expect(a.html).toContain("12:30 → 15:00");
+    expect(a.texte).toContain("2 personnes → 4 personnes");
+  });
+
+  it("garde la demande seule visible et exclut les paiements en cours", () => {
+    const l = { heure: "10:00", titreOffre: "Visite", personnes: 3, langue: "fr" as const };
+    const r = rendreResume({ caveNom: "X", date: base.date, lien: "/", lignes: [
+      { ...l, nom: "Anna", statut: "demandee" }, { ...l, nom: "Paul", statut: "a_payer" },
+    ] });
+    expect(r.texte).toContain("Aucune réservation confirmée");
+    expect(r.html).toContain("Anna");
+    expect(r.html).not.toContain("Paul");
+  });
+});
+
+it("ne dit pas effectué si Stripe a seulement accepté la demande", () => {
+  const m = rendreMessageVisiteur({
+    ...base, langue: "fr", type: "remboursement", remboursement: "reussi",
+    details: { montantCentimes: 1000, remboursementDiffere: true },
+  });
+  expect(m.sujet).toContain("Remboursement lancé");
+  expect(m.html).not.toContain("effectué");
+});
+
+it("un déplacement dans l'agenda montre les deux dates sans inventer un changement d'heure", () => {
+  const m = rendreMessageVisiteur({ ...base, langue: "en", type: "modification", details: { de: "2026-12-18", vers: base.date, heure: base.heure } });
+  expect(m.texte).toMatch(/Friday,? 18 December 2026 → Saturday,? 19 December 2026/);
+  expect(m.texte).not.toContain("→ 15:00");
+});
+
+it("rappel encore ouvert : indique comment annuler en ligne", () => {
+  const m = rendreMessageVisiteur({ ...base, langue: "fr", type: "rappel", etat: "modifiable" });
+  expect(m.texte).toContain("vous pouvez encore annuler en ligne");
+});
+
+it("le devis et le merci conviennent aussi à une visite hors du caveau", () => {
+  expect(rendreMessageVisiteur({ ...base, type: "devis" }).texte).toContain("Offerte annehmen");
+  expect(rendreMessageVisiteur({ ...base, langue: "en", type: "devis" }).texte).toContain("Accept quote");
+  expect(rendreMessageVisiteur({ ...base, type: "remerciement" }).texte).not.toContain("Weinkeller");
 });

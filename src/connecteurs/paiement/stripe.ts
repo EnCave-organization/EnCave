@@ -126,12 +126,14 @@ export async function lireSession(compte: string, id: string): Promise<SessionLu
 
 /* ---------- Le remboursement ---------- */
 
-export type RemboursementFait = { id: string; etat: "reussi" | "echoue" };
+export type RemboursementFait = { id: string; etat: "reussi" | "echoue"; differe?: boolean };
 
 /** Un remboursement sur le compte de la cave. La clé d'idempotence (la ligne EnCave) empêche tout double remboursement. */
 export async function rembourser(compte: string, paymentIntent: string, montantCentimes: number, cle: string): Promise<RemboursementFait> {
   const r = await stripe().refunds.create({ payment_intent: paymentIntent, amount: montantCentimes }, { stripeAccount: compte, idempotencyKey: `encave-remboursement-${cle}` });
-  return { id: r.id, etat: r.status === "failed" || r.status === "canceled" ? "echoue" : "reussi" };
+  // L'état comptable reste inchangé. Pour le visiteur, seul « succeeded » vaut confirmation.
+  const echec = r.status === "failed" || r.status === "canceled";
+  return { id: r.id, etat: echec ? "echoue" : "reussi", differe: !echec && r.status !== "succeeded" };
 }
 
 /* ---------- Les avis de Stripe (webhook) ---------- */

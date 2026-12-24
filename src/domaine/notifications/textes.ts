@@ -18,9 +18,9 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
     en: { sujet: "Your booking is confirmed", texte: "We look forward to welcoming you. Here are the details of your visit." },
   },
   modification: {
-    fr: { sujet: "Votre réservation a changé", texte: "Votre réservation a été modifiée. Voici le nouveau détail de votre visite." },
-    de: { sujet: "Ihre Buchung wurde geändert", texte: "Ihre Buchung wurde angepasst. Hier sind die neuen Einzelheiten Ihres Besuchs." },
-    en: { sujet: "Your booking has changed", texte: "Your booking has been updated. Here are the new details of your visit." },
+    fr: { sujet: "Votre réservation a changé", texte: "Si ce changement ne vous convient pas, contactez-nous." },
+    de: { sujet: "Ihre Buchung wurde geändert", texte: "Falls die Änderung für Sie nicht passt, melden Sie sich bitte bei uns." },
+    en: { sujet: "Your booking has changed", texte: "Please contact us if the change doesn't work for you." },
   },
   annulation: {
     fr: { sujet: "Votre réservation est annulée", texte: "Votre réservation ci-dessous est annulée." },
@@ -28,29 +28,29 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
     en: { sujet: "Your booking is cancelled", texte: "The booking below has been cancelled." },
   },
   devis: {
-    fr: { sujet: "Notre proposition pour votre demande", texte: "Merci pour votre demande. Voici le prix que nous vous proposons. Il suffit de l'accepter avec le bouton ci-dessous." },
-    de: { sujet: "Unser Angebot für Ihre Anfrage", texte: "Vielen Dank für Ihre Anfrage. Hier ist unser Preisvorschlag. Sie können ihn mit der Schaltfläche unten annehmen." },
-    en: { sujet: "Our proposal for your request", texte: "Thank you for your request. Here is the price we propose. You can accept it with the button below." },
+    fr: { sujet: "Votre devis", texte: "Merci pour votre demande. En acceptant ce devis, vous confirmez votre réservation." },
+    de: { sujet: "Ihre Offerte", texte: "Vielen Dank für Ihre Anfrage. Wenn Sie unsere Offerte annehmen, bestätigen Sie Ihre Buchung." },
+    en: { sujet: "Your quote", texte: "Thank you for your enquiry. Accepting this quote confirms your booking." },
   },
   demande_recue: {
-    fr: { sujet: "Nous avons bien reçu votre demande", texte: "Merci pour votre demande. Nous vérifions et vous confirmons votre visite très vite. Vos places sont tenues en attendant." },
-    de: { sujet: "Wir haben Ihre Anfrage erhalten", texte: "Vielen Dank für Ihre Anfrage. Wir prüfen sie und bestätigen Ihren Besuch so bald wie möglich. Ihre Plätze bleiben so lange reserviert." },
-    en: { sujet: "We have received your request", texte: "Thank you for your request. We are checking it and will confirm your visit very soon. Your places are held in the meantime." },
+    fr: { sujet: "Nous avons bien reçu votre demande", texte: "Merci pour votre demande. Nous vérifions nos disponibilités et nous vous répondrons par e-mail. Votre visite reste à confirmer." },
+    de: { sujet: "Wir haben Ihre Anfrage erhalten", texte: "Vielen Dank für Ihre Anfrage. Wir prüfen die Verfügbarkeit und melden uns per E-Mail. Ihr Besuch ist noch nicht bestätigt." },
+    en: { sujet: "We have received your request", texte: "Thank you for your request. We'll check availability and reply by email. Your visit is not yet confirmed." },
   },
   remerciement: {
-    fr: { sujet: "Merci pour votre visite", texte: "Merci d'être venus hier au caveau. Ce fut un plaisir de partager nos vins avec vous. Au plaisir de vous revoir." },
-    de: { sujet: "Danke für Ihren Besuch", texte: "Vielen Dank für Ihren Besuch gestern im Weinkeller. Es war uns eine Freude, unsere Weine mit Ihnen zu teilen. Wir freuen uns auf ein Wiedersehen." },
-    en: { sujet: "Thank you for your visit", texte: "Thank you for coming to the cellar yesterday. It was a pleasure to share our wines with you. We hope to see you again." },
+    fr: { sujet: "Merci pour votre visite", texte: "Merci d'avoir pris le temps de venir nous voir. Nous avons eu beaucoup de plaisir à vous accueillir." },
+    de: { sujet: "Danke für Ihren Besuch", texte: "Schön, dass Sie bei uns waren. Wir hoffen, Sie bald wiederzusehen." },
+    en: { sujet: "Thank you for your visit", texte: "It was lovely to have you with us. We hope to see you again." },
   },
   remboursement: {
-    fr: { sujet: "Votre remboursement", texte: "Nous vous avons remboursé le montant ci-dessous. Il apparaît sur votre compte en quelques jours, selon votre banque." },
-    de: { sujet: "Ihre Rückerstattung", texte: "Wir haben Ihnen den untenstehenden Betrag zurückerstattet. Je nach Bank erscheint er in einigen Tagen auf Ihrem Konto." },
-    en: { sujet: "Your refund", texte: "We have refunded the amount below. Depending on your bank, it will appear on your account within a few days." },
+    fr: { sujet: "Votre remboursement", texte: "Vous trouverez ci-dessous le montant et l'état de votre remboursement." },
+    de: { sujet: "Ihre Rückerstattung", texte: "Unten sehen Sie den Betrag und den Stand Ihrer Rückerstattung." },
+    en: { sujet: "Your refund", texte: "You can check the amount and status of your refund below." },
   },
   rappel: {
-    fr: { sujet: "C'est demain : votre visite au caveau", texte: "Petit rappel pour demain. Si vous avez un empêchement, prévenez-nous avec le lien ci-dessous." },
-    de: { sujet: "Morgen ist es so weit: Ihr Besuch im Weinkeller", texte: "Eine kurze Erinnerung für morgen. Falls Sie verhindert sind, nutzen Sie bitte den Link unten." },
-    en: { sujet: "Tomorrow: your visit to the cellar", texte: "A quick reminder for tomorrow. If you cannot make it, please let us know with the link below." },
+    fr: { sujet: "Votre visite", texte: "Nous nous réjouissons de vous accueillir." },
+    de: { sujet: "Ihr Besuch", texte: "Wir freuen uns auf Ihren Besuch." },
+    en: { sujet: "Your visit", texte: "We look forward to seeing you." },
   },
 };
 
@@ -78,6 +78,13 @@ export const LIBELLES: Record<
     /** Le moyen de paiement, dans la langue du visiteur. */
     moyens: Record<MoyenPaiement, string>;
     solde: (montant: string) => string;
+    demande: string;
+    ouvert: string;
+    contact: string;
+    salutations: string;
+    lance: string;
+    echec: string;
+    inconnu: string;
     rembourse: string;
     motif: string;
     aBientot: string;
@@ -99,15 +106,22 @@ export const LIBELLES: Record<
     surPlace: (m) => `${m}, à régler sur place`,
     agenda: "Ajouter à mon agenda",
     gerer: "Modifier ou annuler",
-    accepter: "Accepter le prix",
+    accepter: "Accepter le devis et réserver",
     avis: "Laisser un avis sur Google",
     paye: (m, moyen) => `${m} payés en ligne (${moyen})`,
     moyens: { twint: "TWINT", carte: "carte" },
     solde: (m) => `solde de ${m} à régler sur place`,
-    rembourse: "Remboursé",
+    demande: "Voir ou annuler ma demande",
+    ouvert: "En cas d'empêchement, vous pouvez encore annuler en ligne avec le lien ci-dessous.",
+    contact: "Le délai d'annulation en ligne est passé. En cas d'empêchement, contactez-nous.",
+    salutations: "Meilleures salutations,",
+    lance: "Remboursement lancé",
+    echec: "Le remboursement n'a pas abouti",
+    inconnu: "Montant du remboursement",
+    rembourse: "Remboursement effectué",
     motif: "Motif",
     aBientot: "À bientôt au caveau,",
-    pied: (c) => `Vous recevez ce message parce que vous avez réservé à ${c}. Aucune publicité ne vous sera envoyée sans votre accord.`,
+    pied: (c) => `Vous recevez ce message au sujet de votre visite à ${c}. Aucune publicité ne vous sera envoyée sans votre accord.`,
     heure: (h) => h,
   },
   de: {
@@ -124,15 +138,22 @@ export const LIBELLES: Record<
     surPlace: (m) => `${m}, vor Ort zu bezahlen`,
     agenda: "In meinen Kalender eintragen",
     gerer: "Ändern oder stornieren",
-    accepter: "Preis annehmen",
+    accepter: "Offerte annehmen und buchen",
     avis: "Bewertung auf Google schreiben",
     paye: (m, moyen) => `${m} online bezahlt (${moyen})`,
     moyens: { twint: "TWINT", carte: "Karte" },
     solde: (m) => `Restbetrag von ${m} vor Ort zu bezahlen`,
-    rembourse: "Zurückerstattet",
+    demande: "Anfrage ansehen oder zurückziehen",
+    ouvert: "Falls Sie verhindert sind, können Sie über den Link unten noch online stornieren.",
+    contact: "Die Frist für eine Online-Stornierung ist abgelaufen. Falls Sie verhindert sind, kontaktieren Sie uns bitte.",
+    salutations: "Freundliche Grüsse",
+    lance: "Rückerstattung eingeleitet",
+    echec: "Rückerstattung fehlgeschlagen",
+    inconnu: "Rückerstattungsbetrag",
+    rembourse: "Rückerstattung ausgeführt",
     motif: "Grund",
-    aBientot: "Bis bald im Weinkeller,",
-    pied: (c) => `Sie erhalten diese Nachricht, weil Sie bei ${c} gebucht haben. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
+    aBientot: "Bis bald,",
+    pied: (c) => `Sie erhalten diese Nachricht, zu Ihrem Besuch bei ${c}. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
     heure: (h) => `${h} Uhr`,
   },
   en: {
@@ -146,18 +167,25 @@ export const LIBELLES: Record<
     prixPropose: (p, t) => `${p} per person, ${t} in total`,
     numero: "Reference",
     gratuit: "Free",
-    surPlace: (m) => `${m}, to be paid at the cellar`,
+    surPlace: (m) => `${m}, due on arrival`,
     agenda: "Add to my calendar",
     gerer: "Change or cancel",
-    accepter: "Accept the price",
+    accepter: "Accept quote and book",
     avis: "Leave a review on Google",
     paye: (m, moyen) => `${m} paid online (${moyen})`,
     moyens: { twint: "TWINT", carte: "card" },
-    solde: (m) => `balance of ${m} to be paid at the cellar`,
-    rembourse: "Refunded",
+    solde: (m) => `balance of ${m} due on arrival`,
+    demande: "View or cancel my request",
+    ouvert: "If you can't make it, you can still cancel online using the link below.",
+    contact: "The online cancellation deadline has passed. If you can't make it, please contact us.",
+    salutations: "Kind regards,",
+    lance: "Refund initiated",
+    echec: "Refund unsuccessful",
+    inconnu: "Refund amount",
+    rembourse: "Refund issued",
     motif: "Reason",
-    aBientot: "See you soon at the cellar,",
-    pied: (c) => `You are receiving this message because you booked at ${c}. No advertising will be sent without your consent.`,
+    aBientot: "See you soon,",
+    pied: (c) => `You are receiving this message about your visit to ${c}. No advertising will be sent without your consent.`,
     heure: (h) => h,
   },
 };
