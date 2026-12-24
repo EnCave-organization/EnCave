@@ -19,7 +19,10 @@ export async function GET(req: Request) {
   const alertes: string[] = [];
   let erreurs = 0;
   async function traiter(nom: string, action: () => Promise<Bilan>) {
-    const bilan = await action().catch(() => ({ fait: 0, echec: 1, alertes: [] }));
+    const bilan = await action().catch((e) => {
+      console.error("Tâche du soir : « " + nom + " » a échoué.", e);
+      return { fait: 0, echec: 1, alertes: [] };
+    });
     erreurs += bilan.echec;
     if (bilan.echec) alertes.push(nom + " — échecs : " + bilan.echec);
     alertes.push(...bilan.alertes);
@@ -30,7 +33,7 @@ export async function GET(req: Request) {
   const envois = await traiter("Messages", () => soirPourToutes({ maintenant: new Date() }));
   const reponses = await traiter("Réponses", () => reprendreReponses());
 
-  if (alertes.length) await alerter(alertes).catch(() => console.error("Envoi du bilan du soir impossible."));
+  if (alertes.length) await alerter(alertes).catch((e) => console.error("Envoi du bilan du soir impossible.", e));
   return Response.json({ paiements, remboursements, envois, reponses, erreurs }, { status: erreurs ? 500 : 200 });
 }
 

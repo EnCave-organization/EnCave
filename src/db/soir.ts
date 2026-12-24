@@ -13,7 +13,9 @@ export async function pourChaqueCave(traiter: (cave: Cave, bilan: Bilan) => Prom
   for (const cave of toutes) {
     try {
       bilan.fait += await traiter(cave, bilan);
-    } catch {
+    } catch (e) {
+      // La cause reste dans les journaux du serveur : l'alerte ne porte que le nom de la cave.
+      console.error("Tâche du soir : traitement interrompu pour la cave " + cave.slug + ".", e);
       bilan.echec++;
       bilan.alertes.push(cave.nom + " — traitement interrompu");
     }
