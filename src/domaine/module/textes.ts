@@ -80,6 +80,8 @@ export type TextesModule = {
   devis: string;
   devisFin: string;
   encore: string;
+  erreurPage: string;
+  reessayer: string;
   voirReservation: string;
   reverifiees: string;
   /** Une offre pas encore traduite, montrée dans le français de la cave. */
@@ -163,6 +165,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     devis: "Demande envoyée",
     devisFin: "La cave vous envoie une proposition et un prix par e-mail.",
     encore: "Faire une autre réservation",
+    erreurPage: "Cette page n’a pas pu s’afficher.",
+    reessayer: "Réessayer",
     voirReservation: "Voir ma réservation",
     reverifiees: "Les places viennent d'être vérifiées.",
     enFrancais: "En français",
@@ -252,6 +256,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     devis: "Anfrage gesendet",
     devisFin: "Der Weinkeller sendet Ihnen ein Angebot mit Preis per E-Mail.",
     encore: "Weitere Buchung",
+    erreurPage: "Diese Seite konnte nicht angezeigt werden.",
+    reessayer: "Erneut versuchen",
     voirReservation: "Meine Buchung ansehen",
     reverifiees: "Die Plätze wurden soeben geprüft.",
     enFrancais: "Auf Französisch",
@@ -341,6 +347,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     devis: "Request sent",
     devisFin: "The cellar will email you a proposal and a price.",
     encore: "Make another booking",
+    erreurPage: "This page couldn’t be displayed.",
+    reessayer: "Try again",
     voirReservation: "See my booking",
     reverifiees: "Availability was just checked.",
     enFrancais: "In French",

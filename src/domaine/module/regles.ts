@@ -131,7 +131,9 @@ export function verifierFormulaire(jeton: string, maintenant: Date, cle: string,
  */
 export function attenteAvantVerification(jeton: string, maintenant: Date, cle: string, r: Pick<ReglagesProtection, "delaiMinSecondes" | "delaiMaxMinutes">): number {
   if (verifierFormulaire(jeton, maintenant, cle, r) !== "trop_vite") return 0;
-  return Math.max(0, Number(jeton.split(".")[0]) + r.delaiMinSecondes * 1000 - maintenant.getTime());
+  // Un minuteur peut se réveiller juste avant l'échéance. La vérification reste stricte.
+  const margeMs = 20;
+  return Number(jeton.split(".")[0]) + r.delaiMinSecondes * 1000 - maintenant.getTime() + margeMs;
 }
 
 /** L'empreinte d'une adresse IP ou e-mail, propre à la cave : on compte sans garder l'adresse en clair (nLPD). */
