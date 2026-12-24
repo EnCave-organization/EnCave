@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-18
+maj: 2026-12-23
 ---
 
 # Progression
@@ -44,6 +44,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## Prochaines actions
 **Agents**
+- [ ] **Deux échecs Playwright du 23.12.2026** (`agenda-relie.spec.ts:110`, `reservations.spec.ts:156`) : dates de test qui tombent dans la fermeture de la démo. Plan rendu le 23.12.2026 (exécution T3 `19f923da…`) ; reste le correctif des dates, sans toucher aux règles de réservation. **Tant qu'il n'est pas fait, la CI est rouge sur toute PR.** Suivi : `docs/cerveau/carnet.md`.
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
 - [x] **Socle du code** (2.12.2026, D-045) : projet Next.js, CI GitHub Actions, `vercel.json`. Neon viendra avec la première table (E1) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
@@ -82,6 +83,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Gratuité pendant le pilote (D-093) :** toujours « à confirmer » par toi, alors que la landing l'annonce. Tranché le 23.12.2026 (D-121) : une cave fondatrice gratuite ne compte pas pour la porte tant qu'elle ne paie pas.
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
   - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. À confirmer par Sam : la gratuité pendant le pilote (D-093).
 - **Visibilité IA (D-112) :** le guichet commun pour les assistants (annuaire de toutes les caves EnCave, serveur MCP public) touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
@@ -101,7 +103,7 @@ Détail des epics dans la référence, section 5. On ne passe au rang suivant qu
 
 | Rang | Objectif | Epics | Porte pour passer au suivant |
 |---|---|---|---|
-| **1** ← ici | Gestionnaire de réservations | E1 à E8 | 5 caves paient et utilisent l'agenda chaque semaine |
+| **1** ← ici | Gestionnaire de réservations | E1 à E8 | 5 caves paient et utilisent l'agenda chaque semaine (validation commerciale ; les caves fondatrices gratuites valident le produit, D-121) |
 | 2 | Diffusion vers les portails | E9 à E11 | Une cave publie sur 3 canaux sans ressaisie ; 15 caves payantes |
 | 3 | Faire revenir les visiteurs | E12 à E15 | Les caves envoient au moins une campagne par trimestre |
 | 4 | Relier à la vente de vin | E16 à E18 | Des ventes attribuées à une relance EnCave |
@@ -111,6 +113,14 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 23.12.2026 — Factory T3 v4 et chef de cave permanent
+- Demande de Sam : un chef de cave autonome et permanent, qui lance lui-même les workflows T3. Fait (D-117 à D-119) : `T3/` dans le dépôt, workflow `encave` v4 (mode `auto` pour Claude, Codex et Gemini, jamais `full-access` ; mode `revue` à trois modèles), lancement par la CLI `t3 workflow start`, deuxième cerveau dans `docs/cerveau/` avec un carnet sur la branche `carnet`. Aucune fonctionnalité du produit n'a changé.
+- Skills (D-120) : `T3/SKILLS.md` dit quel rôle lit quel skill sur quel fournisseur ; le chef de cave les transmet, chaque rapport les trace. Testé sur les trois fournisseurs.
+- Arbitrages de Sam : validation fonctionnelle et commerciale distinguées (D-121) ; registre des décisions réparé depuis Git (D-122) ; `humanizer` permis à l'agent UX, `grilling` en workflow sans interlocuteur, modèle demandé et modèle vérifié (D-123).
+- Appris : le pilote du matin s'était figé sur des demandes d'approbation ; PowerShell 5.1 casse les accents hors du harnais (parade : `chcp 65001`).
+- Changé par Sam : d'abord il valide les merges (D-118), puis, le même jour, il les rend au chef de cave quand la CI est verte et le travail bon (D-124).
+- Deux parcours Playwright échouaient à cause des dates de test autour de la fermeture de la démo : corrigés dans la PR #125 (trois fichiers de test, aucun code du produit).
 
 ### 18.12.2026 — Finaliser l'app pour les entretiens
 - Demande de Sam : finaliser l'app à montrer aux caves de Chamoson. Fait (D-115) : page de mentions légales et conditions de chaque cave en trois langues (exigence de TWINT), saisie dans Réglages, Paiement ; options traduites pour le visiteur ; confirmer ou refuser une demande d'un geste depuis la liste et Aujourd'hui ; filtre par date qui était caché au téléphone ; démo qui suit le jour de la remise à zéro ; tests des avis Stripe. Rien n'est basculé en réel.
