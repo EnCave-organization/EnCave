@@ -31,6 +31,15 @@ Les places d’un paiement abandonné cessent de compter après 15 minutes, mêm
 4. Écris « CRON_SECRET posé » dans le fil : je vérifie le soir même dans les journaux de Vercel que la tâche a tourné.
 5. Si Vercel refuse la valeur : enlève les espaces et les caractères spéciaux.
 
+## Préalable : la copie de la base (avant toute vraie cave)
+
+| # | Qui | Quoi | Vérification |
+|---|---|---|---|
+| S1 | Sam | Poser `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` dans GitHub ([[sauvegarde]]) | L'exécution « Sauvegarde » lancée à la main est verte |
+| S2 | Agent | Faire une restauration d'essai ([[sauvegarde]], « Restauration d'essai ») | Caves, réservations, rôle et politiques de cloisonnement retrouvés |
+
+**Aucune vraie cave tant que S1 et S2 ne sont pas faits.**
+
 ## Quand la cave pilote a dit oui
 
 En mode test, le code de connexion d’une adresse absente de la liste arrive à la première adresse de test. En mode essai, aucun e-mail ne part.
