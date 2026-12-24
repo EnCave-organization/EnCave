@@ -36,7 +36,7 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   await form.getByLabel("Téléphone ou e-mail").fill(email);
   await form.getByText("DE", { exact: true }).click();
   await sansDefilementHorizontal(page);
-  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
   const duree = Date.now() - debut;
   console.log(`Saisie d'une réservation : ${duree} ms`);
@@ -110,7 +110,7 @@ test("glisser la réservation vers un autre créneau : confirmation, puis dépla
   await page.mouse.up();
   const dialogue = page.getByRole("dialog", { name: "Déplacer la réservation" });
   await expect(dialogue).toBeVisible();
-  await dialogue.getByRole("button", { name: "Déplacer et prévenir" }).click();
+  await dialogue.getByRole("button", { name: "Déplacer", exact: true }).click();
   await expect(page.getByText("Réservation déplacée.")).toBeVisible();
   await expect(page.locator(`[data-c-heure="16:00"][data-c-offre="${offreId}"]`).getByRole("link", { name: nom })).toBeVisible();
   await page.goto(ficheUrl);
@@ -151,9 +151,9 @@ test("dépasser la capacité demande de forcer", async ({ page }) => {
   for (let i = 0; i < 8; i++) await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
   await form.getByLabel("Nom").fill(`Groupe e2e ${Date.now()}`);
   await expect(form.getByText("Il reste 9 places sur ce créneau, pas 10.")).toBeVisible();
-  await expect(form.getByRole("button", { name: "Enregistrer et confirmer" })).toBeDisabled();
+  await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
   await form.getByLabel("Forcer la saisie").check();
-  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("Réservation créée (saisie forcée)")).toBeVisible();
 });
 
@@ -167,7 +167,7 @@ test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se 
   await form.getByText("11:00").click();
   await form.getByLabel("Combien (adultes)").fill("11");
   await form.getByLabel("Nom").fill(`Car e2e ${Date.now()}`);
-  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("11 adultes")).toBeVisible();
 
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansTroisJours()}`);
@@ -201,7 +201,7 @@ test("annuler une erreur de saisie : le toast dit qu'aucun message ne part, et n
   await form.getByText("11:00").click();
   await form.getByLabel("Nom").fill(`Doublon e2e ${marque}`);
   await form.getByLabel("Téléphone ou e-mail").fill(`doublon.${marque}@example.ch`);
-  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Doublon e2e ${marque}` })).toBeVisible();
   await page.getByRole("link", { name: "Annuler" }).click();
   // Campagne 3 : avant le choix, l'écran dit quoi faire.
@@ -245,12 +245,12 @@ test("fermer un jour qui a des réservations : elles restent visibles, avec une 
   await expect(page.getByText("Fermeture retirée.")).toBeVisible();
 });
 
-test("annuler avec un motif : le visiteur sera prévenu", async ({ page }) => {
+test("annuler avec un motif prépare le message en mode essai", async ({ page }) => {
   await page.goto(ficheUrl);
   await page.getByRole("link", { name: "Annuler" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Annuler la réservation" })).toBeVisible();
   await page.getByText("Météo").click();
-  await page.getByRole("button", { name: "Annuler et prévenir le visiteur" }).click();
+  await page.getByRole("button", { name: "Annuler la réservation" }).click();
   // Refonte : retour à la liste, « Voir » rouvre la fiche annulée.
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
   await page.getByRole("status").getByRole("link", { name: "Voir" }).click();
@@ -273,4 +273,47 @@ test("fiche du visiteur et demande à chiffrer de la démo", async ({ page }) =>
   await page.getByRole("link", { name: "Fiduciaire Morand" }).first().click();
   await expect(page.getByText("Chiffrer la demande")).toBeVisible();
   await sansDefilementHorizontal(page);
+});
+
+test("changer d’offre, modifier deux fois sans recharger et annuler sans e-mail", async ({ page }) => {
+  const autre = await offreReservable(page, "Bureau " + marque);
+  const date = jourOuvert(12);
+  await page.goto(CAVE + "/reservations/nouvelle?o=" + offreId + "&d=" + date + "&h=16:00");
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  const liste = form.getByRole("combobox", {name:"Offre"});
+  if (await liste.count()) await liste.selectOption(autre);
+  else await form.getByText("Bureau " + marque).click();
+  await expect(form.locator('[name=offre]')).toHaveValue(autre);
+  await expect(form.locator('[name=date]')).toHaveValue(date);
+  await expect(form.locator('[name=heure]:checked')).toHaveValue("16:00");
+  await form.getByLabel("Nom").fill("Bureau " + marque);
+  await form.getByLabel("Téléphone ou e-mail").fill("079 000 00 02");
+  await form.getByRole("button",{name:"Enregistrer",exact:true}).click();
+  for (const premiere of [true,false]) {
+    await page.getByRole("link",{name:"Modifier",exact:true}).click();
+    const adultes = page.getByLabel("Combien (adultes)");
+    if (premiere) await adultes.fill("5");
+    else {
+      await expect(adultes).toHaveValue("5");
+      await page.getByLabel("Remarque (facultatif)").fill("Terrasse");
+    }
+    await page.getByRole("button",{name:"Enregistrer",exact:true}).click();
+    await expect(page.getByText("5 adultes",{exact:true})).toBeVisible();
+  }
+  await page.getByRole("link",{name:"Annuler",exact:true}).click();
+  await expect(page.locator('a[href^="tel:"]')).toBeVisible();
+  await page.getByText("Météo", { exact: true }).click();
+  await page.getByRole("button",{name:"Annuler la réservation"}).click();
+  await expect(page.getByText("Réservation annulée. Aucun message n\'est envoyé au visiteur.")).toBeVisible();
+});
+
+test("la recherche est directement accessible dans l’agenda et la liste", async ({ page }) => {
+  await page.goto(CAVE + "/agenda");
+  await page.getByRole("link", { name: "Rechercher une réservation" }).click();
+  const recherche = page.getByRole("searchbox", { name: "Chercher dans les réservations" });
+  await expect(recherche).toBeInViewport();
+  await page.getByRole("link", { name: "Rechercher", exact: true }).click();
+  await recherche.fill("000 00 02");
+  await recherche.press("Enter");
+  await expect(page.getByRole("link", { name: "Bureau " + marque }).first()).toBeVisible();
 });

@@ -21,6 +21,7 @@ import { caveOu404 } from "../donnees";
 import { ErreurCalendrier, Jauge } from "../calendrier-ui";
 import { bloquer, debloquer } from "../calendrier-actions";
 import { GlisserCreneaux, GlisserPlage, GlisserReservations } from "./glisser";
+import { peutPrevenir } from "../reservations/envoi";
 import { ErreurReservation, Statut } from "../reservations/ui";
 import { messageDe } from "@/lib/message";
 
@@ -39,7 +40,7 @@ const PART_HAUTE = 0.75;
 const MESSAGES: Record<string, string> = {
   bloque: "Créneau bloqué. Personne ne peut plus le réserver.",
   "date-deplacee": "Créneau déplacé.",
-  "reservation-deplacee": "Réservation déplacée. Le message au visiteur est prêt.",
+  "reservation-deplacee": "Réservation déplacée.",
   debloque: "Créneau de nouveau réservable.",
 };
 
@@ -174,7 +175,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             {qui.map((r) => (
               <li
                 key={r.id}
-                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave.validation, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
               >
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}
@@ -430,7 +431,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             {groupes.map((r) => (
               <li
                 key={r.id}
-                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave.validation, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
               >
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}
@@ -522,6 +523,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
       <div className="head">
         <div>
           <h1 className="title-page">Agenda</h1>
+          <Lien className="ec-btn" href={`/cave/${slug}/reservations#recherche`}>Rechercher une réservation</Lien>
           <p className="sum">Toutes les heures sont en heure suisse.</p>
         </div>
         {gere && (
@@ -631,7 +633,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           ? "Touche un jour pour l'agrandir. Glisse sur plusieurs jours pour les fermer (au doigt : appui long, puis glisse)."
           : vue === "semaine"
             ? "Touche un créneau pour voir qui vient ou le bloquer. Glisse un nom vers un autre créneau ou un autre jour pour déplacer la réservation, ou un événement vers un autre jour."
-            : "Glisse une réservation vers un autre créneau pour la déplacer (au doigt : appui long, puis glisse). Le visiteur est prévenu."}
+            : "Glisse une réservation vers un autre créneau pour la déplacer (au doigt : appui long, puis glisse)."}
       </p>
       {message && <Toast key={`${q.fait}-${q.co}-${q.cd}-${q.ch}`} texte={message} annuler={annulerBlocage} />}
       {q.refus === "role" && <Toast texte={MESSAGE_REFUS_ROLE} />}

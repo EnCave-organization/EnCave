@@ -80,3 +80,15 @@
 .chiffrer-unite { position: absolute; inset-block: 0; right: var(--space-3); display: flex; align-items: center; opacity: .7; font-size: .875rem; pointer-events: none; }
 .chiffrer-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md, 12px); background: var(--surface-soft, rgba(0,0,0,.04)); }
 .chiffrer-remarque { margin: 0; }
+
+/* Saisie et annulation : la cible comprend le libellé, y compris sur ordinateur. */
+.saisie-reservation :is(.ec-chip,.ec-stepper button,.ec-stepper input,.forcer,summary,.ec-btn,.ec-input){
+  min-height:var(--touch-min);
+  min-width:var(--touch-min);
+}
+.saisie-reservation summary{display:flex;align-items:center;cursor:pointer}
+.saisie-reservation .ec-stepper{flex-shrink:0}
+
+.apercu-devis{min-width:0;overflow-wrap:anywhere;padding:var(--space-4);background:var(--surface-muted);border-radius:var(--radius-sm)}
+.apercu-devis p{white-space:pre-line;margin-top:var(--space-3)}
+.chiffrer .ec-input,.chiffrer ~ .sh-foot button{min-height:var(--touch-min)}

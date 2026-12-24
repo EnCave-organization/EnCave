@@ -1,5 +1,5 @@
 "use server";
-import { exigerAccesAction } from "@/app/acces";
+import { exigerAccesAction, sessionCourante } from "@/app/acces";
 import type { Partie } from "@/domaine/connexion/regles";
 /**
  * Les actions de la cave sur ses réservations et ses visiteurs (E3).
@@ -28,16 +28,30 @@ import { MESSAGES_PAIEMENT } from "@/domaine/paiement/regles";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import type { Langue } from "@/domaine/offres/choix";
 import { MESSAGES_RESERVATION, MOTIF_ERREUR, type CleMessageReservation } from "@/domaine/reservations/regles";
+import { peutPrevenir } from "./envoi";
+import { normaliserContact, prixDevis } from "@/domaine/reservations/regles";
 import { retourValide } from "../retour";
 
 /** Ce que les formulaires reçoivent quand l'enregistrement est refusé. */
-export type EtatFormulaire = { erreur?: string };
+export type EtatFormulaire = { erreur?: string; connexion?: string; reprise?: string };
 
-async function cave(slug: string, partie: Partie = "gerer_reservations") {
-  const c = await exigerAccesAction(slug, partie);
+/** Le navigateur ne garde un brouillon qu’en cas d’expiration. Aucune coordonnée dans l’URL. */
+function reconnexion(chemin: string) {
+  const reprise = crypto.randomUUID();
+  const suite = avec(chemin, { reprise });
+  return { reprise, connexion: "/connexion?suite=" + encodeURIComponent(suite) };
+}
+
+async function cave(slug: string, partie: Partie = "gerer_reservations", suite?: string) {
+  const c = await exigerAccesAction(slug, partie, suite);
   // Après la réponse, donc après l'écriture de l'action : les messages qu'elle a préparés partent (E4.1).
   envoyerBientot(c.id);
   return c;
+}
+
+function actualiser(slug: string) {
+  revalidatePath(`/cave/${slug}`, "layout");
+  revalidatePath(`/cave/${slug}/reservations/[id]/modifier`, "page");
 }
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "").trim();
@@ -63,7 +77,7 @@ async function faire(slug: string, chemin: string, ecrire: () => Promise<unknown
     if (e instanceof SaisieReservationRefusee) redirect(avec(chemin, { erreur: `r-${cleDe(e.message)}` }));
     throw e;
   }
-  revalidatePath(`/cave/${slug}`, "layout");
+  actualiser(slug);
   redirect(avec(chemin, { fait }));
 }
 
@@ -76,7 +90,7 @@ async function faireEtRevenir(slug: string, id: string, retour: string, ecrire: 
     if (e instanceof SaisieReservationRefusee) redirect(avec(fiche(slug, id), { erreur: `r-${cleDe(e.message)}`, de: retour }));
     throw e;
   }
-  revalidatePath(`/cave/${slug}`, "layout");
+  actualiser(slug);
   redirect(avec(retour, { fait, r: id }));
 }
 
@@ -97,23 +111,30 @@ const LONGUEUR_CONTACT_MAX = 200;
  * E3.1 — Pendant la saisie : le visiteur est-il déjà connu de la cave (pour reprendre sa langue) ?
  * 5.9 — A-t-il déjà une réservation ce jour-là (doublon possible) ? Lecture seule.
  */
-export async function chercherVisiteur(slug: string, contact: string, date: string): Promise<{ nom: string; langue: Langue; doublons: DoublonPossible["reservations"] } | null> {
+export async function chercherVisiteur(slug: string, contact: string, date: string): Promise<{ envoi: boolean; nom: string; langue: Langue; doublons: DoublonPossible["reservations"] } | null> {
   const c = await exigerAccesAction(slug, "gerer_reservations").catch(() => null);
   if (!c) return null;
   const v = await doublonsPossibles(c.id, contact.slice(0, LONGUEUR_CONTACT_MAX), date.slice(0, 10));
-  return v && { nom: v.nom, langue: v.langue, doublons: v.reservations };
+  const envoi = peutPrevenir(c.validation, v?.email ?? normaliserContact(contact).email);
+  if (!v) return envoi ? { envoi, nom: "", langue: "fr", doublons: [] } : null;
+  return { envoi, nom: v.nom, langue: v.langue, doublons: v.reservations };
 }
 
 const fiche = (slug: string, id: string) => `/cave/${slug}/reservations/${id}`;
 
 /** E3.1 — Nouvelle réservation. */
 export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
-  const c = await cave(slug);
+  const choix = new URLSearchParams({ o: texte(fd, "offre"), d: texte(fd, "date"), h: texte(fd, "heure") });
+  if (texte(fd, "visiteur")) choix.set("v", texte(fd, "visiteur"));
+  const suite = `/cave/${slug}/reservations/nouvelle?${choix}`;
+  if (!await sessionCourante()) return reconnexion(suite);
+  const c = await cave(slug, "gerer_reservations", suite);
   let id = "";
   const refus = await essayer(async () => {
     ({ id } = await creerReservation(
       c,
       {
+        passeConfirme: fd.get("passe") === "oui",
         cleSoumission: texte(fd, "soumission"),
         offreId: texte(fd, "offre"),
         date: texte(fd, "date"),
@@ -133,18 +154,22 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
     ));
   });
   if (refus) return refus;
-  revalidatePath(`/cave/${slug}`, "layout");
+  actualiser(slug);
   redirect(`${fiche(slug, id)}?fait=creee`);
 }
 
 /** E3.6 — Modifier date, heure, personnes, remarque. */
 export async function modifier(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
-  const c = await cave(slug);
+  const suite = `${fiche(slug, id)}/modifier`;
+  if (!await sessionCourante()) return reconnexion(suite);
+  const c = await cave(slug, "gerer_reservations", suite);
   const refus = await essayer(() =>
     modifierReservation(
       c,
       id,
       {
+        version: texte(fd, "version"),
+        options: fd.getAll("option").map(o => ({ optionId: String(o), quantite: entier(fd, `quantite-${o}`) })),
         date: texte(fd, "date"),
         heure: texte(fd, "heure"),
         adultes: entier(fd, "adultes"),
@@ -156,18 +181,18 @@ export async function modifier(slug: string, id: string, _avant: EtatFormulaire,
     ),
   );
   if (refus) return refus;
-  revalidatePath(`/cave/${slug}`, "layout");
+  actualiser(slug);
   redirect(`${fiche(slug, id)}?fait=modifiee`);
 }
 
 /** E3.7 — Annuler ou refuser, avec motif. */
 export async function annuler(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
-  const c = await cave(slug);
-  const refus = await essayer(() => annulerReservation(c.id, id, texte(fd, "motif"), texte(fd, "mot")));
+  const c = await cave(slug, "gerer_reservations", `${fiche(slug, id)}/annuler`);
+  const refus = await essayer(() => annulerReservation(c.id, id, texte(fd, "motif"), texte(fd, "mot"), undefined, new Date(), texte(fd, "version")));
   if (refus) return refus;
-  revalidatePath(`/cave/${slug}`, "layout");
+  actualiser(slug);
   // D-068 : une erreur de saisie s'annule sans message ; le toast le dit.
-  const sansMessage = texte(fd, "motif") === MOTIF_ERREUR;
+  const sansMessage = texte(fd, "motif") === MOTIF_ERREUR || fd.get("sansEnvoi") === "oui";
   // Refonte : refuser ou annuler ramène à l'écran de départ (la liste par défaut, avec son filtre), avec un message qui rouvre la fiche.
   const de = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
   const refusee = texte(fd, "refus") === "1";
@@ -176,34 +201,34 @@ export async function annuler(slug: string, id: string, _avant: EtatFormulaire, 
 
 /** Après « Confirmer » : retour à l'écran de départ (la liste par défaut), avec un message qui rouvre la fiche. */
 export async function confirmer(slug: string, id: string, fd: FormData) {
-  const c = await cave(slug);
+  const c = await cave(slug, "gerer_reservations", fiche(slug, id));
   const retour = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
   await faireEtRevenir(slug, id, retour, () => confirmerDemande(c.id, id), "confirmee");
 }
 
-export async function presence(slug: string, id: string, statut: "venue" | "absente") {
-  const c = await cave(slug, "arrivees");
-  await faire(slug, fiche(slug, id), () => marquerPresence(c.id, id, statut, dateLocale(new Date())), statut);
+export async function presence(slug: string, id: string, statut: "venue" | "absente" | "confirmee", version: string) {
+  const c = await cave(slug, "arrivees", fiche(slug, id));
+  await faire(slug, fiche(slug, id), () => marquerPresence(c.id, id, statut, dateLocale(new Date()), undefined, version ?? ""), statut === "confirmee" ? "pointage_annule" : statut);
 }
 
 /** E3.8 — Le prix par personne, en CHF (« 58 » ou « 58.50 »). */
 export async function chiffrer(slug: string, id: string, fd: FormData) {
-  const c = await cave(slug);
-  const prix = Math.round(Number(texte(fd, "prix").replace(",", ".")) * 100);
-  await faire(slug, fiche(slug, id), () => chiffrerDemande(c.id, id, Number.isFinite(prix) ? prix : 0), "chiffree");
+  const c = await cave(slug, "gerer_reservations", fiche(slug, id));
+  const prix = prixDevis(texte(fd, "prix"));
+  await faire(slug, fiche(slug, id), () => chiffrerDemande(c.id, id, prix ?? 0, undefined, texte(fd, "version")), "chiffree");
 }
 
 export async function accepter(slug: string, id: string, fd: FormData) {
-  const c = await cave(slug);
+  const c = await cave(slug, "gerer_reservations", fiche(slug, id));
   const retour = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
-  await faireEtRevenir(slug, id, retour, () => accepterDevis(c.id, id), "acceptee");
+  await faireEtRevenir(slug, id, retour, () => accepterDevis(c.id, id, undefined, texte(fd, "version")), "acceptee");
 }
 
 /** Glisser une réservation dans l'agenda (D-062), après confirmation. */
 export async function deplacer(slug: string, id: string, fd: FormData) {
-  const c = await cave(slug);
+  const c = await cave(slug, "gerer_reservations", fiche(slug, id));
   const retour = retourValide(slug, texte(fd, "retour")) ?? `/cave/${slug}/agenda`;
-  await faire(slug, retour, () => deplacerReservation(c, id, texte(fd, "date"), texte(fd, "heure"), new Date()), "reservation-deplacee");
+  await faire(slug, retour, () => deplacerReservation(c, id, texte(fd, "date"), texte(fd, "heure"), new Date(), undefined, texte(fd, "version")), "reservation-deplacee");
 }
 
 /** E3.5 — Coordonnées d'un visiteur. */
@@ -219,7 +244,7 @@ export async function enregistrerVisiteur(slug: string, id: string, fd: FormData
 
 /** E8.4 — Rembourser en tout ou en partie, en CHF (« 30 » ou « 12.50 »). Le visiteur est prévenu dans sa langue. */
 export async function rembourser(slug: string, id: string, fd: FormData) {
-  const c = await cave(slug, "paiements");
+  const c = await cave(slug, "paiements", fiche(slug, id));
   const montant = Math.round(Number(texte(fd, "montant").replace(",", ".")) * 100);
   const chemin = fiche(slug, id);
   try {
@@ -231,6 +256,6 @@ export async function rembourser(slug: string, id: string, fd: FormData) {
     }
     throw e;
   }
-  revalidatePath(`/cave/${slug}`, "layout");
+  actualiser(slug);
   redirect(avec(chemin, { fait: "remboursee" }));
 }

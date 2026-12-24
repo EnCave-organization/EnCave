@@ -1,0 +1,94 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { proxy } from "@/proxy";
+import { DISPONIBILITES_VIDES } from "@/domaine/calendrier/regles";
+import { Saisie } from "./saisie";
+import { FormulaireAnnulation } from "./[id]/annuler/formulaire";
+import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
+
+vi.mock("./actions", () => ({ enregistrer: () => new Promise(() => {}), modifier: vi.fn(), annuler: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 0,
+  personnesMin: 1, personnesMax: 12, surDemande: false, mode: "dates", options: [{id:"p", nom:"Planchette", prixCentimes:1800}], manques:{} };
+const date = "2027-01-09";
+const offres = [offre, {...offre,id:"b",titre:"Dégustation"}, {...offre,id:"c",titre:"Repas"}];
+const donnees: DonneesSaisie = {
+  offres, offreId:"a", date, aujourdhui:"2026-12-24", horizon:"2027-02-01", jours:[date], ouverts:[date],
+  creneaux:[{heure:"15:00",restantes:12,capacite:12,etat:"ouvert"}],
+  calendrier: {
+    ctx:{maintenant:new Date("2026-12-24T08:00Z"),dureeParDefautMinutes:60},
+    offres:offres.map(o=>({id:o.id,statut:"publiee",archiveeLe:null,personnesMax:12,dureeMinutes:60,delaiMinHeures:0,modeDisponibilite:"dates"})),
+    dispo:{...DISPONIBILITES_VIDES, dates:[{offreId:"a",date,heure:"15:00"},{offreId:"b",date,heure:"08:00"},{offreId:"b",date,heure:"13:00"},{offreId:"b",date:"2027-01-10",heure:"13:00"},{offreId:"b",date:"2027-01-11",heure:"13:00"}],
+      fermetures:[{id:"f",du:"2027-01-11",au:"2027-01-11",motif:"Repos"}]},
+  },
+};
+const vue = <Saisie slug="cave" langueCave="fr" donnees={donnees} />;
+it("garde le jour et annonce l’heure la plus proche puis le jour sans créneau",()=>{
+  render(vue);
+  fireEvent.click(screen.getByLabelText("Dégustation"));
+  expect(screen.getByText(/heure a changé.*13:00/)).toBeVisible();
+  expect(document.querySelector('[name=date]')).toHaveValue(date);
+  fireEvent.click(screen.getByLabelText("Repas"));
+  expect(screen.getByText(/Pas de créneau ce jour pour cette offre/)).toBeVisible();
+});
+it("enchaîne offre puis jour sans attendre le réseau",()=>{
+  render(vue);
+  fireEvent.click(screen.getByLabelText("Dégustation"));
+  fireEvent.click(screen.getByLabelText(/Dimanche 10/));
+  expect(screen.getByLabelText("Dégustation")).toBeChecked();
+  expect(document.querySelector('[name=date]')).toHaveValue("2027-01-10");
+});
+it("montre le mois et autorise une fermeture avec forçage explicite",()=>{
+  render(vue);
+  expect(screen.getByText(/Sam 9 janv/)).toBeVisible();
+  fireEvent.click(screen.getByLabelText("Dégustation"));
+  fireEvent.click(screen.getByText("Plus tard"));
+  fireEvent.click(document.querySelector('[data-date="2027-01-11"]')!);
+  expect(screen.getByLabelText("Forcer la saisie")).not.toBeChecked();
+});
+it("reprend la version et les options, borne la quantité et recalcule le total",()=>{
+  render(<Saisie slug="cave" langueCave="fr" donnees={donnees} edition={{id:"1",nom:"Anna",heure:"15:00",adultes:3,enfants:0,remarques:"",version:"v1",options:[{nom:"Planchette",prixCentimes:1800,quantite:1}],prixDevisCentimes:null}} />);
+  expect(document.querySelector('[name=version]')).toHaveValue("v1");
+  expect(screen.getByText(/93\s*CHF/)).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Quantité : Planchette"),{target:{value:"9"}});
+  expect(screen.getByText(/129\s*CHF/)).toBeVisible();
+});
+it("ne promet aucun envoi par téléphone",()=>{
+  render(<FormulaireAnnulation slug="cave" id="1" version="v" motifs={["Météo"]} refus={false} prevenu="" telephone="0791234567" retour="/" />);
+  expect(screen.getByRole("link",{name:/079/})).toHaveAttribute("href","tel:0791234567");
+  expect(screen.getByRole("button",{name:"Annuler la réservation"})).toBeVisible();
+});
+it("exige une confirmation pour une visite passée",()=>{
+  render(<Saisie slug="cave" langueCave="fr" donnees={{...donnees,date:"2026-12-24",creneaux:[{...donnees.creneaux[0],heure:"08:00",etat:"passe"}]}} />);
+  expect(screen.getByLabelText(/Cette visite est dans le passé/)).not.toBeChecked();
+  expect(screen.getByRole("button",{name:"Enregistrer"})).toBeDisabled();
+});
+it("annonce l’enregistrement en cours",async()=>{
+  render(vue);
+  fireEvent.submit(screen.getByRole("form"));
+  expect(await screen.findByText("Enregistrement…")).toBeDisabled();
+});
+it("laisse le POST sans cookie atteindre le contrôle de session de l’action",()=>{
+  const res=proxy(new NextRequest("http://localhost/cave/test/reservations/nouvelle",{method:"POST",headers:{"next-action":"id"}}));
+  expect(res.headers.get("location")).toBeNull();
+});
+
+it("retrouve le brouillon de cet onglet après reconnexion, sans conserver le forçage", async () => {
+  sessionStorage.setItem("reservation:membre:cle", JSON.stringify({le:Date.now(), valeurs:{nom:"Alice",adultes:"4",contact:"0790000002",remarques:"Terrasse",forcer:"oui"}}));
+  render(<Saisie slug="cave" langueCave="fr" donnees={donnees} membre="membre" reprise="cle" />);
+  expect(await screen.findByDisplayValue("Alice")).toBeVisible();
+  expect(screen.getByLabelText("Combien (adultes)")).toHaveValue("4");
+  expect(screen.getByLabelText("Remarque (facultatif)")).toHaveValue("Terrasse");
+  expect(sessionStorage.getItem("reservation:membre:cle")).toBeNull();
+});
+
+it("ne promet une confirmation que si l’e-mail peut partir", () => {
+  const { rerender } = render(<Saisie slug="cave" langueCave="fr" donnees={{...donnees, envoiEmail:true}} />);
+  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), {target:{value:"anna@example.ch"}});
+  expect(screen.getByText("Enregistrer et confirmer")).toBeVisible();
+  rerender(vue);
+  expect(screen.queryByText("Enregistrer et confirmer")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), {target:{value:"079 000 00 02"}});
+  expect(screen.getByRole("link")).toHaveAttribute("href", "tel:+41790000002");
+});

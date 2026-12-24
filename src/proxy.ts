@@ -18,6 +18,8 @@ export function proxy(request: NextRequest) {
     if (assistant) reponse.cookies.set(COOKIE_ORIGINE, assistant, { path: pathname, maxAge: 86_400, httpOnly: true, secure: true, sameSite: "lax" });
     return reponse;
   }
+  // Une redirection 307 rejouerait le POST sur /connexion. L’action vérifie elle-même la session.
+  if (request.method === "POST" && /^\/cave\/[^/]+\/(reservations|agenda)(\/|$)/.test(pathname)) return NextResponse.next();
   if (request.cookies.has(COOKIE_SESSION)) return NextResponse.next();
   const url = new URL("/connexion", request.url);
   url.searchParams.set("suite", `${pathname}${search}`);

@@ -12,10 +12,21 @@ import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
 
-/** Une option choisie, copiée au moment de la réservation (le prix de l'offre peut changer ensuite). */
+/** Une option déjà vendue garde son prix, même retirée du catalogue. */
+export function optionsEdition(catalogue: {id: string; nom: string; prixCentimes: number}[], reservees: OptionReservee[]) {
+  const choix = catalogue.map(o => ({id:o.id, nom:o.nom, prixCentimes:o.prixCentimes, quantite:0}));
+  reservees.forEach((o, i) => {
+    const actuelle = choix.find(x => x.nom === o.nom && !x.quantite);
+    if (actuelle) Object.assign(actuelle, o);
+    else choix.push({...o, id: "reservee-" + i});
+  });
+  return choix;
+}
+
 export type OptionReservee = { nom: string; prixCentimes: number; quantite: number };
 
 export const MESSAGES_RESERVATION = {
+  perimee: "Cette réservation a changé entre-temps, recharge-la.",
   nom: "Indique au moins le nom du visiteur.",
   adultes: "Il faut au moins un adulte.",
   enfants: "Le nombre d'enfants ne peut pas être négatif.",
@@ -32,7 +43,7 @@ export const MESSAGES_RESERVATION = {
   externe: "Un rendez-vous de ton agenda relié occupe ce créneau.",
   motif: "Choisis un motif : il est noté dans l'historique.",
   action: "Cette action n'est plus possible pour cette réservation.",
-  prix: "Indique un prix par personne.",
+  prix: "Indique un prix entre 0,01 et 100 000 CHF par personne, avec deux décimales au maximum.",
   introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
   places: "Il n'y a plus assez de places sur ce créneau.",
 } as const;
@@ -151,10 +162,26 @@ export function etatDemande(tenueJusquAu: Date, maintenant: Date): { depasse: bo
   return { depasse: ecart < 0, heures: Math.ceil(Math.abs(ecart) / HEURE_MS) };
 }
 
-/** E3.1 — La saisie minimale. `null` = acceptée. */
 /** Garde-fou contre une faute de frappe (un chiffre de trop), bien au-delà du plus grand groupe d'une cave. */
 export const PERSONNES_MAX = 999;
 
+export function retardDemande(heures: number) {
+  return heures > 48 ? `En retard de ${Math.round(heures / 24)} jours` : `Délai dépassé depuis ${heures} h`;
+}
+
+export const PRIX_DEVIS_MAX = 10_000_000;
+/** Colonne montant_centimes, entier PostgreSQL signé. */
+export const MONTANT_MAX_CENTIMES = 2_147_483_647;
+
+/** Prix par personne en centimes. La saisie accepte la virgule et le point. */
+export function prixDevis(texte: string): number | null {
+  const valeur = texte.trim();
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(valeur)) return null;
+  const prix = Math.round(Number(valeur.replace(",", ".")) * 100);
+  return prix > 0 && prix <= PRIX_DEVIS_MAX ? prix : null;
+}
+
+/** E3.1 — La saisie minimale. `null` = acceptée. */
 export function verifierSaisie(s: { nom: string; adultes: number; enfants: number; langue: string; canal: string }): string | null {
   if (!s.nom.trim()) return MESSAGES_RESERVATION.nom;
   if (!Number.isInteger(s.adultes) || s.adultes < 1) return MESSAGES_RESERVATION.adultes;
@@ -246,6 +273,8 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
       return "Prix accepté, réservation confirmée";
     case "venue":
       return "Arrivée cochée";
+    case "pointage_annule":
+      return "Pointage annulé";
     case "absente":
       return "Marquée absente";
     default:

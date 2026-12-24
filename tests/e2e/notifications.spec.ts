@@ -31,7 +31,7 @@ test("confirmation en allemand : préparée, visible, et rien ne part en mode es
   await form.getByLabel("Nom").fill(nom);
   await form.getByLabel("Téléphone ou e-mail").fill(`katrin.${marque}@example.ch`);
   await form.getByText("DE", { exact: true }).click();
-  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
   fiche = page.url().split("?")[0];
   // L'envoi se fait juste après la réponse : on recharge jusqu'à voir le résultat.
@@ -70,7 +70,7 @@ test("le lieu de rendez-vous est dit en allemand quand la cave l'a traduit", asy
   await form.getByLabel("Nom").fill(`Lieu e2e ${marque}`);
   await form.getByLabel("Téléphone ou e-mail").fill(`lieu.${marque}@example.ch`);
   await form.getByText("DE", { exact: true }).click();
-  await form.getByRole("button", { name: "Enregistrer et confirmer" }).click();
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Lieu e2e ${marque}` })).toBeVisible();
   await expect(async () => {
     await page.reload();

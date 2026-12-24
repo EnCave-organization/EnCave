@@ -12,6 +12,7 @@ import { Loader } from "@/composants/loader";
 import { libellePlage } from "@/domaine/calendrier/format";
 import { refusDeplacement } from "@/domaine/reservations/regles";
 import { deplacerDate, nouvelleFermeture } from "../calendrier-actions";
+import { Prevenir } from "../reservations/prevenir";
 import { deplacer } from "../reservations/actions";
 import { AttenteEnvoi } from "@/composants/attente";
 
@@ -312,7 +313,7 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
               <h2 className="ec-card-title">Déplacer l&apos;événement ?</h2>
               <p className="muted">
                 Vers le {libellePlage(aConfirmer.vers, aConfirmer.vers).toLowerCase()}. {aConfirmer.prises} {aConfirmer.prises > 1 ? "personnes ont" : "personne a"} réservé :
-                leurs réservations suivent, et chaque visiteur reçoit un message.
+                leurs réservations suivent. Préviens les visiteurs qui ne peuvent pas recevoir d’e-mail.
               </p>
             </div>
             <div className="sh-foot">
@@ -328,7 +329,7 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
                   envoyer(c.offre, c.dateId, c.vers);
                 }}
               >
-                Déplacer et prévenir
+                Déplacer
               </button>
             </div>
           </div>
@@ -351,7 +352,7 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
  */
 export function GlisserReservations({ slug, retour, aujourdhui, children }: { slug: string; retour: string; aujourdhui: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [choix, setChoix] = useState<{ id: string; nom: string; date: string; heure: string; refus: string | null } | null>(null);
+  const [choix, setChoix] = useState<{ id: string; nom: string; version: string; telephone?: string; envoi: boolean; date: string; heure: string; refus: string | null } | null>(null);
   const resa = useRef<HTMLElement | null>(null);
   const cible = useRef<{ date: string; heure: string; el: HTMLElement } | null>(null);
   const CIBLES = "[data-c-heure], .ag-cell[data-date], [data-jour]";
@@ -388,7 +389,7 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
       if (!r || !c || (c.date === r.dataset.rDate && c.heure === r.dataset.rHeure)) return;
       // 5.7 : le créneau visé dit tout de suite s'il peut prendre ces personnes (places, blocage, fermeture), avant la confirmation.
       const refus = refusDeplacement(verifierCible(c.el, r.dataset.rOffre ?? "", c.heure), Number(r.dataset.rPers ?? "0"));
-      setChoix({ id: r.dataset.reservation!, nom: r.dataset.rNom ?? "", date: c.date, heure: c.heure, refus });
+      setChoix({ id: r.dataset.reservation!, version: r.dataset.rVersion ?? "", telephone: r.dataset.rTel, envoi: r.dataset.rEnvoi === "oui", nom: r.dataset.rNom ?? "", date: c.date, heure: c.heure, refus });
     },
     annuler: () => {
       resa.current?.removeAttribute("data-glisse");
@@ -402,6 +403,7 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
       {choix && (
         <div className="feuille" role="dialog" aria-label="Déplacer la réservation">
           <form action={deplacer.bind(null, slug, choix.id)} className="ec-card form">
+            <input type="hidden" name="version" value={choix.version} />
             <input type="hidden" name="retour" value={retour} />
             <input type="hidden" name="date" value={choix.date} />
             <input type="hidden" name="heure" value={choix.heure} />
@@ -409,7 +411,7 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
               <h2 className="ec-card-title">{choix.refus ? "Impossible de la déplacer là" : "Déplacer la réservation ?"}</h2>
               <p className="muted">
                 {choix.nom} : {libellePlage(choix.date, choix.date).toLowerCase()}, {choix.heure}.{" "}
-                {choix.refus ? "" : "Le visiteur reçoit un message avec la nouvelle heure."}
+                {choix.refus ? "" : choix.envoi ? "Le visiteur reçoit un message avec la nouvelle heure." : <Prevenir telephone={choix.telephone} />}
               </p>
               {choix.refus && (
                 <p className="banner banner--attention" role="alert">
@@ -422,7 +424,7 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
                 Annuler
               </button>
               <button type="submit" className="ec-btn ec-btn--primary" disabled={choix.refus !== null}>
-                Déplacer et prévenir
+                {choix.envoi ? "Déplacer et prévenir" : "Déplacer"}
               </button>
               <AttenteEnvoi />
             </div>

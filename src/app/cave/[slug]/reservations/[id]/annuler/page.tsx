@@ -1,3 +1,4 @@
+import { peutPrevenir } from "../../envoi";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Lien } from "@/composants/attente";
@@ -24,7 +25,7 @@ export default async function PageAnnuler({ params, searchParams }: PageProps<"/
   if (!r) notFound();
   const refus = r.statut === "demandee";
   const v = r.visiteur;
-  const prevenu = v.email || v.telephone ? `${v.nom} sera prévenu en ${LIBELLES_LANGUE[r.langue].toLowerCase()}.` : "Ce visiteur n'a ni e-mail ni téléphone : préviens-le toi-même.";
+  const prevenu = r.statut !== "a_payer" && peutPrevenir(cave.validation, v.email) ? `${v.nom} sera prévenu en ${LIBELLES_LANGUE[r.langue].toLowerCase()}.` : "";
   const de = retourValide(slug, q.de);
   const fiche = `/cave/${slug}/reservations/${id}${de ? `?de=${encodeURIComponent(de)}` : ""}`;
   // E8.3 — Ce qui sera rendu, dit avant de confirmer (campagne vigneron E6 à E8).
@@ -55,7 +56,7 @@ export default async function PageAnnuler({ params, searchParams }: PageProps<"/
           </span>
         </div>
       )}
-      <FormulaireAnnulation slug={slug} id={id} motifs={refus ? MOTIFS_REFUS : MOTIFS_ANNULATION} refus={refus} prevenu={prevenu} retour={fiche} de={de} />
+      <FormulaireAnnulation key={r.modifieeLe.toISOString()} version={r.modifieeLe.toISOString()} telephone={v.telephone} slug={slug} id={id} motifs={refus ? MOTIFS_REFUS : MOTIFS_ANNULATION} refus={refus} prevenu={prevenu} retour={fiche} de={de} />
     </>
   );
 }

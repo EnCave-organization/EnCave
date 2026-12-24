@@ -85,3 +85,9 @@ it.each(["proprietaire", "bureau", "accueil"])("fiche et accès au lien personne
     role = "proprietaire";
   }
 });
+
+it("donne un accès direct à la recherche", async () => {
+  render(await PageReservations({ params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({}) }));
+  expect(screen.getByRole("link", { name: "Rechercher" })).toHaveAttribute("href", "#recherche");
+  expect(screen.getByRole("searchbox")).toHaveAttribute("id", "recherche");
+});

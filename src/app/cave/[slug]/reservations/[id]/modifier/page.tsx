@@ -1,3 +1,5 @@
+import { peutPrevenir } from "../../envoi";
+import type { OptionReservee } from "@/domaine/reservations/regles";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Lien } from "@/composants/attente";
@@ -29,15 +31,30 @@ export default async function PageModifier({ params, searchParams }: PageProps<"
           <h1 className="title-page">Modifier la réservation</h1>
           <p className="sum">
             {r.titreOffre} · <span className="num">N° {r.numero}</span>
-            {r.statut === "confirmee" && " · le visiteur reçoit la nouvelle confirmation"}
           </p>
         </div>
       </div>
       <Saisie
+        membre={cave.acces.membreId}
+        reprise={typeof q.reprise === "string" ? q.reprise : undefined}
+        key={r.modifieeLe.toISOString()}
         slug={slug}
         donnees={donnees}
         langueCave={r.langue}
-        edition={{ id: r.id, nom: r.visiteur.nom, heure: date === r.date ? r.heure : "", adultes: r.adultes, enfants: r.enfants, remarques: r.remarques }}
+        edition={{
+          id: r.id,
+          version: r.modifieeLe.toISOString(),
+          date: r.date,
+          heure: date === r.date ? r.heure : "",
+          adultes: r.adultes,
+          enfants: r.enfants,
+          remarques: r.remarques,
+          options: r.options as OptionReservee[],
+          prixDevisCentimes: r.prixDevisCentimes,
+          nom: r.visiteur.nom,
+          telephone: r.visiteur.telephone,
+          envoi: r.statut === "confirmee" && peutPrevenir(cave.validation, r.visiteur.email),
+        }}
       />
     </>
   );
