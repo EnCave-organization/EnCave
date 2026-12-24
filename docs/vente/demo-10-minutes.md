@@ -1,12 +1,12 @@
 ---
 type: vente
-maj: 2026-12-18
+maj: 2026-12-24
 ---
 
 # La démo de 10 minutes
 
-> Pour les entretiens de janvier avec les caves de Chamoson ([[vente/approche-chamoson]], partie « Montrer »).
-> Tout se fait sur ton téléphone, avec la cave fictive « Cave des Trois Murets » (Fully). Rien ne part : les e-mails sont en mode essai et le paiement est en mode test.
+> Pour les entretiens de janvier avec les caves de Chamoson ([approcher les caves de Chamoson](approche-chamoson.md), partie « Montrer »).
+> Tout se fait sur ton téléphone, avec la cave fictive « Cave des Trois Murets » (Fully). Les e-mails sont en mode test : ils arrivent tous chez toi, jamais chez un visiteur. Le paiement est en mode test aussi.
 
 ## La veille (5 minutes)
 
@@ -24,7 +24,7 @@ Reprends à chaque fois ce que le vigneron vient de raconter (« tu disais que l
 ### 1. « Ton matin » : Aujourd'hui (1 min 30)
 - Écran **Aujourd'hui**. « C'est la première chose que tu vois. Qui vient, à quelle heure, combien, quelle langue. »
 - Montre Claire Rochat à 15 h : « Allergie aux noix », écrit par le visiteur. « Tu le sais avant qu'il arrive. »
-- En haut, **À faire** : la famille Vouilloz demande une visite des vignes. Touche **Confirmer**. « Voilà. Le message part au visiteur, dans sa langue. Pas besoin d'ouvrir quoi que ce soit. »
+- En haut, **À faire** : la famille Vouilloz demande une visite des vignes. Touche **Confirmer**. « Voilà. En service, le message part au visiteur, dans sa langue. Aujourd'hui, en test, il arrive chez moi. »
 - Touche **Arrivé** sur James Carter : « Le jour J, tu coches d'un doigt. Le lendemain, il reçoit un merci en anglais, avec ton lien d'avis Google. »
 
 ### 2. « Ta dégustation en allemand » : une offre (1 min 30)
@@ -33,15 +33,15 @@ Reprends à chaque fois ce que le vigneron vient de raconter (« tu disais que l
 
 ### 3. « Le Zurichois qui réserve à 23 h » : la page visiteur (2 min)
 - Passe à l'onglet de la page visiteur, en allemand. « C'est ce que voit un touriste qui clique sur ton Instagram ou ton site. »
-- Choisis la dégustation, un jour, une heure, deux personnes, une planchette. Arrête-toi avant d'envoyer (ou envoie avec un nom de test : rien ne part).
+- Choisis la dégustation, un jour, une heure, deux personnes, une planchette. Arrête-toi avant d'envoyer (ou envoie avec un nom de test et ton adresse : en mode test, l'e-mail arrive chez toi).
 - Montre le bas de page : **Impressum und Bedingungen**. « Tes mentions et tes conditions d'annulation, en allemand, écrites pour toi. C'est aussi ce que TWINT demande. »
-- Si la cave encaisse des événements : ouvre la **Soirée raclette** : le visiteur paie tout de suite, TWINT ou carte, l'argent va sur ton compte. (Carte de test : 4242 4242 4242 4242, n'importe quelle date future.)
+- Si la cave encaisse des événements : ouvre la **Soirée raclette** : le visiteur paie tout de suite par carte, et l'argent irait sur ton compte. Dis-le : c'est un essai sans argent réel, et TWINT attend encore sa validation. (Carte de test : 4242 4242 4242 4242, n'importe quelle date future.)
 
 ### 4. « Le mail en allemand que tu repousses » : Demandes (2 min)
 - **Demandes**. Ouvre le message d'Anna Müller (en allemand).
 - « EnCave l'a lu : six personnes, samedi 15 h, dégustation. Tu as la traduction en français, et la réponse est déjà prête dans sa langue, avec les vraies places libres et le prix. Tu touches Envoyer, et la réservation s'inscrit quand elle confirme. »
 - Montre aussi le groupe de 25 de Genève : « Un groupe, il te propose de chiffrer. »
-- Phrase honnête : « Aujourd'hui, on colle le message reçu. Pendant le pilote, on branche ta boîte e-mail et ton WhatsApp, et ça arrive tout seul. »
+- Phrase honnête : « Aujourd'hui, on colle le message reçu. WhatsApp est préparé, il attend une démarche chez Meta. Ta boîte e-mail, ce n'est pas encore construit. »
 
 ### 5. « Entre deux rangs » : l'assistant à la voix (1 min 30)
 - Touche le **micro** en haut à droite. Dis : « Ajoute six personnes samedi à 15 heures, groupe Müller. »
@@ -56,7 +56,7 @@ Puis tais-toi. Regarde sa réaction. La question qui compte : **« Qu'est-ce qui
 
 - **Le réseau est mauvais** (cave en sous-sol) : la première page peut mettre une seconde de plus (base endormie). Ouvre les pages avant d'entrer, ou montre le film d'une minute : https://encave-ashen.vercel.app/demo
 - **Une page affiche une erreur** : passe à l'écran suivant, note l'heure, dis-le moi après. Ne cherche pas à réparer devant la cave.
-- **Il te demande le prix** : la grille est sur la landing (Essentiel 90, Cave 190 CHF par mois), gratuit pendant le pilote si tu le confirmes, puis -50 % à vie pour les 5 premières caves (D-093).
+- **Il te demande le prix** : la grille est sur la landing (Essentiel 90, Cave 190 CHF par mois), pour le pilote [à trancher par Sam : gratuité et durée du pilote], puis -50 % à vie pour les 5 premières caves (D-093).
 
 ## Ce qu'il ne faut pas montrer
 
