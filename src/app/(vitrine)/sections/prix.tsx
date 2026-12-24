@@ -1,10 +1,10 @@
-import { phraseEssai, placesFondatricesRestantes } from "@/lib/offre-commerciale";
-import { formules, offreFondatrice } from "../offre-vitrine";
+import { FORMULES, phraseEssai, phraseOffreFondatrice, placesFondatricesRestantes, prixFondateur } from "@/lib/offre-commerciale";
 import { InterrupteurPrix } from "../interrupteur-prix";
 import { lienContact } from "../liens";
 import { Icone } from "./icones";
 
 export function Prix() {
+  const formules = FORMULES.map((f) => ({ ...f, prixFondateur: prixFondateur(f.prix) }));
   const moities = formules.map((f) => f.prixFondateur);
   const contact = lienContact();
   return (
@@ -17,7 +17,7 @@ export function Prix() {
 
         <InterrupteurPrix formules={formules} placesRestantes={placesFondatricesRestantes()} />
 
-        <p className="found rv">{offreFondatrice()} Moitié prix, c&apos;est {moities[0]}, {moities[1]} ou {moities[2]} CHF par mois. {phraseEssai()}</p>
+        <p className="found rv">{phraseOffreFondatrice()} Moitié prix, c&apos;est {moities[0]}, {moities[1]} ou {moities[2]} CHF par mois. {phraseEssai()}</p>
 
         {contact && (
           <div className="v-small rv">

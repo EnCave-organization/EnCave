@@ -6,7 +6,7 @@ export function Fully() {
       </div>
       <div className="giant" aria-hidden="true"><div className="gtrack" id="gtrack"><span>Fully, Valais</span><span>Fully, Valais</span><span>Fully, Valais</span><span>Fully, Valais</span></div></div>
       <div className="wrap">
-        <p className="lead rv">Pour les premières caves, je viens saisir vos offres avec vous.</p>
+        <p className="lead rv">EnCave est né à Fully, en Valais, au milieu des vignes. Pour les premières caves, je viens saisir vos offres avec vous.</p>
       </div>
     </section>
   );

@@ -1,5 +1,4 @@
-import { phraseEssai } from "@/lib/offre-commerciale";
-import { offreFondatrice } from "../offre-vitrine";
+import { phraseEssai, phraseOffreFondatrice } from "@/lib/offre-commerciale";
 import { BoutonOuvrir } from "./bouton-ouvrir";
 
 export function AppelFinal() {
@@ -11,7 +10,7 @@ export function AppelFinal() {
         <blockquote className="rv">Toi à la vigne, tes agents au bureau.</blockquote>
         <div className="v-acts rv">
           <span className="magz"><BoutonOuvrir classe="inv lg" magnetique /></span>
-          <p className="note">{offreFondatrice()} {phraseEssai()}</p>
+          <p className="note">{phraseOffreFondatrice()} {phraseEssai()}</p>
         </div>
       </div>
     </section>

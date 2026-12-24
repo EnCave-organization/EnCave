@@ -9,13 +9,13 @@ import { urlDuSite } from "@/lib/url-site";
 export function GET() {
   const base = urlDuSite();
   const lien = (chemin: string) => new URL(chemin, base).href;
-  const formules = FORMULES.map((f) => `- ${f.nom}, ${f.prix} CHF par mois${f.statut === "bientot" ? " (bientôt)" : ""} : ${f.caracteristiques.map((c) => c.texte).join(" ; ")}`);
+  const formules = FORMULES.map((f) => `- ${f.nom}, ${f.prix} CHF par mois${f.statut === "bientot" ? " (pas encore disponible)" : ""} : ${f.caracteristiques.map((c) => c.texte).join(" ; ")}`);
   const texte = [
     "# EnCave",
     "",
     "> Le gestionnaire de réservations des caves du Valais (Suisse) : dégustations, visites, événements et forfaits. « Toi à la vigne, tes agents au bureau. »",
     "",
-    "La cave saisit ses offres et ses disponibilités une fois. Ses visiteurs réservent en français, en allemand ou en anglais, sur son site ou sur sa page EnCave, et tout arrive dans le même agenda. Un assistant IA prépare les réponses aux e-mails et aux messages.",
+    "La cave saisit ses offres et ses disponibilités une fois. Ses visiteurs réservent en français, en allemand ou en anglais, sur son site ou sur sa page EnCave, et tout arrive dans le même agenda. La cave colle le message reçu dans EnCave. L'assistant prépare une réponse dans la langue du visiteur. La cave la relit avant de l'envoyer. La liaison directe avec l'e-mail et WhatsApp n'est pas encore ouverte.",
     "",
     "## Pour les caves",
     "",
@@ -26,6 +26,8 @@ export function GET() {
     "## Formules",
     "",
     ...formules,
+    "",
+    "Le paiement en ligne est encore en mode test. Les e-mails de connexion arrivent uniquement aux adresses de test.",
     "",
     `${phraseOffreFondatrice()} ${phraseEssai()}`,
     "",

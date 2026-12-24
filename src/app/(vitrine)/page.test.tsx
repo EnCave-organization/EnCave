@@ -36,13 +36,13 @@ describe("landing « / »", () => {
   it("écrit sous les prix la phrase de l'offre fondatrice, les prix fondateurs et l'essai", () => {
     const { container } = render(<Accueil />);
     expect(texte(container.querySelector(".found"))).toBe(
-      "Moitié prix à vie. Encore 5 places fondatrices. Moitié prix, c'est 45, 95 ou 195 CHF par mois. Ensuite, 30 jours d'essai, sans carte.",
+      "Gratuit pendant le pilote, puis moitié prix à vie. Encore 5 places fondatrices. Moitié prix, c'est 45, 95 ou 195 CHF par mois. Ensuite, 30 jours d'essai, sans carte.",
     );
   });
 
   it("dit l'offre fondatrice de la même façon dans le hero, sous les prix et sous l'appel final", () => {
     const { container } = render(<Accueil />);
-    const phrase = "Moitié prix à vie. Encore 5 places fondatrices.";
+    const phrase = "Gratuit pendant le pilote, puis moitié prix à vie. Encore 5 places fondatrices.";
     expect(texte(container.querySelector(".hero .founders"))).toBe(phrase);
     expect(texte(container.querySelector(".found"))).toContain(phrase);
     expect(texte(container.querySelector(".final .note"))).toBe(`${phrase} Ensuite, 30 jours d'essai, sans carte.`);
@@ -72,9 +72,9 @@ describe("landing « / »", () => {
     expect(texte(container.querySelectorAll(".plan")[2].querySelector(".feat li"))).toBe("Tout ce qu'il y a dans Cave");
   });
 
-  it("décrit la réservation sans promettre de réponse automatique ni de pilote gratuit", () => {
+  it("décrit la réservation sans promettre de réponse automatique", () => {
     const { container } = render(<Accueil />);
-    expect(texte(container)).not.toMatch(/pilote|répond à vos visiteurs|répond seul|réponse automatique|première réservation le jour même/i);
+    expect(texte(container)).not.toMatch(/répond à vos visiteurs|répond seul|réponse automatique|première réservation le jour même/i);
     expect(texte(container.querySelector(".hero .sub"))).toContain("en français, en allemand ou en anglais");
   });
 
@@ -120,7 +120,7 @@ describe("landing « / »", () => {
 
   it("propose une visite à la cave et précise à qui appartiennent les clients", () => {
     const { container } = render(<Accueil />);
-    expect(texte(container.querySelector("#fully .lead"))).toBe("Pour les premières caves, je viens saisir vos offres avec vous.");
+    expect(texte(container.querySelector("#fully .lead"))).toBe("EnCave est né à Fully, en Valais, au milieu des vignes. Pour les premières caves, je viens saisir vos offres avec vous.");
     expect(texte(container.querySelector("footer"))).not.toContain("Fully, Valais");
     const faq = texte(container.querySelector(".qa"));
     expect(faq).toContain("Qui met mes offres en ligne ?Je viens à la cave et nous le faisons ensemble, en une heure.");
