@@ -6,7 +6,7 @@ export function Assistant() {
       <div className="wrap grid">
         <div>
           <h2 data-split>Un message en allemand ? Collez-le, la réponse est prête à relire.</h2>
-          <p className="lead rv">Vous collez le message reçu. EnCave regarde vos créneaux libres et prépare la réponse dans la langue du visiteur, avec le lien pour réserver. Vous relisez, puis vous envoyez.</p>
+          <p className="lead rv">Vous collez le message reçu. EnCave regarde vos créneaux libres et prépare la réponse dans la langue du visiteur, avec le lien pour réserver. Vous relisez, puis vous envoyez. L&apos;assistant fait partie de la formule Cave.</p>
           <p className="motto rv">La liaison directe avec votre e-mail et votre WhatsApp n&apos;est pas encore ouverte.</p>
         </div>
         <div className="mails" id="mails">

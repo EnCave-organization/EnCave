@@ -11,7 +11,17 @@ async function descendre(page: Page) {
   }
 }
 
-const largeurPage = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
+async function verifierLargeur(page: Page) {
+  const debordements = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.querySelectorAll(".vitrine *")].flatMap((el) => {
+      if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return [];
+      const { right } = el.getBoundingClientRect();
+      return right > window.innerWidth ? [{ element: el.outerHTML.slice(0, 100), right }] : [];
+    });
+  });
+  expect(debordements).toEqual([]);
+}
 
 test("la page répond 200 et son titre de niveau 1 est visible", async ({ page }) => {
   const reponse = await page.goto("/");
@@ -21,13 +31,19 @@ test("la page répond 200 et son titre de niveau 1 est visible", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Vos dégustations se remplissent pendant que vous êtes à la vigne.");
 });
 
-test("aucun défilement horizontal, en haut comme en bas", async ({ page }) => {
-  await page.goto("/");
-  const ecran = page.viewportSize()!;
-  expect(await largeurPage(page)).toBeLessThanOrEqual(ecran.width);
-  await descendre(page);
-  expect(await largeurPage(page)).toBeLessThanOrEqual(ecran.width);
-});
+for (const width of [390, 1440]) {
+  test.describe(`largeur de ${width} px`, () => {
+    // Sans animation, toutes les sections sont visibles et le décor défilant est au repos.
+    test.use({ viewport: { width, height: 844 }, hasTouch: width === 390, reducedMotion: "reduce" });
+
+    test("aucun élément visible ne dépasse, même avec la FAQ ouverte", async ({ page }) => {
+      await page.goto("/");
+      await verifierLargeur(page);
+      await page.locator(".qa details").evaluateAll((questions) => questions.forEach((q) => q.setAttribute("open", "")));
+      await verifierLargeur(page);
+    });
+  });
+}
 
 test("aucune erreur dans la console, de l'arrivée au bas de la page", async ({ page }) => {
   const erreurs: string[] = [];
@@ -272,7 +288,7 @@ test("« Voir une démo » mène au film ; au téléphone, seul le format portra
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("EnCave en une minute.");
   await expect(page.locator("video.pdemo-portrait")).toBeVisible();
   await expect(page.locator("video.pdemo-paysage")).toBeHidden();
-  expect(await largeurPage(page)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await verifierLargeur(page);
   // Le film visible démarre seul, sans le son ; l'autre format ne télécharge rien.
   await expect(page.getByRole("button", { name: "Activer le son" })).toBeVisible();
   const lecture = await page.evaluate(() => [...document.querySelectorAll("video")].map((v) => ({ muet: v.muted, charge: v.readyState > 0 })));

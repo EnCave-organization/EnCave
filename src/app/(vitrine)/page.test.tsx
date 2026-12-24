@@ -85,6 +85,7 @@ describe("landing « / »", () => {
     expect(assistant).toContain("Un message en allemand ? Collez-le");
     expect(assistant).toContain("Vous collez le message reçu.");
     expect(assistant).toContain("Vous relisez, puis vous envoyez.");
+    expect(assistant).toContain("L'assistant fait partie de la formule Cave.");
     expect(assistant).toContain("La liaison directe avec votre e-mail et votre WhatsApp n'est pas encore ouverte.");
     expect(texte(container.querySelector(".qa"))).not.toContain("WhatsApp");
   });
@@ -94,6 +95,25 @@ describe("landing « / »", () => {
     expect(texte(container)).not.toMatch(/rappel envoyé|confirmation envoyée|vos visiteurs reçoivent les messages/i);
     expect(texte(container.querySelector(".qa"))).toContain("Les e-mails sont encore en mode test.");
     expect(texte(container.querySelector("#prix .lead"))).toContain("Le paiement en ligne est encore en mode test.");
+  });
+
+  it("attend la fin de la dictée pour rédiger la fiche", () => {
+    const { container } = render(<Accueil />);
+    expect(texte(container.querySelector("#comment"))).toContain("Vous dictez, EnCave écrit la fiche.");
+    expect(texte(container)).not.toContain("pendant que vous parlez");
+  });
+
+  it.each([".plan:first-child", ".qa"])("précise quand les visiteurs recevront leurs e-mails dans %s", (selecteur) => {
+    const { container } = render(<Accueil />);
+    const texteEnvois = texte(container.querySelector(selecteur));
+    expect(texteEnvois).toMatch(/e-mails (sont )?prêts/i);
+    expect(texteEnvois).toMatch(/confirmation et rappel de la veille (dès|seront envoyés à) la mise en service de votre cave/i);
+  });
+
+  it("date les deux envois dans l'aperçu de la cave fictive", () => {
+    const { container } = render(<Accueil />);
+    expect(texte(container.querySelector(".float.a"))).toContain("Rappel de la veille dès la mise en service");
+    expect(texte(container.querySelector(".float.b"))).toContain("Confirmation dès la mise en service");
   });
 
   it("annonce les liaisons à venir dans la formule Cave", () => {
@@ -121,9 +141,9 @@ describe("landing « / »", () => {
   it("propose une visite à la cave et précise à qui appartiennent les clients", () => {
     const { container } = render(<Accueil />);
     expect(texte(container.querySelector("#fully .lead"))).toBe("EnCave est né à Fully, en Valais, au milieu des vignes. Pour les premières caves, je viens saisir vos offres avec vous.");
-    expect(texte(container.querySelector("footer"))).not.toContain("Fully, Valais");
+    expect(texte(container.querySelector("footer"))).toContain("Fully, Valais");
     const faq = texte(container.querySelector(".qa"));
-    expect(faq).toContain("Qui met mes offres en ligne ?Je viens à la cave et nous le faisons ensemble, en une heure.");
+    expect(faq).toContain("Qui met mes offres en ligne ?Pour les premières caves, je viens à la cave et nous le faisons ensemble, en une heure.");
     expect(faq).toContain("Mes clients, ils sont à qui ?À vous. Votre cave est séparée des autres.");
   });
 
@@ -257,10 +277,10 @@ describe("landing « / »", () => {
     expect(lien.getAttribute("href")).toBe("/connexion");
   });
 
-  it("garde huit questions dans la FAQ, repliées au départ", () => {
+  it("garde neuf questions dans la FAQ, repliées au départ", () => {
     const { container } = render(<Accueil />);
     const questions = container.querySelectorAll(".qa details");
-    expect(questions).toHaveLength(8);
+    expect(questions).toHaveLength(9);
     for (const d of questions) expect(d.hasAttribute("open")).toBe(false);
   });
 

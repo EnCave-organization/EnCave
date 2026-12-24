@@ -62,7 +62,7 @@ export const FORMULES: Formule[] = [
       { texte: "Offres traduites par l'IA" },
       { texte: "Agenda relié à Google et Outlook" },
       { texte: "Réservations en ligne" },
-      { texte: "Messages au visiteur dans sa langue, rappel de la veille" },
+      { texte: "E-mails prêts dans la langue du visiteur. Confirmation et rappel de la veille dès la mise en service de votre cave" },
       { texte: "Bouton de réservation pour votre site, lien et QR code" },
       { texte: "La liste du jour" },
       { texte: "Deux comptes" },

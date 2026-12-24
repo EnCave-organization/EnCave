@@ -9,7 +9,7 @@ import { urlDuSite } from "@/lib/url-site";
 export function GET() {
   const base = urlDuSite();
   const lien = (chemin: string) => new URL(chemin, base).href;
-  const formules = FORMULES.map((f) => `- ${f.nom}, ${f.prix} CHF par mois${f.statut === "bientot" ? " (pas encore disponible)" : ""} : ${f.caracteristiques.map((c) => c.texte).join(" ; ")}`);
+  const formules = FORMULES.map((f) => `- ${f.nom}, ${f.prix} CHF par mois${f.statut === "bientot" ? " (pas encore disponible)" : ""} : ${f.caracteristiques.map((c) => c.texte.replace(/\.$/, "")).join(" ; ")}`);
   const texte = [
     "# EnCave",
     "",
@@ -27,7 +27,7 @@ export function GET() {
     "",
     ...formules,
     "",
-    "Le paiement en ligne est encore en mode test. Les e-mails de connexion arrivent uniquement aux adresses de test.",
+    "Le paiement en ligne est encore en mode test. Seules les adresses de test reçoivent les e-mails. Les e-mails aux visiteurs sont prêts. La confirmation et le rappel de la veille partiront à la mise en service de la cave.",
     "",
     `${phraseOffreFondatrice()} ${phraseEssai()}`,
     "",
