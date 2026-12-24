@@ -144,7 +144,7 @@ describe("E4.1 — message au visiteur", () => {
   it("prix proposé (devis) : prix par personne, total et bouton pour accepter", () => {
     const m = rendreMessageVisiteur({ ...base, langue: "en", type: "devis", modePrix: "sur_devis", montantCentimes: null, details: { prixCentimes: 5800, montantCentimes: 81200 } });
     expect(m.texte).toContain("58 CHF per person, 812 CHF in total");
-    expect(m.texte).toContain("Accept quote and book");
+    expect(m.texte).toContain("Accept the price");
   });
   it("modèle de la cave : son sujet et son texte, avec {offre} et {date}", () => {
     const m = rendreMessageVisiteur({ ...base, modele: { sujet: "Bis bald: {offre}", texte: "Wir sehen uns am {date}." } });
@@ -310,7 +310,49 @@ it("rappel encore ouvert : indique comment annuler en ligne", () => {
 });
 
 it("le devis et le merci conviennent aussi à une visite hors du caveau", () => {
-  expect(rendreMessageVisiteur({ ...base, type: "devis" }).texte).toContain("Offerte annehmen");
-  expect(rendreMessageVisiteur({ ...base, langue: "en", type: "devis" }).texte).toContain("Accept quote");
+  expect(rendreMessageVisiteur({ ...base, type: "devis" }).texte).toContain("Preis annehmen");
+  expect(rendreMessageVisiteur({ ...base, langue: "en", type: "devis" }).texte).toContain("Accept the price");
   expect(rendreMessageVisiteur({ ...base, type: "remerciement" }).texte).not.toContain("Weinkeller");
+});
+
+it.each([
+  ["fr", "Voici les détails de votre visite"],
+  ["de", "Hier finden Sie die Angaben zu Ihrem Besuch"],
+  ["en", "Here are your updated booking details"],
+] as const)("%s : modification choisie par le visiteur", (langue, texte) => {
+  const m = rendreMessageVisiteur({ ...base, langue, type: "modification" });
+  expect(m.texte).toContain(texte);
+  expect(m.html).toContain(texte);
+});
+
+it("pied de page allemand sans virgule parasite", () => {
+  expect(rendreMessageVisiteur(base).texte).toContain("Diese Nachricht betrifft Ihren Besuch bei " + base.cave.nom);
+});
+
+it("un ancien remboursement ne promet pas un état inconnu", () => {
+  for (const langue of ["fr", "de", "en"] as const) {
+    const m = rendreMessageVisiteur({ ...base, langue, type: "remboursement", details: { montantCentimes: 500 } });
+    expect(m.texte).toContain("5 CHF");
+    expect(m.texte).not.toMatch(/l'état|den Stand|status of/);
+  }
+});
+
+it("distingue la date de visite et donne une marche à suivre en cas d'échec", () => {
+  for (const [langue, visite, contact] of [
+    ["fr", "Visite du", "contactez-nous"],
+    ["de", "Besuch am", "kontaktieren Sie uns"],
+    ["en", "Visit on", "contact us"],
+  ] as const) {
+    const p = { ...base, langue, type: "remboursement" as const, details: { montantCentimes: 500 } };
+    expect(rendreMessageVisiteur({ ...p, remboursement: "reussi" }).sujet).toContain(visite);
+    for (const type of ["annulation", "remboursement"] as const) {
+      const m = rendreMessageVisiteur({ ...p, type, remboursement: "echoue", details: { montantCentimes: 500, rembourseCentimes: 500 } });
+      expect(m.texte).toContain(contact);
+    }
+  }
+});
+
+it("aperçu sur une visite passée : aucune consigne d'annulation", () => {
+  const m = rendreMessageVisiteur({ ...base, langue: "fr", type: "rappel", etat: "passee" });
+  expect(m.texte).not.toMatch(/délai|annuler/);
 });

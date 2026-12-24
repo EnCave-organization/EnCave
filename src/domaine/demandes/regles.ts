@@ -8,6 +8,8 @@ import type { Creneau } from "@/domaine/calendrier/regles";
 import { formaterChf } from "@/domaine/offres/format";
 import type { Langue, ModePrix } from "@/domaine/offres/choix";
 import { jourEnLangue } from "@/domaine/notifications/regles";
+import { issueEnLigne } from "@/domaine/module/regles";
+import { aPayerEnLigne } from "@/domaine/paiement/regles";
 import { montantReservation } from "@/domaine/reservations/regles";
 import type { ModePaiement } from "@/domaine/paiement/choix";
 import type { Analyse } from "./analyse";
@@ -212,7 +214,11 @@ export type ReponseComposee = { sujet: string; texte: string };
 export function composerReponse(p: {
   langue: Langue;
   nom: string | null;
-  offre: Pick<OffreDemande, "modePrix" | "prixCentimes" | "prixEnfantCentimes"> & { titre: string };
+  offre: Pick<OffreDemande, "titre" | "confirmation" | "modePrix" | "prixCentimes" | "prixEnfantCentimes"> & {
+    modeDisponibilite: string;
+    acomptePourcent: number | null;
+  };
+  enLigneDisponible: boolean;
   dateVoulue: DateLocale;
   personnes: { adultes: number; enfants: number };
   creneaux: CreneauPropose[];
@@ -225,6 +231,9 @@ export function composerReponse(p: {
   const jour = (d: DateLocale) => jourEnLangue(d, p.langue, { annee: false });
   const n = p.personnes.adultes + p.personnes.enfants;
   const total = montantReservation(p.offre, p.personnes.adultes, p.personnes.enfants, []);
+  const aPayer = issueEnLigne(p.offre).type === "confirmee" && p.enLigneDisponible
+    ? aPayerEnLigne(p.modePaiement, total, p.offre.acomptePourcent) : 0;
+  const paiement = !total || p.modePaiement === "aucun" ? "" : M.paiement[aPayer > 0 ? p.modePaiement : "sur_place"];
   const prix =
     p.offre.modePrix === "par_personne"
       ? M.prix.par_personne(formaterChf(p.offre.prixCentimes ?? 0), formaterChf(total ?? 0), n)
@@ -237,7 +246,7 @@ export function composerReponse(p: {
     (p.alternatives ? M.complet : M.merci)(p.offre.titre, jour(p.dateVoulue)),
     ...p.creneaux.map((c) => M.ligne(jour(c.date), c.heure, c.restantes)),
     "",
-    [prix, p.offre.modePrix === "gratuit" ? "" : M.paiement[p.modePaiement]].filter(Boolean).join(" "),
+    [prix, paiement].filter(Boolean).join(" "),
     "",
     `${M.reserver} ${p.lien}`,
     M.ouRepondre,

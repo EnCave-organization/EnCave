@@ -8,7 +8,7 @@ import { LIBELLES_LANGUE, type Langue, type ModePrix, type TypeOffre } from "@/d
 import { formaterChf } from "@/domaine/offres/format";
 import type { EtatDevis, StatutReservation, TypeMessage } from "@/domaine/reservations/choix";
 import { LIBELLES_ALERTE, LIBELLES_ETAT_ENVOI, MODE_ENVOI_PAR_DEFAUT, MODES_ENVOI, RAPPEL_DELAI_MIN_HEURES, type EtatEnvoi, type ModeEnvoi, type TypeAlerte } from "./choix";
-import { LIBELLES, LOCALES, MODELES_DEPART, MOTIFS_TRADUITS, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
+import { LIBELLES, LOCALES, MODELES_DEPART, MOTIFS_TRADUITS, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
 import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
@@ -199,7 +199,8 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const defaut = MODELES_DEPART[d.type][d.langue];
   const titre = d.type === "remboursement" && d.remboursement && modele.sujet === defaut.sujet
     ? remboursement : remplir(modele.sujet, v).trim();
-  const sujet = modele.sujet === defaut.sujet ? `${titre} · ${jour}, ${L.heure(d.heure)}` : titre;
+  const visite = d.type === "remboursement" ? `${L.visite} ${jour}` : jour;
+  const sujet = modele.sujet === defaut.sujet ? `${titre} · ${visite}, ${L.heure(d.heure)}` : titre;
   const paragraphe = remplir(modele.texte, v).trim();
 
   const merci = d.type === "remerciement";
@@ -230,7 +231,8 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
 
   const extra = d.type === "modification" ? changements(d.details, d.langue) : [];
   const ferme = d.type === "rappel" && d.etat !== "modifiable";
-  if (d.type === "rappel") extra.push(ferme || !d.lien ? L.contact : L.ouvert);
+  if (etat === "echoue" || etat === "annule") extra.push(L.aideRemboursement);
+  if (d.type === "rappel" && d.etat !== "passee") extra.push(ferme || !d.lien ? L.contact : L.ouvert);
   if (d.type === "annulation") {
     const motif = motifPour(d.details.motif, d.langue);
     if (motif) lignes.push([L.motif, motif]);
@@ -244,7 +246,7 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const boutons: [string, string][] = [];
   if (merci) {
     if (typeof d.details.avis === "string" && /^https:\/\//.test(d.details.avis)) boutons.push([L.avis, d.details.avis]);
-  } else if (d.lien && d.type === "devis") boutons.push([L.accepter, d.lien]);
+  } else if (d.lien && d.type === "devis") boutons.push([TEXTES_LIEN[d.langue].accepter, d.lien]);
   else if (d.lien && d.type === "demande_recue") boutons.push([L.demande, d.lien]);
   else if (d.lien && d.type !== "annulation" && d.type !== "remboursement") {
     if (!ferme) boutons.push([L.gerer, d.lien]);

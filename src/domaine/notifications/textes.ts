@@ -18,9 +18,9 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
     en: { sujet: "Your booking is confirmed", texte: "We look forward to welcoming you. Here are the details of your visit." },
   },
   modification: {
-    fr: { sujet: "Votre réservation a changé", texte: "Si ce changement ne vous convient pas, contactez-nous." },
-    de: { sujet: "Ihre Buchung wurde geändert", texte: "Falls die Änderung für Sie nicht passt, melden Sie sich bitte bei uns." },
-    en: { sujet: "Your booking has changed", texte: "Please contact us if the change doesn't work for you." },
+    fr: { sujet: "Votre réservation a changé", texte: "Voici les détails de votre visite après la modification." },
+    de: { sujet: "Ihre Buchung wurde geändert", texte: "Hier finden Sie die Angaben zu Ihrem Besuch nach der Änderung." },
+    en: { sujet: "Your booking has changed", texte: "Here are your updated booking details." },
   },
   annulation: {
     fr: { sujet: "Votre réservation est annulée", texte: "Votre réservation ci-dessous est annulée." },
@@ -43,9 +43,9 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
     en: { sujet: "Thank you for your visit", texte: "It was lovely to have you with us. We hope to see you again." },
   },
   remboursement: {
-    fr: { sujet: "Votre remboursement", texte: "Vous trouverez ci-dessous le montant et l'état de votre remboursement." },
-    de: { sujet: "Ihre Rückerstattung", texte: "Unten sehen Sie den Betrag und den Stand Ihrer Rückerstattung." },
-    en: { sujet: "Your refund", texte: "You can check the amount and status of your refund below." },
+    fr: { sujet: "Votre remboursement", texte: "Voici le montant de votre remboursement." },
+    de: { sujet: "Ihre Rückerstattung", texte: "Unten finden Sie den Betrag Ihrer Rückerstattung." },
+    en: { sujet: "Your refund", texte: "You'll find the refund amount below." },
   },
   rappel: {
     fr: { sujet: "Votre visite", texte: "Nous nous réjouissons de vous accueillir." },
@@ -71,7 +71,8 @@ export const LIBELLES: Record<
     surPlace: (montant: string) => string;
     agenda: string;
     gerer: string;
-    accepter: string;
+    visite: string;
+    aideRemboursement: string;
     avis: string;
     /** E8.5 — Le reçu dans la confirmation, et le remboursement. */
     paye: (montant: string, moyen: string) => string;
@@ -106,7 +107,8 @@ export const LIBELLES: Record<
     surPlace: (m) => `${m}, à régler sur place`,
     agenda: "Ajouter à mon agenda",
     gerer: "Modifier ou annuler",
-    accepter: "Accepter le devis et réserver",
+    visite: "Visite du",
+    aideRemboursement: "Pour que nous puissions vérifier le remboursement, contactez-nous en indiquant votre numéro de réservation.",
     avis: "Laisser un avis sur Google",
     paye: (m, moyen) => `${m} payés en ligne (${moyen})`,
     moyens: { twint: "TWINT", carte: "carte" },
@@ -138,7 +140,8 @@ export const LIBELLES: Record<
     surPlace: (m) => `${m}, vor Ort zu bezahlen`,
     agenda: "In meinen Kalender eintragen",
     gerer: "Ändern oder stornieren",
-    accepter: "Offerte annehmen und buchen",
+    visite: "Besuch am",
+    aideRemboursement: "Bitte kontaktieren Sie uns mit Ihrer Buchungsnummer, damit wir die Rückerstattung prüfen können.",
     avis: "Bewertung auf Google schreiben",
     paye: (m, moyen) => `${m} online bezahlt (${moyen})`,
     moyens: { twint: "TWINT", carte: "Karte" },
@@ -153,7 +156,7 @@ export const LIBELLES: Record<
     rembourse: "Rückerstattung ausgeführt",
     motif: "Grund",
     aBientot: "Bis bald,",
-    pied: (c) => `Sie erhalten diese Nachricht, zu Ihrem Besuch bei ${c}. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
+    pied: (c) => `Diese Nachricht betrifft Ihren Besuch bei ${c}. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
     heure: (h) => `${h} Uhr`,
   },
   en: {
@@ -170,7 +173,8 @@ export const LIBELLES: Record<
     surPlace: (m) => `${m}, due on arrival`,
     agenda: "Add to my calendar",
     gerer: "Change or cancel",
-    accepter: "Accept quote and book",
+    visite: "Visit on",
+    aideRemboursement: "Please contact us with your booking reference so we can check the refund.",
     avis: "Leave a review on Google",
     paye: (m, moyen) => `${m} paid online (${moyen})`,
     moyens: { twint: "TWINT", carte: "card" },

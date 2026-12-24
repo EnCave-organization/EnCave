@@ -84,7 +84,8 @@ describe("E6 — décider de la suite d'une demande", () => {
 describe("E6.4 — la réponse au visiteur", () => {
   const base = {
     nom: "Anna Müller",
-    offre: { ...DEG, titre: "Degustation" },
+    offre: { ...DEG, titre: "Degustation", modeDisponibilite: "reguliers", acomptePourcent: 30 },
+    enLigneDisponible: true,
     dateVoulue: "2026-12-12",
     personnes: { adultes: 6, enfants: 0 },
     creneaux: [{ date: "2026-12-12", heure: "15:00", restantes: 8 }],
@@ -115,6 +116,24 @@ describe("E6.4 — la réponse au visiteur", () => {
     const sans = composerReponse({ ...p, modePaiement: "aucun" }).texte;
     expect(sans).toContain(personne);
     expect(sans).not.toMatch(/sur place|vor Ort|on site|we can welcome you/);
+  });
+
+  it.each(["acompte", "complet"] as const)("%s : pas de paiement en ligne sans confirmation immédiate ou prestataire prêt", (modePaiement) => {
+    const p = { ...base, langue: "fr" as const, modePaiement };
+    for (const cas of [
+      { ...p, offre: { ...p.offre, confirmation: "par_la_cave" as const } },
+      { ...p, offre: { ...p.offre, modeDisponibilite: "sur_demande" } },
+      { ...p, enLigneDisponible: false },
+    ]) {
+      const { texte } = composerReponse(cas);
+      expect(texte).toContain("Vous pourrez régler sur place.");
+      expect(texte).not.toContain("en ligne");
+    }
+  });
+
+  it("montant nul : aucune consigne de paiement", () => {
+    const r = composerReponse({ ...base, langue: "fr", modePaiement: "complet", offre: { ...base.offre, prixCentimes: 0 } });
+    expect(r.texte).not.toMatch(/en ligne|sur place/);
   });
 
   it("plusieurs heures possibles le même jour figurent dans l'objet", () => {
