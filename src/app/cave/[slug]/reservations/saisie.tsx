@@ -115,7 +115,7 @@ export function Saisie({
   const [charge, recharger] = useTransition();
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
   const [etat, envoyer, envoi] = useActionState<EtatFormulaire, FormData>(action, {});
-  const [adultes, setAdultes] = useState(edition?.adultes ?? 2);
+  const [adultesSaisis, setAdultes] = useState(edition?.adultes);
   const [enfants, setEnfants] = useState(edition?.enfants ?? 0);
   const [forcer, setForcer] = useState(false);
   const [calendrierOuvert, setCalendrierOuvert] = useState(false);
@@ -141,6 +141,7 @@ export function Saisie({
     };
   }, [contact, slug, visiteur, donnees.date]);
   const offre = donnees.offres.find((o) => o.id === donnees.offreId);
+  const adultes = adultesSaisis ?? Math.max(2, offre?.personnesMin ?? 1);
   const n = adultes + enfants;
   /** La langue que la cave connaît pour ce visiteur, dite près des boutons de langue (campagne 2 du 3.12.2026). */
   const langueDuVisiteur = visiteur?.langue ?? (connu && contact.trim() ? connu.langue : undefined);
@@ -228,6 +229,7 @@ export function Saisie({
               )}
             </fieldset>
           )}
+          <p className="ec-help">{offre.personnesMin} à {offre.personnesMax} personnes</p>
         </>
       )}
 
@@ -298,6 +300,10 @@ export function Saisie({
         <Compteur nom="adultes" libelle="Adultes" valeur={adultes} min={1} onChange={garderHeure(setAdultes)} />
         <Compteur nom="enfants" libelle="Enfants" valeur={enfants} min={0} onChange={garderHeure(setEnfants)} />
       </div>
+
+      {!edition && n < offre.personnesMin && (
+        <p className="ec-help" role="status">Habituellement dès {offre.personnesMin} personnes. Tu peux faire une exception.</p>
+      )}
 
       {probleme && (
         <div className="banner banner--warn" role="alert">

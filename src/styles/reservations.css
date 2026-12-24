@@ -40,8 +40,8 @@
 
 @container app (max-width:899px){
   .filters .ec-search{max-width:none;flex-basis:100%}
-  .filters .chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}
-  .filters .ec-chip{white-space:nowrap;flex:none}
+  .filters .chips{flex-wrap:wrap;max-width:100%}
+  .filters .ec-chip{white-space:nowrap;flex:none;min-height:var(--touch-min)}
   .filters select,.filters input[type=date]{max-width:none;width:100%}
   .tr > .b-time{order:1;font-size:15px}
   .tr > .b-time + .c-main{flex:1 1 60%;order:2}

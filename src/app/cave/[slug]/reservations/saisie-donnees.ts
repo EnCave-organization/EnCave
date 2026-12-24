@@ -22,6 +22,7 @@ export type OffreSaisie = {
   surDemande: boolean;
   /** Comment l'offre se réserve : sert à ranger les offres sur devis et les événements ponctuels à part (5.6). */
   mode: ModeDisponibilite;
+  personnesMin: number;
   personnesMax: number;
   options: { id: string; nom: string; prixCentimes: number }[];
   /** Par langue, ce que le message au visiteur ne pourra pas dire faute de traduction relue. */
@@ -57,6 +58,7 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
     prixEnfantCentimes: o.prixEnfantCentimes,
     surDemande: o.modeDisponibilite === "sur_demande",
     mode: o.modeDisponibilite,
+    personnesMin: o.personnesMin,
     personnesMax: o.personnesMax,
     options: o.options.map((x) => ({ id: x.id!, nom: x.nom, prixCentimes: x.prixCentimes })),
     manques: Object.fromEntries(LANGUES.map((l) => [l, manquesDans(o, l)]).filter(([, m]) => m.length)),

@@ -148,6 +148,19 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
     Object.fromEntries(LANGUES.map((l) => [l, initiaux[l]?.etat ?? "relu"])),
   );
   const etrangeres = LANGUES.filter((l) => l !== LANGUE_DE_SAISIE);
+  const [traductions, setTraductions] = useState<Record<string, string>>({});
+  const avertissements = etrangeres.map((l) => {
+    const t = initiaux[l];
+    const lieu = !(traductions[l] ?? t?.lieu)?.trim();
+    const noms = options.some((op) => op.nom.trim() && !(traductions[`${l}-${op.cle}`] ?? t?.options?.[op.cle])?.trim());
+    if (!lieu && !noms) return null;
+    return (
+      <p key={l} className="quiet" role="note">
+        En {LIBELLES_LANGUE[l].toLowerCase()}, {lieu && noms ? "le lieu et certaines options restent" : lieu ? "le lieu reste" : "certaines options restent"} en français.
+        Tu peux compléter la traduction dans l&apos;onglet {LIBELLES_LANGUE[l]}.
+      </p>
+    );
+  });
   const [langueRelue, setLangueRelue] = useState<Langue>(etrangeres[0]);
 
   /** Nouvelle offre : l'étape montrée, et ce que l'étape 6 récapitule (relu dans le formulaire en y arrivant). */
@@ -256,6 +269,10 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
     const marquerEcrit = () => {
       if (!fr && !t) setEtats((x) => ({ ...x, [l]: "relu" }));
     };
+    const traduireChamp = (cle: string, valeur: string) => {
+      marquerEcrit();
+      setTraductions((x) => ({ ...x, [cle]: valeur }));
+    };
     const visible = fr ? !enEtapes ? langue === l : true : enEtapes ? langueRelue === l : langue === l;
     return (
       <div key={l} className="form" hidden={!visible} role={enEtapes && fr ? undefined : "tabpanel"}>
@@ -295,26 +312,20 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
         >
           <textarea className="ec-input" name={nomDesc} rows={4} defaultValue={t?.description ?? ""} onChange={marquerEcrit} />
         </Champ>
-        {!fr && t?.titre.trim() && etats[l] === "relu" && offre.lieu.trim() && !t.lieu?.trim() && (
-          <p className="quiet" role="note">
-            <b>Lieu pas encore traduit.</b> Les messages en {LIBELLES_LANGUE[l].toLowerCase()} donnent pour
-            l&apos;instant « {offre.lieu} » en français.
-          </p>
-        )}
         {!fr && (
           <Champ
             label={`Lieu de rendez-vous en ${LIBELLES_LANGUE[l].toLowerCase()}`}
             erreur={e[`traductions.${l}.lieu`]}
             aide={`Vide : le visiteur lit le lieu en français (« ${offre.lieu} »).`}
           >
-            <input className="ec-input" name={`lieu_${l}`} defaultValue={t?.lieu ?? ""} onChange={marquerEcrit} />
+            <input className="ec-input" name={`lieu_${l}`} defaultValue={t?.lieu ?? ""} onChange={(ev) => traduireChamp(l, ev.target.value)} />
           </Champ>
         )}
         {/* Retour des testeurs (D-091) : les options se lisent aussi dans la langue du visiteur. Vide : le nom français. */}
         {!fr &&
-          offre.options.map((op, i) => (
-            <Champ key={`${l}-${i}-${op.nom}`} label={`Option « ${op.nom} » en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={e[`traductions.${l}.options.${i}`]} aide={i === 0 ? "Vide : le visiteur lit le nom en français." : undefined}>
-              <input className="ec-input" name={`option_${l}`} defaultValue={t?.options?.[i] ?? ""} onChange={marquerEcrit} />
+          options.filter((op) => op.nom.trim() || op.prix.trim()).map((op, i) => (
+            <Champ key={`${l}-${op.cle}`} label={`Option « ${op.nom} » en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={e[`traductions.${l}.options.${i}`]} aide={i === 0 ? "Vide : le visiteur lit le nom en français." : undefined}>
+              <input className="ec-input" name={`option_${l}`} defaultValue={t?.options?.[op.cle] ?? ""} onChange={(ev) => traduireChamp(`${l}-${op.cle}`, ev.target.value)} />
             </Champ>
           ))}
       </div>
@@ -699,6 +710,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
                     ))}
                   </ul>
                   <h3 className="ec-label">Textes en {etrangeres.map((l) => LIBELLES_LANGUE[l].toLowerCase()).join(" et en ")}</h3>
+                  {avertissements}
                   {ongletsLangue(etrangeres, langueRelue, setLangueRelue)}
                   {etrangeres.map((l) => panneau(l))}
                 </>
@@ -813,6 +825,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
           {blocReservation}
         </Carte>
 
+        {avertissements}
         <div className="savebar">
           <span className="t">
             {brouillon ? "Un brouillon n'est visible que par la cave." : "Les changements s'appliquent aux prochaines réservations."}
