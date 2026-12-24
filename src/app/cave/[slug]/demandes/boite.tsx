@@ -6,7 +6,7 @@ import { Toast } from "@/composants/toast";
 import { listerDemandes, lireDemande, type FicheDemande, type LigneDemande } from "@/db/demandes";
 import { dateLocale, heureLocale } from "@/domaine/calendrier/heure";
 import { libelleJour } from "@/domaine/calendrier/format";
-import { CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMANDE, type CanalDemande, type EtatDemande } from "@/domaine/demandes/choix";
+import { ETATS_A_TRAITER, CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMANDE, type CanalDemande, type EtatDemande } from "@/domaine/demandes/choix";
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { LANGUE_DE_SAISIE, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
@@ -68,6 +68,11 @@ function Pastille({ etat }: { etat: EtatDemande }) {
 }
 
 function Ligne({ d, slug, courant, maintenant }: { d: LigneDemande; slug: string; courant: boolean; maintenant: Date }) {
+  const age = maintenant.getTime() - d.recueLe.getTime();
+  const heures = Math.floor(age / 3_600_000);
+  const jours = Math.floor(heures / 24);
+  const anciennete = jours ? `Il y a ${jours} jour${jours > 1 ? "s" : ""}` : heures ? `Il y a ${heures} h` : age >= 60000 ? `Il y a ${Math.floor(age / 60000)} min` : "À l’instant";
+  const retard = age > 48 * 3_600_000 && ETATS_A_TRAITER.includes(d.etat);
   return (
     <li className={`ec-row ib-item${courant ? " is-cur" : ""}`}>
       <span className="ib-ch" title={CANAL[d.canal].libelle}>
@@ -78,7 +83,7 @@ function Ligne({ d, slug, courant, maintenant }: { d: LigneDemande; slug: string
           <Lien className="ec-row-title" href={`/cave/${slug}/demandes/${d.id}`} aria-current={courant ? "page" : undefined}>
             {nomDe(d)}
           </Lien>
-          <span className="quiet num">{recu(d.recueLe, maintenant)}</span>
+          <time className={retard ? "quiet num ib-retard" : "quiet num"} dateTime={d.recueLe.toISOString()} title={recu(d.recueLe, maintenant)}>{anciennete}</time>
         </div>
         <div className="ec-row-sub ib-text">{`${d.sujet ? `${d.sujet} · ` : ""}${d.texte.replace(/\s+/g, " ")}`}</div>
         <div className="ib-pill">

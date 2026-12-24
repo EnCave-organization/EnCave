@@ -44,3 +44,13 @@
   .g-act .g-yes{flex:2;justify-content:center;min-height:48px}
   .g-act .g-no{flex:1;justify-content:center;min-height:48px}
 }
+
+.jour-resume{overflow-wrap:anywhere}
+.journee{display:grid;gap:var(--space-6);align-items:start;overflow-wrap:anywhere}
+.journee summary.lnk,.journee .ec-btn{min-height:var(--touch-min)}
+.journee summary.lnk{display:flex;align-items:center;cursor:pointer}
+.journee .todo-row{flex-wrap:wrap}
+.journee .todo-row .t{flex-basis:12ch}
+@container app (min-width:1024px){
+  .journee:has(>section+section){grid-template-columns:minmax(0,3fr) minmax(320px,2fr)}
+}

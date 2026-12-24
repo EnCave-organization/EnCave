@@ -424,3 +424,13 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .agenda-synchro .muted { margin: 0; }
 .ag-lecture.sync { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .ag-lecture.sync form { margin-left: auto; }
+
+.head:has(+ .offre-etapes [data-etape="0"][hidden]) .dicter-offre{background:none;box-shadow:none;color:var(--brand-text)}
+
+.ec-btn.reglages-choix{display:none}
+@container app (max-width:899px){
+  .ec-seg.reglages-onglets{display:none}
+  .ec-btn.reglages-choix{display:flex;justify-content:space-between;width:100%;min-height:var(--touch-min);margin-top:var(--space-4)}
+}
+.reglages-liens{display:grid;max-height:70dvh;overflow:auto}
+.reglages-liens .ec-btn{justify-content:start;min-height:var(--touch-min)}

@@ -23,3 +23,7 @@
 .releve-ligne .t span{display:block;font-size:13px}
 .releve-moins{color:var(--brand-text)}
 .b-paye{display:block;font:600 12px/16px var(--font-ui);color:var(--ok-ink)}
+
+.etat-twint{flex-wrap:wrap}
+.etat-twint .t{flex-basis:16ch}
+.etat-twint .ec-btn,#mentions button{min-height:var(--touch-min)}

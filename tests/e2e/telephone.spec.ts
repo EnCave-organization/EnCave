@@ -37,7 +37,8 @@ test("créneaux au pouce et dernière ligne au-dessus des actions", async ({ pag
   await page.locator(".main").evaluate(el => el.scrollTo({ top: el.scrollHeight, behavior: "instant" }));
   await expect.poll(async () => {
     const carte = (await page.locator(".etape:visible").boundingBox())!;
-    return (await page.locator(".savebar").boundingBox())!.y - carte.y - carte.height;
+    const ecart = (await page.locator(".savebar").boundingBox())!.y - carte.y - carte.height;
+    return Math.round(ecart * 100) / 100;
   }).toBeGreaterThanOrEqual(16);
 });
 

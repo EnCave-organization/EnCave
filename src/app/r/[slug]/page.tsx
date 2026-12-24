@@ -19,6 +19,9 @@ import type { Langue } from "@/domaine/offres/choix";
 import { montantReservation } from "@/domaine/reservations/regles";
 import { adresse, COOKIE_SAISIE, Coquille, Erreur, Fleche, lireSaisie, prixOffre, Recap, Vignette, type Etat } from "./commun";
 import { reserver } from "./actions";
+import { AvecBilan } from "./bilan";
+import { DetailVisite } from "./detail";
+import { Heures } from "./heures";
 import { Compteur } from "./compteur";
 import { majuscule } from "@/domaine/calendrier/format";
 import { formaterChf, libelleDuree } from "@/domaine/offres/format";
@@ -123,6 +126,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
     return (
       <Coquille {...base} etape={1}>
         <Recap o={o} ligne={[o.dureeMinutes ? libelleDuree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
+        <DetailVisite offre={o} langue={langue} langues={cave.langues} age={cave.ageMinimum} />
         <Erreur texte={erreur} />
         {o.surDemande ? <Souhait o={o} etat={etat} slug={slug} T={T} min={m.aujourdhui} max={m.dernierJour} /> : <Calendrier m={m} etat={etat} slug={slug} T={T} langue={langue} />}
         {!o.surDemande && (
@@ -145,13 +149,22 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const choisies = o.options.map((op) => ({ ...op, quantite: entier(etat.options?.[op.id], 0) }));
   const n = adultes + enfants;
 
+  const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
+  const disponible = enLigneDisponible(cave);
+  const { modePrix, prixCentimes, prixEnfantCentimes, modePaiement, acomptePourcent } = o;
+  const bilan = {
+    offre: { modePrix, prixCentimes, prixEnfantCentimes, modePaiement, acomptePourcent },
+    langue, disponible, issue: issue.type, initial: { adultes, enfants, options: choisies },
+    recap: <Recap o={o} ligne={jourHeure!} />,
+  };
+
   // Un groupe hors des limites de l'offre reste à l'étape 3, avant les coordonnées et le prix (campagne vigneron E6 à E8).
   const horsLimites = etat.etape === "coord" && (n < Math.max(1, o.personnesMin) || n > o.personnesMax);
   // Étape 3 : le nombre de personnes et les options (formulaire simple, sans script).
   if (etat.etape !== "coord" || horsLimites) {
     return (
       <Coquille {...base} etape={2}>
-        <Recap o={o} ligne={jourHeure!} />
+        <AvecBilan key={[o.id, adultes, enfants, ...choisies.map(op => op.quantite)].join("-")} {...bilan}>
         <Erreur texte={horsLimites ? T.refus.personnes : erreur} />
         <h1 className="mod-titre">{T.titrePersonnes}</h1>
         <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
@@ -192,9 +205,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
               </div>
             </>
           )}
-          <p className="mod-hint">
-            {[!o.surDemande && restantes <= 4 ? `${T.plusQue} ${T.places(restantes)}.` : null, o.modePrix !== "sur_devis" && o.modePrix !== "gratuit" && (o.modePaiement === "sur_place" || o.modePaiement === "aucun") ? T.surPlace : null].filter(Boolean).join(" ")}
-          </p>
+          {!o.surDemande && restantes <= 4 && <p className="mod-hint">{T.plusQue} {T.places(restantes)}.</p>}
           <div className="mod-foot">
             <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat, { heure: o.surDemande ? etat.heure : undefined, date: o.surDemande ? undefined : etat.date, a: undefined, e: undefined, options: {}, erreur: undefined })}>
               {T.retour}
@@ -205,20 +216,20 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
             </button>
           </div>
         </Form>
+        </AvecBilan>
       </Coquille>
     );
   }
 
   // Étape 4 : les coordonnées. Le formulaire porte un jeton signé (E5.8) ; tout est revérifié à l'envoi.
-  const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
   const total = montantReservation(o, adultes, enfants, choisies.filter((x) => x.quantite > 0).map((x) => ({ nom: x.nom, prixCentimes: x.prixCentimes, quantite: x.quantite })));
   const jeton = signerFormulaire(maintenant, cleFormulaire());
   // E8.1 — Ce qui se paie en ligne maintenant (rien pour une demande : la cave décide d'abord).
-  const enLigne = montantEnLigne(issue.type, enLigneDisponible(cave), o, total);
+  const enLigne = montantEnLigne(issue.type, disponible, o, total);
   const saisie = lireSaisie((await cookies()).get(COOKIE_SAISIE)?.value);
   return (
     <Coquille {...base} etape={3}>
-      <Recap o={o} ligne={`${jourHeure} · ${T.personnes(n)}`} />
+      <AvecBilan {...bilan}>
       <Erreur texte={erreur} />
       <h1 className="mod-titre">{T.titreCoord}</h1>
       <form action={reserver.bind(null, slug)} className="mod-form">
@@ -253,20 +264,9 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
         <ul className="mod-terms">
           <Condition>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(cave.demandeDelaiHeures) : T.immediate}</Condition>
           {issue.type !== "devis" && <Condition>{T.annulation(o.annulationGratuiteHeures)}</Condition>}
-          {enLigne > 0 ? (
-            <Condition>{enLigne < (total ?? 0) ? T.payerAcompte(formaterChf(enLigne), formaterChf((total ?? 0) - enLigne)) : T.payerComplet(formaterChf(enLigne))}</Condition>
-          ) : total ? (
-            <Condition>{T.surPlace}</Condition>
-          ) : null}
           {enLigne > 0 && <Condition>{T.paiementTenue(REGLES_PAIEMENT.tenueMinutes)}</Condition>}
           <Condition>{T.age(cave.ageMinimum)}</Condition>
         </ul>
-        {total !== null && total > 0 && (
-          <div className="mod-total">
-            <span>{T.total}</span>
-            <b className="num">{formaterChf(total)}</b>
-          </div>
-        )}
         <div className="mod-foot">
           <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat, { etape: undefined, erreur: undefined })}>
             {T.retour}
@@ -278,6 +278,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           <AttenteEnvoi />
         </div>
       </form>
+      </AvecBilan>
     </Coquille>
   );
 }
@@ -369,7 +370,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
             })}
           </div>
         </div>
-        <div className="mod-times">
+        <Heures date={etat.date}>
           {choisi ? (
             <>
               <b>{majuscule(jourEnLangue(choisi, langue, { annee: false }))}</b>
@@ -395,7 +396,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
           ) : (
             <p className="mod-hint">{m.jours.length ? T.choisirJour : T.aucunJour}</p>
           )}
-        </div>
+        </Heures>
       </div>
     </>
   );

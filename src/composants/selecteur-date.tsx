@@ -11,8 +11,8 @@
  *  - `FeuilleCalendrier` : la feuille seule, quand l'écran a son propre bouton (la pastille « Plus tard » de la saisie).
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { createPortal } from "react-dom";
-import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Feuille } from "./feuille";
+import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { libelleJour, libelleJourRelatif, libelleMois } from "@/domaine/calendrier/format";
 import { grilleDuMois, moisAccessibles, moisDe } from "@/domaine/calendrier/grille";
@@ -57,26 +57,12 @@ export function FeuilleCalendrier({
   const voisins = moisAccessibles(mois, bornes);
   const jours = grilleDuMois(mois, { ...bornes, choisi });
   const avecPoints = bornes.ouverts !== undefined;
-  const idTitre = "sd-titre";
   const idMois = "sd-mois";
-
-  useEffect(() => {
-    const d = dialogue.current;
-    if (!d) return;
-    if (typeof d.showModal === "function") d.showModal();
-    else d.setAttribute("open", "");
-  }, []);
 
   useEffect(() => {
     if (auClavier) dialogue.current?.querySelector<HTMLElement>(`[data-date="${focus}"]`)?.focus();
   }, [focus, auClavier]);
 
-  /** Ferme la feuille ; sans `<dialog>` natif (tests), on la retire et on prévient soi-même. */
-  const fermer = () => {
-    const d = dialogue.current;
-    if (d && typeof d.close === "function") d.close();
-    else surFermeture();
-  };
   const aller = (d: DateLocale, clavier: boolean) => {
     setAuClavier(clavier);
     setFocus(dans(d, bornes));
@@ -100,24 +86,8 @@ export function FeuilleCalendrier({
     aller(cible, true);
   };
 
-  return createPortal(
-    <dialog
-      ref={dialogue}
-      className="sd-feuille"
-      aria-labelledby={idTitre}
-      onClose={surFermeture}
-      onCancel={surFermeture}
-      onClick={(e) => e.target === dialogue.current && fermer()}
-    >
-      <div className="sd-coeur">
-        <header className="sd-tete">
-          <h2 id={idTitre} className="sd-titre">
-            {titre}
-          </h2>
-          <button type="button" className="ec-btn ec-btn--icon" aria-label="Fermer le calendrier" onClick={() => fermer()}>
-            <Icone icone={X} />
-          </button>
-        </header>
+  return (
+    <Feuille titre={titre} boutonFermer="Fermer le calendrier" reference={dialogue} surFermeture={surFermeture}>
         <div className="sd-nav">
           <button type="button" className="ec-btn ec-btn--icon" aria-label="Mois précédent" disabled={!voisins.precedent} onClick={() => voisins.precedent && versMois(voisins.precedent)}>
             <Icone icone={ChevronLeft} />
@@ -157,7 +127,8 @@ export function FeuilleCalendrier({
                       onClick={() => {
                         if (!j.actif) return;
                         surChoix(j.date);
-                        fermer();
+                        if (dialogue.current?.close) dialogue.current.close();
+                        else surFermeture();
                       }}
                     >
                       <span className="num">{j.numero}</span>
@@ -176,9 +147,7 @@ export function FeuilleCalendrier({
             Des créneaux ce jour-là. Les jours grisés sont fermés ou sans créneau.
           </p>
         )}
-      </div>
-    </dialog>,
-    document.body,
+    </Feuille>
   );
 }
 

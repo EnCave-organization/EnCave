@@ -397,6 +397,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
 
   /** Un créneau du jour détaillé : qui vient, réserver, bloquer. */
   function carte(c: Creneau) {
+    const groupes = dansCreneau(c);
     const o = offreDe(c.offreId);
     // Un créneau occupé dans un agenda relié a son bandeau : pas de pastille, et rien à bloquer ni débloquer.
     const etat = c.etat === "externe" ? null : libelleEtatCreneau(c);
@@ -408,7 +409,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
       <section
         key={ancre(c)}
         id={ancre(c)}
-        className="ec-card ag-card"
+        className={`ec-card ag-card${vue === "jour" && groupes.length <= 1 ? " ag-ligne" : ""}`}
         aria-label={`${c.heure}, ${titreOffre(o)}`}
         data-c-offre={c.offreId}
         data-c-date={c.date}
@@ -424,9 +425,9 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           <Jauge prises={c.prises} capacite={c.capacite} />
           {etat && <span className={`ec-pill ${c.etat === "complet" ? "ec-pill--cancel" : "ec-pill--neutral"}`}>{etat}</span>}
         </h3>
-        {dansCreneau(c).length ? (
+        {groupes.length ? (
           <ul className="ag-resa" aria-label="Réservations">
-            {dansCreneau(c).map((r) => (
+            {groupes.map((r) => (
               <li
                 key={r.id}
                 {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}

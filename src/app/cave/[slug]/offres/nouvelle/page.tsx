@@ -25,11 +25,11 @@ export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[sl
         <div>
           <h1 className="title-page">Nouvelle offre</h1>
           <p className="sum">
-            <span className="ec-pill ec-pill--draft">Brouillon</span> <span>Six étapes, créneaux compris. Tu peux aussi la dicter.</span>
+            <span className="ec-pill ec-pill--draft">Non enregistrée</span> <span>Six étapes, créneaux compris.</span>
           </p>
         </div>
         <div className="acts">
-          <Lien className="ec-btn" href={`/cave/${slug}/offres/dicter`}>
+          <Lien className="ec-btn dicter-offre" href={`/cave/${slug}/offres/dicter`}>
             <Icone icone={Mic} />
             Dicter plutôt
           </Lien>

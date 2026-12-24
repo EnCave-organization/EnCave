@@ -155,7 +155,7 @@ export function Coquille({
     </div>
   );
   return (
-    <PageVisiteur className={`hpage${cadre ? " hpage--cadre" : ""}`} lang={langue} style={styleCave(cave)}>
+    <PageVisiteur className={`hpage${etape ? " hpage--compact" : ""}${cadre ? " hpage--cadre" : ""}`} lang={langue} style={styleCave(cave)}>
       {!cadre && (
         <header className="hp-top">
           {cave.logoUrl ? (
