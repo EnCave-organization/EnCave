@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aPayerEnLigne, etatEncaissement, libelleMois, moisVoisin, payeNet, releveCsv, remboursePar, remboursementPermis, remboursementPrevu, totauxReleve, type LigneReleve } from "./regles";
+import { montantEnLigne, aPayerEnLigne, etatEncaissement, libelleMois, moisVoisin, payeNet, releveCsv, remboursePar, remboursementPermis, remboursementPrevu, totauxReleve, type LigneReleve } from "./regles";
 
 describe("E8 — règles du paiement", () => {
   it("E8.1 : complet = tout, acompte arrondi au franc supérieur, sur place ou sans paiement = rien en ligne", () => {
@@ -78,4 +78,11 @@ describe("mois du relevé", () => {
     expect(moisVoisin("2027-01", -1)).toBe("2026-12");
     expect(libelleMois("2026-12")).toBe("décembre 2026");
   });
+});
+
+it("seule une réservation confirmée avec prestataire disponible se paie en ligne", () => {
+  const offre = { modePaiement: "acompte" as const, acomptePourcent: 25 };
+  expect(montantEnLigne("confirmee", true, offre, 1000)).toBe(300);
+  expect(montantEnLigne("confirmee", false, offre, 1000)).toBe(0);
+  for (const issue of ["demande", "devis", "paiement"] as const) expect(montantEnLigne(issue, true, offre, 1000)).toBe(0);
 });

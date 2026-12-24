@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { preuvePaiement } from "@/domaine/module/regles";
 import PagePayer from "./page";
 
 vi.mock("@/db/offres", () => ({ trouverCave: async () => ({ nom: "Cave", langues: ["fr"] }) }));
@@ -20,6 +21,7 @@ it("Stripe en cadre utilise un POST natif en pleine page", async () => {
   expect(formulaire).toHaveAttribute("target", "_top");
   expect(formulaire).toHaveAttribute("method", "post");
   expect(formulaire).toHaveAttribute("action", "/r/cave/payer/abc/ouvrir");
+  expect(formulaire?.querySelector("[name=preuve]")).toHaveValue(preuvePaiement("cave", "abc"));
   expect(formulaire?.querySelector("[name=cadre]")).toBeNull();
 });
 

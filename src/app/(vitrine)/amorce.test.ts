@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AMORCE } from "./amorce";
 
@@ -61,7 +61,7 @@ describe("gsap reste isolé", () => {
   it("n'est importé que par animations.tsx", () => {
     const sources = fichiers("src").filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
     const importeurs = sources.filter((f) => /from ["']gsap/.test(readFileSync(f, "utf8")));
-    expect(importeurs.map((f) => f.split("/").slice(-2).join("/"))).toEqual(["(vitrine)/animations.tsx"]);
+    expect(importeurs.map((f) => f.split(sep).slice(-2).join("/"))).toEqual(["(vitrine)/animations.tsx"]);
   });
 
   it("n'est chargé que par le chargeur dynamique, jamais directement par le layout ou la page", () => {
