@@ -1,0 +1,161 @@
+# Copie chiffrée de la base de production, chaque nuit (docs/sauvegarde.md).
+# La base est lue en entier, chiffrée avant de quitter la machine, puis restaurée à l'essai
+# dans un Postgres jetable : une copie qu'on ne sait pas restaurer ne compte pas.
+name: Sauvegarde
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 01:17 UTC, soit 2 h 17 ou 3 h 17 en Suisse
+  workflow_dispatch:
+
+# Aucun droit sur le dépôt : le job ne le lit même pas.
+permissions: {}
+
+concurrency:
+  group: sauvegarde
+  cancel-in-progress: false
+
+jobs:
+  sauvegarder:
+    name: Copie chiffrée et essai de restauration
+    # Seulement depuis main : les secrets ne servent jamais à une autre branche.
+    if: github.repository == 'EnCave-organization/EnCave' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Même version majeure que la base : ses outils (pg_dump, pg_restore) servent aussi à la copie.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: essai
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      FICHIER: encave.dump.gpg
+      # La même question posée à la base et à sa copie restaurée : tables, politiques, caves, réservations,
+      # puis sécurité au niveau des lignes (activée, forcée) table par table.
+      CONTROLE: >-
+        select (select count(*) from pg_tables where schemaname = 'public'),
+        (select count(*) from pg_policies where schemaname = 'public'),
+        (select count(*) from caves),
+        (select count(*) from reservations),
+        (select string_agg(relname || ':' || relrowsecurity || ':' || relforcerowsecurity, ',' order by relname)
+        from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p'));
+    steps:
+      - name: Les deux secrets sont posés
+        id: secrets
+        env:
+          DECLENCHEUR: ${{ github.event_name }}
+          SAUVEGARDE_DATABASE_URL: ${{ secrets.SAUVEGARDE_DATABASE_URL }}
+          SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
+        run: |
+          erreur() { echo "::error::$1 Voir docs/sauvegarde.md."; exit 1; }
+          # Tant que rien n'est posé, le passage de nuit prévient sans échouer ; un lancement à la main, lui, échoue.
+          if [ -z "$SAUVEGARDE_DATABASE_URL" ] && [ -z "$SAUVEGARDE_PHRASE" ] && [ "$DECLENCHEUR" = "schedule" ]; then
+            echo "::warning::Aucune sauvegarde cette nuit : les secrets SAUVEGARDE_DATABASE_URL et SAUVEGARDE_PHRASE ne sont pas posés. Voir docs/sauvegarde.md."
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ -n "$SAUVEGARDE_DATABASE_URL" ] || erreur "Le secret SAUVEGARDE_DATABASE_URL manque."
+          [ -n "$SAUVEGARDE_PHRASE" ] || erreur "Le secret SAUVEGARDE_PHRASE manque."
+          [ "${#SAUVEGARDE_PHRASE}" -ge 20 ] || erreur "SAUVEGARDE_PHRASE est trop courte (20 caractères au moins)."
+          case "$SAUVEGARDE_DATABASE_URL" in
+            *-pooler.*) erreur "SAUVEGARDE_DATABASE_URL passe par le pool de Neon : prends la connexion directe." ;;
+          esac
+          echo "pret=oui" >> "$GITHUB_OUTPUT"
+
+      - name: Copier la base et la chiffrer
+        if: steps.secrets.outputs.pret == 'oui'
+        env:
+          PG: ${{ job.services.postgres.id }}
+          SAUVEGARDE_DATABASE_URL: ${{ secrets.SAUVEGARDE_DATABASE_URL }}
+          SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # L'adresse passe par les variables PG* : ni elle ni le mot de passe sur une ligne de commande ou dans un fichier.
+          reglages=$(python3 -c '
+          import os, shlex, sys
+          from urllib.parse import urlsplit, unquote, parse_qs
+          try:
+              u = urlsplit(os.environ["SAUVEGARDE_DATABASE_URL"])
+              q = parse_qs(u.query)
+              v = {"PGHOST": u.hostname, "PGPORT": str(u.port or 5432), "PGUSER": unquote(u.username),
+                   "PGPASSWORD": unquote(u.password), "PGDATABASE": unquote(u.path[1:]),
+                   "PGSSLMODE": q.get("sslmode", ["require"])[0]}
+              if "channel_binding" in q:
+                  v["PGCHANNELBINDING"] = q["channel_binding"][0]
+              assert u.scheme in ("postgres", "postgresql") and all(v.values())
+          except Exception:
+              sys.exit("::error::SAUVEGARDE_DATABASE_URL illisible : attendu postgresql://role:motdepasse@hote/base")
+          for k, x in v.items():
+              print("export %s=%s" % (k, shlex.quote(x)))
+          ')
+          eval "$reglages"
+          echo "::add-mask::$PGPASSWORD"
+          acces=(-e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD -e PGDATABASE -e PGSSLMODE -e PGCHANNELBINDING)
+
+          # Une session reste ouverte sur la base : la copie et les comptages lisent le même instantané.
+          coproc SOURCE { docker exec -i "${acces[@]}" "$PG" psql -X -At -q -v ON_ERROR_STOP=1; }
+          session=$SOURCE_PID
+          demander() {
+            printf '%s\n' "$1" >&"${SOURCE[1]}"
+            IFS= read -r -t 120 reponse <&"${SOURCE[0]}" || { echo "::error::La base ne répond pas (voir l'erreur ci-dessus)."; exit 1; }
+          }
+          demander "show server_version_num;"
+          if [ "${reponse:0:2}" != "17" ]; then
+            echo "::error::La base est en PostgreSQL ${reponse:0:2}, ce workflow en 17 : change l'image du service."
+            exit 1
+          fi
+          demander "set idle_in_transaction_session_timeout = 0; begin isolation level repeatable read read only; select pg_export_snapshot();"
+          instantane=$reponse
+
+          # La copie de la base n'est pas écrite en clair sur la machine : pg_dump va droit dans gpg.
+          docker exec "${acces[@]}" "$PG" pg_dump --snapshot="$instantane" --format=custom \
+            | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 -o "$FICHIER" 3<<<"$SAUVEGARDE_PHRASE"
+          [ -s "$FICHIER" ] || { echo "::error::La copie chiffrée est vide."; exit 1; }
+          # Ce que la copie devra retrouver une fois restaurée (des nombres et des noms de tables).
+          demander "$CONTROLE"
+          printf '%s\n' "$reponse" > attendu.txt
+          printf 'commit;\n\\q\n' >&"${SOURCE[1]}"
+          wait "$session"
+          ls -l "$FICHIER"
+
+      - name: Essai de restauration
+        if: steps.secrets.outputs.pret == 'oui'
+        env:
+          PG: ${{ job.services.postgres.id }}
+          SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # La copie déchiffrée vit seulement dans le conteneur jetable, détruit à la fin du job.
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --decrypt "$FICHIER" 3<<<"$SAUVEGARDE_PHRASE" \
+            | docker exec -i "$PG" sh -c 'cat > /tmp/essai.dump'
+          essai() { docker exec "$PG" psql -U postgres -d essai -X -At -v ON_ERROR_STOP=1 -c "$1"; }
+          docker exec "$PG" createdb -U postgres essai
+          # Les rôles ne voyagent pas avec la copie : ceux que ses droits nomment doivent exister.
+          for role in encave_app encave_sauvegarde neondb_owner neon_superuser cloud_admin; do
+            essai "create role $role nologin nobypassrls"
+          done
+          # La liste du contenu (échoue si le fichier est abîmé), sans les droits par défaut propres à Neon.
+          docker exec "$PG" sh -c 'pg_restore --list /tmp/essai.dump > /tmp/tout.txt && grep -v "DEFAULT ACL" /tmp/tout.txt > /tmp/liste.txt'
+          docker exec "$PG" pg_restore -U postgres -d essai --no-owner --exit-on-error --use-list=/tmp/liste.txt /tmp/essai.dump
+          essai "$CONTROLE" > obtenu.txt
+          docker exec "$PG" rm /tmp/essai.dump
+          if ! diff attendu.txt obtenu.txt; then
+            echo "::error::Restauration différente de la base (tables|politiques|caves|réservations|sécurité des lignes)."
+            exit 1
+          fi
+          IFS='|' read -r tables politiques caves reservations _ < obtenu.txt
+          echo "Restauré à l'identique : $tables tables, $politiques politiques, $caves caves, $reservations réservations."
+
+      - name: Garder la copie 30 jours
+        if: steps.secrets.outputs.pret == 'oui'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sauvegarde-${{ github.run_id }}
+          path: encave.dump.gpg
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
