@@ -2,6 +2,7 @@
  * E8 — Les règles du paiement en ligne (référence, section E8 ; D-066, D-079).
  * EnCave ne détient jamais l'argent : il passe par le prestataire, sur le compte de la cave.
  */
+import type { IssueEnLigne } from "@/domaine/module/regles";
 import { formaterChf } from "@/domaine/offres/format";
 import { LIBELLES_MOYEN, type EtatPaiement, type ModePaiement, type MoyenPaiement, type SensPaiement } from "./choix";
 
@@ -161,4 +162,11 @@ export function moisVoisin(mois: string, delta: number): string {
 export function libelleMois(mois: string): string {
   const [a, m] = mois.split("-").map(Number);
   return new Intl.DateTimeFormat("fr-CH", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(a, m - 1, 15)));
+}
+
+/** Le montant dû à la réservation, une fois la confirmation et le prestataire vérifiés. */
+export function montantEnLigne(issue: IssueEnLigne["type"], disponible: boolean, offre: {
+  modePaiement: ModePaiement; acomptePourcent: number | null;
+}, total: number | null): number {
+  return issue === "confirmee" && disponible ? aPayerEnLigne(offre.modePaiement, total, offre.acomptePourcent) : 0;
 }

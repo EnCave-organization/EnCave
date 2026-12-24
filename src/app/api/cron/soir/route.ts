@@ -1,3 +1,6 @@
+import { envoyerEmail } from "@/connecteurs/brevo/client";
+import { configEnvoi, decisionEnvoi, redirigerEnTest } from "@/domaine/notifications/regles";
+import type { Bilan } from "@/db/soir";
 import { reprendreReponses } from "@/db/demandes";
 import { soirPourToutes } from "@/db/notifications";
 import { executerRemboursementsPourToutes, libererPourToutes } from "@/db/paiements";
@@ -13,11 +16,33 @@ export const maxDuration = 60;
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || !memeTexte(req.headers.get("authorization") ?? "", `Bearer ${secret}`)) return new Response("Non autorisé.", { status: 401 });
-  // E8 — Les paiements jamais faits rendent leurs places (elles ne comptaient déjà plus après 15 minutes).
-  await libererPourToutes(new Date()).catch((e) => console.error("Tâche du soir : paiements expirés.", e));
-  // E8.3 — Les remboursements Stripe restés en route (réseau coupé juste après l'action) repartent, sans doublon.
-  await executerRemboursementsPourToutes(new Date()).catch((e) => console.error("Tâche du soir : remboursements.", e));
-  const r = await soirPourToutes({ maintenant: new Date() });
-  await reprendreReponses().catch((e) => console.error("Tâche du soir : reprise des réponses aux demandes en échec.", e));
-  return Response.json(r, { status: r.erreurs ? 500 : 200 });
+  const alertes: string[] = [];
+  let erreurs = 0;
+  async function traiter(nom: string, action: () => Promise<Bilan>) {
+    const bilan = await action().catch(() => ({ fait: 0, echec: 1, alertes: [] }));
+    erreurs += bilan.echec;
+    if (bilan.echec) alertes.push(nom + " — échecs : " + bilan.echec);
+    alertes.push(...bilan.alertes);
+    return { fait: bilan.fait, echec: bilan.echec };
+  }
+  const paiements = await traiter("Paiements expirés", () => libererPourToutes(new Date()));
+  const remboursements = await traiter("Remboursements", () => executerRemboursementsPourToutes(new Date()));
+  const envois = await traiter("Messages", () => soirPourToutes({ maintenant: new Date() }));
+  const reponses = await traiter("Réponses", () => reprendreReponses());
+
+  if (alertes.length) await alerter(alertes).catch(() => console.error("Envoi du bilan du soir impossible."));
+  return Response.json({ paiements, remboursements, envois, reponses, erreurs }, { status: erreurs ? 500 : 200 });
+}
+
+async function alerter(lignes: string[]) {
+  const email = process.env.ENCAVE_EMAIL_ALERTES?.trim();
+  const config = configEnvoi(process.env);
+  if (!email || decisionEnvoi(config, email) !== "envoyer") return;
+  await envoyerEmail(redirigerEnTest(config, {
+    de: { nom: "EnCave", email: config.expediteur! },
+    a: { nom: "EnCave", email },
+    sujet: "EnCave — points à vérifier ce soir",
+    texte: lignes.join("\n"),
+    html: "",
+  }), { cle: config.cle! });
 }

@@ -4,6 +4,7 @@
  */
 import { and, asc, desc, eq, lt, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import { pourChaqueCave, type Bilan } from "./soir";
 import type { Cave } from "./offres";
 import { abandonnerEnAttente, payeDe, rembourserDans } from "./argent";
 import { creneauVise, estJeton, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
@@ -265,7 +266,7 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
  * Les remboursements Stripe notés par une action partent ici, hors transaction (D-057), juste après la réponse,
  * et sinon à la tâche du soir. La clé d'idempotence (la ligne EnCave) empêche Stripe de rembourser deux fois.
  */
-export async function executerRemboursements(caveId: string, maintenant: Date, porte: PorteStripe = STRIPE, b?: Base): Promise<number> {
+export async function executerRemboursements(caveId: string, maintenant: Date, porte: PorteStripe = STRIPE, b?: Base, bilan?: Bilan): Promise<number> {
   if (porte === STRIPE && configPaiement().mode === "simulation") return 0;
   const a = await avecCave(
     caveId,
@@ -294,7 +295,10 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
     },
     b,
   );
-  if (!a.compte || !a.lignes.length) return 0;
+  if (!a.compte) {
+    if (bilan) bilan.echec += a.lignes.length;
+    return 0;
+  }
   let n = 0;
   for (const l of a.lignes) {
     if (!l.pi.startsWith("pi_")) {
@@ -325,16 +329,14 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
       }
     }
   }
+  if (bilan) bilan.echec += a.lignes.length - n;
   return n;
 }
 
 /** Pour la tâche du soir : les remboursements restés en route, cave par cave. */
-export async function executerRemboursementsPourToutes(maintenant: Date, b?: Base): Promise<number> {
-  if (configPaiement().mode === "simulation") return 0;
-  const toutes = await sansCave((tx) => tx.select({ id: caves.id }).from(caves), b);
-  let n = 0;
-  for (const c of toutes) n += await executerRemboursements(c.id, maintenant, STRIPE, b).catch((e) => (console.error("Remboursements : échec pour une cave.", e), 0));
-  return n;
+export async function executerRemboursementsPourToutes(maintenant: Date, b?: Base): Promise<Bilan> {
+  if (configPaiement().mode === "simulation") return { fait: 0, echec: 0, alertes: [] };
+  return pourChaqueCave((cave, bilan) => executerRemboursements(cave.id, maintenant, STRIPE, b, bilan), b);
 }
 
 /** Seulement une réservation encore « à payer » : un paiement confirmé entre-temps n'est jamais annulé (audit n° 2). */
@@ -373,11 +375,8 @@ export function libererPaiementsExpires(cave: Cave, maintenant: Date, b?: Base):
 }
 
 /** Pour la tâche du soir : toutes les caves, l'une après l'autre ; une cave en erreur n'arrête pas les autres. */
-export async function libererPourToutes(maintenant: Date, b?: Base): Promise<number> {
-  const toutes = await sansCave((tx) => tx.select().from(caves), b);
-  let n = 0;
-  for (const c of toutes) n += await libererPaiementsExpires(c, maintenant, b).catch((e) => (console.error("Paiements expirés : échec pour une cave.", e), 0));
-  return n;
+export function libererPourToutes(maintenant: Date, b?: Base) {
+  return pourChaqueCave((cave) => libererPaiementsExpires(cave, maintenant, b), b);
 }
 
 /** E8.4 — La cave rembourse, en tout ou en partie. Le visiteur reçoit un message dans sa langue. */

@@ -4,7 +4,8 @@
  * Rien ne part sans validation de la cave, sauf le cas « automatique simple » qu'elle a activé (section 11).
  */
 import { and, asc, desc, eq, inArray, lt, notInArray, or, sql } from "drizzle-orm";
-import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
+import { caveAvecBilan, pourChaqueCave, type Bilan } from "./soir";
+import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
@@ -496,12 +497,15 @@ export async function expedierReponses(
     envoyerWa = envoyerTexte,
     maintenant = new Date(),
     b,
-  }: { config?: ConfigEnvoi; configWa?: ConfigWhatsApp; envoyer?: typeof envoyerEmail; envoyerWa?: typeof envoyerTexte; maintenant?: Date; b?: Base } = {},
+    bilan,
+  }: { bilan?: Bilan; config?: ConfigEnvoi; configWa?: ConfigWhatsApp; envoyer?: typeof envoyerEmail; envoyerWa?: typeof envoyerTexte; maintenant?: Date; b?: Base } = {},
 ): Promise<number> {
   const { cave, aEnvoyer, jetonWa } = await avecCave(
     caveId,
     async (tx) => {
-      const [cave] = await tx.select().from(caves).where(eq(caves.id, caveId));
+      const cave = bilan
+        ? await caveAvecBilan(tx, caveId, bilan)
+        : (await tx.select().from(caves).where(eq(caves.id, caveId)))[0];
       // Un envoi coupé en route (« en cours » depuis trop longtemps) est repris, sans risque de doublon rapide.
       const coupe = new Date(Date.now() - REGLAGES_ASSISTANT.repriseApresMinutes * 60_000);
       // Prendre et marquer en une seule requête : deux appels au même instant ne prennent jamais la même réponse (audit n° 7).
@@ -523,6 +527,7 @@ export async function expedierReponses(
     if (d.canal === "whatsapp") {
       [etat, erreur] = await repondreSurWhatsApp(d, { numeroId: cave.whatsappNumeroId, jeton: jetonWa }, { configWa, envoyerWa, maintenant });
       if (etat === "envoye") partis++;
+      if (bilan && (etat === "echec" || etat === "bloque")) bilan.echec++;
       await avecCave(caveId, (tx) => tx.update(demandes).set({ envoi: etat, erreurEnvoi: erreur }).where(eq(demandes.id, d.id)), b);
       continue;
     }
@@ -548,6 +553,7 @@ export async function expedierReponses(
         [etat, erreur] = ["echec", e instanceof Error ? e.message : "Échec de l'envoi."];
       }
     }
+    if (bilan && (etat === "echec" || etat === "bloque")) bilan.echec++;
     await avecCave(caveId, (tx) => tx.update(demandes).set({ envoi: etat, erreurEnvoi: erreur }).where(eq(demandes.id, d.id)), b);
   }
   return partis;
@@ -572,12 +578,8 @@ async function repondreSurWhatsApp(
 }
 
 /** La tâche du soir reprend les réponses validées restées sans envoi (envoi interrompu). */
-export async function reprendreReponses(b?: Base): Promise<number> {
-  // Les demandes ne se lisent que cave par cave (RLS) : on passe chaque cave.
-  const ids = await sansCave((tx) => tx.select({ id: caves.id }).from(caves), b);
-  let partis = 0;
-  for (const { id } of ids) partis += await expedierReponses(id, { b });
-  return partis;
+export function reprendreReponses(b?: Base) {
+  return pourChaqueCave((cave, bilan) => expedierReponses(cave.id, { b, bilan }), b);
 }
 
 /* ---------- L'assistant du vigneron (E6.7, E6.8) ---------- */

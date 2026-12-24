@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { confirmerPaiement, ouvrirPaiementStripe } from "@/db/paiements";
+import { preuvePaiement } from "@/domaine/module/regles";
 import { POST } from "./route";
 
 vi.mock("@/db/offres", () => ({ trouverCave: async () => ({ id: "cave" }) }));
@@ -58,4 +59,15 @@ it.each(["twint", "carte"])("en démonstration, %s revient à la réservation en
   const reponse = await ouvrir(moyen);
   expect(reponse.status).toBe(303);
   expect(reponse.headers.get("location")).toBe("/r/cave/merci/abc?lang=de");
+});
+
+it.each([
+  ["", "", 403], ["null", "", 403], ["null", "autre", 403],
+  ["", "abc", 303], ["null", "abc", 303], ["https://autre.example", "abc", 403],
+] as const)("ancien navigateur, origine %s, preuve pour %s", async (origin, jeton, statut) => {
+  const req = new Request("https://encave.example/r/cave/payer/abc/ouvrir", {
+    method: "POST", headers: origin ? { origin } : {},
+    body: new URLSearchParams({ preuve: jeton ? preuvePaiement("cave", jeton) : "" }),
+  });
+  expect((await POST(req, { params: Promise.resolve({ slug: "cave", jeton: "abc" }) })).status).toBe(statut);
 });

@@ -158,3 +158,8 @@ export function cleFormulaire(env: Record<string, string | undefined> = process.
 export function adresseIp(enTetes: { get(nom: string): string | null }): string {
   return (enTetes.get("x-forwarded-for") ?? "").split(",")[0].trim() || enTetes.get("x-real-ip") || "";
 }
+
+/** Le POST du module intégré peut arriver sans origine. Seul le formulaire reçoit cette preuve. */
+export function preuvePaiement(slug: string, jeton: string): string {
+  return createHmac("sha256", cleFormulaire()).update(JSON.stringify(["paiement", slug, jeton])).digest("hex");
+}
