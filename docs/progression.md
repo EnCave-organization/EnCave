@@ -70,6 +70,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Suite de la refonte (retours des testeurs, D-091) :** faits le 18.12.2026 (D-115) : confirmer ou refuser depuis la liste et Aujourd'hui, options traduites côté visiteur (l'adresse postale reste telle quelle, le lieu était déjà traduit), filtre par date visible au téléphone. Restent : jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; « Lire en français » sous une réponse rédigée en allemand ; vignette 96 px et nom de cave 26 px (spec 3.22).
 
 **Sam**
+- [ ] **Sauvegarde de la base** (avant toute vraie cave) : poser les secrets GitHub `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE`, puis lancer « Sauvegarde » une fois (étapes dans [[sauvegarde]]). Tant que ce n'est pas fait, la tâche échoue chaque nuit.
 - [ ] **Mentions légales et confidentialité de la landing** (LCD, nLPD) : Sam y reviendra plus tard (5.12.2026). Aucun skill dédié ; l'agent rédige des textes types quand Sam donne le nom de l'éditeur (raison individuelle ou société), l'adresse à publier, l'e-mail de contact et le numéro IDE s'il existe. À relier à la vérification du contrat de travail (activité accessoire).
 - [x] **Base Neon** installée le 2.12.2026 (D-046).
 - [ ] **GitHub, depuis un ordinateur** : cocher « Automatically delete head branches » et protéger `main` avec la CI obligatoire (étapes dans `docs/infrastructure.md`).

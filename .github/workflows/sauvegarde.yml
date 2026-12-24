@@ -1,0 +1,104 @@
+# Copie chiffrée de la base de production, chaque nuit (docs/sauvegarde.md).
+# La base est lue en entier, chiffrée avant de quitter la machine, puis restaurée à l'essai
+# dans un Postgres jetable : une copie qu'on ne sait pas restaurer ne compte pas.
+name: Sauvegarde
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 01:17 UTC, soit 2 h 17 ou 3 h 17 en Suisse
+  workflow_dispatch:
+
+# Aucun droit sur le dépôt : le job ne le lit même pas.
+permissions: {}
+
+concurrency:
+  group: sauvegarde
+  cancel-in-progress: false
+
+jobs:
+  sauvegarder:
+    name: Copie chiffrée et essai de restauration
+    # Seulement depuis main : les secrets ne servent jamais à une autre branche.
+    if: github.repository == 'EnCave-organization/EnCave' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Même version majeure que la base : ses outils (pg_dump, pg_restore) servent aussi à la copie.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: essai
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PG: ${{ job.services.postgres.id }}
+      FICHIER: encave.dump.gpg
+    steps:
+      - name: Les deux secrets sont posés
+        env:
+          SAUVEGARDE_DATABASE_URL: ${{ secrets.SAUVEGARDE_DATABASE_URL }}
+          SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
+        run: |
+          erreur() { echo "::error::$1 Voir docs/sauvegarde.md."; exit 1; }
+          [ -n "$SAUVEGARDE_DATABASE_URL" ] || erreur "Le secret SAUVEGARDE_DATABASE_URL manque."
+          [ -n "$SAUVEGARDE_PHRASE" ] || erreur "Le secret SAUVEGARDE_PHRASE manque."
+          [ "${#SAUVEGARDE_PHRASE}" -ge 20 ] || erreur "SAUVEGARDE_PHRASE est trop courte (20 caractères au moins)."
+          case "$SAUVEGARDE_DATABASE_URL" in
+            *-pooler.*) erreur "SAUVEGARDE_DATABASE_URL passe par le pool de Neon : prends la connexion directe." ;;
+          esac
+
+      - name: Copier la base et la chiffrer
+        env:
+          SAUVEGARDE_DATABASE_URL: ${{ secrets.SAUVEGARDE_DATABASE_URL }}
+          SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sql() { docker exec -e SAUVEGARDE_DATABASE_URL "$PG" sh -c 'psql -d "$SAUVEGARDE_DATABASE_URL" -X -At -v ON_ERROR_STOP=1 -c "$1"' sh "$1"; }
+          version=$(source_sql "show server_version_num")
+          if [ "${version:0:2}" != "17" ]; then
+            echo "::error::La base est en PostgreSQL ${version:0:2}, ce workflow en 17 : change l'image du service."
+            exit 1
+          fi
+          # La copie en clair ne touche jamais le disque : pg_dump va droit dans gpg.
+          docker exec -e SAUVEGARDE_DATABASE_URL "$PG" sh -c 'pg_dump -d "$SAUVEGARDE_DATABASE_URL" --format=custom' \
+            | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 -o "$FICHIER" 3<<<"$SAUVEGARDE_PHRASE"
+          [ -s "$FICHIER" ] || { echo "::error::La copie chiffrée est vide."; exit 1; }
+          # Ce que la copie devra retrouver une fois restaurée.
+          source_sql "select (select count(*) from pg_tables where schemaname = 'public'), (select count(*) from pg_policies where schemaname = 'public')" > attendu.txt
+          ls -l "$FICHIER"
+
+      - name: Essai de restauration
+        env:
+          SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --decrypt "$FICHIER" 3<<<"$SAUVEGARDE_PHRASE" \
+            | docker exec -i "$PG" sh -c 'cat > /tmp/essai.dump'
+          essai() { docker exec "$PG" psql -U postgres -d essai -X -At -v ON_ERROR_STOP=1 -c "$1"; }
+          docker exec "$PG" createdb -U postgres essai
+          # Les rôles ne voyagent pas avec la copie : ceux que ses droits nomment doivent exister.
+          for role in encave_app encave_sauvegarde neondb_owner neon_superuser cloud_admin; do
+            essai "create role $role nologin nobypassrls"
+          done
+          # La liste du contenu (échoue si le fichier est abîmé), sans les droits par défaut propres à Neon.
+          docker exec "$PG" sh -c 'pg_restore --list /tmp/essai.dump > /tmp/tout.txt && grep -v "DEFAULT ACL" /tmp/tout.txt > /tmp/liste.txt'
+          docker exec "$PG" pg_restore -U postgres -d essai --no-owner --exit-on-error --use-list=/tmp/liste.txt /tmp/essai.dump
+          obtenu=$(essai "select (select count(*) from pg_tables where schemaname = 'public'), (select count(*) from pg_policies where schemaname = 'public')")
+          if [ "$obtenu" != "$(cat attendu.txt)" ]; then
+            echo "::error::Restauration incomplète : tables|politiques attendues $(cat attendu.txt), obtenues $obtenu."
+            exit 1
+          fi
+          echo "Tables|politiques restaurées : $obtenu"
+          echo "Caves : $(essai 'select count(*) from caves')"
+          echo "Réservations : $(essai 'select count(*) from reservations')"
+
+      - name: Garder la copie 30 jours
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sauvegarde-${{ github.run_id }}
+          path: encave.dump.gpg
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

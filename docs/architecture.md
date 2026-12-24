@@ -127,7 +127,7 @@ Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; What
 
 Vercel, Neon et OpenRouter sont des sociétés américaines : les données sont stockées dans l'UE, et leurs contrats de sous-traitance (clauses types, cadre Suisse–États-Unis) couvrent le reste. Un hébergement 100 % suisse (Infomaniak, Exoscale) reste possible plus tard si une cave l'exige : Postgres et Next.js se déplacent sans réécriture.
 
-**Sauvegardes.** Neon garde un historique de restauration ; avant la première vraie cave, on ajoute une copie chiffrée chaque nuit (GitHub Actions) vers un stockage à Francfort, pour tenir la règle « sauvegardes quotidiennes ».
+**Sauvegardes.** Neon garde un historique de restauration (durée non vérifiée). `.github/workflows/sauvegarde.yml` fait en plus chaque nuit une copie chiffrée de la base, la restaure à l'essai et la garde 30 jours en artefact GitHub ([[sauvegarde]]). Elle attend ses deux secrets avant de fonctionner. Écart avec le projet initial : l'artefact n'est pas un stockage à Francfort (chiffré avant envoi ; à revoir si une cave exige un hébergement UE). Les photos (Vercel Blob) ne sont pas copiées.
 
 ## Organisation du code
 
