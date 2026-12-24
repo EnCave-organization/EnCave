@@ -399,12 +399,16 @@ it("annule un classement dans la seule cave concernée", async () => {
 
 it.each(["classee", "inscrite"] as const)("retire une seule fois la réponse périmée déjà %s", async etat => {
   const { id } = await recevoir(caveA) as { id: string };
-  await avecCave(caveA.id, tx => tx.update(demandes).set({ etat, envoi: "a_envoyer",
+  const reservationId = etat === "inscrite" ? (await creerReservation(caveA, {
+    offreId: degustation, date: "2026-12-12", heure: "15:00", adultes: 2, enfants: 0, nom: "Rey",
+    contact: "rey@example.com", langue: "fr", canal: "telephone", remarques: "", options: [], forcer: false,
+  }, MAINTENANT, b)).id : null;
+  await avecCave(caveA.id, tx => tx.update(demandes).set({ etat, reservationId, envoi: "a_envoyer",
     creneaux: [{ date: SAMEDI, heure: "15:00", restantes: 6 }] }).where(eq(demandes.id, id)), b);
   for (let i = 0; i < 2; i++) {
     await expedierReponses(caveA.id, { maintenant: new Date("2026-12-06T10:00:00Z"), b,
       config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] } });
-    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: etat === "classee" ? "classee" : "a_la_main", envoi: null });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat, reservationId, envoi: null });
   }
   const lignes = await avecCave(caveA.id, tx => tx.select().from(journal).where(eq(journal.objetId, id)), b);
   expect(lignes.filter(l => l.action === "creneaux_remplis")).toHaveLength(1);

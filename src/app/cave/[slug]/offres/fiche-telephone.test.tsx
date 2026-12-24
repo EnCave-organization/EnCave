@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
@@ -62,7 +63,7 @@ it("reprend la création après rechargement dans la seule cave concernée", asy
   expect(titre()).toHaveValue("");
   b.unmount();
   const reprise = render(fiche("a"));
-  fireEvent.click(screen.getByText("Reprendre ta saisie"));
+  fireEvent.click(screen.getByText("Reprendre"));
   expect(titre()).toHaveValue("Vendanges");
   expect(screen.getByAltText("Photo choisie")).toBeVisible();
   expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
@@ -76,7 +77,7 @@ it("reprend la création après rechargement dans la seule cave concernée", asy
 
 it("garde le même champ et son contenu pendant l’hydratation", async () => {
 
-  sessionStorage.clear();
+  await commencer();
   const container = document.body.appendChild(document.createElement("div"));
   container.innerHTML = renderToString(fiche("a"));
   const avant = titre();
@@ -84,6 +85,7 @@ it("garde le même champ et son contenu pendant l’hydratation", async () => {
   render(fiche("a"), { container, hydrate: true });
   await act(async () => {});
   expect(sessionStorage.getItem("encave:creation:v1:a")).toContain("Visite du chai");
+  expect(screen.queryByText(/Reprendre/)).toBeNull();
   expect(titre() === avant).toBe(true);
   expect(titre()).toHaveValue("Visite du chai");
   expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
@@ -107,4 +109,48 @@ it("à la déconnexion retire les offres des caves de cet onglet uniquement", as
   effacerCreations();
   expect(Object.keys(sessionStorage)).toEqual(["autre"]);
   sessionStorage.clear();
+});
+
+async function commencer() {
+  sessionStorage.clear();
+  const vue = render(fiche("a"));
+  fireEvent.input(titre(), { target: { value: "Ancienne" } });
+  await Promise.resolve();
+  vue.unmount();
+}
+
+it("retire la proposition dès la première frappe et garde la nouvelle saisie", async () => {
+  await commencer();
+  const vue = render(fiche("a"));
+  expect(screen.getByText(/Reprendre/)).toBeVisible();
+  fireEvent.input(titre(), { target: { value: "Nouvelle frappe" } });
+  expect(screen.queryByText(/Reprendre/)).toBeNull();
+  await Promise.resolve();
+  vue.unmount();
+  render(fiche("a"));
+  fireEvent.click(screen.getByText("Reprendre"));
+  expect(titre()).toHaveValue("Nouvelle frappe");
+});
+
+it("recommencer efface la copie et sa photo", async () => {
+  await commencer();
+  sessionStorage.setItem("encave:creation:v1:a:photo", "data:image/jpeg;base64,YQ==");
+  render(fiche("a"));
+  fireEvent.click(screen.getByText("Recommencer"));
+  expect(titre()).toHaveValue("");
+  expect(screen.queryByText(/Reprendre/)).toBeNull();
+  expect(sessionStorage.length).toBe(0);
+});
+
+it("propose la reprise au retour sur une page gardée par Next", async () => {
+  sessionStorage.clear();
+  const page = (visible: boolean) => <Activity mode={visible ? "visible" : "hidden"}>{fiche("a")}</Activity>;
+  const vue = render(page(true));
+  fireEvent.input(titre(), { target: { value: "Ancienne" } });
+  await Promise.resolve();
+  vue.rerender(page(false));
+  vue.rerender(page(true));
+  expect(screen.getByText("Reprendre")).toBeVisible();
+  fireEvent.click(screen.getByText("Reprendre"));
+  expect(titre()).toHaveValue("Ancienne");
 });

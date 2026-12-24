@@ -367,3 +367,9 @@ it("distingue les motifs de non-envoi", () => {
   expect(etat("Envoi retenu.", { ...reel, mode: "test" })).toContain("aux vrais visiteurs");
   expect(etat("Envoi retenu.")).not.toContain("aux vrais visiteurs");
 });
+
+it("distingue une alerte sans adresse de cave du message au visiteur", () => {
+  const m = { etat: "bloque" as const, erreur: null, envoyeLe: null };
+  expect(libelleEnvoi(m, configEnvoi({}), null, () => "", "cave")).toBe("Pas d’adresse d’alerte pour la cave");
+  expect(libelleEnvoi(m, configEnvoi({}), null, () => "")).toBe("Pas d’adresse e-mail pour ce visiteur");
+});

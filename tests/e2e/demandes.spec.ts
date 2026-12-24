@@ -98,8 +98,8 @@ test("une proposition passée doit être réécrite avant envoi", async ({ page 
     await expect(page.getByText(/La date proposée est passée/)).toBeVisible();
     await expect(page.getByText("Traduction non disponible")).toBeVisible();
     await expect(page.getByRole("button", { name: "Envoyer la réponse" })).toHaveCount(0);
-    await page.getByText("Écrire moi-même").click();
-    await expect(page.getByLabel("Ta réponse")).toHaveValue("");
+    await page.getByRole("link", { name: "Écrire moi-même" }).click();
+    await expect(page.getByRole("textbox", { name: "Ta réponse" })).toHaveValue("");
   } finally {
     await base.query("delete from demandes where id = $1", [id]);
     await base.end();

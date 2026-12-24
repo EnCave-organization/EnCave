@@ -5,8 +5,8 @@
  */
 import { AIDES_MODE_PAIEMENT, LIBELLES_MODE_PAIEMENT, MODES_PAIEMENT } from "@/domaine/paiement/choix";
 import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
-import { lireReprise, useReprise, type Reprise } from "./reprise";
-import { useSyncExternalStore, useActionState, useEffect, useRef, useState, startTransition, type FormEvent } from "react";
+import { effacerReprise, lireReprise, useReprise, type Reprise } from "./reprise";
+import { useLayoutEffect, useSyncExternalStore, useActionState, useEffect, useRef, useState, startTransition, type FormEvent } from "react";
 import { AlertTriangle, ArrowRight, Check, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Lien } from "@/composants/attente";
@@ -140,25 +140,48 @@ const sansAbonnement = () => () => {};
 
 export function FicheOffre(props: Props) {
   const navigateur = useSyncExternalStore(sansAbonnement, () => true, () => false);
+  const [visite, nouvelleVisite] = useState(0);
+  // Next garde la page masquée. À sa réouverture, relire la copie de cet onglet.
+  useLayoutEffect(() => {
+    if (props.offreId || !navigateur) return;
+    return () => nouvelleVisite(n => n + 1);
+  }, [props.offreId, navigateur]);
+  return <Edition key={props.offreId ?? props.slug + visite} {...props} navigateur={navigateur} />;
+}
+
+function Edition(props: Props & { navigateur: boolean }) {
   const [reprise, reprendre] = useState<Reprise | null>(null);
+  const [proposer, afficher] = useState(true);
+  const masquer = () => afficher(false);
   return (
     <>
-      {navigateur && !props.offreId && !reprise && <ProposerReprise slug={props.slug} reprendre={reprendre} />}
-      <Fiche key={reprise ? "reprise" : props.offreId ?? props.slug} {...props} navigateur={navigateur} reprise={reprise} />
+      {props.navigateur && !props.offreId && proposer && !reprise && (
+        <ProposerReprise slug={props.slug} reprendre={reprendre} masquer={masquer} />
+      )}
+      <Fiche key={reprise ? "reprise" : "saisie"} {...props} reprise={reprise} surFrappe={masquer} />
     </>
   );
 }
 
-function ProposerReprise({ slug, reprendre }: { slug: string; reprendre: (r: Reprise) => void }) {
+function ProposerReprise({ slug, reprendre, masquer }: { slug: string; reprendre: (r: Reprise) => void; masquer: () => void }) {
   const [copie] = useState(() => lireReprise(slug));
-  return copie && <button type="button" className="ec-btn" onClick={() => reprendre(copie)}>Reprendre ta saisie</button>;
+  if (!copie) return null;
+  return (
+    <div className="banner banner--info">
+      <span className="t">Tu avais commencé une offre.</span>
+      <div className="acts">
+        <button type="button" className="ec-btn" onClick={() => reprendre(copie)}>Reprendre</button>
+        <button type="button" className="ec-btn" onClick={() => { effacerReprise(slug); masquer(); }}>Recommencer</button>
+      </div>
+    </div>
+  );
 }
 
-function Fiche({ navigateur, reprise, paiementDisponible, cave, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean; reprise: Reprise | null }) {
+function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean; reprise: Reprise | null; surFrappe: () => void }) {
   const champs = new URLSearchParams(reprise?.champs);
 
   const formulaire = useRef<HTMLFormElement>(null);
-  const { garder, garderPhoto, abandonner, effacer, photoPerdue } = useReprise(slug, formulaire, reprise);
+  const { garder, garderPhoto, abandonner, effacer, photoPerdue } = useReprise(slug, formulaire, reprise, surFrappe);
   const router = useRouter();
   const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(async (avant, fd) => {
     const resultat = await enregistrerFiche(slug, offreId, avant, fd);
@@ -691,7 +714,7 @@ function Fiche({ navigateur, reprise, paiementDisponible, cave, slug, offreId, o
         }}
       >
         {photoPerdue && <p role="alert" className="banner banner--attention">La photo n’a pas pu être gardée, remets-la avant de publier.</p>}
-        <Lien href={`/cave/${slug}/offres`} data-abandon="" className="ec-btn ec-btn--quiet" onClick={abandonner}>Abandonner la saisie</Lien>
+        <Lien href={`/cave/${slug}/offres`} className="ec-btn ec-btn--quiet" onClick={abandonner}>Abandonner la saisie</Lien>
         <ol className="etapes" aria-label="Étapes de la nouvelle offre">
           {ETAPES.map(([id, nom], i) => {
             const enErreur = Object.keys(e).some((cle) => etapeDuChamp(cle) === i);

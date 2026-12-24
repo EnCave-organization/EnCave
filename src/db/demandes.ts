@@ -559,12 +559,13 @@ export async function expedierReponses(
   for (const d of aEnvoyer) {
     if (contexte && indisponibles(d, contexte.decision)) {
       await avecCave(caveId, async tx => {
-        const [retiree] = await tx.update(demandes).set({
-          ...aRevoir,
-          etat: sql`case when ${demandes.etat} = 'classee' then ${demandes.etat} else 'a_la_main' end`,
-          modifieeLe: maintenant,
-        }).where(and(eq(demandes.id, d.id), eq(demandes.envoi, "en_cours"))).returning({ id: demandes.id });
-        if (retiree) await noterDemande(tx, caveId, d.id, "creneaux_remplis");
+        const actuelle = await demandeDeLaCave(tx, d.id);
+        if (actuelle.envoi !== "en_cours") return;
+        const retrait = actuelle.etat === "inscrite"
+          ? { envoi: null }
+          : { ...aRevoir, etat: actuelle.etat === "classee" ? "classee" as const : aRevoir.etat };
+        await tx.update(demandes).set({ ...retrait, modifieeLe: maintenant }).where(eq(demandes.id, d.id));
+        await noterDemande(tx, caveId, d.id, "creneaux_remplis");
       }, b);
       continue;
     }

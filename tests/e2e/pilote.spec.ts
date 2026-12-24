@@ -162,28 +162,27 @@ test("le titre tapé avant le chargement des scripts survit à l’hydratation",
     if (route.request().resourceType() === "script") await attente;
     await route.continue();
   });
-  const titre = page.locator('input[name="titre"]');
+  const titre = page.locator('input[name="titre"]:visible');
   try {
     await page.goto(cave + "/offres/nouvelle", { waitUntil: "commit" });
     await titre.fill("Visite du chai");
   } finally {
     liberer();
   }
-  await expect(page.locator("form.offre-etapes")).toHaveAttribute("data-prete", "oui");
+  await expect(page.locator("form.offre-etapes:visible")).toHaveAttribute("data-prete", "oui");
   await expect(titre).toHaveValue("Visite du chai");
 });
 
-test("refuser deux retours garde l’offre et redemande confirmation", async ({ page }) => {
+test("retour à la liste puis reprise de l’offre sans confirmation", async ({ page }) => {
   await page.goto(cave + "/offres");
-  await page.getByRole("link", { name: "Nouvelle offre" }).click();
-  await expect(page.locator("form.offre-etapes")).toHaveAttribute("data-prete", "oui");
-  const titre = page.locator('input[name="titre"]');
+  const nouvelle = page.getByRole("link", { name: "Nouvelle offre" });
+  const titre = page.locator('input[name="titre"]:visible');
+  await nouvelle.click();
+  await expect(page.locator("form.offre-etapes:visible")).toHaveAttribute("data-prete", "oui");
   await titre.fill("Dégustation");
-  for (let i = 0; i < 2; i++) {
-    const dialogue = page.waitForEvent("dialog");
-    await page.evaluate(() => history.back());
-    await (await dialogue).dismiss();
-    await expect(page).toHaveURL(/offres\/nouvelle$/);
-    await expect(titre).toHaveValue("Dégustation");
-  }
+  await page.goBack();
+  await expect(nouvelle).toBeVisible();
+  await nouvelle.click();
+  await page.getByRole("button", { name: "Reprendre", exact: true }).click();
+  await expect(titre).toHaveValue("Dégustation");
 });

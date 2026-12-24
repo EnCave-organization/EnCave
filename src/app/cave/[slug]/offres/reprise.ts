@@ -35,6 +35,13 @@ export function effacerCreations() {
   } catch { /* stockage désactivé */ }
 }
 
+export function effacerReprise(slug: string) {
+  try {
+    sessionStorage.removeItem(cle(slug));
+    sessionStorage.removeItem(cle(slug) + ":photo");
+  } catch { /* stockage désactivé */ }
+}
+
 export function lireReprise(slug: string): Reprise | null {
   try {
     const r = JSON.parse(sessionStorage.getItem(cle(slug)) ?? "null");
@@ -52,16 +59,13 @@ export function lireReprise(slug: string): Reprise | null {
 }
 
 /** Le stockage peut être désactivé. On garde alors au moins l’avertissement de sortie. */
-export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement | null>, reprise: Reprise | null) {
+export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement | null>, reprise: Reprise | null, surFrappe: () => void) {
   const [photoPerdue, signalerPerte] = useState(!!reprise?.photoAttendue && !reprise.photo);
   const photoAttendue = useRef(!!reprise?.photoAttendue);
   const modifie = useRef(!!reprise);
   function effacer() {
     modifie.current = false;
-    try {
-      sessionStorage.removeItem(cle(slug));
-      sessionStorage.removeItem(cle(slug) + ":photo");
-    } catch { /* stockage désactivé */ }
+    effacerReprise(slug);
   }
 
   const enAttente = useRef(false);
@@ -69,7 +73,8 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
     if (enAttente.current) return;
     enAttente.current = true;
     if (!modifie.current) {
-      try { sessionStorage.removeItem(cle(slug) + ":photo"); } catch { /* stockage désactivé */ }
+      surFrappe();
+      effacerReprise(slug);
     }
     modifie.current = true;
     queueMicrotask(() => {
@@ -92,42 +97,13 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
     if (!reprise && [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input[name=titre], textarea")].some(champ =>
       champ.value !== champ.defaultValue
     )) garderAvantHydratation();
-    const chemin = location.pathname;
-    let retourRefuse = false;
     function avertir(e: BeforeUnloadEvent) {
       if (!modifie.current) return;
       e.preventDefault();
       e.returnValue = true;
     }
-    function quitter(e: MouseEvent) {
-      const lien = e.target instanceof Element && e.target.closest("a");
-      if (!modifie.current || !lien || lien.hasAttribute("data-abandon") || lien.target || lien.pathname === chemin || e.ctrlKey || e.metaKey) return;
-      if (!confirm("Quitter cette offre non enregistrée ?")) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }
-    function retour(e: PopStateEvent) {
-      if (retourRefuse && location.pathname === chemin) {
-        retourRefuse = false;
-        e.stopImmediatePropagation();
-        return;
-      }
-      if (!modifie.current || location.pathname === chemin) return;
-      if (!confirm("Quitter cette offre non enregistrée ?")) {
-        e.stopImmediatePropagation();
-        retourRefuse = true;
-        history.forward();
-      }
-    }
     window.addEventListener("beforeunload", avertir);
-    window.addEventListener("popstate", retour, true);
-    document.addEventListener("click", quitter, true);
-    return () => {
-      window.removeEventListener("beforeunload", avertir);
-      window.removeEventListener("popstate", retour, true);
-      document.removeEventListener("click", quitter, true);
-    };
+    return () => window.removeEventListener("beforeunload", avertir);
   }, [formulaire, reprise]);
 
   function abandonner(e: Clic) {
