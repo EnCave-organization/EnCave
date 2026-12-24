@@ -9,7 +9,7 @@ import { formaterChf } from "@/domaine/offres/format";
 import type { Langue, ModePrix } from "@/domaine/offres/choix";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { issueEnLigne } from "@/domaine/module/regles";
-import { aPayerEnLigne } from "@/domaine/paiement/regles";
+import { montantEnLigne } from "@/domaine/paiement/regles";
 import { montantReservation } from "@/domaine/reservations/regles";
 import type { ModePaiement } from "@/domaine/paiement/choix";
 import type { Analyse } from "./analyse";
@@ -131,6 +131,7 @@ type Mots = {
   libres: (n: number) => string;
   ligne: (jour: string, heure: string, restantes: number) => string;
   prix: { par_personne: (unitaire: string, total: string, n: number) => string; forfait_groupe: (total: string) => string; gratuit: string; sur_devis: string };
+  siOption: (phrase: string) => string;
   paiement: Record<ModePaiement, string>;
   reserver: string;
   ouRepondre: string;
@@ -152,6 +153,7 @@ export const MOTS_REPONSE: Record<Langue, Mots> = {
       gratuit: "La visite est gratuite.",
       sur_devis: "",
     },
+    siOption: (phrase) => "Si vous choisissez une option payante, " + phrase[0].toLowerCase() + phrase.slice(1),
     paiement: {
       aucun: "", sur_place: "Vous pourrez régler sur place.",
       acompte: "Vous versez un acompte en ligne à la réservation et le solde sur place.",
@@ -174,6 +176,7 @@ export const MOTS_REPONSE: Record<Langue, Mots> = {
       gratuit: "Der Besuch ist kostenlos.",
       sur_devis: "",
     },
+    siOption: (phrase) => "Falls Sie eine kostenpflichtige Option wählen, gilt Folgendes. " + phrase,
     paiement: {
       aucun: "", sur_place: "Sie können vor Ort bezahlen.",
       acompte: "Bei der Buchung leisten Sie online eine Anzahlung. Den Rest bezahlen Sie vor Ort.",
@@ -196,6 +199,7 @@ export const MOTS_REPONSE: Record<Langue, Mots> = {
       gratuit: "The visit is free of charge.",
       sur_devis: "",
     },
+    siOption: (phrase) => "If you choose a paid option, " + phrase[0].toLowerCase() + phrase.slice(1),
     paiement: {
       aucun: "", sur_place: "You can pay when you arrive.",
       acompte: "You pay a deposit online when you book and the balance on arrival.",
@@ -217,6 +221,7 @@ export function composerReponse(p: {
   offre: Pick<OffreDemande, "titre" | "confirmation" | "modePrix" | "prixCentimes" | "prixEnfantCentimes"> & {
     modeDisponibilite: string;
     acomptePourcent: number | null;
+    options?: { prixCentimes: number }[];
   };
   enLigneDisponible: boolean;
   dateVoulue: DateLocale;
@@ -231,9 +236,12 @@ export function composerReponse(p: {
   const jour = (d: DateLocale) => jourEnLangue(d, p.langue, { annee: false });
   const n = p.personnes.adultes + p.personnes.enfants;
   const total = montantReservation(p.offre, p.personnes.adultes, p.personnes.enfants, []);
-  const aPayer = issueEnLigne(p.offre).type === "confirmee" && p.enLigneDisponible
-    ? aPayerEnLigne(p.modePaiement, total, p.offre.acomptePourcent) : 0;
-  const paiement = !total || p.modePaiement === "aucun" ? "" : M.paiement[aPayer > 0 ? p.modePaiement : "sur_place"];
+  // La demande ne contient pas encore de quantités. Seule la règle de paiement est conditionnelle.
+  const option = total === 0 && p.offre.options?.find((o) => o.prixCentimes > 0);
+  const montant = option ? option.prixCentimes : total;
+  const aPayer = montantEnLigne(issueEnLigne(p.offre).type, p.enLigneDisponible, { modePaiement: p.modePaiement, acomptePourcent: p.offre.acomptePourcent }, montant);
+  const modalite = !montant || p.modePaiement === "aucun" ? "" : M.paiement[aPayer > 0 ? p.modePaiement : "sur_place"];
+  const paiement = option && modalite ? M.siOption(modalite) : modalite;
   const prix =
     p.offre.modePrix === "par_personne"
       ? M.prix.par_personne(formaterChf(p.offre.prixCentimes ?? 0), formaterChf(total ?? 0), n)

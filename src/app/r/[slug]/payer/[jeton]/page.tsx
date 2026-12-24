@@ -5,7 +5,7 @@ import { trouverCavePublique } from "@/db/offres";
 import { lirePaiementVisiteur } from "@/db/paiements";
 import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { configPaiement, enLigneDisponible } from "@/connecteurs/paiement/prestataire";
-import { langueDuModule } from "@/domaine/module/regles";
+import { langueDuModule, preuvePaiement } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES } from "@/domaine/notifications/textes";
@@ -49,6 +49,7 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
   const champs = (
     <>
       <input type="hidden" name="lang" value={etat.lang ?? ""} />
+      {cadre && <input type="hidden" name="preuve" value={preuvePaiement(slug, jeton)} />}
       {!cadre && <input type="hidden" name="cadre" value={etat.cadre ?? ""} />}
     </>
   );

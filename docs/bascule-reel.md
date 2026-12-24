@@ -1,6 +1,6 @@
 ---
 type: infrastructure
-maj: 2026-12-18
+maj: 2026-12-24
 ---
 
 # Passer EnCave en réel pour la cave pilote
@@ -15,21 +15,25 @@ maj: 2026-12-18
 
 | # | Qui | Quoi | Pourquoi |
 |---|---|---|---|
-| 1 | Sam | Ajouter `CRON_SECRET` dans Vercel (étapes ci-dessous) | Sans lui, la tâche du soir ne tourne pas : pas de rappel la veille, pas de résumé du soir, places des paiements abandonnés jamais rendues |
+| 1 | Sam | Ajouter `CRON_SECRET` et `ENCAVE_EMAIL_ALERTES` dans Vercel (étapes ci-dessous) | Le secret autorise la tâche du soir. L’adresse reçoit le bilan en cas d’incident |
 | 2 | Sam | Confirmer que le pilote est gratuit pour la cave (D-093) | La landing et l'entretien le disent |
 
-**Ajouter `CRON_SECRET` (5 minutes, sur ordinateur de préférence) :**
+Les places d’un paiement abandonné cessent de compter après 15 minutes, même si la tâche ne tourne pas. Le soir, EnCave marque les réservations impayées comme annulées une fois le délai de la page de paiement écoulé.
+
+**Configurer la tâche du soir**
 1. Ouvre https://vercel.com, projet `encave`, puis **Settings**, puis **Environment Variables**.
 2. **Key** : `CRON_SECRET`. **Value** : une longue suite de lettres et de chiffres (par exemple, tape au hasard 40 caractères). Coche **Production**. Laisse « Sensitive » coché.
-3. **Save**. Puis **Deployments**, les trois points du dernier déploiement, **Redeploy**.
+3. **Save**. Ajoute aussi `ENCAVE_EMAIL_ALERTES` avec l’adresse où EnCave doit recevoir les alertes, en production. Puis **Deployments**, les trois points du dernier déploiement, **Redeploy**.
 4. Écris « CRON_SECRET posé » dans le fil : je vérifie le soir même dans les journaux de Vercel que la tâche a tourné.
 5. Si Vercel refuse la valeur : enlève les espaces et les caractères spéciaux.
 
 ## Quand la cave pilote a dit oui
 
+En mode test, le code de connexion d’une adresse absente de la liste arrive à la première adresse de test. En mode essai, aucun e-mail ne part.
+
 | # | Qui | Quoi | Vérification |
 |---|---|---|---|
-| 3 | Agent | Ouvrir la cave (`pnpm cave:creer`), ses offres en trois langues, ses horaires, son équipe | La cave se connecte avec son propre e-mail |
+| 3 | Agent | Ouvrir la cave (`pnpm cave:creer`), ses offres en trois langues, ses horaires, son équipe | Attendre l’étape 8 avant la première connexion et l’étape 4, sauf si l’adresse de la cave figure dans `EMAILS_ADRESSES_TEST` en mode `test` |
 | 4 | Cave | Dans Réglages, Paiement : remplir **Mentions légales et conditions** (nom légal, forme juridique, adresse complète) | La carte dit « Tout ce que TWINT demande est sur ta page » |
 | 5 | Sam | Passer Vercel en Pro (20 $ par mois, accepté le 2.12.2026, D-041) et Neon en payant (base qui ne s'endort plus) | Plus de seconde d'attente au premier affichage |
 | 6 | Sam | Remplacer les pages provisoires `/conditions` et `/confidentialite` d'EnCave (mentions légales d'EnCave, nLPD) | L'agent rédige les textes quand tu donnes : raison individuelle ou société, adresse à publier, e-mail, numéro IDE |

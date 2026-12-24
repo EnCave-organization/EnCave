@@ -2,6 +2,7 @@
 import { expect, it, vi } from "vitest";
 import { confirmerPaiement, ouvrirPaiementStripe } from "@/db/paiements";
 import { trouverCavePublique } from "@/db/offres";
+import { preuvePaiement } from "@/domaine/module/regles";
 import { POST } from "./route";
 
 vi.mock("@/db/offres", () => ({ trouverCavePublique: vi.fn(async () => ({ id: "cave", demonstration: true })) }));
@@ -68,4 +69,15 @@ it.each(["twint", "carte", ""])("une vraie cave en mode test ne peut pas encaiss
   await ouvrir(moyen);
   expect(confirmerPaiement).not.toHaveBeenCalled();
   expect(ouvrirPaiementStripe).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["", "", 403], ["null", "", 403], ["null", "autre", 403],
+  ["", "abc", 303], ["null", "abc", 303], ["https://autre.example", "abc", 403],
+] as const)("ancien navigateur, origine %s, preuve pour %s", async (origin, jeton, statut) => {
+  const req = new Request("https://encave.example/r/cave/payer/abc/ouvrir", {
+    method: "POST", headers: origin ? { origin } : {},
+    body: new URLSearchParams({ preuve: jeton ? preuvePaiement("cave", jeton) : "" }),
+  });
+  expect((await POST(req, { params: Promise.resolve({ slug: "cave", jeton: "abc" }) })).status).toBe(statut);
 });

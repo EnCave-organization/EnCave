@@ -34,7 +34,7 @@ export async function envoyerEmail(e: Email, { cle, appel = fetch }: { cle: stri
         to: [{ name: e.a.nom || e.a.email, email: e.a.email }],
         ...(e.repondreA ? { replyTo: { name: e.repondreA.nom, email: e.repondreA.email } } : {}),
         subject: e.sujet,
-        htmlContent: e.html,
+        ...(e.html && { htmlContent: e.html }),
         textContent: e.texte,
         ...(e.pieces?.length ? { attachment: e.pieces.map((p) => ({ name: p.nom, content: Buffer.from(p.contenu, "utf8").toString("base64") })) } : {}),
       }),

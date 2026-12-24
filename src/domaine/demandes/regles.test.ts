@@ -95,6 +95,14 @@ describe("E6.4 — la réponse au visiteur", () => {
     modePaiement: "sur_place" as const,
   };
 
+  it("annonce le paiement conditionnel des options sans les ajouter au prix de base", () => {
+    const offre = { ...base.offre, prixCentimes: 0, options: [{ prixCentimes: 500 }] };
+    const p = { ...base, offre, langue: "fr" as const, modePaiement: "complet" as const };
+    expect(composerReponse(p).texte).toContain("Si vous choisissez une option payante, vous réglez en totalité en ligne");
+    expect(composerReponse({ ...p, enLigneDisponible: false }).texte).toContain("vous pourrez régler sur place");
+    expect(composerReponse({ ...p, offre: { ...offre, options: [] } }).texte).not.toContain("en ligne");
+  });
+
   it("en allemand, avec le créneau, le prix d'EnCave et le lien, sans un mot de français", () => {
     const r = composerReponse({ ...base, langue: "de" });
     expect(r.texte).toContain("Guten Tag Anna Müller,");

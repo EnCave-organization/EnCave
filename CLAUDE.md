@@ -88,7 +88,7 @@ tests/e2e/                    parcours Playwright (390 px)
 .github/workflows/            CI (types, lint, tests) et relecture Claude des PR
 vercel.json                   déploiement : main seulement, à Francfort (D-044)
 ```
-Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D-045). Pile technique (D-040, détail dans `docs/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, Better Auth, Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, construit l'application), `pnpm lint`, `pnpm typecheck`. Next.js 16 diffère de ce que tu connais : lis `AGENTS.md` avant d'écrire du code.
+Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D-045). Pile technique (D-040, détail dans `docs/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, connexion maison par code e-mail (D-075), Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, construit l'application), `pnpm lint`, `pnpm typecheck`. Next.js 16 diffère de ce que tu connais : lis `AGENTS.md` avant d'écrire du code.
 
 **Performance :** l'application doit rester rapide sur téléphone à chaque epic. Budgets et mesure avant et après dans `.claude/rules/performance.md` (D-057).
 
