@@ -17,7 +17,7 @@ export async function envoyerCode(email: string, code: string): Promise<EnvoiCod
       redirigerEnTest(config, {
         de: { nom: "EnCave", email: config.expediteur! },
         a: { nom: "", email },
-        sujet: `Ton code EnCave : ${lisible}`,
+        sujet: "Ton code de connexion EnCave",
         texte: `Ton code pour te connecter à EnCave : ${lisible}\n\nIl est valable ${CODE_VALIDITE_MINUTES} minutes. Si tu n'as rien demandé, ignore ce message.`,
         html: `<p>Ton code pour te connecter à EnCave :</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${lisible}</p><p>Il est valable ${CODE_VALIDITE_MINUTES} minutes. Si tu n'as rien demandé, ignore ce message.</p>`,
       }),

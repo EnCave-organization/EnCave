@@ -24,11 +24,11 @@ type CaveDuPaiement = CaveAPayer & { id: string };
  * (`executerRemboursements`, D-057) ; elle compte déjà comme remboursée, pour ne jamais rembourser deux fois.
  * Le remboursement suit le prestataire de l'encaissement, pas celui du jour.
  */
-export async function rembourserDans(tx: Transaction, cave: CaveDuPaiement, reservationId: string, montantCentimes: number, motif: string, maintenant: Date): Promise<number> {
-  if (montantCentimes <= 0) return 0;
+export async function rembourserDans(tx: Transaction, cave: CaveDuPaiement, reservationId: string, montantCentimes: number, motif: string, maintenant: Date) {
+  if (montantCentimes <= 0) return null;
   const p = await payeDe(tx, reservationId);
   const parStripe = p.fournisseur === "stripe" || (p.fournisseur === null && prestatairePour(cave).nom === "stripe");
-  await tx.insert(paiements).values({
+  const [remboursement] = await tx.insert(paiements).values({
     caveId: cave.id,
     reservationId,
     sens: "remboursement",
@@ -40,8 +40,8 @@ export async function rembourserDans(tx: Transaction, cave: CaveDuPaiement, rese
     cible: parStripe ? p.cible : "",
     motif,
     regleLe: parStripe ? null : maintenant,
-  });
-  return montantCentimes;
+  }).returning({ remboursementId: paiements.id, rembourseCentimes: paiements.montantCentimes });
+  return remboursement;
 }
 
 /**
@@ -55,9 +55,9 @@ export async function rembourserALAnnulation(
   par: "cave" | "visiteur",
   annulationGratuiteHeures: number,
   maintenant: Date,
-): Promise<number> {
+) {
   const { centimes } = await payeDe(tx, r.id);
-  if (centimes <= 0) return 0;
+  if (centimes <= 0) return null;
   const debut = instantDepuis(r.date, r.heure) ?? maintenant;
   const montant = remboursementPrevu({ paye: centimes, par, heuresAvant: (debut.getTime() - maintenant.getTime()) / 3_600_000, annulationGratuiteHeures });
   return rembourserDans(tx, cave, r.id, montant, par === "cave" ? "Annulation par la cave" : "Annulation dans le délai", maintenant);
