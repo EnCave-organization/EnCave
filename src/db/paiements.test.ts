@@ -269,3 +269,19 @@ it.each([0, 1])("rembourse selon le délai initial à la limite + %i ms", async 
   }
   expect((await mouvements(cave, r.id)).filter((m) => m.sens === "remboursement").map((m) => m.montantCentimes)).toEqual(ecart ? [] : [5000]);
 });
+
+it("un paiement abandonné rend la demande disponible pour la prochaine réservation", async () => {
+  const cave = await nouvelleCave("abandon");
+  const offreId = await offre(cave, { modePaiement: "complet" });
+  const email = "retour@example.com";
+  await avecCave(cave.id, (tx) => tx.insert(demandes).values({
+    caveId: cave.id, offreId, expediteurContact: email, canal: "email", etat: "envoyee", langue: "fr", texte: "Pour deux",
+  }), b);
+  const lire = () => avecCave(cave.id, (tx) => tx.select().from(demandes), b);
+  const a = await reserver(cave, offreId, { email });
+  expect(await lire()).toMatchObject([{ etat: "inscrite", reservationId: a.id }]);
+  expect(await libererPaiementsExpires(cave, new Date(+MAINTENANT + 60 * 60_000), b)).toBe(1);
+  expect(await lire()).toMatchObject([{ etat: "envoyee", reservationId: null }]);
+  const z = await reserver(cave, offreId, { email });
+  expect(await lire()).toMatchObject([{ etat: "inscrite", reservationId: z.id }]);
+});

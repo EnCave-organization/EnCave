@@ -451,21 +451,22 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
   );
 }
 
-/**
- * E6.6 — Le visiteur a réservé lui-même avec le lien de la réponse (E5) : la demande en attente
- * de la même adresse est inscrite. Appelé dans la transaction de la réservation en ligne.
- */
-export async function lierDemandeEnLigne(tx: Transaction, caveId: string, email: string | null, offreId: string, reservationId: string): Promise<void> {
-  if (!email) return;
+/** Comme inscrireDepuisDemande, verrouiller la demande avant l’offre et la cave (D-126). */
+export async function demandeEnLigneVerrouillee(tx: Transaction, email: string | null, offreId: string) {
+  if (!email || !estUuid(offreId)) return;
   const [d] = await tx
     .select({ id: demandes.id })
     .from(demandes)
     .where(and(eq(demandes.expediteurContact, email.toLowerCase()), eq(demandes.etat, "envoyee"), eq(demandes.offreId, offreId)))
     .orderBy(desc(demandes.recueLe))
-    .limit(1);
-  if (!d) return;
-  await tx.update(demandes).set({ etat: "inscrite", reservationId, modifieeLe: new Date() }).where(eq(demandes.id, d.id));
-  await tx.insert(journal).values({ caveId, objet: "demande", objetId: d.id, action: "inscrite", details: { reservationId, par: "visiteur" } });
+    .limit(1)
+    .for("update");
+  return d?.id;
+}
+
+export async function lierDemandeEnLigne(tx: Transaction, caveId: string, demandeId: string, reservationId: string): Promise<void> {
+  await tx.update(demandes).set({ etat: "inscrite", reservationId, modifieeLe: new Date() }).where(eq(demandes.id, demandeId));
+  await tx.insert(journal).values({ caveId, objet: "demande", objetId: demandeId, action: "inscrite", details: { reservationId, par: "visiteur" } });
 }
 
 /* ---------- Réglages (section 11) ---------- */

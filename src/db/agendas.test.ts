@@ -373,6 +373,18 @@ describe("E2.6 les rendez-vous bloquent les créneaux, partout où le visiteur e
   });
   const ctx = (maintenant: Date) => ({ maintenant, adresseIp: `203.0.113.${Math.floor(Math.random() * 250)}`, cle: "cle" });
 
+  it("un créneau refusé compte et le plafond évite une nouvelle lecture externe", async () => {
+    const cave = { ...await nouvelleCave("agendas-plafond"), moduleMaxParVisiteur: 1 };
+    const o = await offre(cave);
+    await ajouterHoraires(cave.id, o, [2], "10:00", b);
+    const s = source("/plafond.ics", ics(MARDI_10H));
+    await relier(cave, "/plafond.ics");
+    const d = demande(cave, o, "10:00");
+    expect(await reserverEnLigne(cave, d, ctx(MAINT), b)).toEqual({ ok: false, refus: "indisponible" });
+    expect(await reserverEnLigne(cave, { ...d, cleSoumission: crypto.randomUUID() }, ctx(apres(6)), b)).toEqual({ ok: false, refus: "limite" });
+    expect(s.coups).toBe(1);
+  });
+
   it("un rendez-vous lu rend le créneau externe : le visiteur ne peut pas réserver, la cave peut forcer", async () => {
     const cave = await nouvelleCave("agendas-bloc");
     const o = await offre(cave);

@@ -6,7 +6,7 @@ import { creerBaseDeTest } from "./base-de-test";
 import { accordsNouvelles, caves, journal, messagesCave, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
-import { lireReservation, lireVisiteur } from "./reservations";
+import { creerReservation, lireReservation, lireVisiteur } from "./reservations";
 import { envoyerPourCave } from "./notifications";
 import { lireModule, offresDesConditions, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
@@ -300,3 +300,26 @@ it.each(["ip", "email"])("le plafond par %s tient sous les envois simultanés", 
   expect(resultats.filter((r) => r.ok)).toHaveLength(1);
   expect(resultats.filter((r) => !r.ok && r.refus === "limite")).toHaveLength(2);
 });
+
+it.each(["meme", "distinctes", "saisie"])("20 paires sans interblocage, offres ou canal : %s", async (cas) => {
+  const cave = await nouvelleCave("concurrence-" + cas);
+  const offreId = await offre(cave);
+  const autre = cas === "distinctes" ? await offre(cave, { titre: "Visite" }) : offreId;
+  const jours = [1, 2, 3, 4, 5, 6, 7];
+  await ajouterHoraires(cave.id, offreId, jours, "10:00", b);
+  if (autre !== offreId) await ajouterHoraires(cave.id, autre, jours, "10:00", b);
+  for (let i = 0; i < 20; i++) {
+    const date = "2026-12-" + (10 + i);
+    const a = demande({ offreId, date });
+    const z = demande({ offreId: autre, date });
+    const [premier, second] = await Promise.all([
+      reserverEnLigne(cave, a, ctx("192.0.2." + i), b),
+      cas === "saisie"
+        ? creerReservation(cave, { ...z, contact: z.email, canal: "telephone", forcer: false }, MAINTENANT, b)
+        : reserverEnLigne(cave, z, ctx("198.51.100." + i), b),
+    ]);
+    expect(premier).toMatchObject({ ok: true, issue: "confirmee" });
+    expect(second).toMatchObject(cas === "saisie" ? { id: expect.any(String) } : { ok: true, issue: "confirmee" });
+  }
+  expect(await avecCave(cave.id, (tx) => tx.select().from(reservations), b)).toHaveLength(40);
+}, 60_000);
