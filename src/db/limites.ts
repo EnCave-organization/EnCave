@@ -1,14 +1,14 @@
 /**
- * Les limites par adresse IP (D-099) : codes de connexion demandés, caves ouvertes.
+ * Les limites par adresse IP ou domaine (D-099, D-125) : codes de connexion demandés, caves ouvertes.
  * On compte par empreinte (HMAC), jamais l'adresse en clair ; sans cave, jamais lisible par `encave_app`.
  * Même principe que `tentatives_en_ligne` (E5.8), avec la même clé.
  */
-import { and, count, eq, gte, lt } from "drizzle-orm";
+import { and, count, eq, gte, lt, sql } from "drizzle-orm";
 import { base, type Base, type Transaction } from "./client";
 import { limitesAcces } from "./schema";
 import { cleFormulaire, empreinte } from "@/domaine/module/regles";
 
-export type TypeLimite = "code" | "cave";
+export type TypeLimite = "code" | "cave" | "demande_domaine" | "verification_domaine";
 
 /** Plus longue fenêtre de comptage : les lignes plus vieilles sont effacées à chaque ajout. */
 const CONSERVATION_MS = 48 * 3_600_000;
@@ -33,4 +33,13 @@ export async function compterIp(type: TypeLimite, ip: string, depuis: Date, e: E
 export async function noterIp(type: TypeLimite, ip: string, maintenant: Date, e: Ecriture = base()): Promise<void> {
   await e.insert(limitesAcces).values({ type, empreinte: empreinteIp(type, ip), le: maintenant });
   await e.delete(limitesAcces).where(lt(limitesAcces.le, new Date(maintenant.getTime() - CONSERVATION_MS)));
+}
+
+/** Sérialise le comptage et l'ajout, même si plusieurs adresses sollicitent le même domaine. */
+export async function autoriserDomaine(tx: Transaction, type: "demande_domaine" | "verification_domaine", domaine: string | null, maximum: number, maintenant: Date) {
+  if (!domaine) return true;
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${empreinteIp(type, domaine)}))`);
+  if (await compterIp(type, domaine, new Date(maintenant.getTime() - 3_600_000), tx) >= maximum) return false;
+  await noterIp(type, domaine, maintenant, tx);
+  return true;
 }

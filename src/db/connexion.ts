@@ -5,10 +5,13 @@
  */
 import { and, asc, eq, gt, gte, isNull, sql } from "drizzle-orm";
 import { avecCave, base, type Base } from "./client";
-import { compterIp, noterIp } from "./limites";
+import { domaineAdresse } from "@/domaine/inscription/regles";
+import { autoriserDomaine, compterIp, noterIp } from "./limites";
 import { caves, codesConnexion, journal, membres, retraitsEquipe, sessions } from "./schema";
 import {
   CODE_ESSAIS_MAX,
+  CODES_PAR_DOMAINE_HEURE_MAX,
+  VERIFICATIONS_PAR_DOMAINE_HEURE_MAX,
   CODE_VALIDITE_MINUTES,
   CODES_PAR_HEURE_MAX,
   CODES_PAR_IP_HEURE_MAX,
@@ -59,7 +62,7 @@ type OptionsCode = { maintenant?: Date; b?: Base; ip?: string; env?: Record<stri
 /**
  * Prépare un code pour cette adresse, connue ou non (D-099 : même écran pour se connecter et s'inscrire).
  * L'envoi par e-mail se fait à côté, derrière le garde-fou (D-064).
- * Limites : par adresse et par IP, sauf quand le code s'affiche à l'écran (aucun e-mail ne part, aucune vraie boîte).
+ * Limites : par adresse, IP et domaine, sauf quand le code s'affiche à l'écran (aucun e-mail ne part, aucune vraie boîte).
  */
 export async function demanderCode(emailSaisi: string, { maintenant = new Date(), b = base(), ip, env = process.env }: OptionsCode = {}): Promise<CodeDemande> {
   const email = normaliserEmail(emailSaisi);
@@ -71,10 +74,12 @@ export async function demanderCode(emailSaisi: string, { maintenant = new Date()
       .from(codesConnexion)
       .where(and(eq(codesConnexion.email, email), gte(codesConnexion.creeLe, new Date(maintenant.getTime() - HEURE))));
     if (n >= CODES_PAR_HEURE_MAX) return { etat: "trop_de_codes" };
-    if (ip !== undefined) {
-      if ((await compterIp("code", ip, new Date(maintenant.getTime() - HEURE), b)) >= CODES_PAR_IP_HEURE_MAX) return { etat: "trop_de_codes" };
-      await noterIp("code", ip, maintenant, b);
+    if (ip !== undefined && await compterIp("code", ip, new Date(maintenant.getTime() - HEURE), b) >= CODES_PAR_IP_HEURE_MAX) return { etat: "trop_de_codes" };
+    const domaine = domaineAdresse(email);
+    if (domaine && !await b.transaction(tx => autoriserDomaine(tx, "demande_domaine", domaine, CODES_PAR_DOMAINE_HEURE_MAX, maintenant))) {
+      return { etat: "trop_de_codes" };
     }
+    if (ip !== undefined) await noterIp("code", ip, maintenant, b);
   }
   const code = genererCode();
   const [{ id }] = await b.insert(codesConnexion).values({
@@ -113,6 +118,9 @@ export async function verifierCode(
       .limit(1)
       .for("update");
     if (!dernier || dernier.essais >= CODE_ESSAIS_MAX) return { etat: "expire" as const };
+    if (!await autoriserDomaine(tx, "verification_domaine", domaineAdresse(email), VERIFICATIONS_PAR_DOMAINE_HEURE_MAX, maintenant)) {
+      return { etat: "expire" as const };
+    }
     const prefixe = dernier.empreinte.startsWith(ENVOI_REEL) ? ENVOI_REEL : "";
     if (dernier.empreinte !== prefixe + empreinteCode(email, code)) {
       await tx.update(codesConnexion).set({ essais: dernier.essais + 1 }).where(eq(codesConnexion.id, dernier.id));

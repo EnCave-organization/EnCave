@@ -16,6 +16,7 @@
     "cave:attente": "tsx src/db/valider-cave.ts --attente",
     "cave:valider": "tsx src/db/valider-cave.ts",
     "cave:creer": "tsx src/db/creer-cave.ts",
+    "registre:domaines": "tsx src/db/domaines-registre.ts",
     "registre:importer": "tsx src/db/importer-registre.ts"
   },
   "dependencies": {

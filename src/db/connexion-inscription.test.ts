@@ -5,7 +5,7 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, codesConnexion, limitesAcces, membres, sessions } from "./schema";
 import { demanderCode, emailDeSession, sessionDuJeton, verifierCode } from "./connexion";
-import { CODES_PAR_HEURE_MAX, CODES_PAR_IP_HEURE_MAX } from "@/domaine/connexion/regles";
+import { CODES_PAR_DOMAINE_HEURE_MAX, VERIFICATIONS_PAR_DOMAINE_HEURE_MAX, CODES_PAR_HEURE_MAX, CODES_PAR_IP_HEURE_MAX } from "@/domaine/connexion/regles";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 
 let b: Base;
@@ -45,13 +45,13 @@ describe("D-099 : le code part pour toute adresse", () => {
 
   it("la 21e demande depuis la même adresse IP en une heure est refusée, une autre IP passe", async () => {
     for (let i = 0; i < CODES_PAR_IP_HEURE_MAX; i++) {
-      const r = await demanderCode(`ip${i}@exemple.ch`, { maintenant: plus(i % 30), b, env: {}, ip: "203.0.113.7" });
+      const r = await demanderCode(`ip${i}@gmail.com`, { maintenant: plus(i % 30), b, env: {}, ip: "203.0.113.7" });
       expect(r.etat).toBe("envoye");
     }
-    expect(await demanderCode("ip-de-trop@exemple.ch", { maintenant: plus(31), b, env: {}, ip: "203.0.113.7" })).toEqual({ etat: "trop_de_codes" });
-    expect((await demanderCode("ip-autre@exemple.ch", { maintenant: plus(31), b, env: {}, ip: "203.0.113.8" })).etat).toBe("envoye");
+    expect(await demanderCode("ip-de-trop@gmail.com", { maintenant: plus(31), b, env: {}, ip: "203.0.113.7" })).toEqual({ etat: "trop_de_codes" });
+    expect((await demanderCode("ip-autre@gmail.com", { maintenant: plus(31), b, env: {}, ip: "203.0.113.8" })).etat).toBe("envoye");
     // Refusé : aucun code n'a été écrit pour cette demande.
-    expect(await b.select().from(codesConnexion).where(eq(codesConnexion.email, "ip-de-trop@exemple.ch"))).toHaveLength(0);
+    expect(await b.select().from(codesConnexion).where(eq(codesConnexion.email, "ip-de-trop@gmail.com"))).toHaveLength(0);
   });
 
   it("l'adresse IP n'est jamais gardée en clair", async () => {
@@ -100,4 +100,22 @@ describe("D-099 : le code part pour toute adresse", () => {
     expect(await emailDeSession(v.jeton, { maintenant: plus(2), b })).toBe("marie@vraie.ch");
     expect((await sessionDuJeton(v.jeton, { maintenant: plus(2), b }))?.acces).toHaveLength(1);
   });
+});
+
+it("une limite commune aux sous-domaines résiste aux demandes simultanées depuis plusieurs IP", async () => {
+  const demandes = await Promise.all(Array.from({ length: CODES_PAR_DOMAINE_HEURE_MAX + 1 }, (_, i) =>
+    demanderCode("a" + i + (i % 2 ? "@test.mont.ch" : "@mont.ch"), { maintenant: T0, b, ip: "192.0.2." + i })));
+  expect(demandes.filter(d => d.etat === "trop_de_codes")).toHaveLength(1);
+  expect((await demanderCode("autre@mont.ch", { maintenant: plus(61), b })).etat).toBe("envoye");
+});
+
+it("les vérifications se cumulent sur un domaine même en changeant de boîte", async () => {
+  for (let i = 0; i < VERIFICATIONS_PAR_DOMAINE_HEURE_MAX; i++) {
+    const email = "a" + Math.floor(i / 5) + "@test.vignes.ch";
+    if (i % 5 === 0) await demanderCode(email, { maintenant: T0, b });
+    expect((await verifierCode(email, "faux", { maintenant: T0, b })).etat).toBe("faux");
+  }
+  const d = await demanderCode("autre@vignes.ch", { maintenant: T0, b });
+  if (d.etat !== "envoye") throw new Error();
+  expect((await verifierCode("autre@vignes.ch", d.code, { maintenant: T0, b })).etat).toBe("expire");
 });

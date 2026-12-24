@@ -248,3 +248,9 @@ it("seul le code marqué après un envoi réel produit une session prouvée", as
   if (v.etat !== "ok") throw new Error();
   expect(await identiteDeSession(v.jeton, { maintenant: T0, b })).toEqual({ email, codeParEmail: true });
 });
+
+it("un autre nom laisse la cave privée malgré le domaine confirmé", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nmont,Clos du Mont,Sion,https://mont.ch,FR\n", b);
+  const r = await ouvrirCave(entree({ email: "a@mont.ch", codeParEmail: true, registreSlug: "mont", saisie: saisie({ nom: "Clos du Lac" }) }));
+  expect(r).toMatchObject({ etat: "ouverte", automatique: false, nomRegistre: "Clos du Mont" });
+});

@@ -129,26 +129,32 @@ const DOMAINES_TIERS = new Set([
   "facebook.com", "instagram.com", "linkedin.com", "youtube.com", "linktr.ee", "google.com", "sites.google.com",
 ]);
 
-function enregistrable(hote: string) {
+function enregistrable(hote: string, pourPublication = true) {
   const { domain, domainWithoutSuffix, isIcann, isPrivate } = parse(hote, { allowPrivateDomains: true, extractHostname: false });
-  if (!domain || !isIcann || isPrivate || MESSAGERIES.has(domain) || DOMAINES_TIERS.has(domain)) return null;
+  if (!domain || !isIcann || isPrivate || MESSAGERIES.has(domain) || (pourPublication && DOMAINES_TIERS.has(domain))) return null;
   if (/^(hotmail|outlook|live|yahoo|gmx)$/.test(domainWithoutSuffix ?? "")) return null;
   return domain;
 }
 
-/** Seul le site importé du registre fait foi pour publier automatiquement. */
-export function domaineCorrespond(email: string, site: string | null): boolean {
-  if (!site) return false;
+export function domaineAdresse(email: string) {
   const adresse = /^[^@\s]+@([a-z0-9.-]+)$/i.exec(email.trim());
-  if (!adresse) return false;
+  return adresse ? enregistrable(adresse[1].toLowerCase(), false) : null;
+}
+
+export function domaineSite(site: string | null) {
+  if (!site) return null;
   try {
     const url = new URL(site);
-    if (!["https:", "http:"].includes(url.protocol)) return false;
-    const domaine = enregistrable(url.hostname);
-    return !!domaine && domaine === enregistrable(adresse[1].toLowerCase());
+    return ["https:", "http:"].includes(url.protocol) ? enregistrable(url.hostname) : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** Seul le site importé du registre fait foi pour publier automatiquement. */
+export function domaineCorrespond(email: string, site: string | null): boolean {
+  const domaine = domaineSite(site);
+  return !!domaine && domaine === domaineAdresse(email);
 }
 
 /** Où va la personne juste après « Ouvrir ma cave » : le premier des quatre premiers pas. */
