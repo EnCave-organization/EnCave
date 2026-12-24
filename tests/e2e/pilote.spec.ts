@@ -87,7 +87,12 @@ for (const width of [390, 1440]) {
           expect(rect.width).toBeLessThanOrEqual(360);
           expect(rect.x).toBeGreaterThan(form.x + form.width);
         } else expect(rect.y).toBeLessThan(form.y);
-        if (etape === 3) await page.locator(".mod-foot button").click();
+        if (etape === 3) {
+          await page.locator(".mod-foot button").click();
+          // L'étape des coordonnées est affichée (son formulaire porte le jeton) : sans cette attente, la mesure
+          // suivante pouvait tomber pendant le changement de page et ne trouver aucun récapitulatif.
+          await expect(page.locator('input[name="jeton"]')).toBeAttached();
+        }
         await expect(bilan).toContainText("75 CHF");
       }
     });
