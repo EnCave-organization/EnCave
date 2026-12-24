@@ -50,7 +50,7 @@ Une fiche par cave, remplie pendant l'échange ou juste après. Ce que tu ne sai
 
 ## Quand ne pas insister
 
-Le seuil proposé est d'environ **dix demandes par mois en saison**. C'est une hypothèse, à corriger après les premiers entretiens.
+Le seuil proposé est d'environ dix demandes par mois en saison. C'est une hypothèse, à corriger après les premiers entretiens.
 
 En dessous, remercie et n'essaie pas de vendre. Si la cave veut quand même essayer, c'est à toi de juger : la petite cave seule est aussi un test utile.
 
