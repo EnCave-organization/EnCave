@@ -18,8 +18,8 @@ export async function GET(requete: Request, { params }: RouteContext<"/r/[slug]/
   return new Response(llmsTxtCave(cave, m.offres, langue, urlDuSite(), maintenant), {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      // Cinq minutes au plus : les jours libres changent. Jamais dans un cache partagé entre caves (D-049).
-      "Cache-Control": "private, max-age=300",
+      // Une suspension doit prendre effet dès la prochaine requête.
+      "Cache-Control": "private, no-store",
       Vary: "Accept-Language",
       // La cave fictive de démonstration ne sort jamais dans les moteurs (D-116).
       ...(cave.demonstration ? { "X-Robots-Tag": "noindex" } : {}),

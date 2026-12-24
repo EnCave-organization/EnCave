@@ -420,10 +420,12 @@ it("confirmation retenue sans tentative, puis envoyée après validation", async
   const { envoyer, envoyes } = boite();
   const options = { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer };
   for (const validation of ["en_attente", "refusee"] as const) {
-    await envoyerPourCave({ ...cave, validation }, options, b);
+    await avecCave(cave.id, tx => tx.update(caves).set({ validation }).where(eq(caves.id, cave.id)), b);
+    await envoyerPourCave(cave, options, b);
     expect((await messagesDe(cave, id))[0]).toMatchObject({ etat: "a_envoyer", tentatives: 0 });
     expect(envoyes).toHaveLength(0);
   }
+  await avecCave(cave.id, tx => tx.update(caves).set({ validation: "validee" }).where(eq(caves.id, cave.id)), b);
   await envoyerPourCave(cave, options, b);
   expect(envoyes).toHaveLength(1);
 });
@@ -452,4 +454,18 @@ it("la validation clôt les confirmations, rappels et mercis dépassés sans env
   const traces = await avecCave(cave.id, tx => tx.select().from(journal).where(eq(journal.action, "message_perime")), b);
   expect(traces.map(t => t.objetId)).toEqual([id, id, id]);
   for (const m of lignes) expect(m).toMatchObject({ etat: "bloque", erreur: expect.stringContaining("visite passée") });
+});
+
+it("la suspension d’une cave manuelle retient les messages même si son état a été lu avant", async () => {
+  const cave = await nouvelleCave("suspendue");
+  const { id } = await creerReservation(cave, saisie(await degustation(cave)), MAINTENANT, b);
+  const { envoyer, envoyes } = boite();
+  const options = { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer };
+  expect(await deciderInscription(cave.slug, "en_attente", b)).toBe(true);
+  await envoyerPourCave(cave, options, b);
+  expect(envoyes).toHaveLength(0);
+  expect((await messagesDe(cave, id))[0]).toMatchObject({ etat: "a_envoyer", tentatives: 0 });
+  expect(await deciderInscription(cave.slug, "validee", b, MAINTENANT)).toBe(true);
+  await envoyerPourCave(cave, options, b);
+  expect(envoyes).toHaveLength(1);
 });

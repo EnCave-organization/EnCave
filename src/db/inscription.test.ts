@@ -254,3 +254,29 @@ it("un autre nom laisse la cave privée malgré le domaine confirmé", async () 
   const r = await ouvrirCave(entree({ email: "a@mont.ch", codeParEmail: true, registreSlug: "mont", saisie: saisie({ nom: "Clos du Lac" }) }));
   expect(r).toMatchObject({ etat: "ouverte", automatique: false, nomRegistre: "Clos du Mont" });
 });
+
+it("suspend, republie puis refuse une cave publiée automatiquement sans perdre ses données", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nsommet,Clos du Sommet,Sion,https://sommet.ch,FR\n", b);
+  const r = await ouvrirCave(entree({ email: "a@sommet.ch", codeParEmail: true, registreSlug: "sommet", saisie: saisie({ nom: "Clos du Sommet" }) }));
+  if (r.etat !== "ouverte") throw new Error();
+  expect(r.automatique).toBe(true);
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(true);
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(false);
+  expect(await trouverCavePublique(r.slug, b)).toBeNull();
+  expect(await lireCave(r.slug)).toMatchObject({ id: r.caveId, validation: "en_attente", registreSlug: "sommet" });
+  const traces = await avecCave(r.caveId, tx => tx.select().from(journal).where(eq(journal.action, "suspendue")), b);
+  expect(traces).toHaveLength(1);
+  expect(await deciderInscription(r.slug, "validee", b)).toBe(true);
+  expect(await trouverCavePublique(r.slug, b)).toMatchObject({ id: r.caveId });
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(true);
+  expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
+  expect(await lireCave(r.slug)).toMatchObject({ id: r.caveId, validation: "refusee", registreSlug: null });
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(false);
+});
+
+it("refuse explicitement de suspendre la démo", async () => {
+  const r = await ouvrirCave(entree({ email: "a@deux.example", env: { ENCAVE_DEMO: "oui" }, saisie: saisie({ nom: "Démo publique" }) }));
+  if (r.etat !== "ouverte") throw new Error();
+  await expect(deciderInscription(r.slug, "en_attente", b)).rejects.toThrow(/démonstration/);
+  expect(await trouverCavePublique(r.slug, b)).toMatchObject({ demonstration: true });
+});

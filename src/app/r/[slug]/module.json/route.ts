@@ -17,7 +17,7 @@ export async function GET(requete: Request, { params }: RouteContext<"/r/[slug]/
   const T = TEXTES_MODULE[langue];
   return Response.json(
     { langue, reserver: T.reserver, fermer: T.fermer, couleur: cave.couleur, encre: texteSurCouleur(cave.couleur, ENCRES.claire, ENCRES.foncee), nom: cave.nom },
-    // Cinq minutes dans le navigateur du visiteur, jamais dans un cache partagé entre caves (D-049).
-    { headers: { ...CORS, "Cache-Control": "private, max-age=300", Vary: "Accept-Language" } },
+    // Une suspension doit prendre effet dès la prochaine requête.
+    { headers: { ...CORS, "Cache-Control": "private, no-store", Vary: "Accept-Language" } },
   );
 }

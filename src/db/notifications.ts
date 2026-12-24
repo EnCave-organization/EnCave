@@ -198,8 +198,9 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
   const prets = await avecCave(
     cave.id,
     async (tx) => {
-      // D-125 : une validation ultérieure reprend la file sans consommer de tentative.
-      const mv = cave.validation !== "validee" ? [] : await tx
+      // D-125 : la cave peut avoir été suspendue depuis le lancement de la tâche.
+      const [etat] = await tx.select({ validation: caves.validation }).from(caves).where(eq(caves.id, cave.id)).for("share");
+      const mv = etat?.validation !== "validee" ? [] : await tx
         .update(messagesVisiteur)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
         .where(aReprendre(messagesVisiteur, o.maintenant))
@@ -212,7 +213,7 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
       if (!mv.length && !mc.length) return [];
       // Avant validation, l'adresse modifiable de la cave ne doit pas rediriger ses alertes vers un tiers.
       let destinataire = cave.email;
-      if (mc.length && cave.validation !== "validee") {
+      if (mc.length && etat?.validation !== "validee") {
         const [inscrit] = await tx.select({ email: membres.email }).from(membres)
           .where(sql`${membres.conditionsAccepteesLe} is not null`).orderBy(membres.ajouteLe).limit(1);
         destinataire = inscrit?.email ?? "";
