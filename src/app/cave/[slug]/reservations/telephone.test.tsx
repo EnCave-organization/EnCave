@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { Saisie } from "./saisie";
 import PageReservations from "./page";
@@ -36,6 +36,27 @@ it("démarre au minimum de l’offre choisie et recalcule le prix même pour une
   expect(screen.getByText(/135\s*CHF/)).toBeVisible();
   fireEvent.click(screen.getByLabelText("Un de plus (enfants)"));
   expect(screen.queryByText(/Habituellement/)).toBeNull();
+});
+
+it("présente sept offres dans une liste accessible et respecte la capacité individuelle", () => {
+  const offres: OffreSaisie[] = Array.from({ length: 7 }, (_, i) => ({
+    id: String(i), titre: i === 6 ? "Visite des vignes en terrasses" : `Visite ${i}`, modePrix: "par_personne",
+    prixCentimes: 4500, prixEnfantCentimes: 0, personnesMin: i === 6 ? 4 : 1, personnesMax: i === 6 ? 10 : 1,
+    surDemande: false, mode: "reguliers", options: [], manques: {},
+  }));
+  const vue = (offreId: string) => <Saisie slug="cave" langueCave="fr" donnees={{
+    offres, offreId, jours: [], ouverts: [], creneaux: [], date: "2027-06-01", aujourdhui: "2027-06-01", horizon: "2027-08-01",
+  }} />;
+  const { rerender } = render(vue("0"));
+  const formulaire = within(screen.getByRole("form", { name: "Nouvelle réservation" }));
+  const liste = formulaire.getByRole("combobox", { name: "Offre" });
+  expect(liste.tagName).toBe("SELECT");
+  expect(formulaire.getByText("1 personne")).toBeVisible();
+  expect(formulaire.getByLabelText("Combien (adultes)")).toHaveValue("1");
+  const visite = within(liste).getByRole("option", { name: "Visite des vignes en terrasses" });
+  rerender(vue((visite as HTMLOptionElement).value));
+  expect(formulaire.getByText("4 à 10 personnes")).toBeVisible();
+  expect(formulaire.getByLabelText("Combien (adultes)")).toHaveValue("4");
 });
 
 it("oriente la liste vide vers la demande en attente", async () => {

@@ -55,7 +55,7 @@
   /* Filtres au téléphone : l'offre sur toute la largeur, puis la date et « Filtrer » côte à côte, sans rien de caché. */
   .filters .filtres-plus{display:grid;grid-template-columns:1fr auto;gap:var(--space-2);overflow:visible;width:100%}
   .filters .filtres-plus select{grid-column:1 / -1}
-  .nb-total{flex:1 1 100%}
+  .nb-total{flex:none}
 }
 /* 5.1 et 5.6 — Les sept prochains jours en pastilles, puis « Plus tard » : la pastille qui ouvre le calendrier (composants/selecteur-date.tsx). */
 .nb-jour{min-width:56px;justify-content:center}

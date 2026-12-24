@@ -149,15 +149,17 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
   );
   const etrangeres = LANGUES.filter((l) => l !== LANGUE_DE_SAISIE);
   const [traductions, setTraductions] = useState<Record<string, string>>({});
-  const avertissements = etrangeres.map((l) => {
+  const avertissements = etrangeres.filter((l) => offre.languesPubliees.includes(l)).map((l) => {
     const t = initiaux[l];
-    const lieu = !(traductions[l] ?? t?.lieu)?.trim();
-    const noms = options.some((op) => op.nom.trim() && !(traductions[`${l}-${op.cle}`] ?? t?.options?.[op.cle])?.trim());
+    const aRelire = etats[l] === "a_relire";
+    const lieu = aRelire || !(traductions[l] ?? t?.lieu)?.trim();
+    const noms = options.filter((op) => op.nom.trim() && (aRelire || !(traductions[`${l}-${op.cle}`] ?? t?.options?.[op.cle])?.trim())).length;
     if (!lieu && !noms) return null;
+    const sujet = [lieu && "le lieu", noms && (noms === 1 ? "une option" : `${noms} options`)].filter(Boolean).join(" et ");
     return (
       <p key={l} className="quiet" role="note">
-        En {LIBELLES_LANGUE[l].toLowerCase()}, {lieu && noms ? "le lieu et certaines options restent" : lieu ? "le lieu reste" : "certaines options restent"} en français.
-        Tu peux compléter la traduction dans l&apos;onglet {LIBELLES_LANGUE[l]}.
+        En {LIBELLES_LANGUE[l].toLowerCase()}, {sujet} {noms + Number(lieu) > 1 ? "restent" : "reste"} en français.
+        {aRelire ? "Relis la traduction" : "Tu peux compléter la traduction"} dans l&apos;onglet {LIBELLES_LANGUE[l]}.
       </p>
     );
   });

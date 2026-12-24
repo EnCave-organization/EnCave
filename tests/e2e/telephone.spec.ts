@@ -45,9 +45,13 @@ test("filtres, limites et compteurs de la visite", async ({ page }) => {
   await verifier(page, ".filters .chips a");
   await page.getByRole("link", { name: "Nouvelle réservation" }).click();
   await expect(page.getByLabel("Combien (adultes)")).toBeVisible();
-  const liste = page.getByLabel("Offre", { exact: true }).and(page.locator("select"));
-  if (await liste.count()) await liste.selectOption({ label: "Visite des vignes en terrasses" });
-  else await page.getByText("Visite des vignes en terrasses", { exact: true }).click();
+  const formulaire = page.getByRole("form", { name: "Nouvelle réservation" });
+  const visite = "Visite des vignes en terrasses";
+  if (await formulaire.locator("select").count()) {
+    await formulaire.getByRole("combobox", { name: "Offre", exact: true }).selectOption({ label: visite });
+  } else {
+    await formulaire.locator("label.ec-chip").filter({ hasText: visite }).click();
+  }
   await expect(page.getByText("4 à 10 personnes")).toBeVisible();
   await expect(page.getByLabel("Combien (adultes)")).toHaveValue("4");
   await verifier(page, ".ec-stepper button,.ec-stepper input");
@@ -70,11 +74,14 @@ test("présence passée à corriger", async ({ page }) => {
 for (const [lang, titre, option] of [["de", "Degustation der einheimischen", "Walliser Plättli"], ["en", "Tasting of native", "Valais platter"]]) {
   test("calendrier, mentions et options en " + lang, async ({ page }) => {
     await page.goto("/r/trois-murets?lang=" + lang);
+    await expect(page.locator(".hp-adresse small")).toHaveCount(0);
     await page.locator(".mod-offer").filter({ hasText: titre }).click();
     await verifier(page, ".mod-by a");
     await expect(page.locator(".hp-adresse")).toContainText(lang === "de" ? "Im Weinkeller" : "In the cellar");
     const ferme = page.locator(".mod-day.is-off").first();
-    await expect(ferme).toHaveAttribute("aria-disabled", "true");
+    await expect(ferme).toHaveAttribute("aria-hidden", "true");
+    await expect(ferme).not.toHaveAttribute("role", "link");
+    await expect(ferme).toHaveCSS("text-decoration-line", "none");
     await expect(ferme).toHaveCSS("opacity", "1");
     await expect(ferme).toHaveCSS("font-weight", "400");
     const contraste = await ferme.evaluate((el) => {

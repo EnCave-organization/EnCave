@@ -104,7 +104,7 @@ export function Coquille({
   visite?: Pick<OffreModule, "lieu" | "lieuEnFrancais"> | null;
   children: React.ReactNode;
 }) {
-  const lieu = visite ?? { lieu: cave.adresse, lieuEnFrancais: langue !== "fr" };
+  const lieu = visite ?? { lieu: cave.adresse, lieuEnFrancais: false };
   const cadre = etat.cadre === "1";
   const langues = LANGUES.filter((l) => cave.langues.includes(l));
   // Sur les pages de fin et de paiement (`chemin`), la langue change sans quitter la page : jamais de retour au début.

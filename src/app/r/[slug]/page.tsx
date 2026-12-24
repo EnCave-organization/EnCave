@@ -350,7 +350,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
               const etiquette = majuscule(jourEnLangue(d, langue, { annee: false }));
               if (!libres.has(d))
                 return (
-                  <span key={d} className="mod-day is-off" role="link" aria-disabled="true" aria-label={etiquette}>
+                  <span key={d} className="mod-day is-off" aria-hidden="true">
                     {jour}
                   </span>
                 );

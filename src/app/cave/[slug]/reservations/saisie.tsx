@@ -141,7 +141,7 @@ export function Saisie({
     };
   }, [contact, slug, visiteur, donnees.date]);
   const offre = donnees.offres.find((o) => o.id === donnees.offreId);
-  const adultes = adultesSaisis ?? Math.max(2, offre?.personnesMin ?? 1);
+  const adultes = adultesSaisis ?? (offre ? Math.min(offre.personnesMax, Math.max(2, offre.personnesMin)) : 2);
   const n = adultes + enfants;
   /** La langue que la cave connaît pour ce visiteur, dite près des boutons de langue (campagne 2 du 3.12.2026). */
   const langueDuVisiteur = visiteur?.langue ?? (connu && contact.trim() ? connu.langue : undefined);
@@ -229,7 +229,7 @@ export function Saisie({
               )}
             </fieldset>
           )}
-          <p className="ec-help">{offre.personnesMin} à {offre.personnesMax} personnes</p>
+          <p className="ec-help">{offre.personnesMax === 1 ? "1 personne" : `${offre.personnesMin} à ${offre.personnesMax} personnes`}</p>
         </>
       )}
 
