@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { avecCave, definirAuteur, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, messagesVisiteur, offreDates, reservations } from "./schema";
@@ -197,18 +197,18 @@ describe("E3.8 — demande sur devis", () => {
 describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
   it("annuler : motif obligatoire, places libérées, visiteur prévenu", async () => {
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-15", heure: "15:00", adultes: 4, contact: "ann@exemple.ch" }), MAINTENANT, b);
-    expect(await refus(annulerReservation(caveA.id, id, "", "", b))).toBe(MESSAGES_RESERVATION.motif);
-    await annulerReservation(caveA.id, id, "Météo", "Désolés pour la grêle.", b);
+    expect(await refus(annulerReservation(caveA.id, id, "", "", b, MAINTENANT))).toBe(MESSAGES_RESERVATION.motif);
+    await annulerReservation(caveA.id, id, "Météo", "Désolés pour la grêle.", b, MAINTENANT);
     const r = (await lireReservation(caveA.id, id, b))!;
     expect(r).toMatchObject({ statut: "annulee_cave", motifAnnulation: "Météo" });
     expect(r.messages.map((m) => [m.type, m.details])).toContainEqual(["annulation", { mot: "Désolés pour la grêle.", motif: "Météo" }]);
     expect((await creneau(caveA, degustation, "2026-12-15", "15:00")).prises).toBe(0);
-    expect(await refus(annulerReservation(caveA.id, id, "Météo", "", b))).toBe(MESSAGES_RESERVATION.action);
+    expect(await refus(annulerReservation(caveA.id, id, "Météo", "", b, MAINTENANT))).toBe(MESSAGES_RESERVATION.action);
   });
 
   it("« Doublon ou erreur de saisie » : annulée, notée, et aucun message au visiteur (D-068)", async () => {
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-15", contact: "doublon@exemple.ch" }), MAINTENANT, b);
-    await annulerReservation(caveA.id, id, "Doublon ou erreur de saisie", "un mot ignoré", b);
+    await annulerReservation(caveA.id, id, "Doublon ou erreur de saisie", "un mot ignoré", b, MAINTENANT);
     const r = (await lireReservation(caveA.id, id, b))!;
     expect(r).toMatchObject({ statut: "annulee_cave", motifAnnulation: "Doublon ou erreur de saisie" });
     expect(r.messages.map((m) => m.type)).toEqual(["confirmation"]);
@@ -216,7 +216,7 @@ describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
 
   it("« À la demande du visiteur » : annulée par le visiteur", async () => {
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-15" }), MAINTENANT, b);
-    await annulerReservation(caveA.id, id, "À la demande du visiteur", "", b);
+    await annulerReservation(caveA.id, id, "À la demande du visiteur", "", b, MAINTENANT);
     expect((await lireReservation(caveA.id, id, b))!.statut).toBe("annulee_visiteur");
   });
 
@@ -323,7 +323,7 @@ describe("5.9 — prévenir d'un doublon avant de créer la réservation", () =>
     const jour = "2027-02-10";
     const { id: premiere } = await creerReservation(caveA, saisie({ date: jour, heure: "15:00", adultes: 2, nom: "Lucie Martin", contact: "lucie.doublon@exemple.ch" }), MAINTENANT, b);
     const autre = await creerReservation(caveA, saisie({ date: jour, heure: "10:00", adultes: 3, nom: "Lucie Martin", contact: "lucie.doublon@exemple.ch" }), MAINTENANT, b);
-    await annulerReservation(caveA.id, autre.id, "Météo", "", b);
+    await annulerReservation(caveA.id, autre.id, "Météo", "", b, MAINTENANT);
     const d = (await doublonsPossibles(caveA.id, " Lucie.Doublon@exemple.ch ", jour, b))!;
     expect(d.nom).toBe("Lucie Martin");
     expect(d.reservations).toEqual([expect.objectContaining({ id: premiere, heure: "15:00", personnes: 2, offreId: degustation, titreOffre: "Dégustation" })]);
@@ -363,7 +363,7 @@ describe("Cloisonnement entre caves", () => {
     expect(await lireReservation(caveB.id, id, b)).toBeNull();
     expect(await lister(caveB.id, { filtre: "toutes", q: "Secret" }, MAINTENANT, b)).toEqual([]);
     expect(await listerVisiteurs(caveB.id, "", b)).toEqual([]);
-    expect(await refus(annulerReservation(caveB.id, id, "Météo", "", b))).toBe(MESSAGES_RESERVATION.introuvable);
+    expect(await refus(annulerReservation(caveB.id, id, "Météo", "", b, MAINTENANT))).toBe(MESSAGES_RESERVATION.introuvable);
     expect(await refus(creerReservation(caveB, saisie({ offreId: degustation }), MAINTENANT, b))).toBe(MESSAGES_RESERVATION.offre);
     expect((await lireReservation(caveA.id, id, b))!.statut).toBe("confirmee");
     expect(offreB).toBeTruthy();
@@ -381,4 +381,36 @@ describe("traçabilité (D-075, section 9)", () => {
       definirAuteur(async () => null);
     }
   });
+});
+
+it("deux saisies du même formulaire créent une seule réservation et figent le délai", async () => {
+  const cave = await nouvelleCave("double-saisie");
+  const offreId = await offre(cave);
+  await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+  const s = saisie({ offreId, cleSoumission: crypto.randomUUID() });
+  const [a, z] = await Promise.all([creerReservation(cave, s, MAINTENANT, b), creerReservation(cave, s, MAINTENANT, b)]);
+  expect(z).toEqual(a);
+  expect(await avecCave(cave.id, (tx) => tx.select().from(reservations), b)).toMatchObject([{ annulationGratuiteHeures: 24 }]);
+  // Minuit le 9 décembre à Zurich, encore le 8 en UTC.
+  expect(await refus(annulerReservation(cave.id, a.id, "Météo", "", b, new Date("2026-12-08T23:00:00Z")))).toBe(MESSAGES_RESERVATION.action);
+});
+
+it("0023 laisse l’ancienne version insérer sans délai et isole les clés par cave", async () => {
+  const cleSoumission = crypto.randomUUID();
+  const ids = [];
+  for (const heures of [24, 48]) {
+    const cave = await nouvelleCave("ancienne-" + heures);
+    const offreId = await offre(cave, { annulationGratuiteHeures: String(heures) });
+    await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+    const { id } = await creerReservation(cave, saisie({ offreId, cleSoumission }), MAINTENANT, b);
+    ids.push(id);
+    const anciennes = await avecCave(cave.id, (tx) => tx.execute(sql`
+      insert into reservations (cave_id, offre_id, visiteur_id, date, heure, adultes, langue, canal, statut)
+      select cave_id, offre_id, visiteur_id, date, heure, adultes, langue, canal, statut
+      from reservations where id = ${id}
+      returning annulation_gratuite_heures, cle_soumission, issue_soumission
+    `), b);
+    expect(anciennes.rows).toEqual([{ annulation_gratuite_heures: heures, cle_soumission: null, issue_soumission: null }]);
+  }
+  expect(ids[0]).not.toBe(ids[1]);
 });

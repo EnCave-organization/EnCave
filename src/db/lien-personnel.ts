@@ -69,7 +69,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         .select()
         .from(offreTextes)
         .where(and(eq(offreTextes.offreId, r.offreId), eq(offreTextes.langue, langue)));
-      const etat = etatLien(r, o.annulationGratuiteHeures, maintenant);
+      const etat = etatLien(r, r.annulationGratuiteHeures, maintenant);
       return {
         numero: r.numero,
         date: r.date,
@@ -85,7 +85,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         lieu: lieuDans({ lieu: o.lieu, textes: t ? [t] : [] }, langue, cave.adresse),
         lieuEnFrancais: textesEnFrancais(t, langue, 0, o.lieu, cave.adresse).lieu,
         dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
-        annulationGratuiteHeures: o.annulationGratuiteHeures,
+        annulationGratuiteHeures: r.annulationGratuiteHeures,
         etat,
         paye: await payeDe(tx, r.id).then((p) => ({ centimes: p.centimes, moyen: p.moyen })),
         autresHeures: etat === "modifiable" ? await heuresLibres(tx, cave, r, maintenant) : [],
@@ -105,13 +105,12 @@ export function annulerParVisiteur(cave: Cave, jeton: string, maintenant: Date, 
     cave.id,
     async (tx) => {
       const r = (await parJeton(tx, jeton, true)) ?? refuser();
-      const [o] = await tx.select({ h: offres.annulationGratuiteHeures }).from(offres).where(eq(offres.id, r.offreId));
-      const etat = etatLien(r, o.h, maintenant);
+      const etat = etatLien(r, r.annulationGratuiteHeures, maintenant);
       if (etat !== "modifiable" && etat !== "attente" && etat !== "devis") refuser();
       await tx.update(reservations).set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_VISITEUR, modifieeLe: maintenant }).where(eq(reservations.id, r.id));
       // E8.3 — Dans le délai d'annulation gratuite : remboursé sans que la cave touche à rien.
       await abandonnerEnAttente(tx, r.id);
-      const rembourse = await rembourserALAnnulation(tx, cave, r, "visiteur", o.h, maintenant);
+      const rembourse = await rembourserALAnnulation(tx, cave, r, "visiteur", maintenant);
       await noter(tx, cave.id, "reservation", r.id, r.statut === "demandee" ? "refusee" : "annulee", { motif: MOTIF_VISITEUR, lien: true, ...(rembourse && { rembourseCentimes: rembourse.rembourseCentimes }) }, "visiteur");
       await prevenir(tx, cave.id, r, "annulation", { motif: MOTIF_VISITEUR, ...rembourse });
       await alerterCave(tx, cave.id, r.id, "annulation");

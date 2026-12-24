@@ -369,7 +369,7 @@ describe("E2.6 les rendez-vous bloquent les créneaux, partout où le visiteur e
   const MARDI = "2026-12-08";
   const demande = (cave: Cave, offreId: string, heure: string): DemandeEnLigne => ({
     offreId, date: MARDI, heure, adultes: 2, enfants: 0, options: [], nom: "Anna", email: `anna${Math.random()}@example.com`, telephone: "",
-    remarques: "", accord: false, langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINT.getTime() - 10_000), "cle"), piege: "",
+    remarques: "", accord: false, cleSoumission: crypto.randomUUID(), langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINT.getTime() - 10_000), "cle"), piege: "",
   });
   const ctx = (maintenant: Date) => ({ maintenant, adresseIp: `203.0.113.${Math.floor(Math.random() * 250)}`, cle: "cle" });
 

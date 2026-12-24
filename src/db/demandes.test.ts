@@ -238,7 +238,7 @@ describe("E6.6 — inscrire la réservation", () => {
       caveA,
       {
         offreId: degustation, date: SAMEDI, heure: "15:00", adultes: 2, enfants: 0, options: [], nom: "Anna", email: "Lien@Example.com",
-        telephone: "", remarques: "", accord: false, langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), "cle"), piege: "",
+        telephone: "", remarques: "", accord: false, cleSoumission: crypto.randomUUID(), langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), "cle"), piege: "",
       },
       { maintenant: MAINTENANT, adresseIp: "203.0.113.9", cle: "cle" },
       b,

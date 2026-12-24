@@ -114,6 +114,7 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
     ({ id } = await creerReservation(
       c,
       {
+        cleSoumission: texte(fd, "soumission"),
         offreId: texte(fd, "offre"),
         date: texte(fd, "date"),
         heure: texte(fd, "heure"),

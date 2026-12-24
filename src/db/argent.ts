@@ -52,15 +52,14 @@ export async function rembourserDans(tx: Transaction, cave: CaveDuPaiement, rese
 export async function rembourserALAnnulation(
   tx: Transaction,
   cave: CaveDuPaiement,
-  r: { id: string; date: string; heure: string },
+  r: { id: string; date: string; heure: string; annulationGratuiteHeures: number },
   par: "cave" | "visiteur",
-  annulationGratuiteHeures: number,
   maintenant: Date,
 ) {
   const { centimes } = await payeDe(tx, r.id);
   if (centimes <= 0) return null;
   const debut = instantDepuis(r.date, r.heure) ?? maintenant;
-  const montant = remboursementPrevu({ paye: centimes, par, heuresAvant: (debut.getTime() - maintenant.getTime()) / 3_600_000, annulationGratuiteHeures });
+  const montant = remboursementPrevu({ paye: centimes, par, heuresAvant: (debut.getTime() - maintenant.getTime()) / 3_600_000, annulationGratuiteHeures: r.annulationGratuiteHeures });
   return rembourserDans(tx, cave, r.id, montant, par === "cave" ? "Annulation par la cave" : "Annulation dans le délai", maintenant);
 }
 

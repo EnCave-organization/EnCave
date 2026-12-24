@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, messagesVisiteur, paiements, reservations } from "./schema";
+import { caves, demandes, messagesVisiteur, offres, paiements, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, creerReservation, SaisieReservationRefusee } from "./reservations";
@@ -14,7 +14,7 @@ import { confirmerPaiement, libererPaiementsExpires, lirePaiementVisiteur, lireR
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { signerFormulaire } from "@/domaine/module/regles";
 import { configEnvoi } from "@/domaine/notifications/regles";
-import { ajouterJours, dateLocale } from "@/domaine/calendrier/heure";
+import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { MESSAGES_PAIEMENT, totauxReleve } from "@/domaine/paiement/regles";
 import type { Email } from "@/connecteurs/brevo/client";
 
@@ -58,7 +58,7 @@ async function offre(cave: Cave, m: Record<string, unknown>) {
 
 const demande = (offreId: string, m: Partial<DemandeEnLigne> = {}): DemandeEnLigne => ({
   offreId, date: JOUR, heure: "10:00", adultes: 2, enfants: 0, options: [], nom: "Anna Müller", email: `anna${++n}@example.com`,
-  telephone: "", remarques: "", accord: false, langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), CLE), piege: "", ...m,
+  telephone: "", remarques: "", accord: false, cleSoumission: crypto.randomUUID(), langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), CLE), piege: "", ...m,
 });
 const ctx = () => ({ maintenant: MAINTENANT, adresseIp: `198.51.100.${++n % 250}`, cle: CLE });
 
@@ -234,4 +234,38 @@ describe("E8.3 et E8.4 — rembourser", () => {
     expect(r.issue).toBe("confirmee");
     expect(await mouvements(cave, r.id)).toEqual([]);
   });
+});
+
+it("un double envoi payant rattache la demande une fois et garde la page de paiement", async () => {
+  const cave = await nouvelleCave("demande-payante");
+  const offreId = await offre(cave, { modePaiement: "complet" });
+  const d = demande(offreId, { cleSoumission: crypto.randomUUID() });
+  await avecCave(cave.id, (tx) => tx.insert(demandes).values({
+    caveId: cave.id, offreId, expediteurContact: d.email, canal: "email", etat: "envoyee", langue: "fr", texte: "Pour deux",
+  }), b);
+  const envoyer = () => reserverEnLigne(cave, d, ctx(), b);
+  const [a, z] = await Promise.all([envoyer(), envoyer()]);
+  expect(z).toEqual(a);
+  if (!a.ok || !a.jeton || a.issue !== "paiement") throw new Error("Paiement attendu");
+  expect(await confirmerPaiement(cave, a.jeton, "twint", MAINTENANT, b)).toBe("payee");
+  expect(await envoyer()).toEqual(a);
+  const [r] = await avecCave(cave.id, (tx) => tx.select().from(reservations), b);
+  expect(await avecCave(cave.id, (tx) => tx.select().from(demandes), b)).toMatchObject([{ etat: "inscrite", reservationId: r.id }]);
+  expect(await mouvements(cave, r.id)).toHaveLength(1);
+});
+
+it.each([0, 1])("rembourse selon le délai initial à la limite + %i ms", async (ecart) => {
+  const cave = await nouvelleCave("limite-" + ecart);
+  const o = await offre(cave, { modePaiement: "complet" });
+  const r = await reserver(cave, o);
+  await confirmerPaiement(cave, r.jeton, "twint", MAINTENANT, b);
+  await avecCave(cave.id, (tx) => tx.update(offres).set({ annulationGratuiteHeures: ecart ? 0 : 48 }).where(eq(offres.id, o)), b);
+  const maintenant = new Date(instantDepuis(JOUR, "10:00")!.getTime() - 24 * 3_600_000 + ecart);
+  if (ecart) {
+    await expect(annulerParVisiteur(cave, r.jeton, maintenant, b)).rejects.toThrow(SaisieReservationRefusee);
+    await annulerReservation(cave.id, r.id, "À la demande du visiteur", "", b, maintenant);
+  } else {
+    await annulerParVisiteur(cave, r.jeton, maintenant, b);
+  }
+  expect((await mouvements(cave, r.id)).filter((m) => m.sens === "remboursement").map((m) => m.montantCentimes)).toEqual(ecart ? [] : [5000]);
 });

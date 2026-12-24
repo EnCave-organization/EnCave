@@ -5,7 +5,7 @@ import { deciderInscription } from "./validation";
 import { avecCave, type Base } from "./client";
 import { expedierReponses } from "./demandes";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, journal, membres, messagesCave, messagesVisiteur, offreTextes, reservations } from "./schema";
+import { caves, journal, membres, messagesCave, messagesVisiteur, offres, offreTextes, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, chiffrerDemande, creerReservation, lireReservation, marquerPresence, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
@@ -367,7 +367,7 @@ describe("E4.3 — lien personnel", () => {
 
   it("ce que la cave fait elle-même ne lui est pas signalé", async () => {
     const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-12", heure: "15:00" }), MAINTENANT, b);
-    await annulerReservation(cave.id, id, "Météo", "", b);
+    await annulerReservation(cave.id, id, "Météo", "", b, MAINTENANT);
     expect((await alertesDe(cave)).some((a) => a.reservationId === id)).toBe(false);
   });
 });
@@ -468,4 +468,20 @@ it("la suspension d’une cave manuelle retient les messages même si son état 
   expect(await deciderInscription(cave.slug, "validee", b, MAINTENANT)).toBe(true);
   await envoyerPourCave(cave, options, b);
   expect(envoyes).toHaveLength(1);
+});
+
+it("une saisie de la cave garde son délai exact après modification de l’offre", async () => {
+  const cave = await nouvelleCave("delai-fige");
+  const o = await degustation(cave);
+  const { id } = await creerReservation(cave, saisie(o), MAINTENANT, b);
+  const jeton = await jetonDe(cave, id);
+  await avecCave(cave.id, (tx) => tx.update(offres).set({ annulationGratuiteHeures: 48 }).where(eq(offres.id, o)), b);
+  await avecCave(cave.id, (tx) => tx.update(reservations).set({ creeeLe: MAINTENANT }).where(eq(reservations.id, id)), b);
+  const limite = new Date("2026-12-07T09:00:00Z");
+  await preparerSoir(cave, limite, b);
+  const { envoyer, envoyes } = boite();
+  await envoyerPourCave(cave, { maintenant: limite, config: TEST, adresse: ADRESSE, envoyer }, b);
+  expect(envoyes.find((e) => e.sujet.startsWith("Ihr Besuch"))?.texte).toContain("noch online stornieren");
+  expect(await lireParJeton(cave, jeton, limite, b)).toMatchObject({ etat: "modifiable", annulationGratuiteHeures: 24 });
+  expect((await lireParJeton(cave, jeton, new Date(+limite + 1), b))!.etat).toBe("trop_tard");
 });

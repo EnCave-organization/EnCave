@@ -3,6 +3,7 @@
  * une cave ne voit ni ne touche les réservations d'une autre.
  * « Prévenir le visiteur » = une ligne dans `messages_visiteur` ; `src/db/notifications.ts` l'envoie (E4). Rien ne part d'ici.
  */
+import { verrouiller } from "./limites";
 import { abandonnerEnAttente, rembourserALAnnulation } from "./argent";
 import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
@@ -11,7 +12,7 @@ import type { Cave } from "./offres";
 import { alerterCave } from "./notifications";
 import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
-import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
@@ -58,6 +59,7 @@ export async function parJeton(tx: Transaction, jeton: string, verrou = false) {
 }
 
 export type NouvelleReservation = {
+  cleSoumission?: string;
   offreId: string;
   date: string;
   heure: string;
@@ -233,8 +235,22 @@ export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant:
   return avecCave(cave.id, (tx) => creerDans(tx, cave, s, maintenant), b);
 }
 
+/** Un double envoi attend le résultat initial avant tout contrôle des places ou du plafond. */
+export async function soumissionPrecedente(tx: Transaction, caveId: string, cle: string) {
+  await verrouiller(tx, "soumission", caveId + ":" + cle.toLowerCase());
+  const [r] = await tx.select({
+    id: reservations.id, numero: reservations.numero, jeton: reservations.jeton, issue: reservations.issueSoumission,
+  }).from(reservations).where(and(eq(reservations.caveId, caveId), eq(reservations.cleSoumission, cle)));
+  return r;
+}
+
 /** La réservation écrite dans la transaction de l'appelant (une demande inscrite, par exemple). La saisie est déjà vérifiée. */
 export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservation, maintenant: Date): Promise<{ id: string; numero: number }> {
+  if (s.cleSoumission !== undefined) {
+    if (!estUuid(s.cleSoumission)) refuser(MESSAGES_RESERVATION.action);
+    const precedente = await soumissionPrecedente(tx, cave.id, s.cleSoumission);
+    if (precedente) return { id: precedente.id, numero: precedente.numero };
+  }
   const o = await offreVerrouillee(tx, s.offreId);
   const forcee = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant);
   const langue = s.langue as Langue;
@@ -246,6 +262,8 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
     .values({
       caveId: cave.id,
       offreId: o.id,
+      annulationGratuiteHeures: o.annulationGratuiteHeures,
+      cleSoumission: s.cleSoumission,
       visiteurId,
       date: s.date,
       heure: s.heure,
@@ -298,7 +316,7 @@ export function confirmerDemande(caveId: string, id: string, b?: Base): Promise<
     caveId,
     id,
     async (tx, r) => {
-      exigerAction(r, "confirmer", r.date);
+      exigerAction(r, "confirmer", dateLocale(new Date()));
       await tx.update(reservations).set({ statut: "confirmee", modifieeLe: new Date() }).where(eq(reservations.id, id));
       await noter(tx, caveId, "reservation", id, "confirmee");
       await prevenir(tx, caveId, r, "confirmation");
@@ -308,22 +326,21 @@ export function confirmerDemande(caveId: string, id: string, b?: Base): Promise<
 }
 
 /** E3.7 — Annuler (ou refuser une demande), avec un motif ; le visiteur est prévenu. */
-export function annulerReservation(caveId: string, id: string, motif: string, mot: string, b?: Base): Promise<void> {
+export function annulerReservation(caveId: string, id: string, motif: string, mot: string, b?: Base, maintenant = new Date()): Promise<void> {
   if (!motif.trim()) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.motif));
   return changerStatut(
     caveId,
     id,
     async (tx, r) => {
       const refus = r.statut === "demandee";
-      if (!refus) exigerAction(r, "annuler", r.date);
+      exigerAction(r, refus ? "refuser" : "annuler", dateLocale(maintenant));
       const statut: StatutReservation = motif === MOTIF_VISITEUR ? "annulee_visiteur" : "annulee_cave";
-      await tx.update(reservations).set({ statut, motifAnnulation: motif.trim(), modifieeLe: new Date() }).where(eq(reservations.id, id));
+      await tx.update(reservations).set({ statut, motifAnnulation: motif.trim(), modifieeLe: maintenant }).where(eq(reservations.id, id));
       const erreur = motif.trim() === MOTIF_ERREUR;
       // E8.3 — Le remboursement part avec l'annulation : intégral par la cave, selon les conditions si le visiteur l'a demandé.
       const [c] = await tx.select({ id: caves.id, demonstration: caves.demonstration, paiementCompteReel: caves.paiementCompteReel, paiementCompte: caves.paiementCompte, paiementPret: caves.paiementPret }).from(caves).where(eq(caves.id, caveId));
-      const [o] = await tx.select({ h: offres.annulationGratuiteHeures }).from(offres).where(eq(offres.id, r.offreId));
       await abandonnerEnAttente(tx, id);
-      const rembourse = await rembourserALAnnulation(tx, c, r, statut === "annulee_visiteur" ? "visiteur" : "cave", o.h, new Date());
+      const rembourse = await rembourserALAnnulation(tx, c, r, statut === "annulee_visiteur" ? "visiteur" : "cave", maintenant);
       await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }), ...(rembourse && { rembourseCentimes: rembourse.rembourseCentimes }) });
       // D-068 : une erreur de la cave ne devient jamais un message au visiteur.
       // Un paiement jamais fait : le visiteur n'a reçu aucune confirmation, on ne lui annonce pas d'annulation.
@@ -342,7 +359,7 @@ export function chiffrerDemande(caveId: string, id: string, prixCentimes: number
     caveId,
     id,
     async (tx, r) => {
-      exigerAction(r, "chiffrer", r.date);
+      exigerAction(r, "chiffrer", dateLocale(new Date()));
       const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
       const montant = montantReservation(o, r.adultes, r.enfants, r.options as OptionReservee[], prixCentimes);
       await tx
@@ -362,7 +379,7 @@ export function accepterDevis(caveId: string, id: string, b?: Base): Promise<voi
     caveId,
     id,
     async (tx, r) => {
-      exigerAction(r, "accepter", r.date);
+      exigerAction(r, "accepter", dateLocale(new Date()));
       await tx.update(reservations).set({ statut: "confirmee", devis: "accepte", modifieeLe: new Date() }).where(eq(reservations.id, id));
       await noter(tx, caveId, "reservation", id, "devis_accepte", {}, "visiteur");
       await prevenir(tx, caveId, r, "confirmation");
@@ -401,7 +418,7 @@ export function modifierReservation(
     cave.id,
     async (tx) => {
       const r = await reservationDeLaCave(tx, id);
-      const peutModifier = r.statut === "demandee" || actionsPossibles(r, r.date).includes("modifier");
+      const peutModifier = r.statut === "demandee" || actionsPossibles(r, dateLocale(maintenant)).includes("modifier");
       if (!peutModifier || (instantDepuis(r.date, r.heure) ?? maintenant) <= maintenant) refuser(MESSAGES_RESERVATION.action);
       const o = await offreVerrouillee(tx, r.offreId);
       const avant = r.adultes + r.enfants;

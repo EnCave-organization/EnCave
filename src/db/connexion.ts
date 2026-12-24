@@ -6,7 +6,7 @@
 import { and, asc, eq, gt, gte, isNull, sql } from "drizzle-orm";
 import { avecCave, base, type Base } from "./client";
 import { domaineAdresse } from "@/domaine/inscription/regles";
-import { autoriserPublication, compterIp, noterIp } from "./limites";
+import { autoriserPublication, compterIp, empreinteIp, noterIp, verrouiller } from "./limites";
 import { caves, codesConnexion, journal, membres, retraitsEquipe, sessions } from "./schema";
 import {
   CODE_ESSAIS_MAX,
@@ -68,25 +68,29 @@ export async function demanderCode(emailSaisi: string, { maintenant = new Date()
   const email = normaliserEmail(emailSaisi);
   const acces = await accesDe(email, b);
   const exemptee = codeAffiche(acces, email, env);
-  if (!exemptee) {
-    const [{ n }] = await b
-      .select({ n: sql<number>`count(*)::int` })
-      .from(codesConnexion)
-      .where(and(eq(codesConnexion.email, email), gte(codesConnexion.creeLe, new Date(maintenant.getTime() - HEURE))));
-    if (n >= CODES_PAR_HEURE_MAX) return { etat: "trop_de_codes" };
-    if (ip !== undefined && await compterIp("code", ip, new Date(maintenant.getTime() - HEURE), b) >= CODES_PAR_IP_HEURE_MAX) return { etat: "trop_de_codes" };
-    const domaine = domaineAdresse(email);
-    if (domaine) await noterIp("demande_domaine", domaine, maintenant, b);
-    if (ip !== undefined) await noterIp("code", ip, maintenant, b);
-  }
-  const code = genererCode();
-  const [{ id }] = await b.insert(codesConnexion).values({
-    email,
-    empreinte: empreinteCode(email, code),
-    expireLe: new Date(maintenant.getTime() + CODE_VALIDITE_MINUTES * MINUTE),
-    creeLe: maintenant,
-  }).returning({ id: codesConnexion.id });
-  return { etat: "envoye", id, code, acces };
+  return b.transaction(async (tx): Promise<CodeDemande> => {
+    if (!exemptee) {
+      await verrouiller(tx, "code-email", empreinte(email));
+      if (ip !== undefined) await verrouiller(tx, "code-ip", empreinteIp("code", ip));
+      const [{ n }] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(codesConnexion)
+        .where(and(eq(codesConnexion.email, email), gte(codesConnexion.creeLe, new Date(maintenant.getTime() - HEURE))));
+      if (n >= CODES_PAR_HEURE_MAX) return { etat: "trop_de_codes" };
+      if (ip !== undefined && await compterIp("code", ip, new Date(maintenant.getTime() - HEURE), tx) >= CODES_PAR_IP_HEURE_MAX) return { etat: "trop_de_codes" };
+      const domaine = domaineAdresse(email);
+      if (domaine) await noterIp("demande_domaine", domaine, maintenant, tx);
+      if (ip !== undefined) await noterIp("code", ip, maintenant, tx);
+    }
+    const code = genererCode();
+    const [{ id }] = await tx.insert(codesConnexion).values({
+      email,
+      empreinte: empreinteCode(email, code),
+      expireLe: new Date(maintenant.getTime() + CODE_VALIDITE_MINUTES * MINUTE),
+      creeLe: maintenant,
+    }).returning({ id: codesConnexion.id });
+    return { etat: "envoye", id, code, acces };
+  });
 }
 
 // Le préfixe du code est écrit côté serveur après succès de Brevo, jamais d'après le cookie d'attente.
