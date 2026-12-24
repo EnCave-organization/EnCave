@@ -9,17 +9,18 @@ Compte une heure sur place, sur le téléphone de la cave. La préparation se fa
 
 ## Avant de venir
 
-Sans les trois premiers points, ne prends pas de rendez-vous de mise en service.
+Sans les cinq premiers points, ne prends pas de rendez-vous de mise en service.
 
-- [ ] Les e-mails sont en réel (ta décision, [[bascule-reel]]). En mode test, ils arrivent tous chez toi : la cave ne reçoit pas son code de connexion et les visiteurs ne reçoivent rien.
-- [ ] L'accord est signé ([[vente/accord-pilote]]).
+- [ ] Les e-mails sont en réel (ta décision, [passage en réel](../bascule-reel.md)). En mode test, ils arrivent tous chez toi : la cave ne reçoit pas son code de connexion et les visiteurs ne reçoivent rien.
+- [ ] L'accord est signé ([accord](accord-pilote.md)).
 - [ ] Les pages conditions et confidentialité d'EnCave ne sont plus provisoires.
-- [ ] La tâche du soir tourne (`CRON_SECRET`) : sans elle, pas de rappel ni de résumé.
-- [ ] Vercel Pro et Neon payant sont activés ([[bascule-reel]]).
-- [ ] La signature DKIM d'`encave.ch` est posée chez Brevo.
+- [ ] `CRON_SECRET` (la tâche du soir) est posé et la tâche tourne : sans elle, pas de rappel ni de résumé, alors que l'offre les promet.
+- [ ] La base est copiée chaque nuit, chiffrée, et une restauration a été essayée. Prévu dans [l'architecture](../architecture.md), pas encore construit.
+- [ ] Vercel Pro et Neon payant sont activés ([passage en réel](../bascule-reel.md)).
+- [ ] La signature DKIM d'`encave.ch` est posée chez Brevo (elle prouve que l'e-mail vient bien de toi et lui évite les indésirables).
 - [ ] La cave est ouverte dans EnCave par l'agent, offres saisies.
 
-Retirer la cave de démonstration (`ENCAVE_DEMO`) coupe aussi ta connexion à son espace de cave. Prévois comment tu feras les démos suivantes avant de le demander.
+Retirer `ENCAVE_DEMO` (la cave de démonstration) coupe aussi ta connexion à son espace de cave. Prévois comment tu feras les démos suivantes avant de le demander.
 
 ## Sur place
 
@@ -56,7 +57,7 @@ Avec un autre téléphone et ta propre adresse.
 4. [ ] La cave change l'heure ; le message de modification arrive.
 5. [ ] Annule avec le lien reçu ; la place redevient libre.
 6. [ ] La cave note elle-même une réservation « par téléphone », puis l'annule.
-7. [ ] Réserve pour le lendemain de façon à vérifier le rappel et le résumé le soir, puis annule.
+7. [ ] Avant 18 h, réserve pour demain, à une heure plus tard que maintenant. Le soir, vérifie que le rappel et le résumé sont arrivés, puis annule. Le rappel ne part que pour une réservation prise au moins 24 h avant la visite, et la tâche du soir passe vers 18 h (19 h en été).
 
 ## Seulement quand l'essai est réussi
 
@@ -66,7 +67,7 @@ Avec un autre téléphone et ta propre adresse.
 ## Avant de partir
 
 - [ ] La cave a ton numéro : [téléphone]. Tu dis quand tu réponds : [à trancher par Sam : délai de réponse, surtout le samedi].
-- [ ] La cave a lu [[vente/samedi-en-panne]].
+- [ ] La cave a lu [sa page en cas de panne](samedi-en-panne.md).
 - [ ] Date du bilan à 30 jours : [date].
 - [ ] Toi, deux jours après : vérifie la première vraie réservation et ses e-mails.
 - [ ] Toi, sept jours après : dix minutes au téléphone.

@@ -13,7 +13,7 @@ Trois messages au plus. Envoie-les depuis ton numéro, et adapte-les à ce que l
 >
 > Merci pour ton accueil. J'ai retenu que ce qui te prend le plus, c'est [problème, avec ses mots].
 >
-> Je te propose de commencer avec [offre] et [offre], en formule [Essentiel ou Cave] : [prix fondateur] francs par mois après le pilote, et rien pendant. Durée du pilote : [à trancher par Sam : durée du pilote].
+> Je te propose de commencer avec [offre] et [offre], en formule [Essentiel ou Cave] : [prix fondateur] francs par mois après le pilote. Pendant le pilote : [à trancher par Sam : gratuité et durée du pilote].
 >
 > Je prépare les textes et les horaires, on les vérifie ensemble à la cave avant d'ouvrir.
 >
@@ -35,4 +35,4 @@ Envoie ceci seulement si l'exemple est prêt.
 
 > Salut [prénom], dernier message de ma part pour l'instant. On en reparle en [mois], ou tu préfères en rester là ? Les deux me vont.
 
-Sans réponse, arrête. Note dans [[vente/suivi-commercial]] la prochaine occasion naturelle de vous revoir.
+Sans réponse, arrête. Note dans le [suivi commercial](suivi-commercial.md) la prochaine occasion naturelle de vous revoir.

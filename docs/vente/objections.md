@@ -35,7 +35,7 @@ N'insiste pas si le calcul ne tient pas.
 
 > Oui, je suis seul, et je ne te promets pas de permanence. Le vendredi soir tu gardes la liste du samedi sur ton téléphone, et on regarde ensemble quoi faire si ça ne répond plus.
 
-Montre-lui [[vente/samedi-en-panne]]. Si la cave a besoin d'une garantie écrite de disponibilité, dis que tu ne peux pas la donner et n'insiste pas.
+Montre-lui [la page en cas de panne](samedi-en-panne.md). Si la cave a besoin d'une garantie écrite de disponibilité, dis que tu ne peux pas la donner et n'insiste pas.
 
 ## « Je n'ai pas le temps de m'y mettre. »
 

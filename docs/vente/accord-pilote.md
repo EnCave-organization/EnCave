@@ -15,7 +15,7 @@ Entre EnCave, représentée par Sam [nom, adresse, forme juridique : à complét
 - Formule : Essentiel / Cave.
 - Offres mises en ligne au départ :
 - Début : le jour de la mise en service.
-- Durée et fin de la gratuité : [à trancher par Sam : durée du pilote].
+- Gratuité, durée et fin : [à trancher par Sam : gratuité et durée du pilote].
 - Bilan avec la cave : le [date].
 
 ## Ce qu'EnCave fait
@@ -37,13 +37,13 @@ Entre EnCave, représentée par Sam [nom, adresse, forme juridique : à complét
 
 - Les données de la cave et de ses visiteurs appartiennent à la cave. EnCave les traite pour elle.
 - Aucune autre cave ne les voit. La base est à Francfort.
-- Des prestataires interviennent : Vercel (hébergement), Neon (base), Brevo (e-mails), OpenRouter (IA), Stripe (paiements, si la cave s'en sert). Certains peuvent traiter des données hors de Suisse et de l'Union européenne.
+- Des prestataires interviennent : Vercel (hébergement), Neon (base), Brevo (e-mails), OpenRouter (IA), Stripe (paiements, si la cave s'en sert), Meta (WhatsApp, si la cave relie le sien). Certains peuvent traiter des données hors de Suisse et de l'Union européenne.
 - Le texte lu par l'IA est envoyé à des fournisseurs réglés pour ne pas le conserver.
 - [à trancher par Sam : contrat de sous-traitance des données (nLPD, RGPD) en annexe]
 
 ## La sortie
 
-- La cave et EnCave peuvent arrêter à tout moment pendant le pilote, par écrit, un message suffit.
+- La cave et EnCave peuvent arrêter le pilote par simple message écrit. [à trancher par Sam : préavis d'arrêt]
 - EnCave remet à la cave ses réservations, ses visiteurs et ses offres dans un fichier, sous [à trancher par Sam : délai, proposé 10 jours].
 - EnCave efface ensuite les données, sauf ce que la loi oblige à garder.
 - La cave retire le bouton et le lien de son site.

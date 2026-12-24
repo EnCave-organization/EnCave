@@ -39,9 +39,9 @@ Par mois, sans commission sur les réservations.
 
 Les cinq premières caves paient la moitié à vie : 45 francs pour Essentiel, 95 pour Cave.
 
-Pendant le pilote, tu ne paies rien et tu ne donnes pas de carte. Durée : [à trancher par Sam : durée du pilote].
+Pendant le pilote : [à trancher par Sam : gratuité et durée du pilote].
 
-Si tu paies en ligne un jour, les frais du prestataire de paiement (Stripe) sont à la charge de la cave.
+Quand le paiement en ligne sera ouvert, les frais du prestataire (Stripe) seront à la charge de la cave.
 
 ## Ce qu'on te demande
 

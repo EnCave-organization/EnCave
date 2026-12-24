@@ -5,7 +5,7 @@ maj: 2026-12-24
 
 # La démo de 10 minutes
 
-> Pour les entretiens de janvier avec les caves de Chamoson ([[vente/approche-chamoson]], partie « Montrer »).
+> Pour les entretiens de janvier avec les caves de Chamoson ([approcher les caves de Chamoson](approche-chamoson.md), partie « Montrer »).
 > Tout se fait sur ton téléphone, avec la cave fictive « Cave des Trois Murets » (Fully). Les e-mails sont en mode test : ils arrivent tous chez toi, jamais chez un visiteur. Le paiement est en mode test aussi.
 
 ## La veille (5 minutes)
@@ -56,7 +56,7 @@ Puis tais-toi. Regarde sa réaction. La question qui compte : **« Qu'est-ce qui
 
 - **Le réseau est mauvais** (cave en sous-sol) : la première page peut mettre une seconde de plus (base endormie). Ouvre les pages avant d'entrer, ou montre le film d'une minute : https://encave-ashen.vercel.app/demo
 - **Une page affiche une erreur** : passe à l'écran suivant, note l'heure, dis-le moi après. Ne cherche pas à réparer devant la cave.
-- **Il te demande le prix** : la grille est sur la landing (Essentiel 90, Cave 190 CHF par mois), gratuit pendant le pilote si tu le confirmes ([à trancher par Sam : durée du pilote]), puis -50 % à vie pour les 5 premières caves (D-093).
+- **Il te demande le prix** : la grille est sur la landing (Essentiel 90, Cave 190 CHF par mois), pour le pilote [à trancher par Sam : gratuité et durée du pilote], puis -50 % à vie pour les 5 premières caves (D-093).
 
 ## Ce qu'il ne faut pas montrer
 

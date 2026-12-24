@@ -17,4 +17,4 @@ Avant la première facture : vérifie ton contrat de travail (activité accessoi
 
 ## Notes
 
-Une ou deux lignes par cave si besoin : qui décide, ce qui bloque. Les détails vont dans la fiche de [[vente/qualification]].
+Une ou deux lignes par cave si besoin : qui décide, ce qui bloque. Les détails vont dans la [fiche de qualification](qualification.md).

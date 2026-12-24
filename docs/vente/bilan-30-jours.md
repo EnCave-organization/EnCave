@@ -36,7 +36,7 @@ maj: 2026-12-24
 
 - Continue : oui, non, pas encore.
 - Formule et prix : [Essentiel 45 ou Cave 95 francs, tarif fondateur].
-- Début du paiement : [à trancher par Sam : durée du pilote].
+- Début du paiement : [à trancher par Sam : gratuité et durée du pilote].
 - Corrections promises, et pour quand on en reparle :
 - Autre vigneron à qui en parler :
 - La cave peut être citée : oui, non.

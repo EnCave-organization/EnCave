@@ -7,7 +7,7 @@ maj: 2026-12-24
 
 But de l'appel : décrocher un rendez-vous à la cave. Tu parles du prix seulement si on te le demande.
 
-Appelle la personne qui décide et qui répond aux demandes. Note la suite dans [[vente/qualification]].
+Appelle la personne qui décide et qui répond aux demandes. Note la suite dans la [fiche de qualification](qualification.md).
 
 ## Avec une présentation
 
@@ -49,6 +49,4 @@ Un seul message vocal. Rappelle le jour annoncé. S'il n'y a toujours personne, 
 
 ## Si on te demande le prix
 
-> 90 francs par mois pour l'agenda, les réservations et les rappels. 190 avec l'assistant qui prépare les réponses et le paiement en ligne. Les cinq premières caves paient la moitié, à vie.
-
-Le paiement en ligne n'est pas encore ouvert avec du vrai argent : dis-le si la conversation y vient.
+> 90 francs par mois pour l'agenda, les réservations et les rappels. 190 avec l'assistant qui prépare les réponses, et le paiement en ligne quand il sera ouvert. Pour l'instant, tes visiteurs paient sur place. Les cinq premières caves paient la moitié, à vie.
