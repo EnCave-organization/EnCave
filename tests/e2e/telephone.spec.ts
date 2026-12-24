@@ -11,8 +11,9 @@ async function verifier(page: Page, selecteur: string) {
   await expect(cibles.first()).toBeVisible();
   for (const cible of await cibles.all()) {
     const taille = await cible.boundingBox();
-    expect(taille?.width, selecteur).toBeGreaterThanOrEqual(44);
-    expect(taille?.height, selecteur).toBeGreaterThanOrEqual(44);
+    // Le navigateur rend des fractions de pixel (43,99997 pour 44) : on arrondit au centième avant de comparer.
+    expect(Math.round((taille?.width ?? 0) * 100) / 100, selecteur).toBeGreaterThanOrEqual(44);
+    expect(Math.round((taille?.height ?? 0) * 100) / 100, selecteur).toBeGreaterThanOrEqual(44);
   }
 }
 

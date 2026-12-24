@@ -12,7 +12,7 @@ export function Prix() {
       <div className="wrap">
         <div>
           <h2 data-split>Un forfait par mois et par cave.</h2>
-          <p className="lead rv">L&apos;argent des réservations arrive sur le compte de votre cave, par Stripe, le service de paiement en ligne. EnCave ne prend aucune commission.</p>
+          <p className="lead rv">EnCave ne prend aucune commission. Vous pouvez encaisser sur place. Le paiement en ligne est encore en mode test. Vous pourrez accepter la carte après validation de votre cave par Stripe. Stripe valide TWINT séparément, cave par cave.</p>
         </div>
 
         <InterrupteurPrix formules={formules} placesRestantes={placesFondatricesRestantes()} />

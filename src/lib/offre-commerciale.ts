@@ -62,7 +62,7 @@ export const FORMULES: Formule[] = [
       { texte: "Offres traduites par l'IA" },
       { texte: "Agenda relié à Google et Outlook" },
       { texte: "Réservations en ligne" },
-      { texte: "Messages au visiteur dans sa langue, rappel de la veille" },
+      { texte: "E-mails prêts dans la langue du visiteur. Confirmation et rappel de la veille dès la mise en service de votre cave" },
       { texte: "Bouton de réservation pour votre site, lien et QR code" },
       { texte: "La liste du jour" },
       { texte: "Deux comptes" },
@@ -77,8 +77,8 @@ export const FORMULES: Formule[] = [
     recommandee: true,
     caracteristiques: [
       { texte: "Tout ce qu'il y a dans Essentiel", reprise: true },
-      { texte: "L'assistant e-mail et WhatsApp, avec réponse automatique en option" },
-      { texte: "Paiement en ligne avec TWINT et acompte" },
+      { texte: "L'assistant qui prépare vos réponses (e-mail et WhatsApp reliés : bientôt)" },
+      { texte: "Paiement en ligne par carte et acompte après validation de votre cave par Stripe. Stripe valide TWINT cave par cave." },
       { texte: "Équipe sans limite" },
     ],
   },
@@ -90,9 +90,9 @@ export const FORMULES: Formule[] = [
     statut: "bientot",
     caracteristiques: [
       { texte: "Tout ce qu'il y a dans Cave", reprise: true },
-      { texte: "Fiche Google" },
-      { texte: "Portails du tourisme (valais.ch…)" },
-      { texte: "GetYourGuide" },
+      { texte: "Plus tard, vous pourrez publier vos offres sur votre fiche Google" },
+      { texte: "Portails du tourisme (valais.ch…) à venir" },
+      { texte: "GetYourGuide et Winalist à venir" },
     ],
   },
 ];
