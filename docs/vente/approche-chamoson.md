@@ -1,13 +1,13 @@
 ---
 type: guide-vente
-maj: 2026-12-18
+maj: 2026-12-24
 ---
 
 # Approcher les caves de Chamoson
 
 > Pour Sam, qui passe par ses contacts à Chamoson. Rien ne part en ton nom sans toi : ce guide te prépare, tu parles.
 
-**En bref.** Au contact, demande une présentation, pas une vente : « trois quarts d'heure avec la cave pour comprendre comment elle gère ses visites ». À la cave, écoute d'abord (20 minutes), montre ensuite sur *ses* offres (10 minutes), puis imaginez ensemble sa cave en 2030 (10 minutes). Tu repars avec une réponse claire : pilote ou non.
+**En bref.** Au contact, demande une présentation, pas une vente : « trois quarts d'heure avec la cave pour comprendre comment elle gère ses visites ». À la cave, écoute d'abord (20 minutes), montre ensuite sur *ses* offres (10 minutes), puis imaginez ensemble sa cave en 2030 (5 minutes). Tu repars avec une réponse claire : pilote ou non.
 
 ## 1. Quelles caves demander à ton contact
 
@@ -20,7 +20,7 @@ Le secteur de Chamoson compte 38 caves au registre (26 à Chamoson, 12 à Saint-
 *Ce qu'on leur apporte :* le module sur leur site (E5), un seul agenda.
 
 **3. Le Banneret, Vieux Pressoir (Crittin), Cave St-Pierre.** Elles utilisent déjà Eventbrite ou Weezevent pour leurs événements : le besoin existe.
-*Ce qu'on leur apporte :* tout au même endroit, sans commission EnCave sur les billets (les frais de paiement en ligne de Stripe restent à la cave).
+*Ce qu'on leur apporte :* tout au même endroit, sans commission EnCave sur les billets (quand le paiement en ligne sera ouvert, les frais de Stripe resteront à la cave).
 
 **4. Cave Cybèle.** Pas de site. Petit domaine (1,5 ha), 23 vins, visites, vendanges, allemand et italien.
 *Ce qu'on lui apporte :* la page de réservation hébergée par EnCave (`/r/<cave>`), sans site à faire.
@@ -63,9 +63,9 @@ Donne-moi le nom de la cave : je fais sa fiche (`/fiche-cave`) et je te prépare
 - Un carnet. Ou tu dictes tes notes en sortant, dans la voiture.
 
 ### L'état réel du produit, pour ne rien promettre de faux
-- **Prêt :** offres en trois langues, agenda, réservations, page et module de réservation, liste du jour, paiement par carte (test), lien avec Google ou Outlook Agenda.
-- **Pas encore branché :** les e-mails aux visiteurs sont en mode essai (ils partent vers toi tant que tu n'as pas dit « on passe en réel »). La boîte e-mail et le WhatsApp de la cave ne sont pas encore reliés : pour l'instant, on colle le message reçu dans l'assistant. TWINT attend la validation de Stripe.
-- Phrase honnête : « Tout ce que je te montre marche, en mode essai. Les vrais envois, les e-mails et WhatsApp, on les branche ensemble pendant le pilote. »
+- **Prêt :** offres en trois langues, agenda, réservations, page et module de réservation, liste du jour, paiement par carte (test), lien avec Google ou Outlook Agenda (pas encore essayé dans une vraie cave).
+- **Pas encore branché :** les e-mails sont en mode test (ils partent tous vers toi tant que tu n'as pas dit « on passe en réel »). La lecture de la boîte e-mail de la cave n'est pas construite. WhatsApp est codé mais attend l'application Meta d'EnCave. Pour l'instant, on colle le message reçu dans l'assistant. TWINT attend la validation de Stripe.
+- Phrase honnête : « Ce que je te montre tourne en mode test. Les vrais e-mails partent dès la mise en service. WhatsApp attend une démarche chez Meta, et ta boîte e-mail n'est pas encore reliée. »
 
 ## 4. L'entretien (45 minutes)
 
@@ -96,12 +96,12 @@ Sur ton téléphone, dans cet ordre, en reprenant ce qu'il vient de dire :
 
 Puis tais-toi et regarde sa réaction. La question qui compte : « Qu'est-ce qui te manquerait pour l'utiliser dès le printemps ? »
 
-### Imaginer le futur ensemble (10 min)
+### Imaginer le futur ensemble (5 min)
 Voir la section 5. C'est le moment où la cave cesse d'être cliente et devient partenaire.
 
 ### Conclure (5 min)
 Une seule proposition, simple :
-- **Le pilote :** on met ses offres en ligne ensemble (une heure, je fais la saisie), il utilise EnCave sans payer pendant le pilote, et on se voit une fois par mois pour corriger ce qui gêne. *À confirmer par toi avant le premier entretien (D-093) : la gratuité court jusqu'à la porte du rang 1, quand 5 caves paient et utilisent l'agenda chaque semaine.*
+- **Le pilote :** on met ses offres en ligne ensemble (une heure, je fais la saisie), il utilise EnCave pendant le pilote ([à trancher par Sam : gratuité et durée du pilote]), et on se voit une fois par mois pour corriger ce qui gêne. *La proposition de D-093 (gratuit jusqu'à la porte du rang 1) n'est pas confirmée : tranche avant le premier entretien.*
 - **En échange :** son avis franc, et le droit de dire « Cave X à Chamoson l'utilise » si ça lui plaît.
 - **Après le pilote :** il fait partie des 5 caves fondatrices, -50 % à vie (D-093), soit 45 CHF par mois pour Essentiel ou 95 CHF pour Cave avec l'assistant.
 
@@ -131,7 +131,7 @@ Une idée à tester sur le contact et la première cave, sans rien promettre : 2
 
 ### Ce qu'il faut dire clairement
 - Le vigneron décide toujours. Les agents font le bureau, pas le vin ni le prix.
-- Ses données restent à lui, cloisonnées, et il peut partir avec.
+- Ses données restent à lui, cloisonnées, et il peut partir avec (pas encore de bouton d'export : on les lui sort dans un fichier).
 - Rien de « futur » n'est essayé sans son accord écrit (le goût des visiteurs et la voix touchent des données personnelles).
 
 ### Les questions à noter pour nous
@@ -142,7 +142,7 @@ Une idée à tester sur le contact et la première cave, sans rien promettre : 2
 ## 6. Ce qu'il ne faut pas faire
 - **Ne pas critiquer son site** ni lui envoyer un audit (D-030 : aucun audit ne part).
 - **Ne pas parler d'IA en premier.** On parle de temps gagné, de visiteurs, d'allemand. L'IA vient dans la partie « futur ».
-- **Ne pas promettre une date** pour WhatsApp ou Gmail. « On le branche ensemble pendant le pilote. »
+- **Ne pas promettre une date** pour WhatsApp ou la boîte e-mail. « Ce n'est pas encore ouvert, je te dirai quand ça l'est. »
 - **Ne pas laisser l'appli à installer.** On fait la mise en route ensemble, sur place ou au téléphone.
 - **Ne pas parler des autres caves** par leur nom, sauf celles qui ont dit oui pour être citées.
 
@@ -153,5 +153,5 @@ Une idée à tester sur le contact et la première cave, sans rien promettre : 2
 4. Remercie ton contact, quel que soit le résultat.
 
 ## À trancher par Sam
-- **Gratuité pendant le pilote :** je l'ai proposée en D-093, tu ne l'as pas confirmée. Le guide ne la promet qu'une fois que tu as dit oui.
+- **Gratuité pendant le pilote :** je l'ai proposée en D-093, tu ne l'as pas confirmée. Le guide ne la promet qu'une fois que tu as dit oui. [à trancher par Sam : gratuité et durée du pilote]
 - **L'idée « Chamoson village pilote »** : on la teste seulement en entretien, ou tu en parles à l'association ?
