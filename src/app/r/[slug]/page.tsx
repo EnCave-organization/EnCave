@@ -1,3 +1,4 @@
+import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { montantEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import type { Metadata } from "next";
@@ -19,6 +20,9 @@ import type { Langue } from "@/domaine/offres/choix";
 import { montantReservation } from "@/domaine/reservations/regles";
 import { adresse, COOKIE_SAISIE, Coquille, Erreur, Fleche, lireSaisie, prixOffre, Recap, Vignette, type Etat } from "./commun";
 import { reserver } from "./actions";
+import { AvecBilan } from "./bilan";
+import { DetailVisite } from "./detail";
+import { Heures } from "./heures";
 import { Compteur } from "./compteur";
 import { majuscule } from "@/domaine/calendrier/format";
 import { formaterChf, libelleDuree } from "@/domaine/offres/format";
@@ -123,6 +127,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
     return (
       <Coquille {...base} etape={1}>
         <Recap o={o} ligne={[o.dureeMinutes ? libelleDuree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
+        <DetailVisite offre={o} langue={langue} age={cave.ageMinimum} />
         <Erreur texte={erreur} />
         {o.surDemande ? <Souhait o={o} etat={etat} slug={slug} T={T} min={m.aujourdhui} max={m.dernierJour} /> : <Calendrier m={m} etat={etat} slug={slug} T={T} langue={langue} />}
         {!o.surDemande && (
@@ -140,23 +145,32 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const restantes = o.surDemande ? o.personnesMax : (creneau?.restantes ?? 0);
   const plafond = Math.min(o.personnesMax, restantes);
   const avecEnfants = o.prixEnfantCentimes !== null;
-  const adultes = Math.min(entier(etat.a, Math.max(2, o.personnesMin)), Math.max(1, plafond));
+  const adultes = entier(etat.a, Math.min(Math.max(2, o.personnesMin), Math.max(1, plafond)));
   const enfants = avecEnfants ? entier(etat.e, 0) : 0;
-  const choisies = o.options.map((op) => ({ ...op, quantite: entier(etat.options?.[op.id], 0) }));
   const n = adultes + enfants;
+  const choisies = o.options.map((op) => ({ ...op, quantite: quantiteOption(entier(etat.options?.[op.id], 0), n) }));
+
+  const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
+  const disponible = enLigneDisponible(cave);
+  const { modePrix, prixCentimes, prixEnfantCentimes, modePaiement, acomptePourcent } = o;
+  const bilan = {
+    offre: { modePrix, prixCentimes, prixEnfantCentimes, modePaiement, acomptePourcent },
+    langue, disponible, minimum: Math.max(1, o.personnesMin), plafond, issue: issue.type, initial: { adultes, enfants, options: choisies },
+    recap: <Recap o={o} ligne={jourHeure!} />,
+  };
 
   // Un groupe hors des limites de l'offre reste à l'étape 3, avant les coordonnées et le prix (campagne vigneron E6 à E8).
-  const horsLimites = etat.etape === "coord" && (n < Math.max(1, o.personnesMin) || n > o.personnesMax);
+  const horsLimites = etat.etape === "coord" && (adultes < 1 || n < bilan.minimum || n > plafond);
   // Étape 3 : le nombre de personnes et les options (formulaire simple, sans script).
   if (etat.etape !== "coord" || horsLimites) {
     return (
       <Coquille {...base} etape={2}>
-        <Recap o={o} ligne={jourHeure!} />
-        <Erreur texte={horsLimites ? T.refus.personnes : erreur} />
+        <AvecBilan key={[o.id, adultes, enfants, ...choisies.map(op => op.quantite)].join("-")} {...bilan}>
+        <Erreur texte={erreur} />
         <h1 className="mod-titre">{T.titrePersonnes}</h1>
         <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
         <Form action={`/r/${slug}`} className="mod-form">
-          <Cache etat={etat} sans={["a", "e", "etape", "erreur"]} options={false} />
+          <Cache etat={etat} sans={["a", "e", "etape", "erreur"]} />
           <input type="hidden" name="etape" value="coord" />
           <div className="mod-lignes">
           <div className="mod-line mod-field">
@@ -171,7 +185,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                 <b>{T.enfants(cave.ageMaxEnfant)}</b>
                 <small>{o.prixEnfantCentimes === 0 ? T.gratuit : formaterChf(o.prixEnfantCentimes!)}</small>
               </label>
-              <Compteur id="champ-e" name="e" min={0} max={plafond} defaultValue={enfants} moins={T.moins} plus={T.plusUn} />
+              <Compteur id="champ-e" name="e" min={0} max={plafond} defaultValue={enfants} required moins={T.moins} plus={T.plusUn} />
             </div>
           )}
           </div>
@@ -186,15 +200,13 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                       {op.enFrancais && <small>{T.enFrancais}</small>}
                       <small>{formaterChf(op.prixCentimes)}</small>
                     </label>
-                    <Compteur id={`champ-o-${op.id}`} name={`o_${op.id}`} min={0} max={o.personnesMax} defaultValue={op.quantite} moins={T.moins} plus={T.plusUn} />
+                    <Compteur id={`champ-o-${op.id}`} name={`o_${op.id}`} min={0} max={o.personnesMax} defaultValue={op.quantite} required moins={T.moins} plus={T.plusUn} />
                   </div>
                 ))}
               </div>
             </>
           )}
-          <p className="mod-hint">
-            {[!o.surDemande && restantes <= 4 ? `${T.plusQue} ${T.places(restantes)}.` : null, o.modePrix !== "sur_devis" && o.modePrix !== "gratuit" && (o.modePaiement === "sur_place" || o.modePaiement === "aucun") ? T.surPlace : null].filter(Boolean).join(" ")}
-          </p>
+          {!o.surDemande && restantes <= 4 && <p className="mod-hint">{T.plusQue} {T.places(restantes)}.</p>}
           <div className="mod-foot">
             <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat, { heure: o.surDemande ? etat.heure : undefined, date: o.surDemande ? undefined : etat.date, a: undefined, e: undefined, options: {}, erreur: undefined })}>
               {T.retour}
@@ -205,24 +217,25 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
             </button>
           </div>
         </Form>
+        </AvecBilan>
       </Coquille>
     );
   }
 
   // Étape 4 : les coordonnées. Le formulaire porte un jeton signé (E5.8) ; tout est revérifié à l'envoi.
-  const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
-  const total = montantReservation(o, adultes, enfants, choisies.filter((x) => x.quantite > 0).map((x) => ({ nom: x.nom, prixCentimes: x.prixCentimes, quantite: x.quantite })));
+  const total = montantReservation(o, adultes, enfants, choisies);
   const jeton = signerFormulaire(maintenant, cleFormulaire());
   // E8.1 — Ce qui se paie en ligne maintenant (rien pour une demande : la cave décide d'abord).
-  const enLigne = montantEnLigne(issue.type, enLigneDisponible(cave), o, total);
+  const enLigne = montantEnLigne(issue.type, disponible, o, total);
   const saisie = lireSaisie((await cookies()).get(COOKIE_SAISIE)?.value);
   return (
     <Coquille {...base} etape={3}>
-      <Recap o={o} ligne={`${jourHeure} · ${T.personnes(n)}`} />
+      <AvecBilan {...bilan}>
       <Erreur texte={erreur} />
       <h1 className="mod-titre">{T.titreCoord}</h1>
       <form action={reserver.bind(null, slug)} className="mod-form">
-        <Cache etat={etat} sans={["etape", "erreur"]} options />
+        <Cache etat={etat} sans={["etape", "erreur"]} />
+        {choisies.map(op => <input key={op.id} type="hidden" name={`o_${op.id}`} value={op.quantite} />)}
         <input type="hidden" name="soumission" value={crypto.randomUUID()} />
         <input type="hidden" name="jeton" value={jeton} />
         <div className="mod-bloc">
@@ -254,20 +267,9 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
         <ul className="mod-terms">
           <Condition>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(cave.demandeDelaiHeures) : T.immediate}</Condition>
           {issue.type !== "devis" && <Condition>{T.annulation(o.annulationGratuiteHeures)}</Condition>}
-          {enLigne > 0 ? (
-            <Condition>{enLigne < (total ?? 0) ? T.payerAcompte(formaterChf(enLigne), formaterChf((total ?? 0) - enLigne)) : T.payerComplet(formaterChf(enLigne))}</Condition>
-          ) : total ? (
-            <Condition>{T.surPlace}</Condition>
-          ) : null}
           {enLigne > 0 && <Condition>{T.paiementTenue(REGLES_PAIEMENT.tenueMinutes)}</Condition>}
           <Condition>{T.age(cave.ageMinimum)}</Condition>
         </ul>
-        {total !== null && total > 0 && (
-          <div className="mod-total">
-            <span>{T.total}</span>
-            <b className="num">{formaterChf(total)}</b>
-          </div>
-        )}
         <div className="mod-foot">
           <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat, { etape: undefined, erreur: undefined })}>
             {T.retour}
@@ -279,6 +281,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           <AttenteEnvoi />
         </div>
       </form>
+      </AvecBilan>
     </Coquille>
   );
 }
@@ -289,14 +292,13 @@ function Condition({ children }: { children: React.ReactNode }) {
 }
 
 /** Les valeurs du parcours, recopiées dans un formulaire. */
-function Cache({ etat, sans, options }: { etat: Etat; sans: (keyof Etat)[]; options: boolean }) {
+function Cache({ etat, sans }: { etat: Etat; sans: (keyof Etat)[] }) {
   const cles = (["lang", "cadre", "offre", "mois", "date", "heure", "a", "e", "etape", "erreur"] as const).filter((k) => !sans.includes(k) && etat[k]);
   return (
     <>
       {cles.map((k) => (
         <input key={k} type="hidden" name={k} value={etat[k]} />
       ))}
-      {options && Object.entries(etat.options ?? {}).map(([id, n]) => <input key={id} type="hidden" name={`o_${id}`} value={n} />)}
     </>
   );
 }
@@ -370,7 +372,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
             })}
           </div>
         </div>
-        <div className="mod-times">
+        <Heures date={etat.date}>
           {choisi ? (
             <>
               <b>{majuscule(jourEnLangue(choisi, langue, { annee: false }))}</b>
@@ -396,7 +398,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
           ) : (
             <p className="mod-hint">{m.jours.length ? T.choisirJour : T.aucunJour}</p>
           )}
-        </div>
+        </Heures>
       </div>
     </>
   );
@@ -406,7 +408,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
 function Souhait({ o, etat, slug, T, min, max }: { o: OffreModule; etat: Etat; slug: string; T: TextesModule; min: string; max: string }) {
   return (
     <Form action={`/r/${slug}`} className="mod-form">
-      <Cache etat={etat} sans={["date", "heure", "etape", "erreur"]} options={false} />
+      <Cache etat={etat} sans={["date", "heure", "etape", "erreur"]} />
       <label className="ec-field">
         <span className="ec-label">{T.dateSouhaitee}</span>
         <input className="ec-input" type="date" name="date" min={min} max={max} defaultValue={etat.date} required />

@@ -89,7 +89,10 @@ async function heuresDuVisiteur(page: Page): Promise<string[]> {
 test("l'onglet « Agenda relié » : propriétaire et bureau le voient, l'accueil est renvoyé", async ({ page, browser }) => {
   await page.goto(`${CAVE}/reglages/agenda`);
   await expect(page.getByRole("heading", { level: 1, name: "Agenda relié" })).toBeVisible();
+  const mobile = page.viewportSize()!.width < 900;
+  if (mobile) await page.getByRole("button", { name: "Réglages : Agenda relié", exact: true }).click();
   await expect(page.getByRole("link", { name: "Agenda relié", exact: true })).toHaveAttribute("aria-current", "page");
+  if (mobile) await page.keyboard.press("Escape");
   await sansDefilementHorizontal(page);
 
   for (const [email, voit] of [["pierre@trois-murets.example", true], ["lea@trois-murets.example", false]] as const) {
@@ -99,6 +102,7 @@ test("l'onglet « Agenda relié » : propriétaire et bureau le voient, l'accuei
     await autre.goto(`${CAVE}/reglages/agenda`);
     if (voit) {
       await expect(autre.getByRole("heading", { level: 1, name: "Agenda relié" })).toBeVisible();
+      await autre.getByRole("button", { name: "Réglages : Agenda relié" }).click();
       await expect(autre.getByRole("link", { name: "Messages", exact: true })).toBeVisible();
     } else {
       await expect(autre).toHaveURL(/\/cave\/trois-murets\/aujourdhui/);

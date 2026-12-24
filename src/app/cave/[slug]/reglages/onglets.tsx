@@ -1,3 +1,4 @@
+import { ChoixReglage } from "./choix-reglage";
 import { Lien } from "@/composants/attente";
 import { peutAcceder, type Partie, type Role } from "@/domaine/connexion/regles";
 
@@ -13,13 +14,24 @@ const ONGLETS: { cle: "messages" | "assistant" | "site" | "presentation" | "equi
 ];
 
 export function OngletsReglages({ slug, courant, role }: { slug: string; courant: (typeof ONGLETS)[number]["cle"]; role: Role }) {
+  const visibles = ONGLETS.filter((o) => peutAcceder(role, o.partie));
+  const titre = visibles.find(o => o.cle === courant)?.libelle;
   return (
-    <nav className="ec-seg reglages-onglets" aria-label="Réglages">
-      {ONGLETS.filter((o) => peutAcceder(role, o.partie)).map((o) => (
-        <Lien key={o.cle} href={`/cave/${slug}/reglages/${o.cle}`} aria-current={o.cle === courant ? "page" : undefined}>
-          {o.libelle}
-        </Lien>
-      ))}
-    </nav>
+    <>
+      {titre && (
+        <ChoixReglage titre={titre}>
+          {visibles.map((o) => (
+            <Lien key={o.cle} className="ec-btn ec-btn--quiet" aria-current={o.cle === courant ? "page" : undefined} href={`/cave/${slug}/reglages/${o.cle}`}>{o.libelle}</Lien>
+          ))}
+        </ChoixReglage>
+      )}
+      <nav className="ec-seg reglages-onglets" aria-label="Réglages">
+        {visibles.map((o) => (
+          <Lien key={o.cle} href={`/cave/${slug}/reglages/${o.cle}`} aria-current={o.cle === courant ? "page" : undefined}>
+            {o.libelle}
+          </Lien>
+        ))}
+      </nav>
+    </>
   );
 }

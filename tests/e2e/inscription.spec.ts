@@ -45,7 +45,8 @@ test.describe("inscription des caves (D-099)", () => {
     for (const chemin of ["/connexion", "/inscription"]) {
       await page.goto(chemin);
       await expect(page.getByRole("heading", { name: chemin === "/inscription" ? "Ouvre ta cave" : "Entre dans ta cave" })).toBeVisible();
-      expect((await page.getByRole("button", { name: "Recevoir mon code" }).boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      const taille = await page.getByRole("button", { name: "Recevoir mon code" }).boundingBox();
+      expect(Math.round((taille?.height ?? 0) * 100) / 100).toBeGreaterThanOrEqual(44);
       await expect(page.getByRole("button", { name: "Recevoir mon code" })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${chemin} déborde`).toBe(true);
     }

@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { AttenteEnvoi } from "@/composants/attente";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { compteDuMode, configPaiement, peutRelierStripe } from "@/connecteurs/paiement/prestataire";
 import { lireCompte, type EtatCompte } from "@/connecteurs/paiement/stripe";
@@ -42,6 +42,10 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
   }
   const erreur = messageDe(ERREURS, q.erreur);
   const manques = manquesTwint(cave);
+  const test = cave.demonstration && config.mode !== "reel";
+  const pret = etat.pret && etat.twint;
+  // En démonstration, sans compte prêt, le visiteur essaie TWINT en simulation.
+  const essaiTwint = test && (!etat.pret || etat.twint);
   const erreurMentions = typeof q.mentions === "string" ? q.mentions : undefined;
 
   return (
@@ -85,7 +89,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
                   {!disponible && !cave.demonstration
                     ? "Le paiement en ligne est indisponible. Tes visiteurs paieront sur place."
                     : etat.pret
-                    ? "Les visiteurs paient en ligne sur ton compte. Stripe te verse l'argent sur ton compte bancaire."
+                    ? test ? "Le compte est relié pour les essais. Aucun argent réel ne bouge." : "Les visiteurs paient en ligne sur ton compte. Stripe te verse l'argent sur ton compte bancaire."
                     : relie
                       ? "Ton inscription chez Stripe n'est pas terminée : il manque encore des informations sur la cave ou ton compte bancaire."
                       : "Relie ton compte pour encaisser à la réservation. L'inscription se fait chez Stripe, en quelques minutes : la cave, ton identité et ton compte bancaire (IBAN)."}
@@ -125,14 +129,25 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
                 <b>Cartes</b>
                 <span>Visa, Mastercard, cartes de débit.</span>
               </span>
-              <span className={`ec-pill ${etat.pret ? "ec-pill--ok" : "ec-pill--neutral"}`}>{etat.pret ? "Actif" : "Après l'inscription"}</span>
+              <span className={`ec-pill ${test ? "ec-pill--info" : etat.pret ? "ec-pill--ok" : "ec-pill--neutral"}`}>{test ? "Actif en test" : etat.pret ? "Actif" : "Après l'inscription"}</span>
             </div>
-            <div className="line">
+            <div className="line etat-twint">
               <span className="t">
                 <b>TWINT</b>
-                <span>Stripe valide TWINT cave par cave, d&apos;après ta page de réservation : mentions légales et conditions (juste en dessous), prix en CHF.</span>
+                <span>Stripe vérifie ta page de réservation avant d’autoriser les paiements réels.</span>
               </span>
-              <span className={`ec-pill ${etat.twint ? "ec-pill--ok" : "ec-pill--attention"}`}>{etat.twint ? "Actif" : manques.length ? "Mentions à compléter" : "En attente de Stripe"}</span>
+              {essaiTwint && <span className="ec-pill ec-pill--info">Actif en test</span>}
+              {manques.length > 0 ? (
+                <div className="stack-sm">
+                  <span className="ec-pill ec-pill--attention">Informations à compléter</span>
+                  {manques.some(m => m !== "contact") && <a className="ec-btn" href="#mentions">Compléter les mentions</a>}
+                  {manques.includes("contact") && <Lien className="ec-btn" href={`/cave/${slug}/reglages/messages`}>Ajouter un contact</Lien>}
+                </div>
+              ) : !test && pret ? (
+                <span className="ec-pill ec-pill--ok">Prêt pour les paiements réels</span>
+              ) : !pret && !essaiTwint && (
+                <span className="ec-pill ec-pill--neutral">{relie ? "En attente de Stripe" : "Après l’inscription"}</span>
+              )}
             </div>
           </section>
           {/* TWINT (Stripe) : nom légal, forme, adresse complète, contact et conditions, publiés sur la page de réservation. */}
@@ -157,7 +172,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
               </div>
             ) : (
               <p className="quiet" style={{ marginTop: "var(--space-3)" }}>
-                Tout ce que TWINT demande est sur ta page. Stripe valide ensuite, en quelques jours.
+                Toutes les mentions demandées sont sur ta page.
               </p>
             )}
             {erreurMentions && (

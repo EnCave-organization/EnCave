@@ -10,7 +10,7 @@ import { lireOuverture } from "@/db/premiers-pas";
 import { adresseApp } from "@/db/notifications";
 import { contexteDe } from "@/db/calendrier";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
-import { dateLocale } from "@/domaine/calendrier/heure";
+import { dateLocale, heureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { creneauxSurPlage, fermetureDu, resumerCalendrier, type Creneau } from "@/domaine/calendrier/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { messageRefusJour, REGLES_SUIVI } from "@/domaine/jour/regles";
@@ -42,7 +42,7 @@ type Groupe = { cle: string; offreId: string; heure: string; creneau: Creneau | 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 const personnes = (i: Pick<InviteDuJour, "adultes" | "enfants">) => i.adultes + i.enfants;
 
-/** E7.1 à E7.3, E7.6 — La page du jour : ce qui attend la cave, puis qui vient, créneau par créneau. */
+/** E7.1 à E7.3, E7.6 — La page du jour : qui vient d’abord, puis ce qui attend la cave. */
 export default async function PageAujourdhui({ params, searchParams }: PageProps<"/cave/[slug]/aujourdhui">) {
   const { slug } = await params;
   const q = await searchParams;
@@ -98,12 +98,77 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
   const attendues = j.invites.reduce((n, i) => n + personnes(i), 0);
   const la = j.invites.filter((i) => i.statut === "venue").reduce((n, i) => n + personnes(i), 0);
   const fermeture = fermetureDu(jour, j.dispo.fermetures);
-  const heure = maintenant.toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich" });
+  const heure = heureLocale(maintenant);
+  const accueils = groupes.flatMap((g) => g.invites).filter((i) => {
+    if (i.statut !== "confirmee") return false;
+    if (i.heure >= heure) return true;
+    const debut = instantDepuis(jour, i.heure);
+    const duree = offreDe(i.offreId)?.dureeMinutes ?? 0;
+    return debut !== null && debut.getTime() + duree * 60_000 > maintenant.getTime();
+  });
+  // Afficher toutes les visites en cours et la première heure d’arrivée à venir.
+  const suivante = accueils.find((i) => i.heure >= heure)?.heure;
+  const heuresAccueil = [...new Set(accueils.map((i) => i.heure))].filter((h) => h < heure || h === suivante);
+
+  function resumeAccueil(h: string) {
+    const ensemble = accueils.filter((i) => i.heure === h);
+    const noms = ensemble.map((i) => {
+      const offre = offreDe(i.offreId);
+      return `${i.nom} · ${personnes(i)} pers. · ${offre ? titreOffre(offre) : "Offre retirée"}`;
+    });
+    return (
+      <span key={h} className="block">
+        <b>
+          {h < heure ? "Visite en cours" : "Prochain accueil"} · {h}
+          {ensemble.length > 1 && ` · ${ensemble.length} groupes · ${ensemble.reduce((n, i) => n + personnes(i), 0)} personnes`}
+        </b>
+        {" · "}{noms.join(" / ")}
+      </span>
+    );
+  }
+
+  const fermeSansVisite = fermeture && !groupes.length;
   const voitDemandes = peutAcceder(role, "demandes");
   const aFaire = gere ? j.aTraiter : [];
-  const nAFaire = aFaire.length + (voitDemandes && j.demandes ? 1 : 0);
+
   const erreur = messageRefusJour(typeof q.erreur === "string" ? q.erreur : undefined);
   const message = q.refus === "role" ? MESSAGE_REFUS_ROLE : messageDe(MESSAGES, q.fait);
+
+  const taches = [
+    voitDemandes && j.demandes > 0 && (
+      <li key="demandes" className="ec-row todo-row">
+        <Icone icone={Inbox} />
+        <span className="t">
+          <b>{pluriel(j.demandes, "demande reçue", "demandes reçues")}</b>
+          <span>L&apos;assistant a lu les messages. À relire avant envoi.</span>
+        </span>
+        <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/demandes`}>
+          Ouvrir
+        </Lien>
+      </li>
+    ),
+    ...aFaire.map((r) => (
+      <li key={r.id} className="ec-row todo-row">
+        <Icone icone={r.devis ? Coins : Hourglass} />
+        <span className="t">
+          <b>
+            <Lien href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>{r.nom}</Lien> · {r.personnes} pers.
+          </b>
+          <span>
+            {r.devis === "a_chiffrer" ? "Groupe à chiffrer" : r.devis === "envoye" ? "Prix envoyé, en attente du visiteur" : "À valider"} pour {libelleJourRelatif(r.date, jour).toLowerCase()}, {r.heure}.
+          </span>
+        </span>
+        {r.devis ? (
+          <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>
+            {r.devis === "a_chiffrer" ? "Chiffrer" : "Voir"}
+          </Lien>
+        ) : (
+          // Retour des testeurs (D-091) : une demande simple se confirme ou se refuse d'ici.
+          <ActionsDemande slug={slug} id={r.id} de={`/cave/${slug}/aujourdhui`} />
+        )}
+      </li>
+    )),
+  ].filter(Boolean);
 
   function Invite({ i }: { i: InviteDuJour }) {
     const o = offreDe(i.offreId);
@@ -256,10 +321,12 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
       <div className="head">
         <div>
           <h1 className="title-page">{libelleJour(jour)}</h1>
-          <p className="sum">
-            <b>{attendues ? pluriel(attendues, "personne attendue", "personnes attendues") : "Personne d'attendu pour l'instant"}</b>
-            {groupes.length > 0 && ` sur ${pluriel(groupes.length, "créneau", "créneaux")}`}
-            {la > 0 && ` · ${la} déjà là`} · il est {heure}
+          <p className="sum jour-resume">
+            {heuresAccueil.length ? heuresAccueil.map(resumeAccueil) : fermeSansVisite ? (
+              <>Cave fermée jusqu’au {libelleJour(fermeture.au, { debutDePhrase: false })} inclus.</>
+            ) : (
+              <>{attendues ? pluriel(attendues, "personne attendue", "personnes attendues") : "Personne d'attendu pour l'instant"} · il est {heure}</>
+            )}
           </p>
         </div>
         {gere && (
@@ -279,71 +346,48 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
 
       <div className="stack">
         {carte !== "masquee" && <CarteOuverture publiee={cave.validation === "validee"} slug={slug} etat={carte} url={`${adresseApp()}/r/${slug}`} />}
-        {nAFaire > 0 && (
-          <section aria-labelledby="a-faire">
-            <h2 className="ec-group-title" id="a-faire">
-              À faire <span>{nAFaire}</span>
-            </h2>
-            <ul className="ec-list ec-list--attention">
-              {voitDemandes && j.demandes > 0 && (
-                <li className="ec-row todo-row">
-                  <Icone icone={Inbox} />
-                  <span className="t">
-                    <b>{pluriel(j.demandes, "demande reçue", "demandes reçues")}</b>
-                    <span>L&apos;assistant a lu les messages. À relire avant envoi.</span>
-                  </span>
-                  <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/demandes`}>
-                    Ouvrir
+        <div className="journee">
+          {!fermeSansVisite && (
+            <section aria-labelledby="liste-du-jour">
+              <h2 className="ec-group-title" id="liste-du-jour">
+                Liste du jour <span>{attendues} pers.{la > 0 && ` · ${la} déjà là`}</span>
+              </h2>
+              {fermeture && <p className="quiet">Fermé : {fermeture.motif}.</p>}
+              {groupes.length ? (
+                <div className="slots">
+                  {groupes.map((g) => (
+                    <Bloc key={g.cle} g={g} />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty">
+                  <b>Rien de prévu aujourd&apos;hui</b>
+                  <p>Les réservations du jour apparaîtront ici, créneau par créneau.</p>
+                  <Lien className="lnk" href={`/cave/${slug}/agenda`}>
+                    Voir l&apos;agenda
+                    <Icone icone={ChevronRight} />
                   </Lien>
-                </li>
+                </div>
               )}
-              {aFaire.map((r) => (
-                <li key={r.id} className="ec-row todo-row">
-                  <Icone icone={r.devis ? Coins : Hourglass} />
-                  <span className="t">
-                    <b>
-                      <Lien href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>{r.nom}</Lien> · {r.personnes} pers.
-                    </b>
-                    <span>
-                      {r.devis === "a_chiffrer" ? "Groupe à chiffrer" : r.devis === "envoye" ? "Prix envoyé, en attente du visiteur" : "À valider"} pour {libelleJourRelatif(r.date, jour).toLowerCase()}, {r.heure}.
-                    </span>
-                  </span>
-                  {r.devis ? (
-                    <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>
-                      {r.devis === "a_chiffrer" ? "Chiffrer" : "Voir"}
-                    </Lien>
-                  ) : (
-                    // Retour des testeurs (D-091) : une demande simple se confirme ou se refuse d'ici.
-                    <ActionsDemande slug={slug} id={r.id} de={`/cave/${slug}/aujourdhui`} />
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <section aria-labelledby="liste-du-jour">
-          <h2 className="ec-group-title" id="liste-du-jour">
-            Liste du jour <span>{attendues} pers.</span>
-          </h2>
-          {fermeture && <p className="quiet">Fermé : {fermeture.motif}.</p>}
-          {groupes.length ? (
-            <div className="slots">
-              {groupes.map((g) => (
-                <Bloc key={g.cle} g={g} />
-              ))}
-            </div>
-          ) : (
-            <div className="empty">
-              <b>Rien de prévu aujourd&apos;hui</b>
-              <p>Les réservations du jour apparaîtront ici, créneau par créneau.</p>
-              <Lien className="lnk" href={`/cave/${slug}/agenda`}>
-                Voir l&apos;agenda
-                <Icone icone={ChevronRight} />
-              </Lien>
-            </div>
+            </section>
           )}
-        </section>
+          {taches.length > 0 && (
+            <section aria-labelledby="a-faire">
+              <h2 className="ec-group-title" id="a-faire">
+                À faire <span>{taches.length}</span>
+              </h2>
+              <ul className="ec-list ec-list--attention">
+                {taches.slice(0, 3)}
+              </ul>
+              {taches.length > 3 && (
+                <details>
+                  <summary className="lnk">Voir les autres tâches ({taches.length - 3})</summary>
+                  <ul className="ec-list ec-list--attention">{taches.slice(3)}</ul>
+                </details>
+              )}
+            </section>
+          )}
+        </div>
         {ouverture && listeVisible(liste, cave.listeMasqueeLe) && <ListePlusLoin slug={slug} liste={liste} />}
       </div>
       {message && <Toast texte={message} />}

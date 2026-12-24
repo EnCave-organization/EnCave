@@ -497,3 +497,31 @@ a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:8px;b
   .hp-photos{margin:0 calc(var(--space-4) * -1);padding:0 var(--space-4)}
   .hp-photos img{width:220px;height:165px}
 }
+
+/* Visite choisie : laisser la place au calendrier et garder les étapes accessibles. */
+.mod-detail{overflow-wrap:anywhere}
+.mod-detail summary{cursor:pointer;min-height:var(--touch-min);line-height:var(--touch-min);color:var(--brand-text);font-weight:600}
+.mod-detail p{white-space:pre-line;margin-bottom:var(--space-3)}
+.mod-reservation,.mod-saisie,.mod-bilan{display:grid;gap:var(--space-6);align-content:start;overflow-wrap:anywhere}
+.mod-bilan{gap:var(--space-2)}
+.mod-bilan .mod-recap,.mod-recap:has(+.mod-detail){border:0;padding-bottom:0}
+.mod-bilan .mod-total{padding-top:var(--space-2);flex-wrap:wrap;gap:var(--space-2)}
+.mod-bilan .mod-hint{margin-top:var(--space-1)}
+.mod-recap:has(+.mod-detail){margin-bottom:calc(-1 * var(--space-6))}
+@media (max-width:599px){
+  .hpage--compact{margin-top:var(--space-2);gap:var(--space-2)}
+  .hpage--compact .hp-top{flex-wrap:nowrap;gap:var(--space-2)}
+  .hpage--compact .hp-top b{font-size:var(--fs-lg);line-height:20px;overflow-wrap:anywhere}
+  .hpage--compact:has(.mod-detail) .hp-adresse{display:none}
+  .hpage--compact .mod--in .mod-noyau{padding-top:var(--space-3)}
+  .hpage--compact .mod-progres{gap:var(--space-1)}
+  .hpage--compact .mod-recap b{font:600 var(--fs-lg)/20px var(--font-ui)}
+  .mod-detail{margin-bottom:calc(-1 * var(--space-4))}
+}
+@media (min-width:1024px){
+  .hpage:has(.mod-reservation){max-width:var(--content-max)}
+  .mod--in:has(.mod-reservation){max-width:none}
+  .mod-reservation{grid-template-columns:minmax(0,1fr) 340px;gap:var(--space-8)}
+  .mod-bilan{grid-area:1/2;align-self:start;padding:var(--space-4);border:var(--hair) solid var(--line);border-radius:var(--radius-lg)}
+  .mod-saisie{grid-area:1/1}
+}
