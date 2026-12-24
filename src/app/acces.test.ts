@@ -7,7 +7,7 @@ let session: Session | null = null;
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (session ? { value: "jeton" } : undefined) }) }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/db/client", () => ({ definirAuteur: () => {} }));
-vi.mock("@/db/connexion", () => ({ sessionDuJeton: async () => session, emailDeSession: async () => session?.email ?? null }));
+vi.mock("@/db/connexion", () => ({ sessionDuJeton: async () => session, identiteDeSession: async () => session && { email: session.email, codeParEmail: false } }));
 
 const { exigerAccesAction } = await import("./acces");
 

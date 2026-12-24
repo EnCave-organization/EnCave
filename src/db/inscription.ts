@@ -21,11 +21,13 @@ import {
   type OuvertureValide,
   type RefusOuverture,
 } from "@/domaine/inscription/regles";
+import { publicationAutomatique } from "@/domaine/inscription/validation";
 import { CONDITIONS_VERSION } from "@/lib/conditions";
 
 export type EntreeOuverture = {
   /** L'adresse confirmée par le code : celle du propriétaire. */
   email: string;
+  codeParEmail?: boolean;
   saisie: OuvertureValide;
   /** La fiche du registre choisie, ou rien pour une saisie à la main. */
   registreSlug: string | null;
@@ -40,7 +42,7 @@ export type EntreeOuverture = {
 };
 
 export type ResultatOuverture =
-  | { etat: "ouverte"; caveId: string; slug: string; demonstration: boolean; siteRegistre: string | null }
+  | { etat: "ouverte"; caveId: string; slug: string; demonstration: boolean; automatique: boolean; siteRegistre: string | null }
   | { etat: "refusee"; raison: Exclude<RefusOuverture, "deja_ouverte"> }
   /** La personne a déjà ouvert cette cave (double envoi) : on la renvoie vers elle. */
   | { etat: "refusee"; raison: "deja_ouverte"; slug: string };
@@ -91,6 +93,9 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
       }
     }
 
+    const automatique = !!fiche && !demonstration && !!e.codeParEmail && domaineCorrespond(email, fiche.site)
+      && publicationAutomatique(email, e.codeParEmail, fiche, await tx.select({ slug: registreCaves.slug, site: registreCaves.site }).from(registreCaves));
+
     const candidats = candidatsDeSlug(saisie.nom, saisie.commune);
     const pris = new Set((await tx.select({ slug: caves.slug }).from(caves).where(inArray(caves.slug, candidats))).map((c) => c.slug));
     const slug = candidats.find((c) => !pris.has(c));
@@ -111,7 +116,7 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
       origine: "inscription",
       registreSlug: demonstration ? null : fiche?.slug ?? null,
       demonstration,
-      validation: demonstration || domaineCorrespond(email, fiche?.site ?? null) ? "validee" : "en_attente",
+      validation: demonstration || automatique ? "validee" : "en_attente",
       creeeLe: maintenant,
     });
     await e.apresCave?.(tx);
@@ -129,11 +134,11 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
       objet: "cave",
       objetId: caveId,
       action: "ouverte",
-      details: { origine: "inscription", registre: fiche?.slug ?? null, domaineEmail: domaineCorrespond(email, fiche ? fiche.site : site) },
+      details: { origine: "inscription", automatique, registre: fiche?.slug ?? null, domaineEmail: domaineCorrespond(email, fiche ? fiche.site : site) },
       le: maintenant,
     });
     await noterIp("cave", e.ip, maintenant, tx);
-    return { etat: "ouverte" as const, caveId, slug, demonstration, siteRegistre: fiche?.site ?? null };
+    return { etat: "ouverte" as const, caveId, slug, demonstration, automatique, siteRegistre: fiche?.site ?? null };
   });
 }
 

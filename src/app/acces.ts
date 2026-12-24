@@ -8,7 +8,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { definirAuteur } from "@/db/client";
 import type { Cave } from "@/db/offres";
-import { emailDeSession, sessionDuJeton, type Acces, type Session } from "@/db/connexion";
+import { identiteDeSession, sessionDuJeton, type Acces, type Session } from "@/db/connexion";
 import { COOKIE_SESSION, pageDeDepart, peutAcceder, type Partie } from "@/domaine/connexion/regles";
 
 /** La session de cette requête : lue une fois par affichage (`cache`), et une fois par action (mémoire par requête). */
@@ -33,11 +33,13 @@ export const sessionCourante = cache(lireSession);
  * D-099 — L'adresse e-mail confirmée par un code, avec ou sans cave : pour « Ouvrir ma cave ».
  * Ne donne accès à aucune cave (`sessionCourante` reste la seule porte du back-office).
  */
-export const emailConnecte = cache(async (): Promise<string | null> => {
+export const identiteConnectee = cache(async () => {
   await connection();
   const jeton = (await cookies()).get(COOKIE_SESSION)?.value;
-  return jeton ? emailDeSession(jeton) : null;
+  return jeton ? identiteDeSession(jeton) : null;
 });
+
+export const emailConnecte = async () => (await identiteConnectee())?.email ?? null;
 
 // Le journal note la personne connectée (traçabilité, section 9).
 definirAuteur(async (caveId) => {

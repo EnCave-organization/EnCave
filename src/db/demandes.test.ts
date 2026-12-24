@@ -360,7 +360,9 @@ it("les réponses e-mail et WhatsApp attendent la validation", async () => {
   }
   for (const validation of ["en_attente", "refusee", "validee"] as const) {
     await avecCave(c.id, tx => tx.update(caves).set({ validation }).where(eq(caves.id, c.id)), b);
-    await expedierReponses(c.id, { b, config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] } });
+    const bilan = { fait: 0, echec: 0, alertes: [] };
+    await expedierReponses(c.id, { b, bilan, config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] } });
+    if (validation !== "validee") expect(bilan).toEqual({ fait: 0, echec: 0, alertes: [] });
     for (const id of ids) expect((await lireDemande(c.id, id, b))?.envoi === "a_envoyer").toBe(validation !== "validee");
   }
 });

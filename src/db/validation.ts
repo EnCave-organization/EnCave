@@ -1,10 +1,10 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { trouverCave } from "./offres";
-import { caves, journal } from "./schema";
+import { caves, journal, messagesVisiteur, reservations } from "./schema";
 
 /** La première décision est définitive. Un refus rend la fiche dans la même transaction. */
-export async function deciderInscription(slug: string, validation: "validee" | "refusee", b: Base) {
+export async function deciderInscription(slug: string, validation: "validee" | "refusee", b: Base, maintenant = new Date()) {
   const cave = await trouverCave(slug, b);
   if (!cave) return false;
   return avecCave(cave.id, async (tx) => {
@@ -13,6 +13,18 @@ export async function deciderInscription(slug: string, validation: "validee" | "
       .where(and(eq(caves.id, cave.id), eq(caves.validation, "en_attente"), eq(caves.origine, "inscription"), eq(caves.demonstration, false)))
       .returning({ id: caves.id });
     if (!modifiee) return false;
+    if (validation === "validee") {
+      const passees = tx.select({ id: reservations.id }).from(reservations)
+        .where(sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' <= ${maintenant.toISOString()}::timestamptz`);
+      const clos = await tx.update(messagesVisiteur)
+        .set({ etat: "bloque", erreur: "Non envoyé : visite passée avant la validation de ta cave." })
+        .where(and(eq(messagesVisiteur.etat, "a_envoyer"), inArray(messagesVisiteur.type, ["rappel", "confirmation", "remerciement"]),
+          inArray(messagesVisiteur.reservationId, passees)))
+        .returning({ id: messagesVisiteur.id, reservationId: messagesVisiteur.reservationId });
+      if (clos.length) await tx.insert(journal).values(clos.map(m => ({
+        caveId: cave.id, objet: "reservation", objetId: m.reservationId, action: "message_perime", details: { messageId: m.id },
+      })));
+    }
     await tx.insert(journal).values({ caveId: cave.id, objet: "cave", objetId: cave.id, action: validation, details: { registre: cave.registreSlug } });
     return true;
   }, b);

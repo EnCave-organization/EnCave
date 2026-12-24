@@ -1,10 +1,11 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
+import { deciderInscription } from "./validation";
 import { avecCave, type Base } from "./client";
 import { expedierReponses } from "./demandes";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, membres, messagesCave, messagesVisiteur, offreTextes, reservations } from "./schema";
+import { caves, journal, membres, messagesCave, messagesVisiteur, offreTextes, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, chiffrerDemande, creerReservation, lireReservation, marquerPresence, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
@@ -437,4 +438,18 @@ it("avant validation les alertes restent à l'adresse confirmée, même si le co
   const { envoyer, envoyes } = boite();
   await envoyerPourCave(cave, { maintenant: MAINTENANT, config: { ...TEST, mode: "reel" }, adresse: ADRESSE, envoyer }, b);
   expect(envoyes.map(m => m.a.email)).toEqual(["claire@example.org"]);
+});
+
+it("la validation clôt les confirmations, rappels et mercis dépassés sans envoi", async () => {
+  const cave = await nouvelleCave("perimee", { validation: "en_attente", origine: "inscription" });
+  const { id } = await creerReservation(cave, saisie(await degustation(cave)), MAINTENANT, b);
+  await avecCave(cave.id, tx => tx.insert(messagesVisiteur).values((["rappel", "remerciement"] as const).map(type => ({
+    caveId: cave.id, reservationId: id, type, langue: "fr" as const, details: {},
+  }))), b);
+  expect(await deciderInscription(cave.slug, "validee", b, new Date("2026-12-08T09:01:00Z"))).toBe(true);
+  const lignes = await messagesDe(cave, id);
+  expect(lignes).toHaveLength(3);
+  const traces = await avecCave(cave.id, tx => tx.select().from(journal).where(eq(journal.action, "message_perime")), b);
+  expect(traces.map(t => t.objetId)).toEqual([id, id, id]);
+  for (const m of lignes) expect(m).toMatchObject({ etat: "bloque", erreur: expect.stringContaining("visite passée") });
 });

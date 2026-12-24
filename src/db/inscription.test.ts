@@ -5,6 +5,8 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, limitesAcces, membres } from "./schema";
 import { ouvrirCave, type EntreeOuverture } from "./inscription";
+import { ajouterMembre, demanderCode, verifierCode, identiteDeSession, confirmerEnvoiCode } from "./connexion";
+import { codeAffiche } from "@/domaine/connexion/regles";
 import { deciderInscription, inscriptionsEnAttente } from "./validation";
 import { trouverCavePublique } from "./offres";
 import { importerRegistre } from "./registre";
@@ -207,9 +209,42 @@ it("la validation publie la cave une seule fois et le refus libère sa fiche", a
 
 it("seul le site du registre peut déclencher la publication immédiate", async () => {
   await importerRegistre("slug,nom,commune,site,langues\nprive,Cave Privée,Sion,https://www.prive.ch,FR\n", b);
-  const r = await ouvrirCave(entree({ email: "a@prive.ch", registreSlug: "prive", saisie: saisie({ nom: "Cave Privée", site: "" }) }));
+  const r = await ouvrirCave(entree({ email: "a@prive.ch", codeParEmail: true, registreSlug: "prive", saisie: saisie({ nom: "Cave Privée", site: "" }) }));
   if (r.etat !== "ouverte") throw new Error();
   expect(await trouverCavePublique(r.slug, b)).toMatchObject({ validation: "validee" });
   expect(await trouverCavePublique("trois-murets", b)).toBeNull();
   expect(await inscriptionsEnAttente(b)).not.toContainEqual(expect.objectContaining({ slug: r.slug }));
+});
+
+it("une démo ne permet pas de publier Provins sans avoir reçu le code", async () => {
+  const env = { ENCAVE_DEMO: "oui" };
+  const demo = await ouvrirCave(entree({ email: "claire@demo.example", env, saisie: saisie({ nom: "Cave Démo" }) }));
+  if (demo.etat !== "ouverte") throw new Error();
+  const email = "contact@provins.ch";
+  const m = { email, nom: "Contact", role: "bureau" as const };
+  await expect(ajouterMembre(demo.caveId, m, b)).rejects.toThrow(/example/);
+  // Ancien membre, créé avant le correctif.
+  await avecCave(demo.caveId, tx => tx.insert(membres).values({ ...m, caveId: demo.caveId }), b);
+  const d = await demanderCode(email, { maintenant: T0, b, env });
+  if (d.etat !== "envoye") throw new Error();
+  expect(codeAffiche(d.acces, email, env)).toBe(false);
+  const v = await verifierCode(email, d.code, { maintenant: T0, b });
+  if (v.etat !== "ok") throw new Error();
+  const session = await identiteDeSession(v.jeton, { maintenant: T0, b });
+  expect(session?.codeParEmail).toBe(false);
+  expect(await identiteDeSession("mail." + v.jeton, { maintenant: T0, b })).toBeNull();
+  await importerRegistre("slug,nom,commune,site,langues\nprovins,Provins,Sion,https://provins.ch,FR\n", b);
+  const r = await ouvrirCave(entree({ email, codeParEmail: session?.codeParEmail, registreSlug: "provins", saisie: saisie({ nom: "Provins" }) }));
+  if (r.etat !== "ouverte") throw new Error();
+  expect(await trouverCavePublique(r.slug, b)).toBeNull();
+});
+
+it("seul le code marqué après un envoi réel produit une session prouvée", async () => {
+  const email = "a@domaine.ch";
+  const d = await demanderCode(email, { maintenant: T0, b });
+  if (d.etat !== "envoye") throw new Error();
+  await confirmerEnvoiCode(d.id, b);
+  const v = await verifierCode(email, d.code, { maintenant: T0, b });
+  if (v.etat !== "ok") throw new Error();
+  expect(await identiteDeSession(v.jeton, { maintenant: T0, b })).toEqual({ email, codeParEmail: true });
 });

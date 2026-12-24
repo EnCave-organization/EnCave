@@ -71,3 +71,8 @@ describe("adresse de test et code à l'écran (D-099)", () => {
     expect(codeAffiche([], "x@exemple.example", { ENCAVE_DEMO: "oui" })).toBe(true);
   });
 });
+
+it("même membre de la démo, une vraie adresse ne voit jamais son code", () => {
+  expect(codeAffiche([{ demonstration: true }], "contact@provins.ch", { ENCAVE_DEMO: "oui" })).toBe(false);
+  expect(codeAffiche([{ demonstration: false }], "a@cave.example", { ENCAVE_DEMO: "oui" })).toBe(false);
+});

@@ -6,7 +6,7 @@ import { envoyerEmail } from "@/connecteurs/brevo/client";
 import { configEnvoi, decisionEnvoi, redirigerEnTest } from "@/domaine/notifications/regles";
 import { CODE_VALIDITE_MINUTES } from "@/domaine/connexion/regles";
 
-export type EnvoiCode = "envoye" | "retenu" | "echec";
+export type EnvoiCode = "envoye" | "test" | "retenu" | "echec";
 
 export async function envoyerCode(email: string, code: string): Promise<EnvoiCode> {
   const config = configEnvoi(process.env);
@@ -23,7 +23,7 @@ export async function envoyerCode(email: string, code: string): Promise<EnvoiCod
       }),
       { cle: config.cle! },
     );
-    return "envoye";
+    return config.mode === "reel" ? "envoye" : "test";
   } catch (e) {
     console.error("Code de connexion : envoi impossible.", e);
     return "echec";

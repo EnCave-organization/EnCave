@@ -152,3 +152,7 @@ it.each([
 ] as const)("D-125 : %s et %s", (email, site, attendu) => {
   expect(domaineCorrespond(email, "https://" + site)).toBe(attendu);
 });
+
+it.each(["freesurf.ch", "netplus.ch", "edu.vs.ch", "vs.ch", "admin.ch", "valdanniviers.ch", "facebook.com", "instagram.com", "cave.jimdofree.com", "cave.business.site", "gmx.net", "proton.me"])("aucune preuve via %s", domaine => {
+  expect(domaineCorrespond("contact@" + domaine, "https://" + domaine)).toBe(false);
+});

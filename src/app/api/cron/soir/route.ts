@@ -1,3 +1,4 @@
+import { adresseAlertes } from "@/lib/alertes";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
 import { configEnvoi, decisionEnvoi, redirigerEnTest } from "@/domaine/notifications/regles";
 import type { Bilan } from "@/db/soir";
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
 }
 
 async function alerter(lignes: string[]) {
-  const email = process.env.ENCAVE_EMAIL_ALERTES?.trim();
+  const email = adresseAlertes();
   const config = configEnvoi(process.env);
   if (!email || decisionEnvoi(config, email) !== "envoyer") return;
   await envoyerEmail(redirigerEnTest(config, {

@@ -116,15 +116,22 @@ export function validerOuverture(s: SaisieOuverture): { ok: true; saisie: Ouvert
 /** D-125 : une boîte partagée par le public ne prouve pas le rattachement à une cave. */
 const MESSAGERIES = new Set([
   "gmail.com", "googlemail.com", "bluewin.ch", "bluemail.ch", "sunrise.ch", "hispeed.ch", "upcmail.ch",
+  "freesurf.ch", "sunrise.net", "green.ch", "tele2.ch", "econophone.ch", "dplanet.ch", "solnet.ch",
   "netplus.ch", "net2000.ch", "vtx.ch", "swissonline.ch", "quickline.ch", "romandie.com", "laposte.net",
   "icloud.com", "me.com", "mac.com", "proton.me", "protonmail.com", "protonmail.ch", "pm.me",
   "ik.me", "etik.com", "ikmail.com", "mail.com", "aol.com", "web.de", "yandex.com", "orange.fr", "free.fr",
   "tuta.com", "tuta.io", "tutanota.com", "msn.com", "ymail.com", "hey.com", "fastmail.com",
 ]);
 
+const DOMAINES_TIERS = new Set([
+  "vs.ch", "admin.ch", "valdanniviers.ch", "valais.ch", "myswitzerland.com",
+  "business.site", "jimdofree.com", "jimdo.com", "wixsite.com", "wordpress.com", "webnode.ch",
+  "facebook.com", "instagram.com", "linkedin.com", "youtube.com", "linktr.ee", "google.com", "sites.google.com",
+]);
+
 function enregistrable(hote: string) {
   const { domain, domainWithoutSuffix, isIcann, isPrivate } = parse(hote, { allowPrivateDomains: true, extractHostname: false });
-  if (!domain || (!isIcann && !isPrivate) || MESSAGERIES.has(domain)) return null;
+  if (!domain || !isIcann || isPrivate || MESSAGERIES.has(domain) || DOMAINES_TIERS.has(domain)) return null;
   if (/^(hotmail|outlook|live|yahoo|gmx)$/.test(domainWithoutSuffix ?? "")) return null;
   return domain;
 }

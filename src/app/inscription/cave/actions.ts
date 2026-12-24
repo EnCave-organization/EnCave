@@ -7,7 +7,7 @@ import { after } from "next/server";
 import { alerterInscription } from "./alerte";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { emailConnecte } from "@/app/acces";
+import { emailConnecte, identiteConnectee } from "@/app/acces";
 import { chercherDansRegistre, RechercheRefusee } from "@/db/registre";
 import { ouvrirCave } from "@/db/inscription";
 import { adresseIp } from "@/domaine/module/regles";
@@ -36,8 +36,9 @@ export type EtatOuverture = {
 };
 
 export async function ouvrirCaveAction(_avant: EtatOuverture, fd: FormData): Promise<EtatOuverture> {
-  const email = await emailConnecte();
-  if (!email) redirect("/inscription");
+  const identite = await identiteConnectee();
+  if (!identite) redirect("/inscription");
+  const { email, codeParEmail } = identite;
   const texte = (k: string) => String(fd.get(k) ?? "");
   const valeurs = {
     nom: texte("nom"),
@@ -50,9 +51,9 @@ export async function ouvrirCaveAction(_avant: EtatOuverture, fd: FormData): Pro
   };
   const v = validerOuverture(valeurs);
   if (!v.ok) return { valeurs, erreurs: v.erreurs };
-  const r = await ouvrirCave({ email, saisie: v.saisie, registreSlug: valeurs.registreSlug || null, ip: adresseIp(await headers()) });
+  const r = await ouvrirCave({ email, codeParEmail, saisie: v.saisie, registreSlug: valeurs.registreSlug || null, ip: adresseIp(await headers()) });
   if (r.etat === "ouverte") {
-    if (!r.demonstration) after(() => alerterInscription(v.saisie.nom, r.slug, email, r.siteRegistre));
+    if (!r.demonstration) after(() => alerterInscription(v.saisie.nom, r.slug, email, r.siteRegistre, r.automatique));
     redirect(pageApresOuverture(r.slug));
   }
   if (r.raison === "deja_ouverte") redirect(pageApresOuverture(r.slug));

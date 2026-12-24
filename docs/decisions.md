@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-23
+maj: 2026-12-24
 ---
 
 # Registre des décisions
@@ -793,6 +793,9 @@ maj: 2026-12-23
 
 ## D-125 · 24.12.2026 · Une cave inscrite seule est publiée tout de suite si son e-mail est au domaine de son site, sinon après validation ; pas de faux paiement pour une vraie cave
 **Décision :** une cave inscrite seule est publiée dès l’ouverture si l’adresse confirmée par code appartient au domaine enregistrable du site inscrit au registre, hors messageries grand public. Le site saisi par la personne ne fait jamais foi. Dans tous les autres cas, elle peut préparer sa cave en privé et EnCave vérifie son identité sous 24 h. EnCave reçoit une alerte dans les deux cas. Avant validation, les demandes externes sont refusées et les e-mails et réponses WhatsApp aux visiteurs attendent dans la file. Les codes de connexion et alertes internes continuent. La validation publie la cave et permet la reprise des envois. Le refus libère la fiche et laisse les messages retenus. Seules les démos peuvent simuler un encaissement ou utiliser Stripe en test. Une vraie cave encaisse sur place tant que Stripe réel n’est pas prêt.
+**Preuve de l’adresse.** Une démo accepte uniquement les nouveaux membres en `.example`. Le code ne s’affiche que pour une adresse en `.example` dont toutes les caves sont des démos. Seule une session ouverte avec un code dont Brevo a confirmé l’envoi en mode réel permet de publier automatiquement. Les anciens jetons, les codes affichés, les essais et les envois de test, même redirigés, conduisent à une vérification manuelle.
+**Domaine du registre.** La vérification reste manuelle si plusieurs fiches partagent le domaine, pour les administrations, offices du tourisme, hébergeurs partagés, réseaux sociaux, messageries et fournisseurs d’accès, ainsi que pour les cinq fiches documentées dans le code dont le site appartient à un tiers. Côté serveur, `tldts` utilise la liste des suffixes publics pour distinguer les domaines enregistrables et écarter les suffixes privés. Une découpe en deux parties confondrait des sites distincts sous `co.uk`. Le registre accepte des sites étrangers et de nouvelles extensions.
+**Messages retenus.** La tâche du soir laisse les messages en attente sans les compter comme des échecs. À la validation, les confirmations, rappels et remerciements pour les visites déjà commencées à l’heure suisse sont clos sans envoi et inscrits au journal.
 **Pourquoi :** audit à trois modèles du 24.12.2026 (exécution T3 `b7d8a4f3c207a6db953b402d1ec0c18d`). N’importe qui pouvait ouvrir la fiche d’une vraie cave avec une adresse quelconque, publier sa page et écrire en son nom. Une vraie cave pouvait afficher « Payé en ligne » sans argent.
 **Précise :** D-099 (le libre-service reste, la publication immédiate est réservée aux adresses au domaine de la cave) et D-083 (plus de simulation pour une cave non reliée qui n’est pas de démonstration).
 **Alternatives écartées :** valider toutes les caves à la main empêcherait toute publication sans Sam, contrairement à D-099. Ne rien vérifier laisserait la faille ouverte. Fermer l’inscription supprimerait le libre-service.

@@ -10,7 +10,7 @@ it("l'alerte part chez EnCave avec l'adresse confirmée et le résultat du contr
   vi.stubEnv("EMAILS_MODE", "reel");
   vi.stubEnv("EMAILS_EXPEDITEUR", "bureau@encave.example");
   vi.stubEnv("BREVO_API_KEY", "factice");
-  await alerterInscription("Cave <A>", "a", "a@autre.ch", "https://cave.ch");
+  await alerterInscription("Cave <A>", "a", "a@autre.ch", "https://cave.ch", false);
   const [message] = vi.mocked(envoyerEmail).mock.calls[0];
   expect(message.a.email).toBe("alertes@encave.example");
   expect(message.texte).toContain("Cave <A>");

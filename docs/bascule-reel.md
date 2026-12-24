@@ -11,7 +11,7 @@ maj: 2026-12-24
 
 ## Avant même la cave pilote (cette semaine)
 
-**Inscriptions (D-125)** — Configurer `ENCAVE_EMAIL_ALERTES` dans Vercel avec la boîte interne d’EnCave. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. Les inscriptions dont l’adresse confirmée correspond au domaine du site du registre sont publiées automatiquement, hors messageries grand public. Vérifier aussi la reprise des messages par la tâche du soir.
+**Inscriptions (D-125)** — Configurer `ENCAVE_EMAIL_ALERTES` dans Vercel avec la boîte interne d’EnCave. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. Les inscriptions dont l’adresse confirmée correspond au domaine du site du registre sont publiées automatiquement, si le code a été envoyé en mode réel et que le domaine est propre à cette fiche, hors messageries, sites tiers et exceptions de D-125. Les confirmations, rappels et remerciements des visites déjà commencées sont clos à la validation. Vérifier aussi la reprise des messages par la tâche du soir.
 
 | # | Qui | Quoi | Pourquoi |
 |---|---|---|---|
