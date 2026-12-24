@@ -35,19 +35,29 @@ jobs:
       FICHIER: encave.dump.gpg
     steps:
       - name: Les deux secrets sont posés
+        id: secrets
         env:
+          DECLENCHEUR: ${{ github.event_name }}
           SAUVEGARDE_DATABASE_URL: ${{ secrets.SAUVEGARDE_DATABASE_URL }}
           SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
         run: |
           erreur() { echo "::error::$1 Voir docs/sauvegarde.md."; exit 1; }
+          # Tant que rien n'est posé, le passage de nuit prévient sans échouer ; un lancement à la main, lui, échoue.
+          if [ -z "$SAUVEGARDE_DATABASE_URL" ] && [ -z "$SAUVEGARDE_PHRASE" ] && [ "$DECLENCHEUR" = "schedule" ]; then
+            echo "::warning::Aucune sauvegarde cette nuit : les secrets SAUVEGARDE_DATABASE_URL et SAUVEGARDE_PHRASE ne sont pas posés. Voir docs/sauvegarde.md."
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           [ -n "$SAUVEGARDE_DATABASE_URL" ] || erreur "Le secret SAUVEGARDE_DATABASE_URL manque."
           [ -n "$SAUVEGARDE_PHRASE" ] || erreur "Le secret SAUVEGARDE_PHRASE manque."
           [ "${#SAUVEGARDE_PHRASE}" -ge 20 ] || erreur "SAUVEGARDE_PHRASE est trop courte (20 caractères au moins)."
           case "$SAUVEGARDE_DATABASE_URL" in
             *-pooler.*) erreur "SAUVEGARDE_DATABASE_URL passe par le pool de Neon : prends la connexion directe." ;;
           esac
+          echo "pret=oui" >> "$GITHUB_OUTPUT"
 
       - name: Copier la base et la chiffrer
+        if: steps.secrets.outputs.pret == 'oui'
         env:
           SAUVEGARDE_DATABASE_URL: ${{ secrets.SAUVEGARDE_DATABASE_URL }}
           SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
@@ -69,6 +79,7 @@ jobs:
           ls -l "$FICHIER"
 
       - name: Essai de restauration
+        if: steps.secrets.outputs.pret == 'oui'
         env:
           SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
         shell: bash
@@ -95,6 +106,7 @@ jobs:
           echo "Réservations : $(essai 'select count(*) from reservations')"
 
       - name: Garder la copie 30 jours
+        if: steps.secrets.outputs.pret == 'oui'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sauvegarde-${{ github.run_id }}
