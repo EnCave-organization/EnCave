@@ -7,7 +7,7 @@ export function Pied() {
     <footer id="contact">
       <div className="wrap">
         <div className="row">
-          <div><a className="v-mark" href="#top">EnCave</a><p>Les réservations des caves valaisannes. Fully, Valais.</p></div>
+          <div><a className="v-mark" href="#top">EnCave</a><p>Les réservations des caves valaisannes.</p></div>
           <nav aria-label="Pied de page">
             <a className="ul" href="#comment">Comment ça marche</a>
             <a className="ul" href="#demo">Démo</a>

@@ -11,6 +11,10 @@ const texte = (el: Element | null) => (el?.textContent ?? "").replace(/\s+/g, " 
 const publicDir = join(process.cwd(), "public");
 
 describe("« Voir une démo » (/demo, D-103)", () => {
+  it("présente une réponse préparée après collage du message dans les métadonnées", () => {
+    expect(metadata.description).toContain("vous collez un message en allemand");
+  });
+
   it("n'a qu'un titre de niveau 1 et se présente aux moteurs comme /demo", () => {
     const { container } = render(<PageDemo />);
     expect([...container.querySelectorAll("h1")].map(texte)).toEqual(["EnCave en une minute."]);

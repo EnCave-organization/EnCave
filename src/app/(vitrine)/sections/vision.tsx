@@ -2,10 +2,10 @@ import { Icone } from "./icones";
 
 const ETAPES = [
   { quand: "Aujourd'hui", titre: "Les réservations", texte: "Dégustations, visites et événements : vos visiteurs réservent seuls, en français, en allemand ou en anglais, et vous voyez votre journée.", la: true },
-  { quand: "Ensuite", titre: "Visible partout", texte: "Votre fiche Google, valais.ch, les portails du tourisme et GetYourGuide reçoivent vos offres et vos disponibilités depuis EnCave. Vous ne saisissez rien deux fois." },
-  { quand: "Après", titre: "Vos visiteurs reviennent", texte: "Chaque réservation laisse un contact, avec sa langue et son accord. EnCave écrit la newsletter à partir d'un vocal et invite les anciens visiteurs à vos événements. Les bons cadeaux se vendent en ligne." },
-  { quand: "Puis", titre: "Vos ventes de vin", texte: "EnCave se relie à votre boutique en ligne. Il relance un visiteur selon ce qu'il a goûté, par exemple quand la nouvelle Petite Arvine sort, et vous voyez ce qu'une dégustation a rapporté." },
-  { quand: "Au bout du chemin", titre: "Le bureau complet", texte: "Commandes, factures avec QR-facture, stock, export vers la comptabilité. Le contenu se décide avec les caves qui l'utilisent." },
+  { quand: "Plus tard", titre: "La diffusion de vos offres", texte: "EnCave pourra publier vos offres et vos disponibilités sur votre fiche Google, valais.ch, GetYourGuide et Winalist." },
+  { quand: "Après", titre: "Garder le contact", texte: "Avec leur accord, vous pourrez inviter vos anciens visiteurs à vos événements. EnCave rédigera votre newsletter à partir d'un message vocal. Vous pourrez aussi vendre des bons cadeaux en ligne." },
+  { quand: "Puis", titre: "Vos ventes de vin", texte: "Vous pourrez relier votre boutique à EnCave et voir ce qu'une dégustation a rapporté. Quand la nouvelle Petite Arvine sortira, vous pourrez prévenir les visiteurs qui l'ont goûtée." },
+  { quand: "Au bout du chemin", titre: "Le bureau complet", texte: "Commandes, factures avec QR-facture, stock, export vers la comptabilité. Nous choisirons les priorités avec les premières caves." },
 ];
 
 export function Vision() {
@@ -13,7 +13,7 @@ export function Vision() {
     <section className="sec vision" id="vision">
       <div className="wrap">
         <h2 data-split>Des réservations au bureau complet.</h2>
-        <p className="lead rv">Aujourd&apos;hui, EnCave prend vos réservations. Chaque étape suivante arrive quand la précédente tourne dans de vraies caves.</p>
+        <p className="lead rv">Aujourd&apos;hui, EnCave prend vos réservations. Voici ce que nous prévoyons pour la suite.</p>
         <div className="way" id="way">
           <span className="way-line" aria-hidden="true"><i></i></span>
           <ol className="way-list">

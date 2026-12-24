@@ -110,7 +110,7 @@ test("le prix se lit en entier : texte accessible complet, et innerText sans chi
 
 test("l'offre fondatrice se dit d'une seule façon, et l'essai est annoncé", async ({ page }) => {
   await page.goto("/");
-  const phrase = "Gratuit pendant le pilote, puis moitié prix à vie. Encore 5 places fondatrices.";
+  const phrase = "Moitié prix à vie. Encore 5 places fondatrices.";
   await expect(page.locator(".hero .founders")).toHaveText(phrase);
   await expect(page.locator(".found")).toContainText(phrase);
   await expect(page.locator(".found")).toContainText("Ensuite, 30 jours d'essai, sans carte.");
@@ -263,7 +263,11 @@ test.describe("sans JavaScript", () => {
 
 test("« Voir une démo » mène au film ; au téléphone, seul le format portrait est montré et démarre seul, sans le son", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Voir une démo" }).click();
+  const demo = page.getByRole("link", { name: "Voir une démo" });
+  await expect(demo).toBeInViewport();
+  await expect(page.locator(".hero .assure")).toHaveText("Dès 90 CHF par mois, sans commission.");
+  await expect(page.locator(".hero .assure")).toBeInViewport();
+  await demo.click();
   await page.waitForURL(/\/demo$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("EnCave en une minute.");
   await expect(page.locator("video.pdemo-portrait")).toBeVisible();

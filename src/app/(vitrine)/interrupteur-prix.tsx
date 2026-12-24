@@ -72,7 +72,7 @@ export function InterrupteurPrix({ formules, placesRestantes }: { formules: Form
                     Ouvrir ma cave<span className="bub"><Icone nom="arrow" /></span>
                   </Link>
                 ) : (
-                  <p className="soonnote">Pas encore ouvert.</p>
+                  <p className="soonnote">Pas encore disponible.</p>
                 )}
               </div>
             </div>

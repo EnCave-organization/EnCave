@@ -5,13 +5,13 @@ export function Assistant() {
     <section className="sec night" id="assistant">
       <div className="wrap grid">
         <div>
-          <h2 data-split>Un e-mail arrive en allemand. La réponse est déjà prête.</h2>
-          <p className="lead rv">L&apos;assistant lit le message, regarde vos créneaux libres et prépare la réponse dans la langue du visiteur, avec le lien pour réserver. Vous relisez, puis vous envoyez. Il fait partie de la formule Cave.</p>
-          <p className="motto rv">Par défaut, rien ne part sans vous. Si vous le décidez, il répond seul aux questions de disponibilité.</p>
+          <h2 data-split>Un message en allemand ? Collez-le, la réponse est prête à relire.</h2>
+          <p className="lead rv">Vous collez le message reçu. EnCave regarde vos créneaux libres et prépare la réponse dans la langue du visiteur, avec le lien pour réserver. Vous relisez, puis vous envoyez.</p>
+          <p className="motto rv">La liaison directe avec votre e-mail et votre WhatsApp n&apos;est pas encore ouverte.</p>
         </div>
         <div className="mails" id="mails">
           <div className="nshell"><div className="ncore">
-            <div className="mh"><span className="av" aria-hidden="true">FK</span><div><div className="v-who">Familie Keller</div><div className="sb">Anfrage Weindegustation</div></div><span className="tag">Nouveau</span></div>
+            <div className="mh"><span className="av" aria-hidden="true">FK</span><div><div className="v-who">Familie Keller</div><div className="sb">Anfrage Weindegustation</div></div><span className="tag">Message collé</span></div>
             <p className="mtxt"><span className="ty" id="mail-de" lang="de">Guten Tag, wir sind 6 Personen und möchten am Samstag bei Ihnen eine Weindegustation machen. Haben Sie noch Platz?</span><em id="mail-fr" lang="fr">En français : « Bonjour, nous sommes 6 personnes et aimerions faire une dégustation chez vous samedi. Avez-vous encore de la place ? »</em></p>
           </div></div>
           <span className="prep" id="prep">EnCave a préparé la réponse</span>

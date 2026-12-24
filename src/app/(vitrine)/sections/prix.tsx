@@ -1,10 +1,10 @@
-import { FORMULES, phraseEssai, phraseOffreFondatrice, placesFondatricesRestantes, prixFondateur } from "@/lib/offre-commerciale";
+import { phraseEssai, placesFondatricesRestantes } from "@/lib/offre-commerciale";
+import { formules, offreFondatrice } from "../offre-vitrine";
 import { InterrupteurPrix } from "../interrupteur-prix";
 import { lienContact } from "../liens";
 import { Icone } from "./icones";
 
 export function Prix() {
-  const formules = FORMULES.map((f) => ({ ...f, prixFondateur: prixFondateur(f.prix) }));
   const moities = formules.map((f) => f.prixFondateur);
   const contact = lienContact();
   return (
@@ -12,12 +12,12 @@ export function Prix() {
       <div className="wrap">
         <div>
           <h2 data-split>Un forfait par mois et par cave.</h2>
-          <p className="lead rv">L&apos;argent des réservations arrive sur le compte de votre cave, par Stripe, le service de paiement en ligne. EnCave ne prend aucune commission.</p>
+          <p className="lead rv">EnCave ne prend aucune commission. Vous pouvez encaisser sur place. Le paiement en ligne est encore en mode test. Vous pourrez accepter la carte après validation de votre cave par Stripe. Stripe valide TWINT séparément, cave par cave.</p>
         </div>
 
         <InterrupteurPrix formules={formules} placesRestantes={placesFondatricesRestantes()} />
 
-        <p className="found rv">{phraseOffreFondatrice()} Moitié prix, c&apos;est {moities[0]}, {moities[1]} ou {moities[2]} CHF par mois. {phraseEssai()}</p>
+        <p className="found rv">{offreFondatrice()} Moitié prix, c&apos;est {moities[0]}, {moities[1]} ou {moities[2]} CHF par mois. {phraseEssai()}</p>
 
         {contact && (
           <div className="v-small rv">
