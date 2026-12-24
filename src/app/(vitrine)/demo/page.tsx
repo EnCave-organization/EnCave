@@ -7,7 +7,7 @@ import { LecteurFilm } from "./lecteur-film";
 
 const TITRE = "Voir une démo · EnCave";
 const DESCRIPTION =
-  "Une minute pour voir EnCave : le bouton Réserver sur le site de la cave, le visiteur qui réserve, la réservation qui arrive au bureau et l'assistant qui répond en allemand.";
+  "En une minute, suivez une réservation depuis le site de la cave. Puis vous collez un message en allemand et l'assistant prépare votre réponse.";
 
 export const metadata: Metadata = {
   title: TITRE,

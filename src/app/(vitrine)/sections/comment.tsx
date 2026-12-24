@@ -18,7 +18,7 @@ export function Comment() {
               <span className="n" aria-hidden="true">1</span>
               <div>
                 <h3>Vous dictez votre offre</h3>
-                <p>Dites en deux phrases ce que vous proposez. EnCave écrit la fiche pendant que vous parlez.</p>
+                <p>Vous dictez, EnCave écrit la fiche.</p>
               </div>
             </div>
             <div className="scr scr-a" role="img" aria-label="Écran de dictée : une onde de voix, puis la phrase « Dégustation de 3 vins, 25 francs, 1 heure » et la fiche créée.">
