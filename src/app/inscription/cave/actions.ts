@@ -53,7 +53,7 @@ export async function ouvrirCaveAction(_avant: EtatOuverture, fd: FormData): Pro
   if (!v.ok) return { valeurs, erreurs: v.erreurs };
   const r = await ouvrirCave({ email, codeParEmail, saisie: v.saisie, registreSlug: valeurs.registreSlug || null, ip: adresseIp(await headers()) });
   if (r.etat === "ouverte") {
-    if (!r.demonstration) after(() => alerterInscription(v.saisie.nom, r.slug, email, r.siteRegistre, r.automatique, r.nomRegistre));
+    if (!r.demonstration) after(() => alerterInscription(v.saisie.nom, r.slug, email, r.siteRegistre, r.automatique, r.nomRegistre, r.antecedent));
     redirect(pageApresOuverture(r.slug));
   }
   if (r.raison === "deja_ouverte") redirect(pageApresOuverture(r.slug));

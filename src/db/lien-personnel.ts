@@ -4,7 +4,7 @@
  * au hasard) est la clé, et il ne vaut que dans la cave de l'adresse (cloisonnement).
  */
 import { and, eq } from "drizzle-orm";
-import { avecCave, type Base, type Transaction } from "./client";
+import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
@@ -14,7 +14,7 @@ import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Cave } from "./offres";
 import { lieuDans, textesEnFrancais } from "@/domaine/offres/regles";
 import { accepterDevis, modifierReservation, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
-import { offreTextes, offres, reservations } from "./schema";
+import { caves, offreTextes, offres, reservations } from "./schema";
 import { creneauxDuJour } from "@/domaine/calendrier/regles";
 import { etatLien, type EtatLien } from "@/domaine/notifications/regles";
 import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/choix";
@@ -145,4 +145,14 @@ export async function accepterPrixParVisiteur(cave: Cave, jeton: string, mainten
   const { id } = (await avecCave(cave.id, (tx) => parJeton(tx, jeton), b)) ?? refuser();
   await accepterDevis(cave.id, id, b);
   await avecCave(cave.id, (tx) => alerterCave(tx, cave.id, id, "nouvelle"), b);
+}
+
+/** Pour un lien indisponible, seule la langue est nécessaire. */
+export async function langueDuLien(slug: string, jeton: string, b?: Base) {
+  const [cave] = await sansCave(tx => tx.select({ id: caves.id }).from(caves).where(eq(caves.slug, slug)), b);
+  if (!cave) return null;
+  return avecCave(cave.id, async tx => {
+    const [r] = await tx.select({ langue: reservations.langue }).from(reservations).where(eq(reservations.jeton, jeton));
+    return r?.langue ?? null;
+  }, b);
 }

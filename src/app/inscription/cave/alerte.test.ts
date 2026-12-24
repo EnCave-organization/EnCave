@@ -10,11 +10,12 @@ it("l'alerte part chez EnCave avec l'adresse confirmée et le résultat du contr
   vi.stubEnv("EMAILS_MODE", "reel");
   vi.stubEnv("EMAILS_EXPEDITEUR", "bureau@encave.example");
   vi.stubEnv("BREVO_API_KEY", "factice");
-  await alerterInscription("Cave <A>", "a", "a@autre.ch", "https://cave.ch", false);
+  await alerterInscription("Cave <A>", "a", "a@autre.ch", "https://cave.ch", false, "Cave A", "Fiche déjà refusée le 24.12.2026");
   const [message] = vi.mocked(envoyerEmail).mock.calls[0];
   expect(message.a.email).toBe("alertes@encave.example");
   expect(message.texte).toContain("Cave <A>");
   expect(message.texte).toContain("a@autre.ch");
   expect(message.texte).toContain("Domaine concordant : non");
+  expect(message.texte).toContain("Fiche déjà refusée le 24.12.2026");
   expect(message.html).toContain("&lt;A&gt;");
 });

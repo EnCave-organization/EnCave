@@ -53,3 +53,9 @@ it("regroupe les adresses de la même cave sans plafonner ensemble les clients d
   expect(domaineAdresse("a@gmail.com")).toBeNull();
   expect(domaineAdresse("a@bluewin.ch")).toBeNull();
 });
+
+it("écarte Line Dorsaz et rappelle le précédent dans l'alerte", () => {
+  expect(classerRegistre("slug,nom,site\nline-dorsaz,Line Dorsaz,projetdzegne.ch")[0].classe).toBe("exception connue");
+  const raison = "Fiche déjà refusée le 24.12.2026";
+  expect(avisInscription("A", "a", "a@mont.ch", null, false, "A", raison)).toContain(raison);
+});

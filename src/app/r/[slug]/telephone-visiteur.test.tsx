@@ -23,7 +23,6 @@ vi.mock("next/headers", () => ({ headers: () => new Headers() }));
 vi.mock("./actions", () => ({ reserver: vi.fn() }));
 vi.mock("@/db/offres", () => ({
   trouverCavePublique: () => ({ nom: "Cave", couleur: "#800000", adresse, langues: ["fr", "de", "en"] }),
-  trouverCave: () => ({ nom: "Cave", couleur: "#800000", adresse, langues: ["fr", "de", "en"] }),
 }));
 vi.mock("@/db/en-ligne", () => ({
   lireModule: (_cave: unknown, langue: string) => ({

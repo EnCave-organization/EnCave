@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, codesConnexion, limitesAcces, membres, sessions } from "./schema";
-import { demanderCode, emailDeSession, sessionDuJeton, verifierCode } from "./connexion";
-import { CODES_PAR_DOMAINE_HEURE_MAX, VERIFICATIONS_PAR_DOMAINE_HEURE_MAX, CODES_PAR_HEURE_MAX, CODES_PAR_IP_HEURE_MAX } from "@/domaine/connexion/regles";
+import { confirmerEnvoiCode, identiteDeSession, demanderCode, emailDeSession, sessionDuJeton, verifierCode } from "./connexion";
+import { CODE_ESSAIS_MAX, CODES_PAR_DOMAINE_HEURE_MAX, VERIFICATIONS_PAR_DOMAINE_HEURE_MAX, CODES_PAR_HEURE_MAX, CODES_PAR_IP_HEURE_MAX } from "@/domaine/connexion/regles";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 
 let b: Base;
@@ -102,20 +102,33 @@ describe("D-099 : le code part pour toute adresse", () => {
   });
 });
 
-it("une limite commune aux sous-domaines résiste aux demandes simultanées depuis plusieurs IP", async () => {
-  const demandes = await Promise.all(Array.from({ length: CODES_PAR_DOMAINE_HEURE_MAX + 1 }, (_, i) =>
-    demanderCode("a" + i + (i % 2 ? "@test.mont.ch" : "@mont.ch"), { maintenant: T0, b, ip: "192.0.2." + i })));
-  expect(demandes.filter(d => d.etat === "trop_de_codes")).toHaveLength(1);
-  expect((await demanderCode("autre@mont.ch", { maintenant: plus(61), b })).etat).toBe("envoye");
+async function sessionReelle(email: string, maintenant: Date) {
+  const d = await demanderCode(email, { maintenant, b, ip: "192.0.2.99" });
+  if (d.etat !== "envoye") throw new Error(d.etat);
+  await confirmerEnvoiCode(d.id, b);
+  const v = await verifierCode(email, d.code, { maintenant, b });
+  if (v.etat !== "ok") throw new Error(v.etat);
+  return identiteDeSession(v.jeton, { maintenant, b });
+}
+
+it("une IP ne bloque pas la connexion des autres boîtes du domaine", async () => {
+  const demandes = await Promise.all(Array.from({ length: CODES_PAR_DOMAINE_HEURE_MAX }, (_, i) =>
+    demanderCode("a" + i + "@test.mont.ch", { maintenant: T0, b, ip: "192.0.2.1" })));
+  expect(demandes.every(d => d.etat === "envoye")).toBe(true);
+  expect(await sessionReelle("autre@mont.ch", T0)).toMatchObject({ codeParEmail: false });
+  expect(await sessionReelle("autre@mont.ch", plus(61))).toMatchObject({ codeParEmail: true });
 });
 
-it("les vérifications se cumulent sur un domaine même en changeant de boîte", async () => {
-  for (let i = 0; i < VERIFICATIONS_PAR_DOMAINE_HEURE_MAX; i++) {
-    const email = "a" + Math.floor(i / 5) + "@test.vignes.ch";
-    if (i % 5 === 0) await demanderCode(email, { maintenant: T0, b });
-    expect((await verifierCode(email, "faux", { maintenant: T0, b })).etat).toBe("faux");
+it("les vérifications se cumulent sans empêcher la connexion au-delà du quota", async () => {
+  for (let i = 0; i < VERIFICATIONS_PAR_DOMAINE_HEURE_MAX - 1; i++) {
+    const email = "a" + Math.floor(i / CODE_ESSAIS_MAX) + "@test.vignes.ch";
+    const essai = i % CODE_ESSAIS_MAX;
+    if (!essai) await demanderCode(email, { maintenant: T0, b });
+    const restants = CODE_ESSAIS_MAX - essai - 1;
+    expect(await verifierCode(email, "faux", { maintenant: T0, b })).toEqual(
+      restants ? { etat: "faux", essaisRestants: restants } : { etat: "expire" });
   }
-  const d = await demanderCode("autre@vignes.ch", { maintenant: T0, b });
-  if (d.etat !== "envoye") throw new Error();
-  expect((await verifierCode("autre@vignes.ch", d.code, { maintenant: T0, b })).etat).toBe("expire");
+  expect(await sessionReelle("seuil@vignes.ch", T0)).toMatchObject({ codeParEmail: true });
+  expect(await sessionReelle("autre@vignes.ch", T0)).toMatchObject({ codeParEmail: false });
+  expect(await sessionReelle("autre@vignes.ch", plus(61))).toMatchObject({ codeParEmail: true });
 });

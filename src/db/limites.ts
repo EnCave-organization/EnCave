@@ -36,10 +36,10 @@ export async function noterIp(type: TypeLimite, ip: string, maintenant: Date, e:
 }
 
 /** Sérialise le comptage et l'ajout, même si plusieurs adresses sollicitent le même domaine. */
-export async function autoriserDomaine(tx: Transaction, type: "demande_domaine" | "verification_domaine", domaine: string | null, maximum: number, maintenant: Date) {
+export async function autoriserPublication(tx: Transaction, domaine: string | null, maximum: number, maintenant: Date) {
   if (!domaine) return true;
+  const type = "verification_domaine";
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${empreinteIp(type, domaine)}))`);
-  if (await compterIp(type, domaine, new Date(maintenant.getTime() - 3_600_000), tx) >= maximum) return false;
   await noterIp(type, domaine, maintenant, tx);
-  return true;
+  return await compterIp(type, domaine, new Date(maintenant.getTime() - 3_600_000), tx) <= maximum;
 }

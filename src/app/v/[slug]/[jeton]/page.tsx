@@ -3,8 +3,8 @@ import { PageVisiteur } from "@/app/memoire-visiteur";
 import { Lieu, styleCave } from "@/app/r/[slug]/commun";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { notFound } from "next/navigation";
-import { trouverCave } from "@/db/offres";
-import { lireParJeton } from "@/db/lien-personnel";
+import { trouverCavePublique } from "@/db/offres";
+import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
@@ -17,8 +17,17 @@ export const metadata: Metadata = { title: "EnCave", robots: { index: false, fol
 export default async function PageLienPersonnel({ params, searchParams }: PageProps<"/v/[slug]/[jeton]">) {
   const { slug, jeton } = await params;
   const q = await searchParams;
-  const cave = await trouverCave(slug);
-  if (!cave) notFound();
+  const cave = await trouverCavePublique(slug);
+  if (!cave) {
+    const langue = await langueDuLien(slug, jeton);
+    if (!langue) notFound();
+    const message = {
+      fr: "Cette réservation n’est pas disponible pour le moment. Contactez directement la cave.",
+      de: "Diese Reservierung ist zurzeit nicht verfügbar. Kontaktieren Sie das Weingut direkt.",
+      en: "This booking is currently unavailable. Contact the winery directly.",
+    };
+    return <PageVisiteur className="visiteur" lang={langue}><p>{message[langue]}</p></PageVisiteur>;
+  }
   const r = await lireParJeton(cave, jeton, new Date());
   if (!r) notFound();
   const l = r.langue;

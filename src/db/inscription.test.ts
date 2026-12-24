@@ -280,3 +280,21 @@ it("refuse explicitement de suspendre la démo", async () => {
   await expect(deciderInscription(r.slug, "en_attente", b)).rejects.toThrow(/démonstration/);
   expect(await trouverCavePublique(r.slug, b)).toMatchObject({ demonstration: true });
 });
+
+it("après suspension et refus, la même boîte et une autre du domaine restent en attente", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nrive,Clos Rive,Sion,https://rive.ch,FR\n", b);
+  const ouvrir = (email: string) => ouvrirCave(entree({ email, codeParEmail: true, registreSlug: "rive", saisie: saisie({ nom: "Clos Rive" }) }));
+  const r = await ouvrir("a@rive.ch");
+  if (r.etat !== "ouverte") throw new Error();
+  expect(r.automatique).toBe(true);
+  expect(await deciderInscription(r.slug, "en_attente", b)).toBe(true);
+  expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
+  for (const email of ["a@rive.ch", "b@rive.ch"]) {
+    const suite = await ouvrir(email);
+    if (suite.etat !== "ouverte") throw new Error(suite.raison);
+    expect(suite.automatique).toBe(false);
+    expect(suite.antecedent).toMatch(/Fiche déjà refusée le/);
+    expect(await trouverCavePublique(suite.slug, b)).toBeNull();
+    expect(await deciderInscription(suite.slug, "refusee", b)).toBe(true);
+  }
+});

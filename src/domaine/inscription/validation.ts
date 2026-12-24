@@ -1,11 +1,12 @@
 import { enregistrementsCsv } from "./csv";
 import { domaineCorrespond, domaineSite, normaliserSite } from "./regles";
 
-export function avisInscription(nom: string, slug: string, email: string, siteRegistre: string | null, automatique: boolean, nomRegistre?: string | null) {
+export function avisInscription(nom: string, slug: string, email: string, siteRegistre: string | null, automatique: boolean, nomRegistre?: string | null, antecedent?: string | null) {
   const accord = !siteRegistre ? "sans site au registre" : domaineCorrespond(email, siteRegistre) ? "oui" : "non";
   return [
     automatique ? "Cave publiée automatiquement." : "Cave en attente de validation.",
     "Cave : " + nom,
+    ...(antecedent ? [antecedent] : []),
     ...(nomRegistre && nomRegistre !== nom ? ["Nom du registre : " + nomRegistre] : []),
     "Adresse confirmée : " + email,
     "Site du registre : " + (siteRegistre ?? "aucun"),
@@ -27,6 +28,7 @@ const EXCEPTIONS = new Set([
   "orcyre", // orcyre.ch, domaine non enregistré au 24.12.2026
   "philippe-buthet", // buthet-vins.ch, domaine non enregistré au 24.12.2026
   "christophe-abbet", // abbet-vins.com, domaine non enregistré au 24.12.2026 (scan en .ch)
+  "line-dorsaz", // projetdzegne.ch pointe vers Jimdo et ne répond plus au 24.12.2026
   "les-combes", // cavelescombes.ch, enregistré mais sans DNS au 24.12.2026
 ]);
 

@@ -6,7 +6,7 @@
 import { and, asc, eq, gt, gte, isNull, sql } from "drizzle-orm";
 import { avecCave, base, type Base } from "./client";
 import { domaineAdresse } from "@/domaine/inscription/regles";
-import { autoriserDomaine, compterIp, noterIp } from "./limites";
+import { autoriserPublication, compterIp, noterIp } from "./limites";
 import { caves, codesConnexion, journal, membres, retraitsEquipe, sessions } from "./schema";
 import {
   CODE_ESSAIS_MAX,
@@ -76,9 +76,7 @@ export async function demanderCode(emailSaisi: string, { maintenant = new Date()
     if (n >= CODES_PAR_HEURE_MAX) return { etat: "trop_de_codes" };
     if (ip !== undefined && await compterIp("code", ip, new Date(maintenant.getTime() - HEURE), b) >= CODES_PAR_IP_HEURE_MAX) return { etat: "trop_de_codes" };
     const domaine = domaineAdresse(email);
-    if (domaine && !await b.transaction(tx => autoriserDomaine(tx, "demande_domaine", domaine, CODES_PAR_DOMAINE_HEURE_MAX, maintenant))) {
-      return { etat: "trop_de_codes" };
-    }
+    if (domaine) await noterIp("demande_domaine", domaine, maintenant, b);
     if (ip !== undefined) await noterIp("code", ip, maintenant, b);
   }
   const code = genererCode();
@@ -118,9 +116,9 @@ export async function verifierCode(
       .limit(1)
       .for("update");
     if (!dernier || dernier.essais >= CODE_ESSAIS_MAX) return { etat: "expire" as const };
-    if (!await autoriserDomaine(tx, "verification_domaine", domaineAdresse(email), VERIFICATIONS_PAR_DOMAINE_HEURE_MAX, maintenant)) {
-      return { etat: "expire" as const };
-    }
+    // Le quota du domaine limite la publication, jamais l'accès à une cave existante.
+    const domaine = domaineAdresse(email);
+    const verificationPermise = await autoriserPublication(tx, domaine, VERIFICATIONS_PAR_DOMAINE_HEURE_MAX, maintenant);
     const prefixe = dernier.empreinte.startsWith(ENVOI_REEL) ? ENVOI_REEL : "";
     if (dernier.empreinte !== prefixe + empreinteCode(email, code)) {
       await tx.update(codesConnexion).set({ essais: dernier.essais + 1 }).where(eq(codesConnexion.id, dernier.id));
@@ -128,7 +126,8 @@ export async function verifierCode(
       return restants > 0 ? { etat: "faux" as const, essaisRestants: restants } : { etat: "expire" as const };
     }
     await tx.update(codesConnexion).set({ utiliseLe: maintenant }).where(eq(codesConnexion.id, dernier.id));
-    const jeton = prefixe + genererJeton();
+    const demandesPermises = !domaine || await compterIp("demande_domaine", domaine, new Date(maintenant.getTime() - HEURE), tx) <= CODES_PAR_DOMAINE_HEURE_MAX;
+    const jeton = (verificationPermise && demandesPermises ? prefixe : "") + genererJeton();
     await tx.insert(sessions).values({ empreinte: empreinte(jeton), email, expireLe: new Date(maintenant.getTime() + SESSION_JOURS * JOUR), vueLe: maintenant, creeeLe: maintenant });
     return { etat: "ok" as const, jeton, session: { email, acces: await accesDe(email, tx as unknown as Base) } };
   });
