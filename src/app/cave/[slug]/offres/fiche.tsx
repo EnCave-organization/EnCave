@@ -32,7 +32,7 @@ import { LIBELLES_MODE_DISPONIBILITE, modeDisponibiliteParDefaut, type ModeDispo
 import { ChampDuree } from "./champ-duree";
 import { CreneauxSaisie } from "./creneaux-saisie";
 import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/format";
-import { bandeauLangues, type Offre } from "@/domaine/offres/regles";
+import { bandeauLangues, lieuRedige, type Offre } from "@/domaine/offres/regles";
 import { enregistrerFiche, type EtatFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
 import { PhotosOffre } from "./photos-offre";
@@ -44,6 +44,7 @@ type Props = {
   offreId: string | null;
   offre: Offre;
   paiementDisponible: boolean;
+  cave: { adresse: string; langues: readonly Langue[] };
   ageMaxEnfant: number;
   /** Ce que la fiche affiche en arrivant, par exemple les langues à relire après « Publier ». */
   etatInitial?: EtatFiche;
@@ -132,7 +133,7 @@ function Carte({ id, titre, children }: { id: string; titre: string; children: R
   );
 }
 
-export function FicheOffre({ paiementDisponible, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props) {
+export function FicheOffre({ paiementDisponible, cave, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(enregistrerFiche.bind(null, slug, offreId), etatInitial);
   const e = etat.erreurs ?? {};
   const enEtapes = offreId === null;
@@ -150,6 +151,23 @@ export function FicheOffre({ paiementDisponible, slug, offreId, offre, ageMaxEnf
     Object.fromEntries(LANGUES.map((l) => [l, initiaux[l]?.etat ?? "relu"])),
   );
   const etrangeres = LANGUES.filter((l) => l !== LANGUE_DE_SAISIE);
+  const [traductions, setTraductions] = useState<Record<string, string>>({});
+  const [lieuFrancais, setLieuFrancais] = useState(offre.lieu);
+  const indication = lieuRedige(lieuFrancais, cave.adresse);
+  const avertissements = etrangeres.filter((l) => cave.langues.includes(l)).map((l) => {
+    const t = initiaux[l];
+    const aRelire = etats[l] === "a_relire";
+    const lieu = indication && (aRelire || !(traductions[l] ?? t?.lieu)?.trim());
+    const noms = options.filter((op) => op.nom.trim() && (aRelire || !(traductions[`${l}-${op.cle}`] ?? t?.options?.[op.cle])?.trim())).length;
+    if (!lieu && !noms) return null;
+    const sujet = [lieu && "le lieu", noms && (noms === 1 ? "une option" : `${noms} options`)].filter(Boolean).join(" et ");
+    return (
+      <p key={l} className="quiet" role="note">
+        En {LIBELLES_LANGUE[l].toLowerCase()}, {sujet} {noms + Number(lieu) > 1 ? "restent" : "reste"} en français.{" "}
+        {aRelire ? "Relis la traduction" : "Tu peux compléter la traduction"} dans l&apos;onglet {LIBELLES_LANGUE[l]}.
+      </p>
+    );
+  });
   const [langueRelue, setLangueRelue] = useState<Langue>(etrangeres[0]);
 
   /** Nouvelle offre : l'étape montrée, et ce que l'étape 6 récapitule (relu dans le formulaire en y arrivant). */
@@ -258,6 +276,10 @@ export function FicheOffre({ paiementDisponible, slug, offreId, offre, ageMaxEnf
     const marquerEcrit = () => {
       if (!fr && !t) setEtats((x) => ({ ...x, [l]: "relu" }));
     };
+    const traduireChamp = (cle: string, valeur: string) => {
+      marquerEcrit();
+      setTraductions((x) => ({ ...x, [cle]: valeur }));
+    };
     const visible = fr ? !enEtapes ? langue === l : true : enEtapes ? langueRelue === l : langue === l;
     return (
       <div key={l} className="form" hidden={!visible} role={enEtapes && fr ? undefined : "tabpanel"}>
@@ -297,26 +319,20 @@ export function FicheOffre({ paiementDisponible, slug, offreId, offre, ageMaxEnf
         >
           <textarea className="ec-input" name={nomDesc} rows={4} defaultValue={t?.description ?? ""} onChange={marquerEcrit} />
         </Champ>
-        {!fr && t?.titre.trim() && etats[l] === "relu" && offre.lieu.trim() && !t.lieu?.trim() && (
-          <p className="quiet" role="note">
-            <b>Lieu pas encore traduit.</b> Les messages en {LIBELLES_LANGUE[l].toLowerCase()} donnent pour
-            l&apos;instant « {offre.lieu} » en français.
-          </p>
-        )}
         {!fr && (
           <Champ
             label={`Lieu de rendez-vous en ${LIBELLES_LANGUE[l].toLowerCase()}`}
             erreur={e[`traductions.${l}.lieu`]}
-            aide={`Vide : le visiteur lit le lieu en français (« ${offre.lieu} »).`}
+            aide={indication ? `Vide : le visiteur lit le lieu en français (« ${lieuFrancais} »).` : undefined}
           >
-            <input className="ec-input" name={`lieu_${l}`} defaultValue={t?.lieu ?? ""} onChange={marquerEcrit} />
+            <input className="ec-input" name={`lieu_${l}`} defaultValue={t?.lieu ?? ""} onChange={(ev) => traduireChamp(l, ev.target.value)} />
           </Champ>
         )}
         {/* Retour des testeurs (D-091) : les options se lisent aussi dans la langue du visiteur. Vide : le nom français. */}
         {!fr &&
-          offre.options.map((op, i) => (
-            <Champ key={`${l}-${i}-${op.nom}`} label={`Option « ${op.nom} » en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={e[`traductions.${l}.options.${i}`]} aide={i === 0 ? "Vide : le visiteur lit le nom en français." : undefined}>
-              <input className="ec-input" name={`option_${l}`} defaultValue={t?.options?.[i] ?? ""} onChange={marquerEcrit} />
+          options.filter((op) => op.nom.trim() || op.prix.trim()).map((op, i) => (
+            <Champ key={`${l}-${op.cle}`} label={`Option « ${op.nom} » en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={e[`traductions.${l}.options.${i}`]} aide={i === 0 ? "Vide : le visiteur lit le nom en français." : undefined}>
+              <input className="ec-input" name={`option_${l}`} defaultValue={t?.options?.[op.cle] ?? ""} onChange={(ev) => traduireChamp(`${l}-${op.cle}`, ev.target.value)} />
             </Champ>
           ))}
       </div>
@@ -506,7 +522,7 @@ export function FicheOffre({ paiementDisponible, slug, offreId, offre, ageMaxEnf
   const blocLieu = (
     <>
       <Champ label="Lieu de rendez-vous" erreur={e.lieu}>
-        <input className="ec-input" name="lieu" defaultValue={offre.lieu} />
+        <input className="ec-input" name="lieu" value={lieuFrancais} onChange={(ev) => setLieuFrancais(ev.target.value)} />
       </Champ>
       <Champ label="Informations pratiques" erreur={e.infosPratiques} aide="Accès, parking, accessibilité.">
         <textarea className="ec-input" name="infosPratiques" rows={3} defaultValue={offre.infosPratiques} />
@@ -704,6 +720,7 @@ export function FicheOffre({ paiementDisponible, slug, offreId, offre, ageMaxEnf
                     ))}
                   </ul>
                   <h3 className="ec-label">Textes en {etrangeres.map((l) => LIBELLES_LANGUE[l].toLowerCase()).join(" et en ")}</h3>
+                  {avertissements}
                   {ongletsLangue(etrangeres, langueRelue, setLangueRelue)}
                   {etrangeres.map((l) => panneau(l))}
                 </>
@@ -818,6 +835,7 @@ export function FicheOffre({ paiementDisponible, slug, offreId, offre, ageMaxEnf
           {blocReservation}
         </Carte>
 
+        {avertissements}
         <div className="savebar">
           <span className="t">
             {brouillon ? "Un brouillon n'est visible que par la cave." : "Les changements s'appliquent aux prochaines réservations."}

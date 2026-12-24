@@ -78,7 +78,7 @@ export async function EcranEntrer({ depuis, q }: { depuis: Depuis; q: Parametres
         ) : (
           <>
             <p className="eyebrow">Se connecter ou ouvrir sa cave</p>
-            <h1 className="title-page">Entre dans ta cave</h1>
+            <h1 className="title-page">{depuis === "inscription" ? "Ouvre ta cave" : "Entre dans ta cave"}</h1>
             <p className="sum">Sans mot de passe : tu reçois un code de {CODE_CHIFFRES} chiffres par e-mail.</p>
             {q.fait === "deconnecte" && (
               <div className="banner banner--info" role="status">

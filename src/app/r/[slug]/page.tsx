@@ -71,7 +71,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const maintenant = new Date();
   const m = await lireModule(cave, langue, maintenant, { offreId: etat.offre, mois: etat.mois });
   const erreur = messageDe<string>(T.refus, etat.erreur);
-  const base = { cave, langue, T, etat, slug };
+  const base = { cave, langue, T, etat, slug, visite: etat.etape === "offre" ? null : m.offre };
   const o = m.offre;
 
   // Une étape déjà faite se rouvre par la barre de progression : `etape=offre` ou `etape=date` montre la liste ou le calendrier, les choix restent dans l'adresse.
@@ -182,7 +182,8 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                 {choisies.map((op) => (
                   <div key={op.id} className="mod-line mod-field">
                     <label className="mod-line-t" htmlFor={`champ-o-${op.id}`}>
-                      <b>{op.nom}</b>
+                      <b lang={op.enFrancais ? "fr" : undefined}>{op.nom}</b>
+                      {op.enFrancais && <small>{T.enFrancais}</small>}
                       <small>{formaterChf(op.prixCentimes)}</small>
                     </label>
                     <Compteur id={`champ-o-${op.id}`} name={`o_${op.id}`} min={0} max={o.personnesMax} defaultValue={op.quantite} moins={T.moins} plus={T.plusUn} />

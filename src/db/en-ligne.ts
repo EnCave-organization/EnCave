@@ -25,7 +25,7 @@ import { TEXTES_MODULE } from "@/domaine/module/textes";
 import type { AssistantIa } from "@/domaine/visibilite-ia/regles";
 import { emailValide } from "@/domaine/connexion/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
-import { lieuDans, nomsOptionsDans, texteDans } from "@/domaine/offres/regles";
+import { lieuDans, nomsOptionsDans, texteDans, textesEnFrancais } from "@/domaine/offres/regles";
 import { montantReservation, normaliserContact, PERSONNES_MAX, type OptionReservee } from "@/domaine/reservations/regles";
 
 const HEURE_MS = 3_600_000;
@@ -50,8 +50,9 @@ export type OffreModule = {
   modePaiement: OffreEnBase["modePaiement"];
   acomptePourcent: number | null;
   lieu: string;
+  lieuEnFrancais: boolean;
   photo: string | null;
-  options: { id: string; nom: string; prixCentimes: number }[];
+  options: { id: string; nom: string; prixCentimes: number; enFrancais: boolean }[];
   /** Le premier jour où le visiteur peut réserver (vide : sur demande). */
   premierJour: string | null;
   /** L'offre n'est pas encore traduite dans la langue du visiteur : il la lit en français. */
@@ -86,6 +87,7 @@ function modeVisiteur(cave: Cave, mode: OffreModule["modePaiement"]) {
 function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: string | null): OffreModule {
   const { t, enFrancais } = texteVisible(o, langue)!;
   const noms = nomsOptionsDans(o, langue);
+  const repli = textesEnFrancais(texteDans(o, langue), langue, noms.length, o.lieu, cave.adresse);
   return {
     id: o.id,
     titre: t.titre.trim(),
@@ -105,9 +107,10 @@ function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: str
     acomptePourcent: o.acomptePourcent,
     delaiMinHeures: o.delaiMinHeures,
     lieu: lieuDans(o, langue, cave.adresse),
+    lieuEnFrancais: repli.lieu,
     photo: o.photos[0]?.url ?? null,
     // Retour des testeurs (D-091) : le nom de l'option dans la langue du visiteur, relu par la cave ; sinon en français.
-    options: o.options.flatMap((x, i) => (x.id ? [{ id: x.id, nom: noms[i], prixCentimes: x.prixCentimes }] : [])),
+    options: o.options.flatMap((x, i) => (x.id ? [{ id: x.id, nom: noms[i], enFrancais: repli.options[i], prixCentimes: x.prixCentimes }] : [])),
     premierJour,
   };
 }

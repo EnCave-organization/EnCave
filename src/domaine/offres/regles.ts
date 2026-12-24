@@ -285,6 +285,22 @@ export function nomsOptionsDans(offre: Pick<Offre, "options" | "textes">, langue
   return offre.options.map((o, i) => traduits[i]?.trim() || o.nom);
 }
 
+/** Une adresse reprise telle quelle ne nécessite pas de mention de langue. */
+export function lieuRedige(lieu: string, adresse: string): boolean {
+  const nettoyer = (texte: string) => texte.trim().replace(/\s+/g, " ");
+  const indication = nettoyer(lieu);
+  return indication !== "" && indication !== nettoyer(adresse);
+}
+
+/** Une traduction identique au français peut avoir été relue (par exemple « Raclette »). */
+export function textesEnFrancais(t: TexteOffre | undefined, langue: Langue, nombreOptions: number, lieu: string, adresse: string) {
+  const relu = t?.langue === langue && t.etat === "relu" ? t : undefined;
+  return {
+    lieu: langue !== LANGUE_DE_SAISIE && !relu?.lieu?.trim() && lieuRedige(lieu, adresse),
+    options: Array.from({ length: nombreOptions }, (_, i) => langue !== LANGUE_DE_SAISIE && !relu?.options?.[i]?.trim()),
+  };
+}
+
 /** Les noms français des options ont changé : les traductions relues repassent « à relire », comme pour le lieu. */
 export function optionsChangees(avant: Pick<OptionOffre, "nom">[], apres: Pick<OptionOffre, "nom">[]): boolean {
   return !memesNoms(avant.map((o) => o.nom), apres.map((o) => o.nom));

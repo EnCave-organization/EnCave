@@ -69,6 +69,15 @@ export function Vignette({ photo }: { photo: string | null }) {
   return <img className="ec-thumb mod-photo" src={photo} alt="" width={80} height={80} loading="lazy" />;
 }
 
+export function Lieu({ visite, mention }: { visite: Pick<OffreModule, "lieu" | "lieuEnFrancais">; mention: string }) {
+  return (
+    <>
+      <span lang={visite.lieuEnFrancais ? "fr" : undefined}>{visite.lieu}</span>
+      {visite.lieuEnFrancais && <small> · {mention}</small>}
+    </>
+  );
+}
+
 export function Coquille({
   cave,
   langue,
@@ -78,6 +87,7 @@ export function Coquille({
   etape,
   chemin,
   apres,
+  visite,
   children,
 }: {
   cave: Cave;
@@ -91,8 +101,10 @@ export function Coquille({
   chemin?: string;
   /** D-116 — Sous le parcours, sur la page hébergée seulement : la présentation de la cave. */
   apres?: React.ReactNode;
+  visite?: Pick<OffreModule, "lieu" | "lieuEnFrancais"> | null;
   children: React.ReactNode;
 }) {
+  const lieu = visite ?? { lieu: cave.adresse, lieuEnFrancais: false };
   const cadre = etat.cadre === "1";
   const langues = LANGUES.filter((l) => cave.langues.includes(l));
   // Sur les pages de fin et de paiement (`chemin`), la langue change sans quitter la page : jamais de retour au début.
@@ -156,7 +168,7 @@ export function Coquille({
           )}
           <div>
             <b>{cave.nom}</b>
-            {cave.adresse && <span className="hp-adresse">{cave.adresse}</span>}
+            {lieu.lieu && <span className="hp-adresse"><Lieu visite={lieu} mention={T.enFrancais} /></span>}
           </div>
           {choixLangue}
         </header>

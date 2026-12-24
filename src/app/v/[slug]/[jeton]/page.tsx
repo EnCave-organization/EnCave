@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageVisiteur } from "@/app/memoire-visiteur";
-import { styleCave } from "@/app/r/[slug]/commun";
+import { Lieu, styleCave } from "@/app/r/[slug]/commun";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { notFound } from "next/navigation";
 import { trouverCave } from "@/db/offres";
@@ -89,7 +89,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           {r.lieu && (
             <div>
               <dt>{L.lieu}</dt>
-              <dd>{r.lieu}</dd>
+              <dd><Lieu visite={r} mention={TEXTES_MODULE[l].enFrancais} /></dd>
             </div>
           )}
           {montant && (

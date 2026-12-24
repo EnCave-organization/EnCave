@@ -66,6 +66,37 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const champDe = de ? <input type="hidden" name="de" value={de} /> : null;
   const bouton = (act: (typeof actions)[number]) => actions.includes(act) && (gere || act === "venue" || act === "absente");
 
+  const presenceVisite = (
+    <>
+      {bouton("absente") && r.statut !== "venue" && (
+        <form action={presence.bind(null, slug, id, "absente")}>
+          <button type="submit" className="ec-btn">
+            <Icone icone={UserX} />
+            Absent
+          </button>
+          <AttenteEnvoi />
+        </form>
+      )}
+      {bouton("venue") && (
+        <form action={presence.bind(null, slug, id, "venue")}>
+          <button type="submit" className={r.date === aujourdhui ? "ec-btn ec-btn--primary" : "ec-btn"}>
+            <Icone icone={UserCheck} />
+            Cocher l&apos;arrivée
+          </button>
+          <AttenteEnvoi />
+        </form>
+      )}
+      {r.statut === "venue" && (
+        <form action={presence.bind(null, slug, id, "absente")}>
+          <button type="submit" className="ec-btn">
+            Marquer absent
+          </button>
+          <AttenteEnvoi />
+        </form>
+      )}
+    </>
+  );
+
   return (
     <>
       <Lien className="backlink" href={de ?? `/cave/${slug}/reservations`}>
@@ -115,32 +146,15 @@ export default async function PageReservation({ params, searchParams }: PageProp
               <AttenteEnvoi />
             </form>
           )}
-          {bouton("absente") && r.statut !== "venue" && (
-            <form action={presence.bind(null, slug, id, "absente")}>
-              <button type="submit" className="ec-btn">
-                <Icone icone={UserX} />
-                Absent
-              </button>
-              <AttenteEnvoi />
-            </form>
-          )}
-          {bouton("venue") && (
-            <form action={presence.bind(null, slug, id, "venue")}>
-              <button type="submit" className="ec-btn ec-btn--primary">
-                <Icone icone={UserCheck} />
-                Cocher l&apos;arrivée
-              </button>
-              <AttenteEnvoi />
-            </form>
-          )}
-          {r.statut === "venue" && (
-            <form action={presence.bind(null, slug, id, "absente")}>
-              <button type="submit" className="ec-btn">
-                Marquer absent
-              </button>
-              <AttenteEnvoi />
-            </form>
-          )}
+          {r.date < aujourdhui && (bouton("venue") || bouton("absente")) ? (
+            <div>
+              {r.statut === "confirmee" && <p className="quiet">Visite passée · arrivée non renseignée</p>}
+              <details>
+                <summary className="ec-btn">Corriger la présence</summary>
+                <div className="acts">{presenceVisite}</div>
+              </details>
+            </div>
+          ) : presenceVisite}
         </div>
       </div>
       <ErreurReservation erreur={q.erreur} />

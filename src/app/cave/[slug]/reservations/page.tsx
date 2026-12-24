@@ -173,6 +173,13 @@ export default async function PageReservations({ params, searchParams }: PagePro
           })}
           {liste.length >= LIMITE_LISTE && <p className="quiet">Seules les {LIMITE_LISTE} premières sont montrées : précise la recherche.</p>}
         </>
+      ) : filtre === "avenir" && !texte && !aVenir && aTraiter > 0 ? (
+        <div className="empty">
+          <b>Aucune réservation à venir</b>
+          <Lien className="ec-btn" href={lien({ f: "traiter", o: "", d: "" })}>
+            {aTraiter === 1 ? "Voir la demande à traiter" : "Voir les demandes à traiter"}
+          </Lien>
+        </div>
       ) : (
         <div className="empty">
           <Icone icone={Search} />
