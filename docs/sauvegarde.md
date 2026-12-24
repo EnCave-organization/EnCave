@@ -5,7 +5,7 @@ maj: 2026-12-24
 
 # Sauvegarde et restauration
 
-> Préalable à la première vraie cave ([[bascule-reel]]). **Rien ne tourne tant que les deux secrets ne sont pas posés** : d'ici là, la tâche « Sauvegarde » échoue chaque nuit et GitHub t'écrit.
+> Préalable à la première vraie cave ([[bascule-reel]]). **Tant que les deux secrets ne sont pas posés, AUCUNE sauvegarde n'est faite et personne n'est prévenu par e-mail** : le passage de nuit finit en vert avec un simple avertissement dans l'exécution. Seul un lancement à la main échoue.
 
 ## En bref
 
@@ -16,7 +16,7 @@ maj: 2026-12-24
 | Où | en artefact du dépôt GitHub (privé), un fichier `encave.dump.gpg` par nuit |
 | Combien de temps | 30 jours, puis GitHub l'efface |
 | Chiffrement | AES-256 avec ta phrase secrète, **avant** de quitter la machine du job |
-| Preuve | chaque nuit, la copie est déchiffrée et restaurée dans un Postgres jetable ; tables et politiques de cloisonnement sont comparées à l'original |
+| Preuve | chaque nuit, la copie est déchiffrée et restaurée dans un Postgres jetable ; comparée à la base : nombre de tables, de politiques, de caves, de réservations, et sécurité des lignes (activée, forcée) table par table |
 
 **Pas dans la copie :** les photos et logos (Vercel Blob), le code (il est dans GitHub), les variables de Vercel (dont `WHATSAPP_CLE`, sans laquelle les jetons WhatsApp restaurés sont illisibles), ce que gardent Stripe et Brevo.
 
@@ -49,7 +49,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public, drizzle GRANT SELECT ON SEQUENCES TO 
 
 `BYPASSRLS` est nécessaire : sans lui, le cloisonnement entre caves empêche de tout copier.
 
-4. Si Neon refuse `BYPASSRLS` : ne crée pas le rôle. À l'étape 2, utilise la connexion du propriétaire (`neondb_owner`), et dis-le dans le fil (c'est un accès en écriture, moins bien).
+4. Si Neon refuse `BYPASSRLS` : écris-le dans le fil. Se rabattre sur la connexion du propriétaire (`neondb_owner`) est **incertain** : la sécurité des lignes est forcée, et si ce rôle n'a pas `BYPASSRLS`, `pg_dump` échouera aussi. Si tu l'essaies (c'est en plus un accès en écriture), un échec se voit dans l'exécution : elle est rouge, et aucune copie n'est gardée.
 
 ### 2. Copier l'adresse de connexion
 

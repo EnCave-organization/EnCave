@@ -9,7 +9,7 @@ import { creerBaseDeTest } from "./base-de-test";
 import { effacerVisiteur, exporterCave, TABLES_EXCLUES, TABLES_EXPORTEES } from "./donnees-cave";
 import { trouverCave, type Cave } from "./offres";
 import {
-  agendasExternes, caves, demandes, journal, membres, messagesCave, messagesVisiteur, offres, paiements, reservations, visiteurs, whatsappJetons,
+  agendasExternes, caves, demandes, journal, membres, messagesCave, messagesVisiteur, offres, paiements, reservations, retraitsEquipe, visiteurs, whatsappJetons,
 } from "./schema";
 
 let b: Base;
@@ -57,6 +57,8 @@ async function nouvelleCave(slug: string) {
       });
       await tx.insert(messagesCave).values({ caveId: id, type: "nouvelle", reservationId: r.id, sujet: "Anna Müller, 2 personnes" });
       await tx.insert(paiements).values({ caveId: id, reservationId: r.id, sens: "encaissement", etat: "reussi", montantCentimes: 5000, fournisseur: "stripe", reference: "pi_1" });
+      await tx.insert(paiements).values({ caveId: id, reservationId: r.id, sens: "remboursement", etat: "reussi", montantCentimes: 1000, fournisseur: "stripe", reference: "re_1", motif: "Geste pour Anna Müller" });
+      await tx.insert(retraitsEquipe).values({ caveId: id, email: `ancien@${slug}.example` });
       await tx.insert(demandes).values({
         caveId: id, canal: "whatsapp", expediteurNom: "Anna", expediteurContact: "+41791234567", texte: "C'est Anna", etat: "brouillon",
         langue: "de", reponse: "Liebe Anna", envoi: "a_envoyer", idExterne: "wamid.41791234567",
@@ -108,6 +110,8 @@ describe("export d'une cave", () => {
     const tout = readdirSync(cible).map((f) => readFileSync(join(cible, f), "utf8")).join("\n");
     expect(tout).toContain("Anna Müller");
     expect(tout).toContain("claire@cave-a.example");
+    // `retraits_equipe` se lit hors du rôle applicatif : le filtre sur la cave est écrit à la main.
+    expect(tout).toContain("ancien@cave-a.example");
     expect(tout).not.toContain("cave-b");
     expect(tout).not.toContain(caveB.id);
     for (const secret of [caveA.fluxJeton, "acct_secret_cave-a", "secret-cave-a.ics", "jeton-whatsapp-cave-a"]) expect(tout).not.toContain(secret);
@@ -142,8 +146,12 @@ describe("effacer un visiteur", () => {
     const [r] = await avecCave(caveA.id, (tx) => tx.select().from(reservations), b);
     expect(r).toMatchObject({ numero: avant.numero, date: "2026-12-08", montantCentimes: 5000, statut: "confirmee", remarques: "" });
     expect(r.jeton).not.toBe(avant.jeton);
-    const [p] = await avecCave(caveA.id, (tx) => tx.select().from(paiements), b);
-    expect(p).toMatchObject({ montantCentimes: 5000, reference: "pi_1" });
+    const argent = await avecCave(caveA.id, (tx) => tx.select().from(paiements).orderBy(paiements.montantCentimes), b);
+    // Le motif d'un remboursement est un texte libre : remplacé. Montants, dates et références restent.
+    expect(argent).toEqual([
+      expect.objectContaining({ montantCentimes: 1000, reference: "re_1", motif: "effacé" }),
+      expect.objectContaining({ montantCentimes: 5000, reference: "pi_1", motif: "" }),
+    ]);
     const [m] = await avecCave(caveA.id, (tx) => tx.select().from(messagesVisiteur), b);
     expect(m).toMatchObject({ etat: "bloque", destinataire: null, sujet: null, details: { montantCentimes: 5000 } });
     const [d] = await avecCave(caveA.id, (tx) => tx.select().from(demandes), b);
@@ -158,5 +166,49 @@ describe("effacer un visiteur", () => {
     const r = await effacerVisiteur("cave-a", "personne@exemple.ch", { b, confirmer: true });
     expect(r).toMatchObject({ visiteurs: [], demandes: 0 });
     expect(await photo(caveA)).toBe(avant);
+  });
+});
+
+describe("effacer un visiteur : fiches en double et échec en cours de route", () => {
+  let cave: Cave;
+  let double: string;
+
+  beforeAll(async () => {
+    cave = await nouvelleCave("cave-c");
+    // Le module en ligne cherche par e-mail : la même personne, notée au téléphone, a une seconde fiche.
+    await avecCave(
+      cave.id,
+      async (tx) => {
+        await tx.update(visiteurs).set({ telephone: null });
+        const [v] = await tx.insert(visiteurs).values({ caveId: cave.id, nom: "Anna Muller", telephone: "+41791234567", langue: "de" }).returning({ id: visiteurs.id });
+        double = v.id;
+      },
+      b,
+    );
+  });
+
+  it("sans option : la fiche liée est signalée et reste intacte", async () => {
+    const r = await effacerVisiteur("cave-c", "anna@exemple.ch", { b, maintenant: MAINTENANT });
+    expect(r.liees).toEqual([expect.objectContaining({ id: double, raisons: ["même nom"] })]);
+    expect(r.reservations[0].avertissement).toContain("ne pourra plus annuler en ligne");
+  });
+
+  it("refuse d'inclure une fiche qui n'est pas signalée", async () => {
+    await expect(effacerVisiteur("cave-c", "anna@exemple.ch", { b, inclure: [crypto.randomUUID()], confirmer: true })).rejects.toThrow(/pas signalée/);
+  });
+
+  it("une étape échoue (la dernière, le journal) : rien n'est effacé", async () => {
+    await b.execute(sql`create function refuser_maj() returns trigger language plpgsql as $$ begin raise exception 'panne'; end $$`);
+    await b.execute(sql`create trigger panne before update on journal for each row execute function refuser_maj()`);
+    const avant = await photo(cave);
+    await expect(effacerVisiteur("cave-c", "anna@exemple.ch", { b, maintenant: MAINTENANT, confirmer: true })).rejects.toThrow();
+    expect(await photo(cave)).toBe(avant);
+    await b.execute(sql`drop trigger panne on journal`);
+  });
+
+  it("avec inclure : les deux fiches sont effacées", async () => {
+    await effacerVisiteur("cave-c", "anna@exemple.ch", { b, maintenant: MAINTENANT, inclure: [double], confirmer: true });
+    const fiches = await avecCave(cave.id, (tx) => tx.select().from(visiteurs), b);
+    expect(fiches.map((v) => [v.nom, v.email, v.telephone])).toEqual([["Visiteur effacé", null, null], ["Visiteur effacé", null, null]]);
   });
 });

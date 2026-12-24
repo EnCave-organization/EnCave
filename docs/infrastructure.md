@@ -77,7 +77,7 @@ Pour une cave pilote, `pnpm cave:creer` publie directement et rattache la fiche 
 Pas d'écran pour l'instant : le chef de cave lance ces commandes, avec `DATABASE_URL_UNPOOLED` (ou `DATABASE_URL`) dans l'environnement.
 
 - `pnpm cave:exporter <slug> <dossier>` : un fichier JSON par table de la cave, dans un dossier vide hors de tout dépôt Git. Sans jeton ni secret de prestataire. Les photos restent des adresses Vercel Blob.
-- `pnpm cave:effacer-visiteur <slug> <e-mail ou téléphone> [--confirmer]` : sans `--confirmer`, liste seulement. Avec, anonymise le visiteur, ses réservations, messages et demandes ; numéros, dates et montants restent ; l'action est au journal.
+- `pnpm cave:effacer-visiteur <slug> <e-mail ou téléphone> [--inclure=<id,id>] [--confirmer]` : sans `--confirmer`, liste seulement, dont les visites à venir (leur lien d'annulation ne marchera plus) et les fiches probablement liées (même nom, même téléphone ou e-mail proche). Ces fiches ne sont effacées que si leur identifiant est donné à `--inclure`. Avec `--confirmer`, anonymise le visiteur, ses réservations, messages, demandes et motifs de remboursement ; numéros, dates, montants et références restent ; l'action est au journal.
 - **L'effacement ne touche pas** : les copies de sauvegarde (30 jours), Stripe, Brevo, la boîte e-mail et le WhatsApp de la cave, ses agendas reliés, le texte libre des blocages et fermetures.
 - La fermeture d'un compte (supprimer une cave) n'existe pas encore.
 

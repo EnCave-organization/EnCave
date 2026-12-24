@@ -1,17 +1,17 @@
 /**
  * Référence, sections 9 et 12 : « une cave peut exporter toutes ses données » et « la cave supprime
  * les données d'un visiteur en un geste ». Sans écran pour l'instant : `pnpm cave:exporter` et
- * `pnpm cave:effacer-visiteur`, lancées par le chef de cave. Tout passe par `avecCave` (cloisonnement).
+ * `pnpm cave:effacer-visiteur`, lancées par le chef de cave. Tout se lit et s’écrit sous le cloisonnement (cave déclarée, rôle applicatif).
  */
-import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { ETATS_OUVERTS } from "@/domaine/demandes/choix";
 import { dateLocale } from "@/domaine/calendrier/heure";
+import { MOTIFS_ANNULATION, MOTIFS_REFUS } from "@/domaine/reservations/choix";
 import { normaliserContact } from "@/domaine/reservations/regles";
-import { avecCave, type Base, type Transaction } from "./client";
+import { avecCave, base, type Base, type Transaction } from "./client";
 import { trouverCave } from "./offres";
 import * as s from "./schema";
 
@@ -92,9 +92,11 @@ export async function exporterCave(
 ): Promise<{ dossier: string; lignes: Record<string, number> }> {
   const cible = verifierDossier(dossier);
   const cave = await caveOuErreur(slug, b);
-  const donnees = await avecCave(
-    cave.id,
+  // Un seul instantané pour toutes les tables. `avecCave` ne règle pas l'isolation : la transaction est ouverte ici,
+  // avec les mêmes deux réglages (la cave, puis le rôle applicatif).
+  const donnees = await (b ?? base()).transaction(
     async (tx) => {
+      await tx.execute(sql`select set_config('app.cave_id', ${cave.id}, true), set_config('role', 'encave_app', true)`);
       const d: Record<string, Record<string, unknown>[]> = {};
       d.caves = await tx.select().from(s.caves).where(eq(s.caves.id, cave.id));
       for (const [nom, table] of Object.entries(TABLES)) d[nom] = await tx.select().from(table);
@@ -105,7 +107,7 @@ export async function exporterCave(
       d.retraits_equipe = await tx.select().from(s.retraitsEquipe).where(eq(s.retraitsEquipe.caveId, cave.id));
       return d;
     },
-    b,
+    { isolationLevel: "repeatable read", accessMode: "read only" },
   );
   await mkdir(cible, { recursive: true });
   const lignes: Record<string, number> = {};
@@ -130,10 +132,42 @@ export function contactRecherche(saisi: string): { email: string | null; telepho
   throw new Error("Donne un e-mail ou un numéro de téléphone complet.");
 }
 
+type Fiche = { id: string; nom: string; email: string | null; telephone: string | null };
+
+const nomNu = (nom: string) => nom.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+/** La partie avant « @ », sans points ni « +étiquette ». */
+const emailProche = (email: string) => email.toLowerCase().split("@")[0].split("+")[0].replaceAll(".", "");
+const finDuNumero = (t: string) => t.replace(/\D/g, "").slice(-CHIFFRES_MIN);
+
+/** Les autres fiches qui sont peut-être la même personne. Signalées, jamais effacées d'office. */
+export function fichesLiees(toutes: Fiche[], trouvees: Fiche[]): (Fiche & { raisons: string[] })[] {
+  const ids = new Set(trouvees.map((f) => f.id));
+  return toutes.flatMap((f) => {
+    if (ids.has(f.id)) return [];
+    const raisons = [
+      f.telephone && trouvees.some((t) => t.telephone && finDuNumero(t.telephone) === finDuNumero(f.telephone!)) && "même téléphone",
+      trouvees.some((t) => nomNu(t.nom) === nomNu(f.nom)) && "même nom",
+      f.email && trouvees.some((t) => t.email && emailProche(t.email) === emailProche(f.email!)) && "e-mail proche",
+    ].filter((x): x is string => !!x);
+    return raisons.length ? [{ ...f, raisons }] : [];
+  });
+}
+
+/** Une visite encore à venir : après l'effacement, son lien personnel ne marche plus. */
+export function avertissement(r: { date: string; heure: string; statut: string }, aujourdhui: string): string {
+  if (r.date < aujourdhui || !["a_payer", "demandee", "confirmee"].includes(r.statut)) return "";
+  return `visite à venir le ${r.date} à ${r.heure} : le visiteur ne pourra plus annuler en ligne`;
+}
+
+/** Les motifs choisis dans une liste restent (« Paiement non reçu à temps » est aussi relu par les paiements). */
+const MOTIFS_CONNUS = [...MOTIFS_ANNULATION, ...MOTIFS_REFUS, "Paiement non reçu à temps"];
+
 export type Effacement = {
   confirme: boolean;
-  visiteurs: { id: string; nom: string; email: string | null; telephone: string | null }[];
-  reservations: { numero: number; date: string; heure: string; statut: string; aVenir: boolean }[];
+  visiteurs: Fiche[];
+  /** Fiches probablement liées, non comprises dans l'effacement. */
+  liees: (Fiche & { raisons: string[] })[];
+  reservations: { numero: number; date: string; heure: string; statut: string; avertissement: string }[];
   demandes: number;
   messages: number;
   alertes: number;
@@ -145,18 +179,21 @@ const sansTexteLibre = (colonne: typeof s.messagesVisiteur.details | typeof s.me
 export async function effacerVisiteur(
   slug: string,
   contact: string,
-  { confirmer = false, b, maintenant = new Date() }: { confirmer?: boolean; b?: Base; maintenant?: Date } = {},
+  { confirmer = false, inclure = [], b, maintenant = new Date() }: { confirmer?: boolean; inclure?: string[]; b?: Base; maintenant?: Date } = {},
 ): Promise<Effacement> {
   const demande = contactRecherche(contact);
   const cave = await caveOuErreur(slug, b);
   return avecCave(
     cave.id,
     async (tx) => {
-      const trouves = await tx
+      const fiches = await tx
         .select({ id: s.visiteurs.id, nom: s.visiteurs.nom, email: s.visiteurs.email, telephone: s.visiteurs.telephone })
-        .from(s.visiteurs)
-        .where(demande.email ? sql`lower(${s.visiteurs.email}) = ${demande.email}` : eq(s.visiteurs.telephone, demande.telephone!))
-        .for("update");
+        .from(s.visiteurs);
+      const exactes = fiches.filter((f) => (demande.email ? f.email?.toLowerCase() === demande.email : f.telephone === demande.telephone));
+      const signalees = fichesLiees(fiches, exactes);
+      const choisies = signalees.filter((f) => inclure.includes(f.id));
+      if (choisies.length !== new Set(inclure).size) throw new Error("Une fiche à inclure n'est pas signalée comme liée à ce contact.");
+      const trouves: Fiche[] = [...exactes, ...choisies.map(({ id, nom, email, telephone }) => ({ id, nom, email, telephone }))];
       const ids = trouves.map((v) => v.id);
       const resas = ids.length ? await tx.select().from(s.reservations).where(inArray(s.reservations.visiteurId, ids)) : [];
       const resaIds = resas.map((r) => r.id);
@@ -166,7 +203,7 @@ export async function effacerVisiteur(
         [demande, ...trouves].flatMap((c) => [c.email?.toLowerCase(), c.telephone]).filter((x): x is string => !!x),
       );
       const toutes = await tx
-        .select({ id: s.demandes.id, contact: s.demandes.expediteurContact, visiteurId: s.demandes.visiteurId, reservationId: s.demandes.reservationId, etat: s.demandes.etat, envoi: s.demandes.envoi })
+        .select({ id: s.demandes.id, contact: s.demandes.expediteurContact, visiteurId: s.demandes.visiteurId, reservationId: s.demandes.reservationId })
         .from(s.demandes);
       const siennes = toutes.filter((d) => {
         const c = normaliserContact(d.contact);
@@ -184,7 +221,8 @@ export async function effacerVisiteur(
       const rapport: Effacement = {
         confirme: confirmer,
         visiteurs: trouves,
-        reservations: resas.map((r) => ({ numero: r.numero, date: r.date, heure: r.heure, statut: r.statut, aVenir: r.date >= aujourdhui && !r.statut.startsWith("annulee") })),
+        liees: signalees.filter((f) => !inclure.includes(f.id)),
+        reservations: resas.map((r) => ({ numero: r.numero, date: r.date, heure: r.heure, statut: r.statut, avertissement: avertissement(r, aujourdhui) })),
         demandes: siennes.length,
         messages: messages.length,
         alertes: alertes.length,
@@ -195,11 +233,23 @@ export async function effacerVisiteur(
         await tx.update(s.visiteurs).set({ nom: "Visiteur effacé", email: null, telephone: null, avisInviteLe: null }).where(inArray(s.visiteurs.id, ids));
       }
       // Numéro, date, montant et statut restent (comptabilité). Le lien personnel change : l'ancien ne montre plus rien.
-      for (const r of resas) {
+      // Le motif d'un remboursement est un texte libre (200 caractères) : remplacé, le reste du mouvement ne bouge pas.
+      if (resaIds.length) {
         await tx
           .update(s.reservations)
-          .set({ remarques: "", noteApres: "", motifAnnulation: r.motifAnnulation === null ? null : EFFACE, jeton: randomBytes(32).toString("hex"), modifieeLe: maintenant })
-          .where(eq(s.reservations.id, r.id));
+          .set({
+            remarques: "",
+            noteApres: "",
+            motifAnnulation: sql`case when ${s.reservations.motifAnnulation} is null or ${inArray(s.reservations.motifAnnulation, MOTIFS_CONNUS)} then ${s.reservations.motifAnnulation} else ${EFFACE} end`,
+            // Un jeton neuf par ligne, comme à la création (schéma).
+            jeton: sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`,
+            modifieeLe: maintenant,
+          })
+          .where(inArray(s.reservations.id, resaIds));
+        await tx
+          .update(s.paiements)
+          .set({ motif: EFFACE })
+          .where(and(inArray(s.paiements.reservationId, resaIds), ne(s.paiements.motif, "")));
       }
       if (resaIds.length) {
         await tx
@@ -218,7 +268,7 @@ export async function effacerVisiteur(
           .set({ sujet: null, erreur: null, details: sansTexteLibre(s.messagesCave.details) })
           .where(inArray(s.messagesCave.reservationId, resaIds));
       }
-      for (const d of siennes) {
+      if (siennes.length) {
         await tx
           .update(s.demandes)
           .set({
@@ -234,11 +284,11 @@ export async function effacerVisiteur(
             erreurEnvoi: null,
             // L'identifiant Meta d'un message WhatsApp contient le numéro.
             idExterne: null,
-            etat: ETATS_OUVERTS.includes(d.etat) ? "classee" : d.etat,
-            envoi: d.envoi === "a_envoyer" || d.envoi === "en_cours" || d.envoi === "echec" ? "bloque" : d.envoi,
+            etat: sql`case when ${inArray(s.demandes.etat, [...ETATS_OUVERTS])} then 'classee'::etat_demande else ${s.demandes.etat} end`,
+            envoi: sql`case when ${s.demandes.envoi} in ('a_envoyer', 'en_cours', 'echec') then 'bloque'::etat_envoi else ${s.demandes.envoi} end`,
             modifieeLe: maintenant,
           })
-          .where(eq(s.demandes.id, d.id));
+          .where(inArray(s.demandes.id, siennes.map((d) => d.id)));
       }
 
       // La trace ne recopie rien de ce qui est effacé.
