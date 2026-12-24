@@ -12,7 +12,7 @@ import { alerterCave } from "./notifications";
 import { abandonnerEnAttente, payeDe, rembourserALAnnulation } from "./argent";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Cave } from "./offres";
-import { lieuDans } from "@/domaine/offres/regles";
+import { lieuDans, textesEnFrancais } from "@/domaine/offres/regles";
 import { accepterDevis, modifierReservation, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
 import { offreTextes, offres, reservations } from "./schema";
 import { creneauxDuJour } from "@/domaine/calendrier/regles";
@@ -33,6 +33,7 @@ export type ReservationVisiteur = {
   offreTitre: string | null;
   typeOffre: TypeOffre;
   lieu: string;
+  lieuEnFrancais: boolean;
   dureeMinutes: number | null;
   annulationGratuiteHeures: number;
   etat: EtatLien;
@@ -56,17 +57,18 @@ async function heuresLibres(tx: Transaction, cave: Cave, r: typeof reservations.
     .map((c) => ({ heure: c.heure, restantes: c.restantes }));
 }
 
-export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Base): Promise<ReservationVisiteur | null> {
+export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Base, langueAffichage?: Langue): Promise<ReservationVisiteur | null> {
   return avecCave(
     cave.id,
     async (tx) => {
       const r = await parJeton(tx, jeton);
       if (!r) return null;
       const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
+      const langue = langueAffichage ?? r.langue;
       const [t] = await tx
         .select()
         .from(offreTextes)
-        .where(and(eq(offreTextes.offreId, r.offreId), eq(offreTextes.langue, r.langue)));
+        .where(and(eq(offreTextes.offreId, r.offreId), eq(offreTextes.langue, langue)));
       const etat = etatLien(r, o.annulationGratuiteHeures, maintenant);
       return {
         numero: r.numero,
@@ -78,9 +80,10 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         devis: r.devis,
         montantCentimes: r.montantCentimes,
         prixDevisCentimes: r.prixDevisCentimes,
-        offreTitre: t && (t.etat === "relu" || r.langue === LANGUE_DE_SAISIE) ? t.titre : null,
+        offreTitre: t && (t.etat === "relu" || langue === LANGUE_DE_SAISIE) ? t.titre : null,
         typeOffre: o.type,
-        lieu: lieuDans({ lieu: o.lieu, textes: t ? [t] : [] }, r.langue, cave.adresse),
+        lieu: lieuDans({ lieu: o.lieu, textes: t ? [t] : [] }, langue, cave.adresse),
+        lieuEnFrancais: textesEnFrancais(t, langue, 0, o.lieu, cave.adresse).lieu,
         dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
         annulationGratuiteHeures: o.annulationGratuiteHeures,
         etat,

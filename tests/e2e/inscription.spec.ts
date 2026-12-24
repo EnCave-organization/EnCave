@@ -41,10 +41,11 @@ test.describe("inscription des caves (D-099)", () => {
     await expect(page.getByRole("heading", { name: "Bienvenue. Retrouve ta cave" })).toBeVisible();
   }
 
-  test("/connexion et /inscription montrent le même écran « Entre dans ta cave », sans défilement horizontal", async ({ page }) => {
+  test("/connexion et /inscription ont chacune leur titre, sans défilement horizontal", async ({ page }) => {
     for (const chemin of ["/connexion", "/inscription"]) {
       await page.goto(chemin);
-      await expect(page.getByRole("heading", { name: "Entre dans ta cave" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: chemin === "/inscription" ? "Ouvre ta cave" : "Entre dans ta cave" })).toBeVisible();
+      expect((await page.getByRole("button", { name: "Recevoir mon code" }).boundingBox())?.height).toBeGreaterThanOrEqual(44);
       await expect(page.getByRole("button", { name: "Recevoir mon code" })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${chemin} déborde`).toBe(true);
     }

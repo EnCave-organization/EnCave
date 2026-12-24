@@ -8,7 +8,7 @@ import { langueDuModule } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
-import { adresse, Coquille } from "../../commun";
+import { adresse, Coquille, Lieu } from "../../commun";
 import { formaterChf } from "@/domaine/offres/format";
 import { majuscule } from "@/domaine/calendrier/format";
 
@@ -24,17 +24,18 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
   const cave = await trouverCave(slug);
   if (!cave) notFound();
   const enTetes = await headers();
-  const r = jeton?.[0] ? await lireParJeton(cave, jeton[0], new Date()) : null;
+  const choix = etat.lang ? langueDuModule(etat.lang, null, cave.langues) : undefined;
+  const r = jeton?.[0] ? await lireParJeton(cave, jeton[0], new Date(), undefined, choix) : null;
   if (jeton?.[0] && !r) notFound();
   // La langue touchée par le visiteur passe d'abord : changer de langue ici garde « C'est réservé », sans retour au début.
-  const langue = etat.lang ? langueDuModule(etat.lang, null, cave.langues) : (r?.langue ?? langueDuModule(undefined, enTetes.get("accept-language"), cave.langues));
+  const langue = choix ?? r?.langue ?? langueDuModule(undefined, enTetes.get("accept-language"), cave.langues);
   const T = TEXTES_MODULE[langue];
   const L = LIBELLES[langue];
   const [titre, texte] =
     r?.statut === "demandee" ? (r.devis ? [T.devis, T.devisFin] : [T.demande, T.demandeTexte(cave.demandeDelaiHeures)]) : [T.fait, T.faitTexte];
 
   return (
-    <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/merci${jeton?.[0] ? `/${jeton[0]}` : ""}`}>
+    <Coquille visite={r} cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/merci${jeton?.[0] ? `/${jeton[0]}` : ""}`}>
       <div className="mod-done" role="status">
         <h1 className="mod-titre mod-titre--fin">{titre}</h1>
         <p className="mod-lead">{texte}</p>
@@ -57,7 +58,7 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
             {r.lieu && (
               <div>
                 <dt>{L.lieu}</dt>
-                <dd>{r.lieu}</dd>
+                <dd><Lieu visite={r} mention={T.enFrancais} /></dd>
               </div>
             )}
             {r.paye.centimes > 0 && (
