@@ -13,6 +13,7 @@ import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { creerDans, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
 import { verifierSaisie } from "@/domaine/reservations/regles";
 import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
+import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
 import { envoyerTexte } from "@/connecteurs/whatsapp/client";
 import { configWhatsApp, decisionWhatsApp, RAISON_WHATSAPP, type ConfigWhatsApp } from "@/domaine/whatsapp/regles";
@@ -178,7 +179,9 @@ export async function recevoirDemande(
         reponse = composerReponse({
           langue: langueVisiteur,
           nom: nom || null,
-          offre: { ...versDemande(o), titre: titreEn(o, langueVisiteur) },
+          offre: { ...o, titre: titreEn(o, langueVisiteur) },
+          enLigneDisponible: enLigneDisponible(cave),
+          modePaiement: o.modePaiement,
           dateVoulue: analyse!.date!,
           personnes: d.personnes,
           creneaux: d.creneaux,

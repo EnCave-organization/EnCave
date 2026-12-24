@@ -111,7 +111,7 @@ describe("E4.1 — confirmation et garde-fou des envois (D-064)", () => {
     expect(compte.simule).toBe(1);
     const [m] = await messagesDe(cave, id);
     expect(m.etat).toBe("simule");
-    expect(m.sujet).toBe("Ihre Buchung ist bestätigt");
+    expect(m.sujet).toBe("Ihre Buchung ist bestätigt · Dienstag, 8. Dezember 2026, 10:00 Uhr");
     expect(m.destinataire).toBe("katrin@test.ch");
     const apercu = (await apercuMessage(cave, m.id, b))!;
     expect(apercu.texte).toContain("Degustation der einheimischen Rebsorten");
@@ -201,9 +201,9 @@ describe("E4.2, E4.5 et rappel des demandes — la tâche du soir", () => {
     const config = configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.test", EMAILS_ADRESSES_TEST: "katrin@test.ch,bonjour@soir.test" });
     await envoyerPourCave(cave, { maintenant: SOIR, config, adresse: ADRESSE, envoyer }, b);
     const resume = envoyes.find((e) => e.a.email === "bonjour@soir.test")!;
-    expect(resume.sujet).toBe("Demain, mardi 8 décembre : 4 personnes");
+    expect(resume.sujet).toBe("Demain, mardi 8 décembre : 4 personnes confirmées");
     expect(resume.texte).toContain("10:00 Dégustation des cépages : Katrin Weber, 2 pers., allemand");
-    expect(envoyes.find((e) => e.sujet.startsWith("Morgen ist es so weit"))?.a.email).toBe("katrin@test.ch");
+    expect(envoyes.find((e) => e.sujet.startsWith("Ihr Besuch"))?.a.email).toBe("katrin@test.ch");
   });
 
   it("résumé coupé par la cave : rien ; demande restée sans réponse : la cave est relancée une fois", async () => {

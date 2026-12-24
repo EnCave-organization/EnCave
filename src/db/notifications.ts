@@ -21,6 +21,7 @@ import {
   ETAT_DE,
   rappelDu,
   rendreAlerte,
+  etatLien,
   rendreMessageVisiteur,
   rendreResume,
   REPRISE_EN_COURS_MINUTES,
@@ -295,7 +296,12 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
     const o = os.find((x) => x.id === r.offreId)!;
     const offreTitre = titre(o.id, m.langue);
     const lien = lienPersonnel(adresse, cave.slug, r.jeton);
+    const details = m.details as Record<string, unknown>;
     const rendu = rendreMessageVisiteur({
+      etat: etatLien(r, o.annulationGratuiteHeures, maintenant),
+      remboursement: details.remboursementId
+        ? argent.find((p) => p.reservationId === r.id && p.sens === "remboursement" && p.id === details.remboursementId)?.etat
+        : undefined,
       type: m.type,
       langue: m.langue,
       cave: { nom: cave.nom, telephone: cave.telephone, signature: cave.signature },
@@ -310,7 +316,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
       numero: r.numero,
       nom: v.nom,
       lien,
-      details: m.details as Record<string, unknown>,
+      details,
       modele: modele(m.type, m.langue),
       paye: payePour(r.id),
     });
@@ -369,6 +375,7 @@ async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.
         nom: x.nom,
         langue: x.r.langue,
         lien: `${espace}/reservations/${x.r.id}`,
+        details: m.details as Record<string, unknown>,
         demande: (m.details as { demande?: boolean }).demande === true,
       });
     }
@@ -425,6 +432,7 @@ export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, mode
         numero: x.r.numero,
         nom: x.nom,
         lien: lienPersonnel(adresseApp(), cave.slug, x.r.jeton),
+        etat: etatLien(x.r, o.annulationGratuiteHeures, maintenant),
         details: type === "devis" ? { prixCentimes: x.r.prixDevisCentimes ?? Math.round(montant / Math.max(1, x.r.adultes + x.r.enfants)), montantCentimes: montant } : {},
         modele,
       });

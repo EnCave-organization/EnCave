@@ -324,12 +324,12 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
       const [o] = await tx.select({ h: offres.annulationGratuiteHeures }).from(offres).where(eq(offres.id, r.offreId));
       await abandonnerEnAttente(tx, id);
       const rembourse = await rembourserALAnnulation(tx, c, r, statut === "annulee_visiteur" ? "visiteur" : "cave", o.h, new Date());
-      await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }), ...(rembourse && { rembourseCentimes: rembourse }) });
+      await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }), ...(rembourse && { rembourseCentimes: rembourse.rembourseCentimes }) });
       // D-068 : une erreur de la cave ne devient jamais un message au visiteur.
       // Un paiement jamais fait : le visiteur n'a reçu aucune confirmation, on ne lui annonce pas d'annulation.
-      if (!erreur && r.statut !== "a_payer") await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...(rembourse && { rembourseCentimes: rembourse }) });
+      if (!erreur && r.statut !== "a_payer") await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...rembourse });
       // Mais de l'argent rendu se dit toujours : le visiteur a bien payé (campagne secrétaire E6 à E8).
-      if (erreur && rembourse > 0) await prevenir(tx, caveId, r, "remboursement", { montantCentimes: rembourse });
+      if (erreur && rembourse) await prevenir(tx, caveId, r, "remboursement", { montantCentimes: rembourse.rembourseCentimes, remboursementId: rembourse.remboursementId });
     },
     b,
   );
@@ -419,11 +419,12 @@ export function modifierReservation(
         .set({ date: c.date, heure: c.heure, adultes: c.adultes, enfants: c.enfants, remarques: c.remarques.trim(), montantCentimes: montant, forcee: r.forcee || forcee, modifieeLe: new Date() })
         .where(eq(reservations.id, id));
       await noter(tx, cave.id, "reservation", id, action, { changements, forcee }, par);
+      const modification = { de: r.date, vers: c.date, heureAvant: r.heure, heure: c.heure, personnesAvant: avant, personnes: apres };
       if ((deplacee || apres !== avant) && r.statut === "confirmee") {
-        await prevenir(tx, cave.id, r, "modification", { de: r.date, vers: c.date, heure: c.heure, personnes: apres });
+        await prevenir(tx, cave.id, r, "modification", modification);
       }
       // E4.4 — La cave est alertée de ce qu'elle n'a pas fait elle-même.
-      if (par !== "cave") await alerterCave(tx, cave.id, id, "modification", { changements });
+      if (par !== "cave") await alerterCave(tx, cave.id, id, "modification", { changements, ...modification });
     },
     b,
   );
