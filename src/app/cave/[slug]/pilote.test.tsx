@@ -9,12 +9,12 @@ import Nouvelle from "./offres/nouvelle/page";
 import { Boite } from "./demandes/boite";
 
 const props = { params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({}) };
-const cave = { slug: "cave", acces: { role: "proprietaire" }, demonstration: true, paiementTwint: true, paiementPret: true, raisonSociale: "", adresse: "Rue du Vin 1, 1926 Fully", email: "a@example.org", formeJuridique: "sa", langues: ["fr"] };
+const cave = { alertes: [], slug: "cave", acces: { role: "proprietaire" }, demonstration: true, paiementTwint: true, paiementPret: true, raisonSociale: "", adresse: "Rue du Vin 1, 1926 Fully", email: "a@example.org", formeJuridique: "sa", langues: ["fr"] };
 const offre = { id: "o", statut: "publiee", textes: [{ langue: "fr", titre: "Visite" }], dureeMinutes: 60 };
 const invite = { id: "r", offreId: "o", heure: "23:59", statut: "confirmee", nom: "Rossi", adultes: 2, enfants: 1, options: [], langue: "fr", montantCentimes: 5000 };
 const jour = { offres: [offre], invites: [invite], dispo: { fermetures: [], reservations: [], externes: [] }, demandes: 1,
   aTraiter: [1, 2, 3].map(id => ({ id, devis: "a_chiffrer", date: "2027-01-01", heure: "10:00", nom: "Groupe " + id, personnes: 8 })) };
-vi.mock("./donnees", () => ({ caveOu404: vi.fn(() => cave) }));
+vi.mock("./donnees", () => ({ initiales: () => "CV", caveOu404: vi.fn(() => cave) }));
 vi.mock("@/db/jour", () => ({ lireJournee: vi.fn(() => jour) }));
 vi.mock("@/db/offres", () => ({ listerOffres: () => [] }));
 vi.mock("./offres/fiche", () => ({ FicheOffre: () => null }));
@@ -24,8 +24,8 @@ vi.mock("@/domaine/calendrier/regles", async (importer) => ({
   creneauxSurPlage: vi.fn((_: unknown, date: string) => [{ date, offreId: "o", heure: "23:59", prises: 0, capacite: 12, etat: "ouvert" }]),
 }));
 vi.mock("@/connecteurs/paiement/prestataire", () => ({ compteDuMode: () => "compte", peutRelierStripe: () => true, enLigneDisponible: () => true, configPaiement: vi.fn(() => ({ mode: "test" })) }));
-vi.mock("@/db/demandes", () => ({ listerDemandes: (_: unknown, f: string, maintenant: Date) => ({
-  aTraiter: 1, ignoreesSemaine: 0, liste: [19, 2, 1, 0].map(j => ({ id: String(j), canal: "email", etat: "brouillon", expediteurNom: "Anna", texte: "Bonjour", langue: "de", recueLe: new Date(+maintenant - j * 86400000) })),
+vi.mock("@/db/demandes", () => ({ compterDemandes: () => 0, lireDemande: vi.fn(), listerDemandes: (_: unknown, f: string, maintenant: Date) => ({
+  aTraiter: 1, ignoreesSemaine: 0, liste: [19, 2, 1, 0].map(j => ({ id: String(j), date: j === 19 ? "2020-01-01" : null, canal: "email", etat: "brouillon", expediteurNom: "Anna", texte: "Bonjour", langue: "de", recueLe: new Date(+maintenant - j * 86400000) })),
 }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("./agenda/glisser", () => ({ GlisserCreneaux: () => null, GlisserReservations: ({ children }: React.PropsWithChildren) => children, GlisserPlage: () => null }));
@@ -137,4 +137,93 @@ it("sert les liens de réglage avant que le bouton soit prêt", () => {
   const doc = new DOMParser().parseFromString(html, "text/html");
   expect(doc.querySelector("nav a[aria-current=page]")?.textContent).toBe("Module du site");
   expect(doc.querySelector("button")?.hasAttribute("data-pret")).toBe(false);
+});
+
+vi.mock("@/db/notifications", () => ({ adresseApp: () => "https://example.org", compterEnvois: () => ({ envoye: 4, bloque: 17 }), lireModeles: () => ({ modeles: [] }) }));
+vi.mock("./nav-lien", () => ({ NavLien: () => null }));
+const exemple = { id: "d", canal: "email", expediteurNom: "Anna", expediteurContact: "a@example.org", langue: "de", recueLe: new Date(), date: "2020-01-01", offreId: "o", heure: "10:00", reponse: "Guten Tag", creneauxProposes: [{ date: "2020-01-01", heure: "10:00" }] };
+async function ouvrir(champs: object) {
+  const { lireDemande } = await import("@/db/demandes");
+  vi.mocked(lireDemande).mockResolvedValueOnce({ ...exemple, ...champs } as unknown as Awaited<ReturnType<typeof lireDemande>>);
+  return render(await Boite({ cave: cave as unknown as Parameters<typeof Boite>[0]["cave"], id: "d", q: {} }));
+}
+
+it.each(["Bonjour", null])("écarte un brouillon périmé et montre le français disponible (%s)", async reponseFr => {
+  await ouvrir({ etat: "brouillon", reponseFr });
+  expect(screen.getByText(/La date proposée est passée/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Envoyer la réponse" })).toBeNull();
+  expect(screen.getByText(reponseFr ?? "Traduction non disponible", { selector: "p" })).toBeVisible();
+});
+
+it("transmet la demande à la saisie sans exposer les coordonnées", async () => {
+  await ouvrir({ etat: "a_chiffrer" });
+  const url = new URL(screen.getByText("Inscrire la demande").closest("a")!.href);
+  expect(Object.fromEntries(url.searchParams)).toEqual({ demande: "d", o: "o", d: exemple.date, h: exemple.heure });
+});
+
+it("propose d’ouvrir la visite passée et annonce la prochaine à la cave vide", async () => {
+  const { lireJournee } = await import("@/db/jour");
+  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites: [], prochaine: { date: "2099-01-09", heure: "10:00", nom: "Rey", personnes: 2 },
+    aTraiter: [{ ...jour.aTraiter[0], date: "2020-01-01", tenueJusquAu: new Date(Date.now() - 17 * 86400000) }] } as unknown as Awaited<ReturnType<typeof lireJournee>>);
+  render(await Jour(props));
+  expect(screen.getByText(/Prochaine visite.*Rey, 2 personnes/)).toBeVisible();
+  expect(screen.getByText(/date passée.*en retard de 17 jours/)).toBeVisible();
+  expect(screen.getByText(/date passée.*en retard/).closest("li")).toHaveTextContent("Ouvrir");
+});
+
+it("accorde les nombres de messages sans supposer la cause du blocage", async () => {
+  const { default: Messages } = await import("./reglages/messages/page");
+  render(await Messages(props));
+  expect(screen.getByText(/4 envoyés, 17 non envoyés/)).not.toHaveTextContent(/aux vrais visiteurs/);
+});
+
+it("propose le lien et le QR avant le code", async () => {
+  const { default: Site } = await import("./reglages/site/page");
+  const { container } = render(await Site(props));
+  expect(screen.getByText("Copier le code")).toBeVisible();
+  expect(screen.getByText("Copier l’adresse de la page")).toBeVisible();
+  expect(screen.getByText(/Enregistrer \(ou Mettre à jour\)/)).toBeVisible();
+  expect(container.querySelector(".reglages-module h2")).toHaveTextContent("Le plus simple");
+  expect(screen.getByLabelText("Comment montrer la réservation")).toHaveClass("choix-site");
+});
+
+it("nomme le micro à l’écran", async () => {
+  const { Coquille } = await import("./coquille");
+  const html = renderToStaticMarkup(await Coquille({ ...props, children: null }));
+  expect(html).toContain(">Dicter<");
+});
+
+it("permet de classer depuis la liste et compte les jours après 48 h", async () => {
+  render(await Boite({ cave: cave as unknown as Parameters<typeof Boite>[0]["cave"], q: {} }));
+  expect(screen.getByText(/date passée.*en retard de 17 jours/)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Classer" })).toBeVisible();
+});
+
+it("masque le nom de la prochaine visite à l’accueil", async () => {
+  const { lireJournee } = await import("@/db/jour");
+  const { caveOu404 } = await import("./donnees");
+  vi.mocked(caveOu404).mockResolvedValueOnce({ ...cave, acces: { role: "accueil" } } as never);
+  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites: [], prochaine: { date: "2099-01-09", heure: "10:00", nom: "Rey", personnes: 2 } } as never);
+  render(await Jour(props));
+  expect(screen.getByText(/Prochaine visite.*10:00.*2 personnes/)).not.toHaveTextContent("Rey");
+});
+
+it("permet de rouvrir une demande classée", async () => {
+  await ouvrir({ etat: "classee" });
+  expect(screen.getByText("Remettre dans les demandes à traiter")).toBeVisible();
+});
+
+it("compte les jours civils suisses même à l’heure d’hiver", async () => {
+  const { retardEnJours } = await import("@/domaine/jour/regles");
+  expect(retardEnJours(new Date("2026-10-24T09:00Z"), new Date("2026-10-25T10:00Z"))).toBe("en retard de 1 jour");
+  expect(retardEnJours(new Date("2026-12-20T23:01Z"), new Date("2026-12-21T22:30Z"))).toBe("en retard depuis aujourd’hui");
+});
+
+it.each([
+  ["whatsapp", "bloque", "WhatsApp n'est pas relié : copie la réponse dans WhatsApp.", "WhatsApp n'est pas relié"],
+  ["email", "a_envoyer", null, "Ta cave est en cours de vérification"],
+] as const)("explique le blocage %s", async (canal, envoi, erreurEnvoi, motif) => {
+  const { container } = await ouvrir({ etat: "repondue", canal, envoi, erreurEnvoi, reponduLe: new Date() });
+  expect(container.querySelector(".bubble--out")).toHaveTextContent(motif);
+  expect(container.querySelector(".bubble--out")).not.toHaveTextContent("aux vrais visiteurs");
 });

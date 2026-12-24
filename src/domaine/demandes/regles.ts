@@ -267,3 +267,16 @@ export function composerReponse(p: {
   const sujet = `${M.sujet(p.offre.titre)} · ${jour(dates.length === 1 ? dates[0] : p.dateVoulue)}${horaire}`;
   return { sujet, texte: lignes.join("\n").replace(/\n{3,}/g, "\n\n").trim() };
 }
+
+// Le texte peut citer chaque proposition. En retirer une du JSON ne corrige pas le message.
+export function propositionsIndisponibles(
+  d: { offreId: string | null; adultes: number | null; enfants: number | null; creneaux: CreneauPropose[] },
+  ctx: ContexteDecision,
+): number {
+  const n = (d.adultes ?? 0) + (d.enfants ?? 0);
+  const offre = ctx.offres.find(o => o.id === d.offreId);
+  return d.creneaux.filter(c =>
+    !offre || c.date < ctx.aujourdhui || c.date > ctx.dernierJour ||
+    !ctx.creneauxDu(offre.id, c.date).some(x => x.heure === c.heure && !x.horsGrille && x.etat === "ouvert" && x.restantes >= n)
+  ).length;
+}

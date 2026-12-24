@@ -4,16 +4,17 @@ import { Copier } from "@/composants/copier";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { listerDemandes, lireDemande, type FicheDemande, type LigneDemande } from "@/db/demandes";
-import { dateLocale, heureLocale } from "@/domaine/calendrier/heure";
+import { dateLocale, heureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { retardEnJours } from "@/domaine/jour/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { ETATS_A_TRAITER, CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMANDE, type CanalDemande, type EtatDemande } from "@/domaine/demandes/choix";
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { LANGUE_DE_SAISIE, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
-import { configEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
+import { configEnvoi, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
-import { classer, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
+import { classer, rouvrir, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
 import { messageDe } from "@/lib/message";
 
 const CANAL: Record<CanalDemande, { libelle: string; icone: typeof Mail }> = {
@@ -39,7 +40,7 @@ const MESSAGES: Record<string, string> = {
   traduite: "Réponse traduite. Relis-la, puis envoie.",
   classee: "Demande classée sans réponse.",
   inscrite: "La réservation est inscrite. Les places ont été revérifiées.",
-  remplis: "Les créneaux proposés se sont remplis entre-temps : rien n'est parti. Réponds à la main.",
+  remplis: "Un créneau proposé n’est plus disponible. Rien n’est parti. Réponds à la main.",
 };
 
 const MESSAGE_ENVOYEE_ESSAI = "Réponse validée. Mode essai : elle est prête, mais rien ne part.";
@@ -73,6 +74,7 @@ function Ligne({ d, slug, courant, maintenant }: { d: LigneDemande; slug: string
   const reception = dateLocale(d.recueLe);
   const jours = (Date.parse(jour) - Date.parse(reception)) / 86_400_000;
   const anciennete = jours <= 0 ? "Aujourd’hui" : jours === 1 ? "Hier" : `Il y a ${jours} jours`;
+  const passee = d.date && d.date < jour && ETATS_A_TRAITER.includes(d.etat);
   const retard = age > 48 * 3_600_000 && ETATS_A_TRAITER.includes(d.etat);
   return (
     <li className={`ec-row ib-item${courant ? " is-cur" : ""}`}>
@@ -89,6 +91,10 @@ function Ligne({ d, slug, courant, maintenant }: { d: LigneDemande; slug: string
         <div className="ec-row-sub ib-text">{`${d.sujet ? `${d.sujet} · ` : ""}${d.texte.replace(/\s+/g, " ")}`}</div>
         <div className="ib-pill">
           <Pastille etat={d.etat} /> <span className="ec-tag">{d.langue.toUpperCase()}</span>
+          {(passee || retard) && <strong>{[passee && "date passée", retard && retardEnJours(new Date(+d.recueLe + 48 * 3_600_000), maintenant)].filter(Boolean).join(" · ")}</strong>}
+          {passee && <form action={classer.bind(null, slug, d.id)} style={{ position: "relative" }}>
+            <button className="ec-btn" type="submit">Classer</button>
+          </form>}
         </div>
       </div>
     </li>
@@ -165,30 +171,42 @@ function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titr
   );
 }
 
-function Actions({ slug, d, ecrire, gere }: { slug: string; d: FicheDemande; ecrire: boolean; gere: boolean }) {
+function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug: string; d: FicheDemande; ecrire: boolean; gere: boolean }) {
+  if (d.etat === "classee") {
+    return (
+      <form action={rouvrir.bind(null, slug, d.id)}>
+        <button className="ec-btn" type="submit">Remettre dans les demandes à traiter</button>
+      </form>
+    );
+  }
   if (d.etat === "brouillon" && !ecrire) {
+    const passee = d.creneauxProposes.some(c => {
+      const debut = instantDepuis(c.date, c.heure);
+      return debut && debut <= maintenant;
+    });
     return (
       <section className="ec-card">
         <h2 className="ec-card-title">
           Réponse proposée <span className="ec-tag ec-tag--ai">{d.reponseFr ? "Traduite par l'IA" : "Brouillon de l'assistant"}</span>
         </h2>
+        {passee && <p className="banner banner--attention" role="alert">La date proposée est passée. Écris une nouvelle réponse.</p>}
         <form action={envoyerReponse.bind(null, slug, d.id)} className="form">
-          <textarea className="ec-input" name="reponse" rows={Math.min(14, Math.max(5, (d.reponse ?? "").split("\n").length + 1))} defaultValue={d.reponse ?? ""} required aria-label="Réponse au visiteur" />
-          {d.reponseFr && (
-            <details className="ib-fr">
-              <summary>Lire la réponse en français</summary>
-              <p>{d.reponseFr}</p>
-            </details>
+          <textarea readOnly={passee} className="ec-input" name="reponse" rows={Math.min(14, Math.max(5, (d.reponse ?? "").split("\n").length + 1))} defaultValue={d.reponse ?? ""} required aria-label="Réponse au visiteur" />
+          {d.langue !== LANGUE_DE_SAISIE && (
+            <div className="ib-fr">
+              <b>En français</b>
+              <p>{d.reponseFr?.trim() || "Traduction non disponible"}</p>
+            </div>
           )}
-          <p className="quiet">Rien ne part sans ta validation. Tu peux corriger le texte : l&apos;assistant ne promet que ce qui est dans EnCave, et les places sont revérifiées à l&apos;envoi.</p>
+          {!passee && <p className="quiet">Tu peux corriger le texte. Les places sont revérifiées à l’envoi.</p>}
           <div className="sh-foot" style={{ marginTop: 0 }}>
             <Lien className="ec-btn" href={`/cave/${slug}/demandes/${d.id}?ecrire=1`} replace scroll={false}>
               Écrire moi-même
             </Lien>
-            <button type="submit" className="ec-btn ec-btn--primary">
+            {!passee && <button type="submit" className="ec-btn ec-btn--primary">
               <Icone icone={Send} />
               Envoyer la réponse
-            </button>
+            </button>}
             <AttenteEnvoi />
           </div>
         </form>
@@ -212,7 +230,7 @@ function Actions({ slug, d, ecrire, gere }: { slug: string; d: FicheDemande; ecr
     );
   }
   if (d.etat === "a_chiffrer") {
-    const nouvelle = new URLSearchParams({ ...(d.offreId && { o: d.offreId }), ...(d.date && { d: d.date }), ...(d.heure && { h: d.heure }) });
+    const nouvelle = new URLSearchParams({ demande: d.id, ...(d.offreId && { o: d.offreId }), ...(d.date && { d: d.date }), ...(d.heure && { h: d.heure }) });
     return (
       <>
         <div className="banner banner--attention" style={{ marginTop: 0 }}>
@@ -286,15 +304,18 @@ function Actions({ slug, d, ecrire, gere }: { slug: string; d: FicheDemande; ecr
 
 function Envoi({ d, privee }: { privee: boolean; d: FicheDemande }) {
   if (!d.reponse || !d.reponduLe || !["envoyee", "inscrite", "repondue"].includes(d.etat)) return null;
+  const statut = !d.envoi ? null : privee && d.envoi === "a_envoyer" ? "Ta cave est en cours de vérification" :
+    d.canal === "whatsapp" ? d.erreurEnvoi || LIBELLES_ETAT_ENVOI[d.envoi] :
+    libelleEnvoi({ etat: d.envoi, erreur: d.erreurEnvoi, envoyeLe: null }, configEnvoi(process.env), d.expediteurContact, heureLocale);
   const aCopier = (d.envoi === "bloque" || d.envoi === "simule") && d.canal === "whatsapp";
   return (
     <div className="bubble bubble--out">
       <div className="bubble-meta">
-        {d.valideePar === "automatique" ? <span className="ec-tag ec-tag--ai">{privee ? "Réponse automatique" : "Envoyé en automatique"}</span> : `Validée par ${d.valideePar}`}
-        {d.envoi && ` · ${privee && d.envoi === "a_envoyer" ? "En attente de validation de la cave" : LIBELLES_ETAT_ENVOI[d.envoi]}`}
-        {d.erreurEnvoi && ` · ${d.erreurEnvoi}`}
+        {d.valideePar === "automatique" ? <span className="ec-tag ec-tag--ai">{privee ? "Réponse automatique" : "Validée en automatique"}</span> : `Validée par ${d.valideePar}`}
+        {statut && ` · ${statut}`}
       </div>
       {d.reponse}
+      {d.langue !== LANGUE_DE_SAISIE && <p>{d.reponseFr?.trim() || "Traduction non disponible"}</p>}
       {aCopier && (
         <p className="acts-ligne" style={{ marginTop: 12 }}>
           <Copier texte={d.reponse} libelle="Copier la réponse pour WhatsApp" />
@@ -339,7 +360,7 @@ function Detail({ slug, d, ecrire, gere, maintenant, privee }: { privee: boolean
         </div>
         <Envoi privee={privee} d={d} />
         <Compris d={d} />
-        <Actions slug={slug} d={d} ecrire={ecrire} gere={gere} />
+        <Actions maintenant={maintenant} slug={slug} d={d} ecrire={ecrire} gere={gere} />
       </div>
     </>
   );
@@ -475,7 +496,10 @@ export async function Boite({
         <Toast
           key={`${q.fait}-${q.d}`}
           texte={fait}
-          annuler={typeof q.d === "string" && /^[0-9a-f-]{36}$/.test(q.d) && !ouverte ? <Lien href={`/cave/${slug}/demandes/${q.d}`}>Voir</Lien> : undefined}
+          annuler={typeof q.d === "string" && /^[0-9a-f-]{36}$/.test(q.d) && !ouverte ? (
+            q.fait === "classee" ? <form action={rouvrir.bind(null, slug, q.d)}><button type="submit">Annuler</button></form>
+              : <Lien href={`/cave/${slug}/demandes/${q.d}`}>Voir</Lien>
+          ) : undefined}
         />
       )}
     </>

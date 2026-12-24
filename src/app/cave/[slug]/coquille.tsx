@@ -66,8 +66,8 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
               {cave.nom}
             </Lien>
             {peutAcceder(role, "assistant") && (
-              <Lien className="ec-btn ec-btn--icon topmic" href={`/cave/${slug}/assistant?micro=1`} aria-label="Dicter à l'assistant">
-                <Icone icone={Mic} />
+              <Lien className="ec-btn topmic" href={`/cave/${slug}/assistant?micro=1`} aria-label="Dicter à l'assistant">
+                <Icone icone={Mic} />Dicter
               </Lien>
             )}
           </div>

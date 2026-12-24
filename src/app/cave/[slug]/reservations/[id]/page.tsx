@@ -432,7 +432,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                 <div key={a.id} className="line">
                   <span className="t">
                     <b>{a.sujet ?? (r.canal === "site" ? "Nouvelle réservation du site" : "Alerte")}</b>
-                    <span>{libelleEnvoi({ etat: a.etat, erreur: null, envoyeLe: a.envoyeLe }, configEnvoi(process.env), cave.email, (d) => FORMAT_INSTANT.format(d))}</span>
+                    <span>{libelleEnvoi({ etat: a.etat, erreur: null, envoyeLe: a.envoyeLe }, configEnvoi(process.env), cave.email, (d) => FORMAT_INSTANT.format(d), "cave")}</span>
                   </span>
                 </div>
               ))}

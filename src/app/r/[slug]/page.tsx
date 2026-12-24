@@ -141,9 +141,18 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
     );
   }
 
-  const creneau = m.jours.find((j) => j.date === etat.date)?.creneaux.find((c) => c.heure === etat.heure);
+  const jourChoisi = m.jours.find((j) => j.date === etat.date);
+  const creneau = jourChoisi?.creneaux.find((c) => c.heure === etat.heure);
   const restantes = o.surDemande ? o.personnesMax : (creneau?.restantes ?? 0);
   const plafond = Math.min(o.personnesMax, restantes);
+  if (!plafond) {
+    return (
+      <Coquille {...base} etape={1}>
+        <p className="mod-hint" role="alert">{creneau ? T.complet : jourChoisi ? T.refus.indisponible : T.ferme}</p>
+        <Calendrier m={m} etat={{ ...etat, date: undefined, heure: undefined }} slug={slug} T={T} langue={langue} />
+      </Coquille>
+    );
+  }
   const avecEnfants = o.prixEnfantCentimes !== null;
   const adultes = entier(etat.a, Math.min(Math.max(2, o.personnesMin), Math.max(1, plafond)));
   const enfants = avecEnfants ? entier(etat.e, 0) : 0;
@@ -321,6 +330,11 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
   return (
     <>
       <h1 className="mod-titre">{T.quand}</h1>
+      {m.fermeeJusquAu && mois <= m.fermeeJusquAu && (
+        <p className="mod-hint">{T.fermeture(new Intl.DateTimeFormat(LOCALES[langue], {
+          day: "numeric", month: "long", timeZone: "UTC",
+        }).format(new Date(m.fermeeJusquAu)))}</p>
+      )}
       <div className="mod-when">
         <div className="mod-cal">
           <div className="mod-cal-h">

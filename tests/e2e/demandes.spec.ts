@@ -1,3 +1,4 @@
+import { Pool } from "pg";
 import { expect, test, type Page } from "@playwright/test";
 
 // Parcours E6 sur la cave de démonstration, à 390 px. Sans clé OpenRouter (CI), l'assistant ne peut pas lire :
@@ -84,4 +85,23 @@ test.describe("E6 — Demandes et assistant", () => {
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByText("Réglages de l'assistant enregistrés.")).toBeVisible();
   });
+});
+
+test("une proposition passée doit être réécrite avant envoi", async ({ page }) => {
+  const base = new Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://postgres@localhost:5432/encave_e2e" });
+  const id = crypto.randomUUID();
+  try {
+    await base.query(`insert into demandes (id, cave_id, canal, expediteur_contact, texte, etat, langue, reponse, creneaux)
+      select $1, id, 'email', 'exemple@example.org', 'Samstag?', 'brouillon', 'de', 'Samstag', $2
+      from caves where slug = 'trois-murets'`, [id, JSON.stringify([{ date: "2020-01-01", heure: "10:00", restantes: 12 }])]);
+    await page.goto(CAVE + "/demandes/" + id);
+    await expect(page.getByText(/La date proposée est passée/)).toBeVisible();
+    await expect(page.getByText("Traduction non disponible")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Envoyer la réponse" })).toHaveCount(0);
+    await page.getByRole("link", { name: "Écrire moi-même" }).click();
+    await expect(page.getByRole("textbox", { name: "Ta réponse" })).toHaveValue("");
+  } finally {
+    await base.query("delete from demandes where id = $1", [id]);
+    await base.end();
+  }
 });

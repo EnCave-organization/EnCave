@@ -6,6 +6,7 @@
  * relus par le serveur avec les règles de la page Disponibilités.
  */
 import { useCallback, useEffect, useState } from "react";
+import type { Plages } from "./reprise";
 import { Trash2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { SelecteurDate } from "@/composants/selecteur-date";
@@ -30,12 +31,14 @@ const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? pl
 
 export function CreneauxSaisie({
   mode,
+  reprise,
   surMode,
   capacite,
   autres,
   erreur,
   aujourdhui,
 }: {
+  reprise?: Plages;
   mode: ModeDisponibilite;
   surMode: (m: ModeDisponibilite) => void;
   capacite: string;
@@ -44,10 +47,10 @@ export function CreneauxSaisie({
   /** Aujourd'hui en heure suisse (donné par le serveur), minimum du champ date. */
   aujourdhui: string;
 }) {
-  const [heures, setHeures] = useState<Heure[]>([]);
-  const [dates, setDates] = useState<DatePrecise[]>([]);
-  const [nouvelleHeure, setNouvelleHeure] = useState("");
-  const [nouvelleDate, setNouvelleDate] = useState({ date: "", heure: "" });
+  const [heures, setHeures] = useState<Heure[]>(reprise?.heures ?? []);
+  const [dates, setDates] = useState<DatePrecise[]>(reprise?.dates ?? []);
+  const [nouvelleHeure, setNouvelleHeure] = useState(reprise?.nouvelleHeure ?? "");
+  const [nouvelleDate, setNouvelleDate] = useState(reprise?.nouvelleDate ?? { date: "", heure: "" });
   const [aide, setAide] = useState<string | null>(null);
 
   /** 3.2 — L'heure choisie entre dans la liste sans jour : la cave coche ensuite ceux où elle reçoit. */
@@ -88,7 +91,7 @@ export function CreneauxSaisie({
   const horaires = heures.flatMap((h) => h.jours.map((jour) => ({ jour, heure: h.heure })));
   const parSemaine = creneauxParSemaine(horaires);
   return (
-    <div className="form creneaux-saisie">
+    <div className="form creneaux-saisie" data-plages={JSON.stringify({ heures, dates, nouvelleHeure, nouvelleDate })}>
       {erreur && (
         <p className="ec-erreur-champ" role="alert">
           {erreur}
@@ -169,6 +172,7 @@ export function CreneauxSaisie({
           <p className="ec-well" aria-live="polite">
             {parSemaine
               ? `${pluriel(parSemaine, "créneau", "créneaux")} par semaine. Chaque créneau accueille jusqu'à ${capacite || "…"} personnes.`
+              : heures.length ? "Choisis au moins un jour."
               : "Aucune heure pour l'instant : choisis la première, par exemple 10:00, puis coche les jours où tu reçois."}
           </p>
 

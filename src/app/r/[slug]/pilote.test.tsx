@@ -21,7 +21,7 @@ const date = "2027-01-05", heure = "10:00";
 vi.mock("@/db/en-ligne", () => ({
   cleFormulaire: () => "test",
   lireModule: () => ({
-    mois: "2027-01-01", premierMois: "2027-01-01", dernierJour: "2027-02-28",
+    fermeeJusquAu: "2027-01-04", mois: "2027-01-01", premierMois: "2027-01-01", dernierJour: "2027-02-28",
     jours: [{ date, creneaux: [{ heure, restantes: 12 }, { heure: "15:00", restantes: 10 }] }],
     offre: {
       titre: "Dégustation des cépages autochtones", description: "Prenez de bonnes chaussures.", lieu: "Au caveau, Chemin des Murets 3, 1926 Fully",
@@ -147,4 +147,24 @@ it("masque les chiffres quand le cumul déborde, puis rétablit le prix", async 
 it.each([["0", "2"], ["15", "0"], ["8", "5"]])("n’annonce pas un paiement pour %s adultes et %s enfants hors limites", async (a, e) => {
   const { container } = await afficher({ date, heure, a, e, etape: "coord" });
   expect(container.querySelector(".mod-foot button")).not.toHaveTextContent("CHF");
+});
+
+it("annonce la fermeture en cours puis évite le compteur à zéro", async () => {
+  const calendrier = await afficher({ lang: "fr" });
+  expect(screen.getByText(/Cave fermée jusqu’au 4 janvier/)).toBeVisible();
+  calendrier.unmount();
+  await afficher({ date: "2027-01-03", heure });
+  expect(screen.getByText("Fermé ce jour")).toBeVisible();
+  expect(screen.queryByRole("spinbutton")).toBeNull();
+});
+
+it("reprend les compteurs de l’entrée d’historique même si le serveur a rendu le choix initial", async () => {
+  history.replaceState(null, "", "?a=3&e=1&o_1=1");
+  try {
+    const { container } = await afficher({ date, heure });
+    expect(screen.getAllByRole("spinbutton").map(c => (c as HTMLInputElement).value)).toEqual(["3", "1", "1"]);
+    expect(container.querySelector(".mod-bilan")).toHaveTextContent(/98\s*CHF/);
+  } finally {
+    history.replaceState(null, "", "/");
+  }
 });

@@ -364,7 +364,7 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
   .cr-heure{grid-template-columns:1fr auto;padding-left:var(--space-3)}
   .cr-heure .cr-jours{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(var(--touch-min),1fr))}
   .cr-jour{min-width:var(--touch-min);min-height:var(--touch-min);padding:0}
-  .creneaux-saisie .ec-seg{display:grid;grid-template-columns:minmax(0,1fr);width:100%;border-radius:var(--radius-xl)}
+  .choix-site.ec-seg,.creneaux-saisie .ec-seg{display:grid;grid-template-columns:minmax(0,1fr);width:100%;border-radius:var(--radius-xl)}
   .creneaux-saisie .ec-seg label{white-space:normal;justify-content:center;text-align:center;padding:0 var(--space-1);font-size:var(--fs-sm);line-height:1.15}
   /* La barre reste dans la grille : sa hauteur réelle et le gap de 16 px sont réservés. */
   .offre-etapes .savebar{margin:0;display:grid;grid-template-columns:1fr 1fr;border-radius:var(--radius-xl)}
@@ -439,3 +439,6 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .reglages-liens .ec-btn{justify-content:start;min-height:var(--touch-min)}
 
 .reglages-liens [aria-current]{background:var(--surface-muted);color:var(--brand-text)}
+
+.choix-site.ec-seg a{min-height:var(--touch-min);justify-content:center}
+.reglages-module .adresse-page{min-width:0;overflow-wrap:anywhere;flex:1}

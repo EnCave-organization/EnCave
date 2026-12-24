@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Icone } from "@/composants/icones";
 
-export function Copier({ texte, libelle }: { texte: string; libelle: string }) {
+export function Copier({ texte, libelle, explicite }: { texte: string; libelle: string; explicite?: boolean }) {
   const [fait, setFait] = useState(false);
   return (
     <button
@@ -22,7 +22,7 @@ export function Copier({ texte, libelle }: { texte: string; libelle: string }) {
       }}
     >
       <Icone icone={fait ? Check : Copy} />
-      {fait ? "Copié" : "Copier"}
+      {fait ? "Copié" : explicite ? libelle : "Copier"}
     </button>
   );
 }

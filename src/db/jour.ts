@@ -2,7 +2,7 @@
  * E7 — Le jour J : la liste du jour (E7.1), la note après la visite (E7.3), les visiteurs sans réservation (E7.6).
  * Lecture : une transaction, une requête par table (D-057). L'arrivée et l'absence passent par `marquerPresence` (E3).
  */
-import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, notInArray, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { lireDisponibilites, type CalendrierEnBase } from "./calendrier";
@@ -46,6 +46,7 @@ export type Journee = {
   aTraiter: ATraiter[];
   /** Les messages reçus par l'assistant et pas encore traités (E6). */
   demandes: number;
+  prochaine?: Pick<ATraiter, "date" | "heure" | "nom" | "personnes">;
 };
 
 /** E7.1 — Tout ce que la page « Aujourd'hui » montre, en une transaction. */
@@ -76,6 +77,16 @@ export function lireJournee(caveId: string, date: string, b?: Base): Promise<Jou
         .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
         .where(and(eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES])))
         .orderBy(asc(reservations.heure), asc(reservations.creeeLe));
+      const [prochaine] = invites.length ? [] : await tx
+        .select({
+          date: reservations.date, heure: reservations.heure, nom: visiteurs.nom,
+          personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
+        })
+        .from(reservations)
+        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+        .where(and(gt(reservations.date, date), eq(reservations.statut, "confirmee")))
+        .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe))
+        .limit(1);
       const ids = invites.map((i) => i.id);
       const mouvements = ids.length ? await tx.select().from(paiements).where(inArray(paiements.reservationId, ids)) : [];
       const avecPaye = invites.map((i) => {
@@ -99,7 +110,7 @@ export function lireJournee(caveId: string, date: string, b?: Base): Promise<Jou
         .orderBy(asc(reservations.date), asc(reservations.heure))
         .limit(REGLES_SUIVI.aFaireMax);
       const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(demandes).where(inArray(demandes.etat, [...ETATS_A_TRAITER]));
-      return { offres: offresCave, dispo, invites: avecPaye as InviteDuJour[], aTraiter, demandes: n };
+      return { offres: offresCave, dispo, invites: avecPaye as InviteDuJour[], aTraiter, prochaine, demandes: n };
     },
     b,
   );

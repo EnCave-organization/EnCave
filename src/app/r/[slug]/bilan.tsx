@@ -13,6 +13,15 @@ import { montantReservation } from "@/domaine/reservations/regles";
 
 type Choix = { adultes: number; enfants: number; options: (OffreModule["options"][number] & { quantite: number })[] };
 
+/** L’entrée de l’étape 3 garde les seuls compteurs, jamais les coordonnées de l’étape 4. */
+function memoriserCompteurs(form: HTMLFormElement) {
+  const url = new URL(window.location.href);
+  for (const champ of form.querySelectorAll<HTMLInputElement>('input[type="number"]')) {
+    url.searchParams.set(champ.name, champ.value);
+  }
+  window.history.replaceState(null, "", url);
+}
+
 /** Les compteurs émettent input aussi bien au clavier qu’avec les boutons + et −. */
 export function AvecBilan({ offre, initial, minimum, plafond, disponible, issue, langue, recap, children }: {
   offre: Pick<OffreModule, "modePrix" | "prixCentimes" | "prixEnfantCentimes" | "modePaiement" | "acomptePourcent">;
@@ -55,13 +64,24 @@ export function AvecBilan({ offre, initial, minimum, plafond, disponible, issue,
     });
   }, [initial, plafond, T]);
 
+  const reprendre = useCallback((bloc: HTMLDivElement | null) => {
+    // Next peut réutiliser le rendu initial de l’étape au retour.
+    const params = new URLSearchParams(window.location.search);
+    for (const champ of bloc?.querySelectorAll<HTMLInputElement>('input[type="number"]') ?? []) {
+      const valeur = params.get(champ.name);
+      if (valeur && /^\d+$/.test(valeur) && champ.value === champ.defaultValue) champ.value = valeur;
+    }
+    relire(bloc);
+  }, [relire]);
+
   const groupe = typeof choix === "string" ? null : choix;
   const n = groupe ? groupe.adultes + groupe.enfants : 0;
   const valide = groupe && groupe.adultes >= 1 && n >= minimum && n <= plafond;
   const total = valide ? montantReservation(offre, groupe.adultes, groupe.enfants, groupe.options) : null;
   const paiement = montantEnLigne(issue, disponible, offre, total);
   return (
-    <div className="mod-reservation" ref={relire} onInput={e => relire(e.currentTarget)}>
+    <div className="mod-reservation" ref={reprendre} onInput={e => relire(e.currentTarget)}
+      onSubmitCapture={e => memoriserCompteurs(e.target as HTMLFormElement)}>
       <aside className="mod-bilan">
         {recap}
         <div aria-live="polite" aria-atomic="true">

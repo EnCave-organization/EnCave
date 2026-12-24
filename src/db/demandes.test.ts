@@ -10,6 +10,7 @@ import { creerReservation } from "./reservations";
 import { reserverEnLigne } from "./en-ligne";
 import {
   classerDemande,
+  rouvrirDemande,
   compterDemandes,
   expedierReponses,
   inscrireDepuisDemande,
@@ -177,6 +178,16 @@ describe("cloisonnement", () => {
 });
 
 describe("E6.5 — valider la réponse", () => {
+  it.each(["10:00", "11:00"])("refuse le texte entier si une seule proposition est passée ou supprimée (%s)", async heure => {
+    const { id } = await recevoir(caveA) as { id: string };
+    const creneaux = [heure, "15:00"].map(h => ({ date: SAMEDI, heure: h, restantes: 6 }));
+    await avecCave(caveA.id, tx => tx.update(demandes).set({ creneaux }).where(eq(demandes.id, id)), b);
+    const maintenant = new Date("2026-12-05T09:30:00Z");
+    expect(await validerReponse(caveA, id, "Deux possibilités", "Claire", { maintenant, b })).toEqual({ etat: "a_la_main", retires: 1 });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ envoi: null });
+    await expect(validerReponse(caveA, id, "Deux possibilités", "Claire", { maintenant, b })).rejects.toThrow(/Réécris/);
+  });
+
   it("revérifie les créneaux : rempli entre-temps, rien ne part et la main revient à la cave", async () => {
     const r = await recevoir(caveA, { heure: "10:00", adultes: 6 });
     const id = (r as { id: string }).id;
@@ -257,6 +268,7 @@ describe("envoi (garde-fou D-064)", () => {
     await validerReponse(caveA, (wa as { id: string }).id, "ok", "Claire", { maintenant: MAINTENANT, b });
     let appels = 0;
     const partis = await expedierReponses(caveA.id, {
+      maintenant: MAINTENANT,
       config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] },
       envoyer: async () => {
         appels++;
@@ -324,6 +336,7 @@ describe("Audit du 5.12.2026 — rien ne part ni ne s'inscrit deux fois", () => 
     const vers: string[] = [];
     const envoi = () =>
       expedierReponses(caveA.id, {
+        maintenant: MAINTENANT,
         config: { mode: "reel", cle: "cle", expediteur: "cave@example.com", adressesTest: [] },
         envoyer: async (e) => {
           vers.push(e.a.email);
@@ -365,4 +378,38 @@ it("les réponses e-mail et WhatsApp attendent la validation", async () => {
     if (validation !== "validee") expect(bilan).toEqual({ fait: 0, echec: 0, alertes: [] });
     for (const id of ids) expect((await lireDemande(c.id, id, b))?.envoi === "a_envoyer").toBe(validation !== "validee");
   }
+});
+
+it("ne remet pas au transport une réponse qui a expiré dans la file", async () => {
+  const { id } = await recevoir(caveA) as { id: string };
+  await validerReponse(caveA, id, "Samedi", "Claire", { maintenant: MAINTENANT, b });
+  await expedierReponses(caveA.id, { maintenant: new Date("2026-12-06T10:00:00Z"), b,
+    config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] } });
+  expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "a_la_main", envoi: null });
+});
+
+it("annule un classement dans la seule cave concernée", async () => {
+  const { id } = await recevoir(caveA, { categorie: "groupe" }) as { id: string };
+  await classerDemande(caveA.id, id, b);
+  await expect(rouvrirDemande(caveB.id, id, b)).rejects.toThrow();
+  await rouvrirDemande(caveA.id, id, b);
+  expect((await lireDemande(caveA.id, id, b))?.etat).toBe("a_chiffrer");
+  await expect(rouvrirDemande(caveA.id, id, b)).rejects.toThrow();
+});
+
+it.each(["classee", "inscrite"] as const)("retire une seule fois la réponse périmée déjà %s", async etat => {
+  const { id } = await recevoir(caveA) as { id: string };
+  const reservationId = etat === "inscrite" ? (await creerReservation(caveA, {
+    offreId: degustation, date: "2026-12-12", heure: "15:00", adultes: 2, enfants: 0, nom: "Rey",
+    contact: "rey@example.com", langue: "fr", canal: "telephone", remarques: "", options: [], forcer: false,
+  }, MAINTENANT, b)).id : null;
+  await avecCave(caveA.id, tx => tx.update(demandes).set({ etat, reservationId, envoi: "a_envoyer",
+    creneaux: [{ date: SAMEDI, heure: "15:00", restantes: 6 }] }).where(eq(demandes.id, id)), b);
+  for (let i = 0; i < 2; i++) {
+    await expedierReponses(caveA.id, { maintenant: new Date("2026-12-06T10:00:00Z"), b,
+      config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] } });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat, reservationId, envoi: null });
+  }
+  const lignes = await avecCave(caveA.id, tx => tx.select().from(journal).where(eq(journal.objetId, id)), b);
+  expect(lignes.filter(l => l.action === "creneaux_remplis")).toHaveLength(1);
 });

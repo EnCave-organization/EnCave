@@ -17,24 +17,29 @@ const PLATEFORMES = {
   wordpress: {
     nom: "WordPress",
     guide: [
-      "Ouvre la page où tu veux le bouton, dans l'éditeur de WordPress.",
-      "Ajoute un bloc « HTML personnalisé ».",
-      "Colle le code ci-dessus dans ce bloc.",
-      "Clique sur « Mettre à jour ». Le bouton apparaît sur ta page.",
+      "Touche « Copier le code » ci-dessus.",
+      "Dans WordPress, ouvre « Pages », choisis ta page et touche « Modifier ».",
+      "À l’endroit voulu, touche +, cherche « HTML personnalisé » et choisis ce résultat.",
+      "Colle ce que tu as copié dans la case, puis touche « Enregistrer (ou Mettre à jour) ».",
     ],
   },
   wix: {
     nom: "Wix",
     guide: [
-      "Dans l'éditeur Wix, ajoute un « Bouton » là où tu veux qu'on réserve.",
-      "Écris « Réserver » dessus.",
-      "Touche « Lien », choisis « Adresse web » et colle l'adresse de ta page de réservation (plus bas).",
-      "Clique sur « Publier ».",
+      "Touche « Copier l’adresse de la page » sous le QR.",
+      "Dans Wix, ouvre ta page et ajoute un bouton « Réserver ».",
+      "Touche le bouton, puis « Lien » et « Adresse web ». Colle l’adresse.",
+      "Touche « Publier ». Le bouton ouvre ta page de réservation.",
     ],
   },
   html: {
     nom: "Un autre site",
-    guide: ["Ouvre le fichier de ta page.", "Colle le code là où le bouton doit apparaître.", "Envoie le fichier sur ton hébergement."],
+    guide: [
+      "Touche « Copier le code » ci-dessus.",
+      "Écris à la personne qui s’occupe de ton site. Indique la page et l’endroit où tu veux recevoir les réservations.",
+      "Colle ce que tu as copié dans ton message et demande-lui de l’ajouter à cet endroit.",
+      "Une fois la page publiée, ouvre-la et essaie de choisir une date.",
+    ],
   },
 } as const;
 type Plateforme = keyof typeof PLATEFORMES;
@@ -77,11 +82,35 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
       <div className="detail reglages-module">
         <section className="stack">
           <section className="ec-card">
+            <h2 className="ec-card-title">Le plus simple : mets ce lien ou ce QR, sans toucher à ton site</h2>
+            <div className="hosted">
+              <div className="qr" role="img" aria-label="Code QR de la page de réservation" dangerouslySetInnerHTML={{ __html: qr }} />
+              <div className="form">
+                <p className="muted">Pour une cave sans site, pour le lien Instagram, ou en code QR au caveau.</p>
+                <div className="snippet">
+                  <span className="adresse-page">{page}</span>
+                  <Copier explicite texte={page} libelle="Copier l’adresse de la page" />
+                </div>
+                <p className="acts-ligne">
+                  <a className="ec-btn" href={`/r/${cave.slug}`} target="_blank" rel="noopener">
+                    <Icone icone={ExternalLink} />
+                    Ouvrir la page
+                  </a>
+                  <a className="ec-btn" href={`/cave/${slug}/reglages/site/qr.png`} download>
+                    <Icone icone={Download} />
+                    Télécharger le code QR
+                  </a>
+                </p>
+                <span className="ec-help">Une grande image, prête à imprimer pour le caveau.</span>
+              </div>
+            </div>
+          </section>
+          <section className="ec-card">
             <h2 className="ec-card-title">Sur ton site</h2>
             <div className="form">
               <div className="ec-field">
                 <span className="ec-label">Comment le montrer</span>
-                <nav className="ec-seg" aria-label="Comment montrer la réservation">
+                <nav className="ec-seg choix-site" aria-label="Comment montrer la réservation">
                   {(Object.keys(FORMES) as Forme[]).map((f) => (
                     <Lien key={f} href={lien({ forme: f })} aria-current={f === forme ? "true" : undefined} replace scroll={false}>
                       {FORMES[f].nom}
@@ -94,7 +123,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                 <span className="ec-label">Ligne à copier dans ton site, une seule fois</span>
                 <div className="snippet">
                   <code>{code}</code>
-                  <Copier texte={code} libelle="Copier le code" />
+                  <Copier explicite texte={code} libelle="Copier le code" />
                 </div>
               </div>
               <div className="ec-field">
@@ -111,30 +140,6 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                     <li key={g}>{g}</li>
                   ))}
                 </ol>
-              </div>
-            </div>
-          </section>
-          <section className="ec-card">
-            <h2 className="ec-card-title">Ta page de réservation</h2>
-            <div className="hosted">
-              <div className="qr" role="img" aria-label="Code QR de la page de réservation" dangerouslySetInnerHTML={{ __html: qr }} />
-              <div className="form">
-                <p className="muted">Pour une cave sans site, pour le lien Instagram, ou en code QR au caveau.</p>
-                <div className="snippet">
-                  <code>{page}</code>
-                  <Copier texte={page} libelle="Copier l'adresse de la page" />
-                </div>
-                <p className="acts-ligne">
-                  <a className="ec-btn" href={`/r/${cave.slug}`} target="_blank" rel="noopener">
-                    <Icone icone={ExternalLink} />
-                    Ouvrir la page
-                  </a>
-                  <a className="ec-btn" href={`/cave/${slug}/reglages/site/qr.png`} download>
-                    <Icone icone={Download} />
-                    Télécharger le code QR
-                  </a>
-                </p>
-                <span className="ec-help">Une grande image, prête à imprimer pour le caveau.</span>
               </div>
             </div>
           </section>

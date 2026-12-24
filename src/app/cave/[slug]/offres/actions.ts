@@ -33,6 +33,8 @@ import { INTENTION_TRADUIRE } from "./intentions";
 import { aDesCreneaux, lireCreneauxSaisis, MESSAGE_SANS_CRENEAU, type CreneauxSaisis } from "@/domaine/calendrier/saisie-creneaux";
 
 export type EtatFiche = {
+  /** Après création réussie, le navigateur efface sa copie avant de quitter la fiche. */
+  destination?: string;
   erreurs?: Record<string, string>;
   message?: string;
   /** Langues encore à relire quand la cave a demandé de publier. */
@@ -85,6 +87,10 @@ export async function enregistrerFiche(
   _avant: EtatFiche,
   fd: FormData,
 ): Promise<EtatFiche> {
+  function terminer(destination: string): EtatFiche {
+    if (offreId) redirect(destination);
+    return { destination };
+  }
   const c = await cave(slug);
   const intention = String(fd.get("intention") ?? "enregistrer");
   const lu = schemaSaisieOffre.safeParse(lireFormulaire(fd));
@@ -148,7 +154,7 @@ export async function enregistrerFiche(
     revalidatePath(chemin(slug));
     // Une nouvelle offre vient d'être créée : on va sur sa page, l'échec y est rappelé.
     if (raison && offreId) return { message: `${raison} Tu peux réessayer ou écrire le texte toi-même.` };
-    redirect(`${chemin(slug, id)}?l=${langue}&fait=${raison ? "non-traduite" : "traduite"}`);
+    return terminer(`${chemin(slug, id)}?l=${langue}&fait=${raison ? "non-traduite" : "traduite"}`);
   }
   if (intention.startsWith("publier")) {
     const sans = intention === "publier-sans" ? fd.getAll("sansLangue").map(String) as Langue[] : [];
@@ -159,13 +165,13 @@ export async function enregistrerFiche(
       // de l'offre, la fiche repart de zéro et un état gardé dans le formulaire serait perdu (« Publier » muet).
       const q = new URLSearchParams({ a: "relire" });
       for (const l of sans) q.append("sans", l);
-      redirect(`${chemin(slug, id)}?${q}`);
+      return terminer(`${chemin(slug, id)}?${q}`);
     }
     // Refonte (retour de Sam) : après l'enregistrement, on revient à la liste, un message propose d'ouvrir l'offre.
-    redirect(`${chemin(slug)}?fait=${sansPhoto ? "publiee-sans-photo" : "publiee"}&offre=${id}`);
+    return terminer(`${chemin(slug)}?fait=${sansPhoto ? "publiee-sans-photo" : "publiee"}&offre=${id}`);
   }
   revalidatePath(chemin(slug));
-  redirect(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}`);
+  return terminer(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}`);
 }
 
 export async function dupliquer(slug: string, offreId: string) {

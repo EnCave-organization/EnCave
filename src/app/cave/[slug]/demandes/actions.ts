@@ -10,7 +10,7 @@ import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
 import { envoyerBientot } from "@/app/envois";
 import { analyseurOpenRouter, traducteurReponseOpenRouter } from "@/connecteurs/openrouter/assistant";
-import { classerDemande, DemandeRefusee, expedierReponses, inscrireDepuisDemande, lireDemande, preparerReponse, recevoirDemande, validerReponse } from "@/db/demandes";
+import { classerDemande, rouvrirDemande, DemandeRefusee, expedierReponses, inscrireDepuisDemande, lireDemande, preparerReponse, recevoirDemande, validerReponse } from "@/db/demandes";
 import { SaisieReservationRefusee } from "@/db/reservations";
 import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
@@ -123,6 +123,14 @@ export async function ecrireReponse(slug: string, id: string, fd: FormData) {
     },
     slug,
   );
+}
+
+export async function rouvrir(slug: string, id: string) {
+  const c = await exigerAccesAction(slug, "demandes");
+  await faire(boite(slug, id), async () => {
+    await rouvrirDemande(c.id, id);
+    return boite(slug, id);
+  }, slug);
 }
 
 export async function classer(slug: string, id: string) {

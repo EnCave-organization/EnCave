@@ -315,7 +315,7 @@ body:has(.hpage,.visiteur){overflow-y:auto;overscroll-behavior-y:contain}
 .mod-seg::before{content:"";display:block;height:3px;border-radius:var(--radius-pill);background:var(--line);transition:background-color var(--dur-move) var(--ease-spring)}
 .mod-progres .mod-steps .is-done .mod-seg::before,.mod-progres .mod-steps .is-cur .mod-seg::before{background:var(--mod);box-shadow:none}
 .mod-progres .mod-steps .is-done .mod-seg::before{opacity:.45}
-.mod-seg::after{content:"";position:absolute;inset:-21px -4px -20px}
+a.mod-seg{min-height:var(--touch-min);margin-block:-21px -20px;padding-block:21px 20px}
 .mod-seg-nom{display:none}
 a.mod-seg{cursor:pointer}
 a.mod-seg:hover::before{opacity:1}

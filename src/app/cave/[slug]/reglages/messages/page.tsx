@@ -4,7 +4,7 @@ import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { compterEnvois, lireModeles } from "@/db/notifications";
-import { ALERTES_REGLABLES, configEnvoi, LIBELLES_ETAT_ENVOI, LIBELLES_MODE_ENVOI, type EtatEnvoi } from "@/domaine/notifications/regles";
+import { ALERTES_REGLABLES, configEnvoi, LIBELLES_MODE_ENVOI, type EtatEnvoi } from "@/domaine/notifications/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { LIBELLES_MESSAGE, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { caveOu404 } from "../../donnees";
@@ -26,6 +26,16 @@ const QUAND: Record<(typeof TYPES_MESSAGE)[number], string> = {
 };
 
 const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas valable.", avis: MESSAGE_LIEN_AVIS };
+
+function bilan(etat: EtatEnvoi, n: number) {
+  const s = n > 1 ? "s" : "";
+  const texte = {
+    a_envoyer: `prêt${s} à partir`, en_cours: "en cours d’envoi", envoye: `envoyé${s}`,
+    simule: "en mode essai, sans envoi", bloque: `non envoyé${s}`,
+    echec: "en échec",
+  };
+  return `${n} ${texte[etat]}`;
+}
 
 /** E4.4 à E4.6 — Réglages, Messages (maquette : reglages/messages). */
 export default async function PageReglagesMessages({ params, searchParams }: PageProps<"/cave/[slug]/reglages/messages">) {
@@ -49,7 +59,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
       <div className={`banner ${mode === "reel" ? "banner--ok" : "banner--info"}`} role="status">
         <span className="t">
           <b>{LIBELLES_MODE_ENVOI[mode]}</b>
-          {etats.length > 0 ? `Jusqu'ici : ${etats.map((e) => `${compte[e]} ${LIBELLES_ETAT_ENVOI[e].toLowerCase()}`).join(", ")}.` : "Aucun message pour l'instant."}
+          {etats.length > 0 ? `Jusqu'ici : ${etats.map((e) => bilan(e, compte[e])).join(", ")}.` : "Aucun message pour l'instant."}
         </span>
       </div>
       {erreur && (

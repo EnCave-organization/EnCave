@@ -279,3 +279,20 @@ test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « �
   await expect(page.getByRole("link", { name: nom })).toHaveCount(0);
   await sansDefilementHorizontal(page);
 });
+
+test("le retour du navigateur garde les personnes et les options", async ({ page }) => {
+  await page.goto(R + "?lang=fr");
+  await page.locator(".mod-offer:visible").filter({ hasText: /Dégustation des cépages/ }).click();
+  await page.locator("a.mod-time:visible").first().click();
+  const champs = page.locator('input[type=number]:visible');
+  await expect(champs.first()).toBeVisible();
+  const valeurs = ["3", "1", "1"];
+  for (const [i, valeur] of valeurs.entries()) await champs.nth(i).fill(valeur);
+  await page.locator("form button[type=submit]:visible").click();
+  await expect(page.locator("input[name=nom]:visible")).toBeVisible();
+  const etapes = page.locator("a.mod-seg:visible");
+  await expect(etapes).toHaveCount(3);
+  for (const lien of await etapes.all()) expect((await lien.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.goBack();
+  for (const [i, valeur] of valeurs.entries()) await expect(champs.nth(i)).toHaveValue(valeur);
+});
