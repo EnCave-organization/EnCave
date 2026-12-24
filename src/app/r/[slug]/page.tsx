@@ -1,3 +1,4 @@
+import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { montantEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import type { Metadata } from "next";
@@ -144,10 +145,10 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const restantes = o.surDemande ? o.personnesMax : (creneau?.restantes ?? 0);
   const plafond = Math.min(o.personnesMax, restantes);
   const avecEnfants = o.prixEnfantCentimes !== null;
-  const adultes = Math.min(entier(etat.a, Math.max(2, o.personnesMin)), Math.max(1, plafond));
+  const adultes = entier(etat.a, Math.min(Math.max(2, o.personnesMin), Math.max(1, plafond)));
   const enfants = avecEnfants ? entier(etat.e, 0) : 0;
   const n = adultes + enfants;
-  const choisies = o.options.map((op) => ({ ...op, quantite: Math.min(n, entier(etat.options?.[op.id], 0)) }));
+  const choisies = o.options.map((op) => ({ ...op, quantite: quantiteOption(entier(etat.options?.[op.id], 0), n) }));
 
   const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
   const disponible = enLigneDisponible(cave);
@@ -159,13 +160,13 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   };
 
   // Un groupe hors des limites de l'offre reste à l'étape 3, avant les coordonnées et le prix (campagne vigneron E6 à E8).
-  const horsLimites = etat.etape === "coord" && (n < Math.max(1, o.personnesMin) || n > o.personnesMax);
+  const horsLimites = etat.etape === "coord" && (adultes < 1 || n < bilan.minimum || n > plafond);
   // Étape 3 : le nombre de personnes et les options (formulaire simple, sans script).
   if (etat.etape !== "coord" || horsLimites) {
     return (
       <Coquille {...base} etape={2}>
         <AvecBilan key={[o.id, adultes, enfants, ...choisies.map(op => op.quantite)].join("-")} {...bilan}>
-        <Erreur texte={horsLimites ? T.refus.personnes : erreur} />
+        <Erreur texte={erreur} />
         <h1 className="mod-titre">{T.titrePersonnes}</h1>
         <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
         <Form action={`/r/${slug}`} className="mod-form">
@@ -184,7 +185,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                 <b>{T.enfants(cave.ageMaxEnfant)}</b>
                 <small>{o.prixEnfantCentimes === 0 ? T.gratuit : formaterChf(o.prixEnfantCentimes!)}</small>
               </label>
-              <Compteur id="champ-e" name="e" min={0} max={plafond} defaultValue={enfants} moins={T.moins} plus={T.plusUn} />
+              <Compteur id="champ-e" name="e" min={0} max={plafond} defaultValue={enfants} required moins={T.moins} plus={T.plusUn} />
             </div>
           )}
           </div>
@@ -199,7 +200,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                       {op.enFrancais && <small>{T.enFrancais}</small>}
                       <small>{formaterChf(op.prixCentimes)}</small>
                     </label>
-                    <Compteur id={`champ-o-${op.id}`} name={`o_${op.id}`} min={0} max={n} defaultValue={op.quantite} moins={T.moins} plus={T.plusUn} />
+                    <Compteur id={`champ-o-${op.id}`} name={`o_${op.id}`} min={0} max={o.personnesMax} defaultValue={op.quantite} required moins={T.moins} plus={T.plusUn} />
                   </div>
                 ))}
               </div>

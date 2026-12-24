@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { messageChamp } from "@/composants/validation-douce";
+import { quantiteOption } from "@/domaine/offres/quantite-option";
+import { useCallback, useState, type ReactNode } from "react";
 import type { OffreModule } from "@/db/en-ligne";
 import type { IssueEnLigne } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
@@ -23,39 +25,51 @@ export function AvecBilan({ offre, initial, minimum, plafond, disponible, issue,
   recap: ReactNode;
   children: ReactNode;
 }) {
-  const [choix, changer] = useState(initial);
   const T = TEXTES_MODULE[langue];
-  const n = choix.adultes + choix.enfants;
-  const valide = choix.adultes >= 1 && n >= minimum && n <= plafond;
-  const total = montantReservation(offre, choix.adultes, choix.enfants, choix.options);
+  const [choix, changer] = useState<Choix | string>(initial);
+
+  // À l’hydratation, relire aussi ce qui a été saisi avant le chargement des scripts.
+  const relire = useCallback((bloc: HTMLDivElement | null) => {
+    const adulte = bloc?.querySelector<HTMLInputElement>('input[type="number"][name="a"]');
+    if (!adulte?.form) return;
+    const form = adulte.form;
+    const enfant = form.querySelector<HTMLInputElement>('input[name="e"]');
+    const adultes = adulte.valueAsNumber;
+    const enfants = enfant?.valueAsNumber ?? 0;
+    const nombre = adultes + enfants;
+    for (const champ of [adulte, enfant]) {
+      if (champ && (!champ.value || !champ.validity.valid)) return changer(messageChamp(champ));
+    }
+    if (nombre > plafond) return changer(T.refus.personnes);
+    for (const champ of form.querySelectorAll<HTMLInputElement>('input[name^="o_"]')) {
+      champ.max = String(nombre);
+      if (champ.validity.rangeOverflow && !champ.validity.stepMismatch) {
+        champ.value = String(quantiteOption(champ.valueAsNumber, nombre));
+      }
+      if (!champ.value || !champ.validity.valid) return changer(messageChamp(champ));
+    }
+    const valeurs = new FormData(form);
+    changer({
+      adultes, enfants,
+      options: initial.options.map(o => ({ ...o, quantite: Number(valeurs.get("o_" + o.id)) })),
+    });
+  }, [initial, plafond, T]);
+
+  const groupe = typeof choix === "string" ? null : choix;
+  const n = groupe ? groupe.adultes + groupe.enfants : 0;
+  const valide = groupe && groupe.adultes >= 1 && n >= minimum && n <= plafond;
+  const total = valide ? montantReservation(offre, groupe.adultes, groupe.enfants, groupe.options) : null;
   const paiement = montantEnLigne(issue, disponible, offre, total);
   return (
-    <div className="mod-reservation" onInput={e => {
-      const champ = e.target;
-      if (!(champ instanceof HTMLInputElement) || champ.type !== "number" || !champ.form) return;
-      const champs = Array.from(champ.form.querySelectorAll<HTMLInputElement>('input[type="number"]'));
-      const adultes = champs.find(c => c.name === "a")!.valueAsNumber;
-      const enfants = champs.find(c => c.name === "e")?.valueAsNumber ?? 0;
-      const nombre = adultes + enfants;
-      if (!Number.isInteger(adultes) || !Number.isInteger(enfants) || adultes < 1 || enfants < 0 || nombre > plafond) return;
-      for (const option of champs.filter(c => c.name.startsWith("o_"))) {
-        option.max = String(nombre);
-        if (option.valueAsNumber > nombre) option.value = String(nombre);
-      }
-      if (champs.some(c => !c.value || !c.validity.valid)) return;
-      const valeurs = new FormData(champ.form);
-      changer({
-        adultes, enfants,
-        options: initial.options.map(o => ({ ...o, quantite: Number(valeurs.get("o_" + o.id)) })),
-      });
-    }}>
+    <div className="mod-reservation" ref={relire} onInput={e => relire(e.currentTarget)}>
       <aside className="mod-bilan">
         {recap}
         <div aria-live="polite" aria-atomic="true">
           <div className="mod-total">
-            <span>{T.personnes(n)} · {T.total}</span>
+            <span>{valide ? T.personnes(n) : "—"} · {T.total}</span>
             <b className="num">{!valide ? "—" : total === null ? T.surDevis : total ? formaterChf(total) : T.gratuit}</b>
           </div>
+          {!valide && <p className="mod-hint">{typeof choix === "string" ? choix : T.refus.personnes}</p>}
           {valide && !!total && <p className="mod-hint">{!paiement ? T.surPlace : paiement < total
             ? T.payerAcompte(formaterChf(paiement), formaterChf(total - paiement))
             : T.payerComplet(formaterChf(paiement))}</p>}

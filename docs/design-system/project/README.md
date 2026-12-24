@@ -3,7 +3,7 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 ## Principes
 
 1. **Un outil, pas une vitrine.** Chaque écran sert une tâche. Rien de décoratif : pas de dégradé, pas d'illustration d'ambiance, pas d'animation d'entrée.
-2. **Ce qui attend la cave en premier.** Range par ce qu'il y a à faire, en haut et sur `attention-tint`. L'état normal vient ensuite, les archives sont repliées.
+2. **Ce qui attend la cave en premier.** Range par ce qu'il y a à faire, en haut et sur `attention-tint`. L'état normal vient ensuite, les archives sont repliées. Sur Aujourd’hui, les arrivées passent avant les tâches.
 3. **L'action à côté du problème.** Une ligne qui signale un souci dit pourquoi en une phrase et porte le bouton qui le règle.
 4. **Une action principale par écran.** Un seul bouton `brand`. Tout le reste est secondaire.
 5. **Le téléphone d'abord.** Tout ce que fait un vigneron seul marche d'un pouce, à 390 px de large, avec peu de réseau.

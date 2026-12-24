@@ -106,12 +106,27 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
     const duree = offreDe(i.offreId)?.dureeMinutes ?? 0;
     return debut !== null && debut.getTime() + duree * 60_000 > maintenant.getTime();
   });
-  const prochain = accueils[0];
-  const ensemble = accueils.filter((i) => i.heure === prochain.heure);
-  const noms = ensemble.map((i) => {
-    const offre = offreDe(i.offreId);
-    return `${i.nom} · ${personnes(i)} pers. · ${offre ? titreOffre(offre) : "Offre retirée"}`;
-  });
+  // Afficher toutes les visites en cours et la première heure d’arrivée à venir.
+  const suivante = accueils.find((i) => i.heure >= heure)?.heure;
+  const heuresAccueil = [...new Set(accueils.map((i) => i.heure))].filter((h) => h < heure || h === suivante);
+
+  function resumeAccueil(h: string) {
+    const ensemble = accueils.filter((i) => i.heure === h);
+    const noms = ensemble.map((i) => {
+      const offre = offreDe(i.offreId);
+      return `${i.nom} · ${personnes(i)} pers. · ${offre ? titreOffre(offre) : "Offre retirée"}`;
+    });
+    return (
+      <span key={h} className="block">
+        <b>
+          {h < heure ? "Visite en cours" : "Prochain accueil"} · {h}
+          {ensemble.length > 1 && ` · ${ensemble.length} groupes · ${ensemble.reduce((n, i) => n + personnes(i), 0)} personnes`}
+        </b>
+        {" · "}{noms.join(" / ")}
+      </span>
+    );
+  }
+
   const fermeSansVisite = fermeture && !groupes.length;
   const voitDemandes = peutAcceder(role, "demandes");
   const aFaire = gere ? j.aTraiter : [];
@@ -307,15 +322,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
         <div>
           <h1 className="title-page">{libelleJour(jour)}</h1>
           <p className="sum jour-resume">
-            {prochain ? (
-              <>
-                <b>
-                  Prochain accueil · {prochain.heure}{prochain.heure < heure && " · en cours"}
-                  {ensemble.length > 1 && ` · ${ensemble.length} groupes · ${ensemble.reduce((n, i) => n + personnes(i), 0)} personnes`}
-                </b>
-                {" · "}{noms.join(" / ")}
-              </>
-            ) : fermeSansVisite ? (
+            {heuresAccueil.length ? heuresAccueil.map(resumeAccueil) : fermeSansVisite ? (
               <>Cave fermée jusqu’au {libelleJour(fermeture.au, { debutDePhrase: false })} inclus.</>
             ) : (
               <>{attendues ? pluriel(attendues, "personne attendue", "personnes attendues") : "Personne d'attendu pour l'instant"} · il est {heure}</>

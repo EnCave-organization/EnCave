@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import Jour from "./aujourdhui/page";
@@ -114,6 +115,7 @@ it.each([["09:30", false], ["10:30", true]])("annonce les groupes de 10:00 à %s
     vi.setSystemTime(new Date("2027-01-05T" + heure + ":00+01:00"));
     const invites = [
       { ...invite, heure: "10:00" },
+      { ...invite, heure: "11:00", nom: "Durand", id: "d" },
       { ...invite, heure: "10:00", nom: "Martin", id: "m", adultes: 5 },
       { ...invite, heure: "08:30", nom: "Terminé", id: "t" },
       { ...invite, heure: "10:00", nom: "Déjà là", statut: "venue", id: "v" },
@@ -124,7 +126,15 @@ it.each([["09:30", false], ["10:30", true]])("annonce les groupes de 10:00 à %s
     expect(resume).toHaveTextContent(/10:00.*2 groupes.*9 personnes.*Rossi.*Martin/);
     expect(resume).not.toHaveTextContent(/Terminé|Déjà là/);
     expect(resume?.textContent?.includes("en cours")).toBe(enCours);
+    expect(resume?.textContent?.includes("11:00 · Durand")).toBe(enCours);
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("sert les liens de réglage avant que le bouton soit prêt", () => {
+  const html = renderToStaticMarkup(<OngletsReglages slug="cave" role="proprietaire" courant="site" />);
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  expect(doc.querySelector("nav a[aria-current=page]")?.textContent).toBe("Module du site");
+  expect(doc.querySelector("button")?.hasAttribute("data-pret")).toBe(false);
 });

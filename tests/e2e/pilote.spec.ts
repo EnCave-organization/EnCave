@@ -72,6 +72,11 @@ for (const width of [390, 1440]) {
       await expect(option).toHaveValue("2");
       await expect(bilan).toContainText("86 CHF");
       await option.fill("0");
+      await page.locator("#champ-a").fill("8");
+      await page.locator("#champ-e").fill("5");
+      await expect(bilan.locator(".mod-total b")).toHaveText("—");
+      await expect(bilan).not.toContainText("CHF");
+      await page.locator("#champ-e").fill("0");
       await page.locator("#champ-a").fill("3");
       for (const etape of [3, 4]) {
         await verifier(page, ".mod-body", ".mod-btn,.mod-pas");
@@ -111,12 +116,36 @@ for (const width of [390, 1440]) {
   });
 }
 
-test.describe("Réglages sans JavaScript", () => {
-  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  test("les liens restent utilisables sans hydratation", async ({ page }) => {
-    await page.goto(cave + "/reglages/site");
-    await expect(page.getByRole("link", { name: "Module du site", exact: true })).toHaveAttribute("aria-current", "page");
-    await page.getByRole("link", { name: "Paiement", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Paiement en ligne" })).toBeVisible();
+test("les liens restent accessibles avant hydratation puis le sélecteur prend le relais", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let liberer!: () => void;
+  const attente = new Promise<void>(resolve => { liberer = resolve; });
+  await page.route("**/_next/static/**", async route => {
+    if (route.request().resourceType() === "script") await attente;
+    await route.continue();
   });
+  const liens = page.getByRole("navigation", { name: "Réglages", exact: true });
+  const bouton = page.getByRole("button", { name: "Réglages : Module du site" });
+  const contenu = page.locator(".reglages-module");
+  let avant: number;
+  try {
+    await page.goto(cave + "/reglages/site", { waitUntil: "commit" });
+    await expect(liens).toBeVisible();
+    await expect(liens.getByRole("link", { name: "Module du site" })).toHaveAttribute("aria-current", "page");
+    const paiement = liens.getByRole("link", { name: "Paiement", exact: true });
+    await expect(paiement).toHaveAttribute("href", cave + "/reglages/paiement");
+    await paiement.click({ trial: true });
+    await expect(bouton).toBeHidden();
+    await expect(liens).toHaveCSS("height", "44px");
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    avant = (await contenu.boundingBox())!.y;
+  } finally {
+    liberer();
+  }
+  await expect(bouton).toBeVisible();
+  await expect(liens).toBeHidden();
+  expect((await contenu.boundingBox())!.y).toBeCloseTo(avant, 1);
+  await bouton.click();
+  await page.getByRole("dialog").getByRole("link", { name: "Paiement" }).click();
+  await expect(page.getByRole("heading", { name: "Paiement en ligne" })).toBeVisible();
 });

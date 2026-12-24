@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { montantReservation } from "@/domaine/reservations/regles";
@@ -90,7 +91,8 @@ it("plafonne les options et les rabat quand le groupe diminue", async () => {
   expect(option).toHaveValue(2);
   for (const value of ["", "15", "-1", "1.5"]) {
     fireEvent.input(a, { target: { value } });
-    expect(bilan).toHaveTextContent(/86 CHF.*26 CHF|—/);
+    expect(bilan).toHaveTextContent("— · Total—");
+    expect(bilan).not.toHaveTextContent("CHF");
   }
 });
 
@@ -116,4 +118,33 @@ it.each([
   } finally {
     Object.assign(tarif, { modePrix: "par_personne", modePaiement: "acompte" });
   }
+});
+
+it("sert le plafond de l’offre, puis celui du groupe après hydratation", async () => {
+  const page = await Page({ params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({ date, heure }) });
+  const html = new DOMParser().parseFromString(renderToStaticMarkup(page), "text/html");
+  expect(html.querySelector("#champ-o-1")?.getAttribute("max")).toBe("12");
+  const { container } = render(page);
+  expect(container.querySelector("#champ-o-1")).toHaveAttribute("max", "2");
+});
+
+it("masque les chiffres quand le cumul déborde, puis rétablit le prix", async () => {
+  const { container } = await afficher({ date, heure });
+  const [a, e, option] = screen.getAllByRole("spinbutton");
+  for (const champ of [e, option]) {
+    fireEvent.input(champ, { target: { value: "" } });
+    expect(container.querySelector(".mod-total")).toHaveTextContent("— · Total—");
+    fireEvent.input(champ, { target: { value: "0" } });
+  }
+  fireEvent.input(a, { target: { value: "8" } });
+  fireEvent.input(e, { target: { value: "5" } });
+  expect(container.querySelector(".mod-bilan")).not.toHaveTextContent(/CHF|personnes · Total/);
+  expect(screen.getByText(/Ce nombre de personnes/)).toBeVisible();
+  fireEvent.input(e, { target: { value: "4" } });
+  expect(container.querySelector(".mod-total")).toHaveTextContent(/12 personnes.*220 CHF/);
+});
+
+it.each([["0", "2"], ["15", "0"], ["8", "5"]])("n’annonce pas un paiement pour %s adultes et %s enfants hors limites", async (a, e) => {
+  const { container } = await afficher({ date, heure, a, e, etape: "coord" });
+  expect(container.querySelector(".mod-foot button")).not.toHaveTextContent("CHF");
 });

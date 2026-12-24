@@ -42,7 +42,7 @@ function langueDe(el: Element): Langue {
   return l === "de" || l === "en" ? l : "fr";
 }
 
-function message(c: Champ): string {
+export function messageChamp(c: Champ): string {
   const T = TEXTES[langueDe(c)];
   const v = c.validity;
   // Un message posé par l'écran (setCustomValidity) est déjà écrit pour la cave.
@@ -86,7 +86,7 @@ function montrer(c: Champ) {
     m.id = `erreur-${c.name || Math.random().toString(36).slice(2)}-${Date.now()}`;
     b.append(m);
   }
-  m.textContent = message(c);
+  m.textContent = messageChamp(c);
   b.classList.add("is-error");
   c.setAttribute("aria-invalid", "true");
   c.setAttribute("aria-describedby", m.id);
