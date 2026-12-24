@@ -1,30 +1,47 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
-import { ouvrirPaiementStripe } from "@/db/paiements";
+import { confirmerPaiement, ouvrirPaiementStripe } from "@/db/paiements";
 import { POST } from "./route";
 
 vi.mock("@/db/offres", () => ({ trouverCave: async () => ({ id: "cave" }) }));
 vi.mock("@/db/notifications", () => ({ adresseApp: () => "https://encave.example" }));
 vi.mock("@/db/paiements", () => ({
   ouvrirPaiementStripe: vi.fn(async () => ({ url: "https://checkout.example/session" })),
-  confirmerPaiement: async () => "payee",
+  confirmerPaiement: vi.fn(async () => "payee"),
 }));
 vi.mock("@/db/reservations", () => ({}));
-vi.mock("@/connecteurs/paiement/prestataire", () => ({ configPaiement: () => ({ mode: "simulation" }) }));
+const config = vi.hoisted(() => vi.fn(() => ({ mode: "simulation" })));
+vi.mock("@/connecteurs/paiement/prestataire", () => ({ configPaiement: config }));
 vi.mock("@/app/envois", () => ({ envoyerBientot: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-function ouvrir(moyen = "", provenance = "same-origin") {
+function ouvrir(moyen = "", provenance: string | null = "same-origin", origin = "null") {
   const req = new Request("https://encave.example/r/cave/payer/abc/ouvrir", {
     method: "POST",
-    headers: { "sec-fetch-site": provenance, origin: "null" },
+    headers: provenance === null ? { origin } : { "sec-fetch-site": provenance, origin },
     body: new URLSearchParams({ lang: "de", cadre: "1", moyen }),
   });
   return POST(req, { params: Promise.resolve({ slug: "cave", jeton: "abc" }) });
 }
 
+it.each([
+  ["https://encave.example", 303],
+  ["https://autre.example", 403],
+  ["null", 403],
+] as const)("sans Sec-Fetch-Site, contrôle Origin %s", async (origine, statut) => {
+  expect((await ouvrir("", null, origine)).status).toBe(statut);
+});
+
+it("en mode réel, moyen=twint ne confirme aucun paiement", async () => {
+  config.mockReturnValueOnce({ mode: "reel" });
+  vi.mocked(confirmerPaiement).mockClear();
+  const reponse = await ouvrir("twint");
+  expect(reponse.headers.get("location")).toBe("/r/cave/payer/abc");
+  expect(confirmerPaiement).not.toHaveBeenCalled();
+});
+
 it("refuse un POST provenant d'un autre site", async () => {
-  expect((await ouvrir("", "cross-site")).status).toBe(403);
+  expect((await ouvrir("", "cross-site", "https://encave.example")).status).toBe(403);
 });
 
 it("ouvre Stripe en GET et garde la langue sans le cadre au retour et à l'annulation", async () => {

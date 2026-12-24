@@ -14,7 +14,7 @@ export default function ErreurVisiteur({ retry }: { retry: () => void }) {
     <main className="visiteur" lang={langue}>
       <div className="visiteur-carte" role="alert">
         <h1 className="title-page">{T.erreurPage}</h1>
-        <button type="button" className="ec-btn ec-btn--primary visiteur-bouton" onClick={() => retry()}>
+        <button type="button" className="ec-btn ec-btn--primary visiteur-bouton" style={memoire?.bouton} onClick={() => retry()}>
           {T.reessayer}
         </button>
       </div>

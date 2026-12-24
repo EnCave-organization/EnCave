@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageVisiteur } from "@/app/memoire-visiteur";
+import { styleCave } from "@/app/r/[slug]/commun";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { notFound } from "next/navigation";
 import { trouverCave } from "@/db/offres";
@@ -49,7 +50,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
   const etat = r.etat === "attente" ? T.attenteCave : r.etat === "devis" ? T.prixPropose : r.statut === "a_payer" ? TEXTES_MODULE[l].paiementTitre : T.confirmee;
 
   return (
-    <PageVisiteur className="visiteur" lang={l}>
+    <PageVisiteur className="visiteur" lang={l} style={styleCave(cave)}>
       <header className="visiteur-cave">
         <span className="m-logo" aria-hidden="true">
           {cave.nom.trim().charAt(0).toUpperCase()}
