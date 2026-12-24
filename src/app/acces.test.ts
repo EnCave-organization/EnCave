@@ -19,8 +19,10 @@ beforeEach(() => {
 });
 
 describe("exigerAccesAction", () => {
-  it("sans connexion : refusé", async () => {
-    await expect(exigerAccesAction("cave-a", "offres")).rejects.toThrow(/reconnecte-toi/);
+  it("sans connexion : retour à la connexion avec la cave de départ", async () => {
+    await expect(exigerAccesAction("cave-a", "offres")).rejects.toMatchObject({
+      digest: expect.stringContaining("/connexion?suite=%2Fcave%2Fcave-a"),
+    });
   });
   it("une personne de la cave A ne peut pas agir sur la cave B en changeant l'adresse", async () => {
     session = { email: "lea@a.ch", acces: [acces("cave-a", "proprietaire")] };

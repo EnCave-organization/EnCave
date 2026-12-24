@@ -3,6 +3,7 @@
  * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`, `.mod`, `.hpage`).
  */
 import { ArrowRight } from "lucide-react";
+import { PageVisiteur } from "@/app/memoire-visiteur";
 import { Icone } from "@/composants/icones";
 import { Lien } from "@/composants/attente";
 import type { Cave } from "@/db/offres";
@@ -142,7 +143,7 @@ export function Coquille({
     </div>
   );
   return (
-    <main className={`hpage${cadre ? " hpage--cadre" : ""}`} lang={langue} style={styleCave(cave)}>
+    <PageVisiteur className={`hpage${cadre ? " hpage--cadre" : ""}`} lang={langue} style={styleCave(cave)}>
       {!cadre && (
         <header className="hp-top">
           {cave.logoUrl ? (
@@ -163,7 +164,7 @@ export function Coquille({
       {corps}
       {!cadre && apres}
       {cadre && <Hauteur />}
-    </main>
+    </PageVisiteur>
   );
 }
 

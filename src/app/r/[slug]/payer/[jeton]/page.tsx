@@ -41,6 +41,16 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
   const test = configPaiement().mode !== "reel";
   const attente = s("attente") === "1";
   const erreur = !!s("erreur") && s("erreur") !== "expiree";
+  // Une action React naviguerait dans l’iframe, même avec target="_top".
+  const cadre = etat.cadre === "1";
+  const formulaire = (action: (fd: FormData) => Promise<void>) =>
+    cadre ? { action: `/r/${slug}/payer/${jeton}/ouvrir`, method: "post", target: "_top" } : { action };
+  const champs = (
+    <>
+      <input type="hidden" name="lang" value={etat.lang ?? ""} />
+      {!cadre && <input type="hidden" name="cadre" value={etat.cadre ?? ""} />}
+    </>
+  );
 
   return (
     <Coquille cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/payer/${jeton}`}>
@@ -74,17 +84,17 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
                   {T.paiementEssai}
                 </p>
                 <div className="pay-moyens">
-                  <form action={payer.bind(null, slug, jeton, "twint")}>
-                    <input type="hidden" name="lang" value={etat.lang ?? ""} />
-                    <input type="hidden" name="cadre" value={etat.cadre ?? ""} />
+                  <form {...formulaire(payer.bind(null, slug, jeton, "twint"))}>
+                    {champs}
+                    {cadre && <input type="hidden" name="moyen" value="twint" />}
                     <button type="submit" className="mod-btn">
                       {T.paiementTwint}
                       <AttenteEnvoi />
                     </button>
                   </form>
-                  <form action={payer.bind(null, slug, jeton, "carte")}>
-                    <input type="hidden" name="lang" value={etat.lang ?? ""} />
-                    <input type="hidden" name="cadre" value={etat.cadre ?? ""} />
+                  <form {...formulaire(payer.bind(null, slug, jeton, "carte"))}>
+                    {champs}
+                    {cadre && <input type="hidden" name="moyen" value="carte" />}
                     <button type="submit" className="mod-btn mod-btn--quiet">
                       {T.paiementCarte}
                       <AttenteEnvoi />
@@ -103,9 +113,8 @@ export default async function PagePayer({ params, searchParams }: PageProps<"/r/
                   </p>
                 )}
                 <div className="pay-moyens">
-                  <form action={payerAvecStripe.bind(null, slug, jeton)}>
-                    <input type="hidden" name="lang" value={etat.lang ?? ""} />
-                    <input type="hidden" name="cadre" value={etat.cadre ?? ""} />
+                  <form {...formulaire(payerAvecStripe.bind(null, slug, jeton))}>
+                    {champs}
                     <button type="submit" className="mod-btn">
                       {T.payer(formaterChf(p.aPayerCentimes))}
                       <AttenteEnvoi />
