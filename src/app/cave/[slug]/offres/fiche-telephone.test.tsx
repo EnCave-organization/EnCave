@@ -1,8 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { FicheOffre } from "./fiche";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock("./reduire-photo", () => ({ reduire: async (f: File) => f }));
 vi.mock("./actions", () => ({ enregistrerFiche: vi.fn() }));
 
 it("signale le lieu et les options encore en français avant publication", () => {
@@ -34,4 +36,34 @@ it("signale le lieu et les options encore en français avant publication", () =>
   expect(screen.getByText("En allemand, le lieu et 2 options restent en français. Relis la traduction dans l'onglet Allemand.")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /ai relu/ }));
   expect(screen.queryByText(/En allemand, .*en français/)).toBeNull();
+});
+
+it("reprend la création après rechargement dans la seule cave concernée", async () => {
+  const offre = nouvelleOffre({
+    adresse: "Au caveau", langues: ["fr", "de", "en"], offreTypeDefaut: "degustation",
+    offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 2,
+    offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 24, offreAnnulationHeuresDefaut: 24,
+  });
+
+  const fiche = (slug: string) => <FicheOffre paiementDisponible={false} cave={{ adresse: "Ici", langues: ["fr"] }} slug={slug} offreId={null} offre={offre} ageMaxEnfant={15} />;
+  const titre = () => document.querySelector<HTMLInputElement>('[name="titre"]')!;
+  const a = render(fiche("a"));
+  fireEvent.input(titre(), { target: { value: "Vendanges" } });
+  const fichier = new File(["photo"], "cave.jpg", { type: "image/jpeg" });
+  fireEvent.change(screen.getByLabelText("Choisir une photo"), { target: { files: [fichier] } });
+  await waitFor(() => expect(sessionStorage.getItem("encave:creation:v1:a:photo")).toContain("image/jpeg"));
+  a.unmount();
+  const b = render(fiche("b"));
+  expect(titre()).toHaveValue("");
+  b.unmount();
+  const reprise = render(fiche("a"));
+  expect(titre()).toHaveValue("Vendanges");
+  expect(screen.getByAltText("Photo choisie")).toBeVisible();
+  expect(window.dispatchEvent(new Event("beforeunload", { cancelable: true }))).toBe(false);
+  const { enregistrerFiche } = await import("./actions");
+  vi.mocked(enregistrerFiche).mockResolvedValueOnce({ destination: "/cave/a/offres" });
+  fireEvent.click(screen.getByText("Enregistrer le brouillon"));
+  await waitFor(() => expect(sessionStorage.getItem("encave:creation:v1:a")).toBeNull());
+  expect(sessionStorage.getItem("encave:creation:v1:a:photo")).toBeNull();
+  reprise.unmount();
 });

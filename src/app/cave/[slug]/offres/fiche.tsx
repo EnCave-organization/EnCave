@@ -5,8 +5,11 @@
  */
 import { AIDES_MODE_PAIEMENT, LIBELLES_MODE_PAIEMENT, MODES_PAIEMENT } from "@/domaine/paiement/choix";
 import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
-import { useActionState, useEffect, useRef, useState, startTransition, type FormEvent } from "react";
+import { lireReprise, useReprise } from "./reprise";
+import { useSyncExternalStore, useActionState, useEffect, useRef, useState, startTransition, type FormEvent } from "react";
 import { AlertTriangle, ArrowRight, Check, Sparkles, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import {
   AIDES_TYPE,
@@ -133,26 +136,46 @@ function Carte({ id, titre, children }: { id: string; titre: string; children: R
   );
 }
 
-export function FicheOffre({ paiementDisponible, cave, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props) {
-  const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(enregistrerFiche.bind(null, slug, offreId), etatInitial);
+const sansAbonnement = () => () => {};
+
+export function FicheOffre(props: Props) {
+  const navigateur = useSyncExternalStore(sansAbonnement, () => true, () => false);
+  return <Fiche key={props.offreId ?? String(navigateur)} {...props} navigateur={navigateur} />;
+}
+
+function Fiche({ navigateur, paiementDisponible, cave, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean }) {
+  const [reprise] = useState(() => navigateur && !offreId ? lireReprise(slug) : null);
+  const champs = new URLSearchParams(reprise?.champs);
+
+  const formulaire = useRef<HTMLFormElement>(null);
+  const { garder, garderPhoto, abandonner, effacer } = useReprise(slug, formulaire, reprise);
+  const router = useRouter();
+  const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(async (avant, fd) => {
+    const resultat = await enregistrerFiche(slug, offreId, avant, fd);
+    if (resultat.destination) {
+      effacer();
+      router.replace(resultat.destination);
+    }
+    return resultat;
+  }, etatInitial);
   const e = etat.erreurs ?? {};
   const enEtapes = offreId === null;
   const [langue, setLangue] = useState<Langue>(langueInitiale);
-  const [type, setType] = useState<TypeOffre>(offre.type);
-  const [paiement, setPaiement] = useState(offre.modePaiement);
-  const [modePrix, setModePrix] = useState<ModePrix>(offre.modePrix);
-  const [modeDispo, setModeDispo] = useState<ModeDisponibilite>(offre.modeDisponibilite);
-  const [capacite, setCapacite] = useState(String(offre.personnesMax));
+  const [type, setType] = useState<TypeOffre>(reprise?.type ?? offre.type);
+  const [paiement, setPaiement] = useState(reprise?.paiement ?? offre.modePaiement);
+  const [modePrix, setModePrix] = useState<ModePrix>(reprise?.modePrix ?? offre.modePrix);
+  const [modeDispo, setModeDispo] = useState<ModeDisponibilite>(reprise?.modeDispo ?? offre.modeDisponibilite);
+  const [capacite, setCapacite] = useState(champs.get("personnesMax") ?? String(offre.personnesMax));
   const [options, setOptions] = useState(
-    offre.options.map((o, i) => ({ cle: i, nom: o.nom, prix: enFrancs(o.prixCentimes) })),
+    reprise ? champs.getAll("optionNom").map((nom, cle) => ({ cle, nom, prix: champs.getAll("optionPrix")[cle] ?? "" })) : offre.options.map((o, i) => ({ cle: i, nom: o.nom, prix: enFrancs(o.prixCentimes) })),
   );
   const initiaux = Object.fromEntries(offre.textes.map((t) => [t.langue, t]));
   const [etats, setEtats] = useState<Record<string, EtatTexte>>(
     Object.fromEntries(LANGUES.map((l) => [l, initiaux[l]?.etat ?? "relu"])),
   );
   const etrangeres = LANGUES.filter((l) => l !== LANGUE_DE_SAISIE);
-  const [traductions, setTraductions] = useState<Record<string, string>>({});
-  const [lieuFrancais, setLieuFrancais] = useState(offre.lieu);
+  const [traductions, setTraductions] = useState<Record<string, string>>(reprise?.traductions ?? {});
+  const [lieuFrancais, setLieuFrancais] = useState(champs.get("lieu") ?? offre.lieu);
   const indication = lieuRedige(lieuFrancais, cave.adresse);
   const avertissements = etrangeres.filter((l) => cave.langues.includes(l)).map((l) => {
     const t = initiaux[l];
@@ -171,11 +194,27 @@ export function FicheOffre({ paiementDisponible, cave, slug, offreId, offre, age
   const [langueRelue, setLangueRelue] = useState<Langue>(etrangeres[0]);
 
   /** Nouvelle offre : l'étape montrée, et ce que l'étape 6 récapitule (relu dans le formulaire en y arrivant). */
-  const [etape, setEtape] = useState(0);
-  const [recap, setRecap] = useState<FormData | null>(null);
+  const [etape, setEtape] = useState(reprise?.etape ?? 0);
+  const [recap, setRecap] = useState<FormData | URLSearchParams | null>(reprise ? champs : null);
   /** 3.6 — La photo choisie pendant la création : elle part avec le formulaire. */
-  const [photo, setPhoto] = useState<PhotoChoisie | null>(null);
-  const formulaire = useRef<HTMLFormElement>(null);
+  const [photo, setPhoto] = useState<PhotoChoisie | null>(reprise?.photo ?? null);
+
+  useEffect(() => {
+    const form = formulaire.current;
+    if (!form || !reprise) return;
+    const valeurs = new URLSearchParams(reprise.champs);
+    const indices = new Map<string, number>();
+    for (const champ of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("[name]")) {
+      if (champ.type === "checkbox" || champ.type === "radio") {
+        (champ as HTMLInputElement).checked = valeurs.getAll(champ.name).includes(champ.value);
+      } else if (!["hidden", "file", "submit"].includes(champ.type)) {
+        const i = indices.get(champ.name) ?? 0;
+        const valeur = valeurs.getAll(champ.name)[i];
+        if (valeur !== undefined) champ.value = valeur;
+        indices.set(champ.name, i + 1);
+      }
+    }
+  }, [reprise]);
   const titreEtape = useRef<HTMLHeadingElement>(null);
   const premierAffichage = useRef(true);
 
@@ -475,7 +514,7 @@ export function FicheOffre({ paiementDisponible, cave, slug, offreId, offre, age
   const blocDeroulement = (
     <>
       <div className="row3">
-        <ChampDuree defaut={offre.dureeMinutes} erreur={e.duree} />
+        <ChampDuree defaut={champs.has("duree") ? Number(champs.get("duree")) || null : offre.dureeMinutes} erreur={e.duree} />
         <Champ label="Personnes au minimum" erreur={e.personnesMin}>
           <input
             className="ec-input"
@@ -624,6 +663,10 @@ export function FicheOffre({ paiementDisponible, cave, slug, offreId, offre, age
     return (
       <form
         ref={formulaire}
+        data-choix={JSON.stringify({ type, modePrix, paiement, modeDispo, etape, traductions })}
+        onInput={garder}
+        onChange={garder}
+        onClick={e => { if ((e.target as Element).closest("button[type=button]")) garder(); }}
         className="offer-form offre-etapes"
         onSubmit={soumettre}
         noValidate
@@ -636,6 +679,7 @@ export function FicheOffre({ paiementDisponible, cave, slug, offreId, offre, age
           }
         }}
       >
+        <Lien href={`/cave/${slug}/offres`} data-abandon="" className="ec-btn ec-btn--quiet" onClick={abandonner}>Abandonner la saisie</Lien>
         <ol className="etapes" aria-label="Étapes de la nouvelle offre">
           {ETAPES.map(([id, nom], i) => {
             const enErreur = Object.keys(e).some((cle) => etapeDuChamp(cle) === i);
@@ -687,7 +731,7 @@ export function FicheOffre({ paiementDisponible, cave, slug, offreId, offre, age
                 <>
                   {blocType}
                   {panneau(LANGUE_DE_SAISIE)}
-                  <PhotoCreation surChoix={setPhoto} />
+                  <PhotoCreation initiale={reprise?.photo?.url} surChoix={choix => { setPhoto(choix); garderPhoto(choix?.url); }} />
                 </>
               )}
               {i === 1 && (
@@ -702,7 +746,7 @@ export function FicheOffre({ paiementDisponible, cave, slug, offreId, offre, age
                   {blocPaiement}
                 </>
               )}
-              {i === 3 && <CreneauxSaisie mode={modeDispo} surMode={setModeDispo} capacite={capacite} autres={autres} erreur={e.creneaux} aujourdhui={aujourdhui} />}
+              {i === 3 && <CreneauxSaisie reprise={reprise?.plages} mode={modeDispo} surMode={setModeDispo} capacite={capacite} autres={autres} erreur={e.creneaux} aujourdhui={aujourdhui} />}
               {i === 4 && blocReservation}
               {i === 5 && (
                 <>

@@ -13,7 +13,7 @@ import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { dateLocale, heureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { creneauxSurPlage, fermetureDu, resumerCalendrier, type Creneau } from "@/domaine/calendrier/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
-import { messageRefusJour, REGLES_SUIVI } from "@/domaine/jour/regles";
+import { messageRefusJour, retardEnJours, REGLES_SUIVI } from "@/domaine/jour/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { titreOffre } from "@/domaine/offres/regles";
 import { libelleDuree } from "@/domaine/offres/format";
@@ -155,12 +155,15 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
             <Lien href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>{r.nom}</Lien> · {r.personnes} pers.
           </b>
           <span>
-            {r.devis === "a_chiffrer" ? "Groupe à chiffrer" : r.devis === "envoye" ? "Prix envoyé, en attente du visiteur" : "À valider"} pour {libelleJourRelatif(r.date, jour).toLowerCase()}, {r.heure}.
+            {r.date < jour ? "Visite du" : r.devis === "a_chiffrer" ? "Groupe à chiffrer pour" : r.devis === "envoye" ? "Prix envoyé, en attente du visiteur pour" : "À valider pour"}{" "}
+            {libelleJourRelatif(r.date, jour).toLowerCase()}, {r.heure}
+            {r.date < jour && " · date passée"}
+            {r.tenueJusquAu && r.tenueJusquAu < maintenant && ` · ${retardEnJours(+maintenant - +r.tenueJusquAu)}`}
           </span>
         </span>
-        {r.devis ? (
-          <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>
-            {r.devis === "a_chiffrer" ? "Chiffrer" : "Voir"}
+        {r.date < jour || r.devis ? (
+          <Lien className={r.date < jour ? "ec-btn" : "ec-btn ec-btn--sm"} href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>
+            {r.date < jour ? "Classer" : r.devis === "a_chiffrer" ? "Chiffrer" : "Voir"}
           </Lien>
         ) : (
           // Retour des testeurs (D-091) : une demande simple se confirme ou se refuse d'ici.
@@ -321,6 +324,11 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
       <div className="head">
         <div>
           <h1 className="title-page">{libelleJour(jour)}</h1>
+          {j.prochaine && (
+            <p className="sum">
+              Prochaine visite : {libelleJour(j.prochaine.date, { debutDePhrase: false })}, {j.prochaine.heure}, {j.prochaine.nom}, {pluriel(j.prochaine.personnes, "personne", "personnes")}
+            </p>
+          )}
           <p className="sum jour-resume">
             {heuresAccueil.length ? heuresAccueil.map(resumeAccueil) : fermeSansVisite ? (
               <>Cave fermée jusqu’au {libelleJour(fermeture.au, { debutDePhrase: false })} inclus.</>

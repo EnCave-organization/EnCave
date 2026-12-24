@@ -68,3 +68,9 @@ export function messageRefusJour(cle: string | undefined): string | null {
   if (!cle) return null;
   return Object.hasOwn(REFUS_JOUR, cle) ? REFUS_JOUR[cle] : "Ce geste n'a pas pu être enregistré. Recharge la page et réessaie.";
 }
+
+/** Chaque journée de retard commencée compte, même la première. */
+export function retardEnJours(ms: number) {
+  const jours = Math.ceil(ms / 86_400_000);
+  return jours > 0 ? `en retard de ${jours} jour${jours > 1 ? "s" : ""}` : "";
+}

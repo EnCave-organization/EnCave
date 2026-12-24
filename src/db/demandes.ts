@@ -24,6 +24,7 @@ import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regle
 import { AnalyseImpossible, langueRetenue, type Analyse, type Analyseur, type ContexteAnalyse } from "@/domaine/demandes/analyse";
 import {
   composerReponse,
+  propositionsIndisponibles,
   decider,
   ETATS_A_TRAITER,
   ETATS_OUVERTS,
@@ -239,7 +240,7 @@ async function noterDemande(tx: Transaction, caveId: string, id: string, action:
 
 /* ---------- Lire ---------- */
 
-export type LigneDemande = Pick<Demande, "id" | "canal" | "expediteurNom" | "expediteurContact" | "sujet" | "texte" | "recueLe" | "etat" | "langue" | "raison">;
+export type LigneDemande = Pick<Demande, "id" | "canal" | "expediteurNom" | "expediteurContact" | "sujet" | "texte" | "recueLe" | "etat" | "langue" | "raison" | "date">;
 
 /** E6.9 — La boîte de réception : à traiter (ou traitées), la plus récente d'abord, et les compteurs. */
 export function listerDemandes(
@@ -264,6 +265,7 @@ export function listerDemandes(
           etat: demandes.etat,
           langue: demandes.langue,
           raison: demandes.raison,
+          date: demandes.date,
         })
         .from(demandes)
         .where(filtre === "traiter" ? inArray(demandes.etat, ouverts) : notInArray(demandes.etat, ouverts))
@@ -354,9 +356,18 @@ export async function preparerReponse(caveId: string, id: string, texteFr: strin
   );
 }
 
+function indisponibles(d: Demande, ctx: ContexteDecision) {
+  return propositionsIndisponibles({ ...d, creneaux: d.creneaux as CreneauPropose[] }, ctx);
+}
+
+const aRevoir = {
+  etat: "a_la_main", raison: "Un créneau proposé n’est plus disponible. Rien n’est parti. Réécris la réponse.",
+  creneaux: [], envoi: null, reponduLe: null, valideePar: null, reponseFr: null,
+} as const;
+
 /**
  * E6.5 — La cave valide (et a peut-être corrigé) la réponse. Section 11 : les créneaux proposés sont
- * revérifiés au moment de l'envoi ; un créneau rempli entre-temps est retiré, et sans créneau la main revient à la cave.
+ * revérifiés au moment de l'envoi ; une seule proposition périmée invalide le texte entier.
  */
 export async function validerReponse(
   cave: Cave,
@@ -373,21 +384,18 @@ export async function validerReponse(
     async (tx) => {
       const d = await demandeDeLaCave(tx, id);
       if (!["brouillon", "a_la_main", "a_chiffrer"].includes(d.etat)) throw new DemandeRefusee("Cette demande a déjà une réponse.");
+      if (d.etat === "a_la_main" && d.reponse) throw new DemandeRefusee("Un créneau proposé n’est plus disponible. Réécris la réponse.");
       const proposes = d.creneaux as CreneauPropose[];
-      const n = (d.adultes ?? 0) + (d.enfants ?? 0);
-      const encore = d.offreId
-        ? proposes.filter((c) => decision.creneauxDu(d.offreId!, c.date).some((x) => x.heure === c.heure && x.etat === "ouvert" && x.restantes >= n))
-        : [];
-      const retires = proposes.length - encore.length;
-      if (proposes.length && !encore.length) {
-        await tx.update(demandes).set({ etat: "a_la_main", raison: "Les créneaux proposés se sont remplis entre-temps : rien n'est parti.", creneaux: [], modifieeLe: maintenant }).where(eq(demandes.id, id));
+      const retires = indisponibles(d, decision);
+      if (retires) {
+        await tx.update(demandes).set({ ...aRevoir, modifieeLe: maintenant }).where(eq(demandes.id, id));
         await noterDemande(tx, cave.id, id, "creneaux_remplis");
         return { etat: "a_la_main" as const, retires };
       }
-      const etat: EtatDemande = encore.length ? "envoyee" : "repondue";
+      const etat: EtatDemande = proposes.length ? "envoyee" : "repondue";
       await tx
         .update(demandes)
-        .set({ reponse: propre, etat, creneaux: encore, valideePar: par, reponduLe: maintenant, envoi: "a_envoyer", erreurEnvoi: null, modifieeLe: maintenant })
+        .set({ reponse: propre, etat, reponseFr: propre === d.reponse?.trim() ? d.reponseFr : null, valideePar: par, reponduLe: maintenant, envoi: "a_envoyer", erreurEnvoi: null, modifieeLe: maintenant })
         .where(eq(demandes.id, id));
       await noterDemande(tx, cave.id, id, "reponse_validee", { par, creneauxRetires: retires });
       return { etat, retires };
@@ -523,8 +531,19 @@ export async function expedierReponses(
     },
     b,
   );
+  // Une reprise, notamment après validation de la cave, peut arriver plusieurs jours plus tard.
+  const contexte = aEnvoyer.some(d => (d.creneaux as CreneauPropose[]).length)
+    ? await chargerContexte(cave, maintenant, b) : null;
   let partis = 0;
   for (const d of aEnvoyer) {
+    if (contexte && indisponibles(d, contexte.decision)) {
+      await avecCave(caveId, async tx => {
+        await tx.update(demandes).set({ ...aRevoir, modifieeLe: maintenant })
+          .where(and(eq(demandes.id, d.id), eq(demandes.etat, "envoyee"), eq(demandes.envoi, "en_cours")));
+        await noterDemande(tx, caveId, d.id, "creneaux_remplis");
+      }, b);
+      continue;
+    }
     let etat: Demande["envoi"] = "envoye";
     let erreur: string | null = null;
     if (d.canal === "whatsapp") {

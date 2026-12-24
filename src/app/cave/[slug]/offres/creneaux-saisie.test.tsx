@@ -111,3 +111,12 @@ describe("3.2 : les dates précises s'ajoutent aussi toutes seules", () => {
     expect([...container.querySelectorAll<HTMLInputElement>('input[name="dateCreneau"]')].map((i) => i.value)).toEqual(["2026-12-12|15:00"]);
   });
 });
+
+it("une heure sans jour ne prétend pas que la liste est vide", () => {
+  montrer();
+  const champ = screen.getByLabelText("Heure à ajouter");
+  fireEvent.change(champ, { target: { value: "10:00" } });
+  fireEvent.blur(champ);
+  expect(screen.getByText(/Choisis au moins un jour/)).toBeVisible();
+  expect(screen.queryByText(/Aucune heure/)).toBeNull();
+});

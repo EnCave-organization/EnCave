@@ -4,7 +4,7 @@
  * gardée ici, puis envoyée avec le formulaire : le serveur l'ajoute juste après avoir créé l'offre.
  * Une seule photo à la création (le formulaire tient dans les 2 Mo d'une action) ; les autres s'ajoutent sur la fiche.
  */
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import NextImage from "next/image";
 import { Camera, Trash2 } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -12,15 +12,12 @@ import { Loader } from "@/composants/loader";
 import { verifierPhoto } from "@/domaine/offres/photos";
 import { reduire } from "./reduire-photo";
 
-export type PhotoChoisie = { blob: Blob; nom: string };
+export type PhotoChoisie = { blob: Blob; nom: string; url: string };
 
-export function PhotoCreation({ surChoix }: { surChoix: (photo: PhotoChoisie | null) => void }) {
-  const [apercu, setApercu] = useState<string | null>(null);
+export function PhotoCreation({ initiale, surChoix }: { initiale?: string; surChoix: (photo: PhotoChoisie | null) => void }) {
+  const [apercu, setApercu] = useState<string | null>(initiale ?? null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
-
-  // L'aperçu est libéré quand la photo change ou que l'écran se ferme.
-  useEffect(() => () => void (apercu && URL.revokeObjectURL(apercu)), [apercu]);
 
   function choisir(fichier: File | undefined) {
     if (!fichier) return;
@@ -29,8 +26,15 @@ export function PhotoCreation({ surChoix }: { surChoix: (photo: PhotoChoisie | n
       const reduite = await reduire(fichier);
       const refus = verifierPhoto({ type: reduite.type, taille: reduite.size }, 0);
       if (refus) return setErreur(refus);
-      setApercu(URL.createObjectURL(reduite));
-      surChoix({ blob: reduite, nom: fichier.name });
+      const url = await new Promise<string>((resolve, reject) => {
+        const lecteur = new FileReader();
+        lecteur.onload = () => resolve(String(lecteur.result));
+        lecteur.onerror = () => reject(lecteur.error);
+        lecteur.readAsDataURL(reduite);
+      }).catch(() => null);
+      if (!url) return setErreur("Impossible de lire cette photo. Choisis-en une autre.");
+      setApercu(url);
+      surChoix({ blob: reduite, nom: fichier.name, url });
     });
   }
 

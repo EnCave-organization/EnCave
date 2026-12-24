@@ -16,6 +16,8 @@ export type TextesModule = {
   choisirOffre: string;
   aucuneOffre: string;
   quand: string;
+  fermeture: (date: string) => string;
+  ferme: string;
   suivant: string;
   retour: string;
   moisPrecedent: string;
@@ -105,6 +107,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     etapeRetour: "Revenir à l'étape",
     choisirOffre: "Que souhaitez-vous faire ?",
     aucuneOffre: "Aucune offre n'est ouverte à la réservation en ligne pour le moment.",
+    fermeture: date => `Cave fermée jusqu’au ${date} inclus`,
+    ferme: "Fermé ce jour",
     quand: "Choisissez une date et une heure",
     suivant: "Continuer",
     retour: "Retour",
@@ -197,6 +201,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     etapeRetour: "Zurück zum Schritt",
     choisirOffre: "Was möchten Sie erleben?",
     aucuneOffre: "Im Moment ist kein Angebot online buchbar.",
+    fermeture: date => `Weinkeller bis einschliesslich ${date} geschlossen`,
+    ferme: "An diesem Tag geschlossen",
     quand: "Wählen Sie Datum und Uhrzeit",
     suivant: "Weiter",
     retour: "Zurück",
@@ -289,6 +295,8 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     etapeRetour: "Back to step",
     choisirOffre: "What would you like to do?",
     aucuneOffre: "No experience can be booked online at the moment.",
+    fermeture: date => `Winery closed through ${date}`,
+    ferme: "Closed on this day",
     quand: "Choose a date and time",
     suivant: "Continue",
     retour: "Back",

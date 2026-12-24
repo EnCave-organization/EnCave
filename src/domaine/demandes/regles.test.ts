@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Creneau } from "@/domaine/calendrier/regles";
 import type { Analyse } from "./analyse";
-import { composerReponse, creneauxLibres, decider, type ContexteDecision, type OffreDemande } from "./regles";
+import { composerReponse, creneauxLibres, propositionsIndisponibles, decider, type ContexteDecision, type OffreDemande } from "./regles";
 
 const DEG: OffreDemande = { id: "deg", titre: "Dégustation", modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 0, personnesMin: 2, personnesMax: 12, confirmation: "immediate", surDemande: false };
 const VIS: OffreDemande = { ...DEG, id: "vis", titre: "Visite", confirmation: "par_la_cave" };
@@ -154,4 +154,15 @@ describe("E6.4 — la réponse au visiteur", () => {
     expect(r.texte).toContain("sommes complets le samedi 12 décembre");
     expect(r.texte).toContain("- lundi 14 décembre à 15:00 (12 places libres)");
   });
+});
+
+it("revérifie toutes les propositions, y compris celle qui a disparu de la grille", () => {
+  const c = cr("2026-12-12", "15:00", 8);
+  const d = { offreId: DEG.id, adultes: 6, enfants: 0, creneaux: [c] };
+  expect(propositionsIndisponibles(d, ctx())).toBe(0);
+  expect(propositionsIndisponibles(d, ctx({ offres: [] }))).toBe(1);
+  expect(propositionsIndisponibles(d, ctx({ creneauxDu: () => [{ ...c, horsGrille: true }] }))).toBe(1);
+  expect(propositionsIndisponibles(d, ctx({ creneauxDu: () => [{ ...c, etat: "passe" }] }))).toBe(1);
+  expect(propositionsIndisponibles({ ...d, creneaux: [c, { ...c, heure: "11:00" }] }, ctx())).toBe(1);
+  expect(propositionsIndisponibles({ ...d, creneaux: [c, cr("2026-12-14", "15:00", 12)] }, ctx({ aujourdhui: "2026-12-13" }))).toBe(1);
 });

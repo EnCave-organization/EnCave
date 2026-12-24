@@ -19,7 +19,7 @@ import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, soumissionPrecedente, SaisieReservationRefusee } from "./reservations";
 import { accordsNouvelles, caves, journal, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { verifierPhoto, type Stockage } from "@/domaine/offres/photos";
-import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
+import { fermetureDu, creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { couleurValide, creneauVisible, empreinte, issueEnLigne, refusCreneau, verifierFormulaire, type IssueEnLigne } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
@@ -128,7 +128,7 @@ export async function lireModule(
   maintenant: Date,
   choix: { offreId?: string; mois?: string } = {},
   b?: Base,
-): Promise<{ offres: OffreModule[]; offre: OffreModule | null; mois: string | null; jours: JourModule[]; premierMois: string; aujourdhui: string; dernierJour: string }> {
+): Promise<{ offres: OffreModule[]; offre: OffreModule | null; mois: string | null; jours: JourModule[]; fermeeJusquAu?: string; premierMois: string; aujourdhui: string; dernierJour: string }> {
   const aujourdhui = dateLocale(maintenant);
   const dernierJour = ajouterJours(aujourdhui, cave.horizonJours);
   // E2.6 — Les agendas reliés périmés sont relus avant, hors transaction (2,5 s au plus ; sinon, les derniers rendez-vous connus).
@@ -170,7 +170,7 @@ export async function lireModule(
           if (cs.length) jours.push({ date: d, creneaux: cs.map((c) => ({ heure: c.heure, restantes: c.etat === "ouvert" ? c.restantes : 0 })) });
         }
       }
-      return { offres: liste, offre, mois, jours, premierMois: debutDuMois(aujourdhui), aujourdhui, dernierJour };
+      return { offres: liste, offre, mois, jours, fermeeJusquAu: fermetureDu(aujourdhui, dispo.fermetures)?.au, premierMois: debutDuMois(aujourdhui), aujourdhui, dernierJour };
     },
     b,
   );
