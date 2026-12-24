@@ -1,6 +1,6 @@
 ---
 type: infrastructure
-maj: 2026-12-02
+maj: 2026-12-24
 ---
 
 # Infrastructure en place
@@ -72,6 +72,15 @@ Pour une cave pilote, `pnpm cave:creer` publie directement et rattache la fiche 
 
 **Paiement (D-079, D-083)** : Stripe Connect, compte d'EnCave `acct_1TSCeARwdfZlEjcG`, Connect actif en test (4.12.2026). Variables Vercel posées par Sam : `STRIPE_SECRET_KEY` (sensible, production et preview) et `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. Seules les démos utilisent la simulation ou Stripe en test. Une vraie cave encaisse en ligne uniquement avec `PAIEMENTS_MODE=reel`, une clé live et un compte Stripe relié et prêt. Sinon les visiteurs paient sur place. L'adresse des avis de Stripe (`/api/paiement/stripe`, événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `account.updated`, comptes connectés) est créée au build de production par `src/connecteurs/paiement/installer.ts`. Pas de secret de signature : chaque avis est relu chez Stripe. Une cave relie son compte dans Réglages, Paiement (propriétaire). Au passage en réel, chaque cave relie à nouveau son compte : les comptes de test n'existent pas en réel.
 
+## Export et effacement (référence, sections 9 et 12)
+
+Pas d'écran pour l'instant : le chef de cave lance ces commandes, avec `DATABASE_URL_UNPOOLED` (ou `DATABASE_URL`) dans l'environnement.
+
+- `pnpm cave:exporter <slug> <dossier>` : un fichier JSON par table de la cave, dans un dossier vide hors de tout dépôt Git. Sans jeton ni secret de prestataire. Les photos restent des adresses Vercel Blob.
+- `pnpm cave:effacer-visiteur <slug> <e-mail ou téléphone> [--inclure=<id,id>] [--confirmer]` : sans `--confirmer`, liste seulement, dont les visites à venir (leur lien d'annulation ne marchera plus) et les fiches probablement liées (même nom, même téléphone ou e-mail proche). Ces fiches ne sont effacées que si leur identifiant est donné à `--inclure`. Avec `--confirmer`, anonymise le visiteur, ses réservations, messages, demandes et motifs de remboursement ; numéros, dates, montants et références restent ; l'action est au journal.
+- **L'effacement ne touche pas** : les copies de sauvegarde (30 jours), Stripe, Brevo, la boîte e-mail et le WhatsApp de la cave, ses agendas reliés, le texte libre des blocages et fermetures.
+- La fermeture d'un compte (supprimer une cave) n'existe pas encore.
+
 ## GitHub
 
 | Quoi | État |
@@ -79,6 +88,7 @@ Pour une cave pilote, `pnpm cave:creer` publie directement et rattache la fiche 
 | Repo | `EnCave-organization/EnCave`, privé |
 | CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` |
 | Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039) |
+| Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. **Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` à poser par Sam** ([[sauvegarde]]) |
 | Suppression des branches après merge | à cocher par Sam (Settings, General, « Automatically delete head branches ») |
 | Protection de `main` (CI obligatoire avant merge) | à régler par Sam (Settings, Branches, règle `main`, « Require status checks to pass » avec « Types, lint et tests ») |
 

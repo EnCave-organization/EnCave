@@ -6,14 +6,15 @@ import PageReservation from "./[id]/page";
 import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
-vi.mock("../donnees", () => ({ caveOu404: () => ({ acces: { role: "proprietaire" } }) }));
+let role = "proprietaire";
+vi.mock("../donnees", () => ({ caveOu404: () => ({ acces: { role } }) }));
 vi.mock("./actions", () => ({ enregistrer: vi.fn(), modifier: vi.fn(), presence: vi.fn() }));
 vi.mock("../aujourdhui/actions", () => ({ noteDuJour: vi.fn() }));
 vi.mock("@/db/reservations", () => ({
   chargerListe: () => ({ lignes: [], aVenir: 0, aTraiter: 1, offres: [] }),
   lireReservation: () => ({
-    date: "2020-01-01", heure: "10:00", statut: "confirmee", visiteur: { nom: "Claire" },
-    offre: { modePaiement: "sur_place" }, montantCentimes: 0, options: [], paiements: [], historique: [], alertes: [], messages: [],
+    date: "2020-01-01", heure: "10:00", statut: "confirmee", id: "1", jeton: "jeton-prive", visiteur: { nom: "Claire", email: "claire@example.com" },
+    offre: { modePaiement: "sur_place" }, montantCentimes: 0, options: [], paiements: [], historique: [], alertes: [], messages: [{ id: "m", type: "confirmation", langue: "fr", etat: "a_envoyer" }],
   }),
 }));
 
@@ -72,4 +73,15 @@ it("une visite passée se corrige sans bouton principal d’arrivée", async () 
   expect(screen.getByText("Cocher l'arrivée")).toBeVisible();
   expect(screen.getByText("Cocher l'arrivée")).not.toHaveClass("ec-btn--primary");
   expect(screen.getByText("Absent")).toBeVisible();
+});
+
+it.each(["proprietaire", "bureau", "accueil"])("fiche et accès au lien personnel pour %s", async (profil) => {
+  role = profil;
+  try {
+    const { container } = render(await PageReservation({ params: Promise.resolve({ slug: "cave", id: "1" }), searchParams: Promise.resolve({}) }));
+    expect(container.innerHTML.includes("jeton-prive")).toBe(profil !== "accueil");
+    expect(!!container.querySelector('a[href$="/messages/m"]')).toBe(profil !== "accueil");
+  } finally {
+    role = "proprietaire";
+  }
 });

@@ -102,7 +102,7 @@ describe("E2.6 — le flux des réservations", () => {
   it("une réservation annulée disparaît du flux", async () => {
     const { id, numero } = await creerReservation(cave, saisie({ date: "2026-12-09", heure: "15:00", nom: "Annulés" }), MAINT, b);
     expect(await fluxReservations("flux-a", jeton, MAINT, b)).toContain(`reservation-${numero}@encave`);
-    await annulerReservation(cave.id, id, "Météo", "", b);
+    await annulerReservation(cave.id, id, "Météo", "", b, MAINT);
     expect(await fluxReservations("flux-a", jeton, MAINT, b)).not.toContain(`reservation-${numero}@encave`);
   });
   it("une réservation « à payer » dont le délai est passé n'y est plus", async () => {

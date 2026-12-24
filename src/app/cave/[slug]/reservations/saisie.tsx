@@ -97,6 +97,7 @@ const OFFRES_EN_PUCES = 6;
 const ETATS_FERMES: Record<string, string> = { bloque: "bloqué", ferme: "fermé", occupe: "occupé", externe: "occupé ailleurs", passe: "passé" };
 
 export function Saisie({
+  cleSoumission,
   slug,
   donnees,
   edition,
@@ -105,6 +106,7 @@ export function Saisie({
   langueCave,
 }: {
   slug: string;
+  cleSoumission?: string;
   donnees: DonneesSaisie;
   edition?: Edition;
   visiteur?: { id: string; nom: string; langue: Langue };
@@ -190,6 +192,7 @@ export function Saisie({
 
   return (
     <form action={envoyer} className="ec-card form" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
+      {!edition && <input type="hidden" name="soumission" value={cleSoumission} />}
       <input type="hidden" name="offre" value={offre.id} />
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
 

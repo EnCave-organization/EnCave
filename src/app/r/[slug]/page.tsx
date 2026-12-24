@@ -236,6 +236,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
       <form action={reserver.bind(null, slug)} className="mod-form">
         <Cache etat={etat} sans={["etape", "erreur"]} />
         {choisies.map(op => <input key={op.id} type="hidden" name={`o_${op.id}`} value={op.quantite} />)}
+        <input type="hidden" name="soumission" value={crypto.randomUUID()} />
         <input type="hidden" name="jeton" value={jeton} />
         <div className="mod-bloc">
           <label className="ec-field">

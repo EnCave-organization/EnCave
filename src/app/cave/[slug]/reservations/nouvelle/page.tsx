@@ -33,6 +33,7 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
         </div>
       </div>
       <Saisie
+        cleSoumission={crypto.randomUUID()}
         slug={slug}
         donnees={donnees}
         heureVoulue={texte(q.h)}

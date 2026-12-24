@@ -478,6 +478,10 @@ export const reservations = pgTable(
     canal: canal().notNull(),
     statut: statutReservation().notNull(),
     remarques: text().notNull().default(""),
+    annulationGratuiteHeures: integer().notNull(),
+    cleSoumission: uuid(),
+    /** Résultat initial du formulaire public, même après paiement ou confirmation. */
+    issueSoumission: text().$type<import("@/domaine/module/regles").IssueEnLigne["type"]>(),
     /** Options choisies, copiées (nom, prix, quantité). */
     options: jsonb().notNull().default(sql`'[]'::jsonb`),
     /** Vide tant qu'une demande sur devis n'est pas chiffrée. */
@@ -501,6 +505,7 @@ export const reservations = pgTable(
     modifieeLe: horodatage(),
   },
   (t) => [
+    uniqueIndex("reservations_soumission_idx").on(t.caveId, t.cleSoumission),
     index("reservations_creneau_idx").on(t.caveId, t.offreId, t.date, t.heure),
     index("reservations_date_idx").on(t.caveId, t.date),
     index("reservations_visiteur_idx").on(t.visiteurId),

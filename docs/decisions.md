@@ -806,3 +806,10 @@ maj: 2026-12-24
 **Alternatives écartées :** valider toutes les caves à la main empêcherait toute publication sans Sam, contrairement à D-099. Ne rien vérifier laisserait la faille ouverte. Fermer l’inscription supprimerait le libre-service.
 **Décidé par :** agent, sur délégation de Sam du 24.12.2026 (« tu peux prendre la main aujourd'hui »), à confirmer par Sam à son retour.
 **Statut :** active
+
+## D-126 · 24.12.2026 · Les conditions d'annulation sont figées à la réservation ; un formulaire ne crée qu'une réservation
+**Décision :** Le délai d’annulation gratuite est enregistré avec la réservation. Seul ce délai sert ensuite pour le lien personnel, les messages et les remboursements. Chaque formulaire porte une clé de soumission unique par cave. Un nouvel envoi retrouve le résultat initial. En ligne, on verrouille dans l’ordre la soumission, l’e-mail, l’IP, la demande éventuelle, l’offre et la cave. Les tentatives sont insérées en dernier, même en cas de refus du créneau. Pour une réservation existante, on la verrouille avant son paiement ou avant l’offre et la cave en cas de déplacement.
+**Pourquoi :** audit à trois modèles du 24.12.2026 (exécution T3 `b7d8a4f3c207a6db953b402d1ec0c18d`). L’ordre des verrous évite que deux visiteurs se bloquent mutuellement via la clé étrangère des tentatives vers la cave.
+**Alternatives écartées :** relire l’offre à l’annulation permettrait de changer les droits du visiteur après coup. Dédupliquer par e-mail et créneau empêcherait une personne de faire deux vraies réservations.
+**Décidé par :** agent
+**Statut :** active

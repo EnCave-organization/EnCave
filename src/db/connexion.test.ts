@@ -5,7 +5,7 @@ import { avecCave, definirAuteur, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, codesConnexion, journal, membres, sessions } from "./schema";
 import { ajouterMembre, changerRole, demanderCode, EquipeRefusee, fermerSession, listerMembres, retirerMembre, sessionDuJeton, verifierCode } from "./connexion";
-import { CODE_ESSAIS_MAX, CODES_PAR_HEURE_MAX, empreinte } from "@/domaine/connexion/regles";
+import { CODE_ESSAIS_MAX, CODES_PAR_HEURE_MAX, CODES_PAR_IP_HEURE_MAX, empreinte } from "@/domaine/connexion/regles";
 
 let b: Base;
 let fermer: () => Promise<void>;
@@ -170,4 +170,11 @@ describe("cave de démonstration", () => {
     await ajouterMembre(id, { email: "claire@demo.example", nom: "Claire", role: "proprietaire" }, b);
     for (let i = 0; i <= CODES_PAR_HEURE_MAX; i++) expect((await demanderCode("claire@demo.example", { maintenant: plus(i), b })).etat).toBe("envoye");
   });
+});
+
+it.each(["ip", "email"])("limite les codes simultanés par %s", async (par) => {
+  const max = par === "ip" ? CODES_PAR_IP_HEURE_MAX : CODES_PAR_HEURE_MAX;
+  const codes = await Promise.all(Array.from({ length: max + 3 }, (_, i) =>
+    demanderCode(`limite-${par}-${par === "ip" ? i : 0}@example.com`, { maintenant: T0, b, ip: "192.0.2." + (par === "ip" ? 100 : i) })));
+  expect(codes.filter((c) => c.etat === "envoye")).toHaveLength(max);
 });
