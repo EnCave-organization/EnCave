@@ -37,3 +37,11 @@ describe("Brevo — envoi d'un e-mail", () => {
     await expect(envoyerEmail(email, { cle: "k", appel })).rejects.toThrow("n'a pas répondu");
   });
 });
+
+it("omet le HTML pour une alerte en texte simple", async () => {
+  const appel = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+    expect(JSON.parse(String(init?.body))).not.toHaveProperty("htmlContent");
+    return new Response("{}");
+  });
+  await envoyerEmail({ ...email, html: "" }, { cle: "k", appel });
+});

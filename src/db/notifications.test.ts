@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
+import { expedierReponses } from "./demandes";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, messagesCave, messagesVisiteur, offreTextes, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
@@ -15,6 +16,7 @@ import {
   lireModeles,
   preparerSoir,
   retablirModele,
+  soirPourToutes,
   type Envoyeur,
 } from "./notifications";
 import { accepterPrixParVisiteur, annulerParVisiteur, changerHeureParVisiteur, lireParJeton } from "./lien-personnel";
@@ -165,6 +167,9 @@ describe("E4.1 — confirmation et garde-fou des envois (D-064)", () => {
     const [m] = await messagesDe(cave, id);
     expect(m.etat).toBe("echec");
     expect(m.erreur).toContain("500");
+    const bilan = { fait: 0, echec: 0, alertes: [] as string[] };
+    await expedierReponses(cave.id, { config: ESSAI, b, bilan });
+    expect(bilan.alertes).toEqual(["Cave echec — envois en échec définitif : 1"]);
   });
 
   it("une cave n'envoie jamais les messages d'une autre", async () => {
@@ -249,6 +254,32 @@ describe("E7.4 et E7.5 — le merci du lendemain et l'invitation à laisser un a
     await marquerPresence(cave.id, retour.id, "venue", "2026-12-15", b);
     expect(await preparerSoir(cave, new Date("2026-12-16T17:00:00Z"), b)).toMatchObject({ mercis: 1 });
     expect((await messagesDe(cave, retour.id)).find((m) => m.type === "remerciement")!.details).toEqual({});
+  });
+
+  it.each(["essai", "echec"] as const)("une invitation en %s reste disponible à la visite suivante", async (cas) => {
+    const cave = await nouvelleCave("avis-" + cas, { lienAvisGoogle: AVIS });
+    const o = await degustation(cave);
+    const venue = await creerReservation(cave, saisie(o), MAINTENANT, b);
+    await marquerPresence(cave.id, venue.id, "venue", MARDI, b);
+    await preparerSoir(cave, MERCREDI_SOIR, b);
+    const envoyer = vi.fn().mockRejectedValue(new Error("refus"));
+    for (let i = 0; i < TENTATIVES_MAX; i++) {
+      await envoyerPourCave(cave, { maintenant: MERCREDI_SOIR, config: cas === "essai" ? ESSAI : TEST, envoyer }, b);
+    }
+    const retour = await creerReservation(cave, saisie(o, { date: "2026-12-15" }), MAINTENANT, b);
+    await marquerPresence(cave.id, retour.id, "venue", "2026-12-15", b);
+    await preparerSoir(cave, new Date("2026-12-16T17:00:00Z"), b);
+    expect((await messagesDe(cave, retour.id)).find((m) => m.type === "remerciement")!.details).toEqual({ avis: AVIS });
+  });
+
+  it("le bilan du soir compte les refus de Brevo", async () => {
+    const cave = await nouvelleCave("bilan");
+    const o = await degustation(cave);
+    await creerReservation(cave, saisie(o), MAINTENANT, b);
+    const envoyer = vi.fn().mockRejectedValue(new Error("refus"));
+    const bilan = await soirPourToutes({ maintenant: MERCREDI_SOIR, config: TEST, envoyer }, b);
+    expect(bilan.echec).toBeGreaterThan(0);
+    expect(bilan.echec).toBe(envoyer.mock.calls.length);
   });
 
   it("deux visites le même jour : un seul merci", async () => {

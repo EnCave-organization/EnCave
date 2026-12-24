@@ -1,4 +1,4 @@
-import { aPayerEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
+import { montantEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import type { Metadata } from "next";
 import { cache } from "react";
@@ -214,7 +214,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const total = montantReservation(o, adultes, enfants, choisies.filter((x) => x.quantite > 0).map((x) => ({ nom: x.nom, prixCentimes: x.prixCentimes, quantite: x.quantite })));
   const jeton = signerFormulaire(maintenant, cleFormulaire());
   // E8.1 — Ce qui se paie en ligne maintenant (rien pour une demande : la cave décide d'abord).
-  const enLigne = issue.type === "confirmee" && enLigneDisponible(cave) ? aPayerEnLigne(o.modePaiement, total, o.acomptePourcent) : 0;
+  const enLigne = montantEnLigne(issue.type, enLigneDisponible(cave), o, total);
   const saisie = lireSaisie((await cookies()).get(COOKIE_SAISIE)?.value);
   return (
     <Coquille {...base} etape={3}>

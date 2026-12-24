@@ -10,6 +10,8 @@ import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, chargerListe, SaisieReservationRefusee } from "./reservations";
 import { definirIncompatibles } from "./calendrier";
 import { reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
+import { expedierReponses } from "./demandes";
+import { configEnvoi } from "@/domaine/notifications/regles";
 import { apercuMessage } from "./notifications";
 import { confirmerPaiement, confirmerPaiementStripe, executerRemboursements, lirePaiementVisiteur, lireReleve, ouvrirPaiementStripe, rembourserManuellement, type PorteStripe } from "./paiements";
 import { garderCompte, noterEtatCompte, caveDuCompte, oublierCompte, comptesAbandonnes, enregistrerMentions } from "./compte-paiement";
@@ -354,7 +356,11 @@ describe("E8.3, E8.4 — rembourser par Stripe", () => {
 
     const cles: string[] = [];
     const enPanne: PorteStripe = { ...s.porte, rembourser: async (_c, _pi, _m, cle) => (cles.push(cle), Promise.reject(new Error("réseau"))) };
-    expect(await executerRemboursements(cave.id, MAINTENANT, enPanne, b)).toBe(0);
+    const bilan = { fait: 0, echec: 0, alertes: [] as string[] };
+    expect(await executerRemboursements(cave.id, MAINTENANT, enPanne, b, bilan)).toBe(0);
+    expect(bilan.echec).toBe(1);
+    await expedierReponses(cave.id, { config: configEnvoi({}), bilan, b });
+    expect(bilan.alertes).toEqual([cave.nom + " — remboursements en attente : 1"]);
     expect((await mouvements(cave, r.id)).find((m) => m.sens === "remboursement")?.etat).toBe("en_attente");
     expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(1);
     expect(s.remboursements[0].cle).toBe(cles[0]);
@@ -371,7 +377,11 @@ describe("E8.3, E8.4 — rembourser par Stripe", () => {
     await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b);
     await rembourserManuellement(cave, r.id, 1000, "Geste", MAINTENANT, b);
     const refuse: PorteStripe = { ...s.porte, rembourser: async () => Promise.reject(Object.assign(new Error("charge_already_refunded"), { statusCode: 400 })) };
-    expect(await executerRemboursements(cave.id, MAINTENANT, refuse, b)).toBe(0);
+    const bilan = { fait: 0, echec: 0, alertes: [] as string[] };
+    expect(await executerRemboursements(cave.id, MAINTENANT, refuse, b, bilan)).toBe(0);
+    expect(bilan.echec).toBe(1);
+    await expedierReponses(cave.id, { config: configEnvoi({}), bilan, b });
+    expect(bilan.alertes).toEqual([cave.nom + " — remboursements échoués : 1"]);
     expect((await mouvements(cave, r.id)).find((m) => m.sens === "remboursement")?.etat).toBe("echoue");
     expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(0);
     expect(s.remboursements).toHaveLength(0);

@@ -44,7 +44,7 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 | Hébergement | Vercel, fonctions à Francfort (`fra1`) | 0 $ (Hobby) | **20 $ / mois (Pro)** |
 | Base de données | Postgres chez Neon, région Francfort, via Drizzle ORM | 0 $ (gratuit : 1 Go, 100 h de calcul) | 0 à 5 $ / mois |
 | Photos des offres | Vercel Blob, store à Francfort | 0 $ | moins de 1 $ / mois |
-| Connexion des utilisateurs | Better Auth, dans notre base | 0 $ | 0 $ |
+| Connexion des utilisateurs | Code par e-mail et sessions dans notre base (D-075) | 0 $ | 0 $ |
 | E-mails | Brevo (entreprise française, données dans l'UE) | 0 $ (300 e-mails par jour) | 0 $ jusqu'à ~10 caves |
 | IA (traductions, plus tard l'assistant) | OpenRouter (crédits de Sam), Claude Haiku 5.5 par défaut, appelé directement (`fetch`) | moins de 1 $ | 1 à 5 $ / mois (L1), pris sur les crédits |
 | Dictée vocale (E1.8) | Mistral Voxtral, via OpenRouter | moins de 0,10 $ | moins de 1 $ / mois |
@@ -77,18 +77,18 @@ Next.js mêle écrans et serveur dans un même projet en TypeScript, et Vercel m
 **Multi-caves.** Une seule base, une colonne `cave_id` dans chaque table, et la sécurité au niveau des lignes de Postgres (RLS) : chaque requête déclare sa cave, et la base refuse de montrer les lignes d'une autre cave, même si le code se trompe. Des tests automatiques vérifient qu'une cave ne lit jamais les données d'une autre (section 12 de la référence). Écarté : une base par cave (lourd à migrer et à sauvegarder pour des centaines de caves).
 
 ### Connexion sans mot de passe
-Better Auth, une bibliothèque libre qui garde comptes et sessions dans notre propre base, donc à Francfort. Le vigneron se connecte avec un **code reçu par e-mail** (pas de mot de passe à retenir), puis reste connecté sur son téléphone. Son module « organisation » donne directement les caves, les invitations et les rôles de la référence : propriétaire, bureau, accueil. Plus tard : clés d'accès (Face ID). Écartés : Clerk (données aux États-Unis, payant au-delà d'un seuil) ; Auth.js (pas de gestion d'organisations).
+EnCave gère la connexion depuis D-075. Le vigneron reçoit un **code par e-mail**. Une session lui permet de rester connecté sur son téléphone. Chaque membre a un rôle dans sa cave (propriétaire, bureau ou accueil).
 
 ### E-mails au nom de la cave
-Brevo, entreprise française avec données dans l'UE, gratuit jusqu'à 300 e-mails par jour. Les e-mails partent de `reservations@encave.ch` avec le nom de la cave comme expéditeur et l'adresse de la cave en réponse : le visiteur voit « Cave des Trois Murets » et répond directement à la cave (règle E4). Plus tard, une cave pourra envoyer depuis son propre domaine. Brevo fait aussi les SMS (E4 plus tard) et les newsletters (E13, déjà citées dans la référence) : un seul fournisseur. Écarté : Resend (excellent outil, mais données de compte aux États-Unis et région UE réservée au plan payant).
+Brevo, entreprise française avec données dans l'UE, gratuit jusqu'à 300 e-mails par jour. Les e-mails aux visiteurs partent de l’adresse définie par `EMAILS_EXPEDITEUR` avec le nom de la cave comme expéditeur et l'adresse de la cave en réponse : le visiteur voit « Cave des Trois Murets » et répond directement à la cave (règle E4). Plus tard, une cave pourra envoyer depuis son propre domaine. Brevo fait aussi les SMS (E4 plus tard) et les newsletters (E13, déjà citées dans la référence) : un seul fournisseur. Écarté : Resend (excellent outil, mais données de compte aux États-Unis et région UE réservée au plan payant).
 
 Fiabilité : chaque message à envoyer est d'abord écrit dans la base (table « à envoyer »), dans la même transaction que la réservation, puis envoyé tout de suite. Si l'envoi échoue, une tâche planifiée le renvoie. La confirmation part donc en quelques secondes au premier envoi (critère E4 : moins d'une minute) et ne se perd jamais. Sur le plan gratuit, le renvoi d'un envoi raté peut attendre la tâche du jour ; en Pro, on la passe toutes les 5 minutes.
 
 ### Tâches planifiées
-Vercel Cron lance une tâche chaque jour (rappels de la veille, résumé du soir pour la cave, réservations en attente depuis 48 h, renouvellement des abonnements d'agenda). Le plan gratuit limite à une exécution par jour, ce qui suffit en L1. Les fuseaux sont toujours calculés en heure suisse (`Europe/Zurich`).
+Chaque soir, Vercel Cron lance les rappels, les résumés et les remerciements. La tâche reprend aussi les envois interrompus et les remboursements en attente. En cas d’incident, elle adresse un bilan à EnCave.
 
 ### Agendas Outlook et Google (E2.6)
-Connexion OAuth au compte de la cave, puis notifications poussées par Google et Microsoft dès qu'un rendez-vous change : le créneau se bloque en moins de 5 minutes (critère E2). Dans l'autre sens, chaque réservation EnCave est écrite dans l'agenda de la cave. À prévoir au nom de Sam : enregistrer l'application chez Google (vérification gratuite mais de quelques semaines pour l'accès aux agendas) et chez Microsoft.
+Depuis D-100, les agendas sont reliés par iCal. EnCave lit le flux de la cave pour tenir compte de ses indisponibilités. Dans l’autre sens, la cave peut s’abonner au flux privé de ses réservations EnCave dans Google Agenda ou Outlook.
 
 ### IA
 - **Toute l'IA intégrée à l'application passe par OpenRouter** (choix de Sam, D-042) : une seule clé, ses crédits, et le choix du modèle à chaque usage. Appel direct à l'API d'OpenRouter (`fetch`, `src/connecteurs/openrouter/client.ts`), sans le SDK IA de Vercel : deux fonctions suffisent. Modèle par défaut : Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) pour traduire et remplir une offre dictée (D-059). Chaque modèle se change par une variable d'environnement, sans toucher au code : `OPENROUTER_MODELE_TRADUCTION`, `OPENROUTER_MODELE_DICTEE`, `OPENROUTER_MODELE_TRANSCRIPTION`. Les agents qui écrivent le code (Claude Code) ne sont pas concernés : ils restent sur l'abonnement Claude de Sam.
@@ -142,13 +142,12 @@ src/
                        (places, créneaux, statuts, annulations)
   db/                  tables Drizzle, migrations, cloisonnement
   connecteurs/         un dossier par service externe
-  messages/            textes fr, de, en (next-intl)
 tests/                 tests d'intégration et Playwright
 ```
 
 Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 
-**Bibliothèques principales :** Tailwind CSS v4 et shadcn/ui pour l'interface (tokens du design system en variables CSS), next-intl pour les langues, Zod pour valider chaque saisie, `rrule` pour les créneaux réguliers, lucide-react pour les icônes.
+L’interface utilise Tailwind CSS v4 et les icônes de lucide-react. Zod valide les saisies et ical.js lit les fichiers d’agenda.
 
 ## Tests et qualité
 
@@ -161,7 +160,7 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 ## Ce qui attend Sam
 
 1. **Vercel Pro, 20 $ par mois : accepté par Sam le 2.12.2026 (D-041).** On passe en Pro le jour où la cave pilote prend ses réservations ; rien à payer avant.
-2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API OpenRouter (sur ses crédits), domaine `encave.ch` s'il n'est pas déjà à lui, applications Google et Microsoft pour les agendas, puis compte WhatsApp Business d'EnCave (Meta, un seul pour toutes les caves, D-065) et Stripe.
+2. **Comptes à ouvrir à son nom**, le moment venu : Neon et Brevo (gratuits), clé API OpenRouter (sur ses crédits), domaine `encave.ch` s'il n'est pas déjà à lui, puis compte WhatsApp Business d'EnCave (Meta, un seul pour toutes les caves, D-065) et Stripe.
 
 ## Sources
 
@@ -175,4 +174,4 @@ Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 - Prix des modèles sur OpenRouter, relevés le 3.12.2026 (`https://openrouter.ai/api/v1/models`) : Claude Haiku 5.5, 0,10 $ par million de tokens lus et 0,50 $ écrits (https://openrouter.ai/anthropic/claude-haiku-5.5) ; Voxtral Mini Transcribe 3, environ 0,0035 $ la minute (https://openrouter.ai/mistralai/voxtral-mini-transcribe-3-0).
 - OpenRouter, routage UE (plans Business et Enterprise) : https://openrouter.ai/docs/guides/features/in-region-routing ; aucune conservation des données : https://openrouter.ai/docs/guides/privacy/logging
 
-**À vérifier** (connus de l'agent, non revérifiés le 2.12.2026) : Supabase gratuit en pause après 7 jours d'inactivité et Pro à 25 $ par mois (https://supabase.com/pricing) ; données de Clerk aux États-Unis (https://clerk.com/pricing) ; Auth.js sans gestion d'organisations (https://authjs.dev) ; Better Auth et son module organisation (https://www.better-auth.com/docs/plugins/organization) ; Cloudflare Workers gratuit en usage commercial (https://developers.cloudflare.com/workers/platform/pricing/) ; prix des SMS Brevo vers la Suisse : inconnu ; prix du plan Pro de Resend : environ 20 $ par mois d'après des guides tiers.
+**À vérifier** (connus de l'agent, non revérifiés le 2.12.2026) : Supabase gratuit en pause après 7 jours d'inactivité et Pro à 25 $ par mois (https://supabase.com/pricing) ; Cloudflare Workers gratuit en usage commercial (https://developers.cloudflare.com/workers/platform/pricing/) ; prix des SMS Brevo vers la Suisse : inconnu ; prix du plan Pro de Resend : environ 20 $ par mois d'après des guides tiers.

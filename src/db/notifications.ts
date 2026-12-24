@@ -7,6 +7,7 @@
  */
 import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import { pourChaqueCave } from "./soir";
 import type { Cave } from "./offres";
 import { lieuDans } from "@/domaine/offres/regles";
 import { caves, messagesCave, messagesVisiteur, modelesMessages, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
@@ -136,28 +137,37 @@ async function preparerMercis(tx: Transaction, cave: Cave, hier: string, mainten
   // Un merci par visiteur et par jour, même s'il a fait deux visites (relecture E7).
   const candidats = venues.filter((r, i) => merciDu(r, hier) && venues.findIndex((x) => x.visiteurId === r.visiteurId) === i);
   if (!candidats.length) return 0;
+  // Une invitation encore en file peut partir au prochain essai. Ne pas la doubler.
+  const enAttente = and(
+    sql`${messagesVisiteur.details}->>'avis' is not null`,
+    or(inArray(messagesVisiteur.etat, ["a_envoyer", "en_cours"]),
+      and(eq(messagesVisiteur.etat, "echec"), lt(messagesVisiteur.tentatives, TENTATIVES_MAX))),
+  );
   const deja = await tx
-    .select({ id: messagesVisiteur.reservationId })
+    .select({ visiteurId: reservations.visiteurId, date: reservations.date })
     .from(messagesVisiteur)
-    .where(and(inArray(messagesVisiteur.reservationId, venues.map((c) => c.id)), eq(messagesVisiteur.type, "remerciement")));
+    .innerJoin(reservations, eq(reservations.id, messagesVisiteur.reservationId))
+    .where(and(
+      eq(messagesVisiteur.type, "remerciement"),
+      inArray(reservations.visiteurId, candidats.map((c) => c.visiteurId)),
+      or(eq(reservations.date, hier), enAttente),
+    ));
   const lien = lienAvisValide(cave.lienAvisGoogle);
-  const invites = new Set<string>();
   const nouveaux = candidats
-    .filter((r) => !deja.some((d) => venues.some((v) => v.id === d.id && v.visiteurId === r.visiteurId)))
+    .filter((r) => !deja.some((d) => d.date === hier && d.visiteurId === r.visiteurId))
     .map((r) => {
-      const avis = lien && !invites.has(r.visiteurId) && avisPermis(r.avisInviteLe, maintenant);
-      if (avis) invites.add(r.visiteurId);
+      const avis = lien && !deja.some((d) => d.visiteurId === r.visiteurId) && avisPermis(r.avisInviteLe, maintenant);
       return { caveId: cave.id, reservationId: r.id, type: "remerciement" as const, langue: r.langue, details: avis ? { avis: lien } : {} };
     });
   if (!nouveaux.length) return 0;
   await tx.insert(messagesVisiteur).values(nouveaux);
-  if (invites.size) await tx.update(visiteurs).set({ avisInviteLe: maintenant }).where(inArray(visiteurs.id, [...invites]));
   return nouveaux.length;
 }
 
 /* ---------- Envoyer ---------- */
 
 type Pret = {
+  inviteId?: string;
   table: "visiteur" | "cave";
   id: string;
   destinataire: string | null;
@@ -215,11 +225,11 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
   );
 
   const envoyer: Envoyeur = o.envoyer ?? ((e) => envoyerEmail(e, { cle: config.cle! }));
+  const invites: string[] = [];
   const resultats: { p: Pret; ok: boolean; erreur?: string }[] = [];
   for (const p of prets.filter((x) => x.decision === "envoyer")) {
     try {
-      await envoyer(
-        redirigerEnTest(config, {
+      const email = redirigerEnTest(config, {
         de: { nom: cave.nom, email: config.expediteur ?? "" },
         a: { nom: p.nom, email: p.destinataire! },
         repondreA: p.table === "visiteur" && cave.email ? { nom: cave.nom, email: cave.email } : null,
@@ -227,8 +237,10 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
         html: p.rendu.html,
         texte: p.rendu.texte,
         pieces: p.pieces,
-        }),
-      );
+      });
+      await envoyer(email);
+      // Une redirection de test ne consomme pas l'invitation du visiteur.
+      if (p.inviteId && email.a.email === p.destinataire) invites.push(p.inviteId);
       resultats.push({ p, ok: true });
     } catch (e) {
       resultats.push({ p, ok: false, erreur: e instanceof Error ? e.message : "Erreur inconnue." });
@@ -238,6 +250,7 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
     await avecCave(
       cave.id,
       async (tx) => {
+        if (invites.length) await tx.update(visiteurs).set({ avisInviteLe: o.maintenant }).where(inArray(visiteurs.id, invites));
         for (const r of resultats) {
           const t = r.p.table === "visiteur" ? messagesVisiteur : messagesCave;
           await tx
@@ -339,7 +352,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
             },
           ]
         : [];
-    return { table: "visiteur" as const, id: m.id, destinataire: v.email, nom: v.nom, rendu, pieces };
+    return { table: "visiteur" as const, id: m.id, inviteId: m.type === "remerciement" && details.avis ? v.id : undefined, destinataire: v.email, nom: v.nom, rendu, pieces };
   });
 }
 
@@ -532,19 +545,13 @@ export function enregistrerReglagesMessages(
 /* ---------- Tâche du soir, toutes les caves ---------- */
 
 /** Vercel Cron, une fois par jour (D-064) : prépare et envoie pour chaque cave. Une cave en erreur n'arrête pas les autres. */
-export async function soirPourToutes(o: OptionsEnvoi, b?: Base): Promise<{ caves: number; erreurs: number }> {
-  const toutes = await sansCave((tx) => tx.select().from(caves), b);
-  let erreurs = 0;
-  for (const cave of toutes) {
-    try {
-      await preparerSoir(cave, o.maintenant, b);
-      await envoyerPourCave(cave, o, b);
-    } catch (e) {
-      erreurs++;
-      console.error(`Tâche du soir : échec pour la cave ${cave.slug}.`, e);
-    }
-  }
-  return { caves: toutes.length, erreurs };
+export function soirPourToutes(o: OptionsEnvoi, b?: Base) {
+  return pourChaqueCave(async (cave, bilan) => {
+    await preparerSoir(cave, o.maintenant, b);
+    const compte = await envoyerPourCave(cave, o, b);
+    bilan.echec += compte.echec;
+    return compte.envoye;
+  }, b);
 }
 
 /** Pour `after()` : la cave par son id, puis ses envois. */
