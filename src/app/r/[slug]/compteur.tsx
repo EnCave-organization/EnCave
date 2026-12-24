@@ -16,7 +16,7 @@ export function Compteur({ id, name, min, max, defaultValue, required, moins, pl
     const c = champ.current;
     if (!c) return;
     const v = Number(c.value === "" ? min : c.value) + sens;
-    c.value = String(Math.min(max, Math.max(min, v)));
+    c.value = String(Math.min(Number(c.max), Math.max(min, v)));
     c.dispatchEvent(new Event("input", { bubbles: true }));
   };
   return (

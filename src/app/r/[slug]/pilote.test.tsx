@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { montantReservation } from "@/domaine/reservations/regles";
+import { montantEnLigne } from "@/domaine/paiement/regles";
+import { formaterChf } from "@/domaine/offres/format";
 import Page from "./page";
 import { Heures } from "./heures";
 
@@ -12,6 +15,7 @@ vi.mock("@/connecteurs/paiement/prestataire", () => ({ enLigneDisponible: vi.fn(
 vi.mock("@/db/offres", () => ({ trouverCavePublique: () => ({
   nom: "Cave des Trois Murets", couleur: "#8a1c2c", langues: ["fr", "de", "en"], ageMaxEnfant: 15, ageMinimum: 18,
 }) }));
+const tarif = { modePrix: "par_personne", modePaiement: "acompte" };
 const date = "2027-01-05", heure = "10:00";
 vi.mock("@/db/en-ligne", () => ({
   cleFormulaire: () => "test",
@@ -20,8 +24,8 @@ vi.mock("@/db/en-ligne", () => ({
     jours: [{ date, creneaux: [{ heure, restantes: 12 }, { heure: "15:00", restantes: 10 }] }],
     offre: {
       titre: "Dégustation des cépages autochtones", description: "Prenez de bonnes chaussures.", lieu: "Au caveau, Chemin des Murets 3, 1926 Fully",
-      languesParlees: ["fr", "de"], personnesMin: 2, personnesMax: 12, annulationGratuiteHeures: 24, dureeMinutes: 60,
-      modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 500, modePaiement: "acompte", acomptePourcent: 30,
+      personnesMin: 2, personnesMax: 12, annulationGratuiteHeures: 24, dureeMinutes: 60,
+      ...tarif, prixCentimes: 2500, prixEnfantCentimes: 500, acomptePourcent: 30,
       options: [{ id: "1", nom: "Planchette", prixCentimes: 1800 }],
     },
   }),
@@ -33,7 +37,7 @@ it.each(["fr", "de", "en"])("déplie les consignes et le lieu en %s", async lang
   const detail = container.querySelector("details");
   expect(detail).toHaveTextContent("Prenez de bonnes chaussures.");
   expect(detail).toHaveTextContent("Au caveau");
-  expect(detail).toHaveTextContent(/Deutsch|allemand|German/i);
+  expect(detail).not.toHaveTextContent(/Langues|Sprachen|languages/i);
 });
 
 it("suit les trois compteurs et recalcule l’acompte", async () => {
@@ -70,4 +74,46 @@ it.each([true, false])("ne défile que si les heures débordent (mouvement rédu
   vi.spyOn(bloc, "getBoundingClientRect").mockReturnValue(new DOMRect(0, innerHeight, 300, 100));
   rerender(<Heures date="2027-01-06">10:00</Heures>);
   expect(bloc.scrollIntoView).toHaveBeenCalledWith({ block: "nearest", behavior: reduit ? "instant" : "smooth" });
+});
+
+it("plafonne les options et les rabat quand le groupe diminue", async () => {
+  const { container } = await afficher({ date, heure, o_1: "5" });
+  const [a, enfant, option] = screen.getAllByRole("spinbutton");
+  const bilan = container.querySelector(".mod-bilan");
+  expect(option).toHaveValue(2);
+  expect(bilan).toHaveTextContent(/86 CHF.*26 CHF/);
+  fireEvent.input(enfant, { target: { value: "1" } });
+  expect(option).toHaveAttribute("max", "3");
+  fireEvent.input(option, { target: { value: "5" } });
+  expect(option).toHaveValue(3);
+  fireEvent.input(enfant, { target: { value: "0" } });
+  expect(option).toHaveValue(2);
+  for (const value of ["", "15", "-1", "1.5"]) {
+    fireEvent.input(a, { target: { value } });
+    expect(bilan).toHaveTextContent(/86 CHF.*26 CHF|—/);
+  }
+});
+
+it.each([
+  ["par_personne", "acompte", 0, 5],
+  ["par_personne", "complet", 1, 3],
+  ["par_personne", "sur_place", 1, 8],
+  ["gratuit", "aucun", 0, 0],
+] as const)("reprend le prix du domaine pour %s, %s", async (modePrix, modePaiement, enfants, q) => {
+  const offre = { modePrix, modePaiement, prixCentimes: 2500, prixEnfantCentimes: 500, acomptePourcent: 30 };
+  const total = montantReservation(offre, 2, enfants, [{ nom: "Planchette", prixCentimes: 1800, quantite: Math.min(q, 2 + enfants) }])!;
+  const paiement = montantEnLigne("confirmee", true, offre, total);
+  Object.assign(tarif, { modePrix, modePaiement });
+  try {
+    for (const etape of ["", "coord"]) {
+      const { container, unmount } = await afficher({ date, heure, etape, e: String(enfants), o_1: String(q) });
+      expect(container.querySelector(".mod-total b")).toHaveTextContent(total ? formaterChf(total) : "Gratuit");
+      if (paiement) expect(container.querySelector(".mod-bilan")).toHaveTextContent(formaterChf(paiement));
+      if (paiement && etape) expect(container.querySelector(".mod-foot button")).toHaveTextContent(formaterChf(paiement));
+      if (!paiement && total) expect(screen.getByText("Vous payez sur place.")).toBeVisible();
+      unmount();
+    }
+  } finally {
+    Object.assign(tarif, { modePrix: "par_personne", modePaiement: "acompte" });
+  }
 });

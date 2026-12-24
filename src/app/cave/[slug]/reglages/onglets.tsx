@@ -20,8 +20,8 @@ export function OngletsReglages({ slug, courant, role }: { slug: string; courant
     <>
       {titre && (
         <ChoixReglage titre={titre}>
-          {visibles.filter(o => o.cle !== courant).map(o => (
-            <Lien key={o.cle} className="ec-btn ec-btn--quiet" href={`/cave/${slug}/reglages/${o.cle}`}>{o.libelle}</Lien>
+          {visibles.map((o) => (
+            <Lien key={o.cle} className="ec-btn ec-btn--quiet" aria-current={o.cle === courant ? "page" : undefined} href={`/cave/${slug}/reglages/${o.cle}`}>{o.libelle}</Lien>
           ))}
         </ChoixReglage>
       )}

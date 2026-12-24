@@ -429,8 +429,11 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 
 .ec-btn.reglages-choix{display:none}
 @container app (max-width:899px){
-  .ec-seg.reglages-onglets{display:none}
-  .ec-btn.reglages-choix{display:flex;justify-content:space-between;width:100%;min-height:var(--touch-min);margin-top:var(--space-4)}
+  /* Les liens restent accessibles jusqu’à l’hydratation du bouton. */
+  .reglages-choix[data-pret]+.reglages-onglets{display:none}
+  .ec-btn.reglages-choix[data-pret]{display:flex;justify-content:space-between;width:100%;min-height:var(--touch-min);margin-top:var(--space-4)}
 }
 .reglages-liens{display:grid;max-height:70dvh;overflow:auto}
 .reglages-liens .ec-btn{justify-content:start;min-height:var(--touch-min)}
+
+.reglages-liens [aria-current]{background:var(--surface-muted);color:var(--brand-text)}

@@ -69,9 +69,10 @@ function Pastille({ etat }: { etat: EtatDemande }) {
 
 function Ligne({ d, slug, courant, maintenant }: { d: LigneDemande; slug: string; courant: boolean; maintenant: Date }) {
   const age = maintenant.getTime() - d.recueLe.getTime();
-  const heures = Math.floor(age / 3_600_000);
-  const jours = Math.floor(heures / 24);
-  const anciennete = jours ? `Il y a ${jours} jour${jours > 1 ? "s" : ""}` : heures ? `Il y a ${heures} h` : age >= 60000 ? `Il y a ${Math.floor(age / 60000)} min` : "À l’instant";
+  const jour = dateLocale(maintenant);
+  const reception = dateLocale(d.recueLe);
+  const jours = (Date.parse(jour) - Date.parse(reception)) / 86_400_000;
+  const anciennete = jours <= 0 ? "Aujourd’hui" : jours === 1 ? "Hier" : `Il y a ${jours} jours`;
   const retard = age > 48 * 3_600_000 && ETATS_A_TRAITER.includes(d.etat);
   return (
     <li className={`ec-row ib-item${courant ? " is-cur" : ""}`}>

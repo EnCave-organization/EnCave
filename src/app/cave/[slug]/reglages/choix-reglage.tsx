@@ -9,13 +9,21 @@ export function ChoixReglage({ titre, children }: { titre: string; children: Rea
   const [ouvert, ouvrir] = useState(false);
   return (
     <>
-      <button type="button" className="ec-btn reglages-choix" aria-haspopup="dialog" aria-expanded={ouvert} onClick={() => ouvrir(true)}>
+      <button
+        type="button"
+        className="ec-btn reglages-choix"
+        ref={bouton => bouton?.setAttribute("data-pret", "")}
+        aria-label={`Réglages : ${titre}`}
+        aria-haspopup="dialog"
+        aria-expanded={ouvert}
+        onClick={() => ouvrir(true)}
+      >
         {titre}
         <Icone icone={ChevronDown} />
       </button>
       {ouvert && (
         <Feuille titre="Réglages" boutonFermer="Fermer les réglages" surFermeture={() => ouvrir(false)}>
-          <nav className="reglages-liens" aria-label="Autres réglages">{children}</nav>
+          <nav className="reglages-liens" aria-label="Rubriques">{children}</nav>
         </Feuille>
       )}
     </>

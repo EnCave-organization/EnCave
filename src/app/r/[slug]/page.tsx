@@ -126,7 +126,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
     return (
       <Coquille {...base} etape={1}>
         <Recap o={o} ligne={[o.dureeMinutes ? libelleDuree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
-        <DetailVisite offre={o} langue={langue} langues={cave.langues} age={cave.ageMinimum} />
+        <DetailVisite offre={o} langue={langue} age={cave.ageMinimum} />
         <Erreur texte={erreur} />
         {o.surDemande ? <Souhait o={o} etat={etat} slug={slug} T={T} min={m.aujourdhui} max={m.dernierJour} /> : <Calendrier m={m} etat={etat} slug={slug} T={T} langue={langue} />}
         {!o.surDemande && (
@@ -146,15 +146,15 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const avecEnfants = o.prixEnfantCentimes !== null;
   const adultes = Math.min(entier(etat.a, Math.max(2, o.personnesMin)), Math.max(1, plafond));
   const enfants = avecEnfants ? entier(etat.e, 0) : 0;
-  const choisies = o.options.map((op) => ({ ...op, quantite: entier(etat.options?.[op.id], 0) }));
   const n = adultes + enfants;
+  const choisies = o.options.map((op) => ({ ...op, quantite: Math.min(n, entier(etat.options?.[op.id], 0)) }));
 
   const issue = issueEnLigne({ confirmation: o.confirmation, modePrix: o.modePrix, modeDisponibilite: o.surDemande ? "sur_demande" : "reguliers" });
   const disponible = enLigneDisponible(cave);
   const { modePrix, prixCentimes, prixEnfantCentimes, modePaiement, acomptePourcent } = o;
   const bilan = {
     offre: { modePrix, prixCentimes, prixEnfantCentimes, modePaiement, acomptePourcent },
-    langue, disponible, issue: issue.type, initial: { adultes, enfants, options: choisies },
+    langue, disponible, minimum: Math.max(1, o.personnesMin), plafond, issue: issue.type, initial: { adultes, enfants, options: choisies },
     recap: <Recap o={o} ligne={jourHeure!} />,
   };
 
@@ -169,7 +169,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
         <h1 className="mod-titre">{T.titrePersonnes}</h1>
         <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
         <Form action={`/r/${slug}`} className="mod-form">
-          <Cache etat={etat} sans={["a", "e", "etape", "erreur"]} options={false} />
+          <Cache etat={etat} sans={["a", "e", "etape", "erreur"]} />
           <input type="hidden" name="etape" value="coord" />
           <div className="mod-lignes">
           <div className="mod-line mod-field">
@@ -199,7 +199,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
                       {op.enFrancais && <small>{T.enFrancais}</small>}
                       <small>{formaterChf(op.prixCentimes)}</small>
                     </label>
-                    <Compteur id={`champ-o-${op.id}`} name={`o_${op.id}`} min={0} max={o.personnesMax} defaultValue={op.quantite} moins={T.moins} plus={T.plusUn} />
+                    <Compteur id={`champ-o-${op.id}`} name={`o_${op.id}`} min={0} max={n} defaultValue={op.quantite} moins={T.moins} plus={T.plusUn} />
                   </div>
                 ))}
               </div>
@@ -222,7 +222,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   }
 
   // Étape 4 : les coordonnées. Le formulaire porte un jeton signé (E5.8) ; tout est revérifié à l'envoi.
-  const total = montantReservation(o, adultes, enfants, choisies.filter((x) => x.quantite > 0).map((x) => ({ nom: x.nom, prixCentimes: x.prixCentimes, quantite: x.quantite })));
+  const total = montantReservation(o, adultes, enfants, choisies);
   const jeton = signerFormulaire(maintenant, cleFormulaire());
   // E8.1 — Ce qui se paie en ligne maintenant (rien pour une demande : la cave décide d'abord).
   const enLigne = montantEnLigne(issue.type, disponible, o, total);
@@ -233,7 +233,8 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
       <Erreur texte={erreur} />
       <h1 className="mod-titre">{T.titreCoord}</h1>
       <form action={reserver.bind(null, slug)} className="mod-form">
-        <Cache etat={etat} sans={["etape", "erreur"]} options />
+        <Cache etat={etat} sans={["etape", "erreur"]} />
+        {choisies.map(op => <input key={op.id} type="hidden" name={`o_${op.id}`} value={op.quantite} />)}
         <input type="hidden" name="jeton" value={jeton} />
         <div className="mod-bloc">
           <label className="ec-field">
@@ -289,14 +290,13 @@ function Condition({ children }: { children: React.ReactNode }) {
 }
 
 /** Les valeurs du parcours, recopiées dans un formulaire. */
-function Cache({ etat, sans, options }: { etat: Etat; sans: (keyof Etat)[]; options: boolean }) {
+function Cache({ etat, sans }: { etat: Etat; sans: (keyof Etat)[] }) {
   const cles = (["lang", "cadre", "offre", "mois", "date", "heure", "a", "e", "etape", "erreur"] as const).filter((k) => !sans.includes(k) && etat[k]);
   return (
     <>
       {cles.map((k) => (
         <input key={k} type="hidden" name={k} value={etat[k]} />
       ))}
-      {options && Object.entries(etat.options ?? {}).map(([id, n]) => <input key={id} type="hidden" name={`o_${id}`} value={n} />)}
     </>
   );
 }
@@ -406,7 +406,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
 function Souhait({ o, etat, slug, T, min, max }: { o: OffreModule; etat: Etat; slug: string; T: TextesModule; min: string; max: string }) {
   return (
     <Form action={`/r/${slug}`} className="mod-form">
-      <Cache etat={etat} sans={["date", "heure", "etape", "erreur"]} options={false} />
+      <Cache etat={etat} sans={["date", "heure", "etape", "erreur"]} />
       <label className="ec-field">
         <span className="ec-label">{T.dateSouhaitee}</span>
         <input className="ec-input" type="date" name="date" min={min} max={max} defaultValue={etat.date} required />

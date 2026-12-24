@@ -24,7 +24,7 @@ vi.mock("@/domaine/calendrier/regles", async (importer) => ({
 }));
 vi.mock("@/connecteurs/paiement/prestataire", () => ({ compteDuMode: () => "compte", peutRelierStripe: () => true, enLigneDisponible: () => true, configPaiement: vi.fn(() => ({ mode: "test" })) }));
 vi.mock("@/db/demandes", () => ({ listerDemandes: (_: unknown, f: string, maintenant: Date) => ({
-  aTraiter: 1, ignoreesSemaine: 0, liste: [19, 2].map(j => ({ id: String(j), canal: "email", etat: "brouillon", expediteurNom: "Anna", texte: "Bonjour", langue: "de", recueLe: new Date(+maintenant - j * 86400000) })),
+  aTraiter: 1, ignoreesSemaine: 0, liste: [19, 2, 1, 0].map(j => ({ id: String(j), canal: "email", etat: "brouillon", expediteurNom: "Anna", texte: "Bonjour", langue: "de", recueLe: new Date(+maintenant - j * 86400000) })),
 }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("./agenda/glisser", () => ({ GlisserCreneaux: () => null, GlisserReservations: ({ children }: React.PropsWithChildren) => children, GlisserPlage: () => null }));
@@ -47,10 +47,12 @@ it("n’affiche qu’une phrase quand la cave est fermée sans visite", async ()
   expect(screen.queryByText(/Rien de prévu|Personne d'attendu/)).toBeNull();
 });
 
-it("ouvre les six autres réglages dans une feuille nommée", () => {
+it("ouvre les sept réglages dans une feuille nommée", () => {
   render(<OngletsReglages slug="cave" role="proprietaire" courant="site" />);
-  fireEvent.click(screen.getByRole("button", { name: /Module du site/ }));
-  expect(screen.getByRole("dialog", { name: "Réglages" }).querySelectorAll("a")).toHaveLength(6);
+  fireEvent.click(screen.getByRole("button", { name: "Réglages : Module du site" }));
+  const feuille = screen.getByRole("dialog", { name: "Réglages" });
+  expect(feuille.querySelectorAll("a")).toHaveLength(7);
+  expect(feuille.querySelector('a[aria-current="page"]')).toHaveTextContent("Module du site");
 });
 
 it("réserve la ligne compacte au créneau simple du jour", async () => {
@@ -86,8 +88,16 @@ it("réserve le feu vert TWINT au compte réel avec les mentions complètes", as
 });
 
 it("date une demande en attente de plus de 48 heures", async () => {
-  render(await Boite({ cave: cave as unknown as Parameters<typeof Boite>[0]["cave"], q: {} }));
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2027-01-05T12:00:00+01:00"));
+  try {
+    render(await Boite({ cave: cave as unknown as Parameters<typeof Boite>[0]["cave"], q: {} }));
+  } finally {
+    vi.useRealTimers();
+  }
   expect(screen.getByText("Il y a 19 jours")).toHaveClass("ib-retard");
+  expect(screen.getByText("Hier")).toBeVisible();
+  expect(screen.getByText("Aujourd’hui")).toBeVisible();
   expect(screen.getByText("Il y a 2 jours")).not.toHaveClass("ib-retard");
 });
 
@@ -95,4 +105,26 @@ it("ne promet pas un brouillon enregistré à l’entrée", async () => {
   render(await Nouvelle(props));
   expect(screen.getByText("Non enregistrée")).toBeVisible();
   expect(screen.getByText("Dicter plutôt")).toBeVisible();
+});
+
+it.each([["09:30", false], ["10:30", true]])("annonce les groupes de 10:00 à %s", async (heure, enCours) => {
+  const { lireJournee } = await import("@/db/jour");
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    vi.setSystemTime(new Date("2027-01-05T" + heure + ":00+01:00"));
+    const invites = [
+      { ...invite, heure: "10:00" },
+      { ...invite, heure: "10:00", nom: "Martin", id: "m", adultes: 5 },
+      { ...invite, heure: "08:30", nom: "Terminé", id: "t" },
+      { ...invite, heure: "10:00", nom: "Déjà là", statut: "venue", id: "v" },
+    ];
+    vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites } as unknown as Awaited<ReturnType<typeof lireJournee>>);
+    const { container } = render(await Jour(props));
+    const resume = container.querySelector(".sum");
+    expect(resume).toHaveTextContent(/10:00.*2 groupes.*9 personnes.*Rossi.*Martin/);
+    expect(resume).not.toHaveTextContent(/Terminé|Déjà là/);
+    expect(resume?.textContent?.includes("en cours")).toBe(enCours);
+  } finally {
+    vi.useRealTimers();
+  }
 });

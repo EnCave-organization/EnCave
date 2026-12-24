@@ -34,10 +34,13 @@ for (const width of [390, 1440]) {
     test("les réglages et TWINT", async ({ page }) => {
       await page.goto(cave + "/reglages/site");
       if (width === 390) {
-        const choix = page.getByRole("button", { name: /Module du site/ });
+        const choix = page.getByRole("button", { name: "Réglages : Module du site" });
         await verifier(page, ".reglages-choix", ".reglages-choix");
         await choix.press("Enter");
         await verifier(page, "dialog", "dialog a,dialog button");
+        await expect(page.locator('dialog [aria-current="page"]')).toHaveText("Module du site");
+        await page.keyboard.press("Tab");
+        await expect(page.locator("dialog a").first()).toBeFocused();
         await page.keyboard.press("Escape");
         await expect(choix).toBeFocused();
         await choix.click();
@@ -62,6 +65,14 @@ for (const width of [390, 1440]) {
       await expect(bilan).toContainText("50 CHF");
       await page.locator("#champ-a + button").click();
       await expect(bilan).toContainText("75 CHF");
+      const option = page.locator('input[name^="o_"]').first();
+      await option.fill("5");
+      await expect(option).toHaveValue("3");
+      await page.locator("#champ-a").fill("2");
+      await expect(option).toHaveValue("2");
+      await expect(bilan).toContainText("86 CHF");
+      await option.fill("0");
+      await page.locator("#champ-a").fill("3");
       for (const etape of [3, 4]) {
         await verifier(page, ".mod-body", ".mod-btn,.mod-pas");
         const rect = (await bilan.boundingBox())!;
@@ -83,8 +94,12 @@ for (const width of [390, 1440]) {
       await page.goto(cave + "/agenda?v=jour&d=" + date);
       await verifier(page, ".ag-daylist", ".ag-ligne .ec-btn");
       await expect(page.locator(".ag-ligne").first()).toHaveCSS("display", width === 390 ? "block" : "grid");
+      if (width === 1440) {
+        const positions = await page.locator(".ag-ligne .ec-fill").evaluateAll(els => els.map(el => el.getBoundingClientRect().x));
+        expect(new Set(positions).size).toBe(1);
+      }
       await page.goto(cave + "/demandes");
-      await expect(page.locator(".ib-top time").first()).toContainText(/Il y a|À l’instant/);
+      await expect(page.locator(".ib-top time").first()).toContainText(/Il y a|Hier|Aujourd’hui/);
       await verifier(page, ".ib-list", ".ib-list summary,.ib-list button");
       await page.goto(cave + "/offres/nouvelle");
       await expect(page.locator(".sum")).toContainText("Non enregistrée");
@@ -95,3 +110,13 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test.describe("Réglages sans JavaScript", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  test("les liens restent utilisables sans hydratation", async ({ page }) => {
+    await page.goto(cave + "/reglages/site");
+    await expect(page.getByRole("link", { name: "Module du site", exact: true })).toHaveAttribute("aria-current", "page");
+    await page.getByRole("link", { name: "Paiement", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Paiement en ligne" })).toBeVisible();
+  });
+});

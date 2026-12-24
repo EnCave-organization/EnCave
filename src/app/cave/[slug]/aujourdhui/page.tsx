@@ -10,7 +10,7 @@ import { lireOuverture } from "@/db/premiers-pas";
 import { adresseApp } from "@/db/notifications";
 import { contexteDe } from "@/db/calendrier";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
-import { dateLocale, heureLocale } from "@/domaine/calendrier/heure";
+import { dateLocale, heureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { creneauxSurPlage, fermetureDu, resumerCalendrier, type Creneau } from "@/domaine/calendrier/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { messageRefusJour, REGLES_SUIVI } from "@/domaine/jour/regles";
@@ -42,7 +42,7 @@ type Groupe = { cle: string; offreId: string; heure: string; creneau: Creneau | 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 const personnes = (i: Pick<InviteDuJour, "adultes" | "enfants">) => i.adultes + i.enfants;
 
-/** E7.1 à E7.3, E7.6 — La page du jour : ce qui attend la cave, puis qui vient, créneau par créneau. */
+/** E7.1 à E7.3, E7.6 — La page du jour : qui vient d’abord, puis ce qui attend la cave. */
 export default async function PageAujourdhui({ params, searchParams }: PageProps<"/cave/[slug]/aujourdhui">) {
   const { slug } = await params;
   const q = await searchParams;
@@ -99,8 +99,19 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
   const la = j.invites.filter((i) => i.statut === "venue").reduce((n, i) => n + personnes(i), 0);
   const fermeture = fermetureDu(jour, j.dispo.fermetures);
   const heure = heureLocale(maintenant);
-  const prochain = groupes.flatMap((g) => g.invites).find((i) => i.statut === "confirmee" && i.heure >= heure);
-  const offreProchaine = prochain && offreDe(prochain.offreId);
+  const accueils = groupes.flatMap((g) => g.invites).filter((i) => {
+    if (i.statut !== "confirmee") return false;
+    if (i.heure >= heure) return true;
+    const debut = instantDepuis(jour, i.heure);
+    const duree = offreDe(i.offreId)?.dureeMinutes ?? 0;
+    return debut !== null && debut.getTime() + duree * 60_000 > maintenant.getTime();
+  });
+  const prochain = accueils[0];
+  const ensemble = accueils.filter((i) => i.heure === prochain.heure);
+  const noms = ensemble.map((i) => {
+    const offre = offreDe(i.offreId);
+    return `${i.nom} · ${personnes(i)} pers. · ${offre ? titreOffre(offre) : "Offre retirée"}`;
+  });
   const fermeSansVisite = fermeture && !groupes.length;
   const voitDemandes = peutAcceder(role, "demandes");
   const aFaire = gere ? j.aTraiter : [];
@@ -297,7 +308,13 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
           <h1 className="title-page">{libelleJour(jour)}</h1>
           <p className="sum jour-resume">
             {prochain ? (
-              <><b>Prochain accueil · {prochain.heure} · {prochain.nom}</b> · {personnes(prochain)} pers. · {offreProchaine ? titreOffre(offreProchaine) : "Offre retirée"}</>
+              <>
+                <b>
+                  Prochain accueil · {prochain.heure}{prochain.heure < heure && " · en cours"}
+                  {ensemble.length > 1 && ` · ${ensemble.length} groupes · ${ensemble.reduce((n, i) => n + personnes(i), 0)} personnes`}
+                </b>
+                {" · "}{noms.join(" / ")}
+              </>
             ) : fermeSansVisite ? (
               <>Cave fermée jusqu’au {libelleJour(fermeture.au, { debutDePhrase: false })} inclus.</>
             ) : (
