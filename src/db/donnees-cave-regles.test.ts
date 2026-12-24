@@ -34,7 +34,7 @@ describe("export : les secrets", () => {
   it("retire les jetons et identifiants de prestataire, à toute profondeur", () => {
     const jeton = "a".repeat(64);
     const net = sansSecrets({
-      fluxJeton: jeton, jeton, url: "gardée", details: { compte: "acct_1", mot: "voici " + jeton }, le: new Date("2026-12-01T00:00:00Z"),
+      fluxJeton: jeton, jeton, cleSoumission: "0b7c1f0e-1111-4222-8333-444455556666", url: "gardée", details: { compte: "acct_1", mot: "voici " + jeton }, le: new Date("2026-12-01T00:00:00Z"),
     });
     expect(net).toEqual({ url: "gardée", details: { mot: "voici [jeton retiré]" }, le: new Date("2026-12-01T00:00:00Z") });
   });
