@@ -79,6 +79,10 @@ function texteVisible(o: OffreEnBase, langue: Langue): { t: NonNullable<ReturnTy
 
 const enCalendrier = (o: OffreEnBase): OffreCalendrier => ({ ...o, id: o.id });
 
+function modeVisiteur(cave: Cave, mode: OffreModule["modePaiement"]) {
+  return (mode === "acompte" || mode === "complet") && !enLigneDisponible(cave) ? "sur_place" : mode;
+}
+
 function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: string | null): OffreModule {
   const { t, enFrancais } = texteVisible(o, langue)!;
   const noms = nomsOptionsDans(o, langue);
@@ -97,7 +101,7 @@ function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: str
     confirmation: o.confirmation,
     surDemande: o.modeDisponibilite === "sur_demande",
     annulationGratuiteHeures: o.annulationGratuiteHeures,
-    modePaiement: o.modePaiement,
+    modePaiement: modeVisiteur(cave, o.modePaiement),
     acomptePourcent: o.acomptePourcent,
     delaiMinHeures: o.delaiMinHeures,
     lieu: lieuDans(o, langue, cave.adresse),
@@ -175,7 +179,7 @@ export function offresDesConditions(cave: Cave, langue: Langue, b?: Base): Promi
     async (tx) =>
       (await chargerOffres(tx)).flatMap((o) => {
         const v = texteVisible(o, langue);
-        return v ? [{ titre: v.t.titre.trim(), annulationGratuiteHeures: o.annulationGratuiteHeures, modePaiement: o.modePaiement }] : [];
+        return v ? [{ titre: v.t.titre.trim(), annulationGratuiteHeures: o.annulationGratuiteHeures, modePaiement: modeVisiteur(cave, o.modePaiement) }] : [];
       }),
     b,
   );
@@ -218,6 +222,7 @@ function optionsBornees(d: DemandeEnLigne) {
 
 /** E5.3 à E5.8 — Le visiteur valide. Tout est revérifié ici, rien n'est cru de ce que la page a montré. */
 export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: ContexteEnLigne, b?: Base): Promise<ResultatEnLigne> {
+  if (cave.validation !== "validee") return { ok: false, refus: "indisponible" };
   // Un robot a rempli le champ piège : on lui répond comme à tout le monde, sans rien écrire.
   if (d.piege.trim()) return { ok: true, jeton: null, issue: "confirmee" };
   const verdict = verifierFormulaire(d.jetonFormulaire, ctx.maintenant, ctx.cle, { delaiMinSecondes: cave.moduleDelaiMinSecondes, delaiMaxMinutes: cave.moduleDelaiMaxMinutes });

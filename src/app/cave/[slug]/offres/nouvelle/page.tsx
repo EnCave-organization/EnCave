@@ -1,3 +1,4 @@
+import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { Lien } from "@/composants/attente";
 import { ChevronLeft, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
@@ -34,7 +35,7 @@ export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[sl
           </Lien>
         </div>
       </div>
-      <FicheOffre slug={slug} offreId={null} offre={nouvelleOffre(cave)} ageMaxEnfant={cave.ageMaxEnfant} autres={autres} aujourdhui={dateLocale(new Date())} />
+      <FicheOffre paiementDisponible={enLigneDisponible(cave)} slug={slug} offreId={null} offre={nouvelleOffre(cave)} ageMaxEnfant={cave.ageMaxEnfant} autres={autres} aujourdhui={dateLocale(new Date())} />
     </>
   );
 }

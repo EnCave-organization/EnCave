@@ -117,6 +117,8 @@ export const caves = pgTable("caves", {
   lienAvisGoogle: text().notNull().default(""),
   /** E8.6 — Le compte Stripe de la cave (« acct_… »), relié à EnCave. Vide : paiements simulés (mode essai, D-079). */
   paiementCompte: text(),
+  // Les comptes déjà reliés avant le pilote sont des comptes de test (D-083).
+  paiementCompteReel: boolean().notNull().default(false),
   /** E8.6 — Stripe accepte les paiements sur ce compte (inscription terminée, « charges_enabled »). Tenu à jour par l'avis de Stripe. */
   paiementPret: boolean().notNull().default(false),
   /** E8.2 — TWINT est actif sur ce compte (validé cave par cave par Stripe). Sinon : carte seulement. */
@@ -132,6 +134,7 @@ export const caves = pgTable("caves", {
     .unique()
     .default(sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`),
   /** D-099 — Comment la cave est arrivée : ouverte à la main, ou inscrite seule. Seules les caves inscrites ont le premier jour guidé. */
+  validation: text({ enum: ["en_attente", "validee", "refusee"] }).notNull().default("validee"),
   origine: origineCave().notNull().default("manuelle"),
   /** D-099 — La fiche du registre que la cave a reprise : une fiche ne s'ouvre qu'une fois. */
   registreSlug: text().unique().references(() => registreCaves.slug, { onDelete: "restrict" }),

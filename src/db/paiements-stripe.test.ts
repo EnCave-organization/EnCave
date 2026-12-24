@@ -31,13 +31,13 @@ let b: Base;
 let fermer: () => Promise<void>;
 let n = 0;
 
-async function nouvelleCave(slug: string): Promise<Cave> {
+async function nouvelleCave(slug: string, demonstration = true): Promise<Cave> {
   const id = crypto.randomUUID();
   await avecCave(
     id,
     (tx) =>
       tx.insert(caves).values({
-        id, slug, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
+        id, slug, demonstration, nom: slug, adresse: "Au caveau", langues: ["fr", "de"], offreTypeDefaut: "degustation",
         offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 1,
         offrePersonnesMaxDefaut: 6, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 0,
         offreAnnulationHeuresDefaut: 24, ageMaxEnfant: 12, horizonJours: 60, demandeDelaiHeures: 48, email: `${slug}@example.com`,
@@ -132,7 +132,7 @@ afterAll(async () => {
 
 describe("Retour de Sam (5.12.2026) — Stripe facultatif, démo remise à zéro", () => {
   it("une offre à payer en ligne se réserve sur place quand la cave n'a pas Stripe en réel : le visiteur n'est jamais refusé", async () => {
-    const cave = await nouvelleCave("sans-stripe-reel");
+    const cave = await nouvelleCave("sans-stripe-reel", false);
     const o = await offre(cave, { modePaiement: "complet" });
     const modeAvant = process.env.PAIEMENTS_MODE;
     const cleAvant = process.env.STRIPE_SECRET_KEY;
@@ -187,6 +187,12 @@ describe("E8.6 — le compte Stripe de la cave", () => {
     expect(await caveDuCompte(cave.compte, b)).toBe(cave.id);
     expect(await caveDuCompte("acct_inconnu", b)).toBeNull();
     expect(await caveDuCompte("' or 1=1 --", b)).toBeNull();
+  });
+
+  it("la base refuse de relier un compte de test à une vraie cave", async () => {
+    const cave = await nouvelleCave("vraie-sans-test", false);
+    await expect(garderCompte(cave.id, "acct_interdit", b)).rejects.toThrow();
+    expect((await trouverCave(cave.slug, b))!.paiementCompte).toBeNull();
   });
 
   it("recommencer : seulement tant que le compte n'est pas prêt ; chaque abandon est compté pour une nouvelle création", async () => {

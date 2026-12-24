@@ -71,6 +71,12 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
               </Lien>
             )}
           </div>
+          {cave.validation === "en_attente" && (
+            <p className="banner banner--info" role="status">Ta cave est en cours de vérification, on te répond sous 24 h.</p>
+          )}
+          {cave.validation === "refusee" && (
+            <p className="banner banner--warn">Ta cave n’a pas été validée. Contacte EnCave pour en savoir plus.</p>
+          )}
           {children}
         </div>
       </div>

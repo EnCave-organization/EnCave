@@ -8,7 +8,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { envoyerBientot } from "@/app/envois";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { confirmerPaiement, ouvrirPaiementStripe } from "@/db/paiements";
 import { adresseApp } from "@/db/notifications";
 import { SaisieReservationRefusee } from "@/db/reservations";
@@ -27,8 +27,8 @@ function suiteDe(fd: FormData): string {
 export async function payer(slug: string, jeton: string, moyen: MoyenPaiement, fd: FormData) {
   // Ce geste ne vaut paiement qu'en simulation ; jamais quand l'argent est réel.
   if (configPaiement().mode === "reel") redirect(`/r/${slug}/payer/${jeton}`);
-  const cave = await trouverCave(slug);
-  if (!cave || !(MOYENS_PAIEMENT as readonly string[]).includes(moyen)) redirect(`/r/${slug}`);
+  const cave = await trouverCavePublique(slug);
+  if (!cave?.demonstration || !(MOYENS_PAIEMENT as readonly string[]).includes(moyen)) redirect(`/r/${slug}`);
   const q = suiteDe(fd);
   let issue: "payee" | "expiree";
   try {
@@ -46,7 +46,7 @@ export async function payer(slug: string, jeton: string, moyen: MoyenPaiement, f
 
 /** Stripe : le visiteur part sur la page de paiement de la cave (TWINT ou carte), puis revient par `retour`. */
 export async function payerAvecStripe(slug: string, jeton: string, fd: FormData) {
-  const cave = await trouverCave(slug);
+  const cave = await trouverCavePublique(slug);
   if (!cave) redirect(`/r/${slug}`);
   const q = suiteDe(fd);
   const ici = `${adresseApp()}/r/${slug}/payer/${jeton}`;

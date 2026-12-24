@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Lien } from "@/composants/attente";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { lireParJeton } from "@/db/lien-personnel";
 import { langueDuModule } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
@@ -21,7 +21,7 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
   const q = await searchParams;
   const s = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : undefined);
   const etat = { lang: s("lang"), cadre: s("cadre") };
-  const cave = await trouverCave(slug);
+  const cave = await trouverCavePublique(slug);
   if (!cave) notFound();
   const enTetes = await headers();
   const r = jeton?.[0] ? await lireParJeton(cave, jeton[0], new Date()) : null;

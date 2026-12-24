@@ -5,6 +5,8 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, limitesAcces, membres } from "./schema";
 import { ouvrirCave, type EntreeOuverture } from "./inscription";
+import { deciderInscription } from "./validation";
+import { trouverCavePublique } from "./offres";
 import { importerRegistre } from "./registre";
 import { CAVES_PAR_ADRESSE_MAX, CAVES_PAR_IP_JOUR_MAX } from "@/domaine/inscription/regles";
 import { CONDITIONS_VERSION } from "@/lib/conditions";
@@ -166,7 +168,7 @@ describe("ouvrirCave (D-099)", () => {
     await ouvrirCave(entree({ email: "b@essai.example", env: { ENCAVE_DEMO: "oui" }, saisie: saisie({ nom: "Cave Essai Deux", commune: "Sion" }) }));
     await ouvrirCave(entree({ email: "c@essai.ch", env: { ENCAVE_DEMO: "oui" }, saisie: saisie({ nom: "Cave Essai Trois", commune: "Sion" }) }));
     expect((await lireCave("essai-un")).demonstration).toBe(false);
-    expect((await lireCave("essai-deux")).demonstration).toBe(true);
+    expect(await trouverCavePublique("essai-deux", b)).toMatchObject({ demonstration: true });
     expect((await lireCave("essai-trois")).demonstration).toBe(false);
   });
 
@@ -182,4 +184,22 @@ describe("ouvrirCave (D-099)", () => {
     expect(vuDeB.journal.every((l) => l.caveId === c.caveId)).toBe(true);
     expect(vuDeB.membres.length).toBeGreaterThan(0);
   });
+});
+
+it("la validation publie la cave une seule fois et le refus libère sa fiche", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\ncontrole,Cave Contrôle,Sion,https://controle.ch,FR\n", b);
+  const demande = () => entree({ registreSlug: "controle", saisie: saisie({ nom: "Cave Contrôle", site: "https://exemple.ch" }) });
+  const r = await ouvrirCave(demande());
+  expect(r).toMatchObject({ etat: "ouverte", siteRegistre: "https://controle.ch" });
+  if (r.etat !== "ouverte") throw new Error();
+  expect(await trouverCavePublique(r.slug, b)).toBeNull();
+  expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
+  expect(await deciderInscription(r.slug, "validee", b)).toBe(false);
+  expect((await lireCave(r.slug)).registreSlug).toBeNull();
+  const autre = await ouvrirCave(demande());
+  if (autre.etat !== "ouverte") throw new Error();
+  expect(await deciderInscription(autre.slug, "validee", b)).toBe(true);
+  expect(await trouverCavePublique(autre.slug, b)).toMatchObject({ registreSlug: "controle" });
+  expect(await deciderInscription(autre.slug, "refusee", b)).toBe(false);
+  expect(await trouverCavePublique(r.slug, b)).toBeNull();
 });

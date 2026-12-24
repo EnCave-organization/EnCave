@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Lien } from "@/composants/attente";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { offresDesConditions } from "@/db/en-ligne";
 import { langueDuModule } from "@/domaine/module/regles";
 import { sectionsConditions, titreConditions } from "@/domaine/module/conditions";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Conditions", referrer: "strict-origi
 export default async function PageConditions({ params, searchParams }: PageProps<"/r/[slug]/conditions">) {
   const { slug } = await params;
   const q = await searchParams;
-  const cave = await trouverCave(slug);
+  const cave = await trouverCavePublique(slug);
   if (!cave) notFound();
   const lang = typeof q.lang === "string" ? q.lang : undefined;
   const cadre = q.cadre === "1" ? "1" : undefined;

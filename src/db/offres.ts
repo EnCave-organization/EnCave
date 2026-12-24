@@ -41,10 +41,16 @@ export type OffreEnBase = Offre & {
   dictee: string | null;
 };
 
-/** Retrouve une cave par son adresse (`/cave/<slug>`). Ses informations sont publiques. */
+/** Retrouve une cave par son adresse (`/cave/<slug>`). Y compris avant sa publication. */
 export async function trouverCave(slug: string, b?: Base): Promise<Cave | null> {
   const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.slug, slug)), b);
   return cave ?? null;
+}
+
+/** Point d'entrée des pages, du module et des actions de réservation publiques. */
+export async function trouverCavePublique(slug: string, b?: Base): Promise<Cave | null> {
+  const cave = await trouverCave(slug, b);
+  return cave?.validation === "validee" ? cave : null;
 }
 
 async function noter(tx: Transaction, caveId: string, offreId: string, action: string, details: object = {}) {

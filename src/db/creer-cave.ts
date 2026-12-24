@@ -9,12 +9,14 @@
  */
 import { parseArgs } from "node:util";
 import { avecCave, connecter } from "./client";
+import { fichePourCreation } from "./registre";
 import { caves, membres } from "./schema";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 import { emailValide, normaliserEmail } from "@/domaine/connexion/regles";
 
 const { values: a } = parseArgs({
   options: {
+    registre: { type: "string" },
     slug: { type: "string" },
     nom: { type: "string" },
     adresse: { type: "string" },
@@ -48,6 +50,8 @@ async function principal() {
       await tx.insert(caves).values({
         id,
         slug: a.slug!,
+        validation: "validee",
+        registreSlug: await fichePourCreation(tx, a.slug!, a.nom!, a.registre),
         nom: a.nom!,
         adresse: a.adresse!,
         email: normaliserEmail(a.email!),

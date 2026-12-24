@@ -159,9 +159,35 @@ test.describe("inscription des caves (D-099)", () => {
     await expect(page.getByText("Premiers pas : 1 sur 4")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Ta cave" })).toBeVisible();
     await sansDefilement(page);
+    // La connexion par code affiché exige une démo. Reproduire ensuite une inscription réelle.
+    const slug = "essai-" + MARQUE;
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    try {
+      await pool.query("update caves set demonstration = false, validation = 'en_attente' where slug = $1", [slug]);
+    } finally {
+      await pool.end();
+    }
     // La cave existe : son Aujourd'hui s'ouvre, avec la carte du premier jour.
     await page.goto(`/cave/essai-${MARQUE}/aujourdhui`);
     await expect(page.getByRole("heading", { name: "Publie ta première offre" })).toBeVisible();
+    await expect(page.getByText(/Ta cave est en cours de vérification/)).toBeVisible();
+    await page.goto("/premiers-pas/" + slug + "/lien");
+    await expect(page.getByRole("heading", { name: "Ton lien est en attente" })).toBeVisible();
+    for (const fin of ["/module.json", "/llms.txt"]) {
+      expect((await page.request.get("/r/" + slug + fin)).status()).toBe(404);
+    }
+    for (const fin of ["", "/conditions"]) {
+      await page.goto("/r/" + slug + fin);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+    }
+    await page.goto("/cave/" + slug + "/offres/nouvelle");
+    await page.getByLabel("Titre", { exact: true }).fill("Dégustation");
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer" }).click();
+    for (const mode of ["Acompte en ligne", "Paiement complet en ligne"]) {
+      await page.getByText(mode, { exact: true }).click();
+      await expect(page.getByText(/Tes visiteurs paieront sur place/)).toBeVisible();
+    }
   });
 });
 

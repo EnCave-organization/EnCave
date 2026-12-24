@@ -27,6 +27,7 @@ type CaveDuPaiement = CaveAPayer & { id: string };
 export async function rembourserDans(tx: Transaction, cave: CaveDuPaiement, reservationId: string, montantCentimes: number, motif: string, maintenant: Date): Promise<number> {
   if (montantCentimes <= 0) return 0;
   const p = await payeDe(tx, reservationId);
+  if (!cave.demonstration && p.fournisseur === "simulation") return 0;
   const parStripe = p.fournisseur === "stripe" || (p.fournisseur === null && prestatairePour(cave).nom === "stripe");
   await tx.insert(paiements).values({
     caveId: cave.id,

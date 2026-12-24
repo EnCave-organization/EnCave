@@ -43,6 +43,7 @@ type Props = {
   slug: string;
   offreId: string | null;
   offre: Offre;
+  paiementDisponible: boolean;
   ageMaxEnfant: number;
   /** Ce que la fiche affiche en arrivant, par exemple les langues à relire après « Publier ». */
   etatInitial?: EtatFiche;
@@ -131,12 +132,13 @@ function Carte({ id, titre, children }: { id: string; titre: string; children: R
   );
 }
 
-export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props) {
+export function FicheOffre({ paiementDisponible, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props) {
   const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(enregistrerFiche.bind(null, slug, offreId), etatInitial);
   const e = etat.erreurs ?? {};
   const enEtapes = offreId === null;
   const [langue, setLangue] = useState<Langue>(langueInitiale);
   const [type, setType] = useState<TypeOffre>(offre.type);
+  const [paiement, setPaiement] = useState(offre.modePaiement);
   const [modePrix, setModePrix] = useState<ModePrix>(offre.modePrix);
   const [modeDispo, setModeDispo] = useState<ModeDisponibilite>(offre.modeDisponibilite);
   const [capacite, setCapacite] = useState(String(offre.personnesMax));
@@ -417,7 +419,7 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
         <div className="pay-modes">
           {MODES_PAIEMENT.map((m) => (
             <label key={m} className="line">
-              <input type="radio" name="modePaiement" value={m} defaultChecked={offre.modePaiement === m} />
+              <input type="radio" name="modePaiement" value={m} checked={paiement === m} onChange={() => setPaiement(m)} />
               <span className="t">
                 <b>{LIBELLES_MODE_PAIEMENT[m]}</b>
                 <span>{AIDES_MODE_PAIEMENT[m]}</span>
@@ -425,6 +427,9 @@ export function FicheOffre({ slug, offreId, offre, ageMaxEnfant, etatInitial = {
             </label>
           ))}
         </div>
+        {!paiementDisponible && (paiement === "acompte" || paiement === "complet") && (
+          <p role="status" className="banner banner--warn">Tes visiteurs paieront sur place tant que ton compte Stripe ne pourra pas encaisser de vrais paiements.</p>
+        )}
         {e.modePaiement && <span className="ec-help">{e.modePaiement}</span>}
       </fieldset>
       <div className="pay-acompte">

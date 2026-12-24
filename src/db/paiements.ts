@@ -13,7 +13,7 @@ import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, type LigneReleve } from "@/domaine/paiement/regles";
 import { verifierPlace } from "@/domaine/reservations/regles";
-import { configPaiement, prestatairePour } from "@/connecteurs/paiement/prestataire";
+import { compteDuMode, configPaiement, enLigneDisponible, prestatairePour } from "@/connecteurs/paiement/prestataire";
 import * as stripeReel from "@/connecteurs/paiement/stripe";
 import type { FournisseurPaiement } from "@/domaine/paiement/choix";
 
@@ -82,7 +82,8 @@ export function lirePaiementVisiteur(cave: Cave, jeton: string, maintenant: Date
  * Dans le délai, ou après s'il reste la place : confirmée, reçu et alerte. Sinon : rien n'est débité, les places sont rendues.
  * Seulement pour un encaissement simulé : un paiement Stripe ne se confirme que par Stripe.
  */
-export function confirmerPaiement(cave: Cave, jeton: string, moyen: MoyenPaiement, maintenant: Date, b?: Base): Promise<"payee" | "expiree"> {
+export async function confirmerPaiement(cave: Cave, jeton: string, moyen: MoyenPaiement, maintenant: Date, b?: Base): Promise<"payee" | "expiree"> {
+  if (!cave.demonstration || configPaiement().mode === "reel") throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.introuvable);
   return avecCave(
     cave.id,
     async (tx) => {
@@ -171,6 +172,7 @@ export async function ouvrirPaiementStripe(
   const { r, p } = lu;
   if (p.etat === "reussi") return { refus: "payee" };
   if (r.statut !== "a_payer" || p.etat !== "en_attente" || (r.tenueJusquAu && r.tenueJusquAu < maintenant)) return { refus: "expiree" };
+  if (!enLigneDisponible(cave)) return { refus: "introuvable" };
   const prestataire = prestatairePour(cave);
   if (prestataire.nom !== "stripe") return { refus: "introuvable" };
   if (p.reference.startsWith("cs_")) {
@@ -206,7 +208,7 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
   const session = await porte.lireSession(compte, sessionId);
   if (session.etat !== "payee") return { issue: session.etat === "expiree" ? "expiree" : "attente", caveId: null };
   const [cave] = await sansCave((tx) => tx.select().from(caves).where(eq(caves.paiementCompte, compte)), b);
-  if (!cave || !session.paiementId || !session.paymentIntent || !/^[0-9a-f-]{36}$/.test(session.paiementId)) return { issue: "inconnu", caveId: null };
+  if (!cave || !compteDuMode(cave) || !session.paiementId || !session.paymentIntent || !/^[0-9a-f-]{36}$/.test(session.paiementId)) return { issue: "inconnu", caveId: null };
   const pi = session.paymentIntent;
   const issue = await avecCave(
     cave.id,
@@ -290,7 +292,7 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
           .orderBy(desc(paiements.regleLe));
         lignes.push({ id: rb.id, montant: rb.montantCentimes, pi: enc?.reference ?? "" });
       }
-      return { compte: cave?.paiementCompte ?? null, lignes };
+      return { compte: cave ? compteDuMode(cave) : null, lignes };
     },
     b,
   );
@@ -380,8 +382,8 @@ export function rembourserManuellement(cave: Cave, id: string, montantCentimes: 
     async (tx) => {
       const [r] = await tx.select().from(reservations).where(eq(reservations.id, id)).for("update");
       if (!r) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.introuvable);
-      const { centimes } = await payeDe(tx, id);
-      if (centimes <= 0) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.rien);
+      const { centimes, fournisseur } = await payeDe(tx, id);
+      if (centimes <= 0 || (fournisseur === "simulation" && !cave.demonstration)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.rien);
       if (!remboursementPermis(montantCentimes, centimes)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.montant);
       await rembourserDans(tx, cave, id, montantCentimes, motif.trim() || "Remboursement par la cave", maintenant);
       await noter(tx, cave.id, "reservation", id, "remboursee", { montantCentimes, motif: motif.trim() });

@@ -21,7 +21,7 @@ export default async function PagePaiements({ params, searchParams }: PageProps<
   const lignes = await lireReleve(cave.id, mois);
   const t = totauxReleve(lignes);
   const config = configPaiement();
-  const prestataire = config.mode === "reel" ? null : prestatairePour(cave, config);
+  const prestataire = !cave.demonstration || config.mode === "reel" ? null : prestatairePour(cave, config);
   const essai = prestataire?.nom === "simulation";
   const test = prestataire?.nom === "stripe";
   const base = `/cave/${slug}/paiements`;

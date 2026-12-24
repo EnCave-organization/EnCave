@@ -40,7 +40,7 @@ export type EntreeOuverture = {
 };
 
 export type ResultatOuverture =
-  | { etat: "ouverte"; caveId: string; slug: string }
+  | { etat: "ouverte"; caveId: string; slug: string; demonstration: boolean; siteRegistre: string | null }
   | { etat: "refusee"; raison: Exclude<RefusOuverture, "deja_ouverte"> }
   /** La personne a déjà ouvert cette cave (double envoi) : on la renvoie vers elle. */
   | { etat: "refusee"; raison: "deja_ouverte"; slug: string };
@@ -80,9 +80,10 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
     }
 
     // Une fiche du registre ne s'ouvre qu'une fois ; une fiche qui n'existe pas est ignorée (saisie à la main).
-    let fiche: { slug: string; langues: (typeof REGLAGES_DEPART_CAVE.langues)[number][] } | null = null;
+    const demonstration = essaiPermis(email, env);
+    let fiche: { slug: string; site: string | null; langues: (typeof REGLAGES_DEPART_CAVE.langues)[number][] } | null = null;
     if (e.registreSlug) {
-      const [f] = await tx.select({ slug: registreCaves.slug, langues: registreCaves.langues }).from(registreCaves).where(eq(registreCaves.slug, e.registreSlug));
+      const [f] = await tx.select({ slug: registreCaves.slug, site: registreCaves.site, langues: registreCaves.langues }).from(registreCaves).where(eq(registreCaves.slug, e.registreSlug));
       if (f) {
         const [prise] = await tx.select({ id: caves.id }).from(caves).where(eq(caves.registreSlug, f.slug));
         if (prise) return { etat: "refusee" as const, raison: "fiche_prise" as const };
@@ -108,8 +109,9 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
       siteWeb: site,
       langues: fiche?.langues.length ? fiche.langues : [LANGUE_DE_SAISIE],
       origine: "inscription",
-      registreSlug: fiche?.slug ?? null,
-      demonstration: essaiPermis(email, env),
+      registreSlug: demonstration ? null : fiche?.slug ?? null,
+      demonstration,
+      validation: demonstration ? "validee" : "en_attente",
       creeeLe: maintenant,
     });
     await e.apresCave?.(tx);
@@ -127,11 +129,11 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
       objet: "cave",
       objetId: caveId,
       action: "ouverte",
-      details: { origine: "inscription", registre: fiche?.slug ?? null, domaineEmail: domaineCorrespond(email, site) },
+      details: { origine: "inscription", registre: fiche?.slug ?? null, domaineEmail: domaineCorrespond(email, fiche ? fiche.site : site) },
       le: maintenant,
     });
     await noterIp("cave", e.ip, maintenant, tx);
-    return { etat: "ouverte" as const, caveId, slug };
+    return { etat: "ouverte" as const, caveId, slug, demonstration, siteRegistre: fiche?.site ?? null };
   });
 }
 

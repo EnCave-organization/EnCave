@@ -1,7 +1,8 @@
+import { compteDuMode } from "@/connecteurs/paiement/prestataire";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { envoyerBientot } from "@/app/envois";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { confirmerPaiementStripe } from "@/db/paiements";
 
 /**
@@ -19,9 +20,10 @@ export async function GET(req: Request, ctx: RouteContext<"/r/[slug]/payer/[jeto
     if (v) suite.set(k, v);
   }
   const q = suite.size ? `?${suite}` : "";
-  const cave = await trouverCave(slug);
-  if (!cave?.paiementCompte || !/^cs_[A-Za-z0-9_]+$/.test(session)) redirect(`/r/${slug}/payer/${jeton}${q}`);
-  const { issue } = await confirmerPaiementStripe(cave.paiementCompte, session, new Date()).catch((e) => {
+  const cave = await trouverCavePublique(slug);
+  const compte = cave && compteDuMode(cave);
+  if (!compte || !/^cs_[A-Za-z0-9_]+$/.test(session)) redirect(`/r/${slug}/payer/${jeton}${q}`);
+  const { issue } = await confirmerPaiementStripe(compte, session, new Date()).catch((e) => {
     console.error("Retour de Stripe : session illisible.", e instanceof Error ? e.message : e);
     return { issue: "attente" as const };
   });
