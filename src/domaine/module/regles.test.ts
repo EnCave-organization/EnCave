@@ -94,8 +94,13 @@ describe("protection contre les robots (E5.8)", () => {
     expect(verifierFormulaire(signerFormulaire(affiche, "k"), plus(1_000), "k", r)).toBe("trop_vite");
     expect(verifierFormulaire(signerFormulaire(affiche, "k"), plus(121 * 60_000), "k", r)).toBe("expire");
   });
+  it("le minuteur du serveur peut se réveiller une milliseconde trop tôt", () => {
+    const jeton = signerFormulaire(affiche, "k");
+    const attente = attenteAvantVerification(jeton, plus(2_999), "k", r);
+    expect(verifierFormulaire(jeton, plus(2_999 + attente - 1), "k", r)).toBe("ok");
+  });
   it("un humain trop rapide (remplissage automatique) attend le reste du délai au lieu d'être refusé", () => {
-    expect(attenteAvantVerification(signerFormulaire(affiche, "k"), plus(1_000), "k", r)).toBe(2_000);
+    expect(attenteAvantVerification(signerFormulaire(affiche, "k"), plus(1_000), "k", r)).toBe(2_020);
     expect(attenteAvantVerification(signerFormulaire(affiche, "k"), plus(5_000), "k", r)).toBe(0);
     expect(attenteAvantVerification(signerFormulaire(affiche, "autre"), plus(1_000), "k", r)).toBe(0);
     expect(attenteAvantVerification("", plus(1_000), "k", r)).toBe(0);

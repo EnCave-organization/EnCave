@@ -63,11 +63,12 @@ export async function exigerAcces(slug: string, partie: Partie): Promise<CaveCon
   return { ...acces.cave, acces };
 }
 
-/** Pour une action : même contrôle, mais une erreur plutôt qu'une page (l'action ne s'exécute pas). */
+/** Une session expirée renvoie à la connexion. Un refus de droits interrompt l'action. */
 export async function exigerAccesAction(slug: string, partie: Partie): Promise<CaveConnectee> {
   const session = await sessionCourante();
-  const acces = session?.acces.find((a) => a.slug === slug);
-  if (!session || !acces) throw new Error("Connexion nécessaire : reconnecte-toi.");
+  if (!session) redirect(`/connexion?suite=${encodeURIComponent(`/cave/${slug}`)}`);
+  const acces = session.acces.find((a) => a.slug === slug);
+  if (!acces) throw new Error("Connexion nécessaire : reconnecte-toi.");
   if (!peutAcceder(acces.role, partie)) throw new Error("Ton rôle ne permet pas cette action.");
   return { ...acces.cave, acces };
 }

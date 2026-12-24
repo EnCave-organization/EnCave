@@ -8,7 +8,7 @@ import type { Cave } from "./offres";
 import { abandonnerEnAttente, payeDe, rembourserDans } from "./argent";
 import { creneauVise, estJeton, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
 import { alerterCave } from "./notifications";
-import { caves, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
+import { caves, messagesVisiteur, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, type LigneReleve } from "@/domaine/paiement/regles";
@@ -242,7 +242,7 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
         encaissementId = n.id;
       }
       const [enc] = await tx.select().from(paiements).where(eq(paiements.id, encaissementId));
-      await tx.insert(paiements).values({
+      const [remboursement] = await tx.insert(paiements).values({
         caveId: cave.id,
         reservationId: r.id,
         sens: "remboursement",
@@ -253,9 +253,9 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
         reference: "",
         cible: pi,
         motif: attendu ? MOTIF_EXPIRE : "Paiement reçu sans réservation à confirmer",
-      });
+      }).returning({ remboursementId: paiements.id });
       await noter(tx, cave.id, "reservation", r.id, "remboursee", { montantCentimes: enc.montantCentimes, motif: "paiement sans place" }, "visiteur");
-      await prevenir(tx, cave.id, r, "remboursement", { montantCentimes: enc.montantCentimes });
+      await prevenir(tx, cave.id, r, "remboursement", { montantCentimes: enc.montantCentimes, ...remboursement });
       return "rembourse";
     },
     b,
@@ -305,7 +305,14 @@ export async function executerRemboursements(caveId: string, maintenant: Date, p
     }
     try {
       const fait = await porte.rembourser(a.compte, l.pi, l.montant, l.id);
-      await avecCave(caveId, (tx) => tx.update(paiements).set({ etat: fait.etat, reference: fait.id, regleLe: maintenant }).where(and(eq(paiements.id, l.id), eq(paiements.etat, "en_attente"))), b);
+      await avecCave(caveId, async (tx) => {
+        await tx.update(paiements).set({ etat: fait.etat, reference: fait.id, regleLe: maintenant }).where(and(eq(paiements.id, l.id), eq(paiements.etat, "en_attente")));
+        if (fait.differe) {
+          await tx.update(messagesVisiteur)
+            .set({ details: sql`${messagesVisiteur.details} || '{"remboursementDiffere":true}'::jsonb` })
+            .where(sql`${messagesVisiteur.details}->>'remboursementId' = ${l.id}`);
+        }
+      }, b);
       if (fait.etat === "reussi") n++;
       else console.error("Remboursement Stripe refusé pour la ligne", l.id);
     } catch (e) {
@@ -385,9 +392,9 @@ export function rembourserManuellement(cave: Cave, id: string, montantCentimes: 
       const { centimes, fournisseur } = await payeDe(tx, id);
       if (centimes <= 0 || (fournisseur === "simulation" && !cave.demonstration)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.rien);
       if (!remboursementPermis(montantCentimes, centimes)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.montant);
-      await rembourserDans(tx, cave, id, montantCentimes, motif.trim() || "Remboursement par la cave", maintenant);
+      const remboursement = await rembourserDans(tx, cave, id, montantCentimes, motif.trim() || "Remboursement par la cave", maintenant);
       await noter(tx, cave.id, "reservation", id, "remboursee", { montantCentimes, motif: motif.trim() });
-      await prevenir(tx, cave.id, r, "remboursement", { montantCentimes });
+      await prevenir(tx, cave.id, r, "remboursement", { montantCentimes, remboursementId: remboursement?.remboursementId });
     },
     b,
   );

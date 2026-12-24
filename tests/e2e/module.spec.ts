@@ -72,11 +72,30 @@ test("E5.8 — un visiteur très rapide (remplissage automatique) n'est pas refu
   await page.getByLabel("Prénom et nom").fill("   ");
   await page.getByLabel("E-mail").fill(`rapide-${marque}@example.com`);
   await page.getByRole("button", { name: /^Réserver/ }).click();
-  await expect(page.locator(".mod [role=alert]")).toBeVisible();
+  await expect(page.locator(".mod [role=alert]")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByLabel("E-mail")).toHaveValue(`rapide-${marque}@example.com`);
   // Envoyé tout de suite, sans attendre les 3 secondes : le serveur patiente, le visiteur passe.
   await page.getByLabel("Prénom et nom").fill(`TEST rapide ${marque}`);
   await page.getByRole("button", { name: /^Réserver/ }).click();
+  await expect(page.getByRole("heading", { name: "C'est réservé" })).toBeVisible({ timeout: 15_000 });
+});
+
+test("E8.2 — le paiement du module intégré ouvre la confirmation en pleine page", async ({ page, baseURL }) => {
+  await page.route(SITE, (route) => route.fulfill({
+    contentType: "text/html",
+    body: `<!doctype html><html lang="fr"><body><script src="${baseURL}/module.js" data-cave="trois-murets" data-forme="calendrier"></script></body></html>`,
+  }));
+  await page.goto(SITE);
+  const cadre = page.frameLocator("iframe");
+  await cadre.locator(".mod-offer").filter({ hasText: /Soirée raclette/ }).click();
+  await cadre.locator("a.mod-time").first().click();
+  await cadre.locator("input[name=a]").fill("2");
+  await cadre.locator("form button[type=submit]").click();
+  await cadre.getByLabel("Prénom et nom").fill(`TEST cadre ${marque}`);
+  await cadre.getByLabel("E-mail").fill(`cadre-${marque}@example.com`);
+  await cadre.getByRole("button", { name: "Payer · 130 CHF" }).click();
+  await cadre.getByRole("button", { name: "Payer avec TWINT" }).click();
+  await expect(page).toHaveURL(/\/r\/trois-murets\/merci\/[^?]+\?lang=fr$/);
   await expect(page.getByRole("heading", { name: "C'est réservé" })).toBeVisible();
 });
 

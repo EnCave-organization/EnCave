@@ -10,6 +10,7 @@ import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, chargerListe, SaisieReservationRefusee } from "./reservations";
 import { definirIncompatibles } from "./calendrier";
 import { reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
+import { apercuMessage } from "./notifications";
 import { confirmerPaiement, confirmerPaiementStripe, executerRemboursements, lirePaiementVisiteur, lireReleve, ouvrirPaiementStripe, rembourserManuellement, type PorteStripe } from "./paiements";
 import { garderCompte, noterEtatCompte, caveDuCompte, oublierCompte, comptesAbandonnes, enregistrerMentions } from "./compte-paiement";
 import type { SessionLue, DemandeSession } from "@/connecteurs/paiement/stripe";
@@ -323,6 +324,28 @@ describe("E8.3, E8.4 — rembourser par Stripe", () => {
     expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(0);
     expect(s.remboursements.map((x) => [x.pi, x.montant])).toEqual([["pi_cs_test_1", 5000]]);
     expect(totauxReleve(await lireReleve(cave.id, MOIS, b))).toEqual({ encaisse: 5000, rembourse: 5000, net: 0 });
+  });
+
+  it("deux remboursements égaux : seul le premier a abouti chez Stripe", async () => {
+    const cave = await caveStripe("stripe-messages");
+    const s = fauxStripe();
+    const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));
+    await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+    s.payer("cs_test_1");
+    await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b);
+    await rembourserManuellement(cave, r.id, 1000, "Geste", MAINTENANT, b);
+    const premier = (await messages(cave, r.id)).find((m) => m.type === "remboursement")!;
+    const sujet = async (id: string) => (await apercuMessage(cave, id, b))?.sujet;
+    expect(await sujet(premier.id)).toContain("Remboursement lancé");
+    await executerRemboursements(cave.id, MAINTENANT, s.porte, b);
+
+    await rembourserManuellement(cave, r.id, 1000, "Second geste", MAINTENANT, b);
+    const second = (await messages(cave, r.id)).find((m) => m.type === "remboursement" && m.id !== premier.id)!;
+    await executerRemboursements(cave.id, MAINTENANT, {
+      ...s.porte, rembourser: async () => ({ id: "re_2", etat: "reussi", differe: true }),
+    }, b);
+    expect(await sujet(premier.id)).toContain("Remboursement effectué");
+    expect(await sujet(second.id)).toContain("Remboursement lancé");
   });
 
   it("Stripe injoignable : le remboursement reste en route et repart au passage suivant, avec la même clé", async () => {
