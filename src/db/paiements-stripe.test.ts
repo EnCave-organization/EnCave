@@ -65,7 +65,7 @@ async function offre(cave: Cave, m: Record<string, unknown>) {
 
 const demande = (offreId: string, m: Partial<DemandeEnLigne> = {}): DemandeEnLigne => ({
   offreId, date: JOUR, heure: "10:00", adultes: 2, enfants: 0, options: [], nom: "Anna Müller", email: `anna${++n}@example.com`,
-  telephone: "", remarques: "", accord: false, langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), CLE), piege: "", ...m,
+  telephone: "", remarques: "", accord: false, cleSoumission: crypto.randomUUID(), langue: "fr", jetonFormulaire: signerFormulaire(new Date(MAINTENANT.getTime() - 10_000), CLE), piege: "", ...m,
 });
 const ctx = () => ({ maintenant: MAINTENANT, adresseIp: `198.51.100.${++n % 250}`, cle: CLE });
 

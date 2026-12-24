@@ -223,6 +223,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
       <h1 className="mod-titre">{T.titreCoord}</h1>
       <form action={reserver.bind(null, slug)} className="mod-form">
         <Cache etat={etat} sans={["etape", "erreur"]} options />
+        <input type="hidden" name="soumission" value={crypto.randomUUID()} />
         <input type="hidden" name="jeton" value={jeton} />
         <div className="mod-bloc">
           <label className="ec-field">

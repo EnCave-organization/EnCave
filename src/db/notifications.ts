@@ -320,7 +320,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
     const lien = lienPersonnel(adresse, cave.slug, r.jeton);
     const details = m.details as Record<string, unknown>;
     const rendu = rendreMessageVisiteur({
-      etat: etatLien(r, o.annulationGratuiteHeures, maintenant),
+      etat: etatLien(r, r.annulationGratuiteHeures, maintenant),
       remboursement: details.remboursementId
         ? argent.find((p) => p.reservationId === r.id && p.sens === "remboursement" && p.id === details.remboursementId)?.etat
         : undefined,
@@ -454,7 +454,7 @@ export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, mode
         numero: x.r.numero,
         nom: x.nom,
         lien: lienPersonnel(adresseApp(), cave.slug, x.r.jeton),
-        etat: etatLien(x.r, o.annulationGratuiteHeures, maintenant),
+        etat: etatLien(x.r, x.r.annulationGratuiteHeures, maintenant),
         details: type === "devis" ? { prixCentimes: x.r.prixDevisCentimes ?? Math.round(montant / Math.max(1, x.r.adultes + x.r.enfants)), montantCentimes: montant } : {},
         modele,
       });

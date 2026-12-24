@@ -48,7 +48,7 @@ async function nouvelleCave(slug: string) {
         .insert(reservations)
         .values({
           caveId: id, offreId: o.id, visiteurId: v.id, date: "2026-12-08", heure: "10:00", adultes: 2, langue: "de",
-          canal: "telephone", statut: "confirmee", remarques: "Anna est allergique", noteApres: "Anna a aimé", montantCentimes: 5000,
+          canal: "telephone", statut: "confirmee", remarques: "Anna est allergique", noteApres: "Anna a aimé", montantCentimes: 5000, annulationGratuiteHeures: 24,
         })
         .returning({ id: reservations.id });
       await tx.insert(messagesVisiteur).values({

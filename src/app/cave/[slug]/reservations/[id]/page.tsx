@@ -380,16 +380,20 @@ export default async function PageReservation({ params, searchParams }: PageProp
                         {cave.validation !== "validee" && m.etat === "a_envoyer" ? "En attente de validation de la cave" : libelleEnvoi(m, configEnvoi(process.env), v.email, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
                       </span>
                     </span>
-                    <Lien className="lnk" href={`/cave/${slug}/reservations/${r.id}/messages/${m.id}`}>
-                      Voir
-                    </Lien>
+                    {gere && (
+                      <Lien className="lnk" href={`/cave/${slug}/reservations/${r.id}/messages/${m.id}`}>
+                        Voir
+                      </Lien>
+                    )}
                   </div>
                 ))}
                 <p className="quiet" style={{ marginTop: 12 }}>
                   {LIBELLES_MODE_ENVOI[configEnvoi(process.env).mode]}{" "}
-                  <a className="lnk" href={`/v/${slug}/${r.jeton}`} target="_blank" rel="noreferrer">
-                    Page du visiteur
-                  </a>
+                  {gere && (
+                    <a className="lnk" href={`/v/${slug}/${r.jeton}`} target="_blank" rel="noreferrer">
+                      Page du visiteur
+                    </a>
+                  )}
                 </p>
               </div>
             ) : (

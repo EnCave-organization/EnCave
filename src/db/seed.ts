@@ -301,7 +301,7 @@ export async function semerReservations(b: Base, caveId: string) {
     async (tx) => {
       if ((await tx.select({ id: reservations.id }).from(reservations).limit(1)).length) return;
       const titres = await tx.select({ id: offreTextes.offreId, titre: offreTextes.titre }).from(offreTextes).where(eq(offreTextes.langue, "fr"));
-      const prix = await tx.select({ id: offres.id, modePaiement: offres.modePaiement, modePrix: offres.modePrix, prixCentimes: offres.prixCentimes, prixEnfantCentimes: offres.prixEnfantCentimes }).from(offres);
+      const prix = await tx.select({ id: offres.id, annulationGratuiteHeures: offres.annulationGratuiteHeures, modePaiement: offres.modePaiement, modePrix: offres.modePrix, prixCentimes: offres.prixCentimes, prixEnfantCentimes: offres.prixEnfantCentimes }).from(offres);
       const v = await tx.insert(visiteurs).values(VISITEURS.map((x) => ({ ...x, caveId }))).returning();
       const lignes = reservationsDemo(dateLocale(new Date())).flatMap((r) => {
         const offreId = titres.find((t) => t.titre === r.titre)?.id;
@@ -310,7 +310,7 @@ export async function semerReservations(b: Base, caveId: string) {
         if (!offreId || !o) return [];
         const enfants = r.enfants ?? 0;
         return [{
-          caveId, offreId, visiteurId: visiteur.id, date: r.date, heure: r.heure, adultes: r.adultes, enfants,
+          caveId, offreId, annulationGratuiteHeures: o.annulationGratuiteHeures, visiteurId: visiteur.id, date: r.date, heure: r.heure, adultes: r.adultes, enfants,
           langue: visiteur.langue, canal: r.canal, statut: r.statut, remarques: r.remarques ?? "", devis: r.devis ?? null,
           montantCentimes: montantReservation(o, r.adultes, enfants, []), motifAnnulation: r.motif ?? null,
           tenueJusquAu: r.statut === "demandee" ? new Date(Date.now() + CAVE.demandeDelaiHeures * 3_600_000) : null,

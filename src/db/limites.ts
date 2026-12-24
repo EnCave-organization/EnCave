@@ -35,6 +35,11 @@ export async function noterIp(type: TypeLimite, ip: string, maintenant: Date, e:
   await e.delete(limitesAcces).where(lt(limitesAcces.le, new Date(maintenant.getTime() - CONSERVATION_MS)));
 }
 
+/** Verrous conservés jusqu’au commit. Toujours prendre les catégories dans le même ordre. */
+export async function verrouiller(tx: Transaction, categorie: string, cle: string) {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${categorie}), hashtext(${cle}))`);
+}
+
 /** Sérialise le comptage et l'ajout, même si plusieurs adresses sollicitent le même domaine. */
 export async function autoriserPublication(tx: Transaction, domaine: string | null, maximum: number, maintenant: Date) {
   if (!domaine) return true;

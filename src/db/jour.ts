@@ -143,6 +143,7 @@ export function ajouterSansReservation(cave: Cave, s: SansReservation, b?: Base)
         .values({
           caveId: cave.id,
           offreId: o.id,
+          annulationGratuiteHeures: o.annulationGratuiteHeures,
           visiteurId: v.id,
           date: s.date,
           heure: s.heure,

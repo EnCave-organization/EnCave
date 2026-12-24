@@ -7,15 +7,16 @@
 import { paiements } from "./schema";
 import { enLigneDisponible, prestatairePour, referenceSimulee } from "@/connecteurs/paiement/prestataire";
 import { montantEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
-import { and, count, eq, gte, lt } from "drizzle-orm";
-import { avecCave, type Base, type Transaction } from "./client";
+import { and, count, eq, gte, inArray, lt } from "drizzle-orm";
+import { verrouiller } from "./limites";
+import { avecCave, estUuid, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS, DELAI_PAGE_MS } from "@/domaine/agendas/choix";
 import { alerterCave } from "./notifications";
-import { lierDemandeEnLigne } from "./demandes";
+import { demandeEnLigneVerrouillee, lierDemandeEnLigne } from "./demandes";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
-import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, SaisieReservationRefusee } from "./reservations";
+import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, soumissionPrecedente, SaisieReservationRefusee } from "./reservations";
 import { accordsNouvelles, caves, journal, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { verifierPhoto, type Stockage } from "@/domaine/offres/photos";
 import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
@@ -191,6 +192,7 @@ export function offresDesConditions(cave: Cave, langue: Langue, b?: Base): Promi
 /* ---------- Réserver ---------- */
 
 export type DemandeEnLigne = {
+  cleSoumission: string;
   offreId: string;
   date: string;
   heure: string;
@@ -236,34 +238,53 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
   if (!estDateLocale(d.date) || !estHeureLocale(d.heure) || !instantDepuis(d.date, d.heure)) return { ok: false, refus: "date" };
   if (!Number.isInteger(d.adultes) || !Number.isInteger(d.enfants) || d.adultes < 1 || d.enfants < 0 || d.adultes + d.enfants > PERSONNES_MAX) return { ok: false, refus: "personnes" };
 
-  // E5.8 — Limite par visiteur et par adresse IP, sur la fenêtre de la cave. Comptée à part : un refus plus loin compte quand même.
+  if (!estUuid(d.cleSoumission)) return { ok: false, refus: "robot" };
+
   const cleVisiteur = `email:${empreinte(cave.id, d.email, ctx.cle)}`;
   const cleAdresse = `ip:${empreinte(cave.id, ctx.adresseIp || "inconnue", ctx.cle)}`;
   const depuis = new Date(ctx.maintenant.getTime() - cave.moduleFenetreMinutes * 60_000);
-  const limite = await avecCave(
-    cave.id,
-    async (tx) => {
-      await tx.delete(tentativesEnLigne).where(lt(tentativesEnLigne.le, depuis));
-      const compte = async (cle: string) => (await tx.select({ n: count() }).from(tentativesEnLigne).where(and(eq(tentativesEnLigne.cle, cle), gte(tentativesEnLigne.le, depuis))))[0].n;
-      const atteinte = (await compte(cleVisiteur)) >= cave.moduleMaxParVisiteur || (await compte(cleAdresse)) >= cave.moduleMaxParAdresse;
-      if (!atteinte) await tx.insert(tentativesEnLigne).values([cleVisiteur, cleAdresse].map((cle) => ({ caveId: cave.id, cle, le: ctx.maintenant })));
-      return atteinte;
-    },
-    b,
-  );
-  if (limite) return { ok: false, refus: "limite" };
-
-  // E2.6 — Un rendez-vous noté dans l'agenda de la cave doit compter : relecture avant la transaction (4 s au plus).
-  await actualiserAgendas(cave, ctx.maintenant, DELAI_CREATION_MS, b);
-  try {
-    return await avecCave(cave.id, (tx) => ecrire(tx, cave, d, ctx.maintenant), b);
-  } catch (e) {
-    if (e instanceof SaisieReservationRefusee) return { ok: false, refus: "indisponible" };
-    throw e;
+  async function plafondAtteint(tx: Transaction) {
+    const lignes = await tx.select({ cle: tentativesEnLigne.cle, n: count() }).from(tentativesEnLigne)
+      .where(and(inArray(tentativesEnLigne.cle, [cleVisiteur, cleAdresse]), gte(tentativesEnLigne.le, depuis)))
+      .groupBy(tentativesEnLigne.cle);
+    const compte = (cle: string) => lignes.find((l) => l.cle === cle)?.n ?? 0;
+    return compte(cleVisiteur) >= cave.moduleMaxParVisiteur || compte(cleAdresse) >= cave.moduleMaxParAdresse;
   }
+
+  // Préfiltre sans verrou : aucun appel externe au plafond. Un double envoi doit encore retrouver son résultat.
+  const bloque = await avecCave(cave.id, plafondAtteint, b);
+  if (!bloque) await actualiserAgendas(cave, ctx.maintenant, DELAI_CREATION_MS, b);
+  return avecCave(cave.id, async (tx): Promise<ResultatEnLigne> => {
+    const precedente = await soumissionPrecedente(tx, cave.id, d.cleSoumission);
+    if (precedente) {
+      // Une saisie privée n’a jamais de résultat public.
+      if (!precedente.issue) return { ok: false, refus: "robot" };
+      return { ok: true, issue: precedente.issue, jeton: precedente.jeton };
+    }
+
+    if (bloque) return { ok: false, refus: "limite" };
+    // D-126 : soumission, e-mail, IP, demande éventuelle, offre, cave. Recompter sous verrou.
+    await verrouiller(tx, "module-email", cleVisiteur);
+    await verrouiller(tx, "module-ip", cleAdresse);
+    if (await plafondAtteint(tx)) return { ok: false, refus: "limite" };
+    let resultat: ResultatEnLigne;
+    try {
+      resultat = await ecrire(tx, cave, d, ctx.maintenant);
+    } catch (e) {
+      if (!(e instanceof SaisieReservationRefusee)) throw e;
+      resultat = { ok: false, refus: "indisponible" };
+    }
+    // La clé étrangère prend KEY SHARE sur la cave. Avant l’offre, deux visiteurs
+    // pourraient chacun empêcher l’autre de verrouiller la cave. Un refus compte aussi.
+    await tx.delete(tentativesEnLigne).where(lt(tentativesEnLigne.le, depuis));
+    await tx.insert(tentativesEnLigne).values([cleVisiteur, cleAdresse].map((cle) => ({ caveId: cave.id, cle, le: ctx.maintenant })));
+    return resultat;
+  }, b);
 }
 
 async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant: Date): Promise<ResultatEnLigne> {
+  const { email } = normaliserContact(d.email);
+  const demandeId = await demandeEnLigneVerrouillee(tx, email, d.offreId);
   const o = await offreVerrouillee(tx, d.offreId);
   const [complete] = await chargerOffres(tx, o.id);
   if (!complete || !texteVisible(complete, d.langue)) return { ok: false, refus: "indisponible" };
@@ -278,7 +299,6 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
 
   const issue = issueEnLigne(o);
   const langue = d.langue;
-  const { email } = normaliserContact(d.email);
   const { telephone } = normaliserContact(d.telephone);
   // Visiteur retrouvé par son e-mail, jamais par le nom ; un inconnu ne modifie jamais une fiche existante.
   const [connu] = await tx.select().from(visiteurs).where(eq(visiteurs.email, email!)).limit(1);
@@ -299,6 +319,9 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
     .values({
       caveId: cave.id,
       offreId: o.id,
+      annulationGratuiteHeures: o.annulationGratuiteHeures,
+      cleSoumission: d.cleSoumission,
+      issueSoumission: statut === "a_payer" ? "paiement" : issue.type,
       visiteurId: visiteurId!,
       date: d.date,
       heure: d.heure,
@@ -316,6 +339,8 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
         statut === "a_payer" ? new Date(maintenant.getTime() + REGLES_PAIEMENT.tenueMinutes * 60_000) : issue.statut === "demandee" ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
     })
     .returning();
+  // E6.6 — La demande est inscrite dès que ses places sont réservées, même avant paiement.
+  if (demandeId) await lierDemandeEnLigne(tx, cave.id, demandeId, r.id);
   if (statut === "a_payer") {
     // La page de paiement Stripe se crée quand le visiteur touche « Payer », hors transaction (D-057, D-083).
     const prestataire = prestatairePour(cave);
@@ -328,8 +353,6 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   await noter(tx, cave.id, "reservation", r.id, issue.type === "confirmee" ? "creee" : issue.type === "devis" ? "demande_creee" : "demande_recue", { canal: "site", ...(d.origine ? { origine: d.origine } : {}) }, "visiteur");
   await prevenir(tx, cave.id, r, issue.type === "confirmee" ? "confirmation" : "demande_recue");
   await alerterCave(tx, cave.id, r.id, "nouvelle", issue.type === "confirmee" ? {} : { demande: true });
-  // E6.6 — Le visiteur a réservé avec le lien de la réponse de l'assistant : sa demande est inscrite.
-  await lierDemandeEnLigne(tx, cave.id, email, o.id, r.id);
   // E5.7 — L'accord est séparé de la réservation, daté, et ne se retire pas en décochant une autre fois.
   if (d.accord) await tx.insert(accordsNouvelles).values({ caveId: cave.id, visiteurId: visiteurId!, reservationId: r.id, canal: "site", texte: TEXTES_MODULE[langue].accord, langue });
   return { ok: true, jeton: r.jeton, issue: issue.type };

@@ -31,7 +31,7 @@ export default async function PageAnnuler({ params, searchParams }: PageProps<"/
   const paye = payeNet(r.paiements);
   const maintenant = new Date();
   const heuresAvant = ((instantDepuis(r.date, r.heure) ?? maintenant).getTime() - maintenant.getTime()) / 3_600_000;
-  const parVisiteur = remboursementPrevu({ paye, par: "visiteur", heuresAvant, annulationGratuiteHeures: r.offre.annulationGratuiteHeures });
+  const parVisiteur = remboursementPrevu({ paye, par: "visiteur", heuresAvant, annulationGratuiteHeures: r.annulationGratuiteHeures });
   return (
     <>
       <Lien className="backlink" href={fiche}>

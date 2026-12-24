@@ -9,7 +9,7 @@ import type { Cave } from "./offres";
 import { abandonnerEnAttente, payeDe, rembourserDans } from "./argent";
 import { creneauVise, estJeton, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
 import { alerterCave } from "./notifications";
-import { caves, journal, messagesVisiteur, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
+import { caves, demandes, journal, messagesVisiteur, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, type LigneReleve } from "@/domaine/paiement/regles";
@@ -116,7 +116,7 @@ type Reservation = typeof reservations.$inferSelect;
 async function placeEncore(tx: Transaction, cave: Cave, r: Reservation, maintenant: Date): Promise<boolean> {
   if (!r.tenueJusquAu || r.tenueJusquAu >= maintenant) return true;
   // Deux paiements tardifs au même instant : un seul à la fois compte les places de la cave (audit n° 3).
-  await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, cave.id)).for("update");
+  await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, cave.id)).for("no key update");
   const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
   const c = await creneauVise(tx, cave, o, r.date, r.heure, maintenant, r.id);
   return !!c && !verifierPlace(c, r.adultes + r.enfants, false);
@@ -215,9 +215,15 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
   const issue = await avecCave(
     cave.id,
     async (tx): Promise<IssueStripe> => {
-      const [p] = await tx.select().from(paiements).where(and(eq(paiements.id, session.paiementId!), eq(paiements.sens, "encaissement"), eq(paiements.fournisseur, "stripe"))).for("update");
+      // Même ordre que l’annulation et l’expiration : réservation avant paiement.
+      const [ligne] = await tx.select({ r: reservations }).from(reservations)
+        .innerJoin(paiements, eq(paiements.reservationId, reservations.id))
+        .where(and(eq(paiements.id, session.paiementId!), eq(paiements.sens, "encaissement"), eq(paiements.fournisseur, "stripe")))
+        .for("update", { of: reservations });
+      if (!ligne) return "inconnu";
+      const { r } = ligne;
+      const [p] = await tx.select().from(paiements).where(eq(paiements.id, session.paiementId!)).for("update");
       if (!p) return "inconnu";
-      const [r] = await tx.select().from(reservations).where(eq(reservations.id, p.reservationId)).for("update");
       // Stripe prévient deux fois (avis signé et retour du visiteur) : un paiement déjà noté ne s'écrit jamais deux fois (audit n° 1).
       const [deja] = await tx
         .select({ id: paiements.id })
@@ -233,9 +239,7 @@ export async function confirmerPaiementStripe(compte: string, sessionId: string,
       let encaissementId = p.id;
       if (attendu) {
         await tx.update(paiements).set({ etat: "reussi", moyen: session.moyen, reference: pi, regleLe: maintenant }).where(eq(paiements.id, p.id));
-        await abandonnerEnAttente(tx, r.id);
-        await tx.update(reservations).set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_EXPIRE, tenueJusquAu: null, modifieeLe: maintenant }).where(eq(reservations.id, r.id));
-        await noter(tx, cave.id, "reservation", r.id, "annulee", { motif: MOTIF_EXPIRE }, "visiteur");
+        await liberer(tx, cave.id, r.id, maintenant);
       } else {
         const [n] = await tx
           .insert(paiements)
@@ -359,6 +363,8 @@ async function liberer(tx: Transaction, caveId: string, reservationId: string, m
     .returning({ id: reservations.id });
   if (!fait) return false;
   await abandonnerEnAttente(tx, reservationId);
+  await tx.update(demandes).set({ etat: "envoyee", reservationId: null, modifieeLe: maintenant })
+    .where(and(eq(demandes.reservationId, reservationId), eq(demandes.etat, "inscrite")));
   await noter(tx, caveId, "reservation", reservationId, "annulee", { motif: MOTIF_EXPIRE }, "visiteur");
   return true;
 }
