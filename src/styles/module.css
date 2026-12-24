@@ -46,7 +46,8 @@
 .mod-dow{font:600 11px/24px var(--font-ui);color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
 .mod-day{width:40px;max-width:100%;aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--ink);font:700 14px/1 var(--font-ui);font-variant-numeric:tabular-nums;cursor:pointer}
 .mod-day:hover:not(:disabled){background:var(--surface-muted)}
-.mod-day:disabled{color:var(--ink-3);font-weight:400;opacity:.55;cursor:default}
+.mod-day:disabled,.mod-day.is-off{color:var(--ink-2);font-weight:400;cursor:default;position:relative}
+.mod-day.is-off::after{content:"";position:absolute;bottom:var(--space-1);width:var(--space-2);height:var(--hair);background:currentColor}
 .mod-day.is-full{color:var(--ink-3);font-weight:500;text-decoration:line-through}
 .mod-day.is-on,.mod-day.is-on:hover{background:var(--mod);color:var(--mod-ink);text-decoration:none}
 .mod-times{display:grid;gap:var(--space-3);align-content:start}
@@ -89,7 +90,6 @@
 .mod-photo{flex:none;width:64px;height:64px;border-radius:var(--radius-sm);object-fit:cover;background:var(--surface-muted)}
 .mod-recap .mod-photo{width:44px;height:44px}
 .mod-day{display:grid;place-items:center;text-decoration:none}
-.mod-day.is-off{color:var(--ink-3);font-weight:400;opacity:.55;cursor:default}
 a.mod-time{text-decoration:none}
 .mod-time.is-full{background:var(--surface-muted);color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
 .mod-nombre{width:96px;text-align:center;font-variant-numeric:tabular-nums}
@@ -114,6 +114,7 @@ a.mod-time{text-decoration:none}
   .mod-time small{font-size:13px;line-height:18px}
   .mod-hint,.mod-terms,.mod-recap span{font-size:14px;line-height:20px}
   .mod-by{font-size:13px}
+  .mod-by a{display:inline-flex;align-items:center;min-height:var(--touch-min)}
   .mod-btn{min-height:48px;font-size:16px}
   .mod-foot .mod-btn{flex:1;padding:0 var(--space-4)}
   .mod-foot .mod-btn--quiet{flex:0 1 auto}

@@ -357,14 +357,17 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .ec-toast a{display:inline-flex;align-items:center;color:inherit;font:700 var(--fs-md)/1 var(--font-ui);white-space:nowrap}
 
 @media (max-width:899px){
+  .backlink,.ec-stepper input{min-height:var(--touch-min)}
+  .ec-stepper button{width:var(--touch-min);height:var(--touch-min)}
   .etapes{display:none}
   .etapes-tel{display:block}
   .cr-heure{grid-template-columns:1fr auto;padding-left:var(--space-3)}
-  .cr-heure .cr-jours{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(7,1fr)}
-  .cr-jour{min-width:0;padding:0}
-  .creneaux-saisie .ec-seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
-  .creneaux-saisie .ec-seg label{justify-content:center;text-align:center;padding:0 var(--space-1);font-size:var(--fs-sm);line-height:1.15}
-  .offre-etapes .savebar{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--radius-xl)}
+  .cr-heure .cr-jours{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(var(--touch-min),1fr))}
+  .cr-jour{min-width:var(--touch-min);min-height:var(--touch-min);padding:0}
+  .creneaux-saisie .ec-seg{display:grid;grid-template-columns:minmax(0,1fr);width:100%;border-radius:var(--radius-xl)}
+  .creneaux-saisie .ec-seg label{white-space:normal;justify-content:center;text-align:center;padding:0 var(--space-1);font-size:var(--fs-sm);line-height:1.15}
+  /* La barre reste dans la grille : sa hauteur réelle et le gap de 16 px sont réservés. */
+  .offre-etapes .savebar{margin:0;display:grid;grid-template-columns:1fr 1fr;border-radius:var(--radius-xl)}
   .offre-etapes .savebar > .t{display:none}
   .offre-etapes .savebar > .ec-btn--quiet{grid-column:1/-1;order:3;min-height:var(--control-sm)}
   .offre-etapes .savebar > .ec-btn--primary{grid-column:2}
@@ -408,6 +411,7 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
   /* Nouvelle offre au téléphone : une seule barre en bas. La barre d'onglets se retire le temps des étapes. */
   body:has(.offre-etapes) .ec-tabbar{display:none}
   body:has(.offre-etapes) .main{padding-bottom:var(--space-4)}
+  .offre-etapes{padding-bottom:calc(var(--nav-gap) + env(safe-area-inset-bottom,0px))}
   .offre-etapes .savebar{bottom:calc(var(--nav-gap) + env(safe-area-inset-bottom,0px))}
 }
 .g-act .lnk{display:inline-flex;align-items:center;min-height:var(--touch-min)}
