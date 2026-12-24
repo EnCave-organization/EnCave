@@ -179,10 +179,33 @@ test("retour à la liste puis reprise de l’offre sans confirmation", async ({ 
   const titre = page.locator('input[name="titre"]:visible');
   await nouvelle.click();
   await expect(page.locator("form.offre-etapes:visible")).toHaveAttribute("data-prete", "oui");
+  const continuer = page.getByRole("button", { name: "Continuer" });
   await titre.fill("Dégustation");
+  await continuer.click();
+  await page.getByLabel("Lieu de rendez-vous", { exact: true }).fill("Au pressoir");
+  await continuer.click();
+  await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
+  await continuer.click();
+  const heure = page.getByLabel("Heure à ajouter");
+  await heure.fill("10:00");
+  await heure.blur();
+  await page.getByRole("button", { name: "Lundi 10:00" }).click();
+  await continuer.click();
+  await page.locator('select[name="delaiMinHeures"]:visible').selectOption("72");
+  await continuer.click();
+  await page.getByLabel("Titre en allemand", { exact: true }).fill("Weinprobe");
   await page.goBack();
   await expect(nouvelle).toBeVisible();
   await nouvelle.click();
-  await page.getByRole("button", { name: "Reprendre", exact: true }).click();
-  await expect(titre).toHaveValue("Dégustation");
+  const reprendre = page.getByRole("button", { name: "Reprendre", exact: true });
+  await expect(reprendre).toBeVisible();
+  await continuer.click();
+  await expect(page.getByText("Ce champ est à remplir.")).toBeVisible();
+  await reprendre.click();
+  await expect(page.getByLabel("Titre en allemand", { exact: true })).toHaveValue("Weinprobe");
+  const formulaire = page.locator("form.offre-etapes:visible");
+  for (const [nom, valeur] of Object.entries({
+    titre: "Dégustation", lieu: "Au pressoir", prix: "28", delaiMinHeures: "72",
+  })) await expect(formulaire.locator(`[name="${nom}"]`)).toHaveValue(valeur);
+  await expect(formulaire.locator('[aria-label="Lundi 10:00"]')).toHaveAttribute("aria-pressed", "true");
 });

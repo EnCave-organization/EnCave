@@ -15,7 +15,7 @@ vi.mock("@/db/reservations", () => ({
   chargerListe: () => ({ lignes: [], aVenir: 0, aTraiter: 1, offres: [] }),
   lireReservation: () => ({
     date: "2020-01-01", heure: "10:00", statut: "confirmee", id: "1", jeton: "jeton-prive", visiteur: { nom: "Claire", email: "claire@example.com" },
-    offre: { modePaiement: "sur_place" }, montantCentimes: 0, options: [], paiements: [], historique: [], alertes: [], messages: [{ id: "m", type: "confirmation", langue: "fr", etat: "a_envoyer" }],
+    offre: { modePaiement: "sur_place" }, montantCentimes: 0, options: [], paiements: [], historique: [], alertes: [{ id: "a", etat: "bloque", envoyeLe: null }], messages: [{ id: "m", type: "confirmation", langue: "fr", etat: "a_envoyer" }],
   }),
 }));
 
@@ -64,6 +64,11 @@ it("présente sept offres dans une liste accessible et respecte la capacité ind
 it("oriente la liste vide vers la demande en attente", async () => {
   render(await PageReservations({ params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({}) }));
   expect(screen.getByRole("link", { name: "Voir la demande à traiter" })).toHaveAttribute("href", "/cave/cave/reservations?f=traiter");
+});
+
+it("identifie la cave comme destinataire de l’alerte sans adresse", async () => {
+  render(await PageReservation({ params: Promise.resolve({ slug: "cave", id: "1" }), searchParams: Promise.resolve({}) }));
+  expect(screen.getByText("Pas d’adresse d’alerte pour la cave")).toBeVisible();
 });
 
 it("une visite passée se corrige sans bouton principal d’arrivée", async () => {

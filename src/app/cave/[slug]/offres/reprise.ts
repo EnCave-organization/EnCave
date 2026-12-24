@@ -64,6 +64,7 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
   const photoAttendue = useRef(!!reprise?.photoAttendue);
   const modifie = useRef(!!reprise);
   function effacer() {
+    if (!modifie.current) return;
     modifie.current = false;
     effacerReprise(slug);
   }
@@ -88,6 +89,18 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
       try { sessionStorage.setItem(cle(slug), JSON.stringify(saisie)); } catch { /* stockage désactivé */ }
     });
   }
+  function garderChamp({ target }: { target: EventTarget }) {
+    // La photo n’est gardée qu’après validation et réduction par PhotoCreation.
+    if (target instanceof HTMLInputElement && target.type === "file") return;
+    garder();
+  }
+
+  // La navigation mémorise l’étape uniquement pour une saisie déjà commencée.
+  function garderClic(e: Clic<HTMLFormElement>) {
+    const bouton = (e.target as Element).closest("button[type=button]");
+    if (bouton && (modifie.current || bouton.hasAttribute("data-modifie-offre"))) garder();
+  }
+
   const garderAvantHydratation = useEffectEvent(garder);
 
   useEffect(() => {
@@ -124,5 +137,5 @@ export function useReprise(slug: string, formulaire: RefObject<HTMLFormElement |
     } catch { signalerPerte(!!url); }
   }
 
-  return { garder, garderPhoto, abandonner, effacer, photoPerdue };
+  return { garderChamp, garderClic, garderPhoto, abandonner, effacer, photoPerdue };
 }

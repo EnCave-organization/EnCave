@@ -30,7 +30,7 @@ export function ChampDuree({ defaut, erreur }: { defaut: number | null; erreur?:
       />
       <span className="chips" role="group" aria-label="Durées courantes">
         {DUREES_RACCOURCIS.map((minutes) => (
-          <button key={minutes} type="button" className="ec-chip" aria-pressed={valeur === String(minutes)} onClick={() => setValeur(String(minutes))}>
+          <button key={minutes} type="button" className="ec-chip" data-modifie-offre={valeur !== String(minutes) ? "" : undefined} aria-pressed={valeur === String(minutes)} onClick={() => setValeur(String(minutes))}>
             {libelleDuree(minutes)}
           </button>
         ))}

@@ -154,3 +154,54 @@ it("propose la reprise au retour sur une page gardée par Next", async () => {
   fireEvent.click(screen.getByText("Reprendre"));
   expect(titre()).toHaveValue("Ancienne");
 });
+
+it.each(["Continuer", "Le prix"])("%s sans frappe garde la proposition et la copie", async (nom) => {
+  await commencer();
+  const cle = "encave:creation:v1:a";
+  const copie = sessionStorage.getItem(cle);
+  sessionStorage.setItem(cle + ":photo", "data:image/jpeg;base64,YQ==");
+  const vue = render(fiche("a"));
+  titre().form!.scrollIntoView = vi.fn();
+  fireEvent.click(screen.getByRole("button", { name: nom }));
+  await Promise.resolve();
+  expect(sessionStorage.getItem(cle)).toBe(copie);
+  expect(sessionStorage.getItem(cle + ":photo")).toBe("data:image/jpeg;base64,YQ==");
+  expect(screen.getByText("Reprendre")).toBeVisible();
+  vue.unmount();
+  render(fiche("a"));
+  fireEvent.click(screen.getByText("Reprendre"));
+  expect(titre()).toHaveValue("Ancienne");
+});
+
+it("une sélection de photo annulée laisse la copie intacte", async () => {
+  await commencer();
+  render(fiche("a"));
+  fireEvent.change(screen.getByLabelText("Choisir une photo"), { target: { files: [] } });
+  await Promise.resolve();
+  expect(screen.getByText("Reprendre")).toBeVisible();
+  expect(sessionStorage.getItem("encave:creation:v1:a")).toContain("Ancienne");
+});
+
+it("un raccourci de durée remplace la copie seulement si la durée change", async () => {
+  await commencer();
+  render(fiche("a"));
+  titre().form!.scrollIntoView = vi.fn();
+  fireEvent.click(screen.getByRole("button", { name: "Le déroulement" }));
+  const durees = screen.getByRole("group", { name: "Durées courantes" });
+  fireEvent.click(durees.querySelector('[aria-pressed="true"]')!);
+  await Promise.resolve();
+  expect(screen.getByText("Reprendre")).toBeVisible();
+  fireEvent.click(durees.querySelector('[aria-pressed="false"]')!);
+  await Promise.resolve();
+  expect(screen.queryByText("Reprendre")).toBeNull();
+  expect(sessionStorage.getItem("encave:creation:v1:a")).not.toContain("Ancienne");
+});
+
+it("quitter la fiche vide sans reprendre ne supprime pas l’offre en attente", async () => {
+  await commencer();
+  render(fiche("a"));
+  const lien = screen.getByText("Abandonner la saisie");
+  lien.addEventListener("click", e => e.preventDefault());
+  fireEvent.click(lien);
+  expect(sessionStorage.getItem("encave:creation:v1:a")).toContain("Ancienne");
+});

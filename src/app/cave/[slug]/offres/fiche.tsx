@@ -181,7 +181,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
   const champs = new URLSearchParams(reprise?.champs);
 
   const formulaire = useRef<HTMLFormElement>(null);
-  const { garder, garderPhoto, abandonner, effacer, photoPerdue } = useReprise(slug, formulaire, reprise, surFrappe);
+  const { garderChamp, garderClic, garderPhoto, abandonner, effacer, photoPerdue } = useReprise(slug, formulaire, reprise, surFrappe);
   const router = useRouter();
   const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(async (avant, fd) => {
     const resultat = await enregistrerFiche(slug, offreId, avant, fd);
@@ -492,7 +492,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
           ))}
         </div>
         <div>
-          <button type="button" className="ec-btn ec-btn--sm" onClick={() => setOptions((xs) => [...xs, { cle: Date.now(), nom: "", prix: "" }])}>
+          <button type="button" className="ec-btn ec-btn--sm" data-modifie-offre="" onClick={() => setOptions((xs) => [...xs, { cle: Date.now(), nom: "", prix: "" }])}>
             Ajouter une option
           </button>
         </div>
@@ -698,9 +698,9 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
         ref={formulaire}
         data-prete={navigateur ? "oui" : undefined}
         data-choix={JSON.stringify({ type, modePrix, paiement, modeDispo, etape, traductions })}
-        onInput={garder}
-        onChange={garder}
-        onClick={e => { if ((e.target as Element).closest("button[type=button]")) garder(); }}
+        onInput={garderChamp}
+        onChange={garderChamp}
+        onClick={garderClic}
         className="offer-form offre-etapes"
         onSubmit={soumettre}
         noValidate
