@@ -60,6 +60,7 @@ export type TextesModule = {
   paiementEssai: string;
   paiementTwint: string;
   paiementCarte: string;
+  paiementSurPlace: string;
   paiementExpire: string;
   paiementFait: string;
   /** Stripe (D-083) : la page de paiement de la cave, TWINT ou carte. */
@@ -146,6 +147,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementEssai: "Mode démonstration : rien n'est débité.",
     paiementTwint: "Payer avec TWINT",
     paiementCarte: "Payer par carte",
+    paiementSurPlace: "Le paiement en ligne est indisponible. Contactez la cave pour confirmer votre réservation.",
     paiementExpire: "Le délai de paiement est dépassé et il ne reste plus de place sur ce créneau. Rien n'a été débité. Choisissez un autre moment.",
     paiementFait: "Cette réservation est déjà payée.",
     paiementStripe: (twint) => (twint ? "Vous payez sur la page sécurisée de Stripe, par TWINT ou par carte. L'argent va directement à la cave." : "Vous payez par carte sur la page sécurisée de Stripe. L'argent va directement à la cave."),
@@ -237,6 +239,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementEssai: "Demomodus: Es wird nichts belastet.",
     paiementTwint: "Mit TWINT bezahlen",
     paiementCarte: "Mit Karte bezahlen",
+    paiementSurPlace: "Die Online-Zahlung ist nicht verfügbar. Bitte kontaktieren Sie das Weingut, um Ihre Reservierung zu bestätigen.",
     paiementExpire: "Die Zahlungsfrist ist abgelaufen und für diesen Termin ist kein Platz mehr frei. Es wurde nichts belastet. Bitte wählen Sie einen anderen Zeitpunkt.",
     paiementFait: "Diese Buchung ist bereits bezahlt.",
     paiementStripe: (twint) => (twint ? "Sie bezahlen auf der sicheren Seite von Stripe, mit TWINT oder Karte. Das Geld geht direkt an den Weinkeller." : "Sie bezahlen mit Karte auf der sicheren Seite von Stripe. Das Geld geht direkt an den Weinkeller."),
@@ -328,6 +331,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementEssai: "Demo mode: nothing is charged.",
     paiementTwint: "Pay with TWINT",
     paiementCarte: "Pay by card",
+    paiementSurPlace: "Online payment is unavailable. Please contact the winery to confirm your booking.",
     paiementExpire: "The payment time has run out and there is no room left on this slot. Nothing was charged. Please choose another time.",
     paiementFait: "This booking is already paid.",
     paiementStripe: (twint) => (twint ? "You pay on Stripe's secure page, with TWINT or by card. The money goes straight to the cellar." : "You pay by card on Stripe's secure page. The money goes straight to the cellar."),

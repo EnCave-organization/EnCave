@@ -32,7 +32,7 @@ export default async function PageMessage({ params }: PageProps<"/cave/[slug]/re
         <div>
           <h1 className="title-page">{m.sujet}</h1>
           <p className="sum">
-            {libelleEnvoi(m, configEnvoi(process.env), m.destinataire, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
+            {cave.validation !== "validee" && m.etat === "a_envoyer" ? "En attente de validation de la cave" : libelleEnvoi(m, configEnvoi(process.env), m.destinataire, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
             {m.destinataire ? ` · à ${m.destinataire}` : ""}
           </p>
         </div>

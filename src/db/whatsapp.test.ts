@@ -191,3 +191,11 @@ describe("E6.5 — la réponse part du numéro de la cave, derrière le garde-fo
     expect((await lireDemande(caveA.id, e, b))!).toMatchObject({ envoi: "echec", erreurEnvoi: "WhatsApp a refusé (400)." });
   });
 });
+
+it("WhatsApp ne reçoit aucune demande externe avant la validation", async () => {
+  const cave = await nouvelleCave("wa-privee");
+  await relierWhatsApp(cave.id, { numeroId: "PN-Prive", numero: "+41 27 111 11 12", compte: "WABA-C", jeton: "EAAG-c", cle: CLE }, b);
+  await avecCave(cave.id, tx => tx.update(caves).set({ validation: "en_attente" }).where(eq(caves.id, cave.id)), b);
+  expect(await traiterMessages([message({ numeroId: "PN-Prive" })], [], deps())).toEqual({ recues: 0 });
+  expect(await demandesDe(cave)).toEqual([]);
+});

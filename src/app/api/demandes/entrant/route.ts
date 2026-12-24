@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { analyseurOpenRouter } from "@/connecteurs/openrouter/assistant";
 import { DemandeRefusee, expedierReponses, recevoirDemande } from "@/db/demandes";
-import { trouverCave } from "@/db/offres";
+import { trouverCavePublique } from "@/db/offres";
 import { CANAUX_DEMANDE } from "@/domaine/demandes/choix";
 import { memeTexte } from "../../secret";
 
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   if (!secret || !memeTexte(req.headers.get("authorization") ?? "", `Bearer ${secret}`)) return new Response("Non autorisé.", { status: 401 });
   const lu = schema.safeParse(await req.json().catch(() => null));
   if (!lu.success) return new Response("Message incomplet.", { status: 400 });
-  const cave = await trouverCave(lu.data.cave);
+  const cave = await trouverCavePublique(lu.data.cave);
   if (!cave) return new Response("Cave inconnue.", { status: 404 });
   try {
     const r = await recevoirDemande(cave, { canal: lu.data.canal, expediteurNom: lu.data.nom, expediteurContact: lu.data.contact, sujet: lu.data.sujet, texte: lu.data.texte }, { analyseur: analyseurOpenRouter });

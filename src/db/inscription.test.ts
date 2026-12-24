@@ -5,7 +5,7 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, limitesAcces, membres } from "./schema";
 import { ouvrirCave, type EntreeOuverture } from "./inscription";
-import { deciderInscription } from "./validation";
+import { deciderInscription, inscriptionsEnAttente } from "./validation";
 import { trouverCavePublique } from "./offres";
 import { importerRegistre } from "./registre";
 import { CAVES_PAR_ADRESSE_MAX, CAVES_PAR_IP_JOUR_MAX } from "@/domaine/inscription/regles";
@@ -193,6 +193,7 @@ it("la validation publie la cave une seule fois et le refus libère sa fiche", a
   expect(r).toMatchObject({ etat: "ouverte", siteRegistre: "https://controle.ch" });
   if (r.etat !== "ouverte") throw new Error();
   expect(await trouverCavePublique(r.slug, b)).toBeNull();
+  expect(await inscriptionsEnAttente(b)).toContainEqual(expect.objectContaining({ slug: r.slug }));
   expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
   expect(await deciderInscription(r.slug, "validee", b)).toBe(false);
   expect((await lireCave(r.slug)).registreSlug).toBeNull();
@@ -202,4 +203,13 @@ it("la validation publie la cave une seule fois et le refus libère sa fiche", a
   expect(await trouverCavePublique(autre.slug, b)).toMatchObject({ registreSlug: "controle" });
   expect(await deciderInscription(autre.slug, "refusee", b)).toBe(false);
   expect(await trouverCavePublique(r.slug, b)).toBeNull();
+});
+
+it("seul le site du registre peut déclencher la publication immédiate", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nprive,Cave Privée,Sion,https://www.prive.ch,FR\n", b);
+  const r = await ouvrirCave(entree({ email: "a@prive.ch", registreSlug: "prive", saisie: saisie({ nom: "Cave Privée", site: "" }) }));
+  if (r.etat !== "ouverte") throw new Error();
+  expect(await trouverCavePublique(r.slug, b)).toMatchObject({ validation: "validee" });
+  expect(await trouverCavePublique("trois-murets", b)).toBeNull();
+  expect(await inscriptionsEnAttente(b)).not.toContainEqual(expect.objectContaining({ slug: r.slug }));
 });

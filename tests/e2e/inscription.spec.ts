@@ -171,6 +171,7 @@ test.describe("inscription des caves (D-099)", () => {
     await page.goto(`/cave/essai-${MARQUE}/aujourdhui`);
     await expect(page.getByRole("heading", { name: "Publie ta première offre" })).toBeVisible();
     await expect(page.getByText(/Ta cave est en cours de vérification/)).toBeVisible();
+    await expect(page.getByText(/Tes messages aux visiteurs restent en attente/)).toBeVisible();
     await page.goto("/premiers-pas/" + slug + "/lien");
     await expect(page.getByRole("heading", { name: "Ton lien est en attente" })).toBeVisible();
     for (const fin of ["/module.json", "/llms.txt"]) {

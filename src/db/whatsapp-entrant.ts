@@ -38,7 +38,7 @@ export async function traiterMessages(messages: MessageEntrant[], echos: EchoCav
   let recues = 0;
   for (const m of messages) {
     const cave = await caveDuNumero(m.numeroId, d.b);
-    if (!cave || (await dejaRecu(cave.id, m.id, d.b))) continue;
+    if (cave?.validation !== "validee" || (await dejaRecu(cave.id, m.id, d.b))) continue;
     const texte = m.audio ? await texteDuVocal(m, cave.id, d) : m.texte;
     const r = await recevoirDemande(
       cave,
@@ -51,7 +51,7 @@ export async function traiterMessages(messages: MessageEntrant[], echos: EchoCav
   }
   for (const e of echos) {
     const cave = await caveDuNumero(e.numeroId, d.b);
-    if (cave) await noterReponseDuTelephone(cave.id, e.a, d.b);
+    if (cave?.validation === "validee") await noterReponseDuTelephone(cave.id, e.a, d.b);
   }
   return { recues };
 }

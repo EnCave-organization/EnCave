@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import PagePayer from "./page";
 
 vi.mock("@/db/offres", () => ({ trouverCavePublique: async () => ({ nom: "Cave", langues: ["fr"] }) }));
@@ -31,4 +32,12 @@ it("hors cadre, Stripe garde l'action de la page hébergée", async () => {
   const formulaire = screen.getByRole("button").closest("form");
   expect(formulaire).not.toHaveAttribute("target");
   expect(formulaire).not.toHaveAttribute("action", "/r/cave/payer/abc/ouvrir");
+});
+
+it("ancienne réservation sans prestataire : paiement sur place, aucun bouton de paiement", async () => {
+  vi.mocked(enLigneDisponible).mockReturnValueOnce(false);
+  render(await PagePayer({ params: Promise.resolve({ slug: "cave", jeton: "abc" }), searchParams: Promise.resolve({}) }));
+  expect(screen.getByText("Vous payez sur place.")).toBeVisible();
+  expect(screen.getByText(/contactez la cave/i)).toBeVisible();
+  expect(screen.queryByRole("button")).toBeNull();
 });

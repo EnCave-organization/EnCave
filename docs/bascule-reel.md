@@ -11,6 +11,8 @@ maj: 2026-12-18
 
 ## Avant même la cave pilote (cette semaine)
 
+**Inscriptions (D-125)** — Configurer `ENCAVE_EMAIL_ALERTES` dans Vercel avec la boîte interne d’EnCave. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. Les inscriptions dont l’adresse confirmée correspond au domaine du site du registre sont publiées automatiquement, hors messageries grand public. Vérifier aussi la reprise des messages par la tâche du soir.
+
 | # | Qui | Quoi | Pourquoi |
 |---|---|---|---|
 | 1 | Sam | Ajouter `CRON_SECRET` dans Vercel (étapes ci-dessous) | Sans lui, la tâche du soir ne tourne pas : pas de rappel la veille, pas de résumé du soir, places des paiements abandonnés jamais rendues |

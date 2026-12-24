@@ -1,3 +1,4 @@
+import { parse } from "tldts";
 /**
  * Les règles pures de l'inscription : slug, recherche, saisie de « Ouvrir ma cave ».
  * Rien n'y touche la base ni le réseau.
@@ -112,21 +113,35 @@ export function validerOuverture(s: SaisieOuverture): { ok: true; saisie: Ouvert
   return { ok: true, saisie: { nom, commune, site: site!, prenom, nomFamille } };
 }
 
-/** Le domaine d'un site (« https://www.ta-cave.ch/vins » donne « ta-cave.ch »), sans « www. ». */
-function domaineDuSite(site: string): string | null {
-  try {
-    return new URL(site).hostname.replace(/^www\./, "").toLowerCase();
-  } catch {
-    return null;
-  }
+/** D-125 : une boîte partagée par le public ne prouve pas le rattachement à une cave. */
+const MESSAGERIES = new Set([
+  "gmail.com", "googlemail.com", "bluewin.ch", "bluemail.ch", "sunrise.ch", "hispeed.ch", "upcmail.ch",
+  "netplus.ch", "net2000.ch", "vtx.ch", "swissonline.ch", "quickline.ch", "romandie.com", "laposte.net",
+  "icloud.com", "me.com", "mac.com", "proton.me", "protonmail.com", "protonmail.ch", "pm.me",
+  "ik.me", "etik.com", "ikmail.com", "mail.com", "aol.com", "web.de", "yandex.com", "orange.fr", "free.fr",
+  "tuta.com", "tuta.io", "tutanota.com", "msn.com", "ymail.com", "hey.com", "fastmail.com",
+]);
+
+function enregistrable(hote: string) {
+  const { domain, domainWithoutSuffix, isIcann, isPrivate } = parse(hote, { allowPrivateDomains: true, extractHostname: false });
+  if (!domain || (!isIcann && !isPrivate) || MESSAGERIES.has(domain)) return null;
+  if (/^(hotmail|outlook|live|yahoo|gmx)$/.test(domainWithoutSuffix ?? "")) return null;
+  return domain;
 }
 
-/** Le journal d'ouverture note si le domaine de l'e-mail est celui du site : un signe contre le squat d'une fiche du registre. */
+/** Seul le site importé du registre fait foi pour publier automatiquement. */
 export function domaineCorrespond(email: string, site: string | null): boolean {
   if (!site) return false;
-  const domaine = domaineDuSite(site);
-  const arobase = email.trim().toLowerCase().split("@")[1];
-  return !!domaine && !!arobase && (arobase === domaine || arobase.endsWith(`.${domaine}`));
+  const adresse = /^[^@\s]+@([a-z0-9.-]+)$/i.exec(email.trim());
+  if (!adresse) return false;
+  try {
+    const url = new URL(site);
+    if (!["https:", "http:"].includes(url.protocol)) return false;
+    const domaine = enregistrable(url.hostname);
+    return !!domaine && domaine === enregistrable(adresse[1].toLowerCase());
+  } catch {
+    return false;
+  }
 }
 
 /** Où va la personne juste après « Ouvrir ma cave » : le premier des quatre premiers pas. */

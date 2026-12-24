@@ -790,3 +790,11 @@ maj: 2026-12-23
 **Remplace :** le point 3 de D-118 pour les merges et les déploiements qui en découlent. Le reste de D-118 tient.
 **Décidé par :** Sam
 **Statut :** active
+
+## D-125 · 24.12.2026 · Une cave inscrite seule est publiée tout de suite si son e-mail est au domaine de son site, sinon après validation ; pas de faux paiement pour une vraie cave
+**Décision :** une cave inscrite seule est publiée dès l’ouverture si l’adresse confirmée par code appartient au domaine enregistrable du site inscrit au registre, hors messageries grand public. Le site saisi par la personne ne fait jamais foi. Dans tous les autres cas, elle peut préparer sa cave en privé et EnCave vérifie son identité sous 24 h. EnCave reçoit une alerte dans les deux cas. Avant validation, les demandes externes sont refusées et les e-mails et réponses WhatsApp aux visiteurs attendent dans la file. Les codes de connexion et alertes internes continuent. La validation publie la cave et permet la reprise des envois. Le refus libère la fiche et laisse les messages retenus. Seules les démos peuvent simuler un encaissement ou utiliser Stripe en test. Une vraie cave encaisse sur place tant que Stripe réel n’est pas prêt.
+**Pourquoi :** audit à trois modèles du 24.12.2026 (exécution T3 `b7d8a4f3c207a6db953b402d1ec0c18d`). N’importe qui pouvait ouvrir la fiche d’une vraie cave avec une adresse quelconque, publier sa page et écrire en son nom. Une vraie cave pouvait afficher « Payé en ligne » sans argent.
+**Précise :** D-099 (le libre-service reste, la publication immédiate est réservée aux adresses au domaine de la cave) et D-083 (plus de simulation pour une cave non reliée qui n’est pas de démonstration).
+**Alternatives écartées :** valider toutes les caves à la main empêcherait toute publication sans Sam, contrairement à D-099. Ne rien vérifier laisserait la faille ouverte. Fermer l’inscription supprimerait le libre-service.
+**Décidé par :** agent, sur délégation de Sam du 24.12.2026 (« tu peux prendre la main aujourd'hui »), à confirmer par Sam à son retour.
+**Statut :** active

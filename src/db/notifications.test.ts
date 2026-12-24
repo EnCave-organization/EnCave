@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, messagesCave, messagesVisiteur, offreTextes, reservations } from "./schema";
+import { caves, membres, messagesCave, messagesVisiteur, offreTextes, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, chiffrerDemande, creerReservation, lireReservation, marquerPresence, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
@@ -380,4 +380,30 @@ describe("Audit du 5.12.2026 — n° 9", () => {
     expect(faits.reduce((n, f) => n + f.rappels, 0)).toBe(1);
     expect((await messagesDe(cave, r.id)).filter((m) => m.type === "rappel")).toHaveLength(1);
   });
+});
+
+it("confirmation retenue sans tentative, puis envoyée après validation", async () => {
+  const cave = await nouvelleCave("verification");
+  const { id } = await creerReservation(cave, saisie(await degustation(cave)), MAINTENANT, b);
+  const { envoyer, envoyes } = boite();
+  const options = { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer };
+  for (const validation of ["en_attente", "refusee"] as const) {
+    await envoyerPourCave({ ...cave, validation }, options, b);
+    expect((await messagesDe(cave, id))[0]).toMatchObject({ etat: "a_envoyer", tentatives: 0 });
+    expect(envoyes).toHaveLength(0);
+  }
+  await envoyerPourCave(cave, options, b);
+  expect(envoyes).toHaveLength(1);
+});
+
+it("avant validation les alertes restent à l'adresse confirmée, même si le contact public change", async () => {
+  const cave = await nouvelleCave("alerte-privee", { validation: "en_attente", email: "tiers@example.org" });
+  const { id } = await creerReservation(cave, saisie(await degustation(cave)), MAINTENANT, b);
+  await avecCave(cave.id, async tx => {
+    await tx.insert(membres).values({ caveId: cave.id, nom: "Claire", email: "claire@example.org", role: "proprietaire", conditionsAccepteesLe: MAINTENANT });
+    await tx.insert(messagesCave).values({ caveId: cave.id, reservationId: id, type: "nouvelle", details: {} });
+  }, b);
+  const { envoyer, envoyes } = boite();
+  await envoyerPourCave(cave, { maintenant: MAINTENANT, config: { ...TEST, mode: "reel" }, adresse: ADRESSE, envoyer }, b);
+  expect(envoyes.map(m => m.a.email)).toEqual(["claire@example.org"]);
 });

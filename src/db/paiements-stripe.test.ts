@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, messagesVisiteur, paiements, reservations } from "./schema";
+import { caves, journal, messagesVisiteur, paiements, reservations } from "./schema";
 import { creerOffre, listerOffres, publierOffre, trouverCave, type Cave } from "./offres";
 import { remettreDemoAZero, semer, vendrediDemo } from "./seed";
 import { ajouterHoraires } from "./calendrier";
@@ -466,4 +466,20 @@ describe("Audit du 5.12.2026 — l'argent ne se compte jamais deux fois", () => 
       ["pi_cs_test_1", 5000],
     ]);
   });
+});
+
+it("vraie cave avec compte de test : retour et avis ignorés, remboursement retenu et journalisé", async () => {
+  const cave = await caveStripe("ancien-test");
+  const s = fauxStripe();
+  const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));
+  await ouvrirPaiementStripe(cave, r.jeton, ADRESSES, MAINTENANT, s.porte, b);
+  s.payer("cs_test_1");
+  await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b);
+  await annulerReservation(cave.id, r.id, "Fermeture", "", b);
+  await avecCave(cave.id, tx => tx.update(caves).set({ demonstration: false }).where(eq(caves.id, cave.id)), b);
+  expect(await caveDuCompte(cave.compte, b)).toBeNull();
+  expect((await confirmerPaiementStripe(cave.compte, "cs_test_1", MAINTENANT, s.porte, b)).issue).toBe("inconnu");
+  expect(await executerRemboursements(cave.id, MAINTENANT, s.porte, b)).toBe(0);
+  expect(s.remboursements).toHaveLength(0);
+  expect(await avecCave(cave.id, tx => tx.select().from(journal).where(eq(journal.action, "remboursement_retenu")), b)).toHaveLength(1);
 });

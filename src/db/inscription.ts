@@ -111,7 +111,7 @@ async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> 
       origine: "inscription",
       registreSlug: demonstration ? null : fiche?.slug ?? null,
       demonstration,
-      validation: demonstration ? "validee" : "en_attente",
+      validation: demonstration || domaineCorrespond(email, fiche?.site ?? null) ? "validee" : "en_attente",
       creeeLe: maintenant,
     });
     await e.apresCave?.(tx);

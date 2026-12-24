@@ -9,7 +9,7 @@ import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import type { Cave } from "./offres";
 import { lieuDans } from "@/domaine/offres/regles";
-import { caves, messagesCave, messagesVisiteur, modelesMessages, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
+import { caves, membres, messagesCave, messagesVisiteur, modelesMessages, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { fichierAgenda } from "@/domaine/notifications/ics";
@@ -188,7 +188,8 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
   const prets = await avecCave(
     cave.id,
     async (tx) => {
-      const mv = await tx
+      // D-125 : une validation ultérieure reprend la file sans consommer de tentative.
+      const mv = cave.validation !== "validee" ? [] : await tx
         .update(messagesVisiteur)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
         .where(aReprendre(messagesVisiteur, o.maintenant))
@@ -199,7 +200,14 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
         .where(aReprendre(messagesCave, o.maintenant))
         .returning();
       if (!mv.length && !mc.length) return [];
-      const rendus = [...(await rendreVisiteurs(tx, cave, mv, adresse, o.maintenant)), ...(await rendreCave(tx, cave, mc, adresse))].map((p) => ({
+      // Avant validation, l'adresse modifiable de la cave ne doit pas rediriger ses alertes vers un tiers.
+      let destinataire = cave.email;
+      if (mc.length && cave.validation !== "validee") {
+        const [inscrit] = await tx.select({ email: membres.email }).from(membres)
+          .where(sql`${membres.conditionsAccepteesLe} is not null`).orderBy(membres.ajouteLe).limit(1);
+        destinataire = inscrit?.email ?? "";
+      }
+      const rendus = [...(await rendreVisiteurs(tx, cave, mv, adresse, o.maintenant)), ...(await rendreCave(tx, { ...cave, email: destinataire }, mc, adresse))].map((p) => ({
         ...p,
         decision: decisionEnvoi(config, p.destinataire),
       }));

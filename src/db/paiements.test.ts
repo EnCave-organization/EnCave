@@ -112,6 +112,8 @@ it("une vraie cave ne rembourse pas fictivement une ancienne simulation", async 
   await confirmerPaiement(cave, r.jeton, "twint", MAINTENANT, b);
   await expect(rembourserManuellement({ ...cave, demonstration: false }, r.id, 100, "", MAINTENANT, b)).rejects.toThrow(SaisieReservationRefusee);
   expect(await mouvements(cave, r.id)).toHaveLength(1);
+  await avecCave(cave.id, tx => tx.update(caves).set({ demonstration: false }).where(eq(caves.id, cave.id)), b);
+  expect(await lireReleve(cave.id, MOIS, b)).toEqual([]);
 });
 
 it("une ancienne simulation ne peut pas être encaissée par une vraie cave", async () => {

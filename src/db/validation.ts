@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { avecCave, type Base } from "./client";
+import { avecCave, sansCave, type Base } from "./client";
 import { trouverCave } from "./offres";
 import { caves, journal } from "./schema";
 
@@ -16,4 +16,9 @@ export async function deciderInscription(slug: string, validation: "validee" | "
     await tx.insert(journal).values({ caveId: cave.id, objet: "cave", objetId: cave.id, action: validation, details: { registre: cave.registreSlug } });
     return true;
   }, b);
+}
+
+export function inscriptionsEnAttente(b: Base) {
+  return sansCave(tx => tx.select({ slug: caves.slug, nom: caves.nom, registre: caves.registreSlug, depuis: caves.creeeLe })
+    .from(caves).where(eq(caves.validation, "en_attente")).orderBy(caves.creeeLe), b);
 }
