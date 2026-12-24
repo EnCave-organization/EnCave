@@ -40,7 +40,7 @@ function Ligne({ r, slug, de, gere }: { r: LigneReservation; slug: string; de: s
       <div className="c-hide">{LIBELLES_CANAL[r.canal]}</div>
       <div className={rapide ? "b-etat" : undefined}>
         <Statut statut={r.statut} devis={r.devis} />
-        {rapide && <ActionsDemande slug={slug} id={r.id} de={de} />}
+        {rapide && <ActionsDemande slug={slug} id={r.id} version={r.modifieeLe?.toISOString()} de={de} />}
       </div>
       <div className="num c-end c-strong">
         <Montant centimes={r.montantCentimes} />
@@ -85,6 +85,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
       <div className="head">
         <div>
           <h1 className="title-page">Réservations</h1>
+          <a className="ec-btn" href="#recherche">Rechercher</a>
           <p className="sum">
             {/* Une recherche ou un filtre : le compteur dit ce que la liste montre (campagne métier du 3.12.2026). */}
             {(texte || offreId || date) && (
@@ -115,8 +116,8 @@ export default async function PageReservations({ params, searchParams }: PagePro
       <div className="filters">
         <form className="ec-search" role="search" action={`/cave/${slug}/reservations`}>
           <Icone icone={Search} />
-          <input className="ec-input" name="q" type="search" defaultValue={texte} placeholder="Nom, téléphone, numéro" aria-label="Chercher dans les réservations" />
-          <input type="hidden" name="f" value={texte ? "toutes" : filtre} />
+          <input className="ec-input" id="recherche" name="q" type="search" defaultValue={texte} placeholder="Nom, téléphone, numéro" aria-label="Chercher dans les réservations" />
+          <input type="hidden" name="f" value="toutes" />
         </form>
         <div className="chips" role="group" aria-label="Filtrer par état">
           {FILTRES.map(([f, libelle]) => (

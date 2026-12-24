@@ -5,12 +5,16 @@
  */
 import { verrouiller } from "./limites";
 import { abandonnerEnAttente, rembourserALAnnulation } from "./argent";
+import { quantiteOption } from "@/domaine/offres/quantite-option";
+import { lieuDans } from "@/domaine/offres/regles";
+import type { DonneesMessage } from "@/domaine/notifications/regles";
+import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
 import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave } from "./notifications";
-import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { libelleJour } from "@/domaine/calendrier/format";
@@ -71,13 +75,14 @@ export type NouvelleReservation = {
   langue: string;
   canal: string;
   remarques: string;
+  passeConfirme?: boolean;
   options: { optionId: string; quantite: number }[];
   forcer: boolean;
   /** Réserver pour un visiteur connu (depuis sa fiche). */
   visiteurId?: string;
 };
 
-export type ChangementReservation = { date: string; heure: string; adultes: number; enfants: number; remarques: string; forcer: boolean };
+export type ChangementReservation = { montantAffiche?: number | null; version?: string; options?: NouvelleReservation["options"]; date: string; heure: string; adultes: number; enfants: number; remarques: string; forcer: boolean };
 
 type Ligne = typeof reservations.$inferSelect;
 
@@ -122,14 +127,20 @@ async function controlerPlace(
   forcer: boolean,
   maintenant: Date,
   exclure?: string,
+  passeConfirme = false,
 ) {
   if (!estDateLocale(date) || !estHeureLocale(heure) || !instantDepuis(date, heure)) refuser(MESSAGES_RESERVATION.date);
   const c = await creneauVise(tx, cave, o, date, heure, maintenant, exclure);
   if (!c) refuser(MESSAGES_RESERVATION.heure);
-  const refus = verifierPlace(c, personnes, forcer);
+  if (c.debut <= maintenant && !passeConfirme) refuser(MESSAGES_RESERVATION.passe);
+  const place = c.etat === "passe" ? { ...c, etat: "ouvert" as const } : c;
+  const refus = verifierPlace(place, personnes, forcer);
   if (refus) refuser(refus);
   // « forcée » seulement quand la cave a vraiment passé outre une règle.
-  return forcer && verifierPlace(c, personnes, false) !== null;
+  return {
+    forcee: forcer && verifierPlace(place, personnes, false) !== null,
+    fermetureEtDepassement: place.etat === "ferme" && personnes > place.restantes,
+  };
 }
 
 /**
@@ -181,7 +192,7 @@ const CHIFFRES_TELEPHONE_MIN = 9;
  * E3.1 — Le visiteur déjà connu de la cave pour ce téléphone ou cet e-mail : la saisie reprend sa langue
  * (règle transverse « langue mémorisée à la première réservation »). Jamais par le nom seul.
  */
-export function visiteurParContact(caveId: string, contact: string, b?: Base): Promise<{ id: string; nom: string; langue: Langue } | null> {
+export function visiteurParContact(caveId: string, contact: string, b?: Base): Promise<{ id: string; nom: string; email: string | null; langue: Langue } | null> {
   const { email, telephone } = normaliserContact(contact);
   // Un numéro à moitié tapé ne désigne personne : on attend au moins un numéro suisse complet sans indicatif.
   const telephoneComplet = telephone && telephone.replace(/\D/g, "").length >= CHIFFRES_TELEPHONE_MIN ? telephone : null;
@@ -190,7 +201,7 @@ export function visiteurParContact(caveId: string, contact: string, b?: Base): P
     caveId,
     async (tx) => {
       const [v] = await tx
-        .select({ id: visiteurs.id, nom: visiteurs.nom, langue: visiteurs.langue })
+        .select({ id: visiteurs.id, nom: visiteurs.nom, email: visiteurs.email, langue: visiteurs.langue })
         .from(visiteurs)
         .where(email ? eq(visiteurs.email, email) : eq(visiteurs.telephone, telephoneComplet!))
         .limit(1);
@@ -201,6 +212,7 @@ export function visiteurParContact(caveId: string, contact: string, b?: Base): P
 }
 
 export type DoublonPossible = {
+  email: string | null;
   nom: string;
   langue: Langue;
   reservations: { id: string; offreId: string; titreOffre: string; heure: string; personnes: number }[];
@@ -227,7 +239,7 @@ export async function doublonsPossibles(caveId: string, contact: string, date: s
     },
     b,
   );
-  return { nom: v.nom, langue: v.langue, reservations: lignes };
+  return { nom: v.nom, email: v.email, langue: v.langue, reservations: lignes };
 }
 
 /** E3.1 — Saisie par la cave. Confirmée d'emblée, sauf offre sur devis : demande à chiffrer (E3.8). */
@@ -254,9 +266,9 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
     if (precedente) return { id: precedente.id, numero: precedente.numero };
   }
   const o = await offreVerrouillee(tx, s.offreId);
-  const forcee = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant);
+  const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, undefined, s.passeConfirme);
   const langue = s.langue as Langue;
-  const options = await optionsChoisies(tx, o.id, s.options);
+  const options = await optionsChoisies(tx, o.id, s.options.map(c => ({ ...c, quantite: quantiteOption(c.quantite, s.adultes + s.enfants) })));
   const surDevis = o.modePrix === "sur_devis";
   const visiteurId = await visiteurPour(tx, cave.id, s, langue);
   const [r] = await tx
@@ -282,8 +294,8 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
       tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
     })
     .returning();
-  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee });
-  if (!surDevis) await prevenir(tx, cave.id, r, "confirmation");
+  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee, fermetureEtDepassement });
+  if (!surDevis && instantDepuis(s.date, s.heure)! > maintenant) await prevenir(tx, cave.id, r, "confirmation");
   return { id: r.id, numero: r.numero };
 }
 
@@ -296,11 +308,16 @@ export async function optionsChoisies(tx: Transaction, offreId: string, choix: N
     .map((l) => ({ nom: l.nom, prixCentimes: l.prixCentimes, quantite: Math.floor(voulues.find((c) => c.optionId === l.id)!.quantite) }));
 }
 
-export async function reservationDeLaCave(tx: Transaction, id: string): Promise<Ligne> {
+export async function reservationDeLaCave(tx: Transaction, id: string, version?: string): Promise<Ligne> {
   if (!estUuid(id)) refuser(MESSAGES_RESERVATION.introuvable);
   const [r] = await tx.select().from(reservations).where(eq(reservations.id, id)).for("update");
   if (!r) refuser(MESSAGES_RESERVATION.introuvable);
+  if (version !== undefined && version !== r.modifieeLe.toISOString()) refuser(MESSAGES_RESERVATION.perimee);
   return r;
+}
+
+function prochaineVersion(r: Ligne) {
+  return new Date(Math.max(Date.now(), r.modifieeLe.getTime() + 1));
 }
 
 function exigerAction(r: Ligne, action: Action, aujourdhui: string) {
@@ -308,27 +325,28 @@ function exigerAction(r: Ligne, action: Action, aujourdhui: string) {
 }
 
 /** Les écritures qui changent un statut : même forme pour toutes. */
-function changerStatut(caveId: string, id: string, fn: (tx: Transaction, r: Ligne) => Promise<void>, b?: Base): Promise<void> {
-  return avecCave(caveId, async (tx) => fn(tx, await reservationDeLaCave(tx, id)), b);
+function changerStatut(caveId: string, id: string, fn: (tx: Transaction, r: Ligne) => Promise<void>, b?: Base, version?: string): Promise<void> {
+  return avecCave(caveId, async (tx) => fn(tx, await reservationDeLaCave(tx, id, version)), b);
 }
 
 /** Valider une demande (offre « je valide chaque demande »). */
-export function confirmerDemande(caveId: string, id: string, b?: Base): Promise<void> {
+export function confirmerDemande(caveId: string, id: string, b?: Base, version?: string): Promise<void> {
   return changerStatut(
     caveId,
     id,
     async (tx, r) => {
       exigerAction(r, "confirmer", dateLocale(new Date()));
-      await tx.update(reservations).set({ statut: "confirmee", modifieeLe: new Date() }).where(eq(reservations.id, id));
+      await tx.update(reservations).set({ statut: "confirmee", modifieeLe: prochaineVersion(r) }).where(eq(reservations.id, id));
       await noter(tx, caveId, "reservation", id, "confirmee");
       await prevenir(tx, caveId, r, "confirmation");
     },
     b,
+    version,
   );
 }
 
 /** E3.7 — Annuler (ou refuser une demande), avec un motif ; le visiteur est prévenu. */
-export function annulerReservation(caveId: string, id: string, motif: string, mot: string, b?: Base, maintenant = new Date()): Promise<void> {
+export function annulerReservation(caveId: string, id: string, motif: string, mot: string, b?: Base, maintenant = new Date(), version?: string): Promise<void> {
   if (!motif.trim()) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.motif));
   return changerStatut(
     caveId,
@@ -351,12 +369,13 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
       if (erreur && rembourse) await prevenir(tx, caveId, r, "remboursement", { montantCentimes: rembourse.rembourseCentimes, remboursementId: rembourse.remboursementId });
     },
     b,
+    version,
   );
 }
 
 /** E3.8 — Répondre à une demande sur devis avec un prix par personne. */
-export function chiffrerDemande(caveId: string, id: string, prixCentimes: number, b?: Base): Promise<void> {
-  if (!Number.isInteger(prixCentimes) || prixCentimes <= 0) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.prix));
+export function chiffrerDemande(caveId: string, id: string, prixCentimes: number, b?: Base, version?: string): Promise<void> {
+  if (!Number.isInteger(prixCentimes) || prixCentimes <= 0 || prixCentimes > PRIX_DEVIS_MAX) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.prix));
   return changerStatut(
     caveId,
     id,
@@ -364,43 +383,49 @@ export function chiffrerDemande(caveId: string, id: string, prixCentimes: number
       exigerAction(r, "chiffrer", dateLocale(new Date()));
       const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
       const montant = montantReservation(o, r.adultes, r.enfants, r.options as OptionReservee[], prixCentimes);
+      if (montant === null || montant > MONTANT_MAX_CENTIMES) refuser(MESSAGES_RESERVATION.prix);
       await tx
         .update(reservations)
-        .set({ devis: "envoye", prixDevisCentimes: prixCentimes, montantCentimes: montant, modifieeLe: new Date() })
+        .set({ devis: "envoye", prixDevisCentimes: prixCentimes, montantCentimes: montant, modifieeLe: prochaineVersion(r) })
         .where(eq(reservations.id, id));
       await noter(tx, caveId, "reservation", id, "devis_envoye", { prixCentimes });
       await prevenir(tx, caveId, r, "devis", { prixCentimes, montantCentimes: montant });
     },
     b,
+    version,
   );
 }
 
 /** E3.8 — Le visiteur a accepté le prix (dit à la cave par téléphone ou e-mail ; son lien viendra avec E4). */
-export function accepterDevis(caveId: string, id: string, b?: Base): Promise<void> {
+export function accepterDevis(caveId: string, id: string, b?: Base, version?: string): Promise<void> {
   return changerStatut(
     caveId,
     id,
     async (tx, r) => {
       exigerAction(r, "accepter", dateLocale(new Date()));
-      await tx.update(reservations).set({ statut: "confirmee", devis: "accepte", modifieeLe: new Date() }).where(eq(reservations.id, id));
+      await tx.update(reservations).set({ statut: "confirmee", devis: "accepte", modifieeLe: prochaineVersion(r) }).where(eq(reservations.id, id));
       await noter(tx, caveId, "reservation", id, "devis_accepte", {}, "visiteur");
       await prevenir(tx, caveId, r, "confirmation");
     },
     b,
+    version,
   );
 }
 
 /** E3.3 — Venue ou absente, à partir du jour de la visite. */
-export function marquerPresence(caveId: string, id: string, statut: "venue" | "absente", aujourdhui: string, b?: Base): Promise<void> {
+export function marquerPresence(caveId: string, id: string, statut: "venue" | "absente" | "confirmee", aujourdhui: string, b?: Base, version?: string): Promise<void> {
   return changerStatut(
     caveId,
     id,
     async (tx, r) => {
-      exigerAction(r, statut, aujourdhui);
-      await tx.update(reservations).set({ statut, modifieeLe: new Date() }).where(eq(reservations.id, id));
-      await noter(tx, caveId, "reservation", id, statut);
+      if (statut === "confirmee") {
+        if (r.date !== aujourdhui || (r.statut !== "venue" && r.statut !== "absente")) refuser(MESSAGES_RESERVATION.action);
+      } else exigerAction(r, statut, aujourdhui);
+      await tx.update(reservations).set({ statut, modifieeLe: prochaineVersion(r) }).where(eq(reservations.id, id));
+      await noter(tx, caveId, "reservation", id, statut === "confirmee" ? "pointage_annule" : statut);
     },
     b,
+    version,
   );
 }
 
@@ -408,36 +433,62 @@ export function marquerPresence(caveId: string, id: string, statut: "venue" | "a
 export function modifierReservation(
   cave: Cave,
   id: string,
-  c: ChangementReservation,
+  changement: ChangementReservation | Pick<ChangementReservation, "date" | "heure" | "version">,
   maintenant: Date,
   b?: Base,
   action = "modifiee",
   par: Acteur = "cave",
 ): Promise<void> {
-  if (!Number.isInteger(c.adultes) || c.adultes < 1) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.adultes));
-  if (!Number.isInteger(c.enfants) || c.enfants < 0) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.enfants));
   return avecCave(
     cave.id,
     async (tx) => {
-      const r = await reservationDeLaCave(tx, id);
+      const r = await reservationDeLaCave(tx, id, changement.version);
+      // Le déplacement reprend le groupe sous le même verrou, sans seconde transaction.
+      const c: ChangementReservation = "adultes" in changement ? changement : {
+        ...changement, adultes: r.adultes, enfants: r.enfants, remarques: r.remarques, forcer: false,
+      };
+      if (!Number.isInteger(c.adultes) || c.adultes < 1) refuser(MESSAGES_RESERVATION.adultes);
+      if (!Number.isInteger(c.enfants) || c.enfants < 0) refuser(MESSAGES_RESERVATION.enfants);
       const peutModifier = r.statut === "demandee" || actionsPossibles(r, dateLocale(maintenant)).includes("modifier");
       if (!peutModifier || (instantDepuis(r.date, r.heure) ?? maintenant) <= maintenant) refuser(MESSAGES_RESERVATION.action);
       const o = await offreVerrouillee(tx, r.offreId);
       const avant = r.adultes + r.enfants;
       const apres = c.adultes + c.enfants;
       const deplacee = r.date !== c.date || r.heure !== c.heure;
-      const forcee = deplacee || apres > avant ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, id) : false;
+      const { forcee, fermetureEtDepassement } = deplacee || apres > avant ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, id) : { forcee: false, fermetureEtDepassement: false };
       const changements: string[] = [];
       if (deplacee) changements.push(`déplacée au ${libelleJour(c.date, { debutDePhrase: false })}, ${c.heure}`);
       if (apres !== avant) changements.push(`passée de ${avant} à ${apres} personnes`);
       if (r.remarques !== c.remarques.trim()) changements.push("remarque modifiée");
+      if (avant === apres && c.adultes !== r.adultes) changements.push("adultes et enfants modifiés");
+      let options = r.options as OptionReservee[];
+      let optionsModifiees = false;
+      if (c.options?.length) {
+        const catalogue = await tx.select().from(offreOptions).where(eq(offreOptions.offreId, o.id)).orderBy(asc(offreOptions.position));
+        const quantites = new Map(c.options.map(x => [x.optionId, x.quantite]));
+        const choix = optionsEdition(catalogue, options);
+        if (c.options.some(x => !Number.isInteger(x.quantite) || !choix.some(o => o.id === x.optionId))) refuser(MESSAGES_RESERVATION.perimee);
+        // Seule une quantité explicitement modifiée remplace la ligne vendue.
+        for (const o of choix) {
+          if (!quantites.has(o.id)) continue;
+          const quantite = quantiteOption(quantites.get(o.id)!, apres);
+          if (o.quantite !== quantite) optionsModifiees = true;
+          o.quantite = quantite;
+        }
+        if (optionsModifiees) {
+          changements.push("options modifiées");
+          options = choix.filter(o => o.quantite > 0).map(({ nom, prixCentimes, quantite }) => ({ nom, prixCentimes, quantite }));
+        }
+      }
       if (!changements.length) return;
-      const montant = montantReservation(o, c.adultes, c.enfants, r.options as OptionReservee[], r.prixDevisCentimes);
+      const tarifChange = deplacee || c.adultes !== r.adultes || c.enfants !== r.enfants || optionsModifiees;
+      const montant = tarifChange ? montantReservation(o, c.adultes, c.enfants, options, r.prixDevisCentimes) : r.montantCentimes;
+      if (c.montantAffiche !== undefined && c.montantAffiche !== montant) refuser(MESSAGES_RESERVATION.perimee);
       await tx
         .update(reservations)
-        .set({ date: c.date, heure: c.heure, adultes: c.adultes, enfants: c.enfants, remarques: c.remarques.trim(), montantCentimes: montant, forcee: r.forcee || forcee, modifieeLe: new Date() })
+        .set({ ...(optionsModifiees && { options }), date: c.date, heure: c.heure, adultes: c.adultes, enfants: c.enfants, remarques: c.remarques.trim(), montantCentimes: montant, forcee: r.forcee || forcee, modifieeLe: prochaineVersion(r) })
         .where(eq(reservations.id, id));
-      await noter(tx, cave.id, "reservation", id, action, { changements, forcee }, par);
+      await noter(tx, cave.id, "reservation", id, action, { changements, forcee, fermetureEtDepassement }, par);
       const modification = { de: r.date, vers: c.date, heureAvant: r.heure, heure: c.heure, personnesAvant: avant, personnes: apres };
       if ((deplacee || apres !== avant) && r.statut === "confirmee") {
         await prevenir(tx, cave.id, r, "modification", modification);
@@ -450,16 +501,14 @@ export function modifierReservation(
 }
 
 /** Glisser une réservation dans l'agenda (D-062) : même personnes, autre créneau, jamais forcé. */
-export async function deplacerReservation(cave: Cave, id: string, date: string, heure: string, maintenant: Date, b?: Base): Promise<void> {
-  const actuelle = await avecCave(cave.id, (tx) => (estUuid(id) ? tx.select().from(reservations).where(eq(reservations.id, id)) : Promise.resolve([])), b);
-  const r = actuelle[0];
-  if (!r) throw new SaisieReservationRefusee(MESSAGES_RESERVATION.introuvable);
-  await modifierReservation(cave, id, { date, heure, adultes: r.adultes, enfants: r.enfants, remarques: r.remarques, forcer: false }, maintenant, b, "deplacee");
+export async function deplacerReservation(cave: Cave, id: string, date: string, heure: string, maintenant: Date, b?: Base, version?: string): Promise<void> {
+  await modifierReservation(cave, id, { version, date, heure }, maintenant, b, "deplacee");
 }
 
 /* ---------- Lecture ---------- */
 
 export type LigneReservation = {
+  modifieeLe: Date;
   id: string;
   numero: number;
   offreId: string;
@@ -484,6 +533,7 @@ export type LigneReservation = {
 };
 
 const colonnesListe = {
+  modifieeLe: reservations.modifieeLe,
   id: reservations.id,
   numero: reservations.numero,
   offreId: reservations.offreId,
@@ -524,9 +574,11 @@ function filtreTexte(q: string): SQL | undefined {
   if (!t) return undefined;
   const motif = `%${t}%`;
   const conditions = [contient(visiteurs.nom, t), ilike(visiteurs.email, motif), contient(reservations.remarques, t), ilike(visiteurs.telephone, motif)];
+  const chiffres = t.replace(/\D/g, "");
+  if (chiffres.length >= 4 && /^[+()\d .-]+$/.test(t)) conditions.push(sql`regexp_replace(${visiteurs.telephone}, '[^0-9]', '', 'g') like ${"%" + chiffres + "%"}`);
   const tel = normaliserContact(t).telephone;
   if (tel && tel.replace(/\D/g, "").length >= 4) conditions.push(ilike(visiteurs.telephone, `%${tel.replace(/^\+41/, "")}%`));
-  if (/^\d+$/.test(t)) conditions.push(eq(reservations.numero, Number(t)));
+  if (/^\d+$/.test(t) && Number(t) <= 2_147_483_647) conditions.push(eq(reservations.numero, Number(t)));
   return or(...conditions);
 }
 
@@ -594,6 +646,7 @@ export type MessagePrepare = {
 };
 export type VisiteurEnBase = typeof visiteurs.$inferSelect;
 export type FicheReservation = Ligne & {
+  devisVisiteur?: Pick<DonneesMessage, "offreTitre" | "lieu" | "modele">;
   titreOffre: string;
   offre: typeof offres.$inferSelect;
   visiteur: VisiteurEnBase;
@@ -607,7 +660,7 @@ export type FicheReservation = Ligne & {
 };
 
 /** E3.3 à E3.5 — La fiche d'une réservation, en une transaction. */
-export async function lireReservation(caveId: string, id: string, b?: Base): Promise<FicheReservation | null> {
+export async function lireReservation(caveId: string, id: string, b?: Base, adresseCave?: string): Promise<FicheReservation | null> {
   if (!estUuid(id)) return null;
   return avecCave(
     caveId,
@@ -617,7 +670,20 @@ export async function lireReservation(caveId: string, id: string, b?: Base): Pro
       const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
       const [v] = await tx.select().from(visiteurs).where(eq(visiteurs.id, r.visiteurId));
       const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(reservations).where(eq(reservations.visiteurId, r.visiteurId));
-      const [t] = await tx.select({ titre: offreTextes.titre }).from(offreTextes).where(and(eq(offreTextes.offreId, r.offreId), eq(offreTextes.langue, LANGUE_DE_SAISIE)));
+      const apercu = adresseCave !== undefined && r.statut === "demandee" && !!r.devis && !!v.email;
+      const textes = await tx.select().from(offreTextes).where(and(eq(offreTextes.offreId, r.offreId),
+        inArray(offreTextes.langue, apercu ? [LANGUE_DE_SAISIE, r.langue] : [LANGUE_DE_SAISIE])));
+      const t = textes.find(x => x.langue === LANGUE_DE_SAISIE);
+      let devisVisiteur: FicheReservation["devisVisiteur"];
+      if (apercu) {
+        const [modele] = await tx.select({ sujet: modelesMessages.sujet, texte: modelesMessages.texte }).from(modelesMessages)
+          .where(and(eq(modelesMessages.type, "devis"), eq(modelesMessages.langue, r.langue)));
+        devisVisiteur = {
+          modele,
+          offreTitre: textes.find(x => x.langue === r.langue && (x.etat === "relu" || r.langue === LANGUE_DE_SAISIE))?.titre.trim() || null,
+          lieu: lieuDans({ lieu: o.lieu, textes }, r.langue, adresseCave),
+        };
+      }
       const j = await tx
         .select()
         .from(journal)
@@ -631,6 +697,7 @@ export async function lireReservation(caveId: string, id: string, b?: Base): Pro
         .orderBy(asc(messagesCave.creeLe));
       const p = await tx.select().from(paiements).where(eq(paiements.reservationId, id)).orderBy(asc(paiements.creeLe));
       return {
+        devisVisiteur,
         alertes: a,
         paiements: p,
         ...r,

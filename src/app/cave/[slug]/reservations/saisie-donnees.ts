@@ -2,6 +2,8 @@
  * Ce que le formulaire de saisie (E3.1) et de modification (E3.6) reçoit du serveur :
  * les offres en service, les prochains jours ouverts de l'offre choisie et les créneaux du jour choisi.
  */
+import type { Contexte, Disponibilites, OffreCalendrier } from "@/domaine/calendrier/regles";
+import { configEnvoi } from "@/domaine/notifications/regles";
 import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import type { Cave } from "@/db/offres";
 import { ajouterJours, dateLocale, estDateLocale, type DateLocale } from "@/domaine/calendrier/heure";
@@ -30,12 +32,14 @@ export type OffreSaisie = {
 };
 export type CreneauSaisie = { heure: string; restantes: number; capacite: number; etat: EtatCreneau };
 export type DonneesSaisie = {
+  calendrier?: { ctx: Contexte; offres: OffreCalendrier[]; dispo: Disponibilites };
+  envoiEmail?: boolean;
   offres: OffreSaisie[];
   offreId: string;
   date: DateLocale;
   /** Les sept prochains jours ouverts, en pastilles. */
   jours: DateLocale[];
-  /** Tous les jours ouverts jusqu'à l'horizon de la cave : le calendrier grise et désactive les autres (5.1, 5.6). */
+  /** Les dates proposées à l’ouverture, complétées par la grille locale. */
   ouverts: DateLocale[];
   /** Le dernier jour réservable (aujourd'hui + l'horizon de la cave). */
   horizon: DateLocale;
@@ -49,7 +53,7 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
   const { offres, dispo } = await chargerCalendrier(cave.id, undefined, { exclure: voulue.exclure });
   const enService = offres.filter((o) => o.statut === "publiee" && !o.archiveeLe);
   const ctx = contexteDe(cave, maintenant);
-  const offre = enService.find((o) => o.id === voulue.offreId) ?? enService[0];
+  const offre = enService.find((o) => o.id === voulue.offreId) ?? (voulue.exclure ? undefined : enService[0]);
   const versSaisie = (o: (typeof enService)[number]): OffreSaisie => ({
     id: o.id,
     titre: titreOffre(o) || "Sans titre",
@@ -65,9 +69,9 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
   });
   if (!offre) return { offres: [], offreId: "", date: aujourdhui, jours: [], ouverts: [], horizon: ajouterJours(aujourdhui, cave.horizonJours), creneaux: [], aujourdhui };
 
-  // Les jours proposés : sept pastilles d'un toucher, et tous les jours ouverts jusqu'à l'horizon pour le calendrier.
+  // Les sept pastilles. Le calendrier complet se calcule localement à partir des horaires.
   const horizon = ajouterJours(aujourdhui, cave.horizonJours);
-  const ouverts = offre.modeDisponibilite === "sur_demande" ? [] : joursOuverts(offre, enService, dispo, ctx, aujourdhui, horizon, Number.POSITIVE_INFINITY).jours;
+  const ouverts = offre.modeDisponibilite === "sur_demande" ? [] : joursOuverts(offre, enService, dispo, ctx, aujourdhui, horizon, JOURS_PROPOSES).jours;
   const jours = ouverts.slice(0, JOURS_PROPOSES);
   const date = voulue.date && estDateLocale(voulue.date) ? voulue.date : (jours[0] ?? aujourdhui);
   const creneaux =
@@ -76,5 +80,23 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
       : creneauxDuJour(offre, date, enService, dispo, ctx)
           .filter((c) => !c.horsGrille)
           .map((c) => ({ heure: c.heure, restantes: c.restantes, capacite: c.capacite, etat: c.etat }));
-  return { offres: enService.map(versSaisie), offreId: offre.id, date, jours, ouverts, horizon, creneaux, aujourdhui };
+  // Uniquement les places agrégées et plages utiles, sans titre ni identifiant d’agenda.
+  const debut = date < aujourdhui ? date : aujourdhui;
+  const fin = date > horizon ? date : horizon;
+  const utile = (x: {date: string}) => x.date >= debut && x.date <= fin;
+  const calendrier = {
+    ctx,
+    offres: enService.map(({id, statut, archiveeLe, personnesMax, dureeMinutes, delaiMinHeures, modeDisponibilite}) =>
+      ({id, statut, archiveeLe, personnesMax, dureeMinutes, delaiMinHeures, modeDisponibilite})),
+    dispo: {
+      ...dispo,
+      reservations: dispo.reservations.filter(utile),
+      dates: dispo.dates.filter(utile),
+      blocages: dispo.blocages.filter(utile).map(b => ({...b, motif: ""})),
+      fermetures: dispo.fermetures.filter(f => f.au >= debut && f.du <= fin).map(f => ({...f, motif: ""})),
+      externes: dispo.externes.filter(e => dateLocale(e.fin) >= debut && dateLocale(e.debut) <= fin)
+        .map(({debut, fin, journeeEntiere}) => ({debut, fin, journeeEntiere, uid: "", titre: null})),
+    },
+  };
+  return { calendrier, envoiEmail: cave.validation === "validee" && configEnvoi(process.env).mode === "reel", offres: enService.map(versSaisie), offreId: offre.id, date, jours, ouverts, horizon, creneaux, aujourdhui };
 }

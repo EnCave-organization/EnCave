@@ -11,10 +11,13 @@ import { dateLocale } from "@/domaine/calendrier/heure";
 import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
-import { actionsPossibles, etatDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
+import { actionsPossibles, etatDemande, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
+import { peutPrevenir } from "../envoi";
+import { Prevenir } from "../prevenir";
 import { configEnvoi, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../../donnees";
+import { adresseApp, lienPersonnel } from "@/db/notifications";
 import { ChiffrerPrix } from "./chiffrer-prix";
 import { accepter, chiffrer, confirmer, presence, rembourser } from "../actions";
 import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
@@ -26,17 +29,18 @@ import { messageDe } from "@/lib/message";
 export const metadata = { title: "Réservation · EnCave" };
 
 const MESSAGES: Record<string, string> = {
+  pointage_annule: "Pointage annulé.",
   creee: "Réservation enregistrée.",
   modifiee: "Réservation modifiée.",
-  annulee: "Réservation annulée. Le message au visiteur est prêt.",
+  annulee: "Réservation annulée.",
   "annulee-sans-message": "Réservation annulée. Aucun message n'est envoyé au visiteur.",
   confirmee: "Demande confirmée.",
-  chiffree: "Prix enregistré. Le message au visiteur est prêt.",
+  chiffree: "Prix enregistré.",
   acceptee: "Prix accepté : la réservation est confirmée.",
   venue: "Arrivée cochée.",
   absente: "Marquée absente.",
   note: "Note enregistrée dans la fiche.",
-  remboursee: "Remboursement fait. Le message au visiteur est prêt.",
+  remboursee: "Remboursement fait.",
 };
 
 /** E3.3 à E3.5, E3.8 — La fiche d'une réservation (maquette : reservations/:id). */
@@ -44,16 +48,19 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const { slug, id } = await params;
   const q = await searchParams;
   const cave = await caveOu404(slug, "reservations");
-  const r = await lireReservation(cave.id, id);
+  const r = await lireReservation(cave.id, id, undefined, cave.adresse);
   if (!r) notFound();
   const maintenant = new Date();
   const aujourdhui = dateLocale(maintenant);
   const actions = actionsPossibles(r, aujourdhui);
   const v = r.visiteur;
   const options = (r.options as OptionReservee[]).filter((o) => o.quantite > 0);
-  const message = messageDe(MESSAGES, q.fait);
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
-  const prevenu = v.email || v.telephone;
+  const prevenu = peutPrevenir(cave.validation, v.email);
+  const message = q.fait === "remboursee" && prevenu
+    ? "Remboursement fait. Le message au visiteur est prêt."
+    : messageDe(MESSAGES, q.fait);
+  const version = r.modifieeLe?.toISOString();
   // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   const paye = payeNet(r.paiements);
@@ -68,8 +75,14 @@ export default async function PageReservation({ params, searchParams }: PageProp
 
   const presenceVisite = (
     <>
+      {r.date === aujourdhui && (r.statut === "venue" || r.statut === "absente") && (
+        <form action={presence.bind(null, slug, id, "confirmee", version)}>
+          <button type="submit" className="ec-btn">Annuler le pointage</button>
+          <AttenteEnvoi />
+        </form>
+      )}
       {bouton("absente") && r.statut !== "venue" && (
-        <form action={presence.bind(null, slug, id, "absente")}>
+        <form action={presence.bind(null, slug, id, "absente", version)}>
           <button type="submit" className="ec-btn">
             <Icone icone={UserX} />
             Absent
@@ -78,7 +91,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
         </form>
       )}
       {bouton("venue") && (
-        <form action={presence.bind(null, slug, id, "venue")}>
+        <form action={presence.bind(null, slug, id, "venue", version)}>
           <button type="submit" className={r.date === aujourdhui ? "ec-btn ec-btn--primary" : "ec-btn"}>
             <Icone icone={UserCheck} />
             Cocher l&apos;arrivée
@@ -87,7 +100,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
         </form>
       )}
       {r.statut === "venue" && (
-        <form action={presence.bind(null, slug, id, "absente")}>
+        <form action={presence.bind(null, slug, id, "absente", version)}>
           <button type="submit" className="ec-btn">
             Marquer absent
           </button>
@@ -121,13 +134,14 @@ export default async function PageReservation({ params, searchParams }: PageProp
             </Lien>
           )}
           {gere && (bouton("modifier") || r.statut === "demandee") && (
-            <Lien className="ec-btn" href={`/cave/${slug}/reservations/${id}/modifier`}>
+            <Lien className="ec-btn" href={`/cave/${slug}/reservations/${id}/modifier?v=${version}`}>
               <Icone icone={Pencil} />
               Modifier
             </Lien>
           )}
           {bouton("confirmer") && (
             <form action={confirmer.bind(null, slug, id)}>
+              <input type="hidden" name="version" value={version} />
               {champDe}
               <button type="submit" className="ec-btn ec-btn--primary">
                 <Icone icone={Check} />
@@ -138,6 +152,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           )}
           {bouton("accepter") && (
             <form action={accepter.bind(null, slug, id)}>
+              <input type="hidden" name="version" value={version} />
               {champDe}
               <button type="submit" className="ec-btn ec-btn--primary">
                 <Icone icone={Check} />
@@ -175,7 +190,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           <span className="t">
             <b>
               {demande.depasse
-                ? `Délai dépassé depuis ${demande.heures} h : les places restent tenues`
+                ? `${retardDemande(demande.heures)} : les places restent tenues`
                 : `À ${r.devis ? "chiffrer" : "valider"} : les places sont tenues encore ${demande.heures} h`}
             </b>
             Rien n&apos;est annulé sans que tu le décides.
@@ -189,7 +204,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
             <b>
               Prix proposé : {formaterChf(r.prixDevisCentimes!)} par personne, {formaterChf(r.montantCentimes!)} en tout
             </b>
-            En attente de la réponse du visiteur. Les places restent tenues.
+            {prevenu ? "En attente de la réponse du visiteur." : "Communique ce prix au visiteur."} Les places restent tenues.
           </span>
         </div>
       )}
@@ -199,16 +214,26 @@ export default async function PageReservation({ params, searchParams }: PageProp
           {bouton("chiffrer") && (
             <section className="ec-card">
               <h2 className="ec-card-title">{r.devis === "envoye" ? "Changer le prix" : "Chiffrer la demande"}</h2>
-              <form action={chiffrer.bind(null, slug, id)} className="form">
-                <ChiffrerPrix personnes={r.adultes + r.enfants} depart={r.prixDevisCentimes ? r.prixDevisCentimes / 100 : null} />
+              <form key={version} action={chiffrer.bind(null, slug, id)} className="form">
+                <input type="hidden" name="version" value={version} />
+                {!prevenu && <p className="quiet"><Prevenir telephone={v.telephone} /></p>}
                 {r.remarques && <p className="ec-help chiffrer-remarque">{r.remarques}</p>}
-                <div className="sh-foot" style={{ marginTop: 0 }}>
-                  <button type="submit" className="ec-btn ec-btn--primary">
-                    <Icone icone={Send} />
-                    Envoyer le prix au visiteur
-                  </button>
-                  <AttenteEnvoi />
-                </div>
+                <ChiffrerPrix
+                  personnes={r.adultes + r.enfants}
+                  depart={r.prixDevisCentimes ? r.prixDevisCentimes / 100 : null}
+                  options={options}
+                  apercu={prevenu && r.devisVisiteur ? {
+                    ...r.devisVisiteur,
+                    langue: r.langue,
+                    cave: { nom: cave.nom, signature: cave.signature, telephone: cave.telephone },
+                    typeOffre: r.offre.type,
+                    date: r.date,
+                    heure: r.heure,
+                    numero: r.numero,
+                    nom: v.nom,
+                    lien: lienPersonnel(adresseApp(), slug, r.jeton),
+                  } : undefined}
+                />
               </form>
             </section>
           )}
@@ -318,7 +343,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                     <label className="ec-field">
                       <span className="ec-label">Montant, en CHF</span>
                       <input className="ec-input" name="montant" inputMode="decimal" required defaultValue={paye / 100} />
-                      <span className="ec-help">Au plus {formaterChf(paye)}. Le visiteur reçoit un message dans sa langue.</span>
+                      <span className="ec-help">Au plus {formaterChf(paye)}. {prevenu ? "Le visiteur reçoit un message dans sa langue." : <Prevenir telephone={v.telephone} />}</span>
                     </label>
                     <label className="ec-field">
                       <span className="ec-label">Motif</span>
@@ -368,7 +393,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           </section>
           <section className="ec-card">
             <h2 className="ec-card-title">Messages au visiteur</h2>
-            {!prevenu ? (
+            {!v.email && !v.telephone ? (
               <p className="muted">Pas d&apos;e-mail ni de téléphone : aucun message ne peut partir.</p>
             ) : r.messages.length ? (
               <div>

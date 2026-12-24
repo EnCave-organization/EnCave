@@ -37,3 +37,10 @@ describe("exigerAccesAction", () => {
     expect((await exigerAccesAction("cave-a", "equipe")).acces.role).toBe("proprietaire");
   });
 });
+
+it("revient au formulaire de réservation après le code", async () => {
+  const suite = "/cave/cave-a/reservations/1/modifier";
+  await expect(exigerAccesAction("cave-a", "gerer_reservations", suite)).rejects.toMatchObject({
+    digest: expect.stringContaining("/connexion?suite=" + encodeURIComponent(suite)),
+  });
+});

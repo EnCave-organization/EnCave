@@ -28,9 +28,9 @@ async function faire(slug: string, ecrire: () => Promise<unknown>, fait: string,
 }
 
 /** E7.2 — Arrivé ou absent, d'un geste. */
-export async function presenceDuJour(slug: string, id: string, statut: "venue" | "absente") {
+export async function presenceDuJour(slug: string, id: string, statut: "venue" | "absente", version: string) {
   const c = await exigerAccesAction(slug, "arrivees");
-  await faire(slug, () => marquerPresence(c.id, id, statut, dateLocale(new Date())), statut, `#r-${id}`);
+  await faire(slug, () => marquerPresence(c.id, id, statut, dateLocale(new Date()), undefined, version ?? ""), statut, `#r-${id}`);
 }
 
 /** E7.3 — La note après la visite, depuis la page du jour ou depuis la fiche de la réservation. */

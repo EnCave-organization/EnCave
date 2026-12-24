@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist } from "next/font/google";
 import "./globals.css";
+import { VeilleBrouillons } from "./cave/[slug]/reservations/brouillons";
 import { ValidationDouce } from "@/composants/validation-douce";
 
 const archivo = Archivo({
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         {children}
         <ValidationDouce />
+        <VeilleBrouillons />
       </body>
     </html>
   );

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { avecCave, definirAuteur, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, messagesVisiteur, offreDates, reservations } from "./schema";
+import { caves, messagesVisiteur, offreDates, offreOptions, offres, reservations } from "./schema";
 import { creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterDateOffre, ajouterFermeture, ajouterHoraires, bloquerCreneau, chargerCalendrier, contexteDe, deplacerDateOffre, retirerDateOffre, SaisieCalendrierRefusee } from "./calendrier";
 import {
@@ -413,4 +413,66 @@ it("0023 laisse l’ancienne version insérer sans délai et isole les clés par
     expect(anciennes.rows).toEqual([{ annulation_gratuite_heures: heures, cle_soumission: null, issue_soumission: null }]);
   }
   expect(ids[0]).not.toBe(ids[1]);
+});
+
+it("refuse les anciens formulaires sous verrou et borne les options", async () => {
+  const date = "2027-01-12";
+  const { id } = await creerReservation(caveA, saisie({ date }), MAINTENANT, b);
+  const lire = async () => (await lireReservation(caveA.id, id, b))!;
+  const version = (await lire()).modifieeLe.toISOString();
+  const optionId = (await lireOffre(caveA.id, degustation, b))!.options[0].id!;
+  const changement = { date, heure:"10:00", adultes:5, enfants:0, remarques:"", forcer:false, version, options:[{optionId,quantite:9}] };
+  await modifierReservation(caveA, id, changement, MAINTENANT, b);
+  expect(await refus(modifierReservation(caveA, id, {...changement,adultes:4}, MAINTENANT, b))).toMatch(/entre-temps/);
+  expect(await refus(annulerReservation(caveA.id,id,"Météo","",b,MAINTENANT,version))).toMatch(/entre-temps/);
+  expect(await refus(confirmerDemande(caveA.id, id, b, version))).toMatch(/entre-temps/);
+  expect(await refus(deplacerReservation(caveA, id, date, "15:00", MAINTENANT, b, version))).toMatch(/entre-temps/);
+  expect(await refus(chiffrerDemande(caveA.id, id, 4000, b, version))).toMatch(/entre-temps/);
+  expect(await refus(marquerPresence(caveA.id,id,"venue",date,b,version))).toMatch(/entre-temps/);
+  expect(await lire()).toMatchObject({adultes:5,montantCentimes:21500,options:[{quantite:5}]});
+  await marquerPresence(caveA.id,id,"venue",date,b);
+  expect(await refus(marquerPresence(caveA.id, id, "confirmee", "2027-01-13", b))).toBe(MESSAGES_RESERVATION.action);
+  await marquerPresence(caveA.id, id, "confirmee", date, b);
+  const r = await lire();
+  expect(r.statut).toBe("confirmee");
+  expect(r.historique.map(h=>h.libelle)).toContain("Pointage annulé");
+  expect(r.messages).toHaveLength(0);
+});
+
+it("saisie passée confirmée sans envoi et recherche par fragment de téléphone", async () => {
+  const s = saisie({date:"2026-11-24",contact:"079 000 00 02"});
+  expect(await refus(creerReservation(caveA,s,MAINTENANT,b))).toBe(MESSAGES_RESERVATION.passe);
+  const {id} = await creerReservation(caveA,{...s,passeConfirme:true},MAINTENANT,b);
+  expect((await lireReservation(caveA.id,id,b))!.messages).toHaveLength(0);
+  const liste = await chargerListe(caveA.id,{filtre:"toutes",q:"000 00 02"},MAINTENANT,"2026-12-01",b);
+  expect(liste.lignes.map(r=>r.id)).toContain(id);
+});
+
+it("refuse une ancienne option et ne revalorise pas les remarques au tarif du jour", async () => {
+  const date = "2027-01-19";
+  const optionId = (await lireOffre(caveA.id, degustation, b))!.options[0].id!;
+  const options = [{ optionId, quantite: 2 }];
+  const { id } = await creerReservation(caveA, saisie({ date, options }), MAINTENANT, b);
+  const lire = async () => (await lireReservation(caveA.id, id, b))!;
+  const version = (await lire()).modifieeLe.toISOString();
+  const changement = { date, heure: "10:00", adultes: 2, enfants: 0, remarques: "Terrasse", forcer: false };
+  await avecCave(caveA.id, async tx => {
+    await tx.update(offres).set({ prixCentimes: 4000 }).where(eq(offres.id, degustation));
+    await tx.update(offreOptions).set({ id: crypto.randomUUID() }).where(eq(offreOptions.id, optionId));
+  }, b);
+  expect(await refus(modifierReservation(caveA, id, { ...changement, version, options }, MAINTENANT, b))).toMatch(/entre-temps/);
+  expect((await lire()).modifieeLe.toISOString()).toBe(version);
+  await modifierReservation(caveA, id, changement, MAINTENANT, b);
+  const nouveau = (await lireOffre(caveA.id, degustation, b))!.options[0].id!;
+  await modifierReservation(caveA, id, { ...changement, remarques: "Vue", options: [{ optionId: nouveau, quantite: 2 }] }, MAINTENANT, b);
+  expect(await lire()).toMatchObject({ montantCentimes: 8600, options: [{ nom:"Planchette", quantite:2, prixCentimes:1800 }] });
+});
+
+it("note les deux motifs d’une saisie forcée dans la fiche", async () => {
+  const date = "2027-01-26";
+  await ajouterFermeture(caveA.id, { du: date, au: date, motif: "Repos" }, b);
+  const { id } = await creerReservation(caveA, saisie({ date, adultes: 30, forcer: true }), MAINTENANT, b);
+  const r = (await lireReservation(caveA.id, id, b))!;
+  expect(r.forcee).toBe(true);
+  expect(r.historique[0].libelle).toContain("jour fermé et capacité dépassée");
 });
