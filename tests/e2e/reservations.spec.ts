@@ -29,7 +29,7 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   const jour = demain();
   const debut = Date.now();
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${jour}`);
-  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await form.getByText("11:00").click();
   await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
   await form.getByLabel("Nom").fill(nom);
@@ -64,7 +64,7 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
 
 test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calendrier maison (jours fermés grisés)", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}`);
-  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await expect(form.locator('input[name="choix-jour"]')).toHaveCount(7);
   await expect(form.locator('input[type="date"]')).toHaveCount(0);
   await form.getByRole("button", { name: "Plus tard" }).click();
@@ -145,7 +145,7 @@ test("sur ordinateur, glisser la réservation dans la semaine vers un autre jour
 
 test("dépasser la capacité demande de forcer", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${demain()}`);
-  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await form.getByText("16:00").click();
   // 3 déjà pris sur 12 : 10 adultes dépassent.
   for (let i = 0; i < 8; i++) await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
@@ -185,7 +185,7 @@ test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se 
 
 test("un visiteur connu retrouve sa langue à la saisie", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansTroisJours()}`);
-  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await expect(form.getByRole("radio", { name: "Français" })).toBeChecked();
   await form.getByLabel("Téléphone ou e-mail").fill(email);
   await expect(form.getByText(`Déjà venu : ${nom}.`)).toBeVisible();
@@ -197,7 +197,7 @@ test("un visiteur connu retrouve sa langue à la saisie", async ({ page }) => {
 
 test("annuler une erreur de saisie : le toast dit qu'aucun message ne part, et ne revient pas au rechargement", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${demain()}`);
-  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await form.getByText("11:00").click();
   await form.getByLabel("Nom").fill(`Doublon e2e ${marque}`);
   await form.getByLabel("Téléphone ou e-mail").fill(`doublon.${marque}@example.ch`);
@@ -279,7 +279,8 @@ test("changer d’offre, modifier deux fois sans recharger et annuler sans e-mai
   const autre = await offreReservable(page, "Bureau " + marque);
   const date = jourOuvert(12);
   await page.goto(CAVE + "/reservations/nouvelle?o=" + offreId + "&d=" + date + "&h=16:00");
-  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  await expect(form).toBeVisible();
   const liste = form.getByRole("combobox", {name:"Offre"});
   if (await liste.count()) await liste.selectOption(autre);
   else await form.getByText("Bureau " + marque).click();
@@ -291,17 +292,20 @@ test("changer d’offre, modifier deux fois sans recharger et annuler sans e-mai
   await form.getByRole("button",{name:"Enregistrer",exact:true}).click();
   for (const premiere of [true,false]) {
     await page.getByRole("link",{name:"Modifier",exact:true}).click();
-    const adultes = page.getByLabel("Combien (adultes)");
+    const modifier = page.getByRole("form", { name: "Modifier la réservation" }).filter({ visible: true });
+    await expect(modifier).toBeVisible();
+    const adultes = modifier.getByLabel("Combien (adultes)");
     if (premiere) await adultes.fill("5");
     else {
       await expect(adultes).toHaveValue("5");
-      await page.getByLabel("Remarque (facultatif)").fill("Terrasse");
+      await modifier.getByLabel("Remarque (facultatif)").fill("Terrasse");
     }
-    await page.getByRole("button",{name:"Enregistrer",exact:true}).click();
-    await expect(page.getByText("5 adultes",{exact:true})).toBeVisible();
+    await modifier.getByRole("button",{name:"Enregistrer",exact:true}).click();
+    await expect(modifier).toBeHidden();
+    await expect(page.getByText("5 adultes",{exact:true}).filter({visible:true})).toBeVisible();
   }
   await page.getByRole("link",{name:"Annuler",exact:true}).click();
-  await expect(page.locator('a[href^="tel:"]')).toBeVisible();
+  await expect(page.locator('a[href^="tel:"]').filter({ visible: true })).toBeVisible();
   await page.getByText("Météo", { exact: true }).click();
   await page.getByRole("button",{name:"Annuler la réservation"}).click();
   await expect(page.getByText("Réservation annulée. Aucun message n\'est envoyé au visiteur.")).toBeVisible();

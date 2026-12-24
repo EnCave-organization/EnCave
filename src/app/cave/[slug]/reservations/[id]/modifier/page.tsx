@@ -1,5 +1,6 @@
 import { peutPrevenir } from "../../envoi";
 import type { OptionReservee } from "@/domaine/reservations/regles";
+import { payeNet } from "@/domaine/paiement/regles";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Lien } from "@/composants/attente";
@@ -50,6 +51,8 @@ export default async function PageModifier({ params, searchParams }: PageProps<"
           enfants: r.enfants,
           remarques: r.remarques,
           options: r.options as OptionReservee[],
+          montantCentimes: r.montantCentimes,
+          paye: payeNet(r.paiements),
           prixDevisCentimes: r.prixDevisCentimes,
           nom: r.visiteur.nom,
           telephone: r.visiteur.telephone,

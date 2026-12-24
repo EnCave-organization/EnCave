@@ -7,7 +7,7 @@ import { Saisie } from "./saisie";
 import { FormulaireAnnulation } from "./[id]/annuler/formulaire";
 import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
 
-vi.mock("./actions", () => ({ enregistrer: () => new Promise(() => {}), modifier: vi.fn(), annuler: vi.fn() }));
+vi.mock("./actions", () => ({ enregistrer: vi.fn(async () => ({})), modifier: vi.fn(), annuler: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 0,
   personnesMin: 1, personnesMax: 12, surDemande: false, mode: "dates", options: [{id:"p", nom:"Planchette", prixCentimes:1800}], manques:{} };
@@ -65,9 +65,14 @@ it("exige une confirmation pour une visite passée",()=>{
   expect(screen.getByRole("button",{name:"Enregistrer"})).toBeDisabled();
 });
 it("annonce l’enregistrement en cours",async()=>{
+  const { enregistrer } = await import("./actions");
+  let terminer!: () => void;
+  vi.mocked(enregistrer).mockImplementationOnce(() => new Promise(resolve => { terminer = () => resolve({}); }));
   render(vue);
   fireEvent.submit(screen.getByRole("form"));
   expect(await screen.findByText("Enregistrement…")).toBeDisabled();
+  terminer();
+  await screen.findByText("Enregistrer");
 });
 it("laisse le POST sans cookie atteindre le contrôle de session de l’action",()=>{
   const res=proxy(new NextRequest("http://localhost/cave/test/reservations/nouvelle",{method:"POST",headers:{"next-action":"id"}}));
@@ -91,4 +96,38 @@ it("ne promet une confirmation que si l’e-mail peut partir", () => {
   expect(screen.queryByText("Enregistrer et confirmer")).toBeNull();
   fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), {target:{value:"079 000 00 02"}});
   expect(screen.getByRole("link")).toHaveAttribute("href", "tel:+41790000002");
+});
+
+it("garde le prix réservé pour une remarque et annonce le nouveau total avec l’acompte", () => {
+  render(<Saisie slug="cave" langueCave="fr" donnees={donnees} edition={{
+    id:"1",nom:"Anna",date,heure:"15:00",adultes:2,enfants:0,remarques:"",version:"v1",
+    options:[{nom:"Planchette",prixCentimes:1800,quantite:2}],prixDevisCentimes:null,montantCentimes:7600,paye:2600,
+  }} />);
+  expect(screen.getByText(/76\s*CHF/)).toBeVisible();
+  fireEvent.click(screen.getByLabelText("Un de plus (adultes)"));
+  expect(screen.getByText(/total passe de 76\s*CHF à 111\s*CHF/)).toBeVisible();
+  expect(screen.getByText(/26\s*CHF déjà payés en ligne/)).toBeVisible();
+});
+
+it("une seule confirmation pour la fermeture et les places manquantes", () => {
+  render(<Saisie slug="cave" langueCave="fr" donnees={{...donnees,creneaux:[{...donnees.creneaux[0],etat:"ferme"}]}} />);
+  fireEvent.change(screen.getByLabelText("Combien (adultes)"), {target:{value:"30"}});
+  expect(screen.getByText(/fermée/)).toBeVisible();
+  expect(screen.getByText(/Il reste 12 places.*30/)).toBeVisible();
+  fireEvent.click(screen.getByLabelText("Forcer la saisie"));
+  expect(screen.getByText("Enregistrer")).toBeEnabled();
+});
+
+it("un refus garde le nom, la remarque et le canal", async () => {
+  const { enregistrer } = await import("./actions");
+  vi.mocked(enregistrer).mockResolvedValueOnce({erreur:"Refus"});
+  render(vue);
+  fireEvent.change(screen.getByLabelText("Nom"), {target:{value:"Anna"}});
+  fireEvent.change(screen.getByLabelText("Remarque (facultatif)"), {target:{value:"Terrasse"}});
+  fireEvent.click(screen.getByLabelText("Sur place"));
+  fireEvent.submit(screen.getByRole("form"));
+  await screen.findByText("Refus");
+  expect(screen.getByDisplayValue("Anna")).toBeVisible();
+  expect(screen.getByDisplayValue("Terrasse")).toBeVisible();
+  expect(screen.getByLabelText("Sur place")).toBeChecked();
 });

@@ -169,7 +169,11 @@ export async function modifier(slug: string, id: string, _avant: EtatFormulaire,
       id,
       {
         version: texte(fd, "version"),
-        options: fd.getAll("option").map(o => ({ optionId: String(o), quantite: entier(fd, `quantite-${o}`) })),
+        montantAffiche: texte(fd, "montantAffiche") ? entier(fd, "montantAffiche") : null,
+        options: fd.getAll("option").map(o => ({
+          optionId: String(o),
+          quantite: texte(fd, `quantite-${o}`) ? entier(fd, `quantite-${o}`) : NaN,
+        })),
         date: texte(fd, "date"),
         heure: texte(fd, "heure"),
         adultes: entier(fd, "adultes"),
@@ -203,7 +207,7 @@ export async function annuler(slug: string, id: string, _avant: EtatFormulaire, 
 export async function confirmer(slug: string, id: string, fd: FormData) {
   const c = await cave(slug, "gerer_reservations", fiche(slug, id));
   const retour = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
-  await faireEtRevenir(slug, id, retour, () => confirmerDemande(c.id, id), "confirmee");
+  await faireEtRevenir(slug, id, retour, () => confirmerDemande(c.id, id, undefined, texte(fd, "version")), "confirmee");
 }
 
 export async function presence(slug: string, id: string, statut: "venue" | "absente" | "confirmee", version: string) {

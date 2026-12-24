@@ -164,7 +164,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
           </Lien>
         ) : (
           // Retour des testeurs (D-091) : une demande simple se confirme ou se refuse d'ici.
-          <ActionsDemande slug={slug} id={r.id} de={`/cave/${slug}/aujourdhui`} />
+          <ActionsDemande slug={slug} id={r.id} version={r.modifieeLe?.toISOString()} de={`/cave/${slug}/aujourdhui`} />
         )}
       </li>
     )),
@@ -213,14 +213,14 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
           <div className="g-act">
             {i.statut === "confirmee" ? (
               <>
-                <form action={presenceDuJour.bind(null, slug, i.id, "venue")} className="g-yes-f">
+                <form action={presenceDuJour.bind(null, slug, i.id, "venue", i.modifieeLe?.toISOString())} className="g-yes-f">
                   <button type="submit" className="ec-btn g-yes">
                     <AttenteEnvoi />
                     <Icone icone={Check} />
                     Arrivé
                   </button>
                 </form>
-                <form action={presenceDuJour.bind(null, slug, i.id, "absente")} className="g-no-f">
+                <form action={presenceDuJour.bind(null, slug, i.id, "absente", i.modifieeLe?.toISOString())} className="g-no-f">
                   <button type="submit" className="ec-btn g-no">
                     <AttenteEnvoi />
                     Absent
@@ -230,7 +230,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
             ) : fait ? (
               <>
                 {/* Retour des testeurs : la correction d'un geste se voit sans ouvrir la note. */}
-                <form action={presenceDuJour.bind(null, slug, i.id, i.statut === "venue" ? "absente" : "venue")} className="g-corriger">
+                <form action={presenceDuJour.bind(null, slug, i.id, i.statut === "venue" ? "absente" : "venue", i.modifieeLe?.toISOString())} className="g-corriger">
                   <button type="submit" className="lnk">
                     <AttenteEnvoi />
                     {i.statut === "venue" ? "Corriger : en fait absent" : "Corriger : en fait arrivé"}

@@ -55,9 +55,11 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const actions = actionsPossibles(r, aujourdhui);
   const v = r.visiteur;
   const options = (r.options as OptionReservee[]).filter((o) => o.quantite > 0);
-  const message = messageDe(MESSAGES, q.fait);
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
   const prevenu = peutPrevenir(cave.validation, v.email);
+  const message = q.fait === "remboursee" && prevenu
+    ? "Remboursement fait. Le message au visiteur est prêt."
+    : messageDe(MESSAGES, q.fait);
   const version = r.modifieeLe?.toISOString();
   // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
@@ -139,6 +141,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           )}
           {bouton("confirmer") && (
             <form action={confirmer.bind(null, slug, id)}>
+              <input type="hidden" name="version" value={version} />
               {champDe}
               <button type="submit" className="ec-btn ec-btn--primary">
                 <Icone icone={Check} />

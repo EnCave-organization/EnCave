@@ -82,7 +82,7 @@ export type NouvelleReservation = {
   visiteurId?: string;
 };
 
-export type ChangementReservation = { version?: string; options?: NouvelleReservation["options"]; date: string; heure: string; adultes: number; enfants: number; remarques: string; forcer: boolean };
+export type ChangementReservation = { montantAffiche?: number | null; version?: string; options?: NouvelleReservation["options"]; date: string; heure: string; adultes: number; enfants: number; remarques: string; forcer: boolean };
 
 type Ligne = typeof reservations.$inferSelect;
 
@@ -137,7 +137,10 @@ async function controlerPlace(
   const refus = verifierPlace(place, personnes, forcer);
   if (refus) refuser(refus);
   // « forcée » seulement quand la cave a vraiment passé outre une règle.
-  return forcer && verifierPlace(place, personnes, false) !== null;
+  return {
+    forcee: forcer && verifierPlace(place, personnes, false) !== null,
+    fermetureEtDepassement: place.etat === "ferme" && personnes > place.restantes,
+  };
 }
 
 /**
@@ -263,7 +266,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
     if (precedente) return { id: precedente.id, numero: precedente.numero };
   }
   const o = await offreVerrouillee(tx, s.offreId);
-  const forcee = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, undefined, s.passeConfirme);
+  const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, undefined, s.passeConfirme);
   const langue = s.langue as Langue;
   const options = await optionsChoisies(tx, o.id, s.options.map(c => ({ ...c, quantite: quantiteOption(c.quantite, s.adultes + s.enfants) })));
   const surDevis = o.modePrix === "sur_devis";
@@ -291,7 +294,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
       tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
     })
     .returning();
-  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee });
+  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee, fermetureEtDepassement });
   if (!surDevis && instantDepuis(s.date, s.heure)! > maintenant) await prevenir(tx, cave.id, r, "confirmation");
   return { id: r.id, numero: r.numero };
 }
@@ -327,7 +330,7 @@ function changerStatut(caveId: string, id: string, fn: (tx: Transaction, r: Lign
 }
 
 /** Valider une demande (offre « je valide chaque demande »). */
-export function confirmerDemande(caveId: string, id: string, b?: Base): Promise<void> {
+export function confirmerDemande(caveId: string, id: string, b?: Base, version?: string): Promise<void> {
   return changerStatut(
     caveId,
     id,
@@ -338,6 +341,7 @@ export function confirmerDemande(caveId: string, id: string, b?: Base): Promise<
       await prevenir(tx, caveId, r, "confirmation");
     },
     b,
+    version,
   );
 }
 
@@ -451,29 +455,40 @@ export function modifierReservation(
       const avant = r.adultes + r.enfants;
       const apres = c.adultes + c.enfants;
       const deplacee = r.date !== c.date || r.heure !== c.heure;
-      const forcee = deplacee || apres > avant ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, id) : false;
+      const { forcee, fermetureEtDepassement } = deplacee || apres > avant ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, id) : { forcee: false, fermetureEtDepassement: false };
       const changements: string[] = [];
       if (deplacee) changements.push(`déplacée au ${libelleJour(c.date, { debutDePhrase: false })}, ${c.heure}`);
       if (apres !== avant) changements.push(`passée de ${avant} à ${apres} personnes`);
       if (r.remarques !== c.remarques.trim()) changements.push("remarque modifiée");
       if (avant === apres && c.adultes !== r.adultes) changements.push("adultes et enfants modifiés");
       let options = r.options as OptionReservee[];
-      if (c.options) {
+      let optionsModifiees = false;
+      if (c.options?.length) {
         const catalogue = await tx.select().from(offreOptions).where(eq(offreOptions.offreId, o.id)).orderBy(asc(offreOptions.position));
         const quantites = new Map(c.options.map(x => [x.optionId, x.quantite]));
-        const nouvelles = optionsEdition(catalogue, options)
-          .map(({id, nom, prixCentimes}) => ({nom, prixCentimes, quantite: quantiteOption(quantites.get(id) ?? 0, apres)}))
-          .filter(x => x.quantite);
-        if (nouvelles.length !== options.length || nouvelles.some((x,i) => x.nom !== options[i].nom || x.quantite !== options[i].quantite || x.prixCentimes !== options[i].prixCentimes)) changements.push("options modifiées");
-        options = nouvelles;
+        const choix = optionsEdition(catalogue, options);
+        if (c.options.some(x => !Number.isInteger(x.quantite) || !choix.some(o => o.id === x.optionId))) refuser(MESSAGES_RESERVATION.perimee);
+        // Seule une quantité explicitement modifiée remplace la ligne vendue.
+        for (const o of choix) {
+          if (!quantites.has(o.id)) continue;
+          const quantite = quantiteOption(quantites.get(o.id)!, apres);
+          if (o.quantite !== quantite) optionsModifiees = true;
+          o.quantite = quantite;
+        }
+        if (optionsModifiees) {
+          changements.push("options modifiées");
+          options = choix.filter(o => o.quantite > 0).map(({ nom, prixCentimes, quantite }) => ({ nom, prixCentimes, quantite }));
+        }
       }
       if (!changements.length) return;
-      const montant = montantReservation(o, c.adultes, c.enfants, options, r.prixDevisCentimes);
+      const tarifChange = deplacee || c.adultes !== r.adultes || c.enfants !== r.enfants || optionsModifiees;
+      const montant = tarifChange ? montantReservation(o, c.adultes, c.enfants, options, r.prixDevisCentimes) : r.montantCentimes;
+      if (c.montantAffiche !== undefined && c.montantAffiche !== montant) refuser(MESSAGES_RESERVATION.perimee);
       await tx
         .update(reservations)
-        .set({ options, date: c.date, heure: c.heure, adultes: c.adultes, enfants: c.enfants, remarques: c.remarques.trim(), montantCentimes: montant, forcee: r.forcee || forcee, modifieeLe: prochaineVersion(r) })
+        .set({ ...(optionsModifiees && { options }), date: c.date, heure: c.heure, adultes: c.adultes, enfants: c.enfants, remarques: c.remarques.trim(), montantCentimes: montant, forcee: r.forcee || forcee, modifieeLe: prochaineVersion(r) })
         .where(eq(reservations.id, id));
-      await noter(tx, cave.id, "reservation", id, action, { changements, forcee }, par);
+      await noter(tx, cave.id, "reservation", id, action, { changements, forcee, fermetureEtDepassement }, par);
       const modification = { de: r.date, vers: c.date, heureAvant: r.heure, heure: c.heure, personnesAvant: avant, personnes: apres };
       if ((deplacee || apres !== avant) && r.statut === "confirmee") {
         await prevenir(tx, cave.id, r, "modification", modification);
@@ -493,6 +508,7 @@ export async function deplacerReservation(cave: Cave, id: string, date: string, 
 /* ---------- Lecture ---------- */
 
 export type LigneReservation = {
+  modifieeLe: Date;
   id: string;
   numero: number;
   offreId: string;
@@ -517,6 +533,7 @@ export type LigneReservation = {
 };
 
 const colonnesListe = {
+  modifieeLe: reservations.modifieeLe,
   id: reservations.id,
   numero: reservations.numero,
   offreId: reservations.offreId,

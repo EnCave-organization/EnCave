@@ -41,7 +41,7 @@ test("E8.1, E8.2 — le visiteur paie l'événement en entier avec TWINT, la ré
 test("E8.4 — la cave voit le paiement dans la fiche et rembourse en partie", async ({ page }) => {
   await page.goto(`${CAVE}/reservations?q=${encodeURIComponent(NOM)}`);
   await page.getByRole("link", { name: NOM }).first().click();
-  const carte = page.locator("section.pay-fiche");
+  const carte = page.locator("section.pay-fiche").filter({ visible: true });
   await expect(carte.getByText("Payé en ligne", { exact: true })).toBeVisible();
   await expect(carte.getByText("Payé par TWINT")).toBeVisible();
   await carte.locator("summary", { hasText: "Rembourser" }).click();
@@ -49,12 +49,15 @@ test("E8.4 — la cave voit le paiement dans la fiche et rembourse en partie", a
   await carte.getByRole("button", { name: "Confirmer le remboursement" }).click();
   // Plus que ce qui a été payé : refusé, rien ne bouge.
   await expect(page.getByText("Indique un montant à rembourser, au plus ce qui a été payé.")).toBeVisible();
-  await page.locator("section.pay-fiche").locator("summary", { hasText: "Rembourser" }).click();
-  await page.locator("section.pay-fiche").getByLabel("Montant, en CHF").fill("30");
-  await page.locator("section.pay-fiche").getByLabel("Motif").fill("Geste commercial");
-  await page.locator("section.pay-fiche").getByRole("button", { name: "Confirmer le remboursement" }).click();
-  await expect(page.getByText("Remboursement fait. Le message au visiteur est prêt.")).toBeVisible();
-  await expect(page.locator("section.pay-fiche").getByText("Payé en ligne, 30 CHF remboursés")).toBeVisible();
+  await carte.locator("summary", { hasText: "Rembourser" }).click();
+  await carte.getByLabel("Montant, en CHF").fill("30");
+  await carte.getByLabel("Motif").fill("Geste commercial");
+  await carte.getByRole("button", { name: "Confirmer le remboursement" }).click();
+  // L’adresse existe mais en mode essai les messages restent simulés.
+  await expect(page.getByText("Remboursement fait.", { exact: true })).toBeVisible();
+  const remboursement = page.locator(".line").filter({ has: page.getByText("Remboursement", { exact: true }), visible: true });
+  await expect(remboursement.getByText(/Mode essai : rien n'est parti/)).toBeVisible();
+  await expect(carte.getByText("Payé en ligne, 30 CHF remboursés")).toBeVisible();
   await expect(page.getByText("Remboursé : 30 CHF. Motif : geste commercial")).toBeVisible();
   await sansDefilementHorizontal(page);
 });

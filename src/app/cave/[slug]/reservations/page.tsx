@@ -40,7 +40,7 @@ function Ligne({ r, slug, de, gere }: { r: LigneReservation; slug: string; de: s
       <div className="c-hide">{LIBELLES_CANAL[r.canal]}</div>
       <div className={rapide ? "b-etat" : undefined}>
         <Statut statut={r.statut} devis={r.devis} />
-        {rapide && <ActionsDemande slug={slug} id={r.id} de={de} />}
+        {rapide && <ActionsDemande slug={slug} id={r.id} version={r.modifieeLe?.toISOString()} de={de} />}
       </div>
       <div className="num c-end c-strong">
         <Montant centimes={r.montantCentimes} />

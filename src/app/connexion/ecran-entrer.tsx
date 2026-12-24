@@ -1,3 +1,4 @@
+import { VeilleBrouillons } from "../cave/[slug]/reservations/brouillons";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -82,6 +83,7 @@ export async function EcranEntrer({ depuis, q }: { depuis: Depuis; q: Parametres
             <p className="sum">Sans mot de passe : tu reçois un code de {CODE_CHIFFRES} chiffres par e-mail.</p>
             {q.fait === "deconnecte" && (
               <div className="banner banner--info" role="status">
+                <VeilleBrouillons deconnexion />
                 <span className="t">Tu es déconnecté.</span>
               </div>
             )}

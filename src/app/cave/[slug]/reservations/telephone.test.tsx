@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import * as envoi from "./envoi";
 import { Saisie } from "./saisie";
 import PageReservations from "./page";
 import PageReservation from "./[id]/page";
@@ -90,4 +91,19 @@ it("donne un accès direct à la recherche", async () => {
   render(await PageReservations({ params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({}) }));
   expect(screen.getByRole("link", { name: "Rechercher" })).toHaveAttribute("href", "#recherche");
   expect(screen.getByRole("searchbox")).toHaveAttribute("id", "recherche");
+});
+
+it.each([true, false])("le toast de remboursement respecte le canal du visiteur (envoi possible %s)", async possible => {
+  const controle = vi.spyOn(envoi, "peutPrevenir").mockReturnValue(possible);
+  try {
+    render(await PageReservation({
+      params: Promise.resolve({ slug: "cave", id: "1" }),
+      searchParams: Promise.resolve({ fait: "remboursee" }),
+    }));
+    expect(screen.getByText(possible
+      ? "Remboursement fait. Le message au visiteur est prêt."
+      : "Remboursement fait.")).toBeVisible();
+  } finally {
+    controle.mockRestore();
+  }
 });

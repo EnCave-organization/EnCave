@@ -9,6 +9,7 @@ import { ajouterJours, instantDepuis, lundiDe } from "@/domaine/calendrier/heure
 import { creneauxDuJour, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { normaliserContact, optionsEdition, type OptionReservee } from "@/domaine/reservations/regles";
+import { DUREE_BROUILLON, cleBrouillon } from "./brouillons";
 import { Prevenir } from "./prevenir";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
@@ -36,6 +37,8 @@ export type Edition = {
   envoi?: boolean;
   options: OptionReservee[];
   prixDevisCentimes: number | null;
+  montantCentimes?: number | null;
+  paye?: number;
 };
 
 /**
@@ -127,8 +130,6 @@ type Props = {
   langueCave: Langue;
 };
 
-const cleBrouillon = (membre: string, reprise: string) => `reservation:${membre}:${reprise}`;
-
 export function Saisie(props: Props) {
   const { membre, reprise, edition } = props;
   const [brouillon, restaurer] = useState<Brouillon>();
@@ -141,7 +142,7 @@ export function Saisie(props: Props) {
       sessionStorage.removeItem(cle);
       const { le, valeurs } = JSON.parse(texte);
       // Jamais de réapplication sur une réservation qui a changé pendant la connexion.
-      if (Date.now() - le < 15 * 60_000 && valeurs.version === edition?.version) {
+      if (Date.now() - le < DUREE_BROUILLON && valeurs.version === edition?.version) {
         queueMicrotask(() => restaurer(valeurs));
       }
     } catch { /* Le navigateur peut refuser le stockage. */ }
@@ -205,6 +206,9 @@ function Formulaire({
   const [quantites, setQuantites] = useState<Record<string, number>>({});
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
   const [langue, setLangue] = useState<Langue>((brouillon?.langue as Langue) ?? demande?.langue ?? visiteur?.langue ?? langueCave);
+  const [nom, setNom] = useState(brouillon?.nom ?? demande?.nom ?? "");
+  const [remarques, setRemarques] = useState(brouillon?.remarques ?? edition?.remarques ?? "");
+  const [canal, setCanal] = useState(brouillon?.canal ?? CANAUX_SAISIE[0]);
   const [contact, setContact] = useState(brouillon?.contact ?? demande?.contact ?? "");
   const [connu, setConnu] = useState<Awaited<ReturnType<typeof chercherVisiteur>>>(null);
   useEffect(() => {
@@ -270,10 +274,14 @@ function Formulaire({
       {o.titre}
     </label>
   );
-  const options = optionsEdition(offre.options, edition?.options ?? []).map(o => ({
+  const choixOptions = optionsEdition(offre.options, edition?.options ?? []);
+  const options = choixOptions.map(o => ({
     ...o, quantite: quantiteOption(quantites[o.id] ?? Number(brouillon?.[`quantite-${o.id}`] ?? o.quantite), n),
   }));
-  const montant = montantReservation(offre, adultes, enfants, options, edition?.prixDevisCentimes);
+  const tarifChange = !edition || edition.date !== date || edition.heure !== heure || edition.adultes !== adultes ||
+    edition.enfants !== enfants || options.some((o, i) => o.quantite !== choixOptions[i].quantite);
+  const montant = tarifChange || edition.montantCentimes === undefined
+    ? montantReservation(offre, adultes, enfants, options, edition?.prixDevisCentimes) : edition.montantCentimes;
   const { email, telephone } = normaliserContact(contact);
   const changement = edition && (edition.date !== date || edition.heure !== heure || edition.adultes + edition.enfants !== n);
   const envoi = !passe && (edition ? edition.envoi && changement :
@@ -283,7 +291,7 @@ function Formulaire({
     : !edition && envoi ? "Enregistrer et confirmer" : "Enregistrer";
 
   return (
-    <form action={envoyer} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
+    <form action={envoyer} onReset={e => e.preventDefault()} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
       {brouillon && <p role="status">Saisie retrouvée. Vérifie-la avant d’enregistrer.</p>}
       {edition && <input type="hidden" name="version" value={edition.version} />}
       {!edition && <input type="hidden" name="soumission" value={cleSoumission} />}
@@ -409,6 +417,7 @@ function Formulaire({
           <Icone icone={AlertTriangle} />
           <span className="t">
             <b>{probleme}</b>
+            {courant?.etat === "ferme" && n > courant.restantes && <b>{placesInsuffisantes(courant.restantes, n)}</b>}
             Tu peux forcer : c&apos;est toi qui connais ton caveau. Les visiteurs en ligne, eux, ne peuvent jamais dépasser.
             <label className="forcer">
               <input type="checkbox" name="forcer" value="oui" checked={forcer} onChange={(e) => setForcer(e.target.checked)} />
@@ -426,7 +435,7 @@ function Formulaire({
               {visiteur ? (
                 <input className="ec-input" name="nom" value={visiteur.nom} readOnly />
               ) : (
-                <input className="ec-input" name="nom" defaultValue={brouillon?.nom ?? demande?.nom} autoComplete="off" placeholder="Nom du visiteur" required />
+                <input className="ec-input" name="nom" value={nom} onChange={e => setNom(e.target.value)} autoComplete="off" placeholder="Nom du visiteur" required />
               )}
             </label>
             {!visiteur && (
@@ -477,9 +486,9 @@ function Formulaire({
             <fieldset className="ec-field">
               <legend className="ec-label">Venue par</legend>
               <div className="chips">
-                {CANAUX_SAISIE.map((c, i) => (
+                {CANAUX_SAISIE.map((c) => (
                   <label key={c} className="ec-chip">
-                    <input type="radio" name="canal" value={c} defaultChecked={brouillon?.canal ? brouillon.canal === c : i === 0} />
+                    <input type="radio" name="canal" value={c} checked={canal === c} onChange={() => setCanal(c)} />
                     {LIBELLES_CANAL[c]}
                   </label>
                 ))}
@@ -519,7 +528,7 @@ function Formulaire({
 
       <label className="ec-field">
         <span className="ec-label">Remarque (facultatif)</span>
-        <input className="ec-input" name="remarques" autoComplete="off" defaultValue={brouillon?.remarques ?? edition?.remarques ?? ""} placeholder="Allergie, anniversaire, poussette" />
+        <input className="ec-input" name="remarques" autoComplete="off" value={remarques} onChange={e => setRemarques(e.target.value)} placeholder="Allergie, anniversaire, poussette" />
       </label>
 
       {passe && !edition && (
@@ -545,6 +554,14 @@ function Formulaire({
         </div>
       )}
 
+      {edition && <input type="hidden" name="montantAffiche" value={montant ?? ""} />}
+      {edition?.montantCentimes != null && montant !== null && montant !== edition.montantCentimes && (
+        <div role="status">
+          <p>Le total passe de {formaterChf(edition.montantCentimes)} à {formaterChf(montant)}.</p>
+          {!!edition.paye && <p>{formaterChf(edition.paye)} déjà payés en ligne. {edition.paye < montant
+            ? "Le reste se règle sur place." : edition.paye > montant ? "Vérifie le trop-perçu. Aucun remboursement automatique." : "Tout est réglé."}</p>}
+        </div>
+      )}
       <div className="sh-foot nb-foot">
         <span className="nb-total">
           {montant === null ? "Sur devis : tu chiffres ensuite" : montant ? <b className="num">{formaterChf(montant)}</b> : "Gratuit"}

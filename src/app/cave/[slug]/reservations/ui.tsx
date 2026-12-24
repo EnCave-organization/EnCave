@@ -49,10 +49,11 @@ export function ErreurReservation({ erreur }: { erreur?: string | string[] }) {
  * Retour des testeurs (D-091) — Confirmer ou refuser une demande depuis une liste (Réservations, Aujourd'hui), sans ouvrir la fiche.
  * « Confirmer » agit tout de suite et revient à la liste ; « Refuser » ouvre l'écran du motif (le visiteur est prévenu).
  */
-export function ActionsDemande({ slug, id, de }: { slug: string; id: string; de: string }) {
+export function ActionsDemande({ slug, id, de, version }: { version: string; slug: string; id: string; de: string }) {
   return (
     <div className="b-acts lift">
       <form action={confirmer.bind(null, slug, id)}>
+        <input type="hidden" name="version" value={version} />
         <input type="hidden" name="de" value={de} />
         <button type="submit" className="ec-btn ec-btn--sm ec-btn--primary">
           <AttenteEnvoi />

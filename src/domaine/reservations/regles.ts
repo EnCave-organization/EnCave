@@ -240,12 +240,12 @@ export function filtrer(f: Filtre, r: { statut: StatutReservation; debut: Date }
 
 /** Une ligne de l'historique d'une réservation (journal). */
 export function libelleHistorique(action: string, d: Record<string, unknown>): string {
-  const forcee = d.forcee ? " (saisie forcée)" : "";
+  const forcee = d.fermetureEtDepassement ? " (saisie forcée : jour fermé et capacité dépassée)" : d.forcee ? " (saisie forcée)" : "";
   switch (action) {
     case "creee":
       return `Réservation créée${forcee}`;
     case "demande_creee":
-      return "Demande reçue, à chiffrer";
+      return `Demande reçue, à chiffrer${forcee}`;
     case "demande_recue":
       return "Demande reçue, à valider";
     case "confirmee":
