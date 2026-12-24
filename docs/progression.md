@@ -47,7 +47,12 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Inscriptions (D-125)** — Configurer `ENCAVE_EMAIL_ALERTES` dans Vercel avec la boîte interne d’EnCave. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. Faire confirmer D-125 par Sam à son retour.
 
 **Agents**
-- [ ] **Deux échecs Playwright du 23.12.2026** (`agenda-relie.spec.ts:110`, `reservations.spec.ts:156`) : dates de test qui tombent dans la fermeture de la démo. Plan rendu le 23.12.2026 (exécution T3 `19f923da…`) ; reste le correctif des dates, sans toucher aux règles de réservation. **Tant qu'il n'est pas fait, la CI est rouge sur toute PR.** Suivi : `docs/cerveau/carnet.md`.
+- [x] **Deux échecs Playwright du 23.12.2026** : dates de test corrigées le 24.12.2026 (#125). `main` est vert.
+- [ ] **Argent, avant la première cave avec paiement en ligne** (relecture de #139, code déjà présent avant le 24.12) : un solde dû peut être masqué après un remboursement partiel puis un groupe ré-augmenté (`src/domaine/paiement/regles.ts:104`) ; déplacer une réservation dans l'agenda ou par le lien du visiteur recalcule au tarif courant sans l'annoncer (`src/db/reservations.ts:485`) ; une offre passée « sur devis » efface le montant d'une réservation confirmée ; le remboursement est prérempli avec tout le payé.
+- [ ] **Double réservation par le retour du navigateur** : après une réservation réussie, revenir en arrière et renvoyer en crée une deuxième (relecture de #138, déjà présent avant le 24.12).
+- [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, corrigé en #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler.
+- [ ] **Remarques non bloquantes des relectures du 24.12** : liste dans `docs/cerveau/carnet.md` (dette technique). Dont : alerte du soir qui compte tous les échecs depuis toujours, borne des options écrite à deux endroits, agenda du jour sur ordinateur avec « Réserver » et « Bloquer » empilés, pages légales non liées dans le pied de page de la vitrine, fermeture d'un compte de cave.
+- [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam.
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
 - [x] **Socle du code** (2.12.2026, D-045) : projet Next.js, CI GitHub Actions, `vercel.json`. Neon viendra avec la première table (E1) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
 - [ ] **Livraison 1 :** `planificateur` sur E1 à E4 (exemples vérifiables tirés des critères d'acceptation), puis `codeur` et `verificateur`, epic par epic.
@@ -87,6 +92,11 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Confirmer D-125 (prise le 24.12.2026 sur ta délégation)** : une cave qui s'inscrit seule est publiée tout de suite si son e-mail est au domaine de son site, sinon après validation. Alternatives : validation de toutes les caves, ou aucune validation (ton choix du 4.12, D-099). Risque accepté et écrit : un domaine du registre peut expirer et être racheté.
+- **Fin du pilote gratuit** : D-093 (gratuit jusqu'à la porte du rang 1) et D-121 (la porte exige cinq caves qui paient) se bloquent l'une l'autre. Trois propositions des voix business du 24.12 : 30 jours, 90 jours après la première vraie réservation, ou 3 mois, avec le prix écrit dès le premier jour. Les documents de `docs/vente/` portent la mention « [à trancher par Sam] ».
+- **Prix et vitrine (rapports business du 24.12)** : Domaine à 390 CHF jugé trop cher et pas livrable ; titre de la vitrine « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
+- **IA et messages des visiteurs** : les messages entrants partent vers OpenRouter sans routage européen décidé (D-042). Soit tu tranches, soit le pilote démarre avec l'assistant coupé pour les messages entrants.
+- **Réglages avant la première vraie cave** (étapes dans `docs/bascule-reel.md` et `docs/sauvegarde.md`) : `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, les deux secrets de sauvegarde, protection de `main`, e-mails en réel avec DKIM, domaine `encave.ch`, textes légaux, Vercel Pro et Neon payant (dépenses).
 - **Gratuité pendant le pilote (D-093) :** toujours « à confirmer » par toi, alors que la landing l'annonce. Tranché le 23.12.2026 (D-121) : une cave fondatrice gratuite ne compte pas pour la porte tant qu'elle ne paie pas.
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
   - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. À confirmer par Sam : la gratuité pendant le pilote (D-093).
@@ -117,6 +127,15 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 24.12.2026 — Audit à trois modèles et corrections pour la première cave pilote
+- Audit complet demandé par Sam (exécution T3 `b7d8a4f3c207a6db953b402d1ec0c18d`, Fable 5.2, gpt-6.3-astra, gemini-4-carbon, contradictions croisées) : pas prête telle quelle pour une vraie cave, écart court. Sam a délégué la journée (« tu peux prendre la main aujourd'hui »).
+- Quatorze PR fusionnées et déployées (#126 à #139), après la Factory T3 v4 (#124) et les dates de test (#125) : e-mails en trois langues, visiteur rapide et pages d'erreur, tâche du soir honnête, corrections au téléphone, vitrine qui ne promet que ce qui marche, pas de faux paiement pour une vraie cave et inscription publiée selon le domaine (D-125), sauvegarde nocturne chiffrée avec export et effacement, annulation figée et double envoi (D-126), écrans (Aujourd'hui, réglages, visiteur, agenda), puis les corrections du contrôle final.
+- Contrôle final par `secretaire-cave` et `vigneron-novice` sur la production, dans un vrai navigateur : quatre défauts bloquants trouvés et corrigés (#138, #139) : « Modifier » qui perdait une personne, date qui sautait au changement d'offre, « sera prévenu » alors que rien ne part, réponse prête pour une date passée.
+- Rapports business : prix et modèle, vente et e-mails, promotion (deux avis) ; dix documents de vente dans `docs/vente/`. Revue UX par gpt-6.3-astra (Gemini en quota).
+- Appris : une CI verte ne suffit pas, le vérificateur à contexte vierge a bloqué presque chaque PR au moins une fois pour un défaut que les tests ne voyaient pas ; deux PR vertes séparément peuvent casser ensemble. Détail dans `docs/cerveau/carnet.md`.
+- Mesuré : navigation au téléphone 224 ms en fin de journée (219 ms le matin, budget 300 ms).
+- Ouvert : quatre remarques sur l'argent et la double réservation par le retour du navigateur (prochaines actions) ; la sauvegarde réelle n'a jamais tourné (secrets à poser par Sam).
 
 ### 23.12.2026 — Factory T3 v4 et chef de cave permanent
 - Demande de Sam : un chef de cave autonome et permanent, qui lance lui-même les workflows T3. Fait (D-117 à D-119) : `T3/` dans le dépôt, workflow `encave` v4 (mode `auto` pour Claude, Codex et Gemini, jamais `full-access` ; mode `revue` à trois modèles), lancement par la CLI `t3 workflow start`, deuxième cerveau dans `docs/cerveau/` avec un carnet sur la branche `carnet`. Aucune fonctionnalité du produit n'a changé.
