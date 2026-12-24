@@ -83,7 +83,7 @@ const enCalendrier = (o: OffreEnBase): OffreCalendrier => ({ ...o, id: o.id });
 function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: string | null): OffreModule {
   const { t, enFrancais } = texteVisible(o, langue)!;
   const noms = nomsOptionsDans(o, langue);
-  const repli = textesEnFrancais(texteDans(o, langue), langue, noms.length);
+  const repli = textesEnFrancais(texteDans(o, langue), langue, noms.length, o.lieu, cave.adresse);
   return {
     id: o.id,
     titre: t.titre.trim(),

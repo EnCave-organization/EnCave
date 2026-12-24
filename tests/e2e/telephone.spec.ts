@@ -78,6 +78,7 @@ for (const [lang, titre, option] of [["de", "Degustation der einheimischen", "Wa
     await page.locator(".mod-offer").filter({ hasText: titre }).click();
     await verifier(page, ".mod-by a");
     await expect(page.locator(".hp-adresse")).toContainText(lang === "de" ? "Im Weinkeller" : "In the cellar");
+    await expect(page.locator(".hp-adresse small")).toHaveCount(0);
     const ferme = page.locator(".mod-day.is-off").first();
     await expect(ferme).toHaveAttribute("aria-hidden", "true");
     await expect(ferme).not.toHaveAttribute("role", "link");

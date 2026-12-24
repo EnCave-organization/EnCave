@@ -83,7 +83,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         offreTitre: t && (t.etat === "relu" || langue === LANGUE_DE_SAISIE) ? t.titre : null,
         typeOffre: o.type,
         lieu: lieuDans({ lieu: o.lieu, textes: t ? [t] : [] }, langue, cave.adresse),
-        lieuEnFrancais: textesEnFrancais(t, langue, 0).lieu,
+        lieuEnFrancais: textesEnFrancais(t, langue, 0, o.lieu, cave.adresse).lieu,
         dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
         annulationGratuiteHeures: o.annulationGratuiteHeures,
         etat,

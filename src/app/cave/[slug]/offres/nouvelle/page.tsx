@@ -34,7 +34,7 @@ export default async function PageNouvelleOffre({ params }: PageProps<"/cave/[sl
           </Lien>
         </div>
       </div>
-      <FicheOffre slug={slug} offreId={null} offre={nouvelleOffre(cave)} ageMaxEnfant={cave.ageMaxEnfant} autres={autres} aujourdhui={dateLocale(new Date())} />
+      <FicheOffre cave={{ adresse: cave.adresse, langues: cave.langues }} slug={slug} offreId={null} offre={nouvelleOffre(cave)} ageMaxEnfant={cave.ageMaxEnfant} autres={autres} aujourdhui={dateLocale(new Date())} />
     </>
   );
 }
