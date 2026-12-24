@@ -17,6 +17,7 @@ import type { OptionReservee } from "@/domaine/reservations/regles";
 import { MESSAGES_JOUR, REGLES_SUIVI } from "@/domaine/jour/regles";
 
 export type InviteDuJour = {
+  modifieeLe: Date;
   id: string;
   offreId: string;
   heure: string;
@@ -35,7 +36,7 @@ export type InviteDuJour = {
   rembourse: number;
 };
 
-export type ATraiter = { id: string; nom: string; personnes: number; date: string; heure: string; devis: EtatDevis | null; tenueJusquAu: Date | null };
+export type ATraiter = { modifieeLe: Date; id: string; nom: string; personnes: number; date: string; heure: string; devis: EtatDevis | null; tenueJusquAu: Date | null };
 
 export type Journee = {
   offres: OffreEnBase[];
@@ -58,6 +59,7 @@ export function lireJournee(caveId: string, date: string, b?: Base): Promise<Jou
       const invites = await tx
         .select({
           id: reservations.id,
+          modifieeLe: reservations.modifieeLe,
           offreId: reservations.offreId,
           heure: reservations.heure,
           nom: visiteurs.nom,
@@ -94,6 +96,7 @@ export function lireJournee(caveId: string, date: string, b?: Base): Promise<Jou
       const aTraiter = await tx
         .select({
           id: reservations.id,
+          modifieeLe: reservations.modifieeLe,
           nom: visiteurs.nom,
           personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
           date: reservations.date,

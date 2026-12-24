@@ -76,7 +76,7 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string): Pro
 }
 
 /** Une réservation telle que l'agenda la montre dans son créneau. */
-export type ReservationAgenda = { id: string; offreId: string; date: string; heure: string; nom: string; personnes: number; statut: StatutReservation; devis: EtatDevis | null };
+export type ReservationAgenda = { modifieeLe: Date; email: string | null; telephone: string | null; id: string; offreId: string; date: string; heure: string; nom: string; personnes: number; statut: StatutReservation; devis: EtatDevis | null };
 
 /**
  * Les offres de la cave et tout leur calendrier, en une seule transaction.
@@ -101,6 +101,9 @@ export function chargerCalendrier(
               date: reservations.date,
               heure: reservations.heure,
               nom: visiteurs.nom,
+              modifieeLe: reservations.modifieeLe,
+              email: visiteurs.email,
+              telephone: visiteurs.telephone,
               personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
               statut: reservations.statut,
               devis: reservations.devis,

@@ -1,6 +1,8 @@
+import { peutPrevenir } from "../envoi";
 import { ChevronLeft } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
+import { lireDemande } from "@/db/demandes";
 import { lireVisiteur } from "@/db/reservations";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { caveOu404 } from "../../donnees";
@@ -16,9 +18,12 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
   const { slug } = await params;
   const q = await searchParams;
   const cave = await caveOu404(slug, "gerer_reservations");
+  const demande = typeof q.demande === "string" ? await lireDemande(cave.id, q.demande) : null;
+  // Un lien de demande inconnu ne doit pas même réutiliser les paramètres de l’agenda.
+  const choix = q.demande !== undefined && !demande ? {} : q;
   const [donnees, visiteur] = await Promise.all([
-    donneesSaisie(cave, { offreId: texte(q.o), date: texte(q.d) }),
-    texte(q.v) ? lireVisiteur(cave.id, texte(q.v)!) : Promise.resolve(null),
+    donneesSaisie(cave, { offreId: demande?.offreId ?? texte(choix.o), date: demande?.date ?? texte(choix.d) }),
+    !demande && texte(choix.v) ? lireVisiteur(cave.id, texte(choix.v)!) : Promise.resolve(null),
   ]);
   return (
     <>
@@ -33,12 +38,21 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
         </div>
       </div>
       <Saisie
+        membre={cave.acces.membreId}
+        reprise={texte(choix.reprise)}
         cleSoumission={crypto.randomUUID()}
         slug={slug}
         donnees={donnees}
-        heureVoulue={texte(q.h)}
+        heureVoulue={demande?.heure ?? texte(choix.h)}
+        demande={demande ? {
+          nom: demande.expediteurNom,
+          contact: demande.expediteurContact,
+          langue: demande.langue,
+          adultes: demande.adultes,
+          enfants: demande.enfants,
+        } : undefined}
         langueCave={LANGUE_DE_SAISIE}
-        visiteur={visiteur ? { id: visiteur.id, nom: visiteur.nom, langue: visiteur.langue } : undefined}
+        visiteur={visiteur ? { id: visiteur.id, telephone: visiteur.telephone, envoi: peutPrevenir(cave.validation, visiteur.email), nom: visiteur.nom, langue: visiteur.langue } : undefined}
       />
     </>
   );

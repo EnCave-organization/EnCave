@@ -1,16 +1,20 @@
 "use client";
 import { useActionState, useState } from "react";
 import { AttenteEnvoi } from "@/composants/attente";
+import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { MOTIF_ERREUR } from "@/domaine/reservations/choix";
+import { Prevenir } from "../../prevenir";
 import { annuler, type EtatFormulaire } from "../../actions";
 
 /** E3.7 — Le motif est obligatoire : il est noté dans l'historique et dit au visiteur, sauf une erreur de saisie (D-068). */
-export function FormulaireAnnulation({ slug, id, motifs, refus, prevenu, retour, de }: { slug: string; id: string; motifs: readonly string[]; refus: boolean; prevenu: string; retour: string; de?: string | null }) {
-  const [etat, envoyer] = useActionState<EtatFormulaire, FormData>(annuler.bind(null, slug, id), {});
+export function FormulaireAnnulation({ slug, id, version, telephone, motifs, refus, prevenu, retour, de }: { version: string; telephone?: string | null; slug: string; id: string; motifs: readonly string[]; refus: boolean; prevenu: string; retour: string; de?: string | null }) {
+  const [etat, envoyer, envoi] = useActionState<EtatFormulaire, FormData>(annuler.bind(null, slug, id), {});
   const [motif, setMotif] = useState("");
   const erreur = motif === MOTIF_ERREUR;
   return (
-    <form action={envoyer} className="ec-card form" aria-label={refus ? "Refuser la demande" : "Annuler la réservation"}>
+    <form action={envoyer} className="ec-card form saisie-reservation" aria-label={refus ? "Refuser la demande" : "Annuler la réservation"}>
+      <input type="hidden" name="version" value={version} />
+      {!prevenu && <input type="hidden" name="sansEnvoi" value="oui" />}
       {refus && <input type="hidden" name="refus" value="1" />}
       {de && <input type="hidden" name="de" value={de} />}
       <fieldset className="ec-field">
@@ -29,14 +33,14 @@ export function FormulaireAnnulation({ slug, id, motifs, refus, prevenu, retour,
           </p>
         )}
       </fieldset>
-      {!erreur && (
+      {!erreur && prevenu && (
         <label className="ec-field">
           <span className="ec-label">Un mot pour le visiteur (facultatif)</span>
           <textarea className="ec-input" name="mot" rows={3} placeholder="Il sera ajouté au message d'annulation, dans sa langue." />
         </label>
       )}
       <p className="quiet">
-        {erreur ? "Aucun message ne part au visiteur : l'annulation est seulement notée dans l'historique." : prevenu} Les places sont libérées. Cette
+        {erreur ? "Aucun message ne part au visiteur : l'annulation est seulement notée dans l'historique." : prevenu || <Prevenir telephone={telephone} />} Les places sont libérées. Cette
         action ne se rattrape pas.
       </p>
       {etat.erreur && (
@@ -44,6 +48,7 @@ export function FormulaireAnnulation({ slug, id, motifs, refus, prevenu, retour,
           <span className="t">
             <b>Pas enregistré</b>
             {etat.erreur}
+            {etat.erreur === MESSAGES_RESERVATION.perimee && <a className="ec-btn" href={retour}>Recharger la réservation</a>}
           </span>
         </div>
       )}
@@ -51,8 +56,8 @@ export function FormulaireAnnulation({ slug, id, motifs, refus, prevenu, retour,
         <a className="ec-btn" href={retour}>
           Garder la réservation
         </a>
-        <button type="submit" className="ec-btn ec-btn--danger">
-          {erreur ? (refus ? "Refuser sans prévenir" : "Annuler sans prévenir") : refus ? "Refuser et prévenir le visiteur" : "Annuler et prévenir le visiteur"}
+        <button disabled={envoi} type="submit" className="ec-btn ec-btn--danger">
+          {envoi ? "Enregistrement…" : erreur ? (refus ? "Refuser sans prévenir" : "Annuler sans prévenir") : !prevenu ? (refus ? "Refuser la demande" : "Annuler la réservation") : refus ? "Refuser et prévenir le visiteur" : "Annuler et prévenir le visiteur"}
         </button>
         <AttenteEnvoi />
       </div>
