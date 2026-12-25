@@ -34,11 +34,11 @@ maj: 2026-12-25
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites, sauf le retrait de l'ancienne colonne `flux_jeton` ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain est prêt : `scripts/terrain-essai.sh ordinaire` ([[tests-metier/terrain]]).
-- [ ] **Pris le 25.12.2026, ne pas reprendre :** pages légales, deux onglets, PR A, brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP ».
+- [ ] **Pris le 25.12.2026, ne pas reprendre :** PR A, brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP ».
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois A et D mergées.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
-- [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler. La même offre ouverte dans deux onglets est prise par « Coder la suite du MVP ».
+- [ ] **Réglages ouverts dans deux onglets** : les mentions légales (Réglages, Paiement) et la page de la cave s'enregistrent sans vérifier qu'elles ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour les offres et la première offre des premiers pas le 25.12.2026 ; même remède.
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam. `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
 - [ ] **Retirer la colonne `caves.flux_jeton`** (PR 9 de `corrections-pilote`), une fois la table `flux_jetons` en ligne et vérifiée, et **seulement avec l'accord de Sam** (D-142).
@@ -122,19 +122,17 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts:93` (glisser une réservation au téléphone) a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/connexion.spec.ts:89` a échoué une fois en CI le 25.12.2026 sur la PR #169, texte seul : le code de connexion a été refusé (`erreur=faux`). Cause non établie ; à regarder d'abord, deux tests qui connectent la même personne en même temps. Pour la routine « Ménage du code ».
-- Même offre ouverte dans deux onglets : enregistrer le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158 ; pris, « Coder la suite du MVP »).
 - `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
 - L'alerte du soir compte tous les échecs depuis toujours (#130).
 - Borne des options écrite à deux endroits : `src/db/en-ligne.ts` doit appeler `quantiteOption` (#136).
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
-- Pages légales non liées dans le pied de page de la vitrine (pris, « Coder la suite du MVP ») ; fermeture d'un compte de cave à prévoir.
+- Fermeture d'un compte de cave à prévoir. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172).
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:453`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
 - Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait.
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) ; elle garde l'ancien `flux_jeton` jusqu'à son retrait.
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
-- Défilement des pages légales à 390 px : à vérifier par un essai (audit du 24.12).
 - Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
 
 **Risque**
@@ -178,13 +176,14 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Sam accepte les alertes sur le téléphone et le bilan du mois : dans la référence (E4.7, E4.8, D-145), maquettes à faire.
 
 ### Avant
+- 25.12.2026 — Pages légales liées sur la vitrine et lisibles au téléphone ; la même offre ouverte dans deux onglets ne s'écrase plus ; une traduction refusée par l'IA le dit.
 - 25.12.2026 — Vidéo du jour, demandée par Sam : chaque soir vers 23 h, routine et recette `scripts/video-du-jour/` (D-155). À suivre : son premier passage ; à juger après deux semaines.
 - 25.12.2026 — Skill `verify` : lancer l'application et essayer de la casser avant un merge qui la change (D-140).
 - 25.12.2026 — La file des codeurs : demande de Sam, avis du `directeur-produit` et du `tech-lead`, sept PR planifiées, recoupées avec le pilote et la Suisse (D-152). Trouvé en route : en réel, la démo aurait envoyé de vrais e-mails.
 - 25.12.2026 — Deux routines d'avancement, deux fois par jour chacune (D-142) ; à juger après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
 - 25.12.2026 — Table ronde demandée par Sam sur ce qui manque pour le pilote : six corrections, quatre points autour, quatre réponses de Sam ([[pilote]], D-141). Sam a validé trois caves dans l'ordre (D-148).
 - 25.12.2026 — L'étage 3D montre le travail des agents en direct (D-139) : [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, sans journée rejouée à la demande de Sam (« juste la version live »).
-- 25.12.2026 — Claude et Codex relisent chaque PR en entier (D-138) ; utilité et usage de l'abonnement à juger après 10 PR. À corriger : la même offre ouverte dans deux onglets, le plus ancien écrase l'autre sans prévenir (vu sur la PR #158).
+- 25.12.2026 — Claude et Codex relisent chaque PR en entier (D-138) ; utilité et usage de l'abonnement à juger après 10 PR.
 - 25.12.2026 — `docs/` rangé, trois documents de principes : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md` (D-137). À Sam : les relire, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 - 25.12.2026 — Six routines à heure fixe (D-136) ; premier passage de chacune à constater.
 - 25.12.2026 — Revue des huit agents : un modèle fixe chacun, œil de Sam, terrain d'essai local (D-135). Reste une première campagne des deux testeurs sur ce terrain.

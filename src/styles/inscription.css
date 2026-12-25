@@ -40,7 +40,10 @@
 }
 
 /* Pages « conditions » et « confidentialité » provisoires */
-.texte-legal{max-width:640px;margin:0 auto;padding:var(--space-8) var(--space-4);display:grid;gap:var(--space-4)}
+/* Comme .connexion : la page ne défile pas (application.css), c'est ce bloc qui défile. */
+.texte-legal{flex:1;min-height:0;overflow-y:auto;padding:var(--space-8) max(var(--space-4),calc((100% - 640px)/2));display:grid;align-content:start;justify-items:start;gap:var(--space-4)}
+.texte-legal .mark{padding-inline:0}
+.texte-legal ul{display:grid;gap:var(--space-2);margin:0;padding-left:var(--space-5);list-style:disc}
 
 /* Les quatre premiers pas (D-099) : même carte, un peu plus large */
 .inscription--pas .connexion-boite{max-width:520px}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LIEN_CONNEXION, lienContact } from "../liens";
+import { LIEN_CONDITIONS, LIEN_CONFIDENTIALITE, LIEN_CONNEXION, lienContact } from "../liens";
 
 export function Pied() {
   const contact = lienContact();
@@ -18,7 +18,13 @@ export function Pied() {
             <Link className="ul" href={LIEN_CONNEXION}>Déjà client ? Se connecter</Link>
           </nav>
         </div>
-        <p className="fine">© 2026 EnCave, Fully.</p>
+        <div className="fine">
+          <p>© 2026 EnCave, Fully.</p>
+          <nav aria-label="Informations légales">
+            <Link className="ul" href={LIEN_CONDITIONS}>Conditions d&apos;utilisation</Link>
+            <Link className="ul" href={LIEN_CONFIDENTIALITE}>Confidentialité</Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );

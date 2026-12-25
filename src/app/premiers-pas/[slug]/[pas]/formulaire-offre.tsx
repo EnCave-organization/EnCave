@@ -9,10 +9,11 @@ import { AttenteEnvoi } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { DUREE_PREMIERE_OFFRE, PLACES_PREMIERE_OFFRE } from "@/domaine/inscription/choix";
 import { libelleDuree } from "@/domaine/offres/format";
+import { OffreARecharger } from "@/app/cave/[slug]/offres/offre-a-recharger";
 import { enregistrerPremiereOffre, type EtatPremiereOffre } from "../actions";
 
 export type ModeleAffiche = { position: number; titre: string; prixCentimes: number; dureeMinutes: number; places: number };
-type Depart = { offreId: string; titre: string; prix: string; duree: number; places: number };
+type Depart = { offreId: string; version: string; titre: string; prix: string; duree: number; places: number };
 
 const chf = (centimes: number) => String(centimes / 100).replace(".", ",");
 
@@ -37,6 +38,7 @@ export function FormulaireOffre({ slug, modeles, depart, dictee }: { slug: strin
   return (
     <form action={envoyer} className="form pas-form">
       <input type="hidden" name="offreId" value={depart.offreId} />
+      <input type="hidden" name="version" value={depart.version} />
       <input type="hidden" name="modele" value={modele ?? ""} />
       <input type="hidden" name="duree" value={duree} />
       <input type="hidden" name="places" value={places} />
@@ -126,6 +128,7 @@ export function FormulaireOffre({ slug, modeles, depart, dictee }: { slug: strin
         )}
       </div>
       <p className="quiet pas-aide">Elle sera publiée en français. Tu pourras la traduire et la compléter ensuite.</p>
+      {etat.aRecharger && <OffreARecharger adresse={etat.aRecharger} />}
       <div className="pas-pied">
         <button type="submit" className="ec-btn ec-btn--primary ec-btn--block">
           Continuer

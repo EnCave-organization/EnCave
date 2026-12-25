@@ -1,9 +1,17 @@
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { Icone } from "@/composants/icones";
+
 export const metadata = { title: "Politique de confidentialité · EnCave" };
 
 /** Texte provisoire (D-099) : honnête sur son état, remplacé par Sam avec les mentions légales. */
 export default function PageConfidentialite() {
   return (
     <main className="texte-legal">
+      <Link className="backlink" href="/">
+        <Icone icone={ChevronLeft} />
+        Accueil
+      </Link>
       <p className="mark">EnCave</p>
       <h1 className="title-page">Politique de confidentialité</h1>
       <p className="sum">

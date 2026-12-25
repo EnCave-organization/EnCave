@@ -24,7 +24,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| – | Pages légales liées sur la vitrine, formulaires ouverts dans deux onglets | tout de suite | **pris**, « Coder la suite du MVP » |
 | A | Compter dès le premier jour ce qui ne se rattrape pas | tout de suite | **pris**, « Coder la suite du MVP » |
 | – | Lire en français le brouillon allemand de l'assistant avant de l'envoyer (`recevoirDemande` ne remplit pas `reponseFr`) | après A, même fichier ; petit, sans plan | **pris**, « Coder la suite du MVP » |
 | D | Recopier son carnet sans écrire aux clients (sujet 2) | après A | **pris**, « Coder la suite du MVP » |

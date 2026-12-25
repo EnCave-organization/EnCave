@@ -26,6 +26,12 @@ describe("landing « / »", () => {
     expect(plans.map((p) => texte(p.querySelector(".fv")))).toEqual(["45", "95", "195"]);
   });
 
+  it("lie les deux pages légales dans le pied de page", () => {
+    const { getByRole } = render(<Accueil />);
+    expect(getByRole("link", { name: "Conditions d'utilisation" })).toHaveAttribute("href", "/conditions");
+    expect(getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/confidentialite");
+  });
+
   it("annonce Domaine « bientôt », sans bouton", () => {
     const { container } = render(<Accueil />);
     const domaine = container.querySelectorAll(".plan")[2];
