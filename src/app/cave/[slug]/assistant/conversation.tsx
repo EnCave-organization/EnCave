@@ -262,7 +262,7 @@ export function Conversation({ slug, membre, nom, role }: { slug: string; membre
   useEffect(() => {
     if (!micro) return;
     window.history.replaceState(null, "", window.location.pathname);
-    void parler();
+    if (!ecoute) void parler(); // Déjà à l'écoute : « Dicter » ne doit pas envoyer une phrase à moitié dite.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [micro]);
 

@@ -97,6 +97,10 @@ it("« Dicter » écoute à chaque appui, un simple retour sur l'écran n'ouvre 
   await acces();
   expect(screen.getByRole("button", { name: "J'ai fini" })).toBeEnabled();
   expect(window.location.search).toBe("");
+  dicter();
+  await act(async () => rerender(ecran(page())));
+  expect(screen.getByRole("button", { name: "J'ai fini" })).toBeEnabled();
+  expect(envois.assistant).not.toHaveBeenCalled();
   await act(async () => rerender(ecran(page(), false)));
   await act(async () => rerender(ecran(page())));
   await acces();
