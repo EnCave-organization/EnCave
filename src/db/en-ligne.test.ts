@@ -1,13 +1,17 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as limites from "./limites";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
-import { creerReservation, lireReservation, lireVisiteur } from "./reservations";
+import { chargerListe, confirmerDemande, creerReservation, lireReservation, lireVisiteur, marquerVue } from "./reservations";
+import { chargerCalendrier } from "./calendrier";
+import { lireJournee } from "./jour";
+import { estNouvelle } from "@/domaine/reservations/regles";
 import { envoyerPourCave } from "./notifications";
 import { lireModule, offresDesConditions, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
@@ -398,3 +402,89 @@ it.each(["meme", "distinctes", "saisie"])("20 paires sans interblocage, offres o
   }
   expect(await avecCave(cave.id, (tx) => tx.select().from(reservations), b)).toHaveLength(40);
 }, 60_000);
+
+describe("E4.7 — « Nouvelle » (PR F de mvp-suite)", () => {
+  const etat = async (cave: Cave, id: string) => (await lireReservation(cave.id, id, b))!;
+  async function caveAvecUne(slug: string, m: Record<string, unknown> = {}) {
+    const cave = await nouvelleCave(slug);
+    const offreId = await offre(cave, m);
+    await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+    expect(await reserverEnLigne(cave, demande({ offreId }), ctx("192.0.2." + unique()), b)).toMatchObject({ ok: true });
+    const [r] = await avecCave(cave.id, (tx) => tx.select().from(reservations), b);
+    return { cave, offreId, id: r.id };
+  }
+
+  it("du site : nouvelle dans la liste, l'agenda et Aujourd'hui ; la première ouverture l'éteint, et sa date reste", async () => {
+    const { cave, id } = await caveAvecUne("vue-site");
+    const partout = async () => [
+      (await chargerListe(cave.id, { filtre: "avenir" }, MAINTENANT, "2026-12-01", b)).lignes[0],
+      (await chargerCalendrier(cave.id, b, { reservationsDes: [MARDI] })).reservations[0],
+      (await lireJournee(cave.id, MARDI, b, MAINTENANT)).invites[0],
+    ].map(estNouvelle);
+    expect(await partout()).toEqual([true, true, true]);
+    const avant = await etat(cave, id);
+    expect((await Promise.all([marquerVue(cave.id, id, b), marquerVue(cave.id, id, b)])).sort()).toEqual([false, true]);
+    const apres = await etat(cave, id);
+    expect(apres.vueLe).toBeInstanceOf(Date);
+    // Ouvrir la fiche ne périme pas un formulaire déjà ouvert.
+    expect(apres.modifieeLe).toEqual(avant.modifieeLe);
+    expect(await marquerVue(cave.id, id, b)).toBe(false);
+    expect((await etat(cave, id)).vueLe).toEqual(apres.vueLe);
+    expect(await partout()).toEqual([false, false, false]);
+  });
+
+  it("une autre cave ne peut pas l'éteindre ; un identifiant faux ne fait rien", async () => {
+    const { cave, id } = await caveAvecUne("vue-cloison");
+    expect(await marquerVue(caveB.id, id, b)).toBe(false);
+    expect(await marquerVue(cave.id, "pas-un-id", b)).toBe(false);
+    expect((await etat(cave, id)).vueLe).toBeNull();
+  });
+
+  it("saisie par la cave : jamais nouvelle ; à payer ou annulée : pas de pastille, et rien ne se marque pendant le paiement", async () => {
+    const { cave, offreId, id } = await caveAvecUne("vue-statuts");
+    const saisie = await creerReservation(cave, { ...demande({ offreId }), contact: "", canal: "telephone", forcer: false }, MAINTENANT, b);
+    expect(estNouvelle(await etat(cave, saisie.id))).toBe(false);
+    for (const statut of ["a_payer", "annulee_visiteur"] as const) {
+      await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut }).where(eq(reservations.id, id)), b);
+      expect(estNouvelle(await etat(cave, id))).toBe(false);
+    }
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "a_payer" }).where(eq(reservations.id, id)), b);
+    expect(await marquerVue(cave.id, id, b)).toBe(false);
+    // Payée ensuite : elle est bien nouvelle.
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "confirmee" }).where(eq(reservations.id, id)), b);
+    expect(estNouvelle(await etat(cave, id))).toBe(true);
+  });
+
+  it("pointée « Arrivé » avant d'être ouverte : plus de pastille, mais sa première ouverture se note", async () => {
+    const { cave, id } = await caveAvecUne("vue-venue");
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "venue" }).where(eq(reservations.id, id)), b);
+    expect(estNouvelle(await etat(cave, id))).toBe(false);
+    expect(await marquerVue(cave.id, id, b)).toBe(true);
+    expect((await etat(cave, id)).vueLe).toBeInstanceOf(Date);
+  });
+
+  it("une demande confirmée depuis la liste, sans ouvrir la fiche, n'est plus nouvelle", async () => {
+    const { cave, id } = await caveAvecUne("vue-demande", { confirmation: "par_la_cave" });
+    expect(estNouvelle(await etat(cave, id))).toBe(true);
+    await confirmerDemande(cave.id, id, b);
+    expect(estNouvelle(await etat(cave, id))).toBe(false);
+  });
+
+  it("migration 0027 : les réservations d'avant sont marquées dans chaque cave, sous un rôle sans passe-droit", async () => {
+    const une = await caveAvecUne("vue-migration-1");
+    const deux = await caveAvecUne("vue-migration-2");
+    const texte = readFileSync("src/db/migrations/0027_reservation_vue.sql", "utf8");
+    const reprise = texte.split("--> statement-breakpoint").filter((x) => !/ALTER TABLE|lock_timeout/.test(x));
+    expect(reprise.join("")).toContain("SET LOCAL ROLE encave_app");
+    const [{ rolbypassrls, rolsuper }] = (await b.execute(sql`select rolbypassrls, rolsuper from pg_roles where rolname = 'encave_app'`)).rows as { rolbypassrls: boolean; rolsuper: boolean }[];
+    expect([rolbypassrls, rolsuper]).toEqual([false, false]);
+    await b.transaction(async (tx) => {
+      for (const x of reprise) await tx.execute(sql.raw(x));
+    });
+    for (const { cave, id } of [une, deux]) {
+      const r = await etat(cave, id);
+      expect(r.vueLe).toEqual(r.creeeLe);
+      expect(estNouvelle(r)).toBe(false);
+    }
+  });
+});

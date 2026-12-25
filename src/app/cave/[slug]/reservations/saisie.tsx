@@ -40,7 +40,9 @@ export type Edition = {
   options: OptionReservee[];
   prixDevisCentimes: number | null;
   montantCentimes?: number | null;
+  /** Payé en ligne, remboursements déduits. */
   paye?: number;
+  rembourse?: number;
 };
 
 /**
@@ -740,8 +742,8 @@ function Formulaire({
       {edition?.montantCentimes != null && montant !== null && montant !== edition.montantCentimes && (
         <div role="status">
           <p>Le total passe de {formaterChf(edition.montantCentimes)} à {formaterChf(montant)}.</p>
-          {!!edition.paye && <p>{formaterChf(edition.paye)} déjà payés en ligne. {edition.paye < montant
-            ? "Le reste se règle sur place." : edition.paye > montant ? "Vérifie le trop-perçu. Aucun remboursement automatique." : "Tout est réglé."}</p>}
+          {!!(edition.paye || edition.rembourse) && <p>{formaterChf(edition.paye ?? 0)} déjà payés en ligne{edition.rembourse ? `, ${formaterChf(edition.rembourse)} remboursés déduits` : ""}. {(edition.paye ?? 0) < montant
+            ? edition.rembourse ? "Solde à vérifier." : "Le reste se règle sur place." : (edition.paye ?? 0) > montant ? "Vérifie le trop-perçu. Aucun remboursement automatique." : "Tout est réglé."}</p>}
         </div>
       )}
       {prixManquant && <p role="alert">{MESSAGES_RESERVATION.surDevis}</p>}

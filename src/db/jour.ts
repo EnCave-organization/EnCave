@@ -13,7 +13,7 @@ import { payeNet, remboursePar } from "@/domaine/paiement/regles";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { ETATS_A_TRAITER } from "@/domaine/demandes/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
-import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, type EtatDevis, type StatutReservation, type TypeMessage } from "@/domaine/reservations/regles";
+import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, type Canal, type EtatDevis, type StatutReservation, type TypeMessage } from "@/domaine/reservations/regles";
 import type { OptionReservee } from "@/domaine/reservations/regles";
 import { ERREUR_PREVENU } from "@/domaine/notifications/choix";
 import { MESSAGES_JOUR, REGLES_SUIVI } from "@/domaine/jour/regles";
@@ -30,6 +30,8 @@ export type InviteDuJour = {
   remarques: string;
   noteApres: string;
   statut: StatutReservation;
+  canal: Canal;
+  vueLe: Date | null;
   devis: EtatDevis | null;
   options: OptionReservee[];
   montantCentimes: number | null;
@@ -38,7 +40,7 @@ export type InviteDuJour = {
   rembourse: number;
 };
 
-export type ATraiter = { modifieeLe: Date; id: string; nom: string; personnes: number; date: string; heure: string; devis: EtatDevis | null; tenueJusquAu: Date | null };
+export type ATraiter = { modifieeLe: Date; id: string; nom: string; personnes: number; date: string; heure: string; statut: StatutReservation; canal: Canal; vueLe: Date | null; devis: EtatDevis | null; tenueJusquAu: Date | null };
 
 /** Un message que le visiteur n'a pas reçu, pour une visite à venir. */
 export type NonParti = { id: string; reservationId: string; type: TypeMessage; nom: string; date: string; heure: string };
@@ -75,6 +77,8 @@ export function lireJournee(caveId: string, date: string, b?: Base, maintenant =
           remarques: reservations.remarques,
           noteApres: reservations.noteApres,
           statut: reservations.statut,
+          canal: reservations.canal,
+          vueLe: reservations.vueLe,
           devis: reservations.devis,
           options: reservations.options,
           montantCentimes: reservations.montantCentimes,
@@ -107,6 +111,9 @@ export function lireJournee(caveId: string, date: string, b?: Base, maintenant =
           personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
           date: reservations.date,
           heure: reservations.heure,
+          statut: reservations.statut,
+          canal: reservations.canal,
+          vueLe: reservations.vueLe,
           devis: reservations.devis,
           tenueJusquAu: reservations.tenueJusquAu,
         })

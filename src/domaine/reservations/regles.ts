@@ -8,7 +8,7 @@ import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
 import { formaterChf } from "@/domaine/offres/format";
-import { CANAUX, type EtatDevis, type StatutReservation } from "./choix";
+import { CANAUX, type Canal, type EtatDevis, type StatutReservation } from "./choix";
 import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
@@ -90,6 +90,16 @@ export function personnes(r: { adultes: number; enfants: number }): number {
 
 /** E3.2 — Seules les réservations annulées libèrent leurs places. */
 export const STATUTS_ANNULES: readonly StatutReservation[] = ["annulee_cave", "annulee_visiteur"];
+
+/** E4.7 — Prise par un visiteur sur le site, et que personne de la cave n'a encore ouverte. */
+export function estNouvelle(r: { canal: Canal; statut: StatutReservation; vueLe: Date | null }): boolean {
+  return aMarquerVue(r) && (r.statut === "confirmee" || r.statut === "demandee");
+}
+
+/** E4.7 — Ouvrir cette fiche compte comme une première lecture, aussi quand la visite est déjà faite. Pas pendant le paiement : la réservation n'est pas encore prise. */
+export function aMarquerVue(r: { canal: Canal; statut: StatutReservation; vueLe: Date | null }): boolean {
+  return r.canal === "site" && r.statut !== "a_payer" && r.vueLe === null;
+}
 
 export function tientDesPlaces(statut: StatutReservation): boolean {
   return !STATUTS_ANNULES.includes(statut);
