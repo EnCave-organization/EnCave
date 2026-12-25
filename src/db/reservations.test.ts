@@ -417,7 +417,7 @@ describe("E3.1 — réseau coupé : la saisie a changé entre les deux envois", 
   it("autre visiteur, jour, heure ou offre : refusé avec la première réservation, puis enregistré sous une clé neuve", async () => {
     const s = saisie({ date, nom: "Jean Rey", contact: "079 000 00 31", cleSoumission: crypto.randomUUID() });
     const premiere = await creerReservation(caveA, s, MAINTENANT, b);
-    const autres = [{ nom: "Luc Favre", contact: "079 000 00 32" }, { date: "2027-03-23" }, { heure: "15:00" }, { offreId: devis }];
+    const autres = [{ nom: "Luc Favre", contact: "079 000 00 32" }, { contact: "079 000 00 34" }, { date: "2027-03-23" }, { heure: "15:00" }, { offreId: devis }];
     for (const autre of autres) {
       const e = await creerReservation(caveA, { ...s, ...autre }, MAINTENANT, b).catch((x: unknown) => x);
       expect(e).toBeInstanceOf(PremierEnvoiArrive);

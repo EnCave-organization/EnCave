@@ -177,7 +177,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
       {/* Un bandeau qui reste : si la saisie a été corrigée entre les deux envois, c'est la première qui compte. */}
       {q.fait === "deja" && (
         <div className="banner banner--attention" role="status">
-          <span className="t">Déjà enregistrée au premier envoi. Vérifie-la.</span>
+          <span className="t">Déjà enregistrée au premier envoi. Si tu as changé quelque chose après la coupure, ce n&apos;est pas repris : vérifie-la.</span>
         </div>
       )}
       {typeof q.erreur === "string" && Object.hasOwn(MESSAGES_JOUR, q.erreur) && (

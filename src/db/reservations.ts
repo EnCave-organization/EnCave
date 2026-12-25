@@ -283,9 +283,11 @@ async function memeVisite(tx: Transaction, id: string, s: NouvelleReservation) {
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(eq(reservations.id, id));
   const { email, telephone } = normaliserContact(s.contact);
+  // Le nom seul ne suffit pas si les coordonnées se contredisent : deux « Jean Rey » sont deux visiteurs.
+  const autreContact = (!!email && !!r.email && email !== r.email) || (!!telephone && !!r.telephone && telephone !== r.telephone);
   const memeVisiteur = s.visiteurId
     ? s.visiteurId === r.visiteurId
-    : (!!email && email === r.email) || (!!telephone && telephone === r.telephone) || sansAccents(s.nom.trim()) === sansAccents(r.nom);
+    : (!!email && email === r.email) || (!!telephone && telephone === r.telephone) || (!autreContact && sansAccents(s.nom.trim()) === sansAccents(r.nom));
   if (memeVisiteur && r.offreId === s.offreId && r.date === s.date && r.heure === s.heure) return;
   throw new PremierEnvoiArrive(MESSAGES_RESERVATION.premierEnvoi.replace("{visite}", `${r.nom}, ${libelleJour(r.date)}, ${r.heure}`), id);
 }

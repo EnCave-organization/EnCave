@@ -166,9 +166,9 @@ function Formulaire({
   const [choix, setChoix] = useState<{ offreId: string; date: string } | undefined>(
     brouillon?.date ? { offreId: initial.offreId, date: brouillon.date } : undefined,
   );
-  // Après un essai sans réponse, la clé reste celle de la saisie : quitter l'écran et y revenir en apporte une neuve, donc un doublon.
+  // Après un essai sans réponse, la clé reste celle de la saisie : quitter l'écran et y revenir en apporte une neuve, donc un doublon. Se reconnecter aussi : le brouillon la garde.
   // Jamais gardée après un succès : la réservation suivante serait prise pour la précédente.
-  const [cleGardee, garderCle] = useState<string>();
+  const [cleGardee, garderCle] = useState(brouillon?.soumission || undefined);
   const [accepte, setAccepte] = useState(false);
   const offreId = choix?.offreId ?? initial.offreId;
   const date = choix?.date ?? initial.date;
@@ -210,7 +210,7 @@ function Formulaire({
     if (resultat?.connexion && resultat.reprise && membre) {
       try {
         const valeurs = Object.fromEntries([...fd.entries()].filter(([k]) =>
-          ["version", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
+          ["version", "soumission", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
         sessionStorage.setItem(cleBrouillon(membre, resultat.reprise), JSON.stringify({ le: Date.now(), valeurs }));
       } catch { /* La connexion reste accessible même sans stockage. */ }
       window.location.assign(resultat.connexion);

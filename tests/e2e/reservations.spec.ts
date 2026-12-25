@@ -462,7 +462,7 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   await recherche;
   await enregistrer();
   await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
-  await expect(page.getByText("Déjà enregistrée au premier envoi. Vérifie-la.")).toBeVisible();
+  await expect(page.getByText("Déjà enregistrée au premier envoi. Si tu as changé quelque chose après la coupure, ce n'est pas repris : vérifie-la.")).toBeVisible();
   await uneSeule(page, visiteur);
 
   // Un autre client mis dans la même saisie après la coupure : l'écran montre la première, puis enregistre la seconde.
@@ -501,7 +501,7 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
   await expect(ici.getByLabel("Nom")).toHaveValue(parti);
   await valider();
-  await expect(page.getByText("Déjà enregistrée au premier envoi. Vérifie-la.")).toBeVisible();
+  await expect(page.getByText("Déjà enregistrée au premier envoi. Si tu as changé quelque chose après la coupure, ce n'est pas repris : vérifie-la.")).toBeVisible();
   await uneSeule(page, parti);
 
   // La saisie suivante est neuve : elle ne retombe pas sur la réservation d'avant.

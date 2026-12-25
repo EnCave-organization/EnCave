@@ -157,11 +157,11 @@ it("une date d'une autre année dit l'année", () => {
   allerLe(DIMANCHE);
   expect(screen.getByRole("button", { name: "Dim. 17 janv. 2027" })).toBeVisible();
 });
-it("la reconnexion garde l'heure libre", async () => {
+it("la reconnexion garde l'heure libre et la clé du premier envoi", async () => {
   const assign = vi.fn();
   vi.stubGlobal("location", { ...window.location, assign });
   vi.mocked(enregistrer).mockResolvedValueOnce({ connexion: "/connexion", reprise: "cle" });
-  const { unmount } = render(saisie({ membre: "m" }));
+  const { unmount } = render(saisie({ membre: "m", cleSoumission: "cle-1" }));
   autreHeure();
   taper("14:30");
   fireEvent.submit(screen.getByRole("form"));
@@ -169,7 +169,7 @@ it("la reconnexion garde l'heure libre", async () => {
   vi.unstubAllGlobals();
   expect(JSON.parse(sessionStorage.getItem(cleBrouillon("m", "cle"))!).valeurs).toMatchObject({ heure: "14:30", libre: "oui" });
   unmount();
-  render(saisie({ membre: "m", reprise: "cle" }));
+  render(saisie({ membre: "m", reprise: "cle", cleSoumission: "cle-2" }));
   expect(await screen.findByText(/Saisie retrouvée/)).toBeVisible();
-  expect(poste()).toMatchObject({ heure: "14:30", libre: "oui" });
+  expect(poste()).toMatchObject({ heure: "14:30", libre: "oui", soumission: "cle-1" });
 });
