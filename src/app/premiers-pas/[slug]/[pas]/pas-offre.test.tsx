@@ -4,7 +4,7 @@ import type { CaveConnectee } from "@/app/acces";
 import { PasOffre } from "./pas-offre";
 
 // Pilote : la dictée réussie revient sur la même page (`?offre=…&dicte=1`), et Next garde l'écran monté.
-const offre = (id: string, titre: string, prixCentimes: number) => ({ id, prixCentimes, dureeMinutes: 90, personnesMax: 10, archiveeLe: null, textes: { fr: { titre, description: "", lieu: "", etat: "relu" } } });
+const offre = (id: string, titre: string, prixCentimes: number) => ({ id, prixCentimes, dureeMinutes: 90, personnesMax: 10, archiveeLe: null, modifieeLe: new Date("2026-12-25T10:00:00Z"), textes: { fr: { titre, description: "", lieu: "", etat: "relu" } } });
 const offres = vi.hoisted(() => ({ liste: [] as unknown[] }));
 vi.mock("@/db/offres", () => ({ listerOffres: async () => offres.liste }));
 vi.mock("@/db/modeles", () => ({ listerModeles: async () => [] }));

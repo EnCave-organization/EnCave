@@ -18,13 +18,12 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 ## La file des codeurs
 > Recoupée le 25.12.2026 avec les corrections du pilote et [[produit/preparer-la-suisse]] (D-152). Les lettres renvoient aux PR de [[produit/plans/mvp-suite]], qui ont leurs tests : pas besoin de rappeler le `planificateur`. La PR qui finit une ligne la retire d'ici. « Pris » : un thread y travaille, une routine n'y touche pas.
 
-**Déjà pris** par le thread « Trouver ce qui manque au pilote » : les écarts de la semaine jouée marqués « pris » dans [[tests-metier/points-ouverts]] (fiche d'une offre, premiers pas), après la PR 172.
+**Déjà pris** par le thread « Trouver ce qui manque au pilote » : les écarts de la semaine jouée marqués « pris » dans [[tests-metier/points-ouverts]] (fiche d'une offre, premiers pas).
 
 **À coder, dans cet ordre**
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| – | Pages légales liées sur la vitrine, formulaires ouverts dans deux onglets | tout de suite | **pris**, « Coder la suite du MVP » |
 | A | Compter dès le premier jour ce qui ne se rattrape pas | tout de suite | **pris**, « Coder la suite du MVP » |
 | – | Lire en français le brouillon allemand de l'assistant avant de l'envoyer (`recevoirDemande` ne remplit pas `reponseFr`) | après A, même fichier ; petit, sans plan | **pris**, « Coder la suite du MVP » |
 | D | Recopier son carnet sans écrire aux clients (sujet 2) | après A | **pris**, « Coder la suite du MVP » |

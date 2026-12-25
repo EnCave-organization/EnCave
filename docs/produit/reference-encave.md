@@ -158,6 +158,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 - Une offre n'est réservable que si elle est publiée et qu'elle a au moins un créneau à venir.
 - Archiver une offre ne supprime pas ses réservations passées ni à venir.
+- Une offre modifiée ailleurs entre-temps (autre onglet, autre personne) n'est jamais écrasée : l'enregistrement est refusé, la saisie reste à l'écran et la fiche propose de recharger la dernière version.
 - Les prix sont en CHF, TVA incluse.
 - Une langue peut arriver après la publication (D-141) : dès que son texte est relu et qu'il a un titre, « Enregistrer » la publie, et le message le dit. Aucune langue publiée n'est retirée ensuite par EnCave, sauf si la cave refait le deuxième pas de l'inscription en changeant le français : la langue revient quand elle la relit ; un texte à relire n'est jamais montré, le visiteur lit alors le français.
 - La cave règle ses langues dans Réglages, « Page de la cave » (le français reste toujours). Quand elle en ajoute une, ses offres publiées dont le texte est déjà relu s'affichent aussi dans cette langue.

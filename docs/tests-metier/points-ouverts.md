@@ -30,7 +30,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 
 | Point | Où | Suite |
 |---|---|---|
-| « Proposer le texte » échoue sans rien dire sur une offre déjà en ligne | Fiche d'une offre | **Pris**, avant la première cave |
+| « Proposer le texte » échoue sans rien dire sur une offre déjà en ligne | Fiche d'une offre | La PR 172 montre maintenant l'échec : à revoir à l'écran |
 | Les « Informations pratiques » (parking, accès) ne sont montrées à aucun visiteur | Page de réservation, messages | **Pris**, avant la première cave |
 | Le téléphone de la cave n'est jamais demandé | Premiers pas | **Pris**, avant la première cave |
 | Cave en attente : « les visiteurs peuvent la réserver » alors que la page est fermée | Premiers pas, offres | **Pris** |

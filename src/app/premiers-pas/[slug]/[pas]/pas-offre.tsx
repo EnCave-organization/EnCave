@@ -14,8 +14,8 @@ export async function PasOffre({ cave, offreDemandee, dictee }: { cave: CaveConn
   const existante = offres.find((o) => o.id === offreDemandee) ?? offres.find((o) => !o.archiveeLe) ?? null;
   const affiches: ModeleAffiche[] = modeles.map((m) => ({ position: m.position, titre: m.titre, prixCentimes: m.prixCentimes, dureeMinutes: m.dureeMinutes, places: m.places }));
   const prix = existante?.prixCentimes;
-  // La dictée revient sur cette même page, que Next garde à l'écran : la clé fait repartir les champs et le dictaphone de l'offre montrée.
-  const cle = existante?.id ?? "neuve";
+  // La dictée revient sur cette même page, que Next garde à l'écran : la clé fait repartir les champs et le dictaphone de l'offre montrée, dans sa dernière version.
+  const cle = existante ? `${existante.id}-${existante.modifieeLe.toISOString()}` : "neuve";
   return (
     <>
       <Barre pas="offre" retour={`/premiers-pas/${cave.slug}/cave`} />
@@ -31,6 +31,7 @@ export async function PasOffre({ cave, offreDemandee, dictee }: { cave: CaveConn
         dictee={dictee}
         depart={{
           offreId: existante?.id ?? "",
+          version: existante?.modifieeLe.toISOString() ?? "",
           titre: existante ? titreOffre(existante) : "",
           prix: prix ? String(prix / 100).replace(".", ",") : "",
           duree: existante?.dureeMinutes ?? cave.offreDureeMinutesDefaut ?? DUREE_PREMIERE_OFFRE.defaut,
