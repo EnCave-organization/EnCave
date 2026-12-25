@@ -17,7 +17,7 @@ Huit tâches planifiées du Project réveillent le chef de cave à heure fixe : 
 - **Rien trouvé, rien dit.** Ferme le thread sans message. Le point du lundi est la seule exception.
 - **Un contrôle qui n'a pas pu tourner n'est pas un contrôle réussi.** Accès refusé, outil absent, journal vide : dis-le à Sam en une ligne, avec ce qu'il faut faire.
 - **Prouve avant de corriger.** Un bug se rejoue, un code mort se vérifie par une recherche dans tout le dépôt, une doc fausse se compare au code ou à la décision.
-- **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si la PR de la même routine de la semaine passée est encore ouverte, termine-la au lieu d'en ouvrir une autre.
+- **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si un passage précédent de la même routine a laissé une PR ouverte et que plus personne n'y travaille, termine-la au lieu d'en ouvrir une autre. Une PR qui attend Sam, ou la fin du week-end tant que le gel dure, ne compte pas : laisse-la telle quelle et prends un autre travail.
 - **PR, relecture et merge** selon `.claude/rules/git.md`, avec le regard de `.claude/rules/oeil-de-sam.md`. Une PR reste petite : ce qui dépasse va dans « Mémoire de pilotage » de `docs/progression.md`.
 - **Jamais** de dépense, de message à une cave ou à un visiteur, de publication, de changement dans Vercel, Neon, Stripe ou Brevo. Une question de vision ou de stratégie va dans « À trancher par Sam ».
 - **Week-end (D-141) :** dès qu'une vraie cave est en service, aucun merge de code du vendredi midi au dimanche soir, sauf réparation urgente. La PR attend, prête.
@@ -30,11 +30,11 @@ Elles font avancer EnCave quand Sam n'est pas là. Une petite tâche tient en un
 **Avant de choisir, à chaque passage :**
 1. Liste les threads et les PR ouverts. Un travail qu'un autre thread mène, ou qu'il a annoncé, est pris : n'y touche pas, et évite les mêmes fichiers de code. `docs/progression.md` et `docs/decisions.md` sont partagés par tous : juste avant de merger, fusionne `main` et vérifie que ton numéro de décision est encore libre.
 2. Si le passage précédent de la même routine travaille encore, ferme ce thread sans rien commencer. Sans activité depuis trois heures, compte-le comme arrêté.
-3. S'il a laissé une PR ouverte et que plus personne n'y travaille, termine-la : c'est ton travail du passage. Une PR qui attend Sam ou la fin du week-end reste telle quelle et ne compte pas : prends un autre travail.
+3. Une PR laissée ouverte par un passage précédent passe avant un nouveau sujet (règles communes) : c'est ton travail du passage.
 4. Annonce ton choix sur la checklist de ton thread, pour que les autres le voient.
 
 **Toujours :**
-- Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé ou attend Sam : pas de second sujet dans la foulée.
+- Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé, ou attend Sam ou la fin du week-end : pas de second sujet dans la foulée.
 - Ce que Sam doit faire ou trancher n'est jamais fait à sa place. Un choix qui bloque part en carte de décision, une seule fois ; ne relance pas aux passages suivants, le point du lundi s'en charge.
 - Rien à prendre : ferme le thread sans message, sans inventer du travail. Sinon, trois lignes à Sam : ce qui est fait, ce que ça change pour une cave, ce qui l'attend.
 
