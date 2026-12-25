@@ -1,5 +1,5 @@
 /**
- * E6.7 et E6.8 — Les outils de l'assistant (D-141) : chacun lit EnCave ou prépare une fiche, aucun n'écrit.
+ * E6.7 et E6.8 — Les outils de l'assistant (D-143) : chacun lit EnCave ou prépare une fiche, aucun n'écrit.
  * Les droits du rôle sont vérifiés à chaque appel, et ce que l'IA envoie est relu par un schéma.
  */
 import { listerDemandes, placesEntre } from "@/db/demandes";

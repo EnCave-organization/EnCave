@@ -17,7 +17,7 @@ maj: 2026-12-25
 |---|---|---|
 | E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne. Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
 | E5 Page et module de réservation `/r/<cave>` | En ligne, trois langues, page de la cave enrichie, lisible par les assistants IA | D-072, D-112, D-116 |
-| E6 Assistant | L'assistant de la cave discute, se souvient et cherche dans EnCave (D-141). Messages de visiteurs : en ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113, D-141 |
+| E6 Assistant | L'assistant de la cave discute, se souvient et cherche dans EnCave (D-143). Messages de visiteurs : en ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113, D-143 |
 | E7 Jour J | En ligne | D-078 |
 | E8 Paiement | Stripe en **mode test** ; TWINT attend la validation de Stripe par cave | D-079, D-083 |
 | Inscription et connexion | En libre-service, publication selon le domaine de l'e-mail | D-075, D-099, D-125 |
@@ -32,6 +32,8 @@ maj: 2026-12-25
 ## Prochaines actions
 
 **Agents**
+- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]]. Les corrections de l'application (1 à 6) sont lancées le 25.12 ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Terrain d'essai** : la base locale est créée sans UTF-8, la recherche avec accents y échoue à tort. Ajouter l'encodage à `initdb` dans `scripts/terrain-essai.sh`.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler.
@@ -40,7 +42,7 @@ maj: 2026-12-25
 - [ ] **Jeton du flux d'agenda, avant la première vraie cave** : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
-- [ ] **Assistant de la cave (D-141)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
+- [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
@@ -59,7 +61,8 @@ maj: 2026-12-25
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux. Sam a aussi des contacts à Chamoson. Conditions du pilote fixées (D-127, D-130).
+- **Première cave pilote :** Sam propose Ardévaz (Chamoson), la Cave du Portail (Fully) et Pierre-Elie Carron. Recommandé : dans cet ordre, si Ardévaz n'est pas déjà bien servie par son outil de réservation. Conditions fixées (D-127, D-130).
+- **Pilote** ([[pilote]]) : le contact donné aux caves et le délai de réponse le samedi, les critères de réussite, les trous de l'accord.
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, textes légaux, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
@@ -67,7 +70,7 @@ maj: 2026-12-25
 - **Guichet commun pour les assistants IA (D-112) :** il touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8), 5 dans [[produit/vision-ia-2031]] (section 9).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
-- **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de facturer.
+- **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
 
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
@@ -137,8 +140,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 25.12.2026 — L'assistant discute
-- Demande de Sam : « il faut vraiment un assistant qui discute, parle, questionne ». Fait (D-141) : l'IA mène la conversation avec des outils de recherche, prépare des fiches, et la cave valide. Essayé avec la vraie IA sur un aperçu Vercel.
+- Demande de Sam : « il faut vraiment un assistant qui discute, parle, questionne ». Fait (D-143) : l'IA mène la conversation avec des outils de recherche, prépare des fiches, et la cave valide. Essayé avec la vraie IA sur un aperçu Vercel.
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
+
+### 25.12.2026 — Table ronde : ce qui manque pour le pilote
+- Demande de Sam. Vigneron, secrétaire et tech lead ont rendu leur avis, le chef de cave a tranché : six corrections dans l'application, quatre points autour, cinq réponses de Sam ([[pilote]], D-141). Sam propose trois caves : Ardévaz, la Cave du Portail, Pierre-Elie Carron.
 
 ### 25.12.2026 — Les bureaux d'EnCave en direct
 - L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, vue en direct par Sam le 25.12.2026. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
@@ -156,19 +162,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 25.12.2026 — Six routines
 - Demande de Sam, d'après l'usage de Boris Cherny : garde du soir, casseur d'app, docs à jour, ménage du code, registre des caves, point du lundi (D-136). Consignes : `.claude/routines.md`. La tâche du soir laisse maintenant une trace au journal. À constater : le premier passage de chaque routine.
 
-### 25.12.2026 — Revue des huit agents
-- Demande de Sam : garder les 8 agents, un modèle fixe pour chacun, travail à la demande seulement, et un chef de cave qui regarde chaque résultat comme lui. Fait (D-135) : fiches à jour, règle `.claude/rules/oeil-de-sam.md`, terrain d'essai local (`scripts/terrain-essai.sh`, `docs/tests-metier/terrain.md`), équipe de la factory à jour.
-- Reste : une première campagne des deux testeurs sur le terrain local, à la prochaine demande.
-
-### 25.12.2026 — Ménage des skills
-- Revue des 24 skills avec Sam : 14 supprimés (réseaux sociaux, design hors `ux-ui`, GSAP inutilisé, `fin-de-session`), 10 gardés. `humanizer` gère le français (`francais.md`). La clôture d'un thread est une liste courte dans `.claude/rules/chef-de-cave.md` (D-133).
-- Suite : revue des huit agents. Plugin `ponytail` retiré, sa règle est dans la fiche du codeur (D-134). À regarder : le journal ci-dessous dépasse de loin ses 5 entrées.
-
-### 25.12.2026 — Fin de T3 Code, retour dans le Project
-- Demande de Sam : quitter T3 Code, faire le ménage sans toucher au code de l'app. Fait (D-132) : `T3/`, `docs/cerveau/` et la branche `carnet` retirés, règles allégées, l'utile du carnet repris ci-dessus. Codex ne sert plus qu'à relire les PR.
-- Suite : revue des huit agents de `.claude/agents/` avec Sam, dans son propre thread ; puis l'équipe affichée par `factory/page/projet.json` à mettre à jour.
-
 ### Avant
+- 25.12.2026 — Ménage des skills : détail dans sa décision.
+- 25.12.2026 — Revue des huit agents : détail dans sa décision.
+- 25.12.2026 — Fin de T3 Code, retour dans le Project ; Codex relit seulement les PR (D-132).
 - 25.12.2026 — L'étage 3D de la factory, module autonome `factory/` (D-131). Le direct reste à faire, si Sam valide le rendu.
 - 25.12.2026 — Sam confirme D-125 (D-128) et fixe le pilote : trois mois gratuits au moins, puis moitié prix à vie (D-127, D-130).
 - 24.12.2026 — Audit à trois modèles et 14 PR de correction avant la cave pilote (#126 à #139) ; navigation mesurée à 233 ms en production.

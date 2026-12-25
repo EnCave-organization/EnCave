@@ -293,7 +293,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E6.5** Présenter le brouillon à la cave : valider, corriger ou refuser d'un geste.
 - **E6.6** Inscrire la réservation dès que le visiteur confirme.
 - **E6.7** Saisie à la voix par le vigneron : « ajoute 6 personnes samedi 15h, groupe Müller ».
-- **E6.8** Une vraie conversation avec le vigneron : il demande comme à un collègue (« on a des réservations bientôt ? »), l'assistant se souvient, questionne et cherche dans EnCave. Il prépare, la cave valide (D-141).
+- **E6.8** Une vraie conversation avec le vigneron : il demande comme à un collègue (« on a des réservations bientôt ? »), l'assistant se souvient, questionne et cherche dans EnCave. Il prépare, la cave valide (D-143).
 - **E6.9** Boîte de réception unique dans le back-office : toutes les demandes, leur état, leur réponse.
 
 **Règles de gestion**

@@ -33,6 +33,6 @@ export const analyseurOpenRouter: Analyseur = (m, ctx) =>
 export const traducteurReponseOpenRouter: TraducteurReponse = async (texte, vers) =>
   (await appeler("traduction_reponse", SCHEMA_JSON_TRADUCTION_REPONSE, consignesTraductionReponse(vers), texte, TraductionReponseImpossible, (x) => schemaTraductionReponse.safeParse(x))).texte;
 
-/** E6.7 et E6.8 — Un tour de la conversation avec la cave (D-141). */
+/** E6.7 et E6.8 — Un tour de la conversation avec la cave (D-143). */
 export type Dialogueur = (d: { messages: MessageConversation[]; outils: object[]; sansOutil: boolean; delaiMs: number }) => Promise<MessageRecu>;
 export const dialogueurOpenRouter: Dialogueur = (d) => converser({ ...d, modele: process.env.OPENROUTER_MODELE_CONVERSATION || REGLAGES_CONVERSATION.modele });

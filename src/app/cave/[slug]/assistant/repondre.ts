@@ -1,5 +1,5 @@
 /**
- * E6.7 et E6.8 — Une question de la cave, de la phrase à la réponse (D-141) : l'IA cherche avec les outils autant de fois
+ * E6.7 et E6.8 — Une question de la cave, de la phrase à la réponse (D-143) : l'IA cherche avec les outils autant de fois
  * qu'il le faut (dans une limite), puis répond. Elle ne peut rien écrire.
  */
 import { dialogueurOpenRouter, type Dialogueur } from "@/connecteurs/openrouter/assistant";

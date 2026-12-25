@@ -1,5 +1,5 @@
 /**
- * E6.7 et E6.8 — L'assistant de la cave discute (D-141). L'IA mène la conversation : elle cherche dans EnCave avec des
+ * E6.7 et E6.8 — L'assistant de la cave discute (D-143). L'IA mène la conversation : elle cherche dans EnCave avec des
  * outils, pose une question quand il manque quelque chose, et prépare des fiches. Les chiffres viennent des outils,
  * et rien ne s'écrit sans un geste de la cave.
  */
