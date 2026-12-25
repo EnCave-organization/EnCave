@@ -16,11 +16,19 @@ export function fusionner(threads, github, maintenant) {
   return [...dites, ...devinees].sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
 }
 
-// `fichiers` est la capacité « files » de la page. Elle limite le nombre d'appels : le journal d'un thread, qui
-// grossit à chaque signalement, n'est relu que si sa taille a changé. Un fichier qui ne passe pas ne bloque pas les
-// autres : `echec` dit pourquoi il manque, et il est repris au tour suivant.
+// `fichiers` est la capacité « files » de la page. Elle limite le nombre d'appels, surtout à l'ouverture : `threads.json`
+// réunit les journaux de tous les threads. Un journal n'est lu à part que si sa taille a changé depuis, un à la fois.
+// `echec` dit ce qui manque encore ; c'est repris au tour suivant.
+const JOURNAUX_PAR_TOUR = 3;
 export function lecteur(fichiers, dossier) {
-  const lus = new Map(); // chemin → { taille, contenu }
+  const lus = new Map(); // « jour/thread.json » → { taille, contenu }
+  const essais = new Map(); // un journal illisible passe derrière ceux qu'on a moins essayés
+  let github = null; // { taille, quand, contenu }
+  const lire = async (chemin) => {
+    const { bytes } = await fichiers.read(chemin);
+    // La taille réellement lue : une lecture en retard sur la liste sera refaite.
+    return { taille: bytes.length, contenu: JSON.parse(new TextDecoder().decode(bytes)) };
+  };
   return async (maintenant) => {
     const entrees = [];
     let cursor;
@@ -30,24 +38,39 @@ export function lecteur(fichiers, dossier) {
       cursor = page.cursor;
     } while (cursor);
     const depuis = new Date(maintenant - 4 * 24 * 60 * MIN).toISOString().slice(0, 10);
-    const jourDe = (e) => e.path.match(/(\d{4}-\d{2}-\d{2})\/[^/]+$/)?.[1];
-    const github = entrees.find((e) => e.path.endsWith("/github.json") || e.path === "github.json");
-    const threads = entrees.filter((e) => jourDe(e) >= depuis);
+    const cle = (e) => e.path.match(/\d{4}-\d{2}-\d{2}\/[^/]+$/)?.[0];
+    const racine = (nom) => entrees.find((e) => e.path === nom || e.path.endsWith(`/${nom}`));
+    const threads = entrees.filter((e) => cle(e)?.slice(0, 10) >= depuis);
+    const changes = () => threads.filter((e) => lus.get(cle(e))?.taille !== e.size);
+
     let echec = null;
-    await Promise.all([...threads, ...(github ? [github] : [])].map(async (e) => {
-      if (e !== github && lus.has(e.path) && lus.get(e.path).taille === e.size) return;
-      try {
-        const { bytes } = await fichiers.read(e.path);
-        // La taille réellement lue : une lecture en retard sur la liste sera refaite.
-        lus.set(e.path, { taille: bytes.length, contenu: JSON.parse(new TextDecoder().decode(bytes)) });
-      } catch (erreur) {
+    // Quand Claude limite les lectures, on n'insiste pas : le reste attend le tour suivant.
+    const essayer = async (faire) => {
+      if (echec?.code === "rate_limited") return;
+      try { await faire(); } catch (erreur) {
         if (erreur.code === "not_granted") throw erreur;
         // Fichier en cours d'écriture ou effacé : rien d'anormal.
-        if (!(erreur instanceof SyntaxError) && !["changed", "not_found"].includes(erreur.code)
-          && !(echec?.retryAfterMs > (erreur.retryAfterMs ?? 0))) echec = erreur; // le plus long délai demandé l'emporte
+        if (!(erreur instanceof SyntaxError) && !["changed", "not_found"].includes(erreur.code) && (!echec || erreur.code === "rate_limited")) echec = erreur;
       }
-    }));
-    if (echec && !lus.size) throw echec;
-    return { echec, activites: fusionner(threads.flatMap((e) => lus.get(e.path)?.contenu ?? []), github && lus.get(github.path)?.contenu, maintenant) };
+    };
+    const reunis = racine("threads.json");
+    if (reunis && changes().length > JOURNAUX_PAR_TOUR) await essayer(async () => {
+      const { contenu } = await lire(reunis.path);
+      for (const e of changes()) if (contenu[cle(e)]?.taille === e.size) lus.set(cle(e), contenu[cle(e)]);
+    });
+    const attendus = changes().sort((x, y) => (essais.get(cle(x)) ?? 0) - (essais.get(cle(y)) ?? 0));
+    for (const e of attendus.slice(0, JOURNAUX_PAR_TOUR)) await essayer(async () => {
+      essais.set(cle(e), (essais.get(cle(e)) ?? 0) + 1);
+      lus.set(cle(e), await lire(e.path));
+      essais.delete(cle(e));
+    });
+    // Le relevé GitHub peut changer sans changer de taille : relu au moins une fois par minute.
+    const releve = racine("github.json");
+    if (releve && (releve.size !== github?.taille || maintenant - github.quand >= MIN)) {
+      await essayer(async () => { github = { ...await lire(releve.path), quand: maintenant }; });
+    }
+    if (echec && !lus.size && !github) throw echec;
+    if (attendus.length > JOURNAUX_PAR_TOUR) echec ??= { code: "suite" };
+    return { echec, activites: fusionner(threads.flatMap((e) => lus.get(cle(e))?.contenu ?? []), github?.contenu, maintenant) };
   };
 }

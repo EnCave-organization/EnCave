@@ -86,7 +86,7 @@ test("un fichier inchangé n'est pas relu, un fichier refusé n'arrête pas les 
   assert.deepEqual(lectures, ["bureaux/2026-12-25/y.json", "bureaux/github.json"]);
   contenu["bureaux/2026-12-25/x.json"] = mission("x-bis"); lectures = [];
   assert.deepEqual((await ids()).sort(), ["x-bis", "y"]);
-  assert.deepEqual(lectures, ["bureaux/2026-12-25/x.json", "bureaux/github.json"]);
+  assert.deepEqual(lectures, ["bureaux/2026-12-25/x.json"]);
 });
 
 test("des lectures refusées après une première réussie ne passent pas pour du direct", async () => {
@@ -94,23 +94,65 @@ test("des lectures refusées après une première réussie ne passent pas pour d
   const lire = lecteur({
     list: async () => ({ entries: [{ path: "bureaux/github.json", size: 1 }] }),
     read: async () => { if (refus) throw refus; return { bytes: new TextEncoder().encode(JSON.stringify({ activites: [{ id: titre, agent: "ci", debut: a("10:00"), fin: a("10:10") }] })) }; },
-  }, "bureaux"), tour = () => lire(Date.parse(a("12:00")));
+  }, "bureaux");
+  let minute = 0;
+  const tour = () => lire(Date.parse(a("12:00")) + 60_000 * minute++);
   assert.equal((await tour()).echec, null);
   refus = { code: "rate_limited", retryAfterMs: 120_000 };
   const { echec, activites } = await tour();
   assert.deepEqual([echec, activites[0].id], [refus, "Offre A"]);
-  // Le relevé GitHub peut changer sans changer de taille : il est toujours relu.
+  // Le relevé GitHub peut changer sans changer de taille : il est relu chaque minute.
   refus = null; titre = "Offre B";
   assert.equal((await tour()).activites[0].id, "Offre B");
 });
 
-test("plusieurs refus au même tour : le plus long délai l'emporte", async () => {
-  const delais = { "bureaux/2026-12-25/x.json": 120_000, "bureaux/github.json": 30_000 };
-  const lire = lecteur({
-    list: async () => ({ entries: Object.keys(delais).map((path) => ({ path, size: 1 })) }),
-    read: async (path) => { throw { code: "rate_limited", retryAfterMs: delais[path] }; },
-  }, "bureaux");
-  await assert.rejects(lire(Date.parse(a("12:00"))), { retryAfterMs: 120_000 });
+// Dossier de `n` threads, avec le fichier réuni ; `limite` : nombre de lectures permises avant un refus.
+function partage(n, { limite = Infinity } = {}) {
+  const contenu = {}, tous = {}, etat = { lectures: [], limite };
+  for (let i = 0; i < n; i++) contenu[`2026-12-25/t${i}.json`] = JSON.stringify({ activites: [{ id: `t${i}`, agent: "codeur", debut: a("10:00"), fin: a("10:10") }] });
+  for (const [c, t] of Object.entries(contenu)) tous[c] = { taille: t.length, contenu: JSON.parse(t) };
+  contenu["threads.json"] = JSON.stringify(tous);
+  contenu["github.json"] = JSON.stringify({ activites: [] });
+  return { contenu, etat, fichiers: {
+    list: async () => ({ entries: Object.entries(contenu).map(([c, t]) => ({ path: `bureaux/${c}`, isDirectory: false, size: t.length })) }),
+    read: async (path) => {
+      if (etat.lectures.push(path) > etat.limite) throw { code: "rate_limited", retryAfterMs: 30_000 };
+      return { bytes: new TextEncoder().encode(contenu[path.slice(8)]) };
+    } } };
+}
+
+test("à l'ouverture, deux lectures suffisent pour vingt threads", async () => {
+  const { contenu, etat, fichiers } = partage(20), lire = lecteur(fichiers, "bureaux"), quand = Date.parse(a("12:00"));
+  const { activites, echec } = await lire(quand);
+  assert.deepEqual([activites.length, echec], [20, null]);
+  assert.deepEqual(etat.lectures, ["bureaux/threads.json", "bureaux/github.json"]);
+  // Un journal qui grossit ensuite est lu seul, sans rouvrir le reste.
+  contenu["2026-12-25/t4.json"] = JSON.stringify({ activites: [{ id: "nouveau", agent: "codeur", debut: a("10:00"), fin: a("10:10") }] });
+  etat.lectures = [];
+  assert.ok((await lire(quand)).activites.some((x) => x.id === "nouveau"));
+  assert.deepEqual(etat.lectures, ["bureaux/2026-12-25/t4.json"]);
+});
+
+test("fichier réuni absent ou en retard : les journaux arrivent par petits lots, et la page le sait", async () => {
+  const { contenu, fichiers } = partage(5), lire = lecteur(fichiers, "bureaux"), quand = Date.parse(a("12:00"));
+  contenu["threads.json"] = "{}";
+  const premier = await lire(quand), second = await lire(quand);
+  assert.deepEqual([premier.activites.length, premier.echec.code], [3, "suite"]);
+  assert.deepEqual([second.activites.length, second.echec], [5, null]);
+});
+
+test("trois journaux abîmés n'empêchent pas de lire les suivants", async () => {
+  const { contenu, fichiers } = partage(5), lire = lecteur(fichiers, "bureaux"), quand = Date.parse(a("12:00"));
+  contenu["threads.json"] = "{}";
+  for (const i of [0, 1, 2]) contenu[`2026-12-25/t${i}.json`] = "{ \"activ";
+  await lire(quand);
+  assert.deepEqual((await lire(quand)).activites.map((x) => x.id), ["t3", "t4"]);
+});
+
+test("quand Claude limite les lectures, la page garde ce qu'elle a et n'insiste pas", async () => {
+  const { etat, fichiers } = partage(20, { limite: 1 }), lire = lecteur(fichiers, "bureaux");
+  const { activites, echec } = await lire(Date.parse(a("12:00")));
+  assert.deepEqual([activites.length, echec.code, etat.lectures.length], [20, "rate_limited", 2]);
 });
 
 test("rien de lisible : la lecture échoue avec sa raison", async () => {
@@ -142,6 +184,16 @@ test("la commande ferme sa mission dans le fichier du jour où elle a commencé"
   assert.equal(mission.detail, "Vert");
   assert.ok(mission.fin);
   assert.notEqual(noter("debut", "inconnu", "x").status, 0);
+});
+
+test("le fichier réuni redonne chaque journal récent, avec sa taille en octets", () => {
+  const partage = mkdtempSync(join(tmpdir(), "partage-"));
+  const recent = new Date().toISOString().slice(0, 10), texte = JSON.stringify({ activites: [{ id: "é" }] });
+  mkdirSync(join(partage, "bureaux", recent), { recursive: true });
+  writeFileSync(join(partage, "bureaux", recent, "autre.json"), texte);
+  assert.equal(spawnSync(process.execPath, [fileURLToPath(new URL("noter.mjs", import.meta.url)), "reunir"], { env: { ...process.env, FACTORY_PARTAGE: partage } }).status, 0);
+  const tous = JSON.parse(readFileSync(join(partage, "bureaux", "threads.json"), "utf8"));
+  assert.deepEqual(tous[`${recent}/autre.json`], { taille: Buffer.byteLength(texte), contenu: JSON.parse(texte) });
 });
 
 test("une mission oubliée ne prend pas le résultat de la suivante", () => {
