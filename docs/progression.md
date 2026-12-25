@@ -34,7 +34,7 @@ maj: 2026-12-25
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites, sauf le retrait de l'ancienne colonne `flux_jeton` ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine d'une vraie cave est jouée ; ses restes sont dans [[tests-metier/points-ouverts]].
-- [ ] **Pris le 25.12.2026, ne pas reprendre :** brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP ».
+- [ ] **Pris le 25.12.2026, ne pas reprendre :** PR D, B, E et F par le thread « Coder la suite du MVP ».
 - [ ] **Pris le 25.12.2026 par le thread « Trouver ce qui manque au pilote » :** les écarts marqués « pris » dans [[tests-metier/points-ouverts]] (fiche d'une offre, premiers pas).
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois D mergée.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -173,6 +173,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
 
 ### Avant
+- 25.12.2026 — Un brouillon allemand ou anglais de l'assistant se lit aussi en français, sans appel à l'IA : c'est le même message composé deux fois.
 - 25.12.2026 — Le journal compte dès le premier jour ce que fait l'assistant : brouillons envoyés tels quels, corrigés ou refaits à la main, questions posées, réservations inscrites. Des oui et des non, jamais un texte. Un brouillon de plusieurs lignes garde maintenant sa lecture en français une fois validé.
 - 25.12.2026 — Pages légales liées sur la vitrine et lisibles au téléphone ; la même offre ouverte dans deux onglets ne s'écrase plus ; une traduction refusée par l'IA le dit.
 - 25.12.2026 — MVP cadré ([[produit/mvp]], D-146, D-147) et jalons suisses choisis par Sam : la Suisse entière, Vaud en deuxième, environ cent caves (D-149, [[produit/jalons-suisse]]). Le souvenir de dégustation peut être envoyé au visiteur (D-154).

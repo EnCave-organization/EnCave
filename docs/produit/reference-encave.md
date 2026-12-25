@@ -303,7 +303,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E6.2** Reconnaître une demande de réservation parmi les messages entrants, et ignorer le reste.
 - **E6.3** Extraire la date souhaitée, le nombre de personnes, la langue et les demandes particulières.
 - **E6.4** Vérifier les disponibilités et rédiger une réponse dans la langue du visiteur, avec un ou plusieurs créneaux proposés.
-- **E6.5** Présenter le brouillon à la cave : valider, corriger ou refuser d'un geste.
+- **E6.5** Présenter le brouillon à la cave : valider, corriger ou refuser d'un geste. Écrit dans une autre langue, il se lit aussi en français, avant l'envoi et après, tant que la cave n'a pas corrigé le texte.
 - **E6.6** Inscrire la réservation dès que le visiteur confirme.
 - **E6.7** Saisie à la voix par le vigneron : « ajoute 6 personnes samedi 15h, groupe Müller ».
 - **E6.8** Une vraie conversation avec le vigneron : il demande comme à un collègue (« on a des réservations bientôt ? »), l'assistant se souvient, questionne et cherche dans EnCave. Il prépare, la cave valide (D-143).

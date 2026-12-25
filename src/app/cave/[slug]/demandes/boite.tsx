@@ -140,6 +140,9 @@ function Compris({ d }: { d: FicheDemande }) {
   );
 }
 
+/** Un texte de la cave, traduit : sinon c'est un brouillon de l'assistant, reconnu aux créneaux qu'il propose. */
+const ecriteParLaCave = (d: FicheDemande) => !!d.reponseFr && !d.creneauxProposes.length;
+
 /** La réponse écrite par la cave : en français, l'assistant traduit (E6.4, règle « dans la langue du visiteur »). */
 function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titre: string }) {
   const etranger = d.langue !== LANGUE_DE_SAISIE;
@@ -153,7 +156,7 @@ function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titr
           rows={5}
           required
           aria-label="Ta réponse"
-          defaultValue={d.reponseFr ?? ""}
+          defaultValue={ecriteParLaCave(d) ? d.reponseFr! : ""}
           placeholder={etranger ? `Écris en français : l'assistant traduit en ${LIBELLES_LANGUE[d.langue].toLowerCase()} et te montre le résultat avant l'envoi.` : "Écris ta réponse."}
         />
         <div className="sh-foot" style={{ marginTop: 0 }}>
@@ -187,7 +190,7 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
     return (
       <section className="ec-card">
         <h2 className="ec-card-title">
-          Réponse proposée <span className="ec-tag ec-tag--ai">{d.reponseFr ? "Traduite par l'IA" : "Brouillon de l'assistant"}</span>
+          Réponse proposée <span className="ec-tag ec-tag--ai">{ecriteParLaCave(d) ? "Traduite par l'IA" : "Brouillon de l'assistant"}</span>
         </h2>
         {passee && <p className="banner banner--attention" role="alert">La date proposée est passée. Écris une nouvelle réponse.</p>}
         <form action={envoyerReponse.bind(null, slug, d.id)} className="form">

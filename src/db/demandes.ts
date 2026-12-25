@@ -178,21 +178,26 @@ export async function recevoirDemande(
       const langueVisiteur = connu?.langue ?? langue;
       const nom = analyse?.nom?.trim() || e.expediteurNom.trim() || connu?.nom || "";
       let reponse: { sujet: string; texte: string } | null = null;
+      let reponseFr: string | null = null;
       if (d && d.etat === "brouillon" && d.offreId && d.personnes) {
         const o = toutes.find((x) => x.id === d.offreId)!;
-        reponse = composerReponse({
-          langue: langueVisiteur,
+        const personnes = d.personnes;
+        const composer = (l: Langue) => composerReponse({
+          langue: l,
           nom: nom || null,
-          offre: { ...o, titre: titreEn(o, langueVisiteur) },
+          offre: { ...o, titre: titreEn(o, l) },
           enLigneDisponible: enLigneDisponible(cave),
           modePaiement: o.modePaiement,
           dateVoulue: analyse!.date!,
-          personnes: d.personnes,
+          personnes,
           creneaux: d.creneaux,
           alternatives: d.alternatives,
-          lien: lienReservation(cave.slug, { langue: langueVisiteur, offreId: o.id, date: d.creneaux[0].date, ...d.personnes }),
+          lien: lienReservation(cave.slug, { langue: langueVisiteur, offreId: o.id, date: d.creneaux[0].date, ...personnes }),
           signature: cave.signature || cave.nom,
         });
+        reponse = composer(langueVisiteur);
+        // La cave relit avant d'envoyer : le même message, composé en français, sans appel à l'IA.
+        if (langueVisiteur !== LANGUE_DE_SAISIE) reponseFr = composer(LANGUE_DE_SAISIE).texte;
       }
       const auto = d?.etat === "brouillon" && d.envoiAuto;
       const [r] = await tx
@@ -218,6 +223,7 @@ export async function recevoirDemande(
           creneaux: d?.creneaux ?? [],
           reponseSujet: reponse?.sujet ?? null,
           reponse: reponse?.texte ?? null,
+          reponseFr,
           valideePar: auto ? "automatique" : null,
           reponduLe: auto ? maintenant : null,
           envoi: auto ? "a_envoyer" : null,

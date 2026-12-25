@@ -24,8 +24,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| – | Lire en français le brouillon allemand de l'assistant avant de l'envoyer (`recevoirDemande` ne remplit pas `reponseFr`) | tout de suite ; petit, sans plan | **pris**, « Coder la suite du MVP » |
-| D | Recopier son carnet sans écrire aux clients (sujet 2) | après la ligne du dessus | **pris**, « Coder la suite du MVP » |
+| D | Recopier son carnet sans écrire aux clients (sujet 2) | tout de suite | **pris**, « Coder la suite du MVP » |
 | B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | après D et la PR qui suit la 168 | **pris**, « Coder la suite du MVP » |
 | E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | après B | **pris**, « Coder la suite du MVP » |
 | F | « Nouvelle » sur une réservation du site (sujet 4) | après D et B | **pris**, « Coder la suite du MVP » |
