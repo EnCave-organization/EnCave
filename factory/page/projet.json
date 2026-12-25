@@ -1,9 +1,9 @@
 {
   "nom": "EnCave",
-  "titre": "La factory EnCave",
+  "titre": "Les bureaux d'EnCave",
   "depot": "EnCave-organization/EnCave",
   "fuseau": "Europe/Zurich",
-  "direct": null,
+  "direct": { "dossier": "bureaux" },
   "couleurs": { "marque": "#8a1c2c", "caisse": "#c08a4e" },
   "salles": {
     "direction": "Chef de cave",

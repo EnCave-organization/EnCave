@@ -902,13 +902,6 @@ maj: 2026-12-25
 **Décidé par :** Sam (points 1 et 2, et le nettoyage du point 3), agent (contenu des documents, rangement)
 **Statut :** active
 
-## D-140 · 25.12.2026 · Skill `verify` : essayer l'application en vrai avant chaque merge qui la change
-**Décision :** (1) Un skill `verify` (`.claude/skills/verify/`) donne la méthode : lancer l'application, jouer le parcours des deux côtés, essayer de le casser, regarder les captures, dire ce qui n'a pas pu être vérifié. (2) Il est obligatoire pour le `codeur` et le `verificateur` dès que l'application change ; sans lui, pas de `OK pour merge`. (3) Il se sert du terrain d'essai de D-135, sans second démarreur. `navigateur.mjs` ouvre une page au téléphone ou à l'ordinateur, déjà connectée, et relève les erreurs.
-**Pourquoi :** Sam, 25.12.2026, d'après un conseil de Boris Cherny, créateur de Claude Code : les résultats sont bien meilleurs quand Claude peut vérifier son travail de bout en bout. Les relectures bloquent souvent des défauts que les tests ne voient pas. Dès le premier essai, il a montré un lien mal placé et une base de test mal réglée.
-**Limites :** en local, ni e-mail réel, ni page Stripe, ni IA, ni photos, ni WhatsApp.
-**Alternatives écartées :** seulement les parcours Playwright de la CI (ils vérifient ce qu'on a pensé à écrire) ; tester sur la démo en production (elle disparaît à la première vraie cave, et le code y est déjà en ligne).
-**Précise :** D-135.
-**Décidé par :** Sam (le skill et son caractère obligatoire), agent (la forme)
 ## D-138 · 25.12.2026 · Claude (Sonnet 5.6) et Codex relisent toute la PR, à chaque fois
 **Décision :** (1) Sur GitHub, Claude relit avec Sonnet 5.6, et toute la PR : chaque fichier changé, avec le code autour. (2) Codex fait pareil ; Sam le veut sur Sol 6.2. (3) Claude relit à l'ouverture et à chaque push, et poste une vraie review GitHub, visible dans « Reviewers », avec les remarques sur les lignes. Il n'approuve jamais. (4) `REVIEW.md` dit quoi chercher, pour les deux ; Codex y arrive par `AGENTS.md`. (5) Chaque remarque est corrigée ou reçoit une réponse avant le merge. Le verdict du `verificateur` reste le seul qui compte pour merger.
 **Pourquoi :** Sam, 25.12.2026 : « j'aimerais qu'il review avec sonnet 5.6 et review systématiquement toute la PR, pareil pour Codex avec Sol 6.2 », et « pourquoi il n'y a jamais de reviewer ? ». Sur les 29 PR #124 à #152, le `verificateur` en a bloqué 20 à la première lecture (la #125 comprise, dont le premier verdict est cité dans le second) ; Claude sur GitHub avait dit OK sur 19 de ces 20. Il lisait une fois, à l'ouverture, en 20 tours au plus, et laissait un simple commentaire. Codex avait fait 11 remarques, dont une seule a reçu une réponse ; celle de la PR #131 était juste et le défaut est resté.
@@ -916,4 +909,22 @@ maj: 2026-12-25
 **Alternatives écartées :** le Code Review géré d'Anthropic (réservé aux forfaits Team et Enterprise, facturé en plus) ; relire seulement le dernier commit après un push (Sam veut toute la PR).
 **Précise :** D-039 et D-132.
 **Décidé par :** Sam (points 1 et 2), agent (points 3 à 5)
+**Statut :** active
+
+## D-139 · 25.12.2026 · Les bureaux d'EnCave en direct : les threads signalent leur travail dans le dossier du Project
+**Décision :** (1) Le chef de cave signale le début et la fin de chaque mission, la sienne et celle de chaque agent, avec `factory/direct/noter.mjs`. (2) Ces signalements vont dans le dossier partagé du Project (`bureaux/`), complétés par un relevé de GitHub. (3) La page est un artefact claude.ai privé, qui lit ce dossier avec le compte de Sam et se met à jour toutes les 15 secondes.
+**Pourquoi :** Sam, 25.12.2026 : « il faut tout adapter à la nouvelle organisation dans claude projet », « voir en live ce qui se passe dans les bureau d'Encave ». Aucun serveur, aucune clé, aucun coût.
+**Limites :** un thread qui oublie de signaler n'apparaît que par ses traces GitHub, et GitHub n'est relu qu'à un signalement. L'adresse est en claude.ai, pas en encave.ch.
+**Alternatives écartées :** des hooks Claude Code qui observent chaque session (automatiques, mais bloqués par le mode auto parce qu'ils surveillent les sessions ; à Sam de les vouloir) ; un projet Vercel à part (stockage, secret et protection d'accès à gérer).
+**Précise :** D-131.
+**Décidé par :** agent
+**Statut :** active
+
+## D-140 · 25.12.2026 · Skill `verify` : essayer l'application en vrai avant chaque merge qui la change
+**Décision :** (1) Un skill `verify` (`.claude/skills/verify/`) donne la méthode : lancer l'application, jouer le parcours des deux côtés, essayer de le casser, regarder les captures, dire ce qui n'a pas pu être vérifié. (2) Il est obligatoire pour le `codeur` et le `verificateur` dès que l'application change ; sans lui, pas de `OK pour merge`. (3) Il se sert du terrain d'essai de D-135, sans second démarreur. `navigateur.mjs` ouvre une page au téléphone ou à l'ordinateur, déjà connectée, et relève les erreurs.
+**Pourquoi :** Sam, 25.12.2026, d'après un conseil de Boris Cherny, créateur de Claude Code : les résultats sont bien meilleurs quand Claude peut vérifier son travail de bout en bout. Les relectures bloquent souvent des défauts que les tests ne voient pas. Dès le premier essai, il a montré un lien mal placé et une base de test mal réglée.
+**Limites :** en local, ni e-mail réel, ni page Stripe, ni IA, ni photos, ni WhatsApp.
+**Alternatives écartées :** seulement les parcours Playwright de la CI (ils vérifient ce qu'on a pensé à écrire) ; tester sur la démo en production (elle disparaît à la première vraie cave, et le code y est déjà en ligne).
+**Précise :** D-135.
+**Décidé par :** Sam (le skill et son caractère obligatoire), agent (la forme)
 **Statut :** active

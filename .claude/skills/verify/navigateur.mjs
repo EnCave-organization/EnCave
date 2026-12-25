@@ -8,7 +8,7 @@ export const CAVE = `${ADRESSE}/cave/trois-murets`;
 export const COMPTES = { proprietaire: "claire@trois-murets.example", bureau: "pierre@trois-murets.example", accueil: "lea@trois-murets.example" };
 
 const DOSSIER = "/tmp/encave-verify";
-/** La session gardée d'un compte, tant que le terrain n'a pas été relancé : l'application limite à 5 codes par heure et par adresse. */
+/** La session gardée d'un compte, tant que le terrain n'a pas été relancé : on évite de se reconnecter à chaque script. */
 const sessionGardee = (compte) => {
   const fichier = `${DOSSIER}/session-${compte}.json`;
   const terrain = "/tmp/encave-terrain/app.pid";
@@ -42,7 +42,7 @@ export async function ouvrir({ surface = "telephone", compte } = {}) {
   const capture = async (nom) => {
     const chemin = `${DOSSIER}/${nom}.png`;
     await page.waitForTimeout(800); // les animations d'entrée sont finies
-    await page.screenshot({ path: chemin });
+    await page.screenshot({ path: chemin, fullPage: true });
     const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     console.log(`${chemin}${debord > 0 ? ` — DÉBORDE de ${debord} px` : ""}`);
   };

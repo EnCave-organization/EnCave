@@ -5,7 +5,7 @@ description: Vérifie un changement d'EnCave en lançant l'application construit
 
 # Vérifier en vrai
 
-Les tests disent que le code fait ce qu'on a écrit. Ici, on regarde si l'application fait ce qu'il faut. Tout se passe en local : base jetable, cave fictive « Trois Murets », et rien ne part vers l'extérieur (e-mails, paiements et IA simulés).
+Les tests disent que le code fait ce qu'on a écrit. Ici, on regarde si l'application fait ce qu'il faut. Tout se passe en local : base jetable, cave fictive « Trois Murets », et rien ne part vers l'extérieur (e-mails et paiements simulés ; ni IA ni photos).
 
 1. **Lance :** `scripts/terrain-essai.sh` (dépendances installées avant : `pnpm install --frozen-lockfile`). L'application construite tourne sur http://localhost:3100, avec une base remise à neuf. Relance-le après chaque changement de code, et entre deux essais qui réservent : les places prises le restent. Comptes, adresses des écrans et garde-fous : `docs/tests-metier/terrain.md` (ses consignes de rapport ne concernent que les deux testeurs).
 
@@ -19,7 +19,7 @@ Les tests disent que le code fait ce qu'on a écrit. Ici, on regarde si l'applic
    await capture("reservations");
    console.log(erreurs); await navigateur.close();
    ```
-   Sans `compte`, tu es un visiteur : `${ADRESSE}/r/trois-murets`. Va jusqu'au bout des deux côtés : ce que le visiteur fait doit se voir chez la cave. Les parcours de `tests/e2e/` montrent les bons sélecteurs. La session de chaque compte est gardée : l'application n'envoie que 5 codes par heure et par adresse. Un visiteur qui réserve beaucoup change d'adresse IP avec l'en-tête `x-forwarded-for`.
+   Sans `compte`, tu es un visiteur : `${ADRESSE}/r/trois-murets`. Va jusqu'au bout des deux côtés : ce que le visiteur fait doit se voir chez la cave. Les parcours de `tests/e2e/` montrent les bons sélecteurs. La session de chaque compte est gardée jusqu'au prochain démarrage du terrain. Les comptes de démonstration n'ont pas de limite de codes, une autre adresse en a une. Un visiteur qui réserve beaucoup change d'adresse IP avec l'en-tête `x-forwarded-for`.
 
 4. **Essaie de casser ton changement.** Prends les cas qui le touchent, et ajoutes-en :
    - appuyer deux fois, revenir en arrière, recharger au milieu, garder deux onglets ouverts ;
@@ -38,4 +38,4 @@ Les tests disent que le code fait ce qu'on a écrit. Ici, on regarde si l'applic
 
 9. **Arrête :** `scripts/terrain-essai.sh stop`. Puis dis ce que tu as essayé, ce que tu as vu, et ce que tu n'as pas pu vérifier. Si l'application n'a pas démarré, donne l'erreur : ne dis jamais que c'est vérifié.
 
-**Ce que le local ne prouve pas :** l'envoi réel d'un e-mail, un paiement Stripe, les réponses de l'IA, WhatsApp. Dis-le quand ton changement y touche.
+**Ce que le local ne prouve pas :** l'envoi réel d'un e-mail, un paiement Stripe, l'IA (elle répond par une erreur, ce n'est pas une régression), les photos, WhatsApp. Dis-le quand ton changement y touche.
