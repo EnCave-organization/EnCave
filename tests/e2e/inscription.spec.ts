@@ -144,7 +144,7 @@ test.describe("inscription des caves (D-099)", () => {
     await page.getByRole("button", { name: "Ma cave n'est pas dans la liste" }).click();
     const [onglet] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "conditions d'utilisation" }).click()]);
     await expect(onglet.getByRole("heading", { name: "Conditions d'utilisation" })).toBeVisible();
-    await expect(onglet.getByText(/en préparation/)).toBeVisible();
+    await expect(onglet.getByRole("heading", { name: "Qui édite EnCave" })).toBeVisible();
     await onglet.close();
     const [onglet2] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "politique de confidentialité" }).click()]);
     await expect(onglet2.getByRole("heading", { name: "Politique de confidentialité" })).toBeVisible();

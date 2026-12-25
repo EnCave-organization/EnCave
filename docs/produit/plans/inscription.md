@@ -11,7 +11,7 @@ maj: 2026-12-05
 **But :** une cave inconnue s'inscrit seule depuis la landing (e-mail, code, « Ouvrir ma cave »), fait ses quatre premiers pas et copie son lien de réservation en moins de 5 minutes, sans validation par Sam.
 
 ## À signaler à Sam (rien de bloquant)
-- **Pages « conditions » et « confidentialité » provisoires** au texte honnête (« en préparation, tu les accepteras de nouveau avant qu'elles s'appliquent »). Sam les remplace avec les mentions légales (déjà dans « Sam » de `progression.md`).
+- **Pages « conditions » et « confidentialité » provisoires** (remplacées le 25.12.2026, D-159) au texte honnête (« en préparation, tu les accepteras de nouveau avant qu'elles s'appliquent »). Sam les remplace avec les mentions légales (déjà dans « Sam » de `progression.md`).
 - **Un champ « Adresse du caveau » s'ajoute au premier pas.** Le registre n'a que la commune ; sans adresse, le lieu de rendez-vous d'une offre serait « Fully ». Facultatif, prérempli avec la commune.
 - **Aucun e-mail réel ne part vers un visiteur tant que Sam n'a pas dit oui (D-064, D-082).** Le code de connexion, lui, part déjà par Brevo : il partira aussi vers les adresses inconnues (voir Risques).
 

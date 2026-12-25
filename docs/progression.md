@@ -58,16 +58,16 @@ maj: 2026-12-25
 - [ ] **Domaine `encave.ch`** (D-116), **avant la première cave** : son lien et son code QR porteront cette adresse. Dans Vercel, retirer `encave.ch` et `www.encave.ch` du projet `encave-app`, puis les ajouter au projet `encave`.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
 - [ ] **Accès à l'API Google Business Profile** (D-114, gratuit, environ 20 min) : [[acces-api-google-business]], puis écrire « demande Google envoyée ».
-- [ ] **Textes légaux** (vitrine et inscription, D-099) : donner le nom de l'éditeur, l'adresse à publier, l'e-mail de contact et le numéro IDE s'il existe. L'agent rédige, puis change `CONDITIONS_VERSION` dans `src/lib/conditions.ts`.
+- [ ] **Textes légaux en ligne depuis le 25.12.2026 (D-159), trois points à confirmer :** la localité (« 1926 Fully », déduite), le numéro IDE si tu en as un, et une relecture par un juriste avant de signer avec la première cave.
 - [ ] **GitHub, depuis un ordinateur** : « Automatically delete head branches » et protection de `main` (étapes dans [[infrastructure]]).
 - [ ] **Instructions du Project** : recoller le texte de `docs/instructions-projet.md`. La version en place cite encore l'ancien repo et `/fin-de-session`.
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Pilote** ([[pilote]]) : le contact donné aux caves et le délai de réponse le samedi, les critères de réussite, les trous de l'accord.
+- **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
-- **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, textes légaux, Vercel Pro et Neon payant (dépenses).
+- **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
 - **Visiteur sans e-mail :** texte à copier dans WhatsApp (gratuit) ou SMS (payant). Sam, 3.12.2026 : « on laisse comme ça pour l'instant ».
 - **Guichet commun pour les assistants IA (D-112) :** il touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
@@ -152,6 +152,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Deuxième lot : le client lit les informations pratiques (parking, accès) et le numéro de la cave jusqu'au soir de la visite, la cave donne son téléphone dès le premier pas, une cave en attente ne lit plus que ses offres sont ouvertes, et retirer une fermeture demande une confirmation.
 - Ancienne copie du lien secret de l'agenda retirée de la base, avec l'accord de Sam (migration 0026). Ne pas remettre en ligne une version d'avant la PR 173 : elle lit la colonne disparue.
 - Le reste est trié dans [[tests-metier/points-ouverts]]. Rapports et captures : fichiers du projet, dossier `pilote/semaine/`.
+- Sam a donné son identité et un numéro d'aide : conditions et confidentialité définitives (D-159), numéro affiché dans « Un souci ? ».
 
 ### 25.12.2026 — Les corrections du pilote
 - Table ronde, puis les corrections de l'application (PR 162, 168 et celle des messages non partis) : langue ajoutée, heure libre, coupure de réseau, e-mail incomplet, messages non partis dans « À faire », « Un souci ? », lien secret de l'agenda dans sa table (D-151).
