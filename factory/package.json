@@ -1,0 +1,11 @@
+{
+  "name": "factory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collecter": "node collecte/github.mjs",
+    "test": "node --test collecte/*.test.mjs page/*.test.mjs",
+    "servir": "python3 -m http.server 4173 --directory page"
+  }
+}

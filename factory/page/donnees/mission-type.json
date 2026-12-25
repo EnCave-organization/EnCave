@@ -1,0 +1,206 @@
+{
+ "source": "exemple",
+ "activites": [
+  {
+   "id": "ex-1",
+   "agent": "chef-de-cave",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Lit la demande",
+   "detail": "Relit la progression et choisit la mission",
+   "debut": "2026-12-21T08:30:00.000Z",
+   "fin": "2026-12-21T08:38:00.000Z"
+  },
+  {
+   "id": "ex-2",
+   "agent": "planificateur",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Écrit le plan",
+   "detail": "Une étape et ses exemples à vérifier",
+   "debut": "2026-12-21T08:38:00.000Z",
+   "fin": "2026-12-21T08:52:00.000Z"
+  },
+  {
+   "id": "ex-3",
+   "agent": "contradicteur",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Cherche les failles",
+   "detail": "Analyse indépendante, sans voir le plan",
+   "debut": "2026-12-21T08:38:00.000Z",
+   "fin": "2026-12-21T08:52:00.000Z"
+  },
+  {
+   "id": "ex-4",
+   "agent": "ux-ui",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Examine la maquette",
+   "detail": "Téléphone et ordinateur",
+   "debut": "2026-12-21T08:40:00.000Z",
+   "fin": "2026-12-21T08:52:00.000Z"
+  },
+  {
+   "id": "ex-5",
+   "agent": "chef-de-cave",
+   "etat": "reunion",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Arbitrage",
+   "detail": "Chaque objection est acceptée ou réfutée, preuve à l'appui",
+   "debut": "2026-12-21T08:52:00.000Z",
+   "fin": "2026-12-21T09:06:00.000Z"
+  },
+  {
+   "id": "ex-6",
+   "agent": "planificateur",
+   "etat": "reunion",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Arbitrage",
+   "detail": "Chaque objection est acceptée ou réfutée, preuve à l'appui",
+   "debut": "2026-12-21T08:52:00.000Z",
+   "fin": "2026-12-21T09:06:00.000Z"
+  },
+  {
+   "id": "ex-7",
+   "agent": "contradicteur",
+   "etat": "reunion",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Arbitrage",
+   "detail": "Chaque objection est acceptée ou réfutée, preuve à l'appui",
+   "debut": "2026-12-21T08:52:00.000Z",
+   "fin": "2026-12-21T09:06:00.000Z"
+  },
+  {
+   "id": "ex-8",
+   "agent": "ux-ui",
+   "etat": "reunion",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Arbitrage",
+   "detail": "Chaque objection est acceptée ou réfutée, preuve à l'appui",
+   "debut": "2026-12-21T08:52:00.000Z",
+   "fin": "2026-12-21T09:06:00.000Z"
+  },
+  {
+   "id": "ex-9",
+   "agent": "codeur",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Écrit les tests, puis le code",
+   "detail": "Tests rouges, correction minimale, tests verts",
+   "debut": "2026-12-21T09:06:00.000Z",
+   "fin": "2026-12-21T09:36:00.000Z"
+  },
+  {
+   "id": "ex-10",
+   "agent": "ux-ui",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Examine le rendu",
+   "detail": "Captures à 390 et 1 280 px",
+   "debut": "2026-12-21T09:36:00.000Z",
+   "fin": "2026-12-21T09:48:00.000Z"
+  },
+  {
+   "id": "ex-11",
+   "agent": "ci",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Lance les tests",
+   "detail": "Types, lint, tests, parcours",
+   "debut": "2026-12-21T09:36:00.000Z",
+   "fin": "2026-12-21T09:44:00.000Z"
+  },
+  {
+   "id": "ex-12",
+   "agent": "verificateur",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Relit le diff",
+   "detail": "Verdict : bloquant, un défaut à corriger",
+   "debut": "2026-12-21T09:48:00.000Z",
+   "fin": "2026-12-21T10:02:00.000Z"
+  },
+  {
+   "id": "ex-13",
+   "agent": "codeur",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Corrige le défaut",
+   "detail": "Un test de plus",
+   "debut": "2026-12-21T10:02:00.000Z",
+   "fin": "2026-12-21T10:16:00.000Z"
+  },
+  {
+   "id": "ex-14",
+   "agent": "ci",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Relance les tests",
+   "detail": "Tests verts",
+   "debut": "2026-12-21T10:16:00.000Z",
+   "fin": "2026-12-21T10:24:00.000Z"
+  },
+  {
+   "id": "ex-15",
+   "agent": "relecteur-claude",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Second avis",
+   "detail": "Relecture de la PR",
+   "debut": "2026-12-21T10:16:00.000Z",
+   "fin": "2026-12-21T10:19:00.000Z"
+  },
+  {
+   "id": "ex-16",
+   "agent": "relecteur-codex",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Second avis",
+   "detail": "Relecture de la PR",
+   "debut": "2026-12-21T10:16:00.000Z",
+   "fin": "2026-12-21T10:19:00.000Z"
+  },
+  {
+   "id": "ex-17",
+   "agent": "secretaire-cave",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Teste au bureau",
+   "detail": "Une journée de réservations",
+   "debut": "2026-12-21T10:16:00.000Z",
+   "fin": "2026-12-21T10:30:00.000Z"
+  },
+  {
+   "id": "ex-18",
+   "agent": "vigneron-novice",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Teste au téléphone",
+   "detail": "Entre deux rangs de vigne",
+   "debut": "2026-12-21T10:16:00.000Z",
+   "fin": "2026-12-21T10:30:00.000Z"
+  },
+  {
+   "id": "ex-19",
+   "agent": "verificateur",
+   "etat": "travail",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Relit à nouveau",
+   "detail": "Verdict : OK pour merge",
+   "debut": "2026-12-21T10:16:00.000Z",
+   "fin": "2026-12-21T10:30:00.000Z"
+  },
+  {
+   "id": "ex-20",
+   "agent": "chef-de-cave",
+   "etat": "livraison",
+   "titre": "Une fonctionnalité, de l'idée à la livraison",
+   "court": "Livre la fonctionnalité",
+   "detail": "PR fusionnée",
+   "debut": "2026-12-21T10:31:00.000Z",
+   "fin": "2026-12-21T10:36:00.000Z",
+   "livreeA": "2026-12-21T10:32:00.000Z"
+  }
+ ]
+}
