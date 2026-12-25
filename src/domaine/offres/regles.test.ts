@@ -404,6 +404,9 @@ describe("Pilote — une langue arrive après la publication", () => {
     expect(languesAPublier(publiee(["fr", "de"], [{ ...de, etat: "a_relire" }]), ["fr", "de"])).toEqual(["fr", "de"]);
     expect(languesAPublier(publiee(["fr", "de"], [de]), ["fr"])).toEqual(["fr", "de"]);
   });
+  it("l'ordre des langues déjà publiées est gardé, la nouvelle va à la fin", () => {
+    expect(languesAPublier(publiee(["de", "fr"], [de, en]), ["fr", "de", "en"])).toEqual(["de", "fr", "en"]);
+  });
   it("un brouillon ne change pas", () => {
     expect(languesAPublier(offre({ languesPubliees: ["fr"], textes: [de] }), ["fr", "de"])).toEqual(["fr"]);
   });
