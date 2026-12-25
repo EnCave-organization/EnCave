@@ -98,7 +98,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Son critère pour le produit : beau, bien fait, utile, rapide et sécurisé.
 - Ses goûts et ses retours, avec ses mots : `.claude/rules/oeil-de-sam.md`.
 
-**À reprendre, quand Sam le demande**
+**À reprendre** (par la routine « Reste à faire », ou quand Sam le demande, D-142)
 - Solde affiché au visiteur après un geste commercial (`src/app/v/[slug]/[jeton]/page.tsx:51`, `src/domaine/notifications/regles.ts:233`).
 - « Sans interruption » à ajouter après « à vie » : vitrine et `reference-encave.md:554` (D-130).
 - Documents d'avant D-129 : `roadmap-5-ans.md:114` et `:141`, `reference-encave.md:528`, `assistant.ts:2` ; `maj` de `docs/technique/sauvegarde.md`.
@@ -138,6 +138,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Deux routines d'avancement
+- Demande de Sam : « Reste à faire » et « Avancer la roadmap », deux fois par jour chacune (D-142, `.claude/routines.md`). À suivre après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
+
 ### 25.12.2026 — Table ronde : ce qui manque pour le pilote
 - Demande de Sam. Vigneron, secrétaire et tech lead ont rendu leur avis, le chef de cave a tranché : six corrections dans l'application, quatre points autour, cinq réponses de Sam ([[pilote]], D-141). Sam propose trois caves : Ardévaz, la Cave du Portail, Pierre-Elie Carron.
 
@@ -154,10 +157,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam : faire de l'ordre, retirer audits, réseaux, vente et dépenses, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
 - À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 
-### 25.12.2026 — Six routines
-- Demande de Sam, d'après l'usage de Boris Cherny : garde du soir, casseur d'app, docs à jour, ménage du code, registre des caves, point du lundi (D-136). Consignes : `.claude/routines.md`. La tâche du soir laisse maintenant une trace au journal. À constater : le premier passage de chaque routine.
-
 ### Avant
+- 25.12.2026 — Six routines d'entretien à heure fixe (D-136) ; premier passage de chacune à constater.
 - 25.12.2026 — Ménage des skills : détail dans sa décision.
 - 25.12.2026 — Revue des huit agents : détail dans sa décision.
 - 25.12.2026 — Fin de T3 Code, retour dans le Project ; Codex relit seulement les PR (D-132).

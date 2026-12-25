@@ -926,3 +926,11 @@ maj: 2026-12-25
 **Alternatives écartées :** ne rien changer dans l'application avant le pilote, reporter `flux_jeton` à la deuxième cave et la restauration au premier mois (avis du tech lead) : ces travaux sont petits, et les deux derniers sont des préalables déjà écrits.
 **Décidé par :** agent
 **Statut :** active
+
+## D-142 · 25.12.2026 · Deux routines font avancer le projet quand Sam n'est pas là
+**Décision :** (1) « Reste à faire » et « Avancer la roadmap » passent deux fois par jour chacune. La première finit une à trois petites tâches de `docs/progression.md` ; la seconde prend le sujet suivant de la roadmap et le chef de cave le répartit entre les agents. (2) Chaque passage regarde d'abord les threads et les PR ouverts, termine ce qui traîne avant de commencer, et s'arrête après un travail. (3) Les règles de la roadmap tiennent : pas de rang ouvert avant sa porte, pas de nouvel écran codé sans maquette validée par Sam. Au bout du rang en cours, la routine prépare le plan et la maquette de l'epic suivant. (4) « Reste à faire » prend aussi la liste « À reprendre » de la mémoire de pilotage, jusque-là réservée aux demandes de Sam : lecture de l'agent, d'après « le reste à faire, maitre de cave s'en occupe ». (5) Une migration qui supprime ou transforme des données attend l'accord de Sam.
+**Pourquoi :** Sam, 25.12.2026 : « comme ça quand je ne suis pas là, le projet avance ». Pour (2) : deux threads sur le même sujet se gênent, et quatre passages par jour pourraient ouvrir plus de PR qu'il ne s'en termine. Pour (3) : les retours des caves pilotes réordonnent la suite, coder d'avance se jetterait.
+**Alternatives écartées :** une seule routine pour tout (les petites tâches passeraient toujours après les gros sujets) ; plusieurs sujets par passage (plus de conflits, plus d'usage de l'abonnement).
+**Complète :** D-136.
+**Décidé par :** Sam (point 1 ; et, le 25.12.2026, le rang 2 préparé seulement, pas codé avant la première cave), agent (le reste)
+**Statut :** active
