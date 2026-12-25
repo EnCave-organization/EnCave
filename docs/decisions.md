@@ -21,7 +21,7 @@ maj: 2026-12-25
 ## D-003 · 30.11.2026 · Vision et promesse
 **Décision :** « Permettre aux caves du Valais de vivre de leur vin en confiant leur bureau à des agents IA, et devenir la référence agentique du vin en Suisse romande. » Promesse : « Toi à la vigne, tes agents au bureau. »
 **Pourquoi :** les vignerons, surtout dans les petites caves, veulent être à la vigne ; le marketing et l'administratif sont ce qu'ils veulent déléguer (retours terrain de Sam).
-**Statut :** active
+**Statut :** active ; l'horizon « Suisse romande » est élargi à la Suisse par D-149
 
 ## D-004 · 30.11.2026 · Roadmap par niveaux, sans dates
 **Décision :** pas de deadlines. La roadmap est une suite de niveaux d'objectifs, chacun = une compétence apprise + un résultat concret.
@@ -970,9 +970,35 @@ maj: 2026-12-25
 **Décidé par :** Sam (l'ajout des deux au produit, « Oui, les deux » le 25.12.2026), agent (le placement au rang 1 dans E4, et le reste)
 **Statut :** active
 
+## D-146 · 25.12.2026 · Le périmètre du MVP et l'ordre de la suite
+**Décision :** (1) Le MVP, c'est le carnet, le lien de réservation, les messages dans la langue du visiteur et la journée du samedi, avec paiement sur place ([[produit/mvp]]). (2) Avant la première cave, les testeurs jouent une semaine dans une cave ordinaire, pas dans une cave de démonstration. (3) Viennent ensuite le carnet recopié sans écrire aux clients, puis le retrait des entrées qui ne marchent pas chez une vraie cave, tous deux avant la première cave. (4) `encave.ch` et l'essai réel de la traduction passent avant la première cave. (5) La maquette de la fiche Google (E9) attend la deuxième cave en service ; le rang 2 reste seulement préparé.
+**Pourquoi :** demande de Sam du 25.12.2026. Dans le code, une cave ouverte avec une adresse d'essai devient une démonstration : elle encaisse en simulation et montre son code. Aucun agent testeur n'a donc passé une semaine dans une vraie cave ; un seul test automatique couvre son premier jour. Un code QR imprimé avec l'adresse de Vercel serait à refaire.
+**Limites :** l'état du MVP a été lu dans le code, pas rejoué. Aucune vraie cave n'a parlé.
+**Alternatives écartées :** commencer par le carnet (il attend trois corrections du même formulaire) ; dessiner la fiche Google maintenant (les maquettes de l'alerte et du bilan passent avant).
+**Précise :** D-142 (l'epic d'avance attend la deuxième cave) et D-144.
+**Décidé par :** agent
+**Statut :** active
+
+## D-147 · 25.12.2026 · La première cave s'inscrit elle-même et a l'assistant dès la première semaine
+**Décision :** (1) La première cave fait son inscription elle-même, Sam à côté d'elle ; un agent la valide pendant le rendez-vous si elle reste en attente. (2) Elle a l'assistant dès la première semaine, en brouillon seulement : elle relit et envoie elle-même. (3) Avant, chaque usage de l'IA est essayé en vrai. Les cent demandes de H-21 se comptent à l'usage et ne sont plus un préalable.
+**Pourquoi :** Sam a choisi ces deux options le 25.12.2026, sur proposition du `directeur-produit`. Voir la cave s'inscrire est le seul moyen de vérifier H-25. L'assistant sépare la formule Cave de la formule Essentiel (D-092) : sans l'essayer, la cave ne saura pas choisir. Une petite cave mettrait des mois à réunir cent demandes.
+**Alternatives écartées :** tout préparer avant le rendez-vous ; attendre cent vraies demandes.
+**Précise :** D-146 et D-099.
+**Décidé par :** Sam (points 1 et 2), agent (point 3)
+**Statut :** active
+
 ## D-148 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
 **Décision :** Sam approche d'abord la Cave Ardévaz (famille Boven, Chamoson), puis la Cave du Portail (Samuel Luisier, Fully), puis Pierre-Elie Carron. Si Ardévaz est déjà bien servie par l'outil de réservation repéré sur son site le 2.12.2026, le Portail passe en premier.
 **Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
 **Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.
 **Décidé par :** Sam
+**Statut :** active
+
+## D-149 · 25.12.2026 · EnCave vise toute la Suisse, Vaud juste après le Valais
+**Décision :** l'horizon passe de la Suisse romande à la Suisse entière, avec environ cent caves. Le Valais d'abord, puis Vaud. Une région s'ouvre seulement quand la précédente a passé sa porte. Sam reste seul, sans employés. Les sept jalons et l'ordre des régions suivantes sont une proposition de l'agent : [[produit/jalons-suisse]].
+**Pourquoi :** Sam a demandé des jalons « niveau suisse » et choisi « Oui, la Suisse, environ cent caves ». Vaud vient en deuxième : même langue, 450 encaveurs (2023), canton voisin. Cent caves est la limite estimée pour une personne seule (roadmap, étape 4).
+**Alternatives écartées :** rester sur la Suisse romande ; viser plus de cent caves, ce qui demanderait des gens sur place.
+**Ne change pas :** la porte du rang 1 (cinq caves qui paient et utilisent l'agenda chaque semaine) passe avant tout, et rien ne se code pour une autre région d'ici là.
+**Précise :** D-003.
+**Décidé par :** Sam (l'horizon, Vaud en deuxième, environ cent caves), agent (les jalons, les raisons, et l'arrêt du code pour une autre région avant la porte du rang 1)
 **Statut :** active

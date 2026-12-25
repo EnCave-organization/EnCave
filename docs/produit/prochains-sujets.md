@@ -7,23 +7,37 @@ statut: proposition, à relire par Sam
 
 # Prochains sujets
 
-> 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient.
-> 2. **À prendre en premier :** recopier son carnet dans EnCave sans écrire à vingt clients.
-> 3. **Ensuite :** l'alerte sur le téléphone et le bilan du mois, que tu as acceptés le 25.12.2026 : maquettes à dessiner. Puis la maquette de la fiche Google.
-> 4. **Le pari à montrer :** ce que ChatGPT répond quand on cherche une cave en Valais.
+> 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
+> 2. **À prendre en premier :** une semaine jouée comme une vraie cave, pas comme la cave de démonstration.
+> 3. **Ensuite :** recopier son carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave.
+> 4. **À te montrer :** les maquettes de l'alerte sur le téléphone et du bilan du mois.
 > 5. **Pour toi :** une question, tout en bas.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
-Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assistant en vraie conversation (PR 160). La suite des tâches est dans [[progression]].
+Déjà en route, pas recopié ici : les cinq corrections restantes de [[pilote]]. La suite des tâches est dans [[progression]].
 
 ## À construire
 
-### 1. Recopier son carnet sans écrire aux clients
+### 1. Une semaine jouée comme une vraie cave
+**État :** `prêt`. Aucun écran ne change. Le terrain se prépare tout de suite ; les testeurs y jouent après les cinq corrections restantes de [[pilote]], pour ne pas relever ce qu'on corrige déjà.
+
+**Le problème.** Le jour de la mise en service, la cave ouvre une application où aucun testeur n'a passé une semaine. Un seul test automatique couvre son premier jour. Nos deux testeurs jouent toujours une cave de démonstration : « Trois Murets », ou une cave ouverte avec une adresse d'essai, que le code traite aussi en démonstration.
+- **D'où on le sait :** lu dans le code le 25.12 (`src/db/inscription.ts`, `src/domaine/paiement/disponibilite.ts`). Une vraie cave a d'autres écrans de paiement, un code de connexion qui ne s'affiche pas, et parfois une attente de validation.
+
+**Ce qui change.** Le terrain d'essai sait ouvrir une cave ordinaire, sans rien affaiblir en production. La `secretaire-cave` et le `vigneron-novice` y jouent le parcours entier : inscription, première offre, lien, réservation d'un visiteur en allemand, samedi, lendemain.
+
+**Réussi quand :** les deux rapports existent, et chaque écart est corrigé ou rangé ici.
+
+**Remarquable ?** Non, c'est nécessaire.
+
+**Hors sujet :** vrais e-mails, Stripe, IA, données d'une vraie cave.
+
+### 2. Recopier son carnet sans écrire aux clients
 **État :** `prêt`, à coder après les corrections 1, 3 et 4 de [[pilote]], qui touchent le même formulaire.
 
 **Le problème.** Une cave démarre un mardi avec vingt réservations dans son carnet. Une fois les e-mails en réel, chaque ligne recopiée avec une adresse envoie une confirmation. Vingt clients reçoivent un message pour une visite réglée au téléphone il y a un mois.
-- **D'où on le sait :** vu par la `secretaire-cave` le 25.12, et vérifié dans le code. Le formulaire annonce la confirmation, sans choix. [[pilote]] le range dans le premier mois ; je le remonte, parce que le carnet se recopie le premier jour.
+- **D'où on le sait :** vu par la `secretaire-cave` le 25.12, et vérifié dans le code. Le formulaire annonce la confirmation, sans choix. Il passe avant la première cave, parce que le carnet se recopie le premier jour.
 
 **Ce qui change pour la cave.** Dans « Nouvelle réservation », une case « Ne pas envoyer de confirmation ».
 - Décochée au départ. Après un enregistrement coché, la saisie suivante la garde cochée et le dit.
@@ -36,12 +50,29 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assis
 
 **Hors sujet :** import de fichier, liste de clients, saisie en tableau.
 
-### 2. Une réservation arrive, le téléphone du vigneron le dit
+### 3. Une cave ne voit que ce qui marche chez elle
+**État :** `prêt`, après le lien « Un souci ? » de [[pilote]], qui touche le même menu.
+
+**Le problème.** Le vigneron ouvre « Plus » et touche « Paiements » : un relevé à zéro, qui le restera. Sa liste « Pour aller plus loin » lui propose « Encaisser en ligne », qui ne peut pas aboutir, et « Recevoir les alertes sur WhatsApp », marqué « Bientôt ».
+- **D'où on le sait :** lu dans le code le 25.12 (`sections.ts`, `src/domaine/inscription/premiers-pas.ts`, `offres/fiche.tsx`). Aucun testeur ne l'a signalé : la cave de démonstration, elle, encaisse en simulation.
+
+**Ce qui change pour la cave.** Tant qu'elle ne peut pas relier Stripe et n'a encaissé aucun paiement : pas d'entrée « Paiements », pas de ligne « Encaisser en ligne », et une nouvelle offre propose seulement les paiements qui marchent. La ligne WhatsApp et la phrase sur Meta reviennent le jour où WhatsApp marche.
+- **À garder :** les mentions légales de la cave, qui se remplissent dans Réglages, Paiement. Une offre déjà réglée sur un acompte ne change pas toute seule.
+
+**Réussi quand :** sur une cave ordinaire, chaque entrée du menu et de la liste mène à quelque chose qui marche. La cave de démonstration ne change pas.
+
+**Remarquable ?** Non, c'est de la finition.
+
+**Hors sujet :** nouveau réglage, ordre des onglets du téléphone, assistant.
+
+### 4. Une réservation arrive, le téléphone du vigneron le dit
 **État :** `maquette à valider par Sam`. Avis du tech lead demandé, puis maquette à dessiner. Dans la référence : E4.7 (D-145).
 
 **Le problème.** Vendredi soir, une famille de Zurich réserve pour samedi 10 h. Le vigneron est à la vigne et n'ouvre pas ses e-mails. Il l'apprend quand la voiture se gare.
 - **D'où on le sait :** le `vigneron-novice` l'a relevé le 25.12. Les alertes partent par e-mail seulement, et rien ne marque une réservation comme nouvelle dans l'application. WhatsApp attend le compte Meta.
 - **Supposé :** qu'un vigneron lit mieux une notification qu'un e-mail. On le demande à la première cave.
+
+**En deux étapes.** D'abord l'application installée, l'alerte, la marque « nouvelle » et le toucher qui ouvre la réservation. La réponse préparée vient ensuite, quand l'assistant a servi chez une cave. La première étape est à avoir pour le premier vigneron seul.
 
 **Ce qui change pour la cave.** EnCave s'installe sur l'écran d'accueil et prévient comme une application : « Samedi 10 h, 4 personnes, en allemand ». Un toucher ouvre la réservation. Pour une demande, sauf groupe ou devis, il ouvre une réponse préparée, à relire et à valider, dans la formule Cave seulement (E6). Cette réponse est à construire pour les demandes venues du site ; elle existe aujourd'hui pour les messages collés dans l'assistant.
 - Une réservation venue du site reste marquée « nouvelle » jusqu'à ce que la cave l'ouvre.
@@ -56,7 +87,7 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assis
 
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
-### 3. Le bilan du mois : « voilà ce qu'EnCave a fait pour toi »
+### 5. Le bilan du mois : « voilà ce qu'EnCave a fait pour toi »
 **État :** `maquette à valider par Sam`. La maquette de l'e-mail reste à dessiner. Dans la référence : E4.8 (D-145), une petite partie des statistiques d'E18. À avoir avant la fin du premier mois de la première cave.
 
 **Le problème.** Après trois mois gratuits, la cave décide de payer 45 ou 95 CHF. Elle se souvient de deux réservations et d'un bug. Sam n'a rien à poser sur la table.
@@ -69,6 +100,8 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assis
 - les réponses préparées par l'assistant, et le délai pour répondre ;
 - les absents.
 
+La part de l'assistant compte : c'est lui qui sépare la formule Cave de la formule Essentiel (D-092).
+
 La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'heure de réponse. Un chiffre nul ou trop petit ne s'affiche pas.
 
 **Réussi quand :** chaque chiffre se retrouve en comptant à la main sur la cave fictive, et la première cave dit au bilan lequel compte pour elle.
@@ -77,23 +110,8 @@ La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'
 
 **Hors sujet :** tableau de bord, graphiques, chiffre d'affaires du vin, statistiques E18.
 
-### 4. La fiche Google de la cave (E9), préparée seulement
-**État :** `maquette à valider par Sam`. La maquette reste à dessiner. Aucun code avant la porte du rang 1.
-
-**Le problème.** Un couple cherche une dégustation sur Google Maps, tombe sur la fiche de la cave et trouve un téléphone, des horaires d'un autre été et aucun bouton pour réserver.
-- **D'où on le sait :** la situation est supposée. Le fait connu : 12 caves sur 224 ont un outil de réservation en ligne, d'après notre scan du 2.12.2026. À vérifier en regardant la fiche des trois caves proposées par Sam.
-
-**Ce qui change pour la cave.** Un bouton « Réserver » et des horaires justes, vendanges comprises, sans ressaisie. Le plan existe : [[produit/plans/e9-fiche-google]].
-
-**À dessiner :** l'étape 0, où la cave copie ce qu'EnCave a préparé, et l'écran « Aujourd'hui sur Google » face à « Ce qu'EnCave propose ».
-
-**Réussi quand :** Sam valide la maquette au téléphone. Plus tard, 10 % des réservations en ligne viennent de la fiche en trois mois (H-43).
-
-**Remarquable :** une fermeture saisie dans EnCave depuis la vigne ferme aussi la fiche Google.
-
-**Hors sujet :** réponses aux avis, création d'une fiche, portails (E10).
-
-### Déjà notés dans [[progression]], du rang 1
+### Déjà notés ailleurs
+- **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après les maquettes de l'alerte et du bilan. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
 - **Alertes à la cave par WhatsApp (E4.4) :** `attend Sam`, l'application Meta d'EnCave.
 - **Relier Gmail et Outlook à l'assistant (E6.1) :** `attend une cave`. D'abord vérifier la règle de sécurité de Google pour lire Gmail.
 - **Paiement en ligne d'une offre que la cave valide elle-même (E8) :** `attend une cave` qui le demande.

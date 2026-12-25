@@ -51,7 +51,7 @@ export async function placesReservees(tx: Transaction, exclure?: string) {
     .groupBy(reservations.offreId, reservations.date, reservations.heure);
 }
 
-/** Tout ce qu'il faut pour calculer les créneaux d'une cave. `exclure` : une réservation qu'on modifie ne compte pas contre elle-même. `jusquAu` : dernier jour utile, pour ne pas charger les rendez-vous d'après. */
+/** Tout ce qu'il faut pour calculer les créneaux d'une cave. `exclure` : une réservation qu'on modifie ne compte pas contre elle-même. `jusquAu` : dernier jour utile ; on garde aussi les rendez-vous du lendemain, une visite peut passer minuit. */
 export async function lireDisponibilites(tx: Transaction, exclure?: string, jusquAu?: DateLocale): Promise<CalendrierEnBase> {
   // Une requête par table, l'une après l'autre : une transaction n'a qu'une connexion.
   const horaires = await tx.select().from(offreHoraires).orderBy(asc(offreHoraires.heure));
@@ -63,7 +63,7 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string, jusq
   const externes = await tx
     .select({ agendaId: evenementsExternes.agendaId, uid: evenementsExternes.uid, debut: evenementsExternes.debut, fin: evenementsExternes.fin, journeeEntiere: evenementsExternes.journeeEntiere, titre: evenementsExternes.titre })
     .from(evenementsExternes)
-    .where(jusquAu ? lt(evenementsExternes.debut, instantDepuis(ajouterJours(jusquAu, 1), "00:00")!) : undefined)
+    .where(jusquAu ? lt(evenementsExternes.debut, instantDepuis(ajouterJours(jusquAu, 2), "00:00")!) : undefined)
     .orderBy(asc(evenementsExternes.debut));
   return {
     horaires: horaires.map((h) => ({ offreId: h.offreId, jour: h.jour, heure: h.heure })),
