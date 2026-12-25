@@ -32,6 +32,8 @@ maj: 2026-12-25
 ## Prochaines actions
 
 **Agents**
+- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]]. Les corrections de l'application (1 à 6) sont lancées le 25.12 ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Terrain d'essai** : la base locale est créée sans UTF-8, la recherche avec accents y échoue à tort. Ajouter l'encodage à `initdb` dans `scripts/terrain-essai.sh`.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler.
@@ -58,7 +60,8 @@ maj: 2026-12-25
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux. Sam a aussi des contacts à Chamoson. Conditions du pilote fixées (D-127, D-130).
+- **Première cave pilote :** Sam propose Ardévaz (Chamoson), la Cave du Portail (Fully) et Pierre-Elie Carron. Recommandé : dans cet ordre, si Ardévaz n'est pas déjà bien servie par son outil de réservation. Conditions fixées (D-127, D-130).
+- **Pilote** ([[pilote]]) : le contact donné aux caves et le délai de réponse le samedi, les critères de réussite, les trous de l'accord.
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, textes légaux, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
@@ -66,7 +69,7 @@ maj: 2026-12-25
 - **Guichet commun pour les assistants IA (D-112) :** il touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8), 5 dans [[produit/vision-ia-2031]] (section 9).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
-- **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de facturer.
+- **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
 
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
@@ -140,6 +143,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam, d'après un conseil de Boris Cherny (Claude Code) : donner à Claude un moyen de vérifier son travail. `/verify` lance le terrain d'essai, joue le parcours, essaie de casser et regarde les captures. Obligatoire pour le codeur et le vérificateur quand l'application change (D-140).
 - Premier essai : la correction des doubles réservations (#148) tient. Le terrain d'essai créait une base sans UTF-8, où « Müller » était introuvable : corrigé dans `scripts/terrain-essai.sh`.
 
+### 25.12.2026 — Table ronde : ce qui manque pour le pilote
+- Demande de Sam. Vigneron, secrétaire et tech lead ont rendu leur avis, le chef de cave a tranché : six corrections dans l'application, quatre points autour, cinq réponses de Sam ([[pilote]], D-141). Sam propose trois caves : Ardévaz, la Cave du Portail, Pierre-Elie Carron.
+
 ### 25.12.2026 — Les bureaux d'EnCave en direct
 - L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, vue en direct par Sam le 25.12.2026. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
 
@@ -153,10 +159,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam : faire de l'ordre, retirer audits, réseaux, vente et dépenses, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
 - À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 
-### 25.12.2026 — Six routines
-- Demande de Sam, d'après l'usage de Boris Cherny : garde du soir, casseur d'app, docs à jour, ménage du code, registre des caves, point du lundi (D-136). Consignes : `.claude/routines.md`. La tâche du soir laisse maintenant une trace au journal. À constater : le premier passage de chaque routine.
-
 ### Avant
+- 25.12.2026 — Six routines à heure fixe (D-136) ; premier passage de chacune à constater.
 - 25.12.2026 — Revue des huit agents : un modèle fixe chacun, œil de Sam, terrain d'essai local (D-135). Reste une première campagne des deux testeurs sur ce terrain.
 - 25.12.2026 — Ménage des skills : 14 supprimés, `humanizer` en français (D-133), plugin `ponytail` retiré (D-134).
 - 25.12.2026 — Fin de T3 Code : Sam revient dans le Project, Codex ne fait plus que relire les PR (D-132).

@@ -928,3 +928,10 @@ maj: 2026-12-25
 **Précise :** D-135.
 **Décidé par :** Sam (le skill et son caractère obligatoire), agent (la forme)
 **Statut :** active
+
+## D-141 · 25.12.2026 · Avant la première cave pilote : six corrections, et pas de mise en production le week-end
+**Décision :** (1) Six corrections de l'application passent avant la première cave ([[pilote]]) : heure libre à la saisie de la cave, langue ajoutée après la publication, saisie gardée quand le réseau coupe, e-mail faux ou non parti visible, lien d'aide, `flux_jeton` dans une table à part. (2) Dès qu'une vraie cave est en service, rien ne part en production du vendredi midi au dimanche soir, sauf réparation urgente ; les routines suivent la même règle. (3) La restauration d'essai de la sauvegarde reste obligatoire avant la première cave.
+**Pourquoi :** table ronde demandée par Sam. Le vigneron et la secrétaire, chacun de son côté, n'ont pas pu noter une visite à une heure hors de l'offre, et une coupure de réseau a effacé une saisie. Une réservation perdue fait revenir la cave à son carnet. Pour (2) : chaque merge de code déploie et rejoue les migrations, et une cave reçoit surtout le samedi.
+**Alternatives écartées :** ne rien changer dans l'application avant le pilote, reporter `flux_jeton` à la deuxième cave et la restauration au premier mois (avis du tech lead) : ces travaux sont petits, et les deux derniers sont des préalables déjà écrits.
+**Décidé par :** agent
+**Statut :** active

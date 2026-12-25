@@ -29,8 +29,9 @@ export async function ouvrir({ surface = "telephone", compte } = {}) {
   page.on("pageerror", (e) => erreurs.push(`page : ${e.message}`));
   page.on("console", (m) => m.type() === "error" && erreurs.push(`console : ${m.text()}`));
   page.on("response", (r) => r.status() >= 400 && erreurs.push(`${r.status()} ${r.url()}`));
-  if (compte && !session) {
-    await page.goto(`${ADRESSE}/connexion`);
+  // Une session gardée peut être morte (essai de déconnexion) : la cave renvoie alors à /connexion.
+  if (compte) await page.goto(session ? CAVE : `${ADRESSE}/connexion`);
+  if (compte && new URL(page.url()).pathname.startsWith("/connexion")) {
     await page.getByLabel("Adresse e-mail").fill(COMPTES[compte]);
     await page.getByRole("button", { name: "Recevoir mon code" }).click();
     const code = (await page.getByText(/ton code est \d{3} \d{3}/).textContent()).match(/(\d{3}) (\d{3})/).slice(1).join("");

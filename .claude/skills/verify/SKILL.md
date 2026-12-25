@@ -19,7 +19,7 @@ Les tests disent que le code fait ce qu'on a écrit. Ici, on regarde si l'applic
    await capture("reservations");
    console.log(erreurs); await navigateur.close();
    ```
-   Sans `compte`, tu es un visiteur : `${ADRESSE}/r/trois-murets`. Va jusqu'au bout des deux côtés : ce que le visiteur fait doit se voir chez la cave. Les parcours de `tests/e2e/` montrent les bons sélecteurs. La session de chaque compte est gardée jusqu'au prochain démarrage du terrain. Les comptes de démonstration n'ont pas de limite de codes, une autre adresse en a une. Un visiteur qui réserve beaucoup change d'adresse IP avec l'en-tête `x-forwarded-for`.
+   Sans `compte`, tu es un visiteur : `${ADRESSE}/r/trois-murets`. Va jusqu'au bout des deux côtés : ce que le visiteur fait doit se voir chez la cave. Les parcours de `tests/e2e/` montrent les bons sélecteurs. La session de chaque compte est gardée jusqu'au prochain démarrage du terrain. Sur le terrain, une adresse en `.example` liée à aucune cave, ou seulement à la démo, n'a pas de limite de codes : ce n'est pas un défaut. Un visiteur qui réserve beaucoup change d'adresse IP avec l'en-tête `x-forwarded-for`.
 
 4. **Essaie de casser ton changement.** Prends les cas qui le touchent, et ajoutes-en :
    - appuyer deux fois, revenir en arrière, recharger au milieu, garder deux onglets ouverts ;
