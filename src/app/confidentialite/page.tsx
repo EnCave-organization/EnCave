@@ -33,7 +33,7 @@ export default function PageConfidentialite() {
           <strong>Ton compte.</strong> Ton nom, ton adresse e-mail, ton rôle et ta cave, pour te connecter, te prévenir des réservations et t&apos;aider.
         </li>
         <li>
-          <strong>Une réservation.</strong> Le nom, l&apos;e-mail, le téléphone et la langue du visiteur, sa visite, ses messages et ses remarques, pour organiser la visite et lui écrire à son sujet. La cave lui envoie des nouvelles seulement s&apos;il l&apos;a accepté.
+          <strong>Une demande ou une réservation.</strong> Le nom, l&apos;e-mail, le téléphone et la langue du visiteur, sa visite, ses messages et ses remarques, pour organiser la visite et lui écrire à son sujet. La cave lui envoie des nouvelles seulement s&apos;il l&apos;a accepté.
         </li>
         <li>
           <strong>L&apos;agenda relié.</strong> Si une cave relie son agenda Google ou Outlook, nous lisons et gardons l&apos;heure et le titre de ses rendez-vous, pour ne pas proposer un créneau déjà pris.
