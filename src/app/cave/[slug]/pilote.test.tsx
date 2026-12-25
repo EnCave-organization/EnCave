@@ -257,7 +257,7 @@ it("V3 — les clients sans e-mail sont dits à part, plus dans « non envoyés 
   expect(screen.getByText(/12 envoyés, 4 clients sans e-mail\./)).not.toHaveTextContent("non envoyé");
 });
 
-it.each([[2, "2 demandes de réservation attendent ta réponse"], [1, "1 demande de réservation attend ta réponse"], [0, null]])(
+it.each([[2, "2 demandes de réservation à suivre"], [1, "1 demande de réservation à suivre"], [0, null]])(
   "S2 — Demandes ne dit pas « Tout est traité » tout seul (%s en attente)", async (reservations, phrase) => {
   const { listerDemandes } = await import("@/db/demandes");
   vi.mocked(listerDemandes).mockResolvedValueOnce({ liste: [], aTraiter: 0, ignoreesSemaine: 0, reservations });

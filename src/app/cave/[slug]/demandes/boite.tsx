@@ -454,7 +454,7 @@ export async function Boite({
       {gere && !aTraiter && reservations > 0 && (
         <div className="banner banner--attention">
           <span className="t">
-            <b>{reservations > 1 ? `${reservations} demandes de réservation attendent ta réponse` : "1 demande de réservation attend ta réponse"}</b>
+            <b>{reservations > 1 ? `${reservations} demandes de réservation à suivre` : "1 demande de réservation à suivre"}</b>
           </span>
           <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations?f=traiter`}>
             Voir les réservations
