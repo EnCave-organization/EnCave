@@ -14,7 +14,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Feuille } from "./feuille";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { libelleJour, libelleJourRelatif, libelleMois } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif, libelleMois } from "@/domaine/calendrier/format";
 import { grilleDuMois, moisAccessibles, moisDe } from "@/domaine/calendrier/grille";
 import { ajouterJours, ajouterMois, estDateLocale, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
 import { JOURS_SEMAINE } from "@/domaine/calendrier/regles";
@@ -26,6 +26,8 @@ export type BornesDate = {
   max?: DateLocale;
   /** Les jours où l'on peut choisir (et qui portent le point) ; sans liste, tout jour entre `min` et `max`. */
   ouverts?: readonly DateLocale[];
+  /** Un jour sans créneau se choisit aussi, sans point : la cave y note une heure libre (E3). */
+  sansCreneau?: boolean;
 };
 
 const dans = (d: DateLocale, { min, max }: BornesDate) => (min && d < min ? min : max && d > max ? max : d);
@@ -144,7 +146,7 @@ export function FeuilleCalendrier({
         {avecPoints && (
           <p className="sd-legende">
             <span className="sd-point" aria-hidden="true" />
-            Des créneaux ce jour-là. Les jours grisés sont fermés ou sans créneau.
+            {bornes.sansCreneau ? "Des créneaux ce jour-là. Les autres jours, tu indiques l'heure." : "Des créneaux ce jour-là. Les jours grisés sont fermés ou sans créneau."}
           </p>
         )}
     </Feuille>
@@ -184,7 +186,7 @@ export function SelecteurDate({
   const choisie = valeur && estDateLocale(valeur) ? valeur : undefined;
   const complet = choisie ? libelleJour(choisie) : vide;
   /** À l'écran, court (deux champs se partagent une ligne de téléphone) ; l'année seulement quand ce n'est pas la nôtre. */
-  const court = choisie ? `${libelleJourRelatif(choisie, bornes.aujourdhui)}${choisie.slice(0, 4) === bornes.aujourdhui.slice(0, 4) ? "" : ` ${choisie.slice(0, 4)}`}` : vide;
+  const court = choisie ? avecAnnee(libelleJourRelatif(choisie, bornes.aujourdhui), choisie, bornes.aujourdhui) : vide;
   return (
     <span className="sd-champ-boite">
       <button type="button" className="ec-input sd-champ" aria-haspopup="dialog" aria-label={`${libelle} : ${complet}`} data-vide={choisie ? undefined : ""} onClick={() => setOuvert(true)}>

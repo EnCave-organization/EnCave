@@ -17,7 +17,7 @@ export type JourGrille = {
   aujourdhui: boolean;
   weekend: boolean;
   choisi: boolean;
-  /** Peut être choisi : dans les bornes, et ouvert quand une liste de jours ouverts est donnée. */
+  /** Peut être choisi : dans les bornes, et ouvert quand une liste de jours ouverts est donnée (sauf `sansCreneau`). */
   actif: boolean;
   /** Le point discret : ce jour a des créneaux (seulement quand on connaît les jours ouverts). */
   point: boolean;
@@ -29,6 +29,8 @@ export type OptionsGrille = {
   max?: DateLocale;
   /** Les jours où l'offre a des créneaux : les autres sont grisés et désactivés. */
   ouverts?: readonly DateLocale[];
+  /** Un jour sans créneau se choisit aussi : la cave y note une heure libre (E3). Le point reste aux jours ouverts. */
+  sansCreneau?: boolean;
   choisi?: DateLocale;
 };
 
@@ -44,7 +46,7 @@ export function grilleDuMois(mois: MoisLocal, o: OptionsGrille): JourGrille[] {
   const jours: JourGrille[] = [];
   for (let d = debut; d <= fin; d = ajouterJours(d, 1)) {
     const dansLesBornes = (!o.min || d >= o.min) && (!o.max || d <= o.max);
-    const actif = dansLesBornes && (!ouverts || ouverts.has(d));
+    const ouvert = dansLesBornes && !!ouverts?.has(d);
     jours.push({
       date: d,
       numero: Number(d.slice(8, 10)),
@@ -52,8 +54,8 @@ export function grilleDuMois(mois: MoisLocal, o: OptionsGrille): JourGrille[] {
       aujourdhui: d === o.aujourdhui,
       weekend: jourDeSemaine(d) >= 6,
       choisi: d === o.choisi,
-      actif,
-      point: actif && ouverts !== null,
+      actif: dansLesBornes && (!ouverts || ouvert || !!o.sansCreneau),
+      point: ouvert,
     });
   }
   return jours;

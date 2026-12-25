@@ -9,6 +9,7 @@ import type { Cave } from "@/db/offres";
 import { ajouterJours, dateLocale, estDateLocale, type DateLocale } from "@/domaine/calendrier/heure";
 import { creneauxDuJour, joursOuverts, type EtatCreneau } from "@/domaine/calendrier/regles";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { HORIZON_SAISIE_CAVE_JOURS } from "@/domaine/reservations/regles";
 import { manquesDans, titreOffre, type Manque } from "@/domaine/offres/regles";
 import { LANGUES, type Langue, type ModePrix } from "@/domaine/offres/choix";
 
@@ -41,7 +42,7 @@ export type DonneesSaisie = {
   jours: DateLocale[];
   /** Les dates proposées à l’ouverture, complétées par la grille locale. */
   ouverts: DateLocale[];
-  /** Le dernier jour réservable (aujourd'hui + l'horizon de la cave). */
+  /** Le dernier jour réservable en ligne (aujourd'hui + l'horizon de la cave). La cave, elle, note jusqu'à deux ans d'avance. */
   horizon: DateLocale;
   creneaux: CreneauSaisie[];
   aujourdhui: DateLocale;
@@ -82,7 +83,8 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
           .map((c) => ({ heure: c.heure, restantes: c.restantes, capacite: c.capacite, etat: c.etat }));
   // Uniquement les places agrégées et plages utiles, sans titre ni identifiant d’agenda.
   const debut = date < aujourdhui ? date : aujourdhui;
-  const fin = date > horizon ? date : horizon;
+  const dernier = ajouterJours(aujourdhui, HORIZON_SAISIE_CAVE_JOURS);
+  const fin = date > dernier ? date : dernier;
   const utile = (x: {date: string}) => x.date >= debut && x.date <= fin;
   const calendrier = {
     ctx,

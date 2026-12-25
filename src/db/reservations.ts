@@ -15,14 +15,16 @@ import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave } from "./notifications";
 import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
-import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
-import { dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { creneauAHeure, type OffreCalendrier } from "@/domaine/calendrier/regles";
+import { ajouterJours, dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
 import {
   actionsPossibles,
   filtrer,
+  HORIZON_SAISIE_CAVE_JOURS,
   libelleHistorique,
   LETTRES_ACCENTUEES,
   montantReservation,
@@ -30,7 +32,9 @@ import {
   MOTIF_ERREUR,
   STATUTS_ANNULES,
   MOTIF_VISITEUR,
+  CHIFFRES_TELEPHONE_MIN,
   normaliserContact,
+  refusContact,
   sansAccents,
   verifierPlace,
   verifierSaisie,
@@ -46,6 +50,13 @@ import {
 
 /** Une saisie refusée par une règle des réservations : le message est pour la cave. */
 export class SaisieReservationRefusee extends Error {}
+
+/** E3.1 — Le premier envoi était arrivé, puis la cave a mis autre chose dans la même saisie : une autre visite, à enregistrer à part. */
+export class PremierEnvoiArrive extends SaisieReservationRefusee {
+  constructor(message: string, readonly reservationId: string) {
+    super(message);
+  }
+}
 
 const HEURE_MS = 3_600_000;
 /** Au-delà, la recherche demande de préciser (la liste reste rapide sur téléphone). */
@@ -78,11 +89,13 @@ export type NouvelleReservation = {
   passeConfirme?: boolean;
   options: { optionId: string; quantite: number }[];
   forcer: boolean | "capacite";
+  /** E3 — La cave a choisi elle-même une heure hors des horaires de l'offre. Jamais posé par le visiteur ni l'assistant. */
+  heureLibre?: boolean;
   /** Réserver pour un visiteur connu (depuis sa fiche). */
   visiteurId?: string;
 };
 
-export type ChangementReservation = { montantAffiche?: number | null; version?: string; options?: NouvelleReservation["options"]; date: string; heure: string; adultes: number; enfants: number; remarques: string; forcer: boolean };
+export type ChangementReservation = { montantAffiche?: number | null; version?: string; options?: NouvelleReservation["options"]; date: string; heure: string; adultes: number; enfants: number; remarques: string; forcer: boolean; heureLibre?: boolean };
 
 type Ligne = typeof reservations.$inferSelect;
 
@@ -115,7 +128,7 @@ export async function offreVerrouillee(tx: Transaction, offreId: string) {
 
 /**
  * E3.2 et E3.6 — Le créneau visé a-t-il la place ? Calculé comme l'agenda (E2), avec les réservations en base.
- * Une offre sur demande accepte toute date et heure à venir.
+ * Une offre sur demande accepte toute date et heure à venir ; les autres aussi avec `heureLibre` (jamais pour un visiteur).
  */
 async function controlerPlace(
   tx: Transaction,
@@ -126,10 +139,11 @@ async function controlerPlace(
   personnes: number,
   forcer: NouvelleReservation["forcer"],
   maintenant: Date,
-  { exclure, passeConfirme, parVisiteur }: { exclure?: string; passeConfirme?: boolean; parVisiteur?: boolean },
+  { exclure, passeConfirme, parVisiteur, heureLibre }: { exclure?: string; passeConfirme?: boolean; parVisiteur?: boolean; heureLibre?: boolean },
 ) {
   if (!estDateLocale(date) || !estHeureLocale(heure) || !instantDepuis(date, heure)) refuser(MESSAGES_RESERVATION.date);
-  const c = await creneauVise(tx, cave, o, date, heure, maintenant, exclure);
+  if (date > ajouterJours(dateLocale(maintenant), HORIZON_SAISIE_CAVE_JOURS)) refuser(MESSAGES_RESERVATION.tropLoin);
+  const c = await creneauVise(tx, cave, o, date, heure, maintenant, exclure, heureLibre && !parVisiteur);
   if (!c) refuser(MESSAGES_RESERVATION.heure);
   if (parVisiteur && (o.modeDisponibilite === "sur_demande" || c.etat !== "ouvert")) refuser(MESSAGES_RESERVATION.heure);
   if (c.debut <= maintenant && !passeConfirme) refuser(MESSAGES_RESERVATION.passe);
@@ -146,8 +160,9 @@ async function controlerPlace(
 /**
  * Le créneau visé, calculé comme l'agenda (E2) avec les réservations en base, ou `undefined` s'il n'existe pas.
  * Une offre sur demande accepte toute date et heure : le créneau est celui que la cave et le visiteur choisissent.
+ * `heureLibre` : la cave seule vise une heure hors de la grille (E3).
  */
-export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, date: string, heure: string, maintenant: Date, exclure?: string) {
+export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, date: string, heure: string, maintenant: Date, exclure?: string, heureLibre = false) {
   const dispo = await lireDisponibilites(tx, exclure);
   const autres = await tx
     .select({ id: offres.id, statut: offres.statut, archiveeLe: offres.archiveeLe, personnesMax: offres.personnesMax, dureeMinutes: offres.dureeMinutes, delaiMinHeures: offres.delaiMinHeures, modeDisponibilite: offres.modeDisponibilite })
@@ -160,7 +175,8 @@ export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.
     // E2.6 — Une offre sur demande n'est jamais bloquée par un rendez-vous d'un agenda relié.
     dispo.externes = [];
   }
-  return creneauxDuJour(calcul, date, autres, dispo, contexteDe(cave, maintenant)).find((x) => x.heure === heure && !x.horsGrille);
+  const c = creneauAHeure(calcul, date, heure, autres, dispo, contexteDe(cave, maintenant));
+  return c?.horsGrille && !heureLibre ? undefined : c;
 }
 
 /** Le visiteur : connu par son id, ou retrouvé par e-mail ou téléphone, sinon créé. Jamais par le nom seul. */
@@ -172,21 +188,30 @@ export async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleR
     return v.id;
   }
   const { email, telephone } = normaliserContact(s.contact);
-  if (email || telephone) {
-    const [v] = await tx
-      .select({ id: visiteurs.id })
-      .from(visiteurs)
-      .where(email ? eq(visiteurs.email, email) : eq(visiteurs.telephone, telephone!))
-      .limit(1);
-    if (v) return v.id;
+  const connu = await trouverParContact(tx, email, telephone);
+  if (connu) {
+    // Ce qui manque à sa fiche est complété ; ce qu'elle contient n'est jamais remplacé.
+    const complet = { email: connu.email ?? email, telephone: connu.telephone ?? telephone };
+    if (complet.email !== connu.email || complet.telephone !== connu.telephone) {
+      await tx.update(visiteurs).set(complet).where(eq(visiteurs.id, connu.id));
+      await noter(tx, caveId, "visiteur", connu.id, "modifie");
+    }
+    return connu.id;
   }
   const [v] = await tx.insert(visiteurs).values({ caveId, nom: s.nom.trim(), email, telephone, langue }).returning({ id: visiteurs.id });
   await noter(tx, caveId, "visiteur", v.id, "cree");
   return v.id;
 }
 
-/** Un numéro suisse sans le 0 du début compte 9 chiffres (79 123 45 67). */
-const CHIFFRES_TELEPHONE_MIN = 9;
+/** Le visiteur de la cave qui a cet e-mail, sinon ce téléphone. */
+async function trouverParContact(tx: Transaction, email: string | null, telephone: string | null) {
+  for (const ou of [email && eq(visiteurs.email, email), telephone && eq(visiteurs.telephone, telephone)]) {
+    if (!ou) continue;
+    const [v] = await tx.select().from(visiteurs).where(ou).limit(1);
+    if (v) return v;
+  }
+  return null;
+}
 
 /**
  * E3.1 — Le visiteur déjà connu de la cave pour ce téléphone ou cet e-mail : la saisie reprend sa langue
@@ -197,18 +222,7 @@ export function visiteurParContact(caveId: string, contact: string, b?: Base): P
   // Un numéro à moitié tapé ne désigne personne : on attend au moins un numéro suisse complet sans indicatif.
   const telephoneComplet = telephone && telephone.replace(/\D/g, "").length >= CHIFFRES_TELEPHONE_MIN ? telephone : null;
   if (!email && !telephoneComplet) return Promise.resolve(null);
-  return avecCave(
-    caveId,
-    async (tx) => {
-      const [v] = await tx
-        .select({ id: visiteurs.id, nom: visiteurs.nom, email: visiteurs.email, langue: visiteurs.langue })
-        .from(visiteurs)
-        .where(email ? eq(visiteurs.email, email) : eq(visiteurs.telephone, telephoneComplet!))
-        .limit(1);
-      return v ?? null;
-    },
-    b,
-  );
+  return avecCave(caveId, (tx) => trouverParContact(tx, email, telephoneComplet), b);
 }
 
 export type DoublonPossible = {
@@ -242,9 +256,12 @@ export async function doublonsPossibles(caveId: string, contact: string, date: s
   return { nom: v.nom, email: v.email, langue: v.langue, reservations: lignes };
 }
 
+/** `deja` : un premier envoi de la même saisie l'avait créée, sa réponse s'est perdue (réseau coupé). */
+export type ReservationCreee = { id: string; numero: number; deja?: true };
+
 /** E3.1 — Saisie par la cave. Confirmée d'emblée, sauf offre sur devis : demande à chiffrer (E3.8). */
-export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<{ id: string; numero: number }> {
-  const refus = verifierSaisie(s);
+export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<ReservationCreee> {
+  const refus = verifierSaisie(s) ?? refusContact(s.contact);
   if (refus) return Promise.reject(new SaisieReservationRefusee(refus));
   return avecCave(cave.id, (tx) => creerDans(tx, cave, s, maintenant), b);
 }
@@ -258,15 +275,39 @@ export async function soumissionPrecedente(tx: Transaction, caveId: string, cle:
   return r;
 }
 
+/** Refuse si la réservation déjà enregistrée n'est pas celle de la saisie (autre visiteur, jour, heure ou offre) : rien ne se perd en silence. */
+async function memeVisite(tx: Transaction, id: string, s: NouvelleReservation) {
+  const [r] = await tx
+    .select({ creation: journal.details, offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, visiteurId: visiteurs.id, nom: visiteurs.nom, email: visiteurs.email, telephone: visiteurs.telephone })
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .leftJoin(journal, and(eq(journal.objetId, reservations.id), eq(journal.objet, "reservation"), inArray(journal.action, ["creee", "demande_creee"])))
+    .where(eq(reservations.id, id))
+    .limit(1);
+  // Un collègue a pu déplacer la visite depuis : on compare à ce qui avait été envoyé, pas à ce qu'elle est devenue.
+  const envoye = { offreId: r.offreId, date: r.date, heure: r.heure, ...(r.creation as { saisie?: Pick<NouvelleReservation, "offreId" | "date" | "heure"> } | null)?.saisie };
+  const { email, telephone } = normaliserContact(s.contact);
+  // Le nom seul ne suffit pas si les coordonnées se contredisent : deux « Jean Rey » sont deux visiteurs.
+  const autreContact = (!!email && !!r.email && email !== r.email) || (!!telephone && !!r.telephone && telephone !== r.telephone);
+  const memeVisiteur = s.visiteurId
+    ? s.visiteurId === r.visiteurId
+    : (!!email && email === r.email) || (!!telephone && telephone === r.telephone) || (!autreContact && sansAccents(s.nom.trim()) === sansAccents(r.nom));
+  if (memeVisiteur && envoye.offreId === s.offreId && envoye.date === s.date && envoye.heure === s.heure) return;
+  throw new PremierEnvoiArrive(MESSAGES_RESERVATION.premierEnvoi.replace("{visite}", `${r.nom}, ${libelleJour(r.date)}, ${r.heure}`), id);
+}
+
 /** La réservation écrite dans la transaction de l'appelant (une demande inscrite, par exemple). La saisie est déjà vérifiée. */
-export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservation, maintenant: Date): Promise<{ id: string; numero: number }> {
+export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservation, maintenant: Date): Promise<ReservationCreee> {
   if (s.cleSoumission !== undefined) {
     if (!estUuid(s.cleSoumission)) refuser(MESSAGES_RESERVATION.action);
     const precedente = await soumissionPrecedente(tx, cave.id, s.cleSoumission);
-    if (precedente) return { id: precedente.id, numero: precedente.numero };
+    if (precedente) {
+      await memeVisite(tx, precedente.id, s);
+      return { id: precedente.id, numero: precedente.numero, deja: true };
+    }
   }
   const o = await offreVerrouillee(tx, s.offreId);
-  const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, { passeConfirme: s.passeConfirme });
+  const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, { passeConfirme: s.passeConfirme, heureLibre: s.heureLibre });
   const langue = s.langue as Langue;
   const options = await optionsChoisies(tx, o.id, s.options.map(c => ({ ...c, quantite: quantiteOption(c.quantite, s.adultes + s.enfants) })));
   const surDevis = o.modePrix === "sur_devis";
@@ -294,7 +335,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
       tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
     })
     .returning();
-  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee, fermetureEtDepassement });
+  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee, fermetureEtDepassement, saisie: { offreId: s.offreId, date: s.date, heure: s.heure } });
   if (!surDevis && instantDepuis(s.date, s.heure)! > maintenant) await prevenir(tx, cave.id, r, "confirmation");
   return { id: r.id, numero: r.numero };
 }
@@ -451,7 +492,7 @@ export function modifierReservation(
       // Le déplacement reprend le groupe sous le même verrou, sans seconde transaction.
       const c: ChangementReservation = !parVisiteur && "adultes" in changement ? changement : {
         date: parVisiteur ? r.date : changement.date, heure: changement.heure,
-        adultes: r.adultes, enfants: r.enfants, remarques: r.remarques, forcer: false,
+        adultes: r.adultes, enfants: r.enfants, remarques: r.remarques, forcer: false, heureLibre: true,
       };
       if (!Number.isInteger(c.adultes) || c.adultes < 1) refuser(MESSAGES_RESERVATION.adultes);
       if (!Number.isInteger(c.enfants) || c.enfants < 0) refuser(MESSAGES_RESERVATION.enfants);
@@ -462,7 +503,8 @@ export function modifierReservation(
       const apres = c.adultes + c.enfants;
       const deplacee = r.date !== c.date || r.heure !== c.heure;
       const { forcee, fermetureEtDepassement } = deplacee || apres > avant
-        ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, { exclure: id, parVisiteur })
+        // Sans déplacement, l'heure notée reste acceptée, même hors de la grille.
+        ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, { exclure: id, parVisiteur, heureLibre: c.heureLibre || !deplacee })
         : { forcee: false, fermetureEtDepassement: false };
       const changements: string[] = [];
       if (deplacee) changements.push(`déplacée au ${libelleJour(c.date, { debutDePhrase: false })}, ${c.heure}`);
@@ -509,7 +551,7 @@ export function modifierReservation(
   );
 }
 
-/** Glisser une réservation dans l'agenda (D-062) : même personnes, autre créneau, jamais forcé. */
+/** Glisser une réservation dans l'agenda (D-062) : même personnes, autre créneau ou heure libre, jamais forcé. */
 export async function deplacerReservation(cave: Cave, id: string, date: string, heure: string, maintenant: Date, b?: Base, version?: string): Promise<void> {
   await modifierReservation(cave, id, { version, date, heure }, maintenant, b, "deplacee");
 }
@@ -820,10 +862,14 @@ export async function lireVisiteur(caveId: string, id: string, b?: Base): Promis
 /** E3.5 — Corriger les coordonnées d'un visiteur. Sa langue vaut pour ses prochains messages. */
 export function modifierVisiteur(caveId: string, id: string, s: { nom: string; email: string; telephone: string; langue: string }, b?: Base): Promise<void> {
   if (!s.nom.trim()) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.nom));
-  const refusLangue = verifierSaisie({ nom: s.nom, adultes: 1, enfants: 0, langue: s.langue, canal: "telephone" });
-  if (refusLangue) return Promise.reject(new SaisieReservationRefusee(refusLangue));
-  const email = s.email.trim() ? normaliserContact(s.email.includes("@") ? s.email : "").email : null;
-  const telephone = s.telephone.trim() ? normaliserContact(s.telephone.replace("@", "")).telephone : null;
+  const email = normaliserEmail(s.email) || null;
+  const refus =
+    verifierSaisie({ nom: s.nom, adultes: 1, enfants: 0, langue: s.langue, canal: "telephone" }) ??
+    (email?.includes("@") ? refusContact(email) : null) ??
+    (email && !emailValide(email) ? MESSAGES_RESERVATION.emailIncomplet : null) ??
+    refusContact(s.telephone.replaceAll("@", ""));
+  if (refus) return Promise.reject(new SaisieReservationRefusee(refus));
+  const { telephone } = normaliserContact(s.telephone);
   return avecCave(
     caveId,
     async (tx) => {
