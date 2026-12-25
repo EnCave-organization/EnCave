@@ -50,7 +50,7 @@ En mode test, le code de connexion d’une adresse absente de la liste arrive à
 | 4 | Cave | Dans Réglages, Paiement : remplir **Mentions légales et conditions** (nom légal, forme juridique, adresse complète) | La carte dit « Tout ce que TWINT demande est sur ta page » |
 | 5 | Sam | Passer Vercel en Pro (20 $ par mois, accepté le 2.12.2026, D-041) et Neon en payant (base qui ne s'endort plus) | Plus de seconde d'attente au premier affichage |
 | 6 | Sam | Remplacer les pages provisoires `/conditions` et `/confidentialite` d'EnCave (mentions légales d'EnCave, nLPD) | L'agent rédige les textes quand tu donnes : raison individuelle ou société, adresse à publier, e-mail, numéro IDE |
-| 7 | Sam | Authentifier `encave.ch` chez Brevo (DKIM) si ce n'est pas fait | Les e-mails n'arrivent plus en indésirables |
+| 7 | Sam | Contrôler dans Brevo que `encave.ch` est « authentifié » (l'enregistrement DKIM est dans le DNS, vu le 25.12.2026) | Les e-mails n'arrivent plus en indésirables |
 | 8 | Sam | **Dire « on passe les e-mails en réel »** | L'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et retirez `EMAILS_ADRESSES_TEST`. Premier test : une réservation à ton nom, l'e-mail arrive chez toi en direct |
 | 9 | Sam | **Dire « on retire la démo »** | Retirer `ENCAVE_DEMO` de Vercel (production). La cave fictive n'affiche plus son code à l'écran et n'est plus recréée |
 

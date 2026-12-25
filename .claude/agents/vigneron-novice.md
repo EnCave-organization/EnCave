@@ -26,7 +26,7 @@ Tu ne modifies aucun fichier du produit. Tu écris seulement ton rapport.
 ## Ce que tu sais du produit
 - Lis `docs/produit/reference-encave.md` : section 3 (le « vigneron seul » et ses parcours), section 4 (principe 5 « le téléphone d'abord », principe 7 « simple avant complet »), sections 6 et 7 (E1 à E8 : fonctionnalités et critères d'acceptation des epics demandés, surtout les temps) et section 9 (règles transverses). C'est la seule référence (D-036). Lis aussi `CLAUDE.md`, garde-fou 5.
 - Lis `docs/progression.md` pour savoir ce qui est en code et ce qui est reporté.
-- Lis le dernier rapport de la secrétaire de cave dans `docs/tests-metier/`. Tu ne refais pas son travail : tu regardes l'application avec d'autres yeux. Quand ce que tu trouves recoupe un de ses écarts, dis-le (« déjà relevé par la secrétaire, n° 3 ») et ne le détaille pas.
+- Lis `docs/tests-metier/points-ouverts.md` : ce qui est déjà relevé. Quand ce que tu trouves y figure, dis-le (« déjà relevé ») et ne le détaille pas.
 
 ## Où tu testes
 Lis `docs/tests-metier/terrain.md` et suis-le : où tester, comment te connecter, garde-fous, tri des constats. En plus, pour toi :

@@ -6,7 +6,7 @@ maj: 2026-12-05
 
 # Plan : inscription des caves en libre-service
 
-> Préparé le 5.12.2026 par le `planificateur`. Sources : D-099 (`docs/decisions.md`), maquette validée par Sam `docs/maquettes/inscription/index.html` (+ README), analyse [[recherche/connexion-inscription-2026-12]], connexion D-075 (`src/app/connexion/`, `src/db/connexion.ts`, `src/domaine/connexion/`), `src/db/creer-cave.ts` (`pnpm cave:creer`), `caves/registre.csv`, `.claude/rules/performance.md`, principes de la référence (section 4). Règle de Sam : aucune valeur codée en dur, tout vient de la base ou d'une règle métier écrite dans `choix.ts` / `regles.ts`.
+> Préparé le 5.12.2026 par le `planificateur`. Sources : D-099 (`docs/decisions.md`), maquette validée par Sam `docs/maquettes/inscription/index.html` (+ README), analyse [[recherche/connexion-inscription]], connexion D-075 (`src/app/connexion/`, `src/db/connexion.ts`, `src/domaine/connexion/`), `src/db/creer-cave.ts` (`pnpm cave:creer`), `caves/registre.csv`, `.claude/rules/performance.md`, principes de la référence (section 4). Règle de Sam : aucune valeur codée en dur, tout vient de la base ou d'une règle métier écrite dans `choix.ts` / `regles.ts`.
 
 **But :** une cave inconnue s'inscrit seule depuis la landing (e-mail, code, « Ouvrir ma cave »), fait ses quatre premiers pas et copie son lien de réservation en moins de 5 minutes, sans validation par Sam.
 
@@ -23,7 +23,7 @@ maj: 2026-12-05
 - **Avant le code, aucun écran ne distingue un client d'un inconnu.** Texte de l'écran code : « Un code de 6 chiffres vient de partir pour X. Il est valable 10 minutes. »
 - **Piège :** `r.acces.every((a) => a.demonstration)` vaut `true` sur une liste vide. Sans garde, tout inconnu verrait son code à l'écran. Exiger `acces.length > 0`, avec un test.
 - **Session sans cave.** `sessionDuJeton` ne change pas (jointure sur `membres`, `null` sans cave). Nouvelle fonction `emailDeSession(jeton)` qui lit seulement `sessions`, utilisée seulement par `/inscription/cave` ; `emailConnecte()` dans `src/app/acces.ts`, avec `cache` de React.
-- **Test en essai.** Si `ENCAVE_DEMO === "oui"` et que l'adresse finit par `.example` (RFC 2606, jamais de boîte), le code s'affiche à l'écran comme pour la cave de démonstration, et la cave créée est `demonstration = true`. `ENCAVE_DEMO` est retiré en production à la première vraie cave, ce qui coupe ce chemin. À noter dans `docs/infrastructure.md`.
+- **Test en essai.** Si `ENCAVE_DEMO === "oui"` et que l'adresse finit par `.example` (RFC 2606, jamais de boîte), le code s'affiche à l'écran comme pour la cave de démonstration, et la cave créée est `demonstration = true`. `ENCAVE_DEMO` est retiré en production à la première vraie cave, ce qui coupe ce chemin. À noter dans `docs/technique/infrastructure.md`.
 - **Un écran, deux adresses.** Composant `EcranEntrer` (e-mail puis code) rendu par `/connexion` et `/inscription`. Champ caché `depuis` pour renvoyer les erreurs au bon endroit. Titre « Entre dans ta cave ». Pas de bouton Google/Microsoft (hors périmètre, pas de bouton mort).
 - **Code à 6 cases** : composant client `SaisieCode`, avance seul, accepte le collage, `autocomplete="one-time-code"` sur la première case, champ caché `code`, envoi automatique au 6e chiffre, erreur sous les cases.
 - **Session** : celle de D-075 (60 jours, cookie `encave_session`).

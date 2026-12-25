@@ -81,7 +81,7 @@ Ne remplace jamais un adjectif par un détail inventé. Si le texte ne contient 
 
 ## Les règles d'EnCave
 
-- **Tu ou vous.** On tutoie la cave dans l'application (`docs/design-system/project/README.md`). On vouvoie la cave sur la vitrine (D-095), dans la vidéo de démo et sur les réseaux (`docs/reseaux-sociaux.md`). On vouvoie toujours le visiteur. Dans les autres textes, garde l'adresse de l'auteur. Ne mélange jamais les deux dans un même texte.
+- **Tu ou vous.** On tutoie la cave dans l'application (`docs/design-system/project/README.md`). On vouvoie la cave sur la vitrine (D-095), dans la vidéo de démo et sur les réseaux (D-098). On vouvoie toujours le visiteur. Dans les autres textes, garde l'adresse de l'auteur. Ne mélange jamais les deux dans un même texte.
 - **Les mots de la cave :** offre, créneau, réservation, visiteur, caveau, dégustation, vendange, cépage. Pas de « client final », « utilisateur », « back-office » dans un texte que lit une cave.
 - **Le français de Suisse romande n'est pas une faute :** « septante », « nonante », « natel », « carnotzet », « apéro », « Alémaniques ». Garde-les.
 - **Les noms ne changent pas :** cépages (Petite Arvine, Cornalin, Humagne Rouge), caves, communes, AOC, noms d'offres.
