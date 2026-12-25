@@ -3,8 +3,9 @@
 //   node factory/direct/noter.mjs fin <agent> ["<résultat>"]
 //   node factory/direct/noter.mjs relever
 // Écrit dans le dossier partagé du Project : un fichier par jour et par thread, plus github.json.
-import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmdirSync, statSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,37 +27,48 @@ if (!existsSync(PARTAGE)) arreter(`Dossier partagé absent (${PARTAGE}) : le dir
 
 const dossier = join(PARTAGE, projet.direct.dossier);
 mkdirSync(dossier, { recursive: true });
-const maintenant = new Date().toISOString();
 
-if (ordre !== "relever") {
-  const branche = execFileSync("git", ["-C", fileURLToPath(new URL(".", import.meta.url)), "rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8" }).trim();
-  const thread = branche.replace(/[^\w-]+/g, "-");
-  const jour = new Intl.DateTimeFormat("en-CA", { timeZone: projet.fuseau, dateStyle: "short" }).format(new Date());
-  const local = join(tmpdir(), `factory-${jour}-${thread}.json`), partage = join(dossier, jour, `${thread}.json`);
-  mkdirSync(join(dossier, jour), { recursive: true });
-  // Deux agents lancés en même temps écrivent à tour de rôle dans la copie locale, puis elle part entière.
-  avecVerrou(`${local}.verrou`, () => {
-    const avant = existsSync(local) ? local : partage;
-    const journal = existsSync(avant) ? JSON.parse(readFileSync(avant, "utf8")) : { source: thread, activites: [] };
-    const activites = ordre === "debut"
-      ? commencer(journal.activites, { agent, texte, etat, pr: pr && Number(pr), depot: projet.depot, thread }, maintenant)
-      : terminer(journal.activites, { agent, texte }, maintenant);
-    writeFileSync(local, JSON.stringify({ ...journal, releveLe: maintenant, activites }));
-    copyFileSync(local, partage);
-  });
-  console.log(`${ordre} · ${agent}`);
+if (ordre === "relever") await releverGithub();
+else {
+  signaler();
+  // GitHub complète : tests, second avis, fusions. Relu à part pour ne pas faire attendre le thread, une fois par minute au plus.
+  const github = join(dossier, "github.json");
+  if (!existsSync(github) || Date.now() - statSync(github).mtimeMs > 60_000)
+    spawn(process.execPath, [fileURLToPath(import.meta.url), "relever"], { detached: true, stdio: "ignore" }).unref();
 }
 
-// GitHub complète : tests, second avis, fusions. Un relevé de moins d'une minute suffit.
-const github = join(dossier, "github.json");
-if (ordre === "relever" || !existsSync(github) || Date.now() - statSync(github).mtimeMs > 60_000) {
+function signaler() {
+  const maintenant = new Date().toISOString();
+  const jourDe = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: projet.fuseau, dateStyle: "short" }).format(new Date(d));
+  // Une machine = un thread : son journal local suit la mission même si la branche ou le jour changent.
+  const local = join(process.env.FACTORY_LOCAL ?? tmpdir(), "factory-thread.json");
+  // Deux agents lancés en même temps écrivent à tour de rôle dans la copie locale, puis elle part entière.
+  avecVerrou(`${local}.verrou`, () => {
+    const { thread, activites: avant } = existsSync(local) ? JSON.parse(readFileSync(local, "utf8")) : { thread: randomUUID().slice(0, 8), activites: [] };
+    const activites = ordre === "debut"
+      ? commencer(avant, { agent, texte, etat, pr: pr && Number(pr), depot: projet.depot, thread }, maintenant)
+      : terminer(avant, { agent, texte }, maintenant);
+    const changee = activites.find((a, i) => a !== avant[i]);
+    if (!changee) { console.error(`Aucune mission ouverte pour ${agent} : rien à fermer.`); return; }
+    writeFileSync(local, JSON.stringify({ thread, activites }));
+    // Chaque mission reste dans le fichier du jour où elle a commencé.
+    const jour = jourDe(changee.debut);
+    mkdirSync(join(dossier, jour), { recursive: true });
+    writeFileSync(join(dossier, jour, `${thread}.json`), JSON.stringify({ source: thread, releveLe: maintenant,
+      activites: activites.filter((a) => jourDe(a.debut) === jour) }));
+    console.log(`${ordre} · ${agent}`);
+  });
+}
+
+async function releverGithub() {
+  // Les PR déjà lues restent hors de portée de la page (.cache), qui ne relit que les activités.
+  const memoire = join(dossier, "github.cache");
+  let avant = null;
+  try { avant = JSON.parse(readFileSync(memoire, "utf8")); } catch { /* absente ou abîmée : on relit tout */ }
   try {
-    // Les PR déjà lues restent hors de portée de la page (.cache), qui ne relit que les activités.
-    const memoire = join(dossier, "github.cache");
-    const avant = existsSync(memoire) ? JSON.parse(readFileSync(memoire, "utf8")) : null;
     const { prs, ...releve } = await relever(projet, { jours: 3, avant });
     writeFileSync(memoire, JSON.stringify({ prs }));
-    writeFileSync(github, JSON.stringify(releve));
+    writeFileSync(join(dossier, "github.json"), JSON.stringify(releve));
   } catch (erreur) { console.error(`GitHub non relevé : ${erreur.message.split("\n")[0]}`); }
 }
 

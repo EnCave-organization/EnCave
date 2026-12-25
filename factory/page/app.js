@@ -96,7 +96,8 @@ function afficher(sauter) {
   scene?.eclairer(heureDecimale(t));
 
   const livrees = livraisons(journee.activites, t).length;
-  const cle = [journee.cle, choisi, livrees, ...[...etat].map(([id, e]) => `${id}:${e.activite.id}:${e.enParallele}`)].join("|");
+  const finies = journee.activites.reduce((n, a) => n + (a.t1 <= t), 0);
+  const cle = [journee.cle, choisi, livrees, finies, ...[...etat].map(([id, e]) => `${id}:${e.activite.id}:${e.enParallele}`)].join("|");
   if (cle === derniereCle && !sauter) return;
   derniereCle = cle;
   scene?.majEtat(etat, { sauter });
