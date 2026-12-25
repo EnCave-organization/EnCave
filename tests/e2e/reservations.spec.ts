@@ -245,7 +245,8 @@ test("fermer un jour qui a des réservations : elles restent visibles, avec une 
   await sansDefilementHorizontal(page);
 
   await page.goto(`${CAVE}/agenda/fermetures`);
-  await page.getByRole("button", { name: "Retirer la fermeture Vendanges e2e réservées" }).click();
+  await page.getByLabel("Retirer la fermeture Vendanges e2e réservées", { exact: true }).click();
+  await page.getByRole("button", { name: "Oui, retirer" }).filter({ visible: true }).click();
   await expect(page.getByText("Fermeture retirée.")).toBeVisible();
 });
 

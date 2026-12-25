@@ -116,7 +116,8 @@ test("fermeture : ajoutée, visible dans l'agenda, retirée", async ({ page }) =
   await page.goto(`${CAVE}/agenda?v=jour&d=${jour}`);
   await expect(page.getByText("Fermé : Vendanges e2e")).toBeVisible();
   await page.goto(`${CAVE}/agenda/fermetures`);
-  await page.getByRole("button", { name: "Retirer la fermeture Vendanges e2e" }).click();
+  await page.getByLabel("Retirer la fermeture Vendanges e2e", { exact: true }).click();
+  await page.getByRole("button", { name: "Oui, retirer" }).filter({ visible: true }).click();
   await expect(page.getByText("Fermeture retirée.")).toBeVisible();
 });
 
@@ -156,7 +157,8 @@ test("mois : agrandir un jour, puis glisser sur trois jours pour les fermer", as
   await expect(page.locator(`[data-date="${jour(13)}"]`).getByText("Fermé")).toBeVisible();
 
   await page.goto(`${CAVE}/agenda/fermetures`);
-  await page.getByRole("button", { name: "Retirer la fermeture Glisser e2e" }).click();
+  await page.getByLabel("Retirer la fermeture Glisser e2e", { exact: true }).click();
+  await page.getByRole("button", { name: "Oui, retirer" }).filter({ visible: true }).click();
   await expect(page.getByText("Fermeture retirée.")).toBeVisible();
 });
 

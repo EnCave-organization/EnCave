@@ -8,7 +8,7 @@ import { Icone } from "@/composants/icones";
 import { Lien } from "@/composants/attente";
 import type { Cave } from "@/db/offres";
 import { ENCRES, texteSurCouleur } from "@/domaine/module/regles";
-import type { TextesModule } from "@/domaine/module/textes";
+import { TEXTES_MODULE, type TextesModule } from "@/domaine/module/textes";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { formaterChf } from "@/domaine/offres/format";
 import type { OffreModule } from "@/db/en-ligne";
@@ -74,6 +74,16 @@ export function Lieu({ visite, mention }: { visite: Pick<OffreModule, "lieu" | "
     <>
       <span lang={visite.lieuEnFrancais ? "fr" : undefined}>{visite.lieu}</span>
       {visite.lieuEnFrancais && <small> · {mention}</small>}
+    </>
+  );
+}
+
+/** Les informations pratiques de l'offre : le texte français de la cave, tel quel, annoncé dans la langue du visiteur (D-156). */
+export function InfosPratiques({ texte, langue }: { texte: string; langue: Langue }) {
+  return (
+    <>
+      {langue !== "fr" && <small className="infos-mention">{TEXTES_MODULE[langue].enFrancais}</small>}
+      <span className="infos-texte" lang="fr">{texte}</span>
     </>
   );
 }

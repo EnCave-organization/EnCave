@@ -88,6 +88,16 @@ describe("pas 1 : ta cave", () => {
     expect(await relire(caveB)).toMatchObject({ langues: ["fr"], joursOuverture: null, adresse: "Fully" });
   });
 
+  it("V2 — le téléphone va dans la colonne des Réglages ; laissé vide, il s'efface ; pas demandé, il reste", async () => {
+    const ecrire = (telephone?: string | null) => enregistrerPas1(caveB.id, { langues: ["fr"], jours: null, adresse: null, telephone }, b);
+    await ecrire("027 555 01 20");
+    expect((await relire(caveB)).telephone).toBe("027 555 01 20");
+    await ecrire();
+    expect((await relire(caveB)).telephone).toBe("027 555 01 20");
+    await ecrire(null);
+    expect((await relire(caveB)).telephone).toBeNull();
+  });
+
   it("un jour hors 1 à 7 est refusé, aussi par la base", async () => {
     expect(validerPas1({ langues: ["fr"], jours: ["8"], adresse: "" }).ok).toBe(false);
     await expect(avecCave(caveA.id, (tx) => tx.update(caves).set({ joursOuverture: [8] }).where(eq(caves.id, caveA.id)), b)).rejects.toThrow();

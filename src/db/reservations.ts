@@ -6,7 +6,7 @@
 import { verrouiller } from "./limites";
 import { abandonnerEnAttente, rembourserALAnnulation } from "./argent";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
-import { lieuDans } from "@/domaine/offres/regles";
+import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
 import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
 import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
 import { and, asc, desc, eq, gte, ilike, inArray, lte, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
@@ -727,7 +727,7 @@ export type MessagePrepare = {
 };
 export type VisiteurEnBase = typeof visiteurs.$inferSelect;
 export type FicheReservation = Ligne & {
-  devisVisiteur?: Pick<DonneesMessage, "offreTitre" | "lieu" | "modele">;
+  devisVisiteur?: Pick<DonneesMessage, "offreTitre" | "lieu" | "modele" | "options">;
   titreOffre: string;
   offre: typeof offres.$inferSelect;
   visiteur: VisiteurEnBase;
@@ -757,12 +757,14 @@ export async function lireReservation(caveId: string, id: string, b?: Base, adre
       const t = textes.find(x => x.langue === LANGUE_DE_SAISIE);
       let devisVisiteur: FicheReservation["devisVisiteur"];
       if (apercu) {
+        const prises = r.options as OptionReservee[];
         const [modele] = await tx.select({ sujet: modelesMessages.sujet, texte: modelesMessages.texte }).from(modelesMessages)
           .where(and(eq(modelesMessages.type, "devis"), eq(modelesMessages.langue, r.langue)));
         devisVisiteur = {
           modele,
           offreTitre: textes.find(x => x.langue === r.langue && (x.etat === "relu" || r.langue === LANGUE_DE_SAISIE))?.titre.trim() || null,
           lieu: lieuDans({ lieu: o.lieu, textes }, r.langue, adresseCave),
+          options: optionsReserveesDans({ options: prises.length ? await tx.select().from(offreOptions).where(eq(offreOptions.offreId, r.offreId)).orderBy(asc(offreOptions.position)) : [], textes }, prises, r.langue),
         };
       }
       const j = await tx

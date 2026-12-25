@@ -139,6 +139,8 @@ export type DonneesMessage = {
   heure: string;
   personnes: number;
   lieu: string;
+  /** Accès, parking (E1.6) : le texte français de la cave, tel quel. */
+  infosPratiques?: string;
   modePrix: ModePrix;
   montantCentimes: number | null;
   /** Les options prises (E1.5), déjà dans la langue du visiteur. */
@@ -281,6 +283,10 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     if (typeof d.details.mot === "string" && d.details.mot.trim()) extra.push(...(L.motDeLaCave ? [L.motDeLaCave] : []), d.details.mot.trim());
   }
 
+  // S4 — Comme le mot de la cave (D-156) : tel quel, annoncé dans la langue du visiteur.
+  const infos = ["confirmation", "modification", "rappel"].includes(d.type) ? (d.infosPratiques ?? "").trim().replace(/\r\n?/g, "\n") : "";
+  const infosTitre = d.langue === "fr" ? L.infos : L.infosEnFrancais;
+
   const boutons: [string, string][] = [];
   if (merci) {
     if (typeof d.details.avis === "string" && /^https:\/\//.test(d.details.avis)) boutons.push([L.avis, d.details.avis]);
@@ -305,6 +311,7 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     ...extra.flatMap((e) => ["", e]),
     "",
     ...lignes.map(([k, val]) => `${k}${sep}${val}`),
+    ...(infos ? ["", `${infosTitre}${sep.trimEnd()}`, infos] : []),
     ...(boutons.length ? ["", ...boutons.map(([k, u]) => `${k}${sep}${u}`)] : []),
     "",
     ...signature,
@@ -326,7 +333,7 @@ ${extra.map((e) => `<p style="margin:0 0 16px">${h(e)}</p>`).join("")}
 <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 20px">${lignes
     .map(([k, val]) => `<tr><td style="padding:6px 12px 6px 0;color:${COULEURS_COURRIEL.ink2};vertical-align:top;white-space:nowrap">${h(k)}</td><td style="padding:6px 0">${h(val)}</td></tr>`)
     .join("")}</table>
-${boutons
+${infos ? `<p style="margin:0 0 20px"><span style="color:${COULEURS_COURRIEL.ink2}">${h(infosTitre)}</span><br><span lang="fr">${h(infos).replace(/\n/g, "<br>")}</span></p>` : ""}${boutons
   .map(
     ([k, u], i) =>
       `<a href="${h(u)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600;${i === 0 ? `background:${COULEURS_COURRIEL.brand};color:${COULEURS_COURRIEL.onBrand}` : `background:${COULEURS_COURRIEL.muted};color:${COULEURS_COURRIEL.ink}`}">${h(k)}</a>`,

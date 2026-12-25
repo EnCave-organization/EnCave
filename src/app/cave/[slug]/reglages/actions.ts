@@ -15,6 +15,7 @@ import { enregistrerModele, enregistrerReglagesMessages, ReglageRefuse, retablir
 import { TYPES_ALERTE, type TypeAlerte } from "@/domaine/notifications/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { TYPES_MESSAGE, type TypeMessage } from "@/domaine/reservations/choix";
+import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 
 const cave = (slug: string) => exigerAccesAction(slug, "messages");
 
@@ -26,7 +27,7 @@ async function faire(chemin: string, slug: string, ecrire: () => Promise<void>, 
   try {
     await ecrire();
   } catch (e) {
-    if (e instanceof ReglageRefuse) redirect(`${chemin}?erreur=${e.message.includes("e-mail") ? "email" : e.message === MESSAGE_LIEN_AVIS ? "avis" : "vide"}`);
+    if (e instanceof ReglageRefuse) redirect(`${chemin}?erreur=${e.message.includes("e-mail") ? "email" : e.message === MESSAGE_LIEN_AVIS ? "avis" : e.message === MESSAGES_RESERVATION.telephoneCave ? "telephone" : "vide"}`);
     throw e;
   }
   revalidatePath(`/cave/${slug}`, "layout");

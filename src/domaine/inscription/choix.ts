@@ -116,6 +116,16 @@ export const TEXTES_LISTE: Record<EntreeListe, { titre: string; aide: string; fa
   traduction: { titre: "Traduire ta première offre", aide: "Pour tes visiteurs qui lisent l'allemand ou l'anglais." },
 };
 
+/** S11 — Tant qu'EnCave n'a pas vérifié la cave, sa page est fermée : son offre est prête, personne ne la voit encore. */
+export const TEXTES_ATTENTE = {
+  offre: "Offre prête : elle sera visible dès que ta cave est vérifiée.",
+  offreSansCreneau: "Offre prête. Il lui faut un créneau à venir ; elle sera visible dès que ta cave est vérifiée.",
+  offreSansPhoto: "Offre prête, mais la photo n'a pas pu être ajoutée. Ajoute-la sur la fiche de l'offre.",
+  creneau: (titre: string) => `« ${titre} » est prête : elle sera réservable dès que ta cave est vérifiée.`,
+  liste: { titre: "Ta première offre est prête", aide: "Visible dès que ta cave est vérifiée." },
+  lien: "Ta page s'ouvrira aux visiteurs dès que ta cave est vérifiée. Tu peux préparer ton lien, ton code QR et ton site. Attends avant de les partager.",
+} as const;
+
 /** Le texte de la carte dorée selon l'état d'ouverture. */
 export const TEXTES_OUVERTURE = {
   publier: { titre: "Publie ta première offre", phrase: "Une seule suffit : tes visiteurs pourront réserver dès qu'elle a des horaires.", bouton: "Créer mon offre" },
