@@ -189,7 +189,9 @@ export function messageUtile(tx: Transaction, maintenant: Date) {
   const aVenir = sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
   const enAttente = eq(reservations.statut, "demandee");
   const prixEnvoye = sql`${reservations.devis} is not distinct from 'envoye'`;
-  const remplace = sql`exists (select 1 from messages_visiteur suivant where suivant.reservation_id = ${messagesVisiteur.reservationId} and suivant.type = ${messagesVisiteur.type} and suivant.cree_le > ${messagesVisiteur.creeLe})`;
+  // Un changement noté sans adresse e-mail n'est jamais parti : il n'efface pas le précédent, qui porte la date à jour.
+  const remplace = sql`exists (select 1 from messages_visiteur suivant where suivant.reservation_id = ${messagesVisiteur.reservationId} and suivant.type = ${messagesVisiteur.type} and suivant.cree_le > ${messagesVisiteur.creeLe}
+    and not (suivant.type = 'modification' and suivant.etat = 'bloque' and suivant.erreur is not distinct from ${ERREUR_DE.sans_adresse}))`;
   return or(
     eq(messagesVisiteur.type, "remboursement"),
     sql`${messagesVisiteur.details}->>'remboursementId' is not null`,

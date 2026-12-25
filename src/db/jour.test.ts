@@ -258,6 +258,23 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
     expect(Object.fromEntries(etats)).toEqual({ "2026-12-12": "echec", "2026-12-15": "envoye" });
   });
 
+  it("e-mail retiré, puis nouveau changement : le premier reste à faire et repart quand le bon e-mail arrive", async () => {
+    const cave = await nouvelleCave("np-sans-adresse");
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    const change = (etat: EtatEnvoi, tentatives: number, creeLe: string) =>
+      avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "modification", langue: "de", etat, tentatives, creeLe: new Date(creeLe) }), b);
+    await change("echec", TENTATIVES_MAX, "2026-12-01T10:00:00Z");
+    const v = await visiteurDe(cave, id);
+    const fiche = { nom: "Katrin Weber", telephone: "079 555 66 77", langue: "de" };
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "" }, b, LE_JOUR);
+    await change("a_envoyer", 0, "2026-12-01T11:00:00Z");
+    expect(await envoyer(cave)).toEqual([]);
+    expect((await messages(cave, id)).filter((m) => m.type === "modification").map((m) => m.etat).sort()).toEqual(["bloque", "echec"]);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["modification"]);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "k.weber@test.ch" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
   it("e-mail retiré après un premier échec : la ligne reste, puis le bon e-mail relance le message", async () => {
     const cave = await nouvelleCave("np-retire");
     const id = await avecMessage(cave, await degustation(cave), "echec");
