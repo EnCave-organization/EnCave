@@ -8,7 +8,8 @@ import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
 import { mentionsAction, recommencerStripeAction, relierStripeAction } from "./actions";
 import { FORMES_JURIDIQUES, LIBELLES_FORME, LIBELLES_MANQUE, MENTIONS_MAX, manquesTwint } from "@/domaine/caves/mentions";
-import { Toast } from "@/composants/toast";
+import { empreinteMentions } from "@/domaine/caves/empreinte";
+import { FormulaireReglage } from "../formulaire-reglage";
 import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Paiement · Réglages · EnCave" };
@@ -46,7 +47,6 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
   const pret = etat.pret && etat.twint;
   // En démonstration, sans compte prêt, le visiteur essaie TWINT en simulation.
   const essaiTwint = test && (!etat.pret || etat.twint);
-  const erreurMentions = typeof q.mentions === "string" ? q.mentions : undefined;
 
   return (
     <>
@@ -175,43 +175,40 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
                 Toutes les mentions demandées sont sur ta page.
               </p>
             )}
-            {erreurMentions && (
-              <p role="alert" className="banner banner--warn" style={{ marginTop: "var(--space-3)" }}>
-                {erreurMentions}
-              </p>
-            )}
-            <form action={mentionsAction.bind(null, slug)} className="form stack-sm" style={{ marginTop: "var(--space-3)" }}>
-              <label className="ec-field">
-                <span className="ec-label">Nom légal</span>
-                <input className="ec-input" name="raisonSociale" defaultValue={cave.raisonSociale} maxLength={MENTIONS_MAX.raisonSociale} placeholder="Ex. : Claire Dubuis, ou Cave Dubuis SA" />
-              </label>
-              <label className="ec-field">
-                <span className="ec-label">Forme juridique</span>
-                <select className="ec-input" name="formeJuridique" defaultValue={cave.formeJuridique}>
-                  <option value="">À choisir</option>
-                  {FORMES_JURIDIQUES.map((f) => (
-                    <option key={f} value={f}>
-                      {LIBELLES_FORME[f]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ec-field">
-                <span className="ec-label">Adresse de la cave</span>
-                <input className="ec-input" name="adresse" defaultValue={cave.adresse} maxLength={MENTIONS_MAX.adresse} required placeholder="Rue et numéro, NPA et localité" />
-              </label>
-              <label className="ec-field">
-                <span className="ec-label">Tes conditions (facultatif)</span>
-                <textarea className="ec-input" name="conditions" rows={3} defaultValue={cave.conditionsParticulieres} maxLength={MENTIONS_MAX.conditions} placeholder="Ex. : chiens bienvenus, parking derrière la cave." />
-                <span className="quiet">EnCave écrit déjà les règles de réservation, d&apos;annulation et de remboursement de tes offres. Ajoute seulement ce qui t&apos;est propre.</span>
-              </label>
-              <div>
-                <button type="submit" className="ec-btn ec-btn--primary">
-                  Enregistrer
-                </button>
-                <AttenteEnvoi />
-              </div>
-            </form>
+            <div style={{ marginTop: "var(--space-3)" }}>
+              <FormulaireReglage
+                className="form stack-sm"
+                enregistrer={mentionsAction.bind(null, slug)}
+                version={empreinteMentions(cave)}
+                adresse={`/cave/${slug}/reglages/paiement`}
+                fait="Mentions enregistrées. Elles sont sur ta page de réservation."
+              >
+                <label className="ec-field">
+                  <span className="ec-label">Nom légal</span>
+                  <input className="ec-input" name="raisonSociale" defaultValue={cave.raisonSociale} maxLength={MENTIONS_MAX.raisonSociale} placeholder="Ex. : Claire Dubuis, ou Cave Dubuis SA" />
+                </label>
+                <label className="ec-field">
+                  <span className="ec-label">Forme juridique</span>
+                  <select className="ec-input" name="formeJuridique" defaultValue={cave.formeJuridique}>
+                    <option value="">À choisir</option>
+                    {FORMES_JURIDIQUES.map((f) => (
+                      <option key={f} value={f}>
+                        {LIBELLES_FORME[f]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ec-field">
+                  <span className="ec-label">Adresse de la cave</span>
+                  <input className="ec-input" name="adresse" defaultValue={cave.adresse} maxLength={MENTIONS_MAX.adresse} required placeholder="Rue et numéro, NPA et localité" />
+                </label>
+                <label className="ec-field">
+                  <span className="ec-label">Tes conditions (facultatif)</span>
+                  <textarea className="ec-input" name="conditions" rows={3} defaultValue={cave.conditionsParticulieres} maxLength={MENTIONS_MAX.conditions} placeholder="Ex. : chiens bienvenus, parking derrière la cave." />
+                  <span className="quiet">EnCave écrit déjà les règles de réservation, d&apos;annulation et de remboursement de tes offres. Ajoute seulement ce qui t&apos;est propre.</span>
+                </label>
+              </FormulaireReglage>
+            </div>
           </section>
         </section>
         <aside className="stack">
@@ -238,7 +235,6 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
           </section>
         </aside>
       </div>
-      {q.fait === "mentions" && <Toast texte="Mentions enregistrées. Elles sont sur ta page de réservation." />}
     </>
   );
 }

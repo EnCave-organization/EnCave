@@ -3,6 +3,7 @@
  * Aucune n'envoie rien : l'envoi passe par `src/db/notifications.ts` et le connecteur Brevo.
  */
 import type { EtatPaiement, MoyenPaiement } from "@/domaine/paiement/choix";
+import { soldeVisiteur } from "@/domaine/paiement/regles";
 import { instantDepuis } from "@/domaine/calendrier/heure";
 import { LIBELLES_LANGUE, type Langue, type ModePrix, type TypeOffre } from "@/domaine/offres/choix";
 import { formaterChf } from "@/domaine/offres/format";
@@ -150,7 +151,7 @@ export type DonneesMessage = {
   /** Le modèle de la cave (E4.6) ; sinon celui de départ. */
   modele?: Modele | null;
   /** E8.5 — Ce qui est payé en ligne (remboursements déduits) et par quel moyen : le reçu tient dans le message. */
-  paye?: { centimes: number; moyen: MoyenPaiement } | null;
+  paye?: PayeVisiteur | null;
 };
 
 export type MessageRendu = { sujet: string; texte: string; html: string };
@@ -199,6 +200,23 @@ function changements(details: Record<string, unknown>, langue: Langue): string[]
   return lignes;
 }
 
+/** E8 — Payé en ligne, remboursements déduits (`centimes`) et sans les déduire (`verse`) ; le moyen du dernier paiement. */
+export type PayeVisiteur = { centimes: number; verse: number; moyen: MoyenPaiement | null };
+
+/** Le montant dit au visiteur, le même dans ses messages, sur son lien et après sa réservation. Vide : pas encore de prix. */
+export function montantVisiteur(total: number | null, paye: PayeVisiteur | null, langue: Langue): string | null {
+  const L = LIBELLES[langue];
+  if (paye && paye.centimes > 0) {
+    const solde = total === null ? 0 : soldeVisiteur(total, paye.verse);
+    return `${L.paye(formaterChf(paye.centimes), paye.moyen ? L.moyens[paye.moyen] : "")}${solde > 0 ? `, ${L.solde(formaterChf(solde))}` : ""}`;
+  }
+  if (total === null) return null;
+  if (total === 0) return L.gratuit;
+  // Tout a été rendu et la visite tient toujours : le prix, sans dire de le régler sur place.
+  if (paye && paye.verse > 0) return formaterChf(total);
+  return L.surPlace(formaterChf(total));
+}
+
 /** E4.1 — Le message au visiteur, en texte et en HTML, entièrement dans sa langue. */
 export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const L = LIBELLES[d.langue];
@@ -240,12 +258,8 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     const c = Number(d.details.montantCentimes);
     if (c > 0) lignes.push([remboursement, formaterChf(c)]);
   } else if (d.type !== "annulation") {
-    const paye = d.paye && d.paye.centimes > 0 ? d.paye : null;
-    if (paye) {
-      const solde = d.montantCentimes !== null ? d.montantCentimes - paye.centimes : 0;
-      lignes.push([L.montant, `${L.paye(formaterChf(paye.centimes), L.moyens[paye.moyen])}${solde > 0 ? `, ${L.solde(formaterChf(solde))}` : ""}`]);
-    } else if (d.modePrix === "gratuit" || d.montantCentimes === 0) lignes.push([L.montant, L.gratuit]);
-    else if (d.montantCentimes !== null) lignes.push([L.montant, L.surPlace(formaterChf(d.montantCentimes))]);
+    const montant = montantVisiteur(d.modePrix === "gratuit" ? 0 : d.montantCentimes, d.paye ?? null, d.langue);
+    if (montant) lignes.push([L.montant, montant]);
   }
   if (!merci) lignes.push([L.numero, String(d.numero)]);
 
