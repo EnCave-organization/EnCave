@@ -34,13 +34,13 @@ maj: 2026-12-25
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 et 3 à 6) sont en cours dans le thread « Trouver ce qui manque au pilote », plan `docs/produit/plans/corrections-pilote.md` : ne pas les reprendre ailleurs ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain qu'elle demande est la PR C.
-- [ ] **Pour « Reste à faire », dans l'ordre de la file :** pages légales et deux onglets (voir la dette technique) ; PR A, mesures au journal ; PR B, la démo n'envoie jamais en réel, **avant les e-mails en réel** ; PR G, `pnpm cave:bilan`.
+- [ ] **Pour « Reste à faire », dans l'ordre de la file :** pages légales et deux onglets (voir la dette technique) ; PR A, mesures au journal ; le brouillon allemand de l'assistant lisible en français ; PR B, la démo n'envoie jamais en réel, **avant les e-mails en réel** ; PR G, `pnpm cave:bilan`.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler, avec la même offre ouverte dans deux onglets.
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam.
-- [ ] **Jeton du flux d'agenda, avant la première vraie cave** : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
+- [ ] **Jeton du flux d'agenda, avant la première vraie cave** (pris par le thread « Trouver ce qui manque au pilote ») : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
 - [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
@@ -126,7 +126,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
 - Pages légales non liées dans le pied de page de la vitrine ; fermeture d'un compte de cave à prévoir.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
-- Numéros de réservation communs à toutes les caves (`src/db/schema.ts:453`) : deux caves voient le volume de l'autre dans les trous. À corriger avant la deuxième cave (D-152).
+- Numéros de réservation communs à toutes les caves (`src/db/schema.ts:453`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
 - Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait.
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12).
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).

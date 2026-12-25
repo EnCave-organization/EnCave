@@ -13,20 +13,20 @@ maj: 2026-12-25
 |---|---|---|---|---|---|---|
 | 1 | A | Mesures au journal | petit | PR GitHub 168 mergée | C | « Reste à faire » |
 | 1 | C | Terrain « cave ordinaire » | moyen | tout de suite | tout | « Avancer la roadmap » |
-| 2 | B | La démo n'envoie jamais en réel, pas de résumé vide | moyen | après A et la correction 6 | D, E | « Reste à faire » |
-| 2 | D | Carnet sans confirmation | moyen | après A | B, E | « Avancer la roadmap » |
-| 2 | E | Rien de mort dans le menu | petit | après la correction 7 | B, D | « Avancer la roadmap » |
-| 3 | G | `pnpm cave:bilan` | moyen | après A et D | F | « Reste à faire » |
-| 3 | F | « Nouvelle » (migration) | moyen | après D, la correction 6 et la correction 8 déployée | G | « Avancer la roadmap » |
+| 2 | D | Carnet sans confirmation | moyen | après A | – | « Avancer la roadmap » |
+| 2 | B | La démo n'envoie jamais en réel, pas de résumé vide | moyen | après A, D et la correction 6 | – | « Reste à faire » |
+| 2 | E | Rien de mort dans le menu | petit | après B et la correction 7 | G | « Avancer la roadmap » |
+| 3 | G | `pnpm cave:bilan` | moyen | après A et D | E, F | « Reste à faire » |
+| 3 | F | « Nouvelle » (migration) | moyen | après D, B, la correction 6 et la correction 8 déployée | G | « Avancer la roadmap » |
 
-**Fichiers en commun :** `src/db/reservations.ts` (A, D, F, dans cet ordre) ; `src/db/demandes.ts` (A puis B) ; `src/db/notifications.ts` (correction 6 puis B) ; `src/db/jour.ts` et `aujourdhui/` (correction 6 puis F) ; `reservations/[id]/page.tsx` (B puis F).
+**Fichiers en commun :** `src/db/reservations.ts` (A, D, F, dans cet ordre) ; `src/db/demandes.ts` (A puis B) ; `src/db/notifications.ts` (correction 6 puis B) ; `src/db/jour.ts` et `aujourdhui/` (correction 6 puis F) ; `reservations/[id]/page.tsx` (B puis F) ; `reservations/actions.ts` (D, B, F) ; `reglages/messages/page.tsx` et `demandes/boite.tsx` (B puis E).
 
 ## PR A : mesures au journal
 **Règle, sans migration ni écran.** Ce qui n'est pas compté le premier jour ne se rattrape pas (H-21). Le journal garde des oui ou non, jamais un texte.
 1. `validerReponse` ajoute à `reponse_validee` : `origine` (`main` si une ligne `reponse_ecrite` existe pour la demande, sinon `assistant`) et `modifiee` (texte validé différent de `d.reponse`, lu avant l'écriture). Pas de colonne pour le brouillon : la comparaison se fait au moment de valider.
 2. `recue` gagne `source` (`collee` ou `recue`) et `brouillon` (l'assistant a préparé un texte). `source` est une option obligatoire de `recevoirDemande` : le compilateur montre les appelants.
 3. Une ligne par question à l'assistant de la cave : objet `cave`, action `assistant_question`, détails `{ voix }`. Rien si la limite de l'heure refuse. Le compteur actuel s'efface après 48 heures (`src/db/limites.ts`).
-4. `NouvelleReservation.marque?: "assistant"`, recopiée dans les détails de `creee`. Le nom `origine` est déjà pris par `en-ligne.ts`.
+4. `NouvelleReservation.marque?: "assistant"`, recopiée dans les détails de la ligne de création : `creee`, ou `demande_creee` pour une offre sur devis. Le nom `origine` est déjà pris par `en-ligne.ts`.
 - `src/db/demandes.ts`, `demandes/actions.ts`, `api/demandes/entrant/route.ts`, `src/db/whatsapp-entrant.ts`, `src/db/seed.ts`, `assistant/actions.ts`, `src/db/reservations.ts` (`creerDans`).
 - **Tests, base :** brouillon validé tel quel : `assistant`, `modifiee: false` ; un mot changé : `true` ; réponse écrite à la main : `main` ; écrite, traduite puis validée : `main` ; créneau rempli, réponse réécrite, revalidée : deux lignes, la dernière en `main` ; classée, rouverte, validée : une ligne ; envoi automatique : `recue` avec `auto` et `brouillon`, aucune `reponse_validee` ; message collé : `collee` ; porte d'entrée et WhatsApp : `recue` ; question écrite et question dictée : une ligne chacune, sans texte ; limite atteinte : aucune ; réservation inscrite par l'assistant : `marque: assistant` ; saisie au bureau : pas de marque ; cave B ne voit rien.
 - **Piège :** un navigateur envoie les retours à la ligne d'un `textarea` en `\r\n`. Les ramener à `\n` des deux côtés avant de comparer, sinon tout brouillon de plusieurs lignes compte « modifié ». Un test poste le brouillon avec `\r\n` et attend `modifiee: false`. La même comparaison décide de garder `reponseFr` : le test dit si elle était déjà fausse.
@@ -39,7 +39,7 @@ maj: 2026-12-25
 - `src/domaine/notifications/regles.ts` : `configPourCave(config, demonstration)`, pure (réel devient `test` avec une adresse de test, `essai` sans). `src/domaine/whatsapp/regles.ts` : la même pour WhatsApp.
 - Appliquée, même quand un test fournit la config : `envoyerPourCave`, `expedierReponses` (e-mail et WhatsApp), `peutPrevenir` (qui reçoit la cave), `saisie-donnees.ts` (`envoiEmail`), et les pages qui disent l'état d'un envoi : `reservations/[id]/page.tsx`, `messages/[message]/page.tsx`, `demandes/boite.tsx`, `reglages/messages/page.tsx`.
 - Inchangés : code de connexion (celui d'une démo s'affiche, il n'est pas envoyé), alerte d'inscription (déjà coupée pour une démo), bilan du soir à EnCave.
-- `src/db/seed.ts` : `anna.mueller@example.ch` devient `@example.com`. `example.ch` n'est pas un domaine réservé.
+- `src/db/seed.ts` : `anna.mueller@example.ch` (deux endroits) et `secretariat@morand.example.ch` passent en `@example.com`. `example.ch` n'est pas un domaine réservé.
 - **Résumé du soir** (`preparerSoir`) : pas d'e-mail si demain n'a ni réservation confirmée ni demande. Trente e-mails vides en janvier apprendraient à la cave à ne plus les ouvrir. La requête des rappels est élargie aux demandes : pas de requête en plus. Ajouter la règle à E4.5 dans la référence.
 - `docs/technique/bascule-reel.md`, étape 7 : garder `EMAILS_ADRESSES_TEST` (les messages de la démo arrivent chez Sam ; sans elle, ils sont simulés). Étape 9 : retirer `ENCAVE_DEMO` empêche de recréer la démo et d'ouvrir une cave d'essai, mais la cave fictive reste en ligne et son code reste affiché. `docs/tests-metier/terrain.md` : même correction.
 - **Tests, unité :** démo en réel sans adresse de test : simulé ; avec : redirigé, sujet « [Test · pour …] », sans « répondre à » ; cave ordinaire en réel : envoyé ; démo en essai et en test : inchangé.
@@ -64,7 +64,7 @@ maj: 2026-12-25
 
 ## PR D : recopier son carnet sans écrire aux clients
 **Règle, sans migration.** Dans « Nouvelle réservation », une case « Ne pas envoyer de confirmation », avec l'aide « Pour recopier ton carnet : le client est déjà au courant. » Décochée au départ, visible à chaque création (avec ou sans e-mail), absente en modification.
-1. Cochée : `marque: "reprise"` (champ créé par la PR A). `creerDans` ne prépare pas la confirmation et note la marque dans `creee`.
+1. Cochée : `marque: "reprise"` (champ créé par la PR A). `creerDans` ne prépare pas la confirmation et note la marque à la création (`creee` ou `demande_creee`).
 2. Le reste ne change pas. Le rappel de la veille part, avec le lien personnel et le fichier d'agenda. Une modification ou une annulation ultérieure prévient le visiteur. Le motif « Doublon ou erreur de saisie » n'écrit à personne.
 3. La fiche le dit dans l'historique : « Réservation recopiée du carnet : confirmation non envoyée. »
 4. Après un enregistrement coché, la saisie suivante garde la case cochée et le dit : « Toujours coché : tu recopies ton carnet. » Mémoire du navigateur, par membre, oubliée après 30 minutes sans saisie cochée. Le bouton dit « Enregistrer sans confirmation ».
@@ -82,7 +82,7 @@ maj: 2026-12-25
 - Restent : Réglages, Paiement et ses mentions légales ; la page `/paiements` si on tape son adresse.
 - `sections.ts` et le menu qui le lit, `plus/page.tsx`, `src/domaine/inscription/premiers-pas.ts`, `offres/fiche.tsx`, `reglages/messages/page.tsx`, `assistant/outils.ts`.
 - **Tests :** cave ordinaire hors réel : aucune entrée, liste sans paiement ni WhatsApp et total recalculé, fiche d'offre avec un seul mode ; offre existante en acompte : inchangée, bandeau présent ; démo : paiements comme avant ; cave avec compte relié : entrée présente ; rôle accueil : inchangé ; e2e 390 px : chaque entrée de « Plus » et de la liste ouvre un écran qui marche.
-- **Fini quand :** sur le terrain ordinaire, aucun toucher du menu ou de la liste ne mène à un écran vide ou à « Bientôt ».
+- **Fini quand :** sur le terrain ordinaire, aucune entrée du menu ni de « Pour aller plus loin » ne mène à un écran vide ou à une fonction qui ne peut pas marcher. Les mentions « Bientôt » à l'intérieur de Demandes et de Réglages, Assistant ne sont pas dans cette PR.
 
 ## PR F : « Nouvelle »
 **Règle.** Une réservation venue du site (`canal = site`), confirmée ou demandée, porte la pastille « Nouvelle » tant qu'aucune personne de la cave n'a ouvert sa fiche. Colonne `reservations.vue_le`, écrite une seule fois. Elle mesure aussi si l'e-mail d'alerte suffit (H-53).
@@ -101,7 +101,7 @@ maj: 2026-12-25
 - `src/domaine/bilan/regles.ts` (chaque chiffre est un nombre ou « pas compté »), `src/db/bilan.ts` (une transaction `avecCave`), `src/db/bilan-cave.ts` (sur le modèle de `exporter-cave.ts`), `package.json`. Mois au format `AAAA-MM`, bornes en heure suisse.
 - **Chiffres du mois :**
   1. visites et personnes attendues (date dans le mois, hors annulées et à payer), et absents ;
-  2. réservations prises dans le mois, hors `reprise`, par canal, et part venue du site ;
+  2. réservations prises dans le mois, hors `reprise` (lue sur `creee` et `demande_creee`), par canal, et part venue du site ;
   3. parmi celles du site : prises de 18 h à 7 h 59 ou un dimanche, et en allemand ou en anglais ;
   4. demandes, collées ou reçues ;
   5. brouillons de l'assistant : envoyés tels quels, corrigés, remplacés par une réponse à la main, partis en automatique ;

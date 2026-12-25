@@ -37,7 +37,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 
 **Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
 - une semaine jouée par les testeurs dans une cave ordinaire, puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;
-- les mesures du premier jour, et une démo qui n'envoie jamais de vrai e-mail (D-152, PR A et B de [[produit/plans/mvp-suite]]) ;
+- les mesures du premier jour, et une démo qui n'envoie jamais de vrai e-mail (D-152) : l'ordre et la routine qui les prend sont dans la file de [[produit/prochains-sujets]] ;
 - le domaine `encave.ch`, avant d'imprimer un code QR ;
 - un essai réel de chaque usage de l'IA : traduction, dictée, assistant.
 

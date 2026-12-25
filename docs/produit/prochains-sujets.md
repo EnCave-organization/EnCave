@@ -27,15 +27,16 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | C | Terrain d'essai d'une cave ordinaire (sujet 1) | tout de suite | Avancer la roadmap |
 | – | Pages légales liées sur la vitrine, formulaires ouverts dans deux onglets | tout de suite | Reste à faire |
 | A | Compter dès le premier jour ce qui ne se rattrape pas | après la PR 168 | Reste à faire |
+| – | Lire en français le brouillon allemand de l'assistant avant de l'envoyer (`recevoirDemande` ne remplit pas `reponseFr`) | après A, même fichier ; petit, sans plan | Reste à faire |
 | D | Recopier son carnet sans écrire aux clients (sujet 2) | après A | Avancer la roadmap |
-| B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | après A et la PR qui suit la 168 | Reste à faire |
-| E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | après la PR qui suit la 168 | Avancer la roadmap |
+| B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | après D et la PR qui suit la 168 | Reste à faire |
+| E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | après B | Avancer la roadmap |
 | F | « Nouvelle » sur une réservation du site (sujet 4) | après D et B | Avancer la roadmap |
 | G | La commande qui calcule le bilan du mois | après A et D | Reste à faire |
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
 | – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
 
-B passe obligatoirement avant les e-mails en réel. A à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
+B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'e-mail du bilan (sujet 6), l'alerte sur le téléphone (sujet 5).
@@ -77,7 +78,7 @@ B passe obligatoirement avant les e-mails en réel. A à E passent avant la prem
 **Hors sujet :** import de fichier, liste de clients, saisie en tableau.
 
 ### 3. Une cave ne voit que ce qui marche chez elle
-**État :** `prêt`, PR E de [[produit/plans/mvp-suite]], après le lien « Un souci ? » de [[pilote]], qui touche le même menu.
+**État :** `prêt`, PR E de [[produit/plans/mvp-suite]], après la PR B (un fichier commun) et le lien « Un souci ? » de [[pilote]], qui touche le même menu.
 
 **Le problème.** Le vigneron ouvre « Plus » et touche « Paiements » : un relevé à zéro, qui le restera. Sa liste « Pour aller plus loin » lui propose « Encaisser en ligne », qui ne peut pas aboutir, et « Recevoir les alertes sur WhatsApp », marqué « Bientôt ».
 - **D'où on le sait :** lu dans le code le 25.12 (`sections.ts`, `src/domaine/inscription/premiers-pas.ts`, `offres/fiche.tsx`). Aucun testeur ne l'a signalé : la cave de démonstration, elle, encaisse en simulation.
@@ -92,7 +93,7 @@ B passe obligatoirement avant les e-mails en réel. A à E passent avant la prem
 **Hors sujet :** nouveau réglage, ordre des onglets du téléphone, assistant.
 
 ### 4. Une réservation venue du site se voit comme nouvelle
-**État :** `prêt`, après le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]]. Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.
+**État :** `prêt`, après la PR B, le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]]. Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.
 
 **Le problème.** Lundi matin, la secrétaire ouvre EnCave. Trois réservations sont arrivées par le lien pendant le week-end, mêlées aux vingt qu'elle a recopiées. Elle doit relire ses e-mails pour savoir lesquelles elle n'a jamais vues.
 - **D'où on le sait :** relevé par le `vigneron-novice` le 25.12. Vérifié : aucun champ ne dit qu'une réservation a été ouverte.
@@ -151,7 +152,7 @@ La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'
 **Hors sujet :** tableau de bord, graphiques, chiffre d'affaires du vin, statistiques E18.
 
 ### 7. Repartir avec ses données
-**État :** export à l'écran `prêt`, fermeture d'un compte à planifier. Premier mois, et avant qu'une cave puisse partir.
+**État :** à planifier, après la PR G (rien à prendre avant). Premier mois, et avant qu'une cave puisse partir.
 
 **Le problème.** Au bilan, la cave dit non et demande ses réservations et ses clients. Aujourd'hui, un agent lance une commande et envoie des fichiers JSON qu'elle ne sait pas ouvrir. L'accord de pilote promet aussi l'effacement, que rien ne sait faire.
 - **D'où on le sait :** référence, section 9. Vérifié : `pnpm cave:exporter` existe, aucune commande n'efface une cave entière.
