@@ -108,9 +108,9 @@ maj: 2026-12-25
   6. délai médian entre réception et réponse, pour les demandes `recue` seulement : l'heure d'un message collé est celle du collage ;
   7. questions à l'assistant et réservations qu'il a inscrites ;
   8. réservations du site ouvertes le jour même, et jamais ouvertes (quand la PR F est mergée).
-- **Précisé par la maquette du bilan** (`docs/maquettes/bilan-du-mois/`, 25.12.2026) :
+- **Précisé en dessinant la maquette du bilan** (`docs/maquettes/bilan-du-mois/`, 25.12.2026, **pas encore validée par Sam** ; ces quatre points valent pour le calcul, quelle que soit sa réponse) :
   - point 1 : les visites excluent aussi les demandes pas encore acceptées ; les absents se comptent en réservations, comprises dans les visites ;
-  - point 2 : les demandes du site qui n'ont pas abouti à une réservation se comptent à part, sinon le chiffre principal est gonflé ;
+  - points 2 et 3 : ne compter que les réservations qui tiennent au moment du calcul. Sont exclues les demandes pas acceptées, les `a_payer` et toutes les annulées, dont les paiements abandonnés (`liberer` les passe en `annulee_visiteur`). Une absence compte. Test : une réservation du site de chaque statut, seules `confirmee`, `venue` et `absente` comptent ;
   - point 6 : donner aussi le nombre de réponses mesurées ; une réponse compte dans le mois où elle part ;
   - ajouter le jour d'ouverture de la cave, pour dater un premier mois incomplet.
 - **Critères de [[pilote]], depuis l'ouverture :** semaines avec au moins un geste d'une personne de la cave, sur les semaines écoulées ; réservations hors reprise (seuil de 30) ; lignes recopiées. « 8 sur 10 par EnCave », réservation perdue, double réservation, oui écrit, facture : « pas compté ».

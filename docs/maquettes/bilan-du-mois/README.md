@@ -7,7 +7,7 @@ Maquette : `index.html`, un seul fichier, [visible en ligne](https://claude.ai/a
 - **Cinq lignes au plus ensuite**, un nombre à gauche, ce qu'il veut dire à droite. Les absents restent dans la ligne des personnes attendues.
 - **Sans l'assistant (formule Essentiel)**, son bloc disparaît et rien ne le signale.
 - **Premier mois** : les dates sont écrites (« du 17 au 31 août »), pour qu'un demi-mois ne passe pas pour un mauvais mois.
-- **Mois vide : aucun e-mail**, comme le résumé du soir (E4.5). Sam voit quand même les chiffres avec `pnpm cave:bilan` : une cave silencieuse mérite un appel.
+- **Mois vide ou presque : aucun e-mail** sous 3 réservations en ligne et sous 3 visites, même si la cave a noté des réservations par téléphone pour plus tard. C'est comme le résumé du soir (E4.5). Sam voit quand même les chiffres avec `pnpm cave:bilan` : une cave silencieuse mérite un appel.
 - **Une action**, « Voir mes réservations ». L'expéditeur est « EnCave », car c'est EnCave qui rend compte à la cave.
 - **Un vrai e-mail** : tableaux, styles en ligne, polices du téléphone, aucune image. Couleurs de `COULEURS_COURRIEL`, et les jetons sombres.
 
@@ -40,7 +40,8 @@ Les points 1 à 4 sont repris dans le plan de la PR G ; le 5 est noté dans `doc
 2. **Le jour d'ouverture de la cave**, pour les dates du premier bilan.
 3. **Les absents** : ici, des réservations marquées « Absence », comprises dans les visites, pas des personnes.
 4. **Les demandes pas encore acceptées** : le point 1 n'exclut que les annulées et les « à payer ». Pour dire « attendues », il faut aussi les exclure. Le point 2 compte les demandes du site avec les réservations : à garder à part si elles n'ont pas abouti.
-5. **La formule de la cave** : aucune colonne `formule` dans `src/db/schema.ts` au 25.12.2026. Il faut savoir quand cacher le bloc.
+5. **La formule de la cave** : aucune colonne `formule` dans `src/db/schema.ts` au 25.12.2026. En attendant, le réglage `assistantActif` peut servir : assistant coupé, bloc caché.
+6. **Le délai pour répondre** ne compte que les demandes reçues directement, pas les messages collés. Tant que WhatsApp, Gmail et Outlook ne sont pas reliés, cette ligne ne s'affichera pas : le « Bon mois » la montre pour plus tard.
 
 ## Pour le codeur de l'e-mail
 - La tâche du soir passe à 17:00 UTC : l'e-mail arrive vers 18:00 en hiver et 19:00 en été.
@@ -50,4 +51,5 @@ Les points 1 à 4 sont repris dans le plan de la PR G ; le 5 est noté dans `doc
 
 ## À trancher par Sam
 - Le grand chiffre : les réservations arrivées sans appel, d'accord ?
-- Un mois vide : aucun e-mail, d'accord ?
+- Un mois vide ou presque (moins de 3 réservations en ligne et moins de 3 visites) : aucun e-mail, d'accord ?
+- L'expéditeur est « EnCave ». La référence (E4) dit que les messages partent au nom de la cave ; elle pense aux visiteurs, ici c'est la cave qui reçoit. À préciser dans la référence si Sam valide.

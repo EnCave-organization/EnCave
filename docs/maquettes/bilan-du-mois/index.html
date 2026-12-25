@@ -51,6 +51,7 @@ pre{margin:0;padding:20px 16px;background:var(--side);font:14px/1.6 ui-monospace
 <body>
 <main class="page">
  <h1>Le bilan du mois, par e-mail</h1>
+<p>Proposition à valider par Sam. Cave et chiffres fictifs.</p>
  <div class="choix" id="cas" role="group" aria-label="Cas à montrer"></div>
  <div class="choix" role="group" aria-label="Affichage">
   <button type="button" id="b-theme" aria-pressed="false">Mode sombre</button>
@@ -99,7 +100,7 @@ const CAS = [
     mois: "novembre", titre: "Bilan de novembre 2027", recu: "1 déc. 18:00",
     canaux: { "en ligne": 2, "par téléphone": 3 }, soir: 1, langues: 0, visites: 4, personnes: 13, absents: 0,
     assistant: { tels: 0, corriges: 0, auto: 0, main: 0, delai: PAS_COMPTE, delaiSur: 0 } },
-  { id: "rien", bouton: "Mois vide", note: "Rien ne part, comme le résumé du soir quand demain est vide. Sam garde les chiffres avec la commande du bilan.",
+  { id: "rien", bouton: "Mois vide", note: "Sous 3 réservations en ligne et sous 3 visites, rien ne part, comme le résumé du soir quand demain est vide. Sam garde les chiffres avec la commande du bilan.",
     mois: "janvier", titre: "Bilan de janvier 2028", recu: "", canaux: { "en ligne": 0 }, soir: 0, langues: 0, visites: 0, personnes: 0, absents: 0,
     assistant: { tels: 0, corriges: 0, auto: 0, main: 0, delai: PAS_COMPTE, delaiSur: 0 } },
 ];
@@ -136,7 +137,7 @@ function composer(d) {
     blocs: blocs.map(([t, l]) => [t, l.filter(Boolean)]).filter(([, l]) => l.length),
     precision: enLigne && montre(d.visites) ? `Une réservation prise en ${d.mois} peut être pour un autre mois.` : "",
     sujet: enLigne ? `${majuscule(d.mois)} : ${site} réservations arrivées sans appel` : `${majuscule(d.mois)} : ${visites}`,
-    apercu: enLigne ? [montre(d.visites) && `${visites}.`, a && montre(parties(a)) && `${parties(a)} réponses préparées par l'assistant.`].filter(Boolean).join(" ") || `Sur ${total} réservations prises dans le mois.` : `${total >= SEUIL ? `${total} réservations prises dans le mois.` : d.titre}`,
+    apercu: enLigne ? [montre(d.visites) && `${visites}.`, a && montre(parties(a)) && `${parties(a)} réponses de l'assistant envoyées.`].filter(Boolean).join(" ") || `Sur ${total} réservations prises dans le mois.` : `${total >= SEUIL ? `${total} réservations prises dans le mois.` : d.titre}`,
   };
 }
 const PIED = "EnCave t'écrit le premier du mois. Pour ne plus recevoir ce bilan : Réglages, Messages.";

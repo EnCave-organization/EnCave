@@ -11,7 +11,7 @@ maj: 2026-12-25
 > Ce fichier reste court : ce qui est vrai aujourd'hui, ce qui reste à faire. Le détail d'un travail fini est dans sa décision ([[decisions]]) ou son plan (`docs/produit/plans/`).
 
 ## Où on en est
-**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave-ashen.vercel.app. Deux ajouts restent à dessiner puis à coder : l'alerte sur le téléphone et le bilan du mois (E4.7, E4.8, D-145). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
+**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave-ashen.vercel.app. Restent l'alerte sur le téléphone (à dessiner) et le bilan du mois (maquette à valider par Sam), puis à les coder (E4.7, E4.8, D-145). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
 
 | Quoi | État | Détail |
 |---|---|---|
@@ -52,7 +52,7 @@ maj: 2026-12-25
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
-- [ ] **Valider la maquette du bilan du mois** (E4.8) : [la voir](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Deux questions : le grand chiffre est « réservations arrivées sans appel », et aucun e-mail ne part pour un mois vide.
+- [ ] **Valider la maquette du bilan du mois** (E4.8) : [la voir](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Deux questions : le grand chiffre est « réservations arrivées sans appel », et aucun e-mail ne part sous 3 réservations en ligne et 3 visites.
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant la mise en service de la première cave, puis écrire « j'ai fini le test » dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
