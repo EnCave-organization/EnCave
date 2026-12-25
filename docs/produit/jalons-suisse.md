@@ -11,7 +11,7 @@ statut: horizon et Vaud en deuxième décidés par Sam (D-149) ; jalons proposé
 >
 > Ce qu'il faut préparer pour chaque étape, et sur quel signal : [[produit/preparer-la-suisse]]. L'ordre des jalons 3 à 6 y a été revu (D-150) : Vaud avant l'application en allemand.
 >
-> Le souvenir de dégustation, le carnet du visiteur et la mémoire de la cave viennent de l'ambition proposée le même jour. Sam n'a pas encore dit oui à l'envoi du souvenir : ce qui en dépend reste une proposition.
+> Le souvenir de dégustation, le carnet du visiteur et la mémoire de la cave viennent de l'ambition proposée le même jour. Sam a dit oui à l'envoi du souvenir au visiteur (D-154). Le carnet et la mémoire restent des propositions.
 
 ## En bref
 - **La Suisse, oui, vers 2030-2031.** Les visiteurs alémaniques viennent déjà en Valais : ils arrivent dans EnCave avant les caves de leur région.
@@ -49,7 +49,7 @@ La colonne « Caves ouvertes » compte les caves participantes, pas toutes les c
 - **Ce qui devient vrai :** un vigneron valaisan trouve EnCave, ouvre sa cave et publie sa première offre sans appeler Sam.
 - **Preuve :** quinze caves payantes en Valais, dont trois inscrites sans aide.
 - **On construit :** la fiche Google et les portails (rang 2, ouvert par le jalon 2), et le souvenir relu par la cave avant l'envoi.
-- **Sam :** dit oui ou non à l'envoi du souvenir.
+- **Sam :** valide la maquette du souvenir avant tout code.
 - **On corrige l'inscription avant de penser à Vaud si :** chaque cave a besoin de lui.
 
 ### 4. Cinq caves vaudoises s'inscrivent sans visite de Sam (2028-2029)
@@ -98,7 +98,6 @@ Vu dans le code le 25.12.2026 :
 
 ## Ce que Sam doit encore trancher
 - Ouvrir Vaud ou non si le Valais plafonne sous 25 caves.
-- Envoyer au visiteur le souvenir de sa dégustation. L'application promet aujourd'hui que la note n'est jamais envoyée.
 - Laisser le visiteur montrer son carnet à une autre cave.
 - Garder la voix d'un vigneron, avec son accord écrit.
 - Écrire à l'Office des vins vaudois, le moment venu.

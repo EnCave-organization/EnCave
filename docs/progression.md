@@ -33,8 +33,8 @@ maj: 2026-12-25
 
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 et 3 à 6) sont en cours dans le thread « Trouver ce qui manque au pilote », plan `docs/produit/plans/corrections-pilote.md` : ne pas les reprendre ailleurs ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain qu'elle demande est la PR C.
-- [ ] **Pris le 25.12.2026, ne pas reprendre :** pages légales, deux onglets, PR A, brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP » ; PR C par « Créer une cave d'essai ordinaire ».
+- [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain est prêt : `scripts/terrain-essai.sh ordinaire` ([[tests-metier/terrain]]).
+- [ ] **Pris le 25.12.2026, ne pas reprendre :** pages légales, deux onglets, PR A, brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP ».
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois A et D mergées.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -73,7 +73,6 @@ maj: 2026-12-25
 - **Visiteur sans e-mail :** texte à copier dans WhatsApp (gratuit) ou SMS (payant). Sam, 3.12.2026 : « on laisse comme ça pour l'instant ».
 - **Guichet commun pour les assistants IA (D-112) :** il touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8 ; Vaud est tranché en partie, D-149), 5 dans [[produit/vision-ia-2031]] (section 9).
-- **Souvenir de dégustation envoyé au visiteur :** oui ou non ? Carte posée le 25.12.2026 dans le thread « Cadrer le MVP et la suite » ([[produit/jalons-suisse]], qui liste aussi ce qui viendra plus tard).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
 - **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
 - **Prochains sujets (`directeur-produit`, D-144) :** montrer aux vignerons ce que les IA disent de leur cave ? Question dans [[produit/prochains-sujets]].
@@ -116,6 +115,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
+- Aujourd'hui, liste « Pour aller plus loin » d'une cave inscrite, à 390 px : la pastille « Bientôt » dépasse de son fond (vu le 25.12.2026).
 - Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
@@ -152,9 +152,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
-### 25.12.2026 — La vidéo du jour
-- Demande de Sam : chaque soir à 23 h, une vidéo qui explique ce qui a été fait. Fait (D-155) : routine « Vidéo du jour », recette dans `scripts/video-du-jour/`, première vidéo livrée le jour même.
-- À suivre : le premier passage de la routine, et si une vidéo chaque jour est encore regardée après deux semaines.
+### 25.12.2026 — Un terrain d'essai comme une vraie cave
+- Une cave ordinaire se joue maintenant sur la machine : inscription, code lu dans un dossier, vérification, réservation en allemand, rappel et résumé du soir, sans qu'un e-mail parte. Rien n'a changé dans l'application.
 
 ### 25.12.2026 — Préparer les étapes suisses
 - Demande de Sam : donner la roadmap suisse au tech lead et à « l'analyste » (le `directeur-produit`) pour préparer la suite à 1, 3 et 5 ans. Rendu dans [[produit/preparer-la-suisse]] (D-150). Vaud passe avant l'application en allemand.
@@ -167,15 +166,16 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 25.12.2026 — Le MVP et la suite
 - Demande de Sam : lancer le `directeur-produit` sur le MVP et la suite. Rendu dans [[produit/mvp]] et [[produit/prochains-sujets]] (D-146) : on joue d'abord une semaine comme une vraie cave, puis le carnet, puis on cache ce qui ne marche pas chez elle. La fiche Google recule à la deuxième cave. Sam a répondu (D-147) : la première cave s'inscrit elle-même, avec l'assistant en brouillon dès la première semaine.
-- Puis Sam a demandé des jalons « niveau suisse » et a choisi : la Suisse entière, Vaud en deuxième, environ cent caves (D-149, [[produit/jalons-suisse]]).
+- Puis Sam a demandé des jalons « niveau suisse » et a choisi : la Suisse entière, Vaud en deuxième, environ cent caves (D-149, [[produit/jalons-suisse]]). Le souvenir de dégustation peut être envoyé au visiteur, d'abord à la main chez la première cave (D-154).
 
 ### 25.12.2026 — Le directeur produit
 - Demande de Sam : un agent ambitieux qui alimente la roadmap et, à terme, pilote la routine « Avancer la roadmap ». Fait (D-144), avec sa première liste. À juger après deux semaines.
 - Sam accepte les alertes sur le téléphone et le bilan du mois : dans la référence (E4.7, E4.8, D-145), maquettes à faire.
 
 ### Avant
+- 25.12.2026 — Vidéo du jour, demandée par Sam : chaque soir vers 23 h, routine et recette `scripts/video-du-jour/` (D-155). À suivre : son premier passage ; à juger après deux semaines.
+- 25.12.2026 — Skill `verify` : lancer l'application et essayer de la casser avant un merge qui la change (D-140).
 - 25.12.2026 — La file des codeurs : demande de Sam, avis du `directeur-produit` et du `tech-lead`, sept PR planifiées, recoupées avec le pilote et la Suisse (D-152). Trouvé en route : en réel, la démo aurait envoyé de vrais e-mails.
-- 25.12.2026 — Skill `/verify`, obligatoire quand l'application change (D-140) ; premier essai réussi sur les doubles réservations (#148).
 - 25.12.2026 — Deux routines d'avancement, deux fois par jour chacune (D-142) ; à juger après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
 - 25.12.2026 — Table ronde demandée par Sam sur ce qui manque pour le pilote : six corrections, quatre points autour, quatre réponses de Sam ([[pilote]], D-141). Sam a validé trois caves dans l'ordre (D-148).
 - 25.12.2026 — L'étage 3D montre le travail des agents en direct (D-139) : [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, sans journée rejouée à la demande de Sam (« juste la version live »).

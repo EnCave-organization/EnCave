@@ -332,6 +332,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E7.4** Message de remerciement le lendemain, dans la langue du visiteur.
 - **E7.5** Invitation à laisser un avis Google, avec le lien direct.
 - **E7.6** Ajout de visiteurs de dernière minute, sans réservation préalable.
+- **Accepté, pas encore à construire : le souvenir de dégustation** (D-154). Il s'essaie d'abord à la main. Accord du visiteur, relecture par la cave, texte distinct de la note E7.3, maquette validée par Sam avant tout code.
 
 **Règles de gestion**
 
@@ -559,6 +560,8 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 | **Essentiel** | « Je suis organisé » | Offres traduites par l'IA (E1), agenda relié à Google et Outlook (E2), réservations (E3), messages au visiteur et rappel de la veille (E4), module, lien et QR code pour le site (E5), Jour J (E7) ; deux comptes | 90 CHF par mois |
 | **Cave** | « Mon bureau tourne sans moi » | Essentiel + assistant e-mail et WhatsApp avec mode automatique (E6), paiement en ligne TWINT et acompte (E8), équipe sans limite | 190 CHF par mois |
 | **Domaine** | « Je suis visible partout » | Cave + fiche Google, portails, GetYourGuide et Winalist (E9 à E11). Vendue seulement quand le rang 2 existe | 390 CHF par mois |
+
+Ces prix comprennent la TVA (D-153).
 
 - La frontière entre Essentiel et Cave est l'assistant : la promesse « tes agents au bureau », et le poste qui coûte en IA.
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.

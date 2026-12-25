@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { seConnecter } from "./aide-connexion";
+import { seConnecter, seulSurLeCompte } from "./aide-connexion";
 
 test.describe("connexion des caves (D-075)", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -15,11 +15,13 @@ test.describe("connexion des caves (D-075)", () => {
 
   test("un mauvais code est refusé et dit combien d'essais restent", async ({ page }) => {
     await page.goto("/connexion");
-    await page.getByLabel("Adresse e-mail").fill("pierre@trois-murets.example");
-    await page.getByRole("button", { name: "Recevoir mon code" }).click();
-    const code = (await page.getByText(/ton code est/).textContent())!.match(/(\d{3}) (\d{3})/)!.slice(1).join("");
-    await page.getByLabel("Chiffre 1 sur 6").fill(code === "000000" ? "111111" : "000000");
-    await expect(page.getByText("Ce n'est pas le bon code. Encore 4 essais.")).toBeVisible();
+    await seulSurLeCompte("pierre@trois-murets.example", async () => {
+      await page.getByLabel("Adresse e-mail").fill("pierre@trois-murets.example");
+      await page.getByRole("button", { name: "Recevoir mon code" }).click();
+      const code = (await page.getByText(/ton code est/).textContent())!.match(/(\d{3}) (\d{3})/)!.slice(1).join("");
+      await page.getByLabel("Chiffre 1 sur 6").fill(code === "000000" ? "111111" : "000000");
+      await expect(page.getByText("Ce n'est pas le bon code. Encore 4 essais.")).toBeVisible();
+    });
   });
 
   test("une adresse inconnue voit le même écran, sans code à l'écran", async ({ page }) => {

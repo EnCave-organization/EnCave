@@ -8,7 +8,7 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** le terrain où jouer une semaine comme une vraie cave.
+> 2. **À prendre en premier :** une semaine jouée comme une vraie cave ; son terrain est prêt.
 > 3. **Ensuite :** recopier son carnet sans écrire aux clients, cacher ce qui ne marche pas chez une vraie cave, puis montrer les réservations nouvelles.
 > 4. **À te montrer :** la maquette du bilan du mois, puis celle de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
@@ -24,7 +24,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| C | Terrain d'essai d'une cave ordinaire (sujet 1) | tout de suite | **pris**, « Créer une cave d'essai ordinaire » |
 | – | Pages légales liées sur la vitrine, formulaires ouverts dans deux onglets | tout de suite | **pris**, « Coder la suite du MVP » |
 | A | Compter dès le premier jour ce qui ne se rattrape pas | tout de suite | **pris**, « Coder la suite du MVP » |
 | – | Lire en français le brouillon allemand de l'assistant avant de l'envoyer (`recevoirDemande` ne remplit pas `reponseFr`) | après A, même fichier ; petit, sans plan | **pris**, « Coder la suite du MVP » |
@@ -38,7 +37,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | après F ; petit, sans plan | Reste à faire |
 | – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
 
-B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
+B passe obligatoirement avant les e-mails en réel. Toutes les lignes jusqu'à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'e-mail du bilan (sujet 6), l'alerte sur le téléphone (sujet 5).
@@ -49,7 +48,7 @@ B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent
 ## À construire
 
 ### 1. Une semaine jouée comme une vraie cave
-**État :** `en cours`, terrain pris par le thread « Créer une cave d'essai ordinaire » : PR C de [[produit/plans/mvp-suite]]. La semaine elle-même est prise par le thread « Trouver ce qui manque au pilote », qui la fait jouer après ses corrections. Aucun écran ne change.
+**État :** `en cours`. Le terrain est prêt : `scripts/terrain-essai.sh ordinaire`, mode d'emploi dans [[tests-metier/terrain]]. La semaine elle-même est prise par le thread « Trouver ce qui manque au pilote », qui la fait jouer après ses corrections. Aucun écran ne change.
 
 **Le problème.** Le jour de la mise en service, la cave ouvre une application où aucun testeur n'a passé une semaine. Un seul test automatique couvre son premier jour. Nos deux testeurs jouent toujours une cave de démonstration : « Trois Murets », ou une cave ouverte avec une adresse d'essai, que le code traite aussi en démonstration.
 - **D'où on le sait :** lu dans le code le 25.12 (`src/db/inscription.ts`, `src/domaine/paiement/disponibilite.ts`). Une vraie cave a d'autres écrans de paiement, un code de connexion qui ne s'affiche pas, et parfois une attente de validation.
@@ -194,9 +193,10 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 ### Pari 3. La mémoire du goût
 - **L'idée de Sam (25.12.2026) :** savoir qu'un visiteur a aimé la Petite Arvine, et le lui rappeler quand le nouveau millésime sort.
 - **Ce qui existe :** la note après la visite, avec « Ce qu'ils ont aimé, ce qu'ils ont acheté », et la case d'accord pour recevoir des nouvelles.
-- **L'essai :** un week-end chez la première cave, une note de dix secondes après chaque visite. Aucun envoi, aucun code.
-- **On continue si** la note est faite deux fois sur trois sans rappel (H-35). La relance elle-même attend les rangs 3 et 4 (E12, E17).
-- **Attend une cave**, et l'accord de Sam sur le goût des visiteurs (tout en bas).
+- **L'essai :** un week-end chez la première cave, quand elle tient depuis quatre semaines sans carnet. Une note de dix secondes après chaque visite, puis un seul souvenir écrit à la main, relu par la cave et envoyé avec l'accord du visiteur. La cave demande cet accord de vive voix à chaque groupe et compte les oui à la main. La case « recevoir des nouvelles » (E5.7) ne compte pas : elle dit autre chose. Aucun code.
+- **Le souvenir est un texte à part (D-154).** La note interne n'est jamais envoyée : l'application le promet à la cave.
+- **On continue si** la note est faite deux fois sur trois sans rappel (H-35), si six visiteurs sur dix ont donné leur accord (H-36), et si la cave veut envoyer un deuxième souvenir. La relance elle-même attend les rangs 3 et 4 (E12, E17).
+- **Attend une cave.** Sam a dit oui à l'envoi (D-154).
 
 ## Écarté ou plus tard
 - **Caves ouvertes au printemps :** plus tard. La dernière édition de printemps trouvée est celle de mai 2026, les dates 2027 ne sont pas publiées sur [le site officiel](http://caves-ouvertes-valais.ch/). À reprendre dès qu'une cave est en service.
@@ -213,4 +213,4 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 ## À trancher par Sam
 1. **Montrer aux vignerons ce que les IA disent de leur cave ?** Tu avais refusé d'envoyer des audits (D-030). Ici rien ne part : c'est toi qui le montres, assis avec eux. Je recommande oui.
 
-La question du goût des visiteurs (pari 3) est déjà posée dans [[produit/vision-ia-2031]], section 9, question 2. Sans ton oui, ce pari s'arrête à la note interne.
+La relance qui cite le goût d'un visiteur (E17, rang 4) se décidera à son tour. L'envoi du souvenir est déjà accepté (D-154).

@@ -1031,6 +1031,15 @@ maj: 2026-12-25
 **Décidé par :** Sam
 **Statut :** active
 
+## D-154 · 25.12.2026 · Le souvenir de dégustation peut être envoyé au visiteur
+**Décision :** EnCave peut envoyer au visiteur un souvenir de sa dégustation. On commence par un essai à la main chez la première cave : un seul souvenir, dicté, relu et envoyé par la cave. Quatre conditions : (1) le visiteur a donné son accord ; (2) la cave relit avant l'envoi ; (3) le souvenir a son propre texte, la note interne n'est jamais envoyée ; (4) Sam valide une maquette avant tout code.
+**Pourquoi :** Sam avait d'abord choisi « Garder la note dans la cave », puis s'est repris aussitôt : « Je retire », « On peut l'envoyer au clients ». L'application promet à la cave que la note « n'est jamais envoyée au visiteur » : un texte séparé tient cette promesse.
+**Alternatives écartées :** garder le souvenir dans la cave ; envoyer la note interne telle quelle.
+**Ne tranche pas :** le carnet que le visiteur montrerait à une autre cave, la voix gardée, et la relance d'achat qui cite ses goûts (E17). L'envoi d'e-mails en réel reste soumis au feu vert de Sam ([[pilote]]).
+**Précise :** D-150.
+**Décidé par :** Sam (l'envoi), agent (les quatre conditions)
+**Statut :** active
+
 ## D-155 · 25.12.2026 · Une vidéo chaque soir raconte la journée à Sam
 **Décision :** (1) Une neuvième routine, « Vidéo du jour », livre chaque soir vers 23 h une vidéo d'une minute environ sur ce qui a été fait. (2) Elle démarre à 22 h 48 pour être prête vers 23 h ; ce qui se termine après passe dans la vidéo du lendemain. (3) Format vertical, vrais écrans de la cave fictive, voix française, sous-titres. (4) Elle reste dans le projet, pour Sam seul. (5) Deux dépenses sont permises à cette routine : une ou deux questions à l'assistant en ligne pour une capture (moins d'un centime), et la voix, 0,25 $ au plus par vidéo, soit environ 3,50 $ par mois au prix de la première (0,11 $) et 7,50 $ au maximum. La voix s'arrête d'elle-même avant 10 $ dépensés en tout ; continuer demandera le oui de Sam.
 **Pourquoi :** Sam, 25.12.2026 : « Chaque jour a 23h tu me fais une routine pour me faire une vidéo explicative de ce qui a été fait sur le projet la journée ? » Les sous-titres servent quand le son est coupé. La musique, les polices et la voix sont celles du film de démo (D-103, D-104).
