@@ -32,9 +32,12 @@ if (ordre === "relever") await releverGithub();
 else {
   signaler();
   // GitHub complète : tests, second avis, fusions. Relu à part pour ne pas faire attendre le thread, une fois par minute au plus.
-  const github = join(dossier, "github.json");
-  if (!existsSync(github) || Date.now() - statSync(github).mtimeMs > 60_000)
+  // Le créneau est pris avant de lancer le relevé : trois agents qui démarrent ensemble n'en font qu'un.
+  const creneau = join(dossier, "github.releve");
+  if (!existsSync(creneau) || Date.now() - statSync(creneau).mtimeMs > 60_000) {
+    writeFileSync(creneau, new Date().toISOString());
     spawn(process.execPath, [fileURLToPath(import.meta.url), "relever"], { detached: true, stdio: "ignore" }).unref();
+  }
 }
 
 function signaler() {

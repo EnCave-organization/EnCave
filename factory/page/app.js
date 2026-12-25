@@ -252,7 +252,13 @@ async function brancher() {
       enligne = { direct: true, releveLe: new Date(maintenant).toISOString(), activites };
       await charger();
       if (premier) { $("jour").value = DIRECT; ouvrirJournee(); }
-      else if (enDirect) { journee = journees.find((j) => j.cle === DIRECT); $("note").textContent = journee.note; afficher(false); }
+      else {
+        // La journée regardée, en direct ou rejouée, reçoit les nouvelles sans bouger l'heure affichée.
+        journee = journees.find((j) => j.cle === journee.cle) ?? journee;
+        $("temps").max = journee.fin;
+        $("note").textContent = journee.note;
+        afficher(false);
+      }
     } catch (erreur) {
       console.error(erreur);
       if (erreur.code === "not_granted") { $("note").textContent = "Le direct demande l'accès aux fichiers du projet. Recharge la page pour l'accorder." + rejouee; return; }

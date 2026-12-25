@@ -76,7 +76,7 @@ test("des tests jamais relus ne tournent pas toute la nuit", () => {
 test("la commande ferme sa mission dans le fichier du jour où elle a commencé", () => {
   const partage = mkdtempSync(join(tmpdir(), "partage-")), local = mkdtempSync(join(tmpdir(), "local-"));
   mkdirSync(join(partage, "bureaux"));
-  writeFileSync(join(partage, "bureaux", "github.json"), "{}"); // relevé récent : GitHub n'est pas appelé
+  writeFileSync(join(partage, "bureaux", "github.releve"), ""); // relevé récent : GitHub n'est pas appelé
   const noter = (...args) => spawnSync(process.execPath, [fileURLToPath(new URL("noter.mjs", import.meta.url)), ...args],
     { encoding: "utf8", env: { ...process.env, FACTORY_PARTAGE: partage, FACTORY_LOCAL: local } });
   assert.match(noter("fin", "codeur").stderr, /rien à fermer/);
