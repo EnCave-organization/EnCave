@@ -18,6 +18,7 @@ import { hoteAffiche, sourceDe } from "@/domaine/agendas/adresse";
 import { AGENDAS_MAX, DELAI_ESSAI_MS, PEREMPTION_MINUTES, VERROU_SECONDES, type ErreurAgenda, type EvenementExterne, type SourceAgenda } from "@/domaine/agendas/choix";
 import { lireIcs } from "@/domaine/agendas/lire-ics";
 import { fenetreDeLecture, verifierSaisieAgenda } from "@/domaine/agendas/regles";
+import { HORIZON_SAISIE_CAVE_JOURS } from "@/domaine/reservations/regles";
 
 const MINUTE = 60_000;
 
@@ -57,10 +58,11 @@ async function remplacerEvenements(tx: Transaction, caveId: string, agendaId: st
 }
 
 /** Lit et lit-ics en un coup : ce qui a été lu, ou la clé de ce qui a échoué. Hors transaction. */
+/** La cave note plus loin que les visiteurs : ses rendez-vous se lisent aussi loin. */
 async function lire(url: string, cave: CavePourLire, maintenant: Date, delaiMs: number) {
   const brut = await lireAdresse(url, delaiMs);
   if (!brut.ok) return brut;
-  const lu = lireIcs(brut.texte, fenetreDeLecture(maintenant, cave.horizonJours));
+  const lu = lireIcs(brut.texte, fenetreDeLecture(maintenant, Math.max(cave.horizonJours, HORIZON_SAISIE_CAVE_JOURS)));
   return lu.ok ? lu : ({ ok: false, erreur: lu.erreur } as const);
 }
 

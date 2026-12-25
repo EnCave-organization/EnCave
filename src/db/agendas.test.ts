@@ -170,11 +170,11 @@ describe("E2.6 relier un agenda", () => {
     expect(await relierAgenda(cave, { nom: "Trop", adresse: adresse("/six-de-trop.ics") }, MAINT, b)).toEqual({ ok: false, erreur: "limite" });
     expect(await agendas(cave)).toHaveLength(AGENDAS_MAX);
   });
-  it("ne garde que les rendez-vous de la fenêtre (de la veille à l'horizon + 1 jour)", async () => {
+  it("ne garde que les rendez-vous de la fenêtre (de la veille aux deux ans où la cave peut noter une visite)", async () => {
     const cave = await nouvelleCave("agendas-fenetre", 10);
-    source("/fenetre.ics", ics(vevent("hier", "20261130T100000Z", "20261130T110000Z"), vevent("avant", "20261120T100000Z", "20261120T110000Z"), vevent("dans-10j", "20261211T100000Z", "20261211T110000Z"), vevent("apres", "20261215T100000Z", "20261215T110000Z")));
+    source("/fenetre.ics", ics(vevent("hier", "20261130T100000Z", "20261130T110000Z"), vevent("avant", "20261120T100000Z", "20261120T110000Z"), vevent("dans-10j", "20261211T100000Z", "20261211T110000Z"), vevent("dans-300j", "20270927T100000Z", "20270927T110000Z"), vevent("apres", "20281215T100000Z", "20281215T110000Z")));
     await relier(cave, "/fenetre.ics");
-    expect((await evenements(cave)).map((e) => e.uid)).toEqual(["hier", "dans-10j"]);
+    expect((await evenements(cave)).map((e) => e.uid)).toEqual(["hier", "dans-10j", "dans-300j"]);
   });
 });
 

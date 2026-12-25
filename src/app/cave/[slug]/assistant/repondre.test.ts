@@ -65,6 +65,12 @@ describe("chercher puis répondre", () => {
     expect(i.vus().slice(1)).toEqual([{ role: "user", content: "Qui vient samedi ?" }, { role: "assistant", content: "Rey, à 15 h." }, { role: "user", content: "et dimanche ?" }]);
   });
 
+  it("un téléphone incomplet se redemande avant d'afficher la fiche", async () => {
+    const i = ia(fiche({ contact: "079 123 45" }));
+    expect(await poser(i.dialoguer, "Inscris le Groupe Bovier samedi 10 h, 6 personnes, 079 123 45")).toMatchObject({ cartes: [] });
+    expect(i.recus[0]).toMatchObject({ erreur: expect.stringContaining("Le téléphone semble incomplet.") });
+  });
+
   it("un créneau bloqué n'a aucune place libre, même vide", async () => {
     base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ etat: "bloque" })] });
     const i = ia(outil("chercher_places", { du: "2026-12-12", au: "2026-12-12", offre_id: null }));

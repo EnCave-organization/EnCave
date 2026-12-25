@@ -429,6 +429,13 @@ describe("E3.1 — réseau coupé : la saisie a changé entre les deux envois", 
     expect(await lister(caveA.id, { filtre: "toutes", date }, MAINTENANT, b)).toHaveLength(2);
   });
 
+  it("un collègue a déplacé la visite entre les deux envois : c'est toujours la première", async () => {
+    const s = saisie({ date: "2027-04-06", heure: "10:00", nom: "Paul Moret", contact: "079 000 00 35", cleSoumission: crypto.randomUUID() });
+    const { id } = await creerReservation(caveA, s, MAINTENANT, b);
+    await deplacerReservation(caveA, id, "2027-04-06", "15:00", MAINTENANT, b);
+    expect(await creerReservation(caveA, s, MAINTENANT, b)).toMatchObject({ id, deja: true });
+  });
+
   it("même visite, nom retouché ou téléphone ajouté : c'est la première réservation", async () => {
     const s = saisie({ date: "2027-03-30", nom: "Anne Bender", contact: "079 000 00 33", cleSoumission: crypto.randomUUID() });
     const { id } = await creerReservation(caveA, s, MAINTENANT, b);

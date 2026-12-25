@@ -4,7 +4,7 @@ import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { lireVisiteur } from "@/db/reservations";
-import { libelleJour } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour } from "@/domaine/calendrier/format";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { caveOu404 } from "../../donnees";
@@ -19,6 +19,7 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
   const q = await searchParams;
   const cave = await caveOu404(slug, "visiteurs");
   const v = await lireVisiteur(cave.id, id);
+  const aujourdhui = dateLocale(new Date());
   if (!v) notFound();
   const venues = v.reservations.filter((r) => r.statut === "venue").length;
   return (
@@ -50,7 +51,7 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
           <ul className="ec-list cards">
             {v.reservations.map((r) => (
               <li key={r.id} className="ec-row tr" style={{ "--cols": "120px minmax(0,1fr) 190px 90px" } as React.CSSProperties}>
-                <div className="c-strong num">{libelleJour(r.date)}</div>
+                <div className="c-strong num">{avecAnnee(libelleJour(r.date), r.date, aujourdhui)}</div>
                 <div className="c-main">
                   <Lien className="cover" href={`/cave/${slug}/reservations/${r.id}`}>
                     {r.titreOffre}

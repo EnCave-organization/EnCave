@@ -278,17 +278,21 @@ export async function soumissionPrecedente(tx: Transaction, caveId: string, cle:
 /** Refuse si la réservation déjà enregistrée n'est pas celle de la saisie (autre visiteur, jour, heure ou offre) : rien ne se perd en silence. */
 async function memeVisite(tx: Transaction, id: string, s: NouvelleReservation) {
   const [r] = await tx
-    .select({ offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, visiteurId: visiteurs.id, nom: visiteurs.nom, email: visiteurs.email, telephone: visiteurs.telephone })
+    .select({ creation: journal.details, offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, visiteurId: visiteurs.id, nom: visiteurs.nom, email: visiteurs.email, telephone: visiteurs.telephone })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-    .where(eq(reservations.id, id));
+    .leftJoin(journal, and(eq(journal.objetId, reservations.id), eq(journal.objet, "reservation"), inArray(journal.action, ["creee", "demande_creee"])))
+    .where(eq(reservations.id, id))
+    .limit(1);
+  // Un collègue a pu déplacer la visite depuis : on compare à ce qui avait été envoyé, pas à ce qu'elle est devenue.
+  const envoye = { offreId: r.offreId, date: r.date, heure: r.heure, ...(r.creation as { saisie?: Pick<NouvelleReservation, "offreId" | "date" | "heure"> } | null)?.saisie };
   const { email, telephone } = normaliserContact(s.contact);
   // Le nom seul ne suffit pas si les coordonnées se contredisent : deux « Jean Rey » sont deux visiteurs.
   const autreContact = (!!email && !!r.email && email !== r.email) || (!!telephone && !!r.telephone && telephone !== r.telephone);
   const memeVisiteur = s.visiteurId
     ? s.visiteurId === r.visiteurId
     : (!!email && email === r.email) || (!!telephone && telephone === r.telephone) || (!autreContact && sansAccents(s.nom.trim()) === sansAccents(r.nom));
-  if (memeVisiteur && r.offreId === s.offreId && r.date === s.date && r.heure === s.heure) return;
+  if (memeVisiteur && envoye.offreId === s.offreId && envoye.date === s.date && envoye.heure === s.heure) return;
   throw new PremierEnvoiArrive(MESSAGES_RESERVATION.premierEnvoi.replace("{visite}", `${r.nom}, ${libelleJour(r.date)}, ${r.heure}`), id);
 }
 
@@ -331,7 +335,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
       tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
     })
     .returning();
-  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee, fermetureEtDepassement });
+  await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee, fermetureEtDepassement, saisie: { offreId: s.offreId, date: s.date, heure: s.heure } });
   if (!surDevis && instantDepuis(s.date, s.heure)! > maintenant) await prevenir(tx, cave.id, r, "confirmation");
   return { id: r.id, numero: r.numero };
 }

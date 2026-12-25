@@ -93,6 +93,13 @@ it("en modification : la coupure parle de la modification", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Le réseau a coupé : la modification n'est pas confirmée. Ta saisie reste ici. Réessaie quand le réseau revient.");
 });
 
+it("visiteur connu avec une autre adresse : l'écran dit où part la confirmation", async () => {
+  vi.mocked(chercherVisiteur).mockResolvedValue({ envoi: true, adresseFiche: "marie@example.com", nom: "Marie", langue: "fr", doublons: [] });
+  ouvrir();
+  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "079 000 00 14 jean@example.com" } });
+  expect(await screen.findByText("La confirmation part à l'adresse de sa fiche : marie@example.com.")).toBeVisible();
+});
+
 it("un e-mail incomplet n'annonce aucune confirmation", async () => {
   vi.mocked(chercherVisiteur).mockResolvedValue({ envoi: true, nom: "", langue: "fr", doublons: [] });
   ouvrir();
