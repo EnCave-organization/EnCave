@@ -1,0 +1,64 @@
+# Routines (D-136)
+
+Six tâches planifiées du Project réveillent le chef de cave à heure fixe. Chacune ouvre un thread neuf et renvoie à sa section ici. Pour changer une consigne, modifie ce fichier par une PR ; pour changer un horaire, modifie aussi la tâche planifiée.
+
+| Routine | Quand (heure suisse) | Ce qu'elle rend |
+|---|---|---|
+| Garde du soir | chaque jour, 18 h 55 en hiver, 19 h 55 en été (17:55 UTC) | un message seulement si quelque chose cloche |
+| Ménage du code | mardi, 2 h 48 | une PR |
+| Casseur d'app | jeudi, 2 h 43 | une PR par bug confirmé |
+| Docs à jour | samedi, 3 h 49 | une PR |
+| Registre des caves | le 1er du mois, 4 h 36 | une PR si un domaine a changé d'état |
+| Point du lundi | lundi, 6 h 46 | cinq lignes à Sam |
+
+## Règles communes
+- **Rien trouvé, rien dit.** Ferme le thread sans message. Le point du lundi est la seule exception.
+- **Un contrôle qui n'a pas pu tourner n'est pas un contrôle réussi.** Accès refusé, outil absent, journal vide : dis-le à Sam en une ligne, avec ce qu'il faut faire.
+- **Prouve avant de corriger.** Un bug se rejoue, un code mort se vérifie par une recherche dans tout le dépôt, une doc fausse se compare au code ou à la décision.
+- **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si la PR de la même routine de la semaine passée est encore ouverte, termine-la au lieu d'en ouvrir une autre.
+- **PR, relecture et merge** selon `.claude/rules/git.md`, avec le regard de `.claude/rules/oeil-de-sam.md`. Une PR reste petite : ce qui dépasse va dans « Mémoire de pilotage » de `docs/progression.md`.
+- **Jamais** de dépense, de message à une cave ou à un visiteur, de publication, de changement dans Vercel, Neon, Stripe ou Brevo. Une question de vision ou de stratégie va dans « À trancher par Sam ».
+- Une routine n'en crée pas d'autre et ne change pas son propre horaire.
+
+## Garde du soir
+Lecture seule. Identifiants Vercel dans `docs/`, page infrastructure.
+1. **Sauvegarde :** le dernier passage programmé du workflow « Sauvegarde » sur `main` date de moins de 26 heures et a réussi (`gh api`, exécutions de `sauvegarde.yml`, `event=schedule`). Premier passage programmé attendu dans la nuit du 25 au 26.12.2026.
+2. **Tâche du soir :** cherche « Tâche du soir » dans les journaux de production des 60 dernières minutes. Vercel la lance n'importe quand entre 17:00 et 17:59 UTC et ne garde les journaux qu'une heure : lis-les dès ton démarrage. Si la ligne « Tâche du soir terminée. » manque, attends 18:01 UTC et relis une fois, sur les 60 dernières minutes. Une alerte si elle manque encore, ou si `erreurs` dépasse 0.
+3. **Erreurs en production** des dernières 24 heures (`get_runtime_errors`). Ignore l'avertissement « SECURITY WARNING: The SSL modes » de `pg`, connu et sans effet, et une erreur déjà notée dans `docs/progression.md`.
+4. **Pages publiques :** `/`, `/connexion` et `/r/trois-murets` répondent 200 (cette dernière disparaît avec la cave fictive, à l'arrivée de la première vraie cave).
+
+Si quelque chose cloche : cherche la cause, puis écris à Sam ce qui ne va pas, l'effet pour une cave et ce que tu proposes. Un correctif de code peut partir tout de suite en PR. Ne copie jamais dans un message ou une PR une donnée de visiteur lue dans un journal.
+
+## Casseur d'app
+Cherche à casser l'application, sur le terrain local seulement (`scripts/terrain-essai.sh`, consignes dans `docs/tests-metier/terrain.md`).
+1. Semaine ISO paire : `secretaire-cave`, à 1280 px. Semaine impaire : `vigneron-novice`, à 390 px.
+2. Donne-lui deux ou trois écrans : d'abord ceux que les PR de la semaine ont touchés, sinon ceux qui n'ont pas été essayés depuis longtemps. Demande des gestes méchants : retour du navigateur, double clic, deux onglets sur la même fiche, formulaire resté ouvert, réseau lent ou coupé, dates et nombres absurdes, textes très longs, accents et émojis.
+3. Rejoue toi-même chaque bug annoncé. Ce qui ne se reproduit pas n'est pas un bug.
+4. Corrige au plus **trois** bugs par passage, les plus graves d'abord (réservation perdue ou en double, argent, fuite entre caves), une PR par bug, avec un test qui échoue avant le correctif. Le reste est noté dans `docs/progression.md`.
+
+## Docs à jour
+1. Lis les décisions et les PR mergées depuis le dernier passage, puis cherche dans `docs/`, `CLAUDE.md`, `.claude/` et `DESIGN.md` ce qu'elles rendent faux : chiffres, modèles d'IA, prix, étapes, liens et chemins cassés.
+2. Corrige à partir du code et du registre des décisions. En cas de contradiction entre deux décisions, la plus récente l'emporte.
+3. Raccourcis `docs/progression.md` : actions cochées retirées, journal gardé court.
+4. Ne réécris jamais une décision passée : seul son statut peut changer. Ne touche pas à la vision, aux prix ni aux garde-fous.
+
+## Ménage du code
+1. **Tests instables :** repère dans la CI de la semaine les tests qui passent après une relance, et ceux notés dans `docs/progression.md`. Corrige la cause. Jamais de test sauté, retiré ou rendu plus tolérant sans raison écrite.
+2. **Code mort :** exports, fichiers et dépendances que rien n'utilise. Aucun changement visible, aucune migration de base, aucun contrôle ni validation retirés.
+3. **Vitesse :** lance `scripts/mesurer-navigation.mjs` sur le terrain local et compare aux budgets de `.claude/rules/performance.md`. Un dépassement se corrige, ou se note avec les chiffres.
+
+Une PR par sujet. Si une PR dépasse 300 lignes, garde le plus utile et note le reste.
+
+## Registre des caves
+1. Lance `pnpm registre:domaines --reseau`.
+2. Regarde les domaines « non enregistré » et « non vérifié ». Relance une fois pour écarter une panne passagère.
+3. Pour un domaine expiré ou qui semble racheté (le site ne parle plus de la cave), vérifie sur le web, puis ajoute la fiche à la liste d'exceptions (`src/domaine/inscription/validation.ts`) et corrige `caves/registre.csv`. Contexte : D-125.
+4. Ne contacte aucune cave. Une cave fermée ou reprise se signale à Sam en une ligne.
+
+## Point du lundi
+Cinq lignes au plus, lisibles au téléphone, à partir de `docs/progression.md`, des PR et des threads de la semaine :
+1. ce qui a été fait, routines comprises ;
+2. ce qui attend Sam, le plus important d'abord, avec le lien pour agir ;
+3. la priorité de la semaine et pourquoi.
+
+Pas de liste de PR, pas de rappel de ce qu'il a déjà tranché. Si rien n'a bougé, dis-le en une ligne. Laisse le thread ouvert.
