@@ -65,7 +65,7 @@ export async function inscrire(slug: string, carte: CarteInscrire, forcer = fals
         canal: "telephone",
         remarques: `${carte.remarques ? `${carte.remarques} · ` : ""}Dictée à l'assistant.`.slice(0, 1000),
         options: [],
-        forcer: forcer === true,
+        forcer: forcer === true ? "capacite" : false,
       },
       new Date(),
     );

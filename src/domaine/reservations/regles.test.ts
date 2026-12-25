@@ -48,6 +48,11 @@ describe("places (E3.2)", () => {
     expect(verifierPlace({ etat: "ouvert", restantes: 2 }, 4, true)).toBeNull();
     expect(verifierPlace({ etat: "ouvert", restantes: 4 }, 4, false)).toBeNull();
   });
+  it("une carte de l'assistant validée après fermeture ne force que la capacité", () => {
+    expect(verifierPlace({ etat: "ferme", restantes: 0 }, 2, "capacite")).toBe(MESSAGES_RESERVATION.ferme);
+    expect(verifierPlace({ etat: "bloque", restantes: 0 }, 2, "capacite")).toBe(MESSAGES_RESERVATION.bloque);
+    expect(verifierPlace({ etat: "complet", restantes: 0 }, 2, "capacite")).toBeNull();
+  });
   it("bloqué, fermé, occupé : refus sauf forcer ; passé : toujours", () => {
     expect(verifierPlace({ etat: "bloque", restantes: 10 }, 2, false)).toBe(MESSAGES_RESERVATION.bloque);
     expect(verifierPlace({ etat: "bloque", restantes: 10 }, 2, true)).toBeNull();

@@ -32,7 +32,7 @@ describe("8.6 — inscrire depuis l'assistant", () => {
   it("« Inscrire quand même » force, avec le droit gerer_reservations", async () => {
     const r = await inscrire("trois-murets", carte, true);
     expect(exigerAccesAction).toHaveBeenCalledWith("trois-murets", "gerer_reservations");
-    expect(creerReservation.mock.calls[0][1]).toMatchObject({ forcer: true, adultes: 13, nom: "Groupe Bovier" });
+    expect(creerReservation.mock.calls[0][1]).toMatchObject({ forcer: "capacite", adultes: 13, nom: "Groupe Bovier" });
     expect(r).toEqual({ id: "r1" });
   });
 

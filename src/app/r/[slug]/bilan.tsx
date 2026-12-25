@@ -13,8 +13,18 @@ import { montantReservation } from "@/domaine/reservations/regles";
 
 type Choix = { adultes: number; enfants: number; options: (OffreModule["options"][number] & { quantite: number })[] };
 
-/** L’entrée de l’étape 3 garde les seuls compteurs, jamais les coordonnées de l’étape 4. */
-function memoriserCompteurs(form: HTMLFormElement) {
+function memoriserEtape(form: HTMLFormElement) {
+  const soumission = form.querySelector<HTMLInputElement>('input[name="soumission"]');
+  if (soumission) {
+    // D-126 : au retour, Next peut avoir recalculé le formulaire. La clé reste
+    // sur cette entrée d'historique, hors de l'URL partageable, sans coordonnées.
+    const etat = window.history.state;
+    // Une nouvelle entrée peut aussi réutiliser un ancien rendu de Next.
+    soumission.value = etat?.soumissionEnCave ?? crypto.randomUUID?.() ?? soumission.value;
+    if (!etat?.soumissionEnCave) window.history.replaceState({ ...etat, soumissionEnCave: soumission.value }, "");
+    return;
+  }
+  // Étape 3 : seuls les compteurs figurent dans l'adresse.
   const url = new URL(window.location.href);
   for (const champ of form.querySelectorAll<HTMLInputElement>('input[type="number"]')) {
     url.searchParams.set(champ.name, champ.value);
@@ -81,7 +91,7 @@ export function AvecBilan({ offre, initial, minimum, plafond, disponible, issue,
   const paiement = montantEnLigne(issue, disponible, offre, total);
   return (
     <div className="mod-reservation" ref={reprendre} onInput={e => relire(e.currentTarget)}
-      onSubmitCapture={e => memoriserCompteurs(e.target as HTMLFormElement)}>
+      onSubmitCapture={e => memoriserEtape(e.target as HTMLFormElement)}>
       <aside className="mod-bilan">
         {recap}
         <div aria-live="polite" aria-atomic="true">

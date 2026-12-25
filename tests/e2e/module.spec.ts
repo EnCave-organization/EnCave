@@ -54,6 +54,23 @@ test("E5.3 — un visiteur francophone réserve en quatre étapes, en moins de 2
   await sansDefilementHorizontal(page);
 });
 
+test("E5.3 — retour aux coordonnées et second envoi retrouvent la même réservation", async ({ page }) => {
+  await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/);
+  async function envoyer() {
+    await expect(page.getByRole("heading", { name: "Vos coordonnées" }).filter({ visible: true })).toBeVisible();
+    await page.getByLabel("Prénom et nom").filter({ visible: true }).fill(`TEST retour ${marque}`);
+    await page.getByLabel("E-mail").filter({ visible: true }).fill(`retour-${marque}@example.com`);
+    await page.getByRole("button", { name: /^Réserver/ }).filter({ visible: true }).click();
+    await expect(page.getByRole("heading", { name: "C'est réservé" }).filter({ visible: true })).toBeVisible({ timeout: 15_000 });
+  }
+  await envoyer();
+  const confirmation = page.url();
+  expect(confirmation).toMatch(/\/merci\/[^?]+/);
+  await page.goBack();
+  await envoyer();
+  await expect(page).toHaveURL(confirmation);
+});
+
 test("E5.4 — en allemand, aucun mot français de l'interface", async ({ page }) => {
   await jusquAuxCoordonnees(page, "de", /Degustation der einheimischen/);
   const texte = await page.locator(".mod").innerText();

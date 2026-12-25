@@ -22,8 +22,9 @@ export type Dependances = {
 };
 
 /** Le texte d'un message vocal, ou une note pour la cave si on ne peut pas le lire. */
-async function texteDuVocal(m: MessageEntrant, caveId: string, d: Dependances): Promise<string> {
-  const jeton = await lireJetonWhatsApp(caveId, d.config.cle, d.b);
+async function texteDuVocal(m: MessageEntrant, cave: { id: string; assistantActif: boolean }, d: Dependances): Promise<string> {
+  if (!cave.assistantActif) return "🎤 Message vocal non transcrit. Écoute-le dans WhatsApp.";
+  const jeton = await lireJetonWhatsApp(cave.id, d.config.cle, d.b);
   try {
     const f = jeton ? await (d.telecharger ?? telechargerAudio)(m.audio!, jeton, { version: d.config.versionApi }) : null;
     const t = f ? (await d.transcrire(f.audio, f.format)).trim() : "";
@@ -39,7 +40,7 @@ export async function traiterMessages(messages: MessageEntrant[], echos: EchoCav
   for (const m of messages) {
     const cave = await caveDuNumero(m.numeroId, d.b);
     if (cave?.validation !== "validee" || (await dejaRecu(cave.id, m.id, d.b))) continue;
-    const texte = m.audio ? await texteDuVocal(m, cave.id, d) : m.texte;
+    const texte = m.audio ? await texteDuVocal(m, cave, d) : m.texte;
     const r = await recevoirDemande(
       cave,
       { canal: "whatsapp", expediteurNom: m.nom, expediteurContact: m.de, sujet: "", texte, idExterne: m.id },

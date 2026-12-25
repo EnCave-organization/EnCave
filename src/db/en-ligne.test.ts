@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { accordsNouvelles, caves, journal, messagesCave, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
 import { creerReservation, lireReservation, lireVisiteur } from "./reservations";
@@ -286,6 +286,11 @@ it.each(["immediate", "par_la_cave"])("deux envois simultanés rendent le même 
   const [a, z] = await Promise.all([reserverEnLigne(cave, d, ctx(), b), reserverEnLigne(cave, d, ctx(), b)]);
   expect(a).toMatchObject({ ok: true, jeton: expect.any(String), issue: confirmation === "immediate" ? "confirmee" : "demande" });
   expect(z).toEqual(a);
+  // Retour aux coordonnées après un nouveau rendu serveur et un nouveau jeton anti-robot.
+  const retour = new Date(MAINTENANT.getTime() + 60_000);
+  expect(await reserverEnLigne(cave, { ...d, jetonFormulaire: jeton(retour) }, ctx(undefined, retour), b)).toEqual(a);
+  expect(await avecCave(cave.id, tx => tx.select().from(messagesVisiteur), b)).toHaveLength(1);
+  expect(await avecCave(cave.id, tx => tx.select().from(messagesCave), b)).toHaveLength(1);
   expect(await avecCave(cave.id, (tx) => tx.select().from(reservations), b)).toHaveLength(1);
   expect(await avecCave(cave.id, (tx) => tx.select().from(tentativesEnLigne), b)).toHaveLength(2);
 });

@@ -22,7 +22,7 @@ const cave = { id: "c1" } as never;
 const fiche = (m: Partial<Intention> = {}): Intention => ({ intention: "inconnu", date: null, heure: null, offreId: null, adultes: null, enfants: null, nom: null, contact: null, langue: null, remarques: "", ...m });
 
 beforeEach(() => {
-  placesDuJour.mockReset().mockImplementation(async () => []);
+  placesDuJour.mockReset().mockResolvedValue({ places: [], ferme: false });
   quiVient.mockReset().mockResolvedValue([]);
   interpreteur.mockReset();
 });
@@ -64,14 +64,14 @@ describe("8.6 — le nom dit est repris tel quel", () => {
   const creneaux = [{ offreId: "o-deg", offre: "Dégustation", heure: "10:00", restantes: 12, capacite: 12, etat: "ouvert" }];
 
   it("« groupe Bovier » ne devient pas « Groupe Beauvilliers »", async () => {
-    placesDuJour.mockResolvedValue(creneaux);
+    placesDuJour.mockResolvedValue({ places: creneaux });
     interpreteur.mockResolvedValue(fiche({ intention: "inscrire", date: "2026-12-12", heure: "10:00", adultes: 13, enfants: 0, nom: "Groupe Beauvilliers" }));
     const r = await repondre(cave, "proprietaire", "Inscris 13 personnes samedi 10h, groupe Bovier", MAINTENANT);
     expect(r).toMatchObject({ type: "inscrire", carte: { nom: "Groupe Bovier" } });
   });
 
   it("un nom déjà fidèle au texte reste intact", async () => {
-    placesDuJour.mockResolvedValue(creneaux);
+    placesDuJour.mockResolvedValue({ places: creneaux });
     interpreteur.mockResolvedValue(fiche({ intention: "inscrire", date: "2026-12-12", heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe Müller" }));
     const r = await repondre(cave, "proprietaire", "Ajoute 6 personnes samedi 10h, groupe Müller", MAINTENANT);
     expect(r).toMatchObject({ type: "inscrire", carte: { nom: "Groupe Müller" } });
@@ -83,7 +83,7 @@ describe("8.6 — forcer une inscription au-delà de la capacité", () => {
   const demande = (adultes: number) => fiche({ intention: "inscrire", date: "2026-12-12", heure: "10:00", offreId: "o-deg", adultes, enfants: 0, nom: "Groupe Bovier" });
 
   it("13 sur 12 places : la carte dit combien il manque et propose de forcer", async () => {
-    placesDuJour.mockResolvedValue(creneau(12));
+    placesDuJour.mockResolvedValue({ places: creneau(12) });
     const r = await preparerInscription(cave, demande(13), "2026-12-12", MAINTENANT);
     expect(r).toMatchObject({ type: "inscrire", carte: { restantes: 12, peutForcer: true } });
     expect((r as { texte: string }).texte).toContain("12 places");
@@ -91,13 +91,31 @@ describe("8.6 — forcer une inscription au-delà de la capacité", () => {
   });
 
   it("assez de places : rien à forcer", async () => {
-    placesDuJour.mockResolvedValue(creneau(12));
+    placesDuJour.mockResolvedValue({ places: creneau(12) });
     const r = await preparerInscription(cave, demande(12), "2026-12-12", MAINTENANT);
     expect(r).toMatchObject({ type: "inscrire", carte: { peutForcer: false } });
   });
 
-  it("un créneau complet ou bloqué se force aussi (comme la saisie au bureau)", async () => {
-    placesDuJour.mockResolvedValue([{ ...creneau(0)[0], etat: "bloque" }]);
+  it.each(["ferme", "bloque", "externe", "occupe"])("%s : expliquer l'indisponibilité sans carte d'inscription", async (etat) => {
+    placesDuJour.mockResolvedValue({ places: [{ ...creneau(0)[0], etat }] });
+    const r = await preparerInscription(cave, demande(2), "2026-12-12", MAINTENANT);
+    expect(r).toMatchObject({ type: "texte", texte: expect.stringMatching(etat === "ferme" ? /fermé/ : /bloqué|agenda|incompatible/i) });
+  });
+
+  it("jour fermé sans offre précisée : ne propose aucun choix", async () => {
+    placesDuJour.mockResolvedValue({ places: ["a", "b"].map(offreId => ({ ...creneau(0)[0], offreId, etat: "ferme" })) });
+    const r = await preparerInscription(cave, { ...demande(2), offreId: null }, "2026-12-12", MAINTENANT);
+    expect(r).toMatchObject({ type: "texte", texte: expect.stringMatching(/fermé/) });
+  });
+
+  it("la cave est fermée même si aucun horaire n'est prévu ce jour-là", async () => {
+    placesDuJour.mockResolvedValue({ ferme: true, places: [] });
+    const r = await preparerInscription(cave, demande(2), "2026-12-12", MAINTENANT);
+    expect(r).toMatchObject({ type: "texte", texte: expect.stringMatching(/fermée samedi 12 décembre/) });
+  });
+
+  it("un créneau ouvert mais complet peut être forcé par la cave", async () => {
+    placesDuJour.mockResolvedValue({ places: [{ ...creneau(0)[0], etat: "complet" }] });
     const r = await preparerInscription(cave, demande(2), "2026-12-12", MAINTENANT);
     expect(r).toMatchObject({ type: "inscrire", carte: { peutForcer: true } });
   });

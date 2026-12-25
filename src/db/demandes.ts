@@ -20,7 +20,7 @@ import { envoyerTexte } from "@/connecteurs/whatsapp/client";
 import { configWhatsApp, decisionWhatsApp, RAISON_WHATSAPP, type ConfigWhatsApp } from "@/domaine/whatsapp/regles";
 import { jetonWhatsApp } from "./whatsapp";
 import { ajouterJours, dateLocale, jourDeSemaine, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
-import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
+import { creneauxDuJour, fermetureDu, type EtatCreneau, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { AnalyseImpossible, langueRetenue, type Analyse, type Analyseur, type ContexteAnalyse } from "@/domaine/demandes/analyse";
 import {
   composerReponse,
@@ -107,7 +107,7 @@ async function chargerContexte(cave: Cave, maintenant: Date, b?: Base) {
       aujourdhui: jourPourIA(aujourdhui),
       offres: ouvertes.map((o) => ({ id: o.id, titre: titreEn(o, LANGUE_DE_SAISIE), type: o.type, personnesMax: o.personnesMax })),
     };
-    return { toutes, decision, analyse };
+    return { toutes, decision, analyse, fermetures: dispo.fermetures };
   });
 }
 
@@ -659,20 +659,21 @@ export async function quiVient(caveId: string, date: DateLocale, b?: Base): Prom
   );
 }
 
-export type PlacesDuJour = { offreId: string; offre: string; heure: string; restantes: number; capacite: number; etat: string }[];
+export type PlacesDuJour = { offreId: string; offre: string; heure: string; restantes: number; capacite: number; etat: EtatCreneau }[];
 
 /** « Combien de places samedi ? » : chaque créneau du jour, avec les places libres (E2, E3.2). */
-export async function placesDuJour(cave: Cave, date: DateLocale, maintenant: Date = new Date(), b?: Base): Promise<PlacesDuJour> {
-  const { toutes, decision } = await chargerContexte(cave, maintenant, b);
-  return toutes
+export async function placesDuJour(cave: Cave, date: DateLocale, maintenant: Date = new Date(), b?: Base): Promise<{ ferme: boolean; places: PlacesDuJour }> {
+  const { toutes, decision, fermetures } = await chargerContexte(cave, maintenant, b);
+  const places = toutes
     .filter(reservable)
     .flatMap((o) =>
       decision
         .creneauxDu(o.id, date)
         .filter((c) => !c.horsGrille && c.etat !== "passe")
-        .map((c) => ({ offreId: o.id, offre: titreEn(o, LANGUE_DE_SAISIE), heure: c.heure, restantes: c.etat === "ouvert" ? c.restantes : 0, capacite: c.capacite, etat: c.etat })),
+        .map((c) => ({ offreId: o.id, offre: titreEn(o, LANGUE_DE_SAISIE), heure: c.heure, restantes: c.restantes, capacite: c.capacite, etat: c.etat })),
     )
     .sort((a, b2) => a.heure.localeCompare(b2.heure));
+  return { ferme: !!fermetureDu(date, fermetures), places };
 }
 
 /** Les offres réservables, pour l'IA (« groupe Müller samedi 15h » → laquelle ?). */
