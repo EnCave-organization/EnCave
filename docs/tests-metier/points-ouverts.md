@@ -39,6 +39,8 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Un groupe plus grand que l'offre ne tient que par « Forcer la saisie » ; mots à changer : « forcer », « créneau », « canal » | Nouvelle réservation | Petit |
 | Demande du vendredi soir pour le samedi : la relance « Demande en attente » ne part qu'après 48 h, donc après la visite. L'alerte immédiate et « À faire » restent | Alertes à la cave | À cadrer |
 | Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
+| Un numéro refusé dans Réglages, Messages remet toute la saisie à l'ancienne valeur | Réglages | Petit |
+| Une cave refusée lit encore « dès que ta cave est vérifiée » sur ses offres | Offres | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
 | La page personnelle d'une demande refusée ou retirée parle encore d'une réservation annulée | Lien personnel | Petit |
 

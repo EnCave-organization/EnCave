@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Cave } from "@/db/offres";
 import { enregistrerPasCave } from "../actions";
@@ -38,6 +38,20 @@ it("un numéro faux : le champ le dit, et le reste de la saisie est gardé", asy
   expect(screen.getByLabelText(/Adresse du caveau/)).toHaveValue("Rue du Caveau 3");
   for (const nom of ["Français", "Allemand", "Mercredi"]) expect(screen.getByRole("checkbox", { name: nom })).toBeChecked();
   expect(screen.getByRole("checkbox", { name: "Anglais" })).not.toBeChecked();
+});
+
+it("un deuxième refus se voit autant que le premier, même si la frappe a retiré l'erreur du champ", async () => {
+  render(<PasCave cave={cave} />);
+  for (const numero of ["027 55", "027 66"]) {
+    fireEvent.change(tel(), { target: { value: numero } });
+    // Ce que fait la validation douce pendant la frappe (`validation-douce.tsx`).
+    tel().removeAttribute("aria-invalid");
+    tel().closest(".ec-field")!.classList.remove("is-error");
+    continuer();
+    await waitFor(() => expect(tel()).toBeInvalid());
+    expect(tel()).toHaveValue(numero);
+    expect(tel().closest(".ec-field")).toHaveClass("is-error");
+  }
 });
 
 it("un numéro juste est écrit avec le reste, puis le pas suivant s'ouvre", async () => {

@@ -520,6 +520,15 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     expect(r.options).toEqual([{ nom: "Walliser Platte", quantite: 2 }]);
   });
 
+  it("l'aperçu du prix d'un groupe montre les options, comme le message envoyé", async () => {
+    const cave = await nouvelleCave("devis-options");
+    const o = await degustation(cave, { type: "groupe", titre: "Sortie", modePrix: "sur_devis", prix: "", prixEnfant: "", duree: "", options: [{ nom: "Planchette", prix: "18" }] }, "Ausflug");
+    await avecCave(cave.id, (tx) => tx.update(offreTextes).set({ options: ["Walliser Platte"] }).where(eq(offreTextes.langue, "de")), b);
+    const [option] = await avecCave(cave.id, (tx) => tx.select().from(offreOptions).where(eq(offreOptions.offreId, o)), b);
+    const { id } = await creerReservation(cave, saisie(o, { options: [{ optionId: option.id, quantite: 2 }] }), MAINTENANT, b);
+    expect((await lireReservation(cave.id, id, b, cave.adresse))!.devisVisiteur!.options).toEqual([{ nom: "Walliser Platte", quantite: 2 }]);
+  });
+
   it("S14 et V6 — l'alerte et le résumé du soir donnent options et remarque ; l'alerte, le contact", async () => {
     const { cave, id } = await avecPlanchette("alerte-complete");
     const autre = await avecPlanchette("alerte-autre");
