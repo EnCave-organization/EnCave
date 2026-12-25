@@ -32,7 +32,7 @@ Quelques caves pilotes, quelques dizaines de réservations par jour, un seul dé
 | Quelqu'un qui se fait passer pour une cave | Ouvrir la fiche d'une vraie cave et écrire en son nom | Publication seulement si le domaine de l'e-mail est celui du registre, sinon vérification à la main (D-125) |
 | Un robot | Fausses réservations, codes en rafale | Champ piège, jeton signé, limites par e-mail, IP et domaine (D-072, D-099, D-125) |
 | Un faux avis de Stripe ou de Meta | Marquer « payé » sans argent, injecter un message | Avis Stripe signé ou relu chez Stripe ; signature Meta exigée |
-| Un message de visiteur qui donne des ordres à l'IA | Un faux prix, un envoi non voulu | L'IA rend seulement des champs vérifiés par schéma ; EnCave décide et rédige (D-076) |
+| Un message de visiteur qui donne des ordres à l'IA | Un faux prix, un envoi non voulu | L'IA rend seulement des champs vérifiés par schéma ; EnCave décide et rédige (D-076). L'assistant de la cave lit ces messages mais n'a aucun outil qui écrit : la cave valide chaque fiche (D-143) |
 | Une adresse iCal piégée | Lire notre réseau interne | `src/connecteurs/agendas/lire.ts` : https seulement, adresse contrôlée, redirections revérifiées, 2 Mo au plus |
 | La perte de la base | Tout perdre | Copie chiffrée chaque nuit, restaurée à l'essai ([[sauvegarde]]) |
 

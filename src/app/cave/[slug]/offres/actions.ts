@@ -150,6 +150,8 @@ export async function enregistrerFiche(
     let raison: string | null = null;
     try {
       await proposerTraduction(c.id, id, langue, traducteurOpenRouter);
+      // La proposition remplace le texte tout juste publié : elle est à relire, le visiteur ne la lit pas encore.
+      languesAjoutees = languesAjoutees.filter((l) => l !== langue);
     } catch (err) {
       if (!(err instanceof TraductionImpossible)) throw err;
       raison = err.message;

@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-import { avecCave, type Base } from "./client";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { eq, sql } from "drizzle-orm";
+import { avecCave, type Base, type Transaction } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, journal } from "./schema";
+import { caves, journal, offres } from "./schema";
+import { enregistrerPas1 } from "./premiers-pas";
 import { creerOffre, enregistrerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterPhotoCave, enregistrerPresentation, photoEnPremier, proposerHistoire, retirerPhotoCave, type SaisiePresentation } from "./page-cave";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
@@ -23,6 +24,13 @@ async function nouvelleCave(slug: string): Promise<Cave> {
   await avecCave(id, (tx) => tx.insert(caves).values({ ...REGLAGES_DEPART_CAVE, id, slug, nom: slug, adresse: "Fully", langues: ["fr", "de"] }), b);
   return (await trouverCave(slug, b))!;
 }
+
+/** Attend que l'autre transaction soit arrêtée par un verrou de celle-ci. */
+const enAttenteDeVerrou = (tx: Transaction) =>
+  vi.waitFor(async () => {
+    const r = await tx.execute(sql`select 1 from pg_locks where not granted and pid in (select pid from pg_stat_activity where datname = current_database())`);
+    expect(r.rows).toHaveLength(1);
+  }, 5_000);
 
 /** Un faux stockage : garde les adresses déposées et supprimées. */
 function fauxStockage() {
@@ -114,6 +122,46 @@ describe("Pilote — les langues de l'accueil", () => {
   it("sans le français : refusé, rien n'est écrit", async () => {
     await expect(enregistrerPresentation(caveB.id, { ...saisie, langues: ["de"] }, b)).rejects.toThrow(PresentationRefusee);
     expect(await trouverCave("page-b", b)).toMatchObject({ langues: ["fr", "de"], cepages: [] });
+  });
+
+  it.each(["page de la cave", "premiers pas"])("une réservation en cours sur l'offre ne se bloque pas avec l'enregistrement (D-126) : %s", async (ecran) => {
+    const slug = ecran === "premiers pas" ? "verrous-pas" : "verrous-page";
+    const a = await nouvelleCave(slug);
+    const lire = await offreAvecAllemand(a, "relu");
+    await avecCave(a.id, (tx) => tx.update(caves).set({ langues: ["fr"] }).where(eq(caves.id, a.id)), b);
+    let ecriture: Promise<void> | undefined;
+    // Le même ordre que la réservation : l'offre, puis la cave.
+    await avecCave(
+      a.id,
+      async (tx) => {
+        await tx.select().from(offres).where(eq(offres.caveId, a.id)).for("update");
+        ecriture = ecran === "premiers pas" ? enregistrerPas1(a.id, { langues: ["fr", "de"], jours: [1], adresse: "" }, b) : enregistrerPresentation(a.id, { ...saisie, langues: ["fr", "de"] }, b);
+        ecriture.catch(() => undefined);
+        await enAttenteDeVerrou(tx);
+        await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, a.id)).for("no key update");
+      },
+      b,
+    );
+    await ecriture;
+    expect(await lire()).toEqual(["fr", "de"]);
+  });
+
+  it("une langue publiée pendant l'enregistrement des réglages reste publiée", async () => {
+    const a = await nouvelleCave("langues-ensemble");
+    const lire = await offreAvecAllemand(a, "relu");
+    let ecriture: Promise<void> | undefined;
+    await avecCave(
+      a.id,
+      async (tx) => {
+        await tx.update(offres).set({ languesPubliees: ["fr", "en"] }).where(eq(offres.caveId, a.id));
+        ecriture = enregistrerPresentation(a.id, { ...saisie, langues: ["fr", "de"] }, b);
+        ecriture.catch(() => undefined);
+        await enAttenteDeVerrou(tx);
+      },
+      b,
+    );
+    await ecriture;
+    expect(await lire()).toEqual(["fr", "en", "de"]);
   });
 });
 

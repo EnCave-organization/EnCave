@@ -17,7 +17,7 @@ maj: 2026-12-25
 |---|---|---|
 | E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne. Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
 | E5 Page et module de réservation `/r/<cave>` | En ligne, trois langues, page de la cave enrichie, lisible par les assistants IA | D-072, D-112, D-116 |
-| E6 Assistant | En ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113 |
+| E6 Assistant | L'assistant de la cave discute, se souvient et cherche dans EnCave (D-143). Messages de visiteurs : en ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113, D-143 |
 | E7 Jour J | En ligne | D-078 |
 | E8 Paiement | Stripe en **mode test** ; TWINT attend la validation de Stripe par cave | D-079, D-083 |
 | Inscription et connexion | En libre-service, publication selon le domaine de l'e-mail | D-075, D-099, D-125 |
@@ -34,6 +34,7 @@ maj: 2026-12-25
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]]. Les corrections de l'application (1 à 6) sont en cours dans le thread « Trouver ce qui manque au pilote », plan `docs/produit/plans/corrections-pilote.md` : ne pas les reprendre ailleurs ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Terrain d'essai** : la base locale est créée sans UTF-8, la recherche avec accents y échoue à tort. Ajouter l'encodage à `initdb` dans `scripts/terrain-essai.sh`.
+- [ ] **Après ces corrections** : le premier sujet de [[produit/prochains-sujets]], « Recopier son carnet sans écrire aux clients ». Réservé à la routine « Avancer la roadmap », qui y prend ses sujets (D-144).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler.
@@ -42,6 +43,7 @@ maj: 2026-12-25
 - [ ] **Jeton du flux d'agenda, avant la première vraie cave** : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
+- [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
@@ -50,8 +52,9 @@ maj: 2026-12-25
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
-- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-143) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
+- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-145) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant de choisir la cave pilote, puis écrire « j'ai fini le test » dans le fil.
+- [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Domaine `encave.ch`** (D-116) : dans Vercel, retirer `encave.ch` et `www.encave.ch` du projet `encave-app`, puis les ajouter au projet `encave`.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
 - [ ] **Accès à l'API Google Business Profile** (D-114, gratuit, environ 20 min) : [[acces-api-google-business]], puis écrire « demande Google envoyée ».
@@ -70,6 +73,7 @@ maj: 2026-12-25
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8), 5 dans [[produit/vision-ia-2031]] (section 9).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
 - **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
+- **Prochains sujets (`directeur-produit`, D-144) :** 2 questions dans [[produit/prochains-sujets]], dont l'ajout à la référence des alertes sur le téléphone et du bilan du mois.
 
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
@@ -108,8 +112,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
+- Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
+- `tests/e2e/reservations.spec.ts:93` (glisser une réservation au téléphone) a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
+- Même offre ouverte dans deux onglets : enregistrer le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158).
 - `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
 - L'alerte du soir compte tous les échecs depuis toujours (#130).
 - Borne des options écrite à deux endroits : `src/db/en-ligne.ts` doit appeler `quantiteOption` (#136).
@@ -138,30 +145,31 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — L'assistant discute
+- Demande de Sam : « il faut vraiment un assistant qui discute, parle, questionne ». Fait (D-143) : l'IA mène la conversation avec des outils de recherche, prépare des fiches, et la cave valide. Essayé avec la vraie IA sur un aperçu Vercel.
+- À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
+
+### 25.12.2026 — Le directeur produit
+- Demande de Sam : un agent ambitieux qui alimente la roadmap et, à terme, pilote la routine « Avancer la roadmap ». Fait (D-144), avec sa première liste. À juger après deux semaines.
+
+### 25.12.2026 — Skill `verify`
+- Demande de Sam, d'après un conseil de Boris Cherny (Claude Code) : donner à Claude un moyen de vérifier son travail. `/verify` lance le terrain d'essai, joue le parcours, essaie de casser et regarde les captures. Obligatoire pour le codeur et le vérificateur quand l'application change (D-140).
+- Premier essai : la correction des doubles réservations (#148) tient. Le terrain d'essai créait une base sans UTF-8, où « Müller » était introuvable : corrigé dans `scripts/terrain-essai.sh`.
+
 ### 25.12.2026 — Deux routines d'avancement
 - Demande de Sam : « Reste à faire » et « Avancer la roadmap », deux fois par jour chacune (D-142, `.claude/routines.md`). À suivre après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
 
 ### 25.12.2026 — Table ronde : ce qui manque pour le pilote
-- Demande de Sam. Vigneron, secrétaire et tech lead ont rendu leur avis, le chef de cave a tranché : six corrections dans l'application, quatre points autour, quatre réponses de Sam ([[pilote]], D-141). Sam a validé trois caves dans l'ordre (D-143).
-
-### 25.12.2026 — Les bureaux d'EnCave en direct
-- L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, vue en direct par Sam le 25.12.2026. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
-
-### 25.12.2026 — Relecture des PR
-- Demande de Sam : Claude sur GitHub en Sonnet 5.6, toute la PR à chaque fois, et pareil pour Codex (D-138). `REVIEW.md` créé.
-- À suivre : juger l'utilité et l'usage de l'abonnement après 10 PR.
-- Corrigé ensuite : une traduction ne reste plus « relue » quand le français change et qu'une option s'ajoute, sauf si la cave traduit elle-même l'option (signalé par Codex sur la PR #131, resté sans réponse).
-- À corriger : avec la même offre ouverte dans deux onglets, enregistrer l'onglet le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158).
-
-### 25.12.2026 — Rangement de `docs/`
-- Demande de Sam : faire de l'ordre, retirer audits, réseaux, vente et dépenses, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
-- À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
+- Demande de Sam. Vigneron, secrétaire et tech lead ont rendu leur avis, le chef de cave a tranché : six corrections dans l'application, quatre points autour, quatre réponses de Sam ([[pilote]], D-141). Sam a validé trois caves dans l'ordre (D-145).
 
 ### Avant
-- 25.12.2026 — Six routines d'entretien à heure fixe (D-136) ; premier passage de chacune à constater.
-- 25.12.2026 — Ménage des skills (D-133, D-134).
-- 25.12.2026 — Revue des huit agents (D-135).
-- 25.12.2026 — Fin de T3 Code, retour dans le Project ; Codex relit seulement les PR (D-132).
+- 25.12.2026 — L'étage 3D montre le travail des agents en direct (D-139) : [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée.
+- 25.12.2026 — Claude et Codex relisent chaque PR en entier (D-138) ; utilité et usage de l'abonnement à juger après 10 PR. À corriger : la même offre ouverte dans deux onglets, le plus ancien écrase l'autre sans prévenir (vu sur la PR #158).
+- 25.12.2026 — `docs/` rangé, trois documents de principes : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md` (D-137). À Sam : les relire, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
+- 25.12.2026 — Six routines à heure fixe (D-136) ; premier passage de chacune à constater.
+- 25.12.2026 — Revue des huit agents : un modèle fixe chacun, œil de Sam, terrain d'essai local (D-135). Reste une première campagne des deux testeurs sur ce terrain.
+- 25.12.2026 — Ménage des skills : 14 supprimés, `humanizer` en français (D-133), plugin `ponytail` retiré (D-134).
+- 25.12.2026 — Fin de T3 Code : Sam revient dans le Project, Codex ne fait plus que relire les PR (D-132).
 - 25.12.2026 — L'étage 3D de la factory, module autonome `factory/` (D-131). Le direct reste à faire, si Sam valide le rendu.
 - 25.12.2026 — Sam confirme D-125 (D-128) et fixe le pilote : trois mois gratuits au moins, puis moitié prix à vie (D-127, D-130).
 - 24.12.2026 — Audit à trois modèles et 14 PR de correction avant la cave pilote (#126 à #139) ; navigation mesurée à 233 ms en production.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { oublierConversations } from "../assistant/memoire";
 
 export const DUREE_BROUILLON = 15 * 60_000;
 const prefixe = "reservation:";
@@ -12,6 +13,7 @@ export function VeilleBrouillons({ deconnexion = false }: { deconnexion?: boolea
     let minuterie: ReturnType<typeof setTimeout>;
     function nettoyer(tout = false) {
       clearTimeout(minuterie);
+      if (tout) oublierConversations();
       let prochain = Infinity;
       try {
         for (const cle of Object.keys(sessionStorage)) {

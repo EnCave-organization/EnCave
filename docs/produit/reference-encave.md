@@ -297,7 +297,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E6.5** Présenter le brouillon à la cave : valider, corriger ou refuser d'un geste.
 - **E6.6** Inscrire la réservation dès que le visiteur confirme.
 - **E6.7** Saisie à la voix par le vigneron : « ajoute 6 personnes samedi 15h, groupe Müller ».
-- **E6.8** Questions du vigneron en langage courant : « qui vient demain ? », « combien de places samedi ? ».
+- **E6.8** Une vraie conversation avec le vigneron : il demande comme à un collègue (« on a des réservations bientôt ? »), l'assistant se souvient, questionne et cherche dans EnCave. Il prépare, la cave valide (D-143).
 - **E6.9** Boîte de réception unique dans le back-office : toutes les demandes, leur état, leur réponse.
 
 **Règles de gestion**
@@ -492,7 +492,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 
 - L'assistant ne s'appuie que sur ce qui est dans EnCave : offres, prix, disponibilités, conditions. Il n'invente ni prix, ni rabais, ni créneau.
 - Il ne confirme jamais un créneau sans avoir vérifié les places au moment de l'envoi.
-- Il ne traite pas les sujets hors réservation : il les laisse à la cave.
+- Avec un visiteur, il ne traite pas les sujets hors réservation : il les laisse à la cave. Avec la cave, il peut aussi donner un avis sur l'accueil et les offres, et aider à rédiger un message (D-143).
 - En cas de doute sur la langue, la date ou le nombre de personnes, il pose la question au visiteur ou passe la main à la cave.
 - Chaque message envoyé garde la trace de qui l'a validé : la cave ou le mode automatique.
 - La cave peut couper l'assistant à tout moment ; les réservations continuent de fonctionner sans lui.

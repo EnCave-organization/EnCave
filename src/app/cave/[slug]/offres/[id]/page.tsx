@@ -47,7 +47,10 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
   const [classe, libelle] = PASTILLES[etat];
   const [montant, base] = libellePrix(offre);
   const ajoutees = typeof plus === "string" ? LANGUES.filter((x) => plus.split(",").includes(x)) : [];
-  const message = [messageLanguesAjoutees(ajoutees, etat), messageDe(MESSAGES, fait)].filter(Boolean).join(" ") || null;
+  const annonce = messageLanguesAjoutees(ajoutees, etat);
+  // L'annonce dit déjà « Offre enregistrée » : le message qui suit ne le répète pas.
+  const suite = annonce && fait === "non-traduite" ? "L'IA n'a pas pu proposer le texte. Réessaie ou écris-le toi-même." : messageDe(MESSAGES, fait);
+  const message = [annonce, suite].filter(Boolean).join(" ") || null;
   // Après « Publier » refusé : on montre pourquoi, en tenant compte des langues que la cave a déjà retirées.
   const retirees = LANGUES.filter((x) => (Array.isArray(sans) ? sans : [sans]).includes(x));
   const verdict = a === "relire" ? verifierPublication(retirerLangues({ ...offre, languesPubliees: [...cave.langues] }, retirees)) : null;

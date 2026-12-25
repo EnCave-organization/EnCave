@@ -2,7 +2,7 @@
  * Les règles pures de la connexion : codes, sessions, rôles. Rien n'y touche la base ni le réseau.
  */
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { ACCES, CODE_CHIFFRES, DOMAINE_DE_TEST, ROLES, type Partie, type Role } from "./choix";
+import { CODE_CHIFFRES, DOMAINE_DE_TEST, ROLES, type Role } from "./choix";
 import { normaliserEmail } from "./email";
 
 export * from "./choix";
@@ -55,10 +55,6 @@ export function nettoyerCode(saisi: string): string {
 
 export function estRole(r: string): r is Role {
   return (ROLES as readonly string[]).includes(r);
-}
-
-export function peutAcceder(role: Role, partie: Partie): boolean {
-  return (ACCES[partie] as readonly Role[]).includes(role);
 }
 
 /**

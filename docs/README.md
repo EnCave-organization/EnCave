@@ -15,7 +15,7 @@
 ## Les dossiers
 | Dossier | Contenu |
 |---|---|
-| [produit/](produit/) | La référence du produit, les plans des epics, la roadmap sur 5 ans, la vision IA |
+| [produit/](produit/) | La référence du produit, les plans des epics, les prochains sujets, la roadmap sur 5 ans, la vision IA |
 | [technique/](technique/) | Architecture, ce qui tourne, sauvegarde, passage en réel, accès Google, relecture des PR |
 | [design-system/](design-system/project/README.md) | Couleurs, textes, composants de l'application |
 | [maquettes/](maquettes/) | Les maquettes validées |

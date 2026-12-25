@@ -920,6 +920,15 @@ maj: 2026-12-25
 **Décidé par :** agent
 **Statut :** active
 
+## D-140 · 25.12.2026 · Skill `verify` : essayer l'application en vrai avant chaque merge qui la change
+**Décision :** (1) Un skill `verify` (`.claude/skills/verify/`) donne la méthode : lancer l'application, jouer le parcours des deux côtés, essayer de le casser, regarder les captures, dire ce qui n'a pas pu être vérifié. (2) Il est obligatoire pour le `codeur` et le `verificateur` dès que l'application change ; sans lui, pas de `OK pour merge`. (3) Il se sert du terrain d'essai de D-135, sans second démarreur. `navigateur.mjs` ouvre une page au téléphone ou à l'ordinateur, déjà connectée, et relève les erreurs.
+**Pourquoi :** Sam, 25.12.2026, d'après un conseil de Boris Cherny, créateur de Claude Code : les résultats sont bien meilleurs quand Claude peut vérifier son travail de bout en bout. Les relectures bloquent souvent des défauts que les tests ne voient pas. Dès le premier essai, il a montré un lien mal placé et une base de test mal réglée.
+**Limites :** en local, ni e-mail réel, ni page Stripe, ni IA, ni photos, ni WhatsApp.
+**Alternatives écartées :** seulement les parcours Playwright de la CI (ils vérifient ce qu'on a pensé à écrire) ; tester sur la démo en production (elle disparaît à la première vraie cave, et le code y est déjà en ligne).
+**Précise :** D-135.
+**Décidé par :** Sam (le skill et son caractère obligatoire), agent (la forme)
+**Statut :** active
+
 ## D-141 · 25.12.2026 · Avant la première cave pilote : six corrections, et pas de mise en production le week-end
 **Décision :** (1) Six corrections de l'application passent avant la première cave ([[pilote]]) : heure libre à la saisie de la cave, langue ajoutée après la publication, saisie gardée quand le réseau coupe, e-mail faux ou non parti visible, lien d'aide, `flux_jeton` dans une table à part. (2) Dès qu'une vraie cave est en service, rien ne part en production du vendredi midi au dimanche soir, sauf réparation urgente ; les routines suivent la même règle. (3) La restauration d'essai de la sauvegarde reste obligatoire avant la première cave.
 **Pourquoi :** table ronde demandée par Sam. Le vigneron et la secrétaire, chacun de son côté, n'ont pas pu noter une visite à une heure hors de l'offre, et une coupure de réseau a effacé une saisie. Une réservation perdue fait revenir la cave à son carnet. Pour (2) : chaque merge de code déploie et rejoue les migrations, et une cave reçoit surtout le samedi.
@@ -935,7 +944,25 @@ maj: 2026-12-25
 **Décidé par :** Sam (point 1 ; et, le 25.12.2026, le rang 2 préparé seulement, pas codé avant la première cave), agent (le reste)
 **Statut :** active
 
-## D-143 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
+## D-143 · 25.12.2026 · L'assistant de la cave discute : l'IA mène la conversation avec des outils, la cave valide chaque écriture
+**Décision :** (1) L'assistant du vigneron (E6.7, E6.8) n'est plus un lecteur de phrases qui remplit une fiche d'intention. L'IA mène la conversation : elle se souvient des échanges, pose une question quand il manque quelque chose et cherche elle-même dans EnCave (réservations, places, offres, visiteurs, demandes, paiements en ligne). (2) **Elle n'écrit rien.** Elle prépare des fiches (inscrire, bloquer), que la cave valide d'un bouton ; pour modifier, annuler, rembourser ou fermer des jours, elle donne le lien vers le bon écran. (3) Garde-fous dans le code (`src/app/cave/[slug]/assistant/outils.ts`) : droits du rôle vérifiés à chaque recherche, date et jour de la semaine qui doivent aller ensemble, nom refusé s'il n'a été ni dit ni lu, places relues au moment de la fiche puis de l'inscription. (4) Au plus 6 appels à l'IA et 45 secondes par question, 100 questions par heure et par cave. (5) La conversation reste dans la mémoire de la page : elle survit à un changement d'écran et disparaît au rechargement ; rien n'est gardé en base. (6) Modèle : Mistral 5 Flash (D-129), variable `OPENROUTER_MODELE_CONVERSATION` pour en changer.
+**Pourquoi :** Sam, 25.12.2026 : « on dirait que c'est des scripts qui répondent, il faut vraiment un assistant qui discute, parle, questionne, donne des réponses pertinentes à ma question ». À « on a des réservations bientôt ? », l'ancien répondait seulement pour le jour même.
+**Conséquences :** toutes les questions passent par l'IA, donc quelques secondes au lieu d'une réponse immédiate pour « qui vient demain ? », et plus de réponse du tout si l'IA est en panne. Les noms, remarques et coordonnées des visiteurs utiles à la question partent chez OpenRouter, en Europe et sans conservation.
+**Alternatives écartées :** garder les phrases reconnues sans IA pour aller plus vite (c'est elles qui répondaient à côté) ; laisser l'IA inscrire seule ; garder les conversations en base (données de visiteurs de plus à protéger, pour un gain non prouvé).
+**Précise :** D-076, pour l'assistant de la cave seulement. La lecture des messages de visiteurs ne change pas : l'IA lit, EnCave décide et rédige.
+**Décidé par :** Sam (point 1), agent (points 2 à 6)
+**Statut :** active
+
+## D-144 · 25.12.2026 · Un `directeur-produit` alimente la roadmap et choisit le sujet de la routine
+**Décision :** (1) Un neuvième agent, `directeur-produit`, prépare les prochains sujets pour le tech lead, le planificateur et le codeur, avec l'ambition d'être la référence IA du vin en Valais. (2) Sa liste vit dans `docs/produit/prochains-sujets.md` : trois à cinq sujets à construire, trois paris au plus, et ce qu'il écarte. (3) La routine « Avancer la roadmap » prend son sujet dans cette liste, après ce qui manque avant la première cave. Sam le voyait « à terme » ; l'agent le branche dès maintenant, parce que la liste existe et que ça se défait en une ligne. Le chef de cave garde le lancement des agents, le contrôle et le merge. (4) Le `tech-lead` garde les années à venir, l'argent et la faisabilité. Le `directeur-produit` et le `tech-lead` lisent le web et une routine les appelle, donc ils n'ont aucun outil d'écriture ni de commande : le chef de cave relit leur travail et l'écrit. Pour le `tech-lead`, cela remplace le droit de lancer des commandes donné par D-135, point 4. (5) Un pari ne se lance pas sans un oui de Sam, et une porte de rang ne s'ouvre pas en avance. (6) Modèle : Fable 5.2, comme les deux autres agents de réflexion.
+**Pourquoi :** Sam, 25.12.2026 : « un mec qui alimente la roadmap pour le techlead et le planificateur et les codeurs, il sait ou on veut aller […] il doit être ambitieux […] a terme c'est lui qui piloe la routine ». Personne ne préparait les prochaines étapes entre la vision et le plan. Nom choisi par l'agent : « PO » décrit surtout quelqu'un qui tient une liste de tâches, et Sam doutait du mot.
+**Limites :** aucune vraie cave n'utilise l'application, donc presque tous ses besoins sont supposés ; il doit l'écrire pour chacun. À juger après deux semaines : si ses sujets sont refusés ou réécrits, revoir la fiche ou le retirer.
+**Alternatives écartées :** donner ce rôle au `tech-lead` (il jugerait ses propres idées) ; une routine de plus ; un agent qui en lance d'autres (contraire à D-135).
+**Précise :** D-110, D-135 et D-142.
+**Décidé par :** Sam (points 1 et 3 dans leur principe), agent (le reste)
+**Statut :** active
+
+## D-145 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
 **Décision :** Sam approche d'abord la Cave Ardévaz (famille Boven, Chamoson), puis la Cave du Portail (Samuel Luisier, Fully), puis Pierre-Elie Carron. Si Ardévaz est déjà bien servie par l'outil de réservation repéré sur son site le 2.12.2026, le Portail passe en premier.
 **Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
 **Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.

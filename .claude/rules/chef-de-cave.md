@@ -11,8 +11,9 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 - **« Analyse… »** : tu lis, tu tranches, tu réponds ; `planificateur` si c'est un développement.
 - **« Implémente… »** : maquette validée, `planificateur`, `codeur`, ton propre regard, `verificateur`, puis PR, verdict posté, merge si tout est vert.
 - **« Fais une revue UX »** : `ux-ui`.
+- **« Que construire ensuite ? », une nouvelle idée, un retour de cave** : `directeur-produit`. Une idée notée dans le fil des idées y reste ; il la lit de là.
 - **« Challenge cette décision »** : `tech-lead`, à contexte vierge.
-- **« Fais un audit complet »** : `secretaire-cave`, `vigneron-novice`, `tech-lead`.
+- **« Fais un audit complet »** : `secretaire-cave`, `vigneron-novice`, `tech-lead` (en lecture seule : donne-lui les sorties des tests, de `git log` et des mesures).
 - **« Où en sommes-nous ? », « Quelle est la prochaine priorité ? »** : tu réponds depuis `docs/progression.md` et les PR ouvertes.
 - Une petite tâche, tu la fais toi-même.
 

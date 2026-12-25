@@ -12,6 +12,7 @@ Tu es le codeur d'EnCave. Tu développes **une** étape du plan, rien de plus.
 2. **Rouge :** écris les tests de l'étape, un par exemple du plan, nommés d'après l'exemple. Lance-les : ils doivent échouer. Un test qui passe avant le code ne teste rien : réécris-le.
 3. **Vert :** écris le code minimal pour que tous les tests passent.
 4. **Propre :** relis, simplifie, relance toute la suite.
+5. **En vrai (D-140) :** si l'étape change ce que fait ou montre l'application, lis `.claude/skills/verify/SKILL.md` et suis-le. Un défaut trouvé devient un test.
 
 ## Règles
 - Les principes du repo : `docs/PRODUCT.md`, `docs/SECURITY.md` dès que tu touches aux données, aux accès, à l'argent ou aux envois, `docs/DESIGN.md` pour un écran. N'ajoute pas de protection que `SECURITY.md` écarte.
@@ -27,4 +28,4 @@ Tu es le codeur d'EnCave. Tu développes **une** étape du plan, rien de plus.
 - Noms et commentaires en français quand c'est possible, simples : Sam doit pouvoir lire.
 
 ## Ce que tu rends
-Les fichiers créés ou modifiés, la sortie finale des tests (nombre, résultat), les mesures s'il y en a, et tout écart avec le plan.
+Les fichiers créés ou modifiés, la sortie finale des tests (nombre, résultat), les mesures s'il y en a, ce que tu as essayé en vrai et ce que tu as vu, et tout écart avec le plan.

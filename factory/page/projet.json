@@ -16,6 +16,7 @@
   },
   "equipe": [
     { "id": "chef-de-cave", "nom": "Chef de cave", "role": "Parle avec Sam, choisit les missions, fusionne", "modele": "Claude Fable 5.2", "poste": "direction", "couleur": "#8a1c2c", "accessoire": "tablier" },
+    { "id": "directeur-produit", "nom": "Directeur produit", "role": "Alimente la roadmap et prépare les prochains sujets", "modele": "Claude Fable 5.2", "poste": "plateau", "couleur": "#b5542b", "accessoire": "chapeau" },
     { "id": "planificateur", "nom": "Planificateur", "role": "Traduit une demande en plan, puis cherche ce qui le casse", "modele": "Claude Fable 5.2", "poste": "plateau", "couleur": "#2f6f8f", "accessoire": "lunettes" },
     { "id": "codeur", "nom": "Codeur", "role": "Écrit les tests, puis le code d'une étape", "modele": "Claude Opus 5.6", "poste": "plateau", "couleur": "#3b7d4f", "accessoire": "casque" },
     { "id": "ux-ui", "nom": "UX/UI", "role": "Examine les écrans au téléphone et à l'ordinateur", "modele": "Claude Opus 5.6", "poste": "plateau", "couleur": "#c2457a", "accessoire": "beret" },
