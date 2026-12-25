@@ -6,7 +6,7 @@
 import { LIBELLES_MODE_PRIX, type ModePrix } from "./choix";
 import type { Offre } from "./regles";
 
-/** Heure suisse partout (design system, voix ; docs/architecture.md, tâches planifiées). */
+/** Heure suisse partout (design system, voix ; docs/technique/architecture.md, tâches planifiées). */
 export const FUSEAU = "Europe/Zurich";
 /** Dates de l'interface de la cave, en français de Suisse. */
 export const LOCALE_INTERFACE = "fr-CH";

@@ -9,7 +9,7 @@ Rappel (D-012) : les agents tranchent tout, sauf la vision et les garde-fous, le
 
 ## Étapes
 1. **Vérifie qui peut trancher.** Si la décision touche la vision, un garde-fou, une dépense de plus de 10 $ ou une action externe au nom de Sam : ne l'enregistre pas comme active, prépare-la et demande à Sam. Sinon, tranche toi-même.
-2. **Lis `docs/decisions.md`** et trouve le prochain identifiant libre (D-001, D-002…).
+2. **Trouve le prochain identifiant libre** avec `grep '^## D-' docs/decisions.md | tail -3`, puis cherche par mot-clé les décisions qui touchent au même sujet et lis celles-là. Le registre est trop long pour le lire en entier.
 3. **Gère les contradictions** avec les décisions actives :
    - si la nouvelle décision en remplace une ancienne prise par un agent, change le statut de l'ancienne en « Remplacée par D-xxx » ;
    - si l'ancienne a été prise par Sam, garde la sienne et signale-lui le conflit.

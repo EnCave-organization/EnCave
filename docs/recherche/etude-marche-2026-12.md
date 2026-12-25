@@ -3,7 +3,7 @@ type: etude
 auteur: Sam
 date: 2026-12-02
 methode: preuves indirectes via Treg (Google Maps, avis, sites, volumes de recherche), sans entretien
-maj: 2026-12-02
+maj: 2026-12-25
 statut: remplacée par la référence produit (D-036)
 ---
 
@@ -36,7 +36,7 @@ Les caves sont le seul métier qui combine assez de cibles, un client final qui 
 | Distilleries | Quelques dizaines visibles sur Google Maps (échantillon : 21 en Valais et alentours) | Souvent très peu d'avis (médiane sous 20), activité saisonnière | Treg (Google Maps) |
 | Fermes et fromageries en vente directe | Nombreuses (60 résultats sur Vaud seul) | 46 sur 60 ont un site, budgets très serrés | Treg (Google Maps) |
 
-**Le calcul qui compte :** à 190 CHF/mois, 10k CHF/mois demandent 53 caves, soit 15 % des caves valaisannes. Atteignable seulement en ajoutant Vaud, Genève et Neuchâtel, ou des frais de mise en place et des projets sur mesure.
+**Le calcul qui compte :** à 190 CHF/mois (formule Cave, D-092), 10k CHF/mois demandent 53 caves, soit 15 % des caves valaisannes. Atteignable seulement en ajoutant Vaud, Genève et Neuchâtel, ou des frais de mise en place et des projets sur mesure.
 
 ## Maturité numérique des caves
 La vente en ligne est réglée chez la plupart des caves ; ce qui manque, c'est **garder le lien avec les clients (newsletter)** et **parler au public alémanique**. Échantillon de 12 sites lus automatiquement (un 13e était hors ligne) : tendance nette, pourcentages indicatifs.
