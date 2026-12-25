@@ -1,6 +1,6 @@
 # La factory en 3D
 
-Un étage de bureaux où l'on voit les agents travailler : atelier, contrôle, salle de réunion, salle des machines, quai des livraisons et carnotzet. On suit le travail en direct ou on rejoue une journée, on touche un personnage, on lit le journal.
+Un étage de bureaux où l'on voit les agents travailler : atelier, contrôle, salle de réunion, salle des machines, quai des livraisons et carnotzet. On suit le travail en direct (ou, sans direct, on rejoue une journée), on touche un personnage, on lit le journal.
 
 Le dossier est autonome. Il ne dépend pas du code d'EnCave et se copie tel quel dans une autre app.
 
@@ -12,6 +12,7 @@ npm run collecter   # relit GitHub (3 jours), écrit page/donnees/activite.json
 npm test
 ```
 
+Ces commandes montrent le rejeu : pour le voir en local, mettre `direct` à `null` dans `page/projet.json`, le temps de l'essai.
 Pour plus de jours : `npm run collecter -- --jours 7`. La commande `gh` doit être connectée au dépôt.
 Pour héberger la page, publier le contenu de `page/` : c'est un site statique, sans compilation. Le fichier d'activité contient des titres de PR, donc l'accès doit rester privé.
 
@@ -28,7 +29,7 @@ Pour héberger la page, publier le contenu de `page/` : c'est un site statique, 
 | `equipe` | Un agent par ligne : rôle, modèle prévu, couleur, poste, accessoire |
 | `collecte` | Quelle trace GitHub revient à quel agent (`misAJour` : robot qui modifie son commentaire en finissant) |
 | `exemples` | Journées inventées, présentées comme telles ; `[]` pour n'en avoir aucune |
-| `direct` | `{ "dossier": "bureaux" }` : le dossier du Project que la page lit en direct ; `null` pour n'avoir que le rejeu |
+| `direct` | `{ "dossier": "bureaux" }` : le dossier du Project que la page lit en direct, sans rien d'autre à l'écran ; `null` pour n'avoir que le rejeu |
 
    Postes : `direction` (1 place), `plateau` (8), `controle` (3), `machines` (1). Accessoires : `tablier`, `lunettes`, `casque`, `beret`, `chapeau`, `robot`, `aucun`.
 3. Mettre `exemples` à `[]`, ou réécrire `page/donnees/mission-type.json` avec les `id` de la nouvelle équipe.
@@ -50,7 +51,7 @@ node factory/direct/noter.mjs relever      # relit seulement GitHub
 - Une mission sans `fin` s'arrête d'elle-même au bout d'une heure, des tests jamais relus au bout de vingt minutes.
 - Ce qu'un agent signale remplace ce que GitHub laisse estimer sur le même créneau et la même PR (ou sur toutes, sans `--pr`).
 
-**Mise en ligne :** publier `page/` (sans les tests) comme artefact claude.ai, et y déclarer la capacité `files` avec l'identifiant du Project. Celui qui ouvre la page accorde l'accès une fois. Ouverte ailleurs, la page rejoue `donnees/activite.json`.
+**Mise en ligne :** publier `page/` (sans les tests) comme artefact claude.ai, et y déclarer la capacité `files` avec l'identifiant du Project. Celui qui ouvre la page accorde l'accès une fois. Ouverte ailleurs, ou sans cet accord, la page dit pourquoi le direct manque. Le dossier `donnees/` ne sert qu'au rejeu : inutile de le publier avec le direct.
 
 ## Le format d'une activité
 
