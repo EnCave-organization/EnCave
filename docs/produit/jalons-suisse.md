@@ -63,7 +63,7 @@ C'est le jalon décisif : il dit si EnCave se vend au-delà du cercle de Sam.
 
 ### 5. Le souvenir du visiteur passe d'un canton à l'autre (2029)
 - **Ce qui devient vrai :** Anna montre à Lavaux ce qu'elle a aimé à Chamoson.
-- **Preuve :** 60 caves, environ 10 000 CHF par mois, et un souvenir sur cinq rouvert ou transmis après un mois.
+- **Preuve :** 60 caves, environ 10 000 CHF par mois, un souvenir sur cinq rouvert ou transmis après un mois (H-49), et au moins dix visiteurs qui le montrent dans une cave d'un autre canton.
 - **On construit :** le carnet qui appartient au visiteur, et la porte de chaque cave pour les assistants IA. Genève et les Trois-Lacs francophones s'ouvrent ici.
 - **Sam :** tranche la règle du carnet montré à une autre cave.
 - **On garde le souvenir seul si :** les visiteurs ne le rouvrent pas ou ne donnent pas leur accord.

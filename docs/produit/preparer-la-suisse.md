@@ -41,7 +41,7 @@ Aucune date ne déclenche quoi que ce soit.
 
 | Quand on voit ceci | On prépare cela |
 |---|---|
-| Maintenant | L'adresse `encave.ch` avant le premier code QR, la mention de TVA sur les prix, l'autorisation de la première cave |
+| Maintenant | L'adresse `encave.ch` avant le premier code QR, la mention de TVA sur les prix, l'autorisation de la première cave, et les demandes longues à obtenir : application Meta et fiche Google (TWINT se demande avec chaque cave) |
 | La première cave tient quatre semaines sans carnet | L'essai du souvenir à la main |
 | Cinq caves paient et utilisent l'agenda chaque semaine, huit semaines de suite | La maquette du souvenir, si Sam dit oui ; l'essai d'une cave inconnue de Sam |
 | Deux caves du Haut-Valais s'engagent par écrit | L'application de la cave en allemand |
