@@ -1083,6 +1083,7 @@ maj: 2026-12-25
 **Limites :** la maquette n'a pas été essayée dans de vraies boîtes Gmail, Outlook et Apple Mail : à faire avant le premier envoi. Aucune vraie cave n'a lu ce bilan. Le délai de réponse ne s'affichera qu'avec WhatsApp, Gmail ou Outlook reliés.
 **Précise :** D-145 et la règle d'E4 sur l'expéditeur.
 **Décidé par :** Sam (« Oui, telle quelle » : points 1, 2 et 4, et l'absence d'e-mail pour un mois presque vide), sur proposition de l'agent ; agent (le seuil de 3, le repli sur les visites, et l'ordre)
+**Statut :** active
 
 ## D-159 · 25.12.2026 · Conditions et confidentialité définitives, un seul contrat avec la cave
 **Décision :** (1) `/conditions` et `/confidentialite` quittent leur texte provisoire. L'éditeur est Samuel Coppey, à l'adresse qu'il a donnée pour être publiée (`src/lib/editeur.ts`). Son téléphone sert aux caves, dans « Un souci ? », et n'est pas sur le site public. (2) Les conditions contiennent les engagements d'EnCave comme sous-traitant des données : pas de second contrat à signer. (3) Délais : arrêt par la cave quand elle veut, le mois commencé reste dû si elle paie ; 30 jours de préavis si EnCave arrête, change le texte ou prend un nouveau prestataire ; données remises en 10 jours, effacées sous 30 jours, copies de sauvegarde 30 jours plus tard. (4) Un accord signé avec une cave passe avant ce texte.
