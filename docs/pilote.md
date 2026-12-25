@@ -24,7 +24,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | 3 | **Une coupure de réseau efface la saisie.** | « Enregistrer » sans réseau : « Cet écran n'a pas pu s'afficher », puis formulaire vide, sans dire que rien n'est enregistré | Moyen |
 | 4 | **La cave ne sait pas qu'un client n'a rien reçu.** | `jean.rey@gmial` accepté sans rien dire (`normaliserContact` ne cherche qu'un « @ »). Un envoi refusé se voit sur la fiche et, comme simple nombre, dans Réglages, Messages. Au moins : contrôler l'adresse, et une ligne dans « À faire » | Petit à moyen |
 | 5 | **Personne à qui demander de l'aide.** | Aucun contact dans l'application. Un lien « Un souci ? » dans « Plus » | Petit |
-| 6 | **Mettre `flux_jeton` dans une table à part.** | Échéance de `docs/SECURITY.md` gardée. Le tech lead n'a trouvé aucun chemin de fuite aujourd'hui et proposait la deuxième cave ; c'est petit, donc on le fait avant | Petit |
+| 6 | **Mettre `flux_jeton` dans une table à part.** Table faite (`flux_jetons`, cloisonnée). **Reste à retirer l'ancienne colonne, avec l'accord de Sam** (D-142) | Échéance de `docs/SECURITY.md` gardée. Le tech lead n'a trouvé aucun chemin de fuite aujourd'hui et proposait la deuxième cave ; c'est petit, donc on le fait avant | Petit |
 
 ### Autour de l'application
 

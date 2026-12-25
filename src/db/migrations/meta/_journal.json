@@ -176,6 +176,13 @@
       "when": 1798202103418,
       "tag": "0024_saisie_en_ligne",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798215519439,
+      "tag": "0025_flux_jetons",
+      "breakpoints": true
     }
   ]
 }

@@ -188,6 +188,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - Deux offres peuvent partager la même capacité (un seul caveau, une seule personne pour accueillir). Au rang 1, la règle est simple : la cave indique quelles offres ne peuvent pas avoir lieu en même temps.
 - Une fermeture l'emporte sur un créneau régulier.
 - Toutes les heures sont affichées en heure suisse.
+- Le lien d'agenda des réservations (E2.6) est secret et propre à chaque cave. Quand elle le refait, l'ancien cesse de marcher ; une mise à jour d'EnCave ne le change jamais.
 
 **Critères d'acceptation**
 

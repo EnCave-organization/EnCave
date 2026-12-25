@@ -8,7 +8,7 @@ import { timingSafeEqual } from "node:crypto";
 import { and, asc, eq, gte, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
 import type { Cave } from "./offres";
-import { agendasExternes, caves, evenementsExternes, journal, offreTextes, offres, reservations, visiteurs } from "./schema";
+import { agendasExternes, caves, evenementsExternes, fluxJetons, journal, offreTextes, offres, reservations, visiteurs } from "./schema";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { fluxAgenda, titreFlux } from "@/domaine/notifications/ics";
 import { TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
@@ -250,10 +250,22 @@ export async function actualiserAgendas(cave: CavePourLire, maintenant: Date, de
 
 /* ---------- Le flux de sortie ---------- */
 
-/** Le secret de l'adresse du flux iCal des réservations de la cave. */
+/** Le secret de l'adresse du flux iCal des réservations de la cave. Créé au premier appel s'il manque. */
 export async function jetonFlux(caveId: string, b?: Base): Promise<string> {
-  const [c] = await avecCave(caveId, (tx) => tx.select({ jeton: caves.fluxJeton }).from(caves).where(eq(caves.id, caveId)), b);
-  return c.jeton;
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const lire = () => tx.select({ jeton: fluxJetons.jeton }).from(fluxJetons);
+      let [f] = await lire();
+      if (!f) {
+        // Deux appels en même temps : un seul écrit, les deux relisent la même ligne.
+        await tx.insert(fluxJetons).values({ caveId }).onConflictDoNothing();
+        [f] = await lire();
+      }
+      return f.jeton;
+    },
+    b,
+  );
 }
 
 /** Une nouvelle adresse de flux : l'ancienne cesse de marcher, partout où elle avait été ajoutée. */
@@ -261,13 +273,13 @@ export async function regenererJetonFlux(caveId: string, b?: Base): Promise<stri
   return avecCave(
     caveId,
     async (tx) => {
-      const [c] = await tx
-        .update(caves)
-        .set({ fluxJeton: sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')` })
-        .where(eq(caves.id, caveId))
-        .returning({ jeton: caves.fluxJeton });
+      const [f] = await tx
+        .insert(fluxJetons)
+        .values({ caveId })
+        .onConflictDoUpdate({ target: fluxJetons.caveId, set: { jeton: sql`excluded.jeton`, creeLe: new Date() } })
+        .returning({ jeton: fluxJetons.jeton });
       await noter(tx, caveId, caveId, "flux_regenere");
-      return c.jeton;
+      return f.jeton;
     },
     b,
   );
@@ -287,22 +299,22 @@ function memeJeton(a: string, b: string): boolean {
   return timingSafeEqual(x, y);
 }
 
-const JETON_FACTICE = "0".repeat(64);
-
 /**
  * E2.6 — Le fichier iCal des réservations d'une cave, ou `null` (slug inconnu ou mauvais jeton : même réponse).
- * Une transaction, deux requêtes : la cave par son adresse, puis ses réservations (la cave est déclarée dans la même transaction).
+ * Une transaction, trois requêtes : la cave par son adresse, son jeton une fois la cave déclarée, puis ses réservations.
  */
 export async function fluxReservations(slug: string, jeton: string, maintenant: Date, b?: Base): Promise<string | null> {
   return sansCave(async (tx) => {
     const [cave] = await tx
-      .select({ id: caves.id, nom: caves.nom, adresse: caves.adresse, jeton: caves.fluxJeton, dureeDefaut: caves.offreDureeMinutesDefaut })
+      .select({ id: caves.id, nom: caves.nom, adresse: caves.adresse, dureeDefaut: caves.offreDureeMinutesDefaut })
       .from(caves)
       .where(eq(caves.slug, slug));
-    const bon = memeJeton(jeton, cave?.jeton ?? JETON_FACTICE);
-    if (!cave || !bon) return null;
+    if (!cave) return null;
 
     await tx.execute(sql`select set_config('app.cave_id', ${cave.id}, true)`);
+    const [secret] = await tx.select({ jeton: fluxJetons.jeton }).from(fluxJetons);
+    if (!secret || !memeJeton(jeton, secret.jeton)) return null;
+
     const depuis = ajouterJours(dateLocale(maintenant), -JOURS_EN_ARRIERE);
     const lignes = await tx
       .select({
