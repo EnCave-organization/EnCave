@@ -8,7 +8,7 @@ import { base, type Base, type Transaction } from "./client";
 import { limitesAcces } from "./schema";
 import { cleFormulaire, empreinte } from "@/domaine/module/regles";
 
-export type TypeLimite = "code" | "cave" | "demande_domaine" | "verification_domaine";
+export type TypeLimite = "code" | "cave" | "demande_domaine" | "verification_domaine" | "assistant";
 
 /** Plus longue fenêtre de comptage : les lignes plus vieilles sont effacées à chaque ajout. */
 const CONSERVATION_MS = 48 * 3_600_000;

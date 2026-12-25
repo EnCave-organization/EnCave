@@ -2,11 +2,11 @@
  * E6 — L'assistant passe par OpenRouter (D-042), avec le modèle de la traduction (D-059).
  * Chaque réponse de l'IA est relue par un schéma : une réponse incomplète ne s'écrit jamais.
  */
-import { demanderJson, ErreurIA } from "./client";
+import { converser, demanderJson, ErreurIA, type MessageConversation, type MessageRecu } from "./client";
 import { AnalyseImpossible, consignesAnalyse, SCHEMA_JSON_ANALYSE, schemaAnalyse, type Analyseur } from "@/domaine/demandes/analyse";
 import { REGLAGES_ASSISTANT } from "@/domaine/demandes/choix";
 import { consignesTraductionReponse, SCHEMA_JSON_TRADUCTION_REPONSE, schemaTraductionReponse, TraductionReponseImpossible, type TraducteurReponse } from "@/domaine/demandes/traduction";
-import { consignesIntention, IntentionImpossible, SCHEMA_JSON_INTENTION, schemaIntention, type Interpreteur } from "@/domaine/assistant/intention";
+import { REGLAGES_CONVERSATION } from "@/domaine/assistant/conversation";
 
 const modele = () => process.env.OPENROUTER_MODELE_ASSISTANT || REGLAGES_ASSISTANT.modele;
 
@@ -33,6 +33,6 @@ export const analyseurOpenRouter: Analyseur = (m, ctx) =>
 export const traducteurReponseOpenRouter: TraducteurReponse = async (texte, vers) =>
   (await appeler("traduction_reponse", SCHEMA_JSON_TRADUCTION_REPONSE, consignesTraductionReponse(vers), texte, TraductionReponseImpossible, (x) => schemaTraductionReponse.safeParse(x))).texte;
 
-/** E6.7 et E6.8 — Comprendre la phrase du vigneron. */
-export const interpreteurOpenRouter: Interpreteur = (phrase, ctx) =>
-  appeler("intention", SCHEMA_JSON_INTENTION, consignesIntention(ctx), phrase, IntentionImpossible, (x) => schemaIntention.safeParse(x));
+/** E6.7 et E6.8 — Un tour de la conversation avec la cave (D-141). */
+export type Dialogueur = (d: { messages: MessageConversation[]; outils: object[]; sansOutil: boolean; delaiMs: number }) => Promise<MessageRecu>;
+export const dialogueurOpenRouter: Dialogueur = (d) => converser({ ...d, modele: process.env.OPENROUTER_MODELE_CONVERSATION || REGLAGES_CONVERSATION.modele });

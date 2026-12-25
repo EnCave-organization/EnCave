@@ -3,6 +3,9 @@ import { Conversation } from "./conversation";
 
 export const metadata = { title: "Assistant · EnCave" };
 
+/** Une transcription, puis plusieurs recherches de l'IA. */
+export const maxDuration = 120;
+
 /** E6.7 et E6.8 — L'assistant du vigneron (maquette : assistant). `?micro=1` : arrivé par le micro du haut, il écoute. */
 export default async function PageAssistant({ params, searchParams }: PageProps<"/cave/[slug]/assistant">) {
   const { slug } = await params;
@@ -13,10 +16,10 @@ export default async function PageAssistant({ params, searchParams }: PageProps<
       <div className="head">
         <div>
           <h1 className="title-page">Assistant</h1>
-          <p className="sum">Écris ou parle comme à un collègue : qui vient, combien de places, inscrire, bloquer.</p>
+          <p className="sum">Écris ou parle comme à un collègue. Il connaît ton agenda, tes offres et tes visiteurs.</p>
         </div>
       </div>
-      <Conversation slug={slug} prenom={cave.acces.nom.split(" ")[0]} micro={q.micro === "1"} />
+      <Conversation slug={slug} nom={cave.acces.nom} micro={q.micro === "1"} />
     </>
   );
 }

@@ -1,122 +1,163 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Intention } from "@/domaine/assistant/intention";
+import type { Dialogueur } from "@/connecteurs/openrouter/assistant";
 
-// La base et l'IA sont simulées : on teste le chemin complet d'une phrase, de `repondre` à la réponse.
-const placesDuJour = vi.fn();
-const quiVient = vi.fn();
-const interpreteur = vi.fn();
-vi.mock("@/db/demandes", () => ({
-  placesDuJour: (...a: unknown[]) => placesDuJour(...a),
-  quiVient: (...a: unknown[]) => quiVient(...a),
-  jourPourIA: (d: string) => d,
-  offresPourAssistant: async () => [{ id: "o-deg", titre: "Dégustation" }],
-}));
-vi.mock("@/connecteurs/openrouter/assistant", () => ({ interpreteurOpenRouter: (...a: unknown[]) => interpreteur(...a) }));
+// La base et l'IA sont simulées : on teste ce qu'EnCave accepte ou refuse de l'IA.
+const base = vi.hoisted(() => ({ placesEntre: vi.fn(), reservationsEntre: vi.fn(), lireReleve: vi.fn() }));
+vi.mock("@/db/demandes", () => ({ placesEntre: base.placesEntre, listerDemandes: vi.fn(), offresPourAssistant: async () => [{ id: "o-deg", titre: "Dégustation" }] }));
+vi.mock("@/db/reservations", () => ({ reservationsEntre: base.reservationsEntre, listerVisiteurs: vi.fn() }));
+vi.mock("@/db/paiements", () => ({ lireReleve: base.lireReleve }));
+vi.mock("@/db/offres", () => ({ listerOffres: vi.fn() }));
 
-import { preparerInscription, repondre } from "./repondre";
+import { ErreurIA, type MessageConversation, type MessageRecu } from "@/connecteurs/openrouter/client";
+import { repondre } from "./repondre";
+import { enHistorique, remplacerFiches, type CarteInscrire, type Tour } from "./types";
 
 // Samedi 5 décembre 2026, midi (heure suisse).
-const MAINTENANT = new Date("2026-12-05T11:00:00Z");
-const cave = { id: "c1" } as never;
+const maintenant = new Date("2026-12-05T11:00:00Z");
+const cave = { id: "c1", slug: "trois-murets", nom: "Trois Murets", horizonJours: 180 } as never;
+const claire = { role: "proprietaire" as const, nom: "Claire Rey" };
 
-const fiche = (m: Partial<Intention> = {}): Intention => ({ intention: "inconnu", date: null, heure: null, offreId: null, adultes: null, enfants: null, nom: null, contact: null, langue: null, remarques: "", ...m });
+const outil = (name: string, x: object): MessageRecu => ({ role: "assistant", content: null, tool_calls: [{ id: "t1", type: "function", function: { name, arguments: JSON.stringify(x) } }] });
+const dit = (content: string): MessageRecu => ({ role: "assistant", content });
+
+/** Une IA qui joue ces messages, et ce qu'elle a reçu de chaque outil. */
+function ia(...suite: MessageRecu[]) {
+  const recus: Record<string, unknown>[] = [];
+  let vus: MessageConversation[] = [];
+  const dialoguer = vi.fn<Dialogueur>(async ({ messages }) => {
+    vus = [...messages];
+    const dernier = messages.at(-1)!;
+    if (dernier.role === "tool") recus.push(JSON.parse(dernier.content));
+    return suite.shift() ?? dit("Voilà.");
+  });
+  return { dialoguer, recus, vus: () => vus };
+}
+const creneau = (m: object = {}) => ({ offreId: "o-deg", offre: "Dégustation", date: "2026-12-12", heure: "10:00", restantes: 12, capacite: 12, etat: "ouvert", ...m });
+const fiche = (m: object = {}) => outil("preparer_inscription", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe Bovier", contact: null, langue: null, remarques: null, ...m });
+const poser = (dialoguer: Dialogueur, phrase = "6 personnes samedi 10h, groupe Bovier", qui: { role: "proprietaire" | "accueil"; nom: string } = claire, historique: Parameters<typeof repondre>[2] = []) => repondre(cave, qui, historique, phrase, { maintenant, dialoguer });
 
 beforeEach(() => {
-  placesDuJour.mockReset().mockResolvedValue({ places: [], ferme: false });
-  quiVient.mockReset().mockResolvedValue([]);
-  interpreteur.mockReset();
+  base.placesEntre.mockReset().mockResolvedValue({ fermes: [], creneaux: [creneau()] });
+  base.reservationsEntre.mockReset().mockResolvedValue([]);
 });
 
-const jourDemande = () => placesDuJour.mock.calls.at(-1)![1];
-
-describe("8.6 — la date écrite dans la phrase gagne, quoi que réponde l'IA", () => {
-  it.each([
-    ["Combien de places le 18 décembre", "2026-12-18"],
-    ["Combien de places le 18 décembre ?", "2026-12-18"],
-    ["places le 18 décembre", "2026-12-18"],
-    ["dispo le 18.12", "2026-12-18"],
-    ["et le 18 ?", "2026-12-18"],
-  ])("« %s » lit le %s, même si l'IA répond « aujourd'hui » ou rien", async (phrase, attendu) => {
-    for (const dateIA of ["2026-12-05", null]) {
-      interpreteur.mockResolvedValue(fiche({ intention: "places", date: dateIA }));
-      const r = await repondre(cave, "proprietaire", phrase, MAINTENANT);
-      expect(jourDemande()).toBe(attendu);
-      expect(r).toMatchObject({ type: "liste" });
-      expect((r as { titre: string }).titre).toContain("18 décembre");
-      expect((r as { titre: string }).titre).not.toContain("5 décembre");
-    }
+describe("chercher puis répondre", () => {
+  it("« on a des réservations bientôt ? » : il cherche, élargit, et répond avec ce qu'il a lu", async () => {
+    base.reservationsEntre.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      { id: "r1", numero: 1001, date: "2027-01-09", heure: "15:00", titreOffre: "Dégustation", nom: "Rey", adultes: 4, enfants: 1, statut: "confirmee", langue: "fr", canal: "site", remarques: "", montantCentimes: null, payeCentimes: 0 },
+      { id: "r2", numero: 1002, date: "2027-01-09", heure: "15:00", titreOffre: "Dégustation", nom: "Meier", adultes: 9, enfants: 0, statut: "annulee_cave", langue: "de", canal: "site", remarques: "", montantCentimes: null, payeCentimes: 0 },
+    ]);
+    const i = ia(
+      outil("chercher_reservations", { du: "2026-12-05", au: "2026-12-31", recherche: null, avec_annulees: false }),
+      outil("chercher_reservations", { du: "2027-01-01", au: "2027-03-31", recherche: null, avec_annulees: true }),
+      dit("Rien en décembre. La prochaine, c'est **Rey**, samedi 9 janvier."),
+    );
+    const r = await poser(i.dialoguer, "on a des résrevation bientot?");
+    expect(r).toEqual({ texte: "Rien en décembre. La prochaine, c'est Rey, samedi 9 janvier.", cartes: [], liens: [] });
+    expect(i.recus[0]).toMatchObject({ nombre: 0 });
+    // Une annulée est listée, jamais comptée dans les personnes attendues.
+    expect(i.recus[1]).toMatchObject({ nombre: 2, personnes_au_total: 5, reservations: [{ numero: 1001, jour: "samedi 2027-01-09" }, { statut: "Annulée par la cave" }] });
   });
 
-  it("une phrase sans aucune date lit aujourd'hui", async () => {
-    await repondre(cave, "proprietaire", "Combien de places ?", MAINTENANT);
-    expect(jourDemande()).toBe("2026-12-05");
+  it("il se souvient : la conversation précédente part avec la question", async () => {
+    const i = ia(dit("Dimanche, personne."));
+    await poser(i.dialoguer, "et dimanche ?", claire, [{ de: "moi", texte: "Qui vient samedi ?" }, { de: "assistant", texte: "Rey, à 15 h." }]);
+    expect(i.vus().slice(1)).toEqual([{ role: "user", content: "Qui vient samedi ?" }, { role: "assistant", content: "Rey, à 15 h." }, { role: "user", content: "et dimanche ?" }]);
   });
 
-  it("une date écrite mais impossible ne retombe jamais sur aujourd'hui", async () => {
-    interpreteur.mockResolvedValue(fiche({ intention: "places", date: "2026-12-05" }));
-    const r = await repondre(cave, "proprietaire", "Combien de places le 31 février ?", MAINTENANT);
-    expect(r).toMatchObject({ type: "texte" });
-    expect(placesDuJour).not.toHaveBeenCalled();
-  });
-});
-
-describe("8.6 — le nom dit est repris tel quel", () => {
-  const creneaux = [{ offreId: "o-deg", offre: "Dégustation", heure: "10:00", restantes: 12, capacite: 12, etat: "ouvert" }];
-
-  it("« groupe Bovier » ne devient pas « Groupe Beauvilliers »", async () => {
-    placesDuJour.mockResolvedValue({ places: creneaux });
-    interpreteur.mockResolvedValue(fiche({ intention: "inscrire", date: "2026-12-12", heure: "10:00", adultes: 13, enfants: 0, nom: "Groupe Beauvilliers" }));
-    const r = await repondre(cave, "proprietaire", "Inscris 13 personnes samedi 10h, groupe Bovier", MAINTENANT);
-    expect(r).toMatchObject({ type: "inscrire", carte: { nom: "Groupe Bovier" } });
+  it("une période trop longue ou à l'envers revient à l'IA comme une erreur, sans lire la base", async () => {
+    const i = ia(outil("chercher_places", { du: "2026-12-05", au: "2027-12-05", offre_id: null }), outil("chercher_places", { du: "2026-12-05", au: "2026-12-01", offre_id: null }));
+    await poser(i.dialoguer);
+    expect(i.recus).toEqual([{ erreur: expect.stringContaining("31 jours") }, { erreur: expect.stringContaining("avant") }]);
+    expect(base.placesEntre).not.toHaveBeenCalled();
   });
 
-  it("un nom déjà fidèle au texte reste intact", async () => {
-    placesDuJour.mockResolvedValue({ places: creneaux });
-    interpreteur.mockResolvedValue(fiche({ intention: "inscrire", date: "2026-12-12", heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe Müller" }));
-    const r = await repondre(cave, "proprietaire", "Ajoute 6 personnes samedi 10h, groupe Müller", MAINTENANT);
-    expect(r).toMatchObject({ type: "inscrire", carte: { nom: "Groupe Müller" } });
+  it("il s'arrête : le dernier appel se fait sans outil, et une IA qui tourne en rond donne une erreur claire", async () => {
+    const boucle = vi.fn<Dialogueur>(async () => outil("chercher_places", { du: "2026-12-05", au: "2026-12-05", offre_id: null }));
+    expect(await poser(boucle)).toMatchObject({ erreur: true });
+    expect(boucle).toHaveBeenCalledTimes(6);
+    expect(boucle.mock.calls.map(([d]) => d.sansOutil)).toEqual([false, false, false, false, false, true]);
+  });
+
+  it("l'IA en panne : une phrase claire, aucune fiche à moitié", async () => {
+    const dialoguer = vi.fn<Dialogueur>().mockResolvedValueOnce(fiche()).mockRejectedValueOnce(new ErreurIA("503"));
+    expect(await poser(dialoguer)).toMatchObject({ erreur: true, cartes: [], texte: expect.stringContaining("Réessaie") });
   });
 });
 
-describe("8.6 — forcer une inscription au-delà de la capacité", () => {
-  const creneau = (restantes: number) => [{ offreId: "o-deg", offre: "Dégustation", heure: "10:00", restantes, capacite: 12, etat: "ouvert" }];
-  const demande = (adultes: number) => fiche({ intention: "inscrire", date: "2026-12-12", heure: "10:00", offreId: "o-deg", adultes, enfants: 0, nom: "Groupe Bovier" });
-
-  it("13 sur 12 places : la carte dit combien il manque et propose de forcer", async () => {
-    placesDuJour.mockResolvedValue({ places: creneau(12) });
-    const r = await preparerInscription(cave, demande(13), "2026-12-12", MAINTENANT);
-    expect(r).toMatchObject({ type: "inscrire", carte: { restantes: 12, peutForcer: true } });
-    expect((r as { texte: string }).texte).toContain("12 places");
-    expect((r as { texte: string }).texte).not.toContain("refusée");
+describe("préparer une fiche", () => {
+  it("tout est là : la fiche s'affiche, rien n'est écrit", async () => {
+    const r = await poser(ia(fiche({ contact: "079 000 00 11", remarques: "allergie aux noix" })).dialoguer);
+    expect(r.cartes).toEqual([expect.objectContaining({ type: "inscrire", offre: "Dégustation", jour: "Samedi 12 décembre", adultes: 6, nom: "Groupe Bovier", contact: "079 000 00 11", remarques: "allergie aux noix", peutForcer: false })]);
   });
 
-  it("assez de places : rien à forcer", async () => {
-    placesDuJour.mockResolvedValue({ places: creneau(12) });
-    const r = await preparerInscription(cave, demande(12), "2026-12-12", MAINTENANT);
-    expect(r).toMatchObject({ type: "inscrire", carte: { peutForcer: false } });
+  it("un nom que personne n'a dit est refusé, même répété ; l'IA se corrige", async () => {
+    const i = ia(fiche({ nom: "Groupe Beauvilliers" }), fiche({ nom: "Groupe Beauvilliers" }), fiche());
+    const r = await poser(i.dialoguer);
+    expect(i.recus.slice(0, 2)).toEqual([{ erreur: expect.stringContaining("Beauvilliers") }, { erreur: expect.stringContaining("Beauvilliers") }]);
+    expect(r.cartes.map((c) => c.type === "inscrire" && c.nom)).toEqual(["Groupe Bovier"]);
   });
 
-  it.each(["ferme", "bloque", "externe", "occupe"])("%s : expliquer l'indisponibilité sans carte d'inscription", async (etat) => {
-    placesDuJour.mockResolvedValue({ places: [{ ...creneau(0)[0], etat }] });
-    const r = await preparerInscription(cave, demande(2), "2026-12-12", MAINTENANT);
-    expect(r).toMatchObject({ type: "texte", texte: expect.stringMatching(etat === "ferme" ? /fermé/ : /bloqué|agenda|incompatible/i) });
+  it("plus de monde que de places : la fiche permet de forcer, et l'IA le sait", async () => {
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ restantes: 4 })] });
+    const i = ia(fiche());
+    expect((await poser(i.dialoguer)).cartes).toEqual([expect.objectContaining({ peutForcer: true, restantes: 4 })]);
+    expect(i.recus[0]).toMatchObject({ attention: expect.stringContaining("2 place") });
   });
 
-  it("jour fermé sans offre précisée : ne propose aucun choix", async () => {
-    placesDuJour.mockResolvedValue({ places: ["a", "b"].map(offreId => ({ ...creneau(0)[0], offreId, etat: "ferme" })) });
-    const r = await preparerInscription(cave, { ...demande(2), offreId: null }, "2026-12-12", MAINTENANT);
-    expect(r).toMatchObject({ type: "texte", texte: expect.stringMatching(/fermé/) });
+  it.each(["ferme", "bloque", "externe", "occupe"])("créneau %s : pas de fiche", async (etat) => {
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ restantes: 0, etat })] });
+    const i = ia(fiche());
+    expect((await poser(i.dialoguer)).cartes).toEqual([]);
+    expect(i.recus[0]).toHaveProperty("erreur");
   });
 
-  it("la cave est fermée même si aucun horaire n'est prévu ce jour-là", async () => {
-    placesDuJour.mockResolvedValue({ ferme: true, places: [] });
-    const r = await preparerInscription(cave, demande(2), "2026-12-12", MAINTENANT);
-    expect(r).toMatchObject({ type: "texte", texte: expect.stringMatching(/fermée samedi 12 décembre/) });
+  it("jour fermé, ou heure sans créneau : l'IA reçoit la raison et ce qui existe", async () => {
+    base.placesEntre.mockResolvedValueOnce({ fermes: [{ date: "2026-12-12", motif: "Vacances" }], creneaux: [] });
+    const i = ia(fiche(), fiche({ heure: "11:00" }));
+    expect((await poser(i.dialoguer)).cartes).toEqual([]);
+    expect(i.recus[0]).toEqual({ erreur: expect.stringContaining("Vacances") });
+    expect(i.recus[1]).toMatchObject({ creneaux_du_jour: [{ heure: "10:00", places_libres: 12 }] });
   });
 
-  it("un créneau ouvert mais complet peut être forcé par la cave", async () => {
-    placesDuJour.mockResolvedValue({ places: [{ ...creneau(0)[0], etat: "complet" }] });
-    const r = await preparerInscription(cave, demande(2), "2026-12-12", MAINTENANT);
-    expect(r).toMatchObject({ type: "inscrire", texte: "Ce créneau est complet.", carte: { peutForcer: true } });
+  it("le même créneau préparé deux fois ne donne qu'une fiche de blocage", async () => {
+    const b = outil("preparer_blocage", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "10:00" });
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ restantes: 9 })] });
+    expect((await poser(ia(b, b).dialoguer, "bloque samedi 10h")).cartes).toEqual([expect.objectContaining({ type: "bloquer", inscrits: 3 })]);
+  });
+});
+
+describe("les droits et les liens", () => {
+  it("l'accueil ne prépare pas de fiche et ne lit pas l'argent, même si l'IA essaie", async () => {
+    const i = ia(fiche(), outil("lire_encaissements", { mois: "2026-12" }), outil("montrer_lien", { reservation_numero: null, ecran: "paiements" }));
+    const r = await poser(i.dialoguer, undefined, { role: "accueil", nom: "Léa" });
+    expect(r).toMatchObject({ cartes: [], liens: [] });
+    expect(i.recus).toEqual([{ erreur: expect.any(String) }, { erreur: expect.any(String) }, { erreur: expect.any(String) }]);
+    expect(base.lireReleve).not.toHaveBeenCalled();
+  });
+
+  it("le lien vers une réservation vient d'EnCave, jamais de l'IA", async () => {
+    base.reservationsEntre.mockResolvedValueOnce([{ id: "r1", nom: "Müller" }]).mockResolvedValueOnce([]);
+    const i = ia(outil("montrer_lien", { reservation_numero: 1003, ecran: null }), outil("montrer_lien", { reservation_numero: 9, ecran: null }));
+    expect((await poser(i.dialoguer, "annule Müller")).liens).toEqual([{ href: "/cave/trois-murets/reservations/r1", libelle: "Ouvrir la réservation de Müller" }]);
+    expect(i.recus[1]).toHaveProperty("erreur");
+  });
+});
+
+describe("les fiches dans la conversation", () => {
+  const carte: CarteInscrire = { type: "inscrire", offreId: "o", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 6, enfants: 0, nom: "Müller", contact: "", langue: "fr", restantes: 12, peutForcer: false, remarques: "" };
+  const tour: Tour = { de: "assistant", texte: "La fiche est prête.", cartes: [carte], liens: [], etats: {} };
+
+  it("une fiche corrigée remplace l'ancienne ; une fiche déjà inscrite ne bouge pas", () => {
+    expect(remplacerFiches([tour], [{ ...carte, heure: "16:00" }])[0]).toMatchObject({ etats: { 0: { etat: "remplacee" } } });
+    expect(remplacerFiches([tour], [{ ...carte, nom: "Rey" }])[0]).toMatchObject({ etats: {} });
+    const faite: Tour = { ...tour, etats: { 0: { etat: "faite", texte: "Inscrite." } } };
+    expect(remplacerFiches([faite], [carte])[0]).toMatchObject({ etats: { 0: { etat: "faite" } } });
+  });
+
+  it("l'IA sait ce qu'est devenue la fiche, et ne relit pas les pannes", () => {
+    const h = enHistorique([{ de: "moi", texte: "a" }, { ...tour, etats: { 0: { etat: "faite", texte: "Inscrite." } } }, { de: "assistant", texte: "panne", cartes: [], liens: [], etats: {}, erreur: true }]);
+    expect(h.map((x) => x.de)).toEqual(["moi", "assistant", "note"]);
+    expect(h[2].texte).toMatch(/Müller.*2026-12-12.*validée/);
   });
 });

@@ -10,7 +10,7 @@ pnpm ia:test
 
 Le banc manuel interroge le catalogue public OpenRouter puis utilise le client, les consignes, les schémas et les délais du produit. Uniquement les textes fictifs du dossier cas. Aucun accès à la base, aucun envoi aux visiteurs. Les tests utilisent un faux transport et une configuration Vitest séparée. Ni le build ni la CI ne lancent le banc.
 
-Par modèle, 42 appels hors réessais, soit traduction (16), presentation (2), dictee (8), analyse (12), reponse (2), intention (2). Mardi 8 décembre 2026, une seule dégustation à 25 CHF par adulte, enfants gratuits, samedi à 15 h, 8 places libres. Les brouillons sont composés localement par EnCave après analyse. Les attentes restent locales.
+Par modèle, 40 appels hors réessais, soit traduction (16), presentation (2), dictee (8), analyse (12), reponse (2). Mardi 8 décembre 2026, une seule dégustation à 25 CHF par adulte, enfants gratuits, samedi à 15 h, 8 places libres. Les brouillons sont composés localement par EnCave après analyse. Les attentes restent locales.
 
 Le chemin du Markdown temporaire est affiché même en cas d’arrêt budgétaire. Comparer les sorties brutes, décisions et brouillons à la grille de chaque cas. Le taux combine contrat strict et validation Zod. Les alertes signalent des écarts possibles (dont longueur hors 55–165 % par champ, chiffres, prix CHF, durées, noms et créneaux). Elles peuvent manquer des promesses en toutes lettres ou signaler une reformulation correcte. Relire le sens, l’ordre des options, le naturel et le ton avec une personne ou un autre modèle. Ces résultats ne prouvent aucune localisation européenne.
 
