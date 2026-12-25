@@ -22,7 +22,7 @@ Six tâches planifiées du Project réveillent le chef de cave à heure fixe. Ch
 
 ## Garde du soir
 Lecture seule. Identifiants Vercel dans `docs/`, page infrastructure.
-1. **Sauvegarde :** le dernier passage programmé du workflow « Sauvegarde » sur `main` date de moins de 26 heures et a réussi (`gh api`, exécutions de `sauvegarde.yml`, `event=schedule`). Premier passage programmé attendu dans la nuit du 25 au 26.12.2026.
+1. **Sauvegarde :** le dernier passage programmé du workflow « Sauvegarde » sur `main` date de moins de 26 heures (`gh api`, exécutions de `sauvegarde.yml`, `event=schedule`), et ses étapes « Copier la base et la chiffrer », « Essai de restauration » et « Garder la copie 30 jours » sont toutes en `success`. Un passage vert ne suffit pas : sans les secrets, il finit en vert en sautant ces étapes. Le premier passage programmé avec les secrets est attendu dans la nuit du 25 au 26.12.2026.
 2. **Tâche du soir :** cherche « Tâche du soir » dans les journaux de production des 60 dernières minutes. Vercel la lance n'importe quand entre 17:00 et 17:59 UTC et ne garde les journaux qu'une heure : lis-les dès ton démarrage. Si la ligne « Tâche du soir terminée. » manque, attends 18:01 UTC et relis une fois, sur les 60 dernières minutes. Une alerte si elle manque encore, ou si `erreurs` dépasse 0.
 3. **Erreurs en production** des dernières 24 heures (`get_runtime_errors`). Ignore l'avertissement « SECURITY WARNING: The SSL modes » de `pg`, connu et sans effet, et une erreur déjà notée dans `docs/progression.md`.
 4. **Pages publiques :** `/`, `/connexion` et `/r/trois-murets` répondent 200 (cette dernière disparaît avec la cave fictive, à l'arrivée de la première vraie cave).
@@ -37,7 +37,7 @@ Cherche à casser l'application, sur le terrain local seulement (`scripts/terrai
 4. Corrige au plus **trois** bugs par passage, les plus graves d'abord (réservation perdue ou en double, argent, fuite entre caves), une PR par bug, avec un test qui échoue avant le correctif. Le reste est noté dans `docs/progression.md`.
 
 ## Docs à jour
-1. Lis les décisions et les PR mergées depuis le dernier passage, puis cherche dans `docs/`, `CLAUDE.md`, `.claude/` et `DESIGN.md` ce qu'elles rendent faux : chiffres, modèles d'IA, prix, étapes, liens et chemins cassés.
+1. Lis les décisions et les PR mergées depuis le dernier passage, puis cherche dans `docs/`, `.claude/` et les fichiers markdown de la racine ce qu'elles rendent faux : chiffres, modèles d'IA, prix, étapes, liens et chemins cassés.
 2. Corrige à partir du code et du registre des décisions. En cas de contradiction entre deux décisions, la plus récente l'emporte.
 3. Raccourcis `docs/progression.md` : actions cochées retirées, journal gardé court.
 4. Ne réécris jamais une décision passée : seul son statut peut changer. Ne touche pas à la vision, aux prix ni aux garde-fous.
@@ -50,7 +50,7 @@ Cherche à casser l'application, sur le terrain local seulement (`scripts/terrai
 Une PR par sujet. Si une PR dépasse 300 lignes, garde le plus utile et note le reste.
 
 ## Registre des caves
-1. Lance `pnpm registre:domaines --reseau`.
+1. Lance `pnpm registre:domaines --reseau`. « Changé d'état » se juge par rapport à la liste d'exceptions et à `caves/registre.csv`.
 2. Regarde les domaines « non enregistré » et « non vérifié ». Relance une fois pour écarter une panne passagère.
 3. Pour un domaine expiré ou qui semble racheté (le site ne parle plus de la cave), vérifie sur le web, puis ajoute la fiche à la liste d'exceptions (`src/domaine/inscription/validation.ts`) et corrige `caves/registre.csv`. Contexte : D-125.
 4. Ne contacte aucune cave. Une cave fermée ou reprise se signale à Sam en une ligne.
