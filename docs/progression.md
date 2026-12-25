@@ -52,6 +52,7 @@ maj: 2026-12-25
 
 **Sam**
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant de choisir la cave pilote, puis écrire « j'ai fini le test » dans le fil.
+- [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Domaine `encave.ch`** (D-116) : dans Vercel, retirer `encave.ch` et `www.encave.ch` du projet `encave-app`, puis les ajouter au projet `encave`.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
 - [ ] **Accès à l'API Google Business Profile** (D-114, gratuit, environ 20 min) : [[acces-api-google-business]], puis écrire « demande Google envoyée ».

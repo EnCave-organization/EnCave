@@ -131,6 +131,6 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 
 ## À trancher par Sam
 1. **Montrer aux vignerons ce que les IA disent de leur cave ?** Tu avais refusé d'envoyer des audits (D-030). Ici rien ne part : c'est toi qui le montres, assis avec eux. Je recommande oui.
-2. **Ajouter les sujets 2 et 3 à la référence du produit ?** Les alertes sur le téléphone et le bilan du mois n'y sont pas. Je recommande oui pour les deux : l'une évite un visiteur devant une porte fermée, l'autre aide une cave à décider de payer.
+2. **Ajouter les sujets 2 et 3 à la référence du produit ?** Les alertes sur le téléphone et le bilan du mois n'y sont pas. Je recommande oui pour les deux : l'une évite un visiteur devant une porte fermée, l'autre aide une cave à décider de payer. Le bilan prend un petit morceau des statistiques du rang 4 (E18) : dire oui, c'est l'avancer.
 
 La question du goût des visiteurs (pari 3) est déjà posée dans [[produit/vision-ia-2031]], section 9, question 2. Sans ton oui, ce pari s'arrête à la note interne.

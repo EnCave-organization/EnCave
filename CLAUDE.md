@@ -104,5 +104,5 @@ Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D
 - **Linear** : facultatif. Le suivi vit dans `docs/progression.md`.
 
 ## Économie de tokens
-- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135) : Fable 5.2 pour `directeur-produit`, `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui`, Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Haiku pour une tâche mécanique sans agent dédié.
+- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135), sauf celui de `directeur-produit`, choisi par l'agent (D-144) : Fable 5.2 pour `directeur-produit`, `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui`, Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Haiku pour une tâche mécanique sans agent dédié.
 - Un seul agent + skills par défaut. Un sous-agent seulement quand il rapporte : contexte isolé, relecture, avis contradictoire.
