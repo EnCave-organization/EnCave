@@ -103,7 +103,7 @@ Voir la section 5. C'est le moment où la cave cesse d'être cliente et devient 
 Une seule proposition, simple :
 - **Le pilote :** on met ses offres en ligne ensemble (une heure, je fais la saisie), il utilise EnCave gratuitement pendant trois mois au moins, et on se voit une fois par mois pour corriger ce qui gêne.
 - **En échange :** son avis franc, et le droit de dire « Cave X à Chamoson l'utilise » si ça lui plaît.
-- **Après le pilote :** s'il continue, il fait partie des 5 caves fondatrices, moitié prix à vie, soit 45 CHF par mois pour Essentiel ou 95 CHF pour Cave avec l'assistant (D-127). S'il arrête, il ne doit rien et on lui remet ses données.
+- **Après le pilote :** il fait partie des 5 caves fondatrices : s'il continue, il paie moitié prix à vie, soit 45 CHF par mois pour Essentiel ou 95 CHF pour Cave avec l'assistant (D-127). S'il arrête, il ne doit rien et on lui remet ses données.
 
 Un « je vais réfléchir » vaut non. Fixe alors une date : « Je te rappelle le 20 janvier, ça te va ? »
 

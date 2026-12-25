@@ -92,6 +92,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Pilote (D-127), trois points que ta phrase du 25.12 ne tranche pas** : les trois mois partent-ils de la mise en service (retenu par l'agent, déjà écrit dans l'accord de pilote et la référence) ; le rabais à vie se perd-il si la cave interrompt son abonnement ; peux-tu prolonger la gratuité au cas par cas.
 - **Prix et vitrine (rapports business du 24.12)** : Domaine à 390 CHF jugé trop cher et pas livrable ; titre de la vitrine « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **IA et messages des visiteurs** : les messages entrants partent vers OpenRouter sans routage européen décidé (D-042). Soit tu tranches, soit le pilote démarre avec l'assistant coupé pour les messages entrants.
 - **Réglages avant la première vraie cave** (étapes dans `docs/bascule-reel.md` et `docs/sauvegarde.md`) : `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, les deux secrets de sauvegarde, e-mails en réel avec DKIM, textes légaux, Vercel Pro et Neon payant (dépenses). Plus tard, pas nécessaires pour le pilote selon le guide de bascule : le domaine `encave.ch` et la protection de `main` (étapes dans `docs/infrastructure.md`).
