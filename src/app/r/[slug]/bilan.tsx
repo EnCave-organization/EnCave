@@ -13,8 +13,19 @@ import { montantReservation } from "@/domaine/reservations/regles";
 
 type Choix = { adultes: number; enfants: number; options: (OffreModule["options"][number] & { quantite: number })[] };
 
-/** L’entrée de l’étape 3 garde les seuls compteurs, jamais les coordonnées de l’étape 4. */
-function memoriserCompteurs(form: HTMLFormElement) {
+function memoriserEtape(form: HTMLFormElement) {
+  const soumission = form.querySelector<HTMLInputElement>('input[name="soumission"]');
+  const formulaire = form.querySelector<HTMLInputElement>('input[name="formulaire"]');
+  if (soumission && formulaire) {
+    // L'historique identifie le formulaire sans conserver de coordonnées.
+    // Le serveur rapproche les envois de ce formulaire selon leur contenu.
+    const etat = window.history.state;
+    formulaire.value = etat?.soumissionEnCave ?? crypto.randomUUID?.() ?? soumission.value;
+    if (!etat?.soumissionEnCave) window.history.replaceState({ ...etat, soumissionEnCave: formulaire.value }, "");
+    soumission.value = crypto.randomUUID?.() ?? soumission.value;
+    return;
+  }
+  // Étape 3 : seuls les compteurs figurent dans l'adresse.
   const url = new URL(window.location.href);
   for (const champ of form.querySelectorAll<HTMLInputElement>('input[type="number"]')) {
     url.searchParams.set(champ.name, champ.value);
@@ -81,7 +92,7 @@ export function AvecBilan({ offre, initial, minimum, plafond, disponible, issue,
   const paiement = montantEnLigne(issue, disponible, offre, total);
   return (
     <div className="mod-reservation" ref={reprendre} onInput={e => relire(e.currentTarget)}
-      onSubmitCapture={e => memoriserCompteurs(e.target as HTMLFormElement)}>
+      onSubmitCapture={e => memoriserEtape(e.target as HTMLFormElement)}>
       <aside className="mod-bilan">
         {recap}
         <div aria-live="polite" aria-atomic="true">

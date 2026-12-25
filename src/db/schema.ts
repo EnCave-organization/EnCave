@@ -480,6 +480,7 @@ export const reservations = pgTable(
     remarques: text().notNull().default(""),
     annulationGratuiteHeures: integer().notNull(),
     cleSoumission: uuid(),
+    empreinteSoumission: text(),
     /** Résultat initial du formulaire public, même après paiement ou confirmation. */
     issueSoumission: text().$type<import("@/domaine/module/regles").IssueEnLigne["type"]>(),
     /** Options choisies, copiées (nom, prix, quantité). */
@@ -506,6 +507,7 @@ export const reservations = pgTable(
   },
   (t) => [
     uniqueIndex("reservations_soumission_idx").on(t.caveId, t.cleSoumission),
+    index("reservations_empreinte_idx").on(t.caveId, t.empreinteSoumission),
     index("reservations_creneau_idx").on(t.caveId, t.offreId, t.date, t.heure),
     index("reservations_date_idx").on(t.caveId, t.date),
     index("reservations_visiteur_idx").on(t.visiteurId),

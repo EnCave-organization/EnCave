@@ -1,9 +1,10 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import * as limites from "./limites";
 import { and, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { accordsNouvelles, caves, journal, messagesCave, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
 import { creerReservation, lireReservation, lireVisiteur } from "./reservations";
@@ -286,8 +287,71 @@ it.each(["immediate", "par_la_cave"])("deux envois simultanés rendent le même 
   const [a, z] = await Promise.all([reserverEnLigne(cave, d, ctx(), b), reserverEnLigne(cave, d, ctx(), b)]);
   expect(a).toMatchObject({ ok: true, jeton: expect.any(String), issue: confirmation === "immediate" ? "confirmee" : "demande" });
   expect(z).toEqual(a);
+  // Retour aux coordonnées après un nouveau rendu serveur et un nouveau jeton anti-robot.
+  const retour = new Date(MAINTENANT.getTime() + 60_000);
+  const renvoi = { ...d, formulaire: d.cleSoumission, cleSoumission: crypto.randomUUID(), jetonFormulaire: jeton(retour) };
+  expect(await reserverEnLigne(cave, renvoi, ctx(undefined, retour), b)).toEqual(a);
+  expect(await reserverEnLigne(cave, { ...renvoi, nom: "Bruno" }, ctx(undefined, retour), b)).toEqual({ ok: false, refus: "limite" });
+  expect(await avecCave(cave.id, tx => tx.select().from(messagesVisiteur), b)).toHaveLength(1);
+  expect(await avecCave(cave.id, tx => tx.select().from(messagesCave), b)).toHaveLength(1);
   expect(await avecCave(cave.id, (tx) => tx.select().from(reservations), b)).toHaveLength(1);
   expect(await avecCave(cave.id, (tx) => tx.select().from(tentativesEnLigne), b)).toHaveLength(2);
+});
+
+it.each([
+  ["bruno", { nom: "Bruno", email: "bruno@example.com" }],
+  ["correction", { email: "anna-corrigee@example.com" }],
+  ["annulation", {}],
+] as const)("retour aux coordonnées : %s donne une nouvelle réservation puis retrouve son propre lien", async (cas, changements) => {
+  const cave = await nouvelleCave("retour-" + cas);
+  const offreId = await offre(cave);
+  await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+  const d = demande({ offreId });
+  const a = await reserverEnLigne(cave, d, ctx(), b);
+  if (!a.ok || !a.jeton) throw new Error("Confirmation attendue");
+  if (cas === "annulation") {
+    await avecCave(cave.id, tx => tx.update(reservations).set({ statut: "annulee_visiteur" }).where(eq(reservations.jeton, a.jeton!)), b);
+  }
+  const retour = { ...d, ...changements };
+  const z = await reserverEnLigne(cave, retour, ctx(), b);
+  expect(z).toMatchObject({ ok: true, issue: "confirmee", jeton: expect.any(String) });
+  expect(z).not.toEqual(a);
+  expect(await reserverEnLigne(cave, retour, ctx(), b)).toEqual(z);
+  const lignes = await avecCave(cave.id, tx => tx.select({ jeton: reservations.jeton, email: visiteurs.email, nom: visiteurs.nom })
+    .from(reservations).innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId)), b);
+  expect(lignes).toHaveLength(2);
+  expect(lignes).toContainEqual({ jeton: z.ok && z.jeton, email: retour.email, nom: retour.nom });
+  expect(await avecCave(cave.id, tx => tx.select().from(messagesVisiteur), b)).toHaveLength(2);
+});
+
+it("deux formulaires simultanés avec la même clé : un seul succès et un refus propre", async () => {
+  const cave = await nouvelleCave("collision-soumission");
+  const offreId = await offre(cave);
+  await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+  const cleSoumission = crypto.randomUUID();
+  // Les deux lectures doivent avoir vu une clé libre, quel que soit le rythme de Postgres.
+  const verrouiller = limites.verrouiller;
+  const attente = Promise.withResolvers<void>();
+  let lectures = 0;
+  const espion = vi.spyOn(limites, "verrouiller").mockImplementation(async (tx, categorie, cle) => {
+    if (categorie === "module-email") {
+      if (++lectures === 2) attente.resolve();
+      await attente.promise;
+    }
+    await verrouiller(tx, categorie, cle);
+  });
+  try {
+    const resultats = await Promise.all([1, 2].map(i => reserverEnLigne(cave,
+      demande({ offreId, cleSoumission, formulaire: crypto.randomUUID() }), ctx("192.0.2." + i), b)));
+    expect(resultats.filter(r => r.ok)).toHaveLength(1);
+    expect(resultats).toContainEqual({ ok: false, refus: "robot" });
+    expect(await avecCave(cave.id, tx => tx.select().from(reservations), b)).toHaveLength(1);
+    expect(await avecCave(cave.id, tx => tx.select().from(visiteurs), b)).toHaveLength(1);
+    expect(await avecCave(cave.id, tx => tx.select().from(messagesVisiteur), b)).toHaveLength(1);
+  } finally {
+    attente.resolve();
+    espion.mockRestore();
+  }
 });
 
 it.each(["ip", "email"])("le plafond par %s tient sous les envois simultanés", async (par) => {

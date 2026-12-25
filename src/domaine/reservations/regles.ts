@@ -54,8 +54,11 @@ export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
 export const placesInsuffisantes = (restantes: number, demandees: number) =>
   `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} sur ce créneau, pas ${demandees}.`;
 
-/** Les états où la cave ne peut pas saisir sans forcer (le passé, jamais). */
-const FERMES_A_LA_SAISIE: EtatCreneau[] = ["bloque", "ferme", "occupe", "externe", "passe"];
+/** Le délai minimum ne vaut que pour les visiteurs. */
+export function refusDuCreneau(etat: EtatCreneau): string | null {
+  if (etat === "ouvert" || etat === "complet" || etat === "trop_proche") return null;
+  return MESSAGES_RESERVATION[etat];
+}
 
 /**
  * E3.1 — L'heure que la saisie retient : celle que la cave a choisie si elle existe ce jour-là ;
@@ -64,7 +67,7 @@ const FERMES_A_LA_SAISIE: EtatCreneau[] = ["bloque", "ferme", "occupe", "externe
  */
 export function heureRetenue(creneaux: Pick<Creneau, "heure" | "etat" | "restantes">[], choisie: string, personnesVoulues: number): string {
   if (creneaux.some((c) => c.heure === choisie)) return choisie;
-  const libre = creneaux.find((c) => !FERMES_A_LA_SAISIE.includes(c.etat) && c.restantes >= personnesVoulues);
+  const libre = creneaux.find((c) => !refusDuCreneau(c.etat) && c.restantes >= personnesVoulues);
   return (libre ?? creneaux.find((c) => c.etat !== "passe"))?.heure ?? "";
 }
 
@@ -106,21 +109,13 @@ export function montantReservation(
   }
 }
 
-/**
- * Peut-on mettre ces personnes sur ce créneau ? `null` = oui.
- * La cave peut forcer (règle E3) ; un créneau passé, jamais. Le délai minimum ne vaut que pour les visiteurs.
- */
-export function verifierPlace(c: Pick<Creneau, "etat" | "restantes">, demandees: number, forcer: boolean): string | null {
-  const refus: Partial<Record<EtatCreneau, string>> = {
-    passe: MESSAGES_RESERVATION.passe,
-    bloque: MESSAGES_RESERVATION.bloque,
-    ferme: MESSAGES_RESERVATION.ferme,
-    occupe: MESSAGES_RESERVATION.occupe,
-    externe: MESSAGES_RESERVATION.externe,
-  };
-  if (c.etat === "passe") return refus.passe!;
-  if (forcer) return null;
-  if (refus[c.etat]) return refus[c.etat]!;
+/** E3 : depuis l'assistant, la cave peut dépasser la capacité sans lever une fermeture. */
+export function verifierPlace(c: Pick<Creneau, "etat" | "restantes">, demandees: number, forcer: boolean | "capacite"): string | null {
+  if (c.etat === "passe") return MESSAGES_RESERVATION.passe;
+  if (forcer === true) return null;
+  const refus = refusDuCreneau(c.etat);
+  if (refus) return refus;
+  if (forcer === "capacite") return null;
   if (demandees > c.restantes) return placesInsuffisantes(c.restantes, demandees);
   return null;
 }

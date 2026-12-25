@@ -4,10 +4,11 @@
  * l'offre est verrouillée, le créneau revérifié au moment de valider. Rien ne part ici : les messages
  * sont préparés (mode essai, D-064) et `src/db/notifications.ts` les envoie.
  */
+import { createHmac, randomUUID } from "node:crypto";
 import { paiements } from "./schema";
 import { enLigneDisponible, prestatairePour, referenceSimulee } from "@/connecteurs/paiement/prestataire";
 import { montantEnLigne, REGLES_PAIEMENT } from "@/domaine/paiement/regles";
-import { and, count, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, count, eq, gte, inArray, lt, or } from "drizzle-orm";
 import { verrouiller } from "./limites";
 import { avecCave, estUuid, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
@@ -16,7 +17,7 @@ import { DELAI_CREATION_MS, DELAI_PAGE_MS } from "@/domaine/agendas/choix";
 import { alerterCave } from "./notifications";
 import { demandeEnLigneVerrouillee, lierDemandeEnLigne } from "./demandes";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
-import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, soumissionPrecedente, SaisieReservationRefusee } from "./reservations";
+import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, SaisieReservationRefusee } from "./reservations";
 import { accordsNouvelles, caves, journal, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { verifierPhoto, type Stockage } from "@/domaine/offres/photos";
 import { fermetureDu, creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
@@ -193,6 +194,7 @@ export function offresDesConditions(cave: Cave, langue: Langue, b?: Base): Promi
 
 export type DemandeEnLigne = {
   cleSoumission: string;
+  formulaire?: string;
   offreId: string;
   date: string;
   heure: string;
@@ -225,6 +227,17 @@ function optionsBornees(d: DemandeEnLigne) {
   return d.options.map((o) => ({ optionId: o.optionId, quantite: Number.isInteger(o.quantite) ? Math.min(Math.max(0, o.quantite), n) : 0 }));
 }
 
+/** La fiche d'un visiteur connu ne reflète pas forcément ce qu'il a saisi. */
+export function empreinteSoumission(caveId: string, d: DemandeEnLigne, cle: string): string {
+  const options = optionsBornees(d).filter(o => o.quantite > 0)
+    .map(o => [o.optionId.toLowerCase(), o.quantite] as const).sort(([a], [b]) => a.localeCompare(b));
+  return createHmac("sha256", cle).update(JSON.stringify([
+    "soumission", caveId, (d.formulaire ?? d.cleSoumission).toLowerCase(),
+    d.nom.trim(), d.email.trim().toLowerCase(), d.telephone.trim(), d.offreId.toLowerCase(),
+    d.date, d.heure, d.adultes, d.enfants, options, d.langue, d.remarques.trim(), d.accord,
+  ])).digest("hex");
+}
+
 /** E5.3 à E5.8 — Le visiteur valide. Tout est revérifié ici, rien n'est cru de ce que la page a montré. */
 export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: ContexteEnLigne, b?: Base): Promise<ResultatEnLigne> {
   if (cave.validation !== "validee") return { ok: false, refus: "indisponible" };
@@ -238,7 +251,8 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
   if (!estDateLocale(d.date) || !estHeureLocale(d.heure) || !instantDepuis(d.date, d.heure)) return { ok: false, refus: "date" };
   if (!Number.isInteger(d.adultes) || !Number.isInteger(d.enfants) || d.adultes < 1 || d.enfants < 0 || d.adultes + d.enfants > PERSONNES_MAX) return { ok: false, refus: "personnes" };
 
-  if (!estUuid(d.cleSoumission)) return { ok: false, refus: "robot" };
+  if (!estUuid(d.cleSoumission) || (d.formulaire !== undefined && !estUuid(d.formulaire))) return { ok: false, refus: "robot" };
+  const signature = empreinteSoumission(cave.id, d, ctx.cle);
 
   const cleVisiteur = `email:${empreinte(cave.id, d.email, ctx.cle)}`;
   const cleAdresse = `ip:${empreinte(cave.id, ctx.adresseIp || "inconnue", ctx.cle)}`;
@@ -255,10 +269,17 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
   const bloque = await avecCave(cave.id, plafondAtteint, b);
   if (!bloque) await actualiserAgendas(cave, ctx.maintenant, DELAI_CREATION_MS, b);
   return avecCave(cave.id, async (tx): Promise<ResultatEnLigne> => {
-    const precedente = await soumissionPrecedente(tx, cave.id, d.cleSoumission);
-    if (precedente) {
-      // Une saisie privée n’a jamais de résultat public.
-      if (!precedente.issue) return { ok: false, refus: "robot" };
+    await verrouiller(tx, "soumission", cave.id + ":" + (d.formulaire ?? d.cleSoumission).toLowerCase());
+    const anciennes = await tx.select({
+      signature: reservations.empreinteSoumission, issue: reservations.issueSoumission,
+      jeton: reservations.jeton, statut: reservations.statut, cle: reservations.cleSoumission,
+    }).from(reservations).where(and(eq(reservations.caveId, cave.id), or(
+      eq(reservations.empreinteSoumission, signature), eq(reservations.cleSoumission, d.cleSoumission),
+    )));
+    // Une clé de saisie privée ne peut jamais servir dans le module public.
+    if (anciennes.some(r => !r.issue)) return { ok: false, refus: "robot" };
+    const precedente = anciennes.find(r => r.signature === signature && ["demandee", "confirmee", "a_payer"].includes(r.statut));
+    if (precedente?.issue) {
       return { ok: true, issue: precedente.issue, jeton: precedente.jeton };
     }
 
@@ -269,7 +290,8 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
     if (await plafondAtteint(tx)) return { ok: false, refus: "limite" };
     let resultat: ResultatEnLigne;
     try {
-      resultat = await ecrire(tx, cave, d, ctx.maintenant);
+      const clePrise = anciennes.some(r => r.cle === d.cleSoumission.toLowerCase());
+      resultat = await ecrire(tx, cave, { ...d, cleSoumission: clePrise ? randomUUID() : d.cleSoumission }, ctx.maintenant, signature);
     } catch (e) {
       if (!(e instanceof SaisieReservationRefusee)) throw e;
       resultat = { ok: false, refus: "indisponible" };
@@ -279,10 +301,17 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
     await tx.delete(tentativesEnLigne).where(lt(tentativesEnLigne.le, depuis));
     await tx.insert(tentativesEnLigne).values([cleVisiteur, cleAdresse].map((cle) => ({ caveId: cave.id, cle, le: ctx.maintenant })));
     return resultat;
-  }, b);
+  }, b).catch((erreur: unknown): ResultatEnLigne => {
+    // Deux formulaires distincts ont des verrous différents. Si la même clé
+    // arrive sur les deux, laisser Postgres annuler toute la seconde écriture.
+    const e = erreur as { cause?: unknown } | null;
+    const pg = (e?.cause ?? erreur) as { code?: string; constraint?: string } | null;
+    if (pg?.code === "23505" && pg.constraint === "reservations_soumission_idx") return { ok: false, refus: "robot" };
+    throw erreur;
+  });
 }
 
-async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant: Date): Promise<ResultatEnLigne> {
+async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant: Date, signature: string): Promise<ResultatEnLigne> {
   const { email } = normaliserContact(d.email);
   const demandeId = await demandeEnLigneVerrouillee(tx, email, d.offreId);
   const o = await offreVerrouillee(tx, d.offreId);
@@ -321,6 +350,7 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
       offreId: o.id,
       annulationGratuiteHeures: o.annulationGratuiteHeures,
       cleSoumission: d.cleSoumission,
+      empreinteSoumission: signature,
       issueSoumission: statut === "a_payer" ? "paiement" : issue.type,
       visiteurId: visiteurId!,
       date: d.date,

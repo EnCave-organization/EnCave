@@ -77,7 +77,7 @@ export type NouvelleReservation = {
   remarques: string;
   passeConfirme?: boolean;
   options: { optionId: string; quantite: number }[];
-  forcer: boolean;
+  forcer: boolean | "capacite";
   /** Réserver pour un visiteur connu (depuis sa fiche). */
   visiteurId?: string;
 };
@@ -124,7 +124,7 @@ async function controlerPlace(
   date: string,
   heure: string,
   personnes: number,
-  forcer: boolean,
+  forcer: NouvelleReservation["forcer"],
   maintenant: Date,
   { exclure, passeConfirme, parVisiteur }: { exclure?: string; passeConfirme?: boolean; parVisiteur?: boolean },
 ) {

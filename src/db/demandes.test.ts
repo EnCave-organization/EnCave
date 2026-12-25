@@ -130,12 +130,12 @@ describe("E6.2 à E6.4 — recevoir une demande", () => {
     expect(d.raison).toMatch(/pas pu lire/);
   });
 
-  it("assistant coupé : rien n'est lu par l'IA, tout reste à la main", async () => {
+  it.each(["email", "whatsapp"] as const)("assistant coupé : %s reste à la main sans lecture par l'IA", async (canal) => {
     await reglerAssistant(caveA.id, { actif: false, automatique: true }, b);
     const coupee = await recharger(caveA);
     expect(coupee.assistantAutomatique).toBe(false);
     let appele = false;
-    const r = await recevoirDemande(coupee, entrant(), {
+    const r = await recevoirDemande(coupee, entrant({ canal }), {
       analyseur: async () => {
         appele = true;
         return analyse();
@@ -315,7 +315,7 @@ describe("E6.7 — l'assistant du vigneron", () => {
     const qui = await quiVient(caveA.id, SAMEDI, b);
     expect(qui.length).toBeGreaterThan(0);
     expect(qui[0]).toMatchObject({ offre: "Dégustation" });
-    const places = await placesDuJour(caveA, SAMEDI, MAINTENANT, b);
+    const { places } = await placesDuJour(caveA, SAMEDI, MAINTENANT, b);
     expect(places.map((p) => p.heure)).toEqual(["10:00", "15:00"]);
     expect(places[0].capacite).toBe(6);
     expect(await quiVient(caveB.id, SAMEDI, b)).toEqual([]);

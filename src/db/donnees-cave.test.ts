@@ -47,7 +47,7 @@ async function nouvelleCave(slug: string) {
       const [r] = await tx
         .insert(reservations)
         .values({
-          caveId: id, offreId: o.id, visiteurId: v.id, date: "2026-12-08", heure: "10:00", adultes: 2, langue: "de",
+          caveId: id, offreId: o.id, visiteurId: v.id, date: "2026-12-08", heure: "10:00", adultes: 2, langue: "de", empreinteSoumission: "empreinte-privee",
           canal: "telephone", statut: "confirmee", remarques: "Anna est allergique", noteApres: "Anna a aimé", montantCentimes: 5000, annulationGratuiteHeures: 24,
         })
         .returning({ id: reservations.id });
@@ -117,6 +117,7 @@ describe("export d'une cave", () => {
     for (const secret of [caveA.fluxJeton, "acct_secret_cave-a", "secret-cave-a.ics", "jeton-whatsapp-cave-a"]) expect(tout).not.toContain(secret);
     const [r] = await avecCave(caveA.id, (tx) => tx.select({ jeton: reservations.jeton }).from(reservations), b);
     expect(tout).not.toContain(r.jeton);
+    expect(tout).not.toContain("empreinte-privee");
     const f = JSON.parse(readFileSync(join(cible, "reservations.json"), "utf8"));
     expect(f).toMatchObject({ cave: "cave-a", table: "reservations", exporteLe: MAINTENANT.toISOString() });
     expect(f.lignes).toHaveLength(1);
@@ -146,6 +147,7 @@ describe("effacer un visiteur", () => {
     const [r] = await avecCave(caveA.id, (tx) => tx.select().from(reservations), b);
     expect(r).toMatchObject({ numero: avant.numero, date: "2026-12-08", montantCentimes: 5000, statut: "confirmee", remarques: "" });
     expect(r.jeton).not.toBe(avant.jeton);
+    expect(r.empreinteSoumission).toBeNull();
     const argent = await avecCave(caveA.id, (tx) => tx.select().from(paiements).orderBy(paiements.montantCentimes), b);
     // Le motif d'un remboursement est un texte libre : remplacé. Montants, dates et références restent.
     expect(argent).toEqual([
