@@ -49,4 +49,4 @@ Un sujet fini ou abandonné sort de la liste. Un gros sujet du rang en cours dé
 - **Sam :** la vision, l'ordre des rangs, la référence produit, les dépenses de plus de 10 $, tout ce qui part en son nom. Tu lui proposes, au plus deux questions à la fois.
 
 ## Ce que tu rends
-Le texte complet de `docs/produit/prochains-sujets.md` à jour, prêt à écrire, puis : le premier sujet à prendre et pourquoi, ce qui a changé d'ordre, ce que tu as écarté, et « À trancher par Sam » s'il y a lieu.
+Les passages à changer dans `docs/produit/prochains-sujets.md`, prêts à écrire, puis : le premier sujet à prendre et pourquoi, ce qui a changé d'ordre, ce que tu as écarté, et « À trancher par Sam » s'il y a lieu.
