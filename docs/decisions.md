@@ -952,3 +952,12 @@ maj: 2026-12-25
 **Précise :** D-076, pour l'assistant de la cave seulement. La lecture des messages de visiteurs ne change pas : l'IA lit, EnCave décide et rédige.
 **Décidé par :** Sam (point 1), agent (points 2 à 6)
 **Statut :** active
+
+## D-144 · 25.12.2026 · Un `directeur-produit` alimente la roadmap et choisit le sujet de la routine
+**Décision :** (1) Un neuvième agent, `directeur-produit`, prépare les prochains sujets pour le tech lead, le planificateur et le codeur, avec l'ambition d'être la référence IA du vin en Valais. (2) Sa liste vit dans `docs/produit/prochains-sujets.md` : trois à cinq sujets à construire, trois paris au plus, et ce qu'il écarte. (3) La routine « Avancer la roadmap » prend son sujet dans cette liste, après ce qui manque avant la première cave. Sam le voyait « à terme » ; l'agent le branche dès maintenant, parce que la liste existe et que ça se défait en une ligne. Le chef de cave garde le lancement des agents, le contrôle et le merge. (4) Le `tech-lead` garde les années à venir, l'argent et la faisabilité. Le `directeur-produit` et le `tech-lead` lisent le web et une routine les appelle, donc ils n'ont aucun outil d'écriture ni de commande : le chef de cave relit leur travail et l'écrit. Pour le `tech-lead`, cela remplace le droit de lancer des commandes donné par D-135, point 4. (5) Un pari ne se lance pas sans un oui de Sam, et une porte de rang ne s'ouvre pas en avance. (6) Modèle : Fable 5.2, comme les deux autres agents de réflexion.
+**Pourquoi :** Sam, 25.12.2026 : « un mec qui alimente la roadmap pour le techlead et le planificateur et les codeurs, il sait ou on veut aller […] il doit être ambitieux […] a terme c'est lui qui piloe la routine ». Personne ne préparait les prochaines étapes entre la vision et le plan. Nom choisi par l'agent : « PO » décrit surtout quelqu'un qui tient une liste de tâches, et Sam doutait du mot.
+**Limites :** aucune vraie cave n'utilise l'application, donc presque tous ses besoins sont supposés ; il doit l'écrire pour chacun. À juger après deux semaines : si ses sujets sont refusés ou réécrits, revoir la fiche ou le retirer.
+**Alternatives écartées :** donner ce rôle au `tech-lead` (il jugerait ses propres idées) ; une routine de plus ; un agent qui en lance d'autres (contraire à D-135).
+**Précise :** D-110, D-135 et D-142.
+**Décidé par :** Sam (points 1 et 3 dans leur principe), agent (le reste)
+**Statut :** active
