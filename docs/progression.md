@@ -32,7 +32,7 @@ maj: 2026-12-25
 ## Prochaines actions
 
 **Agents**
-- [ ] **Domaines du registre (D-125)** : avant chaque import et une fois par mois, `pnpm registre:domaines --reseau`. Vérifier les domaines signalés, mettre à jour les exceptions, puis importer.
+- [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler.
 - [ ] **Essai réel de l'IA en production** après D-129 : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
@@ -105,6 +105,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
+- `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
 - L'alerte du soir compte tous les échecs depuis toujours (#130).
@@ -138,6 +139,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam : faire de l'ordre, retirer audits, réseaux, vente et dépenses, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
 - À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 
+### 25.12.2026 — Six routines
+- Demande de Sam, d'après l'usage de Boris Cherny : garde du soir, casseur d'app, docs à jour, ménage du code, registre des caves, point du lundi (D-136). Consignes : `.claude/routines.md`. La tâche du soir laisse maintenant une trace au journal. À constater : le premier passage de chaque routine.
+
 ### 25.12.2026 — Revue des huit agents
 - Demande de Sam : garder les 8 agents, un modèle fixe pour chacun, travail à la demande seulement, et un chef de cave qui regarde chaque résultat comme lui. Fait (D-135) : fiches à jour, règle `.claude/rules/oeil-de-sam.md`, terrain d'essai local (`scripts/terrain-essai.sh`, `docs/tests-metier/terrain.md`), équipe de la factory à jour.
 - Reste : une première campagne des deux testeurs sur le terrain local, à la prochaine demande.
@@ -150,11 +154,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam : quitter T3 Code, faire le ménage sans toucher au code de l'app. Fait (D-132) : `T3/`, `docs/cerveau/` et la branche `carnet` retirés, règles allégées, l'utile du carnet repris ci-dessus. Codex ne sert plus qu'à relire les PR.
 - Suite : revue des huit agents de `.claude/agents/` avec Sam, dans son propre thread ; puis l'équipe affichée par `factory/page/projet.json` à mettre à jour.
 
-### 25.12.2026 — L'étage 3D de la factory
-- Module autonome `factory/` (D-131) : un étage de bureaux en 3D où l'on rejoue le travail réel des agents, tiré de GitHub, et une mission type en exemple. Mode d'emploi et extraction : `factory/README.md`.
-- Suite, si Sam valide le rendu : le direct (les threads publient leurs activités, page hébergée avec accès protégé).
-
 ### Avant
+- 25.12.2026 — L'étage 3D de la factory, module autonome `factory/` (D-131). Le direct reste à faire, si Sam valide le rendu.
 - 25.12.2026 — Sam confirme D-125 (D-128) et fixe le pilote : trois mois gratuits au moins, puis moitié prix à vie (D-127, D-130).
 - 24.12.2026 — Audit à trois modèles et 14 PR de correction avant la cave pilote (#126 à #139) ; navigation mesurée à 233 ms en production.
 - 23.12.2026 — Factory T3 et chef de cave permanent (D-117 à D-124) ; T3 abandonné le 25.12 (D-132).

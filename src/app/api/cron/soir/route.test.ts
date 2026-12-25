@@ -46,6 +46,17 @@ it("signale aussi les incidents antérieurs sans changer le statut du passage r�
     texte: expect.stringContaining("Les Vignes"), html: "" }), expect.anything());
 });
 
+it("laisse au journal une trace du passage, avec les compteurs seulement", async () => {
+  const journal = vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.mocked(reprendreReponses).mockResolvedValueOnce({ fait: 0, echec: 1, alertes: ["Les Vignes — 1 réponse en échec"] });
+  await soir();
+  const trace = journal.mock.calls.flat().join(" ");
+  journal.mockRestore();
+  expect(trace).toContain("Tâche du soir terminée.");
+  expect(trace).toContain('"erreurs":1');
+  expect(trace).not.toContain("Les Vignes");
+});
+
 it("refuse une tâche non authentifiée avant toute lecture", async () => {
   expect((await GET(new Request("https://encave.test"))).status).toBe(401);
   expect(libererPourToutes).not.toHaveBeenCalled();
