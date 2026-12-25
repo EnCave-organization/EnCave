@@ -44,6 +44,7 @@ et devenir la référence agentique du vin en Suisse romande.
 
 ## Agents (`.claude/agents/`)
 Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le chef de cave regarde chaque travail avec l'œil de Sam avant de le livrer (`.claude/rules/oeil-de-sam.md`, D-135).
+- `directeur-produit` — alimente la roadmap : choisit et prépare les prochains sujets, avec l'ambition d'être la référence IA du vin en Valais (D-144). Sa liste : `docs/produit/prochains-sujets.md`.
 - `planificateur` — traduit un epic en plan et en liste de tests, puis cherche ce qui casse son plan, avant tout code.
 - `codeur` — développe une étape, tests d'abord.
 - `verificateur` — relit à contexte vierge et rend un verdict avant chaque merge.
@@ -55,7 +56,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 
 **Codex** ne sert plus qu'à relire les PR sur GitHub (D-132, `docs/technique/relecture-pr.md`). Tout le reste tourne sur Claude.
 
-**Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
+**Développer un epic :** sujet choisi par le `directeur-produit` → maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
 
 ## Skills
 - `/decision` — enregistre une décision au registre.
@@ -104,5 +105,5 @@ Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D
 - **Linear** : facultatif. Le suivi vit dans `docs/progression.md`.
 
 ## Économie de tokens
-- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135) : Fable 5.2 pour `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui`, Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Haiku pour une tâche mécanique sans agent dédié.
+- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135), sauf celui de `directeur-produit`, choisi par l'agent (D-144) : Fable 5.2 pour `directeur-produit`, `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui`, Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Haiku pour une tâche mécanique sans agent dédié.
 - Un seul agent + skills par défaut. Un sous-agent seulement quand il rapporte : contexte isolé, relecture, avis contradictoire.
