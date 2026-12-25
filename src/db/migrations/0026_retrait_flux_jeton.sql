@@ -1,5 +1,7 @@
 -- Retrait de l'ancienne copie du jeton d'agenda, accepté par Sam le 25.12.2026 (D-142 ; plan `corrections-pilote`, PR 9).
 -- Écrit à la main : la colonne n'est plus dans `schema.ts` depuis la migration 0025. Le code en ligne ne la lit déjà plus.
+-- `caves` est lue par toutes les pages : mieux vaut un build à relancer qu'un site qui attend derrière un verrou.
+SET LOCAL lock_timeout = '3s';--> statement-breakpoint
 DROP TRIGGER flux_jeton_vers_table ON caves;--> statement-breakpoint
 DROP TRIGGER flux_jeton_vers_caves ON flux_jetons;--> statement-breakpoint
 DROP FUNCTION flux_jeton_vers_table();--> statement-breakpoint
