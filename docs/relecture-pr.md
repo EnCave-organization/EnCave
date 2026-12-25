@@ -1,6 +1,6 @@
 ---
 type: guide
-maj: 2026-12-02
+maj: 2026-12-25
 ---
 
 # Relecture des PR par Claude
@@ -34,6 +34,11 @@ Tout se fait depuis le téléphone, mais c'est une dépense.
 3. Même étape 2 que plus haut, avec le nom `ANTHROPIC_API_KEY`.
 
 **Coût estimé :** Sonnet 5.5 coûte 2 $ par million de tokens lus et 10 $ par million écrits (source : grille des modèles Anthropic, <https://www.anthropic.com/pricing>, relevée le 2.12.2026). Une relecture de PR de doc lit 50 à 150k tokens (en bonne partie en cache) et en écrit quelques milliers : **5 à 30 centimes**. À 20 ou 40 PR par mois : **2 à 10 $ par mois**, plus les « @claude ». Estimation, pas une mesure : la limite mensuelle de la console sert de garde-fou.
+
+## Codex, second avis (D-132)
+L'application GitHub « ChatGPT Codex Connector » relit chaque PR à son ouverture ou quand un brouillon devient prêt, et sur demande avec « @codex review ». C'est son seul rôle dans EnCave depuis le 25.12.2026 : il ne code plus et ne planifie plus.
+- Il n'a besoin d'aucun fichier du dépôt ; il se règle chez OpenAI : <https://chatgpt.com/codex/cloud/settings/general>.
+- Il ne bloque pas le merge. Sans remarque, il met un 👍.
 
 ## Écarté
 - **Rendre la relecture GitHub bloquante** avant merge : les threads attendraient le check à chaque PR. On le reverra quand le code du produit arrivera, avec la CI.

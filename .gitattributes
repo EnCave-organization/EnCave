@@ -1,4 +1,1 @@
-# Fins de ligne figées pour la factory T3 : Activer-T3.cmd vérifie l'empreinte SHA-256 de encave.ts.txt.
-T3/encave.ts.txt text eol=lf
-T3/*.cmd text eol=crlf
 *.png binary

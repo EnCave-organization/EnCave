@@ -1,7 +1,7 @@
 ---
 type: progression
 rang_actuel: 1
-livraison_actuelle: L1
+livraison_actuelle: L4
 maj: 2026-12-25
 ---
 
@@ -44,14 +44,14 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## Prochaines actions
 - [ ] **Domaines du registre (D-125)** — Avant chaque import et une fois par mois, lancer `pnpm registre:domaines --reseau`. Vérifier les domaines signalés par RDAP et les réponses incertaines, puis mettre à jour les exceptions avant l’import. Sans `--reseau`, la commande classe les fiches localement.
-- [ ] **Inscriptions (D-125)** — Configurer `ENCAVE_EMAIL_ALERTES` dans Vercel avec la boîte interne d’EnCave. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. D-125 confirmée par Sam le 25.12.2026 (D-128).
+- [ ] **Inscriptions (D-125)** — `ENCAVE_EMAIL_ALERTES` posé par Sam le 25.12.2026. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. D-125 confirmée par Sam le 25.12.2026 (D-128).
 
 **Agents**
 - [x] **Deux échecs Playwright du 23.12.2026** : dates de test corrigées le 24.12.2026 (#125). `main` est vert.
-- [ ] **Argent, avant la première cave avec paiement en ligne** (relecture de #139, code déjà présent avant le 24.12) : un solde dû peut être masqué après un remboursement partiel puis un groupe ré-augmenté (`src/domaine/paiement/regles.ts:104`) ; déplacer une réservation dans l'agenda ou par le lien du visiteur recalcule au tarif courant sans l'annoncer (`src/db/reservations.ts:485`) ; une offre passée « sur devis » efface le montant d'une réservation confirmée ; le remboursement est prérempli avec tout le payé.
-- [ ] **Double réservation par le retour du navigateur** : après une réservation réussie, revenir en arrière et renvoyer en crée une deuxième (relecture de #138, déjà présent avant le 24.12).
+- [x] **Argent, avant la première cave avec paiement en ligne** : solde masqué, prix au déplacement, offre passée sur devis et remboursement prérempli corrigés le 25.12.2026 (#147).
+- [x] **Double réservation par le retour du navigateur** : corrigée le 25.12.2026 (#148).
 - [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, corrigé en #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler.
-- [ ] **Remarques non bloquantes des relectures du 24.12** : liste dans `docs/cerveau/carnet.md` (dette technique). Dont : alerte du soir qui compte tous les échecs depuis toujours, borne des options écrite à deux endroits, agenda du jour sur ordinateur avec « Réserver » et « Bloquer » empilés, pages légales non liées dans le pied de page de la vitrine, fermeture d'un compte de cave.
+- [ ] **Remarques non bloquantes des relectures** : liste dans « Mémoire de pilotage », dette technique, plus bas.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam.
 - [x] **Pile technique** du produit : tranchée le 2.12.2026 (D-040, `docs/architecture.md`).
 - [x] **Socle du code** (2.12.2026, D-045) : projet Next.js, CI GitHub Actions, `vercel.json`. Neon viendra avec la première table (E1) (plan gratuit tant qu'aucune vraie cave ne l'utilise ; passage à Vercel Pro, 20 $ par mois, au lancement de la cave pilote, accepté par Sam, D-041).
@@ -95,7 +95,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - **Pilote (D-127) : tranché le 25.12.2026 (D-130).** Les trois mois partent de la mise en service, Sam prolonge au cas par cas, le rabais à vie est perdu après une interruption.
 - **Prix et vitrine (rapports business du 24.12)** : Domaine à 390 CHF jugé trop cher et pas livrable ; titre de la vitrine « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **IA et messages des visiteurs** : **tranché le 25.12.2026 (D-129)** : tous les appels passent par l'adresse européenne d'OpenRouter, Mistral 5 Flash à l'essai. Reste à faire par l'agent : un appel réel en production pour chaque usage, puis la comparaison de qualité avec Haiku 5.5.
-- **Réglages avant la première vraie cave** (étapes dans `docs/bascule-reel.md` et `docs/sauvegarde.md`) : `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, e-mails en réel avec DKIM, textes légaux, Vercel Pro et Neon payant (dépenses). Plus tard, pas nécessaires pour le pilote selon le guide de bascule : le domaine `encave.ch` et la protection de `main` (étapes dans `docs/infrastructure.md`).
+- **Réglages avant la première vraie cave** (étapes dans `docs/bascule-reel.md` et `docs/sauvegarde.md`) : e-mails en réel avec DKIM, textes légaux, Vercel Pro et Neon payant (dépenses). Plus tard, pas nécessaires pour le pilote selon le guide de bascule : le domaine `encave.ch` et la protection de `main` (étapes dans `docs/infrastructure.md`).
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
   - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. Pilote gratuit trois mois au moins, puis moitié prix à vie (D-127).
 - **Visibilité IA (D-112) :** le guichet commun pour les assistants (annuaire de toutes les caves EnCave, serveur MCP public) touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
@@ -121,14 +121,65 @@ Détail des epics dans la référence, section 5. On ne passe au rang suivant qu
 | 4 | Relier à la vente de vin | E16 à E18 | Des ventes attribuées à une relance EnCave |
 | 5 | Bureau complet | À définir avec les caves clientes | — |
 
-Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (← ici, en code) · L3 E6 assistant e-mail et WhatsApp, E7 jour J · L4 E8 paiement en ligne.
+Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site · **L3** E6 assistant e-mail et WhatsApp, E7 jour J · **L4** E8 paiement en ligne. Les quatre sont en code ; la porte reste à franchir.
+
+## Mémoire de pilotage
+> Reprise du carnet du chef de cave le 25.12.2026 (D-132). On retire ce qui est réglé.
+
+**Préférences de Sam**
+- Un seul interlocuteur, en langage naturel ; pas de relecture de chaque PR (D-118, D-124).
+- Changer de modèle plutôt qu'attendre un quota, à condition de le lui dire. Jamais de modèle remplacé en silence.
+- Pas de changement des réglages globaux de Windows ; une correction locale d'abord.
+- Lire Vercel par le connecteur seulement : `vercel env ls` sans session a ouvert une demande d'accès chez lui.
+- Son critère pour le produit : beau, bien fait, utile, rapide et sécurisé.
+
+**À reprendre, quand Sam le demande**
+- Solde affiché au visiteur après un geste commercial (`src/app/v/[slug]/[jeton]/page.tsx:51`, `src/domaine/notifications/regles.ts:233`).
+- « Sans interruption » à ajouter après « à vie » : vitrine, `reference-encave.md:554`, supports de vente parlés (D-130).
+- Documents d'avant D-129 : `roadmap-5-ans.md:114` et `:141`, `reference-encave.md:528`, `assistant.ts:2` ; `maj` de `docs/sauvegarde.md`.
+- Décisions à noter : règle de renvoi d'un formulaire (précise D-126), « solde à vérifier » (précise D-080).
+- Banc d'essai de l'IA (`pnpm ia:banc`) jamais lancé : attend une clé OpenRouter plafonnée de Sam. Ses contrôles de fidélité sont des indices, pas des preuves. Voix et lecture d'un message de visiteur pas encore essayées en réel depuis D-129.
+- Restauration de la sauvegarde à la main, premier passage de nuit de la sauvegarde, et premier passage de la tâche du soir (17:00 UTC, `CRON_SECRET` posé par Sam le 25.12.2026) à constater.
+- Quatre passages « à trancher » de `docs/vente/accord-pilote.md` : à Sam.
+- Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand (`docs/vente/demo-10-minutes.md`).
+
+**Dette technique**
+- `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
+- `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
+- L'alerte du soir compte tous les échecs depuis toujours (#130).
+- Borne des options écrite à deux endroits : `src/db/en-ligne.ts` doit appeler `quantiteOption` (#136).
+- Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
+- Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
+- Pages légales non liées dans le pied de page de la vitrine ; fermeture d'un compte de cave à prévoir.
+- Aucun test que `cle_soumission` est nulle après effacement (#135).
+- Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12).
+- Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
+- Défilement des pages légales à 390 px : à vérifier par un essai (audit du 24.12).
+- Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
+
+**Risque**
+- Code livré n'est pas adoption : la porte du rang 1 est cinq caves qui paient et utilisent l'agenda chaque semaine (H-16). Aucune cave réelle ne l'utilise encore.
+
+**Leçons**
+- Une CI verte ne suffit pas : le vérificateur à contexte vierge a bloqué dix PR sur douze le 24.12 pour des défauts que les tests ne voyaient pas.
+- Le vérificateur attend la CI avant son verdict ; rejouer sur un Postgres jetable trouve ce que la lecture seule manque.
+- Deux PR vertes séparément peuvent casser ensemble : fusionner `main` dans la branche et relancer la CI avant de merger la seconde.
+- Un contrôle écrit sur une hypothèse se vérifie au premier lancement réel : le faire tôt.
+- Tests Playwright : arrondir les mesures au centième, attendre un signal propre à la page d'arrivée.
+- Un prix d'API peut cacher une remise, un modèle un raisonnement obligatoire : lire sa fiche complète.
+- Vérifier avant d'affirmer une limite. Une règle écrite n'est pas un contrôle.
+- Le registre des décisions se compare à son historique avant une clôture importante (D-122).
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Fin de T3 Code, retour dans le Project
+- Demande de Sam : quitter T3 Code, faire le ménage sans toucher au code de l'app. Fait (D-132) : `T3/`, `docs/cerveau/` et la branche `carnet` retirés, règles allégées, l'utile du carnet repris ci-dessus. Codex ne sert plus qu'à relire les PR.
+- Suite : revue des huit agents de `.claude/agents/` avec Sam, dans son propre thread ; puis l'équipe affichée par `factory/page/projet.json` à mettre à jour.
+
 ### 25.12.2026 — L'étage 3D de la factory
 - Module autonome `factory/` (D-131) : un étage de bureaux en 3D où l'on rejoue le travail réel des agents, tiré de GitHub, et une mission type en exemple. Mode d'emploi et extraction : `factory/README.md`.
-- Suite, si Sam valide le rendu : le direct (T3 et les threads publient leurs activités, page hébergée avec accès protégé).
+- Suite, si Sam valide le rendu : le direct (les threads publient leurs activités, page hébergée avec accès protégé).
 
 ### 25.12.2026 — Sam confirme D-125 et fixe le pilote
 
@@ -140,7 +191,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - Quatorze PR fusionnées et déployées (#126 à #139), après la Factory T3 v4 (#124) et les dates de test (#125) : e-mails en trois langues, visiteur rapide et pages d'erreur, tâche du soir honnête, corrections au téléphone, vitrine qui ne promet que ce qui marche, pas de faux paiement pour une vraie cave et inscription publiée selon le domaine (D-125), sauvegarde nocturne chiffrée avec export et effacement, annulation figée et double envoi (D-126), écrans (Aujourd'hui, réglages, visiteur, agenda), puis les corrections du contrôle final.
 - Contrôle final par `secretaire-cave` et `vigneron-novice` sur la production, dans un vrai navigateur : quatre défauts bloquants trouvés et corrigés (#138, #139) : « Modifier » qui perdait une personne, date qui sautait au changement d'offre, « sera prévenu » alors que rien ne part, réponse prête pour une date passée.
 - Rapports business : prix et modèle, vente et e-mails, promotion (deux avis) ; dix documents de vente dans `docs/vente/`. Revue UX par gpt-6.3-astra (Gemini en quota).
-- Appris : une CI verte ne suffit pas, le vérificateur à contexte vierge a bloqué presque chaque PR au moins une fois pour un défaut que les tests ne voyaient pas ; deux PR vertes séparément peuvent casser ensemble. Détail dans `docs/cerveau/carnet.md`.
+- Appris : une CI verte ne suffit pas, le vérificateur à contexte vierge a bloqué presque chaque PR au moins une fois pour un défaut que les tests ne voyaient pas ; deux PR vertes séparément peuvent casser ensemble.
 - Mesuré sur la production : navigation au téléphone entre 219 et 233 ms au fil de la journée, 233 ms après la dernière fusion (budget 300 ms).
 - Ouvert : quatre remarques sur l'argent et la double réservation par le retour du navigateur (prochaines actions) ; la sauvegarde réelle n'avait jamais tourné (fait le 25.12.2026).
 

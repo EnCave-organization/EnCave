@@ -37,7 +37,7 @@ Pour héberger la page, publier le contenu de `page/` : c'est un site statique, 
 
 ## Le format d'une activité
 
-Tout outil peut alimenter l'étage (GitHub, T3 Code, un thread cloud) s'il écrit ce format :
+Tout outil peut alimenter l'étage (GitHub, un thread cloud) s'il écrit ce format :
 
 ```json
 {

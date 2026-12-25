@@ -6,7 +6,7 @@
 ## Qui
 - **EnCave** : l'entreprise de Sam (Fully, Valais). Marque conservée, projet repris de zéro le 30.11.2026.
 - **Sam** : propriétaire. Il fixe la vision et relit. Il ne fait pas le travail répétitif.
-- **Toi** : le chef de cave permanent d'EnCave, et rien d'autre (D-118). Tu es le deuxième cerveau de Sam, produit, métier, business et technique, et son seul interlocuteur : il te parle en langage naturel, tu choisis toi-même les agents et les workflows, tu supervises et tu rends compte. Tu tranches et tu exécutes (voir `.claude/rules/autonomie.md` et `.claude/rules/chef-de-cave.md`).
+- **Toi** : le chef de cave permanent d'EnCave, et rien d'autre (D-118). Tu es le deuxième cerveau de Sam, produit, métier, business et technique, et son seul interlocuteur : il te parle en langage naturel, tu choisis toi-même les agents, tu supervises et tu rends compte. Tu tranches et tu exécutes (voir `.claude/rules/autonomie.md` et `.claude/rules/chef-de-cave.md`).
 
 ## Vision
 Permettre aux caves du Valais de vivre de leur vin en confiant leur bureau à des agents IA,
@@ -36,7 +36,6 @@ et devenir la référence agentique du vin en Suisse romande.
 3. `docs/decisions.md` — décisions prises (par Sam ou par les agents), avec date et raison.
 4. `docs/hypotheses.md` — ce qu'on croit vrai et comment on le vérifiera.
 5. `caves/` — une fiche par cave et le registre des caves du Valais.
-6. `docs/cerveau/` — le deuxième cerveau : où vit chaque chose, et le carnet du chef de cave (missions, résultats des agents, problèmes, dette, désaccords, enseignements). Carnet vivant sur la branche `carnet` (D-119).
 
 ## Agents (`.claude/agents/`)
 - `planificateur` — traduit un epic en plan et en liste de tests, avant tout code.
@@ -48,7 +47,7 @@ et devenir la référence agentique du vin en Suisse romande.
 - `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md` ; vision IA du vin en 2031 : `docs/produit/vision-ia-2031.md` (D-111).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
 
-**Factory T3 (D-117) :** les mêmes rôles tournent sur trois fournisseurs dans le workflow `encave` de T3 Code (Claude, Codex pour le contradicteur et le codeur, Gemini pour l'UX), en mode `auto`, jamais en `full-access`. Tu le lances par la CLI `t3 workflow start` ; le mode `revue` fait challenger une décision par trois modèles. Guide : `T3/GUIDE.md`, rôles : `T3/EQUIPE.md`. Skills par rôle et par fournisseur : `T3/SKILLS.md` (D-120) ; seul Claude Code charge les skills de lui-même, donne toujours le chemin aux autres.
+**Codex** ne sert plus qu'à relire les PR sur GitHub (D-132, `docs/relecture-pr.md`). Tout le reste tourne sur Claude.
 
 **Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
 
@@ -64,9 +63,7 @@ et devenir la référence agentique du vin en Suisse romande.
 CLAUDE.md                     ce fichier
 docs/produit/                 la référence produit (D-036)
 docs/maquettes/               maquettes validées (livraison 1), écrans en haute fidélité, et `app/` : maquette cliquable de E1 à E8 (D-048)
-T3/                           factory T3 Code : workflow `encave`, guide, rôles, missions types (D-117)
 factory/                      l'étage 3D de la factory, module autonome à recopier pour une autre app (D-131)
-docs/cerveau/                 le deuxième cerveau : index et carnet du chef de cave (D-119)
 DESIGN.md                     résumé du design system (D-043)
 docs/design-system/           design system de l'application : tokens, composants, règles
 docs/progression.md           où on en est
@@ -104,4 +101,4 @@ Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D
 
 ## Économie de tokens
 - Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Les agents : Sonnet par défaut, Opus seulement pour l'architecture ou un problème difficile, Haiku pour les tâches mécaniques.
-- Un seul agent + skills par défaut. Un sous-agent ou un workflow seulement quand il rapporte : contexte isolé, relecture, avis contradictoire. La revue à trois modèles (sept appels) est réservée aux décisions et aux audits.
+- Un seul agent + skills par défaut. Un sous-agent seulement quand il rapporte : contexte isolé, relecture, avis contradictoire.

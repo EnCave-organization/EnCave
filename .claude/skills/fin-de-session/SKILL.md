@@ -17,7 +17,7 @@ But : la prochaine session doit pouvoir reprendre sans que Sam réexplique quoi 
    - mets à jour `maj` dans le frontmatter.
 3. **Décisions** : enregistre avec `/decision` toute décision structurante prise pendant la session qui n'y est pas encore. Ce qui relève de Sam (vision, garde-fous, dépense de plus de 10 $, action externe en son nom) va dans « À trancher par Sam » de `docs/progression.md`.
 4. **Hypothèses** : si un test a avancé, mets à jour le statut et la colonne « Comment on la teste » dans `docs/hypotheses.md`.
-4 bis. **Carnet** : mets à jour `docs/cerveau/carnet.md` sur la branche `carnet` (missions en cours, résultats des agents avec leur identifiant T3 ou leur PR, problèmes connus, dette, désaccords, enseignements), commit et push tout de suite (`docs/cerveau/README.md`).
+4 bis. **Mémoire de pilotage** : dans la section du même nom de `docs/progression.md`, ajoute la dette, les leçons et les préférences de Sam apprises pendant la session, et retire ce qui est réglé.
 5. **Linear** (si le connecteur Linear est disponible) : passe à « Done » les tickets terminés et crée les tickets pour les nouvelles actions.
 6. **Commit et push** sur la branche du thread, avec un message court en français ; ouvre ou mets à jour la PR (fait, décidé, à trancher par Sam).
 7. **Relecture avant merge** (D-019) :
