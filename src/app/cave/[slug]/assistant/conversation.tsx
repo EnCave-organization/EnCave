@@ -4,7 +4,7 @@
  * il se souvient de la conversation ; une inscription ou un blocage s'affiche en fiche, et ne se fait qu'au geste de la cave.
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useSearchParams } from "next/navigation";
 import { Check, Mic, Send, Sparkles, Square } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
@@ -141,7 +141,7 @@ const accueil = (prenom: string, role: Role): Tour[] => [
   { de: "assistant", texte: `Bonjour ${prenom}. ${peutAcceder(role, "gerer_reservations") ? "Demande-moi ce que tu veux sur tes réservations, tes places ou tes visiteurs, ou dicte-moi une réservation. Je n'inscris rien sans ton accord." : "Demande-moi ce que tu veux sur les réservations, les places ou les offres."}`, cartes: [], liens: [], etats: {} },
 ];
 
-export function Conversation({ slug, membre, nom, role, micro }: { slug: string; membre: string; nom: string; role: Role; micro: boolean }) {
+export function Conversation({ slug, membre, nom, role }: { slug: string; membre: string; nom: string; role: Role }) {
   const prenom = nom.split(" ")[0];
   const [depart] = useState(() => accueil(prenom, role));
   const lire = () => conversationDe(membre) ?? depart;
@@ -162,13 +162,19 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
     const page = fin.current?.closest(".main");
     page?.scrollTo({ top: page.scrollHeight });
   }, [tours, enCours, ecoute]);
-  useEffect(
-    () => () => {
+  // Quitter l'écran coupe le micro et jette l'enregistrement, même si le navigateur n'a pas encore donné l'accès.
+  const parti = useRef(false);
+  useEffect(() => {
+    parti.current = false;
+    return () => {
+      parti.current = true;
       if (minuterie.current) clearTimeout(minuterie.current);
-      enregistreur.current?.stream.getTracks().forEach((p) => p.stop());
-    },
-    [],
-  );
+      if (enregistreur.current?.state !== "recording") return;
+      enregistreur.current.onstop = null;
+      enregistreur.current.stream.getTracks().forEach((p) => p.stop());
+      setEcoute(false); // Next garde l'écran quitté avec son état : au retour, il doit être prêt.
+    };
+  }, []);
 
   const repondu = (r: ReponseAssistant): Tour => ({ de: "assistant", ...r, etats: {} });
   const ajouter = (...t: Tour[]) => changer((x) => [...remplacerFiches(x.filter((y) => !("provisoire" in y)), t.flatMap((y) => (y.de === "assistant" ? y.cartes : []))), ...t]);
@@ -212,6 +218,7 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
     } finally {
       ouverture.current = false;
     }
+    if (parti.current) return flux.getTracks().forEach((p) => p.stop());
     const morceaux: Blob[] = [];
     const r = new MediaRecorder(flux, { mimeType: type, audioBitsPerSecond: REGLES_DICTEE.debitAudioBitsParSeconde });
     r.ondataavailable = (ev) => morceaux.push(ev.data);
@@ -249,13 +256,13 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
     );
   }
 
-  // Arrivé par le micro du haut de l'écran : on écoute tout de suite.
-  const dejaParti = useRef(false);
+  // Arrivé par « Dicter », en haut de l'écran : on écoute tout de suite. L'adresse oublie ensuite `micro`,
+  // sinon un simple retour du navigateur rouvrirait le micro.
+  const micro = useSearchParams().get("micro") === "1";
   useEffect(() => {
-    if (micro && !dejaParti.current) {
-      dejaParti.current = true;
-      void parler();
-    }
+    if (!micro) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (!ecoute) void parler(); // Déjà à l'écoute : « Dicter » ne doit pas envoyer une phrase à moitié dite.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [micro]);
 
