@@ -33,7 +33,7 @@ maj: 2026-12-25
 
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]]. Les corrections de l'application (1 à 6) sont lancées le 25.12 ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Après ces corrections** : le premier sujet de [[produit/prochains-sujets]], « Recopier son carnet sans écrire aux clients ». Pour la routine « Avancer la roadmap » seulement, qui y prend ses sujets (D-144).
+- [ ] **Après ces corrections** : le premier sujet de [[produit/prochains-sujets]], « Recopier son carnet sans écrire aux clients ». Réservé à la routine « Avancer la roadmap », qui y prend ses sujets (D-144).
 - [ ] **Terrain d'essai** : la base locale est créée sans UTF-8, la recherche avec accents y échoue à tort. Ajouter l'encodage à `initdb` dans `scripts/terrain-essai.sh`.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -114,6 +114,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts:93` (glisser une réservation au téléphone) a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
+- Agent `tech-lead` : il lit le web avec `Bash`, `Write` et `Edit`, et une routine peut l'appeler. Même risque que celui relevé par Codex sur la PR #163 (une page piégée qui lui donne des ordres) ; à restreindre comme le `directeur-produit`.
 - `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
 - L'alerte du soir compte tous les échecs depuis toujours (#130).
 - Borne des options écrite à deux endroits : `src/db/en-ligne.ts` doit appeler `quantiteOption` (#136).
