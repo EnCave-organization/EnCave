@@ -10,6 +10,7 @@ import { CODE_CHIFFRES, CODE_VALIDITE_MINUTES, COOKIE_CONNEXION, SESSION_JOURS, 
 import { demanderCodeAction, verifierCodeAction } from "./actions";
 import { lireAttente } from "./attente";
 import { cheminDe, ERREURS, type Depuis } from "./textes";
+import { ESSAI_INSCRIPTION } from "@/lib/offre-commerciale";
 import { messageDe } from "@/lib/message";
 
 type Parametres = Record<string, string | string[] | undefined>;
@@ -116,7 +117,7 @@ export async function EcranEntrer({ depuis, q }: { depuis: Depuis; q: Parametres
               <AttenteEnvoi />
             </form>
             <p className="quiet">
-              Tu as déjà une cave ou tu veux en ouvrir une : le chemin est le même. Tu restes connecté {SESSION_JOURS} jours sur cet appareil. 30 jours gratuits, sans carte.
+              Tu as déjà une cave ou tu veux en ouvrir une : le chemin est le même. Tu restes connecté {SESSION_JOURS} jours sur cet appareil. {ESSAI_INSCRIPTION}
             </p>
           </>
         )}

@@ -126,10 +126,10 @@ test("le prix se lit en entier : texte accessible complet, et innerText sans chi
 
 test("l'offre fondatrice se dit d'une seule façon, et l'essai est annoncé", async ({ page }) => {
   await page.goto("/");
-  const phrase = "Gratuit pendant le pilote, puis moitié prix à vie. Encore 5 places fondatrices.";
+  const phrase = "Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez. Encore 5 places fondatrices.";
   await expect(page.locator(".hero .founders")).toHaveText(phrase);
   await expect(page.locator(".found")).toContainText(phrase);
-  await expect(page.locator(".found")).toContainText("Ensuite, 30 jours d'essai, sans carte.");
+  await expect(page.locator(".found")).toContainText("Pour les caves suivantes : 30 jours d'essai, sans carte.");
   await expect(page.locator(".final .note")).toContainText(phrase);
 });
 
