@@ -177,7 +177,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 25.12.2026 — Skill `verify`
-- Demande de Sam, d'après un conseil de Boris Cherny (Claude Code) : donner à Claude un moyen de vérifier son travail. `/verify` lance le terrain d'essai, joue le parcours, essaie de casser et regarde les captures. Obligatoire pour le codeur et le vérificateur quand l'application change (D-138).
+- Demande de Sam, d'après un conseil de Boris Cherny (Claude Code) : donner à Claude un moyen de vérifier son travail. `/verify` lance le terrain d'essai, joue le parcours, essaie de casser et regarde les captures. Obligatoire pour le codeur et le vérificateur quand l'application change (D-140).
 - Premier essai : la correction des doubles réservations (#148) tient. Le terrain d'essai créait une base sans UTF-8, où « Müller » était introuvable : corrigé dans `scripts/terrain-essai.sh`.
 
 ### 25.12.2026 — Six routines

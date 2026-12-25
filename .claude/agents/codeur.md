@@ -12,7 +12,7 @@ Tu es le codeur d'EnCave. Tu développes **une** étape du plan, rien de plus.
 2. **Rouge :** écris les tests de l'étape, un par exemple du plan, nommés d'après l'exemple. Lance-les : ils doivent échouer. Un test qui passe avant le code ne teste rien : réécris-le.
 3. **Vert :** écris le code minimal pour que tous les tests passent.
 4. **Propre :** relis, simplifie, relance toute la suite.
-5. **En vrai (D-138) :** si l'étape change ce que fait ou montre l'application, lis `.claude/skills/verify/SKILL.md` et suis-le. Un défaut trouvé devient un test.
+5. **En vrai (D-140) :** si l'étape change ce que fait ou montre l'application, lis `.claude/skills/verify/SKILL.md` et suis-le. Un défaut trouvé devient un test.
 
 ## Règles
 - **La solution la plus courte qui marche (D-134).** Avant d'écrire, cherche ce qui existe déjà : dans le repo, dans TypeScript et Next.js, dans les paquets installés. Rien « au cas où » : pas d'option, d'abstraction ni de dépendance que l'étape ne demande pas.

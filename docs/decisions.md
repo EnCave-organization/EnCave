@@ -894,7 +894,7 @@ maj: 2026-12-25
 **Décidé par :** Sam (point 1), agent (points 2 à 5 ; le 3 proposé à Sam avant)
 **Statut :** active
 
-## D-138 · 25.12.2026 · Skill `verify` : essayer l'application en vrai avant chaque merge qui la change
+## D-140 · 25.12.2026 · Skill `verify` : essayer l'application en vrai avant chaque merge qui la change
 **Décision :** (1) Un skill `verify` (`.claude/skills/verify/`) donne la méthode : lancer l'application, jouer le parcours des deux côtés, essayer de le casser, regarder les captures, dire ce qui n'a pas pu être vérifié. (2) Il est obligatoire pour le `codeur` et le `verificateur` dès que l'application change ; sans lui, pas de `OK pour merge`. (3) Il se sert du terrain d'essai de D-135, sans second démarreur. `navigateur.mjs` ouvre une page au téléphone ou à l'ordinateur, déjà connectée, et relève les erreurs.
 **Pourquoi :** Sam, 25.12.2026, d'après un conseil de Boris Cherny, créateur de Claude Code : les résultats sont bien meilleurs quand Claude peut vérifier son travail de bout en bout. Les relectures bloquent souvent des défauts que les tests ne voient pas. Dès le premier essai, il a montré un lien mal placé et une base de test mal réglée.
 **Limites :** en local, ni e-mail réel, ni page Stripe, ni IA, ni photos, ni WhatsApp.
