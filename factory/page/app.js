@@ -267,8 +267,11 @@ async function brancher() {
       await charger();
       journee = journees[0];
       if (echec) {
-        dire("Direct incomplet", `Une partie des nouvelles manque depuis ${heureLocale.format(enligne.releveLe)} (${echec.code ?? echec.message}). Nouvel essai dans un instant.`);
-        attente = Math.max(RYTHME * 2, echec.retryAfterMs ?? 0);
+        attente = echec.code === "suite" ? RYTHME : Math.max(RYTHME * 2, echec.retryAfterMs ?? 0);
+        // Claude limite les lectures : un retard de moins d'une minute et demie est normal et se rattrape seul.
+        const limite = ["suite", "rate_limited"].includes(echec.code);
+        if (limite && maintenant - enligne.releveLe + attente < 90_000) dire("Mise à jour…");
+        else dire("Direct incomplet", `Une partie des nouvelles manque depuis ${heureLocale.format(enligne.releveLe)} (${limite ? "Claude limite les lectures" : echec.code ?? echec.message}). Nouvel essai dans un instant.`, !limite);
       } else dire("En direct");
       afficher(premier);
     } catch (erreur) {
