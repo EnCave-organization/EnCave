@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { creerOffreEnEtapes, jourOuvert } from "./aide-offre";
 
 // Parcours E5 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px. Mode essai (D-064) : rien ne part.
 // Chaque test réserve depuis sa propre adresse IP (en-tête de Vercel) : la limite par adresse se teste en base.
@@ -21,17 +22,13 @@ async function sansDefilementHorizontal(page: Page) {
 }
 
 /** Les quatre étapes, jusqu'au bouton de validation ; rend le temps passé. */
-async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp, deuxGroupes = false) {
+async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp) {
   await page.goto(`${R}?lang=${langue}`);
   await sansDefilementHorizontal(page);
   await page.locator(".mod-offer").filter({ hasText: offre }).click();
   await expect(page.locator(".mod-cal")).toBeVisible();
   await sansDefilementHorizontal(page);
-  const heures = page.locator("a.mod-time").filter({ visible: true });
-  if (deuxGroupes) {
-    // Deux groupes de deux doivent pouvoir réserver le même créneau.
-    await heures.filter({ has: page.locator("small", { hasText: /\b(?:[4-9]|1[0-2]) places/ }) }).last().click();
-  } else await heures.first().click();
+  await page.locator("a.mod-time").filter({ visible: true }).first().click();
   await expect(page.locator("input[name=a]")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await sansDefilementHorizontal(page);
@@ -58,8 +55,23 @@ test("E5.3 — un visiteur francophone réserve en quatre étapes, en moins de 2
   await sansDefilementHorizontal(page);
 });
 
+/** Chaque parcours de retour dispose de sa propre capacité, même en exécution parallèle. */
+async function coordonneesPourRetour(page: Page, cas: string) {
+  const date = jourOuvert(35);
+  const heure = "14:30";
+  const offre = await creerOffreEnEtapes(page, "/cave/trois-murets", {
+    titre: `Retour ${cas} ${marque}`, dates: [{ date, heure }],
+  });
+  const choix = new URLSearchParams({ lang: "fr", offre, mois: date.slice(0, 7), date, heure, a: "2" });
+  await page.goto(`${R}?${choix}`);
+  await expect(page.locator("input[name=a]").filter({ visible: true })).toHaveValue("2");
+  await page.locator("form button[type=submit]").filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { name: "Vos coordonnées" }).filter({ visible: true })).toBeVisible();
+  await sansDefilementHorizontal(page);
+}
+
 test("E5.3 — retour aux coordonnées et second envoi retrouvent la même réservation", async ({ page }) => {
-  await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/);
+  await coordonneesPourRetour(page, "identique");
   async function envoyer() {
     await expect(page.getByRole("heading", { name: "Vos coordonnées" }).filter({ visible: true })).toBeVisible();
     await page.getByLabel("Prénom et nom").filter({ visible: true }).fill(`TEST retour ${marque}`);
@@ -76,7 +88,7 @@ test("E5.3 — retour aux coordonnées et second envoi retrouvent la même rése
 });
 
 test("E5.3 — retour puis autre nom et autre e-mail donnent deux confirmations distinctes", async ({ page }) => {
-  await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/, true);
+  await coordonneesPourRetour(page, "autre visiteur");
   async function reserverPour(nom: string) {
     await expect(page.getByRole("heading", { name: "Vos coordonnées" }).filter({ visible: true })).toBeVisible();
     await page.getByLabel("Prénom et nom").filter({ visible: true }).fill(`TEST ${nom} ${marque}`);

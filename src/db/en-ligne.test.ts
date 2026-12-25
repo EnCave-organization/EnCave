@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import * as limites from "./limites";
 import { and, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
@@ -321,6 +322,36 @@ it.each([
   expect(lignes).toHaveLength(2);
   expect(lignes).toContainEqual({ jeton: z.ok && z.jeton, email: retour.email, nom: retour.nom });
   expect(await avecCave(cave.id, tx => tx.select().from(messagesVisiteur), b)).toHaveLength(2);
+});
+
+it("deux formulaires simultanés avec la même clé : un seul succès et un refus propre", async () => {
+  const cave = await nouvelleCave("collision-soumission");
+  const offreId = await offre(cave);
+  await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+  const cleSoumission = crypto.randomUUID();
+  // Les deux lectures doivent avoir vu une clé libre, quel que soit le rythme de Postgres.
+  const verrouiller = limites.verrouiller;
+  const attente = Promise.withResolvers<void>();
+  let lectures = 0;
+  const espion = vi.spyOn(limites, "verrouiller").mockImplementation(async (tx, categorie, cle) => {
+    if (categorie === "module-email") {
+      if (++lectures === 2) attente.resolve();
+      await attente.promise;
+    }
+    await verrouiller(tx, categorie, cle);
+  });
+  try {
+    const resultats = await Promise.all([1, 2].map(i => reserverEnLigne(cave,
+      demande({ offreId, cleSoumission, formulaire: crypto.randomUUID() }), ctx("192.0.2." + i), b)));
+    expect(resultats.filter(r => r.ok)).toHaveLength(1);
+    expect(resultats).toContainEqual({ ok: false, refus: "robot" });
+    expect(await avecCave(cave.id, tx => tx.select().from(reservations), b)).toHaveLength(1);
+    expect(await avecCave(cave.id, tx => tx.select().from(visiteurs), b)).toHaveLength(1);
+    expect(await avecCave(cave.id, tx => tx.select().from(messagesVisiteur), b)).toHaveLength(1);
+  } finally {
+    attente.resolve();
+    espion.mockRestore();
+  }
 });
 
 it.each(["ip", "email"])("le plafond par %s tient sous les envois simultanés", async (par) => {

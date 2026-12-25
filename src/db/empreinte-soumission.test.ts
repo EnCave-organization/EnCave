@@ -1,6 +1,9 @@
 // @vitest-environment node
-import { expect, it } from "vitest";
-import { empreinteSoumission, type DemandeEnLigne } from "./en-ligne";
+import { expect, it, vi } from "vitest";
+import { signerFormulaire } from "@/domaine/module/regles";
+import type { Base } from "./client";
+import type { Cave } from "./offres";
+import { empreinteSoumission, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 
 const saisie: DemandeEnLigne = {
   formulaire: crypto.randomUUID(), cleSoumission: crypto.randomUUID(), offreId: crypto.randomUUID(),
@@ -10,6 +13,18 @@ const saisie: DemandeEnLigne = {
   accord: false, jetonFormulaire: "jeton", piege: "",
 };
 const signature = (m: Partial<DemandeEnLigne> = {}) => empreinteSoumission("cave", { ...saisie, ...m }, "test");
+
+it("seule la collision de clé de soumission est convertie en refus après annulation de la transaction", async () => {
+  const cave = { id: "cave", validation: "validee", moduleDelaiMinSecondes: 0, moduleDelaiMaxMinutes: 60 } as Cave;
+  const maintenant = new Date("2027-01-01T12:00:00Z");
+  const d = { ...saisie, jetonFormulaire: signerFormulaire(maintenant, "test") };
+  const envoyer = (constraint: string) => {
+    const transaction = vi.fn().mockResolvedValueOnce(true).mockRejectedValueOnce({ cause: { code: "23505", constraint } });
+    return reserverEnLigne(cave, d, { maintenant, cle: "test", adresseIp: "192.0.2.1" }, { transaction } as unknown as Base);
+  };
+  await expect(envoyer("reservations_soumission_idx")).resolves.toEqual({ ok: false, refus: "robot" });
+  await expect(envoyer("autre_index")).rejects.toMatchObject({ cause: { constraint: "autre_index" } });
+});
 
 it("un nouveau rendu et l'ordre des options ne changent pas la saisie", () => {
   expect(signature({ cleSoumission: crypto.randomUUID(), jetonFormulaire: "autre", nom: " Anna ",

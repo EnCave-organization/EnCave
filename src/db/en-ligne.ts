@@ -301,7 +301,14 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
     await tx.delete(tentativesEnLigne).where(lt(tentativesEnLigne.le, depuis));
     await tx.insert(tentativesEnLigne).values([cleVisiteur, cleAdresse].map((cle) => ({ caveId: cave.id, cle, le: ctx.maintenant })));
     return resultat;
-  }, b);
+  }, b).catch((erreur: unknown): ResultatEnLigne => {
+    // Deux formulaires distincts ont des verrous différents. Si la même clé
+    // arrive sur les deux, laisser Postgres annuler toute la seconde écriture.
+    const e = erreur as { cause?: unknown } | null;
+    const pg = (e?.cause ?? erreur) as { code?: string; constraint?: string } | null;
+    if (pg?.code === "23505" && pg.constraint === "reservations_soumission_idx") return { ok: false, refus: "robot" };
+    throw erreur;
+  });
 }
 
 async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant: Date, signature: string): Promise<ResultatEnLigne> {
