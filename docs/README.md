@@ -9,7 +9,6 @@
 - [progression.md](progression.md) : où on en est, prochaines actions, ce qui attend Sam.
 - [decisions.md](decisions.md) : le registre. Il est long : cherche un numéro (`D-125`) ou un mot, ne le lis pas en entier.
 - [hypotheses.md](hypotheses.md) : ce qu'on croit vrai et comment on le vérifie.
-- [depenses.md](depenses.md) : le journal des dépenses.
 - [instructions-projet.md](instructions-projet.md) : le texte à coller dans le Claude Project.
 
 ## Les dossiers
@@ -24,4 +23,4 @@
 | [skills-tiers/](skills-tiers/README.md) | Sources et licences des skills repris d'ailleurs |
 
 ## Ce qui n'est plus ici
-Retirés le 25.12.2026 (D-137) : l'audit du code, les réseaux sociaux, les supports de vente et les anciens rapports de test. Copie complète dans les fichiers du projet Claude, `archives-docs/2026-12-25/`, et dans l'historique git (commit `3203f58`).
+Retirés le 25.12.2026 (D-137) : l'audit du code, les réseaux sociaux, les supports de vente, le journal des dépenses et les anciens rapports de test. Copie complète dans les fichiers du projet Claude, `archives-docs/2026-12-25/`, et dans l'historique git (commit `3203f58`).
