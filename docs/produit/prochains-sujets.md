@@ -37,7 +37,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | après F ; petit, sans plan | Reste à faire |
 | – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
 
-B passe obligatoirement avant les e-mails en réel. Les lignes A, D, B et E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
+B passe obligatoirement avant les e-mails en réel. Toutes les lignes jusqu'à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'e-mail du bilan (sujet 6), l'alerte sur le téléphone (sujet 5).
