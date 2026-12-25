@@ -9,7 +9,7 @@ statut: proposition, à relire par Sam
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient.
 > 2. **À prendre en premier :** recopier son carnet dans EnCave sans écrire à vingt clients.
-> 3. **Ensuite :** le téléphone du vigneron prévient, le bilan du mois, la maquette de la fiche Google.
+> 3. **Ensuite :** la maquette de la fiche Google et, si tu dis oui, l'alerte sur le téléphone et le bilan du mois.
 > 4. **Le pari à montrer :** ce que ChatGPT répond quand on cherche une cave en Valais.
 > 5. **Pour toi :** deux questions, tout en bas.
 
@@ -104,6 +104,8 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **On continue si** les réponses contiennent des erreurs ou des oublis qu'un vigneron voudrait corriger. La mesure complète, vingt questions, reste H-33.
 
 ### Pari 2. Le carnet en photo
+**État :** `attend Sam`. Il démarre quand Sam envoie la photo de sa page inventée.
+
 - **L'idée :** le vigneron photographie une page de son carnet. EnCave en tire les réservations, il corrige et valide. Le premier jour passe de la corvée au « montre-moi ça ».
 - **Supposé :** qu'une IA lit une écriture de vigneron, avec ses ratures et ses abréviations. EnCave ne lit aucune photo aujourd'hui.
 - **L'essai :** Sam écrit à la main une page de dix réservations inventées et la photographie. Un agent la fait lire par une IA, sans toucher à l'application. Jamais un vrai carnet : il contient des noms et des numéros.
