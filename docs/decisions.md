@@ -1002,3 +1002,21 @@ maj: 2026-12-25
 **Précise :** D-003.
 **Décidé par :** Sam (l'horizon, Vaud en deuxième, environ cent caves), agent (les jalons, les raisons, et l'arrêt du code pour une autre région avant la porte du rang 1)
 **Statut :** active
+
+## D-150 · 25.12.2026 · La suite suisse avance par signaux, Vaud avant l'application en allemand
+**Décision :** (1) Chaque préparation des étapes à 1, 3 et 5 ans a son signal observable, dans [[produit/preparer-la-suisse]] ; aucune date ne déclenche un travail. (2) L'ordre des jalons change : une cave inconnue de Sam s'inscrit seule en Valais, puis Vaud, puis le souvenir d'un canton à l'autre, puis l'allemand côté cave. L'allemand peut passer plus tôt, dès que deux caves du Haut-Valais s'engagent par écrit. La référence (principe 4) promet un back-office en français et en allemand : la promesse reste, seul son moment est fixé ici, à relire par Sam. (3) Un seul pari IA à la fois : le souvenir de dégustation s'essaie avant le carnet de cuve, sauf refus de Sam. (4) Le rang 2 s'ouvre à cinq caves payantes et se ferme à quinze, comme dans la référence ; la roadmap disait autre chose.
+**Pourquoi :** l'allemand côté cave est le plus gros chantier, et Vaud n'en a pas besoin. L'essai le moins cher passe avant. Les deux agents l'ont relevé chacun de leur côté.
+**Alternatives écartées :** traduire d'abord pour trois caves du Haut-Valais ; préparer tout de suite un registre vaudois, périmé à l'ouverture ; mener le souvenir et le carnet de cuve la même année.
+**Ne change pas :** D-149 (la Suisse, Vaud en deuxième, environ cent caves) et la porte du rang 1.
+**Précise :** D-110, D-149.
+**Décidé par :** agent (chef de cave, sur les avis du `tech-lead` et du `directeur-produit`)
+**Statut :** active, à relire par Sam
+
+## D-153 · 25.12.2026 · Les prix des abonnements comprennent la TVA
+**Décision :** 90, 190 et 390 CHF par mois, et leurs moitiés pour les caves fondatrices, sont des prix TVA comprise. Le jour où EnCave est soumis à la TVA, la cave paie le même montant.
+**Pourquoi :** Sam a choisi « Non, TVA comprise » : le prix ne bougera jamais pour la cave à cause de la TVA. EnCave garde environ 7 % de moins une fois soumis.
+**Alternatives écartées :** des prix hors TVA, recommandés par l'agent.
+**À faire le moment venu :** la mention de la TVA sur les factures et la vitrine, quand EnCave aura un numéro de TVA. Rien ne change à l'écran d'ici là.
+**Précise :** D-092.
+**Décidé par :** Sam
+**Statut :** active
