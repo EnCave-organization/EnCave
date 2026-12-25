@@ -16,7 +16,8 @@ export async function seulSurLeCompte<T>(email: string, faire: () => Promise<T>)
     try {
       mkdirSync(verrou);
       break;
-    } catch {
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
       // Un parcours tué en route ne rend pas la main : passé la durée d'un parcours, on la reprend.
       const pris = statSync(verrou, { throwIfNoEntry: false });
       if (pris && Date.now() - pris.mtimeMs > 30_000) rmSync(verrou, { recursive: true, force: true });
