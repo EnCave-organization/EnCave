@@ -82,7 +82,7 @@ export function enregistrerMentions(caveId: string, m: SaisieMentions, b?: Base,
   return avecCave(
     caveId,
     async (tx) => {
-      const [avant] = await tx.select(COLONNES_MENTIONS).from(caves).where(eq(caves.id, caveId)).for("update");
+      const [avant] = await tx.select(COLONNES_MENTIONS).from(caves).where(eq(caves.id, caveId)).for("no key update");
       if (version !== undefined && version !== empreinteMentions(avant)) throw new ReglagePerime();
       const [apres] = await tx
         .update(caves)

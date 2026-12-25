@@ -99,6 +99,18 @@ describe("enregistrerPresentation (D-116)", () => {
     await enregistrerPresentation(c.id, { ...saisie, cepages: ["Gamay"] }, b, apres);
     expect((await trouverCave("page-onglets", b))!.cepages).toEqual(["Gamay"]);
   });
+  it("n'attend pas une écriture en cours qui tient la cave par sa clé étrangère : sinon, attente croisée sur les offres", async () => {
+    const c = await nouvelleCave("page-verrou");
+    await avecCave(
+      c.id,
+      async (tx) => {
+        await tx.insert(journal).values({ caveId: c.id, objet: "cave", objetId: c.id, action: "essai" });
+        const issue = await Promise.race([enregistrerPresentation(c.id, saisie, b, empreintePresentation(c)).then(() => "écrit"), new Promise((r) => setTimeout(r, 3_000, "bloqué"))]);
+        expect(issue).toBe("écrit");
+      },
+      b,
+    );
+  });
   it("une photo ajoutée entre-temps ne bloque pas le formulaire", async () => {
     const c = await nouvelleCave("page-photo-onglet");
     await ajouterPhotoCave(c.id, photo(), fauxStockage().s, b);

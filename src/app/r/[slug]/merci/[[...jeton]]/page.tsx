@@ -62,7 +62,7 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
                 <dd><Lieu visite={r} mention={T.enFrancais} /></dd>
               </div>
             )}
-            {r.paye.centimes > 0 && (
+            {r.paye.verse > 0 && (
               <div>
                 <dt>{L.montant}</dt>
                 <dd>{montantVisiteur(r.montantCentimes, r.paye, langue)}</dd>

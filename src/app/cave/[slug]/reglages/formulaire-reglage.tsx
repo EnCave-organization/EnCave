@@ -65,7 +65,7 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, classNa
         </button>
         <AttenteEnvoi />
       </p>
-      {etat.faits > 0 && <Toast key={etat.faits} texte={fait} />}
+      {etat.faits > 0 && !etat.erreur && !etat.perimee && <Toast key={etat.faits} texte={fait} />}
     </form>
   );
 }

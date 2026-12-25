@@ -27,7 +27,8 @@ export async function enregistrerPresentation(caveId: string, s: SaisiePresentat
     async (tx) => {
       // D-126 : les offres avant la cave, le même ordre de verrous qu'une réservation.
       await publierLanguesPretes(tx, caveId, s.langues);
-      const [avant] = await tx.select(COLONNES).from(caves).where(eq(caves.id, caveId)).for("update");
+      // NO KEY UPDATE : une écriture liée à la cave (KEY SHARE de la clé étrangère) ne nous bloque pas, donc pas d'attente croisée.
+      const [avant] = await tx.select(COLONNES).from(caves).where(eq(caves.id, caveId)).for("no key update");
       if (version !== undefined && version !== empreintePresentation(avant)) throw new ReglagePerime();
       const [apres] = await tx
         .update(caves)
