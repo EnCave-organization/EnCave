@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # L'appel de trois minutes
@@ -49,4 +49,4 @@ Un seul message vocal. Rappelle le jour annoncé. S'il n'y a toujours personne, 
 
 ## Si on te demande le prix
 
-> 90 francs par mois pour l'agenda, les réservations et les rappels. 190 avec l'assistant qui prépare les réponses, et le paiement en ligne quand il sera ouvert. Pour l'instant, tes visiteurs paient sur place. Les cinq premières caves paient la moitié, à vie.
+> 90 francs par mois pour l'agenda, les réservations et les rappels. 190 avec l'assistant qui prépare les réponses, et le paiement en ligne quand il sera ouvert. Pour l'instant, tes visiteurs paient sur place. Pour les cinq premières caves, c'est gratuit pendant trois mois au moins, puis moitié prix à vie si tu continues : 45 francs par mois pour Essentiel, 95 pour Cave.

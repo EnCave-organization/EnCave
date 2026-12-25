@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # EnCave pour ta cave
@@ -37,9 +37,7 @@ Par mois, sans commission sur les réservations.
 - Essentiel : 90 francs. Offres, agenda, réservations, messages aux visiteurs, page et bouton de réservation, liste du jour, deux comptes.
 - Cave : 190 francs. Essentiel avec en plus l'assistant, le paiement en ligne quand il sera ouvert, et autant de comptes que tu veux.
 
-Les cinq premières caves paient la moitié à vie : 45 francs pour Essentiel, 95 pour Cave.
-
-Pendant le pilote : [à trancher par Sam : gratuité et durée du pilote].
+Pour les cinq premières caves, c'est gratuit pendant trois mois au moins, puis moitié prix à vie si tu continues : 45 francs par mois pour Essentiel, 95 pour Cave. Si tu arrêtes, tu ne dois rien et je te remets tes données.
 
 Quand le paiement en ligne sera ouvert, les frais du prestataire (Stripe) seront à la charge de la cave.
 
@@ -48,6 +46,6 @@ Quand le paiement en ligne sera ouvert, les frais du prestataire (Stripe) seront
 - Tes offres, tes prix, tes horaires et tes fermetures.
 - Une heure sur place pour la mise en route.
 - Te servir d'EnCave avec de vrais visiteurs.
-- Me dire ce qui gêne, et faire le point après 30 jours.
+- Me dire ce qui gêne, et faire le point avant la fin des trois mois.
 
 Sam, Fully. [téléphone] · [e-mail]

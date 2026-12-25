@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Accord de pilote EnCave
@@ -15,8 +15,8 @@ Entre EnCave, représentée par Sam [nom, adresse, forme juridique : à complét
 - Formule : Essentiel / Cave.
 - Offres mises en ligne au départ :
 - Début : le jour de la mise en service.
-- Gratuité, durée et fin : [à trancher par Sam : gratuité et durée du pilote].
-- Bilan avec la cave : le [date].
+- Prix et durée : gratuit pendant trois mois au moins à partir de la mise en service. Ensuite, la cave continue à moitié prix ou arrête sans rien devoir.
+- Bilan avec la cave, avant la fin des trois mois : le [date].
 
 ## Ce qu'EnCave fait
 
@@ -50,7 +50,8 @@ Entre EnCave, représentée par Sam [nom, adresse, forme juridique : à complét
 
 ## Après le pilote
 
-- La cave fait partie des cinq caves fondatrices : moitié prix à vie, soit 45 francs par mois (Essentiel) ou 95 francs (Cave).
+- La cave fait partie des cinq caves fondatrices. Si elle continue, elle paie la moitié du prix à vie, soit 45 francs par mois (Essentiel) ou 95 francs (Cave).
+- Si elle ne continue pas, elle ne doit rien et ses données lui sont remises.
 - Rien n'est facturé sans un oui écrit de la cave à la fin du pilote.
 - [à trancher par Sam : préavis pour arrêter l'abonnement, proposé la fin du mois]
 - [à trancher par Sam : le rabais reste-t-il après une interruption ?]

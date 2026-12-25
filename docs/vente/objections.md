@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Les objections
@@ -16,6 +16,10 @@ N'insiste pas si la réponse est « un seul, en deux minutes ».
 ## « 90 francs par mois, c'est cher. »
 
 > Ça fait 1 080 francs par année. Tu passes combien d'heures par mois à répondre et à déplacer des réservations ?
+
+Si tu parles à l'une des cinq premières caves, ajoute :
+
+> Pour toi, c'est gratuit pendant trois mois au moins, puis moitié prix à vie si tu continues : 45 francs par mois pour Essentiel, 95 pour Cave.
 
 Calcule avec ses chiffres. Exemple, si une heure vaut 45 francs pour la cave : il faut gagner deux heures par mois pour payer Essentiel. Pour une cave fondatrice, à 45 francs, une heure.
 
