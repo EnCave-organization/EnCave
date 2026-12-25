@@ -190,7 +190,7 @@ export function FormulaireOuvrir() {
               <Icone icone={ArrowRight} />
             </button>
             <p className="quiet" style={{ margin: 0, textAlign: "center" }}>
-              {ESSAI_INSCRIPTION}
+              {ESSAI_INSCRIPTION} Rien à payer maintenant.
             </p>
           </div>
           <AttenteEnvoi />

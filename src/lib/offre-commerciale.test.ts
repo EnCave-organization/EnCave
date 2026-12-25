@@ -43,8 +43,8 @@ describe("offre commerciale (D-092, D-093)", () => {
   });
 
   it("écrit l'offre fondatrice d'une seule façon, avec le nombre de places restantes", () => {
-    expect(phraseOffreFondatrice(5)).toBe("Gratuit pendant trois mois au moins, puis moitié prix à vie. Encore 5 places fondatrices.");
-    expect(phraseOffreFondatrice(1)).toBe("Gratuit pendant trois mois au moins, puis moitié prix à vie. Encore 1 place fondatrice.");
+    expect(phraseOffreFondatrice(5)).toBe("Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez. Encore 5 places fondatrices.");
+    expect(phraseOffreFondatrice(1)).toBe("Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez. Encore 1 place fondatrice.");
     expect(phraseOffreFondatrice()).toBe(phraseOffreFondatrice(placesFondatricesRestantes()));
   });
 
