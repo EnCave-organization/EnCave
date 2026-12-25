@@ -3,7 +3,7 @@
  * une cave ne voit ni ne touche le calendrier d'une autre.
  * Lecture : une transaction, une requête par table (règle de performance D-057).
  */
-import { and, asc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lt, ne, notInArray, or, sql } from "drizzle-orm";
 import { lireAgendas, type AgendaEtat } from "./agendas";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
@@ -11,7 +11,7 @@ import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisit
 import { STATUTS_ANNULES, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
-import { estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
+import { ajouterJours, estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
 import {
   heuresDuJour,
   MESSAGES_CALENDRIER,
@@ -51,8 +51,8 @@ export async function placesReservees(tx: Transaction, exclure?: string) {
     .groupBy(reservations.offreId, reservations.date, reservations.heure);
 }
 
-/** Tout ce qu'il faut pour calculer les créneaux d'une cave. `exclure` : une réservation qu'on modifie ne compte pas contre elle-même. */
-export async function lireDisponibilites(tx: Transaction, exclure?: string): Promise<CalendrierEnBase> {
+/** Tout ce qu'il faut pour calculer les créneaux d'une cave. `exclure` : une réservation qu'on modifie ne compte pas contre elle-même. `jusquAu` : dernier jour utile, pour ne pas charger les rendez-vous d'après. */
+export async function lireDisponibilites(tx: Transaction, exclure?: string, jusquAu?: DateLocale): Promise<CalendrierEnBase> {
   // Une requête par table, l'une après l'autre : une transaction n'a qu'une connexion.
   const horaires = await tx.select().from(offreHoraires).orderBy(asc(offreHoraires.heure));
   const dates = await tx.select().from(offreDates).orderBy(asc(offreDates.date), asc(offreDates.heure));
@@ -63,6 +63,7 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string): Pro
   const externes = await tx
     .select({ agendaId: evenementsExternes.agendaId, uid: evenementsExternes.uid, debut: evenementsExternes.debut, fin: evenementsExternes.fin, journeeEntiere: evenementsExternes.journeeEntiere, titre: evenementsExternes.titre })
     .from(evenementsExternes)
+    .where(jusquAu ? lt(evenementsExternes.debut, instantDepuis(ajouterJours(jusquAu, 1), "00:00")!) : undefined)
     .orderBy(asc(evenementsExternes.debut));
   return {
     horaires: horaires.map((h) => ({ offreId: h.offreId, jour: h.jour, heure: h.heure })),

@@ -57,8 +57,10 @@ async function remplacerEvenements(tx: Transaction, caveId: string, agendaId: st
   }
 }
 
-/** Lit et lit-ics en un coup : ce qui a été lu, ou la clé de ce qui a échoué. Hors transaction. */
-/** La cave note plus loin que les visiteurs : ses rendez-vous se lisent aussi loin. */
+/**
+ * Lit et lit-ics en un coup : ce qui a été lu, ou la clé de ce qui a échoué. Hors transaction.
+ * La cave note plus loin que les visiteurs : ses rendez-vous se lisent aussi loin.
+ */
 async function lire(url: string, cave: CavePourLire, maintenant: Date, delaiMs: number) {
   const brut = await lireAdresse(url, delaiMs);
   if (!brut.ok) return brut;
