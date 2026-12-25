@@ -113,7 +113,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
-- Aujourd'hui, liste « Pour aller plus loin » d'une cave inscrite, à 390 px : la pastille « Bientôt » dépasse de son fond (vu le 25.12.2026).
 - Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.

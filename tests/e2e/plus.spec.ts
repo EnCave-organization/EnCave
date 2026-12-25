@@ -15,5 +15,6 @@ test("au téléphone, chaque entrée de « Plus » ouvre un écran", async ({ pa
     await expect(page).toHaveURL(new RegExp(`${adresse}$`));
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
     await expect(page.getByText(/introuvable/i)).toHaveCount(0);
+    await expect(page.getByText("Cet écran n'a pas pu s'afficher")).toHaveCount(0);
   }
 });

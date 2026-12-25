@@ -164,7 +164,7 @@ export function entreesDeLaListe(e: {
     messages: e.pasOuverts.includes("messages"),
     traduction: e.offreTraduite,
   };
-  return ENTREES_LISTE.filter((cle) => (cle !== "traduction" || autresLangues) && (cle !== "paiement" || e.paiementVisible)).map((cle) => ({ cle, fait: fait[cle] }));
+  return ENTREES_LISTE.filter((cle) => (cle !== "traduction" || (autresLangues && e.offrePubliee)) && (cle !== "paiement" || e.paiementVisible)).map((cle) => ({ cle, fait: fait[cle] }));
 }
 
 /** « 2 sur 5 ». */

@@ -127,7 +127,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
     return (
       <Coquille {...base} etape={1}>
         <Recap o={o} ligne={[o.dureeMinutes ? libelleDuree(o.dureeMinutes) : null, prixOffre(o, T)].filter(Boolean).join(" · ")} />
-        <DetailVisite offre={o} langue={langue} age={cave.ageMinimum} />
+        <DetailVisite offre={o} langue={langue} age={cave.ageMinimum} demonstration={cave.demonstration} />
         <Erreur texte={erreur} />
         {o.surDemande ? <Souhait o={o} etat={etat} slug={slug} T={T} min={m.aujourdhui} max={m.dernierJour} /> : <Calendrier m={m} etat={etat} slug={slug} T={T} langue={langue} />}
         {!o.surDemande && (
@@ -275,7 +275,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           <span>{T.accord}</span>
         </label>
         <ul className="mod-terms">
-          <Condition>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(delaiReponse(etat.date, etat.heure, cave.demandeDelaiHeures, maintenant)) : T.immediate}</Condition>
+          <Condition>{issue.type === "devis" ? (cave.demonstration ? T.demoSansEmail : T.devisTexte) : issue.type === "demande" ? T.parLaCave(delaiReponse(etat.date, etat.heure, cave.demandeDelaiHeures, maintenant)) : T.immediate}</Condition>
           {issue.type !== "devis" && <Condition>{T.annulation(o.annulationGratuiteHeures)}</Condition>}
           {enLigne > 0 && <Condition>{T.paiementTenue(REGLES_PAIEMENT.tenueMinutes)}</Condition>}
           <Condition>{T.age(cave.ageMinimum)}</Condition>

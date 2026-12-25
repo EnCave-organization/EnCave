@@ -196,6 +196,19 @@ test.describe("inscription des caves (D-099)", () => {
     await page.goto(`/cave/${slug}/plus`);
     await expect(page.locator("#main").getByRole("link", { name: "Réservations" })).toBeVisible();
     await expect(page.getByText("Paiements", { exact: true })).toHaveCount(0);
+    // Chaque entrée de « Pour aller plus loin » ouvre un écran.
+    const entrees = page.locator(".liste-loin li");
+    await page.goto(`/cave/${slug}/aujourdhui`);
+    await expect(entrees.first()).toBeVisible();
+    const titres = await entrees.locator("b").allInnerTexts();
+    expect(titres).toEqual(["Mettre ta première offre en ligne", "Ajouter ton équipe", "Mettre le module sur ton site", "Relire tes messages"]);
+    for (const titre of titres) {
+      await page.goto(`/cave/${slug}/aujourdhui`);
+      await entrees.filter({ hasText: titre }).locator("a, button").click();
+      await expect(page).not.toHaveURL(/aujourdhui/);
+      await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
+      await expect(page.getByText("Cet écran n'a pas pu s'afficher")).toHaveCount(0);
+    }
   });
 });
 

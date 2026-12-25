@@ -75,3 +75,12 @@ it("V2 — sans numéro, pas de ligne ; un ancien réglage qui ne se compose pas
   expect(screen.getByText("027 555 01 20 ou 079 111 22 33")).toBeVisible();
   expect(screen.queryByRole("link", { name: /027/ })).toBeNull();
 });
+
+it("offre sur devis : la démonstration n'annonce pas de proposition par e-mail, une vraie cave si", () => {
+  const offre = { description: "", lieu: "Rue du Vin 1", lieuEnFrancais: false, infosPratiques: "", modePrix: "sur_devis" } as OffreModule;
+  const { rerender } = render(<DetailVisite langue="fr" age={16} offre={offre} />);
+  expect(screen.getByText(/un prix par e-mail/)).toBeInTheDocument();
+  rerender(<DetailVisite langue="fr" age={16} offre={offre} demonstration />);
+  expect(screen.queryByText(/un prix par e-mail/)).toBeNull();
+  expect(screen.getByText(/aucun e-mail ne part/)).toBeInTheDocument();
+});

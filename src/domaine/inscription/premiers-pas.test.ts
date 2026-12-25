@@ -163,6 +163,8 @@ describe("Aujourd'hui, la liste « Pour aller plus loin »", () => {
     const l = entreesDeLaListe({ ...base, languesCave: ["fr", "de"] });
     expect(l.map((e) => e.cle)).toContain("traduction");
     expect(faits(entreesDeLaListe({ ...base, languesCave: ["fr", "de"], offreTraduite: true })).traduction).toBe(true);
+    // Rien à traduire tant qu'aucune offre n'est en ligne.
+    expect(entreesDeLaListe({ ...base, languesCave: ["fr", "de"], offrePubliee: false }).map((e) => e.cle)).not.toContain("traduction");
   });
   it("pas d'offre publiée : la première entrée n'est pas cochée", () => {
     expect(faits(entreesDeLaListe({ ...base, offrePubliee: false })).offre).toBe(false);

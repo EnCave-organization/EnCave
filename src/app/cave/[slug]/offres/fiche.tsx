@@ -516,7 +516,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
       <fieldset className={`ec-field${e.modePaiement ? " is-error" : ""}`}>
         <legend className="ec-label">Comment le visiteur paie</legend>
         <div className="pay-modes">
-          {MODES_PAIEMENT.filter((m) => paiementVisible || !estEnLigne(m) || m === offre.modePaiement).map((m) => (
+          {MODES_PAIEMENT.filter((m) => paiementVisible || !estEnLigne(m) || m === offre.modePaiement || m === reprise?.paiement).map((m) => (
             <label key={m} className="line">
               <input type="radio" name="modePaiement" value={m} checked={paiement === m} onChange={() => setPaiement(m)} />
               <span className="t">
