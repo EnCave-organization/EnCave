@@ -4,11 +4,15 @@ description: |
   Rewrite AI-sounding text so it reads like the writer without changing what it says.
   Use when editing or reviewing prose for AI tells: not-X-but-Y contrasts, one-line
   closers, staged openers, forced triads, dashes everywhere, inflated claims, sales
-  language, stock AI words, bold labels, or filler.
+  language, stock AI words, bold labels, or filler. Works in English and in French.
+  À utiliser aussi pour tout texte français à relire ou à écrire (offre, message à un visiteur,
+  e-mail, page, post) : « ça fait IA », « rends-le plus naturel », « améliore ce texte ».
 license: MIT
 metadata:
   version: "4.0.0"
 ---
+
+> **Dans EnCave (D-133), à lire avant tout :** nos textes sont presque tous en français. Si le texte est en français, lis en entier [francais.md](francais.md), dans ce dossier, avant de commencer : il adapte ces règles au français (certaines ne s'appliquent pas), donne les tics propres au français et les règles de ton d'EnCave. Il gagne sur ce fichier en cas de contradiction. Réponds et rends ton compte dans la langue du texte. Pour un texte allemand, applique seulement la méthode et les règles de fond (§1 à §6, §12 à §18, §22 à §26), pas la ponctuation ni les majuscules anglaises.
 
 # Humanizer: remove AI writing patterns
 
