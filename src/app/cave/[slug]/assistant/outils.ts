@@ -169,13 +169,13 @@ const EXECUTEURS: Executeurs = {
       const [r] = await reservationsEntre(a.cave.id, { numero: x.reservation_numero, annulees: true });
       if (!r) return { erreur: "Aucune réservation ne porte ce numéro." };
       ajouterLien(a, { href: `/cave/${a.cave.slug}/reservations/${r.id}`, libelle: `Ouvrir la réservation de ${r.nom}` });
-      return { bouton: "affiché sous ta réponse" };
+      return { ok: true };
     }
     if (!x.ecran) return { erreur: "Donne un numéro de réservation ou un écran." };
     const e = ECRANS[x.ecran];
     if (!peutAcceder(a.role, e.partie)) return { erreur: "Le rôle de ton interlocuteur n'ouvre pas cet écran." };
     ajouterLien(a, { href: `/cave/${a.cave.slug}/${e.chemin}`, libelle: e.libelle });
-    return { bouton: "affiché sous ta réponse" };
+    return { ok: true };
   },
 };
 
