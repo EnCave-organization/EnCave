@@ -911,6 +911,15 @@ maj: 2026-12-25
 **Décidé par :** Sam (points 1 et 2), agent (points 3 à 5)
 **Statut :** active
 
+## D-139 · 25.12.2026 · Les bureaux d'EnCave en direct : les threads signalent leur travail dans le dossier du Project
+**Décision :** (1) Le chef de cave signale le début et la fin de chaque mission, la sienne et celle de chaque agent, avec `factory/direct/noter.mjs`. (2) Ces signalements vont dans le dossier partagé du Project (`bureaux/`), complétés par un relevé de GitHub. (3) La page est un artefact claude.ai privé, qui lit ce dossier avec le compte de Sam et se met à jour toutes les 15 secondes.
+**Pourquoi :** Sam, 25.12.2026 : « il faut tout adapter à la nouvelle organisation dans claude projet », « voir en live ce qui se passe dans les bureau d'Encave ». Aucun serveur, aucune clé, aucun coût.
+**Limites :** un thread qui oublie de signaler n'apparaît que par ses traces GitHub, et GitHub n'est relu qu'à un signalement. L'adresse est en claude.ai, pas en encave.ch.
+**Alternatives écartées :** des hooks Claude Code qui observent chaque session (automatiques, mais bloqués par le mode auto parce qu'ils surveillent les sessions ; à Sam de les vouloir) ; un projet Vercel à part (stockage, secret et protection d'accès à gérer).
+**Précise :** D-131.
+**Décidé par :** agent
+**Statut :** active
+
 ## D-141 · 25.12.2026 · L'assistant de la cave discute : l'IA mène la conversation avec des outils, la cave valide chaque écriture
 **Décision :** (1) L'assistant du vigneron (E6.7, E6.8) n'est plus un lecteur de phrases qui remplit une fiche d'intention. L'IA mène la conversation : elle se souvient des échanges, pose une question quand il manque quelque chose et cherche elle-même dans EnCave (réservations, places, offres, visiteurs, demandes, paiements en ligne). (2) **Elle n'écrit rien.** Elle prépare des fiches (inscrire, bloquer), que la cave valide d'un bouton ; pour modifier, annuler, rembourser ou fermer des jours, elle donne le lien vers le bon écran. (3) Garde-fous dans le code (`src/app/cave/[slug]/assistant/outils.ts`) : droits du rôle vérifiés à chaque recherche, date et jour de la semaine qui doivent aller ensemble, nom refusé s'il n'a été ni dit ni lu, places relues au moment de la fiche puis de l'inscription. (4) Au plus 6 appels à l'IA et 45 secondes par question, 100 questions par heure et par cave. (5) La conversation reste dans la mémoire de la page : elle survit à un changement d'écran et disparaît au rechargement ; rien n'est gardé en base. (6) Modèle : Mistral 5 Flash (D-129), variable `OPENROUTER_MODELE_CONVERSATION` pour en changer.
 **Pourquoi :** Sam, 25.12.2026 : « on dirait que c'est des scripts qui répondent, il faut vraiment un assistant qui discute, parle, questionne, donne des réponses pertinentes à ma question ». À « on a des réservations bientôt ? », l'ancien répondait seulement pour le jour même.

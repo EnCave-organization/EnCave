@@ -226,6 +226,11 @@ export function copieDeOffre(offre: Offre): Offre {
 export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte; lieu?: string; options?: string[] };
 
 const memesNoms = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** Les noms écrits de `b` viennent-ils tous de `a`, dans le même ordre ? Vrai après un simple ajout ou retrait d'option. */
+const nomsRestes = (a: string[] = [], b: string[] = []) => {
+  let i = 0;
+  return b.filter((x) => x.trim()).every((x) => (i = a.indexOf(x, i) + 1) > 0);
+};
 /** Des noms d'options gardés seulement s'il y en a un d'écrit (une traduction sans options reste comme avant). */
 const avecOptions = (noms: string[] | undefined) => {
   const n = (noms ?? []).map((x) => x.trim());
@@ -238,6 +243,8 @@ const avecOptions = (noms: string[] | undefined) => {
  * - Une traduction que la cave n'a pas touchée garde l'état calculé (elle peut être
  *   repassée « à relire » parce que le français a changé).
  * - Une traduction modifiée prend ce que la cave a saisi.
+ * - Une option ajoutée ou retirée en français allonge ou raccourcit la liste sans que la cave ait rien traduit :
+ *   la liste est mise à jour, l'état calculé est gardé.
  * - Une traduction vidée est retirée.
  */
 export function appliquerTraductions(
@@ -249,17 +256,18 @@ export function appliquerTraductions(
   for (const t of traductions) {
     if (t.langue === LANGUE_DE_SAISIE) continue;
     const ancien = avant.find((x) => x.langue === t.langue);
-    const inchange =
+    const intacte =
       ancien &&
       ancien.titre === t.titre &&
       ancien.description === t.description &&
       (ancien.lieu ?? "") === (t.lieu ?? "") &&
-      (t.options === undefined || memesNoms(ancien.options, t.options)) &&
+      nomsRestes(ancien.options, t.options) &&
       ancien.etat === t.etat;
-    if (inchange) continue;
+    if (intacte && (t.options === undefined || memesNoms(ancien.options, t.options))) continue;
+    const etat = (intacte && textes.find((x) => x.langue === t.langue)?.etat) || t.etat;
     textes = textes.filter((x) => x.langue !== t.langue);
     if (t.titre.trim() || t.description.trim() || (t.lieu ?? "").trim() || (t.options ?? []).some((x) => x.trim())) {
-      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat: t.etat, lieu: (t.lieu ?? "").trim(), ...avecOptions(t.options) });
+      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat, lieu: (t.lieu ?? "").trim(), ...avecOptions(t.options) });
     }
   }
   return textes;

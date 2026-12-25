@@ -140,9 +140,14 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam : « il faut vraiment un assistant qui discute, parle, questionne ». Fait (D-141) : l'IA mène la conversation avec des outils de recherche, prépare des fiches, et la cave valide. Essayé avec la vraie IA sur un aperçu Vercel.
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
 
+### 25.12.2026 — Les bureaux d'EnCave en direct
+- L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, vue en direct par Sam le 25.12.2026. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
+
 ### 25.12.2026 — Relecture des PR
 - Demande de Sam : Claude sur GitHub en Sonnet 5.6, toute la PR à chaque fois, et pareil pour Codex (D-138). `REVIEW.md` créé.
-- À suivre : juger l'utilité et l'usage de l'abonnement après 10 PR ; corriger le défaut signalé par Codex sur la PR #131 (une traduction reste « relue » quand le français change et qu'une option s'ajoute).
+- À suivre : juger l'utilité et l'usage de l'abonnement après 10 PR.
+- Corrigé ensuite : une traduction ne reste plus « relue » quand le français change et qu'une option s'ajoute, sauf si la cave traduit elle-même l'option (signalé par Codex sur la PR #131, resté sans réponse).
+- À corriger : avec la même offre ouverte dans deux onglets, enregistrer l'onglet le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158).
 
 ### 25.12.2026 — Rangement de `docs/`
 - Demande de Sam : faire de l'ordre, retirer audits, réseaux, vente et dépenses, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
