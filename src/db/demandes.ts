@@ -17,7 +17,7 @@ import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } f
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
 import { envoyerTexte } from "@/connecteurs/whatsapp/client";
-import { configWhatsApp, decisionWhatsApp, RAISON_WHATSAPP, type ConfigWhatsApp } from "@/domaine/whatsapp/regles";
+import { configWhatsApp, configWhatsAppPourCave, decisionWhatsApp, RAISON_WHATSAPP, type ConfigWhatsApp } from "@/domaine/whatsapp/regles";
 import { jetonWhatsApp } from "./whatsapp";
 import { ajouterJours, dateLocale, jourDeSemaine, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
 import { creneauxDuJour, fermetureDu, type EtatCreneau, type OffreCalendrier } from "@/domaine/calendrier/regles";
@@ -36,7 +36,7 @@ import {
   type OffreDemande,
 } from "@/domaine/demandes/regles";
 import { TraductionReponseImpossible, type TraducteurReponse } from "@/domaine/demandes/traduction";
-import { configEnvoi, decisionEnvoi, ERREUR_DE, ETAT_DE, redirigerEnTest, type ConfigEnvoi } from "@/domaine/notifications/regles";
+import { configEnvoi, configPourCave, decisionEnvoi, ERREUR_DE, ETAT_DE, redirigerEnTest, type ConfigEnvoi } from "@/domaine/notifications/regles";
 import { rendreCourrielReponse } from "@/domaine/notifications/courriel-reponse";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { texteDans } from "@/domaine/offres/regles";
@@ -546,8 +546,8 @@ export function reglerAssistant(caveId: string, r: { actif: boolean; automatique
 export async function expedierReponses(
   caveId: string,
   {
-    config = configEnvoi(process.env),
-    configWa = configWhatsApp(process.env),
+    config: reglage,
+    configWa: reglageWa = configWhatsApp(process.env),
     envoyer,
     envoyerWa = envoyerTexte,
     maintenant = new Date(),
@@ -572,11 +572,13 @@ export async function expedierReponses(
         .where(or(eq(demandes.envoi, "a_envoyer"), and(eq(demandes.envoi, "en_cours"), lt(demandes.modifieeLe, coupe))))
         .returning();
       aEnvoyer.sort((x, y) => (x.reponduLe?.getTime() ?? 0) - (y.reponduLe?.getTime() ?? 0));
-      const jetonWa = cave.whatsappNumeroId && aEnvoyer.some((d) => d.canal === "whatsapp") ? await jetonWhatsApp(tx, configWa.cle) : null;
+      const jetonWa = cave.whatsappNumeroId && aEnvoyer.some((d) => d.canal === "whatsapp") ? await jetonWhatsApp(tx, reglageWa.cle) : null;
       return { cave, aEnvoyer, jetonWa };
     },
     b,
   );
+  const config = configPourCave(reglage ?? configEnvoi(process.env), cave.demonstration);
+  const configWa = configWhatsAppPourCave(reglageWa, cave.demonstration);
   // Une reprise, notamment après validation de la cave, peut arriver plusieurs jours plus tard.
   const contexte = aEnvoyer.some(d => (d.creneaux as CreneauPropose[]).length)
     ? await chargerContexte(cave, maintenant, b) : null;

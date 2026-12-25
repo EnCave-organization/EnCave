@@ -57,6 +57,12 @@ export function configWhatsApp(env: Record<string, string | undefined>): ConfigW
   };
 }
 
+/** Une cave de démonstration n'écrit jamais à un vrai numéro, même en réel (comme `configPourCave` pour les e-mails). */
+export function configWhatsAppPourCave(c: ConfigWhatsApp, demonstration: boolean): ConfigWhatsApp {
+  if (!demonstration || c.mode !== "reel") return c;
+  return { ...c, mode: c.numerosTest.length ? "test" : "essai" };
+}
+
 /** La cave peut relier son WhatsApp seulement quand l'application Meta d'EnCave est branchée. */
 export const reliable = (c: ConfigWhatsApp) => !!(c.appId && c.configId && c.secretApp && c.cle);
 

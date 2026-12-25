@@ -56,7 +56,7 @@ export default async function PageModifier({ params, searchParams }: PageProps<"
           prixDevisCentimes: r.prixDevisCentimes,
           nom: r.visiteur.nom,
           telephone: r.visiteur.telephone,
-          envoi: r.statut === "confirmee" && peutPrevenir(cave.validation, r.visiteur.email),
+          envoi: r.statut === "confirmee" && peutPrevenir(cave, r.visiteur.email),
         }}
       />
     </>

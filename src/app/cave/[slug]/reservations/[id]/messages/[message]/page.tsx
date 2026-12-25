@@ -3,7 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { apercuMessage } from "@/db/notifications";
-import { configEnvoi, libelleEnvoi } from "@/domaine/notifications/regles";
+import { configEnvoi, configPourCave, libelleEnvoi } from "@/domaine/notifications/regles";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { caveOu404 } from "../../../../donnees";
 import { FORMAT_INSTANT } from "@/domaine/offres/format";
@@ -32,7 +32,7 @@ export default async function PageMessage({ params }: PageProps<"/cave/[slug]/re
         <div>
           <h1 className="title-page">{m.sujet}</h1>
           <p className="sum">
-            {cave.validation !== "validee" && m.etat === "a_envoyer" ? "En attente de validation de la cave" : libelleEnvoi(m, configEnvoi(process.env), m.destinataire, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
+            {cave.validation !== "validee" && m.etat === "a_envoyer" ? "En attente de validation de la cave" : libelleEnvoi(m, configPourCave(configEnvoi(process.env), cave.demonstration), m.destinataire, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
             {m.destinataire ? ` · à ${m.destinataire}` : ""}
           </p>
         </div>

@@ -16,6 +16,7 @@ import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/he
 import { fichierAgenda } from "@/domaine/notifications/ics";
 import {
   configEnvoi,
+  configPourCave,
   decisionEnvoi,
   redirigerEnTest,
   ERREUR_DE,
@@ -79,11 +80,12 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
       // La tâche lancée deux fois au même instant (Vercel peut la rejouer) : la seconde attend et ne trouve plus rien à faire (audit n° 9).
       // Un verrou propre à la tâche du soir, pas celui de la cave : il ne croise jamais une réservation ou un paiement en cours.
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`soir:${cave.id}`}))`);
-      const candidates = await tx
+      const attendues = await tx
         .select({ id: reservations.id, statut: reservations.statut, date: reservations.date, heure: reservations.heure, creeeLe: reservations.creeeLe, langue: reservations.langue, email: visiteurs.email })
         .from(reservations)
         .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-        .where(and(eq(reservations.date, demain), eq(reservations.statut, "confirmee")));
+        .where(and(eq(reservations.date, demain), inArray(reservations.statut, ["confirmee", "demandee"])));
+      const candidates = attendues.filter((r) => r.statut === "confirmee");
       const dejaFaits = candidates.length
         ? await tx
             .select({ id: messagesVisiteur.reservationId })
@@ -96,7 +98,8 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
       }
 
       let resume = false;
-      if (cave.alertes.includes("resume")) {
+      // Une journée vide n'envoie rien : la cave n'apprend pas à ne plus ouvrir le résumé.
+      if (attendues.length && cave.alertes.includes("resume")) {
         const ajout = await tx.insert(messagesCave).values({ caveId: cave.id, type: "resume", jour: demain }).onConflictDoNothing().returning({ id: messagesCave.id });
         resume = ajout.length > 0;
       }
@@ -221,7 +224,7 @@ function aReprendre(t: typeof messagesVisiteur | typeof messagesCave, maintenant
  * envoyer (hors transaction), noter le résultat (une transaction). Deux appels en même temps n'envoient jamais deux fois.
  */
 export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Promise<Record<EtatEnvoi, number>> {
-  const config = o.config ?? configEnvoi(process.env);
+  const config = configPourCave(o.config ?? configEnvoi(process.env), cave.demonstration);
   const adresse = o.adresse ?? adresseApp();
   const prets = await avecCave(
     cave.id,

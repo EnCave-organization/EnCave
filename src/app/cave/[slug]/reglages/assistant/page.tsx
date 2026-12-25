@@ -5,7 +5,7 @@ import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
 import { delierWhatsAppAction, reglerAssistantAction } from "./actions";
 import { RelierWhatsApp } from "./relier-whatsapp";
-import { configWhatsApp, reliable } from "@/domaine/whatsapp/regles";
+import { configWhatsApp, configWhatsAppPourCave, reliable } from "@/domaine/whatsapp/regles";
 
 export const metadata = { title: "Assistant · Réglages · EnCave" };
 
@@ -28,6 +28,7 @@ export default async function PageReglagesAssistant({ params, searchParams }: Pa
   const q = await searchParams;
   const cave = await caveOu404(slug, "reglages_assistant");
   const config = configWhatsApp(process.env);
+  const modeEnvoi = configWhatsAppPourCave(config, cave.demonstration).mode;
   return (
     <>
       <div className="head">
@@ -78,7 +79,7 @@ export default async function PageReglagesAssistant({ params, searchParams }: Pa
                   Relié : <b>{cave.whatsappNumero}</b>. Les messages de tes visiteurs arrivent dans Demandes, messages vocaux compris, et tes réponses partent de ton numéro. Tu
                   gardes ton application WhatsApp Business : ce que tu y réponds range la demande.
                 </p>
-                {config.mode !== "reel" && <p className="ec-help">{config.mode === "essai" ? "Mode essai : les réponses sont préparées, rien ne part encore." : "Mode test : les réponses ne partent que vers les numéros de test."}</p>}
+                {modeEnvoi !== "reel" && <p className="ec-help">{modeEnvoi === "essai" ? "Mode essai : les réponses sont préparées, rien ne part encore." : "Mode test : les réponses ne partent que vers les numéros de test."}</p>}
                 <form action={delierWhatsAppAction.bind(null, slug)} style={{ marginTop: 12 }}>
                   <button type="submit" className="ec-btn ec-btn--sm">
                     Délier mon WhatsApp

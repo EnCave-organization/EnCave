@@ -644,3 +644,78 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     expect((await compterEnvois(cave.id, b)).sansEmail).toBe(0);
   });
 });
+
+describe("E4.5 — pas de résumé pour une journée vide", () => {
+  const SOIR = new Date("2026-12-07T17:00:00Z");
+  const poser = async (slug: string, statuts: (typeof reservations.$inferSelect)["statut"][], m: Partial<typeof caves.$inferInsert> = {}) => {
+    const cave = await nouvelleCave(slug, m);
+    const o = await degustation(cave);
+    for (const statut of statuts) {
+      const { id } = await creerReservation(cave, saisie(o, { contact: "" }), MAINTENANT, b);
+      await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut }).where(eq(reservations.id, id)), b);
+    }
+    return { cave, o };
+  };
+
+  it("demain vide, ou seulement des annulées : rien ; une confirmée ou une demande : un résumé", async () => {
+    expect((await preparerSoir((await poser("vide", [])).cave, SOIR, b)).resume).toBe(false);
+    expect((await preparerSoir((await poser("annulees", ["annulee_cave", "annulee_visiteur"])).cave, SOIR, b)).resume).toBe(false);
+    expect((await preparerSoir((await poser("une-confirmee", ["confirmee"])).cave, SOIR, b)).resume).toBe(true);
+    // La demande seule : un résumé, mais aucun rappel au visiteur.
+    expect(await preparerSoir((await poser("une-demande", ["demandee"])).cave, SOIR, b)).toMatchObject({ resume: true, rappels: 0 });
+    expect((await preparerSoir((await poser("decochee", ["confirmee"], { alertes: [] })).cave, SOIR, b)).resume).toBe(false);
+  });
+
+  it("tâche relancée après une réservation tardive : un seul résumé", async () => {
+    const { cave, o } = await poser("tardive", []);
+    expect((await preparerSoir(cave, SOIR, b)).resume).toBe(false);
+    await creerReservation(cave, saisie(o), SOIR, b);
+    expect((await preparerSoir(cave, SOIR, b)).resume).toBe(true);
+    expect((await preparerSoir(cave, SOIR, b)).resume).toBe(false);
+    expect((await alertesDe(cave)).filter((a) => a.type === "resume")).toHaveLength(1);
+  });
+});
+
+describe("Une cave de démonstration n'écrit à personne, même en réel", () => {
+  const REEL = configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.test" });
+  const REEL_ET_TEST = configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.test", EMAILS_ADRESSES_TEST: "sam@test.ch" });
+
+  it("confirmation, puis alerte vers une adresse changée : simulées ; avec une adresse de test, tout y va", async () => {
+    const cave = await nouvelleCave("demo-reel", { demonstration: true });
+    const o = await degustation(cave);
+    const { id } = await creerReservation(cave, saisie(o, { contact: "tiers@exemple.ch" }), MAINTENANT, b);
+    const { envoyes, envoyer } = boite();
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: REEL, adresse: ADRESSE, envoyer }, b);
+    await enregistrerReglagesMessages(cave.id, { email: "autre-tiers@exemple.ch", telephone: "027 000 00 00", signature: "", alertes: ["annulation"] }, b);
+    const changee = (await trouverCave("demo-reel", b))!;
+    await annulerParVisiteur(changee, await jetonDe(cave, id), MAINTENANT, b);
+    await envoyerPourCave(changee, { maintenant: MAINTENANT, config: REEL, adresse: ADRESSE, envoyer }, b);
+    expect(envoyes).toEqual([]);
+    expect((await messagesDe(cave, id)).map((m) => m.etat)).toEqual(["simule", "simule"]);
+    expect((await alertesDe(cave)).map((m) => m.etat)).toEqual(["simule"]);
+
+    await creerReservation(changee, saisie(o, { contact: "tiers@exemple.ch", heure: "15:00" }), MAINTENANT, b);
+    await envoyerPourCave(changee, { maintenant: MAINTENANT, config: REEL_ET_TEST, adresse: ADRESSE, envoyer }, b);
+    expect(envoyes.map((e) => e.a.email)).toEqual(["sam@test.ch"]);
+    expect(envoyes[0].repondreA).toBeNull();
+  });
+
+  it("tâche du soir : rappel, merci et résumé d'une démo simulés, ceux d'une cave ordinaire envoyés", async () => {
+    const SOIR = new Date("2026-12-08T17:00:00Z");
+    for (const [slug, demonstration] of [["soir-demo", true], ["soir-vraie", false]] as const) {
+      const cave = await nouvelleCave(slug, { demonstration });
+      const o = await degustation(cave);
+      const venue = await creerReservation(cave, saisie(o, { date: "2026-12-09", contact: `demain@${slug}.ch` }), MAINTENANT, b);
+      const hier = await creerReservation(cave, saisie(o, { date: "2026-12-08", contact: `hier@${slug}.ch` }), MAINTENANT, b);
+      await avecCave(cave.id, async (tx) => {
+        await tx.update(reservations).set({ creeeLe: MAINTENANT }).where(eq(reservations.id, venue.id));
+        await tx.update(reservations).set({ creeeLe: MAINTENANT, statut: "venue", date: "2026-12-07" }).where(eq(reservations.id, hier.id));
+        await tx.delete(messagesVisiteur);
+      }, b);
+    }
+    const { envoyes, envoyer } = boite();
+    await soirPourToutes({ maintenant: SOIR, config: REEL, adresse: ADRESSE, envoyer }, b);
+    expect(envoyes.map((e) => e.a.email).filter((a) => a.includes("soir-demo"))).toEqual([]);
+    expect(envoyes.map((e) => e.a.email).filter((a) => a.includes("soir-vraie")).sort()).toEqual(["bonjour@soir-vraie.test", "demain@soir-vraie.ch", "hier@soir-vraie.ch"]);
+  });
+});

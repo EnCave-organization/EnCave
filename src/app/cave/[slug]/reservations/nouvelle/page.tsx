@@ -53,7 +53,7 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
           enfants: demande.enfants,
         } : undefined}
         langueCave={LANGUE_DE_SAISIE}
-        visiteur={visiteur ? { id: visiteur.id, telephone: visiteur.telephone, envoi: peutPrevenir(cave.validation, visiteur.email), nom: visiteur.nom, langue: visiteur.langue } : undefined}
+        visiteur={visiteur ? { id: visiteur.id, telephone: visiteur.telephone, envoi: peutPrevenir(cave, visiteur.email), nom: visiteur.nom, langue: visiteur.langue } : undefined}
       />
     </>
   );
