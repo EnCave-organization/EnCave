@@ -6,11 +6,10 @@ import { trouverCavePublique } from "@/db/offres";
 import { lireParJeton } from "@/db/lien-personnel";
 import { delaiReponse, langueDuModule } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
-import { jourEnLangue } from "@/domaine/notifications/regles";
+import { jourEnLangue, montantVisiteur } from "@/domaine/notifications/regles";
 import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { estAnnulee } from "@/domaine/reservations/regles";
 import { adresse, Coquille, Lieu } from "../../commun";
-import { formaterChf } from "@/domaine/offres/format";
 import { majuscule } from "@/domaine/calendrier/format";
 
 // La page porte le jeton du lien personnel : ni indexée ni transmise par Referer.
@@ -63,13 +62,10 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
                 <dd><Lieu visite={r} mention={T.enFrancais} /></dd>
               </div>
             )}
-            {r.paye.centimes > 0 && (
+            {r.paye.verse > 0 && (
               <div>
                 <dt>{L.montant}</dt>
-                <dd>
-                  {L.paye(formaterChf(r.paye.centimes), r.paye.moyen ? L.moyens[r.paye.moyen] : "")}
-                  {r.montantCentimes && r.montantCentimes > r.paye.centimes ? `, ${L.solde(formaterChf(r.montantCentimes - r.paye.centimes))}` : ""}
-                </dd>
+                <dd>{montantVisiteur(r.montantCentimes, r.paye, langue)}</dd>
               </div>
             )}
           </dl>

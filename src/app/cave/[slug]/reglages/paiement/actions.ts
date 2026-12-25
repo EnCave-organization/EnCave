@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { exigerAccesAction } from "@/app/acces";
 import { revalidatePath } from "next/cache";
 import { enregistrerMentions, oublierCompte } from "@/db/compte-paiement";
+import { ReglagePerime } from "@/domaine/caves/empreinte";
+import type { ResultatReglage } from "../formulaire-reglage";
 import { lireMentions } from "@/domaine/caves/mentions";
 import { peutRelierStripe } from "@/connecteurs/paiement/prestataire";
 import { adresseInscription } from "./inscription";
@@ -25,7 +27,7 @@ export async function recommencerStripeAction(slug: string) {
 }
 
 /** TWINT (Stripe) — Les mentions légales et les conditions de la cave, montrées sur sa page de réservation. */
-export async function mentionsAction(slug: string, fd: FormData) {
+export async function mentionsAction(slug: string, fd: FormData): Promise<ResultatReglage> {
   const c = await exigerAccesAction(slug, "reglages_paiement");
   const lu = lireMentions({
     raisonSociale: String(fd.get("raisonSociale") ?? ""),
@@ -33,8 +35,15 @@ export async function mentionsAction(slug: string, fd: FormData) {
     adresse: String(fd.get("adresse") ?? ""),
     conditions: String(fd.get("conditions") ?? ""),
   });
-  if (!lu.ok) redirect(`/cave/${slug}/reglages/paiement?${new URLSearchParams({ mentions: lu.erreur })}#mentions`);
-  await enregistrerMentions(c.id, lu.valeurs);
+  if (!lu.ok) return { erreur: lu.erreur };
+  let version: string;
+  try {
+    version = await enregistrerMentions(c.id, lu.valeurs, undefined, String(fd.get("version") ?? ""));
+  } catch (e) {
+    if (e instanceof ReglagePerime) return { perimee: true };
+    throw e;
+  }
+  revalidatePath(`/cave/${slug}/reglages/paiement`);
   revalidatePath(`/r/${c.slug}`, "layout");
-  redirect(`/cave/${slug}/reglages/paiement?fait=mentions#mentions`);
+  return { version };
 }

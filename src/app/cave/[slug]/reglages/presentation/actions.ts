@@ -10,6 +10,8 @@ import { stockageVercelBlob } from "@/connecteurs/vercel-blob/stockage";
 import { traducteurOpenRouter } from "@/connecteurs/openrouter/traducteur";
 import { PhotoRefusee } from "@/domaine/offres/photos";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
+import { ReglagePerime } from "@/domaine/caves/empreinte";
+import type { ResultatReglage } from "../formulaire-reglage";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { lireCepages, lireEntier, lireHistoire, lireLien, lireLiens, PresentationRefusee, REGLES_PAGE_CAVE } from "@/domaine/page-cave/regles";
 
@@ -21,12 +23,13 @@ function rafraichir(slug: string) {
   revalidatePath(`/r/${slug}`, "layout");
 }
 
-export async function enregistrerPageCave(slug: string, fd: FormData): Promise<{ erreur?: string }> {
+export async function enregistrerPageCave(slug: string, fd: FormData): Promise<ResultatReglage> {
   const c = await cave(slug);
   const texte = (k: string) => String(fd.get(k) ?? "");
+  let version: string;
   try {
     const siteWeb = texte("siteWeb").trim() ? lireLien(texte("siteWeb")) : null;
-    await enregistrerPresentation(c.id, {
+    version = await enregistrerPresentation(c.id, {
       // L'ordre de la cave est gardé : sa première langue sert de repli au visiteur.
       langues: [...new Set([...c.langues, ...LANGUES])].filter((l) => fd.getAll("langues").includes(l)),
       // Une langue décochée n'a plus de champ : son histoire est gardée, elle revient si la cave recoche la langue.
@@ -38,13 +41,14 @@ export async function enregistrerPageCave(slug: string, fd: FormData): Promise<{
       accueilCars: fd.get("accueilCars") === "oui",
       liens: lireLiens(texte("liens")).filter((l) => l !== siteWeb),
       siteWeb,
-    });
+    }, undefined, texte("version"));
   } catch (e) {
     if (e instanceof PresentationRefusee) return { erreur: e.message };
+    if (e instanceof ReglagePerime) return { perimee: true };
     throw e;
   }
   rafraichir(slug);
-  return {};
+  return { version };
 }
 
 /** L'IA propose l'histoire dans une autre langue ; rien n'est enregistré, la cave relit d'abord. */

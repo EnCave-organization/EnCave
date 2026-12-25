@@ -14,6 +14,7 @@ import { expedierReponses } from "./demandes";
 import { configEnvoi } from "@/domaine/notifications/regles";
 import { apercuMessage } from "./notifications";
 import { confirmerPaiement, confirmerPaiementStripe, executerRemboursements, lirePaiementVisiteur, lireReleve, ouvrirPaiementStripe, rembourserManuellement, type PorteStripe } from "./paiements";
+import { empreinteMentions, ReglagePerime } from "@/domaine/caves/empreinte";
 import { garderCompte, noterEtatCompte, caveDuCompte, oublierCompte, comptesAbandonnes, enregistrerMentions } from "./compte-paiement";
 import type { SessionLue, DemandeSession } from "@/connecteurs/paiement/stripe";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
@@ -218,6 +219,17 @@ describe("E8.6 — le compte Stripe de la cave", () => {
     await enregistrerMentions(cave.id, { raisonSociale: "Claire Dubuis", formeJuridique: "raison_individuelle", adresse: "Chemin des Murets 3, 1926 Fully", conditions: "Chiens bienvenus." }, b);
     expect(await trouverCave("stripe-mentions", b)).toMatchObject({ raisonSociale: "Claire Dubuis", formeJuridique: "raison_individuelle", adresse: "Chemin des Murets 3, 1926 Fully", conditionsParticulieres: "Chiens bienvenus." });
     expect(await trouverCave("stripe-mentions-autre", b)).toMatchObject({ raisonSociale: "", adresse: autre.adresse });
+  });
+
+  it("mentions dans deux onglets : l'ancien n'écrase rien ; le même onglet enregistre deux fois de suite", async () => {
+    const cave = await nouvelleCave("stripe-mentions-onglets");
+    const m = { raisonSociale: "Claire Dubuis", formeJuridique: "raison_individuelle" as const, adresse: "Chemin des Murets 3, 1926 Fully", conditions: "" };
+    const affichee = empreinteMentions(cave);
+    const apres = await enregistrerMentions(cave.id, m, b, affichee);
+    await expect(enregistrerMentions(cave.id, { ...m, raisonSociale: "Vieil onglet" }, b, affichee)).rejects.toThrow(ReglagePerime);
+    expect((await trouverCave("stripe-mentions-onglets", b))!.raisonSociale).toBe("Claire Dubuis");
+    await enregistrerMentions(cave.id, { ...m, conditions: "Chiens bienvenus." }, b, apres);
+    expect((await trouverCave("stripe-mentions-onglets", b))!.conditionsParticulieres).toBe("Chiens bienvenus.");
   });
 
   it("une cave pas encore prête reste simulée en mode test", async () => {

@@ -6,14 +6,14 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Transaction } from "./client";
 import { paiements } from "./schema";
 import { prestatairePour, referenceSimulee, type CaveAPayer } from "@/connecteurs/paiement/prestataire";
-import { cibleStripe, payeNet, remboursementPrevu } from "@/domaine/paiement/regles";
+import { cibleStripe, payeNet, remboursementPrevu, verseEnLigne } from "@/domaine/paiement/regles";
 import { instantDepuis } from "@/domaine/calendrier/heure";
 
-/** Ce que le visiteur a payé en ligne, remboursements déduits, et le moyen du dernier encaissement. */
+/** Ce que le visiteur a payé en ligne, remboursements déduits (`verse` : sans les déduire), et le moyen du dernier encaissement. */
 export async function payeDe(tx: Transaction, reservationId: string) {
   const ms = await tx.select().from(paiements).where(eq(paiements.reservationId, reservationId)).orderBy(asc(paiements.creeLe));
   const encaisse = ms.filter((m) => m.sens === "encaissement" && m.etat === "reussi");
-  return { centimes: payeNet(ms), moyen: encaisse.at(-1)?.moyen ?? null, reference: encaisse.at(-1)?.reference ?? "", fournisseur: encaisse.at(-1)?.fournisseur ?? null, cible: cibleStripe(ms) };
+  return { centimes: payeNet(ms), verse: verseEnLigne(ms), moyen: encaisse.at(-1)?.moyen ?? null, reference: encaisse.at(-1)?.reference ?? "", fournisseur: encaisse.at(-1)?.fournisseur ?? null, cible: cibleStripe(ms) };
 }
 
 type CaveDuPaiement = CaveAPayer & { id: string };

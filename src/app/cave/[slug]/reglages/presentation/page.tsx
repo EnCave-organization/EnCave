@@ -4,7 +4,9 @@ import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { REGLES_PAGE_CAVE } from "@/domaine/page-cave/regles";
 import { caveOu404 } from "../../donnees";
 import { OngletsReglages } from "../onglets";
-import { FormulairePage } from "./formulaire";
+import { empreintePresentation } from "@/domaine/caves/empreinte";
+import { FormulaireReglage } from "../formulaire-reglage";
+import { enregistrerPageCave } from "./actions";
 import { Histoire } from "./histoire";
 import { PhotosCave } from "./photos";
 
@@ -33,7 +35,13 @@ export default async function PageReglagesPresentation({ params }: PageProps<"/c
       </div>
       <OngletsReglages slug={slug} courant="presentation" role={cave.acces.role} />
       <div className="detail reglages-module">
-        <FormulairePage slug={slug}>
+        <FormulaireReglage
+          className="stack"
+          enregistrer={enregistrerPageCave.bind(null, slug)}
+          version={empreintePresentation(cave)}
+          adresse={`/cave/${slug}/reglages/presentation`}
+          fait="Page enregistrée."
+        >
           <section className="ec-card">
             <h2 className="ec-card-title" id="t-langues">Langues de l&apos;accueil</h2>
             <div className="form">
@@ -86,10 +94,12 @@ export default async function PageReglagesPresentation({ params }: PageProps<"/c
                 <input className="ec-input" name="parkingPlaces" inputMode="numeric" pattern="\d*" defaultValue={cave.parkingPlaces ?? ""} placeholder="6" />
                 <span className="ec-help">0 s&apos;il n&apos;y en a pas. Vide : rien n&apos;est affiché.</span>
               </label>
-              <label className="ec-chip">
-                <input type="checkbox" name="accueilCars" value="oui" defaultChecked={cave.accueilCars} />
-                Un car de groupe peut venir jusqu&apos;à la cave
-              </label>
+              <div className="jours">
+                <label className="ec-chip">
+                  <input type="checkbox" name="accueilCars" value="oui" defaultChecked={cave.accueilCars} />
+                  Un car de groupe peut venir jusqu&apos;à la cave
+                </label>
+              </div>
               <p className="ec-help">L&apos;adresse de la cave s&apos;affiche aussi.</p>
             </div>
           </section>
@@ -107,7 +117,7 @@ export default async function PageReglagesPresentation({ params }: PageProps<"/c
               </label>
             </div>
           </section>
-        </FormulairePage>
+        </FormulaireReglage>
         <aside className="stack">
           <section className="ec-card">
             <h2 className="ec-card-title">Photos</h2>

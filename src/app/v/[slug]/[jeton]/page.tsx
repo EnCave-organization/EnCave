@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { trouverCavePublique } from "@/db/offres";
 import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
 import { dateLocale } from "@/domaine/calendrier/heure";
-import { jourEnLangue, listeOptions } from "@/domaine/notifications/regles";
+import { jourEnLangue, listeOptions, montantVisiteur } from "@/domaine/notifications/regles";
 import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
 import { numeroComposable } from "@/domaine/reservations/regles";
@@ -46,12 +46,8 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
     r.etat === "devis" && r.prixDevisCentimes && r.montantCentimes
       ? L.prixPropose(formaterChf(r.prixDevisCentimes), formaterChf(r.montantCentimes))
       : r.montantCentimes !== null && r.etat !== "annulee"
-        ? r.montantCentimes === 0
-          ? L.gratuit
-          : r.paye.centimes > 0
-            ? // E8 — Ce qui est payé en ligne, et le solde éventuel (campagne secrétaire E6 à E8).
-              `${L.paye(formaterChf(r.paye.centimes), r.paye.moyen ? L.moyens[r.paye.moyen] : "")}${r.montantCentimes > r.paye.centimes ? `, ${L.solde(formaterChf(r.montantCentimes - r.paye.centimes))}` : ""}`
-            : L.surPlace(formaterChf(r.montantCentimes))
+        ? // E8 — Ce qui est payé en ligne, et le solde éventuel (campagne secrétaire E6 à E8).
+          montantVisiteur(r.montantCentimes, r.paye, l)
         : null;
   const telephone = cave.telephone && numeroComposable(cave.telephone);
   const jourMaj = jour.charAt(0).toUpperCase() + jour.slice(1);

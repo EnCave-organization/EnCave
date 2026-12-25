@@ -17,6 +17,7 @@ import { DELAI_CREATION_MS, DELAI_PAGE_MS } from "@/domaine/agendas/choix";
 import { alerterCave } from "./notifications";
 import { demandeEnLigneVerrouillee, lierDemandeEnLigne } from "./demandes";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
+import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, SaisieReservationRefusee } from "./reservations";
 import { accordsNouvelles, caves, journal, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { verifierPhoto, type Stockage } from "@/domaine/offres/photos";
@@ -227,7 +228,7 @@ export type ResultatEnLigne =
 /** Les options demandées, bornées (comme le stepper de la maquette, au plus le nombre de personnes). */
 function optionsBornees(d: DemandeEnLigne) {
   const n = d.adultes + d.enfants;
-  return d.options.map((o) => ({ optionId: o.optionId, quantite: Number.isInteger(o.quantite) ? Math.min(Math.max(0, o.quantite), n) : 0 }));
+  return d.options.map((o) => ({ optionId: o.optionId, quantite: quantiteOption(o.quantite, n) }));
 }
 
 /** La fiche d'un visiteur connu ne reflète pas forcément ce qu'il a saisi. */

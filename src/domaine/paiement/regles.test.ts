@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { montantEnLigne, aPayerEnLigne, etatEncaissement, libelleMois, moisVoisin, payeNet, releveCsv, remboursePar, remboursementPermis, remboursementPrevu, totauxReleve, type LigneReleve } from "./regles";
+import { montantEnLigne, aPayerEnLigne, etatEncaissement, libelleMois, moisVoisin, payeNet, releveCsv, remboursePar, remboursementPermis, remboursementPrevu, soldeVisiteur, totauxReleve, verseEnLigne, type LigneReleve } from "./regles";
 
 describe("E8 — règles du paiement", () => {
   it("un groupe réduit puis agrandi laisse un solde visible après remboursement", () => {
@@ -40,6 +40,22 @@ describe("E8 — règles du paiement", () => {
     expect(remboursementPermis(7500, paye)).toBe(true);
     expect(remboursementPermis(7501, paye)).toBe(false);
     expect(remboursementPermis(0, paye)).toBe(false);
+  });
+
+  it("un geste commercial ne redevient jamais une dette du visiteur ; un acompte laisse son vrai solde", () => {
+    const enc = (montantCentimes: number, reference: string) => ({ sens: "encaissement" as const, etat: "reussi" as const, montantCentimes, reference, cible: "" });
+    const rendu = (montantCentimes: number, cible: string) => ({ sens: "remboursement" as const, etat: "en_attente" as const, montantCentimes, reference: "", cible });
+    // Tout payé (100), 20 rendus : rien à réclamer.
+    expect(soldeVisiteur(10000, verseEnLigne([enc(10000, "pi_1"), rendu(2000, "pi_1")]))).toBe(0);
+    // Acompte de 30 sur 100, 10 rendus : il reste les 70 jamais versés, pas 80.
+    expect(soldeVisiteur(10000, verseEnLigne([enc(3000, "pi_1"), rendu(1000, "pi_1")]))).toBe(7000);
+    // Acompte payé deux fois, le double rendu : le solde reste 70, pas 40.
+    expect(soldeVisiteur(10000, verseEnLigne([enc(3000, "pi_1"), enc(3000, "pi_2"), rendu(3000, "pi_2")]))).toBe(7000);
+    // Tout rendu : la somme versée reste connue.
+    expect(verseEnLigne([enc(10000, "pi_1"), rendu(10000, "pi_1")])).toBe(10000);
+    // En simulation, les remboursements n'ont pas de cible.
+    expect(verseEnLigne([enc(10000, "sim_1"), rendu(2000, "")])).toBe(10000);
+    expect(verseEnLigne([{ ...enc(10000, "pi_1"), etat: "echoue" }])).toBe(0);
   });
 
   it("D-083 : un remboursement en route chez Stripe compte déjà ; un encaissement en attente, non", () => {

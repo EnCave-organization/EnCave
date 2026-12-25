@@ -10,13 +10,12 @@ import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
 import { alerterCave } from "./notifications";
 import { abandonnerEnAttente, payeDe, rembourserALAnnulation } from "./argent";
-import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Cave } from "./offres";
 import { lieuDans, optionsReserveesDans, textesEnFrancais } from "@/domaine/offres/regles";
 import { accepterDevis, modifierReservation, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
 import { caves, offreOptions, offreTextes, offres, reservations } from "./schema";
 import { creneauxDuJour } from "@/domaine/calendrier/regles";
-import { etatLien, type EtatLien } from "@/domaine/notifications/regles";
+import { etatLien, type EtatLien, type PayeVisiteur } from "@/domaine/notifications/regles";
 import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/choix";
 import { MOTIF_VISITEUR, type EtatDevis, type OptionReservee, type StatutReservation } from "@/domaine/reservations/regles";
 
@@ -41,8 +40,8 @@ export type ReservationVisiteur = {
   dureeMinutes: number | null;
   annulationGratuiteHeures: number;
   etat: EtatLien;
-  /** E8 — Payé en ligne (remboursements déduits), et par quel moyen. */
-  paye: { centimes: number; moyen: MoyenPaiement | null };
+  /** E8 — Payé en ligne (remboursements déduits), versé en tout, et par quel moyen. */
+  paye: PayeVisiteur;
   /** Les autres heures libres le même jour, pour le même nombre de personnes (si l'état le permet). */
   autresHeures: { heure: string; restantes: number }[];
 };
@@ -95,7 +94,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
         annulationGratuiteHeures: r.annulationGratuiteHeures,
         etat,
-        paye: await payeDe(tx, r.id).then((p) => ({ centimes: p.centimes, moyen: p.moyen })),
+        paye: await payeDe(tx, r.id).then((p) => ({ centimes: p.centimes, verse: p.verse, moyen: p.moyen })),
         autresHeures: etat === "modifiable" ? await heuresLibres(tx, cave, r, maintenant) : [],
       };
     },
