@@ -961,3 +961,11 @@ maj: 2026-12-25
 **Précise :** D-110, D-135 et D-142.
 **Décidé par :** Sam (points 1 et 3 dans leur principe), agent (le reste)
 **Statut :** active
+
+## D-145 · 25.12.2026 · Alertes sur le téléphone et bilan du mois dans le produit
+**Décision :** (1) Deux fonctionnalités entrent dans la référence, au rang 1 : l'alerte sur le téléphone (E4.7) et le bilan du mois par e-mail (E4.8). (2) L'alerte, la marque « nouvelle » et le bilan sont dans la formule Essentiel, comme le reste d'E4. La réponse préparée à une demande reste dans la formule Cave, avec l'assistant (E6) : la frontière de D-092 ne bouge pas. (3) L'alerte passe par l'application installée sur l'écran d'accueil, sans application de store ; l'e-mail reste. (4) Le bilan ne montre que des chiffres comptés, sans estimation. (5) Maquettes validées par Sam avant tout code. Aucune des deux ne retarde la première cave.
+**Pourquoi :** l'alerte évite un visiteur devant une porte fermée quand le vigneron est à la vigne ; le bilan aide une cave à décider de payer après ses mois gratuits. Les deux besoins sont supposés ou vus par un agent testeur : aucune vraie cave ne les a encore demandés.
+**Alternatives écartées :** attendre WhatsApp (il dépend du compte Meta) ; attendre les statistiques d'E18, au rang 4 ; réserver l'alerte à la formule Cave.
+**Précise :** D-040 (application installable) et D-092 (formules).
+**Décidé par :** Sam (l'ajout des deux au produit, « Oui, les deux » le 25.12.2026), agent (le placement au rang 1 dans E4, et le reste)
+**Statut :** active
