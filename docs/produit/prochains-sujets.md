@@ -9,9 +9,9 @@ statut: proposition, à relire par Sam
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient.
 > 2. **À prendre en premier :** recopier son carnet dans EnCave sans écrire à vingt clients.
-> 3. **Ensuite :** la maquette de la fiche Google et, si tu dis oui, l'alerte sur le téléphone et le bilan du mois.
+> 3. **Ensuite :** les maquettes de l'alerte sur le téléphone et du bilan du mois, acceptés par Sam le 25.12.2026, puis celle de la fiche Google.
 > 4. **Le pari à montrer :** ce que ChatGPT répond quand on cherche une cave en Valais.
-> 5. **Pour toi :** deux questions, tout en bas.
+> 5. **Pour toi :** une question, tout en bas.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
@@ -37,7 +37,7 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assis
 **Hors sujet :** import de fichier, liste de clients, saisie en tableau.
 
 ### 2. Une réservation arrive, le téléphone du vigneron le dit
-**État :** `attend Sam` (question 2). Hors référence : E4.4 prévoit l'e-mail et WhatsApp. Après son oui : avis du tech lead, puis maquette.
+**État :** `maquette à valider par Sam`. Avis du tech lead demandé, puis maquette à dessiner. Dans la référence : E4.7 (D-145).
 
 **Le problème.** Vendredi soir, une famille de Zurich réserve pour samedi 10 h. Le vigneron est à la vigne et n'ouvre pas ses e-mails. Il l'apprend quand la voiture se gare.
 - **D'où on le sait :** le `vigneron-novice` l'a relevé le 25.12. Les alertes partent par e-mail seulement, et rien ne marque une réservation comme nouvelle dans l'application. WhatsApp attend le compte Meta.
@@ -57,7 +57,7 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assis
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 3. Le bilan du mois : « voilà ce qu'EnCave a fait pour toi »
-**État :** `attend Sam` (question 2). Hors référence : c'est proche des statistiques d'E18, au rang 4, donc cela avancerait une petite partie de ce rang. À avoir avant la fin du premier mois de la première cave.
+**État :** `maquette à valider par Sam`. La maquette de l'e-mail reste à dessiner. Dans la référence : E4.8 (D-145), une petite partie des statistiques d'E18. À avoir avant la fin du premier mois de la première cave.
 
 **Le problème.** Après trois mois gratuits, la cave décide de payer 45 ou 95 CHF. Elle se souvient de deux réservations et d'un bug. Sam n'a rien à poser sur la table.
 - **D'où on le sait :** la porte du rang 1 demande cinq caves qui paient (H-16), et [[pilote]] fixe des chiffres de réussite que personne ne calcule. La vision 2031 dit de montrer chaque mois le travail fait.
@@ -136,6 +136,5 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 
 ## À trancher par Sam
 1. **Montrer aux vignerons ce que les IA disent de leur cave ?** Tu avais refusé d'envoyer des audits (D-030). Ici rien ne part : c'est toi qui le montres, assis avec eux. Je recommande oui.
-2. **Ajouter les sujets 2 et 3 à la référence du produit ?** Les alertes sur le téléphone et le bilan du mois n'y sont pas. Je recommande oui pour les deux : l'une évite un visiteur devant une porte fermée, l'autre aide une cave à décider de payer. Le bilan prend un petit morceau des statistiques du rang 4 (E18) : dire oui, c'est l'avancer.
 
 La question du goût des visiteurs (pari 3) est déjà posée dans [[produit/vision-ia-2031]], section 9, question 2. Sans ton oui, ce pari s'arrête à la note interne.
