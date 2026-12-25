@@ -153,6 +153,7 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
   const [ecoute, setEcoute] = useState(false);
   const [texte, setTexte] = useState("");
   const enregistreur = useRef<MediaRecorder | null>(null);
+  const ouverture = useRef(false);
   const fin = useRef<HTMLDivElement>(null);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -199,13 +200,17 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
 
   async function parler() {
     if (ecoute) return enregistreur.current?.state === "recording" && enregistreur.current.stop();
+    if (enCours || ouverture.current) return;
     const type = formatEnregistrement();
     if (!type || !navigator.mediaDevices) return ajouter(repondu({ ...COUPURE, texte: "Ce navigateur ne sait pas enregistrer. Écris ta question." }));
     let flux: MediaStream;
+    ouverture.current = true; // Un double appui n'ouvre pas deux micros.
     try {
       flux = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       return ajouter(repondu({ ...COUPURE, texte: "Le micro n'est pas autorisé. Autorise-le dans les réglages du navigateur, puis réessaie." }));
+    } finally {
+      ouverture.current = false;
     }
     const morceaux: Blob[] = [];
     const r = new MediaRecorder(flux, { mimeType: type, audioBitsPerSecond: REGLES_DICTEE.debitAudioBitsParSeconde });
@@ -360,7 +365,7 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
             disabled={ecoute}
           />
           <div className="chat-barre">
-            <button type="button" className="ec-btn chat-parler" onClick={parler} aria-pressed={ecoute} disabled={enCours}>
+            <button type="button" className="ec-btn chat-parler" onClick={parler} aria-pressed={ecoute} disabled={enCours && !ecoute}>
               {ecoute ? "J'ai fini" : "Parler"}
               <Icone icone={ecoute ? Square : Mic} />
             </button>

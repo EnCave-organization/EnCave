@@ -223,7 +223,7 @@ describe("les fiches dans la conversation", () => {
     base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ heure: "16:00" })] });
     const historique = enHistorique([{ de: "moi", texte: "Müller à 10 h" }, tour]);
     const vers16 = (corrige_fiche: number | null) => fiche({ nom: "Müller", heure: "16:00", corrige_fiche });
-    for (const ordre of [[null, 1], [1, null]])
+    for (const ordre of [[null, 1], [1, null], [1, null, 1]])
       expect((await poser(ia(...ordre.map(vers16)).dialoguer, "à 16 h", claire, historique)).cartes).toEqual([expect.objectContaining({ corrige: 1 })]);
   });
 

@@ -204,8 +204,8 @@ async function creneauVise(a: Atelier, x: { offre_id: string; date: string; heur
 /** La même fiche préparée deux fois dans une réponse n'en fait qu'une, la dernière. Deux corrections de deux fiches restent deux fiches. */
 function ajouterCarte(a: Atelier, carte: Carte) {
   // Sans numéro d'un côté, deux fiches identiques sont une reprise de l'IA : on garde une fiche, et son numéro.
-  const deja = a.cartes.find((c) => (c.corrige && carte.corrige ? c.corrige === carte.corrige : memeFiche(c, carte)));
-  a.cartes = [...a.cartes.filter((c) => c !== deja), { ...carte, corrige: carte.corrige ?? deja?.corrige ?? null }];
+  const deja = a.cartes.filter((c) => (c.corrige && carte.corrige ? c.corrige === carte.corrige : memeFiche(c, carte)));
+  a.cartes = [...a.cartes.filter((c) => !deja.includes(c)), { ...carte, corrige: carte.corrige ?? deja.find((c) => c.corrige)?.corrige ?? null }];
 }
 
 /** Une correction vise une fiche qui attend encore ; sinon, la raison. */
