@@ -39,7 +39,8 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
     <Coquille visite={r} cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/merci${jeton?.[0] ? `/${jeton[0]}` : ""}`}>
       <div className="mod-done" role="status">
         <h1 className="mod-titre mod-titre--fin">{titre}</h1>
-        {texte && <p className="mod-lead">{texte}</p>}
+        {/* La démonstration n'écrit à personne : elle n'annonce ni confirmation ni réponse. */}
+        {texte && <p className="mod-lead">{cave.demonstration ? T.demoSansEmail : texte}</p>}
         {r && !annulee && (
           <dl className="mod-fiche">
             <div>

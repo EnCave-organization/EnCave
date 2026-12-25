@@ -22,7 +22,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("next/headers", () => ({ headers: () => new Headers(), cookies: () => new Map() }));
 vi.mock("./actions", () => ({ reserver: vi.fn() }));
 vi.mock("@/db/offres", () => ({
-  trouverCavePublique: () => ({ demandeDelaiHeures: 48, nom: "Cave", couleur: "#800000", adresse, langues: ["fr", "de", "en"] }),
+  trouverCavePublique: (slug: string) => ({ demonstration: slug === "demo", demandeDelaiHeures: 48, nom: "Cave", couleur: "#800000", adresse, langues: ["fr", "de", "en"] }),
 }));
 vi.mock("@/db/en-ligne", () => ({
   cleFormulaire: () => "cle",
@@ -41,6 +41,20 @@ it("une ancienne confirmation indique que la réservation est annulée", async (
   render(await PageMerci({ params: Promise.resolve({ slug: "cave", jeton: ["annulee"] }), searchParams: Promise.resolve({ lang: "fr" }) }));
   expect(screen.getByRole("heading", { name: "Cette réservation est annulée." })).toBeVisible();
   expect(screen.queryByText("C'est réservé")).toBeNull();
+});
+
+it("après une réservation, la démonstration dit qu'aucun e-mail ne part ; une vraie cave non", async () => {
+  const merci = async (slug: string, jeton: string, lang: string) => {
+    const { container, unmount } = render(await PageMerci({ params: Promise.resolve({ slug, jeton: [jeton] }), searchParams: Promise.resolve({ lang }) }));
+    const texte = container.textContent;
+    unmount();
+    return texte;
+  };
+  expect(await merci("demo", "abc", "fr")).toContain("aucun e-mail ne part");
+  expect(await merci("demo", "demande", "de")).toContain("keine E-Mails");
+  expect(await merci("demo", "abc", "en")).toContain("no emails are sent");
+  expect(await merci("demo", "annulee", "fr")).not.toContain("aucun e-mail");
+  expect(await merci("cave", "abc", "fr")).not.toContain("aucun e-mail");
 });
 
 it("affiche l’adresse sans mention après le choix, sur la confirmation et sur le lien personnel", async () => {

@@ -10,10 +10,12 @@ const textes = {
   en: "View visit details",
 };
 
-export function DetailVisite({ offre, langue, age }: {
+export function DetailVisite({ offre, langue, age, demonstration = false }: {
   offre: OffreModule;
   langue: Langue;
   age: number;
+  /** Une démonstration n'écrit à personne : elle n'annonce pas de proposition par e-mail. */
+  demonstration?: boolean;
 }) {
   const T = TEXTES_MODULE[langue];
   return (
@@ -27,7 +29,7 @@ export function DetailVisite({ offre, langue, age }: {
           <InfosPratiques texte={offre.infosPratiques} langue={langue} />
         </div>
       )}
-      <p>{offre.modePrix === "sur_devis" ? T.devisTexte : T.annulation(offre.annulationGratuiteHeures)} {T.age(age)}</p>
+      <p>{offre.modePrix === "sur_devis" ? (demonstration ? T.demoSansEmail : T.devisTexte) : T.annulation(offre.annulationGratuiteHeures)} {T.age(age)}</p>
     </details>
   );
 }

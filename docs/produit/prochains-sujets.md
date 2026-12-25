@@ -8,8 +8,8 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** cacher ce qui ne marche pas chez une vraie cave.
-> 3. **Ensuite :** montrer les réservations nouvelles.
+> 2. **À prendre en premier :** montrer les réservations nouvelles.
+> 3. **Ensuite :** la commande qui calcule le bilan du mois.
 > 4. **À te montrer :** la maquette du bilan du mois, puis celle de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
 
@@ -22,7 +22,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | tout de suite | **pris**, « Coder la suite du MVP » |
 | F | « Nouvelle » sur une réservation du site (sujet 4) | tout de suite | **pris**, « Coder la suite du MVP » |
 | G | La commande qui calcule le bilan du mois | tout de suite | Reste à faire |
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
@@ -30,7 +29,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | après F ; petit, sans plan | Reste à faire |
 | – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
 
-Toutes les lignes jusqu'à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
+F et G passent avant la première cave si elles sont prêtes, sans la retarder.
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'e-mail du bilan (sujet 6), l'alerte sur le téléphone (sujet 5).
@@ -63,19 +62,7 @@ Toutes les lignes jusqu'à E passent avant la première cave ; F et G aussi si e
 - pas de « Nouvelle réservation » sur la fiche : deux touchers de plus par ligne.
 
 ### 3. Une cave ne voit que ce qui marche chez elle
-**État :** `en cours`, PR E de [[produit/plans/mvp-suite]], après le lien « Un souci ? » de [[pilote]], qui touche le même menu.
-
-**Le problème.** Le vigneron ouvre « Plus » et touche « Paiements » : un relevé à zéro, qui le restera. Sa liste « Pour aller plus loin » lui propose « Encaisser en ligne », qui ne peut pas aboutir, et « Recevoir les alertes sur WhatsApp », marqué « Bientôt ».
-- **D'où on le sait :** lu dans le code le 25.12 (`sections.ts`, `src/domaine/inscription/premiers-pas.ts`, `offres/fiche.tsx`). Aucun testeur ne l'a signalé : la cave de démonstration, elle, encaisse en simulation.
-
-**Ce qui change pour la cave.** Tant qu'elle ne peut pas relier Stripe et n'a encaissé aucun paiement : pas d'entrée « Paiements », pas de ligne « Encaisser en ligne », et une nouvelle offre propose seulement les paiements qui marchent. La ligne WhatsApp et la phrase sur Meta reviennent le jour où WhatsApp marche.
-- **À garder :** les mentions légales de la cave, qui se remplissent dans Réglages, Paiement. Une offre déjà réglée sur un acompte ne change pas toute seule.
-
-**Réussi quand :** sur une cave ordinaire, chaque entrée du menu et de la liste mène à quelque chose qui marche. La cave de démonstration ne change pas.
-
-**Remarquable ?** Non, c'est de la finition.
-
-**Hors sujet :** nouveau réglage, ordre des onglets du téléphone, assistant.
+**État :** `fait` le 25.12.2026 (PR E de [[produit/plans/mvp-suite]], règle E8.7 de la référence). Restent les mentions « Bientôt » à l'intérieur de Demandes et de Réglages, Assistant.
 
 ### 4. Une réservation venue du site se voit comme nouvelle
 **État :** `en cours`, après le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]] (corrections 6 et 8 : celles de [[produit/plans/corrections-pilote]]). Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.

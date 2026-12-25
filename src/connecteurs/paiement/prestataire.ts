@@ -38,6 +38,11 @@ export function prestatairePour(cave: CaveAPayer, config: ConfigPaiement = confi
   throw new PaiementReelIndisponible(cave.paiementCompte ? "Le compte Stripe de la cave n'accepte pas encore de paiements." : "La cave n'a pas relié de compte de paiement.");
 }
 
+/** L'argent en ligne se montre à une cave qui peut encaisser, qui peut relier Stripe, ou qui l'a déjà relié. Sinon, l'écran resterait vide. */
+export function paiementVisible(cave: CaveAPayer, config: ConfigPaiement = configPaiement()): boolean {
+  return enLigneDisponible(cave, config) || peutRelierStripe(cave, config) || !!cave.paiementCompte;
+}
+
 /**
  * Stripe est facultatif (retour de Sam, 5.12.2026) : une offre à payer en ligne se propose seulement quand un prestataire
  * peut encaisser. Sinon elle retombe sur « paiement sur place » : le visiteur réserve, il n'est jamais refusé faute de Stripe.

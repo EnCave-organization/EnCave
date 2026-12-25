@@ -23,7 +23,7 @@ vi.mock("@/domaine/calendrier/regles", async (importer) => ({
   ...await importer<typeof import("@/domaine/calendrier/regles")>(),
   creneauxSurPlage: vi.fn((_: unknown, date: string) => [{ date, offreId: "o", heure: "23:59", prises: 0, capacite: 12, etat: "ouvert" }]),
 }));
-vi.mock("@/connecteurs/paiement/prestataire", () => ({ compteDuMode: () => "compte", peutRelierStripe: () => true, enLigneDisponible: () => true, configPaiement: vi.fn(() => ({ mode: "test" })) }));
+vi.mock("@/connecteurs/paiement/prestataire", () => ({ compteDuMode: () => "compte", peutRelierStripe: () => true, enLigneDisponible: () => true, paiementVisible: () => true, configPaiement: vi.fn(() => ({ mode: "test" })) }));
 vi.mock("@/db/demandes", () => ({ compterDemandes: () => 0, lireDemande: vi.fn(), listerDemandes: vi.fn((_: unknown, f: string, maintenant: Date) => ({
   aTraiter: 1, ignoreesSemaine: 0, liste: [19, 2, 1, 0].map(j => ({ id: String(j), date: j === 19 ? "2020-01-01" : null, canal: "email", etat: "brouillon", expediteurNom: "Anna", texte: "Bonjour", langue: "de", recueLe: new Date(+maintenant - j * 86400000) })),
 })) }));

@@ -77,7 +77,7 @@ maj: 2026-12-25
 
 ## PR E : une cave ne voit que ce qui marche chez elle
 **Règle, sans requête en plus.** `paiementVisible(cave)` est vrai si la cave peut encaisser en ligne (`enLigneDisponible`), peut relier Stripe (`peutRelierStripe`) ou a déjà un compte relié (`paiementCompte`).
-- Faux : pas d'entrée « Paiements » (menu, « Plus »), pas de lien « Voir les paiements » dans l'assistant, pas de ligne « Encaisser en ligne » dans « Pour aller plus loin ». Une nouvelle offre ne propose que « sur place » ; une offre déjà réglée sur acompte ou complet garde son choix et son bandeau.
+- Faux : pas d'entrée « Paiements » (menu, « Plus »), pas de lien « Voir les paiements » dans l'assistant, pas de ligne « Encaisser en ligne » dans « Pour aller plus loin ». Une nouvelle offre ne propose que « sans paiement » et « sur place », les deux qui marchent ; une offre déjà réglée sur acompte ou complet garde son choix et son bandeau.
 - Partout, démo comprise : la ligne WhatsApp de la liste et la phrase sur Meta de Réglages, Messages sont retirées. Elles reviendront avec E4.4.
 - Restent : Réglages, Paiement et ses mentions légales ; la page `/paiements` si on tape son adresse.
 - `sections.ts` et le menu qui le lit, `plus/page.tsx`, `src/domaine/inscription/premiers-pas.ts`, `offres/fiche.tsx`, `reglages/messages/page.tsx`, `assistant/outils.ts`.
