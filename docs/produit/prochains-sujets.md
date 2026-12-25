@@ -194,7 +194,7 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 ### Pari 3. La mémoire du goût
 - **L'idée de Sam (25.12.2026) :** savoir qu'un visiteur a aimé la Petite Arvine, et le lui rappeler quand le nouveau millésime sort.
 - **Ce qui existe :** la note après la visite, avec « Ce qu'ils ont aimé, ce qu'ils ont acheté », et la case d'accord pour recevoir des nouvelles.
-- **L'essai :** un week-end chez la première cave, quand elle tient depuis quatre semaines sans carnet. Une note de dix secondes après chaque visite, puis un seul souvenir écrit à la main, relu par la cave et envoyé avec l'accord du visiteur. Aucun code.
+- **L'essai :** un week-end chez la première cave, quand elle tient depuis quatre semaines sans carnet. Une note de dix secondes après chaque visite, puis un seul souvenir écrit à la main, relu par la cave et envoyé avec l'accord du visiteur. La cave demande cet accord de vive voix à chaque groupe et compte les oui à la main. La case « recevoir des nouvelles » (E5.7) ne compte pas : elle dit autre chose. Aucun code.
 - **Le souvenir est un texte à part (D-154).** La note interne n'est jamais envoyée : l'application le promet à la cave.
 - **On continue si** la note est faite deux fois sur trois sans rappel (H-35), si six visiteurs sur dix ont donné leur accord (H-36), et si la cave veut envoyer un deuxième souvenir. La relance elle-même attend les rangs 3 et 4 (E12, E17).
 - **Attend une cave.** Sam a dit oui à l'envoi (D-154).
