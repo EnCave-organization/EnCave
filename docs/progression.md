@@ -113,6 +113,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 **Dette technique**
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
+- `tests/e2e/reservations.spec.ts:93` (glisser une réservation au téléphone) a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
 - `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
 - L'alerte du soir compte tous les échecs depuis toujours (#130).
 - Borne des options écrite à deux endroits : `src/db/en-ligne.ts` doit appeler `quantiteOption` (#136).
