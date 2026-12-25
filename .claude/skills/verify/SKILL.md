@@ -7,7 +7,7 @@ description: Vérifie un changement d'EnCave en lançant l'application construit
 
 Les tests disent que le code fait ce qu'on a écrit. Ici, on regarde si l'application fait ce qu'il faut. Tout se passe en local : base jetable, cave fictive « Trois Murets », et rien ne part vers l'extérieur (e-mails et paiements simulés ; ni IA ni photos).
 
-1. **Lance :** `scripts/terrain-essai.sh` (dépendances installées avant : `pnpm install --frozen-lockfile`). L'application construite tourne sur http://localhost:3100, avec une base remise à neuf. Relance-le après chaque changement de code, et entre deux essais qui réservent : les places prises le restent. Comptes, adresses des écrans et garde-fous : `docs/tests-metier/terrain.md` (ses consignes de rapport ne concernent que les deux testeurs).
+1. **Lance :** `scripts/terrain-essai.sh` (dépendances installées avant : `pnpm install --frozen-lockfile`). L'application construite tourne sur http://localhost:3100, avec une base remise à neuf. Relance-le après chaque changement de code, et entre deux essais qui réservent : les places prises le restent. Si ton changement touche une vraie cave (inscription, code, e-mails qui partent), lance plutôt `scripts/terrain-essai.sh ordinaire` : sans démonstration, chaque e-mail devient un fichier. Là, `ouvrir` s'utilise sans `compte` : ouvre ta cave par `/inscription` et lis le code dans `/tmp/encave-terrain/courriels/`. Comptes, adresses des écrans et garde-fous : `docs/tests-metier/terrain.md` (ses consignes de rapport ne concernent que les deux testeurs).
 
 2. **Dis ce que tu vérifies**, en une phrase, du point de vue de la personne : « un visiteur qui revient en arrière ne réserve pas deux fois ».
 
@@ -38,4 +38,4 @@ Les tests disent que le code fait ce qu'on a écrit. Ici, on regarde si l'applic
 
 9. **Arrête :** `scripts/terrain-essai.sh stop`. Puis dis ce que tu as essayé, ce que tu as vu, et ce que tu n'as pas pu vérifier. Si l'application n'a pas démarré, donne l'erreur : ne dis jamais que c'est vérifié.
 
-**Ce que le local ne prouve pas :** l'envoi réel d'un e-mail, un paiement Stripe, l'IA (elle répond par une erreur, ce n'est pas une régression), les photos, WhatsApp. Dis-le quand ton changement y touche.
+**Ce que le local ne prouve pas :** la livraison réelle d'un e-mail, un paiement Stripe, l'IA (elle répond par une erreur, ce n'est pas une régression), les photos, WhatsApp. Dis-le quand ton changement y touche.
