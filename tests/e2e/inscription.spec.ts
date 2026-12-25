@@ -190,10 +190,12 @@ test.describe("inscription des caves (D-099)", () => {
     await page.getByLabel("Titre", { exact: true }).fill("Dégustation");
     await page.getByRole("button", { name: "Continuer" }).click();
     await page.getByRole("button", { name: "Continuer" }).click();
-    for (const mode of ["Acompte en ligne", "Paiement complet en ligne"]) {
-      await page.getByText(mode, { exact: true }).click();
-      await expect(page.getByText(/Tes visiteurs paieront sur place/)).toBeVisible();
-    }
+    // E8.7 : une cave qui ne peut pas encaisser en ligne ne voit que les paiements qui marchent.
+    await expect(page.getByText("Paiement sur place", { exact: true })).toBeVisible();
+    for (const mode of ["Acompte en ligne", "Paiement complet en ligne"]) await expect(page.getByText(mode, { exact: true })).toHaveCount(0);
+    await page.goto(`/cave/${slug}/plus`);
+    await expect(page.locator("#main").getByRole("link", { name: "Réservations" })).toBeVisible();
+    await expect(page.getByText("Paiements", { exact: true })).toHaveCount(0);
   });
 });
 
