@@ -33,6 +33,7 @@ maj: 2026-12-25
 
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]]. Les corrections de l'application (1 à 6) sont lancées le 25.12 ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Après ces corrections** : le premier sujet de [[produit/prochains-sujets]], « Recopier son carnet sans écrire aux clients ». La routine « Avancer la roadmap » y prend ses sujets (D-144).
 - [ ] **Terrain d'essai** : la base locale est créée sans UTF-8, la recherche avec accents y échoue à tort. Ajouter l'encodage à `initdb` dans `scripts/terrain-essai.sh`.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -70,6 +71,7 @@ maj: 2026-12-25
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8), 5 dans [[produit/vision-ia-2031]] (section 9).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
 - **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
+- **Prochains sujets (`directeur-produit`, D-144) :** 2 questions dans [[produit/prochains-sujets]], et une maquette à valider avant de coder les alertes sur le téléphone.
 
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
@@ -138,6 +140,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Le directeur produit
+- Demande de Sam : un agent ambitieux qui alimente la roadmap et, à terme, pilote la routine « Avancer la roadmap ». Fait (D-144), avec sa première liste. À juger après deux semaines.
+
 ### 25.12.2026 — Deux routines d'avancement
 - Demande de Sam : « Reste à faire » et « Avancer la roadmap », deux fois par jour chacune (D-142, `.claude/routines.md`). À suivre après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
 
@@ -153,11 +158,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Corrigé ensuite : une traduction ne reste plus « relue » quand le français change et qu'une option s'ajoute, sauf si la cave traduit elle-même l'option (signalé par Codex sur la PR #131, resté sans réponse).
 - À corriger : avec la même offre ouverte dans deux onglets, enregistrer l'onglet le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158).
 
-### 25.12.2026 — Rangement de `docs/`
-- Demande de Sam : faire de l'ordre, retirer audits, réseaux, vente et dépenses, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
-- À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
-
 ### Avant
+- 25.12.2026 — Rangement de `docs/` et trois documents de principes (D-137). À Sam : relire `PRODUCT.md`, `DESIGN.md` et surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 - 25.12.2026 — Six routines d'entretien à heure fixe (D-136) ; premier passage de chacune à constater.
 - 25.12.2026 — Ménage des skills : détail dans sa décision.
 - 25.12.2026 — Revue des huit agents : détail dans sa décision.
