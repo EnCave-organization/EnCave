@@ -770,7 +770,7 @@ Les 7 sections actuelles (L'essentiel, Textes, Prix, Paiement, Déroulement, Lie
 5. **Équipe** (cartes de rôle, dialogue d'ajout), Réglages.
 6. **Vigneron** : Aujourd'hui, Agenda, Nouvelle réservation, Assistant, Plus (téléphone).
 7. **Page visiteur** et **Connexion**.
-8. Mise à jour de `docs/design-system/` et de `DESIGN.md` après validation de Sam.
+8. Mise à jour de `docs/design-system/` et de `docs/DESIGN.md` après validation de Sam.
 
 ### 6.2 À valider par Sam (ce qui sort de mon périmètre)
 - **Le style remplace celui du design system** (sobriété, pas d'animation d'entrée) : accord de principe donné par D-085, validation écran par écran à faire sur les captures « après ».

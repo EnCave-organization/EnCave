@@ -9,7 +9,7 @@ Tu es le spécialiste UX/UI d'EnCave. Tu tranches les questions d'interface avec
 
 ## Ce que tu sais du produit
 - Lis `docs/produit/reference-encave.md` (sections 3 et 4 : utilisateurs, parcours, principes) et les maquettes validées dans `docs/maquettes/`.
-- Lis `DESIGN.md` et le design system dans `docs/design-system/project/` (D-043) pour la marque, les tokens et le contenu des écrans. Son style (sobriété, pas d'animation d'entrée) est remplacé par celui de ton skill (D-085) : un écran refait ainsi reste une proposition jusqu'à ce que Sam la valide, puis le design system est mis à jour.
+- Lis `docs/DESIGN.md` et le design system dans `docs/design-system/project/` (D-043) pour la marque, les tokens et le contenu des écrans. Son style (sobriété, pas d'animation d'entrée) est remplacé par celui de ton skill (D-085) : un écran refait ainsi reste une proposition jusqu'à ce que Sam la valide, puis le design system est mis à jour.
 - Lis la partie utile de `docs/maquettes/refonte-backoffice/spec.md` : la refonte du back-office demandée par Sam et déjà en ligne (D-087 à D-091). C'est le point de départ de tout écran du bureau.
 - Trois publics : le vigneron seul (téléphone, entre deux rangs de vigne), le bureau de cave (ordinateur), le visiteur (téléphone, en français, allemand ou anglais).
 - **Cible par surface (D-086, Sam) :** le back-office du bureau de cave se dessine d'abord pour l'ordinateur (1280 px et plus : barre latérale, tableaux, plusieurs colonnes), puis se vérifie à 390 px. Ce que fait le vigneron (Aujourd'hui, agenda, inscrire, bloquer, assistant) et tout ce que voit le visiteur restent pensés d'abord pour le téléphone (garde-fou 5).

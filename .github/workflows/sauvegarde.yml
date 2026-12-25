@@ -1,4 +1,4 @@
-# Copie chiffrée de la base de production, chaque nuit (docs/sauvegarde.md).
+# Copie chiffrée de la base de production, chaque nuit (docs/technique/sauvegarde.md).
 # La base est lue en entier, chiffrée avant de quitter la machine, puis restaurée à l'essai
 # dans un Postgres jetable : une copie qu'on ne sait pas restaurer ne compte pas.
 name: Sauvegarde
@@ -49,10 +49,10 @@ jobs:
           SAUVEGARDE_DATABASE_URL: ${{ secrets.SAUVEGARDE_DATABASE_URL }}
           SAUVEGARDE_PHRASE: ${{ secrets.SAUVEGARDE_PHRASE }}
         run: |
-          erreur() { echo "::error::$1 Voir docs/sauvegarde.md."; exit 1; }
+          erreur() { echo "::error::$1 Voir docs/technique/sauvegarde.md."; exit 1; }
           # Tant que rien n'est posé, le passage de nuit prévient sans échouer ; un lancement à la main, lui, échoue.
           if [ -z "$SAUVEGARDE_DATABASE_URL" ] && [ -z "$SAUVEGARDE_PHRASE" ] && [ "$DECLENCHEUR" = "schedule" ]; then
-            echo "::warning::Aucune sauvegarde cette nuit : les secrets SAUVEGARDE_DATABASE_URL et SAUVEGARDE_PHRASE ne sont pas posés. Voir docs/sauvegarde.md."
+            echo "::warning::Aucune sauvegarde cette nuit : les secrets SAUVEGARDE_DATABASE_URL et SAUVEGARDE_PHRASE ne sont pas posés. Voir docs/technique/sauvegarde.md."
             echo "pret=non" >> "$GITHUB_OUTPUT"
             exit 0
           fi

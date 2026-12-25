@@ -30,10 +30,15 @@ et devenir la référence agentique du vin en Suisse romande.
 6. **10 à 20k CHF par mois, sans levée de fonds ni employés.**
 7. **Pas de deadlines.** Roadmap par rangs, chacun avec sa porte de validation (voir `docs/produit/reference-encave.md`, section 5).
 
+## Principes (à suivre dans tout travail)
+- `docs/PRODUCT.md` : comment on décide ce qu'on construit.
+- `docs/DESIGN.md` : comment un écran doit se comporter. Avant toute interface.
+- `docs/SECURITY.md` : ce qu'on protège, contre qui, et ce qui ne nous inquiète pas. Avant de toucher aux données, aux accès, à l'argent ou aux envois. Ne sois pas plus prudent que ce qu'il demande.
+
 ## Mémoire du projet (à lire dans cet ordre)
 1. `docs/progression.md` — où on en est, prochaines actions, ce qui attend Sam. **Lis-le en début de session.**
 2. `docs/produit/reference-encave.md` — le produit : epics, règles, roadmap. Avant tout développement.
-3. `docs/decisions.md` — décisions prises (par Sam ou par les agents), avec date et raison.
+3. `docs/decisions.md` — décisions prises (par Sam ou par les agents), avec date et raison. Long : cherche un numéro ou un mot, ne le lis pas en entier.
 4. `docs/hypotheses.md` — ce qu'on croit vrai et comment on le vérifiera.
 5. `caves/` — une fiche par cave et le registre des caves du Valais.
 
@@ -48,7 +53,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 - `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md` ; vision IA du vin en 2031 : `docs/produit/vision-ia-2031.md` (D-111).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
 
-**Codex** ne sert plus qu'à relire les PR sur GitHub (D-132, `docs/relecture-pr.md`). Tout le reste tourne sur Claude.
+**Codex** ne sert plus qu'à relire les PR sur GitHub (D-132, `docs/technique/relecture-pr.md`). Tout le reste tourne sur Claude.
 
 **Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
 
@@ -61,24 +66,18 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 ## Structure du repo
 ```
 CLAUDE.md                     ce fichier
-docs/produit/                 la référence produit (D-036)
-docs/maquettes/               maquettes validées (livraison 1), écrans en haute fidélité, et `app/` : maquette cliquable de E1 à E8 (D-048)
-factory/                      l'étage 3D de la factory, module autonome à recopier pour une autre app (D-131)
-DESIGN.md                     résumé du design system (D-043)
-docs/design-system/           design system de l'application : tokens, composants, règles
-docs/progression.md           où on en est
-docs/decisions.md             registre des décisions
-docs/hypotheses.md            ce qu'on doit encore prouver
-docs/ecosysteme.md            le monde d'une cave : clients, canaux, outils, portails
-docs/carte-caves.md           carte des 343 caves (instantané du 30.11.2026)
-docs/etude-marche-2026-12.md  première étude de Sam (chiffres encore utiles)
-docs/reseaux-sociaux.md       stratégie réseaux sociaux (D-098)
-docs/depenses.md              journal des dépenses (Treg…)
-docs/relecture-pr.md          relecture des PR par Claude sur GitHub
-docs/architecture.md          architecture et pile technique (D-040)
-docs/infrastructure.md        ce qui tourne : Vercel, Neon, GitHub, adresses et réglages
+docs/README.md                sommaire de la documentation
+docs/PRODUCT.md, DESIGN.md, SECURITY.md   les principes (D-136)
+docs/progression.md, decisions.md, hypotheses.md, depenses.md   le pilotage
 docs/instructions-projet.md   instructions du Claude Project
+docs/produit/                 la référence produit (D-036), plans des epics, roadmap, vision
+docs/technique/               architecture, ce qui tourne, sauvegarde, passage en réel, accès Google, relecture des PR
+docs/design-system/           design system de l'application : tokens, composants, règles
+docs/maquettes/               maquettes validées ; `app/` : maquette cliquable de E1 à E8 (D-048)
+docs/recherche/               écosystème d'une cave, carte des 343 caves, étude de marché, connexion
+docs/tests-metier/            terrain des agents testeurs et points ouverts
 docs/skills-tiers/            sources et licences des skills tiers
+factory/                      l'étage 3D de la factory, module autonome à recopier pour une autre app (D-131)
 caves/                        fiches caves et registre.csv
 src/app/                      l'application Next.js (écrans)
 tests/e2e/                    parcours Playwright (390 px)
@@ -86,7 +85,7 @@ tests/e2e/                    parcours Playwright (390 px)
 .github/workflows/            CI (types, lint, tests) et relecture Claude des PR
 vercel.json                   déploiement : main seulement, à Francfort (D-044)
 ```
-Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D-045). Pile technique (D-040, détail dans `docs/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, connexion maison par code e-mail (D-075), Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, construit l'application), `pnpm lint`, `pnpm typecheck`. Next.js 16 diffère de ce que tu connais : lis `AGENTS.md` avant d'écrire du code.
+Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D-045). Pile technique (D-040, détail dans `docs/technique/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, connexion maison par code e-mail (D-075), Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, construit l'application), `pnpm lint`, `pnpm typecheck`. Next.js 16 diffère de ce que tu connais : lis `AGENTS.md` avant d'écrire du code.
 
 **Performance :** l'application doit rester rapide sur téléphone à chaque epic. Budgets et mesure avant et après dans `.claude/rules/performance.md` (D-057).
 
@@ -96,7 +95,7 @@ Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D
 - **Claude Project « EnCave »** : le poste de pilotage. Sam parle à la conversation centrale ; chaque tâche part dans un thread cloud (une branche, une PR). Instructions : `docs/instructions-projet.md`. Les threads cloud chargent ce CLAUDE.md, `.claude/skills`, `.claude/agents` et `.claude/rules`, mais pas `.mcp.json` : les outils externes passent par les connecteurs du compte Claude.
 - **Recherche web** : WebSearch / WebFetch, et Treg via l'agent `treg` (au-delà de 10 $ cumulés sur une tâche, demande à Sam).
 - **Playwright** : déjà installé dans les threads cloud, pour tester les maquettes et l'interface.
-- **GitHub** : repo privé `EnCave-organization/EnCave`, seule source de vérité. Un thread = une branche = une PR (titre en français, résumé en 3 lignes). Tu ouvres la PR quand le travail respecte les règles, que les tests passent et que le `verificateur` a dit OK ; son verdict est posté sur la PR, puis **tu merges toi-même quand la CI est verte et que tu juges le travail bon** (D-124, `.claude/rules/git.md`). Claude relit aussi les PR sur GitHub (`docs/relecture-pr.md`). Jamais de force-push sur `main`. Les repos V3 (`encave-app`, `encave-assistant`) sont des archives : n'y touche pas.
+- **GitHub** : repo privé `EnCave-organization/EnCave`, seule source de vérité. Un thread = une branche = une PR (titre en français, résumé en 3 lignes). Tu ouvres la PR quand le travail respecte les règles, que les tests passent et que le `verificateur` a dit OK ; son verdict est posté sur la PR, puis **tu merges toi-même quand la CI est verte et que tu juges le travail bon** (D-124, `.claude/rules/git.md`). Claude relit aussi les PR sur GitHub (`docs/technique/relecture-pr.md`). Jamais de force-push sur `main`. Les repos V3 (`encave-app`, `encave-assistant`) sont des archives : n'y touche pas.
 - **Linear** : facultatif. Le suivi vit dans `docs/progression.md`.
 
 ## Économie de tokens

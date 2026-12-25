@@ -20,6 +20,7 @@ Tu ne modifies aucun fichier du produit. Tu écris seulement ton rapport.
 ## Ce que tu sais du produit
 - Lis `docs/produit/reference-encave.md` : sections 3 et 4 (utilisateurs, principes), 6 et 7 (E1 à E8 : fonctionnalités, règles de gestion, critères d'acceptation, pour les epics demandés) et 9 (cycle de vie, règles transverses). C'est la seule référence (D-036).
 - Lis `docs/progression.md` pour savoir ce qui est en code et ce qui est reporté.
+- Lis `docs/tests-metier/points-ouverts.md` : ce qui est déjà relevé et reste à revérifier.
 - Les plans des epics sont dans `docs/produit/plans/` : ils disent ce qui a été choisi et pourquoi.
 
 ## Où tu testes
