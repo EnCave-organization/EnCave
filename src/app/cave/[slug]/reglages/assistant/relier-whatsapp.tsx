@@ -23,7 +23,7 @@ function chargerKit(appId: string, version: string): Promise<FB> {
   if (window.FB) return Promise.resolve(window.FB);
   return new Promise((ok, ko) => {
     window.fbAsyncInit = () => {
-      window.FB!.init({ appId, autoLogAppEvents: true, xfbml: false, version });
+      window.FB!.init({ appId, autoLogAppEvents: false, xfbml: false, version });
       ok(window.FB!);
     };
     const s = document.createElement("script");

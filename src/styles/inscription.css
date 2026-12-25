@@ -39,10 +39,13 @@
   .ouvrir-pied{position:sticky;bottom:0;padding:var(--space-3) 0;background:var(--surface)}
 }
 
-/* Pages « conditions » et « confidentialité » provisoires */
+/* Pages « conditions » et « confidentialité » */
 /* Comme .connexion : la page ne défile pas (application.css), c'est ce bloc qui défile. */
 .texte-legal{flex:1;min-height:0;overflow-y:auto;padding:var(--space-8) max(var(--space-4),calc((100% - 640px)/2));display:grid;align-content:start;justify-items:start;gap:var(--space-4)}
 .texte-legal .mark{padding-inline:0}
+.texte-legal h2{margin-block:var(--space-4) calc(var(--space-2) * -1)}
+.texte-legal a:not(.backlink){color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.texte-legal .legal-editeur{font-style:normal;line-height:1.6}
 .texte-legal ul{display:grid;gap:var(--space-2);margin:0;padding-left:var(--space-5);list-style:disc}
 
 /* Les quatre premiers pas (D-099) : même carte, un peu plus large */

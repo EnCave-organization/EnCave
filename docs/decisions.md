@@ -1084,3 +1084,12 @@ maj: 2026-12-25
 **Précise :** D-145 et la règle d'E4 sur l'expéditeur.
 **Décidé par :** Sam (« Oui, telle quelle » : points 1, 2 et 4, et l'absence d'e-mail pour un mois presque vide), sur proposition de l'agent ; agent (le seuil de 3, le repli sur les visites, et l'ordre)
 **Statut :** active
+
+## D-159 · 25.12.2026 · Conditions et confidentialité définitives, un seul contrat avec la cave
+**Décision :** (1) `/conditions` et `/confidentialite` quittent leur texte provisoire. L'éditeur est Samuel Coppey, à l'adresse qu'il a donnée pour être publiée (`src/lib/editeur.ts`). Son téléphone sert aux caves, dans « Un souci ? », et n'est pas sur le site public. (2) Les conditions contiennent les engagements d'EnCave comme sous-traitant des données : pas de second contrat à signer. (3) Délais : arrêt par la cave quand elle veut, le mois commencé reste dû si elle paie ; 30 jours de préavis si EnCave arrête, change le texte ou prend un nouveau prestataire ; données remises en 10 jours, effacées sous 30 jours, copies de sauvegarde 30 jours plus tard. (4) Un accord signé avec une cave passe avant ce texte.
+**Pourquoi :** la loi suisse demande à qui vend en ligne son identité, son adresse et son e-mail (LCD, art. 3 al. 1 let. s) et, pour les données, le responsable, le but, les destinataires et les pays (nLPD, art. 19). Les délais reprennent ceux proposés dans l'accord de pilote. Les contrats de Neon et d'OpenRouter étendent les clauses contractuelles types aux données suisses (lus le 25.12.2026). Celui de Vercel aussi, mais seulement pour les formules payantes : Vercel Pro passe avant la première vraie cave. Ceux de Brevo, GitHub, Google, Anthropic, Stripe et Meta n'ont pas été relus : la page ne promet rien sur eux.
+**Alternatives écartées :** un contrat de sous-traitance séparé (un papier de plus pour le vigneron) ; un écran qui redemande l'accord (aucune vraie cave n'a accepté le texte provisoire, l'e-mail suffit).
+**Limites :** écrit par un agent, pas relu par un juriste. La localité « 1926 Fully » est déduite du siège d'EnCave : à confirmer par Sam. Pas de représentant dans l'Union européenne. L'effacement d'une cave se fait encore à la main : la commande de fermeture reste à écrire avant qu'une cave parte.
+**Précise :** D-099.
+**Décidé par :** agent, avec l'identité donnée par Sam ; à relire par Sam
+**Statut :** active

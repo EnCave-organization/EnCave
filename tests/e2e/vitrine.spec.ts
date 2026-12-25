@@ -305,7 +305,7 @@ for (const [lien, adresse, titre] of [
     await page.getByRole("contentinfo").getByRole("link", { name: lien }).click();
     await expect(page).toHaveURL(new RegExp(`${adresse}$`));
     await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
-    await page.getByRole("link", { name: "Accueil" }).click();
+    await page.getByRole("link", { name: "Accueil", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 
@@ -314,7 +314,7 @@ for (const [lien, adresse, titre] of [
     await page.setViewportSize({ width: 390, height: 420 });
     await page.goto(adresse);
     await page.locator(".texte-legal").hover();
-    await page.mouse.wheel(0, 2000);
-    await expect(page.locator(".texte-legal > :last-child > :last-child")).toBeInViewport({ ratio: 1 });
+    await page.mouse.wheel(0, 10_000);
+    await expect(page.locator(".texte-legal > :last-child")).toBeInViewport({ ratio: 1 });
   });
 }
