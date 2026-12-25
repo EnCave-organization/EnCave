@@ -6,6 +6,7 @@
 /** E8.1 — Par offre : sans paiement, sur place, acompte, ou paiement complet en ligne. */
 export const MODES_PAIEMENT = ["aucun", "sur_place", "acompte", "complet"] as const;
 export type ModePaiement = (typeof MODES_PAIEMENT)[number];
+export const estEnLigne = (m: ModePaiement) => m === "acompte" || m === "complet";
 
 export const LIBELLES_MODE_PAIEMENT: Record<ModePaiement, string> = {
   aucun: "Sans paiement",

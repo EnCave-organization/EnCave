@@ -360,6 +360,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E8.4** Remboursement manuel par la cave, total ou partiel.
 - **E8.5** Reçu envoyé au visiteur ; relevé mensuel pour la cave, exportable pour sa comptabilité.
 - **E8.6** L'argent arrive directement sur le compte de la cave.
+- **E8.7** Une cave qui ne peut pas encore encaisser en ligne ni relier son compte ne voit ni « Paiements », ni « Encaisser en ligne », et une nouvelle offre ne lui propose que « sans paiement » et « sur place ». Une offre déjà réglée sur un paiement en ligne garde son choix.
 
 **Règles de gestion**
 

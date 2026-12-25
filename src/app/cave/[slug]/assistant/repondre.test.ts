@@ -157,6 +157,12 @@ describe("les droits et les liens", () => {
     expect(base.lireReleve).not.toHaveBeenCalled();
   });
 
+  it("pas de lien vers les paiements pour une cave qui n'encaisse pas en ligne", async () => {
+    const i = ia(outil("montrer_lien", { reservation_numero: null, ecran: "paiements" }));
+    expect((await poser(i.dialoguer, "où sont mes paiements ?")).liens).toEqual([]);
+    expect(i.recus[0]).toEqual({ erreur: expect.stringContaining("n'encaisse pas en ligne") });
+  });
+
   it("le lien vers une réservation vient d'EnCave, jamais de l'IA", async () => {
     base.reservationsEntre.mockResolvedValueOnce([{ id: "r1", nom: "Müller" }]).mockResolvedValueOnce([]);
     const i = ia(outil("montrer_lien", { reservation_numero: 1003, ecran: null }), outil("montrer_lien", { reservation_numero: 9, ecran: null }));

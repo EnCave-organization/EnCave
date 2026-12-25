@@ -5,7 +5,7 @@ import { Icone } from "@/composants/icones";
 import { compterDemandes } from "@/db/demandes";
 import { lireAide } from "@/lib/aide";
 import { peutAcceder } from "@/domaine/connexion/regles";
-import { BAS, ONGLETS_TELEPHONE, SECTIONS, type Section } from "./sections";
+import { ONGLETS_TELEPHONE, sectionsDe, type Section } from "./sections";
 import { caveOu404, initiales } from "./donnees";
 import { NavLien } from "./nav-lien";
 
@@ -26,10 +26,8 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
   const { slug } = await params;
   const cave = await caveOu404(slug, "agenda");
   const sigle = initiales(cave.nom);
-  // Section 9 : chacun ne voit que ce que son rôle permet (l'accueil : agenda, réservations, assistant).
   const role = cave.acces.role;
-  const sections = SECTIONS.filter((s) => peutAcceder(role, s.partie));
-  const bas = BAS.filter((s) => peutAcceder(role, s.partie));
+  const { sections, bas } = sectionsDe(cave, role);
   const onglets = sections.slice(0, ONGLETS_TELEPHONE);
   const lien = (s: Section, taille?: number) => (
     <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`} section={`/cave/${slug}/${s.section ?? s.chemin}`}>

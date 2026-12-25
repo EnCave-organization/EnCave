@@ -2,6 +2,7 @@
  * E6.7 et E6.8 — Les outils de l'assistant (D-143) : chacun lit EnCave ou prépare une fiche, aucun n'écrit.
  * Les droits du rôle sont vérifiés à chaque appel, et ce que l'IA envoie est relu par un schéma.
  */
+import { paiementVisible } from "@/connecteurs/paiement/prestataire";
 import { listerDemandes, placesEntre } from "@/db/demandes";
 import { listerOffres, type Cave } from "@/db/offres";
 import { lireReleve } from "@/db/paiements";
@@ -190,6 +191,7 @@ const EXECUTEURS: Executeurs = {
     if (!x.ecran) return { erreur: "Donne un numéro de réservation ou un écran." };
     const e = ECRANS[x.ecran];
     if (!peutAcceder(a.role, e.partie)) return { erreur: "Le rôle de ton interlocuteur n'ouvre pas cet écran." };
+    if (e.partie === "paiements" && !paiementVisible(a.cave)) return { erreur: "Cette cave n'encaisse pas en ligne : l'écran serait vide. Le montant d'une réservation est sur sa fiche." };
     ajouterLien(a, { href: `/cave/${a.cave.slug}/${e.chemin}`, libelle: e.libelle });
     return { ok: true };
   },

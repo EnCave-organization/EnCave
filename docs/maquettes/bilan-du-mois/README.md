@@ -39,7 +39,7 @@ Les points 1 à 4 sont repris dans le plan de la PR G ; le 5 est noté dans `doc
 1. **Le nombre de réponses derrière le délai**, sinon le seuil ne s'applique pas. Dire aussi à quel mois appartient une demande reçue le 31 et répondue le 1er.
 2. **Le jour d'ouverture de la cave**, pour les dates du premier bilan.
 3. **Les absents** : ici, des réservations marquées « Absence », comprises dans les visites, pas des personnes.
-4. **Les demandes pas encore acceptées** : le point 1 n'exclut que les annulées et les « à payer ». Pour dire « attendues », il faut aussi les exclure. Le point 2 compte les demandes du site avec les réservations : à garder à part si elles n'ont pas abouti.
+4. **Les demandes pas encore acceptées** : le point 1 n'exclut que les annulées et les « à payer ». Pour dire « attendues », il faut aussi les exclure. Le point 2 ne doit compter que les réservations qui tiennent : ni demandes, ni « à payer », ni annulées.
 5. **La formule de la cave** : aucune colonne `formule` dans `src/db/schema.ts` au 25.12.2026. En attendant, le réglage `assistantActif` peut servir : assistant coupé, bloc caché.
 6. **Le délai pour répondre** ne compte que les demandes reçues directement, pas les messages collés. Tant que WhatsApp, Gmail et Outlook ne sont pas reliés, cette ligne ne s'affichera pas : le « Bon mois » la montre pour plus tard.
 

@@ -34,7 +34,7 @@ maj: 2026-12-25
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine d'une vraie cave est jouée ; ses restes sont dans [[tests-metier/points-ouverts]].
-- [ ] **Pris le 25.12.2026, ne pas reprendre :** PR E et F par le thread « Coder la suite du MVP ».
+- [ ] **Pris le 25.12.2026, ne pas reprendre :** PR F par le thread « Coder la suite du MVP ».
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -52,7 +52,7 @@ maj: 2026-12-25
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
-- [ ] **Valider la maquette du bilan du mois** (E4.8) : [la voir](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Deux questions : le grand chiffre est « réservations arrivées sans appel », et aucun e-mail ne part sous 3 réservations en ligne et 3 visites.
+- [ ] **Valider la maquette du bilan du mois** (E4.8) : [la voir](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Deux questions : le grand chiffre est « réservations arrivées sans appel », et aucun e-mail ne part quand il y a moins de 3 réservations en ligne et moins de 3 visites.
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant la mise en service de la première cave, puis écrire « j'ai fini le test » dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
@@ -114,7 +114,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
-- Aujourd'hui, liste « Pour aller plus loin » d'une cave inscrite, à 390 px : la pastille « Bientôt » dépasse de son fond (vu le 25.12.2026).
 - Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
@@ -173,6 +172,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### Avant
 - 25.12.2026 — Routine « Avancer la roadmap » : e-mail du bilan du mois maquetté (E4.8), à valider par Sam ; le calcul (PR G) est précisé. L'export des données attend cette PR G.
+- 25.12.2026 — Une cave qui ne peut pas encaisser en ligne ne voit plus « Paiements », ni « Encaisser en ligne », ni les paiements en ligne sur une nouvelle offre. La promesse d’alertes WhatsApp « Bientôt » est retirée jusqu’à ce qu’elle marche. Et la démo ne promet plus au visiteur un e-mail qui ne part pas.
 - 25.12.2026 — La démo n'écrit plus jamais à un tiers, même quand les e-mails et WhatsApp passeront en réel : ses messages vont à l'adresse de test, ou sont simulés. Un test signale un nouvel envoi qui oublierait cette règle. Et la cave ne reçoit plus de résumé du soir quand demain est vide.
 - 25.12.2026 — La cave recopie son carnet sans écrire aux clients : une case dans « Nouvelle réservation », qui reste cochée d'une ligne à l'autre et s'oublie après 30 minutes.
 - 25.12.2026 — Routine « Reste à faire » : la page de la cave et les mentions légales ouvertes dans deux onglets ne s'écrasent plus ; un remboursement par geste commercial n'est plus réclamé au visiteur (D-157).

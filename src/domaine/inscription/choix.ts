@@ -103,12 +103,11 @@ export const PAS_OUVRABLES = ["module", "messages"] as const;
 export type PasOuvrable = (typeof PAS_OUVRABLES)[number];
 
 /** La liste « Pour aller plus loin », dans l'ordre de la maquette. */
-export const ENTREES_LISTE = ["offre", "whatsapp", "paiement", "equipe", "module", "messages", "traduction"] as const;
+export const ENTREES_LISTE = ["offre", "paiement", "equipe", "module", "messages", "traduction"] as const;
 export type EntreeListe = (typeof ENTREES_LISTE)[number];
 
-export const TEXTES_LISTE: Record<EntreeListe, { titre: string; aide: string; fait?: string }> = {
-  offre: { titre: "Ta première offre est en ligne", aide: "Fait.", fait: "Fait." },
-  whatsapp: { titre: "Recevoir les alertes sur WhatsApp", aide: "Ton numéro, pour savoir dès qu'une réservation arrive." },
+export const TEXTES_LISTE: Record<EntreeListe, { titre: string; aide: string; titreFait?: string; fait?: string }> = {
+  offre: { titre: "Mettre ta première offre en ligne", aide: "Une seule suffit pour commencer.", titreFait: "Ta première offre est en ligne", fait: "Fait." },
   paiement: { titre: "Encaisser en ligne", aide: "L'inscription chez Stripe est longue : prévois un moment calme." },
   equipe: { titre: "Ajouter ton équipe", aide: "Une secrétaire, un associé : chacun a son accès." },
   module: { titre: "Mettre le module sur ton site", aide: "Un bouton « Réserver » directement chez toi." },

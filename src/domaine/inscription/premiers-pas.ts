@@ -134,7 +134,7 @@ export function etatOuverture(e: { offresPubliees: number; offresReservables: nu
   return e.offresReservables === 0 ? "horaires" : "ouverte";
 }
 
-export type EntreeDeListe = { cle: EntreeListe; fait: boolean; bientot?: boolean };
+export type EntreeDeListe = { cle: EntreeListe; fait: boolean };
 
 /** Une offre publiée est « traduite » quand chaque autre langue de la cave a un texte relu. */
 export function offreTraduite(offre: Offre, languesCave: readonly Langue[]): boolean {
@@ -147,6 +147,8 @@ export function offreTraduite(offre: Offre, languesCave: readonly Langue[]): boo
 /** La liste « Pour aller plus loin », cochée d'après ce qui existe vraiment en base. */
 export function entreesDeLaListe(e: {
   offrePubliee: boolean;
+  /** Faux : « Encaisser en ligne » ne peut pas aboutir pour cette cave, la ligne n'existe pas. */
+  paiementVisible: boolean;
   paiementPret: boolean;
   membres: number;
   pasOuverts: readonly string[];
@@ -156,20 +158,18 @@ export function entreesDeLaListe(e: {
   const autresLangues = e.languesCave.some((l) => l !== "fr");
   const fait: Record<EntreeListe, boolean> = {
     offre: e.offrePubliee,
-    whatsapp: false,
     paiement: e.paiementPret,
     equipe: e.membres > 1,
     module: e.pasOuverts.includes("module"),
     messages: e.pasOuverts.includes("messages"),
     traduction: e.offreTraduite,
   };
-  return ENTREES_LISTE.filter((cle) => cle !== "traduction" || autresLangues).map((cle) => ({ cle, fait: fait[cle], ...(cle === "whatsapp" ? { bientot: true } : {}) }));
+  return ENTREES_LISTE.filter((cle) => (cle !== "traduction" || (autresLangues && e.offrePubliee)) && (cle !== "paiement" || e.paiementVisible)).map((cle) => ({ cle, fait: fait[cle] }));
 }
 
-/** « 2 sur 5 » : « Bientôt » ne compte pas. */
+/** « 2 sur 5 ». */
 export function avancementListe(liste: EntreeDeListe[]): { faits: number; total: number } {
-  const comptees = liste.filter((e) => !e.bientot);
-  return { faits: comptees.filter((e) => e.fait).length, total: comptees.length };
+  return { faits: liste.filter((e) => e.fait).length, total: liste.length };
 }
 
 /** La liste s'affiche tant que la cave ne l'a pas masquée et qu'il reste quelque chose à faire. */

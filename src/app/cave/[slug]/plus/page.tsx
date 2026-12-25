@@ -2,9 +2,8 @@ import { ChevronRight, LifeBuoy, UserRound } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { lireAide } from "@/lib/aide";
-import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../donnees";
-import { BAS, ONGLETS_TELEPHONE, SECTIONS } from "../sections";
+import { ONGLETS_TELEPHONE, sectionsDe } from "../sections";
 
 export const metadata = { title: "Plus · EnCave" };
 
@@ -12,8 +11,8 @@ export const metadata = { title: "Plus · EnCave" };
 export default async function PagePlus({ params }: PageProps<"/cave/[slug]/plus">) {
   const { slug } = await params;
   const cave = await caveOu404(slug, "agenda");
-  const role = cave.acces.role;
-  const reste = [...SECTIONS.filter((s) => peutAcceder(role, s.partie)).slice(ONGLETS_TELEPHONE), ...BAS.filter((s) => peutAcceder(role, s.partie))];
+  const { sections, bas } = sectionsDe(cave, cave.acces.role);
+  const reste = [...sections.slice(ONGLETS_TELEPHONE), ...bas];
   const lignes = [
     ...reste.map((s) => ({ href: `/cave/${slug}/${s.chemin}`, libelle: s.libelle, icone: s.icone })),
     { href: `/cave/${slug}/compte`, libelle: "Mon compte", icone: UserRound },

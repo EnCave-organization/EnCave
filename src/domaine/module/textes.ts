@@ -79,6 +79,7 @@ export type TextesModule = {
   envies: string;
   fait: string;
   faitTexte: string;
+  demoSansEmail: string;
   demande: string;
   demandeTexte: (heures: number | null) => string;
   devis: string;
@@ -167,6 +168,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envies: "Vos envies",
     fait: "C'est réservé",
     faitTexte: "La confirmation arrive par e-mail, avec le lieu, l'heure et un fichier pour votre agenda.",
+    demoSansEmail: "Cave de démonstration : aucun e-mail ne part vers les visiteurs.",
     demande: "Demande envoyée",
     demandeTexte: (h) => `La cave vous répond ${h === null ? "avant la visite" : `sous ${delai(h, "fr")}`}. Vos places sont gardées en attendant.`,
     devis: "Demande envoyée",
@@ -261,6 +263,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envies: "Ihre Wünsche",
     fait: "Ihre Buchung ist bestätigt",
     faitTexte: "Die Bestätigung kommt per E-Mail, mit Ort, Uhrzeit und einer Datei für Ihren Kalender.",
+    demoSansEmail: "Demo-Weinkeller: Es werden keine E-Mails an Gäste verschickt.",
     demande: "Anfrage gesendet",
     demandeTexte: (h) => `Der Weinkeller antwortet Ihnen ${h === null ? "vor dem Besuch" : delaiInnert(h)}. Ihre Plätze bleiben bis dahin für Sie reserviert.`,
     devis: "Anfrage gesendet",
@@ -355,6 +358,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envies: "Your wishes",
     fait: "You're booked",
     faitTexte: "A confirmation email is on its way, with the place, the time and a calendar file.",
+    demoSansEmail: "Demo cellar: no emails are sent to visitors.",
     demande: "Request sent",
     demandeTexte: (h) => `The cellar will reply ${h === null ? "before the visit" : `within ${delai(h, "en")}`}. We keep your places for you until then.`,
     devis: "Request sent",

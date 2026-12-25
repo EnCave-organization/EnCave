@@ -3,7 +3,7 @@
  * La fiche d'une offre (E1.2 à E1.10), reprise de la maquette (docs/maquettes/app/e-offres.js).
  * Toutes les valeurs de départ viennent du serveur : offre en base, ou réglages de la cave.
  */
-import { AIDES_MODE_PAIEMENT, LIBELLES_MODE_PAIEMENT, MODES_PAIEMENT } from "@/domaine/paiement/choix";
+import { AIDES_MODE_PAIEMENT, estEnLigne, LIBELLES_MODE_PAIEMENT, MODES_PAIEMENT } from "@/domaine/paiement/choix";
 import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { effacerReprise, lireReprise, useReprise, type Reprise } from "./reprise";
 import { useLayoutEffect, useSyncExternalStore, useActionState, useEffect, useRef, useState, startTransition, type FormEvent } from "react";
@@ -50,6 +50,8 @@ type Props = {
   /** Offre existante : sa date de modification à l'affichage. Le serveur refuse d'écraser une version plus récente. */
   version?: string;
   paiementDisponible: boolean;
+  /** Faux : la cave ne peut pas encaisser en ligne ni relier Stripe. Une offre déjà réglée ainsi garde son choix. */
+  paiementVisible: boolean;
   cave: { adresse: string; langues: readonly Langue[] };
   ageMaxEnfant: number;
   /** Ce que la fiche affiche en arrivant, par exemple les langues à relire après « Publier ». */
@@ -180,7 +182,7 @@ function ProposerReprise({ slug, reprendre, masquer }: { slug: string; reprendre
   );
 }
 
-function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug, offreId, offre, version, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean; reprise: Reprise | null; surFrappe: () => void }) {
+function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVisible, cave, slug, offreId, offre, version, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean; reprise: Reprise | null; surFrappe: () => void }) {
   const champs = new URLSearchParams(reprise?.champs);
 
   const formulaire = useRef<HTMLFormElement>(null);
@@ -514,7 +516,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
       <fieldset className={`ec-field${e.modePaiement ? " is-error" : ""}`}>
         <legend className="ec-label">Comment le visiteur paie</legend>
         <div className="pay-modes">
-          {MODES_PAIEMENT.map((m) => (
+          {MODES_PAIEMENT.filter((m) => paiementVisible || !estEnLigne(m) || m === offre.modePaiement || m === reprise?.paiement).map((m) => (
             <label key={m} className="line">
               <input type="radio" name="modePaiement" value={m} checked={paiement === m} onChange={() => setPaiement(m)} />
               <span className="t">
@@ -524,7 +526,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
             </label>
           ))}
         </div>
-        {!paiementDisponible && (paiement === "acompte" || paiement === "complet") && (
+        {!paiementDisponible && estEnLigne(paiement) && (
           <p role="status" className="banner banner--warn">Tes visiteurs paieront sur place tant que ton compte Stripe ne pourra pas encaisser de vrais paiements.</p>
         )}
         {e.modePaiement && <span className="ec-help">{e.modePaiement}</span>}
@@ -546,10 +548,12 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
           />
         </Champ>
       </div>
-      <p className="quiet">
-        En ligne, le visiteur paie par TWINT ou par carte ; les places sont tenues {REGLES_PAIEMENT.tenueMinutes} minutes pendant le paiement.
-        L&apos;argent va sur le compte de la cave, EnCave ne le touche jamais.
-      </p>
+      {(paiementVisible || estEnLigne(paiement)) && (
+        <p className="quiet">
+          En ligne, le visiteur paie par TWINT ou par carte ; les places sont tenues {REGLES_PAIEMENT.tenueMinutes} minutes pendant le paiement.
+          L&apos;argent va sur le compte de la cave, EnCave ne le touche jamais.
+        </p>
+      )}
     </>
   );
 
