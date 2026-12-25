@@ -126,6 +126,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — L'étage 3D de la factory
+- Module autonome `factory/` (D-131) : un étage de bureaux en 3D où l'on rejoue le travail réel des agents, tiré de GitHub, et une mission type en exemple. Mode d'emploi et extraction : `factory/README.md`.
+- Suite, si Sam valide le rendu : le direct (T3 et les threads publient leurs activités, page hébergée avec accès protégé).
+
 ### 25.12.2026 — Sam confirme D-125 et fixe le pilote
 
 - Sam a confirmé D-125 (D-128).

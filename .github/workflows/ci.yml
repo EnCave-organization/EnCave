@@ -47,6 +47,8 @@ jobs:
         run: pnpm lint
       - name: Tests
         run: pnpm test
+      - name: Tests de la factory
+        run: npm test --prefix factory
       - name: Navigateur pour les parcours
         run: pnpm exec playwright install --with-deps chromium
       - name: Base des parcours

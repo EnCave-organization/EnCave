@@ -1,0 +1,105 @@
+:root {
+  color-scheme: light dark;
+  --marque: #8a1c2c;
+  --fond: light-dark(#ffffff, #1a1716);
+  --creux: light-dark(#f6f2ee, #292523);
+  --encre: light-dark(#1c1917, #f2eee9);
+  --encre-2: light-dark(#5f5750, #b9b1a9);
+  --ligne: light-dark(#ebe5de, #2c2825);
+  --lien: light-dark(#8a1c2c, #f0a0ab);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.45 Archivo, system-ui, sans-serif; }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--lien); outline-offset: 2px; }
+
+main {
+  height: 100%;
+  display: grid;
+  grid-template: "scene aside" minmax(0, 1fr) "lecteur aside" auto / minmax(0, 1fr) 360px;
+}
+#scene { grid-area: scene; position: relative; overflow: hidden; background: #cfe3ea; }
+#scene canvas { display: block; position: absolute; inset: 0; touch-action: none; cursor: grab; }
+#scene canvas:active { cursor: grabbing; }
+#scene header {
+  position: absolute; z-index: 2; top: 16px; left: 16px; max-width: min(400px, calc(100% - 32px));
+  padding: 12px 18px 14px; border-radius: 16px; background: var(--fond); pointer-events: none;
+}
+h1 { margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; }
+#resume { margin: 5px 0 0; font-size: 15px; color: var(--encre-2); }
+#vue {
+  position: absolute; z-index: 2; right: 16px; bottom: 16px; min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: 22px; background: var(--fond); font-weight: 600; cursor: pointer;
+}
+#panne { position: absolute; inset: auto 16px 40%; z-index: 2; margin: 0; padding: 16px; border-radius: 12px; background: var(--fond); }
+
+.etiquettes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.etiquettes div {
+  position: absolute; top: 0; left: 0; display: flex; flex-direction: column; visibility: hidden;
+  padding: 4px 10px 5px; border-radius: 10px; background: #fffdf9; color: #1c1917;
+  font-size: 13px; line-height: 1.25; white-space: nowrap; box-shadow: 0 2px 8px #0003;
+}
+.etiquettes b { font-weight: 700; }
+.etiquettes b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--agent); }
+.etiquettes .choisi { background: var(--marque); color: #fff; z-index: 1; }
+
+#lecteur {
+  grid-area: lecteur; display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+  background: var(--fond); border-top: 1px solid var(--ligne);
+}
+#lecture { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--marque); cursor: pointer; }
+#lecture svg { width: 24px; fill: #fff; display: block; margin: auto; }
+#heure { flex: none; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#piste { position: relative; flex: 1 1 200px; }
+#temps { position: relative; display: block; width: 100%; height: 44px; margin: 0; background: none; accent-color: var(--marque); cursor: pointer; }
+#reperes { position: absolute; inset: 0 8px; }
+#reperes i { position: absolute; top: 1px; width: 3px; height: 11px; margin-left: -1px; border-radius: 2px; background: light-dark(#b0811a, #e0b84f); }
+#lecteur label { flex: none; display: grid; font-size: 13px; color: var(--encre-2); }
+#lecteur select { min-height: 44px; padding: 0 8px; border: 1px solid light-dark(#948a80, #7d746c); border-radius: 10px; background: var(--fond); color: var(--encre); font-size: 16px; }
+
+aside { grid-area: aside; display: flex; flex-direction: column; border-left: 1px solid var(--ligne); }
+[role="tablist"] { display: flex; gap: 4px; padding: 12px 16px; }
+[role="tab"] { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: none; font-weight: 600; color: var(--encre-2); cursor: pointer; }
+[role="tab"][aria-selected="true"] { background: var(--creux); color: var(--encre); }
+#equipe, #journal { flex: 1; margin: 0; padding: 0 16px; list-style: none; overflow-y: auto; }
+#equipe button {
+  display: grid; grid-template-columns: 14px 1fr; column-gap: 12px; width: 100%; min-height: 56px; padding: 10px;
+  border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer;
+}
+#equipe button:hover, #equipe button[aria-expanded="true"] { background: var(--creux); }
+#equipe button::before { content: ""; width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; border: 3px solid var(--agent); }
+#equipe .occupe button::before { background: var(--agent); }
+#equipe b, #equipe span { grid-column: 2; }
+#equipe b { font-weight: 600; }
+#equipe span { font-size: 14px; color: var(--encre-2); }
+#equipe .occupe span { color: var(--encre); }
+#equipe dl { margin: 0; padding: 4px 10px 14px 36px; font-size: 14px; }
+#equipe dt { color: var(--encre-2); }
+#equipe dd { margin: 0 0 8px; }
+#journal li { display: grid; grid-template-columns: 48px 1fr; gap: 2px 10px; padding: 11px 10px; border-bottom: 1px solid var(--ligne); }
+#journal time { font-variant-numeric: tabular-nums; color: var(--encre-2); }
+#journal b { font-weight: 600; }
+#journal span { grid-column: 2; font-size: 14px; color: var(--encre-2); overflow-wrap: anywhere; }
+#journal .vide { display: block; border: 0; }
+a { color: var(--lien); }
+#note { margin: 0; padding: 12px 26px 14px; border-top: 1px solid var(--ligne); font-size: 13px; color: var(--encre-2); }
+
+@media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr) 300px; } #lecteur { flex-wrap: wrap; } #piste { order: 1; flex-basis: 100%; } }
+@media (max-width: 760px) {
+  main { grid-template: "scene" 56svh "lecteur" auto "aside" minmax(280px, 1fr) / minmax(0, 1fr); height: auto; min-height: 100%; }
+  #scene header { top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 9px 14px 10px; border-radius: 14px; }
+  h1 { font-size: 20px; }
+  #resume { font-size: 14px; margin-top: 2px; }
+  #vue { right: 10px; bottom: 10px; }
+  #lecteur { gap: 6px 12px; padding: 8px 16px 12px; position: sticky; bottom: 0; z-index: 3; }
+  #piste { order: 0; flex: 1 1 120px; }
+  #lecteur label { flex: 1 1 40%; }
+  #lecteur select { width: 100%; }
+  #heure { font-size: 24px; }
+  aside { border: 0; }
+  #equipe, #journal { overflow: visible; }
+}

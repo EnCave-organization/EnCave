@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La factory EnCave</title>
+<meta name="claude:search" content="Un étage de bureaux en 3D où l'on regarde travailler une équipe d'agents IA : atelier, salle de réunion, salle des machines, quai de livraison et carnotzet. On rejoue une journée de travail avec un curseur de temps, on touche un personnage pour voir sa tâche, et un journal liste chaque étape. Maquette de type diorama, tableau de bord d'agents, bureau virtuel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+}, "integrity": {
+  "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js": "sha384-EU5UWigB3OuXjAXooUegndJSqYber3YSJHDoMZs6rV96yY/ol/B4W8logw4CKWkA",
+  "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.core.js": "sha384-mdKeCwPEcbDvzaxwhm+MVuLoMou+E7jQqrs4tmu/n8HBYPGI1kZt0MkJxlMR4zFM",
+  "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/controls/OrbitControls.js": "sha384-LSqANrugPGTgf0eYsQTloqKWy926dOOXo2iZ9y6wLMIDEQoU9AaCLJF1Vcc7oJXr",
+  "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/geometries/RoundedBoxGeometry.js": "sha384-gHmgcgYfabbVCqiNiLLSop7dMvxAqZsQsjokoDYKyrHmCD5jCPvDvFaXaAkHtTfM"
+} }
+</script>
+</head>
+<body>
+<main>
+  <section id="scene" aria-label="L'étage de la factory">
+    <header>
+      <h1 id="titre">La factory EnCave</h1>
+      <p id="resume" role="status">On ouvre les bureaux…</p>
+    </header>
+    <button id="vue" type="button">Tout l'étage</button>
+    <p id="panne" hidden>La vue 3D ne s'affiche pas sur cet appareil. L'équipe et le journal restent à jour ci-contre.</p>
+  </section>
+
+  <section id="lecteur" aria-label="Lecture de la journée">
+    <button id="lecture" type="button" aria-label="Lire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <output id="heure" for="temps">--:--</output>
+    <div id="piste"><div id="reperes" aria-hidden="true"></div><input id="temps" type="range" min="0" max="1" step="1" aria-label="Heure de la journée"></div>
+    <label>Journée <select id="jour"></select></label>
+    <label>Vitesse <select id="vitesse">
+      <option value="1">1 min par seconde</option>
+      <option value="3" selected>3 min par seconde</option>
+      <option value="10">10 min par seconde</option>
+    </select></label>
+  </section>
+
+  <aside>
+    <div role="tablist" aria-label="Détail">
+      <button role="tab" id="onglet-equipe" aria-controls="equipe" aria-selected="true">Équipe</button>
+      <button role="tab" id="onglet-journal" aria-controls="journal" aria-selected="false" tabindex="-1">Journal</button>
+    </div>
+    <ul id="equipe" role="tabpanel" aria-labelledby="onglet-equipe"></ul>
+    <ol id="journal" role="tabpanel" aria-labelledby="onglet-journal" hidden></ol>
+    <p id="note"></p>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
