@@ -9,7 +9,7 @@ maj: 2026-12-25
 > Rapports complets et captures : fichiers du projet, dossier `pilote/`. Réglages du passage en réel : [[technique/bascule-reel]].
 
 ## Verdict
-Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manque **six corrections dans l'application, quatre points autour, et quatre réponses de Sam**. Les corrections sont lancées (D-141).
+Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manque **cinq corrections dans l'application, quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont lancées (D-141).
 
 Le tech lead disait « aucun changement de l'application ne bloque ». Les deux testeurs montrent le contraire : une réservation prise au téléphone peut être impossible à noter ou se perdre. Le chef de cave retient l'avis des testeurs.
 
@@ -20,7 +20,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | # | Manque | Ce qui a été vu | Taille |
 |---|---|---|---|
 | 1 | **Noter une réservation à n'importe quelle heure.** La saisie de la cave n'offre que les heures de l'offre. | Les deux testeurs : « samedi 15 h » ou « 14 h 30 » impossible. `creneauVise` refuse une heure hors de la grille, sauf pour une offre sur demande. Rien après 180 jours (réglage de départ, absent des écrans). Les visiteurs en ligne, eux, restent sur les heures de l'offre | Moyen |
-| 2 | **Une langue ajoutée après la publication n'apparaît pas sur l'offre.** | Offre des premiers pas publiée en français seul, allemand écrit ensuite : la page garde « Auf Französisch ». `enregistrerOffre` ne touche pas aux langues publiées, et une offre publiée n'a pas de bouton « Publier ». Aucun réglage ne change les langues de la cave, sauf à retrouver le premier pas de l'inscription | Petit |
+| 2 | **Corrigé (PR 162).** Une langue ajoutée après la publication n'apparaissait pas sur l'offre. | Offre des premiers pas publiée en français seul, allemand écrit ensuite : la page garde « Auf Französisch ». `enregistrerOffre` ne touche pas aux langues publiées, et une offre publiée n'a pas de bouton « Publier ». Aucun réglage ne change les langues de la cave, sauf à retrouver le premier pas de l'inscription | Petit |
 | 3 | **Une coupure de réseau efface la saisie.** | « Enregistrer » sans réseau : « Cet écran n'a pas pu s'afficher », puis formulaire vide, sans dire que rien n'est enregistré | Moyen |
 | 4 | **La cave ne sait pas qu'un client n'a rien reçu.** | `jean.rey@gmial` accepté sans rien dire (`normaliserContact` ne cherche qu'un « @ »). Un envoi refusé se voit sur la fiche et, comme simple nombre, dans Réglages, Messages. Au moins : contrôler l'adresse, et une ligne dans « À faire » | Petit à moyen |
 | 5 | **Personne à qui demander de l'aide.** | Aucun contact dans l'application. Un lien « Un souci ? » dans « Plus » | Petit |
@@ -33,7 +33,14 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | 7 | **Être prévenu avant la cave quand le site tombe.** Aujourd'hui, un seul contrôle, à 18 h 55. Un service gratuit qui regarde la page toutes les 5 minutes et écrit à Sam | Agent prépare, Sam ouvre le compte |
 | 8 | **Ne plus mettre en production la veille d'un samedi.** Chaque merge de code déploie et rejoue les migrations. Décidé pour le jour où la première cave est en service (D-141) : rien du vendredi midi au dimanche soir, sauf réparation urgente. Les routines qui mergent suivent la même règle | Chef de cave |
 | 9 | **Restauration d'essai** de la sauvegarde (S2). Le tech lead la jugeait reportable, car la machine la refait chaque nuit. Gardée : elle prouve aussi que la phrase secrète est bonne | Agent. La phrase de Sam ne se colle jamais dans le fil : elle passe par un secret de l'environnement, retiré après l'essai |
-| 10 | **Relevé de départ** : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
+| 10 | **Relevé de départ**, au début du rendez-vous, avant l'inscription : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
+
+**Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
+- une semaine jouée par les testeurs dans une cave ordinaire, puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;
+- le domaine `encave.ch`, avant d'imprimer un code QR ;
+- un essai réel de chaque usage de l'IA : traduction, dictée, assistant.
+
+La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 
 À régler le jour de la mise en service, sans code : un **délai minimum de réservation** plus long que les 2 heures de départ si la cave lit peu ses e-mails, et la **confirmation immédiate**, parce qu'un visiteur n'est pas prévenu quand sa demande reste sans réponse.
 
@@ -49,7 +56,6 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 5. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
 
 ## Pendant le premier mois
-- **Recopier le carnet sans écrire aux clients :** une fois les envois en réel, toute saisie avec un e-mail envoie une confirmation. En attendant, saisir le téléphone seulement ; un client déjà connu avec un e-mail recevrait quand même la confirmation.
 - Export des réservations et des clients à l'écran (promis par la référence, section 9). La commande `pnpm cave:exporter` existe déjà.
 - Une case « payé sur place », sans caisse.
 - Fermeture de vendanges : nommer les réservations touchées, avec un lien.
@@ -58,7 +64,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 - Marquer « nouveau » une réservation venue du site.
 - Alerte du soir qui compte les échecs depuis toujours ; reprise des envois plus d'une fois par jour.
 - Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.
-- Essai réel de l'IA et 100 vraies demandes (H-21) avant d'ouvrir l'assistant à la cave.
+- Compter les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21). La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
 
 **La démo reste en ligne** (`ENCAVE_DEMO`) jusqu'au feu vert de Sam, étape 9 de [[technique/bascule-reel]].
 

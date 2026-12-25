@@ -313,7 +313,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 **Critères d'acceptation**
 
-- Sur un jeu de 100 demandes réelles en français, allemand et anglais, l'assistant extrait correctement la date et le nombre de personnes dans au moins 95 cas, et ne confirme jamais un créneau complet.
+- Sur un jeu de 100 demandes réelles en français, allemand et anglais, l'assistant extrait correctement la date et le nombre de personnes dans au moins 95 cas, et ne confirme jamais un créneau complet. Pour la cave pilote, ce jeu se réunit à l'usage : l'assistant y tourne en brouillon, la cave relit et envoie (D-147).
 - Entre l'arrivée d'une demande et le brouillon présenté à la cave : moins de 2 minutes.
 
 **Plus tard.** Appels téléphoniques, Instagram et Messenger, mode automatique étendu.
@@ -411,7 +411,7 @@ Commandes, factures avec QR-facture, stock, export vers la comptabilité : le «
 
 - Séjours avec chambres et nuitées.
 - Annuaire public « réserver une dégustation en Valais », construit sur les disponibilités déjà dans EnCave.
-- Extension à d'autres régions viticoles suisses, puis aux brasseries et distilleries.
+- Extension à d'autres régions viticoles suisses, Vaud en premier (D-149, [[produit/jalons-suisse]]), puis aux brasseries et distilleries.
 
 ## 9. Objets métier et règles transverses
 
@@ -503,7 +503,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 
 ### Mesure de la qualité
 
-- Un jeu de demandes réelles (français, allemand, anglais, dialecte écrit) sert de test avant chaque mise en production.
+- Un jeu de demandes réelles (français, allemand, anglais, dialecte écrit) sert de test avant chaque mise en production. Avant la première cave, chaque usage de l'IA est essayé en vrai ; les demandes réelles s'ajoutent ensuite à l'usage (D-147).
 - Indicateurs suivis : part des brouillons envoyés sans correction, erreurs de date ou de nombre, délai de réponse.
 
 ## 12. Données, sécurité et socle technique

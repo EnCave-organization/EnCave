@@ -10,7 +10,7 @@
 
 ## Vision
 Permettre aux caves du Valais de vivre de leur vin en confiant leur bureau à des agents IA,
-et devenir la référence agentique du vin en Suisse romande.
+et devenir la référence agentique du vin en Suisse, en partant du Valais (D-149).
 
 **Promesse aux caves :** « Toi à la vigne, tes agents au bureau. »
 
