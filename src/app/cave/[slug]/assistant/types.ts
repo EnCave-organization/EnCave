@@ -2,7 +2,7 @@ import { REGLAGES_CONVERSATION, type Historique } from "@/domaine/assistant/conv
 
 /** E6.7 et E6.8 — Ce que l'assistant renvoie au fil de la conversation. Rien ne s'écrit sans un geste de la cave. */
 export type CarteInscrire = { type: "inscrire"; offreId: string; offre: string; date: string; jour: string; heure: string; adultes: number; enfants: number; nom: string; contact: string; langue: string; restantes: number; peutForcer: boolean; remarques: string; corrige: number | null };
-export type CarteBloquer = { type: "bloquer"; offreId: string; offre: string; date: string; jour: string; heure: string; inscrits: number };
+export type CarteBloquer = { type: "bloquer"; offreId: string; offre: string; date: string; jour: string; heure: string; inscrits: number; corrige: number | null };
 export type Carte = CarteInscrire | CarteBloquer;
 export type LienAssistant = { href: string; libelle: string };
 
@@ -36,22 +36,23 @@ export function enHistorique(tours: Tour[]): Historique {
     const notes = fiches.filter((f) => f.i === i).map((f) => ({
       de: "note" as const,
       texte: `fiche n° ${f.numero}, ${resumeCarte(f.carte)} : ${resumeEtat(f.etat)}.`,
-      ...(!f.etat && f.carte.type === "inscrire" && { fiche: f.numero }),
+      ...(!f.etat && { fiche: f.numero }),
     }));
     return [{ de: "assistant", texte: t.texte }, ...notes];
   });
 }
 
-/** Deux fois la même réservation : même nom, même offre, même heure. */
-export const memeInscription = (a: Carte, b: Carte) =>
-  a.type === "inscrire" && b.type === "inscrire" && a.nom.toLowerCase() === b.nom.toLowerCase() && a.offreId === b.offreId && a.date === b.date && a.heure === b.heure;
+/** Deux fois la même fiche : même offre, même heure et, pour une inscription, même nom. */
+export const memeFiche = (a: Carte, b: Carte) =>
+  a.offreId === b.offreId && a.date === b.date && a.heure === b.heure &&
+  (a.type === "inscrire" ? b.type === "inscrire" && a.nom.toLowerCase() === b.nom.toLowerCase() : b.type === "bloquer");
 
 /**
- * Une nouvelle fiche remplace celle dont l'IA a donné le numéro, sinon une fiche identique : la cave ne peut pas inscrire
+ * Une nouvelle fiche remplace celle dont l'IA a donné le numéro, sinon une fiche identique : la cave ne peut pas valider
  * les deux par erreur. Une fiche déjà validée ne bouge jamais, et « Müller aussi dimanche » en fait deux.
  */
 export function remplacerFiches(tours: Tour[], nouvelles: Carte[]): Tour[] {
-  const visees = fichesDe(tours).filter((f, k) => !f.etat && nouvelles.some((n) => n.type === "inscrire" && (n.corrige ? n.corrige === k + 1 : memeInscription(f.carte, n))));
+  const visees = fichesDe(tours).filter((f, k) => !f.etat && nouvelles.some((n) => n.corrige ? n.corrige === k + 1 : memeFiche(f.carte, n)));
   if (!visees.length) return tours;
   return tours.map((t, i) => {
     const ici = visees.filter((f) => f.i === i);

@@ -15,7 +15,7 @@ import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { formaterChf, libelleDuree, libellePrix } from "@/domaine/offres/format";
 import { texteDans } from "@/domaine/offres/regles";
 import { LIBELLES_CANAL, LIBELLES_STATUT, normaliserContact, personnes, refusDuCreneau, tientDesPlaces } from "@/domaine/reservations/regles";
-import { memeInscription, type Carte, type LienAssistant } from "./types";
+import { memeFiche, type Carte, type LienAssistant } from "./types";
 
 /** Ce qu'une question accumule : les fiches et les liens à montrer, et tout ce qui a été dit ou lu. */
 export type Atelier = { cave: Cave; role: Role; maintenant: Date; cartes: Carte[]; liens: LienAssistant[]; lus: string[]; fichesEnAttente: number[]; offres: { id: string; titre: string }[] };
@@ -52,13 +52,16 @@ const enReservation = (r: LigneReservation) => ({
   ...(r.montantCentimes !== null && { montant: formaterChf(r.montantCentimes), paye_en_ligne: formaterChf(r.payeCentimes) }),
 });
 
+/** Un numéro écrit « 079 123 45 67 » est gardé « +41791234567 » en base. */
+const enBase = (recherche: string) => (/^[+()\d ./-]{9,}$/.test(recherche) && normaliserContact(recherche).telephone) || recherche;
+
 type Executeurs = { [N in NomOutil]: (a: Atelier, x: Arguments<N>) => Promise<unknown> };
 
 const EXECUTEURS: Executeurs = {
   async chercher_reservations(a, x) {
     const refus = bornes(x.du, x.au, joursReservationsMax);
     if (refus) return { erreur: refus };
-    const lignes = await reservationsEntre(a.cave.id, { du: x.du, au: x.au, q: x.recherche ?? "", annulees: x.avec_annulees ?? false });
+    const lignes = await reservationsEntre(a.cave.id, { du: x.du, au: x.au, q: enBase(x.recherche ?? ""), annulees: x.avec_annulees ?? false });
     const tenues = lignes.filter((r) => tientDesPlaces(r.statut));
     return {
       nombre: lignes.length,
@@ -111,7 +114,7 @@ const EXECUTEURS: Executeurs = {
   },
 
   async chercher_visiteur(a, x) {
-    const liste = await listerVisiteurs(a.cave.id, x.recherche);
+    const liste = await listerVisiteurs(a.cave.id, enBase(x.recherche));
     return {
       nombre: liste.length,
       visiteurs: liste.slice(0, 10).map((v) => ({ nom: v.nom, email: v.email, telephone: v.telephone, langue: v.langue, reservations_annulees_comprises: v.nbReservations, derniere_date_reservee_passee_ou_a_venir: v.derniere && jourDate(v.derniere) })),
@@ -119,6 +122,8 @@ const EXECUTEURS: Executeurs = {
   },
 
   async lire_demandes(a) {
+    // « Coupé » dans les réglages : les messages des visiteurs ne partent plus à l'IA, ici non plus.
+    if (!a.cave.assistantActif) return { erreur: "La cave a coupé la lecture des messages de visiteurs par l'assistant. Dis-le et donne le lien vers les demandes." };
     const { liste, aTraiter } = await listerDemandes(a.cave.id, "traiter", a.maintenant);
     // Celles qui attendent la cave d'abord, même anciennes : la liste est coupée, elles ne doivent pas disparaître.
     const attend = (d: (typeof liste)[number]) => ETATS_A_TRAITER.includes(d.etat);
@@ -140,8 +145,8 @@ const EXECUTEURS: Executeurs = {
   async preparer_inscription(a, x) {
     if (x.adultes + x.enfants < 1) return { erreur: "Il faut au moins une personne." };
     if (!nomConnu(x.nom, a.lus)) return { erreur: `Personne n'a dit « ${x.nom} ». Recopie le nom exactement comme la cave l'a écrit, retrouve-le avec une recherche, ou demande-le.` };
-    if (x.corrige_fiche && !a.fichesEnAttente.includes(x.corrige_fiche))
-      return { erreur: "Cette fiche n'attend plus. Si elle est validée, la réservation existe : cherche-la et donne le lien vers elle. Sinon, prépare la fiche avec « corrige_fiche » à null." };
+    const depassee = refusDeCorriger(a, x.corrige_fiche);
+    if (depassee) return depassee;
     const contact = x.contact ? normaliserContact(x.contact) : null;
     if (contact && !contact.email && !contact.telephone) return { erreur: "Ce contact n'est ni un e-mail ni un téléphone. Demande-le, ou laisse null." };
     if (x.contact && !contactConnu(x.contact, a.lus)) return { erreur: "Personne n'a donné ce contact. Recopie-le exactement, retrouve-le avec une recherche, ou laisse null." };
@@ -163,11 +168,13 @@ const EXECUTEURS: Executeurs = {
   },
 
   async preparer_blocage(a, x) {
+    const depassee = refusDeCorriger(a, x.corrige_fiche);
+    if (depassee) return depassee;
     const c = await creneauVise(a, x);
     if ("erreur" in c) return c;
     if (c.etat === "bloque") return { erreur: "Ce créneau est déjà bloqué." };
     const inscrits = c.capacite - c.restantes;
-    ajouterCarte(a, { type: "bloquer", offreId: c.offreId, offre: c.offre, date: x.date, jour: libelleJour(x.date), heure: x.heure, inscrits });
+    ajouterCarte(a, { type: "bloquer", offreId: c.offreId, offre: c.offre, date: x.date, jour: libelleJour(x.date), heure: x.heure, inscrits, corrige: x.corrige_fiche ?? null });
     return { fiche: "affichée sous ta réponse, à valider par la cave", personnes_deja_inscrites: inscrits };
   },
 
@@ -196,11 +203,14 @@ async function creneauVise(a: Atelier, x: { offre_id: string; date: string; heur
 
 /** La même fiche préparée deux fois dans une réponse n'en fait qu'une, la dernière. Deux corrections de deux fiches restent deux fiches. */
 function ajouterCarte(a: Atelier, carte: Carte) {
-  const memeBlocage = (c: Carte) => c.type === "bloquer" && carte.type === "bloquer" && c.offreId === carte.offreId && c.date === carte.date && c.heure === carte.heure;
-  const memeFiche = (c: Carte) =>
-    c.type === "inscrire" && carte.type === "inscrire" && c.corrige === carte.corrige && (c.corrige !== null || memeInscription(c, carte));
-  const i = a.cartes.findIndex((c) => memeBlocage(c) || memeFiche(c));
-  a.cartes = [...a.cartes.filter((_, j) => j !== i), carte];
+  const deja = (c: Carte) => c.corrige === carte.corrige && (c.corrige !== null || memeFiche(c, carte));
+  a.cartes = [...a.cartes.filter((c) => !deja(c)), carte];
+}
+
+/** Une correction vise une fiche qui attend encore ; sinon, la raison. */
+function refusDeCorriger(a: Atelier, numero: number | null | undefined) {
+  if (!numero || a.fichesEnAttente.includes(numero)) return null;
+  return { erreur: "Cette fiche n'attend plus. Si elle est validée, c'est déjà fait : cherche la réservation ou le créneau et donne le lien. Sinon, prépare la fiche avec « corrige_fiche » à null." };
 }
 
 function ajouterLien(a: Atelier, lien: LienAssistant) {

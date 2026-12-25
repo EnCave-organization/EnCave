@@ -488,7 +488,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 
 - L'assistant ne s'appuie que sur ce qui est dans EnCave : offres, prix, disponibilités, conditions. Il n'invente ni prix, ni rabais, ni créneau.
 - Il ne confirme jamais un créneau sans avoir vérifié les places au moment de l'envoi.
-- Il ne traite pas les sujets hors réservation : il les laisse à la cave.
+- Avec un visiteur, il ne traite pas les sujets hors réservation : il les laisse à la cave. Avec la cave, il peut aussi donner un avis sur l'accueil et les offres, et aider à rédiger un message (D-143).
 - En cas de doute sur la langue, la date ou le nombre de personnes, il pose la question au visiteur ou passe la main à la cave.
 - Chaque message envoyé garde la trace de qui l'a validé : la cave ou le mode automatique.
 - La cave peut couper l'assistant à tout moment ; les réservations continuent de fonctionner sans lui.

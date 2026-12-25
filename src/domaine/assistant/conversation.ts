@@ -91,6 +91,8 @@ const T = { type: "string" } as const;
 const DATE = { type: "string", description: "AAAA-MM-JJ" } as const;
 const HEURE = { type: "string", description: "HH:MM" } as const;
 const JOUR = { type: "string", enum: [...JOURS], description: "Le jour de la semaine de cette date" } as const;
+const CORRIGE_FICHE = ouNul({ type: "integer", description: "Le numéro, lu dans la Note d'EnCave, de la fiche encore en attente que celle-ci remplace ; null pour une fiche de plus, même au même nom" });
+const corrigeFiche = z.number().int().positive().nullish();
 const objet = (properties: Record<string, object>) => ({ type: "object", additionalProperties: false, required: Object.keys(properties), properties });
 
 export const ECRANS = ["agenda", "fermetures", "reservations", "demandes", "offres", "visiteurs", "paiements", "messages"] as const;
@@ -138,16 +140,16 @@ export const OUTILS = {
     partie: "gerer_reservations",
     description:
       "Prépare la fiche d'une nouvelle réservation, que la cave validera d'un bouton. À appeler dès que tu connais l'offre, la date, l'heure, le nombre de personnes et le nom. S'il en manque, demande-le d'abord. Marche aussi quand il y a plus de personnes que de places. N'inscrit rien.",
-    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, adultes: { type: "integer" }, enfants: { type: "integer" }, nom: { type: "string", description: "Recopié exactement comme la cave l'a dit" }, contact: { ...texteOuNul, description: "Téléphone ou e-mail donné par la cave, ou lu sur la fiche de cette personne ; dans le doute (homonymes), null" }, langue: choixOuNul(LANGUES), remarques: texteOuNul, corrige_fiche: ouNul({ type: "integer", description: "Le numéro, lu dans la Note d'EnCave, de la fiche encore en attente que celle-ci remplace ; null pour une réservation de plus, même au même nom" }) }),
+    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, adultes: { type: "integer" }, enfants: { type: "integer" }, nom: { type: "string", description: "Recopié exactement comme la cave l'a dit" }, contact: { ...texteOuNul, description: "Téléphone ou e-mail donné par la cave, ou lu sur la fiche de cette personne ; dans le doute (homonymes), null" }, langue: choixOuNul(LANGUES), remarques: texteOuNul, corrige_fiche: CORRIGE_FICHE }),
     schema: z
-      .object({ offre_id: z.string(), date, jour, heure, adultes: z.number().int().min(0).max(500), enfants: z.number().int().min(0).max(500), nom: z.string().trim().min(1).max(120), contact: texte, langue: z.enum(LANGUES).nullish(), remarques: texte, corrige_fiche: z.number().int().positive().nullish() })
+      .object({ offre_id: z.string(), date, jour, heure, adultes: z.number().int().min(0).max(500), enfants: z.number().int().min(0).max(500), nom: z.string().trim().min(1).max(120), contact: texte, langue: z.enum(LANGUES).nullish(), remarques: texte, corrige_fiche: corrigeFiche })
       .superRefine(jourJuste),
   },
   preparer_blocage: {
     partie: "gerer_reservations",
     description: "Prépare le blocage d'un créneau existant, que la cave validera d'un bouton. Un appel par créneau. Les personnes déjà inscrites restent. Ne bloque rien.",
-    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE }),
-    schema: z.object({ offre_id: z.string(), date, jour, heure }).superRefine(jourJuste),
+    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, corrige_fiche: CORRIGE_FICHE }),
+    schema: z.object({ offre_id: z.string(), date, jour, heure, corrige_fiche: corrigeFiche }).superRefine(jourJuste),
   },
   montrer_lien: {
     partie: "assistant",
@@ -208,7 +210,7 @@ export function consignesConversation(c: ContexteConversation): string {
     "- Réponds d'abord à la question posée, puis ajoute seulement ce qui aide vraiment : un groupe qui arrive, un créneau presque plein, une allergie notée.",
     "- Comprends les questions vagues sans les renvoyer : « bientôt » veut dire les prochaines semaines. Si la période demandée est vide, cherche plus loin et dis quand est la prochaine réservation.",
     "- S'il manque une information, pose une question précise, une seule à la fois. Cherche d'abord les créneaux du jour, pour proposer les heures et les offres possibles au lieu de demander « à quelle heure ? » dans le vide. Ne demande jamais de tout répéter : tu te souviens de la conversation (« et dimanche ? », « plutôt à 16 h », « le même groupe »).",
-    "- Tu peux aussi discuter du travail de la cave, donner un avis ou aider à rédiger un message. Sur ce qu'EnCave ne contient pas, dis simplement que tu ne le sais pas.",
+    "- Tu peux aussi discuter de l'accueil des visiteurs, donner un avis sur les réservations et les offres, ou aider à rédiger un message. Sur ce qu'EnCave ne contient pas, dis simplement que tu ne le sais pas.",
     "- Texte simple : pas de titre, pas de gras, pas de tableau, pas de tiret long. Une liste avec « - » à partir de trois éléments. Dates en toutes lettres (« samedi 2 janvier »), heures en « 15 h ». N'écris jamais d'identifiant technique ni le nom d'un outil.",
     "",
     "Tes règles :",

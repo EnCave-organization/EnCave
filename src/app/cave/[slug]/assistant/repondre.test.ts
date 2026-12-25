@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Dialogueur } from "@/connecteurs/openrouter/assistant";
 
 // La base et l'IA sont simulées : on teste ce qu'EnCave accepte ou refuse de l'IA.
-const base = vi.hoisted(() => ({ placesEntre: vi.fn(), reservationsEntre: vi.fn(), lireReleve: vi.fn(), listerDemandes: vi.fn() }));
+const base = vi.hoisted(() => ({ placesEntre: vi.fn(), reservationsEntre: vi.fn(), listerVisiteurs: vi.fn(), lireReleve: vi.fn(), listerDemandes: vi.fn() }));
 vi.mock("@/db/demandes", () => ({ placesEntre: base.placesEntre, listerDemandes: base.listerDemandes, offresPourAssistant: async () => [{ id: "o-deg", titre: "Dégustation" }] }));
-vi.mock("@/db/reservations", () => ({ reservationsEntre: base.reservationsEntre, listerVisiteurs: vi.fn() }));
+vi.mock("@/db/reservations", () => ({ reservationsEntre: base.reservationsEntre, listerVisiteurs: base.listerVisiteurs }));
 vi.mock("@/db/paiements", () => ({ lireReleve: base.lireReleve }));
 vi.mock("@/db/offres", () => ({ listerOffres: vi.fn() }));
 
@@ -14,7 +14,7 @@ import { enHistorique, remplacerFiches, type CarteInscrire, type Tour } from "./
 
 // Samedi 5 décembre 2026, midi (heure suisse).
 const maintenant = new Date("2026-12-05T11:00:00Z");
-const cave = { id: "c1", slug: "trois-murets", nom: "Trois Murets", horizonJours: 180 } as never;
+const cave = { id: "c1", slug: "trois-murets", nom: "Trois Murets", horizonJours: 180, assistantActif: true } as never;
 const claire = { role: "proprietaire" as const, nom: "Claire Rey" };
 
 const outil = (name: string, x: object): MessageRecu => ({ role: "assistant", content: null, tool_calls: [{ id: "t1", type: "function", function: { name, arguments: JSON.stringify(x) } }] });
@@ -199,6 +199,29 @@ describe("les fiches dans la conversation", () => {
     expect(etats(remplacerFiches([tour, a15], [{ ...carte, heure: "15:00", corrige: 1 }]))).toEqual([{ 0: { etat: "remplacee" } }, {}]);
   });
 
+  it("« bloque samedi 10 h », puis « non, à 11 h » : l'ancienne fiche de blocage perd son bouton", async () => {
+    const blocage = { type: "bloquer" as const, offreId: "o-deg", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", inscrits: 0, corrige: null };
+    const avant: Tour = { ...tour, cartes: [blocage] };
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ heure: "11:00" })] });
+    const r = await poser(ia(outil("preparer_blocage", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "11:00", corrige_fiche: 1 })).dialoguer, "non, à 11 h", claire, enHistorique([avant]));
+    expect(r.cartes).toEqual([expect.objectContaining({ heure: "11:00", corrige: 1 })]);
+    expect(etats(remplacerFiches([avant], r.cartes))).toEqual([{ 0: { etat: "remplacee" } }]);
+  });
+
+  it("un numéro écrit à la suisse se cherche comme il est en base", async () => {
+    base.listerVisiteurs.mockResolvedValue([]);
+    await poser(ia(outil("chercher_visiteur", { recherche: "079 123 45 67" }), outil("chercher_visiteur", { recherche: "Rey" })).dialoguer);
+    expect(base.listerVisiteurs.mock.calls.map((c) => c[1])).toEqual(["+41791234567", "Rey"]);
+  });
+
+  it("assistant coupé : les messages des visiteurs ne partent pas à l'IA", async () => {
+    base.listerDemandes.mockClear();
+    const i = ia(outil("lire_demandes", {}));
+    await repondre({ ...(cave as object), assistantActif: false } as never, claire, [], "Qu'est-ce que je dois traiter ?", { maintenant, dialoguer: i.dialoguer });
+    expect(i.recus[0]).toEqual({ erreur: expect.stringContaining("coupé") });
+    expect(base.listerDemandes).not.toHaveBeenCalled();
+  });
+
   it("après une coupure, l'IA sait qu'il faut vérifier avant de recommencer", () => {
     expect(enHistorique([{ ...tour, etats: { 0: { etat: "inconnue", texte: "La connexion a coupé." } } }])[1].texte).toContain("cherche la réservation");
     // Le contact reste connu quand la cave corrige la fiche.
@@ -215,7 +238,7 @@ describe("les fiches dans la conversation", () => {
     const historique = enHistorique([{ de: "moi", texte: "Müller à 10 h" }, { ...tour, etats: { 0: { etat: "faite", texte: "Inscrite." } } }]);
     const i = ia(fiche({ nom: "Müller", corrige_fiche: 1 }));
     expect((await poser(i.dialoguer, "en fait Müller, c'est à 16 h", claire, historique)).cartes).toEqual([]);
-    expect(i.recus[0]).toEqual({ erreur: expect.stringContaining("la réservation existe") });
+    expect(i.recus[0]).toEqual({ erreur: expect.stringContaining("cherche la réservation") });
   });
 
   it("l'IA sait ce qu'est devenue la fiche, et ne relit pas les pannes", () => {
