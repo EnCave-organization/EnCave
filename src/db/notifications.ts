@@ -33,7 +33,7 @@ import {
   type TypeAlerte,
 } from "@/domaine/notifications/regles";
 import { MODELES_DEPART, type Modele } from "@/domaine/notifications/textes";
-import { payeNet } from "@/domaine/paiement/regles";
+import { payeNet, verseEnLigne } from "@/domaine/paiement/regles";
 import { avisPermis, lienAvisValide, merciDu, MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { STATUTS_ANNULES, type OptionReservee, type TypeMessage } from "@/domaine/reservations/regles";
@@ -352,9 +352,9 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
   const argent = await tx.select().from(paiements).where(inArray(paiements.reservationId, rs.map((x) => x.r.id)));
   const payePour = (id: string) => {
     const ms = argent.filter((p) => p.reservationId === id);
-    const centimes = payeNet(ms);
+    const verse = verseEnLigne(ms);
     const moyen = ms.filter((p) => p.sens === "encaissement" && p.etat === "reussi").at(-1)?.moyen;
-    return centimes > 0 && moyen ? { centimes, moyen } : null;
+    return verse > 0 ? { centimes: payeNet(ms), verse, moyen: moyen ?? null } : null;
   };
   return mv.map((m) => {
     const { r, v } = rs.find((x) => x.r.id === m.reservationId)!;

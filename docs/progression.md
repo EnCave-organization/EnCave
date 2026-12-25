@@ -39,7 +39,7 @@ maj: 2026-12-25
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois D mergée.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
-- [ ] **Réglages ouverts dans deux onglets** : les mentions légales (Réglages, Paiement) et la page de la cave s'enregistrent sans vérifier qu'elles ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour les offres et la première offre des premiers pas le 25.12.2026 ; même remède.
+- [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam. `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
 - [ ] **Retirer la colonne `caves.flux_jeton`** (PR 9 de `corrections-pilote`), une fois la table `flux_jetons` en ligne et vérifiée, et **seulement avec l'accord de Sam** (D-142).
@@ -108,10 +108,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Ses goûts et ses retours, avec ses mots : `.claude/rules/oeil-de-sam.md`.
 
 **À reprendre** (par la routine « Reste à faire », ou quand Sam le demande, D-142)
-- Solde affiché au visiteur après un geste commercial (`src/app/v/[slug]/[jeton]/page.tsx:51`, `src/domaine/notifications/regles.ts:233`).
 - « Sans interruption » à ajouter après « à vie » : vitrine et `reference-encave.md:554` (D-130).
-- Documents d'avant D-129 : `roadmap-5-ans.md:114` et `:141`, `reference-encave.md:528`, `assistant.ts:2` ; `maj` de `docs/technique/sauvegarde.md`.
-- Décisions à noter : règle de renvoi d'un formulaire (précise D-126), « solde à vérifier » (précise D-080).
+- Documents d'avant D-129 : `roadmap-5-ans.md:114` et `:141`, `reference-encave.md:528`, `assistant.ts:2`.
+- Décision à noter : règle de renvoi d'un formulaire (précise D-126).
 - Banc d'essai de l'IA (`pnpm ia:banc`) jamais lancé : attend une clé OpenRouter plafonnée de Sam. Ses contrôles de fidélité sont des indices, pas des preuves. Voix et lecture d'un message de visiteur pas encore essayées en réel depuis D-129.
 - Restauration de la sauvegarde à la main, premier passage de nuit de la sauvegarde, et premier passage de la tâche du soir (17:00 UTC, `CRON_SECRET` posé par Sam le 25.12.2026) à constater.
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
@@ -123,9 +122,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts:93` (glisser une réservation au téléphone) a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/connexion.spec.ts:89` a échoué une fois en CI le 25.12.2026 sur la PR #169, texte seul : le code de connexion a été refusé (`erreur=faux`). Cause non établie ; à regarder d'abord, deux tests qui connectent la même personne en même temps. Pour la routine « Ménage du code ».
+- `src/db/connexion.test.ts` : une fois en local le 25.12.2026, tous les tests verts mais Vitest en échec, une connexion coupée par la suppression de la base d'essai (57P01, `src/db/base-de-test.ts`, `fermer`). Pour la routine « Ménage du code ».
 - `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
 - L'alerte du soir compte tous les échecs depuis toujours (#130).
-- Borne des options écrite à deux endroits : `src/db/en-ligne.ts` doit appeler `quantiteOption` (#136).
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
 - Fermeture d'un compte de cave à prévoir. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo.
@@ -173,6 +172,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
 
 ### Avant
+- 25.12.2026 — Routine « Reste à faire » : la page de la cave et les mentions légales ouvertes dans deux onglets ne s'écrasent plus ; un remboursement par geste commercial n'est plus réclamé au visiteur (D-157).
 - 25.12.2026 — Un brouillon allemand ou anglais de l'assistant se lit aussi en français, sans appel à l'IA : c'est le même message composé deux fois.
 - 25.12.2026 — Le journal compte dès le premier jour ce que fait l'assistant : brouillons envoyés tels quels, corrigés ou refaits à la main, questions posées, réservations inscrites. Des oui et des non, jamais un texte. Un brouillon de plusieurs lignes garde maintenant sa lecture en français une fois validé.
 - 25.12.2026 — Pages légales liées sur la vitrine et lisibles au téléphone ; la même offre ouverte dans deux onglets ne s'écrase plus ; une traduction refusée par l'IA le dit.

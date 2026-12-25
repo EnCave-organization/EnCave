@@ -1065,3 +1065,12 @@ maj: 2026-12-25
 **Change :** la règle « aucun texte en français » des messages (E4), seulement pour ce que la cave a écrit elle-même : ce mot, un motif libre, ou une option pas encore traduite.
 **Décidé par :** agent
 **Statut :** active
+
+## D-157 · 25.12.2026 · Un remboursement n'est jamais réclamé au visiteur
+**Décision :** Sur son lien, après sa réservation et dans ses messages, le visiteur lit un solde seulement pour ce qu'il n'a jamais versé. Un remboursement de la cave ne redevient pas une dette. Si tout lui a été rendu et que la visite tient, il lit le prix, sans « à régler sur place ». La cave, elle, garde « solde à vérifier » sur sa fiche.
+**Pourquoi :** une cave qui rendait 10 CHF par geste commercial sur une visite payée 50 CHF faisait écrire au visiteur « solde de 10 CHF à régler sur place ».
+**Alternatives écartées :** demander à la cave si chaque remboursement est un geste (une question de plus à chaque fois) ; montrer au visiteur « à vérifier » (il ne peut rien vérifier).
+**Limites :** un groupe réduit et remboursé, puis agrandi : le visiteur ne lit pas toujours ce qu'il redoit. Un acompte rendu en entier : il lit le prix, sans le reste à payer. Dans les deux cas, la cave voit « solde à vérifier » et le lui dit.
+**Précise :** D-080 (point 2), qui corrigeait seulement la fiche de la cave.
+**Décidé par :** agent
+**Statut :** active
