@@ -32,7 +32,8 @@ test("un robot commence à la création de son commentaire et finit à sa mise �
   const [a] = versActivites({ prs: [{ ...pr, commits: [], fusion: null, commentaires: [c] }], executions: [] }, p);
   assert.deepEqual([a.debut.slice(11, 16), a.fin.slice(11, 16)], ["10:10", "10:12"]);
 });
-test("le verdict lu est la dernière annonce en gras", () => {
+test("le verdict lu est l'annonce « Verdict », sinon la dernière en gras", () => {
+  assert.equal(lireVerdict("T\n\n**Verdict : OK pour merge** (b)\n\n**Première relecture (a) : BLOQUANT**"), "OK");
   assert.equal(lireVerdict("T\n\n**Verdict : OK pour merge** (x). Le point BLOQUANT est corrigé"), "OK");
   assert.equal(lireVerdict("T\n\n**Première relecture (`a`) : BLOQUANT**, un point\n\n**Deuxième relecture : OK pour merge**"), "OK");
   assert.equal(lireVerdict("T\n\n**`BLOQUANT`** sur `a`"), "bloquant");

@@ -1,5 +1,5 @@
 {
- "releveLe": "2026-12-25T12:31:18.167Z",
+ "releveLe": "2026-12-25T12:36:49.145Z",
  "source": "GitHub",
  "activites": [
   {
@@ -257,8 +257,8 @@
    "agent": "verificateur",
    "etat": "travail",
    "court": "Relit #125",
-   "detail": "Verdict : bloquant",
-   "verdict": "bloquant",
+   "detail": "Verdict : OK",
+   "verdict": "OK",
    "debut": "2026-12-23T22:52:50.000Z",
    "debutEstime": true
   },
@@ -3539,6 +3539,20 @@
    "debutEstime": true
   },
   {
+   "id": "verificateur-148-1798201880000",
+   "pr": 148,
+   "titre": "Pas de double réservation au retour du navigateur, vocal non transcrit si l'assistant est coupé, créneau fermé dit par l'assistant",
+   "lien": "https://github.com/EnCave-organization/EnCave/pull/148",
+   "fin": "2026-12-25T12:31:20.000Z",
+   "agent": "verificateur",
+   "etat": "travail",
+   "court": "Relit #148",
+   "detail": "Verdict : bloquant",
+   "verdict": "bloquant",
+   "debut": "2026-12-25T12:24:39.000Z",
+   "debutEstime": true
+  },
+  {
    "id": "verificateur-146-1798201544000",
    "pr": 146,
    "titre": "Décisions de Sam : précisions du pilote confirmées (D-130), sauvegarde en service",
@@ -3553,16 +3567,30 @@
    "debutEstime": true
   },
   {
-   "id": "ci-146-1798201540000",
+   "id": "ci-146-1798201875000",
    "agent": "ci",
    "etat": "travail",
    "pr": 146,
    "titre": "Décisions de Sam : précisions du pilote confirmées (D-130), sauvegarde en service",
    "lien": "https://github.com/EnCave-organization/EnCave/actions/runs/51784760537",
    "court": "Teste #146",
-   "detail": "En cours",
+   "detail": "Tests verts",
    "debut": "2026-12-25T12:25:40Z",
-   "fin": null
+   "fin": "2026-12-25T12:31:15Z"
+  },
+  {
+   "id": "verificateur-146-1798201924000",
+   "pr": 146,
+   "titre": "Décisions de Sam : précisions du pilote confirmées (D-130), sauvegarde en service",
+   "lien": "https://github.com/EnCave-organization/EnCave/pull/146",
+   "fin": "2026-12-25T12:32:04.000Z",
+   "agent": "verificateur",
+   "etat": "travail",
+   "court": "Relit #146",
+   "detail": "Verdict : OK",
+   "verdict": "OK",
+   "debut": "2026-12-25T12:25:44.000Z",
+   "debutEstime": true
   },
   {
    "id": "relecteur-claude-149-1798201733000",
@@ -3579,16 +3607,16 @@
    "debutEstime": true
   },
   {
-   "id": "ci-149-1798201677000",
+   "id": "ci-149-1798201938000",
    "agent": "ci",
    "etat": "travail",
    "pr": 149,
    "titre": "La factory en 3D : un étage de bureaux qui rejoue le travail des agents",
    "lien": "https://github.com/EnCave-organization/EnCave/actions/runs/51785032738",
    "court": "Teste #149",
-   "detail": "En cours",
+   "detail": "Tests annulés",
    "debut": "2026-12-25T12:27:57Z",
-   "fin": null
+   "fin": "2026-12-25T12:32:18Z"
   },
   {
    "id": "relecteur-codex-149-1798201789000",
@@ -3619,14 +3647,78 @@
    "debutEstime": true
   },
   {
-   "id": "ci-x-1798201841000",
+   "id": "codeur-149-1798201914000",
+   "pr": 149,
+   "titre": "La factory en 3D : un étage de bureaux qui rejoue le travail des agents",
+   "lien": "https://github.com/EnCave-organization/EnCave/pull/149",
+   "fin": "2026-12-25T12:31:54.000Z",
+   "agent": "codeur",
+   "etat": "travail",
+   "court": "Écrit #149",
+   "detail": "Factory : verdict de la dernière relecture, heures des robots, reprise pour une autre app",
+   "debut": "2026-12-25T12:29:49.000Z",
+   "debutEstime": true
+  },
+  {
+   "id": "ci-x-1798201947000",
    "agent": "ci",
    "etat": "travail",
    "titre": "Branche main",
    "lien": "https://github.com/EnCave-organization/EnCave/actions/runs/51785374972",
    "court": "Teste main",
-   "detail": "En cours",
+   "detail": "Tests annulés",
    "debut": "2026-12-25T12:30:41Z",
+   "fin": "2026-12-25T12:32:27Z"
+  },
+  {
+   "id": "verificateur-149-1798201917000",
+   "pr": 149,
+   "titre": "La factory en 3D : un étage de bureaux qui rejoue le travail des agents",
+   "lien": "https://github.com/EnCave-organization/EnCave/pull/149",
+   "fin": "2026-12-25T12:31:57.000Z",
+   "agent": "verificateur",
+   "etat": "travail",
+   "court": "Relit #149",
+   "detail": "Verdict : bloquant",
+   "verdict": "bloquant",
+   "debut": "2026-12-25T12:30:57.000Z",
+   "debutEstime": true
+  },
+  {
+   "id": "chef-de-cave-146-1798202048000",
+   "pr": 146,
+   "titre": "Décisions de Sam : précisions du pilote confirmées (D-130), sauvegarde en service",
+   "lien": "https://github.com/EnCave-organization/EnCave/pull/146",
+   "agent": "chef-de-cave",
+   "etat": "livraison",
+   "court": "Livre #146",
+   "detail": "PR fusionnée",
+   "debut": "2026-12-25T12:31:08.000Z",
+   "fin": "2026-12-25T12:34:08.000Z",
+   "livreeA": "2026-12-25T12:32:08.000Z",
+   "debutEstime": true
+  },
+  {
+   "id": "ci-149-1798201921000",
+   "agent": "ci",
+   "etat": "travail",
+   "pr": 149,
+   "titre": "La factory en 3D : un étage de bureaux qui rejoue le travail des agents",
+   "lien": "https://github.com/EnCave-organization/EnCave/actions/runs/51785542103",
+   "court": "Teste #149",
+   "detail": "En cours",
+   "debut": "2026-12-25T12:32:01Z",
+   "fin": null
+  },
+  {
+   "id": "ci-x-1798201930000",
+   "agent": "ci",
+   "etat": "travail",
+   "titre": "Branche main",
+   "lien": "https://github.com/EnCave-organization/EnCave/actions/runs/51785561729",
+   "court": "Teste main",
+   "detail": "En cours",
+   "debut": "2026-12-25T12:32:10Z",
    "fin": null
   }
  ]

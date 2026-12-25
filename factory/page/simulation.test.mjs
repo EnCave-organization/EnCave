@@ -28,6 +28,18 @@ test("les jours suivent le fuseau du projet", () => {
   assert.deepEqual([...parJour(l, "Europe/Zurich").keys()], ["2026-01-02"]);
 });
 
+test("une activité à cheval sur minuit est coupée entre les deux jours", () => {
+  const l = preparer([{ agent: "x", debut: "2026-01-01T22:50:00Z", fin: "2026-01-01T23:20:00Z", livreeA: "2026-01-01T23:10:00Z" }]);
+  const j = parJour(l, "Europe/Zurich"), minuit = Date.parse("2026-01-01T23:00:00Z");
+  assert.deepEqual([...j].map(([cle, [p]]) => [cle, p.t0 < minuit, p.t1 === minuit, p.livree !== null]),
+    [["2026-01-01", true, true, false], ["2026-01-02", false, false, true]]);
+});
+test("une activité ouverte s'arrête au relevé", () => {
+  const l = preparer([a("x", "10:00", null)], T("11:00"));
+  assert.ok(etatA(l, T("10:59")).has("x"));
+  assert.ok(!etatA(l, T("11:00")).has("x"));
+});
+
 const lire = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 const projet = lire("projet.json");
 test("chaque agent a quatre places distinctes de celles des autres", () => {

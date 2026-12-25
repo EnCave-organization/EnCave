@@ -22,7 +22,7 @@ const heureDecimale = (t) => {
 };
 
 const agents = new Map(projet.equipe.map((a) => [a.id, a]));
-const connues = (d) => preparer(d.activites.filter((a) => agents.has(a.agent)));
+const connues = (d, limite) => preparer(d.activites.filter((a) => agents.has(a.agent)), limite);
 
 let journees = []; // { titre, note, activites, debut, fin }
 let journee, t = 0, enLecture = true, vitesse = Number($("vitesse").value), choisi = null, scene = null, enDirect = false;
@@ -39,7 +39,7 @@ function journeesDe(donnees) {
   const releve = Date.parse(donnees.releveLe);
   const note = `Rejoué depuis ${donnees.source}, relevé le ${nomDuJour.format(releve)} à ${heureLocale.format(releve)}. ` +
     "La fin de chaque tâche est exacte. Son début est estimé, sauf pour les tests.";
-  return [...parJour(connues(donnees), projet.fuseau)].reverse().map(([cle, activites]) => ({
+  return [...parJour(connues(donnees, releve + (projet.direct ? FRAICHEUR : 0)), projet.fuseau)].reverse().map(([cle, activites]) => ({
     cle, titre: nomDuJour.format(activites[0].t0), note, activites, ...bornes(activites, releve) }));
 }
 
@@ -134,7 +134,7 @@ const lien = (a) => {
 function afficherJournal() {
   const faits = journee.activites.flatMap((a) => {
     const quand = a.livree ?? a.t1;
-    return quand <= t ? [{ a, quand }] : [];
+    return a.fin && !a.suite && quand <= t ? [{ a, quand }] : [];
   }).sort((x, y) => y.quand - x.quand);
   $("journal").replaceChildren(...(faits.length ? faits.map(({ a, quand }) => {
     const li = el("li"), quoi = el("div"), ou = el("span");

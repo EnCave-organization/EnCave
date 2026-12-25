@@ -62,10 +62,11 @@ export function agentDuCommit(commit, regles) {
     ?? regles.commitsParDefaut;
 }
 
-// Un verdict s'annonce en gras au début d'une ligne. Un commentaire repris porte plusieurs annonces : la dernière compte.
+// Un verdict s'annonce en gras au début d'une ligne. Un commentaire repris en porte plusieurs :
+// celle qui commence par « Verdict » compte, sinon la dernière.
 export function lireVerdict(corps) {
   const annonces = [...corps.matchAll(/^\*\*(.+?)\*\*/gm)]
-    .map(([, gras]) => gras.match(/BLOQUANT|OK pour merge|Verdict : OK/)?.[0]).filter(Boolean);
-  const dernier = annonces.at(-1);
-  return dernier ? (dernier === "BLOQUANT" ? "bloquant" : "OK") : null;
+    .map(([, gras]) => gras).filter((gras) => /BLOQUANT|OK pour merge|Verdict : OK/.test(gras));
+  const retenue = annonces.find((gras) => gras.startsWith("Verdict")) ?? annonces.at(-1);
+  return retenue ? (retenue.includes("BLOQUANT") ? "bloquant" : "OK") : null;
 }

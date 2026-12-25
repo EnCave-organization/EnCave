@@ -53,7 +53,7 @@ Tout outil peut alimenter l'étage (GitHub, T3 Code, un thread cloud) s'il écri
 ```
 
 - `etat` : `travail` (à son poste), `reunion`, `livraison` (au quai). Sans activité, l'agent est en pause.
-- `fin: null` : la tâche est en cours.
+- `fin: null` : la tâche est en cours au moment du relevé.
 - `livreeA` : ajoute une caisse au quai à cet instant.
 
 ## Ce que GitHub sait dire
