@@ -30,7 +30,13 @@ export const REGLAGES_CONVERSATION = {
 } as const;
 
 /** Les exemples proposés sous le champ. */
-export const EXEMPLES_ASSISTANT = ["On a des réservations bientôt ?", "Il reste de la place samedi ?", "J'ai 6 personnes à inscrire samedi", "Qu'est-ce que je dois traiter ?"] as const;
+export const EXEMPLES_ASSISTANT: readonly { texte: string; partie?: Partie }[] = [
+  { texte: "On a des réservations bientôt ?" },
+  { texte: "Il reste de la place samedi ?" },
+  { texte: "J'ai 6 personnes à inscrire samedi", partie: "gerer_reservations" },
+  { texte: "Qu'est-ce que je dois traiter ?", partie: "demandes" },
+];
+export const exemplesPour = (role: Role) => EXEMPLES_ASSISTANT.filter((e) => !e.partie || peutAcceder(role, e.partie)).map((e) => e.texte);
 
 export const TEXTES_ASSISTANT = {
   panne: "Je n'arrive pas à répondre pour l'instant. Réessaie dans un moment, ou passe par le menu.",
@@ -39,8 +45,8 @@ export const TEXTES_ASSISTANT = {
 
 /* ---------- La mémoire de la conversation ---------- */
 
-/** `note` : ce que la cave a fait d'une fiche (inscrite, écartée), dit à l'IA au tour suivant. */
-export const schemaHistorique = z.array(z.object({ de: z.enum(["moi", "assistant", "note"]), texte: z.string() })).max(500);
+/** `note` : ce que la cave a fait d'une fiche (inscrite, écartée), dit à l'IA au tour suivant ; `fiche` : son numéro, si elle attend encore. */
+export const schemaHistorique = z.array(z.object({ de: z.enum(["moi", "assistant", "note"]), texte: z.string(), fiche: z.number().int().positive().optional() })).max(500);
 export type Historique = z.infer<typeof schemaHistorique>;
 
 /** Les derniers messages, en rôles alternés : une note se range dans le message suivant de la cave. */
@@ -54,8 +60,12 @@ export function enMessages(historique: Historique, phrase: string): { role: "use
     if (m.de === "note") notes.push(`[Note d'EnCave : ${texte}]`);
     else if (m.de === "assistant") messages.push({ role: "assistant", content: texte });
     else {
-      messages.push({ role: "user", content: [...notes, texte].join("\n") });
+      const contenu = [...notes, texte].join("\n");
       notes = [];
+      // Après une panne, deux messages de la cave se suivent : ils n'en font qu'un.
+      const dernier = messages.at(-1);
+      if (dernier?.role === "user") dernier.content += `\n${contenu}`;
+      else messages.push({ role: "user", content: contenu });
     }
   }
   // Une conversation commence par la cave (certains fournisseurs refusent l'inverse).
@@ -128,9 +138,9 @@ export const OUTILS = {
     partie: "gerer_reservations",
     description:
       "Prépare la fiche d'une nouvelle réservation, que la cave validera d'un bouton. À appeler dès que tu connais l'offre, la date, l'heure, le nombre de personnes et le nom. S'il en manque, demande-le d'abord. Marche aussi quand il y a plus de personnes que de places. N'inscrit rien.",
-    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, adultes: { type: "integer" }, enfants: { type: "integer" }, nom: { type: "string", description: "Recopié exactement comme la cave l'a dit" }, contact: { ...texteOuNul, description: "Téléphone ou e-mail, si la cave l'a donné" }, langue: choixOuNul(LANGUES), remarques: texteOuNul, corrige: { type: "boolean", description: "true : corrige la fiche déjà préparée, qui disparaît. false : une réservation de plus, même au même nom" } }),
+    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, adultes: { type: "integer" }, enfants: { type: "integer" }, nom: { type: "string", description: "Recopié exactement comme la cave l'a dit" }, contact: { ...texteOuNul, description: "Téléphone ou e-mail, si la cave l'a donné" }, langue: choixOuNul(LANGUES), remarques: texteOuNul, corrige_fiche: ouNul({ type: "integer", description: "Le numéro, lu dans la Note d'EnCave, de la fiche encore en attente que celle-ci remplace ; null pour une réservation de plus, même au même nom" }) }),
     schema: z
-      .object({ offre_id: z.string(), date, jour, heure, adultes: z.number().int().min(0).max(500), enfants: z.number().int().min(0).max(500), nom: z.string().trim().min(1).max(120), contact: texte, langue: z.enum(LANGUES).nullish(), remarques: texte, corrige: z.boolean().nullish() })
+      .object({ offre_id: z.string(), date, jour, heure, adultes: z.number().int().min(0).max(500), enfants: z.number().int().min(0).max(500), nom: z.string().trim().min(1).max(120), contact: texte, langue: z.enum(LANGUES).nullish(), remarques: texte, corrige_fiche: z.number().int().positive().nullish() })
       .superRefine(jourJuste),
   },
   preparer_blocage: {
@@ -195,7 +205,8 @@ export function consignesConversation(c: ContexteConversation): string {
       ? [
           "- Tu n'écris rien toi-même. Pour inscrire ou bloquer, tu prépares une fiche avec l'outil ; elle s'affiche sous ta réponse, et c'est la cave qui touche le bouton. Ne dis jamais que c'est fait : dis que la fiche est prête. Ne recopie pas toute la fiche dans ta réponse.",
           "- Trop de monde pour les places libres n'est pas un refus : la cave connaît son caveau. Prépare quand même la fiche et dis combien de places manquent ; elle a un bouton pour inscrire malgré tout.",
-          "- Si la cave corrige une fiche, prépare une nouvelle fiche complète avec « corrige » à true. Une deuxième réservation pour la même personne n'est pas une correction.",
+          "- Si la cave corrige une fiche encore en attente, prépare la nouvelle fiche complète et donne le numéro de l'ancienne dans « corrige_fiche ». Une deuxième réservation pour la même personne n'est pas une correction. Ne cite jamais ces numéros à ton interlocuteur.",
+          "- Si la fiche est déjà validée, la réservation existe : ne prépare pas de nouvelle fiche, elle serait inscrite deux fois. Cherche la réservation, donne le bouton vers elle et dis ce qu'il faut y changer.",
         ]
       : ["- Tu n'écris rien, et le rôle de ton interlocuteur ne permet ni d'inscrire ni de bloquer : dis-le-lui simplement, sans parler de fiche."]),
     "- Pour le reste (modifier, annuler, confirmer, rembourser, fermer des jours, répondre à un visiteur), dis franchement que tu ne le fais pas encore et donne le bouton vers le bon endroit avec l'outil des liens. S'il s'agit d'une réservation précise, cherche-la et donne le bouton vers elle, pas vers l'agenda. Ne décris pas le bouton : dis ce que tu as trouvé et ce qu'il reste à faire une fois là-bas (« Je ne peux pas encore lui répondre à ta place. Ouvre sa demande et écris-lui ton prix. »).",

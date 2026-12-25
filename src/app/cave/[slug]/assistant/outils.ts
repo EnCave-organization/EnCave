@@ -15,10 +15,10 @@ import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { formaterChf, libelleDuree, libellePrix } from "@/domaine/offres/format";
 import { texteDans } from "@/domaine/offres/regles";
 import { LIBELLES_CANAL, LIBELLES_STATUT, normaliserContact, personnes, refusDuCreneau, tientDesPlaces } from "@/domaine/reservations/regles";
-import { ficheVisee, type Carte, type LienAssistant } from "./types";
+import { memeInscription, type Carte, type LienAssistant } from "./types";
 
 /** Ce qu'une question accumule : les fiches et les liens à montrer, et tout ce qui a été dit ou lu. */
-export type Atelier = { cave: Cave; role: Role; maintenant: Date; cartes: Carte[]; liens: LienAssistant[]; lus: string[] };
+export type Atelier = { cave: Cave; role: Role; maintenant: Date; cartes: Carte[]; liens: LienAssistant[]; lus: string[]; fichesEnAttente: number[] };
 
 const { lignesMax, joursPlacesMax, joursReservationsMax } = REGLAGES_CONVERSATION;
 
@@ -139,6 +139,8 @@ const EXECUTEURS: Executeurs = {
   async preparer_inscription(a, x) {
     if (x.adultes + x.enfants < 1) return { erreur: "Il faut au moins une personne." };
     if (!nomConnu(x.nom, a.lus)) return { erreur: `Personne n'a dit « ${x.nom} ». Recopie le nom exactement comme la cave l'a écrit, ou demande-le.` };
+    if (x.corrige_fiche && !a.fichesEnAttente.includes(x.corrige_fiche))
+      return { erreur: "Cette fiche n'attend plus. Si elle est validée, la réservation existe : cherche-la et donne le lien vers elle. Sinon, prépare la fiche avec « corrige_fiche » à null." };
     const contact = x.contact ? normaliserContact(x.contact) : null;
     if (contact && !contact.email && !contact.telephone) return { erreur: "Ce contact n'est ni un e-mail ni un téléphone. Demande-le, ou laisse null." };
     const c = await creneauVise(a, x);
@@ -148,7 +150,7 @@ const EXECUTEURS: Executeurs = {
     const n = x.adultes + x.enfants;
     const carte: Carte = {
       type: "inscrire", offreId: c.offreId, offre: c.offre, date: x.date, jour: libelleJour(x.date), heure: x.heure, adultes: x.adultes, enfants: x.enfants,
-      nom: x.nom, contact: x.contact ?? "", langue: x.langue ?? LANGUE_DE_SAISIE, restantes: c.restantes, peutForcer: c.restantes < n, remarques: x.remarques ?? "", corrige: x.corrige ?? false,
+      nom: x.nom, contact: x.contact ?? "", langue: x.langue ?? LANGUE_DE_SAISIE, restantes: c.restantes, peutForcer: c.restantes < n, remarques: x.remarques ?? "", corrige: x.corrige_fiche ?? null,
     };
     ajouterCarte(a, carte);
     return {
@@ -190,12 +192,12 @@ async function creneauVise(a: Atelier, x: { offre_id: string; date: string; heur
   return { erreur: "Cette offre n'a pas de créneau à venir à cette heure-là.", creneaux_du_jour: creneaux.map((p) => ({ offre: p.offre, offre_id: p.offreId, heure: p.heure, places_libres: refusDuCreneau(p.etat) ? 0 : p.restantes })) };
 }
 
-/** Une fiche corrigée pendant la réponse remplace la première ; le même blocage préparé deux fois n'en fait qu'un. */
+/** La même fiche préparée deux fois dans une réponse n'en fait qu'une ; la deuxième garde le numéro que la première corrigeait. */
 function ajouterCarte(a: Atelier, carte: Carte) {
-  const i = carte.type === "inscrire" ? ficheVisee(a.cartes, carte) : a.cartes.findIndex((c) => c.type === "bloquer" && c.offreId === carte.offreId && c.date === carte.date && c.heure === carte.heure);
+  const memeBlocage = (c: Carte) => c.type === "bloquer" && carte.type === "bloquer" && c.offreId === carte.offreId && c.date === carte.date && c.heure === carte.heure;
+  const i = a.cartes.findIndex((c) => memeBlocage(c) || memeInscription(c, carte));
   const avant = a.cartes[i];
-  // Elle garde ce que disait la première : corriger une fiche de cette réponse ne touche pas aux réponses d'avant.
-  const nouvelle = carte.type === "inscrire" && avant?.type === "inscrire" ? { ...carte, corrige: avant.corrige } : carte;
+  const nouvelle = carte.type === "inscrire" && avant?.type === "inscrire" ? { ...carte, corrige: carte.corrige ?? avant.corrige } : carte;
   a.cartes = [...a.cartes.filter((_, j) => j !== i), nouvelle];
 }
 

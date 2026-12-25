@@ -24,7 +24,7 @@ export async function repondre(
   const propre = phrase.trim().slice(0, REGLAGES_CONVERSATION.longueurMaxPhrase);
   if (!propre) return enErreur("Écris-moi ta question, ou touche Parler.");
   const conversation = enMessages(historique, propre);
-  const a: Atelier = { cave, role: qui.role, maintenant, cartes: [], liens: [], lus: conversation.filter((m) => m.role === "user").map((m) => m.content) };
+  const a: Atelier = { cave, role: qui.role, maintenant, cartes: [], liens: [], lus: conversation.filter((m) => m.role === "user").map((m) => m.content), fichesEnAttente: historique.flatMap((h) => h.fiche ?? []) };
   const consignes = consignesConversation({
     cave: cave.nom,
     prenom: qui.nom.split(" ")[0],

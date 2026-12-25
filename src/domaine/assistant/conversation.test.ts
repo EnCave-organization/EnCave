@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { consignesConversation, enBlocs, enMessages, nettoyerReponse, nomConnu, OUTILS, outilsPour } from "./conversation";
+import { consignesConversation, exemplesPour, enBlocs, enMessages, nettoyerReponse, nomConnu, OUTILS, outilsPour } from "./conversation";
 
 describe("la mémoire de la conversation", () => {
   it("garde les tours, et range ce qu'est devenue une fiche dans le message suivant de la cave", () => {
@@ -21,7 +21,7 @@ describe("la mémoire de la conversation", () => {
   });
 
   it("une longue conversation garde la fin", () => {
-    const h = Array.from({ length: 80 }, (_, i) => ({ de: "moi" as const, texte: `n${i}` }));
+    const h = Array.from({ length: 80 }, (_, i) => ({ de: i % 2 ? ("assistant" as const) : ("moi" as const), texte: `n${i}` }));
     const m = enMessages(h, "fin");
     expect(m.length).toBe(31);
     expect(m.at(-1)!.content).toBe("fin");
@@ -34,6 +34,15 @@ describe("les consignes", () => {
     const c = consignesConversation({ cave: "Trois Murets", prenom: "Claire", role: "bureau", aujourdhui: "2026-12-25", heure: "15:44", horizonJours: 180, offres: [] });
     expect(c).toContain("vendredi 2026-12-25, 15:44");
     expect(c).toContain("samedi 2027-01-02");
+  });
+
+  it("après une panne, deux messages de la cave de suite n'en font qu'un", () => {
+    expect(enMessages([{ de: "moi", texte: "Qui vient ?" }], "Qui vient ?")).toEqual([{ role: "user", content: "Qui vient ?\nQui vient ?" }]);
+  });
+
+  it("les exemples suivent le rôle", () => {
+    expect(exemplesPour("accueil")).toHaveLength(2);
+    expect(exemplesPour("proprietaire")).toHaveLength(4);
   });
 
   it("l'accueil n'a pas de fiches : les consignes n'en promettent pas", () => {

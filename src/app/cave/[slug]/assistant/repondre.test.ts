@@ -33,7 +33,7 @@ function ia(...suite: MessageRecu[]) {
   return { dialoguer, recus, vus: () => vus };
 }
 const creneau = (m: object = {}) => ({ offreId: "o-deg", offre: "Dégustation", date: "2026-12-12", heure: "10:00", restantes: 12, capacite: 12, etat: "ouvert", ...m });
-const fiche = (m: object = {}) => outil("preparer_inscription", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe Bovier", contact: null, langue: null, remarques: null, corrige: false, ...m });
+const fiche = (m: object = {}) => outil("preparer_inscription", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe Bovier", contact: null, langue: null, remarques: null, corrige_fiche: null, ...m });
 const poser = (dialoguer: Dialogueur, phrase = "6 personnes samedi 10h, groupe Bovier", qui: { role: "proprietaire" | "accueil"; nom: string } = claire, historique: Parameters<typeof repondre>[2] = []) => repondre(cave, qui, historique, phrase, { maintenant, dialoguer });
 
 beforeEach(() => {
@@ -160,29 +160,44 @@ describe("les droits et les liens", () => {
 });
 
 describe("les fiches dans la conversation", () => {
-  const carte: CarteInscrire = { type: "inscrire", offreId: "o", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 6, enfants: 0, nom: "Müller", contact: "", langue: "fr", restantes: 12, peutForcer: false, remarques: "", corrige: false };
+  const carte: CarteInscrire = { type: "inscrire", offreId: "o", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 6, enfants: 0, nom: "Müller", contact: "", langue: "fr", restantes: 12, peutForcer: false, remarques: "", corrige: null };
   const tour: Tour = { de: "assistant", texte: "La fiche est prête.", cartes: [carte], liens: [], etats: {} };
 
-  it("une fiche corrigée remplace l'ancienne ; une fiche déjà inscrite ne bouge pas", () => {
-    expect(remplacerFiches([tour], [{ ...carte, heure: "16:00", corrige: true }])[0]).toMatchObject({ etats: { 0: { etat: "remplacee" } } });
-    const faite: Tour = { ...tour, etats: { 0: { etat: "faite", texte: "Inscrite." } } };
-    expect(remplacerFiches([faite], [carte])[0]).toMatchObject({ etats: { 0: { etat: "faite" } } });
+  const etats = (ts: Tour[]) => ts.map((t) => t.de === "assistant" && t.etats);
+
+  it("une correction remplace la fiche dont elle donne le numéro, et elle seule", () => {
+    const rey: Tour = { ...tour, cartes: [{ ...carte, nom: "Rey" }] };
+    const a15: Tour = { ...tour, cartes: [{ ...carte, heure: "15:00" }] };
+    // « Celle de 10 h à 11 h », avec deux fiches Müller le même jour.
+    expect(etats(remplacerFiches([tour, a15], [{ ...carte, heure: "11:00", corrige: 1 }]))).toEqual([{ 0: { etat: "remplacee" } }, {}]);
+    // « Les deux à 16 h » : deux corrections dans une réponse.
+    expect(etats(remplacerFiches([tour, rey], [{ ...carte, heure: "16:00", corrige: 1 }, { ...carte, nom: "Rey", heure: "16:00", corrige: 2 }]))).toEqual([{ 0: { etat: "remplacee" } }, { 0: { etat: "remplacee" } }]);
   });
 
-  it("une deuxième réservation au même nom n'efface pas la première", () => {
+  it("une deuxième réservation au même nom n'efface pas la première ; une fiche identique ne reste pas en double ; une fiche inscrite ne bouge pas", () => {
     expect(remplacerFiches([tour], [{ ...carte, date: "2026-12-13" }])).toEqual([tour]);
+    expect(etats(remplacerFiches([tour], [carte]))).toEqual([{ 0: { etat: "remplacee" } }]);
+    const faite: Tour = { ...tour, etats: { 0: { etat: "faite", texte: "Inscrite." } } };
+    expect(remplacerFiches([faite], [{ ...carte, corrige: 1 }])).toEqual([faite]);
   });
 
-  it("dans une même réponse : deux heures donnent deux fiches, une correction n'en laisse qu'une", async () => {
-    const deux = [creneau(), creneau({ heure: "15:00" })];
-    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: deux });
-    expect((await poser(ia(fiche(), fiche({ heure: "15:00" })).dialoguer)).cartes).toHaveLength(2);
-    expect((await poser(ia(fiche(), fiche({ heure: "15:00", corrige: true })).dialoguer)).cartes).toEqual([expect.objectContaining({ heure: "15:00", corrige: false })]);
+  it("deux corrections dans une réponse donnent deux fiches, chacune avec son numéro", async () => {
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ heure: "15:00" })] });
+    const historique = enHistorique([{ de: "moi", texte: "Bovier et Zufferey à 10 h" }, { ...tour, cartes: [{ ...carte, nom: "Bovier" }, { ...carte, nom: "Zufferey" }] }]);
+    const r = await poser(ia(fiche({ nom: "Bovier", heure: "15:00", corrige_fiche: 1 }), fiche({ nom: "Zufferey", heure: "15:00", corrige_fiche: 2 })).dialoguer, "les deux à 15 h", claire, historique);
+    expect(r.cartes).toEqual([expect.objectContaining({ nom: "Bovier", corrige: 1 }), expect.objectContaining({ nom: "Zufferey", corrige: 2 })]);
+  });
+
+  it("une fiche déjà validée ne se corrige pas : l'IA est renvoyée vers la réservation", async () => {
+    const historique = enHistorique([{ de: "moi", texte: "Müller à 10 h" }, { ...tour, etats: { 0: { etat: "faite", texte: "Inscrite." } } }]);
+    const i = ia(fiche({ nom: "Müller", corrige_fiche: 1 }));
+    expect((await poser(i.dialoguer, "en fait Müller, c'est à 16 h", claire, historique)).cartes).toEqual([]);
+    expect(i.recus[0]).toEqual({ erreur: expect.stringContaining("la réservation existe") });
   });
 
   it("l'IA sait ce qu'est devenue la fiche, et ne relit pas les pannes", () => {
     const h = enHistorique([{ de: "moi", texte: "a" }, { ...tour, etats: { 0: { etat: "faite", texte: "Inscrite." } } }, { de: "assistant", texte: "panne", cartes: [], liens: [], etats: {}, erreur: true }]);
     expect(h.map((x) => x.de)).toEqual(["moi", "assistant", "note"]);
-    expect(h[2].texte).toMatch(/Müller.*2026-12-12.*validée/);
+    expect(h[2].texte).toMatch(/fiche n° 1.*Müller.*2026-12-12.*validée/);
   });
 });

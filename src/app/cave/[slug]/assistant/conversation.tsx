@@ -4,6 +4,7 @@
  * il se souvient de la conversation ; une inscription ou un blocage s'affiche en fiche, et ne se fait qu'au geste de la cave.
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { Check, Mic, Send, Sparkles, Square } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
@@ -11,7 +12,8 @@ import { formatEnregistrement } from "@/composants/micro";
 import { Lien } from "@/composants/attente";
 import { REGLES_DICTEE } from "@/domaine/offres/dictee";
 import { LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
-import { enBlocs, EXEMPLES_ASSISTANT } from "@/domaine/assistant/conversation";
+import { enBlocs, exemplesPour } from "@/domaine/assistant/conversation";
+import { peutAcceder, type Role } from "@/domaine/connexion/regles";
 import { bloquer, demander, dicter, inscrire } from "./actions";
 import { abonner, conversationDe, garder } from "./memoire";
 import { enHistorique, remplacerFiches, type Carte, type CarteBloquer, type CarteInscrire, type EtatCarte, type ReponseAssistant, type Tour } from "./types";
@@ -135,13 +137,13 @@ function Fiche({ carte, etat, enCours, onEcarter, onInscrire, onBloquer }: { car
 }
 
 const COUPURE: ReponseAssistant = { texte: "La connexion a coupé. Ta question n'est pas perdue : renvoie-la.", cartes: [], liens: [], erreur: true };
-const accueil = (prenom: string): Tour[] => [
-  { de: "assistant", texte: `Bonjour ${prenom}. Demande-moi ce que tu veux sur tes réservations, tes places ou tes visiteurs, ou dicte-moi une réservation. Je n'inscris rien sans ton accord.`, cartes: [], liens: [], etats: {} },
+const accueil = (prenom: string, role: Role): Tour[] => [
+  { de: "assistant", texte: `Bonjour ${prenom}. ${peutAcceder(role, "gerer_reservations") ? "Demande-moi ce que tu veux sur tes réservations, tes places ou tes visiteurs, ou dicte-moi une réservation. Je n'inscris rien sans ton accord." : "Demande-moi ce que tu veux sur les réservations, les places ou les offres."}`, cartes: [], liens: [], etats: {} },
 ];
 
-export function Conversation({ slug, membre, nom, micro }: { slug: string; membre: string; nom: string; micro: boolean }) {
+export function Conversation({ slug, membre, nom, role, micro }: { slug: string; membre: string; nom: string; role: Role; micro: boolean }) {
   const prenom = nom.split(" ")[0];
-  const [depart] = useState(() => accueil(prenom));
+  const [depart] = useState(() => accueil(prenom, role));
   const lire = () => conversationDe(membre) ?? depart;
   const tours = useSyncExternalStore(abonner, lire, () => depart);
   const changer = (f: (x: Tour[]) => Tour[]) => garder(membre, f(lire()));
@@ -179,7 +181,8 @@ export function Conversation({ slug, membre, nom, micro }: { slug: string; membr
     demarrer(async () => {
       try {
         ajouter(repondu(await demander(slug, historique, p)));
-      } catch {
+      } catch (e) {
+        unstable_rethrow(e); // Session finie : on va à la connexion.
         setTexte(p);
         ajouter(repondu(COUPURE));
       }
@@ -210,7 +213,8 @@ export function Conversation({ slug, membre, nom, micro }: { slug: string; membr
         try {
           const { phrase, reponse } = await dicter(slug, fd);
           ajouter(...(phrase ? [{ de: "moi" as const, texte: phrase, voix: true }] : []), repondu(reponse));
-        } catch {
+        } catch (e) {
+          unstable_rethrow(e);
           ajouter(repondu({ ...COUPURE, texte: "La connexion a coupé pendant l'envoi du message. Redis-le, ou écris-le." }));
         }
       });
@@ -228,7 +232,8 @@ export function Conversation({ slug, membre, nom, micro }: { slug: string; membr
     demarrer(async () => {
       try {
         noter(i, j, await faire());
-      } catch {
+      } catch (e) {
+        unstable_rethrow(e);
         // On ne sait pas si l'écriture a eu lieu : on envoie vérifier plutôt que de laisser recommencer.
         noter(i, j, { etat: "refusee", texte: "La connexion a coupé. Regarde dans l'agenda si c'est fait avant de recommencer." });
       }
@@ -317,7 +322,7 @@ export function Conversation({ slug, membre, nom, micro }: { slug: string; membr
               Essaie par exemple
             </p>
             <div className="chips chat-tips" role="group" aria-labelledby="chat-exemples">
-              {EXEMPLES_ASSISTANT.map((e) => (
+              {exemplesPour(role).map((e) => (
                 <button key={e} type="button" className="ec-chip" onClick={() => poser(e)} aria-disabled={enCours || ecoute || undefined}>
                   {e}
                 </button>

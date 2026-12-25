@@ -20,7 +20,7 @@ vi.mock("./repondre", () => ({ enErreur: (texte: string) => ({ texte, cartes: []
 import { demander, dicter, inscrire } from "./actions";
 import type { CarteInscrire } from "./types";
 
-const carte: CarteInscrire = { type: "inscrire", offreId: "o1", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 13, enfants: 0, nom: "Groupe Bovier", contact: "", langue: "fr", restantes: 12, peutForcer: true, remarques: "", corrige: false };
+const carte: CarteInscrire = { type: "inscrire", offreId: "o1", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 13, enfants: 0, nom: "Groupe Bovier", contact: "", langue: "fr", restantes: 12, peutForcer: true, remarques: "", corrige: null };
 
 beforeEach(() => {
   compterIp.mockReset().mockResolvedValue(0);
