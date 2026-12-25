@@ -244,6 +244,20 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
     expect(ancien.etat).toBe("echec");
   });
 
+  it("visite déplacée deux fois : seul le dernier changement reste à faire et repart", async () => {
+    const cave = await nouvelleCave("np-deplacee");
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    await avecCave(cave.id, async (tx) => {
+      const change = (de: string, vers: string, creeLe: string) => ({ caveId: cave.id, reservationId: id, type: "modification" as const, langue: "de" as const, etat: "echec" as const, tentatives: TENTATIVES_MAX, details: { de, vers, heure: "10:00" }, creeLe: new Date(creeLe) });
+      await tx.insert(messagesVisiteur).values([change("2026-12-10", "2026-12-12", "2026-12-01T10:00:00Z"), change("2026-12-12", "2026-12-15", "2026-12-01T11:00:00Z")]);
+    }, b);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["modification"]);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+    const etats = (await messages(cave, id)).filter((m) => m.type === "modification").map((m) => [(m.details as { vers: string }).vers, m.etat]);
+    expect(Object.fromEntries(etats)).toEqual({ "2026-12-12": "echec", "2026-12-15": "envoye" });
+  });
+
   it("e-mail retiré après un premier échec : la ligne reste, puis le bon e-mail relance le message", async () => {
     const cave = await nouvelleCave("np-retire");
     const id = await avecMessage(cave, await degustation(cave), "echec");
