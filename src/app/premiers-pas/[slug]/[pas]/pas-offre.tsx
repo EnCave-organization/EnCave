@@ -14,15 +14,18 @@ export async function PasOffre({ cave, offreDemandee, dictee }: { cave: CaveConn
   const existante = offres.find((o) => o.id === offreDemandee) ?? offres.find((o) => !o.archiveeLe) ?? null;
   const affiches: ModeleAffiche[] = modeles.map((m) => ({ position: m.position, titre: m.titre, prixCentimes: m.prixCentimes, dureeMinutes: m.dureeMinutes, places: m.places }));
   const prix = existante?.prixCentimes;
+  // La dictée revient sur cette même page, que Next garde à l'écran : la clé fait repartir les champs et le dictaphone de l'offre montrée.
+  const cle = existante?.id ?? "neuve";
   return (
     <>
       <Barre pas="offre" retour={`/premiers-pas/${cave.slug}/cave`} />
       <h1 className="title-page">{TITRES_PAS.offre.titre}</h1>
       <p className="sum">{TITRES_PAS.offre.phrase}</p>
       <div className="pas-dicter">
-        <Dictaphone slug={cave.slug} action={dicterPremiereOffre.bind(null, cave.slug)} />
+        <Dictaphone key={cle} slug={cave.slug} action={dicterPremiereOffre.bind(null, cave.slug)} />
       </div>
       <FormulaireOffre
+        key={cle}
         slug={cave.slug}
         modeles={affiches}
         dictee={dictee}
