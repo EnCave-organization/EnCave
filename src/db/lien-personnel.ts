@@ -45,7 +45,7 @@ export type ReservationVisiteur = {
 
 /** Les heures où le visiteur peut passer : créneau ouvert (délai minimum compris), assez de places. */
 async function heuresLibres(tx: Transaction, cave: Cave, r: typeof reservations.$inferSelect, maintenant: Date) {
-  const dispo = await lireDisponibilites(tx, r.id);
+  const dispo = await lireDisponibilites(tx, r.id, r.date);
   const toutes = await tx
     .select({ id: offres.id, statut: offres.statut, archiveeLe: offres.archiveeLe, personnesMax: offres.personnesMax, dureeMinutes: offres.dureeMinutes, delaiMinHeures: offres.delaiMinHeures, modeDisponibilite: offres.modeDisponibilite })
     .from(offres);

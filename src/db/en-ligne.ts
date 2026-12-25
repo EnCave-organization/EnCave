@@ -25,7 +25,7 @@ import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, estH
 import { couleurValide, creneauVisible, empreinte, issueEnLigne, refusCreneau, verifierFormulaire, type IssueEnLigne } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import type { AssistantIa } from "@/domaine/visibilite-ia/regles";
-import { emailValide } from "@/domaine/connexion/regles";
+import { emailValide, normaliserEmail } from "@/domaine/connexion/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { lieuDans, nomsOptionsDans, texteDans, textesEnFrancais } from "@/domaine/offres/regles";
 import { montantReservation, normaliserContact, PERSONNES_MAX, type OptionReservee } from "@/domaine/reservations/regles";
@@ -139,7 +139,7 @@ export async function lireModule(
     async (tx) => {
       const toutes = await chargerOffres(tx);
       const visibles = toutes.filter((o) => texteVisible(o, langue));
-      const dispo = await lireDisponibilites(tx);
+      const dispo = await lireDisponibilites(tx, undefined, dernierJour);
       const calc = toutes.map(enCalendrier);
       const ctx = contexteDe(cave, maintenant);
       const ouverts = (o: OffreEnBase, date: string) =>
@@ -312,7 +312,7 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
 }
 
 async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant: Date, signature: string): Promise<ResultatEnLigne> {
-  const { email } = normaliserContact(d.email);
+  const email = normaliserEmail(d.email);
   const demandeId = await demandeEnLigneVerrouillee(tx, email, d.offreId);
   const o = await offreVerrouillee(tx, d.offreId);
   const [complete] = await chargerOffres(tx, o.id);
@@ -330,7 +330,7 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   const langue = d.langue;
   const { telephone } = normaliserContact(d.telephone);
   // Visiteur retrouvé par son e-mail, jamais par le nom ; un inconnu ne modifie jamais une fiche existante.
-  const [connu] = await tx.select().from(visiteurs).where(eq(visiteurs.email, email!)).limit(1);
+  const [connu] = await tx.select().from(visiteurs).where(eq(visiteurs.email, email)).limit(1);
   let visiteurId = connu?.id;
   if (!connu) {
     const [v] = await tx.insert(visiteurs).values({ caveId: cave.id, nom: d.nom.trim(), email, telephone, langue }).returning({ id: visiteurs.id });

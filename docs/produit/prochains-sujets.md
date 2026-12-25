@@ -18,7 +18,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 ## La file des codeurs
 > Recoupée le 25.12.2026 avec les corrections du pilote et [[produit/preparer-la-suisse]] (D-152). Les lettres renvoient aux PR de [[produit/plans/mvp-suite]], qui ont leurs tests : pas besoin de rappeler le `planificateur`. La PR qui finit une ligne la retire d'ici. « Pris » : un thread y travaille, une routine n'y touche pas.
 
-**Déjà pris** par le thread « Trouver ce qui manque au pilote » : l'heure libre, la coupure de réseau et l'e-mail faux (PR 168), puis les messages non partis, « Un souci ? », l'offre dictée et le lien secret de l'agenda (PR suivante).
+**Déjà pris** par le thread « Trouver ce qui manque au pilote » : les messages non partis, « Un souci ? », l'offre dictée et le lien secret de l'agenda (la PR qui suit la 168). L'heure libre, la coupure de réseau et l'e-mail faux sont mergés (PR 168).
 
 **À coder, dans cet ordre**
 
@@ -26,7 +26,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 |---|---|---|---|
 | C | Terrain d'essai d'une cave ordinaire (sujet 1) | tout de suite | **pris**, « Créer une cave d'essai ordinaire » |
 | – | Pages légales liées sur la vitrine, formulaires ouverts dans deux onglets | tout de suite | **pris**, « Coder la suite du MVP » |
-| A | Compter dès le premier jour ce qui ne se rattrape pas | après la PR 168 | **pris**, « Coder la suite du MVP » |
+| A | Compter dès le premier jour ce qui ne se rattrape pas | tout de suite | **pris**, « Coder la suite du MVP » |
 | – | Lire en français le brouillon allemand de l'assistant avant de l'envoyer (`recevoirDemande` ne remplit pas `reponseFr`) | après A, même fichier ; petit, sans plan | **pris**, « Coder la suite du MVP » |
 | D | Recopier son carnet sans écrire aux clients (sujet 2) | après A | **pris**, « Coder la suite du MVP » |
 | B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | après D et la PR qui suit la 168 | **pris**, « Coder la suite du MVP » |
@@ -42,7 +42,7 @@ B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'e-mail du bilan (sujet 6), l'alerte sur le téléphone (sujet 5).
-- **Attend un geste de Sam :** `encave.ch`, le contact d'aide, les textes légaux et la mention de TVA, les e-mails en réel, Vercel Pro (et avec lui la reprise des envois plusieurs fois par jour), l'application Meta, l'accès à la fiche Google.
+- **Attend un geste de Sam :** `encave.ch`, le contact d'aide, les textes légaux, les e-mails en réel, Vercel Pro (et avec lui la reprise des envois plusieurs fois par jour), l'application Meta, l'accès à la fiche Google.
 - **Attend la première cave :** les outils d'écriture de l'assistant, « payé sur place », la liste imprimable, l'essai du souvenir de dégustation (à la main).
 - **Attend cinq caves qui paient, ou plus tard :** la fiche Google et les portails, et tout le travail suisse. Le recoupement n'a rien trouvé de suisse à coder aujourd'hui.
 
