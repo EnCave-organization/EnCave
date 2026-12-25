@@ -62,7 +62,7 @@ test("la lecture passe outre un fichier à moitié écrit et ne relit pas les jo
   };
   const lire = lecteur(fichiers, "bureaux");
   const quand = Date.parse(a("12:00"));
-  assert.deepEqual((await lire(quand)).map((x) => x.id), ["h"]);
+  assert.deepEqual((await lire(quand)).activites.map((x) => x.id), ["h"]);
   await lire(quand);
   assert.equal(lus.filter((p) => p.includes("12-23")).length, 1);
 });
@@ -79,14 +79,29 @@ test("un fichier inchangé n'est pas relu, un fichier refusé n'arrête pas les 
       return { bytes: new TextEncoder().encode(contenu[path]) };
     },
   };
-  const lire = lecteur(fichiers, "bureaux"), ids = async () => (await lire(Date.parse(a("12:00")))).map((x) => x.id);
+  const lire = lecteur(fichiers, "bureaux"), ids = async () => (await lire(Date.parse(a("12:00")))).activites.map((x) => x.id);
   assert.deepEqual(await ids(), ["x"]);
   limite = false; lectures = [];
   assert.deepEqual(await ids(), ["x", "y"]);
-  assert.deepEqual(lectures, ["bureaux/2026-12-25/y.json"]);
+  assert.deepEqual(lectures, ["bureaux/2026-12-25/y.json", "bureaux/github.json"]);
   contenu["bureaux/2026-12-25/x.json"] = mission("x-bis"); lectures = [];
   assert.deepEqual((await ids()).sort(), ["x-bis", "y"]);
-  assert.deepEqual(lectures, ["bureaux/2026-12-25/x.json"]);
+  assert.deepEqual(lectures, ["bureaux/2026-12-25/x.json", "bureaux/github.json"]);
+});
+
+test("des lectures refusées après une première réussie ne passent pas pour du direct", async () => {
+  let refus = null, titre = "Offre A";
+  const lire = lecteur({
+    list: async () => ({ entries: [{ path: "bureaux/github.json", size: 1 }] }),
+    read: async () => { if (refus) throw refus; return { bytes: new TextEncoder().encode(JSON.stringify({ activites: [{ id: titre, agent: "ci", debut: a("10:00"), fin: a("10:10") }] })) }; },
+  }, "bureaux"), tour = () => lire(Date.parse(a("12:00")));
+  assert.equal((await tour()).echec, null);
+  refus = { code: "rate_limited", retryAfterMs: 120_000 };
+  const { echec, activites } = await tour();
+  assert.deepEqual([echec, activites[0].id], [refus, "Offre A"]);
+  // Le relevé GitHub peut changer sans changer de taille : il est toujours relu.
+  refus = null; titre = "Offre B";
+  assert.equal((await tour()).activites[0].id, "Offre B");
 });
 
 test("rien de lisible : la lecture échoue avec sa raison", async () => {

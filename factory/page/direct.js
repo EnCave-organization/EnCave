@@ -16,8 +16,9 @@ export function fusionner(threads, github, maintenant) {
   return [...dites, ...devinees].sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
 }
 
-// `fichiers` est la capacité « files » de la page. Elle limite le nombre d'appels : un fichier n'est relu que si sa
-// taille a changé, et un fichier qui ne passe pas est repris au tour suivant sans bloquer les autres.
+// `fichiers` est la capacité « files » de la page. Elle limite le nombre d'appels : le journal d'un thread, qui
+// grossit à chaque signalement, n'est relu que si sa taille a changé. Un fichier qui ne passe pas ne bloque pas les
+// autres : `echec` dit pourquoi il manque, et il est repris au tour suivant.
 export function lecteur(fichiers, dossier) {
   const lus = new Map(); // chemin → { taille, contenu }
   return async (maintenant) => {
@@ -34,7 +35,7 @@ export function lecteur(fichiers, dossier) {
     const threads = entrees.filter((e) => jourDe(e) >= depuis);
     let echec = null;
     await Promise.all([...threads, ...(github ? [github] : [])].map(async (e) => {
-      if (lus.has(e.path) && lus.get(e.path).taille === e.size) return;
+      if (e !== github && lus.has(e.path) && lus.get(e.path).taille === e.size) return;
       try {
         const { bytes } = await fichiers.read(e.path);
         // La taille réellement lue : une lecture en retard sur la liste sera refaite.
@@ -46,6 +47,6 @@ export function lecteur(fichiers, dossier) {
       }
     }));
     if (echec && !lus.size) throw echec;
-    return fusionner(threads.flatMap((e) => lus.get(e.path)?.contenu ?? []), github && lus.get(github.path)?.contenu, maintenant);
+    return { echec, activites: fusionner(threads.flatMap((e) => lus.get(e.path)?.contenu ?? []), github && lus.get(github.path)?.contenu, maintenant) };
   };
 }
