@@ -1000,5 +1000,5 @@ maj: 2026-12-25
 **Alternatives écartées :** rester sur la Suisse romande ; viser plus de cent caves, ce qui demanderait des gens sur place.
 **Ne change pas :** la porte du rang 1 (cinq caves qui paient et utilisent l'agenda chaque semaine) passe avant tout, et rien ne se code pour une autre région d'ici là.
 **Précise :** D-003.
-**Décidé par :** Sam (l'horizon, Vaud en deuxième, environ cent caves), agent (les jalons)
+**Décidé par :** Sam (l'horizon, Vaud en deuxième, environ cent caves), agent (les jalons, les raisons, et l'arrêt du code pour une autre région avant la porte du rang 1)
 **Statut :** active

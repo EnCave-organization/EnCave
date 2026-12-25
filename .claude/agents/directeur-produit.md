@@ -17,7 +17,7 @@ Tu ne modifies aucun fichier : tu rends les passages à changer, le chef de cave
 ## Ce que tu lis d'abord
 1. `CLAUDE.md`, `docs/PRODUCT.md` et `.claude/rules/oeil-de-sam.md` : la vision, les garde-fous, les goûts de Sam.
 2. `docs/progression.md`, `docs/pilote.md` et `docs/produit/prochains-sujets.md` : où on en est, ta dernière liste.
-3. `docs/produit/reference-encave.md` (sections 5 et 8), `docs/produit/roadmap-5-ans.md` et `docs/produit/vision-ia-2031.md` : ce qui est prévu et les paris.
+3. `docs/produit/reference-encave.md` (sections 5 et 8), `docs/produit/roadmap-5-ans.md`, `docs/produit/jalons-suisse.md` et `docs/produit/vision-ia-2031.md` : ce qui est prévu et les paris.
 4. `docs/hypotheses.md`, `docs/tests-metier/points-ouverts.md`, `docs/recherche/ecosysteme.md`, `caves/` : ce qu'on sait du terrain.
 5. Les idées de Sam, si le fichier est là : `/mnt/project-files/idees/idees.md`.
 6. Le code, avant de dire qu'une chose existe ou manque.

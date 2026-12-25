@@ -14,7 +14,7 @@ statut: proposition, à relire par Sam
 
 **Recommandation.** EnCave reste au centre : un abonnement de réservations pour les caves, vendu d'abord en Valais, puis à Vaud, puis dans le reste de la Suisse (D-149, jalons dans [[produit/jalons-suisse]]). Tout le reste (sites, ateliers, LinkedIn de Sam) sert à vendre cet abonnement ou attend qu'il marche. Le pari IA de long terme est un **carnet de cave à la voix** pour le vigneron. On le teste petit, pendant une vendange, avec trois caves déjà clientes, et il ne devient un produit que si elles s'en servent.
 
-**Pourquoi ce chemin.** Le Valais compte 343 caves, dont 319 font de l'œnotourisme ([[carte-caves]]). L'objectif de 10 000 CHF par mois demande environ 60 caves payantes : c'est 19 % des caves qui accueillent, mais 43 % des 141 sites qui annoncent des dégustations. C'est faisable, et serré. D'où une porte claire : si le Valais seul ne suffit pas, on ouvre Vaud, qui vient juste après le Valais (D-149).
+**Pourquoi ce chemin.** Le Valais compte 343 caves, dont 319 font de l'œnotourisme ([[carte-caves]]). L'objectif de 10 000 CHF par mois demande environ 60 caves payantes : c'est 19 % des caves qui accueillent, mais 43 % des 141 sites qui annoncent des dégustations. C'est faisable, et serré. Vaud vient juste après (D-149), une fois 25 caves payantes en Valais. Si le Valais plafonne avant, Sam tranche (section 8, question 3).
 
 **Le chiffre visé chaque année (fin d'année, revenu brut mensuel des abonnements)**
 
@@ -55,12 +55,12 @@ Chaque étape reprend les rangs de la référence (section 5). Les horizons sont
 - **Ça rapporte :** environ 5 600 CHF par mois.
 - **Sam apprend :** les connecteurs vers des plateformes tierces et la vente par les associations de caves (Coteaux de Sierre, 33 caves ; Chamoson, 25 ; Salquenen, 23 : [[ecosysteme]]).
 - **Porte :** une cave publie sur 3 canaux sans ressaisie, 35 caves payantes, et 80 % des caves encore là 3 mois après leur premier paiement (H-12).
-- **Plan B :** si les portails n'ouvrent aucune connexion, on garde la fiche Google et la fiche prête à envoyer, et Domaine reste « Bientôt ». Si la croissance plafonne sous 25 caves, on ouvre Vaud dès cette étape (H-26).
+- **Plan B :** si les portails n'ouvrent aucune connexion, on garde la fiche Google et la fiche prête à envoyer, et Domaine reste « Bientôt ». Si la croissance plafonne sous 25 caves, Sam décide d'ouvrir Vaud ou non (H-26, section 8).
 
 ### Étape 3 : devenir la référence (2029)
 
 - **Objectif :** 60 caves et 10 000 CHF par mois.
-- **On construit :** le rang 3 (E12 fichier visiteurs, E13 newsletter, E14 événements, E15 bons cadeaux), vendu en partie en options (D-092). Si le Valais ne suffit pas : Vaud, sans changement de code (les caves vaudoises ont les mêmes besoins ; les Caves ouvertes vaudoises ont compté environ 80 000 visites en 2025, [La Télé](https://latele.ch/articles/80-000-visites-lors-des-caves-ouvertes-vaudoises)).
+- **On construit :** le rang 3 (E12 fichier visiteurs, E13 newsletter, E14 événements, E15 bons cadeaux), vendu en partie en options (D-092). Vaud, avec un registre des caves par région et une page d'accueil adaptée (les caves vaudoises ont les mêmes besoins ; les Caves ouvertes vaudoises ont compté environ 80 000 visites en 2025, [La Télé](https://latele.ch/articles/80-000-visites-lors-des-caves-ouvertes-vaudoises)).
 - **Ça rapporte :** environ 10 800 CHF par mois.
 - **Sam apprend :** faire travailler des agents sur la relation client (newsletters, relances) dans le respect de la nLPD et de la loi sur l'alcool. C'est la compétence la plus revendable hors du vin.
 - **Porte :** 60 caves payantes, au moins une campagne par trimestre chez la moitié d'entre elles, et Sam qui tient le support en moins d'une heure par cave et par trimestre (H-31).
@@ -168,7 +168,7 @@ La pile ne change pas (D-040) : Next.js sur Vercel et Postgres chez Neon, à Fra
 
 **Erreur de l'IA chez un client.** Une réponse fausse à un visiteur ou une note de cuve mal comprise coûte la confiance d'une cave. Parades : mode brouillon par défaut, places revérifiées à l'envoi, et pour le carnet aucune recommandation œnologique.
 
-**Marché trop petit.** 60 caves en Valais demandent une part forte des caves qui accueillent. Parade : Vaud ouvert dès que la croissance plafonne (H-26).
+**Marché trop petit.** 60 caves en Valais demandent une part forte des caves qui accueillent. Parade : Vaud en deuxième région (D-149) ; si la croissance plafonne avant 25 caves, Sam tranche (H-26).
 
 ## 7. Hypothèses nouvelles
 
@@ -176,7 +176,7 @@ La pile ne change pas (D-040) : Next.js sur Vercel et Postgres chez Neon, à Fra
 
 | ID | Hypothèse | Comment on la teste |
 |---|---|---|
-| H-26 | 60 caves payantes sont atteignables en Valais seul. | Après 12 mois de vente active, moins de 25 caves : on ouvre Vaud. |
+| H-26 | 60 caves payantes sont atteignables en Valais seul. | Après 12 mois de vente active, moins de 25 caves : Sam décide d'ouvrir Vaud ou non (D-149). |
 | H-27 | Une cave sans site ou au site vieilli achète un « site de cave EnCave » à 1 500 CHF avec 12 mois d'abonnement. | Proposer à 5 caves ; au moins 2 oui. |
 | H-28 | Un vigneron dicte ses notes de cuve à la voix pendant la fermentation si c'est aussi simple qu'un message vocal. | Vendanges 2028, 3 caves : au moins 2 dictent 3 notes par cuve et par semaine et veulent garder l'outil. |
 | H-29 | Une cave paie 30 à 50 CHF de plus par mois pour le carnet de cave. | Après H-28, proposer l'option payante aux caves de l'essai ; 2 sur 3 la prennent. |
@@ -188,6 +188,6 @@ La pile ne change pas (D-040) : Next.js sur Vercel et Postgres chez Neon, à Fra
 
 1. **Carnet de cave.** Ouvre-t-on un essai gratuit avec 3 caves aux vendanges 2028, et, s'il réussit, le carnet remplace-t-il le « bureau complet » au rang 5 ? (Ça revient sur une partie de D-036.)
 2. **Sites.** Acceptes-tu le « site de cave EnCave » à 1 500 CHF avec 12 mois d'abonnement, sur un modèle unique, un site par mois au plus ? La référence disait « pas de site web » ; pour une cave sans site, ce site ne remplace rien.
-3. **Vaud.** Tranché : Vaud est la deuxième région (D-149). Reste ouvert : si le Valais plafonne sous 25 caves, ouvre-t-on Vaud avant d'atteindre 10 000 CHF ?
+3. **Vaud.** Tranché : Vaud est la deuxième région (D-149). Reste ouvert : si le Valais plafonne sous 25 caves, ouvre-t-on Vaud quand même ?
 4. **Ton temps.** Combien d'heures par semaine peux-tu donner, et à quel revenu stable réduis-tu ton emploi (par exemple 6 000 CHF par mois pendant 6 mois) ?
 5. **Missions IA hors vin.** D'accord pour les refuser jusqu'à 10 000 CHF par mois d'abonnements ?

@@ -7,7 +7,7 @@ statut: horizon et Vaud en deuxième décidés par Sam (D-149) ; jalons proposé
 
 # Les jalons d'EnCave, du Valais à la Suisse
 
-> Demandés par Sam le 25.12.2026, relus par le chef de cave. Ce document complète [[produit/roadmap-5-ans]] et ne remplace pas la référence produit. Les années sont des repères : c'est la preuve qui ouvre le jalon suivant.
+> Demandés par Sam le 25.12.2026, relus par le chef de cave. Ce document complète [[produit/roadmap-5-ans]] et ne remplace pas la référence produit. Les années sont des repères, plus prudents que les cibles de la roadmap (15 caves fin 2027, 35 fin 2028), qui restent valables : c'est la preuve qui ouvre le jalon suivant.
 >
 > Le souvenir de dégustation, le carnet du visiteur et la mémoire de la cave viennent de l'ambition proposée le même jour. Sam n'a pas encore dit oui à l'envoi du souvenir : ce qui en dépend reste une proposition.
 
@@ -46,12 +46,12 @@ La colonne « Caves ouvertes » compte les caves participantes, pas toutes les c
 ### 3. Une cave du Haut-Valais travaille en allemand (2028)
 - **Ce qui devient vrai :** le vigneron de Salquenen utilise EnCave dans sa langue, et la famille de Zurich reçoit son souvenir dans la sienne.
 - **Preuve :** quinze caves payantes, dont trois germanophones qui se débrouillent sans aide en français.
-- **On construit :** l'application de la cave en allemand, et le souvenir relu par la cave avant l'envoi.
+- **On construit :** la fiche Google et les portails (rang 2, ouvert par le jalon 2), l'application de la cave en allemand, et le souvenir relu par la cave avant l'envoi.
 - **Sam :** dit oui ou non à l'envoi du souvenir.
-- **On renonce à la Suisse alémanique si :** l'allemand double le temps de support.
+- **On demande à Sam s'il faut renoncer à la Suisse alémanique si :** l'allemand double le temps de support.
 
 ### 4. Cinq caves vaudoises s'inscrivent sans visite de Sam (2028-2029)
-- **Porte d'entrée :** 25 caves payantes en Valais, ou un Valais qui plafonne avant.
+- **Porte d'entrée :** 25 caves payantes en Valais. Si le Valais plafonne avant, c'est à Sam de décider.
 - **Preuve :** cinq caves vaudoises paient, et Sam n'est allé chez aucune.
 - **On construit :** un registre des caves par région, et une page d'accueil qui parle aussi aux autres cantons.
 - **Sam :** décide s'il écrit à l'Office des vins vaudois.
@@ -94,6 +94,7 @@ Vu dans le code le 25.12.2026 :
 **Suisse et sans employé, c'est compatible** à cent caves. Devenir le premier outil de chaque région ne l'est pas.
 
 ## Ce que Sam doit encore trancher
+- Ouvrir Vaud ou non si le Valais plafonne sous 25 caves.
 - Envoyer au visiteur le souvenir de sa dégustation. L'application promet aujourd'hui que la note n'est jamais envoyée.
 - Laisser le visiteur montrer son carnet à une autre cave.
 - Garder la voix d'un vigneron, avec son accord écrit.

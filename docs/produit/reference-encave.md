@@ -411,7 +411,7 @@ Commandes, factures avec QR-facture, stock, export vers la comptabilité : le «
 
 - Séjours avec chambres et nuitées.
 - Annuaire public « réserver une dégustation en Valais », construit sur les disponibilités déjà dans EnCave.
-- Extension à d'autres régions viticoles suisses, puis aux brasseries et distilleries.
+- Extension à d'autres régions viticoles suisses, Vaud en premier (D-149, [[produit/jalons-suisse]]), puis aux brasseries et distilleries.
 
 ## 9. Objets métier et règles transverses
 
