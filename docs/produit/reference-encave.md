@@ -560,6 +560,8 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 | **Cave** | « Mon bureau tourne sans moi » | Essentiel + assistant e-mail et WhatsApp avec mode automatique (E6), paiement en ligne TWINT et acompte (E8), équipe sans limite | 190 CHF par mois |
 | **Domaine** | « Je suis visible partout » | Cave + fiche Google, portails, GetYourGuide et Winalist (E9 à E11). Vendue seulement quand le rang 2 existe | 390 CHF par mois |
 
+Ces prix comprennent la TVA (D-153).
+
 - La frontière entre Essentiel et Cave est l'assistant : la promesse « tes agents au bureau », et le poste qui coûte en IA.
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.
 - Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des caves valaisannes qui ont un site (224 sites scannés).

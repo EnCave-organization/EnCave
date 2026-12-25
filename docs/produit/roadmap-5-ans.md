@@ -123,7 +123,7 @@ Ce que le carnet ne fait pas : donner une dose de sulfite, un traitement ou un d
 
 ### À quel moment
 
-- **Vendanges 2028 au plus tôt** (étape 2, seulement si la porte de l'étape 1 est franchie, et après l'essai du souvenir de dégustation, sauf si Sam refuse son envoi, D-150) : essai gratuit avec 3 caves clientes, une page dans l'application, deux semaines de travail au plus.
+- **Vendanges 2028 au plus tôt** (étape 2, seulement si la porte de l'étape 1 est franchie, et après l'essai du souvenir de dégustation, D-150, D-154) : essai gratuit avec 3 caves clientes, une page dans l'application, deux semaines de travail au plus.
 - **Porte :** au moins 2 caves sur 3 dictent 3 notes par cuve et par semaine pendant la fermentation, et demandent à le garder (H-28).
 - **2030 à 2031** (étape 4) : option payante, 30 à 50 CHF par mois (H-29), puis peut-être des capteurs, si des caves en ont déjà.
 

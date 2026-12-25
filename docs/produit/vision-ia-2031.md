@@ -343,7 +343,7 @@ La compétence de 2027 est la plus vendable hors du vin : tout hôtel, restauran
 ## 9. À trancher par Sam
 
 1. **Le guichet pour les agents.** Veux-tu qu'EnCave devienne l'endroit que les assistants IA interrogent pour tout le vin valaisan ? C'est un annuaire pour machines, et la référence dit « pas de portail EnCave au départ ».
-2. **Le goût des visiteurs.** Acceptes-tu qu'une cave garde ce qu'un visiteur a aimé, avec son accord ? C'est une donnée personnelle de plus que le « strict nécessaire » de la référence.
+2. **Le goût des visiteurs.** Tranché en partie le 25.12.2026 : le souvenir de dégustation peut être envoyé au visiteur, avec son accord (D-154). Restent ouvertes la relance d'achat (E17) et le passeport du goût (idée 7). Question d'origine : acceptes-tu qu'une cave garde ce qu'un visiteur a aimé, avec son accord ? C'est une donnée personnelle de plus que le « strict nécessaire » de la référence.
 3. **La voix du vigneron.** La traduction en direct, oui ou non ? Et la voix clonée d'un vigneron : jamais, ou avec un accord écrit et l'annonce « voix générée par IA » ?
 4. **Le rythme.** Un week-end d'essai par pari en 2027, dans l'ordre de la section 5, après la mise en service de la cave pilote : d'accord ? Sinon, lequel passe en premier ?
 5. **Les partenaires de recherche.** Veux-tu qu'on prépare une prise de contact avec Agroscope, l'Idiap ou la HES-SO Valais pour les idées trop grosses pour toi seul (jumeau de parcelle, atlas du climat) ? Le message partirait en ton nom.
