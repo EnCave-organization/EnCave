@@ -135,6 +135,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Les bureaux d'EnCave en direct
+- L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, vue en direct par Sam le 25.12.2026. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
+
 ### 25.12.2026 — Relecture des PR
 - Demande de Sam : Claude sur GitHub en Sonnet 5.6, toute la PR à chaque fois, et pareil pour Codex (D-138). `REVIEW.md` créé.
 - À suivre : juger l'utilité et l'usage de l'abonnement après 10 PR ; corriger le défaut signalé par Codex sur la PR #131 (une traduction reste « relue » quand le français change et qu'une option s'ajoute).

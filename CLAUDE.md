@@ -81,7 +81,7 @@ docs/maquettes/               maquettes validées ; `app/` : maquette cliquable 
 docs/recherche/               écosystème d'une cave, carte des 343 caves, étude de marché, connexion
 docs/tests-metier/            terrain des agents testeurs et points ouverts
 docs/skills-tiers/            sources et licences des skills tiers
-factory/                      l'étage 3D de la factory, module autonome à recopier pour une autre app (D-131)
+factory/                      l'étage 3D des agents, en direct (D-139), module autonome à recopier pour une autre app (D-131)
 caves/                        fiches caves et registre.csv
 src/app/                      l'application Next.js (écrans)
 tests/e2e/                    parcours Playwright (390 px)

@@ -1,6 +1,6 @@
 # La factory en 3D
 
-Un étage de bureaux où l'on voit les agents travailler : atelier, contrôle, salle de réunion, salle des machines, quai des livraisons et carnotzet. On rejoue une journée, on touche un personnage, on lit le journal.
+Un étage de bureaux où l'on voit les agents travailler : atelier, contrôle, salle de réunion, salle des machines, quai des livraisons et carnotzet. On suit le travail en direct ou on rejoue une journée, on touche un personnage, on lit le journal.
 
 Le dossier est autonome. Il ne dépend pas du code d'EnCave et se copie tel quel dans une autre app.
 
@@ -28,12 +28,29 @@ Pour héberger la page, publier le contenu de `page/` : c'est un site statique, 
 | `equipe` | Un agent par ligne : rôle, modèle prévu, couleur, poste, accessoire |
 | `collecte` | Quelle trace GitHub revient à quel agent (`misAJour` : robot qui modifie son commentaire en finissant) |
 | `exemples` | Journées inventées, présentées comme telles ; `[]` pour n'en avoir aucune |
-| `direct` | Adresse d'un flux d'activités ; `null` tant qu'il n'existe pas |
+| `direct` | `{ "dossier": "bureaux" }` : le dossier du Project que la page lit en direct ; `null` pour n'avoir que le rejeu |
 
    Postes : `direction` (1 place), `plateau` (8), `controle` (3), `machines` (1). Accessoires : `tablier`, `lunettes`, `casque`, `beret`, `chapeau`, `robot`, `aucun`.
 3. Mettre `exemples` à `[]`, ou réécrire `page/donnees/mission-type.json` avec les `id` de la nouvelle équipe.
 4. Dans `page/index.html`, changer le `<title>`, le `<h1>` et la description.
 5. Lancer `npm run collecter`, puis `npm test`.
+
+## Le direct
+
+Chaque thread du Claude Project écrit dans le dossier partagé, la page le relit toutes les 15 secondes. Pas de serveur, pas de clé, pas d'abonnement.
+
+```
+node factory/direct/noter.mjs debut verificateur "Relit l'agenda" --pr 160
+node factory/direct/noter.mjs fin verificateur "OK pour merge"
+node factory/direct/noter.mjs relever      # relit seulement GitHub
+```
+
+- `debut` et `fin` relisent aussi GitHub en arrière-plan (tests, second avis, fusions), au plus une fois par minute. Entre deux signalements, ce que fait GitHub n'arrive pas à l'écran.
+- `--etat reunion` envoie l'agent en salle de réunion.
+- Une mission sans `fin` s'arrête d'elle-même au bout d'une heure, des tests jamais relus au bout de vingt minutes.
+- Ce qu'un agent signale remplace ce que GitHub laisse estimer sur le même créneau et la même PR (ou sur toutes, sans `--pr`).
+
+**Mise en ligne :** publier `page/` (sans les tests) comme artefact claude.ai, et y déclarer la capacité `files` avec l'identifiant du Project. Celui qui ouvre la page accorde l'accès une fois. Ouverte ailleurs, la page rejoue `donnees/activite.json`.
 
 ## Le format d'une activité
 
@@ -62,7 +79,7 @@ Tout outil peut alimenter l'étage (GitHub, un thread cloud) s'il écrit ce form
 - **Estimé :** le début d'un travail. C'est la trace précédente sur la même PR, avec un plafond par rôle (`dureeMaxMinutes`).
 - **Déduit :** l'auteur d'un commit, d'après sa signature `Co-Authored-By`. Sans signature connue, il revient au codeur.
 - **Partiel :** Codex réutilise un seul commentaire par PR, on ne voit que sa dernière relecture.
-- **Invisible :** les rôles qui n'écrivent pas sur GitHub (planificateur, UX, testeurs). Ils restent en pause.
+- **Invisible :** les rôles qui n'écrivent pas sur GitHub (planificateur, UX, testeurs). Seul le direct les montre.
 
 ## Les fichiers
 
@@ -72,4 +89,6 @@ Tout outil peut alimenter l'étage (GitHub, un thread cloud) s'il écrit ce form
 | `page/simulation.js` | Qui fait quoi à un instant donné, trajets |
 | `page/plan.js` | Plan de l'étage, places |
 | `page/scene.js`, `decor.js`, `personnage.js` | La 3D (three.js) |
+| `page/direct.js` | Lit le dossier partagé et réunit threads et GitHub |
+| `direct/noter.mjs`, `journal.mjs` | La commande par laquelle un thread signale son travail |
 | `collecte/github.mjs`, `regles.mjs` | De GitHub au format ci-dessus |
