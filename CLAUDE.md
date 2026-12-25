@@ -65,6 +65,7 @@ CLAUDE.md                     ce fichier
 docs/produit/                 la référence produit (D-036)
 docs/maquettes/               maquettes validées (livraison 1), écrans en haute fidélité, et `app/` : maquette cliquable de E1 à E8 (D-048)
 T3/                           factory T3 Code : workflow `encave`, guide, rôles, missions types (D-117)
+factory/                      l'étage 3D de la factory, module autonome à recopier pour une autre app (D-131)
 docs/cerveau/                 le deuxième cerveau : index et carnet du chef de cave (D-119)
 DESIGN.md                     résumé du design system (D-043)
 docs/design-system/           design system de l'application : tokens, composants, règles

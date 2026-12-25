@@ -1,0 +1,45 @@
+{
+  "nom": "EnCave",
+  "titre": "La factory EnCave",
+  "depot": "EnCave-organization/EnCave",
+  "fuseau": "Europe/Zurich",
+  "direct": null,
+  "couleurs": { "marque": "#8a1c2c", "accent": "#e0b84f", "caisse": "#c08a4e" },
+  "salles": {
+    "direction": "Chef de cave",
+    "reunion": "Salle de réunion",
+    "machines": "Salle des machines",
+    "quai": "Quai des livraisons",
+    "plateau": "Atelier",
+    "controle": "Contrôle",
+    "pause": "Carnotzet"
+  },
+  "equipe": [
+    { "id": "chef-de-cave", "nom": "Chef de cave", "role": "Parle avec Sam, choisit les missions, fusionne", "modele": "Claude Fable 5.2", "poste": "direction", "couleur": "#8a1c2c", "accessoire": "tablier" },
+    { "id": "planificateur", "nom": "Planificateur", "role": "Traduit une demande en plan et en exemples à vérifier", "modele": "Claude Sonnet 5.6", "poste": "plateau", "couleur": "#2f6f8f", "accessoire": "lunettes" },
+    { "id": "contradicteur", "nom": "Contradicteur", "role": "Cherche les contre-exemples avant qu'on code", "modele": "GPT-6.3 Astra", "poste": "plateau", "couleur": "#d9622b", "accessoire": "aucun" },
+    { "id": "codeur", "nom": "Codeur", "role": "Écrit les tests, puis le code d'une étape", "modele": "GPT-6.3 Astra", "poste": "plateau", "couleur": "#3b7d4f", "accessoire": "casque" },
+    { "id": "ux-ui", "nom": "UX/UI", "role": "Examine les écrans au téléphone et à l'ordinateur", "modele": "Gemini 4 Carbon", "poste": "plateau", "couleur": "#c2457a", "accessoire": "beret" },
+    { "id": "secretaire-cave", "nom": "Secrétaire de cave", "role": "Teste l'application comme le bureau d'une cave", "modele": "Claude Sonnet 5.6", "poste": "plateau", "couleur": "#7a5ba6", "accessoire": "lunettes" },
+    { "id": "vigneron-novice", "nom": "Vigneron novice", "role": "Teste l'application au téléphone, entre deux rangs", "modele": "Claude Sonnet 5.6", "poste": "plateau", "couleur": "#8a7a2c", "accessoire": "chapeau" },
+    { "id": "tech-lead", "nom": "Tech lead", "role": "Tient la stratégie et l'architecture à long terme", "modele": "Claude Opus 5.6", "poste": "plateau", "couleur": "#34495e", "accessoire": "aucun" },
+    { "id": "treg", "nom": "Treg", "role": "Achète les données externes au meilleur prix", "modele": "Claude Sonnet 5.6", "poste": "plateau", "couleur": "#1f8a83", "accessoire": "beret" },
+    { "id": "verificateur", "nom": "Vérificateur", "role": "Relit à contexte vierge et rend le verdict", "modele": "Claude Sonnet 5.6", "poste": "controle", "couleur": "#b0811a", "accessoire": "lunettes" },
+    { "id": "relecteur-claude", "nom": "Relecteur GitHub", "role": "Second avis de Claude sur chaque PR", "modele": "Claude", "poste": "controle", "couleur": "#c8704a", "accessoire": "casque" },
+    { "id": "relecteur-codex", "nom": "Relecteur Codex", "role": "Second avis de Codex sur chaque PR", "modele": "Codex", "poste": "controle", "couleur": "#5a6b7a", "accessoire": "aucun" },
+    { "id": "ci", "nom": "Robot CI", "role": "Lance les types, le lint et les tests", "modele": "GitHub Actions", "poste": "machines", "couleur": "#7d8b99", "accessoire": "robot" }
+  ],
+  "collecte": {
+    "commits": [{ "signature": "Claude Fable", "agent": "chef-de-cave" }],
+    "commitsParDefaut": "codeur",
+    "commentaires": [
+      { "debut": "Relecture du vérificateur", "agent": "verificateur" },
+      { "auteur": "claude[bot]", "agent": "relecteur-claude" },
+      { "auteur": "chatgpt-codex-connector[bot]", "agent": "relecteur-codex" }
+    ],
+    "workflows": { "CI": "ci" },
+    "fusion": "chef-de-cave",
+    "dureeMaxMinutes": { "defaut": 15, "codeur": 25, "relecteur-claude": 3, "relecteur-codex": 3 }
+  },
+  "exemples": [{ "fichier": "donnees/mission-type.json", "titre": "Mission type (exemple)" }]
+}

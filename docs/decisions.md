@@ -838,3 +838,11 @@ maj: 2026-12-25
 **Précise :** D-042 (le routage européen est en place) et D-059 (Haiku 5.5 n'est plus le modèle par défaut ; il reste le repli).
 **Décidé par :** Sam
 **Statut :** active, à l'essai pour le point (2)
+
+## D-131 · 25.12.2026 · L'étage 3D de la factory vit dans `factory/`, sans lien avec le code d'EnCave
+**Décision :** La page qui montre les agents au travail est un module autonome, dans `factory/`. Tout ce qui est propre à une app (nom, dépôt, équipe, salles, couleurs, règles de lecture de GitHub) tient dans `factory/page/projet.json`. La page est statique, sans compilation, avec three.js chargé depuis un CDN. L'activité vient d'un fichier JSON au format décrit dans `factory/README.md`, écrit aujourd'hui à partir de GitHub.
+**Pourquoi :** Sam, 25.12.2026 : une page dédiée, dans le cloud, « qui va aussi servir de boilerplate pour les prochaines app de la factory », facile à extraire. Le module suit la logique de T3 : une équipe de rôles décrite à part, un moteur commun.
+**Limites :** GitHub donne la fin d'une tâche, pas son début : la page l'estime et le dit. Les rôles qui ne laissent pas de trace sur GitHub (planificateur, contradicteur, UX…) restent au carnotzet. Le direct demande que T3 et les threads publient leurs activités ; ce n'est pas branché.
+**Alternatives écartées :** une route dans l'application Next.js d'EnCave (difficile à extraire, et la page n'est pas pour les caves) ; un nouveau dépôt tout de suite (à faire quand une deuxième app existe) ; React Three Fiber (une compilation et des dépendances de plus).
+**Décidé par :** agent
+**Statut :** active
