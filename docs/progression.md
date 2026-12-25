@@ -180,11 +180,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 25.12.2026 — Ménage des skills
 - Revue des 24 skills avec Sam : 14 supprimés (réseaux sociaux, design hors `ux-ui`, GSAP inutilisé, `fin-de-session`), 10 gardés. `humanizer` gère le français (`francais.md`). La clôture d'un thread est une liste courte dans `.claude/rules/chef-de-cave.md` (D-133).
-- Suite : revue des huit agents, faite le même jour (D-135). Plugin `ponytail` retiré, sa règle est dans la fiche du codeur (D-134). À regarder : le journal ci-dessous dépasse de loin ses 5 entrées.
+- Suite : revue des huit agents. Plugin `ponytail` retiré, sa règle est dans la fiche du codeur (D-134). À regarder : le journal ci-dessous dépasse de loin ses 5 entrées.
 
 ### 25.12.2026 — Fin de T3 Code, retour dans le Project
 - Demande de Sam : quitter T3 Code, faire le ménage sans toucher au code de l'app. Fait (D-132) : `T3/`, `docs/cerveau/` et la branche `carnet` retirés, règles allégées, l'utile du carnet repris ci-dessus. Codex ne sert plus qu'à relire les PR.
-- Suite : revue des huit agents de `.claude/agents/` avec Sam, dans son propre thread : faite le même jour (D-135).
+- Suite : revue des huit agents de `.claude/agents/` avec Sam, dans son propre thread ; puis l'équipe affichée par `factory/page/projet.json` à mettre à jour.
 
 ### 25.12.2026 — L'étage 3D de la factory
 - Module autonome `factory/` (D-131) : un étage de bureaux en 3D où l'on rejoue le travail réel des agents, tiré de GitHub, et une mission type en exemple. Mode d'emploi et extraction : `factory/README.md`.

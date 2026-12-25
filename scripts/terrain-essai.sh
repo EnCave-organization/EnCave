@@ -22,6 +22,9 @@ arreter() {
 arreter
 [ "${1:-}" = stop ] && { echo "Terrain d'essai arrêté."; exit 0; }
 
+# Next.js lit les fichiers .env : une clé réelle pourrait y être.
+if compgen -G ".env*" >/dev/null; then echo "Arrêt : retire d'abord les fichiers .env du dossier."; exit 1; fi
+
 mkdir -p "$DOSSIER"
 [ "$(id -u)" = 0 ] && chown postgres "$DOSSIER"
 pg "$BIN/initdb" -D "$DOSSIER/base" -U postgres -A trust >/dev/null

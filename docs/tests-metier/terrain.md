@@ -15,7 +15,7 @@ maj: 2026-12-25
 ## Se connecter
 Ouvre `/connexion` et entre `claire@trois-murets.example` (propriétaire), `pierre@trois-murets.example` (bureau) ou `lea@trois-murets.example` (accueil). Le code s'affiche à l'écran.
 
-Écrans de la cave, sous `/cave/trois-murets/` : `aujourdhui`, `agenda`, `reservations`, `demandes`, `offres`, `visiteurs`, `paiements`, `assistant`, `reglages`. Page du visiteur : `/r/trois-murets`. Lien personnel d'un visiteur : `/v/…`. Inscription d'une cave : `/inscription`.
+Écrans de la cave, sous `/cave/trois-murets/` : `aujourdhui`, `agenda`, `reservations`, `demandes`, `offres`, `visiteurs`, `paiements`, `assistant`, `plus`, et les réglages par le menu (par exemple `reglages/messages`). Page du visiteur : `/r/trois-murets`. Lien personnel d'un visiteur : `/v/…`. Inscription d'une cave : `/inscription`.
 
 ## Outil
 Playwright, déjà installé (`require('playwright')`, `chromium.launch()` sans option). Tes scripts vont dans le dossier de travail temporaire, pas dans le dépôt. Regarde tes captures avant de conclure.
@@ -25,7 +25,7 @@ Playwright, déjà installé (`require('playwright')`, `chromium.launch()` sans 
 - Ne touche ni à Vercel, ni à la base, ni au code. Tu passes par l'interface, comme une cave.
 - **En ligne, en plus :**
   - Crée d'abord une seule réservation de test et ouvre sa fiche : chaque message doit porter « Mode essai : rien n'est parti ». Si l'un est « envoyé » ou « en cours », arrête et signale-le. Exception : le chef de cave t'a confirmé le mode test, où tout part vers Sam (D-082).
-  - Chaque visiteur ou offre créé commence par « TEST » et ton nom de rôle. À la fin, annule tes réservations (motif « Doublon ou erreur de saisie »), archive tes offres, ne laisse ni créneau bloqué ni fermeture.
+  - Chaque visiteur ou offre créé commence par « TEST » et ton nom de rôle. À la fin, annule tes réservations (motif « Doublon ou erreur de saisie »), archive tes offres, ne laisse ni créneau bloqué ni fermeture. Ne touche pas aux modèles de messages de la cave.
 
 ## Trier ce que tu trouves
 1. Un défaut de l'application, à corriger.
