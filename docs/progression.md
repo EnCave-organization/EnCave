@@ -34,10 +34,11 @@ maj: 2026-12-25
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 et 3 à 6) sont en cours dans le thread « Trouver ce qui manque au pilote », plan `docs/produit/plans/corrections-pilote.md` : ne pas les reprendre ailleurs ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain qu'elle demande est la PR C.
-- [ ] **Pour « Reste à faire », dans l'ordre de la file :** pages légales et deux onglets (voir la dette technique) ; PR A, mesures au journal ; le brouillon allemand de l'assistant lisible en français ; PR B, la démo n'envoie jamais en réel, **avant les e-mails en réel** ; PR G, `pnpm cave:bilan`.
+- [ ] **Pris le 25.12.2026, ne pas reprendre :** pages légales, deux onglets, PR A, brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP » ; PR C par « Créer une cave d'essai ordinaire ».
+- [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois A et D mergées.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
-- [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler, avec la même offre ouverte dans deux onglets.
+- [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler. La même offre ouverte dans deux onglets est prise par « Coder la suite du MVP ».
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam.
 - [ ] **Jeton du flux d'agenda, avant la première vraie cave** (pris par le thread « Trouver ce qui manque au pilote ») : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
@@ -118,13 +119,13 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts:93` (glisser une réservation au téléphone) a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
-- Même offre ouverte dans deux onglets : enregistrer le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158).
+- Même offre ouverte dans deux onglets : enregistrer le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158 ; pris, « Coder la suite du MVP »).
 - `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
 - L'alerte du soir compte tous les échecs depuis toujours (#130).
 - Borne des options écrite à deux endroits : `src/db/en-ligne.ts` doit appeler `quantiteOption` (#136).
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
-- Pages légales non liées dans le pied de page de la vitrine ; fermeture d'un compte de cave à prévoir.
+- Pages légales non liées dans le pied de page de la vitrine (pris, « Coder la suite du MVP ») ; fermeture d'un compte de cave à prévoir.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:453`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
 - Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait.

@@ -16,22 +16,22 @@ statut: proposition, à relire par Sam
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
 ## La file des codeurs
-> Recoupée le 25.12.2026 avec les corrections du pilote et [[produit/preparer-la-suisse]] (D-152). Les lettres renvoient aux PR de [[produit/plans/mvp-suite]], qui ont leurs tests : pas besoin de rappeler le `planificateur`. La PR qui finit une ligne la retire d'ici.
+> Recoupée le 25.12.2026 avec les corrections du pilote et [[produit/preparer-la-suisse]] (D-152). Les lettres renvoient aux PR de [[produit/plans/mvp-suite]], qui ont leurs tests : pas besoin de rappeler le `planificateur`. La PR qui finit une ligne la retire d'ici. « Pris » : un thread y travaille, une routine n'y touche pas.
 
 **Déjà pris** par le thread « Trouver ce qui manque au pilote » : l'heure libre, la coupure de réseau et l'e-mail faux (PR 168), puis les messages non partis, « Un souci ? », l'offre dictée et le lien secret de l'agenda (PR suivante).
 
 **À coder, dans cet ordre**
 
-| | Quoi | Peut partir | Routine |
+| | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| C | Terrain d'essai d'une cave ordinaire (sujet 1) | tout de suite | Avancer la roadmap |
-| – | Pages légales liées sur la vitrine, formulaires ouverts dans deux onglets | tout de suite | Reste à faire |
-| A | Compter dès le premier jour ce qui ne se rattrape pas | après la PR 168 | Reste à faire |
-| – | Lire en français le brouillon allemand de l'assistant avant de l'envoyer (`recevoirDemande` ne remplit pas `reponseFr`) | après A, même fichier ; petit, sans plan | Reste à faire |
-| D | Recopier son carnet sans écrire aux clients (sujet 2) | après A | Avancer la roadmap |
-| B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | après D et la PR qui suit la 168 | Reste à faire |
-| E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | après B | Avancer la roadmap |
-| F | « Nouvelle » sur une réservation du site (sujet 4) | après D et B | Avancer la roadmap |
+| C | Terrain d'essai d'une cave ordinaire (sujet 1) | tout de suite | **pris**, « Créer une cave d'essai ordinaire » |
+| – | Pages légales liées sur la vitrine, formulaires ouverts dans deux onglets | tout de suite | **pris**, « Coder la suite du MVP » |
+| A | Compter dès le premier jour ce qui ne se rattrape pas | après la PR 168 | **pris**, « Coder la suite du MVP » |
+| – | Lire en français le brouillon allemand de l'assistant avant de l'envoyer (`recevoirDemande` ne remplit pas `reponseFr`) | après A, même fichier ; petit, sans plan | **pris**, « Coder la suite du MVP » |
+| D | Recopier son carnet sans écrire aux clients (sujet 2) | après A | **pris**, « Coder la suite du MVP » |
+| B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | après D et la PR qui suit la 168 | **pris**, « Coder la suite du MVP » |
+| E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | après B | **pris**, « Coder la suite du MVP » |
+| F | « Nouvelle » sur une réservation du site (sujet 4) | après D et B | **pris**, « Coder la suite du MVP » |
 | G | La commande qui calcule le bilan du mois | après A et D | Reste à faire |
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
 | – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
@@ -47,7 +47,7 @@ B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent
 ## À construire
 
 ### 1. Une semaine jouée comme une vraie cave
-**État :** `prêt` pour le terrain : PR C de [[produit/plans/mvp-suite]], à coder tout de suite. La semaine elle-même est prise par le thread « Trouver ce qui manque au pilote », qui la fait jouer après ses corrections. Aucun écran ne change.
+**État :** `en cours`, terrain pris par le thread « Créer une cave d'essai ordinaire » : PR C de [[produit/plans/mvp-suite]]. La semaine elle-même est prise par le thread « Trouver ce qui manque au pilote », qui la fait jouer après ses corrections. Aucun écran ne change.
 
 **Le problème.** Le jour de la mise en service, la cave ouvre une application où aucun testeur n'a passé une semaine. Un seul test automatique couvre son premier jour. Nos deux testeurs jouent toujours une cave de démonstration : « Trois Murets », ou une cave ouverte avec une adresse d'essai, que le code traite aussi en démonstration.
 - **D'où on le sait :** lu dans le code le 25.12 (`src/db/inscription.ts`, `src/domaine/paiement/disponibilite.ts`). Une vraie cave a d'autres écrans de paiement, un code de connexion qui ne s'affiche pas, et parfois une attente de validation.
@@ -61,7 +61,7 @@ B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent
 **Hors sujet :** vrais e-mails, Stripe, IA, données d'une vraie cave.
 
 ### 2. Recopier son carnet sans écrire aux clients
-**État :** `prêt`, PR D de [[produit/plans/mvp-suite]]. À coder après la PR A du même plan et les corrections 1, 3 et 4 de [[pilote]], qui touchent le même formulaire.
+**État :** `en cours`, PR D de [[produit/plans/mvp-suite]]. À coder après la PR A du même plan et les corrections 1, 3 et 4 de [[pilote]], qui touchent le même formulaire.
 
 **Le problème.** Une cave démarre un mardi avec vingt réservations dans son carnet. Une fois les e-mails en réel, chaque ligne recopiée avec une adresse envoie une confirmation. Vingt clients reçoivent un message pour une visite réglée au téléphone il y a un mois.
 - **D'où on le sait :** vu par la `secretaire-cave` le 25.12, et vérifié dans le code. Le formulaire annonce la confirmation, sans choix. Il passe avant la première cave, parce que le carnet se recopie le premier jour.
@@ -78,7 +78,7 @@ B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent
 **Hors sujet :** import de fichier, liste de clients, saisie en tableau.
 
 ### 3. Une cave ne voit que ce qui marche chez elle
-**État :** `prêt`, PR E de [[produit/plans/mvp-suite]], après la PR B (un fichier commun) et le lien « Un souci ? » de [[pilote]], qui touche le même menu.
+**État :** `en cours`, PR E de [[produit/plans/mvp-suite]], après la PR B (un fichier commun) et le lien « Un souci ? » de [[pilote]], qui touche le même menu.
 
 **Le problème.** Le vigneron ouvre « Plus » et touche « Paiements » : un relevé à zéro, qui le restera. Sa liste « Pour aller plus loin » lui propose « Encaisser en ligne », qui ne peut pas aboutir, et « Recevoir les alertes sur WhatsApp », marqué « Bientôt ».
 - **D'où on le sait :** lu dans le code le 25.12 (`sections.ts`, `src/domaine/inscription/premiers-pas.ts`, `offres/fiche.tsx`). Aucun testeur ne l'a signalé : la cave de démonstration, elle, encaisse en simulation.
@@ -93,7 +93,7 @@ B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent
 **Hors sujet :** nouveau réglage, ordre des onglets du téléphone, assistant.
 
 ### 4. Une réservation venue du site se voit comme nouvelle
-**État :** `prêt`, après la PR B, le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]]. Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.
+**État :** `en cours`, après la PR B, le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]] (corrections 6 et 8 : celles de [[produit/plans/corrections-pilote]]). Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.
 
 **Le problème.** Lundi matin, la secrétaire ouvre EnCave. Trois réservations sont arrivées par le lien pendant le week-end, mêlées aux vingt qu'elle a recopiées. Elle doit relire ses e-mails pour savoir lesquelles elle n'a jamais vues.
 - **D'où on le sait :** relevé par le `vigneron-novice` le 25.12. Vérifié : aucun champ ne dit qu'une réservation a été ouverte.

@@ -27,7 +27,7 @@ Huit tâches planifiées du Project réveillent le chef de cave à heure fixe : 
 ## Les deux routines d'avancement
 Elles font avancer EnCave quand Sam n'est pas là. Une petite tâche tient en une PR, sans nouvel écran : c'est « Reste à faire ». Tout le reste est un sujet : c'est « Avancer la roadmap ».
 
-**La file des codeurs**, en tête de `docs/produit/prochains-sujets.md` (D-152), donne l'ordre et dit quelle routine prend chaque ligne. Prends la première ligne à ton nom qui peut partir ; les consignes ci-dessous servent quand il n'y en a pas.
+**La file des codeurs**, en tête de `docs/produit/prochains-sujets.md` (D-152), donne l'ordre et dit quelle routine prend chaque ligne. Prends la première ligne à ton nom, pas marquée « pris », qui peut partir ; les consignes ci-dessous servent quand il n'y en a pas.
 
 **Avant de choisir, à chaque passage :**
 1. Liste les threads et les PR ouverts. Un travail qu'un autre thread mène, ou qu'il a annoncé, est pris : n'y touche pas, et évite les mêmes fichiers de code. `docs/progression.md` et `docs/decisions.md` sont partagés par tous : juste avant de merger, fusionne `main` et vérifie que ton numéro de décision est encore libre.

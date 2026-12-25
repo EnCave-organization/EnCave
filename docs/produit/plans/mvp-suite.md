@@ -9,7 +9,7 @@ maj: 2026-12-25
 > **But :** mesurer dès le premier jour, ne jamais écrire à un tiers depuis la démo, jouer une semaine de cave ordinaire, recopier un carnet sans écrire aux clients, et sortir le bilan d'une commande.
 > Chaque PR se merge seule. Aucun nouvel écran. Une seule migration (PR F). Les corrections de [[produit/plans/corrections-pilote]] sont prises ailleurs : ici, « correction 6 » veut dire la PR 6 de ce plan-là. `reservations/saisie.tsx` et `src/db/reservations.ts` ont été lus dans la version de la PR GitHub 168.
 
-| Vague | PR | Quoi | Taille | Part quand | En parallèle avec | Qui la prend |
+| Vague | PR | Quoi | Taille | Part quand | En parallèle avec | Routine, si aucun thread ne l'a prise |
 |---|---|---|---|---|---|---|
 | 1 | A | Mesures au journal | petit | PR GitHub 168 mergée | C | « Reste à faire » |
 | 1 | C | Terrain « cave ordinaire » | moyen | tout de suite | tout | « Avancer la roadmap » |
@@ -19,7 +19,7 @@ maj: 2026-12-25
 | 3 | G | `pnpm cave:bilan` | moyen | après A et D | E, F | « Reste à faire » |
 | 3 | F | « Nouvelle » (migration) | moyen | après D, B, la correction 6 et la correction 8 déployée | G | « Avancer la roadmap » |
 
-**Fichiers en commun :** `src/db/reservations.ts` (A, D, F, dans cet ordre) ; `src/db/demandes.ts` (A puis B) ; `src/db/notifications.ts` (correction 6 puis B) ; `src/db/jour.ts` et `aujourdhui/` (correction 6 puis F) ; `reservations/[id]/page.tsx` (B puis F) ; `reservations/actions.ts` (D, B, F) ; `reglages/messages/page.tsx` et `demandes/boite.tsx` (B puis E).
+**Fichiers en commun :** `src/db/reservations.ts` (A, D, F, dans cet ordre) ; `src/db/demandes.ts` (A puis B) ; `src/db/notifications.ts` (correction 6 puis B) ; `src/db/jour.ts` et `aujourdhui/` (correction 6 puis F) ; `reservations/[id]/page.tsx` (B puis F) ; `reservations/actions.ts` (D, B, F) ; `reglages/messages/page.tsx` (B puis E) ; `docs/tests-metier/terrain.md` (C puis B).
 
 ## PR A : mesures au journal
 **Règle, sans migration ni écran.** Ce qui n'est pas compté le premier jour ne se rattrape pas (H-21). Le journal garde des oui ou non, jamais un texte.
