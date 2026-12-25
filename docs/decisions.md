@@ -885,3 +885,12 @@ maj: 2026-12-25
 **Précise :** D-067 et D-069 (lieu de test et modèle), D-110 (modèle), D-118 (modèles des agents).
 **Décidé par :** Sam (points 1 à 3), agent (points 4 et 5, proposés à Sam avant ; forme du point 3)
 **Statut :** active
+
+## D-138 · 25.12.2026 · Claude (Sonnet 5.6) et Codex relisent toute la PR, à chaque fois
+**Décision :** (1) Sur GitHub, Claude relit avec Sonnet 5.6, et toute la PR : chaque fichier changé, avec le code autour. (2) Codex fait pareil ; Sam le veut sur Sol 6.2. (3) Claude relit à l'ouverture et à chaque push, et poste une vraie review GitHub, visible dans « Reviewers », avec les remarques sur les lignes. Il n'approuve jamais. (4) `REVIEW.md` dit quoi chercher, pour les deux ; Codex y arrive par `AGENTS.md`. (5) Chaque remarque est corrigée ou reçoit une réponse avant le merge. Le verdict du `verificateur` reste le seul qui compte pour merger.
+**Pourquoi :** Sam, 25.12.2026 : « j'aimerais qu'il review avec sonnet 5.6 et review systématiquement toute la PR, pareil pour Codex avec Sol 6.2 », et « pourquoi il n'y a jamais de reviewer ? ». Sur les 29 PR #124 à #152, le `verificateur` en a bloqué 20 à la première lecture ; Claude sur GitHub avait dit OK sur 19 de ces 20. Il lisait une fois, à l'ouverture, en 20 tours au plus, et laissait un simple commentaire. Codex avait fait 11 remarques, dont une seule a reçu une réponse ; celle de la PR #131 était juste et le défaut est resté.
+**Limites :** plus de relectures, donc plus d'usage de l'abonnement Claude ; à juger après 10 PR. La documentation d'OpenAI ne montre aucun réglage du modèle pour la relecture GitHub de Codex (consultée le 25.12.2026) : le point 2 n'est donc pas garanti pour le modèle.
+**Alternatives écartées :** le Code Review géré d'Anthropic (réservé aux forfaits Team et Enterprise, facturé en plus) ; relire seulement le dernier commit après un push (Sam veut toute la PR).
+**Précise :** D-039 et D-132.
+**Décidé par :** Sam (points 1 et 2), agent (points 3 à 5)
+**Statut :** active

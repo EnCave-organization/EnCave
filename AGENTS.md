@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Code Review Rules
+
+- Review the entire pull request every time: every changed file, plus the code that calls it. Do not limit a new review to the latest commit.
+- Follow `REVIEW.md` at the repository root: it lists what matters most (money, bookings, isolation between wineries, visitor data, migrations) and how to write a finding.
+- Write findings in French, short, with a concrete failing case.

@@ -174,6 +174,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Relecture des PR
+- Demande de Sam : Claude sur GitHub en Sonnet 5.6, toute la PR à chaque fois, et pareil pour Codex (D-138). `REVIEW.md` créé.
+- À suivre : juger l'utilité et l'usage de l'abonnement après 10 PR ; corriger le défaut signalé par Codex sur la PR #131 (une traduction reste « relue » quand le français change et qu'une option s'ajoute).
+
 ### 25.12.2026 — Revue des huit agents
 - Demande de Sam : garder les 8 agents, un modèle fixe pour chacun, travail à la demande seulement, et un chef de cave qui regarde chaque résultat comme lui. Fait (D-135) : fiches à jour, règle `.claude/rules/oeil-de-sam.md`, terrain d'essai local (`scripts/terrain-essai.sh`, `docs/tests-metier/terrain.md`), équipe de la factory à jour.
 - Reste : une première campagne des deux testeurs sur le terrain local, à la prochaine demande.
