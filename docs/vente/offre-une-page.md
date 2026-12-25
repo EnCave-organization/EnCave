@@ -37,7 +37,7 @@ Par mois, sans commission sur les réservations.
 - Essentiel : 90 francs. Offres, agenda, réservations, messages aux visiteurs, page et bouton de réservation, liste du jour, deux comptes.
 - Cave : 190 francs. Essentiel avec en plus l'assistant, le paiement en ligne quand il sera ouvert, et autant de comptes que tu veux.
 
-Pour les cinq premières caves, c'est gratuit pendant trois mois au moins, puis moitié prix à vie si tu continues : 45 francs par mois pour Essentiel, 95 pour Cave. Si tu arrêtes, tu ne dois rien et je te remets tes données.
+Pour les cinq premières caves, c'est gratuit pendant trois mois au moins, puis moitié prix à vie si tu continues sans interruption : 45 francs par mois pour Essentiel, 95 pour Cave. Si tu arrêtes, tu ne dois rien et je te remets tes données.
 
 Quand le paiement en ligne sera ouvert, les frais du prestataire (Stripe) seront à la charge de la cave.
 
