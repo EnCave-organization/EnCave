@@ -23,7 +23,7 @@ export function Statut({ statut, devis }: { statut: StatutReservation; devis?: E
 
 /** E4.7 — « Nouvelle » : arrivée du site, pas encore ouverte par la cave. */
 export function Nouvelle({ r }: { r: Parameters<typeof estNouvelle>[0] }) {
-  return estNouvelle(r) ? <span className="ec-pill ec-pill--attention">Nouvelle</span> : null;
+  return estNouvelle(r) ? <span className="ec-pill ec-pill--draft">Nouvelle</span> : null;
 }
 
 export function Montant({ centimes }: { centimes: number | null }) {

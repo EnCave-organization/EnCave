@@ -9,7 +9,7 @@ import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
 import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
 import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
-import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, ne, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
@@ -571,7 +571,7 @@ export function marquerVue(caveId: string, id: string, b?: Base): Promise<boolea
       const [r] = await tx
         .update(reservations)
         .set({ vueLe: new Date() })
-        .where(and(eq(reservations.id, id), isNull(reservations.vueLe), eq(reservations.canal, "site"), inArray(reservations.statut, ["confirmee", "demandee"])))
+        .where(and(eq(reservations.id, id), isNull(reservations.vueLe), eq(reservations.canal, "site"), ne(reservations.statut, "a_payer")))
         .returning({ id: reservations.id });
       return !!r;
     },

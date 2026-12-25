@@ -93,7 +93,12 @@ export const STATUTS_ANNULES: readonly StatutReservation[] = ["annulee_cave", "a
 
 /** E4.7 — Prise par un visiteur sur le site, et que personne de la cave n'a encore ouverte. */
 export function estNouvelle(r: { canal: Canal; statut: StatutReservation; vueLe: Date | null }): boolean {
-  return r.canal === "site" && (r.statut === "confirmee" || r.statut === "demandee") && r.vueLe === null;
+  return aMarquerVue(r) && (r.statut === "confirmee" || r.statut === "demandee");
+}
+
+/** E4.7 — Ouvrir cette fiche compte comme une première lecture, aussi quand la visite est déjà faite. Pas pendant le paiement : la réservation n'est pas encore prise. */
+export function aMarquerVue(r: { canal: Canal; statut: StatutReservation; vueLe: Date | null }): boolean {
+  return r.canal === "site" && r.statut !== "a_payer" && r.vueLe === null;
 }
 
 export function tientDesPlaces(statut: StatutReservation): boolean {

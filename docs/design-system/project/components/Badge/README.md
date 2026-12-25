@@ -10,7 +10,7 @@ Une pastille porte toujours un mot : la couleur seule ne dit jamais l'état.
 | Absente, Non réservable | warn (`warn-tint`, `warn-ink`) |
 | Annulée par le visiteur, Archivée | neutral (`surface-muted`, `ink-2`) |
 | Annulée par la cave | cancel (`brand-tint`, `brand-text`) |
-| Brouillon | draft (contour `line-strong`) |
+| Brouillon, Nouvelle (réservation du site pas encore ouverte) | draft (contour `line-strong`) |
 
 - Une demande en attente affiche son délai restant dans la pastille (« Demandée · 31 h »).
 - Une offre publiée et réservable n'a pas de pastille : c'est l'état normal.

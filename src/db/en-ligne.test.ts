@@ -440,18 +440,27 @@ describe("E4.7 — « Nouvelle » (PR F de mvp-suite)", () => {
     expect((await etat(cave, id)).vueLe).toBeNull();
   });
 
-  it("saisie par la cave : jamais nouvelle ; à payer ou annulée : pas de pastille, et rien ne se marque", async () => {
+  it("saisie par la cave : jamais nouvelle ; à payer ou annulée : pas de pastille, et rien ne se marque pendant le paiement", async () => {
     const { cave, offreId, id } = await caveAvecUne("vue-statuts");
     const saisie = await creerReservation(cave, { ...demande({ offreId }), contact: "", canal: "telephone", forcer: false }, MAINTENANT, b);
     expect(estNouvelle(await etat(cave, saisie.id))).toBe(false);
     for (const statut of ["a_payer", "annulee_visiteur"] as const) {
       await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut }).where(eq(reservations.id, id)), b);
       expect(estNouvelle(await etat(cave, id))).toBe(false);
-      expect(await marquerVue(cave.id, id, b)).toBe(false);
     }
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "a_payer" }).where(eq(reservations.id, id)), b);
+    expect(await marquerVue(cave.id, id, b)).toBe(false);
     // Payée ensuite : elle est bien nouvelle.
     await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "confirmee" }).where(eq(reservations.id, id)), b);
     expect(estNouvelle(await etat(cave, id))).toBe(true);
+  });
+
+  it("pointée « Arrivé » avant d'être ouverte : plus de pastille, mais sa première ouverture se note", async () => {
+    const { cave, id } = await caveAvecUne("vue-venue");
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "venue" }).where(eq(reservations.id, id)), b);
+    expect(estNouvelle(await etat(cave, id))).toBe(false);
+    expect(await marquerVue(cave.id, id, b)).toBe(true);
+    expect((await etat(cave, id)).vueLe).toBeInstanceOf(Date);
   });
 
   it("une demande confirmée depuis la liste, sans ouvrir la fiche, n'est plus nouvelle", async () => {
