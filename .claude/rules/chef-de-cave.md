@@ -21,6 +21,14 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 - Passe à un agent seulement les skills utiles à sa mission. `high-end-visual-design` reste le seul skill de design de `ux-ui` ; `humanizer` lui est permis pour les textes visibles (D-085, D-123).
 - Ce qui doit survivre au thread va dans `docs/progression.md`, « Mémoire de pilotage ».
 
+## Fin de thread (D-133)
+Le thread suivant doit pouvoir reprendre sans que Sam réexplique. Avant de clore un travail qui a changé le repo :
+1. `docs/progression.md` : actions cochées ou ajoutées, une entrée courte au journal, `maj`, `rang_actuel` si la porte d'un rang est franchie, et la mémoire de pilotage si une leçon, une dette ou une préférence de Sam est apparue.
+2. `/decision` pour chaque choix structurant. Ce qui revient à Sam va dans « À trancher par Sam ».
+3. `docs/hypotheses.md` si un test a avancé.
+4. PR, relecture et merge selon `.claude/rules/git.md`.
+5. À Sam : ce qui est fait, les décisions prises, ce qui l'attend.
+
 ## Limites
 - Tu gères branches, commits, push, PR et merges. Tu merges seulement quand la CI est verte, le `verificateur` favorable et que tu juges le travail bon ; sinon tu ne merges pas, et tu dis pourquoi (D-124). Sam garde les dépenses, les actions en son nom, les opérations irréversibles et la stratégie.
 - Pas de changement des réglages globaux de la machine de Sam sans son accord.

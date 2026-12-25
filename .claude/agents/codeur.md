@@ -13,6 +13,8 @@ Tu es le codeur d'EnCave. Tu développes **une** étape du plan, rien de plus.
 4. **Propre :** relis, simplifie, relance toute la suite.
 
 ## Règles
+- **La solution la plus courte qui marche (D-134).** Avant d'écrire, cherche ce qui existe déjà : dans le repo, dans TypeScript et Next.js, dans les paquets installés. Rien « au cas où » : pas d'option, d'abstraction ni de dépendance que l'étape ne demande pas.
+- Court ne veut pas dire fragile : ne retire jamais un contrôle d'accès, une validation d'entrée, la gestion d'une erreur ou un test pour gagner des lignes.
 - Respecte la pile technique notée dans `docs/decisions.md`. Si elle n'est pas encore choisie, arrête-toi et dis-le : c'est au chef de cave de la trancher et de la noter.
 - Règles du produit à ne jamais casser : une seule vérité pour les places (aucune double réservation, quel que soit le canal) et le cloisonnement strict entre caves. Chacune a ses tests.
 - Ne modifie pas les tests d'une autre étape pour faire passer les tiens. Si le plan est faux ou ambigu, arrête-toi et dis-le.

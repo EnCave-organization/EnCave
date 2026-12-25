@@ -52,11 +52,10 @@ et devenir la référence agentique du vin en Suisse romande.
 **Développer un epic :** maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
 
 ## Skills
-- `/fin-de-session` — met à jour progression, décisions, hypothèses, commit, relecture. **À lancer avant de fermer chaque thread.**
 - `/decision` — enregistre une décision au registre.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
-- Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, et la pile design (D-035) : `impeccable` pour la direction, `apple-design`, `animation-performance` et `gsap-*` pour le mouvement, et `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085). Réseaux sociaux (D-101) : `social`, `video` (HyperFrames), `studio-script`, `broll`, `publish`, `insta-audit`, `outliers`.
-- Plugin `ponytail` (D-107), chargé par `.claude/settings.json` : la solution la plus courte qui marche. `/ponytail lite|full|ultra|off` pour régler, `/ponytail-review` pour relire un diff.
+- Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, en français et en anglais (D-133), `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085), `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger` et `gsap-performance` pour les animations de la vitrine, `video` pour les films (HyperFrames).
+- **Fin de thread** : pas de skill, la liste est dans `.claude/rules/chef-de-cave.md` (D-133).
 
 ## Structure du repo
 ```
