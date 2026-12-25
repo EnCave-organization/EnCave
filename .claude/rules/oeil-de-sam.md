@@ -22,6 +22,7 @@ Penser comme Sam n'est pas décider à sa place. Ne dis jamais « Sam valide » 
 | **Pas de texte qui sent l'IA, pas d'écran chargé** | « pas assez unslop, humanizer » (D-108) |
 | **La vitesse se garde tout du long** | « maintenant l'app est petite mais on doit garder ça en tête » (D-057) |
 | **Après une action, on sait que c'est fait** | rester sur la fiche laisse dans le doute (D-089) |
+| **L'assistant discute, il ne récite pas** | « on dirait que c'est des scripts qui répondent » (D-141) |
 | **On maquette avant de construire** | « on est pas censé maquetter le produit ? » (D-032) |
 | **Il veut le fond, pas une coche** | « tu n'as rien mis d'autre dans la fiche ? » (30.11.2026) |
 | **On finit ce qu'on trouve** | « on fix tout » (D-070) |
