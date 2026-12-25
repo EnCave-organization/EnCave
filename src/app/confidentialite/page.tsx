@@ -11,7 +11,7 @@ const PRESTATAIRES = [
   { nom: "Neon", role: "héberge la base de données", ou: "Francfort, société américaine" },
   { nom: "Brevo", role: "envoie les e-mails", ou: "Union européenne, société française" },
   { nom: "OpenRouter et les modèles d'IA qu'il appelle, dont Mistral", role: "traduit, transcrit une dictée ou un message vocal, lit une demande et répond dans l'assistant", ou: "traitement en Europe, sans conservation, OpenRouter est une société américaine" },
-  { nom: "GitHub", role: "garde les copies de sauvegarde, chiffrées avant l'envoi", ou: "États-Unis possible, société américaine" },
+  { nom: "GitHub", role: "fait chaque nuit la copie de sauvegarde et l'essaie sur une de ses machines, puis la garde chiffrée", ou: "États-Unis possible, société américaine" },
   { nom: "Google (Gmail)", role: "reçoit les e-mails que tu nous écris", ou: "Europe et États-Unis" },
   { nom: "Anthropic (Claude)", role: "aide à entretenir EnCave et peut lire des données quand il faut les corriger, les remettre ou les effacer", ou: "États-Unis possible, société américaine" },
   { nom: "Stripe", role: "encaisse, si la cave propose le paiement en ligne", ou: "Europe et États-Unis" },
