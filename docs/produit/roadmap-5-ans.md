@@ -33,7 +33,7 @@ statut: proposition, à relire par Sam
 - 2030 : 350 + 75 × 200 = 15 350 CHF.
 - 2031 : 350 + 95 × 205 = 19 830 CHF.
 
-Le calcul du coordinateur (55 caves à 190 CHF) tient seulement si toutes les caves prennent la formule Cave. Avec un mélange réaliste, il en faut 60 à 65. Ces chiffres restent des hypothèses (H-16, H-26) : aucune cave n'a encore payé.
+Le calcul du coordinateur (55 caves à 190 CHF) tient seulement si toutes les caves prennent la formule Cave. Avec un mélange réaliste, il en faut 60 à 65. Ces chiffres restent des hypothèses (H-16, H-26) : aucune cave n'a encore payé. Sans la formule Domaine, 100 caves font environ 15 300 CHF, pas 20 000 ([[produit/preparer-la-suisse]], D-150).
 
 ## 2. Les étapes
 
@@ -45,22 +45,22 @@ Chaque étape reprend les rangs de la référence (section 5). Les horizons sont
 - **On construit :** rien de neuf, sauf l'alerte sur le téléphone et le bilan du mois (E4.7, E4.8, D-145). Le reste du rang 1 (E1 à E8) est en code, à quelques restes près, listés dans [[progression]]. On le met en vrai : Brevo pour de vrais visiteurs, Stripe en réel, Gmail ou Outlook (E6.1), le jeu de 100 demandes, compté à l'usage (H-21, D-147), puis les écarts trouvés chez la cave pilote.
 - **Ça rapporte :** 15 caves et environ 1 900 CHF par mois en fin d'étape, plus 2 ou 3 sites (section 3).
 - **Sam apprend :** vendre un logiciel à une cave, faire passer une IA du test au réel avec des évaluations, tenir un service en production. C'est ce qu'il revendra ensuite.
-- **Porte :** 5 caves payantes, actives chaque semaine pendant 8 semaines de suite (porte du rang 1 de la référence). Ajout de cette roadmap, plus prudent que la référence : au moins 15 caves payantes avant de lancer le rang 2.
+- **Porte :** 5 caves payantes, actives chaque semaine pendant 8 semaines de suite (porte du rang 1 de la référence). Elle ouvre le rang 2, comme dans la référence.
 - **Plan B :** si 6 mois après la première cave pilote il y a moins de 5 caves actives, on arrête de coder. Sam fait 15 visites de caves pour comprendre pourquoi. Si le blocage est le prix, on teste une offre petite cave (D-094). Si c'est l'usage, on réduit le produit à l'agenda et au lien de réservation.
 
 ### Étape 2 : vendre en Valais (2028)
 
 - **Objectif :** 35 caves, et le rang 2 qui rend EnCave difficile à quitter.
-- **On construit :** le rang 2, dans l'ordre que donnera la cave pilote : fiche Google (E9), portails locaux (E10), puis GetYourGuide et Winalist (E11). La formule Domaine se vend à ce moment. Le back-office passe en allemand pour le Haut-Valais (principe 4 de la référence).
+- **On construit :** le rang 2, dans l'ordre que donnera la cave pilote : fiche Google (E9), portails locaux (E10), puis GetYourGuide et Winalist (E11). La formule Domaine se vend à ce moment. Le back-office passe en allemand (principe 4 de la référence) dès que deux caves du Haut-Valais s'engagent par écrit (D-150).
 - **Ça rapporte :** environ 5 600 CHF par mois.
 - **Sam apprend :** les connecteurs vers des plateformes tierces et la vente par les associations de caves (Coteaux de Sierre, 33 caves ; Chamoson, 25 ; Salquenen, 23 : [[ecosysteme]]).
-- **Porte :** une cave publie sur 3 canaux sans ressaisie, 35 caves payantes, et 80 % des caves encore là 3 mois après leur premier paiement (H-12).
+- **Porte :** celle du rang 2 dans la référence (une cave publie sur 3 canaux sans ressaisie, 15 caves payantes), et 80 % des caves encore là 3 mois après leur premier paiement (H-12).
 - **Plan B :** si les portails n'ouvrent aucune connexion, on garde la fiche Google et la fiche prête à envoyer, et Domaine reste « Bientôt ». Si la croissance plafonne sous 25 caves, Sam décide d'ouvrir Vaud ou non (H-26, section 8).
 
 ### Étape 3 : devenir la référence (2029)
 
 - **Objectif :** 60 caves et 10 000 CHF par mois.
-- **On construit :** le rang 3 (E12 fichier visiteurs, E13 newsletter, E14 événements, E15 bons cadeaux), vendu en partie en options (D-092). Vaud, avec un registre des caves par région et une page d'accueil adaptée (les caves vaudoises ont les mêmes besoins ; les Caves ouvertes vaudoises ont compté environ 80 000 visites en 2025, [La Télé](https://latele.ch/articles/80-000-visites-lors-des-caves-ouvertes-vaudoises)).
+- **On construit :** le rang 3 (E12 fichier visiteurs, E13 newsletter, E14 événements, E15 bons cadeaux), vendu en partie en options (D-092). Vaud, une fois sa propre porte franchie (25 caves payantes en Valais, dont trois inscrites sans aide), avec un registre des caves par région et une page d'accueil adaptée (les caves vaudoises ont les mêmes besoins ; les Caves ouvertes vaudoises ont compté environ 80 000 visites en 2025, [La Télé](https://latele.ch/articles/80-000-visites-lors-des-caves-ouvertes-vaudoises)).
 - **Ça rapporte :** environ 10 800 CHF par mois.
 - **Sam apprend :** faire travailler des agents sur la relation client (newsletters, relances) dans le respect de la nLPD et de la loi sur l'alcool. C'est la compétence la plus revendable hors du vin.
 - **Porte :** 60 caves payantes, au moins une campagne par trimestre chez la moitié d'entre elles, et Sam qui tient le support en moins d'une heure par cave et par trimestre (H-31).
@@ -123,7 +123,7 @@ Ce que le carnet ne fait pas : donner une dose de sulfite, un traitement ou un d
 
 ### À quel moment
 
-- **Vendanges 2028** (étape 2, seulement si la porte de l'étape 1 est franchie) : essai gratuit avec 3 caves clientes, une page dans l'application, deux semaines de travail au plus.
+- **Vendanges 2028 au plus tôt** (étape 2, seulement si la porte de l'étape 1 est franchie, et après l'essai du souvenir de dégustation, sauf si Sam refuse son envoi, D-150) : essai gratuit avec 3 caves clientes, une page dans l'application, deux semaines de travail au plus.
 - **Porte :** au moins 2 caves sur 3 dictent 3 notes par cuve et par semaine pendant la fermentation, et demandent à le garder (H-28).
 - **2030 à 2031** (étape 4) : option payante, 30 à 50 CHF par mois (H-29), puis peut-être des capteurs, si des caves en ont déjà.
 
@@ -143,7 +143,7 @@ La pile ne change pas (D-040) : Next.js sur Vercel et Postgres chez Neon, à Fra
 - Contrat de sous-traitance (nLPD) et conditions générales, avec Sam.
 
 **15 à 35 caves (étape 2)**
-- Back-office en allemand.
+- Back-office en allemand, si deux caves du Haut-Valais s'engagent par écrit (D-150).
 - Coût de l'IA suivi par cave, avec un plafond qui coupe l'assistant avant une facture surprise (H-32).
 - Journal des erreurs en production et alerte à Sam.
 - WhatsApp Cloud API (compte Meta d'EnCave, D-065), puis OAuth Google et Microsoft si l'iCal ne suffit pas (H-24).

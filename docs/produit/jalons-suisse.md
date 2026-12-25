@@ -9,6 +9,8 @@ statut: horizon et Vaud en deuxième décidés par Sam (D-149) ; jalons proposé
 
 > Demandés par Sam le 25.12.2026, relus par le chef de cave. Ce document complète [[produit/roadmap-5-ans]] et ne remplace pas la référence produit. Les années sont des repères, plus prudents que les cibles de la roadmap (15 caves fin 2027, 35 fin 2028), qui restent valables : c'est la preuve qui ouvre le jalon suivant.
 >
+> Ce qu'il faut préparer pour chaque étape, et sur quel signal : [[produit/preparer-la-suisse]]. L'ordre des jalons 3 à 6 y a été revu (D-150) : Vaud avant l'application en allemand.
+>
 > Le souvenir de dégustation, le carnet du visiteur et la mémoire de la cave viennent de l'ambition proposée le même jour. Sam n'a pas encore dit oui à l'envoi du souvenir : ce qui en dépend reste une proposition.
 
 ## En bref
@@ -43,15 +45,15 @@ La colonne « Caves ouvertes » compte les caves participantes, pas toutes les c
 - **Sam :** vend, et écrit un premier souvenir avec une cave.
 - **On arrête de coder si :** il y a moins de cinq caves actives après six mois. Sam va alors en voir quinze pour comprendre.
 
-### 3. Une cave du Haut-Valais travaille en allemand (2028)
-- **Ce qui devient vrai :** le vigneron de Salquenen utilise EnCave dans sa langue, et la famille de Zurich reçoit son souvenir dans la sienne.
-- **Preuve :** quinze caves payantes, dont trois germanophones qui se débrouillent sans aide en français.
-- **On construit :** la fiche Google et les portails (rang 2, ouvert par le jalon 2), l'application de la cave en allemand, et le souvenir relu par la cave avant l'envoi.
+### 3. Une cave que Sam ne connaît pas s'inscrit seule (2028)
+- **Ce qui devient vrai :** un vigneron valaisan trouve EnCave, ouvre sa cave et publie sa première offre sans appeler Sam.
+- **Preuve :** quinze caves payantes en Valais, dont trois inscrites sans aide.
+- **On construit :** la fiche Google et les portails (rang 2, ouvert par le jalon 2), et le souvenir relu par la cave avant l'envoi.
 - **Sam :** dit oui ou non à l'envoi du souvenir.
-- **On demande à Sam s'il faut renoncer à la Suisse alémanique si :** l'allemand double le temps de support.
+- **On corrige l'inscription avant de penser à Vaud si :** chaque cave a besoin de lui.
 
 ### 4. Cinq caves vaudoises s'inscrivent sans visite de Sam (2028-2029)
-- **Porte d'entrée :** 25 caves payantes en Valais. Si le Valais plafonne avant, c'est à Sam de décider.
+- **Porte d'entrée :** 25 caves payantes en Valais, et le jalon 3 franchi. Si le Valais plafonne avant, c'est à Sam de décider.
 - **Preuve :** cinq caves vaudoises paient, et Sam n'est allé chez aucune.
 - **On construit :** un registre des caves par région, et une page d'accueil qui parle aussi aux autres cantons.
 - **Sam :** décide s'il écrit à l'Office des vins vaudois.
@@ -59,22 +61,23 @@ La colonne « Caves ouvertes » compte les caves participantes, pas toutes les c
 
 C'est le jalon décisif : il dit si EnCave se vend au-delà du cercle de Sam.
 
-### 5. Le carnet du visiteur passe d'un canton à l'autre (2029)
+### 5. Le souvenir du visiteur passe d'un canton à l'autre (2029)
 - **Ce qui devient vrai :** Anna montre à Lavaux ce qu'elle a aimé à Chamoson.
-- **Preuve :** 60 caves, environ 10 000 CHF par mois, et des visiteurs qui montrent leur carnet dans une deuxième cave.
-- **On construit :** le carnet qui appartient au visiteur, et la porte de chaque cave pour les assistants IA. Genève et Trois-Lacs s'ouvrent ici.
+- **Preuve :** 60 caves, environ 10 000 CHF par mois, un souvenir sur cinq rouvert ou transmis après un mois (H-49), et au moins dix visiteurs qui le montrent dans une cave d'un autre canton.
+- **On construit :** le carnet qui appartient au visiteur, et la porte de chaque cave pour les assistants IA. Genève et les Trois-Lacs francophones s'ouvrent ici.
 - **Sam :** tranche la règle du carnet montré à une autre cave.
-- **On garde le souvenir seul si :** les visiteurs ne donnent pas leur accord.
+- **On garde le souvenir seul si :** les visiteurs ne le rouvrent pas ou ne donnent pas leur accord.
 
-### 6. Dix caves alémaniques paient (2030)
-- **Preuve :** moins d'une heure de support par cave et par trimestre, et un vigneron qui dicte en dialecte sans devoir tout corriger.
-- **On construit :** la dictée et l'aide en allemand.
-- **Sam :** aucun déplacement.
-- **On garde l'écrit seul si :** le dialecte passe mal. Un essai de 2026 trouve encore environ 14 % de vraies erreurs avec un modèle entraîné exprès.
+### 6. L'allemand, de Salquenen à Zurich (2030)
+- **Ce qui l'ouvre, même bien avant 2030 :** deux caves du Haut-Valais s'engagent par écrit. Le Haut-Valais compte 61 caves et passe avant la Suisse alémanique.
+- **Preuve :** trois caves du Haut-Valais travaillent seules en allemand, puis dix caves alémaniques paient, avec moins d'une heure de support par cave et par trimestre.
+- **On construit :** l'application de la cave en allemand, saisie comprise. La dictée en dialecte est un plus : un essai de 2026 trouve encore environ 14 % de vraies erreurs avec un modèle entraîné exprès.
+- **Sam :** aucun déplacement en Suisse alémanique.
+- **On demande à Sam s'il faut renoncer à la Suisse alémanique si :** l'allemand double le temps de support.
 
 ### 7. EnCave est suisse (2031)
-- **Preuve :** cent caves, au moins une cliente dans chacune des six régions, dont une tessinoise en italien, et près de 20 000 CHF par mois.
-- **On construit :** l'italien, et la mémoire de la cave que la famille peut interroger.
+- **Preuve :** cent caves, au moins une cliente dans chacune des six régions, dont une tessinoise en italien, et 15 000 à 20 000 CHF par mois selon la place de la formule Domaine.
+- **On construit :** l'italien, dès que deux caves tessinoises s'engagent par écrit, et la mémoire de la cave que la famille peut interroger.
 - **Sam :** obtient l'accord écrit de chaque vigneron dont on garde la voix.
 - **Ensuite :** cent caves est la limite d'une personne seule. Aller plus loin demande des gens.
 

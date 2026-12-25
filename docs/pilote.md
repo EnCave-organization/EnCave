@@ -53,7 +53,8 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 2. **Nom, adresse, e-mail et IDE** pour l'accord et les textes légaux, l'autorisation d'activité accessoire avant de signer, et les trous de l'accord : préavis, remise des données, annexe sur les données.
 3. **Vercel Pro** (20 $ par mois, déjà accepté, D-041) **et Neon Launch** (à l'usage, 0,106 $ par CU-heure, sans minimum). La base gratuite s'arrête après 100 « CU-heures » dans le mois, soit environ 400 heures allumée à la plus petite taille. Dans Neon, régler ensuite le retour en arrière sur 7 jours : 1 jour par défaut ([Neon](https://neon.com/docs/introduction/plans)).
 4. **Un contact pour les caves** (téléphone ou WhatsApp) et un délai de réponse le samedi.
-5. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
+5. **Une question à poser à la cave avant de publier une offre payante :** « avez-vous l'autorisation de la commune pour servir contre paiement ? » La loi valaisanne semble l'exiger ; seule la dégustation gratuite y échappe ([[produit/preparer-la-suisse]], « L'autorisation »).
+6. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
 
 ## Pendant le premier mois
 - Export des réservations et des clients à l'écran (promis par la référence, section 9). La commande `pnpm cave:exporter` existe déjà.
