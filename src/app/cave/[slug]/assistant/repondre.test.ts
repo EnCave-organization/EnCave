@@ -208,6 +208,29 @@ describe("les fiches dans la conversation", () => {
     expect(etats(remplacerFiches([avant], r.cartes))).toEqual([{ 0: { etat: "remplacee" } }]);
   });
 
+  it("un blocage ne remplace jamais une inscription, ni l'inverse", async () => {
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau()] });
+    const historique = enHistorique([{ de: "moi", texte: "Müller à 10 h" }, tour]);
+    const blocage = (corrige_fiche: number | null) => outil("preparer_blocage", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "10:00", corrige_fiche });
+    const i = ia(fiche({ nom: "Müller", adultes: 8, corrige_fiche: 1 }), blocage(1), blocage(null));
+    const r = await poser(i.dialoguer, "8 personnes, et bloque ce créneau", claire, historique);
+    expect(i.recus[1]).toEqual({ erreur: expect.stringContaining("une inscription") });
+    expect(r.cartes.map((c) => [c.type, c.corrige])).toEqual([["inscrire", 1], ["bloquer", null]]);
+    expect(remplacerFiches([tour], [r.cartes[1]])).toEqual([tour]);
+  });
+
+  it("l'IA se reprend et donne le numéro après coup : une seule fiche, qui garde son numéro", async () => {
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ heure: "16:00" })] });
+    const historique = enHistorique([{ de: "moi", texte: "Müller à 10 h" }, tour]);
+    const vers16 = (corrige_fiche: number | null) => fiche({ nom: "Müller", heure: "16:00", corrige_fiche });
+    for (const ordre of [[null, 1], [1, null]])
+      expect((await poser(ia(...ordre.map(vers16)).dialoguer, "à 16 h", claire, historique)).cartes).toEqual([expect.objectContaining({ corrige: 1 })]);
+  });
+
+  it("un message vocal pas encore transcrit ne part pas à l'IA", () => {
+    expect(enHistorique([{ de: "moi", texte: "Message vocal…", voix: true, provisoire: true }])).toEqual([]);
+  });
+
   it("un numéro écrit à la suisse se cherche comme il est en base", async () => {
     base.listerVisiteurs.mockResolvedValue([]);
     await poser(ia(outil("chercher_visiteur", { recherche: "079 123 45 67" }), outil("chercher_visiteur", { recherche: "Rey" })).dialoguer);

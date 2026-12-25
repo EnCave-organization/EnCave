@@ -18,7 +18,7 @@ import { LIBELLES_CANAL, LIBELLES_STATUT, normaliserContact, personnes, refusDuC
 import { memeFiche, type Carte, type LienAssistant } from "./types";
 
 /** Ce qu'une question accumule : les fiches et les liens à montrer, et tout ce qui a été dit ou lu. */
-export type Atelier = { cave: Cave; role: Role; maintenant: Date; cartes: Carte[]; liens: LienAssistant[]; lus: string[]; fichesEnAttente: number[]; offres: { id: string; titre: string }[] };
+export type Atelier = { cave: Cave; role: Role; maintenant: Date; cartes: Carte[]; liens: LienAssistant[]; lus: string[]; fichesEnAttente: { numero: number; type: Carte["type"] }[]; offres: { id: string; titre: string }[] };
 
 const { lignesMax, joursPlacesMax, joursReservationsMax } = REGLAGES_CONVERSATION;
 
@@ -61,7 +61,7 @@ const EXECUTEURS: Executeurs = {
   async chercher_reservations(a, x) {
     const refus = bornes(x.du, x.au, joursReservationsMax);
     if (refus) return { erreur: refus };
-    const lignes = await reservationsEntre(a.cave.id, { du: x.du, au: x.au, q: enBase(x.recherche ?? ""), annulees: x.avec_annulees ?? false });
+    const lignes = await reservationsEntre(a.cave.id, { du: x.du, au: x.au, q: x.recherche ?? "", annulees: x.avec_annulees ?? false });
     const tenues = lignes.filter((r) => tientDesPlaces(r.statut));
     return {
       nombre: lignes.length,
@@ -145,7 +145,7 @@ const EXECUTEURS: Executeurs = {
   async preparer_inscription(a, x) {
     if (x.adultes + x.enfants < 1) return { erreur: "Il faut au moins une personne." };
     if (!nomConnu(x.nom, a.lus)) return { erreur: `Personne n'a dit « ${x.nom} ». Recopie le nom exactement comme la cave l'a écrit, retrouve-le avec une recherche, ou demande-le.` };
-    const depassee = refusDeCorriger(a, x.corrige_fiche);
+    const depassee = refusDeCorriger(a, "inscrire", x.corrige_fiche);
     if (depassee) return depassee;
     const contact = x.contact ? normaliserContact(x.contact) : null;
     if (contact && !contact.email && !contact.telephone) return { erreur: "Ce contact n'est ni un e-mail ni un téléphone. Demande-le, ou laisse null." };
@@ -168,7 +168,7 @@ const EXECUTEURS: Executeurs = {
   },
 
   async preparer_blocage(a, x) {
-    const depassee = refusDeCorriger(a, x.corrige_fiche);
+    const depassee = refusDeCorriger(a, "bloquer", x.corrige_fiche);
     if (depassee) return depassee;
     const c = await creneauVise(a, x);
     if ("erreur" in c) return c;
@@ -203,13 +203,17 @@ async function creneauVise(a: Atelier, x: { offre_id: string; date: string; heur
 
 /** La même fiche préparée deux fois dans une réponse n'en fait qu'une, la dernière. Deux corrections de deux fiches restent deux fiches. */
 function ajouterCarte(a: Atelier, carte: Carte) {
-  const deja = (c: Carte) => c.corrige === carte.corrige && (c.corrige !== null || memeFiche(c, carte));
-  a.cartes = [...a.cartes.filter((c) => !deja(c)), carte];
+  // Sans numéro d'un côté, deux fiches identiques sont une reprise de l'IA : on garde une fiche, et son numéro.
+  const deja = a.cartes.find((c) => (c.corrige && carte.corrige ? c.corrige === carte.corrige : memeFiche(c, carte)));
+  a.cartes = [...a.cartes.filter((c) => c !== deja), { ...carte, corrige: carte.corrige ?? deja?.corrige ?? null }];
 }
 
 /** Une correction vise une fiche qui attend encore ; sinon, la raison. */
-function refusDeCorriger(a: Atelier, numero: number | null | undefined) {
-  if (!numero || a.fichesEnAttente.includes(numero)) return null;
+function refusDeCorriger(a: Atelier, type: Carte["type"], numero: number | null | undefined) {
+  if (!numero) return null;
+  const visee = a.fichesEnAttente.find((f) => f.numero === numero);
+  if (visee?.type === type) return null;
+  if (visee) return { erreur: `La fiche n° ${numero} est ${visee.type === "inscrire" ? "une inscription" : "un blocage"} : celle-ci ne la remplace pas. Prépare-la avec « corrige_fiche » à null.` };
   return { erreur: "Cette fiche n'attend plus. Si elle est validée, c'est déjà fait : cherche la réservation ou le créneau et donne le lien. Sinon, prépare la fiche avec « corrige_fiche » à null." };
 }
 

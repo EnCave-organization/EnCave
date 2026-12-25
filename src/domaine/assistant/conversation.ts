@@ -9,34 +9,9 @@ import { LANGUES } from "@/domaine/offres/choix";
 import { LIBELLES_ROLE, peutAcceder, type Partie, type Role } from "@/domaine/connexion/regles";
 import { sansAccents } from "@/domaine/reservations/regles";
 import { choixOuNul, ouNul, texteOuNul } from "@/domaine/schema-ia";
+import { REGLAGES_CONVERSATION } from "./affichage";
 
-export const REGLAGES_CONVERSATION = {
-  /** La variable OPENROUTER_MODELE_CONVERSATION le remplace sans changer le code. */
-  modele: "mistralai/mistral-5-flash",
-  /** Le délai d'une réponse entière, recherches comprises. */
-  delaiMs: 45_000,
-  /** Recherches puis réponse : au plus tant d'appels à l'IA par question. Le dernier se fait sans outil. */
-  appelsMax: 6,
-  longueurMaxPhrase: 1_000,
-  /** Ce dont il se souvient : les derniers messages de la conversation. */
-  messagesMax: 30,
-  longueurMaxMessage: 3_000,
-  /** Au plus tant de lignes rendues par une recherche ; au-delà, l'IA le sait et resserre. */
-  lignesMax: 60,
-  joursReservationsMax: 366,
-  joursPlacesMax: 31,
-  /** Par cave et par heure : une boucle ou un abus ne vide pas les crédits. */
-  questionsParHeure: 100,
-} as const;
-
-/** Les exemples proposés sous le champ. */
-export const EXEMPLES_ASSISTANT: readonly { texte: string; partie?: Partie }[] = [
-  { texte: "On a des réservations bientôt ?" },
-  { texte: "Il reste de la place samedi ?" },
-  { texte: "J'ai 6 personnes à inscrire samedi", partie: "gerer_reservations" },
-  { texte: "Qu'est-ce que je dois traiter ?", partie: "demandes" },
-];
-export const exemplesPour = (role: Role) => EXEMPLES_ASSISTANT.filter((e) => !e.partie || peutAcceder(role, e.partie)).map((e) => e.texte);
+export * from "./affichage";
 
 export const TEXTES_ASSISTANT = {
   panne: "Je n'arrive pas à répondre pour l'instant. Réessaie dans un moment, ou passe par le menu.",
@@ -45,8 +20,8 @@ export const TEXTES_ASSISTANT = {
 
 /* ---------- La mémoire de la conversation ---------- */
 
-/** `note` : ce que la cave a fait d'une fiche (inscrite, écartée), dit à l'IA au tour suivant ; `fiche` : son numéro, si elle attend encore. */
-export const schemaHistorique = z.array(z.object({ de: z.enum(["moi", "assistant", "note"]), texte: z.string(), fiche: z.number().int().positive().optional() })).max(500);
+/** `note` : ce que la cave a fait d'une fiche (inscrite, écartée), dit à l'IA au tour suivant ; `fiche` : son numéro et son type, si elle attend encore. */
+export const schemaHistorique = z.array(z.object({ de: z.enum(["moi", "assistant", "note"]), texte: z.string(), fiche: z.object({ numero: z.number().int().positive(), type: z.enum(["inscrire", "bloquer"]) }).optional() })).max(500);
 export type Historique = z.infer<typeof schemaHistorique>;
 
 /** Les derniers messages, en rôles alternés : une note se range dans le message suivant de la cave. */
@@ -243,19 +218,4 @@ export function nettoyerReponse(t: string): string {
     .replace(/^\s*[*•]\s+/gm, "- ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-}
-
-/** Paragraphes et listes, pour l'affichage. */
-export function enBlocs(t: string): ({ type: "texte"; texte: string } | { type: "liste"; lignes: string[] })[] {
-  const blocs: ReturnType<typeof enBlocs> = [];
-  for (const brute of t.split("\n")) {
-    const ligne = brute.trim();
-    if (!ligne) continue;
-    const puce = /^- (.+)$/.exec(ligne);
-    const dernier = blocs.at(-1);
-    if (puce && dernier?.type === "liste") dernier.lignes.push(puce[1]);
-    else if (puce) blocs.push({ type: "liste", lignes: [puce[1]] });
-    else blocs.push({ type: "texte", texte: ligne });
-  }
-  return blocs;
 }

@@ -12,8 +12,8 @@ import { formatEnregistrement } from "@/composants/micro";
 import { Lien } from "@/composants/attente";
 import { REGLES_DICTEE } from "@/domaine/offres/dictee";
 import { LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
-import { enBlocs, exemplesPour } from "@/domaine/assistant/conversation";
-import { peutAcceder, type Role } from "@/domaine/connexion/regles";
+import { enBlocs, exemplesPour } from "@/domaine/assistant/affichage";
+import { peutAcceder, type Role } from "@/domaine/connexion/choix";
 import { bloquer, demander, dicter, inscrire } from "./actions";
 import { abonner, conversationDe, garder } from "./memoire";
 import { enHistorique, remplacerFiches, type Carte, type CarteBloquer, type CarteInscrire, type EtatCarte, type ReponseAssistant, type Tour } from "./types";
@@ -170,7 +170,7 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
   );
 
   const repondu = (r: ReponseAssistant): Tour => ({ de: "assistant", ...r, etats: {} });
-  const ajouter = (...t: Tour[]) => changer((x) => [...remplacerFiches(x, t.flatMap((y) => (y.de === "assistant" ? y.cartes : []))), ...t]);
+  const ajouter = (...t: Tour[]) => changer((x) => [...remplacerFiches(x.filter((y) => !("provisoire" in y)), t.flatMap((y) => (y.de === "assistant" ? y.cartes : []))), ...t]);
 
   function poser(phrase: string) {
     const p = phrase.trim();
@@ -209,6 +209,8 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
       const fd = new FormData();
       fd.append("audio", new Blob(morceaux, { type: r.mimeType || type }), "assistant");
       fd.append("historique", JSON.stringify(enHistorique(lire())));
+      // Visible tout de suite, même en revenant d'un autre écran ; la réponse le remplace par la phrase entendue.
+      ajouter({ de: "moi", texte: "Message vocal…", voix: true, provisoire: true });
       demarrer(async () => {
         try {
           const { phrase, reponse } = await dicter(slug, fd);

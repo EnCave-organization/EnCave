@@ -1,4 +1,5 @@
-import { REGLAGES_CONVERSATION, type Historique } from "@/domaine/assistant/conversation";
+import { REGLAGES_CONVERSATION } from "@/domaine/assistant/affichage";
+import type { Historique } from "@/domaine/assistant/conversation";
 
 /** E6.7 et E6.8 — Ce que l'assistant renvoie au fil de la conversation. Rien ne s'écrit sans un geste de la cave. */
 export type CarteInscrire = { type: "inscrire"; offreId: string; offre: string; date: string; jour: string; heure: string; adultes: number; enfants: number; nom: string; contact: string; langue: string; restantes: number; peutForcer: boolean; remarques: string; corrige: number | null };
@@ -11,8 +12,8 @@ export type ReponseAssistant = { texte: string; cartes: Carte[]; liens: LienAssi
 /** Ce que la cave a fait d'une fiche. */
 export type EtatCarte = { etat: "en_cours" } | { etat: "faite"; texte: string; href?: string } | { etat: "refusee"; texte: string } | { etat: "inconnue"; texte: string } | { etat: "ecartee" } | { etat: "remplacee" };
 
-/** Un tour de conversation, gardé dans le navigateur le temps de la visite. */
-export type Tour = { de: "moi"; texte: string; voix?: boolean } | ({ de: "assistant"; etats: Record<number, EtatCarte> } & ReponseAssistant);
+/** Un tour de conversation, gardé dans le navigateur le temps de la visite. `provisoire` : un message vocal pas encore transcrit. */
+export type Tour = { de: "moi"; texte: string; voix?: boolean; provisoire?: true } | ({ de: "assistant"; etats: Record<number, EtatCarte> } & ReponseAssistant);
 
 const resumeCarte = (c: Carte) =>
   c.type === "inscrire"
@@ -31,12 +32,12 @@ export function enHistorique(tours: Tour[]): Historique {
   const fiches = fichesDe(tours).map((f, k) => ({ ...f, numero: k + 1 }));
   return tours.flatMap((t, i): Historique => {
     if (i < debut) return [];
-    if (t.de === "moi") return [{ de: "moi", texte: t.texte }];
+    if (t.de === "moi") return t.provisoire ? [] : [{ de: "moi", texte: t.texte }];
     if (t.erreur) return [];
     const notes = fiches.filter((f) => f.i === i).map((f) => ({
       de: "note" as const,
       texte: `fiche n° ${f.numero}, ${resumeCarte(f.carte)} : ${resumeEtat(f.etat)}.`,
-      ...(!f.etat && { fiche: f.numero }),
+      ...(!f.etat && { fiche: { numero: f.numero, type: f.carte.type } }),
     }));
     return [{ de: "assistant", texte: t.texte }, ...notes];
   });
@@ -52,7 +53,7 @@ export const memeFiche = (a: Carte, b: Carte) =>
  * les deux par erreur. Une fiche déjà validée ne bouge jamais, et « Müller aussi dimanche » en fait deux.
  */
 export function remplacerFiches(tours: Tour[], nouvelles: Carte[]): Tour[] {
-  const visees = fichesDe(tours).filter((f, k) => !f.etat && nouvelles.some((n) => n.corrige ? n.corrige === k + 1 : memeFiche(f.carte, n)));
+  const visees = fichesDe(tours).filter((f, k) => !f.etat && nouvelles.some((n) => (n.corrige ? n.corrige === k + 1 && n.type === f.carte.type : memeFiche(f.carte, n))));
   if (!visees.length) return tours;
   return tours.map((t, i) => {
     const ici = visees.filter((f) => f.i === i);
