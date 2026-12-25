@@ -12,9 +12,9 @@ statut: proposition, à relire par Sam
 
 ## 1. En une page
 
-**Recommandation.** EnCave reste au centre : un abonnement de réservations pour les caves, vendu d'abord en Valais, puis en Suisse romande. Tout le reste (sites, ateliers, LinkedIn de Sam) sert à vendre cet abonnement ou attend qu'il marche. Le pari IA de long terme est un **carnet de cave à la voix** pour le vigneron. On le teste petit, pendant une vendange, avec trois caves déjà clientes, et il ne devient un produit que si elles s'en servent.
+**Recommandation.** EnCave reste au centre : un abonnement de réservations pour les caves, vendu d'abord en Valais, puis à Vaud, puis dans le reste de la Suisse (D-149, jalons dans [[produit/jalons-suisse]]). Tout le reste (sites, ateliers, LinkedIn de Sam) sert à vendre cet abonnement ou attend qu'il marche. Le pari IA de long terme est un **carnet de cave à la voix** pour le vigneron. On le teste petit, pendant une vendange, avec trois caves déjà clientes, et il ne devient un produit que si elles s'en servent.
 
-**Pourquoi ce chemin.** Le Valais compte 343 caves, dont 319 font de l'œnotourisme ([[carte-caves]]). L'objectif de 10 000 CHF par mois demande environ 60 caves payantes : c'est 19 % des caves qui accueillent, mais 43 % des 141 sites qui annoncent des dégustations. C'est faisable, et serré. D'où une porte claire : si le Valais seul ne suffit pas, on ouvre Vaud, qui reste dans la vision (« la référence du vin en Suisse romande »).
+**Pourquoi ce chemin.** Le Valais compte 343 caves, dont 319 font de l'œnotourisme ([[carte-caves]]). L'objectif de 10 000 CHF par mois demande environ 60 caves payantes : c'est 19 % des caves qui accueillent, mais 43 % des 141 sites qui annoncent des dégustations. C'est faisable, et serré. D'où une porte claire : si le Valais seul ne suffit pas, on ouvre Vaud, qui vient juste après le Valais (D-149).
 
 **Le chiffre visé chaque année (fin d'année, revenu brut mensuel des abonnements)**
 
@@ -188,6 +188,6 @@ La pile ne change pas (D-040) : Next.js sur Vercel et Postgres chez Neon, à Fra
 
 1. **Carnet de cave.** Ouvre-t-on un essai gratuit avec 3 caves aux vendanges 2028, et, s'il réussit, le carnet remplace-t-il le « bureau complet » au rang 5 ? (Ça revient sur une partie de D-036.)
 2. **Sites.** Acceptes-tu le « site de cave EnCave » à 1 500 CHF avec 12 mois d'abonnement, sur un modèle unique, un site par mois au plus ? La référence disait « pas de site web » ; pour une cave sans site, ce site ne remplace rien.
-3. **Vaud.** Si le Valais plafonne sous 25 caves, ouvre-t-on Vaud avant d'atteindre 10 000 CHF ?
+3. **Vaud.** Tranché : Vaud est la deuxième région (D-149). Reste ouvert : si le Valais plafonne sous 25 caves, ouvre-t-on Vaud avant d'atteindre 10 000 CHF ?
 4. **Ton temps.** Combien d'heures par semaine peux-tu donner, et à quel revenu stable réduis-tu ton emploi (par exemple 6 000 CHF par mois pendant 6 mois) ?
 5. **Missions IA hors vin.** D'accord pour les refuser jusqu'à 10 000 CHF par mois d'abonnements ?

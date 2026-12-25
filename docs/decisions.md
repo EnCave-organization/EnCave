@@ -21,7 +21,7 @@ maj: 2026-12-25
 ## D-003 · 30.11.2026 · Vision et promesse
 **Décision :** « Permettre aux caves du Valais de vivre de leur vin en confiant leur bureau à des agents IA, et devenir la référence agentique du vin en Suisse romande. » Promesse : « Toi à la vigne, tes agents au bureau. »
 **Pourquoi :** les vignerons, surtout dans les petites caves, veulent être à la vigne ; le marketing et l'administratif sont ce qu'ils veulent déléguer (retours terrain de Sam).
-**Statut :** active
+**Statut :** active ; l'horizon « Suisse romande » est élargi à la Suisse par D-149
 
 ## D-004 · 30.11.2026 · Roadmap par niveaux, sans dates
 **Décision :** pas de deadlines. La roadmap est une suite de niveaux d'objectifs, chacun = une compétence apprise + un résultat concret.
@@ -992,4 +992,13 @@ maj: 2026-12-25
 **Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
 **Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.
 **Décidé par :** Sam
+**Statut :** active
+
+## D-149 · 25.12.2026 · EnCave vise toute la Suisse, Vaud juste après le Valais
+**Décision :** l'horizon passe de la Suisse romande à la Suisse entière, avec environ cent caves. Le Valais d'abord, puis Vaud. Une région s'ouvre seulement quand la précédente a passé sa porte. Sam reste seul, sans employés. Les sept jalons et l'ordre des régions suivantes sont une proposition de l'agent : [[produit/jalons-suisse]].
+**Pourquoi :** Sam a demandé des jalons « niveau suisse » et choisi « Oui, la Suisse, environ cent caves ». Vaud vient en deuxième : même langue, 450 encaveurs (2023), canton voisin. Cent caves est la limite estimée pour une personne seule (roadmap, étape 4).
+**Alternatives écartées :** rester sur la Suisse romande ; viser plus de cent caves, ce qui demanderait des gens sur place.
+**Ne change pas :** la porte du rang 1 (cinq caves qui paient et utilisent l'agenda chaque semaine) passe avant tout, et rien ne se code pour une autre région d'ici là.
+**Précise :** D-003.
+**Décidé par :** Sam (l'horizon, Vaud en deuxième, environ cent caves), agent (les jalons)
 **Statut :** active

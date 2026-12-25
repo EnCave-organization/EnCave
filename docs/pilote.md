@@ -9,7 +9,7 @@ maj: 2026-12-25
 > Rapports complets et captures : fichiers du projet, dossier `pilote/`. Réglages du passage en réel : [[technique/bascule-reel]].
 
 ## Verdict
-Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manque **six corrections dans l'application, quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont lancées (D-141).
+Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manque **cinq corrections dans l'application, quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont lancées (D-141).
 
 Le tech lead disait « aucun changement de l'application ne bloque ». Les deux testeurs montrent le contraire : une réservation prise au téléphone peut être impossible à noter ou se perdre. Le chef de cave retient l'avis des testeurs.
 
