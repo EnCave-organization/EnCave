@@ -177,22 +177,23 @@ function Formulaire({
   const date = choix?.date ?? initial.date;
   const calendrier = initial.calendrier;
   const grille = calendrier?.offres.find(o => o.id === offreId);
+  const dernierJour = ajouterJours(initial.aujourdhui, HORIZON_SAISIE_CAVE_JOURS);
   const dates = useMemo(() => {
     if (!calendrier || !grille || grille.modeDisponibilite === "sur_demande") return initial;
     const { offres, dispo, ctx } = calendrier;
     const jours = grille.id === initial.offreId ? initial.jours : joursOuverts(grille, offres, dispo, ctx, initial.aujourdhui, initial.horizon, 7).jours;
     const ouverts = [];
-    for (let d = initial.aujourdhui; d <= initial.horizon; d = ajouterJours(d, 1)) {
+    // Jusqu'au dernier jour que la cave peut noter, pas seulement jusqu'à l'horizon des visiteurs.
+    for (let d = initial.aujourdhui; d <= dernierJour; d = ajouterJours(d, 1)) {
       if (heuresDuJour(grille, d, dispo).length) ouverts.push(d);
     }
     return { jours, ouverts };
-  }, [calendrier, grille, initial]);
+  }, [calendrier, grille, initial, dernierJour]);
   const creneaux = useMemo(() => {
     if (!choix || !grille || !calendrier) return initial.creneaux;
     return creneauxDuJour(grille, date, calendrier.offres, calendrier.dispo, calendrier.ctx).filter(c => !c.horsGrille);
   }, [choix, grille, calendrier, date, initial]);
   const donnees = { ...initial, ...dates, date, offreId, creneaux };
-  const dernierJour = ajouterJours(initial.aujourdhui, HORIZON_SAISIE_CAVE_JOURS);
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
   const [etat, envoyer, envoiEnCours] = useActionState<EtatSaisie, FormData>(async (avant, fd) => {
     let resultat: EtatFormulaire;

@@ -40,6 +40,20 @@ it("signale le lieu et les options encore en français avant publication", () =>
   expect(screen.queryByText(/En allemand, .*en français/)).toBeNull();
 });
 
+it("dit qu'un texte écrit dans une langue absente de la cave ne sera pas vu", () => {
+  const offre = nouvelleOffre({
+    adresse: "Au caveau", langues: ["fr"], offreTypeDefaut: "degustation",
+    offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 2,
+    offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 24, offreAnnulationHeuresDefaut: 24,
+  });
+  const fiche = (langues: readonly ("fr" | "de")[]) =>
+    <FicheOffre paiementDisponible={false} cave={{ adresse: "Ici", langues }} slug="cave" offreId="1" offre={offre} ageMaxEnfant={15} langueInitiale="de" />;
+  const { rerender } = render(fiche(["fr"]));
+  expect(screen.getByText(/Tes visiteurs ne verront pas ce texte : l'allemand n'est pas dans les langues de ta cave/)).toBeVisible();
+  rerender(fiche(["fr", "de"]));
+  expect(screen.queryByText(/l'allemand n'est pas dans les langues/)).toBeNull();
+});
+
 function fiche(slug: string) {
   const offre = nouvelleOffre({
     adresse: "Au caveau", langues: ["fr", "de", "en"], offreTypeDefaut: "degustation",
