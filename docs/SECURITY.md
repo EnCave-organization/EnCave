@@ -61,7 +61,7 @@ Ne bloque pas un travail et n'ajoute pas de complexité pour ces points :
 - **Des fournisseurs américains avec des données en Europe :** accepté et documenté ([[architecture]]).
 
 ## Ouvert
-- **La table `caves` est lisible en entier par le rôle applicatif, et elle contient un secret :** `flux_jeton`, qui ouvre le flux d'agenda d'une cave avec les noms de ses visiteurs. Aucune fuite connue, mais ce jeton n'est pas protégé par le cloisonnement. À déplacer dans une table à part, comme `whatsapp_jetons`, avant la première vraie cave. N'en ajoute pas d'autre.
+- **L'ancienne colonne `caves.flux_jeton` existe encore.** Le jeton du flux d'agenda vit maintenant dans `flux_jetons`, cloisonnée comme `whatsapp_jetons`, et l'application ne lit plus la colonne. Mais la base la garde égale à la table (deux déclencheurs, migration 0025), et `caves` est lisible en entier par le rôle applicatif : le point se ferme au retrait de la colonne, qui **attend l'accord de Sam** (D-142 ; PR 9 de [[produit/plans/corrections-pilote]]). N'ajoute aucun secret dans `caves`.
 - Avis Stripe relus chez Stripe quand `STRIPE_WEBHOOK_SECRET` manque : le champ `account` reste à éprouver par un essai.
 - Un domaine du registre peut expirer et être racheté : contrôle mensuel `pnpm registre:domaines --reseau` (D-125).
 - Des journaux écrivent encore une erreur entière (tâche du soir) ou le début d'une réponse d'OpenRouter (`src/connecteurs/openrouter/client.ts`). À resserrer.

@@ -13,7 +13,7 @@ import { and, asc, desc, eq, gte, ilike, inArray, lte, notInArray, or, sql, type
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
-import { alerterCave } from "./notifications";
+import { alerterCave, messageUtile } from "./notifications";
 import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { creneauAHeure, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { ajouterJours, dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
@@ -859,8 +859,11 @@ export async function lireVisiteur(caveId: string, id: string, b?: Base): Promis
   );
 }
 
-/** E3.5 — Corriger les coordonnées d'un visiteur. Sa langue vaut pour ses prochains messages. */
-export function modifierVisiteur(caveId: string, id: string, s: { nom: string; email: string; telephone: string; langue: string }, b?: Base): Promise<void> {
+/**
+ * E3.5 — Corriger les coordonnées d'un visiteur. Sa langue vaut pour ses prochains messages.
+ * Un nouvel e-mail remet en file ses messages non partis, si la visite est à venir. Rend leur nombre.
+ */
+export function modifierVisiteur(caveId: string, id: string, s: { nom: string; email: string; telephone: string; langue: string }, b?: Base, maintenant = new Date()): Promise<number> {
   if (!s.nom.trim()) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.nom));
   const email = normaliserEmail(s.email) || null;
   const refus =
@@ -874,13 +877,19 @@ export function modifierVisiteur(caveId: string, id: string, s: { nom: string; e
     caveId,
     async (tx) => {
       if (!estUuid(id)) refuser(MESSAGES_RESERVATION.introuvable);
-      const [v] = await tx
-        .update(visiteurs)
-        .set({ nom: s.nom.trim(), email, telephone, langue: s.langue as Langue })
-        .where(eq(visiteurs.id, id))
-        .returning({ id: visiteurs.id });
-      if (!v) refuser(MESSAGES_RESERVATION.introuvable);
+      const [avant] = await tx.select({ email: visiteurs.email }).from(visiteurs).where(eq(visiteurs.id, id)).for("update");
+      if (!avant) refuser(MESSAGES_RESERVATION.introuvable);
+      await tx.update(visiteurs).set({ nom: s.nom.trim(), email, telephone, langue: s.langue as Langue }).where(eq(visiteurs.id, id));
       await noter(tx, caveId, "visiteur", id, "modifie");
+      if (!email || email === avant.email) return 0;
+      const siennes = tx.select({ id: reservations.id }).from(reservations).where(eq(reservations.visiteurId, id));
+      const remis = await tx
+        .update(messagesVisiteur)
+        // 1 et pas 0 : si l'e-mail est retiré avant l'envoi, le message reste reconnu comme déjà tenté et revient dans « À faire ».
+        .set({ etat: "a_envoyer", tentatives: 1, erreur: null })
+        .where(and(eq(messagesVisiteur.etat, "echec"), inArray(messagesVisiteur.reservationId, siennes), messageUtile(tx, maintenant)))
+        .returning({ id: messagesVisiteur.id });
+      return remis.length;
     },
     b,
   );

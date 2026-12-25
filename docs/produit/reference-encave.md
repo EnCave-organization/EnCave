@@ -189,6 +189,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - Deux offres peuvent partager la même capacité (un seul caveau, une seule personne pour accueillir). Au rang 1, la règle est simple : la cave indique quelles offres ne peuvent pas avoir lieu en même temps.
 - Une fermeture l'emporte sur un créneau régulier.
 - Toutes les heures sont affichées en heure suisse.
+- Le lien d'agenda des réservations (E2.6) est secret et propre à chaque cave. Quand elle le refait, l'ancien cesse de marcher ; une mise à jour d'EnCave ne le change jamais.
 
 **Critères d'acceptation**
 
@@ -246,6 +247,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 - Les messages partent au nom de la cave, pas au nom d'EnCave.
 - **E-mail contrôlé.** La cave ne peut pas enregistrer une adresse e-mail ou un téléphone incomplets, ni à la saisie ni dans la fiche du visiteur. Le champ unique accepte les deux à la fois. Pour un visiteur connu, EnCave complète ce qui manque et ne remplace jamais ce que la fiche contient.
+- **Message non parti.** « À faire » montre chaque message que le service d'envoi a refusé ou n'a pas pris, tant que sa visite est à venir et que le message a encore un sens (un accusé de réception ne compte plus une fois la visite confirmée, ni un prix ou un changement remplacé par un nouveau) ; un remboursement reste jusqu'à ce que ce soit réglé. Un e-mail corrigé dans sa fiche fait repartir le message ; « C'est réglé » l'arrête pour de bon. EnCave ne renvoie rien vers une visite passée, sauf le merci et l'avis de remboursement. Une adresse bien formée mais fausse (`gmial.com`), qui rebondit après l'envoi, n'est pas encore détectée. L'accueil ne voit pas ces lignes.
 - Aucun message promotionnel dans les notifications de service.
 - Pas de rappel pour une réservation prise moins de 24 heures avant.
 - L'alerte sur le téléphone ne montre jamais le nom du visiteur. Elle s'ajoute à l'e-mail, elle ne le remplace pas.
@@ -333,6 +335,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E7.4** Message de remerciement le lendemain, dans la langue du visiteur.
 - **E7.5** Invitation à laisser un avis Google, avec le lien direct.
 - **E7.6** Ajout de visiteurs de dernière minute, sans réservation préalable.
+- **Accepté, pas encore à construire : le souvenir de dégustation** (D-154). Il s'essaie d'abord à la main. Accord du visiteur, relecture par la cave, texte distinct de la note E7.3, maquette validée par Sam avant tout code.
 
 **Règles de gestion**
 
@@ -447,6 +450,7 @@ Commandes, factures avec QR-facture, stock, export vers la comptabilité : le «
 - **Langue.** La langue du visiteur est mémorisée à la première réservation et s'applique à tous ses messages.
 - **Rôles.** Le propriétaire règle tout ; le bureau gère offres, réservations et messages ; l'accueil voit la liste du jour et coche les arrivées.
 - **Suppression.** Une cave peut exporter toutes ses données et fermer son compte.
+- **Aide.** « Un souci ? », dans « Plus » au téléphone et en bas du menu à l'ordinateur, donne à toute l'équipe de quoi joindre EnCave : téléphone, WhatsApp ou e-mail, avec le délai de réponse. Le contact vient de la configuration ; sans contact, rien ne s'affiche.
 
 ## 10. Intégrations
 
@@ -560,6 +564,8 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 | **Essentiel** | « Je suis organisé » | Offres traduites par l'IA (E1), agenda relié à Google et Outlook (E2), réservations (E3), messages au visiteur et rappel de la veille (E4), module, lien et QR code pour le site (E5), Jour J (E7) ; deux comptes | 90 CHF par mois |
 | **Cave** | « Mon bureau tourne sans moi » | Essentiel + assistant e-mail et WhatsApp avec mode automatique (E6), paiement en ligne TWINT et acompte (E8), équipe sans limite | 190 CHF par mois |
 | **Domaine** | « Je suis visible partout » | Cave + fiche Google, portails, GetYourGuide et Winalist (E9 à E11). Vendue seulement quand le rang 2 existe | 390 CHF par mois |
+
+Ces prix comprennent la TVA (D-153).
 
 - La frontière entre Essentiel et Cave est l'assistant : la promesse « tes agents au bureau », et le poste qui coûte en IA.
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.

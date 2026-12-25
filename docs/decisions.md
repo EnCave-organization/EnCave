@@ -1012,6 +1012,14 @@ maj: 2026-12-25
 **Décidé par :** agent (chef de cave, sur les avis du `tech-lead` et du `directeur-produit`)
 **Statut :** active, à relire par Sam
 
+## D-151 · 25.12.2026 · Le lien secret de l'agenda passe dans sa propre table, l'ancienne colonne reste le temps de la bascule
+**Décision :** (1) Le jeton du flux d'agenda vit dans `flux_jetons`, cloisonnée par cave. L'application ne lit plus `caves.flux_jeton`. (2) Tant que la colonne existe, deux déclencheurs en base gardent les deux égales. (3) La colonne et les déclencheurs partent ensemble, dans une PR à part, après l'accord de Sam (D-142). (4) La sauvegarde de nuit, chiffrée, contient les jetons ; l'export d'une cave n'en contient aucun.
+**Pourquoi :** les noms et les offres des caves se lisent sans cloisonnement, leur jeton non. Sans déclencheurs, une cave créée ou un lien refait par l'ancienne version, pendant la mise en ligne ou après un retour en arrière, donnerait un lien mort ou un ancien lien encore ouvert (vu en test). Sans les jetons dans la sauvegarde, une restauration casserait l'agenda de chaque cave.
+**Alternatives écartées :** copier une fois sans déclencheurs ; retirer la colonne tout de suite (l'ancien code la lit encore pendant la mise en ligne).
+**Précise :** D-141.
+**Décidé par :** agent
+**Statut :** active
+
 ## D-152 · 25.12.2026 · Une seule file pour les codeurs, et ce qui passe avant la première cave
 **Décision :** (1) Le travail à coder tient dans une seule liste ordonnée, en tête de [[produit/prochains-sujets]] ; sept PR ont déjà leur plan et leurs tests ([[produit/plans/mvp-suite]]). (2) Passent avant la première cave, en plus de D-146 : enregistrer ce qui ne se rattrape pas (brouillons corrigés, questions à l'assistant, demandes collées ou reçues, réservations recopiées du carnet), et empêcher la cave fictive d'envoyer de vrais e-mails. (3) Pas de résumé du soir quand personne ne vient demain. (4) La pastille « Nouvelle » sort de l'alerte sur le téléphone et se code sans maquette : elle reprend une étiquette existante sur des écrans validés. (5) L'alerte sur le téléphone se dessine maintenant et se code après trois semaines d'usage de la première cave, comptées depuis la mise en ligne de la pastille « Nouvelle », si l'e-mail ne suffit pas (H-53) ; tout de suite si la cave suivante est un vigneron seul. (6) Le calcul du bilan du mois se code tout de suite, en commande ; l'e-mail attend sa maquette. (7) À la fermeture d'un compte, le journal perd les noms et les e-mails et garde les faits. (8) Attendent qu'une cave le demande : « payé sur place » et la liste du jour imprimable. (9) Un numéro de réservation propre à chaque cave, avant la deuxième cave.
 **Pourquoi :** Sam, 25.12.2026 : donner du travail aux codeurs pour le MVP, puis « recouper […] ce que tu peux donner aux codeur avec les analyses en cours ». Vérifié dans le code : en mode réel, `envoyerPourCave` ne regarde pas si la cave est une démonstration, alors que son code de connexion s'affiche à l'écran. N'importe qui aurait pu écrire à un tiers depuis `encave.ch`. Aujourd'hui rien ne part : les e-mails sont en mode test.
@@ -1029,4 +1037,13 @@ maj: 2026-12-25
 **À faire le moment venu :** la mention de la TVA sur les factures et la vitrine, quand EnCave aura un numéro de TVA. Rien ne change à l'écran d'ici là.
 **Précise :** D-092.
 **Décidé par :** Sam
+**Statut :** active
+
+## D-154 · 25.12.2026 · Le souvenir de dégustation peut être envoyé au visiteur
+**Décision :** EnCave peut envoyer au visiteur un souvenir de sa dégustation. On commence par un essai à la main chez la première cave : un seul souvenir, dicté, relu et envoyé par la cave. Quatre conditions : (1) le visiteur a donné son accord ; (2) la cave relit avant l'envoi ; (3) le souvenir a son propre texte, la note interne n'est jamais envoyée ; (4) Sam valide une maquette avant tout code.
+**Pourquoi :** Sam avait d'abord choisi « Garder la note dans la cave », puis s'est repris aussitôt : « Je retire », « On peut l'envoyer au clients ». L'application promet à la cave que la note « n'est jamais envoyée au visiteur » : un texte séparé tient cette promesse.
+**Alternatives écartées :** garder le souvenir dans la cave ; envoyer la note interne telle quelle.
+**Ne tranche pas :** le carnet que le visiteur montrerait à une autre cave, la voix gardée, et la relance d'achat qui cite ses goûts (E17). L'envoi d'e-mails en réel reste soumis au feu vert de Sam ([[pilote]]).
+**Précise :** D-150.
+**Décidé par :** Sam (l'envoi), agent (les quatre conditions)
 **Statut :** active

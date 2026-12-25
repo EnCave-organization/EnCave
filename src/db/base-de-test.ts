@@ -8,7 +8,8 @@ import { migrer } from "./migrer";
 
 export const URL_TEST = process.env.DATABASE_URL_TEST;
 
-export async function creerBaseDeTest(): Promise<{ b: Base; url: string; fermer: () => Promise<void> }> {
+/** `migrations` : un autre dossier, pour partir d'une base plus ancienne (test d'une migration). */
+export async function creerBaseDeTest(migrations?: string): Promise<{ b: Base; url: string; fermer: () => Promise<void> }> {
   if (!URL_TEST) throw new Error("DATABASE_URL_TEST manque : les tests de base ont besoin d'un Postgres.");
   const nom = `encave_test_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const admin = new Client({ connectionString: URL_TEST });
@@ -25,7 +26,7 @@ export async function creerBaseDeTest(): Promise<{ b: Base; url: string; fermer:
   await admin.end();
   const url = new URL(URL_TEST);
   url.pathname = `/${nom}`;
-  await migrer(url.toString());
+  await migrer(url.toString(), migrations);
   const b = connecter(url.toString());
   return {
     b,

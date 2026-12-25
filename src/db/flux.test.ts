@@ -145,7 +145,7 @@ describe("E2.6 — le flux des réservations", () => {
     expect(await fluxReservations("flux-regen", ancien, MAINT, b)).toBeNull();
     expect(await fluxReservations("flux-regen", nouveau, MAINT, b)).not.toBeNull();
   });
-  it("une transaction, deux requêtes", async () => {
+  it("une transaction, trois requêtes : la cave, son jeton, ses réservations", async () => {
     const textes: string[] = [];
     const connecter = b.$client.connect.bind(b.$client) as unknown as () => Promise<{ query: (...a: unknown[]) => unknown }>;
     const pool = b.$client as unknown as { connect: typeof connecter };
@@ -162,7 +162,7 @@ describe("E2.6 — le flux des réservations", () => {
       pool.connect = original;
     }
     expect(textes.filter((t) => /^begin/i.test(t))).toHaveLength(1);
-    expect(textes.filter((t) => /^select .* from "/i.test(t))).toHaveLength(2);
+    expect(textes.filter((t) => /^select .* from "/i.test(t))).toHaveLength(3);
   });
 });
 

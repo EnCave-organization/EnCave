@@ -5,9 +5,9 @@
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { connecter } from "./client";
 
-export async function migrer(url: string) {
+export async function migrer(url: string, migrationsFolder = "src/db/migrations") {
   const b = connecter(url);
-  await migrate(b, { migrationsFolder: "src/db/migrations" });
+  await migrate(b, { migrationsFolder });
   await b.$client.end();
 }
 

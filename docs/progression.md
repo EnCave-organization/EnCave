@@ -32,7 +32,7 @@ maj: 2026-12-25
 ## Prochaines actions
 
 **Agents**
-- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 et 3 à 6) sont en cours dans le thread « Trouver ce qui manque au pilote », plan `docs/produit/plans/corrections-pilote.md` : ne pas les reprendre ailleurs ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites, sauf le retrait de l'ancienne colonne `flux_jeton` ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain est prêt : `scripts/terrain-essai.sh ordinaire` ([[tests-metier/terrain]]).
 - [ ] **Pris le 25.12.2026, ne pas reprendre :** PR A, brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP ».
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois A et D mergées.
@@ -41,7 +41,7 @@ maj: 2026-12-25
 - [ ] **Réglages ouverts dans deux onglets** : les mentions légales (Réglages, Paiement) et la page de la cave s'enregistrent sans vérifier qu'elles ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour les offres et la première offre des premiers pas le 25.12.2026 ; même remède.
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam.
-- [ ] **Jeton du flux d'agenda, avant la première vraie cave** (pris par le thread « Trouver ce qui manque au pilote ») : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
+- [ ] **Retirer la colonne `caves.flux_jeton`** (PR 9 de `corrections-pilote`), une fois la table `flux_jetons` en ligne et vérifiée, et **seulement avec l'accord de Sam** (D-142).
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
 - [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
@@ -65,6 +65,7 @@ maj: 2026-12-25
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Retirer l'ancienne colonne `caves.flux_jeton` de la base** (D-142) : c'est irréversible. Le jeton vit déjà dans sa table à part ; rien ne change pour les caves. À faire avant la première vraie cave.
 - **Pilote** ([[pilote]]) : le contact donné aux caves et le délai de réponse le samedi, les critères de réussite, les trous de l'accord.
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
@@ -73,7 +74,6 @@ maj: 2026-12-25
 - **Visiteur sans e-mail :** texte à copier dans WhatsApp (gratuit) ou SMS (payant). Sam, 3.12.2026 : « on laisse comme ça pour l'instant ».
 - **Guichet commun pour les assistants IA (D-112) :** il touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8 ; Vaud est tranché en partie, D-149), 5 dans [[produit/vision-ia-2031]] (section 9).
-- **Souvenir de dégustation envoyé au visiteur :** oui ou non ? Carte posée le 25.12.2026 dans le thread « Cadrer le MVP et la suite » ([[produit/jalons-suisse]], qui liste aussi ce qui viendra plus tard).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
 - **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
 - **Prochains sujets (`directeur-produit`, D-144) :** montrer aux vignerons ce que les IA disent de leur cave ? Question dans [[produit/prochains-sujets]].
@@ -131,7 +131,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:453`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
 - Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait.
-- Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12).
+- Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) ; elle garde l'ancien `flux_jeton` jusqu'à son retrait.
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
 - Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
 
@@ -151,6 +151,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Les corrections du pilote
+- Table ronde, puis les corrections de l'application (PR 162, 168 et celle des messages non partis) : langue ajoutée, heure libre, coupure de réseau, e-mail incomplet, messages non partis dans « À faire », « Un souci ? », lien secret de l'agenda dans sa table (D-151).
+- Les deux testeurs ont rejoué leur semaine : rien de cassé. Gênes gardées pour plus tard : le nom ou l'e-mail d'un client connu est gardé sans le dire, aller directement à un mois, « Prochaine visite » à toucher, une marque sur une nouvelle réservation du site, « 1 libres ».
+
 ### 25.12.2026 — Un terrain d'essai comme une vraie cave
 - Une cave ordinaire se joue maintenant sur la machine : inscription, code lu dans un dossier, vérification, réservation en allemand, rappel et résumé du soir, sans qu'un e-mail parte. Rien n'a changé dans l'application.
 
@@ -165,7 +169,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 25.12.2026 — Le MVP et la suite
 - Demande de Sam : lancer le `directeur-produit` sur le MVP et la suite. Rendu dans [[produit/mvp]] et [[produit/prochains-sujets]] (D-146) : on joue d'abord une semaine comme une vraie cave, puis le carnet, puis on cache ce qui ne marche pas chez elle. La fiche Google recule à la deuxième cave. Sam a répondu (D-147) : la première cave s'inscrit elle-même, avec l'assistant en brouillon dès la première semaine.
-- Puis Sam a demandé des jalons « niveau suisse » et a choisi : la Suisse entière, Vaud en deuxième, environ cent caves (D-149, [[produit/jalons-suisse]]).
+- Puis Sam a demandé des jalons « niveau suisse » et a choisi : la Suisse entière, Vaud en deuxième, environ cent caves (D-149, [[produit/jalons-suisse]]). Le souvenir de dégustation peut être envoyé au visiteur, d'abord à la main chez la première cave (D-154).
 
 ### 25.12.2026 — Le directeur produit
 - Demande de Sam : un agent ambitieux qui alimente la roadmap et, à terme, pilote la routine « Avancer la roadmap ». Fait (D-144), avec sa première liste. À juger après deux semaines.
