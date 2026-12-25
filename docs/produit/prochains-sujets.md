@@ -8,19 +8,45 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** une semaine jouée comme une vraie cave, pas comme la cave de démonstration.
-> 3. **Ensuite :** recopier son carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave.
-> 4. **À te montrer :** les maquettes de l'alerte sur le téléphone et du bilan du mois.
+> 2. **À prendre en premier :** le terrain où jouer une semaine comme une vraie cave.
+> 3. **Ensuite :** recopier son carnet sans écrire aux clients, cacher ce qui ne marche pas chez une vraie cave, puis montrer les réservations nouvelles.
+> 4. **À te montrer :** la maquette du bilan du mois, puis celle de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
-Déjà en route, pas recopié ici : les cinq corrections restantes de [[pilote]]. La suite des tâches est dans [[progression]].
+## La file des codeurs
+> Recoupée le 25.12.2026 avec les corrections du pilote et [[produit/preparer-la-suisse]] (D-152). Les lettres renvoient aux PR de [[produit/plans/mvp-suite]], qui ont leurs tests : pas besoin de rappeler le `planificateur`. La PR qui finit une ligne la retire d'ici.
+
+**Déjà pris** par le thread « Trouver ce qui manque au pilote » : l'heure libre, la coupure de réseau et l'e-mail faux (PR 168), puis les messages non partis, « Un souci ? », l'offre dictée et le lien secret de l'agenda (PR suivante).
+
+**À coder, dans cet ordre**
+
+| | Quoi | Peut partir | Routine |
+|---|---|---|---|
+| C | Terrain d'essai d'une cave ordinaire (sujet 1) | tout de suite | Avancer la roadmap |
+| – | Pages légales liées sur la vitrine, formulaires ouverts dans deux onglets | tout de suite | Reste à faire |
+| A | Compter dès le premier jour ce qui ne se rattrape pas | après la PR 168 | Reste à faire |
+| D | Recopier son carnet sans écrire aux clients (sujet 2) | après A | Avancer la roadmap |
+| B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | après A et la PR qui suit la 168 | Reste à faire |
+| E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | après la PR qui suit la 168 | Avancer la roadmap |
+| F | « Nouvelle » sur une réservation du site (sujet 4) | après D et B | Avancer la roadmap |
+| G | La commande qui calcule le bilan du mois | après A et D | Reste à faire |
+| – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
+| – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
+
+B passe obligatoirement avant les e-mails en réel. A à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
+
+**Pas à coder maintenant**
+- **Attend une maquette, puis le oui de Sam :** l'e-mail du bilan (sujet 6), l'alerte sur le téléphone (sujet 5).
+- **Attend un geste de Sam :** `encave.ch`, le contact d'aide, les textes légaux et la mention de TVA, les e-mails en réel, Vercel Pro (et avec lui la reprise des envois plusieurs fois par jour), l'application Meta, l'accès à la fiche Google.
+- **Attend la première cave :** les outils d'écriture de l'assistant, « payé sur place », la liste imprimable, l'essai du souvenir de dégustation (à la main).
+- **Attend cinq caves qui paient, ou plus tard :** la fiche Google et les portails, et tout le travail suisse. Le recoupement n'a rien trouvé de suisse à coder aujourd'hui.
 
 ## À construire
 
 ### 1. Une semaine jouée comme une vraie cave
-**État :** `prêt`. Aucun écran ne change. Le terrain se prépare tout de suite ; les testeurs y jouent après les cinq corrections restantes de [[pilote]], pour ne pas relever ce qu'on corrige déjà.
+**État :** `prêt` pour le terrain : PR C de [[produit/plans/mvp-suite]], à coder tout de suite. La semaine elle-même est prise par le thread « Trouver ce qui manque au pilote », qui la fait jouer après ses corrections. Aucun écran ne change.
 
 **Le problème.** Le jour de la mise en service, la cave ouvre une application où aucun testeur n'a passé une semaine. Un seul test automatique couvre son premier jour. Nos deux testeurs jouent toujours une cave de démonstration : « Trois Murets », ou une cave ouverte avec une adresse d'essai, que le code traite aussi en démonstration.
 - **D'où on le sait :** lu dans le code le 25.12 (`src/db/inscription.ts`, `src/domaine/paiement/disponibilite.ts`). Une vraie cave a d'autres écrans de paiement, un code de connexion qui ne s'affiche pas, et parfois une attente de validation.
@@ -34,7 +60,7 @@ Déjà en route, pas recopié ici : les cinq corrections restantes de [[pilote]]
 **Hors sujet :** vrais e-mails, Stripe, IA, données d'une vraie cave.
 
 ### 2. Recopier son carnet sans écrire aux clients
-**État :** `prêt`, à coder après les corrections 1, 3 et 4 de [[pilote]], qui touchent le même formulaire.
+**État :** `prêt`, PR D de [[produit/plans/mvp-suite]]. À coder après la PR A du même plan et les corrections 1, 3 et 4 de [[pilote]], qui touchent le même formulaire.
 
 **Le problème.** Une cave démarre un mardi avec vingt réservations dans son carnet. Une fois les e-mails en réel, chaque ligne recopiée avec une adresse envoie une confirmation. Vingt clients reçoivent un message pour une visite réglée au téléphone il y a un mois.
 - **D'où on le sait :** vu par la `secretaire-cave` le 25.12, et vérifié dans le code. Le formulaire annonce la confirmation, sans choix. Il passe avant la première cave, parce que le carnet se recopie le premier jour.
@@ -51,7 +77,7 @@ Déjà en route, pas recopié ici : les cinq corrections restantes de [[pilote]]
 **Hors sujet :** import de fichier, liste de clients, saisie en tableau.
 
 ### 3. Une cave ne voit que ce qui marche chez elle
-**État :** `prêt`, après le lien « Un souci ? » de [[pilote]], qui touche le même menu.
+**État :** `prêt`, PR E de [[produit/plans/mvp-suite]], après le lien « Un souci ? » de [[pilote]], qui touche le même menu.
 
 **Le problème.** Le vigneron ouvre « Plus » et touche « Paiements » : un relevé à zéro, qui le restera. Sa liste « Pour aller plus loin » lui propose « Encaisser en ligne », qui ne peut pas aboutir, et « Recevoir les alertes sur WhatsApp », marqué « Bientôt ».
 - **D'où on le sait :** lu dans le code le 25.12 (`sections.ts`, `src/domaine/inscription/premiers-pas.ts`, `offres/fiche.tsx`). Aucun testeur ne l'a signalé : la cave de démonstration, elle, encaisse en simulation.
@@ -65,21 +91,35 @@ Déjà en route, pas recopié ici : les cinq corrections restantes de [[pilote]]
 
 **Hors sujet :** nouveau réglage, ordre des onglets du téléphone, assistant.
 
-### 4. Une réservation arrive, le téléphone du vigneron le dit
-**État :** `maquette à valider par Sam`. Avis du tech lead demandé, puis maquette à dessiner. Dans la référence : E4.7 (D-145).
+### 4. Une réservation venue du site se voit comme nouvelle
+**État :** `prêt`, après le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]]. Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.
+
+**Le problème.** Lundi matin, la secrétaire ouvre EnCave. Trois réservations sont arrivées par le lien pendant le week-end, mêlées aux vingt qu'elle a recopiées. Elle doit relire ses e-mails pour savoir lesquelles elle n'a jamais vues.
+- **D'où on le sait :** relevé par le `vigneron-novice` le 25.12. Vérifié : aucun champ ne dit qu'une réservation a été ouverte.
+
+**Ce qui change pour la cave.** Une réservation prise par un visiteur porte la pastille « Nouvelle » dans la liste, l'agenda et « Aujourd'hui », jusqu'à ce qu'une personne de la cave ouvre sa fiche. Celles que la cave saisit elle-même ne la portent jamais.
+
+**Réussi quand :** la `secretaire-cave` retrouve les trois réservations du week-end sans ouvrir ses e-mails.
+
+**Remarquable ?** Non. Elle dit aussi si l'e-mail d'alerte suffit, ce qui décide du sujet 5.
+
+**Hors sujet :** compteur sur l'icône, notification, marque par personne.
+
+### 5. Une réservation arrive, le téléphone du vigneron le dit
+**État :** `maquette à valider par Sam`. Maquette à dessiner, après celle du bilan. Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).
+**Quand la coder (D-152) :** maquette validée et `encave.ch` en place, car changer d'adresse fait perdre l'application installée et ses alertes. Puis on regarde trois semaines d'usage : si la première cave ouvre huit réservations du site sur dix le jour même grâce à l'e-mail (H-53), l'alerte attend. Exception : si la cave suivante est un vigneron seul, on la code sans attendre.
 
 **Le problème.** Vendredi soir, une famille de Zurich réserve pour samedi 10 h. Le vigneron est à la vigne et n'ouvre pas ses e-mails. Il l'apprend quand la voiture se gare.
-- **D'où on le sait :** le `vigneron-novice` l'a relevé le 25.12. Les alertes partent par e-mail seulement, et rien ne marque une réservation comme nouvelle dans l'application. WhatsApp attend le compte Meta.
+- **D'où on le sait :** le `vigneron-novice` l'a relevé le 25.12. Les alertes partent par e-mail seulement. WhatsApp attend le compte Meta.
 - **Supposé :** qu'un vigneron lit mieux une notification qu'un e-mail. On le demande à la première cave.
 
-**En deux étapes.** D'abord l'application installée, l'alerte, la marque « nouvelle » et le toucher qui ouvre la réservation. La réponse préparée vient ensuite, quand l'assistant a servi chez une cave. La première étape est à avoir pour le premier vigneron seul.
+**En deux étapes.** D'abord l'application installée, l'alerte et le toucher qui ouvre la réservation. La réponse préparée vient ensuite, quand l'assistant a servi chez une cave.
 
 **Ce qui change pour la cave.** EnCave s'installe sur l'écran d'accueil et prévient comme une application : « Samedi 10 h, 4 personnes, en allemand ». Un toucher ouvre la réservation. Pour une demande, sauf groupe ou devis, il ouvre une réponse préparée, à relire et à valider, dans la formule Cave seulement (E6). Cette réponse est à construire pour les demandes venues du site ; elle existe aujourd'hui pour les messages collés dans l'assistant.
-- Une réservation venue du site reste marquée « nouvelle » jusqu'à ce que la cave l'ouvre.
 - Pas de nom de visiteur sur l'écran verrouillé.
 - L'e-mail reste, pour ceux qui n'installent rien.
 
-**Faisable ?** Sur iPhone, oui depuis iOS 16.4, si l'application est sur l'écran d'accueil et si la personne accepte d'un geste, sans compte développeur Apple ([WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)). L'architecture prévoit une application installable (D-040), mais le code n'a encore ni manifeste ni service de notification.
+**Faisable ?** Sur iPhone, oui depuis iOS 16.4, si l'application est sur l'écran d'accueil et si la personne accepte d'un geste, sans compte développeur Apple ([WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)). L'architecture prévoit une application installable (D-040), mais le code n'a encore ni manifeste ni service de notification. À prévoir : une aide pour l'installer sur iPhone, un retour sur chaque écran (il n'y a plus de bouton du navigateur), la fin des alertes pour une personne retirée de l'équipe, et trois clés que Sam pose dans Vercel. Taille : gros, trois PR.
 
 **Réussi quand :** l'alerte arrive en moins d'une minute sur un iPhone et un Android réels, et la première cave ouvre huit réservations en ligne sur dix le jour même.
 
@@ -87,8 +127,8 @@ Déjà en route, pas recopié ici : les cinq corrections restantes de [[pilote]]
 
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
-### 5. Le bilan du mois : « voilà ce qu'EnCave a fait pour toi »
-**État :** `maquette à valider par Sam`. La maquette de l'e-mail reste à dessiner. Dans la référence : E4.8 (D-145), une petite partie des statistiques d'E18. À avoir avant la fin du premier mois de la première cave.
+### 6. Le bilan du mois : « voilà ce qu'EnCave a fait pour toi »
+**État :** `maquette à valider par Sam`. La maquette de l'e-mail reste à dessiner, en premier. Le calcul n'attend pas : la commande `pnpm cave:bilan` est la PR G de [[produit/plans/mvp-suite]]. Dans la référence : E4.8 (D-145), une petite partie des statistiques d'E18. À avoir avant la fin du premier mois de la première cave.
 
 **Le problème.** Après trois mois gratuits, la cave décide de payer 45 ou 95 CHF. Elle se souvient de deux réservations et d'un bug. Sam n'a rien à poser sur la table.
 - **D'où on le sait :** la porte du rang 1 demande cinq caves qui paient (H-16), et [[pilote]] fixe des chiffres de réussite que personne ne calcule. La vision 2031 dit de montrer chaque mois le travail fait.
@@ -109,6 +149,20 @@ La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'
 **Remarquable :** le bilan compte le travail fait par les agents, pas les clics. Il ne contient ni « heures gagnées » inventées, ni comparaison avec une autre cave.
 
 **Hors sujet :** tableau de bord, graphiques, chiffre d'affaires du vin, statistiques E18.
+
+### 7. Repartir avec ses données
+**État :** export à l'écran `prêt`, fermeture d'un compte à planifier. Premier mois, et avant qu'une cave puisse partir.
+
+**Le problème.** Au bilan, la cave dit non et demande ses réservations et ses clients. Aujourd'hui, un agent lance une commande et envoie des fichiers JSON qu'elle ne sait pas ouvrir. L'accord de pilote promet aussi l'effacement, que rien ne sait faire.
+- **D'où on le sait :** référence, section 9. Vérifié : `pnpm cave:exporter` existe, aucune commande n'efface une cave entière.
+
+**Ce qui change pour la cave.** Le propriétaire télécharge depuis « Mon compte » deux fichiers qui s'ouvrent dans Excel : ses réservations et ses visiteurs. La fermeture est une commande de l'agent, à écrire, lancée à chaque fois avec l'accord écrit de Sam : elle exporte, puis efface. Le journal garde les faits, sans les noms ni les e-mails.
+
+**Réussi quand :** le fichier s'ouvre avec les accents et les numéros intacts ; sur le terrain, une cave effacée ne laisse aucune donnée personnelle, et la cave voisine est intacte.
+
+**Remarquable :** pouvoir dire « tu repars avec tout, d'un bouton » avant que la cave ne signe.
+
+**Hors sujet :** import, export programmé, bouton « Supprimer ma cave ».
 
 ### Déjà notés ailleurs
 - **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après les maquettes de l'alerte et du bilan. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
@@ -150,6 +204,7 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Carnet de cuve à la voix :** vendanges 2028, comme la feuille de route.
 - **Place de marché « pépite » et enchères (idée de Sam) :** non. Il faut des vendeurs, des acheteurs et des litiges à régler, pour une bouteille à 10 CHF.
 - **Club ultra premium (idée de Sam) :** pas maintenant. Un club vit de soirées et de réseau, ce que Sam ne veut pas faire.
+- **Case « payé sur place », assistant qui modifie ou annule seul, liste du jour imprimable :** attendent qu'une cave le demande.
 - **Tableau de bord, SMS, caisse, robot d'aide :** non avant le pilote, déjà écarté dans [[pilote]].
 
 ## À trancher par Sam

@@ -16,9 +16,6 @@ maj: 2026-12-25
 
 | Point | Où | Vu le |
 |---|---|---|
-| Un deuxième toucher sur « Inscrire » affiche une erreur rouge alors que la réservation est bien là. Mieux : « Déjà inscrite », avec le lien | Demandes | 6.12 |
-| Une réservation avec un trop-perçu s'affiche « Payé » dans la liste ; seule la fiche le dit | Réservations | 6.12 |
-| Le brouillon écrit en allemand ne peut pas se lire en français avant de valider (le message reçu, oui) | Demandes | 3.12 |
 | « Inscrire la demande » disparaît après la réponse à une demande à chiffrer | Demandes | 3.12 |
 | Le nom tapé est écarté sans le dire quand le téléphone ou l'e-mail est déjà connu | Nouvelle réservation | 3.12 |
 | Un client à la porte : le créneau déjà commencé est refusé à la saisie. « Visiteurs sans réservation » le couvre peut-être (E7) | Nouvelle réservation, Aujourd'hui | 3.12 |

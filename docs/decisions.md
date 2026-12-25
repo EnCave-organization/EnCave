@@ -1002,3 +1002,13 @@ maj: 2026-12-25
 **Précise :** D-003.
 **Décidé par :** Sam (l'horizon, Vaud en deuxième, environ cent caves), agent (les jalons, les raisons, et l'arrêt du code pour une autre région avant la porte du rang 1)
 **Statut :** active
+
+## D-152 · 25.12.2026 · Une seule file pour les codeurs, et ce qui passe avant la première cave
+**Décision :** (1) Le travail à coder tient dans une seule liste ordonnée, en tête de [[produit/prochains-sujets]] ; sept PR ont déjà leur plan et leurs tests ([[produit/plans/mvp-suite]]). (2) Passent avant la première cave, en plus de D-146 : enregistrer ce qui ne se rattrape pas (brouillons corrigés, questions à l'assistant, demandes collées ou reçues, réservations recopiées du carnet), et empêcher la cave fictive d'envoyer de vrais e-mails. (3) Pas de résumé du soir quand personne ne vient demain. (4) La pastille « Nouvelle » sort de l'alerte sur le téléphone et se code sans maquette : elle reprend une étiquette existante sur des écrans validés. (5) L'alerte sur le téléphone se dessine maintenant et se code après trois semaines d'usage de la première cave, si l'e-mail ne suffit pas (H-53) ; tout de suite si la cave suivante est un vigneron seul. (6) À la fermeture d'un compte, le journal perd les noms et les e-mails et garde les faits.
+**Pourquoi :** Sam, 25.12.2026 : donner du travail aux codeurs pour le MVP, puis « recouper […] ce que tu peux donner aux codeur avec les analyses en cours ». Vérifié dans le code : en mode réel, `envoyerPourCave` ne regarde pas si la cave est une démonstration, alors que son code de connexion s'affiche à l'écran. N'importe qui aurait pu écrire à un tiers depuis `encave.ch`. Aujourd'hui rien ne part : les e-mails sont en mode test.
+**Désaccord tranché :** le `tech-lead` voulait retarder l'alerte jusqu'à une mesure, le `directeur-produit` la voulait pour le premier vigneron seul. Les deux conditions sont gardées.
+**Limites :** plans écrits à la lecture du code, rien n'a été exécuté. Aucune vraie cave n'a parlé.
+**Alternatives écartées :** garder le brouillon de l'assistant dans la base (un oui ou non suffit) ; coder les alertes sans écran d'installation (personne ne s'abonnerait) ; préparer Vaud ou l'allemand dans le code maintenant.
+**Précise :** D-145 (points 1 et 5), D-146.
+**Décidé par :** agent (chef de cave, sur les avis du `directeur-produit`, du `tech-lead` et du `planificateur`)
+**Statut :** active
