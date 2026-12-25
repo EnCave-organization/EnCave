@@ -9,7 +9,7 @@ import { ajouterFermeture, ajouterHoraires, changerModeDisponibilite, definirInc
 import { creerReservation, deplacerReservation, lireReservation, modifierReservation, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
 import { changerHeureParVisiteur } from "./lien-personnel";
 import { lireModule, reserverEnLigne } from "./en-ligne";
-import { placesDuJour } from "./demandes";
+import { placesEntre } from "./demandes";
 import { lireJournee } from "./jour";
 import { fluxReservations, jetonFlux } from "./agendas";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
@@ -169,8 +169,8 @@ describe("l'heure libre reste à la cave", () => {
     await creer({ date });
     const m = await lireModule(cave, "fr", MAINTENANT, { offreId, mois: date.slice(0, 7) }, b);
     expect(m.jours.find((j) => j.date === date)!.creneaux.map((c) => c.heure)).toEqual(["10:00", "15:00"]);
-    const { places } = await placesDuJour(cave, date, MAINTENANT, b);
-    expect(places.filter((p) => p.offreId === offreId).map((p) => p.heure)).toEqual(["10:00", "15:00"]);
+    const { creneaux } = await placesEntre(cave, date, date, MAINTENANT, b);
+    expect(creneaux.filter((p) => p.offreId === offreId).map((p) => p.heure)).toEqual(["10:00", "15:00"]);
     const cle = "cle-de-test";
     const enLigne = (heure: string) =>
       reserverEnLigne(cave, {
