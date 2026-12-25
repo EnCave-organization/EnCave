@@ -15,12 +15,12 @@ statut: proposition, à relire par Sam
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
-Déjà en route, pas recopié ici : les six corrections de [[pilote]]. La suite des tâches est dans [[progression]].
+Déjà en route, pas recopié ici : les cinq corrections restantes de [[pilote]]. La suite des tâches est dans [[progression]].
 
 ## À construire
 
 ### 1. Une semaine jouée comme une vraie cave
-**État :** `prêt`. Aucun écran ne change. Le terrain se prépare tout de suite ; les testeurs y jouent après les six corrections de [[pilote]], pour ne pas relever ce qu'on corrige déjà.
+**État :** `prêt`. Aucun écran ne change. Le terrain se prépare tout de suite ; les testeurs y jouent après les cinq corrections restantes de [[pilote]], pour ne pas relever ce qu'on corrige déjà.
 
 **Le problème.** Le jour de la mise en service, la cave ouvre une application où aucun testeur n'a passé une semaine. Un seul test automatique couvre son premier jour. Nos deux testeurs jouent toujours une cave de démonstration : « Trois Murets », ou une cave ouverte avec une adresse d'essai, que le code traite aussi en démonstration.
 - **D'où on le sait :** lu dans le code le 25.12 (`src/db/inscription.ts`, `src/domaine/paiement/disponibilite.ts`). Une vraie cave a d'autres écrans de paiement, un code de connexion qui ne s'affiche pas, et parfois une attente de validation.
