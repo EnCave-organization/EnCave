@@ -1,4 +1,0 @@
-{
-  "mode": "plan",
-  "sujet": "En lecture seule, explique les deux échecs Playwright observés le 23 décembre 2026 dans agenda-relie.spec.ts:110 et reservations.spec.ts:156. Distingue défaut produit, données de démonstration et défaut du test. Pour chaque hypothèse, donne un contre-exemple vérifiable et un test qui départage les solutions. Propose une seule étape sans changer les règles de réservation."
-}
