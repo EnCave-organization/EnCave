@@ -14,17 +14,18 @@ vi.mock("@/app/v/[slug]/[jeton]/actions", () => ({}));
 vi.mock("@/db/lien-personnel", () => ({
   lireParJeton: (_cave: unknown, jeton: string) => ({
     ...rendezVous("de"), langue: "de", offreTitre: "Besuch", date: "2027-01-01", heure: "10:00",
-    personnes: 2, statut: jeton === "annulee" ? "annulee_cave" : "confirmee", etat: "passee", montantCentimes: null, paye: { centimes: 0 },
+    personnes: 2, options: [{ nom: "Walliser Platte", quantite: 2 }], devis: null, statut: jeton === "annulee" ? "annulee_cave" : jeton === "demande" ? "demandee" : "confirmee", etat: "passee", montantCentimes: null, paye: { centimes: 0 },
   }),
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
-vi.mock("next/headers", () => ({ headers: () => new Headers() }));
+vi.mock("next/headers", () => ({ headers: () => new Headers(), cookies: () => new Map() }));
 vi.mock("./actions", () => ({ reserver: vi.fn() }));
 vi.mock("@/db/offres", () => ({
-  trouverCavePublique: () => ({ nom: "Cave", couleur: "#800000", adresse, langues: ["fr", "de", "en"] }),
+  trouverCavePublique: () => ({ demandeDelaiHeures: 48, nom: "Cave", couleur: "#800000", adresse, langues: ["fr", "de", "en"] }),
 }));
 vi.mock("@/db/en-ligne", () => ({
+  cleFormulaire: () => "cle",
   lireModule: (_cave: unknown, langue: string) => ({
     jours: [], offre: {
       titre: "Besuch", ...(langue === "en" ? rendezVous("en") : { lieu: "Am Bahnhof", lieuEnFrancais: false }), personnesMin: 1, personnesMax: 10,
@@ -68,4 +69,31 @@ it("montre le lieu choisi et garde les deux options avec leur prix et la langue 
   expect(screen.getByText("Planchette")).toHaveAttribute("lang", "fr");
   expect(screen.getByText("Auf Französisch").closest("label")).toHaveTextContent(/Planchette.*18\s*CHF/);
   expect(screen.getByText("Wein").closest("label")).toHaveTextContent(/24\s*CHF/);
+});
+
+it("S5 — le lien personnel montre les options prises", async () => {
+  render(await PageLienPersonnel({ params: Promise.resolve({ slug: "cave", jeton: "abc" }), searchParams: Promise.resolve({}) }));
+  expect(screen.getByText("Zusatzangebote").nextElementSibling).toHaveTextContent("2 × Walliser Platte");
+});
+
+it.each([
+  ["2026-12-31T10:00:00Z", /vor dem Besuch/, /innert/],
+  ["2026-12-20T10:00:00Z", /innert 2 Tagen/, /vor dem Besuch\./],
+])("S7 — le %s, le formulaire et la fin de la demande annoncent un délai tenable", async (maintenant, attendu, interdit) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(maintenant));
+  try {
+    const pages = [
+      await PageModule({ params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({ lang: "de", date: "2027-01-01", heure: "10:00", etape: "coord" }) }),
+      await PageMerci({ params: Promise.resolve({ slug: "cave", jeton: ["demande"] }), searchParams: Promise.resolve({}) }),
+    ];
+    for (const page of pages) {
+      const { container, unmount } = render(page);
+      expect(container).toHaveTextContent(attendu);
+      expect(container).not.toHaveTextContent(interdit);
+      unmount();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });

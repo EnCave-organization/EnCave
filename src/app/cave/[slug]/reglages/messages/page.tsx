@@ -42,10 +42,11 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
   const { slug } = await params;
   const q = await searchParams;
   const cave = await caveOu404(slug, "messages");
-  const [{ modeles }, compte] = await Promise.all([lireModeles(cave.id), compterEnvois(cave.id)]);
+  const [{ modeles }, { etats: compte, sansEmail }] = await Promise.all([lireModeles(cave.id), compterEnvois(cave.id)]);
   const mode = configEnvoi(process.env).mode;
   const erreur = messageDe(ERREURS, q.erreur);
-  const etats = (Object.keys(compte) as EtatEnvoi[]).filter((e) => compte[e] > 0);
+  const bilans = (Object.keys(compte) as EtatEnvoi[]).filter((e) => compte[e] > 0).map((e) => bilan(e, compte[e]));
+  if (sansEmail) bilans.push(`${sansEmail} client${sansEmail > 1 ? "s" : ""} sans e-mail`);
 
   return (
     <>
@@ -59,7 +60,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
       <div className={`banner ${mode === "reel" ? "banner--ok" : "banner--info"}`} role="status">
         <span className="t">
           <b>{LIBELLES_MODE_ENVOI[mode]}</b>
-          {etats.length > 0 ? `Jusqu'ici : ${etats.map((e) => bilan(e, compte[e])).join(", ")}.` : "Aucun message pour l'instant."}
+          {bilans.length > 0 ? `Jusqu'ici : ${bilans.join(", ")}.` : "Aucun message pour l'instant."}
         </span>
       </div>
       {erreur && (

@@ -54,6 +54,13 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
   },
 };
 
+/** Refuser une demande jamais confirmée (E3.7) : le message parle de la demande, il n'y a pas eu de réservation. */
+export const MODELES_REFUS: Record<Langue, Modele> = {
+  fr: { sujet: "Votre demande n'a pas pu être acceptée", texte: "Merci pour votre demande. Nous ne pouvons malheureusement pas l'accepter." },
+  de: { sujet: "Ihre Anfrage konnte nicht angenommen werden", texte: "Vielen Dank für Ihre Anfrage. Leider können wir sie nicht annehmen." },
+  en: { sujet: "Your request could not be accepted", texte: "Thank you for your request. Unfortunately, we are unable to accept it." },
+};
+
 /** Les libellés fixes autour du texte de la cave. */
 export const LIBELLES: Record<
   Langue,
@@ -64,6 +71,7 @@ export const LIBELLES: Record<
     personnes: (n: number) => string;
     qui: string;
     lieu: string;
+    options: string;
     montant: string;
     prixPropose: (parPersonne: string, total: string) => string;
     numero: string;
@@ -88,6 +96,10 @@ export const LIBELLES: Record<
     inconnu: string;
     rembourse: string;
     motif: string;
+    /** Un motif écrit par la cave, sans traduction (E3.7). */
+    motifEnFrancais: string;
+    /** La ligne qui annonce le mot de la cave, repris tel quel ; rien à annoncer à un francophone. */
+    motDeLaCave: string | null;
     aBientot: string;
     pied: (cave: string) => string;
     heure: (h: string) => string;
@@ -100,6 +112,7 @@ export const LIBELLES: Record<
     personnes: (n) => `${n} ${n > 1 ? "personnes" : "personne"}`,
     qui: "Personnes",
     lieu: "Lieu",
+    options: "Options",
     montant: "Montant",
     prixPropose: (p, t) => `${p} par personne, ${t} en tout`,
     numero: "Numéro",
@@ -122,6 +135,8 @@ export const LIBELLES: Record<
     inconnu: "Montant du remboursement",
     rembourse: "Remboursement effectué",
     motif: "Motif",
+    motifEnFrancais: "Motif",
+    motDeLaCave: null,
     aBientot: "À bientôt au caveau,",
     pied: (c) => `Vous recevez ce message au sujet de votre visite à ${c}. Aucune publicité ne vous sera envoyée sans votre accord.`,
     heure: (h) => h,
@@ -133,6 +148,7 @@ export const LIBELLES: Record<
     personnes: (n) => `${n} ${n > 1 ? "Personen" : "Person"}`,
     qui: "Personen",
     lieu: "Ort",
+    options: "Zusatzangebote",
     montant: "Betrag",
     prixPropose: (p, t) => `${p} pro Person, ${t} insgesamt`,
     numero: "Nummer",
@@ -155,6 +171,8 @@ export const LIBELLES: Record<
     inconnu: "Rückerstattungsbetrag",
     rembourse: "Rückerstattung ausgeführt",
     motif: "Grund",
+    motifEnFrancais: "Grund, auf Französisch",
+    motDeLaCave: "Nachricht des Weinkellers, auf Französisch:",
     aBientot: "Bis bald,",
     pied: (c) => `Diese Nachricht betrifft Ihren Besuch bei ${c}. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
     heure: (h) => `${h} Uhr`,
@@ -166,6 +184,7 @@ export const LIBELLES: Record<
     personnes: (n) => `${n} ${n > 1 ? "guests" : "guest"}`,
     qui: "Guests",
     lieu: "Where",
+    options: "Extras",
     montant: "Amount",
     prixPropose: (p, t) => `${p} per person, ${t} in total`,
     numero: "Reference",
@@ -188,6 +207,8 @@ export const LIBELLES: Record<
     inconnu: "Refund amount",
     rembourse: "Refund issued",
     motif: "Reason",
+    motifEnFrancais: "Reason, in French",
+    motDeLaCave: "Message from the cellar, in French:",
     aBientot: "See you soon,",
     pied: (c) => `You are receiving this message about your visit to ${c}. No advertising will be sent without your consent.`,
     heure: (h) => h,
@@ -203,7 +224,7 @@ export const TYPE_OFFRE_PAR_LANGUE: Record<Langue, Record<TypeOffre, string>> = 
 
 /**
  * Les motifs d'annulation proposés à la cave (E3.7), traduits. Un motif écrit à la main
- * par la cave n'est montré qu'à un visiteur francophone (règle E4 sur la langue).
+ * par la cave part tel quel, annoncé dans la langue du visiteur (règle E4 sur la langue).
  */
 export const MOTIFS_TRADUITS: Record<string, Record<Langue, string>> = {
   "Météo": { fr: "Météo", de: "Wetter", en: "Weather" },
@@ -234,6 +255,9 @@ export function delai(heures: number, langue: Langue): string {
   const [un, plusieurs] = UNITES[langue][enJours ? "jour" : "heure"];
   return `${n} ${n > 1 ? plusieurs : un}`;
 }
+
+/** Après « innert », l'allemand prend le datif : « innert 2 Tagen », mais « bis 2 Tage vorher ». */
+export const delaiInnert = (heures: number) => `innert ${delai(heures, "de").replace(/Tage$/, "Tagen")}`;
 
 export const TEXTES_LIEN: Record<
   Langue,

@@ -425,7 +425,7 @@ export async function Boite({
   const slug = cave.slug;
   const filtre = q.f === "traitees" ? "traitees" : "traiter";
   const maintenant = new Date();
-  const [{ liste, aTraiter, ignoreesSemaine }, ouverte] = await Promise.all([listerDemandes(cave.id, filtre, maintenant), id ? lireDemande(cave.id, id) : Promise.resolve(null)]);
+  const [{ liste, aTraiter, reservations, ignoreesSemaine }, ouverte] = await Promise.all([listerDemandes(cave.id, filtre, maintenant), id ? lireDemande(cave.id, id) : Promise.resolve(null)]);
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   // Mode essai (D-064) : la bulle ne promet pas un envoi qui n'a pas lieu (campagne vigneron E6 à E8).
   const essai = configEnvoi(process.env).mode === "essai";
@@ -451,6 +451,16 @@ export async function Boite({
           </Lien>
         </nav>
       </div>
+      {gere && !aTraiter && reservations > 0 && (
+        <div className="banner banner--attention">
+          <span className="t">
+            <b>{reservations > 1 ? `${reservations} demandes de réservation attendent ta réponse` : "1 demande de réservation attend ta réponse"}</b>
+          </span>
+          <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations?f=traiter`}>
+            Voir les réservations
+          </Lien>
+        </div>
+      )}
       {!cave.assistantActif && (
         <div className="banner banner--warn">
           <span className="t">

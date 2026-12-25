@@ -463,6 +463,7 @@ a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:8px;b
   .mod-offer{margin:0 calc(var(--space-2) * -1);padding:var(--space-4) var(--space-2)}
   .mod-offer .mod-photo{width:64px;height:64px}
   .mod-fiche>div,.visiteur-infos>div{grid-template-columns:96px minmax(0,1fr);gap:var(--space-3)}
+  .visiteur-infos>div{grid-template-columns:108px minmax(0,1fr)}
   .visiteur-carte{padding:var(--space-6) var(--space-4)}
   .visiteur{padding-inline:var(--space-3)}
 }

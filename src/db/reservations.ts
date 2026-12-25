@@ -103,11 +103,12 @@ export async function noter(tx: Transaction, caveId: string, objet: "reservation
   await tx.insert(journal).values({ caveId, objet, objetId, action, details: { ...details, par } });
 }
 
-/** Prépare un message au visiteur, s'il a un e-mail ou un téléphone. */
-export async function prevenir(tx: Transaction, caveId: string, r: Pick<Ligne, "id" | "visiteurId" | "langue">, type: TypeMessage, details: object = {}) {
+/** Prépare un message au visiteur, s'il a un e-mail ou un téléphone. Rend son e-mail. */
+export async function prevenir(tx: Transaction, caveId: string, r: Pick<Ligne, "id" | "visiteurId" | "langue">, type: TypeMessage, details: object = {}): Promise<string | null> {
   const [v] = await tx.select({ email: visiteurs.email, telephone: visiteurs.telephone }).from(visiteurs).where(eq(visiteurs.id, r.visiteurId));
-  if (!v?.email && !v?.telephone) return;
+  if (!v?.email && !v?.telephone) return null;
   await tx.insert(messagesVisiteur).values({ caveId, reservationId: r.id, type, langue: r.langue, details });
+  return v.email;
 }
 
 function refuser(message: string): never {
@@ -366,12 +367,12 @@ function exigerAction(r: Ligne, action: Action, aujourdhui: string) {
 }
 
 /** Les écritures qui changent un statut : même forme pour toutes. */
-function changerStatut(caveId: string, id: string, fn: (tx: Transaction, r: Ligne) => Promise<void>, b?: Base, version?: string): Promise<void> {
+function changerStatut<T>(caveId: string, id: string, fn: (tx: Transaction, r: Ligne) => Promise<T>, b?: Base, version?: string): Promise<T> {
   return avecCave(caveId, async (tx) => fn(tx, await reservationDeLaCave(tx, id, version)), b);
 }
 
-/** Valider une demande (offre « je valide chaque demande »). */
-export function confirmerDemande(caveId: string, id: string, b?: Base, version?: string): Promise<void> {
+/** Valider une demande (offre « je valide chaque demande »). Rend l'e-mail du visiteur, pour dire à la cave s'il est prévenu. */
+export function confirmerDemande(caveId: string, id: string, b?: Base, version?: string): Promise<string | null> {
   return changerStatut(
     caveId,
     id,
@@ -379,7 +380,7 @@ export function confirmerDemande(caveId: string, id: string, b?: Base, version?:
       exigerAction(r, "confirmer", dateLocale(new Date()));
       await tx.update(reservations).set({ statut: "confirmee", modifieeLe: prochaineVersion(r) }).where(eq(reservations.id, id));
       await noter(tx, caveId, "reservation", id, "confirmee");
-      await prevenir(tx, caveId, r, "confirmation");
+      return prevenir(tx, caveId, r, "confirmation");
     },
     b,
     version,
@@ -405,7 +406,7 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
       await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }), ...(rembourse && { rembourseCentimes: rembourse.rembourseCentimes }) });
       // D-068 : une erreur de la cave ne devient jamais un message au visiteur.
       // Un paiement jamais fait : le visiteur n'a reçu aucune confirmation, on ne lui annonce pas d'annulation.
-      if (!erreur && r.statut !== "a_payer") await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...rembourse });
+      if (!erreur && r.statut !== "a_payer") await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...(refus && statut === "annulee_cave" && { refus: true }), ...rembourse });
       // Mais de l'argent rendu se dit toujours : le visiteur a bien payé (campagne secrétaire E6 à E8).
       if (erreur && rembourse) await prevenir(tx, caveId, r, "remboursement", { montantCentimes: rembourse.rembourseCentimes, remboursementId: rembourse.remboursementId });
     },

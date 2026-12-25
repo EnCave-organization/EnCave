@@ -24,9 +24,9 @@ vi.mock("@/domaine/calendrier/regles", async (importer) => ({
   creneauxSurPlage: vi.fn((_: unknown, date: string) => [{ date, offreId: "o", heure: "23:59", prises: 0, capacite: 12, etat: "ouvert" }]),
 }));
 vi.mock("@/connecteurs/paiement/prestataire", () => ({ compteDuMode: () => "compte", peutRelierStripe: () => true, enLigneDisponible: () => true, configPaiement: vi.fn(() => ({ mode: "test" })) }));
-vi.mock("@/db/demandes", () => ({ compterDemandes: () => 0, lireDemande: vi.fn(), listerDemandes: (_: unknown, f: string, maintenant: Date) => ({
+vi.mock("@/db/demandes", () => ({ compterDemandes: () => 0, lireDemande: vi.fn(), listerDemandes: vi.fn((_: unknown, f: string, maintenant: Date) => ({
   aTraiter: 1, ignoreesSemaine: 0, liste: [19, 2, 1, 0].map(j => ({ id: String(j), date: j === 19 ? "2020-01-01" : null, canal: "email", etat: "brouillon", expediteurNom: "Anna", texte: "Bonjour", langue: "de", recueLe: new Date(+maintenant - j * 86400000) })),
-}) }));
+})) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("./agenda/glisser", () => ({ GlisserCreneaux: () => null, GlisserReservations: ({ children }: React.PropsWithChildren) => children, GlisserPlage: () => null }));
 
@@ -139,7 +139,7 @@ it("sert les liens de réglage avant que le bouton soit prêt", () => {
   expect(doc.querySelector("button")?.hasAttribute("data-pret")).toBe(false);
 });
 
-vi.mock("@/db/notifications", () => ({ adresseApp: () => "https://example.org", compterEnvois: () => ({ envoye: 4, bloque: 17 }), lireModeles: () => ({ modeles: [] }) }));
+vi.mock("@/db/notifications", () => ({ adresseApp: () => "https://example.org", compterEnvois: vi.fn(() => ({ etats: { envoye: 4, bloque: 17 }, sansEmail: 0 })), lireModeles: () => ({ modeles: [] }) }));
 vi.mock("./nav-lien", () => ({ NavLien: () => null }));
 const exemple = { id: "d", canal: "email", expediteurNom: "Anna", expediteurContact: "a@example.org", langue: "de", recueLe: new Date(), date: "2020-01-01", offreId: "o", heure: "10:00", reponse: "Guten Tag", creneauxProposes: [{ date: "2020-01-01", heure: "10:00" }] };
 async function ouvrir(champs: object) {
@@ -247,4 +247,31 @@ it("ne montre pas les messages non partis à l’accueil", async () => {
   vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, nonPartis: [nonParti] } as never);
   render(await Jour(props));
   expect(screen.queryByText(/Jean Rey/)).toBeNull();
+});
+
+it("V3 — les clients sans e-mail sont dits à part, plus dans « non envoyés »", async () => {
+  const { default: Messages } = await import("./reglages/messages/page");
+  const { compterEnvois } = await import("@/db/notifications");
+  vi.mocked(compterEnvois).mockResolvedValueOnce({ etats: { envoye: 12, bloque: 0 }, sansEmail: 4 } as never);
+  render(await Messages(props));
+  expect(screen.getByText(/12 envoyés, 4 clients sans e-mail\./)).not.toHaveTextContent("non envoyé");
+});
+
+it.each([[2, "2 demandes de réservation attendent ta réponse"], [1, "1 demande de réservation attend ta réponse"], [0, null]])(
+  "S2 — Demandes ne dit pas « Tout est traité » tout seul (%s en attente)", async (reservations, phrase) => {
+  const { listerDemandes } = await import("@/db/demandes");
+  vi.mocked(listerDemandes).mockResolvedValueOnce({ liste: [], aTraiter: 0, ignoreesSemaine: 0, reservations });
+  render(await Boite({ cave: cave as unknown as Parameters<typeof Boite>[0]["cave"], q: {} }));
+  expect(screen.getByText("Tout est traité")).toBeVisible();
+  const lien = screen.queryByRole("link", { name: "Voir les réservations" });
+  if (!phrase) return expect(lien).toBeNull();
+  expect(screen.getByText(phrase)).toBeVisible();
+  expect(lien).toHaveAttribute("href", "/cave/cave/reservations?f=traiter");
+});
+
+it("V9 — le retour d'une action dit ce qui se passe, sans laisser croire qu'il reste à faire", async () => {
+  const { MESSAGES_RETOUR } = await import("./toast-retour");
+  expect(MESSAGES_RETOUR.confirmee).toBe("Réservation confirmée. Un message part au visiteur.");
+  expect(MESSAGES_RETOUR["confirmee-sans-message"]).toBe("Réservation confirmée. Aucun message n'est envoyé au visiteur.");
+  expect(Object.values(MESSAGES_RETOUR).join()).not.toContain("est prêt");
 });

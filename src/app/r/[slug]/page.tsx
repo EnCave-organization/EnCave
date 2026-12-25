@@ -12,7 +12,7 @@ import { Lien, AttenteEnvoi } from "@/composants/attente";
 import { trouverCavePublique } from "@/db/offres";
 import { cleFormulaire, lireModule, type OffreModule } from "@/db/en-ligne";
 import { ajouterMois, debutDuMois, jourDeSemaine, lundiDe, ajouterJours } from "@/domaine/calendrier/heure";
-import { issueEnLigne, langueDuModule, signerFormulaire } from "@/domaine/module/regles";
+import { delaiReponse, issueEnLigne, langueDuModule, signerFormulaire } from "@/domaine/module/regles";
 import { TEXTES_MODULE, type TextesModule } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, LOCALES } from "@/domaine/notifications/textes";
@@ -275,7 +275,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
           <span>{T.accord}</span>
         </label>
         <ul className="mod-terms">
-          <Condition>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(cave.demandeDelaiHeures) : T.immediate}</Condition>
+          <Condition>{issue.type === "devis" ? T.devisTexte : issue.type === "demande" ? T.parLaCave(delaiReponse(etat.date, etat.heure, cave.demandeDelaiHeures, maintenant)) : T.immediate}</Condition>
           {issue.type !== "devis" && <Condition>{T.annulation(o.annulationGratuiteHeures)}</Condition>}
           {enLigne > 0 && <Condition>{T.paiementTenue(REGLES_PAIEMENT.tenueMinutes)}</Condition>}
           <Condition>{T.age(cave.ageMinimum)}</Condition>

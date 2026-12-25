@@ -7,8 +7,8 @@ import { instantDepuis } from "@/domaine/calendrier/heure";
 import { LIBELLES_LANGUE, type Langue, type ModePrix, type TypeOffre } from "@/domaine/offres/choix";
 import { formaterChf } from "@/domaine/offres/format";
 import type { EtatDevis, StatutReservation, TypeMessage } from "@/domaine/reservations/choix";
-import { LIBELLES_ALERTE, LIBELLES_ETAT_ENVOI, MODE_ENVOI_PAR_DEFAUT, MODES_ENVOI, RAPPEL_DELAI_MIN_HEURES, type EtatEnvoi, type ModeEnvoi, type TypeAlerte } from "./choix";
-import { LIBELLES, LOCALES, MODELES_DEPART, MOTIFS_TRADUITS, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
+import { LIBELLES_ALERTE, LIBELLES_ETAT_ENVOI, MODE_ENVOI_PAR_DEFAUT, MODES_ENVOI, RAPPEL_DELAI_MIN_HEURES, REMARQUE_MAX, type EtatEnvoi, type ModeEnvoi, type TypeAlerte } from "./choix";
+import { LIBELLES, LOCALES, MODELES_DEPART, MODELES_REFUS, MOTIFS_TRADUITS, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
 import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
@@ -120,6 +120,11 @@ export function etatLien(
 
 /* ---------- Ce que dit un message au visiteur ---------- */
 
+export type OptionPrise = { nom: string; quantite: number };
+
+/** « 2 × Planchette, 1 × Raclette » ; vide sans option. */
+export const listeOptions = (options: OptionPrise[] = []) => options.map((o) => `${o.quantite} × ${o.nom}`).join(", ");
+
 export type DonneesMessage = {
   etat?: EtatLien;
   remboursement?: EtatPaiement;
@@ -135,6 +140,8 @@ export type DonneesMessage = {
   lieu: string;
   modePrix: ModePrix;
   montantCentimes: number | null;
+  /** Les options prises (E1.5), déjà dans la langue du visiteur. */
+  options?: OptionPrise[];
   numero: number;
   nom: string;
   /** Le lien personnel (E4.3). */
@@ -159,7 +166,8 @@ export const echapperHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g
 /** « Samstag, 19. Dezember 2026 », « samedi 19 décembre 2026 », « Saturday 19 December 2026 ». */
 export function jourEnLangue(date: string, langue: Langue, { annee = true } = {}): string {
   const [a, m, j] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat(LOCALES[langue], { weekday: "long", day: "numeric", month: "long", ...(annee ? { year: "numeric" } : {}), timeZone: "UTC" }).format(
+  // « fr-CH » met une virgule après le jour dès que l'année est là ; on écrit « samedi 26 décembre 2026 ».
+  return new Intl.DateTimeFormat(langue === "fr" ? "fr" : LOCALES[langue], { weekday: "long", day: "numeric", month: "long", ...(annee ? { year: "numeric" } : {}), timeZone: "UTC" }).format(
     new Date(Date.UTC(a, m - 1, j)),
   );
 }
@@ -170,12 +178,11 @@ function remplir(gabarit: string, v: { offre: string; date: string; cave: string
   return gabarit.replace(/\{offre\}/g, v.offre).replace(/\{date\}/g, v.date).replace(/\{cave\}/g, v.cave);
 }
 
-/** Le motif d'annulation tel que le visiteur peut le lire dans sa langue ; un motif libre n'est montré qu'en français. */
-function motifPour(motif: unknown, langue: Langue): string | null {
+/** La ligne du motif d'annulation, dans la langue du visiteur ; un motif libre part tel quel, et le dit. */
+function motifPour(motif: unknown, langue: Langue): [string, string] | null {
   if (typeof motif !== "string" || !motif.trim()) return null;
   const traduit = MOTIFS_TRADUITS[motif.trim()];
-  if (traduit) return traduit[langue];
-  return langue === "fr" ? motif.trim() : null;
+  return traduit ? [LIBELLES[langue].motif, traduit[langue]] : [LIBELLES[langue].motifEnFrancais, motif.trim()];
 }
 
 /** Les anciens messages ne contiennent parfois que les deux dates. */
@@ -198,13 +205,16 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const sep = deuxPoints(d.langue);
   const offre = d.offreTitre ?? TYPE_OFFRE_PAR_LANGUE[d.langue][d.typeOffre];
   const jour = jourEnLangue(d.date, d.langue);
-  const modele = d.modele ?? MODELES_DEPART[d.type][d.langue];
+  // Un refus de demande a ses propres mots (E3.7), sauf si la cave a réécrit son message d'annulation.
+  const depart = MODELES_DEPART[d.type][d.langue];
+  const reecrit = !!d.modele && (d.modele.sujet !== depart.sujet || d.modele.texte !== depart.texte);
+  const defaut = d.type === "annulation" && d.details.refus === true && !reecrit ? MODELES_REFUS[d.langue] : depart;
+  const modele = reecrit ? d.modele! : defaut;
   const v = { offre, date: jour, cave: d.cave.nom };
   const etat = d.remboursement === "reussi" && d.details.remboursementDiffere ? "en_attente" : d.remboursement;
   const remboursement = etat === "reussi" ? L.rembourse
     : etat === "en_attente" ? L.lance
     : etat ? L.echec : L.inconnu;
-  const defaut = MODELES_DEPART[d.type][d.langue];
   const titre = d.type === "remboursement" && d.remboursement && modele.sujet === defaut.sujet
     ? remboursement : remplir(modele.sujet, v).trim();
   const visite = d.type === "remboursement" ? `${L.visite} ${jour}` : jour;
@@ -218,6 +228,8 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     [L.qui, L.personnes(d.personnes)],
   ];
   if (!merci && d.lieu.trim()) lignes.push([L.lieu, d.lieu.trim()]);
+  const prises = listeOptions(d.options);
+  if (prises && !merci && d.type !== "annulation" && d.type !== "remboursement") lignes.push([L.options, prises]);
   if (merci) {
     // E7.4 et E7.5 : un merci, sans détail de réservation ; le lien d'avis seulement s'il est joint.
   } else if (d.type === "devis") {
@@ -247,12 +259,12 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   if (d.type === "rappel" && d.etat !== "passee") extra.push(ferme || !d.lien ? L.contact : L.ouvert);
   if (d.type === "annulation") {
     const motif = motifPour(d.details.motif, d.langue);
-    if (motif) lignes.push([L.motif, motif]);
+    if (motif) lignes.push(motif);
     // E8.3 — Le remboursement parti avec l'annulation.
     const rembourse = Number(d.details.rembourseCentimes);
     if (rembourse > 0) lignes.push([remboursement, formaterChf(rembourse)]);
-    // Le mot de la cave est écrit en français : il n'est repris que pour un visiteur francophone.
-    if (d.langue === "fr" && typeof d.details.mot === "string" && d.details.mot.trim()) extra.push(d.details.mot.trim());
+    // Le mot de la cave part tel quel dans toutes les langues ; une ligne l'annonce dans celle du visiteur.
+    if (typeof d.details.mot === "string" && d.details.mot.trim()) extra.push(...(L.motDeLaCave ? [L.motDeLaCave] : []), d.details.mot.trim());
   }
 
   const boutons: [string, string][] = [];
@@ -329,7 +341,19 @@ export type DonneesAlerte = {
   /** E5 — Une demande arrivée en ligne (à valider ou à chiffrer), pas une réservation confirmée. */
   demande?: boolean;
   details?: Record<string, unknown>;
+  /** Ce que la cave doit préparer, et comment joindre le visiteur : dit pour une nouvelle réservation. */
+  options?: OptionPrise[];
+  remarques?: string;
+  telephone?: string | null;
+  email?: string | null;
 };
+
+/** Les options et la remarque du visiteur, pour la cave. Une longue remarque est coupée. */
+function aPreparer(r: { options?: OptionPrise[]; remarques?: string }): string[] {
+  const t = (r.remarques ?? "").trim().replace(/\s+/g, " ");
+  const remarque = t.length > REMARQUE_MAX ? `${t.slice(0, REMARQUE_MAX).trimEnd()}…` : t;
+  return [listeOptions(r.options), remarque && `« ${remarque} »`].filter(Boolean);
+}
 
 const SUJETS_ALERTE: Record<Exclude<TypeAlerte, "resume">, string> = {
   nouvelle: "Nouvelle réservation",
@@ -347,6 +371,7 @@ export function rendreAlerte(a: DonneesAlerte): MessageRendu {
     `${a.titreOffre}`,
     `${majuscule(jour)}, ${a.heure} · ${a.personnes} pers. · ${LIBELLES_LANGUE[a.langue].toLowerCase()}`,
     a.nom,
+    ...(a.type === "nouvelle" ? [[a.telephone, a.email].filter(Boolean).join(" · "), ...aPreparer(a)].filter(Boolean) : []),
     ...(a.type === "modification" ? changements(a.details ?? {}, "fr") : []),
     "",
     `Ouvrir dans EnCave : ${a.lien}`,
@@ -355,7 +380,7 @@ export function rendreAlerte(a: DonneesAlerte): MessageRendu {
   return { sujet, texte, html: htmlCave(a.caveNom, titre, lignes.slice(0, -2), a.lien) };
 }
 
-export type LigneResume = { heure: string; titreOffre: string; nom: string; personnes: number; langue: Langue; statut: StatutReservation };
+export type LigneResume = { heure: string; titreOffre: string; nom: string; personnes: number; langue: Langue; statut: StatutReservation; options?: OptionPrise[]; remarques?: string };
 
 /** E4.5 — Le résumé du soir : qui vient demain. */
 export function rendreResume(r: { caveNom: string; date: string; lignes: LigneResume[]; lien: string }): MessageRendu {
@@ -366,7 +391,7 @@ export function rendreResume(r: { caveNom: string; date: string; lignes: LigneRe
   const total = confirmees.reduce((s, l) => s + l.personnes, 0);
   const bilan = total === 0 ? "aucune réservation confirmée" : total === 1 ? "1 personne confirmée" : `${total} personnes confirmées`;
   const sujet = `Demain, ${jour} : ${bilan}`;
-  const ligne = (l: LigneResume) => `${l.heure} ${l.titreOffre} : ${l.nom}, ${l.personnes} pers., ${LIBELLES_LANGUE[l.langue].toLowerCase()}`;
+  const ligne = (l: LigneResume) => [`${l.heure} ${l.titreOffre} : ${l.nom}, ${l.personnes} pers., ${LIBELLES_LANGUE[l.langue].toLowerCase()}`, ...aPreparer(l)].join(" · ");
   const corps = [majuscule(bilan), ...confirmees.map(ligne)];
   if (demandes.length) corps.push("", `${demandes.length} ${demandes.length > 1 ? "demandes" : "demande"} à valider`, ...demandes.map(ligne));
   const texte = [...corps, "", `Ouvrir l'agenda : ${r.lien}`].join("\n");
