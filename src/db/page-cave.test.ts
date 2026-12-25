@@ -4,11 +4,13 @@ import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal } from "./schema";
-import { trouverCave, type Cave } from "./offres";
+import { creerOffre, enregistrerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterPhotoCave, enregistrerPresentation, photoEnPremier, proposerHistoire, retirerPhotoCave, type SaisiePresentation } from "./page-cave";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 import { PhotoRefusee, type Stockage } from "@/domaine/offres/photos";
 import { TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
+import { saisieDepuisPremiereOffre } from "@/domaine/inscription/premiers-pas";
+import { nouvelleOffre } from "@/domaine/offres/regles";
 import { PresentationRefusee } from "@/domaine/page-cave/regles";
 
 let b: Base;
@@ -42,6 +44,7 @@ function fauxStockage() {
 const photo = () => new Blob([new Uint8Array(1000)], { type: "image/jpeg" });
 
 const saisie: SaisiePresentation = {
+  langues: ["fr", "de"],
   histoire: { fr: "Depuis 1890.", de: "Seit 1890.", en: "  " },
   cepages: ["Petite Arvine", "Cornalin"],
   gare: " Fully ",
@@ -80,6 +83,37 @@ describe("enregistrerPresentation (D-116)", () => {
   it("cloisonnement : écrire pour la cave A ne touche jamais la cave B", async () => {
     const c = (await trouverCave("page-b", b))!;
     expect([c.histoire, c.cepages, c.photos]).toEqual([{}, [], []]);
+  });
+});
+
+describe("Pilote — les langues de l'accueil", () => {
+  /** Une offre publiée en français seulement, avec un texte allemand déjà écrit. */
+  async function offreAvecAllemand(cave: Cave, etat: "relu" | "a_relire") {
+    const enFrancais = { ...cave, langues: ["fr" as const] };
+    const r = saisieDepuisPremiereOffre({ titre: "Dégustation", prix: "25", duree: "60", places: "8" }, nouvelleOffre(enFrancais));
+    if (!r.ok) throw new Error("saisie refusée");
+    const id = await creerOffre(enFrancais, r.saisie, b);
+    await publierOffre(enFrancais, id, [], b);
+    await enregistrerOffre(enFrancais, id, { ...r.saisie, traductions: [{ langue: "de", titre: "Degustation", description: "", lieu: "", etat }] }, b);
+    return async () => (await lireOffre(cave.id, id, b))!.languesPubliees;
+  }
+
+  it("la cave ajoute l'allemand : une offre publiée au texte relu s'y affiche, un texte à relire non, la cave B ne bouge pas", async () => {
+    const a = await nouvelleCave("langues-a");
+    const autre = await nouvelleCave("langues-b");
+    const [relue, aRelire, chezB] = [await offreAvecAllemand(a, "relu"), await offreAvecAllemand(a, "a_relire"), await offreAvecAllemand(autre, "relu")];
+    await enregistrerPresentation(a.id, { ...saisie, langues: ["fr"] }, b);
+    expect((await trouverCave("langues-a", b))!.langues).toEqual(["fr"]);
+    expect(await relue()).toEqual(["fr"]);
+    await enregistrerPresentation(a.id, { ...saisie, langues: ["fr", "de"] }, b);
+    expect((await trouverCave("langues-a", b))!.langues).toEqual(["fr", "de"]);
+    expect([await relue(), await aRelire(), await chezB()]).toEqual([["fr", "de"], ["fr"], ["fr"]]);
+    const notes = await avecCave(a.id, (tx) => tx.select().from(journal).where(eq(journal.action, "langue_publiee")), b);
+    expect(notes.map((n) => n.details)).toEqual([{ langues: ["de"] }]);
+  });
+  it("sans le français : refusé, rien n'est écrit", async () => {
+    await expect(enregistrerPresentation(caveB.id, { ...saisie, langues: ["de"] }, b)).rejects.toThrow(PresentationRefusee);
+    expect(await trouverCave("page-b", b)).toMatchObject({ langues: ["fr", "de"], cepages: [] });
   });
 });
 

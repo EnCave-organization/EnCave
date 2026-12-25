@@ -115,9 +115,11 @@ export async function enregistrerFiche(
     return { erreurs, message: "Certains champs sont à corriger." };
   }
   let id: string;
+  let languesAjoutees: Langue[] = [];
   if (offreId) {
     id = offreId;
-    await enregistrerOffre(c.id, offreId, lu.data);
+    languesAjoutees = await enregistrerOffre(c, offreId, lu.data);
+    revalidatePath(`/r/${slug}`, "layout");
   } else if (creneaux) {
     try {
       id = await creerOffreAvecCreneaux(c, lu.data, creneaux);
@@ -171,7 +173,7 @@ export async function enregistrerFiche(
     return terminer(`${chemin(slug)}?fait=${sansPhoto ? "publiee-sans-photo" : "publiee"}&offre=${id}`);
   }
   revalidatePath(chemin(slug));
-  return terminer(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}`);
+  return terminer(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}${languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : ""}`);
 }
 
 export async function dupliquer(slug: string, offreId: string) {

@@ -50,6 +50,7 @@ maj: 2026-12-25
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
+- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-142) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant de choisir la cave pilote, puis écrire « j'ai fini le test » dans le fil.
 - [ ] **Domaine `encave.ch`** (D-116) : dans Vercel, retirer `encave.ch` et `www.encave.ch` du projet `encave-app`, puis les ajouter au projet `encave`.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
@@ -60,7 +61,6 @@ maj: 2026-12-25
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Première cave pilote :** Sam propose Ardévaz (Chamoson), la Cave du Portail (Fully) et Pierre-Elie Carron. Recommandé : dans cet ordre, si Ardévaz n'est pas déjà bien servie par son outil de réservation. Conditions fixées (D-127, D-130).
 - **Pilote** ([[pilote]]) : le contact donné aux caves et le délai de réponse le samedi, les critères de réussite, les trous de l'accord.
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, textes légaux, Vercel Pro et Neon payant (dépenses).
@@ -139,7 +139,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 25.12.2026 — Table ronde : ce qui manque pour le pilote
-- Demande de Sam. Vigneron, secrétaire et tech lead ont rendu leur avis, le chef de cave a tranché : six corrections dans l'application, quatre points autour, cinq réponses de Sam ([[pilote]], D-141). Sam propose trois caves : Ardévaz, la Cave du Portail, Pierre-Elie Carron.
+- Demande de Sam. Vigneron, secrétaire et tech lead ont rendu leur avis, le chef de cave a tranché : six corrections dans l'application, quatre points autour, quatre réponses de Sam ([[pilote]], D-141). Sam a validé trois caves dans l'ordre (D-142).
 
 ### 25.12.2026 — Les bureaux d'EnCave en direct
 - L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, vue en direct par Sam le 25.12.2026. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
@@ -158,8 +158,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam, d'après l'usage de Boris Cherny : garde du soir, casseur d'app, docs à jour, ménage du code, registre des caves, point du lundi (D-136). Consignes : `.claude/routines.md`. La tâche du soir laisse maintenant une trace au journal. À constater : le premier passage de chaque routine.
 
 ### Avant
-- 25.12.2026 — Ménage des skills : détail dans sa décision.
-- 25.12.2026 — Revue des huit agents : détail dans sa décision.
+- 25.12.2026 — Ménage des skills (D-133, D-134).
+- 25.12.2026 — Revue des huit agents (D-135).
 - 25.12.2026 — Fin de T3 Code, retour dans le Project ; Codex relit seulement les PR (D-132).
 - 25.12.2026 — L'étage 3D de la factory, module autonome `factory/` (D-131). Le direct reste à faire, si Sam valide le rendu.
 - 25.12.2026 — Sam confirme D-125 (D-128) et fixe le pilote : trois mois gratuits au moins, puis moitié prix à vie (D-127, D-130).

@@ -8,3 +8,4 @@
 - **Codex relit aussi toute la PR**, et répond à « @codex review » (D-132, D-138). Les deux suivent `REVIEW.md`.
 - **Ces deux avis ne bloquent pas le merge, mais aucune remarque ne reste sans suite** : elle est corrigée, ou reçoit une réponse qui dit pourquoi on ne la suit pas, avant le merge. Attends la relecture Claude du dernier commit, et vérifie qu'elle est bien postée : un job vert ne le prouve pas. Si Claude ne peut pas relire (PR qui change `relecture-claude.yml`, jeton expiré, panne), le verdict du `verificateur` suffit : dis-le dans la PR et merge.
 - Jamais de force-push sur `main`. Pas de secret dans le repo : ils vivent dans les secrets GitHub.
+- **Pas de mise en production le week-end (D-141)**, dès qu'une vraie cave est en service : aucun merge de code du vendredi midi au dimanche soir, sauf réparation urgente. Les routines aussi.

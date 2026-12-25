@@ -4,6 +4,7 @@
  */
 import { and, eq, isNull, notInArray, sql } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
+import { publierLanguesPretes } from "./offres";
 import { caves, journal, membres, reservations } from "./schema";
 import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
 import { PAS_OUVRABLES, type PasOuvrable } from "@/domaine/inscription/choix";
@@ -22,6 +23,7 @@ export function enregistrerPas1(caveId: string, v: ValeursPas1, b?: Base): Promi
         .update(caves)
         .set({ langues: v.langues, joursOuverture: v.jours, ...(v.adresse ? { adresse: v.adresse } : {}) })
         .where(eq(caves.id, caveId));
+      await publierLanguesPretes(tx, caveId, v.langues);
       await noter(tx, caveId, "premier_pas_cave", { langues: v.langues, jours: v.jours });
     },
     b,

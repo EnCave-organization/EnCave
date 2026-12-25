@@ -1,6 +1,6 @@
 "use server";
 /**
- * D-116 — Réglages, Page de la cave : histoire, cépages, accès, liens et photos.
+ * D-116 — Réglages, Page de la cave : langues, histoire, cépages, accès, liens et photos.
  * Chaque action vérifie d'abord la personne connectée et son rôle (D-075), comme le module du site.
  */
 import { revalidatePath } from "next/cache";
@@ -27,7 +27,9 @@ export async function enregistrerPageCave(slug: string, fd: FormData): Promise<{
   try {
     const siteWeb = texte("siteWeb").trim() ? lireLien(texte("siteWeb")) : null;
     await enregistrerPresentation(c.id, {
-      histoire: Object.fromEntries(LANGUES.map((l) => [l, lireHistoire(texte(`histoire_${l}`))])),
+      langues: LANGUES.filter((l) => fd.getAll("langues").includes(l)),
+      // Une langue décochée n'a plus de champ : son histoire est gardée, elle revient si la cave recoche la langue.
+      histoire: Object.fromEntries(LANGUES.map((l) => [l, fd.has(`histoire_${l}`) ? lireHistoire(texte(`histoire_${l}`)) : (c.histoire[l] ?? "")])),
       cepages: lireCepages(texte("cepages")),
       gare: texte("gare").replace(/\s+/g, " ").trim(),
       gareMinutes: lireEntier(texte("gareMinutes"), REGLES_PAGE_CAVE.minutesMax, "Minutes à pied"),

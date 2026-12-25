@@ -926,3 +926,10 @@ maj: 2026-12-25
 **Alternatives écartées :** ne rien changer dans l'application avant le pilote, reporter `flux_jeton` à la deuxième cave et la restauration au premier mois (avis du tech lead) : ces travaux sont petits, et les deux derniers sont des préalables déjà écrits.
 **Décidé par :** agent
 **Statut :** active
+
+## D-142 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
+**Décision :** Sam approche d'abord la Cave Ardévaz (famille Boven, Chamoson), puis la Cave du Portail (Samuel Luisier, Fully), puis Pierre-Elie Carron. Si Ardévaz est déjà bien servie par l'outil de réservation repéré sur son site le 2.12.2026, le Portail passe en premier.
+**Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
+**Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.
+**Décidé par :** Sam
+**Statut :** active

@@ -9,9 +9,9 @@ import { dateLocale, type DateLocale } from "@/domaine/calendrier/heure";
 import { resumerCalendrier, type ResumeCalendrier } from "@/domaine/calendrier/regles";
 import { libelleJourRelatif } from "@/domaine/calendrier/format";
 import { Jauge } from "../calendrier-ui";
-import { LIBELLES_CONFIRMATION, LIBELLES_TYPE } from "@/domaine/offres/choix";
+import { LANGUES, LIBELLES_CONFIRMATION, LIBELLES_TYPE } from "@/domaine/offres/choix";
 import { formaterDate, libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/format";
-import { groupeCatalogue, languesARelire, titreOffre, type EtatOffre } from "@/domaine/offres/regles";
+import { groupeCatalogue, languesARelire, messageLanguesAjoutees, titreOffre, type EtatOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../donnees";
 import { restaurer } from "./actions";
 import { MenuOffre } from "./menu-offre";
@@ -117,7 +117,7 @@ function Ligne({ o, slug, etat, resume, aujourdhui }: { o: OffreEnBase; slug: st
 
 export default async function PageOffres({ params, searchParams }: PageProps<"/cave/[slug]/offres">) {
   const { slug } = await params;
-  const { fait, offre } = await searchParams;
+  const { fait, offre, plus } = await searchParams;
   const cave = await caveOu404(slug, "offres");
   const { offres, dispo } = await chargerCalendrier(cave.id);
   const maintenant = new Date();
@@ -129,8 +129,11 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
   const reservables = groupe("reservables");
   const archivees = groupe("archivees");
   const offreTouchee = typeof offre === "string" ? avecEtat.find((x) => x.o.id === offre) : undefined;
+  const ajoutees = typeof plus === "string" ? LANGUES.filter((l) => plus.split(",").includes(l)) : [];
   const message =
-    fait === "publiee" && offreTouchee?.etat === "sans_creneau" ? PUBLIEE_SANS_CRENEAU : messageDe(MESSAGES, fait);
+    fait === "publiee" && offreTouchee?.etat === "sans_creneau"
+      ? PUBLIEE_SANS_CRENEAU
+      : ((fait === "enregistree" && offreTouchee && messageLanguesAjoutees(ajoutees, offreTouchee.etat)) || messageDe(MESSAGES, fait));
 
   return (
     <>
