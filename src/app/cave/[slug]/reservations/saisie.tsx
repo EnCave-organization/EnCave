@@ -603,7 +603,7 @@ function Formulaire({
         </label>
       )}
       <p className="quiet" role="status">
-        {passe ? "Aucun message ne sera envoyé." : envoi ? "Le visiteur reçoit une confirmation par e-mail." :
+        {passe ? "Aucun message ne sera envoyé." : envoi ? (connu?.adresseFiche ? `La confirmation part à l'adresse de sa fiche : ${connu.adresseFiche}.` : "Le visiteur reçoit une confirmation par e-mail.") :
           <Prevenir telephone={edition?.telephone ?? visiteur?.telephone ?? telephone} />}
       </p>
 

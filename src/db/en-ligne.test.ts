@@ -261,6 +261,9 @@ describe("E5.8 — robots et abus", () => {
   });
   it("nom vide, e-mail faux", async () => {
     expect(await reserverEnLigne(caveA, demande({ nom: " " }), ctx(unique()), b)).toEqual({ ok: false, refus: "nom" });
+    const groupes = `voyages/groupes${unique()}@example.com`;
+    expect(await reserverEnLigne(caveA, demande({ email: groupes, date: "2026-12-16" }), ctx(unique()), b)).toMatchObject({ ok: true });
+    expect(await avecCave(caveA.id, (tx) => tx.select().from(visiteurs).where(eq(visiteurs.email, groupes)), b)).toHaveLength(1);
     expect(await reserverEnLigne(caveA, demande({ email: "anna@" }), ctx(unique()), b)).toEqual({ ok: false, refus: "email" });
   });
 });

@@ -3,7 +3,7 @@ import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { chargerListe, LIMITE_LISTE, type LigneReservation } from "@/db/reservations";
 import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
-import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { Toast } from "@/composants/toast";
@@ -160,9 +160,9 @@ export default async function PageReservations({ params, searchParams }: PagePro
             const personnes = duJour.filter((r) => tientDesPlaces(r.statut)).reduce((n, r) => n + r.adultes + r.enfants, 0);
             const relatif = libelleJourRelatif(d, aujourdhui);
             return (
-              <section key={d} className="grp" aria-label={libelleJour(d)}>
+              <section key={d} className="grp" aria-label={avecAnnee(libelleJour(d), d, aujourdhui)}>
                 <h2 className="ec-group-title">
-                  {/^(Aujourd|Demain)/.test(relatif) ? `${relatif} · ${libelleJour(d, { debutDePhrase: false })}` : libelleJour(d)} <span>· {personnes} pers.</span>
+                  {/^(Aujourd|Demain)/.test(relatif) ? `${relatif} · ${libelleJour(d, { debutDePhrase: false })}` : avecAnnee(libelleJour(d), d, aujourdhui)} <span>· {personnes} pers.</span>
                 </h2>
                 <ul className="ec-list cards">
                   {duJour.map((r) => (

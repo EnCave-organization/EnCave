@@ -120,13 +120,16 @@ const LONGUEUR_CONTACT_MAX = 200;
  * E3.1 — Pendant la saisie : le visiteur est-il déjà connu de la cave (pour reprendre sa langue) ?
  * 5.9 — A-t-il déjà une réservation ce jour-là (doublon possible) ? Lecture seule.
  */
-export async function chercherVisiteur(slug: string, contact: string, date: string): Promise<{ envoi: boolean; nom: string; langue: Langue; doublons: DoublonPossible["reservations"] } | null> {
+export async function chercherVisiteur(slug: string, contact: string, date: string): Promise<{ envoi: boolean; adresseFiche?: string; nom: string; langue: Langue; doublons: DoublonPossible["reservations"] } | null> {
   const c = await exigerAccesAction(slug, "gerer_reservations").catch(() => null);
   if (!c) return null;
   const v = await doublonsPossibles(c.id, contact.slice(0, LONGUEUR_CONTACT_MAX), date.slice(0, 10));
   const envoi = peutPrevenir(c.validation, v?.email ?? normaliserContact(contact).email);
   if (!v) return envoi ? { envoi, nom: "", langue: "fr", doublons: [] } : null;
-  return { envoi, nom: v.nom, langue: v.langue, doublons: v.reservations };
+  // La fiche n'est jamais écrasée : si une autre adresse est tapée, la cave sait où part la confirmation.
+  const tapee = normaliserContact(contact).email;
+  const adresseFiche = tapee && v.email && tapee !== v.email ? v.email : undefined;
+  return { envoi, adresseFiche, nom: v.nom, langue: v.langue, doublons: v.reservations };
 }
 
 const fiche = (slug: string, id: string) => `/cave/${slug}/reservations/${id}`;

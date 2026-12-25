@@ -9,7 +9,7 @@ import { ALERTE_RETARD_MINUTES, LIBELLES_SOURCE_AGENDA, NOM_AGENDA_MAX, NOM_AGEN
 
 const MINUTE = 60_000;
 
-/** De minuit la veille jusqu'à la fin du jour qui suit l'horizon de la cave (fin exclue), heure suisse. */
+/** De minuit la veille jusqu'à la fin du jour qui suit l'horizon (fin exclue), heure suisse. */
 export function fenetreDeLecture(maintenant: Date, horizonJours: number): { du: Date; au: Date } {
   const aujourdhui = dateLocale(maintenant);
   return {
