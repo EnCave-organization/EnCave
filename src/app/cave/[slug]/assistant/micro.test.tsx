@@ -5,10 +5,11 @@ import { Dictaphone } from "../offres/dicter/dictaphone";
 import { Conversation } from "./conversation";
 
 const envois = vi.hoisted(() => ({ assistant: vi.fn(), offre: vi.fn() }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search), unstable_rethrow: vi.fn() }));
 vi.mock("./actions", () => ({ dicter: envois.assistant, demander: vi.fn(), inscrire: vi.fn(), bloquer: vi.fn() }));
 vi.mock("../offres/actions", () => ({ dicter: envois.offre }));
 
-const pistes: { stop: () => void; coupee: boolean }[] = [];
+const pistes: { stop: () => void; coupee: boolean; arret?: () => void }[] = [];
 let donnerAcces: (() => void)[] = [];
 class Enregistreur {
   static isTypeSupported = () => true;
@@ -19,6 +20,8 @@ class Enregistreur {
   constructor(public stream: MediaStream) {}
   start() {
     this.state = "recording";
+    // Comme un navigateur : couper la piste arrête aussi l'enregistreur, qui appelle `onstop`.
+    (this.stream.getTracks()[0] as unknown as (typeof pistes)[number]).arret = () => this.state === "recording" && this.stop();
   }
   stop() {
     this.state = "inactive";
@@ -29,6 +32,7 @@ class Enregistreur {
 
 beforeEach(() => {
   pistes.length = 0;
+  window.history.replaceState(null, "", "/cave/c/assistant");
   donnerAcces = [];
   Object.values(envois).forEach((e) => e.mockReset().mockResolvedValue({ reponse: { texte: "Bien reçu.", cartes: [], liens: [] } }));
   vi.stubGlobal("MediaRecorder", Enregistreur);
@@ -36,7 +40,10 @@ beforeEach(() => {
     mediaDevices: {
       getUserMedia: () =>
         new Promise((ok) => {
-          const piste = { coupee: false, stop: () => void (piste.coupee = true) };
+          const piste: (typeof pistes)[number] = { coupee: false, stop: () => {
+            piste.coupee = true;
+            piste.arret?.();
+          } };
           pistes.push(piste);
           donnerAcces.push(() => ok({ getTracks: () => [piste] }));
         }),
@@ -49,7 +56,7 @@ const acces = () => act(async () => donnerAcces.forEach((f) => f()));
 const ecran = (enfant: ReactNode, visible = true) => <Activity mode={visible ? "visible" : "hidden"}>{enfant}</Activity>;
 
 const cas = [
-  ["assistant", (micro = false) => <Conversation slug="c" membre="m" nom="Claire" role="proprietaire" micro={micro} />, "Parler", "J'ai fini", envois.assistant],
+  ["assistant", () => <Conversation slug="c" membre="m" nom="Claire" role="proprietaire" />, "Parler", "J'ai fini", envois.assistant],
   ["dictée d'une offre", () => <Dictaphone slug="c" />, "Commencer à parler", "Arrêter et envoyer", envois.offre],
 ] as const;
 
@@ -81,13 +88,22 @@ it.each(cas)("%s : quitter avant l'accès au micro, puis l'accorder, n'ouvre rie
   expect(envoi).toHaveBeenCalledTimes(1);
 });
 
-it("« Dicter » touché une deuxième fois, d'un autre écran, relance l'écoute", async () => {
-  const page = cas[0][1](true);
-  const { rerender } = render(ecran(page));
+const dicter = () => window.history.replaceState(null, "", "/cave/c/assistant?micro=1");
+
+it("« Dicter » écoute à chaque appui, un simple retour sur l'écran n'ouvre pas le micro", async () => {
+  dicter();
+  const page = cas[0][1];
+  const { rerender } = render(ecran(page()));
   await acces();
-  await act(async () => rerender(ecran(page, false)));
-  await act(async () => rerender(ecran(page)));
+  expect(screen.getByRole("button", { name: "J'ai fini" })).toBeEnabled();
+  expect(window.location.search).toBe("");
+  await act(async () => rerender(ecran(page(), false)));
+  await act(async () => rerender(ecran(page())));
+  await acces();
+  expect(pistes.map((p) => p.coupee)).toEqual([true]);
+  await act(async () => rerender(ecran(page(), false)));
+  dicter();
+  await act(async () => rerender(ecran(page())));
   await acces();
   expect(pistes.map((p) => p.coupee)).toEqual([true, false]);
-  expect(screen.getByRole("button", { name: "J'ai fini" })).toBeEnabled();
 });
