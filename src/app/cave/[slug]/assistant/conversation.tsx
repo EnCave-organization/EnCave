@@ -162,13 +162,18 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
     const page = fin.current?.closest(".main");
     page?.scrollTo({ top: page.scrollHeight });
   }, [tours, enCours, ecoute]);
-  useEffect(
-    () => () => {
+  // Quitter l'écran coupe le micro et jette l'enregistrement, même si le navigateur n'a pas encore donné l'accès.
+  const parti = useRef(false);
+  useEffect(() => {
+    parti.current = false;
+    return () => {
+      parti.current = true;
       if (minuterie.current) clearTimeout(minuterie.current);
-      enregistreur.current?.stream.getTracks().forEach((p) => p.stop());
-    },
-    [],
-  );
+      if (enregistreur.current?.state !== "recording") return;
+      enregistreur.current.onstop = null;
+      enregistreur.current.stream.getTracks().forEach((p) => p.stop());
+    };
+  }, []);
 
   const repondu = (r: ReponseAssistant): Tour => ({ de: "assistant", ...r, etats: {} });
   const ajouter = (...t: Tour[]) => changer((x) => [...remplacerFiches(x.filter((y) => !("provisoire" in y)), t.flatMap((y) => (y.de === "assistant" ? y.cartes : []))), ...t]);
@@ -212,6 +217,7 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
     } finally {
       ouverture.current = false;
     }
+    if (parti.current) return flux.getTracks().forEach((p) => p.stop());
     const morceaux: Blob[] = [];
     const r = new MediaRecorder(flux, { mimeType: type, audioBitsPerSecond: REGLES_DICTEE.debitAudioBitsParSeconde });
     r.ondataavailable = (ev) => morceaux.push(ev.data);

@@ -23,13 +23,18 @@ export function Dictaphone({ slug, action }: { slug: string; action?: (fd: FormD
   const enregistreur = useRef<MediaRecorder | null>(null);
   const minuterie = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(
-    () => () => {
+  // Quitter l'écran coupe le micro et jette l'enregistrement, même si le navigateur n'a pas encore donné l'accès.
+  const parti = useRef(false);
+  useEffect(() => {
+    parti.current = false;
+    return () => {
+      parti.current = true;
       if (minuterie.current) clearInterval(minuterie.current);
-      enregistreur.current?.stream.getTracks().forEach((p) => p.stop());
-    },
-    [],
-  );
+      if (enregistreur.current?.state !== "recording") return;
+      enregistreur.current.onstop = null;
+      enregistreur.current.stream.getTracks().forEach((p) => p.stop());
+    };
+  }, []);
 
   function envoyer(audio: Blob, nom: string) {
     // Même contrôle que le serveur, avant l'envoi : un fichier trop lourd serait refusé sans explication.
@@ -66,6 +71,7 @@ export function Dictaphone({ slug, action }: { slug: string; action?: (fd: FormD
       setErreur("Le micro n'est pas autorisé. Autorise-le dans les réglages du navigateur, puis réessaie.");
       return;
     }
+    if (parti.current) return flux.getTracks().forEach((p) => p.stop());
     const morceaux: Blob[] = [];
     const r = new MediaRecorder(flux, { mimeType: type, audioBitsPerSecond: REGLES_DICTEE.debitAudioBitsParSeconde });
     r.ondataavailable = (ev) => morceaux.push(ev.data);
