@@ -108,7 +108,7 @@ B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent
 
 ### 5. Une réservation arrive, le téléphone du vigneron le dit
 **État :** `maquette à valider par Sam`. Maquette à dessiner, après celle du bilan. Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).
-**Quand la coder (D-152) :** maquette validée et `encave.ch` en place, car changer d'adresse fait perdre l'application installée et ses alertes. Puis on regarde trois semaines d'usage : si la première cave ouvre huit réservations du site sur dix le jour même grâce à l'e-mail (H-53), l'alerte attend. Exception : si la cave suivante est un vigneron seul, on la code sans attendre.
+**Quand la coder (D-152) :** maquette validée et `encave.ch` en place, car changer d'adresse fait perdre l'application installée et ses alertes. Puis on regarde trois semaines d'usage, une fois la pastille « Nouvelle » (sujet 4) en ligne, car elle seule mesure les ouvertures : si la première cave ouvre huit réservations du site sur dix le jour même grâce à l'e-mail (H-53), l'alerte attend. Exception : si la cave suivante est un vigneron seul, on la code sans attendre.
 
 **Le problème.** Vendredi soir, une famille de Zurich réserve pour samedi 10 h. Le vigneron est à la vigne et n'ouvre pas ses e-mails. Il l'apprend quand la voiture se gare.
 - **D'où on le sait :** le `vigneron-novice` l'a relevé le 25.12. Les alertes partent par e-mail seulement. WhatsApp attend le compte Meta.
