@@ -43,7 +43,7 @@ Aucune date ne déclenche quoi que ce soit.
 |---|---|
 | Maintenant | L'adresse `encave.ch` avant le premier code QR, l'autorisation de la première cave, et les demandes longues à obtenir : application Meta et fiche Google (TWINT se demande avec chaque cave) |
 | La première cave tient quatre semaines sans carnet | L'essai du souvenir à la main. Rien ne part au visiteur sans son accord et la relecture de la cave (D-154) |
-| Cinq caves paient et utilisent l'agenda chaque semaine, huit semaines de suite | La maquette du souvenir, si la note a été dictée deux fois sur trois sans rappel (H-35) et si la cave veut en envoyer un deuxième ; l'essai d'une cave inconnue de Sam |
+| Cinq caves paient et utilisent l'agenda chaque semaine, huit semaines de suite | La maquette du souvenir, si la note a été dictée deux fois sur trois sans rappel (H-35), si six visiteurs sur dix ont donné leur accord (H-36) et si la cave veut en envoyer un deuxième ; l'essai d'une cave inconnue de Sam |
 | Deux caves du Haut-Valais s'engagent par écrit | L'application de la cave en allemand, avec un relecteur de langue allemande |
 | Trois caves se sont inscrites sans aide, et 25 caves paient en Valais | Vaud : le registre des caves, les textes par canton, le message que Sam enverra |
 | 6 000 CHF par mois pendant trois mois | La fiduciaire et la TVA |
