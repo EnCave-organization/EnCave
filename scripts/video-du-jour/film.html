@@ -46,7 +46,7 @@ __SCENES__
       const entre = { opacity: 0, y: 40, duration: 0.7, ease: "power3.out" };
       plan.forEach((s, i) => {
         const id = `#s${i}`;
-        if (document.querySelector(`${id}.sombre`)) tl.from(id, { opacity: 0, duration: 0.4 }, s.debut);
+        if (document.getElementById(`s${i}`).classList.contains("sombre")) tl.from(id, { opacity: 0, duration: 0.4 }, s.debut);
         const blocs = `${id} .ouverture > *, ${id} .tete h2`;
         tl.from(blocs, { ...entre, stagger: 0.15 }, s.debut + 0.1);
         if (s.images) tl.from(`${id} .ecran`, { ...entre, y: 90 }, s.debut + 0.15);

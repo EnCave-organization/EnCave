@@ -30,7 +30,7 @@ function decouper(texte) {
   const morceaux = [];
   for (const phrase of texte.split(/(?<=[.!?…])\s+/)) {
     let ligne = "";
-    for (const bout of phrase.split(phrase.length > 80 && phrase.includes(", ") ? /(?<=,)\s+/ : /\s+/)) {
+    for (const bout of phrase.split(/(?<=,)\s+/).flatMap((b) => (b.length > 80 ? b.split(/\s+/) : [b]))) {
       if (ligne && `${ligne} ${bout}`.length > 80) {
         morceaux.push(ligne);
         ligne = bout;
