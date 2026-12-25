@@ -309,19 +309,28 @@ function Formulaire({
       window.removeEventListener("pageshow", relire);
     };
   }, [carnet, recopie, carnetDe, aLaMain]);
-  // Next garde l'écran quitté tel quel. Après 30 minutes ailleurs, même une case touchée à la main est oubliée.
+  // Écran quitté (Next le garde tel quel), téléphone verrouillé ou autre application : après 30 minutes ailleurs, même une case touchée à la main est oubliée.
   useEffect(() => {
-    const absence = quitteLe.current === null ? 0 : Date.now() - quitteLe.current;
-    if (carnet && absence >= DUREE_CARNET && (!carnetDe || carnetEnCours(carnetDe) === null)) {
+    const partir = () => {
+      quitteLe.current ??= Date.now();
+    };
+    const revenir = () => {
+      const absence = quitteLe.current === null ? 0 : Date.now() - quitteLe.current;
+      quitteLe.current = null;
+      if (!carnet || absence < DUREE_CARNET || (carnetDe && carnetEnCours(carnetDe) !== null)) return;
       queueMicrotask(() => {
         setCarnet(false);
         setALaMain(false);
         setOubliee(true);
         setRecopie(true);
       });
-    }
+    };
+    const changer = () => (document.hidden ? partir() : revenir());
+    changer();
+    document.addEventListener("visibilitychange", changer);
     return () => {
-      quitteLe.current = Date.now();
+      document.removeEventListener("visibilitychange", changer);
+      partir();
     };
   }, [carnet, carnetDe]);
   const [contact, setContact] = useState(brouillon?.contact ?? demande?.contact ?? "");

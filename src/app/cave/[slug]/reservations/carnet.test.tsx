@@ -167,6 +167,20 @@ it("écran laissé allumé : la minuterie décoche aussi ; recochée à la main,
   expect(caseCarnet()).toBeChecked();
 });
 
+it.each([[31, false], [10, true]])("cochée à la main, téléphone verrouillé %i minutes : cochée au retour, %s", async (minutes, attendue) => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  const cache = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  ouvrir();
+  fireEvent.click(caseCarnet());
+  cache.mockReturnValue(true);
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  vi.setSystemTime(Date.now() + minutes * MINUTE);
+  cache.mockReturnValue(false);
+  await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+  cache.mockRestore();
+  expect((caseCarnet() as HTMLInputElement).checked).toBe(attendue);
+});
+
 it("recochée après un appel, puis un tour ailleurs : le retour ne la décoche pas", async () => {
   localStorage.setItem("carnet:claire", JSON.stringify({ le: Date.now(), coche: false }));
   const ecran = (visible: boolean) => <Activity mode={visible ? "visible" : "hidden"}><Saisie slug="cave" langueCave="fr" donnees={donnees} membre="claire" /></Activity>;
