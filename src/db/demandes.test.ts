@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, demandes, journal, reservations } from "./schema";
@@ -16,6 +16,7 @@ import {
   inscrireDepuisDemande,
   lireDemande,
   listerDemandes,
+  noterQuestion,
   placesEntre,
   preparerReponse,
   recevoirDemande,
@@ -75,7 +76,7 @@ const entrant = (m: Partial<Entrant> = {}): Entrant => ({
   texte: "Bonjour, pouvons-nous venir samedi à 15h à deux ?", ...m,
 });
 const recevoir = (cave: Cave, a: Partial<Analyse> = {}, e: Partial<Entrant> = {}) =>
-  recevoirDemande(cave, entrant(e), { analyseur: lecteur(a), maintenant: MAINTENANT, b });
+  recevoirDemande(cave, entrant(e), { analyseur: lecteur(a), source: "recue", maintenant: MAINTENANT, b });
 const recharger = async (cave: Cave) => (await trouverCave(cave.slug, b))!;
 
 beforeAll(async () => {
@@ -118,6 +119,7 @@ describe("E6.2 à E6.4 — recevoir une demande", () => {
 
   it("si l'IA échoue, la demande est gardée et passe à la main", async () => {
     const r = await recevoirDemande(caveA, entrant(), {
+      source: "recue",
       analyseur: async () => {
         throw new AnalyseImpossible("délai");
       },
@@ -135,6 +137,7 @@ describe("E6.2 à E6.4 — recevoir une demande", () => {
     expect(coupee.assistantAutomatique).toBe(false);
     let appele = false;
     const r = await recevoirDemande(coupee, entrant({ canal }), {
+      source: "recue",
       analyseur: async () => {
         appele = true;
         return analyse();
@@ -422,4 +425,79 @@ it.each(["classee", "inscrite"] as const)("retire une seule fois la réponse pé
   }
   const lignes = await avecCave(caveA.id, tx => tx.select().from(journal).where(eq(journal.objetId, id)), b);
   expect(lignes.filter(l => l.action === "creneaux_remplis")).toHaveLength(1);
+});
+
+describe("D-152 — ce qui se compte dès le premier jour", () => {
+  const traces = (caveId: string, objetId: string, action: string) =>
+    avecCave(caveId, async (tx) => (await tx.select().from(journal).where(and(eq(journal.objetId, objetId), eq(journal.action, action))).orderBy(asc(journal.le))).map((l) => l.details as Record<string, unknown>), b);
+  const validees = (id: string) => traces(caveA.id, id, "reponse_validee");
+  const valider = (id: string, texte: string) => validerReponse(caveA, id, texte, "Claire", { maintenant: MAINTENANT, b });
+  const brouillon = async (a: Partial<Analyse> = {}) => {
+    const { id } = (await recevoir(caveA, a)) as { id: string };
+    return (await lireDemande(caveA.id, id, b))!;
+  };
+
+  it("brouillon envoyé tel quel, même avec les retours à la ligne du navigateur", async () => {
+    const d = await brouillon();
+    expect(d.reponse).toContain("\n");
+    await valider(d.id, d.reponse!.replace(/\n/g, "\r\n"));
+    expect(await validees(d.id)).toEqual([expect.objectContaining({ origine: "assistant", modifiee: false })]);
+    expect((await lireDemande(caveA.id, d.id, b))!.reponse).toBe(d.reponse);
+  });
+
+  it("un mot changé : corrigé", async () => {
+    const d = await brouillon();
+    await valider(d.id, `${d.reponse} Santé !`);
+    expect(await validees(d.id)).toEqual([expect.objectContaining({ origine: "assistant", modifiee: true })]);
+  });
+
+  it("réponse écrite à la main, puis traduite : « main », et le français reste lisible malgré les \\r\\n", async () => {
+    const d = await brouillon({ categorie: "question", langue: "de" });
+    await preparerReponse(caveA.id, d.id, "Oui.\nÀ samedi.", async (t) => `DE ${t}`, b);
+    const traduit = (await lireDemande(caveA.id, d.id, b))!;
+    await valider(d.id, traduit.reponse!.replace(/\n/g, "\r\n"));
+    expect(await validees(d.id)).toEqual([expect.objectContaining({ origine: "main", modifiee: false })]);
+    expect((await lireDemande(caveA.id, d.id, b))!.reponseFr).toBe("Oui.\nÀ samedi.");
+  });
+
+  it("créneau rempli avant l'envoi, réponse réécrite et revalidée : deux lignes, la dernière en « main »", async () => {
+    const cave = await nouvelleCave("mesures-rempli");
+    const o = await offre(cave);
+    await ajouterHoraires(cave.id, o, [6], "15:00", b);
+    const { id } = (await recevoir(cave, { offreId: o, adultes: 6 })) as { id: string };
+    const d = (await lireDemande(cave.id, id, b))!;
+    await validerReponse(cave, id, d.reponse!, "Claire", { maintenant: MAINTENANT, b });
+    await creerReservation(cave, { offreId: o, date: SAMEDI, heure: "15:00", adultes: 3, enfants: 0, nom: "Autre", contact: "autre@example.com", langue: "fr", canal: "telephone", remarques: "", options: [], forcer: false }, MAINTENANT, b);
+    await expedierReponses(cave.id, { maintenant: MAINTENANT, config: { mode: "essai", cle: null, expediteur: null, adressesTest: [] }, b });
+    await preparerReponse(cave.id, id, "Désolé, c'est complet.", async (t) => t, b);
+    await validerReponse(cave, id, "Désolé, c'est complet.", "Claire", { maintenant: MAINTENANT, b });
+    expect((await traces(cave.id, id, "reponse_validee")).map((x) => x.origine)).toEqual(["assistant", "main"]);
+  });
+
+  it("classée, rouverte, validée : une seule ligne", async () => {
+    const d = await brouillon();
+    await classerDemande(caveA.id, d.id, b);
+    await rouvrirDemande(caveA.id, d.id, b);
+    await valider(d.id, d.reponse!);
+    expect(await validees(d.id)).toHaveLength(1);
+  });
+
+  it("réception : collée ou reçue, avec ou sans brouillon ; l'envoi automatique n'est pas une validation", async () => {
+    const { id: colle } = (await recevoirDemande(caveA, entrant(), { analyseur: lecteur({ categorie: "reclamation" }), source: "collee", maintenant: MAINTENANT, b })) as { id: string };
+    expect(await traces(caveA.id, colle, "recue")).toEqual([expect.objectContaining({ source: "collee", brouillon: false, auto: false })]);
+    const cave = await nouvelleCave("mesures-auto");
+    const o = await offre(cave);
+    await ajouterHoraires(cave.id, o, [6], "15:00", b);
+    const { id: auto, envoiAuto } = (await recevoir({ ...cave, assistantAutomatique: true }, { offreId: o })) as { id: string; envoiAuto: boolean };
+    expect(envoiAuto).toBe(true);
+    expect(await traces(cave.id, auto, "recue")).toEqual([expect.objectContaining({ source: "recue", brouillon: true, auto: true })]);
+    expect(await traces(cave.id, auto, "reponse_validee")).toEqual([]);
+  });
+
+  it("question à l'assistant : une ligne, sans texte, invisible pour une autre cave", async () => {
+    await noterQuestion(caveA.id, false, b);
+    await noterQuestion(caveA.id, true, b);
+    expect(await traces(caveA.id, caveA.id, "assistant_question")).toEqual([{ voix: false }, { voix: true }]);
+    expect(await traces(caveB.id, caveA.id, "assistant_question")).toEqual([]);
+  });
 });

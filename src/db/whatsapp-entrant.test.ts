@@ -18,5 +18,5 @@ it("assistant coupé : le vocal reste à écouter dans WhatsApp sans télécharg
   expect(transcrire).not.toHaveBeenCalled();
   expect(telecharger).not.toHaveBeenCalled();
   expect(recevoirDemande).toHaveBeenCalledWith(expect.objectContaining({ assistantActif: false }),
-    expect.objectContaining({ idExterne: "m", texte: expect.stringMatching(/écoute.*WhatsApp/i) }), expect.anything());
+    expect.objectContaining({ idExterne: "m", texte: expect.stringMatching(/écoute.*WhatsApp/i) }), expect.objectContaining({ source: "recue" }));
 });

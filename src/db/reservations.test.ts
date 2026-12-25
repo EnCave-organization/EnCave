@@ -202,6 +202,17 @@ describe("E3.1 et E3.2 — saisie et places", () => {
   });
 });
 
+it("D-152 — inscrite par l'assistant : noté à la création, sur devis aussi ; une saisie au bureau ne l'est pas", async () => {
+  const marque = async (m: Partial<NouvelleReservation>) => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2027-01-20", adultes: 1, ...m }), MAINTENANT, b);
+    const [l] = await avecCave(caveA.id, (tx) => tx.select().from(journal).where(eq(journal.objetId, id)), b);
+    return [l.action, (l.details as { marque?: string }).marque];
+  };
+  expect(await marque({ marque: "assistant" })).toEqual(["creee", "assistant"]);
+  expect(await marque({ marque: "assistant", offreId: devis, adultes: 20 })).toEqual(["demande_creee", "assistant"]);
+  expect(await marque({})).toEqual(["creee", undefined]);
+});
+
 describe("E3.8 — demande sur devis", () => {
   it("à chiffrer, puis prix envoyé, puis accepté", async () => {
     const { id } = await creerReservation(caveA, saisie({ offreId: devis, date: "2026-12-17", heure: "16:00", adultes: 14, nom: "Fiduciaire Morand", contact: "morand@exemple.ch", langue: "fr", canal: "email" }), MAINTENANT, b);
