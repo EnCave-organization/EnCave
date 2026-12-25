@@ -48,6 +48,7 @@ it("« Autre heure » : poste 14:30 et le drapeau ; un créneau de la grille ne 
   autreHeure();
   taper("14:30");
   expect(poste()).toMatchObject({ date: SAMEDI, heure: "14:30", libre: "oui" });
+  expect(screen.getByText(/Heure notée/)).toHaveTextContent("Heure notée : 14:30");
   fireEvent.click(screen.getByRole("radio", { name: /15:00/ }));
   expect(poste()).toMatchObject({ heure: "15:00" });
   expect(poste()).not.toHaveProperty("libre");

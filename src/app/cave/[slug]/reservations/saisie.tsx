@@ -429,6 +429,8 @@ function Formulaire({
                 <input type="hidden" name="libre" value="oui" />
                 {/* Avec des créneaux, c'est la pastille « Autre heure » cochée qui poste l'heure tapée. */}
                 <input className="ec-input num nb-libre" type="time" name={creneaux.length ? undefined : "heure"} aria-label="Heure de la visite" required autoFocus={libre && !heure} value={heure} onChange={(e) => choisirHeure(e.target.value, true)} />
+                {/* Un téléphone réglé en anglais affiche « 02:30 PM » : l'heure retenue est redite sur 24 heures. */}
+                {heure && <p className="ec-help num">Heure notée : {heure}</p>}
               </>
             )}
             {enLigne.length > 0 && (
