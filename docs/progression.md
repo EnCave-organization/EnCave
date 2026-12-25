@@ -139,6 +139,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 25.12.2026 — Skill `verify`
 - Demande de Sam, d'après un conseil de Boris Cherny (Claude Code) : donner à Claude un moyen de vérifier son travail. `/verify` lance le terrain d'essai, joue le parcours, essaie de casser et regarde les captures. Obligatoire pour le codeur et le vérificateur quand l'application change (D-140).
 - Premier essai : la correction des doubles réservations (#148) tient. Le terrain d'essai créait une base sans UTF-8, où « Müller » était introuvable : corrigé dans `scripts/terrain-essai.sh`.
+### 25.12.2026 — Relecture des PR
+- Demande de Sam : Claude sur GitHub en Sonnet 5.6, toute la PR à chaque fois, et pareil pour Codex (D-138). `REVIEW.md` créé.
+- À suivre : juger l'utilité et l'usage de l'abonnement après 10 PR ; corriger le défaut signalé par Codex sur la PR #131 (une traduction reste « relue » quand le français change et qu'une option s'ajoute).
 
 ### 25.12.2026 — Rangement de `docs/`
 - Demande de Sam : faire de l'ordre, retirer audits, réseaux, vente et dépenses, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
