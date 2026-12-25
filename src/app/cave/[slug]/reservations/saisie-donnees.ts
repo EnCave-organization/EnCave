@@ -56,9 +56,10 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
   const ctx = contexteDe(cave, maintenant);
   const horizon = ajouterJours(aujourdhui, cave.horizonJours);
   /** Sans offre ni jour demandés : la première visite qui a encore de la place, la première offre de la liste à égalité. */
+  // Le délai minimum (« trop_proche ») ne vaut que pour les visiteurs : la cave note encore quelqu'un pour dans une heure.
   const premiereLibre = () => {
     for (let jour = aujourdhui; jour <= horizon; jour = ajouterJours(jour, 1)) {
-      const libre = enService.find((o) => o.modeDisponibilite !== "sur_demande" && creneauxDuJour(o, jour, enService, dispo, ctx).some((c) => c.etat === "ouvert" && !c.horsGrille));
+      const libre = enService.find((o) => o.modeDisponibilite !== "sur_demande" && creneauxDuJour(o, jour, enService, dispo, ctx).some((c) => (c.etat === "ouvert" || c.etat === "trop_proche") && !c.horsGrille));
       if (libre) return { offre: libre, jour };
     }
   };

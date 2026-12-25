@@ -43,3 +43,9 @@ it("un jour complet ne passe pas devant une visite qui a de la place", async () 
   vi.setSystemTime(new Date(`${mardi}T14:00:00+01:00`));
   expect(await donneesSaisie(cave, {})).toMatchObject({ offreId: "o", date: "2027-01-06" });
 });
+
+it("le délai minimum des visiteurs n'écarte pas la visite de dans une heure", async () => {
+  offres = [{ ...offre, delaiMinHeures: 48 }];
+  vi.setSystemTime(new Date(`${mardi}T15:00:00+01:00`));
+  expect((await donneesSaisie(cave, {})).date).toBe(mardi);
+});
