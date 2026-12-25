@@ -11,10 +11,9 @@ Les tests disent que le code fait ce qu'on a écrit. Ici, on regarde si l'applic
 
 2. **Dis ce que tu vérifies**, en une phrase, du point de vue de la personne : « un visiteur qui revient en arrière ne réserve pas deux fois ».
 
-3. **Joue le parcours en entier**, avec un script posé dans `/tmp`, lancé par `timeout 60 node /tmp/essai.mjs` :
+3. **Joue le parcours en entier**, avec un script posé dans `/tmp`, lancé depuis la racine du dépôt par `timeout 60 node /tmp/essai.mjs` :
    ```js
-   // Chemin complet du dépôt où tu travailles (`git rev-parse --show-toplevel`).
-   import { ouvrir, ADRESSE, CAVE } from "/home/user/EnCave/.claude/skills/verify/navigateur.mjs";
+   const { ouvrir, ADRESSE, CAVE } = await import(`${process.cwd()}/.claude/skills/verify/navigateur.mjs`);
    const { page, capture, erreurs, navigateur } = await ouvrir({ surface: "telephone", compte: "proprietaire" });
    await page.goto(`${CAVE}/reservations`);
    await capture("reservations");
