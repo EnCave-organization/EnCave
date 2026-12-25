@@ -1,7 +1,7 @@
 ---
 type: progression
 rang_actuel: 1
-livraison_actuelle: L1
+livraison_actuelle: L4
 maj: 2026-12-25
 ---
 
@@ -121,7 +121,7 @@ Détail des epics dans la référence, section 5. On ne passe au rang suivant qu
 | 4 | Relier à la vente de vin | E16 à E18 | Des ventes attribuées à une relance EnCave |
 | 5 | Bureau complet | À définir avec les caves clientes | — |
 
-Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (← ici, en code) · L3 E6 assistant e-mail et WhatsApp, E7 jour J · L4 E8 paiement en ligne.
+Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site · **L3** E6 assistant e-mail et WhatsApp, E7 jour J · **L4** E8 paiement en ligne. Les quatre sont en code ; la porte reste à franchir.
 
 ## Mémoire de pilotage
 > Reprise du carnet du chef de cave le 25.12.2026 (D-132). On retire ce qui est réglé.
@@ -154,6 +154,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12).
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
+- Défilement des pages légales à 390 px : à vérifier par un essai (audit du 24.12).
 - Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
 
 **Risque**
@@ -161,6 +162,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 **Leçons**
 - Une CI verte ne suffit pas : le vérificateur à contexte vierge a bloqué dix PR sur douze le 24.12 pour des défauts que les tests ne voyaient pas.
+- Le vérificateur attend la CI avant son verdict ; rejouer sur un Postgres jetable trouve ce que la lecture seule manque.
 - Deux PR vertes séparément peuvent casser ensemble : fusionner `main` dans la branche et relancer la CI avant de merger la seconde.
 - Un contrôle écrit sur une hypothèse se vérifie au premier lancement réel : le faire tôt.
 - Tests Playwright : arrondir les mesures au centième, attendre un signal propre à la page d'arrivée.
