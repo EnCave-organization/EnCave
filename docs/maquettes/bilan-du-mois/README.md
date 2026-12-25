@@ -1,6 +1,6 @@
 # Bilan du mois, l'e-mail (E4.8, D-145)
 
-Maquette : `index.html`, un seul fichier, [visible en ligne](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Cinq cas, mode sombre et version texte. **Proposition : Sam ne l'a pas encore validée.** Cave et chiffres fictifs.
+Maquette : `index.html`, un seul fichier, [visible en ligne](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Cinq cas, mode sombre et version texte. **Validée par Sam le 25.12.2026 (D-158).** Cave et chiffres fictifs.
 
 ## Choix faits
 - **Un grand chiffre d'abord : les réservations arrivées sans appel.** C'est le travail qu'EnCave a fait sans la cave. Le nombre de visites dit surtout que le caveau a du monde.
@@ -49,7 +49,7 @@ Les points 1 à 4 sont repris dans le plan de la PR G ; le 5 est noté dans `doc
 - Les alertes partent aujourd'hui au nom de la cave ; le bilan part au nom d'EnCave.
 - À essayer dans de vraies boîtes Gmail, Outlook et Apple Mail avant le premier envoi.
 
-## À trancher par Sam
-- Le grand chiffre : les réservations arrivées sans appel, d'accord ?
-- Un mois vide ou presque (moins de 3 réservations en ligne et moins de 3 visites) : aucun e-mail, d'accord ?
-- L'expéditeur est « EnCave ». La référence (E4) dit que les messages partent au nom de la cave ; elle pense aux visiteurs, ici c'est la cave qui reçoit. À préciser dans la référence si Sam valide.
+## Tranché par Sam (D-158)
+- Le grand chiffre : les réservations arrivées sans appel.
+- Mois presque vide : aucun e-mail. Le seuil (moins de 3 réservations en ligne et moins de 3 visites) est un choix de l'agent.
+- L'expéditeur est « EnCave ».

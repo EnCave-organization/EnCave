@@ -1075,3 +1075,12 @@ maj: 2026-12-25
 **Précise :** D-080 (point 2), qui corrigeait seulement la fiche de la cave.
 **Décidé par :** agent
 **Statut :** active
+
+## D-158 · 25.12.2026 · Le bilan du mois : la maquette est validée
+**Décision :** (1) L'e-mail du bilan du mois (E4.8) se code comme la maquette (`docs/maquettes/bilan-du-mois/`). (2) Le grand chiffre est le nombre de réservations arrivées sans appel ; s'il est sous 3, les visites prennent sa place. (3) Un chiffre sous 3 ne s'affiche pas. Aucun e-mail ne part quand le mois a moins de 3 réservations en ligne et moins de 3 visites. (4) L'expéditeur est EnCave, pas la cave. (5) L'e-mail se code après la commande qui calcule le bilan (PR G).
+**Pourquoi :** les réservations sans appel montrent le travail fait à la place de la cave, donc ce qui l'aide à décider de payer. Un bilan presque vide n'apprend rien. La règle « au nom de la cave » vise les messages au visiteur ; ici, c'est la cave qui reçoit.
+**Alternatives écartées :** les visites en premier (proposé à Sam, pas choisi) ; un bilan à zéro envoyé quand même.
+**Limites :** la maquette n'a pas été essayée dans de vraies boîtes Gmail, Outlook et Apple Mail : à faire avant le premier envoi. Aucune vraie cave n'a lu ce bilan. Le délai de réponse ne s'affichera qu'avec WhatsApp, Gmail ou Outlook reliés.
+**Précise :** D-145 et la règle d'E4 sur l'expéditeur.
+**Décidé par :** Sam (« Oui, telle quelle » : points 1, 2 et 4, et l'absence d'e-mail pour un mois presque vide), sur proposition de l'agent ; agent (le seuil de 3, le repli sur les visites, et l'ordre)
+**Statut :** active
