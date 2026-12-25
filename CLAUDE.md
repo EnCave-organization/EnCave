@@ -69,6 +69,7 @@ Six tâches à heure fixe entretiennent le projet sans que Sam demande : consign
 ## Structure du repo
 ```
 CLAUDE.md                     ce fichier
+REVIEW.md                     ce que cherchent les relecteurs automatiques des PR (D-138)
 docs/README.md                sommaire de la documentation
 docs/PRODUCT.md, DESIGN.md, SECURITY.md   les principes (D-137)
 docs/progression.md, decisions.md, hypotheses.md   le pilotage
