@@ -27,7 +27,7 @@ Autorisation : la cave se connecte à Google une fois (OAuth, scope `https://www
 
 ## Étapes
 
-### Étape 0 — « Ta fiche Google » sans API (codable tout de suite, après maquette)
+### Étape 0 — « Ta fiche Google » sans API (après la porte du rang 1 et la maquette ; d'ici là, préparée seulement, D-142)
 Une carte dans Réglages (et dans « Pour aller plus loin ») prépare, prêts à copier :
 1. **Le lien « Réserver »** : `https://<domaine>/r/<cave>?utm_source=google_fiche`. On élargit l'origine notée au journal (`src/domaine/visibilite-ia/regles.ts`, D-112, aujourd'hui les seuls assistants IA) à `google_fiche`, dans un type d'origine distinct de `AssistantIa` pour ne pas mêler la fiche Google à la mesure de H-34 : chaque réservation venue de la fiche est notée (H-43).
 2. **Les horaires** : déduits des jours d'ouverture (`caves.jours_ouverture`) et des horaires des offres publiées (première arrivée, dernière fin), puis les fermetures à venir.
