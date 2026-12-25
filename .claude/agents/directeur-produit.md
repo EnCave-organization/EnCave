@@ -37,7 +37,7 @@ Une demi-page au plus, en français simple :
 - **Ce qui le rend remarquable** : la partie que les autres n'ont pas. Si rien ne l'est, dis-le : un sujet peut être simplement nécessaire.
 - **Hors sujet** : ce qu'on ne fait pas cette fois.
 - **État :** `prêt`, `maquette à valider par Sam`, `attend Sam`, `attend une cave` ou `en cours`. `prêt` veut dire que le planificateur peut commencer sans question ; un nouvel écran demande donc une maquette validée avant. Un champ ou une case de plus sur un écran validé peut être `prêt`.
-- **Hors référence :** une fonction nouvelle, absente de `docs/produit/reference-encave.md`, ou tirée d'un rang suivant, le dit et reste `attend Sam` jusqu'à son oui.
+- **Hors référence :** une fonction nouvelle, absente de `docs/produit/reference-encave.md`, ou tirée d'un rang suivant, le dit et reste `attend Sam` jusqu'à son oui. Exception : l'epic d'avance, qui se prépare (plan et maquette) sans se coder.
 
 Un sujet fini ou abandonné sort de la liste. Un gros sujet du rang en cours déjà noté dans `docs/progression.md` (par exemple les alertes WhatsApp) prend une ligne à sa place dans l'ordre, avec son état et un renvoi, sans être recopié : une routine ne prend que ce qui est dans ta liste. Ces lignes ne comptent pas dans les trois à cinq sujets.
 

@@ -33,7 +33,7 @@ maj: 2026-12-25
 
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]]. Les corrections de l'application (1 à 6) sont lancées le 25.12 ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Après ces corrections** : le premier sujet de [[produit/prochains-sujets]], « Recopier son carnet sans écrire aux clients ». La routine « Avancer la roadmap » y prend ses sujets (D-144).
+- [ ] **Après ces corrections** : le premier sujet de [[produit/prochains-sujets]], « Recopier son carnet sans écrire aux clients ». Pour la routine « Avancer la roadmap » seulement, qui y prend ses sujets (D-144).
 - [ ] **Terrain d'essai** : la base locale est créée sans UTF-8, la recherche avec accents y échoue à tort. Ajouter l'encodage à `initdb` dans `scripts/terrain-essai.sh`.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
