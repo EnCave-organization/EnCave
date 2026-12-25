@@ -236,7 +236,7 @@ if (projet.direct) {
 }
 
 async function brancher() {
-  const fichiers = await globalThis.claude?.use?.("files");
+  const fichiers = await Promise.resolve(globalThis.claude?.use?.("files")).catch((erreur) => { console.error(erreur); return null; });
   if (!fichiers) { dire("Direct indisponible", "Ouvre cette page sur claude.ai, avec ton compte, pour voir les agents."); return; }
   const lire = lecteur(fichiers, projet.direct.dossier);
 
@@ -267,8 +267,11 @@ async function brancher() {
 
 // L'état du direct, à côté de l'heure ; un souci s'explique en haut, sous le titre.
 function dire(etat, souci = "") {
+  // Rien de neuf : redessiner ferait perdre le focus du clavier.
+  if ($("etat-direct").textContent === etat && probleme === souci) return;
   probleme = souci;
   $("etat-direct").textContent = etat;
+  $("note").hidden = Boolean(souci);
   document.body.classList.toggle("branche", !souci);
   derniereCle = "";
   afficher(false);

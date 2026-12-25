@@ -12,6 +12,7 @@ npm run collecter   # relit GitHub (3 jours), écrit page/donnees/activite.json
 npm test
 ```
 
+Ces commandes montrent le rejeu : pour le voir en local, mettre `direct` à `null` dans `page/projet.json`, le temps de l'essai.
 Pour plus de jours : `npm run collecter -- --jours 7`. La commande `gh` doit être connectée au dépôt.
 Pour héberger la page, publier le contenu de `page/` : c'est un site statique, sans compilation. Le fichier d'activité contient des titres de PR, donc l'accès doit rester privé.
 
