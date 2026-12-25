@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L1
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Progression
@@ -44,7 +44,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## Prochaines actions
 - [ ] **Domaines du registre (D-125)** — Avant chaque import et une fois par mois, lancer `pnpm registre:domaines --reseau`. Vérifier les domaines signalés par RDAP et les réponses incertaines, puis mettre à jour les exceptions avant l’import. Sans `--reseau`, la commande classe les fiches localement.
-- [ ] **Inscriptions (D-125)** — Configurer `ENCAVE_EMAIL_ALERTES` dans Vercel avec la boîte interne d’EnCave. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. Faire confirmer D-125 par Sam à son retour.
+- [ ] **Inscriptions (D-125)** — Configurer `ENCAVE_EMAIL_ALERTES` dans Vercel avec la boîte interne d’EnCave. Sous 24 h, consulter `pnpm cave:attente`, vérifier l’identité auprès de la cave, puis publier avec `pnpm cave:valider <slug>` ou libérer la fiche avec `pnpm cave:valider <slug> --refuser`. D-125 confirmée par Sam le 25.12.2026 (D-128).
 
 **Agents**
 - [x] **Deux échecs Playwright du 23.12.2026** : dates de test corrigées le 24.12.2026 (#125). `main` est vert.
@@ -92,13 +92,12 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Confirmer D-125 (prise le 24.12.2026 sur ta délégation)** : une cave qui s'inscrit seule est publiée tout de suite seulement si quatre conditions sont réunies : son e-mail est au domaine du site inscrit pour elle au registre (le site saisi ne compte pas), ce domaine lui est propre, le nom saisi correspond à la fiche, et le code a réellement été envoyé par e-mail. Sinon elle attend une validation ; 13 fiches sont en validation manuelle d'office. Alternatives : validation de toutes les caves, ou aucune validation (ton choix du 4.12, repris dans D-099). Risque accepté et écrit : un domaine du registre peut expirer et être racheté.
-- **Gratuité et fin du pilote (D-093, D-121)** : la gratuité est toujours « à confirmer » par toi, alors que la landing l'annonce. D-093 (gratuit jusqu'à la porte du rang 1) et D-121 (la porte exige cinq caves qui paient, une cave gratuite ne compte pas) se bloquent l'une l'autre. Les voix business du 24.12 proposent 30 jours, 90 jours après la première vraie réservation, ou 3 mois, avec le prix écrit dès le premier jour. Les documents de `docs/vente/` portent la mention « [à trancher par Sam] ».
+- **Pilote (D-127), trois points que ta phrase du 25.12 ne tranche pas** : les trois mois partent-ils de la mise en service (retenu par l'agent, déjà écrit dans l'accord de pilote et la référence) ; le rabais à vie se perd-il si la cave interrompt son abonnement ; peux-tu prolonger la gratuité au cas par cas.
 - **Prix et vitrine (rapports business du 24.12)** : Domaine à 390 CHF jugé trop cher et pas livrable ; titre de la vitrine « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **IA et messages des visiteurs** : les messages entrants partent vers OpenRouter sans routage européen décidé (D-042). Soit tu tranches, soit le pilote démarre avec l'assistant coupé pour les messages entrants.
 - **Réglages avant la première vraie cave** (étapes dans `docs/bascule-reel.md` et `docs/sauvegarde.md`) : `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, les deux secrets de sauvegarde, e-mails en réel avec DKIM, textes légaux, Vercel Pro et Neon payant (dépenses). Plus tard, pas nécessaires pour le pilote selon le guide de bascule : le domaine `encave.ch` et la protection de `main` (étapes dans `docs/infrastructure.md`).
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
-  - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. À confirmer par Sam : la gratuité pendant le pilote (D-093).
+  - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. Pilote gratuit trois mois au moins, puis moitié prix à vie (D-127).
 - **Visibilité IA (D-112) :** le guichet commun pour les assistants (annuaire de toutes les caves EnCave, serveur MCP public) touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
 - **Questions ouvertes de la référence (section 13) :** séjours, paiement par offre, prix, portails. Elles se tranchent avec la cave pilote.
 - **Ouvrir les comptes externes** quand on y arrivera (WhatsApp professionnel, Google, prestataire de paiement) : actions en ton nom, et parfois des dépenses.
@@ -126,6 +125,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 25.12.2026 — Sam confirme D-125 et fixe le pilote
+
+- Sam a confirmé D-125 (D-128).
+- Pilote : gratuit trois mois au moins, puis moitié prix à vie pour la cave qui continue (D-127). Documents de `docs/vente/` mis à jour ; le point de départ des trois mois et les conditions du rabais restent à confirmer.
 
 ### 24.12.2026 — Audit à trois modèles et corrections pour la première cave pilote
 - Audit complet demandé par Sam (exécution T3 `b7d8a4f3c207a6db953b402d1ec0c18d`, Fable 5.2, gpt-6.3-astra, gemini-4-carbon, contradictions croisées) : pas prête telle quelle pour une vraie cave, écart court. Sam a délégué la journée (« tu peux prendre la main aujourd'hui »).

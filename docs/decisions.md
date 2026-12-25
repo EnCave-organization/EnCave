@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Registre des décisions
@@ -812,4 +812,19 @@ maj: 2026-12-24
 **Pourquoi :** audit à trois modèles du 24.12.2026 (exécution T3 `b7d8a4f3c207a6db953b402d1ec0c18d`). L’ordre des verrous évite que deux visiteurs se bloquent mutuellement via la clé étrangère des tentatives vers la cave.
 **Alternatives écartées :** relire l’offre à l’annulation permettrait de changer les droits du visiteur après coup. Dédupliquer par e-mail et créneau empêcherait une personne de faire deux vraies réservations.
 **Décidé par :** agent
+**Statut :** active
+
+## D-127 · 25.12.2026 · Pilote gratuit de trois mois au moins, puis moitié prix à vie pour la cave qui continue
+**Décision :** (1) Une cave pilote ne paie rien pendant **au moins trois mois**. (2) Ensuite, si elle veut continuer, elle paie **la moitié du prix de sa formule, à vie** : 45 CHF par mois pour Essentiel, 95 CHF pour Cave (montants de D-093).
+**Interprétation de l'agent, à confirmer par Sam :** les trois mois partent de la mise en service de la cave, le jour où ses réservations sont ouvertes à ses visiteurs. « Au moins » veut dire que Sam peut prolonger au cas par cas, par exemple si une fonction promise ne marche pas. Le rabais à vie reste réservé aux cinq premières caves (D-093) et vaut tant que l'abonnement n'est pas interrompu. Une cave qui ne continue pas arrête sans rien devoir, et ses données lui sont remises (déjà écrit dans `docs/vente/accord-pilote.md` ; la commande `pnpm cave:exporter` existe).
+**Pourquoi :** Sam, 25.12.2026 : « fin du pilote c'est 3 mois min après ça on offre 50% à vie s'ils veulent continuer ». D-093 laissait les caves fondatrices gratuites « jusqu'à la porte du rang 1 », alors que D-121 demande pour cette porte cinq caves qui paient réellement : les deux se bloquaient. Trois voix business du 24.12.2026 l'avaient relevé. Écartés : la gratuité jusqu'à la porte du rang 1 (D-093) ; les autres durées proposées le 24.12 (30 jours, ou 90 jours après la première vraie réservation).
+**Précise :** D-093 (la gratuité n'est plus liée à la porte du rang 1 ; elle dure trois mois au moins) et D-121 (une cave pilote compte comme payante dès qu'elle paie, après ses trois mois).
+**Décidé par :** Sam
+**Statut :** active
+
+## D-128 · 25.12.2026 · D-125 confirmée par Sam
+**Décision :** Sam confirme D-125 telle qu'écrite : « D-125, je te suis, all good ».
+**Pourquoi :** D-125 avait été prise le 24.12.2026 par l'agent, sur délégation, « à confirmer par Sam ».
+**Précise :** D-125.
+**Décidé par :** Sam
 **Statut :** active

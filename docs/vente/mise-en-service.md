@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Mise en service d'une cave
@@ -68,6 +68,6 @@ Avec un autre téléphone et ta propre adresse.
 
 - [ ] La cave a ton numéro : [téléphone]. Tu dis quand tu réponds : [à trancher par Sam : délai de réponse, surtout le samedi].
 - [ ] La cave a lu [sa page en cas de panne](samedi-en-panne.md).
-- [ ] Date du bilan à 30 jours : [date].
+- [ ] Date du bilan, avant la fin des trois mois gratuits : [date].
 - [ ] Toi, deux jours après : vérifie la première vraie réservation et ses e-mails.
 - [ ] Toi, sept jours après : dix minutes au téléphone.

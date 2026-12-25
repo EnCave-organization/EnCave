@@ -95,7 +95,7 @@ La roadmap avance par objectifs, sans dates. On ne passe au rang suivant que si 
 | **4** | Relier à la vente de vin | E16 à E18 | Des ventes attribuées à une relance EnCave |
 | **5** | Bureau complet | À définir avec les caves clientes | — |
 
-**Deux validations distinctes au rang 1 (D-121).** La *validation fonctionnelle* : les cinq caves fondatrices, gratuites pendant le pilote, prouvent que le produit marche chez de vraies caves. La *validation commerciale* : une cave compte comme payante seulement quand elle paie effectivement. La porte du rang 1 est commerciale : cinq caves payantes qui utilisent réellement l'agenda chaque semaine. Une cave fondatrice encore gratuite ne compte pas pour la porte.
+**Deux validations distinctes au rang 1 (D-121).** La *validation fonctionnelle* : les cinq caves fondatrices, gratuites pendant le pilote (trois mois au moins, D-127), prouvent que le produit marche chez de vraies caves. La *validation commerciale* : une cave compte comme payante seulement quand elle paie effectivement. La porte du rang 1 est commerciale : cinq caves payantes qui utilisent réellement l'agenda chaque semaine. Une cave fondatrice encore gratuite ne compte pas pour la porte ; elle compte dès qu'elle paie, après ses trois mois (D-127).
 
 ### Rang 1 en quatre livraisons
 
@@ -551,7 +551,7 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 - La frontière entre Essentiel et Cave est l'assistant : la promesse « tes agents au bureau », et le poste qui coûte en IA.
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.
 - Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des caves valaisannes qui ont un site (224 sites scannés).
-- **Les 5 premières caves (pilotes) : -50 % à vie** (D-093), gratuites et sans carte pendant le pilote. Tant qu'elles ne paient pas, elles valident le produit, pas le modèle économique (D-121). Les suivantes : essai de 30 jours sans carte, puis prix plein.
+- **Les 5 premières caves (pilotes) : -50 % à vie** (D-093), gratuites et sans carte pendant au moins trois mois depuis leur mise en service ; la moitié prix vaut ensuite pour celles qui continuent (D-127). Tant qu'elles ne paient pas, elles valident le produit, pas le modèle économique (D-121). Les suivantes : essai de 30 jours sans carte, puis prix plein.
 - **Landing** (D-094) : les trois formules et leurs prix sont affichés, avec les places fondatrices restantes. Une ligne s'adresse aux petites caves : « Vous êtes seul dans une petite cave, ou vous ne vous y retrouvez pas ? On a quelque chose pour vous. » Elle mène à un contact avec Sam, qui fait une offre au cas par cas ; aucune formule à la réservation n'est publiée.
 - Pas de Stripe Climate (Sam, D-094).
 

@@ -1,6 +1,6 @@
 ---
 type: infrastructure
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Passer EnCave en réel pour la cave pilote
@@ -20,7 +20,7 @@ maj: 2026-12-24
 | # | Qui | Quoi | Pourquoi |
 |---|---|---|---|
 | 1 | Sam | Ajouter `CRON_SECRET` et `ENCAVE_EMAIL_ALERTES` dans Vercel (étapes ci-dessous) | Le secret autorise la tâche du soir. L’adresse reçoit le bilan en cas d’incident |
-| 2 | Sam | Confirmer que le pilote est gratuit pour la cave (D-093) | La landing et l'entretien le disent |
+| 2 | Sam | Rappel (D-127) : pilote gratuit trois mois au moins, puis moitié prix à vie si la cave continue | À dire tel quel à l'entretien et dans l'accord |
 
 Les places d’un paiement abandonné cessent de compter après 15 minutes, même si la tâche ne tourne pas. Le soir, EnCave marque les réservations impayées comme annulées une fois le délai de la page de paiement écoulé.
 
