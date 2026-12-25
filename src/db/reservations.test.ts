@@ -3,7 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { avecCave, definirAuteur, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, messagesVisiteur, offreDates, offreOptions, offres, reservations } from "./schema";
+import { changerHeureParVisiteur } from "./lien-personnel";
+import { caves, messagesVisiteur, offreDates, offreOptions, offres, paiements, reservations } from "./schema";
 import { creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterDateOffre, ajouterFermeture, ajouterHoraires, bloquerCreneau, chargerCalendrier, contexteDe, deplacerDateOffre, retirerDateOffre, SaisieCalendrierRefusee } from "./calendrier";
 import {
@@ -104,6 +105,33 @@ beforeAll(async () => {
   await ajouterHoraires(caveB.id, offreB, [2], "10:00", b);
 });
 afterAll(async () => fermer());
+
+it.each(["agenda", "visiteur"])("un déplacement par %s garde le prix accepté malgré la hausse", async canal => {
+  const cave = await nouvelleCave("prix-" + canal);
+  const offreId = await offre(cave);
+  await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+  await ajouterHoraires(cave.id, offreId, [2], "15:00", b);
+  const { id } = await creerReservation(cave, saisie({ offreId }), MAINTENANT, b);
+  await avecCave(cave.id, tx => tx.update(offres).set({ prixCentimes: 4000 }).where(eq(offres.id, offreId)), b);
+  if (canal === "agenda") await deplacerReservation(cave, id, MARDI, "15:00", MAINTENANT, b);
+  else await changerHeureParVisiteur(cave, (await lireReservation(cave.id, id, b))!.jeton, "15:00", MAINTENANT, b);
+  expect(await lireReservation(cave.id, id, b)).toMatchObject({ heure: "15:00", montantCentimes: 5000 });
+});
+
+it("une offre passée sur devis ne peut pas effacer un prix confirmé en modifiant le groupe", async () => {
+  const cave = await nouvelleCave("prix-devis");
+  const offreId = await offre(cave);
+  await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+  const { id } = await creerReservation(cave, saisie({ offreId }), MAINTENANT, b);
+  await avecCave(cave.id, async tx => {
+    await tx.insert(paiements).values({ caveId: cave.id, reservationId: id, sens: "encaissement", etat: "reussi",
+      montantCentimes: 5000, fournisseur: "simulation", regleLe: MAINTENANT });
+    await tx.update(offres).set({ modePrix: "sur_devis", prixCentimes: null, prixEnfantCentimes: null }).where(eq(offres.id, offreId));
+  }, b);
+  const changement = { date: MARDI, heure: "10:00", adultes: 1, enfants: 0, remarques: "", forcer: false, montantAffiche: null };
+  expect(await refus(modifierReservation(cave, id, changement, MAINTENANT, b))).toMatch(/sur devis/);
+  expect(await lireReservation(cave.id, id, b)).toMatchObject({ adultes: 2, montantCentimes: 5000, paiements: [{ montantCentimes: 5000 }] });
+});
 
 describe("E3.1 et E3.2 — saisie et places", () => {
   it("une saisie confirmée prend ses places et prépare la confirmation", async () => {
