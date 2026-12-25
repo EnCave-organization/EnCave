@@ -46,7 +46,7 @@ Les critères du pilote sont dans [[pilote]]. Trois signes se voient dès les de
 1. **Avant la première cave.** Les points de [[pilote]], une semaine jouée comme une vraie cave, le carnet sans écrire aux clients, le menu sans entrées mortes, `encave.ch`, les e-mails en réel avec une réservation d'essai, et un essai réel de l'IA : traduction et assistant.
 2. **Le premier mois.** On corrige ce que la cave dit. L'alerte sur le téléphone et le bilan du mois, dès que Sam a validé leurs maquettes.
 3. **Après quatre semaines sans incident.** Une deuxième cave, dans l'ordre de [[pilote]], puis jusqu'à cinq caves qui paient. La maquette de la fiche Google se dessine à ce moment-là.
-4. **Cinq caves paient.** Le rang 2 s'ouvre, avec la fiche Google en premier.
+4. **Cinq caves paient et utilisent l'agenda chaque semaine.** C'est la porte du rang 1 ([[produit/reference-encave]], section 5). Le rang 2 s'ouvre alors, avec la fiche Google en premier.
 
 ## Ce qui est risqué
 - **On a testé une autre application que celle de la cave.** Les testeurs jouent toujours une cave de démonstration, qui encaisse en simulation et montre son code à l'écran. Une vraie cave voit d'autres écrans, et un seul test automatique couvre son premier jour.

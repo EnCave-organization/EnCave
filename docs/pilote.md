@@ -33,7 +33,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | 7 | **Être prévenu avant la cave quand le site tombe.** Aujourd'hui, un seul contrôle, à 18 h 55. Un service gratuit qui regarde la page toutes les 5 minutes et écrit à Sam | Agent prépare, Sam ouvre le compte |
 | 8 | **Ne plus mettre en production la veille d'un samedi.** Chaque merge de code déploie et rejoue les migrations. Proposé dès la première cave : rien du vendredi midi au dimanche soir, sauf réparation urgente. Les routines qui mergent suivent la même règle | Chef de cave |
 | 9 | **Restauration d'essai** de la sauvegarde (S2). Le tech lead la jugeait reportable, car la machine la refait chaque nuit. Gardée : elle prouve aussi que la phrase secrète est bonne | Agent. La phrase de Sam ne se colle jamais dans le fil : elle passe par un secret de l'environnement, retiré après l'essai |
-| 10 | **Relevé de départ** : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
+| 10 | **Relevé de départ**, au début du rendez-vous, avant l'inscription : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
 
 **Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
 - une semaine jouée par les testeurs dans une cave ordinaire, puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;

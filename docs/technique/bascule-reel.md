@@ -46,13 +46,13 @@ En mode test, le code de connexion d’une adresse absente de la liste arrive à
 
 | # | Qui | Quoi | Vérification |
 |---|---|---|---|
-| 3 | Cave, Sam à côté | S'inscrire sur `/inscription` et publier sa première offre (D-147). **Après** les étapes 3 bis et 5 à 8, et la liste d'avant la première cave de [[pilote]] | Le code arrive dans la boîte de la cave. Si elle reste en attente, l'agent vérifie l'identité avec Sam puis lance `pnpm cave:valider <slug>`. Le mode automatique de l'assistant reste coupé pendant le pilote |
-| 3 bis | Sam, puis agent | Mettre le domaine `encave.ch` sur Vercel (étapes dans [[progression]]), puis régler `ENCAVE_ADRESSE` | Le lien et le code QR de la cave portent `encave.ch` **avant** d'être imprimés ou collés sur son site |
-| 4 | Cave | Dans Réglages, Paiement : remplir **Mentions légales et conditions** (nom légal, forme juridique, adresse complète) | La carte dit « Tout ce que TWINT demande est sur ta page » |
-| 5 | Sam | Passer Vercel en Pro (20 $ par mois, accepté le 2.12.2026, D-041) et Neon en payant (base qui ne s'endort plus) | Plus de seconde d'attente au premier affichage |
-| 6 | Sam | Remplacer les pages provisoires `/conditions` et `/confidentialite` d'EnCave (mentions légales d'EnCave, nLPD) | L'agent rédige les textes quand tu donnes : raison individuelle ou société, adresse à publier, e-mail, numéro IDE |
-| 7 | Sam | Contrôler dans Brevo que `encave.ch` est « authentifié » (l'enregistrement DKIM est dans le DNS, vu le 25.12.2026) | Les e-mails n'arrivent plus en indésirables |
-| 8 | Sam | **Dire « on passe les e-mails en réel »** | L'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et retirez `EMAILS_ADRESSES_TEST`. Premier test : une réservation à ton nom, l'e-mail arrive chez toi en direct |
+| 3 | Sam, puis agent | Mettre le domaine `encave.ch` sur Vercel (étapes dans [[progression]]), puis régler `ENCAVE_ADRESSE` | Le lien et le code QR de la cave portent `encave.ch` **avant** d'être imprimés ou collés sur son site |
+| 4 | Sam | Passer Vercel en Pro (20 $ par mois, accepté le 2.12.2026, D-041) et Neon en payant (base qui ne s'endort plus) | Plus de seconde d'attente au premier affichage |
+| 5 | Sam | Remplacer les pages provisoires `/conditions` et `/confidentialite` d'EnCave (mentions légales d'EnCave, nLPD) | L'agent rédige les textes quand tu donnes : raison individuelle ou société, adresse à publier, e-mail, numéro IDE |
+| 6 | Sam | Contrôler dans Brevo que `encave.ch` est « authentifié » (l'enregistrement DKIM est dans le DNS, vu le 25.12.2026) | Les e-mails n'arrivent plus en indésirables |
+| 7 | Sam | **Dire « on passe les e-mails en réel »** | L'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et retirez `EMAILS_ADRESSES_TEST`. Premier test : une réservation à ton nom, l'e-mail arrive chez toi en direct |
+| 8 | Cave, Sam à côté | S'inscrire sur `/inscription` et publier sa première offre (D-147). **Après** les étapes au-dessus, et la liste d'avant la première cave de [[pilote]] | Le code arrive dans la boîte de la cave. Si elle reste en attente, l'agent vérifie l'identité avec Sam puis lance `pnpm cave:valider <slug>`. Le mode automatique de l'assistant reste coupé pendant le pilote |
+| 8 bis | Cave | Dans Réglages, Paiement : remplir **Mentions légales et conditions** (nom légal, forme juridique, adresse complète) | La carte dit « Tout ce que TWINT demande est sur ta page » |
 | 9 | Sam | **Dire « on retire la démo »** | Retirer `ENCAVE_DEMO` de Vercel (production). La cave fictive n'affiche plus son code à l'écran et n'est plus recréée |
 
 ## Si la cave veut encaisser en ligne (facultatif)
