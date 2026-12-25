@@ -43,7 +43,7 @@ maj: 2026-12-05
 |---|---|
 | `agendas_externes` | `id`, `cave_id`, `nom` (≤ 80), `url` (https, ≤ 2048, unique par cave), `cree_le`, `derniere_tentative`, `derniere_lecture_ok`, `derniere_erreur` (clé : `adresse`, `introuvable`, `refusee`, `trop_lent`, `trop_gros`, `pas_un_agenda`, `indisponible`), `nb_evenements`, `tronque`, `verrou_jusqua` |
 | `evenements_externes` | `id`, `cave_id`, `agenda_id` (cascade), `uid`, `debut`, `fin` (`fin >= debut`), `journee_entiere`, `titre` (null si privé). Unique (`agenda_id`, `uid`, `debut`). Index (`cave_id`, `debut`). Occurrences développées dans la fenêtre |
-| `flux_jetons` (migration 0025, avant : `caves.flux_jeton`) | `cave_id` (clé, cascade), `jeton` (text, défaut comme `reservations.jeton`), `cree_le`. Régénérable. L'ancienne colonne reste en base jusqu'à l'accord de Sam (D-142) |
+| `flux_jetons` (migration 0025, avant : `caves.flux_jeton`) | `cave_id` (clé, cascade), `jeton` (text, défaut comme `reservations.jeton`), `cree_le`. Régénérable. L'ancienne colonne est retirée (migration 0026, accord de Sam du 25.12.2026) |
 
 - **Fenêtre :** de la veille à `horizon_jours` + 1 jour.
 - **Lecture réussie :** une transaction remplace les événements de l'agenda et met à jour son état. Un échec ne touche aucun événement.

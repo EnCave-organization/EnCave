@@ -753,8 +753,7 @@ export const whatsappJetons = pgTable("whatsapp_jetons", {
 
 /**
  * E2.6 — Le secret de l'adresse du flux iCal des réservations (Google, Outlook « par URL »). Régénérable.
- * À part, comme `whatsapp_jetons` : jamais lu avec la cave. L'ancienne colonne `caves.flux_jeton` reste en base,
- * recopiée par la migration 0025, jusqu'à ce que Sam accepte son retrait (plan `corrections-pilote`, PR 9).
+ * À part, comme `whatsapp_jetons` : jamais lu avec la cave. L'ancienne colonne de `caves` est partie (migration 0026).
  */
 export const fluxJetons = pgTable("flux_jetons", {
   caveId: uuid()

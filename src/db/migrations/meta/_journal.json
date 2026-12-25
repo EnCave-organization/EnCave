@@ -183,6 +183,13 @@
       "when": 1798215519439,
       "tag": "0025_flux_jetons",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798231397638,
+      "tag": "0026_retrait_flux_jeton",
+      "breakpoints": true
     }
   ]
 }

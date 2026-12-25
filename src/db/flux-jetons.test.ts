@@ -34,6 +34,7 @@ function migrationsJusqua(numero: number): string {
 }
 
 let b: Base;
+let url: string;
 let fermer: () => Promise<void>;
 /** Créée avant la migration, avec son jeton d'alors. */
 let ancienne: string;
@@ -63,7 +64,6 @@ const ancienneRegeneration = (id: string) =>
 const ouvre = async (slug: string, jeton: string) => (await fluxReservations(slug, jeton, MAINT, b)) !== null;
 
 beforeAll(async () => {
-  let url: string;
   ({ b, url, fermer } = await creerBaseDeTest(migrationsJusqua(24)));
   ancienne = await nouvelleCave("ancienne");
   jetonDAvant = await ancienJetonFlux(ancienne);
@@ -137,12 +137,30 @@ describe("le cloisonnement", () => {
   });
 });
 
-// En dernier : ces tests retirent la colonne, comme le fera la PR 9 pendant que ce code-ci sert encore.
-describe("la suite : la colonne retirée, ce code marche sans changement", () => {
-  beforeAll(async () => {
-    await b.execute(sql`drop trigger flux_jeton_vers_table on caves`);
-    await b.execute(sql`drop trigger flux_jeton_vers_caves on flux_jetons`);
-    await b.execute(sql`alter table caves drop column flux_jeton`);
+// En dernier : la migration 0026 retire la colonne pendant que ce code sert.
+describe("la colonne retirée", () => {
+  const colonnes = async () => (await b.execute(sql`select 1 from information_schema.columns where table_name = 'caves' and column_name = 'flux_jeton'`)).rows.length;
+
+  it("un jeton qui manque dans la table : tout s'annule, la colonne et les déclencheurs restent", async () => {
+    const id = await nouvelleCave("manque");
+    await avecCave(id, (tx) => tx.delete(fluxJetons).where(eq(fluxJetons.caveId, id)), b);
+    await expect(migrer(url, migrationsJusqua(26))).rejects.toMatchObject({ cause: { message: expect.stringContaining("la colonne caves.flux_jeton reste") } });
+    expect(await colonnes()).toBe(1);
+    const { rows } = await b.execute(sql`select relforcerowsecurity from pg_class where relname = 'flux_jetons'`);
+    expect(rows).toEqual([{ relforcerowsecurity: true }]);
+    // Les déclencheurs tiennent encore : refaire le lien remet la ligne.
+    const refait = await ancienneRegeneration(id);
+    expect(await jetonFlux(id, b)).toBe(refait);
+  });
+
+  it("tous les jetons sont là : la colonne part, chaque lien d'agenda tient, le cloisonnement aussi", async () => {
+    await migrer(url, migrationsJusqua(26));
+    expect(await colonnes()).toBe(0);
+    expect((await b.execute(sql`select proname from pg_proc where proname like 'flux_jeton_vers_%'`)).rows).toEqual([]);
+    expect(await jetonFlux(ancienne, b)).toBe(jetonDAvant);
+    expect(await ouvre("ancienne", jetonDAvant)).toBe(true);
+    expect(await sansCave((tx) => tx.select().from(fluxJetons), b)).toEqual([]);
+    expect((await b.execute(sql`select relrowsecurity, relforcerowsecurity from pg_class where relname = 'flux_jetons'`)).rows).toEqual([{ relrowsecurity: true, relforcerowsecurity: true }]);
   });
 
   it("une cave neuve reçoit son jeton au premier appel, le même pour deux appels simultanés", async () => {

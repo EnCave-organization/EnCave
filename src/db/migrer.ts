@@ -7,8 +7,11 @@ import { connecter } from "./client";
 
 export async function migrer(url: string, migrationsFolder = "src/db/migrations") {
   const b = connecter(url);
-  await migrate(b, { migrationsFolder });
-  await b.$client.end();
+  try {
+    await migrate(b, { migrationsFolder });
+  } finally {
+    await b.$client.end();
+  }
 }
 
 const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
