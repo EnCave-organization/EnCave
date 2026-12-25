@@ -5,7 +5,7 @@
  * Garde-fou (D-064) : chaque message passe par `decisionEnvoi`. En mode essai (par défaut), il est rendu,
  * gardé et visible dans EnCave, et rien ne part. L'appel au service d'e-mail se fait hors transaction (D-057).
  */
-import { and, asc, eq, inArray, lt, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, lt, not, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { pourChaqueCave } from "./soir";
 import type { Cave } from "./offres";
@@ -178,18 +178,23 @@ type Pret = {
 };
 
 /**
- * Un message que le visiteur a encore besoin de recevoir : sa visite est à venir ;
- * si elle est annulée, seuls l'annulation et le remboursement comptent encore.
+ * Un message que le visiteur a encore besoin de recevoir. Pour une visite à venir, selon où en est la réservation :
+ * une demande attend son accusé de réception ou son prix, une visite confirmée n'en veut plus (ils diraient le contraire),
+ * une visite annulée n'attend que l'annulation. Un remboursement compte toujours : c'est de l'argent.
  */
 export function messageUtile(tx: Transaction, maintenant: Date) {
-  const visites = (condition: SQL) => tx.select({ id: reservations.id }).from(reservations).where(condition);
+  const visites = (condition: SQL | undefined) => tx.select({ id: reservations.id }).from(reservations).where(condition);
+  const pour = (types: TypeMessage[], condition: SQL | undefined) =>
+    and(inArray(messagesVisiteur.type, types), inArray(messagesVisiteur.reservationId, visites(and(aVenir, condition))));
   const aVenir = sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
-  return and(
-    inArray(messagesVisiteur.reservationId, visites(aVenir)),
-    or(
-      inArray(messagesVisiteur.type, ["annulation", "remboursement"]),
-      inArray(messagesVisiteur.reservationId, visites(notInArray(reservations.statut, [...STATUTS_ANNULES]))),
-    ),
+  const enAttente = eq(reservations.statut, "demandee");
+  const prixEnvoye = sql`${reservations.devis} is not distinct from 'envoye'`;
+  return or(
+    eq(messagesVisiteur.type, "remboursement"),
+    pour(["demande_recue"], and(enAttente, not(prixEnvoye))),
+    pour(["devis"], and(enAttente, prixEnvoye)),
+    pour(["confirmation", "modification", "rappel"], notInArray(reservations.statut, [...STATUTS_ANNULES])),
+    pour(["annulation"], undefined),
   );
 }
 
@@ -217,8 +222,8 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
       const mv = etat?.validation !== "validee" ? [] : await tx
         .update(messagesVisiteur)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
-        // Aucun message n'est renvoyé vers une visite passée ; le merci et le remboursement, eux, viennent après.
-        .where(aReprendre(messagesVisiteur, o.maintenant, or(inArray(messagesVisiteur.type, ["remerciement", "remboursement"]), messageUtile(tx, o.maintenant))))
+        // Aucun message n'est renvoyé vers une visite passée ; le merci, lui, vient après, et le remboursement compte toujours.
+        .where(aReprendre(messagesVisiteur, o.maintenant, or(eq(messagesVisiteur.type, "remerciement"), messageUtile(tx, o.maintenant))))
         .returning();
       const mc = await tx
         .update(messagesCave)
@@ -240,7 +245,9 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
       // Ce qui ne part pas est noté tout de suite ; ce qui part attend le résultat de l'envoi.
       for (const p of rendus) {
         const t = p.table === "visiteur" ? messagesVisiteur : messagesCave;
-        const fin = p.decision === "envoyer" ? {} : { etat: ETAT_DE[p.decision], erreur: ERREUR_DE[p.decision] ?? null };
+        // Déjà en échec, et l'e-mail a été retiré depuis : le message reste « À faire », il ne s'oublie pas en silence.
+        const adresseRetiree = p.decision === "sans_adresse" && (mv.find((m) => m.id === p.id)?.tentatives ?? 0) > 1;
+        const fin = p.decision === "envoyer" ? {} : { etat: adresseRetiree ? ("echec" as const) : ETAT_DE[p.decision], erreur: ERREUR_DE[p.decision] ?? null };
         await tx.update(t).set({ destinataire: p.destinataire, sujet: p.rendu.sujet, ...fin }).where(eq(t.id, p.id));
       }
       return rendus;
