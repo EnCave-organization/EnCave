@@ -15,7 +15,7 @@ Entre EnCave, représentée par Sam [nom, adresse, forme juridique : à complét
 - Formule : Essentiel / Cave.
 - Offres mises en ligne au départ :
 - Début : le jour de la mise en service.
-- Prix et durée : gratuit pendant trois mois au moins à partir de la mise en service. Ensuite, la cave continue à moitié prix ou arrête sans rien devoir.
+- Prix et durée : gratuit pendant trois mois au moins à partir de la mise en service. Ensuite, la cave continue à moitié prix ou arrête sans rien devoir. Le prix de moitié vaut à vie tant que l'abonnement n'est pas interrompu ; une cave qui arrête puis revient paie le prix normal (D-130).
 - Bilan avec la cave, avant la fin des trois mois : le [date].
 
 ## Ce qu'EnCave fait

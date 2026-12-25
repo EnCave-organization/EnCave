@@ -838,3 +838,10 @@ maj: 2026-12-25
 **Précise :** D-042 (le routage européen est en place) et D-059 (Haiku 5.5 n'est plus le modèle par défaut ; il reste le repli).
 **Décidé par :** Sam
 **Statut :** active, à l'essai pour le point (2)
+
+## D-130 · 25.12.2026 · Pilote : les trois précisions de D-127 confirmées par Sam
+**Décision :** (1) Les trois mois gratuits partent de la mise en service de la cave, le jour où ses réservations sont ouvertes à ses visiteurs. (2) Sam peut prolonger la gratuité au cas par cas. (3) Le rabais à vie de moitié est perdu si la cave interrompt son abonnement.
+**Pourquoi :** Sam, 25.12.2026 : « oui départ des trois mois à la mise en service, prolongation au cas ar cas oui, rabais perdu après une interruption, oui ». Il a écrit « D-126 » ; il répondait aux trois précisions de D-127, que l'agent lui avait soumises comme ses propres interprétations.
+**Précise :** D-127 (ces trois points ne sont plus des interprétations de l'agent). Reste une interprétation de l'agent, non soumise ce jour : la cave qui arrête ne doit rien et récupère ses données.
+**Décidé par :** Sam
+**Statut :** active
