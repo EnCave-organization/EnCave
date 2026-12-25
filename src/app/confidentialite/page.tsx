@@ -36,6 +36,9 @@ export default function PageConfidentialite() {
           <strong>Une réservation.</strong> Le nom, l&apos;e-mail, le téléphone et la langue du visiteur, sa visite, ses messages et ses remarques, pour organiser la visite et lui écrire à son sujet. La cave lui envoie des nouvelles seulement s&apos;il l&apos;a accepté.
         </li>
         <li>
+          <strong>L&apos;agenda relié.</strong> Si une cave relie son agenda Google ou Outlook, nous lisons et gardons l&apos;heure et le titre de ses rendez-vous, pour ne pas proposer un créneau déjà pris.
+        </li>
+        <li>
           <strong>Le registre des caves.</strong> Des informations déjà publiques sur les caves du Valais (nom, commune, site), pour préremplir l&apos;inscription et vérifier qui ouvre une cave.
         </li>
         <li>
