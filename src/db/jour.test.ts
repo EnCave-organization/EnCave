@@ -197,7 +197,7 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
     await modifierVisiteur(cave.id, v, { ...fiche, email: "k.weber@test.ch" }, b, LE_JOUR);
     expect(await nonPartis(cave)).toEqual([]);
     expect(await envoyer(cave)).toHaveLength(1);
-    expect((await messages(cave, avenir))[0]).toMatchObject({ etat: "envoye", destinataire: "k.weber@test.ch", tentatives: 1 });
+    expect((await messages(cave, avenir))[0]).toMatchObject({ etat: "envoye", destinataire: "k.weber@test.ch", tentatives: 2 });
     expect((await messages(cave, passee))[0]).toMatchObject({ etat: "echec", tentatives: TENTATIVES_MAX });
   });
 
@@ -272,6 +272,43 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
     expect((await messages(cave, id)).filter((m) => m.type === "modification").map((m) => m.etat).sort()).toEqual(["bloque", "echec"]);
     expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["modification"]);
     await modifierVisiteur(cave.id, v, { ...fiche, email: "k.weber@test.ch" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
+  it("« C'est réglé » sur le dernier de deux changements : l'ancien ne revient pas", async () => {
+    const cave = await nouvelleCave("np-regle-dernier");
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    await avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values(["10", "11"].map((h) => ({ caveId: cave.id, reservationId: id, type: "modification" as const, langue: "de" as const, etat: "echec" as const, tentatives: TENTATIVES_MAX, creeLe: new Date(`2026-12-01T${h}:00:00Z`) }))), b);
+    const [ligne] = await nonPartis(cave);
+    await reglerMessage(cave.id, ligne.id, b);
+    expect(await nonPartis(cave)).toEqual([]);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toEqual([]);
+  });
+
+  it("visite déplacée après un rappel en échec : l'ancien rappel n'est plus à faire et ne repart pas", async () => {
+    const cave = await nouvelleCave("np-rappel");
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    const [{ date }] = await avecCave(cave.id, (tx) => tx.select({ date: reservations.date }).from(reservations).where(eq(reservations.id, id)), b);
+    const rappel = (jour: string) => avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "rappel", langue: "de", etat: "echec", tentatives: TENTATIVES_MAX, details: { date: jour } }), b);
+    await rappel("2026-12-04");
+    expect(await nonPartis(cave)).toEqual([]);
+    await rappel(date);
+    expect(await nonPartis(cave)).toHaveLength(1);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
+  it("e-mail corrigé puis retiré avant l'envoi : le message revient dans « À faire », puis part avec le bon e-mail", async () => {
+    const cave = await nouvelleCave("np-corrige-retire");
+    const id = await avecMessage(cave, await degustation(cave), "echec");
+    const v = await visiteurDe(cave, id);
+    const fiche = { nom: "Katrin Weber", telephone: "079 555 66 77", langue: "de" };
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "k.weber@test.ch" }, b, LE_JOUR);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toEqual([]);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["confirmation"]);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "katrin@test.ch" }, b, LE_JOUR);
     expect(await envoyer(cave)).toHaveLength(1);
   });
 

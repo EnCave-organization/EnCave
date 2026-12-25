@@ -189,7 +189,9 @@ export function messageUtile(tx: Transaction, maintenant: Date) {
   const aVenir = sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
   const enAttente = eq(reservations.statut, "demandee");
   const prixEnvoye = sql`${reservations.devis} is not distinct from 'envoye'`;
-  // Un changement noté sans adresse e-mail n'est jamais parti : il n'efface pas le précédent, qui porte la date à jour.
+  // Un rappel vaut pour la date où il a été préparé : visite déplacée, un autre partira la veille de la nouvelle date.
+  const bonneDate = sql`coalesce(${messagesVisiteur.details}->>'date', ${reservations.date}::text) = ${reservations.date}::text`;
+  // Un changement noté sans adresse e-mail n'est jamais parti : il n'efface pas le précédent, qui repart avec la date à jour.
   const remplace = sql`exists (select 1 from messages_visiteur suivant where suivant.reservation_id = ${messagesVisiteur.reservationId} and suivant.type = ${messagesVisiteur.type} and suivant.cree_le > ${messagesVisiteur.creeLe}
     and not (suivant.type = 'modification' and suivant.etat = 'bloque' and suivant.erreur is not distinct from ${ERREUR_DE.sans_adresse}))`;
   return or(
@@ -198,7 +200,8 @@ export function messageUtile(tx: Transaction, maintenant: Date) {
     pour(["demande_recue"], and(enAttente, not(prixEnvoye))),
     and(pour(["devis"], and(enAttente, prixEnvoye)), not(remplace)),
     and(pour(["modification"], notInArray(reservations.statut, [...STATUTS_ANNULES])), not(remplace)),
-    pour(["confirmation", "rappel"], notInArray(reservations.statut, [...STATUTS_ANNULES])),
+    pour(["confirmation"], notInArray(reservations.statut, [...STATUTS_ANNULES])),
+    pour(["rappel"], and(notInArray(reservations.statut, [...STATUTS_ANNULES]), bonneDate)),
     pour(["annulation"], undefined),
   );
 }

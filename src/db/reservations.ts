@@ -885,7 +885,8 @@ export function modifierVisiteur(caveId: string, id: string, s: { nom: string; e
       const siennes = tx.select({ id: reservations.id }).from(reservations).where(eq(reservations.visiteurId, id));
       const remis = await tx
         .update(messagesVisiteur)
-        .set({ etat: "a_envoyer", tentatives: 0, erreur: null })
+        // 1 et pas 0 : si l'e-mail est retiré avant l'envoi, le message reste reconnu comme déjà tenté et revient dans « À faire ».
+        .set({ etat: "a_envoyer", tentatives: 1, erreur: null })
         .where(and(eq(messagesVisiteur.etat, "echec"), inArray(messagesVisiteur.reservationId, siennes), messageUtile(tx, maintenant)))
         .returning({ id: messagesVisiteur.id });
       return remis.length;
