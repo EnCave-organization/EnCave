@@ -47,7 +47,7 @@ maj: 2026-12-25
 | H-47 | Une cave valaisanne que Sam ne connaît pas s'inscrit et publie seule. | Après les cinq premières caves payantes : une cave jamais appelée publie une offre et copie son lien sans aide (D-150). | à tester |
 | H-48 | Aux Caves ouvertes, un visiteur laisse son adresse et le vin qu'il a aimé. | Un code QR sur la table de la première cave : un groupe sur quatre. | à tester |
 | H-49 | Un visiteur rouvre ou transmet son souvenir de dégustation. | Un mois après l'envoi : un souvenir sur cinq. En dessous, pas de carnet du visiteur. | à tester |
-| H-50 | Les outils d'EnCave (hébergement, e-mails, IA) coûtent moins de 5 % de son revenu. | Relevé chaque mois dès la première cave payante. | à tester |
+| H-50 | Les outils d'EnCave (hébergement, e-mails, IA) coûtent moins de 5 % de son revenu à partir de 25 caves. | Relevé chaque mois dès la première cave payante ; jugé à 25 caves, car le coût fixe pèse plus au début. | à tester |
 | H-51 | Hors du Valais, une cave rapporte en moyenne 157 CHF par mois. | Les cinq premières caves vaudoises. | à tester |
 | H-52 | Un support par écrit, sans téléphone, convient aux caves. | Journal du support (H-31), et la question posée à chaque bilan. | à tester |
 | H-06 | Côté visiteurs, la demande en ligne est plus forte en Suisse alémanique : tout doit exister en allemand. | Volumes Google : « wein wallis » et proches 510 recherches par mois contre 260 pour « vin valais » ([[etude-marche-2026-12]]). Seuls 48 % des 224 sites ont une version allemande. À confirmer par la part des réservations faites en allemand. | en test |
