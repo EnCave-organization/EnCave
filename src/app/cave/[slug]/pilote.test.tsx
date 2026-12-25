@@ -12,7 +12,7 @@ const props = { params: Promise.resolve({ slug: "cave" }), searchParams: Promise
 const cave = { alertes: [], slug: "cave", acces: { role: "proprietaire" }, demonstration: true, paiementTwint: true, paiementPret: true, raisonSociale: "", adresse: "Rue du Vin 1, 1926 Fully", email: "a@example.org", formeJuridique: "sa", langues: ["fr"] };
 const offre = { id: "o", statut: "publiee", textes: [{ langue: "fr", titre: "Visite" }], dureeMinutes: 60 };
 const invite = { id: "r", offreId: "o", heure: "23:59", statut: "confirmee", nom: "Rossi", adultes: 2, enfants: 1, options: [], langue: "fr", montantCentimes: 5000 };
-const jour = { offres: [offre], invites: [invite], dispo: { fermetures: [], reservations: [], externes: [] }, demandes: 1,
+const jour = { offres: [offre], invites: [invite], dispo: { fermetures: [], reservations: [], externes: [] }, demandes: 1, nonPartis: [],
   aTraiter: [1, 2, 3].map(id => ({ id, devis: "a_chiffrer", date: "2027-01-01", heure: "10:00", nom: "Groupe " + id, personnes: 8 })) };
 vi.mock("./donnees", () => ({ initiales: () => "CV", caveOu404: vi.fn(() => cave) }));
 vi.mock("@/db/jour", () => ({ lireJournee: vi.fn(() => jour) }));
@@ -226,4 +226,25 @@ it.each([
   const { container } = await ouvrir({ etat: "repondue", canal, envoi, erreurEnvoi, reponduLe: new Date() });
   expect(container.querySelector(".bubble--out")).toHaveTextContent(motif);
   expect(container.querySelector(".bubble--out")).not.toHaveTextContent("aux vrais visiteurs");
+});
+
+const nonParti = { id: "m", reservationId: "r9", type: "confirmation", nom: "Jean Rey", date: "2099-01-09", heure: "10:00" };
+
+it("signale un message non parti, avec « Ouvrir » et « C’est réglé »", async () => {
+  const { lireJournee } = await import("@/db/jour");
+  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, demandes: 0, aTraiter: [], nonPartis: [nonParti] } as never);
+  render(await Jour(props));
+  const ligne = screen.getByText("Confirmation non partie · Jean Rey").closest("li")!;
+  expect(ligne).toHaveTextContent(/10:00.*Vérifie son e-mail ou appelle/);
+  expect(ligne.querySelector("a")).toHaveAttribute("href", expect.stringContaining("/cave/cave/reservations/r9"));
+  expect(ligne.querySelector("button")).toHaveTextContent("C'est réglé");
+});
+
+it("ne montre pas les messages non partis à l’accueil", async () => {
+  const { lireJournee } = await import("@/db/jour");
+  const { caveOu404 } = await import("./donnees");
+  vi.mocked(caveOu404).mockResolvedValueOnce({ ...cave, acces: { role: "accueil" } } as never);
+  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, nonPartis: [nonParti] } as never);
+  render(await Jour(props));
+  expect(screen.queryByText(/Jean Rey/)).toBeNull();
 });

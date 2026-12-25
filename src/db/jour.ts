@@ -2,18 +2,20 @@
  * E7 — Le jour J : la liste du jour (E7.1), la note après la visite (E7.3), les visiteurs sans réservation (E7.6).
  * Lecture : une transaction, une requête par table (D-057). L'arrivée et l'absence passent par `marquerPresence` (E3).
  */
-import { and, asc, eq, gt, inArray, notInArray, sql } from "drizzle-orm";
-import { avecCave, type Base } from "./client";
+import { and, asc, eq, gt, inArray, notInArray, or, sql } from "drizzle-orm";
+import { avecCave, estUuid, type Base } from "./client";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { lireDisponibilites, type CalendrierEnBase } from "./calendrier";
+import { messageUtile } from "./notifications";
 import { noter, offreVerrouillee, SaisieReservationRefusee } from "./reservations";
-import { demandes, paiements, reservations, visiteurs } from "./schema";
+import { demandes, messagesVisiteur, paiements, reservations, visiteurs } from "./schema";
 import { payeNet, remboursePar } from "@/domaine/paiement/regles";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { ETATS_A_TRAITER } from "@/domaine/demandes/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
-import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, type EtatDevis, type StatutReservation, type TypeMessage } from "@/domaine/reservations/regles";
 import type { OptionReservee } from "@/domaine/reservations/regles";
+import { ERREUR_PREVENU } from "@/domaine/notifications/choix";
 import { MESSAGES_JOUR, REGLES_SUIVI } from "@/domaine/jour/regles";
 
 export type InviteDuJour = {
@@ -38,19 +40,23 @@ export type InviteDuJour = {
 
 export type ATraiter = { modifieeLe: Date; id: string; nom: string; personnes: number; date: string; heure: string; devis: EtatDevis | null; tenueJusquAu: Date | null };
 
+/** Un message que le visiteur n'a pas reçu, pour une visite à venir. */
+export type NonParti = { id: string; reservationId: string; type: TypeMessage; nom: string; date: string; heure: string };
+
 export type Journee = {
   offres: OffreEnBase[];
   dispo: CalendrierEnBase;
   invites: InviteDuJour[];
   /** Les réservations qui attendent la cave (à valider, à chiffrer), tous jours confondus. */
   aTraiter: ATraiter[];
+  nonPartis: NonParti[];
   /** Les messages reçus par l'assistant et pas encore traités (E6). */
   demandes: number;
   prochaine?: Pick<ATraiter, "date" | "heure" | "nom" | "personnes">;
 };
 
 /** E7.1 — Tout ce que la page « Aujourd'hui » montre, en une transaction. */
-export function lireJournee(caveId: string, date: string, b?: Base): Promise<Journee> {
+export function lireJournee(caveId: string, date: string, b?: Base, maintenant = new Date()): Promise<Journee> {
   return avecCave(
     caveId,
     async (tx) => {
@@ -109,8 +115,33 @@ export function lireJournee(caveId: string, date: string, b?: Base): Promise<Jou
         .where(eq(reservations.statut, "demandee"))
         .orderBy(asc(reservations.date), asc(reservations.heure))
         .limit(REGLES_SUIVI.aFaireMax);
+      const nonPartis = await tx
+        .select({ id: messagesVisiteur.id, reservationId: reservations.id, type: messagesVisiteur.type, nom: visiteurs.nom, date: reservations.date, heure: reservations.heure })
+        .from(messagesVisiteur)
+        .innerJoin(reservations, eq(reservations.id, messagesVisiteur.reservationId))
+        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+        .where(and(eq(messagesVisiteur.etat, "echec"), messageUtile(tx, maintenant)))
+        .orderBy(asc(reservations.date), asc(reservations.heure), asc(messagesVisiteur.creeLe))
+        .limit(REGLES_SUIVI.aFaireMax);
       const [{ n }] = await tx.select({ n: sql<number>`count(*)::int` }).from(demandes).where(inArray(demandes.etat, [...ETATS_A_TRAITER]));
-      return { offres: offresCave, dispo, invites: avecPaye as InviteDuJour[], aTraiter, prochaine, demandes: n };
+      return { offres: offresCave, dispo, invites: avecPaye as InviteDuJour[], aTraiter, nonPartis, prochaine, demandes: n };
+    },
+    b,
+  );
+}
+
+/** « C'est réglé » : la cave a prévenu le visiteur elle-même. Le message non parti n'est plus jamais repris. */
+export function reglerMessage(caveId: string, id: string, b?: Base): Promise<void> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const enEchec = eq(messagesVisiteur.etat, "echec");
+      const dejaRegle = eq(messagesVisiteur.erreur, ERREUR_PREVENU);
+      const [m] = estUuid(id)
+        ? await tx.update(messagesVisiteur).set({ etat: "bloque", erreur: ERREUR_PREVENU }).where(and(eq(messagesVisiteur.id, id), or(enEchec, dejaRegle))).returning({ reservationId: messagesVisiteur.reservationId })
+        : [];
+      if (!m) throw new SaisieReservationRefusee(MESSAGES_JOUR.messageRegle);
+      await noter(tx, caveId, "reservation", m.reservationId, "message_regle", { messageId: id });
     },
     b,
   );

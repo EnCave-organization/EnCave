@@ -62,6 +62,14 @@ it("« Autre heure » s'ouvre vide : on ne peut pas enregistrer sans avoir indiq
   taper("14:30");
   expect(bouton()).toBeEnabled();
 });
+it("au-delà de l'horizon des visiteurs, un jour qui a des créneaux garde son point", () => {
+  render(saisie({ donnees: { ...donnees, horizon: "2027-01-10" } }));
+  fireEvent.click(screen.getByRole("button", { name: /Plus tard|janv/ }));
+  if (!document.querySelector(`[data-date="${SAMEDI}"]`)) fireEvent.click(screen.getByLabelText("Mois suivant"));
+  const point = (date: string) => document.querySelector(`[data-date="${date}"]`)!.hasAttribute("data-point");
+  expect(point(SAMEDI)).toBe(true);
+  expect(point(DIMANCHE)).toBe(false);
+});
 it("dimanche sans créneau : le champ s'affiche, sans reprendre une heure que la cave n'a pas choisie", () => {
   render(saisie());
   allerLe(DIMANCHE);
