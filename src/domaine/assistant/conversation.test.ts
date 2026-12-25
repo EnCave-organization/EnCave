@@ -35,6 +35,13 @@ describe("les consignes", () => {
     expect(c).toContain("vendredi 2026-12-25, 15:44");
     expect(c).toContain("samedi 2027-01-02");
   });
+
+  it("l'accueil n'a pas de fiches : les consignes n'en promettent pas", () => {
+    const pour = (role: "accueil" | "bureau") => consignesConversation({ cave: "Trois Murets", prenom: "Léa", role, aujourdhui: "2026-12-25", heure: "15:44", horizonJours: 180, offres: [] });
+    expect(pour("accueil")).toContain("sans parler de fiche");
+    expect(pour("accueil")).not.toContain("tu prépares une fiche");
+    expect(pour("bureau")).toContain("tu prépares une fiche");
+  });
 });
 
 describe("les outils", () => {

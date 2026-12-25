@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Dialogueur } from "@/connecteurs/openrouter/assistant";
 
 // La base et l'IA sont simulées : on teste ce qu'EnCave accepte ou refuse de l'IA.
-const base = vi.hoisted(() => ({ placesEntre: vi.fn(), reservationsEntre: vi.fn(), lireReleve: vi.fn() }));
-vi.mock("@/db/demandes", () => ({ placesEntre: base.placesEntre, listerDemandes: vi.fn(), offresPourAssistant: async () => [{ id: "o-deg", titre: "Dégustation" }] }));
+const base = vi.hoisted(() => ({ placesEntre: vi.fn(), reservationsEntre: vi.fn(), lireReleve: vi.fn(), listerDemandes: vi.fn() }));
+vi.mock("@/db/demandes", () => ({ placesEntre: base.placesEntre, listerDemandes: base.listerDemandes, offresPourAssistant: async () => [{ id: "o-deg", titre: "Dégustation" }] }));
 vi.mock("@/db/reservations", () => ({ reservationsEntre: base.reservationsEntre, listerVisiteurs: vi.fn() }));
 vi.mock("@/db/paiements", () => ({ lireReleve: base.lireReleve }));
 vi.mock("@/db/offres", () => ({ listerOffres: vi.fn() }));
@@ -70,6 +70,14 @@ describe("chercher puis répondre", () => {
     const i = ia(outil("chercher_places", { du: "2026-12-12", au: "2026-12-12", offre_id: null }));
     await poser(i.dialoguer);
     expect(i.recus[0]).toMatchObject({ creneaux: [{ places_libres: 0 }] });
+  });
+
+  it("une vieille demande qui attend la cave passe avant vingt demandes récentes déjà répondues", async () => {
+    const d = (etat: string, expediteurNom: string) => ({ etat, expediteurNom, recueLe: maintenant, canal: "email", date: null, texte: "Bonjour" });
+    base.listerDemandes.mockResolvedValue({ liste: [...Array.from({ length: 20 }, () => d("envoyee", "Récent")), d("a_la_main", "Ancien")], aTraiter: 1 });
+    const i = ia(outil("lire_demandes", {}));
+    await poser(i.dialoguer, "Qu'est-ce que je dois traiter ?");
+    expect(i.recus[0]).toMatchObject({ attendent_la_cave: 1, demandes: [{ de: "Ancien" }, ...Array(19).fill({ de: "Récent" })] });
   });
 
   it("une période trop longue ou à l'envers revient à l'IA comme une erreur, sans lire la base", async () => {

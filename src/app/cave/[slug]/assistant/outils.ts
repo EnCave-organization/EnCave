@@ -10,7 +10,7 @@ import { nomConnu, nomDuJour, outilConnu, outilPermis, OUTILS, REGLAGES_CONVERSA
 import { ajouterJours, dateLocale } from "@/domaine/calendrier/heure";
 import { libelleEtatCreneau, libelleJour } from "@/domaine/calendrier/format";
 import { peutAcceder, type Partie, type Role } from "@/domaine/connexion/regles";
-import { LIBELLES_ETAT_DEMANDE } from "@/domaine/demandes/choix";
+import { ETATS_A_TRAITER, LIBELLES_ETAT_DEMANDE } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { formaterChf, libelleDuree, libellePrix } from "@/domaine/offres/format";
 import { texteDans } from "@/domaine/offres/regles";
@@ -119,9 +119,12 @@ const EXECUTEURS: Executeurs = {
 
   async lire_demandes(a) {
     const { liste, aTraiter } = await listerDemandes(a.cave.id, "traiter", a.maintenant);
+    // Celles qui attendent la cave d'abord, même anciennes : la liste est coupée, elles ne doivent pas disparaître.
+    const attend = (d: (typeof liste)[number]) => ETATS_A_TRAITER.includes(d.etat);
+    const triees = [...liste.filter(attend), ...liste.filter((d) => !attend(d))];
     return {
       attendent_la_cave: aTraiter,
-      demandes: liste.slice(0, 20).map((d) => ({ de: d.expediteurNom, recue: jourDate(dateLocale(d.recueLe)), par: d.canal, etat: LIBELLES_ETAT_DEMANDE[d.etat], pour_le: d.date && jourDate(d.date), message: d.texte.slice(0, 400) })),
+      demandes: triees.slice(0, 20).map((d) => ({ de: d.expediteurNom, recue: jourDate(dateLocale(d.recueLe)), par: d.canal, etat: LIBELLES_ETAT_DEMANDE[d.etat], pour_le: d.date && jourDate(d.date), message: d.texte.slice(0, 400) })),
     };
   },
 

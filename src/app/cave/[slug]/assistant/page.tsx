@@ -19,7 +19,7 @@ export default async function PageAssistant({ params, searchParams }: PageProps<
           <p className="sum">Écris ou parle comme à un collègue. Il connaît ton agenda, tes offres et tes visiteurs.</p>
         </div>
       </div>
-      <Conversation slug={slug} nom={cave.acces.nom} micro={q.micro === "1"} />
+      <Conversation slug={slug} membre={cave.acces.membreId} nom={cave.acces.nom} micro={q.micro === "1"} />
     </>
   );
 }

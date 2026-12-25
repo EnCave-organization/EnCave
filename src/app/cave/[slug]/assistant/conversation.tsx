@@ -13,6 +13,7 @@ import { REGLES_DICTEE } from "@/domaine/offres/dictee";
 import { LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
 import { enBlocs, EXEMPLES_ASSISTANT } from "@/domaine/assistant/conversation";
 import { bloquer, demander, dicter, inscrire } from "./actions";
+import { abonner, conversationDe, garder } from "./memoire";
 import { enHistorique, remplacerFiches, type Carte, type CarteBloquer, type CarteInscrire, type EtatCarte, type ReponseAssistant, type Tour } from "./types";
 
 function Texte({ texte }: { texte: string }) {
@@ -114,9 +115,9 @@ function Fiche({ carte, etat, enCours, onEcarter, onInscrire, onBloquer }: { car
           {etat.texte}
         </p>
       ) : etat?.etat === "en_cours" ? (
-        <p className="quiet">J&apos;enregistre…</p>
+        <p className="quiet chat-etat">J&apos;enregistre…</p>
       ) : etat ? (
-        <p className="quiet">{etat.etat === "remplacee" ? "Remplacée par la fiche plus bas." : "Écartée."}</p>
+        <p className="quiet chat-etat">{etat.etat === "remplacee" ? "Remplacée par la fiche plus bas." : "Écartée."}</p>
       ) : carte.type === "inscrire" ? (
         <Actions carte={carte} enCours={enCours} confirme={confirme} onEcarter={onEcarter} onConfirmer={setConfirme} onInscrire={(forcer) => onInscrire(carte, forcer)} />
       ) : (
@@ -137,29 +138,13 @@ const COUPURE: ReponseAssistant = { texte: "La connexion a coupé. Ta question n
 const accueil = (prenom: string): Tour[] => [
   { de: "assistant", texte: `Bonjour ${prenom}. Demande-moi ce que tu veux sur tes réservations, tes places ou tes visiteurs, ou dicte-moi une réservation. Je n'inscris rien sans ton accord.`, cartes: [], liens: [], etats: {} },
 ];
-/**
- * La conversation survit à un aller-retour vers un autre écran, même pendant une réponse ou une inscription ;
- * elle disparaît quand on recharge ou ferme la page.
- */
-const gardees = new Map<string, Tour[]>();
-const abonnes = new Set<() => void>();
-const abonner = (f: () => void) => {
-  abonnes.add(f);
-  return () => void abonnes.delete(f);
-};
-function garder(cle: string, tours: Tour[] | null) {
-  if (tours) gardees.set(cle, tours);
-  else gardees.delete(cle);
-  abonnes.forEach((f) => f());
-}
 
-export function Conversation({ slug, nom, micro }: { slug: string; nom: string; micro: boolean }) {
+export function Conversation({ slug, membre, nom, micro }: { slug: string; membre: string; nom: string; micro: boolean }) {
   const prenom = nom.split(" ")[0];
-  const cle = `${slug}:${nom}`;
   const [depart] = useState(() => accueil(prenom));
-  const lire = () => gardees.get(cle) ?? depart;
+  const lire = () => conversationDe(membre) ?? depart;
   const tours = useSyncExternalStore(abonner, lire, () => depart);
-  const changer = (f: (x: Tour[]) => Tour[]) => garder(cle, f(lire()));
+  const changer = (f: (x: Tour[]) => Tour[]) => garder(membre, f(lire()));
   const [occupe, demarrer] = useTransition();
   // Revenu d'un autre écran : la question ou l'inscription lancée avant est peut-être encore en route.
   const enCours = occupe || tours.at(-1)?.de === "moi" || tours.some((t) => t.de === "assistant" && Object.values(t.etats).some((e) => e.etat === "en_cours"));
@@ -341,7 +326,7 @@ export function Conversation({ slug, nom, micro }: { slug: string; nom: string; 
           </>
         ) : (
           <div className="chat-tips">
-            <button type="button" className="ec-chip" onClick={() => garder(cle, null)} disabled={enCours || ecoute}>
+            <button type="button" className="ec-chip" onClick={() => garder(membre, null)} disabled={enCours || ecoute}>
               Nouvelle conversation
             </button>
           </div>

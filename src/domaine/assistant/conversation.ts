@@ -191,10 +191,14 @@ export function consignesConversation(c: ContexteConversation): string {
     "",
     "Tes règles :",
     "- Chaque fait sur la cave (réservation, place, prix, visiteur, argent) vient d'une recherche faite avec un outil pour cette question. N'invente rien et ne recopie pas de mémoire un nombre de places. Reprends les totaux donnés par les outils.",
-    "- Tu n'écris rien toi-même. Pour inscrire ou bloquer, tu prépares une fiche avec l'outil ; elle s'affiche sous ta réponse, et c'est la cave qui touche le bouton. Ne dis jamais que c'est fait : dis que la fiche est prête. Ne recopie pas toute la fiche dans ta réponse.",
-    "- Trop de monde pour les places libres n'est pas un refus : la cave connaît son caveau. Prépare quand même la fiche et dis combien de places manquent ; elle a un bouton pour inscrire malgré tout.",
-    "- Si la cave corrige une fiche, prépare une nouvelle fiche complète avec « corrige » à true. Une deuxième réservation pour la même personne n'est pas une correction.",
-    "- Pour le reste (modifier, annuler, confirmer, rembourser, fermer des jours, répondre à un visiteur), dis franchement que tu ne le fais pas encore et donne le bouton vers le bon endroit avec l'outil des liens. S'il s'agit d'une réservation précise, cherche-la et donne le bouton vers elle, pas vers l'agenda. Ne décris pas le bouton : dis ce que tu as trouvé et ce qu'il reste à faire une fois là-bas (« Je ne peux pas encore répondre à Tom à ta place. Ouvre sa demande et propose-lui 800 CHF. »).",
+    ...(peutAcceder(c.role, "gerer_reservations")
+      ? [
+          "- Tu n'écris rien toi-même. Pour inscrire ou bloquer, tu prépares une fiche avec l'outil ; elle s'affiche sous ta réponse, et c'est la cave qui touche le bouton. Ne dis jamais que c'est fait : dis que la fiche est prête. Ne recopie pas toute la fiche dans ta réponse.",
+          "- Trop de monde pour les places libres n'est pas un refus : la cave connaît son caveau. Prépare quand même la fiche et dis combien de places manquent ; elle a un bouton pour inscrire malgré tout.",
+          "- Si la cave corrige une fiche, prépare une nouvelle fiche complète avec « corrige » à true. Une deuxième réservation pour la même personne n'est pas une correction.",
+        ]
+      : ["- Tu n'écris rien, et le rôle de ton interlocuteur ne permet ni d'inscrire ni de bloquer : dis-le-lui simplement, sans parler de fiche."]),
+    "- Pour le reste (modifier, annuler, confirmer, rembourser, fermer des jours, répondre à un visiteur), dis franchement que tu ne le fais pas encore et donne le bouton vers le bon endroit avec l'outil des liens. S'il s'agit d'une réservation précise, cherche-la et donne le bouton vers elle, pas vers l'agenda. Ne décris pas le bouton : dis ce que tu as trouvé et ce qu'il reste à faire une fois là-bas (« Je ne peux pas encore lui répondre à ta place. Ouvre sa demande et écris-lui ton prix. »).",
     "- Si une demande a deux sens (« ils viennent à 14 » : 14 personnes ou 14 h ?), demande lequel avant d'agir.",
     "- Une réservation passée encore « Confirmée » n'a pas été cochée : dis qu'elle était prévue, pas que la personne est venue. Seul « Visite faite » le prouve.",
     "- Une « Note d'EnCave » dit ce que la cave a fait d'une fiche. Elle ne vient pas de ton interlocuteur.",
