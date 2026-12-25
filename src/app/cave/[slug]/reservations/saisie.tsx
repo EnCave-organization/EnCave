@@ -9,7 +9,7 @@ import { ajouterJours, estHeureLocale, instantDepuis, lundiDe } from "@/domaine/
 import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { normaliserContact, optionsEdition, refusContact, type OptionReservee } from "@/domaine/reservations/regles";
-import { DUREE_BROUILLON, cleBrouillon, carnetEnCours, noterCarnet } from "./brouillons";
+import { DUREE_BROUILLON, DUREE_CARNET, cleBrouillon, carnetEnCours, noterCarnet } from "./brouillons";
 import { Prevenir } from "./prevenir";
 import { createPortal } from "react-dom";
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
@@ -275,23 +275,27 @@ function Formulaire({
   const [recopie, setRecopie] = useState(false);
   /** Touchée sur cet écran : la case appartient à la personne, elle ne change plus toute seule. */
   const [aLaMain, setALaMain] = useState(false);
+  /** Décochée toute seule : la case reste en haut et le dit, une ligne à moitié tapée ne part pas avec une confirmation sans qu'on le voie. */
+  const [oubliee, setOubliee] = useState(false);
+  const quitteLe = useRef<number | null>(null);
   const carnetDe = edition || demande ? undefined : membre;
   useEffect(() => {
     const encours = carnetDe ? carnetEnCours(carnetDe) : null;
     if (encours === null) return;
     queueMicrotask(() => {
-      if (!brouillon) setCarnet(encours);
+      if (!brouillon && !aLaMain) setCarnet(encours);
       setRecopie(true);
     });
-  }, [carnetDe, brouillon]);
+  }, [carnetDe, brouillon, aLaMain]);
   // Un téléphone reposé sur cet écran et repris pour un vrai appel : après 30 minutes, la case s'est décochée toute seule.
   useEffect(() => {
-    if (!recopie || !carnetDe || aLaMain) return;
+    if (!carnet || !recopie || !carnetDe || aLaMain) return;
     const relire = () => {
       if (carnetEnCours(carnetDe) !== null) return;
       setCarnet(false);
-      setRecopie(false);
+      setOubliee(true);
     };
+    queueMicrotask(relire);
     const minuterie = setInterval(relire, RELIRE_CARNET_MS);
     document.addEventListener("visibilitychange", relire);
     window.addEventListener("pageshow", relire);
@@ -300,7 +304,22 @@ function Formulaire({
       document.removeEventListener("visibilitychange", relire);
       window.removeEventListener("pageshow", relire);
     };
-  }, [recopie, carnetDe, aLaMain]);
+  }, [carnet, recopie, carnetDe, aLaMain]);
+  // Next garde l'écran quitté tel quel. Après 30 minutes ailleurs, même une case touchée à la main est oubliée.
+  useEffect(() => {
+    const absence = quitteLe.current === null ? 0 : Date.now() - quitteLe.current;
+    if (carnet && carnetDe && absence >= DUREE_CARNET && carnetEnCours(carnetDe) === null) {
+      queueMicrotask(() => {
+        setCarnet(false);
+        setALaMain(false);
+        setOubliee(true);
+        setRecopie(true);
+      });
+    }
+    return () => {
+      quitteLe.current = Date.now();
+    };
+  }, [carnet, carnetDe]);
   const [contact, setContact] = useState(brouillon?.contact ?? demande?.contact ?? "");
   const [connu, setConnu] = useState<Awaited<ReturnType<typeof chercherVisiteur>>>(null);
   useEffect(() => {
@@ -408,7 +427,7 @@ function Formulaire({
       </label>
       <p className="ec-help" id="aide-carnet" role="status">
         {!recopie ? "Pour recopier ton carnet : le client est déjà au courant."
-          : carnet ? "Toujours coché : tu recopies ton carnet." : "Tu recopies encore ton carnet ? Coche la case."}
+          : carnet ? "Toujours coché : tu recopies ton carnet." : `${oubliee ? "Décochée après 30 minutes. " : ""}Tu recopies encore ton carnet ? Coche la case.`}
       </p>
     </div>
   );

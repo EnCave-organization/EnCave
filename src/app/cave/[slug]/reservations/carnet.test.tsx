@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { enregistrer } from "./actions";
@@ -110,7 +111,31 @@ it("écran resté ouvert, repris pour un vrai appel : la case s'est décochée",
   garder(Date.now() - 31 * MINUTE);
   act(() => void document.dispatchEvent(new Event("visibilitychange")));
   expect(caseCarnet()).not.toBeChecked();
-  expect(screen.getByText("Pour recopier ton carnet : le client est déjà au courant.")).toBeVisible();
+  // Une ligne à moitié tapée : la case ne redescend pas en silence.
+  expect(screen.getByText("Décochée après 30 minutes. Tu recopies encore ton carnet ? Coche la case.")).toBeVisible();
+  expect(caseCarnet().compareDocumentPosition(screen.getByLabelText("Visite")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+// Next garde l'écran quitté dans un `Activity` : effets nettoyés, état conservé.
+it.each([
+  ["cochée par la mémoire", false, 31, false, 0],
+  ["cochée par la mémoire il y a 25 minutes, absence de 10", false, 10, false, 25],
+  ["cochée à la main", true, 31, false, 0],
+  ["cochée à la main, absence courte", true, 10, true, 0],
+])("écran quitté sans enregistrer puis rouvert, %s", async (_, main, minutes, attendue, age) => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  if (!main) garder(Date.now() - age * MINUTE);
+  const ecran = (visible: boolean) => <Activity mode={visible ? "visible" : "hidden"}><Saisie slug="cave" langueCave="fr" donnees={donnees} membre="claire" /></Activity>;
+  const { rerender } = render(ecran(true));
+  await laisserPasser();
+  if (main) fireEvent.click(caseCarnet());
+  expect(caseCarnet()).toBeChecked();
+  rerender(ecran(false));
+  await laisserPasser();
+  vi.setSystemTime(Date.now() + minutes * MINUTE);
+  rerender(ecran(true));
+  await laisserPasser();
+  expect((caseCarnet() as HTMLInputElement).checked).toBe(attendue);
 });
 
 it("écran laissé allumé : la minuterie décoche aussi ; recochée à la main, la case ne bouge plus", async () => {
@@ -132,6 +157,19 @@ it("écran laissé allumé : la minuterie décoche aussi ; recochée à la main,
   fireEvent.click(caseCarnet());
   act(() => void vi.advanceTimersByTime(10 * MINUTE));
   act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  expect(caseCarnet()).toBeChecked();
+});
+
+it("recochée après un appel, puis un tour ailleurs : le retour ne la décoche pas", async () => {
+  localStorage.setItem("carnet:claire", JSON.stringify({ le: Date.now(), coche: false }));
+  const ecran = (visible: boolean) => <Activity mode={visible ? "visible" : "hidden"}><Saisie slug="cave" langueCave="fr" donnees={donnees} membre="claire" /></Activity>;
+  const { rerender } = render(ecran(true));
+  await laisserPasser();
+  fireEvent.click(caseCarnet());
+  rerender(ecran(false));
+  await laisserPasser();
+  rerender(ecran(true));
+  await laisserPasser();
   expect(caseCarnet()).toBeChecked();
 });
 
