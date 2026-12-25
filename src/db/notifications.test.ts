@@ -5,7 +5,7 @@ import { deciderInscription } from "./validation";
 import { avecCave, type Base } from "./client";
 import { expedierReponses } from "./demandes";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, journal, membres, messagesCave, messagesVisiteur, offreOptions, offres, offreTextes, reservations } from "./schema";
+import { caves, journal, membres, messagesCave, messagesVisiteur, offreOptions, offres, offreTextes, reservations, visiteurs } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, chiffrerDemande, creerReservation, lireReservation, marquerPresence, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
@@ -501,7 +501,7 @@ describe("La semaine des testeurs (25.12.2026)", () => {
   it("S5 — les options, dans la langue du visiteur, dans la confirmation et sur le lien personnel", async () => {
     const { cave, id } = await avecPlanchette("options");
     const [m] = await messagesDe(cave, id);
-    expect((await apercuMessage(cave, m.id, b))!.texte).toContain("Zusatzangebote: 2 × Walliser Platte");
+    expect((await apercuMessage(cave, m.id, b))!.texte).toContain("Zusatzangebote: 2\u00a0× Walliser Platte");
     const r = (await lireParJeton(cave, await jetonDe(cave, id), MAINTENANT, b))!;
     expect(r.options).toEqual([{ nom: "Walliser Platte", quantite: 2 }]);
   });
@@ -515,9 +515,9 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     const { envoyer, envoyes } = boite();
     await envoyerPourCave(cave, { maintenant: MAINTENANT, config: { ...TEST, mode: "reel" }, adresse: ADRESSE, envoyer }, b);
     const alerte = envoyes.find((e) => e.sujet.startsWith("Nouvelle réservation"))!;
-    for (const mot of ["2 × Planchette", "« Chaise roulante »", "katrin@test.ch"]) expect(alerte.texte).toContain(mot);
+    for (const mot of ["2\u00a0× Planchette", "« Chaise roulante »", "katrin@test.ch"]) expect(alerte.texte).toContain(mot);
     const resume = envoyes.find((e) => e.sujet.startsWith("Demain"))!;
-    expect(resume.texte).toContain("allemand · 2 × Planchette · « Chaise roulante »");
+    expect(resume.texte).toContain("allemand · 2\u00a0× Planchette · « Chaise roulante »");
     expect(resume.texte.match(/Katrin/g)).toHaveLength(1);
     expect((await messagesDe(autre.cave, autre.id))[0].etat).toBe("a_envoyer");
   });
@@ -546,5 +546,8 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     await avecCave(cave.id, (tx) => tx.insert(messagesCave).values({ caveId: cave.id, jour: MARDI, type: "resume" }), b);
     await envoyerPourCave(cave, { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer: boite().envoyer }, b);
     expect(await compterEnvois(cave.id, b)).toMatchObject({ etats: { envoye: 1, bloque: 1 }, sansEmail: 1 });
+    // L'adresse arrive après coup : le client a un e-mail, son message reste un envoi qui n'est pas parti.
+    await avecCave(cave.id, (tx) => tx.update(visiteurs).set({ email: "apres@test.ch" }).where(eq(visiteurs.telephone, "+41795550120")), b);
+    expect((await compterEnvois(cave.id, b)).sansEmail).toBe(0);
   });
 });

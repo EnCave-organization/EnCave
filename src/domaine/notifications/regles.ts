@@ -123,7 +123,7 @@ export function etatLien(
 export type OptionPrise = { nom: string; quantite: number };
 
 /** « 2 × Planchette, 1 × Raclette » ; vide sans option. */
-export const listeOptions = (options: OptionPrise[] = []) => options.map((o) => `${o.quantite} × ${o.nom}`).join(", ");
+export const listeOptions = (options: OptionPrise[] = []) => options.map((o) => `${o.quantite}\u00a0× ${o.nom}`).join(", ");
 
 export type DonneesMessage = {
   etat?: EtatLien;

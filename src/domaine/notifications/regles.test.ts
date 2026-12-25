@@ -412,8 +412,8 @@ describe("La semaine des testeurs (25.12.2026)", () => {
   const options = [{ nom: "Walliser Platte <b>", quantite: 2 }, { nom: "Raclette", quantite: 1 }];
   it.each(["confirmation", "modification", "rappel", "demande_recue", "devis"] as const)("S5 — %s : les options prises, avec leur quantité", (type) => {
     const m = rendreMessageVisiteur({ ...base, type, options, details: { prixCentimes: 100, montantCentimes: 200 } });
-    expect(m.texte).toContain("Zusatzangebote: 2 × Walliser Platte <b>, 1 × Raclette");
-    expect(m.html).toContain("2 × Walliser Platte &lt;b&gt;");
+    expect(m.texte).toContain("Zusatzangebote: 2\u00a0× Walliser Platte <b>, 1\u00a0× Raclette");
+    expect(m.html).toContain("2\u00a0× Walliser Platte &lt;b&gt;");
   });
   it("S5 — pas d'options dans une annulation, un remboursement ou un merci, ni de ligne vide sans option", () => {
     for (const type of ["annulation", "remboursement", "remerciement"] as const) expect(rendreMessageVisiteur({ ...base, type, options }).texte).not.toContain("Raclette");
@@ -423,7 +423,7 @@ describe("La semaine des testeurs (25.12.2026)", () => {
   const alerte = { type: "nouvelle" as const, caveNom: "Test", titreOffre: "Visite", date: base.date, heure: "10:00", personnes: 2, nom: "Hans Keller", langue: "de" as const, lien: "/", options, telephone: "+41790000001", email: "hans@example.com" };
   it("S14 et V6 — l'alerte « Nouvelle réservation » donne les options, la remarque et le contact", () => {
     const m = rendreAlerte({ ...alerte, remarques: "Wir sprechen\nkein <i>Französisch." });
-    expect(m.texte).toContain("2 × Walliser Platte <b>, 1 × Raclette");
+    expect(m.texte).toContain("2\u00a0× Walliser Platte <b>, 1\u00a0× Raclette");
     expect(m.texte).toContain("« Wir sprechen kein <i>Französisch. »");
     expect(m.texte).toContain("+41790000001 · hans@example.com");
     expect(m.html).toContain("kein &lt;i&gt;Französisch.");
@@ -440,7 +440,7 @@ describe("La semaine des testeurs (25.12.2026)", () => {
   it("S14 — le résumé du soir donne les options et la remarque", () => {
     const l = { heure: "10:00", titreOffre: "Visite", personnes: 2, langue: "fr" as const, statut: "confirmee" as const };
     const r = rendreResume({ caveNom: "X", date: base.date, lien: "/", lignes: [{ ...l, nom: "Anna", options, remarques: "Chaise roulante" }, { ...l, nom: "Paul" }] });
-    expect(r.texte).toContain("10:00 Visite : Anna, 2 pers., français · 2 × Walliser Platte <b>, 1 × Raclette · « Chaise roulante »");
+    expect(r.texte).toContain("10:00 Visite : Anna, 2 pers., français · 2\u00a0× Walliser Platte <b>, 1\u00a0× Raclette · « Chaise roulante »");
     expect(r.texte).toContain("Paul, 2 pers., français\n");
     expect(r.html).toContain("Platte &lt;b&gt;");
   });

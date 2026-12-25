@@ -540,8 +540,8 @@ export function compterEnvois(caveId: string, b?: Base): Promise<{ etats: Record
     async (tx) => {
       const lignes = await tx.execute<{ etat: EtatEnvoi; n: number; sans_email: number }>(
         sql`select etat, count(*) filter (where sans_email is null)::int as n, count(distinct sans_email)::int as sans_email from (
-          select m.etat, case when m.etat = 'bloque' and m.erreur = ${ERREUR_DE.sans_adresse} then r.visiteur_id end as sans_email
-            from messages_visiteur m join reservations r on r.id = m.reservation_id
+          select m.etat, case when m.etat = 'bloque' and m.erreur = ${ERREUR_DE.sans_adresse} and v.email is null then r.visiteur_id end as sans_email
+            from messages_visiteur m join reservations r on r.id = m.reservation_id join visiteurs v on v.id = r.visiteur_id
           union all select etat, null from messages_cave) m group by etat`,
       );
       const etats = { a_envoyer: 0, en_cours: 0, envoye: 0, simule: 0, bloque: 0, echec: 0 } as Record<EtatEnvoi, number>;

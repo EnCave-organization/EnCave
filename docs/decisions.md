@@ -1062,6 +1062,6 @@ maj: 2026-12-25
 **Pourquoi :** la semaine jouée dans une cave ordinaire. La secrétaire écrivait « Venez plutôt à 16 heures » et le client allemand ne recevait rien, alors que l'écran promettait le contraire.
 **Alternatives écartées :** traduire le mot par l'IA (personne ne relirait la traduction, et une panne bloquerait un refus) ; prévenir la cave que le mot ne part pas (elle devrait appeler).
 **Limites :** le mot reste en français. Si une cave écrit souvent à des clients alémaniques, une traduction relue se justifiera.
-**Change :** la règle « aucun texte en français » des messages (E4), pour ce mot seulement.
+**Change :** la règle « aucun texte en français » des messages (E4), seulement pour ce que la cave a écrit elle-même : ce mot, un motif libre, ou une option pas encore traduite.
 **Décidé par :** agent
 **Statut :** active
