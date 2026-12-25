@@ -2,7 +2,7 @@
 
 > Une ligne par cave. Touche le nom pour ouvrir la fiche.
 > Tenu à la main : `/fiche-cave` ajoute ou met à jour la ligne de la cave (ordre alphabétique).
-> Toutes les caves du Valais (343 de l'annuaire Swiss Wine Valais, plus 25 trouvées par le scan du 2.12.2026) : [registre.csv](registre.csv). Les colonnes `scan_*` viennent du [scan des sites](sources/README.md). Vue segmentée et premières cibles (instantané du 30.11.2026) : [carte des caves](../docs/carte-caves.md).
+> Toutes les caves du Valais (343 de l'annuaire Swiss Wine Valais, plus 25 trouvées par le scan du 2.12.2026) : [registre.csv](registre.csv). Les colonnes `scan_*` viennent du [scan des sites](sources/README.md). Vue segmentée et premières cibles (instantané du 30.11.2026) : [carte des caves](../docs/recherche/carte-caves.md).
 
 | Cave | Commune | Type | Statut | Avis Google | Œnotourisme | Webshop | Maj |
 |---|---|---|---|---|---|---|---|

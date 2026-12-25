@@ -1,12 +1,12 @@
 ---
 type: carte
-version: v1
-maj: 2026-12-02
+version: v2
+maj: 2026-12-25
 ---
 
 # L'écosystème d'une cave du Valais
 
-> Version 1 (2.12.2026), relue pour le gestionnaire de réservations ([[produit/reference-encave]], D-036). La référence décrit le produit ; ce fichier décrit le monde où il se branche : clients, canaux, outils, portails.
+> Écrit le 2.12.2026, mis à jour le 25.12.2026 pour le gestionnaire de réservations ([[produit/reference-encave]], D-036). La référence décrit le produit ; ce fichier décrit le monde où il se branche : clients, canaux, outils, portails.
 > Ce qui est chiffré vient de nos sources ; le reste est marqué `inconnu`. Seul retour direct d'une cave : Julien, Maison Gilliard.
 
 ## Le schéma
@@ -79,10 +79,10 @@ flowchart LR
 ### Les outils de la cave
 | Outil | Ce qu'on sait | Ce qu'EnCave en fait |
 |---|---|---|
-| Agenda Outlook ou Google | Supposé courant, à confirmer chez la cave pilote | Synchronisation dans les deux sens (E2) |
+| Agenda Outlook ou Google | Supposé courant, à confirmer chez la cave pilote | Relié dans les deux sens par iCal, en ligne (E2.6, D-100) |
 | Carnet, Excel, boîte mail | Le « système de réservation » réel de la plupart des caves | Remplacés par l'agenda EnCave ; import du fichier visiteurs au rang 3 (E12) |
-| Site (WordPress, Wix, HTML) | 65 % des sites sur WordPress ou Wix | Module de réservation à coller (E5) |
-| Boîte e-mail, WhatsApp professionnel | Où arrivent les demandes | Lues par l'assistant, réponses validées par la cave (E6) |
+| Site (WordPress, Wix, HTML) | 65 % des sites sur WordPress ou Wix | Module de réservation à coller, en ligne (E5, D-072) |
+| Boîte e-mail, WhatsApp professionnel | Où arrivent les demandes | Message collé à la main, réponse validée par la cave (E6) ; WhatsApp direct codé, attend l'application Meta (D-113) ; Gmail et Outlook pas reliés |
 | Boutique (WooCommerce 36 %, Wix Stores, Shopify) | | Connecteur au rang 4 (E16) |
 | Outil de newsletter (Mailchimp, Brevo) | Absent chez 54 % des caves | Connecteur ou envoi depuis EnCave au rang 3 (E13) |
 | Logiciel de cave, compta | Vinosoft, Cepaos, VINMA, vinoo, WineKit (repères de [[hypotheses]], nov. 2026) ; Bexio pour la compta ([[produit/reference-encave]]) | Hors champ (rang 5 au plus tôt) |
@@ -103,7 +103,7 @@ La même offre est recopiée à la main sur chacun : c'est le problème n° 1 ci
 | valais.ch, offices du tourisme, swisswinevalais.ch, Caves ouvertes du Valais | Aucune interface publique trouvée : à vérifier avec chaque organisme | E10 |
 | GetYourGuide, Winalist | Réservé aux systèmes partenaires | E11 |
 
-Les associations sont aussi un canal possible pour EnCave lui-même : un groupe de caves d'un même village, déjà organisé. À garder pour la vente.
+Les associations sont aussi un canal possible pour EnCave lui-même : un groupe de caves d'un même village, déjà organisé. À garder pour la prospection.
 
 ## Où EnCave se branche
 1. **Au centre** : l'agenda EnCave, une seule vérité pour les places (rang 1).

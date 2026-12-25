@@ -12,4 +12,4 @@ Maquette cliquable : `index.html` (un seul fichier, ouvrable tel quel). Le menu 
 - **Aujourd'hui** : la première action est « Copier mon lien » (principe 7 : une réservation dès le jour 1), la liste « Pour aller plus loin » vient ensuite.
 
 
-Bonnes pratiques qui ont guidé la version 2 : `docs/recherche/connexion-inscription-2026-12.md`.
+Bonnes pratiques qui ont guidé la version 2 : `docs/recherche/connexion-inscription.md`.

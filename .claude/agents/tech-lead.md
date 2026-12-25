@@ -17,7 +17,7 @@ Tu écris pour Sam, qui lit sur son téléphone : français simple, phrases comp
 2. `docs/progression.md` : où on en est.
 3. `docs/produit/reference-encave.md` : produit, rangs et portes (section 5), rangs 2 à 5 (section 8), modèle économique et risques (section 13).
 4. `docs/hypotheses.md` et `docs/decisions.md` : ce qu'on croit et ce qui est déjà tranché. Tu ne défais pas une décision sans le dire et sans dire pourquoi.
-5. `docs/etude-marche-2026-12.md`, `docs/ecosysteme.md` si la question touche le marché.
+5. `docs/recherche/etude-marche-2026-12.md`, `docs/recherche/ecosysteme.md` si la question touche le marché.
 
 ## Comment tu travailles
 1. **Faits d'abord.** Tout chiffre de marché, concurrent ou prix vient d'une recherche web récente, avec sa source. Ce que tu supposes, tu l'écris comme une hypothèse, avec la façon de la tester.

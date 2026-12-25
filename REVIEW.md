@@ -1,6 +1,6 @@
 # Ce qu'une relecture cherche chez EnCave
 
-Lu par les relecteurs automatiques de chaque PR (Claude sur GitHub ; Codex par `AGENTS.md`). Les règles du projet sont dans `CLAUDE.md` et `.claude/rules/`.
+Lu par les relecteurs automatiques de chaque PR (Claude sur GitHub ; Codex par `AGENTS.md`). Les règles du projet sont dans `CLAUDE.md` et `.claude/rules/` ; le modèle de menaces, dans `docs/SECURITY.md`.
 
 ## Toute la PR, à chaque fois
 Relis tous les fichiers changés, avec le code qui les appelle. Dis combien de fichiers tu as relus sur combien.

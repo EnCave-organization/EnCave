@@ -75,6 +75,8 @@ Deux sources : le scan de 224 sites de caves valaisannes (2 décembre 2026) et l
 
 ### Principes produit
 
+Ce que chaque principe change quand on construit : `docs/PRODUCT.md`. Mêmes numéros.
+
 1. **Un espace par cave.** Chaque cave a son agenda, ses offres et ses contacts. Rien n'est partagé entre caves.
 2. **Saisir une fois.** Une offre ou une disponibilité saisie dans EnCave ne se ressaisit nulle part ailleurs.
 3. **Se brancher sur l'existant.** La cave garde son site, son agenda, sa boîte e-mail.
@@ -447,7 +449,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 | 1 | Gmail et Outlook (lecture) | Recevoir les demandes | E6 | Interfaces publiques ; validation de sécurité par Google à prévoir |
 | 1 | WhatsApp professionnel | Recevoir les demandes, parler au vigneron | E6 | Passe par un compte validé par Meta ; conversations facturées par Meta |
 | 1 | Prestataire de paiement | Twint, cartes, remboursements | E8 | À choisir |
-| 2 | Fiche Google | Horaires, offres, avis | E9 | API Business Profile, gratuite ; accès à demander par Sam (`docs/acces-api-google-business.md`) |
+| 2 | Fiche Google | Horaires, offres, avis | E9 | API Business Profile, gratuite ; accès à demander par Sam (`docs/technique/acces-api-google-business.md`) |
 | 2 | valais.ch, offices du tourisme, Caves ouvertes | Publier les offres | E10 | Aucune interface publique trouvée : à vérifier avec chaque organisme |
 | 2 | GetYourGuide, Winalist | Synchroniser les disponibilités | E11 | Réservé aux systèmes partenaires : conditions à vérifier |
 | 3 | Mailchimp, Brevo | Envoyer aux listes existantes | E13 | Interfaces publiques |
@@ -588,4 +590,4 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 
 ### Prochaine étape
 
-Maquettes complètes de la livraison 1 (E1 à E4), puis lancement du développement.
+Le rang 1 (E1 à E8) est en code. La suite est la cave pilote : `docs/progression.md`.

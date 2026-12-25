@@ -34,7 +34,7 @@ jobs:
     steps:
       - name: Pas de secret, relecture ignorée
         if: env.JETON == '' && env.CLE == ''
-        run: echo "Ajoute le secret CLAUDE_CODE_OAUTH_TOKEN pour activer la relecture (voir docs/relecture-pr.md)."
+        run: echo "Ajoute le secret CLAUDE_CODE_OAUTH_TOKEN pour activer la relecture (voir docs/technique/relecture-pr.md)."
       - uses: actions/checkout@v4
         if: env.JETON != '' || env.CLE != ''
         with:
