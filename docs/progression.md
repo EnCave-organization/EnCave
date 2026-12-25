@@ -52,7 +52,7 @@ maj: 2026-12-25
 
 **Sam**
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
-- [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant de choisir la cave pilote, puis écrire « j'ai fini le test » dans le fil.
+- [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant la mise en service de la première cave, puis écrire « j'ai fini le test » dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Domaine `encave.ch`** (D-116), **avant la première cave** : son lien et son code QR porteront cette adresse. Dans Vercel, retirer `encave.ch` et `www.encave.ch` du projet `encave-app`, puis les ajouter au projet `encave`.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
