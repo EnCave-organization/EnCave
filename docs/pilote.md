@@ -35,6 +35,11 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | 9 | **Restauration d'essai** de la sauvegarde (S2). Le tech lead la jugeait reportable, car la machine la refait chaque nuit. Gardée : elle prouve aussi que la phrase secrète est bonne | Agent. La phrase de Sam ne se colle jamais dans le fil : elle passe par un secret de l'environnement, retiré après l'essai |
 | 10 | **Relevé de départ** : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
 
+**Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
+- une semaine jouée par les testeurs dans une cave ordinaire, puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;
+- le domaine `encave.ch`, avant d'imprimer un code QR ;
+- un essai réel de la traduction par l'IA.
+
 À régler le jour de la mise en service, sans code : un **délai minimum de réservation** plus long que les 2 heures de départ si la cave lit peu ses e-mails, et la **confirmation immédiate**, parce qu'un visiteur n'est pas prévenu quand sa demande reste sans réponse.
 
 ### Ce que Sam doit donner
@@ -49,7 +54,6 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 5. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
 
 ## Pendant le premier mois
-- **Recopier le carnet sans écrire aux clients :** une fois les envois en réel, toute saisie avec un e-mail envoie une confirmation. En attendant, saisir le téléphone seulement ; un client déjà connu avec un e-mail recevrait quand même la confirmation.
 - Export des réservations et des clients à l'écran (promis par la référence, section 9). La commande `pnpm cave:exporter` existe déjà.
 - Une case « payé sur place », sans caisse.
 - Fermeture de vendanges : nommer les réservations touchées, avec un lien.

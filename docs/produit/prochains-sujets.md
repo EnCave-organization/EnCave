@@ -20,9 +20,9 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]]. La suite 
 ## À construire
 
 ### 1. Une semaine jouée comme une vraie cave
-**État :** `prêt`. Aucun écran ne change.
+**État :** `prêt`. Aucun écran ne change. Le terrain se prépare tout de suite ; les testeurs y jouent après les six corrections de [[pilote]], pour ne pas relever ce qu'on corrige déjà.
 
-**Le problème.** Le jour de la mise en service, la cave ouvre une application que personne n'a essayée. Nos deux testeurs jouent toujours une cave de démonstration : « Trois Murets », ou une cave ouverte avec une adresse d'essai, que le code traite aussi en démonstration.
+**Le problème.** Le jour de la mise en service, la cave ouvre une application où aucun testeur n'a passé une semaine. Un seul test automatique couvre son premier jour. Nos deux testeurs jouent toujours une cave de démonstration : « Trois Murets », ou une cave ouverte avec une adresse d'essai, que le code traite aussi en démonstration.
 - **D'où on le sait :** lu dans le code le 25.12 (`src/db/inscription.ts`, `src/domaine/paiement/disponibilite.ts`). Une vraie cave a d'autres écrans de paiement, un code de connexion qui ne s'affiche pas, et parfois une attente de validation.
 
 **Ce qui change.** Le terrain d'essai sait ouvrir une cave ordinaire, sans rien affaiblir en production. La `secretaire-cave` et le `vigneron-novice` y jouent le parcours entier : inscription, première offre, lien, réservation d'un visiteur en allemand, samedi, lendemain.
@@ -37,7 +37,7 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]]. La suite 
 **État :** `prêt`, à coder après les corrections 1, 3 et 4 de [[pilote]], qui touchent le même formulaire.
 
 **Le problème.** Une cave démarre un mardi avec vingt réservations dans son carnet. Une fois les e-mails en réel, chaque ligne recopiée avec une adresse envoie une confirmation. Vingt clients reçoivent un message pour une visite réglée au téléphone il y a un mois.
-- **D'où on le sait :** vu par la `secretaire-cave` le 25.12, et vérifié dans le code. Le formulaire annonce la confirmation, sans choix. [[pilote]] le range dans le premier mois ; je le remonte, parce que le carnet se recopie le premier jour.
+- **D'où on le sait :** vu par la `secretaire-cave` le 25.12, et vérifié dans le code. Le formulaire annonce la confirmation, sans choix. Il passe avant la première cave, parce que le carnet se recopie le premier jour.
 
 **Ce qui change pour la cave.** Dans « Nouvelle réservation », une case « Ne pas envoyer de confirmation ».
 - Décochée au départ. Après un enregistrement coché, la saisie suivante la garde cochée et le dit.
@@ -111,7 +111,7 @@ La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'
 **Hors sujet :** tableau de bord, graphiques, chiffre d'affaires du vin, statistiques E18.
 
 ### Déjà notés dans [[progression]], du rang 1
-- **Fiche Google (E9), maquette :** `attend une cave`. Elle se dessine à la deuxième cave en service, après les maquettes de l'alerte et du bilan. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
+- **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après les maquettes de l'alerte et du bilan. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
 - **Alertes à la cave par WhatsApp (E4.4) :** `attend Sam`, l'application Meta d'EnCave.
 - **Relier Gmail et Outlook à l'assistant (E6.1) :** `attend une cave`. D'abord vérifier la règle de sécurité de Google pour lire Gmail.
 - **Paiement en ligne d'une offre que la cave valide elle-même (E8) :** `attend une cave` qui le demande.
@@ -154,7 +154,7 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 
 ## À trancher par Sam
 1. **La première cave s'inscrit-elle elle-même, toi à côté ?** Je recommande oui : c'est le seul moyen de voir si une cave peut démarrer seule (H-25). [[technique/bascule-reel]], étape 3, prévoit aujourd'hui qu'un agent prépare tout.
-2. **L'assistant dès la première semaine chez elle ?** Je recommande oui, en brouillon seulement : elle relit et envoie elle-même. Il faut d'abord un essai réel de chaque usage de l'IA. [[pilote]] demande aujourd'hui cent vraies demandes avant, et une petite cave mettrait des mois à les réunir.
+2. **L'assistant dès la première semaine chez elle ?** Je recommande oui, en brouillon seulement : elle relit et envoie elle-même. Il faut d'abord un essai réel de chaque usage de l'IA. Si c'est non, il faudra le cacher : aujourd'hui, toute cave inscrite le voit au menu. [[pilote]] demande aujourd'hui cent vraies demandes avant, et une petite cave mettrait des mois à les réunir.
 3. **Montrer aux vignerons ce que les IA disent de leur cave ?** Tu avais refusé d'envoyer des audits (D-030). Ici rien ne part : c'est toi qui le montres, assis avec eux. Je recommande oui.
 
 La question du goût des visiteurs (pari 3) est déjà posée dans [[produit/vision-ia-2031]], section 9, question 2. Sans ton oui, ce pari s'arrête à la note interne.

@@ -971,10 +971,10 @@ maj: 2026-12-25
 **Statut :** active
 
 ## D-146 · 25.12.2026 · Le périmètre du MVP et l'ordre de la suite
-**Décision :** (1) Le MVP, c'est le carnet, le lien de réservation, les messages dans la langue du visiteur et la journée du samedi, avec paiement sur place ([[produit/mvp]]). (2) Avant la première cave, les testeurs jouent une semaine dans une cave ordinaire, pas dans une cave de démonstration. (3) Viennent ensuite le carnet recopié sans écrire aux clients, puis le retrait des entrées qui ne marchent pas chez une vraie cave. (4) `encave.ch` et l'essai réel de la traduction passent avant la première cave. (5) La maquette de la fiche Google (E9) attend la deuxième cave en service ; le rang 2 reste seulement préparé.
-**Pourquoi :** demande de Sam du 25.12.2026. Dans le code, une cave ouverte avec une adresse d'essai devient une démonstration : elle encaisse en simulation et montre son code. Personne n'a donc essayé ce que verra une vraie cave. Un code QR imprimé avec l'adresse de Vercel serait à refaire.
+**Décision :** (1) Le MVP, c'est le carnet, le lien de réservation, les messages dans la langue du visiteur et la journée du samedi, avec paiement sur place ([[produit/mvp]]). (2) Avant la première cave, les testeurs jouent une semaine dans une cave ordinaire, pas dans une cave de démonstration. (3) Viennent ensuite le carnet recopié sans écrire aux clients, puis le retrait des entrées qui ne marchent pas chez une vraie cave, tous deux avant la première cave. (4) `encave.ch` et l'essai réel de la traduction passent avant la première cave. (5) La maquette de la fiche Google (E9) attend la deuxième cave en service ; le rang 2 reste seulement préparé.
+**Pourquoi :** demande de Sam du 25.12.2026. Dans le code, une cave ouverte avec une adresse d'essai devient une démonstration : elle encaisse en simulation et montre son code. Aucun agent testeur n'a donc passé une semaine dans une vraie cave ; un seul test automatique couvre son premier jour. Un code QR imprimé avec l'adresse de Vercel serait à refaire.
 **Limites :** l'état du MVP a été lu dans le code, pas rejoué. Aucune vraie cave n'a parlé.
-**Alternatives écartées :** commencer par le carnet (il attend trois corrections du même formulaire) ; dessiner la fiche Google maintenant (Sam a déjà deux maquettes à valider).
+**Alternatives écartées :** commencer par le carnet (il attend trois corrections du même formulaire) ; dessiner la fiche Google maintenant (les maquettes de l'alerte et du bilan passent avant).
 **Précise :** D-142 (l'epic d'avance attend la deuxième cave) et D-144.
 **Décidé par :** agent
 **Statut :** active
