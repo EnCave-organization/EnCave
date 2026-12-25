@@ -41,6 +41,13 @@ it("S11 — cave validée : les phrases ne changent pas", async () => {
   expect(screen.getByText("Offre publiée : les visiteurs peuvent la réserver.")).toBeVisible();
 });
 
+it.each([["en_attente", /^Aucune offre prête/, /quand ta cave est vérifiée, qu'elle est publiée/], ["validee", /^Aucune offre réservable/, /quand elle est publiée/]])("S11 — aucune offre avec un créneau, cave %s", async (validation, vide, pied) => {
+  Object.assign(e, { validation, etat: "sans_creneau" });
+  render(await PageOffres(avec({})));
+  expect(screen.getByText(vide)).toBeVisible();
+  expect(screen.getByText(pied)).toBeVisible();
+});
+
 it.each([["en_attente", /est prête.*vérifiée/], ["validee", /est maintenant réservable/]])("S11 — premier créneau ajouté, cave %s", async (validation, texte) => {
   e.validation = validation;
   render(await PageDisponibilites(avec({ fait: "horaire", avant: "sans_creneau" })));

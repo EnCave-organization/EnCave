@@ -124,7 +124,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
               <label className="ec-field">
                 <span className="ec-label">Téléphone</span>
                 <input className="ec-input" name="telephone" type="tel" defaultValue={cave.telephone ?? ""} />
-                <span className="ec-help">Pour un client en retard ou perdu : il le trouve dans ses messages et sur la page de sa réservation.</span>
+                <span className="ec-help">Visible sur ta page publique, dans les messages et sur la page de chaque réservation, pour un client en retard ou perdu.</span>
               </label>
               <label className="ec-field">
                 <span className="ec-label">Signature</span>

@@ -21,7 +21,7 @@ it("le téléphone est demandé, facultatif, avec sa raison ; un numéro déjà 
   render(<PasCave cave={{ ...cave, telephone: "027 555 01 20" }} />);
   expect(tel()).toHaveValue("027 555 01 20");
   expect(tel()).not.toBeRequired();
-  expect(screen.getByText("Pour un client en retard ou perdu.")).toBeVisible();
+  expect(screen.getByText("Visible sur ta page publique, pour un client en retard ou perdu.")).toBeVisible();
 });
 
 it("un numéro faux : le champ le dit, et le reste de la saisie est gardé", async () => {

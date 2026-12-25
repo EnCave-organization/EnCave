@@ -241,12 +241,15 @@ export function refusContact(v: string): string | null {
 }
 
 const CHIFFRES_MAX = 15; // norme E.164
+const CHIFFRES_SUISSE = 9; // après +41
 
 /** Un numéro seul, au format international (« +4127… ») pour un lien `tel:` ; rien s'il est mal formé. */
 export function numeroComposable(texte: string): string | null {
   if (!/^\+?[\d\s().\/-]+$/.test(texte) || refusContact(texte)) return null;
   const { telephone } = normaliserContact(texte);
-  return telephone && telephone.length <= CHIFFRES_MAX + 1 ? telephone : null;
+  if (!telephone || telephone.length > CHIFFRES_MAX + 1) return null;
+  // « 027 746 12 34/35 » se recolle en un numéro trop long, qui n'existe pas.
+  return telephone.startsWith(INDICATIF_PAR_DEFAUT) && telephone.length !== INDICATIF_PAR_DEFAUT.length + CHIFFRES_SUISSE ? null : telephone;
 }
 
 /** Le téléphone de la cave (Réglages et premier pas) : un seul numéro complet, ou rien. `null` = accepté. */

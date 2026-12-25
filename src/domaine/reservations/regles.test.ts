@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  refusTelephoneCave,
   heureRetenue,
   separerOffres,
   refusDeplacement,
@@ -19,6 +20,11 @@ import {
 } from "./regles";
 
 const tarif = { modePrix: "par_personne" as const, prixCentimes: 2500, prixEnfantCentimes: 0 };
+
+describe("téléphone de la cave", () => {
+  it.each(["", "027 746 12 34", "0800 800 800", "+33 4 50 12 34 56"])("accepte %j", (v) => expect(refusTelephoneCave(v)).toBeNull());
+  it.each(["027 55", "027 746 12 34/35", "027 746 12 34 / 35", "027 555 01 200", "027 746 12 34 ou 079 555 01 20"])("refuse %j : pas un seul numéro complet", (v) => expect(refusTelephoneCave(v)).toBe(MESSAGES_RESERVATION.telephoneCave));
+});
 
 describe("montant (E3.4)", () => {
   it("par personne, enfant gratuit, une option", () => {

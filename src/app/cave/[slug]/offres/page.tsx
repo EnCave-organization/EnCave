@@ -207,7 +207,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
               </ul>
             ) : (
               <p className="quiet grp-vide">
-                Aucune offre réservable : une offre publiée le devient dès qu&apos;elle a un créneau à venir.
+                Aucune offre {verifiee ? "réservable" : "prête"} : une offre publiée le devient dès qu&apos;elle a un créneau à venir.
               </p>
             )}
           </section>
@@ -228,8 +228,8 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
       )}
 
       <p className="foot">
-        Prix en CHF, TVA incluse. Une offre est réservable quand elle est publiée et qu&apos;elle a au moins un créneau
-        à venir{cave.validation === "validee" ? "" : ", et que ta cave est vérifiée"}.
+        Prix en CHF, TVA incluse. Une offre est réservable quand {verifiee ? "" : "ta cave est vérifiée, qu'"}elle est publiée et qu&apos;elle a au
+        moins un créneau à venir.
       </p>
 
       {message && (
