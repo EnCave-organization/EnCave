@@ -92,3 +92,11 @@ test("la commande ferme sa mission dans le fichier du jour où elle a commencé"
   assert.ok(mission.fin);
   assert.notEqual(noter("debut", "inconnu", "x").status, 0);
 });
+
+test("une mission oubliée ne prend pas le résultat de la suivante", () => {
+  let l = commencer([], { ...base, agent: "codeur", texte: "A" }, a("10:00"));
+  l = commencer(l, { ...base, agent: "codeur", texte: "B" }, a("11:10"));
+  assert.deepEqual(terminer(l, { agent: "codeur" }, a("11:20")).map((x) => x.fin), [null, a("11:20")]);
+  // Seule et longue, elle garde sa vraie fin.
+  assert.equal(terminer(l.slice(0, 1), { agent: "codeur" }, a("11:20"))[0].fin, a("11:20"));
+});

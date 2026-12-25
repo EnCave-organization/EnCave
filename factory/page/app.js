@@ -47,7 +47,7 @@ function journeesDe(donnees) {
 
 // Le direct montre aujourd'hui, même si personne n'a encore commencé.
 function journeeEnDirect(donnees) {
-  const activites = connues(donnees, Date.now() + 24 * 60 * MIN).filter((a) => a.t1 > Date.now() - 24 * 60 * MIN && jourDe(a.t1 === Infinity ? Date.now() : Math.min(a.t1, Date.now())) === jourDe(Date.now()));
+  const activites = parJour(connues(donnees, Date.now() + 24 * 60 * MIN), projet.fuseau).get(jourDe(Date.now())) ?? [];
   return { cle: DIRECT, titre: "En direct", activites, debut: Date.now() - MIN, fin: Date.now(),
     note: "En direct : chaque thread signale ses agents, GitHub ajoute les tests et les fusions. Mise à jour toutes les 15 secondes." };
 }
