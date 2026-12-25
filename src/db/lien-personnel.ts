@@ -3,7 +3,7 @@
  * annuler dans les conditions de l'offre, accepter un prix. Sans compte : le jeton (64 caractères
  * au hasard) est la clé, et il ne vaut que dans la cave de l'adresse (cloisonnement).
  */
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { actualiserAgendas } from "./agendas";
@@ -12,13 +12,13 @@ import { alerterCave } from "./notifications";
 import { abandonnerEnAttente, payeDe, rembourserALAnnulation } from "./argent";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Cave } from "./offres";
-import { lieuDans, textesEnFrancais } from "@/domaine/offres/regles";
+import { lieuDans, optionsReserveesDans, textesEnFrancais } from "@/domaine/offres/regles";
 import { accepterDevis, modifierReservation, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
-import { caves, offreTextes, offres, reservations } from "./schema";
+import { caves, offreOptions, offreTextes, offres, reservations } from "./schema";
 import { creneauxDuJour } from "@/domaine/calendrier/regles";
 import { etatLien, type EtatLien } from "@/domaine/notifications/regles";
 import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/choix";
-import { MOTIF_VISITEUR, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { MOTIF_VISITEUR, type EtatDevis, type OptionReservee, type StatutReservation } from "@/domaine/reservations/regles";
 
 export type ReservationVisiteur = {
   numero: number;
@@ -29,6 +29,8 @@ export type ReservationVisiteur = {
   statut: StatutReservation;
   devis: EtatDevis | null;
   montantCentimes: number | null;
+  /** Les options prises (E1.5), dans la langue affichée. */
+  options: { nom: string; quantite: number }[];
   prixDevisCentimes: number | null;
   offreTitre: string | null;
   typeOffre: TypeOffre;
@@ -69,6 +71,8 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         .select()
         .from(offreTextes)
         .where(and(eq(offreTextes.offreId, r.offreId), eq(offreTextes.langue, langue)));
+      const prises = r.options as OptionReservee[];
+      const options = prises.length ? await tx.select().from(offreOptions).where(eq(offreOptions.offreId, r.offreId)).orderBy(asc(offreOptions.position)) : [];
       const etat = etatLien(r, r.annulationGratuiteHeures, maintenant);
       return {
         numero: r.numero,
@@ -79,6 +83,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         statut: r.statut,
         devis: r.devis,
         montantCentimes: r.montantCentimes,
+        options: optionsReserveesDans({ options, textes: t ? [t] : [] }, prises, langue),
         prixDevisCentimes: r.prixDevisCentimes,
         offreTitre: t && (t.etat === "relu" || langue === LANGUE_DE_SAISIE) ? t.titre : null,
         typeOffre: o.type,

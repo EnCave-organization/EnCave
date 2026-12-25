@@ -36,7 +36,7 @@ export function FormulaireAnnulation({ slug, id, version, telephone, motifs, ref
       {!erreur && prevenu && (
         <label className="ec-field">
           <span className="ec-label">Un mot pour le visiteur (facultatif)</span>
-          <textarea className="ec-input" name="mot" rows={3} placeholder="Il sera ajouté au message d'annulation, dans sa langue." />
+          <textarea className="ec-input" name="mot" rows={3} placeholder="Écris en français : il sera ajouté au message tel quel." />
         </label>
       )}
       <p className="quiet">

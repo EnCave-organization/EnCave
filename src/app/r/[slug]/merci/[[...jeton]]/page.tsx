@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Lien } from "@/composants/attente";
 import { trouverCavePublique } from "@/db/offres";
 import { lireParJeton } from "@/db/lien-personnel";
-import { langueDuModule } from "@/domaine/module/regles";
+import { delaiReponse, langueDuModule } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
 import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
@@ -34,7 +34,7 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
   const L = LIBELLES[langue];
   const annulee = r && estAnnulee(r.statut);
   const [titre, texte] = annulee ? [TEXTES_LIEN[langue].annulee, null] :
-    r?.statut === "demandee" ? (r.devis ? [T.devis, T.devisFin] : [T.demande, T.demandeTexte(cave.demandeDelaiHeures)]) : [T.fait, T.faitTexte];
+    r?.statut === "demandee" ? (r.devis ? [T.devis, T.devisFin] : [T.demande, T.demandeTexte(delaiReponse(r.date, r.heure, cave.demandeDelaiHeures, new Date()))]) : [T.fait, T.faitTexte];
 
   return (
     <Coquille visite={r} cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/merci${jeton?.[0] ? `/${jeton[0]}` : ""}`}>

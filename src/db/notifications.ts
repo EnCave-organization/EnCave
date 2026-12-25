@@ -9,8 +9,8 @@ import { and, asc, eq, inArray, isNull, lt, not, notInArray, or, sql, type SQL }
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { pourChaqueCave } from "./soir";
 import type { Cave } from "./offres";
-import { lieuDans } from "@/domaine/offres/regles";
-import { caves, membres, messagesCave, messagesVisiteur, modelesMessages, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
+import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
+import { caves, membres, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { fichierAgenda } from "@/domaine/notifications/ics";
@@ -36,7 +36,7 @@ import { MODELES_DEPART, type Modele } from "@/domaine/notifications/textes";
 import { payeNet } from "@/domaine/paiement/regles";
 import { avisPermis, lienAvisValide, merciDu, MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
-import { STATUTS_ANNULES, type TypeMessage } from "@/domaine/reservations/regles";
+import { STATUTS_ANNULES, type OptionReservee, type TypeMessage } from "@/domaine/reservations/regles";
 
 /** L'adresse publique de l'application, pour les liens des messages. */
 export function adresseApp(env: Record<string, string | undefined> = process.env): string {
@@ -308,16 +308,26 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
   return compte;
 }
 
+type TexteEnBase = typeof offreTextes.$inferSelect;
+const lireTextes = async (tx: Transaction, offreIds: string[]): Promise<TexteEnBase[]> =>
+  offreIds.length ? tx.select().from(offreTextes).where(inArray(offreTextes.offreId, offreIds)) : [];
+
 /** Les titres relus des offres, par langue : un visiteur ne lit que des textes relus dans sa langue (E1.7, règle E4). */
-async function titresParLangue(tx: Transaction, offreIds: string[]) {
-  const t = offreIds.length ? await tx.select().from(offreTextes).where(inArray(offreTextes.offreId, offreIds)) : [];
+function titresParLangue(t: TexteEnBase[]) {
   return (offreId: string, langue: Langue) => t.find((x) => x.offreId === offreId && x.langue === langue && (x.etat === "relu" || langue === LANGUE_DE_SAISIE))?.titre.trim() || null;
 }
 
-/** E4.1 — Le lieu dit au visiteur dans sa langue (traduction relue, sinon le lieu de l'offre). Lu une fois par envoi. */
-async function lieuxParLangue(tx: Transaction, cave: Pick<Cave, "adresse">, os: { id: string; lieu: string }[]) {
-  const t = os.length ? await tx.select().from(offreTextes).where(inArray(offreTextes.offreId, os.map((o) => o.id))) : [];
+/** E4.1 — Le lieu dit au visiteur dans sa langue (traduction relue, sinon le lieu de l'offre). */
+function lieuxParLangue(t: TexteEnBase[], cave: Pick<Cave, "adresse">) {
   return (o: { id: string; lieu: string }, langue: Langue) => lieuDans({ lieu: o.lieu, textes: t.filter((x) => x.offreId === o.id) }, langue, cave.adresse);
+}
+
+/** E1.5 — Les options prises, dites au visiteur dans sa langue. Une requête pour tout l'envoi, aucune si personne n'en a pris. */
+async function optionsParLangue(tx: Transaction, t: TexteEnBase[], rs: (typeof reservations.$inferSelect)[]) {
+  const ids = [...new Set(rs.filter((r) => (r.options as OptionReservee[]).length).map((r) => r.offreId))];
+  const toutes = ids.length ? await tx.select().from(offreOptions).where(inArray(offreOptions.offreId, ids)).orderBy(asc(offreOptions.position)) : [];
+  return (r: typeof reservations.$inferSelect, langue: Langue) =>
+    optionsReserveesDans({ options: toutes.filter((o) => o.offreId === r.offreId), textes: t.filter((x) => x.offreId === r.offreId) }, r.options as OptionReservee[], langue);
 }
 
 async function modelesDeLaCave(tx: Transaction) {
@@ -333,8 +343,10 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(inArray(reservations.id, [...new Set(mv.map((m) => m.reservationId))]));
   const os = await tx.select().from(offres).where(inArray(offres.id, [...new Set(rs.map((x) => x.r.offreId))]));
-  const titre = await titresParLangue(tx, os.map((x) => x.id));
-  const lieu = await lieuxParLangue(tx, cave, os);
+  const textes = await lireTextes(tx, os.map((x) => x.id));
+  const titre = titresParLangue(textes);
+  const lieu = lieuxParLangue(textes, cave);
+  const options = await optionsParLangue(tx, textes, rs.map((x) => x.r));
   const modele = await modelesDeLaCave(tx);
   // E8.5 — Ce qui est payé en ligne, pour le reçu dans la confirmation et le rappel. Une requête pour tout l'envoi.
   const argent = await tx.select().from(paiements).where(inArray(paiements.reservationId, rs.map((x) => x.r.id)));
@@ -366,6 +378,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
       lieu: lieu(o, m.langue),
       modePrix: o.modePrix,
       montantCentimes: r.montantCentimes,
+      options: options(r, m.langue),
       numero: r.numero,
       nom: v.nom,
       lien,
@@ -401,12 +414,12 @@ async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.
   const ids = [...new Set(mc.map((m) => m.reservationId).filter((x): x is string => !!x))];
   const jours = [...new Set(mc.map((m) => m.jour).filter((x): x is string => !!x))];
   const rs = await tx
-    .select({ r: reservations, nom: visiteurs.nom })
+    .select({ r: reservations, nom: visiteurs.nom, telephone: visiteurs.telephone, email: visiteurs.email })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(or(ids.length ? inArray(reservations.id, ids) : sql`false`, jours.length ? inArray(reservations.date, jours) : sql`false`))
     .orderBy(asc(reservations.heure));
-  const titre = await titresParLangue(tx, [...new Set(rs.map((x) => x.r.offreId))]);
+  const titre = titresParLangue(await lireTextes(tx, [...new Set(rs.map((x) => x.r.offreId))]));
   const titreFr = (offreId: string) => titre(offreId, LANGUE_DE_SAISIE) ?? "Sans titre";
   const espace = `${adresse}/cave/${cave.slug}`;
   return mc.map((m) => {
@@ -414,7 +427,7 @@ async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.
     if (m.type === "resume") {
       const lignes = rs
         .filter((x) => x.r.date === m.jour && !STATUTS_ANNULES.includes(x.r.statut))
-        .map((x) => ({ heure: x.r.heure, titreOffre: titreFr(x.r.offreId), nom: x.nom, personnes: x.r.adultes + x.r.enfants, langue: x.r.langue, statut: x.r.statut }));
+        .map((x) => ({ heure: x.r.heure, titreOffre: titreFr(x.r.offreId), nom: x.nom, personnes: x.r.adultes + x.r.enfants, langue: x.r.langue, statut: x.r.statut, options: x.r.options as OptionReservee[], remarques: x.r.remarques }));
       rendu = rendreResume({ caveNom: cave.nom, date: m.jour!, lignes, lien: `${espace}/agenda?v=jour&d=${m.jour}` });
     } else {
       const x = rs.find((y) => y.r.id === m.reservationId)!;
@@ -426,6 +439,10 @@ async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.
         heure: x.r.heure,
         personnes: x.r.adultes + x.r.enfants,
         nom: x.nom,
+        telephone: x.telephone,
+        email: x.email,
+        options: x.r.options as OptionReservee[],
+        remarques: x.r.remarques,
         langue: x.r.langue,
         lien: `${espace}/reservations/${x.r.id}`,
         details: m.details as Record<string, unknown>,
@@ -467,8 +484,10 @@ export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, mode
         .limit(1);
       if (!x) return null;
       const [o] = await tx.select().from(offres).where(eq(offres.id, x.r.offreId));
-      const titre = await titresParLangue(tx, [o.id]);
-      const lieu = await lieuxParLangue(tx, cave, [o]);
+      const textes = await lireTextes(tx, [o.id]);
+      const titre = titresParLangue(textes);
+      const lieu = lieuxParLangue(textes, cave);
+      const options = await optionsParLangue(tx, textes, [x.r]);
       const montant = x.r.montantCentimes ?? 0;
       return rendreMessageVisiteur({
         type,
@@ -482,6 +501,7 @@ export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, mode
         lieu: lieu(o, langue),
         modePrix: o.modePrix,
         montantCentimes: x.r.montantCentimes,
+        options: options(x.r, langue),
         numero: x.r.numero,
         nom: x.nom,
         lien: lienPersonnel(adresseApp(), cave.slug, x.r.jeton),
@@ -513,17 +533,20 @@ export function lireModeles(caveId: string, b?: Base): Promise<ReglagesMessages>
   );
 }
 
-/** Les compteurs de la boîte d'envoi (réglages). */
-export function compterEnvois(caveId: string, b?: Base): Promise<Record<EtatEnvoi, number>> {
+/** Les compteurs de la boîte d'envoi (réglages). Un client sans e-mail n'est pas un envoi raté : il se compte à part, une fois. */
+export function compterEnvois(caveId: string, b?: Base): Promise<{ etats: Record<EtatEnvoi, number>; sansEmail: number }> {
   return avecCave(
     caveId,
     async (tx) => {
-      const lignes = await tx.execute<{ etat: EtatEnvoi; n: number }>(
-        sql`select etat, count(*)::int as n from (select etat from messages_visiteur union all select etat from messages_cave) m group by etat`,
+      const lignes = await tx.execute<{ etat: EtatEnvoi; n: number; sans_email: number }>(
+        sql`select etat, count(*) filter (where sans_email is null)::int as n, count(distinct sans_email)::int as sans_email from (
+          select m.etat, case when m.etat = 'bloque' and m.erreur = ${ERREUR_DE.sans_adresse} and v.email is null then r.visiteur_id end as sans_email
+            from messages_visiteur m join reservations r on r.id = m.reservation_id join visiteurs v on v.id = r.visiteur_id
+          union all select etat, null from messages_cave) m group by etat`,
       );
-      const compte = { a_envoyer: 0, en_cours: 0, envoye: 0, simule: 0, bloque: 0, echec: 0 } as Record<EtatEnvoi, number>;
-      for (const l of lignes.rows) compte[l.etat] = l.n;
-      return compte;
+      const etats = { a_envoyer: 0, en_cours: 0, envoye: 0, simule: 0, bloque: 0, echec: 0 } as Record<EtatEnvoi, number>;
+      for (const l of lignes.rows) etats[l.etat] = l.n;
+      return { etats, sansEmail: lignes.rows.reduce((n, l) => n + l.sans_email, 0) };
     },
     b,
   );

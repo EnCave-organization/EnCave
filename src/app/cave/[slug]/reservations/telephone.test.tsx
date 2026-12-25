@@ -9,7 +9,7 @@ import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 let role = "proprietaire";
 vi.mock("../donnees", () => ({ caveOu404: () => ({ acces: { role } }) }));
-vi.mock("./actions", () => ({ enregistrer: vi.fn(), modifier: vi.fn(), presence: vi.fn(), rembourser: vi.fn() }));
+vi.mock("./actions", () => ({ enregistrer: vi.fn(), modifier: vi.fn(), presence: vi.fn(), rembourser: vi.fn(), annuler: vi.fn() }));
 vi.mock("../aujourdhui/actions", () => ({ noteDuJour: vi.fn() }));
 vi.mock("@/db/reservations", () => ({
   chargerListe: () => ({ lignes: [], aVenir: 0, aTraiter: 1, offres: [] }),
@@ -139,9 +139,16 @@ it.each([true, false])("le toast de remboursement respecte le canal du visiteur 
       searchParams: Promise.resolve({ fait: "remboursee" }),
     }));
     expect(screen.getByText(possible
-      ? "Remboursement fait. Le message au visiteur est prêt."
+      ? "Remboursement fait. Un message part au visiteur."
       : "Remboursement fait.")).toBeVisible();
   } finally {
     controle.mockRestore();
   }
+});
+
+it("S1 — la case du mot pour le visiteur dit qu'il part tel quel, sans promettre une traduction", async () => {
+  const { FormulaireAnnulation } = await import("./[id]/annuler/formulaire");
+  render(<FormulaireAnnulation slug="cave" id="1" version="v" motifs={["Météo"]} refus={false} prevenu="Hans sera prévenu en allemand." retour="/" />);
+  const mot = screen.getByLabelText("Un mot pour le visiteur (facultatif)");
+  expect(mot).toHaveAttribute("placeholder", "Écris en français : il sera ajouté au message tel quel.");
 });

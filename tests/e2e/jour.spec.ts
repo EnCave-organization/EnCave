@@ -74,7 +74,7 @@ test.describe("E7 — Jour J et suivi", () => {
     await expect(demande.getByRole("link", { name: "Refuser" })).toBeVisible();
     await demande.getByRole("button", { name: "Confirmer" }).click();
     await expect(page).toHaveURL(/\/aujourdhui\?/);
-    await expect(page.getByText("Réservation confirmée. Le message au visiteur est prêt.")).toBeVisible();
+    await expect(page.getByText("Réservation confirmée. Aucun message n'est envoyé au visiteur.")).toBeVisible();
     await page.locator(".ec-toast a", { hasText: "Voir" }).click();
     await expect(page.locator(".backlink")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

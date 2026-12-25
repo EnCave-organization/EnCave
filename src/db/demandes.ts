@@ -259,13 +259,16 @@ export async function noterQuestion(caveId: string, voix: boolean, b?: Base): Pr
 
 export type LigneDemande = Pick<Demande, "id" | "canal" | "expediteurNom" | "expediteurContact" | "sujet" | "texte" | "recueLe" | "etat" | "langue" | "raison" | "date">;
 
-/** E6.9 — La boîte de réception : à traiter (ou traitées), la plus récente d'abord, et les compteurs. */
+/**
+ * E6.9 — La boîte de réception : à traiter (ou traitées), la plus récente d'abord, et les compteurs.
+ * `reservations` : les demandes de réservation en attente, comptées comme « À faire » et le filtre « À traiter ».
+ */
 export function listerDemandes(
   caveId: string,
   filtre: "traiter" | "traitees",
   maintenant: Date = new Date(),
   b?: Base,
-): Promise<{ liste: LigneDemande[]; aTraiter: number; ignoreesSemaine: number }> {
+): Promise<{ liste: LigneDemande[]; aTraiter: number; reservations: number; ignoreesSemaine: number }> {
   return avecCave(
     caveId,
     async (tx) => {
@@ -288,12 +291,12 @@ export function listerDemandes(
         .where(filtre === "traiter" ? inArray(demandes.etat, ouverts) : notInArray(demandes.etat, ouverts))
         .orderBy(desc(demandes.recueLe))
         .limit(REGLAGES_ASSISTANT.listeMax);
-      const [{ n }] = await tx
-        .select({ n: sql<number>`count(*)::int` })
+      const [{ n, enAttente }] = await tx
+        .select({ n: sql<number>`count(*)::int`, enAttente: sql<number>`(select count(*)::int from ${reservations} where ${reservations.statut} = 'demandee')` })
         .from(demandes)
         .where(inArray(demandes.etat, [...ETATS_A_TRAITER]));
       const [ign] = await tx.select({ nombre: demandesIgnorees.nombre }).from(demandesIgnorees).where(eq(demandesIgnorees.semaine, lundiDe(dateLocale(maintenant))));
-      return { liste, aTraiter: n, ignoreesSemaine: ign?.nombre ?? 0 };
+      return { liste, aTraiter: n, reservations: enAttente, ignoreesSemaine: ign?.nombre ?? 0 };
     },
     b,
   );

@@ -10,6 +10,7 @@ import {
   groupeCatalogue,
   lieuDans,
   nomsOptionsDans,
+  optionsReserveesDans,
   optionsChangees,
   manquesDans,
   bandeauLangues,
@@ -354,6 +355,11 @@ describe("Refonte — les options dans la langue du visiteur (D-091)", () => {
     expect(nomsOptionsDans({ ...offre, textes: [de] }, "de")).toEqual(["Käseplatte", "Bouteille à emporter"]);
     const plus = { ...offre, options: [...offre.options, { nom: "Visite de la cave", prixCentimes: 0 }] };
     expect(nomsOptionsDans(plus, "de")).toEqual(["Käseplatte", "Flasche zum Mitnehmen", "Visite de la cave"]);
+  });
+  it("S5 — les options d'une réservation dans la langue du visiteur ; retirée de l'offre depuis, son nom français", () => {
+    const prises = [{ nom: "Bouteille à emporter", quantite: 2 }, { nom: "Raclette", quantite: 1 }, { nom: "Plateau de fromages", quantite: 0 }];
+    expect(optionsReserveesDans(offre, prises, "de")).toEqual([{ nom: "Flasche zum Mitnehmen", quantite: 2 }, { nom: "Raclette", quantite: 1 }]);
+    expect(optionsReserveesDans(offre, prises, "fr")[0].nom).toBe("Bouteille à emporter");
   });
   it("les noms français changent : changement repéré (les traductions repassent à relire)", () => {
     expect(optionsChangees(offre.options, [{ nom: "Plateau de fromages" }, { nom: "Bouteille à emporter" }])).toBe(false);

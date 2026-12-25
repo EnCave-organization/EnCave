@@ -33,8 +33,9 @@ maj: 2026-12-25
 
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites, sauf le retrait de l'ancienne colonne `flux_jeton` ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain est prêt : `scripts/terrain-essai.sh ordinaire` ([[tests-metier/terrain]]).
+- [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine d'une vraie cave est jouée ; ses restes sont dans [[tests-metier/points-ouverts]].
 - [ ] **Pris le 25.12.2026, ne pas reprendre :** PR D, B, E et F par le thread « Coder la suite du MVP ».
+- [ ] **Pris le 25.12.2026 par le thread « Trouver ce qui manque au pilote » :** les écarts marqués « pris » dans [[tests-metier/points-ouverts]] (fiche d'une offre, premiers pas).
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois D mergée.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -151,6 +152,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Une semaine jouée comme une vraie cave
+- La `secretaire-cave` et le `vigneron-novice` ont chacun ouvert une cave ordinaire et joué une semaine. Un seul écart bloquait la première cave : le mot écrit pour refuser une demande n'arrivait pas à un client allemand. Corrigé, avec sept autres points sur les messages (D-156).
+- Le reste est trié dans [[tests-metier/points-ouverts]]. Rapports et captures : fichiers du projet, dossier `pilote/semaine/`.
+
 ### 25.12.2026 — Les corrections du pilote
 - Table ronde, puis les corrections de l'application (PR 162, 168 et celle des messages non partis) : langue ajoutée, heure libre, coupure de réseau, e-mail incomplet, messages non partis dans « À faire », « Un souci ? », lien secret de l'agenda dans sa table (D-151).
 - Les deux testeurs ont rejoué leur semaine : rien de cassé. Gênes gardées pour plus tard : le nom ou l'e-mail d'un client connu est gardé sans le dire, aller directement à un mois, « Prochaine visite » à toucher, une marque sur une nouvelle réservation du site, « 1 libres ».
@@ -167,18 +172,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam : « il faut vraiment un assistant qui discute, parle, questionne ». Fait (D-143) : l'IA mène la conversation avec des outils de recherche, prépare des fiches, et la cave valide. Essayé avec la vraie IA sur un aperçu Vercel.
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
 
-### 25.12.2026 — Le MVP et la suite
-- Demande de Sam : lancer le `directeur-produit` sur le MVP et la suite. Rendu dans [[produit/mvp]] et [[produit/prochains-sujets]] (D-146) : on joue d'abord une semaine comme une vraie cave, puis le carnet, puis on cache ce qui ne marche pas chez elle. La fiche Google recule à la deuxième cave. Sam a répondu (D-147) : la première cave s'inscrit elle-même, avec l'assistant en brouillon dès la première semaine.
-- Puis Sam a demandé des jalons « niveau suisse » et a choisi : la Suisse entière, Vaud en deuxième, environ cent caves (D-149, [[produit/jalons-suisse]]). Le souvenir de dégustation peut être envoyé au visiteur, d'abord à la main chez la première cave (D-154).
-
-### 25.12.2026 — Le directeur produit
-- Demande de Sam : un agent ambitieux qui alimente la roadmap et, à terme, pilote la routine « Avancer la roadmap ». Fait (D-144), avec sa première liste. À juger après deux semaines.
-- Sam accepte les alertes sur le téléphone et le bilan du mois : dans la référence (E4.7, E4.8, D-145), maquettes à faire.
-
 ### Avant
 - 25.12.2026 — Un brouillon allemand ou anglais de l'assistant se lit aussi en français, sans appel à l'IA : c'est le même message composé deux fois.
 - 25.12.2026 — Le journal compte dès le premier jour ce que fait l'assistant : brouillons envoyés tels quels, corrigés ou refaits à la main, questions posées, réservations inscrites. Des oui et des non, jamais un texte. Un brouillon de plusieurs lignes garde maintenant sa lecture en français une fois validé.
 - 25.12.2026 — Pages légales liées sur la vitrine et lisibles au téléphone ; la même offre ouverte dans deux onglets ne s'écrase plus ; une traduction refusée par l'IA le dit.
+- 25.12.2026 — MVP cadré ([[produit/mvp]], D-146, D-147) et jalons suisses choisis par Sam : la Suisse entière, Vaud en deuxième, environ cent caves (D-149, [[produit/jalons-suisse]]). Le souvenir de dégustation peut être envoyé au visiteur (D-154).
+- 25.12.2026 — Agent `directeur-produit` et sa première liste (D-144), à juger après deux semaines. Sam accepte les alertes sur le téléphone et le bilan du mois (D-145).
 - 25.12.2026 — Vidéo du jour, demandée par Sam : chaque soir vers 23 h, routine et recette `scripts/video-du-jour/` (D-155). À suivre : son premier passage ; à juger après deux semaines.
 - 25.12.2026 — Skill `verify` : lancer l'application et essayer de la casser avant un merge qui la change (D-140).
 - 25.12.2026 — La file des codeurs : demande de Sam, avis du `directeur-produit` et du `tech-lead`, sept PR planifiées, recoupées avec le pilote et la Suisse (D-152). Trouvé en route : en réel, la démo aurait envoyé de vrais e-mails.

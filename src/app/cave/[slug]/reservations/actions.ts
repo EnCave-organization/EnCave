@@ -89,10 +89,11 @@ async function faire(slug: string, chemin: string, ecrire: () => Promise<unknown
   redirect(avec(chemin, { fait }));
 }
 
-/** Comme `faire`, mais le succès ramène à l'écran de départ ; un refus reste sur la fiche, qui l'explique. */
-async function faireEtRevenir(slug: string, id: string, retour: string, ecrire: () => Promise<unknown>, fait: string) {
+/** Comme `faire`, mais le succès ramène à l'écran de départ, avec le message que rend `ecrire` ; un refus reste sur la fiche, qui l'explique. */
+async function faireEtRevenir(slug: string, id: string, retour: string, ecrire: () => Promise<string>) {
+  let fait: string;
   try {
-    await ecrire();
+    fait = await ecrire();
   } catch (e) {
     // La fiche garde l'écran de départ, pour que « ← » y mène encore.
     if (e instanceof SaisieReservationRefusee) redirect(avec(fiche(slug, id), { erreur: `r-${cleDe(e.message)}`, de: retour }));
@@ -221,7 +222,10 @@ export async function annuler(slug: string, id: string, _avant: EtatFormulaire, 
 export async function confirmer(slug: string, id: string, fd: FormData) {
   const c = await cave(slug, "gerer_reservations", fiche(slug, id));
   const retour = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
-  await faireEtRevenir(slug, id, retour, () => confirmerDemande(c.id, id, undefined, texte(fd, "version")), "confirmee");
+  await faireEtRevenir(slug, id, retour, async () => {
+    const email = await confirmerDemande(c.id, id, undefined, texte(fd, "version"));
+    return peutPrevenir(c.validation, email) ? "confirmee" : "confirmee-sans-message";
+  });
 }
 
 export async function presence(slug: string, id: string, statut: "venue" | "absente" | "confirmee", version: string) {
@@ -239,7 +243,10 @@ export async function chiffrer(slug: string, id: string, fd: FormData) {
 export async function accepter(slug: string, id: string, fd: FormData) {
   const c = await cave(slug, "gerer_reservations", fiche(slug, id));
   const retour = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
-  await faireEtRevenir(slug, id, retour, () => accepterDevis(c.id, id, undefined, texte(fd, "version")), "acceptee");
+  await faireEtRevenir(slug, id, retour, async () => {
+    await accepterDevis(c.id, id, undefined, texte(fd, "version"));
+    return "acceptee";
+  });
 }
 
 /** Glisser une réservation dans l'agenda (D-062), après confirmation. */

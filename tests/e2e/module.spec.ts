@@ -330,7 +330,7 @@ test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « �
   await expect(ligne.getByRole("link", { name: "Refuser" })).toHaveAttribute("href", /\/annuler\?refus=1/);
   await ligne.getByRole("button", { name: "Confirmer" }).click();
   await expect(page).toHaveURL(/f=traiter/);
-  await expect(page.getByText("Réservation confirmée. Le message au visiteur est prêt.")).toBeVisible();
+  await expect(page.getByText("Réservation confirmée. Aucun message n'est envoyé au visiteur.")).toBeVisible();
   await expect(page.getByRole("link", { name: nom })).toHaveCount(0);
   await sansDefilementHorizontal(page);
 });

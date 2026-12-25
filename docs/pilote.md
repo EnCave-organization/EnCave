@@ -11,7 +11,7 @@ maj: 2026-12-25
 ## Verdict
 Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manquait **six corrections dans l'application** ; il reste **quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont faites (D-141), sauf le retrait de l'ancienne colonne `flux_jeton`, qui attend l'accord de Sam.
 
-**Rejoué le 25.12.2026 après les corrections**, chaque testeur dans une cave neuve inscrite pour l'essai : samedi 14 h 30, dimanche 15 h, mariage en septembre 2027, coupure de réseau, e-mail incomplet. Rien de cassé. Consigne pour l'installation : **recopier le carnet avant d'activer les vrais envois**, sinon chaque client repris avec un e-mail reçoit une confirmation. Une cave inscrite en `.example` compte comme une démonstration : le parcours exact d'une vraie cave reste à jouer.
+**Rejoué le 25.12.2026 après les corrections**, chaque testeur dans une cave neuve inscrite pour l'essai : samedi 14 h 30, dimanche 15 h, mariage en septembre 2027, coupure de réseau, e-mail incomplet. Rien de cassé. Consigne pour l'installation : **recopier le carnet avant d'activer les vrais envois**, sinon chaque client repris avec un e-mail reçoit une confirmation. **Puis une semaine entière dans une cave ordinaire, le même jour** (D-146) : un écart bloquait, le mot de refus perdu pour un client allemand ; il est corrigé (D-156). Les gênes qui restent sont dans [[tests-metier/points-ouverts]].
 
 Le tech lead disait « aucun changement de l'application ne bloque ». Les deux testeurs montrent le contraire : une réservation prise au téléphone peut être impossible à noter ou se perdre. Le chef de cave retient l'avis des testeurs.
 
@@ -38,7 +38,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | 10 | **Relevé de départ**, au début du rendez-vous, avant l'inscription : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
 
 **Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
-- une semaine jouée par les testeurs dans une cave ordinaire, puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;
+- ~~une semaine jouée par les testeurs dans une cave ordinaire~~ (faite), puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;
 - les mesures du premier jour, et une démo qui n'envoie jamais de vrai e-mail (D-152) : l'ordre et la routine qui les prend sont dans la file de [[produit/prochains-sujets]] ;
 - le domaine `encave.ch`, avant d'imprimer un code QR ;
 - un essai réel de chaque usage de l'IA : traduction, dictée, assistant.

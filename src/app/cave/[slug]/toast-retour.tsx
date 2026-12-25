@@ -4,11 +4,12 @@ import { messageDe } from "@/lib/message";
 
 /** Les messages d'une action faite sur une fiche de réservation, montrés sur l'écran où l'on revient. */
 export const MESSAGES_RETOUR: Record<string, string> = {
-  confirmee: "Réservation confirmée. Le message au visiteur est prêt.",
+  confirmee: "Réservation confirmée. Un message part au visiteur.",
+  "confirmee-sans-message": "Réservation confirmée. Aucun message n'est envoyé au visiteur.",
   acceptee: "Prix accepté : la réservation est confirmée.",
-  refusee: "Demande refusée. Le message au visiteur est prêt.",
+  refusee: "Demande refusée. Un message part au visiteur.",
   "refusee-sans-message": "Demande refusée. Aucun message n'est envoyé au visiteur.",
-  annulee: "Réservation annulée. Le message au visiteur est prêt.",
+  annulee: "Réservation annulée. Un message part au visiteur.",
   "annulee-sans-message": "Réservation annulée. Aucun message n'est envoyé au visiteur.",
 };
 

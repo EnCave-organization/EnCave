@@ -317,6 +317,12 @@ export function nomsOptionsDans(offre: Pick<Offre, "options" | "textes">, langue
   return offre.options.map((o, i) => traduits[i]?.trim() || o.nom);
 }
 
+/** Les options prises par une réservation, dites au visiteur dans sa langue. Une option retirée de l'offre depuis garde son nom français. */
+export function optionsReserveesDans(offre: Pick<Offre, "options" | "textes">, prises: { nom: string; quantite: number }[], langue: Langue): { nom: string; quantite: number }[] {
+  const noms = nomsOptionsDans(offre, langue);
+  return prises.filter((p) => p.quantite > 0).map((p) => ({ nom: noms[offre.options.findIndex((o) => o.nom === p.nom)] ?? p.nom, quantite: p.quantite }));
+}
+
 /** Une adresse reprise telle quelle ne nécessite pas de mention de langue. */
 export function lieuRedige(lieu: string, adresse: string): boolean {
   const nettoyer = (texte: string) => texte.trim().replace(/\s+/g, " ");

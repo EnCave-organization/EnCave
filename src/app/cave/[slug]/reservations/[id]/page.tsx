@@ -58,7 +58,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
   const prevenu = peutPrevenir(cave.validation, v.email);
   const message = q.fait === "remboursee" && prevenu
-    ? "Remboursement fait. Le message au visiteur est prêt."
+    ? "Remboursement fait. Un message part au visiteur."
     : messageDe(MESSAGES, q.fait);
   const version = r.modifieeLe?.toISOString();
   // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.

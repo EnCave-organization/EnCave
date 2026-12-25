@@ -147,7 +147,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E1.2** Choisir le type : dégustation, visite, événement daté, groupe sur mesure, forfait.
 - **E1.3** Définir le prix : par personne, forfait par groupe, gratuit, ou « sur devis ». Tarif enfant optionnel.
 - **E1.4** Définir la durée, le nombre de personnes minimum et maximum, les langues proposées.
-- **E1.5** Ajouter des options payantes (planchette, raclette, bouteille offerte).
+- **E1.5** Ajouter des options payantes (planchette, raclette, bouteille offerte). Le visiteur relit celles qu'il a prises dans ses messages et sur son lien personnel, dans sa langue.
 - **E1.6** Ajouter des photos, le lieu de rendez-vous et les informations pratiques (accès, parking, accessibilité).
 - **E1.7** Rédiger le titre et la description en français ; l'IA propose l'allemand et l'anglais, la cave relit.
 - **E1.8** Dicter une offre par message vocal : l'IA remplit la fiche, la cave valide.
@@ -210,13 +210,13 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E3.4** Fiche de réservation : offre, date, nombre d'adultes et d'enfants, langue, options, remarques, canal d'origine.
 - **E3.5** Fiche du visiteur : nom, e-mail, téléphone, langue, historique de ses réservations.
 - **E3.6** Modifier une réservation (date, nombre de personnes), avec contrôle des places.
-- **E3.7** Annuler, avec motif, et prévenir le visiteur. Le motif « Doublon ou erreur de saisie » annule sans rien envoyer au visiteur, et le toast le dit (D-068).
+- **E3.7** Annuler, avec motif, et prévenir le visiteur. Le motif « Doublon ou erreur de saisie » annule sans rien envoyer au visiteur, et le toast le dit (D-068). Refuser une demande jamais confirmée envoie un message qui parle de la demande, pas d'une réservation annulée, sauf si la cave a réécrit son message d'annulation. Le mot de la cave part tel quel, sans traduction.
 - **E3.8** Demandes de groupe ou sur mesure : la demande arrive comme « à chiffrer », la cave répond avec un prix, le visiteur accepte.
 - **E3.9** Liste et recherche des réservations, avec filtres par date, offre et statut.
 
 **Règles de gestion**
 
-- Une réservation en mode « validation par la cave » bloque les places pendant 48 heures. Sans réponse, la cave reçoit un rappel ; elle n'est jamais annulée automatiquement sans que la cave soit prévenue.
+- Une réservation en mode « validation par la cave » bloque les places pendant 48 heures. Sans réponse, la cave reçoit un rappel ; elle n'est jamais annulée automatiquement sans que la cave soit prévenue. Si la visite commence avant la fin de ce délai, le visiteur lit que la cave répond avant la visite, sans délai chiffré.
 - Une réservation ne peut pas dépasser la capacité, sauf si la cave force la saisie manuelle.
 - **Heure libre.** La cave peut noter une visite à une heure ou un jour hors des horaires de l'offre, jusqu'à deux ans d'avance. Les places se comptent à cette heure exacte ; jour fermé, offre incompatible et rendez-vous d'un agenda relié demandent toujours de forcer. Cette heure n'est jamais proposée au visiteur ni par l'assistant, et l'agenda la marque « Hors horaires ». L'heure notée ne change jamais d'elle-même.
 - Chaque changement de statut est daté et attribué (visiteur, cave, assistant).
@@ -237,8 +237,8 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E4.1** E-mail de confirmation au visiteur, dans sa langue, avec le lieu, l'heure et un fichier d'agenda.
 - **E4.2** Rappel la veille.
 - **E4.3** Lien personnel pour modifier ou annuler, selon les conditions de l'offre.
-- **E4.4** Alerte à la cave pour chaque nouvelle réservation, modification ou annulation : par e-mail, et par WhatsApp si elle le souhaite.
-- **E4.5** Résumé quotidien pour la cave, la veille au soir : qui vient demain.
+- **E4.4** Alerte à la cave pour chaque nouvelle réservation, modification ou annulation : par e-mail, et par WhatsApp si elle le souhaite. Pour une nouvelle réservation, l'e-mail donne aussi le téléphone et l'e-mail du visiteur, ses options et sa remarque.
+- **E4.5** Résumé quotidien pour la cave, la veille au soir : qui vient demain, avec les options et les remarques.
 - **E4.6** Modèles de messages personnalisables, avec le nom et le ton de la cave.
 - **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site. Un toucher l'ouvre ; pour une demande, sauf groupe ou devis (section 11), les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. La réservation reste marquée « nouvelle » jusqu'à ce que la cave l'ouvre. À construire (D-145).
 - **E4.8** Bilan du mois : le premier du mois, un e-mail court à la cave avec les réservations et les personnes attendues, la part arrivée sans appel, celles prises le soir ou le dimanche, les langues, les réponses préparées par l'assistant, le délai pour répondre et les absents. À construire (D-145).
@@ -256,7 +256,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 **Critères d'acceptation**
 
 - La confirmation arrive en moins d'une minute.
-- Un visiteur germanophone ne reçoit aucun texte en français.
+- Un visiteur germanophone ne reçoit aucun texte en français, sauf ce que la cave a écrit elle-même (mot ou motif d'annulation, option pas encore traduite). Le mot et le motif sont annoncés dans sa langue : « Nachricht des Weinkellers, auf Französisch: ».
 - L'alerte arrive en moins d'une minute sur un iPhone et un Android réels.
 - Chaque chiffre du bilan se retrouve en comptant à la main sur la cave de démonstration.
 
@@ -307,7 +307,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E6.6** Inscrire la réservation dès que le visiteur confirme.
 - **E6.7** Saisie à la voix par le vigneron : « ajoute 6 personnes samedi 15h, groupe Müller ».
 - **E6.8** Une vraie conversation avec le vigneron : il demande comme à un collègue (« on a des réservations bientôt ? »), l'assistant se souvient, questionne et cherche dans EnCave. Il prépare, la cave valide (D-143).
-- **E6.9** Boîte de réception unique dans le back-office : toutes les demandes, leur état, leur réponse.
+- **E6.9** Boîte de réception unique dans le back-office : toutes les demandes, leur état, leur réponse. Quand il n'y a plus de message à traiter, elle signale les demandes de réservation du site qui attendent et y mène.
 
 **Règles de gestion**
 

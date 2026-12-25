@@ -5,7 +5,7 @@ import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { notFound } from "next/navigation";
 import { trouverCavePublique } from "@/db/offres";
 import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
-import { jourEnLangue } from "@/domaine/notifications/regles";
+import { jourEnLangue, listeOptions } from "@/domaine/notifications/regles";
 import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
 import { accepterPrix, annulerVisite, changerHeure } from "./actions";
@@ -99,6 +99,12 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
             <div>
               <dt>{L.lieu}</dt>
               <dd><Lieu visite={r} mention={TEXTES_MODULE[l].enFrancais} /></dd>
+            </div>
+          )}
+          {r.options.length > 0 && r.etat !== "annulee" && (
+            <div>
+              <dt>{L.options}</dt>
+              <dd>{listeOptions(r.options)}</dd>
             </div>
           )}
           {montant && (

@@ -5,6 +5,7 @@ import {
   redirigerEnTest,
   libelleEnvoi,
   etatLien,
+  jourEnLangue,
   rappelDu,
   rendreAlerte,
   rendreMessageVisiteur,
@@ -128,18 +129,24 @@ describe("E4.1 — message au visiteur", () => {
     const m = rendreMessageVisiteur({ ...base, offreTitre: null });
     expect(m.texte).toContain("Degustation");
   });
-  it("annulation en allemand : motif traduit ; motif libre de la cave omis", () => {
-    const a = rendreMessageVisiteur({ ...base, type: "annulation", details: { motif: "Météo", mot: "Désolés pour la pluie" } });
-    expect(a.texte).toContain("Grund: Wetter");
-    expect(a.texte).not.toContain("Désolés");
-    const b = rendreMessageVisiteur({ ...base, type: "annulation", details: { motif: "Tracteur en panne" } });
-    expect(b.texte).not.toContain("Tracteur");
+  it.each([
+    ["de", "Grund: Wetter", "Nachricht des Weinkellers, auf Französisch:", "Grund, auf Französisch: Tracteur en panne"],
+    ["en", "Reason: Weather", "Message from the cellar, in French:", "Reason, in French: Tracteur en panne"],
+  ] as const)("S1 — %s : le mot de la cave et un motif libre partent tels quels, annoncés dans la langue du visiteur", (langue, traduit, annonce, libre) => {
+    const a = rendreMessageVisiteur({ ...base, langue, type: "annulation", details: { motif: "Météo", mot: "Venez plutôt à 16 heures <b>" } });
+    expect(a.texte).toContain(traduit);
+    expect(a.texte).toContain(`${annonce}\n\nVenez plutôt à 16 heures <b>`);
+    expect(a.html).toContain("Venez plutôt à 16 heures &lt;b&gt;");
+    const b = rendreMessageVisiteur({ ...base, langue, type: "annulation", details: { motif: "Tracteur en panne" } });
+    expect(b.texte).toContain(libre);
+    expect(b.texte).not.toContain(annonce);
     expect(b.texte).not.toContain("Ändern oder stornieren");
   });
   it("en français : le mot de la cave est repris", () => {
     const a = rendreMessageVisiteur({ ...base, langue: "fr", offreTitre: "Dégustation", type: "annulation", details: { motif: "Météo", mot: "Désolés pour la pluie" } });
     expect(a.texte).toContain("Motif : Météo");
     expect(a.texte).toContain("Désolés pour la pluie");
+    expect(a.texte).not.toContain("en français");
   });
   it("prix proposé (devis) : prix par personne, total et bouton pour accepter", () => {
     const m = rendreMessageVisiteur({ ...base, langue: "en", type: "devis", modePrix: "sur_devis", montantCentimes: null, details: { prixCentimes: 5800, montantCentimes: 81200 } });
@@ -379,4 +386,69 @@ it("distingue une alerte sans adresse de cave du message au visiteur", () => {
   const m = { etat: "bloque" as const, erreur: null, envoyeLe: null };
   expect(libelleEnvoi(m, configEnvoi({}), null, () => "", "cave")).toBe("Pas d’adresse d’alerte pour la cave");
   expect(libelleEnvoi(m, configEnvoi({}), null, () => "")).toBe("Pas d’adresse e-mail pour ce visiteur");
+});
+
+describe("La semaine des testeurs (25.12.2026)", () => {
+  const annulation = { ...base, type: "annulation" as const };
+  it.each([
+    ["fr", "Votre demande n'a pas pu être acceptée", /réservation/],
+    ["de", "Ihre Anfrage konnte nicht angenommen werden", /Buchung|storniert/],
+    ["en", "Your request could not be accepted", /booking|cancelled/i],
+  ] as const)("S12 — %s : refuser une demande parle de la demande, pas d'une réservation annulée", (langue, sujet, interdit) => {
+    const m = rendreMessageVisiteur({ ...annulation, langue, details: { motif: "Caveau fermé", refus: true } });
+    expect(m.sujet).toContain(`${sujet} · `);
+    expect(m.texte).not.toMatch(interdit);
+  });
+  it("S12 — le modèle de la cave garde la priorité ; un ancien message garde le texte actuel", () => {
+    const depart = { sujet: "Ihre Buchung wurde storniert", texte: "Die untenstehende Buchung wurde storniert." };
+    const refus = { motif: "Caveau fermé", refus: true };
+    expect(rendreMessageVisiteur({ ...annulation, modele: { sujet: "Leider nein", texte: "Bis ein andermal." }, details: refus }).sujet).toBe("Leider nein");
+    expect(rendreMessageVisiteur({ ...annulation, modele: { ...depart, texte: "Bis ein andermal." }, details: refus }).texte).toContain("Bis ein andermal.");
+    // La base rend le modèle de départ quand la cave n'a rien réécrit.
+    expect(rendreMessageVisiteur({ ...annulation, modele: depart, details: refus }).sujet).toContain("Ihre Anfrage");
+    expect(rendreMessageVisiteur({ ...annulation, details: { motif: "Caveau fermé" } }).sujet).toContain("Ihre Buchung wurde storniert");
+  });
+
+  const options = [{ nom: "Walliser Platte <b>", quantite: 2 }, { nom: "Raclette", quantite: 1 }];
+  it.each(["confirmation", "modification", "rappel", "demande_recue", "devis"] as const)("S5 — %s : les options prises, avec leur quantité", (type) => {
+    const m = rendreMessageVisiteur({ ...base, type, options, details: { prixCentimes: 100, montantCentimes: 200 } });
+    expect(m.texte).toContain("Zusatzangebote: 2\u00a0× Walliser Platte <b>, 1\u00a0× Raclette");
+    expect(m.html).toContain("2\u00a0× Walliser Platte &lt;b&gt;");
+  });
+  it("S5 — pas d'options dans une annulation, un remboursement ou un merci, ni de ligne vide sans option", () => {
+    for (const type of ["annulation", "remboursement", "remerciement"] as const) expect(rendreMessageVisiteur({ ...base, type, options }).texte).not.toContain("Raclette");
+    expect(rendreMessageVisiteur({ ...base, options: [] }).texte).not.toContain("Zusatzangebote");
+  });
+
+  const alerte = { type: "nouvelle" as const, caveNom: "Test", titreOffre: "Visite", date: base.date, heure: "10:00", personnes: 2, nom: "Hans Keller", langue: "de" as const, lien: "/", options, telephone: "+41790000001", email: "hans@example.com" };
+  it("S14 et V6 — l'alerte « Nouvelle réservation » donne les options, la remarque et le contact", () => {
+    const m = rendreAlerte({ ...alerte, remarques: "Wir sprechen\nkein <i>Französisch." });
+    expect(m.texte).toContain("2\u00a0× Walliser Platte <b>, 1\u00a0× Raclette");
+    expect(m.texte).toContain("« Wir sprechen kein <i>Französisch. »");
+    expect(m.texte).toContain("+41790000001 · hans@example.com");
+    expect(m.html).toContain("kein &lt;i&gt;Französisch.");
+    expect(m.html).not.toMatch(/<i>|Platte <b>/);
+  });
+  it("S14 — une longue remarque est coupée ; sans option, remarque ni contact, aucune ligne vide", () => {
+    const m = rendreAlerte({ ...alerte, remarques: "mot ".repeat(250) });
+    const ligne = m.texte.split("\n").find((l) => l.startsWith("«"))!;
+    expect(ligne.length).toBeLessThan(220);
+    expect(ligne).toMatch(/… »$/);
+    const rien = rendreAlerte({ ...alerte, options: [], remarques: " ", telephone: null, email: null });
+    expect(rien.texte.split("\n").slice(2)).toEqual(["Hans Keller", "", "Ouvrir dans EnCave : /"]);
+  });
+  it("S14 — le résumé du soir donne les options et la remarque", () => {
+    const l = { heure: "10:00", titreOffre: "Visite", personnes: 2, langue: "fr" as const, statut: "confirmee" as const };
+    const r = rendreResume({ caveNom: "X", date: base.date, lien: "/", lignes: [{ ...l, nom: "Anna", options, remarques: "Chaise roulante" }, { ...l, nom: "Paul" }] });
+    expect(r.texte).toContain("10:00 Visite : Anna, 2 pers., français · 2\u00a0× Walliser Platte <b>, 1\u00a0× Raclette · « Chaise roulante »");
+    expect(r.texte).toContain("Paul, 2 pers., français\n");
+    expect(r.html).toContain("Platte &lt;b&gt;");
+  });
+
+  it("S16 — la date en français sans virgule ; allemand et anglais inchangés", () => {
+    expect(jourEnLangue("2026-12-26", "fr")).toBe("samedi 26 décembre 2026");
+    expect(jourEnLangue("2026-12-26", "de")).toBe("Samstag, 26. Dezember 2026");
+    expect(jourEnLangue("2026-12-26", "en")).toMatch(/^Saturday,? 26 December 2026$/);
+    expect(rendreMessageVisiteur({ ...base, langue: "fr", date: "2026-12-26" }).texte).toContain("Samedi 26 décembre 2026, 15:00");
+  });
 });
