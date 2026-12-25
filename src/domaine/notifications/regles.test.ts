@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  configEnvoi,
+  configEnvoi, configPourCave,
   decisionEnvoi,
   redirigerEnTest,
   libelleEnvoi,
@@ -450,6 +450,26 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     expect(jourEnLangue("2026-12-26", "de")).toBe("Samstag, 26. Dezember 2026");
     expect(jourEnLangue("2026-12-26", "en")).toMatch(/^Saturday,? 26 December 2026$/);
     expect(rendreMessageVisiteur({ ...base, langue: "fr", date: "2026-12-26" }).texte).toContain("Samedi 26 décembre 2026, 15:00");
+  });
+});
+
+describe("Une cave de démonstration n'atteint jamais une vraie boîte (PR B de mvp-suite)", () => {
+  const env = (m: Record<string, string>) => configEnvoi({ BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.ch", ...m });
+  const reel = env({ EMAILS_MODE: "reel" });
+  const reelAvecTest = env({ EMAILS_MODE: "reel", EMAILS_ADRESSES_TEST: "sam@test.ch" });
+
+  it("en réel sans adresse de test : simulé, et la fiche le dit", () => {
+    const c = configPourCave(reel, true);
+    expect(decisionEnvoi(c, "tiers@exemple.ch")).toBe("simuler");
+    expect(libelleEnvoi({ etat: "a_envoyer", erreur: null, envoyeLe: null }, c, "tiers@exemple.ch", () => "")).toBe("Mode essai : rien n'est parti");
+  });
+  it("en réel avec une adresse de test : redirigé, sans « répondre à »", () => {
+    const e = redirigerEnTest(configPourCave(reelAvecTest, true), { a: { nom: "T", email: "tiers@exemple.ch" }, repondreA: { nom: "C", email: "c@exemple.ch" }, sujet: "Bonjour" });
+    expect(e).toEqual({ a: { nom: "T", email: "sam@test.ch" }, repondreA: null, sujet: "[Test · pour tiers@exemple.ch] Bonjour" });
+  });
+  it("une cave ordinaire n'est pas touchée, ni une démo en essai ou en test", () => {
+    expect(configPourCave(reelAvecTest, false)).toBe(reelAvecTest);
+    for (const c of [env({ EMAILS_MODE: "essai" }), env({ EMAILS_MODE: "test", EMAILS_ADRESSES_TEST: "sam@test.ch" })]) expect(configPourCave(c, true)).toBe(c);
   });
 });
 

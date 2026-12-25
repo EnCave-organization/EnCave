@@ -39,6 +39,15 @@ export function configEnvoi(env: Record<string, string | undefined>): ConfigEnvo
   return { mode, adressesTest, cle, expediteur };
 }
 
+/**
+ * Une cave de démonstration n'atteint jamais une vraie boîte, même en réel : ses e-mails vont à l'adresse de test,
+ * ou sont simulés s'il n'y en a pas. Tout envoi au nom d'une cave passe par ici (gardé par `envois-caves.test.ts`).
+ */
+export function configPourCave(c: ConfigEnvoi, demonstration: boolean): ConfigEnvoi {
+  if (!demonstration || c.mode !== "reel") return c;
+  return { ...c, mode: c.adressesTest.length ? "test" : "essai" };
+}
+
 /** Ce qu'on fait d'un message vers cette adresse. */
 export function decisionEnvoi(c: ConfigEnvoi, destinataire: string | null): "envoyer" | "simuler" | "bloquer" | "sans_adresse" {
   if (!destinataire) return "sans_adresse";

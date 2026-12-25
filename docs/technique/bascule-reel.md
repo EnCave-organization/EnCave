@@ -50,10 +50,10 @@ En mode test, le code de connexion d’une adresse absente de la liste arrive à
 | 4 | Sam | Passer Vercel en Pro (20 $ par mois, accepté le 2.12.2026, D-041) et Neon en payant (base qui ne s'endort plus) | Plus de seconde d'attente au premier affichage |
 | 5 | Sam | Remplacer les pages provisoires `/conditions` et `/confidentialite` d'EnCave (mentions légales d'EnCave, nLPD) | L'agent rédige les textes quand tu donnes : raison individuelle ou société, adresse à publier, e-mail, numéro IDE |
 | 6 | Sam | Contrôler dans Brevo que `encave.ch` est « authentifié » (l'enregistrement DKIM est dans le DNS, vu le 25.12.2026) | Les e-mails n'arrivent plus en indésirables |
-| 7 | Sam | **Pas avant la PR B de [[produit/plans/mvp-suite]]** : sans elle, la cave fictive enverrait de vrais e-mails. Puis **dire « on passe les e-mails en réel »** | L'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et retirez `EMAILS_ADRESSES_TEST`. Premier test : une réservation à ton nom, l'e-mail arrive chez toi en direct |
+| 7 | Sam | **Dire « on passe les e-mails en réel »** | L'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et **gardez `EMAILS_ADRESSES_TEST`** : la cave fictive n'écrit jamais à un tiers, ses messages arrivent à cette adresse (sans elle, ils sont simulés). Les vraies caves n'en tiennent pas compte. Premier test : une réservation à ton nom, l'e-mail arrive chez toi en direct |
 | 8 | Cave, Sam à côté | S'inscrire sur `/inscription` et publier sa première offre (D-147). **Après** les étapes au-dessus, et la liste d'avant la première cave de [[pilote]] | Le code arrive dans la boîte de la cave. Si elle reste en attente, l'agent vérifie l'identité avec Sam puis lance `pnpm cave:valider <slug>`. Le mode automatique de l'assistant reste coupé pendant le pilote |
 | 8 bis | Cave | Dans Réglages, Paiement : remplir **Mentions légales et conditions** (nom légal, forme juridique, adresse complète) | La carte dit « Tout ce que TWINT demande est sur ta page » |
-| 9 | Sam | **Dire « on retire la démo »** | Retirer `ENCAVE_DEMO` de Vercel (production). La cave fictive n'est plus recréée ; elle reste en ligne et son code reste affiché |
+| 9 | Sam | **Dire « on retire la démo »** | Retirer `ENCAVE_DEMO` de Vercel (production). On ne peut plus recréer la démo ni ouvrir une cave d'essai. La cave fictive reste en ligne et son code reste affiché ; elle n'écrit à personne |
 
 ## Si la cave veut encaisser en ligne (facultatif)
 

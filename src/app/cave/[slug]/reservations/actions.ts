@@ -125,7 +125,7 @@ export async function chercherVisiteur(slug: string, contact: string, date: stri
   const c = await exigerAccesAction(slug, "gerer_reservations").catch(() => null);
   if (!c) return null;
   const v = await doublonsPossibles(c.id, contact.slice(0, LONGUEUR_CONTACT_MAX), date.slice(0, 10));
-  const envoi = peutPrevenir(c.validation, v?.email ?? normaliserContact(contact).email);
+  const envoi = peutPrevenir(c, v?.email ?? normaliserContact(contact).email);
   if (!v) return envoi ? { envoi, nom: "", langue: "fr", doublons: [] } : null;
   // La fiche n'est jamais écrasée : si une autre adresse est tapée, la cave sait où part la confirmation.
   const tapee = normaliserContact(contact).email;
@@ -225,7 +225,7 @@ export async function confirmer(slug: string, id: string, fd: FormData) {
   const retour = retourValide(slug, texte(fd, "de")) ?? `/cave/${slug}/reservations`;
   await faireEtRevenir(slug, id, retour, async () => {
     const email = await confirmerDemande(c.id, id, undefined, texte(fd, "version"));
-    return peutPrevenir(c.validation, email) ? "confirmee" : "confirmee-sans-message";
+    return peutPrevenir(c, email) ? "confirmee" : "confirmee-sans-message";
   });
 }
 

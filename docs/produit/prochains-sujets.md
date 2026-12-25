@@ -8,8 +8,8 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** empêcher la démo d'envoyer de vrais e-mails, avant tout passage en réel.
-> 3. **Ensuite :** cacher ce qui ne marche pas chez une vraie cave, puis montrer les réservations nouvelles.
+> 2. **À prendre en premier :** cacher ce qui ne marche pas chez une vraie cave.
+> 3. **Ensuite :** montrer les réservations nouvelles.
 > 4. **À te montrer :** la maquette du bilan du mois, puis celle de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
 
@@ -22,16 +22,15 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | tout de suite | **pris**, « Coder la suite du MVP » |
-| E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | après B | **pris**, « Coder la suite du MVP » |
-| F | « Nouvelle » sur une réservation du site (sujet 4) | après B | **pris**, « Coder la suite du MVP » |
+| E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | tout de suite | **pris**, « Coder la suite du MVP » |
+| F | « Nouvelle » sur une réservation du site (sujet 4) | tout de suite | **pris**, « Coder la suite du MVP » |
 | G | La commande qui calcule le bilan du mois | tout de suite | Reste à faire |
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
 | – | Fermeture d'un compte de cave, par une commande (sujet 7) | après l'export, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
 | – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | après F ; petit, sans plan | Reste à faire |
 | – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
 
-B passe obligatoirement avant les e-mails en réel. Toutes les lignes jusqu'à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
+Toutes les lignes jusqu'à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'e-mail du bilan (sujet 6), l'alerte sur le téléphone (sujet 5).
@@ -64,7 +63,7 @@ B passe obligatoirement avant les e-mails en réel. Toutes les lignes jusqu'à E
 - pas de « Nouvelle réservation » sur la fiche : deux touchers de plus par ligne.
 
 ### 3. Une cave ne voit que ce qui marche chez elle
-**État :** `en cours`, PR E de [[produit/plans/mvp-suite]], après la PR B (un fichier commun) et le lien « Un souci ? » de [[pilote]], qui touche le même menu.
+**État :** `en cours`, PR E de [[produit/plans/mvp-suite]], après le lien « Un souci ? » de [[pilote]], qui touche le même menu.
 
 **Le problème.** Le vigneron ouvre « Plus » et touche « Paiements » : un relevé à zéro, qui le restera. Sa liste « Pour aller plus loin » lui propose « Encaisser en ligne », qui ne peut pas aboutir, et « Recevoir les alertes sur WhatsApp », marqué « Bientôt ».
 - **D'où on le sait :** lu dans le code le 25.12 (`sections.ts`, `src/domaine/inscription/premiers-pas.ts`, `offres/fiche.tsx`). Aucun testeur ne l'a signalé : la cave de démonstration, elle, encaisse en simulation.
@@ -79,7 +78,7 @@ B passe obligatoirement avant les e-mails en réel. Toutes les lignes jusqu'à E
 **Hors sujet :** nouveau réglage, ordre des onglets du téléphone, assistant.
 
 ### 4. Une réservation venue du site se voit comme nouvelle
-**État :** `en cours`, après la PR B, le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]] (corrections 6 et 8 : celles de [[produit/plans/corrections-pilote]]). Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.
+**État :** `en cours`, après le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]] (corrections 6 et 8 : celles de [[produit/plans/corrections-pilote]]). Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.
 
 **Le problème.** Lundi matin, la secrétaire ouvre EnCave. Trois réservations sont arrivées par le lien pendant le week-end, mêlées aux vingt qu'elle a recopiées. Elle doit relire ses e-mails pour savoir lesquelles elle n'a jamais vues.
 - **D'où on le sait :** relevé par le `vigneron-novice` le 25.12. Vérifié : aucun champ ne dit qu'une réservation a été ouverte.

@@ -538,3 +538,17 @@ describe("D-152 — ce qui se compte dès le premier jour", () => {
     expect(await traces(caveB.id, caveA.id, "assistant_question")).toEqual([]);
   });
 });
+
+it("une réponse d'une cave de démonstration ne part pas, même en réel ; celle d'une cave ordinaire part", async () => {
+  const config = { mode: "reel" as const, cle: "k", expediteur: "r@encave.test", adressesTest: [] };
+  for (const demonstration of [true, false]) {
+    const cave = await nouvelleCave(`reponse-demo-${demonstration}`);
+    await avecCave(cave.id, (tx) => tx.update(caves).set({ demonstration }).where(eq(caves.id, cave.id)), b);
+    const { id } = (await recevoir(cave, { categorie: "groupe", offreId: null }, { expediteurContact: "tiers@exemple.ch" })) as { id: string };
+    await validerReponse(cave, id, "Texte libre", "Claire", { maintenant: MAINTENANT, b });
+    const envoyes: string[] = [];
+    await expedierReponses(cave.id, { maintenant: MAINTENANT, config, envoyer: async (e) => (envoyes.push(e.a.email), { id: null }), b });
+    expect(envoyes).toEqual(demonstration ? [] : ["tiers@exemple.ch"]);
+    expect((await lireDemande(cave.id, id, b))!.envoi).toBe(demonstration ? "simule" : "envoye");
+  }
+});

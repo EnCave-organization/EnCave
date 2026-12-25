@@ -14,7 +14,7 @@ maj: 2026-12-25
 - **Ce que le terrain local ne sait pas faire :** l'IA (traduction, dictée, lecture des messages, assistant), la page Stripe, les photos. Note « non testé, demande la version en ligne », jamais « marche » ni « écart ».
 
 ## Le terrain d'une cave ordinaire
-La cave fictive est une démonstration : son code s'affiche à l'écran et ses messages sont simulés. Pour jouer la semaine d'une vraie cave (D-146), lance `scripts/terrain-essai.sh ordinaire`. Il n'y a alors aucune cave au départ : tu ouvres la tienne. L'application croit envoyer pour de vrai, mais chaque e-mail devient un fichier sur la machine.
+La cave fictive est une démonstration : son code s'affiche à l'écran et ses messages sont simulés, même quand les e-mails sont en réel (sauf vers `EMAILS_ADRESSES_TEST`). Pour jouer la semaine d'une vraie cave (D-146), lance `scripts/terrain-essai.sh ordinaire`. Il n'y a alors aucune cave au départ : tu ouvres la tienne. L'application croit envoyer pour de vrai, mais chaque e-mail devient un fichier sur la machine.
 
 - **Ta boîte de réception :** `/tmp/encave-terrain/courriels/`, un fichier par e-mail, rangé par date, avec le destinataire, le sujet et le texte. Les codes de connexion, les confirmations aux visiteurs et les alertes à la cave y arrivent. Dans une cave en attente, les messages aux visiteurs ne partent qu'après la validation.
 - **Ouvrir une cave publiée tout de suite :** sur `/inscription`, entre une adresse en `@example.org`, lis le code dans le dossier, cherche « Cave des Essais » et choisis-la sans changer son nom. Le français et l'allemand y sont déjà cochés. Une seule cave peut la prendre.

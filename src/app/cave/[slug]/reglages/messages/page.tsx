@@ -4,7 +4,7 @@ import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { compterEnvois, lireModeles } from "@/db/notifications";
-import { ALERTES_REGLABLES, configEnvoi, LIBELLES_MODE_ENVOI, type EtatEnvoi } from "@/domaine/notifications/regles";
+import { ALERTES_REGLABLES, configEnvoi, configPourCave, LIBELLES_MODE_ENVOI, type EtatEnvoi } from "@/domaine/notifications/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { LIBELLES_MESSAGE, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
@@ -44,7 +44,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
   const q = await searchParams;
   const cave = await caveOu404(slug, "messages");
   const [{ modeles }, { etats: compte, sansEmail }] = await Promise.all([lireModeles(cave.id), compterEnvois(cave.id)]);
-  const mode = configEnvoi(process.env).mode;
+  const mode = configPourCave(configEnvoi(process.env), cave.demonstration).mode;
   const erreur = messageDe(ERREURS, q.erreur);
   const bilans = (Object.keys(compte) as EtatEnvoi[]).filter((e) => compte[e] > 0).map((e) => bilan(e, compte[e]));
   if (sansEmail) bilans.push(`${sansEmail} client${sansEmail > 1 ? "s" : ""} sans e-mail`);

@@ -244,10 +244,10 @@ export async function semerCalendrier(b: Base, caveId: string) {
  * Ajoutés une seule fois : rien n'est fait si la cave a déjà une réservation.
  */
 const VISITEURS = [
-  { nom: "Anna Müller", email: "anna.mueller@example.ch", telephone: null, langue: "de" as const },
+  { nom: "Anna Müller", email: "anna.mueller@example.com", telephone: null, langue: "de" as const },
   { nom: "Claire Rochat", email: null, telephone: "+41791234567", langue: "fr" as const },
   { nom: "James Carter", email: "j.carter@example.com", telephone: null, langue: "en" as const },
-  { nom: "Fiduciaire Morand", email: "secretariat@morand.example.ch", telephone: null, langue: "fr" as const },
+  { nom: "Fiduciaire Morand", email: "secretariat@morand.example.com", telephone: null, langue: "fr" as const },
   { nom: "Famille Vouilloz", email: null, telephone: "+41792223344", langue: "fr" as const },
 ];
 type ReservationDemo = {
@@ -353,7 +353,7 @@ export async function semerDemandes(b: Base, caveId: string) {
   const vide = { nom: null, offreId: null, date: null, heure: null, adultes: null, enfants: null, remarques: "", enFrancais: "", doutes: [] };
   const messages: { e: Entrant; a: Analyse }[] = [
     {
-      e: { canal: "email", expediteurNom: "Anna Müller", expediteurContact: "anna.mueller@example.ch", sujet: "Degustation am Samstag", texte: "Guten Tag,\nwir sind am Samstag in Fully und würden gerne um 15 Uhr zu sechst an einer Weindegustation teilnehmen. Ist das möglich?\nFreundliche Grüsse\nAnna Müller" },
+      e: { canal: "email", expediteurNom: "Anna Müller", expediteurContact: "anna.mueller@example.com", sujet: "Degustation am Samstag", texte: "Guten Tag,\nwir sind am Samstag in Fully und würden gerne um 15 Uhr zu sechst an einer Weindegustation teilnehmen. Ist das möglich?\nFreundliche Grüsse\nAnna Müller" },
       a: { ...vide, categorie: "reservation", langue: "de", nom: "Anna Müller", offreId: offre("Dégustation des cépages autochtones"), date: samedi, heure: "15:00", adultes: 6, enfants: 0, enFrancais: "Bonjour, nous sommes à Fully samedi et aimerions participer à une dégustation à 15 h, à six. Est-ce possible ? Meilleures salutations, Anna Müller" },
     },
     {

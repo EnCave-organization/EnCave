@@ -179,7 +179,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             {qui.map((r) => (
               <li
                 key={r.id}
-                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave.validation, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, ...(offreDe(r.offreId).modeDisponibilite === "sur_demande" && { "data-r-demande": "" }), title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, ...(offreDe(r.offreId).modeDisponibilite === "sur_demande" && { "data-r-demande": "" }), title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
               >
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}
@@ -439,7 +439,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             {groupes.map((r) => (
               <li
                 key={r.id}
-                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave.validation, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, ...(offreDe(r.offreId).modeDisponibilite === "sur_demande" && { "data-r-demande": "" }), title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, ...(offreDe(r.offreId).modeDisponibilite === "sur_demande" && { "data-r-demande": "" }), title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
               >
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}

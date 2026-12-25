@@ -11,7 +11,7 @@ import { ETATS_A_TRAITER, CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMA
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { LANGUE_DE_SAISIE, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
-import { configEnvoi, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
+import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
 import { classer, rouvrir, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
@@ -305,11 +305,11 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
   return null;
 }
 
-function Envoi({ d, privee }: { privee: boolean; d: FicheDemande }) {
+function Envoi({ d, privee, demonstration }: { privee: boolean; demonstration: boolean; d: FicheDemande }) {
   if (!d.reponse || !d.reponduLe || !["envoyee", "inscrite", "repondue"].includes(d.etat)) return null;
   const statut = !d.envoi ? null : privee && d.envoi === "a_envoyer" ? "Ta cave est en cours de vérification" :
     d.canal === "whatsapp" ? d.erreurEnvoi || LIBELLES_ETAT_ENVOI[d.envoi] :
-    libelleEnvoi({ etat: d.envoi, erreur: d.erreurEnvoi, envoyeLe: null }, configEnvoi(process.env), d.expediteurContact, heureLocale);
+    libelleEnvoi({ etat: d.envoi, erreur: d.erreurEnvoi, envoyeLe: null }, configPourCave(configEnvoi(process.env), demonstration), d.expediteurContact, heureLocale);
   const aCopier = (d.envoi === "bloque" || d.envoi === "simule") && d.canal === "whatsapp";
   return (
     <div className="bubble bubble--out">
@@ -333,7 +333,7 @@ function Envoi({ d, privee }: { privee: boolean; d: FicheDemande }) {
   );
 }
 
-function Detail({ slug, d, ecrire, gere, maintenant, privee }: { privee: boolean; slug: string; d: FicheDemande; ecrire: boolean; gere: boolean; maintenant: Date }) {
+function Detail({ slug, d, ecrire, gere, maintenant, privee, demonstration }: { privee: boolean; demonstration: boolean; slug: string; d: FicheDemande; ecrire: boolean; gere: boolean; maintenant: Date }) {
   const a = d.analyse as Analyse | null;
   return (
     <>
@@ -366,7 +366,7 @@ function Detail({ slug, d, ecrire, gere, maintenant, privee }: { privee: boolean
             </details>
           )}
         </div>
-        <Envoi privee={privee} d={d} />
+        <Envoi privee={privee} demonstration={demonstration} d={d} />
         <Compris d={d} />
         <Actions maintenant={maintenant} slug={slug} d={d} ecrire={ecrire} gere={gere} />
       </div>
@@ -436,7 +436,7 @@ export async function Boite({
   const [{ liste, aTraiter, reservations, ignoreesSemaine }, ouverte] = await Promise.all([listerDemandes(cave.id, filtre, maintenant), id ? lireDemande(cave.id, id) : Promise.resolve(null)]);
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   // Mode essai (D-064) : la bulle ne promet pas un envoi qui n'a pas lieu (campagne vigneron E6 à E8).
-  const essai = configEnvoi(process.env).mode === "essai";
+  const essai = configPourCave(configEnvoi(process.env), cave.demonstration).mode === "essai";
   const fait = cave.validation !== "validee" && (q.fait === "envoyee" || q.fait === "auto")
     ? "Réponse enregistrée. Elle attend la validation de ta cave."
     : typeof q.fait === "string" ? (essai && q.fait === "envoyee" ? MESSAGE_ENVOYEE_ESSAI : essai && q.fait === "auto" ? MESSAGE_AUTO_ESSAI : messageDe(MESSAGES, q.fait)) : undefined;
@@ -508,7 +508,7 @@ export async function Boite({
             {ignoreesSemaine} message{ignoreesSemaine > 1 ? "s" : ""} sans rapport avec une réservation cette semaine : ni lus en détail, ni conservés.
           </p>
         </div>
-        <div className="ib-detail">{ouverte && <Detail privee={cave.validation !== "validee"} slug={slug} d={ouverte} ecrire={q.ecrire === "1"} gere={gere} maintenant={maintenant} />}</div>
+        <div className="ib-detail">{ouverte && <Detail privee={cave.validation !== "validee"} demonstration={cave.demonstration} slug={slug} d={ouverte} ecrire={q.ecrire === "1"} gere={gere} maintenant={maintenant} />}</div>
       </div>
       {fait && (
         <Toast

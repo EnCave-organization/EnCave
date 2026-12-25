@@ -25,7 +25,7 @@ export default async function PageAnnuler({ params, searchParams }: PageProps<"/
   if (!r) notFound();
   const refus = r.statut === "demandee";
   const v = r.visiteur;
-  const prevenu = r.statut !== "a_payer" && peutPrevenir(cave.validation, v.email) ? `${v.nom} sera prévenu en ${LIBELLES_LANGUE[r.langue].toLowerCase()}.` : "";
+  const prevenu = r.statut !== "a_payer" && peutPrevenir(cave, v.email) ? `${v.nom} sera prévenu en ${LIBELLES_LANGUE[r.langue].toLowerCase()}.` : "";
   const de = retourValide(slug, q.de);
   const fiche = `/cave/${slug}/reservations/${id}${de ? `?de=${encodeURIComponent(de)}` : ""}`;
   // E8.3 — Ce qui sera rendu, dit avant de confirmer (campagne vigneron E6 à E8).

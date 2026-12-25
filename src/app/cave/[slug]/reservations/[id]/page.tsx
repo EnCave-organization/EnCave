@@ -14,7 +14,7 @@ import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, etatDemande, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
 import { peutPrevenir } from "../envoi";
 import { Prevenir } from "../prevenir";
-import { configEnvoi, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
+import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../../donnees";
 import { adresseApp, lienPersonnel } from "@/db/notifications";
@@ -56,7 +56,8 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const v = r.visiteur;
   const options = (r.options as OptionReservee[]).filter((o) => o.quantite > 0);
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
-  const prevenu = peutPrevenir(cave.validation, v.email);
+  const envois = configPourCave(configEnvoi(process.env), cave.demonstration);
+  const prevenu = peutPrevenir(cave, v.email);
   const message = q.fait === "remboursee" && prevenu
     ? "Remboursement fait. Un message part au visiteur."
     : messageDe(MESSAGES, q.fait);
@@ -409,7 +410,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                     <span className="t">
                       <b>{LIBELLES_MESSAGE[m.type]}</b>
                       <span>
-                        {cave.validation !== "validee" && m.etat === "a_envoyer" ? "En attente de validation de la cave" : libelleEnvoi(m, configEnvoi(process.env), v.email, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
+                        {cave.validation !== "validee" && m.etat === "a_envoyer" ? "En attente de validation de la cave" : libelleEnvoi(m, envois, v.email, (d) => FORMAT_INSTANT.format(d))} · {LIBELLES_LANGUE[m.langue].toLowerCase()}
                       </span>
                     </span>
                     {gere && (
@@ -420,7 +421,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                   </div>
                 ))}
                 <p className="quiet" style={{ marginTop: 12 }}>
-                  {LIBELLES_MODE_ENVOI[configEnvoi(process.env).mode]}{" "}
+                  {LIBELLES_MODE_ENVOI[envois.mode]}{" "}
                   {gere && (
                     <a className="lnk" href={`/v/${slug}/${r.jeton}`} target="_blank" rel="noreferrer">
                       Page du visiteur
@@ -439,7 +440,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                 <div key={a.id} className="line">
                   <span className="t">
                     <b>{a.sujet ?? (r.canal === "site" ? "Nouvelle réservation du site" : "Alerte")}</b>
-                    <span>{libelleEnvoi({ etat: a.etat, erreur: null, envoyeLe: a.envoyeLe }, configEnvoi(process.env), cave.email, (d) => FORMAT_INSTANT.format(d), "cave")}</span>
+                    <span>{libelleEnvoi({ etat: a.etat, erreur: null, envoyeLe: a.envoyeLe }, envois, cave.email, (d) => FORMAT_INSTANT.format(d), "cave")}</span>
                   </span>
                 </div>
               ))}

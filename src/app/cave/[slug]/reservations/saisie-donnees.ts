@@ -3,7 +3,7 @@
  * les offres en service, les prochains jours ouverts de l'offre choisie et les créneaux du jour choisi.
  */
 import type { Contexte, Disponibilites, OffreCalendrier } from "@/domaine/calendrier/regles";
-import { configEnvoi } from "@/domaine/notifications/regles";
+import { configEnvoi, configPourCave } from "@/domaine/notifications/regles";
 import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import type { Cave } from "@/db/offres";
 import { ajouterJours, dateLocale, estDateLocale, type DateLocale } from "@/domaine/calendrier/heure";
@@ -109,5 +109,5 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
         .map(({debut, fin, journeeEntiere}) => ({debut, fin, journeeEntiere, uid: "", titre: null})),
     },
   };
-  return { calendrier, envoiEmail: cave.validation === "validee" && configEnvoi(process.env).mode === "reel", offres: enService.map(versSaisie), offreId: offre.id, date, jours, ouverts, horizon, creneaux, aujourdhui };
+  return { calendrier, envoiEmail: cave.validation === "validee" && configPourCave(configEnvoi(process.env), cave.demonstration).mode === "reel", offres: enService.map(versSaisie), offreId: offre.id, date, jours, ouverts, horizon, creneaux, aujourdhui };
 }

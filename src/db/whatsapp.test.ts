@@ -199,3 +199,24 @@ it("WhatsApp ne reçoit aucune demande externe avant la validation", async () =>
   expect(await traiterMessages([message({ numeroId: "PN-Prive" })], [], deps())).toEqual({ recues: 0 });
   expect(await demandesDe(cave)).toEqual([]);
 });
+
+it("une cave de démonstration n'écrit jamais à un vrai numéro, même en réel", async () => {
+  const demo = async (demonstration: boolean) => avecCave(caveA.id, (tx) => tx.update(caves).set({ demonstration }).where(eq(caves.id, caveA.id)), b);
+  const partir = async (de: string, env: Record<string, string>) => {
+    const msg = message({ de });
+    await traiterMessages([msg], [], deps());
+    const d = (await demandesDe(caveA)).find((x) => x.idExterne === msg.id)!;
+    await validerReponse(caveA, d.id, "Bonjour", "Claire", { maintenant: MAINTENANT, b });
+    const envois: string[] = [];
+    await expedierReponses(caveA.id, { configWa: configWhatsApp({ ...ENV, WHATSAPP_MODE: "reel", ...env }), envoyerWa: async (p) => (envois.push(p.a), { id: "x" }), maintenant: MAINTENANT, b });
+    return { envois, envoi: (await lireDemande(caveA.id, d.id, b))!.envoi };
+  };
+  await demo(true);
+  try {
+    expect(await partir("+41791110001", {})).toEqual({ envois: [], envoi: "simule" });
+    expect(await partir("+41791110002", { WHATSAPP_NUMEROS_TEST: "+41790000000" })).toEqual({ envois: [], envoi: "bloque" });
+  } finally {
+    await demo(false);
+  }
+  expect(await partir("+41791110003", {})).toEqual({ envois: ["+41791110003"], envoi: "envoye" });
+});
