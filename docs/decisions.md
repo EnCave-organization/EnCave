@@ -1016,6 +1016,7 @@ maj: 2026-12-25
 **Décision :** (1) Le jeton du flux d'agenda vit dans `flux_jetons`, cloisonnée par cave. L'application ne lit plus `caves.flux_jeton`. (2) Tant que la colonne existe, deux déclencheurs en base gardent les deux égales. (3) La colonne et les déclencheurs partent ensemble, dans une PR à part, après l'accord de Sam (D-142). (4) La sauvegarde de nuit, chiffrée, contient les jetons ; l'export d'une cave n'en contient aucun.
 **Pourquoi :** les noms et les offres des caves se lisent sans cloisonnement, leur jeton non. Sans déclencheurs, une cave créée ou un lien refait par l'ancienne version, pendant la mise en ligne ou après un retour en arrière, donnerait un lien mort ou un ancien lien encore ouvert (vu en test). Sans les jetons dans la sauvegarde, une restauration casserait l'agenda de chaque cave.
 **Alternatives écartées :** copier une fois sans déclencheurs ; retirer la colonne tout de suite (l'ancien code la lit encore pendant la mise en ligne).
+**Suite :** le 25.12.2026, Sam a répondu « Oui, supprimer » ; la migration 0026 applique le point 3.
 **Précise :** D-141.
 **Décidé par :** agent
 **Statut :** active

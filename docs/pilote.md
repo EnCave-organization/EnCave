@@ -9,7 +9,7 @@ maj: 2026-12-25
 > Rapports complets et captures : fichiers du projet, dossier `pilote/`. Réglages du passage en réel : [[technique/bascule-reel]].
 
 ## Verdict
-Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manquait **six corrections dans l'application** ; il reste **quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont faites (D-141), sauf le retrait de l'ancienne colonne `flux_jeton`, qui attend l'accord de Sam.
+Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manquait **six corrections dans l'application** ; il reste **quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont faites (D-141).
 
 **Rejoué le 25.12.2026 après les corrections**, chaque testeur dans une cave neuve inscrite pour l'essai : samedi 14 h 30, dimanche 15 h, mariage en septembre 2027, coupure de réseau, e-mail incomplet. Rien de cassé. Consigne pour l'installation : **recopier le carnet avant d'activer les vrais envois**, sinon chaque client repris avec un e-mail reçoit une confirmation. **Puis une semaine entière dans une cave ordinaire, le même jour** (D-146) : un écart bloquait, le mot de refus perdu pour un client allemand ; il est corrigé (D-156). Les gênes qui restent sont dans [[tests-metier/points-ouverts]].
 
@@ -26,7 +26,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | 3 | **Corrigé (PR 168).** Une coupure de réseau effaçait la saisie. | « Enregistrer » sans réseau : « Cet écran n'a pas pu s'afficher », puis formulaire vide, sans dire que rien n'est enregistré | Moyen |
 | 4 | **Corrigé en partie.** La cave ne savait pas qu'un client n'avait rien reçu. Reste ouvert : une adresse bien formée mais fausse, qui rebondit après l'envoi, n'est pas signalée. | `jean.rey@gmial` accepté sans rien dire (`normaliserContact` ne cherche qu'un « @ »). Un envoi refusé se voit sur la fiche et, comme simple nombre, dans Réglages, Messages. Au moins : contrôler l'adresse, et une ligne dans « À faire » | Petit à moyen |
 | 5 | **Corrigé.** Personne à qui demander de l'aide. | « Un souci ? » dans « Plus » montre l'e-mail de contact du site (`NEXT_PUBLIC_CONTACT_EMAIL`). Le téléphone, WhatsApp et le délai s'ajoutent quand Sam les donne (`ENCAVE_AIDE_TELEPHONE`, `ENCAVE_AIDE_WHATSAPP`, `ENCAVE_AIDE_DELAI`) | Petit |
-| 6 | **Mettre `flux_jeton` dans une table à part.** Table faite (`flux_jetons`, cloisonnée). **Reste à retirer l'ancienne colonne, avec l'accord de Sam** (D-142) | Échéance de `docs/SECURITY.md` gardée. Le tech lead n'a trouvé aucun chemin de fuite aujourd'hui et proposait la deuxième cave ; c'est petit, donc on le fait avant | Petit |
+| 6 | **Mettre `flux_jeton` dans une table à part.** Table faite (`flux_jetons`, cloisonnée). Ancienne colonne retirée, avec l'accord de Sam (25.12.2026) | Échéance de `docs/SECURITY.md` gardée. Le tech lead n'a trouvé aucun chemin de fuite aujourd'hui et proposait la deuxième cave ; c'est petit, donc on le fait avant | Petit |
 
 ### Autour de l'application
 

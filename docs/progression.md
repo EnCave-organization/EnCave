@@ -32,7 +32,7 @@ maj: 2026-12-25
 ## Prochaines actions
 
 **Agents**
-- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites, sauf le retrait de l'ancienne colonne `flux_jeton` ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine d'une vraie cave est jouée ; ses restes sont dans [[tests-metier/points-ouverts]].
 - [ ] **Pris le 25.12.2026, ne pas reprendre :** PR D, B, E et F par le thread « Coder la suite du MVP ».
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois D mergée.
@@ -41,7 +41,6 @@ maj: 2026-12-25
 - [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam. `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
-- [ ] **Retirer la colonne `caves.flux_jeton`** (PR 9 de `corrections-pilote`), une fois la table `flux_jetons` en ligne et vérifiée, et **seulement avec l'accord de Sam** (D-142).
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
 - [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
@@ -65,7 +64,6 @@ maj: 2026-12-25
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Retirer l'ancienne colonne `caves.flux_jeton` de la base** (D-142) : c'est irréversible. Le jeton vit déjà dans sa table à part ; rien ne change pour les caves. À faire avant la première vraie cave.
 - **Pilote** ([[pilote]]) : le contact donné aux caves et le délai de réponse le samedi, les critères de réussite, les trous de l'accord.
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
@@ -130,7 +128,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:453`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
 - Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait.
-- Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) ; elle garde l'ancien `flux_jeton` jusqu'à son retrait.
+- Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) : n'y mettre aucun secret.
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
 - Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
 
@@ -152,7 +150,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 25.12.2026 — Une semaine jouée comme une vraie cave
 - La `secretaire-cave` et le `vigneron-novice` ont chacun ouvert une cave ordinaire et joué une semaine. Un seul écart bloquait la première cave : le mot écrit pour refuser une demande n'arrivait pas à un client allemand. Corrigé, avec sept autres points sur les messages (D-156).
-- Deuxième lot : le client lit les informations pratiques (parking, accès), la cave donne son téléphone dès le premier pas, une cave en attente ne lit plus que ses offres sont ouvertes, et retirer une fermeture demande une confirmation.
+- Deuxième lot : le client lit les informations pratiques (parking, accès) et le numéro de la cave jusqu'au soir de la visite, la cave donne son téléphone dès le premier pas, une cave en attente ne lit plus que ses offres sont ouvertes, et retirer une fermeture demande une confirmation.
+- Ancienne copie du lien secret de l'agenda retirée de la base, avec l'accord de Sam (migration 0026). Ne pas remettre en ligne une version d'avant la PR 173 : elle lit la colonne disparue.
 - Le reste est trié dans [[tests-metier/points-ouverts]]. Rapports et captures : fichiers du projet, dossier `pilote/semaine/`.
 
 ### 25.12.2026 — Les corrections du pilote
