@@ -55,7 +55,7 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
         <nav aria-label="Menu">{sections.map((s) => lien(s))}</nav>
         <nav className="low" aria-label="Assistant et réglages">
           {bas.map((s) => lien(s))}
-          {lireAide() && (
+          {lireAide(cave) && (
             <NavLien href={`/cave/${slug}/aide`}>
               <Icone icone={LifeBuoy} />
               <span>Un souci ?</span>

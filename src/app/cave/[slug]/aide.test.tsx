@@ -8,7 +8,7 @@ import { Coquille } from "./coquille";
 import { caveOu404 } from "./donnees";
 
 const props = { params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({}) };
-const cave = { slug: "cave", nom: "Cave", validation: "validee", acces: { role: "proprietaire", nom: "Claire" } };
+const cave = { slug: "cave", nom: "Cave", validation: "validee", demonstration: false, acces: { role: "proprietaire", nom: "Claire" } };
 vi.mock("./donnees", () => ({ initiales: () => "CV", caveOu404: vi.fn(() => cave) }));
 vi.mock("@/db/demandes", () => ({ compterDemandes: () => 0 }));
 vi.mock("next/navigation", () => ({
@@ -48,6 +48,17 @@ describe("Pilote, point 5 — « Un souci ? »", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Un souci ?" })).toBeVisible();
     expect(screen.getByText(/On te répond le jour même, samedi compris\./)).toBeVisible();
     expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["tel:+41275550120"]);
+  });
+
+  it("cave de démonstration : le numéro n'apparaît nulle part, et le lien disparaît s'il n'y a pas d'e-mail", async () => {
+    configurer({ ENCAVE_AIDE_TELEPHONE: "027 555 01 20", ENCAVE_AIDE_WHATSAPP: "079 555 66 77" });
+    vi.mocked(caveOu404).mockResolvedValue({ ...cave, demonstration: true } as never);
+    expect(await menu()).not.toContain("Un souci ?");
+    await expect(Aide(props)).rejects.toThrow("404");
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "aide@example.com");
+    render(await Aide(props));
+    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["mailto:aide@example.com"]);
+    vi.mocked(caveOu404).mockResolvedValue(cave as never);
   });
 
   it("aucun numéro ni adresse écrit dans le code", () => {
