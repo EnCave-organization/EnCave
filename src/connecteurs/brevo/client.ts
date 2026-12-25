@@ -1,5 +1,5 @@
 /**
- * Brevo : les e-mails d'EnCave (D-040, docs/architecture.md). Données dans l'UE.
+ * Brevo : les e-mails d'EnCave (D-040, docs/technique/architecture.md). Données dans l'UE.
  * Ce connecteur envoie ce qu'on lui donne : la décision d'envoyer (garde-fou D-064)
  * se prend avant, dans `src/db/notifications.ts`. Doc : https://developers.brevo.com/reference/send-transac-email
  */
