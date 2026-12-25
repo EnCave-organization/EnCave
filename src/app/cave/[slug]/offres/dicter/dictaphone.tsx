@@ -31,10 +31,10 @@ export function Dictaphone({ slug, action }: { slug: string; action?: (fd: FormD
     return () => {
       parti.current = true;
       if (minuterie.current) clearInterval(minuterie.current);
+      setEtat("pret"); // Next garde l'écran quitté avec son état : au retour, il doit être prêt, aussi après une dictée réussie.
       if (enregistreur.current?.state !== "recording") return;
       enregistreur.current.onstop = null;
       enregistreur.current.stream.getTracks().forEach((p) => p.stop());
-      setEtat("pret"); // Next garde l'écran quitté avec son état : au retour, il doit être prêt.
     };
   }, []);
 

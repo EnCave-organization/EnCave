@@ -88,6 +88,19 @@ it.each(cas)("%s : quitter avant l'accès au micro, puis l'accorder, n'ouvre rie
   expect(envoi).toHaveBeenCalledTimes(1);
 });
 
+it("dictée d'une offre réussie : au retour sur l'écran, on peut en dicter une autre", async () => {
+  envois.offre.mockResolvedValue(undefined);
+  const { rerender } = render(ecran(<Dictaphone slug="c" />));
+  fireEvent.click(screen.getByRole("button", { name: "Commencer à parler" }));
+  await acces();
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Arrêter et envoyer" })));
+  expect(envois.offre).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("button", { name: "Commencer à parler" })).toBeNull();
+  await act(async () => rerender(ecran(<Dictaphone slug="c" />, false)));
+  await act(async () => rerender(ecran(<Dictaphone slug="c" />)));
+  expect(screen.getByRole("button", { name: "Commencer à parler" })).toBeEnabled();
+});
+
 const dicter = () => window.history.replaceState(null, "", "/cave/c/assistant?micro=1");
 
 it("« Dicter » écoute à chaque appui, un simple retour sur l'écran n'ouvre pas le micro", async () => {
