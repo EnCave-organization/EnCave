@@ -1,0 +1,72 @@
+---
+type: suivi
+maj: 2026-12-25
+---
+
+# Ce qui manque avant la première cave pilote
+
+> Table ronde du 25.12.2026, demandée par Sam : `vigneron-novice` et `secretaire-cave` ont joué une semaine de cave sur le terrain local, `tech-lead` a lu le code et la mise en service, le chef de cave a vérifié et tranché. Rien n'est construit ni basculé.
+> Rapports complets et captures : fichiers du projet, dossier `pilote/`. Réglages du passage en réel : [[technique/bascule-reel]].
+
+## Verdict
+Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manque **quatre corrections dans l'application, un contact visible, un filet de sécurité, et cinq réponses de Sam**.
+
+Le tech lead disait « aucun changement de l'application ne bloque ». Les deux testeurs montrent le contraire : une réservation prise au téléphone peut être impossible à noter ou se perdre. Le chef de cave retient l'avis des testeurs.
+
+## Avant la première cave
+
+### Dans l'application (agents)
+
+| # | Manque | Ce qui a été vu | Taille |
+|---|---|---|---|
+| 1 | **Noter une réservation à n'importe quelle heure.** La saisie de la cave n'offre que les heures de l'offre. | Les deux testeurs : « samedi 15 h » ou « 14 h 30 » impossible. `creneauVise` refuse une heure hors de la grille, sauf pour une offre sur demande. Rien après 180 jours (réglage de départ, absent des écrans). Les visiteurs en ligne, eux, restent sur les heures de l'offre | Moyen |
+| 2 | **Une langue ajoutée après la publication n'apparaît jamais.** | Offre des premiers pas publiée en français seul, allemand écrit ensuite : la page garde « Auf Französisch ». `enregistrerOffre` ne touche pas aux langues publiées, et une offre publiée n'a pas de bouton « Publier ». Aucun réglage ne change les langues de la cave | Petit |
+| 3 | **Une coupure de réseau efface la saisie.** | « Enregistrer » sans réseau : « Cet écran n'a pas pu s'afficher », puis formulaire vide, sans dire que rien n'est enregistré | Moyen |
+| 4 | **La cave ne sait pas qu'un client n'a rien reçu.** | `jean.rey@gmial` accepté sans rien dire (`normaliserContact` ne cherche qu'un « @ »). Un envoi refusé ne se voit que sur la fiche. Au moins : contrôler l'adresse, et une ligne dans « À faire » | Petit à moyen |
+| 5 | **Personne à qui demander de l'aide.** | Aucun contact dans l'application. Un lien « Un souci ? » dans « Plus » | Petit |
+
+### Autour de l'application
+
+| # | Manque | Qui |
+|---|---|---|
+| 6 | **Être prévenu avant la cave quand le site tombe.** Aujourd'hui, un seul contrôle, à 18 h 55. Un service gratuit qui regarde la page toutes les 5 minutes et écrit à Sam | Agent prépare, Sam ouvre le compte |
+| 7 | **Ne plus mettre en production la veille d'un samedi.** Chaque merge de code déploie et rejoue les migrations. Proposé dès la première cave : rien du vendredi midi au dimanche soir, sauf réparation urgente. Les routines qui mergent suivent la même règle | Chef de cave |
+| 8 | **Restauration d'essai** de la sauvegarde (S2). Le tech lead la jugeait reportable, car la machine la refait chaque nuit. Gardée : elle prouve aussi que la phrase secrète est bonne | Agent, avec la phrase de Sam |
+| 9 | **Relevé de départ** : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
+
+À régler le jour de la mise en service, sans code : un **délai minimum de réservation** plus long que les 2 heures de départ si la cave lit peu ses e-mails, et la **confirmation immédiate**, parce qu'un visiteur n'est pas prévenu quand sa demande reste sans réponse.
+
+### Ce que Sam doit donner
+1. **La première cave.** Avis du tech lead, suivi par le chef de cave : une cave moyenne de Chamoson ou de Fully, avec quelqu'un au bureau, puis un vigneron seul, puis Gilliard. Gilliard a déjà un outil de réservation, une quinzaine d'offres et des portails à alimenter.
+2. **Nom, adresse, e-mail et IDE** pour l'accord et les textes légaux, l'autorisation d'activité accessoire avant de signer, et les trous de l'accord : préavis, remise des données, annexe sur les données.
+3. **Vercel Pro** (20 $ par mois, déjà accepté, D-041) **et Neon Launch** (à l'usage, 0,106 $ par heure de calcul, sans minimum). La base gratuite s'arrête après 100 heures de calcul dans le mois. Dans Neon, régler ensuite le retour en arrière sur 7 jours : 1 jour par défaut ([Neon](https://neon.com/docs/introduction/plans)).
+4. **Un contact pour les caves** (téléphone ou WhatsApp) et un délai de réponse le samedi.
+5. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
+
+## Pendant le premier mois
+- **Recopier le carnet sans écrire aux clients :** une fois les envois en réel, toute saisie avec un e-mail envoie une confirmation. En attendant, saisir le téléphone seulement.
+- Export des réservations et des clients (promis par la référence, section 9).
+- Une case « payé sur place », sans caisse.
+- Fermeture de vendanges : nommer les réservations touchées, avec un lien.
+- Liste du jour imprimable.
+- Nom remplacé en silence quand le numéro est déjà connu ([[tests-metier/points-ouverts]]).
+- Marquer « nouveau » une réservation venue du site.
+- Alerte du soir qui compte les échecs depuis toujours ; reprise des envois plus d'une fois par jour.
+- `flux_jeton` dans une table à part : **avant la deuxième cave**. Le tech lead n'a trouvé aucun chemin de fuite aujourd'hui.
+- Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.
+- Essai réel de l'IA et 100 vraies demandes (H-21) avant d'ouvrir l'assistant à la cave.
+
+## Peut attendre
+Paiement en ligne réel et TWINT, WhatsApp relié, Gmail et Outlook, fiche Google, portails, factures d'entreprise, bouton « Rechercher » en trop sur ordinateur.
+
+**À ne pas construire avant le pilote :** SMS, tableau de bord, caisse, import savant, facturation automatique, robot d'aide.
+
+## Comment savoir que le pilote a réussi (proposé, à valider par Sam)
+- La cave s'en sert 10 semaines sur 12, et 8 réservations sur 10 passent par EnCave.
+- Zéro réservation perdue, zéro double réservation.
+- Au bilan, un oui écrit à 45 ou 95 CHF, puis une première facture payée.
+- Sous 30 réservations en trois mois, on prolonge au lieu de conclure. Risque réel si le pilote démarre en janvier, en basse saison (hypothèse à vérifier avec la cave).
+- On s'arrête tout de suite sur une fuite, une réservation perdue ou un message parti à tort.
+
+## Pas testé
+L'IA, Stripe et TWINT, les photos, les vrais e-mails et leurs rebonds, les agendas Google et Outlook, un vrai téléphone, un vrai vigneron.
