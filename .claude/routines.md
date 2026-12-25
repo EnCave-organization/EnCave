@@ -20,32 +20,33 @@ Huit tâches planifiées du Project réveillent le chef de cave à heure fixe : 
 - **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si la PR de la même routine de la semaine passée est encore ouverte, termine-la au lieu d'en ouvrir une autre.
 - **PR, relecture et merge** selon `.claude/rules/git.md`, avec le regard de `.claude/rules/oeil-de-sam.md`. Une PR reste petite : ce qui dépasse va dans « Mémoire de pilotage » de `docs/progression.md`.
 - **Jamais** de dépense, de message à une cave ou à un visiteur, de publication, de changement dans Vercel, Neon, Stripe ou Brevo. Une question de vision ou de stratégie va dans « À trancher par Sam ».
+- **Week-end (D-141) :** dès qu'une vraie cave est en service, aucun merge de code du vendredi midi au dimanche soir, sauf réparation urgente. La PR attend, prête.
+- **Données :** un merge de code lance les migrations en production. Une migration qui supprime ou transforme des données existantes attend l'accord de Sam ; ajouter une table ou une colonne est permis.
 - Une routine n'en crée pas d'autre et ne change pas son propre horaire.
 
 ## Les deux routines d'avancement
 Elles font avancer EnCave quand Sam n'est pas là. Une petite tâche tient en une PR, sans nouvel écran : c'est « Reste à faire ». Tout le reste est un sujet : c'est « Avancer la roadmap ».
 
 **Avant de choisir, à chaque passage :**
-1. Liste les threads et les PR ouverts. Un travail qu'un autre thread mène, ou qu'il a annoncé, est pris : n'y touche pas, et ne touche pas aux mêmes fichiers.
-2. Si le passage précédent de la même routine travaille encore, ferme ce thread sans rien commencer.
-3. S'il a laissé une PR ouverte et que plus personne n'y travaille, termine-la : c'est ton travail du passage.
+1. Liste les threads et les PR ouverts. Un travail qu'un autre thread mène, ou qu'il a annoncé, est pris : n'y touche pas, et évite les mêmes fichiers de code. `docs/progression.md` et `docs/decisions.md` sont partagés par tous : juste avant de merger, fusionne `main` et vérifie que ton numéro de décision est encore libre.
+2. Si le passage précédent de la même routine travaille encore, ferme ce thread sans rien commencer. Sans activité depuis trois heures, compte-le comme arrêté.
+3. S'il a laissé une PR ouverte et que plus personne n'y travaille, termine-la : c'est ton travail du passage. Une PR qui attend Sam ou la fin du week-end reste telle quelle et ne compte pas : prends un autre travail.
 4. Annonce ton choix sur la checklist de ton thread, pour que les autres le voient.
 
 **Toujours :**
 - Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé ou attend Sam : pas de second sujet dans la foulée.
 - Ce que Sam doit faire ou trancher n'est jamais fait à sa place. Un choix qui bloque part en carte de décision, une seule fois ; ne relance pas aux passages suivants, le point du lundi s'en charge.
-- Dès qu'une vraie cave est en service, aucun merge de code du vendredi midi au dimanche soir, sauf réparation urgente : la PR attend, prête.
 - Rien à prendre : ferme le thread sans message, sans inventer du travail. Sinon, trois lignes à Sam : ce qui est fait, ce que ça change pour une cave, ce qui l'attend.
 
 ## Reste à faire
-1. Lis dans `docs/progression.md` « Prochaines actions », partie Agents, puis « À reprendre » et « Dette technique » dans la mémoire de pilotage, et `docs/tests-metier/points-ouverts.md`. Cette routine vaut demande de Sam pour « À reprendre ».
+1. Lis dans `docs/progression.md` « Prochaines actions », partie Agents, puis « À reprendre » et « Dette technique » dans la mémoire de pilotage, et la partie « À revérifier dans l'application » de `docs/tests-metier/points-ouverts.md`. N'y prends pas ce qui demande de joindre une cave ou d'écrire dans la base de production, comme « Inscriptions retenues » (`pnpm cave:valider`).
 2. Vérifie que la liste dit vrai : coche ce qui est déjà fait sur `main`, retire les doublons, déplace ce qui revient à Sam.
 3. Prends une à trois petites tâches, dans cet ordre : ce qui manque avant la première cave, un risque pour l'argent, une réservation ou les données, puis le reste. Laisse à « Ménage du code » les tests instables et le code mort.
 4. Fais-les, ou donne-les au `codeur`, selon le circuit de `.claude/rules/git.md`. Les tâches proches partagent une PR.
 
 ## Avancer la roadmap
 1. Trouve le prochain sujet : ce qui manque avant la première cave, puis les epics du rang en cours, dans l'ordre de la référence (`docs/produit/reference-encave.md`, section 5) et de `docs/progression.md`.
-2. **La porte tient.** On ne code pas un rang dont la porte précédente n'est pas franchie. Quand il ne reste rien à coder dans le rang en cours, prépare l'epic suivant : plan du `planificateur`, puis maquette, montrée à Sam. Un seul epic d'avance.
+2. **La porte tient.** On ne code pas un rang dont la porte précédente n'est pas franchie. Quand il ne reste rien à coder dans le rang en cours, prépare l'epic suivant : plan du `planificateur`, puis maquette, montrée à Sam. Un seul epic d'avance : aujourd'hui E9. La porte prime sur un plan qui dit « codable tout de suite ».
 3. **Pas de nouvel écran codé sans maquette validée par Sam.** Tant qu'il n'a pas répondu, prends le sujet suivant qui n'en a pas besoin.
 4. Répartis le travail comme pour une demande de Sam : `planificateur`, `codeur`, ton propre regard, `verificateur`, PR, merge. Un sujet trop gros pour un passage se coupe en étapes qui se mergent séparément ; note l'étape suivante dans `docs/progression.md`.
 5. Un sujet qui demande un compte, une dépense, un contact ou une vraie cave attend Sam : passe au suivant.
