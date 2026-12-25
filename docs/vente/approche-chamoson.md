@@ -1,6 +1,6 @@
 ---
 type: guide-vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Approcher les caves de Chamoson
@@ -101,9 +101,9 @@ Voir la section 5. C'est le moment où la cave cesse d'être cliente et devient 
 
 ### Conclure (5 min)
 Une seule proposition, simple :
-- **Le pilote :** on met ses offres en ligne ensemble (une heure, je fais la saisie), il utilise EnCave pendant le pilote ([à trancher par Sam : gratuité et durée du pilote]), et on se voit une fois par mois pour corriger ce qui gêne. *La proposition de D-093 (gratuit jusqu'à la porte du rang 1) n'est pas confirmée : tranche avant le premier entretien.*
+- **Le pilote :** on met ses offres en ligne ensemble (une heure, je fais la saisie), il utilise EnCave gratuitement pendant trois mois au moins, et on se voit une fois par mois pour corriger ce qui gêne.
 - **En échange :** son avis franc, et le droit de dire « Cave X à Chamoson l'utilise » si ça lui plaît.
-- **Après le pilote :** il fait partie des 5 caves fondatrices, -50 % à vie (D-093), soit 45 CHF par mois pour Essentiel ou 95 CHF pour Cave avec l'assistant.
+- **Après le pilote :** s'il continue, il fait partie des 5 caves fondatrices, moitié prix à vie, soit 45 CHF par mois pour Essentiel ou 95 CHF pour Cave avec l'assistant (D-127). S'il arrête, il ne doit rien et on lui remet ses données.
 
 Un « je vais réfléchir » vaut non. Fixe alors une date : « Je te rappelle le 20 janvier, ça te va ? »
 
@@ -153,5 +153,4 @@ Une idée à tester sur le contact et la première cave, sans rien promettre : 2
 4. Remercie ton contact, quel que soit le résultat.
 
 ## À trancher par Sam
-- **Gratuité pendant le pilote :** je l'ai proposée en D-093, tu ne l'as pas confirmée. Le guide ne la promet qu'une fois que tu as dit oui. [à trancher par Sam : gratuité et durée du pilote]
 - **L'idée « Chamoson village pilote »** : on la teste seulement en entretien, ou tu en parles à l'association ?

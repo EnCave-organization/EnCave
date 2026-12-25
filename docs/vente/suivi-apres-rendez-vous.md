@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Après le rendez-vous
@@ -13,7 +13,7 @@ Trois messages au plus. Envoie-les depuis ton numéro, et adapte-les à ce que l
 >
 > Merci pour ton accueil. J'ai retenu que ce qui te prend le plus, c'est [problème, avec ses mots].
 >
-> Je te propose de commencer avec [offre] et [offre], en formule [Essentiel ou Cave] : [prix fondateur] francs par mois après le pilote. Pendant le pilote : [à trancher par Sam : gratuité et durée du pilote].
+> Je te propose de commencer avec [offre] et [offre], en formule [Essentiel ou Cave]. C'est gratuit pendant trois mois au moins, puis moitié prix à vie si tu continues : [45 pour Essentiel, 95 pour Cave] francs par mois.
 >
 > Je prépare les textes et les horaires, on les vérifie ensemble à la cave avant d'ouvrir.
 >

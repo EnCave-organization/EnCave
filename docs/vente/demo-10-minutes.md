@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # La démo de 10 minutes
@@ -56,7 +56,7 @@ Puis tais-toi. Regarde sa réaction. La question qui compte : **« Qu'est-ce qui
 
 - **Le réseau est mauvais** (cave en sous-sol) : la première page peut mettre une seconde de plus (base endormie). Ouvre les pages avant d'entrer, ou montre le film d'une minute : https://encave-ashen.vercel.app/demo
 - **Une page affiche une erreur** : passe à l'écran suivant, note l'heure, dis-le moi après. Ne cherche pas à réparer devant la cave.
-- **Il te demande le prix** : la grille est sur la landing (Essentiel 90, Cave 190 CHF par mois), pour le pilote [à trancher par Sam : gratuité et durée du pilote], puis -50 % à vie pour les 5 premières caves (D-093).
+- **Il te demande le prix** : la grille est sur la landing (Essentiel 90, Cave 190 CHF par mois), et pour les 5 premières caves : « Gratuit pendant trois mois au moins, puis moitié prix à vie si tu continues : 45 francs par mois pour Essentiel, 95 pour Cave » (D-127).
 
 ## Ce qu'il ne faut pas montrer
 
