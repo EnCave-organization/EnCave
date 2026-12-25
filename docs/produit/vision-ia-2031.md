@@ -267,7 +267,7 @@ J'en retiens quatre, dans cet ordre, et j'en garde un en réserve. Deux règles 
 - **Essai 2027.** Un week-end chez la cave pilote : après chaque visite, le vigneron dicte dix secondes (« les Keller ont aimé l'Arvine, pas le Cornalin »). Le visiteur a coché son accord à la réservation.
 - **Signal.** On continue si une note est dictée pour deux visites sur trois sans rappel (H-35), et si six visiteurs sur dix donnent leur accord (H-36). Plus tard, une relance qui cite le goût doit obtenir deux fois plus de réponses qu'un message général (H-37).
 - **Rangs.** C'est la matière des rangs 3 et 4 (E12, E17), commencée dès le rang 1.
-- **Revient à Sam.** Le goût d'une personne est une donnée personnelle de plus. La référence dit « données au strict nécessaire » : il faut son accord, et celui du visiteur, écrit clairement.
+- **Revient à Sam.** Le goût d'une personne est une donnée personnelle de plus. La référence dit « données au strict nécessaire » : il faut son accord, et celui du visiteur, écrit clairement. Sam a dit oui à l'envoi du souvenir de dégustation (D-154) ; la relance d'achat reste à décider.
 
 ### Pari 3 : la voix du vigneron, dans la langue du visiteur
 

@@ -43,12 +43,12 @@ Aucune date ne déclenche quoi que ce soit.
 |---|---|
 | Maintenant | L'adresse `encave.ch` avant le premier code QR, l'autorisation de la première cave, et les demandes longues à obtenir : application Meta et fiche Google (TWINT se demande avec chaque cave) |
 | La première cave tient quatre semaines sans carnet | L'essai du souvenir à la main. Rien ne part au visiteur sans son accord et la relecture de la cave (D-154) |
-| Cinq caves paient et utilisent l'agenda chaque semaine, huit semaines de suite | La maquette du souvenir, si l'essai a plu ; l'essai d'une cave inconnue de Sam |
+| Cinq caves paient et utilisent l'agenda chaque semaine, huit semaines de suite | La maquette du souvenir, si la note a été dictée deux fois sur trois sans rappel (H-35) et si la cave veut en envoyer un deuxième ; l'essai d'une cave inconnue de Sam |
 | Deux caves du Haut-Valais s'engagent par écrit | L'application de la cave en allemand, avec un relecteur de langue allemande |
 | Trois caves se sont inscrites sans aide, et 25 caves paient en Valais | Vaud : le registre des caves, les textes par canton, le message que Sam enverra |
 | 6 000 CHF par mois pendant trois mois | La fiduciaire et la TVA |
 | Un souvenir sur cinq rouvert après 30 jours | Le carnet du visiteur |
-| Une cave demande à réentendre ses notes, et Sam dit oui à la garde de la voix | L'accord écrit du vigneron, puis l'enregistrement gardé |
+| La première cave dicte ses notes sans rappel (H-35) | La question à Sam : garder la voix ? Si oui, l'accord écrit du vigneron, puis l'enregistrement gardé |
 | Cinquante caves | L'audit de sécurité externe |
 
 ## Vaud : ce qui change pour une cave
@@ -112,7 +112,7 @@ Vu dans le code le 25.12.2026.
 - **Un portail EnCave des Caves ouvertes :** il existe déjà des organisateurs. Un code QR sur la table de la première cave suffirait pour un essai (H-48).
 
 ## Ce qui dépend de Sam
-- **La garde de la voix d'un vigneron**, le jour où une cave demande à réentendre ses notes.
+- **La garde de la voix d'un vigneron**, dès que la première cave dicte ses notes sans rappel. Plus tard, les premières années seraient perdues.
 - **Le carnet montré à une autre cave**, si les visiteurs rouvrent leur souvenir (H-49).
 - **Ses heures par semaine en 2027** (question déjà posée). Elles fixent le rythme, pas l'ordre.
 - **Le revenu à partir duquel il réduit son emploi** (question 4 de la roadmap, qui donne en exemple 6 000 CHF par mois pendant six mois).

@@ -332,6 +332,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E7.4** Message de remerciement le lendemain, dans la langue du visiteur.
 - **E7.5** Invitation à laisser un avis Google, avec le lien direct.
 - **E7.6** Ajout de visiteurs de dernière minute, sans réservation préalable.
+- **Accepté, pas encore à construire : le souvenir de dégustation** (D-154). Il s'essaie d'abord à la main. Accord du visiteur, relecture par la cave, texte distinct de la note E7.3, maquette validée par Sam avant tout code.
 
 **Règles de gestion**
 

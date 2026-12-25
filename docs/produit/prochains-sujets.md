@@ -139,7 +139,7 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Ce qui existe :** la note après la visite, avec « Ce qu'ils ont aimé, ce qu'ils ont acheté », et la case d'accord pour recevoir des nouvelles.
 - **L'essai :** un week-end chez la première cave, quand elle tient depuis quatre semaines sans carnet. Une note de dix secondes après chaque visite, puis un seul souvenir écrit à la main, relu par la cave et envoyé avec l'accord du visiteur. Aucun code.
 - **Le souvenir est un texte à part (D-154).** La note interne n'est jamais envoyée : l'application le promet à la cave.
-- **On continue si** la note est faite deux fois sur trois sans rappel (H-35). La relance elle-même attend les rangs 3 et 4 (E12, E17).
+- **On continue si** la note est faite deux fois sur trois sans rappel (H-35), et si la cave veut envoyer un deuxième souvenir. La relance elle-même attend les rangs 3 et 4 (E12, E17).
 - **Attend une cave.** Sam a dit oui à l'envoi (D-154).
 
 ## Écarté ou plus tard
