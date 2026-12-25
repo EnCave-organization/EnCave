@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { creerReservation, exigerAccesAction, SaisieReservationRefusee } = vi.hoisted(() => ({
+const { transcrire, compterIp, repondre, creerReservation, exigerAccesAction, SaisieReservationRefusee } = vi.hoisted(() => ({
+  transcrire: vi.fn(),
+  compterIp: vi.fn(),
+  repondre: vi.fn(),
   creerReservation: vi.fn(),
   exigerAccesAction: vi.fn(),
   SaisieReservationRefusee: class extends Error {},
@@ -8,17 +11,20 @@ const { creerReservation, exigerAccesAction, SaisieReservationRefusee } = vi.hoi
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/app/acces", () => ({ exigerAccesAction: (...a: unknown[]) => exigerAccesAction(...a) }));
 vi.mock("@/app/envois", () => ({ envoyerBientot: vi.fn() }));
-vi.mock("@/connecteurs/openrouter/dictee", () => ({ transcripteurOpenRouter: vi.fn() }));
+vi.mock("@/connecteurs/openrouter/dictee", () => ({ transcripteurOpenRouter: (...a: unknown[]) => transcrire(...a) }));
 vi.mock("@/db/calendrier", () => ({ bloquerCreneau: vi.fn(), SaisieCalendrierRefusee: class extends Error {} }));
 vi.mock("@/db/reservations", () => ({ creerReservation: (...a: unknown[]) => creerReservation(...a), SaisieReservationRefusee }));
-vi.mock("./repondre", () => ({ preparerInscription: vi.fn(), repondre: vi.fn() }));
+vi.mock("@/db/limites", () => ({ compterIp: (...a: unknown[]) => compterIp(...a), noterIp: vi.fn() }));
+vi.mock("./repondre", () => ({ enErreur: (texte: string) => ({ texte, cartes: [], liens: [], erreur: true }), repondre: (...a: unknown[]) => repondre(...a) }));
 
-import { inscrire } from "./actions";
+import { demander, dicter, inscrire } from "./actions";
 import type { CarteInscrire } from "./types";
 
-const carte: CarteInscrire = { offreId: "o1", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 13, enfants: 0, nom: "Groupe Bovier", contact: "", langue: "fr", restantes: 12, peutForcer: true, remarques: "" };
+const carte: CarteInscrire = { type: "inscrire", offreId: "o1", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 13, enfants: 0, nom: "Groupe Bovier", contact: "", langue: "fr", restantes: 12, peutForcer: true, remarques: "", corrige: null };
 
 beforeEach(() => {
+  compterIp.mockReset().mockResolvedValue(0);
+  repondre.mockReset().mockResolvedValue({ texte: "Bonjour", cartes: [], liens: [] });
   creerReservation.mockReset().mockResolvedValue({ id: "r1", numero: 1 });
   exigerAccesAction.mockReset().mockResolvedValue({ id: "c1" });
 });
@@ -45,5 +51,28 @@ describe("8.6 — inscrire depuis l'assistant", () => {
   it("un refus de la base (créneau passé) revient en message", async () => {
     creerReservation.mockRejectedValue(new SaisieReservationRefusee("Ce créneau est passé."));
     expect(await inscrire("trois-murets", carte, true)).toEqual({ erreur: "Ce créneau est passé." });
+  });
+});
+
+describe("demander", () => {
+  it("transmet la conversation ; une conversation illisible ne bloque pas la question", async () => {
+    await demander("trois-murets", [{ de: "moi", texte: "Qui vient samedi ?" }], "Et dimanche ?");
+    expect(repondre.mock.calls[0][2]).toEqual([{ de: "moi", texte: "Qui vient samedi ?" }]);
+    await demander("trois-murets", [{ de: "systeme", texte: "x" }] as never, "Et dimanche ?");
+    expect(repondre.mock.calls[1][2]).toEqual([]);
+  });
+
+  it("au-delà de la limite de l'heure, n'appelle plus l'IA", async () => {
+    compterIp.mockResolvedValue(100);
+    expect(await demander("trois-murets", [], "Et dimanche ?")).toMatchObject({ erreur: true });
+    expect(repondre).not.toHaveBeenCalled();
+  });
+
+  it("un message vocal au-delà de la limite n'est pas transcrit", async () => {
+    compterIp.mockResolvedValue(100);
+    const fd = new FormData();
+    fd.append("audio", new Blob([new Uint8Array(5_000)], { type: "audio/webm" }));
+    expect((await dicter("trois-murets", fd)).reponse).toMatchObject({ erreur: true, texte: expect.stringContaining("beaucoup de questions") });
+    expect(transcrire).not.toHaveBeenCalled();
   });
 });

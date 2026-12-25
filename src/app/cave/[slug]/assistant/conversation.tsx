@@ -1,36 +1,39 @@
 "use client";
 /**
  * E6.7 et E6.8 — La conversation avec l'assistant (maquette : assistant). On écrit ou on parle comme à un collègue ;
- * une inscription ou un blocage s'affiche en carte, et ne se fait qu'au geste du vigneron.
+ * il se souvient de la conversation ; une inscription ou un blocage s'affiche en fiche, et ne se fait qu'au geste de la cave.
  */
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { Check, Mic, Send, Sparkles, Square } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { formatEnregistrement } from "@/composants/micro";
 import { Lien } from "@/composants/attente";
 import { REGLES_DICTEE } from "@/domaine/offres/dictee";
-import { EXEMPLES_ASSISTANT } from "@/domaine/assistant/regles";
-import { bloquer, choisirOffre, demander, dicter, inscrire } from "./actions";
-import type { CarteInscrire, ReponseAssistant, Tour } from "./types";
+import { LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
+import { enBlocs, exemplesPour } from "@/domaine/assistant/affichage";
+import { peutAcceder, type Role } from "@/domaine/connexion/choix";
+import { bloquer, demander, dicter, inscrire } from "./actions";
+import { abonner, conversationDe, garder } from "./memoire";
+import { enHistorique, remplacerFiches, type Carte, type CarteBloquer, type CarteInscrire, type EtatCarte, type ReponseAssistant, type Tour } from "./types";
 
-function Reponse({ r }: { r: ReponseAssistant }) {
-  if (r.type === "liste")
-    return (
-      <>
-        {r.titre}
-        {r.lignes.length ? (
-          <ul className="chat-list">
-            {r.lignes.map((l) => (
-              <li key={l}>{l}</li>
+function Texte({ texte }: { texte: string }) {
+  return (
+    <div className="chat-texte">
+      {enBlocs(texte).map((b, i) =>
+        b.type === "texte" ? (
+          <p key={i}>{b.texte}</p>
+        ) : (
+          <ul key={i} className="chat-list">
+            {b.lignes.map((l, j) => (
+              <li key={j}>{l}</li>
             ))}
           </ul>
-        ) : (
-          <p>{r.vide}</p>
-        )}
-      </>
-    );
-  return <>{r.texte}</>;
+        ),
+      )}
+    </div>
+  );
 }
 
 /** Les gestes sous une carte d'inscription. Au-delà des places, « Inscrire quand même » demande une confirmation. */
@@ -70,14 +73,87 @@ function Actions({ carte, enCours, confirme, onEcarter, onConfirmer, onInscrire 
   );
 }
 
-export function Conversation({ slug, prenom, micro }: { slug: string; prenom: string; micro: boolean }) {
-  const [tours, setTours] = useState<Tour[]>([{ de: "assistant", reponse: { type: "texte", texte: `Bonjour ${prenom}. Pose-moi une question ou dicte-moi une réservation. Je ne fais rien sans ton accord.` } }]);
-  const [enCours, demarrer] = useTransition();
+/** Une fiche préparée : rien n'est écrit tant que la cave n'a pas touché le bouton. */
+function Fiche({ carte, etat, enCours, onEcarter, onInscrire, onBloquer }: { carte: Carte; etat: EtatCarte | undefined; enCours: boolean; onEcarter: () => void; onInscrire: (c: CarteInscrire, forcer: boolean) => void; onBloquer: (c: CarteBloquer) => void }) {
+  const [confirme, setConfirme] = useState(false);
+  const lignes: [string, string][] =
+    carte.type === "inscrire"
+      ? [
+          ["Offre", carte.offre],
+          ["Quand", `${carte.jour}, ${carte.heure}`],
+          ["Personnes", carte.enfants ? `${carte.adultes + carte.enfants}, dont ${carte.enfants} enfant${carte.enfants > 1 ? "s" : ""}` : String(carte.adultes)],
+          ["Nom", carte.nom],
+          ...(carte.contact ? [["Contact", carte.contact] as [string, string]] : []),
+          ["Langue", LIBELLES_LANGUE[carte.langue as Langue] ?? carte.langue],
+          ...(carte.remarques ? [["Remarques", carte.remarques] as [string, string]] : []),
+        ]
+      : [
+          ["Bloquer", carte.offre],
+          ["Quand", `${carte.jour}, ${carte.heure}`],
+          ...(carte.inscrits ? [["Inscrits", `${carte.inscrits}, ils restent`] as [string, string]] : []),
+        ];
+  return (
+    <div className="chat-card">
+      <dl className="ec-kv">
+        {lignes.map(([k, v]) => (
+          <Fragment key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      {etat?.etat === "faite" ? (
+        <p className="ib-check">
+          <Icone icone={Check} />
+          {etat.texte}{" "}
+          {etat.href && (
+            <Lien className="lnk" href={etat.href}>
+              Voir la réservation
+            </Lien>
+          )}
+        </p>
+      ) : etat?.etat === "refusee" || etat?.etat === "inconnue" ? (
+        <p className="chat-alerte" role="alert">
+          {etat.texte}
+        </p>
+      ) : etat?.etat === "en_cours" ? (
+        <p className="quiet chat-etat">J&apos;enregistre…</p>
+      ) : etat ? (
+        <p className="quiet chat-etat">{etat.etat === "remplacee" ? "Remplacée par la fiche plus bas." : "Écartée."}</p>
+      ) : carte.type === "inscrire" ? (
+        <Actions carte={carte} enCours={enCours} confirme={confirme} onEcarter={onEcarter} onConfirmer={setConfirme} onInscrire={(forcer) => onInscrire(carte, forcer)} />
+      ) : (
+        <div className="chat-acts">
+          <button type="button" className="ec-btn ec-btn--sm" onClick={onEcarter} disabled={enCours}>
+            Écarter
+          </button>
+          <button type="button" className="ec-btn ec-btn--sm ec-btn--primary" onClick={() => onBloquer(carte)} disabled={enCours}>
+            Bloquer le créneau
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const COUPURE: ReponseAssistant = { texte: "La connexion a coupé. Ta question n'est pas perdue : renvoie-la. Si ça recommence, recharge la page.", cartes: [], liens: [], erreur: true };
+const accueil = (prenom: string, role: Role): Tour[] => [
+  { de: "assistant", texte: `Bonjour ${prenom}. ${peutAcceder(role, "gerer_reservations") ? "Demande-moi ce que tu veux sur tes réservations, tes places ou tes visiteurs, ou dicte-moi une réservation. Je n'inscris rien sans ton accord." : "Demande-moi ce que tu veux sur les réservations, les places ou les offres."}`, cartes: [], liens: [], etats: {} },
+];
+
+export function Conversation({ slug, membre, nom, role, micro }: { slug: string; membre: string; nom: string; role: Role; micro: boolean }) {
+  const prenom = nom.split(" ")[0];
+  const [depart] = useState(() => accueil(prenom, role));
+  const lire = () => conversationDe(membre) ?? depart;
+  const tours = useSyncExternalStore(abonner, lire, () => depart);
+  const changer = (f: (x: Tour[]) => Tour[]) => garder(membre, f(lire()));
+  const [, relancer] = useTransition();
+  // Lu dans la conversation elle-même : vrai aussi quand on revient d'un autre écran avant la réponse.
+  const enCours = tours.at(-1)?.de === "moi" || tours.some((t) => t.de === "assistant" && Object.values(t.etats).some((e) => e.etat === "en_cours"));
   const [ecoute, setEcoute] = useState(false);
   const [texte, setTexte] = useState("");
-  // La carte dont le vigneron confirme le dépassement (« Inscrire quand même »).
-  const [confirmeForcage, setConfirmeForcage] = useState<number | null>(null);
   const enregistreur = useRef<MediaRecorder | null>(null);
+  const ouverture = useRef(false);
   const fin = useRef<HTMLDivElement>(null);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -94,25 +170,47 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
     [],
   );
 
-  const ajouter = (...t: Tour[]) => setTours((x) => [...x, ...t]);
+  const repondu = (r: ReponseAssistant): Tour => ({ de: "assistant", ...r, etats: {} });
+  const ajouter = (...t: Tour[]) => changer((x) => [...remplacerFiches(x.filter((y) => !("provisoire" in y)), t.flatMap((y) => (y.de === "assistant" ? y.cartes : []))), ...t]);
+
+  /** Hors transition : une transition en attente retiendrait aussi le changement d'écran, le temps que l'IA réponde. */
+  async function attendre(faire: () => Promise<void>, coupure: () => void) {
+    try {
+      await faire();
+    } catch (e) {
+      coupure();
+      relancer(() => unstable_rethrow(e)); // Session finie : on va à la connexion, sans laisser la question en suspens.
+    }
+  }
 
   function poser(phrase: string) {
     const p = phrase.trim();
     if (!p || enCours || ecoute) return;
     setTexte("");
+    const historique = enHistorique(tours);
     ajouter({ de: "moi", texte: p });
-    demarrer(async () => ajouter({ de: "assistant", reponse: await demander(slug, p) }));
+    void attendre(
+      async () => ajouter(repondu(await demander(slug, historique, p))),
+      () => {
+        setTexte(p);
+        ajouter(repondu(COUPURE));
+      },
+    );
   }
 
   async function parler() {
     if (ecoute) return enregistreur.current?.state === "recording" && enregistreur.current.stop();
+    if (enCours || ouverture.current) return;
     const type = formatEnregistrement();
-    if (!type || !navigator.mediaDevices) return ajouter({ de: "assistant", reponse: { type: "erreur", texte: "Ce navigateur ne sait pas enregistrer. Écris ta question." } });
+    if (!type || !navigator.mediaDevices) return ajouter(repondu({ ...COUPURE, texte: "Ce navigateur ne sait pas enregistrer. Écris ta question." }));
     let flux: MediaStream;
+    ouverture.current = true; // Un double appui n'ouvre pas deux micros.
     try {
       flux = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      return ajouter({ de: "assistant", reponse: { type: "erreur", texte: "Le micro n'est pas autorisé. Autorise-le dans les réglages du navigateur, puis réessaie." } });
+      return ajouter(repondu({ ...COUPURE, texte: "Le micro n'est pas autorisé. Autorise-le dans les réglages du navigateur, puis réessaie." }));
+    } finally {
+      ouverture.current = false;
     }
     const morceaux: Blob[] = [];
     const r = new MediaRecorder(flux, { mimeType: type, audioBitsPerSecond: REGLES_DICTEE.debitAudioBitsParSeconde });
@@ -123,10 +221,16 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
       setEcoute(false);
       const fd = new FormData();
       fd.append("audio", new Blob(morceaux, { type: r.mimeType || type }), "assistant");
-      demarrer(async () => {
-        const { phrase, reponse } = await dicter(slug, fd);
-        ajouter(...(phrase ? [{ de: "moi" as const, texte: phrase, voix: true }] : []), { de: "assistant", reponse });
-      });
+      fd.append("historique", JSON.stringify(enHistorique(lire())));
+      // Visible tout de suite, même en revenant d'un autre écran ; la réponse le remplace par la phrase entendue.
+      ajouter({ de: "moi", texte: "Message vocal…", voix: true, provisoire: true });
+      void attendre(
+        async () => {
+          const { phrase, reponse } = await dicter(slug, fd);
+          ajouter(...(phrase ? [{ de: "moi" as const, texte: phrase, voix: true }] : []), repondu(reponse));
+        },
+        () => ajouter(repondu({ ...COUPURE, texte: "La connexion a coupé pendant l'envoi du message. Redis-le, ou écris-le." })),
+      );
     };
     enregistreur.current = r;
     r.start();
@@ -134,13 +238,16 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
     minuterie.current = setTimeout(() => r.state === "recording" && r.stop(), REGLES_DICTEE.dureeMaxSecondes * 1000);
   }
 
-  function agir(i: number, faire: () => Promise<string>) {
-    demarrer(async () => {
-      const fait = await faire();
-      setTours((x) => x.map((t, j) => (j === i && t.de === "assistant" ? { ...t, fait } : t)));
-    });
+  /** Note ce que la cave a fait de la fiche `j` du tour `i` ; l'assistant le saura à la question suivante. */
+  const noter = (i: number, j: number, etat: EtatCarte) => changer((x) => x.map((t, k) => (k === i && t.de === "assistant" ? { ...t, etats: { ...t.etats, [j]: etat } } : t)));
+  function agir(i: number, j: number, faire: () => Promise<EtatCarte>) {
+    noter(i, j, { etat: "en_cours" });
+    void attendre(
+      async () => noter(i, j, await faire()),
+      // On ne sait pas si l'écriture a eu lieu : on envoie vérifier plutôt que de laisser recommencer.
+      () => noter(i, j, { etat: "inconnue", texte: "La connexion a coupé. Regarde dans l'agenda si c'est fait avant de recommencer." }),
+    );
   }
-  const ecarter = (i: number) => setTours((x) => x.map((t, j) => (j === i && t.de === "assistant" ? { ...t, ecartee: true } : t)));
 
   // Arrivé par le micro du haut de l'écran : on écoute tout de suite.
   const dejaParti = useRef(false);
@@ -167,116 +274,37 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
                 <Icone icone={Sparkles} />
               </span>
               <div className="chat-b">
-                <Reponse r={t.reponse} />
-                {t.reponse.type === "choisir_offre" &&
-                  (t.fait ? (
-                    <p className="ib-check">
-                      <Icone icone={Check} />
-                      {t.fait}
-                    </p>
-                  ) : (
-                    <div className="chat-acts">
-                      {t.reponse.options.map((o) => (
-                        <button
-                          key={o.offreId}
-                          type="button"
-                          className="ec-btn ec-btn--sm ec-btn--primary"
-                          disabled={enCours}
-                          onClick={() => {
-                            const rep = t.reponse as Extract<ReponseAssistant, { type: "choisir_offre" }>;
-                            demarrer(async () => {
-                              const suite = await choisirOffre(slug, rep.brouillon, o.offreId);
-                              setTours((x) => x.map((u, j) => (j === i && u.de === "assistant" ? { ...u, fait: o.offre } : u)));
-                              ajouter({ de: "assistant", reponse: suite });
-                            });
-                          }}
-                        >
-                          {o.offre}
-                        </button>
-                      ))}
-                    </div>
-                  ))}
-                {t.reponse.type === "inscrire" && (
-                  <div className="chat-card">
-                    <dl className="ec-kv">
-                      <dt>Offre</dt>
-                      <dd>{t.reponse.carte.offre}</dd>
-                      <dt>Quand</dt>
-                      <dd>
-                        {t.reponse.carte.jour}, {t.reponse.carte.heure}
-                      </dd>
-                      <dt>Personnes</dt>
-                      <dd>{t.reponse.carte.adultes + t.reponse.carte.enfants}</dd>
-                      <dt>Nom</dt>
-                      <dd>{t.reponse.carte.nom}</dd>
-                    </dl>
-                    {t.fait ? (
-                      <p className="ib-check">
-                        <Icone icone={Check} />
-                        {t.fait.startsWith("/") ? (
-                          <>
-                            Inscrite.{" "}
-                            <Lien className="lnk" href={t.fait}>
-                              Voir la réservation
-                            </Lien>
-                          </>
-                        ) : (
-                          t.fait
-                        )}
-                      </p>
-                    ) : t.ecartee ? (
-                      <p className="quiet">Écartée.</p>
-                    ) : (
-                      <Actions
-                        carte={(t.reponse as Extract<ReponseAssistant, { type: "inscrire" }>).carte}
-                        enCours={enCours}
-                        confirme={confirmeForcage === i}
-                        onEcarter={() => ecarter(i)}
-                        onConfirmer={(oui) => setConfirmeForcage(oui ? i : null)}
-                        onInscrire={(forcer) => {
-                          const carte = (t.reponse as Extract<ReponseAssistant, { type: "inscrire" }>).carte;
-                          setConfirmeForcage(null);
-                          agir(i, async () => {
-                            const r = await inscrire(slug, carte, forcer);
-                            return r.id ? `/cave/${slug}/reservations/${r.id}` : `Pas inscrite : ${r.erreur}`;
-                          });
-                        }}
-                      />
-                    )}
+                <Texte texte={t.texte} />
+                {t.cartes.map((carte, j) => (
+                  <Fiche
+                    key={j}
+                    carte={carte}
+                    etat={t.etats[j]}
+                    enCours={enCours}
+                    onEcarter={() => noter(i, j, { etat: "ecartee" })}
+                    onInscrire={(c, forcer) =>
+                      agir(i, j, async () => {
+                        const r = await inscrire(slug, c, forcer);
+                        return r.id ? { etat: "faite", texte: "Inscrite.", href: `/cave/${slug}/reservations/${r.id}` } : { etat: "refusee", texte: `Pas inscrite : ${r.erreur}` };
+                      })
+                    }
+                    onBloquer={(c) =>
+                      agir(i, j, async () => {
+                        const r = await bloquer(slug, c);
+                        return r.erreur ? { etat: "refusee", texte: `Pas bloqué : ${r.erreur}` } : { etat: "faite", texte: "Bloqué. Plus personne ne peut réserver ce créneau." };
+                      })
+                    }
+                  />
+                ))}
+                {t.liens.length > 0 && (
+                  <div className="chat-liens">
+                    {t.liens.map((l) => (
+                      <Lien key={l.href} className="ec-btn ec-btn--sm" href={l.href}>
+                        {l.libelle}
+                      </Lien>
+                    ))}
                   </div>
                 )}
-                {t.reponse.type === "bloquer" &&
-                  (t.fait ? (
-                    <p className="ib-check">
-                      <Icone icone={Check} />
-                      {t.fait}
-                    </p>
-                  ) : t.ecartee ? (
-                    <p className="quiet">Écarté.</p>
-                  ) : (
-                    <div className="chat-acts">
-                      <button type="button" className="ec-btn ec-btn--sm" onClick={() => ecarter(i)} disabled={enCours}>
-                        Non
-                      </button>
-                      {t.reponse.cartes.map((c) => (
-                        <button
-                          key={c.offreId}
-                          type="button"
-                          className="ec-btn ec-btn--sm ec-btn--primary"
-                          disabled={enCours}
-                          onClick={() =>
-                            agir(i, async () => {
-                              const r = await bloquer(slug, c);
-                              return r.erreur ? `Pas bloqué : ${r.erreur}` : `${c.offre} bloquée ${c.jour.toLowerCase()} à ${c.heure}. Plus personne ne peut réserver ce créneau.`;
-                            })
-                          }
-                        >
-                          Bloquer {(t.reponse as Extract<ReponseAssistant, { type: "bloquer" }>).cartes.length > 1 ? c.offre : "le créneau"}
-                          {c.inscrits > 0 ? ` (${c.inscrits} inscrits restent)` : ""}
-                        </button>
-                      ))}
-                    </div>
-                  ))}
               </div>
             </div>
           ),
@@ -293,20 +321,30 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
             Je t&apos;écoute. Touche « J&apos;ai fini » quand c&apos;est dit.
           </div>
         )}
-        {enCours && <Loader taille="sm" texte="L'assistant cherche" />}
+        {enCours && <Loader taille="sm" texte="Je regarde" />}
         <div ref={fin} />
       </div>
       <div className="chat-foot">
-        <p className="chat-tips-titre" id="chat-exemples">
-          Essaie par exemple
-        </p>
-        <div className="chips chat-tips" role="group" aria-labelledby="chat-exemples">
-          {EXEMPLES_ASSISTANT.map((e) => (
-            <button key={e} type="button" className="ec-chip" onClick={() => poser(e)} aria-disabled={enCours || ecoute || undefined}>
-              {e}
+        {tours.length === 1 ? (
+          <>
+            <p className="chat-tips-titre" id="chat-exemples">
+              Essaie par exemple
+            </p>
+            <div className="chips chat-tips" role="group" aria-labelledby="chat-exemples">
+              {exemplesPour(role).map((e) => (
+                <button key={e} type="button" className="ec-chip" onClick={() => poser(e)} aria-disabled={enCours || ecoute || undefined}>
+                  {e}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="chat-tips">
+            <button type="button" className="ec-chip" onClick={() => garder(membre, null)} disabled={enCours || ecoute}>
+              Nouvelle conversation
             </button>
-          ))}
-        </div>
+          </div>
+        )}
         <form
           className="chat-compose"
           data-ecoute={ecoute || undefined}
@@ -327,7 +365,7 @@ export function Conversation({ slug, prenom, micro }: { slug: string; prenom: st
             disabled={ecoute}
           />
           <div className="chat-barre">
-            <button type="button" className="ec-btn chat-parler" onClick={parler} aria-pressed={ecoute} disabled={enCours}>
+            <button type="button" className="ec-btn chat-parler" onClick={parler} aria-pressed={ecoute} disabled={enCours && !ecoute}>
               {ecoute ? "J'ai fini" : "Parler"}
               <Icone icone={ecoute ? Square : Mic} />
             </button>

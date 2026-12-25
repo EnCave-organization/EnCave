@@ -6,7 +6,7 @@ import { creerBaseDeTest } from "./base-de-test";
 import { caves, demandes, journal, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
-import { creerReservation } from "./reservations";
+import { creerReservation, reservationsEntre } from "./reservations";
 import { reserverEnLigne } from "./en-ligne";
 import {
   classerDemande,
@@ -16,9 +16,8 @@ import {
   inscrireDepuisDemande,
   lireDemande,
   listerDemandes,
-  placesDuJour,
+  placesEntre,
   preparerReponse,
-  quiVient,
   recevoirDemande,
   reglerAssistant,
   reprendreReponses,
@@ -312,13 +311,24 @@ describe("listes et compteurs", () => {
 
 describe("E6.7 — l'assistant du vigneron", () => {
   it("qui vient samedi, et combien de places", async () => {
-    const qui = await quiVient(caveA.id, SAMEDI, b);
+    const qui = await reservationsEntre(caveA.id, { du: SAMEDI, au: SAMEDI }, b);
     expect(qui.length).toBeGreaterThan(0);
-    expect(qui[0]).toMatchObject({ offre: "Dégustation" });
-    const { places } = await placesDuJour(caveA, SAMEDI, MAINTENANT, b);
-    expect(places.map((p) => p.heure)).toEqual(["10:00", "15:00"]);
-    expect(places[0].capacite).toBe(6);
-    expect(await quiVient(caveB.id, SAMEDI, b)).toEqual([]);
+    expect(qui[0]).toMatchObject({ titreOffre: "Dégustation" });
+    const { creneaux } = await placesEntre(caveA, SAMEDI, SAMEDI, MAINTENANT, b);
+    expect(creneaux.map((p) => p.heure)).toEqual(["10:00", "15:00"]);
+    expect(creneaux[0]).toMatchObject({ capacite: 6, date: SAMEDI });
+    expect(await reservationsEntre(caveB.id, { du: SAMEDI, au: SAMEDI }, b)).toEqual([]);
+    expect(await reservationsEntre(caveB.id, { numero: qui[0].numero }, b)).toEqual([]);
+  });
+
+  it("sur plusieurs jours, dans l'ordre ; la recherche et le numéro resserrent", async () => {
+    const { creneaux } = await placesEntre(caveA, SAMEDI, "2026-12-13", MAINTENANT, b);
+    const dates = creneaux.map((c) => c.date);
+    expect(dates).toEqual([...dates].sort());
+    expect(new Set(dates)).toContain("2026-12-12");
+    const [r] = await reservationsEntre(caveA.id, { du: SAMEDI, au: SAMEDI }, b);
+    expect((await reservationsEntre(caveA.id, { numero: r.numero }, b)).map((x) => x.id)).toEqual([r.id]);
+    expect(await reservationsEntre(caveA.id, { du: "2026-01-01", au: "2026-12-31", q: "introuvable-xyz" }, b)).toEqual([]);
   });
 });
 
