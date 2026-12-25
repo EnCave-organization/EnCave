@@ -37,6 +37,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 
 **Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
 - une semaine jouée par les testeurs dans une cave ordinaire, puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;
+- les mesures du premier jour, et une démo qui n'envoie jamais de vrai e-mail (D-152) : l'ordre et la routine qui les prend sont dans la file de [[produit/prochains-sujets]] ;
 - le domaine `encave.ch`, avant d'imprimer un code QR ;
 - un essai réel de chaque usage de l'IA : traduction, dictée, assistant.
 
@@ -53,15 +54,13 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 2. **Nom, adresse, e-mail et IDE** pour l'accord et les textes légaux, l'autorisation d'activité accessoire avant de signer, et les trous de l'accord : préavis, remise des données, annexe sur les données.
 3. **Vercel Pro** (20 $ par mois, déjà accepté, D-041) **et Neon Launch** (à l'usage, 0,106 $ par CU-heure, sans minimum). La base gratuite s'arrête après 100 « CU-heures » dans le mois, soit environ 400 heures allumée à la plus petite taille. Dans Neon, régler ensuite le retour en arrière sur 7 jours : 1 jour par défaut ([Neon](https://neon.com/docs/introduction/plans)).
 4. **Un contact pour les caves** (téléphone ou WhatsApp) et un délai de réponse le samedi.
-5. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
+5. **Une question à poser à la cave avant de publier une offre payante :** « avez-vous l'autorisation de la commune pour servir contre paiement ? » La loi valaisanne semble l'exiger ; seule la dégustation gratuite y échappe ([[produit/preparer-la-suisse]], « L'autorisation »).
+6. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
 
 ## Pendant le premier mois
 - Export des réservations et des clients à l'écran (promis par la référence, section 9). La commande `pnpm cave:exporter` existe déjà.
-- Une case « payé sur place », sans caisse.
 - Fermeture de vendanges : nommer les réservations touchées, avec un lien.
-- Liste du jour imprimable.
 - Nom remplacé en silence quand le numéro est déjà connu ([[tests-metier/points-ouverts]]).
-- Marquer « nouveau » une réservation venue du site.
 - Alerte du soir qui compte les échecs depuis toujours ; reprise des envois plus d'une fois par jour.
 - Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.
 - Compter les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21). La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
@@ -69,6 +68,8 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 **La démo reste en ligne** (`ENCAVE_DEMO`) jusqu'au feu vert de Sam, étape 9 de [[technique/bascule-reel]].
 
 ## Peut attendre
+« Payé sur place » et la liste du jour imprimable : quand une cave les demande (D-152).
+
 Paiement en ligne réel et TWINT, WhatsApp relié, Gmail et Outlook, fiche Google, portails, factures d'entreprise, bouton « Rechercher » en trop sur ordinateur.
 
 **À ne pas construire avant le pilote :** SMS, tableau de bord, caisse, import savant, facturation automatique, robot d'aide.
