@@ -171,7 +171,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
 
 ### Avant
-- 25.12.2026 — La démo n'écrit plus jamais à un tiers, même quand les e-mails et WhatsApp passeront en réel : ses messages vont à l'adresse de test, ou sont simulés. Un test refuse tout nouvel envoi qui oublierait cette règle. Et la cave ne reçoit plus de résumé du soir quand demain est vide.
+- 25.12.2026 — La démo n'écrit plus jamais à un tiers, même quand les e-mails et WhatsApp passeront en réel : ses messages vont à l'adresse de test, ou sont simulés. Un test signale un nouvel envoi qui oublierait cette règle. Et la cave ne reçoit plus de résumé du soir quand demain est vide.
 - 25.12.2026 — La cave recopie son carnet sans écrire aux clients : une case dans « Nouvelle réservation », qui reste cochée d'une ligne à l'autre et s'oublie après 30 minutes.
 - 25.12.2026 — Routine « Reste à faire » : la page de la cave et les mentions légales ouvertes dans deux onglets ne s'écrasent plus ; un remboursement par geste commercial n'est plus réclamé au visiteur (D-157).
 - 25.12.2026 — Un brouillon allemand ou anglais de l'assistant se lit aussi en français, sans appel à l'IA : c'est le même message composé deux fois.

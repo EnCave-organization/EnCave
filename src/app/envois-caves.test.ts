@@ -12,11 +12,11 @@ const fichiers = (d: string): string[] =>
   });
 
 it("tout envoi au nom d'une cave passe par configPourCave : une démonstration n'écrit à personne", () => {
-  const sources = ["src/app", "src/db"].flatMap(fichiers).map((f) => ({ f: f.replaceAll("\\", "/"), texte: readFileSync(f, "utf8") }));
+  const sources = fichiers("src").map((f) => ({ f: f.replaceAll("\\", "/"), texte: readFileSync(f, "utf8") })).filter((x) => x.f !== "src/domaine/notifications/regles.ts");
   const nus = sources.filter(({ texte }) => /\bconfigEnvoi\(/.test(texte.replace(/configPourCave\((?:[\w.]+ \?\? )?configEnvoi\(/g, ""))).map((x) => x.f);
   expect(nus.sort()).toEqual([...SANS_CAVE].sort());
   // Les seuls fichiers qui remettent un message à Brevo ou à Meta : les trois du dessus, et deux qui appliquent la règle.
-  const envoient = sources.filter(({ texte }) => /from "@\/connecteurs\/(brevo|whatsapp)\/client"/.test(texte) && /\b(envoyerEmail|envoyerTexte)\b/.test(texte)).map((x) => x.f);
+  const envoient = sources.filter(({ texte }) => /@\/connecteurs\/(brevo|whatsapp)\/client"/.test(texte) && /\b(envoyerEmail|envoyerTexte)\b/.test(texte)).map((x) => x.f);
   expect(envoient.sort()).toEqual([...SANS_CAVE, "src/db/demandes.ts", "src/db/notifications.ts"].sort());
   expect(sources.find((x) => x.f === "src/db/demandes.ts")!.texte).toContain("configWhatsAppPourCave(reglageWa, cave.demonstration)");
 });
