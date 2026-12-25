@@ -8,6 +8,7 @@ import { exigerAccesAction, type CaveConnectee } from "@/app/acces";
 import { envoyerBientot } from "@/app/envois";
 import { transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
 import { bloquerCreneau, SaisieCalendrierRefusee } from "@/db/calendrier";
+import { noterQuestion } from "@/db/demandes";
 import { compterIp, noterIp } from "@/db/limites";
 import { creerReservation, SaisieReservationRefusee } from "@/db/reservations";
 import { DicteeImpossible, formatAudio, verifierEnregistrement } from "@/domaine/offres/dictee";
@@ -24,14 +25,16 @@ async function compterQuestion(caveId: string): Promise<ReponseAssistant | null>
   return null;
 }
 
-async function poser(c: CaveConnectee, historique: unknown, phrase: string): Promise<ReponseAssistant> {
+async function poser(c: CaveConnectee, historique: unknown, phrase: string, voix: boolean): Promise<ReponseAssistant> {
   const lu = schemaHistorique.safeParse(historique);
-  return repondre(c, c.acces, lu.success ? lu.data : [], phrase);
+  // Comptée pendant que l'IA répond : la cave n'attend pas.
+  const [reponse] = await Promise.all([repondre(c, c.acces, lu.success ? lu.data : [], phrase), phrase.trim() && noterQuestion(c.id, voix)]);
+  return reponse;
 }
 
 export async function demander(slug: string, historique: Historique, phrase: string): Promise<ReponseAssistant> {
   const c = await exigerAccesAction(slug, "assistant");
-  return (await compterQuestion(c.id)) ?? poser(c, historique, String(phrase ?? ""));
+  return (await compterQuestion(c.id)) ?? poser(c, historique, String(phrase ?? ""), false);
 }
 
 /** Le message vocal : transcrit (Voxtral), puis lu comme une phrase écrite. */
@@ -58,7 +61,7 @@ export async function dicter(slug: string, fd: FormData): Promise<{ phrase?: str
   } catch {
     // Illisible : il répond sans la mémoire de la conversation.
   }
-  return { phrase, reponse: await poser(c, historique, phrase) };
+  return { phrase, reponse: await poser(c, historique, phrase, true) };
 }
 
 /** `forcer` : « Inscrire quand même », au-delà des places (même règle que la saisie au bureau ; le visiteur ne peut jamais). */
@@ -80,6 +83,7 @@ export async function inscrire(slug: string, carte: CarteInscrire, forcer = fals
         remarques: `${carte.remarques ? `${carte.remarques} · ` : ""}Dictée à l'assistant.`.slice(0, 1000),
         options: [],
         forcer: forcer === true ? "capacite" : false,
+        marque: "assistant",
       },
       new Date(),
     );

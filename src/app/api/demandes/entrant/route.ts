@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const cave = await trouverCavePublique(lu.data.cave);
   if (!cave) return new Response("Cave inconnue.", { status: 404 });
   try {
-    const r = await recevoirDemande(cave, { canal: lu.data.canal, expediteurNom: lu.data.nom, expediteurContact: lu.data.contact, sujet: lu.data.sujet, texte: lu.data.texte }, { analyseur: analyseurOpenRouter });
+    const r = await recevoirDemande(cave, { canal: lu.data.canal, expediteurNom: lu.data.nom, expediteurContact: lu.data.contact, sujet: lu.data.sujet, texte: lu.data.texte }, { analyseur: analyseurOpenRouter, source: "recue" });
     if (!r.ignoree && r.envoiAuto) await expedierReponses(cave.id);
     return Response.json(r.ignoree ? { ignoree: true } : { id: r.id, etat: r.etat });
   } catch (e) {

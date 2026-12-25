@@ -44,7 +44,7 @@ export async function traiterMessages(messages: MessageEntrant[], echos: EchoCav
     const r = await recevoirDemande(
       cave,
       { canal: "whatsapp", expediteurNom: m.nom, expediteurContact: m.de, sujet: "", texte, idExterne: m.id },
-      { analyseur: d.analyseur, maintenant: m.recuLe, b: d.b },
+      { analyseur: d.analyseur, source: "recue", maintenant: m.recuLe, b: d.b },
     );
     if (r.ignoree) continue;
     recues++;
