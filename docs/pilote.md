@@ -38,7 +38,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 À régler le jour de la mise en service, sans code : un **délai minimum de réservation** plus long que les 2 heures de départ si la cave lit peu ses e-mails, et la **confirmation immédiate**, parce qu'un visiteur n'est pas prévenu quand sa demande reste sans réponse.
 
 ### Ce que Sam doit donner
-1. ~~La première cave~~ : **réglé, Sam a validé l'ordre le 25.12.2026** (D-142). Aucune n'est encore contactée. Faits relevés sur leurs sites le même jour :
+1. ~~La première cave~~ : **réglé, Sam a validé l'ordre le 25.12.2026** (D-143). Aucune n'est encore contactée. Faits relevés sur leurs sites le même jour :
    - **Ardévaz, famille Boven (Chamoson) :** une personne à l'administration ([la cave](https://boven.ch/cave-ardevaz/)), sept [expériences](https://boven.ch/experiences/), trois langues. Un outil de réservation a été repéré sur le site (relevé du 2.12.2026) : lui demander s'il sert vraiment.
    - **Cave du Portail, Samuel Luisier (Fully) :** soirées dans les vignes, contact par e-mail et téléphone, aucun outil de réservation vu sur [le site](https://www.cave-du-portail.ch/) ; taille de l'équipe inconnue. Première si Ardévaz est déjà bien servie.
    - **Pierre-Elie Carron (Fully et Saint-Pierre-de-Clages) :** 10 personnes au plus et des visites d'après le registre, mais aucune offre vue sur [son site](https://www.pec-vins.ch/).

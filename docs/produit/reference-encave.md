@@ -9,7 +9,7 @@ Dec 2, 2026 · @Sam
 - **Pour qui :** toutes les caves du Valais, du vigneron seul à la grande maison avec un bureau.
 - **Promesse :** « Tes dégustations se remplissent sans que tu touches à l'agenda. »
 - **Ce que ce n'est pas :** un portail de plus pour les touristes, ni un logiciel de cave ou de comptabilité.
-- **Caves pilotes, dans l'ordre (D-142) :** Cave Ardévaz (Chamoson), la Cave du Portail (Fully), Pierre-Elie Carron. Aucune n'a encore dit oui.
+- **Caves pilotes, dans l'ordre (D-143) :** Cave Ardévaz (Chamoson), la Cave du Portail (Fully), Pierre-Elie Carron. Aucune n'a encore dit oui.
 
 **Statut de ce document.** C'est la référence du produit EnCave. Il remplace les versions précédentes : la place de marché œnotouristique (V3), le « bureau virtuel » centré sur les newsletters, et le « Vitisoft suisse » comme point de départ. Ces idées ne sont pas perdues : elles sont replacées plus loin dans la roadmap (rangs 3 à 5).
 
@@ -585,7 +585,7 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 
 ### Questions ouvertes
 
-1. ~~**Cave pilote**~~ : tranché par Sam le 25.12.2026 (D-142).
+1. ~~**Cave pilote**~~ : tranché par Sam le 25.12.2026 (D-143).
 2. **Séjours :** confirmés hors du rang 1, vendus comme forfaits à prix fixe ?
 3. **Paiement :** l'option par offre (sans paiement, sur place, acompte, complet) convient-elle aux caves pilotes ?
 4. **Prix :** formules décidées (D-092) ; les montants sont à confirmer par les premières caves.

@@ -27,7 +27,8 @@ export async function enregistrerPageCave(slug: string, fd: FormData): Promise<{
   try {
     const siteWeb = texte("siteWeb").trim() ? lireLien(texte("siteWeb")) : null;
     await enregistrerPresentation(c.id, {
-      langues: LANGUES.filter((l) => fd.getAll("langues").includes(l)),
+      // L'ordre de la cave est gardé : sa première langue sert de repli au visiteur.
+      langues: [...new Set([...c.langues, ...LANGUES])].filter((l) => fd.getAll("langues").includes(l)),
       // Une langue décochée n'a plus de champ : son histoire est gardée, elle revient si la cave recoche la langue.
       histoire: Object.fromEntries(LANGUES.map((l) => [l, fd.has(`histoire_${l}`) ? lireHistoire(texte(`histoire_${l}`)) : (c.histoire[l] ?? "")])),
       cepages: lireCepages(texte("cepages")),

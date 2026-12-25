@@ -69,7 +69,7 @@ maj: 2026-12-25
 ## PR 8 et 9 : `flux_jetons`
 - Le build migre pendant que l'ancien code sert encore, et `trouverCave` lit toutes les colonnes nommées : retirer la colonne dans la même PR ferait tomber l'application.
 - **PR 8 :** table cloisonnée sur le modèle de `0019_whatsapp.sql`, copie des jetons, `caves.flux_jeton` gardée en base mais sortie de `schema.ts` (retirer à la main le `DROP COLUMN` proposé). `jetonFlux` crée la ligne si elle manque. `flux_jetons` dans `TABLES_EXCLUES`.
-- **PR 9 :** seulement après le déploiement vérifié de la 8 : retrait de la colonne, puis fermeture du point dans `docs/SECURITY.md`.
+- **PR 9 (accord de Sam, D-142) :** seulement après le déploiement vérifié de la 8 : retrait de la colonne, puis fermeture du point dans `docs/SECURITY.md`.
 - **Tests :** même jeton après migration ; l'ancien code passe encore ; cloisonnement ; cave neuve et deux appels simultanés ; 404 identique ; export sans jeton.
 
 ## Hors périmètre
