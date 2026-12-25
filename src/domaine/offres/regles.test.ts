@@ -364,13 +364,16 @@ describe("Refonte — les options dans la langue du visiteur (D-091)", () => {
       { langue: "de" as const, titre: "Weinprobe", description: "", etat: "relu" as const, lieu: "", options: ["Käseplatte", "Flasche"] },
     ];
     const enregistrer = (titre: string, options: string[]) =>
-      appliquerTraductions(avant, appliquerTexteFrancais(avant, titre, ""), [
+      appliquerTraductions(avant, appliquerTexteFrancais(avant, titre, "", true), [
         { langue: "de", titre: "Weinprobe", description: "", etat: "relu", lieu: "", options },
       ]).find((t) => t.langue === "de");
     expect(enregistrer("Dégustation et repas", ["Käseplatte", "Flasche", ""])).toMatchObject({ etat: "a_relire", options: ["Käseplatte", "Flasche", ""] });
     expect(enregistrer("Dégustation et repas", ["Flasche"])).toMatchObject({ etat: "a_relire", options: ["Flasche"] });
     expect(enregistrer("Dégustation et repas", ["Käseplatte", "Flasche", "Brot"])).toMatchObject({ etat: "relu" });
-    expect(enregistrer("Dégustation", ["Käseplatte", ""])).toMatchObject({ etat: "relu", options: ["Käseplatte", ""] });
+    expect(enregistrer("Dégustation", ["Käseplatte", "Flasche", ""])).toMatchObject({ etat: "a_relire" });
+    // La cave écrit un mot déjà présent ailleurs dans la liste, ou échange deux traductions : c'est sa saisie.
+    expect(enregistrer("Dégustation et repas", ["Flasche", "Flasche"])).toMatchObject({ etat: "relu", options: ["Flasche", "Flasche"] });
+    expect(enregistrer("Dégustation et repas", ["Flasche", "Käseplatte"])).toMatchObject({ etat: "relu" });
   });
 
   it("une traduction d'options écrite par la cave est gardée", () => {

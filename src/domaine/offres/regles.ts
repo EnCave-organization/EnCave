@@ -226,6 +226,11 @@ export function copieDeOffre(offre: Offre): Offre {
 export type TraductionSaisie = { langue: Langue; titre: string; description: string; etat: EtatTexte; lieu?: string; options?: string[] };
 
 const memesNoms = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** Les noms écrits de `b` viennent-ils tous de `a`, dans le même ordre ? Vrai après un simple ajout ou retrait d'option. */
+const nomsRestes = (a: string[] = [], b: string[] = []) => {
+  let i = 0;
+  return b.filter((x) => x.trim()).every((x) => (i = a.indexOf(x, i) + 1) > 0);
+};
 /** Des noms d'options gardés seulement s'il y en a un d'écrit (une traduction sans options reste comme avant). */
 const avecOptions = (noms: string[] | undefined) => {
   const n = (noms ?? []).map((x) => x.trim());
@@ -251,13 +256,12 @@ export function appliquerTraductions(
   for (const t of traductions) {
     if (t.langue === LANGUE_DE_SAISIE) continue;
     const ancien = avant.find((x) => x.langue === t.langue);
-    const optionEcrite = (t.options ?? []).some((x) => x.trim() && !ancien?.options?.includes(x));
     const intacte =
       ancien &&
       ancien.titre === t.titre &&
       ancien.description === t.description &&
       (ancien.lieu ?? "") === (t.lieu ?? "") &&
-      !optionEcrite &&
+      nomsRestes(ancien.options, t.options) &&
       ancien.etat === t.etat;
     if (intacte && (t.options === undefined || memesNoms(ancien.options, t.options))) continue;
     const etat = (intacte && textes.find((x) => x.langue === t.langue)?.etat) || t.etat;
