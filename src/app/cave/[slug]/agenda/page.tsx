@@ -121,6 +121,8 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
   const occupeDuCreneau = (c: Creneau) => (c.etat === "externe" ? nomOccupe(externesDuCreneau(c, offreDe(c.offreId), dispo, ctx)) : "");
   const duChoisi = choisi ? creneauxSurPlage(visibles, choisi, choisi, dispo, ctx) : [];
   const offreDe = (id: string) => visibles.find((o) => o.id === id)!;
+  /** Une visite notée hors des horaires de l'offre (E3). Une offre sur demande n'a pas d'horaires. */
+  const horsHoraires = (c: Creneau) => !!c.horsGrille && offreDe(c.offreId).modeDisponibilite !== "sur_demande";
   const dansCreneau = (c: Creneau) => reservations.filter((r) => r.offreId === c.offreId && r.date === c.date && r.heure === c.heure);
   const duJour = (d: DateLocale) => creneaux.filter((c) => c.date === d);
   const lien = (v: Vue, d: DateLocale) => `/cave/${slug}/agenda?v=${v}&d=${d}`;
@@ -145,6 +147,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           <span className="num">{c.heure}</span> {titreOffre(o)}
         </b>
         <span className="num">{ligneTuile(c, occupeDuCreneau(c))}</span>
+        {horsHoraires(c) && <span>Hors horaires</span>}
       </>
     );
     if (vue !== "semaine") {
@@ -165,6 +168,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         data-c-heure={c.heure}
         data-c-restantes={c.restantes}
         data-c-etat={c.etat}
+        data-c-hors={horsHoraires(c) ? "" : undefined}
         {...(dateId ? { "data-deplacer": dateId, "data-offre": c.offreId, "data-date": c.date, "data-prises": c.prises, title: "Glisse-le vers un autre jour pour le déplacer" } : {})}
       >
         <Lien className="ag-slot-lien" href={lienTuile} draggable={false}>
@@ -175,7 +179,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             {qui.map((r) => (
               <li
                 key={r.id}
-                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave.validation, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                {...(gere && c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave.validation, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, ...(offreDe(r.offreId).modeDisponibilite === "sur_demande" && { "data-r-demande": "" }), title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
               >
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}
@@ -219,7 +223,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
           const personnes = liste.reduce((n, c) => n + c.prises, 0);
           const rendezVous = externesDuJour(dispo.externes, d);
           return (
-            <section key={d} className={`ag-day${d === aujourdhui ? " is-today" : ""}`} aria-label={libelleJour(d)} data-jour={d}>
+            <section key={d} className={`ag-day${d === aujourdhui ? " is-today" : ""}`} aria-label={libelleJour(d)} data-jour={d} data-ferme={fermeture ? "" : undefined}>
               <h3>
                 <Lien href={lien("jour", d)}>
                   <span>{j.court}</span> <b className="num">{Number(d.slice(8))}</b>
@@ -269,10 +273,12 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             const attendues = fermeture ? duJour(d).reduce((n, c) => n + c.prises, 0) : 0;
             const capacite = ouverts.reduce((n, c) => n + c.capacite, 0);
             const complets = ouverts.filter((c) => c.etat === "complet").length;
+            // Les réservations du jour agrandi qui gardent leur heure ce jour-là : les autres seraient « hors horaires ».
+            const enGrille = reservations.filter((r) => duJour(d).some((c) => c.offreId === r.offreId && c.heure === r.heure && !c.horsGrille)).map((r) => r.id).join(" ");
             const part = capacite ? personnes / capacite : 0;
             const classes = `ag-cell${d.slice(0, 7) !== mois ? " is-out" : ""}${d === aujourdhui ? " is-today" : ""}${fermeture || !ouverts.length ? " is-closed" : ""}`;
             return (
-              <Lien key={d} className={`${classes}${d === choisi ? " is-choisi" : ""}`} href={lienMois(d)} draggable={false} data-date={d} aria-current={d === choisi ? "date" : undefined} aria-label={`${libelleJour(d)}${fermeture ? `, fermé${attendues ? `, ${attendues} personnes réservées quand même` : ""}` : `, ${ouverts.length} créneaux, ${personnes} personnes`}${nbExternes ? `, ${nbExternes} rendez-vous dans tes autres agendas` : ""}`}>
+              <Lien key={d} className={`${classes}${d === choisi ? " is-choisi" : ""}`} href={lienMois(d)} draggable={false} data-date={d} data-r-grille={enGrille} data-ferme={fermeture ? "" : undefined} aria-current={d === choisi ? "date" : undefined} aria-label={`${libelleJour(d)}${fermeture ? `, fermé${attendues ? `, ${attendues} personnes réservées quand même` : ""}` : `, ${ouverts.length} créneaux, ${personnes} personnes`}${nbExternes ? `, ${nbExternes} rendez-vous dans tes autres agendas` : ""}`}>
                 <b className="num">{Number(d.slice(8))}</b>
                 {fermeture ? (
                   <>
@@ -401,8 +407,9 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     const groupes = dansCreneau(c);
     const o = offreDe(c.offreId);
     // Un créneau occupé dans un agenda relié a son bandeau : pas de pastille, et rien à bloquer ni débloquer.
-    const etat = c.etat === "externe" ? null : libelleEtatCreneau(c);
-    const peutBloquer = c.etat !== "passe" && c.etat !== "bloque" && c.etat !== "ferme" && c.etat !== "externe";
+    const etat = [c.etat === "externe" ? null : libelleEtatCreneau(c), horsHoraires(c) && "Hors horaires"].filter(Boolean).join(" · ");
+    // Une heure hors de la grille n'est jamais proposée en ligne : il n'y a rien à bloquer.
+    const peutBloquer = !c.horsGrille && c.etat !== "passe" && c.etat !== "bloque" && c.etat !== "ferme" && c.etat !== "externe";
     const externes = c.etat === "externe" ? externesDuCreneau(c, o, dispo, ctx) : [];
     const occupe = nomOccupe(externes);
     const titres = [...new Set(externes.map((e) => titreAffiche(e.titre, role)))].filter((t) => t !== titreAffiche(null, role));
@@ -417,6 +424,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
         data-c-heure={c.heure}
         data-c-restantes={c.restantes}
         data-c-etat={c.etat}
+        data-c-hors={horsHoraires(c) ? "" : undefined}
       >
         <h3 className="slot-h">
           <span className="num slot-time">{c.heure}</span>
@@ -431,7 +439,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             {groupes.map((r) => (
               <li
                 key={r.id}
-                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave.validation, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
+                {...(c.etat !== "passe" ? { "data-reservation": r.id, "data-r-version": r.modifieeLe?.toISOString(), "data-r-tel": r.telephone, "data-r-envoi": r.statut === "confirmee" && peutPrevenir(cave.validation, r.email) ? "oui" : "non", "data-r-offre": r.offreId, "data-r-date": r.date, "data-r-heure": r.heure, "data-r-nom": r.nom, "data-r-pers": r.personnes, ...(offreDe(r.offreId).modeDisponibilite === "sur_demande" && { "data-r-demande": "" }), title: "Glisse-la vers un autre créneau pour la déplacer" } : {})}
               >
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}

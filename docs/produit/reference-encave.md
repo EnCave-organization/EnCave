@@ -203,7 +203,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 **Fonctionnalités**
 
-- **E3.1** Saisie manuelle par la cave en moins de 30 secondes (après un appel ou une visite).
+- **E3.1** Saisie manuelle par la cave en moins de 30 secondes (après un appel ou une visite). Si le réseau coupe, la saisie reste à l'écran et l'écran dit que la réservation n'est pas confirmée ; réessayer n'enregistre jamais deux fois, et la fiche signale une réservation déjà enregistrée au premier envoi. Si la cave a mis un autre visiteur, jour, heure ou offre entre les deux envois, l'écran le dit et montre la première réservation : rien ne se perd.
 - **E3.2** Calcul automatique des places restantes.
 - **E3.3** Statuts : demandée, confirmée, annulée par le visiteur, annulée par la cave, venue, absente.
 - **E3.4** Fiche de réservation : offre, date, nombre d'adultes et d'enfants, langue, options, remarques, canal d'origine.
@@ -217,6 +217,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 - Une réservation en mode « validation par la cave » bloque les places pendant 48 heures. Sans réponse, la cave reçoit un rappel ; elle n'est jamais annulée automatiquement sans que la cave soit prévenue.
 - Une réservation ne peut pas dépasser la capacité, sauf si la cave force la saisie manuelle.
+- **Heure libre.** La cave peut noter une visite à une heure ou un jour hors des horaires de l'offre, jusqu'à deux ans d'avance. Les places se comptent à cette heure exacte ; jour fermé, offre incompatible et rendez-vous d'un agenda relié demandent toujours de forcer. Cette heure n'est jamais proposée au visiteur ni par l'assistant, et l'agenda la marque « Hors horaires ». L'heure notée ne change jamais d'elle-même.
 - Chaque changement de statut est daté et attribué (visiteur, cave, assistant).
 
 **Critères d'acceptation**
@@ -244,6 +245,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 **Règles de gestion**
 
 - Les messages partent au nom de la cave, pas au nom d'EnCave.
+- **E-mail contrôlé.** La cave ne peut pas enregistrer une adresse e-mail ou un téléphone incomplets, ni à la saisie ni dans la fiche du visiteur. Le champ unique accepte les deux à la fois. Pour un visiteur connu, EnCave complète ce qui manque et ne remplace jamais ce que la fiche contient.
 - Aucun message promotionnel dans les notifications de service.
 - Pas de rappel pour une réservation prise moins de 24 heures avant.
 - L'alerte sur le téléphone ne montre jamais le nom du visiteur. Elle s'ajoute à l'e-mail, elle ne le remplace pas.

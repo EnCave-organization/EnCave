@@ -8,7 +8,7 @@ import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { lireReservation } from "@/db/reservations";
 import { dateLocale } from "@/domaine/calendrier/heure";
-import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, etatDemande, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
@@ -174,6 +174,12 @@ export default async function PageReservation({ params, searchParams }: PageProp
         </div>
       </div>
       <ErreurReservation erreur={q.erreur} />
+      {/* Un bandeau qui reste : si la saisie a été corrigée entre les deux envois, c'est la première qui compte. */}
+      {q.fait === "deja" && (
+        <div className="banner banner--attention" role="status">
+          <span className="t">Déjà enregistrée au premier envoi. Si tu as changé quelque chose après la coupure, ce n&apos;est pas repris : vérifie-la.</span>
+        </div>
+      )}
       {typeof q.erreur === "string" && Object.hasOwn(MESSAGES_JOUR, q.erreur) && (
         <div className="banner banner--warn" role="alert">
           <span className="t">{messageRefusJour(q.erreur)}</span>
@@ -249,7 +255,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
               </dd>
               <dt>Quand</dt>
               <dd>
-                {libelleJour(r.date)}, {r.heure}
+                {avecAnnee(libelleJour(r.date), r.date, aujourdhui)}, {r.heure}
                 {r.offre.dureeMinutes ? ` (${libelleDuree(r.offre.dureeMinutes)})` : ""}
               </dd>
               <dt>Personnes</dt>

@@ -39,6 +39,12 @@ describe("la grille d'un mois (calendrier de dates du back-office)", () => {
     expect(g.filter((j) => j.point).map((j) => j.date)).toEqual(["2026-12-08", "2026-12-12"]);
   });
 
+  it("heure libre : les jours sans créneau restent actifs, seuls les jours ouverts portent le point", () => {
+    const g = grilleDuMois("2026-12", { aujourdhui, min: "2026-12-05", max: "2026-12-20", ouverts: ["2026-12-08"], sansCreneau: true });
+    expect(g.filter((j) => j.actif)).toHaveLength(16);
+    expect(g.filter((j) => j.point).map((j) => j.date)).toEqual(["2026-12-08"]);
+  });
+
   it("sans liste de jours ouverts, aucun point (le calendrier ne sait rien de la disponibilité)", () => {
     const g = grilleDuMois("2026-12", { aujourdhui, min: "2026-12-05" });
     expect(g.some((j) => j.point)).toBe(false);

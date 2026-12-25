@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirDate, creerOffreEnEtapes, jourOuvert } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes, estFerme, jourOuvert } from "./aide-offre";
 
 // Parcours E3 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -62,7 +62,7 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   await expect(carte.getByText("3 / 12")).toBeVisible();
 });
 
-test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calendrier maison (jours fermés grisés)", async ({ page }) => {
+test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calendrier maison (heure libre : un jour sans créneau se choisit aussi)", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await expect(form.locator('input[name="choix-jour"]')).toHaveCount(7);
@@ -82,6 +82,10 @@ test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calend
   if (recule) await page.getByRole("button", { name: "Mois suivant" }).click();
   await expect(feuille.locator("[data-point]").first()).toBeVisible();
   await sansDefilementHorizontal(page);
+  // Un mois plus loin, plus aucun jour n'est grisé : la cave note aussi un jour sans créneau (E3).
+  await page.getByRole("button", { name: "Mois suivant" }).click();
+  await expect(feuille.locator("[data-date][aria-disabled=true]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Mois précédent" }).click();
   // Un jour plus loin : un seul toucher le choisit, la feuille se ferme, les créneaux réels s'affichent juste après.
   await page.getByRole("button", { name: "Mois suivant" }).click();
   await feuille.locator("[data-date]:not([aria-disabled=true])").last().click();
@@ -320,4 +324,225 @@ test("la recherche est directement accessible dans l’agenda et la liste", asyn
   await recherche.fill("000 00 02");
   await recherche.press("Enter");
   await expect(page.getByRole("link", { name: "Bureau " + marque }).first()).toBeVisible();
+});
+
+/* E3 — L'heure libre : la cave recopie son carnet, l'heure notée ne saute jamais. */
+const plus = (jour: string, n: number) => new Date(Date.parse(jour) + n * 86_400_000).toISOString().slice(0, 10);
+/** Le prochain samedi où la cave de démonstration est ouverte, comme le dimanche qui suit. */
+const samediOuvert = () => {
+  let d = jourOuvert(2);
+  while (new Date(d).getUTCDay() !== 6 || estFerme(d) || estFerme(plus(d, 1))) d = plus(d, 1);
+  return d;
+};
+/** Dans la feuille « Choisir le jour » de la saisie. */
+async function choisirJour(page: Page, date: string) {
+  await page.locator(".nb-plus").click();
+  const jour = page.locator(`dialog[open] [data-date="${date}"]`);
+  for (let i = 0; i < 30 && !(await jour.count()); i++) await page.getByRole("button", { name: "Mois suivant" }).click();
+  await jour.click();
+}
+let libreId = "";
+let ficheLibre = "";
+const jean = `Jean Rey ${marque}`;
+
+test("heure libre : 8 personnes samedi à 14:30, sans l'ouvrir aux visiteurs", async ({ page }) => {
+  const samedi = samediOuvert();
+  // Une offre qui ne se réserve que ce samedi à 15:00.
+  libreId = await creerOffreEnEtapes(page, CAVE, { titre: `Heure libre e2e ${marque}`, dates: [{ date: samedi, heure: "15:00" }] });
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByText("Autre heure").click();
+  await expect(form.getByLabel("Heure de la visite")).toBeFocused();
+  await form.getByLabel("Heure de la visite").fill("14:30");
+  await expect(form.getByText(/Le créneau de 15:00 reste ouvert en ligne/)).toBeVisible();
+  await form.getByLabel("Combien (adultes)").fill("8");
+  await form.getByLabel("Nom").fill(jean);
+  await sansDefilementHorizontal(page);
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: jean })).toBeVisible();
+  ficheLibre = page.url().split("?")[0];
+  await expect(page.getByRole("definition").filter({ hasText: ", 14:30" })).toBeVisible();
+
+  await page.goto(`${CAVE}/agenda?v=jour&d=${samedi}`);
+  const carte = page.locator(`[data-c-offre="${libreId}"][data-c-heure="14:30"]`);
+  await expect(carte.getByRole("link", { name: jean })).toBeVisible();
+  await expect(carte.getByText("Hors horaires")).toBeVisible();
+  await expect(carte.getByRole("button", { name: /Bloquer/ })).toHaveCount(0);
+  await expect(page.locator(`[data-c-offre="${libreId}"][data-c-heure="15:00"]`).getByText("Hors horaires")).toHaveCount(0);
+  await sansDefilementHorizontal(page);
+  await page.goto(`${CAVE}/agenda?v=semaine&d=${samedi}`);
+  await expect(page.locator(`[data-c-offre="${libreId}"][data-c-heure="14:30"]`).getByText("Hors horaires")).toBeVisible();
+
+  await page.goto(`/r/trois-murets?offre=${libreId}&mois=${samedi.slice(0, 7)}&date=${samedi}`);
+  await expect(page.getByText("15:00").first()).toBeVisible();
+  await expect(page.getByText("14:30")).toHaveCount(0);
+});
+
+test("heure libre : passer de 8 à 10 garde 14:30", async ({ page }) => {
+  await page.goto(`${ficheLibre}/modifier`);
+  const form = page.getByRole("form", { name: "Modifier la réservation" });
+  await expect(form.getByRole("radio", { name: "Autre heure" })).toBeChecked();
+  await expect(form.getByLabel("Heure de la visite")).toHaveValue("14:30");
+  await form.getByLabel("Combien (adultes)").fill("10");
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("10 adultes", { exact: true })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: ", 14:30" })).toBeVisible();
+});
+
+test("heure libre : dimanche à 15:00, et une date au-delà de l'horizon des visiteurs", async ({ page }) => {
+  for (const [date, heure] of [[plus(samediOuvert(), 1), "15:00"], [jourOuvert(250), "17:00"]]) {
+    await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
+    const form = page.getByRole("form", { name: "Nouvelle réservation" });
+    await choisirJour(page, date);
+    await expect(form.getByText("Pas de créneau ce jour pour cette offre. Indique l'heure.")).toBeVisible();
+    await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
+    await form.getByLabel("Heure de la visite").fill(heure);
+    await form.getByLabel("Nom").fill(`${heure} ${marque}`);
+    await sansDefilementHorizontal(page);
+    await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: `${heure} ${marque}` })).toBeVisible();
+    await page.goto(`${CAVE}/agenda?v=jour&d=${date}`);
+    await expect(page.locator(`[data-c-offre="${libreId}"][data-c-heure="${heure}"]`).getByRole("link", { name: `${heure} ${marque}` })).toBeVisible();
+  }
+});
+
+/* E3.1 — Le réseau coupe au moment d'enregistrer (la vigne) : la saisie reste, jamais deux réservations. */
+/** Un numéro par visiteur, neuf à chaque lancement : un numéro déjà connu rouvrirait la fiche d'avant. */
+const numero = (n: number) => `07${n}${String(marque).slice(-7)}`;
+async function remplir(page: Page, visiteur: string, contact = "") {
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${jourOuvert(80)}&h=16:00`, { waitUntil: "networkidle" });
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByLabel("Nom").fill(visiteur);
+  await form.getByLabel("Téléphone ou e-mail").fill(contact);
+  await form.getByLabel("Remarque (facultatif)").fill("Terrasse");
+  return { form, enregistrer: () => form.getByRole("button", { name: "Enregistrer", exact: true }).click() };
+}
+async function uneSeule(page: Page, visiteur: string) {
+  await page.goto(`${CAVE}/reservations?f=toutes&q=${encodeURIComponent(visiteur)}`);
+  await expect(page.getByRole("link", { name: visiteur })).toHaveCount(1);
+}
+
+test("réseau coupé avant l'envoi : la saisie reste, puis s'enregistre au retour du réseau", async ({ page, context }) => {
+  const visiteur = `Hors ligne ${marque}`;
+  const { form, enregistrer } = await remplir(page, visiteur);
+  await context.setOffline(true);
+  await form.getByLabel("Téléphone ou e-mail").fill(numero(5));
+  await enregistrer();
+  await expect(form.getByRole("alert")).toContainText("Le réseau a coupé : la réservation n'est pas confirmée.");
+  await expect(form.getByLabel("Nom")).toHaveValue(visiteur);
+  await expect(form.getByLabel("Téléphone ou e-mail")).toHaveValue(numero(5));
+  await expect(form.getByLabel("Remarque (facultatif)")).toHaveValue("Terrasse");
+  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  await sansDefilementHorizontal(page);
+  await context.setOffline(false);
+  await enregistrer();
+  await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
+  await expect(page.getByText("Réservation enregistrée.")).toBeVisible();
+  await expect(page.getByText(/réseau a coupé/)).toHaveCount(0);
+  await uneSeule(page, visiteur);
+});
+
+test("réponse perdue après l'enregistrement : le second essai retrouve la réservation, une seule existe", async ({ page }) => {
+  const visiteur = `Réponse perdue ${marque}`;
+  const { form, enregistrer } = await remplir(page, visiteur);
+  // Le serveur reçoit et enregistre, mais sa réponse n'arrive jamais.
+  let perdues = 0;
+  await page.route("**/reservations/nouvelle**", async (route) => {
+    // Seul le formulaire enregistré part en « multipart » : la recherche de doublon, elle, garde sa réponse.
+    const formulaire = route.request().headers()["content-type"]?.startsWith("multipart/form-data");
+    if (route.request().method() !== "POST" || !formulaire || perdues) return route.fallback();
+    perdues++;
+    await route.fetch({ maxRedirects: 0 });
+    await route.abort("connectionreset");
+  });
+  await enregistrer();
+  await expect(form.getByRole("alert")).toContainText("Le réseau a coupé");
+  expect(perdues).toBe(1);
+  // Une recherche de visiteur entre les deux essais ne change pas la clé de la saisie.
+  const recherche = page.waitForResponse((r) => r.request().method() === "POST");
+  await form.getByLabel("Téléphone ou e-mail").fill(numero(6));
+  await recherche;
+  await enregistrer();
+  await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
+  await expect(page.getByText("Déjà enregistrée au premier envoi. Si tu as changé quelque chose après la coupure, ce n'est pas repris : vérifie-la.")).toBeVisible();
+  await uneSeule(page, visiteur);
+
+  // Un autre client mis dans la même saisie après la coupure : l'écran montre la première, puis enregistre la seconde.
+  const [arrive, remplacant] = [`Arrivé ${marque}`, `Remplaçant ${marque}`];
+  perdues = 0;
+  const saisi = await remplir(page, arrive, numero(9));
+  await saisi.enregistrer();
+  // Le premier envoi est arrivé : l'écran prévient aussi d'un doublon.
+  await expect(form.getByRole("alert").filter({ hasText: "Le réseau a coupé" })).toBeVisible();
+  await form.getByLabel("Nom").fill(remplacant);
+  await form.getByLabel("Téléphone ou e-mail").fill("");
+  await saisi.enregistrer();
+  await expect(form.getByRole("alert").filter({ hasText: `Ton premier envoi était arrivé : ${arrive}` })).toBeInViewport();
+  await sansDefilementHorizontal(page);
+  if (process.env.CAPTURE) await page.screenshot({ path: process.env.CAPTURE });
+  await saisi.enregistrer();
+  await expect(page.getByRole("heading", { level: 1, name: remplacant })).toBeVisible();
+  await uneSeule(page, arrive);
+  await uneSeule(page, remplacant);
+
+  // Quitter l'écran après la coupure, puis y revenir par le lien : la saisie revient avec sa clé.
+  const parti = `Parti puis revenu ${marque}`;
+  perdues = 0;
+  await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
+  const ici = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  // L'offre et le jour proposés d'office : les autres parcours ont pu remplir ce créneau.
+  const valider = async () => {
+    const forcer = ici.getByLabel("Forcer la saisie");
+    if (await forcer.count()) await forcer.check();
+    await ici.locator('button[type="submit"]').click();
+  };
+  await ici.getByLabel("Nom").fill(parti);
+  await valider();
+  await expect(ici.getByRole("alert")).toContainText("Le réseau a coupé");
+  await page.locator("a.backlink").filter({ visible: true }).click();
+  await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
+  await expect(ici.getByLabel("Nom")).toHaveValue(parti);
+  await valider();
+  await expect(page.getByText("Déjà enregistrée au premier envoi. Si tu as changé quelque chose après la coupure, ce n'est pas repris : vérifie-la.")).toBeVisible();
+  await uneSeule(page, parti);
+
+  // La saisie suivante est neuve : elle ne retombe pas sur la réservation d'avant.
+  const suivante = `Suivante ${marque}`;
+  await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
+  await expect(ici.getByLabel("Nom")).toHaveValue("");
+  await ici.getByLabel("Nom").fill(suivante);
+  await valider();
+  await expect(page.getByText("Réservation enregistrée.")).toBeVisible();
+  await uneSeule(page, suivante);
+});
+
+test("e-mail incomplet refusé, la saisie reste ; téléphone et e-mail ensemble vont dans la fiche", async ({ page }) => {
+  const visiteur = `Deux contacts ${marque}`;
+  const { form, enregistrer } = await remplir(page, visiteur, "jean.rey@gmial");
+  await enregistrer();
+  await expect(form.getByRole("alert")).toContainText("Cette adresse e-mail n'est pas complète (exemple : nom@domaine.ch).");
+  // Entier à l'écran, au-dessus de la barre du bas.
+  await expect.poll(async () => { const b = (await form.getByRole("alert").boundingBox())!; return b.y > 0 && b.y + b.height < 760; }).toBe(true);
+  await expect(form.getByLabel("Nom")).toHaveValue(visiteur);
+  await expect(form.getByLabel("Téléphone ou e-mail")).toHaveValue("jean.rey@gmial");
+  await sansDefilementHorizontal(page);
+  await form.getByLabel("Téléphone ou e-mail").fill(`${numero(7)} et deux.${marque}@example.com`);
+  await enregistrer();
+  await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
+  await expect(page.getByText(`deux.${marque}@example.com`).first()).toBeVisible();
+  await expect(page.locator(`a[href="tel:+41${numero(7).slice(1)}"]`).filter({ visible: true }).first()).toBeVisible();
+
+  // Même contrôle dans la fiche du visiteur, sans perdre la correction en cours.
+  await page.goto(`${CAVE}/visiteurs?q=${encodeURIComponent(visiteur)}`);
+  await page.getByRole("link", { name: visiteur }).click();
+  const fiche = page.locator("form").filter({ has: page.locator('[name="telephone"]') });
+  await fiche.getByLabel("E-mail").fill("jean.rey@gmial");
+  await fiche.getByLabel("Téléphone").fill(numero(8));
+  await fiche.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(fiche.getByRole("alert")).toContainText("Cette adresse e-mail n'est pas complète");
+  await expect(fiche.getByLabel("E-mail")).toHaveValue("jean.rey@gmial");
+  await expect(fiche.getByLabel("Téléphone")).toHaveValue(numero(8));
+  await fiche.getByLabel("E-mail").fill(`deux.${marque}@example.com`);
+  await fiche.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Coordonnées enregistrées.")).toBeVisible();
 });

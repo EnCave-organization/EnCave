@@ -3,18 +3,10 @@
  */
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { CODE_CHIFFRES, DOMAINE_DE_TEST, ROLES, type Role } from "./choix";
+import { normaliserEmail } from "./email";
 
 export * from "./choix";
-
-/** Une adresse e-mail comparée sans majuscules ni espaces autour. */
-export function normaliserEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
-
-/** Une adresse plausible : quelque chose@domaine.ext, sans espace. */
-export function emailValide(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normaliserEmail(email)) && email.length <= 254;
-}
+export * from "./email";
 
 /** Une adresse d'essai : le domaine réservé « .example », qui n'a jamais de boîte (RFC 2606). */
 export function adresseDeTest(email: string): boolean {

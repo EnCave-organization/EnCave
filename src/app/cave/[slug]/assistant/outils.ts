@@ -14,7 +14,7 @@ import { ETATS_A_TRAITER, LIBELLES_ETAT_DEMANDE } from "@/domaine/demandes/choix
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { formaterChf, libelleDuree, libellePrix } from "@/domaine/offres/format";
 import { texteDans } from "@/domaine/offres/regles";
-import { LIBELLES_CANAL, LIBELLES_STATUT, normaliserContact, personnes, refusDuCreneau, tientDesPlaces } from "@/domaine/reservations/regles";
+import { LIBELLES_CANAL, LIBELLES_STATUT, normaliserContact, personnes, refusContact, refusDuCreneau, tientDesPlaces } from "@/domaine/reservations/regles";
 import { memeFiche, type Carte, type LienAssistant } from "./types";
 
 /** Ce qu'une question accumule : les fiches et les liens à montrer, et tout ce qui a été dit ou lu. */
@@ -149,6 +149,8 @@ const EXECUTEURS: Executeurs = {
     if (depassee) return depassee;
     const contact = x.contact ? normaliserContact(x.contact) : null;
     if (contact && !contact.email && !contact.telephone) return { erreur: "Ce contact n'est ni un e-mail ni un téléphone. Demande-le, ou laisse null." };
+    const contactRefuse = refusContact(x.contact ?? "");
+    if (contactRefuse) return { erreur: `${contactRefuse} Demande-le à la cave, ou laisse null.` };
     if (x.contact && !contactConnu(x.contact, a.lus)) return { erreur: "Personne n'a donné ce contact. Recopie-le exactement, retrouve-le avec une recherche, ou laisse null." };
     const c = await creneauVise(a, x);
     if ("erreur" in c) return c;
