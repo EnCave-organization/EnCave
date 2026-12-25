@@ -63,7 +63,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 CLAUDE.md                     ce fichier
 docs/produit/                 la référence produit (D-036)
 docs/maquettes/               maquettes validées (livraison 1), écrans en haute fidélité, et `app/` : maquette cliquable de E1 à E8 (D-048)
-factory/                      l'étage 3D de la factory, module autonome à recopier pour une autre app (D-131)
+factory/                      l'étage 3D des agents, en direct (D-139), module autonome à recopier pour une autre app (D-131)
 DESIGN.md                     résumé du design system (D-043)
 docs/design-system/           design system de l'application : tokens, composants, règles
 docs/progression.md           où on en est

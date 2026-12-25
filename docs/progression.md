@@ -186,6 +186,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam : quitter T3 Code, faire le ménage sans toucher au code de l'app. Fait (D-132) : `T3/`, `docs/cerveau/` et la branche `carnet` retirés, règles allégées, l'utile du carnet repris ci-dessus. Codex ne sert plus qu'à relire les PR.
 - Suite : revue des huit agents de `.claude/agents/` avec Sam, dans son propre thread ; puis l'équipe affichée par `factory/page/projet.json` à mettre à jour.
 
+### 25.12.2026 — Les bureaux d'EnCave en direct
+- L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
+
 ### 25.12.2026 — L'étage 3D de la factory
 - Module autonome `factory/` (D-131) : un étage de bureaux en 3D où l'on rejoue le travail réel des agents, tiré de GitHub, et une mission type en exemple. Mode d'emploi et extraction : `factory/README.md`.
 - Suite, si Sam valide le rendu : le direct (les threads publient leurs activités, page hébergée avec accès protégé).

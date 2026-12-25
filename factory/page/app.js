@@ -1,4 +1,5 @@
 // Relie les données, le temps, la scène et les listes.
+import { lecteur } from "./direct.js";
 import { MIN, preparer, etatA, livraisons, parJour, prochaineActivite } from "./simulation.js";
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +29,8 @@ let journees = []; // { titre, note, activites, debut, fin }
 let journee, t = 0, enLecture = true, vitesse = Number($("vitesse").value), choisi = null, scene = null, enDirect = false;
 let derniereCle = "";
 
-const DIRECT = "direct", FRAICHEUR = 15 * MIN;
+const DIRECT = "direct", RYTHME = 15_000;
+let enligne = null; // dernière lecture du dossier partagé
 
 function bornes(activites, releve) {
   const fin = Math.max(...activites.map((a) => Math.min(a.t1, releve ?? Infinity)).filter(Number.isFinite));
@@ -37,25 +39,34 @@ function bornes(activites, releve) {
 
 function journeesDe(donnees) {
   const releve = Date.parse(donnees.releveLe);
-  const note = `Rejoué depuis ${donnees.source}, relevé le ${nomDuJour.format(releve)} à ${heureLocale.format(releve)}. ` +
+  const note = donnees.direct ? "Rejoué depuis ce que les threads ont signalé, complété par GitHub. Les débuts lus sur GitHub sont estimés, sauf pour les tests." : `Rejoué depuis ${donnees.source}, relevé le ${nomDuJour.format(releve)} à ${heureLocale.format(releve)}. ` +
     "La fin de chaque tâche est exacte. Son début est estimé, sauf pour les tests.";
-  return [...parJour(connues(donnees, releve + (projet.direct ? FRAICHEUR : 0)), projet.fuseau)].reverse().map(([cle, activites]) => ({
+  return [...parJour(connues(donnees, releve), projet.fuseau)].reverse().map(([cle, activites]) => ({
     cle, titre: nomDuJour.format(activites[0].t0), note, activites, ...bornes(activites, releve) }));
 }
 
+// Le direct montre aujourd'hui, même si personne n'a encore commencé.
+function journeeEnDirect(donnees) {
+  const activites = connues(donnees, Date.now() + 24 * 60 * MIN).filter((a) => a.t1 > Date.now() - 24 * 60 * MIN && jourDe(a.t1 === Infinity ? Date.now() : Math.min(a.t1, Date.now())) === jourDe(Date.now()));
+  return { cle: DIRECT, titre: "En direct", activites, debut: Date.now() - MIN, fin: Date.now(),
+    note: "En direct : chaque thread signale ses agents, GitHub ajoute les tests et les fusions. Mise à jour toutes les 15 secondes." };
+}
+const jourDe = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: projet.fuseau, dateStyle: "short" }).format(t);
+
 async function charger() {
-  const donnees = await lire(projet.direct ?? "donnees/activite.json");
+  const donnees = enligne ?? await lire("donnees/activite.json");
   const exemples = await Promise.all((projet.exemples ?? []).map(async (e) => {
     const activites = connues(await lire(e.fichier));
     return activites.length && { cle: e.fichier, titre: e.titre, exemple: true, activites, ...bornes(activites),
       note: "Exemple inventé, d'après le déroulé normal d'une mission. Ce n'est pas une vraie journée." };
   }));
-  const frais = projet.direct && Date.now() - Date.parse(donnees.releveLe) < FRAICHEUR;
   const vraies = journeesDe(donnees);
-  const direct = frais && vraies[0] ? [{ ...vraies[0], cle: DIRECT, titre: "En direct" }] : [];
+  const direct = enligne ? [journeeEnDirect(enligne)] : [];
   journees = [...direct, ...vraies, ...exemples.filter(Boolean)];
   const garde = $("jour").value;
-  $("jour").replaceChildren(...journees.map((j) => new Option(j.titre, j.cle)));
+  // Une liste inchangée n'est pas refaite : elle se refermerait sous le doigt.
+  if (journees.map((j) => j.cle).join() !== [...$("jour").options].map((o) => o.value).join())
+    $("jour").replaceChildren(...journees.map((j) => new Option(j.titre, j.cle)));
   if (journees.some((j) => j.cle === garde)) $("jour").value = garde;
 }
 
@@ -67,7 +78,8 @@ function ouvrirJournee() {
   $("temps").max = journee.fin;
   $("temps").disabled = enDirect;
   $("lecture").disabled = enDirect;
-  $("reperes").replaceChildren(...journee.activites.filter((a) => a.livree).map((a) => {
+  document.body.classList.toggle("en-direct", enDirect);
+  $("reperes").replaceChildren(...journee.activites.filter((a) => a.livree && !enDirect).map((a) => {
     const i = el("i");
     i.style.left = `${((a.livree - journee.debut) / (journee.fin - journee.debut)) * 100}%`;
     return i;
@@ -90,8 +102,9 @@ function afficher(sauter) {
   scene?.majEtat(etat, { sauter });
   scene?.livrees(livrees);
   const n = etat.size;
-  $("resume").textContent = `${n === 0 ? "Personne au travail" : n === 1 ? "1 agent au travail" : `${n} agents au travail`}, ` +
-    (livrees === 0 ? "rien de livré encore" : `${livrees} ${livrees > 1 ? "livraisons" : "livraison"}`);
+  const derniere = enDirect && n === 0 ? journee.activites.filter((a) => a.t1 <= t).reduce((m, a) => Math.max(m, a.t1), 0) : 0;
+  $("resume").textContent = `${n === 0 ? `Personne au travail${derniere ? ` depuis ${heureLocale.format(derniere)}` : ""}` : n === 1 ? "1 agent au travail" : `${n} agents au travail`}, ` +
+    (livrees === 0 ? enDirect ? "rien de livré aujourd'hui" : "rien de livré encore" : `${livrees} ${livrees > 1 ? "livraisons" : "livraison"}`);
   afficherEquipe(etat);
   if (!$("journal").hidden) afficherJournal();
 }
@@ -112,7 +125,7 @@ function afficherEquipe(etat) {
     const e = etat.get(id), agent = agents.get(id), jour = journee.activites.filter((a) => a.agent === id);
     l.li.className = e ? "occupe" : "";
     const autres = e?.enParallele ? `, et ${e.enParallele} en parallèle` : "";
-    l.statut.textContent = e ? e.activite.court + autres : jour.length ? `En pause · ${projet.salles.pause}` : "Aucune trace ce jour-là";
+    l.statut.textContent = e ? e.activite.court + autres : jour.length ? `En pause · ${projet.salles.pause}` : enDirect ? "Pas encore appelé aujourd'hui" : "Aucune trace ce jour-là";
     l.bouton.setAttribute("aria-expanded", id === choisi);
     l.fiche.hidden = id !== choisi;
     if (id !== choisi) continue;
@@ -120,7 +133,8 @@ function afficherEquipe(etat) {
     l.fiche.replaceChildren(
       ...ligne("Son métier", agent.role),
       ...ligne("Son modèle prévu", agent.modele),
-      ...(e ? ligne("En ce moment", ...lien(e.activite), el("br"), e.activite.detail) : []),
+      ...(e ? e.toutes.flatMap((a, i) => ligne(i ? "Et aussi" : "En ce moment", ...lien(a), el("br"),
+        enDirect ? `Depuis ${heureLocale.format(a.t0)}` : a.detail)) : []),
       ...ligne("Sur la journée", `${jour.length} ${jour.length > 1 ? "tâches" : "tâche"}`));
   }
 }
@@ -142,7 +156,7 @@ function afficherJournal() {
     ou.append(...lien(a));
     li.append(el("time", heureLocale.format(quand)), quoi, ou);
     return li;
-  }) : [el("li", "La journée commence. Les tâches terminées s'ajoutent ici.", { className: "vide" })]));
+  }) : [el("li", "Rien de terminé pour l'instant. Les tâches finies s'ajoutent ici.", { className: "vide" })]));
 }
 
 function choisir(id) {
@@ -218,10 +232,31 @@ function boucle(maintenant) {
 }
 requestAnimationFrame(boucle);
 
-if (projet.direct) setInterval(async () => {
-  try {
-    await charger();
-    const j = journees.find((x) => x.cle === journee.cle);
-    if (j) { journee = j; $("temps").max = j.fin; afficher(false); } else ouvrirJournee();
-  } catch (erreur) { console.error(erreur); $("note").textContent = "La mise à jour en direct est interrompue. Nouvel essai dans 20 secondes."; }
-}, 20_000);
+if (projet.direct) brancher();
+
+async function brancher() {
+  const rejouee = " On montre la dernière journée enregistrée.";
+  const fichiers = await globalThis.claude?.use?.("files");
+  if (!fichiers) { $("note").textContent = "Pour voir le direct, ouvre la page sur claude.ai avec ton compte." + rejouee; return; }
+  const lire = lecteur(fichiers, projet.direct.dossier);
+
+  // Un seul passage à la fois, et aucun quand la page est cachée.
+  for (;;) {
+    let attente = RYTHME;
+    try {
+      const maintenant = Date.now(), premier = !enligne;
+      enligne = { direct: true, releveLe: new Date(maintenant).toISOString(), activites: await lire(maintenant, jourDe(maintenant)) };
+      await charger();
+      if (premier) { $("jour").value = DIRECT; ouvrirJournee(); }
+      else if (enDirect) { journee = journees.find((j) => j.cle === DIRECT); $("note").textContent = journee.note; afficher(false); }
+    } catch (erreur) {
+      console.error(erreur);
+      if (erreur.code === "not_granted") { $("note").textContent = "Le direct demande l'accès aux fichiers du projet. Recharge la page pour l'accorder." + rejouee; return; }
+      if (enDirect) $("note").textContent = `Le direct est coupé, dernières nouvelles à ${heureLocale.format(Date.parse(enligne.releveLe))}. Nouvel essai dans un instant.`;
+      else if (!enligne) $("note").textContent = "Le direct ne répond pas encore. Nouvel essai dans un instant." + rejouee;
+      attente = Math.max(RYTHME * 2, erreur.retryAfterMs ?? 0);
+    }
+    await new Promise((suite) => setTimeout(suite, attente));
+    if (document.hidden) await new Promise((suite) => document.addEventListener("visibilitychange", suite, { once: true }));
+  }
+}
