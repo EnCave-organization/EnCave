@@ -17,6 +17,7 @@ import { alerterCave } from "./notifications";
 import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { creneauAHeure, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { ajouterJours, dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
@@ -31,7 +32,9 @@ import {
   MOTIF_ERREUR,
   STATUTS_ANNULES,
   MOTIF_VISITEUR,
+  CHIFFRES_TELEPHONE_MIN,
   normaliserContact,
+  refusContact,
   sansAccents,
   verifierPlace,
   verifierSaisie,
@@ -47,6 +50,13 @@ import {
 
 /** Une saisie refusée par une règle des réservations : le message est pour la cave. */
 export class SaisieReservationRefusee extends Error {}
+
+/** E3.1 — Le premier envoi était arrivé, puis la cave a mis autre chose dans la même saisie : une autre visite, à enregistrer à part. */
+export class PremierEnvoiArrive extends SaisieReservationRefusee {
+  constructor(message: string, readonly reservationId: string) {
+    super(message);
+  }
+}
 
 const HEURE_MS = 3_600_000;
 /** Au-delà, la recherche demande de préciser (la liste reste rapide sur téléphone). */
@@ -178,21 +188,30 @@ export async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleR
     return v.id;
   }
   const { email, telephone } = normaliserContact(s.contact);
-  if (email || telephone) {
-    const [v] = await tx
-      .select({ id: visiteurs.id })
-      .from(visiteurs)
-      .where(email ? eq(visiteurs.email, email) : eq(visiteurs.telephone, telephone!))
-      .limit(1);
-    if (v) return v.id;
+  const connu = await trouverParContact(tx, email, telephone);
+  if (connu) {
+    // Ce qui manque à sa fiche est complété ; ce qu'elle contient n'est jamais remplacé.
+    const complet = { email: connu.email ?? email, telephone: connu.telephone ?? telephone };
+    if (complet.email !== connu.email || complet.telephone !== connu.telephone) {
+      await tx.update(visiteurs).set(complet).where(eq(visiteurs.id, connu.id));
+      await noter(tx, caveId, "visiteur", connu.id, "modifie");
+    }
+    return connu.id;
   }
   const [v] = await tx.insert(visiteurs).values({ caveId, nom: s.nom.trim(), email, telephone, langue }).returning({ id: visiteurs.id });
   await noter(tx, caveId, "visiteur", v.id, "cree");
   return v.id;
 }
 
-/** Un numéro suisse sans le 0 du début compte 9 chiffres (79 123 45 67). */
-const CHIFFRES_TELEPHONE_MIN = 9;
+/** Le visiteur de la cave qui a cet e-mail, sinon ce téléphone. */
+async function trouverParContact(tx: Transaction, email: string | null, telephone: string | null) {
+  for (const ou of [email && eq(visiteurs.email, email), telephone && eq(visiteurs.telephone, telephone)]) {
+    if (!ou) continue;
+    const [v] = await tx.select().from(visiteurs).where(ou).limit(1);
+    if (v) return v;
+  }
+  return null;
+}
 
 /**
  * E3.1 — Le visiteur déjà connu de la cave pour ce téléphone ou cet e-mail : la saisie reprend sa langue
@@ -203,18 +222,7 @@ export function visiteurParContact(caveId: string, contact: string, b?: Base): P
   // Un numéro à moitié tapé ne désigne personne : on attend au moins un numéro suisse complet sans indicatif.
   const telephoneComplet = telephone && telephone.replace(/\D/g, "").length >= CHIFFRES_TELEPHONE_MIN ? telephone : null;
   if (!email && !telephoneComplet) return Promise.resolve(null);
-  return avecCave(
-    caveId,
-    async (tx) => {
-      const [v] = await tx
-        .select({ id: visiteurs.id, nom: visiteurs.nom, email: visiteurs.email, langue: visiteurs.langue })
-        .from(visiteurs)
-        .where(email ? eq(visiteurs.email, email) : eq(visiteurs.telephone, telephoneComplet!))
-        .limit(1);
-      return v ?? null;
-    },
-    b,
-  );
+  return avecCave(caveId, (tx) => trouverParContact(tx, email, telephoneComplet), b);
 }
 
 export type DoublonPossible = {
@@ -248,9 +256,12 @@ export async function doublonsPossibles(caveId: string, contact: string, date: s
   return { nom: v.nom, email: v.email, langue: v.langue, reservations: lignes };
 }
 
+/** `deja` : un premier envoi de la même saisie l'avait créée, sa réponse s'est perdue (réseau coupé). */
+export type ReservationCreee = { id: string; numero: number; deja?: true };
+
 /** E3.1 — Saisie par la cave. Confirmée d'emblée, sauf offre sur devis : demande à chiffrer (E3.8). */
-export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<{ id: string; numero: number }> {
-  const refus = verifierSaisie(s);
+export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<ReservationCreee> {
+  const refus = verifierSaisie(s) ?? refusContact(s.contact);
   if (refus) return Promise.reject(new SaisieReservationRefusee(refus));
   return avecCave(cave.id, (tx) => creerDans(tx, cave, s, maintenant), b);
 }
@@ -264,12 +275,30 @@ export async function soumissionPrecedente(tx: Transaction, caveId: string, cle:
   return r;
 }
 
+/** Refuse si la réservation déjà enregistrée n'est pas celle de la saisie (autre visiteur, jour, heure ou offre) : rien ne se perd en silence. */
+async function memeVisite(tx: Transaction, id: string, s: NouvelleReservation) {
+  const [r] = await tx
+    .select({ offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, visiteurId: visiteurs.id, nom: visiteurs.nom, email: visiteurs.email, telephone: visiteurs.telephone })
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .where(eq(reservations.id, id));
+  const { email, telephone } = normaliserContact(s.contact);
+  const memeVisiteur = s.visiteurId
+    ? s.visiteurId === r.visiteurId
+    : (!!email && email === r.email) || (!!telephone && telephone === r.telephone) || sansAccents(s.nom.trim()) === sansAccents(r.nom);
+  if (memeVisiteur && r.offreId === s.offreId && r.date === s.date && r.heure === s.heure) return;
+  throw new PremierEnvoiArrive(MESSAGES_RESERVATION.premierEnvoi.replace("{visite}", `${r.nom}, ${libelleJour(r.date)}, ${r.heure}`), id);
+}
+
 /** La réservation écrite dans la transaction de l'appelant (une demande inscrite, par exemple). La saisie est déjà vérifiée. */
-export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservation, maintenant: Date): Promise<{ id: string; numero: number }> {
+export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservation, maintenant: Date): Promise<ReservationCreee> {
   if (s.cleSoumission !== undefined) {
     if (!estUuid(s.cleSoumission)) refuser(MESSAGES_RESERVATION.action);
     const precedente = await soumissionPrecedente(tx, cave.id, s.cleSoumission);
-    if (precedente) return { id: precedente.id, numero: precedente.numero };
+    if (precedente) {
+      await memeVisite(tx, precedente.id, s);
+      return { id: precedente.id, numero: precedente.numero, deja: true };
+    }
   }
   const o = await offreVerrouillee(tx, s.offreId);
   const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, { passeConfirme: s.passeConfirme, heureLibre: s.heureLibre });
@@ -800,10 +829,14 @@ export async function lireVisiteur(caveId: string, id: string, b?: Base): Promis
 /** E3.5 — Corriger les coordonnées d'un visiteur. Sa langue vaut pour ses prochains messages. */
 export function modifierVisiteur(caveId: string, id: string, s: { nom: string; email: string; telephone: string; langue: string }, b?: Base): Promise<void> {
   if (!s.nom.trim()) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.nom));
-  const refusLangue = verifierSaisie({ nom: s.nom, adultes: 1, enfants: 0, langue: s.langue, canal: "telephone" });
-  if (refusLangue) return Promise.reject(new SaisieReservationRefusee(refusLangue));
-  const email = s.email.trim() ? normaliserContact(s.email.includes("@") ? s.email : "").email : null;
-  const telephone = s.telephone.trim() ? normaliserContact(s.telephone.replace("@", "")).telephone : null;
+  const email = normaliserEmail(s.email) || null;
+  const refus =
+    verifierSaisie({ nom: s.nom, adultes: 1, enfants: 0, langue: s.langue, canal: "telephone" }) ??
+    (email?.includes("@") ? refusContact(email) : null) ??
+    (email && !emailValide(email) ? MESSAGES_RESERVATION.emailIncomplet : null) ??
+    refusContact(s.telephone.replaceAll("@", ""));
+  if (refus) return Promise.reject(new SaisieReservationRefusee(refus));
+  const { telephone } = normaliserContact(s.telephone);
   return avecCave(
     caveId,
     async (tx) => {

@@ -6,6 +6,7 @@ import { LIBELLES_MOYEN, type MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Creneau, EtatCreneau } from "@/domaine/calendrier/regles";
 import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
 import { formaterChf } from "@/domaine/offres/format";
 import { CANAUX, type EtatDevis, type StatutReservation } from "./choix";
 import { majuscule } from "@/domaine/calendrier/format";
@@ -29,6 +30,9 @@ export const MESSAGES_RESERVATION = {
   surDevis: "L’offre est maintenant sur devis. Pour garder le prix convenu, laisser le groupe et les options inchangés.",
   perimee: "Cette réservation a changé entre-temps, recharge-la.",
   nom: "Indique au moins le nom du visiteur.",
+  emailIncomplet: "Cette adresse e-mail n'est pas complète (exemple : nom@domaine.ch).",
+  deuxEmails: "Indique un seul e-mail.",
+  telephoneIncomplet: "Le téléphone semble incomplet.",
   adultes: "Il faut au moins un adulte.",
   enfants: "Le nombre d'enfants ne peut pas être négatif.",
   trop: "Plus de 999 personnes : vérifie le nombre.",
@@ -47,6 +51,7 @@ export const MESSAGES_RESERVATION = {
   action: "Cette action n'est plus possible pour cette réservation.",
   prix: "Indique un prix entre 0,01 et 100 000 CHF par personne, avec deux décimales au maximum.",
   introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
+  premierEnvoi: "Ton premier envoi était arrivé : {visite}. Pour noter en plus la visite écrite ici, touche encore « Enregistrer ».",
   places: "Il n'y a plus assez de places sur ce créneau.",
 } as const;
 export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
@@ -198,16 +203,38 @@ export function verifierSaisie(s: { nom: string; adultes: number; enfants: numbe
 /** Les caves d'EnCave sont suisses (rang 1) : un numéro qui commence par 0 est suisse. */
 export const INDICATIF_PAR_DEFAUT = "+41";
 
-/** Un seul champ « téléphone ou e-mail » à la saisie : on reconnaît lequel, et on l'écrit d'une seule façon. */
+/** Un numéro suisse sans le 0 du début compte 9 chiffres (79 123 45 67). */
+export const CHIFFRES_TELEPHONE_MIN = 9;
+
+/** Un seul champ « téléphone ou e-mail » : le mot avec « @ » est l'e-mail, le reste le téléphone. */
+function couperContact(v: string): { emails: string[]; reste: string } {
+  const mots = v.split(/[\s,;/<>]+/);
+  return {
+    // Une adresse collée depuis une phrase : « (luc@example.com). »
+    emails: mots.filter((m) => m.includes("@")).map((m) => normaliserEmail(m.replace(/^\(+|[).]+$/g, ""))),
+    reste: mots.filter((m) => !m.includes("@")).join(" ").trim(),
+  };
+}
+
+/** On reconnaît l'e-mail et le téléphone, et on les écrit d'une seule façon. */
 export function normaliserContact(v: string): { email: string | null; telephone: string | null } {
-  const t = v.trim();
-  if (!t) return { email: null, telephone: null };
-  if (t.includes("@")) return { email: t.toLowerCase(), telephone: null };
+  const { emails, reste } = couperContact(v);
   // « +41 (0)27 746 12 34 » : le (0) suisse ou allemand ne se compose pas depuis l'étranger (audit n° 13).
-  let chiffres = t.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
+  let chiffres = reste.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
   if (chiffres.startsWith("00")) chiffres = `+${chiffres.slice(2)}`;
   else if (chiffres.startsWith("0")) chiffres = `${INDICATIF_PAR_DEFAUT}${chiffres.slice(1)}`;
-  return { email: null, telephone: chiffres };
+  return { email: emails[0] ?? null, telephone: chiffres || null };
+}
+
+/** E3.1 — Un contact mal tapé se corrige à la saisie, pas quand la confirmation n'arrive pas. `null` = accepté, vide compris. */
+export function refusContact(v: string): string | null {
+  const { emails, reste } = couperContact(v);
+  if (emails.length > 1) return MESSAGES_RESERVATION.deuxEmails;
+  if (emails.length && !emailValide(emails[0])) return MESSAGES_RESERVATION.emailIncomplet;
+  if (!reste) return null;
+  const { telephone } = normaliserContact(reste);
+  const indicatif = telephone?.startsWith(INDICATIF_PAR_DEFAUT) ? INDICATIF_PAR_DEFAUT.length - 1 : 0;
+  return (telephone ?? "").replace(/\D/g, "").length < CHIFFRES_TELEPHONE_MIN + indicatif ? MESSAGES_RESERVATION.telephoneIncomplet : null;
 }
 
 /**

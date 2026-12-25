@@ -10,6 +10,7 @@ import {
   libelleHistorique,
   montantReservation,
   normaliserContact,
+  refusContact,
   personnes,
   tientDesPlaces,
   verifierPlace,
@@ -113,6 +114,29 @@ describe("saisie (E3.1)", () => {
     for (const v of ["+41 (0)27 746 12 34", "027 746 12 34", "0041 27 746 12 34"]) expect(normaliserContact(v).telephone).toBe("+41277461234");
     expect(normaliserContact("")).toEqual({ email: null, telephone: null });
   });
+  it("contact : téléphone et e-mail ensemble, le mot avec « @ » est l'e-mail", () => {
+    const deux = { email: "luc@example.com", telephone: "+41790000013" };
+    for (const v of ["079 000 00 13 et luc@example.com", "Luc@Example.com, 079 000 00 13", "luc@example.com/079 000 00 13", "<luc@example.com>; +41 (0)79 000 00 13", "(luc@example.com) 079 000 00 13."]) {
+      expect(normaliserContact(v)).toEqual(deux);
+      expect(refusContact(v)).toBeNull();
+    }
+  });
+  it.each([
+    ["", null],
+    ["jean.rey@gmail.com", null],
+    ["079 000 00 13", null],
+    ["+41 (0)27 746 12 34", null],
+    ["+33 6 12 34 56 78", null],
+    ["jean.rey@gmial", MESSAGES_RESERVATION.emailIncomplet],
+    ["jean.rey@", MESSAGES_RESERVATION.emailIncomplet],
+    ["jean.rey @example.com", MESSAGES_RESERVATION.emailIncomplet],
+    ["079 000 00 13 et luc@example", MESSAGES_RESERVATION.emailIncomplet],
+    ["a@example.com b@example.com", MESSAGES_RESERVATION.deuxEmails],
+    ["079 000 00", MESSAGES_RESERVATION.telephoneIncomplet],
+    ["luc@example.com 079 000", MESSAGES_RESERVATION.telephoneIncomplet],
+    ["jean rey@example.com", MESSAGES_RESERVATION.telephoneIncomplet],
+    ["Jean Rey", MESSAGES_RESERVATION.telephoneIncomplet],
+  ])("contact « %s » : %s", (saisi, message) => expect(refusContact(saisi)).toBe(message));
 });
 
 describe("liste (E3.9)", () => {

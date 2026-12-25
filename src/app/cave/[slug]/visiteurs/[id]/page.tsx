@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
 import { ChevronLeft, NotebookPen, Plus } from "lucide-react";
-import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { lireVisiteur } from "@/db/reservations";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { dateLocale } from "@/domaine/calendrier/heure";
-import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
+import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { caveOu404 } from "../../donnees";
-import { enregistrerVisiteur } from "../../reservations/actions";
-import { ErreurReservation, Montant, Statut } from "../../reservations/ui";
+import { Montant, Statut } from "../../reservations/ui";
+import { Coordonnees } from "./coordonnees";
 
 export const metadata = { title: "Visiteur · EnCave" };
 
@@ -42,7 +42,6 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
           </Lien>
         </div>
       </div>
-      <ErreurReservation erreur={q.erreur} />
       <div className="detail">
         <section>
           <h2 className="ec-group-title">
@@ -79,36 +78,7 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
         <aside className="stack">
           <section className="ec-card">
             <h2 className="ec-card-title">Coordonnées</h2>
-            <form action={enregistrerVisiteur.bind(null, slug, v.id)} className="form">
-              <label className="ec-field">
-                <span className="ec-label">Nom</span>
-                <input className="ec-input" name="nom" defaultValue={v.nom} required />
-              </label>
-              <label className="ec-field">
-                <span className="ec-label">E-mail</span>
-                <input className="ec-input" name="email" type="email" defaultValue={v.email ?? ""} />
-              </label>
-              <label className="ec-field">
-                <span className="ec-label">Téléphone</span>
-                <input className="ec-input" name="telephone" type="tel" defaultValue={v.telephone ?? ""} />
-              </label>
-              <label className="ec-field">
-                <span className="ec-label">Langue</span>
-                <select className="ec-input" name="langue" defaultValue={v.langue}>
-                  {LANGUES.map((l) => (
-                    <option key={l} value={l}>
-                      {LIBELLES_LANGUE[l]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="sh-foot" style={{ marginTop: 0 }}>
-                <button type="submit" className="ec-btn">
-                  Enregistrer
-                </button>
-                <AttenteEnvoi />
-              </div>
-            </form>
+            <Coordonnees slug={slug} visiteur={{ id: v.id, nom: v.nom, email: v.email, telephone: v.telephone, langue: v.langue }} />
           </section>
           <section className="ec-card">
             <h2 className="ec-card-title">Nouvelles de la cave</h2>

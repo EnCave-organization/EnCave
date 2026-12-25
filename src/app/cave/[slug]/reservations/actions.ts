@@ -21,6 +21,8 @@ import {
   marquerPresence,
   modifierReservation,
   modifierVisiteur,
+  type ReservationCreee,
+  PremierEnvoiArrive,
   SaisieReservationRefusee,
 } from "@/db/reservations";
 import { rembourserManuellement } from "@/db/paiements";
@@ -33,7 +35,13 @@ import { normaliserContact, prixDevis } from "@/domaine/reservations/regles";
 import { retourValide } from "../retour";
 
 /** Ce que les formulaires reçoivent quand l'enregistrement est refusé. */
-export type EtatFormulaire = { erreur?: string; connexion?: string; reprise?: string };
+export type EtatFormulaire = {
+  erreur?: string;
+  connexion?: string;
+  reprise?: string;
+  /** Réservation enregistrée par un premier envoi, différente de la saisie : le prochain envoi est une autre réservation. */
+  premierEnvoi?: string;
+};
 
 /** Le navigateur ne garde un brouillon qu’en cas d’expiration. Aucune coordonnée dans l’URL. */
 function reconnexion(chemin: string) {
@@ -99,6 +107,7 @@ async function essayer(ecrire: () => Promise<void>): Promise<EtatFormulaire | un
   try {
     await ecrire();
   } catch (e) {
+    if (e instanceof PremierEnvoiArrive) return { erreur: e.message, premierEnvoi: e.reservationId };
     if (e instanceof SaisieReservationRefusee) return { erreur: e.message };
     throw e;
   }
@@ -129,9 +138,9 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
   const suite = `/cave/${slug}/reservations/nouvelle?${choix}`;
   if (!await sessionCourante()) return reconnexion(suite);
   const c = await cave(slug, "gerer_reservations", suite);
-  let id = "";
+  let creee: ReservationCreee;
   const refus = await essayer(async () => {
-    ({ id } = await creerReservation(
+    creee = await creerReservation(
       c,
       {
         passeConfirme: fd.get("passe") === "oui",
@@ -152,11 +161,11 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
         visiteurId: texte(fd, "visiteur") || undefined,
       },
       new Date(),
-    ));
+    );
   });
   if (refus) return refus;
   actualiser(slug);
-  redirect(`${fiche(slug, id)}?fait=creee`);
+  redirect(`${fiche(slug, creee!.id)}?fait=${creee!.deja ? "deja" : "creee"}`);
 }
 
 /** E3.6 — Modifier date, heure, personnes, remarque. */
@@ -238,14 +247,12 @@ export async function deplacer(slug: string, id: string, fd: FormData) {
 }
 
 /** E3.5 — Coordonnées d'un visiteur. */
-export async function enregistrerVisiteur(slug: string, id: string, fd: FormData) {
+export async function enregistrerVisiteur(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
   const c = await cave(slug);
-  await faire(
-    slug,
-    `/cave/${slug}/visiteurs/${id}`,
-    () => modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") }),
-    "visiteur",
-  );
+  const refus = await essayer(() => modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") }));
+  if (refus) return refus;
+  actualiser(slug);
+  redirect(`/cave/${slug}/visiteurs/${id}?fait=visiteur`);
 }
 
 /** E8.4 — Rembourser en tout ou en partie, en CHF (« 30 » ou « 12.50 »). Le visiteur est prévenu dans sa langue. */

@@ -174,6 +174,12 @@ export default async function PageReservation({ params, searchParams }: PageProp
         </div>
       </div>
       <ErreurReservation erreur={q.erreur} />
+      {/* Un bandeau qui reste : si la saisie a été corrigée entre les deux envois, c'est la première qui compte. */}
+      {q.fait === "deja" && (
+        <div className="banner banner--attention" role="status">
+          <span className="t">Déjà enregistrée au premier envoi. Vérifie-la.</span>
+        </div>
+      )}
       {typeof q.erreur === "string" && Object.hasOwn(MESSAGES_JOUR, q.erreur) && (
         <div className="banner banner--warn" role="alert">
           <span className="t">{messageRefusJour(q.erreur)}</span>

@@ -4,14 +4,15 @@
  * Changer d'offre ou de jour recalcule les créneaux localement sans perdre ce qui est déjà tapé.
  * Le serveur contrôle de nouveau les places à l'enregistrement : ce que l'écran montre n'est qu'une aide.
  */
-import { useActionState, useEffect, useState, useMemo } from "react";
+import { useActionState, useEffect, useRef, useState, useMemo } from "react";
 import { ajouterJours, estHeureLocale, instantDepuis, lundiDe } from "@/domaine/calendrier/heure";
 import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
-import { normaliserContact, optionsEdition, type OptionReservee } from "@/domaine/reservations/regles";
+import { normaliserContact, optionsEdition, refusContact, type OptionReservee } from "@/domaine/reservations/regles";
 import { DUREE_BROUILLON, cleBrouillon } from "./brouillons";
 import { Prevenir } from "./prevenir";
 import { createPortal } from "react-dom";
+import { unstable_rethrow } from "next/navigation";
 import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
@@ -165,6 +166,9 @@ function Formulaire({
   const [choix, setChoix] = useState<{ offreId: string; date: string } | undefined>(
     brouillon?.date ? { offreId: initial.offreId, date: brouillon.date } : undefined,
   );
+  // Après un essai sans réponse, la clé reste celle de la saisie : quitter l'écran et y revenir en apporte une neuve, donc un doublon.
+  // Jamais gardée après un succès : la réservation suivante serait prise pour la précédente.
+  const [cleGardee, garderCle] = useState<string>();
   const [accepte, setAccepte] = useState(false);
   const offreId = choix?.offreId ?? initial.offreId;
   const date = choix?.date ?? initial.date;
@@ -187,8 +191,22 @@ function Formulaire({
   const donnees = { ...initial, ...dates, date, offreId, creneaux };
   const dernierJour = ajouterJours(initial.aujourdhui, HORIZON_SAISIE_CAVE_JOURS);
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
-  const [etat, envoyer, envoiEnCours] = useActionState<EtatFormulaire, FormData>(async (avant, fd) => {
-    const resultat = await action(avant, fd);
+  const [etat, envoyer, envoiEnCours] = useActionState<EtatFormulaire & { titre?: string }, FormData>(async (avant, fd) => {
+    let resultat: EtatFormulaire;
+    try {
+      resultat = await action(avant, fd);
+    } catch (e) {
+      // Un enregistrement réussi redirige, et la redirection arrive ici comme une erreur : elle passe d'abord.
+      unstable_rethrow(e);
+      garderCle((cle) => cle ?? cleSoumission);
+      // Sans réponse, l'envoi est peut-être arrivé : on dit « pas confirmée ». La clé de la saisie évite le doublon.
+      if (e instanceof TypeError) return edition
+        ? { titre: "Le réseau a coupé : la modification n'est pas confirmée.", erreur: "Ta saisie reste ici. Réessaie quand le réseau revient." }
+        : { titre: "Le réseau a coupé : la réservation n'est pas confirmée.", erreur: "Ta saisie reste ici. Réessaie quand le réseau revient : elle ne sera jamais enregistrée deux fois." };
+      return { titre: "Un problème est survenu de notre côté.", erreur: "Ta saisie reste ici, réessaie." };
+    }
+    // La saisie est une autre visite que celle du premier envoi : le prochain envoi porte une clé neuve.
+    if (resultat?.premierEnvoi) garderCle(crypto.randomUUID());
     if (resultat?.connexion && resultat.reprise && membre) {
       try {
         const valeurs = Object.fromEntries([...fd.entries()].filter(([k]) =>
@@ -199,6 +217,12 @@ function Formulaire({
     }
     return resultat;
   }, {});
+  /** Au téléphone, le bandeau naît sous la barre du bas : on l'amène à l'écran, sinon rien ne semble s'être passé. */
+  const bandeau = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Avec accolades : Chrome rend une promesse, que React prendrait pour un nettoyage.
+    bandeau.current?.scrollIntoView?.({ block: "center" });
+  }, [etat]);
   const [adultesSaisis, setAdultes] = useState(brouillon?.adultes ? Number(brouillon.adultes) : edition?.adultes ?? demande?.adultes ?? undefined);
   const [enfants, setEnfants] = useState(brouillon?.enfants ? Number(brouillon.enfants) : edition?.enfants ?? demande?.enfants ?? 0);
   const [forcer, setForcer] = useState(false);
@@ -304,7 +328,7 @@ function Formulaire({
   const prixManquant = edition?.montantCentimes != null && montant === null;
   const { email, telephone } = normaliserContact(contact);
   const changement = edition && (edition.date !== date || edition.heure !== heure || edition.adultes + edition.enfants !== n);
-  const envoi = !passe && (edition ? edition.envoi && changement :
+  const envoi = !passe && !refusContact(contact) && (edition ? edition.envoi && changement :
     offre.modePrix !== "sur_devis" && (visiteur ? visiteur.envoi : connu?.envoi ?? (email && initial.envoiEmail)));
 
   const libelle = !edition && offre.modePrix === "sur_devis" ? "Enregistrer la demande"
@@ -314,7 +338,7 @@ function Formulaire({
     <form action={envoyer} onReset={e => e.preventDefault()} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
       {brouillon && <p role="status">Saisie retrouvée. Vérifie-la avant d’enregistrer.</p>}
       {edition && <input type="hidden" name="version" value={edition.version} />}
-      {!edition && <input type="hidden" name="soumission" value={cleSoumission} />}
+      {!edition && <input type="hidden" name="soumission" value={cleGardee ?? cleSoumission} />}
       <input type="hidden" name="offre" value={offre.id} />
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
 
@@ -486,7 +510,7 @@ function Formulaire({
                   className="ec-input"
                   name="contact"
                   autoComplete="off"
-                  placeholder="Téléphone ou e-mail"
+                  placeholder="Téléphone, e-mail ou les deux"
                   value={contact}
                   onChange={(e) => {
                     setContact(e.target.value);
@@ -584,10 +608,13 @@ function Formulaire({
       </p>
 
       {etat.erreur && (
-        <div className="banner banner--attention" role="alert">
+        <div ref={bandeau} className="banner banner--attention" role="alert">
           <span className="t">
-            <b>Pas enregistré</b>
+            <b>{etat.titre ?? "Pas enregistré"}</b>{" "}
             {etat.erreur}
+            {etat.premierEnvoi && (
+              <a className="ec-btn" href={`/cave/${slug}/reservations/${etat.premierEnvoi}`} target="_blank" rel="noreferrer">Voir la première réservation</a>
+            )}
             {etat.erreur === MESSAGES_RESERVATION.perimee && edition && (
               <a className="ec-btn" href={`/cave/${slug}/reservations/${edition.id}/modifier`}>Recharger la réservation</a>
             )}

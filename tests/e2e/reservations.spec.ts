@@ -405,3 +405,142 @@ test("heure libre : dimanche à 15:00, et une date au-delà de l'horizon des vis
     await expect(page.locator(`[data-c-offre="${libreId}"][data-c-heure="${heure}"]`).getByRole("link", { name: `${heure} ${marque}` })).toBeVisible();
   }
 });
+
+/* E3.1 — Le réseau coupe au moment d'enregistrer (la vigne) : la saisie reste, jamais deux réservations. */
+/** Un numéro par visiteur, neuf à chaque lancement : un numéro déjà connu rouvrirait la fiche d'avant. */
+const numero = (n: number) => `07${n}${String(marque).slice(-7)}`;
+async function remplir(page: Page, visiteur: string, contact = "") {
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${jourOuvert(80)}&h=16:00`, { waitUntil: "networkidle" });
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByLabel("Nom").fill(visiteur);
+  await form.getByLabel("Téléphone ou e-mail").fill(contact);
+  await form.getByLabel("Remarque (facultatif)").fill("Terrasse");
+  return { form, enregistrer: () => form.getByRole("button", { name: "Enregistrer", exact: true }).click() };
+}
+async function uneSeule(page: Page, visiteur: string) {
+  await page.goto(`${CAVE}/reservations?f=toutes&q=${encodeURIComponent(visiteur)}`);
+  await expect(page.getByRole("link", { name: visiteur })).toHaveCount(1);
+}
+
+test("réseau coupé avant l'envoi : la saisie reste, puis s'enregistre au retour du réseau", async ({ page, context }) => {
+  const visiteur = `Hors ligne ${marque}`;
+  const { form, enregistrer } = await remplir(page, visiteur);
+  await context.setOffline(true);
+  await form.getByLabel("Téléphone ou e-mail").fill(numero(5));
+  await enregistrer();
+  await expect(form.getByRole("alert")).toContainText("Le réseau a coupé : la réservation n'est pas confirmée.");
+  await expect(form.getByLabel("Nom")).toHaveValue(visiteur);
+  await expect(form.getByLabel("Téléphone ou e-mail")).toHaveValue(numero(5));
+  await expect(form.getByLabel("Remarque (facultatif)")).toHaveValue("Terrasse");
+  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  await sansDefilementHorizontal(page);
+  await context.setOffline(false);
+  await enregistrer();
+  await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
+  await expect(page.getByText("Réservation enregistrée.")).toBeVisible();
+  await expect(page.getByText(/réseau a coupé/)).toHaveCount(0);
+  await uneSeule(page, visiteur);
+});
+
+test("réponse perdue après l'enregistrement : le second essai retrouve la réservation, une seule existe", async ({ page }) => {
+  const visiteur = `Réponse perdue ${marque}`;
+  const { form, enregistrer } = await remplir(page, visiteur);
+  // Le serveur reçoit et enregistre, mais sa réponse n'arrive jamais.
+  let perdues = 0;
+  await page.route("**/reservations/nouvelle**", async (route) => {
+    if (route.request().method() !== "POST" || perdues) return route.fallback();
+    perdues++;
+    await route.fetch({ maxRedirects: 0 });
+    await route.abort("connectionreset");
+  });
+  await enregistrer();
+  await expect(form.getByRole("alert")).toContainText("Le réseau a coupé");
+  expect(perdues).toBe(1);
+  // Une recherche de visiteur entre les deux essais ne change pas la clé de la saisie.
+  const recherche = page.waitForResponse((r) => r.request().method() === "POST");
+  await form.getByLabel("Téléphone ou e-mail").fill(numero(6));
+  await recherche;
+  await enregistrer();
+  await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
+  await expect(page.getByText("Déjà enregistrée au premier envoi. Vérifie-la.")).toBeVisible();
+  await uneSeule(page, visiteur);
+
+  // Un autre client mis dans la même saisie après la coupure : l'écran montre la première, puis enregistre la seconde.
+  const [arrive, remplacant] = [`Arrivé ${marque}`, `Remplaçant ${marque}`];
+  perdues = 0;
+  const saisi = await remplir(page, arrive, numero(9));
+  await saisi.enregistrer();
+  // Le premier envoi est arrivé : l'écran prévient aussi d'un doublon.
+  await expect(form.getByRole("alert").filter({ hasText: "Le réseau a coupé" })).toBeVisible();
+  await form.getByLabel("Nom").fill(remplacant);
+  await form.getByLabel("Téléphone ou e-mail").fill("");
+  await saisi.enregistrer();
+  await expect(form.getByRole("alert").filter({ hasText: `Ton premier envoi était arrivé : ${arrive}` })).toBeInViewport();
+  await sansDefilementHorizontal(page);
+  if (process.env.CAPTURE) await page.screenshot({ path: process.env.CAPTURE });
+  await saisi.enregistrer();
+  await expect(page.getByRole("heading", { level: 1, name: remplacant })).toBeVisible();
+  await uneSeule(page, arrive);
+  await uneSeule(page, remplacant);
+
+  // Quitter l'écran après la coupure, puis y revenir par le lien : la saisie revient avec sa clé.
+  const parti = `Parti puis revenu ${marque}`;
+  perdues = 0;
+  await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
+  const ici = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  // L'offre et le jour proposés d'office : les autres parcours ont pu remplir ce créneau.
+  const valider = async () => {
+    const forcer = ici.getByLabel("Forcer la saisie");
+    if (await forcer.count()) await forcer.check();
+    await ici.locator('button[type="submit"]').click();
+  };
+  await ici.getByLabel("Nom").fill(parti);
+  await valider();
+  await expect(ici.getByRole("alert")).toContainText("Le réseau a coupé");
+  await page.locator("a.backlink").filter({ visible: true }).click();
+  await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
+  await expect(ici.getByLabel("Nom")).toHaveValue(parti);
+  await valider();
+  await expect(page.getByText("Déjà enregistrée au premier envoi. Vérifie-la.")).toBeVisible();
+  await uneSeule(page, parti);
+
+  // La saisie suivante est neuve : elle ne retombe pas sur la réservation d'avant.
+  const suivante = `Suivante ${marque}`;
+  await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
+  await expect(ici.getByLabel("Nom")).toHaveValue("");
+  await ici.getByLabel("Nom").fill(suivante);
+  await valider();
+  await expect(page.getByText("Réservation enregistrée.")).toBeVisible();
+  await uneSeule(page, suivante);
+});
+
+test("e-mail incomplet refusé, la saisie reste ; téléphone et e-mail ensemble vont dans la fiche", async ({ page }) => {
+  const visiteur = `Deux contacts ${marque}`;
+  const { form, enregistrer } = await remplir(page, visiteur, "jean.rey@gmial");
+  await enregistrer();
+  await expect(form.getByRole("alert")).toContainText("Cette adresse e-mail n'est pas complète (exemple : nom@domaine.ch).");
+  // Entier à l'écran, au-dessus de la barre du bas.
+  await expect.poll(async () => { const b = (await form.getByRole("alert").boundingBox())!; return b.y > 0 && b.y + b.height < 760; }).toBe(true);
+  await expect(form.getByLabel("Nom")).toHaveValue(visiteur);
+  await expect(form.getByLabel("Téléphone ou e-mail")).toHaveValue("jean.rey@gmial");
+  await sansDefilementHorizontal(page);
+  await form.getByLabel("Téléphone ou e-mail").fill(`${numero(7)} et deux.${marque}@example.com`);
+  await enregistrer();
+  await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
+  await expect(page.getByText(`deux.${marque}@example.com`).first()).toBeVisible();
+  await expect(page.locator(`a[href="tel:+41${numero(7).slice(1)}"]`).filter({ visible: true }).first()).toBeVisible();
+
+  // Même contrôle dans la fiche du visiteur, sans perdre la correction en cours.
+  await page.goto(`${CAVE}/visiteurs?q=${encodeURIComponent(visiteur)}`);
+  await page.getByRole("link", { name: visiteur }).click();
+  const fiche = page.locator("form").filter({ has: page.locator('[name="telephone"]') });
+  await fiche.getByLabel("E-mail").fill("jean.rey@gmial");
+  await fiche.getByLabel("Téléphone").fill(numero(8));
+  await fiche.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(fiche.getByRole("alert")).toContainText("Cette adresse e-mail n'est pas complète");
+  await expect(fiche.getByLabel("E-mail")).toHaveValue("jean.rey@gmial");
+  await expect(fiche.getByLabel("Téléphone")).toHaveValue(numero(8));
+  await fiche.getByLabel("E-mail").fill(`deux.${marque}@example.com`);
+  await fiche.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Coordonnées enregistrées.")).toBeVisible();
+});
