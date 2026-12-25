@@ -60,7 +60,7 @@ Chaque étape reprend les rangs de la référence (section 5). Les horizons sont
 ### Étape 3 : devenir la référence (2029)
 
 - **Objectif :** 60 caves et 10 000 CHF par mois.
-- **On construit :** le rang 3 (E12 fichier visiteurs, E13 newsletter, E14 événements, E15 bons cadeaux), vendu en partie en options (D-092). Vaud, avec un registre des caves par région et une page d'accueil adaptée (les caves vaudoises ont les mêmes besoins ; les Caves ouvertes vaudoises ont compté environ 80 000 visites en 2025, [La Télé](https://latele.ch/articles/80-000-visites-lors-des-caves-ouvertes-vaudoises)).
+- **On construit :** le rang 3 (E12 fichier visiteurs, E13 newsletter, E14 événements, E15 bons cadeaux), vendu en partie en options (D-092). Vaud, une fois sa propre porte franchie (25 caves payantes en Valais, dont trois inscrites sans aide), avec un registre des caves par région et une page d'accueil adaptée (les caves vaudoises ont les mêmes besoins ; les Caves ouvertes vaudoises ont compté environ 80 000 visites en 2025, [La Télé](https://latele.ch/articles/80-000-visites-lors-des-caves-ouvertes-vaudoises)).
 - **Ça rapporte :** environ 10 800 CHF par mois.
 - **Sam apprend :** faire travailler des agents sur la relation client (newsletters, relances) dans le respect de la nLPD et de la loi sur l'alcool. C'est la compétence la plus revendable hors du vin.
 - **Porte :** 60 caves payantes, au moins une campagne par trimestre chez la moitié d'entre elles, et Sam qui tient le support en moins d'une heure par cave et par trimestre (H-31).

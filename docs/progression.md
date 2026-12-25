@@ -65,7 +65,8 @@ maj: 2026-12-25
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
 - **Pilote** ([[pilote]]) : le contact donné aux caves et le délai de réponse le samedi, les critères de réussite, les trous de l'accord.
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
-- **Les prix sont-ils hors TVA ?** Recommandé : oui, à écrire avant la première signature ([[produit/preparer-la-suisse]]).
+- **Les prix des abonnements EnCave sont-ils hors TVA ?** (Ceux des offres aux visiteurs restent TVA incluse.) Recommandé : oui, à écrire avant la première signature ([[produit/preparer-la-suisse]]).
+- **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, textes légaux, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
 - **Visiteur sans e-mail :** texte à copier dans WhatsApp (gratuit) ou SMS (payant). Sam, 3.12.2026 : « on laisse comme ça pour l'instant ».

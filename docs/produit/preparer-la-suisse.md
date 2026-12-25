@@ -42,9 +42,9 @@ Aucune date ne déclenche quoi que ce soit.
 | Quand on voit ceci | On prépare cela |
 |---|---|
 | Maintenant | L'adresse `encave.ch` avant le premier code QR, la mention de TVA sur les prix, l'autorisation de la première cave, et les demandes longues à obtenir : application Meta et fiche Google (TWINT se demande avec chaque cave) |
-| La première cave tient quatre semaines sans carnet | L'essai du souvenir à la main |
+| La première cave tient quatre semaines sans carnet | L'essai du souvenir à la main. Rien ne part au visiteur sans son accord, le oui de Sam et la relecture de la cave |
 | Cinq caves paient et utilisent l'agenda chaque semaine, huit semaines de suite | La maquette du souvenir, si Sam dit oui ; l'essai d'une cave inconnue de Sam |
-| Deux caves du Haut-Valais s'engagent par écrit | L'application de la cave en allemand |
+| Deux caves du Haut-Valais s'engagent par écrit | L'application de la cave en allemand, avec un relecteur de langue allemande |
 | Trois caves se sont inscrites sans aide, et 25 caves paient en Valais | Vaud : le registre des caves, les textes par canton, le message que Sam enverra |
 | 6 000 CHF par mois pendant trois mois | La fiduciaire et la TVA |
 | Un souvenir sur cinq rouvert après 30 jours | Le carnet du visiteur |
@@ -114,4 +114,4 @@ Vu dans le code le 25.12.2026.
 - **L'envoi du souvenir** (question déjà posée). Un non supprime aussi le carnet du visiteur, et le sujet de 2029 devient la réservation par les assistants IA.
 - **Ses heures par semaine en 2027** (question déjà posée). Elles fixent le rythme, pas l'ordre.
 - **Le revenu à partir duquel il réduit son emploi** (question 4 de la roadmap, qui donne en exemple 6 000 CHF par mois pendant six mois).
-- **Les prix sont-ils hors TVA ?** Recommandé : oui, écrit « hors TVA » avant la première signature. Rien n'est ajouté tant qu'EnCave n'est pas soumis à la TVA.
+- **Les prix des abonnements EnCave sont-ils hors TVA ?** Recommandé : oui, écrit « hors TVA » avant la première signature. Rien n'est ajouté tant qu'EnCave n'est pas soumis à la TVA.
