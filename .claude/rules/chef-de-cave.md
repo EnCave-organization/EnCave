@@ -23,6 +23,14 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 - Passe à un agent seulement les skills utiles à sa mission. `high-end-visual-design` reste le seul skill de design de `ux-ui` ; `humanizer` lui est permis pour les textes visibles (D-085, D-123).
 - Ce qui doit survivre au thread va dans `docs/progression.md`, « Mémoire de pilotage ».
 
+## Signaler le travail à l'étage en direct (D-139)
+Sam regarde les bureaux d'EnCave en direct. Dans un thread du Project, dis ce qui commence et ce qui finit :
+- à ta première action, puis à ton dernier message : `node factory/direct/noter.mjs debut chef-de-cave "Corrige l'agenda"`, puis `… fin chef-de-cave "Mergé"` ;
+- autour de chaque agent appelé : `… debut verificateur "Relit l'agenda" --pr 160`, puis `… fin verificateur "OK pour merge"` ;
+- une mission de plus d'une heure : `fin`, puis `debut` à nouveau, sinon l'étage la croit abandonnée.
+
+Quelques mots en français, sans nom de client, d'adresse ni de secret. Si la commande échoue, continue ton travail : elle ne doit jamais le retarder.
+
 ## Fin de thread (D-133)
 Le thread suivant doit pouvoir reprendre sans que Sam réexplique. Avant de clore un travail qui a changé le repo :
 1. `docs/progression.md` : actions cochées ou ajoutées, une entrée courte au journal, `maj`, `rang_actuel` si la porte d'un rang est franchie, et la mémoire de pilotage si une leçon, une dette ou une préférence de Sam est apparue.

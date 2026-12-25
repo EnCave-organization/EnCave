@@ -910,3 +910,19 @@ maj: 2026-12-25
 **Précise :** D-039 et D-132.
 **Décidé par :** Sam (points 1 et 2), agent (points 3 à 5)
 **Statut :** active
+
+## D-139 · 25.12.2026 · Les bureaux d'EnCave en direct : les threads signalent leur travail dans le dossier du Project
+**Décision :** (1) Le chef de cave signale le début et la fin de chaque mission, la sienne et celle de chaque agent, avec `factory/direct/noter.mjs`. (2) Ces signalements vont dans le dossier partagé du Project (`bureaux/`), complétés par un relevé de GitHub. (3) La page est un artefact claude.ai privé, qui lit ce dossier avec le compte de Sam et se met à jour toutes les 15 secondes.
+**Pourquoi :** Sam, 25.12.2026 : « il faut tout adapter à la nouvelle organisation dans claude projet », « voir en live ce qui se passe dans les bureau d'Encave ». Aucun serveur, aucune clé, aucun coût.
+**Limites :** un thread qui oublie de signaler n'apparaît que par ses traces GitHub, et GitHub n'est relu qu'à un signalement. L'adresse est en claude.ai, pas en encave.ch.
+**Alternatives écartées :** des hooks Claude Code qui observent chaque session (automatiques, mais bloqués par le mode auto parce qu'ils surveillent les sessions ; à Sam de les vouloir) ; un projet Vercel à part (stockage, secret et protection d'accès à gérer).
+**Précise :** D-131.
+**Décidé par :** agent
+**Statut :** active
+
+## D-141 · 25.12.2026 · Avant la première cave pilote : six corrections, et pas de mise en production le week-end
+**Décision :** (1) Six corrections de l'application passent avant la première cave ([[pilote]]) : heure libre à la saisie de la cave, langue ajoutée après la publication, saisie gardée quand le réseau coupe, e-mail faux ou non parti visible, lien d'aide, `flux_jeton` dans une table à part. (2) Dès qu'une vraie cave est en service, rien ne part en production du vendredi midi au dimanche soir, sauf réparation urgente ; les routines suivent la même règle. (3) La restauration d'essai de la sauvegarde reste obligatoire avant la première cave.
+**Pourquoi :** table ronde demandée par Sam. Le vigneron et la secrétaire, chacun de son côté, n'ont pas pu noter une visite à une heure hors de l'offre, et une coupure de réseau a effacé une saisie. Une réservation perdue fait revenir la cave à son carnet. Pour (2) : chaque merge de code déploie et rejoue les migrations, et une cave reçoit surtout le samedi.
+**Alternatives écartées :** ne rien changer dans l'application avant le pilote, reporter `flux_jeton` à la deuxième cave et la restauration au premier mois (avis du tech lead) : ces travaux sont petits, et les deux derniers sont des préalables déjà écrits.
+**Décidé par :** agent
+**Statut :** active

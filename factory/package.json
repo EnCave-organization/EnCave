@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "collecter": "node collecte/github.mjs",
-    "test": "node --test collecte/*.test.mjs page/*.test.mjs",
+    "test": "node --test collecte/*.test.mjs direct/*.test.mjs page/*.test.mjs",
     "servir": "python3 -m http.server 4173 --directory page"
   }
 }

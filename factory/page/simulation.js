@@ -18,7 +18,8 @@ export function etatA(activites, t) {
     const avant = etat.get(a.agent);
     // Une livraison est brève : elle passe devant le travail de fond.
     const garde = avant?.activite.etat === "livraison" && a.etat !== "livraison";
-    etat.set(a.agent, { activite: garde ? avant.activite : a, enParallele: avant ? avant.enParallele + 1 : 0 });
+    etat.set(a.agent, { activite: garde ? avant.activite : a, enParallele: avant ? avant.enParallele + 1 : 0,
+      toutes: [a, ...(avant?.toutes ?? [])] });
   }
   return etat;
 }
