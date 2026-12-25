@@ -1047,3 +1047,12 @@ maj: 2026-12-25
 **Précise :** D-150.
 **Décidé par :** Sam (l'envoi), agent (les quatre conditions)
 **Statut :** active
+
+## D-155 · 25.12.2026 · Une vidéo chaque soir raconte la journée à Sam
+**Décision :** (1) Une neuvième routine, « Vidéo du jour », livre chaque soir vers 23 h une vidéo d'une minute environ sur ce qui a été fait. (2) Elle démarre à 22 h 48 pour être prête vers 23 h ; ce qui se termine après passe dans la vidéo du lendemain. (3) Format vertical, vrais écrans de la cave fictive, voix française, sous-titres. (4) Elle reste dans le projet, pour Sam seul. (5) Deux dépenses sont permises à cette routine : une ou deux questions à l'assistant en ligne pour une capture (moins d'un centime), et la voix, 0,25 $ au plus par vidéo, soit environ 3,50 $ par mois au prix de la première (0,11 $) et 7,50 $ au maximum. La voix s'arrête d'elle-même avant 10 $ dépensés en tout ; continuer demandera le oui de Sam.
+**Pourquoi :** Sam, 25.12.2026 : « Chaque jour a 23h tu me fais une routine pour me faire une vidéo explicative de ce qui a été fait sur le projet la journée ? » Les sous-titres servent quand le son est coupé. La musique, les polices et la voix sont celles du film de démo (D-103, D-104).
+**Alternatives écartées :** démarrer à 23 h (la vidéo arriverait plus tard) ; un avatar ou des images générées par IA (plus cher, et il ne montre pas l'application) ; une vidéo sans voix, gardée en secours.
+**Limites :** personne ne sait encore si Sam la regardera chaque soir ; à juger après deux semaines.
+**Complète :** D-136 et D-142.
+**Décidé par :** Sam (point 1), agent (le reste)
+**Statut :** active
