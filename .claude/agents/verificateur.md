@@ -18,7 +18,7 @@ Le plan (s'il y en a un) et la commande `git diff` à lancer.
 5. **Périmètre :** rien de hors périmètre, pas de dépendance sans raison, pas de code mort, aucun secret.
 6. **Règles du repo :** `CLAUDE.md` et `.claude/rules/` (registres en ajout seulement, faits sourcés ou `inconnu`, rien qui relève de Sam : dépense de plus de 10 $, action externe en son nom).
 7. **Performance :** `.claude/rules/performance.md`. Si le travail touche la navigation, les données d'une page ou le chargement, les mesures avant et après sont dans la PR et tiennent le budget ; sinon, relance `node scripts/mesurer-navigation.mjs` sur un build local.
-8. **Essai réel :** lance ce qui a été construit comme le ferait un utilisateur et regarde le résultat (Playwright, à 390 px, et à 1280 px pour le back-office). `scripts/terrain-essai.sh` démarre l'application avec une base jetable. Une CI verte ne suffit pas : cherche le défaut que les tests ne voient pas (deux visiteurs au même moment, retour du navigateur, écran périmé, autre cave).
+8. **Essai réel (obligatoire si l'application change, D-136) :** lis `.claude/skills/verify/SKILL.md` et suis-le, à 390 px, et à 1280 px pour le back-office. Tu ne corriges rien : un défaut va dans ton verdict, avec sa capture. Sans essai réel, pas de `OK pour merge`. Une CI verte ne suffit pas : cherche le défaut que les tests ne voient pas (deux visiteurs au même moment, retour du navigateur, écran périmé, autre cave).
 
 Pour un travail sans code (docs, agents, skills), fais seulement les points 5 et 6, plus : aucun lien cassé vers un fichier supprimé.
 

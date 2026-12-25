@@ -27,7 +27,7 @@ if compgen -G ".env*" >/dev/null; then echo "Arrêt : retire d'abord les fichier
 
 mkdir -p "$DOSSIER"
 [ "$(id -u)" = 0 ] && chown postgres "$DOSSIER"
-pg "$BIN/initdb" -D "$DOSSIER/base" -U postgres -A trust >/dev/null
+pg "$BIN/initdb" -D "$DOSSIER/base" -U postgres -A trust -E UTF8 --locale=C.UTF-8 >/dev/null
 pg "$BIN/pg_ctl" -D "$DOSSIER/base" -o "-p $PORT_BASE -k $DOSSIER -c listen_addresses=127.0.0.1" -l "$DOSSIER/base.log" -w start >/dev/null
 
 # env -i : l'application ne voit que ces variables.
