@@ -1,8 +1,9 @@
 import { cache, Suspense } from "react";
 import { Lien } from "@/composants/attente";
-import { Menu, Mic } from "lucide-react";
+import { LifeBuoy, Menu, Mic } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { compterDemandes } from "@/db/demandes";
+import { lireAide } from "@/lib/aide";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import { BAS, ONGLETS_TELEPHONE, SECTIONS, type Section } from "./sections";
 import { caveOu404, initiales } from "./donnees";
@@ -41,7 +42,7 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
       )}
     </NavLien>
   );
-  const plus = [...sections.slice(ONGLETS_TELEPHONE), ...bas].map((s) => `/cave/${slug}/${s.section ?? s.chemin}`);
+  const plus = [...sections.slice(ONGLETS_TELEPHONE), ...bas].map((s) => `/cave/${slug}/${s.section ?? s.chemin}`).concat(`/cave/${slug}/aide`);
   return (
     <div className="app">
       <aside className="side ec-sidenav">
@@ -56,6 +57,12 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
         <nav aria-label="Menu">{sections.map((s) => lien(s))}</nav>
         <nav className="low" aria-label="Assistant et réglages">
           {bas.map((s) => lien(s))}
+          {lireAide() && (
+            <NavLien href={`/cave/${slug}/aide`}>
+              <Icone icone={LifeBuoy} />
+              <span>Un souci ?</span>
+            </NavLien>
+          )}
         </nav>
       </aside>
       <div className="main" id="main">

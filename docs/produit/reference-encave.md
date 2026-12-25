@@ -447,6 +447,7 @@ Commandes, factures avec QR-facture, stock, export vers la comptabilité : le «
 - **Langue.** La langue du visiteur est mémorisée à la première réservation et s'applique à tous ses messages.
 - **Rôles.** Le propriétaire règle tout ; le bureau gère offres, réservations et messages ; l'accueil voit la liste du jour et coche les arrivées.
 - **Suppression.** Une cave peut exporter toutes ses données et fermer son compte.
+- **Aide.** « Un souci ? », dans « Plus » au téléphone et en bas du menu à l'ordinateur, donne à toute l'équipe de quoi joindre EnCave : téléphone, WhatsApp ou e-mail, avec le délai de réponse. Le contact vient de la configuration ; sans contact, rien ne s'affiche.
 
 ## 10. Intégrations
 

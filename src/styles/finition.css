@@ -442,3 +442,7 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 
 .choix-site.ec-seg a{min-height:var(--touch-min);justify-content:center}
 .reglages-module .adresse-page{min-width:0;overflow-wrap:anywhere;flex:1}
+
+/* « Un souci ? » : un bouton par moyen de joindre EnCave. */
+.aide{display:grid;gap:var(--space-3);justify-items:start;margin-top:var(--space-4)}
+.aide .ec-btn{min-height:var(--touch-min);max-width:100%;white-space:normal;overflow-wrap:anywhere}
