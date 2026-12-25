@@ -6,7 +6,7 @@
 .pay-modes .line .t span{display:block;color:var(--ink-2);font-size:13px;line-height:18px}
 .pay-modes .line:has(input:checked){border-color:var(--brand);background:var(--surface-muted)}
 .pay-acompte{display:none}
-#s-paiement:has(input[value="acompte"]:checked) .pay-acompte{display:block}
+.ec-field:has(.pay-modes input[value="acompte"]:checked)~.pay-acompte{display:block}
 .pay-moyens{display:grid;gap:var(--space-3)}
 .pay-moyens .ec-btn{justify-content:center;min-height:52px;font-size:16px}
 .pay-total{font:800 32px/36px var(--font-display);font-stretch:110%;letter-spacing:-.02em}

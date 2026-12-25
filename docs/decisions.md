@@ -1082,5 +1082,5 @@ maj: 2026-12-25
 **Alternatives écartées :** les visites en premier (proposé à Sam, pas choisi) ; un bilan à zéro envoyé quand même.
 **Limites :** la maquette n'a pas été essayée dans de vraies boîtes Gmail, Outlook et Apple Mail : à faire avant le premier envoi. Aucune vraie cave n'a lu ce bilan. Le délai de réponse ne s'affichera qu'avec WhatsApp, Gmail ou Outlook reliés.
 **Précise :** D-145 et la règle d'E4 sur l'expéditeur.
-**Décidé par :** Sam (« Oui, telle quelle » : points 1, 2 et 4, et l'absence d'e-mail pour un mois presque vide), sur proposition de l'agent ; agent (le détail des seuils, et l'ordre)
+**Décidé par :** Sam (« Oui, telle quelle » : points 1, 2 et 4, et l'absence d'e-mail pour un mois presque vide), sur proposition de l'agent ; agent (le seuil de 3, le repli sur les visites, et l'ordre)
 **Statut :** active

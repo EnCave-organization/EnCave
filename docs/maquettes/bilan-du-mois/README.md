@@ -51,5 +51,5 @@ Les points 1 à 4 sont repris dans le plan de la PR G ; le 5 est noté dans `doc
 
 ## Tranché par Sam (D-158)
 - Le grand chiffre : les réservations arrivées sans appel.
-- Moins de 3 réservations en ligne et moins de 3 visites : aucun e-mail.
+- Mois presque vide : aucun e-mail. Le seuil (moins de 3 réservations en ligne et moins de 3 visites) est un choix de l'agent.
 - L'expéditeur est « EnCave ».

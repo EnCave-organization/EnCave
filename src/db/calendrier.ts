@@ -8,7 +8,7 @@ import { lireAgendas, type AgendaEtat } from "./agendas";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
 import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
-import { STATUTS_ANNULES, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { STATUTS_ANNULES, type Canal, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { ajouterJours, estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
@@ -77,7 +77,7 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string, jusq
 }
 
 /** Une réservation telle que l'agenda la montre dans son créneau. */
-export type ReservationAgenda = { modifieeLe: Date; email: string | null; telephone: string | null; id: string; offreId: string; date: string; heure: string; nom: string; personnes: number; statut: StatutReservation; devis: EtatDevis | null };
+export type ReservationAgenda = { modifieeLe: Date; email: string | null; telephone: string | null; id: string; offreId: string; date: string; heure: string; nom: string; personnes: number; statut: StatutReservation; canal: Canal; vueLe: Date | null; devis: EtatDevis | null };
 
 /**
  * Les offres de la cave et tout leur calendrier, en une seule transaction.
@@ -107,6 +107,8 @@ export function chargerCalendrier(
               telephone: visiteurs.telephone,
               personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
               statut: reservations.statut,
+              canal: reservations.canal,
+              vueLe: reservations.vueLe,
               devis: reservations.devis,
             })
             .from(reservations)

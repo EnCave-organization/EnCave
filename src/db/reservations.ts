@@ -9,7 +9,7 @@ import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
 import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
 import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
-import { and, asc, desc, eq, gte, ilike, inArray, lte, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, ne, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
@@ -380,7 +380,7 @@ export function confirmerDemande(caveId: string, id: string, b?: Base, version?:
     id,
     async (tx, r) => {
       exigerAction(r, "confirmer", dateLocale(new Date()));
-      await tx.update(reservations).set({ statut: "confirmee", modifieeLe: prochaineVersion(r) }).where(eq(reservations.id, id));
+      await tx.update(reservations).set({ statut: "confirmee", vueLe: r.vueLe ?? new Date(), modifieeLe: prochaineVersion(r) }).where(eq(reservations.id, id)); // confirmée depuis la liste : la cave l'a vue
       await noter(tx, caveId, "reservation", id, "confirmee");
       return prevenir(tx, caveId, r, "confirmation");
     },
@@ -559,6 +559,26 @@ export async function deplacerReservation(cave: Cave, id: string, date: string, 
   await modifierReservation(cave, id, { version, date, heure }, maintenant, b, "deplacee");
 }
 
+/**
+ * E4.7 — Une personne de la cave a ouvert la fiche. Écrit une seule fois : la première date reste.
+ * `modifieeLe` ne bouge pas : ouvrir une fiche ne périme pas le formulaire d'un collègue. Rend `true` si la marque vient d'être posée.
+ */
+export function marquerVue(caveId: string, id: string, b?: Base): Promise<boolean> {
+  if (!estUuid(id)) return Promise.resolve(false);
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const [r] = await tx
+        .update(reservations)
+        .set({ vueLe: new Date() })
+        .where(and(eq(reservations.id, id), isNull(reservations.vueLe), eq(reservations.canal, "site"), ne(reservations.statut, "a_payer")))
+        .returning({ id: reservations.id });
+      return !!r;
+    },
+    b,
+  );
+}
+
 /* ---------- Lecture ---------- */
 
 export type LigneReservation = {
@@ -582,6 +602,7 @@ export type LigneReservation = {
   montantCentimes: number | null;
   /** E8 — Payé en ligne, remboursements déduits (la liste le montre sans ouvrir la fiche). */
   payeCentimes: number;
+  vueLe: Date | null;
   visiteurId: string;
   nom: string;
 };
@@ -605,6 +626,7 @@ const colonnesListe = {
   // Une sous-requête par ligne, dans la même requête (pas d'aller-retour de plus) ; la RLS s'y applique aussi.
   // Comme `payeNet` : un remboursement en route compte déjà (audit n° 5).
   payeCentimes: sql<number>`coalesce((select sum(case when p.sens = 'encaissement' then p.montant_centimes else -p.montant_centimes end) from paiements p where p.reservation_id = ${reservations.id} and (p.etat = 'reussi' or (p.sens = 'remboursement' and p.etat = 'en_attente'))), 0)::int`,
+  vueLe: reservations.vueLe,
   visiteurId: reservations.visiteurId,
   nom: visiteurs.nom,
 };

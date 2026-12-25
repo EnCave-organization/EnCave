@@ -44,7 +44,7 @@ Les critères du pilote sont dans [[pilote]]. Trois signes se voient dès les de
 
 ## La suite, sans dates
 1. **Avant la première cave.** Les points de [[pilote]], une semaine jouée comme une vraie cave, le carnet sans écrire aux clients, le menu sans entrées mortes, `encave.ch`, les e-mails en réel avec une réservation d'essai, et un essai réel de l'IA : traduction, dictée et assistant.
-2. **Le premier mois.** On corrige ce que la cave dit. Le bilan du mois, dès que Sam a validé sa maquette. L'alerte sur le téléphone suit la règle de D-152 : après trois semaines, si l'e-mail ne suffit pas, ou tout de suite pour un vigneron seul.
+2. **Le premier mois.** On corrige ce que la cave dit. Le bilan du mois (maquette validée, D-158), après la commande qui le calcule. L'alerte sur le téléphone suit la règle de D-152 : après trois semaines, si l'e-mail ne suffit pas, ou tout de suite pour un vigneron seul.
 3. **Après quatre semaines sans incident.** Une deuxième cave, dans l'ordre de [[pilote]], puis jusqu'à cinq caves qui paient. La maquette de la fiche Google se dessine à ce moment-là.
 4. **Cinq caves paient et utilisent l'agenda chaque semaine.** C'est la porte du rang 1 ([[produit/reference-encave]], section 5). Le rang 2 s'ouvre alors, avec la fiche Google en premier.
 

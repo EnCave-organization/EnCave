@@ -19,6 +19,7 @@ import {
   doublonsPossibles,
   type DoublonPossible,
   marquerPresence,
+  marquerVue,
   modifierReservation,
   modifierVisiteur,
   type ReservationCreee,
@@ -285,4 +286,10 @@ export async function rembourser(slug: string, id: string, fd: FormData) {
   }
   actualiser(slug);
   redirect(avec(chemin, { fait: "remboursee" }));
+}
+
+/** E4.7 — La fiche s'affiche chez une personne de la cave, accueil compris : la pastille « Nouvelle » s'en va partout. */
+export async function ouvrirFiche(slug: string, id: string): Promise<void> {
+  const c = await exigerAccesAction(slug, "reservations");
+  if (await marquerVue(c.id, id)) actualiser(slug);
 }

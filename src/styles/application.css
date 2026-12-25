@@ -87,7 +87,7 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .todo-row{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3)}
 .todo-row .t{flex:1}
 .todo-row .t b{display:block;font-weight:600;font-size:15px;line-height:20px}
-.todo-row .t span{display:block;color:var(--attention-ink);font-size:13px;line-height:18px;font-weight:500}
+.todo-row .t span:not(.ec-pill){display:block;color:var(--attention-ink);font-size:13px;line-height:18px;font-weight:500}
 .todo-row > .ec-icon{color:var(--attention-mark)}
 
 /* ---- fiches ---- */
