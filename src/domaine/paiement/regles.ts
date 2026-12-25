@@ -95,17 +95,16 @@ export function etatEncaissement(p: { mode: ModePaiement; montantCentimes: numbe
   const rembourse = p.rembourse ?? 0;
   if (p.annulee) return { libelle: paye > 0 ? `Reste à rembourser : ${formaterChf(paye)}` : "", ton: "neutral" };
   if (p.aPayer) return { libelle: "Paiement en cours", ton: "attention" };
-  if (total === null) return { libelle: "Prix à fixer", ton: "attention" };
-  if (total === 0) return { libelle: "Gratuit", ton: "neutral" };
+  if (total === null || total < 0) return { libelle: "Prix à fixer", ton: "attention" };
   // Un groupe qui a diminué après paiement : la cave voit ce qu'elle doit rendre (campagne secrétaire E6 à E8),
   // même après un premier remboursement partiel (audit n° 4).
   if (paye > total) return { libelle: `Trop-perçu : ${formaterChf(paye - total)} à rembourser`, ton: "attention" };
-  // Un geste commercial ne crée pas de dette : ce qui reste dû se compte sur l'encaissé, pas sur le net.
-  if (rembourse > 0) {
-    const reste = Math.max(0, total - paye - rembourse);
-    return { libelle: `Payé en ligne, ${formaterChf(rembourse)} remboursés${reste > 0 ? `, solde de ${formaterChf(reste)} sur place` : ""}`, ton: reste > 0 ? "info" : "ok" };
-  }
+  if (total === 0) return { libelle: "Gratuit", ton: "neutral" };
   const du = Math.max(0, total - paye);
+  // Le remboursement peut aussi être un geste commercial. Montrer l'écart net sans réclamer la somme.
+  if (rembourse > 0) {
+    return { libelle: `Payé en ligne, ${formaterChf(rembourse)} remboursés${du > 0 ? `, solde de ${formaterChf(du)} à vérifier` : ""}`, ton: du > 0 ? "attention" : "ok" };
+  }
   if (paye > 0 && du === 0) return { libelle: "Payé en ligne", ton: "ok" };
   if (paye > 0) return { libelle: `Acompte payé, solde de ${formaterChf(du)} sur place`, ton: "info" };
   if (p.mode === "aucun") return { libelle: "Sans paiement", ton: "neutral" };

@@ -2,6 +2,18 @@ import { describe, expect, it } from "vitest";
 import { montantEnLigne, aPayerEnLigne, etatEncaissement, libelleMois, moisVoisin, payeNet, releveCsv, remboursePar, remboursementPermis, remboursementPrevu, totauxReleve, type LigneReleve } from "./regles";
 
 describe("E8 — règles du paiement", () => {
+  it("un groupe réduit puis agrandi laisse un solde visible après remboursement", () => {
+    const ms = [
+      { sens: "encaissement", etat: "reussi", montantCentimes: 12000 },
+      { sens: "remboursement", etat: "en_attente", montantCentimes: 4000 },
+    ] as const;
+    const paiement = { mode: "complet", paye: payeNet([...ms]), rembourse: remboursePar([...ms]), annulee: false, aPayer: false } as const;
+    expect(etatEncaissement({ ...paiement, montantCentimes: 8000 }).ton).toBe("ok");
+    expect(etatEncaissement({ ...paiement, montantCentimes: 10000 })).toMatchObject({
+      libelle: expect.stringContaining("solde de 20 CHF à vérifier"), ton: "attention",
+    });
+  });
+
   it("E8.1 : complet = tout, acompte arrondi au franc supérieur, sur place ou sans paiement = rien en ligne", () => {
     expect(aPayerEnLigne("complet", 15000, null)).toBe(15000);
     expect(aPayerEnLigne("acompte", 15050, 30)).toBe(4600);
@@ -47,8 +59,8 @@ describe("E8 — règles du paiement", () => {
     expect(etatEncaissement({ mode: "sur_place", montantCentimes: 5000, paye: 0, annulee: false, aPayer: false }).libelle).toBe("À encaisser sur place : 50 CHF");
     expect(etatEncaissement({ mode: "complet", montantCentimes: 8000, paye: 12000, annulee: false, aPayer: false }).libelle).toBe("Trop-perçu : 40 CHF à rembourser");
     // Campagne vigneron : un geste commercial de 300 sur 1300 ne laisse pas « 300 CHF à payer sur place ».
-    expect(etatEncaissement({ mode: "complet", montantCentimes: 130000, paye: 100000, rembourse: 30000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne, 300 CHF remboursés");
-    expect(etatEncaissement({ mode: "acompte", montantCentimes: 15000, paye: 2500, rembourse: 2000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne, 20 CHF remboursés, solde de 105 CHF sur place");
+    expect(etatEncaissement({ mode: "complet", montantCentimes: 130000, paye: 100000, rembourse: 30000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne, 300 CHF remboursés, solde de 300 CHF à vérifier");
+    expect(etatEncaissement({ mode: "acompte", montantCentimes: 15000, paye: 2500, rembourse: 2000, annulee: false, aPayer: false }).libelle).toBe("Payé en ligne, 20 CHF remboursés, solde de 125 CHF à vérifier");
     // Audit n° 4 : 150 payés, le total tombe à 100, la cave rend 20 : il reste 30 à rendre, pas « payé ».
     expect(etatEncaissement({ mode: "complet", montantCentimes: 10000, paye: 13000, rembourse: 2000, annulee: false, aPayer: false })).toEqual({ libelle: "Trop-perçu : 30 CHF à rembourser", ton: "attention" });
   });
