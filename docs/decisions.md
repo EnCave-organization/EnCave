@@ -944,11 +944,13 @@ maj: 2026-12-25
 **Décidé par :** Sam (point 1 ; et, le 25.12.2026, le rang 2 préparé seulement, pas codé avant la première cave), agent (le reste)
 **Statut :** active
 
-## D-143 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
-**Décision :** Sam approche d'abord la Cave Ardévaz (famille Boven, Chamoson), puis la Cave du Portail (Samuel Luisier, Fully), puis Pierre-Elie Carron. Si Ardévaz est déjà bien servie par l'outil de réservation repéré sur son site le 2.12.2026, le Portail passe en premier.
-**Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
-**Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.
-**Décidé par :** Sam
+## D-143 · 25.12.2026 · L'assistant de la cave discute : l'IA mène la conversation avec des outils, la cave valide chaque écriture
+**Décision :** (1) L'assistant du vigneron (E6.7, E6.8) n'est plus un lecteur de phrases qui remplit une fiche d'intention. L'IA mène la conversation : elle se souvient des échanges, pose une question quand il manque quelque chose et cherche elle-même dans EnCave (réservations, places, offres, visiteurs, demandes, paiements en ligne). (2) **Elle n'écrit rien.** Elle prépare des fiches (inscrire, bloquer), que la cave valide d'un bouton ; pour modifier, annuler, rembourser ou fermer des jours, elle donne le lien vers le bon écran. (3) Garde-fous dans le code (`src/app/cave/[slug]/assistant/outils.ts`) : droits du rôle vérifiés à chaque recherche, date et jour de la semaine qui doivent aller ensemble, nom refusé s'il n'a été ni dit ni lu, places relues au moment de la fiche puis de l'inscription. (4) Au plus 6 appels à l'IA et 45 secondes par question, 100 questions par heure et par cave. (5) La conversation reste dans la mémoire de la page : elle survit à un changement d'écran et disparaît au rechargement ; rien n'est gardé en base. (6) Modèle : Mistral 5 Flash (D-129), variable `OPENROUTER_MODELE_CONVERSATION` pour en changer.
+**Pourquoi :** Sam, 25.12.2026 : « on dirait que c'est des scripts qui répondent, il faut vraiment un assistant qui discute, parle, questionne, donne des réponses pertinentes à ma question ». À « on a des réservations bientôt ? », l'ancien répondait seulement pour le jour même.
+**Conséquences :** toutes les questions passent par l'IA, donc quelques secondes au lieu d'une réponse immédiate pour « qui vient demain ? », et plus de réponse du tout si l'IA est en panne. Les noms, remarques et coordonnées des visiteurs utiles à la question partent chez OpenRouter, en Europe et sans conservation.
+**Alternatives écartées :** garder les phrases reconnues sans IA pour aller plus vite (c'est elles qui répondaient à côté) ; laisser l'IA inscrire seule ; garder les conversations en base (données de visiteurs de plus à protéger, pour un gain non prouvé).
+**Précise :** D-076, pour l'assistant de la cave seulement. La lecture des messages de visiteurs ne change pas : l'IA lit, EnCave décide et rédige.
+**Décidé par :** Sam (point 1), agent (points 2 à 6)
 **Statut :** active
 
 ## D-144 · 25.12.2026 · Un `directeur-produit` alimente la roadmap et choisit le sujet de la routine
@@ -958,4 +960,11 @@ maj: 2026-12-25
 **Alternatives écartées :** donner ce rôle au `tech-lead` (il jugerait ses propres idées) ; une routine de plus ; un agent qui en lance d'autres (contraire à D-135).
 **Précise :** D-110, D-135 et D-142.
 **Décidé par :** Sam (points 1 et 3 dans leur principe), agent (le reste)
+**Statut :** active
+
+## D-145 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
+**Décision :** Sam approche d'abord la Cave Ardévaz (famille Boven, Chamoson), puis la Cave du Portail (Samuel Luisier, Fully), puis Pierre-Elie Carron. Si Ardévaz est déjà bien servie par l'outil de réservation repéré sur son site le 2.12.2026, le Portail passe en premier.
+**Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
+**Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.
+**Décidé par :** Sam
 **Statut :** active

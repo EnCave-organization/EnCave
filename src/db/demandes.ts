@@ -3,7 +3,7 @@
  * Les appels à l'IA se font hors transaction (D-057) ; tout ce qui s'écrit passe par `avecCave`.
  * Rien ne part sans validation de la cave, sauf le cas « automatique simple » qu'elle a activé (section 11).
  */
-import { and, asc, desc, eq, inArray, lt, notInArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, notInArray, or, sql } from "drizzle-orm";
 import { caveAvecBilan, pourChaqueCave, type Bilan } from "./soir";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
@@ -40,7 +40,6 @@ import { configEnvoi, decisionEnvoi, ERREUR_DE, ETAT_DE, redirigerEnTest, type C
 import { rendreCourrielReponse } from "@/domaine/notifications/courriel-reponse";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { texteDans } from "@/domaine/offres/regles";
-import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
 
 export type Demande = typeof demandes.$inferSelect;
 export class DemandeRefusee extends Error {}
@@ -631,49 +630,26 @@ export function reprendreReponses(b?: Base) {
 
 /* ---------- L'assistant du vigneron (E6.7, E6.8) ---------- */
 
-export type QuiVient = { heure: string; offre: string; nom: string; personnes: number; statut: string; id: string }[];
+export type CreneauLibre = { offreId: string; offre: string; date: DateLocale; heure: string; restantes: number; capacite: number; etat: EtatCreneau };
 
-/** « Qui vient demain ? » : les réservations d'un jour, dans l'ordre de l'heure. */
-export async function quiVient(caveId: string, date: DateLocale, b?: Base): Promise<QuiVient> {
-  return avecCave(
-    caveId,
-    async (tx) => {
-      const lignes = await tx
-        .select({
-          id: reservations.id,
-          heure: reservations.heure,
-          offreId: reservations.offreId,
-          nom: visiteurs.nom,
-          personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
-          statut: reservations.statut,
-        })
-        .from(reservations)
-        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-        .where(and(eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES])))
-        .orderBy(asc(reservations.heure));
-      const ids = [...new Set(lignes.map((l) => l.offreId))];
-      const liste = ids.length ? await chargerOffres(tx).then((t) => t.filter((o) => ids.includes(o.id))) : [];
-      return lignes.map((l) => ({ id: l.id, heure: l.heure, offre: titreEn(liste.find((o) => o.id === l.offreId)!, LANGUE_DE_SAISIE), nom: l.nom, personnes: l.personnes, statut: l.statut }));
-    },
-    b,
-  );
-}
-
-export type PlacesDuJour = { offreId: string; offre: string; heure: string; restantes: number; capacite: number; etat: EtatCreneau }[];
-
-/** « Combien de places samedi ? » : chaque créneau du jour, avec les places libres (E2, E3.2). */
-export async function placesDuJour(cave: Cave, date: DateLocale, maintenant: Date = new Date(), b?: Base): Promise<{ ferme: boolean; places: PlacesDuJour }> {
+/** « Combien de places samedi ? » : chaque créneau de la période, avec les places libres (E2, E3.2), et les jours fermés. */
+export async function placesEntre(cave: Cave, du: DateLocale, au: DateLocale, maintenant: Date = new Date(), b?: Base): Promise<{ fermes: { date: DateLocale; motif: string }[]; creneaux: CreneauLibre[] }> {
   const { toutes, decision, fermetures } = await chargerContexte(cave, maintenant, b);
-  const places = toutes
-    .filter(reservable)
-    .flatMap((o) =>
+  const ouvertes = toutes.filter(reservable);
+  const fermes: { date: DateLocale; motif: string }[] = [];
+  const creneaux: CreneauLibre[] = [];
+  for (let date = du; date <= au; date = ajouterJours(date, 1)) {
+    const fermeture = fermetureDu(date, fermetures);
+    if (fermeture) fermes.push({ date, motif: fermeture.motif });
+    const duJour = ouvertes.flatMap((o) =>
       decision
         .creneauxDu(o.id, date)
         .filter((c) => !c.horsGrille && c.etat !== "passe")
-        .map((c) => ({ offreId: o.id, offre: titreEn(o, LANGUE_DE_SAISIE), heure: c.heure, restantes: c.restantes, capacite: c.capacite, etat: c.etat })),
-    )
-    .sort((a, b2) => a.heure.localeCompare(b2.heure));
-  return { ferme: !!fermetureDu(date, fermetures), places };
+        .map((c) => ({ offreId: o.id, offre: titreEn(o, LANGUE_DE_SAISIE), date, heure: c.heure, restantes: c.restantes, capacite: c.capacite, etat: c.etat })),
+    );
+    creneaux.push(...duJour.sort((x, y) => x.heure.localeCompare(y.heure)));
+  }
+  return { fermes, creneaux };
 }
 
 /** Les offres réservables, pour l'IA (« groupe Müller samedi 15h » → laquelle ?). */

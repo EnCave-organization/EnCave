@@ -9,7 +9,7 @@ import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { lieuDans } from "@/domaine/offres/regles";
 import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
 import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
-import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lte, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
@@ -609,6 +609,33 @@ async function lignesFiltrees(tx: Transaction, f: { filtre: Filtre; q?: string; 
       .slice(0, LIMITE_LISTE),
     titres: t,
   };
+}
+
+/** E6.8 — Pour l'assistant : les réservations d'une période, ou celle d'un numéro. Les annulées seulement si on les demande. */
+export function reservationsEntre(caveId: string, f: { du?: string; au?: string; q?: string; numero?: number; annulees?: boolean }, b?: Base): Promise<LigneReservation[]> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const lignes = await tx
+        .select(colonnesListe)
+        .from(reservations)
+        .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+        .where(
+          and(
+            filtreTexte(f.q ?? ""),
+            f.du ? gte(reservations.date, f.du) : undefined,
+            f.au ? lte(reservations.date, f.au) : undefined,
+            f.numero ? eq(reservations.numero, f.numero) : undefined,
+            f.annulees ? undefined : notInArray(reservations.statut, [...STATUTS_ANNULES]),
+          ),
+        )
+        .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe));
+      if (!lignes.length) return [];
+      const t = await titres(tx);
+      return lignes.map((l) => enLigne(l, t));
+    },
+    b,
+  );
 }
 
 /** L'écran « Réservations » : la liste, les compteurs et les offres du filtre, en une transaction. */
