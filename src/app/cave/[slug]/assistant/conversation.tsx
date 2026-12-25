@@ -136,7 +136,7 @@ function Fiche({ carte, etat, enCours, onEcarter, onInscrire, onBloquer }: { car
   );
 }
 
-const COUPURE: ReponseAssistant = { texte: "La connexion a coupé. Ta question n'est pas perdue : renvoie-la.", cartes: [], liens: [], erreur: true };
+const COUPURE: ReponseAssistant = { texte: "La connexion a coupé. Ta question n'est pas perdue : renvoie-la. Si ça recommence, recharge la page.", cartes: [], liens: [], erreur: true };
 const accueil = (prenom: string, role: Role): Tour[] => [
   { de: "assistant", texte: `Bonjour ${prenom}. ${peutAcceder(role, "gerer_reservations") ? "Demande-moi ce que tu veux sur tes réservations, tes places ou tes visiteurs, ou dicte-moi une réservation. Je n'inscris rien sans ton accord." : "Demande-moi ce que tu veux sur les réservations, les places ou les offres."}`, cartes: [], liens: [], etats: {} },
 ];
