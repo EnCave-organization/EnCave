@@ -141,6 +141,14 @@ test("fichier réuni absent ou en retard : les journaux arrivent par petits lots
   assert.deepEqual([second.activites.length, second.echec], [5, null]);
 });
 
+test("trois journaux abîmés n'empêchent pas de lire les suivants", async () => {
+  const { contenu, fichiers } = partage(5), lire = lecteur(fichiers, "bureaux"), quand = Date.parse(a("12:00"));
+  contenu["threads.json"] = "{}";
+  for (const i of [0, 1, 2]) contenu[`2026-12-25/t${i}.json`] = "{ \"activ";
+  await lire(quand);
+  assert.deepEqual((await lire(quand)).activites.map((x) => x.id), ["t3", "t4"]);
+});
+
 test("quand Claude limite les lectures, la page garde ce qu'elle a et n'insiste pas", async () => {
   const { etat, fichiers } = partage(20, { limite: 1 }), lire = lecteur(fichiers, "bureaux");
   const { activites, echec } = await lire(Date.parse(a("12:00")));

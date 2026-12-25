@@ -29,8 +29,10 @@ if (!existsSync(PARTAGE)) arreter(`Dossier partagé absent (${PARTAGE}) : le dir
 const dossier = join(PARTAGE, projet.direct.dossier);
 mkdirSync(dossier, { recursive: true });
 
-if (ordre === "relever") { reunir(); await releverGithub(); }
-else if (ordre === "reunir") reunir();
+if (ordre === "relever") {
+  try { reunir(); } catch (erreur) { console.error(`Journaux non réunis : ${erreur.message}`); }
+  await releverGithub();
+} else if (ordre === "reunir") reunir();
 else {
   signaler();
   // GitHub complète : tests, second avis, fusions. Relu à part pour ne pas faire attendre le thread, une fois par minute au plus.
