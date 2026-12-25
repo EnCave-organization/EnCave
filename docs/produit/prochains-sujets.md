@@ -110,7 +110,7 @@ La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'
 
 **Hors sujet :** tableau de bord, graphiques, chiffre d'affaires du vin, statistiques E18.
 
-### Déjà notés dans [[progression]], du rang 1
+### Déjà notés ailleurs
 - **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après les maquettes de l'alerte et du bilan. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
 - **Alertes à la cave par WhatsApp (E4.4) :** `attend Sam`, l'application Meta d'EnCave.
 - **Relier Gmail et Outlook à l'assistant (E6.1) :** `attend une cave`. D'abord vérifier la règle de sécurité de Google pour lire Gmail.
