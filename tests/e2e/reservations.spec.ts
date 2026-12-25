@@ -448,7 +448,9 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   // Le serveur reçoit et enregistre, mais sa réponse n'arrive jamais.
   let perdues = 0;
   await page.route("**/reservations/nouvelle**", async (route) => {
-    if (route.request().method() !== "POST" || perdues) return route.fallback();
+    // Seul le formulaire enregistré part en « multipart » : la recherche de doublon, elle, garde sa réponse.
+    const formulaire = route.request().headers()["content-type"]?.startsWith("multipart/form-data");
+    if (route.request().method() !== "POST" || !formulaire || perdues) return route.fallback();
     perdues++;
     await route.fetch({ maxRedirects: 0 });
     await route.abort("connectionreset");
