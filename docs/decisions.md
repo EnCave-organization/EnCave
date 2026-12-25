@@ -1093,3 +1093,4 @@ maj: 2026-12-25
 **Précise :** D-099.
 **Décidé par :** agent, avec l'identité donnée par Sam ; à relire par Sam
 **Statut :** active
+**Complément (25.12.2026, PR #191) :** la cave de démonstration, ouverte à tous, ne montre pas non plus le numéro : « Un souci ? » n'y donne que l'e-mail. Une cave inscrite le voit, même avant sa validation : c'est là qu'elle a le plus besoin d'aide.

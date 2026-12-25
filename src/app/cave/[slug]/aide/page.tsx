@@ -9,8 +9,8 @@ export const metadata = { title: "Un souci ? · EnCave" };
 /** Joindre EnCave, pour tous les rôles. Le contact vient de la configuration ; sans contact, la page n'existe pas. */
 export default async function PageAide({ params }: PageProps<"/cave/[slug]/aide">) {
   const { slug } = await params;
-  await caveOu404(slug, "agenda");
-  const aide = lireAide();
+  const cave = await caveOu404(slug, "agenda");
+  const aide = lireAide(cave);
   if (!aide) notFound();
   const moyens = [
     { ...aide.telephone, verbe: "Appeler le", icone: Phone },

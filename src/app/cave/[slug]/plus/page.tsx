@@ -16,7 +16,7 @@ export default async function PagePlus({ params }: PageProps<"/cave/[slug]/plus"
   const lignes = [
     ...reste.map((s) => ({ href: `/cave/${slug}/${s.chemin}`, libelle: s.libelle, icone: s.icone })),
     { href: `/cave/${slug}/compte`, libelle: "Mon compte", icone: UserRound },
-    ...(lireAide() ? [{ href: `/cave/${slug}/aide`, libelle: "Un souci ?", icone: LifeBuoy }] : []),
+    ...(lireAide(cave) ? [{ href: `/cave/${slug}/aide`, libelle: "Un souci ?", icone: LifeBuoy }] : []),
   ];
   return (
     <>
