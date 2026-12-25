@@ -172,6 +172,7 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
       if (enregistreur.current?.state !== "recording") return;
       enregistreur.current.onstop = null;
       enregistreur.current.stream.getTracks().forEach((p) => p.stop());
+      setEcoute(false); // Next garde l'écran quitté avec son état : au retour, il doit être prêt.
     };
   }, []);
 
@@ -262,6 +263,7 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
       dejaParti.current = true;
       void parler();
     }
+    return () => void (dejaParti.current = false); // « Dicter » touché plus tard, d'un autre écran : on écoute à nouveau.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [micro]);
 
