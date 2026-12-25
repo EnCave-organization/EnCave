@@ -37,6 +37,9 @@ maj: 2026-12-25
 - [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler.
 - [ ] **Essai réel de l'IA en production** après D-129 : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam.
+- [ ] **Jeton du flux d'agenda, avant la première vraie cave** : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
+- [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
+- [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].

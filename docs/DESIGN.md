@@ -29,7 +29,7 @@ Ne transporte pas les règles d'une surface à l'autre. La vitrine a droit aux g
 8. **Des mots de cave.** Phrases courtes, un verbe sur chaque bouton. Une erreur dit ce qui s'est passé et quoi faire, sans excuse, sans point d'exclamation et sans émoji.
 
 ## La marque
-Le cornalin pour l'action, l'or de petite arvine pour ce qui attend la cave, un fond crème. Les titres sont en Archivo. EnCave n'a pas encore de logo : son nom s'écrit, et ce même nom qui s'écrit sert de loader.
+Le cornalin pour l'action, l'or de petite arvine pour ce qui attend la cave, un fond crème. Dans l'application, les titres sont en Archivo ; la vitrine a ses propres polices (D-095). EnCave n'a pas encore de logo : son nom s'écrit, et ce même nom qui s'écrit sert de loader.
 
 ## Ce qui ne se négocie pas
 - **390 px :** rien ne déborde, rien ne se coupe, tout ce qui se touche fait 44 px au moins, les champs de saisie sont à 16 px.

@@ -21,8 +21,6 @@ Le gestionnaire de réservations des caves du Valais : dégustations, visites, �
 | Le visiteur | Réserver seul, dans sa langue, sans compte ni appel |
 
 ## Les sept principes
-Quand deux principes tirent dans des sens opposés, le numéro 6 et la vérité des places passent d'abord.
-
 1. **Un espace par cave.** Chaque cave a son agenda, ses offres et ses contacts. Rien n'est partagé entre caves, même pour aller plus vite ou faire des statistiques.
 2. **Saisir une fois.** Une offre ou une disponibilité saisie dans EnCave ne se ressaisit nulle part. Avant d'ajouter un champ, cherche si EnCave connaît déjà la réponse.
 3. **Se brancher sur l'existant.** La cave garde son site, son agenda, sa boîte e-mail et son WhatsApp. On ne lui demande pas de changer d'outil.
