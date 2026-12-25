@@ -1,11 +1,11 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
-# Bilan après 30 jours
+# Bilan avant la fin des trois mois
 
-À remplir avec la cave, en une demi-heure. Prépare les chiffres avant.
+À remplir avec la cave avant la fin des trois mois gratuits, assez tôt pour corriger ce qui gêne. Compte une demi-heure. Prépare les chiffres avant.
 
 - Cave :
 - Date de mise en service :
@@ -36,7 +36,7 @@ maj: 2026-12-24
 
 - Continue : oui, non, pas encore.
 - Formule et prix : [Essentiel 45 ou Cave 95 francs, tarif fondateur].
-- Début du paiement : [à trancher par Sam : gratuité et durée du pilote].
+- Début du paiement : au plus tôt trois mois après la mise en service, et seulement si la cave continue.
 - Corrections promises, et pour quand on en reparle :
 - Autre vigneron à qui en parler :
 - La cave peut être citée : oui, non.

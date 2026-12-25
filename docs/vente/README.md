@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Vendre EnCave aux premières caves
@@ -29,9 +29,9 @@ Dans l'ordre.
 9. [accord-pilote](accord-pilote.md) : à signer.
 10. [mise-en-service](mise-en-service.md) : le jour de l'installation.
 11. [samedi-en-panne](samedi-en-panne.md) : à montrer à la cave. Ta partie à toi, à garder pour toi : [samedi-en-panne-sam](samedi-en-panne-sam.md).
-12. [bilan-30-jours](bilan-30-jours.md) : un mois plus tard.
+12. [bilan-30-jours](bilan-30-jours.md) : avant la fin des trois mois gratuits.
 
 ## À régler avant d'envoyer quoi que ce soit
 
 - Cherche « à trancher par Sam » dans ce dossier. L'accord, l'offre et le récapitulatif ne sortent pas avec ces mentions.
-- L'inscription en ligne et les conditions provisoires annoncent « 30 jours gratuits ». Pour une cave fondatrice, l'accord signé doit dire ce qui s'applique.
+- L'inscription en ligne et les conditions provisoires annoncent « 30 jours gratuits ». Pour une cave fondatrice, c'est D-127 qui s'applique (trois mois gratuits au moins), et l'accord signé le dit.
