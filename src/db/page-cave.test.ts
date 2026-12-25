@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
-import { avecCave, type Base } from "./client";
+import { avecCave, type Base, type Transaction } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, offres } from "./schema";
 import { enregistrerPas1 } from "./premiers-pas";
@@ -24,6 +24,13 @@ async function nouvelleCave(slug: string): Promise<Cave> {
   await avecCave(id, (tx) => tx.insert(caves).values({ ...REGLAGES_DEPART_CAVE, id, slug, nom: slug, adresse: "Fully", langues: ["fr", "de"] }), b);
   return (await trouverCave(slug, b))!;
 }
+
+/** Attend que l'autre transaction soit arrêtée par un verrou de celle-ci. */
+const enAttenteDeVerrou = (tx: Transaction) =>
+  vi.waitFor(async () => {
+    const r = await tx.execute(sql`select 1 from pg_locks where not granted and pid in (select pid from pg_stat_activity where datname = current_database())`);
+    expect(r.rows).toHaveLength(1);
+  }, 5_000);
 
 /** Un faux stockage : garde les adresses déposées et supprimées. */
 function fauxStockage() {
@@ -130,16 +137,31 @@ describe("Pilote — les langues de l'accueil", () => {
         await tx.select().from(offres).where(eq(offres.caveId, a.id)).for("update");
         ecriture = ecran === "premiers pas" ? enregistrerPas1(a.id, { langues: ["fr", "de"], jours: [1], adresse: "" }, b) : enregistrerPresentation(a.id, { ...saisie, langues: ["fr", "de"] }, b);
         ecriture.catch(() => undefined);
-        await vi.waitFor(async () => {
-          const r = await tx.execute(sql`select 1 from pg_locks where not granted and pid in (select pid from pg_stat_activity where datname = current_database())`);
-          expect(r.rows).toHaveLength(1);
-        }, 5_000);
+        await enAttenteDeVerrou(tx);
         await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, a.id)).for("no key update");
       },
       b,
     );
     await ecriture;
     expect(await lire()).toEqual(["fr", "de"]);
+  });
+
+  it("une langue publiée pendant l'enregistrement des réglages reste publiée", async () => {
+    const a = await nouvelleCave("langues-ensemble");
+    const lire = await offreAvecAllemand(a, "relu");
+    let ecriture: Promise<void> | undefined;
+    await avecCave(
+      a.id,
+      async (tx) => {
+        await tx.update(offres).set({ languesPubliees: ["fr", "en"] }).where(eq(offres.caveId, a.id));
+        ecriture = enregistrerPresentation(a.id, { ...saisie, langues: ["fr", "de"] }, b);
+        ecriture.catch(() => undefined);
+        await enAttenteDeVerrou(tx);
+      },
+      b,
+    );
+    await ecriture;
+    expect(await lire()).toEqual(["fr", "en", "de"]);
   });
 });
 

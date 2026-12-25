@@ -272,6 +272,7 @@ export function enregistrerOffre(cave: Pick<Cave, "id" | "langues">, offreId: st
   return avecCave(
     cave.id,
     async (tx) => {
+      if (estUuid(offreId)) await verrouiller(tx, cave.id, offreId);
       const avant = await charger(tx, offreId);
       const o = appliquerSaisie(avant, s);
       const languesPubliees = languesAPublier(o, cave.langues);
@@ -285,8 +286,17 @@ export function enregistrerOffre(cave: Pick<Cave, "id" | "langues">, offreId: st
   );
 }
 
+/**
+ * Verrouille l'offre (ou toutes celles de la cave, toujours dans le même ordre) avant de la lire pour la réécrire :
+ * sinon une langue publiée entre la lecture et l'écriture serait retirée.
+ */
+async function verrouiller(tx: Transaction, caveId: string, offreId?: string) {
+  await tx.select({ id: offres.id }).from(offres).where(and(eq(offres.caveId, caveId), offreId ? eq(offres.id, offreId) : undefined)).orderBy(asc(offres.id)).for("update");
+}
+
 /** Les langues de la cave changent : ses offres publiées gagnent celles dont le texte est déjà relu, sans rouvrir l'offre. */
 export async function publierLanguesPretes(tx: Transaction, caveId: string, languesCave: readonly Langue[]): Promise<void> {
+  await verrouiller(tx, caveId);
   for (const o of await chargerOffres(tx)) {
     const languesPubliees = languesAPublier(o, languesCave);
     const ajoutees = languesPubliees.filter((l) => !o.languesPubliees.includes(l));
