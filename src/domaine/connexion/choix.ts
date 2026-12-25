@@ -50,6 +50,10 @@ export const ACCES = {
 } as const satisfies Record<string, readonly Role[]>;
 export type Partie = keyof typeof ACCES;
 
+export function peutAcceder(role: Role, partie: Partie): boolean {
+  return (ACCES[partie] as readonly Role[]).includes(role);
+}
+
 /** Le code reçu par e-mail : six chiffres, valable dix minutes, cinq essais. */
 export const CODE_CHIFFRES = 6;
 export const CODE_VALIDITE_MINUTES = 10;

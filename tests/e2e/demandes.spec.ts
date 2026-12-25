@@ -57,20 +57,17 @@ test.describe("E6 — Demandes et assistant", () => {
     await expect(page.getByRole("link", { name: nom })).toHaveCount(0);
   });
 
-  test("l'assistant répond aux questions simples, sans IA", async ({ page }) => {
+  test("l'assistant sans IA : il le dit, la question reste, et la conversation survit à un autre écran", async ({ page }) => {
     await page.goto(`${CAVE}/assistant`);
-    await page.getByRole("button", { name: "Qui vient demain ?" }).click();
-    await expect(page.locator(".chat-ai").nth(1)).toContainText(/personne|Personne n'est inscrit/);
-    await page.getByRole("button", { name: "Combien de places samedi ?" }).click();
-    await expect(page.locator(".chat-ai").nth(2)).toContainText(/Samedi/);
+    await page.getByRole("button", { name: "On a des réservations bientôt ?" }).click();
+    await expect(page.locator(".chat-ai").nth(1)).toContainText("Je n'arrive pas à répondre pour l'instant");
     await sansDefilementHorizontal(page);
-  });
-
-  test("l'assistant lit une date en toutes lettres et ne retombe jamais sur aujourd'hui", async ({ page }) => {
-    await page.goto(`${CAVE}/assistant`);
-    await page.getByLabel("Message à l'assistant").fill("Combien de places le 18 décembre ?");
-    await page.getByRole("button", { name: "Envoyer" }).click();
-    await expect(page.locator(".chat-ai").nth(1)).toContainText(/18 décembre/);
+    await page.getByRole("navigation", { name: "Menu" }).last().getByRole("link", { name: /Demandes/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Demandes" })).toBeVisible();
+    await page.goBack();
+    await expect(page.locator(".chat-me")).toContainText("On a des réservations bientôt ?");
+    await page.getByRole("button", { name: "Nouvelle conversation" }).click();
+    await expect(page.locator(".chat-me")).toHaveCount(0);
   });
 
   test("couper l'assistant : la boîte le dit, puis on le remet", async ({ page }) => {

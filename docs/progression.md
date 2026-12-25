@@ -17,7 +17,7 @@ maj: 2026-12-25
 |---|---|---|
 | E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne. Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
 | E5 Page et module de réservation `/r/<cave>` | En ligne, trois langues, page de la cave enrichie, lisible par les assistants IA | D-072, D-112, D-116 |
-| E6 Assistant | En ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113 |
+| E6 Assistant | L'assistant de la cave discute, se souvient et cherche dans EnCave (D-143). Messages de visiteurs : en ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113, D-143 |
 | E7 Jour J | En ligne | D-078 |
 | E8 Paiement | Stripe en **mode test** ; TWINT attend la validation de Stripe par cave | D-079, D-083 |
 | Inscription et connexion | En libre-service, publication selon le domaine de l'e-mail | D-075, D-099, D-125 |
@@ -42,6 +42,7 @@ maj: 2026-12-25
 - [ ] **Jeton du flux d'agenda, avant la première vraie cave** : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
+- [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
@@ -143,6 +144,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — L'assistant discute
+- Demande de Sam : « il faut vraiment un assistant qui discute, parle, questionne ». Fait (D-143) : l'IA mène la conversation avec des outils de recherche, prépare des fiches, et la cave valide. Essayé avec la vraie IA sur un aperçu Vercel.
+- À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
+
 ### 25.12.2026 — Le directeur produit
 - Demande de Sam : un agent ambitieux qui alimente la roadmap et, à terme, pilote la routine « Avancer la roadmap ». Fait (D-144), avec sa première liste. À juger après deux semaines.
 
@@ -156,11 +161,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 25.12.2026 — Table ronde : ce qui manque pour le pilote
 - Demande de Sam. Vigneron, secrétaire et tech lead ont rendu leur avis, le chef de cave a tranché : six corrections dans l'application, quatre points autour, cinq réponses de Sam ([[pilote]], D-141). Sam propose trois caves : Ardévaz, la Cave du Portail, Pierre-Elie Carron.
 
-### 25.12.2026 — Les bureaux d'EnCave en direct
-- L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, vue en direct par Sam le 25.12.2026. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
-
 ### Avant
-- 25.12.2026 — Claude en Sonnet 5.6 et Codex relisent toute la PR à chaque push (D-138). À juger après 10 PR : utilité et usage de l'abonnement.
+- 25.12.2026 — L'étage 3D montre le travail des agents en direct (D-139) : [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée.
+- 25.12.2026 — Claude et Codex relisent chaque PR en entier (D-138) ; utilité et usage de l'abonnement à juger après 10 PR. À corriger : la même offre ouverte dans deux onglets, le plus ancien écrase l'autre sans prévenir (vu sur la PR #158).
 - 25.12.2026 — `docs/` rangé, trois documents de principes : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md` (D-137). À Sam : les relire, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 - 25.12.2026 — Six routines à heure fixe (D-136) ; premier passage de chacune à constater.
 - 25.12.2026 — Revue des huit agents : un modèle fixe chacun, œil de Sam, terrain d'essai local (D-135). Reste une première campagne des deux testeurs sur ce terrain.

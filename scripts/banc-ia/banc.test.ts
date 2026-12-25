@@ -68,7 +68,7 @@ const usage = { prompt_tokens: 100, completion_tokens: 20 };
 const faux = (content: string) => vi.fn(async () => Response.json({ choices: [{ message: { content } }], usage }));
 
 it("charge les tâches et les deux langues", () => {
-  for (const [tache, n] of Object.entries({ traduction: 16, dictee: 8, analyse: 12, intention: 2, reponse: 2, presentation: 2 }))
+  for (const [tache, n] of Object.entries({ traduction: 16, dictee: 8, analyse: 12, reponse: 2, presentation: 2 }))
     expect(cas.filter(c => c.tache === tache)).toHaveLength(n);
   expect(new Set(cas.map(c => c.id)).size).toBe(cas.length);
 });

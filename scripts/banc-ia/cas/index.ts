@@ -2,7 +2,6 @@ import type { ZodType } from "zod";
 import { consignesTraduction, REGLAGES_TRADUCTION, SCHEMA_JSON_TRADUCTION, schemaTraduction, type TexteATraduire } from "@/domaine/offres/traduction";
 import { consignesRemplissage, REGLAGES_DICTEE, SCHEMA_JSON_DICTEE, schemaExtraitDictee, type ExtraitDictee } from "@/domaine/offres/dictee";
 import { consignesTraductionReponse, schemaTraductionReponse, SCHEMA_JSON_TRADUCTION_REPONSE } from "@/domaine/demandes/traduction";
-import { consignesIntention, schemaIntention, SCHEMA_JSON_INTENTION } from "@/domaine/assistant/intention";
 import { REGLAGES_ASSISTANT } from "@/domaine/demandes/choix";
 import { contexte, visiteurs } from "./visiteurs";
 
@@ -102,7 +101,6 @@ const dictees: [string, Partial<ExtraitDictee>, number[]][] = [
   ["Ben on goûte la Petite Arvine à Fully, vingt-deux francs cinquante par personne et pas plus de huit.", { prixFrancs: 22.5, personnesMax: 8 }, []],
 ];
 const reponse = "Bonjour,\nLa dégustation à Fully commence à 15:00 et coûte 25 CHF par personne.\nMerci de nous confirmer votre venue.";
-const intentions = ["Ajoute le groupe Brumelune samedi à 15h, 4 adultes, contact groupe@example.invalid.", "Ferme le créneau de samedi à 15h pour la dégustation des terrasses."];
 export const cas: Cas[] = [
   ...traductions,
   ...dictees.map(([contenu, attendu, prix], i) => preparer({
@@ -123,11 +121,5 @@ export const cas: Cas[] = [
     lire: schemaTraductionReponse.strict(), systeme: consignesTraductionReponse(vers), contenu: reponse,
     delaiMs: REGLAGES_ASSISTANT.delaiMs, consigne: "Aucune promesse ajoutée, conserver heures et prix",
     controler: t => ({ alertes: fidelite(reponse, t.texte) }),
-  })),
-  ...intentions.map((contenu, i) => preparer({
-    id: "intention-" + i, tache: "intention", nomSchema: "intention", schema: SCHEMA_JSON_INTENTION,
-    lire: schemaIntention.strict(), systeme: consignesIntention({ aujourdhui: contexte.aujourdhui, offres: contexte.offres.map(({ id, titre }) => ({ id, titre })) }),
-    contenu, delaiMs: REGLAGES_ASSISTANT.delaiMs, consigne: i ? "Bloquer samedi 15h" : "Inscrire samedi 15h",
-    controler: t => ({ alertes: t.date === "2026-12-12" && t.heure === "15:00" && t.intention === (i ? "bloquer" : "inscrire") ? [] : ["intention ou créneau"] }),
   })),
 ];
