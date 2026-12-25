@@ -60,7 +60,7 @@ export function FormulaireCave({ slug, depart }: { slug: string; depart: SaisieP
         </label>
         <input className="ec-input" id="p-telephone" name="telephone" type="tel" autoComplete="tel" defaultValue={saisie.telephone} aria-invalid={!!erreurs.telephone} aria-describedby="p-telephone-aide" />
         <span className="ec-help" id="p-telephone-aide" role={erreurs.telephone ? "alert" : undefined}>
-          {erreurs.telephone ?? "Visible sur ta page publique, pour un client en retard ou perdu."}
+          {erreurs.telephone ?? "Numéro public, pour un client en retard ou perdu."}
         </span>
       </div>
       <div className="pas-pied">
