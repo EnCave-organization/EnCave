@@ -38,7 +38,7 @@ Pour héberger la page, publier le contenu de `page/` : c'est un site statique, 
 
 ## Le direct
 
-Chaque thread du Claude Project écrit dans le dossier partagé, la page le relit toutes les 15 secondes. Pas de serveur, pas de clé, pas d'abonnement.
+Chaque thread du Claude Project écrit dans le dossier partagé, la page regarde toutes les 15 secondes ce qui a changé et ne relit que ça, plus le relevé GitHub : claude.ai limite le nombre de lectures. Pas de serveur, pas de clé, pas d'abonnement.
 
 ```
 node factory/direct/noter.mjs debut verificateur "Relit l'agenda" --pr 160

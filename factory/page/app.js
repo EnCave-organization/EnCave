@@ -31,6 +31,7 @@ let derniereCle = "";
 
 const DIRECT = "direct", RYTHME = 15_000;
 let enligne = null; // dernière lecture du dossier partagé
+let reveil = null; // de quoi relancer la connexion sans attendre
 let probleme = ""; // ce qui empêche de voir le direct
 
 function bornes(activites, releve) {
@@ -231,42 +232,64 @@ function boucle(maintenant) {
 requestAnimationFrame(boucle);
 
 if (projet.direct) {
-  dire("Connexion…", "Connexion au direct. Si Claude demande l'accès aux fichiers du projet, accepte.");
+  dire("Connexion…", "Connexion au direct. Si Claude demande l'accès aux fichiers du projet, accepte.", false);
   brancher();
+  $("reessayer").addEventListener("click", () => {
+    if (!reveil) { location.reload(); return; }
+    dire($("etat-direct").textContent, "Nouvel essai…", false);
+    reveil();
+  });
+}
+
+// Un appel qui reste sans réponse ne rend pas d'erreur : au bout de 20 secondes, on dit où ça bloque.
+function surveiller(etape) {
+  return setTimeout(() => dire(enligne ? "Direct coupé" : "Connexion…", `Pas de réponse de Claude (étape : ${etape}). Touche Réessayer, ou ouvre la page dans le navigateur.`), 20_000);
 }
 
 async function brancher() {
+  let garde = surveiller("autorisation");
   const fichiers = await Promise.resolve(globalThis.claude?.use?.("files")).catch((erreur) => { console.error(erreur); return null; });
+  clearTimeout(garde);
   if (!fichiers) { dire("Direct indisponible", "Ouvre cette page sur claude.ai, avec ton compte, pour voir les agents."); return; }
   const lire = lecteur(fichiers, projet.direct.dossier);
 
   // Un seul passage à la fois, et aucun quand la page est cachée.
   for (;;) {
     let attente = RYTHME;
+    garde = surveiller("fichiers du projet");
     try {
       const maintenant = Date.now(), premier = !enligne;
-      const activites = await lire(maintenant, jourDe(maintenant));
+      const { activites, echec } = await lire(maintenant);
       // Un résultat peut changer sans que personne ne commence ni ne finisse : l'écran se redessine alors.
       if (JSON.stringify(activites) !== JSON.stringify(enligne?.activites)) derniereCle = "";
-      enligne = { releveLe: maintenant, activites };
+      // L'heure des dernières nouvelles n'avance que si tout a été lu.
+      enligne = { releveLe: echec && enligne ? enligne.releveLe : maintenant, activites };
       await charger();
       journee = journees[0];
-      dire("En direct");
+      if (echec) {
+        dire("Direct incomplet", `Une partie des nouvelles manque depuis ${heureLocale.format(enligne.releveLe)} (${echec.code ?? echec.message}). Nouvel essai dans un instant.`);
+        attente = Math.max(RYTHME * 2, echec.retryAfterMs ?? 0);
+      } else dire("En direct");
       afficher(premier);
     } catch (erreur) {
       console.error(erreur);
       if (erreur.code === "not_granted") { dire("Direct refusé", "Recharge la page et accepte l'accès aux fichiers du projet."); return; }
-      if (enligne) dire("Direct coupé", `Dernières nouvelles à ${heureLocale.format(enligne.releveLe)}. Nouvel essai dans un instant.`);
-      else dire("Connexion…", "Le direct ne répond pas encore. Nouvel essai dans un instant.");
+      if (erreur.code === "not_found" && !enligne) dire("Direct indisponible", `Ce compte n'a pas accès aux fichiers du projet ${projet.nom}. Ouvre la page avec le compte du projet.`);
+      else if (enligne) dire("Direct coupé", `Dernières nouvelles à ${heureLocale.format(enligne.releveLe)}. Nouvel essai dans un instant.`);
+      else dire("Connexion…", `Le direct ne répond pas encore (${erreur.code ?? erreur.message}). Nouvel essai dans un instant.`);
       attente = Math.max(RYTHME * 2, erreur.retryAfterMs ?? 0);
+    } finally {
+      clearTimeout(garde);
     }
-    await new Promise((suite) => setTimeout(suite, attente));
+    await new Promise((suite) => { reveil = suite; setTimeout(suite, attente); });
+    reveil = null;
     if (document.hidden) await new Promise((suite) => document.addEventListener("visibilitychange", suite, { once: true }));
   }
 }
 
 // L'état du direct, à côté de l'heure ; un souci s'explique en haut, sous le titre.
-function dire(etat, souci = "") {
+function dire(etat, souci = "", bouton = Boolean(souci)) {
+  $("reessayer").hidden = !bouton;
   // Rien de neuf : redessiner ferait perdre le focus du clavier.
   if ($("etat-direct").textContent === etat && probleme === souci) return;
   probleme = souci;
