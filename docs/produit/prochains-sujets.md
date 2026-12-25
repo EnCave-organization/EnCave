@@ -11,7 +11,7 @@ statut: proposition, à relire par Sam
 > 2. **À prendre en premier :** une semaine jouée comme une vraie cave, pas comme la cave de démonstration.
 > 3. **Ensuite :** recopier son carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave.
 > 4. **À te montrer :** les maquettes de l'alerte sur le téléphone et du bilan du mois.
-> 5. **Pour toi :** trois questions, tout en bas.
+> 5. **Pour toi :** une question, tout en bas.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
@@ -153,8 +153,6 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Tableau de bord, SMS, caisse, robot d'aide :** non avant le pilote, déjà écarté dans [[pilote]].
 
 ## À trancher par Sam
-1. **La première cave s'inscrit-elle elle-même, toi à côté ?** Je recommande oui : c'est le seul moyen de voir si une cave peut démarrer seule (H-25). [[technique/bascule-reel]], étape 3, prévoit aujourd'hui qu'un agent prépare tout.
-2. **L'assistant dès la première semaine chez elle ?** Je recommande oui, en brouillon seulement : elle relit et envoie elle-même. Il faut d'abord un essai réel de chaque usage de l'IA. Si c'est non, il faudra le cacher : aujourd'hui, toute cave inscrite le voit au menu. [[pilote]] demande aujourd'hui cent vraies demandes avant, et une petite cave mettrait des mois à les réunir.
-3. **Montrer aux vignerons ce que les IA disent de leur cave ?** Tu avais refusé d'envoyer des audits (D-030). Ici rien ne part : c'est toi qui le montres, assis avec eux. Je recommande oui.
+1. **Montrer aux vignerons ce que les IA disent de leur cave ?** Tu avais refusé d'envoyer des audits (D-030). Ici rien ne part : c'est toi qui le montres, assis avec eux. Je recommande oui.
 
 La question du goût des visiteurs (pari 3) est déjà posée dans [[produit/vision-ia-2031]], section 9, question 2. Sans ton oui, ce pari s'arrête à la note interne.

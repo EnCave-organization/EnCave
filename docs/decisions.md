@@ -978,3 +978,11 @@ maj: 2026-12-25
 **Précise :** D-142 (l'epic d'avance attend la deuxième cave) et D-144.
 **Décidé par :** agent
 **Statut :** active
+
+## D-147 · 25.12.2026 · La première cave s'inscrit elle-même et a l'assistant dès la première semaine
+**Décision :** (1) La première cave fait son inscription elle-même, Sam à côté d'elle ; un agent la valide pendant le rendez-vous si elle reste en attente. (2) Elle a l'assistant dès la première semaine, en brouillon seulement : elle relit et envoie elle-même. (3) Avant, chaque usage de l'IA est essayé en vrai. Les cent demandes de H-21 se comptent à l'usage et ne sont plus un préalable.
+**Pourquoi :** Sam a choisi ces deux options le 25.12.2026, sur proposition du `directeur-produit`. Voir la cave s'inscrire est le seul moyen de vérifier H-25. L'assistant sépare la formule Cave de la formule Essentiel (D-092) : sans l'essayer, la cave ne saura pas choisir. Une petite cave mettrait des mois à réunir cent demandes.
+**Alternatives écartées :** tout préparer avant le rendez-vous ; attendre cent vraies demandes.
+**Précise :** D-146 et D-099.
+**Décidé par :** Sam (points 1 et 2), agent (point 3)
+**Statut :** active

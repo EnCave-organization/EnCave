@@ -32,12 +32,12 @@ maj: 2026-12-25
 ## Prochaines actions
 
 **Agents**
-- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]]. Les corrections de l'application (1 à 6) sont lancées le 25.12 ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Ensuite** : le premier sujet de [[produit/prochains-sujets]], « Une semaine jouée comme une vraie cave » (D-146). Réservé à la routine « Avancer la roadmap », qui y prend ses sujets (D-144).
+- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont lancées le 25.12 ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Ensuite, toujours avant la première cave** : le premier sujet de [[produit/prochains-sujets]], « Une semaine jouée comme une vraie cave » (D-146). Réservé à la routine « Avancer la roadmap », qui y prend ses sujets (D-144).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Formulaires peut-être périmés ailleurs** (même défaut que « Modifier » une réservation, #139) : offres, réglages de paiement, présentation de la cave. Rien n'a été reproduit ; à contrôler.
-- [ ] **Essai réel de l'IA en production** après D-129 : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
+- [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam.
 - [ ] **Jeton du flux d'agenda, avant la première vraie cave** : `flux_jeton` est dans `caves`, lisible par le rôle applicatif. À déplacer dans une table à part (`docs/SECURITY.md`, « Ouvert »).
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
@@ -72,7 +72,7 @@ maj: 2026-12-25
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8), 5 dans [[produit/vision-ia-2031]] (section 9).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
 - **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
-- **Prochains sujets (`directeur-produit`, D-144) :** la première cave s'inscrit-elle elle-même ? L'assistant dès la première semaine ? Montrer aux vignerons ce que les IA disent de leur cave ? Les trois questions sont dans [[produit/prochains-sujets]].
+- **Prochains sujets (`directeur-produit`, D-144) :** montrer aux vignerons ce que les IA disent de leur cave ? Question dans [[produit/prochains-sujets]].
 
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
@@ -149,7 +149,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
 
 ### 25.12.2026 — Le MVP et la suite
-- Demande de Sam : lancer le `directeur-produit` sur le MVP et la suite. Rendu dans [[produit/mvp]] et [[produit/prochains-sujets]] (D-146) : on joue d'abord une semaine comme une vraie cave, puis le carnet, puis on cache ce qui ne marche pas chez elle. La fiche Google recule à la deuxième cave.
+- Demande de Sam : lancer le `directeur-produit` sur le MVP et la suite. Rendu dans [[produit/mvp]] et [[produit/prochains-sujets]] (D-146) : on joue d'abord une semaine comme une vraie cave, puis le carnet, puis on cache ce qui ne marche pas chez elle. La fiche Google recule à la deuxième cave. Sam a répondu (D-147) : la première cave s'inscrit elle-même, avec l'assistant en brouillon dès la première semaine.
 
 ### 25.12.2026 — Le directeur produit
 - Demande de Sam : un agent ambitieux qui alimente la roadmap et, à terme, pilote la routine « Avancer la roadmap ». Fait (D-144), avec sa première liste. À juger après deux semaines.

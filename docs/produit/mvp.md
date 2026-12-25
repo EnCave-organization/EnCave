@@ -16,7 +16,7 @@ Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents teste
 
 | La cave peut | État | Ce qui manque | Qui |
 |---|---|---|---|
-| S'inscrire et publier une offre en quatre pas | En ligne | Les e-mails sont en mode test : le code de connexion arrive chez Sam, pas chez la cave. Une cave avec une adresse Gmail, comme la Cave du Portail, attend une validation à la main | Sam, puis agent |
+| S'inscrire et publier une offre en quatre pas | En ligne | Les e-mails sont en mode test : le code de connexion arrive chez Sam, pas chez la cave. Une cave avec une adresse Gmail, comme celle affichée par [la Cave du Portail](https://www.cave-du-portail.ch/), attend une validation à la main | Sam, puis agent |
 | Montrer son offre en allemand et en anglais | En ligne | Une langue ajoutée après la publication ne s'affiche pas encore chez le visiteur : correction en cours (PR 162). Et la traduction n'a pas été essayée en vrai depuis le passage de l'IA en Europe (D-129) | Agents |
 | Recopier son carnet | En ligne | L'heure libre arrive. Il manque la case pour ne pas écrire aux clients | Agents |
 | Poser son lien, son code QR ou son bouton | En ligne | L'adresse est encore celle de Vercel : un code QR imprimé trop tôt serait à refaire | Sam (`encave.ch`) |
@@ -24,14 +24,16 @@ Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents teste
 | Envoyer la confirmation, le rappel et le merci | En ligne, en mode test | Le feu vert pour les e-mails en réel | Sam |
 | Savoir qu'une réservation est arrivée | Par e-mail | Supposé suffisant au bureau. Pour un vigneron seul, l'alerte sur le téléphone | Maquette à valider |
 | Tenir son samedi : liste, arrivées, absents, notes | En ligne | Rien pour démarrer | |
+| Faire préparer une réponse par l'assistant, en brouillon | En ligne, en collant un message | Un essai réel de chaque usage de l'IA avant la première cave (D-147) | Agent |
 | Demander de l'aide | En cours | Le contact que Sam donne aux caves | Sam |
 | Repartir avec ses données | Par une commande de l'agent | L'effacement d'un compte, à écrire avant qu'une cave parte | Agents |
+
+La première cave s'inscrit elle-même, Sam à côté d'elle (D-147). Elle reçoit l'assistant dès la première semaine : elle relit chaque réponse et l'envoie elle-même, rien ne part tout seul.
 
 ## Ce qui n'en fait pas partie
 - **Paiement en ligne et TWINT :** une vraie cave ne peut pas encore relier Stripe. Payer sur place suffit pour apprendre.
 - **WhatsApp, Gmail et Outlook reliés :** ils attendent Meta et Google, et aucune cave ne les a demandés.
 - **Fiche Google et portails :** rang 2, préparé seulement.
-- **L'assistant :** en ligne, et visible au menu de toute cave inscrite. Le donner ou non à la première cave attend la réponse de Sam ([[produit/prochains-sujets]], question 2).
 - **Tableau de bord, SMS, caisse, factures de groupe :** aucune cave ne les a demandés.
 
 ## Comment on saura qu'il marche
@@ -41,9 +43,9 @@ Les critères du pilote sont dans [[pilote]]. Trois signes se voient dès les de
 3. la cave coche les arrivées d'un samedi entier.
 
 ## La suite, sans dates
-1. **Avant la première cave.** Les points de [[pilote]], une semaine jouée comme une vraie cave, le carnet sans écrire aux clients, le menu sans entrées mortes, `encave.ch`, les e-mails en réel avec une réservation d'essai, et un essai réel de la traduction.
+1. **Avant la première cave.** Les points de [[pilote]], une semaine jouée comme une vraie cave, le carnet sans écrire aux clients, le menu sans entrées mortes, `encave.ch`, les e-mails en réel avec une réservation d'essai, et un essai réel de l'IA : traduction et assistant.
 2. **Le premier mois.** On corrige ce que la cave dit. L'alerte sur le téléphone et le bilan du mois, dès que Sam a validé leurs maquettes.
-3. **Après quatre semaines sans incident.** Une deuxième cave, de préférence un vigneron seul, puis jusqu'à cinq caves qui paient. La maquette de la fiche Google se dessine à ce moment-là.
+3. **Après quatre semaines sans incident.** Une deuxième cave, dans l'ordre de [[pilote]], puis jusqu'à cinq caves qui paient. La maquette de la fiche Google se dessine à ce moment-là.
 4. **Cinq caves paient.** Le rang 2 s'ouvre, avec la fiche Google en premier.
 
 ## Ce qui est risqué
