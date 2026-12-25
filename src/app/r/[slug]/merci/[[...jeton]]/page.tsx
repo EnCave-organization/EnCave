@@ -7,7 +7,8 @@ import { lireParJeton } from "@/db/lien-personnel";
 import { langueDuModule } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue } from "@/domaine/notifications/regles";
-import { LIBELLES, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
+import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
+import { estAnnulee } from "@/domaine/reservations/regles";
 import { adresse, Coquille, Lieu } from "../../commun";
 import { formaterChf } from "@/domaine/offres/format";
 import { majuscule } from "@/domaine/calendrier/format";
@@ -31,15 +32,16 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
   const langue = choix ?? r?.langue ?? langueDuModule(undefined, enTetes.get("accept-language"), cave.langues);
   const T = TEXTES_MODULE[langue];
   const L = LIBELLES[langue];
-  const [titre, texte] =
+  const annulee = r && estAnnulee(r.statut);
+  const [titre, texte] = annulee ? [TEXTES_LIEN[langue].annulee, null] :
     r?.statut === "demandee" ? (r.devis ? [T.devis, T.devisFin] : [T.demande, T.demandeTexte(cave.demandeDelaiHeures)]) : [T.fait, T.faitTexte];
 
   return (
     <Coquille visite={r} cave={cave} langue={langue} T={T} etat={etat} slug={slug} etape={null} chemin={`/r/${slug}/merci${jeton?.[0] ? `/${jeton[0]}` : ""}`}>
       <div className="mod-done" role="status">
         <h1 className="mod-titre mod-titre--fin">{titre}</h1>
-        <p className="mod-lead">{texte}</p>
-        {r && (
+        {texte && <p className="mod-lead">{texte}</p>}
+        {r && !annulee && (
           <dl className="mod-fiche">
             <div>
               <dt>{L.offre}</dt>
@@ -73,7 +75,7 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
           </dl>
         )}
         {/* Une demande sur devis n'a pas de créneau vérifié : on ne le dit pas (campagne E5 de la secrétaire). */}
-        {r && !r.devis && <p className="mod-hint">{T.reverifiees}</p>}
+        {r && !annulee && !r.devis && <p className="mod-hint">{T.reverifiees}</p>}
         <div className="mod-foot mod-foot--center">
           {r && jeton && (
             <a className="mod-btn" href={`/v/${slug}/${jeton[0]}`} target="_blank" rel="noopener noreferrer">

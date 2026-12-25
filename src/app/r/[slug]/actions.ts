@@ -64,6 +64,7 @@ export async function reserver(slug: string, fd: FormData) {
       accord: fd.get("accord") === "on",
       langue,
       cleSoumission: texte(fd, "soumission"),
+      formulaire: texte(fd, "formulaire") || undefined,
       jetonFormulaire: texte(fd, "jeton"),
       piege: texte(fd, "site_web"),
       origine: assistantConnu(pot.get(COOKIE_ORIGINE)?.value),

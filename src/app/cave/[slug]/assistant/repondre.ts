@@ -113,7 +113,7 @@ export async function preparerInscription(cave: Cave, i: Intention, date: string
   const libres = c.restantes;
   return {
     type: "inscrire",
-    texte: libres < n ? `Attention : il ne reste que ${libres} place${libres > 1 ? "s" : ""} à ce créneau, pour ${n} personnes. Tu peux quand même inscrire : c'est toi qui connais ton caveau.` : `J'ai compris ceci. Il reste ${c.restantes} places à ce créneau.`,
+    texte: libres === 0 ? "Ce créneau est complet." : libres < n ? `Attention : il ne reste que ${libres} place${libres > 1 ? "s" : ""} à ce créneau, pour ${n} personnes. Tu peux quand même inscrire : c'est toi qui connais ton caveau.` : `J'ai compris ceci. Il reste ${c.restantes} places à ce créneau.`,
     carte: { offreId: c.offreId, offre: c.offre, date, jour, heure: c.heure, adultes: i.adultes ?? 0, enfants: i.enfants ?? 0, nom: i.nom!.trim(), contact: i.contact?.trim() ?? "", langue, restantes: libres, peutForcer: libres < n, remarques: i.remarques },
   };
 }

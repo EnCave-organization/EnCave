@@ -49,7 +49,7 @@ export const TABLES_EXCLUES: string[] = ["whatsapp_jetons", "tentatives_en_ligne
 
 /** Jetons et identifiants chez les prestataires : retirés partout, y compris dans les détails du journal. */
 // La clé de soumission d'un formulaire retrouve la réservation d'origine (D-126) : elle ne sort pas non plus.
-const CLES_SECRETES = new Set(["jeton", "cleSoumission", "fluxJeton", "compte", "paiementCompte", "whatsappNumeroId", "whatsappCompte"]);
+const CLES_SECRETES = new Set(["jeton", "cleSoumission", "empreinteSoumission", "fluxJeton", "compte", "paiementCompte", "whatsappNumeroId", "whatsappCompte"]);
 
 export function sansSecrets(v: unknown): unknown {
   // Un lien personnel de visiteur recopié dans un texte : son jeton (64 caractères) part aussi.
@@ -246,6 +246,7 @@ export async function effacerVisiteur(
             jeton: sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`,
             // La clé du formulaire d'origine ne doit plus retrouver cette réservation (D-126).
             cleSoumission: null,
+            empreinteSoumission: null,
             modifieeLe: maintenant,
           })
           .where(inArray(s.reservations.id, resaIds));

@@ -15,13 +15,14 @@ type Choix = { adultes: number; enfants: number; options: (OffreModule["options"
 
 function memoriserEtape(form: HTMLFormElement) {
   const soumission = form.querySelector<HTMLInputElement>('input[name="soumission"]');
-  if (soumission) {
-    // D-126 : au retour, Next peut avoir recalculé le formulaire. La clé reste
-    // sur cette entrée d'historique, hors de l'URL partageable, sans coordonnées.
+  const formulaire = form.querySelector<HTMLInputElement>('input[name="formulaire"]');
+  if (soumission && formulaire) {
+    // L'historique identifie le formulaire sans conserver de coordonnées.
+    // Le serveur rapproche les envois de ce formulaire selon leur contenu.
     const etat = window.history.state;
-    // Une nouvelle entrée peut aussi réutiliser un ancien rendu de Next.
-    soumission.value = etat?.soumissionEnCave ?? crypto.randomUUID?.() ?? soumission.value;
-    if (!etat?.soumissionEnCave) window.history.replaceState({ ...etat, soumissionEnCave: soumission.value }, "");
+    formulaire.value = etat?.soumissionEnCave ?? crypto.randomUUID?.() ?? soumission.value;
+    if (!etat?.soumissionEnCave) window.history.replaceState({ ...etat, soumissionEnCave: formulaire.value }, "");
+    soumission.value = crypto.randomUUID?.() ?? soumission.value;
     return;
   }
   // Étape 3 : seuls les compteurs figurent dans l'adresse.

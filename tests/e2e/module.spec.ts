@@ -21,13 +21,17 @@ async function sansDefilementHorizontal(page: Page) {
 }
 
 /** Les quatre étapes, jusqu'au bouton de validation ; rend le temps passé. */
-async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp) {
+async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp, deuxGroupes = false) {
   await page.goto(`${R}?lang=${langue}`);
   await sansDefilementHorizontal(page);
   await page.locator(".mod-offer").filter({ hasText: offre }).click();
   await expect(page.locator(".mod-cal")).toBeVisible();
   await sansDefilementHorizontal(page);
-  await page.locator("a.mod-time").first().click();
+  const heures = page.locator("a.mod-time").filter({ visible: true });
+  if (deuxGroupes) {
+    // Deux groupes de deux doivent pouvoir réserver le même créneau.
+    await heures.filter({ has: page.locator("small", { hasText: /\b(?:[4-9]|1[0-2]) places/ }) }).last().click();
+  } else await heures.first().click();
   await expect(page.locator("input[name=a]")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await sansDefilementHorizontal(page);
@@ -69,6 +73,28 @@ test("E5.3 — retour aux coordonnées et second envoi retrouvent la même rése
   await page.goBack();
   await envoyer();
   await expect(page).toHaveURL(confirmation);
+});
+
+test("E5.3 — retour puis autre nom et autre e-mail donnent deux confirmations distinctes", async ({ page }) => {
+  await jusquAuxCoordonnees(page, "fr", /Dégustation des cépages/, true);
+  async function reserverPour(nom: string) {
+    await expect(page.getByRole("heading", { name: "Vos coordonnées" }).filter({ visible: true })).toBeVisible();
+    await page.getByLabel("Prénom et nom").filter({ visible: true }).fill(`TEST ${nom} ${marque}`);
+    await page.getByLabel("E-mail").filter({ visible: true }).fill(`${nom.toLowerCase()}-${marque}@example.com`);
+    await page.getByRole("button", { name: /^Réserver/ }).filter({ visible: true }).click();
+    await expect(page.getByRole("heading", { name: "C'est réservé" }).filter({ visible: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL(/\/merci\/[^?]+/);
+    return page.url();
+  }
+  const anna = await reserverPour("Anna");
+  await page.goBack();
+  expect(await reserverPour("Bruno")).not.toBe(anna);
+  for (const nom of ["Anna", "Bruno"]) {
+    const recherche = `TEST ${nom} ${marque}`;
+    await page.goto("/cave/trois-murets/reservations?q=" + encodeURIComponent(recherche));
+    await expect(page.getByLabel("Filtrer par date").filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: recherche }).filter({ visible: true })).toHaveCount(1);
+  }
 });
 
 test("E5.4 — en allemand, aucun mot français de l'interface", async ({ page }) => {

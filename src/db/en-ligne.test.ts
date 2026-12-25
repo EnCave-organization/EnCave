@@ -288,11 +288,39 @@ it.each(["immediate", "par_la_cave"])("deux envois simultanés rendent le même 
   expect(z).toEqual(a);
   // Retour aux coordonnées après un nouveau rendu serveur et un nouveau jeton anti-robot.
   const retour = new Date(MAINTENANT.getTime() + 60_000);
-  expect(await reserverEnLigne(cave, { ...d, jetonFormulaire: jeton(retour) }, ctx(undefined, retour), b)).toEqual(a);
+  const renvoi = { ...d, formulaire: d.cleSoumission, cleSoumission: crypto.randomUUID(), jetonFormulaire: jeton(retour) };
+  expect(await reserverEnLigne(cave, renvoi, ctx(undefined, retour), b)).toEqual(a);
+  expect(await reserverEnLigne(cave, { ...renvoi, nom: "Bruno" }, ctx(undefined, retour), b)).toEqual({ ok: false, refus: "limite" });
   expect(await avecCave(cave.id, tx => tx.select().from(messagesVisiteur), b)).toHaveLength(1);
   expect(await avecCave(cave.id, tx => tx.select().from(messagesCave), b)).toHaveLength(1);
   expect(await avecCave(cave.id, (tx) => tx.select().from(reservations), b)).toHaveLength(1);
   expect(await avecCave(cave.id, (tx) => tx.select().from(tentativesEnLigne), b)).toHaveLength(2);
+});
+
+it.each([
+  ["bruno", { nom: "Bruno", email: "bruno@example.com" }],
+  ["correction", { email: "anna-corrigee@example.com" }],
+  ["annulation", {}],
+] as const)("retour aux coordonnées : %s donne une nouvelle réservation puis retrouve son propre lien", async (cas, changements) => {
+  const cave = await nouvelleCave("retour-" + cas);
+  const offreId = await offre(cave);
+  await ajouterHoraires(cave.id, offreId, [2], "10:00", b);
+  const d = demande({ offreId });
+  const a = await reserverEnLigne(cave, d, ctx(), b);
+  if (!a.ok || !a.jeton) throw new Error("Confirmation attendue");
+  if (cas === "annulation") {
+    await avecCave(cave.id, tx => tx.update(reservations).set({ statut: "annulee_visiteur" }).where(eq(reservations.jeton, a.jeton!)), b);
+  }
+  const retour = { ...d, ...changements };
+  const z = await reserverEnLigne(cave, retour, ctx(), b);
+  expect(z).toMatchObject({ ok: true, issue: "confirmee", jeton: expect.any(String) });
+  expect(z).not.toEqual(a);
+  expect(await reserverEnLigne(cave, retour, ctx(), b)).toEqual(z);
+  const lignes = await avecCave(cave.id, tx => tx.select({ jeton: reservations.jeton, email: visiteurs.email, nom: visiteurs.nom })
+    .from(reservations).innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId)), b);
+  expect(lignes).toHaveLength(2);
+  expect(lignes).toContainEqual({ jeton: z.ok && z.jeton, email: retour.email, nom: retour.nom });
+  expect(await avecCave(cave.id, tx => tx.select().from(messagesVisiteur), b)).toHaveLength(2);
 });
 
 it.each(["ip", "email"])("le plafond par %s tient sous les envois simultanés", async (par) => {

@@ -117,6 +117,6 @@ describe("8.6 — forcer une inscription au-delà de la capacité", () => {
   it("un créneau ouvert mais complet peut être forcé par la cave", async () => {
     placesDuJour.mockResolvedValue({ places: [{ ...creneau(0)[0], etat: "complet" }] });
     const r = await preparerInscription(cave, demande(2), "2026-12-12", MAINTENANT);
-    expect(r).toMatchObject({ type: "inscrire", carte: { peutForcer: true } });
+    expect(r).toMatchObject({ type: "inscrire", texte: "Ce créneau est complet.", carte: { peutForcer: true } });
   });
 });

@@ -169,6 +169,13 @@
       "when": 1798131398899,
       "tag": "0023_reservation_sure",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798202103418,
+      "tag": "0024_saisie_en_ligne",
+      "breakpoints": true
     }
   ]
 }

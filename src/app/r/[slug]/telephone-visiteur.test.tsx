@@ -12,9 +12,9 @@ function rendezVous(langue: "de" | "en") {
 
 vi.mock("@/app/v/[slug]/[jeton]/actions", () => ({}));
 vi.mock("@/db/lien-personnel", () => ({
-  lireParJeton: () => ({
+  lireParJeton: (_cave: unknown, jeton: string) => ({
     ...rendezVous("de"), langue: "de", offreTitre: "Besuch", date: "2027-01-01", heure: "10:00",
-    personnes: 2, statut: "confirmee", etat: "passee", montantCentimes: null, paye: { centimes: 0 },
+    personnes: 2, statut: jeton === "annulee" ? "annulee_cave" : "confirmee", etat: "passee", montantCentimes: null, paye: { centimes: 0 },
   }),
 }));
 
@@ -35,6 +35,12 @@ vi.mock("@/db/en-ligne", () => ({
     },
   }),
 }));
+
+it("une ancienne confirmation indique que la réservation est annulée", async () => {
+  render(await PageMerci({ params: Promise.resolve({ slug: "cave", jeton: ["annulee"] }), searchParams: Promise.resolve({ lang: "fr" }) }));
+  expect(screen.getByRole("heading", { name: "Cette réservation est annulée." })).toBeVisible();
+  expect(screen.queryByText("C'est réservé")).toBeNull();
+});
 
 it("affiche l’adresse sans mention après le choix, sur la confirmation et sur le lien personnel", async () => {
   const slug = "cave";
