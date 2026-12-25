@@ -33,6 +33,7 @@ export const MESSAGES_RESERVATION = {
   emailIncomplet: "Cette adresse e-mail n'est pas complète (exemple : nom@domaine.ch).",
   deuxEmails: "Indique un seul e-mail.",
   telephoneIncomplet: "Le téléphone semble incomplet.",
+  telephoneCave: "Écris un seul numéro complet, par exemple 027 555 01 20.",
   adultes: "Il faut au moins un adulte.",
   enfants: "Le nombre d'enfants ne peut pas être négatif.",
   trop: "Plus de 999 personnes : vérifie le nombre.",
@@ -237,6 +238,20 @@ export function refusContact(v: string): string | null {
   const { telephone } = normaliserContact(reste);
   const indicatif = telephone?.startsWith(INDICATIF_PAR_DEFAUT) ? INDICATIF_PAR_DEFAUT.length - 1 : 0;
   return (telephone ?? "").replace(/\D/g, "").length < CHIFFRES_TELEPHONE_MIN + indicatif ? MESSAGES_RESERVATION.telephoneIncomplet : null;
+}
+
+const CHIFFRES_MAX = 15; // norme E.164
+
+/** Un numéro seul, au format international (« +4127… ») pour un lien `tel:` ; rien s'il est mal formé. */
+export function numeroComposable(texte: string): string | null {
+  if (!/^\+?[\d\s().\/-]+$/.test(texte) || refusContact(texte)) return null;
+  const { telephone } = normaliserContact(texte);
+  return telephone && telephone.length <= CHIFFRES_MAX + 1 ? telephone : null;
+}
+
+/** Le téléphone de la cave (Réglages et premier pas) : un seul numéro complet, ou rien. `null` = accepté. */
+export function refusTelephoneCave(v: string): string | null {
+  return v.trim() && !numeroComposable(v.trim()) ? MESSAGES_RESERVATION.telephoneCave : null;
 }
 
 /**

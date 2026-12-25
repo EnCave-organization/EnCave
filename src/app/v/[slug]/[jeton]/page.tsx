@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageVisiteur } from "@/app/memoire-visiteur";
-import { Lieu, styleCave } from "@/app/r/[slug]/commun";
+import { InfosPratiques, Lieu, styleCave } from "@/app/r/[slug]/commun";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { notFound } from "next/navigation";
 import { trouverCavePublique } from "@/db/offres";
@@ -8,6 +8,7 @@ import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
 import { jourEnLangue, listeOptions } from "@/domaine/notifications/regles";
 import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
+import { numeroComposable } from "@/domaine/reservations/regles";
 import { accepterPrix, annulerVisite, changerHeure } from "./actions";
 
 // Un lien personnel ne doit ni être indexé ni fuiter par l'en-tête Referer.
@@ -51,6 +52,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
               `${L.paye(formaterChf(r.paye.centimes), r.paye.moyen ? L.moyens[r.paye.moyen] : "")}${r.montantCentimes > r.paye.centimes ? `, ${L.solde(formaterChf(r.montantCentimes - r.paye.centimes))}` : ""}`
             : L.surPlace(formaterChf(r.montantCentimes))
         : null;
+  const telephone = cave.telephone && numeroComposable(cave.telephone);
   const jourMaj = jour.charAt(0).toUpperCase() + jour.slice(1);
   const page = `/v/${slug}/${jeton}`;
   // Une réservation vivante porte une pastille courte ; une réservation annulée ou passée se dit en une phrase, plus bas.
@@ -99,6 +101,18 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
             <div>
               <dt>{L.lieu}</dt>
               <dd><Lieu visite={r} mention={TEXTES_MODULE[l].enFrancais} /></dd>
+            </div>
+          )}
+          {vivante && r.infosPratiques && (
+            <div>
+              <dt>{L.infos}</dt>
+              <dd><InfosPratiques texte={r.infosPratiques} langue={l} /></dd>
+            </div>
+          )}
+          {vivante && cave.telephone && (
+            <div>
+              <dt>{T.telephone}</dt>
+              <dd>{telephone ? <a className="visiteur-tel" href={`tel:${telephone}`}>{cave.telephone}</a> : cave.telephone}</dd>
             </div>
           )}
           {r.options.length > 0 && r.etat !== "annulee" && (

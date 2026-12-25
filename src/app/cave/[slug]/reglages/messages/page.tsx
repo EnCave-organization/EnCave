@@ -7,6 +7,7 @@ import { compterEnvois, lireModeles } from "@/db/notifications";
 import { ALERTES_REGLABLES, configEnvoi, LIBELLES_MODE_ENVOI, type EtatEnvoi } from "@/domaine/notifications/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { LIBELLES_MESSAGE, TYPES_MESSAGE } from "@/domaine/reservations/choix";
+import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { caveOu404 } from "../../donnees";
 import { enregistrerReglages } from "../actions";
 import { OngletsReglages } from "../onglets";
@@ -25,7 +26,7 @@ const QUAND: Record<(typeof TYPES_MESSAGE)[number], string> = {
   remerciement: "Le lendemain d'une visite, avec le lien pour un avis Google une fois par an. Jamais aux absents",
 };
 
-const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas valable.", avis: MESSAGE_LIEN_AVIS };
+const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas valable.", avis: MESSAGE_LIEN_AVIS, telephone: MESSAGES_RESERVATION.telephoneCave };
 
 function bilan(etat: EtatEnvoi, n: number) {
   const s = n > 1 ? "s" : "";
@@ -123,7 +124,7 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
               <label className="ec-field">
                 <span className="ec-label">Téléphone</span>
                 <input className="ec-input" name="telephone" type="tel" defaultValue={cave.telephone ?? ""} />
-                <span className="ec-help">Donné au visiteur quand il est trop tard pour changer en ligne.</span>
+                <span className="ec-help">Pour un client en retard ou perdu : il le trouve dans ses messages et sur la page de sa réservation.</span>
               </label>
               <label className="ec-field">
                 <span className="ec-label">Signature</span>

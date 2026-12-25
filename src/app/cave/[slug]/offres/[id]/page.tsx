@@ -10,6 +10,7 @@ import { creneauxAVenir, etatOffreCalendrier } from "@/domaine/calendrier/regles
 import { LANGUES, LIBELLES_TYPE, type Langue } from "@/domaine/offres/choix";
 import { libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/format";
 import { messageLanguesAjoutees, retirerLangues, titreOffre, verifierPublication } from "@/domaine/offres/regles";
+import { TEXTES_ATTENTE } from "@/domaine/inscription/choix";
 import { caveOu404 } from "../../donnees";
 import { FicheOffre } from "../fiche";
 import { messageDe } from "@/lib/message";
@@ -44,12 +45,13 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
   const maintenant = new Date();
   const aVenir = creneauxAVenir(offre, offres, dispo, contexteDe(cave, maintenant), dateLocale(maintenant), cave.horizonJours);
   const etat = etatOffreCalendrier(offre, aVenir.length);
-  const [classe, libelle] = PASTILLES[etat];
+  const verifiee = cave.validation === "validee";
+  const [classe, libelle] = !verifiee && etat === "reservable" ? ["ec-pill--neutral", "Prête"] : PASTILLES[etat];
   const [montant, base] = libellePrix(offre);
   const ajoutees = typeof plus === "string" ? LANGUES.filter((x) => plus.split(",").includes(x)) : [];
-  const annonce = messageLanguesAjoutees(ajoutees, etat);
+  const annonce = messageLanguesAjoutees(ajoutees, etat, verifiee);
   // L'annonce dit déjà « Offre enregistrée » : le message qui suit ne le répète pas.
-  const suite = annonce && fait === "non-traduite" ? "L'IA n'a pas pu proposer le texte. Réessaie ou écris-le toi-même." : messageDe(MESSAGES, fait);
+  const suite = annonce && fait === "non-traduite" ? "L'IA n'a pas pu proposer le texte. Réessaie ou écris-le toi-même." : !verifiee && fait === "publiee" ? TEXTES_ATTENTE.offreSansCreneau : messageDe(MESSAGES, fait);
   const message = [annonce, suite].filter(Boolean).join(" ") || null;
   // Après « Publier » refusé : on montre pourquoi, en tenant compte des langues que la cave a déjà retirées.
   const retirees = LANGUES.filter((x) => (Array.isArray(sans) ? sans : [sans]).includes(x));

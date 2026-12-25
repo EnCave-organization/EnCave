@@ -452,3 +452,24 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     expect(rendreMessageVisiteur({ ...base, langue: "fr", date: "2026-12-26" }).texte).toContain("Samedi 26 décembre 2026, 15:00");
   });
 });
+
+describe("S4 — les informations pratiques de l'offre (semaine jouée du 25.12.2026)", () => {
+  const infosPratiques = "Parking <devant> le caveau.\r\nSonne à la porte.";
+  it.each(["confirmation", "rappel", "modification"] as const)("%s : le texte de la cave part tel quel, annoncé en allemand comme du français", (type) => {
+    const m = rendreMessageVisiteur({ ...base, type, infosPratiques });
+    expect(m.texte).toContain("Praktische Informationen, auf Französisch:\nParking <devant> le caveau.\nSonne à la porte.");
+    expect(m.html).toContain("Praktische Informationen, auf Französisch");
+    expect(m.html).toContain('lang="fr">Parking &lt;devant&gt; le caveau.<br>Sonne à la porte.');
+    expect(m.html).not.toContain("<devant>");
+  });
+  it("en français : pas d'annonce de langue ; en anglais : « in French »", () => {
+    expect(rendreMessageVisiteur({ ...base, langue: "fr", infosPratiques }).texte).toContain("\nInformations pratiques :\nParking");
+    expect(rendreMessageVisiteur({ ...base, langue: "en", infosPratiques }).texte).toContain("Practical information, in French:\nParking");
+  });
+  it.each(["annulation", "devis", "demande_recue", "remerciement", "remboursement"] as const)("%s : elles ne partent pas", (type) => {
+    expect(rendreMessageVisiteur({ ...base, type, infosPratiques }).texte).not.toContain("Parking");
+  });
+  it("champ vide ou blanc : rien", () => {
+    expect(rendreMessageVisiteur({ ...base, infosPratiques: " \n" })).toEqual(rendreMessageVisiteur(base));
+  });
+});

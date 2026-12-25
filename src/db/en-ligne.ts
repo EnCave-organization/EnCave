@@ -53,6 +53,8 @@ export type OffreModule = {
   acomptePourcent: number | null;
   lieu: string;
   lieuEnFrancais: boolean;
+  /** Accès, parking (E1.6), en français seulement. */
+  infosPratiques: string;
   photo: string | null;
   options: { id: string; nom: string; prixCentimes: number; enFrancais: boolean }[];
   /** Le premier jour où le visiteur peut réserver (vide : sur demande). */
@@ -110,6 +112,7 @@ function versModule(o: OffreEnBase, langue: Langue, cave: Cave, premierJour: str
     delaiMinHeures: o.delaiMinHeures,
     lieu: lieuDans(o, langue, cave.adresse),
     lieuEnFrancais: repli.lieu,
+    infosPratiques: o.infosPratiques.trim(),
     photo: o.photos[0]?.url ?? null,
     // Retour des testeurs (D-091) : le nom de l'option dans la langue du visiteur, relu par la cave ; sinon en français.
     options: o.options.flatMap((x, i) => (x.id ? [{ id: x.id, nom: noms[i], enFrancais: repli.options[i], prixCentimes: x.prixCentimes }] : [])),

@@ -326,6 +326,15 @@ describe("E4.3 — lien personnel", () => {
     expect(r.autresHeures.map((h) => h.heure)).toEqual(["15:00"]);
   });
 
+  it("S4 — les informations pratiques de l'offre arrivent sur le lien et dans la confirmation", async () => {
+    const infosPratiques = "Parking derrière la cave.";
+    await avecCave(cave.id, (tx) => tx.update(offres).set({ infosPratiques }).where(eq(offres.id, o)), b);
+    const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-15" }), MAINTENANT, b);
+    expect((await lireParJeton(cave, await jetonDe(cave, id), MAINTENANT, b))!.infosPratiques).toBe(infosPratiques);
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: ESSAI, adresse: ADRESSE }, b);
+    expect((await apercuMessage(cave, (await messagesDe(cave, id))[0].id, b))!.texte).toContain(infosPratiques);
+  });
+
   it("annuler dans le délai : annulée par le visiteur, message d'annulation, la cave est alertée", async () => {
     const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-09" }), MAINTENANT, b);
     await annulerParVisiteur(cave, await jetonDe(cave, id), MAINTENANT, b);
@@ -385,6 +394,11 @@ describe("E4.4 et E4.6 — réglages de la cave", () => {
     await retablirModele(cave.id, "confirmation", "de", b);
     expect((await lireModeles(cave.id, b)).modeles.find((m) => m.type === "confirmation" && m.langue === "de")).toMatchObject({ perso: false, sujet: "Ihre Buchung ist bestätigt" });
     await expect(enregistrerModele(cave.id, "confirmation", "de", { sujet: " ", texte: "x" }, b)).rejects.toThrow("vides");
+  });
+
+  it("un téléphone de cave incomplet est refusé, comme au premier pas (V2)", async () => {
+    const cave = await nouvelleCave("reglages-tel");
+    await expect(enregistrerReglagesMessages(cave.id, { email: "", telephone: "027 55", signature: "", alertes: [] }, b)).rejects.toThrow("numéro");
   });
 
   it("alertes coupées : rien n'est préparé ; adresse invalide refusée ; un modèle d'une autre cave ne s'applique pas", async () => {

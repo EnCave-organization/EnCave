@@ -366,7 +366,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
         </div>
         {gere && (
           <div className="acts">
-            <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/reservations/nouvelle?d=${jour}`}>
+            <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/reservations/nouvelle`}>
               <Icone icone={Plus} />
               Nouvelle réservation
             </Lien>
@@ -423,7 +423,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
             </section>
           )}
         </div>
-        {ouverture && listeVisible(liste, cave.listeMasqueeLe) && <ListePlusLoin slug={slug} liste={liste} />}
+        {ouverture && listeVisible(liste, cave.listeMasqueeLe) && <ListePlusLoin publiee={cave.validation === "validee"} slug={slug} liste={liste} />}
       </div>
       {message && <Toast texte={message} />}
       <ToastRetour slug={slug} q={q} />

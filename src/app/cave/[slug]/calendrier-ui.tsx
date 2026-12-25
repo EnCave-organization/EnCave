@@ -1,5 +1,5 @@
 /** Morceaux d'écran partagés par les disponibilités d'une offre et l'agenda (E2). */
-import { AlertTriangle, Lock, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Lock, Plus } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { libellePlage } from "@/domaine/calendrier/format";
@@ -66,7 +66,7 @@ export function CarteFermetures({
       <div>
         {aVenir.length ? (
           aVenir.map((f) => (
-            <div className="line" key={f.id}>
+            <div className="line agenda-ligne" key={f.id}>
               <span className="t">
                 <b>{f.motif}</b>
                 <span>{libellePlage(f.du, f.au)}</span>
@@ -77,13 +77,19 @@ export function CarteFermetures({
                   </Lien>
                 )}
               </span>
-              <form action={supprimerFermeture.bind(null, slug, f.id)}>
-                <input type="hidden" name="retour" value={retour} />
-                <button type="submit" className="ec-btn ec-btn--icon" aria-label={`Retirer la fermeture ${f.motif}`}>
-                  <Icone icone={Trash2} />
-                </button>
-                <AttenteEnvoi />
-              </form>
+              <details className="agenda-retrait">
+                <summary className="lnk" aria-label={`Retirer la fermeture ${f.motif}`}>
+                  Retirer
+                </summary>
+                <form action={supprimerFermeture.bind(null, slug, f.id)} className="form">
+                  <input type="hidden" name="retour" value={retour} />
+                  <p className="muted">Retirer « {f.motif} » ? Tes offres seront de nouveau proposées ces jours-là.</p>
+                  <button type="submit" className="ec-btn">
+                    Oui, retirer
+                  </button>
+                  <AttenteEnvoi />
+                </form>
+              </details>
             </div>
           ))
         ) : (

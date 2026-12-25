@@ -1,0 +1,75 @@
+"use client";
+/** Pas 1 : les langues, les jours, l'adresse et le téléphone. Un refus rend la saisie telle quelle, avec l'erreur. */
+import { useActionState } from "react";
+import { ArrowRight } from "lucide-react";
+import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Icone } from "@/composants/icones";
+import { JOURS_SEMAINE } from "@/domaine/calendrier/regles";
+import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
+import { ADRESSE_MAX } from "@/domaine/inscription/choix";
+import type { SaisiePas1 } from "@/domaine/inscription/premiers-pas";
+import { enregistrerPasCave, type EtatPasCave } from "../actions";
+
+export function FormulaireCave({ slug, depart }: { slug: string; depart: SaisiePas1 }) {
+  const [etat, envoyer] = useActionState<EtatPasCave, FormData>(enregistrerPasCave.bind(null, slug), {});
+  const saisie = etat.saisie ?? depart;
+  const erreurs = etat.erreurs ?? {};
+  const autre = erreurs.langues ?? erreurs.jours ?? erreurs.adresse;
+  return (
+    <form action={envoyer} className="form pas-form">
+      {autre && (
+        <div className="banner banner--attention" role="alert">
+          <span className="t">{autre}</span>
+        </div>
+      )}
+      <fieldset className="ec-field pas-groupe">
+        <legend className="ec-label">Langues parlées à l&apos;accueil</legend>
+        <div className="jours">
+          {LANGUES.map((l) => (
+            <label key={l} className="ec-chip">
+              <input type="checkbox" name="langues" value={l} defaultChecked={saisie.langues.includes(l)} />
+              {LIBELLES_LANGUE[l]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="ec-field pas-groupe">
+        <legend className="ec-label">Jours d&apos;ouverture</legend>
+        <div className="jours">
+          {JOURS_SEMAINE.map((j) => (
+            <label key={j.jour} className="ec-chip">
+              <input type="checkbox" name="jours" value={j.jour} defaultChecked={saisie.jours.includes(String(j.jour))} aria-label={j.nom} />
+              {j.court}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="ec-field">
+        <span className="ec-label">
+          Adresse du caveau <span className="muted">(facultatif)</span>
+        </span>
+        <input className="ec-input" name="adresse" autoComplete="street-address" maxLength={ADRESSE_MAX} defaultValue={saisie.adresse} />
+        <span className="ec-help">Le lieu de rendez-vous de tes visiteurs. Sans changement, c&apos;est ta commune.</span>
+      </label>
+      <div className={`ec-field${erreurs.telephone ? " is-error" : ""}`}>
+        <label className="ec-label" htmlFor="p-telephone">
+          Téléphone du caveau <span className="muted">(facultatif)</span>
+        </label>
+        <input className="ec-input" id="p-telephone" name="telephone" type="tel" autoComplete="tel" defaultValue={saisie.telephone} aria-invalid={!!erreurs.telephone} aria-describedby="p-telephone-aide" />
+        <span className="ec-help" id="p-telephone-aide" role={erreurs.telephone ? "alert" : undefined}>
+          {erreurs.telephone ?? "Pour un client en retard ou perdu."}
+        </span>
+      </div>
+      <div className="pas-pied">
+        <button type="submit" className="ec-btn ec-btn--primary ec-btn--block">
+          Continuer
+          <Icone icone={ArrowRight} />
+        </button>
+        <Lien className="ec-btn--lien pas-plus-tard" href={`/premiers-pas/${slug}/offre`}>
+          Plus tard
+        </Lien>
+      </div>
+      <AttenteEnvoi />
+    </form>
+  );
+}

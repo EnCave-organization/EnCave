@@ -56,6 +56,13 @@ describe("pas 1 : ta cave", () => {
     expect(validerPas1({ langues: [], jours: [], adresse: "" }).ok).toBe(false);
     expect(validerPas1({ langues: ["it"], jours: [], adresse: "" }).ok).toBe(false);
   });
+  it("V2 — le téléphone : nettoyé, vide accepté, incomplet ou illisible refusé", () => {
+    const avec = (telephone: string) => validerPas1({ langues: ["fr"], jours: [], adresse: "", telephone });
+    expect(avec(" 027 555 01 20 ")).toMatchObject({ ok: true, valeurs: { telephone: "027 555 01 20" } });
+    expect(avec("+41 (0)79 555 01 20")).toMatchObject({ ok: true });
+    expect(avec("  ")).toMatchObject({ ok: true, valeurs: { telephone: null } });
+    for (const faux of ["027 55", "appelle-moi", "cave@exemple.ch", "027 555 01 20 / 079 555 01 20"]) expect(avec(faux), faux).toMatchObject({ ok: false, erreurs: { telephone: expect.stringContaining("numéro") } });
+  });
   it("une adresse trop longue est refusée", () => {
     expect(validerPas1({ langues: ["fr"], jours: [], adresse: "x".repeat(201) }).ok).toBe(false);
   });

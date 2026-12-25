@@ -204,10 +204,11 @@ export function languesAPublier(offre: Pick<Offre, "statut" | "languesPubliees" 
   return [...offre.languesPubliees, ...LANGUES.filter((l) => !offre.languesPubliees.includes(l) && prete(l))];
 }
 
-/** Le message après « Enregistrer » : les langues que l'offre vient de gagner. Une offre sans créneau n'est pas encore visible. */
-export function messageLanguesAjoutees(langues: readonly Langue[], etat: EtatOffre): string | null {
+/** Le message après « Enregistrer » : les langues que l'offre vient de gagner. Sans créneau, ou cave pas encore vérifiée (`verifiee`), elle n'est pas encore visible. */
+export function messageLanguesAjoutees(langues: readonly Langue[], etat: EtatOffre, verifiee = true): string | null {
   if (!langues.length || (etat !== "reservable" && etat !== "sans_creneau")) return null;
   const noms = langues.map((l) => `en ${LIBELLES_LANGUE[l].toLowerCase()}`).join(" et ");
+  if (!verifiee) return `Offre enregistrée. Elle sera visible aussi ${noms} dès ${etat === "reservable" ? "que ta cave est vérifiée" : "qu'elle aura un créneau à venir et que ta cave sera vérifiée"}.`;
   return etat === "reservable"
     ? `Offre enregistrée. Elle est maintenant visible aussi ${noms}.`
     : `Offre enregistrée. Elle sera visible aussi ${noms} dès qu'elle aura un créneau à venir.`;

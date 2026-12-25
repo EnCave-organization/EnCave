@@ -101,6 +101,12 @@ describe("E5.3 et E5.4 — ce que le module montre", () => {
     // Retour des testeurs (D-091) : l'option dans la langue du visiteur.
     expect(m.offres.find((o) => o.id === immediate)?.options.map((x) => x.nom)).toEqual(["Brettchen"]);
   });
+  it("S4 — les informations pratiques suivent l'offre, telles quelles", async () => {
+    const id = await offre(caveA, { titre: "Avec parking", infosPratiques: "Parking devant.\nSonne." });
+    await changerModeDisponibilite(caveA.id, id, "sur_demande", b);
+    expect((await lireModule(caveA, "de", MAINTENANT, {}, b)).offres.find((o) => o.id === id)?.infosPratiques).toBe("Parking devant.\nSonne.");
+    await archiverOffre(caveA.id, id, b);
+  });
   it("TWINT : la page des conditions liste les offres visibles dans la langue, avec leur délai d'annulation", async () => {
     const de = await offresDesConditions(caveA, "de", b);
     expect(de.length).toBeGreaterThan(0);

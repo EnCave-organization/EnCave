@@ -10,6 +10,7 @@ import { libelleEtatCreneau, libelleJour, libelleJourRelatif } from "@/domaine/c
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { creneauxAVenir, etatOffreCalendrier, JOURS_SEMAINE, messageFermeture } from "@/domaine/calendrier/regles";
 import { libelleDuree, libellePersonnes } from "@/domaine/offres/format";
+import { TEXTES_ATTENTE } from "@/domaine/inscription/choix";
 import { titreOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../../donnees";
 import { CarteFermetures, ErreurCalendrier, Jauge } from "../../../calendrier-ui";
@@ -46,7 +47,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
   const aVenir = creneauxAVenir(offre, offres, dispo, ctx, aujourdhui, cave.horizonJours);
   const etat = etatOffreCalendrier(offre, aVenir.length);
   const devenueReservable = typeof avant === "string" && avant !== "reservable" && etat === "reservable" && offre.statut === "publiee";
-  const message = devenueReservable ? `« ${titreOffre(offre)} » est maintenant réservable.` : fait === "fermeture" ? messageFermeture(Number(rf) || 0) : messageDe(MESSAGES, fait);
+  const message = devenueReservable ? cave.validation !== "validee" ? TEXTES_ATTENTE.creneau(titreOffre(offre)) : `« ${titreOffre(offre)} » est maintenant réservable.` : fait === "fermeture" ? messageFermeture(Number(rf) || 0) : messageDe(MESSAGES, fait);
 
   const retour = `/cave/${slug}/offres/${id}/disponibilites`;
   const horaires = dispo.horaires.filter((h) => h.offreId === id);

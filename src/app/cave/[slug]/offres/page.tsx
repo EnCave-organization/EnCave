@@ -12,6 +12,7 @@ import { Jauge } from "../calendrier-ui";
 import { LANGUES, LIBELLES_CONFIRMATION, LIBELLES_TYPE } from "@/domaine/offres/choix";
 import { formaterDate, libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/format";
 import { groupeCatalogue, languesARelire, messageLanguesAjoutees, titreOffre, type EtatOffre } from "@/domaine/offres/regles";
+import { TEXTES_ATTENTE } from "@/domaine/inscription/choix";
 import { caveOu404 } from "../donnees";
 import { restaurer } from "./actions";
 import { MenuOffre } from "./menu-offre";
@@ -34,6 +35,9 @@ const MESSAGES: Record<string, string> = {
   "brouillon-sans-photo": "Brouillon enregistré, mais la photo n'a pas pu être ajoutée. Ajoute-la sur la fiche de l'offre.",
   "publiee-sans-photo": "Offre publiée, mais la photo n'a pas pu être ajoutée. Ajoute-la sur la fiche de l'offre.",
 };
+
+/** S11 — Cave pas encore vérifiée : rien n'est réservable, les messages le disent. */
+const MESSAGES_ATTENTE: Record<string, string> = { ...MESSAGES, publiee: TEXTES_ATTENTE.offre, "publiee-sans-photo": TEXTES_ATTENTE.offreSansPhoto };
 
 /** Après « Publier » sans créneau à venir, le message le dit. */
 const PUBLIEE_SANS_CRENEAU = "Offre publiée. Elle sera réservable dès qu'elle aura un créneau à venir.";
@@ -130,10 +134,11 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
   const archivees = groupe("archivees");
   const offreTouchee = typeof offre === "string" ? avecEtat.find((x) => x.o.id === offre) : undefined;
   const ajoutees = typeof plus === "string" ? LANGUES.filter((l) => plus.split(",").includes(l)) : [];
+  const verifiee = cave.validation === "validee";
   const message =
     fait === "publiee" && offreTouchee?.etat === "sans_creneau"
-      ? PUBLIEE_SANS_CRENEAU
-      : ((fait === "enregistree" && offreTouchee && messageLanguesAjoutees(ajoutees, offreTouchee.etat)) || messageDe(MESSAGES, fait));
+      ? verifiee ? PUBLIEE_SANS_CRENEAU : TEXTES_ATTENTE.offreSansCreneau
+      : ((fait === "enregistree" && offreTouchee && messageLanguesAjoutees(ajoutees, offreTouchee.etat, verifiee)) || messageDe(verifiee ? MESSAGES : MESSAGES_ATTENTE, fait));
 
   return (
     <>
@@ -142,7 +147,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
           <h1 className="title-page">Offres</h1>
           <p className="sum">
             <b>
-              {reservables.length} {reservables.length > 1 ? "offres réservables" : "offre réservable"}
+              {reservables.length} {reservables.length > 1 ? "offres" : "offre"} {verifiee ? "réservable" : "prête"}{reservables.length > 1 && "s"}
             </b>
             {aRegler.length > 0 && ` · ${aRegler.length} à régler`}
           </p>
@@ -192,7 +197,7 @@ export default async function PageOffres({ params, searchParams }: PageProps<"/c
           <section className="grp" aria-labelledby="g-reservables">
             <h2 className="ec-group-title" id="g-reservables">
               <span className="ec-dot ec-dot--ok" />
-              Réservables <span>{reservables.length}</span>
+              {verifiee ? "Réservables" : "Prêtes"} <span>{reservables.length}</span>
             </h2>
             {reservables.length ? (
               <ul className="ec-list cards">
