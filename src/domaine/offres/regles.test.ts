@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   appliquerTraductions,
+  languesAPublier,
   languesARelire,
+  messageLanguesAjoutees,
   appliquerTexteFrancais,
   copieDeOffre,
   etatOffre,
@@ -380,5 +382,38 @@ describe("Refonte — les options dans la langue du visiteur (D-091)", () => {
     const de = offre.textes[0];
     const apres = appliquerTraductions([de], [de], [{ ...de, options: ["Käse", "Flasche"] }]);
     expect(apres.find((t) => t.langue === "de")?.options).toEqual(["Käse", "Flasche"]);
+  });
+});
+
+describe("Pilote — une langue arrive après la publication", () => {
+  const de = { langue: "de" as const, titre: "Degustation", description: "", etat: "relu" as const };
+  const en = { langue: "en" as const, titre: "Tasting", description: "", etat: "relu" as const };
+  const publiee = (languesPubliees: Offre["languesPubliees"], textes: Offre["textes"]) => offre({ statut: "publiee", languesPubliees, textes });
+
+  it("publiée en français, cave en français et allemand, allemand relu : l'allemand arrive", () => {
+    expect(languesAPublier(publiee(["fr"], [de]), ["fr", "de"])).toEqual(["fr", "de"]);
+  });
+  it("allemand à relire, ou relu sans titre : le français seul", () => {
+    expect(languesAPublier(publiee(["fr"], [{ ...de, etat: "a_relire" }]), ["fr", "de"])).toEqual(["fr"]);
+    expect(languesAPublier(publiee(["fr"], [{ ...de, titre: " " }]), ["fr", "de"])).toEqual(["fr"]);
+  });
+  it("anglais relu, hors des langues de la cave : pas ajouté", () => {
+    expect(languesAPublier(publiee(["fr"], [en]), ["fr", "de"])).toEqual(["fr"]);
+  });
+  it("une langue publiée qui repasse à relire, ou que la cave ne parle plus, n'est jamais retirée", () => {
+    expect(languesAPublier(publiee(["fr", "de"], [{ ...de, etat: "a_relire" }]), ["fr", "de"])).toEqual(["fr", "de"]);
+    expect(languesAPublier(publiee(["fr", "de"], [de]), ["fr"])).toEqual(["fr", "de"]);
+  });
+  it("l'ordre des langues déjà publiées est gardé, la nouvelle va à la fin", () => {
+    expect(languesAPublier(publiee(["de", "fr"], [de, en]), ["fr", "de", "en"])).toEqual(["de", "fr", "en"]);
+  });
+  it("un brouillon ne change pas", () => {
+    expect(languesAPublier(offre({ languesPubliees: ["fr"], textes: [de] }), ["fr", "de"])).toEqual(["fr"]);
+  });
+  it("le message dit la langue gagnée, sans promettre une offre visible quand elle n'a pas de créneau ou qu'elle est archivée", () => {
+    expect(messageLanguesAjoutees(["de"], "reservable")).toBe("Offre enregistrée. Elle est maintenant visible aussi en allemand.");
+    expect(messageLanguesAjoutees(["de", "en"], "sans_creneau")).toBe("Offre enregistrée. Elle sera visible aussi en allemand et en anglais dès qu'elle aura un créneau à venir.");
+    expect(messageLanguesAjoutees(["de"], "archivee")).toBeNull();
+    expect(messageLanguesAjoutees([], "reservable")).toBeNull();
   });
 });

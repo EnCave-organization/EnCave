@@ -9,7 +9,7 @@ import { dateLocale } from "@/domaine/calendrier/heure";
 import { creneauxAVenir, etatOffreCalendrier } from "@/domaine/calendrier/regles";
 import { LANGUES, LIBELLES_TYPE, type Langue } from "@/domaine/offres/choix";
 import { libelleDuree, libellePersonnes, libellePrix } from "@/domaine/offres/format";
-import { retirerLangues, titreOffre, verifierPublication } from "@/domaine/offres/regles";
+import { messageLanguesAjoutees, retirerLangues, titreOffre, verifierPublication } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../donnees";
 import { FicheOffre } from "../fiche";
 import { messageDe } from "@/lib/message";
@@ -35,7 +35,7 @@ const PASTILLES = {
 /** E1.1 — Modifier une offre. Une offre d'une autre cave n'existe pas ici (404). */
 export default async function PageOffre({ params, searchParams }: PageProps<"/cave/[slug]/offres/[id]">) {
   const { slug, id } = await params;
-  const { fait, a, l, sans } = await searchParams;
+  const { fait, a, l, sans, plus } = await searchParams;
   const cave = await caveOu404(slug, "offres");
   // Une seule transaction pour l'offre et son calendrier (D-057).
   const { offres, dispo } = await chargerCalendrier(cave.id);
@@ -43,9 +43,14 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
   if (!offre) notFound();
   const maintenant = new Date();
   const aVenir = creneauxAVenir(offre, offres, dispo, contexteDe(cave, maintenant), dateLocale(maintenant), cave.horizonJours);
-  const [classe, libelle] = PASTILLES[etatOffreCalendrier(offre, aVenir.length)];
+  const etat = etatOffreCalendrier(offre, aVenir.length);
+  const [classe, libelle] = PASTILLES[etat];
   const [montant, base] = libellePrix(offre);
-  const message = messageDe(MESSAGES, fait);
+  const ajoutees = typeof plus === "string" ? LANGUES.filter((x) => plus.split(",").includes(x)) : [];
+  const annonce = messageLanguesAjoutees(ajoutees, etat);
+  // L'annonce dit déjà « Offre enregistrée » : le message qui suit ne le répète pas.
+  const suite = annonce && fait === "non-traduite" ? "L'IA n'a pas pu proposer le texte. Réessaie ou écris-le toi-même." : messageDe(MESSAGES, fait);
+  const message = [annonce, suite].filter(Boolean).join(" ") || null;
   // Après « Publier » refusé : on montre pourquoi, en tenant compte des langues que la cave a déjà retirées.
   const retirees = LANGUES.filter((x) => (Array.isArray(sans) ? sans : [sans]).includes(x));
   const verdict = a === "relire" ? verifierPublication(retirerLangues({ ...offre, languesPubliees: [...cave.langues] }, retirees)) : null;

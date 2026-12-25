@@ -69,6 +69,22 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await expect(ligne.getByText("DE", { exact: true })).toHaveCount(0);
 });
 
+test("l'allemand écrit après la publication : le message le dit, et le visiteur lit le titre allemand", async ({ page }) => {
+  const titre = `Cinq vins e2e ${Date.now()}`;
+  const allemand = `Fünf Weine e2e ${Date.now()}`;
+  const id = await creerOffreEnEtapes(page, "/cave/trois-murets", { titre, heures: ["10:00"] });
+  await page.goto(`${CAVE}/${id}`);
+  await page.getByRole("tab", { name: /Allemand/ }).click();
+  await page.getByRole("textbox", { name: "Titre en allemand" }).fill(allemand);
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("Offre enregistrée. Elle est maintenant visible aussi en allemand.")).toBeVisible();
+  await page.goto("/r/trois-murets?lang=de");
+  const carte = page.getByRole("listitem").filter({ hasText: allemand });
+  await expect(carte).toBeVisible();
+  await expect(carte.getByText("Auf Französisch")).toHaveCount(0);
+  await expect(page.getByText(titre)).toHaveCount(0);
+});
+
 test("publier sans créneau est refusé dans les étapes", async ({ page }) => {
   await page.goto(`${CAVE}/nouvelle`);
   await page.getByLabel("Titre", { exact: true }).fill(`Sans créneau e2e ${Date.now()}`);

@@ -969,3 +969,10 @@ maj: 2026-12-25
 **Précise :** D-040 (application installable) et D-092 (formules).
 **Décidé par :** Sam (l'ajout des deux au produit, « Oui, les deux » le 25.12.2026), agent (le placement au rang 1 dans E4, et le reste)
 **Statut :** active
+
+## D-148 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
+**Décision :** Sam approche d'abord la Cave Ardévaz (famille Boven, Chamoson), puis la Cave du Portail (Samuel Luisier, Fully), puis Pierre-Elie Carron. Si Ardévaz est déjà bien servie par l'outil de réservation repéré sur son site le 2.12.2026, le Portail passe en premier.
+**Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
+**Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.
+**Décidé par :** Sam
+**Statut :** active

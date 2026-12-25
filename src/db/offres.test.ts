@@ -23,6 +23,7 @@ import {
   trouverCave,
   type Cave,
 } from "./offres";
+import { lireModule } from "./en-ligne";
 import { remettreDemoAZero, RemiseRefusee, semer } from "./seed";
 import { schemaSaisieOffre, type SaisieOffre } from "@/domaine/offres/saisie";
 import { DicteeImpossible, type ExtraitDictee, type Remplisseur, type Transcripteur } from "@/domaine/offres/dictee";
@@ -103,7 +104,7 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
   it("modifier le prix d'une offre : nouvelle valeur, date de modification avancée", async () => {
     const id = await creerOffre(caveA, saisie(), b);
     const avant = (await lireOffre(caveA.id, id, b))!;
-    await enregistrerOffre(caveA.id, id, saisie({ prix: "30" }), b);
+    await enregistrerOffre(caveA, id, saisie({ prix: "30" }), b);
     const apres = (await lireOffre(caveA.id, id, b))!;
     expect(apres.prixCentimes).toBe(3000);
     expect(apres.modifieeLe.getTime()).toBeGreaterThanOrEqual(avant.modifieeLe.getTime());
@@ -123,7 +124,7 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
 
   it("E1.7 : une traduction écrite par la cave permet de publier dans cette langue", async () => {
     const id = await creerOffre(caveA, saisie(), b);
-    await enregistrerOffre(caveA.id, id, saisie({ traductions: [
+    await enregistrerOffre(caveA, id, saisie({ traductions: [
       { langue: "de", titre: "Degustation", description: "Sechs Weine.", etat: "relu" },
       { langue: "en", titre: "Tasting", description: "", etat: "a_relire" },
     ] }), b);
@@ -136,7 +137,7 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
   it("republier repart des langues de la cave : une langue retirée puis traduite revient", async () => {
     const id = await creerOffre(caveA, saisie(), b);
     await publierOffre(caveA, id, ["de", "en"], b);
-    await enregistrerOffre(caveA.id, id, saisie({ traductions: [
+    await enregistrerOffre(caveA, id, saisie({ traductions: [
       { langue: "de", titre: "Degustation", description: "", etat: "relu" },
     ] }), b);
     await publierOffre(caveA, id, ["en"], b);
@@ -203,7 +204,7 @@ describe("E1.7 — l'IA propose l'allemand et l'anglais", () => {
   it("remplace la proposition précédente de la même langue, sans toucher aux autres", async () => {
     const id = await creerOffre(caveA, saisie(), b);
     await proposerTraduction(caveA.id, id, "en", fauxTraducteur, b);
-    await enregistrerOffre(caveA.id, id, saisie({ titre: "Visite", traductions: [
+    await enregistrerOffre(caveA, id, saisie({ titre: "Visite", traductions: [
       { langue: "en", titre: "[en] Dégustation", description: "[en] Six vins.", etat: "relu" },
     ] }), b);
     await proposerTraduction(caveA.id, id, "en", fauxTraducteur, b);
@@ -218,9 +219,9 @@ describe("E1.7 — l'IA propose l'allemand et l'anglais", () => {
     const id = await creerOffre(caveA, saisie(), b);
     await proposerTraduction(caveA.id, id, "de", fauxTraducteur, b);
     const de = { langue: "de" as const, titre: "[de] Dégustation", description: "[de] Six vins.", lieu: "[de] Au caveau", etat: "relu" as const, options: ["Brettchen"] };
-    await enregistrerOffre(caveA.id, id, saisie({ traductions: [de] }), b);
+    await enregistrerOffre(caveA, id, saisie({ traductions: [de] }), b);
     expect((await lireOffre(caveA.id, id, b))!.textes.find((t) => t.langue === "de")).toMatchObject({ etat: "relu", options: ["Brettchen"] });
-    await enregistrerOffre(caveA.id, id, saisie({ options: [{ nom: "Planchette valaisanne", prix: "18" }], traductions: [de] }), b);
+    await enregistrerOffre(caveA, id, saisie({ options: [{ nom: "Planchette valaisanne", prix: "18" }], traductions: [de] }), b);
     expect((await lireOffre(caveA.id, id, b))!.textes.find((t) => t.langue === "de")?.etat).toBe("a_relire");
   });
 
@@ -386,7 +387,7 @@ describe("Cloisonnement entre caves", () => {
 
   it("A ne peut ni modifier, ni publier, ni dupliquer, ni archiver une offre de B", async () => {
     const idB = await creerOffre(caveB, saisie({ titre: "Intacte" }), b);
-    await expect(enregistrerOffre(caveA.id, idB, saisie({ titre: "Volée" }), b)).rejects.toThrow(/n'existe pas/);
+    await expect(enregistrerOffre(caveA, idB, saisie({ titre: "Volée" }), b)).rejects.toThrow(/n'existe pas/);
     await expect(publierOffre(caveA, idB, ["de", "en"], b)).rejects.toThrow(/n'existe pas/);
     await expect(dupliquerOffre(caveA.id, idB, b)).rejects.toThrow(/n'existe pas/);
     await expect(archiverOffre(caveA.id, idB, b)).rejects.toThrow(/n'existe pas/);
@@ -524,5 +525,56 @@ describe("Refonte (D-088) — une nouvelle offre arrive avec ses créneaux", () 
     ).rejects.toBeInstanceOf(OffreIntrouvable);
     const titres = (await listerOffres(caveA.id, b)).flatMap((o) => o.textes.map((t) => t.titre));
     expect(titres).not.toContain("Ne doit pas exister");
+  });
+});
+
+describe("Pilote — une langue arrive après la publication", () => {
+  const de = { langue: "de", titre: "Degustation von 5 Weinen", description: "", etat: "relu" };
+  const deARelire = { ...de, etat: "a_relire" };
+  const notes = async (id: string) =>
+    (await avecCave(caveA.id, (tx) => tx.select().from(journal).where(eq(journal.objetId, id)), b)).filter((l) => l.action === "langue_publiee").map((l) => l.details);
+  async function publieeEnFrancais(traductions: object[] = []) {
+    const id = await creerOffre(caveA, saisie({ traductions }), b);
+    expect((await publierOffre(caveA, id, ["de", "en"], b)).ok).toBe(true);
+    return id;
+  }
+
+  it("le vigneron écrit l'allemand après avoir publié : le visiteur lit le titre allemand", async () => {
+    const cave = await nouvelleCave("cave-langues", "Rue C 3, 1926 Fully");
+    const id = await creerOffreAvecCreneaux(cave, saisie(), { mode: "sur_demande", horaires: [], dates: [], incompatibles: [] }, b);
+    await publierOffre(cave, id, ["de", "en"], b);
+    const enAllemand = async () => (await lireModule(cave, "de", new Date(), {}, b)).offres.map((o) => [o.titre, o.enFrancais]);
+    expect(await enAllemand()).toEqual([["Dégustation", true]]);
+    expect(await enregistrerOffre(cave, id, saisie({ traductions: [de] }), b)).toEqual(["de"]);
+    expect(await enAllemand()).toEqual([["Degustation von 5 Weinen", false]]);
+  });
+
+  it("« Publier sans l'allemand », puis un prix changé : l'allemand à relire reste non publié", async () => {
+    const id = await publieeEnFrancais([deARelire]);
+    expect(await enregistrerOffre(caveA, id, saisie({ prix: "30", traductions: [deARelire] }), b)).toEqual([]);
+    expect((await lireOffre(caveA.id, id, b))?.languesPubliees).toEqual(["fr"]);
+    expect(await notes(id)).toEqual([]);
+  });
+
+  it("« J'ai relu », puis enregistrer : publié en allemand et noté une seule fois au journal", async () => {
+    const id = await publieeEnFrancais([deARelire]);
+    expect(await enregistrerOffre(caveA, id, saisie({ traductions: [de] }), b)).toEqual(["de"]);
+    expect(await enregistrerOffre(caveA, id, saisie({ prix: "31", traductions: [de] }), b)).toEqual([]);
+    expect((await lireOffre(caveA.id, id, b))?.languesPubliees).toEqual(["fr", "de"]);
+    expect(await notes(id)).toEqual([{ langues: ["de"] }]);
+  });
+
+  it("français changé dans le même enregistrement : l'allemand déjà relu est à relire, il n'est pas ajouté", async () => {
+    const id = await publieeEnFrancais();
+    // L'allemand est relu alors que la cave n'accueille qu'en français : il n'est pas encore publié.
+    await enregistrerOffre({ ...caveA, langues: ["fr"] }, id, saisie({ traductions: [de] }), b);
+    expect(await enregistrerOffre(caveA, id, saisie({ titre: "Dégustation de 7 vins", traductions: [de] }), b)).toEqual([]);
+    expect((await lireOffre(caveA.id, id, b))?.languesPubliees).toEqual(["fr"]);
+  });
+
+  it("un brouillon enregistré ne publie rien", async () => {
+    const id = await creerOffre({ ...caveA, langues: ["fr"] }, saisie(), b);
+    expect(await enregistrerOffre(caveA, id, saisie({ traductions: [de] }), b)).toEqual([]);
+    expect(await lireOffre(caveA.id, id, b)).toMatchObject({ statut: "brouillon", languesPubliees: ["fr"] });
   });
 });

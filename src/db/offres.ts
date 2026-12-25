@@ -14,6 +14,7 @@ import {
   appliquerTraductions,
   optionsChangees,
   copieDeOffre,
+  languesAPublier,
   nouvelleOffre,
   retirerLangues,
   verifierPublication,
@@ -266,17 +267,43 @@ async function remplacer(tx: Transaction, caveId: string, offreId: string, o: Of
   await ecrireTextesEtOptions(tx, caveId, offreId, o);
 }
 
-/** E1.1 — Modifier une offre. */
-export function enregistrerOffre(caveId: string, offreId: string, s: OffreSaisie, b?: Base): Promise<void> {
+/** E1.1 — Modifier une offre. Rend les langues qu'une offre publiée vient de gagner (texte relu, langue de la cave). */
+export function enregistrerOffre(cave: Pick<Cave, "id" | "langues">, offreId: string, s: OffreSaisie, b?: Base): Promise<Langue[]> {
   return avecCave(
-    caveId,
+    cave.id,
     async (tx) => {
-      const o = await charger(tx, offreId);
-      await remplacer(tx, caveId, offreId, appliquerSaisie(o, s));
-      await noter(tx, caveId, offreId, "modifiee");
+      if (estUuid(offreId)) await verrouiller(tx, cave.id, offreId);
+      const avant = await charger(tx, offreId);
+      const o = appliquerSaisie(avant, s);
+      const languesPubliees = languesAPublier(o, cave.langues);
+      const ajoutees = languesPubliees.filter((l) => !avant.languesPubliees.includes(l));
+      await remplacer(tx, cave.id, offreId, { ...o, languesPubliees });
+      await noter(tx, cave.id, offreId, "modifiee");
+      if (ajoutees.length) await noter(tx, cave.id, offreId, "langue_publiee", { langues: ajoutees });
+      return ajoutees;
     },
     b,
   );
+}
+
+/**
+ * Verrouille l'offre (ou toutes celles de la cave, toujours dans le même ordre) avant de la lire pour la réécrire :
+ * sinon une langue publiée entre la lecture et l'écriture serait retirée.
+ */
+async function verrouiller(tx: Transaction, caveId: string, offreId?: string) {
+  await tx.select({ id: offres.id }).from(offres).where(and(eq(offres.caveId, caveId), offreId ? eq(offres.id, offreId) : undefined)).orderBy(asc(offres.id)).for("update");
+}
+
+/** Les langues de la cave changent : ses offres publiées gagnent celles dont le texte est déjà relu, sans rouvrir l'offre. */
+export async function publierLanguesPretes(tx: Transaction, caveId: string, languesCave: readonly Langue[]): Promise<void> {
+  await verrouiller(tx, caveId);
+  for (const o of await chargerOffres(tx)) {
+    const languesPubliees = languesAPublier(o, languesCave);
+    const ajoutees = languesPubliees.filter((l) => !o.languesPubliees.includes(l));
+    if (!ajoutees.length) continue;
+    await tx.update(offres).set({ languesPubliees, modifieeLe: new Date() }).where(and(eq(offres.id, o.id), eq(offres.caveId, caveId)));
+    await noter(tx, caveId, o.id, "langue_publiee", { langues: ajoutees });
+  }
 }
 
 /**
@@ -307,8 +334,8 @@ export function publierOffre(
 
 /**
  * D-099, deuxième pas — Écrire la première offre et la publier, en une transaction : l'offre neuve (avec son mode
- * de réservation) ou la première offre déjà écrite, modifiée. Publiée en français seulement : la traduction reste
- * un geste de la cave. Si la publication est refusée, rien n'est écrit.
+ * de réservation) ou la première offre déjà écrite, modifiée. Publiée en français, et dans les langues que la cave
+ * a déjà relues : la traduction reste un geste de la cave. Si la publication est refusée, rien n'est écrit.
  */
 export function ecrirePremiereOffre(
   cave: Cave,
@@ -327,7 +354,8 @@ export function ecrirePremiereOffre(
       const sansLangues = cave.langues.filter((l) => l !== LANGUE_DE_SAISIE);
       const existante = opts.offreId ? await charger(tx, opts.offreId) : null;
       const ecrite = existante ? appliquerSaisie(existante, s) : offreNeuve(cave, s);
-      const finale = retirerLangues({ ...ecrite, modeDisponibilite: opts.mode, statut: "publiee", archiveeLe: null, languesPubliees: [...cave.langues] }, sansLangues);
+      const enFrancais = retirerLangues({ ...ecrite, modeDisponibilite: opts.mode, statut: "publiee", archiveeLe: null, languesPubliees: [...cave.langues] }, sansLangues);
+      const finale = { ...enFrancais, languesPubliees: languesAPublier(enFrancais, cave.langues) };
       const verdict = verifierPublication(finale);
       if (!verdict.ok) throw new PublicationRefusee(verdict.raisons);
       let id: string;
