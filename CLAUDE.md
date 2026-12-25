@@ -56,7 +56,6 @@ et devenir la référence agentique du vin en Suisse romande.
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
 - Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, en français et en anglais (D-133), `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085), `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger` et `gsap-performance` pour les animations de la vitrine, `video` pour les films (HyperFrames).
 - **Fin de thread** : pas de skill, la liste est dans `.claude/rules/chef-de-cave.md` (D-133).
-- Plugin `ponytail` (D-107), chargé par `.claude/settings.json` : la solution la plus courte qui marche. `/ponytail lite|full|ultra|off` pour régler, `/ponytail-review` pour relire un diff.
 
 ## Structure du repo
 ```

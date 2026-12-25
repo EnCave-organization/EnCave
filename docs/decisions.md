@@ -669,7 +669,7 @@ maj: 2026-12-25
 **Garde-fous :** version figée (une mise à jour = changer `ref` dans une PR, après relecture du nouveau code) ; ne jamais remplir le webhook. Si le plugin gêne (réponses trop sèches pour Sam, conflit avec les agents), `/ponytail off` dans la session ou retirer les deux blocs du fichier.
 **Alternatives écartées :** suivre la branche `main` du plugin (code tiers qui change sans relecture) ; copier ses skills dans `.claude/skills/` (perd les hooks et les mises à jour).
 **Décidé par :** Sam (installer), agent (forme et version)
-**Statut :** active
+**Statut :** Remplacée par D-134 (plugin retiré)
 
 ## D-108 · 05.12.2026 · Correctifs du retest de Sam
 **Décision :** (1) **Un seul sélecteur de date maison** dans le back-office (`SelecteurDate`, `<dialog>` modal, feuille en bas sur téléphone, cibles de 44 px, jours sans créneau grisés, flèches de mois bornées, motif WAI-ARIA), à la place du champ natif : création d'offre, disponibilités, fermetures, offre sur demande. (2) **Nouvelle réservation :** les 7 prochains jours ouverts en pastilles, puis « Plus tard » qui ouvre ce calendrier jusqu'à l'horizon ; « Jours suivants » de D-106 retiré. (3) **Durée d'une offre :** 4 raccourcis au plus et le champ minutes. (4) **Assistant :** une date écrite (en chiffres ou en lettres) gagne toujours sur l'IA ; le nom dit dans la phrase gagne sur le nom recopié par l'IA ; « Inscrire quand même » réutilise le forçage de la saisie au bureau, avec confirmation. (5) **Page des visiteurs :** une seule carte bordée, listes à filets, aucune icône décorative, textes passés au skill `humanizer` en fr, de et en ; les étapes faites du stepper sont cliquables (`etape=offre|date` dans l'adresse) ; les pages publiques défilent (`overflow-y:auto`).
@@ -867,4 +867,12 @@ maj: 2026-12-25
 **Alternatives écartées :** mettre les skills réseaux en sommeil (proposé par l'agent, Sam a préféré supprimer) ; réécrire tout `humanizer` en français (plus rien à comparer avec la source lors d'une mise à jour).
 **Remplace :** D-035 et D-101, en partie.
 **Décidé par :** Sam (points 1 et 2), agent (point 3 et la forme du point 2)
+**Statut :** active
+
+## D-134 · 25.12.2026 · Plugin `ponytail` retiré, sa règle passe dans la fiche du codeur
+**Décision :** Les deux blocs du plugin sont retirés de `.claude/settings.json`. Sa règle utile, la solution la plus courte qui marche, est écrite dans `.claude/agents/codeur.md`, avec sa limite : ne jamais retirer un contrôle, une validation ou un test pour gagner des lignes.
+**Pourquoi :** Sam, 25.12.2026 : « on va le retirer alors ». Tout le travail se fait dans le cloud, et le plugin ne s'y charge pas : constaté pendant l'audit du 5.12.2026 (sa méthode avait été lue depuis son dépôt) et de nouveau le 25.12.2026 (ni commande ni fichier). Une ligne dans une fiche est lue à chaque fois.
+**Alternatives écartées :** copier ses skills dans `.claude/skills/` (du texte en plus pour une règle qui tient en deux lignes) ; chercher à le faire charger dans le cloud (code tiers à surveiller, pour le même résultat).
+**Remplace :** D-107.
+**Décidé par :** Sam (retirer), agent (règle dans la fiche du codeur)
 **Statut :** active
