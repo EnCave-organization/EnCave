@@ -45,6 +45,8 @@ test("ce qu'un agent signale remplace l'estimation de GitHub, pas les tests ni l
     { id: "g2", agent: "codeur", etat: "travail", debutEstime: true, debut: a("11:00"), fin: a("11:20") },
     { id: "g3", agent: "ci", etat: "travail", debut: a("10:05"), fin: a("10:20") }] };
   assert.deepEqual(fusionner([{ activites: [dit] }], github, Date.parse(a("12:00"))).map((x) => x.id), ["d", "g3", "g0", "g2"]);
+  // Lancé avant que la PR existe, l'agent n'a pas de numéro à donner : son créneau suffit.
+  assert.deepEqual(fusionner([{ activites: [{ ...dit, pr: undefined }] }], github, Date.parse(a("12:00"))).map((x) => x.id), ["d", "g3", "g2"]);
 });
 
 test("la lecture passe outre un fichier à moitié écrit et ne relit pas les jours passés", async () => {

@@ -12,7 +12,7 @@ export function fusionner(threads, github, maintenant) {
   const dites = threads.flatMap((f) => f.activites).map(borner(SANS_NOUVELLES, "Sans nouvelles depuis une heure"));
   // Ce qu'un agent a signalé lui-même remplace ce que GitHub laisse deviner du même travail.
   const devinees = (github?.activites ?? []).map(borner(TESTS_OUBLIES, "Résultat pas encore relu")).filter((a) => !(a.debutEstime && a.etat === "travail" && dites.some((d) =>
-    d.agent === a.agent && d.pr === a.pr && Date.parse(d.debut) < Date.parse(a.fin) && Date.parse(a.fin) <= (d.fin ? Date.parse(d.fin) + 2 * MIN : maintenant))));
+    d.agent === a.agent && (d.pr === undefined || d.pr === a.pr) && Date.parse(d.debut) < Date.parse(a.fin) && Date.parse(a.fin) <= (d.fin ? Date.parse(d.fin) + 2 * MIN : maintenant))));
   return [...dites, ...devinees].sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
 }
 

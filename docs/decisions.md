@@ -886,6 +886,14 @@ maj: 2026-12-25
 **Décidé par :** Sam (points 1 à 3), agent (points 4 et 5, proposés à Sam avant ; forme du point 3)
 **Statut :** active
 
+## D-136 · 25.12.2026 · Six routines entretiennent le projet à heure fixe
+**Décision :** (1) Six tâches planifiées du Project : garde du soir (chaque jour), casseur d'app, docs à jour et ménage du code (chaque semaine), registre des caves (chaque mois), point du lundi. (2) Leurs consignes vivent dans `.claude/routines.md` ; la tâche planifiée ne fait qu'y renvoyer, donc une consigne se change par une PR. (3) Une routine qui n'a rien trouvé se tait, sauf le point du lundi. Aucune ne dépense, n'écrit à une cave ni ne publie. (4) Elles mergent selon D-124, comme tout autre travail. (5) La tâche du soir écrit une ligne au journal quand elle a fini, avec ses compteurs seulement.
+**Pourquoi :** Sam, 25.12.2026, d'après l'usage de Boris Cherny : les tâches d'entretien ne se font que si personne n'a à y penser. Il a choisi les six et leur rythme. Pour (5) et l'heure de la garde : le plan gratuit de Vercel garde les journaux une heure, lance la tâche à n'importe quel moment entre 17:00 et 17:59 UTC, et ne montre pas un passage réussi qui n'écrit rien.
+**Alternatives écartées :** consignes écrites dans chaque tâche planifiée (invisibles depuis le repo, sans relecture) ; vitesse de la CI et retrait des expériences, cités par Boris Cherny (rien ne montre que ça freine EnCave) ; routine réseaux sociaux (en pause depuis le 5.12).
+**Précise :** D-135, point 2 : les agents restent appelés par le chef de cave, qui se réveille à heure fixe pour ces six routines. D-125 : le contrôle mensuel des domaines passe à la routine ; il reste à lancer à la main avant chaque import du registre.
+**Décidé par :** Sam (point 1), agent (points 2 à 5 ; le 3 proposé à Sam avant)
+**Statut :** active
+
 ## D-139 · 25.12.2026 · Les bureaux d'EnCave en direct : les threads signalent leur travail dans le dossier du Project
 **Décision :** (1) Le chef de cave signale le début et la fin de chaque mission, la sienne et celle de chaque agent, avec `factory/direct/noter.mjs`. (2) Ces signalements vont dans le dossier partagé du Project (`bureaux/`), complétés par un relevé de GitHub. (3) La page est un artefact claude.ai privé, qui lit ce dossier avec le compte de Sam et se met à jour toutes les 15 secondes.
 **Pourquoi :** Sam, 25.12.2026 : « il faut tout adapter à la nouvelle organisation dans claude projet », « voir en live ce qui se passe dans les bureau d'Encave ». Aucun serveur, aucune clé, aucun coût.

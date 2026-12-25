@@ -48,7 +48,7 @@ node factory/direct/noter.mjs relever      # relit seulement GitHub
 - `debut` et `fin` relisent aussi GitHub en arrière-plan (tests, second avis, fusions), au plus une fois par minute. Entre deux signalements, ce que fait GitHub n'arrive pas à l'écran.
 - `--etat reunion` envoie l'agent en salle de réunion.
 - Une mission sans `fin` s'arrête d'elle-même au bout d'une heure, des tests jamais relus au bout de vingt minutes.
-- Ce qu'un agent signale remplace ce que GitHub laisse estimer sur la même PR et le même créneau.
+- Ce qu'un agent signale remplace ce que GitHub laisse estimer sur le même créneau et la même PR (ou sur toutes, sans `--pr`).
 
 **Mise en ligne :** publier `page/` (sans les tests) comme artefact claude.ai, et y déclarer la capacité `files` avec l'identifiant du Project. Celui qui ouvre la page accorde l'accès une fois. Ouverte ailleurs, la page rejoue `donnees/activite.json`.
 
