@@ -7,6 +7,7 @@ import { eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { effacerVisiteur, exporterCave, TABLES_EXCLUES, TABLES_EXPORTEES } from "./donnees-cave";
+import { jetonFlux } from "./agendas";
 import { trouverCave, type Cave } from "./offres";
 import {
   agendasExternes, caves, demandes, journal, membres, messagesCave, messagesVisiteur, offres, paiements, reservations, retraitsEquipe, visiteurs, whatsappJetons,
@@ -114,7 +115,7 @@ describe("export d'une cave", () => {
     expect(tout).toContain("ancien@cave-a.example");
     expect(tout).not.toContain("cave-b");
     expect(tout).not.toContain(caveB.id);
-    for (const secret of [caveA.fluxJeton, "acct_secret_cave-a", "secret-cave-a.ics", "jeton-whatsapp-cave-a"]) expect(tout).not.toContain(secret);
+    for (const secret of [await jetonFlux(caveA.id, b), "acct_secret_cave-a", "secret-cave-a.ics", "jeton-whatsapp-cave-a"]) expect(tout).not.toContain(secret);
     const [r] = await avecCave(caveA.id, (tx) => tx.select({ jeton: reservations.jeton }).from(reservations), b);
     expect(tout).not.toContain(r.jeton);
     expect(tout).not.toContain("empreinte-privee");

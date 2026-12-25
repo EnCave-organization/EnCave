@@ -44,12 +44,12 @@ const TABLES = {
 };
 
 export const TABLES_EXPORTEES: string[] = ["caves", ...Object.keys(TABLES), "retraits_equipe"];
-/** Un secret (jeton WhatsApp) et des empreintes de protection contre les robots : jamais exportés. */
-export const TABLES_EXCLUES: string[] = ["whatsapp_jetons", "tentatives_en_ligne"];
+/** Des secrets (jeton WhatsApp, jeton du flux d'agenda) et des empreintes de protection contre les robots : jamais exportés. */
+export const TABLES_EXCLUES: string[] = ["whatsapp_jetons", "flux_jetons", "tentatives_en_ligne"];
 
 /** Jetons et identifiants chez les prestataires : retirés partout, y compris dans les détails du journal. */
 // La clé de soumission d'un formulaire retrouve la réservation d'origine (D-126) : elle ne sort pas non plus.
-const CLES_SECRETES = new Set(["jeton", "cleSoumission", "empreinteSoumission", "fluxJeton", "compte", "paiementCompte", "whatsappNumeroId", "whatsappCompte"]);
+const CLES_SECRETES = new Set(["jeton", "cleSoumission", "empreinteSoumission", "compte", "paiementCompte", "whatsappNumeroId", "whatsappCompte"]);
 
 export function sansSecrets(v: unknown): unknown {
   // Un lien personnel de visiteur recopié dans un texte : son jeton (64 caractères) part aussi.

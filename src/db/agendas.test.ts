@@ -9,6 +9,7 @@ import { agendasExternes, caves, evenementsExternes, journal, reservations } fro
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, chargerCalendrier, changerModeDisponibilite } from "./calendrier";
 import { creerReservation, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { lireParJeton } from "./lien-personnel";
 import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { actualiserAgendas, synchroniserAgendas, jetonFlux, listerAgendas, regenererJetonFlux, relierAgenda, retirerAgenda } from "./agendas";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
@@ -429,6 +430,16 @@ describe("E2.6 les rendez-vous bloquent les créneaux, partout où le visiteur e
     const m = await lireModule(cave, "fr", apres(1), { offreId: o, mois: "2026-12" }, b);
     expect(m.dernierJour).toBe(MARDI);
     expect(m.jours.find((j) => j.date === MARDI)?.creneaux.map((c) => c.heure)).toEqual(["18:00"]);
+  });
+  it("lien personnel : une heure qui passe minuit n'est pas proposée si le lendemain est occupé", async () => {
+    const cave = await nouvelleCave("agendas-minuit-lien");
+    const o = await offre(cave, { duree: "180" });
+    for (const heure of ["10:00", "18:00", "22:00"]) await ajouterHoraires(cave.id, o, [2], heure, b);
+    const { id } = await creerReservation(cave, { offreId: o, date: MARDI, heure: "10:00", adultes: 2, enfants: 0, nom: "Famille Dupont", contact: "", langue: "fr", canal: "telephone", options: [], forcer: false, remarques: "" }, MAINT, b);
+    source("/minuit-lien.ics", ics(vevent("nuit", "20261208T233000Z", "20261209T003000Z")));
+    await relier(cave, "/minuit-lien.ics");
+    const [{ jeton }] = await avecCave(cave.id, (tx) => tx.select().from(reservations).where(eq(reservations.id, id)), b);
+    expect((await lireParJeton(cave, jeton, MAINT, b))!.autresHeures.map((h) => h.heure)).toEqual(["18:00"]);
   });
   it("une offre sur demande n'est pas bloquée par un rendez-vous", async () => {
     const cave = await nouvelleCave("agendas-demande");

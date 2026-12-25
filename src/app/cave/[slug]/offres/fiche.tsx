@@ -381,6 +381,12 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
             <BoutonProposer langue={l} enCours={enCours} occupe={occupe(`${INTENTION_TRADUIRE}${l}`)} libelle="Proposer le texte" />
           </div>
         )}
+        {!cave.langues.includes(l) && !fr && (
+          <p className="quiet" role="note">
+            Tes visiteurs ne verront pas de texte en {LIBELLES_LANGUE[l].toLowerCase()} : cette langue n&apos;est pas cochée pour ta cave. Le
+            propriétaire l&apos;ajoute dans Réglages, Page de la cave.
+          </p>
+        )}
         <Champ label={fr ? "Titre" : `Titre en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={fr ? e.titre : e[`traductions.${l}.titre`]}>
           <input className="ec-input" name={nomTitre} defaultValue={t?.titre ?? ""} onChange={marquerEcrit} required={fr} />
         </Champ>

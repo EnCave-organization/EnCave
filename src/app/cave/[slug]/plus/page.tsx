@@ -1,6 +1,7 @@
-import { ChevronRight, UserRound } from "lucide-react";
+import { ChevronRight, LifeBuoy, UserRound } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
+import { lireAide } from "@/lib/aide";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import { caveOu404 } from "../donnees";
 import { BAS, ONGLETS_TELEPHONE, SECTIONS } from "../sections";
@@ -13,7 +14,11 @@ export default async function PagePlus({ params }: PageProps<"/cave/[slug]/plus"
   const cave = await caveOu404(slug, "agenda");
   const role = cave.acces.role;
   const reste = [...SECTIONS.filter((s) => peutAcceder(role, s.partie)).slice(ONGLETS_TELEPHONE), ...BAS.filter((s) => peutAcceder(role, s.partie))];
-  const lignes = [...reste.map((s) => ({ href: `/cave/${slug}/${s.chemin}`, libelle: s.libelle, icone: s.icone })), { href: `/cave/${slug}/compte`, libelle: "Mon compte", icone: UserRound }];
+  const lignes = [
+    ...reste.map((s) => ({ href: `/cave/${slug}/${s.chemin}`, libelle: s.libelle, icone: s.icone })),
+    { href: `/cave/${slug}/compte`, libelle: "Mon compte", icone: UserRound },
+    ...(lireAide() ? [{ href: `/cave/${slug}/aide`, libelle: "Un souci ?", icone: LifeBuoy }] : []),
+  ];
   return (
     <>
       <div className="head">

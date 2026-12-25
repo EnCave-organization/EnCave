@@ -288,6 +288,8 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
       return `Annulée. Motif : ${String(d.motif ?? "").toLowerCase()}${Number(d.rembourseCentimes) > 0 ? `. Remboursé : ${formaterChf(Number(d.rembourseCentimes))}` : ""}`;
     case "note_apres":
       return "Note après la visite";
+    case "message_regle":
+      return "Message non parti : visiteur prévenu par la cave";
     case "sans_reservation":
       return "Arrivés sans réservation";
     case "paiement_demande":
