@@ -238,6 +238,8 @@ const avecOptions = (noms: string[] | undefined) => {
  * - Une traduction que la cave n'a pas touchée garde l'état calculé (elle peut être
  *   repassée « à relire » parce que le français a changé).
  * - Une traduction modifiée prend ce que la cave a saisi.
+ * - Une option ajoutée ou retirée en français allonge ou raccourcit la liste sans que la cave ait rien traduit :
+ *   la liste est mise à jour, l'état calculé est gardé.
  * - Une traduction vidée est retirée.
  */
 export function appliquerTraductions(
@@ -249,17 +251,19 @@ export function appliquerTraductions(
   for (const t of traductions) {
     if (t.langue === LANGUE_DE_SAISIE) continue;
     const ancien = avant.find((x) => x.langue === t.langue);
-    const inchange =
+    const optionEcrite = (t.options ?? []).some((x) => x.trim() && !ancien?.options?.includes(x));
+    const intacte =
       ancien &&
       ancien.titre === t.titre &&
       ancien.description === t.description &&
       (ancien.lieu ?? "") === (t.lieu ?? "") &&
-      (t.options === undefined || memesNoms(ancien.options, t.options)) &&
+      !optionEcrite &&
       ancien.etat === t.etat;
-    if (inchange) continue;
+    if (intacte && (t.options === undefined || memesNoms(ancien.options, t.options))) continue;
+    const etat = (intacte && textes.find((x) => x.langue === t.langue)?.etat) || t.etat;
     textes = textes.filter((x) => x.langue !== t.langue);
     if (t.titre.trim() || t.description.trim() || (t.lieu ?? "").trim() || (t.options ?? []).some((x) => x.trim())) {
-      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat: t.etat, lieu: (t.lieu ?? "").trim(), ...avecOptions(t.options) });
+      textes.push({ langue: t.langue, titre: t.titre.trim(), description: t.description.trim(), etat, lieu: (t.lieu ?? "").trim(), ...avecOptions(t.options) });
     }
   }
   return textes;

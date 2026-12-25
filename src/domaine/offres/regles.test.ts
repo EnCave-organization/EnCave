@@ -358,6 +358,21 @@ describe("Refonte — les options dans la langue du visiteur (D-091)", () => {
     expect(optionsChangees(offre.options, [{ nom: "Plateau de fromages du Valais" }, { nom: "Bouteille à emporter" }])).toBe(true);
     expect(optionsChangees(offre.options, [{ nom: "Plateau de fromages" }])).toBe(true);
   });
+  it("le français change et une option s'ajoute ou se retire : la traduction repasse à relire, options à jour", () => {
+    const avant = [
+      { langue: "fr" as const, titre: "Dégustation", description: "", etat: "relu" as const },
+      { langue: "de" as const, titre: "Weinprobe", description: "", etat: "relu" as const, lieu: "", options: ["Käseplatte", "Flasche"] },
+    ];
+    const enregistrer = (titre: string, options: string[]) =>
+      appliquerTraductions(avant, appliquerTexteFrancais(avant, titre, ""), [
+        { langue: "de", titre: "Weinprobe", description: "", etat: "relu", lieu: "", options },
+      ]).find((t) => t.langue === "de");
+    expect(enregistrer("Dégustation et repas", ["Käseplatte", "Flasche", ""])).toMatchObject({ etat: "a_relire", options: ["Käseplatte", "Flasche", ""] });
+    expect(enregistrer("Dégustation et repas", ["Flasche"])).toMatchObject({ etat: "a_relire", options: ["Flasche"] });
+    expect(enregistrer("Dégustation et repas", ["Käseplatte", "Flasche", "Brot"])).toMatchObject({ etat: "relu" });
+    expect(enregistrer("Dégustation", ["Käseplatte", ""])).toMatchObject({ etat: "relu", options: ["Käseplatte", ""] });
+  });
+
   it("une traduction d'options écrite par la cave est gardée", () => {
     const de = offre.textes[0];
     const apres = appliquerTraductions([de], [de], [{ ...de, options: ["Käse", "Flasche"] }]);
