@@ -5,6 +5,9 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { Saisie, type Edition } from "./saisie";
 import { chercherVisiteur, enregistrer, modifier } from "./actions";
 import type { DonneesSaisie } from "./saisie-donnees";
+import { cleBrouillon } from "./brouillons";
+import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { UnrecognizedActionError } from "next/dist/client/components/unrecognized-action-error";
 
 // Référence, E3.1 : le réseau coupe au moment d'enregistrer, la saisie reste et l'écran dit vrai.
 vi.mock("./actions", () => ({ enregistrer: vi.fn(async () => ({})), modifier: vi.fn(async () => ({})), chercherVisiteur: vi.fn(async () => null) }));
@@ -91,6 +94,29 @@ it("en modification : la coupure parle de la modification", async () => {
   ouvrir({ edition });
   envoyer();
   expect(await screen.findByRole("alert")).toHaveTextContent("Le réseau a coupé : la modification n'est pas confirmée. Ta saisie reste ici. Réessaie quand le réseau revient.");
+});
+
+it("en modification : le premier envoi est peut-être passé, l'écran ne dit pas « Pas enregistré »", async () => {
+  vi.mocked(modifier).mockRejectedValueOnce(new TypeError("Load failed")).mockResolvedValueOnce({ erreur: MESSAGES_RESERVATION.perimee });
+  ouvrir({ edition });
+  envoyer();
+  await screen.findByText(/réseau a coupé/);
+  envoyer();
+  expect(await screen.findByText("Ta modification est peut-être déjà enregistrée.")).toBeVisible();
+  expect(screen.queryByText("Pas enregistré")).toBeNull();
+  expect(screen.getByRole("link", { name: "Recharger la réservation" })).toBeVisible();
+});
+
+it("EnCave mis à jour pendant la saisie : l'écran propose de recharger, la saisie et sa clé sont gardées", async () => {
+  vi.mocked(enregistrer).mockRejectedValueOnce(new UnrecognizedActionError("Server Action not found"));
+  ouvrir({ membre: "m" });
+  remplir();
+  envoyer();
+  expect(await screen.findByRole("alert")).toHaveTextContent("EnCave vient d'être mis à jour. Recharge la page : ta saisie est gardée.");
+  const adresse = new URL(screen.getByRole("link", { name: "Recharger la page" }).getAttribute("href")!, "http://x");
+  expect(Object.fromEntries(adresse.searchParams)).toMatchObject({ o: "a", d: date, h: "10:00" });
+  const brouillon = JSON.parse(sessionStorage.getItem(cleBrouillon("m", adresse.searchParams.get("reprise")!))!);
+  expect(brouillon.valeurs).toMatchObject({ nom: "Jean Rey", soumission: "cle-1" });
 });
 
 it("visiteur connu avec une autre adresse : l'écran dit où part la confirmation", async () => {

@@ -12,7 +12,7 @@ import { normaliserContact, optionsEdition, refusContact, type OptionReservee } 
 import { DUREE_BROUILLON, cleBrouillon } from "./brouillons";
 import { Prevenir } from "./prevenir";
 import { createPortal } from "react-dom";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
 import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
@@ -131,6 +131,9 @@ type Props = {
   langueCave: Langue;
 };
 
+/** `coupure` : un envoi est resté sans réponse. `recharger` : l'adresse qui reprend la saisie sur la nouvelle version. */
+type EtatSaisie = EtatFormulaire & { titre?: string; coupure?: boolean; recharger?: string };
+
 export function Saisie(props: Props) {
   const { membre, reprise, edition } = props;
   const [brouillon, restaurer] = useState<Brouillon>();
@@ -191,28 +194,49 @@ function Formulaire({
   const donnees = { ...initial, ...dates, date, offreId, creneaux };
   const dernierJour = ajouterJours(initial.aujourdhui, HORIZON_SAISIE_CAVE_JOURS);
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
-  const [etat, envoyer, envoiEnCours] = useActionState<EtatFormulaire & { titre?: string }, FormData>(async (avant, fd) => {
+  const [etat, envoyer, envoiEnCours] = useActionState<EtatSaisie, FormData>(async (avant, fd) => {
     let resultat: EtatFormulaire;
+    const garderBrouillon = (reprise: string) => {
+      if (!membre) return false;
+      try {
+        const valeurs = Object.fromEntries([...fd.entries()].filter(([k]) =>
+          ["version", "soumission", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
+        sessionStorage.setItem(cleBrouillon(membre, reprise), JSON.stringify({ le: Date.now(), valeurs }));
+        return true;
+      } catch {
+        return false; // Le navigateur peut refuser le stockage.
+      }
+    };
     try {
       resultat = await action(avant, fd);
     } catch (e) {
       // Un enregistrement réussi redirige, et la redirection arrive ici comme une erreur : elle passe d'abord.
       unstable_rethrow(e);
       garderCle((cle) => cle ?? cleSoumission);
+      // EnCave a été mis à jour pendant la saisie : cette page ne peut plus enregistrer, réessayer ne servirait à rien.
+      if (unstable_isUnrecognizedActionError(e)) {
+        const reprise = crypto.randomUUID();
+        const gardee = garderBrouillon(reprise);
+        const suite = new URLSearchParams(edition ? {} : { o: offreId, d: String(fd.get("date") ?? ""), h: String(fd.get("heure") ?? ""), ...(visiteur && { v: visiteur.id }) });
+        if (gardee) suite.set("reprise", reprise);
+        return {
+          titre: "EnCave vient d'être mis à jour.",
+          erreur: gardee ? "Recharge la page : ta saisie est gardée." : "Recharge la page pour enregistrer. Note d'abord ce que tu as écrit.",
+          recharger: `/cave/${slug}/reservations/${edition ? `${edition.id}/modifier` : "nouvelle"}?${suite}`,
+        };
+      }
       // Sans réponse, l'envoi est peut-être arrivé : on dit « pas confirmée ». La clé de la saisie évite le doublon.
       if (e instanceof TypeError) return edition
-        ? { titre: "Le réseau a coupé : la modification n'est pas confirmée.", erreur: "Ta saisie reste ici. Réessaie quand le réseau revient." }
+        ? { titre: "Le réseau a coupé : la modification n'est pas confirmée.", erreur: "Ta saisie reste ici. Réessaie quand le réseau revient.", coupure: true }
         : { titre: "Le réseau a coupé : la réservation n'est pas confirmée.", erreur: "Ta saisie reste ici. Réessaie quand le réseau revient : elle ne sera jamais enregistrée deux fois." };
-      return { titre: "Un problème est survenu de notre côté.", erreur: "Ta saisie reste ici, réessaie." };
+      return { titre: "Un problème est survenu de notre côté.", erreur: "Ta saisie reste ici, réessaie.", coupure: true };
     }
+    // Le premier envoi a pu passer sans réponse : la réservation a peut-être changé à cause de lui.
+    if (edition && avant.coupure && resultat?.erreur === MESSAGES_RESERVATION.perimee) return { ...resultat, titre: "Ta modification est peut-être déjà enregistrée." };
     // La saisie est une autre visite que celle du premier envoi : le prochain envoi porte une clé neuve.
     if (resultat?.premierEnvoi) garderCle(crypto.randomUUID());
     if (resultat?.connexion && resultat.reprise && membre) {
-      try {
-        const valeurs = Object.fromEntries([...fd.entries()].filter(([k]) =>
-          ["version", "soumission", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
-        sessionStorage.setItem(cleBrouillon(membre, resultat.reprise), JSON.stringify({ le: Date.now(), valeurs }));
-      } catch { /* La connexion reste accessible même sans stockage. */ }
+      garderBrouillon(resultat.reprise); // La connexion reste accessible même sans stockage.
       window.location.assign(resultat.connexion);
     }
     return resultat;
@@ -615,6 +639,7 @@ function Formulaire({
             {etat.premierEnvoi && (
               <a className="ec-btn" href={`/cave/${slug}/reservations/${etat.premierEnvoi}`} target="_blank" rel="noreferrer">Voir la première réservation</a>
             )}
+            {etat.recharger && <a className="ec-btn" href={etat.recharger}>Recharger la page</a>}
             {etat.erreur === MESSAGES_RESERVATION.perimee && edition && (
               <a className="ec-btn" href={`/cave/${slug}/reservations/${edition.id}/modifier`}>Recharger la réservation</a>
             )}
@@ -635,7 +660,7 @@ function Formulaire({
         <span className="nb-total">
           {prixManquant ? "Prix à convenir" : montant === null ? "Sur devis : tu chiffres ensuite" : montant ? <b className="num">{formaterChf(montant)}</b> : "Gratuit"}
         </span>
-        <button type="submit" className="ec-btn ec-btn--primary" disabled={prixManquant || !!etat.connexion || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || (!offre.surDemande && !heure)}>
+        <button type="submit" className="ec-btn ec-btn--primary" disabled={prixManquant || !!etat.connexion || !!etat.recharger || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || (!offre.surDemande && !heure)}>
           {etat.connexion ? "Reconnexion…" : envoiEnCours ? "Enregistrement…" : libelle}
         </button>
       </div>

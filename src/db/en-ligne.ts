@@ -139,7 +139,7 @@ export async function lireModule(
     async (tx) => {
       const toutes = await chargerOffres(tx);
       const visibles = toutes.filter((o) => texteVisible(o, langue));
-      const dispo = await lireDisponibilites(tx);
+      const dispo = await lireDisponibilites(tx, undefined, dernierJour);
       const calc = toutes.map(enCalendrier);
       const ctx = contexteDe(cave, maintenant);
       const ouverts = (o: OffreEnBase, date: string) =>
