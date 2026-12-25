@@ -278,10 +278,11 @@ function Formulaire({
   const options = choixOptions.map(o => ({
     ...o, quantite: quantiteOption(quantites[o.id] ?? Number(brouillon?.[`quantite-${o.id}`] ?? o.quantite), n),
   }));
-  const tarifChange = !edition || edition.date !== date || edition.heure !== heure || edition.adultes !== adultes ||
+  const tarifChange = !edition || edition.adultes !== adultes ||
     edition.enfants !== enfants || options.some((o, i) => o.quantite !== choixOptions[i].quantite);
   const montant = tarifChange || edition.montantCentimes === undefined
     ? montantReservation(offre, adultes, enfants, options, edition?.prixDevisCentimes) : edition.montantCentimes;
+  const prixManquant = edition?.montantCentimes != null && montant === null;
   const { email, telephone } = normaliserContact(contact);
   const changement = edition && (edition.date !== date || edition.heure !== heure || edition.adultes + edition.enfants !== n);
   const envoi = !passe && (edition ? edition.envoi && changement :
@@ -562,11 +563,12 @@ function Formulaire({
             ? "Le reste se règle sur place." : edition.paye > montant ? "Vérifie le trop-perçu. Aucun remboursement automatique." : "Tout est réglé."}</p>}
         </div>
       )}
+      {prixManquant && <p role="alert">{MESSAGES_RESERVATION.surDevis}</p>}
       <div className="sh-foot nb-foot">
         <span className="nb-total">
-          {montant === null ? "Sur devis : tu chiffres ensuite" : montant ? <b className="num">{formaterChf(montant)}</b> : "Gratuit"}
+          {prixManquant ? "Prix à convenir" : montant === null ? "Sur devis : tu chiffres ensuite" : montant ? <b className="num">{formaterChf(montant)}</b> : "Gratuit"}
         </span>
-        <button type="submit" className="ec-btn ec-btn--primary" disabled={!!etat.connexion || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || (!offre.surDemande && !heure)}>
+        <button type="submit" className="ec-btn ec-btn--primary" disabled={prixManquant || !!etat.connexion || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || (!offre.surDemande && !heure)}>
           {etat.connexion ? "Reconnexion…" : envoiEnCours ? "Enregistrement…" : libelle}
         </button>
       </div>

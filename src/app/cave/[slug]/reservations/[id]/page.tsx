@@ -64,6 +64,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
   // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
   const paye = payeNet(r.paiements);
+  const tropPercu = r.montantCentimes != null && r.montantCentimes >= 0 ? Math.max(0, paye - r.montantCentimes) : 0;
   const annulee = (STATUTS_ANNULES as readonly string[]).includes(r.statut);
   const encaissement = etatEncaissement({ mode: r.offre.modePaiement, montantCentimes: r.montantCentimes, paye, rembourse: remboursePar(r.paiements), annulee, aPayer: r.statut === "a_payer" });
   const mouvements = r.paiements.filter((p) => p.etat === "reussi");
@@ -342,7 +343,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                   <form action={rembourser.bind(null, slug, id)} className="form">
                     <label className="ec-field">
                       <span className="ec-label">Montant, en CHF</span>
-                      <input className="ec-input" name="montant" inputMode="decimal" required defaultValue={paye / 100} />
+                      <input className="ec-input" name="montant" inputMode="decimal" required defaultValue={tropPercu > 0 ? tropPercu / 100 : ""} />
                       <span className="ec-help">Au plus {formaterChf(paye)}. {prevenu ? "Le visiteur reçoit un message dans sa langue." : <Prevenir telephone={v.telephone} />}</span>
                     </label>
                     <label className="ec-field">

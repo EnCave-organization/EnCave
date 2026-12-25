@@ -123,18 +123,7 @@ export function annulerParVisiteur(cave: Cave, jeton: string, maintenant: Date, 
 export async function changerHeureParVisiteur(cave: Cave, jeton: string, heure: string, maintenant: Date, b?: Base): Promise<void> {
   // E2.6 — Les agendas reliés périmés sont relus avant de vérifier que l'heure est libre.
   await actualiserAgendas(cave, maintenant, DELAI_CREATION_MS, b);
-  const r = await lireParJeton(cave, jeton, maintenant, b);
-  if (!r || r.etat !== "modifiable" || !r.autresHeures.some((h) => h.heure === heure)) refuser();
-  const ligne = (await avecCave(cave.id, (tx) => parJeton(tx, jeton), b)) ?? refuser();
-  await modifierReservation(
-    cave,
-    ligne.id,
-    { date: ligne.date, heure, adultes: ligne.adultes, enfants: ligne.enfants, remarques: ligne.remarques, forcer: false },
-    maintenant,
-    b,
-    "deplacee",
-    "visiteur",
-  );
+  await modifierReservation(cave, jeton, { parVisiteur: true, heure }, maintenant, b, "deplacee");
 }
 
 /** E3.8 — Le visiteur accepte le prix proposé par la cave. */

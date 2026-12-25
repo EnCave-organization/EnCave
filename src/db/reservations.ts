@@ -7,7 +7,7 @@ import { verrouiller } from "./limites";
 import { abandonnerEnAttente, rembourserALAnnulation } from "./argent";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { lieuDans } from "@/domaine/offres/regles";
-import type { DonneesMessage } from "@/domaine/notifications/regles";
+import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
 import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
 import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
@@ -126,12 +126,12 @@ async function controlerPlace(
   personnes: number,
   forcer: boolean,
   maintenant: Date,
-  exclure?: string,
-  passeConfirme = false,
+  { exclure, passeConfirme, parVisiteur }: { exclure?: string; passeConfirme?: boolean; parVisiteur?: boolean },
 ) {
   if (!estDateLocale(date) || !estHeureLocale(heure) || !instantDepuis(date, heure)) refuser(MESSAGES_RESERVATION.date);
   const c = await creneauVise(tx, cave, o, date, heure, maintenant, exclure);
   if (!c) refuser(MESSAGES_RESERVATION.heure);
+  if (parVisiteur && (o.modeDisponibilite === "sur_demande" || c.etat !== "ouvert")) refuser(MESSAGES_RESERVATION.heure);
   if (c.debut <= maintenant && !passeConfirme) refuser(MESSAGES_RESERVATION.passe);
   const place = c.etat === "passe" ? { ...c, etat: "ouvert" as const } : c;
   const refus = verifierPlace(place, personnes, forcer);
@@ -266,7 +266,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
     if (precedente) return { id: precedente.id, numero: precedente.numero };
   }
   const o = await offreVerrouillee(tx, s.offreId);
-  const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, undefined, s.passeConfirme);
+  const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, { passeConfirme: s.passeConfirme });
   const langue = s.langue as Langue;
   const options = await optionsChoisies(tx, o.id, s.options.map(c => ({ ...c, quantite: quantiteOption(c.quantite, s.adultes + s.enfants) })));
   const surDevis = o.modePrix === "sur_devis";
@@ -432,20 +432,26 @@ export function marquerPresence(caveId: string, id: string, statut: "venue" | "a
 /** E3.6 — Modifier date, heure, personnes, remarque, avec contrôle des places. Le visiteur est prévenu si la visite change. */
 export function modifierReservation(
   cave: Cave,
-  id: string,
-  changement: ChangementReservation | Pick<ChangementReservation, "date" | "heure" | "version">,
+  idOuJeton: string,
+  changement: ChangementReservation | Pick<ChangementReservation, "date" | "heure" | "version"> | { parVisiteur: true; heure: string },
   maintenant: Date,
   b?: Base,
   action = "modifiee",
-  par: Acteur = "cave",
 ): Promise<void> {
   return avecCave(
     cave.id,
     async (tx) => {
-      const r = await reservationDeLaCave(tx, id, changement.version);
+      const parVisiteur = "parVisiteur" in changement;
+      const par = parVisiteur ? "visiteur" : "cave";
+      const r = parVisiteur
+        ? (await parJeton(tx, idOuJeton, true)) ?? refuser(MESSAGES_RESERVATION.introuvable)
+        : await reservationDeLaCave(tx, idOuJeton, changement.version);
+      const id = r.id;
+      if (parVisiteur && (r.heure === changement.heure || etatLien(r, r.annulationGratuiteHeures, maintenant) !== "modifiable")) refuser(MESSAGES_RESERVATION.action);
       // Le déplacement reprend le groupe sous le même verrou, sans seconde transaction.
-      const c: ChangementReservation = "adultes" in changement ? changement : {
-        ...changement, adultes: r.adultes, enfants: r.enfants, remarques: r.remarques, forcer: false,
+      const c: ChangementReservation = !parVisiteur && "adultes" in changement ? changement : {
+        date: parVisiteur ? r.date : changement.date, heure: changement.heure,
+        adultes: r.adultes, enfants: r.enfants, remarques: r.remarques, forcer: false,
       };
       if (!Number.isInteger(c.adultes) || c.adultes < 1) refuser(MESSAGES_RESERVATION.adultes);
       if (!Number.isInteger(c.enfants) || c.enfants < 0) refuser(MESSAGES_RESERVATION.enfants);
@@ -455,7 +461,9 @@ export function modifierReservation(
       const avant = r.adultes + r.enfants;
       const apres = c.adultes + c.enfants;
       const deplacee = r.date !== c.date || r.heure !== c.heure;
-      const { forcee, fermetureEtDepassement } = deplacee || apres > avant ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, id) : { forcee: false, fermetureEtDepassement: false };
+      const { forcee, fermetureEtDepassement } = deplacee || apres > avant
+        ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, { exclure: id, parVisiteur })
+        : { forcee: false, fermetureEtDepassement: false };
       const changements: string[] = [];
       if (deplacee) changements.push(`déplacée au ${libelleJour(c.date, { debutDePhrase: false })}, ${c.heure}`);
       if (apres !== avant) changements.push(`passée de ${avant} à ${apres} personnes`);
@@ -481,8 +489,9 @@ export function modifierReservation(
         }
       }
       if (!changements.length) return;
-      const tarifChange = deplacee || c.adultes !== r.adultes || c.enfants !== r.enfants || optionsModifiees;
+      const tarifChange = c.adultes !== r.adultes || c.enfants !== r.enfants || optionsModifiees;
       const montant = tarifChange ? montantReservation(o, c.adultes, c.enfants, options, r.prixDevisCentimes) : r.montantCentimes;
+      if (r.montantCentimes !== null && montant === null) refuser(MESSAGES_RESERVATION.surDevis);
       if (c.montantAffiche !== undefined && c.montantAffiche !== montant) refuser(MESSAGES_RESERVATION.perimee);
       await tx
         .update(reservations)
