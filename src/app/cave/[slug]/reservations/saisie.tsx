@@ -4,22 +4,23 @@
  * Changer d'offre ou de jour recalcule les créneaux localement sans perdre ce qui est déjà tapé.
  * Le serveur contrôle de nouveau les places à l'enregistrement : ce que l'écran montre n'est qu'une aide.
  */
-import { useActionState, useEffect, useState, useMemo } from "react";
-import { ajouterJours, instantDepuis, lundiDe } from "@/domaine/calendrier/heure";
-import { creneauxDuJour, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
+import { useActionState, useEffect, useRef, useState, useMemo } from "react";
+import { ajouterJours, estHeureLocale, instantDepuis, lundiDe } from "@/domaine/calendrier/heure";
+import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
-import { normaliserContact, optionsEdition, type OptionReservee } from "@/domaine/reservations/regles";
+import { normaliserContact, optionsEdition, refusContact, type OptionReservee } from "@/domaine/reservations/regles";
 import { DUREE_BROUILLON, cleBrouillon } from "./brouillons";
 import { Prevenir } from "./prevenir";
 import { createPortal } from "react-dom";
+import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
 import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { FeuilleCalendrier, SelecteurDate } from "@/composants/selecteur-date";
-import { libelleJour, libelleJourRelatif, libellePuceJour } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif, libellePuceJour } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
-import { CANAUX_SAISIE, heureRetenue, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { CANAUX_SAISIE, heureRetenue, HORIZON_SAISIE_CAVE_JOURS, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
 import type { DonneesSaisie } from "./saisie-donnees";
 import { texteManques } from "@/domaine/offres/regles";
@@ -130,6 +131,9 @@ type Props = {
   langueCave: Langue;
 };
 
+/** `coupure` : un envoi est resté sans réponse. `recharger` : l'adresse qui reprend la saisie sur la nouvelle version. */
+type EtatSaisie = EtatFormulaire & { titre?: string; coupure?: boolean; recharger?: string };
+
 export function Saisie(props: Props) {
   const { membre, reprise, edition } = props;
   const [brouillon, restaurer] = useState<Brouillon>();
@@ -165,6 +169,9 @@ function Formulaire({
   const [choix, setChoix] = useState<{ offreId: string; date: string } | undefined>(
     brouillon?.date ? { offreId: initial.offreId, date: brouillon.date } : undefined,
   );
+  // Après un essai sans réponse, la clé reste celle de la saisie : quitter l'écran et y revenir en apporte une neuve, donc un doublon. Se reconnecter aussi : le brouillon la garde.
+  // Jamais gardée après un succès : la réservation suivante serait prise pour la précédente.
+  const [cleGardee, garderCle] = useState(brouillon?.soumission || undefined);
   const [accepte, setAccepte] = useState(false);
   const offreId = choix?.offreId ?? initial.offreId;
   const date = choix?.date ?? initial.date;
@@ -185,24 +192,71 @@ function Formulaire({
     return creneauxDuJour(grille, date, calendrier.offres, calendrier.dispo, calendrier.ctx).filter(c => !c.horsGrille);
   }, [choix, grille, calendrier, date, initial]);
   const donnees = { ...initial, ...dates, date, offreId, creneaux };
+  const dernierJour = ajouterJours(initial.aujourdhui, HORIZON_SAISIE_CAVE_JOURS);
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
-  const [etat, envoyer, envoiEnCours] = useActionState<EtatFormulaire, FormData>(async (avant, fd) => {
-    const resultat = await action(avant, fd);
-    if (resultat?.connexion && resultat.reprise && membre) {
+  const [etat, envoyer, envoiEnCours] = useActionState<EtatSaisie, FormData>(async (avant, fd) => {
+    let resultat: EtatFormulaire;
+    const garderBrouillon = (reprise: string) => {
+      if (!membre) return false;
       try {
         const valeurs = Object.fromEntries([...fd.entries()].filter(([k]) =>
-          ["version", "date", "heure", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
-        sessionStorage.setItem(cleBrouillon(membre, resultat.reprise), JSON.stringify({ le: Date.now(), valeurs }));
-      } catch { /* La connexion reste accessible même sans stockage. */ }
+          ["version", "soumission", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
+        sessionStorage.setItem(cleBrouillon(membre, reprise), JSON.stringify({ le: Date.now(), valeurs }));
+        return true;
+      } catch {
+        return false; // Le navigateur peut refuser le stockage.
+      }
+    };
+    try {
+      resultat = await action(avant, fd);
+    } catch (e) {
+      // Un enregistrement réussi redirige, et la redirection arrive ici comme une erreur : elle passe d'abord.
+      unstable_rethrow(e);
+      garderCle((cle) => cle ?? cleSoumission);
+      // EnCave a été mis à jour pendant la saisie : cette page ne peut plus enregistrer, réessayer ne servirait à rien.
+      if (unstable_isUnrecognizedActionError(e)) {
+        const reprise = crypto.randomUUID();
+        const gardee = garderBrouillon(reprise);
+        const suite = new URLSearchParams(edition ? {} : { o: offreId, d: String(fd.get("date") ?? ""), h: String(fd.get("heure") ?? ""), ...(visiteur && { v: visiteur.id }) });
+        if (gardee) suite.set("reprise", reprise);
+        return {
+          titre: "EnCave vient d'être mis à jour.",
+          erreur: gardee ? "Recharge la page : ta saisie est gardée." : "Recharge la page pour enregistrer. Note d'abord ce que tu as écrit.",
+          recharger: `/cave/${slug}/reservations/${edition ? `${edition.id}/modifier` : "nouvelle"}?${suite}`,
+        };
+      }
+      // Sans réponse, l'envoi est peut-être arrivé : on dit « pas confirmée ». La clé de la saisie évite le doublon.
+      if (e instanceof TypeError) return edition
+        ? { titre: "Le réseau a coupé : la modification n'est pas confirmée.", erreur: "Ta saisie reste ici. Réessaie quand le réseau revient.", coupure: true }
+        : { titre: "Le réseau a coupé : la réservation n'est pas confirmée.", erreur: "Ta saisie reste ici. Réessaie quand le réseau revient : elle ne sera jamais enregistrée deux fois." };
+      return { titre: "Un problème est survenu de notre côté.", erreur: "Ta saisie reste ici, réessaie.", coupure: true };
+    }
+    // Le premier envoi a pu passer sans réponse : la réservation a peut-être changé à cause de lui.
+    if (edition && avant.coupure && resultat?.erreur === MESSAGES_RESERVATION.perimee) return { ...resultat, titre: "Ta modification est peut-être déjà enregistrée." };
+    // La saisie est une autre visite que celle du premier envoi : le prochain envoi porte une clé neuve.
+    if (resultat?.premierEnvoi) garderCle(crypto.randomUUID());
+    if (resultat?.connexion && resultat.reprise && membre) {
+      garderBrouillon(resultat.reprise); // La connexion reste accessible même sans stockage.
       window.location.assign(resultat.connexion);
     }
     return resultat;
   }, {});
+  /** Au téléphone, le bandeau naît sous la barre du bas : on l'amène à l'écran, sinon rien ne semble s'être passé. */
+  const bandeau = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Avec accolades : Chrome rend une promesse, que React prendrait pour un nettoyage.
+    bandeau.current?.scrollIntoView?.({ block: "center" });
+  }, [etat]);
   const [adultesSaisis, setAdultes] = useState(brouillon?.adultes ? Number(brouillon.adultes) : edition?.adultes ?? demande?.adultes ?? undefined);
   const [enfants, setEnfants] = useState(brouillon?.enfants ? Number(brouillon.enfants) : edition?.enfants ?? demande?.enfants ?? 0);
   const [forcer, setForcer] = useState(false);
   const [calendrierOuvert, setCalendrierOuvert] = useState(false);
-  const [heureChoisie, setHeure] = useState(brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "");
+  const depart = brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "";
+  const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
+  /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
+  const [voulue, setVoulue] = useState(!!heureChoisie);
+  /** « Autre heure » : l'heure tapée hors de la grille reste, quel que soit le jour ou l'offre (E3). */
+  const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
   const [quantites, setQuantites] = useState<Record<string, number>>({});
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
   const [langue, setLangue] = useState<Langue>((brouillon?.langue as Langue) ?? demande?.langue ?? visiteur?.langue ?? langueCave);
@@ -237,12 +291,16 @@ function Formulaire({
   const ecart = (h: string) => Math.abs(minutes(h) - minutes(heureChoisie));
   const proche = heureChoisie && creneaux.reduce((meilleure, c) =>
     !meilleure || ecart(c.heure) < ecart(meilleure) ? c.heure : meilleure, "");
-  const heure = offre?.surDemande ? heureChoisie : proche || heureRetenue(creneaux, "", n) || creneaux[0]?.heure || "";
+  const enLibre = !offre?.surDemande && (libre || !creneaux.length);
+  const heure = offre?.surDemande ? heureChoisie : enLibre ? (libre || voulue ? heureChoisie : "") : proche || heureRetenue(creneaux, "", n) || creneaux[0]?.heure || "";
   const instant = heure && instantDepuis(date, heure);
   const passe = creneaux.some(c => c.heure === heure && c.etat === "passe") || !!(instant && calendrier && instant <= calendrier.ctx.maintenant);
   /** Changer le nombre de personnes garde l'heure affichée : elle ne saute jamais toute seule (campagne métier du 3.12.2026). */
   const garderHeure = (changer: (v: number) => void) => (v: number) => (changer(v), setHeure(heure), setForcer(false));
-  const courant = offre?.surDemande ? undefined : creneaux.find((c) => c.heure === heure);
+  const courant = offre?.surDemande ? undefined : creneaux.find((c) => c.heure === heure) ??
+    (grille && calendrier ? creneauAHeure(grille, date, heure, calendrier.offres, calendrier.dispo, calendrier.ctx) : undefined);
+  /** Une heure libre ne ferme pas le créneau voisin aux visiteurs : la cave doit le savoir. */
+  const enLigne = enLibre && grille && calendrier && date <= initial.horizon ? creneauxOuvertsPendant(creneaux, grille, date, heure, calendrier.ctx) : [];
   const probleme = courant
     ? ETATS_FERMES[courant.etat] && courant.etat !== "passe"
       ? MESSAGES_RESERVATION[courant.etat as "bloque" | "ferme" | "occupe" | "externe"]
@@ -254,6 +312,15 @@ function Formulaire({
   const aller = (m: { o?: string; d?: string }) => {
     setChoix({ offreId: m.o ?? offreId, date: m.d ?? date });
     setHeure(heure || heureChoisie);
+    if (offre?.surDemande && voulue && heureChoisie) setLibre(true);
+    setForcer(false);
+    setAccepte(false);
+  };
+
+  const choisirHeure = (h: string, horsGrille: boolean) => {
+    setHeure(h);
+    setVoulue(true);
+    setLibre(horsGrille);
     setForcer(false);
     setAccepte(false);
   };
@@ -285,7 +352,7 @@ function Formulaire({
   const prixManquant = edition?.montantCentimes != null && montant === null;
   const { email, telephone } = normaliserContact(contact);
   const changement = edition && (edition.date !== date || edition.heure !== heure || edition.adultes + edition.enfants !== n);
-  const envoi = !passe && (edition ? edition.envoi && changement :
+  const envoi = !passe && !refusContact(contact) && (edition ? edition.envoi && changement :
     offre.modePrix !== "sur_devis" && (visiteur ? visiteur.envoi : connu?.envoi ?? (email && initial.envoiEmail)));
 
   const libelle = !edition && offre.modePrix === "sur_devis" ? "Enregistrer la demande"
@@ -295,7 +362,7 @@ function Formulaire({
     <form action={envoyer} onReset={e => e.preventDefault()} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
       {brouillon && <p role="status">Saisie retrouvée. Vérifie-la avant d’enregistrer.</p>}
       {edition && <input type="hidden" name="version" value={edition.version} />}
-      {!edition && <input type="hidden" name="soumission" value={cleSoumission} />}
+      {!edition && <input type="hidden" name="soumission" value={cleGardee ?? cleSoumission} />}
       <input type="hidden" name="offre" value={offre.id} />
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
 
@@ -343,11 +410,11 @@ function Formulaire({
         <div className="row2 keep">
           <label className="ec-field">
             <span className="ec-label">Date</span>
-            <SelecteurDate nom="date" libelle="Date" valeur={date} surChangement={d => aller({ d })} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={donnees.horizon} requis />
+            <SelecteurDate nom="date" libelle="Date" valeur={date} surChangement={d => aller({ d })} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={dernierJour} requis />
           </label>
           <label className="ec-field">
             <span className="ec-label">Heure</span>
-            <input className="ec-input" type="time" name="heure" required value={heure} onChange={e => { setHeure(e.target.value); setAccepte(false); }} />
+            <input className="ec-input" type="time" name="heure" required value={heure} onChange={e => choisirHeure(e.target.value, false)} />
           </label>
         </div>
       ) : (
@@ -365,7 +432,7 @@ function Formulaire({
               ))}
               <button type="button" className="ec-chip nb-plus" aria-haspopup="dialog" aria-pressed={!donnees.jours.includes(donnees.date)} onClick={() => setCalendrierOuvert(true)}>
                 <Icone icone={Calendar} />
-                {donnees.jours.includes(donnees.date) ? "Plus tard" : libelleJourRelatif(donnees.date, donnees.aujourdhui)}
+                {donnees.jours.includes(donnees.date) ? "Plus tard" : avecAnnee(libelleJourRelatif(donnees.date, donnees.aujourdhui), donnees.date, donnees.aujourdhui)}
               </button>
             </div>
             {calendrierOuvert && (
@@ -373,8 +440,9 @@ function Formulaire({
                 titre="Choisir le jour"
                 aujourdhui={donnees.aujourdhui}
                 min={donnees.aujourdhui}
-                max={donnees.horizon}
+                max={dernierJour}
                 ouverts={donnees.ouverts}
+                sansCreneau
                 choisi={donnees.date}
                 surChoix={(d) => aller({ d })}
                 surFermeture={() => setCalendrierOuvert(false)}
@@ -384,21 +452,41 @@ function Formulaire({
           <fieldset className="ec-field">
             <legend className="ec-label">Heure</legend>
             {heure && heureChoisie && heure !== heureChoisie && <p role="status">L&apos;heure a changé : {heure}</p>}
-            {creneaux.length ? (
+            {creneaux.length > 0 ? (
               <div className="chips">
                 {creneaux.map((c) => {
                   const ferme = ETATS_FERMES[c.etat];
                   return (
                     <label key={c.heure} className={`ec-chip nb-heure${c.restantes < n || ferme ? " is-plein" : ""}`}>
-                      <input type="radio" name="heure" value={c.heure} checked={c.heure === heure} onChange={() => (setHeure(c.heure), setForcer(false), setAccepte(false))} disabled={!!edition && c.etat === "passe"} />
+                      <input type="radio" name="heure" value={c.heure} checked={!enLibre && c.heure === heure} onChange={() => choisirHeure(c.heure, false)} disabled={!!edition && c.etat === "passe"} />
                       <span className="num">{c.heure}</span>
                       <small>{ferme ?? (c.restantes ? `${c.restantes} libres` : "complet")}</small>
                     </label>
                   );
                 })}
+                <label className="ec-chip nb-heure">
+                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => choisirHeure("", true)} />
+                  Autre heure
+                </label>
               </div>
             ) : (
-              <p className="quiet">Pas de créneau ce jour pour cette offre.</p>
+              <p className="quiet">Pas de créneau ce jour pour cette offre. Indique l&apos;heure.</p>
+            )}
+            {enLibre && (
+              <>
+                <input type="hidden" name="libre" value="oui" />
+                {/* Avec des créneaux, c'est la pastille « Autre heure » cochée qui poste l'heure tapée. */}
+                <input className="ec-input num nb-libre" type="time" name={creneaux.length ? undefined : "heure"} aria-label="Heure de la visite" required autoFocus={libre && !heure} value={heure} onChange={(e) => choisirHeure(e.target.value, true)} />
+                {/* Un téléphone réglé en anglais affiche « 02:30 PM » : l'heure retenue est redite sur 24 heures. */}
+                {heure && <p className="ec-help num">Heure notée : {heure}</p>}
+              </>
+            )}
+            {enLigne.length > 0 && (
+              <p className="ec-help" role="status">
+                {enLigne.length > 1
+                  ? `Les créneaux de ${enLigne.join(" et ")} restent ouverts en ligne. Bloque-les dans l'agenda si tu n'as pas la place pour tous.`
+                  : `Le créneau de ${enLigne[0]} reste ouvert en ligne. Bloque-le dans l'agenda si tu n'as pas la place pour les deux.`}
+              </p>
             )}
           </fieldset>
         </>
@@ -446,7 +534,7 @@ function Formulaire({
                   className="ec-input"
                   name="contact"
                   autoComplete="off"
-                  placeholder="Téléphone ou e-mail"
+                  placeholder="Téléphone, e-mail ou les deux"
                   value={contact}
                   onChange={(e) => {
                     setContact(e.target.value);
@@ -539,15 +627,19 @@ function Formulaire({
         </label>
       )}
       <p className="quiet" role="status">
-        {passe ? "Aucun message ne sera envoyé." : envoi ? "Le visiteur reçoit une confirmation par e-mail." :
+        {passe ? "Aucun message ne sera envoyé." : envoi ? (connu?.adresseFiche ? `La confirmation part à l'adresse de sa fiche : ${connu.adresseFiche}.` : "Le visiteur reçoit une confirmation par e-mail.") :
           <Prevenir telephone={edition?.telephone ?? visiteur?.telephone ?? telephone} />}
       </p>
 
       {etat.erreur && (
-        <div className="banner banner--attention" role="alert">
+        <div ref={bandeau} className="banner banner--attention" role="alert">
           <span className="t">
-            <b>Pas enregistré</b>
+            <b>{etat.titre ?? "Pas enregistré"}</b>{" "}
             {etat.erreur}
+            {etat.premierEnvoi && (
+              <a className="ec-btn" href={`/cave/${slug}/reservations/${etat.premierEnvoi}`} target="_blank" rel="noreferrer">Voir la première réservation</a>
+            )}
+            {etat.recharger && <a className="ec-btn" href={etat.recharger}>Recharger la page</a>}
             {etat.erreur === MESSAGES_RESERVATION.perimee && edition && (
               <a className="ec-btn" href={`/cave/${slug}/reservations/${edition.id}/modifier`}>Recharger la réservation</a>
             )}
@@ -568,7 +660,7 @@ function Formulaire({
         <span className="nb-total">
           {prixManquant ? "Prix à convenir" : montant === null ? "Sur devis : tu chiffres ensuite" : montant ? <b className="num">{formaterChf(montant)}</b> : "Gratuit"}
         </span>
-        <button type="submit" className="ec-btn ec-btn--primary" disabled={prixManquant || !!etat.connexion || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || (!offre.surDemande && !heure)}>
+        <button type="submit" className="ec-btn ec-btn--primary" disabled={prixManquant || !!etat.connexion || !!etat.recharger || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || (!offre.surDemande && !heure)}>
           {etat.connexion ? "Reconnexion…" : envoiEnCours ? "Enregistrement…" : libelle}
         </button>
       </div>
