@@ -114,7 +114,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts:93` (glisser une réservation au téléphone) a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
-- Agent `tech-lead` : il lit le web avec `Bash`, `Write` et `Edit`, et une routine peut l'appeler. Même risque que celui relevé par Codex sur la PR #163 (une page piégée qui lui donne des ordres) ; à restreindre comme le `directeur-produit`.
 - Même offre ouverte dans deux onglets : enregistrer le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158).
 - `amorce.test.ts` découpe ses chemins sur « / » et échouerait sous Windows (non relancé).
 - L'alerte du soir compte tous les échecs depuis toujours (#130).
