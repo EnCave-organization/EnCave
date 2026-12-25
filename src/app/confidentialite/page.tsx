@@ -48,7 +48,7 @@ export default function PageConfidentialite() {
       <p>EnCave ne pose que des cookies utiles à son fonctionnement : rester connecté ({SESSION_JOURS} jours), garder une saisie en cours, et savoir pendant une journée qu&apos;un visiteur vient d&apos;un assistant IA. Pas de publicité ni de mesure d&apos;audience. Une cave qui relie son WhatsApp ouvre une fenêtre de Meta, qui peut poser ses propres cookies.</p>
 
       <h2 className="ec-card-title">L&apos;intelligence artificielle</h2>
-      <p>L&apos;IA reçoit le texte utile à la tâche. Quand elle lit la demande d&apos;un visiteur ou répond à une question de la cave, ce texte peut contenir un nom, un contact ou une remarque. Il est traité en Europe et n&apos;est pas conservé par les fournisseurs d&apos;IA. L&apos;assistant prépare. La cave décide, ou choisit elle-même les réponses qui partent toutes seules.</p>
+      <p>L&apos;IA reçoit le texte utile à la tâche, ou l&apos;enregistrement à transcrire. Quand elle lit la demande d&apos;un visiteur ou répond à une question de la cave, elle peut y trouver un nom, un contact ou une remarque. Tout est traité en Europe et n&apos;est pas conservé par les fournisseurs d&apos;IA. L&apos;assistant prépare. La cave décide, ou choisit elle-même les réponses qui partent toutes seules.</p>
 
       <h2 className="ec-card-title">Nos prestataires</h2>
       <ul>

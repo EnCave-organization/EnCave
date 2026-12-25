@@ -30,7 +30,9 @@ it.each([
 
 it("nomme chaque société qui reçoit des données", () => {
   const { container } = render(<PageConfidentialite />);
-  for (const nom of ["Vercel", "Neon", "Brevo", "OpenRouter", "GitHub", "Google", "Anthropic", "Stripe", "Meta"]) expect(container).toHaveTextContent(nom);
+  for (const nom of ["Vercel", "Neon", "Brevo", "OpenRouter", "GitHub", "Google", "Anthropic", "Stripe", "Meta"]) {
+    expect([...container.querySelectorAll("li > strong")].filter((e) => e.textContent!.startsWith(nom)), nom).toHaveLength(1);
+  }
 });
 
 it("la version enregistrée et la date affichée disent le même jour", () => {
