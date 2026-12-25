@@ -148,7 +148,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E1.3** Définir le prix : par personne, forfait par groupe, gratuit, ou « sur devis ». Tarif enfant optionnel.
 - **E1.4** Définir la durée, le nombre de personnes minimum et maximum, les langues proposées.
 - **E1.5** Ajouter des options payantes (planchette, raclette, bouteille offerte). Le visiteur relit celles qu'il a prises dans ses messages et sur son lien personnel, dans sa langue.
-- **E1.6** Ajouter des photos, le lieu de rendez-vous et les informations pratiques (accès, parking, accessibilité). Le visiteur lit ces informations dans le détail de la visite, dans sa confirmation, son rappel et l'avis de modification, et sur son lien personnel tant que la visite est à venir. Elles restent telles que la cave les a écrites, en français ; un visiteur allemand ou anglais est prévenu dans sa langue.
+- **E1.6** Ajouter des photos, le lieu de rendez-vous et les informations pratiques (accès, parking, accessibilité). Le visiteur lit ces informations dans le détail de la visite, dans sa confirmation, son rappel et l'avis de modification, et sur son lien personnel jusqu'au soir de la visite. Elles restent telles que la cave les a écrites, en français ; un visiteur allemand ou anglais est prévenu dans sa langue.
 - **E1.7** Rédiger le titre et la description en français ; l'IA propose l'allemand et l'anglais, la cave relit.
 - **E1.8** Dicter une offre par message vocal : l'IA remplit la fiche, la cave valide.
 - **E1.9** Choisir pour chaque offre le mode de confirmation (immédiate ou validation par la cave) et le délai minimum avant réservation.

@@ -4,6 +4,7 @@
  * les mots autour (« Téléphone », « Nous contacter »…) sont dits dans la langue du visiteur.
  */
 import type { Langue } from "@/domaine/offres/choix";
+import { numeroComposable } from "@/domaine/reservations/regles";
 import { COULEURS_COURRIEL as C, echapperHtml, type MessageRendu } from "./regles";
 
 type Coordonnees = { nom: string; adresse: string; telephone: string | null; email: string | null; siteWeb: string | null; signature: string };
@@ -32,7 +33,7 @@ export function rendreCourrielReponse(d: { langue: Langue; cave: Coordonnees; su
   const texte = [d.texte.trim(), ...(signature ? ["", signature] : []), "", "--", d.cave.nom, ...coordonnees.map(([k, v]) => `${k} : ${v}`)].join("\n");
 
   const lien = (k: string, v: string) =>
-    k === M.email ? `<a href="mailto:${h(v)}" style="color:${C.brand};text-decoration:none">${h(v)}</a>` : k === M.telephone ? `<a href="tel:${h(v.replace(/[^+\d]/g, ""))}" style="color:${C.brand};text-decoration:none">${h(v)}</a>` : k === M.site && d.cave.siteWeb ? `<a href="${h(d.cave.siteWeb)}" style="color:${C.brand};text-decoration:none">${h(v)}</a>` : h(v);
+    k === M.email ? `<a href="mailto:${h(v)}" style="color:${C.brand};text-decoration:none">${h(v)}</a>` : k === M.telephone && numeroComposable(v) ? `<a href="tel:${numeroComposable(v)}" style="color:${C.brand};text-decoration:none">${h(v)}</a>` : k === M.site && d.cave.siteWeb ? `<a href="${h(d.cave.siteWeb)}" style="color:${C.brand};text-decoration:none">${h(v)}</a>` : h(v);
 
   const html = `<!doctype html><html lang="${d.langue}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${h(d.sujet)}</title></head>
 <body style="margin:0;padding:24px 12px;background:${C.side};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${C.ink}">

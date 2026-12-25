@@ -27,10 +27,17 @@ it("à 10:05 le jour même : le téléphone, le parking, et pas « a eu lieu »"
   expect(screen.queryByText(/a eu lieu/)).toBeNull();
 });
 
-it("noté absent le jour même : il peut encore appeler", async () => {
-  r = { ...visite, statut: "absente" };
+it.each(["absente", "demandee", "a_payer"])("%s, le jour même après l'heure : il peut encore appeler, sans « a eu lieu » ni « confirmée »", async (statut) => {
+  r = { ...visite, statut };
   await ouvrir("2027-01-05T10:20:00+01:00");
   expect(screen.getByRole("link", { name: "027 746 12 34" })).toBeVisible();
+  expect(screen.queryByText(/a eu lieu|confirmée/)).toBeNull();
+});
+
+it("venu le jour même : la visite a eu lieu", async () => {
+  r = { ...visite, statut: "venue" };
+  await ouvrir("2027-01-05T12:00:00+01:00");
+  expect(screen.getByText(/a eu lieu/)).toBeVisible();
 });
 
 it("le lendemain : la visite a eu lieu, sans téléphone", async () => {

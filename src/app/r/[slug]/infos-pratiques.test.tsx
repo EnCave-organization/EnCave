@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { OffreModule } from "@/db/en-ligne";
 import type { Langue } from "@/domaine/offres/choix";
 import { DetailVisite } from "./detail";
@@ -26,7 +26,13 @@ const lien = async (cave = {}, r = {}) => {
 };
 const texteDeLaCave = () => screen.getByText((_, e) => e?.tagName === "SPAN" && e.textContent === INFOS);
 
-beforeEach(() => Object.assign(etat, { cave: {}, r: {} }));
+// La page compare la date de la visite à aujourd'hui : l'horloge est figée une semaine avant.
+beforeEach(() => {
+  Object.assign(etat, { cave: {}, r: {} });
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-25T12:00:00+01:00"));
+});
+afterEach(() => void vi.useRealTimers());
 
 it.each([["fr", "Informations pratiques", null], ["de", "Praktische Informationen", "Auf Französisch"], ["en", "Practical information", "In French"]] as const)(
   "S4 — le détail de la visite montre les informations pratiques (%s), annoncées comme du français", (langue, titre, mention) => {
@@ -50,8 +56,8 @@ it.each(["modifiable", "trop_tard", "attente", "devis"])("S4 — le lien personn
   expect(texteDeLaCave()).toHaveAttribute("lang", "fr");
 });
 
-it.each(["passee", "annulee"])("S4 et V2 — une visite %s ne montre plus ni accès ni téléphone", async (e) => {
-  const { container } = await lien({ telephone: "027 555 01 20" }, { etat: e });
+it.each([["passee", "2026-12-24"], ["annulee", "2027-01-01"]])("S4 et V2 — une visite %s ne montre plus ni accès ni téléphone", async (e, date) => {
+  const { container } = await lien({ telephone: "027 555 01 20" }, { etat: e, date });
   expect(container).not.toHaveTextContent("Praktische Informationen");
   expect(screen.queryByRole("link", { name: "027 555 01 20" })).toBeNull();
 });

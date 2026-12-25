@@ -55,15 +55,15 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
   const enService = offres.filter((o) => o.statut === "publiee" && !o.archiveeLe);
   const ctx = contexteDe(cave, maintenant);
   const horizon = ajouterJours(aujourdhui, cave.horizonJours);
-  const joursDe = (o: (typeof enService)[number], combien: number) =>
-    o.modeDisponibilite === "sur_demande" ? [] : joursOuverts(o, enService, dispo, ctx, aujourdhui, horizon, combien).jours;
-  /** Sans offre ni jour demandés : l'offre ouverte le plus tôt, la première de la liste à égalité. */
-  const offreParDefaut = () => {
-    if (voulue.date) return enService[0];
-    const prochaines = enService.map((o) => ({ o, jour: joursDe(o, 1)[0] })).filter((x) => x.jour);
-    return prochaines.length ? prochaines.reduce((a, b) => (b.jour < a.jour ? b : a)).o : enService[0];
+  /** Sans offre ni jour demandés : la première visite qui a encore de la place, la première offre de la liste à égalité. */
+  const premiereLibre = () => {
+    for (let jour = aujourdhui; jour <= horizon; jour = ajouterJours(jour, 1)) {
+      const libre = enService.find((o) => o.modeDisponibilite !== "sur_demande" && creneauxDuJour(o, jour, enService, dispo, ctx).some((c) => c.etat === "ouvert" && !c.horsGrille));
+      if (libre) return { offre: libre, jour };
+    }
   };
-  const offre = enService.find((o) => o.id === voulue.offreId) ?? (voulue.exclure ? undefined : offreParDefaut());
+  const defaut = voulue.offreId || voulue.date || voulue.exclure ? undefined : premiereLibre();
+  const offre = enService.find((o) => o.id === voulue.offreId) ?? (voulue.exclure ? undefined : defaut?.offre ?? enService[0]);
   const versSaisie = (o: (typeof enService)[number]): OffreSaisie => ({
     id: o.id,
     titre: titreOffre(o) || "Sans titre",
@@ -80,9 +80,9 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
   if (!offre) return { offres: [], offreId: "", date: aujourdhui, jours: [], ouverts: [], horizon, creneaux: [], aujourdhui };
 
   // Les sept pastilles. Le calendrier complet se calcule localement à partir des horaires.
-  const ouverts = joursDe(offre, JOURS_PROPOSES);
+  const ouverts = offre.modeDisponibilite === "sur_demande" ? [] : joursOuverts(offre, enService, dispo, ctx, aujourdhui, horizon, JOURS_PROPOSES).jours;
   const jours = ouverts.slice(0, JOURS_PROPOSES);
-  const date = voulue.date && estDateLocale(voulue.date) ? voulue.date : (jours[0] ?? aujourdhui);
+  const date = voulue.date && estDateLocale(voulue.date) ? voulue.date : (defaut?.jour ?? jours[0] ?? aujourdhui);
   const creneaux =
     offre.modeDisponibilite === "sur_demande"
       ? []

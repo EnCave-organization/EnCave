@@ -59,9 +59,9 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
   // Une réservation vivante porte une pastille courte ; une réservation annulée ou passée se dit en une phrase, plus bas.
   // Le jour même, l'heure passée ne veut pas dire que la visite a eu lieu : le client est peut-être en retard ou perdu.
   const aujourdhui = dateLocale(new Date());
-  const enCours = r.etat === "passee" && r.statut === "confirmee" && r.date === aujourdhui;
-  const vivante = enCours || (r.etat !== "annulee" && r.etat !== "passee");
   const pratique = r.etat !== "annulee" && r.date >= aujourdhui;
+  const vivante = r.etat === "passee" ? pratique && r.statut === "confirmee" : r.etat !== "annulee";
+  const terminee = r.etat === "passee" && (!pratique || r.statut === "venue");
   const ton = r.etat === "attente" || r.etat === "devis" || r.statut === "a_payer" ? "attente" : "ok";
   const etat = r.etat === "attente" ? T.attenteCave : r.etat === "devis" ? T.prixPropose : r.statut === "a_payer" ? TEXTES_MODULE[l].paiementTitre : T.confirmee;
 
@@ -134,7 +134,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           )}
         </dl>
         {r.etat === "annulee" && <p className="visiteur-note">{T.annulee}</p>}
-        {r.etat === "passee" && !enCours && <p className="visiteur-note">{T.passee}</p>}
+        {terminee && <p className="visiteur-note">{T.passee}</p>}
         {r.statut === "a_payer" && (
           <a className="ec-btn ec-btn--primary visiteur-bouton" href={`/r/${slug}/payer/${jeton}?lang=${l}`}>
             {TEXTES_MODULE[l].paiementTitre}
