@@ -158,6 +158,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 25.12.2026 — Les bureaux d'EnCave en direct
 - L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, vue en direct par Sam le 25.12.2026. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
+- À la demande de Sam (« juste la version live »), la page n'ouvre plus que le direct : plus de journée rejouée. Si le direct manque, elle dit pourquoi en haut de l'écran.
 
 ### Avant
 - 25.12.2026 — Claude en Sonnet 5.6 et Codex relisent toute la PR à chaque push (D-138). À juger après 10 PR : utilité et usage de l'abonnement.

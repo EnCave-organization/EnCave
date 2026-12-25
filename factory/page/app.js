@@ -31,6 +31,7 @@ let derniereCle = "";
 
 const DIRECT = "direct", RYTHME = 15_000;
 let enligne = null; // dernière lecture du dossier partagé
+let probleme = ""; // ce qui empêche de voir le direct
 
 function bornes(activites, releve) {
   const fin = Math.max(...activites.map((a) => Math.min(a.t1, releve ?? Infinity)).filter(Number.isFinite));
@@ -39,7 +40,7 @@ function bornes(activites, releve) {
 
 function journeesDe(donnees) {
   const releve = Date.parse(donnees.releveLe);
-  const note = donnees.direct ? "Rejoué depuis ce que les threads ont signalé, complété par GitHub. Les débuts lus sur GitHub sont estimés, sauf pour les tests." : `Rejoué depuis ${donnees.source}, relevé le ${nomDuJour.format(releve)} à ${heureLocale.format(releve)}. ` +
+  const note = `Rejoué depuis ${donnees.source}, relevé le ${nomDuJour.format(releve)} à ${heureLocale.format(releve)}. ` +
     "La fin de chaque tâche est exacte. Son début est estimé, sauf pour les tests.";
   return [...parJour(connues(donnees, releve), projet.fuseau)].reverse().map(([cle, activites]) => ({
     cle, titre: nomDuJour.format(activites[0].t0), note, activites, ...bornes(activites, releve) }));
@@ -48,26 +49,22 @@ function journeesDe(donnees) {
 // Le direct montre aujourd'hui, même si personne n'a encore commencé.
 function journeeEnDirect(donnees) {
   const activites = parJour(connues(donnees, Date.now() + 24 * 60 * MIN), projet.fuseau).get(jourDe(Date.now())) ?? [];
-  return { cle: DIRECT, titre: "En direct", activites, debut: Date.now() - MIN, fin: Date.now(),
+  return { cle: DIRECT, activites, debut: Date.now() - MIN, fin: Date.now(),
     note: "En direct : chaque thread signale ses agents, GitHub ajoute les tests et les fusions. Mise à jour toutes les 15 secondes." };
 }
 const jourDe = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: projet.fuseau, dateStyle: "short" }).format(t);
 
 async function charger() {
-  const donnees = enligne ?? await lire("donnees/activite.json");
+  // Avec le direct, la page ne montre que lui : aucune journée passée ni exemple.
+  if (projet.direct) { journees = [journeeEnDirect(enligne ?? { activites: [] })]; return; }
+  const donnees = await lire("donnees/activite.json");
   const exemples = await Promise.all((projet.exemples ?? []).map(async (e) => {
     const activites = connues(await lire(e.fichier));
     return activites.length && { cle: e.fichier, titre: e.titre, exemple: true, activites, ...bornes(activites),
       note: "Exemple inventé, d'après le déroulé normal d'une mission. Ce n'est pas une vraie journée." };
   }));
-  const vraies = journeesDe(donnees);
-  const direct = enligne ? [journeeEnDirect(enligne)] : [];
-  journees = [...direct, ...vraies, ...exemples.filter(Boolean)];
-  const garde = $("jour").value;
-  // Une liste inchangée n'est pas refaite : elle se refermerait sous le doigt.
-  if (journees.map((j) => j.cle).join() !== [...$("jour").options].map((o) => o.value).join())
-    $("jour").replaceChildren(...journees.map((j) => new Option(j.titre, j.cle)));
-  if (journees.some((j) => j.cle === garde)) $("jour").value = garde;
+  journees = [...journeesDe(donnees), ...exemples.filter(Boolean)];
+  $("jour").replaceChildren(...journees.map((j) => new Option(j.titre, j.cle)));
 }
 
 function ouvrirJournee() {
@@ -104,7 +101,7 @@ function afficher(sauter) {
   scene?.livrees(livrees);
   const n = etat.size;
   const derniere = enDirect && n === 0 ? journee.activites.filter((a) => a.t1 <= t).reduce((m, a) => Math.max(m, a.t1), 0) : 0;
-  $("resume").textContent = `${n === 0 ? `Personne au travail${derniere ? ` depuis ${heureLocale.format(derniere)}` : ""}` : n === 1 ? "1 agent au travail" : `${n} agents au travail`}, ` +
+  $("resume").textContent = probleme || `${n === 0 ? `Personne au travail${derniere ? ` depuis ${heureLocale.format(derniere)}` : ""}` : n === 1 ? "1 agent au travail" : `${n} agents au travail`}, ` +
     (livrees === 0 ? enDirect ? "rien de livré aujourd'hui" : "rien de livré encore" : `${livrees} ${livrees > 1 ? "livraisons" : "livraison"}`);
   afficherEquipe(etat);
   if (!$("journal").hidden) afficherJournal();
@@ -126,7 +123,7 @@ function afficherEquipe(etat) {
     const e = etat.get(id), agent = agents.get(id), jour = journee.activites.filter((a) => a.agent === id);
     l.li.className = e ? "occupe" : "";
     const autres = e?.enParallele ? `, et ${e.enParallele} en parallèle` : "";
-    l.statut.textContent = e ? e.activite.court + autres : jour.length ? `En pause · ${projet.salles.pause}` : enDirect ? "Pas encore appelé aujourd'hui" : "Aucune trace ce jour-là";
+    l.statut.textContent = e ? e.activite.court + autres : jour.length ? `En pause · ${projet.salles.pause}` : enDirect ? enligne ? "Pas encore appelé aujourd'hui" : "En attente du direct" : "Aucune trace ce jour-là";
     l.bouton.setAttribute("aria-expanded", id === choisi);
     l.fiche.hidden = id !== choisi;
     if (id !== choisi) continue;
@@ -233,12 +230,14 @@ function boucle(maintenant) {
 }
 requestAnimationFrame(boucle);
 
-if (projet.direct) brancher();
+if (projet.direct) {
+  dire("Connexion…", "Connexion au direct. Si Claude demande l'accès aux fichiers du projet, accepte.");
+  brancher();
+}
 
 async function brancher() {
-  const rejouee = " On montre la dernière journée enregistrée.";
   const fichiers = await globalThis.claude?.use?.("files");
-  if (!fichiers) { $("note").textContent = "Pour voir le direct, ouvre la page sur claude.ai avec ton compte." + rejouee; return; }
+  if (!fichiers) { dire("Direct indisponible", "Ouvre cette page sur claude.ai, avec ton compte, pour voir les agents."); return; }
   const lire = lecteur(fichiers, projet.direct.dossier);
 
   // Un seul passage à la fois, et aucun quand la page est cachée.
@@ -249,24 +248,28 @@ async function brancher() {
       const activites = await lire(maintenant, jourDe(maintenant));
       // Un résultat peut changer sans que personne ne commence ni ne finisse : l'écran se redessine alors.
       if (JSON.stringify(activites) !== JSON.stringify(enligne?.activites)) derniereCle = "";
-      enligne = { direct: true, releveLe: new Date(maintenant).toISOString(), activites };
+      enligne = { releveLe: maintenant, activites };
       await charger();
-      if (premier) { $("jour").value = DIRECT; ouvrirJournee(); }
-      else {
-        // La journée regardée, en direct ou rejouée, reçoit les nouvelles sans bouger l'heure affichée.
-        journee = journees.find((j) => j.cle === journee.cle) ?? journee;
-        $("temps").max = journee.fin;
-        $("note").textContent = journee.note;
-        afficher(false);
-      }
+      journee = journees[0];
+      dire("En direct");
+      afficher(premier);
     } catch (erreur) {
       console.error(erreur);
-      if (erreur.code === "not_granted") { $("note").textContent = "Le direct demande l'accès aux fichiers du projet. Recharge la page pour l'accorder." + rejouee; return; }
-      if (enDirect) $("note").textContent = `Le direct est coupé, dernières nouvelles à ${heureLocale.format(Date.parse(enligne.releveLe))}. Nouvel essai dans un instant.`;
-      else if (!enligne) $("note").textContent = "Le direct ne répond pas encore. Nouvel essai dans un instant." + rejouee;
+      if (erreur.code === "not_granted") { dire("Direct refusé", "Recharge la page et accepte l'accès aux fichiers du projet."); return; }
+      if (enligne) dire("Direct coupé", `Dernières nouvelles à ${heureLocale.format(enligne.releveLe)}. Nouvel essai dans un instant.`);
+      else dire("Connexion…", "Le direct ne répond pas encore. Nouvel essai dans un instant.");
       attente = Math.max(RYTHME * 2, erreur.retryAfterMs ?? 0);
     }
     await new Promise((suite) => setTimeout(suite, attente));
     if (document.hidden) await new Promise((suite) => document.addEventListener("visibilitychange", suite, { once: true }));
   }
+}
+
+// L'état du direct, à côté de l'heure ; un souci s'explique en haut, sous le titre.
+function dire(etat, souci = "") {
+  probleme = souci;
+  $("etat-direct").textContent = etat;
+  document.body.classList.toggle("branche", !souci);
+  derniereCle = "";
+  afficher(false);
 }
