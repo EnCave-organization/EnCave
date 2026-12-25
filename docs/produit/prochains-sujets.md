@@ -93,6 +93,11 @@ La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'
 
 **Hors sujet :** réponses aux avis, création d'une fiche, portails (E10).
 
+### Déjà notés dans [[progression]], du rang 1
+- **Alertes à la cave par WhatsApp (E4.4) :** `attend Sam`, l'application Meta d'EnCave.
+- **Relier Gmail et Outlook à l'assistant (E6.1) :** `attend une cave`. D'abord vérifier la règle de sécurité de Google pour lire Gmail.
+- **Paiement en ligne d'une offre que la cave valide elle-même (E8) :** `attend une cave` qui le demande.
+
 ## Paris
 Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 
