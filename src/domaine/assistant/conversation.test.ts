@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { consignesConversation, exemplesPour, enBlocs, enMessages, nettoyerReponse, nomConnu, OUTILS, outilsPour } from "./conversation";
+import { contactConnu, consignesConversation, exemplesPour, enBlocs, enMessages, nettoyerReponse, nomConnu, OUTILS, outilsPour } from "./conversation";
 
 describe("la mémoire de la conversation", () => {
   it("garde les tours, et range ce qu'est devenue une fiche dans le message suivant de la cave", () => {
@@ -83,4 +83,11 @@ it("le texte s'affiche en paragraphes et en listes, sans signes de mise en forme
     { type: "liste", lignes: ["10 h, Rey", "15 h, Müller"] },
     { type: "texte", texte: "Ça va ?" },
   ]);
+});
+
+it("un contact écrit autrement ou dicté reste reconnu ; un contact inventé non", () => {
+  expect(contactConnu("+41 79 123 45 67", ["Rey, 079 123 45 67"])).toBe(true);
+  expect(contactConnu("jean.rey@example.com", ["mail Jean point Rey arobase example point com"])).toBe(true);
+  expect(contactConnu("jean.rey@example.com", ["Jean Rey, 2 personnes"])).toBe(false);
+  expect(contactConnu("079 123 45 68", ["Rey, 079 123 45 67"])).toBe(false);
 });

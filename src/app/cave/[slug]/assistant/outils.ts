@@ -6,7 +6,7 @@ import { listerDemandes, placesEntre } from "@/db/demandes";
 import { listerOffres, type Cave } from "@/db/offres";
 import { lireReleve } from "@/db/paiements";
 import { listerVisiteurs, reservationsEntre, type LigneReservation } from "@/db/reservations";
-import { nomConnu, nomDuJour, outilConnu, outilPermis, OUTILS, REGLAGES_CONVERSATION, type Arguments, type Ecran, type NomOutil } from "@/domaine/assistant/conversation";
+import { contactConnu, nomConnu, nomDuJour, outilConnu, outilPermis, OUTILS, REGLAGES_CONVERSATION, type Arguments, type Ecran, type NomOutil } from "@/domaine/assistant/conversation";
 import { ajouterJours, dateLocale } from "@/domaine/calendrier/heure";
 import { libelleEtatCreneau, libelleJour } from "@/domaine/calendrier/format";
 import { peutAcceder, type Partie, type Role } from "@/domaine/connexion/regles";
@@ -18,7 +18,7 @@ import { LIBELLES_CANAL, LIBELLES_STATUT, normaliserContact, personnes, refusDuC
 import { memeInscription, type Carte, type LienAssistant } from "./types";
 
 /** Ce qu'une question accumule : les fiches et les liens à montrer, et tout ce qui a été dit ou lu. */
-export type Atelier = { cave: Cave; role: Role; maintenant: Date; cartes: Carte[]; liens: LienAssistant[]; lus: string[]; fichesEnAttente: number[] };
+export type Atelier = { cave: Cave; role: Role; maintenant: Date; cartes: Carte[]; liens: LienAssistant[]; lus: string[]; fichesEnAttente: number[]; offres: { id: string; titre: string }[] };
 
 const { lignesMax, joursPlacesMax, joursReservationsMax } = REGLAGES_CONVERSATION;
 
@@ -73,6 +73,7 @@ const EXECUTEURS: Executeurs = {
     const refus = bornes(x.du, x.au, joursPlacesMax);
     if (refus) return { erreur: refus };
     const { fermes, creneaux } = await placesEntre(a.cave, x.du, x.au, a.maintenant);
+    if (x.offre_id && ![...a.offres.map((o) => o.id), ...creneaux.map((c) => c.offreId)].includes(x.offre_id)) return { erreur: "Aucune offre ne porte cet identifiant.", offres: a.offres };
     const vus = creneaux.filter((c) => !x.offre_id || c.offreId === x.offre_id);
     return {
       jours_fermes: fermes.map((f) => ({ jour: jourDate(f.date), motif: f.motif })),
@@ -138,11 +139,12 @@ const EXECUTEURS: Executeurs = {
 
   async preparer_inscription(a, x) {
     if (x.adultes + x.enfants < 1) return { erreur: "Il faut au moins une personne." };
-    if (!nomConnu(x.nom, a.lus)) return { erreur: `Personne n'a dit « ${x.nom} ». Recopie le nom exactement comme la cave l'a écrit, ou demande-le.` };
+    if (!nomConnu(x.nom, a.lus)) return { erreur: `Personne n'a dit « ${x.nom} ». Recopie le nom exactement comme la cave l'a écrit, retrouve-le avec une recherche, ou demande-le.` };
     if (x.corrige_fiche && !a.fichesEnAttente.includes(x.corrige_fiche))
       return { erreur: "Cette fiche n'attend plus. Si elle est validée, la réservation existe : cherche-la et donne le lien vers elle. Sinon, prépare la fiche avec « corrige_fiche » à null." };
     const contact = x.contact ? normaliserContact(x.contact) : null;
     if (contact && !contact.email && !contact.telephone) return { erreur: "Ce contact n'est ni un e-mail ni un téléphone. Demande-le, ou laisse null." };
+    if (x.contact && !contactConnu(x.contact, a.lus)) return { erreur: "Personne n'a donné ce contact. Recopie-le exactement, retrouve-le avec une recherche, ou laisse null." };
     const c = await creneauVise(a, x);
     if ("erreur" in c) return c;
     const refus = refusDuCreneau(c.etat);
@@ -192,10 +194,12 @@ async function creneauVise(a: Atelier, x: { offre_id: string; date: string; heur
   return { erreur: "Cette offre n'a pas de créneau à venir à cette heure-là.", creneaux_du_jour: creneaux.map((p) => ({ offre: p.offre, offre_id: p.offreId, heure: p.heure, places_libres: refusDuCreneau(p.etat) ? 0 : p.restantes })) };
 }
 
-/** La même fiche préparée deux fois dans une réponse n'en fait qu'une ; la deuxième garde le numéro que la première corrigeait. */
+/** La même fiche préparée deux fois dans une réponse n'en fait qu'une, la dernière. Deux corrections de deux fiches restent deux fiches. */
 function ajouterCarte(a: Atelier, carte: Carte) {
   const memeBlocage = (c: Carte) => c.type === "bloquer" && carte.type === "bloquer" && c.offreId === carte.offreId && c.date === carte.date && c.heure === carte.heure;
-  const i = a.cartes.findIndex((c) => memeBlocage(c) || memeInscription(c, carte));
+  const memeFiche = (c: Carte) =>
+    c.type === "inscrire" && carte.type === "inscrire" && (c.corrige && carte.corrige ? c.corrige === carte.corrige : memeInscription(c, carte));
+  const i = a.cartes.findIndex((c) => memeBlocage(c) || memeFiche(c));
   const avant = a.cartes[i];
   const nouvelle = carte.type === "inscrire" && avant?.type === "inscrire" ? { ...carte, corrige: carte.corrige ?? avant.corrige } : carte;
   a.cartes = [...a.cartes.filter((_, j) => j !== i), nouvelle];

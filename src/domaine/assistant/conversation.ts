@@ -138,7 +138,7 @@ export const OUTILS = {
     partie: "gerer_reservations",
     description:
       "Prépare la fiche d'une nouvelle réservation, que la cave validera d'un bouton. À appeler dès que tu connais l'offre, la date, l'heure, le nombre de personnes et le nom. S'il en manque, demande-le d'abord. Marche aussi quand il y a plus de personnes que de places. N'inscrit rien.",
-    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, adultes: { type: "integer" }, enfants: { type: "integer" }, nom: { type: "string", description: "Recopié exactement comme la cave l'a dit" }, contact: { ...texteOuNul, description: "Téléphone ou e-mail, si la cave l'a donné" }, langue: choixOuNul(LANGUES), remarques: texteOuNul, corrige_fiche: ouNul({ type: "integer", description: "Le numéro, lu dans la Note d'EnCave, de la fiche encore en attente que celle-ci remplace ; null pour une réservation de plus, même au même nom" }) }),
+    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, adultes: { type: "integer" }, enfants: { type: "integer" }, nom: { type: "string", description: "Recopié exactement comme la cave l'a dit" }, contact: { ...texteOuNul, description: "Téléphone ou e-mail donné par la cave, ou lu sur la fiche de cette personne ; dans le doute (homonymes), null" }, langue: choixOuNul(LANGUES), remarques: texteOuNul, corrige_fiche: ouNul({ type: "integer", description: "Le numéro, lu dans la Note d'EnCave, de la fiche encore en attente que celle-ci remplace ; null pour une réservation de plus, même au même nom" }) }),
     schema: z
       .object({ offre_id: z.string(), date, jour, heure, adultes: z.number().int().min(0).max(500), enfants: z.number().int().min(0).max(500), nom: z.string().trim().min(1).max(120), contact: texte, langue: z.enum(LANGUES).nullish(), remarques: texte, corrige_fiche: z.number().int().positive().nullish() })
       .superRefine(jourJuste),
@@ -178,6 +178,14 @@ export function nomConnu(nom: string, textes: string[]): boolean {
     .split(/[^\p{L}\p{N}]+/u)
     .filter((m) => m.length >= 3 && !["groupe", "famille", "madame", "monsieur"].includes(m))
     .every((m) => lu.includes(m));
+}
+
+/** Le contact aussi : la confirmation part à cette adresse. Un e-mail dicté s'écrit « jean point rey arobase… ». */
+export function contactConnu(contact: string, textes: string[]): boolean {
+  const lu = textes.join("\n").toLowerCase();
+  if (contact.includes("@")) return lu.replace(/\s*\b(arobase|at)\b\s*/g, "@").replace(/\s*\bpoint\b\s*/g, ".").replace(/\s*\btiret\b\s*/g, "-").replace(/\s+/g, "").includes(contact.trim().toLowerCase());
+  // Les neuf derniers chiffres : « 079… » et « +41 79… » sont le même numéro.
+  return lu.replace(/[\s().\/-]/g, "").includes(contact.replace(/\D/g, "").slice(-9));
 }
 
 /* ---------- Les consignes ---------- */

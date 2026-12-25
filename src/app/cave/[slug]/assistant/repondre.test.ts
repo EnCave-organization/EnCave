@@ -34,7 +34,7 @@ function ia(...suite: MessageRecu[]) {
 }
 const creneau = (m: object = {}) => ({ offreId: "o-deg", offre: "Dégustation", date: "2026-12-12", heure: "10:00", restantes: 12, capacite: 12, etat: "ouvert", ...m });
 const fiche = (m: object = {}) => outil("preparer_inscription", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe Bovier", contact: null, langue: null, remarques: null, corrige_fiche: null, ...m });
-const poser = (dialoguer: Dialogueur, phrase = "6 personnes samedi 10h, groupe Bovier", qui: { role: "proprietaire" | "accueil"; nom: string } = claire, historique: Parameters<typeof repondre>[2] = []) => repondre(cave, qui, historique, phrase, { maintenant, dialoguer });
+const poser = (dialoguer: Dialogueur, phrase = "6 personnes samedi 10h, groupe Bovier, 079 000 00 11", qui: { role: "proprietaire" | "accueil"; nom: string } = claire, historique: Parameters<typeof repondre>[2] = []) => repondre(cave, qui, historique, phrase, { maintenant, dialoguer });
 
 beforeEach(() => {
   base.placesEntre.mockReset().mockResolvedValue({ fermes: [], creneaux: [creneau()] });
@@ -186,6 +186,27 @@ describe("les fiches dans la conversation", () => {
     const historique = enHistorique([{ de: "moi", texte: "Bovier et Zufferey à 10 h" }, { ...tour, cartes: [{ ...carte, nom: "Bovier" }, { ...carte, nom: "Zufferey" }] }]);
     const r = await poser(ia(fiche({ nom: "Bovier", heure: "15:00", corrige_fiche: 1 }), fiche({ nom: "Zufferey", heure: "15:00", corrige_fiche: 2 })).dialoguer, "les deux à 15 h", claire, historique);
     expect(r.cartes).toEqual([expect.objectContaining({ nom: "Bovier", corrige: 1 }), expect.objectContaining({ nom: "Zufferey", corrige: 2 })]);
+  });
+
+  it("deux Müller vers la même heure restent deux ; une correction vers l'heure d'un homonyme ne touche que sa fiche", async () => {
+    const a15: Tour = { ...tour, cartes: [{ ...carte, adultes: 4, heure: "15:00" }] };
+    const historique = enHistorique([{ de: "moi", texte: "Müller à 10 h et Müller à 15 h" }, tour, a15]);
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ heure: "16:00" })] });
+    const vers16 = (m: object) => fiche({ nom: "Müller", heure: "16:00", ...m });
+    expect((await poser(ia(vers16({ adultes: 2, corrige_fiche: 1 }), vers16({ adultes: 4, corrige_fiche: 2 })).dialoguer, "les deux à 16 h", claire, historique)).cartes).toHaveLength(2);
+    // L'IA se reprend sur la même fiche : une seule reste.
+    expect((await poser(ia(vers16({ corrige_fiche: 1 }), vers16({ adultes: 3, corrige_fiche: 1 })).dialoguer, "à 16 h", claire, historique)).cartes).toEqual([expect.objectContaining({ adultes: 3 })]);
+    expect(etats(remplacerFiches([tour, a15], [{ ...carte, heure: "15:00", corrige: 1 }]))).toEqual([{ 0: { etat: "remplacee" } }, {}]);
+  });
+
+  it("après une coupure, l'IA sait qu'il faut vérifier avant de recommencer", () => {
+    expect(enHistorique([{ ...tour, etats: { 0: { etat: "inconnue", texte: "La connexion a coupé." } } }])[1].texte).toContain("cherche la réservation");
+  });
+
+  it("un contact que personne n'a donné, ou une offre inconnue, revient à l'IA comme une erreur", async () => {
+    const i = ia(fiche({ contact: "autre@example.com" }), outil("chercher_places", { du: "2026-12-12", au: "2026-12-12", offre_id: "Dégustation" }));
+    expect((await poser(i.dialoguer)).cartes).toEqual([]);
+    expect(i.recus).toEqual([{ erreur: expect.stringContaining("contact") }, { erreur: expect.stringContaining("identifiant"), offres: [{ id: "o-deg", titre: "Dégustation" }] }]);
   });
 
   it("une fiche déjà validée ne se corrige pas : l'IA est renvoyée vers la réservation", async () => {

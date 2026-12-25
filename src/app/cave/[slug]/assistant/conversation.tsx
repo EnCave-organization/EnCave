@@ -112,7 +112,7 @@ function Fiche({ carte, etat, enCours, onEcarter, onInscrire, onBloquer }: { car
             </Lien>
           )}
         </p>
-      ) : etat?.etat === "refusee" ? (
+      ) : etat?.etat === "refusee" || etat?.etat === "inconnue" ? (
         <p className="chat-alerte" role="alert">
           {etat.texte}
         </p>
@@ -182,9 +182,9 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
       try {
         ajouter(repondu(await demander(slug, historique, p)));
       } catch (e) {
-        unstable_rethrow(e); // Session finie : on va à la connexion.
         setTexte(p);
         ajouter(repondu(COUPURE));
+        unstable_rethrow(e); // Session finie : on va à la connexion, sans laisser la question en suspens.
       }
     });
   }
@@ -214,8 +214,8 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
           const { phrase, reponse } = await dicter(slug, fd);
           ajouter(...(phrase ? [{ de: "moi" as const, texte: phrase, voix: true }] : []), repondu(reponse));
         } catch (e) {
-          unstable_rethrow(e);
           ajouter(repondu({ ...COUPURE, texte: "La connexion a coupé pendant l'envoi du message. Redis-le, ou écris-le." }));
+          unstable_rethrow(e);
         }
       });
     };
@@ -233,9 +233,9 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
       try {
         noter(i, j, await faire());
       } catch (e) {
-        unstable_rethrow(e);
         // On ne sait pas si l'écriture a eu lieu : on envoie vérifier plutôt que de laisser recommencer.
-        noter(i, j, { etat: "refusee", texte: "La connexion a coupé. Regarde dans l'agenda si c'est fait avant de recommencer." });
+        noter(i, j, { etat: "inconnue", texte: "La connexion a coupé. Regarde dans l'agenda si c'est fait avant de recommencer." });
+        unstable_rethrow(e);
       }
     });
   }
