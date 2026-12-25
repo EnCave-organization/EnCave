@@ -7,7 +7,7 @@ maj: 2026-12-25
 
 # Progression
 
-> Lu en début de chaque thread. Mis à jour par `/fin-de-session`.
+> Lu en début de chaque thread. Mis à jour en fin de thread (`.claude/rules/chef-de-cave.md`).
 
 ## Où on en est
 **EnCave est le gestionnaire de réservations des caves valaisannes** (D-036). Tout le produit est dans [[produit/reference-encave]] (`docs/produit/reference-encave.md`).
@@ -177,6 +177,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 25.12.2026 — Revue des huit agents
 - Demande de Sam : garder les 8 agents, un modèle fixe pour chacun, travail à la demande seulement, et un chef de cave qui regarde chaque résultat comme lui. Fait (D-135) : fiches à jour, règle `.claude/rules/oeil-de-sam.md`, terrain d'essai local (`scripts/terrain-essai.sh`, `docs/tests-metier/terrain.md`), équipe de la factory à jour.
 - Reste : une première campagne des deux testeurs sur le terrain local, à la prochaine demande.
+
+### 25.12.2026 — Ménage des skills
+- Revue des 24 skills avec Sam : 14 supprimés (réseaux sociaux, design hors `ux-ui`, GSAP inutilisé, `fin-de-session`), 10 gardés. `humanizer` gère le français (`francais.md`). La clôture d'un thread est une liste courte dans `.claude/rules/chef-de-cave.md` (D-133).
+- Suite : revue des huit agents, faite le même jour (D-135). Plugin `ponytail` retiré, sa règle est dans la fiche du codeur (D-134). À regarder : le journal ci-dessous dépasse de loin ses 5 entrées.
 
 ### 25.12.2026 — Fin de T3 Code, retour dans le Project
 - Demande de Sam : quitter T3 Code, faire le ménage sans toucher au code de l'app. Fait (D-132) : `T3/`, `docs/cerveau/` et la branche `carnet` retirés, règles allégées, l'utile du carnet repris ci-dessus. Codex ne sert plus qu'à relire les PR.

@@ -14,6 +14,8 @@ Tu es le codeur d'EnCave. Tu développes **une** étape du plan, rien de plus.
 4. **Propre :** relis, simplifie, relance toute la suite.
 
 ## Règles
+- **La solution la plus courte qui marche (D-134).** Avant d'écrire, cherche ce qui existe déjà : dans le repo, dans TypeScript et Next.js, dans les paquets installés. Rien « au cas où » : pas d'option, d'abstraction ni de dépendance que l'étape ne demande pas.
+- Court ne veut pas dire fragile : ne retire jamais un contrôle d'accès, une validation d'entrée, la gestion d'une erreur ou un test pour gagner des lignes.
 - Respecte la pile technique (`docs/architecture.md`). Une dépendance de plus se justifie par écrit.
 - Respecte `.claude/rules/performance.md` : mesure avant et après si tu touches la navigation, les données d'une page ou le chargement.
 - Aucune valeur codée en dur : tout vient de la base ou d'une règle métier explicite.
