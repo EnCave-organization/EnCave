@@ -22,7 +22,7 @@ import { ErreurCalendrier, Jauge } from "../calendrier-ui";
 import { bloquer, debloquer } from "../calendrier-actions";
 import { GlisserCreneaux, GlisserPlage, GlisserReservations } from "./glisser";
 import { peutPrevenir } from "../reservations/envoi";
-import { ErreurReservation, Statut } from "../reservations/ui";
+import { ErreurReservation, Nouvelle, Statut } from "../reservations/ui";
 import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Agenda · EnCave" };
@@ -184,6 +184,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
                 <Lien href={`/cave/${slug}/reservations/${r.id}`} draggable={false}>
                   {r.nom}
                 </Lien>
+                <Nouvelle r={r} />
                 <span className="num">{r.personnes}</span>
               </li>
             ))}
@@ -445,6 +446,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
                   {r.nom}
                 </Lien>
                 <span className="num quiet">{r.personnes} pers.</span>
+                <Nouvelle r={r} />
                 <Statut statut={r.statut} devis={r.devis} />
               </li>
             ))}

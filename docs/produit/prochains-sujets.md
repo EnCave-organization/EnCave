@@ -8,8 +8,8 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** montrer les réservations nouvelles.
-> 3. **Ensuite :** la commande qui calcule le bilan du mois.
+> 2. **À prendre en premier :** la commande qui calcule le bilan du mois.
+> 3. **Ensuite :** l'export des réservations et des visiteurs.
 > 4. **À te montrer :** la maquette du bilan du mois, puis celle de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
 
@@ -22,14 +22,13 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| F | « Nouvelle » sur une réservation du site (sujet 4) | tout de suite | **pris**, « Coder la suite du MVP » |
 | G | La commande qui calcule le bilan du mois | tout de suite | Reste à faire |
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
 | – | Fermeture d'un compte de cave, par une commande (sujet 7) | après l'export, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
-| – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | après F ; petit, sans plan | Reste à faire |
-| – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
+| – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | tout de suite ; petit, sans plan | Reste à faire |
+| – | Un numéro de réservation propre à chaque cave | avant la deuxième cave, à planifier | Avancer la roadmap |
 
-F et G passent avant la première cave si elles sont prêtes, sans la retarder.
+G passe avant la première cave si elle est prête, sans la retarder.
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'e-mail du bilan (sujet 6), l'alerte sur le téléphone (sujet 5).
@@ -65,18 +64,7 @@ F et G passent avant la première cave si elles sont prêtes, sans la retarder.
 **État :** `fait` le 25.12.2026 (PR E de [[produit/plans/mvp-suite]], règle E8.7 de la référence). Restent les mentions « Bientôt » à l'intérieur de Demandes et de Réglages, Assistant.
 
 ### 4. Une réservation venue du site se voit comme nouvelle
-**État :** `en cours`, après le sujet 2 et les corrections 6 et 8. Plan : PR F de [[produit/plans/mvp-suite]] (corrections 6 et 8 : celles de [[produit/plans/corrections-pilote]]). Sorti de l'alerte sur le téléphone (E4.7), pour ne pas attendre sa maquette.
-
-**Le problème.** Lundi matin, la secrétaire ouvre EnCave. Trois réservations sont arrivées par le lien pendant le week-end, mêlées aux vingt qu'elle a recopiées. Elle doit relire ses e-mails pour savoir lesquelles elle n'a jamais vues.
-- **D'où on le sait :** relevé par le `vigneron-novice` le 25.12. Vérifié : aucun champ ne dit qu'une réservation a été ouverte.
-
-**Ce qui change pour la cave.** Une réservation prise par un visiteur porte la pastille « Nouvelle » dans la liste, l'agenda et « Aujourd'hui », jusqu'à ce qu'une personne de la cave ouvre sa fiche. Celles que la cave saisit elle-même ne la portent jamais.
-
-**Réussi quand :** la `secretaire-cave` retrouve les trois réservations du week-end sans ouvrir ses e-mails.
-
-**Remarquable ?** Non. Elle dit aussi si l'e-mail d'alerte suffit, ce qui décide du sujet 5.
-
-**Hors sujet :** compteur sur l'icône, notification, marque par personne.
+**État :** `fait` le 25.12.2026 (PR F de [[produit/plans/mvp-suite]], règle E4.7 de la référence). Reste à voir avec la première cave : l'e-mail d'alerte suffit-il (H-53), ce qui décide du sujet 5.
 
 ### 5. Une réservation arrive, le téléphone du vigneron le dit
 **État :** `maquette à valider par Sam`. Maquette à dessiner, après celle du bilan. Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).

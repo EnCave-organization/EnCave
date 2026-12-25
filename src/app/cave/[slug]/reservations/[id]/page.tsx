@@ -11,7 +11,7 @@ import { dateLocale } from "@/domaine/calendrier/heure";
 import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
-import { actionsPossibles, etatDemande, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
+import { actionsPossibles, estNouvelle, etatDemande, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
 import { peutPrevenir } from "../envoi";
 import { Prevenir } from "../prevenir";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
@@ -23,6 +23,7 @@ import { accepter, chiffrer, confirmer, presence, rembourser } from "../actions"
 import { LIBELLES_MOYEN } from "@/domaine/paiement/choix";
 import { etatEncaissement, MESSAGES_PAIEMENT, payeNet, remboursePar } from "@/domaine/paiement/regles";
 import { ErreurReservation, Montant, Statut } from "../ui";
+import { MarquerVue } from "./marquer-vue";
 import { libelleRetour, retourValide } from "../../retour";
 import { messageDe } from "@/lib/message";
 
@@ -114,6 +115,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
 
   return (
     <>
+      {estNouvelle(r) && <MarquerVue slug={slug} id={r.id} />}
       <Lien className="backlink" href={de ?? `/cave/${slug}/reservations`}>
         <Icone icone={ChevronLeft} />
         {de ? libelleRetour(de) : "Réservations"}

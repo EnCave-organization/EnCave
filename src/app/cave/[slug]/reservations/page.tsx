@@ -10,7 +10,7 @@ import { Toast } from "@/composants/toast";
 import { ficheDepuis } from "../retour";
 import { ToastRetour } from "../toast-retour";
 import { caveOu404 } from "../donnees";
-import { ActionsDemande, Montant, Statut } from "./ui";
+import { ActionsDemande, Montant, Nouvelle, Statut } from "./ui";
 import { formaterChf } from "@/domaine/offres/format";
 
 export const metadata = { title: "Réservations · EnCave" };
@@ -39,7 +39,7 @@ function Ligne({ r, slug, de, gere }: { r: LigneReservation; slug: string; de: s
       <div className="b-offer">{r.titreOffre}</div>
       <div className="c-hide">{LIBELLES_CANAL[r.canal]}</div>
       <div className={rapide ? "b-etat" : undefined}>
-        <Statut statut={r.statut} devis={r.devis} />
+        <Nouvelle r={r} /> <Statut statut={r.statut} devis={r.devis} />
         {rapide && <ActionsDemande slug={slug} id={r.id} version={r.modifieeLe?.toISOString()} de={de} />}
       </div>
       <div className="num c-end c-strong">

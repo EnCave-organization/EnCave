@@ -92,7 +92,7 @@ maj: 2026-12-25
 - `src/db/schema.ts`, migration, `src/db/reservations.ts`, `src/db/jour.ts`, `reservations/page.tsx`, `reservations/[id]/page.tsx`, `reservations/actions.ts`, `agenda/page.tsx`, `aujourdhui/`, et `src/db/bilan.ts` si la PR G est mergée.
 - **Tests :** réservation du site : pastille aux trois endroits ; saisie par la cave : jamais ; fiche ouverte : date écrite, pastille partie ; deux personnes ouvrent en même temps : la première date reste ; rôle accueil : compte ; rendu sans navigateur (ce que fait un préchargement) : `vue_le` reste vide ; lien de l'e-mail d'alerte sans session : rien d'écrit ; lien personnel du visiteur : rien ; annulée ou à payer : pas de pastille ; lignes d'avant la migration : pas de pastille ; action appelée pour une autre cave : refusée.
 - **Piège :** Next précharge les liens. Toute écriture dans le rendu compterait une ouverture que personne n'a faite.
-- **Limite connue :** confirmer une demande depuis la liste sans ouvrir la fiche laisse « Nouvelle ». À revoir si un testeur bute.
+- **Confirmer une demande depuis la liste**, sans ouvrir la fiche, retire aussi la pastille : la cave l'a vue (décidé en codant).
 - Mesurer la liste, l'agenda et « Aujourd'hui » avant et après. Relecture `ux-ui` sur captures à 390 et 1280 px.
 - **Fini quand :** la pastille part à la première vraie ouverture, et seulement là.
 

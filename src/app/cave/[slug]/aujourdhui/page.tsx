@@ -19,7 +19,7 @@ import { titreOffre } from "@/domaine/offres/regles";
 import { libelleDuree } from "@/domaine/offres/format";
 import { Jauge } from "../calendrier-ui";
 import { caveOu404 } from "../donnees";
-import { ActionsDemande, Montant, Statut } from "../reservations/ui";
+import { ActionsDemande, Montant, Nouvelle, Statut } from "../reservations/ui";
 import { etatEncaissement } from "@/domaine/paiement/regles";
 import { entreesDeLaListe, etatOuverture, listeVisible, offreTraduite } from "@/domaine/inscription/premiers-pas";
 import { messageRegle, noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
@@ -180,7 +180,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
         <Icone icone={r.devis ? Coins : Hourglass} />
         <span className="t">
           <b>
-            <Lien href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>{r.nom}</Lien> · {r.personnes} pers.
+            <Lien href={ficheDepuis(slug, r.id, `/cave/${slug}/aujourdhui`)}>{r.nom}</Lien> · {r.personnes} pers. <Nouvelle r={r} />
           </b>
           <span>
             {r.date < jour ? "Visite du" : r.devis === "a_chiffrer" ? "Groupe à chiffrer pour" : r.devis === "envoye" ? "Prix envoyé, en attente du visiteur pour" : "À valider pour"}{" "}
@@ -213,6 +213,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
             <span className="ec-tag" title={LIBELLES_LANGUE[i.langue]}>
               {i.langue.toUpperCase()}
             </span>
+            <Nouvelle r={i} />
             {(i.statut === "demandee" || i.statut === "a_payer" || fait) && <Statut statut={i.statut} devis={i.devis} />}
           </div>
           <div className="ec-row-sub">

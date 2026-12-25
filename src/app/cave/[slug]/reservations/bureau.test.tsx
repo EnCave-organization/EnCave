@@ -109,6 +109,16 @@ it("garde le prix réservé pour une remarque et annonce le nouveau total avec l
   expect(screen.getByText(/26\s*CHF déjà payés en ligne/)).toBeVisible();
 });
 
+it("après un remboursement, ne réclame pas le solde : il est à vérifier (D-157)", () => {
+  render(<Saisie slug="cave" langueCave="fr" donnees={donnees} edition={{
+    id:"1",nom:"Anna",date,heure:"15:00",adultes:2,enfants:0,remarques:"",version:"v1",
+    options:[{nom:"Planchette",prixCentimes:1800,quantite:2}],prixDevisCentimes:null,montantCentimes:7600,paye:6600,rembourse:1000,
+  }} />);
+  fireEvent.click(screen.getByLabelText("Un de plus (adultes)"));
+  expect(screen.getByText(/66\s*CHF déjà payés en ligne, 10\s*CHF remboursés déduits\. Solde à vérifier\./)).toBeVisible();
+  expect(screen.queryByText(/se règle sur place/)).toBeNull();
+});
+
 it("une seule confirmation pour la fermeture et les places manquantes", () => {
   render(<Saisie slug="cave" langueCave="fr" donnees={{...donnees,creneaux:[{...donnees.creneaux[0],etat:"ferme"}]}} />);
   fireEvent.change(screen.getByLabelText("Combien (adultes)"), {target:{value:"30"}});

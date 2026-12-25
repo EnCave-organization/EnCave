@@ -497,6 +497,8 @@ export const reservations = pgTable(
       .notNull()
       .unique()
       .default(sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`),
+    /** E4.7 — Première ouverture de la fiche par une personne de la cave. Égale à `creeeLe` pour les lignes d'avant la migration 0027. */
+    vueLe: timestamp({ withTimezone: true }),
     creeeLe: horodatage(),
     modifieeLe: horodatage(),
   },
