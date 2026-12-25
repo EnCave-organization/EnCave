@@ -201,6 +201,8 @@ describe("les fiches dans la conversation", () => {
 
   it("après une coupure, l'IA sait qu'il faut vérifier avant de recommencer", () => {
     expect(enHistorique([{ ...tour, etats: { 0: { etat: "inconnue", texte: "La connexion a coupé." } } }])[1].texte).toContain("cherche la réservation");
+    // Le contact reste connu quand la cave corrige la fiche.
+    expect(enHistorique([{ ...tour, cartes: [{ ...carte, contact: "rey@example.com" }] }])[1].texte).toContain("rey@example.com");
   });
 
   it("un contact que personne n'a donné, ou une offre inconnue, revient à l'IA comme une erreur", async () => {

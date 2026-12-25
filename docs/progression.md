@@ -159,7 +159,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - À corriger : avec la même offre ouverte dans deux onglets, enregistrer l'onglet le plus ancien écrase ce que l'autre a enregistré, sans prévenir (vu par le `verificateur` sur la PR #158).
 
 ### Avant
-- **25.12.2026** : rangement de `docs/` et trois documents de principes, PRODUCT, DESIGN, SECURITY (D-137).
+- **25.12.2026** : rangement de `docs/` et trois documents de principes, PRODUCT, DESIGN, SECURITY (D-137). À Sam : les relire, surtout « Ce qui ne nous inquiète pas ».
 - 25.12.2026 — Six routines d'entretien à heure fixe (D-136) ; premier passage de chacune à constater.
 - 25.12.2026 — Ménage des skills : détail dans sa décision.
 - 25.12.2026 — Revue des huit agents : détail dans sa décision.

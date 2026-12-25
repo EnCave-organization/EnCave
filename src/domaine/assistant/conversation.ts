@@ -183,7 +183,11 @@ export function nomConnu(nom: string, textes: string[]): boolean {
 /** Le contact aussi : la confirmation part à cette adresse. Un e-mail dicté s'écrit « jean point rey arobase… ». */
 export function contactConnu(contact: string, textes: string[]): boolean {
   const lu = textes.join("\n").toLowerCase();
-  if (contact.includes("@")) return lu.replace(/\s*\b(arobase|at)\b\s*/g, "@").replace(/\s*\bpoint\b\s*/g, ".").replace(/\s*\btiret\b\s*/g, "-").replace(/\s+/g, "").includes(contact.trim().toLowerCase());
+  if (contact.includes("@")) {
+    const dicte = lu.replace(/\s*\b(arobase|at)\b\s*/g, "@").replace(/\s*\bpoint\b\s*/g, ".").replace(/\s*\btiret\b\s*/g, "-");
+    // Tel quel d'abord : « hans@gmx.at » n'est pas une dictée.
+    return [lu, dicte.replace(/\s+/g, "")].some((t) => t.includes(contact.trim().toLowerCase()));
+  }
   // Les neuf derniers chiffres : « 079… » et « +41 79… » sont le même numéro.
   return lu.replace(/[\s().\/-]/g, "").includes(contact.replace(/\D/g, "").slice(-9));
 }

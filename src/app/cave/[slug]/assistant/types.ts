@@ -16,11 +16,11 @@ export type Tour = { de: "moi"; texte: string; voix?: boolean } | ({ de: "assist
 
 const resumeCarte = (c: Carte) =>
   c.type === "inscrire"
-    ? `fiche d'inscription « ${c.nom} », ${c.adultes} adulte(s) et ${c.enfants} enfant(s), ${c.offre}, ${c.jour} (${c.date}) à ${c.heure}`
+    ? `fiche d'inscription « ${c.nom} », ${c.adultes} adulte(s) et ${c.enfants} enfant(s), ${c.offre}, ${c.jour} (${c.date}) à ${c.heure}, contact : ${c.contact || "aucun"}, langue : ${c.langue}${c.remarques && `, remarques : ${c.remarques}`}`
     : `fiche de blocage, ${c.offre}, ${c.jour} (${c.date}) à ${c.heure}`;
 
 const resumeEtat = (e: EtatCarte | undefined) =>
-  !e ? "pas encore validée par la cave" : e.etat === "en_cours" ? "en cours d'enregistrement" : e.etat === "faite" ? "validée par la cave, c'est fait" : e.etat === "ecartee" ? "écartée par la cave" : e.etat === "inconnue" ? "la connexion a coupé, on ne sait pas si elle est enregistrée : cherche la réservation avant toute nouvelle fiche" : e.etat === "remplacee" ? "remplacée par une fiche plus récente" : `pas faite : ${e.texte}`;
+  !e ? "pas encore validée par la cave" : e.etat === "en_cours" ? "en cours d'enregistrement" : e.etat === "faite" ? "validée par la cave, c'est fait" : e.etat === "ecartee" ? "écartée par la cave" : e.etat === "inconnue" ? "la connexion a coupé, on ne sait pas si c'est enregistré : cherche la réservation ou le créneau avant toute nouvelle fiche" : e.etat === "remplacee" ? "remplacée par une fiche plus récente" : `pas faite : ${e.texte}`;
 
 /** Toutes les fiches de la conversation, dans l'ordre : la place d'une fiche est son numéro (à partir de 1). */
 const fichesDe = (tours: Tour[]) => tours.flatMap((t, i) => (t.de === "moi" ? [] : t.cartes.map((carte, j) => ({ i, j, carte, etat: t.etats[j] as EtatCarte | undefined }))));

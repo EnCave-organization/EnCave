@@ -88,6 +88,7 @@ it("le texte s'affiche en paragraphes et en listes, sans signes de mise en forme
 it("un contact écrit autrement ou dicté reste reconnu ; un contact inventé non", () => {
   expect(contactConnu("+41 79 123 45 67", ["Rey, 079 123 45 67"])).toBe(true);
   expect(contactConnu("jean.rey@example.com", ["mail Jean point Rey arobase example point com"])).toBe(true);
+  expect(contactConnu("hans@le-point.example.at", ["Hans, hans@le-point.example.at"])).toBe(true);
   expect(contactConnu("jean.rey@example.com", ["Jean Rey, 2 personnes"])).toBe(false);
   expect(contactConnu("079 123 45 68", ["Rey, 079 123 45 67"])).toBe(false);
 });

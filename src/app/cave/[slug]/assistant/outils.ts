@@ -198,11 +198,9 @@ async function creneauVise(a: Atelier, x: { offre_id: string; date: string; heur
 function ajouterCarte(a: Atelier, carte: Carte) {
   const memeBlocage = (c: Carte) => c.type === "bloquer" && carte.type === "bloquer" && c.offreId === carte.offreId && c.date === carte.date && c.heure === carte.heure;
   const memeFiche = (c: Carte) =>
-    c.type === "inscrire" && carte.type === "inscrire" && (c.corrige && carte.corrige ? c.corrige === carte.corrige : memeInscription(c, carte));
+    c.type === "inscrire" && carte.type === "inscrire" && c.corrige === carte.corrige && (c.corrige !== null || memeInscription(c, carte));
   const i = a.cartes.findIndex((c) => memeBlocage(c) || memeFiche(c));
-  const avant = a.cartes[i];
-  const nouvelle = carte.type === "inscrire" && avant?.type === "inscrire" ? { ...carte, corrige: carte.corrige ?? avant.corrige } : carte;
-  a.cartes = [...a.cartes.filter((_, j) => j !== i), nouvelle];
+  a.cartes = [...a.cartes.filter((_, j) => j !== i), carte];
 }
 
 function ajouterLien(a: Atelier, lien: LienAssistant) {
