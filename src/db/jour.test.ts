@@ -212,7 +212,7 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
   });
 
   it.each([["a_chiffrer", "demande_recue"], ["envoye", "devis"]] as const)("demande en attente, prix « %s » : c'est « %s » qui compte", async (devis, type) => {
-    const cave = await nouvelleCave(`np-${devis.replace("_", "-")}`);
+    const cave = await nouvelleCave(`np-prix-${devis.replace("_", "-")}`);
     const id = await avecMessage(cave, await degustation(cave), "envoye");
     await avecCave(cave.id, async (tx) => {
       await tx.update(reservations).set({ statut: "demandee", devis }).where(eq(reservations.id, id));
