@@ -34,6 +34,8 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | F | « Nouvelle » sur une réservation du site (sujet 4) | après D et B | **pris**, « Coder la suite du MVP » |
 | G | La commande qui calcule le bilan du mois | après A et D | Reste à faire |
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
+| – | Fermeture d'un compte de cave, par une commande (sujet 7) | après l'export, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
+| – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | après F ; petit, sans plan | Reste à faire |
 | – | Un numéro de réservation propre à chaque cave | après F, avant la deuxième cave, à planifier | Avancer la roadmap |
 
 B passe obligatoirement avant les e-mails en réel. Les lignes de C à E passent avant la première cave ; F et G aussi si elles sont prêtes, sans la retarder.

@@ -7,7 +7,7 @@ maj: 2026-12-25
 
 > Écrit par le `planificateur` le 25.12.2026, relu par le chef de cave. Sujets : [[produit/prochains-sujets]], mesures de [[pilote]], E4.8 de la référence.
 > **But :** mesurer dès le premier jour, ne jamais écrire à un tiers depuis la démo, jouer une semaine de cave ordinaire, recopier un carnet sans écrire aux clients, et sortir le bilan d'une commande.
-> Chaque PR se merge seule. Aucun nouvel écran. Une seule migration (PR F). Les corrections de [[produit/plans/corrections-pilote]] sont prises ailleurs : ici, « correction 6 » veut dire la PR 6 de ce plan-là. `reservations/saisie.tsx` et `src/db/reservations.ts` ont été lus dans la version de la PR GitHub 168.
+> Chaque PR se merge seule, et celle qui change une règle met la référence à jour (B : E4.5 ; D : E4.1 ; F : E4.7). Aucun nouvel écran. Une seule migration (PR F). Les corrections de [[produit/plans/corrections-pilote]] sont prises ailleurs : ici, « correction 6 » veut dire la PR 6 de ce plan-là. `reservations/saisie.tsx` et `src/db/reservations.ts` ont été lus dans la version de la PR GitHub 168.
 
 | Vague | PR | Quoi | Taille | Part quand | En parallèle avec | Routine, si aucun thread ne l'a prise |
 |---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@ maj: 2026-12-25
 
 ## PR F : « Nouvelle »
 **Règle.** Une réservation venue du site (`canal = site`), confirmée ou demandée, porte la pastille « Nouvelle » tant qu'aucune personne de la cave n'a ouvert sa fiche. Colonne `reservations.vue_le`, écrite une seule fois. Elle mesure aussi si l'e-mail d'alerte suffit (H-53).
-- **Migration** (seule du lot) : colonne vide par défaut, puis `vue_le = creee_le` pour les lignes existantes. Rien d'ancien ne devient « nouvelle », et le bilan reconnaît ces lignes (les deux dates égales) pour les sortir de sa mesure. Ajouter une colonne ne casse pas l'ancien code pendant le build.
+- **Migration** (seule du lot) : colonne vide par défaut, puis `vue_le = creee_le` pour les lignes existantes. Rien d'ancien ne devient « nouvelle », et le bilan reconnaît ces lignes (les deux dates égales) pour les sortir de sa mesure. Ajouter une colonne ne casse pas l'ancien code pendant le build. **Piège :** la table est cloisonnée de force ; un simple `UPDATE` peut ne toucher aucune ligne en production, sans erreur, alors que les tests migrent en superutilisateur. Reprendre le modèle de `0023_reservation_sure.sql` (rôle `encave_app`, une boucle par cave avec `set_config`), et tester avec un rôle sans `BYPASSRLS`.
 - **Écriture :** jamais pendant le rendu. La fiche d'une réservation non vue contient un petit composant navigateur qui appelle l'action `marquerVue` à l'affichage réel. L'action vérifie l'accès, écrit `where vue_le is null`, puis rafraîchit les listes.
 - **Affichage :** `ec-pill ec-pill--attention`, mot « Nouvelle », à côté de l'état, dans la liste, l'agenda et « Aujourd'hui ». Une colonne de plus dans les lectures existantes, aucune requête en plus.
 - `src/db/schema.ts`, migration, `src/db/reservations.ts`, `src/db/jour.ts`, `reservations/page.tsx`, `reservations/[id]/page.tsx`, `reservations/actions.ts`, `agenda/page.tsx`, `aujourdhui/`, et `src/db/bilan.ts` si la PR G est mergée.
