@@ -122,8 +122,8 @@ Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; What
 | Photos des offres | Vercel Blob, Francfort |
 | Calcul (application) | Vercel, Francfort |
 | E-mails envoyés | Brevo, UE |
-| Textes envoyés à l'IA en L1 | OpenRouter (États-Unis), sans conservation, aucune donnée de visiteur |
-| Messages de visiteurs lus par l'IA (L3) | Routage UE d'OpenRouter, ou Claude via Bedrock dans l'UE (à trancher avant L3) |
+| Textes envoyés à l'IA en L1 | OpenRouter, adresse européenne (traitement dans l'UE, l'EEE, au Royaume-Uni ou en Suisse, D-129), sans conservation, aucune donnée de visiteur |
+| Messages de visiteurs lus par l'IA (L3) | OpenRouter, adresse européenne (D-129), sans conservation |
 
 Vercel, Neon et OpenRouter sont des sociétés américaines : les données sont stockées dans l'UE, et leurs contrats de sous-traitance (clauses types, cadre Suisse–États-Unis) couvrent le reste. Un hébergement 100 % suisse (Infomaniak, Exoscale) reste possible plus tard si une cave l'exige : Postgres et Next.js se déplacent sans réécriture.
 
