@@ -39,7 +39,7 @@ export const transcripteurVisiteur: Transcripteur = async (audio, format) =>
     delaiMs: REGLAGES_DICTEE.delaiMs,
   });
 
-/** Claude via OpenRouter : de la transcription aux champs de la fiche. */
+/** Le modèle de texte, via OpenRouter : de la transcription aux champs de la fiche. */
 export const remplisseurOpenRouter: Remplisseur = async (transcription) => {
   let brut: unknown;
   try {

@@ -1,3 +1,4 @@
+import { ESSAI_INSCRIPTION } from "@/lib/offre-commerciale";
 import Link from "next/link";
 
 export const metadata = { title: "Conditions d'utilisation · EnCave" };
@@ -15,7 +16,7 @@ export default function PageConditions() {
       <ul>
         <li>EnCave gère les réservations de ta cave : dégustations, visites, événements. Tes données de cave ne sont lues que par ta cave.</li>
         <li>Tu restes responsable de ce que tu publies (offres, prix, photos, textes) et des réservations que tu confirmes.</li>
-        <li>Les 30 premiers jours sont gratuits, sans carte.</li>
+        <li>{ESSAI_INSCRIPTION}</li>
       </ul>
       <p className="quiet">
         Une question avant de continuer ? Écris-nous depuis la <Link href="/">page d&apos;accueil</Link>.
