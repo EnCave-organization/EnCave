@@ -9,25 +9,33 @@ import { caves, journal } from "./schema";
 import { LANGUES, LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { PhotoRefusee, verifierPhoto, type Stockage } from "@/domaine/offres/photos";
 import { TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
-import { PresentationRefusee, REGLES_PAGE_CAVE, type PresentationCave } from "@/domaine/page-cave/regles";
+import { empreintePresentation, ReglagePerime, type SaisiePresentation } from "@/domaine/caves/empreinte";
+import { PresentationRefusee, REGLES_PAGE_CAVE } from "@/domaine/page-cave/regles";
 
-/** Ce que la cave enregistre d'un coup depuis le formulaire (les photos ont leurs propres actions). */
-export type SaisiePresentation = Pick<PresentationCave, "langues" | "histoire" | "cepages" | "gare" | "gareMinutes" | "parkingPlaces" | "accueilCars" | "liens" | "siteWeb">;
+const COLONNES = {
+  langues: caves.langues, histoire: caves.histoire, cepages: caves.cepages, gare: caves.gare, gareMinutes: caves.gareMinutes,
+  parkingPlaces: caves.parkingPlaces, accueilCars: caves.accueilCars, liens: caves.liens, siteWeb: caves.siteWeb,
+};
 
-export async function enregistrerPresentation(caveId: string, s: SaisiePresentation, b?: Base): Promise<void> {
+/** `version` : l'empreinte affichée par le formulaire, refusée si la page a changé depuis. Rend la nouvelle. */
+export async function enregistrerPresentation(caveId: string, s: SaisiePresentation, b?: Base, version?: string): Promise<string> {
   if (s.gare.length > REGLES_PAGE_CAVE.gareMax) throw new PresentationRefusee(`Le nom de la gare tient en ${REGLES_PAGE_CAVE.gareMax} caractères.`);
   if (!s.langues.includes(LANGUE_DE_SAISIE)) throw new PresentationRefusee("Le français reste toujours : c'est la langue de tes textes.");
   const histoire = Object.fromEntries(LANGUES.flatMap((l) => (s.histoire[l]?.trim() ? [[l, s.histoire[l]!.trim()]] : [])));
-  await avecCave(
+  return avecCave(
     caveId,
     async (tx) => {
       // D-126 : les offres avant la cave, le même ordre de verrous qu'une réservation.
       await publierLanguesPretes(tx, caveId, s.langues);
-      await tx
+      const [avant] = await tx.select(COLONNES).from(caves).where(eq(caves.id, caveId)).for("update");
+      if (version !== undefined && version !== empreintePresentation(avant)) throw new ReglagePerime();
+      const [apres] = await tx
         .update(caves)
         .set({ langues: [...s.langues], histoire, cepages: s.cepages, gare: s.gare.trim(), gareMinutes: s.gare.trim() ? s.gareMinutes : null, parkingPlaces: s.parkingPlaces, accueilCars: s.accueilCars, liens: s.liens, siteWeb: s.siteWeb })
-        .where(eq(caves.id, caveId));
+        .where(eq(caves.id, caveId))
+        .returning(COLONNES);
       await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "page_cave", details: { langues: s.langues, histoire: Object.keys(histoire) } });
+      return empreintePresentation(apres);
     },
     b,
   );

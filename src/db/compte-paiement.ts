@@ -7,6 +7,7 @@ import { avecCave, sansCave, type Base } from "./client";
 import { caves, journal } from "./schema";
 import { compteDuMode, configPaiement, peutRelierStripe, PaiementReelIndisponible } from "@/connecteurs/paiement/prestataire";
 import type { EtatCompte } from "@/connecteurs/paiement/stripe";
+import { empreinteMentions, ReglagePerime } from "@/domaine/caves/empreinte";
 import type { SaisieMentions } from "@/domaine/caves/mentions";
 
 /** Le compte Stripe créé pour la cave : gardé tout de suite, pour reprendre l'inscription là où elle s'est arrêtée. */
@@ -71,16 +72,25 @@ export async function comptesAbandonnes(caveId: string, b?: Base): Promise<numbe
   return r?.n ?? 0;
 }
 
-/** TWINT (Stripe) — Les mentions légales et les conditions propres à la cave, montrées sur sa page de réservation. */
-export function enregistrerMentions(caveId: string, m: SaisieMentions, b?: Base): Promise<void> {
+const COLONNES_MENTIONS = { raisonSociale: caves.raisonSociale, formeJuridique: caves.formeJuridique, adresse: caves.adresse, conditionsParticulieres: caves.conditionsParticulieres };
+
+/**
+ * TWINT (Stripe) — Les mentions légales et les conditions propres à la cave, montrées sur sa page de réservation.
+ * `version` : l'empreinte affichée par le formulaire, refusée si les mentions ont changé depuis. Rend la nouvelle.
+ */
+export function enregistrerMentions(caveId: string, m: SaisieMentions, b?: Base, version?: string): Promise<string> {
   return avecCave(
     caveId,
     async (tx) => {
-      await tx
+      const [avant] = await tx.select(COLONNES_MENTIONS).from(caves).where(eq(caves.id, caveId)).for("update");
+      if (version !== undefined && version !== empreinteMentions(avant)) throw new ReglagePerime();
+      const [apres] = await tx
         .update(caves)
         .set({ raisonSociale: m.raisonSociale, formeJuridique: m.formeJuridique, adresse: m.adresse, conditionsParticulieres: m.conditions })
-        .where(eq(caves.id, caveId));
+        .where(eq(caves.id, caveId))
+        .returning(COLONNES_MENTIONS);
       await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "mentions_enregistrees" });
+      return empreinteMentions(apres);
     },
     b,
   );

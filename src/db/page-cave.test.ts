@@ -6,7 +6,8 @@ import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, offres } from "./schema";
 import { enregistrerPas1 } from "./premiers-pas";
 import { creerOffre, enregistrerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
-import { ajouterPhotoCave, enregistrerPresentation, photoEnPremier, proposerHistoire, retirerPhotoCave, type SaisiePresentation } from "./page-cave";
+import { ajouterPhotoCave, enregistrerPresentation, photoEnPremier, proposerHistoire, retirerPhotoCave } from "./page-cave";
+import { empreintePresentation, ReglagePerime, type SaisiePresentation } from "@/domaine/caves/empreinte";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 import { PhotoRefusee, type Stockage } from "@/domaine/offres/photos";
 import { TraductionImpossible, type Traducteur } from "@/domaine/offres/traduction";
@@ -88,6 +89,21 @@ describe("enregistrerPresentation (D-116)", () => {
   it("refuse un nom de gare trop long", async () => {
     await expect(enregistrerPresentation(caveA.id, { ...saisie, gare: "x".repeat(61) }, b)).rejects.toThrow(PresentationRefusee);
   });
+  it("deux onglets : l'ancien n'écrase rien, langues des offres comprises ; le même onglet enregistre deux fois de suite", async () => {
+    const c = await nouvelleCave("page-onglets");
+    const affichee = empreintePresentation(c);
+    const apres = await enregistrerPresentation(c.id, saisie, b, affichee);
+    expect(empreintePresentation((await trouverCave("page-onglets", b))!)).toBe(apres);
+    await expect(enregistrerPresentation(c.id, { ...saisie, cepages: ["Gamay"], langues: ["fr"] }, b, affichee)).rejects.toThrow(ReglagePerime);
+    expect(await trouverCave("page-onglets", b)).toMatchObject({ cepages: saisie.cepages, langues: saisie.langues });
+    await enregistrerPresentation(c.id, { ...saisie, cepages: ["Gamay"] }, b, apres);
+    expect((await trouverCave("page-onglets", b))!.cepages).toEqual(["Gamay"]);
+  });
+  it("une photo ajoutée entre-temps ne bloque pas le formulaire", async () => {
+    const c = await nouvelleCave("page-photo-onglet");
+    await ajouterPhotoCave(c.id, photo(), fauxStockage().s, b);
+    await expect(enregistrerPresentation(c.id, saisie, b, empreintePresentation(c))).resolves.toBeTruthy();
+  });
   it("cloisonnement : écrire pour la cave A ne touche jamais la cave B", async () => {
     const c = (await trouverCave("page-b", b))!;
     expect([c.histoire, c.cepages, c.photos]).toEqual([{}, [], []]);
@@ -129,7 +145,7 @@ describe("Pilote — les langues de l'accueil", () => {
     const a = await nouvelleCave(slug);
     const lire = await offreAvecAllemand(a, "relu");
     await avecCave(a.id, (tx) => tx.update(caves).set({ langues: ["fr"] }).where(eq(caves.id, a.id)), b);
-    let ecriture: Promise<void> | undefined;
+    let ecriture: Promise<unknown> | undefined;
     // Le même ordre que la réservation : l'offre, puis la cave.
     await avecCave(
       a.id,
@@ -149,7 +165,7 @@ describe("Pilote — les langues de l'accueil", () => {
   it("une langue publiée pendant l'enregistrement des réglages reste publiée", async () => {
     const a = await nouvelleCave("langues-ensemble");
     const lire = await offreAvecAllemand(a, "relu");
-    let ecriture: Promise<void> | undefined;
+    let ecriture: Promise<unknown> | undefined;
     await avecCave(
       a.id,
       async (tx) => {

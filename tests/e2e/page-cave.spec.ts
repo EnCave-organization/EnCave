@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // D-116 — La page de la cave : histoire, cépages, accès, langues, sous les offres de la page hébergée.
 const R = "/r/trois-murets";
@@ -52,3 +52,33 @@ test("Réglages, Page de la cave : une adresse qui n'en est pas une est refusée
   // Ce que la cave écrivait n'est pas perdu.
   await expect(histoire).toHaveValue("Un texte en cours d'écriture.");
 });
+
+// Le plus ancien des deux onglets n'écrase rien, garde ce qui est tapé et propose de recharger ; l'autre enregistre deux fois de suite.
+for (const { nom, adresse, champ, enregistre } of [
+  { nom: "la page de la cave", adresse: "/cave/trois-murets/reglages/presentation", champ: "En français", enregistre: "Page enregistrée." },
+  { nom: "les mentions légales", adresse: "/cave/trois-murets/reglages/paiement", champ: "Tes conditions (facultatif)", enregistre: "Mentions enregistrées." },
+])
+  test(`deux onglets sur ${nom} : l'ancien n'écrase rien`, async ({ page, context }) => {
+    const ancien = await context.newPage();
+    for (const p of [page, ancien]) {
+      await p.goto(adresse);
+      await p.waitForLoadState("networkidle");
+    }
+    const depart = await page.getByLabel(champ).inputValue();
+    const enregistrer = async (p: Page, texte: string) => {
+      await p.getByLabel(champ).fill(texte);
+      await p.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    };
+    await enregistrer(page, "Écrit dans le nouvel onglet");
+    await expect(page.getByText(enregistre)).toBeVisible();
+    await enregistrer(ancien, "Écrit dans le vieil onglet");
+    await expect(ancien.getByText("Pas enregistré")).toBeInViewport();
+    await expect(ancien.getByLabel(champ)).toHaveValue("Écrit dans le vieil onglet");
+    await ancien.getByRole("link", { name: "Recharger la page" }).click();
+    await expect(ancien.getByLabel(champ)).toHaveValue("Écrit dans le nouvel onglet");
+    await expect(page.getByText(enregistre)).toBeHidden();
+    await enregistrer(page, depart);
+    await expect(page.getByText(enregistre)).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel(champ)).toHaveValue(depart);
+  });
