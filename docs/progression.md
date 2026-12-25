@@ -138,7 +138,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - Rapports business : prix et modèle, vente et e-mails, promotion (deux avis) ; dix documents de vente dans `docs/vente/`. Revue UX par gpt-6.3-astra (Gemini en quota).
 - Appris : une CI verte ne suffit pas, le vérificateur à contexte vierge a bloqué presque chaque PR au moins une fois pour un défaut que les tests ne voyaient pas ; deux PR vertes séparément peuvent casser ensemble. Détail dans `docs/cerveau/carnet.md`.
 - Mesuré sur la production : navigation au téléphone entre 219 et 233 ms au fil de la journée, 233 ms après la dernière fusion (budget 300 ms).
-- Ouvert : quatre remarques sur l'argent et la double réservation par le retour du navigateur (prochaines actions) ; la sauvegarde réelle tourne depuis le 25.12.2026.
+- Ouvert : quatre remarques sur l'argent et la double réservation par le retour du navigateur (prochaines actions) ; la sauvegarde réelle n'avait jamais tourné (fait le 25.12.2026).
 
 ### 23.12.2026 — Factory T3 v4 et chef de cave permanent
 - Demande de Sam : un chef de cave autonome et permanent, qui lance lui-même les workflows T3. Fait (D-117 à D-119) : `T3/` dans le dépôt, workflow `encave` v4 (mode `auto` pour Claude, Codex et Gemini, jamais `full-access` ; mode `revue` à trois modèles), lancement par la CLI `t3 workflow start`, deuxième cerveau dans `docs/cerveau/` avec un carnet sur la branche `carnet`. Aucune fonctionnalité du produit n'a changé.

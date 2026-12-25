@@ -1,6 +1,6 @@
 ---
 type: vente
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Panne un samedi : pour Sam seulement
@@ -16,7 +16,7 @@ Tu es seul et tu as un autre travail. Tu peux promettre :
 
 Tu ne peux pas promettre une permanence, un délai de réparation, ni qu'aucune donnée ne sera perdue.
 
-La copie chiffrée de la base existe depuis le 25.12.2026 ([sauvegarde](../sauvegarde.md)) : première copie restaurée à l'essai ce jour-là, passage chaque nuit programmé. Vérifie qu'une copie récente existe avant la première vraie cave.
+La copie chiffrée de la base existe depuis le 25.12.2026 ([sauvegarde](../sauvegarde.md)) : première copie restaurée à l'essai ce jour-là, passage chaque nuit programmé. Avant la première vraie cave : vérifie qu'une copie récente existe, et que la restauration à la main a été faite une fois (pas encore faite).
 
 ## Ce que tu fais, depuis ton téléphone
 
