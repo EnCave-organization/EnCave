@@ -65,6 +65,7 @@ maj: 2026-12-25
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
 - **Pilote** ([[pilote]]) : le contact donné aux caves et le délai de réponse le samedi, les critères de réussite, les trous de l'accord.
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
+- **Les prix sont-ils hors TVA ?** Recommandé : oui, à écrire avant la première signature ([[produit/preparer-la-suisse]]).
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, textes légaux, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
 - **Visiteur sans e-mail :** texte à copier dans WhatsApp (gratuit) ou SMS (payant). Sam, 3.12.2026 : « on laisse comme ça pour l'instant ».
@@ -78,7 +79,7 @@ maj: 2026-12-25
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
 > **Vision IA du vin en 2031** (16.12.2026, agent `tech-lead`, D-111) : [[produit/vision-ia-2031]], le monde du vin quand chaque client a un assistant IA, sept changements de paradigme, 19 idées, 4 paris à essayer en un week-end chacun. Proposition à relire par Sam.
-> **Niveau suisse** (25.12.2026, D-149) : [[produit/jalons-suisse]], sept jalons du Valais aux six régions, Vaud en deuxième, environ cent caves. L'horizon est décidé par Sam, les jalons sont proposés par l'agent.
+> **Niveau suisse** (25.12.2026, D-149) : [[produit/jalons-suisse]], sept jalons du Valais aux six régions, Vaud en deuxième, environ cent caves. L'horizon est décidé par Sam, les jalons sont proposés par l'agent. Ce qu'il faut préparer, et sur quel signal : [[produit/preparer-la-suisse]] (D-150).
 
 Détail des epics dans la référence, section 5. On ne passe au rang suivant que si la porte est franchie.
 
@@ -146,6 +147,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Préparer les étapes suisses
+- Demande de Sam : donner la roadmap suisse au tech lead et à « l'analyste » (le `directeur-produit`) pour préparer la suite à 1, 3 et 5 ans. Rendu dans [[produit/preparer-la-suisse]] (D-150). Vaud passe avant l'application en allemand.
+- Trouvé en route : une dégustation payante semble demander une autorisation de la commune en Valais. Ajouté à [[pilote]].
+
 ### 25.12.2026 — L'assistant discute
 - Demande de Sam : « il faut vraiment un assistant qui discute, parle, questionne ». Fait (D-143) : l'IA mène la conversation avec des outils de recherche, prépare des fiches, et la cave valide. Essayé avec la vraie IA sur un aperçu Vercel.
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
@@ -162,10 +167,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam, d'après un conseil de Boris Cherny (Claude Code) : donner à Claude un moyen de vérifier son travail. `/verify` lance le terrain d'essai, joue le parcours, essaie de casser et regarde les captures. Obligatoire pour le codeur et le vérificateur quand l'application change (D-140).
 - Premier essai : la correction des doubles réservations (#148) tient. Le terrain d'essai créait une base sans UTF-8, où « Müller » était introuvable : corrigé dans `scripts/terrain-essai.sh`.
 
-### 25.12.2026 — Deux routines d'avancement
-- Demande de Sam : « Reste à faire » et « Avancer la roadmap », deux fois par jour chacune (D-142, `.claude/routines.md`). À suivre après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
-
 ### Avant
+- 25.12.2026 — Deux routines d'avancement, deux fois par jour chacune (D-142) ; à juger après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
 - 25.12.2026 — Table ronde demandée par Sam sur ce qui manque pour le pilote : six corrections, quatre points autour, quatre réponses de Sam ([[pilote]], D-141). Sam a validé trois caves dans l'ordre (D-148).
 - 25.12.2026 — L'étage 3D montre le travail des agents en direct (D-139) : [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, sans journée rejouée à la demande de Sam (« juste la version live »).
 - 25.12.2026 — Claude et Codex relisent chaque PR en entier (D-138) ; utilité et usage de l'abonnement à juger après 10 PR. À corriger : la même offre ouverte dans deux onglets, le plus ancien écrase l'autre sans prévenir (vu sur la PR #158).
