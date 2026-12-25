@@ -839,6 +839,13 @@ maj: 2026-12-25
 **Décidé par :** Sam
 **Statut :** active, à l'essai pour le point (2)
 
+## D-130 · 25.12.2026 · Pilote : les trois précisions de D-127 confirmées par Sam
+**Décision :** (1) Les trois mois gratuits partent de la mise en service de la cave, le jour où ses réservations sont ouvertes à ses visiteurs. (2) Sam peut prolonger la gratuité au cas par cas. (3) Le rabais à vie de moitié est perdu si la cave interrompt son abonnement.
+**Pourquoi :** Sam, 25.12.2026 : « oui départ des trois mois à la mise en service, prolongation au cas ar cas oui, rabais perdu après une interruption, oui ». Il a écrit « D-126 » ; il répondait aux trois précisions de D-127, que l'agent lui avait soumises comme ses propres interprétations.
+**Précise :** D-127 (ces trois points ne sont plus des interprétations de l'agent). Reste une interprétation de l'agent, non soumise ce jour : la cave qui arrête ne doit rien et récupère ses données.
+**Décidé par :** Sam
+**Statut :** active
+
 ## D-131 · 25.12.2026 · L'étage 3D de la factory vit dans `factory/`, sans lien avec le code d'EnCave
 **Décision :** La page qui montre les agents au travail est un module autonome, dans `factory/`. Tout ce qui est propre à une app (nom, dépôt, équipe, salles, couleurs, règles de lecture de GitHub) tient dans `factory/page/projet.json` et, pour les journées d'exemple, dans `factory/page/donnees/`. La page est statique, sans compilation, avec three.js chargé depuis un CDN. L'activité vient d'un fichier JSON au format décrit dans `factory/README.md`, écrit aujourd'hui à partir de GitHub.
 **Pourquoi :** Sam, 25.12.2026 : une page dédiée, dans le cloud, « qui va aussi servir de boilerplate pour les prochaines app de la factory », facile à extraire. Le module suit la logique de T3 : une équipe de rôles décrite à part, un moteur commun.

@@ -75,7 +75,7 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 - [ ] **Suite de la refonte (retours des testeurs, D-091) :** faits le 18.12.2026 (D-115) : confirmer ou refuser depuis la liste et Aujourd'hui, options traduites côté visiteur (l'adresse postale reste telle quelle, le lieu était déjà traduit), filtre par date visible au téléphone. Restent : jours d'ouverture par défaut d'une nouvelle offre ; prévenir avant de publier sans allemand ; « Lire en français » sous une réponse rédigée en allemand ; vignette 96 px et nom de cave 26 px (spec 3.22).
 
 **Sam**
-- [ ] **Sauvegarde de la base** (avant toute vraie cave) : poser les secrets GitHub `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE`, puis lancer « Sauvegarde » une fois (étapes dans [[sauvegarde]]). Tant que ce n'est pas fait, **aucune sauvegarde n'est faite et personne n'est prévenu par e-mail** (le passage de nuit finit en vert) : préalable à la première vraie cave.
+- [x] **Sauvegarde de la base** : secrets posés par Sam le 25.12.2026, première copie réussie le même jour, lancée à la main (exécution 51776303571 : « Restauré à l'identique : 31 tables, 29 politiques, 5 caves, 18 réservations ») ; le passage de nuit est programmé, le premier reste à constater. Le workflow et la CI sont passés en PostgreSQL 18, la version de la base (PR #145). Reste : une restauration à la main par le chef de cave sur une branche Neon d'essai ([[sauvegarde]]).
 - [ ] **Mentions légales et confidentialité de la landing** (LCD, nLPD) : Sam y reviendra plus tard (5.12.2026). Aucun skill dédié ; l'agent rédige des textes types quand Sam donne le nom de l'éditeur (raison individuelle ou société), l'adresse à publier, l'e-mail de contact et le numéro IDE s'il existe. À relier à la vérification du contrat de travail (activité accessoire).
 - [x] **Base Neon** installée le 2.12.2026 (D-046).
 - [ ] **GitHub, depuis un ordinateur** : cocher « Automatically delete head branches » et protéger `main` avec la CI obligatoire (étapes dans `docs/infrastructure.md`).
@@ -92,10 +92,10 @@ Avant la référence produit, du 30.11 au 2.12.2026 : socle du projet, studio de
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Pilote (D-127), trois points que ta phrase du 25.12 ne tranche pas** : les trois mois partent-ils de la mise en service (retenu par l'agent, déjà écrit dans l'accord de pilote et la référence) ; le rabais à vie se perd-il si la cave interrompt son abonnement ; peux-tu prolonger la gratuité au cas par cas.
+- **Pilote (D-127) : tranché le 25.12.2026 (D-130).** Les trois mois partent de la mise en service, Sam prolonge au cas par cas, le rabais à vie est perdu après une interruption.
 - **Prix et vitrine (rapports business du 24.12)** : Domaine à 390 CHF jugé trop cher et pas livrable ; titre de la vitrine « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **IA et messages des visiteurs** : **tranché le 25.12.2026 (D-129)** : tous les appels passent par l'adresse européenne d'OpenRouter, Mistral 5 Flash à l'essai. Reste à faire par l'agent : un appel réel en production pour chaque usage, puis la comparaison de qualité avec Haiku 5.5.
-- **Réglages avant la première vraie cave** (étapes dans `docs/bascule-reel.md` et `docs/sauvegarde.md`) : `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, les deux secrets de sauvegarde, e-mails en réel avec DKIM, textes légaux, Vercel Pro et Neon payant (dépenses). Plus tard, pas nécessaires pour le pilote selon le guide de bascule : le domaine `encave.ch` et la protection de `main` (étapes dans `docs/infrastructure.md`).
+- **Réglages avant la première vraie cave** (étapes dans `docs/bascule-reel.md` et `docs/sauvegarde.md`) : `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, e-mails en réel avec DKIM, textes légaux, Vercel Pro et Neon payant (dépenses). Plus tard, pas nécessaires pour le pilote selon le guide de bascule : le domaine `encave.ch` et la protection de `main` (étapes dans `docs/infrastructure.md`).
 - **Cave pilote :** Gilliard avec Julien, une petite cave, ou les deux (référence, question ouverte 1). Contacter une cave est une action en ton nom.
   - **Chamoson (18.12.2026) :** Sam a des contacts qui peuvent le présenter. Guide d'approche (message au contact, entretien de 45 min, futur imaginé avec la cave) : [[vente/approche-chamoson]]. Cibles : Sélection Comby, La Tornale et Petite Vertu, les caves sur Eventbrite ou Weezevent, puis Cybèle ou Claire Remondeulaz. Pilote gratuit trois mois au moins, puis moitié prix à vie (D-127).
 - **Visibilité IA (D-112) :** le guichet commun pour les assistants (annuaire de toutes les caves EnCave, serveur MCP public) touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
@@ -133,7 +133,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 ### 25.12.2026 — Sam confirme D-125 et fixe le pilote
 
 - Sam a confirmé D-125 (D-128).
-- Pilote : gratuit trois mois au moins, puis moitié prix à vie pour la cave qui continue (D-127). Documents de `docs/vente/` mis à jour ; le point de départ des trois mois et les conditions du rabais restent à confirmer.
+- Pilote : gratuit trois mois au moins, puis moitié prix à vie pour la cave qui continue (D-127). Documents de `docs/vente/` mis à jour ; point de départ, prolongation et perte du rabais confirmés par Sam (D-130).
 
 ### 24.12.2026 — Audit à trois modèles et corrections pour la première cave pilote
 - Audit complet demandé par Sam (exécution T3 `b7d8a4f3c207a6db953b402d1ec0c18d`, Fable 5.2, gpt-6.3-astra, gemini-4-carbon, contradictions croisées) : pas prête telle quelle pour une vraie cave, écart court. Sam a délégué la journée (« tu peux prendre la main aujourd'hui »).
@@ -142,7 +142,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site (
 - Rapports business : prix et modèle, vente et e-mails, promotion (deux avis) ; dix documents de vente dans `docs/vente/`. Revue UX par gpt-6.3-astra (Gemini en quota).
 - Appris : une CI verte ne suffit pas, le vérificateur à contexte vierge a bloqué presque chaque PR au moins une fois pour un défaut que les tests ne voyaient pas ; deux PR vertes séparément peuvent casser ensemble. Détail dans `docs/cerveau/carnet.md`.
 - Mesuré sur la production : navigation au téléphone entre 219 et 233 ms au fil de la journée, 233 ms après la dernière fusion (budget 300 ms).
-- Ouvert : quatre remarques sur l'argent et la double réservation par le retour du navigateur (prochaines actions) ; la sauvegarde réelle n'a jamais tourné (secrets à poser par Sam).
+- Ouvert : quatre remarques sur l'argent et la double réservation par le retour du navigateur (prochaines actions) ; la sauvegarde réelle n'avait jamais tourné (fait le 25.12.2026).
 
 ### 23.12.2026 — Factory T3 v4 et chef de cave permanent
 - Demande de Sam : un chef de cave autonome et permanent, qui lance lui-même les workflows T3. Fait (D-117 à D-119) : `T3/` dans le dépôt, workflow `encave` v4 (mode `auto` pour Claude, Codex et Gemini, jamais `full-access` ; mode `revue` à trois modèles), lancement par la CLI `t3 workflow start`, deuxième cerveau dans `docs/cerveau/` avec un carnet sur la branche `carnet`. Aucune fonctionnalité du produit n'a changé.
