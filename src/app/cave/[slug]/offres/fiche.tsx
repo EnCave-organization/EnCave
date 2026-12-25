@@ -383,7 +383,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
         )}
         {!cave.langues.includes(l) && !fr && (
           <p className="quiet" role="note">
-            Tes visiteurs ne verront pas ce texte : l&apos;{LIBELLES_LANGUE[l].toLowerCase()} n&apos;est pas dans les langues de ta cave. Le
+            Tes visiteurs ne verront pas de texte en {LIBELLES_LANGUE[l].toLowerCase()} : cette langue n&apos;est pas cochée pour ta cave. Le
             propriétaire l&apos;ajoute dans Réglages, Page de la cave.
           </p>
         )}

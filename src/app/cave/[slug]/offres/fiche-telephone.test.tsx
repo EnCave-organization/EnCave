@@ -49,9 +49,9 @@ it("dit qu'un texte écrit dans une langue absente de la cave ne sera pas vu", (
   const fiche = (langues: readonly ("fr" | "de")[]) =>
     <FicheOffre paiementDisponible={false} cave={{ adresse: "Ici", langues }} slug="cave" offreId="1" offre={offre} ageMaxEnfant={15} langueInitiale="de" />;
   const { rerender } = render(fiche(["fr"]));
-  expect(screen.getByText(/Tes visiteurs ne verront pas ce texte : l'allemand n'est pas dans les langues de ta cave/)).toBeVisible();
+  expect(screen.getByText(/Tes visiteurs ne verront pas de texte en allemand : cette langue n'est pas cochée pour ta cave/)).toBeVisible();
   rerender(fiche(["fr", "de"]));
-  expect(screen.queryByText(/l'allemand n'est pas dans les langues/)).toBeNull();
+  expect(screen.queryByText(/texte en allemand : cette langue n'est pas cochée/)).toBeNull();
 });
 
 function fiche(slug: string) {

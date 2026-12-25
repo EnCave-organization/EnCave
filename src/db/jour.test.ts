@@ -201,6 +201,15 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
     expect((await messages(cave, passee))[0]).toMatchObject({ etat: "echec", tentatives: TENTATIVES_MAX });
   });
 
+  it("e-mail corrigé avant la visite, envoi manqué : la tâche du soir ne l'envoie pas après la visite", async () => {
+    const cave = await nouvelleCave("np-manque");
+    const id = await avecMessage(cave, await degustation(cave), "echec");
+    await avecCave(cave.id, (tx) => tx.update(messagesVisiteur).set({ tenteLe: MAINTENANT }), b);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave, new Date("2027-12-01T18:00:00Z"))).toEqual([]);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
   it("demande confirmée avant que l'e-mail soit corrigé : seule la confirmation part, pas l'accusé ni le prix", async () => {
     const cave = await nouvelleCave("np-contredit");
     const id = await avecMessage(cave, await degustation(cave), "echec");

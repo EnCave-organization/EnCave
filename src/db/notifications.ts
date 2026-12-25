@@ -5,7 +5,7 @@
  * Garde-fou (D-064) : chaque message passe par `decisionEnvoi`. En mode essai (par défaut), il est rendu,
  * gardé et visible dans EnCave, et rien ne part. L'appel au service d'e-mail se fait hors transaction (D-057).
  */
-import { and, asc, eq, inArray, lt, not, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, not, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { pourChaqueCave } from "./soir";
 import type { Cave } from "./offres";
@@ -204,7 +204,8 @@ export function messageUtile(tx: Transaction, maintenant: Date) {
 function aReprendre(t: typeof messagesVisiteur | typeof messagesCave, maintenant: Date, reprise?: SQL) {
   const interrompu = new Date(maintenant.getTime() - REPRISE_EN_COURS_MINUTES * 60_000);
   return or(
-    eq(t.etat, "a_envoyer"),
+    // Remis en file après un essai (e-mail corrigé) : c'est une reprise, qui doit encore avoir un sens.
+    and(eq(t.etat, "a_envoyer"), or(isNull(t.tenteLe), reprise ?? sql`true`)),
     and(or(and(eq(t.etat, "en_cours"), lt(t.tenteLe, interrompu)), and(eq(t.etat, "echec"), lt(t.tentatives, TENTATIVES_MAX))), reprise),
   );
 }
