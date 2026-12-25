@@ -7,6 +7,9 @@ const catalogue = z.object({ data: z.array(z.object({
   model_id: z.string(), pricing: z.unknown(), status: z.number().nullable().optional(),
 })) });
 
+/** Sans arrondi, 0,1155 devient 0,11549999999999999 : sous le prix de la route, qui serait alors écartée. */
+const parMillion = (parJeton: number) => Number((parJeton * 1e6).toPrecision(12));
+
 /** Le tarif public d'un modèle peut inclure des routes qui conservent les données. */
 export async function tarifsEurope(ids: string[], appel: typeof fetch = fetch) {
   const r = await appel(apiEurope + "/endpoints/zdr", { signal: AbortSignal.timeout(15000), redirect: "error" });
@@ -22,8 +25,8 @@ export async function tarifsEurope(ids: string[], appel: typeof fetch = fetch) {
       return p.data;
     });
     return [id, {
-      entree: Math.max(...tarifs.map(p => p.prompt)) * 1e6,
-      sortie: Math.max(...tarifs.map(p => p.completion)) * 1e6,
+      entree: parMillion(Math.max(...tarifs.map(p => p.prompt))),
+      sortie: parMillion(Math.max(...tarifs.map(p => p.completion))),
     }];
   }));
 }

@@ -11,8 +11,8 @@ it("retient les maxima par colonne des routes ZDR européennes et refuse les abs
       route("a", "0.00000011", "0.00000055"), route("b", "0.01", "0.01")] });
   });
   const t = await tarifsEurope(["a"], appel);
-  expect(t.get("a")?.entree).toBeCloseTo(0.1155, 6);
-  expect(t.get("a")?.sortie).toBeCloseTo(0.55, 6);
+  expect(t.get("a")?.entree).toBe(0.1155);
+  expect(t.get("a")?.sortie).toBe(0.55);
   await expect(tarifsEurope(["a", "absent"], appel)).rejects.toThrow(/absent/);
 });
 
