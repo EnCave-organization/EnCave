@@ -234,7 +234,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 **Fonctionnalités**
 
-- **E4.1** E-mail de confirmation au visiteur, dans sa langue, avec le lieu, l'heure et un fichier d'agenda.
+- **E4.1** E-mail de confirmation au visiteur, dans sa langue, avec le lieu, l'heure et un fichier d'agenda. La cave qui recopie son carnet peut s'en passer (« Ne pas envoyer de confirmation ») ; le rappel, les changements et l'annulation partent ensuite comme d'habitude.
 - **E4.2** Rappel la veille.
 - **E4.3** Lien personnel pour modifier ou annuler, selon les conditions de l'offre.
 - **E4.4** Alerte à la cave pour chaque nouvelle réservation, modification ou annulation : par e-mail, et par WhatsApp si elle le souhaite. Pour une nouvelle réservation, l'e-mail donne aussi le téléphone et l'e-mail du visiteur, ses options et sa remarque.

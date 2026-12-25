@@ -275,6 +275,8 @@ describe("E6.6 — inscrire la réservation", () => {
     const d = (await lireDemande(caveA.id, id, b))!;
     expect(d).toMatchObject({ etat: "inscrite", reservationId });
     expect(d.reservationNumero).toBeGreaterThan(0);
+    const [creation] = await avecCave(caveA.id, (tx) => tx.select().from(journal).where(eq(journal.objetId, reservationId)), b);
+    expect(creation.details).not.toHaveProperty("marque");
   });
 
   it("le visiteur réserve lui-même par le lien : la demande de la même adresse est inscrite", async () => {

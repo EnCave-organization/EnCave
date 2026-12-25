@@ -91,8 +91,8 @@ export type NouvelleReservation = {
   forcer: boolean | "capacite";
   /** E3 — La cave a choisi elle-même une heure hors des horaires de l'offre. Jamais posé par le visiteur ni l'assistant. */
   heureLibre?: boolean;
-  /** D-152 — Notée au journal de la création, pour le bilan : inscrite par l'assistant de la cave. */
-  marque?: "assistant";
+  /** D-152 — Notée au journal de la création, pour le bilan : inscrite par l'assistant, ou recopiée du carnet de la cave (aucune confirmation ne part). */
+  marque?: "assistant" | "reprise";
   /** Réserver pour un visiteur connu (depuis sa fiche). */
   visiteurId?: string;
 };
@@ -339,7 +339,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
     })
     .returning();
   await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee, fermetureEtDepassement, ...(s.marque && { marque: s.marque }), saisie: { offreId: s.offreId, date: s.date, heure: s.heure } });
-  if (!surDevis && instantDepuis(s.date, s.heure)! > maintenant) await prevenir(tx, cave.id, r, "confirmation");
+  if (!surDevis && s.marque !== "reprise" && instantDepuis(s.date, s.heure)! > maintenant) await prevenir(tx, cave.id, r, "confirmation");
   return { id: r.id, numero: r.numero };
 }
 

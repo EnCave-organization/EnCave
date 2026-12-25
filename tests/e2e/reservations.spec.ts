@@ -546,3 +546,26 @@ test("e-mail incomplet refusé, la saisie reste ; téléphone et e-mail ensemble
   await fiche.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Coordonnées enregistrées.")).toBeVisible();
 });
+
+test("recopier son carnet : aucune confirmation, la fiche le dit, et la case reste cochée à la ligne suivante", async ({ page }) => {
+  const client = `Carnet e2e ${Date.now()}`;
+  const ouvrir = async () => {
+    await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${demain()}`);
+    return page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  };
+  let form = await ouvrir();
+  const carnet = () => form.getByRole("checkbox", { name: "Ne pas envoyer de confirmation" });
+  await expect(carnet()).not.toBeChecked();
+  await form.getByText("16:00").click();
+  await form.getByLabel("Nom").fill(client);
+  await form.getByLabel("Téléphone ou e-mail").fill(`carnet.${Date.now()}@example.com`);
+  await carnet().check();
+  await sansDefilementHorizontal(page);
+  await form.getByRole("button", { name: "Enregistrer sans confirmation" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: client })).toBeVisible();
+  await expect(page.getByText("Réservation recopiée du carnet : confirmation non envoyée")).toBeVisible();
+  await expect(page.getByText(/rien n'est parti/)).toHaveCount(0);
+  form = await ouvrir();
+  await expect(carnet()).toBeChecked();
+  await expect(form.getByText("Toujours coché : tu recopies ton carnet.")).toBeVisible();
+});

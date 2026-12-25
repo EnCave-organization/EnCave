@@ -8,7 +8,7 @@ import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, membres, messagesCave, messagesVisiteur, offreOptions, offres, offreTextes, reservations, visiteurs } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
-import { annulerReservation, chiffrerDemande, creerReservation, lireReservation, marquerPresence, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { annulerReservation, chiffrerDemande, creerReservation, deplacerReservation, lireReservation, marquerPresence, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
 import {
   apercuMessage,
   compterEnvois,
@@ -21,9 +21,11 @@ import {
   soirPourToutes,
   type Envoyeur,
 } from "./notifications";
+import { lireJournee } from "./jour";
 import { accepterPrixParVisiteur, annulerParVisiteur, changerHeureParVisiteur, lireParJeton } from "./lien-personnel";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { configEnvoi, TENTATIVES_MAX } from "@/domaine/notifications/regles";
+import { MOTIF_ERREUR, MOTIF_VISITEUR } from "@/domaine/reservations/choix";
 import type { Email } from "@/connecteurs/brevo/client";
 
 let b: Base;
@@ -485,6 +487,74 @@ it("une saisie de la cave garde son délai exact après modification de l’offr
   expect(envoyes.find((e) => e.sujet.startsWith("Ihr Besuch"))?.texte).toContain("noch online stornieren");
   expect(await lireParJeton(cave, jeton, limite, b)).toMatchObject({ etat: "modifiable", annulationGratuiteHeures: 24 });
   expect((await lireParJeton(cave, jeton, new Date(+limite + 1), b))!.etat).toBe("trop_tard");
+});
+
+describe("D-152 — la cave recopie son carnet : aucune confirmation ne part", () => {
+  const types = async (cave: Cave, id: string) => (await messagesDe(cave, id)).map((m) => m.type).sort();
+  const creation = async (cave: Cave, id: string) => {
+    const [l] = await avecCave(cave.id, (tx) => tx.select().from(journal).where(eq(journal.objetId, id)), b);
+    return [l.action, (l.details as { marque?: string }).marque];
+  };
+
+  it("vingt lignes : aucun message, la marque au journal, et la fiche le dit", async () => {
+    const cave = await nouvelleCave("carnet");
+    const o = await degustation(cave);
+    const ids: string[] = [];
+    // Avec e-mail, téléphone seul, sans contact, et une cliente déjà connue par son e-mail.
+    const contacts = ["katrin@test.ch", "079 111 22 33", "", "katrin@test.ch"];
+    for (let i = 0; i < 20; i++) {
+      const s = saisie(o, { marque: "reprise", adultes: 1, heure: i % 2 ? "10:00" : "15:00", nom: `Client ${i}`, contact: contacts[i % 4] });
+      ids.push((await creerReservation(cave, s, MAINTENANT, b)).id);
+    }
+    for (const id of ids) {
+      expect(await types(cave, id)).toEqual([]);
+      expect(await creation(cave, id)).toEqual(["creee", "reprise"]);
+    }
+    expect((await lireReservation(cave.id, ids[0], b))!.historique[0].libelle).toBe("Réservation recopiée du carnet : confirmation non envoyée");
+    const { envoyes, envoyer } = boite();
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: TEST, adresse: ADRESSE, envoyer }, b);
+    expect(envoyes).toEqual([]);
+    // Rien à signaler dans « À faire », et rien chez la voisine.
+    expect((await lireJournee(cave.id, MARDI, b, MAINTENANT)).nonPartis).toEqual([]);
+    expect(await lireReservation((await nouvelleCave("carnet-voisine")).id, ids[0], b)).toBeNull();
+    // Case décochée : la confirmation est préparée comme avant.
+    expect(await types(cave, (await creerReservation(cave, saisie(o, { date: "2026-12-09" }), MAINTENANT, b)).id)).toEqual(["confirmation"]);
+  });
+
+  it("ensuite tout reprend : rappel avec son lien, déplacement et annulation annoncés, sauf une erreur de saisie", async () => {
+    const cave = await nouvelleCave("carnet-suite");
+    const o = await degustation(cave);
+    const recopier = async (m: Partial<NouvelleReservation> = {}) => (await creerReservation(cave, saisie(o, { marque: "reprise", ...m }), MAINTENANT, b)).id;
+    const rappelee = await recopier();
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ creeeLe: MAINTENANT }).where(eq(reservations.id, rappelee)), b);
+    const soir = new Date("2026-12-07T17:00:00Z");
+    expect(await preparerSoir(cave, soir, b)).toMatchObject({ rappels: 1 });
+    const { envoyes, envoyer } = boite();
+    await envoyerPourCave(cave, { maintenant: soir, config: TEST, adresse: ADRESSE, envoyer }, b);
+    const rappel = envoyes.find((e) => e.a.email === "katrin@test.ch")!;
+    expect(rappel.texte).toContain((await lireReservation(cave.id, rappelee, b))!.jeton);
+
+    const deplacee = await recopier({ date: "2026-12-10" });
+    await deplacerReservation(cave, deplacee, "2026-12-11", "15:00", MAINTENANT, b);
+    expect(await types(cave, deplacee)).toEqual(["modification"]);
+    const annulee = await recopier({ date: "2026-12-10" });
+    await annulerReservation(cave.id, annulee, MOTIF_VISITEUR, "", b, MAINTENANT);
+    expect(await types(cave, annulee)).toEqual(["annulation"]);
+    const doublon = await recopier({ date: "2026-12-10" });
+    await annulerReservation(cave.id, doublon, MOTIF_ERREUR, "", b, MAINTENANT);
+    expect(await types(cave, doublon)).toEqual([]);
+  });
+
+  it("offre sur devis : marquée aussi ; même saisie renvoyée décochée : une réservation, aucun message", async () => {
+    const cave = await nouvelleCave("carnet-devis");
+    const devis = await degustation(cave, { modePrix: "sur_devis", prix: "" });
+    expect(await creation(cave, (await creerReservation(cave, saisie(devis, { marque: "reprise" }), MAINTENANT, b)).id)).toEqual(["demande_creee", "reprise"]);
+    const o = await degustation(cave);
+    const s = saisie(o, { cleSoumission: crypto.randomUUID() });
+    const { id } = await creerReservation(cave, { ...s, marque: "reprise" }, MAINTENANT, b);
+    expect(await creerReservation(cave, s, MAINTENANT, b)).toMatchObject({ id, deja: true });
+    expect(await types(cave, id)).toEqual([]);
+  });
 });
 
 describe("La semaine des testeurs (25.12.2026)", () => {

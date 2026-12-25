@@ -1,0 +1,165 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { enregistrer } from "./actions";
+import { DISPONIBILITES_VIDES } from "@/domaine/calendrier/regles";
+import { Saisie } from "./saisie";
+import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
+
+// PR D de `mvp-suite` : la cave recopie son carnet, les clients sont déjà au courant.
+vi.mock("./actions", () => ({ enregistrer: vi.fn(async () => ({})), modifier: vi.fn(async () => ({})), chercherVisiteur: vi.fn(async () => null) }));
+vi.mock("next/navigation", async (vrai) => ({ ...(await vrai<object>()), useRouter: () => ({}) }));
+
+const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 0, personnesMin: 1, personnesMax: 12, surDemande: false, mode: "reguliers", options: [], manques: {} };
+const date = "2027-01-09";
+const donnees: DonneesSaisie = {
+  offres: [offre], offreId: "a", date, aujourdhui: "2026-12-24", horizon: "2027-02-01", jours: [date], ouverts: [date],
+  creneaux: [{ heure: "15:00", restantes: 12, capacite: 12, etat: "ouvert" }], envoiEmail: true,
+};
+const ouvrir = (p: Partial<Parameters<typeof Saisie>[0]> = {}) => render(<Saisie slug="cave" langueCave="fr" donnees={donnees} membre="claire" {...p} />);
+const MINUTE = 60_000;
+const garder = (le = Date.now()) => localStorage.setItem("carnet:claire", JSON.stringify({ le, coche: true }));
+/** La mémoire se lit après l'affichage : sans ce tour, « décochée » lirait l'état de départ. */
+const laisserPasser = () => act(async () => { await new Promise((suite) => setTimeout(suite, 20)); });
+const caseCarnet = () => screen.getByRole("checkbox", { name: "Ne pas envoyer de confirmation" });
+const enregistrerLaSaisie = async () => {
+  const avant = vi.mocked(enregistrer).mock.calls.length;
+  fireEvent.submit(screen.getByRole("form"));
+  await waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(avant + 1));
+  return vi.mocked(enregistrer).mock.lastCall![2];
+};
+
+beforeEach(() => localStorage.clear());
+afterEach(() => vi.useRealTimers());
+
+it("décochée au départ, même sans e-mail ; cochée, elle est postée et le bouton le dit", async () => {
+  ouvrir();
+  expect(caseCarnet()).not.toBeChecked();
+  expect(screen.getByText("Pour recopier ton carnet : le client est déjà au courant.")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "anna@example.com" } });
+  expect(screen.getByRole("button", { name: "Enregistrer et confirmer" })).toBeVisible();
+  fireEvent.click(caseCarnet());
+  expect(screen.getByRole("button", { name: "Enregistrer sans confirmation" })).toBeVisible();
+  expect(screen.getByText(/Aucune confirmation ne part/)).toBeVisible();
+  expect((await enregistrerLaSaisie()).get("reprise")).toBe("oui");
+});
+
+it("reste cochée à la saisie suivante et le dit ; décochée pour un appel, elle le reste et propose de reprendre le carnet", async () => {
+  const premiere = ouvrir();
+  fireEvent.click(caseCarnet());
+  await enregistrerLaSaisie();
+  premiere.unmount();
+  const deuxieme = ouvrir();
+  expect(await screen.findByText("Toujours coché : tu recopies ton carnet.")).toBeVisible();
+  expect(caseCarnet()).toBeChecked();
+  fireEvent.click(caseCarnet());
+  expect((await enregistrerLaSaisie()).get("reprise")).toBeNull();
+  deuxieme.unmount();
+  const troisieme = ouvrir();
+  expect(await screen.findByText(/Tu recopies encore ton carnet \?/)).toBeVisible();
+  expect(caseCarnet()).not.toBeChecked();
+  // En haut de la saisie, avant l'offre : on la voit avant de taper.
+  expect(caseCarnet().compareDocumentPosition(screen.getByLabelText("Visite")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  troisieme.unmount();
+});
+
+it("sans carnet, une saisie ordinaire ne laisse aucune trace", async () => {
+  ouvrir();
+  await enregistrerLaSaisie();
+  expect(localStorage).toHaveLength(0);
+});
+
+it("s'oublie après 30 minutes, et ne passe pas d'un membre à l'autre", async () => {
+  garder(Date.now() - 31 * MINUTE);
+  const claire = ouvrir();
+  await laisserPasser();
+  expect(caseCarnet()).not.toBeChecked();
+  claire.unmount();
+  garder();
+  ouvrir({ membre: "pierre" });
+  await laisserPasser();
+  expect(caseCarnet()).not.toBeChecked();
+});
+
+it("absente quand on modifie une réservation", async () => {
+  garder();
+  ouvrir({ edition: { id: "1", nom: "Anna", date, heure: "15:00", adultes: 2, enfants: 0, remarques: "", version: "v1", options: [], prixDevisCentimes: null } });
+  await laisserPasser();
+  expect(screen.queryByRole("checkbox", { name: "Ne pas envoyer de confirmation" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Enregistrer sans confirmation" })).toBeNull();
+});
+
+it("une saisie retrouvée après reconnexion garde ce qui était coché, pas la mémoire du carnet", async () => {
+  const brouillon = (valeurs: object) => sessionStorage.setItem("reservation:claire:cle", JSON.stringify({ le: Date.now(), valeurs: { nom: "Alice", ...valeurs } }));
+  brouillon({ reprise: "oui" });
+  const cochee = ouvrir({ reprise: "cle" });
+  await screen.findByDisplayValue("Alice");
+  expect(caseCarnet()).toBeChecked();
+  cochee.unmount();
+  garder();
+  brouillon({});
+  ouvrir({ reprise: "cle" });
+  await screen.findByDisplayValue("Alice");
+  await laisserPasser();
+  expect(caseCarnet()).not.toBeChecked();
+});
+
+it("écran resté ouvert, repris pour un vrai appel : la case s'est décochée", async () => {
+  garder();
+  ouvrir();
+  await screen.findByText("Toujours coché : tu recopies ton carnet.");
+  garder(Date.now() - 31 * MINUTE);
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  expect(caseCarnet()).not.toBeChecked();
+  expect(screen.getByText("Pour recopier ton carnet : le client est déjà au courant.")).toBeVisible();
+});
+
+it("écran laissé allumé : la minuterie décoche aussi ; recochée à la main, la case ne bouge plus", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  garder();
+  const seule = ouvrir();
+  await laisserPasser();
+  expect(caseCarnet()).toBeChecked();
+  act(() => void vi.advanceTimersByTime(29 * MINUTE));
+  expect(caseCarnet()).toBeChecked();
+  act(() => void vi.advanceTimersByTime(2 * MINUTE));
+  expect(caseCarnet()).not.toBeChecked();
+  seule.unmount();
+
+  // Un appel a interrompu le carnet il y a 28 minutes ; la cave recoche et prend son temps.
+  localStorage.setItem("carnet:claire", JSON.stringify({ le: Date.now() - 28 * MINUTE, coche: false }));
+  ouvrir();
+  await laisserPasser();
+  fireEvent.click(caseCarnet());
+  act(() => void vi.advanceTimersByTime(10 * MINUTE));
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  expect(caseCarnet()).toBeChecked();
+});
+
+it("la session se perd pendant l'envoi : la saisie gardée retient la case", async () => {
+  vi.mocked(enregistrer).mockResolvedValueOnce({ connexion: "#", reprise: "cle2" });
+  ouvrir();
+  fireEvent.click(caseCarnet());
+  await enregistrerLaSaisie();
+  await waitFor(() => expect(sessionStorage.getItem("reservation:claire:cle2")).not.toBeNull());
+  expect(JSON.parse(sessionStorage.getItem("reservation:claire:cle2")!).valeurs.reprise).toBe("oui");
+});
+
+it("la demande d'un visiteur n'est jamais prise pour une ligne du carnet, et ne l'interrompt pas", async () => {
+  garder();
+  ouvrir({ demande: { nom: "Hans", contact: "hans@example.com", langue: "de", adultes: 2, enfants: 0 } });
+  await laisserPasser();
+  expect(caseCarnet()).not.toBeChecked();
+  await enregistrerLaSaisie();
+  expect(JSON.parse(localStorage.getItem("carnet:claire")!).coche).toBe(true);
+});
+
+it("n'annonce le rappel de la veille que s'il part : à 24 heures ou plus", () => {
+  const avec = (maintenant: string) => ({ ...donnees, calendrier: { offres: [], dispo: DISPONIBILITES_VIDES, ctx: { maintenant: new Date(maintenant), dureeParDefautMinutes: 60 } } });
+  const { rerender } = ouvrir({ donnees: avec("2027-01-08T13:59:00Z") });
+  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "anna@example.com" } });
+  fireEvent.click(caseCarnet());
+  expect(screen.getByText(/Le rappel de la veille part/)).toBeVisible();
+  rerender(<Saisie slug="cave" langueCave="fr" donnees={avec("2027-01-08T14:01:00Z")} membre="claire" />);
+  expect(screen.queryByText(/Le rappel de la veille part/)).toBeNull();
+  expect(screen.getByText(/Aucune confirmation ne part/)).toBeVisible();
+});

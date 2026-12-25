@@ -158,6 +158,8 @@ describe("E5.3 — le visiteur réserve", () => {
     const direct = await reserverEnLigne(caveA, demande({ heure: "15:00" }), ctx(unique()), b);
     if (!direct.ok || !direct.jeton) throw new Error();
     expect((await lireJournal(direct.jeton))[0].details).not.toHaveProperty("origine");
+    // Un client qui réserve lui-même reçoit toujours sa confirmation (D-152).
+    expect((await lireJournal(direct.jeton))[0].details).not.toHaveProperty("marque");
   });
   it("offre validée par la cave : demande, places tenues, message « demande reçue », alerte de demande", async () => {
     const res = await reserverEnLigne(caveA, demande({ offreId: parLaCave, date: "2026-12-02", heure: "14:00" }), ctx(unique()), b);

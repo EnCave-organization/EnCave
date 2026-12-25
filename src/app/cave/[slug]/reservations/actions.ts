@@ -163,6 +163,7 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
         forcer: fd.get("forcer") === "oui",
         heureLibre: fd.get("libre") === "oui",
         visiteurId: texte(fd, "visiteur") || undefined,
+        marque: fd.get("reprise") === "oui" ? "reprise" : undefined,
       },
       new Date(),
     );
