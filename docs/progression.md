@@ -32,7 +32,7 @@ maj: 2026-12-25
 ## Prochaines actions
 
 **Agents**
-- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 et 3 à 6) sont en cours dans le thread « Trouver ce qui manque au pilote », plan `docs/produit/plans/corrections-pilote.md` : ne pas les reprendre ailleurs ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites, sauf le retrait de l'ancienne colonne `flux_jeton` ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Ensuite, toujours avant la première cave** : le premier sujet de [[produit/prochains-sujets]], « Une semaine jouée comme une vraie cave » (D-146). Réservé à la routine « Avancer la roadmap », qui y prend ses sujets (D-144).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -147,6 +147,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Les corrections du pilote
+- Table ronde, puis les corrections de l'application (PR 162, 168 et celle des messages non partis) : langue ajoutée, heure libre, coupure de réseau, e-mail incomplet, messages non partis dans « À faire », « Un souci ? », lien secret de l'agenda dans sa table (D-151).
+- Les deux testeurs ont rejoué leur semaine : rien de cassé. Gênes gardées pour plus tard : le nom ou l'e-mail d'un client connu est gardé sans le dire, aller directement à un mois, « Prochaine visite » à toucher, une marque sur une nouvelle réservation du site, « 1 libres ».
+
 ### 25.12.2026 — L'assistant discute
 - Demande de Sam : « il faut vraiment un assistant qui discute, parle, questionne ». Fait (D-143) : l'IA mène la conversation avec des outils de recherche, prépare des fiches, et la cave valide. Essayé avec la vraie IA sur un aperçu Vercel.
 - À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
@@ -163,10 +167,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam, d'après un conseil de Boris Cherny (Claude Code) : donner à Claude un moyen de vérifier son travail. `/verify` lance le terrain d'essai, joue le parcours, essaie de casser et regarde les captures. Obligatoire pour le codeur et le vérificateur quand l'application change (D-140).
 - Premier essai : la correction des doubles réservations (#148) tient. Le terrain d'essai créait une base sans UTF-8, où « Müller » était introuvable : corrigé dans `scripts/terrain-essai.sh`.
 
-### 25.12.2026 — Deux routines d'avancement
-- Demande de Sam : « Reste à faire » et « Avancer la roadmap », deux fois par jour chacune (D-142, `.claude/routines.md`). À suivre après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
-
 ### Avant
+- 25.12.2026 — Deux routines, « Reste à faire » et « Avancer la roadmap », deux fois par jour (D-142). À suivre après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
 - 25.12.2026 — Table ronde demandée par Sam sur ce qui manque pour le pilote : six corrections, quatre points autour, quatre réponses de Sam ([[pilote]], D-141). Sam a validé trois caves dans l'ordre (D-148).
 - 25.12.2026 — L'étage 3D montre le travail des agents en direct (D-139) : [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée, sans journée rejouée à la demande de Sam (« juste la version live »).
 - 25.12.2026 — Claude et Codex relisent chaque PR en entier (D-138) ; utilité et usage de l'abonnement à juger après 10 PR. À corriger : la même offre ouverte dans deux onglets, le plus ancien écrase l'autre sans prévenir (vu sur la PR #158).
