@@ -21,11 +21,12 @@ export async function enregistrerPresentation(caveId: string, s: SaisiePresentat
   await avecCave(
     caveId,
     async (tx) => {
+      // D-126 : les offres avant la cave, le même ordre de verrous qu'une réservation.
+      await publierLanguesPretes(tx, caveId, s.langues);
       await tx
         .update(caves)
         .set({ langues: [...s.langues], histoire, cepages: s.cepages, gare: s.gare.trim(), gareMinutes: s.gare.trim() ? s.gareMinutes : null, parkingPlaces: s.parkingPlaces, accueilCars: s.accueilCars, liens: s.liens, siteWeb: s.siteWeb })
         .where(eq(caves.id, caveId));
-      await publierLanguesPretes(tx, caveId, s.langues);
       await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "page_cave", details: { langues: s.langues, histoire: Object.keys(histoire) } });
     },
     b,

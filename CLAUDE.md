@@ -59,6 +59,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 
 ## Skills
 - `/decision` — enregistre une décision au registre.
+- `/verify` — lance l'application en local et essaie de la casser, comme une vraie cave et un vrai visiteur. **Obligatoire avant chaque merge qui change l'application (D-140).**
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
 - Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, en français et en anglais (D-133), `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085), `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger` et `gsap-performance` pour les animations de la vitrine, `video` pour les films (HyperFrames).
 - **Fin de thread** : pas de skill, la liste est dans `.claude/rules/chef-de-cave.md` (D-133).

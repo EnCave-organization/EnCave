@@ -19,11 +19,12 @@ export function enregistrerPas1(caveId: string, v: ValeursPas1, b?: Base): Promi
   return avecCave(
     caveId,
     async (tx) => {
+      // D-126 : les offres avant la cave, le même ordre de verrous qu'une réservation.
+      await publierLanguesPretes(tx, caveId, v.langues);
       await tx
         .update(caves)
         .set({ langues: v.langues, joursOuverture: v.jours, ...(v.adresse ? { adresse: v.adresse } : {}) })
         .where(eq(caves.id, caveId));
-      await publierLanguesPretes(tx, caveId, v.langues);
       await noter(tx, caveId, "premier_pas_cave", { langues: v.langues, jours: v.jours });
     },
     b,
