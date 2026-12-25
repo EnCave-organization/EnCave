@@ -88,7 +88,7 @@ const JUIN = { mois: "juin", titre: "Bilan de juin 2027", recu: "1 juil. 19:00",
   soir: 8, langues: 5,                                    // 3
   visites: 21, personnes: 84, absents: 3 };               // 1
 const CAS = [
-  { id: "bon-mois", bouton: "Bon mois", note: "Formule Cave. Le chiffre du haut est le travail fait sans toi, le reste tient en cinq lignes.",
+  { id: "bon-mois", bouton: "Bon mois", note: "Formule Cave. Le chiffre du haut est le travail fait sans toi, le reste tient en cinq lignes. Le délai pour répondre s'affichera seulement quand WhatsApp, Gmail ou Outlook seront reliés.",
     ...JUIN, assistant: { tels: 6, corriges: 3, auto: 0, main: 2, delai: 130, delaiSur: 11 } }, // 5 et 6
   { id: "essentiel", bouton: "Sans assistant", note: "Formule Essentiel, le même mois. Le bloc de l'assistant disparaît et l'e-mail ne le signale pas : ce serait de la promotion.",
     ...JUIN, assistant: PAS_COMPTE },
@@ -121,6 +121,7 @@ function composer(d) {
     montre(d.soir) && [d.soir, "prises le soir ou le dimanche", "De 18:00 à 8:00, ou un dimanche"],
     montre(d.langues) && [d.langues, "en allemand ou en anglais"],
   ]]);
+  if (!enLigne) blocs.push(["", [montre(total) && [total, `réservations prises en ${d.mois}`, "Pour ce mois-là ou pour plus tard"], montre(d.absents) && [d.absents, "visites où personne n'est venu"]]]);
   if (a) blocs.push(["L'assistant", [
     montre(parties(a)) && [parties(a), "réponses préparées et envoyées", montre(a.tels) && a.tels < parties(a) ? `Dont ${a.tels} sans rien changer` : ""],
     a.delai !== PAS_COMPTE && montre(a.delaiSur) && [duree(a.delai), "pour répondre à une demande", "La moitié des réponses sont parties dans ce délai"],
@@ -128,7 +129,6 @@ function composer(d) {
   if (enLigne && montre(d.visites)) blocs.push([`À la cave en ${d.mois}`, [
     [d.personnes, "personnes attendues", `${d.visites} visites${montre(d.absents) ? `, dont ${d.absents} où personne n'est venu` : ""}`],
   ]]);
-  if (!enLigne) blocs.push(["", [montre(total) && [total, `réservations prises en ${d.mois}`, "Pour ce mois-là ou pour plus tard"], montre(d.absents) && [d.absents, "visites où personne n'est venu"]]]);
   return {
     titre: d.titre,
     chiffre: enLigne ? site : d.visites,

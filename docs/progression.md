@@ -52,7 +52,7 @@ maj: 2026-12-25
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
-- [ ] **Valider la maquette du bilan du mois** (E4.8) : [la voir](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Deux questions : le grand chiffre est « réservations arrivées sans appel », et aucun e-mail ne part quand il y a moins de 3 réservations en ligne et moins de 3 visites.
+- [ ] **Valider la maquette du bilan du mois** (E4.8) : [la voir](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Trois questions : le grand chiffre est « réservations arrivées sans appel », aucun e-mail ne part quand il y a moins de 3 réservations en ligne et moins de 3 visites, et l'expéditeur est « EnCave », pas la cave.
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant la mise en service de la première cave, puis écrire « j'ai fini le test » dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
