@@ -23,6 +23,7 @@ maj: 2026-12-25
 | Glisser une réservation au doigt : « Déplacer et prévenir » n'a rien fait une fois | Agenda | 3.12 |
 | Jour grisé dans le calendrier du visiteur, sans dire s'il est fermé ou complet | Page de réservation | 3.12 |
 | L'adresse `/#prix` ouvre la vitrine bien au-dessus des prix (390 px, l'écran grandit après l'arrivée) | Vitrine | 25.12 |
+| La page de réservation ne mène pas à la politique de confidentialité d'EnCave (en français seulement) : lien et traductions à prévoir | Page de réservation | 25.12 |
 | Une rangée de filtres ou d'onglets qui défile sans le montrer | Téléphone, partout | 3.12 |
 
 ## La semaine dans une cave ordinaire (25.12.2026)

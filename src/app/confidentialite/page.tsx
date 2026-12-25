@@ -10,8 +10,10 @@ const PRESTATAIRES = [
   { nom: "Vercel", role: "héberge l'application et les photos", ou: "Francfort, société américaine" },
   { nom: "Neon", role: "héberge la base de données", ou: "Francfort, société américaine" },
   { nom: "Brevo", role: "envoie les e-mails", ou: "Union européenne, société française" },
-  { nom: "OpenRouter et les modèles d'IA qu'il appelle, dont Mistral", role: "traduit, transcrit une dictée, lit une demande et répond dans l'assistant", ou: "traitement en Europe, sans conservation, OpenRouter est une société américaine" },
+  { nom: "OpenRouter et les modèles d'IA qu'il appelle, dont Mistral", role: "traduit, transcrit une dictée ou un message vocal, lit une demande et répond dans l'assistant", ou: "traitement en Europe, sans conservation, OpenRouter est une société américaine" },
   { nom: "GitHub", role: "garde les copies de sauvegarde, chiffrées avant l'envoi", ou: "États-Unis possible, société américaine" },
+  { nom: "Google (Gmail)", role: "reçoit les e-mails que tu nous écris", ou: "Europe et États-Unis" },
+  { nom: "Anthropic (Claude)", role: "aide à entretenir EnCave et peut lire des données quand il faut les corriger, les remettre ou les effacer", ou: "États-Unis possible, société américaine" },
   { nom: "Stripe", role: "encaisse, si la cave propose le paiement en ligne", ou: "Europe et États-Unis" },
   { nom: "Meta (WhatsApp)", role: "transmet les messages, si la cave relie son WhatsApp", ou: "Europe et États-Unis" },
 ];
@@ -34,7 +36,7 @@ export default function PageConfidentialite() {
           <strong>Une réservation.</strong> Le nom, l&apos;e-mail, le téléphone et la langue du visiteur, sa visite, ses messages et ses remarques, pour organiser la visite et lui écrire à son sujet. La cave lui envoie des nouvelles seulement s&apos;il l&apos;a accepté.
         </li>
         <li>
-          <strong>Le registre des caves.</strong> Des informations déjà publiques sur les caves du Valais (nom, commune, site), pour préremplir l&apos;inscription.
+          <strong>Le registre des caves.</strong> Des informations déjà publiques sur les caves du Valais (nom, commune, site), pour préremplir l&apos;inscription et vérifier qui ouvre une cave.
         </li>
         <li>
           <strong>La technique.</strong> Pour limiter les abus, notre base garde les adresses IP seulement sous forme d&apos;empreinte. Notre hébergeur tient aussi ses propres journaux techniques.
@@ -43,7 +45,7 @@ export default function PageConfidentialite() {
       <p>Aucune donnée n&apos;est vendue ni utilisée pour de la publicité. Une cave ne voit jamais les réservations ni les visiteurs d&apos;une autre.</p>
 
       <h2 className="ec-card-title">Cookies</h2>
-      <p>EnCave ne pose que des cookies utiles à son fonctionnement : rester connecté ({SESSION_JOURS} jours), garder une saisie en cours, et savoir pendant une journée qu&apos;un visiteur vient d&apos;un assistant IA. Pas de publicité ni de mesure d&apos;audience.</p>
+      <p>EnCave ne pose que des cookies utiles à son fonctionnement : rester connecté ({SESSION_JOURS} jours), garder une saisie en cours, et savoir pendant une journée qu&apos;un visiteur vient d&apos;un assistant IA. Pas de publicité ni de mesure d&apos;audience. Une cave qui relie son WhatsApp ouvre une fenêtre de Meta, qui peut poser ses propres cookies.</p>
 
       <h2 className="ec-card-title">L&apos;intelligence artificielle</h2>
       <p>L&apos;IA reçoit le texte utile à la tâche. Quand elle lit la demande d&apos;un visiteur ou répond à une question de la cave, ce texte peut contenir un nom, un contact ou une remarque. Il est traité en Europe et n&apos;est pas conservé par les fournisseurs d&apos;IA. L&apos;assistant prépare. La cave décide, ou choisit elle-même les réponses qui partent toutes seules.</p>
@@ -56,7 +58,7 @@ export default function PageConfidentialite() {
           </li>
         ))}
       </ul>
-      <p>La base et les photos sont à Francfort. Des sociétés américaines peuvent, dans certains cas, y accéder depuis les États-Unis. Leurs contrats prévoient pour cela des garanties, comme les clauses contractuelles types de l&apos;Union européenne. Si une cave relie son agenda Google ou Outlook, ses réservations y apparaissent aussi.</p>
+      <p>La base et les photos sont à Francfort. Des sociétés américaines peuvent, dans certains cas, y accéder depuis les États-Unis, où la protection des données n&apos;est pas toujours la même qu&apos;en Suisse. Les contrats de Neon et d&apos;OpenRouter prévoient pour cela les clauses contractuelles types de l&apos;Union européenne. Pour les autres prestataires, écris-nous. Si une cave relie son agenda Google ou Outlook, ses réservations y apparaissent aussi.</p>
 
       <h2 className="ec-card-title">Combien de temps</h2>
       <p>Les données restent tant que la cave utilise EnCave. Quand elle arrête, nous lui remettons ses données puis les effaçons, comme le disent les <Link href="/conditions">conditions d&apos;utilisation</Link>. Les copies de sauvegarde sont effacées après 30 jours. Ce que la loi oblige à garder, comme les pièces comptables, reste le temps qu&apos;elle fixe.</p>

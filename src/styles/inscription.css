@@ -39,7 +39,7 @@
   .ouvrir-pied{position:sticky;bottom:0;padding:var(--space-3) 0;background:var(--surface)}
 }
 
-/* Pages « conditions » et « confidentialité » provisoires */
+/* Pages « conditions » et « confidentialité » */
 /* Comme .connexion : la page ne défile pas (application.css), c'est ce bloc qui défile. */
 .texte-legal{flex:1;min-height:0;overflow-y:auto;padding:var(--space-8) max(var(--space-4),calc((100% - 640px)/2));display:grid;align-content:start;justify-items:start;gap:var(--space-4)}
 .texte-legal .mark{padding-inline:0}

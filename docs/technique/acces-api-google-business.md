@@ -53,5 +53,5 @@ Les libellés peuvent changer un peu selon la version de Google Maps ; l'aide de
 **5. Me dire « demande Google envoyée »** dans le fil. Je m'occupe ensuite de tout le reste : activer les 7 API, l'écran de consentement OAuth, les clés dans Vercel.
 
 ## Ce qui viendra après l'accord (rien à faire pour toi aujourd'hui)
-- **Écran de consentement OAuth.** Le scope `business.manage` est « sensible » : pour plus de 100 caves, Google vérifie l'application (page de confidentialité définitive sur `encave.ch`, vidéo de démonstration, domaine vérifié). Pour la cave pilote et les premières caves, l'application peut tourner sans cette vérification, avec un écran d'avertissement de Google. Les pages `/confidentialite` actuelles sont provisoires : elles devront être définitives avant la vérification.
+- **Écran de consentement OAuth.** Le scope `business.manage` est « sensible » : pour plus de 100 caves, Google vérifie l'application (page de confidentialité définitive sur `encave.ch`, vidéo de démonstration, domaine vérifié). Pour la cave pilote et les premières caves, l'application peut tourner sans cette vérification, avec un écran d'avertissement de Google. La page `/confidentialite` est définitive depuis le 25.12.2026 (D-159).
 - **Publication réelle** sur une vraie fiche : seulement avec ton feu vert (`GOOGLE_FICHE_MODE=reel`).

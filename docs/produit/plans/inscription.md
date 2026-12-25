@@ -53,7 +53,7 @@ Valeurs : `langues` du registre, sinon `[LANGUE_DE_SAISIE]` ; autres réglages d
 
 Slug : `slugDepuisNom` (sans accents, retire « Cave / Domaine / Maison » et l'article ; « Cave des Trois Murets » → `trois-murets`), puis `-<commune>`, `-2`, `-3` ; repli `cave` ; 3 essais au plus sur collision. Vérifier qu'aucun segment fixe sous `/r/` et `/cave/` n'entre en conflit.
 
-Conditions : `membres.conditions_acceptees_le`, `membres.conditions_version` (règle dans `src/lib/conditions.ts`, « provisoire-2026-12-05 »). Pages minces `/conditions` et `/confidentialite`, ouvertes dans un nouvel onglet.
+Conditions : `membres.conditions_acceptees_le`, `membres.conditions_version` (règle dans `src/lib/conditions.ts`, « provisoire-2026-12-05 » au départ, « 2026-12-25 » depuis D-159). Pages minces `/conditions` et `/confidentialite`, ouvertes dans un nouvel onglet.
 
 ### 5. Modèles d'offre
 Table `modeles_offre` (`position`, `type`, `mode_disponibilite`, `titre`, `prix_centimes`, `duree_minutes`, `places`, `jours_proposes`, `heures_proposees`, `actif`), trois lignes insérées par la migration (5 vins 25 CHF, visite et dégustation 35 CHF, apéro au carnotzet sur demande 45 CHF). Lecture `src/db/modeles.ts`, sans RLS, lecture seule. Le modèle « sur demande » saute les horaires.

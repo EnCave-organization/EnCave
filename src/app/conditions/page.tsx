@@ -31,7 +31,7 @@ export default function PageConditions() {
 
       <h2 className="ec-card-title">Prix</h2>
       <ul>
-        <li>{ESSAI_INSCRIPTION}</li>
+        <li>{ESSAI_INSCRIPTION} Ces trois mois partent du jour où ta cave ouvre ses réservations à ses visiteurs.</li>
         <li>Ensuite, tu paies le prix de ta formule, TVA comprise : {PRIX}. Rien n&apos;est facturé sans ton accord écrit.</li>
         <li>Une cave fondatrice paie la moitié ({PRIX_FONDATEURS}), à vie tant que son abonnement n&apos;est pas interrompu.</li>
         <li>Si tu encaisses en ligne, l&apos;argent va directement à ta cave par Stripe, qui prend ses frais. EnCave ne prend pas de commission.</li>

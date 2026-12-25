@@ -7,7 +7,7 @@ import { EDITEUR } from "@/lib/editeur";
 
 it("précise la durée de la gratuité pour les caves fondatrices", () => {
   render(<PageConditions />);
-  expect(screen.getByText("30 jours gratuits, sans carte. Pour les cinq caves fondatrices : trois mois gratuits au moins.")).toBeVisible();
+  expect(screen.getByText(/^30 jours gratuits, sans carte\. Pour les cinq caves fondatrices : trois mois gratuits au moins\./)).toBeVisible();
 });
 
 it("donne le prix des formules ouvertes, et la moitié pour une cave fondatrice", () => {
@@ -26,6 +26,11 @@ it.each([
   for (const ligne of [EDITEUR.nom, EDITEUR.rue, EDITEUR.localite, EDITEUR.email]) expect(editeur).toHaveTextContent(ligne);
   expect(screen.getByText(`Version du ${CONDITIONS_DATE}`)).toBeVisible();
   expect(container).not.toHaveTextContent(/en préparation/);
+});
+
+it("nomme chaque société qui reçoit des données", () => {
+  const { container } = render(<PageConfidentialite />);
+  for (const nom of ["Vercel", "Neon", "Brevo", "OpenRouter", "GitHub", "Google", "Anthropic", "Stripe", "Meta"]) expect(container).toHaveTextContent(nom);
 });
 
 it("la version enregistrée et la date affichée disent le même jour", () => {
