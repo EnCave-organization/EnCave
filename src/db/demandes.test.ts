@@ -168,6 +168,30 @@ describe("E6.2 à E6.4 — recevoir une demande", () => {
   });
 });
 
+describe("E6.5 — la cave relit en français le brouillon écrit dans une autre langue", () => {
+  it("allemand et anglais : le même message en français ; français : pas de doublon ; à la main : rien", async () => {
+    const cave = await nouvelleCave("francais");
+    const o = await offre(cave);
+    await ajouterHoraires(cave.id, o, [6], "15:00", b);
+    const lire = async (a: Partial<Analyse>, c = cave) => {
+      const { id } = (await recevoir(c, { offreId: o, ...a })) as { id: string };
+      return (await lireDemande(cave.id, id, b))!;
+    };
+    const de = await lire({ langue: "de" });
+    expect(de.reponse).toMatch(/Freundliche Grüsse/);
+    expect(de.reponseFr).toMatch(/^Bonjour/);
+    // Mêmes heures, mêmes places, même lien : la cave relit ce qui part.
+    const lien = de.reponse!.match(/https?:\S+/)![0];
+    expect(de.reponseFr).toContain(lien);
+    expect(de.reponseFr).toContain("15:00");
+    expect((await lire({ langue: "en" })).reponseFr).toMatch(/^Bonjour/);
+    expect((await lire({ langue: "fr" })).reponseFr).toBeNull();
+    expect((await lire({ langue: "de", categorie: "question" })).reponseFr).toBeNull();
+    // Partie en automatique : la cave la relit après coup.
+    expect(await lire({ langue: "de" }, { ...cave, assistantAutomatique: true })).toMatchObject({ valideePar: "automatique", reponseFr: expect.stringMatching(/^Bonjour/) });
+  });
+});
+
 describe("cloisonnement", () => {
   it("une cave ne voit ni ne lit les demandes d'une autre", async () => {
     const r = await recevoir(caveA);
