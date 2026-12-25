@@ -9,7 +9,7 @@ Dec 2, 2026 · @Sam
 - **Pour qui :** toutes les caves du Valais, du vigneron seul à la grande maison avec un bureau.
 - **Promesse :** « Tes dégustations se remplissent sans que tu touches à l'agenda. »
 - **Ce que ce n'est pas :** un portail de plus pour les touristes, ni un logiciel de cave ou de comptabilité.
-- **Caves pilotes, dans l'ordre (D-145) :** Cave Ardévaz (Chamoson), la Cave du Portail (Fully), Pierre-Elie Carron. Aucune n'a encore dit oui.
+- **Caves pilotes, dans l'ordre (D-148) :** Cave Ardévaz (Chamoson), la Cave du Portail (Fully), Pierre-Elie Carron. Aucune n'a encore dit oui.
 
 **Statut de ce document.** C'est la référence du produit EnCave. Il remplace les versions précédentes : la place de marché œnotouristique (V3), le « bureau virtuel » centré sur les newsletters, et le « Vitisoft suisse » comme point de départ. Ces idées ne sont pas perdues : elles sont replacées plus loin dans la roadmap (rangs 3 à 5).
 
@@ -238,6 +238,8 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E4.4** Alerte à la cave pour chaque nouvelle réservation, modification ou annulation : par e-mail, et par WhatsApp si elle le souhaite.
 - **E4.5** Résumé quotidien pour la cave, la veille au soir : qui vient demain.
 - **E4.6** Modèles de messages personnalisables, avec le nom et le ton de la cave.
+- **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site. Un toucher l'ouvre ; pour une demande, sauf groupe ou devis (section 11), les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. La réservation reste marquée « nouvelle » jusqu'à ce que la cave l'ouvre. À construire (D-145).
+- **E4.8** Bilan du mois : le premier du mois, un e-mail court à la cave avec les réservations et les personnes attendues, la part arrivée sans appel, celles prises le soir ou le dimanche, les langues, les réponses préparées par l'assistant, le délai pour répondre et les absents. À construire (D-145).
 
 **Règles de gestion**
 
@@ -245,11 +247,15 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E-mail contrôlé.** La cave ne peut pas enregistrer une adresse e-mail ou un téléphone incomplets, ni à la saisie ni dans la fiche du visiteur. Le champ unique accepte les deux à la fois. Pour un visiteur connu, EnCave complète ce qui manque et ne remplace jamais ce que la fiche contient.
 - Aucun message promotionnel dans les notifications de service.
 - Pas de rappel pour une réservation prise moins de 24 heures avant.
+- L'alerte sur le téléphone ne montre jamais le nom du visiteur. Elle s'ajoute à l'e-mail, elle ne le remplace pas.
+- Le bilan ne montre que des chiffres comptés. Un chiffre nul ou trop petit ne s'affiche pas ; pas d'« heures gagnées » estimées, pas de comparaison avec une autre cave.
 
 **Critères d'acceptation**
 
 - La confirmation arrive en moins d'une minute.
 - Un visiteur germanophone ne reçoit aucun texte en français.
+- L'alerte arrive en moins d'une minute sur un iPhone et un Android réels.
+- Chaque chiffre du bilan se retrouve en comptant à la main sur la cave de démonstration.
 
 **Plus tard.** Rappels par SMS et WhatsApp au visiteur.
 
@@ -397,7 +403,7 @@ Objectif : montrer ce qu'une dégustation rapporte, et relancer au bon moment.
 | --- | --- | --- |
 | E16 | Connecteur boutique | WooCommerce d'abord (36 % des caves), puis Wix Stores et Shopify : vins, prix, commandes, rattachés au visiteur |
 | E17 | Relance d'achat | Message personnalisé selon ce que le visiteur a goûté ou acheté (« la nouvelle Petite Arvine est sortie ») |
-| E18 | Statistiques | Remplissage, chiffre d'affaires par offre et par canal, ventes après visite, visiteurs qui reviennent |
+| E18 | Statistiques | Remplissage, chiffre d'affaires par offre et par canal, ventes après visite, visiteurs qui reviennent. Le bilan du mois (E4.8) en montre une petite partie dès le rang 1 |
 
 ### Rang 5 — Bureau complet
 
@@ -586,7 +592,7 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 
 ### Questions ouvertes
 
-1. ~~**Cave pilote**~~ : tranché par Sam le 25.12.2026 (D-145).
+1. ~~**Cave pilote**~~ : tranché par Sam le 25.12.2026 (D-148).
 2. **Séjours :** confirmés hors du rang 1, vendus comme forfaits à prix fixe ?
 3. **Paiement :** l'option par offre (sans paiement, sur place, acompte, complet) convient-elle aux caves pilotes ?
 4. **Prix :** formules décidées (D-092) ; les montants sont à confirmer par les premières caves.
@@ -594,4 +600,4 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 
 ### Prochaine étape
 
-Le rang 1 (E1 à E8) est en code. La suite est la cave pilote : `docs/progression.md`.
+Le rang 1 (E1 à E8) est en code, à quelques restes près. La liste des restes et la suite, la cave pilote, sont dans `docs/progression.md`.

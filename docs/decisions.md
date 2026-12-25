@@ -962,7 +962,15 @@ maj: 2026-12-25
 **Décidé par :** Sam (points 1 et 3 dans leur principe), agent (le reste)
 **Statut :** active
 
-## D-145 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
+## D-145 · 25.12.2026 · Alertes sur le téléphone et bilan du mois dans le produit
+**Décision :** (1) Deux fonctionnalités entrent dans la référence, au rang 1 : l'alerte sur le téléphone (E4.7) et le bilan du mois par e-mail (E4.8). (2) L'alerte, la marque « nouvelle » et le bilan sont dans la formule Essentiel, comme le reste d'E4. La réponse préparée à une demande reste dans la formule Cave, avec l'assistant (E6) : la frontière de D-092 ne bouge pas. (3) L'alerte passe par l'application installée sur l'écran d'accueil, sans application de store ; l'e-mail reste. (4) Le bilan ne montre que des chiffres comptés, sans estimation. (5) Maquettes validées par Sam avant tout code. Aucune des deux ne retarde la première cave.
+**Pourquoi :** l'alerte évite un visiteur devant une porte fermée quand le vigneron est à la vigne ; le bilan aide une cave à décider de payer après ses mois gratuits. Les deux besoins sont supposés ou vus par un agent testeur : aucune vraie cave ne les a encore demandés.
+**Alternatives écartées :** attendre WhatsApp (il dépend du compte Meta) ; attendre les statistiques d'E18, au rang 4 ; réserver l'alerte à la formule Cave.
+**Précise :** D-040 (application installable) et D-092 (formules).
+**Décidé par :** Sam (l'ajout des deux au produit, « Oui, les deux » le 25.12.2026), agent (le placement au rang 1 dans E4, et le reste)
+**Statut :** active
+
+## D-148 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
 **Décision :** Sam approche d'abord la Cave Ardévaz (famille Boven, Chamoson), puis la Cave du Portail (Samuel Luisier, Fully), puis Pierre-Elie Carron. Si Ardévaz est déjà bien servie par l'outil de réservation repéré sur son site le 2.12.2026, le Portail passe en premier.
 **Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
 **Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.
