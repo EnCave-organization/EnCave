@@ -45,6 +45,7 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
         donnees={donnees}
         heureVoulue={demande?.heure ?? texte(choix.h)}
         demande={demande ? {
+          id: demande.id,
           nom: demande.expediteurNom,
           contact: demande.expediteurContact,
           langue: demande.langue,

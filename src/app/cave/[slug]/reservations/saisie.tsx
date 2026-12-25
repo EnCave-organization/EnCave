@@ -123,7 +123,7 @@ const ETATS_FERMES: Record<string, string> = { bloque: "bloqué", ferme: "fermé
 
 type Brouillon = Record<string, string>;
 type Props = {
-  demande?: { nom: string; contact: string; langue: Langue; adultes: number | null; enfants: number | null };
+  demande?: { id: string; nom: string; contact: string; langue: Langue; adultes: number | null; enfants: number | null };
   membre?: string;
   reprise?: string;
   slug: string;
@@ -139,7 +139,7 @@ type Props = {
 type EtatSaisie = EtatFormulaire & { titre?: string; coupure?: boolean; recharger?: string };
 
 export function Saisie(props: Props) {
-  const { membre, reprise, edition } = props;
+  const { membre, reprise, edition, demande, visiteur } = props;
   const [brouillon, restaurer] = useState<Brouillon>();
   useEffect(() => {
     if (!membre || !reprise) return;
@@ -155,7 +155,9 @@ export function Saisie(props: Props) {
       }
     } catch { /* Le navigateur peut refuser le stockage. */ }
   }, [membre, reprise, edition?.version]);
-  return <Formulaire key={brouillon ? reprise : "initial"} {...props} brouillon={brouillon} />;
+  // Next garde l'écran quitté : la demande d'un visiteur ne reprend ni la saisie ni la case du carnet laissées là.
+  const pour = demande?.id ?? visiteur?.id ?? "";
+  return <Formulaire key={`${brouillon ? reprise : "initial"}:${pour}`} {...props} brouillon={brouillon} />;
 }
 
 function Formulaire({
@@ -308,7 +310,7 @@ function Formulaire({
   // Next garde l'écran quitté tel quel. Après 30 minutes ailleurs, même une case touchée à la main est oubliée.
   useEffect(() => {
     const absence = quitteLe.current === null ? 0 : Date.now() - quitteLe.current;
-    if (carnet && carnetDe && absence >= DUREE_CARNET && carnetEnCours(carnetDe) === null) {
+    if (carnet && absence >= DUREE_CARNET && (!carnetDe || carnetEnCours(carnetDe) === null)) {
       queueMicrotask(() => {
         setCarnet(false);
         setALaMain(false);
@@ -422,7 +424,7 @@ function Formulaire({
   const caseCarnet = !edition && (
     <div className="ec-field">
       <label className="forcer">
-        <input type="checkbox" name="reprise" value="oui" checked={carnet} onChange={(e) => (setCarnet(e.target.checked), setALaMain(true))} aria-describedby="aide-carnet" />
+        <input type="checkbox" name="reprise" value="oui" checked={carnet} onChange={(e) => (setCarnet(e.target.checked), setALaMain(true), setOubliee(false))} aria-describedby="aide-carnet" />
         Ne pas envoyer de confirmation
       </label>
       <p className="ec-help" id="aide-carnet" role="status">

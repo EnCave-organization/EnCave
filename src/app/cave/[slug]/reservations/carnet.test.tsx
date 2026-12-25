@@ -136,6 +136,13 @@ it.each([
   rerender(ecran(true));
   await laisserPasser();
   expect((caseCarnet() as HTMLInputElement).checked).toBe(attendue);
+  if (attendue) return;
+  // Oubliée : elle est en haut et le dit ; recochée puis décochée à la main, elle ne le dit plus.
+  expect(screen.getByText(/^Décochée après 30 minutes\./)).toBeVisible();
+  expect(caseCarnet().compareDocumentPosition(screen.getByLabelText("Visite")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(caseCarnet());
+  fireEvent.click(caseCarnet());
+  expect(screen.queryByText(/^Décochée après 30 minutes\./)).toBeNull();
 });
 
 it("écran laissé allumé : la minuterie décoche aussi ; recochée à la main, la case ne bouge plus", async () => {
@@ -182,9 +189,20 @@ it("la session se perd pendant l'envoi : la saisie gardée retient la case", asy
   expect(JSON.parse(sessionStorage.getItem("reservation:claire:cle2")!).valeurs.reprise).toBe("oui");
 });
 
+it("du carnet à la demande d'un visiteur sur l'écran gardé : ni la case ni la saisie ne suivent", async () => {
+  const props = { slug: "cave", langueCave: "fr" as const, donnees, membre: "claire" };
+  const { rerender } = render(<Saisie {...props} />);
+  fireEvent.click(caseCarnet());
+  fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Ligne du carnet" } });
+  rerender(<Saisie {...props} demande={{ id: "d1", nom: "Hans", contact: "hans@example.com", langue: "de", adultes: 2, enfants: 0 }} />);
+  await laisserPasser();
+  expect(caseCarnet()).not.toBeChecked();
+  expect(screen.getByLabelText("Nom")).toHaveValue("Hans");
+});
+
 it("la demande d'un visiteur n'est jamais prise pour une ligne du carnet, et ne l'interrompt pas", async () => {
   garder();
-  ouvrir({ demande: { nom: "Hans", contact: "hans@example.com", langue: "de", adultes: 2, enfants: 0 } });
+  ouvrir({ demande: { id: "d1", nom: "Hans", contact: "hans@example.com", langue: "de", adultes: 2, enfants: 0 } });
   await laisserPasser();
   expect(caseCarnet()).not.toBeChecked();
   await enregistrerLaSaisie();
