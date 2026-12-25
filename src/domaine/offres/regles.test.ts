@@ -420,6 +420,9 @@ describe("Pilote — une langue arrive après la publication", () => {
     expect(messageLanguesAjoutees(["de"], "reservable")).toBe("Offre enregistrée. Elle est maintenant visible aussi en allemand.");
     expect(messageLanguesAjoutees(["de", "en"], "sans_creneau")).toBe("Offre enregistrée. Elle sera visible aussi en allemand et en anglais dès qu'elle aura un créneau à venir.");
     expect(messageLanguesAjoutees(["de"], "archivee")).toBeNull();
+    // S11 — Cave en attente de validation : rien n'est encore visible.
+    expect(messageLanguesAjoutees(["de"], "reservable", false)).toBe("Offre enregistrée. Elle sera visible aussi en allemand dès que ta cave est vérifiée.");
+    expect(messageLanguesAjoutees(["de"], "sans_creneau", false)).toMatch(/créneau à venir et que ta cave sera vérifiée/);
     expect(messageLanguesAjoutees([], "reservable")).toBeNull();
   });
 });

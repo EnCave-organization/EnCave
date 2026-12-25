@@ -1,0 +1,81 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import PageOffres from "./offres/page";
+import PageDisponibilites from "./offres/[id]/disponibilites/page";
+import PageSite from "./reglages/site/page";
+import PageAujourdhui from "./aujourdhui/page";
+import { ListePlusLoin } from "./aujourdhui/ouverture";
+import { CarteFermetures } from "./calendrier-ui";
+
+// Les écarts de la semaine jouée le 25.12.2026 : S11, V4 et V7.
+const e = vi.hoisted(() => ({ validation: "en_attente", etat: "reservable" }));
+const cave = { slug: "cave", id: "c", acces: { role: "proprietaire" }, alertes: [], langues: ["fr"], adresse: "Fully", couleur: "#800000", horizonJours: 60 };
+const offre = { id: "o", type: "degustation", statut: "publiee", archiveeLe: null, textes: [{ langue: "fr", titre: "Visite", etat: "relu" }], languesPubliees: ["fr"], photos: [], options: [], dureeMinutes: 60, personnesMin: 1, personnesMax: 8, modePrix: "gratuit", modeDisponibilite: "reguliers", confirmation: "immediate" };
+const dispo = { fermetures: [], reservations: [], externes: [], horaires: [], dates: [], blocages: [], incompatibles: [] };
+vi.mock("./donnees", () => ({ caveOu404: () => ({ ...cave, validation: e.validation }) }));
+vi.mock("@/db/calendrier", () => ({ contexteDe: () => ({}), chargerCalendrier: () => ({ offres: [offre], dispo }) }));
+vi.mock("@/db/jour", () => ({ lireJournee: () => ({ offres: [offre], invites: [], dispo, aTraiter: [], nonPartis: [], demandes: 0 }) }));
+vi.mock("@/domaine/calendrier/regles", async (importer) => ({
+  ...await importer<object>(), creneauxSurPlage: () => [], creneauxAVenir: () => [], etatOffreCalendrier: () => e.etat, resumerCalendrier: () => new Map([["o", { etat: e.etat, nbAVenir: 0 }]]),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+
+const params = Promise.resolve({ slug: "cave", id: "o" });
+const avec = (q: Record<string, string>) => ({ params, searchParams: Promise.resolve(q) });
+beforeEach(() => Object.assign(e, { validation: "en_attente", etat: "reservable" }));
+
+it.each([
+  ["publiee", "reservable", "Offre prête : elle sera visible dès que ta cave est vérifiée."],
+  ["publiee", "sans_creneau", /Offre prête.*créneau à venir.*ta cave.*vérifiée/],
+  ["publiee-sans-photo", "reservable", /Offre prête, mais la photo/],
+])("S11 — cave en attente, %s (%s) : l'offre est prête, pas réservable", async (fait, etat, texte) => {
+  e.etat = etat;
+  const { container } = render(await PageOffres(avec({ fait, offre: "o" })));
+  expect(screen.getByText(texte)).toBeVisible();
+  expect(container).not.toHaveTextContent(/peuvent la réserver|offre réservable$/);
+});
+
+it("S11 — cave validée : les phrases ne changent pas", async () => {
+  e.validation = "validee";
+  render(await PageOffres(avec({ fait: "publiee", offre: "o" })));
+  expect(screen.getByText("Offre publiée : les visiteurs peuvent la réserver.")).toBeVisible();
+});
+
+it.each([["en_attente", /^Aucune offre prête/, /quand ta cave est vérifiée, qu'elle est publiée/], ["validee", /^Aucune offre réservable/, /quand elle est publiée/]])("S11 — aucune offre avec un créneau, cave %s", async (validation, vide, pied) => {
+  Object.assign(e, { validation, etat: "sans_creneau" });
+  render(await PageOffres(avec({})));
+  expect(screen.getByText(vide)).toBeVisible();
+  expect(screen.getByText(pied)).toBeVisible();
+});
+
+it.each([["en_attente", /est prête.*vérifiée/], ["validee", /est maintenant réservable/]])("S11 — premier créneau ajouté, cave %s", async (validation, texte) => {
+  e.validation = validation;
+  render(await PageDisponibilites(avec({ fait: "horaire", avant: "sans_creneau" })));
+  expect(screen.getByText(texte)).toBeVisible();
+});
+
+it.each([[false, "Ta première offre est prête", "Visible dès que ta cave est vérifiée."], [true, "Ta première offre est en ligne", "Fait."]])("S11 — « Pour aller plus loin », cave validée : %s", (publiee, titre, aide) => {
+  render(<ListePlusLoin slug="cave" publiee={publiee} liste={[{ cle: "offre", fait: true }]} />);
+  expect(screen.getByText(titre)).toBeVisible();
+  expect(screen.getByText(aide)).toBeVisible();
+});
+
+it.each([["en_attente", 1], ["validee", 0]])("S11 — le lien et le code QR des réglages préviennent, cave %s", async (validation, n) => {
+  e.validation = validation;
+  render(await PageSite(avec({})));
+  expect(screen.queryAllByText(/dès que ta cave est vérifiée.*Attends avant de les partager/)).toHaveLength(n);
+});
+
+it("V4 — retirer une fermeture demande une confirmation avant d'envoyer", () => {
+  render(<CarteFermetures slug="cave" retour="/r" aujourdhui="2027-01-01" reservations={[]} fermetures={[{ id: "f", du: "2027-02-01", au: "2027-02-07", motif: "Vacances" }]} />);
+  const oui = screen.getByText("Oui, retirer");
+  expect(oui).not.toBeVisible();
+  fireEvent.click(screen.getByLabelText("Retirer la fermeture Vacances"));
+  expect(oui).toBeVisible();
+  expect(screen.getByText(/Retirer « Vacances » \?/)).toBeVisible();
+});
+
+it("V7 — depuis Aujourd'hui, « Nouvelle réservation » laisse le formulaire choisir le prochain jour ouvert", async () => {
+  render(await PageAujourdhui(avec({})));
+  expect(screen.getByRole("link", { name: "Nouvelle réservation" })).toHaveAttribute("href", "/cave/cave/reservations/nouvelle");
+});

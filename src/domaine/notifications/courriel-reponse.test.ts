@@ -16,6 +16,13 @@ describe("8.5 — le courriel de réponse à une demande", () => {
     expect(r.html).toContain("Telefon");
   });
 
+  it("le numéro se touche pour appeler, sans le (0) en trop ; deux numéros restent écrits, sans lien", () => {
+    const html = (telephone: string) => rendreCourrielReponse({ ...base, langue: "fr", cave: { ...cave, telephone } }).html;
+    expect(html("+41 (0)79 555 01 20")).toContain('href="tel:+41795550120"');
+    expect(html("027 555 01 02 / 079 111 22 33")).not.toContain("tel:");
+    expect(html("027 555 01 02 / 079 111 22 33")).toContain("027 555 01 02 / 079 111 22 33");
+  });
+
   it("garde chaque paragraphe du message et la signature", () => {
     const r = rendreCourrielReponse({ ...base, langue: "de" });
     expect(r.html).toContain("Guten Tag Hans,");

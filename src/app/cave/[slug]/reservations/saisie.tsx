@@ -140,7 +140,9 @@ type EtatSaisie = EtatFormulaire & { titre?: string; coupure?: boolean; recharge
 
 export function Saisie(props: Props) {
   const { membre, reprise, edition, demande, visiteur } = props;
-  const [brouillon, restaurer] = useState<Brouillon>();
+  const [retrouve, restaurer] = useState<{ reprise: string; valeurs: Brouillon }>();
+  // Le brouillon ne vaut que pour l'adresse qui l'a rendu : l'écran gardé peut servir ensuite à une autre saisie.
+  const brouillon = reprise && retrouve?.reprise === reprise ? retrouve.valeurs : undefined;
   useEffect(() => {
     if (!membre || !reprise) return;
     const cle = cleBrouillon(membre, reprise);
@@ -151,7 +153,7 @@ export function Saisie(props: Props) {
       const { le, valeurs } = JSON.parse(texte);
       // Jamais de réapplication sur une réservation qui a changé pendant la connexion.
       if (Date.now() - le < DUREE_BROUILLON && valeurs.version === edition?.version) {
-        queueMicrotask(() => restaurer(valeurs));
+        queueMicrotask(() => restaurer({ reprise, valeurs }));
       }
     } catch { /* Le navigateur peut refuser le stockage. */ }
   }, [membre, reprise, edition?.version]);

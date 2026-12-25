@@ -3,7 +3,7 @@ import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { BoutonCopierMonLien } from "@/app/premiers-pas/[slug]/[pas]/copier-lien";
 import { avancementListe, type EntreeDeListe, type EtatOuverture } from "@/domaine/inscription/premiers-pas";
-import { TEXTES_LISTE, TEXTES_OUVERTURE, type EntreeListe } from "@/domaine/inscription/choix";
+import { TEXTES_ATTENTE, TEXTES_LISTE, TEXTES_OUVERTURE, type EntreeListe } from "@/domaine/inscription/choix";
 import { masquerListeAction, ouvrirPasAction } from "./actions";
 
 /** La carte du premier jour : publier, ajouter les horaires, ou copier son lien (disparaît à la première réservation). */
@@ -26,8 +26,8 @@ export function CarteOuverture({ slug, etat, url, publiee }: { publiee: boolean;
   );
 }
 
-function Corps({ cle, fait }: { cle: EntreeListe; fait: boolean }) {
-  const t = TEXTES_LISTE[cle];
+function Corps({ cle, fait, publiee }: { cle: EntreeListe; fait: boolean; publiee?: boolean }) {
+  const t = cle === "offre" && fait && !publiee ? { ...TEXTES_ATTENTE.liste, fait: TEXTES_ATTENTE.liste.aide } : TEXTES_LISTE[cle];
   return (
     <>
       <span className="coche">
@@ -52,7 +52,7 @@ function adresse(slug: string, cle: EntreeListe): string | null {
 }
 
 /** La liste « Pour aller plus loin » : cochée d'après la base, avec « Masquer ». */
-export function ListePlusLoin({ slug, liste }: { slug: string; liste: EntreeDeListe[] }) {
+export function ListePlusLoin({ slug, liste, publiee }: { slug: string; publiee: boolean; liste: EntreeDeListe[] }) {
   const { faits, total } = avancementListe(liste);
   return (
     <section className="liste-loin" aria-labelledby="liste-loin">
@@ -84,7 +84,7 @@ export function ListePlusLoin({ slug, liste }: { slug: string; liste: EntreeDeLi
                 </div>
               ) : e.fait ? (
                 <div className="entree is-fait">
-                  <Corps cle={e.cle} fait />
+                  <Corps cle={e.cle} fait publiee={publiee} />
                 </div>
               ) : e.cle === "module" || e.cle === "messages" ? (
                 <form action={ouvrirPasAction.bind(null, slug, e.cle)}>

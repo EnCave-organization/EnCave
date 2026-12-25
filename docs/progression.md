@@ -35,7 +35,6 @@ maj: 2026-12-25
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 à 6) sont faites, sauf le retrait de l'ancienne colonne `flux_jeton` ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine d'une vraie cave est jouée ; ses restes sont dans [[tests-metier/points-ouverts]].
 - [ ] **Pris le 25.12.2026, ne pas reprendre :** PR B, E et F par le thread « Coder la suite du MVP ».
-- [ ] **Pris le 25.12.2026 par le thread « Trouver ce qui manque au pilote » :** les écarts marqués « pris » dans [[tests-metier/points-ouverts]] (fiche d'une offre, premiers pas).
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -153,6 +152,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 25.12.2026 — Une semaine jouée comme une vraie cave
 - La `secretaire-cave` et le `vigneron-novice` ont chacun ouvert une cave ordinaire et joué une semaine. Un seul écart bloquait la première cave : le mot écrit pour refuser une demande n'arrivait pas à un client allemand. Corrigé, avec sept autres points sur les messages (D-156).
+- Deuxième lot : le client lit les informations pratiques (parking, accès), la cave donne son téléphone dès le premier pas, une cave en attente ne lit plus que ses offres sont ouvertes, et retirer une fermeture demande une confirmation.
 - Le reste est trié dans [[tests-metier/points-ouverts]]. Rapports et captures : fichiers du projet, dossier `pilote/semaine/`.
 
 ### 25.12.2026 — Les corrections du pilote

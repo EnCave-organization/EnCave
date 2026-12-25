@@ -25,23 +25,21 @@ maj: 2026-12-25
 | Une rangée de filtres ou d'onglets qui défile sans le montrer | Téléphone, partout | 3.12 |
 
 ## La semaine dans une cave ordinaire (25.12.2026)
-Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit points sur les messages sont corrigés (D-156). Restent :
+Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit points sur les messages sont corrigés (D-156), et le même jour les informations pratiques, le téléphone de la cave, les phrases d'une cave en attente, le retrait d'une fermeture et l'heure passée proposée le soir. Restent :
 
 | Point | Où | Suite |
 |---|---|---|
 | « Proposer le texte » échoue sans rien dire sur une offre déjà en ligne | Fiche d'une offre | La PR 172 montre maintenant l'échec : à revoir à l'écran |
-| Les « Informations pratiques » (parking, accès) ne sont montrées à aucun visiteur | Page de réservation, messages | **Pris**, avant la première cave |
-| Le téléphone de la cave n'est jamais demandé | Premiers pas | **Pris**, avant la première cave |
-| Cave en attente : « les visiteurs peuvent la réserver » alors que la page est fermée | Premiers pas, offres | **Pris** |
 | Une cave validée à la main n'est pas prévenue, et ses messages retenus attendent l'action suivante ou la tâche du soir | `pnpm cave:valider` | Avant la première cave hors registre |
 | Aucun geste pour proposer une autre heure : « Modifier » puis « Confirmer » ne dit rien du changement | Demande en attente | À cadrer par le `directeur-produit` |
 | Une adresse corrigée ne fait pas repartir un message déjà envoyé à la mauvaise, sans bouton « Renvoyer » | Fiche | À cadrer |
 | Le visiteur change l'heure du même jour, pas la date ni le nombre | Lien personnel | À cadrer avec la cave pilote |
-| Retirer une fermeture se fait d'un appui, sans retour | Agenda | Petit |
 | Seul le nom ouvre la fiche, 20 px de haut | Aujourd'hui, Agenda | Petit |
-| « Nouvelle réservation » ouverte le soir propose une heure passée | Aujourd'hui | Petit |
 | Un groupe plus grand que l'offre ne tient que par « Forcer la saisie » ; mots à changer : « forcer », « créneau », « canal » | Nouvelle réservation | Petit |
 | Demande du vendredi soir pour le samedi : la relance « Demande en attente » ne part qu'après 48 h, donc après la visite. L'alerte immédiate et « À faire » restent | Alertes à la cave | À cadrer |
+| Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
+| Un numéro refusé dans Réglages, Messages remet toute la saisie à l'ancienne valeur | Réglages | Petit |
+| Une cave refusée lit encore « dès que ta cave est vérifiée » sur ses offres | Offres | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
 | La page personnelle d'une demande refusée ou retirée parle encore d'une réservation annulée | Lien personnel | Petit |
 

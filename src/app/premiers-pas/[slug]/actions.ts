@@ -15,7 +15,7 @@ import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { DicteeImpossible } from "@/domaine/offres/dictee";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { MESSAGES_PAS } from "@/domaine/inscription/choix";
-import { pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPremiereOffre } from "@/domaine/inscription/premiers-pas";
+import { pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const page = (slug: string, pas: string, q = "") => `/premiers-pas/${slug}/${pas}${q}`;
@@ -24,11 +24,15 @@ async function proprietaire(slug: string) {
   return exigerAccesAction(slug, "module");
 }
 
-/** Pas 1 : langues, jours, adresse. Le logo part tout seul, par son propre bouton. */
-export async function enregistrerPasCave(slug: string, fd: FormData) {
+/** Un refus rend la saisie avec l'erreur du champ : rien n'est à retaper. */
+export type EtatPasCave = { erreurs?: ErreursPas1; saisie?: SaisiePas1 };
+
+/** Pas 1 : langues, jours, adresse, téléphone. Le logo part tout seul, par son propre bouton. */
+export async function enregistrerPasCave(slug: string, _avant: EtatPasCave, fd: FormData): Promise<EtatPasCave> {
   const c = await proprietaire(slug);
-  const v = validerPas1({ langues: fd.getAll("langues").map(String), jours: fd.getAll("jours").map(String), adresse: texte(fd, "adresse") });
-  if (!v.ok) redirect(page(slug, "cave", `?erreur=${Object.keys(v.erreurs)[0]}`));
+  const saisie: SaisiePas1 = { langues: fd.getAll("langues").map(String), jours: fd.getAll("jours").map(String), adresse: texte(fd, "adresse"), telephone: texte(fd, "telephone") };
+  const v = validerPas1(saisie);
+  if (!v.ok) return { erreurs: v.erreurs, saisie };
   await enregistrerPas1(c.id, v.valeurs);
   revalidatePath(`/cave/${slug}`, "layout");
   redirect(page(slug, "offre"));

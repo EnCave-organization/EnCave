@@ -605,7 +605,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
       <Champ label="Lieu de rendez-vous" erreur={e.lieu}>
         <input className="ec-input" name="lieu" value={lieuFrancais} onChange={(ev) => setLieuFrancais(ev.target.value)} />
       </Champ>
-      <Champ label="Informations pratiques" erreur={e.infosPratiques} aide="Accès, parking, accessibilité.">
+      <Champ label="Informations pratiques" erreur={e.infosPratiques} aide="Accès, parking, accessibilité. Tes visiteurs le lisent sur ta page et dans leurs messages, en français.">
         <textarea className="ec-input" name="infosPratiques" rows={3} defaultValue={offre.infosPratiques} />
       </Champ>
     </>

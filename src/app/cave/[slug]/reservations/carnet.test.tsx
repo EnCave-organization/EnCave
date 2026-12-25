@@ -200,6 +200,40 @@ it("du carnet à la demande d'un visiteur sur l'écran gardé : ni la case ni la
   expect(screen.getByLabelText("Nom")).toHaveValue("Hans");
 });
 
+it("une ligne du carnet retrouvée après reconnexion, puis quittée : la demande d'un visiteur n'en reprend rien", async () => {
+  sessionStorage.setItem("reservation:claire:r1", JSON.stringify({ le: Date.now(), valeurs: { nom: "Ligne du carnet", reprise: "oui" } }));
+  const props = { slug: "cave", langueCave: "fr" as const, donnees, membre: "claire" };
+  const { rerender } = render(<Saisie {...props} reprise="r1" />);
+  await screen.findByDisplayValue("Ligne du carnet");
+  rerender(<Saisie {...props} demande={{ id: "d1", nom: "Hans", contact: "hans@example.com", langue: "de", adultes: 2, enfants: 0 }} />);
+  await laisserPasser();
+  expect(caseCarnet()).not.toBeChecked();
+  expect(screen.getByLabelText("Nom")).toHaveValue("Hans");
+});
+
+it("de la saisie libre à celle d'un client connu : la case ne suit pas", async () => {
+  const props = { slug: "cave", langueCave: "fr" as const, donnees, membre: "claire" };
+  const { rerender } = render(<Saisie {...props} />);
+  fireEvent.click(caseCarnet());
+  rerender(<Saisie {...props} visiteur={{ id: "v1", nom: "Alice", langue: "fr" }} />);
+  await laisserPasser();
+  expect(caseCarnet()).not.toBeChecked();
+});
+
+it("case cochée sur la demande d'un visiteur, écran quitté 31 minutes : oubliée aussi", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  const demande = { id: "d1", nom: "Hans", contact: "hans@example.com", langue: "de" as const, adultes: 2, enfants: 0 };
+  const ecran = (visible: boolean) => <Activity mode={visible ? "visible" : "hidden"}><Saisie slug="cave" langueCave="fr" donnees={donnees} membre="claire" demande={demande} /></Activity>;
+  const { rerender } = render(ecran(true));
+  fireEvent.click(caseCarnet());
+  rerender(ecran(false));
+  await laisserPasser();
+  vi.setSystemTime(Date.now() + 31 * MINUTE);
+  rerender(ecran(true));
+  await laisserPasser();
+  expect(caseCarnet()).not.toBeChecked();
+});
+
 it("la demande d'un visiteur n'est jamais prise pour une ligne du carnet, et ne l'interrompt pas", async () => {
   garder();
   ouvrir({ demande: { id: "d1", nom: "Hans", contact: "hans@example.com", langue: "de", adultes: 2, enfants: 0 } });

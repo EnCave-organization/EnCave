@@ -6,6 +6,7 @@ import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { texteDans, titreOffre, type Offre } from "@/domaine/offres/regles";
 import { erreursParChamp, lireMontant, schemaSaisieOffre, type OffreSaisie } from "@/domaine/offres/saisie";
+import { refusTelephoneCave } from "@/domaine/reservations/regles";
 import {
   ADRESSE_MAX,
   DUREE_PREMIERE_OFFRE,
@@ -34,29 +35,35 @@ export function pasApresOffre(mode: ModeDisponibilite): PasDeDepart {
 
 /* ---------- Pas 1 : ta cave ---------- */
 
-export type SaisiePas1 = { langues: string[]; jours: string[]; adresse: string };
+export type SaisiePas1 = { langues: string[]; jours: string[]; adresse: string; telephone?: string };
+export type ErreursPas1 = Partial<Record<keyof SaisiePas1, string>>;
 export type ValeursPas1 = {
   langues: Langue[];
   /** `null` : aucun jour choisi (on ne l'écrit pas comme « fermé »). */
   jours: number[] | null;
   /** `null` : on garde l'adresse actuelle (la commune, au départ). */
   adresse: string | null;
+  /** `null` : effacé. Absent : pas demandé, on n'y touche pas. */
+  telephone?: string | null;
 };
 
-/** Langues, jours d'ouverture (1 = lundi … 7 = dimanche) et adresse du caveau. */
-export function validerPas1(s: SaisiePas1): { ok: true; valeurs: ValeursPas1 } | { ok: false; erreurs: Partial<Record<keyof SaisiePas1, string>> } {
-  const erreurs: Partial<Record<keyof SaisiePas1, string>> = {};
+/** Langues, jours d'ouverture (1 = lundi … 7 = dimanche), adresse et téléphone du caveau. */
+export function validerPas1(s: SaisiePas1): { ok: true; valeurs: ValeursPas1 } | { ok: false; erreurs: ErreursPas1 } {
+  const erreurs: ErreursPas1 = {};
   const connues = new Set(s.langues.filter((l): l is Langue => (LANGUES as readonly string[]).includes(l)));
   if (!s.langues.length || connues.size !== new Set(s.langues).size) erreurs.langues = MESSAGES_PAS.langues;
   const nombres = s.jours.map((j) => (/^\d$/.test(j) ? Number(j) : Number.NaN));
   if (nombres.some((j) => !(j >= 1 && j <= 7))) erreurs.jours = MESSAGES_PAS.jours;
   const adresse = s.adresse.trim();
   if (adresse.length > ADRESSE_MAX) erreurs.adresse = MESSAGES_PAS.adresse;
+  const telephone = s.telephone?.trim();
+  const refus = telephone && refusTelephoneCave(telephone);
+  if (refus) erreurs.telephone = refus;
   if (Object.keys(erreurs).length) return { ok: false, erreurs };
   const jours = [...new Set(nombres)].sort((a, b) => a - b);
   return {
     ok: true,
-    valeurs: { langues: LANGUES.filter((l) => connues.has(l)).sort((a, b) => s.langues.indexOf(a) - s.langues.indexOf(b)), jours: jours.length ? jours : null, adresse: adresse || null },
+    valeurs: { langues: LANGUES.filter((l) => connues.has(l)).sort((a, b) => s.langues.indexOf(a) - s.langues.indexOf(b)), jours: jours.length ? jours : null, adresse: adresse || null, ...(telephone !== undefined && { telephone: telephone || null }) },
   };
 }
 

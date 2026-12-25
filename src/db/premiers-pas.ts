@@ -14,7 +14,7 @@ async function noter(tx: Transaction, caveId: string, action: string, details: o
   await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action, details });
 }
 
-/** Pas 1 : langues, jours d'ouverture, adresse du caveau (vide : on garde l'adresse actuelle, la commune au départ). */
+/** Pas 1 : langues, jours d'ouverture, adresse du caveau (vide : on garde l'adresse actuelle, la commune au départ), téléphone (absent : inchangé). */
 export function enregistrerPas1(caveId: string, v: ValeursPas1, b?: Base): Promise<void> {
   return avecCave(
     caveId,
@@ -23,7 +23,7 @@ export function enregistrerPas1(caveId: string, v: ValeursPas1, b?: Base): Promi
       await publierLanguesPretes(tx, caveId, v.langues);
       await tx
         .update(caves)
-        .set({ langues: v.langues, joursOuverture: v.jours, ...(v.adresse ? { adresse: v.adresse } : {}) })
+        .set({ langues: v.langues, joursOuverture: v.jours, ...(v.adresse ? { adresse: v.adresse } : {}), telephone: v.telephone })
         .where(eq(caves.id, caveId));
       await noter(tx, caveId, "premier_pas_cave", { langues: v.langues, jours: v.jours });
     },

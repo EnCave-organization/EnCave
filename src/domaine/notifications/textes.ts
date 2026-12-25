@@ -72,6 +72,9 @@ export const LIBELLES: Record<
     qui: string;
     lieu: string;
     options: string;
+    /** Accès, parking : écrit par la cave en français seulement (E1.6). */
+    infos: string;
+    infosEnFrancais: string;
     montant: string;
     prixPropose: (parPersonne: string, total: string) => string;
     numero: string;
@@ -113,6 +116,8 @@ export const LIBELLES: Record<
     qui: "Personnes",
     lieu: "Lieu",
     options: "Options",
+    infos: "Informations pratiques",
+    infosEnFrancais: "Informations pratiques",
     montant: "Montant",
     prixPropose: (p, t) => `${p} par personne, ${t} en tout`,
     numero: "Numéro",
@@ -149,6 +154,8 @@ export const LIBELLES: Record<
     qui: "Personen",
     lieu: "Ort",
     options: "Zusatzangebote",
+    infos: "Praktische Informationen",
+    infosEnFrancais: "Praktische Informationen, auf Französisch",
     montant: "Betrag",
     prixPropose: (p, t) => `${p} pro Person, ${t} insgesamt`,
     numero: "Nummer",
@@ -185,6 +192,8 @@ export const LIBELLES: Record<
     qui: "Guests",
     lieu: "Where",
     options: "Extras",
+    infos: "Practical information",
+    infosEnFrancais: "Practical information, in French",
     montant: "Amount",
     prixPropose: (p, t) => `${p} per person, ${t} in total`,
     numero: "Reference",
@@ -268,6 +277,7 @@ export const TEXTES_LIEN: Record<
     annulee: string;
     confirmee: string;
     annuleeOk: string;
+    telephone: string;
     tropTard: (tel: string) => string;
     tropTardSansTel: string;
     passee: string;
@@ -296,6 +306,7 @@ export const TEXTES_LIEN: Record<
     annulee: "Cette réservation est annulée.",
     confirmee: "Réservation confirmée",
     annuleeOk: "Réservation annulée. La cave est prévenue et vous recevez un message de confirmation.",
+    telephone: "Téléphone",
     tropTard: (t) => `Il est trop tard pour modifier ou annuler en ligne. Appelez la cave au ${t}.`,
     tropTardSansTel: "Il est trop tard pour modifier ou annuler en ligne. Répondez au message reçu pour écrire à la cave.",
     passee: "Cette visite a eu lieu. Merci de votre venue.",
@@ -322,6 +333,7 @@ export const TEXTES_LIEN: Record<
     annulee: "Diese Buchung wurde storniert.",
     confirmee: "Buchung bestätigt",
     annuleeOk: "Storniert. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
+    telephone: "Telefon",
     tropTard: (t) => `Für eine Online-Änderung oder Stornierung ist es zu spät. Rufen Sie den Weinkeller an: ${t}.`,
     tropTardSansTel: "Für eine Online-Änderung oder Stornierung ist es zu spät. Antworten Sie auf die erhaltene Nachricht, um dem Weinkeller zu schreiben.",
     passee: "Dieser Besuch hat stattgefunden. Danke, dass Sie da waren.",
@@ -348,6 +360,7 @@ export const TEXTES_LIEN: Record<
     annulee: "This booking is cancelled.",
     confirmee: "Booking confirmed",
     annuleeOk: "Booking cancelled. The cellar has been notified and a confirmation is on its way to you.",
+    telephone: "Phone",
     tropTard: (t) => `It is too late to change or cancel online. Please call the cellar on ${t}.`,
     tropTardSansTel: "It is too late to change or cancel online. Reply to the message you received to write to the cellar.",
     passee: "This visit has taken place. Thank you for coming.",

@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { TEXTES_ATTENTE } from "@/domaine/inscription/choix";
 import { Download, ExternalLink, ShieldCheck } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
@@ -74,6 +75,11 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
         </div>
       </div>
       <OngletsReglages slug={slug} courant="site" role={cave.acces.role} />
+      {cave.validation !== "validee" && (
+        <div className="banner banner--info" role="status">
+          <span className="t">{TEXTES_ATTENTE.lien}</span>
+        </div>
+      )}
       {q.erreur === "couleur" && (
         <div className="banner banner--attention" role="alert">
           <span className="t">Choisis une couleur, par exemple #8a1c2c.</span>

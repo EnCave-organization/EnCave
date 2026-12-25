@@ -35,6 +35,8 @@ export type ReservationVisiteur = {
   typeOffre: TypeOffre;
   lieu: string;
   lieuEnFrancais: boolean;
+  /** Accès, parking (E1.6), en français seulement. */
+  infosPratiques: string;
   dureeMinutes: number | null;
   annulationGratuiteHeures: number;
   etat: EtatLien;
@@ -88,6 +90,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         typeOffre: o.type,
         lieu: lieuDans({ lieu: o.lieu, textes: t ? [t] : [] }, langue, cave.adresse),
         lieuEnFrancais: textesEnFrancais(t, langue, 0, o.lieu, cave.adresse).lieu,
+        infosPratiques: o.infosPratiques.trim(),
         dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
         annulationGratuiteHeures: r.annulationGratuiteHeures,
         etat,

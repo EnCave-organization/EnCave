@@ -36,7 +36,7 @@ import { MODELES_DEPART, type Modele } from "@/domaine/notifications/textes";
 import { payeNet, verseEnLigne } from "@/domaine/paiement/regles";
 import { avisPermis, lienAvisValide, merciDu, MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
-import { STATUTS_ANNULES, type OptionReservee, type TypeMessage } from "@/domaine/reservations/regles";
+import { refusTelephoneCave, STATUTS_ANNULES, type OptionReservee, type TypeMessage } from "@/domaine/reservations/regles";
 
 /** L'adresse publique de l'application, pour les liens des messages. */
 export function adresseApp(env: Record<string, string | undefined> = process.env): string {
@@ -376,6 +376,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
       heure: r.heure,
       personnes: r.adultes + r.enfants,
       lieu: lieu(o, m.langue),
+      infosPratiques: o.infosPratiques,
       modePrix: o.modePrix,
       montantCentimes: r.montantCentimes,
       options: options(r, m.langue),
@@ -499,6 +500,7 @@ export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, mode
         heure: x.r.heure,
         personnes: x.r.adultes + x.r.enfants,
         lieu: lieu(o, langue),
+        infosPratiques: o.infosPratiques,
         modePrix: o.modePrix,
         montantCentimes: x.r.montantCentimes,
         options: options(x.r, langue),
@@ -588,6 +590,8 @@ export function enregistrerReglagesMessages(
   s: { email: string; telephone: string; signature: string; alertes: TypeAlerte[]; lienAvisGoogle?: string },
   b?: Base,
 ): Promise<void> {
+  const telephone = refusTelephoneCave(s.telephone);
+  if (telephone) return Promise.reject(new ReglageRefuse(telephone));
   const email = s.email.trim().toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Promise.reject(new ReglageRefuse("Cette adresse e-mail n'est pas valable."));
   // E7.5 — Le lien d'avis : une adresse https, ou rien (pas d'invitation).
