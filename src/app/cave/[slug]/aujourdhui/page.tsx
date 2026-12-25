@@ -1,4 +1,4 @@
-import { compteDuMode } from "@/connecteurs/paiement/prestataire";
+import { compteDuMode, paiementVisible } from "@/connecteurs/paiement/prestataire";
 import { Check, ChevronRight, Coins, Hourglass, Inbox, MailWarning, MessageSquareText, NotebookPen, Plus } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
@@ -89,6 +89,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
     if (carte === "ouverte" && cave.validation !== "validee") carte = "masquee";
     liste = entreesDeLaListe({
       offrePubliee: publiees.length > 0,
+      paiementVisible: paiementVisible(cave),
       paiementPret: cave.paiementPret && !!compteDuMode(cave),
       membres: ouverture.membres,
       pasOuverts: cave.pasOuverts,

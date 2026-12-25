@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { configPaiement, enLigneDisponible, PaiementReelIndisponible, prestatairePour } from "./prestataire";
+import { configPaiement, enLigneDisponible, paiementVisible, PaiementReelIndisponible, prestatairePour } from "./prestataire";
 import { etatDepuisCompte, lireSessionObjet } from "./stripe";
 import type Stripe from "stripe";
 
@@ -11,6 +11,17 @@ it("une vraie cave ne simule jamais, même avec un ancien compte de test prêt",
     expect(enLigneDisponible(cave, config)).toBe(false);
     expect(() => prestatairePour(cave, config)).toThrow(PaiementReelIndisponible);
   }
+});
+
+it("l'argent en ligne se montre à une cave qui peut encaisser, relier Stripe, ou qui l'a déjà relié", () => {
+  const cave = { demonstration: false, paiementCompteReel: false, paiementCompte: null, paiementPret: false };
+  const reel = configPaiement({ STRIPE_SECRET_KEY: "sk_live_faux", PAIEMENTS_MODE: "reel" });
+  for (const config of [configPaiement({}), configPaiement({ STRIPE_SECRET_KEY: "sk_test_faux" }), configPaiement({ PAIEMENTS_MODE: "reel" })]) {
+    expect(paiementVisible(cave, config)).toBe(false);
+    expect(paiementVisible({ ...cave, paiementCompte: "acct_1" }, config)).toBe(true);
+  }
+  expect(paiementVisible(cave, reel)).toBe(true);
+  expect(paiementVisible({ ...cave, demonstration: true }, configPaiement({}))).toBe(true);
 });
 
 describe("D-083 — le garde-fou du paiement", () => {

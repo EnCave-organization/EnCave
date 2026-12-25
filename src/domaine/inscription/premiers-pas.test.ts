@@ -140,14 +140,19 @@ describe("Aujourd'hui, premier jour : l'état de l'ouverture", () => {
 });
 
 describe("Aujourd'hui, la liste « Pour aller plus loin »", () => {
-  const base = { offrePubliee: true, paiementPret: false, membres: 1, pasOuverts: [] as string[], languesCave: ["fr"], offreTraduite: false };
+  const base = { offrePubliee: true, paiementVisible: true, paiementPret: false, membres: 1, pasOuverts: [] as string[], languesCave: ["fr"], offreTraduite: false };
   const faits = (l: ReturnType<typeof entreesDeLaListe>) => Object.fromEntries(l.map((e) => [e.cle, e.fait]));
 
-  it("une cave en français seul : pas de traduction, WhatsApp « bientôt » hors compteur", () => {
+  it("une cave en français seul : pas de traduction", () => {
     const l = entreesDeLaListe(base);
-    expect(l.map((e) => e.cle)).toEqual(["offre", "whatsapp", "paiement", "equipe", "module", "messages"]);
-    expect(l.find((e) => e.cle === "whatsapp")).toMatchObject({ bientot: true, fait: false });
+    expect(l.map((e) => e.cle)).toEqual(["offre", "paiement", "equipe", "module", "messages"]);
     expect(avancementListe(l)).toEqual({ faits: 1, total: 5 });
+  });
+  it("une cave qui ne peut pas encaisser en ligne : la ligne n'existe pas, et la liste peut se finir sans elle", () => {
+    const sans = { ...base, paiementVisible: false };
+    expect(entreesDeLaListe(sans).map((e) => e.cle)).toEqual(["offre", "equipe", "module", "messages"]);
+    expect(avancementListe(entreesDeLaListe(sans))).toEqual({ faits: 1, total: 4 });
+    expect(listeVisible(entreesDeLaListe({ ...sans, membres: 2, pasOuverts: ["module", "messages"] }), null)).toBe(false);
   });
   it("Stripe prêt et deux membres : cochés ; le module ouvert : coché", () => {
     const l = entreesDeLaListe({ ...base, paiementPret: true, membres: 2, pasOuverts: ["module"] });

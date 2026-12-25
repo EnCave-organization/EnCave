@@ -27,23 +27,24 @@ export function CarteOuverture({ slug, etat, url, publiee }: { publiee: boolean;
 }
 
 function Corps({ cle, fait, publiee }: { cle: EntreeListe; fait: boolean; publiee?: boolean }) {
-  const t = cle === "offre" && fait && !publiee ? { ...TEXTES_ATTENTE.liste, fait: TEXTES_ATTENTE.liste.aide } : TEXTES_LISTE[cle];
+  const t = cle === "offre" && fait && !publiee ? { ...TEXTES_ATTENTE.liste, titreFait: undefined, fait: TEXTES_ATTENTE.liste.aide } : TEXTES_LISTE[cle];
   return (
     <>
       <span className="coche">
         <Icone icone={Check} />
       </span>
       <span>
-        <b>{t.titre}</b>
+        <b>{fait && t.titreFait ? t.titreFait : t.titre}</b>
         <small>{fait && t.fait ? t.fait : t.aide}</small>
       </span>
     </>
   );
 }
 
-/** Où va chaque entrée qu'on ouvre (« Bientôt » et les entrées faites n'ont pas de lien). */
+/** Où va chaque entrée qu'on ouvre (les entrées faites n'ont pas de lien). */
 function adresse(slug: string, cle: EntreeListe): string | null {
   const a: Partial<Record<EntreeListe, string>> = {
+    offre: `/premiers-pas/${slug}/offre`,
     paiement: `/cave/${slug}/reglages/paiement`,
     equipe: `/cave/${slug}/reglages/equipe`,
     traduction: `/cave/${slug}/offres`,
@@ -77,12 +78,7 @@ export function ListePlusLoin({ slug, liste, publiee }: { slug: string; publiee:
           const lien = adresse(slug, e.cle);
           return (
             <li key={e.cle}>
-              {e.bientot ? (
-                <div className="entree is-bientot">
-                  <Corps cle={e.cle} fait={false} />
-                  <span className="bientot">Bientôt</span>
-                </div>
-              ) : e.fait ? (
+              {e.fait ? (
                 <div className="entree is-fait">
                   <Corps cle={e.cle} fait publiee={publiee} />
                 </div>
