@@ -2,12 +2,19 @@
  * OpenRouter : toute l'IA de l'application passe par lui (D-042), sur les crédits de Sam.
  * Chaque appel refuse les fournisseurs qui gardent ou réutilisent les données
  * (docs/architecture.md, section IA ; https://openrouter.ai/docs/guides/privacy/logging).
+ * Adresse européenne d'OpenRouter (D-129) : la demande est traitée dans l'UE, l'EEE, le Royaume-Uni ou la Suisse
+ * (https://openrouter.ai/docs/guides/features/in-region-routing).
  */
 
-const ADRESSE = "https://openrouter.ai/api/v1/chat/completions";
-const ADRESSE_TRANSCRIPTION = "https://openrouter.ai/api/v1/audio/transcriptions";
+const ADRESSE = "https://eu.openrouter.ai/api/v1/chat/completions";
+const ADRESSE_TRANSCRIPTION = "https://eu.openrouter.ai/api/v1/audio/transcriptions";
 /** Aucun fournisseur qui garde ou réutilise les données (docs/architecture.md, section IA). */
 const CONFIDENTIALITE = { data_collection: "deny", zdr: true } as const;
+/**
+ * Mistral 5 Flash raisonne toujours, et « high » par défaut : plus lent et plus cher en sortie (D-129).
+ * Nos tâches sont courtes (traduire, extraire) : effort « low ».
+ */
+const RAISONNEMENT = { effort: "low" } as const;
 
 export class ErreurIA extends Error {}
 
@@ -51,6 +58,7 @@ export async function demanderJson<T>({
           messages,
           response_format: { type: "json_schema", json_schema: { name: nomSchema, strict: true, schema } },
           provider: CONFIDENTIALITE,
+          reasoning: RAISONNEMENT,
         }),
         signal: AbortSignal.timeout(Math.max(1, reste)),
       });

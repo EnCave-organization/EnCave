@@ -39,7 +39,7 @@ export const REGLES_DICTEE = {
 /** Réglages des deux appels (D-042, D-053). Les variables d'environnement les remplacent sans changer le code. */
 export const REGLAGES_DICTEE = {
   /** Mistral Voxtral (D-040) : transcription seule. */
-  modeleTranscription: "mistralai/voxtral-mini-transcribe-3-0",
+  modeleTranscription: "mistralai/voxtral-mini-transcribe-3-1",
   /** Le même modèle que la traduction pour remplir la fiche. */
   modeleRemplissage: REGLAGES_TRADUCTION.modele,
   langue: "fr",

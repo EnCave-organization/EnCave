@@ -48,9 +48,9 @@ export const LIBELLES_CATEGORIE: Record<Categorie, string> = {
 /** Section 11 — Pour ces catégories, l'assistant ne propose jamais de réponse : il transmet. */
 export const TOUJOURS_DEMANDER: readonly Categorie[] = ["reclamation", "presse", "autre", "question"];
 
-/** Réglages de l'assistant (D-042, D-059). Les variables d'environnement les remplacent sans changer le code. */
+/** Réglages de l'assistant (D-042, D-129). Les variables d'environnement les remplacent sans changer le code. */
 export const REGLAGES_ASSISTANT = {
-  /** Le modèle de la traduction des offres : rapide et peu cher (D-059). */
+  /** Le modèle de la traduction des offres : rapide et peu cher (D-129). */
   modele: REGLAGES_TRADUCTION.modele,
   /** Critère E6 : brouillon en moins de 2 minutes ; un appel ne doit jamais bloquer la cave plus longtemps. */
   delaiMs: 30_000,
