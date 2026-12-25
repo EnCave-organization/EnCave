@@ -7,6 +7,7 @@
 
 ## Le pilotage
 - [progression.md](progression.md) : où on en est, prochaines actions, ce qui attend Sam.
+- [pilote.md](pilote.md) : ce qui manque avant la première cave, et comment juger le pilote.
 - [decisions.md](decisions.md) : le registre. Il est long : cherche un numéro (`D-125`) ou un mot, ne le lis pas en entier.
 - [hypotheses.md](hypotheses.md) : ce qu'on croit vrai et comment on le vérifie.
 - [instructions-projet.md](instructions-projet.md) : le texte à coller dans le Claude Project.
