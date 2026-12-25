@@ -25,7 +25,7 @@ jobs:
     # Même version majeure que la base : ses outils (pg_dump, pg_restore) servent aussi à la copie.
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: essai
         options: >-
@@ -103,8 +103,8 @@ jobs:
             IFS= read -r -t 120 reponse <&"${SOURCE[0]}" || { echo "::error::La base ne répond pas (voir l'erreur ci-dessus)."; exit 1; }
           }
           demander "show server_version_num;"
-          if [ "${reponse:0:2}" != "17" ]; then
-            echo "::error::La base est en PostgreSQL ${reponse:0:2}, ce workflow en 17 : change l'image du service."
+          if [ "${reponse:0:2}" != "18" ]; then
+            echo "::error::La base est en PostgreSQL ${reponse:0:2}, ce workflow en 18 : change l'image du service."
             exit 1
           fi
           demander "set idle_in_transaction_session_timeout = 0; begin isolation level repeatable read read only; select pg_export_snapshot();"

@@ -68,7 +68,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public, drizzle GRANT SELECT ON SEQUENCES TO 
 
 ## Restauration d'essai (chef de cave)
 
-À faire une fois avant la cave pilote, puis après un changement important de la base. Il faut les outils PostgreSQL 17 et `gpg`.
+À faire une fois avant la cave pilote, puis après un changement important de la base. Il faut les outils PostgreSQL 18 (la version de la base Neon de production, relevée le 25.12.2026) et `gpg`.
 
 **1. Récupérer et déchiffrer** (dans un dossier hors du dépôt) :
 
@@ -80,7 +80,7 @@ gpg --decrypt --output encave.dump encave.dump.gpg   # demande la phrase
 
 **2. Préparer une base vide.** Dans Neon : **Branches**, **New branch** (`essai-restauration`), puis dans son SQL Editor `CREATE DATABASE essai_restauration;`. Prends son adresse directe (sans `-pooler`), rôle `neondb_owner`, et mets-la dans `ESSAI_URL`. Les rôles existent déjà dans une branche.
 
-Hors de Neon (Postgres 17 vide), crée d'abord les rôles :
+Hors de Neon (Postgres 18 vide), crée d'abord les rôles :
 
 ```bash
 for r in encave_app encave_sauvegarde neondb_owner neon_superuser cloud_admin; do
