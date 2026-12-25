@@ -14,6 +14,7 @@ describe("OpenRouter", () => {
     const corps = JSON.parse((appel.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(corps.provider).toEqual({ data_collection: "deny", zdr: true });
     expect(corps.response_format.type).toBe("json_schema");
+    expect(corps.reasoning).toEqual({ effort: "low" });
     // D-129 : le traitement reste en Europe.
     expect((appel.mock.calls[0] as unknown as [string])[0]).toBe("https://eu.openrouter.ai/api/v1/chat/completions");
   });

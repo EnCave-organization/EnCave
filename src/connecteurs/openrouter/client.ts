@@ -10,6 +10,11 @@ const ADRESSE = "https://eu.openrouter.ai/api/v1/chat/completions";
 const ADRESSE_TRANSCRIPTION = "https://eu.openrouter.ai/api/v1/audio/transcriptions";
 /** Aucun fournisseur qui garde ou réutilise les données (docs/architecture.md, section IA). */
 const CONFIDENTIALITE = { data_collection: "deny", zdr: true } as const;
+/**
+ * Mistral 5 Flash raisonne toujours, et « high » par défaut : plus lent et plus cher en sortie (D-129).
+ * Nos tâches sont courtes (traduire, extraire) : effort « low ».
+ */
+const RAISONNEMENT = { effort: "low" } as const;
 
 export class ErreurIA extends Error {}
 
@@ -53,6 +58,7 @@ export async function demanderJson<T>({
           messages,
           response_format: { type: "json_schema", json_schema: { name: nomSchema, strict: true, schema } },
           provider: CONFIDENTIALITE,
+          reasoning: RAISONNEMENT,
         }),
         signal: AbortSignal.timeout(Math.max(1, reste)),
       });
