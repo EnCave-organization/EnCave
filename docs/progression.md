@@ -66,7 +66,6 @@ maj: 2026-12-25
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, textes légaux, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
 - **Visiteur sans e-mail :** texte à copier dans WhatsApp (gratuit) ou SMS (payant). Sam, 3.12.2026 : « on laisse comme ça pour l'instant ».
-- **Rang 2 avant la première cave (D-142) :** les routines peuvent-elles le coder ? Par défaut, non : elles préparent seulement le plan et la maquette de l'epic suivant.
 - **Guichet commun pour les assistants IA (D-112) :** il touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8), 5 dans [[produit/vision-ia-2031]] (section 9).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.

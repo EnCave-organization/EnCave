@@ -932,5 +932,5 @@ maj: 2026-12-25
 **Pourquoi :** Sam, 25.12.2026 : « comme ça quand je ne suis pas là, le projet avance ». Pour (2) : deux threads sur le même sujet se gênent, et quatre passages par jour pourraient ouvrir plus de PR qu'il ne s'en termine. Pour (3) : les retours des caves pilotes réordonnent la suite, coder d'avance se jetterait.
 **Alternatives écartées :** une seule routine pour tout (les petites tâches passeraient toujours après les gros sujets) ; plusieurs sujets par passage (plus de conflits, plus d'usage de l'abonnement).
 **Complète :** D-136.
-**Décidé par :** Sam (point 1), agent (points 2 à 5 ; coder le rang 2 avant la première cave est demandé à Sam)
+**Décidé par :** Sam (point 1 ; et, le 25.12.2026, le rang 2 préparé seulement, pas codé avant la première cave), agent (le reste)
 **Statut :** active
