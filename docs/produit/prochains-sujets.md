@@ -43,7 +43,7 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assis
 - **D'où on le sait :** le `vigneron-novice` l'a relevé le 25.12. Les alertes partent par e-mail seulement, et rien ne marque une réservation comme nouvelle dans l'application. WhatsApp attend le compte Meta.
 - **Supposé :** qu'un vigneron lit mieux une notification qu'un e-mail. On le demande à la première cave.
 
-**Ce qui change pour la cave.** EnCave s'installe sur l'écran d'accueil et prévient comme une application : « Samedi 10 h, 4 personnes, en allemand ». Un toucher ouvre la réservation. Pour une demande, il ouvre une réponse préparée, à relire et à valider, dans la formule Cave seulement (E6). Cette réponse est à construire pour les demandes venues du site ; elle existe aujourd'hui pour les messages collés dans l'assistant.
+**Ce qui change pour la cave.** EnCave s'installe sur l'écran d'accueil et prévient comme une application : « Samedi 10 h, 4 personnes, en allemand ». Un toucher ouvre la réservation. Pour une demande, sauf groupe ou devis, il ouvre une réponse préparée, à relire et à valider, dans la formule Cave seulement (E6). Cette réponse est à construire pour les demandes venues du site ; elle existe aujourd'hui pour les messages collés dans l'assistant.
 - Une réservation venue du site reste marquée « nouvelle » jusqu'à ce que la cave l'ouvre.
 - Pas de nom de visiteur sur l'écran verrouillé.
 - L'e-mail reste, pour ceux qui n'installent rien.

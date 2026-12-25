@@ -15,7 +15,7 @@ maj: 2026-12-25
 
 | Quoi | État | Détail |
 |---|---|---|
-| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne. Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
+| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone et le bilan du mois (E4.7, E4.8, à maquetter) et les alertes WhatsApp. Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
 | E5 Page et module de réservation `/r/<cave>` | En ligne, trois langues, page de la cave enrichie, lisible par les assistants IA | D-072, D-112, D-116 |
 | E6 Assistant | En ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113 |
 | E7 Jour J | En ligne | D-078 |

@@ -235,7 +235,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E4.4** Alerte à la cave pour chaque nouvelle réservation, modification ou annulation : par e-mail, et par WhatsApp si elle le souhaite.
 - **E4.5** Résumé quotidien pour la cave, la veille au soir : qui vient demain.
 - **E4.6** Modèles de messages personnalisables, avec le nom et le ton de la cave.
-- **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site. Un toucher l'ouvre ; pour une demande, les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. La réservation reste marquée « nouvelle » jusqu'à ce que la cave l'ouvre. À construire (D-145).
+- **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site. Un toucher l'ouvre ; pour une demande, sauf groupe ou devis (section 11), les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. La réservation reste marquée « nouvelle » jusqu'à ce que la cave l'ouvre. À construire (D-145).
 - **E4.8** Bilan du mois : le premier du mois, un e-mail court à la cave avec les réservations et les personnes attendues, la part arrivée sans appel, celles prises le soir ou le dimanche, les langues, les réponses préparées par l'assistant, le délai pour répondre et les absents. À construire (D-145).
 
 **Règles de gestion**
@@ -596,4 +596,4 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 
 ### Prochaine étape
 
-Le rang 1 (E1 à E8) est en code, sauf E4.7 et E4.8 (D-145). La suite est la cave pilote : `docs/progression.md`.
+Le rang 1 (E1 à E8) est en code, sauf l'alerte WhatsApp à la cave (E4.4), Gmail et Outlook (E6.1), E4.7 et E4.8 (D-145). La suite est la cave pilote : `docs/progression.md`.
