@@ -67,7 +67,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 ```
 CLAUDE.md                     ce fichier
 docs/README.md                sommaire de la documentation
-docs/PRODUCT.md, DESIGN.md, SECURITY.md   les principes (D-136)
+docs/PRODUCT.md, DESIGN.md, SECURITY.md   les principes (D-137)
 docs/progression.md, decisions.md, hypotheses.md, depenses.md   le pilotage
 docs/instructions-projet.md   instructions du Claude Project
 docs/produit/                 la référence produit (D-036), plans des epics, roadmap, vision

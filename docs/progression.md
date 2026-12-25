@@ -135,7 +135,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 25.12.2026 — Rangement de `docs/`
-- Demande de Sam : faire de l'ordre, retirer audits, réseaux et vente, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-136) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
+- Demande de Sam : faire de l'ordre, retirer audits, réseaux et vente, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
 - À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 
 ### 25.12.2026 — Revue des huit agents
@@ -162,7 +162,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - 18.12.2026 — Page de la cave enrichie (D-116) et caves lisibles par les assistants IA (D-112).
 - 18.12.2026 — Fiche Google : plan E9 et guide de la demande d'accès (D-114, H-43).
 - 18.12.2026 — WhatsApp relié directement, dormant sans l'application Meta (D-113, H-42).
-- 18.12.2026 — Guide d'approche des caves de Chamoson, retiré du repo depuis (D-136).
+- 18.12.2026 — Guide d'approche des caves de Chamoson, retiré du repo depuis (D-137).
 - 16.12.2026 — Agent `tech-lead`, roadmap sur 5 ans (D-110) et vision IA du vin en 2031 (D-111).
 - 06.12.2026 — Audit du code : refactor et 16 bugs rares corrigés (D-109, PR #114).
 - 05.12.2026 — Deux tours de retours de Sam corrigés (D-106, D-108), saisie de l'assistant refaite.
@@ -170,7 +170,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - 05.12.2026 — Film de démo et page `/demo` (D-103, D-104).
 - 05.12.2026 — Agendas Google et Outlook par iCal, dans les deux sens (D-100, H-24).
 - 05.12.2026 — Inscription des caves en libre-service (D-099, D-102, PR #107).
-- 05.12.2026 — Stratégie réseaux sociaux (D-098, D-105), mise en pause par Sam, documents retirés depuis (D-136).
+- 05.12.2026 — Stratégie réseaux sociaux (D-098, D-105), mise en pause par Sam, documents retirés depuis (D-137).
 - 04.12.2026 — Formules et prix décidés par Sam (D-092 à D-094) ; landing codée (D-095 à D-097).
 - 04.12.2026 — Refonte UX du back-office (D-087 à D-091), avec le seul skill `high-end-visual-design` (D-084 à D-086).
 - 04.12.2026 — Stripe branché en test, paiement et remboursement essayés en production (D-083).

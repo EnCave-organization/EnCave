@@ -24,4 +24,4 @@
 | [skills-tiers/](skills-tiers/README.md) | Sources et licences des skills repris d'ailleurs |
 
 ## Ce qui n'est plus ici
-Retirés le 25.12.2026 (D-136) : l'audit du code, les réseaux sociaux, les supports de vente et les anciens rapports de test. Copie complète dans les fichiers du projet Claude, `archives-docs/2026-12-25/`, et dans l'historique git (commit `3203f58`).
+Retirés le 25.12.2026 (D-137) : l'audit du code, les réseaux sociaux, les supports de vente et les anciens rapports de test. Copie complète dans les fichiers du projet Claude, `archives-docs/2026-12-25/`, et dans l'historique git (commit `3203f58`).
