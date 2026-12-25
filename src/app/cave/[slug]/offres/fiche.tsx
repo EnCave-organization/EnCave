@@ -865,7 +865,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
           </a>
         ))}
       </nav>
-      <form className="offer-form stack" onSubmit={soumettre} noValidate>
+      <form className="offer-form stack" data-prete={navigateur ? "oui" : undefined} onSubmit={soumettre} noValidate>
         <input type="hidden" name="version" value={version} />
         {etat.perimee && <OffreARecharger key={String(enCours)} adresse={`/cave/${slug}/offres/${offreId}`} />}
         {etat.message && !etat.languesARelire?.length && (
