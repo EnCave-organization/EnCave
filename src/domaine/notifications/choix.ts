@@ -54,5 +54,8 @@ export const REPRISE_EN_COURS_MINUTES = 15;
 /** Après autant d'échecs, le message reste en « échec » et la cave le voit. */
 export const TENTATIVES_MAX = 3;
 
+/** « C'est réglé » (À faire) : la cave a prévenu le visiteur elle-même, le message n'est plus jamais repris. */
+export const ERREUR_PREVENU = "Prévenu par la cave.";
+
 /** Délai maximal d'un appel au service d'envoi (règle perf : un délai nommé). */
 export const DELAI_ENVOI_MS = 10_000;

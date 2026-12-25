@@ -1,5 +1,5 @@
 import { compteDuMode } from "@/connecteurs/paiement/prestataire";
-import { Check, ChevronRight, Coins, Hourglass, Inbox, MessageSquareText, NotebookPen, Plus } from "lucide-react";
+import { Check, ChevronRight, Coins, Hourglass, Inbox, MailWarning, MessageSquareText, NotebookPen, Plus } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -22,10 +22,11 @@ import { caveOu404 } from "../donnees";
 import { ActionsDemande, Montant, Statut } from "../reservations/ui";
 import { etatEncaissement } from "@/domaine/paiement/regles";
 import { entreesDeLaListe, etatOuverture, listeVisible, offreTraduite } from "@/domaine/inscription/premiers-pas";
-import { noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
+import { messageRegle, noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
 import { CarteOuverture, ListePlusLoin } from "./ouverture";
 import { NoteApres } from "./note";
 import { messageDe } from "@/lib/message";
+import { LIBELLES_NON_PARTI } from "@/domaine/reservations/choix";
 
 export const metadata = { title: "Aujourd'hui · EnCave" };
 
@@ -33,6 +34,7 @@ const MESSAGES: Record<string, string> = {
   venue: "Arrivée cochée.",
   absente: "Marqué absent. Aucun message de suivi ne lui sera envoyé.",
   note: "Note enregistrée dans la fiche.",
+  "message-regle": "C'est noté : ce message ne partira plus.",
   passage: "Visiteurs ajoutés, arrivée cochée.",
 };
 
@@ -54,7 +56,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
   const jour = dateLocale(maintenant);
   // D-099 : le premier jour guidé, seulement pour une cave inscrite seule, et seulement pour son propriétaire.
   const premierJour = cave.origine === "inscription" && role === "proprietaire";
-  const [j, ouverture] = await Promise.all([lireJournee(cave.id, jour), premierJour ? lireOuverture(cave.id) : null]);
+  const [j, ouverture] = await Promise.all([lireJournee(cave.id, jour, undefined, maintenant), premierJour ? lireOuverture(cave.id) : null]);
 
   // Comme l'agenda : les offres en service, et celles sorties du service qui gardent des réservations.
   const visibles = j.offres.flatMap((o) =>
@@ -130,6 +132,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
   const fermeSansVisite = fermeture && !groupes.length;
   const voitDemandes = peutAcceder(role, "demandes");
   const aFaire = gere ? j.aTraiter : [];
+  const nonPartis = gere ? j.nonPartis : [];
 
   const erreur = messageRefusJour(typeof q.erreur === "string" ? q.erreur : undefined);
   const message = q.refus === "role" ? MESSAGE_REFUS_ROLE : messageDe(MESSAGES, q.fait);
@@ -147,6 +150,30 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
         </Lien>
       </li>
     ),
+    ...nonPartis.map((m) => (
+      <li key={m.id} className="ec-row todo-row">
+        <Icone icone={MailWarning} />
+        <span className="t">
+          <b>
+            {LIBELLES_NON_PARTI[m.type]} · {m.nom}
+          </b>
+          <span>
+            Visite {libelleJourRelatif(m.date, jour).toLowerCase()}, {m.heure}. Vérifie son e-mail ou appelle.
+          </span>
+        </span>
+        <div className="b-acts">
+          <Lien className="ec-btn ec-btn--sm" href={ficheDepuis(slug, m.reservationId, `/cave/${slug}/aujourdhui`)}>
+            Ouvrir
+          </Lien>
+          <form action={messageRegle.bind(null, slug, m.id)}>
+            <button type="submit" className="ec-btn ec-btn--sm">
+              <AttenteEnvoi />
+              C&apos;est réglé
+            </button>
+          </form>
+        </div>
+      </li>
+    )),
     ...aFaire.map((r) => (
       <li key={r.id} className="ec-row todo-row">
         <Icone icone={r.devis ? Coins : Hourglass} />

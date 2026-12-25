@@ -93,6 +93,7 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
         </aside>
       </div>
       {q.fait === "visiteur" && <Toast texte="Coordonnées enregistrées." />}
+      {q.fait === "visiteur-message" && <Toast texte="Coordonnées enregistrées. Ce qui n'était pas parti va repartir." />}
     </>
   );
 }

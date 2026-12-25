@@ -28,6 +28,7 @@ export const REGLES_SUIVI = {
 export const MESSAGES_JOUR = {
   noteLongue: `La note est trop longue : ${REGLES_SUIVI.noteMax} caractères au plus.`,
   noteAvant: "Une note s'ajoute après la visite, une fois l'arrivée ou l'absence cochée.",
+  messageRegle: "Ce message n'attend plus rien : il est parti, ou il repart. Regarde la fiche.",
   personnes: `Indique entre ${REGLES_SUIVI.sansReservationMin} et ${REGLES_SUIVI.sansReservationMax} personnes.`,
 } as const;
 

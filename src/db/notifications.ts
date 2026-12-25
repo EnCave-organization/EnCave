@@ -5,7 +5,7 @@
  * Garde-fou (D-064) : chaque message passe par `decisionEnvoi`. En mode essai (par défaut), il est rendu,
  * gardé et visible dans EnCave, et rien ne part. L'appel au service d'e-mail se fait hors transaction (D-057).
  */
-import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lt, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { pourChaqueCave } from "./soir";
 import type { Cave } from "./offres";
@@ -177,16 +177,30 @@ type Pret = {
   decision: ReturnType<typeof decisionEnvoi>;
 };
 
-/** Les messages à reprendre : jamais tentés, interrompus, ou en échec avec des tentatives restantes. */
-function aReprendre(t: typeof messagesVisiteur | typeof messagesCave, maintenant: Date) {
-  const interrompu = new Date(maintenant.getTime() - REPRISE_EN_COURS_MINUTES * 60_000);
-  return or(
-    eq(t.etat, "a_envoyer"),
-    and(eq(t.etat, "en_cours"), lt(t.tenteLe, interrompu)),
-    and(eq(t.etat, "echec"), lt(t.tentatives, TENTATIVES_MAX)),
+/**
+ * Un message que le visiteur a encore besoin de recevoir : sa visite est à venir ;
+ * si elle est annulée, seuls l'annulation et le remboursement comptent encore.
+ */
+export function messageUtile(tx: Transaction, maintenant: Date) {
+  const visites = (condition: SQL) => tx.select({ id: reservations.id }).from(reservations).where(condition);
+  const aVenir = sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
+  return and(
+    inArray(messagesVisiteur.reservationId, visites(aVenir)),
+    or(
+      inArray(messagesVisiteur.type, ["annulation", "remboursement"]),
+      inArray(messagesVisiteur.reservationId, visites(notInArray(reservations.statut, [...STATUTS_ANNULES]))),
+    ),
   );
 }
 
+/** Les messages à envoyer : jamais tentés, ou à reprendre (interrompus, en échec avec des tentatives restantes) si `reprise` le permet. */
+function aReprendre(t: typeof messagesVisiteur | typeof messagesCave, maintenant: Date, reprise?: SQL) {
+  const interrompu = new Date(maintenant.getTime() - REPRISE_EN_COURS_MINUTES * 60_000);
+  return or(
+    eq(t.etat, "a_envoyer"),
+    and(or(and(eq(t.etat, "en_cours"), lt(t.tenteLe, interrompu)), and(eq(t.etat, "echec"), lt(t.tentatives, TENTATIVES_MAX))), reprise),
+  );
+}
 
 /**
  * Envoie tout ce qui attend pour une cave. Trois temps : réserver les messages et les rendre (une transaction),
@@ -203,7 +217,8 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
       const mv = etat?.validation !== "validee" ? [] : await tx
         .update(messagesVisiteur)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
-        .where(aReprendre(messagesVisiteur, o.maintenant))
+        // Aucun message n'est renvoyé vers une visite passée ; le merci et le remboursement, eux, viennent après.
+        .where(aReprendre(messagesVisiteur, o.maintenant, or(inArray(messagesVisiteur.type, ["remerciement", "remboursement"]), messageUtile(tx, o.maintenant))))
         .returning();
       const mc = await tx
         .update(messagesCave)

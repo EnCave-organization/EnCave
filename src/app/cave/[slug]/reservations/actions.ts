@@ -249,10 +249,13 @@ export async function deplacer(slug: string, id: string, fd: FormData) {
 /** E3.5 — Coordonnées d'un visiteur. */
 export async function enregistrerVisiteur(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
   const c = await cave(slug);
-  const refus = await essayer(() => modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") }));
+  let remis = 0;
+  const refus = await essayer(async () => {
+    remis = await modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") });
+  });
   if (refus) return refus;
   actualiser(slug);
-  redirect(`/cave/${slug}/visiteurs/${id}?fait=visiteur`);
+  redirect(`/cave/${slug}/visiteurs/${id}?fait=${remis ? "visiteur-message" : "visiteur"}`);
 }
 
 /** E8.4 — Rembourser en tout ou en partie, en CHF (« 30 » ou « 12.50 »). Le visiteur est prévenu dans sa langue. */
