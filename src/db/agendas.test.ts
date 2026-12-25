@@ -420,6 +420,16 @@ describe("E2.6 les rendez-vous bloquent les créneaux, partout où le visiteur e
     expect(apresLecture.jours.find((j) => j.date === MARDI)).toBeUndefined();
     expect(s.coups).toBe(2);
   });
+  it("dernier jour de l'horizon : une visite qui passe minuit voit le rendez-vous du lendemain", async () => {
+    const cave = await nouvelleCave("agendas-minuit", 7);
+    const o = await offre(cave, { duree: "180" });
+    for (const heure of ["18:00", "22:00"]) await ajouterHoraires(cave.id, o, [2], heure, b);
+    source("/minuit.ics", ics(vevent("nuit", "20261208T233000Z", "20261209T003000Z")));
+    await relier(cave, "/minuit.ics");
+    const m = await lireModule(cave, "fr", apres(1), { offreId: o, mois: "2026-12" }, b);
+    expect(m.dernierJour).toBe(MARDI);
+    expect(m.jours.find((j) => j.date === MARDI)?.creneaux.map((c) => c.heure)).toEqual(["18:00"]);
+  });
   it("une offre sur demande n'est pas bloquée par un rendez-vous", async () => {
     const cave = await nouvelleCave("agendas-demande");
     const o = await offre(cave, { modePrix: "gratuit", prix: "", prixEnfant: "" });
