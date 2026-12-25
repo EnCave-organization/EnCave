@@ -21,7 +21,7 @@ Ouvre `/connexion` et entre `claire@trois-murets.example` (propriétaire), `pier
 Playwright, déjà installé (`require('playwright')`, `chromium.launch()` sans option). Tes scripts vont dans le dossier de travail temporaire, pas dans le dépôt. Regarde tes captures avant de conclure.
 
 ## Garde-fous
-- **Adresses de test seulement :** e-mails en `@example.com`, téléphones fictifs (`+41 79 000 00 xx`). Jamais une vraie personne ni une vraie cave.
+- **Adresses de test seulement :** e-mails en `@example.com` (ou en `.example` pour ouvrir une cave d'essai sur le terrain local), téléphones fictifs (`+41 79 000 00 xx`). Jamais une vraie personne ni une vraie cave.
 - Ne touche ni à Vercel, ni à la base, ni au code. Tu passes par l'interface, comme une cave.
 - **En ligne, en plus :**
   - Crée d'abord une seule réservation de test et ouvre sa fiche : chaque message doit porter « Mode essai : rien n'est parti ». Si l'un est « envoyé » ou « en cours », arrête et signale-le. Exception : le chef de cave t'a confirmé le mode test, où tout part vers Sam (D-082).

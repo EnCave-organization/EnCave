@@ -920,6 +920,15 @@ maj: 2026-12-25
 **Décidé par :** agent
 **Statut :** active
 
+## D-140 · 25.12.2026 · Skill `verify` : essayer l'application en vrai avant chaque merge qui la change
+**Décision :** (1) Un skill `verify` (`.claude/skills/verify/`) donne la méthode : lancer l'application, jouer le parcours des deux côtés, essayer de le casser, regarder les captures, dire ce qui n'a pas pu être vérifié. (2) Il est obligatoire pour le `codeur` et le `verificateur` dès que l'application change ; sans lui, pas de `OK pour merge`. (3) Il se sert du terrain d'essai de D-135, sans second démarreur. `navigateur.mjs` ouvre une page au téléphone ou à l'ordinateur, déjà connectée, et relève les erreurs.
+**Pourquoi :** Sam, 25.12.2026, d'après un conseil de Boris Cherny, créateur de Claude Code : les résultats sont bien meilleurs quand Claude peut vérifier son travail de bout en bout. Les relectures bloquent souvent des défauts que les tests ne voient pas. Dès le premier essai, il a montré un lien mal placé et une base de test mal réglée.
+**Limites :** en local, ni e-mail réel, ni page Stripe, ni IA, ni photos, ni WhatsApp.
+**Alternatives écartées :** seulement les parcours Playwright de la CI (ils vérifient ce qu'on a pensé à écrire) ; tester sur la démo en production (elle disparaît à la première vraie cave, et le code y est déjà en ligne).
+**Précise :** D-135.
+**Décidé par :** Sam (le skill et son caractère obligatoire), agent (la forme)
+**Statut :** active
+
 ## D-141 · 25.12.2026 · Avant la première cave pilote : six corrections, et pas de mise en production le week-end
 **Décision :** (1) Six corrections de l'application passent avant la première cave ([[pilote]]) : heure libre à la saisie de la cave, langue ajoutée après la publication, saisie gardée quand le réseau coupe, e-mail faux ou non parti visible, lien d'aide, `flux_jeton` dans une table à part. (2) Dès qu'une vraie cave est en service, rien ne part en production du vendredi midi au dimanche soir, sauf réparation urgente ; les routines suivent la même règle. (3) La restauration d'essai de la sauvegarde reste obligatoire avant la première cave.
 **Pourquoi :** table ronde demandée par Sam. Le vigneron et la secrétaire, chacun de son côté, n'ont pas pu noter une visite à une heure hors de l'offre, et une coupure de réseau a effacé une saisie. Une réservation perdue fait revenir la cave à son carnet. Pour (2) : chaque merge de code déploie et rejoue les migrations, et une cave reçoit surtout le samedi.
