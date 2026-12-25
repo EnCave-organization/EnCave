@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { demanderJson, ErreurIA, transcrire } from "./client";
+import { converser, demanderJson, ErreurIA, transcrire } from "./client";
 
 describe("OpenRouter", () => {
   const reponse = (corps: unknown, status = 200) =>
@@ -37,6 +37,26 @@ describe("OpenRouter", () => {
   it("délai dépassé : « L'IA n'a pas répondu à temps »", async () => {
     const appel = vi.fn(async () => { throw new DOMException("timeout", "TimeoutError"); });
     await expect(demanderJson({ ...base, appel: appel as unknown as typeof fetch })).rejects.toThrow(/à temps/);
+  });
+});
+
+describe("OpenRouter — conversation avec outils", () => {
+  const reponse = (message: object) => new Response(JSON.stringify({ choices: [{ message }] }), { headers: { "Content-Type": "application/json" } });
+  const base = { modele: "m", messages: [], outils: [{ type: "function" }], delaiMs: 1000, cle: "k" };
+
+  it("envoie les outils avec les mêmes réglages de confidentialité ; le dernier tour les interdit", async () => {
+    const appel = vi.fn(async () => reponse({ role: "assistant", content: "Bonjour" }));
+    expect(await converser({ ...base, appel: appel as unknown as typeof fetch })).toMatchObject({ content: "Bonjour" });
+    await converser({ ...base, sansOutil: true, appel: appel as unknown as typeof fetch });
+    const corps = appel.mock.calls.map((c) => JSON.parse((c as unknown as [string, RequestInit])[1].body as string));
+    expect(corps[0]).toMatchObject({ tools: base.outils, tool_choice: "auto", provider: { data_collection: "deny", zdr: true } });
+    expect(corps[1].tool_choice).toBe("none");
+  });
+
+  it("un appel d'outil sans texte est une réponse ; une réponse vide est une erreur", async () => {
+    const outil = { role: "assistant", content: null, tool_calls: [{ id: "1", type: "function", function: { name: "x", arguments: "{}" } }] };
+    expect(await converser({ ...base, appel: (async () => reponse(outil)) as unknown as typeof fetch })).toEqual(outil);
+    await expect(converser({ ...base, appel: (async () => reponse({ role: "assistant", content: "" })) as unknown as typeof fetch })).rejects.toBeInstanceOf(ErreurIA);
   });
 });
 

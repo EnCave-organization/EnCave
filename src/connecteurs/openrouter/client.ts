@@ -22,27 +22,24 @@ export class ErreurIA extends Error {}
 const PAUSES_MS = [1_500, 4_000];
 
 export type Message = { role: "system" | "user"; content: string };
+export type AppelOutil = { id: string; type: "function"; function: { name: string; arguments: string } };
+export type MessageRecu = { role: "assistant"; content?: string | null; tool_calls?: AppelOutil[] };
+export type MessageConversation = Message | MessageRecu | { role: "tool"; tool_call_id: string; content: string };
 
-/** Demande une réponse JSON conforme au schéma donné. */
-export async function demanderJson<T>({
-  modele,
-  messages,
-  nomSchema,
-  schema,
-  delaiMs,
-  cle = process.env.OPENROUTER_API_KEY,
-  appel = fetch,
-  attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
-}: {
+type Reglages = {
   modele: string;
-  messages: Message[];
-  nomSchema: string;
-  schema: object;
   delaiMs: number;
   cle?: string;
   appel?: typeof fetch;
   attendre?: (ms: number) => Promise<void>;
-}): Promise<T> {
+};
+
+/** Un appel au modèle, avec les réglages de confidentialité ; `nom` sert seulement au journal. */
+async function poster(
+  nom: string,
+  corps: object,
+  { modele, delaiMs, cle = process.env.OPENROUTER_API_KEY, appel = fetch, attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)) }: Reglages,
+): Promise<MessageRecu | undefined> {
   if (!cle) throw new ErreurIA("La clé OpenRouter n'est pas configurée.");
   // Un fournisseur saturé (429) ou en panne passagère (5xx) : on réessaie, dans le délai donné (journal de production, 3.12.2026).
   const fin = Date.now() + delaiMs;
@@ -53,36 +50,49 @@ export async function demanderJson<T>({
       reponse = await appel(ADRESSE, {
         method: "POST",
         headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json", "X-Title": "EnCave" },
-        body: JSON.stringify({
-          model: modele,
-          messages,
-          response_format: { type: "json_schema", json_schema: { name: nomSchema, strict: true, schema } },
-          provider: CONFIDENTIALITE,
-          reasoning: RAISONNEMENT,
-        }),
+        body: JSON.stringify({ model: modele, ...corps, provider: CONFIDENTIALITE, reasoning: RAISONNEMENT }),
         signal: AbortSignal.timeout(Math.max(1, reste)),
       });
     } catch (e) {
-      console.error(`OpenRouter injoignable (${modele}, ${nomSchema}) : ${e instanceof Error ? e.name : "erreur"}`);
+      console.error(`OpenRouter injoignable (${modele}, ${nom}) : ${e instanceof Error ? e.name : "erreur"}`);
       throw new ErreurIA("L'IA n'a pas répondu à temps.");
     }
     if (reponse.ok) break;
     // La raison d'OpenRouter (modèle inconnu, schéma refusé, crédit épuisé…) va au journal de Vercel, jamais à l'écran.
     const raison = (await reponse.text().catch(() => "")).slice(0, 500);
-    console.error(`OpenRouter ${reponse.status} (${modele}, ${nomSchema}, essai ${essai + 1}) : ${raison}`);
+    console.error(`OpenRouter ${reponse.status} (${modele}, ${nom}, essai ${essai + 1}) : ${raison}`);
     const pause = PAUSES_MS[essai];
     const passager = reponse.status === 429 || reponse.status >= 500;
     if (!passager || pause === undefined || Date.now() + pause > fin - 1000) throw new ErreurIA(`L'IA a refusé la demande (${reponse.status}).`);
     await attendre(pause);
   }
-  const corps = (await reponse.json()) as { choices?: { message?: { content?: string } }[] };
-  const contenu = corps.choices?.[0]?.message?.content;
-  if (!contenu) throw new ErreurIA("L'IA n'a rien renvoyé.");
   try {
-    return JSON.parse(contenu) as T;
+    return ((await reponse.json()) as { choices?: { message?: MessageRecu }[] }).choices?.[0]?.message;
+  } catch {
+    // Le délai peut aussi tomber pendant la lecture de la réponse.
+    throw new ErreurIA("L'IA n'a pas répondu à temps.");
+  }
+}
+
+/** Demande une réponse JSON conforme au schéma donné. */
+export async function demanderJson<T>({ messages, nomSchema, schema, ...reglages }: Reglages & { messages: Message[]; nomSchema: string; schema: object }): Promise<T> {
+  const message = await poster(nomSchema, { messages, response_format: { type: "json_schema", json_schema: { name: nomSchema, strict: true, schema } } }, reglages);
+  if (!message?.content) throw new ErreurIA("L'IA n'a rien renvoyé.");
+  try {
+    return JSON.parse(message.content) as T;
   } catch {
     throw new ErreurIA("La réponse de l'IA est illisible.");
   }
+}
+
+/**
+ * Un tour de conversation avec des outils (https://openrouter.ai/docs/guides/features/tool-calling).
+ * Le message rendu se remet tel quel dans la conversation, suivi du résultat de chaque outil.
+ */
+export async function converser({ messages, outils, sansOutil = false, ...reglages }: Reglages & { messages: MessageConversation[]; outils: object[]; sansOutil?: boolean }): Promise<MessageRecu> {
+  const message = await poster("conversation", { messages, tools: outils, tool_choice: sansOutil ? "none" : "auto" }, reglages);
+  if (!message?.content && !message?.tool_calls?.length) throw new ErreurIA("L'IA n'a rien renvoyé.");
+  return message;
 }
 
 /** Transcrit un message vocal (https://openrouter.ai/docs/guides/overview/multimodal/stt). */
