@@ -1002,3 +1002,57 @@ maj: 2026-12-25
 **Précise :** D-003.
 **Décidé par :** Sam (l'horizon, Vaud en deuxième, environ cent caves), agent (les jalons, les raisons, et l'arrêt du code pour une autre région avant la porte du rang 1)
 **Statut :** active
+
+## D-150 · 25.12.2026 · La suite suisse avance par signaux, Vaud avant l'application en allemand
+**Décision :** (1) Chaque préparation des étapes à 1, 3 et 5 ans a son signal observable, dans [[produit/preparer-la-suisse]] ; aucune date ne déclenche un travail. (2) L'ordre des jalons change : une cave inconnue de Sam s'inscrit seule en Valais, puis Vaud, puis le souvenir d'un canton à l'autre, puis l'allemand côté cave. L'allemand peut passer plus tôt, dès que deux caves du Haut-Valais s'engagent par écrit. La référence (principe 4) promet un back-office en français et en allemand : la promesse reste, seul son moment est fixé ici, à relire par Sam. (3) Un seul pari IA à la fois : le souvenir de dégustation s'essaie avant le carnet de cuve, sauf refus de Sam. (4) Le rang 2 s'ouvre à cinq caves payantes et se ferme à quinze, comme dans la référence ; la roadmap disait autre chose.
+**Pourquoi :** l'allemand côté cave est le plus gros chantier, et Vaud n'en a pas besoin. L'essai le moins cher passe avant. Les deux agents l'ont relevé chacun de leur côté.
+**Alternatives écartées :** traduire d'abord pour trois caves du Haut-Valais ; préparer tout de suite un registre vaudois, périmé à l'ouverture ; mener le souvenir et le carnet de cuve la même année.
+**Ne change pas :** D-149 (la Suisse, Vaud en deuxième, environ cent caves) et la porte du rang 1.
+**Précise :** D-110, D-149.
+**Décidé par :** agent (chef de cave, sur les avis du `tech-lead` et du `directeur-produit`)
+**Statut :** active, à relire par Sam
+
+## D-151 · 25.12.2026 · Le lien secret de l'agenda passe dans sa propre table, l'ancienne colonne reste le temps de la bascule
+**Décision :** (1) Le jeton du flux d'agenda vit dans `flux_jetons`, cloisonnée par cave. L'application ne lit plus `caves.flux_jeton`. (2) Tant que la colonne existe, deux déclencheurs en base gardent les deux égales. (3) La colonne et les déclencheurs partent ensemble, dans une PR à part, après l'accord de Sam (D-142). (4) La sauvegarde de nuit, chiffrée, contient les jetons ; l'export d'une cave n'en contient aucun.
+**Pourquoi :** les noms et les offres des caves se lisent sans cloisonnement, leur jeton non. Sans déclencheurs, une cave créée ou un lien refait par l'ancienne version, pendant la mise en ligne ou après un retour en arrière, donnerait un lien mort ou un ancien lien encore ouvert (vu en test). Sans les jetons dans la sauvegarde, une restauration casserait l'agenda de chaque cave.
+**Alternatives écartées :** copier une fois sans déclencheurs ; retirer la colonne tout de suite (l'ancien code la lit encore pendant la mise en ligne).
+**Précise :** D-141.
+**Décidé par :** agent
+**Statut :** active
+
+## D-152 · 25.12.2026 · Une seule file pour les codeurs, et ce qui passe avant la première cave
+**Décision :** (1) Le travail à coder tient dans une seule liste ordonnée, en tête de [[produit/prochains-sujets]] ; sept PR ont déjà leur plan et leurs tests ([[produit/plans/mvp-suite]]). (2) Passent avant la première cave, en plus de D-146 : enregistrer ce qui ne se rattrape pas (brouillons corrigés, questions à l'assistant, demandes collées ou reçues, réservations recopiées du carnet), et empêcher la cave fictive d'envoyer de vrais e-mails. (3) Pas de résumé du soir quand personne ne vient demain. (4) La pastille « Nouvelle » sort de l'alerte sur le téléphone et se code sans maquette : elle reprend une étiquette existante sur des écrans validés. (5) L'alerte sur le téléphone se dessine maintenant et se code après trois semaines d'usage de la première cave, comptées depuis la mise en ligne de la pastille « Nouvelle », si l'e-mail ne suffit pas (H-53) ; tout de suite si la cave suivante est un vigneron seul. (6) Le calcul du bilan du mois se code tout de suite, en commande ; l'e-mail attend sa maquette. (7) À la fermeture d'un compte, le journal perd les noms et les e-mails et garde les faits. (8) Attendent qu'une cave le demande : « payé sur place » et la liste du jour imprimable. (9) Un numéro de réservation propre à chaque cave, avant la deuxième cave.
+**Pourquoi :** Sam, 25.12.2026 : donner du travail aux codeurs pour le MVP, puis « recouper […] ce que tu peux donner aux codeur avec les analyses en cours ». Vérifié dans le code : en mode réel, `envoyerPourCave` ne regarde pas si la cave est une démonstration, alors que son code de connexion s'affiche à l'écran. N'importe qui aurait pu écrire à un tiers depuis `encave.ch`. Aujourd'hui rien ne part : les e-mails sont en mode test.
+**Désaccord tranché :** le `tech-lead` voulait retarder l'alerte jusqu'à une mesure, le `directeur-produit` la voulait pour le premier vigneron seul. Les deux conditions sont gardées.
+**Limites :** plans écrits à la lecture du code, rien n'a été exécuté. Aucune vraie cave n'a parlé.
+**Alternatives écartées :** garder le brouillon de l'assistant dans la base (un oui ou non suffit) ; coder les alertes sans écran d'installation (personne ne s'abonnerait) ; préparer Vaud ou l'allemand dans le code maintenant.
+**Précise :** D-145 (points 1 et 5), D-146.
+**Décidé par :** agent (chef de cave, sur les avis du `directeur-produit`, du `tech-lead` et du `planificateur`)
+**Statut :** active
+
+## D-153 · 25.12.2026 · Les prix des abonnements comprennent la TVA
+**Décision :** 90, 190 et 390 CHF par mois, et leurs moitiés pour les caves fondatrices, sont des prix TVA comprise. Le jour où EnCave est soumis à la TVA, la cave paie le même montant.
+**Pourquoi :** Sam a choisi « Non, TVA comprise » : le prix ne bougera jamais pour la cave à cause de la TVA. EnCave garde environ 7 % de moins une fois soumis.
+**Alternatives écartées :** des prix hors TVA, recommandés par l'agent.
+**À faire le moment venu :** la mention de la TVA sur les factures et la vitrine, quand EnCave aura un numéro de TVA. Rien ne change à l'écran d'ici là.
+**Précise :** D-092.
+**Décidé par :** Sam
+**Statut :** active
+
+## D-154 · 25.12.2026 · Le souvenir de dégustation peut être envoyé au visiteur
+**Décision :** EnCave peut envoyer au visiteur un souvenir de sa dégustation. On commence par un essai à la main chez la première cave : un seul souvenir, dicté, relu et envoyé par la cave. Quatre conditions : (1) le visiteur a donné son accord ; (2) la cave relit avant l'envoi ; (3) le souvenir a son propre texte, la note interne n'est jamais envoyée ; (4) Sam valide une maquette avant tout code.
+**Pourquoi :** Sam avait d'abord choisi « Garder la note dans la cave », puis s'est repris aussitôt : « Je retire », « On peut l'envoyer au clients ». L'application promet à la cave que la note « n'est jamais envoyée au visiteur » : un texte séparé tient cette promesse.
+**Alternatives écartées :** garder le souvenir dans la cave ; envoyer la note interne telle quelle.
+**Ne tranche pas :** le carnet que le visiteur montrerait à une autre cave, la voix gardée, et la relance d'achat qui cite ses goûts (E17). L'envoi d'e-mails en réel reste soumis au feu vert de Sam ([[pilote]]).
+**Précise :** D-150.
+**Décidé par :** Sam (l'envoi), agent (les quatre conditions)
+**Statut :** active
+
+## D-155 · 25.12.2026 · Une vidéo chaque soir raconte la journée à Sam
+**Décision :** (1) Une neuvième routine, « Vidéo du jour », livre chaque soir vers 23 h une vidéo d'une minute environ sur ce qui a été fait. (2) Elle démarre à 22 h 48 pour être prête vers 23 h ; ce qui se termine après passe dans la vidéo du lendemain. (3) Format vertical, vrais écrans de la cave fictive, voix française, sous-titres. (4) Elle reste dans le projet, pour Sam seul. (5) Deux dépenses sont permises à cette routine : une ou deux questions à l'assistant en ligne pour une capture (moins d'un centime), et la voix, 0,25 $ au plus par vidéo, soit environ 3,50 $ par mois au prix de la première (0,11 $) et 7,50 $ au maximum. La voix s'arrête d'elle-même avant 10 $ dépensés en tout ; continuer demandera le oui de Sam.
+**Pourquoi :** Sam, 25.12.2026 : « Chaque jour a 23h tu me fais une routine pour me faire une vidéo explicative de ce qui a été fait sur le projet la journée ? » Les sous-titres servent quand le son est coupé. La musique, les polices et la voix sont celles du film de démo (D-103, D-104).
+**Alternatives écartées :** démarrer à 23 h (la vidéo arriverait plus tard) ; un avatar ou des images générées par IA (plus cher, et il ne montre pas l'application) ; une vidéo sans voix, gardée en secours.
+**Limites :** personne ne sait encore si Sam la regardera chaque soir ; à juger après deux semaines.
+**Complète :** D-136 et D-142.
+**Décidé par :** Sam (point 1), agent (le reste)
+**Statut :** active

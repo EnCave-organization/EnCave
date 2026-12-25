@@ -6,7 +6,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
-import { ajouterSansReservation, noterApresVisite } from "@/db/jour";
+import { ajouterSansReservation, noterApresVisite, reglerMessage } from "@/db/jour";
 import { marquerPasOuvert, masquerListe } from "@/db/premiers-pas";
 import { PAS_OUVRABLES, type PasOuvrable } from "@/domaine/inscription/choix";
 import { marquerPresence, SaisieReservationRefusee } from "@/db/reservations";
@@ -38,6 +38,12 @@ export async function noteDuJour(slug: string, id: string, depuis: "jour" | "fic
   const c = await exigerAccesAction(slug, "arrivees");
   const fiche = depuis === "fiche";
   await faire(slug, () => noterApresVisite(c.id, id, texte(fd, "note")), "note", fiche ? "" : `#r-${id}`, fiche ? `/cave/${slug}/reservations/${id}` : page(slug));
+}
+
+/** « C'est réglé » sur un message non parti : la cave a prévenu le visiteur elle-même. */
+export async function messageRegle(slug: string, id: string) {
+  const c = await exigerAccesAction(slug, "gerer_reservations");
+  await faire(slug, () => reglerMessage(c.id, id), "message-regle");
 }
 
 /** E7.6 — Des visiteurs sans réservation : ajoutés au créneau, arrivée cochée. */

@@ -57,6 +57,18 @@ export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
   remboursement: "Remboursement",
 };
 
+/** « À faire » : un message que le visiteur n'a pas reçu. */
+export const LIBELLES_NON_PARTI: Record<TypeMessage, string> = {
+  confirmation: "Confirmation non partie",
+  modification: "Message de modification non parti",
+  annulation: "Message d'annulation non parti",
+  devis: "Prix proposé non parti",
+  rappel: "Rappel non parti",
+  demande_recue: "Accusé de réception non parti",
+  remerciement: "Merci non parti",
+  remboursement: "Message de remboursement non parti",
+};
+
 /** E3.7 — Motifs proposés (maquette). « À la demande du visiteur » rend l'annulation au visiteur. */
 export const MOTIF_VISITEUR = "À la demande du visiteur";
 /** D-068 — Une réservation qui n'aurait jamais dû exister : annulée sans message au visiteur, notée dans l'historique. */

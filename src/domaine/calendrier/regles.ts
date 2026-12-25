@@ -93,7 +93,7 @@ export type Creneau = {
   etat: EtatCreneau;
   /** Motif de la fermeture ou du blocage. */
   motif?: string;
-  /** Créneau qui n'existe que par ses réservations (horaire retiré, offre sur demande) : visible dans l'agenda, jamais proposé en ligne. */
+  /** Créneau qui n'existe que par ses réservations (horaire retiré, heure libre, offre sur demande) : visible dans l'agenda, jamais proposé en ligne. */
   horsGrille?: boolean;
 };
 
@@ -237,6 +237,67 @@ function estOccupee(offre: OffreCalendrier, date: DateLocale, debut: Date, offre
   });
 }
 
+/** Un créneau et son état, à une heure qui existe ce jour-là. `grille` : les heures de l'offre ce jour-là. */
+function creneauDe(
+  offre: OffreCalendrier,
+  date: DateLocale,
+  heure: HeureLocale,
+  grille: HeureLocale[],
+  offres: OffreCalendrier[],
+  d: Disponibilites,
+  ctx: Contexte,
+): Creneau {
+  const debut = instantDepuis(date, heure)!;
+  const capacite = offre.personnesMax;
+  const prises = placesPrises(offre.id, date, heure, d.reservations);
+  const fermeture = fermetureDu(date, d.fermetures);
+  const blocage = d.blocages.find((b) => b.offreId === offre.id && b.date === date && b.heure === heure);
+  let etat: EtatCreneau = "ouvert";
+  let motif: string | undefined;
+  if (fermeture) [etat, motif] = ["ferme", fermeture.motif];
+  else if (blocage) [etat, motif] = ["bloque", blocage.motif];
+  else if (debut <= ctx.maintenant) etat = "passe";
+  // E2.6 — Une offre sur demande n'est jamais bloquée : la cave valide la date elle-même.
+  else if (offre.modeDisponibilite !== "sur_demande" && estExterne(date, debut, duree(offre, ctx), d)) etat = "externe";
+  else if (prises >= capacite) etat = "complet";
+  else if (estOccupee(offre, date, debut, offres, d, ctx)) etat = "occupe";
+  else if (debut.getTime() - ctx.maintenant.getTime() < offre.delaiMinHeures * HEURE_MS) etat = "trop_proche";
+  const c: Creneau = { offreId: offre.id, date, heure, debut, capacite, prises, restantes: Math.max(0, capacite - prises), etat, motif };
+  if (!grille.includes(heure)) c.horsGrille = true;
+  return c;
+}
+
+/**
+ * E3 — Le créneau d'une offre à n'importe quelle heure, avec les règles ordinaires : la cave note une visite à 14:30
+ * quand l'offre se réserve à 10:00 et 15:00. Hors de la grille, il est marqué `horsGrille` (jamais proposé en ligne).
+ * `undefined` : heure mal formée, ou qui n'existe pas ce jour-là (changement d'heure).
+ */
+export function creneauAHeure(
+  offre: OffreCalendrier,
+  date: DateLocale,
+  heure: string,
+  offres: OffreCalendrier[],
+  d: Disponibilites,
+  ctx: Contexte,
+): Creneau | undefined {
+  if (!estHeureLocale(heure) || !instantDepuis(date, heure)) return undefined;
+  return creneauDe(offre, date, heure, heuresDuJour(offre, date, d), offres, d, ctx);
+}
+
+/** E3 — Les créneaux ouverts en ligne qui chevauchent une visite notée à une heure hors de la grille. */
+export function creneauxOuvertsPendant(
+  creneaux: Pick<Creneau, "heure" | "etat">[],
+  offre: Pick<OffreCalendrier, "dureeMinutes">,
+  date: DateLocale,
+  heure: string,
+  ctx: Contexte,
+): HeureLocale[] {
+  const debut = estHeureLocale(heure) && !creneaux.some((c) => c.heure === heure) ? instantDepuis(date, heure) : null;
+  if (!debut) return [];
+  const minutes = duree(offre, ctx);
+  return creneaux.filter((c) => c.etat === "ouvert" && chevauche(debut, minutes, instantDepuis(date, c.heure)!, minutes)).map((c) => c.heure);
+}
+
 /** Les créneaux d'une offre un jour donné, avec leur état. */
 export function creneauxDuJour(
   offre: OffreCalendrier,
@@ -245,29 +306,10 @@ export function creneauxDuJour(
   d: Disponibilites,
   ctx: Contexte,
 ): Creneau[] {
-  const fermeture = fermetureDu(date, d.fermetures);
   const grille = heuresDuJour(offre, date, d);
   const enPlus = heuresReservees(offre.id, date, d.reservations).filter((h) => !grille.includes(h) && instantDepuis(date, h));
   const heures = enPlus.length ? [...new Set([...grille, ...enPlus])].sort() : grille;
-  return heures.map((heure) => {
-    const debut = instantDepuis(date, heure)!;
-    const capacite = offre.personnesMax;
-    const prises = placesPrises(offre.id, date, heure, d.reservations);
-    const blocage = d.blocages.find((b) => b.offreId === offre.id && b.date === date && b.heure === heure);
-    let etat: EtatCreneau = "ouvert";
-    let motif: string | undefined;
-    if (fermeture) [etat, motif] = ["ferme", fermeture.motif];
-    else if (blocage) [etat, motif] = ["bloque", blocage.motif];
-    else if (debut <= ctx.maintenant) etat = "passe";
-    // E2.6 — Une offre sur demande n'est jamais bloquée : la cave valide la date elle-même.
-    else if (offre.modeDisponibilite !== "sur_demande" && estExterne(date, debut, duree(offre, ctx), d)) etat = "externe";
-    else if (prises >= capacite) etat = "complet";
-    else if (estOccupee(offre, date, debut, offres, d, ctx)) etat = "occupe";
-    else if (debut.getTime() - ctx.maintenant.getTime() < offre.delaiMinHeures * HEURE_MS) etat = "trop_proche";
-    const c: Creneau = { offreId: offre.id, date, heure, debut, capacite, prises, restantes: Math.max(0, capacite - prises), etat, motif };
-    if (!grille.includes(heure)) c.horsGrille = true;
-    return c;
-  });
+  return heures.map((heure) => creneauDe(offre, date, heure, grille, offres, d, ctx));
 }
 
 /** Les créneaux de plusieurs offres sur une plage de dates (bornes incluses), triés par début. */

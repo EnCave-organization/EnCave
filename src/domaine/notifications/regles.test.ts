@@ -278,6 +278,13 @@ describe("Messages du pilote", () => {
     expect(a.texte).toContain("2 personnes → 4 personnes");
   });
 
+  it("message repris plus tard : aucun changement que la réservation a dépassé", () => {
+    const details = { de: "2026-12-08", vers: "2026-12-09", heureAvant: "12:30", heure: base.heure, personnesAvant: 2, personnes: base.personnes + 1 };
+    const m = rendreMessageVisiteur({ ...base, type: "modification", details });
+    expect(m.texte.match(/→/g)).toHaveLength(1);
+    expect(m.texte).toContain("12:30 Uhr → ");
+  });
+
   it("garde la demande seule visible et exclut les paiements en cours", () => {
     const l = { heure: "10:00", titreOffre: "Visite", personnes: 3, langue: "fr" as const };
     const r = rendreResume({ caveNom: "X", date: base.date, lien: "/", lignes: [

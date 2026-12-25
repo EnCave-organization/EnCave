@@ -38,6 +38,7 @@ import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/
 import { bandeauLangues, lieuRedige, type Offre } from "@/domaine/offres/regles";
 import { enregistrerFiche, type EtatFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
+import { OffreARecharger } from "./offre-a-recharger";
 import { PhotosOffre } from "./photos-offre";
 import { PhotoCreation, type PhotoChoisie } from "./photo-creation";
 import type { PhotoOffre } from "@/domaine/offres/photos";
@@ -46,6 +47,8 @@ type Props = {
   slug: string;
   offreId: string | null;
   offre: Offre;
+  /** Offre existante : sa date de modification à l'affichage. Le serveur refuse d'écraser une version plus récente. */
+  version?: string;
   paiementDisponible: boolean;
   cave: { adresse: string; langues: readonly Langue[] };
   ageMaxEnfant: number;
@@ -177,7 +180,7 @@ function ProposerReprise({ slug, reprendre, masquer }: { slug: string; reprendre
   );
 }
 
-function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug, offreId, offre, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean; reprise: Reprise | null; surFrappe: () => void }) {
+function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug, offreId, offre, version, ageMaxEnfant, etatInitial = {}, langueInitiale = LANGUE_DE_SAISIE, photos, autres = [], aujourdhui = "" }: Props & { navigateur: boolean; reprise: Reprise | null; surFrappe: () => void }) {
   const champs = new URLSearchParams(reprise?.champs);
 
   const formulaire = useRef<HTMLFormElement>(null);
@@ -380,6 +383,12 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
             </span>
             <BoutonProposer langue={l} enCours={enCours} occupe={occupe(`${INTENTION_TRADUIRE}${l}`)} libelle="Proposer le texte" />
           </div>
+        )}
+        {!cave.langues.includes(l) && !fr && (
+          <p className="quiet" role="note">
+            Tes visiteurs ne verront pas de texte en {LIBELLES_LANGUE[l].toLowerCase()} : cette langue n&apos;est pas cochée pour ta cave. Le
+            propriétaire l&apos;ajoute dans Réglages, Page de la cave.
+          </p>
         )}
         <Champ label={fr ? "Titre" : `Titre en ${LIBELLES_LANGUE[l].toLowerCase()}`} erreur={fr ? e.titre : e[`traductions.${l}.titre`]}>
           <input className="ec-input" name={nomTitre} defaultValue={t?.titre ?? ""} onChange={marquerEcrit} required={fr} />
@@ -862,7 +871,9 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, cave, slug,
           </a>
         ))}
       </nav>
-      <form className="offer-form stack" onSubmit={soumettre} noValidate>
+      <form className="offer-form stack" data-prete={navigateur ? "oui" : undefined} onSubmit={soumettre} noValidate>
+        <input type="hidden" name="version" value={version} />
+        {etat.perimee && <OffreARecharger key={String(enCours)} adresse={`/cave/${slug}/offres/${offreId}`} />}
         {etat.message && !etat.languesARelire?.length && (
           <div className="banner banner--attention" role="alert">
             <Icone icone={AlertTriangle} />

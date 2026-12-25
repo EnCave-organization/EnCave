@@ -114,6 +114,7 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .banner{display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface-side);margin-top:var(--space-4)}
 .banner .t{flex:1}
 .banner .t b{display:block;font-weight:600}
+.banner .t>.ec-btn{display:flex;width:fit-content;margin-top:var(--space-2)}
 .banner--attention{background:var(--attention-tint);border-color:var(--attention-line);color:var(--attention-ink)}
 .banner--attention > .ec-icon{color:var(--attention-mark)}
 .banner--ai{background:var(--ai-tint);border-color:transparent;color:var(--ai-ink)}

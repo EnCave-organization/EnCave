@@ -21,6 +21,8 @@ import {
   marquerPresence,
   modifierReservation,
   modifierVisiteur,
+  type ReservationCreee,
+  PremierEnvoiArrive,
   SaisieReservationRefusee,
 } from "@/db/reservations";
 import { rembourserManuellement } from "@/db/paiements";
@@ -33,7 +35,13 @@ import { normaliserContact, prixDevis } from "@/domaine/reservations/regles";
 import { retourValide } from "../retour";
 
 /** Ce que les formulaires reçoivent quand l'enregistrement est refusé. */
-export type EtatFormulaire = { erreur?: string; connexion?: string; reprise?: string };
+export type EtatFormulaire = {
+  erreur?: string;
+  connexion?: string;
+  reprise?: string;
+  /** Réservation enregistrée par un premier envoi, différente de la saisie : le prochain envoi est une autre réservation. */
+  premierEnvoi?: string;
+};
 
 /** Le navigateur ne garde un brouillon qu’en cas d’expiration. Aucune coordonnée dans l’URL. */
 function reconnexion(chemin: string) {
@@ -99,6 +107,7 @@ async function essayer(ecrire: () => Promise<void>): Promise<EtatFormulaire | un
   try {
     await ecrire();
   } catch (e) {
+    if (e instanceof PremierEnvoiArrive) return { erreur: e.message, premierEnvoi: e.reservationId };
     if (e instanceof SaisieReservationRefusee) return { erreur: e.message };
     throw e;
   }
@@ -111,13 +120,16 @@ const LONGUEUR_CONTACT_MAX = 200;
  * E3.1 — Pendant la saisie : le visiteur est-il déjà connu de la cave (pour reprendre sa langue) ?
  * 5.9 — A-t-il déjà une réservation ce jour-là (doublon possible) ? Lecture seule.
  */
-export async function chercherVisiteur(slug: string, contact: string, date: string): Promise<{ envoi: boolean; nom: string; langue: Langue; doublons: DoublonPossible["reservations"] } | null> {
+export async function chercherVisiteur(slug: string, contact: string, date: string): Promise<{ envoi: boolean; adresseFiche?: string; nom: string; langue: Langue; doublons: DoublonPossible["reservations"] } | null> {
   const c = await exigerAccesAction(slug, "gerer_reservations").catch(() => null);
   if (!c) return null;
   const v = await doublonsPossibles(c.id, contact.slice(0, LONGUEUR_CONTACT_MAX), date.slice(0, 10));
   const envoi = peutPrevenir(c.validation, v?.email ?? normaliserContact(contact).email);
   if (!v) return envoi ? { envoi, nom: "", langue: "fr", doublons: [] } : null;
-  return { envoi, nom: v.nom, langue: v.langue, doublons: v.reservations };
+  // La fiche n'est jamais écrasée : si une autre adresse est tapée, la cave sait où part la confirmation.
+  const tapee = normaliserContact(contact).email;
+  const adresseFiche = tapee && v.email && tapee !== v.email ? v.email : undefined;
+  return { envoi, adresseFiche, nom: v.nom, langue: v.langue, doublons: v.reservations };
 }
 
 const fiche = (slug: string, id: string) => `/cave/${slug}/reservations/${id}`;
@@ -129,9 +141,9 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
   const suite = `/cave/${slug}/reservations/nouvelle?${choix}`;
   if (!await sessionCourante()) return reconnexion(suite);
   const c = await cave(slug, "gerer_reservations", suite);
-  let id = "";
+  let creee: ReservationCreee;
   const refus = await essayer(async () => {
-    ({ id } = await creerReservation(
+    creee = await creerReservation(
       c,
       {
         passeConfirme: fd.get("passe") === "oui",
@@ -148,14 +160,15 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
         remarques: texte(fd, "remarques"),
         options: fd.getAll("option").map((o) => ({ optionId: String(o), quantite: entier(fd, `quantite-${o}`) })),
         forcer: fd.get("forcer") === "oui",
+        heureLibre: fd.get("libre") === "oui",
         visiteurId: texte(fd, "visiteur") || undefined,
       },
       new Date(),
-    ));
+    );
   });
   if (refus) return refus;
   actualiser(slug);
-  redirect(`${fiche(slug, id)}?fait=creee`);
+  redirect(`${fiche(slug, creee!.id)}?fait=${creee!.deja ? "deja" : "creee"}`);
 }
 
 /** E3.6 — Modifier date, heure, personnes, remarque. */
@@ -180,6 +193,7 @@ export async function modifier(slug: string, id: string, _avant: EtatFormulaire,
         enfants: entier(fd, "enfants"),
         remarques: texte(fd, "remarques"),
         forcer: fd.get("forcer") === "oui",
+        heureLibre: fd.get("libre") === "oui",
       },
       new Date(),
     ),
@@ -236,14 +250,15 @@ export async function deplacer(slug: string, id: string, fd: FormData) {
 }
 
 /** E3.5 — Coordonnées d'un visiteur. */
-export async function enregistrerVisiteur(slug: string, id: string, fd: FormData) {
+export async function enregistrerVisiteur(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
   const c = await cave(slug);
-  await faire(
-    slug,
-    `/cave/${slug}/visiteurs/${id}`,
-    () => modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") }),
-    "visiteur",
-  );
+  let remis = 0;
+  const refus = await essayer(async () => {
+    remis = await modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") });
+  });
+  if (refus) return refus;
+  actualiser(slug);
+  redirect(`/cave/${slug}/visiteurs/${id}?fait=${remis ? "visiteur-message" : "visiteur"}`);
 }
 
 /** E8.4 — Rembourser en tout ou en partie, en CHF (« 30 » ou « 12.50 »). Le visiteur est prévenu dans sa langue. */

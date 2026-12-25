@@ -252,6 +252,13 @@ class Introuvable extends Error {
 }
 export { Introuvable as OffreIntrouvable };
 
+/** La même offre a été enregistrée ailleurs depuis l'affichage du formulaire : l'écrire effacerait ce changement. */
+export class OffrePerimee extends Error {
+  constructor() {
+    super("Cette offre a changé depuis son affichage.");
+  }
+}
+
 async function charger(tx: Transaction, offreId: string): Promise<OffreEnBase> {
   if (!estUuid(offreId)) throw new Introuvable();
   const [o] = await chargerOffres(tx, offreId);
@@ -267,13 +274,15 @@ async function remplacer(tx: Transaction, caveId: string, offreId: string, o: Of
   await ecrireTextesEtOptions(tx, caveId, offreId, o);
 }
 
-/** E1.1 — Modifier une offre. Rend les langues qu'une offre publiée vient de gagner (texte relu, langue de la cave). */
-export function enregistrerOffre(cave: Pick<Cave, "id" | "langues">, offreId: string, s: OffreSaisie, b?: Base): Promise<Langue[]> {
+/**
+ * E1.1 — Modifier une offre. Rend les langues qu'une offre publiée vient de gagner (texte relu, langue de la cave).
+ * `version` : la date de modification affichée par le formulaire (comme pour une réservation).
+ */
+export function enregistrerOffre(cave: Pick<Cave, "id" | "langues">, offreId: string, s: OffreSaisie, b?: Base, version?: string): Promise<Langue[]> {
   return avecCave(
     cave.id,
     async (tx) => {
-      if (estUuid(offreId)) await verrouiller(tx, cave.id, offreId);
-      const avant = await charger(tx, offreId);
+      const avant = await chargerPourEcrire(tx, cave.id, offreId, version);
       const o = appliquerSaisie(avant, s);
       const languesPubliees = languesAPublier(o, cave.langues);
       const ajoutees = languesPubliees.filter((l) => !avant.languesPubliees.includes(l));
@@ -292,6 +301,14 @@ export function enregistrerOffre(cave: Pick<Cave, "id" | "langues">, offreId: st
  */
 async function verrouiller(tx: Transaction, caveId: string, offreId?: string) {
   await tx.select({ id: offres.id }).from(offres).where(and(eq(offres.caveId, caveId), offreId ? eq(offres.id, offreId) : undefined)).orderBy(asc(offres.id)).for("update");
+}
+
+/** L'offre verrouillée puis lue ; refusée si elle n'est plus celle que le formulaire montrait. */
+async function chargerPourEcrire(tx: Transaction, caveId: string, offreId: string, version?: string): Promise<OffreEnBase> {
+  if (estUuid(offreId)) await verrouiller(tx, caveId, offreId);
+  const o = await charger(tx, offreId);
+  if (version !== undefined && version !== o.modifieeLe.toISOString()) throw new OffrePerimee();
+  return o;
 }
 
 /** Les langues de la cave changent : ses offres publiées gagnent celles dont le texte est déjà relu, sans rouvrir l'offre. */
@@ -340,7 +357,7 @@ export function publierOffre(
 export function ecrirePremiereOffre(
   cave: Cave,
   s: OffreSaisie,
-  opts: { offreId: string | null; mode: ModeDisponibilite },
+  opts: { offreId: string | null; mode: ModeDisponibilite; version?: string },
   b?: Base,
 ): Promise<{ ok: true; id: string } | { ok: false; raisons: string[] }> {
   class PublicationRefusee extends Error {
@@ -352,7 +369,7 @@ export function ecrirePremiereOffre(
     cave.id,
     async (tx) => {
       const sansLangues = cave.langues.filter((l) => l !== LANGUE_DE_SAISIE);
-      const existante = opts.offreId ? await charger(tx, opts.offreId) : null;
+      const existante = opts.offreId ? await chargerPourEcrire(tx, cave.id, opts.offreId, opts.version) : null;
       const ecrite = existante ? appliquerSaisie(existante, s) : offreNeuve(cave, s);
       const enFrancais = retirerLangues({ ...ecrite, modeDisponibilite: opts.mode, statut: "publiee", archiveeLe: null, languesPubliees: [...cave.langues] }, sansLangues);
       const finale = { ...enFrancais, languesPubliees: languesAPublier(enFrancais, cave.langues) };
@@ -449,7 +466,10 @@ export async function proposerTraduction(
   await avecCave(
     caveId,
     async (tx) => {
-      await charger(tx, offreId);
+      // L'offre a changé pendant que l'IA écrivait (autre onglet) : sa proposition remplacerait un texte plus récent.
+      await chargerPourEcrire(tx, caveId, offreId, o.modifieeLe.toISOString()).catch((e) => {
+        throw e instanceof OffrePerimee ? new TraductionImpossible("L'offre a changé pendant que l'IA écrivait.") : e;
+      });
       await tx.delete(offreTextes).where(and(eq(offreTextes.offreId, offreId), eq(offreTextes.langue, langue)));
       // Autant de noms que d'options : une réponse bancale de l'IA ne décale jamais un nom sur une autre option.
       const options = propose.options.length === o.options.length ? propose.options : [];

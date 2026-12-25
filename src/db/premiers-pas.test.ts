@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, membres, offreHoraires } from "./schema";
-import { dicterOffre, ecrirePremiereOffre, enregistrerOffre, listerOffres, lireOffre, trouverCave, type Cave } from "./offres";
+import { dicterOffre, ecrirePremiereOffre, enregistrerOffre, listerOffres, lireOffre, OffrePerimee, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, remplacerHoraires, SaisieCalendrierRefusee } from "./calendrier";
 import { creerReservation } from "./reservations";
 import { changerLogo, ReglageModuleRefuse } from "./en-ligne";
@@ -167,6 +167,15 @@ describe("pas 2 : la première offre", () => {
     expect(liste).toHaveLength(1);
     expect(liste[0]).toMatchObject({ statut: "publiee", prixCentimes: 3200, personnesMax: 10 });
     expect(liste[0].textes[0].titre).toBe("Dégustation de 7 vins");
+  });
+
+  it("au retour depuis un onglet resté ouvert, l'offre modifiée ailleurs n'est pas écrasée", async () => {
+    const cave = await relire(caveB);
+    const [avant] = await listerOffres(cave.id, b);
+    const version = avant.modifieeLe.toISOString();
+    await enregistrerOffre(cave, avant.id, { ...saisieDe(cave, avant), prix: 4400 }, b, version);
+    await expect(ecrirePremiereOffre(cave, saisieDe(cave, avant), { offreId: avant.id, mode: "reguliers", version }, b)).rejects.toThrow(OffrePerimee);
+    expect((await lireOffre(cave.id, avant.id, b))!.prixCentimes).toBe(4400);
   });
 
   it("Pilote : l'allemand relu arrive quand la cave le coche au premier pas, et le retour au pas 2 ne le retire pas", async () => {

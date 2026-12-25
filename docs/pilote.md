@@ -9,7 +9,9 @@ maj: 2026-12-25
 > Rapports complets et captures : fichiers du projet, dossier `pilote/`. Réglages du passage en réel : [[technique/bascule-reel]].
 
 ## Verdict
-Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manque **cinq corrections dans l'application, quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont lancées (D-141).
+Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manquait **six corrections dans l'application** ; il reste **quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont faites (D-141), sauf le retrait de l'ancienne colonne `flux_jeton`, qui attend l'accord de Sam.
+
+**Rejoué le 25.12.2026 après les corrections**, chaque testeur dans une cave neuve inscrite pour l'essai : samedi 14 h 30, dimanche 15 h, mariage en septembre 2027, coupure de réseau, e-mail incomplet. Rien de cassé. Consigne pour l'installation : **recopier le carnet avant d'activer les vrais envois**, sinon chaque client repris avec un e-mail reçoit une confirmation. Une cave inscrite en `.example` compte comme une démonstration : le parcours exact d'une vraie cave reste à jouer.
 
 Le tech lead disait « aucun changement de l'application ne bloque ». Les deux testeurs montrent le contraire : une réservation prise au téléphone peut être impossible à noter ou se perdre. Le chef de cave retient l'avis des testeurs.
 
@@ -19,12 +21,12 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 
 | # | Manque | Ce qui a été vu | Taille |
 |---|---|---|---|
-| 1 | **Noter une réservation à n'importe quelle heure.** La saisie de la cave n'offre que les heures de l'offre. | Les deux testeurs : « samedi 15 h » ou « 14 h 30 » impossible. `creneauVise` refuse une heure hors de la grille, sauf pour une offre sur demande. Rien après 180 jours (réglage de départ, absent des écrans). Les visiteurs en ligne, eux, restent sur les heures de l'offre | Moyen |
+| 1 | **Corrigé (PR 168).** Noter une réservation à n'importe quelle heure. La saisie de la cave n'offre que les heures de l'offre. | Les deux testeurs : « samedi 15 h » ou « 14 h 30 » impossible. `creneauVise` refuse une heure hors de la grille, sauf pour une offre sur demande. Rien après 180 jours (réglage de départ, absent des écrans). Les visiteurs en ligne, eux, restent sur les heures de l'offre | Moyen |
 | 2 | **Corrigé (PR 162).** Une langue ajoutée après la publication n'apparaissait pas sur l'offre. | Offre des premiers pas publiée en français seul, allemand écrit ensuite : la page garde « Auf Französisch ». `enregistrerOffre` ne touche pas aux langues publiées, et une offre publiée n'a pas de bouton « Publier ». Aucun réglage ne change les langues de la cave, sauf à retrouver le premier pas de l'inscription | Petit |
-| 3 | **Une coupure de réseau efface la saisie.** | « Enregistrer » sans réseau : « Cet écran n'a pas pu s'afficher », puis formulaire vide, sans dire que rien n'est enregistré | Moyen |
-| 4 | **La cave ne sait pas qu'un client n'a rien reçu.** | `jean.rey@gmial` accepté sans rien dire (`normaliserContact` ne cherche qu'un « @ »). Un envoi refusé se voit sur la fiche et, comme simple nombre, dans Réglages, Messages. Au moins : contrôler l'adresse, et une ligne dans « À faire » | Petit à moyen |
-| 5 | **Personne à qui demander de l'aide.** | Aucun contact dans l'application. Un lien « Un souci ? » dans « Plus » | Petit |
-| 6 | **Mettre `flux_jeton` dans une table à part.** | Échéance de `docs/SECURITY.md` gardée. Le tech lead n'a trouvé aucun chemin de fuite aujourd'hui et proposait la deuxième cave ; c'est petit, donc on le fait avant | Petit |
+| 3 | **Corrigé (PR 168).** Une coupure de réseau effaçait la saisie. | « Enregistrer » sans réseau : « Cet écran n'a pas pu s'afficher », puis formulaire vide, sans dire que rien n'est enregistré | Moyen |
+| 4 | **Corrigé en partie.** La cave ne savait pas qu'un client n'avait rien reçu. Reste ouvert : une adresse bien formée mais fausse, qui rebondit après l'envoi, n'est pas signalée. | `jean.rey@gmial` accepté sans rien dire (`normaliserContact` ne cherche qu'un « @ »). Un envoi refusé se voit sur la fiche et, comme simple nombre, dans Réglages, Messages. Au moins : contrôler l'adresse, et une ligne dans « À faire » | Petit à moyen |
+| 5 | **Corrigé.** Personne à qui demander de l'aide. | « Un souci ? » dans « Plus » montre l'e-mail de contact du site (`NEXT_PUBLIC_CONTACT_EMAIL`). Le téléphone, WhatsApp et le délai s'ajoutent quand Sam les donne (`ENCAVE_AIDE_TELEPHONE`, `ENCAVE_AIDE_WHATSAPP`, `ENCAVE_AIDE_DELAI`) | Petit |
+| 6 | **Mettre `flux_jeton` dans une table à part.** Table faite (`flux_jetons`, cloisonnée). **Reste à retirer l'ancienne colonne, avec l'accord de Sam** (D-142) | Échéance de `docs/SECURITY.md` gardée. Le tech lead n'a trouvé aucun chemin de fuite aujourd'hui et proposait la deuxième cave ; c'est petit, donc on le fait avant | Petit |
 
 ### Autour de l'application
 
@@ -37,6 +39,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 
 **Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
 - une semaine jouée par les testeurs dans une cave ordinaire, puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;
+- les mesures du premier jour, et une démo qui n'envoie jamais de vrai e-mail (D-152) : l'ordre et la routine qui les prend sont dans la file de [[produit/prochains-sujets]] ;
 - le domaine `encave.ch`, avant d'imprimer un code QR ;
 - un essai réel de chaque usage de l'IA : traduction, dictée, assistant.
 
@@ -53,15 +56,13 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 2. **Nom, adresse, e-mail et IDE** pour l'accord et les textes légaux, l'autorisation d'activité accessoire avant de signer, et les trous de l'accord : préavis, remise des données, annexe sur les données.
 3. **Vercel Pro** (20 $ par mois, déjà accepté, D-041) **et Neon Launch** (à l'usage, 0,106 $ par CU-heure, sans minimum). La base gratuite s'arrête après 100 « CU-heures » dans le mois, soit environ 400 heures allumée à la plus petite taille. Dans Neon, régler ensuite le retour en arrière sur 7 jours : 1 jour par défaut ([Neon](https://neon.com/docs/introduction/plans)).
 4. **Un contact pour les caves** (téléphone ou WhatsApp) et un délai de réponse le samedi.
-5. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
+5. **Une question à poser à la cave avant de publier une offre payante :** « avez-vous l'autorisation de la commune pour servir contre paiement ? » La loi valaisanne semble l'exiger ; seule la dégustation gratuite y échappe ([[produit/preparer-la-suisse]], « L'autorisation »).
+6. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
 
 ## Pendant le premier mois
 - Export des réservations et des clients à l'écran (promis par la référence, section 9). La commande `pnpm cave:exporter` existe déjà.
-- Une case « payé sur place », sans caisse.
 - Fermeture de vendanges : nommer les réservations touchées, avec un lien.
-- Liste du jour imprimable.
 - Nom remplacé en silence quand le numéro est déjà connu ([[tests-metier/points-ouverts]]).
-- Marquer « nouveau » une réservation venue du site.
 - Alerte du soir qui compte les échecs depuis toujours ; reprise des envois plus d'une fois par jour.
 - Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.
 - Compter les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21). La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
@@ -69,6 +70,8 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 **La démo reste en ligne** (`ENCAVE_DEMO`) jusqu'au feu vert de Sam, étape 9 de [[technique/bascule-reel]].
 
 ## Peut attendre
+« Payé sur place » et la liste du jour imprimable : quand une cave les demande (D-152).
+
 Paiement en ligne réel et TWINT, WhatsApp relié, Gmail et Outlook, fiche Google, portails, factures d'entreprise, bouton « Rechercher » en trop sur ordinateur.
 
 **À ne pas construire avant le pilote :** SMS, tableau de bord, caisse, import savant, facturation automatique, robot d'aide.

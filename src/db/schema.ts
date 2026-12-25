@@ -128,11 +128,6 @@ export const caves = pgTable("caves", {
   /** E6.1 — Le numéro tel que Meta l'affiche (« +41 79 123 45 67 ») et le compte WhatsApp Business (WABA). */
   whatsappNumero: text(),
   whatsappCompte: text(),
-  /** E2.6 — Le secret de l'adresse du flux iCal des réservations (Google, Outlook « par URL »). Régénérable. */
-  fluxJeton: text()
-    .notNull()
-    .unique()
-    .default(sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`),
   /** D-099 — Comment la cave est arrivée : ouverte à la main, ou inscrite seule. Seules les caves inscrites ont le premier jour guidé. */
   validation: text({ enum: ["en_attente", "validee", "refusee"] }).notNull().default("validee"),
   origine: origineCave().notNull().default("manuelle"),
@@ -753,6 +748,21 @@ export const whatsappJetons = pgTable("whatsapp_jetons", {
     .primaryKey()
     .references(() => caves.id, { onDelete: "cascade" }),
   jeton: text().notNull(),
+  creeLe: horodatage(),
+});
+
+/**
+ * E2.6 — Le secret de l'adresse du flux iCal des réservations (Google, Outlook « par URL »). Régénérable.
+ * À part, comme `whatsapp_jetons` : jamais lu avec la cave. L'ancienne colonne `caves.flux_jeton` reste en base,
+ * recopiée par la migration 0025, jusqu'à ce que Sam accepte son retrait (plan `corrections-pilote`, PR 9).
+ */
+export const fluxJetons = pgTable("flux_jetons", {
+  caveId: uuid()
+    .primaryKey()
+    .references(() => caves.id, { onDelete: "cascade" }),
+  jeton: text()
+    .notNull()
+    .default(sql`replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')`),
   creeLe: horodatage(),
 });
 

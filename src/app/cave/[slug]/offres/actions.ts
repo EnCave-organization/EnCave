@@ -15,6 +15,7 @@ import {
   creerOffre,
   creerOffreAvecCreneaux,
   OffreIntrouvable,
+  OffrePerimee,
   dicterOffre,
   dupliquerOffre,
   enregistrerOffre,
@@ -37,6 +38,8 @@ export type EtatFiche = {
   destination?: string;
   erreurs?: Record<string, string>;
   message?: string;
+  /** L'offre a été enregistrée ailleurs entre-temps : rien n'est écrit, la fiche propose de la recharger. */
+  perimee?: boolean;
   /** Langues encore à relire quand la cave a demandé de publier. */
   languesARelire?: Langue[];
 };
@@ -119,7 +122,12 @@ export async function enregistrerFiche(
   const plus = () => (languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : "");
   if (offreId) {
     id = offreId;
-    languesAjoutees = await enregistrerOffre(c, offreId, lu.data);
+    try {
+      languesAjoutees = await enregistrerOffre(c, offreId, lu.data, undefined, String(fd.get("version") ?? ""));
+    } catch (err) {
+      if (!(err instanceof OffrePerimee)) throw err;
+      return { perimee: true };
+    }
     revalidatePath(`/r/${slug}`, "layout");
   } else if (creneaux) {
     try {
@@ -147,20 +155,19 @@ export async function enregistrerFiche(
   if (intention.startsWith(INTENTION_TRADUIRE)) {
     const langue = intention.slice(INTENTION_TRADUIRE.length) as Langue;
     if (!LANGUES.includes(langue) || langue === LANGUE_DE_SAISIE) throw new Error("Langue inconnue.");
-    let raison: string | null = null;
+    let echec = false;
     try {
       await proposerTraduction(c.id, id, langue, traducteurOpenRouter);
       // La proposition remplace le texte tout juste publié : elle est à relire, le visiteur ne la lit pas encore.
       languesAjoutees = languesAjoutees.filter((l) => l !== langue);
     } catch (err) {
       if (!(err instanceof TraductionImpossible)) throw err;
-      raison = err.message;
+      echec = true;
     }
     revalidatePath(chemin(slug));
-    // Une nouvelle offre vient d'être créée : on va sur sa page, l'échec y est rappelé.
-    // Une langue vient d'être publiée par le même enregistrement : la page le dit aussi.
-    if (raison && offreId && !languesAjoutees.length) return { message: `${raison} Tu peux réessayer ou écrire le texte toi-même.` };
-    return terminer(`${chemin(slug, id)}?l=${langue}&fait=${raison ? "non-traduite" : "traduite"}${plus()}`);
+    // L'échec passe par l'adresse : l'enregistrement qui précède a changé la version de l'offre, la fiche repart de zéro
+    // et un message gardé dans le formulaire serait perdu.
+    return terminer(`${chemin(slug, id)}?l=${langue}&fait=${echec ? "non-traduite" : "traduite"}${plus()}`);
   }
   if (intention.startsWith("publier")) {
     const sans = intention === "publier-sans" ? fd.getAll("sansLangue").map(String) as Langue[] : [];

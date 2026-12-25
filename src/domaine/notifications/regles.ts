@@ -237,7 +237,11 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   }
   if (!merci) lignes.push([L.numero, String(d.numero)]);
 
-  const extra = d.type === "modification" ? changements(d.details, d.langue) : [];
+  // Un message repris plus tard ne montre plus un changement que la réservation a dépassé.
+  const actuel = (cle: string, valeur: unknown) => (d.details[cle] === valeur ? valeur : undefined);
+  const extra = d.type === "modification"
+    ? changements({ ...d.details, vers: actuel("vers", d.date), heure: actuel("heure", d.heure), personnes: actuel("personnes", d.personnes) }, d.langue)
+    : [];
   const ferme = d.type === "rappel" && d.etat !== "modifiable";
   if (etat === "echoue" || etat === "annule") extra.push(L.aideRemboursement);
   if (d.type === "rappel" && d.etat !== "passee") extra.push(ferme || !d.lien ? L.contact : L.ouvert);

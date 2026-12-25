@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
 import { remplisseurOpenRouter, transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
-import { dicterOffre, ecrirePremiereOffre, lireOffre, OffreIntrouvable } from "@/db/offres";
+import { dicterOffre, ecrirePremiereOffre, lireOffre, OffreIntrouvable, OffrePerimee } from "@/db/offres";
 import { listerModeles } from "@/db/modeles";
 import { remplacerHoraires, SaisieCalendrierRefusee } from "@/db/calendrier";
 import { enregistrerPas1, noterLienCopie } from "@/db/premiers-pas";
@@ -49,7 +49,8 @@ export async function dicterPremiereOffre(slug: string, fd: FormData): Promise<{
   redirect(page(slug, "offre", `?offre=${id}&dicte=1`));
 }
 
-export type EtatPremiereOffre = { erreurs?: ErreursPremiereOffre };
+/** `aRecharger` : l'offre a été enregistrée ailleurs entre-temps, voici l'adresse de sa dernière version. */
+export type EtatPremiereOffre = { erreurs?: ErreursPremiereOffre; aRecharger?: string };
 
 /** Pas 2 : titre, prix, durée, places. Écrit et publie l'offre (la même au retour), puis passe aux horaires ou au lien. */
 export async function enregistrerPremiereOffre(slug: string, _avant: EtatPremiereOffre, fd: FormData): Promise<EtatPremiereOffre> {
@@ -64,7 +65,13 @@ export async function enregistrerPremiereOffre(slug: string, _avant: EtatPremier
   );
   if (!r.ok) return { erreurs: r.erreurs };
   const mode = modele?.modeDisponibilite ?? existante?.modeDisponibilite ?? modeDisponibiliteParDefaut(r.saisie.type);
-  const ecrite = await ecrirePremiereOffre(c, r.saisie, { offreId: existante?.id ?? null, mode });
+  let ecrite: Awaited<ReturnType<typeof ecrirePremiereOffre>>;
+  try {
+    ecrite = await ecrirePremiereOffre(c, r.saisie, { offreId: existante?.id ?? null, mode, version: texte(fd, "version") });
+  } catch (e) {
+    if (e instanceof OffrePerimee) return { aRecharger: page(slug, "offre", `?offre=${existante!.id}`) };
+    throw e;
+  }
   if (!ecrite.ok) return { erreurs: { autre: MESSAGES_PAS.publication } };
   revalidatePath(`/cave/${slug}`, "layout");
   revalidatePath(`/r/${slug}`, "layout");

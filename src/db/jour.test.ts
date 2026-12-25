@@ -6,8 +6,11 @@ import { creerBaseDeTest } from "./base-de-test";
 import { caves, demandes, journal, messagesVisiteur, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
-import { creerReservation, marquerPresence, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
-import { ajouterSansReservation, lireJournee, noterApresVisite } from "./jour";
+import { annulerReservation, creerReservation, marquerPresence, modifierVisiteur, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { ajouterSansReservation, lireJournee, noterApresVisite, reglerMessage } from "./jour";
+import { envoyerPourCave } from "./notifications";
+import { configEnvoi, TENTATIVES_MAX } from "@/domaine/notifications/regles";
+import type { EtatEnvoi } from "@/domaine/notifications/choix";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { MESSAGES_JOUR, REGLES_SUIVI } from "@/domaine/jour/regles";
 
@@ -126,5 +129,250 @@ describe("E7.6 — visiteurs sans réservation", () => {
     expect(await refus(ajouterSansReservation(cave, { offreId: o, date: MARDI, heure: "10:00", personnes: 2, nom: "", langue: "it" }, b))).toBeTruthy();
     const autre = await nouvelleCave("passage-autre");
     expect(await refus(ajouterSansReservation(autre, { offreId: o, date: MARDI, heure: "10:00", personnes: 2, nom: "", langue: "fr" }, b))).toBeTruthy();
+  });
+});
+
+describe("Pilote, point 4 — les messages non partis dans « À faire »", () => {
+  const TEST = configEnvoi({ EMAILS_MODE: "test", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "reservations@encave.test", EMAILS_ADRESSES_TEST: "essai@test.ch" });
+  const JOUR = "2026-12-03";
+  const LE_JOUR = new Date(`${JOUR}T08:00:00Z`);
+
+  /** Une réservation dont la confirmation est dans cet état. */
+  async function avecMessage(cave: Cave, offreId: string, etat: EtatEnvoi, m: Partial<NouvelleReservation> = {}) {
+    const { id } = await creerReservation(cave, saisie(offreId, m), MAINTENANT, b);
+    await avecCave(cave.id, (tx) => tx.update(messagesVisiteur).set({ etat, tentatives: TENTATIVES_MAX, erreur: etat === "echec" ? "Refus." : null }).where(eq(messagesVisiteur.reservationId, id)), b);
+    return id;
+  }
+  const messages = (cave: Cave, reservationId: string) => avecCave(cave.id, (tx) => tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.reservationId, reservationId)), b);
+  const visiteurDe = async (cave: Cave, id: string) => (await avecCave(cave.id, (tx) => tx.select({ v: reservations.visiteurId }).from(reservations).where(eq(reservations.id, id)), b))[0].v;
+  const nonPartis = async (cave: Cave, maintenant = LE_JOUR) => (await lireJournee(cave.id, JOUR, b, maintenant)).nonPartis;
+  /** Lance l'envoi et rend les sujets partis. */
+  async function envoyer(cave: Cave, maintenant = LE_JOUR) {
+    const partis: string[] = [];
+    await envoyerPourCave(cave, { maintenant, config: TEST, adresse: "https://encave.test", envoyer: async (e) => (partis.push(e.sujet), { id: null }) }, b);
+    return partis;
+  }
+
+  it("une visite dans 5 jours y est, celle d'hier non ; une autre cave ne voit rien", async () => {
+    const cave = await nouvelleCave("np-dates");
+    const o = await degustation(cave);
+    await avecMessage(cave, o, "echec", { nom: "Jean Rey", contact: "jean@test.ch" });
+    await avecMessage(cave, o, "echec", { nom: "Hier", contact: "hier@test.ch", date: "2026-12-02" });
+    expect(await nonPartis(cave)).toMatchObject([{ type: "confirmation", nom: "Jean Rey", date: MARDI, heure: "10:00" }]);
+    expect(await nonPartis(await nouvelleCave("np-dates-b"))).toEqual([]);
+  });
+
+  it("une visite d'aujourd'hui y reste jusqu'à son heure", async () => {
+    const cave = await nouvelleCave("np-heure");
+    await avecMessage(cave, await degustation(cave), "echec", { date: JOUR });
+    expect(await nonPartis(cave, new Date(`${JOUR}T08:59:00Z`))).toHaveLength(1);
+    expect(await nonPartis(cave, new Date(`${JOUR}T09:01:00Z`))).toEqual([]);
+  });
+
+  it.each(["simule", "envoye", "bloque", "a_envoyer"] as const)("un message « %s » n'y est pas", async (etat) => {
+    const cave = await nouvelleCave(`np-${etat.replace("_", "-")}`);
+    await avecMessage(cave, await degustation(cave), etat);
+    expect(await nonPartis(cave)).toEqual([]);
+  });
+
+  it("une visite annulée : le message d'annulation y est, plus la confirmation", async () => {
+    const cave = await nouvelleCave("np-annulee");
+    const id = await avecMessage(cave, await degustation(cave), "echec");
+    await annulerReservation(cave.id, id, "Cave fermée ce jour-là", "", b, MAINTENANT);
+    await avecCave(cave.id, (tx) => tx.update(messagesVisiteur).set({ etat: "echec", tentatives: TENTATIVES_MAX }).where(eq(messagesVisiteur.type, "annulation")), b);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["annulation"]);
+  });
+
+  it("e-mail corrigé : la ligne part et le message est repris, mais jamais pour une visite passée", async () => {
+    const cave = await nouvelleCave("np-corrige");
+    const o = await degustation(cave);
+    const avenir = await avecMessage(cave, o, "echec");
+    const passee = await avecMessage(cave, o, "echec", { date: "2026-12-02" });
+    const v = await visiteurDe(cave, avenir);
+    const fiche = { nom: "Katrin Weber", email: "katrin@test.ch", telephone: "", langue: "de" };
+    // Le même e-mail, ou un e-mail retiré : rien ne repart, la ligne reste.
+    await modifierVisiteur(cave.id, v, { ...fiche, telephone: "079 555 66 77" }, b, LE_JOUR);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "" }, b, LE_JOUR);
+    expect(await nonPartis(cave)).toHaveLength(1);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "k.weber@test.ch" }, b, LE_JOUR);
+    expect(await nonPartis(cave)).toEqual([]);
+    expect(await envoyer(cave)).toHaveLength(1);
+    expect((await messages(cave, avenir))[0]).toMatchObject({ etat: "envoye", destinataire: "k.weber@test.ch", tentatives: 2 });
+    expect((await messages(cave, passee))[0]).toMatchObject({ etat: "echec", tentatives: TENTATIVES_MAX });
+  });
+
+  it("e-mail corrigé avant la visite, envoi manqué : la tâche du soir ne l'envoie pas après la visite", async () => {
+    const cave = await nouvelleCave("np-manque");
+    const id = await avecMessage(cave, await degustation(cave), "echec");
+    await avecCave(cave.id, (tx) => tx.update(messagesVisiteur).set({ tenteLe: MAINTENANT }), b);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave, new Date("2027-12-01T18:00:00Z"))).toEqual([]);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
+  it("demande confirmée avant que l'e-mail soit corrigé : seule la confirmation part, pas l'accusé ni le prix", async () => {
+    const cave = await nouvelleCave("np-contredit");
+    const id = await avecMessage(cave, await degustation(cave), "echec");
+    await avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values((["demande_recue", "devis"] as const).map((type) => ({ caveId: cave.id, reservationId: id, type, langue: "de" as const, etat: "echec" as const, tentatives: TENTATIVES_MAX }))), b);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["confirmation"]);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+    expect(Object.fromEntries((await messages(cave, id)).map((m) => [m.type, m.etat]))).toEqual({ confirmation: "envoye", demande_recue: "echec", devis: "echec" });
+  });
+
+  it.each([["a_chiffrer", "demande_recue"], ["envoye", "devis"]] as const)("demande en attente, prix « %s » : c'est « %s » qui compte", async (devis, type) => {
+    const cave = await nouvelleCave(`np-prix-${devis.replace("_", "-")}`);
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    await avecCave(cave.id, async (tx) => {
+      await tx.update(reservations).set({ statut: "demandee", devis }).where(eq(reservations.id, id));
+      await tx.insert(messagesVisiteur).values((["demande_recue", "devis"] as const).map((t) => ({ caveId: cave.id, reservationId: id, type: t, langue: "de" as const, etat: "echec" as const, tentatives: TENTATIVES_MAX })));
+    }, b);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual([type]);
+  });
+
+  it.each([["echec", 1], ["envoye", 0]] as const)("prix refait : l'ancien ne part plus, que le nouveau soit « %s »", async (etat, attendus) => {
+    const cave = await nouvelleCave(`np-refait-${etat}`);
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    await avecCave(cave.id, async (tx) => {
+      await tx.update(reservations).set({ statut: "demandee", devis: "envoye" }).where(eq(reservations.id, id));
+      const prix = (centimes: number, e: EtatEnvoi, creeLe: string) => ({ caveId: cave.id, reservationId: id, type: "devis" as const, langue: "de" as const, etat: e, tentatives: 1, details: { prixCentimes: centimes, montantCentimes: centimes * 2 }, creeLe: new Date(creeLe) });
+      await tx.insert(messagesVisiteur).values([prix(5000, "echec", "2026-12-01T10:00:00Z"), prix(6000, etat, "2026-12-01T11:00:00Z")]);
+    }, b);
+    expect(await nonPartis(cave)).toHaveLength(attendus);
+    expect(await envoyer(cave)).toHaveLength(attendus);
+    const [ancien] = (await messages(cave, id)).filter((m) => (m.details as { prixCentimes?: number }).prixCentimes === 5000);
+    expect(ancien.etat).toBe("echec");
+  });
+
+  it("visite déplacée deux fois : seul le dernier changement reste à faire et repart", async () => {
+    const cave = await nouvelleCave("np-deplacee");
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    await avecCave(cave.id, async (tx) => {
+      const change = (de: string, vers: string, creeLe: string) => ({ caveId: cave.id, reservationId: id, type: "modification" as const, langue: "de" as const, etat: "echec" as const, tentatives: TENTATIVES_MAX, details: { de, vers, heure: "10:00" }, creeLe: new Date(creeLe) });
+      await tx.insert(messagesVisiteur).values([change("2026-12-10", "2026-12-12", "2026-12-01T10:00:00Z"), change("2026-12-12", "2026-12-15", "2026-12-01T11:00:00Z")]);
+    }, b);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["modification"]);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+    const etats = (await messages(cave, id)).filter((m) => m.type === "modification").map((m) => [(m.details as { vers: string }).vers, m.etat]);
+    expect(Object.fromEntries(etats)).toEqual({ "2026-12-12": "echec", "2026-12-15": "envoye" });
+  });
+
+  it("e-mail retiré, puis nouveau changement : le premier reste à faire et repart quand le bon e-mail arrive", async () => {
+    const cave = await nouvelleCave("np-sans-adresse");
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    const change = (etat: EtatEnvoi, tentatives: number, creeLe: string) =>
+      avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "modification", langue: "de", etat, tentatives, creeLe: new Date(creeLe) }), b);
+    await change("echec", TENTATIVES_MAX, "2026-12-01T10:00:00Z");
+    const v = await visiteurDe(cave, id);
+    const fiche = { nom: "Katrin Weber", telephone: "079 555 66 77", langue: "de" };
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "" }, b, LE_JOUR);
+    await change("a_envoyer", 0, "2026-12-01T11:00:00Z");
+    expect(await envoyer(cave)).toEqual([]);
+    expect((await messages(cave, id)).filter((m) => m.type === "modification").map((m) => m.etat).sort()).toEqual(["bloque", "echec"]);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["modification"]);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "k.weber@test.ch" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
+  it("« C'est réglé » sur le dernier de deux changements : l'ancien ne revient pas", async () => {
+    const cave = await nouvelleCave("np-regle-dernier");
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    await avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values(["10", "11"].map((h) => ({ caveId: cave.id, reservationId: id, type: "modification" as const, langue: "de" as const, etat: "echec" as const, tentatives: TENTATIVES_MAX, creeLe: new Date(`2026-12-01T${h}:00:00Z`) }))), b);
+    const [ligne] = await nonPartis(cave);
+    await reglerMessage(cave.id, ligne.id, b);
+    expect(await nonPartis(cave)).toEqual([]);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toEqual([]);
+  });
+
+  it("visite déplacée après un rappel en échec : l'ancien rappel n'est plus à faire et ne repart pas", async () => {
+    const cave = await nouvelleCave("np-rappel");
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    const [{ date }] = await avecCave(cave.id, (tx) => tx.select({ date: reservations.date }).from(reservations).where(eq(reservations.id, id)), b);
+    const rappel = (jour: string) => avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "rappel", langue: "de", etat: "echec", tentatives: TENTATIVES_MAX, details: { date: jour } }), b);
+    await rappel("2026-12-04");
+    expect(await nonPartis(cave)).toEqual([]);
+    await rappel(date);
+    expect(await nonPartis(cave)).toHaveLength(1);
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "k.weber@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
+  it("e-mail corrigé puis retiré avant l'envoi : le message revient dans « À faire », puis part avec le bon e-mail", async () => {
+    const cave = await nouvelleCave("np-corrige-retire");
+    const id = await avecMessage(cave, await degustation(cave), "echec");
+    const v = await visiteurDe(cave, id);
+    const fiche = { nom: "Katrin Weber", telephone: "079 555 66 77", langue: "de" };
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "k.weber@test.ch" }, b, LE_JOUR);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toEqual([]);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["confirmation"]);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "katrin@test.ch" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
+  it("e-mail retiré après un premier échec : la ligne reste, puis le bon e-mail relance le message", async () => {
+    const cave = await nouvelleCave("np-retire");
+    const id = await avecMessage(cave, await degustation(cave), "echec");
+    await avecCave(cave.id, (tx) => tx.update(messagesVisiteur).set({ tentatives: 1 }), b);
+    const v = await visiteurDe(cave, id);
+    const fiche = { nom: "Katrin Weber", telephone: "", langue: "de" };
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toEqual([]);
+    expect(await nonPartis(cave)).toHaveLength(1);
+    await modifierVisiteur(cave.id, v, { ...fiche, email: "k.weber@test.ch" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
+  it("un remboursement non annoncé reste à faire, même après la visite", async () => {
+    const cave = await nouvelleCave("np-rembourse");
+    const id = await avecMessage(cave, await degustation(cave), "envoye", { date: "2026-12-02" });
+    await avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "remboursement", langue: "de", etat: "echec", tentatives: TENTATIVES_MAX }), b);
+    await avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "annulation", langue: "de", etat: "echec", tentatives: TENTATIVES_MAX, details: { remboursementId: crypto.randomUUID() }, creeLe: new Date("2030-01-01") }), b);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["remboursement", "annulation"]);
+  });
+
+  it("un premier échec n'est plus repris une fois la visite passée", async () => {
+    const cave = await nouvelleCave("np-passee");
+    const id = await avecMessage(cave, await degustation(cave), "echec", { date: "2026-12-02" });
+    await avecCave(cave.id, (tx) => tx.update(messagesVisiteur).set({ tentatives: 1 }), b);
+    expect(await envoyer(cave)).toEqual([]);
+    expect((await messages(cave, id))[0].etat).toBe("echec");
+  });
+
+  it("un merci en échec est repris après la visite : c'est son moment", async () => {
+    const cave = await nouvelleCave("np-merci");
+    const id = await avecMessage(cave, await degustation(cave), "envoye", { date: "2026-12-02" });
+    await avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "remerciement", langue: "de", etat: "echec", tentatives: 1 }), b);
+    expect(await nonPartis(cave)).toEqual([]);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+
+  it("« C'est réglé » : la ligne part, le message n'est jamais repris, même si l'e-mail est corrigé", async () => {
+    const cave = await nouvelleCave("np-regle");
+    const id = await avecMessage(cave, await degustation(cave), "echec");
+    const [m] = await nonPartis(cave);
+    await reglerMessage(cave.id, m.id, b);
+    expect(await nonPartis(cave)).toEqual([]);
+    expect((await messages(cave, id))[0]).toMatchObject({ etat: "bloque", erreur: "Prévenu par la cave." });
+    await modifierVisiteur(cave.id, await visiteurDe(cave, id), { nom: "Katrin Weber", email: "autre@test.ch", telephone: "", langue: "de" }, b, LE_JOUR);
+    expect(await envoyer(cave)).toEqual([]);
+    const traces = await avecCave(cave.id, (tx) => tx.select().from(journal).where(eq(journal.objetId, id)), b);
+    expect(traces.map((t) => t.action)).toContain("message_regle");
+    // Touché deux fois : la même réponse.
+    await reglerMessage(cave.id, m.id, b);
+  });
+
+  it("« C'est réglé » : refusé depuis une autre cave, sur un message parti ou un identifiant mal formé", async () => {
+    const cave = await nouvelleCave("np-refus");
+    const o = await degustation(cave);
+    const id = await avecMessage(cave, o, "echec");
+    const parti = await avecMessage(cave, o, "envoye", { date: "2026-12-09" });
+    const autre = await nouvelleCave("np-refus-b");
+    expect(await refus(reglerMessage(autre.id, (await messages(cave, id))[0].id, b))).toBe(MESSAGES_JOUR.messageRegle);
+    expect(await refus(reglerMessage(cave.id, (await messages(cave, parti))[0].id, b))).toBe(MESSAGES_JOUR.messageRegle);
+    expect(await refus(reglerMessage(cave.id, "x", b))).toBe(MESSAGES_JOUR.messageRegle);
+    expect((await messages(cave, id))[0].etat).toBe("echec");
   });
 });

@@ -14,6 +14,8 @@
 .nb-segs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-6)}
 .nb-heure small{margin-left:4px;color:var(--ink-3);font-weight:500}
 .nb-heure.is-plein small{color:var(--danger-text)}
+/* E3 — « Autre heure » : le champ sous les pastilles, pas plus large qu'une heure. */
+.nb-libre{max-width:160px;margin-top:var(--space-2)}
 .chips label.ec-chip{display:inline-flex;align-items:center}
 .chips label.ec-chip input{position:absolute;opacity:0;pointer-events:none}
 .chips label.ec-chip:has(input:focus-visible){outline:2px solid var(--brand-text);outline-offset:2px}

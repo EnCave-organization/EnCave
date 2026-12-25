@@ -9,6 +9,7 @@ import { agendasExternes, caves, evenementsExternes, journal, reservations } fro
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, chargerCalendrier, changerModeDisponibilite } from "./calendrier";
 import { creerReservation, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { lireParJeton } from "./lien-personnel";
 import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { actualiserAgendas, synchroniserAgendas, jetonFlux, listerAgendas, regenererJetonFlux, relierAgenda, retirerAgenda } from "./agendas";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
@@ -170,11 +171,11 @@ describe("E2.6 relier un agenda", () => {
     expect(await relierAgenda(cave, { nom: "Trop", adresse: adresse("/six-de-trop.ics") }, MAINT, b)).toEqual({ ok: false, erreur: "limite" });
     expect(await agendas(cave)).toHaveLength(AGENDAS_MAX);
   });
-  it("ne garde que les rendez-vous de la fenêtre (de la veille à l'horizon + 1 jour)", async () => {
+  it("ne garde que les rendez-vous de la fenêtre (de la veille aux deux ans où la cave peut noter une visite)", async () => {
     const cave = await nouvelleCave("agendas-fenetre", 10);
-    source("/fenetre.ics", ics(vevent("hier", "20261130T100000Z", "20261130T110000Z"), vevent("avant", "20261120T100000Z", "20261120T110000Z"), vevent("dans-10j", "20261211T100000Z", "20261211T110000Z"), vevent("apres", "20261215T100000Z", "20261215T110000Z")));
+    source("/fenetre.ics", ics(vevent("hier", "20261130T100000Z", "20261130T110000Z"), vevent("avant", "20261120T100000Z", "20261120T110000Z"), vevent("dans-10j", "20261211T100000Z", "20261211T110000Z"), vevent("dans-300j", "20270927T100000Z", "20270927T110000Z"), vevent("apres", "20281215T100000Z", "20281215T110000Z")));
     await relier(cave, "/fenetre.ics");
-    expect((await evenements(cave)).map((e) => e.uid)).toEqual(["hier", "dans-10j"]);
+    expect((await evenements(cave)).map((e) => e.uid)).toEqual(["hier", "dans-10j", "dans-300j"]);
   });
 });
 
@@ -419,6 +420,26 @@ describe("E2.6 les rendez-vous bloquent les créneaux, partout où le visiteur e
     const apresLecture = await lireModule(cave, "fr", apres(7), { offreId: o, mois: "2026-12" }, b);
     expect(apresLecture.jours.find((j) => j.date === MARDI)).toBeUndefined();
     expect(s.coups).toBe(2);
+  });
+  it("dernier jour de l'horizon : une visite qui passe minuit voit le rendez-vous du lendemain", async () => {
+    const cave = await nouvelleCave("agendas-minuit", 7);
+    const o = await offre(cave, { duree: "180" });
+    for (const heure of ["18:00", "22:00"]) await ajouterHoraires(cave.id, o, [2], heure, b);
+    source("/minuit.ics", ics(vevent("nuit", "20261208T233000Z", "20261209T003000Z")));
+    await relier(cave, "/minuit.ics");
+    const m = await lireModule(cave, "fr", apres(1), { offreId: o, mois: "2026-12" }, b);
+    expect(m.dernierJour).toBe(MARDI);
+    expect(m.jours.find((j) => j.date === MARDI)?.creneaux.map((c) => c.heure)).toEqual(["18:00"]);
+  });
+  it("lien personnel : une heure qui passe minuit n'est pas proposée si le lendemain est occupé", async () => {
+    const cave = await nouvelleCave("agendas-minuit-lien");
+    const o = await offre(cave, { duree: "180" });
+    for (const heure of ["10:00", "18:00", "22:00"]) await ajouterHoraires(cave.id, o, [2], heure, b);
+    const { id } = await creerReservation(cave, { offreId: o, date: MARDI, heure: "10:00", adultes: 2, enfants: 0, nom: "Famille Dupont", contact: "", langue: "fr", canal: "telephone", options: [], forcer: false, remarques: "" }, MAINT, b);
+    source("/minuit-lien.ics", ics(vevent("nuit", "20261208T233000Z", "20261209T003000Z")));
+    await relier(cave, "/minuit-lien.ics");
+    const [{ jeton }] = await avecCave(cave.id, (tx) => tx.select().from(reservations).where(eq(reservations.id, id)), b);
+    expect((await lireParJeton(cave, jeton, MAINT, b))!.autresHeures.map((h) => h.heure)).toEqual(["18:00"]);
   });
   it("une offre sur demande n'est pas bloquée par un rendez-vous", async () => {
     const cave = await nouvelleCave("agendas-demande");

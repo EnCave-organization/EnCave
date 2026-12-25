@@ -211,3 +211,49 @@ test("une cave ou une offre inconnue donne une page introuvable", async ({ page 
   await page.goto(`${CAVE}/pas-un-identifiant`);
   await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
 });
+
+/** La fiche est arrivée et React a la main : écrire plus tôt mêlerait le nouveau texte à l'ancien. */
+const fichePrete = (page: Page) => expect(page.locator("form.offer-form")).toHaveAttribute("data-prete", "oui");
+
+test("la même offre dans deux onglets : le plus ancien n'écrase rien et propose de recharger", async ({ page, context }) => {
+  await page.goto(CAVE);
+  await page.getByRole("link", { name: "Dégustation des cépages autochtones" }).first().click();
+  await expect(page.getByRole("button", { name: "Enregistrer", exact: true })).toBeVisible();
+  const ancien = await context.newPage();
+  await ancien.goto(page.url());
+  await fichePrete(page);
+  await fichePrete(ancien);
+  const infos = (p: Page) => p.getByLabel("Informations pratiques");
+  const texte = `Parking derrière la cave ${Date.now()}`;
+  await infos(ancien).fill("Écrit dans le vieil onglet");
+  await infos(page).fill(texte);
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page).toHaveURL(/\/offres\?/);
+  await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(ancien.getByText("Pas enregistré")).toBeInViewport();
+  await expect(infos(ancien)).toHaveValue("Écrit dans le vieil onglet");
+  // Insister ne passe pas, et ne perd pas la saisie.
+  await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(ancien.getByRole("button", { name: "Enregistrer", exact: true })).toBeEnabled();
+  await expect(ancien.getByText("Pas enregistré")).toBeInViewport();
+  await expect(infos(ancien)).toHaveValue("Écrit dans le vieil onglet");
+  await ancien.getByRole("link", { name: "Recharger l'offre" }).click();
+  await expect(infos(ancien)).toHaveValue(texte);
+  await fichePrete(ancien);
+  await infos(ancien).fill(`${texte} bis`);
+  await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(ancien).toHaveURL(/\/offres\?/);
+});
+
+test("l'IA refuse deux fois de suite : la fiche le dit à chaque fois", async ({ page }) => {
+  await page.goto(CAVE);
+  await page.getByRole("link", { name: "Journée découverte de Fully" }).first().click();
+  await page.getByRole("tab", { name: /Anglais/ }).click();
+  const refus = page.getByText("l'IA n'a pas pu proposer le texte");
+  for (let essai = 0; essai < 2; essai++) {
+    await page.getByRole("button", { name: /Proposer/ }).filter({ visible: true }).click();
+    await expect(refus).toBeVisible();
+    // Le message se retire seul ; le prochain refus doit le ramener.
+    await expect(refus).toBeHidden({ timeout: 15_000 });
+  }
+});

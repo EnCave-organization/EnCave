@@ -2,7 +2,7 @@ import { fluxReservations } from "@/db/agendas";
 
 /**
  * E2.6 — Le flux iCal des réservations de la cave, que la cave ajoute à Google Agenda ou Outlook « par URL ».
- * L'adresse porte un jeton secret (`caves.flux_jeton`, régénérable). Slug inconnu et mauvais jeton :
+ * L'adresse porte un jeton secret (table `flux_jetons`, régénérable). Slug inconnu et mauvais jeton :
  * la même réponse vide, sans cookie, pour qu'on ne devine rien. Jamais de cache, jamais indexé.
  */
 const ENTETES = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" };

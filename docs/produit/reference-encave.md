@@ -158,6 +158,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 - Une offre n'est réservable que si elle est publiée et qu'elle a au moins un créneau à venir.
 - Archiver une offre ne supprime pas ses réservations passées ni à venir.
+- Une offre modifiée ailleurs entre-temps (autre onglet, autre personne) n'est jamais écrasée : l'enregistrement est refusé, la saisie reste à l'écran et la fiche propose de recharger la dernière version.
 - Les prix sont en CHF, TVA incluse.
 - Une langue peut arriver après la publication (D-141) : dès que son texte est relu et qu'il a un titre, « Enregistrer » la publie, et le message le dit. Aucune langue publiée n'est retirée ensuite par EnCave, sauf si la cave refait le deuxième pas de l'inscription en changeant le français : la langue revient quand elle la relit ; un texte à relire n'est jamais montré, le visiteur lit alors le français.
 - La cave règle ses langues dans Réglages, « Page de la cave » (le français reste toujours). Quand elle en ajoute une, ses offres publiées dont le texte est déjà relu s'affichent aussi dans cette langue.
@@ -188,6 +189,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - Deux offres peuvent partager la même capacité (un seul caveau, une seule personne pour accueillir). Au rang 1, la règle est simple : la cave indique quelles offres ne peuvent pas avoir lieu en même temps.
 - Une fermeture l'emporte sur un créneau régulier.
 - Toutes les heures sont affichées en heure suisse.
+- Le lien d'agenda des réservations (E2.6) est secret et propre à chaque cave. Quand elle le refait, l'ancien cesse de marcher ; une mise à jour d'EnCave ne le change jamais.
 
 **Critères d'acceptation**
 
@@ -202,7 +204,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 **Fonctionnalités**
 
-- **E3.1** Saisie manuelle par la cave en moins de 30 secondes (après un appel ou une visite).
+- **E3.1** Saisie manuelle par la cave en moins de 30 secondes (après un appel ou une visite). Si le réseau coupe, la saisie reste à l'écran et l'écran dit que la réservation n'est pas confirmée ; réessayer n'enregistre jamais deux fois, et la fiche signale une réservation déjà enregistrée au premier envoi. Si la cave a mis un autre visiteur, jour, heure ou offre entre les deux envois, l'écran le dit et montre la première réservation : rien ne se perd.
 - **E3.2** Calcul automatique des places restantes.
 - **E3.3** Statuts : demandée, confirmée, annulée par le visiteur, annulée par la cave, venue, absente.
 - **E3.4** Fiche de réservation : offre, date, nombre d'adultes et d'enfants, langue, options, remarques, canal d'origine.
@@ -216,6 +218,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 - Une réservation en mode « validation par la cave » bloque les places pendant 48 heures. Sans réponse, la cave reçoit un rappel ; elle n'est jamais annulée automatiquement sans que la cave soit prévenue.
 - Une réservation ne peut pas dépasser la capacité, sauf si la cave force la saisie manuelle.
+- **Heure libre.** La cave peut noter une visite à une heure ou un jour hors des horaires de l'offre, jusqu'à deux ans d'avance. Les places se comptent à cette heure exacte ; jour fermé, offre incompatible et rendez-vous d'un agenda relié demandent toujours de forcer. Cette heure n'est jamais proposée au visiteur ni par l'assistant, et l'agenda la marque « Hors horaires ». L'heure notée ne change jamais d'elle-même.
 - Chaque changement de statut est daté et attribué (visiteur, cave, assistant).
 
 **Critères d'acceptation**
@@ -243,6 +246,8 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 **Règles de gestion**
 
 - Les messages partent au nom de la cave, pas au nom d'EnCave.
+- **E-mail contrôlé.** La cave ne peut pas enregistrer une adresse e-mail ou un téléphone incomplets, ni à la saisie ni dans la fiche du visiteur. Le champ unique accepte les deux à la fois. Pour un visiteur connu, EnCave complète ce qui manque et ne remplace jamais ce que la fiche contient.
+- **Message non parti.** « À faire » montre chaque message que le service d'envoi a refusé ou n'a pas pris, tant que sa visite est à venir et que le message a encore un sens (un accusé de réception ne compte plus une fois la visite confirmée, ni un prix ou un changement remplacé par un nouveau) ; un remboursement reste jusqu'à ce que ce soit réglé. Un e-mail corrigé dans sa fiche fait repartir le message ; « C'est réglé » l'arrête pour de bon. EnCave ne renvoie rien vers une visite passée, sauf le merci et l'avis de remboursement. Une adresse bien formée mais fausse (`gmial.com`), qui rebondit après l'envoi, n'est pas encore détectée. L'accueil ne voit pas ces lignes.
 - Aucun message promotionnel dans les notifications de service.
 - Pas de rappel pour une réservation prise moins de 24 heures avant.
 - L'alerte sur le téléphone ne montre jamais le nom du visiteur. Elle s'ajoute à l'e-mail, elle ne le remplace pas.
@@ -330,6 +335,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E7.4** Message de remerciement le lendemain, dans la langue du visiteur.
 - **E7.5** Invitation à laisser un avis Google, avec le lien direct.
 - **E7.6** Ajout de visiteurs de dernière minute, sans réservation préalable.
+- **Accepté, pas encore à construire : le souvenir de dégustation** (D-154). Il s'essaie d'abord à la main. Accord du visiteur, relecture par la cave, texte distinct de la note E7.3, maquette validée par Sam avant tout code.
 
 **Règles de gestion**
 
@@ -444,6 +450,7 @@ Commandes, factures avec QR-facture, stock, export vers la comptabilité : le «
 - **Langue.** La langue du visiteur est mémorisée à la première réservation et s'applique à tous ses messages.
 - **Rôles.** Le propriétaire règle tout ; le bureau gère offres, réservations et messages ; l'accueil voit la liste du jour et coche les arrivées.
 - **Suppression.** Une cave peut exporter toutes ses données et fermer son compte.
+- **Aide.** « Un souci ? », dans « Plus » au téléphone et en bas du menu à l'ordinateur, donne à toute l'équipe de quoi joindre EnCave : téléphone, WhatsApp ou e-mail, avec le délai de réponse. Le contact vient de la configuration ; sans contact, rien ne s'affiche.
 
 ## 10. Intégrations
 
@@ -557,6 +564,8 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 | **Essentiel** | « Je suis organisé » | Offres traduites par l'IA (E1), agenda relié à Google et Outlook (E2), réservations (E3), messages au visiteur et rappel de la veille (E4), module, lien et QR code pour le site (E5), Jour J (E7) ; deux comptes | 90 CHF par mois |
 | **Cave** | « Mon bureau tourne sans moi » | Essentiel + assistant e-mail et WhatsApp avec mode automatique (E6), paiement en ligne TWINT et acompte (E8), équipe sans limite | 190 CHF par mois |
 | **Domaine** | « Je suis visible partout » | Cave + fiche Google, portails, GetYourGuide et Winalist (E9 à E11). Vendue seulement quand le rang 2 existe | 390 CHF par mois |
+
+Ces prix comprennent la TVA (D-153).
 
 - La frontière entre Essentiel et Cave est l'assistant : la promesse « tes agents au bureau », et le poste qui coûte en IA.
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.
