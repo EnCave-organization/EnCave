@@ -42,7 +42,7 @@ Chaque étape reprend les rangs de la référence (section 5). Les horizons sont
 ### Étape 1 : prouver (décembre 2026 à fin 2027)
 
 - **Objectif :** une cave pilote, puis 5 caves qui paient et utilisent l'agenda chaque semaine.
-- **On construit :** rien de neuf, sauf l'alerte sur le téléphone et le bilan du mois (E4.7, E4.8, D-145). Le reste du rang 1 (E1 à E8) est en code, sauf l'alerte WhatsApp (E4.4) et Gmail ou Outlook (E6.1). On le met en vrai : Brevo pour de vrais visiteurs, Stripe en réel, Gmail ou Outlook (E6.1), le jeu de 100 demandes (H-21), puis les écarts trouvés chez la cave pilote.
+- **On construit :** rien de neuf, sauf l'alerte sur le téléphone et le bilan du mois (E4.7, E4.8, D-145). Le reste du rang 1 (E1 à E8) est en code, à quelques restes près, listés dans [[progression]]. On le met en vrai : Brevo pour de vrais visiteurs, Stripe en réel, Gmail ou Outlook (E6.1), le jeu de 100 demandes (H-21), puis les écarts trouvés chez la cave pilote.
 - **Ça rapporte :** 15 caves et environ 1 900 CHF par mois en fin d'étape, plus 2 ou 3 sites (section 3).
 - **Sam apprend :** vendre un logiciel à une cave, faire passer une IA du test au réel avec des évaluations, tenir un service en production. C'est ce qu'il revendra ensuite.
 - **Porte :** 5 caves payantes, actives chaque semaine pendant 8 semaines de suite (porte du rang 1 de la référence). Ajout de cette roadmap, plus prudent que la référence : au moins 15 caves payantes avant de lancer le rang 2.

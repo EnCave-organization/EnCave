@@ -596,4 +596,4 @@ Formules décidées par Sam le 4.12.2026 (D-092) : un forfait mensuel par cave, 
 
 ### Prochaine étape
 
-Le rang 1 (E1 à E8) est en code, sauf l'alerte WhatsApp à la cave (E4.4), Gmail et Outlook (E6.1), E4.7 et E4.8 (D-145). La suite est la cave pilote : `docs/progression.md`.
+Le rang 1 (E1 à E8) est en code, à quelques restes près. La liste des restes et la suite, la cave pilote, sont dans `docs/progression.md`.
