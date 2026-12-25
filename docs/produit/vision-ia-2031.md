@@ -264,10 +264,10 @@ J'en retiens quatre, dans cet ordre, et j'en garde un en réserve. Deux règles 
 
 - **Pourquoi EnCave et pas un géant.** Vivino sait ce que des millions de gens notent. Il ne sait pas ce que Mme Keller a aimé dans cette cave en juin, de la bouche du vigneron.
 - **Notre avantage.** La réservation dit qui est venu, quand et dans quelle langue. La note après la visite existe déjà (E7), au micro.
-- **Essai 2027.** Un week-end chez la cave pilote : après chaque visite, le vigneron dicte dix secondes (« les Keller ont aimé l'Arvine, pas le Cornalin »). Le visiteur a coché son accord à la réservation.
+- **Essai 2027.** Un week-end chez la cave pilote : après chaque visite, le vigneron dicte dix secondes (« les Keller ont aimé l'Arvine, pas le Cornalin »). La cave demande son accord de vive voix à chaque groupe (D-154).
 - **Signal.** On continue si une note est dictée pour deux visites sur trois sans rappel (H-35), et si six visiteurs sur dix donnent leur accord (H-36). Plus tard, une relance qui cite le goût doit obtenir deux fois plus de réponses qu'un message général (H-37).
 - **Rangs.** C'est la matière des rangs 3 et 4 (E12, E17), commencée dès le rang 1.
-- **Revient à Sam.** Le goût d'une personne est une donnée personnelle de plus. La référence dit « données au strict nécessaire » : il faut son accord, et celui du visiteur, écrit clairement.
+- **Revient à Sam.** Le goût d'une personne est une donnée personnelle de plus. La référence dit « données au strict nécessaire » : il faut son accord, et celui du visiteur, écrit clairement. Sam a dit oui à l'envoi du souvenir de dégustation (D-154) ; la relance d'achat reste à décider.
 
 ### Pari 3 : la voix du vigneron, dans la langue du visiteur
 
@@ -333,7 +333,7 @@ La compétence de 2027 est la plus vendable hors du vin : tout hôtel, restauran
 | H-33 | Une cave dont les offres sont publiées pour les machines est citée plus souvent, et sans erreur, par les assistants IA. | 20 questions à 3 assistants, avant puis un mois après, pour la cave pilote : citée juste dans la moitié des réponses au moins, contre moins d'un quart avant. |
 | H-34 | D'ici fin 2028, une part mesurable des réservations en ligne arrive par un assistant IA. | Noter l'origine de chaque réservation du module ; à 5 % chez une cave, on ouvre la réservation aux agents. |
 | H-35 | Un vigneron dicte une note de goût de dix secondes après une visite. | Un week-end chez la cave pilote : note dictée pour 2 visites sur 3, sans rappel. |
-| H-36 | Un visiteur accepte que la cave garde ce qu'il a aimé. | Case d'accord à la réservation : 6 visiteurs sur 10 la cochent. |
+| H-36 | Un visiteur accepte que la cave garde ce qu'il a aimé. | Pendant l'essai du souvenir (D-154), la cave demande l'accord de vive voix à chaque groupe et compte les oui : six sur dix. Ensuite, une case d'accord à part à la réservation, distincte de « recevoir des nouvelles » (E5.7). |
 | H-37 | Une relance qui cite le goût du visiteur marche mieux qu'un message général. | Deux groupes de visiteurs d'une même cave : deux fois plus de réponses ou d'achats. |
 | H-38 | La transcription comprend le vocabulaire de cave et l'accent valaisan. | 50 notes dictées par deux vignerons : moins d'une erreur gênante pour 10 notes. Le haut-valaisan se teste à part. |
 | H-39 | La traduction en direct aide une dégustation au lieu de la gêner. | Un samedi, trois questions aux visiteurs alémaniques : plus de la moitié des groupes disent oui, et le vigneron veut recommencer. |
@@ -343,7 +343,7 @@ La compétence de 2027 est la plus vendable hors du vin : tout hôtel, restauran
 ## 9. À trancher par Sam
 
 1. **Le guichet pour les agents.** Veux-tu qu'EnCave devienne l'endroit que les assistants IA interrogent pour tout le vin valaisan ? C'est un annuaire pour machines, et la référence dit « pas de portail EnCave au départ ».
-2. **Le goût des visiteurs.** Acceptes-tu qu'une cave garde ce qu'un visiteur a aimé, avec son accord ? C'est une donnée personnelle de plus que le « strict nécessaire » de la référence.
+2. **Le goût des visiteurs.** Tranché en partie le 25.12.2026 : le souvenir de dégustation peut être envoyé au visiteur, avec son accord (D-154). Restent ouvertes la relance d'achat (E17) et le passeport du goût (idée 7). Question d'origine : acceptes-tu qu'une cave garde ce qu'un visiteur a aimé, avec son accord ? C'est une donnée personnelle de plus que le « strict nécessaire » de la référence.
 3. **La voix du vigneron.** La traduction en direct, oui ou non ? Et la voix clonée d'un vigneron : jamais, ou avec un accord écrit et l'annonce « voix générée par IA » ?
 4. **Le rythme.** Un week-end d'essai par pari en 2027, dans l'ordre de la section 5, après la mise en service de la cave pilote : d'accord ? Sinon, lequel passe en premier ?
 5. **Les partenaires de recherche.** Veux-tu qu'on prépare une prise de contact avec Agroscope, l'Idiap ou la HES-SO Valais pour les idées trop grosses pour toi seul (jumeau de parcelle, atlas du climat) ? Le message partirait en ton nom.
