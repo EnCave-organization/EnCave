@@ -30,8 +30,10 @@
 .ag-resa li{display:flex;align-items:center;gap:var(--space-2);padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:13px;line-height:18px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ag-resa li a{flex:1;min-width:0;color:var(--ink);text-decoration:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Deux pastilles : le nom prend sa ligne, elles se suivent dessous. */
-.ag-resa li:has(.ec-pill + .ec-pill){flex-wrap:wrap}
-.ag-resa li:has(.ec-pill + .ec-pill) a{flex-basis:100%}
+@media (max-width:599px){
+  .ag-resa li:has(.ec-pill + .ec-pill){flex-wrap:wrap}
+  .ag-resa li:has(.ec-pill + .ec-pill) a{flex-basis:100%}
+}
 .ag-resa li[data-glisse]{opacity:.5}
 .ag-card[data-cible],.ag-cell[data-cible]{outline:2px dashed var(--brand-text);outline-offset:2px}
 .ag-reserver{margin-top:var(--space-2)}
