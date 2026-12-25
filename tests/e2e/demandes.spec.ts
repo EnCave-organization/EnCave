@@ -84,17 +84,19 @@ test.describe("E6 — Demandes et assistant", () => {
   });
 });
 
-test("une proposition passée doit être réécrite avant envoi", async ({ page }) => {
+for (const francais of [null, "Bonjour, samedi à 10:00."]) test(`une proposition passée doit être réécrite avant envoi, ${francais ? "avec" : "sans"} lecture en français`, async ({ page }) => {
   const base = new Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://postgres@localhost:5432/encave_e2e" });
   const id = crypto.randomUUID();
   try {
-    await base.query(`insert into demandes (id, cave_id, canal, expediteur_contact, texte, etat, langue, reponse, creneaux)
-      select $1, id, 'email', 'exemple@example.org', 'Samstag?', 'brouillon', 'de', 'Samstag', $2
-      from caves where slug = 'trois-murets'`, [id, JSON.stringify([{ date: "2020-01-01", heure: "10:00", restantes: 12 }])]);
+    await base.query(`insert into demandes (id, cave_id, canal, expediteur_contact, texte, etat, langue, reponse, reponse_fr, creneaux)
+      select $1, id, 'email', 'exemple@example.org', 'Samstag?', 'brouillon', 'de', 'Samstag', $3, $2
+      from caves where slug = 'trois-murets'`, [id, JSON.stringify([{ date: "2020-01-01", heure: "10:00", restantes: 12 }]), francais]);
     await page.goto(CAVE + "/demandes/" + id);
     await expect(page.getByText(/La date proposée est passée/)).toBeVisible();
-    await expect(page.getByText("Traduction non disponible")).toBeVisible();
+    await expect(page.getByText(francais ?? "Traduction non disponible")).toBeVisible();
+    await expect(page.getByText("Brouillon de l'assistant")).toBeVisible();
     await expect(page.getByRole("button", { name: "Envoyer la réponse" })).toHaveCount(0);
+    // La cave repart d'une page blanche : l'ancienne date ne revient pas dans sa réponse.
     await page.getByRole("link", { name: "Écrire moi-même" }).click();
     await expect(page.getByRole("textbox", { name: "Ta réponse" })).toHaveValue("");
   } finally {
