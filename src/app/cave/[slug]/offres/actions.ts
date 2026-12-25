@@ -116,6 +116,7 @@ export async function enregistrerFiche(
   }
   let id: string;
   let languesAjoutees: Langue[] = [];
+  const plus = () => (languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : "");
   if (offreId) {
     id = offreId;
     languesAjoutees = await enregistrerOffre(c, offreId, lu.data);
@@ -155,8 +156,9 @@ export async function enregistrerFiche(
     }
     revalidatePath(chemin(slug));
     // Une nouvelle offre vient d'être créée : on va sur sa page, l'échec y est rappelé.
-    if (raison && offreId) return { message: `${raison} Tu peux réessayer ou écrire le texte toi-même.` };
-    return terminer(`${chemin(slug, id)}?l=${langue}&fait=${raison ? "non-traduite" : "traduite"}`);
+    // Une langue vient d'être publiée par le même enregistrement : la page le dit aussi.
+    if (raison && offreId && !languesAjoutees.length) return { message: `${raison} Tu peux réessayer ou écrire le texte toi-même.` };
+    return terminer(`${chemin(slug, id)}?l=${langue}&fait=${raison ? "non-traduite" : "traduite"}${plus()}`);
   }
   if (intention.startsWith("publier")) {
     const sans = intention === "publier-sans" ? fd.getAll("sansLangue").map(String) as Langue[] : [];
@@ -173,7 +175,7 @@ export async function enregistrerFiche(
     return terminer(`${chemin(slug)}?fait=${sansPhoto ? "publiee-sans-photo" : "publiee"}&offre=${id}`);
   }
   revalidatePath(chemin(slug));
-  return terminer(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}${languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : ""}`);
+  return terminer(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}${plus()}`);
 }
 
 export async function dupliquer(slug: string, offreId: string) {

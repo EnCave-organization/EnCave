@@ -200,7 +200,8 @@ export function languesAPublier(offre: Pick<Offre, "statut" | "languesPubliees" 
     const t = texteDans(offre, l);
     return languesCave.includes(l) && t?.etat === "relu" && !!t.titre.trim();
   };
-  return LANGUES.filter((l) => offre.languesPubliees.includes(l) || prete(l));
+  // Les nouvelles à la fin : la première langue publiée sert de repli et ne doit pas changer.
+  return [...offre.languesPubliees, ...LANGUES.filter((l) => !offre.languesPubliees.includes(l) && prete(l))];
 }
 
 /** Le message après « Enregistrer » : les langues que l'offre vient de gagner. Une offre sans créneau n'est pas encore visible. */
