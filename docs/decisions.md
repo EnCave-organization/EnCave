@@ -892,6 +892,7 @@ maj: 2026-12-25
 **Alternatives écartées :** consignes écrites dans chaque tâche planifiée (invisibles depuis le repo, sans relecture) ; vitesse de la CI et retrait des expériences, cités par Boris Cherny (rien ne montre que ça freine EnCave) ; routine réseaux sociaux (en pause depuis le 5.12).
 **Précise :** D-135, point 2 : les agents restent appelés par le chef de cave, qui se réveille à heure fixe pour ces six routines. D-125 : le contrôle mensuel des domaines passe à la routine ; il reste à lancer à la main avant chaque import du registre.
 **Décidé par :** Sam (point 1), agent (points 2 à 5 ; le 3 proposé à Sam avant)
+**Statut :** active
 
 ## D-138 · 25.12.2026 · Claude (Sonnet 5.6) et Codex relisent toute la PR, à chaque fois
 **Décision :** (1) Sur GitHub, Claude relit avec Sonnet 5.6, et toute la PR : chaque fichier changé, avec le code autour. (2) Codex fait pareil ; Sam le veut sur Sol 6.2. (3) Claude relit à l'ouverture et à chaque push, et poste une vraie review GitHub, visible dans « Reviewers », avec les remarques sur les lignes. Il n'approuve jamais. (4) `REVIEW.md` dit quoi chercher, pour les deux ; Codex y arrive par `AGENTS.md`. (5) Chaque remarque est corrigée ou reçoit une réponse avant le merge. Le verdict du `verificateur` reste le seul qui compte pour merger.
