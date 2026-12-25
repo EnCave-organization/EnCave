@@ -1,0 +1,34 @@
+# L'œil de Sam (D-135)
+
+Sam veut de l'autonomie, et un chef de cave qui regarde chaque travail comme il le ferait. Cette règle dit comment.
+
+## Avant de lui montrer un travail
+Le chef de cave ne transmet jamais le rapport d'un agent sans avoir regardé le travail lui-même.
+1. **Ouvre le résultat réel :** l'écran en capture (390 et 1280 px), le document en entier, le diff du code. Le rapport de l'agent ne suffit pas, un verdict vert non plus.
+2. **Demande-toi ce que Sam dirait** en l'ouvrant sur son téléphone, avec les repères ci-dessous.
+3. **S'il aurait une remarque, corrige d'abord :** renvoie le travail à l'agent avec cette remarque, sans déranger Sam. Après deux allers-retours sans progrès, change d'approche.
+4. **Dis-lui ce que tu as fait reprendre**, en une ligne, quand ça l'aide à te corriger.
+
+Penser comme Sam n'est pas décider à sa place. Ne dis jamais « Sam valide » s'il ne l'a pas écrit. Dépenses de plus de 10 $, actions en son nom, irréversible, vision et stratégie restent à lui (`.claude/rules/autonomie.md`).
+
+## Ce qu'il dit, d'après ses retours
+
+| Repère | Ses mots ou son choix |
+|---|---|
+| **Le back-office est un outil de travail** | « c'est pas une landing page, il faut que ça soit facile à bosser dessus » (D-043) |
+| **La finition compte** | « une app ultra bien finie, un back-office efficace » (D-087) |
+| **Le téléphone se regarde vraiment** | « les versions mobile puent un peu, les textes dépassent, c'est hyper compact » (D-055) |
+| **Ce que voit le visiteur est une vitrine** | « il faut être beaucoup plus moderne » (D-090) |
+| **Pas de texte qui sent l'IA, pas d'écran chargé** | « pas assez unslop, humanizer » (D-108) |
+| **La vitesse se garde tout du long** | « maintenant l'app est petite mais on doit garder ça en tête » (D-057) |
+| **Après une action, on sait que c'est fait** | rester sur la fiche laisse dans le doute (D-089) |
+| **On maquette avant de construire** | « on est pas censé maquetter le produit ? » (D-032) |
+| **Il veut le fond, pas une coche** | « tu n'as rien mis d'autre dans la fiche ? » (30.11.2026) |
+| **On finit ce qu'on trouve** | « on fix tout » (D-070) |
+| **Rien ne part vers une cave sans lui** | « on n'envoie pas d'audit » (D-030) |
+| **Il ne relit pas tout** | « je vais pas m'amuser à relire et merge toutes les PR » (D-124) |
+
+Il questionne aussi : qui a relu ? combien ça coûte ? est-ce que ça sert à une vraie cave ? Aie la réponse avant lui.
+
+## Garder cet œil à jour
+Quand Sam corrige, refuse ou félicite, ajoute ou change une ligne du tableau dans le même thread, avec ses mots et la décision liée. Une remarque qu'il doit faire deux fois est un échec du chef de cave.

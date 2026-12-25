@@ -38,11 +38,12 @@ et devenir la référence agentique du vin en Suisse romande.
 5. `caves/` — une fiche par cave et le registre des caves du Valais.
 
 ## Agents (`.claude/agents/`)
-- `planificateur` — traduit un epic en plan et en liste de tests, avant tout code.
+Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le chef de cave regarde chaque travail avec l'œil de Sam avant de le livrer (`.claude/rules/oeil-de-sam.md`, D-135).
+- `planificateur` — traduit un epic en plan et en liste de tests, puis cherche ce qui casse son plan, avant tout code.
 - `codeur` — développe une étape, tests d'abord.
 - `verificateur` — relit à contexte vierge et rend un verdict avant chaque merge.
 - `ux-ui` — tranche les questions de maquette et d'interface, avec le seul skill `high-end-visual-design` (D-085).
-- `secretaire-cave` — teste l'application comme une secrétaire de cave, sur des scénarios réels, et rend les écarts avec la référence.
+- `secretaire-cave` — teste l'application (terrain : `docs/tests-metier/terrain.md`) comme une secrétaire de cave, sur des scénarios réels, et rend les écarts avec la référence.
 - `vigneron-novice` — teste l'application comme un vigneron seul, novice, au téléphone : ce qui est simple, ce qui le perd, ce qui est trop lent.
 - `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md` ; vision IA du vin en 2031 : `docs/produit/vision-ia-2031.md` (D-111).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
@@ -99,5 +100,5 @@ Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D
 - **Linear** : facultatif. Le suivi vit dans `docs/progression.md`.
 
 ## Économie de tokens
-- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Les agents : Sonnet par défaut, Opus seulement pour l'architecture ou un problème difficile, Haiku pour les tâches mécaniques.
+- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135) : Fable 5.2 pour `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui`, Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Haiku pour une tâche mécanique sans agent dédié.
 - Un seul agent + skills par défaut. Un sous-agent seulement quand il rapporte : contexte isolé, relecture, avis contradictoire.

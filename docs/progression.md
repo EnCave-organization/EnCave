@@ -132,6 +132,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Pas de changement des réglages globaux de Windows ; une correction locale d'abord.
 - Lire Vercel par le connecteur seulement : `vercel env ls` sans session a ouvert une demande d'accès chez lui.
 - Son critère pour le produit : beau, bien fait, utile, rapide et sécurisé.
+- Ses goûts et ses retours, avec ses mots : `.claude/rules/oeil-de-sam.md`.
 
 **À reprendre, quand Sam le demande**
 - Solde affiché au visiteur après un geste commercial (`src/app/v/[slug]/[jeton]/page.tsx:51`, `src/domaine/notifications/regles.ts:233`).
@@ -172,6 +173,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
+
+### 25.12.2026 — Revue des huit agents
+- Demande de Sam : garder les 8 agents, un modèle fixe pour chacun, travail à la demande seulement, et un chef de cave qui regarde chaque résultat comme lui. Fait (D-135) : fiches à jour, règle `.claude/rules/oeil-de-sam.md`, terrain d'essai local (`scripts/terrain-essai.sh`, `docs/tests-metier/terrain.md`), équipe de la factory à jour.
+- Reste : une première campagne des deux testeurs sur le terrain local, à la prochaine demande.
 
 ### 25.12.2026 — Ménage des skills
 - Revue des 24 skills avec Sam : 14 supprimés (réseaux sociaux, design hors `ux-ui`, GSAP inutilisé, `fin-de-session`), 10 gardés. `humanizer` gère le français (`francais.md`). La clôture d'un thread est une liste courte dans `.claude/rules/chef-de-cave.md` (D-133).

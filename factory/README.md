@@ -62,7 +62,7 @@ Tout outil peut alimenter l'étage (GitHub, un thread cloud) s'il écrit ce form
 - **Estimé :** le début d'un travail. C'est la trace précédente sur la même PR, avec un plafond par rôle (`dureeMaxMinutes`).
 - **Déduit :** l'auteur d'un commit, d'après sa signature `Co-Authored-By`. Sans signature connue, il revient au codeur.
 - **Partiel :** Codex réutilise un seul commentaire par PR, on ne voit que sa dernière relecture.
-- **Invisible :** les rôles qui n'écrivent pas sur GitHub (planificateur, contradicteur, UX). Ils restent en pause.
+- **Invisible :** les rôles qui n'écrivent pas sur GitHub (planificateur, UX, testeurs). Ils restent en pause.
 
 ## Les fichiers
 

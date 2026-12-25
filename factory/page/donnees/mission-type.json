@@ -17,17 +17,7 @@
    "etat": "travail",
    "titre": "Une fonctionnalité, de l'idée à la livraison",
    "court": "Écrit le plan",
-   "detail": "Une étape et ses exemples à vérifier",
-   "debut": "2026-12-21T08:38:00.000Z",
-   "fin": "2026-12-21T08:52:00.000Z"
-  },
-  {
-   "id": "ex-3",
-   "agent": "contradicteur",
-   "etat": "travail",
-   "titre": "Une fonctionnalité, de l'idée à la livraison",
-   "court": "Cherche les failles",
-   "detail": "Analyse indépendante, sans voir le plan",
+   "detail": "Une étape, ses exemples à vérifier, ses contre-exemples",
    "debut": "2026-12-21T08:38:00.000Z",
    "fin": "2026-12-21T08:52:00.000Z"
   },
@@ -54,16 +44,6 @@
   {
    "id": "ex-6",
    "agent": "planificateur",
-   "etat": "reunion",
-   "titre": "Une fonctionnalité, de l'idée à la livraison",
-   "court": "Arbitrage",
-   "detail": "Chaque objection est acceptée ou réfutée, preuve à l'appui",
-   "debut": "2026-12-21T08:52:00.000Z",
-   "fin": "2026-12-21T09:06:00.000Z"
-  },
-  {
-   "id": "ex-7",
-   "agent": "contradicteur",
    "etat": "reunion",
    "titre": "Une fonctionnalité, de l'idée à la livraison",
    "court": "Arbitrage",
