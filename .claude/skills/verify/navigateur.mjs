@@ -47,8 +47,18 @@ export async function ouvrir({ surface = "telephone", compte } = {}) {
   const capture = async (nom) => {
     const chemin = `${DOSSIER}/${nom}.png`;
     await page.waitForTimeout(800); // les animations d'entrée sont finies
+    // Le back-office défile dans .main, pas dans la page : on mesure là, et on agrandit la fenêtre le temps de la photo.
+    const { cache, debord } = await page.evaluate(() => {
+      const zones = [...document.querySelectorAll(".main, .connexion")];
+      return {
+        cache: Math.max(0, ...zones.map((z) => z.scrollHeight - z.clientHeight)),
+        debord: Math.max(0, ...[document.documentElement, ...zones].map((z) => z.scrollWidth - z.clientWidth)),
+      };
+    });
+    const taille = page.viewportSize();
+    await page.setViewportSize({ width: taille.width, height: taille.height + cache });
     await page.screenshot({ path: chemin, fullPage: true });
-    const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await page.setViewportSize(taille);
     console.log(`${chemin}${debord > 0 ? ` — DÉBORDE de ${debord} px` : ""}`);
   };
   return { navigateur, contexte, page, erreurs, capture };
