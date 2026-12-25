@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
-import { proposerTraduction } from "@/db/offres";
+import { enregistrerOffre, OffrePerimee, proposerTraduction } from "@/db/offres";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
 import { enregistrerFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
@@ -30,4 +30,19 @@ it("la langue remplacée par une proposition à relire n'est pas annoncée visib
 it("proposition refusée : le texte de la cave est resté, il est annoncé", async () => {
   vi.mocked(proposerTraduction).mockRejectedValueOnce(new TraductionImpossible("L'IA ne répond pas."));
   await expect(enregistrerFiche("cave", "1", {}, fiche())).rejects.toThrow(/\?l=de&fait=non-traduite&plus=de,en$/);
+});
+
+it("offre modifiée dans un autre onglet : rien n'est traduit ni publié, la fiche propose de recharger", async () => {
+  vi.mocked(enregistrerOffre).mockRejectedValueOnce(new OffrePerimee());
+  const fd = fiche();
+  fd.set("version", "2026-12-25T10:00:00.000Z");
+  expect(await enregistrerFiche("cave", "1", {}, fd)).toEqual({ perimee: true });
+  expect(vi.mocked(enregistrerOffre).mock.calls[0][4]).toBe("2026-12-25T10:00:00.000Z");
+  expect(proposerTraduction).not.toHaveBeenCalled();
+});
+
+it("proposition refusée sans langue publiée : la fiche rechargée le dit quand même", async () => {
+  vi.mocked(enregistrerOffre).mockResolvedValueOnce([]);
+  vi.mocked(proposerTraduction).mockRejectedValueOnce(new TraductionImpossible("L'IA ne répond pas."));
+  await expect(enregistrerFiche("cave", "1", {}, fiche())).rejects.toThrow(/\?l=de&fait=non-traduite$/);
 });

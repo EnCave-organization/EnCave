@@ -14,6 +14,10 @@ export function lienOuvrirCave(): string {
 /** « Voir une démo » : le film d'une minute (D-103). */
 export const LIEN_FILM_DEMO = "/demo";
 
+/** Les pages légales d'EnCave, acceptées à l'ouverture d'une cave (D-099). */
+export const LIEN_CONDITIONS = "/conditions";
+export const LIEN_CONFIDENTIALITE = "/confidentialite";
+
 /** « Déjà client ? Se connecter ». */
 export const LIEN_CONNEXION = "/connexion";
 

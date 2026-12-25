@@ -1,12 +1,20 @@
-import { ESSAI_INSCRIPTION } from "@/lib/offre-commerciale";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { Icone } from "@/composants/icones";
+import { ESSAI_INSCRIPTION } from "@/lib/offre-commerciale";
+import { lienContact } from "../(vitrine)/liens";
 
 export const metadata = { title: "Conditions d'utilisation · EnCave" };
 
 /** Texte provisoire (D-099) : honnête sur son état, remplacé par Sam avec les mentions légales. */
 export default function PageConditions() {
+  const contact = lienContact();
   return (
     <main className="texte-legal">
+      <Link className="backlink" href="/">
+        <Icone icone={ChevronLeft} />
+        Accueil
+      </Link>
       <p className="mark">EnCave</p>
       <h1 className="title-page">Conditions d&apos;utilisation</h1>
       <p className="sum">
@@ -18,9 +26,11 @@ export default function PageConditions() {
         <li>Tu restes responsable de ce que tu publies (offres, prix, photos, textes) et des réservations que tu confirmes.</li>
         <li>{ESSAI_INSCRIPTION}</li>
       </ul>
-      <p className="quiet">
-        Une question avant de continuer ? Écris-nous depuis la <Link href="/">page d&apos;accueil</Link>.
-      </p>
+      {contact && (
+        <p className="quiet">
+          Une question avant de continuer ? <a href={contact}>Écris-nous</a>.
+        </p>
+      )}
     </main>
   );
 }

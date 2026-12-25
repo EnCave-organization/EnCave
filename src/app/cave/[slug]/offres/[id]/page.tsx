@@ -88,7 +88,7 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
           </span>
         </div>
       )}
-      <FicheOffre paiementDisponible={enLigneDisponible(cave)} cave={{ adresse: cave.adresse, langues: cave.langues }} key={offre.modifieeLe.toISOString()} slug={slug} offreId={offre.id} offre={offre} ageMaxEnfant={cave.ageMaxEnfant} etatInitial={etatInitial} langueInitiale={langueInitiale} photos={offre.photos} />
+      <FicheOffre paiementDisponible={enLigneDisponible(cave)} cave={{ adresse: cave.adresse, langues: cave.langues }} key={offre.modifieeLe.toISOString()} version={offre.modifieeLe.toISOString()} slug={slug} offreId={offre.id} offre={offre} ageMaxEnfant={cave.ageMaxEnfant} etatInitial={etatInitial} langueInitiale={langueInitiale} photos={offre.photos} />
       {message && <Toast key={fait as string} texte={message} />}
     </>
   );

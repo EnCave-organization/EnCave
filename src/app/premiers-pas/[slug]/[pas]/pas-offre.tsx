@@ -23,11 +23,13 @@ export async function PasOffre({ cave, offreDemandee, dictee }: { cave: CaveConn
         <Dictaphone slug={cave.slug} action={dicterPremiereOffre.bind(null, cave.slug)} />
       </div>
       <FormulaireOffre
+        key={existante ? `${existante.id}-${existante.modifieeLe.toISOString()}` : "neuve"}
         slug={cave.slug}
         modeles={affiches}
         dictee={dictee}
         depart={{
           offreId: existante?.id ?? "",
+          version: existante?.modifieeLe.toISOString() ?? "",
           titre: existante ? titreOffre(existante) : "",
           prix: prix ? String(prix / 100).replace(".", ",") : "",
           duree: existante?.dureeMinutes ?? cave.offreDureeMinutesDefaut ?? DUREE_PREMIERE_OFFRE.defaut,

@@ -211,3 +211,30 @@ test("une cave ou une offre inconnue donne une page introuvable", async ({ page 
   await page.goto(`${CAVE}/pas-un-identifiant`);
   await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
 });
+
+test("la même offre dans deux onglets : le plus ancien n'écrase rien et propose de recharger", async ({ page, context }) => {
+  await page.goto(CAVE);
+  await page.getByRole("link", { name: "Dégustation des cépages autochtones" }).first().click();
+  await expect(page.getByRole("button", { name: "Enregistrer", exact: true })).toBeVisible();
+  const ancien = await context.newPage();
+  await ancien.goto(page.url());
+  const infos = (p: Page) => p.getByLabel("Informations pratiques");
+  const texte = `Parking derrière la cave ${Date.now()}`;
+  await infos(ancien).fill("Écrit dans le vieil onglet");
+  await infos(page).fill(texte);
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page).toHaveURL(/\/offres\?/);
+  await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(ancien.getByText("Pas enregistré")).toBeInViewport();
+  await expect(infos(ancien)).toHaveValue("Écrit dans le vieil onglet");
+  // Insister ne passe pas, et ne perd pas la saisie.
+  await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(ancien.getByRole("button", { name: "Enregistrer", exact: true })).toBeEnabled();
+  await expect(ancien.getByText("Pas enregistré")).toBeInViewport();
+  await expect(infos(ancien)).toHaveValue("Écrit dans le vieil onglet");
+  await ancien.getByRole("link", { name: "Recharger l'offre" }).click();
+  await expect(infos(ancien)).toHaveValue(texte);
+  await infos(ancien).fill(`${texte} bis`);
+  await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(ancien).toHaveURL(/\/offres\?/);
+});

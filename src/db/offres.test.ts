@@ -11,6 +11,7 @@ import {
   creerOffre,
   creerOffreAvecCreneaux,
   OffreIntrouvable,
+  OffrePerimee,
   dicterOffre,
   dupliquerOffre,
   enregistrerOffre,
@@ -576,5 +577,37 @@ describe("Pilote — une langue arrive après la publication", () => {
     const id = await creerOffre({ ...caveA, langues: ["fr"] }, saisie(), b);
     expect(await enregistrerOffre(caveA, id, saisie({ traductions: [de] }), b)).toEqual([]);
     expect(await lireOffre(caveA.id, id, b)).toMatchObject({ statut: "brouillon", languesPubliees: ["fr"] });
+  });
+});
+
+describe("la même offre ouverte dans deux onglets", () => {
+  const versionDe = async (id: string) => (await lireOffre(caveA.id, id, b))!.modifieeLe.toISOString();
+
+  it("l'onglet le plus ancien est refusé et n'efface rien ; rechargé, il enregistre", async () => {
+    const id = await creerOffre(caveA, saisie({ prix: "25" }), b);
+    const affichee = await versionDe(id);
+    await enregistrerOffre(caveA, id, saisie({ prix: "32" }), b, affichee);
+    await expect(enregistrerOffre(caveA, id, saisie({ titre: "Autre titre", prix: "25" }), b, affichee)).rejects.toThrow(OffrePerimee);
+    const o = (await lireOffre(caveA.id, id, b))!;
+    expect(o.prixCentimes).toBe(3200);
+    expect(o.textes[0].titre).toBe("Dégustation");
+    await enregistrerOffre(caveA, id, saisie({ titre: "Autre titre", prix: "32" }), b, o.modifieeLe.toISOString());
+    expect((await lireOffre(caveA.id, id, b))!.textes[0].titre).toBe("Autre titre");
+  });
+
+  it("deux enregistrements au même instant : un seul passe", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const affichee = await versionDe(id);
+    const r = await Promise.allSettled(["30", "31"].map((prix) => enregistrerOffre(caveA, id, saisie({ prix }), b, affichee)));
+    expect(r.map((x) => x.status).sort()).toEqual(["fulfilled", "rejected"]);
+  });
+
+  it("un formulaire sans version (page d'avant la mise à jour) est refusé ; une photo ajoutée ne périme pas la fiche", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    await expect(enregistrerOffre(caveA, id, saisie(), b, "")).rejects.toThrow(OffrePerimee);
+    const affichee = await versionDe(id);
+    await ajouterPhoto(caveA.id, id, new Blob(["x"], { type: "image/jpeg" }), { deposer: async () => "https://exemple.test/p.jpg", supprimer: async () => undefined }, b);
+    await enregistrerOffre(caveA, id, saisie({ prix: "40" }), b, affichee);
+    expect((await lireOffre(caveA.id, id, b))!.prixCentimes).toBe(4000);
   });
 });
