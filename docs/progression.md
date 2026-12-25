@@ -33,8 +33,8 @@ maj: 2026-12-25
 
 **Agents**
 - [ ] **Avant la première cave pilote** : les points 1 à 10 de [[pilote]], et les ajouts de D-146 listés au même endroit. Les corrections de l'application (1 et 3 à 6) sont en cours dans le thread « Trouver ce qui manque au pilote », plan `docs/produit/plans/corrections-pilote.md` : ne pas les reprendre ailleurs ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain qu'elle demande est la PR C.
-- [ ] **Pris le 25.12.2026, ne pas reprendre :** pages légales, deux onglets, PR A, brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP » ; PR C par « Créer une cave d'essai ordinaire ».
+- [ ] **La file des codeurs** (D-152) : une seule liste ordonnée, en tête de [[produit/prochains-sujets]], avec la routine qui prend chaque ligne. Plans et tests dans [[produit/plans/mvp-suite]]. La semaine jouée comme une vraie cave est prise par le thread « Trouver ce qui manque au pilote » ; le terrain est prêt : `scripts/terrain-essai.sh ordinaire` ([[tests-metier/terrain]]).
+- [ ] **Pris le 25.12.2026, ne pas reprendre :** pages légales, deux onglets, PR A, brouillon allemand de l'assistant, PR D, B, E et F par le thread « Coder la suite du MVP ».
 - [ ] **Libre pour « Reste à faire » :** PR G, `pnpm cave:bilan`, une fois A et D mergées.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -116,6 +116,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
+- Aujourd'hui, liste « Pour aller plus loin » d'une cave inscrite, à 390 px : la pastille « Bientôt » dépasse de son fond (vu le 25.12.2026).
 - Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
 - `src/db/reservations.test.ts:330` (recherche par numéro « 1032 ») a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts:69` instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
@@ -152,6 +153,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 25.12.2026 — Un terrain d'essai comme une vraie cave
+- Une cave ordinaire se joue maintenant sur la machine : inscription, code lu dans un dossier, vérification, réservation en allemand, rappel et résumé du soir, sans qu'un e-mail parte. Rien n'a changé dans l'application.
+
 ### 25.12.2026 — Préparer les étapes suisses
 - Demande de Sam : donner la roadmap suisse au tech lead et à « l'analyste » (le `directeur-produit`) pour préparer la suite à 1, 3 et 5 ans. Rendu dans [[produit/preparer-la-suisse]] (D-150). Vaud passe avant l'application en allemand.
 - Trouvé en route : une dégustation payante semble demander une autorisation de la commune en Valais. Ajouté à [[pilote]].
@@ -169,11 +173,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demande de Sam : un agent ambitieux qui alimente la roadmap et, à terme, pilote la routine « Avancer la roadmap ». Fait (D-144), avec sa première liste. À juger après deux semaines.
 - Sam accepte les alertes sur le téléphone et le bilan du mois : dans la référence (E4.7, E4.8, D-145), maquettes à faire.
 
-### 25.12.2026 — Skill `verify`
-- Demande de Sam, d'après un conseil de Boris Cherny (Claude Code) : donner à Claude un moyen de vérifier son travail. `/verify` lance le terrain d'essai, joue le parcours, essaie de casser et regarde les captures. Obligatoire pour le codeur et le vérificateur quand l'application change (D-140).
-- Premier essai : la correction des doubles réservations (#148) tient. Le terrain d'essai créait une base sans UTF-8, où « Müller » était introuvable : corrigé dans `scripts/terrain-essai.sh`.
-
 ### Avant
+- 25.12.2026 — Skill `verify` : lancer l'application et essayer de la casser avant un merge qui la change (D-140).
 - 25.12.2026 — La file des codeurs : demande de Sam, avis du `directeur-produit` et du `tech-lead`, sept PR planifiées, recoupées avec le pilote et la Suisse (D-152). Trouvé en route : en réel, la démo aurait envoyé de vrais e-mails.
 - 25.12.2026 — Deux routines d'avancement, deux fois par jour chacune (D-142) ; à juger après une semaine : ce qu'elles ont fini, et leur part de l'abonnement.
 - 25.12.2026 — Table ronde demandée par Sam sur ce qui manque pour le pilote : six corrections, quatre points autour, quatre réponses de Sam ([[pilote]], D-141). Sam a validé trois caves dans l'ordre (D-148).
