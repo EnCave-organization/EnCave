@@ -94,10 +94,12 @@ export default async function PageReglagesPresentation({ params }: PageProps<"/c
                 <input className="ec-input" name="parkingPlaces" inputMode="numeric" pattern="\d*" defaultValue={cave.parkingPlaces ?? ""} placeholder="6" />
                 <span className="ec-help">0 s&apos;il n&apos;y en a pas. Vide : rien n&apos;est affiché.</span>
               </label>
-              <label className="ec-chip">
-                <input type="checkbox" name="accueilCars" value="oui" defaultChecked={cave.accueilCars} />
-                Un car de groupe peut venir jusqu&apos;à la cave
-              </label>
+              <div className="jours">
+                <label className="ec-chip">
+                  <input type="checkbox" name="accueilCars" value="oui" defaultChecked={cave.accueilCars} />
+                  Un car de groupe peut venir jusqu&apos;à la cave
+                </label>
+              </div>
               <p className="ec-help">L&apos;adresse de la cave s&apos;affiche aussi.</p>
             </div>
           </section>

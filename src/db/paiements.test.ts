@@ -7,13 +7,13 @@ import { caves, demandes, messagesVisiteur, offres, paiements, reservations } fr
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, creerReservation, SaisieReservationRefusee } from "./reservations";
-import { annulerParVisiteur } from "./lien-personnel";
+import { annulerParVisiteur, lireParJeton } from "./lien-personnel";
 import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
-import { envoyerPourCave } from "./notifications";
+import { apercuMessage, envoyerPourCave } from "./notifications";
 import { confirmerPaiement, libererPaiementsExpires, lirePaiementVisiteur, lireReleve, rembourserManuellement } from "./paiements";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { signerFormulaire } from "@/domaine/module/regles";
-import { configEnvoi } from "@/domaine/notifications/regles";
+import { configEnvoi, montantVisiteur } from "@/domaine/notifications/regles";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { MESSAGES_PAIEMENT, totauxReleve } from "@/domaine/paiement/regles";
 import type { Email } from "@/connecteurs/brevo/client";
@@ -225,6 +225,27 @@ describe("E8.3 et E8.4 — rembourser", () => {
     const ms = await mouvements(cave, r.id);
     expect(ms.filter((m) => m.sens === "remboursement").map((m) => m.montantCentimes)).toEqual([1000, 4000]);
     expect(await refus(rembourserManuellement(cave, r.id, 100, "", MAINTENANT, b))).toBe(MESSAGES_PAIEMENT.rien);
+  });
+
+  it("après un geste commercial, ni le lien du visiteur ni ses messages ne réclament de solde", async () => {
+    const cave = await nouvelleCave("pay-geste");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const r = await reserver(cave, o);
+    await confirmerPaiement(cave, r.jeton, "carte", MAINTENANT, b);
+    const lu = async () => {
+      const v = (await lireParJeton(cave, r.jeton, MAINTENANT, b))!;
+      const m = (await messages(cave, r.id)).find((x) => x.type === "confirmation")!;
+      return { lien: montantVisiteur(v.montantCentimes, v.paye, "fr"), message: (await apercuMessage(cave, m.id, b))!.texte };
+    };
+    await rembourserManuellement(cave, r.id, 1000, "Geste commercial", MAINTENANT, b);
+    const partiel = await lu();
+    expect(partiel.lien).toMatch(/^40 CHF payés en ligne \([^)]+\)$/);
+    expect(partiel.message).toContain(partiel.lien);
+    expect(partiel.message).not.toContain("sur place");
+    await rembourserManuellement(cave, r.id, 4000, "Tout rendu", MAINTENANT, b);
+    const tout = await lu();
+    expect(tout.lien).toBe("50 CHF");
+    expect(tout.message).not.toContain("sur place");
   });
 
   it("sur place : rien en ligne, la réservation est confirmée tout de suite", async () => {

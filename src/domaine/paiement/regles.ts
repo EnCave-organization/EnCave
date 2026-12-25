@@ -60,15 +60,36 @@ export function payeNet(ms: Mouvement[]): number {
   return ms.filter(compte).reduce((n, m) => n + (m.sens === "encaissement" ? m.montantCentimes : -m.montantCentimes), 0);
 }
 
+type MouvementCible = Mouvement & { reference: string; cible: string };
+
+const renduSur = (e: MouvementCible, ms: MouvementCible[]) =>
+  ms.filter((r) => r.sens === "remboursement" && r.cible !== "" && r.cible === e.reference && compte(r)).reduce((n, r) => n + r.montantCentimes, 0);
+
+/**
+ * Ce que le visiteur a versé en ligne, sans déduire ce que la cave lui a rendu. Un paiement rendu en entier
+ * (payé en double) ne compte pas, tant qu'il en reste un autre.
+ */
+export function verseEnLigne(ms: MouvementCible[]): number {
+  const encaisses = ms.filter((m) => m.sens === "encaissement" && m.etat === "reussi");
+  const gardes = encaisses.filter((e) => renduSur(e, ms) < e.montantCentimes);
+  return (gardes.length ? gardes : encaisses).reduce((n, e) => n + e.montantCentimes, 0);
+}
+
+/**
+ * Le solde que l'on réclame au visiteur : ce qu'il n'a jamais versé. Un remboursement peut être un geste commercial :
+ * il ne redevient pas une dette. S'il reste un doute, la fiche de la cave dit « solde à vérifier » (D-080).
+ */
+export const soldeVisiteur = (total: number, verse: number) => Math.max(0, total - verse);
+
 /**
  * Le paiement Stripe à rembourser : celui qui a le plus à rendre. Un paiement en double, déjà rendu,
  * n'est jamais visé une seconde fois (audit n° 6). Vide s'il n'y a rien chez Stripe.
  */
-export function cibleStripe(ms: (Mouvement & { fournisseur: string; reference: string; cible: string })[]): string {
+export function cibleStripe(ms: (MouvementCible & { fournisseur: string })[]): string {
   let meilleur = { pi: "", reste: 0 };
   for (const e of ms) {
     if (e.sens !== "encaissement" || e.etat !== "reussi" || e.fournisseur !== "stripe") continue;
-    const rendu = ms.filter((r) => r.sens === "remboursement" && r.cible === e.reference && compte(r)).reduce((n, r) => n + r.montantCentimes, 0);
+    const rendu = renduSur(e, ms);
     if (e.montantCentimes - rendu > meilleur.reste) meilleur = { pi: e.reference, reste: e.montantCentimes - rendu };
   }
   return meilleur.pi;
