@@ -29,10 +29,14 @@ export async function ouvrir({ surface = "telephone", compte } = {}) {
   page.on("pageerror", (e) => erreurs.push(`page : ${e.message}`));
   page.on("console", (m) => m.type() === "error" && erreurs.push(`console : ${m.text()}`));
   page.on("response", (r) => r.status() >= 400 && erreurs.push(`${r.status()} ${r.url()}`));
-  // Une session gardée peut être morte (essai de déconnexion) : la cave renvoie alors à /connexion.
-  if (compte) await page.goto(session ? CAVE : `${ADRESSE}/connexion`);
-  if (compte && new URL(page.url()).pathname.startsWith("/connexion")) {
-    await page.getByLabel("Adresse e-mail").fill(COMPTES[compte]);
+  // Une session gardée peut être morte (essai de déconnexion) : la cave renvoie alors à /connexion, juste après le chargement.
+  const adresseEmail = page.getByLabel("Adresse e-mail");
+  if (compte) {
+    await page.goto(session ? `${CAVE}/compte` : `${ADRESSE}/connexion`);
+    await page.getByRole("button", { name: "Se déconnecter" }).or(adresseEmail).first().waitFor();
+  }
+  if (compte && (await adresseEmail.isVisible())) {
+    await adresseEmail.fill(COMPTES[compte]);
     await page.getByRole("button", { name: "Recevoir mon code" }).click();
     const code = (await page.getByText(/ton code est \d{3} \d{3}/).textContent()).match(/(\d{3}) (\d{3})/).slice(1).join("");
     await page.getByLabel("Chiffre 1 sur 6").fill(code);
