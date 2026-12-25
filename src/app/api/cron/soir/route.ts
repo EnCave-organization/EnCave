@@ -35,7 +35,10 @@ export async function GET(req: Request) {
   const reponses = await traiter("Réponses", () => reprendreReponses());
 
   if (alertes.length) await alerter(alertes).catch((e) => console.error("Envoi du bilan du soir impossible.", e));
-  return Response.json({ paiements, remboursements, envois, reponses, erreurs }, { status: erreurs ? 500 : 200 });
+  const bilan = { paiements, remboursements, envois, reponses, erreurs };
+  // Trace lue par la routine « Garde du soir » (`.claude/routines.md`) : sans elle, un passage réussi est invisible chez Vercel.
+  console.log("Tâche du soir terminée.", JSON.stringify(bilan));
+  return Response.json(bilan, { status: erreurs ? 500 : 200 });
 }
 
 async function alerter(lignes: string[]) {

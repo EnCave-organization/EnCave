@@ -54,10 +54,13 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 
 ## Skills
 - `/decision` — enregistre une décision au registre.
-- `/verify` — lance l'application en local et essaie de la casser, comme une vraie cave et un vrai visiteur. **Obligatoire avant chaque merge qui change l'application (D-136).**
+- `/verify` — lance l'application en local et essaie de la casser, comme une vraie cave et un vrai visiteur. **Obligatoire avant chaque merge qui change l'application (D-138).**
 - `/fiche-cave` — crée ou met à jour la fiche d'une cave via recherche web.
 - Skills tiers (sources dans `docs/skills-tiers/`) : `grilling` pour passer un plan au crible, `humanizer` contre les tics d'écriture IA, en français et en anglais (D-133), `high-end-visual-design`, seul skill de design de l'agent `ux-ui` (D-085), `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger` et `gsap-performance` pour les animations de la vitrine, `video` pour les films (HyperFrames).
 - **Fin de thread** : pas de skill, la liste est dans `.claude/rules/chef-de-cave.md` (D-133).
+
+## Routines
+Six tâches à heure fixe entretiennent le projet sans que Sam demande : consignes, horaires et limites dans `.claude/routines.md` (D-136).
 
 ## Structure du repo
 ```
@@ -83,7 +86,7 @@ docs/skills-tiers/            sources et licences des skills tiers
 caves/                        fiches caves et registre.csv
 src/app/                      l'application Next.js (écrans)
 tests/e2e/                    parcours Playwright (390 px)
-.claude/                      agents, rules, skills, settings
+.claude/                      agents, rules, skills, routines, settings
 .github/workflows/            CI (types, lint, tests) et relecture Claude des PR
 vercel.json                   déploiement : main seulement, à Francfort (D-044)
 ```
