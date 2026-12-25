@@ -38,6 +38,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Seul le nom ouvre la fiche, 20 px de haut | Aujourd'hui, Agenda | Petit |
 | Un groupe plus grand que l'offre ne tient que par « Forcer la saisie » ; mots à changer : « forcer », « créneau », « canal » | Nouvelle réservation | Petit |
 | Demande du vendredi soir pour le samedi : la relance « Demande en attente » ne part qu'après 48 h, donc après la visite. L'alerte immédiate et « À faire » restent | Alertes à la cave | À cadrer |
+| Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
 | La page personnelle d'une demande refusée ou retirée parle encore d'une réservation annulée | Lien personnel | Petit |
 
