@@ -9,7 +9,7 @@ maj: 2026-12-25
 > Rapports complets et captures : fichiers du projet, dossier `pilote/`. Réglages du passage en réel : [[technique/bascule-reel]].
 
 ## Verdict
-Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manque **six corrections dans l'application, quatre points autour, les ajouts de D-146, et cinq réponses de Sam**. Les corrections sont lancées (D-141).
+Le cœur tient : noter un appel, passer de 12 à 15, annuler, voir la liste du jour, répondre en allemand. Il manque **six corrections dans l'application, quatre points autour, les ajouts de D-146, et quatre réponses de Sam**. Les corrections sont lancées (D-141).
 
 Le tech lead disait « aucun changement de l'application ne bloque ». Les deux testeurs montrent le contraire : une réservation prise au téléphone peut être impossible à noter ou se perdre. Le chef de cave retient l'avis des testeurs.
 
@@ -31,7 +31,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | # | Manque | Qui |
 |---|---|---|
 | 7 | **Être prévenu avant la cave quand le site tombe.** Aujourd'hui, un seul contrôle, à 18 h 55. Un service gratuit qui regarde la page toutes les 5 minutes et écrit à Sam | Agent prépare, Sam ouvre le compte |
-| 8 | **Ne plus mettre en production la veille d'un samedi.** Chaque merge de code déploie et rejoue les migrations. Proposé dès la première cave : rien du vendredi midi au dimanche soir, sauf réparation urgente. Les routines qui mergent suivent la même règle | Chef de cave |
+| 8 | **Ne plus mettre en production la veille d'un samedi.** Chaque merge de code déploie et rejoue les migrations. Décidé pour le jour où la première cave est en service (D-141) : rien du vendredi midi au dimanche soir, sauf réparation urgente. Les routines qui mergent suivent la même règle | Chef de cave |
 | 9 | **Restauration d'essai** de la sauvegarde (S2). Le tech lead la jugeait reportable, car la machine la refait chaque nuit. Gardée : elle prouve aussi que la phrase secrète est bonne | Agent. La phrase de Sam ne se colle jamais dans le fil : elle passe par un secret de l'environnement, retiré après l'essai |
 | 10 | **Relevé de départ**, au début du rendez-vous, avant l'inscription : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
 
@@ -45,11 +45,11 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 À régler le jour de la mise en service, sans code : un **délai minimum de réservation** plus long que les 2 heures de départ si la cave lit peu ses e-mails, et la **confirmation immédiate**, parce qu'un visiteur n'est pas prévenu quand sa demande reste sans réponse.
 
 ### Ce que Sam doit donner
-1. **La première cave.** Sam propose trois caves le 25.12.2026. Ordre recommandé, d'après leurs sites et le registre :
-   - **Ardévaz, famille Boven (Chamoson) :** une personne à l'administration, sept expériences, trois langues. Un outil de réservation a été repéré sur le site (relevé du 2.12.2026) : lui demander s'il sert vraiment.
-   - **Cave du Portail, Samuel Luisier (Fully) :** petite équipe, soirées dans les vignes, aucun outil de réservation vu. Première si Ardévaz est déjà bien servie.
-   - **Pierre-Elie Carron (Fully et Saint-Pierre-de-Clages) :** seul, 10 personnes au plus, aucune offre sur son site.
-   - Leur nombre de demandes par mois n'est pas connu : première question à poser. Gilliard vient plus tard.
+1. ~~La première cave~~ : **réglé, Sam a validé l'ordre le 25.12.2026** (D-148). Aucune n'est encore contactée. Faits relevés sur leurs sites le même jour :
+   - **Ardévaz, famille Boven (Chamoson) :** une personne à l'administration ([la cave](https://boven.ch/cave-ardevaz/)), sept [expériences](https://boven.ch/experiences/), trois langues. Un outil de réservation a été repéré sur le site (relevé du 2.12.2026) : lui demander s'il sert vraiment.
+   - **Cave du Portail, Samuel Luisier (Fully) :** soirées dans les vignes, contact par e-mail et téléphone, aucun outil de réservation vu sur [le site](https://www.cave-du-portail.ch/) ; taille de l'équipe inconnue. Première si Ardévaz est déjà bien servie.
+   - **Pierre-Elie Carron (Fully et Saint-Pierre-de-Clages) :** 10 personnes au plus et des visites d'après le registre, mais aucune offre vue sur [son site](https://www.pec-vins.ch/).
+   - Leur nombre de demandes par mois n'est pas connu : première question à poser. Gilliard, avec Julien, reste possible ensuite.
 2. **Nom, adresse, e-mail et IDE** pour l'accord et les textes légaux, l'autorisation d'activité accessoire avant de signer, et les trous de l'accord : préavis, remise des données, annexe sur les données.
 3. **Vercel Pro** (20 $ par mois, déjà accepté, D-041) **et Neon Launch** (à l'usage, 0,106 $ par CU-heure, sans minimum). La base gratuite s'arrête après 100 « CU-heures » dans le mois, soit environ 400 heures allumée à la plus petite taille. Dans Neon, régler ensuite le retour en arrière sur 7 jours : 1 jour par défaut ([Neon](https://neon.com/docs/introduction/plans)).
 4. **Un contact pour les caves** (téléphone ou WhatsApp) et un délai de réponse le samedi.

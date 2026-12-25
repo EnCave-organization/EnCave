@@ -5,6 +5,7 @@
 import type { ModePaiement } from "@/domaine/paiement/choix";
 import {
   LANGUE_DE_SAISIE,
+  LANGUES,
   LIBELLES_LANGUE,
   MODES_AVEC_PRIX,
   type Confirmation,
@@ -187,6 +188,29 @@ export function retirerLangues(offre: Offre, langues: Langue[]): Offre {
     ...offre,
     languesPubliees: offre.languesPubliees.filter((l) => l === LANGUE_DE_SAISIE || !langues.includes(l)),
   };
+}
+
+/**
+ * Une offre publiée gagne toute langue de la cave dont le texte est relu, avec un titre (E1.7, pilote).
+ * Rien n'est jamais retiré, et un brouillon ne change pas : ses langues se choisissent en le publiant.
+ */
+export function languesAPublier(offre: Pick<Offre, "statut" | "languesPubliees" | "textes">, languesCave: readonly Langue[]): Langue[] {
+  if (offre.statut !== "publiee") return offre.languesPubliees;
+  const prete = (l: Langue) => {
+    const t = texteDans(offre, l);
+    return languesCave.includes(l) && t?.etat === "relu" && !!t.titre.trim();
+  };
+  // Les nouvelles à la fin : la première langue publiée sert de repli et ne doit pas changer.
+  return [...offre.languesPubliees, ...LANGUES.filter((l) => !offre.languesPubliees.includes(l) && prete(l))];
+}
+
+/** Le message après « Enregistrer » : les langues que l'offre vient de gagner. Une offre sans créneau n'est pas encore visible. */
+export function messageLanguesAjoutees(langues: readonly Langue[], etat: EtatOffre): string | null {
+  if (!langues.length || (etat !== "reservable" && etat !== "sans_creneau")) return null;
+  const noms = langues.map((l) => `en ${LIBELLES_LANGUE[l].toLowerCase()}`).join(" et ");
+  return etat === "reservable"
+    ? `Offre enregistrée. Elle est maintenant visible aussi ${noms}.`
+    : `Offre enregistrée. Elle sera visible aussi ${noms} dès qu'elle aura un créneau à venir.`;
 }
 
 /**

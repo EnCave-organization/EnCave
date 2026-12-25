@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, membres, offreHoraires } from "./schema";
-import { dicterOffre, ecrirePremiereOffre, listerOffres, lireOffre, trouverCave, type Cave } from "./offres";
+import { dicterOffre, ecrirePremiereOffre, enregistrerOffre, listerOffres, lireOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, remplacerHoraires, SaisieCalendrierRefusee } from "./calendrier";
 import { creerReservation } from "./reservations";
 import { changerLogo, ReglageModuleRefuse } from "./en-ligne";
@@ -167,6 +167,20 @@ describe("pas 2 : la première offre", () => {
     expect(liste).toHaveLength(1);
     expect(liste[0]).toMatchObject({ statut: "publiee", prixCentimes: 3200, personnesMax: 10 });
     expect(liste[0].textes[0].titre).toBe("Dégustation de 7 vins");
+  });
+
+  it("Pilote : l'allemand relu arrive quand la cave le coche au premier pas, et le retour au pas 2 ne le retire pas", async () => {
+    const cave = await nouvelleCave("pp-allemand", ["fr"]);
+    const r = await ecrirePremiereOffre(cave, saisieDe(cave), { offreId: null, mode: "reguliers" }, b);
+    if (!r.ok) throw new Error("refusé");
+    await enregistrerOffre(cave, r.id, { ...saisieDe(cave), traductions: [{ langue: "de", titre: "Degustation von 5 Weinen", description: "", lieu: "", etat: "relu" }] }, b);
+    const publiees = async () => (await lireOffre(cave.id, r.id, b))!.languesPubliees;
+    expect(await publiees()).toEqual(["fr"]);
+    await enregistrerPas1(cave.id, { langues: ["fr", "de"], jours: null, adresse: null }, b);
+    expect(await publiees()).toEqual(["fr", "de"]);
+    const offre = (await lireOffre(cave.id, r.id, b))!;
+    await ecrirePremiereOffre(await relire(cave), saisieDe(cave, offre), { offreId: r.id, mode: "reguliers" }, b);
+    expect(await publiees()).toEqual(["fr", "de"]);
   });
 
   it("le modèle « sur demande » crée une offre sur demande, réservable sans horaire", async () => {

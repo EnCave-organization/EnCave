@@ -115,9 +115,12 @@ export async function enregistrerFiche(
     return { erreurs, message: "Certains champs sont à corriger." };
   }
   let id: string;
+  let languesAjoutees: Langue[] = [];
+  const plus = () => (languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : "");
   if (offreId) {
     id = offreId;
-    await enregistrerOffre(c.id, offreId, lu.data);
+    languesAjoutees = await enregistrerOffre(c, offreId, lu.data);
+    revalidatePath(`/r/${slug}`, "layout");
   } else if (creneaux) {
     try {
       id = await creerOffreAvecCreneaux(c, lu.data, creneaux);
@@ -147,14 +150,17 @@ export async function enregistrerFiche(
     let raison: string | null = null;
     try {
       await proposerTraduction(c.id, id, langue, traducteurOpenRouter);
+      // La proposition remplace le texte tout juste publié : elle est à relire, le visiteur ne la lit pas encore.
+      languesAjoutees = languesAjoutees.filter((l) => l !== langue);
     } catch (err) {
       if (!(err instanceof TraductionImpossible)) throw err;
       raison = err.message;
     }
     revalidatePath(chemin(slug));
     // Une nouvelle offre vient d'être créée : on va sur sa page, l'échec y est rappelé.
-    if (raison && offreId) return { message: `${raison} Tu peux réessayer ou écrire le texte toi-même.` };
-    return terminer(`${chemin(slug, id)}?l=${langue}&fait=${raison ? "non-traduite" : "traduite"}`);
+    // Une langue vient d'être publiée par le même enregistrement : la page le dit aussi.
+    if (raison && offreId && !languesAjoutees.length) return { message: `${raison} Tu peux réessayer ou écrire le texte toi-même.` };
+    return terminer(`${chemin(slug, id)}?l=${langue}&fait=${raison ? "non-traduite" : "traduite"}${plus()}`);
   }
   if (intention.startsWith("publier")) {
     const sans = intention === "publier-sans" ? fd.getAll("sansLangue").map(String) as Langue[] : [];
@@ -171,7 +177,7 @@ export async function enregistrerFiche(
     return terminer(`${chemin(slug)}?fait=${sansPhoto ? "publiee-sans-photo" : "publiee"}&offre=${id}`);
   }
   revalidatePath(chemin(slug));
-  return terminer(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}`);
+  return terminer(`${chemin(slug)}?fait=${offreId ? "enregistree" : sansPhoto ? "brouillon-sans-photo" : "brouillon"}&offre=${id}${plus()}`);
 }
 
 export async function dupliquer(slug: string, offreId: string) {

@@ -17,10 +17,10 @@ Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents teste
 | La cave peut | État | Ce qui manque | Qui |
 |---|---|---|---|
 | S'inscrire et publier une offre en quatre pas | En ligne | Les e-mails sont en mode test : le code de connexion arrive chez Sam, pas chez la cave. Une cave avec une adresse Gmail, comme celle affichée par [la Cave du Portail](https://www.cave-du-portail.ch/), attend une validation à la main | Sam, puis agent |
-| Montrer son offre en allemand et en anglais | En ligne | Une langue ajoutée après la publication ne s'affiche pas encore chez le visiteur : correction en cours (PR 162). Et la traduction n'a pas été essayée en vrai depuis le passage de l'IA en Europe (D-129) | Agents |
+| Montrer son offre en allemand et en anglais | En ligne | La traduction n'a pas été essayée en vrai depuis le passage de l'IA en Europe (D-129) | Agents |
 | Recopier son carnet | En ligne | L'heure libre arrive. Il manque la case pour ne pas écrire aux clients | Agents |
 | Poser son lien, son code QR ou son bouton | En ligne | L'adresse est encore celle de Vercel : un code QR imprimé trop tôt serait à refaire | Sam (`encave.ch`) |
-| Laisser un visiteur réserver seul, en trois langues | En ligne | La même correction de langue (PR 162) | Agent |
+| Laisser un visiteur réserver seul, en trois langues | En ligne | Rien pour démarrer | |
 | Envoyer la confirmation, le rappel et le merci | En ligne, en mode test | Le feu vert pour les e-mails en réel | Sam |
 | Savoir qu'une réservation est arrivée | Par e-mail | Supposé suffisant au bureau. Pour un vigneron seul, l'alerte sur le téléphone | Maquette à valider |
 | Tenir son samedi : liste, arrivées, absents, notes | En ligne | Rien pour démarrer | |
