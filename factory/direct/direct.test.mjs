@@ -57,14 +57,41 @@ test("la lecture passe outre un fichier à moitié écrit et ne relit pas les jo
   };
   const lus = [];
   const fichiers = {
-    list: async () => ({ entries: Object.keys(contenu).map((path) => ({ path, isDirectory: false })) }),
+    list: async () => ({ entries: Object.entries(contenu).map(([path, t]) => ({ path, isDirectory: false, size: t.length })) }),
     read: async (p) => { lus.push(p); return { bytes: new TextEncoder().encode(contenu[p]) }; },
   };
   const lire = lecteur(fichiers, "bureaux");
   const quand = Date.parse(a("12:00"));
-  assert.deepEqual((await lire(quand, "2026-12-25")).map((x) => x.id), ["h"]);
-  await lire(quand, "2026-12-25");
+  assert.deepEqual((await lire(quand)).map((x) => x.id), ["h"]);
+  await lire(quand);
   assert.equal(lus.filter((p) => p.includes("12-23")).length, 1);
+});
+
+test("un fichier inchangé n'est pas relu, un fichier refusé n'arrête pas les autres", async () => {
+  const mission = (id) => JSON.stringify({ activites: [{ id, agent: "codeur", debut: a("10:00"), fin: a("10:10") }] });
+  const contenu = { "bureaux/2026-12-25/x.json": mission("x"), "bureaux/2026-12-25/y.json": mission("y"), "bureaux/github.json": JSON.stringify({ activites: [] }) };
+  let lectures = [], limite = true;
+  const fichiers = {
+    list: async () => ({ entries: Object.entries(contenu).map(([path, t]) => ({ path, isDirectory: false, size: t.length })) }),
+    read: async (path) => {
+      lectures.push(path);
+      if (limite && path.endsWith("y.json")) throw { code: "rate_limited" };
+      return { bytes: new TextEncoder().encode(contenu[path]) };
+    },
+  };
+  const lire = lecteur(fichiers, "bureaux"), ids = async () => (await lire(Date.parse(a("12:00")))).map((x) => x.id);
+  assert.deepEqual(await ids(), ["x"]);
+  limite = false; lectures = [];
+  assert.deepEqual(await ids(), ["x", "y"]);
+  assert.deepEqual(lectures, ["bureaux/2026-12-25/y.json"]);
+  contenu["bureaux/2026-12-25/x.json"] = mission("x-bis"); lectures = [];
+  assert.deepEqual((await ids()).sort(), ["x-bis", "y"]);
+  assert.deepEqual(lectures, ["bureaux/2026-12-25/x.json"]);
+});
+
+test("rien de lisible : la lecture échoue avec sa raison", async () => {
+  const lire = lecteur({ list: async () => ({ entries: [{ path: "bureaux/github.json", size: 2 }] }), read: async () => { throw { code: "unavailable" }; } }, "bureaux");
+  await assert.rejects(lire(Date.parse(a("12:00"))), { code: "unavailable" });
 });
 
 test("des tests jamais relus ne tournent pas toute la nuit", () => {

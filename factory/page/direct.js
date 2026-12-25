@@ -16,11 +16,11 @@ export function fusionner(threads, github, maintenant) {
   return [...dites, ...devinees].sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
 }
 
-// `fichiers` est la capacité « files » de la page. Un fichier d'avant-hier ou plus vieux n'est lu qu'une fois.
+// `fichiers` est la capacité « files » de la page. Elle limite le nombre d'appels : un fichier n'est relu que si sa
+// taille a changé, et un fichier qui ne passe pas est repris au tour suivant sans bloquer les autres.
 export function lecteur(fichiers, dossier) {
-  const cache = new Map();
-  const lire = async (chemin) => JSON.parse(new TextDecoder().decode((await fichiers.read(chemin)).bytes));
-  return async (maintenant, aujourdhui) => {
+  const lus = new Map(); // chemin → { taille, contenu }
+  return async (maintenant) => {
     const entrees = [];
     let cursor;
     do {
@@ -28,25 +28,24 @@ export function lecteur(fichiers, dossier) {
       entrees.push(...page.entries.filter((e) => !e.isDirectory && e.path.endsWith(".json")));
       cursor = page.cursor;
     } while (cursor);
-    // Une mission commencée hier peut encore se fermer : on ne garde en mémoire que les jours d'avant.
-    const hier = new Date(Date.parse(`${aujourdhui}T12:00:00Z`) - 24 * 60 * MIN).toISOString().slice(0, 10);
     const depuis = new Date(maintenant - 4 * 24 * 60 * MIN).toISOString().slice(0, 10);
     const jourDe = (e) => e.path.match(/(\d{4}-\d{2}-\d{2})\/[^/]+$/)?.[1];
     const github = entrees.find((e) => e.path.endsWith("/github.json") || e.path === "github.json");
-    const threads = await Promise.all(entrees.filter((e) => jourDe(e) >= depuis).map(async (e) => {
-      if (jourDe(e) < hier && cache.has(e.path)) return cache.get(e.path);
+    const threads = entrees.filter((e) => jourDe(e) >= depuis);
+    let echec = null;
+    await Promise.all([...threads, ...(github ? [github] : [])].map(async (e) => {
+      if (lus.has(e.path) && lus.get(e.path).taille === e.size) return;
       try {
-        const contenu = await lire(e.path);
-        cache.set(e.path, contenu);
-        return contenu;
+        const { bytes } = await fichiers.read(e.path);
+        // La taille réellement lue : une lecture en retard sur la liste sera refaite.
+        lus.set(e.path, { taille: bytes.length, contenu: JSON.parse(new TextDecoder().decode(bytes)) });
       } catch (erreur) {
-        // Fichier en cours d'écriture : on garde la dernière lecture jusqu'au prochain passage.
-        if (cache.has(e.path) && !["rate_limited", "not_granted"].includes(erreur.code)) return cache.get(e.path);
-        if (erreur instanceof SyntaxError || erreur.code === "changed" || erreur.code === "not_found") return { activites: [] };
-        throw erreur;
+        if (erreur.code === "not_granted") throw erreur;
+        // Fichier en cours d'écriture ou effacé : rien d'anormal.
+        if (!(erreur instanceof SyntaxError) && !["changed", "not_found"].includes(erreur.code)) echec = erreur;
       }
     }));
-    if (github) try { cache.set("github", await lire(github.path)); } catch (erreur) { if (["rate_limited", "not_granted"].includes(erreur.code)) throw erreur; }
-    return fusionner(threads, cache.get("github"), maintenant);
+    if (echec && !lus.size) throw echec;
+    return fusionner(threads.flatMap((e) => lus.get(e.path)?.contenu ?? []), github && lus.get(github.path)?.contenu, maintenant);
   };
 }

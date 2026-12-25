@@ -31,6 +31,7 @@ let derniereCle = "";
 
 const DIRECT = "direct", RYTHME = 15_000;
 let enligne = null; // dernière lecture du dossier partagé
+let reveil = null, etape = "autorisation"; // de quoi relancer la connexion, et dire où elle bloque
 let probleme = ""; // ce qui empêche de voir le direct
 
 function bornes(activites, releve) {
@@ -233,11 +234,17 @@ requestAnimationFrame(boucle);
 if (projet.direct) {
   dire("Connexion…", "Connexion au direct. Si Claude demande l'accès aux fichiers du projet, accepte.");
   brancher();
+  // Une autorisation qui ne s'affiche pas laisse la page sans réponse : on dit où ça bloque.
+  setTimeout(() => {
+    if (!enligne && $("etat-direct").textContent === "Connexion…" && !reveil) dire("Connexion…", `Pas de réponse de Claude (étape : ${etape}). Touche Réessayer, ou ouvre la page dans le navigateur.`);
+  }, 20_000);
+  $("reessayer").addEventListener("click", () => reveil ? reveil() : location.reload());
 }
 
 async function brancher() {
   const fichiers = await Promise.resolve(globalThis.claude?.use?.("files")).catch((erreur) => { console.error(erreur); return null; });
   if (!fichiers) { dire("Direct indisponible", "Ouvre cette page sur claude.ai, avec ton compte, pour voir les agents."); return; }
+  etape = "fichiers du projet";
   const lire = lecteur(fichiers, projet.direct.dossier);
 
   // Un seul passage à la fois, et aucun quand la page est cachée.
@@ -245,7 +252,7 @@ async function brancher() {
     let attente = RYTHME;
     try {
       const maintenant = Date.now(), premier = !enligne;
-      const activites = await lire(maintenant, jourDe(maintenant));
+      const activites = await lire(maintenant);
       // Un résultat peut changer sans que personne ne commence ni ne finisse : l'écran se redessine alors.
       if (JSON.stringify(activites) !== JSON.stringify(enligne?.activites)) derniereCle = "";
       enligne = { releveLe: maintenant, activites };
@@ -256,11 +263,13 @@ async function brancher() {
     } catch (erreur) {
       console.error(erreur);
       if (erreur.code === "not_granted") { dire("Direct refusé", "Recharge la page et accepte l'accès aux fichiers du projet."); return; }
-      if (enligne) dire("Direct coupé", `Dernières nouvelles à ${heureLocale.format(enligne.releveLe)}. Nouvel essai dans un instant.`);
-      else dire("Connexion…", "Le direct ne répond pas encore. Nouvel essai dans un instant.");
+      if (erreur.code === "not_found" && !enligne) dire("Direct indisponible", "Ce compte n'a pas accès aux fichiers du projet EnCave. Ouvre la page avec le compte du projet.");
+      else if (enligne) dire("Direct coupé", `Dernières nouvelles à ${heureLocale.format(enligne.releveLe)}. Nouvel essai dans un instant.`);
+      else dire("Connexion…", `Le direct ne répond pas encore (${erreur.code ?? erreur.message}). Nouvel essai dans un instant.`);
       attente = Math.max(RYTHME * 2, erreur.retryAfterMs ?? 0);
     }
-    await new Promise((suite) => setTimeout(suite, attente));
+    await new Promise((suite) => { reveil = suite; setTimeout(suite, attente); });
+    reveil = null;
     if (document.hidden) await new Promise((suite) => document.addEventListener("visibilitychange", suite, { once: true }));
   }
 }
@@ -272,6 +281,7 @@ function dire(etat, souci = "") {
   probleme = souci;
   $("etat-direct").textContent = etat;
   $("note").hidden = Boolean(souci);
+  $("reessayer").hidden = !souci;
   document.body.classList.toggle("branche", !souci);
   derniereCle = "";
   afficher(false);
