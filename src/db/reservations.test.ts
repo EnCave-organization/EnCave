@@ -268,7 +268,9 @@ describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
     expect([r.date, r.heure]).toEqual(["2026-12-18", "15:00"]);
     expect(r.historique.at(-1)!.libelle).toBe("Déplacée au vendredi 18 décembre, 15:00");
     expect(r.messages.at(-1)!.type).toBe("modification");
-    expect(await refus(deplacerReservation(caveA, id, "2026-12-18", "12:00", MAINTENANT, b))).toBe(MESSAGES_RESERVATION.heure);
+    // E3 — Glisser vers une heure hors de la grille est permis (heure libre).
+    await deplacerReservation(caveA, id, "2026-12-18", "12:00", MAINTENANT, b);
+    expect((await lireReservation(caveA.id, id, b))!.heure).toBe("12:00");
   });
 
   it("déplacer vers un autre jour une réservation d'un créneau presque plein : elle ne compte pas contre elle-même (retour 5.7)", async () => {

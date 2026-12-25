@@ -37,6 +37,7 @@ export const MESSAGES_RESERVATION = {
   offre: "Cette offre ne se réserve pas : publie-la d'abord.",
   heure: "Cette offre n'a pas de créneau à cette heure.",
   date: "Indique une date et une heure valides.",
+  tropLoin: "Cette date est à plus de deux ans : vérifie l'année.",
   passe: "Ce créneau est déjà passé.",
   bloque: "Ce créneau est bloqué.",
   ferme: "La cave est fermée ce jour-là.",
@@ -49,6 +50,12 @@ export const MESSAGES_RESERVATION = {
   places: "Il n'y a plus assez de places sur ce créneau.",
 } as const;
 export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
+
+/**
+ * E3 — La cave note une visite au-delà de l'horizon proposé aux visiteurs (un mariage en septembre).
+ * Deux ans : garde-fou contre une année mal tapée.
+ */
+export const HORIZON_SAISIE_CAVE_JOURS = 730;
 
 /** Le message « il reste n places » se construit : il n'a pas de clé fixe. */
 export const placesInsuffisantes = (restantes: number, demandees: number) =>
@@ -290,9 +297,10 @@ export function separerOffres<T extends { mode: ModeDisponibilite; modePrix: Mod
 /**
  * 5.7 — Glisser une réservation dans l'agenda : le créneau visé peut-il la prendre (sans forcer, comme le serveur) ?
  * Dit le vrai motif avant la confirmation, au lieu d'un refus après coup. Sans refus (ou impossible à vérifier ici) : « null ».
+ * Une heure hors de la grille est permise (E3) : le serveur contrôle le reste, et refuse au lieu de forcer.
  */
 export function refusDeplacement(c: { existe: boolean; restantes: number; etat: string } | null, personnes: number): string | null {
   if (!c) return null;
-  if (!c.existe) return MESSAGES_RESERVATION.heure;
+  if (!c.existe) return c.etat === "ferme" ? MESSAGES_RESERVATION.ferme : null;
   return verifierPlace({ etat: c.etat as EtatCreneau, restantes: c.restantes }, personnes, false);
 }

@@ -15,14 +15,15 @@ import { contexteDe, lireDisponibilites } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave } from "./notifications";
 import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
-import { creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
-import { dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { creneauAHeure, type OffreCalendrier } from "@/domaine/calendrier/regles";
+import { ajouterJours, dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
 import {
   actionsPossibles,
   filtrer,
+  HORIZON_SAISIE_CAVE_JOURS,
   libelleHistorique,
   LETTRES_ACCENTUEES,
   montantReservation,
@@ -78,11 +79,13 @@ export type NouvelleReservation = {
   passeConfirme?: boolean;
   options: { optionId: string; quantite: number }[];
   forcer: boolean | "capacite";
+  /** E3 — La cave a choisi elle-même une heure hors des horaires de l'offre. Jamais posé par le visiteur ni l'assistant. */
+  heureLibre?: boolean;
   /** Réserver pour un visiteur connu (depuis sa fiche). */
   visiteurId?: string;
 };
 
-export type ChangementReservation = { montantAffiche?: number | null; version?: string; options?: NouvelleReservation["options"]; date: string; heure: string; adultes: number; enfants: number; remarques: string; forcer: boolean };
+export type ChangementReservation = { montantAffiche?: number | null; version?: string; options?: NouvelleReservation["options"]; date: string; heure: string; adultes: number; enfants: number; remarques: string; forcer: boolean; heureLibre?: boolean };
 
 type Ligne = typeof reservations.$inferSelect;
 
@@ -115,7 +118,7 @@ export async function offreVerrouillee(tx: Transaction, offreId: string) {
 
 /**
  * E3.2 et E3.6 — Le créneau visé a-t-il la place ? Calculé comme l'agenda (E2), avec les réservations en base.
- * Une offre sur demande accepte toute date et heure à venir.
+ * Une offre sur demande accepte toute date et heure à venir ; les autres aussi avec `heureLibre` (jamais pour un visiteur).
  */
 async function controlerPlace(
   tx: Transaction,
@@ -126,10 +129,11 @@ async function controlerPlace(
   personnes: number,
   forcer: NouvelleReservation["forcer"],
   maintenant: Date,
-  { exclure, passeConfirme, parVisiteur }: { exclure?: string; passeConfirme?: boolean; parVisiteur?: boolean },
+  { exclure, passeConfirme, parVisiteur, heureLibre }: { exclure?: string; passeConfirme?: boolean; parVisiteur?: boolean; heureLibre?: boolean },
 ) {
   if (!estDateLocale(date) || !estHeureLocale(heure) || !instantDepuis(date, heure)) refuser(MESSAGES_RESERVATION.date);
-  const c = await creneauVise(tx, cave, o, date, heure, maintenant, exclure);
+  if (date > ajouterJours(dateLocale(maintenant), HORIZON_SAISIE_CAVE_JOURS)) refuser(MESSAGES_RESERVATION.tropLoin);
+  const c = await creneauVise(tx, cave, o, date, heure, maintenant, exclure, heureLibre && !parVisiteur);
   if (!c) refuser(MESSAGES_RESERVATION.heure);
   if (parVisiteur && (o.modeDisponibilite === "sur_demande" || c.etat !== "ouvert")) refuser(MESSAGES_RESERVATION.heure);
   if (c.debut <= maintenant && !passeConfirme) refuser(MESSAGES_RESERVATION.passe);
@@ -146,8 +150,9 @@ async function controlerPlace(
 /**
  * Le créneau visé, calculé comme l'agenda (E2) avec les réservations en base, ou `undefined` s'il n'existe pas.
  * Une offre sur demande accepte toute date et heure : le créneau est celui que la cave et le visiteur choisissent.
+ * `heureLibre` : la cave seule vise une heure hors de la grille (E3).
  */
-export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, date: string, heure: string, maintenant: Date, exclure?: string) {
+export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, date: string, heure: string, maintenant: Date, exclure?: string, heureLibre = false) {
   const dispo = await lireDisponibilites(tx, exclure);
   const autres = await tx
     .select({ id: offres.id, statut: offres.statut, archiveeLe: offres.archiveeLe, personnesMax: offres.personnesMax, dureeMinutes: offres.dureeMinutes, delaiMinHeures: offres.delaiMinHeures, modeDisponibilite: offres.modeDisponibilite })
@@ -160,7 +165,8 @@ export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.
     // E2.6 — Une offre sur demande n'est jamais bloquée par un rendez-vous d'un agenda relié.
     dispo.externes = [];
   }
-  return creneauxDuJour(calcul, date, autres, dispo, contexteDe(cave, maintenant)).find((x) => x.heure === heure && !x.horsGrille);
+  const c = creneauAHeure(calcul, date, heure, autres, dispo, contexteDe(cave, maintenant));
+  return c?.horsGrille && !heureLibre ? undefined : c;
 }
 
 /** Le visiteur : connu par son id, ou retrouvé par e-mail ou téléphone, sinon créé. Jamais par le nom seul. */
@@ -266,7 +272,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
     if (precedente) return { id: precedente.id, numero: precedente.numero };
   }
   const o = await offreVerrouillee(tx, s.offreId);
-  const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, { passeConfirme: s.passeConfirme });
+  const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, { passeConfirme: s.passeConfirme, heureLibre: s.heureLibre });
   const langue = s.langue as Langue;
   const options = await optionsChoisies(tx, o.id, s.options.map(c => ({ ...c, quantite: quantiteOption(c.quantite, s.adultes + s.enfants) })));
   const surDevis = o.modePrix === "sur_devis";
@@ -451,7 +457,7 @@ export function modifierReservation(
       // Le déplacement reprend le groupe sous le même verrou, sans seconde transaction.
       const c: ChangementReservation = !parVisiteur && "adultes" in changement ? changement : {
         date: parVisiteur ? r.date : changement.date, heure: changement.heure,
-        adultes: r.adultes, enfants: r.enfants, remarques: r.remarques, forcer: false,
+        adultes: r.adultes, enfants: r.enfants, remarques: r.remarques, forcer: false, heureLibre: true,
       };
       if (!Number.isInteger(c.adultes) || c.adultes < 1) refuser(MESSAGES_RESERVATION.adultes);
       if (!Number.isInteger(c.enfants) || c.enfants < 0) refuser(MESSAGES_RESERVATION.enfants);
@@ -462,7 +468,8 @@ export function modifierReservation(
       const apres = c.adultes + c.enfants;
       const deplacee = r.date !== c.date || r.heure !== c.heure;
       const { forcee, fermetureEtDepassement } = deplacee || apres > avant
-        ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, { exclure: id, parVisiteur })
+        // Sans déplacement, l'heure notée reste acceptée, même hors de la grille.
+        ? await controlerPlace(tx, cave, o, c.date, c.heure, apres, c.forcer, maintenant, { exclure: id, parVisiteur, heureLibre: c.heureLibre || !deplacee })
         : { forcee: false, fermetureEtDepassement: false };
       const changements: string[] = [];
       if (deplacee) changements.push(`déplacée au ${libelleJour(c.date, { debutDePhrase: false })}, ${c.heure}`);
@@ -509,7 +516,7 @@ export function modifierReservation(
   );
 }
 
-/** Glisser une réservation dans l'agenda (D-062) : même personnes, autre créneau, jamais forcé. */
+/** Glisser une réservation dans l'agenda (D-062) : même personnes, autre créneau ou heure libre, jamais forcé. */
 export async function deplacerReservation(cave: Cave, id: string, date: string, heure: string, maintenant: Date, b?: Base, version?: string): Promise<void> {
   await modifierReservation(cave, id, { version, date, heure }, maintenant, b, "deplacee");
 }

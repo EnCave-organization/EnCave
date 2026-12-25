@@ -5,8 +5,8 @@
  * Le serveur contrôle de nouveau les places à l'enregistrement : ce que l'écran montre n'est qu'une aide.
  */
 import { useActionState, useEffect, useState, useMemo } from "react";
-import { ajouterJours, instantDepuis, lundiDe } from "@/domaine/calendrier/heure";
-import { creneauxDuJour, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
+import { ajouterJours, estHeureLocale, instantDepuis, lundiDe } from "@/domaine/calendrier/heure";
+import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { normaliserContact, optionsEdition, type OptionReservee } from "@/domaine/reservations/regles";
 import { DUREE_BROUILLON, cleBrouillon } from "./brouillons";
@@ -16,10 +16,10 @@ import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { FeuilleCalendrier, SelecteurDate } from "@/composants/selecteur-date";
-import { libelleJour, libelleJourRelatif, libellePuceJour } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif, libellePuceJour } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
-import { CANAUX_SAISIE, heureRetenue, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { CANAUX_SAISIE, heureRetenue, HORIZON_SAISIE_CAVE_JOURS, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
 import type { DonneesSaisie } from "./saisie-donnees";
 import { texteManques } from "@/domaine/offres/regles";
@@ -185,13 +185,14 @@ function Formulaire({
     return creneauxDuJour(grille, date, calendrier.offres, calendrier.dispo, calendrier.ctx).filter(c => !c.horsGrille);
   }, [choix, grille, calendrier, date, initial]);
   const donnees = { ...initial, ...dates, date, offreId, creneaux };
+  const dernierJour = ajouterJours(initial.aujourdhui, HORIZON_SAISIE_CAVE_JOURS);
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
   const [etat, envoyer, envoiEnCours] = useActionState<EtatFormulaire, FormData>(async (avant, fd) => {
     const resultat = await action(avant, fd);
     if (resultat?.connexion && resultat.reprise && membre) {
       try {
         const valeurs = Object.fromEntries([...fd.entries()].filter(([k]) =>
-          ["version", "date", "heure", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
+          ["version", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
         sessionStorage.setItem(cleBrouillon(membre, resultat.reprise), JSON.stringify({ le: Date.now(), valeurs }));
       } catch { /* La connexion reste accessible même sans stockage. */ }
       window.location.assign(resultat.connexion);
@@ -202,7 +203,12 @@ function Formulaire({
   const [enfants, setEnfants] = useState(brouillon?.enfants ? Number(brouillon.enfants) : edition?.enfants ?? demande?.enfants ?? 0);
   const [forcer, setForcer] = useState(false);
   const [calendrierOuvert, setCalendrierOuvert] = useState(false);
-  const [heureChoisie, setHeure] = useState(brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "");
+  const depart = brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "";
+  const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
+  /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
+  const [voulue, setVoulue] = useState(!!heureChoisie);
+  /** « Autre heure » : l'heure tapée hors de la grille reste, quel que soit le jour ou l'offre (E3). */
+  const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
   const [quantites, setQuantites] = useState<Record<string, number>>({});
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
   const [langue, setLangue] = useState<Langue>((brouillon?.langue as Langue) ?? demande?.langue ?? visiteur?.langue ?? langueCave);
@@ -237,12 +243,16 @@ function Formulaire({
   const ecart = (h: string) => Math.abs(minutes(h) - minutes(heureChoisie));
   const proche = heureChoisie && creneaux.reduce((meilleure, c) =>
     !meilleure || ecart(c.heure) < ecart(meilleure) ? c.heure : meilleure, "");
-  const heure = offre?.surDemande ? heureChoisie : proche || heureRetenue(creneaux, "", n) || creneaux[0]?.heure || "";
+  const enLibre = !offre?.surDemande && (libre || !creneaux.length);
+  const heure = offre?.surDemande ? heureChoisie : enLibre ? (libre || voulue ? heureChoisie : "") : proche || heureRetenue(creneaux, "", n) || creneaux[0]?.heure || "";
   const instant = heure && instantDepuis(date, heure);
   const passe = creneaux.some(c => c.heure === heure && c.etat === "passe") || !!(instant && calendrier && instant <= calendrier.ctx.maintenant);
   /** Changer le nombre de personnes garde l'heure affichée : elle ne saute jamais toute seule (campagne métier du 3.12.2026). */
   const garderHeure = (changer: (v: number) => void) => (v: number) => (changer(v), setHeure(heure), setForcer(false));
-  const courant = offre?.surDemande ? undefined : creneaux.find((c) => c.heure === heure);
+  const courant = offre?.surDemande ? undefined : creneaux.find((c) => c.heure === heure) ??
+    (grille && calendrier ? creneauAHeure(grille, date, heure, calendrier.offres, calendrier.dispo, calendrier.ctx) : undefined);
+  /** Une heure libre ne ferme pas le créneau voisin aux visiteurs : la cave doit le savoir. */
+  const enLigne = enLibre && grille && calendrier && date <= initial.horizon ? creneauxOuvertsPendant(creneaux, grille, date, heure, calendrier.ctx) : [];
   const probleme = courant
     ? ETATS_FERMES[courant.etat] && courant.etat !== "passe"
       ? MESSAGES_RESERVATION[courant.etat as "bloque" | "ferme" | "occupe" | "externe"]
@@ -254,6 +264,15 @@ function Formulaire({
   const aller = (m: { o?: string; d?: string }) => {
     setChoix({ offreId: m.o ?? offreId, date: m.d ?? date });
     setHeure(heure || heureChoisie);
+    if (offre?.surDemande && voulue && heureChoisie) setLibre(true);
+    setForcer(false);
+    setAccepte(false);
+  };
+
+  const choisirHeure = (h: string, horsGrille: boolean) => {
+    setHeure(h);
+    setVoulue(true);
+    setLibre(horsGrille);
     setForcer(false);
     setAccepte(false);
   };
@@ -343,11 +362,11 @@ function Formulaire({
         <div className="row2 keep">
           <label className="ec-field">
             <span className="ec-label">Date</span>
-            <SelecteurDate nom="date" libelle="Date" valeur={date} surChangement={d => aller({ d })} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={donnees.horizon} requis />
+            <SelecteurDate nom="date" libelle="Date" valeur={date} surChangement={d => aller({ d })} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={dernierJour} requis />
           </label>
           <label className="ec-field">
             <span className="ec-label">Heure</span>
-            <input className="ec-input" type="time" name="heure" required value={heure} onChange={e => { setHeure(e.target.value); setAccepte(false); }} />
+            <input className="ec-input" type="time" name="heure" required value={heure} onChange={e => choisirHeure(e.target.value, false)} />
           </label>
         </div>
       ) : (
@@ -365,7 +384,7 @@ function Formulaire({
               ))}
               <button type="button" className="ec-chip nb-plus" aria-haspopup="dialog" aria-pressed={!donnees.jours.includes(donnees.date)} onClick={() => setCalendrierOuvert(true)}>
                 <Icone icone={Calendar} />
-                {donnees.jours.includes(donnees.date) ? "Plus tard" : libelleJourRelatif(donnees.date, donnees.aujourdhui)}
+                {donnees.jours.includes(donnees.date) ? "Plus tard" : avecAnnee(libelleJourRelatif(donnees.date, donnees.aujourdhui), donnees.date, donnees.aujourdhui)}
               </button>
             </div>
             {calendrierOuvert && (
@@ -373,8 +392,9 @@ function Formulaire({
                 titre="Choisir le jour"
                 aujourdhui={donnees.aujourdhui}
                 min={donnees.aujourdhui}
-                max={donnees.horizon}
+                max={dernierJour}
                 ouverts={donnees.ouverts}
+                sansCreneau
                 choisi={donnees.date}
                 surChoix={(d) => aller({ d })}
                 surFermeture={() => setCalendrierOuvert(false)}
@@ -384,21 +404,39 @@ function Formulaire({
           <fieldset className="ec-field">
             <legend className="ec-label">Heure</legend>
             {heure && heureChoisie && heure !== heureChoisie && <p role="status">L&apos;heure a changé : {heure}</p>}
-            {creneaux.length ? (
+            {creneaux.length > 0 ? (
               <div className="chips">
                 {creneaux.map((c) => {
                   const ferme = ETATS_FERMES[c.etat];
                   return (
                     <label key={c.heure} className={`ec-chip nb-heure${c.restantes < n || ferme ? " is-plein" : ""}`}>
-                      <input type="radio" name="heure" value={c.heure} checked={c.heure === heure} onChange={() => (setHeure(c.heure), setForcer(false), setAccepte(false))} disabled={!!edition && c.etat === "passe"} />
+                      <input type="radio" name="heure" value={c.heure} checked={!enLibre && c.heure === heure} onChange={() => choisirHeure(c.heure, false)} disabled={!!edition && c.etat === "passe"} />
                       <span className="num">{c.heure}</span>
                       <small>{ferme ?? (c.restantes ? `${c.restantes} libres` : "complet")}</small>
                     </label>
                   );
                 })}
+                <label className="ec-chip nb-heure">
+                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => choisirHeure("", true)} />
+                  Autre heure
+                </label>
               </div>
             ) : (
-              <p className="quiet">Pas de créneau ce jour pour cette offre.</p>
+              <p className="quiet">Pas de créneau ce jour pour cette offre. Indique l&apos;heure.</p>
+            )}
+            {enLibre && (
+              <>
+                <input type="hidden" name="libre" value="oui" />
+                {/* Avec des créneaux, c'est la pastille « Autre heure » cochée qui poste l'heure tapée. */}
+                <input className="ec-input num nb-libre" type="time" name={creneaux.length ? undefined : "heure"} aria-label="Heure de la visite" required autoFocus={libre && !heure} value={heure} onChange={(e) => choisirHeure(e.target.value, true)} />
+              </>
+            )}
+            {enLigne.length > 0 && (
+              <p className="ec-help" role="status">
+                {enLigne.length > 1
+                  ? `Les créneaux de ${enLigne.join(" et ")} restent ouverts en ligne. Bloque-les dans l'agenda si tu n'as pas la place pour tous.`
+                  : `Le créneau de ${enLigne[0]} reste ouvert en ligne. Bloque-le dans l'agenda si tu n'as pas la place pour les deux.`}
+              </p>
             )}
           </fieldset>
         </>

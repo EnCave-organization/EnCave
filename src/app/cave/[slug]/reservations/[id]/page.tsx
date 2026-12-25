@@ -8,7 +8,7 @@ import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { lireReservation } from "@/db/reservations";
 import { dateLocale } from "@/domaine/calendrier/heure";
-import { libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, etatDemande, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
@@ -249,7 +249,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
               </dd>
               <dt>Quand</dt>
               <dd>
-                {libelleJour(r.date)}, {r.heure}
+                {avecAnnee(libelleJour(r.date), r.date, aujourdhui)}, {r.heure}
                 {r.offre.dureeMinutes ? ` (${libelleDuree(r.offre.dureeMinutes)})` : ""}
               </dd>
               <dt>Personnes</dt>

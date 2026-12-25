@@ -190,8 +190,9 @@ describe("5.7 — glisser une réservation : l'écran dit tout de suite si le cr
     expect(refusDeplacement({ existe: true, restantes: 12, etat: "externe" }, 2)).toBe(MESSAGES_RESERVATION.externe);
     expect(refusDeplacement({ existe: true, restantes: 12, etat: "passe" }, 2)).toBe(MESSAGES_RESERVATION.passe);
   });
-  it("pas de créneau de cette offre à cette heure ce jour-là", () => {
-    expect(refusDeplacement({ existe: false, restantes: 0, etat: "" }, 2)).toBe(MESSAGES_RESERVATION.heure);
+  it("pas de créneau de cette offre à cette heure : permis (heure libre), le serveur contrôle ; jamais un jour fermé", () => {
+    expect(refusDeplacement({ existe: false, restantes: 0, etat: "" }, 2)).toBeNull();
+    expect(refusDeplacement({ existe: false, restantes: 0, etat: "ferme" }, 2)).toBe(MESSAGES_RESERVATION.ferme);
   });
   it("créneau qu'on ne peut pas vérifier (vue mois) : on laisse le serveur décider", () => {
     expect(refusDeplacement(null, 2)).toBeNull();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirDate, creerOffreEnEtapes, jourOuvert } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes, estFerme, jourOuvert } from "./aide-offre";
 
 // Parcours E3 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -62,7 +62,7 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   await expect(carte.getByText("3 / 12")).toBeVisible();
 });
 
-test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calendrier maison (jours fermés grisés)", async ({ page }) => {
+test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calendrier maison (heure libre : un jour sans créneau se choisit aussi)", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await expect(form.locator('input[name="choix-jour"]')).toHaveCount(7);
@@ -82,6 +82,10 @@ test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calend
   if (recule) await page.getByRole("button", { name: "Mois suivant" }).click();
   await expect(feuille.locator("[data-point]").first()).toBeVisible();
   await sansDefilementHorizontal(page);
+  // Un mois plus loin, plus aucun jour n'est grisé : la cave note aussi un jour sans créneau (E3).
+  await page.getByRole("button", { name: "Mois suivant" }).click();
+  await expect(feuille.locator("[data-date][aria-disabled=true]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Mois précédent" }).click();
   // Un jour plus loin : un seul toucher le choisit, la feuille se ferme, les créneaux réels s'affichent juste après.
   await page.getByRole("button", { name: "Mois suivant" }).click();
   await feuille.locator("[data-date]:not([aria-disabled=true])").last().click();
@@ -320,4 +324,84 @@ test("la recherche est directement accessible dans l’agenda et la liste", asyn
   await recherche.fill("000 00 02");
   await recherche.press("Enter");
   await expect(page.getByRole("link", { name: "Bureau " + marque }).first()).toBeVisible();
+});
+
+/* E3 — L'heure libre : la cave recopie son carnet, l'heure notée ne saute jamais. */
+const plus = (jour: string, n: number) => new Date(Date.parse(jour) + n * 86_400_000).toISOString().slice(0, 10);
+/** Le prochain samedi où la cave de démonstration est ouverte, comme le dimanche qui suit. */
+const samediOuvert = () => {
+  let d = jourOuvert(2);
+  while (new Date(d).getUTCDay() !== 6 || estFerme(d) || estFerme(plus(d, 1))) d = plus(d, 1);
+  return d;
+};
+/** Dans la feuille « Choisir le jour » de la saisie. */
+async function choisirJour(page: Page, date: string) {
+  await page.locator(".nb-plus").click();
+  const jour = page.locator(`dialog[open] [data-date="${date}"]`);
+  for (let i = 0; i < 30 && !(await jour.count()); i++) await page.getByRole("button", { name: "Mois suivant" }).click();
+  await jour.click();
+}
+let libreId = "";
+let ficheLibre = "";
+const jean = `Jean Rey ${marque}`;
+
+test("heure libre : 8 personnes samedi à 14:30, sans l'ouvrir aux visiteurs", async ({ page }) => {
+  const samedi = samediOuvert();
+  // Une offre qui ne se réserve que ce samedi à 15:00.
+  libreId = await creerOffreEnEtapes(page, CAVE, { titre: `Heure libre e2e ${marque}`, dates: [{ date: samedi, heure: "15:00" }] });
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" });
+  await form.getByText("Autre heure").click();
+  await expect(form.getByLabel("Heure de la visite")).toBeFocused();
+  await form.getByLabel("Heure de la visite").fill("14:30");
+  await expect(form.getByText(/Le créneau de 15:00 reste ouvert en ligne/)).toBeVisible();
+  await form.getByLabel("Combien (adultes)").fill("8");
+  await form.getByLabel("Nom").fill(jean);
+  await sansDefilementHorizontal(page);
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: jean })).toBeVisible();
+  ficheLibre = page.url().split("?")[0];
+  await expect(page.getByRole("definition").filter({ hasText: ", 14:30" })).toBeVisible();
+
+  await page.goto(`${CAVE}/agenda?v=jour&d=${samedi}`);
+  const carte = page.locator(`[data-c-offre="${libreId}"][data-c-heure="14:30"]`);
+  await expect(carte.getByRole("link", { name: jean })).toBeVisible();
+  await expect(carte.getByText("Hors horaires")).toBeVisible();
+  await expect(carte.getByRole("button", { name: /Bloquer/ })).toHaveCount(0);
+  await expect(page.locator(`[data-c-offre="${libreId}"][data-c-heure="15:00"]`).getByText("Hors horaires")).toHaveCount(0);
+  await sansDefilementHorizontal(page);
+  await page.goto(`${CAVE}/agenda?v=semaine&d=${samedi}`);
+  await expect(page.locator(`[data-c-offre="${libreId}"][data-c-heure="14:30"]`).getByText("Hors horaires")).toBeVisible();
+
+  await page.goto(`/r/trois-murets?offre=${libreId}&mois=${samedi.slice(0, 7)}&date=${samedi}`);
+  await expect(page.getByText("15:00").first()).toBeVisible();
+  await expect(page.getByText("14:30")).toHaveCount(0);
+});
+
+test("heure libre : passer de 8 à 10 garde 14:30", async ({ page }) => {
+  await page.goto(`${ficheLibre}/modifier`);
+  const form = page.getByRole("form", { name: "Modifier la réservation" });
+  await expect(form.getByRole("radio", { name: "Autre heure" })).toBeChecked();
+  await expect(form.getByLabel("Heure de la visite")).toHaveValue("14:30");
+  await form.getByLabel("Combien (adultes)").fill("10");
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("10 adultes", { exact: true })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: ", 14:30" })).toBeVisible();
+});
+
+test("heure libre : dimanche à 15:00, et une date au-delà de l'horizon des visiteurs", async ({ page }) => {
+  for (const [date, heure] of [[plus(samediOuvert(), 1), "15:00"], [jourOuvert(250), "17:00"]]) {
+    await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
+    const form = page.getByRole("form", { name: "Nouvelle réservation" });
+    await choisirJour(page, date);
+    await expect(form.getByText("Pas de créneau ce jour pour cette offre. Indique l'heure.")).toBeVisible();
+    await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
+    await form.getByLabel("Heure de la visite").fill(heure);
+    await form.getByLabel("Nom").fill(`${heure} ${marque}`);
+    await sansDefilementHorizontal(page);
+    await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: `${heure} ${marque}` })).toBeVisible();
+    await page.goto(`${CAVE}/agenda?v=jour&d=${date}`);
+    await expect(page.locator(`[data-c-offre="${libreId}"][data-c-heure="${heure}"]`).getByRole("link", { name: `${heure} ${marque}` })).toBeVisible();
+  }
 });

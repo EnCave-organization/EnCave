@@ -216,6 +216,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 - Une réservation en mode « validation par la cave » bloque les places pendant 48 heures. Sans réponse, la cave reçoit un rappel ; elle n'est jamais annulée automatiquement sans que la cave soit prévenue.
 - Une réservation ne peut pas dépasser la capacité, sauf si la cave force la saisie manuelle.
+- **Heure libre.** La cave peut noter une visite à une heure ou un jour hors des horaires de l'offre, jusqu'à deux ans d'avance. Les places se comptent à cette heure exacte ; jour fermé, offre incompatible et rendez-vous d'un agenda relié demandent toujours de forcer. Cette heure n'est jamais proposée au visiteur ni par l'assistant, et l'agenda la marque « Hors horaires ». L'heure notée ne change jamais d'elle-même.
 - Chaque changement de statut est daté et attribué (visiteur, cave, assistant).
 
 **Critères d'acceptation**
