@@ -1,10 +1,10 @@
 # Comparer les modèles sur EnCave
 
-Dans un processus où `OPENROUTER_API_KEY` est déjà définie, remplacer les trois paramètres PowerShell par les identifiants exacts du catalogue. Aucune lecture de fichier d’environnement.
+La configuration européenne de l’application utilise Mistral 5 Flash par défaut et Claude Haiku 5.5 en repli. Lancer dans un processus où `OPENROUTER_API_KEY` est déjà définie. Aucune lecture de fichier d’environnement.
 
 ```powershell
-pnpm ia:banc -- --modeles "anthropic/claude-haiku-5.5,$Flash,$Nano,$Nemo" --budget-usd 2
-pnpm ia:banc -- --modeles "anthropic/claude-haiku-5.5,$Flash" --taches traduction,analyse
+pnpm ia:banc -- --modeles "mistralai/mistral-5-flash,mistralai/mistral-5-nano,anthropic/claude-haiku-5.5" --budget-usd 2
+pnpm ia:banc -- --modeles "mistralai/mistral-5-flash,anthropic/claude-haiku-5.5" --taches traduction,analyse
 pnpm ia:test
 ```
 
@@ -16,8 +16,8 @@ Le chemin du Markdown temporaire est affiché même en cas d’arrêt budgétair
 
 ## Dépense
 
-Avant chaque tentative, le banc réserve le tarif catalogue des octets UTF-8 du corps comptés comme jetons d’entrée plus 2 048 pour le gabarit et 1 500 jetons de sortie. Il ajoute au client une limite de sortie, un prix maximal de routage et l’exigence de prise en charge des paramètres. Ces contraintes peuvent réduire les routes disponibles. Les tarifs non exploitables sont refusés. Chaque réponse libère sa réserve contre le plus élevé du coût estimé par les jetons et du coût déclaré. Sans décompte, la réserve reste bloquée. Le banc s’arrête avant une tentative qui ne tient plus dans le budget (2 USD par défaut). Cette borne dépend des tarifs, du gabarit et du respect des limites par le fournisseur. Pour une limite de facturation indépendante, utiliser une clé dédiée plafonnée chez OpenRouter.
+Le banc consulte `https://eu.openrouter.ai/api/v1/endpoints/zdr`. Il refuse tout modèle sans route et retient les maxima séparés en entrée et en sortie pour le routage et le budget. Les appels texte passent par la même adresse européenne avec un effort de raisonnement faible. Avant chaque tentative, le banc réserve le coût des octets UTF-8 du corps comptés comme jetons d’entrée plus 2 048 pour le gabarit et 4 096 jetons de sortie, raisonnement compris. Il ajoute au client une limite de sortie, un prix maximal de routage et l’exigence de prise en charge des paramètres. Ces contraintes peuvent réduire les routes disponibles. Les tarifs non exploitables sont refusés. Chaque réponse libère sa réserve contre le plus élevé du coût estimé par les jetons et du coût déclaré. Sans décompte, la réserve reste bloquée. Le banc s’arrête avant une tentative qui ne tient plus dans le budget (2 USD par défaut). Cette borne dépend des tarifs, du gabarit et du respect des limites par le fournisseur. Pour une limite de facturation indépendante, utiliser une clé dédiée plafonnée chez OpenRouter.
 
-## Voix à préparer
+## Voix à préparer (fichiers pas encore lus par le code)
 
 Dans `cas/voix/` (ignoré par Git), prévoir par identifiant un enregistrement volontaire de texte fictif (.webm, .ogg, .m4a, .aac, .mp3 ou .wav, 180 s et 1 800 000 octets maximum) et un fichier homonyme .json avec les champs `langue` (fr pour la cave, chaîne vide pour la détection automatique), `reference` (transcription exacte) et `termes` (liste des cépages et noms à vérifier). Aucun vocal réel de visiteur. Le banc texte ne lit ni ne transmet ces fichiers.

@@ -40,8 +40,28 @@ const motifs = {
   durée: /\d+\s*(?:min\w*|heures?|hours?|stunden?|h)\b/gi,
   créneau: /\d{1,2}:\d{2}/g,
 };
+function normaliser(s: string) {
+  return s.replace(/\bSitten\b/g, "Sion")
+    .replace(/\b(?:francs?|Franken)\b/gi, "CHF")
+    .replace(/\b(?:two|zwei)\s+(?:hours|Stunden)\b/gi, "2 h")
+    .replace(/\b(\d{1,2})[:.](\d\d)\s*([ap]m|Uhr)\b/gi, (_, h, m, suffixe) => {
+      const heure = suffixe.toLowerCase() === "uhr" ? Number(h) : Number(h) % 12 + (/pm/i.test(suffixe) ? 12 : 0);
+      return String(heure).padStart(2, "0") + ":" + m;
+    });
+}
+
+function prixParAge(s: string) {
+  const adulte = s.match(/\b(?:adultes?|adults?|Erwachsene[nr]?)\b\s*:?\s*(?:CHF\s*)?(\d+)/i);
+  const enfant = s.match(/\b(?:enfants?|children|Kinder)\b\s*:?\s*(?:CHF\s*)?(\d+)/i);
+  return adulte && enfant ? [adulte[1], enfant[1]].join("/") : null;
+}
+
 export function fidelite(source: string, cible: string) {
+  source = normaliser(source);
+  cible = normaliser(cible);
   const alertes = noms.filter(n => source.includes(n) && !cible.includes(n));
+  if (prixParAge(source) && prixParAge(cible) && prixParAge(source) !== prixParAge(cible))
+    alertes.push("prix par âge");
   for (const [nom, motif] of Object.entries(motifs)) {
     const valeurs = (s: string) => (s.match(motif) ?? []).map(v =>
       v.replace(",", ".").match(/[\d.:]+/)?.[0] + (nom === "durée" ? (/min/i.test(v) ? "min" : "h") : "")

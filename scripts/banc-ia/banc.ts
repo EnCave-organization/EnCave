@@ -1,5 +1,6 @@
 import { demanderJson } from "@/connecteurs/openrouter/client";
 import type { Cas } from "./cas";
+import { apiEurope } from "./tarifs";
 
 type Tarif = { entree: number; sortie: number };
 type Usage = { prompt_tokens: number; completion_tokens: number; cost?: number };
@@ -11,7 +12,7 @@ type Ligne = {
   cas: Cas; modele: string; valide: boolean; brut: string; suite?: string;
   alertes: string[]; ms: number; usd: number; jetons: string;
 };
-const sortieMax = 1500;
+const sortieMax = 4096; // Raisonnement compris.
 
 export async function jouer(cas: Cas[], modeles: Map<string, Tarif>, budget: number, appel: typeof fetch, cle = "test") {
   if (!Number.isFinite(budget) || budget <= 0) throw new Error("Budget USD positif requis.");
@@ -21,7 +22,7 @@ export async function jouer(cas: Cas[], modeles: Map<string, Tarif>, budget: num
   for (const c of cas) for (const [modele, tarif] of modeles) {
     const debut = performance.now();
     let brut = "", usd = 0, jetons = "?", tentatives = 0;
-    const mesurer: typeof fetch = async (url, init) => {
+    const mesurer: typeof fetch = async (_url, init) => {
       const corps = JSON.parse(String(init?.body));
       // Une borne volontairement large pour les textes fixes, le schéma et le gabarit du fournisseur.
       const entreeMax = Buffer.byteLength(String(init?.body)) + 2048;
@@ -33,9 +34,10 @@ export async function jouer(cas: Cas[], modeles: Map<string, Tarif>, budget: num
       tentatives++;
       reserve += maximum;
       corps.max_tokens = sortieMax;
+      corps.reasoning = { effort: "low" };
       corps.provider.max_price = { prompt: tarif.entree, completion: tarif.sortie, request: 0 };
       corps.provider.require_parameters = true;
-      const r = await appel(url, { ...init, body: JSON.stringify(corps) });
+      const r = await appel(apiEurope + "/chat/completions", { ...init, redirect: "error", body: JSON.stringify(corps) });
       if (!r.ok) return r; // Garder la réserve, y compris avant un réessai.
       const data = await r.clone().json();
       const contenu = data.choices?.[0]?.message?.content;
@@ -78,6 +80,7 @@ export function rapport(r: Awaited<ReturnType<typeof jouer>>) {
   const noms = [...r.modeles.keys()];
   const md = [
     "# Banc IA EnCave", "", r.arret || "Passage terminé.",
+    "À relire par un humain · naturel, promesses et attribution des prix adulte/enfant quand le libellé ne précède pas le montant.",
     "Budget " + r.budget + " USD · coût retenu " + r.depense.toFixed(6) + " USD · réserve sans usage " + r.reserve.toFixed(6) + " USD.",
     "", ...[...r.modeles].map(([id, t]) => "- " + id + " · USD par million de jetons (entrée / sortie) " + t.entree + " / " + t.sortie),
     "", "Les erreurs comptent comme invalides. Les alertes portent sur les sorties valides. Les coûts par tâche sont estimés hors usages manquants.",
@@ -95,7 +98,10 @@ export function rapport(r: Awaited<ReturnType<typeof jouer>>) {
   }
   for (const c of r.cas) {
     const lignes = r.lignes.filter(l => l.cas === c);
-    if (!lignes.length) continue;
+    if (!lignes.length) {
+      md.push("", "## " + c.id, "", "Non exécuté pour tous les modèles.");
+      continue;
+    }
     md.push("", "## " + c.id, "", cellule(c.contenu), "", "Attendu · " + c.consigne, "",
       "| " + noms.join(" | ") + " |", "|" + "---|".repeat(noms.length),
       "| " + noms.map(m => {

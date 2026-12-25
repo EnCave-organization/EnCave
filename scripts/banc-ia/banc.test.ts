@@ -1,6 +1,34 @@
 import { expect, it, vi } from "vitest";
 import { cas, fidelite } from "./cas";
 import { cout, jouer, rapport } from "./banc";
+import { tarifsEurope } from "./tarifs";
+
+it("retient les maxima par colonne des routes ZDR européennes et refuse les absents", async () => {
+  const route = (model_id: string, prompt: string, completion: string) => ({ model_id, pricing: { prompt, completion, request: "0" } });
+  const appel = vi.fn(async (url: unknown) => {
+    expect(url).toBe("https://eu.openrouter.ai/api/v1/endpoints/zdr");
+    return Response.json({ data: [route("a", "0.0000001155", "0.00000033"),
+      route("a", "0.00000011", "0.00000055"), route("b", "0.01", "0.01")] });
+  });
+  const t = await tarifsEurope(["a"], appel);
+  expect(t.get("a")?.entree).toBeCloseTo(0.1155, 6);
+  expect(t.get("a")?.sortie).toBeCloseTo(0.55, 6);
+  await expect(tarifsEurope(["a", "absent"], appel)).rejects.toThrow(/absent/);
+});
+
+it("reconnaît les variantes locales et les prix associés aux âges", () => {
+  expect(fidelite("Sion 07:30 2 heures 48 CHF", "Sitten 7.30 am two hours 48 francs")).toEqual([]);
+  expect(fidelite("07:30 48 CHF", "7:30 Uhr 48 Franken")).toEqual([]);
+  expect(fidelite("Adultes 28 CHF, enfants 8 CHF", "Children 8 CHF, adults 28 CHF")).toEqual([]);
+  expect(fidelite("Adultes 28 CHF, enfants 8 CHF", "Adults 8 CHF, children 28 CHF")).toContain("prix par âge");
+});
+
+it("ignore la facture conformément aux consignes", () => {
+  const c = cas.find(c => c.id === "facture")!;
+  expect(c.verifier({ categorie: "hors_sujet", langue: "de", nom: null, offreId: null, adultes: null,
+    enfants: null, date: null, heure: null, remarques: "", enFrancais: "Une facture svp", doutes: [] }))
+    .toEqual({ alertes: [], suite: "ignorer" });
+});
 
 it("utilise le contrat du client et le vrai brouillon pour une visite à quatre", async () => {
   const exemple = cas.filter(c => c.id === "simple");
@@ -10,6 +38,10 @@ it("utilise le contrat du client et le vrai brouillon pour une visite à quatre"
   });
   const appel = vi.fn(async (_url: unknown, init?: RequestInit) => {
     const corps = JSON.parse(String(init?.body));
+    expect(_url).toBe("https://eu.openrouter.ai/api/v1/chat/completions");
+    expect(corps.reasoning).toEqual({ effort: "low" });
+    expect(corps.max_tokens).toBe(4096);
+    expect(corps.provider.max_price).toEqual({ prompt: 1, completion: 5, request: 0 });
     expect(corps.provider).toMatchObject({ data_collection: "deny", zdr: true });
     expect(corps.response_format.json_schema).toMatchObject({ name: "demande", strict: true });
     expect(corps.messages[0].content).toBe(exemple[0].systeme);
@@ -24,7 +56,7 @@ it("utilise le contrat du client et le vrai brouillon pour une visite à quatre"
 
 it("sans décompte, garde la réserve et bloque le modèle suivant", async () => {
   const appel = vi.fn(async () => Response.json({ choices: [{ message: { content: "{}" } }] }));
-  const r = await jouer(cas.slice(0, 1), modeles, 0.018, appel);
+  const r = await jouer(cas.slice(0, 1), modeles, 0.035, appel);
   expect(r.reserve).toBeGreaterThan(0);
   expect(r.arret).toMatch(/Budget/);
   expect(appel).toHaveBeenCalledTimes(1);
@@ -53,7 +85,9 @@ it("calcule les deux tarifs par million", () => {
 
 it("refuse avant le premier appel trop cher", async () => {
   const appel = faux("{}");
-  expect((await jouer(cas, modeles, 0.00001, appel)).arret).toMatch(/budget/i);
+  const r = await jouer(cas, modeles, 0.00001, appel);
+  expect(r.arret).toMatch(/budget/i);
+  expect(rapport(r)).toContain(cas.at(-1)!.id);
   expect(appel).not.toHaveBeenCalled();
 });
 
