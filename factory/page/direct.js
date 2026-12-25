@@ -43,7 +43,8 @@ export function lecteur(fichiers, dossier) {
       } catch (erreur) {
         if (erreur.code === "not_granted") throw erreur;
         // Fichier en cours d'écriture ou effacé : rien d'anormal.
-        if (!(erreur instanceof SyntaxError) && !["changed", "not_found"].includes(erreur.code)) echec = erreur;
+        if (!(erreur instanceof SyntaxError) && !["changed", "not_found"].includes(erreur.code)
+          && !(echec?.retryAfterMs > (erreur.retryAfterMs ?? 0))) echec = erreur; // le plus long délai demandé l'emporte
       }
     }));
     if (echec && !lus.size) throw echec;

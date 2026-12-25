@@ -267,14 +267,14 @@ async function brancher() {
       await charger();
       journee = journees[0];
       if (echec) {
-        dire("Direct incomplet", `Une partie des nouvelles manque (${echec.code ?? echec.message}). Nouvel essai dans un instant.`);
+        dire("Direct incomplet", `Une partie des nouvelles manque depuis ${heureLocale.format(enligne.releveLe)} (${echec.code ?? echec.message}). Nouvel essai dans un instant.`);
         attente = Math.max(RYTHME * 2, echec.retryAfterMs ?? 0);
       } else dire("En direct");
       afficher(premier);
     } catch (erreur) {
       console.error(erreur);
       if (erreur.code === "not_granted") { dire("Direct refusé", "Recharge la page et accepte l'accès aux fichiers du projet."); return; }
-      if (erreur.code === "not_found" && !enligne) dire("Direct indisponible", "Ce compte n'a pas accès aux fichiers du projet EnCave. Ouvre la page avec le compte du projet.");
+      if (erreur.code === "not_found" && !enligne) dire("Direct indisponible", `Ce compte n'a pas accès aux fichiers du projet ${projet.nom}. Ouvre la page avec le compte du projet.`);
       else if (enligne) dire("Direct coupé", `Dernières nouvelles à ${heureLocale.format(enligne.releveLe)}. Nouvel essai dans un instant.`);
       else dire("Connexion…", `Le direct ne répond pas encore (${erreur.code ?? erreur.message}). Nouvel essai dans un instant.`);
       attente = Math.max(RYTHME * 2, erreur.retryAfterMs ?? 0);

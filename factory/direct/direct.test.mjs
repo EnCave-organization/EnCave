@@ -104,6 +104,15 @@ test("des lectures refusées après une première réussie ne passent pas pour d
   assert.equal((await tour()).activites[0].id, "Offre B");
 });
 
+test("plusieurs refus au même tour : le plus long délai l'emporte", async () => {
+  const delais = { "bureaux/2026-12-25/x.json": 120_000, "bureaux/github.json": 30_000 };
+  const lire = lecteur({
+    list: async () => ({ entries: Object.keys(delais).map((path) => ({ path, size: 1 })) }),
+    read: async (path) => { throw { code: "rate_limited", retryAfterMs: delais[path] }; },
+  }, "bureaux");
+  await assert.rejects(lire(Date.parse(a("12:00"))), { retryAfterMs: 120_000 });
+});
+
 test("rien de lisible : la lecture échoue avec sa raison", async () => {
   const lire = lecteur({ list: async () => ({ entries: [{ path: "bureaux/github.json", size: 2 }] }), read: async () => { throw { code: "unavailable" }; } }, "bureaux");
   await assert.rejects(lire(Date.parse(a("12:00"))), { code: "unavailable" });
