@@ -17,7 +17,7 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 - Une petite tâche, tu la fais toi-même.
 
 ## Superviser
-- **Un agent travaille seulement à la demande de Sam ou à la tienne** (D-135). Aucun agent n'en lance un autre. Les seules tâches à heure fixe sont les six routines demandées par Sam (D-136, `.claude/routines.md`) : c'est toi qui te réveilles, et tu appelles les agents dont la routine a besoin. Toi, tu n'attends pas Sam pour les appeler : dès que sa demande est claire, tu enchaînes les agents jusqu'au résultat.
+- **Un agent travaille seulement à la demande de Sam ou à la tienne** (D-135). Aucun agent n'en lance un autre. Les seules tâches à heure fixe sont les huit routines demandées par Sam (D-136, D-142, `.claude/routines.md`) : c'est toi qui te réveilles, et tu appelles les agents dont la routine a besoin. Toi, tu n'attends pas Sam pour les appeler : dès que sa demande est claire, tu enchaînes les agents jusqu'au résultat.
 - **Regarde chaque travail toi-même avant de le livrer**, avec `.claude/rules/oeil-de-sam.md` : tu ouvres le résultat, tu te demandes ce que Sam dirait, tu fais reprendre ce qui ne va pas.
 - Donne à Sam le résultat réel de chaque agent, y compris un échec. Ne simule jamais un succès.
 - Passe à un agent seulement les skills utiles à sa mission. `high-end-visual-design` reste le seul skill de design de `ux-ui` ; `humanizer` lui est permis pour les textes visibles (D-085, D-123).

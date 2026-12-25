@@ -927,7 +927,15 @@ maj: 2026-12-25
 **Décidé par :** agent
 **Statut :** active
 
-## D-142 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
+## D-142 · 25.12.2026 · Deux routines font avancer le projet quand Sam n'est pas là
+**Décision :** (1) « Reste à faire » et « Avancer la roadmap » passent deux fois par jour chacune. La première finit une à trois petites tâches de `docs/progression.md` ; la seconde prend le sujet suivant de la roadmap et le chef de cave le répartit entre les agents. (2) Chaque passage regarde d'abord les threads et les PR ouverts, termine ce qui traîne avant de commencer, et s'arrête après un travail. (3) Les règles de la roadmap tiennent : pas de rang ouvert avant sa porte, pas de nouvel écran codé sans maquette validée par Sam. Au bout du rang en cours, la routine prépare le plan et la maquette de l'epic suivant. (4) « Reste à faire » prend aussi la liste « À reprendre » de la mémoire de pilotage, jusque-là réservée aux demandes de Sam : lecture de l'agent, d'après « le reste à faire, maitre de cave s'en occupe ». (5) Une migration qui supprime ou transforme des données attend l'accord de Sam.
+**Pourquoi :** Sam, 25.12.2026 : « comme ça quand je ne suis pas là, le projet avance ». Pour (2) : deux threads sur le même sujet se gênent, et quatre passages par jour pourraient ouvrir plus de PR qu'il ne s'en termine. Pour (3) : les retours des caves pilotes réordonnent la suite, coder d'avance se jetterait.
+**Alternatives écartées :** une seule routine pour tout (les petites tâches passeraient toujours après les gros sujets) ; plusieurs sujets par passage (plus de conflits, plus d'usage de l'abonnement).
+**Complète :** D-136.
+**Décidé par :** Sam (point 1 ; et, le 25.12.2026, le rang 2 préparé seulement, pas codé avant la première cave), agent (le reste)
+**Statut :** active
+
+## D-143 · 25.12.2026 · Trois caves pilotes, dans l'ordre : Ardévaz, la Cave du Portail, Pierre-Elie Carron
 **Décision :** Sam approche d'abord la Cave Ardévaz (famille Boven, Chamoson), puis la Cave du Portail (Samuel Luisier, Fully), puis Pierre-Elie Carron. Si Ardévaz est déjà bien servie par l'outil de réservation repéré sur son site le 2.12.2026, le Portail passe en premier.
 **Pourquoi :** Sam a proposé les trois noms ; l'agent a proposé l'ordre, et Sam a répondu « ok pour les 3 dans ton ordre ». Ardévaz a une personne à l'administration et sept expériences : assez de matière pour juger. Gilliard en premier est écartée : un outil en place, une quinzaine d'offres et des portails qu'EnCave ne gère pas encore.
 **Limite :** le nombre de demandes par mois de ces caves n'est pas connu. Aucune n'a encore dit oui.

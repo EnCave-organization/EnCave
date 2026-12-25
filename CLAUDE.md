@@ -64,7 +64,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 - **Fin de thread** : pas de skill, la liste est dans `.claude/rules/chef-de-cave.md` (D-133).
 
 ## Routines
-Six tâches à heure fixe entretiennent le projet sans que Sam demande : consignes, horaires et limites dans `.claude/routines.md` (D-136).
+Huit tâches à heure fixe travaillent sans que Sam demande : deux font avancer la roadmap, six entretiennent le projet. Consignes, horaires et limites dans `.claude/routines.md` (D-136, D-142).
 
 ## Structure du repo
 ```
