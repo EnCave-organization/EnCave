@@ -41,7 +41,7 @@ Aucune date ne déclenche quoi que ce soit.
 
 | Quand on voit ceci | On prépare cela |
 |---|---|
-| Maintenant | L'adresse `encave.ch` avant le premier code QR, la mention de TVA sur les prix, l'autorisation de la première cave, et les demandes longues à obtenir : application Meta et fiche Google (TWINT se demande avec chaque cave) |
+| Maintenant | L'adresse `encave.ch` avant le premier code QR, l'autorisation de la première cave, et les demandes longues à obtenir : application Meta et fiche Google (TWINT se demande avec chaque cave) |
 | La première cave tient quatre semaines sans carnet | L'essai du souvenir à la main. Rien ne part au visiteur sans son accord, le oui de Sam et la relecture de la cave |
 | Cinq caves paient et utilisent l'agenda chaque semaine, huit semaines de suite | La maquette du souvenir, si Sam dit oui ; l'essai d'une cave inconnue de Sam |
 | Deux caves du Haut-Valais s'engagent par écrit | L'application de la cave en allemand, avec un relecteur de langue allemande |
@@ -87,7 +87,7 @@ La loi valaisanne soumet à une autorisation de la commune toute offre commercia
 Ce sont des estimations du tech lead : 350 e-mails et 2.50 $ d'IA par cave et par mois, rien de mesuré. Ni l'abonnement Claude des agents, ni la fiduciaire, ni l'assurance n'y sont.
 
 - **Les 20 000 CHF par mois à 100 caves supposent que la formule Domaine se vend.** Sans elle, on arrive à environ 15 300 CHF (350 pour les cinq fondatrices, et 95 caves à 157 CHF en moyenne). C'est encore dans l'objectif de 10 à 20 000 CHF.
-- **La TVA.** Elle devient obligatoire dès 100 000 CHF de chiffre d'affaires par an ([Magic Heidi](https://magicheidi.ch/fr/blog/mwst-anmelden-schweiz), à confirmer auprès de l'administration), soit vers 55 caves. Le taux est de 8,1 % ; sa hausse a été refusée le 29.11.2026 ([RTS](https://www.rts.ch/info/suisse/2026/article/13e-rente-avs-le-peuple-rejette-la-hausse-de-tva-a-55-2-29431778.html)). Si nos prix la comprennent, 15 300 CHF deviennent environ 14 100.
+- **La TVA.** Elle devient obligatoire dès 100 000 CHF de chiffre d'affaires par an ([Magic Heidi](https://magicheidi.ch/fr/blog/mwst-anmelden-schweiz), à confirmer auprès de l'administration), soit vers 55 caves. Le taux est de 8,1 % ; sa hausse a été refusée le 29.11.2026 ([RTS](https://www.rts.ch/info/suisse/2026/article/13e-rente-avs-le-peuple-rejette-la-hausse-de-tva-a-55-2-29431778.html)). Nos prix la comprennent, Sam l'a décidé (D-153) : une fois EnCave soumis à la TVA, 15 300 CHF deviennent environ 14 100, et 20 000 environ 18 500.
 - **Les départs.** Garder cent caves demande d'en signer davantage : H-12 accepte une perte d'une cave sur cinq.
 - **Le temps de Sam.** Une heure par cave et par trimestre fait près de huit heures par semaine à cent caves, sans compter la vente. Avec un emploi à plein temps, nous pensons que ça ne tient pas. Il faut un support par écrit, aucun déplacement, et sans doute un emploi réduit. Le seuil est une question ouverte pour Sam ([[produit/roadmap-5-ans]], section 8).
 
@@ -97,9 +97,9 @@ Vu dans le code le 25.12.2026.
 | Sujet | Où | Quand |
 |---|---|---|
 | Le français, langue de départ de tous les textes | `src/domaine/offres/choix.ts` (`LANGUE_DE_SAISIE`), `src/db/en-ligne.ts` | Avec l'allemand côté cave. Plus gros que traduire les écrans |
-| « Cave du Valais » dans les consignes de l'IA et la page pour les assistants | `assistant/conversation.ts`, `demandes/analyse.ts`, `offres/traduction.ts`, `demandes/traduction.ts`, `offres/dictee.ts`, `visibilite-ia/regles.ts`, `src/app/llms.txt/route.ts`, et la vitrine | À l'ouverture de Vaud |
+| « Cave du Valais » dans les consignes de l'IA et la page pour les assistants | `assistant/conversation.ts`, `demandes/analyse.ts`, `offres/traduction.ts`, `demandes/traduction.ts`, `offres/dictee.ts`, `visibilite-ia/regles.ts`, `src/app/llms.txt/route.ts`, `src/app/layout.tsx`, et la vitrine | À l'ouverture de Vaud |
 | Pas de canton sur une cave ni dans le registre | `src/db/schema.ts`, `caves/registre.csv` | À l'ouverture de Vaud. Sans registre, chaque inscription attend une validation à la main (D-125) |
-| L'italien | `LANGUES` dans `choix.ts` | Quand cinq caves tessinoises le demandent |
+| L'italien | `LANGUES` dans `choix.ts` | Quand deux caves tessinoises s'engagent par écrit |
 | Fuseau horaire et monnaie | `Europe/Zurich`, `chf` | Jamais : ce sont les mêmes dans toute la Suisse |
 
 **Une règle dès maintenant :** le souvenir n'utilisera jamais la note interne d'après visite (`noteApres`). Elle a été écrite avec la promesse de ne pas être envoyée. Il lui faudra son propre texte, relu par la cave.
@@ -114,4 +114,3 @@ Vu dans le code le 25.12.2026.
 - **L'envoi du souvenir** (question déjà posée). Un non supprime aussi le carnet du visiteur, et le sujet de 2029 devient la réservation par les assistants IA.
 - **Ses heures par semaine en 2027** (question déjà posée). Elles fixent le rythme, pas l'ordre.
 - **Le revenu à partir duquel il réduit son emploi** (question 4 de la roadmap, qui donne en exemple 6 000 CHF par mois pendant six mois).
-- **Les prix des abonnements EnCave sont-ils hors TVA ?** Recommandé : oui, écrit « hors TVA » avant la première signature. Rien n'est ajouté tant qu'EnCave n'est pas soumis à la TVA.

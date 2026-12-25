@@ -77,7 +77,7 @@ C'est le jalon décisif : il dit si EnCave se vend au-delà du cercle de Sam.
 
 ### 7. EnCave est suisse (2031)
 - **Preuve :** cent caves, au moins une cliente dans chacune des six régions, dont une tessinoise en italien, et 15 000 à 20 000 CHF par mois selon la place de la formule Domaine.
-- **On construit :** l'italien, et la mémoire de la cave que la famille peut interroger.
+- **On construit :** l'italien, dès que deux caves tessinoises s'engagent par écrit, et la mémoire de la cave que la famille peut interroger.
 - **Sam :** obtient l'accord écrit de chaque vigneron dont on garde la voix.
 - **Ensuite :** cent caves est la limite d'une personne seule. Aller plus loin demande des gens.
 

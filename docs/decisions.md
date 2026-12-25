@@ -1011,3 +1011,12 @@ maj: 2026-12-25
 **Précise :** D-110, D-149.
 **Décidé par :** agent (chef de cave, sur les avis du `tech-lead` et du `directeur-produit`)
 **Statut :** active, à relire par Sam
+
+## D-153 · 25.12.2026 · Les prix des abonnements comprennent la TVA
+**Décision :** 90, 190 et 390 CHF par mois, et leurs moitiés pour les caves fondatrices, sont des prix TVA comprise. Le jour où EnCave est soumis à la TVA, la cave paie le même montant.
+**Pourquoi :** Sam a choisi « Non, TVA comprise » : le prix ne bougera jamais pour la cave à cause de la TVA. EnCave garde environ 7 % de moins une fois soumis.
+**Alternatives écartées :** des prix hors TVA, recommandés par l'agent.
+**À faire le moment venu :** la mention de la TVA sur les factures et la vitrine, quand EnCave aura un numéro de TVA. Rien ne change à l'écran d'ici là.
+**Précise :** D-092.
+**Décidé par :** Sam
+**Statut :** active
