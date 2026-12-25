@@ -245,13 +245,13 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 **Règles de gestion**
 
-- Les messages partent au nom de la cave, pas au nom d'EnCave.
+- Les messages aux visiteurs partent au nom de la cave, pas au nom d'EnCave. Le bilan du mois, que la cave reçoit, part au nom d'EnCave (D-158).
 - **E-mail contrôlé.** La cave ne peut pas enregistrer une adresse e-mail ou un téléphone incomplets, ni à la saisie ni dans la fiche du visiteur. Le champ unique accepte les deux à la fois. Pour un visiteur connu, EnCave complète ce qui manque et ne remplace jamais ce que la fiche contient.
 - **Message non parti.** « À faire » montre chaque message que le service d'envoi a refusé ou n'a pas pris, tant que sa visite est à venir et que le message a encore un sens (un accusé de réception ne compte plus une fois la visite confirmée, ni un prix ou un changement remplacé par un nouveau) ; un remboursement reste jusqu'à ce que ce soit réglé. Un e-mail corrigé dans sa fiche fait repartir le message ; « C'est réglé » l'arrête pour de bon. EnCave ne renvoie rien vers une visite passée, sauf le merci et l'avis de remboursement. Une adresse bien formée mais fausse (`gmial.com`), qui rebondit après l'envoi, n'est pas encore détectée. L'accueil ne voit pas ces lignes.
 - Aucun message promotionnel dans les notifications de service.
 - Pas de rappel pour une réservation prise moins de 24 heures avant.
 - L'alerte sur le téléphone ne montre jamais le nom du visiteur. Elle s'ajoute à l'e-mail, elle ne le remplace pas.
-- Le bilan ne montre que des chiffres comptés. Un chiffre nul ou trop petit ne s'affiche pas ; pas d'« heures gagnées » estimées, pas de comparaison avec une autre cave.
+- Le bilan ne montre que des chiffres comptés. Un chiffre sous 3 ne s'affiche pas, et rien ne part quand le mois a moins de 3 réservations en ligne et moins de 3 visites (D-158) ; pas d'« heures gagnées » estimées, pas de comparaison avec une autre cave.
 
 **Critères d'acceptation**
 
