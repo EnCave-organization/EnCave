@@ -8,8 +8,8 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** une semaine jouée comme une vraie cave ; son terrain est prêt.
-> 3. **Ensuite :** recopier son carnet sans écrire aux clients, cacher ce qui ne marche pas chez une vraie cave, puis montrer les réservations nouvelles.
+> 2. **À prendre en premier :** recopier son carnet sans écrire aux clients.
+> 3. **Ensuite :** cacher ce qui ne marche pas chez une vraie cave, puis montrer les réservations nouvelles.
 > 4. **À te montrer :** la maquette du bilan du mois, puis celle de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
 
@@ -18,7 +18,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 ## La file des codeurs
 > Recoupée le 25.12.2026 avec les corrections du pilote et [[produit/preparer-la-suisse]] (D-152). Les lettres renvoient aux PR de [[produit/plans/mvp-suite]], qui ont leurs tests : pas besoin de rappeler le `planificateur`. La PR qui finit une ligne la retire d'ici. « Pris » : un thread y travaille, une routine n'y touche pas.
 
-**Déjà pris** par le thread « Trouver ce qui manque au pilote » : les messages non partis, « Un souci ? », l'offre dictée et le lien secret de l'agenda (la PR qui suit la 168). L'heure libre, la coupure de réseau et l'e-mail faux sont mergés (PR 168).
+**Déjà pris** par le thread « Trouver ce qui manque au pilote » : les écarts de la semaine jouée marqués « pris » dans [[tests-metier/points-ouverts]] (fiche d'une offre, premiers pas).
 
 **À coder, dans cet ordre**
 
@@ -45,7 +45,7 @@ B passe obligatoirement avant les e-mails en réel. Toutes les lignes jusqu'à E
 ## À construire
 
 ### 1. Une semaine jouée comme une vraie cave
-**État :** `en cours`. Le terrain est prêt : `scripts/terrain-essai.sh ordinaire`, mode d'emploi dans [[tests-metier/terrain]]. La semaine elle-même est prise par le thread « Trouver ce qui manque au pilote », qui la fait jouer après ses corrections. Aucun écran ne change.
+**État :** `fait` le 25.12.2026. Un écart bloquait, il est corrigé (D-156) ; les autres sont rangés dans [[tests-metier/points-ouverts]].
 
 **Le problème.** Le jour de la mise en service, la cave ouvre une application où aucun testeur n'a passé une semaine. Un seul test automatique couvre son premier jour. Nos deux testeurs jouent toujours une cave de démonstration : « Trois Murets », ou une cave ouverte avec une adresse d'essai, que le code traite aussi en démonstration.
 - **D'où on le sait :** lu dans le code le 25.12 (`src/db/inscription.ts`, `src/domaine/paiement/disponibilite.ts`). Une vraie cave a d'autres écrans de paiement, un code de connexion qui ne s'affiche pas, et parfois une attente de validation.

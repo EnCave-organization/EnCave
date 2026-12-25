@@ -1056,3 +1056,12 @@ maj: 2026-12-25
 **Complète :** D-136 et D-142.
 **Décidé par :** Sam (point 1), agent (le reste)
 **Statut :** active
+
+## D-156 · 25.12.2026 · Le mot de la cave part tel quel, dans toutes les langues
+**Décision :** (1) Le mot écrit par la cave quand elle refuse ou annule part à chaque visiteur, tel qu'écrit. Pour un visiteur allemand ou anglais, une ligne dans sa langue annonce un texte en français. (2) Refuser une demande et annuler une réservation confirmée sont deux messages différents. (3) Les options prises se lisent dans les messages au visiteur et sur son lien ; la cave les reçoit dans ses alertes, avec la remarque et le contact.
+**Pourquoi :** la semaine jouée dans une cave ordinaire. La secrétaire écrivait « Venez plutôt à 16 heures » et le client allemand ne recevait rien, alors que l'écran promettait le contraire.
+**Alternatives écartées :** traduire le mot par l'IA (personne ne relirait la traduction, et une panne bloquerait un refus) ; prévenir la cave que le mot ne part pas (elle devrait appeler).
+**Limites :** le mot reste en français. Si une cave écrit souvent à des clients alémaniques, une traduction relue se justifiera.
+**Change :** la règle « aucun texte en français » des messages (E4), seulement pour ce que la cave a écrit elle-même : ce mot, un motif libre, ou une option pas encore traduite.
+**Décidé par :** agent
+**Statut :** active

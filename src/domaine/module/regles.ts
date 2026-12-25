@@ -4,6 +4,7 @@
  * ce fichier ne garde que les règles écrites dans la référence (section E5, section 12).
  */
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { instantDepuis } from "@/domaine/calendrier/heure";
 import type { Creneau } from "@/domaine/calendrier/regles";
 import { LANGUES, type Confirmation, type Langue, type ModePrix } from "@/domaine/offres/choix";
 import type { EtatDevis, StatutReservation } from "@/domaine/reservations/choix";
@@ -15,6 +16,12 @@ export function issueEnLigne(o: { confirmation: Confirmation; modePrix: ModePrix
   if (o.modePrix === "sur_devis") return { statut: "demandee", devis: "a_chiffrer", type: "devis" };
   if (o.confirmation === "par_la_cave" || o.modeDisponibilite === "sur_demande") return { statut: "demandee", devis: null, type: "demande" };
   return { statut: "confirmee", devis: null, type: "confirmee" };
+}
+
+/** Le délai de réponse à annoncer pour une demande ; `null` si la visite commence avant sa fin : la cave répond alors avant la visite. */
+export function delaiReponse(date: string, heure: string, delaiHeures: number, maintenant: Date): number | null {
+  const debut = instantDepuis(date, heure);
+  return debut && debut.getTime() - maintenant.getTime() < delaiHeures * 3_600_000 ? null : delaiHeures;
 }
 
 /** Pourquoi un visiteur ne peut pas réserver ce créneau. Le visiteur ne force jamais (contrairement à la cave, E3). */

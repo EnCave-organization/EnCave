@@ -89,6 +89,17 @@ beforeAll(async () => {
 });
 afterAll(() => fermer());
 
+it("S2 — la boîte compte aussi les réservations qui attendent la cave, sans celles d'une autre cave", async () => {
+  const cave = await nouvelleCave("assistant-attente");
+  const o = await offre(cave);
+  await ajouterHoraires(cave.id, o, [6], "10:00", b);
+  const r = await creerReservation(cave, { offreId: o, date: SAMEDI, heure: "10:00", adultes: 2, enfants: 0, nom: "Anna", contact: "", langue: "fr", canal: "telephone", remarques: "", options: [], forcer: false }, MAINTENANT, b);
+  expect((await listerDemandes(cave.id, "traiter", MAINTENANT, b)).reservations).toBe(0);
+  await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "demandee" }).where(eq(reservations.id, r.id)), b);
+  expect(await listerDemandes(cave.id, "traiter", MAINTENANT, b)).toMatchObject({ aTraiter: 0, reservations: 1 });
+  expect((await listerDemandes(caveB.id, "traiter", MAINTENANT, b)).reservations).toBe(0);
+});
+
 describe("E6.2 à E6.4 — recevoir une demande", () => {
   it("une demande claire devient un brouillon de réponse, avec le créneau et le lien", async () => {
     const r = await recevoir(caveA);

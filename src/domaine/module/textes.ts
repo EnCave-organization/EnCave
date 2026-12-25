@@ -4,7 +4,7 @@
  * ne lit aucun mot de français, donc chaque libellé existe dans les trois langues.
  */
 import type { Langue } from "@/domaine/offres/choix";
-import { delai } from "@/domaine/notifications/textes";
+import { delai, delaiInnert } from "@/domaine/notifications/textes";
 import type { RefusEnLigne } from "./regles";
 
 export type TextesModule = {
@@ -50,7 +50,8 @@ export type TextesModule = {
   titreCoord: string;
   annulation: (heures: number) => string;
   immediate: string;
-  parLaCave: (heures: number) => string;
+  /** `null` : la visite commence avant la fin du délai de la cave (`delaiReponse`). */
+  parLaCave: (heures: number | null) => string;
   devisTexte: string;
   surPlace: string;
   /** E8 — Paiement en ligne : tout, ou un acompte et le reste sur place. */
@@ -79,7 +80,7 @@ export type TextesModule = {
   fait: string;
   faitTexte: string;
   demande: string;
-  demandeTexte: (heures: number) => string;
+  demandeTexte: (heures: number | null) => string;
   devis: string;
   devisFin: string;
   encore: string;
@@ -140,7 +141,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     titreCoord: "Vos coordonnées",
     annulation: (h) => (h > 0 ? `Annulation gratuite jusqu'à ${delai(h, "fr")} avant.` : "Annulation gratuite jusqu'à la dernière minute."),
     immediate: "Confirmation immédiate.",
-    parLaCave: (h) => `La cave confirme votre demande sous ${delai(h, "fr")}.`,
+    parLaCave: (h) => `La cave confirme votre demande ${h === null ? "avant la visite" : `sous ${delai(h, "fr")}`}.`,
     devisTexte: "La cave vous envoie une proposition et un prix par e-mail.",
     surPlace: "Vous payez sur place.",
     payerComplet: (m) => `Vous payez ${m} maintenant, par TWINT ou par carte.`,
@@ -167,7 +168,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     fait: "C'est réservé",
     faitTexte: "La confirmation arrive par e-mail, avec le lieu, l'heure et un fichier pour votre agenda.",
     demande: "Demande envoyée",
-    demandeTexte: (h) => `La cave vous répond sous ${delai(h, "fr")}. Vos places sont gardées en attendant.`,
+    demandeTexte: (h) => `La cave vous répond ${h === null ? "avant la visite" : `sous ${delai(h, "fr")}`}. Vos places sont gardées en attendant.`,
     devis: "Demande envoyée",
     devisFin: "La cave vous envoie une proposition et un prix par e-mail.",
     encore: "Faire une autre réservation",
@@ -234,7 +235,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     titreCoord: "Ihre Angaben",
     annulation: (h) => (h > 0 ? `Kostenlose Stornierung bis ${delai(h, "de")} vorher.` : "Kostenlose Stornierung bis zur letzten Minute."),
     immediate: "Sofortige Bestätigung.",
-    parLaCave: (h) => `Der Weinkeller bestätigt Ihre Anfrage innert ${delai(h, "de")}.`,
+    parLaCave: (h) => `Der Weinkeller bestätigt Ihre Anfrage ${h === null ? "vor dem Besuch" : delaiInnert(h)}.`,
     devisTexte: "Der Weinkeller sendet Ihnen ein Angebot mit Preis per E-Mail.",
     surPlace: "Sie bezahlen vor Ort.",
     payerComplet: (m) => `Sie bezahlen ${m} jetzt, mit TWINT oder Karte.`,
@@ -261,7 +262,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     fait: "Ihre Buchung ist bestätigt",
     faitTexte: "Die Bestätigung kommt per E-Mail, mit Ort, Uhrzeit und einer Datei für Ihren Kalender.",
     demande: "Anfrage gesendet",
-    demandeTexte: (h) => `Der Weinkeller antwortet Ihnen innert ${delai(h, "de")}. Ihre Plätze bleiben bis dahin für Sie reserviert.`,
+    demandeTexte: (h) => `Der Weinkeller antwortet Ihnen ${h === null ? "vor dem Besuch" : delaiInnert(h)}. Ihre Plätze bleiben bis dahin für Sie reserviert.`,
     devis: "Anfrage gesendet",
     devisFin: "Der Weinkeller sendet Ihnen ein Angebot mit Preis per E-Mail.",
     encore: "Weitere Buchung",
@@ -328,7 +329,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     titreCoord: "Your details",
     annulation: (h) => (h > 0 ? `Free cancellation up to ${delai(h, "en")} before.` : "Free cancellation until the last minute."),
     immediate: "Instant confirmation.",
-    parLaCave: (h) => `The cellar confirms your request within ${delai(h, "en")}.`,
+    parLaCave: (h) => `The cellar confirms your request ${h === null ? "before the visit" : `within ${delai(h, "en")}`}.`,
     devisTexte: "The cellar will email you a proposal and a price.",
     surPlace: "You pay at the cellar.",
     payerComplet: (m) => `You pay ${m} now, by TWINT or card.`,
@@ -355,7 +356,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     fait: "You're booked",
     faitTexte: "A confirmation email is on its way, with the place, the time and a calendar file.",
     demande: "Request sent",
-    demandeTexte: (h) => `The cellar will reply within ${delai(h, "en")}. We keep your places for you until then.`,
+    demandeTexte: (h) => `The cellar will reply ${h === null ? "before the visit" : `within ${delai(h, "en")}`}. We keep your places for you until then.`,
     devis: "Request sent",
     devisFin: "The cellar will email you a proposal and a price.",
     encore: "Make another booking",

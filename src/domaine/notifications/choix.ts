@@ -57,5 +57,8 @@ export const TENTATIVES_MAX = 3;
 /** « C'est réglé » (À faire) : la cave a prévenu le visiteur elle-même, le message n'est plus jamais repris. */
 export const ERREUR_PREVENU = "Prévenu par la cave.";
 
+/** Une remarque du visiteur est coupée au-delà, dans l'alerte et le résumé : la fiche la montre en entier. */
+export const REMARQUE_MAX = 200;
+
 /** Délai maximal d'un appel au service d'envoi (règle perf : un délai nommé). */
 export const DELAI_ENVOI_MS = 10_000;

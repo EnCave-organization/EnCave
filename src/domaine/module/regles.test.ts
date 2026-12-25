@@ -3,6 +3,7 @@ import {
   attenteAvantVerification,
   couleurValide,
   creneauVisible,
+  delaiReponse,
   empreinte,
   issueEnLigne,
   langueDuModule,
@@ -138,5 +139,28 @@ describe("progression du visiteur, dans sa langue (D-090)", () => {
     expect(TEXTES_MODULE.fr.etapeSur(2, 4)).toBe("Étape 2 sur 4");
     expect(TEXTES_MODULE.de.etapeSur(2, 4)).toBe("Schritt 2 von 4");
     expect(TEXTES_MODULE.en.etapeSur(2, 4)).toBe("Step 2 of 4");
+  });
+});
+
+describe("La semaine des testeurs : le délai de réponse annoncé au visiteur (S7, S10)", () => {
+  it("l'allemand prend le datif après « innert »", () => {
+    expect(TEXTES_MODULE.de.parLaCave(48)).toBe("Der Weinkeller bestätigt Ihre Anfrage innert 2 Tagen.");
+    expect(TEXTES_MODULE.de.demandeTexte(72)).toContain("innert 3 Tagen.");
+    expect(TEXTES_MODULE.de.parLaCave(24)).toContain("innert 24 Stunden.");
+    expect(TEXTES_MODULE.de.annulation(48)).toContain("bis 2 Tage vorher");
+  });
+  it("visite avant la fin du délai : pas de délai promis ; sinon, le délai de la cave", () => {
+    const soir = new Date("2026-12-25T19:00:00Z");
+    expect(delaiReponse("2026-12-26", "10:00", 48, soir)).toBeNull();
+    expect(delaiReponse("2026-12-27", "19:59", 48, soir)).toBeNull();
+    expect(delaiReponse("2026-12-27", "20:00", 48, soir)).toBe(48);
+  });
+  it.each([
+    ["fr", "La cave confirme votre demande avant la visite.", "La cave vous répond avant la visite."],
+    ["de", "Der Weinkeller bestätigt Ihre Anfrage vor dem Besuch.", "Der Weinkeller antwortet Ihnen vor dem Besuch."],
+    ["en", "The cellar confirms your request before the visit.", "The cellar will reply before the visit."],
+  ] as const)("%s : la cave confirme avant la visite", (l, formulaire, fin) => {
+    expect(TEXTES_MODULE[l].parLaCave(null)).toBe(formulaire);
+    expect(TEXTES_MODULE[l].demandeTexte(null)).toContain(fin);
   });
 });
