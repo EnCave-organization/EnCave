@@ -22,7 +22,7 @@ jobs:
     # Un vrai Postgres pour les tests de base et le cloisonnement entre caves (D-040).
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: encave
         ports:
