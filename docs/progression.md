@@ -11,11 +11,11 @@ maj: 2026-12-25
 > Ce fichier reste court : ce qui est vrai aujourd'hui, ce qui reste à faire. Le détail d'un travail fini est dans sa décision ([[decisions]]) ou son plan (`docs/produit/plans/`).
 
 ## Où on en est
-**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave-ashen.vercel.app. Restent l'alerte sur le téléphone (à dessiner) et le bilan du mois (maquette à valider par Sam), puis à les coder (E4.7, E4.8, D-145). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
+**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave-ashen.vercel.app. Restent l'alerte sur le téléphone (à dessiner) et le bilan du mois (maquette validée, à coder) (E4.7, E4.8, D-145, D-158). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
 
 | Quoi | État | Détail |
 |---|---|---|
-| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone et le bilan du mois (E4.7 à maquetter, E4.8 maquetté, à valider par Sam) et les alertes WhatsApp. Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
+| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone et le bilan du mois (E4.7 à maquetter, E4.8 à coder, maquette validée) et les alertes WhatsApp. Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
 | E5 Page et module de réservation `/r/<cave>` | En ligne, trois langues, page de la cave enrichie, lisible par les assistants IA | D-072, D-112, D-116 |
 | E6 Assistant | L'assistant de la cave discute, se souvient et cherche dans EnCave (D-143). Messages de visiteurs : en ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113, D-143 |
 | E7 Jour J | En ligne | D-078 |
@@ -51,7 +51,6 @@ maj: 2026-12-25
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
-- [ ] **Valider la maquette du bilan du mois** (E4.8) : [la voir](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Trois questions : le grand chiffre est « réservations arrivées sans appel », aucun e-mail ne part quand il y a moins de 3 réservations en ligne et moins de 3 visites, et l'expéditeur est « EnCave », pas la cave.
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant la mise en service de la première cave, puis écrire « j'ai fini le test » dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
@@ -172,7 +171,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### Avant
 - 25.12.2026 — Une réservation prise sur le site porte la pastille « Nouvelle » dans la liste, l'agenda et « Aujourd'hui », jusqu'à ce que la cave l'ouvre ou la confirme. Après un remboursement, « Modifier » dit « Solde à vérifier » au lieu de réclamer la somme. Le champ « Acompte (%) » se voit enfin à la création d'une offre.
-- 25.12.2026 — Routine « Avancer la roadmap » : e-mail du bilan du mois maquetté (E4.8), à valider par Sam ; le calcul (PR G) est précisé. L'export des données attend cette PR G.
+- 25.12.2026 — Routine « Avancer la roadmap » : e-mail du bilan du mois maquetté (E4.8) et validé par Sam (D-158) ; le calcul (PR G) est précisé, l'e-mail se code ensuite. L'export des données attend cette PR G.
 - 25.12.2026 — Une cave qui ne peut pas encaisser en ligne ne voit plus « Paiements », ni « Encaisser en ligne », ni les paiements en ligne sur une nouvelle offre. La promesse d’alertes WhatsApp « Bientôt » est retirée jusqu’à ce qu’elle marche. Et la démo ne promet plus au visiteur un e-mail qui ne part pas.
 - 25.12.2026 — La démo n'écrit plus jamais à un tiers, même quand les e-mails et WhatsApp passeront en réel : ses messages vont à l'adresse de test, ou sont simulés. Un test signale un nouvel envoi qui oublierait cette règle. Et la cave ne reçoit plus de résumé du soir quand demain est vide.
 - 25.12.2026 — La cave recopie son carnet sans écrire aux clients : une case dans « Nouvelle réservation », qui reste cochée d'une ligne à l'autre et s'oublie après 30 minutes.
