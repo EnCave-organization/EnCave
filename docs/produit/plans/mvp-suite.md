@@ -108,6 +108,11 @@ maj: 2026-12-25
   6. délai médian entre réception et réponse, pour les demandes `recue` seulement : l'heure d'un message collé est celle du collage ;
   7. questions à l'assistant et réservations qu'il a inscrites ;
   8. réservations du site ouvertes le jour même, et jamais ouvertes (quand la PR F est mergée).
+- **Précisé en dessinant la maquette du bilan** (`docs/maquettes/bilan-du-mois/`, 25.12.2026, **pas encore validée par Sam** ; ces quatre points valent pour le calcul, quelle que soit sa réponse) :
+  - point 1 : les visites excluent aussi les demandes pas encore acceptées ; les absents se comptent en réservations, comprises dans les visites ;
+  - points 2 et 3 : ne compter que les réservations qui tiennent au moment du calcul. Sont exclues les demandes pas acceptées, les `a_payer` et toutes les annulées, dont les paiements abandonnés (`liberer` les passe en `annulee_visiteur`). Une absence compte. Test : une réservation du site de chaque statut, seules `confirmee`, `venue` et `absente` comptent ;
+  - point 6 : donner aussi le nombre de réponses mesurées ; une réponse compte dans le mois où elle part ;
+  - ajouter le jour d'ouverture de la cave, pour dater un premier mois incomplet.
 - **Critères de [[pilote]], depuis l'ouverture :** semaines avec au moins un geste d'une personne de la cave, sur les semaines écoulées ; réservations hors reprise (seuil de 30) ; lignes recopiées. « 8 sur 10 par EnCave », réservation perdue, double réservation, oui écrit, facture : « pas compté ».
 - **Tests :** cave fictive recomptée à la main, chiffre par chiffre ; mois sans rien : 0 pour ce qui se mesure, « pas compté » pour le reste ; demande validée avant la PR A : sortie du calcul des brouillons, pas rangée dans « tels quels » ; demande collée : hors du délai ; réservation prise le 31 à 23 h 30 : bon mois ; nuit du 28.3.2027 : ni trou ni doublon ; reprise exclue du point 2 et comptée à part ; demande validée deux fois : une seule, la dernière ; cave B absente du résultat ; slug inconnu ou mois mal formé : usage, code de sortie 1.
 - **Fini quand :** chaque chiffre se retrouve à la main sur la cave fictive, et la sortie se colle telle quelle dans un message à Sam.
