@@ -47,6 +47,7 @@ En mode test, le code de connexion d’une adresse absente de la liste arrive à
 | # | Qui | Quoi | Vérification |
 |---|---|---|---|
 | 3 | Agent | Ouvrir la cave (`pnpm cave:creer`), ses offres en trois langues, ses horaires, son équipe | Attendre l’étape 8 avant la première connexion et l’étape 4, sauf si l’adresse de la cave figure dans `EMAILS_ADRESSES_TEST` en mode `test` |
+| 3 bis | Sam, puis agent | Mettre le domaine `encave.ch` sur Vercel (étapes dans [[progression]]), puis régler `ENCAVE_ADRESSE` | Le lien et le code QR de la cave portent `encave.ch` **avant** d'être imprimés ou collés sur son site |
 | 4 | Cave | Dans Réglages, Paiement : remplir **Mentions légales et conditions** (nom légal, forme juridique, adresse complète) | La carte dit « Tout ce que TWINT demande est sur ta page » |
 | 5 | Sam | Passer Vercel en Pro (20 $ par mois, accepté le 2.12.2026, D-041) et Neon en payant (base qui ne s'endort plus) | Plus de seconde d'attente au premier affichage |
 | 6 | Sam | Remplacer les pages provisoires `/conditions` et `/confidentialite` d'EnCave (mentions légales d'EnCave, nLPD) | L'agent rédige les textes quand tu donnes : raison individuelle ou société, adresse à publier, e-mail, numéro IDE |
@@ -72,5 +73,4 @@ Frais : TWINT 1,9 % + 0,30 CHF par paiement, pris par Stripe sur le compte de la
 ## Plus tard (pas nécessaire pour le pilote)
 
 - Relier la boîte e-mail et le WhatsApp de la cave (E6.1) : fils dédiés.
-- Domaine `encave.ch` sur Vercel au lieu de `encave-ashen.vercel.app`.
 - GitHub : protéger `main` avec la CI obligatoire (étapes dans [[infrastructure]]).
