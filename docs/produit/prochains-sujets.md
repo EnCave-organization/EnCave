@@ -37,13 +37,13 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assis
 **Hors sujet :** import de fichier, liste de clients, saisie en tableau.
 
 ### 2. Une réservation arrive, le téléphone du vigneron le dit
-**État :** `maquette à valider par Sam`. Avis du tech lead demandé avant le plan.
+**État :** `attend Sam` (question 2). Hors référence : E4.4 prévoit l'e-mail et WhatsApp. Après son oui : avis du tech lead, puis maquette.
 
 **Le problème.** Vendredi soir, une famille de Zurich réserve pour samedi 10 h. Le vigneron est à la vigne et n'ouvre pas ses e-mails. Il l'apprend quand la voiture se gare.
 - **D'où on le sait :** le `vigneron-novice` l'a relevé le 25.12. Les alertes partent par e-mail seulement, et rien ne marque une réservation comme nouvelle dans l'application. WhatsApp attend le compte Meta.
 - **Supposé :** qu'un vigneron lit mieux une notification qu'un e-mail. On le demande à la première cave.
 
-**Ce qui change pour la cave.** EnCave s'installe sur l'écran d'accueil et prévient comme une application : « Samedi 10 h, 4 personnes, en allemand ». Un toucher ouvre la réservation. Pour une demande, il ouvre la réponse déjà préparée, prête à relire et à valider.
+**Ce qui change pour la cave.** EnCave s'installe sur l'écran d'accueil et prévient comme une application : « Samedi 10 h, 4 personnes, en allemand ». Un toucher ouvre la réservation. Pour une demande, il ouvre une réponse préparée, à relire et à valider. Cette réponse est à construire pour les demandes venues du site ; elle existe aujourd'hui pour les messages collés dans l'assistant.
 - Une réservation venue du site reste marquée « nouvelle » jusqu'à ce que la cave l'ouvre.
 - Pas de nom de visiteur sur l'écran verrouillé.
 - L'e-mail reste, pour ceux qui n'installent rien.
@@ -57,7 +57,7 @@ Déjà en route, pas recopié ici : les six corrections de [[pilote]] et l'assis
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 3. Le bilan du mois : « voilà ce qu'EnCave a fait pour toi »
-**État :** `maquette à valider par Sam`. À avoir avant la fin du premier mois de la première cave.
+**État :** `attend Sam` (question 2). Hors référence : c'est proche des statistiques d'E18, au rang 4, donc cela avancerait une petite partie de ce rang. À avoir avant la fin du premier mois de la première cave.
 
 **Le problème.** Après trois mois gratuits, la cave décide de payer 45 ou 95 CHF. Elle se souvient de deux réservations et d'un bug. Sam n'a rien à poser sur la table.
 - **D'où on le sait :** la porte du rang 1 demande cinq caves qui paient (H-16), et [[pilote]] fixe des chiffres de réussite que personne ne calcule. La vision 2031 dit de montrer chaque mois le travail fait.
@@ -114,14 +114,14 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Ce qui existe :** la note après la visite, avec « Ce qu'ils ont aimé, ce qu'ils ont acheté », et la case d'accord pour recevoir des nouvelles.
 - **L'essai :** un week-end chez la première cave, une note de dix secondes après chaque visite. Aucun envoi, aucun code.
 - **On continue si** la note est faite deux fois sur trois sans rappel (H-35). La relance elle-même attend les rangs 3 et 4 (E12, E17).
-- **Attend une cave**, et la réponse à la question 2.
+- **Attend une cave**, et l'accord de Sam sur le goût des visiteurs (tout en bas).
 
 ## Écarté ou plus tard
-- **Caves ouvertes au printemps :** plus tard. La dernière édition trouvée est celle de mai 2026, les dates 2027 ne sont pas publiées sur [le site officiel](http://caves-ouvertes-valais.ch/). À reprendre dès qu'une cave est en service.
+- **Caves ouvertes au printemps :** plus tard. La dernière édition de printemps trouvée est celle de mai 2026, les dates 2027 ne sont pas publiées sur [le site officiel](http://caves-ouvertes-valais.ch/). À reprendre dès qu'une cave est en service.
 - **Groupes d'entreprise, acompte et facture :** attend une cave qui en reçoit vraiment. La secrétaire testeuse le demande, aucune cave ne l'a dit.
 - **Portails locaux et GetYourGuide (E10, E11) :** plus tard, un seul epic d'avance.
 - **Guichet du vin valaisan pour les IA :** pas avant cinq caves en service, comme déjà recommandé.
-- **Traduction en direct pendant la visite :** plus tard, les écouteurs du commerce le font déjà. À essayer un samedi avec la première cave.
+- **Traduction en direct pendant la visite :** plus tard, les écouteurs d'Apple le font déjà en français et en allemand ([Apple](https://www.apple.com/ie/newsroom/2025/11/live-translation-on-airpods-expands-to-the-eu/)). À essayer un samedi avec la première cave.
 - **Carnet de cuve à la voix :** vendanges 2028, comme la feuille de route.
 - **Place de marché « pépite » et enchères (idée de Sam) :** non. Il faut des vendeurs, des acheteurs et des litiges à régler, pour une bouteille à 10 CHF.
 - **Club ultra premium (idée de Sam) :** pas maintenant. Un club vit de soirées et de réseau, ce que Sam ne veut pas faire.
@@ -129,4 +129,6 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 
 ## À trancher par Sam
 1. **Montrer aux vignerons ce que les IA disent de leur cave ?** Tu avais refusé d'envoyer des audits (D-030). Ici rien ne part : c'est toi qui le montres, assis avec eux. Je recommande oui.
-2. **Une cave peut-elle garder ce qu'un visiteur a aimé, pour lui écrire plus tard ?** La référence limite les données au strict nécessaire. Je recommande oui, avec un accord écrit clairement et séparé de la réservation. Sans ton oui, le pari 3 s'arrête à la note interne.
+2. **Ajouter les sujets 2 et 3 à la référence du produit ?** Les alertes sur le téléphone et le bilan du mois n'y sont pas. Je recommande oui pour les deux : l'une évite un visiteur devant une porte fermée, l'autre aide une cave à décider de payer.
+
+La question du goût des visiteurs (pari 3) est déjà posée dans [[produit/vision-ia-2031]], section 9, question 2. Sans ton oui, ce pari s'arrête à la note interne.

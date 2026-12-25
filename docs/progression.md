@@ -71,7 +71,7 @@ maj: 2026-12-25
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8), 5 dans [[produit/vision-ia-2031]] (section 9).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
 - **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
-- **Prochains sujets (`directeur-produit`, D-144) :** 2 questions dans [[produit/prochains-sujets]], et une maquette à valider avant de coder les alertes sur le téléphone.
+- **Prochains sujets (`directeur-produit`, D-144) :** 2 questions dans [[produit/prochains-sujets]], dont l'ajout à la référence des alertes sur le téléphone et du bilan du mois.
 
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.

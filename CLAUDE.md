@@ -56,7 +56,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 
 **Codex** ne sert plus qu'à relire les PR sur GitHub (D-132, `docs/technique/relecture-pr.md`). Tout le reste tourne sur Claude.
 
-**Développer un epic :** sujet prêt chez le `directeur-produit` → maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
+**Développer un epic :** sujet choisi par le `directeur-produit` → maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
 
 ## Skills
 - `/decision` — enregistre une décision au registre.
