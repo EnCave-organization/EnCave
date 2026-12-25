@@ -121,6 +121,11 @@ describe("saisie (E3.1)", () => {
       expect(refusContact(v)).toBeNull();
     }
   });
+  it("une barre oblique dans l'adresse reste, entre deux contacts elle sépare", () => {
+    expect(normaliserContact("Voyages/groupes@example.com")).toEqual({ email: "voyages/groupes@example.com", telephone: null });
+    expect(normaliserContact("079 000 00 13/luc@example.com")).toEqual({ email: "luc@example.com", telephone: "+41790000013" });
+    expect(refusContact("a@example.com/b@example.com")).toBe(MESSAGES_RESERVATION.deuxEmails);
+  });
   it.each([
     ["", null],
     ["jean.rey@gmail.com", null],

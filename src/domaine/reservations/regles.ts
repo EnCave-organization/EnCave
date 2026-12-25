@@ -208,7 +208,9 @@ export const CHIFFRES_TELEPHONE_MIN = 9;
 
 /** Un seul champ « téléphone ou e-mail » : le mot avec « @ » est l'e-mail, le reste le téléphone. */
 function couperContact(v: string): { emails: string[]; reste: string } {
-  const mots = v.split(/[\s,;/<>]+/);
+  // La barre oblique sépare « 079…/luc@… », mais elle est permise avant le « @ » : « voyages/groupes@… » reste entier.
+  const entiere = (m: string) => /^[^@/]*[a-z][^@/]*\/[^@]*@[^@/]+$/i.test(m);
+  const mots = v.split(/[\s,;<>]+/).flatMap((m) => (entiere(m) ? [m] : m.split("/")));
   return {
     // Une adresse collée depuis une phrase : « (luc@example.com). »
     emails: mots.filter((m) => m.includes("@")).map((m) => normaliserEmail(m.replace(/^\(+|[).]+$/g, ""))),
