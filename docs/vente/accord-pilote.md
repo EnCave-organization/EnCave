@@ -50,11 +50,10 @@ Entre EnCave, représentée par Sam [nom, adresse, forme juridique : à complét
 
 ## Après le pilote
 
-- La cave fait partie des cinq caves fondatrices. Si elle continue, elle paie la moitié du prix à vie, soit 45 francs par mois (Essentiel) ou 95 francs (Cave).
+- La cave fait partie des cinq caves fondatrices. Si elle continue, elle paie la moitié du prix à vie, soit 45 francs par mois (Essentiel) ou 95 francs (Cave), tant que son abonnement n'est pas interrompu.
 - Si elle ne continue pas, elle ne doit rien et ses données lui sont remises.
 - Rien n'est facturé sans un oui écrit de la cave à la fin du pilote.
 - [à trancher par Sam : préavis pour arrêter l'abonnement, proposé la fin du mois]
-- [à trancher par Sam : le rabais reste-t-il après une interruption ?]
 
 ## Citer la cave (facultatif)
 
