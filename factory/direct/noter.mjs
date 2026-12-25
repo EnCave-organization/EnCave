@@ -5,7 +5,7 @@
 // Écrit dans le dossier partagé du Project : un fichier par jour et par thread, plus github.json.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -77,11 +77,11 @@ function avecVerrou(chemin, faire) {
     try { mkdirSync(chemin); break; } catch (erreur) {
       if (erreur.code !== "EEXIST") throw erreur;
       // Un verrou de plus de cinq secondes appartient à une commande interrompue.
-      if (essai >= 100) { rmdirSync(chemin); essai = 0; }
+      if (essai >= 100) { rmSync(chemin, { recursive: true, force: true }); essai = 0; }
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
     }
   }
-  try { faire(); } finally { rmdirSync(chemin); }
+  try { faire(); } finally { rmSync(chemin, { recursive: true, force: true }); }
 }
 
 function arreter(message) { console.error(message); process.exit(1); }

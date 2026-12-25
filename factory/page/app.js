@@ -246,7 +246,10 @@ async function brancher() {
     let attente = RYTHME;
     try {
       const maintenant = Date.now(), premier = !enligne;
-      enligne = { direct: true, releveLe: new Date(maintenant).toISOString(), activites: await lire(maintenant, jourDe(maintenant)) };
+      const activites = await lire(maintenant, jourDe(maintenant));
+      // Un résultat peut changer sans que personne ne commence ni ne finisse : l'écran se redessine alors.
+      if (JSON.stringify(activites) !== JSON.stringify(enligne?.activites)) derniereCle = "";
+      enligne = { direct: true, releveLe: new Date(maintenant).toISOString(), activites };
       await charger();
       if (premier) { $("jour").value = DIRECT; ouvrirJournee(); }
       else if (enDirect) { journee = journees.find((j) => j.cle === DIRECT); $("note").textContent = journee.note; afficher(false); }

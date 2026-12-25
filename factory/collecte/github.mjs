@@ -29,16 +29,22 @@ export async function relever(projet, { jours, avant = null }) {
     toutes("pulls?state=all&sort=updated&direction=desc", { tropAncien: (p) => p.updated_at < depuis }),
     toutes(`actions/runs?created=${encodeURIComponent(`>=${depuis}`)}`, { cle: "workflow_runs" }),
   ]);
+  const rendentUnAvis = new Set(projet.collecte.commentaires.filter((r) => r.auteur && !r.misAJour).map((r) => r.auteur));
   const lirePr = async (p) => {
     const connue = avant?.prs?.find((x) => x.numero === p.number && x.majLe === p.updated_at);
     if (connue) return connue;
-    const [commits, commentaires] = await Promise.all([toutes(`pulls/${p.number}/commits`), toutes(`issues/${p.number}/comments`)]);
+    const [commits, commentaires, avis] = await Promise.all([
+      toutes(`pulls/${p.number}/commits`), toutes(`issues/${p.number}/comments`), toutes(`pulls/${p.number}/reviews`)]);
     return {
       numero: p.number, titre: p.title, lien: p.html_url, majLe: p.updated_at, fusion: p.merged_at,
       commits: commits.map((c) => ({
         sha: c.sha, date: c.commit.author.date, message: reduire(c.commit.message), parents: c.parents.length })),
       commentaires: commentaires.map((c) => ({
-        date: c.created_at, majLe: c.updated_at, auteur: c.user.login, corps: annonces(c.body) })),
+        date: c.created_at, majLe: c.updated_at, auteur: c.user.login, corps: annonces(c.body) }))
+        // Une review sans texte accompagne des remarques sur les lignes : seule celle qui conclut compte.
+        // Un robot qui met à jour un commentaire (`misAJour`) est déjà suivi par lui.
+        .concat(avis.filter((a) => a.body && a.submitted_at && rendentUnAvis.has(a.user.login)).map((a) => ({
+          date: a.submitted_at, majLe: a.submitted_at, auteur: a.user.login, corps: annonces(a.body) }))),
     };
   };
   const prs = [];
