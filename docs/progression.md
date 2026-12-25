@@ -138,6 +138,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 25.12.2026 — Les bureaux d'EnCave en direct
 - L'étage 3D montre le travail en cours (D-139) : chaque thread signale ses agents par `factory/direct/noter.mjs`, GitHub ajoute les tests et les fusions. [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9), page privée. Consigne pour tous les threads dans `.claude/rules/chef-de-cave.md`.
 
+### 25.12.2026 — Relecture des PR
+- Demande de Sam : Claude sur GitHub en Sonnet 5.6, toute la PR à chaque fois, et pareil pour Codex (D-138). `REVIEW.md` créé.
+- À suivre : juger l'utilité et l'usage de l'abonnement après 10 PR ; corriger le défaut signalé par Codex sur la PR #131 (une traduction reste « relue » quand le français change et qu'une option s'ajoute).
+
 ### 25.12.2026 — Rangement de `docs/`
 - Demande de Sam : faire de l'ordre, retirer audits, réseaux, vente et dépenses, nettoyer recherche et tests métier, écrire les principes dans le repo. Fait (D-137) : `PRODUCT.md`, `DESIGN.md`, `SECURITY.md`, sommaire `docs/README.md`, `docs/technique/` et `docs/recherche/`, ce fichier raccourci. Copie des documents retirés dans les fichiers du projet, `archives-docs/2026-12-25/`.
 - À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.

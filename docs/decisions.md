@@ -902,6 +902,15 @@ maj: 2026-12-25
 **Décidé par :** Sam (points 1 et 2, et le nettoyage du point 3), agent (contenu des documents, rangement)
 **Statut :** active
 
+## D-138 · 25.12.2026 · Claude (Sonnet 5.6) et Codex relisent toute la PR, à chaque fois
+**Décision :** (1) Sur GitHub, Claude relit avec Sonnet 5.6, et toute la PR : chaque fichier changé, avec le code autour. (2) Codex fait pareil ; Sam le veut sur Sol 6.2. (3) Claude relit à l'ouverture et à chaque push, et poste une vraie review GitHub, visible dans « Reviewers », avec les remarques sur les lignes. Il n'approuve jamais. (4) `REVIEW.md` dit quoi chercher, pour les deux ; Codex y arrive par `AGENTS.md`. (5) Chaque remarque est corrigée ou reçoit une réponse avant le merge. Le verdict du `verificateur` reste le seul qui compte pour merger.
+**Pourquoi :** Sam, 25.12.2026 : « j'aimerais qu'il review avec sonnet 5.6 et review systématiquement toute la PR, pareil pour Codex avec Sol 6.2 », et « pourquoi il n'y a jamais de reviewer ? ». Sur les 29 PR #124 à #152, le `verificateur` en a bloqué 20 à la première lecture (la #125 comprise, dont le premier verdict est cité dans le second) ; Claude sur GitHub avait dit OK sur 19 de ces 20. Il lisait une fois, à l'ouverture, en 20 tours au plus, et laissait un simple commentaire. Codex avait fait 11 remarques, dont une seule a reçu une réponse ; celle de la PR #131 était juste et le défaut est resté.
+**Limites :** plus de relectures, donc plus d'usage de l'abonnement Claude ; à juger après 10 PR. Le modèle de Codex ne se choisit pas pour la relecture GitHub : ni la documentation d'OpenAI ni la page de réglages du dépôt (capture de Sam, 25.12.2026) ne le proposent. Sol 6.2 n'est donc pas garanti. Réglages en place chez OpenAI : toutes les PR, à chaque push, revue exhaustive, revue de sécurité à chaque relecture. L'imposer demanderait une clé API OpenAI payée à l'usage : écarté pour l'instant.
+**Alternatives écartées :** le Code Review géré d'Anthropic (réservé aux forfaits Team et Enterprise, facturé en plus) ; relire seulement le dernier commit après un push (Sam veut toute la PR).
+**Précise :** D-039 et D-132.
+**Décidé par :** Sam (points 1 et 2), agent (points 3 à 5)
+**Statut :** active
+
 ## D-139 · 25.12.2026 · Les bureaux d'EnCave en direct : les threads signalent leur travail dans le dossier du Project
 **Décision :** (1) Le chef de cave signale le début et la fin de chaque mission, la sienne et celle de chaque agent, avec `factory/direct/noter.mjs`. (2) Ces signalements vont dans le dossier partagé du Project (`bureaux/`), complétés par un relevé de GitHub. (3) La page est un artefact claude.ai privé, qui lit ce dossier avec le compte de Sam et se met à jour toutes les 15 secondes.
 **Pourquoi :** Sam, 25.12.2026 : « il faut tout adapter à la nouvelle organisation dans claude projet », « voir en live ce qui se passe dans les bureau d'Encave ». Aucun serveur, aucune clé, aucun coût.
