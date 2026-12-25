@@ -1,10 +1,12 @@
 ---
 type: infrastructure
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Sauvegarde et restauration
 
+> **État au 25.12.2026 : les deux secrets sont posés, première copie réussie (exécution 51776303571). Reste la restauration d'essai à la main.**
+>
 > Préalable à la première vraie cave ([[bascule-reel]]). **Tant que les deux secrets ne sont pas posés, AUCUNE sauvegarde n'est faite et personne n'est prévenu par e-mail** : le passage de nuit finit en vert avec un simple avertissement dans l'exécution. Sans aucun secret, seul un lancement à la main échoue ; avec un seul des deux posé, le passage de nuit échoue aussi.
 
 ## En bref

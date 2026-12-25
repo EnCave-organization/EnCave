@@ -35,10 +35,10 @@ Les places d’un paiement abandonné cessent de compter après 15 minutes, mêm
 
 | # | Qui | Quoi | Vérification |
 |---|---|---|---|
-| S1 | Sam | Poser `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` dans GitHub ([[sauvegarde]]) | L'exécution « Sauvegarde » lancée à la main est verte |
+| S1 | Sam | Poser `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` dans GitHub ([[sauvegarde]]) | **Fait le 25.12.2026** : exécution 51776303571 lancée à la main, verte |
 | S2 | Agent | Faire une restauration d'essai ([[sauvegarde]], « Restauration d'essai ») | Caves, réservations, rôle et politiques de cloisonnement retrouvés |
 
-**Aucune vraie cave tant que S1 et S2 ne sont pas faits.**
+**Aucune vraie cave tant que S2 n'est pas fait** (S1 est fait).
 
 ## Quand la cave pilote a dit oui
 

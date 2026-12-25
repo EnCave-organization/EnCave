@@ -15,7 +15,7 @@ Entre EnCave, représentée par Sam [nom, adresse, forme juridique : à complét
 - Formule : Essentiel / Cave.
 - Offres mises en ligne au départ :
 - Début : le jour de la mise en service.
-- Prix et durée : gratuit pendant trois mois au moins à partir de la mise en service. Ensuite, la cave continue à moitié prix ou arrête sans rien devoir.
+- Prix et durée : gratuit pendant trois mois au moins à partir de la mise en service. Ensuite, la cave continue à moitié prix ou arrête sans rien devoir. Le prix de moitié vaut à vie tant que l'abonnement n'est pas interrompu ; une cave qui arrête puis revient paie le prix normal (D-130).
 - Bilan avec la cave, avant la fin des trois mois : le [date].
 
 ## Ce qu'EnCave fait
@@ -50,11 +50,10 @@ Entre EnCave, représentée par Sam [nom, adresse, forme juridique : à complét
 
 ## Après le pilote
 
-- La cave fait partie des cinq caves fondatrices. Si elle continue, elle paie la moitié du prix à vie, soit 45 francs par mois (Essentiel) ou 95 francs (Cave).
+- La cave fait partie des cinq caves fondatrices. Si elle continue, elle paie la moitié du prix à vie, soit 45 francs par mois (Essentiel) ou 95 francs (Cave), tant que son abonnement n'est pas interrompu.
 - Si elle ne continue pas, elle ne doit rien et ses données lui sont remises.
 - Rien n'est facturé sans un oui écrit de la cave à la fin du pilote.
 - [à trancher par Sam : préavis pour arrêter l'abonnement, proposé la fin du mois]
-- [à trancher par Sam : le rabais reste-t-il après une interruption ?]
 
 ## Citer la cave (facultatif)
 

@@ -1,6 +1,6 @@
 ---
 type: infrastructure
-maj: 2026-12-24
+maj: 2026-12-25
 ---
 
 # Infrastructure en place
@@ -88,7 +88,7 @@ Pas d'écran pour l'instant : le chef de cave lance ces commandes, avec `DATABAS
 | Repo | `EnCave-organization/EnCave`, privé |
 | CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` |
 | Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039) |
-| Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. **Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` à poser par Sam** ([[sauvegarde]]) |
+| Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` posés par Sam le 25.12.2026, première copie réussie le même jour ([[sauvegarde]]) |
 | Suppression des branches après merge | à cocher par Sam (Settings, General, « Automatically delete head branches ») |
 | Protection de `main` (CI obligatoire avant merge) | à régler par Sam (Settings, Branches, règle `main`, « Require status checks to pass » avec « Types, lint et tests ») |
 

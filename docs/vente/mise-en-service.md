@@ -15,7 +15,7 @@ Sans les cinq premiers points, ne prends pas de rendez-vous de mise en service.
 - [ ] L'accord est signé ([accord](accord-pilote.md)).
 - [ ] Les pages conditions et confidentialité d'EnCave ne sont plus provisoires.
 - [ ] `CRON_SECRET` (la tâche du soir) est posé et la tâche tourne : sans elle, pas de rappel ni de résumé, alors que l'offre les promet.
-- [ ] La base est copiée chaque nuit, chiffrée, et une restauration a été essayée. Prévu dans [l'architecture](../architecture.md), pas encore construit.
+- [ ] La base est copiée chaque nuit, chiffrée, et une restauration a été essayée. Construit, première copie restaurée à l'essai le 25.12.2026 ([sauvegarde](../sauvegarde.md)) ; restent à constater un passage de nuit et à faire une restauration à la main.
 - [ ] Vercel Pro et Neon payant sont activés ([passage en réel](../bascule-reel.md)).
 - [ ] La signature DKIM d'`encave.ch` est posée chez Brevo (elle prouve que l'e-mail vient bien de toi et lui évite les indésirables).
 - [ ] La cave est ouverte dans EnCave par l'agent, offres saisies.

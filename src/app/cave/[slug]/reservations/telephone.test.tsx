@@ -9,7 +9,7 @@ import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 let role = "proprietaire";
 vi.mock("../donnees", () => ({ caveOu404: () => ({ acces: { role } }) }));
-vi.mock("./actions", () => ({ enregistrer: vi.fn(), modifier: vi.fn(), presence: vi.fn() }));
+vi.mock("./actions", () => ({ enregistrer: vi.fn(), modifier: vi.fn(), presence: vi.fn(), rembourser: vi.fn() }));
 vi.mock("../aujourdhui/actions", () => ({ noteDuJour: vi.fn() }));
 vi.mock("@/db/reservations", () => ({
   chargerListe: () => ({ lignes: [], aVenir: 0, aTraiter: 1, offres: [] }),
@@ -18,6 +18,39 @@ vi.mock("@/db/reservations", () => ({
     offre: { modePaiement: "sur_place" }, montantCentimes: 0, options: [], paiements: [], historique: [], alertes: [{ id: "a", etat: "bloque", envoyeLe: null }], messages: [{ id: "m", type: "confirmation", langue: "fr", etat: "a_envoyer" }],
   }),
 }));
+
+it.each([["par_personne", 5000], ["sur_devis", null]] as const)("un déplacement conserve le prix accepté (%s)", (modePrix, prixCentimes) => {
+  const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix, prixCentimes, prixEnfantCentimes: null,
+    personnesMin: 1, personnesMax: 10, surDemande: true, mode: "sur_demande", options: [], manques: {} };
+  const donnees: DonneesSaisie = { offres: [offre], offreId: "a", jours: [], ouverts: [], creneaux: [],
+    date: "2027-06-02", aujourdhui: "2027-06-01", horizon: "2027-08-01" };
+  const edition = { id: "1", version: "v", date: "2027-06-01", heure: "10:00", adultes: 2, enfants: 0,
+    remarques: "", nom: "Claire", options: [], prixDevisCentimes: null, montantCentimes: 8000, paye: 8000 };
+  const { container } = render(<Saisie slug="cave" langueCave="fr" donnees={donnees} edition={edition} />);
+  expect(container.querySelector('[name="montantAffiche"]')).toHaveValue("8000");
+  fireEvent.click(screen.getByLabelText("Un de plus (adultes)"));
+  if (modePrix === "sur_devis") {
+    expect(screen.getByText(/offre est maintenant sur devis/)).toBeVisible();
+    expect(container.querySelector('button[type="submit"]')).toBeDisabled();
+  } else {
+    expect(screen.getByText(/Le total passe de 80 CHF à 150 CHF/)).toBeVisible();
+  }
+});
+
+it.each([[8000, "20"], [10000, ""], [12000, ""], [null, ""], [0, "100"], [-100, ""]] as const)("préremplit seulement le trop-perçu pour un total de %s centimes", async (montantCentimes, attendu) => {
+  const db = await import("@/db/reservations");
+  const fiche = await db.lireReservation("cave", "1");
+  const lecture = vi.spyOn(db, "lireReservation").mockResolvedValueOnce({ ...fiche!, montantCentimes, paiements: [
+    { id: "p", sens: "encaissement", etat: "reussi", montantCentimes: 12000 },
+    { id: "r", sens: "remboursement", etat: "en_attente", montantCentimes: 2000 },
+  ] as NonNullable<typeof fiche>["paiements"] });
+  try {
+    const { container } = render(await PageReservation({ params: Promise.resolve({ slug: "cave", id: "1" }), searchParams: Promise.resolve({}) }));
+    expect(container.querySelector('[name="montant"]')).toHaveValue(attendu);
+  } finally {
+    lecture.mockRestore();
+  }
+});
 
 it("démarre au minimum de l’offre choisie et recalcule le prix même pour une exception", () => {
   const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne", prixCentimes: 4500, prixEnfantCentimes: 0,

@@ -26,6 +26,7 @@ export function optionsEdition(catalogue: {id: string; nom: string; prixCentimes
 export type OptionReservee = { nom: string; prixCentimes: number; quantite: number };
 
 export const MESSAGES_RESERVATION = {
+  surDevis: "L’offre est maintenant sur devis. Pour garder le prix convenu, laisser le groupe et les options inchangés.",
   perimee: "Cette réservation a changé entre-temps, recharge-la.",
   nom: "Indique au moins le nom du visiteur.",
   adultes: "Il faut au moins un adulte.",
