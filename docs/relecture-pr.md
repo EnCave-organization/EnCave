@@ -3,43 +3,35 @@ type: guide
 maj: 2026-12-25
 ---
 
-# Relecture des PR par Claude
+# Relecture des PR
 
-> Décision : [[decisions]] D-039. Règle des threads : `.claude/rules/git.md`.
+> Décisions : [[decisions]] D-039, D-132, D-138. Règle des threads : `.claude/rules/git.md`. Ce que les relecteurs cherchent : `REVIEW.md`.
 
-## Ce qui tourne déjà (0 $, rien à faire)
-Avant chaque merge, le `verificateur` relit la PR à contexte vierge et **poste son verdict en commentaire sur la PR**. Tu le lis sur GitHub, depuis ton téléphone.
+| Qui | Quand | Son poids |
+|---|---|---|
+| **Le `verificateur`** (Opus 5.6) | avant le merge, une fois les tests verts | son OK est obligatoire |
+| **Claude sur GitHub** (Sonnet 5.6) | à l'ouverture et à chaque push | un avis, chaque remarque reçoit une suite |
+| **Codex** (OpenAI) | à l'ouverture et à chaque push | un avis, chaque remarque reçoit une suite |
 
-## Ce qui attend ton feu vert : Claude dans GitHub
-Le fichier `.github/workflows/relecture-claude.yml` est en place mais **dort** tant qu'il n'a pas de clé. Une fois réveillé :
-- Claude commente chaque PR à son ouverture (verdict + 5 points max, en français) ;
-- tu peux écrire « @claude explique-moi ce changement » dans n'importe quel commentaire de PR, il répond.
+Les trois relisent la PR en entier. Aucun n'approuve la PR dans GitHub : le chef de cave merge (D-124).
 
-### Option recommandée : ton abonnement Claude (0 $ de plus)
-La relecture puise dans les limites de ton abonnement Pro ou Max, comme un thread.
+## Le `verificateur`
+Il travaille dans le thread. Son verdict est posté en commentaire avec le compte de Sam (« Relecture du vérificateur »), donc il n'apparaît pas dans « Reviewers ».
 
-1. **Créer le jeton.** Sur ton PC Windows, avec l'app Claude ouverte, dis-le dans le thread : je lance `claude setup-token` sur ton PC. Une page s'ouvre dans ton navigateur : clique **Autoriser**. Un jeton qui commence par `sk-ant-oat` s'affiche : copie-le.
-   - Si tu préfères le faire seul : ouvre PowerShell, tape `claude setup-token`, Entrée, puis pareil.
-2. **Le donner à GitHub.** Ouvre <https://github.com/EnCave-organization/EnCave/settings/secrets/actions/new> (marche sur téléphone).
-   - Name : `CLAUDE_CODE_OAUTH_TOKEN`
-   - Secret : colle le jeton
-   - Clique **Add secret**.
-3. **Résultat attendu :** à la PR suivante, un commentaire « Claude » apparaît en 2 à 5 minutes. Dans l'onglet **Actions** du repo, le job « Relecture Claude » est vert.
-4. **Si ça bloque :** l'onglet Actions montre l'erreur ; dis-le dans un thread, je corrige. Si GitHub dit que l'app Claude n'est pas installée : <https://github.com/apps/claude> → **Configure** → coche `EnCave`.
+## Claude sur GitHub (actif depuis le 2.12.2026)
+Le fichier `.github/workflows/relecture-claude.yml` tourne avec l'abonnement Claude de Sam (secret `CLAUDE_CODE_OAUTH_TOKEN`) : 0 $ de plus, mais ça compte dans les limites de l'abonnement.
+- Il poste une vraie review, visible dans « Reviewers », avec ses remarques sur les lignes.
+- Tu peux écrire « @claude explique-moi ce changement » dans un commentaire de PR, il répond.
+- Une PR qui modifie ce fichier n'est pas relue par Claude : l'action le refuse par sécurité.
 
-### Option payante : une clé API
-Tout se fait depuis le téléphone, mais c'est une dépense.
-1. <https://console.anthropic.com> → Billing : acheter des crédits (5 $ minimum) et fixer une limite mensuelle (Limits).
-2. API Keys → **Create Key** → copie la clé `sk-ant-api…`.
-3. Même étape 2 que plus haut, avec le nom `ANTHROPIC_API_KEY`.
+**Si les relectures s'arrêtent :** ouvre l'onglet **Actions** du repo, l'erreur y est. Le jeton a pu expirer. Dis-le dans un thread : on en crée un avec `claude setup-token`, et tu le colles dans <https://github.com/EnCave-organization/EnCave/settings/secrets/actions> sous le même nom.
 
-**Coût estimé :** Sonnet 5.5 coûte 2 $ par million de tokens lus et 10 $ par million écrits (source : grille des modèles Anthropic, <https://www.anthropic.com/pricing>, relevée le 2.12.2026). Une relecture de PR de doc lit 50 à 150k tokens (en bonne partie en cache) et en écrit quelques milliers : **5 à 30 centimes**. À 20 ou 40 PR par mois : **2 à 10 $ par mois**, plus les « @claude ». Estimation, pas une mesure : la limite mensuelle de la console sert de garde-fou.
-
-## Codex, second avis (D-132)
-L'application GitHub « ChatGPT Codex Connector » relit chaque PR à son ouverture ou quand un brouillon devient prêt, et sur demande avec « @codex review ». C'est son seul rôle dans EnCave depuis le 25.12.2026 : il ne code plus et ne planifie plus.
-- Il n'a besoin d'aucun fichier du dépôt ; il se règle chez OpenAI : <https://chatgpt.com/codex/cloud/settings/general>.
-- Il ne bloque pas le merge. Sans remarque, il met un 👍.
+## Codex
+L'application GitHub « ChatGPT Codex Connector » relit chaque PR, et sur demande avec « @codex review ». C'est son seul rôle dans EnCave (D-132).
+- Ses consignes viennent de `AGENTS.md`, qui renvoie à `REVIEW.md`.
+- Ses réglages sont chez OpenAI : <https://chatgpt.com/settings/code-review>. En place le 25.12.2026 : toutes les PR, à chaque push, revue exhaustive, revue de sécurité à chaque relecture.
+- Le modèle ne s'y choisit pas. Sans remarque, il met un 👍 et n'apparaît pas dans « Reviewers ».
 
 ## Écarté
-- **Rendre la relecture GitHub bloquante** avant merge : les threads attendraient le check à chaque PR. On le reverra quand le code du produit arrivera, avec la CI.
-- **Relire à chaque push** (`synchronize`) : coûte plus pour peu de gain, les threads poussent souvent.
+- **Rendre ces deux avis bloquants dans GitHub** : le `verificateur` tient déjà ce rôle.
+- **Le Code Review géré d'Anthropic** : réservé aux forfaits Team et Enterprise, facturé en plus.
