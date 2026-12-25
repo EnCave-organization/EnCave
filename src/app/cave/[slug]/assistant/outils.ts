@@ -15,7 +15,7 @@ import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { formaterChf, libelleDuree, libellePrix } from "@/domaine/offres/format";
 import { texteDans } from "@/domaine/offres/regles";
 import { LIBELLES_CANAL, LIBELLES_STATUT, normaliserContact, personnes, refusDuCreneau, tientDesPlaces } from "@/domaine/reservations/regles";
-import type { Carte, LienAssistant } from "./types";
+import { ficheVisee, type Carte, type LienAssistant } from "./types";
 
 /** Ce qu'une question accumule : les fiches et les liens à montrer, et tout ce qui a été dit ou lu. */
 export type Atelier = { cave: Cave; role: Role; maintenant: Date; cartes: Carte[]; liens: LienAssistant[]; lus: string[] };
@@ -81,7 +81,7 @@ const EXECUTEURS: Executeurs = {
         heure: c.heure,
         offre: c.offre,
         offre_id: c.offreId,
-        places_libres: c.restantes,
+        places_libres: refusDuCreneau(c.etat) ? 0 : c.restantes,
         capacite: c.capacite,
         etat: c.etat === "ouvert" ? "ouvert" : (libelleEtatCreneau(c) ?? c.etat).replace(/ : $/, ""),
       })),
@@ -113,7 +113,7 @@ const EXECUTEURS: Executeurs = {
     const liste = await listerVisiteurs(a.cave.id, x.recherche);
     return {
       nombre: liste.length,
-      visiteurs: liste.slice(0, 10).map((v) => ({ nom: v.nom, email: v.email, telephone: v.telephone, langue: v.langue, reservations: v.nbReservations, derniere_visite: v.derniere && jourDate(v.derniere) })),
+      visiteurs: liste.slice(0, 10).map((v) => ({ nom: v.nom, email: v.email, telephone: v.telephone, langue: v.langue, reservations_annulees_comprises: v.nbReservations, derniere_date_reservee_passee_ou_a_venir: v.derniere && jourDate(v.derniere) })),
     };
   },
 
@@ -145,7 +145,7 @@ const EXECUTEURS: Executeurs = {
     const n = x.adultes + x.enfants;
     const carte: Carte = {
       type: "inscrire", offreId: c.offreId, offre: c.offre, date: x.date, jour: libelleJour(x.date), heure: x.heure, adultes: x.adultes, enfants: x.enfants,
-      nom: x.nom, contact: x.contact ?? "", langue: x.langue ?? LANGUE_DE_SAISIE, restantes: c.restantes, peutForcer: c.restantes < n, remarques: x.remarques ?? "",
+      nom: x.nom, contact: x.contact ?? "", langue: x.langue ?? LANGUE_DE_SAISIE, restantes: c.restantes, peutForcer: c.restantes < n, remarques: x.remarques ?? "", corrige: x.corrige ?? false,
     };
     ajouterCarte(a, carte);
     return {
@@ -184,13 +184,16 @@ async function creneauVise(a: Atelier, x: { offre_id: string; date: string; heur
   if (fermes.length) return { erreur: `La cave est fermée ce jour-là${fermes[0].motif ? ` (${fermes[0].motif})` : ""}.` };
   const c = creneaux.find((p) => p.offreId === x.offre_id && p.heure === x.heure);
   if (c) return c;
-  return { erreur: "Cette offre n'a pas de créneau à venir à cette heure-là.", creneaux_du_jour: creneaux.map((p) => ({ offre: p.offre, offre_id: p.offreId, heure: p.heure, places_libres: p.restantes })) };
+  return { erreur: "Cette offre n'a pas de créneau à venir à cette heure-là.", creneaux_du_jour: creneaux.map((p) => ({ offre: p.offre, offre_id: p.offreId, heure: p.heure, places_libres: refusDuCreneau(p.etat) ? 0 : p.restantes })) };
 }
 
-/** La même fiche corrigée pendant la réponse remplace la première. */
+/** Une fiche corrigée pendant la réponse remplace la première ; le même blocage préparé deux fois n'en fait qu'un. */
 function ajouterCarte(a: Atelier, carte: Carte) {
-  const cle = (c: Carte) => (c.type === "inscrire" ? `i:${c.nom.toLowerCase()}:${c.date}` : `b:${c.offreId}:${c.date}:${c.heure}`);
-  a.cartes = [...a.cartes.filter((c) => cle(c) !== cle(carte)), carte];
+  const i = carte.type === "inscrire" ? ficheVisee(a.cartes, carte) : a.cartes.findIndex((c) => c.type === "bloquer" && c.offreId === carte.offreId && c.date === carte.date && c.heure === carte.heure);
+  const avant = a.cartes[i];
+  // Elle garde ce que disait la première : corriger une fiche de cette réponse ne touche pas aux réponses d'avant.
+  const nouvelle = carte.type === "inscrire" && avant?.type === "inscrire" ? { ...carte, corrige: avant.corrige } : carte;
+  a.cartes = [...a.cartes.filter((_, j) => j !== i), nouvelle];
 }
 
 function ajouterLien(a: Atelier, lien: LienAssistant) {

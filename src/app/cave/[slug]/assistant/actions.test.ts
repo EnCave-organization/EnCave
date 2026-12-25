@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { compterIp, repondre, creerReservation, exigerAccesAction, SaisieReservationRefusee } = vi.hoisted(() => ({
+const { transcrire, compterIp, repondre, creerReservation, exigerAccesAction, SaisieReservationRefusee } = vi.hoisted(() => ({
+  transcrire: vi.fn(),
   compterIp: vi.fn(),
   repondre: vi.fn(),
   creerReservation: vi.fn(),
@@ -10,16 +11,16 @@ const { compterIp, repondre, creerReservation, exigerAccesAction, SaisieReservat
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/app/acces", () => ({ exigerAccesAction: (...a: unknown[]) => exigerAccesAction(...a) }));
 vi.mock("@/app/envois", () => ({ envoyerBientot: vi.fn() }));
-vi.mock("@/connecteurs/openrouter/dictee", () => ({ transcripteurOpenRouter: vi.fn() }));
+vi.mock("@/connecteurs/openrouter/dictee", () => ({ transcripteurOpenRouter: (...a: unknown[]) => transcrire(...a) }));
 vi.mock("@/db/calendrier", () => ({ bloquerCreneau: vi.fn(), SaisieCalendrierRefusee: class extends Error {} }));
 vi.mock("@/db/reservations", () => ({ creerReservation: (...a: unknown[]) => creerReservation(...a), SaisieReservationRefusee }));
 vi.mock("@/db/limites", () => ({ compterIp: (...a: unknown[]) => compterIp(...a), noterIp: vi.fn() }));
 vi.mock("./repondre", () => ({ enErreur: (texte: string) => ({ texte, cartes: [], liens: [], erreur: true }), repondre: (...a: unknown[]) => repondre(...a) }));
 
-import { demander, inscrire } from "./actions";
+import { demander, dicter, inscrire } from "./actions";
 import type { CarteInscrire } from "./types";
 
-const carte: CarteInscrire = { type: "inscrire", offreId: "o1", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 13, enfants: 0, nom: "Groupe Bovier", contact: "", langue: "fr", restantes: 12, peutForcer: true, remarques: "" };
+const carte: CarteInscrire = { type: "inscrire", offreId: "o1", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 13, enfants: 0, nom: "Groupe Bovier", contact: "", langue: "fr", restantes: 12, peutForcer: true, remarques: "", corrige: false };
 
 beforeEach(() => {
   compterIp.mockReset().mockResolvedValue(0);
@@ -65,5 +66,13 @@ describe("demander", () => {
     compterIp.mockResolvedValue(100);
     expect(await demander("trois-murets", [], "Et dimanche ?")).toMatchObject({ erreur: true });
     expect(repondre).not.toHaveBeenCalled();
+  });
+
+  it("un message vocal au-delà de la limite n'est pas transcrit", async () => {
+    compterIp.mockResolvedValue(100);
+    const fd = new FormData();
+    fd.append("audio", new Blob([new Uint8Array(5_000)], { type: "audio/webm" }));
+    expect((await dicter("trois-murets", fd)).reponse).toMatchObject({ erreur: true, texte: expect.stringContaining("beaucoup de questions") });
+    expect(transcrire).not.toHaveBeenCalled();
   });
 });

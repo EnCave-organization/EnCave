@@ -16,16 +16,22 @@ import { REGLAGES_CONVERSATION, schemaHistorique, TEXTES_ASSISTANT, type Histori
 import { enErreur, repondre } from "./repondre";
 import type { CarteBloquer, CarteInscrire, ReponseAssistant } from "./types";
 
+/** Compte la question de la cave ; au-delà de la limite de l'heure, le refus à lui dire. */
+async function compterQuestion(caveId: string): Promise<ReponseAssistant | null> {
+  const maintenant = new Date();
+  if ((await compterIp("assistant", caveId, new Date(maintenant.getTime() - 3_600_000))) >= REGLAGES_CONVERSATION.questionsParHeure) return enErreur(TEXTES_ASSISTANT.trop);
+  await noterIp("assistant", caveId, maintenant);
+  return null;
+}
+
 async function poser(c: CaveConnectee, historique: unknown, phrase: string): Promise<ReponseAssistant> {
   const lu = schemaHistorique.safeParse(historique);
-  const maintenant = new Date();
-  if ((await compterIp("assistant", c.id, new Date(maintenant.getTime() - 3_600_000))) >= REGLAGES_CONVERSATION.questionsParHeure) return enErreur(TEXTES_ASSISTANT.trop);
-  await noterIp("assistant", c.id, maintenant);
-  return repondre(c, c.acces, lu.success ? lu.data : [], phrase, { maintenant });
+  return repondre(c, c.acces, lu.success ? lu.data : [], phrase);
 }
 
 export async function demander(slug: string, historique: Historique, phrase: string): Promise<ReponseAssistant> {
-  return poser(await exigerAccesAction(slug, "assistant"), historique, String(phrase ?? ""));
+  const c = await exigerAccesAction(slug, "assistant");
+  return (await compterQuestion(c.id)) ?? poser(c, historique, String(phrase ?? ""));
 }
 
 /** Le message vocal : transcrit (Voxtral), puis lu comme une phrase écrite. */
@@ -35,6 +41,9 @@ export async function dicter(slug: string, fd: FormData): Promise<{ phrase?: str
   if (!(audio instanceof Blob)) return { reponse: enErreur("Enregistre un message d'abord.") };
   const refus = verifierEnregistrement({ type: audio.type, taille: audio.size });
   if (refus) return { reponse: enErreur(refus) };
+  // Avant la transcription : elle aussi se paie.
+  const trop = await compterQuestion(c.id);
+  if (trop) return { reponse: trop };
   let phrase: string;
   try {
     phrase = (await transcripteurOpenRouter(audio, formatAudio(audio.type)!)).trim();

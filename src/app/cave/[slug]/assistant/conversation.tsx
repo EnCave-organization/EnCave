@@ -3,7 +3,7 @@
  * E6.7 et E6.8 — La conversation avec l'assistant (maquette : assistant). On écrit ou on parle comme à un collègue ;
  * il se souvient de la conversation ; une inscription ou un blocage s'affiche en fiche, et ne se fait qu'au geste de la cave.
  */
-import { Fragment, useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Check, Mic, Send, Sparkles, Square } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
@@ -113,6 +113,8 @@ function Fiche({ carte, etat, enCours, onEcarter, onInscrire, onBloquer }: { car
         <p className="chat-alerte" role="alert">
           {etat.texte}
         </p>
+      ) : etat?.etat === "en_cours" ? (
+        <p className="quiet">J&apos;enregistre…</p>
       ) : etat ? (
         <p className="quiet">{etat.etat === "remplacee" ? "Remplacée par la fiche plus bas." : "Écartée."}</p>
       ) : carte.type === "inscrire" ? (
@@ -135,21 +137,34 @@ const COUPURE: ReponseAssistant = { texte: "La connexion a coupé. Ta question n
 const accueil = (prenom: string): Tour[] => [
   { de: "assistant", texte: `Bonjour ${prenom}. Demande-moi ce que tu veux sur tes réservations, tes places ou tes visiteurs, ou dicte-moi une réservation. Je n'inscris rien sans ton accord.`, cartes: [], liens: [], etats: {} },
 ];
-/** La conversation survit à un aller-retour vers un autre écran ; elle disparaît quand on recharge ou ferme la page. */
+/**
+ * La conversation survit à un aller-retour vers un autre écran, même pendant une réponse ou une inscription ;
+ * elle disparaît quand on recharge ou ferme la page.
+ */
 const gardees = new Map<string, Tour[]>();
+const abonnes = new Set<() => void>();
+const abonner = (f: () => void) => {
+  abonnes.add(f);
+  return () => void abonnes.delete(f);
+};
+function garder(cle: string, tours: Tour[] | null) {
+  if (tours) gardees.set(cle, tours);
+  else gardees.delete(cle);
+  abonnes.forEach((f) => f());
+}
 
 export function Conversation({ slug, nom, micro }: { slug: string; nom: string; micro: boolean }) {
   const prenom = nom.split(" ")[0];
   const cle = `${slug}:${nom}`;
-  const [tours, setTours] = useState<Tour[]>(() => gardees.get(cle) ?? accueil(prenom));
-  const [enCours, demarrer] = useTransition();
+  const [depart] = useState(() => accueil(prenom));
+  const lire = () => gardees.get(cle) ?? depart;
+  const tours = useSyncExternalStore(abonner, lire, () => depart);
+  const changer = (f: (x: Tour[]) => Tour[]) => garder(cle, f(lire()));
+  const [occupe, demarrer] = useTransition();
+  // Revenu d'un autre écran : la question ou l'inscription lancée avant est peut-être encore en route.
+  const enCours = occupe || tours.at(-1)?.de === "moi" || tours.some((t) => t.de === "assistant" && Object.values(t.etats).some((e) => e.etat === "en_cours"));
   const [ecoute, setEcoute] = useState(false);
   const [texte, setTexte] = useState("");
-  // Lu à la fin d'un enregistrement : la conversation a pu avancer depuis le début de l'écoute.
-  const toursCourants = useRef(tours);
-  useEffect(() => {
-    toursCourants.current = tours;
-  }, [tours]);
   const enregistreur = useRef<MediaRecorder | null>(null);
   const fin = useRef<HTMLDivElement>(null);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -167,13 +182,8 @@ export function Conversation({ slug, nom, micro }: { slug: string; nom: string; 
     [],
   );
 
-  useEffect(() => {
-    if (tours.length > 1) gardees.set(cle, tours);
-    else gardees.delete(cle);
-  }, [cle, tours]);
-
   const repondu = (r: ReponseAssistant): Tour => ({ de: "assistant", ...r, etats: {} });
-  const ajouter = (...t: Tour[]) => setTours((x) => [...remplacerFiches(x, t.flatMap((y) => (y.de === "assistant" ? y.cartes : []))), ...t]);
+  const ajouter = (...t: Tour[]) => changer((x) => [...remplacerFiches(x, t.flatMap((y) => (y.de === "assistant" ? y.cartes : []))), ...t]);
 
   function poser(phrase: string) {
     const p = phrase.trim();
@@ -210,7 +220,7 @@ export function Conversation({ slug, nom, micro }: { slug: string; nom: string; 
       setEcoute(false);
       const fd = new FormData();
       fd.append("audio", new Blob(morceaux, { type: r.mimeType || type }), "assistant");
-      fd.append("historique", JSON.stringify(enHistorique(toursCourants.current)));
+      fd.append("historique", JSON.stringify(enHistorique(lire())));
       demarrer(async () => {
         try {
           const { phrase, reponse } = await dicter(slug, fd);
@@ -227,8 +237,9 @@ export function Conversation({ slug, nom, micro }: { slug: string; nom: string; 
   }
 
   /** Note ce que la cave a fait de la fiche `j` du tour `i` ; l'assistant le saura à la question suivante. */
-  const noter = (i: number, j: number, etat: EtatCarte) => setTours((x) => x.map((t, k) => (k === i && t.de === "assistant" ? { ...t, etats: { ...t.etats, [j]: etat } } : t)));
+  const noter = (i: number, j: number, etat: EtatCarte) => changer((x) => x.map((t, k) => (k === i && t.de === "assistant" ? { ...t, etats: { ...t.etats, [j]: etat } } : t)));
   function agir(i: number, j: number, faire: () => Promise<EtatCarte>) {
+    noter(i, j, { etat: "en_cours" });
     demarrer(async () => {
       try {
         noter(i, j, await faire());
@@ -330,7 +341,7 @@ export function Conversation({ slug, nom, micro }: { slug: string; nom: string; 
           </>
         ) : (
           <div className="chat-tips">
-            <button type="button" className="ec-chip" onClick={() => setTours(accueil(prenom))} disabled={enCours || ecoute}>
+            <button type="button" className="ec-chip" onClick={() => garder(cle, null)} disabled={enCours || ecoute}>
               Nouvelle conversation
             </button>
           </div>

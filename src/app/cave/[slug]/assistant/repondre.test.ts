@@ -33,7 +33,7 @@ function ia(...suite: MessageRecu[]) {
   return { dialoguer, recus, vus: () => vus };
 }
 const creneau = (m: object = {}) => ({ offreId: "o-deg", offre: "Dégustation", date: "2026-12-12", heure: "10:00", restantes: 12, capacite: 12, etat: "ouvert", ...m });
-const fiche = (m: object = {}) => outil("preparer_inscription", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe Bovier", contact: null, langue: null, remarques: null, ...m });
+const fiche = (m: object = {}) => outil("preparer_inscription", { offre_id: "o-deg", date: "2026-12-12", jour: "samedi", heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe Bovier", contact: null, langue: null, remarques: null, corrige: false, ...m });
 const poser = (dialoguer: Dialogueur, phrase = "6 personnes samedi 10h, groupe Bovier", qui: { role: "proprietaire" | "accueil"; nom: string } = claire, historique: Parameters<typeof repondre>[2] = []) => repondre(cave, qui, historique, phrase, { maintenant, dialoguer });
 
 beforeEach(() => {
@@ -63,6 +63,13 @@ describe("chercher puis répondre", () => {
     const i = ia(dit("Dimanche, personne."));
     await poser(i.dialoguer, "et dimanche ?", claire, [{ de: "moi", texte: "Qui vient samedi ?" }, { de: "assistant", texte: "Rey, à 15 h." }]);
     expect(i.vus().slice(1)).toEqual([{ role: "user", content: "Qui vient samedi ?" }, { role: "assistant", content: "Rey, à 15 h." }, { role: "user", content: "et dimanche ?" }]);
+  });
+
+  it("un créneau bloqué n'a aucune place libre, même vide", async () => {
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: [creneau({ etat: "bloque" })] });
+    const i = ia(outil("chercher_places", { du: "2026-12-12", au: "2026-12-12", offre_id: null }));
+    await poser(i.dialoguer);
+    expect(i.recus[0]).toMatchObject({ creneaux: [{ places_libres: 0 }] });
   });
 
   it("une période trop longue ou à l'envers revient à l'IA comme une erreur, sans lire la base", async () => {
@@ -145,14 +152,24 @@ describe("les droits et les liens", () => {
 });
 
 describe("les fiches dans la conversation", () => {
-  const carte: CarteInscrire = { type: "inscrire", offreId: "o", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 6, enfants: 0, nom: "Müller", contact: "", langue: "fr", restantes: 12, peutForcer: false, remarques: "" };
+  const carte: CarteInscrire = { type: "inscrire", offreId: "o", offre: "Dégustation", date: "2026-12-12", jour: "Samedi 12 décembre", heure: "10:00", adultes: 6, enfants: 0, nom: "Müller", contact: "", langue: "fr", restantes: 12, peutForcer: false, remarques: "", corrige: false };
   const tour: Tour = { de: "assistant", texte: "La fiche est prête.", cartes: [carte], liens: [], etats: {} };
 
   it("une fiche corrigée remplace l'ancienne ; une fiche déjà inscrite ne bouge pas", () => {
-    expect(remplacerFiches([tour], [{ ...carte, heure: "16:00" }])[0]).toMatchObject({ etats: { 0: { etat: "remplacee" } } });
-    expect(remplacerFiches([tour], [{ ...carte, nom: "Rey" }])[0]).toMatchObject({ etats: {} });
+    expect(remplacerFiches([tour], [{ ...carte, heure: "16:00", corrige: true }])[0]).toMatchObject({ etats: { 0: { etat: "remplacee" } } });
     const faite: Tour = { ...tour, etats: { 0: { etat: "faite", texte: "Inscrite." } } };
     expect(remplacerFiches([faite], [carte])[0]).toMatchObject({ etats: { 0: { etat: "faite" } } });
+  });
+
+  it("une deuxième réservation au même nom n'efface pas la première", () => {
+    expect(remplacerFiches([tour], [{ ...carte, date: "2026-12-13" }])).toEqual([tour]);
+  });
+
+  it("dans une même réponse : deux heures donnent deux fiches, une correction n'en laisse qu'une", async () => {
+    const deux = [creneau(), creneau({ heure: "15:00" })];
+    base.placesEntre.mockResolvedValue({ fermes: [], creneaux: deux });
+    expect((await poser(ia(fiche(), fiche({ heure: "15:00" })).dialoguer)).cartes).toHaveLength(2);
+    expect((await poser(ia(fiche(), fiche({ heure: "15:00", corrige: true })).dialoguer)).cartes).toEqual([expect.objectContaining({ heure: "15:00", corrige: false })]);
   });
 
   it("l'IA sait ce qu'est devenue la fiche, et ne relit pas les pannes", () => {

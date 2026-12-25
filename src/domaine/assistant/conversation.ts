@@ -108,7 +108,7 @@ export const OUTILS = {
   },
   chercher_visiteur: {
     partie: "visiteurs",
-    description: "La fiche d'un visiteur connu, par son nom, son e-mail ou son téléphone : coordonnées, langue, nombre de visites.",
+    description: "La fiche d'un visiteur connu, par son nom, son e-mail ou son téléphone : coordonnées, langue, nombre de réservations. Pour savoir si la personne est déjà venue ou quand elle revient, cherche ses réservations.",
     parametres: objet({ recherche: T }),
     schema: z.object({ recherche: z.string().trim().min(1) }),
   },
@@ -128,9 +128,9 @@ export const OUTILS = {
     partie: "gerer_reservations",
     description:
       "Prépare la fiche d'une nouvelle réservation, que la cave validera d'un bouton. À appeler dès que tu connais l'offre, la date, l'heure, le nombre de personnes et le nom. S'il en manque, demande-le d'abord. Marche aussi quand il y a plus de personnes que de places. N'inscrit rien.",
-    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, adultes: { type: "integer" }, enfants: { type: "integer" }, nom: { type: "string", description: "Recopié exactement comme la cave l'a dit" }, contact: { ...texteOuNul, description: "Téléphone ou e-mail, si la cave l'a donné" }, langue: choixOuNul(LANGUES), remarques: texteOuNul }),
+    parametres: objet({ offre_id: T, date: DATE, jour: JOUR, heure: HEURE, adultes: { type: "integer" }, enfants: { type: "integer" }, nom: { type: "string", description: "Recopié exactement comme la cave l'a dit" }, contact: { ...texteOuNul, description: "Téléphone ou e-mail, si la cave l'a donné" }, langue: choixOuNul(LANGUES), remarques: texteOuNul, corrige: { type: "boolean", description: "true : corrige la fiche déjà préparée, qui disparaît. false : une réservation de plus, même au même nom" } }),
     schema: z
-      .object({ offre_id: z.string(), date, jour, heure, adultes: z.number().int().min(0).max(500), enfants: z.number().int().min(0).max(500), nom: z.string().trim().min(1).max(120), contact: texte, langue: z.enum(LANGUES).nullish(), remarques: texte })
+      .object({ offre_id: z.string(), date, jour, heure, adultes: z.number().int().min(0).max(500), enfants: z.number().int().min(0).max(500), nom: z.string().trim().min(1).max(120), contact: texte, langue: z.enum(LANGUES).nullish(), remarques: texte, corrige: z.boolean().nullish() })
       .superRefine(jourJuste),
   },
   preparer_blocage: {
@@ -193,7 +193,7 @@ export function consignesConversation(c: ContexteConversation): string {
     "- Chaque fait sur la cave (réservation, place, prix, visiteur, argent) vient d'une recherche faite avec un outil pour cette question. N'invente rien et ne recopie pas de mémoire un nombre de places. Reprends les totaux donnés par les outils.",
     "- Tu n'écris rien toi-même. Pour inscrire ou bloquer, tu prépares une fiche avec l'outil ; elle s'affiche sous ta réponse, et c'est la cave qui touche le bouton. Ne dis jamais que c'est fait : dis que la fiche est prête. Ne recopie pas toute la fiche dans ta réponse.",
     "- Trop de monde pour les places libres n'est pas un refus : la cave connaît son caveau. Prépare quand même la fiche et dis combien de places manquent ; elle a un bouton pour inscrire malgré tout.",
-    "- Si la cave corrige une fiche, prépare une nouvelle fiche complète.",
+    "- Si la cave corrige une fiche, prépare une nouvelle fiche complète avec « corrige » à true. Une deuxième réservation pour la même personne n'est pas une correction.",
     "- Pour le reste (modifier, annuler, confirmer, rembourser, fermer des jours, répondre à un visiteur), dis franchement que tu ne le fais pas encore et donne le bouton vers le bon endroit avec l'outil des liens. S'il s'agit d'une réservation précise, cherche-la et donne le bouton vers elle, pas vers l'agenda. Ne décris pas le bouton : dis ce que tu as trouvé et ce qu'il reste à faire une fois là-bas (« Je ne peux pas encore répondre à Tom à ta place. Ouvre sa demande et propose-lui 800 CHF. »).",
     "- Si une demande a deux sens (« ils viennent à 14 » : 14 personnes ou 14 h ?), demande lequel avant d'agir.",
     "- Une réservation passée encore « Confirmée » n'a pas été cochée : dis qu'elle était prévue, pas que la personne est venue. Seul « Visite faite » le prouve.",
