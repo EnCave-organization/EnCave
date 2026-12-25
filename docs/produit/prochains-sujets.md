@@ -8,7 +8,7 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** recopier son carnet sans écrire aux clients.
+> 2. **À prendre en premier :** empêcher la démo d'envoyer de vrais e-mails, avant tout passage en réel.
 > 3. **Ensuite :** cacher ce qui ne marche pas chez une vraie cave, puis montrer les réservations nouvelles.
 > 4. **À te montrer :** la maquette du bilan du mois, puis celle de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
@@ -22,11 +22,10 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| D | Recopier son carnet sans écrire aux clients (sujet 2) | tout de suite | **pris**, « Coder la suite du MVP » |
-| B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | après D et la PR qui suit la 168 | **pris**, « Coder la suite du MVP » |
+| B | La démo n'envoie jamais de vrai e-mail ; pas de résumé du soir vide | tout de suite | **pris**, « Coder la suite du MVP » |
 | E | Cacher ce qui ne marche pas chez une vraie cave (sujet 3) | après B | **pris**, « Coder la suite du MVP » |
-| F | « Nouvelle » sur une réservation du site (sujet 4) | après D et B | **pris**, « Coder la suite du MVP » |
-| G | La commande qui calcule le bilan du mois | après A et D | Reste à faire |
+| F | « Nouvelle » sur une réservation du site (sujet 4) | après B | **pris**, « Coder la suite du MVP » |
+| G | La commande qui calcule le bilan du mois | tout de suite | Reste à faire |
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
 | – | Fermeture d'un compte de cave, par une commande (sujet 7) | après l'export, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
 | – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | après F ; petit, sans plan | Reste à faire |
@@ -57,21 +56,12 @@ B passe obligatoirement avant les e-mails en réel. Toutes les lignes jusqu'à E
 **Hors sujet :** vrais e-mails, Stripe, IA, données d'une vraie cave.
 
 ### 2. Recopier son carnet sans écrire aux clients
-**État :** `en cours`, PR D de [[produit/plans/mvp-suite]]. À coder après la PR A du même plan et les corrections 1, 3 et 4 de [[pilote]], qui touchent le même formulaire.
+**État :** `fait` le 25.12.2026 (PR D de [[produit/plans/mvp-suite]]). Vingt lignes recopiées, aucune confirmation préparée. La `secretaire-cave` y arrive ; elle estime 13 minutes à la main.
 
-**Le problème.** Une cave démarre un mardi avec vingt réservations dans son carnet. Une fois les e-mails en réel, chaque ligne recopiée avec une adresse envoie une confirmation. Vingt clients reçoivent un message pour une visite réglée au téléphone il y a un mois.
-- **D'où on le sait :** vu par la `secretaire-cave` le 25.12, et vérifié dans le code. Le formulaire annonce la confirmation, sans choix. Il passe avant la première cave, parce que le carnet se recopie le premier jour.
-
-**Ce qui change pour la cave.** Dans « Nouvelle réservation », une case « Ne pas envoyer de confirmation ».
-- Décochée au départ. Après un enregistrement coché, la saisie suivante la garde cochée et le dit.
-- Elle retient seulement la confirmation. Le rappel de la veille part comme d'habitude.
-- La fiche de la réservation dit que la confirmation n'est pas partie, et pourquoi.
-
-**Réussi quand :** vingt réservations fictives recopiées ne préparent aucune confirmation, et la `secretaire-cave` y arrive sans aide. Avec la vraie cave, on chronomètre : le testeur estime 15 à 20 minutes, personne ne l'a mesuré.
-
-**Remarquable ?** Non, c'est nécessaire. La version qui étonne est le pari 2.
-
-**Hors sujet :** import de fichier, liste de clients, saisie en tableau.
+**Restes, vus par elle, à prendre si la première cave bute :**
+- une demande sur devis recopiée écrit au client dès qu'on note le prix puis son accord ;
+- un appel enregistré avec la case cochée par erreur : la fiche n'a pas de bouton « Envoyer la confirmation » ;
+- pas de « Nouvelle réservation » sur la fiche : deux touchers de plus par ligne.
 
 ### 3. Une cave ne voit que ce qui marche chez elle
 **État :** `en cours`, PR E de [[produit/plans/mvp-suite]], après la PR B (un fichier commun) et le lien « Un souci ? » de [[pilote]], qui touche le même menu.

@@ -9,7 +9,7 @@ import { ajouterJours, estHeureLocale, instantDepuis, lundiDe } from "@/domaine/
 import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { normaliserContact, optionsEdition, refusContact, type OptionReservee } from "@/domaine/reservations/regles";
-import { DUREE_BROUILLON, cleBrouillon } from "./brouillons";
+import { DUREE_BROUILLON, DUREE_CARNET, cleBrouillon, carnetEnCours, noterCarnet } from "./brouillons";
 import { Prevenir } from "./prevenir";
 import { createPortal } from "react-dom";
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
@@ -23,6 +23,7 @@ import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
 import { CANAUX_SAISIE, heureRetenue, HORIZON_SAISIE_CAVE_JOURS, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
 import type { DonneesSaisie } from "./saisie-donnees";
+import { RAPPEL_DELAI_MIN_HEURES } from "@/domaine/notifications/choix";
 import { texteManques } from "@/domaine/offres/regles";
 
 export type Edition = {
@@ -112,6 +113,9 @@ function AlerteDoublon({ slug, nom, date, aujourdhui, doublons, offreId, heure }
 /** Le temps qu'on laisse à la cave pour finir de taper un téléphone ou un e-mail avant de chercher le visiteur. */
 const ATTENTE_RECHERCHE_MS = 400;
 
+/** Pendant la recopie, l'écran vérifie que le carnet n'est pas oublié. */
+const RELIRE_CARNET_MS = 60_000;
+
 /** Au-delà, les offres se choisissent dans une liste : des puces prendraient tout l'écran du téléphone. */
 const OFFRES_EN_PUCES = 6;
 
@@ -119,7 +123,7 @@ const ETATS_FERMES: Record<string, string> = { bloque: "bloqué", ferme: "fermé
 
 type Brouillon = Record<string, string>;
 type Props = {
-  demande?: { nom: string; contact: string; langue: Langue; adultes: number | null; enfants: number | null };
+  demande?: { id: string; nom: string; contact: string; langue: Langue; adultes: number | null; enfants: number | null };
   membre?: string;
   reprise?: string;
   slug: string;
@@ -135,8 +139,10 @@ type Props = {
 type EtatSaisie = EtatFormulaire & { titre?: string; coupure?: boolean; recharger?: string };
 
 export function Saisie(props: Props) {
-  const { membre, reprise, edition } = props;
-  const [brouillon, restaurer] = useState<Brouillon>();
+  const { membre, reprise, edition, demande, visiteur } = props;
+  const [retrouve, restaurer] = useState<{ reprise: string; valeurs: Brouillon }>();
+  // Le brouillon ne vaut que pour l'adresse qui l'a rendu : l'écran gardé peut servir ensuite à une autre saisie.
+  const brouillon = reprise && retrouve?.reprise === reprise ? retrouve.valeurs : undefined;
   useEffect(() => {
     if (!membre || !reprise) return;
     const cle = cleBrouillon(membre, reprise);
@@ -147,11 +153,13 @@ export function Saisie(props: Props) {
       const { le, valeurs } = JSON.parse(texte);
       // Jamais de réapplication sur une réservation qui a changé pendant la connexion.
       if (Date.now() - le < DUREE_BROUILLON && valeurs.version === edition?.version) {
-        queueMicrotask(() => restaurer(valeurs));
+        queueMicrotask(() => restaurer({ reprise, valeurs }));
       }
     } catch { /* Le navigateur peut refuser le stockage. */ }
   }, [membre, reprise, edition?.version]);
-  return <Formulaire key={brouillon ? reprise : "initial"} {...props} brouillon={brouillon} />;
+  // Next garde l'écran quitté : la demande d'un visiteur ne reprend ni la saisie ni la case du carnet laissées là.
+  const pour = demande?.id ?? visiteur?.id ?? "";
+  return <Formulaire key={`${brouillon ? reprise : "initial"}:${pour}`} {...props} brouillon={brouillon} />;
 }
 
 function Formulaire({
@@ -201,13 +209,14 @@ function Formulaire({
       if (!membre) return false;
       try {
         const valeurs = Object.fromEntries([...fd.entries()].filter(([k]) =>
-          ["version", "soumission", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques"].includes(k) || k.startsWith("quantite-")));
+          ["version", "soumission", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques", "reprise"].includes(k) || k.startsWith("quantite-")));
         sessionStorage.setItem(cleBrouillon(membre, reprise), JSON.stringify({ le: Date.now(), valeurs }));
         return true;
       } catch {
         return false; // Le navigateur peut refuser le stockage.
       }
     };
+    if (!edition && !demande && membre) noterCarnet(membre, fd.get("reprise") === "oui");
     try {
       resultat = await action(avant, fd);
     } catch (e) {
@@ -264,6 +273,66 @@ function Formulaire({
   const [nom, setNom] = useState(brouillon?.nom ?? demande?.nom ?? "");
   const [remarques, setRemarques] = useState(brouillon?.remarques ?? edition?.remarques ?? "");
   const [canal, setCanal] = useState(brouillon?.canal ?? CANAUX_SAISIE[0]);
+  /** Le carnet recopié : aucune confirmation. Un brouillon retrouvé dit ce qui était coché ; sinon, la dernière saisie de ce membre. */
+  const [carnet, setCarnet] = useState(brouillon?.reprise === "oui");
+  /** Pendant la recopie, la case passe en haut : un appel pris entre deux lignes ne doit pas la suivre sans qu'on le voie. */
+  const [recopie, setRecopie] = useState(false);
+  /** Touchée sur cet écran : la case appartient à la personne, elle ne change plus toute seule. */
+  const [aLaMain, setALaMain] = useState(false);
+  /** Décochée toute seule : la case reste en haut et le dit, une ligne à moitié tapée ne part pas avec une confirmation sans qu'on le voie. */
+  const [oubliee, setOubliee] = useState(false);
+  const quitteLe = useRef<number | null>(null);
+  const carnetDe = edition || demande ? undefined : membre;
+  useEffect(() => {
+    const encours = carnetDe ? carnetEnCours(carnetDe) : null;
+    if (encours === null) return;
+    queueMicrotask(() => {
+      if (!brouillon && !aLaMain) setCarnet(encours);
+      setRecopie(true);
+    });
+  }, [carnetDe, brouillon, aLaMain]);
+  // Un téléphone reposé sur cet écran et repris pour un vrai appel : après 30 minutes, la case s'est décochée toute seule.
+  useEffect(() => {
+    if (!carnet || !recopie || !carnetDe || aLaMain) return;
+    const relire = () => {
+      if (carnetEnCours(carnetDe) !== null) return;
+      setCarnet(false);
+      setOubliee(true);
+    };
+    queueMicrotask(relire);
+    const minuterie = setInterval(relire, RELIRE_CARNET_MS);
+    document.addEventListener("visibilitychange", relire);
+    window.addEventListener("pageshow", relire);
+    return () => {
+      clearInterval(minuterie);
+      document.removeEventListener("visibilitychange", relire);
+      window.removeEventListener("pageshow", relire);
+    };
+  }, [carnet, recopie, carnetDe, aLaMain]);
+  // Écran quitté (Next le garde tel quel), téléphone verrouillé ou autre application : après 30 minutes ailleurs, même une case touchée à la main est oubliée.
+  useEffect(() => {
+    const partir = () => {
+      quitteLe.current ??= Date.now();
+    };
+    const revenir = () => {
+      const absence = quitteLe.current === null ? 0 : Date.now() - quitteLe.current;
+      quitteLe.current = null;
+      if (!carnet || absence < DUREE_CARNET || (carnetDe && carnetEnCours(carnetDe) !== null)) return;
+      queueMicrotask(() => {
+        setCarnet(false);
+        setALaMain(false);
+        setOubliee(true);
+        setRecopie(true);
+      });
+    };
+    const changer = () => (document.hidden ? partir() : revenir());
+    changer();
+    document.addEventListener("visibilitychange", changer);
+    return () => {
+      document.removeEventListener("visibilitychange", changer);
+      partir();
+    };
+  }, [carnet, carnetDe]);
   const [contact, setContact] = useState(brouillon?.contact ?? demande?.contact ?? "");
   const [connu, setConnu] = useState<Awaited<ReturnType<typeof chercherVisiteur>>>(null);
   useEffect(() => {
@@ -356,11 +425,29 @@ function Formulaire({
   const envoi = !passe && !refusContact(contact) && (edition ? edition.envoi && changement :
     offre.modePrix !== "sur_devis" && (visiteur ? visiteur.envoi : connu?.envoi ?? (email && initial.envoiEmail)));
 
+  /** Même règle que `rappelDu` : rien ne part pour une visite saisie moins de 24 heures avant. */
+  const rappel = envoi && instant && calendrier && instant.getTime() - calendrier.ctx.maintenant.getTime() >= RAPPEL_DELAI_MIN_HEURES * 3_600_000;
+
   const libelle = !edition && offre.modePrix === "sur_devis" ? "Enregistrer la demande"
+    : carnet ? "Enregistrer sans confirmation"
     : !edition && envoi ? "Enregistrer et confirmer" : "Enregistrer";
+
+  const caseCarnet = !edition && (
+    <div className="ec-field">
+      <label className="forcer">
+        <input type="checkbox" name="reprise" value="oui" checked={carnet} onChange={(e) => (setCarnet(e.target.checked), setALaMain(true), setOubliee(false))} aria-describedby="aide-carnet" />
+        Ne pas envoyer de confirmation
+      </label>
+      <p className="ec-help" id="aide-carnet" role="status">
+        {!recopie ? "Pour recopier ton carnet : le client est déjà au courant."
+          : carnet ? "Toujours coché : tu recopies ton carnet." : `${oubliee ? "Décochée après 30 minutes. " : ""}Tu recopies encore ton carnet ? Coche la case.`}
+      </p>
+    </div>
+  );
 
   return (
     <form action={envoyer} onReset={e => e.preventDefault()} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
+      {recopie && caseCarnet}
       {brouillon && <p role="status">Saisie retrouvée. Vérifie-la avant d’enregistrer.</p>}
       {edition && <input type="hidden" name="version" value={edition.version} />}
       {!edition && <input type="hidden" name="soumission" value={cleGardee ?? cleSoumission} />}
@@ -627,8 +714,9 @@ function Formulaire({
           Cette visite est dans le passé. Enregistrer quand même ?
         </label>
       )}
+      {!recopie && caseCarnet}
       <p className="quiet" role="status">
-        {passe ? "Aucun message ne sera envoyé." : envoi ? (connu?.adresseFiche ? `La confirmation part à l'adresse de sa fiche : ${connu.adresseFiche}.` : "Le visiteur reçoit une confirmation par e-mail.") :
+        {carnet && !passe ? `Aucune confirmation ne part.${rappel ? " Le rappel de la veille part comme d'habitude." : ""}` : passe ? "Aucun message ne sera envoyé." : envoi ? (connu?.adresseFiche ? `La confirmation part à l'adresse de sa fiche : ${connu.adresseFiche}.` : "Le visiteur reçoit une confirmation par e-mail.") :
           <Prevenir telephone={edition?.telephone ?? visiteur?.telephone ?? telephone} />}
       </p>
 

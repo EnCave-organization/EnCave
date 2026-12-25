@@ -293,9 +293,9 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
   const forcee = d.fermetureEtDepassement ? " (saisie forcée : jour fermé et capacité dépassée)" : d.forcee ? " (saisie forcée)" : "";
   switch (action) {
     case "creee":
-      return `Réservation créée${forcee}`;
+      return d.marque === "reprise" ? `Réservation recopiée du carnet : confirmation non envoyée${forcee}` : `Réservation créée${forcee}`;
     case "demande_creee":
-      return `Demande reçue, à chiffrer${forcee}`;
+      return d.marque === "reprise" ? `Demande recopiée du carnet, à chiffrer${forcee}` : `Demande reçue, à chiffrer${forcee}`;
     case "demande_recue":
       return "Demande reçue, à valider";
     case "confirmee":
