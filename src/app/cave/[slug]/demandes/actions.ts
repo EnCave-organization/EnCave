@@ -74,7 +74,7 @@ export async function collerMessage(slug: string, fd: FormData) {
       const r = await recevoirDemande(
         c,
         { canal, expediteurNom: texte(fd, "nom"), expediteurContact: texte(fd, "contact"), sujet: texte(fd, "sujet"), texte: texte(fd, "texte") },
-        { analyseur: analyseurOpenRouter },
+        { analyseur: analyseurOpenRouter, source: "collee" },
       );
       if (r.ignoree) return `${boite(slug)}?fait=ignoree`;
       if (r.envoiAuto) expedierBientot(c.id);

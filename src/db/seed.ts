@@ -369,7 +369,7 @@ export async function semerDemandes(b: Base, caveId: string) {
       a: { ...vide, categorie: "hors_sujet", langue: "fr" },
     },
   ];
-  for (const m of messages) await recevoirDemande(cave, m.e, { analyseur: async () => m.a, maintenant, b });
+  for (const m of messages) await recevoirDemande(cave, m.e, { analyseur: async () => m.a, source: "recue", maintenant, b });
   console.log(`Seed : ${messages.length} messages reçus de démonstration.`);
 }
 

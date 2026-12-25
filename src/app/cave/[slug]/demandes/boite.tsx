@@ -315,7 +315,12 @@ function Envoi({ d, privee }: { privee: boolean; d: FicheDemande }) {
         {statut && ` · ${statut}`}
       </div>
       {d.reponse}
-      {d.langue !== LANGUE_DE_SAISIE && <p>{d.reponseFr?.trim() || "Traduction non disponible"}</p>}
+      {d.langue !== LANGUE_DE_SAISIE && (
+        <div className="ib-fr">
+          <b>En français</b>
+          <p>{d.reponseFr?.trim() || "Traduction non disponible"}</p>
+        </div>
+      )}
       {aCopier && (
         <p className="acts-ligne" style={{ marginTop: 12 }}>
           <Copier texte={d.reponse} libelle="Copier la réponse pour WhatsApp" />

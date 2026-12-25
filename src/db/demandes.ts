@@ -126,6 +126,9 @@ export type Entrant = {
   idExterne?: string;
 };
 
+/** D'où vient le message : la cave l'a collé, ou il est arrivé seul. L'heure d'un message collé est celle du collage. */
+export type SourceDemande = "collee" | "recue";
+
 export type Reception = { ignoree: true } | { ignoree: false; id: string; etat: EtatDemande; envoiAuto: boolean };
 
 /**
@@ -135,7 +138,7 @@ export type Reception = { ignoree: true } | { ignoree: false; id: string; etat: 
 export async function recevoirDemande(
   cave: Cave,
   e: Entrant,
-  { analyseur, maintenant = new Date(), b }: { analyseur: Analyseur; maintenant?: Date; b?: Base },
+  { analyseur, source, maintenant = new Date(), b }: { analyseur: Analyseur; source: SourceDemande; maintenant?: Date; b?: Base },
 ): Promise<Reception> {
   const texte = e.texte.trim().slice(0, REGLAGES_ASSISTANT.longueurMaxMessage);
   if (!texte) throw new DemandeRefusee("Le message est vide.");
@@ -226,7 +229,7 @@ export async function recevoirDemande(
         .returning({ id: demandes.id, etat: demandes.etat });
       // Le même message, reçu deux fois au même instant : le second ne compte pas.
       if (!r) return { ignoree: true as const };
-      await noterDemande(tx, cave.id, r.id, "recue", { canal: e.canal, etat: r.etat, auto });
+      await noterDemande(tx, cave.id, r.id, "recue", { canal: e.canal, etat: r.etat, auto, source, brouillon: reponse !== null });
       return { ignoree: false as const, id: r.id, etat: r.etat, envoiAuto: auto };
     },
     b,
@@ -235,6 +238,15 @@ export async function recevoirDemande(
 
 async function noterDemande(tx: Transaction, caveId: string, id: string, action: string, details: object = {}) {
   await tx.insert(journal).values({ caveId, objet: "demande", objetId: id, action, details });
+}
+
+/** Une question posée à l'assistant de la cave (D-152) : on compte, le texte n'est jamais gardé. Un échec ne bloque pas la réponse. */
+export async function noterQuestion(caveId: string, voix: boolean, b?: Base): Promise<void> {
+  try {
+    await avecCave(caveId, (tx) => tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "assistant_question", details: { voix } }), b);
+  } catch (e) {
+    console.error("Question à l'assistant non comptée.", e instanceof Error ? e.message : e);
+  }
 }
 
 /* ---------- Lire ---------- */
@@ -358,6 +370,9 @@ export async function preparerReponse(caveId: string, id: string, texteFr: strin
   );
 }
 
+/** Un navigateur envoie les retours à la ligne d'un champ en \r\n : sans ça, tout texte de plusieurs lignes semblerait corrigé. */
+const texteCompare = (t: string | null) => (t ?? "").replace(/\r\n?/g, "\n").trim();
+
 function indisponibles(d: Demande, ctx: ContexteDecision) {
   return propositionsIndisponibles({ ...d, creneaux: d.creneaux as CreneauPropose[] }, ctx);
 }
@@ -378,7 +393,7 @@ export async function validerReponse(
   par: string,
   { maintenant = new Date(), b }: { maintenant?: Date; b?: Base } = {},
 ): Promise<{ etat: EtatDemande; retires: number }> {
-  const propre = texte.trim();
+  const propre = texteCompare(texte);
   if (!propre) throw new DemandeRefusee("La réponse est vide.");
   const { decision } = await chargerContexte(cave, maintenant, b);
   return avecCave(
@@ -395,11 +410,13 @@ export async function validerReponse(
         return { etat: "a_la_main" as const, retires };
       }
       const etat: EtatDemande = proposes.length ? "envoyee" : "repondue";
+      const modifiee = propre !== texteCompare(d.reponse);
+      const [ecrite] = await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objet, "demande"), eq(journal.objetId, id), eq(journal.action, "reponse_ecrite"))).limit(1);
       await tx
         .update(demandes)
-        .set({ reponse: propre, etat, reponseFr: propre === d.reponse?.trim() ? d.reponseFr : null, valideePar: par, reponduLe: maintenant, envoi: "a_envoyer", erreurEnvoi: null, modifieeLe: maintenant })
+        .set({ reponse: propre, etat, reponseFr: modifiee ? null : d.reponseFr, valideePar: par, reponduLe: maintenant, envoi: "a_envoyer", erreurEnvoi: null, modifieeLe: maintenant })
         .where(eq(demandes.id, id));
-      await noterDemande(tx, cave.id, id, "reponse_validee", { par, creneauxRetires: retires });
+      await noterDemande(tx, cave.id, id, "reponse_validee", { par, creneauxRetires: retires, origine: ecrite || !d.reponse ? "main" : "assistant", modifiee });
       return { etat, retires };
     },
     b,
