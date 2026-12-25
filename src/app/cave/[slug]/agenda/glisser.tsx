@@ -352,7 +352,7 @@ export function GlisserCreneaux({ slug, retour, aujourdhui, children }: { slug: 
  */
 export function GlisserReservations({ slug, retour, aujourdhui, children }: { slug: string; retour: string; aujourdhui: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [choix, setChoix] = useState<{ id: string; nom: string; version: string; telephone?: string; envoi: boolean; date: string; heure: string; refus: string | null } | null>(null);
+  const [choix, setChoix] = useState<{ id: string; nom: string; version: string; telephone?: string; envoi: boolean; date: string; heure: string; refus: string | null; hors: boolean } | null>(null);
   const resa = useRef<HTMLElement | null>(null);
   const cible = useRef<{ date: string; heure: string; el: HTMLElement } | null>(null);
   const CIBLES = "[data-c-heure], .ag-cell[data-date], [data-jour]";
@@ -388,8 +388,9 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
       cible.current = null;
       if (!r || !c || (c.date === r.dataset.rDate && c.heure === r.dataset.rHeure)) return;
       // 5.7 : le créneau visé dit tout de suite s'il peut prendre ces personnes (places, blocage, fermeture), avant la confirmation.
-      const refus = refusDeplacement(verifierCible(c.el, r.dataset.rOffre ?? "", c.heure), Number(r.dataset.rPers ?? "0"));
-      setChoix({ id: r.dataset.reservation!, version: r.dataset.rVersion ?? "", telephone: r.dataset.rTel, envoi: r.dataset.rEnvoi === "oui", nom: r.dataset.rNom ?? "", date: c.date, heure: c.heure, refus });
+      const vise = verifierCible(c.el, r.dataset, c.heure);
+      const refus = refusDeplacement(vise, Number(r.dataset.rPers ?? "0"));
+      setChoix({ id: r.dataset.reservation!, version: r.dataset.rVersion ?? "", telephone: r.dataset.rTel, envoi: r.dataset.rEnvoi === "oui", nom: r.dataset.rNom ?? "", date: c.date, heure: c.heure, refus, hors: !refus && !!vise?.hors });
     },
     annuler: () => {
       resa.current?.removeAttribute("data-glisse");
@@ -418,6 +419,14 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
                   <span className="t">{choix.refus}</span>
                 </p>
               )}
+              {choix.hors && (
+                <p className="banner banner--warn" role="status">
+                  <span className="t">
+                    <b>Hors horaires</b>
+                    Cette offre n&apos;est pas prévue ce jour-là à {choix.heure}. Vérifie l&apos;heure avant de déplacer.
+                  </span>
+                </p>
+              )}
             </div>
             <div className="sh-foot">
               <button type="button" className="ec-btn" onClick={() => setChoix(null)}>
@@ -437,10 +446,12 @@ export function GlisserReservations({ slug, retour, aujourdhui, children }: { sl
 
 /**
  * Le créneau visé par le glisser, tel que l'agenda le montre : une tuile (ou une carte) du même jour, ou, pour un jour de la semaine,
- * la tuile de la même offre à la même heure. `null` : la vue ne le montre pas (mois), le serveur décide.
+ * la tuile de la même offre à la même heure. `null` : la vue ne montre pas ses places (mois), le serveur décide.
+ * `hors` : l'offre n'a pas ce créneau dans ses horaires (heure libre, E3). Une offre sur demande n'a pas d'horaires.
  */
-function verifierCible(el: HTMLElement, offreId: string, heure: string): { existe: boolean; restantes: number; etat: string } | null {
-  const tuile = el.dataset.cHeure ? el : (Array.from(el.querySelectorAll<HTMLElement>("[data-c-heure]")).find((t) => t.dataset.cOffre === offreId && t.dataset.cHeure === heure) ?? null);
-  if (tuile) return { existe: true, restantes: Number(tuile.dataset.cRestantes ?? "0"), etat: tuile.dataset.cEtat ?? "ouvert" };
-  return el.dataset.jour ? { existe: false, restantes: 0, etat: "" } : null;
+function verifierCible(el: HTMLElement, r: DOMStringMap, heure: string): { existe: boolean; restantes: number; etat: string; hors: boolean } | null {
+  const tuile = el.dataset.cHeure ? el : (Array.from(el.querySelectorAll<HTMLElement>("[data-c-heure]")).find((t) => t.dataset.cOffre === r.rOffre && t.dataset.cHeure === heure) ?? null);
+  if (tuile) return { existe: true, restantes: Number(tuile.dataset.cRestantes ?? "0"), etat: tuile.dataset.cEtat ?? "ouvert", hors: tuile.dataset.cHors !== undefined };
+  if (el.dataset.rGrille?.split(" ").includes(r.reservation!)) return null;
+  return { existe: false, restantes: 0, etat: el.dataset.ferme === undefined ? "" : "ferme", hors: r.rDemande === undefined };
 }
