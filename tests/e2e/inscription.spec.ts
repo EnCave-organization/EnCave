@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { expect, test, type Page } from "@playwright/test";
+import { seulSurLeCompte } from "./aide-connexion";
 
 /**
  * D-099 — Inscription en libre-service : Entrer (le même écran que la connexion), le code à 6 cases,
@@ -65,9 +66,11 @@ test.describe("inscription des caves (D-099)", () => {
   });
 
   test("claire@trois-murets.example par /inscription arrive dans Aujourd'hui de sa cave", async ({ page }) => {
-    const code = await demanderCode(page, "/inscription", "claire@trois-murets.example");
-    await collerCode(page, code);
-    await expect(page).toHaveURL(/\/cave\/trois-murets\/aujourdhui/);
+    await seulSurLeCompte("claire@trois-murets.example", async () => {
+      const code = await demanderCode(page, "/inscription", "claire@trois-murets.example");
+      await collerCode(page, code);
+      await expect(page).toHaveURL(/\/cave\/trois-murets\/aujourdhui/);
+    });
   });
 
   test("/inscription/cave sans session renvoie vers /inscription", async ({ page }) => {
