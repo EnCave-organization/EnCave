@@ -147,9 +147,9 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
   const lire = () => conversationDe(membre) ?? depart;
   const tours = useSyncExternalStore(abonner, lire, () => depart);
   const changer = (f: (x: Tour[]) => Tour[]) => garder(membre, f(lire()));
-  const [occupe, demarrer] = useTransition();
-  // Revenu d'un autre écran : la question ou l'inscription lancée avant est peut-être encore en route.
-  const enCours = occupe || tours.at(-1)?.de === "moi" || tours.some((t) => t.de === "assistant" && Object.values(t.etats).some((e) => e.etat === "en_cours"));
+  const [, relancer] = useTransition();
+  // Lu dans la conversation elle-même : vrai aussi quand on revient d'un autre écran avant la réponse.
+  const enCours = tours.at(-1)?.de === "moi" || tours.some((t) => t.de === "assistant" && Object.values(t.etats).some((e) => e.etat === "en_cours"));
   const [ecoute, setEcoute] = useState(false);
   const [texte, setTexte] = useState("");
   const enregistreur = useRef<MediaRecorder | null>(null);
@@ -172,21 +172,29 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
   const repondu = (r: ReponseAssistant): Tour => ({ de: "assistant", ...r, etats: {} });
   const ajouter = (...t: Tour[]) => changer((x) => [...remplacerFiches(x.filter((y) => !("provisoire" in y)), t.flatMap((y) => (y.de === "assistant" ? y.cartes : []))), ...t]);
 
+  /** Hors transition : une transition en attente retiendrait aussi le changement d'écran, le temps que l'IA réponde. */
+  async function attendre(faire: () => Promise<void>, coupure: () => void) {
+    try {
+      await faire();
+    } catch (e) {
+      coupure();
+      relancer(() => unstable_rethrow(e)); // Session finie : on va à la connexion, sans laisser la question en suspens.
+    }
+  }
+
   function poser(phrase: string) {
     const p = phrase.trim();
     if (!p || enCours || ecoute) return;
     setTexte("");
     const historique = enHistorique(tours);
     ajouter({ de: "moi", texte: p });
-    demarrer(async () => {
-      try {
-        ajouter(repondu(await demander(slug, historique, p)));
-      } catch (e) {
+    void attendre(
+      async () => ajouter(repondu(await demander(slug, historique, p))),
+      () => {
         setTexte(p);
         ajouter(repondu(COUPURE));
-        unstable_rethrow(e); // Session finie : on va à la connexion, sans laisser la question en suspens.
-      }
-    });
+      },
+    );
   }
 
   async function parler() {
@@ -211,15 +219,13 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
       fd.append("historique", JSON.stringify(enHistorique(lire())));
       // Visible tout de suite, même en revenant d'un autre écran ; la réponse le remplace par la phrase entendue.
       ajouter({ de: "moi", texte: "Message vocal…", voix: true, provisoire: true });
-      demarrer(async () => {
-        try {
+      void attendre(
+        async () => {
           const { phrase, reponse } = await dicter(slug, fd);
           ajouter(...(phrase ? [{ de: "moi" as const, texte: phrase, voix: true }] : []), repondu(reponse));
-        } catch (e) {
-          ajouter(repondu({ ...COUPURE, texte: "La connexion a coupé pendant l'envoi du message. Redis-le, ou écris-le." }));
-          unstable_rethrow(e);
-        }
-      });
+        },
+        () => ajouter(repondu({ ...COUPURE, texte: "La connexion a coupé pendant l'envoi du message. Redis-le, ou écris-le." })),
+      );
     };
     enregistreur.current = r;
     r.start();
@@ -231,15 +237,11 @@ export function Conversation({ slug, membre, nom, role, micro }: { slug: string;
   const noter = (i: number, j: number, etat: EtatCarte) => changer((x) => x.map((t, k) => (k === i && t.de === "assistant" ? { ...t, etats: { ...t.etats, [j]: etat } } : t)));
   function agir(i: number, j: number, faire: () => Promise<EtatCarte>) {
     noter(i, j, { etat: "en_cours" });
-    demarrer(async () => {
-      try {
-        noter(i, j, await faire());
-      } catch (e) {
-        // On ne sait pas si l'écriture a eu lieu : on envoie vérifier plutôt que de laisser recommencer.
-        noter(i, j, { etat: "inconnue", texte: "La connexion a coupé. Regarde dans l'agenda si c'est fait avant de recommencer." });
-        unstable_rethrow(e);
-      }
-    });
+    void attendre(
+      async () => noter(i, j, await faire()),
+      // On ne sait pas si l'écriture a eu lieu : on envoie vérifier plutôt que de laisser recommencer.
+      () => noter(i, j, { etat: "inconnue", texte: "La connexion a coupé. Regarde dans l'agenda si c'est fait avant de recommencer." }),
+    );
   }
 
   // Arrivé par le micro du haut de l'écran : on écoute tout de suite.
