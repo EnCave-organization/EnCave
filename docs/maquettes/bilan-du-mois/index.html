@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : l'e-mail « Bilan du mois »</title>
+<meta name="claude:search" content="Maquette de l'e-mail mensuel qu'EnCave enverrait à une cave : réservations arrivées sans appel, réponses de l'assistant, personnes attendues. On choisit parmi cinq mois fictifs, en clair, en sombre ou en version texte.">
+<!-- E4.8 (D-145). Un seul fichier, sans dépendance. Cave et chiffres fictifs.
+     Le vrai e-mail est rendu par documentEmail(id) : styles en ligne, tableaux, aucune image.
+     Les couleurs viennent de docs/design-system/project/tokens.json. -->
+<style>
+:root{--surface:#ffffff;--side:#f6f2ee;--muted:#f1ede8;--ink:#1c1917;--ink-2:#5f5750;--line:#ebe5de;--line-control:#948a80;--brand-text:#8a1c2c;--brand-tint:#f8ecee;
+ --r-md:10px;--r-lg:14px;--r-xl:20px;--ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--display:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+[data-theme=dark]{--surface:#1a1716;--side:#131110;--muted:#292523;--ink:#f2eee9;--ink-2:#b9b1a9;--line:#2c2825;--line-control:#7d746c;--brand-text:#f0a0ab;--brand-tint:#33191d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:15px/1.5 var(--ui)}
+.page{max-width:1120px;margin:0 auto;padding:16px 16px 40px}
+h1{font:800 20px/24px var(--display);letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:15px;line-height:20px;font-weight:600;margin:0 0 8px}
+p{margin:0 0 12px}
+.choix{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line-control);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font:600 14px/20px var(--ui);cursor:pointer;transition:background-color .15s var(--ease),transform .1s var(--ease)}
+button:active{transform:scale(.97)}
+button[aria-pressed=true]{background:var(--brand-tint);color:var(--brand-text);border-color:var(--brand-text)}
+button:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+.scene{display:grid;gap:24px;margin-top:16px}
+.boite{margin:0 -16px;border-block:1px solid var(--line);min-width:0}
+.enveloppe{padding:12px 16px;border-bottom:1px solid var(--line)}
+.enveloppe div{overflow-wrap:anywhere}
+.de{display:flex;justify-content:space-between;gap:12px;color:var(--ink-2);font-size:14px}
+.de b{color:var(--ink)}
+.objet{font-weight:600}
+.apercu{color:var(--ink-2);font-size:14px}
+pre{margin:0;padding:20px 16px;background:var(--side);font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.vide{padding:32px 16px;background:var(--side)}
+.vide strong{display:block;font:800 20px/24px var(--display);letter-spacing:-.02em;margin-bottom:8px}
+.vide p:last-child{margin:0}
+.compte{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.compte li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.compte b{font-variant-numeric:tabular-nums;text-align:right}
+.compte small{grid-column:1/-1;color:var(--ink-2);font-size:13px;line-height:18px}
+[hidden]{display:none!important}
+@media (min-width:900px){
+ .page{padding:32px 32px 40px}
+ .scene{grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:32px;align-items:start}
+ .boite{margin:0;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+}
+</style>
+</head>
+<body>
+<main class="page">
+ <h1>Le bilan du mois, par e-mail</h1>
+ <div class="choix" id="cas" role="group" aria-label="Cas à montrer"></div>
+ <div class="choix" role="group" aria-label="Affichage">
+  <button type="button" id="b-theme" aria-pressed="false">Mode sombre</button>
+  <button type="button" id="b-texte" aria-pressed="false">Version texte</button>
+ </div>
+ <div class="scene">
+  <section class="boite" aria-label="L'e-mail reçu">
+   <div class="enveloppe" id="enveloppe"></div>
+   <div id="courriel"></div>
+   <pre id="texte" hidden></pre>
+   <div class="vide" id="vide" hidden><strong>Aucun e-mail ne part</strong>
+    <p>Un bilan à zéro n'apprend rien à la cave, surtout en janvier quand le caveau est fermé.</p>
+    <p>Le suivant part dès qu'un mois a au moins 3 réservations en ligne ou 3 visites.</p></div>
+  </section>
+  <section aria-label="Notes de la maquette">
+   <h2 id="note-titre"></h2><p id="note"></p>
+   <h2>Ce qu'EnCave a compté</h2>
+   <ul class="compte" id="compte"></ul>
+  </section>
+ </div>
+</main>
+<script>
+"use strict";
+/* ---------- Règles (à reprendre par le codeur) ---------- */
+const SEUIL = 3; // sous 3, un chiffre ne s'affiche pas
+const PAS_COMPTE = null;
+const montre = (n) => n !== PAS_COMPTE && n >= SEUIL;
+
+/* ---------- Données fictives. Chaque champ dit le point de la PR G. ---------- */
+const CAVE = "Cave des Trois Murets";
+const LIEN = "https://encave.example/cave/trois-murets/reservations";
+const JUIN = { mois: "juin", titre: "Bilan de juin 2027", recu: "1 juil. 19:00",
+  canaux: { "en ligne": 14, "par téléphone": 6, "par e-mail": 2, "sur place": 1 }, // 2
+  soir: 8, langues: 5,                                    // 3
+  visites: 21, personnes: 84, absents: 3 };               // 1
+const CAS = [
+  { id: "bon-mois", bouton: "Bon mois", note: "Formule Cave. Le chiffre du haut est le travail fait sans toi, le reste tient en cinq lignes.",
+    ...JUIN, assistant: { tels: 6, corriges: 3, auto: 0, main: 2, delai: 130, delaiSur: 11 } }, // 5 et 6
+  { id: "essentiel", bouton: "Sans assistant", note: "Formule Essentiel, le même mois. Le bloc de l'assistant disparaît et l'e-mail ne le signale pas : ce serait de la promotion.",
+    ...JUIN, assistant: PAS_COMPTE },
+  { id: "premier-mois", bouton: "Premier mois", note: "La cave a ouvert le 17 août. Les dates sont écrites, pour qu'un demi-mois ne passe pas pour un mauvais mois.",
+    mois: "août", titre: "Ton premier bilan, du 17 au 31 août 2027", recu: "1 sept. 19:00",
+    canaux: { "en ligne": 4, "par téléphone": 2, "sur place": 1 }, soir: 2, langues: 1, visites: 5, personnes: 17, absents: 1,
+    assistant: { tels: 1, corriges: 1, auto: 0, main: 0, delai: 45, delaiSur: 2 } },
+  { id: "petit-mois", bouton: "Petit mois", note: "Deux réservations en ligne, c'est trop peu pour venir en premier. Les visites prennent la place.",
+    mois: "novembre", titre: "Bilan de novembre 2027", recu: "1 déc. 18:00",
+    canaux: { "en ligne": 2, "par téléphone": 3 }, soir: 1, langues: 0, visites: 4, personnes: 13, absents: 0,
+    assistant: { tels: 0, corriges: 0, auto: 0, main: 0, delai: PAS_COMPTE, delaiSur: 0 } },
+  { id: "rien", bouton: "Mois vide", note: "Rien ne part, comme le résumé du soir quand demain est vide. Sam garde les chiffres avec la commande du bilan.",
+    mois: "janvier", titre: "Bilan de janvier 2028", recu: "", canaux: { "en ligne": 0 }, soir: 0, langues: 0, visites: 0, personnes: 0, absents: 0,
+    assistant: { tels: 0, corriges: 0, auto: 0, main: 0, delai: PAS_COMPTE, delaiSur: 0 } },
+];
+
+/* ---------- Ce que dit l'e-mail ---------- */
+const prises = (d) => Object.values(d.canaux).reduce((s, n) => s + n, 0);
+const parties = (a) => a.tels + a.corriges + a.auto;
+const duree = (m) => (m < 60 ? `${m}\u00a0min` : m < 2880 ? `${Math.floor(m / 60)}\u00a0h${m % 60 ? `\u00a0${String(m % 60).padStart(2, "0")}` : ""}` : `${Math.ceil(m / 1440)}\u00a0jours`);
+const majuscule = (s) => s[0].toUpperCase() + s.slice(1);
+
+function composer(d) {
+  const site = d.canaux["en ligne"], total = prises(d), a = d.assistant;
+  const enLigne = montre(site);
+  if (!enLigne && !montre(d.visites)) return null; // aucun chiffre principal : rien ne part
+  const visites = `${d.visites} visites, ${d.personnes} personnes attendues`;
+  const blocs = [];
+  if (enLigne) blocs.push(["", [
+    montre(d.soir) && [d.soir, "prises le soir ou le dimanche", "De 18:00 à 8:00, ou un dimanche"],
+    montre(d.langues) && [d.langues, "en allemand ou en anglais"],
+  ]]);
+  if (a) blocs.push(["L'assistant", [
+    montre(parties(a)) && [parties(a), "réponses préparées et envoyées", montre(a.tels) && a.tels < parties(a) ? `Dont ${a.tels} sans rien changer` : ""],
+    a.delai !== PAS_COMPTE && montre(a.delaiSur) && [duree(a.delai), "pour répondre à une demande", "La moitié des réponses sont parties dans ce délai"],
+  ]]);
+  if (enLigne && montre(d.visites)) blocs.push([`À la cave en ${d.mois}`, [
+    [d.personnes, "personnes attendues", `${d.visites} visites${montre(d.absents) ? `, dont ${d.absents} où personne n'est venu` : ""}`],
+  ]]);
+  if (!enLigne) blocs.push(["", [montre(total) && [total, `réservations prises en ${d.mois}`, "Pour ce mois-là ou pour plus tard"], montre(d.absents) && [d.absents, "visites où personne n'est venu"]]]);
+  return {
+    titre: d.titre,
+    chiffre: enLigne ? site : d.visites,
+    legende: enLigne ? "réservations arrivées sans\u00a0appel" : `visites en ${d.mois}`,
+    phrase: enLigne ? (site === total ? `Toutes les réservations prises en ${d.mois}.` : `Les visiteurs ont réservé seuls, en ligne. Ta cave a pris ${total} réservations en tout.`) : `${d.personnes} personnes attendues à la cave.`,
+    blocs: blocs.map(([t, l]) => [t, l.filter(Boolean)]).filter(([, l]) => l.length),
+    precision: enLigne && montre(d.visites) ? `Une réservation prise en ${d.mois} peut être pour un autre mois.` : "",
+    sujet: enLigne ? `${majuscule(d.mois)} : ${site} réservations arrivées sans appel` : `${majuscule(d.mois)} : ${visites}`,
+    apercu: enLigne ? [montre(d.visites) && `${visites}.`, a && montre(parties(a)) && `${parties(a)} réponses préparées par l'assistant.`].filter(Boolean).join(" ") || `Sur ${total} réservations prises dans le mois.` : `${total >= SEUIL ? `${total} réservations prises dans le mois.` : d.titre}`,
+  };
+}
+const PIED = "EnCave t'écrit le premier du mois. Pour ne plus recevoir ce bilan : Réglages, Messages.";
+
+/* ---------- Rendu de l'e-mail ---------- */
+const C = { brand: "#8a1c2c", onBrand: "#ffffff", ink: "#1c1917", ink2: "#5f5750", surface: "#ffffff", side: "#f6f2ee", muted: "#f1ede8", line: "#ebe5de" }; // COULEURS_COURRIEL
+const S = { brand: "#a8283c", ink: "#f2eee9", ink2: "#b9b1a9", surface: "#1a1716", side: "#131110", muted: "#292523", line: "#2c2825" }; // jetons sombres
+const POLICE = "-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+const h = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const cssSombre = `.b-side{background:${S.side}!important}.b-muted{background:${S.muted}!important}.b-surface{background:${S.surface}!important}.b-ink{color:${S.ink}!important}.b-ink2{color:${S.ink2}!important}.b-line{border-color:${S.line}!important}.b-brand{background:${S.brand}!important}`;
+const T = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+
+function corpsEmail(m) {
+  const ligne = ([n, t, aide]) => `<tr>
+<td class="b-ink b-line" width="72" valign="top" style="width:72px;padding:12px 12px 12px 0;border-top:1px solid ${C.line};font-size:20px;line-height:24px;font-weight:700;color:${C.ink};white-space:nowrap">${h(n)}</td>
+<td class="b-ink b-line" valign="top" style="padding:12px 0;border-top:1px solid ${C.line};font-size:16px;line-height:24px;color:${C.ink}">${h(t)}${aide ? `<br><span class="b-ink2" style="font-size:14px;line-height:20px;color:${C.ink2}">${h(aide)}</span>` : ""}</td></tr>`;
+  const bloc = ([t, l]) => `${t ? `<h2 class="b-ink" style="margin:28px 0 8px;font-size:16px;line-height:24px;font-weight:700;color:${C.ink}">${h(t)}</h2>` : ""}<table ${T}>${l.map(ligne).join("")}</table>`;
+  return `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${h(m.apercu)}</div>
+<table ${T} class="b-side" bgcolor="${C.side}" style="background:${C.side};font-family:${POLICE}"><tr><td align="center" style="padding:20px 10px">
+<!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table ${T} style="max-width:560px;text-align:left"><tr><td class="b-muted" bgcolor="${C.muted}" style="padding:6px;border-radius:20px;background:${C.muted}">
+<table ${T}><tr><td class="b-surface" bgcolor="${C.surface}" style="padding:24px 20px;border-radius:14px;background:${C.surface}">
+<p class="b-ink2" style="margin:0;font-size:14px;line-height:20px;color:${C.ink2}">EnCave · ${h(CAVE)}</p>
+<p class="b-ink2" style="margin:0 0 20px;font-size:14px;line-height:20px;color:${C.ink2}">${h(m.titre)}</p>
+<h1 class="b-ink" style="margin:0;font-weight:800;color:${C.ink}"><span style="display:block;font-size:76px;line-height:76px;letter-spacing:-3px">${h(m.chiffre)}</span> <span style="display:block;margin-top:4px;font-size:22px;line-height:28px;letter-spacing:-0.3px">${h(m.legende)}</span></h1>
+<p class="b-ink2" style="margin:8px 0 24px;font-size:16px;line-height:24px;color:${C.ink2}">${h(m.phrase)}</p>
+${m.blocs.map(bloc).join("\n")}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px"><tr><td class="b-brand" bgcolor="${C.brand}" style="border-radius:10px;background:${C.brand};mso-padding-alt:12px 22px"><a href="${h(LIEN)}" style="display:inline-block;padding:12px 22px;font-size:16px;line-height:24px;font-weight:600;color:${C.onBrand};text-decoration:none">Voir mes réservations</a></td></tr></table>
+</td></tr></table>
+</td></tr><tr><td class="b-ink2" style="padding:16px 26px 0;font-size:14px;line-height:20px;color:${C.ink2}">${m.precision ? `${h(m.precision)}<br>` : ""}${h(PIED)}</td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>`;
+}
+function documentEmail(id) {
+  const m = composer(CAS.find((c) => c.id === id));
+  return m && `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${h(m.sujet)}</title><style>:root{color-scheme:light dark}@media (prefers-color-scheme:dark){${cssSombre}}</style></head>
+<body class="b-side" style="margin:0;padding:0;background:${C.side}">${corpsEmail(m)}</body></html>`;
+}
+function texteEmail(m) {
+  return [`EnCave · ${CAVE}`, m.titre, "", `${m.chiffre} ${m.legende}.`, m.phrase,
+    ...m.blocs.flatMap(([t, l]) => ["", ...(t ? [`${t} :`] : []), ...l.map(([n, x, aide]) => `- ${n} ${x}${aide ? ` (${aide[0].toLowerCase()}${aide.slice(1)})` : ""}`)]),
+    "", `Voir mes réservations : ${LIEN}`, "", "--", ...(m.precision ? [m.precision] : []), PIED].join("\n");
+}
+
+/* ---------- La maquette autour ---------- */
+const $ = (id) => document.getElementById(id);
+const ombre = $("courriel").attachShadow({ mode: "open" });
+const etat = { cas: CAS.some((c) => c.id === location.hash.slice(1)) ? location.hash.slice(1) : CAS[0].id, sombre: matchMedia("(prefers-color-scheme:dark)").matches, texte: false };
+ombre.addEventListener("click", (e) => { if (e.target.closest("a")) e.preventDefault(); });
+
+function compter(d) {
+  const site = d.canaux["en ligne"], a = d.assistant;
+  const autres = Object.entries(d.canaux).map(([k, n]) => `${n} ${k}`).join(", ");
+  const l = [["Réservations prises", prises(d), prises(d) ? autres : ""], ["Prises en ligne", site], ["Le soir ou le dimanche", d.soir], ["En allemand ou en anglais", d.langues],
+    ["Visites attendues", d.visites], ["Personnes attendues", d.personnes], ["Visites où personne n'est venu", d.absents]];
+  if (a) l.push(["Réponses de l'assistant envoyées", parties(a), parties(a) || a.main ? `${a.tels} telles quelles, ${a.corriges} corrigées, ${a.auto} en automatique. ${a.main} remplacées à la main, pas comptées` : ""],
+    ["Délai pour répondre", a.delai === PAS_COMPTE ? "pas compté" : duree(a.delai), a.delaiSur ? `Milieu de ${a.delaiSur} réponses` : ""]);
+  const cache = (nom, v) => nom === "Délai pour répondre" ? !montre(a.delaiSur) : !montre(v);
+  return l.map(([nom, v, aide]) => `<li><span>${h(nom)}</span><b>${h(v)}</b>${[aide, cache(nom, v) && v !== "pas compté" && composer(d) && "Moins de 3 : ne s'affiche pas"].filter(Boolean).map((x) => `<small>${h(x)}</small>`).join("")}</li>`).join("");
+}
+function rendre() {
+  const d = CAS.find((c) => c.id === etat.cas), m = composer(d);
+  document.documentElement.dataset.theme = etat.sombre ? "dark" : "light";
+  $("cas").innerHTML = CAS.map((c) => `<button type="button" data-cas="${c.id}" aria-pressed="${c.id === d.id}">${h(c.bouton)}</button>`).join("");
+  $("b-theme").setAttribute("aria-pressed", etat.sombre);
+  $("b-texte").setAttribute("aria-pressed", etat.texte);
+  $("b-texte").hidden = !m;
+  $("enveloppe").hidden = !m; $("vide").hidden = !!m;
+  $("courriel").hidden = !m || etat.texte; $("texte").hidden = !m || !etat.texte;
+  if (m) {
+    $("enveloppe").innerHTML = `<div class="de"><b>EnCave</b><span>${h(d.recu)}</span></div><div class="objet">${h(m.sujet)}</div><div class="apercu">${h(m.apercu)}</div>`;
+    ombre.innerHTML = `<style>${etat.sombre ? cssSombre : ""}</style>${corpsEmail(m)}`;
+    $("texte").textContent = texteEmail(m);
+  }
+  $("note-titre").textContent = d.titre; $("note").textContent = d.note;
+  $("compte").innerHTML = compter(d);
+}
+$("cas").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cas]"); if (!b) return;
+  etat.cas = b.dataset.cas; rendre();
+  $("cas").querySelector(`[data-cas="${etat.cas}"]`).focus({ preventScroll: true });
+});
+$("b-theme").addEventListener("click", () => { etat.sombre = !etat.sombre; rendre(); });
+$("b-texte").addEventListener("click", () => { etat.texte = !etat.texte; rendre(); });
+rendre();
+</script>
+</body>
+</html>
