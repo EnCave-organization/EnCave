@@ -14,6 +14,8 @@ describe("OpenRouter", () => {
     const corps = JSON.parse((appel.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(corps.provider).toEqual({ data_collection: "deny", zdr: true });
     expect(corps.response_format.type).toBe("json_schema");
+    // D-129 : le traitement reste en Europe.
+    expect((appel.mock.calls[0] as unknown as [string])[0]).toBe("https://eu.openrouter.ai/api/v1/chat/completions");
   });
   it("sans clé, erreur claire ; refus du service : erreur claire", async () => {
     await expect(demanderJson({ ...base, cle: "" })).rejects.toBeInstanceOf(ErreurIA);
@@ -46,6 +48,7 @@ describe("OpenRouter — transcription", () => {
   it("envoie l'audio en base64, le vocabulaire, sans conservation des données", async () => {
     const appel = vi.fn(async () => reponse({ text: " Bonjour " }));
     expect(await transcrire({ ...base, appel: appel as unknown as typeof fetch })).toBe("Bonjour");
+    expect((appel.mock.calls[0] as unknown as [string])[0]).toBe("https://eu.openrouter.ai/api/v1/audio/transcriptions");
     const [url, init] = appel.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/audio\/transcriptions$/);
     const corps = JSON.parse(init.body as string);

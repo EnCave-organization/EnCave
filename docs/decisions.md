@@ -828,3 +828,11 @@ maj: 2026-12-25
 **Précise :** D-125.
 **Décidé par :** Sam
 **Statut :** active
+
+## D-129 · 25.12.2026 · IA de l'application en Europe : adresse européenne d'OpenRouter, Mistral 5 Flash à l'essai, Voxtral 3.1
+**Décision :** (1) Tous les appels d'IA de l'application passent par l'adresse européenne d'OpenRouter (`eu.openrouter.ai`) ; le compte de Sam est en plan Business. (2) Le modèle de texte par défaut (traduction, offre dictée, lecture des messages, commandes du vigneron) devient `mistralai/mistral-5-flash` à la place de `anthropic/claude-haiku-5.5`, **à l'essai**. (3) La transcription passe à `mistralai/voxtral-mini-transcribe-3-1`. (4) Les deux réglages de confidentialité restent sur chaque appel (aucune conservation, refus des fournisseurs qui collectent).
+**Pourquoi :** Sam, 25.12.2026 : « j'ai passé en business, https://eu.openrouter.ai/api/v1 », « remplacer Haiku 5.5 par mistral 5 flash comme ça on test », et le nouveau Voxtral. Il veut une IA traitée en Europe avant la première cave, les messages des visiteurs étant des données personnelles (nLPD, D-042). Relevé du 25.12.2026 : les trois modèles sont servis depuis l'Europe à cette adresse ; Mistral 5 Flash coûte à peu près autant à la lecture et 40 % de moins à l'écriture que Haiku 5.5. Écartés : Mistral Nemo (servi par des tiers), Mistral en direct (un second compte et une seconde clé).
+**À vérifier :** la qualité de Mistral 5 Flash en français, allemand et anglais sur les tâches d'EnCave, par le banc d'essai (`pnpm ia:banc`). Une mesure publique plaçait Haiku 5.5 devant en français et en allemand. Si le banc le confirme sur nos textes, retour à Haiku 5.5 par les variables `OPENROUTER_MODELE_*`, sans code.
+**Précise :** D-042 (le routage européen est en place) et D-059 (Haiku 5.5 n'est plus le modèle par défaut ; il reste le repli).
+**Décidé par :** Sam
+**Statut :** active, à l'essai pour le point (2)
