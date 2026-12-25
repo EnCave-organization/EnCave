@@ -221,6 +221,20 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
     expect((await nonPartis(cave)).map((m) => m.type)).toEqual([type]);
   });
 
+  it.each([["echec", 1], ["envoye", 0]] as const)("prix refait : l'ancien ne part plus, que le nouveau soit « %s »", async (etat, attendus) => {
+    const cave = await nouvelleCave(`np-refait-${etat}`);
+    const id = await avecMessage(cave, await degustation(cave), "envoye");
+    await avecCave(cave.id, async (tx) => {
+      await tx.update(reservations).set({ statut: "demandee", devis: "envoye" }).where(eq(reservations.id, id));
+      const prix = (centimes: number, e: EtatEnvoi, creeLe: string) => ({ caveId: cave.id, reservationId: id, type: "devis" as const, langue: "de" as const, etat: e, tentatives: 1, details: { prixCentimes: centimes, montantCentimes: centimes * 2 }, creeLe: new Date(creeLe) });
+      await tx.insert(messagesVisiteur).values([prix(5000, "echec", "2026-12-01T10:00:00Z"), prix(6000, etat, "2026-12-01T11:00:00Z")]);
+    }, b);
+    expect(await nonPartis(cave)).toHaveLength(attendus);
+    expect(await envoyer(cave)).toHaveLength(attendus);
+    const [ancien] = (await messages(cave, id)).filter((m) => (m.details as { prixCentimes?: number }).prixCentimes === 5000);
+    expect(ancien.etat).toBe("echec");
+  });
+
   it("e-mail retiré après un premier échec : la ligne reste, puis le bon e-mail relance le message", async () => {
     const cave = await nouvelleCave("np-retire");
     const id = await avecMessage(cave, await degustation(cave), "echec");
@@ -238,7 +252,8 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
     const cave = await nouvelleCave("np-rembourse");
     const id = await avecMessage(cave, await degustation(cave), "envoye", { date: "2026-12-02" });
     await avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "remboursement", langue: "de", etat: "echec", tentatives: TENTATIVES_MAX }), b);
-    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["remboursement"]);
+    await avecCave(cave.id, (tx) => tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId: id, type: "annulation", langue: "de", etat: "echec", tentatives: TENTATIVES_MAX, details: { remboursementId: crypto.randomUUID() }, creeLe: new Date("2030-01-01") }), b);
+    expect((await nonPartis(cave)).map((m) => m.type)).toEqual(["remboursement", "annulation"]);
   });
 
   it("un premier échec n'est plus repris une fois la visite passée", async () => {

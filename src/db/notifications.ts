@@ -179,8 +179,8 @@ type Pret = {
 
 /**
  * Un message que le visiteur a encore besoin de recevoir. Pour une visite à venir, selon où en est la réservation :
- * une demande attend son accusé de réception ou son prix, une visite confirmée n'en veut plus (ils diraient le contraire),
- * une visite annulée n'attend que l'annulation. Un remboursement compte toujours : c'est de l'argent.
+ * une demande attend son accusé de réception ou son dernier prix, une visite confirmée n'en veut plus (ils diraient le contraire),
+ * une visite annulée n'attend que l'annulation. Un remboursement, annoncé seul ou avec l'annulation, compte toujours : c'est de l'argent.
  */
 export function messageUtile(tx: Transaction, maintenant: Date) {
   const visites = (condition: SQL | undefined) => tx.select({ id: reservations.id }).from(reservations).where(condition);
@@ -189,10 +189,12 @@ export function messageUtile(tx: Transaction, maintenant: Date) {
   const aVenir = sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
   const enAttente = eq(reservations.statut, "demandee");
   const prixEnvoye = sql`${reservations.devis} is not distinct from 'envoye'`;
+  const prixRefait = sql`exists (select 1 from messages_visiteur suivant where suivant.reservation_id = ${messagesVisiteur.reservationId} and suivant.type = 'devis' and suivant.cree_le > ${messagesVisiteur.creeLe})`;
   return or(
     eq(messagesVisiteur.type, "remboursement"),
+    sql`${messagesVisiteur.details}->>'remboursementId' is not null`,
     pour(["demande_recue"], and(enAttente, not(prixEnvoye))),
-    pour(["devis"], and(enAttente, prixEnvoye)),
+    and(pour(["devis"], and(enAttente, prixEnvoye)), not(prixRefait)),
     pour(["confirmation", "modification", "rappel"], notInArray(reservations.statut, [...STATUTS_ANNULES])),
     pour(["annulation"], undefined),
   );
