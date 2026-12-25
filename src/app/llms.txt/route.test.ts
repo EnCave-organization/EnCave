@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { GET } from "./route";
 
 describe("présentation publique d'EnCave dans /llms.txt", () => {
+  it("distingue les cinq caves fondatrices des caves suivantes", async () => {
+    const texte = await GET().text();
+    expect(texte).toContain("Gratuit pendant trois mois au moins, puis moitié prix à vie. Encore 5 places fondatrices.");
+    expect(texte).toContain("Pour les caves suivantes : 30 jours d'essai, sans carte.");
+  });
+
   it("réserve les e-mails aux visiteurs à la mise en service de la cave", async () => {
     const texte = await GET().text();
     expect(texte).toContain("Les e-mails aux visiteurs sont prêts.");

@@ -18,6 +18,9 @@ export function placesFondatricesRestantes(): number {
 /** Durée de l'essai des caves qui arrivent après les places fondatrices. */
 export const ESSAI_JOURS = 30;
 
+/** Avant l'ouverture de la cave, son statut de fondatrice est inconnu. */
+export const ESSAI_INSCRIPTION = `${ESSAI_JOURS} jours gratuits, sans carte. Trois mois au moins pour les cinq caves fondatrices.`;
+
 /**
  * La phrase de l'offre fondatrice, écrite ici une seule fois : le hero, le bas des prix et l'appel final la reprennent.
  * Plus aucune place : on le dit, sans promettre ce qui n'existe plus.
@@ -25,12 +28,12 @@ export const ESSAI_JOURS = 30;
 export function phraseOffreFondatrice(restantes: number = placesFondatricesRestantes()): string {
   if (restantes <= 0) return "Les places fondatrices sont toutes prises.";
   const places = restantes === 1 ? "1 place fondatrice" : `${restantes} places fondatrices`;
-  return `Gratuit pendant le pilote, puis moitié prix à vie. Encore ${places}.`;
+  return `Gratuit pendant trois mois au moins, puis moitié prix à vie. Encore ${places}.`;
 }
 
 /** L'essai, dit après l'offre fondatrice. */
 export function phraseEssai(): string {
-  return `Ensuite, ${ESSAI_JOURS} jours d'essai, sans carte.`;
+  return `Pour les caves suivantes : ${ESSAI_JOURS} jours d'essai, sans carte.`;
 }
 
 /** Prix fondateur, en francs entiers : le prix normal moins la réduction. */
