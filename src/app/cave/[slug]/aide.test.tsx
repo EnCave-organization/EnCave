@@ -23,7 +23,10 @@ const configurer = (v: Record<string, string>) => {
 };
 const menu = async () => renderToStaticMarkup(await Coquille({ ...props, children: null }));
 
-beforeEach(() => configurer({}));
+beforeEach(() => {
+  configurer({});
+  vi.mocked(caveOu404).mockResolvedValue(cave as never);
+});
 afterEach(() => vi.unstubAllEnvs());
 
 describe("Pilote, point 5 — « Un souci ? »", () => {
@@ -54,11 +57,13 @@ describe("Pilote, point 5 — « Un souci ? »", () => {
     configurer({ ENCAVE_AIDE_TELEPHONE: "027 555 01 20", ENCAVE_AIDE_WHATSAPP: "079 555 66 77" });
     vi.mocked(caveOu404).mockResolvedValue({ ...cave, demonstration: true } as never);
     expect(await menu()).not.toContain("Un souci ?");
+    const plus = render(await Plus(props));
+    expect(screen.queryByText("Un souci ?")).toBeNull();
+    plus.unmount();
     await expect(Aide(props)).rejects.toThrow("404");
     vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "aide@example.com");
     render(await Aide(props));
     expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["mailto:aide@example.com"]);
-    vi.mocked(caveOu404).mockResolvedValue(cave as never);
   });
 
   it("aucun numéro ni adresse écrit dans le code", () => {

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Pilote, point 5 : « Un souci ? ». Le contact vient de la configuration du serveur. Sans elle (CI), rien ne doit paraître.
-// Pour jouer le second parcours, donne NEXT_PUBLIC_CONTACT_EMAIL au serveur et à Playwright. La démo ne montre jamais de numéro.
+// Pour jouer le second parcours, donne NEXT_PUBLIC_CONTACT_EMAIL au serveur et à Playwright, et de faux ENCAVE_AIDE_TELEPHONE et ENCAVE_AIDE_WHATSAPP au serveur. La démo ne montre jamais de numéro.
 const CAVE = "/cave/trois-murets";
 const EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
