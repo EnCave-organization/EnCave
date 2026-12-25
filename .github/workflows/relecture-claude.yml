@@ -68,14 +68,14 @@ jobs:
                Elle commence par « Relecture Claude (GitHub) », puis le verdict (OK ou à corriger),
                « N fichiers relus sur N », le commit relu, les remarques d'avant encore ouvertes, et ce que tu n'as pas pu vérifier.
                En français, court, lisible sur téléphone, sans aucun accent grave ni signe dollar dans la commande.
-               N'approuve jamais la PR.
+               N'approuve jamais la PR, et ne cite pas d'option de commande (--approve, --comment=) dans ce texte.
           # Mode « default » : tout ce qui n'est pas dans la liste est refusé (l'action met sinon le mode « auto »).
           claude_args: |
             --model claude-sonnet-5-6
             --max-turns 150
             --permission-mode default
             --allowedTools "Read,Glob,Grep,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr review ${{ github.event.pull_request.number }} --comment:*),Bash(gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments),mcp__github_inline_comment__create_inline_comment"
-            --disallowedTools "Bash(gh pr review * --approve*),Bash(gh pr review * --comment=*),Bash(git * --output*)"
+            --disallowedTools "Bash(gh pr review * --approve*),Bash(gh pr review * --comment=*),Bash(gh pr review * -c=*),Bash(gh pr review * -ac=*),Bash(git * --output*)"
 
   mention:
     if: |
