@@ -23,7 +23,7 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 
 ## Fin de thread (D-133)
 Le thread suivant doit pouvoir reprendre sans que Sam réexplique. Avant de clore un travail qui a changé le repo :
-1. `docs/progression.md` : actions cochées ou ajoutées, une entrée courte au journal, `maj`, et la mémoire de pilotage si une leçon, une dette ou une préférence de Sam est apparue.
+1. `docs/progression.md` : actions cochées ou ajoutées, une entrée courte au journal, `maj`, `rang_actuel` si la porte d'un rang est franchie, et la mémoire de pilotage si une leçon, une dette ou une préférence de Sam est apparue.
 2. `/decision` pour chaque choix structurant. Ce qui revient à Sam va dans « À trancher par Sam ».
 3. `docs/hypotheses.md` si un test a avancé.
 4. PR, relecture et merge selon `.claude/rules/git.md`.

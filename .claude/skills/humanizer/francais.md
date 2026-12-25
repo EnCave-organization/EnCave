@@ -25,7 +25,7 @@ Le but reste le même : le texte dit exactement la même chose, écrit par quelq
 | « Au fond », « la vraie question, c'est », « au cœur de », « X est la clé de Y » (§3) | Dire le fait précis. |
 | « Plongeons dans », « Découvrons ensemble », « Voici ce qu'il faut savoir », « Sans plus attendre », « Soyons honnêtes », « Imaginez : » (§4) | Supprimer et commencer par l'information. |
 | « Il est important de noter que », « Il convient de souligner que », « Force est de constater que », « À noter que » (§4) | Supprimer, garder la suite. |
-| « Dans un monde où », « À l'heure où », « À l'ère du numérique » (§4) | Supprimer. |
+| « Dans un monde où », « À l'heure où », « À l'ère du numérique » (§4) | Supprimer toute la proposition : une généralité sur l'époque n'est pas une information à garder. |
 | « Vous l'aurez compris », « En somme », « En conclusion », « En définitive » (§2) | Supprimer si la phrase répète ce qui précède. |
 
 ### Mots gonflés
@@ -34,7 +34,7 @@ Un mot de cette liste employé dans son sens ordinaire peut rester : une réserv
 
 | Tic | Plutôt |
 |---|---|
-| crucial, primordial, essentiel, fondamental, incontournable | important, ou dire pourquoi |
+| crucial, primordial, essentiel, fondamental, incontournable | important, dire pourquoi, ou supprimer |
 | véritable, réel (« un véritable atout ») | supprimer |
 | optimiser, booster, décupler, propulser, maximiser | améliorer, augmenter, ou le chiffre s'il est connu |
 | révolutionner, transformer, réinventer | dire ce qui change |
@@ -81,12 +81,12 @@ Ne remplace jamais un adjectif par un détail inventé. Si le texte ne contient 
 
 ## Les règles d'EnCave
 
-- **Tu ou vous.** On tutoie la cave dans l'application (`docs/design-system/project/README.md`). On vouvoie la cave sur la vitrine, dans les vidéos et sur les réseaux (D-095). On vouvoie toujours le visiteur. Dans les autres textes, garde l'adresse de l'auteur. Ne mélange jamais les deux dans un même texte.
+- **Tu ou vous.** On tutoie la cave dans l'application (`docs/design-system/project/README.md`). On vouvoie la cave sur la vitrine (D-095), dans la vidéo de démo et sur les réseaux (`docs/reseaux-sociaux.md`). On vouvoie toujours le visiteur. Dans les autres textes, garde l'adresse de l'auteur. Ne mélange jamais les deux dans un même texte.
 - **Les mots de la cave :** offre, créneau, réservation, visiteur, caveau, dégustation, vendange, cépage. Pas de « client final », « utilisateur », « back-office » dans un texte que lit une cave.
 - **Le français de Suisse romande n'est pas une faute :** « septante », « nonante », « natel », « carnotzet », « apéro », « Alémaniques ». Garde-les.
 - **Les noms ne changent pas :** cépages (Petite Arvine, Cornalin, Humagne Rouge), caves, communes, AOC, noms d'offres.
 - **Les formats :** heures en `15:00` et dates en `sam. 12 déc.` dans l'application, prix en `25 CHF`. Ailleurs, garde le format du texte.
-- **Dans l'application :** un bouton est un verbe (« Enregistrer et confirmer »). Une erreur dit ce qui s'est passé et quoi faire, sans excuse, sans point d'exclamation, sans émoji.
+- **Dans l'application :** un bouton est un verbe (« Enregistrer et confirmer »). Une erreur dit ce qui s'est passé et quoi faire, sans excuse, sans point d'exclamation, sans émoji. Ailleurs (offre, post, message), un point d'exclamation peut rester s'il est seul ; au-delà d'un par texte, supprime les autres.
 - **Les textes légaux et les conditions** (annulation, paiement, âge minimum, confidentialité) : corrige la lourdeur, jamais la portée. « Peut » ne devient pas « doit ». En cas de doute, laisse la phrase.
 
 ## Exemples
@@ -95,7 +95,7 @@ Ne remplace jamais un adjectif par un détail inventé. Si le texte ne contient 
 > Nichée au cœur du vignoble valaisan, notre cave vous invite à vivre une expérience sensorielle unique. Plongez dans l'univers de nos cépages, du Fendant au Cornalin, en passant par la Petite Arvine. Bien plus qu'une dégustation : un véritable voyage. Durée : 1 h 30, dès 25 CHF par personne.
 
 **Après :**
-> Venez déguster nos vins à la cave, dans le vignoble valaisan : Fendant, Petite Arvine et Cornalin. Comptez 1 h 30, dès 25 CHF par personne.
+> Venez déguster nos vins à la cave, dans le vignoble valaisan, dont le Fendant, la Petite Arvine et le Cornalin. Comptez 1 h 30, dès 25 CHF par personne.
 
 **Message dans l'application, avant :**
 > Oups ! Une erreur est survenue lors de la procédure d'enregistrement de votre créneau. N'hésitez pas à réessayer ultérieurement.
