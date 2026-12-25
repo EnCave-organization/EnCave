@@ -87,7 +87,7 @@ Détail des epics dans la référence, section 5. On ne passe au rang suivant qu
 | 4 | Relier à la vente de vin | E16 à E18 | Des ventes attribuées à une relance EnCave |
 | 5 | Bureau complet | À définir avec les caves clientes | — |
 
-Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site · **L3** E6 assistant e-mail et WhatsApp, E7 jour J · **L4** E8 paiement en ligne. Les quatre sont en code, sauf E4.7 et E4.8 (D-145) ; la porte reste à franchir.
+Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site · **L3** E6 assistant e-mail et WhatsApp, E7 jour J · **L4** E8 paiement en ligne. Les quatre sont en code, sauf l'alerte WhatsApp (E4.4), Gmail et Outlook (E6.1), E4.7 et E4.8 (D-145) ; la porte reste à franchir.
 
 ## Mémoire de pilotage
 > Reprise du carnet du chef de cave le 25.12.2026 (D-132). On retire ce qui est réglé.
