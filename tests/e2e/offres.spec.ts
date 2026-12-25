@@ -238,3 +238,16 @@ test("la même offre dans deux onglets : le plus ancien n'écrase rien et propos
   await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(ancien).toHaveURL(/\/offres\?/);
 });
+
+test("l'IA refuse deux fois de suite : la fiche le dit à chaque fois", async ({ page }) => {
+  await page.goto(CAVE);
+  await page.getByRole("link", { name: "Journée découverte de Fully" }).first().click();
+  await page.getByRole("tab", { name: /Anglais/ }).click();
+  const refus = page.getByText("l'IA n'a pas pu proposer le texte");
+  for (let essai = 0; essai < 2; essai++) {
+    await page.getByRole("button", { name: /Proposer/ }).filter({ visible: true }).click();
+    await expect(refus).toBeVisible();
+    // Le message se retire seul ; le prochain refus doit le ramener.
+    await expect(refus).toBeHidden({ timeout: 15_000 });
+  }
+});

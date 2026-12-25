@@ -122,7 +122,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Borne des options écrite à deux endroits : `src/db/en-ligne.ts` doit appeler `quantiteOption` (#136).
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
-- Fermeture d'un compte de cave à prévoir.
+- Fermeture d'un compte de cave à prévoir. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172).
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12).
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).

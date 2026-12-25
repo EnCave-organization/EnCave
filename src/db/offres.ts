@@ -466,7 +466,10 @@ export async function proposerTraduction(
   await avecCave(
     caveId,
     async (tx) => {
-      await charger(tx, offreId);
+      // L'offre a changé pendant que l'IA écrivait (autre onglet) : sa proposition remplacerait un texte plus récent.
+      await chargerPourEcrire(tx, caveId, offreId, o.modifieeLe.toISOString()).catch((e) => {
+        throw e instanceof OffrePerimee ? new TraductionImpossible("L'offre a changé pendant que l'IA écrivait.") : e;
+      });
       await tx.delete(offreTextes).where(and(eq(offreTextes.offreId, offreId), eq(offreTextes.langue, langue)));
       // Autant de noms que d'options : une réponse bancale de l'IA ne décale jamais un nom sur une autre option.
       const options = propose.options.length === o.options.length ? propose.options : [];

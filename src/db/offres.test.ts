@@ -232,6 +232,16 @@ describe("E1.7 — l'IA propose l'allemand et l'anglais", () => {
     expect((await lireOffre(caveA.id, id, b))!.textes.map((t) => t.langue)).toEqual(["fr"]);
   });
 
+  it("un texte enregistré pendant que l'IA écrit n'est pas remplacé par sa proposition", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const lent: Traducteur = async (t, langue) => {
+      await enregistrerOffre(caveA, id, saisie({ traductions: [{ langue: "de", titre: "Von Hand", description: "", lieu: "", etat: "relu" }] }), b);
+      return fauxTraducteur(t, langue);
+    };
+    await expect(proposerTraduction(caveA.id, id, "de", lent, b)).rejects.toBeInstanceOf(TraductionImpossible);
+    expect((await lireOffre(caveA.id, id, b))!.textes.find((t) => t.langue === "de")).toMatchObject({ titre: "Von Hand", etat: "relu" });
+  });
+
   it("sans titre français, pas d'appel à l'IA", async () => {
     const id = await creerOffre(caveA, saisie(), b);
     await avecCave(caveA.id, (tx) => tx.update(offreTextes).set({ titre: " " }).where(sql`offre_id = ${id}`), b);

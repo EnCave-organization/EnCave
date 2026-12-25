@@ -300,16 +300,21 @@ for (const [lien, adresse, titre] of [
   ["Conditions d'utilisation", "/conditions", "Conditions d'utilisation"],
   ["Confidentialité", "/confidentialite", "Politique de confidentialité"],
 ]) {
-  test(`« ${lien} » s'ouvre depuis le pied de page, défile et ramène à l'accueil`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 420 });
+  test(`« ${lien} » s'ouvre depuis le pied de page et ramène à l'accueil`, async ({ page }) => {
     await page.goto("/");
     await page.getByRole("contentinfo").getByRole("link", { name: lien }).click();
     await expect(page).toHaveURL(new RegExp(`${adresse}$`));
     await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
-    await page.locator(".texte-legal").hover();
-    await page.mouse.wheel(0, 2000);
-    await expect(page.locator(".texte-legal > :last-child")).toBeInViewport({ ratio: 1 });
     await page.getByRole("link", { name: "Accueil" }).click();
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  // Ouverte directement : en venant de la vitrine, les règles de celle-ci laissent défiler la page et cachent le défaut.
+  test(`${adresse} défile jusqu'en bas sur un petit écran`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 420 });
+    await page.goto(adresse);
+    await page.locator(".texte-legal").hover();
+    await page.mouse.wheel(0, 2000);
+    await expect(page.locator(".texte-legal > :last-child > :last-child")).toBeInViewport({ ratio: 1 });
   });
 }
