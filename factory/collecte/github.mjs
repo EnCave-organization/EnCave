@@ -29,12 +29,12 @@ const prs = toutes("pulls?state=all&sort=updated&direction=desc", { tropAncien: 
   .map((p) => ({
     numero: p.number, titre: p.title, lien: p.html_url, branche: p.head.ref, fusion: p.merged_at,
     commits: toutes(`pulls/${p.number}/commits`).map((c) => ({
-      date: c.commit.author.date, message: c.commit.message, parents: c.parents.length })),
+      sha: c.sha, date: c.commit.author.date, message: c.commit.message, parents: c.parents.length })),
     commentaires: toutes(`issues/${p.number}/comments`).map((c) => ({
-      date: c.created_at, auteur: c.user.login, corps: c.body })),
+      date: c.created_at, majLe: c.updated_at, auteur: c.user.login, corps: c.body })),
   }));
 const executions = toutes(`actions/runs?created=${encodeURIComponent(`>=${depuis}`)}`, { cle: "workflow_runs" })
-  .map((e) => ({ nom: e.name, branche: e.head_branch, resultat: e.conclusion, lien: e.html_url,
+  .map((e) => ({ nom: e.name, branche: e.head_branch, sha: e.head_sha, resultat: e.conclusion, lien: e.html_url,
     debut: e.run_started_at, fin: e.updated_at }));
 
 const activites = versActivites({ prs, executions }, projet).filter((a) => a.debut >= depuis);

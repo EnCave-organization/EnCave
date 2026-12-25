@@ -7,7 +7,7 @@ export function versActivites({ prs, executions }, projet) {
   const r = projet.collecte;
   const max = (agent) => (r.dureeMaxMinutes[agent] ?? r.dureeMaxMinutes.defaut) * MIN;
   const activites = [];
-  const ajouter = (a) => activites.push({ id: `${a.agent}-${a.pr ?? "x"}-${ms(a.fin)}`, ...a });
+  const ajouter = (a) => activites.push({ id: `${a.agent}-${a.pr ?? "x"}-${ms(a.fin ?? a.debut)}`, ...a });
 
   for (const pr of prs) {
     const base = { pr: pr.numero, titre: pr.titre, lien: pr.lien };
@@ -22,15 +22,18 @@ export function versActivites({ prs, executions }, projet) {
           x.auteur ? x.auteur === c.auteur : c.corps.startsWith(x.debut));
         if (!regle) return [];
         const verdict = lireVerdict(c.corps);
-        return [{ fin: ms(c.date), agent: regle.agent, etat: "travail", court: `Relit ${reference(pr)}`,
+        // Un robot ouvre son commentaire en commençant, puis le met à jour en finissant.
+        const fin = ms(regle.misAJour ? c.majLe : c.date);
+        return [{ fin, commence: regle.misAJour ? ms(c.date) : undefined, agent: regle.agent, etat: "travail", court: `Relit ${reference(pr)}`,
           detail: verdict ? `Verdict : ${verdict}` : "Relecture rendue", verdict }];
       }),
     ].sort((a, b) => a.fin - b.fin);
 
     let precedente = 0;
     for (const t of traces) {
-      const debut = Math.max(precedente, t.fin - max(t.agent));
-      ajouter({ ...base, ...t, debut: iso(Math.min(debut, t.fin - MIN)), fin: iso(t.fin), debutEstime: true });
+      const { commence, ...tache } = t;
+      const debut = Math.max(commence ?? precedente, t.fin - max(t.agent));
+      ajouter({ ...base, ...tache, debut: iso(Math.min(debut, t.fin - MIN)), fin: iso(t.fin), debutEstime: true });
       precedente = t.fin;
     }
     if (pr.fusion) {
@@ -43,10 +46,10 @@ export function versActivites({ prs, executions }, projet) {
   for (const e of executions) {
     const agent = r.workflows[e.nom];
     if (!agent || e.resultat === "skipped") continue;
-    const pr = prs.find((p) => p.branche === e.branche);
+    const pr = prs.find((p) => p.commits.some((c) => c.sha === e.sha));
     ajouter({ agent, etat: "travail", pr: pr?.numero, titre: pr?.titre ?? `Branche ${e.branche}`, lien: e.lien,
       court: pr ? `Teste ${reference(pr)}` : `Teste ${e.branche}`,
-      detail: { success: "Tests verts", failure: "Tests rouges", cancelled: "Annulé, un commit plus récent l'a remplacé" }[e.resultat] ?? "En cours",
+      detail: { success: "Tests verts", failure: "Tests rouges", cancelled: "Tests annulés" }[e.resultat] ?? (e.resultat ? "Tests non terminés" : "En cours"),
       debut: e.debut, fin: e.resultat ? e.fin : null });
   }
   return activites.sort((a, b) => ms(a.debut) - ms(b.debut));
@@ -59,8 +62,10 @@ export function agentDuCommit(commit, regles) {
     ?? regles.commitsParDefaut;
 }
 
-// Le verdict est le premier des deux mots qui apparaît : un « OK pour merge » cite souvent l'ancien « BLOQUANT ».
+// Un verdict s'annonce en gras au début d'une ligne. Un commentaire repris porte plusieurs annonces : la dernière compte.
 export function lireVerdict(corps) {
-  const m = corps.slice(0, 600).match(/BLOQUANT|OK pour merge|Verdict : OK/);
-  return m ? (m[0] === "BLOQUANT" ? "bloquant" : "OK") : null;
+  const annonces = [...corps.matchAll(/^\*\*(.+?)\*\*/gm)]
+    .map(([, gras]) => gras.match(/BLOQUANT|OK pour merge|Verdict : OK/)?.[0]).filter(Boolean);
+  const dernier = annonces.at(-1);
+  return dernier ? (dernier === "BLOQUANT" ? "bloquant" : "OK") : null;
 }

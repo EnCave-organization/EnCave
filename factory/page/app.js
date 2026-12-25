@@ -47,13 +47,13 @@ async function charger() {
   const donnees = await lire(projet.direct ?? "donnees/activite.json");
   const exemples = await Promise.all((projet.exemples ?? []).map(async (e) => {
     const activites = connues(await lire(e.fichier));
-    return { cle: e.fichier, titre: e.titre, exemple: true, activites, ...bornes(activites),
+    return activites.length && { cle: e.fichier, titre: e.titre, exemple: true, activites, ...bornes(activites),
       note: "Exemple inventé, d'après le déroulé normal d'une mission. Ce n'est pas une vraie journée." };
   }));
   const frais = projet.direct && Date.now() - Date.parse(donnees.releveLe) < FRAICHEUR;
   const vraies = journeesDe(donnees);
   const direct = frais && vraies[0] ? [{ ...vraies[0], cle: DIRECT, titre: "En direct" }] : [];
-  journees = [...direct, ...vraies, ...exemples];
+  journees = [...direct, ...vraies, ...exemples.filter(Boolean)];
   const garde = $("jour").value;
   $("jour").replaceChildren(...journees.map((j) => new Option(j.titre, j.cle)));
   if (journees.some((j) => j.cle === garde)) $("jour").value = garde;
@@ -112,7 +112,7 @@ function afficherEquipe(etat) {
     const e = etat.get(id), agent = agents.get(id), jour = journee.activites.filter((a) => a.agent === id);
     l.li.className = e ? "occupe" : "";
     const autres = e?.enParallele ? `, et ${e.enParallele} en parallèle` : "";
-    l.statut.textContent = e ? e.activite.court + autres : jour.length ? `Au ${projet.salles.pause.toLowerCase()}` : "Aucune trace ce jour-là";
+    l.statut.textContent = e ? e.activite.court + autres : jour.length ? `En pause · ${projet.salles.pause}` : "Aucune trace ce jour-là";
     l.bouton.setAttribute("aria-expanded", id === choisi);
     l.fiche.hidden = id !== choisi;
     if (id !== choisi) continue;
@@ -184,11 +184,12 @@ $("vue").addEventListener("click", () => { choisir(null); scene?.vueEntiere(); }
 
 try {
   await charger();
+  if (!journees.length) throw new Error("Aucune activité ne correspond à l'équipe de projet.json.");
   const [{ creerScene }] = await Promise.all([import("./scene.js"), document.fonts.load("700 84px Archivo").catch(() => {})]);
   scene = creerScene($("scene"), projet, { surChoix: choisir });
 } catch (erreur) {
   console.error(erreur);
-  if (!journees.length) { $("resume").textContent = "Les données d'activité ne se chargent pas. Recharge la page."; throw erreur; }
+  if (!journees.length) { $("resume").textContent = "Aucune activité à montrer pour cette équipe."; throw erreur; }
   $("panne").hidden = false;
   $("vue").hidden = true;
 }

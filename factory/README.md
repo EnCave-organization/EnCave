@@ -26,13 +26,14 @@ Pour héberger la page, publier le contenu de `page/` : c'est un site statique, 
 | `depot`, `fuseau` | Le dépôt GitHub à lire, l'heure affichée |
 | `salles` | Le nom des sept salles (« Carnotzet » peut devenir « Cafétéria ») |
 | `equipe` | Un agent par ligne : rôle, modèle prévu, couleur, poste, accessoire |
-| `collecte` | Quelle trace GitHub revient à quel agent |
-| `exemples` | Journées inventées, présentées comme telles |
+| `collecte` | Quelle trace GitHub revient à quel agent (`misAJour` : robot qui modifie son commentaire en finissant) |
+| `exemples` | Journées inventées, présentées comme telles ; `[]` pour n'en avoir aucune |
 | `direct` | Adresse d'un flux d'activités ; `null` tant qu'il n'existe pas |
 
    Postes : `direction` (1 place), `plateau` (8), `controle` (3), `machines` (1). Accessoires : `tablier`, `lunettes`, `casque`, `beret`, `chapeau`, `robot`, `aucun`.
-3. Dans `page/index.html`, changer le `<title>`, le `<h1>` et la description.
-4. Lancer `npm run collecter`, puis `npm test`.
+3. Mettre `exemples` à `[]`, ou réécrire `page/donnees/mission-type.json` avec les `id` de la nouvelle équipe.
+4. Dans `page/index.html`, changer le `<title>`, le `<h1>` et la description.
+5. Lancer `npm run collecter`, puis `npm test`.
 
 ## Le format d'une activité
 
@@ -60,6 +61,7 @@ Tout outil peut alimenter l'étage (GitHub, T3 Code, un thread cloud) s'il écri
 - **Exact :** l'heure d'un commit, d'un verdict, d'une fusion ; le début et la fin des tests.
 - **Estimé :** le début d'un travail. C'est la trace précédente sur la même PR, avec un plafond par rôle (`dureeMaxMinutes`).
 - **Déduit :** l'auteur d'un commit, d'après sa signature `Co-Authored-By`. Sans signature connue, il revient au codeur.
+- **Partiel :** Codex réutilise un seul commentaire par PR, on ne voit que sa dernière relecture.
 - **Invisible :** les rôles qui n'écrivent pas sur GitHub (planificateur, contradicteur, UX). Ils restent en pause.
 
 ## Les fichiers

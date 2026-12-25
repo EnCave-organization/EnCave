@@ -7,7 +7,7 @@ const projet = { collecte: {
   commentaires: [{ debut: "Relecture du vérificateur", agent: "verif" }, { auteur: "claude[bot]", agent: "bot" }],
   workflows: { CI: "ci" }, fusion: "chef", dureeMaxMinutes: { defaut: 15, codeur: 25 } } };
 const pr = { numero: 7, titre: "T", lien: "https://x", branche: "b", fusion: "2026-01-01T11:00:00Z",
-  commits: [{ date: "2026-01-01T10:00:00Z", message: "Un\n\ncorps", parents: 1 }, { date: "2026-01-01T10:01:00Z", message: "Fusion", parents: 2 }],
+  commits: [{ sha: "s1", date: "2026-01-01T10:00:00Z", message: "Un\n\ncorps", parents: 1 }, { date: "2026-01-01T10:01:00Z", message: "Fusion", parents: 2 }],
   commentaires: [{ date: "2026-01-01T10:10:00Z", auteur: "sam", corps: "Relecture du vérificateur\n\n**Verdict : BLOQUANT**" },
     { date: "2026-01-01T10:12:00Z", auteur: "sam", corps: "Merci" }] };
 
@@ -21,13 +21,21 @@ test("les commits de fusion et les commentaires ordinaires sont ignorés", () =>
   assert.equal(versActivites({ prs: [{ ...pr, fusion: null }], executions: [] }, projet).length, 2);
 });
 test("un test en cours reste ouvert, un test sauté est ignoré", () => {
-  const e = { nom: "CI", branche: "b", lien: "https://y", debut: "2026-01-01T10:00:00Z", fin: "2026-01-01T10:05:00Z" };
-  const a = versActivites({ prs: [{ ...pr, commits: [], commentaires: [], fusion: null }],
+  const e = { nom: "CI", branche: "b", sha: "s1", lien: "https://y", debut: "2026-01-01T10:00:00Z", fin: "2026-01-01T10:05:00Z" };
+  const a = versActivites({ prs: [{ ...pr, commits: [{ ...pr.commits[0], date: "2025-01-01T00:00:00Z" }], commentaires: [], fusion: null }],
     executions: [{ ...e, resultat: null }, { ...e, resultat: "skipped" }, { ...e, nom: "Autre", resultat: "success" }] }, projet);
-  assert.deepEqual(a.map((x) => [x.agent, x.fin, x.pr]), [["ci", null, 7]]);
+  assert.deepEqual(a.filter((x) => x.agent === "ci").map((x) => [x.id, x.fin, x.pr]), [["ci-7-1767261600000", null, 7]]);
 });
-test("le verdict lu est le premier annoncé", () => {
-  assert.equal(lireVerdict("Verdict : OK pour merge. Le point BLOQUANT est corrigé"), "OK");
+test("un robot commence à la création de son commentaire et finit à sa mise à jour", () => {
+  const p = { collecte: { ...projet.collecte, commentaires: [{ auteur: "claude[bot]", agent: "bot", misAJour: true }] } };
+  const c = { date: "2026-01-01T10:10:00Z", majLe: "2026-01-01T10:12:00Z", auteur: "claude[bot]", corps: "ok" };
+  const [a] = versActivites({ prs: [{ ...pr, commits: [], fusion: null, commentaires: [c] }], executions: [] }, p);
+  assert.deepEqual([a.debut.slice(11, 16), a.fin.slice(11, 16)], ["10:10", "10:12"]);
+});
+test("le verdict lu est la dernière annonce en gras", () => {
+  assert.equal(lireVerdict("T\n\n**Verdict : OK pour merge** (x). Le point BLOQUANT est corrigé"), "OK");
+  assert.equal(lireVerdict("T\n\n**Première relecture (`a`) : BLOQUANT**, un point\n\n**Deuxième relecture : OK pour merge**"), "OK");
+  assert.equal(lireVerdict("T\n\n**`BLOQUANT`** sur `a`"), "bloquant");
   assert.equal(lireVerdict("rien"), null);
 });
 test("la signature du commit désigne l'agent", () => {

@@ -4,7 +4,7 @@
   "depot": "EnCave-organization/EnCave",
   "fuseau": "Europe/Zurich",
   "direct": null,
-  "couleurs": { "marque": "#8a1c2c", "accent": "#e0b84f", "caisse": "#c08a4e" },
+  "couleurs": { "marque": "#8a1c2c", "caisse": "#c08a4e" },
   "salles": {
     "direction": "Chef de cave",
     "reunion": "Salle de réunion",
@@ -35,7 +35,7 @@
     "commentaires": [
       { "debut": "Relecture du vérificateur", "agent": "verificateur" },
       { "auteur": "claude[bot]", "agent": "relecteur-claude" },
-      { "auteur": "chatgpt-codex-connector[bot]", "agent": "relecteur-codex" }
+      { "auteur": "chatgpt-codex-connector[bot]", "agent": "relecteur-codex", "misAJour": true }
     ],
     "workflows": { "CI": "ci" },
     "fusion": "chef-de-cave",
