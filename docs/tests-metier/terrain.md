@@ -17,7 +17,7 @@ maj: 2026-12-25
 La cave fictive est une démonstration : son code s'affiche à l'écran et ses messages sont simulés. Pour jouer la semaine d'une vraie cave (D-146), lance `scripts/terrain-essai.sh ordinaire`. Il n'y a alors aucune cave au départ : tu ouvres la tienne. L'application croit envoyer pour de vrai, mais chaque e-mail devient un fichier sur la machine.
 
 - **Ta boîte de réception :** `/tmp/encave-terrain/courriels/`, un fichier par e-mail, rangé par date, avec le destinataire, le sujet et le texte. Les codes de connexion, les confirmations aux visiteurs et les alertes à la cave y arrivent. Dans une cave en attente, les messages aux visiteurs ne partent qu'après la validation.
-- **Ouvrir une cave publiée tout de suite :** sur `/inscription`, entre une adresse en `@example.org`, lis le code dans le dossier, cherche « Cave des Essais » et choisis-la sans changer son nom. Une seule cave peut la prendre.
+- **Ouvrir une cave publiée tout de suite :** sur `/inscription`, entre une adresse en `@example.org`, lis le code dans le dossier, cherche « Cave des Essais » et choisis-la sans changer son nom. Le français et l'allemand y sont déjà cochés. Une seule cave peut la prendre.
 - **Ouvrir une cave à vérifier :** même chemin avec une adresse en `@example.com` et « Ma cave n'est pas dans la liste ». Elle attend, comme une vraie. Pour la publier : `scripts/terrain-essai.sh valider <slug>` (le slug est dans l'adresse de ses pages, après `/cave/`).
 - **Le soir :** `scripts/terrain-essai.sh soir` lance la tâche du soir. Le résumé part à la cave s'il est activé. Le rappel part seulement si la visite de demain a été réservée au moins 24 heures avant : choisis demain, à une heure plus tardive que maintenant.
 - **Limites de codes :** 5 par heure pour une adresse, 20 par heure pour une adresse IP. Change d'adresse IP avec l'en-tête `x-forwarded-for`.
@@ -35,7 +35,7 @@ Sur le terrain par défaut, ouvre `/connexion` et entre `claire@trois-murets.exa
 Playwright, déjà installé (`require('playwright')`, `chromium.launch()` sans option). Tes scripts vont dans le dossier de travail temporaire, pas dans le dépôt. Regarde tes captures avant de conclure.
 
 ## Garde-fous
-- **Adresses de test seulement :** e-mails en `@example.com` (ou en `.example` pour ouvrir une cave d'essai sur le terrain local), téléphones fictifs (`+41 79 000 00 xx`). Jamais une vraie personne ni une vraie cave.
+- **Adresses de test seulement :** e-mails en `@example.com` (ou en `@example.org` sur le terrain d'une cave ordinaire, en `.example` pour ouvrir une cave d'essai sur le terrain par défaut), téléphones fictifs (`+41 79 000 00 xx`). Jamais une vraie personne ni une vraie cave.
 - Ne touche ni à Vercel, ni à la base, ni au code. Tu passes par l'interface, comme une cave.
 - **En ligne, en plus :**
   - Crée d'abord une seule réservation de test et ouvre sa fiche : chaque message doit porter « Mode essai : rien n'est parti ». Si l'un est « envoyé » ou « en cours », arrête et signale-le. Exception : le chef de cave t'a confirmé le mode test, où tout part vers Sam (D-082).
