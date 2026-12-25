@@ -236,7 +236,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 - **E4.1** E-mail de confirmation au visiteur, dans sa langue, avec le lieu, l'heure et un fichier d'agenda.
 - **E4.2** Rappel la veille.
-- **E4.3** Lien personnel pour modifier ou annuler, selon les conditions de l'offre. Tant que la visite est à venir, il donne aussi le téléphone de la cave, à toucher pour appeler. La cave le règle au premier pas de l'inscription (facultatif) ou dans Réglages, Messages : un seul numéro, complet.
+- **E4.3** Lien personnel pour modifier ou annuler, selon les conditions de l'offre. Jusqu'au soir de la visite, il donne aussi le téléphone de la cave, à toucher pour appeler, et les informations pratiques : un client en retard les retrouve. La cave le règle au premier pas de l'inscription (facultatif) ou dans Réglages, Messages : un seul numéro, complet.
 - **E4.4** Alerte à la cave pour chaque nouvelle réservation, modification ou annulation : par e-mail, et par WhatsApp si elle le souhaite. Pour une nouvelle réservation, l'e-mail donne aussi le téléphone et l'e-mail du visiteur, ses options et sa remarque.
 - **E4.5** Résumé quotidien pour la cave, la veille au soir : qui vient demain, avec les options et les remarques.
 - **E4.6** Modèles de messages personnalisables, avec le nom et le ton de la cave.
@@ -256,7 +256,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 **Critères d'acceptation**
 
 - La confirmation arrive en moins d'une minute.
-- Un visiteur germanophone ne reçoit aucun texte en français, sauf ce que la cave a écrit elle-même (mot ou motif d'annulation, option pas encore traduite, informations pratiques). Le mot, le motif et les informations pratiques sont annoncés dans sa langue : « Nachricht des Weinkellers, auf Französisch: ».
+- Un visiteur germanophone ne reçoit aucun texte en français, sauf ce que la cave a écrit elle-même (mot ou motif d'annulation, option pas encore traduite, informations pratiques). Ces textes sont annoncés dans sa langue : « Nachricht des Weinkellers, auf Französisch: » pour le mot, « Praktische Informationen, auf Französisch: » pour les informations pratiques.
 - L'alerte arrive en moins d'une minute sur un iPhone et un Android réels.
 - Chaque chiffre du bilan se retrouve en comptant à la main sur la cave de démonstration.
 

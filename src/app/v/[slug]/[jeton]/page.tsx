@@ -5,6 +5,7 @@ import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { notFound } from "next/navigation";
 import { trouverCavePublique } from "@/db/offres";
 import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
+import { dateLocale } from "@/domaine/calendrier/heure";
 import { jourEnLangue, listeOptions } from "@/domaine/notifications/regles";
 import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
@@ -56,7 +57,11 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
   const jourMaj = jour.charAt(0).toUpperCase() + jour.slice(1);
   const page = `/v/${slug}/${jeton}`;
   // Une réservation vivante porte une pastille courte ; une réservation annulée ou passée se dit en une phrase, plus bas.
-  const vivante = r.etat !== "annulee" && r.etat !== "passee";
+  // Le jour même, l'heure passée ne veut pas dire que la visite a eu lieu : le client est peut-être en retard ou perdu.
+  const aujourdhui = dateLocale(new Date());
+  const enCours = r.etat === "passee" && r.statut === "confirmee" && r.date === aujourdhui;
+  const vivante = enCours || (r.etat !== "annulee" && r.etat !== "passee");
+  const pratique = r.etat !== "annulee" && r.date >= aujourdhui;
   const ton = r.etat === "attente" || r.etat === "devis" || r.statut === "a_payer" ? "attente" : "ok";
   const etat = r.etat === "attente" ? T.attenteCave : r.etat === "devis" ? T.prixPropose : r.statut === "a_payer" ? TEXTES_MODULE[l].paiementTitre : T.confirmee;
 
@@ -103,13 +108,13 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
               <dd><Lieu visite={r} mention={TEXTES_MODULE[l].enFrancais} /></dd>
             </div>
           )}
-          {vivante && r.infosPratiques && (
+          {pratique && r.infosPratiques && (
             <div>
               <dt>{L.infos}</dt>
               <dd><InfosPratiques texte={r.infosPratiques} langue={l} /></dd>
             </div>
           )}
-          {vivante && cave.telephone && (
+          {pratique && cave.telephone && (
             <div>
               <dt>{T.telephone}</dt>
               <dd>{telephone ? <a className="visiteur-tel" href={`tel:${telephone}`}>{cave.telephone}</a> : cave.telephone}</dd>
@@ -129,7 +134,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           )}
         </dl>
         {r.etat === "annulee" && <p className="visiteur-note">{T.annulee}</p>}
-        {r.etat === "passee" && <p className="visiteur-note">{T.passee}</p>}
+        {r.etat === "passee" && !enCours && <p className="visiteur-note">{T.passee}</p>}
         {r.statut === "a_payer" && (
           <a className="ec-btn ec-btn--primary visiteur-bouton" href={`/r/${slug}/payer/${jeton}?lang=${l}`}>
             {TEXTES_MODULE[l].paiementTitre}

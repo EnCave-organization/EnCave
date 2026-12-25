@@ -54,7 +54,16 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
   const { offres, dispo } = await chargerCalendrier(cave.id, undefined, { exclure: voulue.exclure });
   const enService = offres.filter((o) => o.statut === "publiee" && !o.archiveeLe);
   const ctx = contexteDe(cave, maintenant);
-  const offre = enService.find((o) => o.id === voulue.offreId) ?? (voulue.exclure ? undefined : enService[0]);
+  const horizon = ajouterJours(aujourdhui, cave.horizonJours);
+  const joursDe = (o: (typeof enService)[number], combien: number) =>
+    o.modeDisponibilite === "sur_demande" ? [] : joursOuverts(o, enService, dispo, ctx, aujourdhui, horizon, combien).jours;
+  /** Sans offre ni jour demandés : l'offre ouverte le plus tôt, la première de la liste à égalité. */
+  const offreParDefaut = () => {
+    if (voulue.date) return enService[0];
+    const prochaines = enService.map((o) => ({ o, jour: joursDe(o, 1)[0] })).filter((x) => x.jour);
+    return prochaines.length ? prochaines.reduce((a, b) => (b.jour < a.jour ? b : a)).o : enService[0];
+  };
+  const offre = enService.find((o) => o.id === voulue.offreId) ?? (voulue.exclure ? undefined : offreParDefaut());
   const versSaisie = (o: (typeof enService)[number]): OffreSaisie => ({
     id: o.id,
     titre: titreOffre(o) || "Sans titre",
@@ -68,11 +77,10 @@ export async function donneesSaisie(cave: Cave, voulue: { offreId?: string; date
     options: o.options.map((x) => ({ id: x.id!, nom: x.nom, prixCentimes: x.prixCentimes })),
     manques: Object.fromEntries(LANGUES.map((l) => [l, manquesDans(o, l)]).filter(([, m]) => m.length)),
   });
-  if (!offre) return { offres: [], offreId: "", date: aujourdhui, jours: [], ouverts: [], horizon: ajouterJours(aujourdhui, cave.horizonJours), creneaux: [], aujourdhui };
+  if (!offre) return { offres: [], offreId: "", date: aujourdhui, jours: [], ouverts: [], horizon, creneaux: [], aujourdhui };
 
   // Les sept pastilles. Le calendrier complet se calcule localement à partir des horaires.
-  const horizon = ajouterJours(aujourdhui, cave.horizonJours);
-  const ouverts = offre.modeDisponibilite === "sur_demande" ? [] : joursOuverts(offre, enService, dispo, ctx, aujourdhui, horizon, JOURS_PROPOSES).jours;
+  const ouverts = joursDe(offre, JOURS_PROPOSES);
   const jours = ouverts.slice(0, JOURS_PROPOSES);
   const date = voulue.date && estDateLocale(voulue.date) ? voulue.date : (jours[0] ?? aujourdhui);
   const creneaux =
