@@ -1,6 +1,6 @@
 ---
 type: suivi
-maj: 2026-12-25
+maj: 2026-12-26
 ---
 
 # Ce qui manque avant la première cave pilote
@@ -38,8 +38,8 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | 10 | **Relevé de départ**, au début du rendez-vous, avant l'inscription : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
 
 **Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
-- ~~une semaine jouée par les testeurs dans une cave ordinaire~~ (faite), puis recopier le carnet sans écrire aux clients, puis cacher ce qui ne marche pas chez une vraie cave ([[produit/prochains-sujets]], sujets 1 à 3) ;
-- les mesures du premier jour, et une démo qui n'envoie jamais de vrai e-mail (D-152) : l'ordre et la routine qui les prend sont dans la file de [[produit/prochains-sujets]] ;
+- ~~une semaine jouée par les testeurs dans une cave ordinaire, recopier le carnet sans écrire aux clients, cacher ce qui ne marche pas chez une vraie cave~~ : fait le 25.12.2026 ;
+- ~~les mesures du premier jour, une démo qui n'envoie jamais de vrai e-mail (D-152)~~ : fait le 25.12.2026 ;
 - le domaine `encave.ch`, avant d'imprimer un code QR ;
 - un essai réel de chaque usage de l'IA : traduction, dictée, assistant.
 
@@ -65,7 +65,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 - Nom remplacé en silence quand le numéro est déjà connu ([[tests-metier/points-ouverts]]).
 - Alerte du soir qui compte les échecs depuis toujours ; reprise des envois plus d'une fois par jour.
 - Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.
-- Compter les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21). La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
+- Relire les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21) : le journal les compte depuis le 25.12.2026, la commande du bilan les sortira. La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
 
 **La démo reste en ligne** (`ENCAVE_DEMO`) jusqu'au feu vert de Sam, étape 9 de [[technique/bascule-reel]].
 

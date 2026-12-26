@@ -51,7 +51,7 @@ node factory/direct/noter.mjs relever      # relit seulement GitHub
 - Une mission sans `fin` s'arrête d'elle-même au bout d'une heure, des tests jamais relus au bout de vingt minutes.
 - Ce qu'un agent signale remplace ce que GitHub laisse estimer sur le même créneau et la même PR (ou sur toutes, sans `--pr`).
 
-**Mise en ligne :** publier `page/` (sans les tests) comme artefact claude.ai, et y déclarer la capacité `files` avec l'identifiant du Project. Celui qui ouvre la page accorde l'accès une fois. Ouverte ailleurs, ou sans cet accord, la page dit pourquoi le direct manque. Le dossier `donnees/` ne sert qu'au rejeu : inutile de le publier avec le direct.
+**Mise en ligne :** publier `page/` (sans les tests) comme artefact claude.ai, et y déclarer la capacité `files` avec l'identifiant du Project. Celui qui ouvre la page accorde l'accès une fois. Ouverte ailleurs, ou sans cet accord, la page dit pourquoi le direct manque. Le dossier `donnees/` ne sert qu'au rejeu : inutile de le publier avec le direct. Pour EnCave, la page est [Les bureaux d'EnCave](https://claude.ai/artifact/Av8GnHo4M4wYysS3rQooq9) : republier celle-là, ne pas en créer une autre.
 
 ## Le format d'une activité
 

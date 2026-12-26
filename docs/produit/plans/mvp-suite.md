@@ -1,9 +1,11 @@
 ---
 type: plan
-maj: 2026-12-25
+maj: 2026-12-26
 ---
 
-# Plan : la suite du MVP, sept PR prêtes à coder (D-152)
+# Plan : la suite du MVP, sept PR (D-152)
+
+> **État au 26.12.2026 : A à F sont en ligne** (PR GitHub 176, 185, 171, 182, 186 et 188). **Reste la PR G.** Le texte des six autres est gardé tel qu'écrit avant de coder.
 
 > Écrit par le `planificateur` le 25.12.2026, relu par le chef de cave. Sujets : [[produit/prochains-sujets]], mesures de [[pilote]], E4.8 de la référence.
 > **But :** mesurer dès le premier jour, ne jamais écrire à un tiers depuis la démo, jouer une semaine de cave ordinaire, recopier un carnet sans écrire aux clients, et sortir le bilan d'une commande.

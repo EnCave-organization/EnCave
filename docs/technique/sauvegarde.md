@@ -1,11 +1,11 @@
 ---
 type: infrastructure
-maj: 2026-12-25
+maj: 2026-12-26
 ---
 
 # Sauvegarde et restauration
 
-> **État au 25.12.2026 : les deux secrets sont posés, première copie réussie (exécution 51776303571). Reste la restauration d'essai à la main.**
+> **État au 25.12.2026 : les deux secrets sont posés, première copie réussie (exécution 51776303571). Restent le premier passage de nuit complet et la restauration d'essai à la main.**
 >
 > Préalable à la première vraie cave ([[bascule-reel]]). **Tant que les deux secrets ne sont pas posés, AUCUNE sauvegarde n'est faite et personne n'est prévenu par e-mail** : le passage de nuit finit en vert avec un simple avertissement dans l'exécution. Sans aucun secret, seul un lancement à la main échoue ; avec un seul des deux posé, le passage de nuit échoue aussi.
 
@@ -13,7 +13,7 @@ maj: 2026-12-25
 
 | Quoi | Réponse |
 |---|---|
-| Quand | chaque nuit vers 2 h ou 3 h, et à la demande (Actions, « Sauvegarde », « Run workflow ») |
+| Quand | chaque nuit, prévue à 2 h 17 l'hiver et 3 h 17 l'été, mais GitHub la lance parfois des heures plus tard (8 h 38 le 25.12.2026), et à la demande (Actions, « Sauvegarde », « Run workflow ») |
 | Quoi | toute la base Neon de production : caves, offres, réservations, visiteurs, messages, paiements, journal |
 | Où | en artefact du dépôt GitHub (privé), un fichier `encave.dump.gpg` par nuit |
 | Combien de temps | 30 jours, puis GitHub l'efface |

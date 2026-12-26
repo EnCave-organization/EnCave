@@ -111,7 +111,7 @@ Chaque étape reprend les rangs de la référence (section 5). Les horizons sont
 
 ### Où EnCave a un avantage
 
-1. Le vigneron parle déjà à l'assistant d'EnCave, au micro (E6.7, E6.8). Un carnet de cave réutilise la même voie : dictée, transcription par Voxtral, lecture par Claude.
+1. Le vigneron parle déjà à l'assistant d'EnCave, au micro (E6.7, E6.8). Un carnet de cave réutilise la même voie : dictée, transcription par Voxtral, lecture par le modèle choisi via OpenRouter (Mistral 5 Flash à l'essai, D-129).
 2. EnCave connaît le vigneron en français et en allemand, et sera dans son téléphone tous les jours de l'année grâce aux réservations. Un outil de vinification seul ne sert que deux mois par an.
 3. Sam est à Fully, au milieu des caves. Les concurrents sont américains.
 
@@ -137,10 +137,10 @@ La pile ne change pas (D-040) : Next.js sur Vercel et Postgres chez Neon, à Fra
 
 **Avant la première vraie cave (étape 1)**
 - Vercel Pro (D-041) et le plan payant de Neon, pour que la base ne s'endorme plus ([[architecture]]).
-- Copie chiffrée de la base chaque nuit, et un essai de restauration avant la cave pilote.
-- Lecture des messages des visiteurs dans l'UE : routage UE d'OpenRouter ou Claude par Bedrock (déjà prévu avant la L3 réelle). Au-delà de 10 $ par mois, c'est à Sam.
+- Copie chiffrée de la base chaque nuit (en place depuis le 25.12.2026), et un essai de restauration à la main avant la cave pilote (à faire).
+- Lecture des messages des visiteurs dans l'UE : fait, par l'adresse européenne d'OpenRouter (D-129).
 - Le jeu de 100 demandes réelles, réuni à l'usage (H-21, D-147), devient une **évaluation automatique** : chaque changement de prompt ou de modèle la repasse, et le score est noté dans la PR.
-- Contrat de sous-traitance (nLPD) et conditions générales, avec Sam.
+- Contrat de sous-traitance (nLPD) et conditions générales : en ligne (D-159), à faire relire par un juriste.
 
 **15 à 35 caves (étape 2)**
 - Back-office en allemand, si deux caves du Haut-Valais s'engagent par écrit (D-150).

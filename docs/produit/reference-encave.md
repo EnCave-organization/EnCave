@@ -373,7 +373,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - Un remboursement prévu par les conditions part sans intervention de la cave.
 - Le relevé mensuel correspond au centime près aux versements reçus.
 
-**À vérifier avant de construire.** Le choix du prestataire de paiement (frais, Twint, versement direct aux caves) et les obligations qui en découlent.
+**Prestataire.** Stripe Connect, un compte par cave, sans commission EnCave (D-079, D-083). En mode test ; le passage en réel est dans `docs/technique/bascule-reel.md`.
 
 ## 8. Rangs 2 à 5
 
@@ -459,12 +459,12 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 
 | Rang | Intégration | Sert à | Epic | État |
 | --- | --- | --- | --- | --- |
-| 1 | Outlook et Google Agenda | Bloquer les créneaux, afficher les réservations | E2 | Interfaces publiques |
-| 1 | E-mail d'envoi | Confirmations et rappels au nom de la cave | E4 | Prestataire à choisir |
-| 1 | WordPress, Wix, HTML | Afficher le module de réservation | E5 | Code à coller, pas de connexion |
-| 1 | Gmail et Outlook (lecture) | Recevoir les demandes | E6 | Interfaces publiques ; validation de sécurité par Google à prévoir |
-| 1 | WhatsApp professionnel | Recevoir les demandes, parler au vigneron | E6 | Passe par un compte validé par Meta ; conversations facturées par Meta |
-| 1 | Prestataire de paiement | Twint, cartes, remboursements | E8 | À choisir |
+| 1 | Outlook et Google Agenda | Bloquer les créneaux, afficher les réservations | E2 | En ligne, par abonnement iCal (D-100) |
+| 1 | E-mail d'envoi | Confirmations et rappels au nom de la cave | E4 | Brevo, en mode test (D-064, D-082) |
+| 1 | WordPress, Wix, HTML | Afficher le module de réservation | E5 | En ligne : code à coller, pas de connexion |
+| 1 | Gmail et Outlook (lecture) | Recevoir les demandes | E6 | Pas reliés : la cave colle le message. Interfaces publiques ; validation de sécurité par Google à prévoir |
+| 1 | WhatsApp professionnel | Recevoir les demandes, parler au vigneron | E6 | Codé, dormant jusqu'à l'application Meta d'EnCave (D-113) ; conversations facturées par Meta |
+| 1 | Prestataire de paiement | Twint, cartes, remboursements | E8 | Stripe Connect, en mode test (D-079, D-083) |
 | 2 | Fiche Google | Horaires, offres, avis | E9 | API Business Profile, gratuite ; accès à demander par Sam (`docs/technique/acces-api-google-business.md`) |
 | 2 | valais.ch, offices du tourisme, Caves ouvertes | Publier les offres | E10 | Aucune interface publique trouvée : à vérifier avec chaque organisme |
 | 2 | GetYourGuide, Winalist | Synchroniser les disponibilités | E11 | Réservé aux systèmes partenaires : conditions à vérifier |
@@ -477,7 +477,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 
 1. **WhatsApp.** Délai et conditions pour obtenir un compte professionnel validé, et coût par conversation. C'est le point le plus long à obtenir au rang 1 : à lancer dès le début de la livraison 1.
 2. **Lecture des e-mails.** Google impose une vérification de sécurité aux applications qui lisent une boîte Gmail. Délai et coût à confirmer.
-3. **Prestataire de paiement.** Lequel accepte Twint, verse directement aux caves et gère les remboursements, à quel tarif.
+3. ~~**Prestataire de paiement**~~ : tranché, Stripe Connect (D-079). Reste TWINT, que Stripe valide cave par cave.
 4. **Portails du rang 2.** Un échange avec Valais/Wallis Promotion et un office du tourisme dira si une connexion est possible ou s'il faut rester sur des fiches à envoyer.
 
 ## 11. Assistant IA
@@ -534,16 +534,16 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 - Sauvegardes quotidiennes ; journal de toutes les actions sensibles.
 - Aucune donnée de carte bancaire ne passe par EnCave.
 
-### Socle technique proposé
+### Socle technique
 
-Ces choix sont une proposition de départ. Ils sont tranchés par les agents de développement, pas par Sam.
+Ces choix sont tranchés par les agents de développement, pas par Sam. Ce qui est en place : `docs/technique/architecture.md`.
 
-| Brique | Proposition |
+| Brique | Choix |
 | --- | --- |
 | Back-office et page de réservation | Application web hébergée sur Vercel : back-office du bureau pensé d'abord pour l'ordinateur, écrans du vigneron et page de réservation pensés d'abord pour le téléphone (D-086) |
 | Module pour les sites | Un petit script autonome, sans dépendance au site de la cave |
 | Données | Base de données gérée, hébergée en Europe, avec cloisonnement par cave |
-| Assistant | Modèles Claude, avec les outils d'EnCave exposés comme connecteurs |
+| Assistant | Un modèle choisi par usage via OpenRouter, traité en Europe : Mistral 5 Flash à l'essai, Claude Haiku 5.5 en repli (D-042, D-129), avec les outils d'EnCave |
 | Connecteurs | Un connecteur par service externe, réutilisable pour d'autres produits |
 | Qualité | Tests écrits avant le code, maquettes complètes avant chaque epic |
 
@@ -571,7 +571,7 @@ Ces prix comprennent la TVA (D-153).
 - La frontière entre Essentiel et Cave est l'assistant : la promesse « tes agents au bureau », et le poste qui coûte en IA.
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.
 - Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des caves valaisannes qui ont un site (224 sites scannés).
-- **Les 5 premières caves (pilotes) : -50 % à vie** (D-093), gratuites et sans carte pendant au moins trois mois depuis leur mise en service ; la moitié prix vaut ensuite pour celles qui continuent (D-127). Tant qu'elles ne paient pas, elles valident le produit, pas le modèle économique (D-121). Les suivantes : essai de 30 jours sans carte, puis prix plein.
+- **Les 5 premières caves (pilotes) : -50 % à vie** (D-093), gratuites et sans carte pendant au moins trois mois depuis leur mise en service ; la moitié prix vaut ensuite pour celles qui continuent (D-127), et se perd si la cave interrompt son abonnement (D-130). Tant qu'elles ne paient pas, elles valident le produit, pas le modèle économique (D-121). Les suivantes : essai de 30 jours sans carte, puis prix plein.
 - **Landing** (D-094) : les trois formules et leurs prix sont affichés, avec les places fondatrices restantes. Une ligne s'adresse aux petites caves : « Vous êtes seul dans une petite cave, ou vous ne vous y retrouvez pas ? On a quelque chose pour vous. » Elle mène à un contact avec Sam, qui fait une offre au cas par cas ; aucune formule à la réservation n'est publiée.
 - Pas de Stripe Climate (Sam, D-094).
 
