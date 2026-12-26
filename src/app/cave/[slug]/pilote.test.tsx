@@ -182,7 +182,8 @@ it("propose le lien et le QR avant le code", async () => {
   const { container } = render(await Site(props));
   expect(screen.getByText("Copier le code")).toBeVisible();
   expect(screen.getByText("Copier l’adresse de la page")).toBeVisible();
-  expect(screen.getByText(/Enregistrer \(ou Mettre à jour\)/)).toBeVisible();
+  expect(screen.getByText(/Modifier le HTML.*Mettre à jour.*Enregistrer/)).toBeVisible();
+  expect(screen.getByText(/Rien ne s'affiche \?/)).toBeVisible();
   expect(container.querySelector(".reglages-module h2")).toHaveTextContent("Le plus simple");
   expect(screen.getByLabelText("Comment montrer la réservation")).toHaveClass("choix-site");
 });

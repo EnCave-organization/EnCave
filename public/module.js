@@ -82,7 +82,10 @@
         }
         fenetre.showModal();
       });
-      script.parentNode.insertBefore(bouton, script.nextSibling);
+      // Un bloc autour du bouton : les thèmes WordPress placent les blocs dans la colonne du texte, et poussent un bouton seul au bord de l'écran.
+      var bloc = document.createElement("div");
+      bloc.appendChild(bouton);
+      script.parentNode.insertBefore(bloc, script.nextSibling);
     })
     .catch(function () {});
 })();

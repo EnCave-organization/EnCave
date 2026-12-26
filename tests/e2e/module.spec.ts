@@ -175,6 +175,19 @@ test("E5.1 et E5.2 — le code à coller sur un autre site : le bouton ouvre la 
   await expect(page.locator("dialog")).not.toBeVisible();
 });
 
+test("E5.1 — le bouton s'aligne sur le texte dans un thème WordPress à colonne centrée", async ({ page, baseURL }) => {
+  // La règle des thèmes à blocs (vue sur WordPress 7.2) : une largeur et des marges automatiques sur chaque enfant direct.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const theme = "main > * { max-width: 645px; margin-left: auto !important; margin-right: auto !important; }";
+  await page.route(SITE, (r) =>
+    r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="fr"><head><style>${theme}</style></head><body><main><p>Venez déguster.</p><script src="${baseURL}/module.js" data-cave="trois-murets" async></script></main></body></html>` }),
+  );
+  await page.goto(SITE);
+  const bouton = await page.getByRole("button", { name: "Réserver" }).boundingBox();
+  const texte = await page.locator("main p").boundingBox();
+  expect(Math.abs(bouton!.x - texte!.x)).toBeLessThan(2);
+});
+
 test("E5.2 — le calendrier dans la page grandit avec le module", async ({ page, baseURL }) => {
   await page.route(SITE, (r) =>
     r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="fr"><body><script src="${baseURL}/module.js" data-cave="trois-murets" data-forme="calendrier" async></script></body></html>` }),
