@@ -65,7 +65,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 - Nom remplacé en silence quand le numéro est déjà connu ([[tests-metier/points-ouverts]]).
 - Alerte du soir qui compte les échecs depuis toujours ; reprise des envois plus d'une fois par jour.
 - Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.
-- Relire les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21) : le journal les compte depuis le 25.12.2026, la commande du bilan les sortira. La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
+- Relire les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21) : le journal les compte depuis le 25.12.2026, `pnpm cave:bilan` les sort. La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
 
 **La démo reste en ligne** (`ENCAVE_DEMO`) jusqu'au feu vert de Sam, étape 9 de [[technique/bascule-reel]].
 

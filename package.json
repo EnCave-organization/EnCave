@@ -18,6 +18,7 @@
     "cave:attente": "tsx src/db/valider-cave.ts --attente",
     "cave:valider": "tsx src/db/valider-cave.ts",
     "cave:creer": "tsx src/db/creer-cave.ts",
+    "cave:bilan": "tsx src/db/bilan-cave.ts",
     "cave:exporter": "tsx src/db/exporter-cave.ts",
     "cave:effacer-visiteur": "tsx src/db/effacer-visiteur.ts",
     "registre:domaines": "tsx src/db/domaines-registre.ts",

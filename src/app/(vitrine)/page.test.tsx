@@ -42,13 +42,13 @@ describe("landing « / »", () => {
   it("écrit sous les prix la phrase de l'offre fondatrice, les prix fondateurs et l'essai", () => {
     const { container } = render(<Accueil />);
     expect(texte(container.querySelector(".found"))).toBe(
-      "Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez. Encore 5 places fondatrices. Moitié prix, c'est 45, 95 ou 195 CHF par mois. Pour les caves suivantes : 30 jours d'essai, sans carte.",
+      "Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez sans interruption. Encore 5 places fondatrices. Moitié prix, c'est 45, 95 ou 195 CHF par mois. Pour les caves suivantes : 30 jours d'essai, sans carte.",
     );
   });
 
   it("dit l'offre fondatrice de la même façon dans le hero, sous les prix et sous l'appel final", () => {
     const { container } = render(<Accueil />);
-    const phrase = "Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez. Encore 5 places fondatrices.";
+    const phrase = "Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez sans interruption. Encore 5 places fondatrices.";
     expect(texte(container.querySelector(".hero .founders"))).toBe(phrase);
     expect(texte(container.querySelector(".found"))).toContain(phrase);
     expect(texte(container.querySelector(".final .note"))).toBe(`${phrase} Pour les caves suivantes : 30 jours d'essai, sans carte.`);

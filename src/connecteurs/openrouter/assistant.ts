@@ -1,5 +1,5 @@
 /**
- * E6 — L'assistant passe par OpenRouter (D-042), avec le modèle de la traduction (D-059).
+ * E6 — L'assistant passe par OpenRouter (D-042), à son adresse européenne, avec le modèle de la traduction (D-129).
  * Chaque réponse de l'IA est relue par un schéma : une réponse incomplète ne s'écrit jamais.
  */
 import { converser, demanderJson, ErreurIA, type MessageConversation, type MessageRecu } from "./client";

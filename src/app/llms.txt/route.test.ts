@@ -4,7 +4,7 @@ import { GET } from "./route";
 describe("présentation publique d'EnCave dans /llms.txt", () => {
   it("distingue les cinq caves fondatrices des caves suivantes", async () => {
     const texte = await GET().text();
-    expect(texte).toContain("Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez. Encore 5 places fondatrices.");
+    expect(texte).toContain("Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez sans interruption. Encore 5 places fondatrices.");
     expect(texte).toContain("Pour les caves suivantes : 30 jours d'essai, sans carte.");
   });
 

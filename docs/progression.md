@@ -33,7 +33,7 @@ maj: 2026-12-26
 
 **Agents**
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : reste la PR G, `pnpm cave:bilan` ([[produit/plans/mvp-suite]]), libre pour « Reste à faire ».
+- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Ensuite, les finitions du premier mois pour « Reste à faire », l'e-mail du bilan pour « Avancer la roadmap ».
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
@@ -103,11 +103,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Ses goûts et ses retours, avec ses mots : `.claude/rules/oeil-de-sam.md`.
 
 **À reprendre** (par la routine « Reste à faire », ou quand Sam le demande, D-142)
-- « Sans interruption » à ajouter après « à vie » sur la vitrine (D-130) ; les conditions et la référence le disent déjà.
-- Commentaire d'avant D-129 : `src/connecteurs/openrouter/assistant.ts:2`.
 - Décision à noter : règle de renvoi d'un formulaire (précise D-126).
 - Banc d'essai de l'IA (`pnpm ia:banc`) jamais lancé : attend une clé OpenRouter plafonnée de Sam. Ses contrôles de fidélité sont des indices, pas des preuves. Voix et lecture d'un message de visiteur pas encore essayées en réel depuis D-129.
-- Sauvegarde : premier passage de nuit complet à constater (GitHub peut le lancer des heures après 2 h 17), puis restauration d'essai à la main.
+- Sauvegarde : premier passage de nuit complet constaté le 26.12.2026 (copie, essai de restauration et conservation, lancé à 8 h 14). Reste la restauration d'essai à la main.
 - Étage en direct (D-139) : la correction de l'erreur que Sam avait vue sur son téléphone reste à confirmer. L'adresse de la page est dans `factory/README.md`.
 - Routines : premier passage encore à constater pour « Ménage du code », « Casseur d'app », « Registre des caves » et « Point du lundi ».
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
@@ -148,6 +146,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 26.12.2026 — Le bilan du mois se calcule
+- Routine « Reste à faire » : `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote, sans nom de visiteur ([[technique/infrastructure]]). Recompté à la main sur la cave fictive. L'e-mail du bilan (E4.8) peut se coder.
+- La vitrine dit que le moitié prix à vie vaut sans interruption (D-130).
+
 ### 26.12.2026 — Docs à jour
 - Premier passage de la routine : la documentation suit de nouveau le code et le registre (architecture, comptes et réglages, passage en réel, MVP, file des sujets, statuts de D-051, D-053, D-059 et D-118). Ce fichier est raccourci.
 
@@ -165,12 +167,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Corrections de l'application pour le pilote (D-141, D-151), conditions du pilote (D-127, D-130), trois caves choisies par Sam (D-148), MVP cadré (D-146, D-147).
 - Cap suisse choisi par Sam (D-149), préparation à 1, 3 et 5 ans (D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
 
-### 25.12.2026 — L'assistant discute
-- L'IA mène la conversation, cherche dans EnCave et prépare des fiches que la cave valide (D-143). À suivre : les vraies questions d'une cave pilote ; la durée des réponses.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 25.12.2026 — L'assistant de la cave discute, cherche dans EnCave et prépare des fiches à valider (D-143). À suivre : les vraies questions d'une cave pilote, la durée des réponses.
 - 25.12.2026 — Organisation : fin de T3 Code (D-132), skills et agents revus (D-133 à D-135, D-140), neuf routines (D-136, D-142, D-155), `docs/` rangé (D-137), relectures de PR (D-138), étage 3D en direct (D-131, D-139), `directeur-produit` (D-144). **À juger :** la relecture automatique après 10 PR, les routines d'avancement après une semaine, le `directeur-produit` et la vidéo du jour après deux semaines. À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 - 23 et 24.12.2026 — Chef de cave permanent (D-118), audit à trois modèles et 14 PR de correction (#126 à #139).
 - 16 au 18.12.2026 — Roadmap sur 5 ans et vision 2031 (D-110, D-111), page de la cave enrichie et lisible par les IA (D-112, D-116), WhatsApp direct dormant (D-113), plan de la fiche Google (D-114).

@@ -28,7 +28,7 @@ export const ESSAI_INSCRIPTION = `${ESSAI_JOURS} jours gratuits, sans carte. Pou
 export function phraseOffreFondatrice(restantes: number = placesFondatricesRestantes()): string {
   if (restantes <= 0) return "Les places fondatrices sont toutes prises.";
   const places = restantes === 1 ? "1 place fondatrice" : `${restantes} places fondatrices`;
-  return `Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez. Encore ${places}.`;
+  return `Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez sans interruption. Encore ${places}.`;
 }
 
 /** L'essai, dit après l'offre fondatrice. */

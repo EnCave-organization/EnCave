@@ -5,7 +5,7 @@ maj: 2026-12-26
 
 # Plan : la suite du MVP, sept PR (D-152)
 
-> **État au 26.12.2026 : A à F sont en ligne** (PR GitHub 176, 185, 171, 182, 186 et 188). **Reste la PR G.** Le texte des six autres est gardé tel qu'écrit avant de coder.
+> **État au 26.12.2026 : A à F sont en ligne** (PR GitHub 176, 185, 171, 182, 186 et 188). **La PR G est codée le 26.12.2026.** Le texte de chaque PR est gardé tel qu'écrit avant de coder.
 
 > Écrit par le `planificateur` le 25.12.2026, relu par le chef de cave. Sujets : [[produit/prochains-sujets]], mesures de [[pilote]], E4.8 de la référence.
 > **But :** mesurer dès le premier jour, ne jamais écrire à un tiers depuis la démo, jouer une semaine de cave ordinaire, recopier un carnet sans écrire aux clients, et sortir le bilan d'une commande.
@@ -115,6 +115,12 @@ maj: 2026-12-26
   - points 2 et 3 : ne compter que les réservations qui tiennent au moment du calcul. Sont exclues les demandes pas acceptées, les `a_payer` et toutes les annulées, dont les paiements abandonnés (`liberer` les passe en `annulee_visiteur`). Une absence compte. Test : une réservation du site de chaque statut, seules `confirmee`, `venue` et `absente` comptent ;
   - point 6 : donner aussi le nombre de réponses mesurées ; une réponse compte dans le mois où elle part ;
   - ajouter le jour d'ouverture de la cave, pour dater un premier mois incomplet.
+- **Décidé en codant (26.12.2026) :**
+  - points 5 et 6 : seule une réponse partie compte. Ni un envoi échoué ou encore en file, ni une réponse retirée, ni une réponse automatique bloquée. Une réponse WhatsApp validée par la cave compte même si WhatsApp n'est pas relié, car la cave la copie ; elle sort du compte si le visiteur est effacé ensuite. L'heure et le mois sont ceux de la validation (`reponduLe`), la seule date gardée : l'envoi suit dans la minute, sauf pour une cave en attente de vérification. Une réponse donnée depuis le WhatsApp de la cave compte comme écrite à la main. Une réponse à la main sans brouillon n'en remplace aucun : elle ne compte que dans le délai ;
+  - point 7 : les réservations inscrites par l'assistant comptent même annulées ensuite ;
+  - point 8 : les demandes du site pas encore acceptées comptent aussi, car la cave doit les ouvrir ;
+  - les points 4 (collées ou reçues), 5, 7 et 8 ne se mesurent que depuis le 25.12.2026 : « pas compté » pour un mois fini avant, une ligne d'avertissement pour décembre 2026 ;
+  - les semaines vont du lundi au dimanche, celle en cours comprise. Un mois à venir ou d'avant l'ouverture est refusé.
 - **Critères de [[pilote]], depuis l'ouverture :** semaines avec au moins un geste d'une personne de la cave, sur les semaines écoulées ; réservations hors reprise (seuil de 30) ; lignes recopiées. « 8 sur 10 par EnCave », réservation perdue, double réservation, oui écrit, facture : « pas compté ».
 - **Tests :** cave fictive recomptée à la main, chiffre par chiffre ; mois sans rien : 0 pour ce qui se mesure, « pas compté » pour le reste ; demande validée avant la PR A : sortie du calcul des brouillons, pas rangée dans « tels quels » ; demande collée : hors du délai ; réservation prise le 31 à 23 h 30 : bon mois ; nuit du 28.3.2027 : ni trou ni doublon ; reprise exclue du point 2 et comptée à part ; demande validée deux fois : une seule, la dernière ; cave B absente du résultat ; slug inconnu ou mois mal formé : usage, code de sortie 1.
 - **Fini quand :** chaque chiffre se retrouve à la main sur la cave fictive, et la sortie se colle telle quelle dans un message à Sam.

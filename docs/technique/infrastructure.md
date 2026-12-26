@@ -81,6 +81,10 @@ Pas d'écran pour l'instant : le chef de cave lance ces commandes, avec `DATABAS
 - **L'effacement ne touche pas** : les copies de sauvegarde (30 jours), Stripe, Brevo, la boîte e-mail et le WhatsApp de la cave, ses agendas reliés, le texte libre des blocages et fermetures.
 - La fermeture d'un compte (supprimer une cave) n'existe pas encore.
 
+## Bilan d'une cave (D-152)
+
+`pnpm cave:bilan <slug> <AAAA-MM>` : les chiffres du mois et les critères du pilote, en texte à coller dans un message. Mêmes variables que l'export. Lecture seule, aucun nom de visiteur, rien n'est envoyé. « Pas compté » veut dire que la base ne le sait pas ; 0 veut dire zéro. Règles : `src/domaine/bilan/regles.ts`.
+
 ## GitHub
 
 | Quoi | État |
