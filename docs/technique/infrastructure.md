@@ -1,6 +1,6 @@
 ---
 type: infrastructure
-maj: 2026-12-25
+maj: 2026-12-26
 ---
 
 # Infrastructure en place
@@ -19,7 +19,7 @@ maj: 2026-12-25
 | Version de Node chez Vercel | 26.x (réglage par défaut du projet, lu par le connecteur Vercel le 2.12.2026) ; la CI tourne en Node 22 |
 | Protection | Les adresses `*.vercel.app` autres que la production demandent une connexion Vercel (réglage par défaut) |
 
-**Déploiements (D-044, D-045)** : seulement au merge sur `main`. Un merge qui ne touche que `docs/`, `caves/`, `.claude/`, `.github/` ou des `.md` est annulé (« Ignored Build Step »). Vérifié le 2.12.2026 : le merge de la PR #31 (doc seule) a été annulé, aucune branche de fil n'a déclenché de déploiement.
+**Déploiements (D-044, D-045)** : seulement au merge sur `main`. Un merge qui ne touche que `docs/`, `caves/`, `.claude/`, `.github/`, `factory/` ou des `.md` est annulé (« Ignored Build Step »). Vérifié le 2.12.2026 : le merge de la PR #31 (doc seule) a été annulé, aucune branche de fil n'a déclenché de déploiement.
 
 **Accès de Claude** : le connecteur Vercel du compte Claude voit le projet depuis que Sam l'a reconnecté le 2.12.2026. Il ne peut pas créer de projet (refus « forbidden »), mais il lit les déploiements, les journaux et les variables (sans leurs valeurs), et peut lancer un aperçu à la demande.
 
@@ -45,7 +45,7 @@ Installée par Sam le 2.12.2026 depuis Vercel (onglet Storage, intégration Neon
 |---|---|
 | Région | Francfort, Allemagne (`aws-eu-central-1`) |
 | Plan | Gratuit : 1 Go par projet, 100 heures de calcul par projet (source : écran d'installation de Neon dans Vercel, 2.12.2026 ; https://neon.com/pricing) |
-| « Managed Better Auth » de Neon | **désactivé** : on installe Better Auth nous-mêmes (D-040) |
+| « Managed Better Auth » de Neon | **désactivé** : la connexion est faite maison (D-075) |
 | Realtime | désactivé |
 | Environnements reliés | Production et Preview |
 | Copie de la base par déploiement | **Preview seulement** : la production écrit toujours dans la base principale |
@@ -62,7 +62,7 @@ Variables créées dans Vercel (valeurs cachées, type « sensitive ») :
 
 **Connexion (D-075)** : le back-office `/cave/<slug>` demande une connexion par code e-mail sur `/connexion`. La cave de démonstration affiche son code à l'écran ; comptes : `claire@trois-murets.example` (propriétaire), `pierre@trois-murets.example` (bureau), `lea@trois-murets.example` (accueil). La variable `ENCAVE_DEMO` est à retirer de Vercel quand la première vraie cave arrive : la cave fictive ne doit plus exister en production, puisqu'elle affiche son code à l'écran. Une vraie cave s'inscrit elle-même sur `/inscription` (D-147) ; `pnpm cave:creer` (voir `src/db/creer-cave.ts`) reste le secours ; ses codes partent par Brevo seulement quand les envois sont ouverts (D-064).
 
-**Vérification des inscriptions** — Configure `ENCAVE_EMAIL_ALERTES` avec la boîte interne d’EnCave. Après une inscription réelle, Brevo y envoie le nom, l’identifiant, l’adresse confirmée et la décision de publication selon le domaine du site au registre. Les règles de `EMAILS_MODE` s’appliquent (essai sans envoi, test redirigé). Si l’envoi échoue ou si la configuration manque, consulte les journaux du serveur. Un échec de l’alerte ne change pas la décision.
+**Vérification des inscriptions** — `ENCAVE_EMAIL_ALERTES` donne la boîte interne d’EnCave (posée le 25.12.2026). Après une inscription réelle, Brevo y envoie le nom, l’identifiant, l’adresse confirmée et la décision de publication selon le domaine du site au registre. Les règles de `EMAILS_MODE` s’appliquent (essai sans envoi, test redirigé). Si l’envoi échoue ou si la configuration manque, consulte les journaux du serveur. Un échec de l’alerte ne change pas la décision.
 
 D-125 publie immédiatement la cave si le domaine enregistrable de l’adresse confirmée correspond au site du registre, si le nom correspond à la fiche, que le code a été envoyé en mode réel et que le domaine est propre à cette fiche, hors messageries, sites tiers et exceptions de D-125. Les confirmations, rappels et remerciements des visites déjà commencées sont clos à la validation. Sinon, la cave prépare ses offres en privé. Liste les fiches réservées avec `pnpm cave:attente` et vérifie l’identité auprès de la cave. Les messages aux visiteurs restent en file jusqu’au prochain envoi après validation ou à la tâche du soir. Sous 24 h, lance `pnpm cave:valider <slug>` pour publier ou `pnpm cave:valider <slug> --refuser` pour libérer la fiche et garder la cave privée. Pour retirer une cave publiée à tort, lance `pnpm cave:valider <slug> --suspendre`, puis `pnpm cave:valider <slug> --refuser` si l’inscription est frauduleuse. Pour la republier après vérification, lance `pnpm cave:valider <slug>`. Les démos restent publiques et les nouvelles démos ne réservent aucune fiche.
 
@@ -87,25 +87,27 @@ Pas d'écran pour l'instant : le chef de cave lance ces commandes, avec `DATABAS
 |---|---|
 | Repo | `EnCave-organization/EnCave`, privé |
 | CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` |
-| Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039) |
+| Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039, D-138) |
 | Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` posés par Sam le 25.12.2026, première copie réussie le même jour ([[sauvegarde]]) |
 | Suppression des branches après merge | à cocher par Sam (Settings, General, « Automatically delete head branches ») |
 | Protection de `main` (CI obligatoire avant merge) | à régler par Sam (Settings, Branches, règle `main`, « Require status checks to pass » avec « Types, lint et tests ») |
 
 Les fils de Claude ne peuvent pas changer les réglages du repo : c'est Sam qui les fait.
 
-## À venir (comptes au nom de Sam)
+## Comptes et réglages au nom de Sam
 
-| Quoi | Pour quoi | Où le ranger |
+> État des variables Vercel lu le 26.12.2026.
+
+| Quoi | Pour quoi | Où et état |
 |---|---|---|
-| Clé OpenRouter `encave`, avec une limite de dépense (5 $ par exemple) | Traduction et rédaction des offres (E1.7), dictée (E1.8) | Vercel, variable `OPENROUTER_API_KEY` |
-| Domaine `encave.ch` | Adresse de l'application et e-mails | Chez Infomaniak (registraire et DNS). Le DNS pointe déjà sur Vercel : `@` en A `76.76.21.21`, `www` en CNAME `cname.vercel-dns.com` ; MX Infomaniak et TXT Brevo à garder. Le domaine est relié à l'ancien projet Vercel `encave-app` (page « bientôt » de la V3) : à déplacer vers `encave` (D-116, étapes dans la PR). Ensuite `VERCEL_PROJECT_PRODUCTION_URL` vaut `encave.ch` au déploiement suivant : liens des e-mails, codes QR, avis Stripe et métadonnées suivent seuls. Pour WhatsApp, l'adresse du webhook chez Meta devient `https://encave.ch/api/whatsapp` |
+| Clé OpenRouter `encave` | Traduction et rédaction des offres (E1.7), dictée (E1.8), assistant (E6) | **Posée** depuis le 2.12.2026 : Vercel, `OPENROUTER_API_KEY` (production et preview) |
+| Domaine `encave.ch` | Adresse de l'application et e-mails | Chez Infomaniak (registraire et DNS). Le DNS pointe déjà sur Vercel : `@` en A `76.76.21.21`, `www` en CNAME `cname.vercel-dns.com` ; MX Infomaniak et TXT Brevo à garder. Le domaine est relié à l'ancien projet Vercel `encave-app` (page « bientôt » de la V3) : à déplacer vers `encave` (D-116, étapes dans [[progression]]). Ensuite `VERCEL_PROJECT_PRODUCTION_URL` vaut `encave.ch` au déploiement suivant : liens des e-mails, codes QR, avis Stripe et métadonnées suivent seuls. Pour WhatsApp, l'adresse du webhook chez Meta devient `https://encave.ch/api/whatsapp` |
 | Compte Brevo (gratuit, 300 e-mails par jour) | E-mails aux visiteurs et alertes à la cave (E4, D-064) | Ouvert par Sam le 4.12.2026. Vercel (production et preview) : `BREVO_API_KEY` (sensitive, droits e-mails transactionnels seulement), `EMAILS_MODE=test`, `EMAILS_ADRESSES_TEST` (adresse de Sam : tout e-mail y est redirigé, D-082). `EMAILS_EXPEDITEUR=samuel@encave.ch` (vérifié chez Brevo par Sam le 5.12.2026, premier e-mail livré). Signature DKIM d'`encave.ch` : enregistrement présent dans le DNS (vu le 25.12.2026). `EMAILS_MODE=reel` seulement sur décision de Sam |
-| Application Meta d'EnCave, « fournisseur technique » WhatsApp (D-113) | Relier le WhatsApp Business de chaque cave, recevoir et envoyer ses messages | Vercel : `WHATSAPP_APP_ID`, `WHATSAPP_APP_SECRET` (sensitive), `WHATSAPP_CONFIG_ID` (configuration de l'inscription intégrée), `WHATSAPP_JETON_VERIFICATION` (au hasard), `WHATSAPP_CLE` (32 octets en base64 : `openssl rand -base64 32`, ne plus la changer ensuite), `WHATSAPP_MODE=test` et `WHATSAPP_NUMEROS_TEST` (numéro de Sam). Webhook chez Meta : `https://encave-ashen.vercel.app/api/whatsapp`, champs `messages` et `smb_message_echoes`. Sans ces variables, la carte WhatsApp dit « Bientôt » et le webhook répond 404. `WHATSAPP_MODE=reel` seulement sur décision de Sam |
-| Secret des messages entrants (E6.1) | Porte `/api/demandes/entrant` pour la boîte e-mail et WhatsApp reliées (D-076) | Vercel : `ENCAVE_SECRET_ENTRANT` (au hasard, 32 caractères ou plus). Sans lui, la porte reste fermée (401) |
-| Adresse des alertes | Bilan du soir en cas d’échec ou de remboursement en attente | `ENCAVE_EMAIL_ALERTES` dans Vercel. Sans adresse, aucun bilan par e-mail. Les modes essai et test suivent les règles des autres e-mails |
+| Application Meta d'EnCave, « fournisseur technique » WhatsApp (D-113) | Relier le WhatsApp Business de chaque cave, recevoir et envoyer ses messages | **À faire.** Vercel : `WHATSAPP_APP_ID`, `WHATSAPP_APP_SECRET` (sensitive), `WHATSAPP_CONFIG_ID` (configuration de l'inscription intégrée), `WHATSAPP_JETON_VERIFICATION` (au hasard), `WHATSAPP_CLE` (32 octets en base64 : `openssl rand -base64 32`, ne plus la changer ensuite), `WHATSAPP_MODE=test` et `WHATSAPP_NUMEROS_TEST` (numéro de Sam). Webhook chez Meta : `https://encave-ashen.vercel.app/api/whatsapp`, champs `messages` et `smb_message_echoes`. Sans ces variables, la carte WhatsApp dit « Bientôt » et le webhook répond 404. `WHATSAPP_MODE=reel` seulement sur décision de Sam |
+| Secret des messages entrants (E6.1) | Porte `/api/demandes/entrant` pour la boîte e-mail et WhatsApp reliées (D-076) | Pas posé. Vercel : `ENCAVE_SECRET_ENTRANT` (au hasard, 32 caractères ou plus). Sans lui, la porte reste fermée (401) |
+| Adresse des alertes | Bilan du soir en cas d’échec ou de remboursement en attente | **Posée** le 25.12.2026 : `ENCAVE_EMAIL_ALERTES` dans Vercel (production). Sans adresse, aucun bilan par e-mail. Les modes essai et test suivent les règles des autres e-mails |
 | Contact d'aide pour les caves | « Un souci ? » dans « Plus » et en bas du menu, page `/cave/<slug>/aide` | Vercel : `ENCAVE_AIDE_TELEPHONE` (posé le 25.12.2026, production) et `ENCAVE_AIDE_WHATSAPP` (un numéro seul, espaces permis), `ENCAVE_AIDE_DELAI` (la fin de la phrase « On te répond … », par exemple « le jour même, samedi compris »), `NEXT_PUBLIC_CONTACT_EMAIL` (sert aussi de contact sur la vitrine). Aucune n'est obligatoire : ce qui manque ou est mal écrit ne s'affiche pas, et sans aucun contact le lien et la page disparaissent. Une cave de démonstration, ouverte à tous, ne montre que l'e-mail |
-| Secret de la tâche du soir | Rappels, résumé du soir, reprise des envois (Vercel Cron, `vercel.json`) | Vercel : `CRON_SECRET` (au hasard, 32 caractères ou plus). Sans lui, la tâche refuse de tourner |
-| Clé du formulaire en ligne (facultative) | Signer le jeton du module de réservation (E5.8, D-072) | Vercel : `ENCAVE_SECRET_FORMULAIRE` (au hasard, 32 caractères ou plus). Sans elle, la clé est dérivée de `DATABASE_URL` : rien à faire pour démarrer |
+| Secret de la tâche du soir | Rappels, résumé du soir, reprise des envois (Vercel Cron, `vercel.json`) | **Posé** le 25.12.2026 : Vercel, `CRON_SECRET` (production). Premier passage le soir même, sans erreur. Sans lui, la tâche refuse de tourner |
+| Clé du formulaire en ligne (facultative) | Signer le jeton du module de réservation (E5.8, D-072) | Pas posée. Vercel : `ENCAVE_SECRET_FORMULAIRE` (au hasard, 32 caractères ou plus). Sans elle, la clé est dérivée de `DATABASE_URL` : rien à faire pour démarrer |
 
 **Premiers pas (D-099, D-102)** : `ENCAVE_DEMO=oui` ouvre aussi le chemin d'essai de l'inscription (adresses `.example`, code à l'écran, cave de démonstration). À retirer de Vercel à la première vraie cave. Les modèles d'offre sont dans la table `modeles_offre` (migration 0016).

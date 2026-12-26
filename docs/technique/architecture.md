@@ -1,7 +1,7 @@
 ---
 type: architecture
 decision: D-040
-maj: 2026-12-25
+maj: 2026-12-26
 ---
 
 # Architecture de l'application EnCave
@@ -19,8 +19,8 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 
 ```
  Vigneron (téléphone)   Bureau (ordinateur)   Visiteur (fr/de/en)
-   app installée          navigateur            page de réservation
-   (PWA)                                        ou module sur le site (L2)
+   navigateur             navigateur            page de réservation
+                                                ou module sur le site
         \                    |                    /
          \                   |                   /
           ┌──────────────────────────────────────┐
@@ -32,8 +32,8 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
      Postgres Neon    Fichiers       Services externes
      (Francfort)      Vercel Blob    Brevo (e-mails), OpenRouter (IA :
      cloisonné        (Francfort)    Mistral, Claude…), Google/Outlook
-     par cave                        Agenda, plus tard WhatsApp,
-                                     Stripe, portails, boutiques
+     par cave                        Agenda, Stripe (test), WhatsApp
+                                     (dormant), plus tard portails, boutiques
 ```
 
 ## Les briques et leur coût
@@ -46,7 +46,7 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 | Photos des offres | Vercel Blob, store à Francfort | 0 $ | moins de 1 $ / mois |
 | Connexion des utilisateurs | Code par e-mail et sessions dans notre base (D-075) | 0 $ | 0 $ |
 | E-mails | Brevo (entreprise française, données dans l'UE) | 0 $ (300 e-mails par jour) | 0 $ jusqu'à ~10 caves |
-| IA (traductions, plus tard l'assistant) | OpenRouter (crédits de Sam), Mistral 5 Flash par défaut (D-129), appelé directement (`fetch`) | moins de 1 $ | 1 à 5 $ / mois (L1), pris sur les crédits |
+| IA (traductions, dictée, assistant) | OpenRouter (crédits de Sam), Mistral 5 Flash par défaut (D-129), appelé directement (`fetch`) | moins de 1 $ | 1 à 5 $ / mois (L1), pris sur les crédits |
 | Dictée vocale (E1.8) | Mistral Voxtral, via OpenRouter | moins de 0,10 $ | moins de 1 $ / mois |
 | Tâches planifiées | Vercel Cron | 0 $ | 0 $ |
 | Code, CI, relecture | GitHub (repo privé, Actions) | 0 $ | 0 $ |
@@ -60,9 +60,9 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 ### Une seule application pour tout le monde
 Le vigneron, le bureau et le visiteur lisent et écrivent les mêmes données, surtout le même compteur de places (« une seule vérité pour les places », section 9 de la référence). Une seule application, c'est un seul déploiement, une seule base et un seul jeu de tests : le plus simple pour un projet mené seul (garde-fou 3).
 
-- **Le vigneron** installe l'application sur l'écran d'accueil de son téléphone (PWA : une application web qui s'installe comme une application, sans App Store). Pas de 99 $ par an chez Apple, pas de validation de store. La liste du jour reste lisible avec peu de réseau grâce au cache du téléphone (E7).
+- **Le vigneron** ouvre l'application dans le navigateur de son téléphone. L'installation sur l'écran d'accueil (PWA : une application web qui s'installe comme une application, sans App Store) viendra avec l'alerte sur le téléphone (E4.7, D-145) : le code n'a encore ni manifeste ni cache hors réseau. Pas de 99 $ par an chez Apple, pas de validation de store.
 - **Le bureau** utilise la même application dans son navigateur, avec des écrans larges.
-- **Le visiteur** réserve sur une page hébergée (`encave.ch/<cave>`) ; en L2, le module collé sur le site de la cave ouvre cette même page dans une fenêtre.
+- **Le visiteur** réserve sur une page hébergée (`/r/<cave>`) ; le module collé sur le site de la cave ouvre cette même page dans une fenêtre.
 
 ### Next.js et Vercel
 Next.js mêle écrans et serveur dans un même projet en TypeScript, et Vercel met la production à jour à chaque merge sur `main`. Pas d'aperçu automatique par PR (D-044) : le plan gratuit limite à 100 déploiements par jour, aperçus compris. Un aperçu se lance à la demande quand Sam veut voir un écran. Vercel est déjà relié au compte Claude (connecteur), et la référence le proposait. Les fonctions tournent à Francfort (`fra1`), à côté de la base.
@@ -97,22 +97,22 @@ Depuis D-100, les agendas sont reliés par iCal. EnCave lit le flux de la cave p
 - **Voix** : Claude ne transcrit pas l'audio. Mistral Voxtral Mini Transcribe 3.1 (`mistralai/voxtral-mini-transcribe-3-1`, entreprise française, sorti le 21.12.2026, D-129), via OpenRouter, au même prix que la version 3 : environ 0,00385 $ la minute à l'adresse européenne (0,0000641667 $ la seconde, relevé le 25.12.2026 ; 0,0035 $ à l'adresse mondiale).
 - Les outils d'EnCave (disponibilités, créer une réservation…) seront exposés comme un serveur MCP : l'assistant s'en sert, et c'est une brique vendable (garde-fou 4).
 
-### Paiement (L4, D-066)
-Stripe Connect pressenti : un compte Stripe par cave, la cave est le commerçant et l'argent va directement sur son compte, EnCave ne le détient jamais (règle E8). TWINT et cartes. Cartes suisses : 2,9 % + 0,30 CHF par paiement, frais payés par la cave, sans commission EnCave. Le frais TWINT de Stripe n'est pas publié : avant de coder E8, comparatif avec Payrexx (TWINT 1,3 % annoncé). Jusqu'en L4, les réservations se paient sur place. Rien à payer pour EnCave avant L4.
+### Paiement (D-066, D-079)
+Stripe Connect, codé et en mode test (D-079, D-083) : un compte Stripe par cave, la cave est le commerçant et l'argent va directement sur son compte, EnCave ne le détient jamais (règle E8). TWINT et cartes. Frais pris par Stripe sur le compte de la cave, sans commission EnCave : cartes suisses 2,9 % + 0,30 CHF, TWINT 1,9 % + 0,30 CHF ([[bascule-reel]]). Payrexx est écarté : son offre plateforme commence à 199 CHF par mois. Une vraie cave se fait payer sur place tant que le mode réel n'est pas ouvert par Sam.
 
-### Intégrations futures
-Chaque service externe a son dossier `src/connecteurs/<service>/`, avec la même forme : connexion du compte, réception (adresse webhook `/api/webhooks/<service>`), envoi. On peut ainsi en ajouter un sans toucher au reste.
+### Intégrations
+Chaque service externe a son dossier `src/connecteurs/<service>/`. Quand il nous écrit, sa porte est sous `src/app/api/` (`/api/paiement/stripe`, `/api/whatsapp`). On peut ainsi en ajouter un sans toucher au reste.
 
-| Intégration | Comment | Quand |
+| Intégration | Comment | État |
 |---|---|---|
-| WhatsApp (assistant du vigneron, alertes E4.4) | API WhatsApp Cloud de Meta, en direct (sans intermédiaire payant) ; conversations facturées par Meta | L3 ; demande de compte à lancer dès L1 |
-| Gmail et Outlook (lecture des demandes) | API Gmail et Microsoft Graph ; vérification de sécurité Google | L3 |
-| Module pour WordPress, Wix, HTML | Script de quelques Ko, sans dépendance, qui ouvre la page hébergée | L2 |
+| WhatsApp (assistant du vigneron, alertes E4.4) | API WhatsApp Cloud de Meta, en direct (sans intermédiaire payant) ; conversations facturées par Meta | WhatsApp de la cave relié : codé, dormant jusqu'à l'application Meta de Sam (D-113). Alertes E4.4 : pas codées |
+| Gmail et Outlook (lecture des demandes) | API Gmail et Microsoft Graph ; vérification de sécurité Google | Pas codé (E6.1) ; en attendant, la cave colle le message reçu |
+| Module pour WordPress, Wix, HTML | Script de quelques Ko, sans dépendance, qui ouvre la page hébergée (`public/module.js`) | En ligne (E5) |
 | Portails (valais.ch, offices du tourisme, Caves ouvertes) | Flux iCal et fiche prête à envoyer, connexion directe là où elle existe | Rang 2 |
 | GetYourGuide, Winalist | API partenaires, conditions à vérifier | Rang 2 |
 | Shopify, WooCommerce, Wix Stores | API publiques et webhooks de commandes | Rang 4 |
 
-Pour l'alerte WhatsApp à la cave (E4.4), la L1 livre l'alerte par e-mail ; WhatsApp s'ajoute dès que le compte Meta d'EnCave est validé : l'alerte part du numéro d'EnCave vers le WhatsApp habituel de la cave, qui n'ouvre aucun compte professionnel pour ça (D-065). Le WhatsApp professionnel de la cave ne sert qu'à E6, si elle veut que l'assistant reçoive ses demandes de visiteurs.
+Pour l'alerte à la cave (E4.4), l'e-mail est en ligne ; WhatsApp s'ajoute dès que le compte Meta d'EnCave est validé : l'alerte part du numéro d'EnCave vers le WhatsApp habituel de la cave, qui n'ouvre aucun compte professionnel pour ça (D-065). Le WhatsApp professionnel de la cave ne sert qu'à E6, si elle veut que l'assistant reçoive ses demandes de visiteurs.
 
 ## Données et nLPD
 
@@ -134,18 +134,21 @@ Vercel, Neon et OpenRouter sont des sociétés américaines : les données sont 
 ```
 src/
   app/                 écrans (Next.js)
-    (vigneron)/        application téléphone
-    (bureau)/          back-office ordinateur
-    [cave]/            page de réservation publique
-    api/webhooks/      réceptions des services externes
+    (vitrine)/         la vitrine et la démo filmée
+    cave/[slug]/       l'application de la cave, téléphone et ordinateur
+    r/[slug]/          page de réservation publique
+    v/[slug]/[jeton]/  lien personnel du visiteur
+    flux/              agenda de la cave au format iCal
+    connexion/, inscription/, premiers-pas/
+    api/               tâche du soir, Stripe, WhatsApp, demandes reçues
   domaine/             règles métier pures, testées sans base
                        (places, créneaux, statuts, annulations)
   db/                  tables Drizzle, migrations, cloisonnement
   connecteurs/         un dossier par service externe
-tests/                 tests d'intégration et Playwright
+  composants/, lib/, styles/
+public/module.js       le module à coller sur le site d'une cave
+tests/e2e/             parcours Playwright ; les tests Vitest sont à côté du code
 ```
-
-Le module pour les sites (L2) viendra dans un dossier `module/` séparé.
 
 L’interface utilise Tailwind CSS v4 et les icônes de lucide-react. Zod valide les saisies et ical.js lit les fichiers d’agenda.
 
@@ -153,8 +156,8 @@ L’interface utilise Tailwind CSS v4 et les icônes de lucide-react. Zod valide
 
 - **Vitest** pour les règles métier et l'accès à la base (sur un vrai Postgres), **Playwright** pour les parcours à 390 px de large.
 - Tests écrits avant le code (méthode de la référence, section 12), dont, dès E1 : le cloisonnement entre caves et l'absence de double réservation sous accès simultanés.
-- **CI GitHub Actions** sur chaque PR : vérification des types, lint, tests. Elle ne consomme aucun déploiement Vercel.
-- **Déploiements Vercel (D-044)** : seulement au merge sur `main`, et pas quand le merge ne touche que `docs/`, `caves/`, `.claude/`, `.github/` ou des fichiers `.md` (commande `ignoreCommand` de `vercel.json`, élargie par D-045). Les déploiements de branches sont coupés (`git.deploymentEnabled`). Un aperçu se lance à la demande, par le connecteur Vercel, quand Sam veut voir un écran. Limite du plan gratuit : 100 déploiements par jour (https://vercel.com/docs/limits).
+- **CI GitHub Actions** sur chaque PR : vérification des types, lint, tests, parcours Playwright. Elle ne consomme aucun déploiement Vercel.
+- **Déploiements Vercel (D-044)** : seulement au merge sur `main`, et pas quand le merge ne touche que `docs/`, `caves/`, `.claude/`, `.github/`, `factory/` ou des fichiers `.md` (commande `ignoreCommand` de `vercel.json`, élargie par D-045). Les déploiements de branches sont coupés (`git.deploymentEnabled`). Un aperçu se lance à la demande, par le connecteur Vercel, quand Sam veut voir un écran. Limite du plan gratuit : 100 déploiements par jour (https://vercel.com/docs/limits).
 - Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright à 390 px), `pnpm lint`, `pnpm typecheck`. CI : `.github/workflows/ci.yml`. Socle posé le 2.12.2026 (D-045).
 
 ## Ce qui attend Sam

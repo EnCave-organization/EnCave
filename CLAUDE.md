@@ -19,7 +19,7 @@ et devenir la référence agentique du vin en Suisse, en partant du Valais (D-14
 2. Devenir très bon en IA et en agents, et vendre cette compétence à terme.
 
 ## Le produit
-**EnCave est le gestionnaire de réservations des caves valaisannes** : dégustations, visites, événements, forfaits. Tout est décrit dans `docs/produit/reference-encave.md`, la seule référence du produit (D-036). Ce repo est celui du produit : sa doc, ses maquettes et, bientôt, son code.
+**EnCave est le gestionnaire de réservations des caves valaisannes** : dégustations, visites, événements, forfaits. Tout est décrit dans `docs/produit/reference-encave.md`, la seule référence du produit (D-036). Ce repo est celui du produit : sa doc, ses maquettes et son code.
 
 ## Garde-fous
 1. **Le terroir d'abord.** Un choix qui éloigne du vin et du Valais est refusé.
@@ -66,7 +66,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 - **Fin de thread** : pas de skill, la liste est dans `.claude/rules/chef-de-cave.md` (D-133).
 
 ## Routines
-Neuf tâches à heure fixe travaillent sans que Sam demande : deux font avancer la roadmap, six entretiennent le projet, une raconte la journée en vidéo. Consignes, horaires et limites dans `.claude/routines.md` (D-136, D-142, D-155).
+Neuf tâches à heure fixe travaillent sans que Sam demande : deux font avancer le projet, six entretiennent le projet, une raconte la journée en vidéo. Consignes, horaires et limites dans `.claude/routines.md` (D-136, D-142, D-155).
 
 ## Structure du repo
 ```
@@ -79,19 +79,21 @@ docs/instructions-projet.md   instructions du Claude Project
 docs/produit/                 la référence produit (D-036), plans des epics, roadmap, vision
 docs/technique/               architecture, ce qui tourne, sauvegarde, passage en réel, accès Google, relecture des PR
 docs/design-system/           design system de l'application : tokens, composants, règles
-docs/maquettes/               maquettes validées ; `app/` : maquette cliquable de E1 à E8 (D-048)
+docs/maquettes/               maquettes ; `app/` : maquette cliquable de E1 à E8 (D-048)
 docs/recherche/               écosystème d'une cave, carte des 343 caves, étude de marché, connexion
 docs/tests-metier/            terrain des agents testeurs et points ouverts
 docs/skills-tiers/            sources et licences des skills tiers
 factory/                      l'étage 3D des agents, en direct (D-139), module autonome à recopier pour une autre app (D-131)
 caves/                        fiches caves et registre.csv
 src/app/                      l'application Next.js (écrans)
+src/domaine/, src/db/, src/connecteurs/   règles métier, base et migrations, services externes
+scripts/                      terrain d'essai, mesure de vitesse, banc d'essai de l'IA, vidéos
 tests/e2e/                    parcours Playwright (390 px)
 .claude/                      agents, rules, skills, routines, settings
-.github/workflows/            CI (types, lint, tests) et relecture Claude des PR
+.github/workflows/            CI (types, lint, tests), relecture Claude des PR, sauvegarde de nuit
 vercel.json                   déploiement : main seulement, à Francfort (D-044)
 ```
-Le code du produit vit ici depuis le 2.12.2026 (socle : une page « EnCave », D-045). Pile technique (D-040, détail dans `docs/technique/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, connexion maison par code e-mail (D-075), Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, construit l'application), `pnpm lint`, `pnpm typecheck`. Next.js 16 diffère de ce que tu connais : lis `AGENTS.md` avant d'écrire du code.
+Le code du produit vit ici depuis le 2.12.2026 (D-045) ; le rang 1 est en ligne. Pile technique (D-040, détail dans `docs/technique/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, connexion maison par code e-mail (D-075), Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, construit l'application), `pnpm lint`, `pnpm typecheck`. Next.js 16 diffère de ce que tu connais : lis `AGENTS.md` avant d'écrire du code.
 
 **Performance :** l'application doit rester rapide sur téléphone à chaque epic. Budgets et mesure avant et après dans `.claude/rules/performance.md` (D-057).
 
