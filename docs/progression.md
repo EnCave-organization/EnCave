@@ -165,9 +165,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Restes dans [[tests-metier/points-ouverts]]. Conditions et confidentialité définitives, avec l'identité donnée par Sam (D-159).
 
 ### Avant
-- 25.12.2026 — La suite du MVP codée en un soir : les sept PR de [[produit/plans/mvp-suite]].
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 25.12.2026 — La suite du MVP codée en un soir : les sept PR de [[produit/plans/mvp-suite]].
 - 25.12.2026 — Pilote, MVP et Suisse : corrections pour le pilote (D-141, D-151), conditions (D-127, D-130), trois caves choisies par Sam (D-148), MVP (D-146, D-147), cap suisse (D-149, D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
 - 25.12.2026 — L'assistant de la cave discute, cherche dans EnCave et prépare des fiches à valider (D-143). À suivre : les vraies questions d'une cave pilote, la durée des réponses.
 - 25.12.2026 — Organisation : fin de T3 Code (D-132), skills et agents revus (D-133 à D-135, D-140), neuf routines (D-136, D-142, D-155), `docs/` rangé (D-137), relectures de PR (D-138), étage 3D en direct (D-131, D-139), `directeur-produit` (D-144). **À juger :** la relecture automatique après 10 PR, les routines d'avancement après une semaine, le `directeur-produit` et la vidéo du jour après deux semaines. À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
