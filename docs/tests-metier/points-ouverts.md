@@ -1,6 +1,6 @@
 ---
 type: suivi
-maj: 2026-12-25
+maj: 2026-12-26
 ---
 
 # Tests métier : ce qui reste ouvert
@@ -25,6 +25,9 @@ maj: 2026-12-25
 | L'adresse `/#prix` ouvre la vitrine bien au-dessus des prix (390 px, l'écran grandit après l'arrivée) | Vitrine | 25.12 |
 | La page de réservation ne mène pas à la politique de confidentialité d'EnCave (en français seulement) : lien et traductions à prévoir | Page de réservation | 25.12 |
 | Une rangée de filtres ou d'onglets qui défile sans le montrer | Téléphone, partout | 3.12 |
+| Aller directement à un mois, sans les faire défiler | Agenda | 25.12 |
+| « Prochaine visite » ne s'ouvre pas au toucher | Aujourd'hui | 25.12 |
+| « 1 libres » au lieu de « 1 libre » | Nouvelle réservation | 25.12 |
 
 ## La semaine dans une cave ordinaire (25.12.2026)
 Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit points sur les messages sont corrigés (D-156), et le même jour les informations pratiques, le téléphone de la cave, les phrases d'une cave en attente, le retrait d'une fermeture et l'heure passée proposée le soir. Restent :

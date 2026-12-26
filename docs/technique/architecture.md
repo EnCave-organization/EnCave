@@ -13,7 +13,7 @@ maj: 2026-12-26
 
 **Une seule application web Next.js, hébergée sur Vercel à Francfort, avec une base Postgres à Francfort cloisonnée par cave.** Elle sert les trois usages : le vigneron sur son téléphone, le bureau sur ordinateur, le visiteur en français, allemand et anglais.
 
-Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût au lancement de la cave pilote : **environ 25 $ par mois**, dont 20 $ pour Vercel Pro (à trancher par Sam, voir plus bas).
+Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût au lancement de la cave pilote : **environ 25 $ par mois**, dont 20 $ pour Vercel Pro (accepté par Sam, D-041, voir plus bas).
 
 ## Le schéma
 

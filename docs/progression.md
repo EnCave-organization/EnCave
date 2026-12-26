@@ -108,6 +108,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Décision à noter : règle de renvoi d'un formulaire (précise D-126).
 - Banc d'essai de l'IA (`pnpm ia:banc`) jamais lancé : attend une clé OpenRouter plafonnée de Sam. Ses contrôles de fidélité sont des indices, pas des preuves. Voix et lecture d'un message de visiteur pas encore essayées en réel depuis D-129.
 - Sauvegarde : premier passage de nuit complet à constater (GitHub peut le lancer des heures après 2 h 17), puis restauration d'essai à la main.
+- Étage en direct (D-139) : la correction de l'erreur que Sam avait vue sur son téléphone reste à confirmer. L'adresse de la page est dans `factory/README.md`.
+- Routines : premier passage encore à constater pour « Ménage du code », « Casseur d'app », « Registre des caves » et « Point du lundi ».
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
@@ -121,6 +123,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
 - Fermeture d'un compte de cave à prévoir. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo. Réponse à une demande ouverte sur deux écrans : l'ancien brouillon peut encore partir après qu'un collègue a écrit la sienne (relecture de la PR #176) ; même remède.
+- Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:448`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
 - Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait.
@@ -137,6 +140,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Deux PR vertes séparément peuvent casser ensemble : fusionner `main` dans la branche et relancer la CI avant de merger la seconde.
 - Un contrôle écrit sur une hypothèse se vérifie au premier lancement réel : le faire tôt.
 - Tests Playwright : arrondir les mesures au centième, attendre un signal propre à la page d'arrivée.
+- Après un build, tuer l'ancien `next-server` : il peut servir un CSS disparu.
 - Un prix d'API peut cacher une remise, un modèle un raisonnement obligatoire : lire sa fiche complète.
 - Vérifier avant d'affirmer une limite. Une règle écrite n'est pas un contrôle.
 - Le registre des décisions se compare à son historique avant une clôture importante (D-122).
@@ -158,7 +162,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - E-mail du bilan du mois maquetté et validé par Sam (D-158).
 
 ### 25.12.2026 — Pilote, MVP et Suisse
-- Corrections de l'application pour le pilote (D-141, D-151), trois caves choisies par Sam (D-148), MVP cadré (D-146, D-147).
+- Corrections de l'application pour le pilote (D-141, D-151), conditions du pilote (D-127, D-130), trois caves choisies par Sam (D-148), MVP cadré (D-146, D-147).
 - Cap suisse choisi par Sam (D-149), préparation à 1, 3 et 5 ans (D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
 
 ### 25.12.2026 — L'assistant discute
@@ -168,7 +172,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Une ligne par période ; le détail est dans [[decisions]].
 
 - 25.12.2026 — Organisation : fin de T3 Code (D-132), skills et agents revus (D-133 à D-135, D-140), neuf routines (D-136, D-142, D-155), `docs/` rangé (D-137), relectures de PR (D-138), étage 3D en direct (D-131, D-139), `directeur-produit` (D-144). **À juger :** la relecture automatique après 10 PR, les routines d'avancement après une semaine, le `directeur-produit` et la vidéo du jour après deux semaines. À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
-- 23 et 24.12.2026 — Chef de cave permanent (D-118), audit à trois modèles et 14 PR de correction (#126 à #139), conditions du pilote (D-127, D-130).
+- 23 et 24.12.2026 — Chef de cave permanent (D-118), audit à trois modèles et 14 PR de correction (#126 à #139).
 - 16 au 18.12.2026 — Roadmap sur 5 ans et vision 2031 (D-110, D-111), page de la cave enrichie et lisible par les IA (D-112, D-116), WhatsApp direct dormant (D-113), plan de la fiche Google (D-114).
 - 4 au 6.12.2026 — Stripe et Brevo en test (D-082, D-083), refonte du back-office (D-084 à D-091), prix et vitrine (D-092 à D-097), inscription en libre-service (D-099, D-102), agendas iCal (D-100), film de démo (D-103), retours de Sam et audit du code (D-106 à D-109).
 - 2 et 3.12.2026 — Référence produit (D-036), pile technique et socle (D-040 à D-046), E1 à E8 en code (D-049 à D-080).
