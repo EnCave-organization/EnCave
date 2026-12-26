@@ -1,7 +1,7 @@
 /**
  * Référence, sections 9 et 12 : « une cave peut exporter toutes ses données » et « la cave supprime
- * les données d'un visiteur en un geste ». Sans écran pour l'instant : `pnpm cave:exporter` et
- * `pnpm cave:effacer-visiteur`, lancées par le chef de cave. Tout se lit et s’écrit sous le cloisonnement (cave déclarée, rôle applicatif).
+ * les données d'un visiteur en un geste ». Lancées par le chef de cave : `pnpm cave:exporter` (tout, en JSON) et
+ * `pnpm cave:effacer-visiteur`. Le propriétaire télécharge lui-même réservations et visiteurs (`export-donnees.ts`). Tout se lit et s’écrit sous le cloisonnement (cave déclarée, rôle applicatif).
  */
 import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";

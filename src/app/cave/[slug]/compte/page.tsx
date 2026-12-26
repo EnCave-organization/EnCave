@@ -1,12 +1,19 @@
+import { Download } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import { sessionCourante } from "@/app/acces";
-import { LIBELLES_ROLE, DESCRIPTIONS_ROLE, pageDeDepart } from "@/domaine/connexion/regles";
+import { LIBELLES_ROLE, DESCRIPTIONS_ROLE, pageDeDepart, peutAcceder } from "@/domaine/connexion/regles";
 import { Deconnexion } from "./deconnexion";
 import { caveOu404 } from "../donnees";
 import { remettreDemoAction } from "./actions";
 
 export const metadata = { title: "Mon compte · EnCave" };
+
+const FICHIERS = [
+  { fichier: "reservations", nom: "Réservations", aide: "Toutes, annulées comprises, avec tes notes.", action: "Télécharger mes réservations" },
+  { fichier: "visiteurs", nom: "Visiteurs", aide: "Leurs coordonnées et leur accord pour recevoir des nouvelles.", action: "Télécharger mes visiteurs" },
+];
 
 /** Qui est connecté, son rôle, ses autres caves ; se déconnecter (D-075). Ouvert à tous les rôles. */
 export default async function PageCompte({ params, searchParams }: PageProps<"/cave/[slug]/compte">) {
@@ -51,6 +58,25 @@ export default async function PageCompte({ params, searchParams }: PageProps<"/c
                   </span>
                 </Lien>
               ))}
+            </section>
+          )}
+          {peutAcceder(cave.acces.role, "donnees") && (
+            <section className="ec-card">
+              <h2 className="ec-card-title">Mes données</h2>
+              {FICHIERS.map((f) => (
+                <div key={f.fichier} className="line">
+                  <span className="t">
+                    <b>{f.nom}</b>
+                    <span>{f.aide}</span>
+                  </span>
+                  {/* Un `Lien` préchargerait le fichier et écrirait au journal sans clic. */}
+                  <a className="ec-btn" href={`/cave/${slug}/compte/export?fichier=${f.fichier}`} aria-label={f.action} download>
+                    <Icone icone={Download} />
+                    Télécharger
+                  </a>
+                </div>
+              ))}
+              <p className="ec-help">Deux fichiers qui s&apos;ouvrent dans Excel. Ils contiennent des données personnelles : garde-les pour toi.</p>
             </section>
           )}
           {cave.demonstration && cave.acces.role === "proprietaire" && (
