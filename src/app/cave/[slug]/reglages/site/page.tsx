@@ -21,7 +21,7 @@ const PLATEFORMES = {
       "Touche « Copier le code » ci-dessus.",
       "Dans WordPress, ouvre « Pages », choisis ta page et touche « Modifier ».",
       "À l’endroit voulu, touche +, cherche « HTML personnalisé » et choisis ce résultat.",
-      "Touche « Modifier le HTML » si tu le vois, colle le code, puis touche « Mettre à jour ». Publie la page.",
+      "Touche « Modifier le HTML » si tu le vois, colle le code, puis « Mettre à jour ». Enfin, en haut de la page, touche « Enregistrer » ou « Publier ».",
     ],
   },
   wix: {
@@ -148,7 +148,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                 </ol>
                 {plateforme === "wordpress" && (
                   <span className="ec-help">
-                    Rien ne s&apos;affiche ? Ton compte WordPress n&apos;a sans doute pas le droit d&apos;ajouter du code. Mets plutôt un bouton ou un lien vers l&apos;adresse de ta page, en haut de cet écran.
+                    Rien ne s&apos;affiche ? Vérifie d&apos;abord que la page est enregistrée. Sinon, ton compte WordPress n&apos;a peut-être pas le droit d&apos;ajouter du code : mets plutôt un bouton vers l&apos;adresse de ta page de réservation, en haut de cet écran.
                   </span>
                 )}
               </div>

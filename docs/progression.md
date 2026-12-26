@@ -33,7 +33,7 @@ maj: 2026-12-26
 
 **Agents**
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Ensuite, les finitions du premier mois pour « Reste à faire », l'export des réservations et des visiteurs pour « Avancer la roadmap ».
+- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). Ensuite, l'export des réservations et des visiteurs pour « Avancer la roadmap ».
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
@@ -117,7 +117,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - `tests/e2e/reservations.spec.ts`, « glisser la réservation vers un autre créneau », a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/connexion.spec.ts`, « une cave d'une autre personne reste introuvable », a échoué une fois en CI le 25.12.2026 sur la PR #169, texte seul : le code de connexion a été refusé (`erreur=faux`). Cause non établie ; à regarder d'abord, deux tests qui connectent la même personne en même temps. Pour la routine « Ménage du code ».
 - `src/db/connexion.test.ts` : une fois en local le 25.12.2026, tous les tests verts mais Vitest en échec, une connexion coupée par la suppression de la base d'essai (57P01, `src/db/base-de-test.ts`, `fermer`). Pour la routine « Ménage du code ».
-- L'alerte du soir compte tous les échecs depuis toujours (#130).
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
 - Fermeture d'un compte de cave à prévoir. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo. Réponse à une demande ouverte sur deux écrans : l'ancien brouillon peut encore partir après qu'un collègue a écrit la sienne (relecture de la PR #176) ; même remède.
@@ -149,6 +148,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 26.12.2026 — Le module essayé sur un vrai WordPress
 - WordPress 7.2 installé pour l'essai : bouton, calendrier et réservation marchent. Corrigé : le bouton partait au bord de l'écran dans les thèmes à blocs, et le guide sautait « Modifier le HTML ». Pas essayé : Wix et WordPress.com, ajoutés au test de Sam (https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd).
 
+### 26.12.2026 — Trois finitions du premier mois
+- Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis deux jours, pour survivre à un soir manqué.
+
 ### 26.12.2026 — Un bouton pour valider une cave
 - La page `/valider`, ouverte depuis l'e-mail d'alerte, publie une cave en attente sans passer par la base (D-161). Seule la boîte des alertes y entre. Après la mise en ligne : l'étape 1.8 du test de Sam peut passer par ce bouton.
 
@@ -159,15 +161,13 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Routine « Reste à faire » : `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote, sans nom de visiteur ([[technique/infrastructure]]). Recompté à la main sur la cave fictive. L'e-mail du bilan (E4.8) peut se coder.
 - La vitrine dit que le moitié prix à vie vaut sans interruption (D-130).
 
-### 26.12.2026 — Docs à jour
-- Premier passage de la routine : la documentation suit de nouveau le code et le registre (architecture, comptes et réglages, passage en réel, MVP, file des sujets, statuts de D-051, D-053, D-059 et D-118). Ce fichier est raccourci.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
-- 25.12.2026 — Une semaine jouée dans une cave ordinaire par les testeurs (D-156), textes légaux définitifs (D-159). **Ne pas remettre en ligne une version d'avant la PR 173 :** elle lit une colonne retirée par la migration 0026.
-- 25.12.2026 — La suite du MVP codée en un soir : les sept PR de [[produit/plans/mvp-suite]].
+- 26.12.2026 — Premier passage de la routine « Docs à jour » : documentation remise en accord avec le code et le registre.
 - 25.12.2026 — Pilote, MVP et Suisse : corrections pour le pilote (D-141, D-151), conditions (D-127, D-130), trois caves choisies par Sam (D-148), MVP (D-146, D-147), cap suisse (D-149, D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
+- 25.12.2026 — Une semaine jouée comme une vraie cave (D-156), restes dans [[tests-metier/points-ouverts]] ; conditions et confidentialité définitives (D-159). **Ne pas remettre en ligne une version d'avant la PR 173 :** elle lit une colonne retirée (migration 0026).
+- 25.12.2026 — La suite du MVP codée en un soir ([[produit/plans/mvp-suite]]) : carnet recopié sans écrire aux clients, démo muette, pastille « Nouvelle », geste commercial jamais réclamé (D-157), maquette du bilan validée (D-158).
 - 25.12.2026 — L'assistant de la cave discute, cherche dans EnCave et prépare des fiches à valider (D-143). À suivre : les vraies questions d'une cave pilote, la durée des réponses.
 - 25.12.2026 — Organisation : fin de T3 Code (D-132), skills et agents revus (D-133 à D-135, D-140), neuf routines (D-136, D-142, D-155), `docs/` rangé (D-137), relectures de PR (D-138), étage 3D en direct (D-131, D-139), `directeur-produit` (D-144). **À juger :** la relecture automatique après 10 PR, les routines d'avancement après une semaine, le `directeur-produit` et la vidéo du jour après deux semaines. À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 - 23 et 24.12.2026 — Chef de cave permanent (D-118), audit à trois modèles et 14 PR de correction (#126 à #139).

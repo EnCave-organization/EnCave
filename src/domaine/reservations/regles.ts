@@ -278,6 +278,13 @@ export function sansAccents(texte: string): string {
   return [...texte.toLowerCase()].map((c) => (avec.includes(c) ? sans[avec.indexOf(c)] : c)).join("");
 }
 
+/** E3.1 — Le nom tapé dit autre chose que la fiche du visiteur : « Rey » pour « Jean Rey » ne perd rien, « Marie Rey » oui. */
+export function autreNom(tape: string, fiche: string): boolean {
+  const mots = (nom: string) => sansAccents(nom).split(/[\s-]+/).filter(Boolean);
+  const connus = mots(fiche);
+  return mots(tape).some((m) => !connus.includes(m));
+}
+
 /** E3.9 — Les filtres de la liste, comme la maquette. */
 export const FILTRES = [
   ["traiter", "À traiter"],

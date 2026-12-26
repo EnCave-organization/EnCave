@@ -8,7 +8,7 @@ import { useActionState, useEffect, useRef, useState, useMemo } from "react";
 import { ajouterJours, estHeureLocale, instantDepuis, lundiDe } from "@/domaine/calendrier/heure";
 import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
-import { normaliserContact, optionsEdition, refusContact, type OptionReservee } from "@/domaine/reservations/regles";
+import { autreNom, normaliserContact, optionsEdition, refusContact, type OptionReservee } from "@/domaine/reservations/regles";
 import { DUREE_BROUILLON, DUREE_CARNET, cleBrouillon, carnetEnCours, noterCarnet } from "./brouillons";
 import { Prevenir } from "./prevenir";
 import { createPortal } from "react-dom";
@@ -550,7 +550,7 @@ function Formulaire({
                     <label key={c.heure} className={`ec-chip nb-heure${c.restantes < n || ferme ? " is-plein" : ""}`}>
                       <input type="radio" name="heure" value={c.heure} checked={!enLibre && c.heure === heure} onChange={() => choisirHeure(c.heure, false)} disabled={!!edition && c.etat === "passe"} />
                       <span className="num">{c.heure}</span>
-                      <small>{ferme ?? (c.restantes ? `${c.restantes} libres` : "complet")}</small>
+                      <small>{ferme ?? (c.restantes ? `${c.restantes} ${c.restantes === 1 ? "libre" : "libres"}` : "complet")}</small>
                     </label>
                   );
                 })}
@@ -634,11 +634,19 @@ function Formulaire({
               </label>
             )}
           </div>
-          {connu?.nom && contact.trim() && (
+          {connu?.nom && contact.trim() && (autreNom(nom, connu.nom) ? (
+            <div className="banner banner--attention" role="status">
+              <Icone icone={AlertTriangle} />
+              <span className="t">
+                <b>Ce contact est déjà celui de {connu.nom}</b>
+                La réservation sera à son nom. Si quelqu&apos;un d&apos;autre vient, écris son nom dans les remarques.
+              </span>
+            </div>
+          ) : (
             <p className="quiet" role="status">
               Déjà venu : {connu.nom}.
             </p>
-          )}
+          ))}
           {connu && contact.trim() && connu.doublons.length > 0 && <AlerteDoublon slug={slug} nom={connu.nom} date={donnees.date} aujourdhui={donnees.aujourdhui} doublons={connu.doublons} offreId={offre.id} heure={heure} />}
           <div className="nb-segs">
             <fieldset className="ec-field">

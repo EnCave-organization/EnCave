@@ -519,13 +519,15 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
     );
   }
 
-  const annulerBlocage =
+  const actionMessage =
     q.fait === "bloque" && typeof q.co === "string" && typeof q.cd === "string" && typeof q.ch === "string" ? (
       <form action={debloquer.bind(null, slug, q.co, q.cd, q.ch)}>
         <input type="hidden" name="retour" value={retour} />
         <button type="submit">Annuler</button>
         <AttenteEnvoi />
       </form>
+    ) : q.fait === "fermeture" && Number(q.rf) > 0 ? (
+      <Lien href={`/cave/${slug}/agenda/fermetures`}>Voir</Lien>
     ) : undefined;
 
   return (
@@ -645,7 +647,7 @@ export default async function PageAgenda({ params, searchParams }: PageProps<"/c
             ? "Touche un créneau pour voir qui vient ou le bloquer. Glisse un nom vers un autre créneau ou un autre jour pour déplacer la réservation, ou un événement vers un autre jour."
             : "Glisse une réservation vers un autre créneau pour la déplacer (au doigt : appui long, puis glisse)."}
       </p>
-      {message && <Toast key={`${q.fait}-${q.co}-${q.cd}-${q.ch}`} texte={message} annuler={annulerBlocage} />}
+      {message && <Toast key={`${q.fait}-${q.co}-${q.cd}-${q.ch}`} texte={message} annuler={actionMessage} />}
       {q.refus === "role" && <Toast texte={MESSAGE_REFUS_ROLE} />}
     </>
   );

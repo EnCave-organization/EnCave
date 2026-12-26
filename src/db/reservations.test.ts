@@ -395,6 +395,15 @@ describe("E3.1 et E3.5 — e-mail contrôlé", () => {
     expect(await fiche((await reserver("zoe@example.com 079 000 00 15", { heure: "15:00" })).id)).toMatchObject({ id: v.id, telephone: "+41790000014" });
   });
 
+  it("contact connu sous un autre nom : la fiche garde le sien, et l'appelant l'apprend", async () => {
+    const premiere = await creerReservation(caveA, saisie({ nom: "Jean Rey", contact: "079 000 00 88", heure: "15:00" }), MAINTENANT, b);
+    expect(premiere.nomFiche).toBeUndefined();
+    const autre = await creerReservation(caveA, saisie({ nom: "Marie Rey", contact: "079 000 00 88", heure: "15:00" }), MAINTENANT, b);
+    expect(autre.nomFiche).toBe("Jean Rey");
+    expect((await fiche(autre.id)).nom).toBe("Jean Rey");
+    expect((await creerReservation(caveA, saisie({ nom: "Rey", contact: "079 000 00 88", heure: "15:00" }), MAINTENANT, b)).nomFiche).toBeUndefined();
+  });
+
   it("deux fiches connues : l'e-mail l'emporte sur le téléphone", async () => {
     await reserver("079 000 00 16");
     const parEmail = await fiche((await reserver("mail.controle@example.com")).id);
@@ -476,10 +485,17 @@ describe("5.9 — prévenir d'un doublon avant de créer la réservation", () =>
 describe("E2.4 + E3 — fermer un jour qui a des réservations", () => {
   it("la fermeture est ajoutée, les réservations restent et leur nombre est rendu", async () => {
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-29", nom: "Fermeture test" }), MAINTENANT, b);
-    const f = await ajouterFermeture(caveA.id, { du: "2026-12-28", au: "2026-12-30", motif: "Vendanges tardives" }, b);
+    const f = await ajouterFermeture(caveA.id, { du: "2026-12-28", au: "2026-12-30", motif: "Vendanges tardives" }, b, MAINTENANT);
     expect(f.reservations).toBe(1);
     expect((await lireReservation(caveA.id, id, b))!.statut).toBe("confirmee");
     expect((await ajouterFermeture(caveA.id, { du: "2027-05-03", au: "2027-05-03", motif: "Vide" }, b)).reservations).toBe(0);
+    // La cave voit qui prévenir : seulement les visites encore attendues, à venir, et les siennes.
+    const fermees = async (c: Cave, des = MAINTENANT) => (await chargerCalendrier(c.id, b, { fermeesDes: des })).fermees.map((r) => [r.nom, r.date, r.heure, r.personnes]);
+    expect(await fermees(caveA)).toEqual([["Fermeture test", "2026-12-29", "10:00", 2]]);
+    expect(await fermees(caveA, new Date("2026-12-29T09:30:00Z"))).toEqual([]);
+    expect(await fermees(caveB)).toEqual([]);
+    await annulerReservation(caveA.id, id, "Météo", "", b, MAINTENANT);
+    expect(await fermees(caveA)).toEqual([]);
   });
 });
 

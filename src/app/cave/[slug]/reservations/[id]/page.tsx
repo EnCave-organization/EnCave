@@ -32,6 +32,7 @@ export const metadata = { title: "Réservation · EnCave" };
 const MESSAGES: Record<string, string> = {
   pointage_annule: "Pointage annulé.",
   creee: "Réservation enregistrée.",
+  "creee-connu": "Réservation enregistrée.",
   modifiee: "Réservation modifiée.",
   annulee: "Réservation annulée.",
   "annulee-sans-message": "Réservation annulée. Aucun message n'est envoyé au visiteur.",
@@ -181,6 +182,14 @@ export default async function PageReservation({ params, searchParams }: PageProp
       {q.fait === "deja" && (
         <div className="banner banner--attention" role="status">
           <span className="t">Déjà enregistrée au premier envoi. Si tu as changé quelque chose après la coupure, ce n&apos;est pas repris : vérifie-la.</span>
+        </div>
+      )}
+      {q.fait === "creee-connu" && (
+        <div className="banner banner--attention" role="status">
+          <span className="t">
+            <b>Enregistrée au nom de {v.nom}</b>
+            Ce téléphone ou cet e-mail est déjà le sien : le nom que tu as tapé n&apos;est pas gardé. Si quelqu&apos;un d&apos;autre vient, écris son nom dans les remarques.
+          </span>
         </div>
       )}
       {typeof q.erreur === "string" && Object.hasOwn(MESSAGES_JOUR, q.erreur) && (

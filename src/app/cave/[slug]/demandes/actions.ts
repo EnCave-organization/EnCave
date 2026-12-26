@@ -145,8 +145,8 @@ export async function classer(slug: string, id: string) {
 export async function visiteurConfirme(slug: string, id: string, date: string, heure: string) {
   const c = await exigerAccesAction(slug, "demandes");
   await faire(boite(slug, id), async () => {
-    await inscrireDepuisDemande(c, id, { date, heure });
+    const { nomFiche } = await inscrireDepuisDemande(c, id, { date, heure });
     envoyerBientot(c.id);
-    return `${boite(slug, id)}?fait=inscrite`;
+    return `${boite(slug, id)}?fait=${nomFiche ? "inscrite-connu" : "inscrite"}`;
   }, slug);
 }
