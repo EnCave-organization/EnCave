@@ -37,6 +37,9 @@ export const LIBELLES_MODE_ENVOI: Record<ModeEnvoi, string> = {
 export const TYPES_ALERTE = ["nouvelle", "modification", "annulation", "demande", "resume"] as const;
 export type TypeAlerte = (typeof TYPES_ALERTE)[number];
 
+/** Ce qui part à la cave : ses alertes, et le bilan du mois (E4.8), réglé à part par `caves.bilan_du_mois`. */
+export const TYPES_MESSAGE_CAVE = [...TYPES_ALERTE, "bilan"] as const;
+
 export const LIBELLES_ALERTE: Record<TypeAlerte, string> = {
   nouvelle: "Nouvelle réservation",
   modification: "Modification",

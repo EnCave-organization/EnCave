@@ -25,7 +25,7 @@ import {
 import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { CANAUX, ETATS_DEVIS, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
-import { ETATS_ENVOI, TYPES_ALERTE } from "@/domaine/notifications/choix";
+import { ETATS_ENVOI, TYPES_MESSAGE_CAVE } from "@/domaine/notifications/choix";
 import { ROLES } from "@/domaine/connexion/choix";
 import { ORIGINES_CAVE } from "@/domaine/inscription/choix";
 import { CANAUX_DEMANDE, CATEGORIES, ETATS_DEMANDE } from "@/domaine/demandes/choix";
@@ -44,7 +44,7 @@ export const canal = pgEnum("canal", CANAUX);
 export const etatDevis = pgEnum("etat_devis", ETATS_DEVIS);
 export const typeMessage = pgEnum("type_message", TYPES_MESSAGE);
 export const etatEnvoi = pgEnum("etat_envoi", ETATS_ENVOI);
-export const typeAlerte = pgEnum("type_alerte", TYPES_ALERTE);
+export const typeAlerte = pgEnum("type_alerte", TYPES_MESSAGE_CAVE);
 export const roleMembre = pgEnum("role_membre", ROLES);
 export const etatDemande = pgEnum("etat_demande", ETATS_DEMANDE);
 export const canalDemande = pgEnum("canal_demande", CANAUX_DEMANDE);
@@ -91,6 +91,8 @@ export const caves = pgTable("caves", {
   signature: text().notNull().default(""),
   /** E4.4 et E4.5 — Les alertes que la cave reçoit par e-mail. */
   alertes: typeAlerte().array().notNull().default(sql`'{nouvelle,modification,annulation,demande,resume}'::type_alerte[]`),
+  /** E4.8 — La cave reçoit le bilan du mois. Hors du tableau `alertes` : Postgres refuse une valeur d'enum neuve dans la transaction qui l'ajoute. */
+  bilanDuMois: boolean().notNull().default(true),
   /** E5.5 — La couleur principale de la cave (« #8a1c2c ») : module de réservation et page hébergée. */
   couleur: text().notNull().default("#8a1c2c"),
   /** E5.5 — Le logo, déposé comme les photos (Vercel Blob). Vide : l'initiale de la cave. */
@@ -542,7 +544,7 @@ export const messagesVisiteur = pgTable(
 
 /* ---------- E4 — Notifications ---------- */
 
-/** E4.4 et E4.5 — Ce que la cave reçoit : alertes et résumé du soir. */
+/** E4.4, E4.5 et E4.8 — Ce que la cave reçoit : alertes, résumé du soir et bilan du mois. */
 export const messagesCave = pgTable(
   "messages_cave",
   {
@@ -551,9 +553,9 @@ export const messagesCave = pgTable(
       .notNull()
       .references(() => caves.id, { onDelete: "restrict" }),
     type: typeAlerte().notNull(),
-    /** La réservation de l'alerte ; vide pour le résumé. */
+    /** La réservation de l'alerte ; vide pour le résumé et le bilan. */
     reservationId: uuid().references(() => reservations.id, { onDelete: "cascade" }),
-    /** Le jour résumé (E4.5) ; un seul résumé par cave et par jour. */
+    /** Le jour résumé (E4.5), ou le premier jour du mois du bilan (E4.8) : un seul message de chaque par cave et par jour. */
     jour: date({ mode: "string" }),
     details: jsonb().notNull().default(sql`'{}'::jsonb`),
     /** E4 — Où en est l'envoi (garde-fou D-064 : en mode essai, « simule », rien ne part). */

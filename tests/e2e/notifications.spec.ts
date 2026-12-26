@@ -141,3 +141,24 @@ test("réglages : réécrire la confirmation en allemand, puis revenir au texte 
   await expect(page.getByLabel("Sujet")).toHaveValue("Ihre Buchung ist bestätigt");
   await sansDefilementHorizontal(page);
 });
+
+test("E4.8 — le bilan du mois : coché par défaut, décoché il le reste, puis on le remet", async ({ page }) => {
+  await page.goto(`${CAVE}/reglages/messages`);
+  const bilan = page.getByRole("checkbox", { name: "Bilan du mois, le 1er" });
+  const enregistrer = async () => {
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByText("Réglages enregistrés.")).toBeVisible();
+    await page.goto(`${CAVE}/reglages/messages`);
+  };
+  await expect(bilan).toBeVisible();
+  await expect(bilan).toBeChecked();
+  await sansDefilementHorizontal(page);
+  await page.getByText("Bilan du mois, le 1er").click();
+  await enregistrer();
+  await expect(bilan).not.toBeChecked();
+  // Les autres alertes ne bougent pas.
+  await expect(page.getByRole("checkbox", { name: "Résumé de demain, chaque soir" })).toBeChecked();
+  await page.getByText("Bilan du mois, le 1er").click();
+  await enregistrer();
+  await expect(bilan).toBeChecked();
+});

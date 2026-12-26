@@ -1,9 +1,11 @@
 /** E4.8 et D-152 — Ce que le bilan du mois lit, en une transaction de la cave. Les règles sont dans `src/domaine/bilan/regles.ts`. */
 import { and, asc, eq, inArray, like } from "drizzle-orm";
 import { calculerBilan, refusMois, texteBilan, type Bilan, type DemandeBilan, type DonneesBilan, type GenreReponse } from "@/domaine/bilan/regles";
+import { chiffresCourriel, composerBilan } from "@/domaine/bilan/courriel";
+import { ajouterJours, dateLocale } from "@/domaine/calendrier/heure";
 import { avecCave, type Base, type Transaction } from "./client";
 import { trouverCave, type Cave } from "./offres";
-import { demandes, journal, reservations } from "./schema";
+import { demandes, journal, messagesCave, reservations } from "./schema";
 
 type DetailsDemande = { source?: "collee" | "recue"; brouillon?: boolean; origine?: "main" | "assistant"; modifiee?: boolean };
 type LigneDemande = { le: Date; details: DetailsDemande };
@@ -86,4 +88,30 @@ export async function bilanDuMois(slug: string, mois: string, { b, maintenant = 
   if (refus) throw new Error(refus);
   const bilan = calculerBilan(await avecCave(cave.id, (tx) => lire(tx, cave), b), mois, maintenant);
   return { bilan, texte: texteBilan(cave.nom, bilan) };
+}
+
+/** Le bilan part le 1er ; une tâche du soir manquée se rattrape jusqu'à ce jour du mois. */
+const DERNIER_JOUR = 3;
+
+/**
+ * E4.8 — Prépare le bilan du mois écoulé, une seule fois par cave et par mois. Rend vrai si un message attend l'envoi.
+ * Les chiffres sont gardés avec le message : un nouvel essai envoie les mêmes.
+ */
+export async function preparerBilan(cave: Cave, maintenant: Date, b?: Base): Promise<boolean> {
+  const aujourdhui = dateLocale(maintenant);
+  if (Number(aujourdhui.slice(8, 10)) > DERNIER_JOUR || cave.validation !== "validee" || !cave.bilanDuMois) return false;
+  const mois = ajouterJours(`${aujourdhui.slice(0, 7)}-01`, -1).slice(0, 7);
+  if (refusMois(mois, cave.creeeLe, maintenant)) return false;
+  const jour = `${mois}-01`;
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      if (await tx.$count(messagesCave, and(eq(messagesCave.type, "bilan"), eq(messagesCave.jour, jour)))) return false;
+      const details = chiffresCourriel(calculerBilan(await lire(tx, cave), mois, maintenant), { assistant: cave.assistantActif });
+      if (!composerBilan(details)) return false;
+      const ajout = await tx.insert(messagesCave).values({ caveId: cave.id, type: "bilan", jour, details }).onConflictDoNothing().returning({ id: messagesCave.id });
+      return ajout.length > 0;
+    },
+    b,
+  );
 }

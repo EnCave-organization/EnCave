@@ -113,6 +113,10 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
                       {a.libelle}
                     </label>
                   ))}
+                  <label className="ec-chip">
+                    <input type="checkbox" name="bilanDuMois" defaultChecked={cave.bilanDuMois} />
+                    Bilan du mois, le 1er
+                  </label>
                 </div>
               </fieldset>
               <label className="ec-field">

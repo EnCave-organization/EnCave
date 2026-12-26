@@ -1,17 +1,19 @@
 /**
  * E4 — Préparer et envoyer les messages : au visiteur (confirmation, modification, annulation, prix, rappel)
- * et à la cave (alertes, résumé du soir).
+ * et à la cave (alertes, résumé du soir, bilan du mois).
  *
  * Garde-fou (D-064) : chaque message passe par `decisionEnvoi`. En mode essai (par défaut), il est rendu,
  * gardé et visible dans EnCave, et rien ne part. L'appel au service d'e-mail se fait hors transaction (D-057).
  */
 import { and, asc, eq, inArray, isNull, lt, not, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
+import { preparerBilan } from "./bilan";
 import { pourChaqueCave } from "./soir";
 import type { Cave } from "./offres";
 import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
 import { caves, membres, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
+import { composerBilan, rendreBilan, type ChiffresCourriel } from "@/domaine/bilan/courriel";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { fichierAgenda } from "@/domaine/notifications/ics";
 import {
@@ -173,6 +175,8 @@ type Pret = {
   inviteId?: string;
   table: "visiteur" | "cave";
   id: string;
+  /** Qui signe l'e-mail ; sans lui, la cave. */
+  expediteur?: string;
   destinataire: string | null;
   nom: string;
   rendu: MessageRendu;
@@ -273,7 +277,7 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
   for (const p of prets.filter((x) => x.decision === "envoyer")) {
     try {
       const email = redirigerEnTest(config, {
-        de: { nom: cave.nom, email: config.expediteur ?? "" },
+        de: { nom: p.expediteur ?? cave.nom, email: config.expediteur ?? "" },
         a: { nom: p.nom, email: p.destinataire! },
         repondreA: p.table === "visiteur" && cave.email ? { nom: cave.nom, email: cave.email } : null,
         sujet: p.rendu.sujet,
@@ -416,7 +420,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
 async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.$inferSelect)[], adresse: string): Promise<Omit<Pret, "decision">[]> {
   if (!mc.length) return [];
   const ids = [...new Set(mc.map((m) => m.reservationId).filter((x): x is string => !!x))];
-  const jours = [...new Set(mc.map((m) => m.jour).filter((x): x is string => !!x))];
+  const jours = [...new Set(mc.map((m) => (m.type === "bilan" ? null : m.jour)).filter((x): x is string => !!x))];
   const rs = await tx
     .select({ r: reservations, nom: visiteurs.nom, telephone: visiteurs.telephone, email: visiteurs.email })
     .from(reservations)
@@ -428,7 +432,11 @@ async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.
   const espace = `${adresse}/cave/${cave.slug}`;
   return mc.map((m) => {
     let rendu: MessageRendu;
-    if (m.type === "resume") {
+    if (m.type === "bilan") {
+      // Préparé seulement si le mois a de quoi remplir l'e-mail (`preparerBilan`).
+      const modele = composerBilan(m.details as ChiffresCourriel)!;
+      rendu = rendreBilan(modele, { caveNom: cave.nom, lien: `${espace}/reservations`, lienReglages: `${espace}/reglages/messages` });
+    } else if (m.type === "resume") {
       const lignes = rs
         .filter((x) => x.r.date === m.jour && !STATUTS_ANNULES.includes(x.r.statut))
         .map((x) => ({ heure: x.r.heure, titreOffre: titreFr(x.r.offreId), nom: x.nom, personnes: x.r.adultes + x.r.enfants, langue: x.r.langue, statut: x.r.statut, options: x.r.options as OptionReservee[], remarques: x.r.remarques }));
@@ -453,7 +461,7 @@ async function rendreCave(tx: Transaction, cave: Cave, mc: (typeof messagesCave.
         demande: (m.details as { demande?: boolean }).demande === true,
       });
     }
-    return { table: "cave" as const, id: m.id, destinataire: cave.email, nom: cave.nom, rendu, pieces: [] };
+    return { table: "cave" as const, id: m.id, expediteur: m.type === "bilan" ? "EnCave" : undefined, destinataire: cave.email, nom: cave.nom, rendu, pieces: [] };
   });
 }
 
@@ -590,7 +598,7 @@ export function retablirModele(caveId: string, type: TypeMessage, langue: Langue
 
 export function enregistrerReglagesMessages(
   caveId: string,
-  s: { email: string; telephone: string; signature: string; alertes: TypeAlerte[]; lienAvisGoogle?: string },
+  s: { email: string; telephone: string; signature: string; alertes: TypeAlerte[]; bilanDuMois?: boolean; lienAvisGoogle?: string },
   b?: Base,
 ): Promise<void> {
   const telephone = refusTelephoneCave(s.telephone);
@@ -605,7 +613,7 @@ export function enregistrerReglagesMessages(
     async (tx) => {
       await tx
         .update(caves)
-        .set({ email: email || null, telephone: s.telephone.trim() || null, signature: s.signature.trim(), alertes: s.alertes, ...(avis !== undefined && { lienAvisGoogle: avis }) })
+        .set({ email: email || null, telephone: s.telephone.trim() || null, signature: s.signature.trim(), alertes: s.alertes, bilanDuMois: s.bilanDuMois, ...(avis !== undefined && { lienAvisGoogle: avis }) })
         .where(eq(caves.id, caveId));
     },
     b,
@@ -618,6 +626,14 @@ export function enregistrerReglagesMessages(
 export function soirPourToutes(o: OptionsEnvoi, b?: Base) {
   return pourChaqueCave(async (cave, bilan) => {
     await preparerSoir(cave, o.maintenant, b);
+    // E4.8 — Un bilan en panne ne retient ni les rappels ni les alertes.
+    try {
+      await preparerBilan(cave, o.maintenant, b);
+    } catch (e) {
+      console.error(`Bilan du mois : préparation impossible pour la cave ${cave.slug}.`, e);
+      bilan.echec++;
+      bilan.alertes.push(`${cave.nom} — bilan du mois pas préparé`);
+    }
     const compte = await envoyerPourCave(cave, o, b);
     bilan.echec += compte.echec;
     return compte.envoye;
