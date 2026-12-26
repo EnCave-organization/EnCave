@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assistantConnu, donneesStructurees, jsonLdSur, llmsTxtCave, origineAssistant, type CaveLisible, type OffreLisible } from "./regles";
+import { adressesParLangue, assistantConnu, donneesStructurees, jsonLdSur, llmsTxtCave, origineAssistant, type CaveLisible, type OffreLisible } from "./regles";
 
 const base = new URL("https://encave.example");
 const cave: CaveLisible = { slug: "trois-murets", nom: "Cave des Trois Murets", adresse: "Chemin des Murets 3, 1926 Fully", telephone: "+41 27 746 00 00", langues: ["fr", "de"], logoUrl: null };
@@ -145,5 +145,23 @@ describe("page de la cave dans les données ouvertes (D-116)", () => {
     expect(t).toContain("- https://instagram.com/troismurets");
     expect(t.indexOf("## Die Kellerei")).toBeLessThan(t.indexOf("## Angebote"));
     expect(llmsTxtCave(cave, [degustation], "fr", base, maintenant)).not.toContain("## La cave");
+  });
+});
+
+describe("adressesParLangue (D-162)", () => {
+  const nue = "https://encave.example/r/trois-murets";
+  it("la première langue de la cave a l'adresse nue, les autres leur ?lang=", () => {
+    const a = adressesParLangue(base, "trois-murets", ["fr", "de", "en"]);
+    expect(a).toEqual({ canonique: nue, langues: { fr: nue, de: `${nue}?lang=de`, en: `${nue}?lang=en`, "x-default": nue } });
+  });
+  it("chaque langue demandée est sa propre adresse canonique", () => {
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "de-CH").canonique).toBe(`${nue}?lang=de`);
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "fr").canonique).toBe(nue);
+    expect(adressesParLangue(base, "trois-murets", ["de", "fr"], "fr").canonique).toBe(`${nue}?lang=fr`);
+  });
+  it("une langue inconnue ou que la cave ne propose pas ramène à l'adresse nue", () => {
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "en").canonique).toBe(nue);
+    expect(adressesParLangue(base, "trois-murets", ["fr"], "<x>").canonique).toBe(nue);
+    expect(adressesParLangue(base, "trois-murets", []).langues).toEqual({ fr: nue, "x-default": nue });
   });
 });

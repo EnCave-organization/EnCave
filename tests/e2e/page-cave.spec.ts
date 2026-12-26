@@ -14,9 +14,13 @@ test("la page hébergée montre la cave sous ses offres, dans la langue du visit
   const d = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
   expect(d.knowsAbout).toContain("Cornalin");
   expect(d.description).toContain("Drei Trockenmauern");
-  // La cave fictive ne sort jamais dans les moteurs ; l'adresse canonique est celle de la page, sans paramètres.
+  // La cave fictive ne sort jamais dans les moteurs ; chaque langue a son adresse canonique, sans les paramètres du parcours (D-162).
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/r\/trois-murets$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/r\/trois-murets\?lang=de$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute("href", /\/r\/trois-murets$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/r\/trois-murets$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/r\/trois-murets\?lang=en$/);
+  await expect(page).toHaveTitle(/ · Buchen$/);
   await page.goto(`${R}?lang=de&cadre=1`);
   await expect(page.getByRole("region", { name: "Die Kellerei" })).toHaveCount(0);
 });

@@ -28,7 +28,7 @@ import { majuscule } from "@/domaine/calendrier/format";
 import { formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { messageDe } from "@/lib/message";
 import { urlDuSite } from "@/lib/url-site";
-import { donneesStructurees, jsonLdSur } from "@/domaine/visibilite-ia/regles";
+import { adressesParLangue, donneesStructurees, jsonLdSur } from "@/domaine/visibilite-ia/regles";
 import { histoireEn } from "@/domaine/page-cave/regles";
 import { PresentationCave } from "./presentation";
 
@@ -36,21 +36,24 @@ import { PresentationCave } from "./presentation";
 const caveDe = cache(trouverCavePublique);
 
 /** Le nom de la cave dans le titre, et le lien vers sa version texte pour les assistants IA (pari 1, H-33). */
-export async function generateMetadata({ params }: PageProps<"/r/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/r/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const { lang } = lireEtat(await searchParams);
   const cave = await caveDe(slug);
   if (!cave) return { title: "Réserver", robots: { index: false, follow: false }, referrer: "strict-origin-when-cross-origin" };
-  // D-116 — Une seule adresse pour les moteurs (encave.ch, sans les paramètres du parcours) ; l'histoire et la première photo pour les aperçus.
+  // D-116, D-162 — Une adresse par langue pour les moteurs, sans les paramètres du parcours ; l'histoire et la première photo pour les aperçus.
   const page = `/r/${encodeURIComponent(slug)}`;
-  const resume = histoireEn(cave.histoire, "fr")?.texte.replace(/\s+/g, " ").slice(0, 160);
+  const adresses = adressesParLangue(urlDuSite(), slug, cave.langues, lang);
+  const langue = langueDuModule(lang, (await headers()).get("accept-language"), cave.langues);
+  const resume = histoireEn(cave.histoire, langue)?.texte.replace(/\s+/g, " ").slice(0, 160);
   return {
-    title: `${cave.nom} · Réserver`,
+    title: `${cave.nom} · ${TEXTES_MODULE[langue].reserver}`,
     // La cave fictive de démonstration ne doit jamais sortir dans Google.
     ...(cave.demonstration ? { robots: { index: false, follow: false } } : {}),
     ...(resume ? { description: resume } : {}),
     referrer: "strict-origin-when-cross-origin",
-    alternates: { canonical: new URL(page, urlDuSite()).href, types: { "text/markdown": `${page}/llms.txt` } },
-    openGraph: { title: cave.nom, url: new URL(page, urlDuSite()).href, ...(resume ? { description: resume } : {}), ...(cave.photos[0] ? { images: [cave.photos[0]] } : {}) },
+    alternates: { canonical: adresses.canonique, languages: adresses.langues, types: { "text/markdown": `${page}/llms.txt` } },
+    openGraph: { title: cave.nom, url: adresses.canonique, ...(resume ? { description: resume } : {}), ...(cave.photos[0] ? { images: [cave.photos[0]] } : {}) },
   };
 }
 

@@ -97,6 +97,18 @@ export function adresseReservation(base: URL, slug: string, langue: Langue, offr
   return url.href;
 }
 
+/**
+ * D-162 — Une adresse par langue pour les moteurs : la première langue de la cave a l'adresse nue, les autres portent `?lang=`.
+ * L'adresse nue sert aussi à qui parle une autre langue (`x-default`). Une langue que la cave ne propose pas ramène à l'adresse nue.
+ */
+export function adressesParLangue(base: URL, slug: string, languesCave: readonly Langue[], demandee?: string): { canonique: string; langues: Record<string, string> } {
+  const nue = new URL(`/r/${encodeURIComponent(slug)}`, base).href;
+  const proposees = languesCave.length ? languesCave : (["fr"] as const);
+  const de = (l: Langue) => (l === proposees[0] ? nue : adresseReservation(base, slug, l));
+  const voulue = proposees.find((l) => l === demandee?.trim().slice(0, 2).toLowerCase()) ?? proposees[0];
+  return { canonique: de(voulue), langues: { ...Object.fromEntries(proposees.map((l) => [l, de(l)])), "x-default": nue } };
+}
+
 const enChf = (centimes: number) => (centimes / 100).toFixed(2);
 
 /**
