@@ -225,6 +225,15 @@ describe("E4.8 — préparer et envoyer le bilan du mois", () => {
     }
   });
 
+  it("cave suspendue après un envoi refusé : le nouvel essai ne part pas", async () => {
+    const cave = await nouvelleCave();
+    await reserver(cave, 3);
+    await soir(cave, PREMIER, { refus: true });
+    await b.execute(sql`update caves set validation = 'en_attente' where id = ${cave.id}`);
+    expect((await soir(cave, juillet(2))).envoyes).toEqual([]);
+    expect((await bilansDe(cave)).map((m) => m.tentatives)).toEqual([1]);
+  });
+
   it("refusé le 3 : ne repart ni le 4, ni le mois suivant", async () => {
     const cave = await nouvelleCave();
     await reserver(cave, 3);

@@ -236,8 +236,8 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
     async (tx) => {
       // D-125 : la cave peut avoir été suspendue depuis le lancement de la tâche.
       const [etat] = await tx.select({ validation: caves.validation, bilanDuMois: caves.bilanDuMois }).from(caves).where(eq(caves.id, cave.id)).for("share");
-      // E4.8 — Un bilan arrêté entre-temps, ou trop vieux, ne part plus, même repris après une coupure.
-      const moisBilan = etat?.bilanDuMois ? moisAEnvoyer(o.maintenant) : null;
+      // E4.8 — Un bilan arrêté entre-temps, trop vieux, ou d'une cave suspendue ne part plus, même repris après une coupure.
+      const moisBilan = etat?.validation === "validee" && etat.bilanDuMois ? moisAEnvoyer(o.maintenant) : null;
       const mv = etat?.validation !== "validee" ? [] : await tx
         .update(messagesVisiteur)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
