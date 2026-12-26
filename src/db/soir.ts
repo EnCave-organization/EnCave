@@ -1,4 +1,4 @@
-import { and, eq, gte } from "drizzle-orm";
+import { and, eq, gte, notInArray } from "drizzle-orm";
 import { TENTATIVES_MAX } from "@/domaine/notifications/regles";
 import { sansCave, type Base, type Transaction } from "./client";
 import { caves, demandes, messagesCave, messagesVisiteur, paiements } from "./schema";
@@ -23,21 +23,29 @@ export async function pourChaqueCave(traiter: (cave: Cave, bilan: Bilan) => Prom
   return bilan;
 }
 
+/**
+ * Un vieil échec ne revient pas chaque soir, mais il survit à un soir manqué : d'un passage à l'autre, il s'écoule 23 à 25 heures,
+ * et l'alerte part par le même service d'e-mail que l'envoi raté. Deux passages, donc.
+ */
+const FENETRE_ECHECS_HEURES = 50;
+
 /** La dernière passe lit les incidents persistants sous le rôle de la cave, avec la requête existante. */
-export async function caveAvecBilan(tx: Transaction, caveId: string, bilan: Bilan): Promise<Cave> {
+export async function caveAvecBilan(tx: Transaction, caveId: string, bilan: Bilan, maintenant: Date): Promise<Cave> {
+  const depuis = new Date(maintenant.getTime() - FENETRE_ECHECS_HEURES * 3_600_000);
   const definitifs = (t: typeof messagesCave | typeof messagesVisiteur) =>
-    tx.$count(t, and(eq(t.etat, "echec"), gte(t.tentatives, TENTATIVES_MAX)));
+    tx.$count(t, and(eq(t.etat, "echec"), gte(t.tentatives, TENTATIVES_MAX), gte(t.tenteLe, depuis)));
   const [ligne] = await tx.select({
     cave: caves,
     visiteursEnEchec: definitifs(messagesVisiteur),
     caveEnEchec: definitifs(messagesCave),
-    reponsesEnEchec: tx.$count(demandes, eq(demandes.envoi, "echec")),
+    // Classer ou inscrire une demande change aussi `modifieeLe` : la cave s'en est occupée, ce n'est pas un nouvel échec.
+    reponsesEnEchec: tx.$count(demandes, and(eq(demandes.envoi, "echec"), gte(demandes.modifieeLe, depuis), notInArray(demandes.etat, ["inscrite", "classee"]))),
     enAttente: tx.$count(paiements, and(eq(paiements.sens, "remboursement"), eq(paiements.etat, "en_attente"))),
     echoues: tx.$count(paiements, and(eq(paiements.sens, "remboursement"), eq(paiements.etat, "echoue"))),
   }).from(caves).where(eq(caves.id, caveId));
   const { cave, enAttente, echoues } = ligne;
   const echecs = ligne.visiteursEnEchec + ligne.caveEnEchec + ligne.reponsesEnEchec;
-  if (echecs) bilan.alertes.push(cave.nom + " — envois en échec définitif : " + echecs);
+  if (echecs) bilan.alertes.push(cave.nom + " — envois en échec définitif depuis deux jours : " + echecs);
   if (enAttente) bilan.alertes.push(cave.nom + " — remboursements en attente : " + enAttente);
   if (echoues) bilan.alertes.push(cave.nom + " — remboursements échoués : " + echoues);
   return cave;

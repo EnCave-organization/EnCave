@@ -61,9 +61,8 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 
 ## Pendant le premier mois
 - Export des réservations et des clients à l'écran (promis par la référence, section 9). La commande `pnpm cave:exporter` existe déjà.
-- Fermeture de vendanges : nommer les réservations touchées, avec un lien.
-- Nom remplacé en silence quand le numéro est déjà connu ([[tests-metier/points-ouverts]]).
-- Alerte du soir qui compte les échecs depuis toujours ; reprise des envois plus d'une fois par jour.
+- ~~Une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs~~ : fait le 26.12.2026.
+- Reprise des envois plus d'une fois par jour : avec Vercel Pro.
 - Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.
 - Relire les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21) : le journal les compte depuis le 25.12.2026, `pnpm cave:bilan` les sort. La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
 

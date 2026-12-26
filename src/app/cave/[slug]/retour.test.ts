@@ -13,6 +13,8 @@ describe("retour à l'écran de départ", () => {
   it("nomme l'écran de retour", () => {
     expect(libelleRetour("/cave/a/aujourdhui")).toBe("Aujourd'hui");
     expect(libelleRetour("/cave/a/agenda?v=semaine")).toBe("Agenda");
+    expect(libelleRetour("/cave/a/agenda/fermetures")).toBe("Fermetures");
+    expect(libelleRetour("/cave/a/offres/1/disponibilites")).toBe("Disponibilités");
     expect(libelleRetour("/cave/a/reservations?f=x")).toBe("Réservations");
   });
   it("ajoute l'écran de départ à la fiche", () => {

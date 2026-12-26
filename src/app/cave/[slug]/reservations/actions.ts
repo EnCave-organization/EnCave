@@ -171,7 +171,7 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
   });
   if (refus) return refus;
   actualiser(slug);
-  redirect(`${fiche(slug, creee!.id)}?fait=${creee!.deja ? "deja" : "creee"}`);
+  redirect(`${fiche(slug, creee!.id)}?fait=${creee!.deja ? "deja" : creee!.nomFiche ? "creee-connu" : "creee"}`);
 }
 
 /** E3.6 — Modifier date, heure, personnes, remarque. */
