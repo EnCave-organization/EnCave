@@ -81,7 +81,7 @@ export async function cavesAValider(b: Base = base()): Promise<CaveAValider[]> {
     const r: CaveAValider[] = [];
     for (const c of attente) {
       const decisions = await decisionsDe(tx, c.id);
-      const [, personne = null, email = null] = decisions.find((d) => d.action === "ouverte")?.auteur?.match(/^(.*) <([^<>]+)>$/) ?? [];
+      const [, personne = null, email = null] = decisions.find((d) => d.action === "ouverte")?.auteur?.match(/^([\s\S]*) <([^<>]+)>$/) ?? [];
       const retrait = decisions.find((d) => d.action === "suspendue");
       const precedent = c.registreSlug ? precedents.get(c.registreSlug) : undefined;
       r.push({

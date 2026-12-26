@@ -301,8 +301,8 @@ it("après suspension et refus, la même boîte et une autre du domaine restent 
 
 it("la liste à valider montre l'adresse confirmée à l'ouverture, le registre et les antécédents", async () => {
   await importerRegistre("slug,nom,commune,site,langues\nmazot,Cave du Mazot,Fully,https://mazot.ch,FR\n", b);
-  const ouvrir = async (email: string) => {
-    const r = await ouvrirCave(entree({ email, registreSlug: "mazot", saisie: saisie({ nom: "Cave du Mazot" }) }));
+  const ouvrir = async (email: string, nomFamille = "Dorsaz") => {
+    const r = await ouvrirCave(entree({ email, registreSlug: "mazot", saisie: saisie({ nom: "Cave du Mazot", nomFamille }) }));
     if (r.etat !== "ouverte") throw new Error(r.raison);
     return r;
   };
@@ -321,7 +321,9 @@ it("la liste à valider montre l'adresse confirmée à l'ouverture, le registre 
   expect(await voir(r.slug)).toEqual([expect.objectContaining({ personne: "Claire Dorsaz", email: "inconnu@gmail.com" })]);
   expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
   expect(await voir(r.slug)).toEqual([]);
-  const suite = await ouvrir("autre@gmail.com");
+  // Un nom bizarre (retour à la ligne, fausse adresse) ne cache ni ne remplace l'adresse confirmée.
+  const suite = await ouvrir("autre@gmail.com", "Du\nMont <faux@mazot.ch>");
+  expect((await voir(suite.slug))[0].email).toBe("autre@gmail.com");
   expect((await voir(suite.slug))[0].antecedent).toMatch(/Fiche déjà refusée le/);
   // Valider, puis annuler : la cave revient dans la liste, le journal dit qui l'a fait.
   expect(await deciderInscription(suite.slug, "validee", b, undefined, "sam@encave.ch")).toBe(true);
