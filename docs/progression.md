@@ -112,7 +112,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 **Dette technique**
 - Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
-- `src/db/reservations.test.ts`, « E3.9 — liste et recherche » (numéro « 1032 »), a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
+- `src/db/reservations.test.ts`, « E3.9 — liste et recherche » (numéro « 1032 »), a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI. Piste (relecture de la PR 198) : la langue de la base d'essai, rouge avec la locale `C`, vert avec `C.UTF-8`. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts`, « E5.8 — un visiteur très rapide », instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts`, « glisser la réservation vers un autre créneau », a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/connexion.spec.ts`, « une cave d'une autre personne reste introuvable », a échoué une fois en CI le 25.12.2026 sur la PR #169, texte seul : le code de connexion a été refusé (`erreur=faux`). Cause non établie ; à regarder d'abord, deux tests qui connectent la même personne en même temps. Pour la routine « Ménage du code ».
@@ -120,6 +120,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
 - Fermeture d'un compte de cave à prévoir : l'effacement d'un visiteur laisse aujourd'hui en base la date et le texte de son accord pour les nouvelles. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo. Réponse à une demande ouverte sur deux écrans : l'ancien brouillon peut encore partir après qu'un collègue a écrit la sienne (relecture de la PR #176) ; même remède.
+- Session perdue sur une page restée ouverte : « Télécharger » (Mon compte, Paiements) échoue ou enregistre la page de connexion, sans rien dire à l'écran. Aucune donnée ne sort (relecture de la PR 198).
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:448`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
