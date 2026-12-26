@@ -615,6 +615,8 @@ export function enregistrerReglagesMessages(
         .update(caves)
         .set({ email: email || null, telephone: s.telephone.trim() || null, signature: s.signature.trim(), alertes: s.alertes, bilanDuMois: s.bilanDuMois, ...(avis !== undefined && { lienAvisGoogle: avis }) })
         .where(eq(caves.id, caveId));
+      // E4.8 — Bilan arrêté : celui qui attendait un nouvel essai ne part plus.
+      if (s.bilanDuMois === false) await tx.delete(messagesCave).where(and(eq(messagesCave.type, "bilan"), inArray(messagesCave.etat, ["a_envoyer", "echec"])));
     },
     b,
   );

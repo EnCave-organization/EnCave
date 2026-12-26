@@ -11,11 +11,11 @@ maj: 2026-12-26
 > Ce fichier reste court : ce qui est vrai aujourd'hui, ce qui reste à faire. Le détail d'un travail fini est dans sa décision ([[decisions]]) ou son plan (`docs/produit/plans/`).
 
 ## Où on en est
-**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave-ashen.vercel.app. Restent l'alerte sur le téléphone (à dessiner) et le bilan du mois (maquette validée, à coder) (E4.7, E4.8, D-145, D-158). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
+**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave-ashen.vercel.app. Reste l'alerte sur le téléphone, à dessiner (E4.7, D-145). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
 
 | Quoi | État | Détail |
 |---|---|---|
-| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone et le bilan du mois (E4.7 à maquetter, E4.8 à coder, maquette validée) et les alertes WhatsApp. Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
+| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone (E4.7, à maquetter) et les alertes WhatsApp. Le bilan du mois part le 1er, en mode test pour l'instant (D-160). Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
 | E5 Page et module de réservation `/r/<cave>` | En ligne, trois langues, page de la cave enrichie, lisible par les assistants IA | D-072, D-112, D-116 |
 | E6 Assistant | L'assistant de la cave discute, se souvient et cherche dans EnCave (D-143). Messages de visiteurs : en ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113, D-143 |
 | E7 Jour J | En ligne | D-078 |
@@ -33,7 +33,7 @@ maj: 2026-12-26
 
 **Agents**
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Ensuite, les finitions du premier mois pour « Reste à faire », l'e-mail du bilan pour « Avancer la roadmap ».
+- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Ensuite, les finitions du premier mois pour « Reste à faire », l'export des réservations et des visiteurs pour « Avancer la roadmap ».
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
@@ -89,7 +89,7 @@ Détail des epics dans la référence, section 5. On ne passe au rang suivant qu
 | 4 | Relier à la vente de vin | E16 à E18 | Des ventes attribuées à une relance EnCave |
 | 5 | Bureau complet | À définir avec les caves clientes | — |
 
-Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site · **L3** E6 assistant e-mail et WhatsApp, E7 jour J · **L4** E8 paiement en ligne. Les quatre sont en code, sauf l'alerte WhatsApp (E4.4), Gmail et Outlook (E6.1), le paiement en ligne d'une offre que la cave valide elle-même (E8), E4.7 et E4.8 (D-145) ; la porte reste à franchir.
+Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site · **L3** E6 assistant e-mail et WhatsApp, E7 jour J · **L4** E8 paiement en ligne. Les quatre sont en code, sauf l'alerte WhatsApp (E4.4), Gmail et Outlook (E6.1), le paiement en ligne d'une offre que la cave valide elle-même (E8), et l'alerte sur le téléphone (E4.7, D-145) ; la porte reste à franchir.
 
 ## Mémoire de pilotage
 > Reprise du carnet du chef de cave le 25.12.2026 (D-132). On retire ce qui est réglé.
@@ -146,6 +146,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 26.12.2026 — Le bilan du mois part par e-mail
+- Routine « Avancer la roadmap » : le soir du 1er, chaque cave validée reçoit d'EnCave l'e-mail de la maquette, et l'arrête dans Réglages, Messages (E4.8, D-160). **À faire avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail. Le premier peut arriver à l'adresse de test dès le 1er janvier.
+
 ### 26.12.2026 — Le bilan du mois se calcule
 - Routine « Reste à faire » : `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote, sans nom de visiteur ([[technique/infrastructure]]). Recompté à la main sur la cave fictive. L'e-mail du bilan (E4.8) peut se coder.
 - La vitrine dit que le moitié prix à vie vaut sans interruption (D-130).
@@ -163,13 +166,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Routine « Reste à faire » : deux onglets ne s'écrasent plus sur la page de la cave ; un geste commercial n'est plus réclamé au visiteur (D-157).
 - E-mail du bilan du mois maquetté et validé par Sam (D-158).
 
-### 25.12.2026 — Pilote, MVP et Suisse
-- Corrections de l'application pour le pilote (D-141, D-151), conditions du pilote (D-127, D-130), trois caves choisies par Sam (D-148), MVP cadré (D-146, D-147).
-- Cap suisse choisi par Sam (D-149), préparation à 1, 3 et 5 ans (D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 25.12.2026 — Pilote, MVP et Suisse : corrections pour le pilote (D-141, D-151), conditions (D-127, D-130), trois caves choisies par Sam (D-148), MVP (D-146, D-147), cap suisse (D-149, D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
 - 25.12.2026 — L'assistant de la cave discute, cherche dans EnCave et prépare des fiches à valider (D-143). À suivre : les vraies questions d'une cave pilote, la durée des réponses.
 - 25.12.2026 — Organisation : fin de T3 Code (D-132), skills et agents revus (D-133 à D-135, D-140), neuf routines (D-136, D-142, D-155), `docs/` rangé (D-137), relectures de PR (D-138), étage 3D en direct (D-131, D-139), `directeur-produit` (D-144). **À juger :** la relecture automatique après 10 PR, les routines d'avancement après une semaine, le `directeur-produit` et la vidéo du jour après deux semaines. À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.
 - 23 et 24.12.2026 — Chef de cave permanent (D-118), audit à trois modèles et 14 PR de correction (#126 à #139).

@@ -205,6 +205,15 @@ describe("E4.8 — préparer et envoyer le bilan du mois", () => {
     }
   });
 
+  it("arrêté après un envoi refusé : le nouvel essai ne part pas", async () => {
+    const cave = await nouvelleCave();
+    await reserver(cave, 3);
+    await soir(cave, PREMIER, { refus: true });
+    await enregistrerReglagesMessages(cave.id, { email: cave.email!, telephone: "", signature: "", alertes: [], bilanDuMois: false }, b);
+    expect((await soir(cave, juillet(2))).envoyes).toEqual([]);
+    expect(await bilansDe(cave)).toEqual([]);
+  });
+
   it("le réglage : décoché, recoché, absent", async () => {
     const cave = await nouvelleCave();
     const regler = async (bilanDuMois?: boolean) => {
