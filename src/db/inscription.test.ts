@@ -5,7 +5,7 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, journal, limitesAcces, membres } from "./schema";
 import { ouvrirCave, type EntreeOuverture } from "./inscription";
-import { ajouterMembre, demanderCode, verifierCode, identiteDeSession, confirmerEnvoiCode } from "./connexion";
+import { ajouterMembre, retirerMembre, demanderCode, verifierCode, identiteDeSession, confirmerEnvoiCode } from "./connexion";
 import { codeAffiche } from "@/domaine/connexion/regles";
 import { cavesAValider, deciderInscription, inscriptionsEnAttente } from "./validation";
 import { trouverCavePublique } from "./offres";
@@ -315,6 +315,10 @@ it("la liste à valider montre l'adresse confirmée à l'ouverture, le registre 
     nom: "Cave du Mazot", commune: "Fully", personne: "Claire Dorsaz", email: "inconnu@gmail.com",
     registreNom: "Cave du Mazot", registreSite: "https://mazot.ch", antecedent: null,
   })]);
+  // Même si la personne qui a ouvert la cave quitte ensuite l'équipe.
+  const [premier] = await b.select({ id: membres.id }).from(membres).where(and(eq(membres.caveId, r.caveId), eq(membres.email, "inconnu@gmail.com")));
+  await retirerMembre(r.caveId, premier.id, b);
+  expect(await voir(r.slug)).toEqual([expect.objectContaining({ personne: "Claire Dorsaz", email: "inconnu@gmail.com" })]);
   expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
   expect(await voir(r.slug)).toEqual([]);
   const suite = await ouvrir("autre@gmail.com");
@@ -323,7 +327,7 @@ it("la liste à valider montre l'adresse confirmée à l'ouverture, le registre 
   expect(await deciderInscription(suite.slug, "validee", b, undefined, "sam@encave.ch")).toBe(true);
   expect(await voir(suite.slug)).toEqual([]);
   expect(await deciderInscription(suite.slug, "en_attente", b, undefined, "sam@encave.ch")).toBe(true);
-  expect(await voir(suite.slug)).toHaveLength(1);
+  expect((await voir(suite.slug))[0].antecedent).toMatch(/^Validation retirée le .+\. Fiche déjà refusée le/);
   const [trace] = await avecCave(suite.caveId, (tx) => tx.select().from(journal).where(eq(journal.action, "validee")), b);
   expect(trace.details).toMatchObject({ par: "sam@encave.ch" });
 });

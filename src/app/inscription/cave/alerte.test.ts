@@ -19,7 +19,7 @@ it("l'alerte part chez EnCave avec l'adresse confirmée et le résultat du contr
   expect(message.texte).toContain("Domaine concordant : non");
   expect(message.texte).toContain("Fiche déjà refusée le 24.12.2026");
   expect(message.html).toContain("&lt;A&gt;");
-  expect(message.texte).toContain("https://encave.example/valider");
+  expect(message.texte).toContain("https://encave.example/valider\nConnecte-toi avec alertes@encave.example.");
   expect(message.html).toContain('<a href="https://encave.example/valider">');
   await alerterInscription("Cave A", "a", "a@cave.ch", "https://cave.ch", true, "Cave A");
   expect(vi.mocked(envoyerEmail).mock.calls[1][0].html).not.toContain("/valider");
