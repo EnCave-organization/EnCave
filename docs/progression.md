@@ -35,7 +35,7 @@ maj: 2026-12-26
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Ensuite, les finitions du premier mois pour « Reste à faire », l'export des réservations et des visiteurs pour « Avancer la roadmap ».
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
-- [ ] **Inscriptions retenues (D-125)** : sous 24 h, `pnpm cave:attente`, vérifier l'identité auprès de la cave, puis `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
+- [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam. `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
@@ -146,6 +146,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 26.12.2026 — Un bouton pour valider une cave
+- La page `/valider`, ouverte depuis l'e-mail d'alerte, publie une cave en attente sans passer par la base (D-161). Seule la boîte des alertes y entre. Après la mise en ligne : l'étape 1.8 du test de Sam peut passer par ce bouton.
+
 ### 26.12.2026 — Le bilan du mois part par e-mail
 - Routine « Avancer la roadmap » : le soir du 1er, chaque cave validée reçoit d'EnCave l'e-mail de la maquette, et l'arrête dans Réglages, Messages (E4.8, D-160). **À faire avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail. Le premier peut arriver à l'adresse de test dès le 1er janvier.
 
@@ -161,14 +164,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Ancienne copie du lien secret de l'agenda retirée de la base, avec l'accord de Sam (migration 0026). **Ne pas remettre en ligne une version d'avant la PR 173 :** elle lit la colonne disparue.
 - Restes dans [[tests-metier/points-ouverts]]. Conditions et confidentialité définitives, avec l'identité donnée par Sam (D-159).
 
-### 25.12.2026 — La suite du MVP, codée en un soir
-- PR A à F de [[produit/plans/mvp-suite]] : le journal compte ce que fait l'assistant, le carnet se recopie sans écrire aux clients, la démo n'écrit plus à un tiers, une cave ne voit que ce qui marche chez elle, pastille « Nouvelle ».
-- Routine « Reste à faire » : deux onglets ne s'écrasent plus sur la page de la cave ; un geste commercial n'est plus réclamé au visiteur (D-157).
-- E-mail du bilan du mois maquetté et validé par Sam (D-158).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 25.12.2026 — La suite du MVP codée en un soir : les sept PR de [[produit/plans/mvp-suite]].
 - 25.12.2026 — Pilote, MVP et Suisse : corrections pour le pilote (D-141, D-151), conditions (D-127, D-130), trois caves choisies par Sam (D-148), MVP (D-146, D-147), cap suisse (D-149, D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
 - 25.12.2026 — L'assistant de la cave discute, cherche dans EnCave et prépare des fiches à valider (D-143). À suivre : les vraies questions d'une cave pilote, la durée des réponses.
 - 25.12.2026 — Organisation : fin de T3 Code (D-132), skills et agents revus (D-133 à D-135, D-140), neuf routines (D-136, D-142, D-155), `docs/` rangé (D-137), relectures de PR (D-138), étage 3D en direct (D-131, D-139), `directeur-produit` (D-144). **À juger :** la relecture automatique après 10 PR, les routines d'avancement après une semaine, le `directeur-produit` et la vidéo du jour après deux semaines. À Sam : relire les trois documents de principes, surtout « Ce qui ne nous inquiète pas » dans `SECURITY.md`.

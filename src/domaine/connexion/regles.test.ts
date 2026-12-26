@@ -37,6 +37,8 @@ describe("connexion : règles", () => {
 
   it("ne suit après connexion qu'une adresse de l'application", () => {
     expect(suiteSure("/cave/trois-murets/agenda")).toBe("/cave/trois-murets/agenda");
+    expect(suiteSure("/valider")).toBe("/valider");
+    expect(suiteSure("/valider/../autre")).toBeNull();
     expect(suiteSure("https://exemple.ch")).toBeNull();
     expect(suiteSure("//exemple.ch")).toBeNull();
     expect(suiteSure("/r/trois-murets")).toBeNull();

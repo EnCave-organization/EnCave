@@ -1103,3 +1103,12 @@ maj: 2026-12-26
 **Précise :** D-145, D-158.
 **Décidé par :** agent
 **Statut :** active
+
+## D-161 · 26.12.2026 · Une cave en attente se valide par un bouton, avec la boîte des alertes
+**Décision :** (1) La page `/valider` liste les caves en attente et les publie d'un bouton. L'e-mail d'alerte d'une inscription y mène. (2) Seule la personne connectée avec l'adresse `ENCAVE_EMAIL_ALERTES` y entre, par le code habituel. Sans cette variable, ou avec une adresse d'essai, personne. (3) La page montre l'adresse confirmée par code à l'ouverture, jamais l'e-mail de contact, que la cave peut changer avant d'être vérifiée. (4) « Annuler » remet la cave en attente. (5) Refuser et suspendre plus tard restent des commandes : refuser libère la fiche et ne se rattrape pas.
+**Pourquoi :** une cave avec une adresse Gmail attendait un texte collé à la main dans la base de production. Sam n'a pas de terminal.
+**Alternatives écartées :** un lien secret dans l'e-mail, qui validerait sans connexion (un e-mail transféré suffirait) ; un bouton dans GitHub (un accès en écriture à la base de plus, posé dans un autre service) ; un rôle d'administrateur en base (une seule personne en a besoin).
+**Limites :** les messages en attente partent au prochain envoi de la cave ou à la tâche du soir, comme avec la commande. « Annuler » ne reste que quelques secondes à l'écran ; ensuite, `pnpm cave:valider <slug> --suspendre`.
+**Précise :** D-125.
+**Décidé par :** Sam (la maquette, « Oui, telle quelle »), agent (le reste)
+**Statut :** active

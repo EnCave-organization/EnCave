@@ -56,6 +56,9 @@ function slugPris(e: unknown): boolean {
   return c.code === "23505" && (c.constraint ?? "").includes("slug") && !(c.constraint ?? "").includes("registre");
 }
 
+export const dateSuisse = (d: Date) => d.toLocaleDateString("fr-CH", { timeZone: "Europe/Zurich" });
+export const phrasePrecedent = (d: { action: string; le: Date }) => `Fiche déjà ${d.action === "refusee" ? "refusée" : "suspendue"} le ${dateSuisse(d.le)}`;
+
 /** Seul un refus libère une fiche suspendue. Le journal est cloisonné, y compris pour le propriétaire.
  * On ne lit que la décision concernant la fiche demandée, avant de déclarer la nouvelle cave. */
 async function precedent(tx: Transaction, slug: string) {
@@ -70,8 +73,7 @@ async function precedent(tx: Transaction, slug: string) {
     if (decision && (!dernier || decision.le > dernier.le)) dernier = decision;
   }
   if (!dernier) return null;
-  const date = dernier.le.toLocaleDateString("fr-CH", { timeZone: "Europe/Zurich" });
-  return "Fiche déjà " + (dernier.action === "refusee" ? "refusée" : "suspendue") + " le " + date;
+  return phrasePrecedent(dernier);
 }
 
 async function essayer(e: EntreeOuverture, b: Base): Promise<ResultatOuverture> {
