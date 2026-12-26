@@ -116,7 +116,7 @@ maj: 2026-12-26
   - point 6 : donner aussi le nombre de réponses mesurées ; une réponse compte dans le mois où elle part ;
   - ajouter le jour d'ouverture de la cave, pour dater un premier mois incomplet.
 - **Décidé en codant (26.12.2026) :**
-  - points 5 et 6 : seule une réponse partie compte. Ni un envoi échoué ou encore en file, ni une réponse retirée, ni une réponse automatique bloquée. Une réponse WhatsApp validée par la cave compte même si WhatsApp n'est pas relié, car la cave la copie ; elle sort du compte si le visiteur est effacé ensuite. Une réponse donnée depuis le WhatsApp de la cave compte comme écrite à la main. Une réponse à la main sans brouillon n'en remplace aucun : elle ne compte que dans le délai ;
+  - points 5 et 6 : seule une réponse partie compte. Ni un envoi échoué ou encore en file, ni une réponse retirée, ni une réponse automatique bloquée. Une réponse WhatsApp validée par la cave compte même si WhatsApp n'est pas relié, car la cave la copie ; elle sort du compte si le visiteur est effacé ensuite. L'heure et le mois sont ceux de la validation (`reponduLe`), la seule date gardée : l'envoi suit dans la minute, sauf pour une cave en attente de vérification. Une réponse donnée depuis le WhatsApp de la cave compte comme écrite à la main. Une réponse à la main sans brouillon n'en remplace aucun : elle ne compte que dans le délai ;
   - point 7 : les réservations inscrites par l'assistant comptent même annulées ensuite ;
   - point 8 : les demandes du site pas encore acceptées comptent aussi, car la cave doit les ouvrir ;
   - les points 4 (collées ou reçues), 5, 7 et 8 ne se mesurent que depuis le 25.12.2026 : « pas compté » pour un mois fini avant, une ligne d'avertissement pour décembre 2026 ;

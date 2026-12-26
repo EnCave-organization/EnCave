@@ -150,6 +150,18 @@ describe("cave:bilan, lu dans la base", () => {
     expect((await lire()).reponses).toEqual({ ...avant.reponses, tellesQuelles: (avant.reponses.tellesQuelles as number) + 1 });
   });
 
+  it("un e-mail bloqué, ou un envoi en cours, n'est pas une réponse partie", async () => {
+    const avant = await lire();
+    const d = await recevoir();
+    await valider(d.id, d.texte);
+    expect((await lire()).delai.mesurees).toBe((avant.delai.mesurees as number) + 1);
+    for (const envoi of [{ envoi: "en_cours", erreurEnvoi: null }, { envoi: "bloque", erreurEnvoi: "Adresse hors de la liste" }] as const) {
+      await avecCave(cave.id, (tx) => tx.update(demandes).set(envoi).where(eq(demandes.id, d.id)), b);
+      const x = await lire();
+      expect([x.reponses, x.delai]).toEqual([avant.reponses, avant.delai]);
+    }
+  });
+
   it("effacer un visiteur ne transforme pas un envoi échoué en réponse partie", async () => {
     for (const canal of ["email", "whatsapp"] as const) {
       const d = await recevoir("recue", {}, canal);

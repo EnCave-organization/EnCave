@@ -12,7 +12,7 @@ type EnvoiDemande = Pick<typeof demandes.$inferSelect, "canal" | "reponduLe" | "
 
 /**
  * La réponse est arrivée au visiteur : envoyée par EnCave (ou simulée, en mode essai), ou copiée par la cave dans son WhatsApp.
- * Une réponse automatique bloquée n'a été lue par personne : rien n'est parti. Sans raison du blocage, c'est un visiteur
+ * Une réponse automatique bloquée n'a été validée par personne : rien ne dit qu'elle est partie. Sans raison du blocage, c'est un visiteur
  * effacé, dont l'envoi avait peut-être échoué (`effacerVisiteur`) : dans le doute, elle ne compte pas.
  */
 function estPartie(d: EnvoiDemande): boolean {
