@@ -50,7 +50,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | La page personnelle d'une demande refusée ou retirée parle encore d'une réservation annulée | Lien personnel | Petit |
 
 ## Jamais testé
-- Le module sur un vrai site WordPress ou Wix, et un logo de cave réel.
+- Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.
 - Une vraie page Stripe avec TWINT.
 - La dictée d'une offre avec une vraie voix, dans le bruit d'une cave.
 - L'application avec un vrai vigneron et un vrai samedi de visites.

@@ -21,7 +21,7 @@ const PLATEFORMES = {
       "Touche « Copier le code » ci-dessus.",
       "Dans WordPress, ouvre « Pages », choisis ta page et touche « Modifier ».",
       "À l’endroit voulu, touche +, cherche « HTML personnalisé » et choisis ce résultat.",
-      "Colle ce que tu as copié dans la case, puis touche « Enregistrer (ou Mettre à jour) ».",
+      "Touche « Modifier le HTML » si tu le vois, colle le code, puis touche « Mettre à jour ». Publie la page.",
     ],
   },
   wix: {
@@ -146,6 +146,11 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                     <li key={g}>{g}</li>
                   ))}
                 </ol>
+                {plateforme === "wordpress" && (
+                  <span className="ec-help">
+                    Rien ne s&apos;affiche ? Ton compte WordPress n&apos;a sans doute pas le droit d&apos;ajouter du code. Mets plutôt un bouton ou un lien vers l&apos;adresse de ta page, en haut de cet écran.
+                  </span>
+                )}
               </div>
             </div>
           </section>
