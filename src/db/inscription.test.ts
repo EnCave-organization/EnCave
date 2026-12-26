@@ -7,7 +7,7 @@ import { caves, journal, limitesAcces, membres } from "./schema";
 import { ouvrirCave, type EntreeOuverture } from "./inscription";
 import { ajouterMembre, demanderCode, verifierCode, identiteDeSession, confirmerEnvoiCode } from "./connexion";
 import { codeAffiche } from "@/domaine/connexion/regles";
-import { deciderInscription, inscriptionsEnAttente } from "./validation";
+import { cavesAValider, deciderInscription, inscriptionsEnAttente } from "./validation";
 import { trouverCavePublique } from "./offres";
 import { importerRegistre } from "./registre";
 import { CAVES_PAR_ADRESSE_MAX, CAVES_PAR_IP_JOUR_MAX } from "@/domaine/inscription/regles";
@@ -297,4 +297,33 @@ it("après suspension et refus, la même boîte et une autre du domaine restent 
     expect(await trouverCavePublique(suite.slug, b)).toBeNull();
     expect(await deciderInscription(suite.slug, "refusee", b)).toBe(true);
   }
+});
+
+it("la liste à valider montre l'adresse confirmée à l'ouverture, le registre et les antécédents", async () => {
+  await importerRegistre("slug,nom,commune,site,langues\nmazot,Cave du Mazot,Fully,https://mazot.ch,FR\n", b);
+  const ouvrir = async (email: string) => {
+    const r = await ouvrirCave(entree({ email, registreSlug: "mazot", saisie: saisie({ nom: "Cave du Mazot" }) }));
+    if (r.etat !== "ouverte") throw new Error(r.raison);
+    return r;
+  };
+  const voir = async (slug: string) => (await cavesAValider(b)).filter((c) => c.slug === slug);
+  const r = await ouvrir("inconnu@gmail.com");
+  // Avant d'être vérifiée, la cave peut changer son adresse et ajouter un propriétaire : ça ne doit pas tromper EnCave.
+  await avecCave(r.caveId, (tx) => tx.update(caves).set({ email: "contact@mazot.ch" }).where(eq(caves.id, r.caveId)), b);
+  await ajouterMembre(r.caveId, { email: "contact@mazot.ch", nom: "Vrai Vigneron", role: "proprietaire" }, b);
+  expect(await voir(r.slug)).toEqual([expect.objectContaining({
+    nom: "Cave du Mazot", commune: "Fully", personne: "Claire Dorsaz", email: "inconnu@gmail.com",
+    registreNom: "Cave du Mazot", registreSite: "https://mazot.ch", antecedent: null,
+  })]);
+  expect(await deciderInscription(r.slug, "refusee", b)).toBe(true);
+  expect(await voir(r.slug)).toEqual([]);
+  const suite = await ouvrir("autre@gmail.com");
+  expect((await voir(suite.slug))[0].antecedent).toMatch(/Fiche déjà refusée le/);
+  // Valider, puis annuler : la cave revient dans la liste, le journal dit qui l'a fait.
+  expect(await deciderInscription(suite.slug, "validee", b, undefined, "sam@encave.ch")).toBe(true);
+  expect(await voir(suite.slug)).toEqual([]);
+  expect(await deciderInscription(suite.slug, "en_attente", b, undefined, "sam@encave.ch")).toBe(true);
+  expect(await voir(suite.slug)).toHaveLength(1);
+  const [trace] = await avecCave(suite.caveId, (tx) => tx.select().from(journal).where(eq(journal.action, "validee")), b);
+  expect(trace.details).toMatchObject({ par: "sam@encave.ch" });
 });

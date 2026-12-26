@@ -58,7 +58,7 @@ function slugPris(e: unknown): boolean {
 
 /** Seul un refus libère une fiche suspendue. Le journal est cloisonné, y compris pour le propriétaire.
  * On ne lit que la décision concernant la fiche demandée, avant de déclarer la nouvelle cave. */
-async function precedent(tx: Transaction, slug: string) {
+export async function precedent(tx: Transaction, slug: string) {
   const refusees = await tx.select({ id: caves.id }).from(caves).where(eq(caves.validation, "refusee"));
   let dernier: { action: string; le: Date } | undefined;
   for (const { id } of refusees) {

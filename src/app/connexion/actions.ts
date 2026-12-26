@@ -9,6 +9,7 @@ import {
   CODE_VALIDITE_MINUTES,
   COOKIE_CONNEXION,
   COOKIE_SESSION,
+  PAGE_VALIDER,
   SESSION_JOURS,
   codeAffiche,
   emailValide,
@@ -73,6 +74,8 @@ export async function verifierCodeAction(fd: FormData) {
   }
   pot.delete(COOKIE_CONNEXION);
   pot.set(COOKIE_SESSION, r.jeton, { httpOnly: true, secure: securise, sameSite: "lax", path: "/", maxAge: SESSION_JOURS * 86_400 });
+  // EnCave n'a pas forcément de cave à elle. La page vérifie elle-même le droit.
+  if (suite === PAGE_VALIDER) redirect(suite);
   // Adresse confirmée sans aucune cave : « Ouvrir ma cave » (D-099).
   if (!r.session.acces.length) redirect("/inscription/cave");
   redirect(destination(r.session.acces, suite));
