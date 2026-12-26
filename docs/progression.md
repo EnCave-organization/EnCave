@@ -51,7 +51,7 @@ maj: 2026-12-26
 
 **Sam**
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
-- [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant la mise en service de la première cave, puis écrire « j'ai fini le test » dans le fil.
+- [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd)) avant la mise en service de la première cave, puis écrire « test fini jusqu'à » et le numéro dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Domaine `encave.ch`** (D-116), **avant la première cave** : son lien et son code QR porteront cette adresse. Dans Vercel, retirer `encave.ch` et `www.encave.ch` du projet `encave-app`, puis les ajouter au projet `encave`.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
@@ -145,6 +145,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 26.12.2026 — Le module essayé sur un vrai WordPress
+- WordPress 7.2 installé pour l'essai : bouton, calendrier et réservation marchent. Corrigé : le bouton partait au bord de l'écran dans les thèmes à blocs, et le guide sautait « Modifier le HTML ». Pas essayé : Wix et WordPress.com, ajoutés au test de Sam (https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd).
+
 ### 26.12.2026 — Trois finitions du premier mois
 - Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis deux jours, pour survivre à un soir manqué.
 
@@ -158,12 +161,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Routine « Reste à faire » : `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote, sans nom de visiteur ([[technique/infrastructure]]). Recompté à la main sur la cave fictive. L'e-mail du bilan (E4.8) peut se coder.
 - La vitrine dit que le moitié prix à vie vaut sans interruption (D-130).
 
-### 26.12.2026 — Docs à jour
-- Premier passage de la routine : la documentation suit de nouveau le code et le registre (architecture, comptes et réglages, passage en réel, MVP, file des sujets, statuts de D-051, D-053, D-059 et D-118). Ce fichier est raccourci.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 26.12.2026 — Premier passage de la routine « Docs à jour » : documentation remise en accord avec le code et le registre.
 - 25.12.2026 — Pilote, MVP et Suisse : corrections pour le pilote (D-141, D-151), conditions (D-127, D-130), trois caves choisies par Sam (D-148), MVP (D-146, D-147), cap suisse (D-149, D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
 - 25.12.2026 — Une semaine jouée comme une vraie cave (D-156), restes dans [[tests-metier/points-ouverts]] ; conditions et confidentialité définitives (D-159). **Ne pas remettre en ligne une version d'avant la PR 173 :** elle lit une colonne retirée (migration 0026).
 - 25.12.2026 — La suite du MVP codée en un soir ([[produit/plans/mvp-suite]]) : carnet recopié sans écrire aux clients, démo muette, pastille « Nouvelle », geste commercial jamais réclamé (D-157), maquette du bilan validée (D-158).
