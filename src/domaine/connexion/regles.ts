@@ -57,11 +57,15 @@ export function estRole(r: string): r is Role {
   return (ROLES as readonly string[]).includes(r);
 }
 
+/** La page où EnCave valide les caves en attente (D-125). Son contrôle d'accès est dans la page et ses actions. */
+export const PAGE_VALIDER = "/valider";
+
 /**
- * Après connexion, on ne suit qu'une adresse de l'application (« /cave/… »), jamais un autre site.
+ * Après connexion, on ne suit qu'une adresse de l'application (« /cave/… » ou « /valider »), jamais un autre site.
  */
 export function suiteSure(suite: string | null | undefined): string | null {
   if (!suite) return null;
+  if (suite === PAGE_VALIDER) return suite;
   return /^\/cave\/[a-z0-9-]+(\/[A-Za-z0-9\-_/]*)?(\?[^\s]*)?$/.test(suite) && !suite.startsWith("//") ? suite : null;
 }
 

@@ -78,6 +78,17 @@ test.describe("inscription des caves (D-099)", () => {
     await expect(page).toHaveURL(/\/inscription$/);
   });
 
+  test("« Caves à valider » (D-161) : on y revient après le code, mais une autre adresse n'y voit aucune cave", async ({ page }) => {
+    const code = await demanderCode(page, "/valider", adresse());
+    await collerCode(page, code);
+    await expect(page.getByRole("heading", { name: "Page réservée à EnCave" })).toBeVisible();
+    await expect(page).toHaveURL(/\/valider$/);
+    await expect(page.getByRole("button", { name: /Valider la cave/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Changer d'adresse" }).click();
+    await expect(page).toHaveURL(/\/connexion\?suite=%2Fvalider$/);
+    await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
+  });
+
   test("chercher « fully » et choisir une fiche remplit les champs, qui restent modifiables", async ({ page }) => {
     await arriverSurOuvrir(page);
     await page.getByLabel("Nom ou commune de ta cave").fill("fully");

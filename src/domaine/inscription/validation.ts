@@ -60,3 +60,13 @@ export function publicationAutomatique(email: string, codeParEmail: boolean, nom
   return codeParEmail && !!distinctif && distinctif === nomDistinctif(fiche.nom)
     && domaineCorrespond(email, fiche.site) && classeDe(fiche, registre) === "publiable automatiquement";
 }
+
+/** « aujourd'hui à 14:20 », « hier à 18:05 », sinon « le 24 décembre à 09:00 », à l'heure suisse. */
+export function quandInscrite(depuis: Date, maintenant: Date): string {
+  const zone = { timeZone: "Europe/Zurich" } as const;
+  const jour = (d: Date) => Date.parse(d.toLocaleDateString("en-CA", zone));
+  const heure = depuis.toLocaleTimeString("fr-CH", { ...zone, hour: "2-digit", minute: "2-digit" });
+  const ecart = Math.round((jour(maintenant) - jour(depuis)) / 86_400_000);
+  const quand = ecart === 0 ? "aujourd'hui" : ecart === 1 ? "hier" : `le ${depuis.toLocaleDateString("fr-CH", { ...zone, day: "numeric", month: "long" })}`;
+  return `${quand} à ${heure}`;
+}

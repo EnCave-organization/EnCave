@@ -118,3 +118,8 @@ ul.chips{list-style:none;margin:0;padding:0}
 
 /* Sortie « Changer d adresse » : un vrai bouton de formulaire, qui ferme la session de l appareil */
 .inscription-sortie{margin:0;display:block}
+
+/* Caves à valider (D-125) */
+.a-valider .title-panel,.a-valider .sum,.a-valider .ec-kv dd{overflow-wrap:anywhere}
+.a-valider .ec-kv{grid-template-columns:auto 1fr;margin-block:var(--space-3) var(--space-4)}
+.a-valider .ec-kv a{color:inherit;text-decoration:underline;text-underline-offset:3px}

@@ -24,7 +24,7 @@ describe("robots.txt et sitemap.xml", () => {
     const regle = Array.isArray(r.rules) ? r.rules[0] : r.rules;
     expect(regle.userAgent).toBe("*");
     expect(regle.allow).toBe("/");
-    expect(regle.disallow).toEqual(["/cave/", "/api/", "/v/", "/r/*/merci/", "/r/*/payer/", "/connexion", "/inscription", "/premiers-pas/", "/flux/"]);
+    expect(regle.disallow).toEqual(["/cave/", "/api/", "/v/", "/r/*/merci/", "/r/*/payer/", "/connexion", "/inscription", "/valider", "/premiers-pas/", "/flux/"]);
     expect(r.sitemap).toBe("https://encave.exemple.test/sitemap.xml");
   });
 

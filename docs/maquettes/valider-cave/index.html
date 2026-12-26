@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : valider une cave</title>
+<meta name="claude:search" content="Maquette d'une page réservée à EnCave : la liste des caves inscrites qui attendent d'être vérifiées, avec un bouton Valider sur chacune. On passe de l'e-mail d'alerte à la page, on valide, on annule. Caves fictives.">
+<!-- Caves et personnes fictives. Les styles sont ceux de l'application. -->
+<link rel="stylesheet" href="../../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../../src/styles/composants.css">
+<link rel="stylesheet" href="../../../src/styles/application.css">
+<link rel="stylesheet" href="../../../src/styles/finition.css">
+<link rel="stylesheet" href="../../../src/styles/inscription.css">
+<style>
+html,body{height:auto;min-height:100%;overflow:auto}
+body{display:block;background:var(--surface-muted)}
+.choix{display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-4);border-bottom:1px solid var(--line);background:var(--surface)}
+.choix .ec-chip{min-height:var(--touch-min)}
+.connexion.inscription{overflow:visible;min-height:80vh;align-items:flex-start}
+/* Seules règles nouvelles de l'écran. */
+.a-valider{display:grid;gap:var(--space-4)}
+.a-valider .title-panel{overflow-wrap:anywhere}
+.a-valider .ec-kv dd{overflow-wrap:anywhere}
+.a-valider .ec-kv{grid-template-columns:auto 1fr;margin-block:var(--space-3) var(--space-4)}
+.courriel{white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:24px}
+</style>
+</head>
+<body>
+<nav class="choix" aria-label="Cas à regarder">
+<button class="ec-chip" data-cas="courriel">1. L'e-mail reçu</button>
+<button class="ec-chip" data-cas="liste">2. La page</button>
+<button class="ec-chip" data-cas="vide">3. Rien à valider</button>
+</nav>
+<main class="connexion inscription"><div class="connexion-boite" id="ecran"></div></main>
+<div id="message"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const CAVES=[
+ {nom:"Cave du Vieux Mazot",ou:"Fully",quand:"inscrite aujourd'hui à 14:20",qui:"Jean Exemple",mail:"jean.exemple@gmail.com",reg:"Cave du Vieux Mazot, vieuxmazot.example",avant:"Fiche déjà refusée le 12.12.2026"},
+ {nom:"Domaine des Hauts de la Combe",ou:"Chamoson",quand:"inscrite hier à 18:05",qui:"Marie Modèle",mail:"marie.modele@bluewin.ch",reg:"Pas dans le registre"}];
+let reste=[...CAVES];
+const carte=c=>`<section class="ec-card"><h2 class="title-panel">${c.nom}</h2><p class="sum">${c.ou}, ${c.quand}</p><dl class="ec-kv"><dt>Personne</dt><dd>${c.qui}</dd><dt>Son e-mail</dt><dd>${c.mail}</dd><dt>Registre</dt><dd>${c.reg}</dd>${c.avant?`<dt>Attention</dt><dd>${c.avant}</dd>`:""}</dl><button class="ec-btn ec-btn--primary ec-btn--block" data-valider="${CAVES.indexOf(c)}">Valider la cave</button></section>`;
+const vues={
+ courriel:()=>`<p class="sum">De EnCave, à toi</p><h1 class="title-panel">Inscription à vérifier · Cave du Vieux Mazot</h1><div class="courriel">Cave en attente de validation.
+Cave : Cave du Vieux Mazot
+Adresse confirmée : jean.exemple@gmail.com
+Site du registre : vieuxmazot.example
+Domaine concordant : non
+
+<b>Appelle la cave, puis valide-la ici :</b>
+<a href="#liste" data-cas="liste">encave-ashen.vercel.app/valider</a>
+Connecte-toi avec l'adresse qui a reçu cet e-mail.</div>`,
+ liste:()=>reste.length?`<p class="mark">EnCave</p><h1 class="title-page">Caves à valider</h1><p class="sum">Appelle au numéro du site de la cave ou de l'annuaire. Une fois validée, sa page est en ligne et ses messages partent.</p><div class="a-valider">${reste.map(carte).join("")}</div>`:vues.vide(),
+ vide:()=>`<p class="mark">EnCave</p><h1 class="title-page">Caves à valider</h1><p class="sum">Aucune cave n'attend. Tu reçois un e-mail dès qu'une cave s'inscrit.</p>`};
+let cas="liste";
+const montrer=c=>{cas=c;$("ecran").innerHTML=vues[c]();document.querySelectorAll(".choix button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cas===c))};
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-cas],[data-valider],[data-annuler]");if(!b)return;
+ e.preventDefault();
+ if(b.dataset.cas){if(b.closest(".choix"))reste=[...CAVES];$("message").innerHTML="";montrer(b.dataset.cas)}
+ else if(b.dataset.valider){const c=CAVES[b.dataset.valider];reste=reste.filter(x=>x!==c);montrer("liste");
+  $("message").innerHTML=`<div class="toast is-in" role="status"><div class="ec-toast"><span>${c.nom} est validée.</span><button data-annuler="${b.dataset.valider}">Annuler</button></div></div>`}
+ else{reste=CAVES.filter(x=>reste.includes(x)||x===CAVES[b.dataset.annuler]);$("message").innerHTML="";montrer("liste")}
+});
+montrer("liste");
+}
+</script>
+</body></html>
