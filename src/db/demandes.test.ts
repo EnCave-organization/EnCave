@@ -8,6 +8,7 @@ import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { creerReservation, reservationsEntre } from "./reservations";
 import { reserverEnLigne } from "./en-ligne";
+import type { Bilan } from "./soir";
 import {
   classerDemande,
   rouvrirDemande,
@@ -396,6 +397,43 @@ describe("Audit du 5.12.2026 — rien ne part ni ne s'inscrit deux fois", () => 
       });
     await Promise.all([envoi(), envoi(), envoi()]);
     expect(vers.filter((v) => v === "double@example.com")).toHaveLength(1);
+  });
+
+  const caveOuverte = async (slug: string) => {
+    const cave = await nouvelleCave(slug);
+    const offreId = await offre(cave);
+    await ajouterHoraires(cave.id, offreId, [6], "15:00", b);
+    return { cave, offreId };
+  };
+
+  it("une réponse pas partie est dite à Sam, plus quand la cave s'en est occupée ni trois jours après", async () => {
+    const cave = await nouvelleCave("reponse-en-echec");
+    const r = await recevoir(cave, { offreId: null }, { expediteurContact: "echec@example.com" });
+    const id = (r as { id: string }).id;
+    await validerReponse(cave, id, "ok", "Claire", { maintenant: MAINTENANT, b });
+    const envoi = (maintenant: Date, bilan?: Bilan) =>
+      expedierReponses(cave.id, { maintenant, bilan, b, config: { mode: "reel", cle: "cle", expediteur: "cave@example.com", adressesTest: [] }, envoyer: async () => { throw new Error("refus"); } });
+    await envoi(new Date());
+    const alertes = async (heures: number) => {
+      const bilan: Bilan = { fait: 0, echec: 0, alertes: [] };
+      await envoi(new Date(Date.now() + heures * 3_600_000), bilan);
+      return bilan.alertes;
+    };
+    expect(await alertes(24)).toEqual([`${cave.nom} — envois en échec définitif depuis deux jours : 1`]);
+    expect(await alertes(72)).toEqual([]);
+    await avecCave(cave.id, (tx) => tx.update(demandes).set({ etat: "classee", modifieeLe: new Date() }).where(eq(demandes.id, id)), b);
+    expect(await alertes(0)).toEqual([]);
+  });
+
+  it("inscrire une demande d'un contact connu sous un autre nom : l'appelant l'apprend", async () => {
+    const { cave, offreId } = await caveOuverte("demande-connue");
+    const inscrire = async (expediteurNom: string) => {
+      const { id } = (await recevoir(cave, { offreId }, { expediteurNom, expediteurContact: "famille.rey@example.com" })) as { id: string };
+      await validerReponse(cave, id, "ok", "Claire", { maintenant: MAINTENANT, b });
+      return inscrireDepuisDemande(cave, id, { date: SAMEDI, heure: "15:00" }, MAINTENANT, b);
+    };
+    expect((await inscrire("Jean Rey")).nomFiche).toBeUndefined();
+    expect((await inscrire("Marie Rey")).nomFiche).toBe("Jean Rey");
   });
 
   it("n° 8 : deux touchers sur « Inscrire » : une seule réservation", async () => {

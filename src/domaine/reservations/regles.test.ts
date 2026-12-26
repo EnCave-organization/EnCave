@@ -4,6 +4,7 @@ import {
   heureRetenue,
   separerOffres,
   refusDeplacement,
+  autreNom,
   sansAccents,
   actionsPossibles,
   etatDemande,
@@ -231,5 +232,19 @@ describe("5.7 — glisser une réservation : l'écran dit tout de suite si le cr
   });
   it("créneau qu'on ne peut pas vérifier (vue mois) : on laisse le serveur décider", () => {
     expect(refusDeplacement(null, 2)).toBeNull();
+  });
+});
+
+describe("E3.1 — le nom tapé et celui de la fiche", () => {
+  it.each([
+    ["Jean Rey", "Jean Rey", false],
+    [" rey  JEAN ", "Jean Rey", false],
+    ["Rey", "Jean Rey", false],
+    ["Muller", "Anna Müller", false],
+    ["Marie Rey", "Jean Rey", true],
+    ["Jean Rey", "Rey", true],
+    ["", "Jean Rey", false],
+  ])("« %s » pour « %s » : autre nom %s", (tape, fiche, attendu) => {
+    expect(autreNom(tape, fiche)).toBe(attendu);
   });
 });

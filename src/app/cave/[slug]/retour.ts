@@ -10,9 +10,10 @@ export function retourValide(slug: string, v: unknown): string | null {
 
 /** Le nom de l'écran de retour, pour le lien « ← … ». */
 export function libelleRetour(chemin: string): string {
+  if (/^\/cave\/[^/]+\/agenda\/fermetures/.test(chemin)) return "Fermetures";
   const ecran = chemin.split("?")[0].split("/")[3] ?? "";
   return (
-    { aujourdhui: "Aujourd'hui", agenda: "Agenda", demandes: "Demandes", visiteurs: "Visiteurs", paiements: "Paiements" } as Record<string, string>
+    { aujourdhui: "Aujourd'hui", agenda: "Agenda", offres: "Disponibilités", demandes: "Demandes", visiteurs: "Visiteurs", paiements: "Paiements" } as Record<string, string>
   )[ecran] ?? "Réservations";
 }
 

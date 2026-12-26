@@ -292,7 +292,7 @@ export function Conversation({ slug, membre, nom, role }: { slug: string; membre
                     onInscrire={(c, forcer) =>
                       agir(i, j, async () => {
                         const r = await inscrire(slug, c, forcer);
-                        return r.id ? { etat: "faite", texte: "Inscrite.", href: `/cave/${slug}/reservations/${r.id}` } : { etat: "refusee", texte: `Pas inscrite : ${r.erreur}` };
+                        return r.id ? { etat: "faite", texte: r.nomFiche ? `Inscrite au nom de ${r.nomFiche} : ce contact est déjà le sien.` : "Inscrite.", href: `/cave/${slug}/reservations/${r.id}` } : { etat: "refusee", texte: `Pas inscrite : ${r.erreur}` };
                       })
                     }
                     onBloquer={(c) =>

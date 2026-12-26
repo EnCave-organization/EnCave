@@ -40,6 +40,7 @@ const MESSAGES: Record<string, string> = {
   traduite: "Réponse traduite. Relis-la, puis envoie.",
   classee: "Demande classée sans réponse.",
   inscrite: "La réservation est inscrite. Les places ont été revérifiées.",
+  "inscrite-connu": "La réservation est inscrite au nom de sa fiche : ce contact était déjà connu sous un autre nom.",
   remplis: "Un créneau proposé n’est plus disponible. Rien n’est parti. Réponds à la main.",
 };
 

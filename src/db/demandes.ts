@@ -467,7 +467,7 @@ export function rouvrirDemande(caveId: string, id: string, b?: Base) {
 /**
  * E6.6 — Le visiteur a confirmé un des créneaux proposés : la réservation s'inscrit, places revérifiées (E3).
  */
-export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string }> {
+export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string; nomFiche?: string }> {
   // Une seule transaction, la demande verrouillée : deux touchers sur « Inscrire » ne font jamais deux réservations (audit n° 8).
   return avecCave(
     cave.id,
@@ -495,11 +495,12 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
       };
       const refus = verifierSaisie(s);
       if (refus) throw new SaisieReservationRefusee(refus);
-      const { id: reservationId } = await creerDans(tx, cave, s, maintenant);
+      const { id: reservationId, nomFiche } = await creerDans(tx, cave, s, maintenant);
       const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
       await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
       await noterDemande(tx, cave.id, id, "inscrite", { reservationId });
-      return { reservationId };
+      // Sans nom dans le message, c'est son adresse qui en tient lieu : rien n'est écarté.
+      return { reservationId, nomFiche: d.expediteurNom ? nomFiche : undefined };
     },
     b,
   );
@@ -559,7 +560,7 @@ export async function expedierReponses(
     caveId,
     async (tx) => {
       const cave = bilan
-        ? await caveAvecBilan(tx, caveId, bilan)
+        ? await caveAvecBilan(tx, caveId, bilan, maintenant)
         : (await tx.select().from(caves).where(eq(caves.id, caveId)))[0];
       // D-125 : laisser les deux canaux dans la file pour la prochaine reprise.
       if (cave.validation !== "validee") return { cave, aEnvoyer: [], jetonWa: null };

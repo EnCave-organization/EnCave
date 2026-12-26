@@ -237,7 +237,10 @@ test("fermer un jour qui a des réservations : elles restent visibles, avec une 
   await choisirDate(page, "Du", jour);
   await page.getByRole("button", { name: "Ajouter la fermeture" }).click();
   await expect(page.getByText(/1 réservation tombe dans ces jours\. Elle n'est pas annulée/)).toBeVisible();
-  await expect(page.getByText("11 pers. réservées quand même : à prévenir")).toBeVisible();
+  await expect(page.getByText("1 réservation ces jours-là : à prévenir")).toBeVisible();
+  await sansDefilementHorizontal(page);
+  await page.getByRole("link", { name: /Car e2e.*11:00 · 11 pers\./ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Car e2e/ })).toBeVisible();
 
   await page.goto(`${CAVE}/agenda?v=jour&d=${jour}`);
   await expect(page.getByText("Fermé : Vendanges e2e réservées, mais 11 personnes sont réservées")).toBeVisible();
@@ -246,6 +249,34 @@ test("fermer un jour qui a des réservations : elles restent visibles, avec une 
 
   await page.goto(`${CAVE}/agenda/fermetures`);
   await page.getByLabel("Retirer la fermeture Vendanges e2e réservées", { exact: true }).click();
+  await page.getByRole("button", { name: "Oui, retirer" }).filter({ visible: true }).click();
+  await expect(page.getByText("Fermeture retirée.")).toBeVisible();
+});
+
+test("annuler depuis la liste d'une fermeture ramène aux fermetures et dit ce qui est fait", async ({ page }) => {
+  const jour = dansTroisJours();
+  const client = `Fermé e2e ${marque}`;
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${jour}`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  await form.getByText("16:00").click();
+  await form.getByLabel("Nom").fill(client);
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: client })).toBeVisible();
+
+  await page.goto(`${CAVE}/agenda/fermetures`);
+  await page.getByLabel("Motif").fill("Annuler e2e");
+  await choisirDate(page, "Du", jour);
+  await page.getByRole("button", { name: "Ajouter la fermeture" }).click();
+  await page.getByRole("link", { name: new RegExp(client) }).click();
+  await expect(page.getByRole("link", { name: "Fermetures" }).filter({ visible: true }).first()).toBeVisible();
+  await page.getByRole("link", { name: "Annuler" }).click();
+  await page.getByText("Doublon ou erreur de saisie", { exact: true }).click();
+  await page.getByRole("button", { name: "Annuler sans prévenir" }).click();
+  await expect(page.getByText("Réservation annulée. Aucun message n'est envoyé au visiteur.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Fermetures" })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(client) })).toHaveCount(0);
+
+  await page.getByLabel("Retirer la fermeture Annuler e2e", { exact: true }).click();
   await page.getByRole("button", { name: "Oui, retirer" }).filter({ visible: true }).click();
   await expect(page.getByText("Fermeture retirée.")).toBeVisible();
 });

@@ -126,6 +126,17 @@ it("visiteur connu avec une autre adresse : l'écran dit où part la confirmatio
   expect(await screen.findByText("La confirmation part à l'adresse de sa fiche : marie@example.com.")).toBeVisible();
 });
 
+it("contact déjà connu sous un autre nom : l'écran le dit avant d'enregistrer, pas quand le nom concorde", async () => {
+  vi.mocked(chercherVisiteur).mockResolvedValue({ envoi: false, nom: "Jean Rey", langue: "fr", doublons: [] });
+  ouvrir();
+  fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Marie Rey" } });
+  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "079 000 00 14" } });
+  expect(await screen.findByText("Ce contact est déjà celui de Jean Rey")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Rey" } });
+  expect(screen.queryByText("Ce contact est déjà celui de Jean Rey")).toBeNull();
+  expect(screen.getByText("Déjà venu : Jean Rey.")).toBeVisible();
+});
+
 it("un e-mail incomplet n'annonce aucune confirmation", async () => {
   vi.mocked(chercherVisiteur).mockResolvedValue({ envoi: true, nom: "", langue: "fr", doublons: [] });
   ouvrir();
