@@ -6,7 +6,7 @@ import { libelleMois, majuscule } from "@/domaine/calendrier/format";
 import type { DateLocale } from "@/domaine/calendrier/heure";
 import { COULEURS_COURRIEL as C, COULEURS_COURRIEL_SOMBRES as S, echapperHtml, type MessageRendu } from "@/domaine/notifications/regles";
 import { libelleDuree } from "@/domaine/offres/format";
-import { PAS_COMPTE, type Bilan, type Chiffre } from "./regles";
+import { mesureIncomplete, PAS_COMPTE, type Bilan, type Chiffre } from "./regles";
 
 /** Sous 3, un chiffre ne s'affiche pas (D-158). */
 const SEUIL = 3;
@@ -26,7 +26,7 @@ export type ChiffresCourriel = {
   visites: number;
   personnes: number;
   absences: number;
-  /** `null` : la cave n'a pas l'assistant. */
+  /** `null` : la cave n'a pas l'assistant, ou le mois n'est pas mesuré en entier. */
   assistant: { reponses: number | null; tellesQuelles: number | null; delaiMinutes: number | null; delaiMesurees: number | null } | null;
 };
 
@@ -44,7 +44,7 @@ export function chiffresCourriel(b: Bilan, { assistant }: { assistant: boolean }
     visites: b.visites.visites,
     personnes: b.visites.personnes,
     absences: b.visites.absences,
-    assistant: assistant
+    assistant: assistant && !mesureIncomplete(b)
       ? {
           reponses: parties.reduce<number | null>((s, n) => (s === null || n === null ? null : s + n), 0),
           tellesQuelles: compte(b.reponses.tellesQuelles),

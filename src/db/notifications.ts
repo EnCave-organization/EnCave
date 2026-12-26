@@ -5,7 +5,7 @@
  * Garde-fou (D-064) : chaque message passe par `decisionEnvoi`. En mode essai (par défaut), il est rendu,
  * gardé et visible dans EnCave, et rien ne part. L'appel au service d'e-mail se fait hors transaction (D-057).
  */
-import { and, asc, eq, inArray, isNull, lt, not, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, ne, not, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { preparerBilan } from "./bilan";
 import { pourChaqueCave } from "./soir";
@@ -14,6 +14,7 @@ import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
 import { caves, membres, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
 import { composerBilan, rendreBilan, type ChiffresCourriel } from "@/domaine/bilan/courriel";
+import { moisAEnvoyer } from "@/domaine/bilan/regles";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { fichierAgenda } from "@/domaine/notifications/ics";
 import {
@@ -234,7 +235,9 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
     cave.id,
     async (tx) => {
       // D-125 : la cave peut avoir été suspendue depuis le lancement de la tâche.
-      const [etat] = await tx.select({ validation: caves.validation }).from(caves).where(eq(caves.id, cave.id)).for("share");
+      const [etat] = await tx.select({ validation: caves.validation, bilanDuMois: caves.bilanDuMois }).from(caves).where(eq(caves.id, cave.id)).for("share");
+      // E4.8 — Un bilan arrêté entre-temps, ou trop vieux, ne part plus, même repris après une coupure.
+      const moisBilan = etat?.bilanDuMois ? moisAEnvoyer(o.maintenant) : null;
       const mv = etat?.validation !== "validee" ? [] : await tx
         .update(messagesVisiteur)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
@@ -244,7 +247,7 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
       const mc = await tx
         .update(messagesCave)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesCave.tentatives} + 1` })
-        .where(aReprendre(messagesCave, o.maintenant))
+        .where(and(aReprendre(messagesCave, o.maintenant), or(ne(messagesCave.type, "bilan"), moisBilan ? eq(messagesCave.jour, moisBilan) : undefined)))
         .returning();
       if (!mv.length && !mc.length) return [];
       // Avant validation, l'adresse modifiable de la cave ne doit pas rediriger ses alertes vers un tiers.

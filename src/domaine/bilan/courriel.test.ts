@@ -41,6 +41,12 @@ describe("E4.8 — l'e-mail du bilan, comme la maquette", () => {
     for (const mot of [">14<", ">2\u00a0h\u00a010<", ">84<", m.apercu, `href="${LIENS.lien}"`, `href="${LIENS.lienReglages}"`]) expect(html).toContain(mot);
   });
 
+  it("décembre 2026, mesuré depuis le 25 : pas de bloc assistant ; une cave ouverte le 26, si", () => {
+    const decembre = { ...JUIN, mois: "2026-12" };
+    expect(rendre(bilan({ ...decembre, ouverteLe: "2026-12-02" })).texte).not.toContain("assistant");
+    expect(rendre(bilan({ ...decembre, ouverteLe: "2026-12-26" })).texte).toContain("L'assistant");
+  });
+
   it("assistant coupé : le mot n'apparaît nulle part", () => {
     const { html, texte, sujet } = rendre(bilan(JUIN), { assistant: false });
     expect(sujet + html + texte).not.toMatch(/assistant/i);

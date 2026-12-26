@@ -214,6 +214,25 @@ describe("E4.8 — préparer et envoyer le bilan du mois", () => {
     expect(await bilansDe(cave)).toEqual([]);
   });
 
+  it("resté en cours après une coupure, puis arrêté : ne part pas ; toujours actif : repart", async () => {
+    for (const actif of [false, true]) {
+      const cave = await nouvelleCave();
+      await reserver(cave, 3);
+      await preparerBilan(cave, PREMIER, b);
+      await avecCave(cave.id, (tx) => tx.update(messagesCave).set({ etat: "en_cours", tenteLe: PREMIER, tentatives: 1 }), b);
+      await enregistrerReglagesMessages(cave.id, { email: cave.email!, telephone: "", signature: "", alertes: [], bilanDuMois: actif }, b);
+      expect((await soir(cave, juillet(2))).envoyes).toHaveLength(actif ? 1 : 0);
+    }
+  });
+
+  it("refusé le 3 : ne repart ni le 4, ni le mois suivant", async () => {
+    const cave = await nouvelleCave();
+    await reserver(cave, 3);
+    expect((await soir(cave, juillet(3), { refus: true })).envoyes).toHaveLength(1);
+    expect((await soir(cave, juillet(4))).envoyes).toEqual([]);
+    expect((await soir(cave, new Date("2027-08-01T17:00:00Z"))).envoyes).toEqual([]);
+  });
+
   it("le réglage : décoché, recoché, absent", async () => {
     const cave = await nouvelleCave();
     const regler = async (bilanDuMois?: boolean) => {
