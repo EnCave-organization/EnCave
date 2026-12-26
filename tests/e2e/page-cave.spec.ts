@@ -17,7 +17,7 @@ test("la page hébergée montre la cave sous ses offres, dans la langue du visit
   // La cave fictive ne sort jamais dans les moteurs ; chaque langue a son adresse canonique, sans les paramètres du parcours (D-162).
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/r\/trois-murets\?lang=de$/);
-  await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute("href", /\/r\/trois-murets$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute("href", /\/r\/trois-murets\?lang=fr$/);
   await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/r\/trois-murets$/);
   await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/r\/trois-murets\?lang=en$/);
   await expect(page).toHaveTitle(/ · Buchen$/);
@@ -35,6 +35,12 @@ for (const robot of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google
     expect(tete).toContain("Buchen</title>");
   });
 }
+
+test("l'adresse annoncée en français reste en français pour un navigateur allemand (D-162)", async ({ request }) => {
+  const lire = async (adresse: string) => (await request.get(adresse, { headers: { "accept-language": "de-CH,de;q=0.9", "user-agent": "Googlebot/2.1" } })).text();
+  expect(await lire(`${R}?lang=fr`)).toContain("Réserver</title>");
+  expect(await lire(R)).toContain("Buchen</title>");
+});
 
 test("Réglages, Page de la cave : un cépage ajouté apparaît sur la page, puis se retire", async ({ page }) => {
   await page.goto("/cave/trois-murets/reglages/presentation");

@@ -62,8 +62,8 @@ describe("donneesStructurees", () => {
     expect(o.url).toBe("https://encave.example/r/trois-murets?lang=de&offre=o1");
     expect((o.itemOffered as Record<string, unknown>).duration).toBe("PT90M");
   });
-  it("donne l'adresse canonique de la page dans la première langue : l'adresse nue (D-162)", () => {
-    expect(donneesStructurees(cave, [], "fr", base).url).toBe("https://encave.example/r/trois-murets");
+  it("donne l'adresse nue pour une cave d'une seule langue, comme la canonique (D-162)", () => {
+    expect(donneesStructurees({ ...cave, langues: ["fr"] }, [], "fr", base).url).toBe("https://encave.example/r/trois-murets");
   });
   it("n'invente pas de prix pour une offre sur devis, et la dit sur demande", () => {
     const o = d.makesOffer[1];
@@ -78,6 +78,9 @@ describe("donneesStructurees", () => {
 describe("resumeCave (D-162)", () => {
   it("prend l'histoire de la cave dans la langue, sur une ligne", () => {
     expect(resumeCave({ ...cave, histoire: { fr: "Trois murs.", de: "Drei\nTrockenmauern." } }, "de")).toBe("Drei Trockenmauern.");
+  });
+  it("ne donne pas une histoire française pour la page allemande", () => {
+    expect(resumeCave({ ...cave, histoire: { fr: "Trois murs." } }, "de")).toMatch(/^Weinkeller im Wallis/);
   });
   it("sans histoire, dit ce qu'est la cave dans la langue affichée", () => {
     expect(resumeCave(cave, "de")).toMatch(/^Weinkeller im Wallis/);
@@ -163,18 +166,20 @@ describe("page de la cave dans les données ouvertes (D-116)", () => {
 
 describe("adressesParLangue (D-162)", () => {
   const nue = "https://encave.example/r/trois-murets";
-  it("la première langue de la cave a l'adresse nue, les autres leur ?lang=", () => {
+  it("chaque langue a son adresse ; l'adresse nue, qui suit le navigateur, sert à toutes les autres", () => {
     const a = adressesParLangue(base, "trois-murets", ["fr", "de", "en"]);
-    expect(a).toEqual({ canonique: nue, langues: { fr: nue, de: `${nue}?lang=de`, en: `${nue}?lang=en`, "x-default": nue } });
+    expect(a).toEqual({ canonique: nue, langues: { fr: `${nue}?lang=fr`, de: `${nue}?lang=de`, en: `${nue}?lang=en`, "x-default": nue } });
   });
   it("chaque langue demandée est sa propre adresse canonique", () => {
     expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "de-CH").canonique).toBe(`${nue}?lang=de`);
-    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "fr").canonique).toBe(nue);
-    expect(adressesParLangue(base, "trois-murets", ["de", "fr"], "fr").canonique).toBe(`${nue}?lang=fr`);
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "fr").canonique).toBe(`${nue}?lang=fr`);
   });
   it("une langue inconnue ou que la cave ne propose pas ramène à l'adresse nue", () => {
     expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "en").canonique).toBe(nue);
-    expect(adressesParLangue(base, "trois-murets", ["fr"], "<x>").canonique).toBe(nue);
-    expect(adressesParLangue(base, "trois-murets", []).langues).toEqual({ fr: nue, "x-default": nue });
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "<x>").canonique).toBe(nue);
+  });
+  it("une cave d'une seule langue n'a qu'une adresse, la nue", () => {
+    expect(adressesParLangue(base, "trois-murets", ["fr"], "fr")).toEqual({ canonique: nue, langues: {} });
+    expect(adressesParLangue(base, "trois-murets", [])).toEqual({ canonique: nue, langues: {} });
   });
 });

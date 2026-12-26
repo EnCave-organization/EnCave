@@ -13,7 +13,7 @@ import {
 
 describe("langues d'une fiche du registre", () => {
   it.each([
-    ["DE / EN / FR", ["fr", "de", "en"]],
+    ["DE / EN / FR", ["de", "en", "fr"]],
     ["FR", ["fr"]],
     ["", []],
     ["IT / FR", ["fr"]],

@@ -43,7 +43,7 @@ describe("registre des caves : import", () => {
     expect(f.nom).toBe("Adrian & Diego Mathier Nouveau Salquenen AG");
     expect(f.commune).toBe("Salquenen");
     expect(f.site).toBe("https://www.mathier-shop.com");
-    expect(f.langues).toEqual(["fr", "de", "en"]);
+    expect(f.langues).toEqual(["de", "en", "fr"]);
     expect(f.recherche).toBe("adrian diego mathier nouveau salquenen ag salquenen");
   });
 
