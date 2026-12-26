@@ -37,7 +37,8 @@ export function libelleJourRelatif(date: DateLocale, aujourdhui: DateLocale): st
 
 /** L'année en plus quand ce n'est pas la nôtre : la cave note jusqu'à deux ans d'avance, « Sam. 4 sept. » ne suffit pas. */
 export function avecAnnee(libelle: string, date: DateLocale, aujourdhui: DateLocale): string {
-  return date.slice(0, 4) === aujourdhui.slice(0, 4) ? libelle : `${libelle} ${date.slice(0, 4)}`;
+  // « Demain » se passe d'année, même le 31 décembre.
+  return date.slice(0, 4) === aujourdhui.slice(0, 4) || date === ajouterJours(aujourdhui, 1) ? libelle : `${libelle} ${date.slice(0, 4)}`;
 }
 
 /** La pastille d'un jour proche : « Auj. », « Demain », puis « Sam 12 » (jour de la semaine et numéro, sans point). */

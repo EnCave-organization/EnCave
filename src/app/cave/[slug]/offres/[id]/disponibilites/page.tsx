@@ -13,6 +13,7 @@ import { libelleDuree, libellePersonnes } from "@/domaine/offres/format";
 import { TEXTES_ATTENTE } from "@/domaine/inscription/choix";
 import { titreOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../../donnees";
+import { ToastRetour } from "../../../toast-retour";
 import { CarteFermetures, ErreurCalendrier, Jauge } from "../../../calendrier-ui";
 import { ajouterDate, ajouterHeure, basculer, choisirMode, enregistrerIncompatibles, retirerDate } from "../../../calendrier-actions";
 import { messageDe } from "@/lib/message";
@@ -35,7 +36,8 @@ const MESSAGES: Record<string, string> = {
 /** E2.1 à E2.4 — Quand une offre peut se réserver (maquette : offres/:id/disponibilites). */
 export default async function PageDisponibilites({ params, searchParams }: PageProps<"/cave/[slug]/offres/[id]/disponibilites">) {
   const { slug, id } = await params;
-  const { fait, erreur, avant, rf } = await searchParams;
+  const q = await searchParams;
+  const { fait, erreur, avant, rf } = q;
   const cave = await caveOu404(slug, "offres");
   const maintenant = new Date();
   const aujourdhui = dateLocale(maintenant);
@@ -297,6 +299,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
         </aside>
       </div>
       {message && <Toast key={`${fait}-${avant}`} texte={message} />}
+      <ToastRetour slug={slug} q={q} />
     </>
   );
 }

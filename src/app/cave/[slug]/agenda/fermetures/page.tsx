@@ -7,6 +7,7 @@ import { dateLocale } from "@/domaine/calendrier/heure";
 import { messageFermeture } from "@/domaine/calendrier/regles";
 import { caveOu404 } from "../../donnees";
 import { CarteFermetures, ErreurCalendrier } from "../../calendrier-ui";
+import { ToastRetour } from "../../toast-retour";
 import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Fermetures · EnCave" };
@@ -18,7 +19,8 @@ const MESSAGES: Record<string, string> = {
 /** E2.4 — Les fermetures de la cave (vendanges, vacances, jours fériés). */
 export default async function PageFermetures({ params, searchParams }: PageProps<"/cave/[slug]/agenda/fermetures">) {
   const { slug } = await params;
-  const { fait, erreur, rf } = await searchParams;
+  const q = await searchParams;
+  const { fait, erreur, rf } = q;
   const cave = await caveOu404(slug, "gerer_reservations");
   const maintenant = new Date();
   const { dispo, fermees } = await chargerCalendrier(cave.id, undefined, { fermeesDes: maintenant });
@@ -40,6 +42,7 @@ export default async function PageFermetures({ params, searchParams }: PageProps
         <CarteFermetures slug={slug} fermetures={dispo.fermetures} touchees={fermees} retour={`/cave/${slug}/agenda/fermetures`} aujourdhui={dateLocale(maintenant)} />
       </div>
       {message && <Toast key={fait as string} texte={message} />}
+      <ToastRetour slug={slug} q={q} />
     </>
   );
 }
