@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { domaineAdresse } from "./regles";
-import { classerRegistre, avisInscription, publicationAutomatique } from "./validation";
+import { classerRegistre, avisInscription, publicationAutomatique, quandInscrite } from "./validation";
 
 it("la concordance dépend du site du registre et distingue un site absent", () => {
   expect(avisInscription("Cave A", "a", "a@cave.ch", "https://www.cave.ch", true)).toContain("Domaine concordant : oui");
@@ -58,4 +58,11 @@ it("écarte Line Dorsaz et rappelle le précédent dans l'alerte", () => {
   expect(classerRegistre("slug,nom,site\nline-dorsaz,Line Dorsaz,projetdzegne.ch")[0].classe).toBe("exception connue");
   const raison = "Fiche déjà refusée le 24.12.2026";
   expect(avisInscription("A", "a", "a@mont.ch", null, false, "A", raison)).toContain(raison);
+});
+
+it("dit quand la cave s'est inscrite, à l'heure suisse", () => {
+  const maintenant = new Date("2026-12-26T08:00:00Z");
+  expect(quandInscrite(new Date("2026-12-25T23:30:00Z"), maintenant)).toBe("aujourd'hui à 00:30");
+  expect(quandInscrite(new Date("2026-12-25T17:05:00Z"), maintenant)).toBe("hier à 18:05");
+  expect(quandInscrite(new Date("2026-12-24T08:00:00Z"), maintenant)).toBe("le 24 décembre à 09:00");
 });

@@ -29,7 +29,7 @@ Quelques caves pilotes, quelques dizaines de réservations par jour, un seul dé
 | Une adresse de flux d'agenda qui fuite | Lire les noms et les dates des visiteurs d'une cave | Jeton aléatoire dans l'adresse, que la cave peut refaire (D-100) |
 | Un texte piégé écrit par une cave ou un visiteur | Du code dans la page publique, une formule dans l'export CSV | `jsonLdSur` pour la page, `texteCsv` pour l'export |
 | Un membre de l'équipe au rôle limité | L'accueil qui rembourse ou change les réglages | Rôles vérifiés sur le serveur (`src/domaine/connexion/choix.ts`), nom noté au journal |
-| Quelqu'un qui se fait passer pour une cave | Ouvrir la fiche d'une vraie cave et écrire en son nom | Publication seulement si le domaine de l'e-mail est celui du registre, sinon vérification à la main (D-125) |
+| Quelqu'un qui se fait passer pour une cave | Ouvrir la fiche d'une vraie cave et écrire en son nom | Publication seulement si le domaine de l'e-mail est celui du registre, sinon vérification à la main (D-125), sur `/valider`, ouverte à la seule boîte des alertes d'EnCave (D-161) |
 | Un robot | Fausses réservations, codes en rafale | Champ piège, jeton signé, limites par e-mail, IP et domaine (D-072, D-099, D-125) |
 | Un faux avis de Stripe ou de Meta | Marquer « payé » sans argent, injecter un message | Avis Stripe signé ou relu chez Stripe ; signature Meta exigée |
 | Un message de visiteur qui donne des ordres à l'IA | Un faux prix, un envoi non voulu | L'IA rend seulement des champs vérifiés par schéma ; EnCave décide et rédige (D-076). L'assistant de la cave lit ces messages mais n'a aucun outil qui écrit : la cave valide chaque fiche (D-143) |
