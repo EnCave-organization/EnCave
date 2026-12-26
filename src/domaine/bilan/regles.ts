@@ -68,7 +68,7 @@ export type Bilan = {
   prises: { total: number; parCanal: Record<Canal, number>; partDuSite: Chiffre };
   site: { soirOuDimanche: number; autreLangue: number };
   demandes: { total: number; collees: Chiffre; recues: Chiffre };
-  reponses: { tellesQuelles: Chiffre; corrigees: Chiffre; remplacees: Chiffre; automatiques: number; nonClassees: number };
+  reponses: { tellesQuelles: Chiffre; corrigees: Chiffre; remplacees: Chiffre; automatiques: Chiffre; nonClassees: number };
   delai: { medianMinutes: Chiffre; mesurees: Chiffre };
   assistant: { questions: Chiffre; reservations: Chiffre };
   ouvertures: { mesurees: Chiffre; jourMeme: Chiffre; jamais: Chiffre };
@@ -138,7 +138,7 @@ export function calculerBilan(d: DonneesBilan, mois: string, maintenant: Date): 
       tellesQuelles: mesure(deGenre("telle_quelle")),
       corrigees: mesure(deGenre("corrigee")),
       remplacees: mesure(nombre(repondues, (x) => x.reponse.genre === "a_la_main" && x.brouillon === true)),
-      automatiques: deGenre("automatique"),
+      automatiques: mesure(deGenre("automatique")),
       nonClassees: nombre(repondues, (x) => x.reponse.genre === "inconnue" || (x.reponse.genre === "a_la_main" && x.brouillon === null)),
     },
     delai: { medianMinutes: mediane(delais), mesurees: mesure(delais.length) },

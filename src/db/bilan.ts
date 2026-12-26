@@ -8,9 +8,20 @@ import { demandes, journal, reservations } from "./schema";
 type DetailsDemande = { source?: "collee" | "recue"; brouillon?: boolean; origine?: "main" | "assistant"; modifiee?: boolean };
 type LigneDemande = { le: Date; details: DetailsDemande };
 
-function reponseDe(d: Pick<typeof demandes.$inferSelect, "reponduLe" | "envoi" | "valideePar">, traces: Map<string, LigneDemande> | undefined): DemandeBilan["reponse"] {
-  // Sans état d'envoi, la réponse a été retirée avant de partir (créneau rempli entre-temps).
-  if (d.reponduLe && d.envoi && d.envoi !== "echec") {
+type EnvoiDemande = Pick<typeof demandes.$inferSelect, "canal" | "reponduLe" | "envoi" | "erreurEnvoi" | "valideePar">;
+
+/**
+ * La réponse est arrivée au visiteur : envoyée par EnCave (ou simulée, en mode essai), ou copiée par la cave dans son WhatsApp.
+ * Une réponse automatique bloquée n'a été lue par personne : rien n'est parti. Sans raison du blocage, c'est un visiteur
+ * effacé, dont l'envoi avait peut-être échoué (`effacerVisiteur`) : dans le doute, elle ne compte pas.
+ */
+function estPartie(d: EnvoiDemande): boolean {
+  if (d.envoi === "envoye" || d.envoi === "simule") return true;
+  return d.envoi === "bloque" && d.canal === "whatsapp" && d.valideePar !== "automatique" && d.erreurEnvoi !== null;
+}
+
+function reponseDe(d: EnvoiDemande, traces: Map<string, LigneDemande> | undefined): DemandeBilan["reponse"] {
+  if (d.reponduLe && estPartie(d)) {
     const v = traces?.get("reponse_validee")?.details;
     let genre: GenreReponse = "inconnue";
     if (d.valideePar === "automatique") genre = "automatique";
@@ -37,7 +48,7 @@ async function lire(tx: Transaction, cave: Cave): Promise<DonneesBilan> {
   const marques = new Map(creations.map((c) => [c.id, (c.details as { marque?: "assistant" | "reprise" }).marque]));
 
   const recues = await tx
-    .select({ id: demandes.id, recueLe: demandes.recueLe, reponduLe: demandes.reponduLe, envoi: demandes.envoi, valideePar: demandes.valideePar })
+    .select({ id: demandes.id, recueLe: demandes.recueLe, canal: demandes.canal, reponduLe: demandes.reponduLe, envoi: demandes.envoi, erreurEnvoi: demandes.erreurEnvoi, valideePar: demandes.valideePar })
     .from(demandes);
   const traces = await tx
     .select({ id: journal.objetId, action: journal.action, details: journal.details, le: journal.le })

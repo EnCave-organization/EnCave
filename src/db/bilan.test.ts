@@ -5,11 +5,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import type { Analyse } from "@/domaine/demandes/analyse";
+import { configEnvoi } from "@/domaine/notifications/regles";
+import { configWhatsApp } from "@/domaine/whatsapp/regles";
 import { creerBaseDeTest } from "./base-de-test";
 import { bilanDuMois } from "./bilan";
 import { ajouterHoraires } from "./calendrier";
 import { avecCave, type Base } from "./client";
-import { classerDemande, lireDemande, preparerReponse, recevoirDemande, rouvrirDemande, validerReponse } from "./demandes";
+import { classerDemande, expedierReponses, lireDemande, preparerReponse, recevoirDemande, rouvrirDemande, validerReponse } from "./demandes";
+import { effacerVisiteur } from "./donnees-cave";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { creerReservation, type NouvelleReservation } from "./reservations";
 import { caves, demandes, journal, reservations } from "./schema";
@@ -63,14 +66,19 @@ async function reserver(c: Cave, offreId: string, m: Partial<NouvelleReservation
 }
 
 let n = 0;
-async function recevoir(source: "collee" | "recue" = "recue", a: Partial<Analyse> = {}, canal: "email" | "whatsapp" = "email"): Promise<{ id: string; contact: string; texte: string }> {
+async function recevoir(source: "collee" | "recue" = "recue", a: Partial<Analyse> = {}, canal: "email" | "whatsapp" = "email", c: Cave = cave): Promise<{ id: string; contact: string; texte: string }> {
   const contact = canal === "email" ? `visiteur${++n}@example.com` : `+4179000000${++n}`;
   const analyse: Analyse = { categorie: "reservation", langue: "fr", nom: "Anna Müller", offreId: offre, date: SAMEDI, heure: "15:00", adultes: 2, enfants: 0, remarques: "", enFrancais: "", doutes: [], ...a };
-  const r = await recevoirDemande(cave, { canal, expediteurNom: "Anna Müller", expediteurContact: contact, sujet: "Samedi", texte: "Bonjour, samedi à deux ?" }, { analyseur: async () => analyse, source, maintenant: RECU, b });
+  const r = await recevoirDemande(c, { canal, expediteurNom: "Anna Müller", expediteurContact: contact, sujet: "Samedi", texte: "Bonjour, samedi à deux ?" }, { analyseur: async () => analyse, source, maintenant: RECU, b });
   const id = (r as { id: string }).id;
   return { id, contact, texte: (await lireDemande(cave.id, id, b))!.reponse ?? "" };
 }
-const valider = (id: string, texte: string, maintenant = REPONDU) => validerReponse(cave, id, texte, "Claire", { maintenant, b });
+/** Valider puis expédier, comme l'écran : en mode essai, l'envoi est simulé. */
+const valider = async (id: string, texte: string) => {
+  await validerReponse(cave, id, texte, "Claire", { maintenant: REPONDU, b });
+  await expedier();
+};
+const expedier = () => expedierReponses(cave.id, { config: configEnvoi({}), configWa: configWhatsApp({}), maintenant: REPONDU, b });
 const lire = async (c = cave, mois = "2027-01") => (await bilanDuMois(c.slug, mois, { b, maintenant: FIN })).bilan;
 
 beforeAll(async () => {
@@ -120,13 +128,39 @@ describe("cave:bilan, lu dans la base", () => {
 
   it("une réponse partie en automatique, à part et comptée dans le délai", async () => {
     const avant = await lire();
-    const reglee = { ...cave, assistantAutomatique: true };
-    await recevoirDemande(reglee, { canal: "email", expediteurNom: "Eva", expediteurContact: "eva@example.com", sujet: "", texte: "Samedi ?" }, {
-      analyseur: async () => ({ categorie: "reservation", langue: "fr", nom: "Eva", offreId: offre, date: SAMEDI, heure: "15:00", adultes: 2, enfants: 0, remarques: "", enFrancais: "", doutes: [] }), source: "recue", maintenant: RECU, b,
-    });
+    await recevoir("recue", {}, "email", { ...cave, assistantAutomatique: true });
+    // Pas encore expédiée (cave en attente de validation, par exemple) : rien n'est parti.
+    expect((await lire()).reponses).toEqual(avant.reponses);
+    await expedier();
     const x = await lire();
     expect(x.reponses).toEqual({ ...avant.reponses, automatiques: 1 });
     expect(x.delai.mesurees).toBe((avant.delai.mesurees as number) + 1);
+  });
+
+  it("WhatsApp pas relié : la réponse automatique n'est pas partie, celle que la cave a validée se copie et compte", async () => {
+    const avant = await lire();
+    const auto = await recevoir("recue", {}, "whatsapp", { ...cave, assistantAutomatique: true });
+    await expedier();
+    expect(await lireDemande(cave.id, auto.id, b)).toMatchObject({ envoi: "bloque", valideePar: "automatique" });
+    expect((await lire()).reponses).toEqual(avant.reponses);
+    expect((await lire()).delai).toEqual(avant.delai);
+    const main = await recevoir("collee", {}, "whatsapp");
+    await valider(main.id, main.texte);
+    expect(await lireDemande(cave.id, main.id, b)).toMatchObject({ envoi: "bloque" });
+    expect((await lire()).reponses).toEqual({ ...avant.reponses, tellesQuelles: (avant.reponses.tellesQuelles as number) + 1 });
+  });
+
+  it("effacer un visiteur ne transforme pas un envoi échoué en réponse partie", async () => {
+    for (const canal of ["email", "whatsapp"] as const) {
+      const d = await recevoir("recue", {}, canal);
+      await valider(d.id, d.texte);
+      await avecCave(cave.id, (tx) => tx.update(demandes).set({ envoi: "echec", erreurEnvoi: "Refusé" }).where(eq(demandes.id, d.id)), b);
+      const avant = await lire();
+      await effacerVisiteur(cave.slug, d.contact, { confirmer: true, b });
+      expect(await lireDemande(cave.id, d.id, b)).toMatchObject({ envoi: "bloque" });
+      const apres = await lire();
+      expect([apres.reponses, apres.delai]).toEqual([avant.reponses, avant.delai]);
+    }
   });
 
   it("une demande validée deux fois compte une fois, avec la dernière réponse", async () => {

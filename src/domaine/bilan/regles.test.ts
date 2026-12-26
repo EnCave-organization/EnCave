@@ -150,7 +150,7 @@ describe("0 ou « pas compté »", () => {
 
   it("un mois fini avant les premières mesures ne donne jamais 0 pour elles", () => {
     const b = bilan({ ouverteLe: new Date("2026-11-01T09:00:00Z") }, "2026-11");
-    expect([b.demandes.recues, b.reponses.tellesQuelles, b.delai.mesurees, b.assistant.questions, b.ouvertures.mesurees]).toEqual(Array(5).fill(PAS_COMPTE));
+    expect([b.demandes.recues, b.reponses.tellesQuelles, b.reponses.automatiques, b.delai.mesurees, b.assistant.questions, b.ouvertures.mesurees]).toEqual(Array(6).fill(PAS_COMPTE));
     expect(b.visites.visites).toBe(0);
   });
 });
