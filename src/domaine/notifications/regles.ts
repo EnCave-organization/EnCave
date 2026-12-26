@@ -172,6 +172,8 @@ export type MessageRendu = { sujet: string; texte: string; html: string };
  * Les logiciels de messagerie ignorent les variables CSS : elles sont recopiées ici, et seulement ici.
  */
 export const COULEURS_COURRIEL = { brand: "#8a1c2c", onBrand: "#ffffff", ink: "#1c1917", ink2: "#5f5750", surface: "#ffffff", side: "#f6f2ee", muted: "#f1ede8", line: "#ebe5de" } as const;
+/** Les mêmes jetons en mode sombre, pour les e-mails qui le suivent. */
+export const COULEURS_COURRIEL_SOMBRES = { brand: "#a8283c", onBrand: "#ffffff", ink: "#f2eee9", ink2: "#b9b1a9", surface: "#1a1716", side: "#131110", muted: "#292523", line: "#2c2825" } as const;
 
 export const echapperHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

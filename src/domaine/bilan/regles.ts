@@ -3,7 +3,7 @@
  * Un chiffre qu'on ne peut pas compter vaut « pas compté », jamais 0. Les dates sont en heure suisse.
  */
 import { libelleMois } from "@/domaine/calendrier/format";
-import { dateLocale, heureLocale, jourDeSemaine, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
+import { ajouterJours, dateLocale, heureLocale, jourDeSemaine, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { libelleDuree } from "@/domaine/offres/format";
 import { CANAUX, LIBELLES_CANAL, type Canal, type StatutReservation } from "@/domaine/reservations/choix";
@@ -85,6 +85,22 @@ export function refusMois(mois: string, ouverteLe: Date, maintenant: Date): stri
   return null;
 }
 
+/** Le bilan part le 1er ; une tâche du soir manquée se rattrape jusqu'à ce jour du mois, jamais après (D-160). */
+const DERNIER_JOUR = 3;
+
+/** Le premier jour du mois dont le bilan peut partir aujourd'hui, ou `null`. Vaut pour la préparation et pour chaque nouvel essai. */
+export function moisAEnvoyer(maintenant: Date): DateLocale | null {
+  const aujourdhui = dateLocale(maintenant);
+  if (Number(aujourdhui.slice(8, 10)) > DERNIER_JOUR) return null;
+  return `${ajouterJours(`${aujourdhui.slice(0, 7)}-01`, -1).slice(0, 7)}-01`;
+}
+
+/** Le journal a commencé pendant ce mois : les chiffres de l'assistant ne le couvrent pas en entier. */
+export function mesureIncomplete(b: Pick<Bilan, "mois" | "ouverteLe">): boolean {
+  const premierJour = `${b.mois}-01` > b.ouverteLe ? `${b.mois}-01` : b.ouverteLe;
+  return premierJour <= MESURES_DEPUIS;
+}
+
 function mediane(valeurs: number[]): Chiffre {
   if (!valeurs.length) return PAS_COMPTE;
   const v = [...valeurs].sort((a, b) => a - b);
@@ -163,12 +179,11 @@ const jourCourt = (d: DateLocale) => `${Number(d.slice(8, 10))}.${Number(d.slice
 /** Le bilan en texte simple : il se colle tel quel dans un message. */
 export function texteBilan(nomCave: string, b: Bilan): string {
   const pourcent = (c: Chiffre) => (c === PAS_COMPTE ? c : `${c} %`);
-  const premierJour = `${b.mois}-01` > b.ouverteLe ? `${b.mois}-01` : b.ouverteLe;
   return [
     `${nomCave}, bilan : ${libelleMois(`${b.mois}-01`)}`,
     `Calculé le ${jourCourt(b.calculeLe)}. Cave ouverte le ${jourCourt(b.ouverteLe)}.`,
     ...(b.calculeLe.startsWith(b.mois) ? ["Le mois n'est pas fini : ces chiffres vont changer."] : []),
-    ...(premierJour <= MESURES_DEPUIS ? [`L'assistant et les ouvertures de fiche ne se comptent que depuis le ${jourCourt(MESURES_DEPUIS)}.`] : []),
+    ...(mesureIncomplete(b) ? [`L'assistant et les ouvertures de fiche ne se comptent que depuis le ${jourCourt(MESURES_DEPUIS)}.`] : []),
     "",
     "Visites du mois",
     `- Visites : ${b.visites.visites}`,

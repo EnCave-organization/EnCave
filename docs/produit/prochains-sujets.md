@@ -8,8 +8,8 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** les finitions du premier mois (« Reste à faire »), et l'e-mail du bilan, dont Sam a validé la [maquette](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6) (« Avancer la roadmap »).
-> 3. **Ensuite :** l'export des réservations et des visiteurs.
+> 2. **À prendre en premier :** les finitions du premier mois (« Reste à faire »), et l'export des réservations et des visiteurs (« Avancer la roadmap »).
+> 3. **Ensuite :** la fermeture d'un compte de cave.
 > 4. **À te montrer :** la maquette de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
 
@@ -22,7 +22,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| – | L'e-mail du bilan du mois (sujet 6), maquette validée (D-158) ; le calcul est fait (`src/db/bilan.ts`) | tout de suite, à planifier | Avancer la roadmap |
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | tout de suite, à planifier | Avancer la roadmap |
 | – | Fermeture d'un compte de cave, par une commande (sujet 7) | après l'export, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
 | – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | tout de suite ; petit, sans plan | Reste à faire |
@@ -36,7 +35,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 ## À construire
 
-### Faits le 25.12.2026 (sujets 1 à 4)
+### Faits les 25 et 26.12.2026 (sujets 1 à 4, et 6)
 - **La semaine jouée comme une vraie cave** (D-156) : les restes sont dans [[tests-metier/points-ouverts]].
 - **Recopier son carnet sans écrire aux clients.** Vingt lignes recopiées, aucune confirmation préparée, 13 minutes à la main d'après la `secretaire-cave`. À prendre si la première cave bute :
   - une demande sur devis recopiée écrit au client dès qu'on note le prix puis son accord ;
@@ -44,6 +43,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
   - pas de « Nouvelle réservation » sur la fiche : deux touchers de plus par ligne.
 - **Une cave ne voit que ce qui marche chez elle** (E8.7). Restent les mentions « Bientôt » à l'intérieur de Demandes et de Réglages, Assistant.
 - **Une réservation venue du site se voit comme nouvelle** (E4.7). À voir avec la première cave : l'e-mail d'alerte suffit-il (H-53) ? La réponse décide du sujet 5.
+- **Le bilan du mois, par e-mail** (E4.8, D-158) : il part le 1er et s'arrête dans Réglages, Messages. À regarder dans de vraies boîtes Gmail, Outlook et Apple Mail avant les e-mails en réel. Réussi si la première cave dit, à son bilan, quel chiffre compte pour elle.
 
 ### 5. Une réservation arrive, le téléphone du vigneron le dit
 **État :** `maquette à valider par Sam`. Maquette à dessiner. Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).
@@ -66,29 +66,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 **Remarquable :** la réponse préparée à un toucher de l'alerte, en allemand pour le client et en français pour la cave. Une simple alerte, tout le monde en a.
 
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
-
-### 6. Le bilan du mois : « voilà ce qu'EnCave a fait pour toi »
-**État :** à planifier. [Maquette](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6) validée par Sam le 25.12.2026 (D-158), source dans `docs/maquettes/bilan-du-mois/`. Avant de coder l'e-mail : la base ne dit pas encore quelle formule a la cave, et « ne plus recevoir ce bilan » demande une ligne dans Réglages, Messages. Le calcul est fait : `pnpm cave:bilan` (PR G de [[produit/plans/mvp-suite]]). Dans la référence : E4.8 (D-145), une petite partie des statistiques d'E18. À avoir avant la fin du premier mois de la première cave.
-
-**Le problème.** Après trois mois gratuits, la cave décide de payer 45 ou 95 CHF. Elle se souvient de deux réservations et d'un bug. Sam n'a rien à poser sur la table.
-- **D'où on le sait :** la porte du rang 1 demande cinq caves qui paient (H-16), et [[pilote]] fixe des chiffres de réussite que personne ne calcule. La vision 2031 dit de montrer chaque mois le travail fait.
-- **Supposé :** qu'un bilan aide à dire oui. On le saura au premier bilan de pilote.
-
-**Ce qui change pour la cave.** Le premier du mois, un e-mail court, lisible en vingt secondes :
-- les réservations et les personnes attendues, et la part arrivée sans appel ;
-- celles prises le soir ou le dimanche, et celles en allemand ou en anglais ;
-- les réponses préparées par l'assistant, et le délai pour répondre ;
-- les absents.
-
-La part de l'assistant compte : c'est lui qui sépare la formule Cave de la formule Essentiel (D-092).
-
-La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'heure de réponse. Un chiffre nul ou trop petit ne s'affiche pas.
-
-**Réussi quand :** chaque chiffre se retrouve en comptant à la main sur la cave fictive, et la première cave dit au bilan lequel compte pour elle.
-
-**Remarquable :** le bilan compte le travail fait par les agents, pas les clics. Il ne contient ni « heures gagnées » inventées, ni comparaison avec une autre cave.
-
-**Hors sujet :** tableau de bord, graphiques, chiffre d'affaires du vin, statistiques E18.
 
 ### 7. Repartir avec ses données
 **État :** à planifier. Premier mois, et avant qu'une cave puisse partir.

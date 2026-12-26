@@ -426,6 +426,7 @@ async function viderDemo(tx: Transaction, id: string) {
     .set({
       ...CAVE,
       alertes: ["nouvelle", "modification", "annulation", "demande", "resume"],
+      bilanDuMois: true,
       couleur: "#8a1c2c", logoUrl: null,
       moduleDelaiMinSecondes: 3, moduleDelaiMaxMinutes: 120, moduleMaxParVisiteur: 3, moduleMaxParAdresse: 20, moduleFenetreMinutes: 60,
       ageMinimum: 18, assistantActif: true, assistantAutomatique: false, lienAvisGoogle: "",

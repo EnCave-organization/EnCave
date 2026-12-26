@@ -1,6 +1,6 @@
 # Bilan du mois, l'e-mail (E4.8, D-145)
 
-Maquette : `index.html`, un seul fichier, [visible en ligne](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Cinq cas, mode sombre et version texte. **Validée par Sam le 25.12.2026 (D-158).** Cave et chiffres fictifs.
+Maquette : `index.html`, un seul fichier, [visible en ligne](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6). Cinq cas, mode sombre et version texte. **Validée par Sam le 25.12.2026 (D-158), codée le 26.12.2026** (`src/domaine/bilan/courriel.ts`, plan : `docs/produit/plans/bilan-du-mois.md`). Cave et chiffres fictifs. Seul écart : dans le vrai e-mail, « Réglages, Messages » est un lien.
 
 ## Choix faits
 - **Un grand chiffre d'abord : les réservations arrivées sans appel.** C'est le travail qu'EnCave a fait sans la cave. Le nombre de visites dit surtout que le caveau a du monde.
@@ -34,7 +34,7 @@ Les 8 et les 5 peuvent se recouper : ils ne s'additionnent pas. Les visites sont
 Les points 4, 7 et 8, et les critères du pilote, ne sont pas dans l'e-mail.
 
 ## À préciser dans la PR G
-Les points 1 à 4 sont repris dans le plan de la PR G ; le 5 est noté dans `docs/produit/prochains-sujets.md` (sujet 6).
+Les points 1 à 4 sont repris dans le plan de la PR G ; le 5 est réglé par `assistantActif`, faute de colonne `formule`.
 
 1. **Le nombre de réponses derrière le délai**, sinon le seuil ne s'applique pas. Dire aussi à quel mois appartient une demande reçue le 31 et répondue le 1er.
 2. **Le jour d'ouverture de la cave**, pour les dates du premier bilan.
@@ -43,11 +43,9 @@ Les points 1 à 4 sont repris dans le plan de la PR G ; le 5 est noté dans `doc
 5. **La formule de la cave** : aucune colonne `formule` dans `src/db/schema.ts` au 25.12.2026. En attendant, le réglage `assistantActif` peut servir : assistant coupé, bloc caché.
 6. **Le délai pour répondre** ne compte que les demandes reçues directement, pas les messages collés. Tant que WhatsApp, Gmail et Outlook ne sont pas reliés, cette ligne ne s'affichera pas : le « Bon mois » la montre pour plus tard.
 
-## Pour le codeur de l'e-mail
+## L'envoi
 - La tâche du soir passe à 17:00 UTC : l'e-mail arrive vers 18:00 en hiver et 19:00 en été.
-- « Ne plus recevoir ce bilan » demande une ligne de plus dans Réglages, Messages.
-- Les alertes partent aujourd'hui au nom de la cave ; le bilan part au nom d'EnCave.
-- À essayer dans de vraies boîtes Gmail, Outlook et Apple Mail avant le premier envoi.
+- Reste à faire : l'essayer dans de vraies boîtes Gmail, Outlook et Apple Mail avant le premier envoi.
 
 ## Tranché par Sam (D-158)
 - Le grand chiffre : les réservations arrivées sans appel.

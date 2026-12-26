@@ -65,6 +65,8 @@ const ouvre = async (slug: string, jeton: string) => (await fluxReservations(slu
 
 beforeAll(async () => {
   ({ b, url, fermer } = await creerBaseDeTest(migrationsJusqua(24)));
+  // Le schéma d'aujourd'hui nomme cette colonne de la migration 0028, que cette base plus ancienne n'a pas encore.
+  await b.execute(sql`alter table caves add column bilan_du_mois boolean not null default true`);
   ancienne = await nouvelleCave("ancienne");
   jetonDAvant = await ancienJetonFlux(ancienne);
   await migrer(url, migrationsJusqua(25));

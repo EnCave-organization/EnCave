@@ -241,7 +241,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E4.5** Résumé quotidien pour la cave, la veille au soir : qui vient demain, avec les options et les remarques. Rien ne part si demain n'a ni réservation confirmée ni demande.
 - **E4.6** Modèles de messages personnalisables, avec le nom et le ton de la cave.
 - **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site. Un toucher l'ouvre ; pour une demande, sauf groupe ou devis (section 11), les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. À construire (D-145). **Déjà en place :** une réservation ou une demande prise sur le site porte la pastille « Nouvelle » dans la liste, l'agenda et « Aujourd'hui », jusqu'à ce qu'une personne de la cave, accueil compris, ouvre sa fiche ou la confirme. Celles que la cave saisit ne la portent jamais.
-- **E4.8** Bilan du mois : le premier du mois, un e-mail court à la cave avec les réservations et les personnes attendues, la part arrivée sans appel, celles prises le soir ou le dimanche, les langues, les réponses préparées par l'assistant, le délai pour répondre et les absents. À construire (D-145).
+- **E4.8** Bilan du mois : le premier du mois, un e-mail court à la cave avec les réservations et les personnes attendues, la part arrivée sans appel, celles prises le soir ou le dimanche, les langues, les réponses préparées par l'assistant, le délai pour répondre et les absents. Une tâche du soir manquée se rattrape jusqu'au 3. La cave l'arrête dans Réglages, Messages (D-145, D-158, D-160).
 
 **Règles de gestion**
 

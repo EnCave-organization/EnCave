@@ -40,7 +40,7 @@ export async function enregistrerReglages(slug: string, fd: FormData) {
   await faire(
     reglages(slug),
     slug,
-    () => enregistrerReglagesMessages(c.id, { email: texte(fd, "email"), telephone: texte(fd, "telephone"), signature: texte(fd, "signature"), alertes, lienAvisGoogle: texte(fd, "lienAvisGoogle") }),
+    () => enregistrerReglagesMessages(c.id, { email: texte(fd, "email"), telephone: texte(fd, "telephone"), signature: texte(fd, "signature"), alertes, bilanDuMois: fd.has("bilanDuMois"), lienAvisGoogle: texte(fd, "lienAvisGoogle") }),
     "reglages",
   );
 }
