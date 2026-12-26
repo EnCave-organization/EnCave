@@ -1,6 +1,6 @@
 ---
 type: guide
-maj: 2026-12-18
+maj: 2026-12-26
 ---
 
 # Demander à Google l'accès à l'API Business Profile

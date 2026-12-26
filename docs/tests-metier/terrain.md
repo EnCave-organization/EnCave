@@ -1,6 +1,6 @@
 ---
 type: guide
-maj: 2026-12-25
+maj: 2026-12-26
 ---
 
 # Terrain d'essai

@@ -11,7 +11,11 @@ const nextConfig: NextConfig = {
   // L'adresse de la cave seule mène aux réservations à venir, l'écran du quotidien
   // (campagne E5 du vigneron : « /cave/trois-murets » répondait « Page introuvable »).
   async redirects() {
-    return [{ source: "/cave/:slug", destination: "/cave/:slug/reservations", permanent: false }];
+    return [
+      { source: "/cave/:slug", destination: "/cave/:slug/reservations", permanent: false },
+      // La page « bientôt » de l'ancien site, la seule que Google connaissait à encave.ch le 26.12.2026.
+      { source: "/coming-soon", destination: "/", permanent: true },
+    ];
   },
   // E5.2 — Seul le module de réservation (`/r/…`) se place dans le site d'une cave ; le reste ne s'affiche jamais dans un cadre étranger.
   async headers() {
