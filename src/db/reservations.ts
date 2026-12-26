@@ -33,6 +33,7 @@ import {
   STATUTS_ANNULES,
   MOTIF_VISITEUR,
   CHIFFRES_TELEPHONE_MIN,
+  autreNom,
   normaliserContact,
   refusContact,
   sansAccents,
@@ -182,13 +183,13 @@ export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.
   return c?.horsGrille && !heureLibre ? undefined : c;
 }
 
-/** Le visiteur : connu par son id, ou retrouvé par e-mail ou téléphone, sinon créé. Jamais par le nom seul. */
-export async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleReservation, langue: Langue): Promise<string> {
+/** Le visiteur : connu par son id, ou retrouvé par e-mail ou téléphone, sinon créé. Jamais par le nom seul. `nomFiche` : le nom tapé était un autre, celui de la fiche reste. */
+export async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleReservation, langue: Langue): Promise<{ id: string; nomFiche?: string }> {
   if (s.visiteurId) {
     if (!estUuid(s.visiteurId)) refuser(MESSAGES_RESERVATION.introuvable);
     const [v] = await tx.select({ id: visiteurs.id }).from(visiteurs).where(eq(visiteurs.id, s.visiteurId));
     if (!v) refuser(MESSAGES_RESERVATION.introuvable);
-    return v.id;
+    return { id: v.id };
   }
   const { email, telephone } = normaliserContact(s.contact);
   const connu = await trouverParContact(tx, email, telephone);
@@ -199,11 +200,11 @@ export async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleR
       await tx.update(visiteurs).set(complet).where(eq(visiteurs.id, connu.id));
       await noter(tx, caveId, "visiteur", connu.id, "modifie");
     }
-    return connu.id;
+    return { id: connu.id, ...(autreNom(s.nom, connu.nom) && { nomFiche: connu.nom }) };
   }
   const [v] = await tx.insert(visiteurs).values({ caveId, nom: s.nom.trim(), email, telephone, langue }).returning({ id: visiteurs.id });
   await noter(tx, caveId, "visiteur", v.id, "cree");
-  return v.id;
+  return { id: v.id };
 }
 
 /** Le visiteur de la cave qui a cet e-mail, sinon ce téléphone. */
@@ -259,8 +260,11 @@ export async function doublonsPossibles(caveId: string, contact: string, date: s
   return { nom: v.nom, email: v.email, langue: v.langue, reservations: lignes };
 }
 
-/** `deja` : un premier envoi de la même saisie l'avait créée, sa réponse s'est perdue (réseau coupé). */
-export type ReservationCreee = { id: string; numero: number; deja?: true };
+/**
+ * `deja` : un premier envoi de la même saisie l'avait créée, sa réponse s'est perdue (réseau coupé).
+ * `nomFiche` : le contact est celui d'un visiteur connu sous un autre nom que celui tapé ; la réservation est au nom de sa fiche.
+ */
+export type ReservationCreee = { id: string; numero: number; deja?: true; nomFiche?: string };
 
 /** E3.1 — Saisie par la cave. Confirmée d'emblée, sauf offre sur devis : demande à chiffrer (E3.8). */
 export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<ReservationCreee> {
@@ -314,7 +318,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
   const langue = s.langue as Langue;
   const options = await optionsChoisies(tx, o.id, s.options.map(c => ({ ...c, quantite: quantiteOption(c.quantite, s.adultes + s.enfants) })));
   const surDevis = o.modePrix === "sur_devis";
-  const visiteurId = await visiteurPour(tx, cave.id, s, langue);
+  const { id: visiteurId, nomFiche } = await visiteurPour(tx, cave.id, s, langue);
   const [r] = await tx
     .insert(reservations)
     .values({
@@ -340,7 +344,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
     .returning();
   await noter(tx, cave.id, "reservation", r.id, surDevis ? "demande_creee" : "creee", { canal: s.canal, forcee, fermetureEtDepassement, ...(s.marque && { marque: s.marque }), saisie: { offreId: s.offreId, date: s.date, heure: s.heure } });
   if (!surDevis && s.marque !== "reprise" && instantDepuis(s.date, s.heure)! > maintenant) await prevenir(tx, cave.id, r, "confirmation");
-  return { id: r.id, numero: r.numero };
+  return { id: r.id, numero: r.numero, ...(nomFiche && { nomFiche }) };
 }
 
 export async function optionsChoisies(tx: Transaction, offreId: string, choix: NouvelleReservation["options"]): Promise<OptionReservee[]> {

@@ -2,9 +2,10 @@
 import { AlertTriangle, Lock, Plus } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
-import { libellePlage } from "@/domaine/calendrier/format";
-import { MESSAGES_CALENDRIER, personnesPendant, type CleMessageCalendrier, type Fermeture, type ReservationPlaces } from "@/domaine/calendrier/regles";
+import { libelleJourRelatif, libellePlage } from "@/domaine/calendrier/format";
+import { MESSAGES_CALENDRIER, type CleMessageCalendrier, type Fermeture } from "@/domaine/calendrier/regles";
 import type { DateLocale } from "@/domaine/calendrier/heure";
+import type { ReservationFermee } from "@/db/calendrier";
 import { nouvelleFermeture, supprimerFermeture } from "./calendrier-actions";
 import { ChampsPeriode } from "./champs-periode";
 
@@ -38,21 +39,46 @@ export function ErreurCalendrier({ erreur }: { erreur?: string | string[] }) {
   );
 }
 
-const premierJourReserve = (f: Fermeture, reservations: ReservationPlaces[]) =>
-  reservations.filter((r) => f.du <= r.date && r.date <= f.au).map((r) => r.date).sort()[0] ?? f.du;
+/** Au-delà, la liste se déplie : une fermeture de vendanges peut toucher des dizaines de visites. */
+const TOUCHEES_MONTREES = 5;
+
+/** E2.4 — Les réservations prises pendant une fermeture, une par une : la cave sait qui prévenir et ouvre sa fiche d'un toucher. */
+function ReservationsTouchees({ slug, touchees, aujourdhui }: { slug: string; touchees: ReservationFermee[]; aujourdhui: DateLocale }) {
+  if (!touchees.length) return null;
+  return (
+    <details className="ferm-touchees" open={touchees.length <= TOUCHEES_MONTREES}>
+      <summary className="lnk ferm-alerte">
+        <Icone icone={AlertTriangle} />
+        {touchees.length === 1 ? "1 réservation ces jours-là : à prévenir" : `${touchees.length} réservations ces jours-là : à prévenir`}
+      </summary>
+      <ul>
+        {touchees.map((r) => (
+          <li key={r.id}>
+            <Lien href={`/cave/${slug}/reservations/${r.id}`}>
+              <b>{r.nom}</b>
+              <span className="num">
+                {libelleJourRelatif(r.date, aujourdhui)}, {r.heure} · {r.personnes} pers.
+              </span>
+            </Lien>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 
 /** E2.4 — Les fermetures de la cave, pour toutes les offres. */
 export function CarteFermetures({
   slug,
   fermetures,
-  reservations,
+  touchees,
   retour,
   aujourdhui,
 }: {
   slug: string;
   fermetures: Fermeture[];
-  /** Les places prises : une fermeture n'annule rien, la cave voit qui vient quand même. */
-  reservations: ReservationPlaces[];
+  /** Une fermeture n'annule rien : la cave voit qui vient quand même. */
+  touchees: ReservationFermee[];
   retour: string;
   aujourdhui: DateLocale;
 }) {
@@ -70,13 +96,8 @@ export function CarteFermetures({
               <span className="t">
                 <b>{f.motif}</b>
                 <span>{libellePlage(f.du, f.au)}</span>
-                {personnesPendant(f, reservations) > 0 && (
-                  <Lien className="lnk ferm-alerte" href={`/cave/${slug}/agenda?v=jour&d=${premierJourReserve(f, reservations)}`}>
-                    <Icone icone={AlertTriangle} />
-                    {personnesPendant(f, reservations)} pers. réservées quand même : à prévenir
-                  </Lien>
-                )}
               </span>
+              <ReservationsTouchees slug={slug} touchees={touchees.filter((r) => f.du <= r.date && r.date <= f.au)} aujourdhui={aujourdhui} />
               <details className="agenda-retrait">
                 <summary className="lnk" aria-label={`Retirer la fermeture ${f.motif}`}>
                   Retirer

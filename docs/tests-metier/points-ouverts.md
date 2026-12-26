@@ -17,7 +17,6 @@ maj: 2026-12-26
 | Point | Où | Vu le |
 |---|---|---|
 | « Inscrire la demande » disparaît après la réponse à une demande à chiffrer | Demandes | 3.12 |
-| Le nom tapé est écarté sans le dire quand le téléphone ou l'e-mail est déjà connu | Nouvelle réservation | 3.12 |
 | Un client à la porte : le créneau déjà commencé est refusé à la saisie. « Visiteurs sans réservation » le couvre peut-être (E7) | Nouvelle réservation, Aujourd'hui | 3.12 |
 | Visiteurs de passage au-delà de la capacité : aucun message | Aujourd'hui | 3.12 |
 | Glisser une réservation au doigt : « Déplacer et prévenir » n'a rien fait une fois | Agenda | 3.12 |
@@ -27,7 +26,6 @@ maj: 2026-12-26
 | Une rangée de filtres ou d'onglets qui défile sans le montrer | Téléphone, partout | 3.12 |
 | Aller directement à un mois, sans les faire défiler | Agenda | 25.12 |
 | « Prochaine visite » ne s'ouvre pas au toucher | Aujourd'hui | 25.12 |
-| « 1 libres » au lieu de « 1 libre » | Nouvelle réservation | 25.12 |
 
 ## La semaine dans une cave ordinaire (25.12.2026)
 Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit points sur les messages sont corrigés (D-156), et le même jour les informations pratiques, le téléphone de la cave, les phrases d'une cave en attente, le retrait d'une fermeture et l'heure passée proposée le soir. Restent :

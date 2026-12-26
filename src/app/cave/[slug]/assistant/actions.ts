@@ -65,10 +65,10 @@ export async function dicter(slug: string, fd: FormData): Promise<{ phrase?: str
 }
 
 /** `forcer` : « Inscrire quand même », au-delà des places (même règle que la saisie au bureau ; le visiteur ne peut jamais). */
-export async function inscrire(slug: string, carte: CarteInscrire, forcer = false): Promise<{ id?: string; erreur?: string }> {
+export async function inscrire(slug: string, carte: CarteInscrire, forcer = false): Promise<{ id?: string; nomFiche?: string; erreur?: string }> {
   const c = await exigerAccesAction(slug, "gerer_reservations");
   try {
-    const { id } = await creerReservation(
+    const { id, nomFiche } = await creerReservation(
       c,
       {
         offreId: carte.offreId,
@@ -89,7 +89,7 @@ export async function inscrire(slug: string, carte: CarteInscrire, forcer = fals
     );
     envoyerBientot(c.id);
     revalidatePath(`/cave/${slug}`, "layout");
-    return { id };
+    return { id, nomFiche };
   } catch (e) {
     if (e instanceof SaisieReservationRefusee || e instanceof SaisieCalendrierRefusee) return { erreur: e.message };
     throw e;

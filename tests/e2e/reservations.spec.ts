@@ -237,7 +237,10 @@ test("fermer un jour qui a des réservations : elles restent visibles, avec une 
   await choisirDate(page, "Du", jour);
   await page.getByRole("button", { name: "Ajouter la fermeture" }).click();
   await expect(page.getByText(/1 réservation tombe dans ces jours\. Elle n'est pas annulée/)).toBeVisible();
-  await expect(page.getByText("11 pers. réservées quand même : à prévenir")).toBeVisible();
+  await expect(page.getByText("1 réservation ces jours-là : à prévenir")).toBeVisible();
+  await sansDefilementHorizontal(page);
+  await page.getByRole("link", { name: /Car e2e.*11:00 · 11 pers\./ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Car e2e/ })).toBeVisible();
 
   await page.goto(`${CAVE}/agenda?v=jour&d=${jour}`);
   await expect(page.getByText("Fermé : Vendanges e2e réservées, mais 11 personnes sont réservées")).toBeVisible();

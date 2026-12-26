@@ -559,7 +559,7 @@ export async function expedierReponses(
     caveId,
     async (tx) => {
       const cave = bilan
-        ? await caveAvecBilan(tx, caveId, bilan)
+        ? await caveAvecBilan(tx, caveId, bilan, maintenant)
         : (await tx.select().from(caves).where(eq(caves.id, caveId)))[0];
       // D-125 : laisser les deux canaux dans la file pour la prochaine reprise.
       if (cave.validation !== "validee") return { cave, aEnvoyer: [], jetonWa: null };

@@ -43,13 +43,24 @@ async function noter(tx: Transaction, caveId: string, objet: "offre" | "fermetur
 export async function placesReservees(tx: Transaction, exclure?: string) {
   const personnes = sql<number>`sum(${reservations.adultes} + ${reservations.enfants})::int`;
   // E8 — Une réservation en cours de paiement tient ses places jusqu'à la fin de son délai (15 minutes), pas au-delà.
-  const tenues = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not (${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now())`);
+  const tenues = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`);
   return tx
     .select({ offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, personnes })
     .from(reservations)
     .where(exclure ? and(tenues, ne(reservations.id, exclure)) : tenues)
     .groupBy(reservations.offreId, reservations.date, reservations.heure);
 }
+
+/** E8 — Un paiement en ligne jamais fini ne tient plus sa place après son délai. */
+const paiementEchu = sql`(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now())`;
+
+/** E2.4 — Une visite encore attendue : à venir, ni annulée, ni déjà pointée, ni en paiement abandonné. */
+const encoreAttendue = (maintenant: Date) =>
+  and(
+    sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`,
+    notInArray(reservations.statut, [...STATUTS_ANNULES, "venue", "absente"]),
+    sql`not ${paiementEchu}`,
+  );
 
 /** Tout ce qu'il faut pour calculer les créneaux d'une cave. `exclure` : une réservation qu'on modifie ne compte pas contre elle-même. `jusquAu` : dernier jour utile ; on garde aussi les rendez-vous du lendemain, une visite peut passer minuit. */
 export async function lireDisponibilites(tx: Transaction, exclure?: string, jusquAu?: DateLocale): Promise<CalendrierEnBase> {
@@ -79,15 +90,19 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string, jusq
 /** Une réservation telle que l'agenda la montre dans son créneau. */
 export type ReservationAgenda = { modifieeLe: Date; email: string | null; telephone: string | null; id: string; offreId: string; date: string; heure: string; nom: string; personnes: number; statut: StatutReservation; canal: Canal; vueLe: Date | null; devis: EtatDevis | null };
 
+/** Une réservation prise un jour que la cave a fermé : le visiteur est à prévenir. */
+export type ReservationFermee = { id: string; date: string; heure: string; nom: string; personnes: number };
+
 /**
  * Les offres de la cave et tout leur calendrier, en une seule transaction.
- * `exclure` : la réservation qu'on modifie ; `reservationsDes` : les jours dont l'agenda montre les réservations une à une.
+ * `exclure` : la réservation qu'on modifie ; `reservationsDes` : les jours dont l'agenda montre les réservations une à une ;
+ * `fermeesDes` : rend aussi les réservations qui tombent dans une fermeture, après cet instant.
  */
 export function chargerCalendrier(
   caveId: string,
   b?: Base,
-  opts: { exclure?: string; reservationsDes?: string[]; avecAgendas?: boolean } = {},
-): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[]; agendas: AgendaEtat[] }> {
+  opts: { exclure?: string; reservationsDes?: string[]; avecAgendas?: boolean; fermeesDes?: Date } = {},
+): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[]; fermees: ReservationFermee[]; agendas: AgendaEtat[] }> {
   return avecCave(
     caveId,
     async (tx) => {
@@ -116,9 +131,20 @@ export function chargerCalendrier(
             .where(and(inArray(reservations.date, jours), notInArray(reservations.statut, [...STATUTS_ANNULES])))
             .orderBy(asc(reservations.creeeLe))
         : [];
+      const fermees = opts.fermeesDes && dispo.fermetures.length
+        ? await tx
+            .select({ id: reservations.id, date: reservations.date, heure: reservations.heure, nom: visiteurs.nom, personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int` })
+            .from(reservations)
+            .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+            .where(and(
+              encoreAttendue(opts.fermeesDes),
+              sql`exists (select 1 from ${fermetures} where ${reservations.date} between ${fermetures.du} and ${fermetures.au})`,
+            ))
+            .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe))
+        : [];
       // E2.6 — L'état des agendas reliés, dans la même transaction (l'Agenda dit quand ils ont été lus).
       const agendas = opts.avecAgendas ? await lireAgendas(tx) : [];
-      return { offres: liste, dispo, reservations: detail, agendas };
+      return { offres: liste, dispo, reservations: detail, fermees, agendas };
     },
     b,
   );
@@ -297,7 +323,7 @@ export function deplacerDateOffre(
  * E2.4 — Fermer des jours. Les réservations déjà prises ces jours-là ne sont pas annulées :
  * on rend leur nombre pour que la cave le voie tout de suite (campagne métier du 3.12.2026).
  */
-export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: Base): Promise<{ id: string; reservations: number }> {
+export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: Base, maintenant = new Date()): Promise<{ id: string; reservations: number }> {
   const saisie = { ...f, motif: f.motif.trim() };
   const refus = verifierFermeture(saisie);
   if (refus) return Promise.reject(new SaisieCalendrierRefusee(refus));
@@ -308,7 +334,7 @@ export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: B
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(reservations)
-        .where(and(sql`${reservations.date} between ${saisie.du} and ${saisie.au}`, notInArray(reservations.statut, [...STATUTS_ANNULES])));
+        .where(and(sql`${reservations.date} between ${saisie.du} and ${saisie.au}`, encoreAttendue(maintenant)));
       await noter(tx, caveId, "fermeture", id, "ajoutee", { ...saisie, reservations: n });
       return { id, reservations: n };
     },

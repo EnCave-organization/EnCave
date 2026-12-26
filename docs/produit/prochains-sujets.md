@@ -8,7 +8,7 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** les finitions du premier mois (« Reste à faire »), et l'export des réservations et des visiteurs (« Avancer la roadmap »).
+> 2. **À prendre en premier :** l'export des réservations et des visiteurs (« Avancer la roadmap »).
 > 3. **Ensuite :** la fermeture d'un compte de cave.
 > 4. **À te montrer :** la maquette de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
@@ -24,7 +24,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 |---|---|---|---|
 | – | Export des réservations et des visiteurs à l'écran (sujet 7) | tout de suite, à planifier | Avancer la roadmap |
 | – | Fermeture d'un compte de cave, par une commande (sujet 7) | après l'export, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
-| – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | tout de suite ; petit, sans plan | Reste à faire |
 | – | Un numéro de réservation propre à chaque cave | avant la deuxième cave, à planifier | Avancer la roadmap |
 
 **Pas à coder maintenant**

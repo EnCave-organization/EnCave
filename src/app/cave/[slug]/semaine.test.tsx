@@ -67,12 +67,25 @@ it.each([["en_attente", 1], ["validee", 0]])("S11 — le lien et le code QR des 
 });
 
 it("V4 — retirer une fermeture demande une confirmation avant d'envoyer", () => {
-  render(<CarteFermetures slug="cave" retour="/r" aujourdhui="2027-01-01" reservations={[]} fermetures={[{ id: "f", du: "2027-02-01", au: "2027-02-07", motif: "Vacances" }]} />);
+  render(<CarteFermetures slug="cave" retour="/r" aujourdhui="2027-01-01" touchees={[]} fermetures={[{ id: "f", du: "2027-02-01", au: "2027-02-07", motif: "Vacances" }]} />);
   const oui = screen.getByText("Oui, retirer");
   expect(oui).not.toBeVisible();
   fireEvent.click(screen.getByLabelText("Retirer la fermeture Vacances"));
   expect(oui).toBeVisible();
   expect(screen.getByText(/Retirer « Vacances » \?/)).toBeVisible();
+});
+
+it("E2.4 — une fermeture nomme les réservations de ses jours, chacune ouvre sa fiche", () => {
+  const touchee = (id: string, date: string) => ({ id, date, heure: "10:00", nom: `Client ${id}`, personnes: 4 });
+  const { container, rerender } = render(<CarteFermetures slug="cave" retour="/r" aujourdhui="2027-01-01" touchees={[touchee("a", "2027-02-01"), touchee("b", "2027-02-07"), touchee("c", "2027-02-08")]} fermetures={[{ id: "f", du: "2027-02-01", au: "2027-02-07", motif: "Vacances" }]} />);
+  expect(screen.getByText("2 réservations ces jours-là : à prévenir")).toBeVisible();
+  expect(screen.getByRole("link", { name: /Client a.*10:00 · 4 pers\./ })).toHaveAttribute("href", "/cave/cave/reservations/a");
+  expect(screen.getByRole("link", { name: /Client b/ })).toBeVisible();
+  expect(screen.queryByText("Client c")).toBeNull();
+  // Beaucoup de visites : la liste attend un toucher.
+  rerender(<CarteFermetures key="2" slug="cave" retour="/r" aujourdhui="2027-01-01" touchees={["1", "2", "3", "4", "5", "6"].map((i) => touchee(i, "2027-02-02"))} fermetures={[{ id: "f", du: "2027-02-01", au: "2027-02-07", motif: "Vacances" }]} />);
+  expect(container.querySelector(".ferm-touchees")).not.toHaveAttribute("open");
+  expect(screen.getByText("Client 6")).not.toBeVisible();
 });
 
 it("V7 — depuis Aujourd'hui, « Nouvelle réservation » laisse le formulaire choisir le prochain jour ouvert", async () => {

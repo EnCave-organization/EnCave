@@ -23,21 +23,28 @@ export async function pourChaqueCave(traiter: (cave: Cave, bilan: Bilan) => Prom
   return bilan;
 }
 
+/**
+ * Un vieil échec ne revient pas chaque soir. D'un passage à l'autre, il s'écoule 23 à 25 heures : celui de la veille revient
+ * une fois, au cas où l'alerte elle-même n'est pas partie (même service d'e-mail en panne).
+ */
+const FENETRE_ECHECS_HEURES = 26;
+
 /** La dernière passe lit les incidents persistants sous le rôle de la cave, avec la requête existante. */
-export async function caveAvecBilan(tx: Transaction, caveId: string, bilan: Bilan): Promise<Cave> {
+export async function caveAvecBilan(tx: Transaction, caveId: string, bilan: Bilan, maintenant: Date): Promise<Cave> {
+  const depuis = new Date(maintenant.getTime() - FENETRE_ECHECS_HEURES * 3_600_000);
   const definitifs = (t: typeof messagesCave | typeof messagesVisiteur) =>
-    tx.$count(t, and(eq(t.etat, "echec"), gte(t.tentatives, TENTATIVES_MAX)));
+    tx.$count(t, and(eq(t.etat, "echec"), gte(t.tentatives, TENTATIVES_MAX), gte(t.tenteLe, depuis)));
   const [ligne] = await tx.select({
     cave: caves,
     visiteursEnEchec: definitifs(messagesVisiteur),
     caveEnEchec: definitifs(messagesCave),
-    reponsesEnEchec: tx.$count(demandes, eq(demandes.envoi, "echec")),
+    reponsesEnEchec: tx.$count(demandes, and(eq(demandes.envoi, "echec"), gte(demandes.modifieeLe, depuis))),
     enAttente: tx.$count(paiements, and(eq(paiements.sens, "remboursement"), eq(paiements.etat, "en_attente"))),
     echoues: tx.$count(paiements, and(eq(paiements.sens, "remboursement"), eq(paiements.etat, "echoue"))),
   }).from(caves).where(eq(caves.id, caveId));
   const { cave, enAttente, echoues } = ligne;
   const echecs = ligne.visiteursEnEchec + ligne.caveEnEchec + ligne.reponsesEnEchec;
-  if (echecs) bilan.alertes.push(cave.nom + " — envois en échec définitif : " + echecs);
+  if (echecs) bilan.alertes.push(cave.nom + " — envois en échec définitif depuis hier : " + echecs);
   if (enAttente) bilan.alertes.push(cave.nom + " — remboursements en attente : " + enAttente);
   if (echoues) bilan.alertes.push(cave.nom + " — remboursements échoués : " + echoues);
   return cave;

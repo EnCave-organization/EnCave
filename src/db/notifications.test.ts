@@ -172,8 +172,16 @@ describe("E4.1 — confirmation et garde-fou des envois (D-064)", () => {
     expect(m.etat).toBe("echec");
     expect(m.erreur).toContain("500");
     const bilan = { fait: 0, echec: 0, alertes: [] as string[] };
-    await expedierReponses(cave.id, { config: ESSAI, b, bilan });
-    expect(bilan.alertes).toEqual(["Cave echec — envois en échec définitif : 1"]);
+    await expedierReponses(cave.id, { config: ESSAI, b, bilan, maintenant: MAINTENANT });
+    expect(bilan.alertes).toEqual(["Cave echec — envois en échec définitif depuis hier : 1"]);
+    // Un vieil échec ne revient pas chaque soir.
+    const apres = async (heures: number) => {
+      const plusTard = { fait: 0, echec: 0, alertes: [] as string[] };
+      await expedierReponses(cave.id, { config: ESSAI, b, bilan: plusTard, maintenant: new Date(MAINTENANT.getTime() + heures * 3_600_000) });
+      return plusTard.alertes;
+    };
+    expect(await apres(25)).toHaveLength(1);
+    expect(await apres(48)).toEqual([]);
   });
 
   it("une cave n'envoie jamais les messages d'une autre", async () => {

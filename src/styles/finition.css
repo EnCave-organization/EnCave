@@ -252,7 +252,8 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .ov-scrim,.ec-scrim{background:var(--scrim)}
 .ec-toast{border-radius:var(--radius-pill);padding:6px 6px 6px 6px;gap:var(--space-3);background:var(--toast-bg);color:var(--toast-ink);box-shadow:var(--shadow-overlay)}
 .ec-toast::before{content:"✓";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ok-mark);color:var(--toast-bg);font:700 15px/1 var(--font-ui)}
-.ec-toast > span{padding-right:var(--space-3)}
+.ec-toast > span{min-width:0;padding-right:var(--space-3)}
+.ec-toast > :is(a,button,form){flex:none}
 .ec-toast > span:last-child{padding-right:var(--space-4)}
 .ec-toast button,.ec-toast a{padding:0 var(--space-4);min-height:36px;border-radius:var(--radius-pill);background:rgba(255,255,255,.12);text-decoration:none}
 .toast.is-in{animation:fin-monte var(--dur-move) var(--ease-spring)}

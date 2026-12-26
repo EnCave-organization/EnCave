@@ -37,12 +37,12 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
   const { slug, id } = await params;
   const { fait, erreur, avant, rf } = await searchParams;
   const cave = await caveOu404(slug, "offres");
-  const { offres, dispo } = await chargerCalendrier(cave.id);
+  const maintenant = new Date();
+  const aujourdhui = dateLocale(maintenant);
+  const { offres, dispo, fermees } = await chargerCalendrier(cave.id, undefined, { fermeesDes: maintenant });
   const offre = offres.find((o) => o.id === id);
   if (!offre) notFound();
 
-  const maintenant = new Date();
-  const aujourdhui = dateLocale(maintenant);
   const ctx = contexteDe(cave, maintenant);
   const aVenir = creneauxAVenir(offre, offres, dispo, ctx, aujourdhui, cave.horizonJours);
   const etat = etatOffreCalendrier(offre, aVenir.length);
@@ -255,7 +255,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
             )}
           </section>
 
-          <CarteFermetures slug={slug} fermetures={dispo.fermetures} reservations={dispo.reservations} retour={retour} aujourdhui={aujourdhui} />
+          <CarteFermetures slug={slug} fermetures={dispo.fermetures} touchees={fermees} retour={retour} aujourdhui={aujourdhui} />
         </div>
 
         <aside className="stack">

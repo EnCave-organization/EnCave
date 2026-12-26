@@ -20,7 +20,8 @@ export default async function PageFermetures({ params, searchParams }: PageProps
   const { slug } = await params;
   const { fait, erreur, rf } = await searchParams;
   const cave = await caveOu404(slug, "gerer_reservations");
-  const { dispo } = await chargerCalendrier(cave.id);
+  const maintenant = new Date();
+  const { dispo, fermees } = await chargerCalendrier(cave.id, undefined, { fermeesDes: maintenant });
   const message = fait === "fermeture" ? messageFermeture(Number(rf) || 0) : messageDe(MESSAGES, fait);
   return (
     <>
@@ -36,7 +37,7 @@ export default async function PageFermetures({ params, searchParams }: PageProps
       </div>
       <ErreurCalendrier erreur={erreur} />
       <div style={{ marginTop: "var(--space-6)", maxWidth: 640 }}>
-        <CarteFermetures slug={slug} fermetures={dispo.fermetures} reservations={dispo.reservations} retour={`/cave/${slug}/agenda/fermetures`} aujourdhui={dateLocale(new Date())} />
+        <CarteFermetures slug={slug} fermetures={dispo.fermetures} touchees={fermees} retour={`/cave/${slug}/agenda/fermetures`} aujourdhui={dateLocale(maintenant)} />
       </div>
       {message && <Toast key={fait as string} texte={message} />}
     </>
