@@ -10,7 +10,7 @@ maj: 2026-12-25
 ## Où tester
 - **Par défaut, sur la machine :** lance `scripts/terrain-essai.sh` depuis la racine du dépôt (dépendances installées : `pnpm install --frozen-lockfile`). En moins d'une minute, l'application complète tourne sur `http://localhost:3100` avec la cave fictive « trois-murets », des données neuves et une base jetable. Le script teste le code de la branche ouverte et n'a aucune clé : aucun e-mail, aucun paiement réel. `scripts/terrain-essai.sh stop` arrête tout. Si le chef de cave dit qu'il tourne déjà, ne le relance pas : le script efface les données.
 - **Dans une cave ordinaire, si le chef de cave te le demande :** `scripts/terrain-essai.sh ordinaire`, section suivante.
-- **En ligne seulement si le chef de cave te le demande :** https://encave-ashen.vercel.app, même cave fictive. Elle disparaîtra à l'arrivée de la première vraie cave.
+- **En ligne seulement si le chef de cave te le demande :** https://encave.ch, même cave fictive. Elle disparaîtra à l'arrivée de la première vraie cave.
 - **Ce que le terrain local ne sait pas faire :** l'IA (traduction, dictée, lecture des messages, assistant), la page Stripe, les photos. Note « non testé, demande la version en ligne », jamais « marche » ni « écart ».
 
 ## Le terrain d'une cave ordinaire
