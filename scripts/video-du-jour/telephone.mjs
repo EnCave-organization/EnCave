@@ -4,7 +4,7 @@
 import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
-export const EN_LIGNE = "https://encave-ashen.vercel.app";
+export const EN_LIGNE = "https://encave.ch";
 
 /** `cave: false` reste côté visiteur, sans connexion. La cave de démonstration affiche son code à l'écran (D-075). */
 export async function ouvrir({ dossier, base = EN_LIGNE, cave = true }) {
