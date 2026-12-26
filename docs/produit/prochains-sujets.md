@@ -8,8 +8,8 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** la commande qui calcule le bilan du mois.
-> 3. **Ensuite :** l'e-mail du bilan, dont Sam a validé la [maquette](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6), puis l'export des réservations et des visiteurs.
+> 2. **À prendre en premier :** les finitions du premier mois (« Reste à faire »), et l'e-mail du bilan, dont Sam a validé la [maquette](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6) (« Avancer la roadmap »).
+> 3. **Ensuite :** l'export des réservations et des visiteurs.
 > 4. **À te montrer :** la maquette de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
 
@@ -22,14 +22,11 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| G | La commande qui calcule le bilan du mois | tout de suite | Reste à faire |
-| – | L'e-mail du bilan du mois (sujet 6), maquette validée (D-158) | après G, à planifier | Avancer la roadmap |
-| – | Export des réservations et des visiteurs à l'écran (sujet 7) | après G, à planifier | Avancer la roadmap |
+| – | L'e-mail du bilan du mois (sujet 6), maquette validée (D-158) ; le calcul est fait (`src/db/bilan.ts`) | tout de suite, à planifier | Avancer la roadmap |
+| – | Export des réservations et des visiteurs à l'écran (sujet 7) | tout de suite, à planifier | Avancer la roadmap |
 | – | Fermeture d'un compte de cave, par une commande (sujet 7) | après l'export, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
 | – | Finitions du premier mois : une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs. Rejouer chaque point d'abord | tout de suite ; petit, sans plan | Reste à faire |
 | – | Un numéro de réservation propre à chaque cave | avant la deuxième cave, à planifier | Avancer la roadmap |
-
-G passe avant la première cave si elle est prête, sans la retarder.
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'alerte sur le téléphone (sujet 5).
@@ -71,7 +68,7 @@ G passe avant la première cave si elle est prête, sans la retarder.
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 6. Le bilan du mois : « voilà ce qu'EnCave a fait pour toi »
-**État :** à planifier, après la PR G. [Maquette](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6) validée par Sam le 25.12.2026 (D-158), source dans `docs/maquettes/bilan-du-mois/`. Avant de coder l'e-mail : la base ne dit pas encore quelle formule a la cave, et « ne plus recevoir ce bilan » demande une ligne dans Réglages, Messages. Le calcul n'attend pas : la commande `pnpm cave:bilan` est la PR G de [[produit/plans/mvp-suite]]. Dans la référence : E4.8 (D-145), une petite partie des statistiques d'E18. À avoir avant la fin du premier mois de la première cave.
+**État :** à planifier. [Maquette](https://claude.ai/artifact/3jFbTYwMG5MUSbGRLdjLh6) validée par Sam le 25.12.2026 (D-158), source dans `docs/maquettes/bilan-du-mois/`. Avant de coder l'e-mail : la base ne dit pas encore quelle formule a la cave, et « ne plus recevoir ce bilan » demande une ligne dans Réglages, Messages. Le calcul est fait : `pnpm cave:bilan` (PR G de [[produit/plans/mvp-suite]]). Dans la référence : E4.8 (D-145), une petite partie des statistiques d'E18. À avoir avant la fin du premier mois de la première cave.
 
 **Le problème.** Après trois mois gratuits, la cave décide de payer 45 ou 95 CHF. Elle se souvient de deux réservations et d'un bug. Sam n'a rien à poser sur la table.
 - **D'où on le sait :** la porte du rang 1 demande cinq caves qui paient (H-16), et [[pilote]] fixe des chiffres de réussite que personne ne calcule. La vision 2031 dit de montrer chaque mois le travail fait.
@@ -94,7 +91,7 @@ La base garde déjà le canal, la langue, l'heure de création, l'arrivée et l'
 **Hors sujet :** tableau de bord, graphiques, chiffre d'affaires du vin, statistiques E18.
 
 ### 7. Repartir avec ses données
-**État :** à planifier, après la PR G (rien à prendre avant). Premier mois, et avant qu'une cave puisse partir.
+**État :** à planifier. Premier mois, et avant qu'une cave puisse partir.
 
 **Le problème.** Au bilan, la cave dit non et demande ses réservations et ses clients. Aujourd'hui, un agent lance une commande et envoie des fichiers JSON qu'elle ne sait pas ouvrir. L'accord de pilote promet aussi l'effacement, que rien ne sait faire.
 - **D'où on le sait :** référence, section 9. Vérifié : `pnpm cave:exporter` existe, aucune commande n'efface une cave entière.
