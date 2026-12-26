@@ -2,7 +2,7 @@
 type: plan
 epic: section 9
 maj: 2026-12-26
-statut: en cours
+statut: fait
 ---
 
 # Plan : télécharger ses réservations et ses visiteurs

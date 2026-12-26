@@ -60,7 +60,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 6. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
 
 ## Pendant le premier mois
-- Export des réservations et des clients à l'écran (promis par la référence, section 9). La commande `pnpm cave:exporter` existe déjà.
+- ~~Export des réservations et des clients à l'écran~~ : fait le 26.12.2026, dans « Mon compte » (D-162).
 - ~~Une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs~~ : fait le 26.12.2026.
 - Reprise des envois plus d'une fois par jour : avec Vercel Pro.
 - Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.
