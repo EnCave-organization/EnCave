@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // D-162 — Google n'accepte l'adresse canonique et les langues que dans le <head>. Next les envoie après, sauf à cette liste de robots, sans Googlebot : on l'ajoute.
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|Googlebot`, "i"),
   partialPrefetching: true,
   experimental: {
     // E1.6 : une photo réduite par le navigateur pèse moins de 1,5 Mo (REGLES_PHOTOS).

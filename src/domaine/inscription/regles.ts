@@ -27,13 +27,13 @@ export function aplatir(texte: string): string {
     .trim();
 }
 
-/** « DE / EN / FR » donne ["de","en","fr"] ; ce qui n'est pas une langue d'EnCave est ignoré. */
+/** « DE / EN / FR » donne ["fr","de","en"], le français d'abord comme partout (D-162) ; ce qui n'est pas une langue d'EnCave est ignoré. */
 export function languesDuRegistre(brut: string): Langue[] {
   const lues = brut
     .split(/[\/,;]/)
     .map((l) => l.trim().toLowerCase())
     .filter((l): l is Langue => (LANGUES as readonly string[]).includes(l));
-  return LANGUES.filter((l) => lues.includes(l)).sort();
+  return LANGUES.filter((l) => lues.includes(l));
 }
 
 /** Ce qu'on cherche dans une fiche : son nom et sa commune, aplatis. */

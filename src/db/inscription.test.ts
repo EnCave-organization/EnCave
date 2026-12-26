@@ -83,7 +83,7 @@ describe("ouvrirCave (D-099)", () => {
     const a = await ouvrirCave(entree({ registreSlug: "fiche-de", saisie: saisie({ nom: "Cave Allemande", commune: "Salquenen", site: "https://www.allemande.ch" }) }));
     expect(a.etat).toBe("ouverte");
     const ca = await lireCave("allemande");
-    expect([ca.langues, ca.registreSlug]).toEqual([["de", "en", "fr"], "fiche-de"]);
+    expect([ca.langues, ca.registreSlug]).toEqual([["fr", "de", "en"], "fiche-de"]);
     const [j] = await b.select().from(journal).where(and(eq(journal.caveId, ca.id), eq(journal.action, "ouverte")));
     expect(j.details).toMatchObject({ registre: "fiche-de" });
     // Fiche sans langue : français ; saisie à la main : français.

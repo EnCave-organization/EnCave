@@ -116,7 +116,7 @@ const enChf = (centimes: number) => (centimes / 100).toFixed(2);
  * Prix en CHF, nombre de personnes, premier jour libre, lien direct vers l'offre.
  */
 export function donneesStructurees(cave: CaveLisible, offres: OffreLisible[], langue: Langue, base: URL): Record<string, unknown> {
-  const page = adresseReservation(base, cave.slug, langue);
+  const page = adressesParLangue(base, cave.slug, cave.langues, langue).canonique;
   const p = presentation(cave);
   const histoire = histoireEn(p.histoire, langue);
   const pages = pagesDeLaCave(p);
@@ -236,6 +236,9 @@ const MOTS: Record<Langue, { cave: string; langues: string; adresse: string; tel
     nomsLangues: { fr: "Français", de: "Deutsch", en: "English" },
   },
 };
+
+/** Ce que dit un moteur ou un aperçu de partage : l'histoire de la cave si elle existe dans la langue ou en français, sinon une phrase dans la langue. */
+export const resumeCave = (cave: CaveLisible, langue: Langue): string => histoireEn(cave.histoire ?? {}, langue)?.texte.replace(/\s+/g, " ").slice(0, 160) ?? MOTS[langue].cave;
 
 /** Une ligne de texte sans retour à la ligne ni titre markdown glissé par un texte de la cave. */
 const uneLigne = (s: string) => s.replace(/\s+/g, " ").trim().replace(/^#+\s*/, "");

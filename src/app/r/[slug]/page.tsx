@@ -28,8 +28,7 @@ import { majuscule } from "@/domaine/calendrier/format";
 import { formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { messageDe } from "@/lib/message";
 import { urlDuSite } from "@/lib/url-site";
-import { adressesParLangue, donneesStructurees, jsonLdSur } from "@/domaine/visibilite-ia/regles";
-import { histoireEn } from "@/domaine/page-cave/regles";
+import { adressesParLangue, donneesStructurees, jsonLdSur, resumeCave } from "@/domaine/visibilite-ia/regles";
 import { PresentationCave } from "./presentation";
 
 /** Une seule lecture de la cave par affichage : les métadonnées et la page la partagent (D-057). */
@@ -45,15 +44,15 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/r/[
   const page = `/r/${encodeURIComponent(slug)}`;
   const adresses = adressesParLangue(urlDuSite(), slug, cave.langues, lang);
   const langue = langueDuModule(lang, (await headers()).get("accept-language"), cave.langues);
-  const resume = histoireEn(cave.histoire, langue)?.texte.replace(/\s+/g, " ").slice(0, 160);
+  const resume = resumeCave(cave, langue);
   return {
     title: `${cave.nom} · ${TEXTES_MODULE[langue].reserver}`,
     // La cave fictive de démonstration ne doit jamais sortir dans Google.
     ...(cave.demonstration ? { robots: { index: false, follow: false } } : {}),
-    ...(resume ? { description: resume } : {}),
+    description: resume,
     referrer: "strict-origin-when-cross-origin",
     alternates: { canonical: adresses.canonique, languages: adresses.langues, types: { "text/markdown": `${page}/llms.txt` } },
-    openGraph: { title: cave.nom, url: adresses.canonique, ...(resume ? { description: resume } : {}), ...(cave.photos[0] ? { images: [cave.photos[0]] } : {}) },
+    openGraph: { title: cave.nom, url: adresses.canonique, description: resume, ...(cave.photos[0] ? { images: [cave.photos[0]] } : {}) },
   };
 }
 

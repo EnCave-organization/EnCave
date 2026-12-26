@@ -25,6 +25,17 @@ test("la page hébergée montre la cave sous ses offres, dans la langue du visit
   await expect(page.getByRole("region", { name: "Die Kellerei" })).toHaveCount(0);
 });
 
+// D-162 — Google n'accepte ces balises que dans le <head> ; les paramètres du parcours et le cadre du site n'y passent jamais.
+for (const robot of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "WhatsApp/2.23.20.0"]) {
+  test(`un robot reçoit l'adresse canonique et les langues dans le <head> : ${robot}`, async ({ request }) => {
+    const html = await (await request.get(`${R}?lang=de&etape=creneau&cadre=1`, { headers: { "user-agent": robot } })).text();
+    const tete = html.slice(0, html.indexOf("</head>"));
+    expect(tete).toMatch(/<link rel="canonical" href="[^"]*\/r\/trois-murets\?lang=de"/);
+    for (const langue of ["fr", "de", "en", "x-default"]) expect(tete).toMatch(new RegExp(`hreflang="${langue}"`, "i"));
+    expect(tete).toContain("Buchen</title>");
+  });
+}
+
 test("Réglages, Page de la cave : un cépage ajouté apparaît sur la page, puis se retire", async ({ page }) => {
   await page.goto("/cave/trois-murets/reglages/presentation");
   // Le formulaire s'envoie sans recharger : attendre que la page soit prête avant de taper.
