@@ -14,11 +14,32 @@ test("la page hébergée montre la cave sous ses offres, dans la langue du visit
   const d = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
   expect(d.knowsAbout).toContain("Cornalin");
   expect(d.description).toContain("Drei Trockenmauern");
-  // La cave fictive ne sort jamais dans les moteurs ; l'adresse canonique est celle de la page, sans paramètres.
+  // La cave fictive ne sort jamais dans les moteurs ; chaque langue a son adresse canonique, sans les paramètres du parcours (D-162).
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/r\/trois-murets$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/r\/trois-murets\?lang=de$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute("href", /\/r\/trois-murets\?lang=fr$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/r\/trois-murets$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/r\/trois-murets\?lang=en$/);
+  await expect(page).toHaveTitle(/ · Buchen$/);
   await page.goto(`${R}?lang=de&cadre=1`);
   await expect(page.getByRole("region", { name: "Die Kellerei" })).toHaveCount(0);
+});
+
+// D-162 — Google n'accepte ces balises que dans le <head> ; les paramètres du parcours et le cadre du site n'y passent jamais.
+for (const robot of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "WhatsApp/2.23.20.0"]) {
+  test(`un robot reçoit l'adresse canonique et les langues dans le <head> : ${robot}`, async ({ request }) => {
+    const html = await (await request.get(`${R}?lang=de&etape=creneau&cadre=1`, { headers: { "user-agent": robot } })).text();
+    const tete = html.slice(0, html.indexOf("</head>"));
+    expect(tete).toMatch(/<link rel="canonical" href="[^"]*\/r\/trois-murets\?lang=de"/);
+    for (const langue of ["fr", "de", "en", "x-default"]) expect(tete).toMatch(new RegExp(`hreflang="${langue}"`, "i"));
+    expect(tete).toContain("Buchen</title>");
+  });
+}
+
+test("l'adresse annoncée en français reste en français pour un navigateur allemand (D-162)", async ({ request }) => {
+  const lire = async (adresse: string) => (await request.get(adresse, { headers: { "accept-language": "de-CH,de;q=0.9", "user-agent": "Googlebot/2.1" } })).text();
+  expect(await lire(`${R}?lang=fr`)).toContain("Réserver</title>");
+  expect(await lire(R)).toContain("Buchen</title>");
 });
 
 test("Réglages, Page de la cave : un cépage ajouté apparaît sur la page, puis se retire", async ({ page }) => {

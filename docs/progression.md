@@ -147,6 +147,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 26.12.2026 — L'application est sur encave.ch
 - Domaine déplacé de l'ancien projet Vercel vers `encave`, puis redéploiement : liens, codes QR et avis Stripe portent `encave.ch`. Les e-mails restent en mode test.
+- Référencement : chaque langue de la page d'une cave a son adresse pour Google (D-162). Search Console en cours de validation par Sam. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »), la vitrine n'en propose que deux.
 
 ### 26.12.2026 — Le module essayé sur un vrai WordPress
 - WordPress 7.2 installé pour l'essai : bouton, calendrier et réservation marchent. Corrigé : le bouton partait au bord de l'écran dans les thèmes à blocs, et le guide sautait « Modifier le HTML ». Pas essayé : Wix et WordPress.com, ajoutés au test de Sam (https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assistantConnu, donneesStructurees, jsonLdSur, llmsTxtCave, origineAssistant, type CaveLisible, type OffreLisible } from "./regles";
+import { adressesParLangue, assistantConnu, donneesStructurees, jsonLdSur, llmsTxtCave, origineAssistant, resumeCave, type CaveLisible, type OffreLisible } from "./regles";
 
 const base = new URL("https://encave.example");
 const cave: CaveLisible = { slug: "trois-murets", nom: "Cave des Trois Murets", adresse: "Chemin des Murets 3, 1926 Fully", telephone: "+41 27 746 00 00", langues: ["fr", "de"], logoUrl: null };
@@ -62,6 +62,9 @@ describe("donneesStructurees", () => {
     expect(o.url).toBe("https://encave.example/r/trois-murets?lang=de&offre=o1");
     expect((o.itemOffered as Record<string, unknown>).duration).toBe("PT90M");
   });
+  it("donne l'adresse nue pour une cave d'une seule langue, comme la canonique (D-162)", () => {
+    expect(donneesStructurees({ ...cave, langues: ["fr"] }, [], "fr", base).url).toBe("https://encave.example/r/trois-murets");
+  });
   it("n'invente pas de prix pour une offre sur devis, et la dit sur demande", () => {
     const o = d.makesOffer[1];
     expect(o.price).toBeUndefined();
@@ -69,6 +72,19 @@ describe("donneesStructurees", () => {
   });
   it("ne publie jamais l'e-mail de la cave", () => {
     expect(JSON.stringify(d)).not.toContain("@trois-murets");
+  });
+});
+
+describe("resumeCave (D-162)", () => {
+  it("prend l'histoire de la cave dans la langue, sur une ligne", () => {
+    expect(resumeCave({ ...cave, histoire: { fr: "Trois murs.", de: "Drei\nTrockenmauern." } }, "de")).toBe("Drei Trockenmauern.");
+  });
+  it("ne donne pas une histoire française pour la page allemande", () => {
+    expect(resumeCave({ ...cave, histoire: { fr: "Trois murs." } }, "de")).toMatch(/^Weinkeller im Wallis/);
+  });
+  it("sans histoire, dit ce qu'est la cave dans la langue affichée", () => {
+    expect(resumeCave(cave, "de")).toMatch(/^Weinkeller im Wallis/);
+    expect(resumeCave(cave, "en")).toMatch(/^Winery in Valais/);
   });
 });
 
@@ -145,5 +161,25 @@ describe("page de la cave dans les données ouvertes (D-116)", () => {
     expect(t).toContain("- https://instagram.com/troismurets");
     expect(t.indexOf("## Die Kellerei")).toBeLessThan(t.indexOf("## Angebote"));
     expect(llmsTxtCave(cave, [degustation], "fr", base, maintenant)).not.toContain("## La cave");
+  });
+});
+
+describe("adressesParLangue (D-162)", () => {
+  const nue = "https://encave.example/r/trois-murets";
+  it("chaque langue a son adresse ; l'adresse nue, qui suit le navigateur, sert à toutes les autres", () => {
+    const a = adressesParLangue(base, "trois-murets", ["fr", "de", "en"]);
+    expect(a).toEqual({ canonique: nue, langues: { fr: `${nue}?lang=fr`, de: `${nue}?lang=de`, en: `${nue}?lang=en`, "x-default": nue } });
+  });
+  it("chaque langue demandée est sa propre adresse canonique", () => {
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "de-CH").canonique).toBe(`${nue}?lang=de`);
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "fr").canonique).toBe(`${nue}?lang=fr`);
+  });
+  it("une langue inconnue ou que la cave ne propose pas ramène à l'adresse nue", () => {
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "en").canonique).toBe(nue);
+    expect(adressesParLangue(base, "trois-murets", ["fr", "de"], "<x>").canonique).toBe(nue);
+  });
+  it("une cave d'une seule langue n'a qu'une adresse, la nue", () => {
+    expect(adressesParLangue(base, "trois-murets", ["fr"], "fr")).toEqual({ canonique: nue, langues: {} });
+    expect(adressesParLangue(base, "trois-murets", [])).toEqual({ canonique: nue, langues: {} });
   });
 });

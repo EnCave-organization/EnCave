@@ -97,6 +97,21 @@ export function adresseReservation(base: URL, slug: string, langue: Langue, offr
   return url.href;
 }
 
+/**
+ * D-162 — Une adresse par langue pour les moteurs, `?lang=`, qui sert toujours cette langue.
+ * L'adresse nue suit la langue du navigateur : elle est annoncée pour toutes les autres (`x-default`), jamais comme la page française.
+ * Une cave d'une seule langue garde l'adresse nue. Une langue que la cave ne propose pas y ramène aussi.
+ */
+export function adressesParLangue(base: URL, slug: string, languesCave: readonly Langue[], demandee?: string): { canonique: string; langues: Record<string, string> } {
+  const nue = new URL(`/r/${encodeURIComponent(slug)}`, base).href;
+  const proposees = languesCave.length > 1 ? languesCave : [];
+  const voulue = proposees.find((l) => l === demandee?.trim().slice(0, 2).toLowerCase());
+  return {
+    canonique: voulue ? adresseReservation(base, slug, voulue) : nue,
+    langues: proposees.length ? { ...Object.fromEntries(proposees.map((l) => [l, adresseReservation(base, slug, l)])), "x-default": nue } : {},
+  };
+}
+
 const enChf = (centimes: number) => (centimes / 100).toFixed(2);
 
 /**
@@ -104,7 +119,7 @@ const enChf = (centimes: number) => (centimes / 100).toFixed(2);
  * Prix en CHF, nombre de personnes, premier jour libre, lien direct vers l'offre.
  */
 export function donneesStructurees(cave: CaveLisible, offres: OffreLisible[], langue: Langue, base: URL): Record<string, unknown> {
-  const page = adresseReservation(base, cave.slug, langue);
+  const page = adressesParLangue(base, cave.slug, cave.langues, langue).canonique;
   const p = presentation(cave);
   const histoire = histoireEn(p.histoire, langue);
   const pages = pagesDeLaCave(p);
@@ -224,6 +239,12 @@ const MOTS: Record<Langue, { cave: string; langues: string; adresse: string; tel
     nomsLangues: { fr: "Français", de: "Deutsch", en: "English" },
   },
 };
+
+/** Ce que dit un moteur ou un aperçu de partage : l'histoire de la cave si elle est écrite dans la langue, sinon une phrase dans la langue. */
+export function resumeCave(cave: CaveLisible, langue: Langue): string {
+  const histoire = histoireEn(cave.histoire ?? {}, langue);
+  return histoire && !histoire.enFrancais ? histoire.texte.replace(/\s+/g, " ").slice(0, 160) : MOTS[langue].cave;
+}
 
 /** Une ligne de texte sans retour à la ligne ni titre markdown glissé par un texte de la cave. */
 const uneLigne = (s: string) => s.replace(/\s+/g, " ").trim().replace(/^#+\s*/, "");
