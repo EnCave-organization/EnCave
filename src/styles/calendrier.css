@@ -127,8 +127,11 @@ form.ec-seg button{flex:1;white-space:normal;line-height:1.2;padding-block:6px}
 }
 .ferm-alerte{display:inline-flex;align-items:center;gap:4px;color:var(--warn-ink)}
 .ferm-touchees{flex:1 0 100%}
-.ferm-touchees summary{cursor:pointer}
-.ferm-touchees ul{list-style:none;margin:var(--space-2) 0 0;padding:0}
+.ferm-touchees summary{min-height:var(--touch-min);list-style:none;cursor:pointer}
+.ferm-touchees summary::-webkit-details-marker{display:none}
+.ferm-touchees summary .ec-icon:last-child{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.ferm-touchees[open] summary .ec-icon:last-child{transform:rotate(90deg)}
+.ferm-touchees ul{list-style:none;margin:0;padding:0}
 .ferm-touchees li a{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);min-height:var(--touch-min);padding:var(--space-1) 0;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
 .ferm-touchees li b{font-weight:600;overflow-wrap:anywhere}
 .ferm-touchees li .num{color:var(--ink-2);font-size:13px;line-height:18px}

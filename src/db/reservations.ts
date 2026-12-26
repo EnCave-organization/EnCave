@@ -185,11 +185,12 @@ export async function creneauVise(tx: Transaction, cave: Cave, o: typeof offres.
 
 /** Le visiteur : connu par son id, ou retrouvé par e-mail ou téléphone, sinon créé. Jamais par le nom seul. `nomFiche` : le nom tapé était un autre, celui de la fiche reste. */
 export async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleReservation, langue: Langue): Promise<{ id: string; nomFiche?: string }> {
+  const ecartDeNom = (nomFiche: string) => (autreNom(s.nom, nomFiche) ? { nomFiche } : {});
   if (s.visiteurId) {
     if (!estUuid(s.visiteurId)) refuser(MESSAGES_RESERVATION.introuvable);
-    const [v] = await tx.select({ id: visiteurs.id }).from(visiteurs).where(eq(visiteurs.id, s.visiteurId));
+    const [v] = await tx.select({ id: visiteurs.id, nom: visiteurs.nom }).from(visiteurs).where(eq(visiteurs.id, s.visiteurId));
     if (!v) refuser(MESSAGES_RESERVATION.introuvable);
-    return { id: v.id };
+    return { id: v.id, ...ecartDeNom(v.nom) };
   }
   const { email, telephone } = normaliserContact(s.contact);
   const connu = await trouverParContact(tx, email, telephone);
@@ -200,7 +201,7 @@ export async function visiteurPour(tx: Transaction, caveId: string, s: NouvelleR
       await tx.update(visiteurs).set(complet).where(eq(visiteurs.id, connu.id));
       await noter(tx, caveId, "visiteur", connu.id, "modifie");
     }
-    return { id: connu.id, ...(autreNom(s.nom, connu.nom) && { nomFiche: connu.nom }) };
+    return { id: connu.id, ...ecartDeNom(connu.nom) };
   }
   const [v] = await tx.insert(visiteurs).values({ caveId, nom: s.nom.trim(), email, telephone, langue }).returning({ id: visiteurs.id });
   await noter(tx, caveId, "visiteur", v.id, "cree");

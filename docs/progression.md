@@ -146,7 +146,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 26.12.2026 — Trois finitions du premier mois
-- Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis la veille. Un échec revient une fois le lendemain, au cas où l'alerte elle-même n'est pas partie.
+- Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis deux jours, pour survivre à un soir manqué.
 
 ### 26.12.2026 — Le bilan du mois part par e-mail
 - Routine « Avancer la roadmap » : le soir du 1er, chaque cave validée reçoit d'EnCave l'e-mail de la maquette, et l'arrête dans Réglages, Messages (E4.8, D-160). **À faire avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail. Le premier peut arriver à l'adresse de test dès le 1er janvier.

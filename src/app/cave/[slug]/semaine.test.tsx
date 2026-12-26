@@ -79,7 +79,7 @@ it("E2.4 — une fermeture nomme les réservations de ses jours, chacune ouvre s
   const touchee = (id: string, date: string) => ({ id, date, heure: "10:00", nom: `Client ${id}`, personnes: 4 });
   const { container, rerender } = render(<CarteFermetures slug="cave" retour="/r" aujourdhui="2027-01-01" touchees={[touchee("a", "2027-02-01"), touchee("b", "2027-02-07"), touchee("c", "2027-02-08")]} fermetures={[{ id: "f", du: "2027-02-01", au: "2027-02-07", motif: "Vacances" }]} />);
   expect(screen.getByText("2 réservations ces jours-là : à prévenir")).toBeVisible();
-  expect(screen.getByRole("link", { name: /Client a.*10:00 · 4 pers\./ })).toHaveAttribute("href", "/cave/cave/reservations/a");
+  expect(screen.getByRole("link", { name: /Client a.*10:00 · 4 pers\./ })).toHaveAttribute("href", "/cave/cave/reservations/a?de=%2Fr");
   expect(screen.getByRole("link", { name: /Client b/ })).toBeVisible();
   expect(screen.queryByText("Client c")).toBeNull();
   // Beaucoup de visites : la liste attend un toucher.

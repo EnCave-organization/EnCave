@@ -1,13 +1,14 @@
 /** Morceaux d'écran partagés par les disponibilités d'une offre et l'agenda (E2). */
-import { AlertTriangle, Lock, Plus } from "lucide-react";
+import { AlertTriangle, ChevronRight, Lock, Plus } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
-import { libelleJourRelatif, libellePlage } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJourRelatif, libellePlage } from "@/domaine/calendrier/format";
 import { MESSAGES_CALENDRIER, type CleMessageCalendrier, type Fermeture } from "@/domaine/calendrier/regles";
 import type { DateLocale } from "@/domaine/calendrier/heure";
 import type { ReservationFermee } from "@/db/calendrier";
 import { nouvelleFermeture, supprimerFermeture } from "./calendrier-actions";
 import { ChampsPeriode } from "./champs-periode";
+import { ficheDepuis } from "./retour";
 
 /** Seuil à partir duquel la jauge passe en couleur (maquette : 75 %). */
 const PART_HAUTE = 0.75;
@@ -43,21 +44,22 @@ export function ErreurCalendrier({ erreur }: { erreur?: string | string[] }) {
 const TOUCHEES_MONTREES = 5;
 
 /** E2.4 — Les réservations prises pendant une fermeture, une par une : la cave sait qui prévenir et ouvre sa fiche d'un toucher. */
-function ReservationsTouchees({ slug, touchees, aujourdhui }: { slug: string; touchees: ReservationFermee[]; aujourdhui: DateLocale }) {
+function ReservationsTouchees({ slug, touchees, retour, aujourdhui }: { slug: string; touchees: ReservationFermee[]; retour: string; aujourdhui: DateLocale }) {
   if (!touchees.length) return null;
   return (
     <details className="ferm-touchees" open={touchees.length <= TOUCHEES_MONTREES}>
       <summary className="lnk ferm-alerte">
         <Icone icone={AlertTriangle} />
         {touchees.length === 1 ? "1 réservation ces jours-là : à prévenir" : `${touchees.length} réservations ces jours-là : à prévenir`}
+        <Icone icone={ChevronRight} />
       </summary>
       <ul>
         {touchees.map((r) => (
           <li key={r.id}>
-            <Lien href={`/cave/${slug}/reservations/${r.id}`}>
+            <Lien href={ficheDepuis(slug, r.id, retour)}>
               <b>{r.nom}</b>
               <span className="num">
-                {libelleJourRelatif(r.date, aujourdhui)}, {r.heure} · {r.personnes} pers.
+                {avecAnnee(libelleJourRelatif(r.date, aujourdhui), r.date, aujourdhui)}, {r.heure} · {r.personnes} pers.
               </span>
             </Lien>
           </li>
@@ -97,7 +99,7 @@ export function CarteFermetures({
                 <b>{f.motif}</b>
                 <span>{libellePlage(f.du, f.au)}</span>
               </span>
-              <ReservationsTouchees slug={slug} touchees={touchees.filter((r) => f.du <= r.date && r.date <= f.au)} aujourdhui={aujourdhui} />
+              <ReservationsTouchees slug={slug} touchees={touchees.filter((r) => f.du <= r.date && r.date <= f.au)} retour={retour} aujourdhui={aujourdhui} />
               <details className="agenda-retrait">
                 <summary className="lnk" aria-label={`Retirer la fermeture ${f.motif}`}>
                   Retirer

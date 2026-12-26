@@ -173,7 +173,7 @@ describe("E4.8 — préparer et envoyer le bilan du mois", () => {
     expect(sujets).toEqual(Array(TENTATIVES_MAX).fill("Juin : 3 réservations arrivées sans appel"));
     const alerte = { fait: 0, echec: 0, alertes: [] };
     await avecCave(cave.id, (tx) => caveAvecBilan(tx, cave.id, alerte, juillet(3)), b);
-    expect(alerte.alertes).toEqual([`${cave.nom} — envois en échec définitif depuis hier : 1`]);
+    expect(alerte.alertes).toEqual([`${cave.nom} — envois en échec définitif depuis deux jours : 1`]);
   });
 
   it("le bilan ne se prépare pas : les rappels partent quand même, un échec est compté", async () => {
