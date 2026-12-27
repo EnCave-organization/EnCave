@@ -18,11 +18,11 @@ Neuf tâches planifiées du Project réveillent le chef de cave à heure fixe : 
 - **Rien trouvé, rien dit.** Ferme le thread sans message. Seules exceptions : le point du lundi, et la vidéo du jour, qui dit en une ligne qu'il n'y a rien à montrer.
 - **Un contrôle qui n'a pas pu tourner n'est pas un contrôle réussi.** Accès refusé, outil absent, journal vide : dis-le à Sam en une ligne, avec ce qu'il faut faire.
 - **Prouve avant de corriger.** Un bug se rejoue, un code mort se vérifie par une recherche dans tout le dépôt, une doc fausse se compare au code ou à la décision.
-- **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si un passage précédent de la même routine a laissé une PR ouverte et que plus personne n'y travaille, termine-la au lieu d'en ouvrir une autre. Une PR qui attend Sam, ou la fin du week-end tant que le gel dure, ne compte pas : laisse-la telle quelle et prends un autre travail.
+- **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si un passage précédent de la même routine a laissé une PR ouverte et que plus personne n'y travaille, termine-la au lieu d'en ouvrir une autre. Une PR qui attend Sam, la fin du week-end tant que le gel dure, ou la séparation d'encave.ch et du dev, ne compte pas : laisse-la telle quelle et prends un autre travail.
 - **PR, relecture et merge** selon `.claude/rules/git.md`, avec le regard de `.claude/rules/oeil-de-sam.md`. Une PR reste petite : ce qui dépasse va dans « Mémoire de pilotage » de `docs/progression.md`.
 - **Jamais** de dépense (seules exceptions, pour la vidéo du jour : la voix, plafonnée dans sa section, et une ou deux questions à l'assistant pour une capture, moins d'un centime), de message à une cave ou à un visiteur, de publication, de changement dans Vercel, Neon, Stripe ou Brevo. Une question de vision ou de stratégie va dans « À trancher par Sam ».
 - **Week-end (D-141) :** dès qu'une vraie cave est en service, aucun merge de code du vendredi midi au dimanche soir, sauf réparation urgente. La PR attend, prête.
-- **Séparation d'encave.ch et du dev (D-166) :** aucun merge de code tant que la case « Séparer encave.ch et le dev » de `docs/progression.md` n'est pas cochée, sauf réparation urgente. La PR attend, prête. Une PR de documentation seule peut partir.
+- **Séparation d'encave.ch et du dev (D-166) :** aucun merge de code tant que la case « Séparer encave.ch et le dev » de `docs/progression.md` n'est pas cochée, sauf réparation urgente et PR de la séparation elle-même. Le reste se code et s'ouvre en PR, qui attend, prête. Une PR de documentation seule peut partir.
 - **Données :** un merge de code lance les migrations en production. Une migration qui supprime ou transforme des données existantes attend l'accord de Sam ; ajouter une table ou une colonne est permis.
 - Une routine n'en crée pas d'autre et ne change pas son propre horaire.
 
@@ -38,7 +38,7 @@ Elles font avancer EnCave quand Sam n'est pas là. « Reste à faire » finit le
 4. Annonce ton choix sur la checklist de ton thread, pour que les autres le voient.
 
 **Toujours :**
-- Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé, ou attend Sam ou la fin du week-end : pas de second sujet dans la foulée.
+- Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé, ou attend Sam, la fin du week-end ou la séparation : pas de second sujet dans la foulée.
 - Ce que Sam doit faire ou trancher n'est jamais fait à sa place. Un choix qui bloque part en carte de décision, une seule fois ; ne relance pas aux passages suivants, le point du lundi s'en charge.
 - Rien à prendre : ferme le thread sans message, sans inventer du travail. Sinon, trois lignes à Sam : ce qui est fait, ce que ça change pour une cave, ce qui l'attend.
 

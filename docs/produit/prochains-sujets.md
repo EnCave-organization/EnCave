@@ -16,16 +16,16 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 ## Les deux files des codeurs
 > Deux files depuis le 27.12.2026 (D-166), une par codeur. Chacun prend la première ligne libre de la sienne et ne touche pas à l'autre. « Pris » : un thread y travaille, une routine n'y touche pas. La PR qui finit une ligne la retire d'ici.
-> **Aucun merge de code tant que la séparation d'encave.ch et du dev n'est pas finie** (case dans [[progression]]), sauf réparation urgente. D'ici là, on peut coder et ouvrir la PR. Ensuite, tout part sur `main` (dev) ; encave.ch se met à jour à la demande de Sam ou du chef de cave.
+> **Aucun merge de code tant que la séparation d'encave.ch et du dev n'est pas finie** (case dans [[progression]]), sauf réparation urgente et PR de la séparation. Une ligne « maintenant » se code et s'ouvre en PR dès aujourd'hui ; elle se merge après. Ensuite, tout part sur `main` (dev) ; encave.ch se met à jour à la demande de Sam ou du chef de cave.
 
 **Codeur « pack premières caves »** (prioritaire ; routine « Reste à faire »). Le contenu du pack : [[produit/mvp]].
 
 | | Quoi | Peut partir |
 |---|---|---|
-| 1 | Garder le texte français quand la traduction d'une réponse échoue | après la séparation |
-| 2 | Un lien vers la confidentialité sur la page de réservation, dans les trois langues | après la séparation |
-| 3 | Ne plus envoyer de code de connexion à une fausse adresse en `.example` | après la séparation |
-| 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord. Si le plan renumérote des réservations existantes, la migration attend l'accord de Sam | après la séparation, avant la première cave |
+| 1 | Garder le texte français quand la traduction d'une réponse échoue | maintenant |
+| 2 | Un lien vers la confidentialité sur la page de réservation, dans les trois langues | maintenant |
+| 3 | Ne plus envoyer de code de connexion à une fausse adresse en `.example` | maintenant |
+| 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord. Si le plan renumérote des réservations existantes, la migration attend l'accord de Sam | maintenant |
 | 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | après la séparation |
 | 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam, après la séparation |
 | 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam, après la séparation : son accord pour chaque geste dans Neon ou Vercel |
@@ -36,8 +36,8 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | | Quoi | Peut partir |
 |---|---|---|
 | 1 | Dessiner l'alerte sur le téléphone (sujet 5), à montrer à Sam | maintenant, aucun code |
-| 2 | Un fichier des offres lisible par la cave, promis par les conditions (sujet 7) | après la séparation |
-| 3 | Les jours d'ouverture proposés d'avance dans une nouvelle offre (D-091) | après la séparation |
+| 2 | Un fichier des offres lisible par la cave, promis par les conditions (sujet 7) | maintenant |
+| 3 | Les jours d'ouverture proposés d'avance dans une nouvelle offre (D-091) | maintenant |
 
 Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 

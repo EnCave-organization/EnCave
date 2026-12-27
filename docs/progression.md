@@ -32,10 +32,10 @@ maj: 2026-12-27
 ## Prochaines actions
 
 **Agents**
-- [ ] **Séparer encave.ch et le dev**, avec Sam (D-166). Tant que cette case n'est pas cochée, aucun merge de code, sauf réparation urgente. À la fin, mettre à jour `.claude/rules/git.md`, `.claude/routines.md` et [[technique/bascule-reel]], qui disent encore qu'un merge sur `main` part en production.
-- [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Séparer encave.ch et le dev**, avec Sam (D-166). Tant que cette case n'est pas cochée, aucun merge de code, sauf réparation urgente et PR de la séparation. À la fin, mettre à jour `.claude/rules/git.md`, `.claude/routines.md` et [[technique/bascule-reel]], qui disent encore qu'un merge sur `main` part en production.
+- [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite.
-- [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore : les conditions le promettent, il ne sort qu'en JSON.
+- [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore (file « projet ») : les conditions le promettent, il ne sort qu'en JSON.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Essai réel de l'IA, sur le dev**, après D-129, **avant la première cave** (D-147), dans la file « pack premières caves » : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
