@@ -156,9 +156,9 @@ test("dépasser la capacité demande de forcer", async ({ page }) => {
   await form.getByLabel("Nom").fill(`Groupe e2e ${Date.now()}`);
   await expect(form.getByText("Il reste 9 places sur ce créneau, pas 10.")).toBeVisible();
   await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
-  await form.getByLabel("Forcer la saisie").check();
+  await form.getByLabel("Inscrire quand même").check();
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(page.getByText("Réservation créée (saisie forcée)")).toBeVisible();
+  await expect(page.getByText("Réservation créée (inscrite quand même)")).toBeVisible();
 });
 
 // Loin de « demain » : à 3 jours, une fermeture de la démo repoussait les deux dates sur le même jour, et les places ne tombaient plus juste.
@@ -386,7 +386,7 @@ test("heure libre : 8 personnes samedi à 14:30, sans l'ouvrir aux visiteurs", a
   await form.getByText("Autre heure").click();
   await expect(form.getByLabel("Heure de la visite")).toBeFocused();
   await form.getByLabel("Heure de la visite").fill("14:30");
-  await expect(form.getByText(/Le créneau de 15:00 reste ouvert en ligne/)).toBeVisible();
+  await expect(form.getByText(/L'heure de 15:00 reste ouverte en ligne/)).toBeVisible();
   await form.getByLabel("Combien (adultes)").fill("8");
   await form.getByLabel("Nom").fill(jean);
   await sansDefilementHorizontal(page);
@@ -426,7 +426,7 @@ test("heure libre : dimanche à 15:00, et une date au-delà de l'horizon des vis
     await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
     const form = page.getByRole("form", { name: "Nouvelle réservation" });
     await choisirJour(page, date);
-    await expect(form.getByText("Pas de créneau ce jour pour cette offre. Indique l'heure.")).toBeVisible();
+    await expect(form.getByText("Cette offre n'a pas d'heure prévue ce jour-là. Indique l'heure.")).toBeVisible();
     await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
     await form.getByLabel("Heure de la visite").fill(heure);
     await form.getByLabel("Nom").fill(`${heure} ${marque}`);
@@ -524,7 +524,7 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   const ici = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   // L'offre et le jour proposés d'office : les autres parcours ont pu remplir ce créneau.
   const valider = async () => {
-    const forcer = ici.getByLabel("Forcer la saisie");
+    const forcer = ici.getByLabel("Inscrire quand même");
     if (await forcer.count()) await forcer.check();
     await ici.locator('button[type="submit"]').click();
   };

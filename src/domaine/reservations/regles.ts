@@ -307,7 +307,7 @@ export function filtrer(f: Filtre, r: { statut: StatutReservation; debut: Date }
 
 /** Une ligne de l'historique d'une réservation (journal). */
 export function libelleHistorique(action: string, d: Record<string, unknown>): string {
-  const forcee = d.fermetureEtDepassement ? " (saisie forcée : jour fermé et capacité dépassée)" : d.forcee ? " (saisie forcée)" : "";
+  const forcee = d.fermetureEtDepassement ? " (inscrite quand même : jour fermé et capacité dépassée)" : d.forcee ? " (inscrite quand même)" : "";
   switch (action) {
     case "creee":
       return d.marque === "reprise" ? `Réservation recopiée du carnet : confirmation non envoyée${forcee}` : `Réservation créée${forcee}`;

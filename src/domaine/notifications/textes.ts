@@ -7,6 +7,7 @@
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Langue, TypeOffre } from "@/domaine/offres/choix";
 import type { TypeMessage } from "@/domaine/reservations/choix";
+import type { StatutReservation } from "@/domaine/reservations/regles";
 
 export type Modele = { sujet: string; texte: string };
 
@@ -275,6 +276,10 @@ export const TEXTES_LIEN: Record<
     annuler: string;
     confirmerAnnulation: string;
     annulee: string;
+    /** Une demande jamais confirmée : ni « réservation », ni « annulée » (retour des testeurs, 25.12.2026). */
+    demandeRefusee: string;
+    demandeRetiree: string;
+    demandeRetireeOk: string;
     confirmee: string;
     annuleeOk: string;
     telephone: string;
@@ -304,6 +309,9 @@ export const TEXTES_LIEN: Record<
     annuler: "Annuler la réservation",
     confirmerAnnulation: "Oui, annuler",
     annulee: "Cette réservation est annulée.",
+    demandeRefusee: "La cave n'a pas pu accepter votre demande.",
+    demandeRetiree: "Vous avez retiré cette demande.",
+    demandeRetireeOk: "Demande retirée. La cave est prévenue et vous recevez un message de confirmation.",
     confirmee: "Réservation confirmée",
     annuleeOk: "Réservation annulée. La cave est prévenue et vous recevez un message de confirmation.",
     telephone: "Téléphone",
@@ -331,6 +339,9 @@ export const TEXTES_LIEN: Record<
     annuler: "Buchung stornieren",
     confirmerAnnulation: "Ja, stornieren",
     annulee: "Diese Buchung wurde storniert.",
+    demandeRefusee: "Der Weinkeller konnte Ihre Anfrage leider nicht annehmen.",
+    demandeRetiree: "Sie haben diese Anfrage zurückgezogen.",
+    demandeRetireeOk: "Anfrage zurückgezogen. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
     confirmee: "Buchung bestätigt",
     annuleeOk: "Storniert. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
     telephone: "Telefon",
@@ -358,6 +369,9 @@ export const TEXTES_LIEN: Record<
     annuler: "Cancel the booking",
     confirmerAnnulation: "Yes, cancel",
     annulee: "This booking is cancelled.",
+    demandeRefusee: "The cellar was unable to accept your request.",
+    demandeRetiree: "You have withdrawn this request.",
+    demandeRetireeOk: "Request withdrawn. The cellar has been notified and a confirmation is on its way to you.",
     confirmee: "Booking confirmed",
     annuleeOk: "Booking cancelled. The cellar has been notified and a confirmation is on its way to you.",
     telephone: "Phone",
@@ -381,3 +395,9 @@ export const TEXTES_LIEN: Record<
     erreur: "This action is no longer possible. Please reload the page.",
   },
 };
+
+/** Ce que lit le visiteur quand sa visite n'aura pas lieu : réservation annulée, demande refusée ou demande retirée. */
+export function phraseSansVisite(langue: Langue, r: { statut: StatutReservation; jamaisConfirmee: boolean }): string {
+  const t = TEXTES_LIEN[langue];
+  return !r.jamaisConfirmee ? t.annulee : r.statut === "annulee_visiteur" ? t.demandeRetiree : t.demandeRefusee;
+}

@@ -4,7 +4,7 @@ import PageLienPersonnel from "./page";
 
 // E4.3 — Un client en retard ou perdu ouvre son lien après l'heure de la visite.
 const visite = {
-  id: "r", numero: 12, langue: "fr", etat: "passee", statut: "confirmee", offreTitre: "Dégustation", typeOffre: "degustation", date: "2027-01-05", heure: "10:00",
+  id: "r", jamaisConfirmee: false, numero: 12, langue: "fr", etat: "passee", statut: "confirmee", offreTitre: "Dégustation", typeOffre: "degustation", date: "2027-01-05", heure: "10:00",
   personnes: 2, lieu: "Caveau", infosPratiques: "Parking derrière la cave", options: [], prixDevisCentimes: null, montantCentimes: null,
   paye: { centimes: 0, moyen: null }, annulationGratuiteHeures: 24, autresHeures: [],
 };
@@ -51,4 +51,14 @@ it("annulée le jour même : ni téléphone ni parking", async () => {
   await ouvrir("2027-01-05T09:00:00+01:00");
   expect(screen.queryByText("027 746 12 34")).toBeNull();
   expect(screen.queryByText(/Parking/)).toBeNull();
+});
+
+it.each([
+  ["annulee_cave", true, /n'a pas pu accepter votre demande/],
+  ["annulee_visiteur", true, /avez retiré cette demande/],
+  ["annulee_cave", false, /Cette réservation est annulée/],
+] as const)("%s, jamais confirmée : %s", async (statut, jamaisConfirmee, texte) => {
+  r = { ...visite, etat: "annulee", statut, jamaisConfirmee };
+  await ouvrir("2027-01-04T09:00:00+01:00");
+  expect(screen.getByText(texte)).toBeVisible();
 });

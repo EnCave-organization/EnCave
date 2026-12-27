@@ -208,7 +208,7 @@ export function languesAPublier(offre: Pick<Offre, "statut" | "languesPubliees" 
 export function messageLanguesAjoutees(langues: readonly Langue[], etat: EtatOffre, verifiee = true): string | null {
   if (!langues.length || (etat !== "reservable" && etat !== "sans_creneau")) return null;
   const noms = langues.map((l) => `en ${LIBELLES_LANGUE[l].toLowerCase()}`).join(" et ");
-  if (!verifiee) return `Offre enregistrée. Elle sera visible aussi ${noms} dès ${etat === "reservable" ? "que ta cave est vérifiée" : "qu'elle aura un créneau à venir et que ta cave sera vérifiée"}.`;
+  if (!verifiee) return `Offre enregistrée. Elle sera visible aussi ${noms} ${etat === "reservable" ? "une fois ta cave validée" : "quand elle aura un créneau à venir et que ta cave sera validée"}.`;
   return etat === "reservable"
     ? `Offre enregistrée. Elle est maintenant visible aussi ${noms}.`
     : `Offre enregistrée. Elle sera visible aussi ${noms} dès qu'elle aura un créneau à venir.`;

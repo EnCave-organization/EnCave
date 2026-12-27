@@ -151,7 +151,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
             <span>Heure</span>
             <span>Visiteur</span>
             <span>Offre</span>
-            <span>Canal</span>
+            <span>Venue par</span>
             <span>État</span>
             <span className="c-end">Montant</span>
           </div>

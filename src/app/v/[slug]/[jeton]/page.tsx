@@ -7,7 +7,7 @@ import { trouverCavePublique } from "@/db/offres";
 import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { jourEnLangue, listeOptions, montantVisiteur } from "@/domaine/notifications/regles";
-import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
+import { LIBELLES, phraseSansVisite, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
 import { numeroComposable } from "@/domaine/reservations/regles";
 import { accepterPrix, annulerVisite, changerHeure } from "./actions";
@@ -40,7 +40,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
   const confirmer = q.annuler === "1";
   // Retour de Sam (5.12.2026) : toucher une heure ne l'enregistre pas, il faut la valider. Seule une heure proposée compte.
   const heureVisee = typeof q.heure === "string" && r.etat === "modifiable" ? r.autresHeures.find((h) => h.heure === q.heure) : undefined;
-  const fait = q.fait === "annulee" ? T.annuleeOk : q.fait === "heure" ? T.heureChangee : q.fait === "accepte" ? T.accepte : null;
+  const fait = q.fait === "annulee" ? (r.jamaisConfirmee ? T.demandeRetireeOk : T.annuleeOk) : q.fait === "heure" ? T.heureChangee : q.fait === "accepte" ? T.accepte : null;
 
   const montant =
     r.etat === "devis" && r.prixDevisCentimes && r.montantCentimes
@@ -129,7 +129,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
             </div>
           )}
         </dl>
-        {r.etat === "annulee" && <p className="visiteur-note">{T.annulee}</p>}
+        {r.etat === "annulee" && <p className="visiteur-note">{phraseSansVisite(l, r)}</p>}
         {terminee && <p className="visiteur-note">{T.passee}</p>}
         {r.statut === "a_payer" && (
           <a className="ec-btn ec-btn--primary visiteur-bouton" href={`/r/${slug}/payer/${jeton}?lang=${l}`}>

@@ -13,7 +13,7 @@ import { abandonnerEnAttente, payeDe, rembourserALAnnulation } from "./argent";
 import type { Cave } from "./offres";
 import { lieuDans, optionsReserveesDans, textesEnFrancais } from "@/domaine/offres/regles";
 import { accepterDevis, modifierReservation, noter, parJeton, prevenir, SaisieReservationRefusee } from "./reservations";
-import { caves, offreOptions, offreTextes, offres, reservations } from "./schema";
+import { caves, offreOptions, offreTextes, offres, journal, reservations } from "./schema";
 import { creneauxDuJour } from "@/domaine/calendrier/regles";
 import { etatLien, type EtatLien, type PayeVisiteur } from "@/domaine/notifications/regles";
 import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/choix";
@@ -26,6 +26,8 @@ export type ReservationVisiteur = {
   personnes: number;
   langue: Langue;
   statut: StatutReservation;
+  /** Une demande refusée ou retirée avant d'être confirmée. */
+  jamaisConfirmee: boolean;
   devis: EtatDevis | null;
   montantCentimes: number | null;
   /** Les options prises (E1.5), dans la langue affichée. */
@@ -75,6 +77,10 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
       const prises = r.options as OptionReservee[];
       const options = prises.length ? await tx.select().from(offreOptions).where(eq(offreOptions.offreId, r.offreId)).orderBy(asc(offreOptions.position)) : [];
       const etat = etatLien(r, r.annulationGratuiteHeures, maintenant);
+      const [refus] =
+        etat === "annulee"
+          ? await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objet, "reservation"), eq(journal.objetId, r.id), eq(journal.action, "refusee"))).limit(1)
+          : [];
       return {
         numero: r.numero,
         date: r.date,
@@ -82,6 +88,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         personnes: r.adultes + r.enfants,
         langue: r.langue,
         statut: r.statut,
+        jamaisConfirmee: !!refus,
         devis: r.devis,
         montantCentimes: r.montantCentimes,
         options: optionsReserveesDans({ options, textes: t ? [t] : [] }, prises, langue),

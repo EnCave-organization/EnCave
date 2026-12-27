@@ -166,7 +166,7 @@ describe("liste (E3.9)", () => {
 
 describe("historique", () => {
   it("dit qui a fait quoi", () => {
-    expect(libelleHistorique("creee", { forcee: true })).toBe("Réservation créée (saisie forcée)");
+    expect(libelleHistorique("creee", { forcee: true })).toBe("Réservation créée (inscrite quand même)");
     expect(libelleHistorique("annulee", { motif: "Météo" })).toBe("Annulée. Motif : météo");
     expect(libelleHistorique("modifiee", { changements: ["passée de 4 à 6 personnes"] })).toBe("Passée de 4 à 6 personnes");
     expect(libelleHistorique("devis_envoye", { prixCentimes: 5800 })).toMatch(/Prix envoyé : 58/);

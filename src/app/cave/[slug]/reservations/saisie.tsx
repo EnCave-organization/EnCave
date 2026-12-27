@@ -96,7 +96,7 @@ function AlerteDoublon({ slug, nom, date, aujourdhui, doublons, offreId, heure }
     <div className={`banner banner--attention doublon${meme ? " doublon--meme" : ""}`} role="alert">
       <Icone icone={AlertTriangle} />
       <span className="t">
-        <b>{meme ? "Doublon probable : même créneau" : "Déjà une réservation ce jour-là"}</b>
+        <b>{meme ? "Doublon probable : même heure" : "Déjà une réservation ce jour-là"}</b>
         {nom} a déjà réservé {libelleJourRelatif(date, aujourdhui).toLowerCase()} :{" "}
         {doublons.map((d, i) => (
           <span key={d.id}>
@@ -560,7 +560,7 @@ function Formulaire({
                 </label>
               </div>
             ) : (
-              <p className="quiet">Pas de créneau ce jour pour cette offre. Indique l&apos;heure.</p>
+              <p className="quiet">Cette offre n&apos;a pas d&apos;heure prévue ce jour-là. Indique l&apos;heure.</p>
             )}
             {enLibre && (
               <>
@@ -574,8 +574,8 @@ function Formulaire({
             {enLigne.length > 0 && (
               <p className="ec-help" role="status">
                 {enLigne.length > 1
-                  ? `Les créneaux de ${enLigne.join(" et ")} restent ouverts en ligne. Bloque-les dans l'agenda si tu n'as pas la place pour tous.`
-                  : `Le créneau de ${enLigne[0]} reste ouvert en ligne. Bloque-le dans l'agenda si tu n'as pas la place pour les deux.`}
+                  ? `Les heures de ${enLigne.join(" et ")} restent ouvertes en ligne. Bloque-les dans l'agenda si tu n'as pas la place pour tous.`
+                  : `L'heure de ${enLigne[0]} reste ouverte en ligne. Bloque-la dans l'agenda si tu n'as pas la place pour les deux.`}
               </p>
             )}
           </fieldset>
@@ -597,10 +597,10 @@ function Formulaire({
           <span className="t">
             <b>{probleme}</b>
             {courant?.etat === "ferme" && n > courant.restantes && <b>{placesInsuffisantes(courant.restantes, n)}</b>}
-            Tu peux forcer : c&apos;est toi qui connais ton caveau. Les visiteurs en ligne, eux, ne peuvent jamais dépasser.
+            Tu peux l&apos;inscrire quand même : c&apos;est toi qui connais ton caveau. Les visiteurs en ligne, eux, ne peuvent jamais dépasser.
             <label className="forcer">
               <input type="checkbox" name="forcer" value="oui" checked={forcer} onChange={(e) => setForcer(e.target.checked)} />
-              Forcer la saisie
+              Inscrire quand même
             </label>
           </span>
         </div>

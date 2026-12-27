@@ -152,7 +152,7 @@ describe("E3.1 et E3.2 — saisie et places", () => {
     const { id } = await creerReservation(caveA, saisie({ adultes: 10, forcer: true, nom: "Grand groupe" }), MAINTENANT, b);
     const r = (await lireReservation(caveA.id, id, b))!;
     expect(r.forcee).toBe(true);
-    expect(r.historique[0].libelle).toBe("Réservation créée (saisie forcée)");
+    expect(r.historique[0].libelle).toBe("Réservation créée (inscrite quand même)");
     expect((await creneau(caveA, degustation, MARDI, "10:00")).etat).toBe("complet");
   });
 
