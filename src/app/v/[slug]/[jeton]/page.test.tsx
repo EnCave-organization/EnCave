@@ -61,4 +61,5 @@ it.each([
   r = { ...visite, etat: "annulee", statut, jamaisConfirmee };
   await ouvrir("2027-01-04T09:00:00+01:00");
   expect(screen.getByText(texte)).toBeVisible();
+  expect(!!screen.queryByText(/Votre demande/)).toBe(jamaisConfirmee);
 });

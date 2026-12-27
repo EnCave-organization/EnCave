@@ -148,7 +148,7 @@ describe("E3.1 et E3.2 — saisie et places", () => {
 
   it("refuse un dépassement, sauf forcé", async () => {
     // 3 déjà pris : il reste 9.
-    expect(await refus(creerReservation(caveA, saisie({ adultes: 10 }), MAINTENANT, b))).toBe("Il reste 9 places sur ce créneau, pas 10.");
+    expect(await refus(creerReservation(caveA, saisie({ adultes: 10 }), MAINTENANT, b))).toBe("Il reste 9 places à cette heure, pas 10.");
     const { id } = await creerReservation(caveA, saisie({ adultes: 10, forcer: true, nom: "Grand groupe" }), MAINTENANT, b);
     const r = (await lireReservation(caveA.id, id, b))!;
     expect(r.forcee).toBe(true);
@@ -265,7 +265,7 @@ describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 4, contact: "mod@exemple.ch" }), MAINTENANT, b);
     // 10 prises sur 12 : passer de 4 à 6 = 12, possible ; à 7, non.
     await modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 6, enfants: 0, remarques: "Anniversaire", forcer: false }, MAINTENANT, b);
-    expect(await refus(modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 7, enfants: 0, remarques: "", forcer: false }, MAINTENANT, b))).toBe("Il reste 6 places sur ce créneau, pas 7.");
+    expect(await refus(modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 7, enfants: 0, remarques: "", forcer: false }, MAINTENANT, b))).toBe("Il reste 6 places à cette heure, pas 7.");
     const r = (await lireReservation(caveA.id, id, b))!;
     expect(r).toMatchObject({ adultes: 6, remarques: "Anniversaire", montantCentimes: 15000 });
     expect(r.historique.at(-1)!.libelle).toBe("Passée de 4 à 6 personnes, remarque modifiée");
@@ -298,7 +298,7 @@ describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
     expect((await creneau(caveA, degustation, samedi, "10:00")).prises).toBe(3);
     // Et le refus dit le vrai nombre de places quand il manque de la place.
     await creerReservation(caveA, saisie({ date: samedi, heure: "15:00", adultes: 3, nom: "Remplissage" }), MAINTENANT, b);
-    expect(await refus(deplacerReservation(caveA, id, samedi, "15:00", MAINTENANT, b))).toBe("Il reste 1 place sur ce créneau, pas 3.");
+    expect(await refus(deplacerReservation(caveA, id, samedi, "15:00", MAINTENANT, b))).toBe("Il reste 1 place à cette heure, pas 3.");
   });
 
   it("venue le jour même ; pas avant", async () => {

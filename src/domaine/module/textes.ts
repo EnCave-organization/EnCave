@@ -29,6 +29,8 @@ export type TextesModule = {
   places: (n: number) => string;
   plusQue: string;
   complet: string;
+  /** Légende du calendrier : un jour grisé sans place à prendre ni à attendre (fermé, passé, sans créneau). */
+  sansVisite: string;
   aucunCreneau: string;
   choisirJour: string;
   aucunJour: string;
@@ -125,6 +127,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} ${n > 1 ? "places" : "place"}`,
     plusQue: "Plus que",
     complet: "Complet",
+    sansVisite: "Pas de visite",
     aucunCreneau: "Aucun créneau ce jour-là.",
     choisirJour: "Choisissez un jour en gras.",
     aucunJour: "Aucun jour libre ce mois-ci.",
@@ -221,6 +224,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} ${n > 1 ? "Plätze" : "Platz"}`,
     plusQue: "Nur noch",
     complet: "Ausgebucht",
+    sansVisite: "Kein Besuch",
     aucunCreneau: "An diesem Tag gibt es keinen Termin.",
     choisirJour: "Wählen Sie einen fett markierten Tag.",
     aucunJour: "In diesem Monat ist kein Tag frei.",
@@ -317,6 +321,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} left`,
     plusQue: "Only",
     complet: "Full",
+    sansVisite: "No visits",
     aucunCreneau: "No time slot on that day.",
     choisirJour: "Choose a day in bold.",
     aucunJour: "No free day this month.",

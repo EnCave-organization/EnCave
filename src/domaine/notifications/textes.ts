@@ -277,6 +277,7 @@ export const TEXTES_LIEN: Record<
     confirmerAnnulation: string;
     annulee: string;
     /** Une demande jamais confirmée : ni « réservation », ni « annulée » (retour des testeurs, 25.12.2026). */
+    titreDemande: string;
     demandeRefusee: string;
     demandeRetiree: string;
     demandeRetireeOk: string;
@@ -309,6 +310,7 @@ export const TEXTES_LIEN: Record<
     annuler: "Annuler la réservation",
     confirmerAnnulation: "Oui, annuler",
     annulee: "Cette réservation est annulée.",
+    titreDemande: "Votre demande",
     demandeRefusee: "La cave n'a pas pu accepter votre demande.",
     demandeRetiree: "Vous avez retiré cette demande.",
     demandeRetireeOk: "Demande retirée. La cave est prévenue et vous recevez un message de confirmation.",
@@ -339,6 +341,7 @@ export const TEXTES_LIEN: Record<
     annuler: "Buchung stornieren",
     confirmerAnnulation: "Ja, stornieren",
     annulee: "Diese Buchung wurde storniert.",
+    titreDemande: "Ihre Anfrage",
     demandeRefusee: "Der Weinkeller konnte Ihre Anfrage leider nicht annehmen.",
     demandeRetiree: "Sie haben diese Anfrage zurückgezogen.",
     demandeRetireeOk: "Anfrage zurückgezogen. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
@@ -369,6 +372,7 @@ export const TEXTES_LIEN: Record<
     annuler: "Cancel the booking",
     confirmerAnnulation: "Yes, cancel",
     annulee: "This booking is cancelled.",
+    titreDemande: "Your request",
     demandeRefusee: "The cellar was unable to accept your request.",
     demandeRetiree: "You have withdrawn this request.",
     demandeRetireeOk: "Request withdrawn. The cellar has been notified and a confirmation is on its way to you.",

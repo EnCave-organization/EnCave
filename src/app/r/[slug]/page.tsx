@@ -388,6 +388,13 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
               );
             })}
           </div>
+          {/* Un jour grisé est-il complet ou sans visite ? La légende ne vient que si les deux se côtoient (essai des agents, 3.12.2026). */}
+          {cases.some((d) => d >= mois && d < fin && libres.has(d) && !avecPlace(d)) && (
+            <p className="mod-legende" aria-hidden="true">
+              <span><i className="mod-day is-full">12</i>{T.complet}</span>
+              <span><i className="mod-day is-off">12</i>{T.sansVisite}</span>
+            </p>
+          )}
         </div>
         <Heures date={etat.date}>
           {choisi ? (

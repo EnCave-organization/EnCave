@@ -154,7 +154,7 @@ test("dépasser la capacité demande de forcer", async ({ page }) => {
   // 3 déjà pris sur 12 : 10 adultes dépassent.
   for (let i = 0; i < 8; i++) await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
   await form.getByLabel("Nom").fill(`Groupe e2e ${Date.now()}`);
-  await expect(form.getByText("Il reste 9 places sur ce créneau, pas 10.")).toBeVisible();
+  await expect(form.getByText("Il reste 9 places à cette heure, pas 10.")).toBeVisible();
   await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
   await form.getByLabel("Inscrire quand même").check();
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
@@ -180,7 +180,7 @@ test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se 
   // Un car de 14 : tapé d'un coup ; l'heure reste 16:00 (avant : elle sautait sur 11:00).
   await form.getByLabel("Combien (adultes)").fill("14");
   await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
-  await expect(form.getByText("Il reste 12 places sur ce créneau, pas 14.")).toBeVisible();
+  await expect(form.getByText("Il reste 12 places à cette heure, pas 14.")).toBeVisible();
   await form.getByRole("button", { name: "Un de moins (adultes)" }).click();
   await expect(form.getByLabel("Combien (adultes)")).toHaveValue("13");
   await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();

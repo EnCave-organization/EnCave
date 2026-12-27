@@ -147,7 +147,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 27.12.2026 — L'alerte dessinée, les offres à télécharger
 - File « projet » : maquette de l'alerte sur le téléphone validée par Sam, annulations comprises (D-170). Dans « Mon compte », la cave télécharge aussi ses offres (D-169) : les conditions le promettaient.
-- Nouvelle offre : « Mes jours d'ouverture » coche les jours de la cave d'un toucher, rien n'est coché d'avance (D-171). Trois petites finitions restent dans la file « projet ».
+- Nouvelle offre : « Mes jours d'ouverture » coche les jours de la cave d'un toucher, rien n'est coché d'avance (D-171). Trois finitions venues des testeurs : toute la ligne d'un visiteur ouvre sa fiche, une demande refusée ne se dit plus « annulée », et le calendrier explique ses jours grisés. La file « projet » est vide.
 
 ### 27.12.2026 — Le logo d'EnCave
 - Sam a choisi le logo (le C est la trace d'un verre de vin) et l'a voulu partout (D-168) : vitrine, application, connexion, onglet, icône de téléphone, partage, e-mails aux caves. Les grands titres de la vitrine passent en Young Serif.

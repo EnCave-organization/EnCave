@@ -20,7 +20,6 @@ maj: 2026-12-27
 | Un client à la porte : le créneau déjà commencé est refusé à la saisie. « Visiteurs sans réservation » le couvre peut-être (E7) | Nouvelle réservation, Aujourd'hui | 3.12 |
 | Visiteurs de passage au-delà de la capacité : aucun message | Aujourd'hui | 3.12 |
 | Glisser une réservation au doigt : « Déplacer et prévenir » n'a rien fait une fois | Agenda | 3.12 |
-| Jour grisé dans le calendrier du visiteur, sans dire s'il est fermé ou complet | Page de réservation | 3.12 |
 | Conditions et confidentialité du visiteur : le nom de l'onglet reste en français, et la page déborde de 20 à 32 px à 320 px de large en allemand (relecture de la PR 212) | Page de réservation | 27.12 |
 | Une vraie cave peut ajouter un membre en `.example`, qui ne recevra jamais son code (relecture de la PR 214) | Réglages, Équipe | 27.12 |
 | L'adresse `/#prix` ouvre la vitrine bien au-dessus des prix (390 px, l'écran grandit après l'arrivée) | Vitrine | 25.12 |

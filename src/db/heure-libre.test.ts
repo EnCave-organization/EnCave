@@ -103,7 +103,7 @@ describe("saisir à une heure hors de la grille", () => {
   it("places dépassées à cette heure : refus, puis forcé", async () => {
     const date = mardi();
     await creer({ date });
-    expect(await refus(creer({ date, adultes: 5 }))).toBe("Il reste 4 places sur ce créneau, pas 5.");
+    expect(await refus(creer({ date, adultes: 5 }))).toBe("Il reste 4 places à cette heure, pas 5.");
     expect(await lire((await creer({ date, adultes: 5, forcer: true })).id)).toMatchObject({ forcee: true });
   });
   it("jour fermé, offre incompatible, rendez-vous externe : refus, puis forcé", async () => {
@@ -139,7 +139,7 @@ describe("saisir à une heure hors de la grille", () => {
   it("drapeau à 10:00 : compte dans la grille", async () => {
     const date = mardi();
     await creer({ date, heure: "10:00" });
-    expect(await refus(creer({ date, heure: "10:00", heureLibre: undefined, adultes: 5 }))).toBe("Il reste 4 places sur ce créneau, pas 5.");
+    expect(await refus(creer({ date, heure: "10:00", heureLibre: undefined, adultes: 5 }))).toBe("Il reste 4 places à cette heure, pas 5.");
   });
   it("deux saisies simultanées de 8 : une seule passe", async () => {
     const date = mardi();
@@ -225,7 +225,7 @@ describe("modifier et déplacer", () => {
     await creer({ date });
     const { id } = await creer({ date, heure: "10:00" });
     expect(await refus(deplacerReservation(cave, id, ferme, "14:30", MAINTENANT, b))).toBe(MESSAGES_RESERVATION.ferme);
-    expect(await refus(deplacerReservation(cave, id, date, "14:30", MAINTENANT, b))).toBe("Il reste 4 places sur ce créneau, pas 8.");
+    expect(await refus(deplacerReservation(cave, id, date, "14:30", MAINTENANT, b))).toBe("Il reste 4 places à cette heure, pas 8.");
     expect(await lire(id)).toMatchObject({ date, heure: "10:00" });
   });
 });

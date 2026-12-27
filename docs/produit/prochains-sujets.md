@@ -30,12 +30,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-| | Quoi | Peut partir |
-|---|---|---|
-| 1 | Les mots justes : « Forcer la saisie », « Canal », cave refusée, demande refusée côté visiteur | maintenant |
-| 2 | Calendrier du visiteur : un jour grisé dit s'il est fermé ou complet | maintenant ; à rejouer à l'écran d'abord |
-
-Après ces deux finitions, rien d'utile à coder avant la première cave (avis du `directeur-produit`, 27.12.2026). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
+File vide depuis le 27.12.2026. Rien d'utile à coder avant la première cave, d'après le `directeur-produit` : ce qui reste attend une cave ou un geste de Sam. Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
 **Pas à coder maintenant**
 - **Attend la première cave, maquette validée :** l'alerte sur le téléphone (sujet 5).

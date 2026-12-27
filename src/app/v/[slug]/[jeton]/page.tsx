@@ -85,7 +85,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
         )}
         <div className="visiteur-hero">
           <p className="visiteur-surtitre">
-            {T.titre} · <span className="num">{r.numero}</span>
+            {r.jamaisConfirmee ? T.titreDemande : T.titre} · <span className="num">{r.numero}</span>
           </p>
           <h1 className="visiteur-titre">{titre}</h1>
           <p className="visiteur-quand">

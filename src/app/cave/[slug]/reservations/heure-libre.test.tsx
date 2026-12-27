@@ -133,7 +133,7 @@ it("jour fermé, puis places dépassées à cette heure : forcer est exigé, et 
   taper("16:30");
   expect(screen.queryByText(/Il reste/)).toBeNull();
   fireEvent.click(screen.getByLabelText("Un de plus (adultes)"));
-  expect(screen.getByText("Il reste 2 places sur ce créneau, pas 3.")).toBeVisible();
+  expect(screen.getByText("Il reste 2 places à cette heure, pas 3.")).toBeVisible();
   expect(bouton()).toBeDisabled();
   fireEvent.click(screen.getByLabelText("Inscrire quand même"));
   expect(bouton()).toBeEnabled();

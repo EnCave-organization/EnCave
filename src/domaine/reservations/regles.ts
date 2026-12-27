@@ -53,7 +53,7 @@ export const MESSAGES_RESERVATION = {
   prix: "Indique un prix entre 0,01 et 100 000 CHF par personne, avec deux décimales au maximum.",
   introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
   premierEnvoi: "Ton premier envoi était arrivé : {visite}. Pour noter en plus la visite écrite ici, touche encore « Enregistrer ».",
-  places: "Il n'y a plus assez de places sur ce créneau.",
+  places: "Il n'y a plus assez de places à cette heure.",
 } as const;
 export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
 
@@ -65,7 +65,7 @@ export const HORIZON_SAISIE_CAVE_JOURS = 730;
 
 /** Le message « il reste n places » se construit : il n'a pas de clé fixe. */
 export const placesInsuffisantes = (restantes: number, demandees: number) =>
-  `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} sur ce créneau, pas ${demandees}.`;
+  `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} à cette heure, pas ${demandees}.`;
 
 /** Le délai minimum ne vaut que pour les visiteurs. */
 export function refusDuCreneau(etat: EtatCreneau): string | null {
