@@ -577,6 +577,23 @@ describe("ce qui casse", () => {
     expect((await trouverCave("seconde", b))!.id).toBe(attend.id);
   });
 
+  it("26 septies. deux caves de la même personne fermées en même temps : sa session et ses codes partent", async () => {
+    await caveComplete(b, "jumelle-a", "+41792220726");
+    await caveComplete(b, "jumelle-b", "+41792220826");
+    // Paul est membre des autres caves de cette base : la personne des deux jumelles a son adresse à elle.
+    await b.update(s.membres).set({ email: "lea@jumelles.example" }).where(and(eq(s.membres.email, "paul@deux-caves.example"), sql`${s.membres.caveId} in (select id from caves where slug like 'jumelle-%')`));
+    await connecterPersonne(b, "lea@jumelles.example");
+    const connexions = async () => (await b.$count(s.sessions, eq(s.sessions.email, "lea@jumelles.example"))) + (await b.$count(s.codesConnexion, eq(s.codesConnexion.email, "lea@jumelles.example")));
+    expect(await connexions()).toBeGreaterThan(0);
+    // Les deux instantanés sont pris avant que l'une ou l'autre finisse.
+    const verrou = await tenir(b, "lock table paiements in share mode");
+    const essais = [fermer("jumelle-a"), fermer("jumelle-b")];
+    await attendreBlocage(b, 2);
+    await verrou.lacher();
+    await Promise.all(essais);
+    expect(await connexions()).toBe(0);
+  });
+
   it("27. relance : l'ancien slug est inconnu, `fermee-<id>` n'efface que ce qui est arrivé après coup", async () => {
     const cave = await caveComplete(b, "relance", "+41792220027");
     const voisine = await caveComplete(b, "voisine", "+41792220127");

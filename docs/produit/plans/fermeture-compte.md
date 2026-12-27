@@ -24,7 +24,7 @@ statut: fait
 | Comptabilité | Rien ne reste en base. Les paiements partent dans l'export et restent chez Stripe, sur le compte de la cave | EnCave n'encaisse rien et ne prend pas de commission : ce sont les pièces de la cave. À faire relire par le juriste |
 | Argent en route | Refus tant qu'un remboursement est `en_attente` ou qu'une page de paiement Stripe peut encore encaisser (31 minutes après le délai de 15), même si la réservation est annulée | La tâche du soir le règle seule. Après la fermeture, plus personne ne rembourse |
 | Visites à venir, messages pas encore partis (en file, ou en échec avec des essais restants), remboursements échoués | Listés, pas bloquants | La cave continue avec son carnet. Annuler écrirait aux visiteurs |
-| Équipe | Membres et retraits supprimés. Sessions et codes supprimés pour les adresses qui n'ont aucune autre cave | Une personne de deux caves garde sa session pour l'autre |
+| Équipe | Membres et retraits supprimés. Sessions et codes supprimés pour les adresses qui n'ont aucune autre cave | Une personne de deux caves garde sa session pour l'autre. Refait après la validation, si ses deux caves ferment en même temps |
 | Photos (Vercel Blob) | Supprimées par préfixe `caves/<id>/`, après la validation en base | L'identifiant reste : une relance finit le travail |
 | Stripe, WhatsApp, agendas, Brevo | Liste affichée, à faire à la main | Agir chez un tiers revient à Sam ; le compte Stripe appartient à la cave |
 | Cave de démonstration | Refusée | Fictive, elle a sa propre remise à zéro |
@@ -90,6 +90,7 @@ Nom, identifiant, lignes par table, équipe (dont membres d'une autre cave), vis
 24. Une table `oubliee` avec une ligne de A : refus, le message la nomme, rien n'est effacé.
 25. Une réservation modifiée pendant la fermeture : refus « relance », rien n'est effacé. La relance réussit et l'export porte la modification.
 26. Une réservation créée pendant la fermeture attend, puis échoue. Zéro après.
+26 septies. Deux caves de la même personne fermées en même temps : ses sessions et ses codes partent.
    - 26 bis à quater. Une demande ou des réglages écrits pendant la fermeture : signalés ou effacés par la relance.
    - 26 quinquies. L'export échoue au milieu : rien d'effacé, seuls ses propres fichiers partent.
    - 26 sexies. Deux fermetures vers le même dossier : la seconde échoue, l'export de la première reste entier.

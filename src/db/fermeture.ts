@@ -195,8 +195,15 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
 /** La ligne de `caves`, telle quelle : une écriture arrivée après la fermeture (Réglages resté ouvert) se voit à la différence. */
 const ligneCave = async (tx: Transaction, caveId: string) => (await tx.execute<{ l: string }>(sql`select c::text as l from caves c where id = ${caveId}`)).rows[0]?.l;
 
-/** Efface la cave dans la transaction ouverte. Rend les lignes effacées par table, et la ligne vidée. */
-async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnType<typeof lireExport>>, validation: Cave["validation"]): Promise<{ lignes: Record<string, number>; vide: string | undefined }> {
+/** Les sessions et les codes de ces adresses, sauf si elles servent encore dans une cave. */
+async function oublierConnexions(tx: Transaction, emails: string[]) {
+  for (const table of [s.sessions, s.codesConnexion]) {
+    await tx.delete(table).where(and(inArray(table.email, emails), notExists(tx.select({ id: s.membres.id }).from(s.membres).where(eq(s.membres.email, table.email)))));
+  }
+}
+
+/** Efface la cave dans la transaction ouverte. Rend les lignes effacées par table, la ligne vidée et les adresses de l'équipe. */
+async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnType<typeof lireExport>>, validation: Cave["validation"]): Promise<{ lignes: Record<string, number>; vide: string | undefined; emails: string[] }> {
   const lignes: Record<string, number> = {};
   const vider = async (hors: boolean) => {
     for (const [nom, table] of Object.entries(TABLES_EFFACEES)) {
@@ -212,9 +219,7 @@ async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnT
 
   const { membres, retraits_equipe: retraits } = donnees as { membres: (typeof s.membres.$inferSelect)[]; retraits_equipe: (typeof s.retraitsEquipe.$inferSelect)[] };
   const emails = [...new Set([...membres, ...retraits].map((x) => x.email))];
-  for (const table of [s.sessions, s.codesConnexion]) {
-    await tx.delete(table).where(and(inArray(table.email, emails), notExists(tx.select({ id: s.membres.id }).from(s.membres).where(eq(s.membres.email, table.email)))));
-  }
+  await oublierConnexions(tx, emails);
 
   // Une cave validée au moment de partir est en règle : même une ancienne suspension s'oublie.
   await tx.update(s.journal).set({ auteur: null, details: validation === "validee" ? {} : marqueDeRefus }).where(and(eq(s.journal.caveId, caveId), ne(s.journal.action, "cave_fermee")));
@@ -226,7 +231,7 @@ async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnT
 
   const restes = Object.entries(await compterRestes(tx, caveId));
   if (restes.length) throw new Error(`Refusé, rien n'est effacé : il resterait des lignes dans ${restes.map(([t, n]) => `${t} (${n})`).join(", ")}.`);
-  return { lignes, vide: await ligneCave(tx, caveId) };
+  return { lignes, vide: await ligneCave(tx, caveId), emails };
 }
 
 /** La cave a changé pendant la fermeture : écriture concurrente, attente croisée, ou réservation arrivée après l'instantané. */
@@ -239,6 +244,7 @@ export async function fermerCave(
 ): Promise<Fermeture> {
   const cible = verifierDossier(dossier);
   let vide: string | undefined;
+  let emails: string[] = [];
   const rapport = await b
     .transaction(
       async (tx): Promise<Fermeture> => {
@@ -258,7 +264,7 @@ export async function fermerCave(
         await ecrireExport(cible, slug, donnees, maintenant);
         try {
           const e = await effacer(tx, cave.id, donnees, cave.validation);
-          vide = e.vide;
+          ({ vide, emails } = e);
           return { ...f, confirme: true, dossier: cible, lignes: e.lignes };
         } catch (e) {
           // Rien n'est effacé : l'export ne vaut plus, et la relance veut un dossier vide. Tous ces fichiers sont à nous : `ecrireExport` refuse d'en écraser un.
@@ -286,6 +292,8 @@ export async function fermerCave(
   } else rapport.photos = "non_verifiees";
   // Une écriture en cours au moment du verrou échappe à l'instantané. Relue ici, dans une transaction neuve.
   rapport.restent = await b.transaction(async (tx) => {
+    // Deux caves de la même personne fermées en même temps se voyaient encore l'une l'autre : la dernière finit ici.
+    await oublierConnexions(tx, emails);
     await tx.execute(sql`select set_config('app.cave_id', ${rapport.cave.id}, true)`);
     const restes = await compterRestes(tx, rapport.cave.id);
     return (await ligneCave(tx, rapport.cave.id)) === vide ? restes : { ...restes, caves: 1 };
