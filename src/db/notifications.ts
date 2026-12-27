@@ -17,7 +17,7 @@ import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
 import { composerBilan, rendreBilan, type ChiffresCourriel } from "@/domaine/bilan/courriel";
 import { moisAEnvoyer } from "@/domaine/bilan/regles";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
-import { fichierAgenda } from "@/domaine/notifications/ics";
+import { fichierAgenda, uidReservation } from "@/domaine/notifications/ics";
 import {
   configEnvoi,
   configPourCave,
@@ -404,7 +404,7 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
             {
               nom: `${cave.slug}-${r.numero}.ics`,
               contenu: fichierAgenda({
-                uid: `reservation-${r.numero}@encave`,
+                uid: uidReservation(r.id),
                 debut,
                 dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
                 titre: `${offreTitre ?? rendu.sujet} · ${cave.nom}`,

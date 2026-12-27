@@ -30,6 +30,7 @@ const TABLES = {
   offres_incompatibles: s.offresIncompatibles,
   visiteurs: s.visiteurs,
   reservations: s.reservations,
+  numeros_reservation: s.numerosReservation,
   accords_nouvelles: s.accordsNouvelles,
   demandes: s.demandes,
   demandes_ignorees: s.demandesIgnorees,

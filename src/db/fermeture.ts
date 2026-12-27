@@ -27,6 +27,7 @@ export const TABLES_EFFACEES = {
   demandes: s.demandes,
   demandes_ignorees: s.demandesIgnorees,
   reservations: s.reservations,
+  numeros_reservation: s.numerosReservation,
   visiteurs: s.visiteurs,
   evenements_externes: s.evenementsExternes,
   agendas_externes: s.agendasExternes,
