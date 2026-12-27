@@ -20,9 +20,9 @@ statut: fait
 - La table suit la cave : vidée à la fermeture et à la remise à zéro de la démo, présente dans l'export.
 
 ## Migration 0031
-1. Verrouille les créations de réservations, le temps de la migration.
+1. Verrouille la table des réservations le temps de la migration (`ACCESS EXCLUSIVE` : avec moins, une réservation en cours et la migration pouvaient se bloquer, reproduit par le vérificateur).
 2. Crée la table et son cloisonnement.
-3. Reprend chaque cave à son plus grand numéro, cave par cave, sous le rôle des caves : en production, le propriétaire des tables est soumis au cloisonnement et ne verrait aucune réservation.
+3. Reprend chaque cave à son plus grand numéro, une cave déclarée à la fois : en production, le propriétaire des tables est soumis au cloisonnement et ne verrait sinon aucune réservation.
 4. Contrôle chaque cave ; un compteur en retard annule tout.
 5. Pose le déclencheur, puis remplace l'unicité du numéro par l'unicité (cave, numéro).
 
@@ -30,7 +30,7 @@ statut: fait
 `src/db/numero-reservation.test.ts` : caves indépendantes, numéro fourni ignoré, échec sans trou, vingt créations en parallèle, cave voisine qui n'attend pas, cloisonnement, migration depuis 0030 avec les deux comptes, ancien et nouveau code ensemble. La démo, le flux d'agenda et la fermeture ont leurs cas dans leurs fichiers.
 
 ## Mise en ligne et retour en arrière
-- Le code d'avant marche sur la nouvelle base : on peut revenir à la version précédente de l'application.
+- Le code d'avant marche sur la nouvelle base : on peut revenir à la version précédente de l'application. Une exception : son `pnpm cave:fermer` refuse et n'efface rien, car il ne connaît pas la nouvelle table.
 - L'ancien compteur commun reste en place. Le schéma d'avant se remet tant que deux caves n'ont pas le même numéro.
 - Contrôle après mise en ligne : une réservation dans la démo porte le numéro suivant.
 - **Accepté :** un événement ajouté à un agenda avant ce jour s'affiche en double si la réservation est ensuite modifiée. Aucune vraie cave n'est concernée.

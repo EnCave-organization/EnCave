@@ -1,6 +1,8 @@
 -- Un numéro de réservation propre à chaque cave. Aucun numéro déjà donné ne change.
 -- L'ancien code sert pendant la migration : aucune réservation n'entre entre la reprise des compteurs et le déclencheur.
-LOCK TABLE reservations IN SHARE ROW EXCLUSIVE MODE;--> statement-breakpoint
+-- Le verrou le plus fort dès le début : avec un verrou plus faible, une réservation qui a déjà lu la table et la migration
+-- s'attendraient l'une l'autre, et Postgres annulerait l'une des deux.
+LOCK TABLE reservations IN ACCESS EXCLUSIVE MODE;--> statement-breakpoint
 CREATE TABLE "numeros_reservation" (
 	"cave_id" uuid PRIMARY KEY NOT NULL,
 	"dernier" integer DEFAULT 1001 NOT NULL
@@ -13,8 +15,8 @@ ALTER TABLE numeros_reservation FORCE ROW LEVEL SECURITY;--> statement-breakpoin
 CREATE POLICY numeros_reservation_cave ON numeros_reservation USING (cave_id = cave_courante()) WITH CHECK (cave_id = cave_courante());--> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE, DELETE ON numeros_reservation TO encave_app;--> statement-breakpoint
 
--- Chaque cave reprend à son plus grand numéro, sous le rôle des caves : en production, le cloisonnement s'impose aussi au
--- propriétaire des tables, qui ne verrait aucune réservation (comme la migration 0023).
+-- Chaque cave reprend à son plus grand numéro, une cave déclarée à la fois : en production, le cloisonnement s'impose aussi au
+-- propriétaire des tables, qui ne verrait sinon aucune réservation (comme la migration 0023).
 SET LOCAL ROLE encave_app;--> statement-breakpoint
 DO $$
 DECLARE

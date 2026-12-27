@@ -28,7 +28,7 @@ maj: 2026-12-03
 ## Tables (migration `0005_reservations.sql`, cloisonnées comme `0001` et `0004`)
 - `caves` : + `demande_delai_heures` (48 pour les caves existantes et le seed).
 - `visiteurs` : `id`, `cave_id`, `nom`, `email`, `telephone`, `langue`, `cree_le`.
-- `reservations` : `id`, `numero` (séquence), `cave_id`, `offre_id`, `visiteur_id`, `date`, `heure`, `adultes`, `enfants`, `langue`, `canal`, `statut`, `remarques`, `options` (jsonb, copie nom, prix, quantité), `montant_centimes` (vide = à chiffrer), `prix_devis_centimes`, `devis` (`a_chiffrer`, `envoye`, `accepte` ou vide), `forcee`, `motif_annulation`, `tenue_jusqu_au`, `cree_le`, `modifiee_le`.
+- `reservations` : `id`, `numero` (propre à la cave, migration 0031), `cave_id`, `offre_id`, `visiteur_id`, `date`, `heure`, `adultes`, `enfants`, `langue`, `canal`, `statut`, `remarques`, `options` (jsonb, copie nom, prix, quantité), `montant_centimes` (vide = à chiffrer), `prix_devis_centimes`, `devis` (`a_chiffrer`, `envoye`, `accepte` ou vide), `forcee`, `motif_annulation`, `tenue_jusqu_au`, `cree_le`, `modifiee_le`.
 - `messages_visiteur` : `id`, `cave_id`, `reservation_id`, `type` (confirmation, modification, annulation, devis), `langue`, `details`, `cree_le`, `envoye_le`.
 - Historique : `journal`, objet `reservation` ou `visiteur`, `details.par` = cave, visiteur ou assistant.
 

@@ -430,6 +430,9 @@ async function semerLieux(b: Base, caveId: string) {
  * Le journal reste (personne ne l'efface, migration 0001) : ses lignes ne pointent plus sur rien d'affiché.
  */
 async function viderDemo(tx: Transaction, id: string, { slug, equipe }: Demo) {
+  // Le même ordre qu'une réservation (`offreVerrouillee`) : une visite réservée au même moment passe avant ou après, sans blocage croisé.
+  await tx.select({ id: offres.id }).from(offres).where(eq(offres.caveId, id)).orderBy(offres.id).for("update");
+  await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, id)).for("no key update");
   await tx.delete(demandes).where(eq(demandes.caveId, id));
   await tx.delete(demandesIgnorees).where(eq(demandesIgnorees.caveId, id));
   await tx.delete(paiements).where(eq(paiements.caveId, id));

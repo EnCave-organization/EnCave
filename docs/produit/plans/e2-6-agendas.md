@@ -76,7 +76,7 @@ maj: 2026-12-05
 ## Flux de sortie (`/flux/<slug>/<jeton>/reservations.ics`)
 - Jeton comparé en temps constant ; slug inconnu et mauvais jeton : même 404 vide, sans cookie.
 - Réservations non annulées, de 30 jours en arrière au futur, sans les « à payer » expirées.
-- `UID:reservation-<numero>@encave`, `DTSTART` UTC, `DTEND` si durée connue, `SUMMARY` « Dégustation · Famille Dupont · 4 pers. » (« À confirmer · » pour une demande), `DESCRIPTION` « N° 1001 », `LOCATION`. Ni e-mail, ni téléphone, ni remarques, ni lien personnel.
+- `UID:reservation-<identifiant de la réservation>@encave` (jamais le numéro, propre à chaque cave : D-172), `DTSTART` UTC, `DTEND` si durée connue, `SUMMARY` « Dégustation · Famille Dupont · 4 pers. » (« À confirmer · » pour une demande), `DESCRIPTION` « N° 1001 », `LOCATION`. Ni e-mail, ni téléphone, ni remarques, ni lien personnel.
 - `X-WR-CALNAME`, `REFRESH-INTERVAL:PT1H`, en-têtes `no-store`, `noindex`, `no-referrer`.
 - Les événements externes n'y figurent jamais. Une transaction, deux requêtes.
 
