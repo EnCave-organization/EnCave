@@ -55,13 +55,19 @@ export async function enregistrerModeleAction(slug: string, type: string, langue
   return enregistrer(slug, () => enregistrerModele(c.id, t, l, { sujet: texte(fd, "sujet"), texte: texte(fd, "texte") }, undefined, texte(fd, "version")));
 }
 
-export async function retablirModeleAction(slug: string, type: string, langue: string) {
+export async function retablirModeleAction(slug: string, type: string, langue: string, version: string) {
   const c = await cave(slug);
   const [t, l] = verifierModele(type, langue);
-  await retablirModele(c.id, t, l);
+  let suite = "fait=retabli";
+  try {
+    await retablirModele(c.id, t, l, undefined, version);
+  } catch (e) {
+    if (!(e instanceof ReglagePerime)) throw e;
+    suite = "erreur=change";
+  }
   revalidatePath(`/cave/${slug}`, "layout");
-  // `le` change à chaque fois : le formulaire repart du texte de départ, même rétabli deux fois de suite.
-  redirect(`${reglages(slug)}/${t}/${l}?fait=retabli&le=${Date.now()}`);
+  // `le` change à chaque fois : le formulaire repart de ce qui est en base, même rétabli deux fois de suite.
+  redirect(`${reglages(slug)}/${t}/${l}?${suite}&le=${Date.now()}`);
 }
 
 /* ---------- E2.6 — Agendas reliés (Outlook, Google) et flux des réservations ---------- */

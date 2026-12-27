@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
-import { Toast } from "@/composants/toast";
 import { apercuModele, lireModeles } from "@/db/notifications";
 import { empreinteModele } from "@/domaine/caves/empreinte";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
@@ -46,6 +45,11 @@ export default async function PageModele({ params, searchParams }: PageProps<"/c
           ))}
         </div>
       </div>
+      {q.erreur === "change" && (
+        <div className="banner banner--attention" role="alert">
+          <span className="t">Ce texte a été modifié entre-temps, dans un autre onglet ou par quelqu&apos;un d&apos;autre. Rien n&apos;est effacé : voici la dernière version.</span>
+        </div>
+      )}
       <div className="detail">
         <section className="ec-card apercu-message">
           <h2 className="ec-card-title">Aperçu</h2>
@@ -64,6 +68,7 @@ export default async function PageModele({ params, searchParams }: PageProps<"/c
               version={empreinteModele(m)}
               adresse={`/cave/${slug}/reglages/messages/${t}/${l}`}
               fait="Modèle enregistré."
+              dejaFait={q.fait === "retabli" ? "Texte de départ rétabli." : undefined}
               className="form"
             >
               <label className="ec-field">
@@ -80,7 +85,7 @@ export default async function PageModele({ params, searchParams }: PageProps<"/c
               </label>
             </FormulaireReglage>
             {m.perso && (
-              <form action={retablirModeleAction.bind(null, slug, t, l)} style={{ marginTop: 12 }}>
+              <form action={retablirModeleAction.bind(null, slug, t, l, empreinteModele(m))} style={{ marginTop: 12 }}>
                 <button type="submit" className="ec-btn ec-btn--quiet">
                   Revenir au texte de départ
                 </button>
@@ -89,7 +94,6 @@ export default async function PageModele({ params, searchParams }: PageProps<"/c
           </section>
         </aside>
       </div>
-      {q.fait === "retabli" && <Toast key={String(q.le)} texte="Texte de départ rétabli." />}
     </>
   );
 }

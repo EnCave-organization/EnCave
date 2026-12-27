@@ -210,3 +210,30 @@ test("Modèle de message : « Revenir au texte de départ » remet le champ à j
     await expect(page.getByRole("button", { name: "Revenir au texte de départ" })).toHaveCount(0);
   }
 });
+
+test("« Revenir au texte de départ » sur un écran dépassé n'efface pas le texte enregistré ailleurs", async ({ page, context }) => {
+  const adresse = "/cave/trois-murets/reglages/messages/annulation/en";
+  const enregistrer = async (p: Page, sujet: string) => {
+    await p.goto(adresse);
+    await p.waitForLoadState("networkidle");
+    await p.getByLabel("Sujet").fill(sujet);
+    await p.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await expect(p.getByText("Modèle enregistré.")).toBeVisible();
+  };
+  const ancien = await context.newPage();
+  await enregistrer(ancien, "First");
+  await enregistrer(page, "Second");
+  const revenir = ancien.getByRole("button", { name: "Revenir au texte de départ" });
+  await revenir.click();
+  await expect(ancien.getByText(/Rien n'est effacé/)).toBeVisible();
+  await expect(ancien.getByLabel("Sujet")).toHaveValue("Second");
+  await revenir.click();
+  await expect(ancien.getByText("Texte de départ rétabli.")).toBeVisible();
+  // Le message du geste d'avant laisse la place au suivant.
+  await ancien.getByLabel("Sujet").fill("Third");
+  await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(ancien.getByText("Modèle enregistré.")).toBeVisible();
+  await expect(ancien.getByText("Texte de départ rétabli.")).toHaveCount(0);
+  await revenir.click();
+  await expect(ancien.getByText("Texte de départ rétabli.")).toBeVisible();
+});

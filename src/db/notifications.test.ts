@@ -433,6 +433,10 @@ describe("E4.4 et E4.6 — réglages de la cave", () => {
     expect(empreinteModele(await lire())).toBe(apres);
     await enregistrerModele(cave.id, "confirmation", "de", { sujet: "Drei", texte: "Text" }, b, apres);
     expect((await lire()).sujet).toBe("Drei");
+    await expect(retablirModele(cave.id, "confirmation", "de", b, apres)).rejects.toThrow(ReglagePerime);
+    expect((await lire()).sujet).toBe("Drei");
+    await retablirModele(cave.id, "confirmation", "de", b, empreinteModele(await lire()));
+    expect((await lire()).perso).toBe(false);
   });
 
   it("un téléphone de cave incomplet est refusé, comme au premier pas (V2)", async () => {

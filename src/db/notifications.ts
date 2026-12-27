@@ -573,6 +573,13 @@ export function compterEnvois(caveId: string, b?: Base): Promise<{ etats: Record
 
 export class ReglageRefuse extends Error {}
 
+/** Refuse d'écrire si le texte a changé depuis son affichage. Verrou sur la cave : un texte de départ n'a pas de ligne à verrouiller. */
+async function verifierModeleAffiche(tx: Transaction, caveId: string, type: TypeMessage, langue: Langue, version?: string) {
+  await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, caveId)).for("no key update");
+  const [perso] = await tx.select().from(modelesMessages).where(and(eq(modelesMessages.type, type), eq(modelesMessages.langue, langue)));
+  if (version !== undefined && version !== empreinteModele(perso ?? MODELES_DEPART[type][langue])) throw new ReglagePerime();
+}
+
 /** `version` : l'empreinte affichée par le formulaire, refusée si le texte a changé depuis. Rend la nouvelle. */
 export function enregistrerModele(caveId: string, type: TypeMessage, langue: Langue, m: Modele, b?: Base, version?: string): Promise<string> {
   const sujet = m.sujet.trim();
@@ -582,10 +589,7 @@ export function enregistrerModele(caveId: string, type: TypeMessage, langue: Lan
   return avecCave(
     caveId,
     async (tx) => {
-      // Le verrou sur la cave : tant que le texte de départ n'est pas réécrit, il n'y a pas de ligne à verrouiller.
-      await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, caveId)).for("no key update");
-      const [perso] = await tx.select().from(modelesMessages).where(and(eq(modelesMessages.type, type), eq(modelesMessages.langue, langue)));
-      if (version !== undefined && version !== empreinteModele(perso ?? MODELES_DEPART[type][langue])) throw new ReglagePerime();
+      await verifierModeleAffiche(tx, caveId, type, langue, version);
       await tx
         .insert(modelesMessages)
         .values({ caveId, type, langue, sujet, texte })
@@ -596,10 +600,11 @@ export function enregistrerModele(caveId: string, type: TypeMessage, langue: Lan
   );
 }
 
-export function retablirModele(caveId: string, type: TypeMessage, langue: Langue, b?: Base): Promise<void> {
+export function retablirModele(caveId: string, type: TypeMessage, langue: Langue, b?: Base, version?: string): Promise<void> {
   return avecCave(
     caveId,
     async (tx) => {
+      await verifierModeleAffiche(tx, caveId, type, langue, version);
       await tx.delete(modelesMessages).where(and(eq(modelesMessages.type, type), eq(modelesMessages.langue, langue)));
     },
     b,
