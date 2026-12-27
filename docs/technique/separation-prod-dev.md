@@ -31,7 +31,7 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 | `ENCAVE_DEMO` | **absente** | `oui` |
 | `ENCAVE_DEMO_SLUG`, `ENCAVE_DEMO_EMAIL` | les deux, posées par Sam, jamais écrites ici | absentes |
 | `EMAILS_MODE` | `test`, puis `reel` sur décision de Sam. **Une seule variable pour les deux aujourd'hui** : la séparer avant de passer en réel, comme `EMAILS_ADRESSES_TEST` | `test` |
-| `EMAILS_ADRESSES_TEST` | une seule valeur pour les deux aujourd'hui. Après séparation : l'adresse de la démo privée en premier, puis retirée au passage en réel | après séparation : adresse de test, à garder toujours |
+| `EMAILS_ADRESSES_TEST` | une seule valeur pour les deux aujourd'hui. Après séparation : l'adresse de la démo privée en premier, puis à garder ou retirer au passage en réel (Sam tranche, voir « La démo privée ») | après séparation : adresse de test, à garder toujours |
 | `BREVO_API_KEY` | sa clé | une autre clé |
 | `EMAILS_EXPEDITEUR` | oui, sans elle aucun code ne part | la même, ce n'est pas un secret |
 | `OPENROUTER_API_KEY` | sa variable | sa variable ; ne jamais la retirer, l'IA du dev s'arrêterait. Une clé propre au dev : plus tard |
