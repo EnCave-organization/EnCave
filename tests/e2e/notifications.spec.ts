@@ -225,7 +225,7 @@ test("« Revenir au texte de départ » sur un écran dépassé n'efface pas le 
   await enregistrer(page, "Second");
   const revenir = ancien.getByRole("button", { name: "Revenir au texte de départ" });
   await revenir.click();
-  await expect(ancien.getByText(/Rien n'est effacé/)).toBeVisible();
+  await expect(ancien.getByText(/Rien n'est effacé/)).toBeInViewport();
   await expect(ancien.getByLabel("Sujet")).toHaveValue("Second");
   // Un enregistrement réussi retire l'avertissement, même après un rechargement.
   await ancien.getByLabel("Sujet").fill("Fourth");

@@ -3,7 +3,7 @@
  * Un formulaire de réglages envoyé sans recharger : une valeur refusée, ou un réglage enregistré ailleurs entre-temps,
  * laisse tout ce que la cave a écrit dans les champs, avec la phrase qui dit quoi faire.
  */
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { ARecharger } from "@/composants/a-recharger";
 import { AttenteEnvoi } from "@/composants/attente";
 import { Toast } from "@/composants/toast";
@@ -39,6 +39,11 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
     },
     { version, faits: 0, essais: 0 },
   );
+  const bandeau = useRef<HTMLDivElement>(null);
+  // Au téléphone, le formulaire est sous l'aperçu : après la redirection, le refus serait hors de l'écran.
+  useEffect(() => {
+    if (dejaRefuse) bandeau.current?.scrollIntoView?.({ block: "center" });
+  }, [dejaRefuse]);
   const erreur = etat.essais > 0 ? etat.erreur : dejaRefuse;
   const toast = etat.faits > 0 ? fait : dejaFait;
   return (
@@ -55,7 +60,7 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
       <input type="hidden" name="version" value={etat.version} />
       {children}
       {erreur && (
-        <div className="banner banner--attention" role="alert">
+        <div className="banner banner--attention" role="alert" ref={bandeau}>
           <span className="t">{erreur}</span>
         </div>
       )}
