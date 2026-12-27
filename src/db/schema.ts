@@ -23,7 +23,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
-import { CANAUX, ETATS_DEVIS, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
+import { CANAUX, ETATS_DEVIS, PREMIER_NUMERO_RESERVATION, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
 import { ETATS_ENVOI, TYPES_MESSAGE_CAVE } from "@/domaine/notifications/choix";
 import { ROLES } from "@/domaine/connexion/choix";
@@ -461,7 +461,18 @@ export const visiteurs = pgTable(
   (t) => [index("visiteurs_cave_idx").on(t.caveId), index("visiteurs_email_idx").on(t.caveId, t.email), index("visiteurs_telephone_idx").on(t.caveId, t.telephone)],
 );
 
-/** Le numéro lisible d'une réservation (« N° 1001 »), donné par une séquence. */
+/**
+ * Le dernier numéro de réservation donné par chaque cave. À part, jamais dans `caves` : une ligne de `caves` se lit
+ * de partout, et une cave verrait le volume d'une autre.
+ */
+export const numerosReservation = pgTable("numeros_reservation", {
+  caveId: uuid()
+    .primaryKey()
+    .references(() => caves.id, { onDelete: "restrict" }),
+  dernier: integer().notNull().default(PREMIER_NUMERO_RESERVATION),
+});
+
+/** L'ancien compteur, commun à toutes les caves : gardé pour qu'un retour à l'ancien schéma reste possible. */
 export const numeroReservation = pgSequence("reservations_numero_seq", { startWith: 1001 });
 
 /** E3.4 — Une réservation, quel que soit son canal. */
@@ -469,9 +480,9 @@ export const reservations = pgTable(
   "reservations",
   {
     id: uuid().primaryKey().defaultRandom(),
+    /** « N° 1001 », propre à la cave : toujours posé par le déclencheur `numeroter_reservation` (migration 0031), qui ignore toute autre valeur. */
     numero: integer()
       .notNull()
-      .unique()
       .default(sql`nextval('reservations_numero_seq')`),
     caveId: uuid()
       .notNull()
@@ -520,6 +531,7 @@ export const reservations = pgTable(
     modifieeLe: horodatage(),
   },
   (t) => [
+    unique("reservations_cave_numero_unique").on(t.caveId, t.numero),
     uniqueIndex("reservations_soumission_idx").on(t.caveId, t.cleSoumission),
     index("reservations_empreinte_idx").on(t.caveId, t.empreinteSoumission),
     index("reservations_creneau_idx").on(t.caveId, t.offreId, t.date, t.heure),

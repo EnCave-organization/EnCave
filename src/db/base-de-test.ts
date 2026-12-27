@@ -35,6 +35,13 @@ export async function creerBaseDeTest(migrations?: string): Promise<{ b: Base; u
       await b.$client.end();
       const a = new Client({ connectionString: URL_TEST });
       await a.connect();
+      // `end()` rend la main avant que Postgres ait fermé les connexions. Supprimer la base à ce moment les coupe, et Vitest
+      // compte l'erreur (57P01) même quand tous les tests passent. On leur laisse deux secondes ; `force` reste pour les oubliées.
+      for (let i = 0; i < 100; i++) {
+        const { rows } = await a.query("select count(*)::int as n from pg_stat_activity where datname = $1", [nom]);
+        if (!rows[0].n) break;
+        await new Promise((ok) => setTimeout(ok, 20));
+      }
       await a.query(`drop database if exists ${nom} with (force)`);
       await a.end();
     },

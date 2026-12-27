@@ -189,10 +189,10 @@ describe("l'heure libre reste à la cave", () => {
   });
   it("présente dans la journée de la cave et dans son flux d'agenda", async () => {
     const date = mardi();
-    const { id, numero } = await creer({ date });
+    const { id } = await creer({ date });
     expect((await lireJournee(cave.id, date, b)).invites.map((i) => [i.id, i.heure])).toEqual([[id, "14:30"]]);
     const ics = (await fluxReservations(cave.slug, await jetonFlux(cave.id, b), MAINTENANT, b))!.replace(/\r\n /g, "");
-    const evenement = ics.split("BEGIN:VEVENT").find((e) => e.includes(`reservation-${numero}@encave`));
+    const evenement = ics.split("BEGIN:VEVENT").find((e) => e.includes(`reservation-${id}@encave`));
     expect(evenement).toContain(`DTSTART:${date.replaceAll("-", "")}T133000Z`);
   });
 });

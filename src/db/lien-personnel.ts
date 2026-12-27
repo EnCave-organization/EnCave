@@ -20,6 +20,7 @@ import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/
 import { MOTIF_VISITEUR, type EtatDevis, type OptionReservee, type StatutReservation } from "@/domaine/reservations/regles";
 
 export type ReservationVisiteur = {
+  id: string;
   numero: number;
   date: string;
   heure: string;
@@ -82,6 +83,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
           ? await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objet, "reservation"), eq(journal.objetId, r.id), eq(journal.action, "refusee"))).limit(1)
           : [];
       return {
+        id: r.id,
         numero: r.numero,
         date: r.date,
         heure: r.heure,

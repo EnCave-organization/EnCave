@@ -4,6 +4,9 @@
  * Pour en changer : la référence d'abord, puis ce fichier, puis la migration.
  */
 
+/** E3 — Le numéro de la première réservation d'une cave (« N° 1001 »). Chaque cave compte pour elle. */
+export const PREMIER_NUMERO_RESERVATION = 1001;
+
 /** E3.3 — Les statuts d'une réservation. */
 export const STATUTS_RESERVATION = ["demandee", "confirmee", "annulee_visiteur", "annulee_cave", "venue", "absente", "a_payer"] as const;
 export type StatutReservation = (typeof STATUTS_RESERVATION)[number];

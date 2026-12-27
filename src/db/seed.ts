@@ -15,7 +15,7 @@ import { recevoirDemande, type Entrant } from "./demandes";
 import { ajouterJours, dateLocale, jourDeSemaine } from "@/domaine/calendrier/heure";
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { colonnesOffre } from "./offres";
-import { caves, demandes, demandesIgnorees, modelesMessages, messagesCave, tentativesEnLigne, paiements, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
+import { caves, demandes, demandesIgnorees, modelesMessages, numerosReservation, messagesCave, tentativesEnLigne, paiements, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
@@ -431,11 +431,15 @@ async function semerLieux(b: Base, caveId: string) {
  * Le journal reste (personne ne l'efface, migration 0001) : ses lignes ne pointent plus sur rien d'affiché.
  */
 async function viderDemo(tx: Transaction, id: string, { slug, equipe }: Demo) {
+  // Le même ordre qu'une réservation (`offreVerrouillee`) : une visite réservée au même moment passe avant ou après, sans blocage croisé.
+  await tx.select({ id: offres.id }).from(offres).where(eq(offres.caveId, id)).orderBy(offres.id).for("update");
+  await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, id)).for("no key update");
   await tx.delete(demandes).where(eq(demandes.caveId, id));
   await tx.delete(demandesIgnorees).where(eq(demandesIgnorees.caveId, id));
   await tx.delete(paiements).where(eq(paiements.caveId, id));
   await tx.delete(messagesCave).where(eq(messagesCave.caveId, id));
   await tx.delete(reservations).where(eq(reservations.caveId, id));
+  await tx.delete(numerosReservation).where(eq(numerosReservation.caveId, id));
   await tx.delete(visiteurs).where(eq(visiteurs.caveId, id));
   await tx.delete(offres).where(eq(offres.caveId, id));
   await tx.delete(fermetures).where(eq(fermetures.caveId, id));
