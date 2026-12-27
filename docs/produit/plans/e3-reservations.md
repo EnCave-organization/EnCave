@@ -21,7 +21,7 @@ maj: 2026-12-03
 - **Capacité :** refus si le créneau n'a plus assez de places, est bloqué, fermé ou occupé par une offre incompatible, sauf si la cave coche « forcer » (règle de gestion). Un créneau passé ou une heure que l'offre n'a pas : toujours refusé (sauf offre sur demande : toute date et heure à venir). Contrôle dans la transaction, l'offre verrouillée (`for update`) : deux saisies simultanées ne dépassent jamais.
 - **Prévenir le visiteur** = une ligne dans `messages_visiteur`, état `a_envoyer`, dans sa langue. **Rien ne part dans ce fil** : E4 enverra ces messages (Brevo). La fiche montre « prêt à partir ».
 - **Visiteur :** retrouvé par e-mail ou téléphone identique dans la cave, sinon créé. Jamais par le nom seul (deux Müller).
-- **Numéro de réservation :** une séquence, affiché « N° 1001 ». Recherche par nom, e-mail, téléphone, numéro, remarque.
+- **Numéro de réservation :** propre à chaque cave, à partir de « N° 1001 » (D-172, [[produit/plans/numero-reservation-par-cave]]). Recherche par nom, e-mail, téléphone, numéro, remarque.
 - **Montant** calculé par une règle (`montantReservation`) et gardé avec la réservation ; recalculé à la modification. Sur devis : prix par personne saisi par la cave.
 - **Une réservation hors grille** (horaire retiré après coup, offre sur demande) reste visible dans l'agenda à son heure ; elle ne rend pas l'offre réservable en ligne.
 

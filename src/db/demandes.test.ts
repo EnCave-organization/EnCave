@@ -396,7 +396,8 @@ describe("E6.7 — l'assistant du vigneron", () => {
     expect(creneaux.map((p) => p.heure)).toEqual(["10:00", "15:00"]);
     expect(creneaux[0]).toMatchObject({ capacite: 6, date: SAMEDI });
     expect(await reservationsEntre(caveB.id, { du: SAMEDI, au: SAMEDI }, b)).toEqual([]);
-    expect(await reservationsEntre(caveB.id, { numero: qui[0].numero }, b)).toEqual([]);
+    // Chaque cave a ses numéros : B peut avoir le même, jamais la réservation de A.
+    expect((await reservationsEntre(caveB.id, { numero: qui[0].numero }, b)).map((r) => r.id)).not.toContain(qui[0].id);
   });
 
   it("sur plusieurs jours, dans l'ordre ; la recherche et le numéro resserrent", async () => {

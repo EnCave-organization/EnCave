@@ -15,7 +15,7 @@ import { recevoirDemande, type Entrant } from "./demandes";
 import { ajouterJours, dateLocale, jourDeSemaine } from "@/domaine/calendrier/heure";
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { colonnesOffre } from "./offres";
-import { caves, demandes, demandesIgnorees, modelesMessages, messagesCave, tentativesEnLigne, paiements, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
+import { caves, demandes, demandesIgnorees, modelesMessages, numerosReservation, messagesCave, tentativesEnLigne, paiements, membres, creneauxBloques, journal, messagesVisiteur, reservations, visiteurs, fermetures, offreDates, offreHoraires, offreOptions, offresIncompatibles, offreTextes, offres } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
 import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
@@ -435,6 +435,7 @@ async function viderDemo(tx: Transaction, id: string, { slug, equipe }: Demo) {
   await tx.delete(paiements).where(eq(paiements.caveId, id));
   await tx.delete(messagesCave).where(eq(messagesCave.caveId, id));
   await tx.delete(reservations).where(eq(reservations.caveId, id));
+  await tx.delete(numerosReservation).where(eq(numerosReservation.caveId, id));
   await tx.delete(visiteurs).where(eq(visiteurs.caveId, id));
   await tx.delete(offres).where(eq(offres.caveId, id));
   await tx.delete(fermetures).where(eq(fermetures.caveId, id));

@@ -67,12 +67,12 @@ it("tout sort, dans l'ordre des visites : annulées, venues, remarques et notes 
   await c.reserver(await c.noterVisiteur("Anna"),
     { date: "2026-12-09", heure: "09:00", statut: "annulee_cave", motifAnnulation: "Météo" },
     { date: "2026-12-08", heure: "14:00", statut: "venue", remarques: "allergie aux noix", noteApres: "6 cornalins" },
-    { date: "2026-12-08", heure: "10:00", numero: 9002 },
-    { date: "2026-12-08", heure: "10:00", numero: 9001 },
+    { date: "2026-12-08", heure: "10:00" },
+    { date: "2026-12-08", heure: "10:00" },
   );
   const l = await lireExportReservations(c.id, b);
   expect(l.map((r) => [r.date, r.heure])).toEqual([["2026-12-08", "10:00"], ["2026-12-08", "10:00"], ["2026-12-08", "14:00"], ["2026-12-09", "09:00"]]);
-  expect(l.slice(0, 2).map((r) => r.numero)).toEqual([9001, 9002]);
+  expect(l.slice(0, 2).map((r) => r.numero)).toEqual([1003, 1004]);
   expect(l[2]).toMatchObject({ statut: "venue", remarques: "allergie aux noix", noteApres: "6 cornalins", offre: "Dégustation ordre" });
   expect(l[3]).toMatchObject({ statut: "annulee_cave", motifAnnulation: "Météo" });
 });
