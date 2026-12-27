@@ -27,7 +27,7 @@ Quelques caves pilotes, quelques dizaines de réservations par jour, un seul dé
 | Un curieux qui change une adresse ou un identifiant | Voir la réservation d'un autre | `exigerAcces` et `exigerAccesAction` sur chaque page et chaque action ; liens visiteur à jeton aléatoire |
 | Quelqu'un qui devine un code de connexion | Entrer dans une cave | Code de 10 minutes, 5 essais, limites par heure (adresse, IP, domaine), empreinte seule en base (D-075) |
 | Une adresse de flux d'agenda qui fuite | Lire les noms et les dates des visiteurs d'une cave | Jeton aléatoire dans l'adresse, que la cave peut refaire (D-100) |
-| Un texte piégé écrit par une cave ou un visiteur | Du code dans la page publique, une formule dans l'export CSV | `jsonLdSur` pour la page, `texteCsv` pour l'export |
+| Un texte piégé écrit par une cave ou un visiteur | Du code dans la page publique, une formule dans un export CSV | `jsonLdSur` pour la page, `texteCsv` pour les exports |
 | Un membre de l'équipe au rôle limité | L'accueil qui rembourse ou change les réglages | Rôles vérifiés sur le serveur (`src/domaine/connexion/choix.ts`), nom noté au journal |
 | Quelqu'un qui se fait passer pour une cave | Ouvrir la fiche d'une vraie cave et écrire en son nom | Publication seulement si le domaine de l'e-mail est celui du registre, sinon vérification à la main (D-125), sur `/valider`, ouverte à la seule boîte des alertes d'EnCave (D-161) |
 | Un robot | Fausses réservations, codes en rafale | Champ piège, jeton signé, limites par e-mail, IP et domaine (D-072, D-099, D-125) |
@@ -68,7 +68,7 @@ Ne bloque pas un travail et n'ajoute pas de complexité pour ces points :
 - L'écran de connexion dit que la session dure 60 jours, mais ne rappelle plus de se déconnecter sur un poste partagé (D-077, point 5).
 - Coût de l'IA si une cave reçoit des messages en rafale : à vérifier avant d'ouvrir WhatsApp.
 - Tout repose sur les comptes GitHub, Vercel et Neon de Sam : la double authentification y est à contrôler.
-- La fermeture d'un compte de cave n'existe pas encore. L'export et l'effacement d'un visiteur se font en commande ([[infrastructure]]).
+- La fermeture d'un compte de cave n'existe pas encore. Le propriétaire télécharge ses réservations et ses visiteurs depuis « Mon compte » ; l'export complet et l'effacement d'un visiteur se font en commande ([[infrastructure]]).
 - Restauration à la main de la sauvegarde encore à faire ; les photos ne sont pas copiées.
 
 ## Quand s'arrêter et demander à Sam

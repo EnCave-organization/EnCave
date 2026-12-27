@@ -2,6 +2,7 @@
  * E8 — Les règles du paiement en ligne (référence, section E8 ; D-066, D-079).
  * EnCave ne détient jamais l'argent : il passe par le prestataire, sur le compte de la cave.
  */
+import { champCsv, texteCsv } from "@/domaine/csv";
 import type { IssueEnLigne } from "@/domaine/module/regles";
 import { formaterChf } from "@/domaine/offres/format";
 import { LIBELLES_MOYEN, type EtatPaiement, type ModePaiement, type MoyenPaiement, type SensPaiement } from "./choix";
@@ -141,10 +142,7 @@ export function totauxReleve(lignes: LigneReleve[]): { encaisse: number; rembour
   return { encaisse, rembourse, net: encaisse - rembourse };
 }
 
-const centimesEnTexte = (c: number) => `${c < 0 ? "-" : ""}${Math.floor(Math.abs(c) / 100)}.${String(Math.abs(c) % 100).padStart(2, "0")}`;
-const champCsv = (v: string) => (/[";\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-/** Un texte saisi (nom, offre) qui commence comme une formule est neutralisé : Excel ne l'exécute pas. */
-const texteCsv = (v: string) => champCsv(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+export const centimesEnTexte = (c: number) => `${c < 0 ? "-" : ""}${Math.floor(Math.abs(c) / 100)}.${String(Math.abs(c) % 100).padStart(2, "0")}`;
 
 /** E8.5 — L'export pour la comptabilité : point-virgule (Excel suisse), montants en CHF à deux décimales. */
 export function releveCsv(lignes: LigneReleve[]): string {

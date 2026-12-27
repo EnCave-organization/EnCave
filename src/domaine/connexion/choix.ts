@@ -47,6 +47,8 @@ export const ACCES = {
   reglages_paiement: ["proprietaire"],
   /** E2.6 — Relier, retirer un agenda Outlook ou Google, voir l'adresse du flux : le propriétaire et le bureau. */
   agendas: ["proprietaire", "bureau"],
+  /** Section 12 — Télécharger toutes les réservations et tous les visiteurs : un fichier complet des clients, le propriétaire seul. */
+  donnees: ["proprietaire"],
 } as const satisfies Record<string, readonly Role[]>;
 export type Partie = keyof typeof ACCES;
 

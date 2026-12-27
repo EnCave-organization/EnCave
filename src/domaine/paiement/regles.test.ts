@@ -98,6 +98,16 @@ describe("export CSV", () => {
     const ligne = releveCsv([l]).split("\r\n")[1];
     expect(ligne).toBe(`05.12.2026;Remboursement;-30.00;Carte;7;"'=HYPERLINK(""x"")";'@SUM(A1);"a\rb"`);
   });
+
+  it("le relevé garde exactement ses octets", () => {
+    const l: LigneReleve = { le: new Date("2026-12-05T10:00:00Z"), sens: "encaissement", montantCentimes: 4550, moyen: "twint", numero: 1001, nom: "Zoé ; \"Rey\"", offre: "-10 %", reference: "+41791234567" };
+    expect(releveCsv([l, { ...l, sens: "remboursement", montantCentimes: 5, moyen: null, nom: "Zoé", offre: "Dégustation", reference: "" }])).toBe(
+      "Date;Mouvement;Montant CHF;Moyen;Réservation;Visiteur;Offre;Référence\r\n" +
+        "05.12.2026;Encaissement;45.50;TWINT;1001;\"Zoé ; \"\"Rey\"\"\";'-10 %;'+41791234567\r\n" +
+        "05.12.2026;Remboursement;-0.05;;1001;Zoé;Dégustation;\r\n" +
+        ";Net;45.45;;;;;\r\n",
+    );
+  });
 });
 
 describe("mois du relevé", () => {

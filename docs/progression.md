@@ -33,7 +33,7 @@ maj: 2026-12-27
 
 **Agents**
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). Ensuite, l'export des réservations et des visiteurs pour « Avancer la roadmap ».
+- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). L'export des réservations et des visiteurs aussi (D-163). Ensuite, la fermeture d'un compte de cave pour « Avancer la roadmap ».
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
@@ -44,7 +44,7 @@ maj: 2026-12-27
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
-- [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre.
+- [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les deux fichiers de « Mes données » ouverts dans son Excel (D-163).
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive.
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
@@ -110,14 +110,15 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 **Dette technique**
 - Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
-- `src/db/reservations.test.ts`, « E3.9 — liste et recherche » (numéro « 1032 »), a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI ; cause non établie. Pour la routine « Ménage du code ».
+- `src/db/reservations.test.ts`, « E3.9 — liste et recherche » (numéro « 1032 »), a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI. Piste (relecture de la PR 198) : la langue de la base d'essai, rouge avec la locale `C`, vert avec `C.UTF-8`. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts`, « E5.8 — un visiteur très rapide », instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts`, « glisser la réservation vers un autre créneau », a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
 - `tests/e2e/connexion.spec.ts`, « une cave d'une autre personne reste introuvable », a échoué une fois en CI le 25.12.2026 sur la PR #169, texte seul : le code de connexion a été refusé (`erreur=faux`). Cause non établie ; à regarder d'abord, deux tests qui connectent la même personne en même temps. Pour la routine « Ménage du code ».
 - `src/db/connexion.test.ts` : une fois en local le 25.12.2026, tous les tests verts mais Vitest en échec, une connexion coupée par la suppression de la base d'essai (57P01, `src/db/base-de-test.ts`, `fermer`). Pour la routine « Ménage du code ».
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
-- Fermeture d'un compte de cave à prévoir. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo.
+- Fermeture d'un compte de cave à prévoir : l'effacement d'un visiteur laisse aujourd'hui en base la date et le texte de son accord pour les nouvelles. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo.
+- Session perdue sur une page restée ouverte : « Télécharger » (Mon compte, Paiements) échoue ou enregistre la page de connexion, sans rien dire à l'écran. Aucune donnée ne sort (relecture de la PR 198).
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:448`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
@@ -147,6 +148,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 27.12.2026 — Deux écrans ouverts ne s'effacent plus
 - Routine « Reste à faire » : les réglages et les modèles de messages enregistrés ailleurs entre-temps ne sont plus écrasés, et une valeur refusée laisse la saisie à l'écran. Une réponse à une demande réécrite par un collègue ne part plus dans son ancienne version. Reste le même remède pour les photos d'une offre (dette technique).
 
+### 26.12.2026 — La cave télécharge ses données
+- Routine « Avancer la roadmap » : dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs, deux fichiers pour Excel (D-163, [[produit/plans/export-donnees]]). Bureau et accueil n'y ont pas accès. Pas encore ouvert dans un vrai Excel suisse. Suite : la fermeture d'un compte de cave, à planifier.
+
 ### 26.12.2026 — L'application est sur encave.ch
 - Domaine déplacé de l'ancien projet Vercel vers `encave`, puis redéploiement : liens, codes QR et avis Stripe portent `encave.ch`. Les e-mails restent en mode test.
 - Référencement : chaque langue de la page d'une cave a son adresse pour Google (D-162). Search Console en cours de validation par Sam. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »), la vitrine n'en propose que deux.
@@ -157,12 +161,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 26.12.2026 — Trois finitions du premier mois
 - Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis deux jours, pour survivre à un soir manqué.
 
-### 26.12.2026 — Un bouton pour valider une cave
-- La page `/valider`, ouverte depuis l'e-mail d'alerte, publie une cave en attente sans passer par la base (D-161). Seule la boîte des alertes y entre. Après la mise en ligne : l'étape 1.8 du test de Sam peut passer par ce bouton.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 26.12.2026 — La page `/valider` publie une cave en attente, ouverte depuis l'e-mail d'alerte (D-161). L'étape 1.8 du test de Sam peut passer par ce bouton.
 - 26.12.2026 — Le bilan du mois part par e-mail le soir du 1er, et la cave peut l'arrêter (E4.8, D-160). **À faire avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail. Le premier peut arriver à l'adresse de test dès le 1er janvier.
 - 26.12.2026 — `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote ([[technique/infrastructure]]).
 - 26.12.2026 — Premier passage de la routine « Docs à jour » : documentation remise en accord avec le code et le registre.

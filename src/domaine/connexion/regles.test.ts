@@ -33,6 +33,9 @@ describe("connexion : règles", () => {
     expect(peutAcceder("accueil", "demandes")).toBe(false);
     expect(peutAcceder("accueil", "assistant")).toBe(true);
     expect(peutAcceder("bureau", "reglages_assistant")).toBe(false);
+    expect(peutAcceder("proprietaire", "donnees")).toBe(true);
+    expect(peutAcceder("bureau", "donnees")).toBe(false);
+    expect(peutAcceder("accueil", "donnees")).toBe(false);
   });
 
   it("ne suit après connexion qu'une adresse de l'application", () => {

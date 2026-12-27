@@ -1,7 +1,7 @@
 ---
 type: cadrage
 auteur: agent directeur-produit, contrôlé par le chef de cave
-maj: 2026-12-26
+maj: 2026-12-27
 statut: proposition, à relire par Sam
 ---
 
@@ -26,7 +26,7 @@ Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents teste
 | Tenir son samedi : liste, arrivées, absents, notes | En ligne | Rien pour démarrer | |
 | Faire préparer une réponse par l'assistant, en brouillon | En ligne, en collant un message | Un essai réel de chaque usage de l'IA avant la première cave (D-147) | Agent |
 | Demander de l'aide | En ligne : « Un souci ? » donne le téléphone et l'e-mail | Le délai de réponse le samedi | Sam |
-| Repartir avec ses données | Par une commande de l'agent | L'effacement d'un compte, à écrire avant qu'une cave parte | Agents |
+| Repartir avec ses données | Réservations et visiteurs : en ligne, dans « Mon compte » (D-163) | La fermeture d'un compte, à écrire avant qu'une cave parte | Agents |
 
 La première cave s'inscrit elle-même, Sam à côté d'elle (D-147). Elle reçoit l'assistant dès la première semaine : elle relit chaque réponse et l'envoie elle-même, rien ne part tout seul.
 
