@@ -1166,7 +1166,15 @@ maj: 2026-12-27
 **Décidé par :** Sam (flux git, une seule application, « je suis d'accord avec tout », 27.12.2026) ; agent pour l'étiquette et la démo privée.
 **Statut :** active ; bascule et sauvegarde de la base neuve faites le 27.12.2026
 
-<<<<<<< HEAD
+## D-168 · 27.12.2026 · Le logo d'EnCave : le C est la trace d'un verre de vin
+**Décision :** (1) Le logo est le nom « EnCave » en Young Serif, dont le C est la trace laissée par un pied de verre sur la nappe : un anneau régulier, une goutte. (2) Il est partout où EnCave parle : vitrine, application, connexion, inscription, pages légales, onglet du navigateur, icône de téléphone, image de partage. (3) Le loader est ce logo qui s'écrit. (4) La vitrine prend Young Serif pour ses grands titres, à la place de Fraunces ; sous 28 px, Hanken Grotesk. (5) Dans les e-mails aux caves, le nom est écrit, le C en cornalin, sans image. (6) La page d'une cave et les messages à ses visiteurs gardent le nom de la cave ; EnCave n'y paraît que dans l'onglet et le loader, comme avant.
+**Pourquoi :** Sam a choisi la trace de vin parmi dix pistes, puis cette version (« ma proposition préféré »), et demandé le 27.12.2026 de « l'adapter dans toute l'application, avec favicon et tout ». Beaucoup de boîtes mail bloquent les images, et le bilan validé n'en a aucune (D-158).
+**Alternatives écartées :** garder Fraunces à côté de Young Serif (deux polices à empattements qui se ressemblent) ; changer aussi les polices de l'application (Archivo, Geist), un travail à part ; un manifeste d'application : il donnerait aussi le nom « EnCave » au raccourci vers la page d'une cave.
+**Limites :** les registres des marques (Swissreg, TMview) n'ont pas été consultés : à faire avant d'imprimer ou de déposer. Le film de `/demo` montre encore les anciennes polices. Charte complète : fichiers du projet, `logo/version-2/`.
+**Précise :** D-055, D-095.
+**Décidé par :** Sam (le logo et sa pose partout) ; agent (points 3 à 6)
+**Statut :** active
+
 ## D-169 · 27.12.2026 · La cave repart aussi avec ses offres
 **Décision :** (1) « Mon compte » donne un troisième fichier CSV, les offres : une ligne par offre, brouillons et archivées comprises, avec prix, options, créneaux, toutes les dates, traductions et adresses des photos. (2) Mêmes règles que D-163 : le propriétaire seul, une ligne au journal, tout ce que la cave a saisi, sauf les limites ci-dessous. Les créneaux d'un ancien mode de réservation sortent avec « Ne sert plus ». (3) Avant de fermer une cave, télécharger ses offres seules ne compte pas comme avoir récupéré ses données.
 **Pourquoi :** les conditions promettent « tes offres, tes réservations et tes visiteurs ». Les offres ne sortaient qu'en JSON, par une commande.
@@ -1183,13 +1191,4 @@ maj: 2026-12-27
 **Limites :** rien n'a été essayé sur un vrai iPhone ou Android.
 **Précise :** D-145, D-152.
 **Décidé par :** Sam pour les points 1 et 2 (« Oui, annulations comprises », 27.12.2026) ; agent pour le point 3.
-=======
-## D-168 · 27.12.2026 · Le logo d'EnCave : le C est la trace d'un verre de vin
-**Décision :** (1) Le logo est le nom « EnCave » en Young Serif, dont le C est la trace laissée par un pied de verre sur la nappe : un anneau régulier, une goutte. (2) Il est partout où EnCave parle : vitrine, application, connexion, inscription, pages légales, onglet du navigateur, icône de téléphone, image de partage. (3) Le loader est ce logo qui s'écrit. (4) La vitrine prend Young Serif pour ses grands titres, à la place de Fraunces ; sous 28 px, Hanken Grotesk. (5) Dans les e-mails aux caves, le nom est écrit, le C en cornalin, sans image. (6) La page d'une cave et les messages à ses visiteurs gardent le nom de la cave ; EnCave n'y paraît que dans l'onglet et le loader, comme avant.
-**Pourquoi :** Sam a choisi la trace de vin parmi dix pistes, puis cette version (« ma proposition préféré »), et demandé le 27.12.2026 de « l'adapter dans toute l'application, avec favicon et tout ». Beaucoup de boîtes mail bloquent les images, et le bilan validé n'en a aucune (D-158).
-**Alternatives écartées :** garder Fraunces à côté de Young Serif (deux polices à empattements qui se ressemblent) ; changer aussi les polices de l'application (Archivo, Geist), un travail à part ; un manifeste d'application : il donnerait aussi le nom « EnCave » au raccourci vers la page d'une cave.
-**Limites :** les registres des marques (Swissreg, TMview) n'ont pas été consultés : à faire avant d'imprimer ou de déposer. Le film de `/demo` montre encore les anciennes polices. Charte complète : fichiers du projet, `logo/version-2/`.
-**Précise :** D-055, D-095.
-**Décidé par :** Sam (le logo et sa pose partout) ; agent (points 3 à 6)
->>>>>>> origin/main
 **Statut :** active
