@@ -19,7 +19,7 @@ maj: 2026-12-27
 | Délai | le site tombe : environ 5 minutes. La base seule tombe : 35 minutes au plus |
 | Prix | 0 CHF |
 
-**Pourquoi la base n'est pas regardée à chaque passage :** la base gratuite de Neon s'endort après 5 minutes et a droit à 100 heures de calcul par mois ([Neon](https://neon.com/docs/introduction/plans)). Un passage toutes les 5 minutes la garderait éveillée et épuiserait ces heures en 17 jours environ. La page l'interroge donc une fois par demi-heure. Quand elle est en panne, elle est redemandée à chaque passage, et l'alerte se lève dès qu'elle revient.
+**Pourquoi la base n'est pas regardée à chaque passage :** la base gratuite de Neon s'endort après 5 minutes et a droit à 100 heures de calcul par mois ([Neon](https://neon.com/docs/introduction/plans)). Un passage toutes les 5 minutes la garderait éveillée et épuiserait ces heures en 17 jours environ. La page l'interroge donc une fois par demi-heure, ce qui coûte environ 30 de ces 100 heures (calcul, à contrôler dans Neon une fois l'alerte branchée). Quand elle est en panne, elle est redemandée à chaque passage, et l'alerte se lève dès qu'elle revient.
 
 **Ce que ça ne voit pas :** un écran cassé, un e-mail qui ne part pas, un paiement bloqué. Pour ça, il y a la « Garde du soir » (`.claude/routines.md`).
 
