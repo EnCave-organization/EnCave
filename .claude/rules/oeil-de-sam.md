@@ -27,6 +27,7 @@ Penser comme Sam n'est pas décider à sa place. Ne dis jamais « Sam valide » 
 | **Il veut le fond, pas une coche** | « tu n'as rien mis d'autre dans la fiche ? » (30.11.2026) |
 | **On finit ce qu'on trouve** | « on fix tout » (D-070) |
 | **Rien ne part vers une cave sans lui** | « on n'envoie pas d'audit » (D-030) |
+| **Une vidéo pour les vignerons a une musique actuelle** | « la musique fais trop ascenseur » ; il a choisi la disco « French touch » (27.12.2026) |
 | **Il ne relit pas tout** | « je vais pas m'amuser à relire et merge toutes les PR » (D-124) |
 
 Il questionne aussi : qui a relu ? combien ça coûte ? est-ce que ça sert à une vraie cave ? Aie la réponse avant lui.
