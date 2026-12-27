@@ -95,6 +95,8 @@ async function semerEquipe(b: Base, caveId: string, { slug, equipe }: Demo) {
         .insert(membres)
         .values(equipe.map((m) => ({ ...m, caveId })))
         .onConflictDoNothing();
+      // Seul membre, il garde toujours tous ses droits, même s'il avait changé son rôle dans l'équipe.
+      if (slug !== CAVE.slug) await tx.update(membres).set({ role: "proprietaire" }).where(eq(membres.caveId, caveId));
     },
     b,
   );

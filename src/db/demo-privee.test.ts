@@ -12,7 +12,7 @@ import { avecCave, type Base } from "./client";
 import { ajouterMembre, demanderCode, listerMembres, verifierCode } from "./connexion";
 import { envoyerPourCave } from "./notifications";
 import { trouverCave } from "./offres";
-import { caves, messagesVisiteur, reservations, visiteurs } from "./schema";
+import { caves, membres, messagesVisiteur, reservations, visiteurs } from "./schema";
 import { demoReglee, remettreDemoAZero, RemiseRefusee, semer } from "./seed";
 
 vi.mock("@/connecteurs/brevo/client", () => ({ envoyerEmail: vi.fn(async () => ({ id: "1" })) }));
@@ -83,6 +83,15 @@ it("changer l'e-mail réglé ferme l'accès de l'ancien propriétaire", async ()
   vi.stubEnv("ENCAVE_DEMO_EMAIL", "bonne@example.com");
   expect(await semer(b)).toBe(id);
   expect((await listerMembres(id, b)).map((m) => m.email)).toEqual(["bonne@example.com"]);
+});
+
+it("le propriétaire qui s'était mis à l'accueil redevient propriétaire au semis suivant", async () => {
+  const id = await semer(b);
+  const autre = await ajouterMembre(id, { email: "anna@cave.example", nom: "Anna", role: "proprietaire" }, b);
+  expect(autre).toBeTruthy();
+  await avecCave(id, (tx) => tx.update(membres).set({ role: "accueil" }).where(eq(membres.email, EMAIL)), b);
+  await semer(b);
+  expect((await listerMembres(id, b)).map((m) => [m.email, m.role])).toEqual([[EMAIL, "proprietaire"]]);
 });
 
 it("changer l'adresse secrète déplace la démo : l'ancienne ne répond plus, aucune copie", async () => {
