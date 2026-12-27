@@ -23,7 +23,7 @@ statut: fait
 | Trace de la fermeture | Une ligne `cave_fermee` : lignes effacées par table, version et date des conditions acceptées | La preuve de l'effacement et du contrat, sans nom |
 | Comptabilité | Rien ne reste en base. Les paiements partent dans l'export et restent chez Stripe, sur le compte de la cave | EnCave n'encaisse rien et ne prend pas de commission : ce sont les pièces de la cave. À faire relire par le juriste |
 | Argent en route | Refus tant qu'un remboursement est `en_attente` ou qu'une page de paiement Stripe peut encore encaisser (31 minutes après le délai de 15), même si la réservation est annulée | La tâche du soir le règle seule. Après la fermeture, plus personne ne rembourse |
-| Visites à venir, messages en file, remboursements échoués | Listés, pas bloquants | La cave continue avec son carnet. Annuler écrirait aux visiteurs |
+| Visites à venir, messages pas encore partis (en file, ou en échec avec des essais restants), remboursements échoués | Listés, pas bloquants | La cave continue avec son carnet. Annuler écrirait aux visiteurs |
 | Équipe | Membres et retraits supprimés. Sessions et codes supprimés pour les adresses qui n'ont aucune autre cave | Une personne de deux caves garde sa session pour l'autre |
 | Photos (Vercel Blob) | Supprimées par préfixe `caves/<id>/`, après la validation en base | L'identifiant reste : une relance finit le travail |
 | Stripe, WhatsApp, agendas, Brevo | Liste affichée, à faire à la main | Agir chez un tiers revient à Sam ; le compte Stripe appartient à la cave |
@@ -57,6 +57,7 @@ Nom, identifiant, lignes par table, équipe (dont membres d'une autre cave), vis
 ## Tests
 **La liste**
 1. Sans `--confirmer` : comptes par table, visites à venir, équipe, hors base ; la base ne change pas, aucun fichier, rien au journal.
+1 bis. Un message en échec compte parmi les messages en file tant qu'il lui reste des essais.
 2. Cave inconnue, dossier dans un dépôt Git ou non vide : refus avant toute lecture.
 3. Cave de démonstration : refus même avec `--confirmer`.
 4. Un remboursement `en_attente` : refus, rien d'effacé, aucun fichier. Pareil pour une réservation `a_payer` encore tenue. Une `a_payer` expirée et un remboursement échoué ne bloquent pas.

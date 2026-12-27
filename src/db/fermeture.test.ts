@@ -9,6 +9,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 import { empreinte } from "@/domaine/connexion/regles";
+import { TENTATIVES_MAX } from "@/domaine/notifications/regles";
 import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { fluxReservations, jetonFlux } from "./agendas";
 import { creerBaseDeTest, URL_TEST } from "./base-de-test";
@@ -167,6 +168,15 @@ describe("la liste, sans confirmer", () => {
     expect(texte).not.toContain("Anna");
     expect(await toutLire(b)).toEqual(avant);
     expect(existsSync(dossier)).toBe(false);
+  });
+
+  it("1 bis. un message en échec compte comme pas parti tant qu'il lui reste des essais", async () => {
+    const cave = await caveComplete(b, "echecs", "+41791110101");
+    const messages = async () => (await fermerCave("echecs", dossierNeuf(), { b, maintenant: MAINTENANT, supprimerDossier: rien })).messages;
+    for (const [tentatives, attendu] of [[TENTATIVES_MAX - 1, 2], [TENTATIVES_MAX, 0]]) {
+      for (const t of [s.messagesVisiteur, s.messagesCave]) await b.update(t).set({ etat: "echec", tentatives }).where(eq(t.caveId, cave.id));
+      expect(await messages()).toBe(attendu);
+    }
   });
 
   it("2. refuse une cave inconnue, un dossier dans un dépôt Git ou non vide", async () => {

@@ -6,12 +6,13 @@
  */
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { and, desc, eq, exists, gt, gte, inArray, isNull, ne, notExists, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, exists, gt, gte, inArray, isNull, lt, ne, notExists, or, sql, type SQL } from "drizzle-orm";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 import { base, type Base, type Transaction } from "./client";
 import { ecrireExport, entrerDansLaCave, lireExport, sortirDuRoleApplicatif, TABLES_EXPORTEES, verifierDossier } from "./donnees-cave";
 import type { Cave } from "./offres";
+import { TENTATIVES_MAX } from "@/domaine/notifications/regles";
 import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { SESSION_MINUTES } from "./paiements";
 import * as s from "./schema";
@@ -147,6 +148,8 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
   await entrerDansLaCave(tx, cave.id);
   const { reservations: r, paiements: p, messagesVisiteur: mv, messagesCave: mc, demandes: d, journal: j } = s;
   const enFile = ["a_envoyer", "en_cours"] as const;
+  // Un message en échec repart le soir tant qu'il lui reste des essais : effacé avant, il ne partirait jamais.
+  const pasPartis = (t: typeof mv | typeof mc) => tx.$count(t, or(inArray(t.etat, [...enFile]), and(eq(t.etat, "echec"), lt(t.tentatives, TENTATIVES_MAX))));
   const aVenir = and(gte(r.date, dateLocale(maintenant)), inArray(r.statut, ["demandee", "confirmee"]));
   const remboursements = (etat: "en_attente" | "echoue") => tx.$count(p, and(eq(p.sens, "remboursement"), eq(p.etat, etat)));
 
@@ -166,7 +169,7 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
       aVenir: await tx.$count(r, aVenir),
       payees: await tx.$count(r, and(aVenir, exists(tx.select({ id: p.id }).from(p).where(and(eq(p.reservationId, r.id), eq(p.sens, "encaissement"), eq(p.etat, "reussi")))))),
     },
-    messages: (await tx.$count(mv, inArray(mv.etat, [...enFile]))) + (await tx.$count(mc, inArray(mc.etat, [...enFile]))) + (await tx.$count(d, inArray(d.envoi, [...enFile]))),
+    messages: (await pasPartis(mv)) + (await pasPartis(mc)) + (await tx.$count(d, inArray(d.envoi, [...enFile]))),
     remboursementsEchoues: await remboursements("echoue"),
     telechargement: dernier ? { le: dernier.le, depuis: await tx.$count(r, gt(r.modifieeLe, dernier.le)) } : null,
     blocages: [
