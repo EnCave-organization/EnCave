@@ -1193,14 +1193,22 @@ maj: 2026-12-27
 **Décidé par :** Sam pour les points 1 et 2 (« Oui, annulations comprises », 27.12.2026) ; agent pour le point 3.
 **Statut :** active
 
-## D-171 · 27.12.2026 · Chaque cave a sa page de confidentialité pour ses visiteurs
+## D-171 · 27.12.2026 · Les jours d'ouverture : un bouton dans la nouvelle offre, rien de coché d'avance
+**Décision :** (1) À l'étape des créneaux, un bouton « Mes jours d'ouverture » coche d'un toucher les jours où la cave reçoit. Aucun jour n'est coché d'avance. (2) Le bouton n'apparaît pas si la cave n'a pas donné ses jours, ou s'ils correspondent déjà à « Tous les jours », « En semaine » ou « Week-end ». (3) Les jours donnés à l'inscription se changent dans Réglages › Page de la cave. Les offres déjà créées ne bougent pas. (4) Aux premiers pas, rien ne change : les horaires de la première offre partent toujours de ces jours (D-099).
+**Pourquoi :** la spec D-091 voulait des jours cochés d'avance, mais Sam a demandé le contraire après son test : « je pense mieux de choisir rien et de vérifier au moin 1 jours sélectionné » (5.12.2026, D-106). Le bouton garde le gain de temps et respecte sa demande.
+**Alternatives écartées :** cocher les jours d'avance (refusé par Sam) ; changer aussi les offres existantes (une cave perdrait des créneaux sans l'avoir voulu).
+**Précise :** D-091, D-106.
+**Décidé par :** agent
+**Statut :** active
+
+## D-172 · 27.12.2026 · Chaque cave a sa page de confidentialité pour ses visiteurs
 **Décision :** `/r/<cave>/confidentialite`, en français, allemand et anglais, liée depuis la réservation. Elle nomme la cave comme responsable et dit à qui les données passent : EnCave et ses prestataires, l'assistant IA de la cave compris. La page `/confidentialite` d'EnCave reste celle des caves et du site.
 **Pourquoi :** le visiteur confie ses données à la cave, et il lit souvent l'allemand ou l'anglais. Écarté : une seule page commune (deux responsables mélangés), un texte que chaque cave écrit elle-même (elle ne le ferait pas).
 **Reste :** joindre les versions allemande et anglaise à la relecture du juriste.
 **Décidé par :** agent
 **Statut :** active
 
-## D-172 · 27.12.2026 · Un numéro de réservation propre à chaque cave, à partir de 1001
+## D-173 · 27.12.2026 · Un numéro de réservation propre à chaque cave, à partir de 1001
 **Décision :** chaque cave a son compteur, dans une table cloisonnée. Un déclencheur de la base pose le numéro. Aucun numéro déjà donné ne change. L'identifiant d'un événement d'agenda ne dépend plus du numéro.
 **Pourquoi :** avec un compteur commun, une cave lisait le volume des autres dans les trous (D-166, point 6). Le déclencheur couvre tous les chemins, y compris l'ancien code pendant la mise en ligne. Écarté : une séquence Postgres par cave (une à créer par inscription, et des trous après un échec) ; une colonne dans `caves` (lisible de toutes les caves) ; un préfixe par cave (plus long à dicter au téléphone).
 **Plan :** [[produit/plans/numero-reservation-par-cave]].

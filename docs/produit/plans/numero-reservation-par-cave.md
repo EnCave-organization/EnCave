@@ -7,7 +7,7 @@ statut: fait
 
 # Plan : un numéro de réservation propre à chaque cave
 
-> Avant, un seul compteur servait toutes les caves : une cave voyait le volume des autres dans les trous de ses numéros. Décision : D-172.
+> Avant, un seul compteur servait toutes les caves : une cave voyait le volume des autres dans les trous de ses numéros. Décision : D-173.
 
 **But :** chaque cave compte pour elle, à partir de 1001, sans doublon ni trou. **Aucun numéro déjà donné ne change**, donc rien à trancher par Sam.
 
