@@ -47,6 +47,7 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 - `ENCAVE_DEMO_EMAIL` : la seule personne qui entre dans le bureau, avec un code reçu par e-mail.
 - Changer l'une des deux puis redéployer déplace la démo, ou ferme l'ancien accès.
 - En `EMAILS_MODE=reel`, ses confirmations partent seulement si `EMAILS_ADRESSES_TEST` contient cette adresse. L'étape 7 de [[bascule-reel]] demande de retirer cette variable : à trancher à ce moment-là.
+- **Les comptes d'équipe fictifs n'entrent pas.** Réglages, Équipe y accepte des adresses en `.example`, mais aucune ne reçoit de code sur encave.ch (PR 214). Pour voir l'application comme le bureau ou l'accueil : Trois Murets, sur le dev.
 
 ## La bascule, dans cet ordre
 
