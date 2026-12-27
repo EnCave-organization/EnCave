@@ -14,7 +14,7 @@ import { PresentationRefusee, REGLES_PAGE_CAVE } from "@/domaine/page-cave/regle
 
 const COLONNES = {
   langues: caves.langues, histoire: caves.histoire, cepages: caves.cepages, gare: caves.gare, gareMinutes: caves.gareMinutes,
-  parkingPlaces: caves.parkingPlaces, accueilCars: caves.accueilCars, liens: caves.liens, siteWeb: caves.siteWeb,
+  parkingPlaces: caves.parkingPlaces, accueilCars: caves.accueilCars, liens: caves.liens, siteWeb: caves.siteWeb, joursOuverture: caves.joursOuverture,
 };
 
 /** `version` : l'empreinte affichée par le formulaire, refusée si la page a changé depuis. Rend la nouvelle. */
@@ -32,7 +32,7 @@ export async function enregistrerPresentation(caveId: string, s: SaisiePresentat
       if (version !== undefined && version !== empreintePresentation(avant)) throw new ReglagePerime();
       const [apres] = await tx
         .update(caves)
-        .set({ langues: [...s.langues], histoire, cepages: s.cepages, gare: s.gare.trim(), gareMinutes: s.gare.trim() ? s.gareMinutes : null, parkingPlaces: s.parkingPlaces, accueilCars: s.accueilCars, liens: s.liens, siteWeb: s.siteWeb })
+        .set({ langues: [...s.langues], histoire, cepages: s.cepages, gare: s.gare.trim(), gareMinutes: s.gare.trim() ? s.gareMinutes : null, parkingPlaces: s.parkingPlaces, accueilCars: s.accueilCars, liens: s.liens, siteWeb: s.siteWeb, joursOuverture: s.joursOuverture })
         .where(eq(caves.id, caveId))
         .returning(COLONNES);
       await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "page_cave", details: { langues: s.langues, histoire: Object.keys(histoire) } });

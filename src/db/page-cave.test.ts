@@ -53,6 +53,7 @@ function fauxStockage() {
 const photo = () => new Blob([new Uint8Array(1000)], { type: "image/jpeg" });
 
 const saisie: SaisiePresentation = {
+  joursOuverture: [4, 5, 6],
   langues: ["fr", "de"],
   histoire: { fr: "Depuis 1890.", de: "Seit 1890.", en: "  " },
   cepages: ["Petite Arvine", "Cornalin"],
@@ -95,7 +96,7 @@ describe("enregistrerPresentation (D-116)", () => {
     const apres = await enregistrerPresentation(c.id, saisie, b, affichee);
     expect(empreintePresentation((await trouverCave("page-onglets", b))!)).toBe(apres);
     await expect(enregistrerPresentation(c.id, { ...saisie, cepages: ["Gamay"], langues: ["fr"] }, b, affichee)).rejects.toThrow(ReglagePerime);
-    expect(await trouverCave("page-onglets", b)).toMatchObject({ cepages: saisie.cepages, langues: saisie.langues });
+    expect(await trouverCave("page-onglets", b)).toMatchObject({ cepages: saisie.cepages, langues: saisie.langues, joursOuverture: [4, 5, 6] });
     await enregistrerPresentation(c.id, { ...saisie, cepages: ["Gamay"] }, b, apres);
     expect((await trouverCave("page-onglets", b))!.cepages).toEqual(["Gamay"]);
   });

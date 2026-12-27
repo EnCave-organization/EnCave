@@ -26,6 +26,22 @@ it("la page a changé dans un autre onglet : rien n'est enregistré, et un formu
   expect(vi.mocked(enregistrerPresentation).mock.calls[0][3]).toBe("");
 });
 
+it("les jours d'ouverture se rangent ; aucun jour coché s'enregistre comme pas dit ; un jour inventé est refusé", async () => {
+  const jours = async (...choisis: string[]) => {
+    vi.mocked(enregistrerPresentation).mockClear();
+    const fd = new FormData();
+    fd.append("langues", "fr");
+    for (const j of choisis) fd.append("jours", j);
+    return enregistrerPageCave("cave", fd);
+  };
+  await jours("6", "2", "6");
+  expect(envoi().joursOuverture).toEqual([2, 6]);
+  await jours();
+  expect(envoi().joursOuverture).toBeNull();
+  expect(await jours("8")).toEqual({ erreur: "Choisis les jours dans la liste." });
+  expect(enregistrerPresentation).not.toHaveBeenCalled();
+});
+
 it("une langue décochée garde son histoire ; un champ vidé par la cave l'efface", async () => {
   const fd = new FormData();
   fd.append("langues", "fr");

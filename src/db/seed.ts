@@ -40,6 +40,7 @@ const CAVE = {
   offreAnnulationHeuresDefaut: 24,
   ageMaxEnfant: 15,
   horizonJours: 180,
+  joursOuverture: [2, 3, 4, 5, 6],
   demandeDelaiHeures: 48,
   // E4 : domaine réservé « .example », qui ne reçoit jamais d'e-mail (RFC 2606).
   email: "bonjour@trois-murets.example",

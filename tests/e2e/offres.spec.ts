@@ -50,7 +50,10 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await page.getByLabel("Heure à ajouter").blur();
   await expect(page.getByRole("button", { name: "Lundi 10:00" })).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("button", { name: /Ajouter l.heure/ })).toHaveCount(0);
-  for (const j of ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]) await page.getByRole("button", { name: `${j} 10:00` }).click();
+  // D-171 : un toucher met les jours où la cave reçoit (mardi à samedi), puis on ajoute le lundi.
+  await page.getByRole("button", { name: "Mes jours d'ouverture" }).click();
+  await expect(page.getByRole("button", { name: "Dimanche 10:00" })).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "Lundi 10:00" }).click();
   await expect(page.getByText("6 créneaux par semaine.", { exact: false })).toBeVisible();
   await page.getByLabel("Heure à ajouter").fill("15:00");
   await page.getByLabel("Heure à ajouter").blur();

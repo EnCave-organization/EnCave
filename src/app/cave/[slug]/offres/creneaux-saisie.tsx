@@ -35,6 +35,7 @@ export function CreneauxSaisie({
   surMode,
   capacite,
   autres,
+  joursOuverture = [],
   erreur,
   aujourdhui,
 }: {
@@ -43,6 +44,8 @@ export function CreneauxSaisie({
   surMode: (m: ModeDisponibilite) => void;
   capacite: string;
   autres: { id: string; titre: string }[];
+  /** D-099 — Les jours où la cave reçoit (1 = lundi). Un raccourci les met d'un geste ; rien n'est coché d'avance (retour de Sam, D-106, D-171). */
+  joursOuverture?: readonly number[];
   erreur?: string;
   /** Aujourd'hui en heure suisse (donné par le serveur), minimum du champ date. */
   aujourdhui: string;
@@ -88,6 +91,9 @@ export function CreneauxSaisie({
       xs.map((h) => (h.heure !== heure ? h : { ...h, jours: h.jours.includes(jour) ? h.jours.filter((j) => j !== jour) : [...h.jours, jour].sort() })),
     );
 
+  // Les mêmes jours que « Tous les jours » ou « En semaine » : un bouton de plus ne dirait rien.
+  const doublon = RACCOURCIS.some(([, jours]) => jours.join() === joursOuverture.join());
+  const raccourcis = joursOuverture.length && !doublon ? [["Mes jours d'ouverture", joursOuverture] as const, ...RACCOURCIS] : RACCOURCIS;
   const horaires = heures.flatMap((h) => h.jours.map((jour) => ({ jour, heure: h.heure })));
   const parSemaine = creneauxParSemaine(horaires);
   return (
@@ -113,7 +119,7 @@ export function CreneauxSaisie({
         <>
           {heures.length > 0 && (
             <div className="cr-raccourcis" role="group" aria-label="Appliquer à toutes les heures">
-              {RACCOURCIS.map(([nom, jours]) => (
+              {raccourcis.map(([nom, jours]) => (
                 <button key={nom} type="button" className="ec-btn ec-btn--sm" onClick={() => setHeures((xs) => xs.map((h) => ({ ...h, jours: [...jours] })))}>
                   {nom}
                 </button>

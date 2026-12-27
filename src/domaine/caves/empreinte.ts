@@ -10,14 +10,17 @@ import type { PresentationCave } from "@/domaine/page-cave/regles";
 export type MentionsEnBase = { raisonSociale: string; formeJuridique: string; adresse: string; conditionsParticulieres: string };
 
 /** Ce que la cave enregistre d'un coup depuis le formulaire de sa page (les photos ont leurs propres actions). */
-export type SaisiePresentation = Pick<PresentationCave, "langues" | "histoire" | "cepages" | "gare" | "gareMinutes" | "parkingPlaces" | "accueilCars" | "liens" | "siteWeb">;
+export type SaisiePresentation = Pick<PresentationCave, "langues" | "histoire" | "cepages" | "gare" | "gareMinutes" | "parkingPlaces" | "accueilCars" | "liens" | "siteWeb"> & {
+  /** D-099 — Les jours où la cave reçoit (1 = lundi), proposés en créant une offre. `null` : pas dit. */
+  joursOuverture: number[] | null;
+};
 
 const empreinte = (valeurs: unknown[]) => createHash("sha256").update(JSON.stringify(valeurs)).digest("hex");
 
 export const empreinteMentions = (c: MentionsEnBase) => empreinte([c.raisonSociale, c.formeJuridique, c.adresse, c.conditionsParticulieres]);
 
 export const empreintePresentation = (c: SaisiePresentation) =>
-  empreinte([c.langues, LANGUES.map((l) => c.histoire[l] ?? ""), c.cepages, c.gare, c.gareMinutes, c.parkingPlaces, c.accueilCars, c.liens, c.siteWeb]);
+  empreinte([c.langues, LANGUES.map((l) => c.histoire[l] ?? ""), c.cepages, c.gare, c.gareMinutes, c.parkingPlaces, c.accueilCars, c.liens, c.siteWeb, c.joursOuverture]);
 
 export type ReglagesMessagesEnBase = { email: string | null; telephone: string | null; signature: string; alertes: readonly string[]; bilanDuMois: boolean; lienAvisGoogle: string };
 

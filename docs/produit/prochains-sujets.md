@@ -31,11 +31,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-| | Quoi | Peut partir |
-|---|---|---|
-| 1 | Les jours d'ouverture proposés d'avance dans une nouvelle offre (D-091) | maintenant |
-
-Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
+File vide depuis le 27.12.2026 : l'alerte est dessinée et validée (D-170), le fichier des offres (D-169) et les jours d'ouverture (D-171) sont codés. Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
 **Pas à coder maintenant**
 - **Attend la première cave, maquette validée :** l'alerte sur le téléphone (sujet 5).

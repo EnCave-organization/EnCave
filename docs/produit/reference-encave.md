@@ -162,6 +162,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - Les prix sont en CHF, TVA incluse.
 - Une langue peut arriver après la publication (D-141) : dès que son texte est relu et qu'il a un titre, « Enregistrer » la publie, et le message le dit. Aucune langue publiée n'est retirée ensuite par EnCave, sauf si la cave refait le deuxième pas de l'inscription en changeant le français : la langue revient quand elle la relit ; un texte à relire n'est jamais montré, le visiteur lit alors le français.
 - La cave règle ses langues dans Réglages, « Page de la cave » (le français reste toujours). Quand elle en ajoute une, ses offres publiées dont le texte est déjà relu s'affichent aussi dans cette langue.
+- La cave donne ses jours d'ouverture à l'inscription et les change au même endroit. Dans une nouvelle offre, « Mes jours d'ouverture » les coche d'un toucher ; aucun jour n'est coché d'avance (D-171).
 
 **Critères d'acceptation**
 
