@@ -289,6 +289,7 @@ export const TEXTES_LIEN: Record<
     confirmerRetrait: string;
     demandeRefusee: string;
     demandeRetiree: string;
+    demandeInactive: string;
     demandeRetireeOk: string;
     confirmee: string;
     annuleeOk: string;
@@ -324,6 +325,7 @@ export const TEXTES_LIEN: Record<
     confirmerRetrait: "Oui, retirer",
     demandeRefusee: "La cave n'a pas pu accepter votre demande.",
     demandeRetiree: "Vous avez retiré cette demande.",
+    demandeInactive: "Cette demande n'est plus active.",
     demandeRetireeOk: "Demande retirée. La cave est prévenue et vous recevez un message de confirmation.",
     confirmee: "Réservation confirmée",
     annuleeOk: "Réservation annulée. La cave est prévenue et vous recevez un message de confirmation.",
@@ -357,6 +359,7 @@ export const TEXTES_LIEN: Record<
     confirmerRetrait: "Ja, zurückziehen",
     demandeRefusee: "Der Weinkeller konnte Ihre Anfrage leider nicht annehmen.",
     demandeRetiree: "Sie haben diese Anfrage zurückgezogen.",
+    demandeInactive: "Diese Anfrage ist nicht mehr aktiv.",
     demandeRetireeOk: "Anfrage zurückgezogen. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
     confirmee: "Buchung bestätigt",
     annuleeOk: "Storniert. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
@@ -390,6 +393,7 @@ export const TEXTES_LIEN: Record<
     confirmerRetrait: "Yes, withdraw",
     demandeRefusee: "The cellar was unable to accept your request.",
     demandeRetiree: "You have withdrawn this request.",
+    demandeInactive: "This request is no longer active.",
     demandeRetireeOk: "Request withdrawn. The cellar has been notified and a confirmation is on its way to you.",
     confirmee: "Booking confirmed",
     annuleeOk: "Booking cancelled. The cellar has been notified and a confirmation is on its way to you.",
@@ -415,8 +419,8 @@ export const TEXTES_LIEN: Record<
   },
 };
 
-/** Ce que lit le visiteur quand sa visite n'aura pas lieu : réservation annulée, demande refusée ou demande retirée. */
-export function phraseSansVisite(langue: Langue, r: { statut: StatutReservation; jamaisConfirmee: boolean }): string {
+/** Ce que lit le visiteur quand sa visite n'aura pas lieu : réservation annulée, demande refusée ou retirée. Un doublon écarté par la cave n'est pas un refus (D-068). */
+export function phraseSansVisite(langue: Langue, r: { statut: StatutReservation; jamaisConfirmee: boolean; ecarteeParErreur: boolean }): string {
   const t = TEXTES_LIEN[langue];
-  return !r.jamaisConfirmee ? t.annulee : r.statut === "annulee_visiteur" ? t.demandeRetiree : t.demandeRefusee;
+  return !r.jamaisConfirmee ? t.annulee : r.ecarteeParErreur ? t.demandeInactive : r.statut === "annulee_visiteur" ? t.demandeRetiree : t.demandeRefusee;
 }

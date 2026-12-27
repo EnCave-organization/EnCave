@@ -17,7 +17,7 @@ import { caves, offreOptions, offreTextes, offres, journal, reservations } from 
 import { creneauxDuJour } from "@/domaine/calendrier/regles";
 import { etatLien, type EtatLien, type PayeVisiteur } from "@/domaine/notifications/regles";
 import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/choix";
-import { MOTIF_VISITEUR, type EtatDevis, type OptionReservee, type StatutReservation } from "@/domaine/reservations/regles";
+import { MOTIF_ERREUR, MOTIF_VISITEUR, type EtatDevis, type OptionReservee, type StatutReservation } from "@/domaine/reservations/regles";
 
 export type ReservationVisiteur = {
   id: string;
@@ -29,6 +29,8 @@ export type ReservationVisiteur = {
   statut: StatutReservation;
   /** Une demande refusée ou retirée avant d'être confirmée. */
   jamaisConfirmee: boolean;
+  /** La cave l'a écartée comme doublon ou erreur de saisie, sans prévenir le visiteur (D-068). */
+  ecarteeParErreur: boolean;
   devis: EtatDevis | null;
   montantCentimes: number | null;
   /** Les options prises (E1.5), dans la langue affichée. */
@@ -91,6 +93,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         langue: r.langue,
         statut: r.statut,
         jamaisConfirmee: !!refus,
+        ecarteeParErreur: r.motifAnnulation === MOTIF_ERREUR,
         devis: r.devis,
         montantCentimes: r.montantCentimes,
         options: optionsReserveesDans({ options, textes: t ? [t] : [] }, prises, langue),

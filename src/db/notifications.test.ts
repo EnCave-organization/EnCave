@@ -364,11 +364,13 @@ describe("E4.3 — lien personnel", () => {
       await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut }).where(eq(reservations.id, id)), b);
       return id;
     };
-    const [refusee, retiree, annulee] = [await poser("demandee"), await poser("demandee"), await poser("confirmee")];
+    const [refusee, retiree, annulee, doublon] = [await poser("demandee"), await poser("demandee"), await poser("confirmee"), await poser("demandee")];
     await annulerReservation(cave.id, refusee, "Météo", "", b, MAINTENANT);
     await annulerParVisiteur(cave, await jetonDe(cave, retiree), MAINTENANT, b);
     await annulerReservation(cave.id, annulee, "Météo", "", b, MAINTENANT);
-    expect(await lire(refusee)).toMatchObject({ statut: "annulee_cave", jamaisConfirmee: true });
+    await annulerReservation(cave.id, doublon, MOTIF_ERREUR, "", b, MAINTENANT);
+    expect(await lire(doublon)).toMatchObject({ jamaisConfirmee: true, ecarteeParErreur: true });
+    expect(await lire(refusee)).toMatchObject({ statut: "annulee_cave", jamaisConfirmee: true, ecarteeParErreur: false });
     expect(await lire(retiree)).toMatchObject({ statut: "annulee_visiteur", jamaisConfirmee: true });
     expect(await lire(annulee)).toMatchObject({ statut: "annulee_cave", jamaisConfirmee: false });
     const message = async (id: string) => (await apercuMessage(cave, (await messagesDe(cave, id)).find((m) => m.type === "annulation")!.id, b))!.sujet;

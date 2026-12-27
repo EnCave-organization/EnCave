@@ -4,7 +4,7 @@ import PageLienPersonnel from "./page";
 
 // E4.3 — Un client en retard ou perdu ouvre son lien après l'heure de la visite.
 const visite = {
-  id: "r", jamaisConfirmee: false, numero: 12, langue: "fr", etat: "passee", statut: "confirmee", offreTitre: "Dégustation", typeOffre: "degustation", date: "2027-01-05", heure: "10:00",
+  id: "r", jamaisConfirmee: false, ecarteeParErreur: false, numero: 12, langue: "fr", etat: "passee", statut: "confirmee", offreTitre: "Dégustation", typeOffre: "degustation", date: "2027-01-05", heure: "10:00",
   personnes: 2, lieu: "Caveau", infosPratiques: "Parking derrière la cave", options: [], prixDevisCentimes: null, montantCentimes: null,
   paye: { centimes: 0, moyen: null }, annulationGratuiteHeures: 24, autresHeures: [],
 };
@@ -62,6 +62,13 @@ it.each([
   await ouvrir("2027-01-04T09:00:00+01:00");
   expect(screen.getByText(texte)).toBeVisible();
   expect(!!screen.queryByText(/Votre demande/)).toBe(jamaisConfirmee);
+});
+
+it("un doublon écarté par la cave ne se lit pas comme un refus", async () => {
+  r = { ...visite, etat: "annulee", statut: "annulee_cave", jamaisConfirmee: true, ecarteeParErreur: true };
+  await ouvrir("2027-01-04T09:00:00+01:00");
+  expect(screen.getByText("Cette demande n'est plus active.")).toBeVisible();
+  expect(screen.queryByText(/n'a pas pu accepter/)).toBeNull();
 });
 
 it("une demande en attente se retire, elle ne s'annule pas", async () => {

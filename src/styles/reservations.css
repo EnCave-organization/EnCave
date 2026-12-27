@@ -29,7 +29,7 @@
 .ag-resa{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;gap:6px}
 .ag-resa li{display:flex;align-items:center;gap:var(--space-2);padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:13px;line-height:18px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 /* Toute la ligne ouvre la fiche (≥ 44 px au doigt), pas seulement le nom. */
-.ag-resa li{position:relative;min-height:var(--touch-min)}
+.ag-resa li{position:relative;min-height:var(--touch-min);-webkit-touch-callout:none}
 .ag-resa li a::after{content:"";position:absolute;inset:0}
 .ag-resa li a{flex:1;min-width:0;color:var(--ink);text-decoration:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Deux pastilles : le nom prend sa ligne, elles se suivent dessous. */
