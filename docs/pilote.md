@@ -1,6 +1,6 @@
 ---
 type: suivi
-maj: 2026-12-26
+maj: 2026-12-27
 ---
 
 # Ce qui manque avant la première cave pilote
@@ -41,7 +41,8 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 - ~~une semaine jouée par les testeurs dans une cave ordinaire, recopier le carnet sans écrire aux clients, cacher ce qui ne marche pas chez une vraie cave~~ : fait le 25.12.2026 ;
 - ~~les mesures du premier jour, une démo qui n'envoie jamais de vrai e-mail (D-152)~~ : fait le 25.12.2026 ;
 - ~~le domaine `encave.ch`, avant d'imprimer un code QR~~ : fait le 26.12.2026 ;
-- un essai réel de chaque usage de l'IA : traduction, dictée, assistant.
+- un essai réel de chaque usage de l'IA : traduction, dictée, assistant ;
+- les corrections du pack validé par Sam le 27.12.2026 (D-166), dont un numéro de réservation propre à chaque cave : file « pack premières caves » de [[produit/prochains-sujets]].
 
 La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 

@@ -8,20 +8,37 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** un numéro de réservation propre à chaque cave, avant la deuxième (« Avancer la roadmap »).
+> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La suite avance en parallèle, dans une deuxième file.
 > 3. **À te montrer :** la maquette de l'alerte sur le téléphone.
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
-## La file des codeurs
-> Recoupée le 25.12.2026 avec les corrections du pilote et [[produit/preparer-la-suisse]] (D-152). Les lettres renvoient aux PR de [[produit/plans/mvp-suite]], qui ont leurs tests : pas besoin de rappeler le `planificateur`. La PR qui finit une ligne la retire d'ici. « Pris » : un thread y travaille, une routine n'y touche pas.
+## Les deux files des codeurs
+> Deux files depuis le 27.12.2026 (D-166), une par codeur. Chacun prend la première ligne libre de la sienne et ne touche pas à l'autre. « Pris » : un thread y travaille, une routine n'y touche pas. La PR qui finit une ligne la retire d'ici.
+> **Aucun merge de code tant que la séparation d'encave.ch et du dev n'est pas finie.** Ensuite, tout part sur `main` (dev) ; encave.ch se met à jour à la demande de Sam ou du chef de cave.
 
-**À coder, dans cet ordre**
+**Codeur « pack premières caves »** (prioritaire ; routine « Reste à faire »). Le contenu du pack : [[produit/mvp]].
 
-| | Quoi | Peut partir | Qui |
-|---|---|---|---|
-| – | Un numéro de réservation propre à chaque cave | avant la deuxième cave, à planifier | Avancer la roadmap |
+| | Quoi | Peut partir |
+|---|---|---|
+| 1 | Garder le texte français quand la traduction d'une réponse échoue | après la séparation |
+| 2 | Un lien vers la confidentialité sur la page de réservation, dans les trois langues | après la séparation |
+| 3 | Ne plus envoyer de code de connexion à une fausse adresse en `.example` | après la séparation |
+| 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord | après la séparation, avant la première cave |
+| 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | après la séparation |
+| 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail, avec Sam | après la séparation |
+| 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | après la séparation, avec l'accord de Sam pour chaque geste dans Neon ou Vercel |
+
+**Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
+
+| | Quoi | Peut partir |
+|---|---|---|
+| 1 | Dessiner l'alerte sur le téléphone (sujet 5), à montrer à Sam | maintenant, aucun code |
+| 2 | Un fichier des offres lisible par la cave, promis par les conditions (sujet 7) | après la séparation |
+| 3 | Les jours d'ouverture proposés d'avance dans une nouvelle offre (D-091) | après la séparation |
+
+Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'alerte sur le téléphone (sujet 5).

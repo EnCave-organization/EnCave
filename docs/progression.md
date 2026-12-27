@@ -33,7 +33,7 @@ maj: 2026-12-27
 
 **Agents**
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). L'export des réservations et des visiteurs (D-163) et la fermeture d'un compte (D-164) aussi. Ensuite, un numéro de réservation propre à chaque cave, avant la deuxième, pour « Avancer la roadmap ».
+- [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. Aucun merge de code tant que la séparation d'encave.ch et du dev n'est pas finie.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore : les conditions le promettent, il ne sort qu'en JSON.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -122,8 +122,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Session perdue sur une page restée ouverte : « Télécharger » (Mon compte, Paiements) échoue ou enregistre la page de connexion, sans rien dire à l'écran. Aucune donnée ne sort (relecture de la PR 198).
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
-- Numéros de réservation communs à toutes les caves (`src/db/schema.ts:448`) : deux caves voient le volume de l'autre dans les trous. Avant la deuxième cave, dans la file des codeurs (D-152) : ne pas prendre ici.
-- Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait.
+- Numéros de réservation communs à toutes les caves (`src/db/schema.ts:448`) : deux caves voient le volume de l'autre dans les trous. Avant la première cave, dans la file « pack premières caves » (D-166).
+- Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait. Dans la file « pack premières caves » (D-166).
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) : n'y mettre aucun secret.
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
 - Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
@@ -146,6 +146,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 27.12.2026 — Le pack des premières caves
+- Sam a validé le pack (D-166, [[produit/mvp]]) et veut deux codeurs : un pour le pack, un pour la suite. Deux files dans [[produit/prochains-sujets]]. La séparation d'encave.ch et du dev passe avant, avec lui.
+
 ### 27.12.2026 — Ce que ChatGPT dit des trois caves pilotes
 - Après le oui de Sam : cinq questions à trois assistants IA (D-165). Dans les six réponses aux questions générales, aucune des trois caves n'est proposée ([[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
 
@@ -158,13 +161,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 26.12.2026 — La cave télécharge ses données
 - Routine « Avancer la roadmap » : dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs, deux fichiers pour Excel (D-163, [[produit/plans/export-donnees]]). Bureau et accueil n'y ont pas accès. Pas encore ouvert dans un vrai Excel suisse.
 
-### 26.12.2026 — L'application est sur encave.ch
-- Domaine déplacé de l'ancien projet Vercel vers `encave`, puis redéploiement : liens, codes QR et avis Stripe portent `encave.ch`. Les e-mails restent en mode test.
-- Référencement : chaque langue de la page d'une cave a son adresse pour Google (D-162). Search Console en cours de validation par Sam. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »), la vitrine n'en propose que deux.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 26.12.2026 — L'application est sur `encave.ch`, codes QR et avis Stripe compris ; chaque langue de la page d'une cave a son adresse pour Google (D-162), Search Console validée le 27.12. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »).
 - 26.12.2026 — Module essayé sur WordPress 7.2 : bouton, calendrier et réservation marchent. Pas essayé : Wix et WordPress.com.
 - 26.12.2026 — Trois finitions du premier mois : fermeture qui nomme les réservations à prévenir, contact déjà connu signalé, alerte du soir sans fausse alarme (PR 195).
 - 26.12.2026 — La page `/valider` publie une cave en attente d'un bouton (D-161).

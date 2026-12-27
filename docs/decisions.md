@@ -1147,3 +1147,12 @@ maj: 2026-12-27
 **Précise :** D-030, D-112, D-148.
 **Décidé par :** Sam (« oui all good », 27.12.2026) pour montrer la page ; agent pour son contenu.
 **Statut :** active
+
+## D-166 · 27.12.2026 · Le pack des premières caves, et deux codeurs
+**Décision :** (1) Les premières caves reçoivent toutes le même pack, celui de [[produit/mvp]], avec paiement sur place. L'alerte sur le téléphone n'en fait pas partie. (2) On construit sur le dev et on passe sur encave.ch quand c'est stable. Après l'arrivée de la cave, on améliore le pack avec elle et la suite continue sur le dev. (3) L'ordre : la séparation d'encave.ch et du dev, puis le pack en priorité, et la suite en parallèle. (4) Un codeur « pack premières caves » et un codeur « projet ». (5) Chacun a sa file en tête de [[produit/prochains-sujets]] et son thread, avec le même agent `codeur`. La routine « Reste à faire » suit la file du pack, « Avancer la roadmap » suit celle du projet. (6) Le numéro de réservation propre à chaque cave passe avant la première cave.
+**Pourquoi :** Sam, 27.12.2026 : « quand je parle de gel je parle vraiement de définir le "pack" de fonctionnalité pour la / les premières caves », puis « je suis d'accord avec tout ». Deux files évitent que la suite retarde le pack et que deux codeurs prennent la même tâche. Changer les numéros est plus simple tant qu'aucune vraie cave n'a de réservations.
+**« Stable » veut dire :** tests verts, `verificateur` favorable, parcours touché rejoué sur le dev, aucun défaut bloquant ouvert.
+**Alternatives écartées :** arrêter les mises en production (première lecture de l'agent, refusée par Sam) ; deux nouveaux agents, alors que seule la file change.
+**Précise :** D-142, D-146 et D-152 (point 9 : avant la première cave au lieu de la deuxième).
+**Décidé par :** Sam pour les points 1 à 4 ; agent pour les points 5 et 6, le 6 figurant dans la page que Sam a acceptée.
+**Statut :** active
