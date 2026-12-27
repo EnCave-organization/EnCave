@@ -204,6 +204,13 @@
       "when": 1798278733781,
       "tag": "0028_bilan_du_mois",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798365488938,
+      "tag": "0029_fermeture",
+      "breakpoints": true
     }
   ]
 }

@@ -8,10 +8,9 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** la fermeture d'un compte de cave (« Avancer la roadmap »).
-> 3. **Ensuite :** un numéro de réservation propre à chaque cave, avant la deuxième.
-> 4. **À te montrer :** la maquette de l'alerte sur le téléphone.
-> 5. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
+> 2. **À prendre en premier :** un numéro de réservation propre à chaque cave, avant la deuxième (« Avancer la roadmap »).
+> 3. **À te montrer :** la maquette de l'alerte sur le téléphone.
+> 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
@@ -22,7 +21,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| – | Fermeture d'un compte de cave, par une commande (sujet 7) | tout de suite, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
 | – | Un numéro de réservation propre à chaque cave | avant la deuxième cave, à planifier | Avancer la roadmap |
 
 **Pas à coder maintenant**
@@ -65,19 +63,8 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
-### 7. Repartir avec ses données
-**État :** les deux fichiers sont en ligne depuis le 26.12.2026 (D-163). Reste la fermeture, à planifier, avant qu'une cave puisse partir.
-
-**Le problème.** Au bilan, la cave dit non et demande ses réservations et ses clients. Elle les télécharge elle-même depuis « Mon compte ». Mais l'accord de pilote promet aussi l'effacement, que rien ne sait faire.
-- **D'où on le sait :** référence, section 9. Vérifié : `pnpm cave:exporter` existe, aucune commande n'efface une cave entière. L'effacement d'un visiteur laisse la date et le texte de son accord pour les nouvelles : à régler dans la même PR.
-
-**Ce qui change pour la cave.** La fermeture est une commande de l'agent, à écrire, lancée à chaque fois avec l'accord écrit de Sam : elle exporte, puis efface. Le journal garde les faits, sans les noms ni les e-mails.
-
-**Réussi quand :** le fichier s'ouvre avec les accents et les numéros intacts ; sur le terrain, une cave effacée ne laisse aucune donnée personnelle, et la cave voisine est intacte.
-
-**Remarquable :** pouvoir dire « tu repars avec tout, d'un bouton » avant que la cave ne signe.
-
-**Hors sujet :** import, export programmé, bouton « Supprimer ma cave ».
+### 7. Repartir avec ses données : fait
+Les deux fichiers sont dans « Mon compte » (D-163), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon, avec les précautions de [[technique/infrastructure]]. **Reste un écart :** les conditions promettent aussi un fichier des offres, qui ne sort qu'en JSON. À prendre si une cave part, ou avec « Reste à faire ».
 
 ### Déjà notés ailleurs
 - **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après la maquette de l'alerte. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
@@ -97,7 +84,7 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **L'essai :** cinq questions à trois assistants, en français et en allemand. On note les caves citées et les erreurs. À faire avant que la première cave colle son lien, sinon le point de départ est perdu.
 - **Le résultat :** quinze réponses, comparées aux pages publiques des caves ([la page à montrer](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave ; questions et relevé dans [[recherche/releve-assistants-ia-2026-12-27]]).
   - Questions générales : dix-huit caves proposées en six réponses, aucune des trois caves pilotes. La Cave du Vieux Pressoir revient cinq fois, et ses heures du samedi sont reprises à chaque fois.
-  - Ardévaz : heures et prix justes, mais aucun assistant ne donne toutes les formules, et ChatGPT oublie celle à 20 CHF.
+  - Ardévaz : prix justes. Heures justes aussi, sauf que Gemini ajoute « dès 9 h » le samedi, alors que la cave ouvre à 9 h 45. Aucun assistant ne donne toutes les formules, et ChatGPT oublie celle à 20 CHF.
   - Cave du Portail : les trois donnent la route de la Gare 19, l'adresse écrite sur son site. Pour ses Caves ouvertes, la cave donne rendez-vous route de la Forêt 4. Les heures se contredisent d'un annuaire à l'autre.
   - Pierre-Elie Carron : contacts justes, ni heures ni prix, car ils ne sont publiés nulle part où nous avons regardé.
   - Pour ces deux caves, Gemini écrit que la dégustation est « souvent » offerte en cas d'achat, sans source.

@@ -4,7 +4,7 @@ import { dateSuisse, phrasePrecedent } from "./inscription";
 import { trouverCave } from "./offres";
 import { caves, journal, messagesVisiteur, registreCaves, reservations } from "./schema";
 
-/** Une suspension garde la fiche. Seul un refus, définitif, la libère. */
+/** Une suspension garde la fiche. Seul un refus, définitif, la libère (ou la fermeture du compte, D-164). */
 export async function deciderInscription(slug: string, validation: "validee" | "refusee" | "en_attente", b: Base, maintenant = new Date(), par?: string) {
   const cave = await trouverCave(slug, b);
   if (!cave) return false;
@@ -56,7 +56,7 @@ async function decisionsDe(tx: Transaction, caveId: string) {
 /**
  * Ce qu'EnCave lit avant de valider une cave. L'adresse montrée est celle confirmée par code à l'ouverture, lue au journal :
  * la cave peut changer `caves.email` et son équipe avant d'être vérifiée, jamais son journal.
- * Un passage par cave en attente et par cave refusée, donc quelques-uns : la page ne sert qu'à EnCave.
+ * Un passage par cave en attente, refusée ou fermée, donc quelques-uns : la page ne sert qu'à EnCave.
  */
 export async function cavesAValider(b: Base = base()): Promise<CaveAValider[]> {
   return b.transaction(async (tx) => {
@@ -65,13 +65,13 @@ export async function cavesAValider(b: Base = base()): Promise<CaveAValider[]> {
         registreSlug: caves.registreSlug, registreNom: registreCaves.nom, registreSite: registreCaves.site })
       .from(caves)
       .leftJoin(registreCaves, eq(registreCaves.slug, caves.registreSlug))
-      .where(and(inArray(caves.validation, ["en_attente", "refusee"]), eq(caves.demonstration, false)))
+      .where(and(inArray(caves.validation, ["en_attente", "refusee", "fermee"]), eq(caves.demonstration, false)))
       .orderBy(asc(caves.creeeLe));
     const attente = lignes.filter((l) => l.validation === "en_attente");
-    // La dernière décision prise sur chaque fiche du registre, par une cave refusée depuis.
+    // La dernière décision prise sur chaque fiche du registre, par une cave refusée ou fermée depuis.
     const precedents = new Map<string, { action: string; le: Date }>();
     if (attente.some((l) => l.registreSlug)) {
-      for (const { id } of lignes.filter((l) => l.validation === "refusee")) {
+      for (const { id } of lignes.filter((l) => l.validation !== "en_attente")) {
         for (const d of await decisionsDe(tx, id)) {
           const deja = d.registre ? precedents.get(d.registre) : undefined;
           if (d.registre && d.action !== "ouverte" && (!deja || d.le > deja.le)) precedents.set(d.registre, d);

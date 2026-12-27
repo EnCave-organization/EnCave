@@ -59,10 +59,10 @@ function slugPris(e: unknown): boolean {
 export const dateSuisse = (d: Date) => d.toLocaleDateString("fr-CH", { timeZone: "Europe/Zurich" });
 export const phrasePrecedent = (d: { action: string; le: Date }) => `Fiche déjà ${d.action === "refusee" ? "refusée" : "suspendue"} le ${dateSuisse(d.le)}`;
 
-/** Seul un refus libère une fiche suspendue. Le journal est cloisonné, y compris pour le propriétaire.
+/** Un refus ou une fermeture (D-164) libère une fiche suspendue. Le journal est cloisonné, y compris pour le propriétaire.
  * On ne lit que la décision concernant la fiche demandée, avant de déclarer la nouvelle cave. */
 async function precedent(tx: Transaction, slug: string) {
-  const refusees = await tx.select({ id: caves.id }).from(caves).where(eq(caves.validation, "refusee"));
+  const refusees = await tx.select({ id: caves.id }).from(caves).where(inArray(caves.validation, ["refusee", "fermee"]));
   let dernier: { action: string; le: Date } | undefined;
   for (const { id } of refusees) {
     await tx.execute(sql`select set_config('app.cave_id', ${id}, true)`);

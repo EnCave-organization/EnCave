@@ -130,8 +130,9 @@ export const caves = pgTable("caves", {
   /** E6.1 — Le numéro tel que Meta l'affiche (« +41 79 123 45 67 ») et le compte WhatsApp Business (WABA). */
   whatsappNumero: text(),
   whatsappCompte: text(),
+  /** `fermee` : compte fermé et vidé (`src/db/fermeture.ts`) ; la ligne reste parce que son journal pointe sur elle. */
+  validation: text({ enum: ["en_attente", "validee", "refusee", "fermee"] }).notNull().default("validee"),
   /** D-099 — Comment la cave est arrivée : ouverte à la main, ou inscrite seule. Seules les caves inscrites ont le premier jour guidé. */
-  validation: text({ enum: ["en_attente", "validee", "refusee"] }).notNull().default("validee"),
   origine: origineCave().notNull().default("manuelle"),
   /** D-099 — La fiche du registre que la cave a reprise : une fiche ne s'ouvre qu'une fois. */
   registreSlug: text().unique().references(() => registreCaves.slug, { onDelete: "restrict" }),

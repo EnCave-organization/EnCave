@@ -1130,6 +1130,15 @@ maj: 2026-12-27
 **Décidé par :** agent
 **Statut :** active
 
+## D-164 · 27.12.2026 · Une cave qui part est exportée, puis effacée par une commande
+**Décision :** (1) `pnpm cave:fermer` écrit toutes les données de la cave dans des fichiers, puis les efface, en une seule fois : tout passe, ou rien. Sans `--confirmer`, elle montre seulement ce qu'elle ferait. (2) Chaque vraie fermeture demande l'accord écrit de Sam. (3) Il reste une ligne « Cave fermée » et un journal daté, sans le nom ni l'e-mail de personne de la cave : la preuve de l'effacement. (4) Aucun paiement n'est gardé chez EnCave : ils partent dans l'export et restent chez Stripe, sur le compte de la cave. (5) Un remboursement en attente, ou une page de paiement encore ouverte, bloque la fermeture. Une visite à venir ne la bloque pas, elle est annoncée. (6) L'adresse de la page et la fiche du registre se libèrent. (7) Effacer un visiteur supprime aussi son accord pour recevoir des nouvelles.
+**Pourquoi :** les conditions promettent l'effacement sous 30 jours, et rien ne savait le faire. EnCave n'encaisse rien pour la cave : les pièces comptables des visites sont les siennes.
+**Alternatives écartées :** un bouton « Supprimer ma cave » (un geste sans retour, pour un cas rare) ; supprimer aussi la dernière ligne (on perdrait la preuve) ; garder les paiements en base (il faudrait garder les réservations avec) ; annuler les visites à venir (cela écrirait aux visiteurs).
+**Limites :** essayée sur une base locale, pas sur Neon ni sur le vrai stockage des photos. Stripe, WhatsApp, agendas et Brevo se font à la main. Une cave fermée alors qu'elle était suspendue ou refusée laisse au journal l'identifiant public de la fiche du registre visée, sans le nom ni l'e-mail de l'inscrit : la même fiche ne se republie pas seule. La lecture « rien à garder pour la comptabilité » est à confirmer par le juriste.
+**Précise :** D-159, D-163.
+**Décidé par :** agent
+**Statut :** active
+
 ## D-165 · 27.12.2026 · On montre aux vignerons ce que les assistants IA disent de leur cave
 **Décision :** (1) Sam montre à un vigneron, assis avec lui, ce que ChatGPT, Gemini et Perplexity répondent sur sa cave. (2) Rien ne lui est envoyé. (3) La page dit ce qui est faux, ce qui manque et ce qu'il peut corriger lui-même. Elle ne promet pas qu'EnCave le fera mieux citer : c'est H-33, pas encore mesurée.
 **Pourquoi :** le vigneron voit sa propre cave, pas un argument. Et le relevé doit exister avant que la première cave diffuse son lien, sinon il n'y a plus de point de départ.

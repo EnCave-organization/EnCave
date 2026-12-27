@@ -79,9 +79,19 @@ La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` pu
 **En commande**, pour le reste : le chef de cave les lance avec `DATABASE_URL_UNPOOLED` (ou `DATABASE_URL`) dans l'environnement.
 
 - `pnpm cave:exporter <slug> <dossier>` : un fichier JSON par table de la cave, dans un dossier vide hors de tout dépôt Git. Sans jeton ni secret de prestataire. Les photos restent des adresses Vercel Blob.
-- `pnpm cave:effacer-visiteur <slug> <e-mail ou téléphone> [--inclure=<id,id>] [--confirmer]` : sans `--confirmer`, liste seulement, dont les visites à venir (leur lien d'annulation ne marchera plus) et les fiches probablement liées (même nom, même téléphone ou e-mail proche). Ces fiches ne sont effacées que si leur identifiant est donné à `--inclure`. Avec `--confirmer`, anonymise le visiteur, ses réservations, messages, demandes et motifs de remboursement ; numéros, dates, montants et références restent ; l'action est au journal.
+- `pnpm cave:effacer-visiteur <slug> <e-mail ou téléphone> [--inclure=<id,id>] [--confirmer]` : sans `--confirmer`, liste seulement, dont les visites à venir (leur lien d'annulation ne marchera plus) et les fiches probablement liées (même nom, même téléphone ou e-mail proche). Ces fiches ne sont effacées que si leur identifiant est donné à `--inclure`. Avec `--confirmer`, anonymise le visiteur, ses réservations, messages, demandes et motifs de remboursement, et supprime ses accords pour recevoir des nouvelles ; numéros, dates, montants et références restent ; l'action est au journal.
+- `pnpm cave:fermer <slug> <dossier> [--confirmer]` : ferme le compte d'une cave (D-164). Sans `--confirmer`, liste seulement. Voir plus bas.
 - **L'effacement ne touche pas** : les copies de sauvegarde (30 jours), Stripe, Brevo, la boîte e-mail et le WhatsApp de la cave, ses agendas reliés, le texte libre des blocages et fermetures.
-- La fermeture d'un compte (supprimer une cave) n'existe pas encore.
+
+**Fermer le compte d'une cave (D-164).** Seulement avec sa demande écrite et l'accord écrit de Sam, pour chaque cave. Rien ne se récupère ensuite, sauf depuis une sauvegarde de moins de 30 jours.
+1. Sur la base de production seulement, poser aussi `BLOB_READ_WRITE_TOKEN` : sans lui, les photos ne sont ni vérifiées ni supprimées, et une cave qui en a est refusée.
+2. Lancer sans `--confirmer` et lire la liste : ce qui bloque (un remboursement en attente, une page de paiement encore ouverte), les visites à venir, et si la cave a téléchargé ses fichiers depuis « Mon compte ». Sinon, l'inviter à le faire, et à récupérer ses photos : l'export n'en garde que l'adresse.
+3. Relancer avec `--confirmer`. Les fichiers JSON vont dans le dossier donné, puis tout est effacé. Il reste une ligne « Cave fermée » et un journal sans nom.
+4. Faire à la main ce que la commande affiche : Stripe, WhatsApp, agendas, historique de Brevo.
+5. Noter la fermeture dans [[sauvegarde]], « Fermetures des 30 derniers jours ».
+6. Le lendemain, relancer une fois `pnpm cave:fermer fermee-<id> <autre dossier> --confirmer` : un message ou un réglage enregistré pendant la fermeture part aussi. Sans `--confirmer`, la liste ne montre pas un réglage réécrit.
+
+Pour s'entraîner : `scripts/terrain-essai.sh fermer <slug> <dossier> [--confirmer]`. **Avant la première vraie fermeture**, l'essayer sur une branche Neon : elle n'a tourné que sur une base locale. **Jamais le `BLOB_READ_WRITE_TOKEN` de production sur une copie de la base :** les identifiants sont les mêmes, les vraies photos partiraient. Prendre un stockage d'essai, ou une cave factice sans photo créée sur la branche, sans jeton.
 
 ## Bilan d'une cave (D-152)
 

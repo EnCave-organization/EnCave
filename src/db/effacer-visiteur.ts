@@ -21,7 +21,7 @@ async function principal() {
     }
     console.table(r.visiteurs);
     console.table(r.reservations);
-    console.log(`Demandes : ${r.demandes}. Messages au visiteur : ${r.messages}. Alertes à la cave : ${r.alertes}.`);
+    console.log(`Demandes : ${r.demandes}. Messages au visiteur : ${r.messages}. Alertes à la cave : ${r.alertes}. Accords : ${r.accords}.`);
     for (const x of r.reservations) if (x.avertissement) console.log(`Attention, n° ${x.numero} : ${x.avertissement}. La cave ne pourra plus le prévenir ni le rappeler.`);
     if (r.liees.length) {
       console.log("Fiches probablement liées, NON comprises. Vérifie, puis ajoute --inclure=<id,id> pour les effacer aussi :");

@@ -1,4 +1,4 @@
-import { and, eq, gte, notInArray } from "drizzle-orm";
+import { and, eq, gte, ne, notInArray } from "drizzle-orm";
 import { TENTATIVES_MAX } from "@/domaine/notifications/regles";
 import { sansCave, type Base, type Transaction } from "./client";
 import { caves, demandes, messagesCave, messagesVisiteur, paiements } from "./schema";
@@ -6,10 +6,10 @@ import type { Cave } from "./offres";
 
 export type Bilan = { fait: number; echec: number; alertes: string[] };
 
-/** Une cave en erreur ne doit ni disparaître du bilan ni arrêter les suivantes. */
+/** Les caves fermées sont sautées : elles n'ont plus rien. Une cave en erreur ne doit ni disparaître du bilan ni arrêter les suivantes. */
 export async function pourChaqueCave(traiter: (cave: Cave, bilan: Bilan) => Promise<number>, b?: Base): Promise<Bilan> {
   const bilan: Bilan = { fait: 0, echec: 0, alertes: [] };
-  const toutes = await sansCave((tx) => tx.select().from(caves), b);
+  const toutes = await sansCave((tx) => tx.select().from(caves).where(ne(caves.validation, "fermee")), b);
   for (const cave of toutes) {
     try {
       bilan.fait += await traiter(cave, bilan);
