@@ -101,6 +101,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Pas de changement des réglages globaux de Windows ; une correction locale d'abord.
 - Lire Vercel par le connecteur seulement : `vercel env ls` sans session a ouvert une demande d'accès chez lui.
 - Son critère pour le produit : beau, bien fait, utile, rapide et sécurisé.
+- La mise en production vient de lui : un thread s'arrête au dev et ne la propose pas (D-174).
 - Ses goûts et ses retours, avec ses mots : `.claude/rules/oeil-de-sam.md`.
 
 **À reprendre** (par la routine « Reste à faire », ou quand Sam le demande, D-142)
@@ -152,6 +153,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Nouvelle offre : « Mes jours d'ouverture » coche les jours de la cave d'un toucher, rien n'est coché d'avance (D-171). Trois petites finitions restent dans la file « projet ».
 
 ### 27.12.2026 — Le logo d'EnCave
+- Sam : « ouais c'est top ». Le logo reste sur le dev jusqu'à ce qu'il demande une mise en production (D-174).
 - Sam a choisi le logo (le C est la trace d'un verre de vin) et l'a voulu partout (D-168) : vitrine, application, connexion, onglet, icône de téléphone, partage, e-mails aux caves. Les grands titres de la vitrine passent en Young Serif.
 - Reste : regarder les registres des marques avant d'imprimer ou de déposer ; refaire le film de `/demo` avec le logo.
 

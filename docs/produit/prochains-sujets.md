@@ -16,7 +16,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 ## Les deux files des codeurs
 > Deux files depuis le 27.12.2026 (D-166), une par codeur. Chacun prend la première ligne libre de la sienne et ne touche pas à l'autre. « Pris » : un thread y travaille, une routine n'y touche pas ; une ligne qui a une PR ouverte compte comme prise. La PR qui finit une ligne la retire d'ici.
-> Tout part sur `main` (dev.encave.ch) ; encave.ch se met à jour à la demande de Sam ou du chef de cave (D-167).
+> Tout part sur `main` (dev.encave.ch) ; encave.ch se met à jour quand Sam le demande (D-174).
 
 **Codeur « pack premières caves »** (prioritaire ; routine « Reste à faire »). Le contenu du pack : [[produit/mvp]].
 
