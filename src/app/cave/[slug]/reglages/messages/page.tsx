@@ -1,17 +1,15 @@
-import { MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { ChevronRight } from "lucide-react";
-import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
-import { Toast } from "@/composants/toast";
 import { compterEnvois, lireModeles } from "@/db/notifications";
 import { ALERTES_REGLABLES, configEnvoi, configPourCave, LIBELLES_MODE_ENVOI, type EtatEnvoi } from "@/domaine/notifications/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { LIBELLES_MESSAGE, TYPES_MESSAGE } from "@/domaine/reservations/choix";
-import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { empreinteMessages } from "@/domaine/caves/empreinte";
 import { caveOu404 } from "../../donnees";
 import { enregistrerReglages } from "../actions";
+import { FormulaireReglage } from "../formulaire-reglage";
 import { OngletsReglages } from "../onglets";
-import { messageDe } from "@/lib/message";
 
 export const metadata = { title: "Messages · Réglages · EnCave" };
 
@@ -26,8 +24,6 @@ const QUAND: Record<(typeof TYPES_MESSAGE)[number], string> = {
   remerciement: "Le lendemain d'une visite, avec le lien pour un avis Google une fois par an. Jamais aux absents",
 };
 
-const ERREURS: Record<string, string> = { email: "Cette adresse e-mail n'est pas valable.", avis: MESSAGE_LIEN_AVIS, telephone: MESSAGES_RESERVATION.telephoneCave };
-
 function bilan(etat: EtatEnvoi, n: number) {
   const s = n > 1 ? "s" : "";
   const texte = {
@@ -39,13 +35,11 @@ function bilan(etat: EtatEnvoi, n: number) {
 }
 
 /** E4.4 à E4.6 — Réglages, Messages (maquette : reglages/messages). */
-export default async function PageReglagesMessages({ params, searchParams }: PageProps<"/cave/[slug]/reglages/messages">) {
+export default async function PageReglagesMessages({ params }: PageProps<"/cave/[slug]/reglages/messages">) {
   const { slug } = await params;
-  const q = await searchParams;
   const cave = await caveOu404(slug, "messages");
   const [{ modeles }, { etats: compte, sansEmail }] = await Promise.all([lireModeles(cave.id), compterEnvois(cave.id)]);
   const mode = configPourCave(configEnvoi(process.env), cave.demonstration).mode;
-  const erreur = messageDe(ERREURS, q.erreur);
   const bilans = (Object.keys(compte) as EtatEnvoi[]).filter((e) => compte[e] > 0).map((e) => bilan(e, compte[e]));
   if (sansEmail) bilans.push(`${sansEmail} client${sansEmail > 1 ? "s" : ""} sans e-mail`);
 
@@ -64,11 +58,6 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
           {bilans.length > 0 ? `Jusqu'ici : ${bilans.join(", ")}.` : "Aucun message pour l'instant."}
         </span>
       </div>
-      {erreur && (
-        <div className="banner banner--attention" role="alert">
-          <span className="t">{erreur}</span>
-        </div>
-      )}
       <div className="detail">
         <section className="stack">
           <section className="ec-card">
@@ -103,7 +92,13 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
         <aside className="stack">
           <section className="ec-card">
             <h2 className="ec-card-title">Alertes et expéditeur</h2>
-            <form action={enregistrerReglages.bind(null, slug)} className="form">
+            <FormulaireReglage
+              enregistrer={enregistrerReglages.bind(null, slug)}
+              version={empreinteMessages(cave)}
+              adresse={`/cave/${slug}/reglages/messages`}
+              fait="Réglages enregistrés."
+              className="form"
+            >
               <fieldset className="ec-field">
                 <legend className="ec-label">Ce que la cave reçoit par e-mail</legend>
                 <div className="chips">
@@ -140,17 +135,10 @@ export default async function PageReglagesMessages({ params, searchParams }: Pag
                   Dans Google Business Profile, touche « Demander des avis » et copie le lien. Il part avec le merci du lendemain, une fois par an et par visiteur. Vide : pas d&apos;invitation.
                 </span>
               </label>
-              <div className="sh-foot" style={{ marginTop: 0 }}>
-                <button type="submit" className="ec-btn ec-btn--primary">
-                  Enregistrer
-                </button>
-                <AttenteEnvoi />
-              </div>
-            </form>
+            </FormulaireReglage>
           </section>
         </aside>
       </div>
-      {q.fait === "reglages" && <Toast texte="Réglages enregistrés." />}
     </>
   );
 }

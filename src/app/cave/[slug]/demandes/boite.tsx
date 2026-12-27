@@ -9,6 +9,7 @@ import { retardEnJours } from "@/domaine/jour/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { ETATS_A_TRAITER, CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMANDE, type CanalDemande, type EtatDemande } from "@/domaine/demandes/choix";
 import type { Analyse } from "@/domaine/demandes/analyse";
+import { empreinteReponse } from "@/domaine/caves/empreinte";
 import { LANGUE_DE_SAISIE, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
@@ -50,6 +51,7 @@ const MESSAGE_AUTO_ESSAI = "Demande simple : la réponse est prête en automatiq
 const ERREURS: Record<string, string> = {
   vide: "Le message ou la réponse est vide.",
   deja: "Cette demande a déjà une réponse.",
+  changee: "Cette demande a changé entre-temps, dans un autre onglet ou par quelqu'un d'autre. Rien n'est parti d'ici. Relis-la avant de répondre.",
   creneau: "Ce créneau n'a pas été proposé, ou la demande n'attend plus de confirmation.",
   traduction: "L'IA n'a pas pu traduire. Réessaie, ou écris directement dans la langue du visiteur.",
   introuvable: "Cette demande n'existe pas.",
@@ -147,10 +149,12 @@ const ecriteParLaCave = (d: FicheDemande) => !!d.reponseFr && !d.creneauxPropose
 /** La réponse écrite par la cave : en français, l'assistant traduit (E6.4, règle « dans la langue du visiteur »). */
 function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titre: string }) {
   const etranger = d.langue !== LANGUE_DE_SAISIE;
+  const version = empreinteReponse(d);
   return (
     <section className="ec-card">
       <h2 className="ec-card-title">{titre}</h2>
-      <form action={ecrireReponse.bind(null, slug, d.id)} className="form">
+      <form key={version} action={ecrireReponse.bind(null, slug, d.id)} className="form">
+        <input type="hidden" name="version" value={version} />
         <textarea
           className="ec-input"
           name="reponse"
@@ -188,13 +192,16 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
       const debut = instantDepuis(c.date, c.heure);
       return debut && debut <= maintenant;
     });
+    // La clé : une version plus récente remplace aussi le texte affiché, jamais l'empreinte seule.
+    const version = empreinteReponse(d);
     return (
       <section className="ec-card">
         <h2 className="ec-card-title">
           Réponse proposée <span className="ec-tag ec-tag--ai">{ecriteParLaCave(d) ? "Traduite par l'IA" : "Brouillon de l'assistant"}</span>
         </h2>
         {passee && <p className="banner banner--attention" role="alert">La date proposée est passée. Écris une nouvelle réponse.</p>}
-        <form action={envoyerReponse.bind(null, slug, d.id)} className="form">
+        <form key={version} action={envoyerReponse.bind(null, slug, d.id)} className="form">
+          <input type="hidden" name="version" value={version} />
           <textarea readOnly={passee} className="ec-input" name="reponse" rows={Math.min(14, Math.max(5, (d.reponse ?? "").split("\n").length + 1))} defaultValue={d.reponse ?? ""} required aria-label="Réponse au visiteur" />
           {d.langue !== LANGUE_DE_SAISIE && (
             <div className="ib-fr">

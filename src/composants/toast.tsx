@@ -12,8 +12,8 @@ import { useEffect, useState } from "react";
 export const DUREE_MESSAGE_MS = 4200;
 export const DUREE_MESSAGE_AVEC_ANNULER_MS = 7000;
 
-/** Les paramètres d'adresse qui ne servent qu'à afficher ce message. */
-const PARAMS_MESSAGE = ["fait", "plus", "rf", "refus"] as const;
+/** Les paramètres d'adresse qui ne servent qu'à afficher ce message, ou le refus d'avant, réglé par le geste qui l'affiche. */
+const PARAMS_MESSAGE = ["fait", "plus", "rf", "refus", "erreur"] as const;
 
 export function Toast({ texte, annuler }: { texte: string; annuler?: React.ReactNode }) {
   const [visible, setVisible] = useState(true);

@@ -5,7 +5,6 @@ import { exigerAccesAction } from "@/app/acces";
  * Chaque action vérifie d'abord la personne connectée et son rôle (D-075).
  */
 import { redirect } from "next/navigation";
-import { MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
 import { revalidatePath } from "next/cache";
 import { regenererJetonFlux, relierAgenda, retirerAgenda, synchroniserAgendas } from "@/db/agendas";
 import { DELAI_SYNCHRO_MS } from "@/domaine/agendas/choix";
@@ -15,33 +14,33 @@ import { enregistrerModele, enregistrerReglagesMessages, ReglageRefuse, retablir
 import { TYPES_ALERTE, type TypeAlerte } from "@/domaine/notifications/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
 import { TYPES_MESSAGE, type TypeMessage } from "@/domaine/reservations/choix";
-import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { ReglagePerime } from "@/domaine/caves/empreinte";
+import type { ResultatReglage } from "./formulaire-reglage";
 
 const cave = (slug: string) => exigerAccesAction(slug, "messages");
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const reglages = (slug: string) => `/cave/${slug}/reglages/messages`;
 
-/** Une saisie refusée revient avec une clé (jamais de texte libre dans l'adresse). */
-async function faire(chemin: string, slug: string, ecrire: () => Promise<void>, fait: string) {
+/** Le formulaire reste à l'écran : une saisie refusée, ou un réglage enregistré ailleurs entre-temps, ne l'efface pas. */
+async function enregistrer(slug: string, ecrire: () => Promise<string>): Promise<ResultatReglage> {
+  let version: string;
   try {
-    await ecrire();
+    version = await ecrire();
   } catch (e) {
-    if (e instanceof ReglageRefuse) redirect(`${chemin}?erreur=${e.message.includes("e-mail") ? "email" : e.message === MESSAGE_LIEN_AVIS ? "avis" : e.message === MESSAGES_RESERVATION.telephoneCave ? "telephone" : "vide"}`);
+    if (e instanceof ReglageRefuse) return { erreur: e.message };
+    if (e instanceof ReglagePerime) return { perimee: true };
     throw e;
   }
   revalidatePath(`/cave/${slug}`, "layout");
-  redirect(`${chemin}?fait=${fait}`);
+  return { version };
 }
 
-export async function enregistrerReglages(slug: string, fd: FormData) {
+export async function enregistrerReglages(slug: string, fd: FormData): Promise<ResultatReglage> {
   const c = await cave(slug);
   const alertes = fd.getAll("alertes").map(String).filter((a): a is TypeAlerte => (TYPES_ALERTE as readonly string[]).includes(a));
-  await faire(
-    reglages(slug),
-    slug,
-    () => enregistrerReglagesMessages(c.id, { email: texte(fd, "email"), telephone: texte(fd, "telephone"), signature: texte(fd, "signature"), alertes, bilanDuMois: fd.has("bilanDuMois"), lienAvisGoogle: texte(fd, "lienAvisGoogle") }),
-    "reglages",
+  return enregistrer(slug, () =>
+    enregistrerReglagesMessages(c.id, { email: texte(fd, "email"), telephone: texte(fd, "telephone"), signature: texte(fd, "signature"), alertes, bilanDuMois: fd.has("bilanDuMois"), lienAvisGoogle: texte(fd, "lienAvisGoogle") }, undefined, texte(fd, "version")),
   );
 }
 
@@ -50,23 +49,32 @@ function verifierModele(type: string, langue: string): [TypeMessage, Langue] {
   return [type as TypeMessage, langue as Langue];
 }
 
-export async function enregistrerModeleAction(slug: string, type: string, langue: string, fd: FormData) {
+export async function enregistrerModeleAction(slug: string, type: string, langue: string, fd: FormData): Promise<ResultatReglage> {
   const c = await cave(slug);
   const [t, l] = verifierModele(type, langue);
-  await faire(`${reglages(slug)}/${t}/${l}`, slug, () => enregistrerModele(c.id, t, l, { sujet: texte(fd, "sujet"), texte: texte(fd, "texte") }), "modele");
+  return enregistrer(slug, () => enregistrerModele(c.id, t, l, { sujet: texte(fd, "sujet"), texte: texte(fd, "texte") }, undefined, texte(fd, "version")));
 }
 
-export async function retablirModeleAction(slug: string, type: string, langue: string) {
+export async function retablirModeleAction(slug: string, type: string, langue: string, version: string) {
   const c = await cave(slug);
   const [t, l] = verifierModele(type, langue);
-  await faire(`${reglages(slug)}/${t}/${l}`, slug, () => retablirModele(c.id, t, l), "retabli");
+  let suite = "fait=retabli";
+  try {
+    await retablirModele(c.id, t, l, undefined, version);
+  } catch (e) {
+    if (!(e instanceof ReglagePerime)) throw e;
+    suite = "erreur=change";
+  }
+  revalidatePath(`/cave/${slug}`, "layout");
+  // `le` change à chaque fois : le formulaire repart de ce qui est en base, même rétabli deux fois de suite.
+  redirect(`${reglages(slug)}/${t}/${l}?${suite}&le=${Date.now()}`);
 }
 
 /* ---------- E2.6 — Agendas reliés (Outlook, Google) et flux des réservations ---------- */
 
 const pageAgendas = (slug: string) => `/cave/${slug}/reglages/agenda`;
 
-/** Comme `faire`, pour les agendas : le résultat revient dans l'adresse par une clé (jamais de texte libre, jamais l'adresse de l'agenda). */
+/** Pour les agendas : le résultat revient dans l'adresse par une clé (jamais de texte libre, jamais l'adresse de l'agenda). */
 function terminerAgendas(slug: string, resultat: { cle: string } | { erreur: string }): never {
   if ("erreur" in resultat) redirect(`${pageAgendas(slug)}?erreur=${resultat.erreur}`);
   revalidatePath(`/cave/${slug}`, "layout");
