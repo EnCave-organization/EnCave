@@ -22,6 +22,7 @@ import { libererPourToutes } from "./paiements";
 import { creerReservation } from "./reservations";
 import * as s from "./schema";
 import { pourChaqueCave } from "./soir";
+import { cavesAValider, deciderInscription } from "./validation";
 import { caveDuNumero } from "./whatsapp";
 
 const MAINTENANT = new Date("2026-12-01T08:00:00Z");
@@ -156,7 +157,7 @@ describe("la liste, sans confirmer", () => {
     const dossier = dossierNeuf();
     const f = await fermerCave("liste", dossier, { b, maintenant: MAINTENANT, supprimerDossier: rien });
     expect(f).toMatchObject({
-      confirme: false, cave: { id: cave.id, nom: "Cave liste", slug: "liste", validation: "validee" }, equipe: { total: 2, ailleurs: 0 }, visites: { aVenir: 1, payees: 1 }, messages: 1, blocages: [],
+      confirme: false, cave: { id: cave.id, nom: "Cave liste", slug: "liste" }, equipe: { total: 2, ailleurs: 0 }, visites: { aVenir: 1, payees: 1 }, messages: 1, blocages: [],
       horsBase: { stripe: "acct_liste", whatsapp: "+41791110001", agendas: 1, flux: true, photos: 3 },
     });
     expect(f.lignes).toMatchObject({ offres: 2, reservations: 1, visiteurs: 1, membres: 2, whatsapp_jetons: 1 });
@@ -164,17 +165,8 @@ describe("la liste, sans confirmer", () => {
     expect(texte).toContain("Rien n'a été modifié");
     expect(texte).toContain("acct_liste");
     expect(texte).not.toContain("Anna");
-    expect(texte).not.toContain("À montrer à Sam");
     expect(await toutLire(b)).toEqual(avant);
     expect(existsSync(dossier)).toBe(false);
-  });
-
-  it("1 bis. prévient quand la cave est suspendue ou refusée : son antécédent va disparaître", async () => {
-    const cave = await caveComplete(b, "douteuse", "+41791110101");
-    for (const validation of ["en_attente", "refusee"] as const) {
-      await b.update(s.caves).set({ validation }).where(eq(s.caves.id, cave.id));
-      expect(texteFermeture(await fermerCave("douteuse", dossierNeuf(), { b, maintenant: MAINTENANT, supprimerDossier: rien }))).toContain("À montrer à Sam");
-    }
   });
 
   it("2. refuse une cave inconnue, un dossier dans un dépôt Git ou non vide", async () => {
@@ -593,6 +585,29 @@ describe("ce qui casse", () => {
     expect(await restes(b, cave.id)).toEqual([]);
     expect(await b.select().from(s.journal).where(and(eq(s.journal.caveId, cave.id), ne(s.journal.action, "cave_fermee"), sql`(auteur is not null or details <> '{}')`))).toEqual([]);
     expect(await toutLire(b, voisine.id)).toEqual(avantVoisine);
+  });
+
+  it.each([["suspendue", ["en_attente"]], ["refusée", ["en_attente", "refusee"]]] as const)("27 bis. une cave %s puis fermée : la même fiche ne se republie pas seule, même après une relance", async (quoi, decisions) => {
+    const nom = quoi === "suspendue" ? "suspecte" : "usurpee";
+    const cave = await caveComplete(b, nom, "+41792220227");
+    for (const d of decisions) await deciderInscription(nom, d, b, MAINTENANT, `claire@${nom}.example`);
+    await fermer(nom);
+    await fermer(`fermee-${cave.id}`);
+    const lignes = await b.select().from(s.journal).where(and(eq(s.journal.caveId, cave.id), ne(s.journal.action, "cave_fermee")));
+    expect(lignes.every((l) => l.auteur === null)).toBe(true);
+    expect(lignes.filter((l) => Object.keys(l.details as object).length).map((l) => [l.action, l.details])).toEqual(expect.arrayContaining([["suspendue", { registre: `fiche-${nom}` }]]));
+    expect(JSON.stringify(lignes)).not.toContain("@");
+    const r = await ouvrirCave({ email: `claire@${nom}.example`, saisie: { nom: `Cave ${nom}`, commune: "Fully", site: "", prenom: "Claire", nomFamille: "X" }, registreSlug: `fiche-${nom}`, ip: "10.0.0.2", b, env: {} });
+    expect(r).toMatchObject({ etat: "ouverte", automatique: false, antecedent: expect.any(String) });
+    expect((await cavesAValider(b)).find((c) => c.slug === nom)?.antecedent).toEqual(expect.any(String));
+  });
+
+  it("27 ter. une cave suspendue puis validée est en règle : rien ne reste de la suspension", async () => {
+    const cave = await caveComplete(b, "enregle", "+41792220327");
+    await deciderInscription("enregle", "en_attente", b, MAINTENANT);
+    await deciderInscription("enregle", "validee", b, MAINTENANT);
+    await fermer("enregle");
+    expect(JSON.stringify((await toutLire(b, cave.id)).journal)).not.toContain("enregle");
   });
 
   it("28. le stockage en panne : la base est fermée, il reste des photos, la relance les supprime", async () => {

@@ -101,7 +101,7 @@ const CAVE_VIDE: { [C in Exclude<keyof Cave, "id" | "creeeLe" | "slug">]: Cave[C
 export type Fermeture = {
   confirme: boolean;
   /** La cave telle qu'elle était. */
-  cave: { id: string; nom: string; slug: string; validation: Cave["validation"] };
+  cave: { id: string; nom: string; slug: string };
   /** Lignes par table : comptées sans confirmer, effacées avec. */
   lignes: Record<string, number>;
   equipe: { total: number; ailleurs: number };
@@ -129,9 +129,13 @@ async function compter(tx: Transaction, caveId: string): Promise<Record<string, 
   return Object.fromEntries(rows.map((r) => [r.nom, r.n]));
 }
 
+/** D-125 : d'un refus ou d'une suspension, il reste la fiche publique du registre visée. Sans elle, la même fiche se reprendrait sans contrôle. */
+const marqueDeRefus = sql`case when ${s.journal.objet} = 'cave' and ${s.journal.action} in ('refusee', 'suspendue') and ${s.journal.details} ->> 'registre' is not null
+  then jsonb_build_object('registre', ${s.journal.details} -> 'registre') else '{}'::jsonb end`;
+
 /** Les lignes du journal qui disent encore qui ou quoi. */
 const journalParlant = (caveId: string) =>
-  and(eq(s.journal.caveId, caveId), ne(s.journal.action, "cave_fermee"), sql`(${s.journal.auteur} is not null or ${s.journal.details} <> '{}'::jsonb)`);
+  and(eq(s.journal.caveId, caveId), ne(s.journal.action, "cave_fermee"), sql`(${s.journal.auteur} is not null or ${s.journal.details} <> ${marqueDeRefus})`);
 
 async function compterRestes(tx: Transaction, caveId: string): Promise<Record<string, number>> {
   const tout = { ...(await compter(tx, caveId)), journal: await tx.$count(s.journal, journalParlant(caveId)) };
@@ -157,7 +161,7 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
   const photos = (await tx.$count(s.offrePhotos)) + cave.photos.length + (cave.logoUrl ? 1 : 0);
   const rapport = {
     confirme: false,
-    cave: { id: cave.id, nom: cave.nom, slug: cave.slug, validation: cave.validation },
+    cave: { id: cave.id, nom: cave.nom, slug: cave.slug },
     visites: {
       aVenir: await tx.$count(r, aVenir),
       payees: await tx.$count(r, and(aVenir, exists(tx.select({ id: p.id }).from(p).where(and(eq(p.reservationId, r.id), eq(p.sens, "encaissement"), eq(p.etat, "reussi")))))),
@@ -189,7 +193,7 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
 const ligneCave = async (tx: Transaction, caveId: string) => (await tx.execute<{ l: string }>(sql`select c::text as l from caves c where id = ${caveId}`)).rows[0]?.l;
 
 /** Efface la cave dans la transaction ouverte. Rend les lignes effacées par table, et la ligne vidée. */
-async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnType<typeof lireExport>>, dejaFermee: boolean): Promise<{ lignes: Record<string, number>; vide: string | undefined }> {
+async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnType<typeof lireExport>>, validation: Cave["validation"]): Promise<{ lignes: Record<string, number>; vide: string | undefined }> {
   const lignes: Record<string, number> = {};
   const vider = async (hors: boolean) => {
     for (const [nom, table] of Object.entries(TABLES_EFFACEES)) {
@@ -209,9 +213,10 @@ async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnT
     await tx.delete(table).where(and(inArray(table.email, emails), notExists(tx.select({ id: s.membres.id }).from(s.membres).where(eq(s.membres.email, table.email)))));
   }
 
-  await tx.update(s.journal).set({ auteur: null, details: {} }).where(journalParlant(caveId));
+  // Une cave validée au moment de partir est en règle : même une ancienne suspension s'oublie.
+  await tx.update(s.journal).set({ auteur: null, details: validation === "validee" ? {} : marqueDeRefus }).where(and(eq(s.journal.caveId, caveId), ne(s.journal.action, "cave_fermee")));
   // La preuve, sans nom : ce qui est parti, et quel contrat avait été accepté.
-  if (!dejaFermee || Object.values(lignes).some((n) => n)) {
+  if (validation !== "fermee" || Object.values(lignes).some((n) => n)) {
     const conditions = membres.filter((m) => m.conditionsAccepteesLe).map((m) => ({ version: m.conditionsVersion, le: m.conditionsAccepteesLe }));
     await tx.insert(s.journal).values({ caveId, objet: "cave", objetId: caveId, action: "cave_fermee", details: { lignes, conditions } });
   }
@@ -249,7 +254,7 @@ export async function fermerCave(
         const donnees = await lireExport(tx, cave.id);
         await ecrireExport(cible, slug, donnees, maintenant);
         try {
-          const e = await effacer(tx, cave.id, donnees, cave.validation === "fermee");
+          const e = await effacer(tx, cave.id, donnees, cave.validation);
           vide = e.vide;
           return { ...f, confirme: true, dossier: cible, lignes: e.lignes };
         } catch (e) {
@@ -300,8 +305,6 @@ export function texteFermeture(f: Fermeture): string {
     `Visites à venir : ${f.visites.aVenir}, dont ${f.visites.payees} payées en ligne. La cave les reprend dans son carnet.`,
     `Messages pas encore partis : ${f.messages}. Remboursements échoués : ${f.remboursementsEchoues}.`,
     `Dernier téléchargement par la cave : ${t ? `${t.le.toLocaleString("fr-CH", { timeZone: "Europe/Zurich" })}. Réservations créées ou changées : ${t.depuis} depuis.` : "jamais"}`,
-    // D-125 : le motif d'une suspension ou d'un refus part avec le journal, et la fiche du registre redevient libre.
-    ...(["en_attente", "refusee"].includes(f.cave.validation) ? ["Attention : cave en attente, suspendue ou refusée. Après la fermeture, une nouvelle inscription sur la même fiche ne sera plus signalée. À montrer à Sam avant de confirmer."] : []),
     ...f.blocages.map((x) => `Bloque : ${x}`),
     "",
     "À faire à la main :",
