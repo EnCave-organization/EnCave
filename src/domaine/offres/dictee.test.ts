@@ -97,5 +97,6 @@ describe("E1.8 — dicter une offre", () => {
     expect(c).toMatch(/degustation/);
     expect(c).toMatch(/sur_devis/);
     expect(c).toMatch(/N'invente rien/);
+    expect(c).toMatch(/Ne le devine jamais/);
   });
 });

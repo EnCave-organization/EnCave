@@ -100,6 +100,8 @@ const dictees: [string, Partial<ExtraitDictee>, number[]][] = [
   ["Une visite de quarante-cinq minutes et des fûts à voir, tarif sur devis.", { prixFrancs: null, dureeMinutes: 45, modePrix: "sur_devis" }, []],
   ["Ben on goûte la Petite Arvine à Fully, vingt-deux francs cinquante par personne et pas plus de huit.", { prixFrancs: 22.5, personnesMax: 8 }, []],
   ["On fait une dégustation de Saint-Vin au caveau, trente francs, le samedi à dix heures. On parle français et allemand.", { prixFrancs: 30, lieu: null, infosPratiques: null }, []],
+  // Essai réel du 27.12.2026 : « dix pour les jeunes », entendu « dit », devenait un prix enfant inventé.
+  ["Une visite de la cave avec trois verres, une heure, vingt francs, dit pour les jeunes.", { prixFrancs: 20, dureeMinutes: 60 }, []],
 ];
 const reponse = "Bonjour,\nLa dégustation à Fully commence à 15:00 et coûte 25 CHF par personne.\nMerci de nous confirmer votre venue.";
 export const cas: Cas[] = [

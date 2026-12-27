@@ -202,6 +202,7 @@ export function consignesRemplissage(): string {
     "Un vigneron du Valais a dicté une offre pour sa cave (dégustation, visite, événement…). Tu remplis la fiche à partir de sa transcription.",
     "N'invente rien : un champ qui n'est pas dit reste null, une liste reste vide. Les prix sont en francs suisses, TVA incluse.",
     "La transcription vient de la voix : un mot peut être mal entendu. Quand le contexte montre ce qui a été dit, écris-le juste (« une dégustation de Saint-Vin » veut dire « de cinq vins »). Dans le doute, garde le mot tel quel.",
+    "Un prix, une durée, un nombre de personnes ou une heure : seulement un nombre écrit dans la transcription. Ne le devine jamais, même quand la phrase semble en attendre un. « Vingt francs, dit pour les jeunes » : prix 20, prix enfant null.",
     `Type, une valeur parmi : ${types}.`,
     `Mode de prix, une valeur parmi : ${modes}.`,
     "Titre : court et accueillant, en français, comme sur une carte. Description : deux ou trois phrases pour le visiteur, en français, avec les mots du vigneron.",

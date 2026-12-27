@@ -1222,3 +1222,10 @@ maj: 2026-12-27
 **Remplace :** D-166, point 2, et D-167, point 4, pour qui décide.
 **Décidé par :** Sam pour le fond, dans la phrase citée ; agent pour ce qu'il en a tiré : le contrôle sur dev.encave.ch, la fin de la décision par le chef de cave, le point 4, et l'exception de la panne, reprise de D-141 et D-167.
 **Statut :** active
+
+## D-175 · 27.12.2026 · Une offre dictée pose aussi ses heures et ses langues
+**Décision :** « le samedi à dix heures » remplit les créneaux réguliers du brouillon, et « en français et en anglais » ses langues. La cave relit avant de publier, et l'écran lui dit où sont les heures. « Au caveau » garde l'adresse de la cave. Une réservation en ligne dont le délai de paiement est passé ne compte plus comme une visite pour l'assistant.
+**Pourquoi :** essais avec la vraie IA sur le dev. Les heures dites finissaient dans les infos pratiques, sans créneau, et l'adresse disparaissait. Écarté : poser les heures d'une offre à dates précises ou sur demande, où un jour de la semaine ne suffit pas.
+**Limite :** voix de synthèse seulement ; une vraie voix au téléphone reste à essayer avec la première cave.
+**Décidé par :** agent
+**Statut :** active
