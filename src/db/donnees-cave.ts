@@ -1,7 +1,7 @@
 /**
  * Référence, sections 9 et 12 : « une cave peut exporter toutes ses données » et « la cave supprime
  * les données d'un visiteur en un geste ». Lancées par le chef de cave : `pnpm cave:exporter` (tout, en JSON) et
- * `pnpm cave:effacer-visiteur`. Le propriétaire télécharge lui-même réservations et visiteurs (`export-donnees.ts`). Tout se lit et s’écrit sous le cloisonnement (cave déclarée, rôle applicatif).
+ * `pnpm cave:effacer-visiteur`. La fermeture d'une cave est dans `fermeture.ts`. Le propriétaire télécharge lui-même réservations et visiteurs (`export-donnees.ts`). Tout se lit et s’écrit sous le cloisonnement (cave déclarée, rôle applicatif).
  */
 import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -84,7 +84,38 @@ async function caveOuErreur(slug: string, b?: Base) {
 }
 
 /** Revient au compte de connexion dans la même transaction, pour ce que `encave_app` n'a pas le droit de faire. */
-const sortirDuRoleApplicatif = (tx: Transaction) => tx.execute(sql`select set_config('role', 'none', true)`);
+export const sortirDuRoleApplicatif = (tx: Transaction) => tx.execute(sql`select set_config('role', 'none', true)`);
+
+/** Déclare la cave et prend le rôle applicatif, dans une transaction ouverte à la main (son isolation se choisit à l'ouverture). */
+export const entrerDansLaCave = (tx: Transaction, caveId: string) =>
+  tx.execute(sql`select set_config('app.cave_id', ${caveId}, true), set_config('role', 'encave_app', true)`);
+
+type Export = Record<string, Record<string, unknown>[]>;
+
+/** Lit toutes les tables exportées, puis laisse la transaction hors du rôle applicatif. */
+export async function lireExport(tx: Transaction, caveId: string): Promise<Export> {
+  await entrerDansLaCave(tx, caveId);
+  const d: Export = {};
+  d.caves = await tx.select().from(s.caves).where(eq(s.caves.id, caveId));
+  for (const [nom, table] of Object.entries(TABLES)) d[nom] = await tx.select().from(table);
+  // L'adresse iCal d'un agenda relié est un secret : on garde son nom, pas son adresse.
+  d.agendas_externes = d.agendas_externes.map((a) => ({ ...a, url: undefined }));
+  // Écrite par `encave_app`, jamais lue par lui : lue avec le compte de connexion, filtrée sur la cave.
+  await sortirDuRoleApplicatif(tx);
+  d.retraits_equipe = await tx.select().from(s.retraitsEquipe).where(eq(s.retraitsEquipe.caveId, caveId));
+  return d;
+}
+
+export async function ecrireExport(cible: string, slug: string, donnees: Export, maintenant: Date): Promise<Record<string, number>> {
+  await mkdir(cible, { recursive: true });
+  const lignes: Record<string, number> = {};
+  for (const table of TABLES_EXPORTEES) {
+    const contenu = { cave: slug, table, exporteLe: maintenant.toISOString(), lignes: sansSecrets(donnees[table]) };
+    await writeFile(join(cible, `${table}.json`), JSON.stringify(contenu, null, 2), { flag: "wx", mode: 0o600 });
+    lignes[table] = donnees[table].length;
+  }
+  return lignes;
+}
 
 export async function exporterCave(
   slug: string,
@@ -93,31 +124,9 @@ export async function exporterCave(
 ): Promise<{ dossier: string; lignes: Record<string, number> }> {
   const cible = verifierDossier(dossier);
   const cave = await caveOuErreur(slug, b);
-  // Un seul instantané pour toutes les tables. `avecCave` ne règle pas l'isolation : la transaction est ouverte ici,
-  // avec les mêmes deux réglages (la cave, puis le rôle applicatif).
-  const donnees = await (b ?? base()).transaction(
-    async (tx) => {
-      await tx.execute(sql`select set_config('app.cave_id', ${cave.id}, true), set_config('role', 'encave_app', true)`);
-      const d: Record<string, Record<string, unknown>[]> = {};
-      d.caves = await tx.select().from(s.caves).where(eq(s.caves.id, cave.id));
-      for (const [nom, table] of Object.entries(TABLES)) d[nom] = await tx.select().from(table);
-      // L'adresse iCal d'un agenda relié est un secret : on garde son nom, pas son adresse.
-      d.agendas_externes = d.agendas_externes.map((a) => ({ ...a, url: undefined }));
-      // Écrite par `encave_app`, jamais lue par lui : lue avec le compte de connexion, filtrée sur la cave.
-      await sortirDuRoleApplicatif(tx);
-      d.retraits_equipe = await tx.select().from(s.retraitsEquipe).where(eq(s.retraitsEquipe.caveId, cave.id));
-      return d;
-    },
-    { isolationLevel: "repeatable read", accessMode: "read only" },
-  );
-  await mkdir(cible, { recursive: true });
-  const lignes: Record<string, number> = {};
-  for (const table of TABLES_EXPORTEES) {
-    const contenu = { cave: slug, table, exporteLe: maintenant.toISOString(), lignes: sansSecrets(donnees[table]) };
-    await writeFile(join(cible, `${table}.json`), JSON.stringify(contenu, null, 2), { flag: "wx", mode: 0o600 });
-    lignes[table] = donnees[table].length;
-  }
-  return { dossier: cible, lignes };
+  // Un seul instantané pour toutes les tables.
+  const donnees = await (b ?? base()).transaction((tx) => lireExport(tx, cave.id), { isolationLevel: "repeatable read", accessMode: "read only" });
+  return { dossier: cible, lignes: await ecrireExport(cible, slug, donnees, maintenant) };
 }
 
 /* ---------- Effacer un visiteur ---------- */
@@ -172,6 +181,8 @@ export type Effacement = {
   demandes: number;
   messages: number;
   alertes: number;
+  /** Ses accords pour recevoir des nouvelles : supprimés, il n'y a plus personne à qui écrire. */
+  accords: number;
 };
 
 /** Le texte libre qu'une cave ou EnCave a pu écrire à propos du visiteur, dans un détail de message ou du journal. */
@@ -218,6 +229,8 @@ export async function effacerVisiteur(
       const messages = resaIds.length ? await tx.select({ id: s.messagesVisiteur.id }).from(s.messagesVisiteur).where(inArray(s.messagesVisiteur.reservationId, resaIds)) : [];
       const alertes = resaIds.length ? await tx.select({ id: s.messagesCave.id }).from(s.messagesCave).where(inArray(s.messagesCave.reservationId, resaIds)) : [];
 
+      const accords = ids.length ? await tx.$count(s.accordsNouvelles, inArray(s.accordsNouvelles.visiteurId, ids)) : 0;
+
       const aujourdhui = dateLocale(maintenant);
       const rapport: Effacement = {
         confirme: confirmer,
@@ -227,6 +240,7 @@ export async function effacerVisiteur(
         demandes: siennes.length,
         messages: messages.length,
         alertes: alertes.length,
+        accords,
       };
       if (!confirmer || (!ids.length && !siennes.length)) return rapport;
 
@@ -302,8 +316,8 @@ export async function effacerVisiteur(
           : [{ caveId: cave.id, objet: "cave", objetId: cave.id, action: "visiteur_efface", details: { par: "cave", demandes: siennes.length } }],
       );
 
-      // Le journal est en ajout seulement pour `encave_app`. Pour en retirer le texte libre : le compte de
-      // connexion, dans la même transaction, filtré sur la cave et sur les objets de ce visiteur.
+      // Le journal et les accords sont en ajout seulement pour `encave_app`. Pour en retirer ce qui touche ce visiteur :
+      // le compte de connexion, dans la même transaction, filtré sur la cave et sur ses objets.
       const objets = [...ids, ...resaIds];
       if (objets.length) {
         await sortirDuRoleApplicatif(tx);
@@ -311,6 +325,7 @@ export async function effacerVisiteur(
           .update(s.journal)
           .set({ details: sql`(${s.journal.details} - 'mot') || case when ${s.journal.details} ->> 'motif' is null then '{}'::jsonb else jsonb_build_object('motif', ${EFFACE}::text) end` })
           .where(sql`${s.journal.caveId} = ${cave.id} and ${inArray(s.journal.objetId, objets)}`);
+        if (ids.length) await tx.delete(s.accordsNouvelles).where(and(eq(s.accordsNouvelles.caveId, cave.id), inArray(s.accordsNouvelles.visiteurId, ids)));
       }
       return rapport;
     },

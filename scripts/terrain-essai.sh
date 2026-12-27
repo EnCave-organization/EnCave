@@ -4,6 +4,7 @@
 #   scripts/terrain-essai.sh                  démarre la démonstration (données neuves à chaque fois)
 #   scripts/terrain-essai.sh ordinaire        démarre sans démonstration : chaque e-mail devient un fichier (D-146)
 #   scripts/terrain-essai.sh valider <slug>   publie une cave en attente, sur le terrain qui tourne
+#   scripts/terrain-essai.sh fermer <slug> <dossier> [--confirmer]   ferme une cave, sur le terrain qui tourne
 #   scripts/terrain-essai.sh soir             lance la tâche du soir (rappels, résumé), sur le terrain ordinaire
 #   scripts/terrain-essai.sh stop             arrête tout
 set -euo pipefail
@@ -27,14 +28,14 @@ arreter() {
   rm -rf "$DOSSIER"
 }
 
-# Avant tout effacement : ces deux commandes servent sur un terrain qui tourne, et une faute de frappe ne perd pas les données.
+# Avant tout effacement : ces commandes servent sur un terrain qui tourne, et une faute de frappe ne perd pas les données.
 MODE="${1:-demonstration}"
 case "$MODE" in
-  valider | soir)
+  valider | fermer | soir)
     [ -f "$DOSSIER/mode" ] || { echo "Aucun terrain ne tourne : lance d'abord scripts/terrain-essai.sh ordinaire."; exit 1; }
-    if [ "$MODE" = valider ]; then
+    if [ "$MODE" != soir ]; then
       shift
-      exec env -i PATH="$PATH" HOME="$HOME" DATABASE_URL="$URL_BASE" pnpm --silent cave:valider "$@"
+      exec env -i PATH="$PATH" HOME="$HOME" DATABASE_URL="$URL_BASE" pnpm --silent "cave:$MODE" "$@"
     fi
     [ "$(cat "$DOSSIER/mode")" = ordinaire ] || { echo "La tâche du soir se joue seulement sur le terrain ordinaire."; exit 1; }
     curl -sS --fail-with-body -H "Authorization: Bearer $SECRET_SOIR" "$ADRESSE/api/cron/soir"
@@ -43,7 +44,7 @@ case "$MODE" in
     ;;
   stop) arreter; echo "Terrain d'essai arrêté."; exit 0 ;;
   demonstration | ordinaire) ;;
-  *) echo "Usage : scripts/terrain-essai.sh [ordinaire | valider <slug> | soir | stop]"; exit 1 ;;
+  *) echo "Usage : scripts/terrain-essai.sh [ordinaire | valider <slug> | fermer <slug> <dossier> [--confirmer] | soir | stop]"; exit 1 ;;
 esac
 
 arreter
