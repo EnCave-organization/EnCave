@@ -60,7 +60,7 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 - Tout ce qui se clique a six états : repos, survol, focus, appui, désactivé, en cours.
 - Le focus au clavier est un anneau de 2 px en `brand-text`, décalé de 2 px.
 - L'appui répond tout de suite : le bouton se réduit à 97 % dès que le doigt se pose.
-- Un chargement de plus de 300 ms montre le loader : le nom « EnCave » qui s'écrit (composant `Loader`). Jamais de roue. Ce qui est déjà à l'écran y reste pendant la mise à jour.
+- Un chargement de plus de 300 ms montre le loader : le logo qui s'écrit (composant `Loader`). Jamais de roue. Ce qui est déjà à l'écran y reste pendant la mise à jour.
 - Un écran vide dit ce qui apparaîtra ici et propose la première action.
 
 ## Mouvement
@@ -75,7 +75,8 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 - Icônes au trait de la bibliothèque lucide : 18 px dans l'interface, 23 px dans la barre d'onglets, épaisseur 1,75, bouts ronds, couleur du texte voisin.
 - Une icône seule a toujours un nom lisible par les lecteurs d'écran. Pas d'émoji.
 - Les seules images sont les photos de la cave : vignettes de 52 px en `radius-md` dans les listes. Sans photo, un cadre en tirets.
-- EnCave n'a pas encore de logo : le nom s'écrit en `display`, graisse 800, en `brand-text`.
+- Le logo (D-168) : le nom « EnCave », les lettres en `ink`, le C en trace de vin (`logo-vin`, clair `#8a1c2c`, sombre `#c94a59`, jamais pour du texte). Composant `Logo`, tracés dans `src/composants/logo-traits.ts`. Trois dessins : complet dès 160 px de large, simple de 56 à 160 px, symbole (le C seul, épaissi) pour les icônes. Ne pas le recolorer, le pencher ni l'écrire avec une police.
+- Sur la page d'une cave et dans les messages à ses visiteurs, c'est le nom de la cave qui se voit, pas ce logo.
 
 ## Accessibilité
 

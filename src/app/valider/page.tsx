@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { emailConnecte } from "@/app/acces";
 import { AttenteEnvoi } from "@/composants/attente";
+import { Logo } from "@/composants/logo";
 import { Toast } from "@/composants/toast";
 import { trouverCave } from "@/db/offres";
 import { cavesAValider, type CaveAValider } from "@/db/validation";
@@ -80,7 +81,7 @@ export default async function PageValider({ searchParams }: PageProps<"/valider"
     return (
       <main className="connexion inscription">
         <div className="connexion-boite a-valider">
-          <p className="mark">EnCave</p>
+          <p className="mark"><Logo /></p>
           <h1 className="title-page">Page réservée à EnCave</h1>
           <p className="sum">Tu es connecté avec {email}. Cette page s&apos;ouvre avec l&apos;adresse qui reçoit les alertes d&apos;EnCave.</p>
           <form action={changerAdresse}>
@@ -98,7 +99,7 @@ export default async function PageValider({ searchParams }: PageProps<"/valider"
   return (
     <main className="connexion inscription">
       <div className="connexion-boite a-valider">
-        <p className="mark">EnCave</p>
+        <p className="mark"><Logo /></p>
         <h1 className="title-page">Caves à valider</h1>
         <p className="sum">
           {caves.length

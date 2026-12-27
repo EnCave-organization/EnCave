@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     siteName: "EnCave",
     title: TITRE,
     description: DESCRIPTION,
-    images: [{ url: "/vitrine/og-fully.jpg", width: 1200, height: 630 }],
+    images: [{ url: "/vitrine/og-encave.jpg", width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image" },
 };

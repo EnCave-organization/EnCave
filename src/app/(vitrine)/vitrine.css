@@ -4,7 +4,7 @@
    le reste du fichier ne fait que les utiliser. Toute règle est préfixée .vitrine : rien ne fuit vers l'application.
    Exceptions : les points de rupture des @media et les réglages de mouvement de GSAP (animations.tsx).
    Animé : transform et opacity seulement (et l'angle --ang du dégradé conique, via @property).
-   Polices : Fraunces et Hanken Grotesk, hébergées avec la page par next/font (layout.tsx), jamais de Google Fonts au chargement. */
+   Polices : Young Serif (grands titres, 28 px et plus) et Hanken Grotesk (le reste), hébergées avec la page par next/font (layout.tsx), jamais de Google Fonts au chargement. */
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
 .vitrine{
   color-scheme:light dark;
@@ -94,12 +94,10 @@
   --grain-opacity:.04;
 
   /* polices */
-  --display:var(--font-fraunces),"Iowan Old Style","Palatino Linotype",Georgia,serif;
-  --display-italic:var(--font-fraunces-italique),var(--font-fraunces),Georgia,serif;
+  --display:var(--font-young),"Iowan Old Style","Palatino Linotype",Georgia,serif;
   --ui:var(--font-hanken),system-ui,-apple-system,"Segoe UI",sans-serif;
-  --w-display:560;
-  --w-display-b:620;
-  --display-var:"SOFT" 100;
+  --w-display:400; /* la seule graisse de Young Serif */
+  --w-titre:600;
   --fs-step:64px;
 
   /* tailles de texte */
@@ -117,7 +115,7 @@
   --fs-final:52px;
   --lh-tight:1.04;
   --lh-text:1.5;
-  --track-title:-.03em;
+  --track-title:-.018em;
   --measure:34ch;
 
   /* espaces */
@@ -225,14 +223,17 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 
 /* ---- barre flottante : îlot de verre détaché du bord ---- */
 .vitrine .nav{white-space:nowrap;position:fixed;z-index:var(--z-nav);top:calc(var(--nav-top) + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-5);min-height:var(--nav-h);max-width:calc(100% - var(--s-5));border-radius:var(--r-pill);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop)}
-.vitrine .v-mark{flex:none;font:var(--w-display) var(--fs-lg)/1 var(--display);letter-spacing:-.01em;color:var(--vin-text);display:inline-flex;align-items:center;min-height:var(--touch);margin-right:var(--s-2)}
+.vitrine .v-mark{flex:none;display:inline-flex;align-items:center;min-height:var(--touch);margin-right:var(--s-2)}
+.vitrine .v-mark .ec-logo{width:var(--logo-l,66px)}
 .vitrine .nav .lk{white-space:nowrap;display:none;align-items:center;min-height:var(--touch);padding:0 var(--s-4);border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:500;color:var(--ink2);transition:background var(--d-touch) var(--ease),color var(--d-touch) var(--ease)}
 @media(hover:hover){.vitrine .nav .lk:hover{background:var(--tint);color:var(--ink)}}
 /* « Se connecter » : lien secondaire, visible même au téléphone (accès des caves au back-office) */
 .vitrine .nav .co{white-space:nowrap;display:inline-flex;align-items:center;min-height:var(--touch);padding:0 var(--s-3);margin-left:auto;border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:600;color:var(--ink)}
 @media(hover:hover){.vitrine .nav .co:hover{background:var(--tint)}}
+/* petit téléphone : le bouton perd sa bulle, sinon elle s'écrase contre le bord */
+@media(max-width:429px){.vitrine .nav{gap:var(--s-1)}.vitrine .v-mark{margin-right:0}.vitrine .nav .btn{padding-inline:var(--s-4)}.vitrine .nav .btn .bub{display:none}}
 @media(min-width:900px){.vitrine .nav .co{margin-left:var(--s-2);padding:0 var(--s-4)}}
-@media(min-width:900px){.vitrine .nav .lk{display:inline-flex}.vitrine .nav{gap:var(--s-1)}.vitrine .v-mark{margin-right:var(--s-5)}}
+@media(min-width:900px){.vitrine .nav .lk{display:inline-flex}.vitrine .nav{gap:var(--s-1)}.vitrine .v-mark{margin-right:var(--s-5);--logo-l:104px}}
 
 /* ---- boutons : pilule, icône dans sa bulle ---- */
 .vitrine .btn{display:inline-flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:var(--touch);padding:var(--s-1) var(--s-1) var(--s-1) var(--s-5);border-radius:var(--r-pill);font-weight:600;font-size:var(--fs-md);line-height:1;white-space:nowrap;background:var(--core);color:var(--ink);box-shadow:0 0 0 var(--hair) var(--line);transition:transform var(--d-touch) var(--ease),background var(--d-touch) var(--ease),box-shadow var(--d-touch) var(--ease)}
@@ -319,7 +320,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .step .core{flex-direction:column;gap:var(--s-4);align-items:stretch}
 .vitrine .step .v-head{display:flex;gap:var(--s-4);align-items:flex-start}
 .vitrine .step .n{flex:none;min-width:.8em;color:var(--vin-text);font:var(--w-display) var(--fs-step)/.8 var(--display);font-variant-numeric:lining-nums}
-.vitrine .step h3{font:var(--w-display) var(--fs-name)/1.2 var(--display);letter-spacing:-.01em}
+.vitrine .step h3{font:var(--w-titre) var(--fs-name)/1.2 var(--ui);letter-spacing:-.01em}
 .vitrine .step p{margin-top:var(--s-2);color:var(--ink2)}
 .vitrine .tag{display:inline-flex;align-items:center;gap:var(--s-1);min-height:26px;padding:0 var(--s-3);border-radius:var(--r-pill);font-size:var(--fs-2xs);font-weight:600;background:var(--tint);color:var(--ink2);letter-spacing:.03em;white-space:nowrap}
 .vitrine .tag.ai{background:var(--ai-tint);color:var(--ai-ink)}
@@ -337,7 +338,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 /* l'écran du téléphone : un composant, trois contenus (carte sur téléphone, écran épinglé sur ordinateur) */
 .vitrine .scr{position:relative;display:flex;flex-direction:column;gap:var(--s-3);height:var(--scr-h);padding:var(--s-4);border-radius:var(--r-md);background:var(--tint);box-shadow:0 0 0 var(--hair) var(--shell-ring);overflow:hidden;font-size:var(--fs-xs);color:var(--ink)}
 .vitrine .sh{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2)}
-.vitrine .sh .v-t{font:var(--w-display) var(--fs-md)/1.2 var(--display);}
+.vitrine .sh .v-t{font:var(--w-titre) var(--fs-md)/1.2 var(--ui);}
 .vitrine .scr small{font-size:var(--fs-2xs);color:var(--ink2);font-weight:500}
 .vitrine .scr .card{border-radius:var(--r-sm);background:var(--core);box-shadow:0 0 0 var(--hair) var(--shell-ring);padding:var(--s-3)}
 /* a : la voix */
@@ -349,8 +350,8 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .scr.live .mic .ring{animation:pulse var(--d-pulse) var(--ease) infinite}
 .vitrine .scr.live .v-wave i{animation:wave var(--d-wave) var(--ease) calc(var(--i) * -90ms) infinite alternate}
 @keyframes wave{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
-.vitrine .say p{margin-top:var(--s-1);font:var(--w-display) var(--fs-md)/1.35 var(--display);}
-.vitrine .made .ot{font:var(--w-display) var(--fs-md)/1.2 var(--display)}
+.vitrine .say p{margin-top:var(--s-1);font:var(--w-titre) var(--fs-md)/1.35 var(--ui);}
+.vitrine .made .ot{font:var(--w-titre) var(--fs-md)/1.2 var(--ui)}
 .vitrine .made .tags{display:flex;flex-wrap:wrap;gap:var(--s-1);margin-top:var(--s-2)}
 /* b : la traduction */
 .vitrine .lang{display:flex;gap:var(--s-3);align-items:flex-start}
@@ -410,13 +411,13 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .v-cover{position:relative;flex:none;height:170px;isolation:isolate;color:var(--on-photo)}
 .vitrine .v-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vitrine .v-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--veil) calc(var(--veil-a-max) * 100%),transparent),color-mix(in srgb,var(--veil) calc(var(--veil-a-min) * 100%),transparent))}
-.vitrine .v-cover .v-t{position:absolute;z-index:2;left:var(--s-4);right:var(--s-4);bottom:var(--s-3);font:var(--w-display) var(--fs-lg)/1.1 var(--display);letter-spacing:-.01em}
+.vitrine .v-cover .v-t{position:absolute;z-index:2;left:var(--s-4);right:var(--s-4);bottom:var(--s-3);font:var(--w-titre) var(--fs-lg)/1.1 var(--ui);letter-spacing:-.01em}
 .vitrine .v-cover .v-t small{display:block;margin-top:var(--s-1);font:500 var(--fs-2xs)/1.2 var(--ui);color:var(--on-photo-2);letter-spacing:0}
 .vitrine .pbody{position:relative;padding:var(--s-3) var(--s-4) var(--s-4);display:flex;flex-direction:column;gap:var(--s-3);flex:1}
 .vitrine .langsw{display:flex;gap:var(--s-1);align-self:flex-start;padding:3px;border-radius:var(--r-pill);background:var(--tint)}
 .vitrine .langsw span{display:grid;place-items:center;min-width:36px;height:26px;border-radius:var(--r-pill);font-size:var(--fs-2xs);font-weight:600;color:var(--ink2)}
 .vitrine .langsw span.on{background:var(--core);color:var(--ink);box-shadow:0 0 0 var(--hair) var(--line)}
-.vitrine .oname{font:var(--w-display) var(--fs-md)/1.2 var(--display);}
+.vitrine .oname{font:var(--w-titre) var(--fs-md)/1.2 var(--ui);}
 .vitrine .ometa{font-size:var(--fs-2xs);color:var(--ink2);margin-top:2px}
 .vitrine .days{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2)}
 .vitrine .days span{display:flex;flex-direction:column;align-items:center;padding:var(--s-2) 0;border-radius:var(--r-sm);background:var(--tint);font-size:var(--fs-2xs);color:var(--ink2);line-height:1.2}
@@ -436,8 +437,9 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .pcta .done .ic{width:16px;height:16px;stroke-width:2.2}
 .vitrine .fing{position:absolute;z-index:4;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--vin-glow);box-shadow:0 0 0 var(--hair) var(--vin),inset 0 0 0 5px var(--vin-glow);opacity:0;pointer-events:none}
 .vitrine .float{position:absolute;display:none;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--core);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop);font-size:var(--fs-xs);font-weight:500;color:var(--ink);max-width:230px;line-height:1.3}
-.vitrine .notif{position:absolute;z-index:5;top:var(--s-3);left:50%;translate:-50% 0;width:min(calc(100% - var(--s-4)),340px);display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop);font-size:var(--fs-sm);line-height:1.3}
-.vitrine .notif .ai{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);border-radius:var(--r-sm);background:var(--vin);color:var(--on-vin);font:var(--w-display) var(--fs-sm)/1 var(--display)}
+.vitrine .notif{color:var(--ink);position:absolute;z-index:5;top:var(--s-3);left:50%;translate:-50% 0;width:min(calc(100% - var(--s-4)),340px);display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 0 0 var(--hair) var(--shell-ring),var(--sh-pop);font-size:var(--fs-sm);line-height:1.3}
+.vitrine .notif .ai{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);border-radius:var(--r-sm);background:var(--core)}
+.vitrine .notif .ai .ec-logo{width:26px}
 .vitrine .notif small{display:block;font-size:var(--fs-2xs);color:var(--ink2);font-weight:500}
 .vitrine .notif b{font-weight:600}
 @media(min-width:900px){
@@ -460,7 +462,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .ncore{border-radius:var(--r-core);background:var(--night-core-2);box-shadow:inset 0 var(--hair) 0 var(--night-hi);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-3)}
 .vitrine .ncore.reply{background:var(--night-reply)}
 .vitrine .mh{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3)}
-.vitrine .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--night-core);color:var(--night-ink);font:var(--w-display) var(--fs-sm)/1 var(--display);box-shadow:inset 0 0 0 var(--hair) var(--night-ring);flex:none}
+.vitrine .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--night-core);color:var(--night-ink);font:var(--w-titre) var(--fs-sm)/1 var(--ui);box-shadow:inset 0 0 0 var(--hair) var(--night-ring);flex:none}
 .vitrine .mh .v-who{font-weight:600;font-size:var(--fs-sm)}
 .vitrine .mh .sb{font-size:var(--fs-xs);color:var(--night-ink2)}
 .vitrine .mh .tag{margin-left:auto}
@@ -499,7 +501,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .places{font-size:var(--fs-sm);color:var(--ink2)}
 .vitrine .plans{display:grid;gap:var(--s-5);margin-top:var(--s-7);align-items:stretch}
 .vitrine .plan .core{gap:var(--s-5)}
-.vitrine .plan .pn{font:var(--w-display) var(--fs-name)/1 var(--display);}
+.vitrine .plan .pn{font:var(--w-titre) var(--fs-name)/1 var(--ui);}
 .vitrine .plan .v-who{font-size:var(--fs-md);color:var(--ink2);margin-top:var(--s-2)}
 .vitrine .price{display:flex;align-items:baseline;gap:var(--s-2)}
 .vitrine .v{display:inline-grid;font:var(--w-display) var(--fs-price)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;overflow:clip;padding:.04em 0 .1em;margin:-.04em 0 -.1em}
@@ -534,7 +536,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .found{max-width:62ch;text-wrap:pretty;margin-top:var(--s-5);padding-top:var(--s-4);border-top:var(--hair) solid var(--line);color:var(--ink2);font-size:var(--fs-md);line-height:1.5}
 .vitrine .v-small{margin-top:var(--s-5)}
 .vitrine .v-small .core{flex-direction:column;align-items:flex-start;gap:var(--s-4)}
-.vitrine .v-small p{font:var(--w-display) var(--fs-name)/1.25 var(--display);letter-spacing:-.01em;max-width:34ch;text-wrap:balance}
+.vitrine .v-small p{font:var(--w-titre) var(--fs-name)/1.25 var(--ui);letter-spacing:-.01em;max-width:34ch;text-wrap:balance}
 .vitrine .v-small .btn{flex:none}
 @media(min-width:900px){
   .vitrine .plans{grid-template-columns:1fr 1.12fr .9fr;gap:var(--s-5)}
@@ -566,7 +568,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .way .core{gap:var(--s-2);height:auto}
 .vitrine .when{font-size:var(--fs-sm);font-weight:600;color:var(--ink2)}
 .vitrine .way li:first-child .when{color:var(--vin-text)}
-.vitrine .way h3{font:var(--w-display) var(--fs-name)/1.2 var(--display);letter-spacing:-.01em}
+.vitrine .way h3{font:var(--w-titre) var(--fs-name)/1.2 var(--ui);letter-spacing:-.01em}
 .vitrine .way p{color:var(--ink2);font-size:var(--fs-sm);line-height:1.5}
 .vitrine .way .now{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-2);font-size:var(--fs-sm);font-weight:600;color:var(--ok-ink)}
 .vitrine .way .now .ic{width:16px;height:16px;stroke-width:2.2;color:var(--ok-dot)}
@@ -589,7 +591,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .qa{display:grid;gap:var(--s-3)}
 .vitrine .qa details{border-radius:var(--r-md);background:var(--core);box-shadow:0 0 0 var(--hair) var(--shell-ring);transition:box-shadow var(--d-move) var(--ease)}
 .vitrine .qa details[open]{box-shadow:0 0 0 var(--hair) var(--vin-ring),var(--sh-card)}
-.vitrine .qa summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);min-height:64px;padding:var(--s-3) var(--s-5);cursor:pointer;font:var(--w-display) var(--fs-md)/1.3 var(--display);border-radius:var(--r-md)}
+.vitrine .qa summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);min-height:64px;padding:var(--s-3) var(--s-5);cursor:pointer;font:var(--w-titre) var(--fs-md)/1.3 var(--ui);border-radius:var(--r-md)}
 .vitrine .qa summary::-webkit-details-marker{display:none}
 .vitrine .qa .pm{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);margin-right:calc(var(--s-3) * -1);color:var(--ink2);transition:transform var(--d-move) var(--ease),color var(--d-touch) var(--ease)}
 .vitrine .qa details[open] .pm{transform:rotate(45deg);color:var(--vin-text)}
@@ -605,12 +607,12 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .final .orb.o2{width:100vmin;height:100vmin;margin:-50vmin 0 0 -50vmin}
 .vitrine .final .wrap{position:relative;display:flex;flex-direction:column;align-items:center}
 .vitrine .final h2{margin-top:0;color:var(--deep-ink);font-size:var(--fs-final);max-width:12ch;line-height:.98}
-.vitrine .final blockquote{margin-top:var(--s-7);padding:0 var(--s-2);font:italic var(--w-display) var(--fs-h2)/1.15 var(--display-italic);letter-spacing:-.02em;max-width:18ch;text-wrap:balance;color:var(--deep-ink)}
+.vitrine .final blockquote{margin-top:var(--s-7);padding:0 var(--s-2);font:var(--w-display) var(--fs-h2)/1.15 var(--display);letter-spacing:-.02em;max-width:18ch;text-wrap:balance;color:var(--deep-ink)}
 .vitrine .final .v-acts{margin-top:var(--s-7);display:flex;flex-direction:column;align-items:center;gap:var(--s-4)}
 .vitrine .final .note{color:var(--deep-ink2);max-width:34ch}
 .vitrine footer{padding:var(--s-8) 0 var(--s-7);background:var(--paper)}
 .vitrine footer .row{display:grid;gap:var(--s-6)}
-.vitrine footer .v-mark{margin:0}
+.vitrine footer .v-mark{margin:0;--logo-l:176px}
 .vitrine footer p{color:var(--ink2);max-width:34ch;margin-top:var(--s-2)}
 .vitrine footer nav{display:flex;flex-wrap:wrap;gap:0 var(--s-5)}
 .vitrine footer nav a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--ink2);font-weight:500;transition:color var(--d-touch) var(--ease)}
@@ -619,9 +621,6 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine footer .fine p{max-width:none;margin:0;color:inherit}
 .vitrine footer .fine a{color:inherit}
 @media(min-width:900px){.vitrine footer .row{grid-template-columns:1fr auto;align-items:start}.vitrine .final blockquote{max-width:20ch}.vitrine .final .wrap{padding-top:var(--s-6)}}
-
-/* réglages des axes de la police d'affichage (le raccourci font les remet à zéro, donc ici, en dernier) */
-.vitrine :is(h1,h2,h3,.v-mark,.pn,.v,.gtrack,.final blockquote,.qa summary,.v-small p,.oname,.sh .v-t,.v-cover .v-t,.say p,.made .ot,.step .n){font-variation-settings:var(--display-var)}
 
 /* ============ Mouvement réduit : tout visible, tout immobile ============ */
 @media(prefers-reduced-motion:reduce){

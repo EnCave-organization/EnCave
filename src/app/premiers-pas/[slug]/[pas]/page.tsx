@@ -5,6 +5,7 @@ import { PasCave } from "./pas-cave";
 import { PasHoraires } from "./pas-horaires";
 import { PasLien } from "./pas-lien";
 import { PasOffre } from "./pas-offre";
+import { Logo } from "@/composants/logo";
 
 export const metadata = { title: "Premiers pas · EnCave", robots: { index: false } };
 
@@ -25,7 +26,7 @@ export default async function PagePas({ params, searchParams }: PageProps<"/prem
   return (
     <main className="connexion inscription inscription--pas">
       <div className="connexion-boite">
-        <p className="mark">EnCave</p>
+        <p className="mark"><Logo /></p>
         {pas === "cave" && <PasCave cave={cave} />}
         {pas === "offre" && <PasOffre cave={cave} offreDemandee={texte(q.offre)} dictee={q.dicte === "1"} />}
         {pas === "horaires" && <PasHoraires cave={cave} offreDemandee={texte(q.offre)} erreur={q.erreur === "horaires"} />}
