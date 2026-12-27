@@ -11,11 +11,11 @@ maj: 2026-12-27
 > Ce fichier reste court : ce qui est vrai aujourd'hui, ce qui reste à faire. Le détail d'un travail fini est dans sa décision ([[decisions]]) ou son plan (`docs/produit/plans/`).
 
 ## Où on en est
-**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, à dessiner (E4.7, D-145). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
+**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, dessinée et validée, à coder selon la première cave (E4.7, D-152, D-170). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
 
 | Quoi | État | Détail |
 |---|---|---|
-| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone (E4.7, à maquetter) et les alertes WhatsApp. Le bilan du mois part le 1er, en mode test pour l'instant (D-160). Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
+| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone (E4.7, maquette validée, D-170) et les alertes WhatsApp. Le bilan du mois part le 1er, en mode test pour l'instant (D-160). Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
 | E5 Page et module de réservation `/r/<cave>` | En ligne, trois langues, page de la cave enrichie, lisible par les assistants IA | D-072, D-112, D-116 |
 | E6 Assistant | L'assistant de la cave discute, se souvient et cherche dans EnCave (D-143). Messages de visiteurs : en ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113, D-143 |
 | E7 Jour J | En ligne | D-078 |
@@ -36,7 +36,7 @@ maj: 2026-12-27
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite.
-- [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore (file « projet ») : les conditions le promettent, il ne sort qu'en JSON.
+- [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Essai réel de l'IA, sur le dev**, après D-129, **avant la première cave** (D-147), dans la file « pack premières caves » : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
@@ -47,7 +47,7 @@ maj: 2026-12-27
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre (file « projet ») ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
-- [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les deux fichiers de « Mes données » ouverts dans son Excel (D-163).
+- [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les trois fichiers de « Mes données » ouverts dans son Excel (D-163, D-169).
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
@@ -147,6 +147,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 27.12.2026 — L'alerte dessinée, les offres à télécharger
+- File « projet » : maquette de l'alerte sur le téléphone validée par Sam, annulations comprises (D-170). Dans « Mon compte », la cave télécharge aussi ses offres (D-169) : les conditions le promettaient.
+
 ### 27.12.2026 — Le logo d'EnCave
 - Sam a choisi le logo (le C est la trace d'un verre de vin) et l'a voulu partout (D-168) : vitrine, application, connexion, onglet, icône de téléphone, partage, e-mails aux caves. Les grands titres de la vitrine passent en Young Serif.
 - Reste : regarder les registres des marques avant d'imprimer ou de déposer ; refaire le film de `/demo` avec le logo.
@@ -160,13 +163,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 27.12.2026 — Ce que ChatGPT dit des trois caves pilotes
 - Après le oui de Sam : cinq questions à trois assistants IA (D-165). Dans les six réponses aux questions générales, aucune des trois caves n'est proposée ([[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
 
-### 27.12.2026 — Fermer le compte d'une cave
-- Routine « Avancer la roadmap » : `pnpm cave:fermer` exporte une cave puis l'efface, la voisine reste intacte (D-164, [[produit/plans/fermeture-compte]]). Pas encore essayée sur Neon. Suite : un numéro de réservation propre à chaque cave.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
-- 27.12.2026 — Deux écrans ouverts ne s'effacent plus : réglages, modèles et réponses modifiés ailleurs entre-temps ne sont plus écrasés.
+- 27.12.2026 — `pnpm cave:fermer` exporte une cave puis l'efface (D-164), pas encore essayée sur Neon.
+- 27.12.2026 — Réglages, messages et réponses enregistrés dans deux écrans ne s'écrasent plus (PR 201). Reste le même remède pour les photos d'une offre (dette technique).
 - 26.12.2026 — Dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs (D-163).
 - 26.12.2026 — L'application est sur `encave.ch`, codes QR et avis Stripe compris ; chaque langue de la page d'une cave a son adresse pour Google (D-162), Search Console validée le 27.12. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »).
 - 26.12.2026 — Module essayé sur WordPress 7.2 : bouton, calendrier et réservation marchent. Pas essayé : Wix et WordPress.com.

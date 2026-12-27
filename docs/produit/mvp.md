@@ -24,11 +24,11 @@ Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents teste
 | Poser son lien, son code QR ou son bouton | En ligne | Rien pour démarrer : l'adresse est `encave.ch` depuis le 26.12.2026 | |
 | Laisser un visiteur réserver seul, en trois langues | En ligne | Rien pour démarrer | |
 | Envoyer la confirmation, le rappel et le merci | En ligne, en mode test | Le feu vert pour les e-mails en réel | Sam |
-| Savoir qu'une réservation est arrivée | Par e-mail, et la pastille « Nouvelle » dans l'application | L'e-mail est supposé suffisant au bureau. Pour un vigneron seul, l'alerte sur le téléphone | Maquette à valider |
+| Savoir qu'une réservation est arrivée | Par e-mail, et la pastille « Nouvelle » dans l'application | L'e-mail est supposé suffisant au bureau. Pour un vigneron seul, l'alerte sur le téléphone | Maquette validée (D-170), à coder selon D-152 |
 | Tenir son samedi : liste, arrivées, absents, notes | En ligne | Rien pour démarrer | |
 | Faire préparer une réponse par l'assistant, en brouillon | En ligne, en collant un message | Un essai réel de chaque usage de l'IA avant la première cave (D-147) | Agent |
 | Demander de l'aide | En ligne : « Un souci ? » donne le téléphone et l'e-mail | Le délai de réponse le samedi | Sam |
-| Repartir avec ses données | Réservations et visiteurs : en ligne, dans « Mon compte » (D-163) | La fermeture d'un compte est une commande (D-164), à essayer sur une branche Neon avant qu'une cave parte, avec les précautions de [[technique/infrastructure]] | Agents |
+| Repartir avec ses données | Offres, réservations et visiteurs : dans « Mon compte » (D-163, D-169) | La fermeture d'un compte est une commande (D-164), à essayer sur une branche Neon avant qu'une cave parte, avec les précautions de [[technique/infrastructure]] | Agents |
 
 La première cave s'inscrit elle-même, Sam à côté d'elle (D-147). Elle reçoit l'assistant dès la première semaine : elle relit chaque réponse et l'envoie elle-même, rien ne part tout seul.
 
@@ -36,7 +36,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147). Elle reço
 - **Paiement en ligne et TWINT :** une vraie cave ne peut pas encore relier Stripe. Payer sur place suffit pour apprendre.
 - **WhatsApp, Gmail et Outlook reliés :** ils attendent Meta et Google, et aucune cave ne les a demandés.
 - **Fiche Google et portails :** rang 2, préparé seulement.
-- **Alerte sur le téléphone :** première candidate pour la suite, sa maquette d'abord.
+- **Alerte sur le téléphone :** première candidate pour la suite, maquette validée (D-170).
 - **Tableau de bord, SMS, caisse, factures de groupe :** aucune cave ne les a demandés.
 
 ## Comment on saura qu'il marche

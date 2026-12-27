@@ -110,7 +110,7 @@ export type Fermeture = {
   /** Messages et réponses pas encore partis. */
   messages: number;
   remboursementsEchoues: number;
-  /** Le dernier téléchargement par la cave (« Mon compte »), et les réservations créées ou changées depuis. */
+  /** Le dernier téléchargement par la cave (« Mon compte ») de ses réservations ou de ses visiteurs, et combien de réservations ont changé depuis. Ses offres seules ne comptent pas. */
   telechargement: { le: Date; depuis: number } | null;
   /** Ce qui empêche de fermer. */
   blocages: string[];
@@ -153,7 +153,7 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
   const aVenir = and(gte(r.date, dateLocale(maintenant)), inArray(r.statut, ["demandee", "confirmee"]));
   const remboursements = (etat: "en_attente" | "echoue") => tx.$count(p, and(eq(p.sens, "remboursement"), eq(p.etat, etat)));
 
-  const [dernier] = await tx.select({ le: j.le }).from(j).where(eq(j.action, "donnees_telechargees")).orderBy(desc(j.le)).limit(1);
+  const [dernier] = await tx.select({ le: j.le }).from(j).where(and(eq(j.action, "donnees_telechargees"), sql`${j.details}->>'fichier' is distinct from 'offres'`)).orderBy(desc(j.le)).limit(1);
   const enAttente = await remboursements("en_attente");
   // Passé le délai, la page de Stripe reste ouverte : un visiteur peut encore payer (même règle que `libererPaiementsExpires`).
   const pageOuverte = new Date(maintenant.getTime() - SESSION_MINUTES * 60_000);
@@ -315,7 +315,7 @@ export function texteFermeture(f: Fermeture): string {
     `Équipe : ${f.equipe.total}, dont ${f.equipe.ailleurs} aussi dans une autre cave`,
     `Visites à venir : ${f.visites.aVenir}, dont ${f.visites.payees} payées en ligne. La cave les reprend dans son carnet.`,
     `Messages pas encore partis : ${f.messages}. Remboursements échoués : ${f.remboursementsEchoues}.`,
-    `Dernier téléchargement par la cave : ${t ? `${t.le.toLocaleString("fr-CH", { timeZone: "Europe/Zurich" })}. Réservations créées ou changées : ${t.depuis} depuis.` : "jamais"}`,
+    `Dernier téléchargement des réservations ou des visiteurs par la cave : ${t ? `${t.le.toLocaleString("fr-CH", { timeZone: "Europe/Zurich" })}. Réservations créées ou changées : ${t.depuis} depuis.` : "jamais"}`,
     ...f.blocages.map((x) => `Bloque : ${x}`),
     "",
     "À faire à la main :",

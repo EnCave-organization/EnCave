@@ -12,6 +12,7 @@ import { remettreDemoAction } from "./actions";
 export const metadata = { title: "Mon compte · EnCave" };
 
 const FICHIERS = [
+  { fichier: "offres", nom: "Offres", aide: "Textes, prix et créneaux, brouillons et archives compris.", action: "Télécharger mes offres" },
   { fichier: "reservations", nom: "Réservations", aide: "Toutes, annulées comprises, avec tes notes.", action: "Télécharger mes réservations" },
   { fichier: "visiteurs", nom: "Visiteurs", aide: "Leurs coordonnées et leur accord pour recevoir des nouvelles.", action: "Télécharger mes visiteurs" },
 ];
@@ -77,7 +78,7 @@ export default async function PageCompte({ params, searchParams }: PageProps<"/c
                   </a>
                 </div>
               ))}
-              <p className="ec-help">Deux fichiers qui s&apos;ouvrent dans Excel. Ils contiennent des données personnelles : garde-les pour toi.</p>
+              <p className="ec-help">Trois fichiers qui s&apos;ouvrent dans Excel. Réservations et Visiteurs contiennent des données personnelles : garde-les pour toi.</p>
             </section>
           )}
           {cave.demonstration && cave.acces.role === "proprietaire" && (
