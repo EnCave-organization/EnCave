@@ -21,6 +21,7 @@ it("reconnaît les variantes locales et les prix associés aux âges", () => {
   expect(fidelite("07:30 48 CHF", "7:30 Uhr 48 Franken")).toEqual([]);
   expect(fidelite("Fully 15:00 25 CHF", "Fully 3 pm 25 CHF")).toEqual([]);
   expect(fidelite("Fully 15:00 25 CHF", "Fully 15 Uhr 25 CHF")).toEqual([]);
+  expect(fidelite("Nous sommes 12 à table", "Wir sind 12 am Tisch")).toEqual([]);
   expect(fidelite("Adultes 28 CHF, enfants 8 CHF", "Children 8 CHF, adults 28 CHF")).toEqual([]);
   expect(fidelite("Adultes 28 CHF, enfants 8 CHF", "Adults 8 CHF, children 28 CHF")).toContain("prix par âge");
 });

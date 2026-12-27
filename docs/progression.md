@@ -39,6 +39,7 @@ maj: 2026-12-27
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
+- [ ] **IA, sur le dev** : rejouer la dictée « vingt francs, dit pour les jeunes ». Le prix enfant doit rester vide ; l'IA en inventait un, et la consigne ajoutée (D-175) n'a pas été essayée en vrai.
 - [ ] **IA, avec la première cave** : une vraie voix au téléphone, à la vigne. Les essais du 27.12.2026 sont faits avec des voix de synthèse (D-175). La comparaison avec Haiku 5.5 attend la clé du banc d'essai.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam. `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.

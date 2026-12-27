@@ -43,7 +43,9 @@ function normaliser(s: string) {
   return s.replace(/\bSitten\b/g, "Sion")
     .replace(/\b(?:francs?|Franken)\b/gi, "CHF")
     .replace(/\b(?:two|zwei)\s+(?:hours|Stunden)\b/gi, "2 h")
-    .replace(/\b(\d{1,2})(?:[:.](\d\d))?\s*([ap]m|Uhr)\b/gi, (_, h, m, suffixe) => {
+    .replace(/\b(\d{1,2})(?:[:.](\d\d)\s*([ap]m|Uhr)|\s*(pm|Uhr))\b/gi, (_, h, m, avec, sans) => {
+      // « 12 am Tisch » : sans minutes, « am » est un mot allemand.
+      const suffixe: string = avec ?? sans;
       const heure = suffixe.toLowerCase() === "uhr" ? Number(h) : Number(h) % 12 + (/pm/i.test(suffixe) ? 12 : 0);
       return String(heure).padStart(2, "0") + ":" + (m ?? "00");
     });
