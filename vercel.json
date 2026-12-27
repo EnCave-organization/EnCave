@@ -7,10 +7,11 @@
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "main": true
+      "main": true,
+      "production": true
     }
   },
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)docs' ':(exclude)caves' ':(exclude).claude' ':(exclude).github' ':(exclude)factory' ':(exclude)*.md'",
+  "ignoreCommand": "sh scripts/sauter-deploiement.sh",
   "crons": [
     {
       "path": "/api/cron/soir",

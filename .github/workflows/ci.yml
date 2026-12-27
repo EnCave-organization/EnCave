@@ -1,11 +1,11 @@
-# Vérifications du code à chaque PR et à chaque merge sur main (D-040, D-044).
+# Vérifications du code à chaque PR et à chaque merge sur main ou production (D-040, D-044).
 # Tourne dans GitHub Actions : ne consomme aucun déploiement Vercel.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, production]
 
 concurrency:
   group: ci-${{ github.ref }}

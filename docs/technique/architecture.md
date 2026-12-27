@@ -49,7 +49,7 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 | IA (traductions, dictée, assistant) | OpenRouter (crédits de Sam), Mistral 5 Flash par défaut (D-129), appelé directement (`fetch`) | moins de 1 $ | 1 à 5 $ / mois (L1), pris sur les crédits |
 | Dictée vocale (E1.8) | Mistral Voxtral, via OpenRouter | moins de 0,10 $ | moins de 1 $ / mois |
 | Tâches planifiées | Vercel Cron | 0 $ | 0 $ |
-| Code, CI, relecture | GitHub (repo privé, Actions) | 0 $ | 0 $ |
+| Code, CI, relecture | GitHub (repo public, Actions) | 0 $ | 0 $ |
 | Nom de domaine | `encave.ch` (à Sam, confirmé le 2.12.2026) | 0 $ | ~1 $ / mois |
 | **Total** | | **~1 $ / mois** | **~25 $ / mois** |
 

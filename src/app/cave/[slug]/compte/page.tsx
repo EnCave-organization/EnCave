@@ -6,6 +6,7 @@ import { sessionCourante } from "@/app/acces";
 import { LIBELLES_ROLE, DESCRIPTIONS_ROLE, pageDeDepart, peutAcceder } from "@/domaine/connexion/regles";
 import { Deconnexion } from "./deconnexion";
 import { caveOu404 } from "../donnees";
+import { demoReglee } from "@/db/seed";
 import { remettreDemoAction } from "./actions";
 
 export const metadata = { title: "Mon compte · EnCave" };
@@ -90,7 +91,7 @@ export default async function PageCompte({ params, searchParams }: PageProps<"/c
                   </span>
                 </summary>
                 <form action={remettreDemoAction.bind(null, slug)} className="stack" style={{ padding: "0 var(--space-4, 16px) var(--space-4, 16px)" }}>
-                  <p className="sum">Claire, Pierre et Léa restent. Les personnes ajoutées à l&apos;équipe sont retirées. Ça prend quelques secondes.</p>
+                  <p className="sum">{demoReglee().equipe.length > 1 ? "Claire, Pierre et Léa restent." : "Ton accès reste."} Les personnes ajoutées à l&apos;équipe sont retirées. Ça prend quelques secondes.</p>
                   <button type="submit" className="ec-btn ec-btn--block">
                     Oui, remettre à zéro
                   </button>

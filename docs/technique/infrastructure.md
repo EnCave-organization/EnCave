@@ -1,12 +1,14 @@
 ---
 type: infrastructure
-maj: 2026-12-26
+maj: 2026-12-27
 ---
 
 # Infrastructure en place
 
 > Ce qui tourne vraiment, où le trouver, et qui l'a réglé. Le **pourquoi** est dans [[architecture]] et [[decisions]].
 > Aucune clé ni mot de passe ici : ils vivent dans Vercel (variables « sensitive ») ou dans les secrets GitHub.
+
+> **Séparation de la production et du dev en préparation (D-167)** : [[separation-prod-dev]]. Tant que la bascule n'est pas faite, ce fichier décrit ce qui tourne.
 
 ## Application en ligne
 
@@ -101,7 +103,7 @@ Pour s'entraîner : `scripts/terrain-essai.sh fermer <slug> <dossier> [--confirm
 
 | Quoi | État |
 |---|---|
-| Repo | `EnCave-organization/EnCave`, privé |
+| Repo | `EnCave-organization/EnCave`, **public** (constaté par l'API le 27.12.2026). Le passer en privé seulement après Vercel Pro : le plan gratuit ne déploie pas un dépôt privé d'organisation |
 | CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` |
 | Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039, D-138) |
 | Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` posés par Sam le 25.12.2026, première copie réussie le même jour ([[sauvegarde]]) |

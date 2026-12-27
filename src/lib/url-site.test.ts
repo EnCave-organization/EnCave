@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { urlDuSite } from "./url-site";
+import { adresseApp as adresseDesMessages } from "@/db/notifications";
+import { adresseApp, urlDuSite } from "./url-site";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -14,6 +15,22 @@ describe("adresse publique du site", () => {
   it("retombe sur localhost:3000 sans variable", () => {
     vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "");
     expect(urlDuSite().href).toBe("http://localhost:3000/");
+  });
+});
+
+describe("une seule adresse, pour les pages comme pour les messages", () => {
+  const vercel = { VERCEL_PROJECT_PRODUCTION_URL: "site.example", VERCEL_BRANCH_URL: "branche.example" };
+
+  it.each([
+    ["ENCAVE_ADRESSE passe devant tout", { ...vercel, VERCEL_ENV: "preview", ENCAVE_ADRESSE: " https://dev.site.example/ " }, "https://dev.site.example"],
+    ["un aperçu Vercel prend l'adresse de sa branche", { ...vercel, VERCEL_ENV: "preview" }, "https://branche.example"],
+    ["la production garde l'adresse du projet", { ...vercel, VERCEL_ENV: "production" }, "https://site.example"],
+    ["sans Vercel", {}, "http://localhost:3000"],
+  ])("%s", (_, env, attendu) => {
+    expect(adresseApp(env)).toBe(attendu);
+    for (const cle of ["ENCAVE_ADRESSE", "VERCEL_ENV", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"]) vi.stubEnv(cle, (env as Record<string, string>)[cle] ?? "");
+    expect(urlDuSite().href).toBe(`${attendu}/`);
+    expect(adresseDesMessages()).toBe(attendu);
   });
 });
 

@@ -91,7 +91,7 @@ scripts/                      terrain d'essai, mesure de vitesse, banc d'essai d
 tests/e2e/                    parcours Playwright (390 px)
 .claude/                      agents, rules, skills, routines, settings
 .github/workflows/            CI (types, lint, tests), relecture Claude des PR, sauvegarde de nuit
-vercel.json                   déploiement : main seulement, à Francfort (D-044)
+vercel.json                   déploiement : `main` et `production`, à Francfort (D-044, D-167)
 ```
 Le code du produit vit ici depuis le 2.12.2026 (D-045) ; le rang 1 est en ligne. Pile technique (D-040, détail dans `docs/technique/architecture.md`) : une application Next.js en TypeScript sur Vercel (Francfort), Postgres chez Neon (Francfort) cloisonné par cave, connexion maison par code e-mail (D-075), Brevo pour les e-mails, OpenRouter pour toute l'IA de l'application (D-042). Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, construit l'application), `pnpm lint`, `pnpm typecheck`. Next.js 16 diffère de ce que tu connais : lis `AGENTS.md` avant d'écrire du code.
 
@@ -103,7 +103,7 @@ Le code du produit vit ici depuis le 2.12.2026 (D-045) ; le rang 1 est en ligne.
 - **Claude Project « EnCave »** : le poste de pilotage. Sam parle à la conversation centrale ; chaque tâche part dans un thread cloud (une branche, une PR). Instructions : `docs/instructions-projet.md`. Les threads cloud chargent ce CLAUDE.md, `.claude/skills`, `.claude/agents` et `.claude/rules`, mais pas `.mcp.json` : les outils externes passent par les connecteurs du compte Claude.
 - **Recherche web** : WebSearch / WebFetch, et Treg via l'agent `treg` (au-delà de 10 $ cumulés sur une tâche, demande à Sam).
 - **Playwright** : déjà installé dans les threads cloud, pour tester les maquettes et l'interface.
-- **GitHub** : repo privé `EnCave-organization/EnCave`, seule source de vérité. Un thread = une branche = une PR (titre en français, résumé en 3 lignes). Tu ouvres la PR quand le travail respecte les règles, que les tests passent et que le `verificateur` a dit OK ; son verdict est posté sur la PR, puis **tu merges toi-même quand la CI est verte et que tu juges le travail bon** (D-124, `.claude/rules/git.md`). Claude relit aussi les PR sur GitHub (`docs/technique/relecture-pr.md`). Jamais de force-push sur `main`. Les repos V3 (`encave-app`, `encave-assistant`) sont des archives : n'y touche pas.
+- **GitHub** : repo **public** (constaté le 27.12.2026) `EnCave-organization/EnCave`, seule source de vérité. Un thread = une branche = une PR (titre en français, résumé en 3 lignes). Tu ouvres la PR quand le travail respecte les règles, que les tests passent et que le `verificateur` a dit OK ; son verdict est posté sur la PR, puis **tu merges toi-même quand la CI est verte et que tu juges le travail bon** (D-124, `.claude/rules/git.md`). Claude relit aussi les PR sur GitHub (`docs/technique/relecture-pr.md`). Jamais de force-push sur `main`. Les repos V3 (`encave-app`, `encave-assistant`) sont des archives : n'y touche pas.
 - **Linear** : facultatif. Le suivi vit dans `docs/progression.md`.
 
 ## Économie de tokens

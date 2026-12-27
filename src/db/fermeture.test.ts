@@ -332,7 +332,7 @@ describe.each(["superutilisateur", "22. propriétaire sans droit de passer outre
 
   it("10. avant : au moins une ligne dans chaque table publique", async () => {
     const d = await toutLire(b);
-    const vides = Object.keys(d).filter((t) => !["modeles_offre", "limites_acces"].includes(t) && !(t in avantA ? avantA[t] : d[t].length));
+    const vides = Object.keys(d).filter((t) => !["modeles_offre", "limites_acces", "environnement"].includes(t) && !(t in avantA ? avantA[t] : d[t].length));
     expect(vides).toEqual([]);
   });
 

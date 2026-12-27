@@ -31,6 +31,7 @@ import { ORIGINES_CAVE } from "@/domaine/inscription/choix";
 import { CANAUX_DEMANDE, CATEGORIES, ETATS_DEMANDE } from "@/domaine/demandes/choix";
 import { ERREURS_AGENDA } from "@/domaine/agendas/choix";
 import { ETATS_PAIEMENT, FOURNISSEURS_PAIEMENT, MODES_PAIEMENT, MOYENS_PAIEMENT, SENS_PAIEMENT } from "@/domaine/paiement/choix";
+import { ENVIRONNEMENTS } from "@/lib/environnement";
 
 export const langue = pgEnum("langue", LANGUES);
 export const typeOffre = pgEnum("type_offre", TYPES_OFFRE);
@@ -167,6 +168,19 @@ export const caves = pgTable("caves", {
   photos: text().array().notNull().default(sql`'{}'::text[]`),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
+
+/**
+ * L'étiquette de la base : « production » ou « dev », posée et contrôlée par `migrer.ts` à chaque build.
+ * Une seule ligne possible. Le rôle applicatif des caves n'y a aucun accès.
+ */
+export const environnement = pgTable(
+  "environnement",
+  {
+    uniqueLigne: boolean().primaryKey().default(true),
+    nom: text({ enum: ENVIRONNEMENTS }).notNull(),
+  },
+  (t) => [check("environnement_une_ligne", sql`${t.uniqueLigne}`), check("environnement_nom", sql`${t.nom} in ('production', 'dev')`)],
+);
 
 /** D-099 — Les caves du Valais connues (caves/registre.csv, importé au build). Lecture seule, sans cloisonnement : ce sont des données publiques. */
 export const registreCaves = pgTable(

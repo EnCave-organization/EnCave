@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adresseDeTest, codeAffiche, emailValide, empreinteCode, genererCode, genererJeton, nettoyerCode, normaliserEmail, pageDeDepart, peutAcceder, resteUnProprietaire, suiteSure } from "./regles";
+import { adresseDeTest, codeAffiche, emailValide, essaiPermis, empreinteCode, genererCode, genererJeton, nettoyerCode, normaliserEmail, pageDeDepart, peutAcceder, resteUnProprietaire, suiteSure } from "./regles";
 
 describe("connexion : règles", () => {
   it("compare les adresses sans majuscules ni espaces", () => {
@@ -80,4 +80,13 @@ describe("adresse de test et code à l'écran (D-099)", () => {
 it("même membre de la démo, une vraie adresse ne voit jamais son code", () => {
   expect(codeAffiche([{ demonstration: true }], "contact@provins.ch", { ENCAVE_DEMO: "oui" })).toBe(false);
   expect(codeAffiche([{ demonstration: false }], "a@cave.example", { ENCAVE_DEMO: "oui" })).toBe(false);
+});
+
+it("en production, aucun code ne s'affiche et aucune adresse d'essai n'est acceptée, même pour la démo", () => {
+  const env = { ENCAVE_ENV: "production", ENCAVE_DEMO: "oui" };
+  expect(codeAffiche([{ demonstration: true }], "claire@trois-murets.example", env)).toBe(false);
+  expect(codeAffiche([], "x@exemple.example", env)).toBe(false);
+  expect(essaiPermis("x@exemple.example", env)).toBe(false);
+  expect(codeAffiche([{ demonstration: true }], "claire@trois-murets.example", { ENCAVE_ENV: "dev" })).toBe(true);
+  expect(essaiPermis("x@exemple.example", { ENCAVE_ENV: "dev", ENCAVE_DEMO: "oui" })).toBe(true);
 });

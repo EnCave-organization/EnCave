@@ -32,7 +32,7 @@ maj: 2026-12-27
 ## Prochaines actions
 
 **Agents**
-- [ ] **Séparer encave.ch et le dev**, avec Sam (D-166). Tant que cette case n'est pas cochée, aucun merge de code, sauf réparation urgente et PR de la séparation. À la fin, mettre à jour `.claude/rules/git.md`, `.claude/routines.md`, [[technique/infrastructure]] et [[technique/architecture]], qui disent encore qu'un merge sur `main` part en production, et ajouter le dev à [[technique/bascule-reel]].
+- [ ] **Séparer encave.ch et le dev**, avec Sam (D-166, D-167) : code prêt, dans l'ordre de [[technique/separation-prod-dev]]. Tant que cette case n'est pas cochée, aucun merge de code, sauf réparation urgente et PR de la séparation. À la fin, mettre à jour `.claude/rules/git.md`, `.claude/routines.md`, [[technique/infrastructure]] et [[technique/architecture]], qui disent encore qu'un merge sur `main` part en production, et ajouter le dev à [[technique/bascule-reel]].
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore (file « projet ») : les conditions le promettent, il ne sort qu'en JSON.
@@ -63,6 +63,7 @@ maj: 2026-12-27
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Le dépôt GitHub est public** (constaté le 27.12.2026) : code, stratégie et fiches des caves sont lisibles par tous, et tout compte GitHub peut télécharger les sauvegardes chiffrées de la base. Recommandation : le passer en privé avant la première cave, juste après Vercel Pro (le plan gratuit ne déploie pas un dépôt privé d'organisation).
 - **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
