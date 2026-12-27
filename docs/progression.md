@@ -50,6 +50,7 @@ maj: 2026-12-27
 
 **Sam**
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
+- [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd)) avant la mise en service de la première cave, puis écrire « test fini jusqu'à » et le numéro dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
@@ -70,7 +71,6 @@ maj: 2026-12-27
 - **Roadmap et vision :** 5 questions dans [[produit/roadmap-5-ans]] (section 8 ; Vaud est tranché en partie, D-149), 5 dans [[produit/vision-ia-2031]] (section 9).
 - **Questions ouvertes de la référence (section 13) :** elles se tranchent avec la cave pilote.
 - **Ton contrat de travail :** vérifier l'autorisation d'activité accessoire avant de signer l'accord de pilote.
-- **Prochains sujets (`directeur-produit`, D-144) :** montrer aux vignerons ce que les IA disent de leur cave ? Question dans [[produit/prochains-sujets]].
 
 ## La roadmap (sans dates)
 > **Vue sur 5 ans** (16.12.2026, agent `tech-lead`, D-110) : [[produit/roadmap-5-ans]], chiffres visés par année, idées de Sam rangées, pari du carnet de cave à la voix. Proposition à relire par Sam.
@@ -145,6 +145,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 27.12.2026 — Ce que ChatGPT dit des trois caves pilotes
+- Après le oui de Sam : cinq questions à trois assistants IA (D-165). Aucune des trois caves n'est proposée à qui cherche une dégustation. Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
+
 ### 27.12.2026 — Deux écrans ouverts ne s'effacent plus
 - Routine « Reste à faire » : les réglages et les modèles de messages enregistrés ailleurs entre-temps ne sont plus écrasés, et une valeur refusée laisse la saisie à l'écran. Une réponse à une demande réécrite par un collègue ne part plus dans son ancienne version. Reste le même remède pour les photos d'une offre (dette technique).
 
@@ -158,12 +161,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 26.12.2026 — Le module essayé sur un vrai WordPress
 - WordPress 7.2 installé pour l'essai : bouton, calendrier et réservation marchent. Corrigé : le bouton partait au bord de l'écran dans les thèmes à blocs, et le guide sautait « Modifier le HTML ». Pas essayé : Wix et WordPress.com, ajoutés au test de Sam (https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd).
 
-### 26.12.2026 — Trois finitions du premier mois
-- Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis deux jours, pour survivre à un soir manqué.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 26.12.2026 — Finitions du premier mois : fermeture qui nomme les réservations à prévenir, contact déjà connu signalé, alerte du soir limitée aux envois abandonnés.
 - 26.12.2026 — La page `/valider` publie une cave en attente, ouverte depuis l'e-mail d'alerte (D-161). L'étape 1.8 du test de Sam peut passer par ce bouton.
 - 26.12.2026 — Le bilan du mois part par e-mail le soir du 1er, et la cave peut l'arrêter (E4.8, D-160). **À faire avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail. Le premier peut arriver à l'adresse de test dès le 1er janvier.
 - 26.12.2026 — `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote ([[technique/infrastructure]]).
