@@ -5,6 +5,7 @@ import { seDeconnecter } from "@/app/connexion/actions";
 import { Icone } from "@/composants/icones";
 import { dernierRetrait } from "@/db/connexion";
 import { FormulaireOuvrir } from "./formulaire";
+import { Logo } from "@/composants/logo";
 
 export const metadata = { title: "Ouvrir ma cave · EnCave", robots: { index: false } };
 
@@ -34,7 +35,7 @@ export default async function PageOuvrirMaCave({ searchParams }: PageProps<"/ins
     return (
       <main className="connexion inscription">
         <div className="connexion-boite">
-          <p className="mark">EnCave</p>
+          <p className="mark"><Logo complet /></p>
           <p className="eyebrow">Accès retiré</p>
           <h1 className="title-page">Tu as été retiré de l&apos;équipe de {retrait.caveNom}</h1>
           <p className="sum">
@@ -58,7 +59,7 @@ export default async function PageOuvrirMaCave({ searchParams }: PageProps<"/ins
   return (
     <main className="connexion inscription">
       <div className="connexion-boite">
-        <p className="mark">EnCave</p>
+        <p className="mark"><Logo complet /></p>
         <p className="eyebrow">Ouvrir ma cave</p>
         <h1 className="title-page">Bienvenue. Retrouve ta cave</h1>
         <p className="sum">

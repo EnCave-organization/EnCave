@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Symbole } from "@/composants/logo";
 import { LIEN_FILM_DEMO } from "../liens";
 import { Icone } from "./icones";
 
@@ -44,7 +45,7 @@ export function Demo() {
         </div>
         <div className="stage rv">
           <div className="float a">Rappel de la veille dès la mise en service.</div>
-          <div className="notif" aria-hidden="true"><span className="ai">EC</span><span><small>EnCave · maintenant</small><b>Nouvelle réservation</b>, {personnes} pers., samedi 15:00</span></div>
+          <div className="notif" aria-hidden="true"><span className="ai"><Symbole /></span><span><small>EnCave · maintenant</small><b>Nouvelle réservation</b>, {personnes} pers., samedi 15:00</span></div>
           <div className="shell phone-shell" style={{ borderRadius: "calc(var(--r-phone) + var(--pad-shell))" }}>
             <div className="phone" role="img" aria-label={apercu}>
               <div className="screen" aria-hidden="true">

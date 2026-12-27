@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
+import { Logo } from "@/composants/logo";
 import { SaisieCode } from "@/composants/saisie-code";
 import { emailConnecte, sessionCourante } from "@/app/acces";
 import { CODE_CHIFFRES, CODE_VALIDITE_MINUTES, COOKIE_CONNEXION, SESSION_JOURS, pageDeDepart, suiteSure } from "@/domaine/connexion/regles";
@@ -37,7 +38,7 @@ export async function EcranEntrer({ depuis, q }: { depuis: Depuis; q: Parametres
   return (
     <main className="connexion inscription">
       <div className="connexion-boite">
-        <p className="mark">EnCave</p>
+        <p className="mark"><Logo complet /></p>
         {attente ? (
           <>
             <p className="eyebrow">Code par e-mail</p>

@@ -86,7 +86,7 @@ describe("« Voir une démo » (/demo, D-103)", () => {
     const liens = [...container.querySelectorAll("a")];
     expect(liens.some((a) => (a.getAttribute("href") ?? "").startsWith("/r/"))).toBe(false);
     expect(liens.some((a) => texte(a).startsWith("Ouvrir ma cave"))).toBe(true);
-    expect(liens.find((a) => texte(a) === "EnCave")?.getAttribute("href")).toBe("/");
+    expect(liens.find((a) => a.querySelector('svg[aria-label="EnCave"]'))?.getAttribute("href")).toBe("/");
   });
 
   it("est reliée depuis la landing : « Voir une démo » en haut et le lien du film dans la section démo", () => {

@@ -321,6 +321,20 @@ test("TWINT — les mentions légales et conditions de la cave, en allemand, dep
   await sansDefilementHorizontal(page);
 });
 
+test("la confidentialité : au pied de la page en trois langues, et dans un nouvel onglet aux coordonnées, sans perdre la saisie", async ({ page }) => {
+  for (const [langue, lien, titre] of [["de", "Datenschutz", "Datenschutzerklärung"], ["en", "Privacy", "Privacy policy"], ["fr", "Confidentialité", "Politique de confidentialité"]]) {
+    await page.goto(`${R}?lang=${langue}`);
+    await page.getByRole("link", { name: lien, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
+    await sansDefilementHorizontal(page);
+  }
+  await jusquAuxCoordonnees(page, "de", /Degustation der einheimischen/);
+  await page.locator("input[name=nom]").fill("Anna Müller");
+  const [onglet] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "Datenschutz", exact: true }).click()]);
+  await expect(onglet.getByRole("heading", { level: 1, name: "Datenschutzerklärung" })).toBeVisible();
+  await expect(page.locator("input[name=nom]")).toHaveValue("Anna Müller");
+});
+
 test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « À traiter »", async ({ page }) => {
   const nom = `TEST demande ${marque}`;
   await page.goto(`${R}?lang=fr`);

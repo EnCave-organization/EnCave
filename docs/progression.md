@@ -147,8 +147,14 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+<<<<<<< HEAD
 ### 27.12.2026 — L'alerte dessinée, les offres à télécharger
 - File « projet » : maquette de l'alerte sur le téléphone validée par Sam, annulations comprises (D-170). Dans « Mon compte », la cave télécharge aussi ses offres (D-169) : les conditions le promettaient.
+=======
+### 27.12.2026 — Le logo d'EnCave
+- Sam a choisi le logo (le C est la trace d'un verre de vin) et l'a voulu partout (D-168) : vitrine, application, connexion, onglet, icône de téléphone, partage, e-mails aux caves. Les grands titres de la vitrine passent en Young Serif.
+- Reste : regarder les registres des marques avant d'imprimer ou de déposer ; refaire le film de `/demo` avec le logo.
+>>>>>>> origin/main
 
 ### 27.12.2026 — encave.ch et le dev séparés
 - Bascule faite avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde séparées, Trois Murets hors d'encave.ch. Il a trouvé un vieux défaut en essayant : après l'ajout d'une photo, l'écran glissait hors de vue. Corrigé.
@@ -165,7 +171,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+<<<<<<< HEAD
 - 27.12.2026 — Réglages, messages et réponses enregistrés dans deux écrans ne s'écrasent plus (PR 201). Reste le même remède pour les photos d'une offre (dette technique).
+=======
+- 27.12.2026 — Deux écrans ouverts ne s'effacent plus : réglages, modèles et réponses modifiés ailleurs entre-temps ne sont plus écrasés.
+>>>>>>> origin/main
 - 26.12.2026 — Dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs (D-163).
 - 26.12.2026 — L'application est sur `encave.ch`, codes QR et avis Stripe compris ; chaque langue de la page d'une cave a son adresse pour Google (D-162), Search Console validée le 27.12. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »).
 - 26.12.2026 — Module essayé sur WordPress 7.2 : bouton, calendrier et réservation marchent. Pas essayé : Wix et WordPress.com.

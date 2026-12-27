@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { COULEURS_COURRIEL, COULEURS_COURRIEL_SOMBRES } from "@/domaine/notifications/regles";
+import { COULEURS_COURRIEL, COULEURS_COURRIEL_SOMBRES, NOM_COURRIEL } from "@/domaine/notifications/regles";
 import { chiffresCourriel, composerBilan, rendreBilan } from "./courriel";
 import { calculerBilan, PAS_COMPTE, type Bilan } from "./regles";
 
@@ -91,7 +91,7 @@ describe("E4.8 — l'e-mail du bilan, comme la maquette", () => {
 
   it("le HTML tient dans une boîte mail : nom échappé, aucune image, aucune variable, un mode sombre", () => {
     const { html } = rendre(bilan(JUIN), { caveNom: "<b>&" });
-    expect(html).toContain("EnCave · &lt;b&gt;&amp;<");
+    expect(html).toContain(`${NOM_COURRIEL} · &lt;b&gt;&amp;<`);
     expect(html).not.toMatch(/<b>|<img|var\(/);
     expect(html).toContain("prefers-color-scheme:dark");
   });

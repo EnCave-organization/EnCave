@@ -26,7 +26,9 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .side{overflow:auto;padding-left:max(var(--space-3),env(safe-area-inset-left,0px))}
 .side nav{display:flex;flex-direction:column;gap:2px}
 .side .low{margin-top:auto;padding-top:var(--space-3);border-top:1px solid var(--line)}
-.mark{font:800 15px/1 var(--font-display);font-stretch:112%;letter-spacing:-.01em;color:var(--brand-text);padding:2px 10px var(--space-4)}
+.mark{padding:2px 10px var(--space-4)}
+/* Le logo (D-168) : une largeur par endroit ; la hauteur suit. Dessin complet dès 160 px. */
+.mark .ec-logo{width:var(--logo-l,112px)}
 .side .cave{min-height:0;padding:8px 10px;border-radius:var(--radius-md);margin-bottom:var(--space-3);align-items:center}
 .logo{width:32px;height:32px;border-radius:8px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font:800 12px/1 var(--font-display);font-stretch:108%;flex:none}
 .cave b{display:block;font-weight:600;font-size:14px;line-height:1.2;color:var(--ink)}
@@ -317,7 +319,7 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 /* Connexion des caves (D-075) : une colonne étroite, au centre, pensée pour le pouce. */
 .connexion{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start;padding:var(--space-8) var(--space-4);background:var(--surface-muted)}
 .connexion-boite{width:100%;max-width:380px;display:flex;flex-direction:column;gap:var(--space-4)}
-.connexion-boite .mark{padding:0;font-size:22px}
+.connexion-boite .mark{padding:0;--logo-l:168px}
 .connexion .code-saisie{font:600 24px/1 var(--font-ui);letter-spacing:.3em;text-align:center;min-height:52px}
 .connexion .ec-btn--block{min-height:48px}
 .equipe-ajout{display:grid;gap:var(--space-3)}

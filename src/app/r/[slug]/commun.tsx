@@ -88,6 +88,8 @@ export function InfosPratiques({ texte, langue }: { texte: string; langue: Langu
   );
 }
 
+const ETAPE_COORDONNEES = 3;
+
 export function Coquille({
   cave,
   langue,
@@ -125,6 +127,11 @@ export function Coquille({
     return `${chemin}?${q}`;
   };
   const choixLangue = langues.length > 1 ? <ChoixLangue libelle={T.langue} choix={langues.map((l) => ({ langue: l, href: lienLangue(l), courant: l === langue }))} /> : null;
+  // Aux coordonnées, un nouvel onglet : le visiteur ne perd pas ce qu'il vient de taper.
+  const onglet = etape === ETAPE_COORDONNEES ? { target: "_blank", rel: "noopener" } : {};
+  const lienTexte = (page: "conditions" | "confidentialite") => (
+    <Lien href={`/r/${slug}/${page}?${new URLSearchParams({ lang: langue, ...(cadre && !onglet.target && { cadre: "1" }) })}`} {...onglet}>{T[page]}</Lien>
+  );
   const corps = (
     <div className={`mod${cadre ? "" : " mod--in"}`} lang={langue}>
       <div className="mod-noyau">
@@ -158,8 +165,9 @@ export function Coquille({
       )}
       <div className="mod-body">{children}</div>
       <p className="mod-by">
-        {T.par} ·{" "}
-        <Lien href={`/r/${slug}/conditions?${new URLSearchParams({ lang: langue, ...(cadre && { cadre: "1" }) })}`}>{T.conditions}</Lien>
+        <span>{T.par}</span>
+        {lienTexte("conditions")}
+        {lienTexte("confidentialite")}
       </p>
       </div>
     </div>
