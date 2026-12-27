@@ -26,7 +26,7 @@ Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents teste
 | Envoyer la confirmation, le rappel et le merci | En ligne, en mode test | Le feu vert pour les e-mails en réel | Sam |
 | Savoir qu'une réservation est arrivée | Par e-mail, et la pastille « Nouvelle » dans l'application | L'e-mail est supposé suffisant au bureau. Pour un vigneron seul, l'alerte sur le téléphone | Maquette validée (D-170), à coder selon D-152 |
 | Tenir son samedi : liste, arrivées, absents, notes | En ligne | Rien pour démarrer | |
-| Faire préparer une réponse par l'assistant, en brouillon | En ligne, en collant un message | Essayé sur le dev le 27.12.2026 (D-147, D-175). Reste à dicter avec une vraie voix : les essais utilisaient des voix de synthèse | Sam |
+| Faire préparer une réponse par l'assistant, en brouillon | En ligne, en collant un message | Essayé sur le dev le 27.12.2026 (D-147, D-175). Avec la première cave : dicter avec une vraie voix, les essais utilisaient des voix de synthèse | Agents, avec la cave |
 | Demander de l'aide | En ligne : « Un souci ? » donne le téléphone et l'e-mail | Le délai de réponse le samedi | Sam |
 | Repartir avec ses données | Offres, réservations et visiteurs : dans « Mon compte » (D-163, D-169) | La fermeture d'un compte est une commande (D-164), à essayer sur une branche Neon avant qu'une cave parte, avec les précautions de [[technique/infrastructure]] | Agents |
 
@@ -46,7 +46,7 @@ Les critères du pilote sont dans [[pilote]]. Trois signes se voient dès les de
 3. la cave coche les arrivées d'un samedi entier.
 
 ## La suite, sans dates
-1. **Avant la première cave.** Les points de [[pilote]], les e-mails en réel avec une réservation d'essai, et un essai de la dictée avec une vraie voix (traduction, dictée et assistant sont essayés sur le dev depuis le 27.12.2026, D-175). La liste à coder est la file « pack premières caves » de [[produit/prochains-sujets]].
+1. **Avant la première cave.** Les points de [[pilote]], et les e-mails en réel avec une réservation d'essai. L'IA est essayée sur le dev depuis le 27.12.2026 ; la dictée avec une vraie voix s'essaie avec la première cave (D-175). La liste à coder est la file « pack premières caves » de [[produit/prochains-sujets]].
 2. **Le premier mois.** On corrige ce que la cave dit. Le bilan du mois part par e-mail le 1er (D-158, D-160). L'alerte sur le téléphone suit la règle de D-152 : après trois semaines, si l'e-mail ne suffit pas, ou tout de suite pour un vigneron seul.
 3. **Après quatre semaines sans incident.** Une deuxième cave, dans l'ordre de [[pilote]], puis jusqu'à cinq caves qui paient. La maquette de la fiche Google se dessine à ce moment-là.
 4. **Cinq caves paient et utilisent l'agenda chaque semaine.** C'est la porte du rang 1 ([[produit/reference-encave]], section 5). Le rang 2 s'ouvre alors, avec la fiche Google en premier.
