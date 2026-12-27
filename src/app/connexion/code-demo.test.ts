@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { demanderCode } from "@/db/connexion";
+import { confirmerEnvoiCode, demanderCode } from "@/db/connexion";
 import { demanderCodeAction } from "./actions";
 import { envoyerCode } from "./envoi";
 
@@ -9,11 +9,30 @@ vi.mock("@/db/connexion", () => ({ demanderCode: vi.fn(), confirmerEnvoiCode: vi
 vi.mock("./envoi", () => ({ envoyerCode: vi.fn(async () => "envoye") }));
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
-it.each([[true, 0], [false, 1]])("adresse d'essai, cave de démonstration %s : %i code envoyé en réel", async (demonstration, appels) => {
-  vi.stubEnv("EMAILS_MODE", "reel");
-  vi.mocked(demanderCode).mockResolvedValue({ etat: "envoye", id: "1", code: "123456", acces: [{ demonstration }] } as never);
+async function demander(email = "claire@trois-murets.example") {
   const fd = new FormData();
-  fd.set("email", "claire@trois-murets.example");
-  await expect(demanderCodeAction(fd)).rejects.toThrow("etape=code");
-  expect(envoyerCode).toHaveBeenCalledTimes(appels);
+  fd.set("email", email);
+  return demanderCodeAction(fd);
+}
+
+it("cave de démonstration : le code s'affiche, aucun e-mail ne part, même en réel", async () => {
+  vi.stubEnv("EMAILS_MODE", "reel");
+  vi.mocked(demanderCode).mockResolvedValue({ etat: "envoye", id: "1", code: "123456", acces: [{ demonstration: true }] } as never);
+  await expect(demander()).rejects.toThrow("etape=code");
+  expect(envoyerCode).not.toHaveBeenCalled();
+});
+
+it("adresse d'essai sans boîte : l'écran la dit non valable, aucun e-mail ne part", async () => {
+  vi.stubEnv("EMAILS_MODE", "reel");
+  vi.mocked(demanderCode).mockResolvedValue({ etat: "sans_boite" });
+  await expect(demander()).rejects.toThrow("/connexion?erreur=email");
+  expect(envoyerCode).not.toHaveBeenCalled();
+});
+
+it("vraie adresse : le code part une fois, et l'envoi est noté", async () => {
+  vi.stubEnv("EMAILS_MODE", "reel");
+  vi.mocked(demanderCode).mockResolvedValue({ etat: "envoye", id: "1", code: "123456", acces: [] });
+  await expect(demander("claire@provins.ch")).rejects.toThrow("etape=code");
+  expect(vi.mocked(envoyerCode).mock.calls).toEqual([["claire@provins.ch", "123456"]]);
+  expect(vi.mocked(confirmerEnvoiCode).mock.calls).toEqual([["1"]]);
 });
