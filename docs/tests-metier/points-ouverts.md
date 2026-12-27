@@ -41,6 +41,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | « Classer sans répondre » depuis un écran dépassé classe la demande même si un collègue vient d'y préparer une réponse ; « Remettre dans les demandes à traiter » la ramène (relecture de la PR 201) | Demandes | Petit |
 | Réseau coupé pendant « Traduire et relire » ou « Envoyer la réponse », ou réponse changée par un collègue entre-temps : le texte tapé est perdu (relecture de la PR 210) | Demandes | Petit |
 | Un paiement en ligne abandonné reste « Paiement en cours » dans Réservations jusqu'à la tâche du soir, et compte dans les personnes si l'assistant cherche aussi les annulées (relecture de la PR 219). Sur le dev, cette tâche ne tourne pas | Réservations, assistant | Petit |
+| Aux premiers pas, un événement qui a déjà une date voit quand même le pas des horaires chaque semaine, sans effet pour lui. L'envoyer directement au lien (relecture de la PR 219) | Premiers pas | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
 
 ## Jamais testé
