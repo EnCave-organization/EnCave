@@ -37,7 +37,7 @@ Les noms des boutons peuvent changer un peu ; le service est en anglais.
 Si ça bloque, fais une capture d'écran et envoie-la dans le fil.
 
 ## Quand une alerte arrive
-1. Ouvre encave.ch sur ton téléphone. S'il s'ouvre, attends cinq minutes : une coupure courte se répare souvent seule.
-2. Sinon, écris « le site est tombé » dans le projet, avec l'heure. Le chef de cave regarde les journaux et répare.
+1. Ouvre [encave.ch/api/etat](https://encave.ch/api/etat), pas la page d'accueil : elle peut s'afficher normalement alors que plus personne ne peut réserver. Si la page dit « EnCave va bien. », la coupure est finie.
+2. Sinon, attends cinq minutes et recharge. Si elle ne dit toujours pas « EnCave va bien. », écris « le site est tombé » dans le projet, avec l'heure. Le chef de cave regarde les journaux et répare.
 3. Regarde [l'état de Vercel](https://www.vercel-status.com/) et [celui de Neon](https://neonstatus.com/) : si la panne vient d'eux, il n'y a qu'à attendre.
 4. Un samedi, préviens les caves par téléphone si ça dure plus de 15 minutes. Les réservations déjà prises ne sont pas perdues.
