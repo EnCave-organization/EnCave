@@ -68,7 +68,7 @@ Gardé pour mémoire : étapes 1 à 8 faites le 27.12.2026. Un déploiement gard
 
 ## Ensuite
 
-- **Mettre en production :** PR « Mise en production » de `main` vers `production`, commit de merge, quand c'est stable sur le dev, à la demande de Sam ou sur décision du chef de cave. Jamais par une routine. Rien du vendredi midi au dimanche soir dès qu'une vraie cave est en service.
+- **Mettre en production :** PR « Mise en production » de `main` vers `production`, commit de merge, seulement quand Sam le demande. Aucun thread ni routine ne le lui propose (D-174). Une panne chez une cave se répare sans attendre. Rien du vendredi midi au dimanche soir dès qu'une vraie cave est en service.
 - **Réparer une panne chez une cave :** branche depuis `production`, sans migration, puis retour dans `main` le jour même.
 - **Le dev** n'a ni tâche du soir automatique ni avis Stripe : le paiement est relu quand le visiteur revient.
 - **Une variable changée** ne vaut qu'après un nouveau build. « Redeploy » peut reprendre les anciennes valeurs : lancer un nouveau déploiement de la branche (constaté le 27.12.2026 avec `ENCAVE_DEMO_SLUG`).

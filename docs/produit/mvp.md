@@ -9,7 +9,7 @@ statut: pack des premières caves validé par Sam le 27.12.2026 (D-166)
 
 > **Le MVP :** une cave met tout son carnet dans EnCave et pose un lien sur son site et sa porte. Ses visiteurs réservent seuls et reçoivent leurs messages dans leur langue. Le samedi, elle coche qui est venu. Le paiement se fait sur place.
 
-**C'est le pack des premières caves, validé par Sam le 27.12.2026 (D-166) :** le même pour toutes. Il se construit sur le dev et passe sur encave.ch quand il est stable. Ensuite on l'améliore avec la cave, pendant que la suite avance sur le dev. Le résumé pour Sam : [Le pack des premières caves](https://claude.ai/artifact/SVHkAA63bT95WxkYX2s4vq).
+**C'est le pack des premières caves, validé par Sam le 27.12.2026 (D-166) :** le même pour toutes. Il se construit sur le dev et passe sur encave.ch quand Sam le demande (D-174). Ensuite on l'améliore avec la cave, pendant que la suite avance sur le dev. Le résumé pour Sam : [Le pack des premières caves](https://claude.ai/artifact/SVHkAA63bT95WxkYX2s4vq).
 
 Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents testeurs, des sites des caves ou d'une supposition, et le texte le dit. Le détail de ce qui manque est dans [[pilote]], les sujets à coder dans [[produit/prochains-sujets]].
 
