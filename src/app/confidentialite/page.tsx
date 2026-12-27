@@ -2,21 +2,9 @@ import Link from "next/link";
 import { PageLegale } from "@/composants/page-legale";
 import { SESSION_JOURS } from "@/domaine/connexion/choix";
 import { EDITEUR } from "@/lib/editeur";
+import { PRESTATAIRES } from "@/lib/prestataires";
 
 export const metadata = { title: "Politique de confidentialité · EnCave" };
-
-/** Qui reçoit des données, pour quoi, et où (docs/technique/architecture.md, « Données et nLPD »). Un nouveau prestataire s'annonce 30 jours avant. */
-const PRESTATAIRES = [
-  { nom: "Vercel", role: "héberge l'application et les photos", ou: "Francfort, société américaine" },
-  { nom: "Neon", role: "héberge la base de données", ou: "Francfort, société américaine" },
-  { nom: "Brevo", role: "envoie les e-mails", ou: "Union européenne, société française" },
-  { nom: "OpenRouter et les modèles d'IA qu'il appelle, dont Mistral", role: "traduit, transcrit une dictée ou un message vocal, lit une demande et répond dans l'assistant", ou: "traitement en Europe, sans conservation, OpenRouter est une société américaine" },
-  { nom: "GitHub", role: "fait chaque nuit la copie de sauvegarde et l'essaie sur une de ses machines, puis la garde chiffrée", ou: "États-Unis possible, société américaine" },
-  { nom: "Google (Gmail)", role: "reçoit les e-mails que tu nous écris", ou: "Europe et États-Unis" },
-  { nom: "Anthropic (Claude)", role: "aide à entretenir EnCave et peut lire des données quand il faut les corriger, les remettre ou les effacer", ou: "États-Unis possible, société américaine" },
-  { nom: "Stripe", role: "encaisse, si la cave propose le paiement en ligne", ou: "Europe et États-Unis" },
-  { nom: "Meta (WhatsApp)", role: "transmet les messages, si la cave relie son WhatsApp", ou: "Europe et États-Unis" },
-];
 
 export default function PageConfidentialite() {
   return (
@@ -56,8 +44,8 @@ export default function PageConfidentialite() {
       <h2 className="ec-card-title">Nos prestataires</h2>
       <ul>
         {PRESTATAIRES.map((p) => (
-          <li key={p.nom}>
-            <strong>{p.nom}</strong> {p.role} ({p.ou}).
+          <li key={p.nom.fr}>
+            <strong>{p.nom.fr}</strong> {p.role.fr} ({p.ou.fr}).
           </li>
         ))}
       </ul>

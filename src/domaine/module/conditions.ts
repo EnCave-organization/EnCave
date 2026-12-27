@@ -160,6 +160,14 @@ const TEXTES: Record<Langue, Textes> = {
   },
 };
 
+/** TWINT demande un e-mail ou un téléphone : le téléphone d'abord ; l'e-mail seulement sans téléphone (D-112 : le moins publié possible). */
+export function contactPublic({ telephone, email }: Pick<CaveConditions, "telephone" | "email">, langue: Langue): string[] {
+  const T = TEXTES[langue];
+  const sep = langue === "fr" ? " : " : ": ";
+  if (telephone?.trim()) return [`${T.telephone}${sep}${telephone.trim()}`];
+  return email?.trim() ? [`${T.email}${sep}${email.trim()}`] : [];
+}
+
 export const titreConditions = (langue: Langue) => TEXTES[langue].titre;
 
 /** Les sections de la page, dans la langue du visiteur. */
@@ -177,8 +185,7 @@ export function sectionsConditions(cave: CaveConditions, offres: OffreConditions
       lignes: [
         T.exploitant(nomLegal, forme),
         `${T.adresse}${sep}${cave.adresse}`,
-        // TWINT demande un e-mail ou un téléphone : le téléphone d'abord ; l'e-mail seulement sans téléphone (D-112 : le moins publié possible).
-        ...(cave.telephone?.trim() ? [`${T.telephone}${sep}${cave.telephone.trim()}`] : cave.email?.trim() ? [`${T.email}${sep}${cave.email.trim()}`] : []),
+        ...contactPublic(cave, langue),
         T.role(cave.nom),
       ],
     },

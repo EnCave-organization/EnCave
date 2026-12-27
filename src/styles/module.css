@@ -19,7 +19,7 @@
 .mod h3{font:700 19px/24px var(--font-ui);letter-spacing:-.01em}
 .mod h4{font:600 13px/18px var(--font-ui);color:var(--ink-2);margin-top:var(--space-2)}
 .mod-body{display:grid;gap:var(--space-4);min-width:0}
-.mod-by{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink-3);font-size:12px;line-height:16px}
+.mod-by{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 var(--space-3);color:var(--ink-3);font-size:12px;line-height:16px}
 .mod-by .ec-icon{width:12px;height:12px}
 .mod-offers{display:grid;gap:var(--space-2)}
 .mod-offer{display:flex;align-items:center;gap:var(--space-3);width:100%;padding:var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s}
@@ -114,6 +114,7 @@ a.mod-time{text-decoration:none}
   .mod-time small{font-size:13px;line-height:18px}
   .mod-hint,.mod-terms,.mod-recap span{font-size:14px;line-height:20px}
   .mod-by{font-size:13px}
+  .mod-by span{flex-basis:100%;text-align:center}
   .mod-by a{display:inline-flex;align-items:center;min-height:var(--touch-min)}
   .mod-btn{min-height:48px;font-size:16px}
   .mod-foot .mod-btn{flex:1;padding:0 var(--space-4)}
