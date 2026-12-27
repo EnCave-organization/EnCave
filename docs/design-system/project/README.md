@@ -76,7 +76,7 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 - Une icône seule a toujours un nom lisible par les lecteurs d'écran. Pas d'émoji.
 - Les seules images sont les photos de la cave : vignettes de 52 px en `radius-md` dans les listes. Sans photo, un cadre en tirets.
 - Le logo (D-168) : le nom « EnCave », les lettres en `ink`, le C en trace de vin (`logo-vin`, clair `#8a1c2c`, sombre `#c94a59`, jamais pour du texte). Composant `Logo`, tracés dans `src/composants/logo-traits.ts`. Trois dessins : complet dès 160 px de large, simple de 56 à 160 px, symbole (le C seul, épaissi) pour les icônes. Ne pas le recolorer, le pencher ni l'écrire avec une police.
-- Sur la page d'une cave et dans les messages à ses visiteurs, c'est le nom de la cave qui se voit, pas ce logo.
+- Sur la page d'une cave et dans les messages à ses visiteurs, c'est le nom de la cave qui se voit, pas ce logo, sauf dans l'onglet et dans le loader.
 
 ## Accessibilité
 
