@@ -33,7 +33,8 @@ maj: 2026-12-27
 
 **Agents**
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). L'export des réservations et des visiteurs aussi (D-163). Ensuite, la fermeture d'un compte de cave pour « Avancer la roadmap ».
+- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). L'export des réservations et des visiteurs (D-163) et la fermeture d'un compte (D-164) aussi. Ensuite, un numéro de réservation propre à chaque cave, avant la deuxième, pour « Avancer la roadmap ».
+- [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai. Un fichier des offres lisible par la cave manque encore : les conditions le promettent, il ne sort qu'en JSON.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
@@ -55,7 +56,7 @@ maj: 2026-12-27
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
 - [ ] **Accès à l'API Google Business Profile** (D-114, gratuit, environ 20 min) : [[acces-api-google-business]], puis écrire « demande Google envoyée ».
-- [ ] **Textes légaux en ligne depuis le 25.12.2026 (D-159), trois points à confirmer :** la localité (« 1926 Fully », déduite), le numéro IDE si tu en as un, et une relecture par un juriste avant de signer avec la première cave.
+- [ ] **Textes légaux en ligne depuis le 25.12.2026 (D-159), trois points à confirmer :** la localité (« 1926 Fully », déduite), le numéro IDE si tu en as un, et une relecture par un juriste avant de signer avec la première cave. À lui demander aussi : EnCave peut-il ne garder aucun paiement d'une cave partie (D-164) ?
 - [ ] **GitHub, depuis un ordinateur** : « Automatically delete head branches » et protection de `main` (étapes dans [[infrastructure]]).
 - [ ] **Instructions du Project** : recoller le texte de `docs/instructions-projet.md`. La version en place cite encore l'ancien repo et `/fin-de-session`.
 
@@ -118,7 +119,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - `src/db/connexion.test.ts` : une fois en local le 25.12.2026, tous les tests verts mais Vitest en échec, une connexion coupée par la suppression de la base d'essai (57P01, `src/db/base-de-test.ts`, `fermer`). Pour la routine « Ménage du code ».
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
-- Fermeture d'un compte de cave à prévoir : l'effacement d'un visiteur laisse aujourd'hui en base la date et le texte de son accord pour les nouvelles. Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo. Réponse à une demande ouverte sur deux écrans : l'ancien brouillon peut encore partir après qu'un collègue a écrit la sienne (relecture de la PR #176) ; même remède.
+- Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo. Réponse à une demande ouverte sur deux écrans : l'ancien brouillon peut encore partir après qu'un collègue a écrit la sienne (relecture de la PR #176) ; même remède.
 - Session perdue sur une page restée ouverte : « Télécharger » (Mon compte, Paiements) échoue ou enregistre la page de connexion, sans rien dire à l'écran. Aucune donnée ne sort (relecture de la PR 198).
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
@@ -146,8 +147,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 27.12.2026 — Fermer le compte d'une cave
+- Routine « Avancer la roadmap » : `pnpm cave:fermer` exporte une cave puis l'efface, la voisine reste intacte (D-164, [[produit/plans/fermeture-compte]]). Pas encore essayée sur Neon. Suite : un numéro de réservation propre à chaque cave.
+
 ### 26.12.2026 — La cave télécharge ses données
-- Routine « Avancer la roadmap » : dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs, deux fichiers pour Excel (D-163, [[produit/plans/export-donnees]]). Bureau et accueil n'y ont pas accès. Pas encore ouvert dans un vrai Excel suisse. Suite : la fermeture d'un compte de cave, à planifier.
+- Routine « Avancer la roadmap » : dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs, deux fichiers pour Excel (D-163, [[produit/plans/export-donnees]]). Bureau et accueil n'y ont pas accès. Pas encore ouvert dans un vrai Excel suisse.
 
 ### 26.12.2026 — L'application est sur encave.ch
 - Domaine déplacé de l'ancien projet Vercel vers `encave`, puis redéploiement : liens, codes QR et avis Stripe portent `encave.ch`. Les e-mails restent en mode test.
@@ -159,12 +163,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 26.12.2026 — Trois finitions du premier mois
 - Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis deux jours, pour survivre à un soir manqué.
 
-### 26.12.2026 — Un bouton pour valider une cave
-- La page `/valider`, ouverte depuis l'e-mail d'alerte, publie une cave en attente sans passer par la base (D-161). Seule la boîte des alertes y entre. Après la mise en ligne : l'étape 1.8 du test de Sam peut passer par ce bouton.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 26.12.2026 — La page `/valider` publie une cave en attente d'un bouton (D-161).
 - 26.12.2026 — L'e-mail du bilan du mois part le 1er (E4.8, D-160). **Avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail.
 - 26.12.2026 — `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote ([[technique/infrastructure]]).
 - 26.12.2026 — Premier passage de la routine « Docs à jour » : documentation remise en accord avec le code et le registre.

@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-26
+maj: 2026-12-27
 ---
 
 # Registre des décisions
@@ -1127,5 +1127,14 @@ maj: 2026-12-26
 **Pourquoi :** la référence promet qu'une cave peut partir avec ses données. Jusqu'ici, un agent lançait une commande et rendait des fichiers JSON qu'une cave ne sait pas ouvrir. Un fichier de tous les clients est ce qu'il y a de plus sensible : le bureau et l'accueil ne l'ont pas.
 **Alternatives écartées :** un vrai fichier Excel (une dépendance de plus, à reprendre si un numéro s'abîme) ; l'envoi par e-mail prévu dans la première maquette (des données de clients dans une boîte) ; le relevé des paiements dans le fichier (il existe déjà).
 **Limites :** ouvert dans LibreOffice, réglé en anglais, pas encore dans un Excel suisse : à faire avec la première cave. Les offres, les messages et le journal restent dans `pnpm cave:exporter`. EnCave n'enregistre pas le retrait d'un accord : le fichier dit quand l'accord a été donné, pas s'il vaut encore.
+**Décidé par :** agent
+**Statut :** active
+
+## D-164 · 27.12.2026 · Une cave qui part est exportée, puis effacée par une commande
+**Décision :** (1) `pnpm cave:fermer` écrit toutes les données de la cave dans des fichiers, puis les efface, en une seule fois : tout passe, ou rien. Sans `--confirmer`, elle montre seulement ce qu'elle ferait. (2) Chaque vraie fermeture demande l'accord écrit de Sam. (3) Il reste une ligne « Cave fermée » et un journal daté, sans nom ni e-mail : la preuve de l'effacement. (4) Aucun paiement n'est gardé chez EnCave : ils partent dans l'export et restent chez Stripe, sur le compte de la cave. (5) Un paiement ou un remboursement en cours bloque la fermeture. Une visite à venir ne la bloque pas, elle est annoncée. (6) L'adresse de la page et la fiche du registre se libèrent. (7) Effacer un visiteur supprime aussi son accord pour recevoir des nouvelles.
+**Pourquoi :** les conditions promettent l'effacement sous 30 jours, et rien ne savait le faire. EnCave n'encaisse rien pour la cave : les pièces comptables des visites sont les siennes.
+**Alternatives écartées :** un bouton « Supprimer ma cave » (un geste sans retour, pour un cas rare) ; supprimer aussi la dernière ligne (on perdrait la preuve) ; garder les paiements en base (il faudrait garder les réservations avec) ; annuler les visites à venir (cela écrirait aux visiteurs).
+**Limites :** essayée sur une base locale, pas sur Neon ni sur le vrai stockage des photos. Stripe, WhatsApp, agendas et Brevo se font à la main. Le motif d'une ancienne suspension disparaît aussi. La lecture « rien à garder pour la comptabilité » est à confirmer par le juriste.
+**Précise :** D-159, D-163.
 **Décidé par :** agent
 **Statut :** active
