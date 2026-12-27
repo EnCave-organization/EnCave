@@ -1,11 +1,12 @@
 ---
 type: infrastructure
-maj: 2026-12-26
+maj: 2026-12-27
 ---
 
 # Passer EnCave en réel pour la cave pilote
 
 > Liste préparée le 18.12.2026. **E-mails et paiements restent en test** ; ce qui est déjà fait est marqué « Fait ». Chaque étape « Sam » est une action en ton nom ou une dépense : elle attend ton feu vert (D-012).
+> **La liste à cocher avec Sam**, mise en production du pack v1 comprise : [Mise en production du pack v1](https://claude.ai/artifact/7B9eaZ8z8gjhgfnTiJg43n). Ce document garde le détail.
 > Ordre conseillé : de haut en bas. Les étapes « Agent » se font dans un thread, après ton « go ».
 > Détail de ce qui tourne aujourd'hui : [[infrastructure]].
 
@@ -43,7 +44,7 @@ En mode test, le code de connexion d’une adresse absente de la liste arrive à
 | 4 | Sam | Passer Vercel en Pro (20 $ par mois, accepté le 2.12.2026, D-041) et Neon en payant (base qui ne s'endort plus) | Plus de seconde d'attente au premier affichage. Le contrat de Vercel sur les données ne couvre que les formules payantes : à faire **avant** les données d'une vraie cave, puis citer Vercel avec Neon dans `/confidentialite` et dans la page du visiteur, en trois langues (`src/domaine/module/confidentialite.ts`) (D-159) |
 | 5 | Fait | Textes `/conditions` et `/confidentialite` définitifs, avec l'identité de l'éditeur (D-159, 25.12.2026) | Sam confirme la localité et l'IDE ; un juriste relit avant la première signature. Toute cave ouverte avant sous le texte provisoire accepte par e-mail |
 | 6 | Sam | Contrôler dans Brevo que `encave.ch` est « authentifié » (l'enregistrement DKIM est dans le DNS, vu le 25.12.2026) | Les e-mails n'arrivent plus en indésirables |
-| 7 | Sam | **Dire « on passe les e-mails en réel »** | L'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et **retirez `EMAILS_ADRESSES_TEST`** : les messages de ta démo privée sont alors simulés. Si tu la gardes, ils arrivent chez toi, et toute personne qui a l'adresse de la démo peut remplir ta boîte et user les 300 e-mails par jour de Brevo, communs aux vraies caves. Premier test : une réservation à ton nom, l'e-mail arrive chez toi en direct |
+| 7 | Sam | **Dire « on passe les e-mails en réel »** | **D'abord, séparer les variables :** `EMAILS_MODE` et `EMAILS_ADRESSES_TEST` ont une seule valeur pour la production et le dev (vu dans Vercel le 27.12.2026). Avec `reel` des deux côtés, le build du dev s'arrête ; sans `EMAILS_ADRESSES_TEST`, le dev n'envoie plus rien, codes de connexion compris. Le dev garde donc `test` et son adresse. Ensuite, l'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et **retirez `EMAILS_ADRESSES_TEST`** : les messages de ta démo privée sont alors simulés. Si tu la gardes, ils arrivent chez toi, et toute personne qui a l'adresse de la démo peut remplir ta boîte et user les 300 e-mails par jour de Brevo, communs aux vraies caves. Premier test dans une cave d'essai que tu ouvres pour cela sur encave.ch (`/inscription`, puis « Valider la cave ») et que l'agent ferme ensuite avec ton accord (`pnpm cave:fermer`, essayé d'abord sur une branche Neon), jamais dans la démo privée (elle n'écrit jamais en réel, `configPourCave`) : une réservation à ton nom, l'e-mail arrive chez toi en direct. Dès ce moment, plus de retour à un déploiement construit en `test` : il enverrait les messages des clients à l'adresse de test |
 | 8 | Cave, Sam à côté | S'inscrire sur `/inscription` et publier sa première offre (D-147). **Après** les étapes au-dessus, et la liste d'avant la première cave de [[pilote]] | Le code arrive dans la boîte de la cave. Si elle reste en attente, Sam vérifie l'identité puis touche « Valider la cave » sur `/valider` (D-161). Le mode automatique de l'assistant reste coupé pendant le pilote |
 | 8 bis | Cave | Dans Réglages, Paiement : remplir **Mentions légales et conditions** (nom légal, forme juridique, adresse complète) | La carte dit « Tout ce que TWINT demande est sur ta page » |
 | 9 | Fait | Démo publique retirée d'encave.ch le 27.12.2026 (D-167) : elle vit sur dev.encave.ch | En production, seule reste la démo privée de Sam ([[technique/separation-prod-dev]]) |

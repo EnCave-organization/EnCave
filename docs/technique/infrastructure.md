@@ -17,7 +17,7 @@ maj: 2026-12-27
 | Adresse de production | https://encave.ch depuis le 26.12.2026 (D-116) ; `www.encave.ch` y redirige (308). https://encave-ashen.vercel.app montre la même chose : c'est l'adresse gratuite du projet, à laisser |
 | Adresse du dev | https://dev.encave.ch depuis le 27.12.2026, fermée par la connexion Vercel. CNAME `dev` chez Infomaniak |
 | Projet Vercel | `encave` (`prj_3UyGhJa9b1EVUttxmsC6sISSilty`), créé par Sam le 2.12.2026 |
-| Équipe Vercel | « sam's projects » (`team_AObpHrMzEQz1IvXv4vN6Dkak`, slug `sams-projects-47a8db3e`), plan gratuit (Hobby) |
+| Équipe Vercel | « sam's projects » (`team_AObpHrMzEQz1IvXv4vN6Dkak`, slug `sams-projects-47a8db3e`), plan gratuit (Hobby ; Pro affiché le 27.12.2026, à confirmer par Sam) |
 | Région des fonctions | Francfort (`fra1`), fixée dans `vercel.json` |
 | Version de Node chez Vercel | 26.x (réglage par défaut du projet, lu par le connecteur Vercel le 2.12.2026) ; la CI tourne en Node 22 |
 | Protection | Les adresses `*.vercel.app` autres que la production demandent une connexion Vercel (réglage par défaut) |
