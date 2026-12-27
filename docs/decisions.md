@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-26
+maj: 2026-12-27
 ---
 
 # Registre des décisions
@@ -1134,7 +1134,7 @@ maj: 2026-12-26
 **Décision :** (1) Sam montre à un vigneron, assis avec lui, ce que ChatGPT, Gemini et Perplexity répondent sur sa cave. (2) Rien ne lui est envoyé. (3) La page dit ce qui est faux, ce qui manque et ce qu'il peut corriger lui-même. Elle ne promet pas qu'EnCave le fera mieux citer : c'est H-33, pas encore mesurée.
 **Pourquoi :** le vigneron voit sa propre cave, pas un argument. Et le relevé doit exister avant que la première cave diffuse son lien, sinon il n'y a plus de point de départ.
 **Alternatives écartées :** envoyer la page par e-mail (refusé par Sam, D-030) ; attendre la mesure complète de vingt questions.
-**Limites :** une seule réponse par question, le 27.12.2026 ; une autre peut sortir demain. Coût : 0,05 $.
+**Limites :** une seule réponse par question, le 27.12.2026 ; une autre peut sortir demain. Coût : 0,05 $. Questions, réponses et sources : [[recherche/releve-assistants-ia-2026-12-27]].
 **Précise :** D-030, D-112, D-148.
 **Décidé par :** Sam (« oui all good », 27.12.2026) pour montrer la page ; agent pour son contenu.
 **Statut :** active

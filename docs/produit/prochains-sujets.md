@@ -11,7 +11,7 @@ statut: proposition, à relire par Sam
 > 2. **À prendre en premier :** la fermeture d'un compte de cave (« Avancer la roadmap »).
 > 3. **Ensuite :** un numéro de réservation propre à chaque cave, avant la deuxième.
 > 4. **À te montrer :** la maquette de l'alerte sur le téléphone.
-> 5. **Fait le 27.12.2026 :** l'essai du pari 1. Les assistants IA ne proposent aucune des trois caves pilotes. À toi de montrer la page aux vignerons.
+> 5. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
@@ -95,11 +95,12 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Ce qui existe :** la page de chaque cave se lit déjà par les IA, avec prix et prochain jour libre (D-112). Personne n'a mesuré l'effet.
 - **Pourquoi nous :** aux États-Unis, Jessup Cellars a mis en janvier 2025 un assistant sur son propre site ([PR Newswire](https://prnewswire.com/news-releases/jessup-cellars-and-winespeakai-announce-a-first-of-its-kind-virtual-concierge-and-wine-educator-at-jessupcellarscom-302343575.html)). Il aide celui qui a déjà trouvé la cave. Pour le Valais, une recherche rapide le 25.12.2026 n'a rien montré ; cela ne prouve pas qu'il n'y a personne.
 - **L'essai :** cinq questions à trois assistants, en français et en allemand. On note les caves citées et les erreurs. À faire avant que la première cave colle son lien, sinon le point de départ est perdu.
-- **Le résultat :** quinze réponses, comparées aux pages publiques des caves ([la page à montrer](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave).
-  - Questions générales : dix-huit caves citées en six réponses, aucune des trois caves pilotes. La Cave du Vieux Pressoir revient cinq fois, et ses heures du samedi sont reprises à chaque fois.
+- **Le résultat :** quinze réponses, comparées aux pages publiques des caves ([la page à montrer](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave ; questions et relevé dans [[recherche/releve-assistants-ia-2026-12-27]]).
+  - Questions générales : dix-huit caves proposées en six réponses, aucune des trois caves pilotes. La Cave du Vieux Pressoir revient cinq fois, et ses heures du samedi sont reprises à chaque fois.
   - Ardévaz : heures et prix justes, mais aucun assistant ne donne toutes les formules, et ChatGPT oublie celle à 20 CHF.
-  - Cave du Portail : les trois donnent la route de la Gare 19. Pour ses Caves ouvertes, la cave donne rendez-vous route de la Forêt 4. Les heures se contredisent d'un annuaire à l'autre.
+  - Cave du Portail : les trois donnent la route de la Gare 19, l'adresse écrite sur son site. Pour ses Caves ouvertes, la cave donne rendez-vous route de la Forêt 4. Les heures se contredisent d'un annuaire à l'autre.
   - Pierre-Elie Carron : contacts justes, ni heures ni prix, car ils ne sont publiés nulle part où nous avons regardé.
+  - Pour ces deux caves, Gemini écrit que la dégustation est « souvent » offerte en cas d'achat, sans source.
 - **Limites :** une seule réponse par question, et Perplexity interrogé par son moteur, pas par son site.
 - **On continue si** un vigneron, devant sa page, veut corriger quelque chose. Les erreurs et les oublis sont là ; reste à savoir si cela compte pour lui. La mesure complète, vingt questions, reste H-33.
 

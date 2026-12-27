@@ -146,7 +146,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 27.12.2026 — Ce que ChatGPT dit des trois caves pilotes
-- Après le oui de Sam : cinq questions à trois assistants IA (D-165). Aucune des trois caves n'est proposée à qui cherche une dégustation. Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
+- Après le oui de Sam : cinq questions à trois assistants IA (D-165). Dans les six réponses aux questions générales, aucune des trois caves n'est proposée ([[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
 
 ### 27.12.2026 — Deux écrans ouverts ne s'effacent plus
 - Routine « Reste à faire » : les réglages et les modèles de messages enregistrés ailleurs entre-temps ne sont plus écrasés, et une valeur refusée laisse la saisie à l'écran. Une réponse à une demande réécrite par un collègue ne part plus dans son ancienne version. Reste le même remède pour les photos d'une offre (dette technique).
