@@ -101,6 +101,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Pas de changement des réglages globaux de Windows ; une correction locale d'abord.
 - Lire Vercel par le connecteur seulement : `vercel env ls` sans session a ouvert une demande d'accès chez lui.
 - Son critère pour le produit : beau, bien fait, utile, rapide et sécurisé.
+- La mise en production vient de lui : un thread s'arrête au dev et ne la propose pas (D-174).
 - Ses goûts et ses retours, avec ses mots : `.claude/rules/oeil-de-sam.md`.
 
 **À reprendre** (par la routine « Reste à faire », ou quand Sam le demande, D-142)
