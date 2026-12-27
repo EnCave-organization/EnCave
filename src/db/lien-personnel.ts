@@ -126,7 +126,7 @@ export function annulerParVisiteur(cave: Cave, jeton: string, maintenant: Date, 
       await abandonnerEnAttente(tx, r.id);
       const rembourse = await rembourserALAnnulation(tx, cave, r, "visiteur", maintenant);
       await noter(tx, cave.id, "reservation", r.id, r.statut === "demandee" ? "refusee" : "annulee", { motif: MOTIF_VISITEUR, lien: true, ...(rembourse && { rembourseCentimes: rembourse.rembourseCentimes }) }, "visiteur");
-      await prevenir(tx, cave.id, r, "annulation", { motif: MOTIF_VISITEUR, ...rembourse });
+      await prevenir(tx, cave.id, r, "annulation", { motif: MOTIF_VISITEUR, ...(r.statut === "demandee" && { retrait: true }), ...rembourse });
       await alerterCave(tx, cave.id, r.id, "annulation");
     },
     b,

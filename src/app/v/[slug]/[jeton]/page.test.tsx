@@ -63,3 +63,11 @@ it.each([
   expect(screen.getByText(texte)).toBeVisible();
   expect(!!screen.queryByText(/Votre demande/)).toBe(jamaisConfirmee);
 });
+
+it("une demande en attente se retire, elle ne s'annule pas", async () => {
+  r = { ...visite, etat: "attente", statut: "demandee" };
+  await ouvrir("2027-01-04T09:00:00+01:00");
+  expect(screen.getByRole("link", { name: "Retirer ma demande" })).toBeVisible();
+  expect(screen.getByText(/Votre demande/)).toBeVisible();
+  expect(screen.queryByText(/Annuler la réservation|Votre réservation/)).toBeNull();
+});

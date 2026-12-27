@@ -62,6 +62,13 @@ export const MODELES_REFUS: Record<Langue, Modele> = {
   en: { sujet: "Your request could not be accepted", texte: "Thank you for your request. Unfortunately, we are unable to accept it." },
 };
 
+/** Le visiteur retire une demande jamais confirmée : là non plus, pas de réservation annulée. */
+export const MODELES_RETRAIT: Record<Langue, Modele> = {
+  fr: { sujet: "Votre demande est retirée", texte: "Nous avons bien noté que vous retirez votre demande." },
+  de: { sujet: "Ihre Anfrage wurde zurückgezogen", texte: "Wir haben notiert, dass Sie Ihre Anfrage zurückziehen." },
+  en: { sujet: "Your request has been withdrawn", texte: "We have noted that you are withdrawing your request." },
+};
+
 /** Les libellés fixes autour du texte de la cave. */
 export const LIBELLES: Record<
   Langue,
@@ -278,6 +285,8 @@ export const TEXTES_LIEN: Record<
     annulee: string;
     /** Une demande jamais confirmée : ni « réservation », ni « annulée » (retour des testeurs, 25.12.2026). */
     titreDemande: string;
+    retirer: string;
+    confirmerRetrait: string;
     demandeRefusee: string;
     demandeRetiree: string;
     demandeRetireeOk: string;
@@ -311,6 +320,8 @@ export const TEXTES_LIEN: Record<
     confirmerAnnulation: "Oui, annuler",
     annulee: "Cette réservation est annulée.",
     titreDemande: "Votre demande",
+    retirer: "Retirer ma demande",
+    confirmerRetrait: "Oui, retirer",
     demandeRefusee: "La cave n'a pas pu accepter votre demande.",
     demandeRetiree: "Vous avez retiré cette demande.",
     demandeRetireeOk: "Demande retirée. La cave est prévenue et vous recevez un message de confirmation.",
@@ -342,6 +353,8 @@ export const TEXTES_LIEN: Record<
     confirmerAnnulation: "Ja, stornieren",
     annulee: "Diese Buchung wurde storniert.",
     titreDemande: "Ihre Anfrage",
+    retirer: "Anfrage zurückziehen",
+    confirmerRetrait: "Ja, zurückziehen",
     demandeRefusee: "Der Weinkeller konnte Ihre Anfrage leider nicht annehmen.",
     demandeRetiree: "Sie haben diese Anfrage zurückgezogen.",
     demandeRetireeOk: "Anfrage zurückgezogen. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
@@ -373,6 +386,8 @@ export const TEXTES_LIEN: Record<
     confirmerAnnulation: "Yes, cancel",
     annulee: "This booking is cancelled.",
     titreDemande: "Your request",
+    retirer: "Withdraw my request",
+    confirmerRetrait: "Yes, withdraw",
     demandeRefusee: "The cellar was unable to accept your request.",
     demandeRetiree: "You have withdrawn this request.",
     demandeRetireeOk: "Request withdrawn. The cellar has been notified and a confirmation is on its way to you.",

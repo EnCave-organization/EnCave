@@ -37,6 +37,8 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
   const L = LIBELLES[l];
   const titre = r.offreTitre ?? TYPE_OFFRE_PAR_LANGUE[l][r.typeOffre];
   const jour = jourEnLangue(r.date, l);
+  // Tant que la cave n'a pas dit oui, c'est une demande : elle se retire, elle ne s'annule pas.
+  const demande = r.statut === "demandee" || r.jamaisConfirmee;
   const confirmer = q.annuler === "1";
   // Retour de Sam (5.12.2026) : toucher une heure ne l'enregistre pas, il faut la valider. Seule une heure proposée compte.
   const heureVisee = typeof q.heure === "string" && r.etat === "modifiable" ? r.autresHeures.find((h) => h.heure === q.heure) : undefined;
@@ -85,7 +87,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
         )}
         <div className="visiteur-hero">
           <p className="visiteur-surtitre">
-            {r.jamaisConfirmee ? T.titreDemande : T.titre} · <span className="num">{r.numero}</span>
+            {demande ? T.titreDemande : T.titre} · <span className="num">{r.numero}</span>
           </p>
           <h1 className="visiteur-titre">{titre}</h1>
           <p className="visiteur-quand">
@@ -197,12 +199,12 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           (confirmer ? (
             <form action={annulerVisite.bind(null, slug, jeton)} className="visiteur-annuler">
               <button type="submit" className="ec-btn ec-btn--danger visiteur-bouton">
-                {T.confirmerAnnulation}
+                {demande ? T.confirmerRetrait : T.confirmerAnnulation}
               </button>
             </form>
           ) : (
             <a className="ec-btn ec-btn--quiet visiteur-bouton" href={`${page}?annuler=1`}>
-              {T.annuler}
+              {demande ? T.retirer : T.annuler}
             </a>
           ))}
       </section>

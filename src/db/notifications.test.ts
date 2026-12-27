@@ -371,6 +371,11 @@ describe("E4.3 — lien personnel", () => {
     expect(await lire(refusee)).toMatchObject({ statut: "annulee_cave", jamaisConfirmee: true });
     expect(await lire(retiree)).toMatchObject({ statut: "annulee_visiteur", jamaisConfirmee: true });
     expect(await lire(annulee)).toMatchObject({ statut: "annulee_cave", jamaisConfirmee: false });
+    const message = async (id: string) => (await apercuMessage(cave, (await messagesDe(cave, id)).find((m) => m.type === "annulation")!.id, b))!.sujet;
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: ESSAI, adresse: ADRESSE }, b);
+    expect(await message(refusee)).toContain("Ihre Anfrage konnte nicht angenommen werden");
+    expect(await message(retiree)).toContain("Ihre Anfrage wurde zurückgezogen");
+    expect(await message(annulee)).toContain("Ihre Buchung wurde storniert");
   });
 
   it("trop tard (moins de 24 heures avant) : refusé", async () => {

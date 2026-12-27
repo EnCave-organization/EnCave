@@ -413,7 +413,7 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
       await noter(tx, caveId, "reservation", id, refus ? "refusee" : "annulee", { motif: motif.trim(), mot: erreur ? "" : mot.trim(), ...(erreur && { sansMessage: true }), ...(rembourse && { rembourseCentimes: rembourse.rembourseCentimes }) });
       // D-068 : une erreur de la cave ne devient jamais un message au visiteur.
       // Un paiement jamais fait : le visiteur n'a reçu aucune confirmation, on ne lui annonce pas d'annulation.
-      if (!erreur && r.statut !== "a_payer") await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...(refus && statut === "annulee_cave" && { refus: true }), ...rembourse });
+      if (!erreur && r.statut !== "a_payer") await prevenir(tx, caveId, r, "annulation", { motif: motif.trim(), mot: mot.trim(), ...(refus && (statut === "annulee_cave" ? { refus: true } : { retrait: true })), ...rembourse });
       // Mais de l'argent rendu se dit toujours : le visiteur a bien payé (campagne secrétaire E6 à E8).
       if (erreur && rembourse) await prevenir(tx, caveId, r, "remboursement", { montantCentimes: rembourse.rembourseCentimes, remboursementId: rembourse.remboursementId });
     },
