@@ -52,7 +52,7 @@ export async function placesReservees(tx: Transaction, exclure?: string) {
 }
 
 /** E8 — Un paiement en ligne jamais fini ne tient plus sa place après son délai. */
-const paiementEchu = sql`(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now())`;
+export const paiementEchu = sql`(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now())`;
 
 /** E2.4 — Une visite encore attendue : à venir, ni annulée, ni déjà pointée, ni en paiement abandonné. */
 const encoreAttendue = (maintenant: Date) =>

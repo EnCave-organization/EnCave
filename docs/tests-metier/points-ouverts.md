@@ -40,12 +40,14 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
 | « Classer sans répondre » depuis un écran dépassé classe la demande même si un collègue vient d'y préparer une réponse ; « Remettre dans les demandes à traiter » la ramène (relecture de la PR 201) | Demandes | Petit |
 | Réseau coupé pendant « Traduire et relire » ou « Envoyer la réponse », ou réponse changée par un collègue entre-temps : le texte tapé est perdu (relecture de la PR 210) | Demandes | Petit |
+| Un paiement en ligne abandonné reste « Paiement en cours » dans Réservations jusqu'à la tâche du soir, et compte dans les personnes si l'assistant cherche aussi les annulées (relecture de la PR 219). Sur le dev, cette tâche ne tourne pas | Réservations, assistant | Petit |
+| Aux premiers pas, un événement qui a déjà une date voit quand même le pas des horaires chaque semaine, sans effet pour lui. L'envoyer directement au lien (relecture de la PR 219) | Premiers pas | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.
 - Une vraie page Stripe avec TWINT.
-- La dictée d'une offre avec une vraie voix, dans le bruit d'une cave.
+- La dictée d'une offre avec une vraie voix, dans le bruit d'une cave (essayée le 27.12.2026 avec des voix de synthèse, D-175).
 - L'application avec un vrai vigneron et un vrai samedi de visites.
 
 ## Ce que la référence ne dit pas

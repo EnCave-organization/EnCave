@@ -6,6 +6,7 @@ import { choixOuNul, ouNul } from "@/domaine/schema-ia";
 import { z } from "zod";
 import {
   DUREES_PROPOSEES,
+  LANGUES,
   LIBELLES_MODE_PRIX,
   LIBELLES_TYPE,
   MODES_PRIX,
@@ -13,6 +14,8 @@ import {
   type ModePrix,
   type TypeOffre,
 } from "./choix";
+import { modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { horairesEnClair, verifierHoraire } from "@/domaine/calendrier/regles";
 import type { Offre } from "./regles";
 import { REGLAGES_TRADUCTION } from "./traduction";
 
@@ -74,6 +77,23 @@ export const VOCABULAIRE_CAVE = [
   "Diolinoir",
   "Dôle",
   "Valais",
+  // Les communes viticoles : sans elles, « Fully » s'écrit « Folly » (essai réel du 27.12.2026).
+  "Martigny",
+  "Fully",
+  "Saillon",
+  "Leytron",
+  "Chamoson",
+  "Ardon",
+  "Vétroz",
+  "Conthey",
+  "Savièse",
+  "Sion",
+  "Saint-Léonard",
+  "Sierre",
+  "Salquenen",
+  "Varone",
+  "Loèche",
+  "Viège",
   "raclette",
   "planchette",
   "caveau",
@@ -114,6 +134,9 @@ export const schemaExtraitDictee = z.object({
   personnesMax: nombre,
   lieu: z.string().nullable(),
   infosPratiques: z.string().nullable(),
+  languesParlees: z.array(z.enum(LANGUES)),
+  /** Les visites qui reviennent chaque semaine (1 = lundi). */
+  horaires: z.array(z.object({ jour: z.number(), heure: z.string() })),
   options: z.array(z.object({ nom: z.string(), prixFrancs: z.number().nonnegative() })),
 });
 export type ExtraitDictee = z.infer<typeof schemaExtraitDictee>;
@@ -134,6 +157,16 @@ export const SCHEMA_JSON_DICTEE = {
     personnesMax: nul("number"),
     lieu: nul("string"),
     infosPratiques: nul("string"),
+    languesParlees: { type: "array", items: { type: "string", enum: [...LANGUES] } },
+    horaires: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { jour: { type: "integer" }, heure: { type: "string" } },
+        required: ["jour", "heure"],
+        additionalProperties: false,
+      },
+    },
     options: {
       type: "array",
       items: {
@@ -156,6 +189,8 @@ export const SCHEMA_JSON_DICTEE = {
     "personnesMax",
     "lieu",
     "infosPratiques",
+    "languesParlees",
+    "horaires",
     "options",
   ],
   additionalProperties: false,
@@ -166,12 +201,38 @@ export function consignesRemplissage(): string {
   const modes = MODES_PRIX.map((m: ModePrix) => `${m} (${LIBELLES_MODE_PRIX[m]})`).join(", ");
   return [
     "Un vigneron du Valais a dicté une offre pour sa cave (dégustation, visite, événement…). Tu remplis la fiche à partir de sa transcription.",
-    "N'invente rien : un champ qui n'est pas dit reste null. Les prix sont en francs suisses, TVA incluse.",
+    "N'invente rien : un champ qui n'est pas dit reste null, une liste reste vide. Les prix sont en francs suisses, TVA incluse.",
+    "La transcription vient de la voix : un mot peut être mal entendu. Quand le contexte montre ce qui a été dit, écris-le juste (« une dégustation de Saint-Vin » veut dire « de cinq vins »). Dans le doute, garde le mot tel quel.",
+    "Un prix, une durée, un nombre de personnes ou une heure : seulement un nombre écrit dans la transcription. Ne le devine jamais, même quand la phrase semble en attendre un. « Vingt francs, dit pour les jeunes » : prix 20, prix enfant null.",
     `Type, une valeur parmi : ${types}.`,
     `Mode de prix, une valeur parmi : ${modes}.`,
     "Titre : court et accueillant, en français, comme sur une carte. Description : deux ou trois phrases pour le visiteur, en français, avec les mots du vigneron.",
     "Durée en minutes. Personnes : le minimum et le maximum du groupe. Options : les suppléments payants (planchette, raclette…) avec leur prix.",
+    "Lieu : seulement si le vigneron donne un autre rendez-vous que chez lui (une adresse, une parcelle, une gare). « Au caveau », « à la cave », « chez nous » : null, EnCave connaît déjà l'adresse.",
+    `Langues parlées pendant la visite : seulement celles qu'il nomme, parmi ${LANGUES.join(", ")}. Horaires : chaque jour et heure qui reviennent chaque semaine, le jour en chiffre (1 = lundi, 7 = dimanche), l'heure au format 09:30. Sans heure précise : liste vide.`,
+    "Infos pratiques : ce que le visiteur doit savoir avant de venir (chaussures, parking, accès). N'y répète ni les langues, ni le prix, ni la durée, ni les horaires déjà donnés. Un moment qui n'entre pas dans les horaires (« le 12 juin à dix heures », « le week-end ») s'écrit ici.",
   ].join("\n");
+}
+
+/** « 9:30 », « 9h » ou « 9 h 30 » devient « 09:30 » ou « 09:00 » ; le reste est rendu tel quel. */
+function heureComplete(heure: string): string {
+  const m = heure.trim().match(/^(\d{1,2})\s*(?::|h)\s*(\d{2})?$/i);
+  return m ? `${m[1].padStart(2, "0")}:${m[2] ?? "00"}` : heure;
+}
+
+/** Les horaires compris, sans doublon ; une heure ou un jour qui n'existe pas est laissé de côté. */
+export function horairesDictes(horaires: ExtraitDictee["horaires"]): ExtraitDictee["horaires"] {
+  const bons = horaires.map((h) => ({ jour: h.jour, heure: heureComplete(h.heure) })).filter((h) => !verifierHoraire(h.jour, h.heure));
+  return bons.filter((h, i) => bons.findIndex((x) => x.jour === h.jour && x.heure === h.heure) === i);
+}
+
+/**
+ * Comment une offre dictée se réserve : « tous les vendredis à dix-huit heures » donne des créneaux réguliers, même
+ * pour un événement. Un groupe reste sur demande. Sans heure dite, le mode de départ du type.
+ */
+export function modeDicte(type: TypeOffre, horaires: ExtraitDictee["horaires"]): ModeDisponibilite {
+  const depart = modeDisponibiliteParDefaut(type);
+  return depart !== "sur_demande" && horairesDictes(horaires).length ? "reguliers" : depart;
 }
 
 /** Ramène une durée dictée (« une heure et quart ») à la durée proposée la plus proche. */
@@ -192,8 +253,12 @@ export function saisieDepuisDictee(extrait: ExtraitDictee, depart: Offre, transc
   const min = extrait.personnesMin ?? depart.personnesMin;
   const titre = extrait.titre?.trim() || transcription.trim().split(/[.!?\n]/)[0].slice(0, 80);
   const duree = arrondirDuree(extrait.dureeMinutes) ?? depart.dureeMinutes;
+  const type = extrait.type ?? depart.type;
+  // Une offre sur demande n'a pas de créneau : les heures dites restent écrites pour le visiteur.
+  const heures = modeDicte(type, extrait.horaires) === "reguliers" ? [] : horairesDictes(extrait.horaires);
+  const infos = [extrait.infosPratiques?.trim(), heures.length && `Chaque semaine : ${horairesEnClair(heures)}.`].filter(Boolean).join(" ");
   return {
-    type: extrait.type ?? depart.type,
+    type,
     titre,
     description: extrait.description?.trim() ?? "",
     modePrix: extrait.modePrix ?? depart.modePrix,
@@ -202,12 +267,12 @@ export function saisieDepuisDictee(extrait: ExtraitDictee, depart: Offre, transc
     duree: duree === null ? "" : String(duree),
     personnesMin: entier(min, depart.personnesMin),
     personnesMax: entier(Math.max(extrait.personnesMax ?? depart.personnesMax, min), depart.personnesMax),
-    languesParlees: [...depart.languesParlees],
+    languesParlees: extrait.languesParlees.length ? [...new Set(extrait.languesParlees)] : [...depart.languesParlees],
     confirmation: depart.confirmation,
     delaiMinHeures: String(depart.delaiMinHeures),
     annulationGratuiteHeures: String(depart.annulationGratuiteHeures),
     lieu: extrait.lieu?.trim() || depart.lieu,
-    infosPratiques: extrait.infosPratiques?.trim() ?? "",
+    infosPratiques: infos,
     options: extrait.options.filter((o) => o.nom.trim()).map((o) => ({ nom: o.nom, prix: francs(o.prixFrancs) })),
     traductions: [],
   };

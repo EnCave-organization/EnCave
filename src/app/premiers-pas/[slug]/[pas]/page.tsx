@@ -29,7 +29,7 @@ export default async function PagePas({ params, searchParams }: PageProps<"/prem
         <p className="mark"><Logo complet /></p>
         {pas === "cave" && <PasCave cave={cave} />}
         {pas === "offre" && <PasOffre cave={cave} offreDemandee={texte(q.offre)} dictee={q.dicte === "1"} />}
-        {pas === "horaires" && <PasHoraires cave={cave} offreDemandee={texte(q.offre)} erreur={q.erreur === "horaires"} />}
+        {pas === "horaires" && <PasHoraires cave={cave} offreDemandee={texte(q.offre)} erreur={q.erreur === "horaires"} refaire={q.refaire === "1"} />}
         {pas === "lien" && <PasLien cave={cave} />}
       </div>
     </main>

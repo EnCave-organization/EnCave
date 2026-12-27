@@ -1223,6 +1223,13 @@ maj: 2026-12-27
 **Décidé par :** Sam pour le fond, dans la phrase citée ; agent pour ce qu'il en a tiré : le contrôle sur dev.encave.ch, la fin de la décision par le chef de cave, le point 4, et l'exception de la panne, reprise de D-141 et D-167.
 **Statut :** active
 
+## D-175 · 27.12.2026 · Une offre dictée pose aussi ses heures et ses langues
+**Décision :** « le samedi à dix heures » remplit les créneaux réguliers du brouillon, et « en français et en anglais » ses langues. La cave relit avant de publier, et l'écran lui dit où sont les heures. « Au caveau » garde l'adresse de la cave. Une réservation en ligne dont le délai de paiement est passé ne compte plus comme une visite pour l'assistant.
+**Pourquoi :** essais avec la vraie IA sur le dev. Les heures dites finissaient dans les infos pratiques, sans créneau, et l'adresse disparaissait. Un événement dicté « tous les vendredis à 18 h » prend donc des créneaux réguliers ; un groupe reste sur demande. Écarté : garder un événement à dates précises dans ce cas, il était publié sans rien à réserver. Aux premiers pas, les heures se lisent avant de publier, et « samedi 10 h, dimanche 15 h » reste deux créneaux (l'écran jours × heures en faisait quatre).
+**Limite :** voix de synthèse seulement ; une vraie voix au téléphone reste à essayer avec la première cave.
+**Décidé par :** agent
+**Statut :** active
+
 ## D-176 · 27.12.2026 · La roadmap en ligne suit chaque nouveauté
 **Décision :** (1) Chaque nouveauté développée met à jour la page [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), à la même adresse. (2) Le thread qui merge s'en charge, routines comprises, en repartant de la version en ligne. (3) La page dit pour chaque fonctionnalité si elle est sur encave.ch, sur le dev, en cours, à essayer en vrai, à faire ou hors du pack. Une mise en production la met aussi à jour. Mode d'emploi : [[technique/page-roadmap]].
 **Pourquoi :** Sam, 27.12.2026 : « à chaque nouvelle chose développer il faut mettre à jour l'artefact roadmap ». Il suit le projet sur son téléphone ; une roadmap en retard le tromperait.

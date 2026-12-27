@@ -19,6 +19,9 @@ it("retient les maxima par colonne des routes ZDR européennes et refuse les abs
 it("reconnaît les variantes locales et les prix associés aux âges", () => {
   expect(fidelite("Sion 07:30 2 heures 48 CHF", "Sitten 7.30 am two hours 48 francs")).toEqual([]);
   expect(fidelite("07:30 48 CHF", "7:30 Uhr 48 Franken")).toEqual([]);
+  expect(fidelite("Fully 15:00 25 CHF", "Fully 3 pm 25 CHF")).toEqual([]);
+  expect(fidelite("Fully 15:00 25 CHF", "Fully 15 Uhr 25 CHF")).toEqual([]);
+  expect(fidelite("Nous sommes 12 à table", "Wir sind 12 am Tisch")).toEqual([]);
   expect(fidelite("Adultes 28 CHF, enfants 8 CHF", "Children 8 CHF, adults 28 CHF")).toEqual([]);
   expect(fidelite("Adultes 28 CHF, enfants 8 CHF", "Adults 8 CHF, children 28 CHF")).toContain("prix par âge");
 });
@@ -68,7 +71,7 @@ const usage = { prompt_tokens: 100, completion_tokens: 20 };
 const faux = (content: string) => vi.fn(async () => Response.json({ choices: [{ message: { content } }], usage }));
 
 it("charge les tâches et les deux langues", () => {
-  for (const [tache, n] of Object.entries({ traduction: 16, dictee: 8, analyse: 12, reponse: 2, presentation: 2 }))
+  for (const [tache, n] of Object.entries({ traduction: 16, dictee: 10, analyse: 12, reponse: 2, presentation: 2 }))
     expect(cas.filter(c => c.tache === tache)).toHaveLength(n);
   expect(new Set(cas.map(c => c.id)).size).toBe(cas.length);
 });

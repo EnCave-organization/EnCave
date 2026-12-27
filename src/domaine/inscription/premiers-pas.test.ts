@@ -8,6 +8,7 @@ import {
   listeVisible,
   numeroDuPas,
   offreTraduite,
+  modePremiereOffre,
   pasApresOffre,
   pasPrecedent,
   resumeCreneaux,
@@ -35,6 +36,15 @@ describe("l'offre « sur demande » saute les horaires", () => {
     expect(pasApresOffre("reguliers")).toBe("horaires");
     expect(pasApresOffre("dates")).toBe("horaires");
     expect(pasApresOffre("sur_demande")).toBe("lien");
+  });
+
+  it("un événement sans date reçoit des créneaux réguliers, les seuls que le pas 3 sait poser ; une offre publiée garde son mode", () => {
+    const o = (statut: string, modeDisponibilite: "dates" | "sur_demande" | "reguliers") => ({ statut, modeDisponibilite, aDesDates: false });
+    expect(modePremiereOffre(o("brouillon", "dates"), undefined, "evenement")).toBe("reguliers");
+    expect(modePremiereOffre(o("brouillon", "sur_demande"), undefined, "groupe")).toBe("sur_demande");
+    expect(modePremiereOffre({ ...o("brouillon", "dates"), aDesDates: true }, undefined, "evenement")).toBe("dates");
+    expect(modePremiereOffre(o("publiee", "dates"), undefined, "evenement")).toBe("dates");
+    expect(modePremiereOffre(o("brouillon", "dates"), { modeDisponibilite: "sur_demande" }, "evenement")).toBe("sur_demande");
   });
 });
 

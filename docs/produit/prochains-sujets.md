@@ -22,7 +22,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir |
 |---|---|---|
-| 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | maintenant ; ce que l'agent ne peut pas ouvrir, Sam l'essaie |
 | 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
 | 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
 | 8 | Préparer l'alerte qui prévient en quelques minutes si le site tombe ([[pilote]], point 7) | préparer : maintenant ; ouvrir le compte : attend Sam |
