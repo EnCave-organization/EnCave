@@ -101,7 +101,7 @@ const CAVE_VIDE: { [C in Exclude<keyof Cave, "id" | "creeeLe" | "slug">]: Cave[C
 export type Fermeture = {
   confirme: boolean;
   /** La cave telle qu'elle était. */
-  cave: { id: string; nom: string; slug: string };
+  cave: { id: string; nom: string; slug: string; validation: Cave["validation"] };
   /** Lignes par table : comptées sans confirmer, effacées avec. */
   lignes: Record<string, number>;
   equipe: { total: number; ailleurs: number };
@@ -157,7 +157,7 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
   const photos = (await tx.$count(s.offrePhotos)) + cave.photos.length + (cave.logoUrl ? 1 : 0);
   const rapport = {
     confirme: false,
-    cave: { id: cave.id, nom: cave.nom, slug: cave.slug },
+    cave: { id: cave.id, nom: cave.nom, slug: cave.slug, validation: cave.validation },
     visites: {
       aVenir: await tx.$count(r, aVenir),
       payees: await tx.$count(r, and(aVenir, exists(tx.select({ id: p.id }).from(p).where(and(eq(p.reservationId, r.id), eq(p.sens, "encaissement"), eq(p.etat, "reussi")))))),
@@ -300,6 +300,8 @@ export function texteFermeture(f: Fermeture): string {
     `Visites à venir : ${f.visites.aVenir}, dont ${f.visites.payees} payées en ligne. La cave les reprend dans son carnet.`,
     `Messages pas encore partis : ${f.messages}. Remboursements échoués : ${f.remboursementsEchoues}.`,
     `Dernier téléchargement par la cave : ${t ? `${t.le.toLocaleString("fr-CH", { timeZone: "Europe/Zurich" })}. Réservations créées ou changées : ${t.depuis} depuis.` : "jamais"}`,
+    // D-125 : le motif d'une suspension ou d'un refus part avec le journal, et la fiche du registre redevient libre.
+    ...(["en_attente", "refusee"].includes(f.cave.validation) ? ["Attention : cave en attente, suspendue ou refusée. Après la fermeture, une nouvelle inscription sur la même fiche ne sera plus signalée. À montrer à Sam avant de confirmer."] : []),
     ...f.blocages.map((x) => `Bloque : ${x}`),
     "",
     "À faire à la main :",

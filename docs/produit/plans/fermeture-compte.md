@@ -17,7 +17,7 @@ statut: fait
 |---|---|---|
 | Ligne `caves` | Gardée, vidée : `id` et `creeeLe` restent, nom « Cave fermée », slug `fermee-<id>`, tout le reste remis à sa valeur de départ | Presque toutes les tables pointent sur elle en `on delete restrict`, dont le journal ; `caves` n'a aucune règle de suppression |
 | État | Nouvelle valeur `fermee` de `caves.validation` | La colonne est un texte sans contrainte (migration 0022). Le code teste `=== "validee"` : page publique, module, envois, bilan et WhatsApp se ferment seuls |
-| Slug et fiche du registre | Libérés | Le slug contient le nom. La cave qui revient retrouve son adresse et sa fiche ; son identité repasse par la validation (D-125) |
+| Slug et fiche du registre | Libérés | Le slug contient le nom. La cave qui revient retrouve son adresse et sa fiche ; son identité repasse par la validation (D-125). Une suspension passée n'est plus signalée : la liste prévient avant |
 | Tâche du soir | `pourChaqueCave` saute les caves fermées | Rien à changer pour `/valider` (`en_attente` et `refusee`) ni pour le bilan (`validee`) |
 | Journal | Lignes gardées (objet, action, date), `auteur` vidé, `details` remis à `{}` | `auteur` porte « Nom <e-mail> », `details` des e-mails, des numéros et du texte libre |
 | Trace de la fermeture | Une ligne `cave_fermee` : lignes effacées par table, version et date des conditions acceptées | La preuve de l'effacement et du contrat, sans nom |
@@ -57,6 +57,7 @@ Nom, identifiant, lignes par table, équipe (dont membres d'une autre cave), vis
 ## Tests
 **La liste**
 1. Sans `--confirmer` : comptes par table, visites à venir, équipe, hors base ; la base ne change pas, aucun fichier, rien au journal.
+   - 1 bis. Cave en attente, suspendue ou refusée : la liste prévient que son antécédent va disparaître.
 2. Cave inconnue, dossier dans un dépôt Git ou non vide : refus avant toute lecture.
 3. Cave de démonstration : refus même avec `--confirmer`.
 4. Un remboursement `en_attente` : refus, rien d'effacé, aucun fichier. Pareil pour une réservation `a_payer` encore tenue. Une `a_payer` expirée et un remboursement échoué ne bloquent pas.

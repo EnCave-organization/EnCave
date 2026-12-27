@@ -156,7 +156,7 @@ describe("la liste, sans confirmer", () => {
     const dossier = dossierNeuf();
     const f = await fermerCave("liste", dossier, { b, maintenant: MAINTENANT, supprimerDossier: rien });
     expect(f).toMatchObject({
-      confirme: false, cave: { id: cave.id, nom: "Cave liste", slug: "liste" }, equipe: { total: 2, ailleurs: 0 }, visites: { aVenir: 1, payees: 1 }, messages: 1, blocages: [],
+      confirme: false, cave: { id: cave.id, nom: "Cave liste", slug: "liste", validation: "validee" }, equipe: { total: 2, ailleurs: 0 }, visites: { aVenir: 1, payees: 1 }, messages: 1, blocages: [],
       horsBase: { stripe: "acct_liste", whatsapp: "+41791110001", agendas: 1, flux: true, photos: 3 },
     });
     expect(f.lignes).toMatchObject({ offres: 2, reservations: 1, visiteurs: 1, membres: 2, whatsapp_jetons: 1 });
@@ -164,8 +164,17 @@ describe("la liste, sans confirmer", () => {
     expect(texte).toContain("Rien n'a été modifié");
     expect(texte).toContain("acct_liste");
     expect(texte).not.toContain("Anna");
+    expect(texte).not.toContain("À montrer à Sam");
     expect(await toutLire(b)).toEqual(avant);
     expect(existsSync(dossier)).toBe(false);
+  });
+
+  it("1 bis. prévient quand la cave est suspendue ou refusée : son antécédent va disparaître", async () => {
+    const cave = await caveComplete(b, "douteuse", "+41791110101");
+    for (const validation of ["en_attente", "refusee"] as const) {
+      await b.update(s.caves).set({ validation }).where(eq(s.caves.id, cave.id));
+      expect(texteFermeture(await fermerCave("douteuse", dossierNeuf(), { b, maintenant: MAINTENANT, supprimerDossier: rien }))).toContain("À montrer à Sam");
+    }
   });
 
   it("2. refuse une cave inconnue, un dossier dans un dépôt Git ou non vide", async () => {
