@@ -5,7 +5,7 @@ maj: 2026-12-26
 
 # Passer EnCave en réel pour la cave pilote
 
-> Liste préparée le 18.12.2026, **rien n'est basculé**. Chaque étape « Sam » est une action en ton nom ou une dépense : elle attend ton feu vert (D-012).
+> Liste préparée le 18.12.2026. **E-mails et paiements restent en test** ; ce qui est déjà fait est marqué « Fait ». Chaque étape « Sam » est une action en ton nom ou une dépense : elle attend ton feu vert (D-012).
 > Ordre conseillé : de haut en bas. Les étapes « Agent » se font dans un thread, après ton « go ».
 > Détail de ce qui tourne aujourd'hui : [[infrastructure]].
 
@@ -28,10 +28,10 @@ Les places d’un paiement abandonné cessent de compter après 15 minutes, mêm
 
 | # | Qui | Quoi | Vérification |
 |---|---|---|---|
-| S1 | Sam | Poser `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` dans GitHub ([[sauvegarde]]) | **Fait le 25.12.2026** : exécution 51776303571 lancée à la main, verte |
+| S1 | Sam | Poser `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` dans GitHub ([[sauvegarde]]) | **Fait le 25.12.2026** : exécution 51776303571 lancée à la main, verte. **Refait le 27.12.2026** pour la base neuve (D-167) : exécution 52145742034, 1 cave et 11 réservations restaurées à l'identique |
 | S2 | Agent | Faire une restauration d'essai ([[sauvegarde]], « Restauration d'essai ») | Caves, réservations, rôle et politiques de cloisonnement retrouvés |
 
-**Aucune vraie cave tant que S2 n'est pas fait** (S1 est fait).
+**Aucune vraie cave tant que S1 et S2 ne sont pas faits sur `encave-production`** (S1 est fait).
 
 ## Quand la cave pilote a dit oui
 
@@ -43,10 +43,10 @@ En mode test, le code de connexion d’une adresse absente de la liste arrive à
 | 4 | Sam | Passer Vercel en Pro (20 $ par mois, accepté le 2.12.2026, D-041) et Neon en payant (base qui ne s'endort plus) | Plus de seconde d'attente au premier affichage. Le contrat de Vercel sur les données ne couvre que les formules payantes : à faire **avant** les données d'une vraie cave, puis citer Vercel avec Neon dans `/confidentialite` (D-159) |
 | 5 | Fait | Textes `/conditions` et `/confidentialite` définitifs, avec l'identité de l'éditeur (D-159, 25.12.2026) | Sam confirme la localité et l'IDE ; un juriste relit avant la première signature. Toute cave ouverte avant sous le texte provisoire accepte par e-mail |
 | 6 | Sam | Contrôler dans Brevo que `encave.ch` est « authentifié » (l'enregistrement DKIM est dans le DNS, vu le 25.12.2026) | Les e-mails n'arrivent plus en indésirables |
-| 7 | Sam | **Dire « on passe les e-mails en réel »** | L'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et **retirez `EMAILS_ADRESSES_TEST`** : les messages de la cave fictive sont alors simulés. Si tu la gardes, ils arrivent chez toi, et n'importe quel visiteur de la démo peut remplir ta boîte et user les 300 e-mails par jour de Brevo, communs aux vraies caves. Premier test : une réservation à ton nom, l'e-mail arrive chez toi en direct |
+| 7 | Sam | **Dire « on passe les e-mails en réel »** | L'agent ou toi mettez `EMAILS_MODE=reel` dans Vercel (production) et **retirez `EMAILS_ADRESSES_TEST`** : les messages de ta démo privée sont alors simulés. Si tu la gardes, ils arrivent chez toi, et toute personne qui a l'adresse de la démo peut remplir ta boîte et user les 300 e-mails par jour de Brevo, communs aux vraies caves. Premier test : une réservation à ton nom, l'e-mail arrive chez toi en direct |
 | 8 | Cave, Sam à côté | S'inscrire sur `/inscription` et publier sa première offre (D-147). **Après** les étapes au-dessus, et la liste d'avant la première cave de [[pilote]] | Le code arrive dans la boîte de la cave. Si elle reste en attente, Sam vérifie l'identité puis touche « Valider la cave » sur `/valider` (D-161). Le mode automatique de l'assistant reste coupé pendant le pilote |
 | 8 bis | Cave | Dans Réglages, Paiement : remplir **Mentions légales et conditions** (nom légal, forme juridique, adresse complète) | La carte dit « Tout ce que TWINT demande est sur ta page » |
-| 9 | Sam | **Dire « on retire la démo »** | Retirer `ENCAVE_DEMO` de Vercel (production). On ne peut plus recréer la démo ni ouvrir une cave d'essai. La cave fictive reste en ligne et son code reste affiché ; elle n'écrit à personne |
+| 9 | Fait | Démo publique retirée d'encave.ch le 27.12.2026 (D-167) : elle vit sur dev.encave.ch | En production, seule reste la démo privée de Sam ([[technique/separation-prod-dev]]) |
 
 ## Si la cave veut encaisser en ligne (facultatif)
 

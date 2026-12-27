@@ -18,12 +18,11 @@ Neuf tâches planifiées du Project réveillent le chef de cave à heure fixe : 
 - **Rien trouvé, rien dit.** Ferme le thread sans message. Seules exceptions : le point du lundi, et la vidéo du jour, qui dit en une ligne qu'il n'y a rien à montrer.
 - **Un contrôle qui n'a pas pu tourner n'est pas un contrôle réussi.** Accès refusé, outil absent, journal vide : dis-le à Sam en une ligne, avec ce qu'il faut faire.
 - **Prouve avant de corriger.** Un bug se rejoue, un code mort se vérifie par une recherche dans tout le dépôt, une doc fausse se compare au code ou à la décision.
-- **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si un passage précédent de la même routine a laissé une PR ouverte et que plus personne n'y travaille, termine-la au lieu d'en ouvrir une autre. Une PR qui attend Sam, la fin du week-end tant que le gel dure, ou la séparation d'encave.ch et du dev, ne compte pas : laisse-la telle quelle et prends un autre travail.
+- **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si un passage précédent de la même routine a laissé une PR ouverte et que plus personne n'y travaille, termine-la au lieu d'en ouvrir une autre. Une PR qui attend Sam ne compte pas : laisse-la telle quelle et prends un autre travail.
 - **PR, relecture et merge** selon `.claude/rules/git.md`, avec le regard de `.claude/rules/oeil-de-sam.md`. Une PR reste petite : ce qui dépasse va dans « Mémoire de pilotage » de `docs/progression.md`.
-- **Jamais** de dépense (seules exceptions, pour la vidéo du jour : la voix, plafonnée dans sa section, et une ou deux questions à l'assistant pour une capture, moins d'un centime), de message à une cave ou à un visiteur, de publication, de changement dans Vercel, Neon, Stripe ou Brevo. Une question de vision ou de stratégie va dans « À trancher par Sam ».
-- **Week-end (D-141) :** dès qu'une vraie cave est en service, aucun merge de code du vendredi midi au dimanche soir, sauf réparation urgente. La PR attend, prête.
-- **Séparation d'encave.ch et du dev (D-166) :** aucun merge de code tant que la case « Séparer encave.ch et le dev » de `docs/progression.md` n'est pas cochée, sauf réparation urgente et PR de la séparation elle-même. Le reste se code et s'ouvre en PR, qui attend, prête. Une PR de documentation seule peut partir.
-- **Données :** un merge de code lance les migrations en production. Une migration qui supprime ou transforme des données existantes attend l'accord de Sam ; ajouter une table ou une colonne est permis.
+- **Jamais** de dépense (seule exception, pour la vidéo du jour : la voix, plafonnée dans sa section), de message à une cave ou à un visiteur, de publication, de changement dans Vercel, Neon, Stripe ou Brevo. Une question de vision ou de stratégie va dans « À trancher par Sam ».
+- **Production (D-167) :** une routine merge dans `main`, qui déploie dev.encave.ch. Elle ne touche jamais à la branche `production`, ni aux données d'encave.ch.
+- **Données :** un merge de code lance les migrations sur le dev, et la mise en production suivante les lance chez les caves. Une migration qui supprime ou transforme des données existantes attend l'accord de Sam ; ajouter une table ou une colonne est permis.
 - Une routine n'en crée pas d'autre et ne change pas son propre horaire.
 
 ## Les deux routines d'avancement
@@ -38,7 +37,7 @@ Elles font avancer EnCave quand Sam n'est pas là. « Reste à faire » finit le
 4. Annonce ton choix sur la checklist de ton thread, pour que les autres le voient.
 
 **Toujours :**
-- Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé, ou attend Sam, la fin du week-end ou la séparation : pas de second sujet dans la foulée.
+- Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé, ou attend Sam : pas de second sujet dans la foulée.
 - Ce que Sam doit faire ou trancher n'est jamais fait à sa place. Un choix qui bloque part en carte de décision, une seule fois ; ne relance pas aux passages suivants, le point du lundi s'en charge.
 - Rien à prendre : ferme le thread sans message, sans inventer du travail. Sinon, trois lignes à Sam : ce qui est fait, ce que ça change pour une cave, ce qui l'attend.
 
@@ -61,7 +60,7 @@ Une vidéo pour Sam seul, qu'il regarde sur son téléphone : ce qui a été fai
 2. **La matière :** les PR mergées sur `main` dans cette période, les décisions de Sam dans `docs/decisions.md`, et « Sam » dans les prochaines actions de `docs/progression.md`. Vérifie chaque fait dans la PR ou la décision ; ce qui est seulement ouvert ou maquetté se dit comme tel.
 3. **Le choix :** deux à quatre sujets, les plus utiles à une cave ou à Sam d'abord, le reste en une liste ou rien. Raconte ce qui change pour la cave ou pour lui, jamais un numéro de PR, un nom de fichier ou un mot technique. Finis par une ou deux choses qui l'attendent.
 4. **Le texte :** entre 500 et 900 signes lus en tout (une minute), phrases courtes, au tutoiement, relu avec le skill `humanizer`. Moins de matière, vidéo plus courte.
-5. **Les images :** des écrans de la cave fictive, jamais une vraie cave, un vrai visiteur ni une personne.
+5. **Les images :** des écrans de la cave fictive, sur le terrain local, jamais une vraie cave, un vrai visiteur ni une personne.
 6. **La voix :** 0,25 $ au plus par vidéo, essais compris. Note le coût dans `cout_voix` du scénario. **Dès que la somme des `cout_voix` du dossier atteint 9,50 $, plus de voix** tant que Sam n'a pas dit oui à la suite : pose-lui la question une seule fois, puis note la date de la question, et plus tard sa réponse et le nouveau plafond, dans `plafond.md` du même dossier, à lire à chaque passage. Le texte lu part chez un prestataire (MiniMax, par Treg) : jamais de donnée de visiteur, et une vraie cave se dit « la première cave », sans son nom, qui peut rester à l'écran. Si Treg manque ou si son solde est vide, livre la vidéo sans voix et dis-le à Sam en une ligne. Ne recharge jamais le solde.
 7. **Regarde l'aperçu, puis des images de la vidéo finie**, avant de livrer. Un montage qui échoue deux fois : envoie à Sam le résumé en cinq lignes et la cause, et copie quand même le scénario avec son `cout_voix` dans le dossier de l'étape 8, pour que le plafond le compte.
 8. **Livre :** copie la vidéo et son scénario dans `/mnt/project-files/video-du-jour/`, nommés `AAAA-MM-JJ.mp4` et `.json` (ajoute `-2` si le nom est pris, n'écrase rien). Un seul message : la vidéo jointe et une phrase. Laisse le thread ouvert, sinon Sam ne le voit plus.
@@ -72,8 +71,8 @@ Aucune PR : cette routine ne change pas le dépôt. Rien n'est publié ailleurs.
 Lecture seule. Identifiants Vercel dans `docs/`, page infrastructure.
 1. **Sauvegarde :** le dernier passage programmé du workflow « Sauvegarde » sur `main` date de moins de 26 heures (`gh api`, exécutions de `sauvegarde.yml`, `event=schedule`), et ses étapes « Copier la base et la chiffrer », « Essai de restauration » et « Garder la copie 30 jours » sont toutes en `success`. Un passage vert ne suffit pas : sans les secrets, il finit en vert en sautant ces étapes.
 2. **Tâche du soir :** cherche « Tâche du soir » dans les journaux de production des 60 dernières minutes. Vercel la lance n'importe quand entre 17:00 et 17:59 UTC et ne garde les journaux qu'une heure : lis-les dès ton démarrage. Si la ligne « Tâche du soir terminée. » manque, attends 18:01 UTC et relis une fois, sur les 60 dernières minutes. Une alerte si elle manque encore, ou si `erreurs` dépasse 0.
-3. **Erreurs en production** des dernières 24 heures (`get_runtime_errors`). Ignore l'avertissement « SECURITY WARNING: The SSL modes » de `pg`, connu et sans effet, et une erreur déjà notée dans `docs/progression.md`.
-4. **Pages publiques :** `/`, `/connexion` et `/r/trois-murets` répondent 200 (cette dernière disparaît avec la cave fictive, à l'arrivée de la première vraie cave).
+3. **Erreurs en production** des dernières 24 heures (`get_runtime_errors`, qui mêle encave.ch et le dev : dis lequel). Ignore l'avertissement « SECURITY WARNING: The SSL modes » de `pg`, connu et sans effet, et une erreur déjà notée dans `docs/progression.md`.
+4. **Pages publiques d'encave.ch :** `/`, `/connexion` et `/demo` répondent 200, `/r/trois-murets/llms.txt` répond 404 (la cave fictive vit sur le dev). `https://dev.encave.ch/` renvoie vers la connexion Vercel (302) : s'il répond 200, le dev est ouvert à tous, préviens Sam.
 
 Si quelque chose cloche : cherche la cause, puis écris à Sam ce qui ne va pas, l'effet pour une cave et ce que tu proposes. Un correctif de code peut partir tout de suite en PR. Ne copie jamais dans un message ou une PR une donnée de visiteur lue dans un journal.
 

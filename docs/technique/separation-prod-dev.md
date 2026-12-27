@@ -5,7 +5,7 @@ maj: 2026-12-27
 
 # Production et dev : deux environnements
 
-> **État au 27.12.2026 : le code est prêt, la bascule n'est pas faite.** Tant qu'elle ne l'est pas, `main` déploie encore encave.ch et [[infrastructure]] décrit ce qui tourne. Décision : D-167. À la fin, cocher « Séparer encave.ch et le dev » dans [[progression]] (ça lève la pause des merges, D-166) et corriger les pages qui disent qu'un merge sur `main` part en production : `.claude/rules/git.md`, `.claude/routines.md`, [[infrastructure]], [[architecture]], [[bascule-reel]], [[pilote]], [[sauvegarde]] et ce fichier.
+> **Bascule faite le 27.12.2026 avec Sam (D-167).** encave.ch est la production, sur une base neuve ; dev.encave.ch est le dev. La sauvegarde de nuit copie la base neuve, restauration vérifiée le même jour.
 
 ## Ce qui change
 
@@ -14,7 +14,8 @@ maj: 2026-12-27
 | Adresse | encave.ch | dev.encave.ch, fermé par la connexion Vercel |
 | Branche | `production` | `main` |
 | Environnement Vercel | Production | Preview |
-| Base | neuve, étiquetée « production » | celle d'avant la bascule, étiquetée « dev » |
+| Base | `encave-production`, étiquetée « production » | `neon-encave`, celle d'avant la bascule, étiquetée « dev » |
+| Photos | `encave-photos-production` | `encave-photos` |
 | Contenu | la démo privée de Sam, puis les vraies caves | Trois Murets et les caves d'essai |
 
 Une seule application Vercel. Le code est le même ; les variables font la différence.
@@ -49,7 +50,7 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 
 ## La bascule, dans cet ordre
 
-Un déploiement garde les variables de son build. encave.ch continue donc avec l'ancienne base jusqu'à l'étape 7.
+Gardé pour mémoire : étapes 1 à 8 faites le 27.12.2026. Un déploiement garde les variables de son build. encave.ch continue donc avec l'ancienne base jusqu'à l'étape 7.
 
 1. **Agent.** Aucune PR en cours de merge, routines prévenues. Dernière sauvegarde lancée à la main, verte. Branche `production` créée depuis `main`, **avant** le merge de la PR du code : son `vercel.json` ne la déploie pas.
 2. **Sam, Vercel.** Environments, Production, Branch Tracking : couper « Auto-assign Custom Production Domains », puis choisir la branche `production`. À partir d'ici, `main` ne touche plus encave.ch.
@@ -69,4 +70,4 @@ Un déploiement garde les variables de son build. encave.ch continue donc avec l
 - **Mettre en production :** PR « Mise en production » de `main` vers `production`, commit de merge, quand c'est stable sur le dev, à la demande de Sam ou sur décision du chef de cave. Jamais par une routine. Rien du vendredi midi au dimanche soir dès qu'une vraie cave est en service.
 - **Réparer une panne chez une cave :** branche depuis `production`, sans migration, puis retour dans `main` le jour même.
 - **Le dev** n'a ni tâche du soir automatique ni avis Stripe : le paiement est relu quand le visiteur revient.
-- **À adapter après la bascule :** `scripts/video-du-jour/telephone.mjs` (lit le code à l'écran sur encave.ch), `.claude/routines.md` (garde du soir), [[tests-metier/terrain]], les liens des parcours de test.
+- **Une variable changée** ne vaut qu'après un nouveau build. « Redeploy » peut reprendre les anciennes valeurs : lancer un nouveau déploiement de la branche (constaté le 27.12.2026 avec `ENCAVE_DEMO_SLUG`).
