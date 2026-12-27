@@ -13,7 +13,7 @@ import { TraductionImpossible } from "@/domaine/offres/traduction";
 import { ReglagePerime } from "@/domaine/caves/empreinte";
 import type { ResultatReglage } from "../formulaire-reglage";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
-import { lireCepages, lireEntier, lireHistoire, lireLien, lireLiens, PresentationRefusee, REGLES_PAGE_CAVE } from "@/domaine/page-cave/regles";
+import { lireCepages, lireEntier, lireHistoire, lireJours, lireLien, lireLiens, PresentationRefusee, REGLES_PAGE_CAVE } from "@/domaine/page-cave/regles";
 
 const cave = (slug: string) => exigerAccesAction(slug, "module");
 const page = (slug: string) => `/cave/${slug}/reglages/presentation`;
@@ -41,6 +41,7 @@ export async function enregistrerPageCave(slug: string, fd: FormData): Promise<R
       accueilCars: fd.get("accueilCars") === "oui",
       liens: lireLiens(texte("liens")).filter((l) => l !== siteWeb),
       siteWeb,
+      joursOuverture: lireJours(fd.getAll("jours").map(String)),
     }, undefined, texte("version"));
   } catch (e) {
     if (e instanceof PresentationRefusee) return { erreur: e.message };

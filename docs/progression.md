@@ -45,7 +45,7 @@ maj: 2026-12-27
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
 - [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
-- [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre (file « projet ») ; vignette 96 px et nom de cave 26 px (spec 3.22).
+- [ ] **Suite de la refonte (D-091)** : vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
 - [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les trois fichiers de « Mes données » ouverts dans son Excel (D-163, D-169).
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
@@ -148,6 +148,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 27.12.2026 — L'alerte dessinée, les offres à télécharger
 - File « projet » : maquette de l'alerte sur le téléphone validée par Sam, annulations comprises (D-170). Dans « Mon compte », la cave télécharge aussi ses offres (D-169) : les conditions le promettaient.
+- Nouvelle offre : « Mes jours d'ouverture » coche les jours de la cave d'un toucher, rien n'est coché d'avance (D-171). Trois petites finitions restent dans la file « projet ».
 
 ### 27.12.2026 — Le logo d'EnCave
 - Sam a choisi le logo (le C est la trace d'un verre de vin) et l'a voulu partout (D-168) : vitrine, application, connexion, onglet, icône de téléphone, partage, e-mails aux caves. Les grands titres de la vitrine passent en Young Serif.

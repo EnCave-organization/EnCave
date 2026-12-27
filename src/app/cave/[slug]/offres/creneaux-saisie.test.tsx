@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELAI_AJOUT_AUTO_MS } from "@/domaine/calendrier/choix";
 import { CreneauxSaisie } from "./creneaux-saisie";
 
-function montrer(mode: "reguliers" | "dates" = "reguliers") {
-  return render(<CreneauxSaisie mode={mode} surMode={() => {}} capacite="12" autres={[]} aujourdhui="2026-12-05" />);
+function montrer(mode: "reguliers" | "dates" = "reguliers", joursOuverture?: number[]) {
+  return render(<CreneauxSaisie mode={mode} surMode={() => {}} capacite="12" autres={[]} joursOuverture={joursOuverture} aujourdhui="2026-12-05" />);
 }
 
 const lignesHorairesEnvoyees = (c: HTMLElement) => [...c.querySelectorAll<HTMLInputElement>('input[name="horaire"]')].map((i) => i.value);
@@ -109,6 +109,35 @@ describe("3.2 : les dates précises s'ajoutent aussi toutes seules", () => {
     fireEvent.change(screen.getByLabelText("Heure de cette date"), { target: { value: "15:00" } });
     act(() => void vi.advanceTimersByTime(DELAI_AJOUT_AUTO_MS + 50));
     expect([...container.querySelectorAll<HTMLInputElement>('input[name="dateCreneau"]')].map((i) => i.value)).toEqual(["2026-12-12|15:00"]);
+  });
+});
+
+describe("D-171 : les jours d'ouverture de la cave, proposés sans être cochés", () => {
+  const ajouter = (heure: string) => {
+    const champ = screen.getByLabelText("Heure à ajouter");
+    fireEvent.change(champ, { target: { value: heure } });
+    fireEvent.blur(champ);
+  };
+  const raccourci = () => screen.queryByRole("button", { name: "Mes jours d'ouverture" });
+
+  it("une heure ajoutée reste sans jour ; un toucher met les jours de la cave sur toutes les heures", () => {
+    const { container } = montrer("reguliers", [4, 6]);
+    ajouter("10:00");
+    ajouter("16:00");
+    expect(lignesHorairesEnvoyees(container)).toEqual([]);
+    fireEvent.click(raccourci()!);
+    expect(lignesHorairesEnvoyees(container)).toEqual(["4|10:00", "6|10:00", "4|16:00", "6|16:00"]);
+    // Les jours restent ceux de la cave après une retouche à la main.
+    fireEvent.click(screen.getByLabelText("Jeudi 10:00"));
+    fireEvent.click(raccourci()!);
+    expect(lignesHorairesEnvoyees(container)).toEqual(["4|10:00", "6|10:00", "4|16:00", "6|16:00"]);
+  });
+
+  it.each([["jours inconnus", undefined], ["aucun jour", []], ["les mêmes que « En semaine »", [1, 2, 3, 4, 5]]])("%s : pas de bouton de plus", (_, jours) => {
+    montrer("reguliers", jours);
+    ajouter("10:00");
+    expect(raccourci()).toBeNull();
+    expect(screen.getByRole("button", { name: "En semaine" })).toBeVisible();
   });
 });
 

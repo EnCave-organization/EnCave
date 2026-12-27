@@ -52,7 +52,7 @@ type Props = {
   paiementDisponible: boolean;
   /** Faux : la cave ne peut pas encaisser en ligne ni relier Stripe. Une offre déjà réglée ainsi garde son choix. */
   paiementVisible: boolean;
-  cave: { adresse: string; langues: readonly Langue[] };
+  cave: { adresse: string; langues: readonly Langue[]; joursOuverture?: readonly number[] | null };
   ageMaxEnfant: number;
   /** Ce que la fiche affiche en arrivant, par exemple les langues à relire après « Publier ». */
   etatInitial?: EtatFiche;
@@ -794,7 +794,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
                   {blocPaiement}
                 </>
               )}
-              {i === 3 && <CreneauxSaisie reprise={reprise?.plages} mode={modeDispo} surMode={setModeDispo} capacite={capacite} autres={autres} erreur={e.creneaux} aujourdhui={aujourdhui} />}
+              {i === 3 && <CreneauxSaisie reprise={reprise?.plages} mode={modeDispo} surMode={setModeDispo} capacite={capacite} autres={autres} joursOuverture={cave.joursOuverture ?? undefined} erreur={e.creneaux} aujourdhui={aujourdhui} />}
               {i === 4 && blocReservation}
               {i === 5 && (
                 <>

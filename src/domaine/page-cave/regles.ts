@@ -84,6 +84,12 @@ export function lireEntier(brut: string, max: number, libelle: string): number |
   return Number(v);
 }
 
+/** Les jours cochés (1 = lundi … 7 = dimanche), rangés et sans doublon ; aucun : la cave ne l'a pas dit. */
+export function lireJours(bruts: readonly string[]): number[] | null {
+  if (!bruts.every((j) => /^[1-7]$/.test(j))) throw new PresentationRefusee("Choisis les jours dans la liste.");
+  return bruts.length ? [...new Set(bruts.map(Number))].sort((a, b) => a - b) : null;
+}
+
 /** L'histoire d'une langue : espaces de fin retirés, paragraphes gardés. */
 export function lireHistoire(brut: string): string {
   const v = brut.replace(/\r\n/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();

@@ -1192,3 +1192,11 @@ maj: 2026-12-27
 **Précise :** D-145, D-152.
 **Décidé par :** Sam pour les points 1 et 2 (« Oui, annulations comprises », 27.12.2026) ; agent pour le point 3.
 **Statut :** active
+
+## D-171 · 27.12.2026 · Les jours d'ouverture : un bouton dans la nouvelle offre, rien de coché d'avance
+**Décision :** (1) À l'étape des créneaux, un bouton « Mes jours d'ouverture » coche d'un toucher les jours où la cave reçoit. Aucun jour n'est coché d'avance. (2) Le bouton n'apparaît pas si la cave n'a pas donné ses jours, ou s'ils correspondent déjà à « Tous les jours », « En semaine » ou « Week-end ». (3) Les jours donnés à l'inscription se changent dans Réglages › Page de la cave. Les offres déjà créées ne bougent pas. (4) Aux premiers pas, rien ne change : les horaires de la première offre partent toujours de ces jours (D-099).
+**Pourquoi :** la spec D-091 voulait des jours cochés d'avance, mais Sam a demandé le contraire après son test : « je pense mieux de choisir rien et de vérifier au moin 1 jours sélectionné » (5.12.2026, D-106). Le bouton garde le gain de temps et respecte sa demande.
+**Alternatives écartées :** cocher les jours d'avance (refusé par Sam) ; changer aussi les offres existantes (une cave perdrait des créneaux sans l'avoir voulu).
+**Précise :** D-091, D-106.
+**Décidé par :** agent
+**Statut :** active
