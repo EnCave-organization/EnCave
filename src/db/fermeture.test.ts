@@ -587,15 +587,15 @@ describe("ce qui casse", () => {
     expect(await toutLire(b, voisine.id)).toEqual(avantVoisine);
   });
 
-  it.each([["suspendue", ["en_attente"]], ["refusée", ["en_attente", "refusee"]]] as const)("27 bis. une cave %s puis fermée : la même fiche ne se republie pas seule, même après une relance", async (quoi, decisions) => {
-    const nom = quoi === "suspendue" ? "suspecte" : "usurpee";
+  it.each([["suspendue", "suspecte", "en_attente", "suspendue"], ["refusée dès l'inscription", "usurpee", "refusee", "refusee"]] as const)("27 bis. une cave %s puis fermée : la même fiche ne se republie pas seule, même après une relance", async (_quoi, nom, decision, action) => {
     const cave = await caveComplete(b, nom, "+41792220227");
-    for (const d of decisions) await deciderInscription(nom, d, b, MAINTENANT, `claire@${nom}.example`);
+    if (decision === "refusee") await b.update(s.caves).set({ validation: "en_attente" }).where(eq(s.caves.id, cave.id));
+    expect(await deciderInscription(nom, decision, b, MAINTENANT, `claire@${nom}.example`)).toBe(true);
     await fermer(nom);
     await fermer(`fermee-${cave.id}`);
     const lignes = await b.select().from(s.journal).where(and(eq(s.journal.caveId, cave.id), ne(s.journal.action, "cave_fermee")));
     expect(lignes.every((l) => l.auteur === null)).toBe(true);
-    expect(lignes.filter((l) => Object.keys(l.details as object).length).map((l) => [l.action, l.details])).toEqual(expect.arrayContaining([["suspendue", { registre: `fiche-${nom}` }]]));
+    expect(lignes.filter((l) => Object.keys(l.details as object).length).map((l) => [l.action, l.details])).toEqual([[action, { registre: `fiche-${nom}` }]]);
     expect(JSON.stringify(lignes)).not.toContain("@");
     const r = await ouvrirCave({ email: `claire@${nom}.example`, saisie: { nom: `Cave ${nom}`, commune: "Fully", site: "", prenom: "Claire", nomFamille: "X" }, registreSlug: `fiche-${nom}`, ip: "10.0.0.2", b, env: {} });
     expect(r).toMatchObject({ etat: "ouverte", automatique: false, antecedent: expect.any(String) });

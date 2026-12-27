@@ -18,8 +18,8 @@ statut: fait
 | Ligne `caves` | Gardée, vidée : `id` et `creeeLe` restent, nom « Cave fermée », slug `fermee-<id>`, tout le reste remis à sa valeur de départ | Presque toutes les tables pointent sur elle en `on delete restrict`, dont le journal ; `caves` n'a aucune règle de suppression |
 | État | Nouvelle valeur `fermee` de `caves.validation` | La colonne est un texte sans contrainte (migration 0022). Le code teste `=== "validee"` : page publique, module, envois, bilan et WhatsApp se ferment seuls |
 | Slug et fiche du registre | Libérés | Le slug contient le nom. La cave qui revient retrouve son adresse et sa fiche ; son identité repasse par la validation (D-125). Fermée alors qu'elle était suspendue ou refusée : la fiche du registre visée reste au journal, et la prochaine inscription attend une validation |
-| Tâche du soir | `pourChaqueCave` saute les caves fermées | Rien à changer pour `/valider` (`en_attente` et `refusee`) ni pour le bilan (`validee`) |
-| Journal | Lignes gardées (objet, action, date), `auteur` vidé, `details` remis à `{}` | `auteur` porte « Nom <e-mail> », `details` des e-mails, des numéros et du texte libre |
+| Tâche du soir | `pourChaqueCave` saute les caves fermées | Rien à changer pour le bilan (`validee`). `/valider` ne montre pas les caves fermées, mais relit leurs refus passés |
+| Journal | Lignes gardées (objet, action, date), `auteur` vidé, `details` remis à `{}`, sauf la fiche visée par un refus ou une suspension encore en vigueur | `auteur` porte « Nom <e-mail> », `details` des e-mails, des numéros et du texte libre |
 | Trace de la fermeture | Une ligne `cave_fermee` : lignes effacées par table, version et date des conditions acceptées | La preuve de l'effacement et du contrat, sans nom |
 | Comptabilité | Rien ne reste en base. Les paiements partent dans l'export et restent chez Stripe, sur le compte de la cave | EnCave n'encaisse rien et ne prend pas de commission : ce sont les pièces de la cave. À faire relire par le juriste |
 | Argent en route | Refus tant qu'un remboursement est `en_attente` ou qu'une page de paiement Stripe peut encore encaisser (31 minutes après le délai de 15), même si la réservation est annulée | La tâche du soir le règle seule. Après la fermeture, plus personne ne rembourse |
@@ -73,7 +73,7 @@ Nom, identifiant, lignes par table, équipe (dont membres d'une autre cave), vis
 11. Après, 0 ligne de A partout, sauf `caves` et `journal`.
 12. Après, aucun nom, e-mail, téléphone, compte Stripe, numéro WhatsApp, adresse d'agenda, slug ni texte libre de A dans aucune table publique, hors registre public.
 13. La ligne `caves` : `id` et `creeeLe` gardés, slug `fermee-<id>`, « Cave fermée », `fermee`, fiche du registre libérée.
-14. Journal : autant de lignes qu'avant, plus une. Auteur et détails vides partout, sauf `cave_fermee`, qui porte les comptes.
+14. Journal : autant de lignes qu'avant, plus une. Auteur et détails vides partout, sauf `cave_fermee`, qui porte les comptes (et le cas 27 bis).
 15. Export : un fichier par table ; autant de lignes exportées qu'effacées ; aucun secret, rien de B.
 16. La cave B est identique avant et après, toutes tables comprises.
 17. Claire, d'A seulement : session et codes supprimés. Paul, d'A et de B : session gardée, elle n'ouvre que B. Un ancien retiré d'A : session supprimée.
