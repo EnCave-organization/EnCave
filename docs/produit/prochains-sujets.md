@@ -8,8 +8,8 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** l'export des réservations et des visiteurs (« Avancer la roadmap »).
-> 3. **Ensuite :** la fermeture d'un compte de cave.
+> 2. **À prendre en premier :** la fermeture d'un compte de cave (« Avancer la roadmap »).
+> 3. **Ensuite :** un numéro de réservation propre à chaque cave, avant la deuxième.
 > 4. **À te montrer :** la maquette de l'alerte sur le téléphone.
 > 5. **Pour toi :** une question, tout en bas.
 
@@ -22,8 +22,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir | Qui |
 |---|---|---|---|
-| – | Export des réservations et des visiteurs à l'écran (sujet 7) | tout de suite, à planifier | Avancer la roadmap |
-| – | Fermeture d'un compte de cave, par une commande (sujet 7) | après l'export, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
+| – | Fermeture d'un compte de cave, par une commande (sujet 7) | tout de suite, avant qu'une cave puisse partir, à planifier | Avancer la roadmap |
 | – | Un numéro de réservation propre à chaque cave | avant la deuxième cave, à planifier | Avancer la roadmap |
 
 **Pas à coder maintenant**
@@ -67,12 +66,12 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 7. Repartir avec ses données
-**État :** à planifier. Premier mois, et avant qu'une cave puisse partir.
+**État :** les deux fichiers sont en ligne depuis le 26.12.2026 (D-163). Reste la fermeture, à planifier, avant qu'une cave puisse partir.
 
-**Le problème.** Au bilan, la cave dit non et demande ses réservations et ses clients. Aujourd'hui, un agent lance une commande et envoie des fichiers JSON qu'elle ne sait pas ouvrir. L'accord de pilote promet aussi l'effacement, que rien ne sait faire.
-- **D'où on le sait :** référence, section 9. Vérifié : `pnpm cave:exporter` existe, aucune commande n'efface une cave entière.
+**Le problème.** Au bilan, la cave dit non et demande ses réservations et ses clients. Elle les télécharge elle-même depuis « Mon compte ». Mais l'accord de pilote promet aussi l'effacement, que rien ne sait faire.
+- **D'où on le sait :** référence, section 9. Vérifié : `pnpm cave:exporter` existe, aucune commande n'efface une cave entière. L'effacement d'un visiteur laisse la date et le texte de son accord pour les nouvelles : à régler dans la même PR.
 
-**Ce qui change pour la cave.** Le propriétaire télécharge depuis « Mon compte » deux fichiers qui s'ouvrent dans Excel : ses réservations et ses visiteurs. La fermeture est une commande de l'agent, à écrire, lancée à chaque fois avec l'accord écrit de Sam : elle exporte, puis efface. Le journal garde les faits, sans les noms ni les e-mails.
+**Ce qui change pour la cave.** La fermeture est une commande de l'agent, à écrire, lancée à chaque fois avec l'accord écrit de Sam : elle exporte, puis efface. Le journal garde les faits, sans les noms ni les e-mails.
 
 **Réussi quand :** le fichier s'ouvre avec les accents et les numéros intacts ; sur le terrain, une cave effacée ne laisse aucune donnée personnelle, et la cave voisine est intacte.
 

@@ -1121,3 +1121,11 @@ maj: 2026-12-26
 **Précise :** D-116, point 4.
 **Décidé par :** agent, après la question de Sam sur le référencement.
 **Statut :** active
+
+## D-163 · 26.12.2026 · La cave repart avec ses réservations et ses visiteurs, d'un bouton
+**Décision :** (1) « Mon compte » donne deux fichiers CSV, réservations et visiteurs, pour Excel. (2) Seul le propriétaire les obtient, contrôle fait sur le serveur. (3) Chaque téléchargement laisse au journal qui, quel fichier et combien de lignes. (4) Le fichier contient tout ce que la cave a écrit : annulées, remarques, notes après la visite. (5) Un visiteur effacé n'y est plus ; sa réservation reste, sans nom ni contact. (6) Les téléphones s'écrivent avec des espaces, sinon Excel en fait un nombre.
+**Pourquoi :** la référence promet qu'une cave peut partir avec ses données. Jusqu'ici, un agent lançait une commande et rendait des fichiers JSON qu'une cave ne sait pas ouvrir. Un fichier de tous les clients est ce qu'il y a de plus sensible : le bureau et l'accueil ne l'ont pas.
+**Alternatives écartées :** un vrai fichier Excel (une dépendance de plus, à reprendre si un numéro s'abîme) ; l'envoi par e-mail prévu dans la première maquette (des données de clients dans une boîte) ; le relevé des paiements dans le fichier (il existe déjà).
+**Limites :** ouvert dans LibreOffice, réglé en anglais, pas encore dans un Excel suisse : à faire avec la première cave. Les offres, les messages et le journal restent dans `pnpm cave:exporter`. EnCave n'enregistre pas le retrait d'un accord : le fichier dit quand l'accord a été donné, pas s'il vaut encore.
+**Décidé par :** agent
+**Statut :** active

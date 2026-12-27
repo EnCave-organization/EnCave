@@ -74,7 +74,9 @@ La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` pu
 
 ## Export et effacement (référence, sections 9 et 12)
 
-Pas d'écran pour l'instant : le chef de cave lance ces commandes, avec `DATABASE_URL_UNPOOLED` (ou `DATABASE_URL`) dans l'environnement.
+**Dans l'application :** le propriétaire télécharge ses réservations et ses visiteurs depuis « Mon compte », deux fichiers CSV pour Excel. Les visiteurs effacés n'y sont plus. Chaque téléchargement laisse une ligne au journal (qui, quel fichier, combien de lignes). Règles : `src/domaine/export/regles.ts`.
+
+**En commande**, pour le reste : le chef de cave les lance avec `DATABASE_URL_UNPOOLED` (ou `DATABASE_URL`) dans l'environnement.
 
 - `pnpm cave:exporter <slug> <dossier>` : un fichier JSON par table de la cave, dans un dossier vide hors de tout dépôt Git. Sans jeton ni secret de prestataire. Les photos restent des adresses Vercel Blob.
 - `pnpm cave:effacer-visiteur <slug> <e-mail ou téléphone> [--inclure=<id,id>] [--confirmer]` : sans `--confirmer`, liste seulement, dont les visites à venir (leur lien d'annulation ne marchera plus) et les fiches probablement liées (même nom, même téléphone ou e-mail proche). Ces fiches ne sont effacées que si leur identifiant est donné à `--inclure`. Avec `--confirmer`, anonymise le visiteur, ses réservations, messages, demandes et motifs de remboursement ; numéros, dates, montants et références restent ; l'action est au journal.
