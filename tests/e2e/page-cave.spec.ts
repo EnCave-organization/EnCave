@@ -1,5 +1,5 @@
 import { deuxOnglets } from "./aide-onglets";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 // D-116 — La page de la cave : histoire, cépages, accès, langues, sous les offres de la page hébergée.
 const R = "/r/trois-murets";
