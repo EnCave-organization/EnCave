@@ -4,7 +4,7 @@
  * `pnpm cave:effacer-visiteur`. La fermeture d'une cave est dans `fermeture.ts`. Le propriétaire télécharge lui-même réservations et visiteurs (`export-donnees.ts`). Tout se lit et s’écrit sous le cloisonnement (cave déclarée, rôle applicatif).
  */
 import { existsSync, readdirSync, realpathSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, open, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { ETATS_OUVERTS } from "@/domaine/demandes/choix";
@@ -106,13 +106,22 @@ export async function lireExport(tx: Transaction, caveId: string): Promise<Expor
   return d;
 }
 
+/** Écrit un fichier par table. En cas d'échec, retire ceux qu'il a créés, jamais ceux d'un autre export arrivé dans le même dossier. */
 export async function ecrireExport(cible: string, slug: string, donnees: Export, maintenant: Date): Promise<Record<string, number>> {
   await mkdir(cible, { recursive: true });
   const lignes: Record<string, number> = {};
-  for (const table of TABLES_EXPORTEES) {
-    const contenu = { cave: slug, table, exporteLe: maintenant.toISOString(), lignes: sansSecrets(donnees[table]) };
-    await writeFile(join(cible, `${table}.json`), JSON.stringify(contenu, null, 2), { flag: "wx", mode: 0o600 });
-    lignes[table] = donnees[table].length;
+  const crees: string[] = [];
+  try {
+    for (const table of TABLES_EXPORTEES) {
+      const contenu = { cave: slug, table, exporteLe: maintenant.toISOString(), lignes: sansSecrets(donnees[table]) };
+      const fichier = await open(join(cible, `${table}.json`), "wx", 0o600);
+      crees.push(join(cible, `${table}.json`));
+      await fichier.writeFile(JSON.stringify(contenu, null, 2)).finally(() => fichier.close());
+      lignes[table] = donnees[table].length;
+    }
+  } catch (e) {
+    for (const f of crees) await rm(f, { force: true });
+    throw e;
   }
   return lignes;
 }

@@ -534,7 +534,7 @@ describe("ce qui casse", () => {
     expect((await b.select().from(s.caves).where(eq(s.caves.id, cave.id)))[0].email).toBeNull();
   });
 
-  it("26 quinquies. l'export ne s'écrit pas en entier : rien n'est effacé, aucun fichier ne reste", async () => {
+  it("26 quinquies. l'export échoue au milieu : rien n'est effacé, seuls les fichiers de cette fermeture partent", async () => {
     const cave = await caveComplete(b, "disque", "+41792220426");
     const avant = await toutLire(b, cave.id);
     const dossier = dossierNeuf();
@@ -543,11 +543,27 @@ describe("ce qui casse", () => {
     const refus = expect(fermer("disque", {}, dossier)).rejects.toThrow(/EEXIST/);
     await attendreBlocage(b);
     mkdirSync(dossier);
-    writeFileSync(join(dossier, "visiteurs.json"), "x");
+    writeFileSync(join(dossier, "visiteurs.json"), "à quelqu'un d'autre");
     await verrou.lacher();
     await refus;
-    expect(readdirSync(dossier)).toEqual([]);
+    expect(readdirSync(dossier)).toEqual(["visiteurs.json"]);
     expect(await toutLire(b, cave.id)).toEqual(avant);
+  });
+
+  it("26 sexies. deux caves, le même dossier : l'échec de l'une ne touche pas à l'export de l'autre, déjà effacée", async () => {
+    const attend = await caveComplete(b, "seconde", "+41792220526");
+    const passe = await caveComplete(b, "premiere", "+41792220626");
+    const dossier = dossierNeuf();
+    const verrou = await tenir(b, "select id from caves where id = $1 for update", [attend.id]);
+    const refus = expect(fermer("seconde", {}, dossier)).rejects.toThrow(/EEXIST/);
+    await attendreBlocage(b);
+    await fermer("premiere", {}, dossier);
+    await verrou.lacher();
+    await refus;
+    expect(await restes(b, passe.id)).toEqual([]);
+    expect(readdirSync(dossier).sort()).toEqual(TABLES_EXPORTEES.map((t) => `${t}.json`).sort());
+    expect(readFileSync(join(dossier, "visiteurs.json"), "utf8")).toContain("Anna premiere");
+    expect((await trouverCave("seconde", b))!.id).toBe(attend.id);
   });
 
   it("27. relance : l'ancien slug est inconnu, `fermee-<id>` n'efface que ce qui est arrivé après coup", async () => {

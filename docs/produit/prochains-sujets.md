@@ -64,7 +64,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 7. Repartir avec ses données : fait
-Les deux fichiers sont dans « Mon compte » (D-163), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon. **Reste un écart :** les conditions promettent aussi un fichier des offres, qui ne sort qu'en JSON. À prendre si une cave part, ou avec « Reste à faire ».
+Les deux fichiers sont dans « Mon compte » (D-163), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon, avec les précautions de [[technique/infrastructure]]. **Reste un écart :** les conditions promettent aussi un fichier des offres, qui ne sort qu'en JSON. À prendre si une cave part, ou avec « Reste à faire ».
 
 ### Déjà notés ailleurs
 - **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après la maquette de l'alerte. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.

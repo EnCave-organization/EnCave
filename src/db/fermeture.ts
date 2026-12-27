@@ -247,13 +247,13 @@ export async function fermerCave(
         if (!confirmer) return f;
         if (f.blocages.length) throw new Error(`Refusé, rien n'est effacé. ${f.blocages.join(" ")}`);
         const donnees = await lireExport(tx, cave.id);
+        await ecrireExport(cible, slug, donnees, maintenant);
         try {
-          await ecrireExport(cible, slug, donnees, maintenant);
           const e = await effacer(tx, cave.id, donnees, cave.validation === "fermee");
           vide = e.vide;
           return { ...f, confirme: true, dossier: cible, lignes: e.lignes };
         } catch (e) {
-          // Rien n'est effacé : l'export ne vaut plus, et la relance veut un dossier vide.
+          // Rien n'est effacé : l'export ne vaut plus, et la relance veut un dossier vide. Tous ces fichiers sont à nous : `ecrireExport` refuse d'en écraser un.
           for (const table of TABLES_EXPORTEES) await rm(join(cible, `${table}.json`), { force: true });
           throw e;
         }
@@ -303,7 +303,7 @@ export function texteFermeture(f: Fermeture): string {
     ...f.blocages.map((x) => `Bloque : ${x}`),
     "",
     "À faire à la main :",
-    `- Stripe : ${h.stripe ? `détacher ${h.stripe} de la plateforme. Le compte et ses paiements restent à la cave.` : "rien, aucun compte relié."}`,
+    `- Stripe : ${h.stripe ? `détacher ${h.stripe} de la plateforme. Le compte et ses paiements restent à la cave. Comparer d'abord ses derniers paiements avec paiements.json : un avis de Stripe en retard ne remboursera plus personne.` : "rien, aucun compte relié."}`,
     `- WhatsApp : ${h.whatsapp ? `retirer l'accès d'EnCave au ${h.whatsapp} chez Meta.` : "rien, aucun numéro relié."}`,
     `- Agendas : ${h.agendas} relié(s), EnCave ne les lit plus. ${h.flux ? "La cave retire le calendrier EnCave de son agenda." : ""}`,
     "- Brevo : effacer les adresses de la cave et de ses visiteurs dans l'historique des envois.",

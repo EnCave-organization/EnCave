@@ -90,7 +90,8 @@ Nom, identifiant, lignes par table, équipe (dont membres d'une autre cave), vis
 25. Une réservation modifiée pendant la fermeture : refus « relance », rien n'est effacé. La relance réussit et l'export porte la modification.
 26. Une réservation créée pendant la fermeture attend, puis échoue. Zéro après.
    - 26 bis à quater. Une demande ou des réglages écrits pendant la fermeture : signalés ou effacés par la relance.
-   - 26 quinquies. L'export échoue au milieu : rien d'effacé, aucun fichier ne reste.
+   - 26 quinquies. L'export échoue au milieu : rien d'effacé, seuls ses propres fichiers partent.
+   - 26 sexies. Deux fermetures vers le même dossier : la seconde échoue, l'export de la première reste entier.
 27. Relance avec l'ancien slug : « Cave inconnue ». Avec `fermee-<id>` : rien à effacer, B intacte. Une demande arrivée après coup est effacée.
 28. Le stockage en panne : la base est fermée, le résultat dit qu'il reste des photos, code de sortie 1. La relance les supprime.
 29. Deux lancements en même temps : l'un réussit, l'autre réussit ou demande de relancer. État final : celui du test 11.
