@@ -1164,4 +1164,4 @@ maj: 2026-12-27
 **Limites :** l'étiquette est lue au build, pas à l'exécution. Une variable mal cochée dans Vercel peut encore donner une clé de production au dev. Marche à suivre et état : [[technique/separation-prod-dev]].
 **Précise :** D-044, D-141, D-166.
 **Décidé par :** Sam (flux git, une seule application, « je suis d'accord avec tout », 27.12.2026) ; agent pour l'étiquette et la démo privée.
-**Statut :** active ; bascule faite le 27.12.2026, reste la sauvegarde de la base neuve
+**Statut :** active ; bascule et sauvegarde de la base neuve faites le 27.12.2026

@@ -26,10 +26,10 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | 2 | Un lien vers la confidentialité sur la page de réservation, dans les trois langues | maintenant |
 | 3 | Ne plus envoyer de code de connexion à une fausse adresse en `.example` | maintenant |
 | 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord. Si le plan renumérote des réservations existantes, la migration attend l'accord de Sam | maintenant |
-| 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | après la séparation |
-| 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam, après la séparation |
-| 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam, après la séparation : son accord pour chaque geste dans Neon ou Vercel |
-| 8 | Préparer l'alerte qui prévient en quelques minutes si le site tombe ([[pilote]], point 7) | préparer : après la séparation ; ouvrir le compte : attend Sam |
+| 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | maintenant ; ce que l'agent ne peut pas ouvrir, Sam l'essaie |
+| 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
+| 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
+| 8 | Préparer l'alerte qui prévient en quelques minutes si le site tombe ([[pilote]], point 7) | préparer : maintenant ; ouvrir le compte : attend Sam |
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 

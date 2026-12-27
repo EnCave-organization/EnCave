@@ -67,7 +67,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 - ~~Fermeture d'un compte de cave~~ : écrite et essayée en local le 27.12.2026 (D-164). Reste un essai sur une branche Neon, jamais avec le jeton des photos de production, avant qu'une cave ne parte.
 - Relire les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21) : le journal les compte depuis le 25.12.2026, `pnpm cave:bilan` les sort. La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
 
-**La démo reste en ligne** (`ENCAVE_DEMO`) jusqu'au feu vert de Sam, étape 9 de [[technique/bascule-reel]].
+**La démo publique n'est plus sur encave.ch** depuis le 27.12.2026 : elle vit sur dev.encave.ch (D-167). En production, seule reste la démo privée de Sam.
 
 ## Peut attendre
 « Payé sur place » et la liste du jour imprimable : quand une cave les demande (D-152).

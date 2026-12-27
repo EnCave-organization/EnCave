@@ -51,7 +51,6 @@ maj: 2026-12-27
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
-- [ ] **Sauvegarde de la base neuve** (D-167), avant la première vraie cave : nouveau rôle dans `encave-production`, puis `SAUVEGARDE_DATABASE_URL` ([[technique/sauvegarde]]). Jusque-là, la copie de nuit copie le dev.
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd)) avant la mise en service de la première cave, puis écrire « test fini jusqu'à » et le numéro dans le fil.
@@ -126,10 +125,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:448`) : deux caves voient le volume de l'autre dans les trous. Avant la première cave, dans la file « pack premières caves » (D-166).
-- Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait. Dans la file « pack premières caves » (D-166).
+- `ENCAVE_DEMO` n'est plus en production : là, le code d'une adresse en `.example` inconnue part chez Brevo et rebondit. Dans la file « pack premières caves » (D-166).
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) : n'y mettre aucun secret.
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
-- Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
 - Stripe (test) envoie ses avis à deux adresses depuis le passage sur `encave.ch` : l'ancienne, en `encave-ashen.vercel.app`, reste active. Chaque avis peut arriver deux fois ; à supprimer dans Stripe avant le passage en réel.
 
 **Risque**
@@ -150,7 +148,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 27.12.2026 — encave.ch et le dev séparés
-- Bascule faite avec Sam (D-167, PR 206 et 207) : base, photos et clés séparées, Trois Murets hors d'encave.ch. Il a trouvé un vieux défaut en essayant : après l'ajout d'une photo, l'écran glissait hors de vue. Corrigé.
+- Bascule faite avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde séparées, Trois Murets hors d'encave.ch. Il a trouvé un vieux défaut en essayant : après l'ajout d'une photo, l'écran glissait hors de vue. Corrigé.
 
 ### 27.12.2026 — Le pack des premières caves
 - Sam a validé le pack (D-166, [[produit/mvp]]) et veut deux codeurs : un pour le pack, un pour la suite. Deux files dans [[produit/prochains-sujets]]. La séparation d'encave.ch et du dev passe avant, avec lui.

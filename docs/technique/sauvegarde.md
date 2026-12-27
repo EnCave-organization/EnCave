@@ -7,7 +7,7 @@ maj: 2026-12-27
 
 > **État au 26.12.2026 : les deux secrets sont posés, première copie réussie le 25 (exécution 51776303571), premier passage de nuit complet le 26 (exécution 51914068058). Reste la restauration d'essai à la main.**
 >
-> **Depuis le 27.12.2026, la production a une base neuve (`encave-production`, D-167). Tant que `SAUVEGARDE_DATABASE_URL` n'a pas été remplacé, la copie de nuit est verte mais copie la base du dev.** Refaire les étapes 1 à 3 ci-dessous dans la base neuve ; la phrase secrète reste la même.
+> **Depuis le 27.12.2026, elle copie la base neuve de production, `encave-production` (D-167)** : exécution 52145742034, 1 cave et 11 réservations restaurées à l'identique. Les copies d'avant 18 h 30 ce jour-là sont celles de l'ancienne base, aujourd'hui le dev.
 >
 > Préalable à la première vraie cave ([[bascule-reel]]). **Tant que les deux secrets ne sont pas posés, AUCUNE sauvegarde n'est faite et personne n'est prévenu par e-mail** : le passage de nuit finit en vert avec un simple avertissement dans l'exécution. Sans aucun secret, seul un lancement à la main échoue ; avec un seul des deux posé, le passage de nuit échoue aussi.
 

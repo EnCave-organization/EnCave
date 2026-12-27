@@ -5,7 +5,7 @@ maj: 2026-12-27
 
 # Production et dev : deux environnements
 
-> **Bascule faite le 27.12.2026 avec Sam (D-167).** encave.ch est la production, sur une base neuve ; dev.encave.ch est le dev. Reste l'étape 8, la sauvegarde de la base neuve.
+> **Bascule faite le 27.12.2026 avec Sam (D-167).** encave.ch est la production, sur une base neuve ; dev.encave.ch est le dev. La sauvegarde de nuit copie la base neuve, restauration vérifiée le même jour.
 
 ## Ce qui change
 
@@ -50,7 +50,7 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 
 ## La bascule, dans cet ordre
 
-Gardé pour mémoire : étapes 1 à 7 faites le 27.12.2026. Un déploiement garde les variables de son build. encave.ch continue donc avec l'ancienne base jusqu'à l'étape 7.
+Gardé pour mémoire : étapes 1 à 8 faites le 27.12.2026. Un déploiement garde les variables de son build. encave.ch continue donc avec l'ancienne base jusqu'à l'étape 7.
 
 1. **Agent.** Aucune PR en cours de merge, routines prévenues. Dernière sauvegarde lancée à la main, verte. Branche `production` créée depuis `main`, **avant** le merge de la PR du code : son `vercel.json` ne la déploie pas.
 2. **Sam, Vercel.** Environments, Production, Branch Tracking : couper « Auto-assign Custom Production Domains », puis choisir la branche `production`. À partir d'ici, `main` ne touche plus encave.ch.
