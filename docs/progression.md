@@ -54,6 +54,7 @@ maj: 2026-12-27
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. Possible quand l'adresse sera sur encave.ch, avec la prochaine mise en production.
+- [ ] **Mettre le pack v1 en production** : [la liste à cocher](https://claude.ai/artifact/7B9eaZ8z8gjhgfnTiJg43n), quand les tests sur le dev sont finis (D-174).
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd)) avant la mise en service de la première cave, puis écrire « test fini jusqu'à » et le numéro dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
@@ -146,6 +147,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 27.12.2026 — Le pack avance : cinq lignes finies, l'alerte de panne préparée
+- Mise en production du pack v1 : la liste à cocher est prête ([[technique/bascule-reel]]). `EMAILS_MODE` est commun au dev et à la production : à séparer avant le passage en réel. Vercel affiche l'équipe en Pro, à confirmer par Sam.
 - Alerte si le site tombe : l'adresse à surveiller est écrite, le compte gratuit attend Sam ([[technique/alerte-panne]], D-177). Les lignes 6 à 8 du pack l'attendent.
 - Vraie IA essayée sur le dev, puis corrigée (D-175) : la dictée garde l'adresse, les langues et les heures dites ; l'allemand dit « Weinkeller » ; l'assistant ne compte plus un paiement abandonné.
 - La réponse en français survit à une traduction ratée (PR 210), chaque cave a sa page de confidentialité en trois langues (PR 212, D-172), aucun code ne part vers une adresse en `.example` (PR 214), chaque cave a ses numéros de réservation à partir de 1001 (D-173).
