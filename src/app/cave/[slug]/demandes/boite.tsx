@@ -16,6 +16,7 @@ import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
 import { classer, rouvrir, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
+import { SaisieReponse } from "./saisie-reponse";
 import { messageDe } from "@/lib/message";
 
 const CANAL: Record<CanalDemande, { libelle: string; icone: typeof Mail }> = {
@@ -53,7 +54,6 @@ const ERREURS: Record<string, string> = {
   deja: "Cette demande a déjà une réponse.",
   changee: "Cette demande a changé entre-temps, dans un autre onglet ou par quelqu'un d'autre. Rien n'est parti d'ici. Relis-la avant de répondre.",
   creneau: "Ce créneau n'a pas été proposé, ou la demande n'attend plus de confirmation.",
-  traduction: "L'IA n'a pas pu traduire. Réessaie, ou écris directement dans la langue du visiteur.",
   introuvable: "Cette demande n'existe pas.",
   places: "Ce créneau n'a plus assez de places. Propose un autre créneau au visiteur.",
 };
@@ -148,33 +148,18 @@ const ecriteParLaCave = (d: FicheDemande) => !!d.reponseFr && !d.creneauxPropose
 
 /** La réponse écrite par la cave : en français, l'assistant traduit (E6.4, règle « dans la langue du visiteur »). */
 function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titre: string }) {
-  const etranger = d.langue !== LANGUE_DE_SAISIE;
   const version = empreinteReponse(d);
   return (
     <section className="ec-card">
       <h2 className="ec-card-title">{titre}</h2>
-      <form key={version} action={ecrireReponse.bind(null, slug, d.id)} className="form">
-        <input type="hidden" name="version" value={version} />
-        <textarea
-          className="ec-input"
-          name="reponse"
-          rows={5}
-          required
-          aria-label="Ta réponse"
-          defaultValue={ecriteParLaCave(d) ? d.reponseFr! : ""}
-          placeholder={etranger ? `Écris en français : l'assistant traduit en ${LIBELLES_LANGUE[d.langue].toLowerCase()} et te montre le résultat avant l'envoi.` : "Écris ta réponse."}
-        />
-        <div className="sh-foot" style={{ marginTop: 0 }}>
-          <button type="submit" formAction={classer.bind(null, slug, d.id)} formNoValidate className="ec-btn">
-            Classer sans répondre
-          </button>
-          <button type="submit" className="ec-btn ec-btn--primary">
-            <Icone icone={Send} />
-            {etranger ? "Traduire et relire" : "Envoyer la réponse"}
-          </button>
-          <AttenteEnvoi texte={etranger ? "L'assistant traduit ta réponse…" : undefined} />
-        </div>
-      </form>
+      <SaisieReponse
+        key={version}
+        ecrire={ecrireReponse.bind(null, slug, d.id)}
+        classer={classer.bind(null, slug, d.id)}
+        version={version}
+        texte={ecriteParLaCave(d) ? d.reponseFr! : ""}
+        traduireEn={d.langue === LANGUE_DE_SAISIE ? null : LIBELLES_LANGUE[d.langue].toLowerCase()}
+      />
     </section>
   );
 }

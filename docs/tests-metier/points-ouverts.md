@@ -42,7 +42,6 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Un groupe plus grand que l'offre ne tient que par « Forcer la saisie » ; mots à changer : « forcer », « créneau », « canal » | Nouvelle réservation | Petit |
 | Demande du vendredi soir pour le samedi : la relance « Demande en attente » ne part qu'après 48 h, donc après la visite. L'alerte immédiate et « À faire » restent | Alertes à la cave | À cadrer |
 | Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
-| L'IA échoue à traduire la réponse : le texte français tapé est effacé (relecture de la PR 201) | Demandes | Petit |
 | « Classer sans répondre » depuis un écran dépassé classe la demande même si un collègue vient d'y préparer une réponse ; « Remettre dans les demandes à traiter » la ramène (relecture de la PR 201) | Demandes | Petit |
 | Une cave refusée lit encore « dès que ta cave est vérifiée » sur ses offres | Offres | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
