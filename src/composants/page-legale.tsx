@@ -3,6 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { CONDITIONS_DATE } from "@/lib/conditions";
 import { EDITEUR } from "@/lib/editeur";
+import { Logo } from "@/composants/logo";
 
 /** L'identité et l'adresse de l'éditeur, en tête des deux pages légales. */
 function Editeur() {
@@ -27,7 +28,7 @@ export function PageLegale({ titre, resume, children }: { titre: string; resume:
         <Icone icone={ChevronLeft} />
         Accueil
       </Link>
-      <p className="mark">EnCave</p>
+      <p className="mark"><Logo complet /></p>
       <h1 className="title-page">{titre}</h1>
       <p className="sum">{resume}</p>
       <p className="quiet">Version du {CONDITIONS_DATE}</p>

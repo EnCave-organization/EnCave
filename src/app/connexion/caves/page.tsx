@@ -4,6 +4,7 @@ import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { sessionCourante } from "@/app/acces";
 import { LIBELLES_ROLE, pageDeDepart } from "@/domaine/connexion/regles";
+import { Logo } from "@/composants/logo";
 
 export const metadata = { title: "Choisir la cave · EnCave" };
 
@@ -14,7 +15,7 @@ export default async function PageChoixCave() {
   return (
     <main className="connexion">
       <div className="connexion-boite">
-        <p className="mark">EnCave</p>
+        <p className="mark"><Logo complet /></p>
         <h1 className="title-page">Quelle cave ?</h1>
         <div className="ec-card">
           {session.acces.map((a) => (

@@ -43,6 +43,7 @@
   --toast-ink:light-dark(#fbf7f1,#14100e);
   --scrim:light-dark(rgba(31,26,23,.36),rgba(0,0,0,.6));
   --veil:light-dark(rgba(255,253,249,.8),rgba(38,32,28,.8));
+  --logo-vin:light-dark(#8a1c2c,#c94a59); /* le C du logo seulement : 3:1 en sombre, trop peu pour du texte */
 
   /* ombres : douces, diffuses, teintées (jamais noires en clair) */
   --shadow-tint:light-dark(rgba(70,35,20,.22),rgba(0,0,0,.6));

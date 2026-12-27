@@ -394,6 +394,12 @@ const SUJETS_ALERTE: Record<Exclude<TypeAlerte, "resume">, string> = {
   demande: "Demande en attente",
 };
 
+/**
+ * Le nom d'EnCave dans un e-mail à une cave (D-168) : écrit, le C en cornalin. Pas d'image : beaucoup de boîtes les bloquent.
+ * `b-ink` et `b-vin` : les classes du mode sombre du bilan.
+ */
+export const NOM_COURRIEL = `<span class="b-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:700;color:${COULEURS_COURRIEL.ink}">En<span class="b-vin" style="color:${COULEURS_COURRIEL.brand}">C</span>ave</span>`;
+
 /** E4.4 — L'alerte à la cave. */
 export function rendreAlerte(a: DonneesAlerte): MessageRendu {
   const jour = jourEnLangue(a.date, "fr", { annee: false });
@@ -435,7 +441,7 @@ function htmlCave(cave: string, titre: string, lignes: string[], lien: string): 
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${h(titre)}</title></head>
 <body style="margin:0;padding:24px 12px;background:${COULEURS_COURRIEL.side};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${COULEURS_COURRIEL.ink}">
 <div style="max-width:560px;margin:0 auto;background:${COULEURS_COURRIEL.surface};border-radius:12px;padding:24px;line-height:1.5">
-<p style="margin:0 0 4px;color:${COULEURS_COURRIEL.ink2};font-size:14px">EnCave · ${h(cave)}</p>
+<p style="margin:0 0 4px;color:${COULEURS_COURRIEL.ink2};font-size:14px">${NOM_COURRIEL} · ${h(cave)}</p>
 <h1 style="font-size:20px;margin:0 0 16px">${h(titre)}</h1>
 ${lignes.map((l) => (l ? `<p style="margin:0 0 6px">${h(l)}</p>` : `<div style="height:10px"></div>`)).join("")}
 <p style="margin:20px 0 0"><a href="${h(lien)}" style="display:inline-block;padding:12px 18px;border-radius:8px;background:${COULEURS_COURRIEL.brand};color:${COULEURS_COURRIEL.onBrand};text-decoration:none;font-weight:600">Ouvrir dans EnCave</a></p>

@@ -82,7 +82,8 @@ export default function Animations() {
     const ctx = gsap.context(() => {
       /* ---------- mots sous masque ---------- */
       function split(el: HTMLElement): HTMLElement[] {
-        const t = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+        // Les espaces ordinaires seulement : une espace insécable garde le « ? » avec son mot.
+        const t = (el.textContent ?? "").replace(/[ \t\r\n]+/g, " ").trim();
         el.setAttribute("aria-label", t);
         el.textContent = "";
         const mots: HTMLElement[] = [];

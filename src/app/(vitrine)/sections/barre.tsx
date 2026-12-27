@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { LIEN_CONNEXION } from "../liens";
 import { BoutonOuvrir } from "./bouton-ouvrir";
+import { Logo } from "@/composants/logo";
 
 /** La barre flottante du haut. Cinq liens (ordinateur), « Se connecter » (toujours visible) et le bouton « Ouvrir ma cave ». */
 export function Barre() {
   return (
     <header className="nav" role="banner">
-      <a className="v-mark" href="#top" aria-label="EnCave, haut de page">EnCave</a>
+      <a className="v-mark" href="#top" aria-label="EnCave, haut de page"><Logo /></a>
       <a className="lk" href="#comment">Comment ça marche</a>
       <a className="lk" href="#demo">Démo</a>
       <a className="lk" href="#vision">Où va EnCave</a>
