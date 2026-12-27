@@ -118,7 +118,7 @@ test("deux écrans sur la même demande : l'ancien brouillon ne part pas, la der
     // Un collègue réécrit la réponse depuis son téléphone.
     await base.query("update demandes set reponse = 'Nein, leider nicht.', reponse_fr = 'Non, désolé.' where id = $1", [id]);
     await page.getByRole("button", { name: "Envoyer la réponse" }).click();
-    await expect(page.getByText(/Cette réponse a été réécrite entre-temps/)).toBeVisible();
+    await expect(page.getByText(/Cette demande a changé entre-temps/)).toBeVisible();
     await expect(reponse).toHaveValue("Nein, leider nicht.");
     expect((await base.query("select etat, envoi from demandes where id = $1", [id])).rows[0]).toEqual({ etat: "brouillon", envoi: null });
     await page.getByRole("button", { name: "Envoyer la réponse" }).click();

@@ -227,6 +227,14 @@ test("« Revenir au texte de départ » sur un écran dépassé n'efface pas le 
   await revenir.click();
   await expect(ancien.getByText(/Rien n'est effacé/)).toBeVisible();
   await expect(ancien.getByLabel("Sujet")).toHaveValue("Second");
+  // Un enregistrement réussi retire l'avertissement, même après un rechargement.
+  await ancien.getByLabel("Sujet").fill("Fourth");
+  await ancien.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(ancien.getByText("Modèle enregistré.")).toBeVisible();
+  await expect(ancien.getByText(/Rien n'est effacé/)).toHaveCount(0);
+  await ancien.reload();
+  await expect(ancien.getByLabel("Sujet")).toHaveValue("Fourth");
+  await expect(ancien.getByText(/Rien n'est effacé/)).toHaveCount(0);
   await revenir.click();
   await expect(ancien.getByText("Texte de départ rétabli.")).toBeVisible();
   // Le message du geste d'avant laisse la place au suivant.

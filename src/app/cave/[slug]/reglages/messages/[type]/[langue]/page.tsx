@@ -45,11 +45,6 @@ export default async function PageModele({ params, searchParams }: PageProps<"/c
           ))}
         </div>
       </div>
-      {q.erreur === "change" && (
-        <div className="banner banner--attention" role="alert">
-          <span className="t">Ce texte a été modifié entre-temps, dans un autre onglet ou par quelqu&apos;un d&apos;autre. Rien n&apos;est effacé : voici la dernière version.</span>
-        </div>
-      )}
       <div className="detail">
         <section className="ec-card apercu-message">
           <h2 className="ec-card-title">Aperçu</h2>
@@ -69,6 +64,7 @@ export default async function PageModele({ params, searchParams }: PageProps<"/c
               adresse={`/cave/${slug}/reglages/messages/${t}/${l}`}
               fait="Modèle enregistré."
               dejaFait={q.fait === "retabli" ? "Texte de départ rétabli." : undefined}
+              dejaRefuse={q.erreur === "change" ? "Ce texte a été modifié entre-temps, dans un autre onglet ou par quelqu'un d'autre. Rien n'est effacé : voici la dernière version." : undefined}
               className="form"
             >
               <label className="ec-field">

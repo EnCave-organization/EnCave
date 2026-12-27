@@ -435,7 +435,9 @@ describe("E4.4 et E4.6 — réglages de la cave", () => {
     expect((await lire()).sujet).toBe("Drei");
     await expect(retablirModele(cave.id, "confirmation", "de", b, apres)).rejects.toThrow(ReglagePerime);
     expect((await lire()).sujet).toBe("Drei");
-    await retablirModele(cave.id, "confirmation", "de", b, empreinteModele(await lire()));
+    // Un double toucher : le second trouve le texte déjà rétabli, sans fausse alerte.
+    const trois = empreinteModele(await lire());
+    await Promise.all([1, 2].map(() => retablirModele(cave.id, "confirmation", "de", b, trois)));
     expect((await lire()).perso).toBe(false);
   });
 

@@ -573,11 +573,11 @@ export function compterEnvois(caveId: string, b?: Base): Promise<{ etats: Record
 
 export class ReglageRefuse extends Error {}
 
-/** Refuse d'écrire si le texte a changé depuis son affichage. Verrou sur la cave : un texte de départ n'a pas de ligne à verrouiller. */
-async function verifierModeleAffiche(tx: Transaction, caveId: string, type: TypeMessage, langue: Langue, version?: string) {
+/** Le texte de la cave, s'il y en a un. Verrou sur la cave : un texte de départ n'a pas de ligne à verrouiller. */
+async function modeleVerrouille(tx: Transaction, caveId: string, type: TypeMessage, langue: Langue) {
   await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, caveId)).for("no key update");
   const [perso] = await tx.select().from(modelesMessages).where(and(eq(modelesMessages.type, type), eq(modelesMessages.langue, langue)));
-  if (version !== undefined && version !== empreinteModele(perso ?? MODELES_DEPART[type][langue])) throw new ReglagePerime();
+  return perso;
 }
 
 /** `version` : l'empreinte affichée par le formulaire, refusée si le texte a changé depuis. Rend la nouvelle. */
@@ -589,7 +589,8 @@ export function enregistrerModele(caveId: string, type: TypeMessage, langue: Lan
   return avecCave(
     caveId,
     async (tx) => {
-      await verifierModeleAffiche(tx, caveId, type, langue, version);
+      const avant = (await modeleVerrouille(tx, caveId, type, langue)) ?? MODELES_DEPART[type][langue];
+      if (version !== undefined && version !== empreinteModele(avant)) throw new ReglagePerime();
       await tx
         .insert(modelesMessages)
         .values({ caveId, type, langue, sujet, texte })
@@ -604,7 +605,10 @@ export function retablirModele(caveId: string, type: TypeMessage, langue: Langue
   return avecCave(
     caveId,
     async (tx) => {
-      await verifierModeleAffiche(tx, caveId, type, langue, version);
+      const perso = await modeleVerrouille(tx, caveId, type, langue);
+      // Déjà revenu au texte de départ (double toucher, collègue) : rien à effacer, donc rien à refuser.
+      if (!perso) return;
+      if (version !== undefined && version !== empreinteModele(perso)) throw new ReglagePerime();
       await tx.delete(modelesMessages).where(and(eq(modelesMessages.type, type), eq(modelesMessages.langue, langue)));
     },
     b,

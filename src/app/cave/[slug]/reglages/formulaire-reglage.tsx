@@ -20,13 +20,15 @@ type Props = {
   fait: string;
   /** Le message du geste d'avant, remplacé par `fait` dès le premier enregistrement. */
   dejaFait?: string;
+  /** Le refus du geste d'avant, retiré dès le premier envoi. */
+  dejaRefuse?: string;
   className: string;
   children: React.ReactNode;
 };
 
 type Etat = { version: string; faits: number; essais: number; erreur?: string; perimee?: boolean };
 
-export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFait, className, children }: Props) {
+export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFait, dejaRefuse, className, children }: Props) {
   // La version de départ reste celle de l'ouverture : la page peut se rafraîchir (une photo ajoutée) sans toucher aux champs déjà tapés.
   const [etat, envoyer, enCours] = useActionState(
     async (avant: Etat, fd: FormData): Promise<Etat> => {
@@ -37,6 +39,7 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
     },
     { version, faits: 0, essais: 0 },
   );
+  const erreur = etat.essais > 0 ? etat.erreur : dejaRefuse;
   const toast = etat.faits > 0 ? fait : dejaFait;
   return (
     <form
@@ -51,9 +54,9 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
     >
       <input type="hidden" name="version" value={etat.version} />
       {children}
-      {etat.erreur && (
+      {erreur && (
         <div className="banner banner--attention" role="alert">
-          <span className="t">{etat.erreur}</span>
+          <span className="t">{erreur}</span>
         </div>
       )}
       {etat.perimee && (
@@ -68,7 +71,7 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
         </button>
         <AttenteEnvoi />
       </p>
-      {toast && !etat.erreur && !etat.perimee && <Toast key={etat.faits} texte={toast} />}
+      {toast && !erreur && !etat.perimee && <Toast key={etat.faits} texte={toast} />}
     </form>
   );
 }
