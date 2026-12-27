@@ -22,13 +22,14 @@ Neuf tâches planifiées du Project réveillent le chef de cave à heure fixe : 
 - **PR, relecture et merge** selon `.claude/rules/git.md`, avec le regard de `.claude/rules/oeil-de-sam.md`. Une PR reste petite : ce qui dépasse va dans « Mémoire de pilotage » de `docs/progression.md`.
 - **Jamais** de dépense (seules exceptions, pour la vidéo du jour : la voix, plafonnée dans sa section, et une ou deux questions à l'assistant pour une capture, moins d'un centime), de message à une cave ou à un visiteur, de publication, de changement dans Vercel, Neon, Stripe ou Brevo. Une question de vision ou de stratégie va dans « À trancher par Sam ».
 - **Week-end (D-141) :** dès qu'une vraie cave est en service, aucun merge de code du vendredi midi au dimanche soir, sauf réparation urgente. La PR attend, prête.
+- **Séparation d'encave.ch et du dev (D-166) :** aucun merge de code tant que la case « Séparer encave.ch et le dev » de `docs/progression.md` n'est pas cochée, sauf réparation urgente. La PR attend, prête. Une PR de documentation seule peut partir.
 - **Données :** un merge de code lance les migrations en production. Une migration qui supprime ou transforme des données existantes attend l'accord de Sam ; ajouter une table ou une colonne est permis.
 - Une routine n'en crée pas d'autre et ne change pas son propre horaire.
 
 ## Les deux routines d'avancement
 Elles font avancer EnCave quand Sam n'est pas là. « Reste à faire » finit le pack des premières caves, puis prend les petites tâches sans nouvel écran. « Avancer la roadmap » prend les sujets de la suite.
 
-**Les deux files des codeurs**, en tête de `docs/produit/prochains-sujets.md` (D-166), donnent l'ordre. « Reste à faire » suit la file « pack premières caves », qui est prioritaire ; « Avancer la roadmap » suit la file « projet ». Prends la première ligne de ta file, pas marquée « pris », qui peut partir ; les consignes ci-dessous servent quand il n'y en a pas. Si le thread du codeur de ta file travaille, ferme le tien sans rien commencer. Ne prends jamais une ligne de l'autre file.
+**Les deux files des codeurs**, en tête de `docs/produit/prochains-sujets.md` (D-166), donnent l'ordre. « Reste à faire » suit la file « pack premières caves », qui est prioritaire ; « Avancer la roadmap » suit la file « projet ». Prends la première ligne de ta file, pas marquée « pris », qui peut partir ; les consignes ci-dessous servent quand il n'y en a pas. Si le thread du codeur de ta file a travaillé depuis moins de trois heures, ferme le tien sans rien commencer. Ne prends jamais une ligne de l'autre file.
 
 **Avant de choisir, à chaque passage :**
 1. Liste les threads et les PR ouverts. Un travail qu'un autre thread mène, ou qu'il a annoncé, est pris : n'y touche pas, et évite les mêmes fichiers de code. `docs/progression.md` et `docs/decisions.md` sont partagés par tous : juste avant de merger, fusionne `main` et vérifie que ton numéro de décision est encore libre.

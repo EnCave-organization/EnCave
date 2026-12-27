@@ -16,7 +16,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 ## Les deux files des codeurs
 > Deux files depuis le 27.12.2026 (D-166), une par codeur. Chacun prend la première ligne libre de la sienne et ne touche pas à l'autre. « Pris » : un thread y travaille, une routine n'y touche pas. La PR qui finit une ligne la retire d'ici.
-> **Aucun merge de code tant que la séparation d'encave.ch et du dev n'est pas finie.** Ensuite, tout part sur `main` (dev) ; encave.ch se met à jour à la demande de Sam ou du chef de cave.
+> **Aucun merge de code tant que la séparation d'encave.ch et du dev n'est pas finie** (case dans [[progression]]), sauf réparation urgente. D'ici là, on peut coder et ouvrir la PR. Ensuite, tout part sur `main` (dev) ; encave.ch se met à jour à la demande de Sam ou du chef de cave.
 
 **Codeur « pack premières caves »** (prioritaire ; routine « Reste à faire »). Le contenu du pack : [[produit/mvp]].
 
@@ -25,10 +25,11 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | 1 | Garder le texte français quand la traduction d'une réponse échoue | après la séparation |
 | 2 | Un lien vers la confidentialité sur la page de réservation, dans les trois langues | après la séparation |
 | 3 | Ne plus envoyer de code de connexion à une fausse adresse en `.example` | après la séparation |
-| 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord | après la séparation, avant la première cave |
+| 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord. Si le plan renumérote des réservations existantes, la migration attend l'accord de Sam | après la séparation, avant la première cave |
 | 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | après la séparation |
-| 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail, avec Sam | après la séparation |
-| 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | après la séparation, avec l'accord de Sam pour chaque geste dans Neon ou Vercel |
+| 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam, après la séparation |
+| 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam, après la séparation : son accord pour chaque geste dans Neon ou Vercel |
+| 8 | Préparer l'alerte qui prévient en quelques minutes si le site tombe ([[pilote]], point 7) | préparer : après la séparation ; ouvrir le compte : attend Sam |
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
@@ -81,7 +82,7 @@ Quand sa file est vide, le codeur « projet » demande la suite au `directeur-pr
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 7. Repartir avec ses données : fait
-Les deux fichiers sont dans « Mon compte » (D-163), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon, avec les précautions de [[technique/infrastructure]]. **Reste un écart :** les conditions promettent aussi un fichier des offres, qui ne sort qu'en JSON. À prendre si une cave part, ou avec « Reste à faire ».
+Les deux fichiers sont dans « Mon compte » (D-163), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon, avec les précautions de [[technique/infrastructure]]. **Reste un écart :** les conditions promettent aussi un fichier des offres, qui ne sort qu'en JSON. Il est dans la file « projet ».
 
 ### Déjà notés ailleurs
 - **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après la maquette de l'alerte. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
