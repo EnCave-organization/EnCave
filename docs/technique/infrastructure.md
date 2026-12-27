@@ -8,24 +8,27 @@ maj: 2026-12-27
 > Ce qui tourne vraiment, où le trouver, et qui l'a réglé. Le **pourquoi** est dans [[architecture]] et [[decisions]].
 > Aucune clé ni mot de passe ici : ils vivent dans Vercel (variables « sensitive ») ou dans les secrets GitHub.
 
-> **Séparation de la production et du dev en préparation (D-167)** : [[separation-prod-dev]]. Tant que la bascule n'est pas faite, ce fichier décrit ce qui tourne.
+> **Deux environnements depuis le 27.12.2026 (D-167)** : encave.ch (branche `production`, base neuve) et dev.encave.ch (branche `main`, base d'avant). Tableau, variables et mise en production : [[separation-prod-dev]].
 
 ## Application en ligne
 
 | Quoi | Valeur |
 |---|---|
-| Adresse de production | https://encave.ch depuis le 26.12.2026 (D-116) ; `www.encave.ch` y redirige (308). https://encave-ashen.vercel.app répond toujours, pour les anciens liens |
+| Adresse de production | https://encave.ch depuis le 26.12.2026 (D-116) ; `www.encave.ch` y redirige (308). https://encave-ashen.vercel.app montre la même chose : c'est l'adresse gratuite du projet, à laisser |
+| Adresse du dev | https://dev.encave.ch depuis le 27.12.2026, fermée par la connexion Vercel. CNAME `dev` chez Infomaniak |
 | Projet Vercel | `encave` (`prj_3UyGhJa9b1EVUttxmsC6sISSilty`), créé par Sam le 2.12.2026 |
 | Équipe Vercel | « sam's projects » (`team_AObpHrMzEQz1IvXv4vN6Dkak`, slug `sams-projects-47a8db3e`), plan gratuit (Hobby) |
 | Région des fonctions | Francfort (`fra1`), fixée dans `vercel.json` |
 | Version de Node chez Vercel | 26.x (réglage par défaut du projet, lu par le connecteur Vercel le 2.12.2026) ; la CI tourne en Node 22 |
 | Protection | Les adresses `*.vercel.app` autres que la production demandent une connexion Vercel (réglage par défaut) |
 
-**Déploiements (D-044, D-045)** : seulement au merge sur `main`. Un merge qui ne touche que `docs/`, `caves/`, `.claude/`, `.github/`, `factory/` ou des `.md` est annulé (« Ignored Build Step »). Vérifié le 2.12.2026 : le merge de la PR #31 (doc seule) a été annulé, aucune branche de fil n'a déclenché de déploiement.
+**Déploiements (D-044, D-045)** : un merge sur `main` déploie le dev, un merge sur `production` déploie encave.ch (D-167). Sur `main`, un merge qui ne touche que `docs/`, `caves/`, `.claude/`, `.github/`, `factory/` ou des `.md` est annulé (« Ignored Build Step »). Vérifié le 2.12.2026 : le merge de la PR #31 (doc seule) a été annulé, aucune branche de fil n'a déclenché de déploiement.
 
 **Accès de Claude** : le connecteur Vercel du compte Claude voit le projet depuis que Sam l'a reconnecté le 2.12.2026. Il ne peut pas créer de projet (refus « forbidden »), mais il lit les déploiements, les journaux et les variables (sans leurs valeurs), et peut lancer un aperçu à la demande.
 
 ## Photos des offres (Vercel Blob)
+
+Deux stockages depuis le 27.12.2026 : `encave-photos-production` (production seulement) et `encave-photos` (dev), même région, même accès.
 
 Store `encave-photos` créé par l'agent le 3.12.2026 avec le connecteur Vercel (D-052) :
 
@@ -33,13 +36,15 @@ Store `encave-photos` créé par l'agent le 3.12.2026 avec le connecteur Vercel 
 |---|---|
 | Région | Francfort (`fra1`) |
 | Accès | public : les photos des offres sont faites pour être vues par les visiteurs |
-| Projet relié | `encave`, en production, preview et développement |
+| Projet relié | `encave`, en preview et développement |
 | Variable | `BLOB_READ_WRITE_TOKEN`, posée par Vercel |
 | Coût | inclus dans le plan Hobby (stockage et transferts plafonnés, pas de facture au-delà : https://vercel.com/docs/vercel-blob/usage-and-pricing) |
 
 Les fichiers sont rangés par cave et par offre (`caves/<cave>/offres/<offre>/photo-….jpg`). Le navigateur réduit chaque photo à 1 600 px avant l'envoi.
 
 ## Base de données (Neon)
+
+Deux bases depuis le 27.12.2026, toutes deux en PostgreSQL 18.7, à Francfort, plan gratuit : `encave-production` (production seulement) et `neon-encave` (dev). Chacune porte son étiquette (`select nom from environnement;`).
 
 Installée par Sam le 2.12.2026 depuis Vercel (onglet Storage, intégration Neon), avec les réglages conseillés par l'agent (D-046) :
 
@@ -49,8 +54,8 @@ Installée par Sam le 2.12.2026 depuis Vercel (onglet Storage, intégration Neon
 | Plan | Gratuit : 1 Go par projet, 100 heures de calcul par projet (source : écran d'installation de Neon dans Vercel, 2.12.2026 ; https://neon.com/pricing) |
 | « Managed Better Auth » de Neon | **désactivé** : la connexion est faite maison (D-075) |
 | Realtime | désactivé |
-| Environnements reliés | Production et Preview |
-| Copie de la base par déploiement | **Preview seulement** : la production écrit toujours dans la base principale |
+| Environnements reliés | `encave-production` : Production. `neon-encave` : Preview |
+| Copie de la base par déploiement | désactivée des deux côtés |
 | Préfixe des variables | `DATABASE` |
 
 Variables créées dans Vercel (valeurs cachées, type « sensitive ») :
@@ -60,9 +65,9 @@ Variables créées dans Vercel (valeurs cachées, type « sensitive ») :
 
 **Tables et migrations (D-049)** : schéma dans `src/db/schema.ts`, migrations dans `src/db/migrations/`, appliquées à chaque build Vercel (`pnpm build`). L'application passe par le rôle `encave_app`, créé par la migration `0001_cloisonnement.sql`, qui ne contourne jamais le cloisonnement entre caves.
 
-**Cave de démonstration** : le seed `src/db/seed.ts` crée la « Cave des Trois Murets » (fictive) si la variable `ENCAVE_DEMO` vaut `oui`. Il ne touche jamais une cave existante.
+**Cave de démonstration** : le seed `src/db/seed.ts` crée la « Cave des Trois Murets » (fictive) si la variable `ENCAVE_DEMO` vaut `oui` (dev seulement). En production, il crée la démo privée de Sam ([[separation-prod-dev]]). Il ne touche jamais une cave existante.
 
-**Connexion (D-075)** : le back-office `/cave/<slug>` demande une connexion par code e-mail sur `/connexion`. La cave de démonstration affiche son code à l'écran ; comptes : `claire@trois-murets.example` (propriétaire), `pierre@trois-murets.example` (bureau), `lea@trois-murets.example` (accueil). La variable `ENCAVE_DEMO` est à retirer de Vercel quand la première vraie cave arrive : la cave fictive ne doit plus exister en production, puisqu'elle affiche son code à l'écran. Une vraie cave s'inscrit elle-même sur `/inscription` (D-147) ; `pnpm cave:creer` (voir `src/db/creer-cave.ts`) reste le secours ; ses codes partent par Brevo seulement quand les envois sont ouverts (D-064).
+**Connexion (D-075)** : le back-office `/cave/<slug>` demande une connexion par code e-mail sur `/connexion`. La cave de démonstration affiche son code à l'écran ; comptes : `claire@trois-murets.example` (propriétaire), `pierre@trois-murets.example` (bureau), `lea@trois-murets.example` (accueil). Elle n'existe plus en production depuis le 27.12.2026, puisqu'elle affiche son code à l'écran. Une vraie cave s'inscrit elle-même sur `/inscription` (D-147) ; `pnpm cave:creer` (voir `src/db/creer-cave.ts`) reste le secours ; ses codes partent par Brevo seulement quand les envois sont ouverts (D-064).
 
 **Vérification des inscriptions** — `ENCAVE_EMAIL_ALERTES` donne la boîte interne d’EnCave (posée le 25.12.2026). Après une inscription réelle, Brevo y envoie le nom, l’identifiant, l’adresse confirmée et la décision de publication selon le domaine du site au registre. Les règles de `EMAILS_MODE` s’appliquent (essai sans envoi, test redirigé). Si l’envoi échoue ou si la configuration manque, consulte les journaux du serveur. Un échec de l’alerte ne change pas la décision.
 
@@ -70,9 +75,9 @@ D-125 publie immédiatement la cave si le domaine enregistrable de l’adresse c
 
 La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` publie directement et rattache la fiche par identifiant ou nom unique. Si les deux diffèrent ou en cas d’ambiguïté, ajoute `--registre <slug-du-registre>`.
 
-**Inscription en libre-service (D-099)** : `/inscription` et `/connexion` montrent le même écran « Entrer ». Le code part pour toute adresse valide, connue ou non (limites : 5 codes par heure et par adresse, 20 par heure et par IP) ; une adresse sans cave continue vers « Ouvrir ma cave » (`/inscription/cave`). Le registre `caves/registre.csv` est importé dans `registre_caves` à chaque build (`pnpm registre:importer` à la main). **Chemin d'essai :** avec `ENCAVE_DEMO=oui`, une adresse inconnue en `.example` voit son code à l'écran et sa cave créée est une cave de démonstration (parcours e2e). `ENCAVE_DEMO` retiré de Vercel à la première vraie cave coupe ce chemin. Une même adresse peut posséder 3 caves au plus, une même IP en ouvre 10 par jour (valeurs dans `src/domaine/inscription/choix.ts` et `src/domaine/connexion/choix.ts`).
+**Inscription en libre-service (D-099)** : `/inscription` et `/connexion` montrent le même écran « Entrer ». Le code part pour toute adresse valide, connue ou non (limites : 5 codes par heure et par adresse, 20 par heure et par IP) ; une adresse sans cave continue vers « Ouvrir ma cave » (`/inscription/cave`). Le registre `caves/registre.csv` est importé dans `registre_caves` à chaque build (`pnpm registre:importer` à la main). **Chemin d'essai :** avec `ENCAVE_DEMO=oui`, une adresse inconnue en `.example` voit son code à l'écran et sa cave créée est une cave de démonstration (parcours e2e). `ENCAVE_DEMO` n'est posé que sur le dev depuis le 27.12.2026 (D-167) : ce chemin est coupé sur encave.ch. Une même adresse peut posséder 3 caves au plus, une même IP en ouvre 10 par jour (valeurs dans `src/domaine/inscription/choix.ts` et `src/domaine/connexion/choix.ts`).
 
-**Paiement (D-079, D-083)** : Stripe Connect, compte d'EnCave `acct_1TSCeARwdfZlEjcG`, Connect actif en test (4.12.2026). Variables Vercel posées par Sam : `STRIPE_SECRET_KEY` (sensible, production et preview) et `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. Seules les démos utilisent la simulation ou Stripe en test. Une vraie cave encaisse en ligne uniquement avec `PAIEMENTS_MODE=reel`, une clé live et un compte Stripe relié et prêt. Sinon les visiteurs paient sur place. L'adresse des avis de Stripe (`/api/paiement/stripe`, événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `account.updated`, comptes connectés) est créée au build de production par `src/connecteurs/paiement/installer.ts`. Pas de secret de signature : chaque avis est relu chez Stripe. Une cave relie son compte dans Réglages, Paiement (propriétaire). Au passage en réel, chaque cave relie à nouveau son compte : les comptes de test n'existent pas en réel.
+**Paiement (D-079, D-083)** : Stripe Connect, compte d'EnCave `acct_1TSCeARwdfZlEjcG`, Connect actif en test (4.12.2026). Variables Vercel posées par Sam : `STRIPE_SECRET_KEY` (sensible, dev seulement jusqu'au passage en réel) et `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. Seules les démos utilisent la simulation ou Stripe en test. Une vraie cave encaisse en ligne uniquement avec `PAIEMENTS_MODE=reel`, une clé live et un compte Stripe relié et prêt. Sinon les visiteurs paient sur place. L'adresse des avis de Stripe (`/api/paiement/stripe`, événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `account.updated`, comptes connectés) est créée au build de production par `src/connecteurs/paiement/installer.ts`. Pas de secret de signature : chaque avis est relu chez Stripe. Une cave relie son compte dans Réglages, Paiement (propriétaire). Au passage en réel, chaque cave relie à nouveau son compte : les comptes de test n'existent pas en réel.
 
 ## Export et effacement (référence, sections 9 et 12)
 
@@ -104,9 +109,9 @@ Pour s'entraîner : `scripts/terrain-essai.sh fermer <slug> <dossier> [--confirm
 | Quoi | État |
 |---|---|
 | Repo | `EnCave-organization/EnCave`, **public** (constaté par l'API le 27.12.2026). Le passer en privé seulement après Vercel Pro : le plan gratuit ne déploie pas un dépôt privé d'organisation |
-| CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` |
+| CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` ou `production` |
 | Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039, D-138) |
-| Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` posés par Sam le 25.12.2026, première copie réussie le même jour ([[sauvegarde]]) |
+| Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` posés par Sam le 25.12.2026, première copie réussie le même jour. Depuis le 27.12.2026, elle copie `encave-production` (exécution 52145742034, 1 cave et 11 réservations restaurées à l'identique, [[sauvegarde]]) |
 | Suppression des branches après merge | à cocher par Sam (Settings, General, « Automatically delete head branches ») |
 | Protection de `main` (CI obligatoire avant merge) | à régler par Sam (Settings, Branches, règle `main`, « Require status checks to pass » avec « Types, lint et tests ») |
 
@@ -120,7 +125,7 @@ Les fils de Claude ne peuvent pas changer les réglages du repo : c'est Sam qui 
 |---|---|---|
 | Clé OpenRouter `encave` | Traduction et rédaction des offres (E1.7), dictée (E1.8), assistant (E6) | **Posée** depuis le 2.12.2026 : Vercel, `OPENROUTER_API_KEY` (production et preview) |
 | Domaine `encave.ch` | Adresse de l'application et e-mails | Chez Infomaniak (registraire et DNS). Le DNS pointe sur Vercel : `@` en A `76.76.21.21`, `www` en CNAME `cname.vercel-dns.com` ; MX Infomaniak et TXT Brevo à garder. **Relié au projet `encave` le 26.12.2026** (retiré par Sam de l'ancien `encave-app`). `VERCEL_PROJECT_PRODUCTION_URL` vaut `encave.ch` : liens des e-mails, codes QR, avis Stripe et métadonnées suivent seuls |
-| Compte Brevo (gratuit, 300 e-mails par jour) | E-mails aux visiteurs et alertes à la cave (E4, D-064) | Ouvert par Sam le 4.12.2026. Vercel (production et preview) : `BREVO_API_KEY` (sensitive, droits e-mails transactionnels seulement), `EMAILS_MODE=test`, `EMAILS_ADRESSES_TEST` (adresse de Sam : tout e-mail y est redirigé, D-082). `EMAILS_EXPEDITEUR=samuel@encave.ch` (vérifié chez Brevo par Sam le 5.12.2026, premier e-mail livré). Signature DKIM d'`encave.ch` : enregistrement présent dans le DNS (vu le 25.12.2026). `EMAILS_MODE=reel` seulement sur décision de Sam |
+| Compte Brevo (gratuit, 300 e-mails par jour) | E-mails aux visiteurs et alertes à la cave (E4, D-064) | Ouvert par Sam le 4.12.2026. Vercel : `BREVO_API_KEY`, une clé en production et une autre (`encave-dev`) en preview (sensitive, droits e-mails transactionnels seulement), `EMAILS_MODE=test`, `EMAILS_ADRESSES_TEST` (adresse de Sam : tout e-mail y est redirigé, D-082). `EMAILS_EXPEDITEUR=samuel@encave.ch` (vérifié chez Brevo par Sam le 5.12.2026, premier e-mail livré). Signature DKIM d'`encave.ch` : enregistrement présent dans le DNS (vu le 25.12.2026). `EMAILS_MODE=reel` seulement sur décision de Sam |
 | Application Meta d'EnCave, « fournisseur technique » WhatsApp (D-113) | Relier le WhatsApp Business de chaque cave, recevoir et envoyer ses messages | **À faire.** Vercel : `WHATSAPP_APP_ID`, `WHATSAPP_APP_SECRET` (sensitive), `WHATSAPP_CONFIG_ID` (configuration de l'inscription intégrée), `WHATSAPP_JETON_VERIFICATION` (au hasard), `WHATSAPP_CLE` (32 octets en base64 : `openssl rand -base64 32`, ne plus la changer ensuite), `WHATSAPP_MODE=test` et `WHATSAPP_NUMEROS_TEST` (numéro de Sam). Webhook chez Meta : `https://encave.ch/api/whatsapp`, champs `messages` et `smb_message_echoes`. Sans ces variables, la carte WhatsApp dit « Bientôt » et le webhook répond 404. `WHATSAPP_MODE=reel` seulement sur décision de Sam |
 | Secret des messages entrants (E6.1) | Porte `/api/demandes/entrant` pour la boîte e-mail et WhatsApp reliées (D-076) | Pas posé. Vercel : `ENCAVE_SECRET_ENTRANT` (au hasard, 32 caractères ou plus). Sans lui, la porte reste fermée (401) |
 | Adresse des alertes | Bilan du soir en cas d’échec ou de remboursement en attente | **Posée** le 25.12.2026 : `ENCAVE_EMAIL_ALERTES` dans Vercel (production). Sans adresse, aucun bilan par e-mail. Les modes essai et test suivent les règles des autres e-mails |
@@ -128,4 +133,4 @@ Les fils de Claude ne peuvent pas changer les réglages du repo : c'est Sam qui 
 | Secret de la tâche du soir | Rappels, résumé du soir, reprise des envois (Vercel Cron, `vercel.json`) | **Posé** le 25.12.2026 : Vercel, `CRON_SECRET` (production). Premier passage le soir même, sans erreur. Sans lui, la tâche refuse de tourner |
 | Clé du formulaire en ligne (facultative) | Signer le jeton du module de réservation (E5.8, D-072) | Pas posée. Vercel : `ENCAVE_SECRET_FORMULAIRE` (au hasard, 32 caractères ou plus). Sans elle, la clé est dérivée de `DATABASE_URL` : rien à faire pour démarrer |
 
-**Premiers pas (D-099, D-102)** : `ENCAVE_DEMO=oui` ouvre aussi le chemin d'essai de l'inscription (adresses `.example`, code à l'écran, cave de démonstration). À retirer de Vercel à la première vraie cave. Les modèles d'offre sont dans la table `modeles_offre` (migration 0016).
+**Premiers pas (D-099, D-102)** : `ENCAVE_DEMO=oui` ouvre aussi le chemin d'essai de l'inscription (adresses `.example`, code à l'écran, cave de démonstration). Sur le dev seulement, jamais en production (D-167). Les modèles d'offre sont dans la table `modeles_offre` (migration 0016).

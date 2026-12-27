@@ -10,8 +10,8 @@ maj: 2026-12-26
 ## Où tester
 - **Par défaut, sur la machine :** lance `scripts/terrain-essai.sh` depuis la racine du dépôt (dépendances installées : `pnpm install --frozen-lockfile`). En moins d'une minute, l'application complète tourne sur `http://localhost:3100` avec la cave fictive « trois-murets », des données neuves et une base jetable. Le script teste le code de la branche ouverte et n'a aucune clé : aucun e-mail, aucun paiement réel. `scripts/terrain-essai.sh stop` arrête tout. Si le chef de cave dit qu'il tourne déjà, ne le relance pas : le script efface les données.
 - **Dans une cave ordinaire, si le chef de cave te le demande :** `scripts/terrain-essai.sh ordinaire`, section suivante.
-- **En ligne seulement si le chef de cave te le demande :** https://encave.ch, même cave fictive. Elle disparaîtra à l'arrivée de la première vraie cave.
-- **Ce que le terrain local ne sait pas faire :** l'IA (traduction, dictée, lecture des messages, assistant), la page Stripe, les photos. Note « non testé, demande la version en ligne », jamais « marche » ni « écart ».
+- **En ligne seulement si le chef de cave te le demande :** https://dev.encave.ch, même cave fictive. Il faut être connecté à Vercel : seul le chef de cave y lit les pages, par le connecteur. Les agents testeurs n'y entrent pas : ce que le terrain local ne sait pas faire reste « non testé » chez eux, et Sam l'essaie. Jamais sur encave.ch, qui est la production (D-167).
+- **Ce que le terrain local ne sait pas faire :** l'IA (traduction, dictée, lecture des messages, assistant), la page Stripe, les photos. Note « non testé, à essayer sur le dev », jamais « marche » ni « écart ».
 
 ## Le terrain d'une cave ordinaire
 La cave fictive est une démonstration : son code s'affiche à l'écran et ses messages sont simulés, même quand les e-mails sont en réel (sauf vers `EMAILS_ADRESSES_TEST`). Pour jouer la semaine d'une vraie cave (D-146), lance `scripts/terrain-essai.sh ordinaire`. Il n'y a alors aucune cave au départ : tu ouvres la tienne. L'application croit envoyer pour de vrai, mais chaque e-mail devient un fichier sur la machine.

@@ -26,13 +26,14 @@ maj: 2026-12-27
 
 - **Rien ne part vers un vrai visiteur** et aucun argent réel ne circule : le passage en réel est décrit dans [[bascule-reel]] et appartient à Sam.
 - **IA de l'application** en Europe, sans conservation (D-129). Sauvegarde chiffrée chaque nuit ([[sauvegarde]]).
-- **Démo :** la cave fictive « Trois Murets », remise à zéro depuis Mon compte.
+- **Deux environnements (D-167) :** encave.ch, branche `production` ; dev.encave.ch, branche `main`, fermé par la connexion Vercel.
+- **Démo :** la cave fictive « Trois Murets », sur le dev, remise à zéro depuis Mon compte. En production, la démo privée de Sam.
 - **Construire :** principes dans `docs/PRODUCT.md`, `docs/DESIGN.md` et `docs/SECURITY.md` ; ce qui tourne dans [[infrastructure]].
 
 ## Prochaines actions
 
 **Agents**
-- [ ] **Séparer encave.ch et le dev**, avec Sam (D-166, D-167) : code prêt, dans l'ordre de [[technique/separation-prod-dev]]. Tant que cette case n'est pas cochée, aucun merge de code, sauf réparation urgente et PR de la séparation. À la fin, mettre à jour `.claude/rules/git.md`, `.claude/routines.md`, [[technique/infrastructure]] et [[technique/architecture]], qui disent encore qu'un merge sur `main` part en production, et ajouter le dev à [[technique/bascule-reel]].
+- [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore (file « projet ») : les conditions le promettent, il ne sort qu'en JSON.
@@ -47,7 +48,6 @@ maj: 2026-12-27
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre (file « projet ») ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
 - [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les deux fichiers de « Mes données » ouverts dans son Excel (D-163).
-- [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive.
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
@@ -125,10 +125,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:448`) : deux caves voient le volume de l'autre dans les trous. Avant la première cave, dans la file « pack premières caves » (D-166).
-- Une fois `ENCAVE_DEMO` retiré, le code d'une adresse en `.example` inconnue partirait chez Brevo et rebondirait. Dans la file « pack premières caves » (D-166).
+- `ENCAVE_DEMO` n'est plus en production : là, le code d'une adresse en `.example` inconnue arrive chez Sam tant que les e-mails sont en test, et rebondira chez Brevo une fois en réel. Dans la file « pack premières caves » (D-166).
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) : n'y mettre aucun secret.
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
-- Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
 - Stripe (test) envoie ses avis à deux adresses depuis le passage sur `encave.ch` : l'ancienne, en `encave-ashen.vercel.app`, reste active. Chaque avis peut arriver deux fois ; à supprimer dans Stripe avant le passage en réel.
 
 **Risque**
@@ -148,6 +147,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 27.12.2026 — encave.ch et le dev séparés
+- Bascule faite avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde séparées, Trois Murets hors d'encave.ch. Il a trouvé un vieux défaut en essayant : après l'ajout d'une photo, l'écran glissait hors de vue. Corrigé.
+
 ### 27.12.2026 — Le pack des premières caves
 - Sam a validé le pack (D-166, [[produit/mvp]]) et veut deux codeurs : un pour le pack, un pour la suite. Deux files dans [[produit/prochains-sujets]]. La séparation d'encave.ch et du dev passe avant, avec lui.
 
@@ -160,12 +162,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 27.12.2026 — Deux écrans ouverts ne s'effacent plus
 - Routine « Reste à faire » : les réglages et les modèles de messages enregistrés ailleurs entre-temps ne sont plus écrasés, et une valeur refusée laisse la saisie à l'écran. Une réponse à une demande réécrite par un collègue ne part plus dans son ancienne version. Reste le même remède pour les photos d'une offre (dette technique).
 
-### 26.12.2026 — La cave télécharge ses données
-- Routine « Avancer la roadmap » : dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs, deux fichiers pour Excel (D-163, [[produit/plans/export-donnees]]). Bureau et accueil n'y ont pas accès. Pas encore ouvert dans un vrai Excel suisse.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 26.12.2026 — Dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs (D-163).
 - 26.12.2026 — L'application est sur `encave.ch`, codes QR et avis Stripe compris ; chaque langue de la page d'une cave a son adresse pour Google (D-162), Search Console validée le 27.12. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »).
 - 26.12.2026 — Module essayé sur WordPress 7.2 : bouton, calendrier et réservation marchent. Pas essayé : Wix et WordPress.com.
 - 26.12.2026 — Trois finitions du premier mois : fermeture qui nomme les réservations à prévenir, contact déjà connu signalé, alerte du soir sans fausse alarme (PR 195).

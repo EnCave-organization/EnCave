@@ -16,7 +16,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 ## Les deux files des codeurs
 > Deux files depuis le 27.12.2026 (D-166), une par codeur. Chacun prend la première ligne libre de la sienne et ne touche pas à l'autre. « Pris » : un thread y travaille, une routine n'y touche pas ; une ligne qui a une PR ouverte compte comme prise. La PR qui finit une ligne la retire d'ici.
-> **Aucun merge de code tant que la séparation d'encave.ch et du dev n'est pas finie** (case dans [[progression]]), sauf réparation urgente et PR de la séparation. Une ligne « maintenant » se code et s'ouvre en PR dès aujourd'hui ; elle se merge après. Ensuite, tout part sur `main` (dev) ; encave.ch se met à jour à la demande de Sam ou du chef de cave.
+> Tout part sur `main` (dev.encave.ch) ; encave.ch se met à jour à la demande de Sam ou du chef de cave (D-167).
 
 **Codeur « pack premières caves »** (prioritaire ; routine « Reste à faire »). Le contenu du pack : [[produit/mvp]].
 
@@ -26,10 +26,10 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 | 2 | Un lien vers la confidentialité sur la page de réservation, dans les trois langues | maintenant |
 | 3 | Ne plus envoyer de code de connexion à une fausse adresse en `.example` | maintenant |
 | 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord. Si le plan renumérote des réservations existantes, la migration attend l'accord de Sam | maintenant |
-| 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | après la séparation |
-| 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam, après la séparation |
-| 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam, après la séparation : son accord pour chaque geste dans Neon ou Vercel |
-| 8 | Préparer l'alerte qui prévient en quelques minutes si le site tombe ([[pilote]], point 7) | préparer : après la séparation ; ouvrir le compte : attend Sam |
+| 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | maintenant ; ce que l'agent ne peut pas ouvrir, Sam l'essaie |
+| 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
+| 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
+| 8 | Préparer l'alerte qui prévient en quelques minutes si le site tombe ([[pilote]], point 7) | préparer : maintenant ; ouvrir le compte : attend Sam |
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 

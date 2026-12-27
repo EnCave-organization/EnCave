@@ -65,7 +65,7 @@ Le vigneron, le bureau et le visiteur lisent et écrivent les mêmes données, s
 - **Le visiteur** réserve sur une page hébergée (`/r/<cave>`) ; le module collé sur le site de la cave ouvre cette même page dans une fenêtre.
 
 ### Next.js et Vercel
-Next.js mêle écrans et serveur dans un même projet en TypeScript, et Vercel met la production à jour à chaque merge sur `main`. Pas d'aperçu automatique par PR (D-044) : le plan gratuit limite à 100 déploiements par jour, aperçus compris. Un aperçu se lance à la demande quand Sam veut voir un écran. Vercel est déjà relié au compte Claude (connecteur), et la référence le proposait. Les fonctions tournent à Francfort (`fra1`), à côté de la base.
+Next.js mêle écrans et serveur dans un même projet en TypeScript, et Vercel met le dev à jour à chaque merge sur `main`, et encave.ch à chaque merge sur `production` (D-167). Pas d'aperçu automatique par PR (D-044) : le plan gratuit limite à 100 déploiements par jour, aperçus compris. Un aperçu se lance à la demande quand Sam veut voir un écran. Vercel est déjà relié au compte Claude (connecteur), et la référence le proposait. Les fonctions tournent à Francfort (`fra1`), à côté de la base.
 
 Écartés : une application mobile native (deux stores, deux codes, et le vigneron passera à WhatsApp en L3) ; un back-end séparé (deux déploiements pour rien à ce stade) ; Cloudflare (gratuit en usage commercial, mais plus de travail d'adaptation et pas de connecteur).
 
@@ -127,7 +127,7 @@ Pour l'alerte à la cave (E4.4), l'e-mail est en ligne ; WhatsApp s'ajoute dès 
 
 Vercel, Neon et OpenRouter sont des sociétés américaines : les données sont stockées dans l'UE, et leurs contrats de sous-traitance (clauses types, cadre Suisse–États-Unis) couvrent le reste. Un hébergement 100 % suisse (Infomaniak, Exoscale) reste possible plus tard si une cave l'exige : Postgres et Next.js se déplacent sans réécriture.
 
-**Sauvegardes.** Neon garde un historique de restauration (durée non vérifiée). `.github/workflows/sauvegarde.yml` fait en plus chaque nuit une copie chiffrée de la base, la restaure à l'essai et la garde 30 jours en artefact GitHub ([[sauvegarde]]). Ses deux secrets sont posés depuis le 25.12.2026 et la première copie, lancée à la main ce jour-là, a été restaurée à l'essai ; le premier passage de nuit reste à constater. Écart avec le projet initial : l'artefact n'est pas un stockage à Francfort (chiffré avant envoi ; à revoir si une cave exige un hébergement UE). Les photos (Vercel Blob) ne sont pas copiées.
+**Sauvegardes.** Neon garde un historique de restauration (durée non vérifiée). `.github/workflows/sauvegarde.yml` fait en plus chaque nuit une copie chiffrée de la base, la restaure à l'essai et la garde 30 jours en artefact GitHub ([[sauvegarde]]). Ses deux secrets sont posés depuis le 25.12.2026 et la première copie, lancée à la main ce jour-là, a été restaurée à l'essai ; premier passage de nuit complet le 26.12.2026, base neuve de production copiée depuis le 27.12.2026 (D-167). Écart avec le projet initial : l'artefact n'est pas un stockage à Francfort (chiffré avant envoi ; à revoir si une cave exige un hébergement UE). Les photos (Vercel Blob) ne sont pas copiées.
 
 ## Organisation du code
 
@@ -157,7 +157,7 @@ L’interface utilise Tailwind CSS v4 et les icônes de lucide-react. Zod valide
 - **Vitest** pour les règles métier et l'accès à la base (sur un vrai Postgres), **Playwright** pour les parcours à 390 px de large.
 - Tests écrits avant le code (méthode de la référence, section 12), dont, dès E1 : le cloisonnement entre caves et l'absence de double réservation sous accès simultanés.
 - **CI GitHub Actions** sur chaque PR : vérification des types, lint, tests, parcours Playwright. Elle ne consomme aucun déploiement Vercel.
-- **Déploiements Vercel (D-044)** : seulement au merge sur `main`, et pas quand le merge ne touche que `docs/`, `caves/`, `.claude/`, `.github/`, `factory/` ou des fichiers `.md` (commande `ignoreCommand` de `vercel.json`, élargie par D-045). Les déploiements de branches sont coupés (`git.deploymentEnabled`). Un aperçu se lance à la demande, par le connecteur Vercel, quand Sam veut voir un écran. Limite du plan gratuit : 100 déploiements par jour (https://vercel.com/docs/limits).
+- **Déploiements Vercel (D-044)** : au merge sur `main` (dev) et sur `production` (encave.ch, toujours construit) ; sur `main`, pas quand le merge ne touche que `docs/`, `caves/`, `.claude/`, `.github/`, `factory/` ou des fichiers `.md` (commande `ignoreCommand` de `vercel.json`, élargie par D-045). Les déploiements de branches sont coupés (`git.deploymentEnabled`). Un aperçu se lance à la demande, par le connecteur Vercel, quand Sam veut voir un écran. Limite du plan gratuit : 100 déploiements par jour (https://vercel.com/docs/limits).
 - Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright à 390 px), `pnpm lint`, `pnpm typecheck`. CI : `.github/workflows/ci.yml`. Socle posé le 2.12.2026 (D-045).
 
 ## Ce qui attend Sam

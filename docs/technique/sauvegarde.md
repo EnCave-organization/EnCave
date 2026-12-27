@@ -7,6 +7,8 @@ maj: 2026-12-27
 
 > **État au 26.12.2026 : les deux secrets sont posés, première copie réussie le 25 (exécution 51776303571), premier passage de nuit complet le 26 (exécution 51914068058). Reste la restauration d'essai à la main.**
 >
+> **Depuis le 27.12.2026, elle copie la base neuve de production, `encave-production` (D-167)** : exécution 52145742034, 1 cave et 11 réservations restaurées à l'identique. Les copies d'avant 18 h 30 ce jour-là sont celles de l'ancienne base, aujourd'hui le dev.
+>
 > Préalable à la première vraie cave ([[bascule-reel]]). **Tant que les deux secrets ne sont pas posés, AUCUNE sauvegarde n'est faite et personne n'est prévenu par e-mail** : le passage de nuit finit en vert avec un simple avertissement dans l'exécution. Sans aucun secret, seul un lancement à la main échoue ; avec un seul des deux posé, le passage de nuit échoue aussi.
 
 ## En bref
@@ -36,7 +38,7 @@ maj: 2026-12-27
 
 ### 1. Créer un accès en lecture seule dans Neon
 
-1. https://vercel.com, projet `encave`, **Storage**, la base, **Open in Neon**.
+1. https://vercel.com, projet `encave`, **Storage**, la base `encave-production`, **Open in Neon**.
 2. Dans Neon : branche `main` (production), **SQL Editor**.
 3. Colle ceci, avec un mot de passe long (40 lettres et chiffres, sans espace ni symbole), puis **Run** :
 
@@ -62,7 +64,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public, drizzle GRANT SELECT ON SEQUENCES TO 
 ### 3. Les poser dans GitHub
 
 1. https://github.com/EnCave-organization/EnCave, **Settings**, **Secrets and variables**, **Actions** (plus simple en « version pour ordinateur » du navigateur).
-2. **New repository secret**. Name : `SAUVEGARDE_DATABASE_URL`. Secret : l'adresse copiée. **Add secret**.
+2. **New repository secret**. Name : `SAUVEGARDE_DATABASE_URL`. Secret : l'adresse copiée. **Add secret**. S'il existe déjà : le crayon à côté de son nom, coller la nouvelle adresse, **Update secret**.
 3. **New repository secret**. Name : `SAUVEGARDE_PHRASE`. Secret : une phrase de 20 caractères ou plus (six ou sept mots au hasard). **Enregistre-la d'abord dans ton gestionnaire de mots de passe.** **Add secret**.
 4. Onglet **Actions**, **Sauvegarde**, **Run workflow**, branche `main`.
 5. Résultat attendu : une coche verte, et un artefact `sauvegarde-…` en bas de la page de l'exécution.

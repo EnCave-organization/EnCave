@@ -33,7 +33,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 | # | Manque | Qui |
 |---|---|---|
 | 7 | **Être prévenu avant la cave quand le site tombe.** Aujourd'hui, un seul contrôle, à 18 h 55. Un service gratuit qui regarde la page toutes les 5 minutes et écrit à Sam | Agent prépare, Sam ouvre le compte |
-| 8 | **Ne plus mettre en production la veille d'un samedi.** Chaque merge de code déploie et rejoue les migrations. Décidé pour le jour où la première cave est en service (D-141) : rien du vendredi midi au dimanche soir, sauf réparation urgente. Les routines qui mergent suivent la même règle | Chef de cave |
+| 8 | **Ne plus mettre en production la veille d'un samedi.** Chaque mise en production rejoue les migrations. Décidé pour le jour où la première cave est en service (D-141) : rien du vendredi midi au dimanche soir, sauf réparation urgente. Les routines ne mettent jamais en production (D-167) | Chef de cave |
 | 9 | **Restauration d'essai** de la sauvegarde (S2). Le tech lead la jugeait reportable, car la machine la refait chaque nuit. Gardée : elle prouve aussi que la phrase secrète est bonne | Agent. La phrase de Sam ne se colle jamais dans le fil : elle passe par un secret de l'environnement, retiré après l'essai |
 | 10 | **Relevé de départ**, au début du rendez-vous, avant l'inscription : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
 
@@ -67,7 +67,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 - ~~Fermeture d'un compte de cave~~ : écrite et essayée en local le 27.12.2026 (D-164). Reste un essai sur une branche Neon, jamais avec le jeton des photos de production, avant qu'une cave ne parte.
 - Relire les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21) : le journal les compte depuis le 25.12.2026, `pnpm cave:bilan` les sort. La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
 
-**La démo reste en ligne** (`ENCAVE_DEMO`) jusqu'au feu vert de Sam, étape 9 de [[technique/bascule-reel]].
+**La démo publique n'est plus sur encave.ch** depuis le 27.12.2026 : elle vit sur dev.encave.ch (D-167). En production, seule reste la démo privée de Sam.
 
 ## Peut attendre
 « Payé sur place » et la liste du jour imprimable : quand une cave les demande (D-152).
