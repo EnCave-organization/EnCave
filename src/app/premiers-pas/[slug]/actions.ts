@@ -9,7 +9,7 @@ import { exigerAccesAction } from "@/app/acces";
 import { remplisseurOpenRouter, transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
 import { dicterOffre, ecrirePremiereOffre, lireOffre, OffreIntrouvable, OffrePerimee } from "@/db/offres";
 import { listerModeles } from "@/db/modeles";
-import { remplacerHoraires, SaisieCalendrierRefusee } from "@/db/calendrier";
+import { chargerCalendrier, remplacerHoraires, SaisieCalendrierRefusee } from "@/db/calendrier";
 import { enregistrerPas1, noterLienCopie } from "@/db/premiers-pas";
 import { DicteeImpossible } from "@/domaine/offres/dictee";
 import { nouvelleOffre } from "@/domaine/offres/regles";
@@ -59,6 +59,7 @@ export type EtatPremiereOffre = { erreurs?: ErreursPremiereOffre; aRecharger?: s
 export async function enregistrerPremiereOffre(slug: string, _avant: EtatPremiereOffre, fd: FormData): Promise<EtatPremiereOffre> {
   const c = await proprietaire(slug);
   const existante = texte(fd, "offreId") ? await lireOffre(c.id, texte(fd, "offreId")) : null;
+  const aDesDates = existante?.modeDisponibilite === "dates" && (await chargerCalendrier(c.id)).dispo.dates.some((d) => d.offreId === existante.id);
   const modele = texte(fd, "modele") ? (await listerModeles()).find((m) => String(m.position) === texte(fd, "modele")) : undefined;
   const depart = existante ?? nouvelleOffre(c);
   const type = modele?.type ?? depart.type;
@@ -67,7 +68,7 @@ export async function enregistrerPremiereOffre(slug: string, _avant: EtatPremier
     { ...depart, type },
   );
   if (!r.ok) return { erreurs: r.erreurs };
-  const mode = modePremiereOffre(existante, modele, r.saisie.type);
+  const mode = modePremiereOffre(existante && { ...existante, aDesDates }, modele, r.saisie.type);
   let ecrite: Awaited<ReturnType<typeof ecrirePremiereOffre>>;
   try {
     ecrite = await ecrirePremiereOffre(c, r.saisie, { offreId: existante?.id ?? null, mode, version: texte(fd, "version") });

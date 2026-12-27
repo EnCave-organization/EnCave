@@ -27,5 +27,8 @@ it("les mêmes heures chaque jour, ou la cave qui veut les refaire : l'écran de
   expect(new FormData(container.querySelector("form")!).getAll("jour")).toEqual(["6", "7"]);
   unmount();
   etat.horaires = [h(6, "10:00"), h(7, "15:00")];
-  expect(render(await PasHoraires({ cave, erreur: false, refaire: true })).container.querySelector("form")).not.toBeNull();
+  const refaite = render(await PasHoraires({ cave, erreur: false, refaire: true }));
+  expect(refaite.container.querySelector("form")).not.toBeNull();
+  refaite.unmount();
+  expect(render(await PasHoraires({ cave, erreur: true })).container.querySelector("form")).not.toBeNull();
 });

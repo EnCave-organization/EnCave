@@ -1225,7 +1225,7 @@ maj: 2026-12-27
 
 ## D-175 · 27.12.2026 · Une offre dictée pose aussi ses heures et ses langues
 **Décision :** « le samedi à dix heures » remplit les créneaux réguliers du brouillon, et « en français et en anglais » ses langues. La cave relit avant de publier, et l'écran lui dit où sont les heures. « Au caveau » garde l'adresse de la cave. Une réservation en ligne dont le délai de paiement est passé ne compte plus comme une visite pour l'assistant.
-**Pourquoi :** essais avec la vraie IA sur le dev. Les heures dites finissaient dans les infos pratiques, sans créneau, et l'adresse disparaissait. Écarté : poser les heures d'une offre à dates précises ou sur demande, où un jour de la semaine ne suffit pas. Aux premiers pas, les heures se lisent avant de publier, et « samedi 10 h, dimanche 15 h » reste deux créneaux (l'écran jours × heures en faisait quatre).
+**Pourquoi :** essais avec la vraie IA sur le dev. Les heures dites finissaient dans les infos pratiques, sans créneau, et l'adresse disparaissait. Un événement dicté « tous les vendredis à 18 h » prend donc des créneaux réguliers ; un groupe reste sur demande. Écarté : garder un événement à dates précises dans ce cas, il était publié sans rien à réserver. Aux premiers pas, les heures se lisent avant de publier, et « samedi 10 h, dimanche 15 h » reste deux créneaux (l'écran jours × heures en faisait quatre).
 **Limite :** voix de synthèse seulement ; une vraie voix au téléphone reste à essayer avec la première cave.
 **Décidé par :** agent
 **Statut :** active

@@ -4,6 +4,7 @@ import {
   consignesRemplissage,
   formatAudio,
   horairesDictes,
+  modeDicte,
   REGLES_DICTEE,
   saisieDepuisDictee,
   verifierEnregistrement,
@@ -87,9 +88,13 @@ describe("E1.8 — dicter une offre", () => {
     expect(langues([])).toEqual(["fr", "de", "en"]);
   });
 
-  it("un événement garde ses heures dans les infos pratiques, une dégustation les a dans ses créneaux", () => {
+  it("« tous les vendredis à dix-huit heures » : des créneaux, même pour un événement ; un groupe, sur demande, les garde dans ses infos pratiques", () => {
     const infos = (type: ExtraitDictee["type"]) => saisieDepuisDictee({ ...vide, type, infosPratiques: "Venez en train.", horaires: [{ jour: 5, heure: "18:00" }] }, nouvelleOffre(cave), "x").infosPratiques;
-    expect(infos("evenement")).toBe("Venez en train. Chaque semaine : vendredi 18:00.");
+    expect(infos("groupe")).toBe("Venez en train. Chaque semaine : vendredi 18:00.");
+    expect(infos("evenement")).toBe("Venez en train.");
+    expect(modeDicte("evenement", [{ jour: 5, heure: "18:00" }])).toBe("reguliers");
+    expect(modeDicte("evenement", [])).toBe("dates");
+    expect(modeDicte("groupe", [{ jour: 5, heure: "18:00" }])).toBe("sur_demande");
     expect(infos("degustation")).toBe("Venez en train.");
   });
 

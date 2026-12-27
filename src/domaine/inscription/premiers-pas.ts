@@ -35,11 +35,11 @@ export function pasApresOffre(mode: ModeDisponibilite): PasDeDepart {
 
 /**
  * Comment la première offre se réserve. Le pas 3 ne sait poser que des jours et des heures : un événement encore
- * en brouillon (dicté, sans date) passe donc en créneaux réguliers, sinon il serait publié sans rien à réserver.
+ * en brouillon, sans aucune date, passe donc en créneaux réguliers, sinon il serait publié sans rien à réserver.
  */
-export function modePremiereOffre(existante: { statut: string; modeDisponibilite: ModeDisponibilite } | null, modele: { modeDisponibilite: ModeDisponibilite } | undefined, type: TypeOffre): ModeDisponibilite {
+export function modePremiereOffre(existante: { statut: string; modeDisponibilite: ModeDisponibilite; aDesDates: boolean } | null, modele: { modeDisponibilite: ModeDisponibilite } | undefined, type: TypeOffre): ModeDisponibilite {
   if (modele) return modele.modeDisponibilite;
-  if (existante?.statut === "brouillon" && existante.modeDisponibilite === "dates") return "reguliers";
+  if (existante?.statut === "brouillon" && existante.modeDisponibilite === "dates" && !existante.aDesDates) return "reguliers";
   return existante?.modeDisponibilite ?? modeDisponibiliteParDefaut(type);
 }
 

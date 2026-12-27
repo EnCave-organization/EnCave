@@ -380,13 +380,14 @@ describe("E1.8 — dicter une offre", () => {
     expect((await listerOffres(caveA.id, b)).length).toBe(avant);
   });
 
-  it("les heures dictées deviennent des créneaux réguliers ; un événement, à dates précises, n'en reçoit pas", async () => {
+  it("les heures dictées deviennent des créneaux réguliers, même pour un événement ; un groupe reste sur demande", async () => {
     const heures = async (type: ExtraitDictee["type"]) => {
       const id = await dicterOffre(caveA, audio, transcrire, async () => ({ ...(await remplir(dit)), type }), b);
       return (await avecCave(caveA.id, (tx) => tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, id)), b)).map((h) => [h.jour, h.heure]);
     };
     expect(await heures("degustation")).toEqual([[5, "18:00"]]);
-    expect(await heures("evenement")).toEqual([]);
+    expect(await heures("evenement")).toEqual([[5, "18:00"]]);
+    expect(await heures("groupe")).toEqual([]);
   });
 
   it("une copie d'une offre dictée n'emporte pas la dictée", async () => {

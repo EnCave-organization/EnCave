@@ -14,7 +14,7 @@ import {
   type ModePrix,
   type TypeOffre,
 } from "./choix";
-import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
+import { modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { horairesEnClair, verifierHoraire } from "@/domaine/calendrier/regles";
 import type { Offre } from "./regles";
 import { REGLAGES_TRADUCTION } from "./traduction";
@@ -226,6 +226,15 @@ export function horairesDictes(horaires: ExtraitDictee["horaires"]): ExtraitDict
   return bons.filter((h, i) => bons.findIndex((x) => x.jour === h.jour && x.heure === h.heure) === i);
 }
 
+/**
+ * Comment une offre dictée se réserve : « tous les vendredis à dix-huit heures » donne des créneaux réguliers, même
+ * pour un événement. Un groupe reste sur demande. Sans heure dite, le mode de départ du type.
+ */
+export function modeDicte(type: TypeOffre, horaires: ExtraitDictee["horaires"]): ModeDisponibilite {
+  const depart = modeDisponibiliteParDefaut(type);
+  return depart !== "sur_demande" && horairesDictes(horaires).length ? "reguliers" : depart;
+}
+
 /** Ramène une durée dictée (« une heure et quart ») à la durée proposée la plus proche. */
 export function arrondirDuree(minutes: number | null): number | null {
   if (minutes === null || minutes <= 0) return null;
@@ -245,8 +254,8 @@ export function saisieDepuisDictee(extrait: ExtraitDictee, depart: Offre, transc
   const titre = extrait.titre?.trim() || transcription.trim().split(/[.!?\n]/)[0].slice(0, 80);
   const duree = arrondirDuree(extrait.dureeMinutes) ?? depart.dureeMinutes;
   const type = extrait.type ?? depart.type;
-  // Une offre à dates précises n'a pas de créneau hebdomadaire : ses heures restent écrites, la cave pose les dates.
-  const heures = modeDisponibiliteParDefaut(type) === "reguliers" ? [] : horairesDictes(extrait.horaires);
+  // Une offre sur demande n'a pas de créneau : les heures dites restent écrites pour le visiteur.
+  const heures = modeDicte(type, extrait.horaires) === "reguliers" ? [] : horairesDictes(extrait.horaires);
   const infos = [extrait.infosPratiques?.trim(), heures.length && `Chaque semaine : ${horairesEnClair(heures)}.`].filter(Boolean).join(" ");
   return {
     type,
