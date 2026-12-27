@@ -37,7 +37,7 @@ Elles font avancer EnCave quand Sam n'est pas là. « Reste à faire » finit le
 4. Annonce ton choix sur la checklist de ton thread, pour que les autres le voient.
 
 **Toujours :**
-- Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé, ou attend Sam, la fin du week-end ou la séparation : pas de second sujet dans la foulée.
+- Finir vaut mieux que commencer. Le passage s'arrête quand son travail est mergé, ou attend Sam : pas de second sujet dans la foulée.
 - Ce que Sam doit faire ou trancher n'est jamais fait à sa place. Un choix qui bloque part en carte de décision, une seule fois ; ne relance pas aux passages suivants, le point du lundi s'en charge.
 - Rien à prendre : ferme le thread sans message, sans inventer du travail. Sinon, trois lignes à Sam : ce qui est fait, ce que ça change pour une cave, ce qui l'attend.
 
