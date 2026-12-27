@@ -19,6 +19,16 @@ export const empreinteMentions = (c: MentionsEnBase) => empreinte([c.raisonSocia
 export const empreintePresentation = (c: SaisiePresentation) =>
   empreinte([c.langues, LANGUES.map((l) => c.histoire[l] ?? ""), c.cepages, c.gare, c.gareMinutes, c.parkingPlaces, c.accueilCars, c.liens, c.siteWeb]);
 
+export type ReglagesMessagesEnBase = { email: string | null; telephone: string | null; signature: string; alertes: readonly string[]; bilanDuMois: boolean; lienAvisGoogle: string };
+
+export const empreinteMessages = (c: ReglagesMessagesEnBase) =>
+  empreinte([c.email ?? "", c.telephone ?? "", c.signature, [...c.alertes].sort(), c.bilanDuMois, c.lienAvisGoogle]);
+
+export const empreinteModele = (m: { sujet: string; texte: string }) => empreinte([m.sujet, m.texte]);
+
+/** La réponse à une demande telle que la cave la lit avant de l'envoyer. */
+export const empreinteReponse = (d: { etat: string; reponse: string | null; reponseFr: string | null }) => empreinte([d.etat, d.reponse ?? "", d.reponseFr ?? ""]);
+
 /** Le réglage a changé depuis l'affichage du formulaire : rien n'est écrit. */
 export class ReglagePerime extends Error {
   constructor() {

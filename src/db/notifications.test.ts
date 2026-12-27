@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { empreinteMessages, empreinteModele, ReglagePerime } from "@/domaine/caves/empreinte";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { deciderInscription } from "./validation";
@@ -405,6 +406,39 @@ describe("E4.4 et E4.6 — réglages de la cave", () => {
     await retablirModele(cave.id, "confirmation", "de", b);
     expect((await lireModeles(cave.id, b)).modeles.find((m) => m.type === "confirmation" && m.langue === "de")).toMatchObject({ perso: false, sujet: "Ihre Buchung ist bestätigt" });
     await expect(enregistrerModele(cave.id, "confirmation", "de", { sujet: " ", texte: "x" }, b)).rejects.toThrow("vides");
+  });
+
+  it("deux onglets sur les réglages : l'ancien n'écrase rien, le même onglet enregistre deux fois de suite", async () => {
+    const cave = await nouvelleCave("reglages-onglets");
+    const saisie = { email: "Cave@Exemple.ch", telephone: "027 000 00 00", signature: "Claire", alertes: ["resume" as const, "annulation" as const], bilanDuMois: true, lienAvisGoogle: "" };
+    const affichee = empreinteMessages(cave);
+    const apres = await enregistrerReglagesMessages(cave.id, saisie, b, affichee);
+    expect(empreinteMessages((await trouverCave("reglages-onglets", b))!)).toBe(apres);
+    await expect(enregistrerReglagesMessages(cave.id, { ...saisie, telephone: "", bilanDuMois: false }, b, affichee)).rejects.toThrow(ReglagePerime);
+    expect(await trouverCave("reglages-onglets", b)).toMatchObject({ telephone: "027 000 00 00", bilanDuMois: true });
+    await enregistrerReglagesMessages(cave.id, { ...saisie, signature: "Pierre" }, b, apres);
+    expect((await trouverCave("reglages-onglets", b))!.signature).toBe("Pierre");
+  });
+
+  it("deux onglets sur un modèle : l'ancien n'écrase rien, même au tout premier enregistrement et au même instant", async () => {
+    const cave = await nouvelleCave("modele-onglets");
+    const lire = async () => (await lireModeles(cave.id, b)).modeles.find((m) => m.type === "confirmation" && m.langue === "de")!;
+    const depart = empreinteModele(await lire());
+    const essais = await Promise.allSettled(["Eins", "Zwei"].map((sujet) => enregistrerModele(cave.id, "confirmation", "de", { sujet, texte: "Text" }, b, depart)));
+    const ecrit = essais.findIndex((e) => e.status === "fulfilled");
+    expect(essais.map((e) => e.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect((essais[1 - ecrit] as PromiseRejectedResult).reason).toBeInstanceOf(ReglagePerime);
+    const apres = (essais[ecrit] as PromiseFulfilledResult<string>).value;
+    expect(await lire()).toMatchObject({ sujet: ["Eins", "Zwei"][ecrit], perso: true });
+    expect(empreinteModele(await lire())).toBe(apres);
+    await enregistrerModele(cave.id, "confirmation", "de", { sujet: "Drei", texte: "Text" }, b, apres);
+    expect((await lire()).sujet).toBe("Drei");
+    await expect(retablirModele(cave.id, "confirmation", "de", b, apres)).rejects.toThrow(ReglagePerime);
+    expect((await lire()).sujet).toBe("Drei");
+    // Un double toucher : le second trouve le texte déjà rétabli, sans fausse alerte.
+    const trois = empreinteModele(await lire());
+    await Promise.all([1, 2].map(() => retablirModele(cave.id, "confirmation", "de", b, trois)));
+    expect((await lire()).perso).toBe(false);
   });
 
   it("un téléphone de cave incomplet est refusé, comme au premier pas (V2)", async () => {

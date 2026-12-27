@@ -37,7 +37,6 @@ maj: 2026-12-27
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore : les conditions le promettent, il ne sort qu'en JSON.
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
-- [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
 - [ ] **Essai réel de l'IA en production** après D-129, **avant la première cave** (D-147) : un appel pour chaque usage, puis la qualité comparée à Haiku 5.5.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam. `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
@@ -119,7 +118,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - `src/db/connexion.test.ts` le 25.12.2026 et `src/db/fermeture.test.ts` le 27.12.2026 : une fois chacun en local, tous les tests verts mais Vitest en échec, une connexion coupée par la suppression de la base d'essai (57P01, `src/db/base-de-test.ts`, `fermer`). Pour la routine « Ménage du code ».
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
-- Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo. Réponse à une demande ouverte sur deux écrans : l'ancien brouillon peut encore partir après qu'un collègue a écrit la sienne (relecture de la PR #176) ; même remède.
+- Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo.
 - Session perdue sur une page restée ouverte : « Télécharger » (Mon compte, Paiements) échoue ou enregistre la page de connexion, sans rien dire à l'écran. Aucune donnée ne sort (relecture de la PR 198).
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
@@ -150,6 +149,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 27.12.2026 — Fermer le compte d'une cave
 - Routine « Avancer la roadmap » : `pnpm cave:fermer` exporte une cave puis l'efface, la voisine reste intacte (D-164, [[produit/plans/fermeture-compte]]). Pas encore essayée sur Neon. Suite : un numéro de réservation propre à chaque cave.
 
+### 27.12.2026 — Deux écrans ouverts ne s'effacent plus
+- Routine « Reste à faire » : les réglages et les modèles de messages enregistrés ailleurs entre-temps ne sont plus écrasés, et une valeur refusée laisse la saisie à l'écran. Une réponse à une demande réécrite par un collègue ne part plus dans son ancienne version. Reste le même remède pour les photos d'une offre (dette technique).
+
 ### 26.12.2026 — La cave télécharge ses données
 - Routine « Avancer la roadmap » : dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs, deux fichiers pour Excel (D-163, [[produit/plans/export-donnees]]). Bureau et accueil n'y ont pas accès. Pas encore ouvert dans un vrai Excel suisse.
 
@@ -160,12 +162,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 26.12.2026 — Le module essayé sur un vrai WordPress
 - WordPress 7.2 installé pour l'essai : bouton, calendrier et réservation marchent. Corrigé : le bouton partait au bord de l'écran dans les thèmes à blocs, et le guide sautait « Modifier le HTML ». Pas essayé : Wix et WordPress.com, ajoutés au test de Sam (https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd).
 
-### 26.12.2026 — Trois finitions du premier mois
-- Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis deux jours, pour survivre à un soir manqué.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 26.12.2026 — Trois finitions du premier mois : fermeture qui nomme les réservations à prévenir, contact déjà connu signalé, alerte du soir sans fausse alarme (PR 195).
 - 26.12.2026 — La page `/valider` publie une cave en attente d'un bouton (D-161).
 - 26.12.2026 — L'e-mail du bilan du mois part le 1er (E4.8, D-160). **Avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail.
 - 26.12.2026 — `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote ([[technique/infrastructure]]).

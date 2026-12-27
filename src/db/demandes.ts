@@ -39,6 +39,7 @@ import { TraductionReponseImpossible, type TraducteurReponse } from "@/domaine/d
 import { configEnvoi, configPourCave, decisionEnvoi, ERREUR_DE, ETAT_DE, redirigerEnTest, type ConfigEnvoi } from "@/domaine/notifications/regles";
 import { rendreCourrielReponse } from "@/domaine/notifications/courriel-reponse";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
+import { empreinteReponse } from "@/domaine/caves/empreinte";
 import { texteDans } from "@/domaine/offres/regles";
 
 export type Demande = typeof demandes.$inferSelect;
@@ -343,15 +344,23 @@ async function demandeDeLaCave(tx: Transaction, id: string): Promise<Demande> {
   return d;
 }
 
+/** `version` : l'empreinte de la réponse que la cave avait à l'écran. Réécrite entre-temps, rien ne part et rien n'est écrasé. */
+function refuserSiChangee(d: Demande, version?: string) {
+  if (!["brouillon", "a_la_main", "a_chiffrer"].includes(d.etat)) throw new DemandeRefusee("Cette demande a déjà une réponse.");
+  if (version !== undefined && version !== empreinteReponse(d)) throw new DemandeRefusee("Cette réponse a changé entre-temps.");
+}
+
 /**
  * La cave écrit sa réponse en français : traduite dans la langue du visiteur (hors transaction),
  * elle revient en brouillon, à relire avant l'envoi.
  */
-export async function preparerReponse(caveId: string, id: string, texteFr: string, traducteur: TraducteurReponse, b?: Base): Promise<void> {
+export async function preparerReponse(caveId: string, id: string, texteFr: string, traducteur: TraducteurReponse, b?: Base, version?: string): Promise<void> {
   const propre = texteFr.trim();
   if (!propre) throw new DemandeRefusee("La réponse est vide.");
   const d = await lireDemande(caveId, id, b);
   if (!d) throw new DemandeRefusee("Cette demande n'existe pas.");
+  // Avant la traduction : un écran dépassé ne coûte pas un appel à l'IA.
+  refuserSiChangee(d, version);
   let traduite = propre;
   if (d.langue !== LANGUE_DE_SAISIE) {
     try {
@@ -365,7 +374,7 @@ export async function preparerReponse(caveId: string, id: string, texteFr: strin
     caveId,
     async (tx) => {
       const x = await demandeDeLaCave(tx, id);
-      if (!["brouillon", "a_la_main", "a_chiffrer"].includes(x.etat)) throw new DemandeRefusee("Cette demande a déjà une réponse.");
+      refuserSiChangee(x, version);
       await tx
         .update(demandes)
         .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", creneaux: [], modifieeLe: new Date() })
@@ -397,7 +406,7 @@ export async function validerReponse(
   id: string,
   texte: string,
   par: string,
-  { maintenant = new Date(), b }: { maintenant?: Date; b?: Base } = {},
+  { maintenant = new Date(), b, version }: { maintenant?: Date; b?: Base; version?: string } = {},
 ): Promise<{ etat: EtatDemande; retires: number }> {
   const propre = texteCompare(texte);
   if (!propre) throw new DemandeRefusee("La réponse est vide.");
@@ -406,7 +415,7 @@ export async function validerReponse(
     cave.id,
     async (tx) => {
       const d = await demandeDeLaCave(tx, id);
-      if (!["brouillon", "a_la_main", "a_chiffrer"].includes(d.etat)) throw new DemandeRefusee("Cette demande a déjà une réponse.");
+      refuserSiChangee(d, version);
       if (d.etat === "a_la_main" && d.reponse) throw new DemandeRefusee("Un créneau proposé n’est plus disponible. Réécris la réponse.");
       const proposes = d.creneaux as CreneauPropose[];
       const retires = indisponibles(d, decision);

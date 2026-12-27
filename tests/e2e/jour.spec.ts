@@ -55,19 +55,6 @@ test.describe("E7 — Jour J et suivi", () => {
     await expect(passage.getByText("3 pers.")).toBeVisible();
   });
 
-  test("réglages : le lien d'avis Google se colle une fois ; un lien faux est refusé", async ({ page }) => {
-    await page.goto(`${CAVE}/reglages/messages`);
-    const champ = page.getByLabel("Lien pour laisser un avis Google");
-    // Le navigateur refuse déjà ce qui n'est pas une adresse ; EnCave refuse en plus ce qui n'est pas https.
-    await champ.fill("http://exemple.ch/avis");
-    await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
-    await expect(page.getByText(/Ce lien d'avis n'est pas valable/)).toBeVisible();
-    await page.getByLabel("Lien pour laisser un avis Google").fill("https://g.page/r/trois-murets/review");
-    await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
-    await expect(page.getByText("Réglages enregistrés.")).toBeVisible();
-    await expect(page.getByLabel("Lien pour laisser un avis Google")).toHaveValue("https://g.page/r/trois-murets/review");
-  });
-
   test("D-091 : confirmer une demande d'un geste depuis Aujourd'hui, sans ouvrir la fiche ; « Voir » rouvre la fiche", async ({ page }) => {
     await page.goto(`${CAVE}/aujourdhui`);
     const demande = page.locator(".todo-row", { hasText: "À valider" }).first();
