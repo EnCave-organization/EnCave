@@ -57,3 +57,15 @@ it("une base muette compte comme une panne après 8 secondes", async () => {
   await vi.advanceTimersByTimeAsync(8_000);
   expect((await r).status).toBe(503);
 });
+
+it("une réponse arrivée trop tard n'est pas gardée : le passage suivant redemande à la base", async () => {
+  vi.mocked(sansCave).mockImplementation(() => new Promise((ok) => setTimeout(ok, 12_000)) as never);
+  a("13:00");
+  const premier = GET();
+  await vi.advanceTimersByTimeAsync(12_000);
+  expect((await premier).status).toBe(503);
+  const second = GET();
+  await vi.advanceTimersByTimeAsync(12_000);
+  expect((await second).status).toBe(503);
+  expect(sansCave).toHaveBeenCalledTimes(2);
+});
