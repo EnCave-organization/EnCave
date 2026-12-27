@@ -9,7 +9,7 @@ import { LIBELLES_LANGUE, type Langue, type ModePrix, type TypeOffre } from "@/d
 import { formaterChf } from "@/domaine/offres/format";
 import type { EtatDevis, StatutReservation, TypeMessage } from "@/domaine/reservations/choix";
 import { LIBELLES_ALERTE, LIBELLES_ETAT_ENVOI, MODE_ENVOI_PAR_DEFAUT, MODES_ENVOI, RAPPEL_DELAI_MIN_HEURES, REMARQUE_MAX, type EtatEnvoi, type ModeEnvoi, type TypeAlerte } from "./choix";
-import { LIBELLES, LOCALES, MODELES_DEPART, MODELES_REFUS, MOTIFS_TRADUITS, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
+import { LIBELLES, LOCALES, MODELES_DEPART, MODELES_REFUS, MODELES_RETRAIT, MOTIFS_TRADUITS, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE, type Modele } from "./textes";
 import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
@@ -236,10 +236,11 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const sep = deuxPoints(d.langue);
   const offre = d.offreTitre ?? TYPE_OFFRE_PAR_LANGUE[d.langue][d.typeOffre];
   const jour = jourEnLangue(d.date, d.langue);
-  // Un refus de demande a ses propres mots (E3.7), sauf si la cave a réécrit son message d'annulation.
+  // Un refus ou un retrait de demande a ses propres mots (E3.7), sauf si la cave a réécrit son message d'annulation.
   const depart = MODELES_DEPART[d.type][d.langue];
   const reecrit = !!d.modele && (d.modele.sujet !== depart.sujet || d.modele.texte !== depart.texte);
-  const defaut = d.type === "annulation" && d.details.refus === true && !reecrit ? MODELES_REFUS[d.langue] : depart;
+  const demande = d.type !== "annulation" || reecrit ? null : d.details.refus === true ? MODELES_REFUS : d.details.retrait === true ? MODELES_RETRAIT : null;
+  const defaut = demande ? demande[d.langue] : depart;
   const modele = reecrit ? d.modele! : defaut;
   const v = { offre, date: jour, cave: d.cave.nom };
   const etat = d.remboursement === "reussi" && d.details.remboursementDiffere ? "en_attente" : d.remboursement;

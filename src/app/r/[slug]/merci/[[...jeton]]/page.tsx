@@ -7,7 +7,7 @@ import { lireParJeton } from "@/db/lien-personnel";
 import { delaiReponse, langueDuModule } from "@/domaine/module/regles";
 import { TEXTES_MODULE } from "@/domaine/module/textes";
 import { jourEnLangue, montantVisiteur } from "@/domaine/notifications/regles";
-import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
+import { LIBELLES, phraseSansVisite, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { estAnnulee } from "@/domaine/reservations/regles";
 import { adresse, Coquille, Lieu } from "../../commun";
 import { majuscule } from "@/domaine/calendrier/format";
@@ -32,7 +32,7 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
   const T = TEXTES_MODULE[langue];
   const L = LIBELLES[langue];
   const annulee = r && estAnnulee(r.statut);
-  const [titre, texte] = annulee ? [TEXTES_LIEN[langue].annulee, null] :
+  const [titre, texte] = annulee ? [phraseSansVisite(langue, r), null] :
     r?.statut === "demandee" ? (r.devis ? [T.devis, T.devisFin] : [T.demande, T.demandeTexte(delaiReponse(r.date, r.heure, cave.demandeDelaiHeures, new Date()))]) : [T.fait, T.faitTexte];
 
   return (
@@ -76,7 +76,7 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
         <div className="mod-foot mod-foot--center">
           {r && jeton && (
             <a className="mod-btn" href={`/v/${slug}/${jeton[0]}`} target="_blank" rel="noopener noreferrer">
-              {T.voirReservation}
+              {r.statut === "demandee" || r.jamaisConfirmee ? T.voirDemande : T.voirReservation}
             </a>
           )}
           <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat)}>

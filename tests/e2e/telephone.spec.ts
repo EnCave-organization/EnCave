@@ -81,7 +81,10 @@ for (const [lang, titre, option] of [["de", "Degustation der einheimischen", "Wa
     await verifier(page, ".mod-by a");
     await expect(page.locator(".hp-adresse")).toContainText(lang === "de" ? "Im Weinkeller" : "In the cellar");
     await expect(page.locator(".hp-adresse small")).toHaveCount(0);
-    const ferme = page.locator(".mod-day.is-off").first();
+    const ferme = page.locator(".mod-cal-g .mod-day.is-off").first();
+    // Un jour grisé s'explique sous le calendrier ; la marque « complet » n'y est que si le mois en montre un.
+    await expect(page.locator(".mod-legende")).toContainText(lang === "de" ? "Nicht buchbar" : "Not bookable");
+    await expect(page.locator(".mod-legende .is-full")).toHaveCount(Math.min(1, await page.locator(".mod-cal-g .is-full").count()));
     await expect(ferme).toHaveAttribute("aria-hidden", "true");
     await expect(ferme).not.toHaveAttribute("role", "link");
     await expect(ferme).toHaveCSS("text-decoration-line", "none");

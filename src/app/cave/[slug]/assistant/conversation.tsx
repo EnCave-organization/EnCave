@@ -43,7 +43,7 @@ function Actions({ carte, enCours, confirme, onEcarter, onConfirmer, onInscrire 
     return (
       <>
         <p className="chat-alerte" role="alert">
-          Tu dépasses la capacité : {n} personnes pour {carte.restantes} place{carte.restantes > 1 ? "s" : ""}. L&apos;inscription sera notée « saisie forcée » dans l&apos;historique.
+          Tu dépasses la capacité : {n} personnes pour {carte.restantes} place{carte.restantes > 1 ? "s" : ""}. L&apos;inscription sera notée « inscrite quand même » dans l&apos;historique.
         </p>
         <div className="chat-acts">
           <button type="button" className="ec-btn ec-btn--sm" onClick={() => onConfirmer(false)} disabled={enCours}>

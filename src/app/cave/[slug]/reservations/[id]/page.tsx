@@ -274,7 +274,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
               <dd>
                 {r.adultes} {r.adultes > 1 ? "adultes" : "adulte"}
                 {r.enfants > 0 && `, ${r.enfants} ${r.enfants > 1 ? "enfants" : "enfant"}`}
-                {r.forcee && <span className="quiet"> · saisie forcée</span>}
+                {r.forcee && <span className="quiet"> · inscrite quand même</span>}
               </dd>
               <dt>Langue</dt>
               <dd>{LIBELLES_LANGUE[r.langue]}</dd>
@@ -301,7 +301,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                   </dd>
                 </>
               )}
-              <dt>Canal</dt>
+              <dt>Venue par</dt>
               <dd>{LIBELLES_CANAL[r.canal]}</dd>
               {r.motifAnnulation && (
                 <>

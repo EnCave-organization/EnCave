@@ -108,6 +108,7 @@ it("écran resté ouvert, repris pour un vrai appel : la case s'est décochée",
   garder();
   ouvrir();
   await screen.findByText("Toujours coché : tu recopies ton carnet.");
+  await laisserPasser(); // le texte apparaît avant que l'écran écoute « visibilitychange »
   garder(Date.now() - 31 * MINUTE);
   act(() => void document.dispatchEvent(new Event("visibilitychange")));
   expect(caseCarnet()).not.toBeChecked();

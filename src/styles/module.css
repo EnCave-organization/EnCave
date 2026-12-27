@@ -49,6 +49,10 @@
 .mod-day:disabled,.mod-day.is-off{color:var(--ink-2);font-weight:400;cursor:default;position:relative}
 .mod-day.is-off::after{content:"";position:absolute;bottom:var(--space-1);width:var(--space-2);height:var(--hair);background:currentColor}
 .mod-day.is-full{color:var(--ink-3);font-weight:500;text-decoration:line-through}
+/* La légende reprend les vraies cases, en petit : elle ne peut pas mentir sur leur aspect. */
+.mod-legende{display:flex;flex-wrap:wrap;gap:0 var(--space-4);margin:var(--space-2) 0 0;font-size:13px;line-height:18px;color:var(--ink-2)}
+.mod-legende span{display:inline-flex;align-items:center;gap:var(--space-1)}
+.mod-legende .mod-day{width:32px;min-height:0;font-style:normal;font-size:13px;pointer-events:none}
 .mod-day.is-on,.mod-day.is-on:hover{background:var(--mod);color:var(--mod-ink);text-decoration:none}
 .mod-times{display:grid;gap:var(--space-3);align-content:start}
 .mod-times>b{font-weight:600}

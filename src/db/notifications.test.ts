@@ -357,6 +357,29 @@ describe("E4.3 — lien personnel", () => {
     expect((await alertesDe(cave)).some((a) => a.reservationId === id && a.type === "annulation")).toBe(true);
   });
 
+  it("une demande refusée ou retirée n'est pas une réservation annulée", async () => {
+    const lire = async (id: string) => (await lireParJeton(cave, await jetonDe(cave, id), MAINTENANT, b))!;
+    const poser = async (statut: "demandee" | "confirmee") => {
+      const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-16", adultes: 1 }), MAINTENANT, b);
+      await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut }).where(eq(reservations.id, id)), b);
+      return id;
+    };
+    const [refusee, retiree, annulee, doublon] = [await poser("demandee"), await poser("demandee"), await poser("confirmee"), await poser("demandee")];
+    await annulerReservation(cave.id, refusee, "Météo", "", b, MAINTENANT);
+    await annulerParVisiteur(cave, await jetonDe(cave, retiree), MAINTENANT, b);
+    await annulerReservation(cave.id, annulee, "Météo", "", b, MAINTENANT);
+    await annulerReservation(cave.id, doublon, MOTIF_ERREUR, "", b, MAINTENANT);
+    expect(await lire(doublon)).toMatchObject({ jamaisConfirmee: true, ecarteeParErreur: true });
+    expect(await lire(refusee)).toMatchObject({ statut: "annulee_cave", jamaisConfirmee: true, ecarteeParErreur: false });
+    expect(await lire(retiree)).toMatchObject({ statut: "annulee_visiteur", jamaisConfirmee: true });
+    expect(await lire(annulee)).toMatchObject({ statut: "annulee_cave", jamaisConfirmee: false });
+    const message = async (id: string) => (await apercuMessage(cave, (await messagesDe(cave, id)).find((m) => m.type === "annulation")!.id, b))!.sujet;
+    await envoyerPourCave(cave, { maintenant: MAINTENANT, config: ESSAI, adresse: ADRESSE }, b);
+    expect(await message(refusee)).toContain("Ihre Anfrage konnte nicht angenommen werden");
+    expect(await message(retiree)).toContain("Ihre Anfrage wurde zurückgezogen");
+    expect(await message(annulee)).toContain("Ihre Buchung wurde storniert");
+  });
+
   it("trop tard (moins de 24 heures avant) : refusé", async () => {
     const { id } = await creerReservation(cave, saisie(o, { date: "2026-12-10" }), MAINTENANT, b);
     const veille = new Date("2026-12-09T12:00:00Z");

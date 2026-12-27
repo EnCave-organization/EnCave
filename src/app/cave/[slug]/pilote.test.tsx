@@ -163,10 +163,10 @@ it("transmet la demande à la saisie sans exposer les coordonnées", async () =>
 
 it("propose d’ouvrir la visite passée et annonce la prochaine à la cave vide", async () => {
   const { lireJournee } = await import("@/db/jour");
-  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites: [], prochaine: { date: "2099-01-09", heure: "10:00", nom: "Rey", personnes: 2 },
+  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites: [], prochaine: { id: "p1", date: "2099-01-09", heure: "10:00", nom: "Rey", personnes: 2 },
     aTraiter: [{ ...jour.aTraiter[0], date: "2020-01-01", tenueJusquAu: new Date(Date.now() - 17 * 86400000) }] } as unknown as Awaited<ReturnType<typeof lireJournee>>);
   render(await Jour(props));
-  expect(screen.getByText(/Prochaine visite.*Rey, 2 personnes/)).toBeVisible();
+  expect(screen.getByRole("link", { name: /Prochaine visite.*Rey, 2 personnes/ })).toHaveAttribute("href", expect.stringContaining("/reservations/p1"));
   expect(screen.getByText(/date passée.*en retard de 17 jours/)).toBeVisible();
   expect(screen.getByText(/date passée.*en retard/).closest("li")).toHaveTextContent("Ouvrir");
 });
@@ -204,7 +204,7 @@ it("masque le nom de la prochaine visite à l’accueil", async () => {
   const { lireJournee } = await import("@/db/jour");
   const { caveOu404 } = await import("./donnees");
   vi.mocked(caveOu404).mockResolvedValueOnce({ ...cave, acces: { role: "accueil" } } as never);
-  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites: [], prochaine: { date: "2099-01-09", heure: "10:00", nom: "Rey", personnes: 2 } } as never);
+  vi.mocked(lireJournee).mockResolvedValueOnce({ ...jour, invites: [], prochaine: { id: "p1", date: "2099-01-09", heure: "10:00", nom: "Rey", personnes: 2 } } as never);
   render(await Jour(props));
   expect(screen.getByText(/Prochaine visite.*10:00.*2 personnes/)).not.toHaveTextContent("Rey");
 });
