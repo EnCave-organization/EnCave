@@ -82,6 +82,7 @@ describe("enregistrerPresentation (D-116)", () => {
     expect([c.liens, c.siteWeb]).toEqual([["https://instagram.com/a"], "https://a.ch/"]);
     const notes = await avecCave(caveA.id, (tx) => tx.select().from(journal).where(eq(journal.action, "page_cave")), b);
     expect(notes).toHaveLength(1);
+    expect(notes[0].details).toMatchObject({ jours: [4, 5, 6] });
   });
   it("sans gare, pas de minutes à pied", async () => {
     await enregistrerPresentation(caveA.id, { ...saisie, gare: "" }, b);

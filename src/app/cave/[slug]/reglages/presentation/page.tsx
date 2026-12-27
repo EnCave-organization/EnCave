@@ -73,7 +73,7 @@ export default async function PageReglagesPresentation({ params }: PageProps<"/c
                     </label>
                   ))}
                 </div>
-                <span className="ec-help">Pour toi seulement : tu les retrouves d&apos;un toucher en créant une offre. Tes offres déjà créées ne changent pas.</span>
+                <span className="ec-help">Pour toi seulement : en créant une offre, tu les coches d&apos;un toucher. Tes offres déjà créées ne changent pas.</span>
               </div>
             </div>
           </section>

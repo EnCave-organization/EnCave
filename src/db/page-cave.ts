@@ -35,7 +35,7 @@ export async function enregistrerPresentation(caveId: string, s: SaisiePresentat
         .set({ langues: [...s.langues], histoire, cepages: s.cepages, gare: s.gare.trim(), gareMinutes: s.gare.trim() ? s.gareMinutes : null, parkingPlaces: s.parkingPlaces, accueilCars: s.accueilCars, liens: s.liens, siteWeb: s.siteWeb, joursOuverture: s.joursOuverture })
         .where(eq(caves.id, caveId))
         .returning(COLONNES);
-      await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "page_cave", details: { langues: s.langues, histoire: Object.keys(histoire) } });
+      await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "page_cave", details: { langues: s.langues, jours: s.joursOuverture, histoire: Object.keys(histoire) } });
       return empreintePresentation(apres);
     },
     b,
