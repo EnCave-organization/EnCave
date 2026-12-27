@@ -77,7 +77,7 @@ docs/PRODUCT.md, DESIGN.md, SECURITY.md   les principes (D-137)
 docs/progression.md, decisions.md, hypotheses.md   le pilotage
 docs/instructions-projet.md   instructions du Claude Project
 docs/produit/                 la référence produit (D-036), plans des epics, roadmap, vision
-docs/technique/               architecture, ce qui tourne, sauvegarde, passage en réel, accès Google, relecture des PR
+docs/technique/               architecture, ce qui tourne, sauvegarde, passage en réel, accès Google, relecture des PR, roadmap en ligne
 docs/design-system/           design system de l'application : tokens, composants, règles
 docs/maquettes/               maquettes ; `app/` : maquette cliquable de E1 à E8 (D-048)
 docs/recherche/               écosystème d'une cave, carte des 343 caves, étude de marché, connexion
