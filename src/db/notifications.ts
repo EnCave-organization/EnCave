@@ -40,14 +40,12 @@ import {
 import { MODELES_DEPART, type Modele } from "@/domaine/notifications/textes";
 import { payeNet, verseEnLigne } from "@/domaine/paiement/regles";
 import { avisPermis, lienAvisValide, merciDu, MESSAGE_LIEN_AVIS } from "@/domaine/jour/regles";
+import { adresseApp } from "@/lib/url-site";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import { refusTelephoneCave, STATUTS_ANNULES, type OptionReservee, type TypeMessage } from "@/domaine/reservations/regles";
 
 /** L'adresse publique de l'application, pour les liens des messages. */
-export function adresseApp(env: Record<string, string | undefined> = process.env): string {
-  const voulue = env.ENCAVE_ADRESSE?.trim() || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
-  return voulue.replace(/\/+$/, "");
-}
+export { adresseApp };
 
 /** E4.3 — Le lien personnel d'une réservation. */
 export const lienPersonnel = (adresse: string, slug: string, jeton: string) => `${adresse}/v/${slug}/${jeton}`;

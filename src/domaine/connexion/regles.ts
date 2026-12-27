@@ -4,6 +4,7 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { CODE_CHIFFRES, DOMAINE_DE_TEST, ROLES, type Role } from "./choix";
 import { normaliserEmail } from "./email";
+import { environnement } from "@/lib/environnement";
 
 export * from "./choix";
 export * from "./email";
@@ -13,17 +14,19 @@ export function adresseDeTest(email: string): boolean {
   return normaliserEmail(email).endsWith(`.${DOMAINE_DE_TEST}`);
 }
 
-/** Une adresse d'essai est acceptée comme une vraie seulement tant que `ENCAVE_DEMO` est à « oui » (retiré en production à la première vraie cave). */
+/** Une adresse d'essai est acceptée comme une vraie seulement tant que `ENCAVE_DEMO` est à « oui », et jamais en production. */
 export function essaiPermis(email: string, env: Record<string, string | undefined>): boolean {
-  return env.ENCAVE_DEMO === "oui" && adresseDeTest(email);
+  return environnement(env) !== "production" && env.ENCAVE_DEMO === "oui" && adresseDeTest(email);
 }
 
 /**
  * Le code s'affiche à l'écran (aucun e-mail ne part) pour une adresse d’essai liée uniquement à des démos, ou pour une adresse
  * d'essai inconnue quand `ENCAVE_DEMO` est à « oui ». Jamais pour une vraie adresse : la liste vide
  * ne compte pas pour « toutes les caves sont fictives » (piège de `every`).
+ * En production, jamais : la démo privée reçoit son code par e-mail, comme une vraie cave.
  */
 export function codeAffiche(acces: { demonstration: boolean }[], email: string, env: Record<string, string | undefined>): boolean {
+  if (environnement(env) === "production") return false;
   if (acces.length) return adresseDeTest(email) && acces.every((a) => a.demonstration);
   return essaiPermis(email, env);
 }

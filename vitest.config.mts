@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}", "scripts/terrain/*.test.mjs"],
+    include: ["src/**/*.test.{ts,tsx}", "scripts/*.test.mjs", "scripts/terrain/*.test.mjs"],
     setupFiles: ["./vitest.setup.ts"],
   },
 });
