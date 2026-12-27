@@ -1,0 +1,41 @@
+---
+type: infrastructure
+maj: 2026-12-27
+---
+
+# Tenir la roadmap en ligne à jour
+
+> Sam suit l'avancement sur [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9). Chaque nouveauté mergée la met à jour, à la même adresse (D-176).
+
+## Quand
+- **Après le merge dans `main`** d'une PR qui change ce que voit ou fait une cave, un visiteur ou Sam : le thread qui l'a mergée fait la mise à jour, une fois dev.encave.ch contrôlé.
+- **Après une mise en production** : le thread qui l'a faite.
+- **Pas pour** la doc seule, les tests, l'outillage ou un ménage invisible.
+
+## Comment
+Plusieurs threads écrivent sur cette page. Repars toujours de la version en ligne, jamais d'une copie gardée dans ton thread ou ta conversation.
+
+1. **Lis la page** avec l'outil `read_artifact` du connecteur `claude-artifacts` (slug `619c7383-348a-4c72-9d61-337e067eb50a`). Note sa `version`.
+2. **Change seulement tes lignes** avec `edit_version` et `base_version` égal à cette version. Ne republie pas la page entière. Si l'appel demande `shared_live`, donne la valeur `read` de `get_artifact`.
+3. **Refusé pour conflit :** un autre thread est passé avant toi. Relis la page, refais ta modification sur la nouvelle version, réessaie.
+4. **Relis la page** après, et vérifie que ta ligne y est.
+
+Les données sont dans le script de la page :
+- `E`, les epics : une ligne par fonctionnalité, `[état, texte, précision facultative]`. Change l'état de la ligne qui existe ; n'en ajoute une que si la fonctionnalité est nouvelle. Retire la précision quand elle n'est plus vraie.
+- `N`, les nouveautés : ajoute la tienne en haut, `[date, état, texte]`, et garde dix lignes au plus.
+- Les compteurs, les barres et la phrase du haut se calculent seuls. Les étapes, « Ce qu'il faut avant ton go » et « Pendant ce temps, et après » sont du texte : corrige-les quand ton travail les rend faux.
+
+| État | Veut dire |
+|---|---|
+| `ok` | sur encave.ch |
+| `dev` | mergé dans `main`, donc sur dev.encave.ch |
+| `wip` | PR ouverte |
+| `try` | déjà sur encave.ch, mais demande un essai réel (vraie voix, vraie boîte e-mail, vraie cave) |
+| `do` | à faire dans le pack |
+| `no` | hors du pack |
+
+**Mise en production :** passe de `dev` à `ok` les lignes que la PR embarque, dans `E` et dans `N`. Compare `git log origin/production..origin/main` : ce qui y reste est encore `dev`.
+
+**Le texte** est pour Sam, sur son téléphone : ce que la cave ou le visiteur peut faire, en quelques mots, sans numéro de PR, sans nom de fichier, sans donnée de client. Écris « fait » seulement pour ce qui est mergé.
+
+**Si l'outil manque ou refuse,** le merge reste valable. Dis-le dans ton dernier message, avec la ligne à changer, pour que le thread suivant la reprenne.
