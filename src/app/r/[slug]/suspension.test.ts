@@ -5,6 +5,7 @@ import { accepterPrix, annulerVisite, changerHeure } from "@/app/v/[slug]/[jeton
 import { renderToStaticMarkup } from "react-dom/server";
 import PageModule, { generateMetadata } from "./page";
 import PageConditions from "./conditions/page";
+import PageConfidentialite from "./confidentialite/page";
 import { GET as bouton } from "./module.json/route";
 import { GET as assistants } from "./llms.txt/route";
 
@@ -19,7 +20,7 @@ vi.mock("@/db/lien-personnel", () => ({ langueDuLien: langue, lireParJeton: muta
 vi.mock("@/app/envois", () => ({ envoyerBientot: mutation }));
 vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("retour"); }, notFound: () => { throw new Error("404"); } }));
 
-it("la suspension ferme la page, le cadre, les conditions, Google, le bouton et les assistants", async () => {
+it("la suspension ferme la page, le cadre, les conditions, la confidentialité, Google, le bouton et les assistants", async () => {
   const params = Promise.resolve({ slug: "clos" });
   const props = { params, searchParams: Promise.resolve({}) };
   const req = new Request("https://encave.example/r/clos");
@@ -33,6 +34,7 @@ it("la suspension ferme la page, le cadre, les conditions, Google, le bouton et 
   await expect(PageModule(props)).rejects.toThrow("404");
   await expect(PageModule({ params, searchParams: Promise.resolve({ cadre: "1" }) })).rejects.toThrow("404");
   await expect(PageConditions(props)).rejects.toThrow("404");
+  await expect(PageConfidentialite(props)).rejects.toThrow("404");
   expect(await generateMetadata(props)).toMatchObject({ robots: { index: false, follow: false } });
   for (const lire of [bouton, assistants]) expect((await lire(req, { params })).status).toBe(404);
 });

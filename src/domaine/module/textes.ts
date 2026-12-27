@@ -94,6 +94,8 @@ export type TextesModule = {
   par: string;
   /** TWINT (Stripe) : le lien vers les mentions légales et conditions de la cave, au pied de chaque page. */
   conditions: string;
+  /** Le lien vers ce que deviennent les données du visiteur, à côté des conditions. */
+  confidentialite: string;
   langue: string;
   fermer: string;
   personnes: (n: number) => string;
@@ -181,6 +183,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     enFrancais: "En français",
     par: "Réservation par EnCave",
     conditions: "Mentions légales et conditions",
+    confidentialite: "Confidentialité",
     langue: "Langue",
     fermer: "Fermer",
     personnes: (n) => `${n} ${n > 1 ? "personnes" : "personne"}`,
@@ -276,6 +279,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     enFrancais: "Auf Französisch",
     par: "Buchung mit EnCave",
     conditions: "Impressum und Bedingungen",
+    confidentialite: "Datenschutz",
     langue: "Sprache",
     fermer: "Schliessen",
     personnes: (n) => `${n} ${n > 1 ? "Personen" : "Person"}`,
@@ -371,6 +375,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     enFrancais: "In French",
     par: "Booking by EnCave",
     conditions: "Legal notice and terms",
+    confidentialite: "Privacy",
     langue: "Language",
     fermer: "Close",
     personnes: (n) => `${n} ${n > 1 ? "guests" : "guest"}`,

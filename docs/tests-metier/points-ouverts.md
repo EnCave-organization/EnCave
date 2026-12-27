@@ -22,7 +22,6 @@ maj: 2026-12-27
 | Glisser une réservation au doigt : « Déplacer et prévenir » n'a rien fait une fois | Agenda | 3.12 |
 | Jour grisé dans le calendrier du visiteur, sans dire s'il est fermé ou complet | Page de réservation | 3.12 |
 | L'adresse `/#prix` ouvre la vitrine bien au-dessus des prix (390 px, l'écran grandit après l'arrivée) | Vitrine | 25.12 |
-| La page de réservation ne mène pas à la politique de confidentialité d'EnCave (en français seulement) : lien et traductions à prévoir | Page de réservation | 25.12 |
 | Une rangée de filtres ou d'onglets qui défile sans le montrer | Téléphone, partout | 3.12 |
 | Aller directement à un mois, sans les faire défiler | Agenda | 25.12 |
 | « Prochaine visite » ne s'ouvre pas au toucher | Aujourd'hui | 25.12 |
@@ -43,6 +42,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Demande du vendredi soir pour le samedi : la relance « Demande en attente » ne part qu'après 48 h, donc après la visite. L'alerte immédiate et « À faire » restent | Alertes à la cave | À cadrer |
 | Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
 | « Classer sans répondre » depuis un écran dépassé classe la demande même si un collègue vient d'y préparer une réponse ; « Remettre dans les demandes à traiter » la ramène (relecture de la PR 201) | Demandes | Petit |
+| Réseau coupé pendant « Traduire et relire » ou « Envoyer la réponse », ou réponse changée par un collègue entre-temps : le texte tapé est perdu (relecture de la PR 210) | Demandes | Petit |
 | Une cave refusée lit encore « dès que ta cave est vérifiée » sur ses offres | Offres | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
 | La page personnelle d'une demande refusée ou retirée parle encore d'une réservation annulée | Lien personnel | Petit |
