@@ -389,7 +389,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
               );
             })}
           </div>
-          {/* Un jour grisé est-il complet ou sans visite ? Chaque marque n'est expliquée que si le mois la montre (essai des agents, 3.12.2026). */}
+          {/* Un jour grisé est-il complet ou non réservable ? Chaque marque n'est expliquée que si le mois la montre (essai des agents, 3.12.2026). */}
           <p className="mod-legende" aria-hidden="true">
             {duMois.some((d) => libres.has(d) && !avecPlace(d)) && <span><i className="mod-day is-full">12</i>{T.complet}</span>}
             {duMois.some((d) => !libres.has(d)) && <span><i className="mod-day is-off">12</i>{T.sansVisite}</span>}

@@ -145,6 +145,9 @@ test("sur ordinateur, glisser la réservation dans la semaine vers un autre jour
   await expect(dialogue).toBeVisible();
   await dialogue.getByRole("button", { name: "Annuler" }).click();
   await expect(dialogue).toBeHidden();
+  // Un simple clic au bord droit de la ligne, loin du nom, ouvre la fiche.
+  await page.mouse.click(a.x + a.width - 4, a.y + a.height / 2);
+  await expect(page).toHaveURL(/\/reservations\/[0-9a-f-]{36}/);
 });
 
 test("dépasser la capacité demande de forcer", async ({ page }) => {
