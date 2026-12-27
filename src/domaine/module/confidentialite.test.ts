@@ -14,7 +14,7 @@ describe("La politique de confidentialité du visiteur", () => {
   });
 
   it("en allemand et en anglais : aucun mot de français", () => {
-    for (const langue of ["de", "en"] as const) expect(texte(langue)).not.toMatch(/\b(données|réservation|vous|votre|héberge|société|États)\b/);
+    for (const langue of ["de", "en"] as const) expect(texte(langue)).not.toMatch(/données|réservation|\bvous\b|\bvotre\b|héberge|société|États/);
   });
 
   it("chaque langue dit les mêmes sections, avec le même nombre de lignes", () => {

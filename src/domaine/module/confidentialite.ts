@@ -42,7 +42,9 @@ const TEXTES: Record<Langue, Textes> = {
     ],
     ia: "L'intelligence artificielle",
     iaLignes: [
-      "Si vous écrivez à la cave, une IA peut lire votre message, le traduire et préparer une réponse. La cave décide, ou choisit elle-même les réponses qui partent toutes seules. Tout est traité en Europe et n'est pas conservé par les fournisseurs d'IA.",
+      "Si vous écrivez à la cave, une IA peut lire votre message, le traduire et préparer une réponse. La cave décide, ou choisit elle-même les réponses qui partent toutes seules.",
+      "La cave a aussi un assistant IA pour gérer ses réservations. Quand elle lui pose une question, il peut lire votre nom, votre contact, votre visite et vos remarques.",
+      "Tout est traité en Europe et n'est pas conservé par les fournisseurs d'IA.",
     ],
     prestataires: "Qui reçoit des données",
     prestatairesFin: [
@@ -74,7 +76,9 @@ const TEXTES: Record<Langue, Textes> = {
     ],
     ia: "Künstliche Intelligenz",
     iaLignes: [
-      "Wenn Sie dem Weinkeller schreiben, kann eine KI Ihre Nachricht lesen, übersetzen und eine Antwort vorbereiten. Der Weinkeller entscheidet, oder er legt selbst fest, welche Antworten automatisch verschickt werden. Alles wird in Europa verarbeitet und von den KI-Anbietern nicht gespeichert.",
+      "Wenn Sie dem Weinkeller schreiben, kann eine KI Ihre Nachricht lesen, übersetzen und eine Antwort vorbereiten. Der Weinkeller entscheidet, oder er legt selbst fest, welche Antworten automatisch verschickt werden.",
+      "Der Weinkeller hat auch einen KI-Assistenten für seine Buchungen. Stellt er ihm eine Frage, kann der Assistent Ihren Namen, Ihre Kontaktdaten, Ihren Besuch und Ihre Bemerkungen lesen.",
+      "Alles wird in Europa verarbeitet und von den KI-Anbietern nicht gespeichert.",
     ],
     prestataires: "Wer Daten erhält",
     prestatairesFin: [
@@ -106,7 +110,9 @@ const TEXTES: Record<Langue, Textes> = {
     ],
     ia: "Artificial intelligence",
     iaLignes: [
-      "If you write to the cellar, an AI may read your message, translate it and draft a reply. The cellar decides, or chooses which replies are sent automatically. Everything is processed in Europe and is not kept by the AI providers.",
+      "If you write to the cellar, an AI may read your message, translate it and draft a reply. The cellar decides, or chooses which replies are sent automatically.",
+      "The cellar also has an AI assistant to manage its bookings. When the cellar asks it a question, it may read your name, contact details, visit and comments.",
+      "Everything is processed in Europe and is not kept by the AI providers.",
     ],
     prestataires: "Who receives data",
     prestatairesFin: [

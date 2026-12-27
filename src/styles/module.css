@@ -115,7 +115,7 @@ a.mod-time{text-decoration:none}
   .mod-hint,.mod-terms,.mod-recap span{font-size:14px;line-height:20px}
   .mod-by{font-size:13px}
   .mod-by span{flex-basis:100%;text-align:center}
-  .mod-by a{display:inline-flex;align-items:center;min-height:var(--touch-min)}
+  .mod-by a{display:inline-flex;align-items:center;justify-content:center;min-width:var(--touch-min);min-height:var(--touch-min)}
   .mod-btn{min-height:48px;font-size:16px}
   .mod-foot .mod-btn{flex:1;padding:0 var(--space-4)}
   .mod-foot .mod-btn--quiet{flex:0 1 auto}
