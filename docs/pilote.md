@@ -63,7 +63,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 - ~~Export des réservations et des clients à l'écran~~ : fait le 26.12.2026, dans « Mon compte » (D-163).
 - ~~Une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs~~ : fait le 26.12.2026.
 - Reprise des envois plus d'une fois par jour : avec Vercel Pro.
-- ~~Fermeture d'un compte de cave~~ : écrite et essayée en local le 27.12.2026 (D-164). Reste un essai sur une branche Neon avant qu'une cave ne parte.
+- ~~Fermeture d'un compte de cave~~ : écrite et essayée en local le 27.12.2026 (D-164). Reste un essai sur une branche Neon, jamais avec le jeton des photos de production, avant qu'une cave ne parte.
 - Relire les demandes lues par l'assistant et les brouillons corrigés, jusqu'à 100 (H-21) : le journal les compte depuis le 25.12.2026, `pnpm cave:bilan` les sort. La cave a l'assistant dès la première semaine, en brouillon seulement (D-147).
 
 **La démo reste en ligne** (`ENCAVE_DEMO`) jusqu'au feu vert de Sam, étape 9 de [[technique/bascule-reel]].

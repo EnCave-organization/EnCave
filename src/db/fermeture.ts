@@ -12,6 +12,7 @@ import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 import { base, type Base, type Transaction } from "./client";
 import { ecrireExport, entrerDansLaCave, lireExport, sortirDuRoleApplicatif, TABLES_EXPORTEES, verifierDossier } from "./donnees-cave";
 import type { Cave } from "./offres";
+import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
 import { SESSION_MINUTES } from "./paiements";
 import * as s from "./schema";
 
@@ -150,6 +151,9 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
   // Passé le délai, la page de Stripe reste ouverte : un visiteur peut encore payer (même règle que `libererPaiementsExpires`).
   const pageOuverte = new Date(maintenant.getTime() - SESSION_MINUTES * 60_000);
   const aPayer = await tx.$count(r, and(eq(r.statut, "a_payer"), or(isNull(r.tenueJusquAu), gte(r.tenueJusquAu, pageOuverte))));
+  // Quel que soit le statut : la cave a pu annuler la réservation, ou le visiteur payer dans un autre onglet, et la page reste ouverte.
+  const pagePossible = new Date(pageOuverte.getTime() - REGLES_PAIEMENT.tenueMinutes * 60_000);
+  const pages = await tx.$count(p, and(eq(p.sens, "encaissement"), eq(p.fournisseur, "stripe"), gte(p.creeLe, pagePossible)));
   const photos = (await tx.$count(s.offrePhotos)) + cave.photos.length + (cave.logoUrl ? 1 : 0);
   const rapport = {
     confirme: false,
@@ -162,8 +166,9 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
     remboursementsEchoues: await remboursements("echoue"),
     telechargement: dernier ? { le: dernier.le, depuis: await tx.$count(r, gt(r.modifieeLe, dernier.le)) } : null,
     blocages: [
-      enAttente && `${enAttente} remboursement(s) en attente : la tâche du soir les règle, relance demain.`,
+      enAttente && `${enAttente} remboursement(s) en attente : la tâche du soir les règle, relance demain. S'ils y sont encore, le compte Stripe de la cave ne répond plus : la cave rembourse depuis Stripe, puis demande à Sam avant toute correction en base.`,
       aPayer && `${aPayer} réservation(s) à payer en ligne en ce moment : relance dans une heure.`,
+      pages && !aPayer && `${pages} paiement(s) en ligne commencé(s) il y a moins d'une heure : la page de Stripe peut encore encaisser, relance dans une heure.`,
       photos && !stockage && `${photos} photo(s) et pas de stockage configuré : BLOB_READ_WRITE_TOKEN manque.`,
     ].filter((x): x is string => !!x),
     horsBase: { stripe: cave.paiementCompte, whatsapp: cave.whatsappNumero, agendas: await tx.$count(s.agendasExternes), flux: (await tx.$count(s.fluxJetons)) > 0, photos },
@@ -180,8 +185,11 @@ async function examiner(tx: Transaction, cave: Cave, maintenant: Date, stockage:
   return { ...rapport, lignes: await compter(tx, cave.id), equipe: { total: equipe.length, ailleurs: ailleurs.length } };
 }
 
-/** Efface la cave dans la transaction ouverte. Rend les lignes effacées par table. */
-async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnType<typeof lireExport>>, dejaFermee: boolean): Promise<Record<string, number>> {
+/** La ligne de `caves`, telle quelle : une écriture arrivée après la fermeture (Réglages resté ouvert) se voit à la différence. */
+const ligneCave = async (tx: Transaction, caveId: string) => (await tx.execute<{ l: string }>(sql`select c::text as l from caves c where id = ${caveId}`)).rows[0]?.l;
+
+/** Efface la cave dans la transaction ouverte. Rend les lignes effacées par table, et la ligne vidée. */
+async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnType<typeof lireExport>>, dejaFermee: boolean): Promise<{ lignes: Record<string, number>; vide: string | undefined }> {
   const lignes: Record<string, number> = {};
   const vider = async (hors: boolean) => {
     for (const [nom, table] of Object.entries(TABLES_EFFACEES)) {
@@ -210,7 +218,7 @@ async function effacer(tx: Transaction, caveId: string, donnees: Awaited<ReturnT
 
   const restes = Object.entries(await compterRestes(tx, caveId));
   if (restes.length) throw new Error(`Refusé, rien n'est effacé : il resterait des lignes dans ${restes.map(([t, n]) => `${t} (${n})`).join(", ")}.`);
-  return lignes;
+  return { lignes, vide: await ligneCave(tx, caveId) };
 }
 
 /** La cave a changé pendant la fermeture : écriture concurrente, attente croisée, ou réservation arrivée après l'instantané. */
@@ -222,6 +230,7 @@ export async function fermerCave(
   { confirmer = false, b = base(), maintenant = new Date(), supprimerDossier }: { confirmer?: boolean; b?: Base; maintenant?: Date; /** `null` : pas de stockage configuré. */ supprimerDossier: ((prefixe: string) => Promise<void>) | null },
 ): Promise<Fermeture> {
   const cible = verifierDossier(dossier);
+  let vide: string | undefined;
   const rapport = await b
     .transaction(
       async (tx): Promise<Fermeture> => {
@@ -238,9 +247,11 @@ export async function fermerCave(
         if (!confirmer) return f;
         if (f.blocages.length) throw new Error(`Refusé, rien n'est effacé. ${f.blocages.join(" ")}`);
         const donnees = await lireExport(tx, cave.id);
-        await ecrireExport(cible, slug, donnees, maintenant);
         try {
-          return { ...f, confirme: true, dossier: cible, lignes: await effacer(tx, cave.id, donnees, cave.validation === "fermee") };
+          await ecrireExport(cible, slug, donnees, maintenant);
+          const e = await effacer(tx, cave.id, donnees, cave.validation === "fermee");
+          vide = e.vide;
+          return { ...f, confirme: true, dossier: cible, lignes: e.lignes };
         } catch (e) {
           // Rien n'est effacé : l'export ne vaut plus, et la relance veut un dossier vide.
           for (const table of TABLES_EXPORTEES) await rm(join(cible, `${table}.json`), { force: true });
@@ -268,7 +279,8 @@ export async function fermerCave(
   // Une écriture en cours au moment du verrou échappe à l'instantané. Relue ici, dans une transaction neuve.
   rapport.restent = await b.transaction(async (tx) => {
     await tx.execute(sql`select set_config('app.cave_id', ${rapport.cave.id}, true)`);
-    return compterRestes(tx, rapport.cave.id);
+    const restes = await compterRestes(tx, rapport.cave.id);
+    return (await ligneCave(tx, rapport.cave.id)) === vide ? restes : { ...restes, caves: 1 };
   });
   return rapport;
 }
@@ -303,6 +315,6 @@ export function texteFermeture(f: Fermeture): string {
           ...(Object.keys(f.restent).length ? [`Attention, des lignes sont arrivées pendant la fermeture : ${enLignes(f.restent)}.`] : []),
           ...(aRelancer(f) ? [`Pour finir : pnpm cave:fermer fermee-${f.cave.id} <autre dossier> --confirmer`] : []),
         ]
-      : [`Photos à supprimer : ${h.photos}`, "Rien n'a été modifié. Pour fermer la cave, relance avec --confirmer."]),
+      : [`Photos à supprimer : ${h.photos}`, ...(h.photos ? ["L'export ne contient pas les images : la cave les récupère avant, la fermeture les supprime."] : []), "Rien n'a été modifié. Pour fermer la cave, relance avec --confirmer."]),
   ].join("\n");
 }

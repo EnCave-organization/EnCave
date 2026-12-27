@@ -79,7 +79,7 @@ async function caveComplete(b: Base, nom: string, tel: string): Promise<Cave> {
     await tx.insert(s.messagesVisiteur).values({ ...c, reservationId: r.id, type: "confirmation", langue: "fr", destinataire: `anna@${nom}.example`, details: { mot: texte("Mot") } });
     await tx.insert(s.messagesCave).values({ ...c, type: "nouvelle", reservationId: r.id, sujet: texte("Sujet"), etat: "envoye" });
     await tx.insert(s.modelesMessages).values({ ...c, type: "confirmation", langue: "fr", sujet: texte("Sujet"), texte: texte("Texte") });
-    await tx.insert(s.paiements).values({ ...c, reservationId: r.id, sens: "encaissement", etat: "reussi", montantCentimes: 5000, fournisseur: "stripe", reference: `pi_${nom}` });
+    await tx.insert(s.paiements).values({ ...c, reservationId: r.id, sens: "encaissement", etat: "reussi", montantCentimes: 5000, fournisseur: "stripe", reference: `pi_${nom}`, creeLe: new Date("2026-11-20T10:00:00Z") });
     await tx.insert(s.accordsNouvelles).values({ ...c, visiteurId: v.id, reservationId: r.id, canal: "site", texte: texte("Oui"), langue: "fr" });
     await tx.insert(s.demandes).values({ ...c, canal: "whatsapp", expediteurNom: texte("Anna"), expediteurContact: tel, texte: texte("Bonjour"), etat: "brouillon", langue: "fr", visiteurId: v.id, reservationId: r.id, offreId: offreA });
     await tx.insert(s.demandesIgnorees).values({ ...c, semaine: "2026-11-30", nombre: 3 });
@@ -212,6 +212,21 @@ describe("la liste, sans confirmer", () => {
     const f = await fermerCave("argent", dossierNeuf(), { b, maintenant: MAINTENANT, supprimerDossier: rien });
     expect(f).toMatchObject({ blocages: [], remboursementsEchoues: 1 });
     expect((await fermerCave("argent", dossierNeuf(), { b, maintenant: MAINTENANT, confirmer: true, supprimerDossier: rien })).confirme).toBe(true);
+  });
+
+  it("4 bis. la réservation est annulée mais la page de Stripe est encore ouverte : bloque 46 minutes", async () => {
+    const cave = await caveComplete(b, "annulee", "+41791110104");
+    const r = await reserver(b, cave, { statut: "annulee_cave", canal: "site" });
+    const ouverteIlYA = (m: number) => new Date(MAINTENANT.getTime() - m * 60_000);
+    const [p] = await b.insert(s.paiements).values({ caveId: cave.id, reservationId: r.id, sens: "encaissement", etat: "annule", montantCentimes: 7000, fournisseur: "stripe", reference: "cs_ouverte", creeLe: ouverteIlYA(45) }).returning();
+    const avant = await toutLire(b, cave.id);
+    await expect(fermerCave("annulee", dossierNeuf(), { b, maintenant: MAINTENANT, confirmer: true, supprimerDossier: rien })).rejects.toThrow(/page de Stripe/);
+    expect(await toutLire(b, cave.id)).toEqual(avant);
+    // Payée dans un autre onglet : la première page peut encore encaisser.
+    await b.update(s.paiements).set({ etat: "reussi" }).where(eq(s.paiements.id, p.id));
+    expect((await fermerCave("annulee", dossierNeuf(), { b, maintenant: MAINTENANT, supprimerDossier: rien })).blocages.join()).toMatch(/page de Stripe/);
+    await b.update(s.paiements).set({ creeLe: ouverteIlYA(47) }).where(eq(s.paiements.id, p.id));
+    expect((await fermerCave("annulee", dossierNeuf(), { b, maintenant: MAINTENANT, supprimerDossier: rien })).blocages).toEqual([]);
   });
 
   it("5. « à venir » se juge à l'heure suisse", async () => {
@@ -499,6 +514,40 @@ describe("ce qui casse", () => {
     await Promise.all([essai, demande]);
     await fermer(`fermee-${cave.id}`);
     expect(await restes(b, cave.id)).toEqual([]);
+  });
+
+  it("26 quater. des réglages enregistrés pendant la fermeture : signalés, la relance les efface", async () => {
+    const cave = await caveComplete(b, "reglages", "+41792220326");
+    const verrou = await tenir(b, "lock table paiements in share mode");
+    const essai = fermer("reglages");
+    await attendreBlocage(b);
+    const reglages = b.update(s.caves).set({ email: "claire@tard.example" }).where(eq(s.caves.id, cave.id)).then(() => undefined);
+    await attendreBlocage(b, 2);
+    await verrou.lacher();
+    await reglages;
+    await essai;
+    // Rejoué sans hasard : l'écriture tombe entre la validation et le recomptage.
+    const f = await fermer(`fermee-${cave.id}`, { supprimerDossier: async () => { await b.update(s.caves).set({ email: "claire@tard.example" }).where(eq(s.caves.id, cave.id)); } });
+    expect(f.restent).toEqual({ caves: 1 });
+    expect(texteFermeture(f)).toContain(`pnpm cave:fermer fermee-${cave.id}`);
+    expect((await fermer(`fermee-${cave.id}`)).restent).toEqual({});
+    expect((await b.select().from(s.caves).where(eq(s.caves.id, cave.id)))[0].email).toBeNull();
+  });
+
+  it("26 quinquies. l'export ne s'écrit pas en entier : rien n'est effacé, aucun fichier ne reste", async () => {
+    const cave = await caveComplete(b, "disque", "+41792220426");
+    const avant = await toutLire(b, cave.id);
+    const dossier = dossierNeuf();
+    // La fermeture attend le verrou, dossier déjà contrôlé : un fichier de même nom arrête l'écriture au milieu.
+    const verrou = await tenir(b, "select id from caves where id = $1 for update", [cave.id]);
+    const refus = expect(fermer("disque", {}, dossier)).rejects.toThrow(/EEXIST/);
+    await attendreBlocage(b);
+    mkdirSync(dossier);
+    writeFileSync(join(dossier, "visiteurs.json"), "x");
+    await verrou.lacher();
+    await refus;
+    expect(readdirSync(dossier)).toEqual([]);
+    expect(await toutLire(b, cave.id)).toEqual(avant);
   });
 
   it("27. relance : l'ancien slug est inconnu, `fermee-<id>` n'efface que ce qui est arrivé après coup", async () => {

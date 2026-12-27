@@ -127,7 +127,7 @@ UPDATE messages_cave SET etat = 'bloque' WHERE etat IN ('a_envoyer','en_cours','
 UPDATE demandes SET envoi = 'bloque' WHERE envoi IN ('a_envoyer','en_cours','echec');
 ```
 
-Puis **refaire les effacements de visiteurs demandés depuis la date de la copie** (la copie les a encore), **refermer chaque cave du tableau ci-dessous** fermée depuis (`pnpm cave:fermer`), et rapprocher les paiements avec Stripe.
+Puis **refaire les effacements de visiteurs demandés depuis la date de la copie** (la copie les a encore), **refermer chaque cave du tableau ci-dessous** fermée depuis (retrouver son adresse avec `SELECT slug FROM caves WHERE id = '<id>';`, puis `pnpm cave:fermer <slug> <dossier> --confirmer`), et rapprocher les paiements avec Stripe.
 
 ### Fermetures des 30 derniers jours
 Une copie d'avant la fermeture ramène la cave entière. Le chef de cave note ici chaque fermeture (D-164) et retire la ligne après 30 jours.

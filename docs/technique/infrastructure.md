@@ -84,14 +84,14 @@ La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` pu
 - **L'effacement ne touche pas** : les copies de sauvegarde (30 jours), Stripe, Brevo, la boîte e-mail et le WhatsApp de la cave, ses agendas reliés, le texte libre des blocages et fermetures.
 
 **Fermer le compte d'une cave (D-164).** Seulement avec sa demande écrite et l'accord écrit de Sam, pour chaque cave. Rien ne se récupère ensuite, sauf depuis une sauvegarde de moins de 30 jours.
-1. Poser aussi `BLOB_READ_WRITE_TOKEN` : sans lui, les photos ne sont ni vérifiées ni supprimées, et une cave qui en a est refusée.
-2. Lancer sans `--confirmer` et lire la liste : ce qui bloque (argent en route), les visites à venir, et si la cave a téléchargé ses fichiers depuis « Mon compte ». Sinon, l'inviter à le faire.
+1. Sur la base de production seulement, poser aussi `BLOB_READ_WRITE_TOKEN` : sans lui, les photos ne sont ni vérifiées ni supprimées, et une cave qui en a est refusée.
+2. Lancer sans `--confirmer` et lire la liste : ce qui bloque (un remboursement en attente, une page de paiement encore ouverte), les visites à venir, et si la cave a téléchargé ses fichiers depuis « Mon compte ». Sinon, l'inviter à le faire, et à récupérer ses photos : l'export n'en garde que l'adresse.
 3. Relancer avec `--confirmer`. Les fichiers JSON vont dans le dossier donné, puis tout est effacé. Il reste une ligne « Cave fermée » et un journal sans nom.
 4. Faire à la main ce que la commande affiche : Stripe, WhatsApp, agendas, historique de Brevo.
 5. Noter la fermeture dans [[sauvegarde]], « Fermetures des 30 derniers jours ».
 6. Le lendemain, relancer une fois avec `fermee-<id>`, que la commande a affiché : un message arrivé pendant la fermeture part aussi.
 
-Pour s'entraîner : `scripts/terrain-essai.sh fermer <slug> <dossier> [--confirmer]`. **Avant la première vraie fermeture**, l'essayer sur une branche Neon : elle n'a tourné que sur une base locale.
+Pour s'entraîner : `scripts/terrain-essai.sh fermer <slug> <dossier> [--confirmer]`. **Avant la première vraie fermeture**, l'essayer sur une branche Neon : elle n'a tourné que sur une base locale. **Jamais le `BLOB_READ_WRITE_TOKEN` de production sur une copie de la base :** les identifiants sont les mêmes, les vraies photos partiraient. Prendre un stockage d'essai, ou une cave factice sans photo créée sur la branche, sans jeton.
 
 ## Bilan d'une cave (D-152)
 

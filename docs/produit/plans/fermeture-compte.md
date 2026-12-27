@@ -22,7 +22,7 @@ statut: fait
 | Journal | Lignes gardées (objet, action, date), `auteur` vidé, `details` remis à `{}` | `auteur` porte « Nom <e-mail> », `details` des e-mails, des numéros et du texte libre |
 | Trace de la fermeture | Une ligne `cave_fermee` : lignes effacées par table, version et date des conditions acceptées | La preuve de l'effacement et du contrat, sans nom |
 | Comptabilité | Rien ne reste en base. Les paiements partent dans l'export et restent chez Stripe, sur le compte de la cave | EnCave n'encaisse rien et ne prend pas de commission : ce sont les pièces de la cave. À faire relire par le juriste |
-| Argent en route | Refus tant qu'un remboursement est `en_attente` ou qu'une réservation `a_payer` peut encore être payée (31 minutes après son délai, le temps que la page Stripe se ferme) | La tâche du soir le règle seule. Après la fermeture, plus personne ne rembourse |
+| Argent en route | Refus tant qu'un remboursement est `en_attente` ou qu'une page de paiement Stripe peut encore encaisser (31 minutes après le délai de 15), même si la réservation est annulée | La tâche du soir le règle seule. Après la fermeture, plus personne ne rembourse |
 | Visites à venir, messages en file, remboursements échoués | Listés, pas bloquants | La cave continue avec son carnet. Annuler écrirait aux visiteurs |
 | Équipe | Membres et retraits supprimés. Sessions et codes supprimés pour les adresses qui n'ont aucune autre cave | Une personne de deux caves garde sa session pour l'autre |
 | Photos (Vercel Blob) | Supprimées par préfixe `caves/<id>/`, après la validation en base | L'identifiant reste : une relance finit le travail |
@@ -38,7 +38,7 @@ Une seule transaction, en lecture répétable. Tout passe ou rien.
 4. Suppressions sous `encave_app`, chacune avec `where cave_id`.
 5. Hors du rôle applicatif, toujours filtré sur la cave : accords, retraits, journal, sessions, codes.
 6. Contrôle avant de valider : toute table qui porte `cave_id`, lue dans `information_schema`, compte 0 ligne pour cette cave, sauf `caves` et `journal`. Sinon tout s'annule et le message nomme la table.
-7. Après la validation : photos, un second comptage (une écriture en cours échappe à l'instantané), puis la liste « à faire à la main ».
+7. Après la validation : photos, un second comptage, ligne `caves` comprise (une écriture en cours échappe à l'instantané), puis la liste « à faire à la main ».
 
 Une cave déjà fermée se relance avec `fermee-<id>` : même chemin.
 
@@ -60,6 +60,7 @@ Nom, identifiant, lignes par table, équipe (dont membres d'une autre cave), vis
 2. Cave inconnue, dossier dans un dépôt Git ou non vide : refus avant toute lecture.
 3. Cave de démonstration : refus même avec `--confirmer`.
 4. Un remboursement `en_attente` : refus, rien d'effacé, aucun fichier. Pareil pour une réservation `a_payer` encore tenue. Une `a_payer` expirée et un remboursement échoué ne bloquent pas.
+   - 4 bis. Réservation annulée ou déjà payée, page Stripe ouverte depuis 45 minutes : refus. Depuis 47 minutes : permis.
 5. Le 31.12 à 23:30 UTC, la visite du 31.12 n'est plus « à venir », celle du 01.01 l'est.
 6. Aucun téléchargement : « jamais ». Un téléchargement puis une réservation : « 1 depuis ».
 7. Des photos et pas de stockage : refus avant tout.
@@ -88,6 +89,8 @@ Nom, identifiant, lignes par table, équipe (dont membres d'une autre cave), vis
 24. Une table `oubliee` avec une ligne de A : refus, le message la nomme, rien n'est effacé.
 25. Une réservation modifiée pendant la fermeture : refus « relance », rien n'est effacé. La relance réussit et l'export porte la modification.
 26. Une réservation créée pendant la fermeture attend, puis échoue. Zéro après.
+   - 26 bis à quater. Une demande ou des réglages écrits pendant la fermeture : signalés ou effacés par la relance.
+   - 26 quinquies. L'export échoue au milieu : rien d'effacé, aucun fichier ne reste.
 27. Relance avec l'ancien slug : « Cave inconnue ». Avec `fermee-<id>` : rien à effacer, B intacte. Une demande arrivée après coup est effacée.
 28. Le stockage en panne : la base est fermée, le résultat dit qu'il reste des photos, code de sortie 1. La relance les supprime.
 29. Deux lancements en même temps : l'un réussit, l'autre réussit ou demande de relancer. État final : celui du test 11.
@@ -100,4 +103,4 @@ Nom, identifiant, lignes par table, équipe (dont membres d'une autre cave), vis
 Bouton « Supprimer ma cave », fichier CSV des offres, téléchargement des photos, appel à Stripe ou à Meta, message aux visiteurs, purge du journal des caves fermées, retrait de la cave de démonstration, effacement dans Brevo.
 
 ## Ce que les tests ne prouvent pas
-Rien n'a tourné sur Neon ni sur le vrai Vercel Blob. Avant la première vraie fermeture : essayer la commande sur une branche Neon, avec la restauration d'essai.
+Rien n'a tourné sur Neon ni sur le vrai Vercel Blob. Avant la première vraie fermeture : essayer la commande sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production : les identifiants sont les mêmes, les vraies photos partiraient.
