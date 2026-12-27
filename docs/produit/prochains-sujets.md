@@ -31,7 +31,13 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-File vide depuis le 27.12.2026 : l'alerte est dessinée et validée (D-170), le fichier des offres (D-169) et les jours d'ouverture (D-171) sont codés. Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
+| | Quoi | Peut partir |
+|---|---|---|
+| 1 | Aujourd'hui, Agenda, Réservations : toute la ligne d'une réservation ouvre sa fiche, rien ne se chevauche ([[tests-metier/points-ouverts]]). Ne pas toucher au numéro de réservation, qui est au « pack » | maintenant |
+| 2 | Les mots justes : « Forcer la saisie », « Canal », cave refusée, demande refusée côté visiteur | maintenant |
+| 3 | Calendrier du visiteur : un jour grisé dit s'il est fermé ou complet | maintenant ; à rejouer à l'écran d'abord |
+
+Après ces trois finitions, rien d'utile à coder avant la première cave (avis du `directeur-produit`, 27.12.2026). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
 **Pas à coder maintenant**
 - **Attend la première cave, maquette validée :** l'alerte sur le téléphone (sujet 5).
