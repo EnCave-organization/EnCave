@@ -22,7 +22,6 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir |
 |---|---|---|
-| 1 | Garder le texte français quand la traduction d'une réponse échoue | maintenant |
 | 2 | Un lien vers la confidentialité sur la page de réservation, dans les trois langues | maintenant |
 | 3 | Ne plus envoyer de code de connexion à une fausse adresse en `.example` | maintenant |
 | 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord. Si le plan renumérote des réservations existantes, la migration attend l'accord de Sam | maintenant |

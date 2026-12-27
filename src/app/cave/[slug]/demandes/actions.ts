@@ -15,6 +15,9 @@ import { SaisieReservationRefusee } from "@/db/reservations";
 import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 
+/** La traduction a échoué : le texte de la cave, à remettre dans le champ. */
+export type ReponseNonTraduite = { nonTraduite: string };
+
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const boite = (slug: string, id?: string) => `/cave/${slug}/demandes${id ? `/${id}` : ""}`;
 
@@ -52,12 +55,15 @@ function cleErreur(e: unknown): string | null {
   return ERREURS.introuvable;
 }
 
-async function faire(chemin: string, ecrire: () => Promise<string | void>, slug: string): Promise<never> {
+/** `garder` : le refus qui reste sur l'écran, avec ce que la cave a tapé, au lieu de recharger la page. */
+async function faire<T = never>(chemin: string, ecrire: () => Promise<string | void>, slug: string, garder?: (cle: string) => T | null): Promise<T> {
   let suite: string | void;
   try {
     suite = await ecrire();
   } catch (e) {
     const cle = cleErreur(e);
+    const garde = cle && garder?.(cle);
+    if (garde) return garde;
     if (cle) redirect(`${chemin}?erreur=${cle}`);
     throw e;
   }
@@ -104,16 +110,16 @@ export async function envoyerReponse(slug: string, id: string, fd: FormData) {
 
 /**
  * La cave écrit sa réponse en français. Pour un visiteur francophone, elle part tout de suite ;
- * sinon l'IA la traduit et la montre avant l'envoi.
+ * sinon l'IA la traduit et la montre avant l'envoi. Si l'IA échoue, le texte français revient à l'écran.
  */
-export async function ecrireReponse(slug: string, id: string, fd: FormData) {
+export async function ecrireReponse(slug: string, id: string, _avant: ReponseNonTraduite | null, fd: FormData): Promise<ReponseNonTraduite | null> {
   const c = await exigerAccesAction(slug, "demandes");
-  await faire(
+  const ecrit = texte(fd, "reponse");
+  return faire<ReponseNonTraduite>(
     boite(slug, id),
     async () => {
       const d = await lireDemande(c.id, id);
       if (!d) throw new DemandeRefusee("Cette demande n'existe pas.");
-      const ecrit = texte(fd, "reponse");
       if (d.langue === LANGUE_DE_SAISIE) {
         await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter, undefined, texte(fd, "version"));
         const r = await validerReponse(c, id, ecrit, c.acces.nom);
@@ -124,6 +130,7 @@ export async function ecrireReponse(slug: string, id: string, fd: FormData) {
       return `${boite(slug, id)}?fait=traduite`;
     },
     slug,
+    (cle) => (cle === ERREURS.traduction ? { nonTraduite: ecrit } : null),
   );
 }
 

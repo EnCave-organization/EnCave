@@ -366,7 +366,7 @@ export async function preparerReponse(caveId: string, id: string, texteFr: strin
     try {
       traduite = await traducteur(propre, d.langue);
     } catch (e) {
-      if (e instanceof TraductionReponseImpossible) throw new DemandeRefusee(`${e.message} Réessaie, ou écris directement dans la langue du visiteur.`);
+      if (e instanceof TraductionReponseImpossible) throw new DemandeRefusee(`${e.message} Réessaie.`);
       throw e;
     }
   }

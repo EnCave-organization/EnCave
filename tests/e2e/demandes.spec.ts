@@ -129,3 +129,30 @@ test("deux écrans sur la même demande : l'ancien brouillon ne part pas, la der
     await base.end();
   }
 });
+
+test("l'IA ne traduit pas (aucune clé) : la réponse en français reste dans le champ, et rien n'est enregistré", async ({ page }) => {
+  const base = new Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://postgres@localhost:5432/encave_e2e" });
+  const id = crypto.randomUUID();
+  try {
+    await base.query(`insert into demandes (id, cave_id, canal, expediteur_contact, texte, etat, langue)
+      select $1, id, 'email', 'exemple@example.org', 'Parkplatz?', 'a_la_main', 'de' from caves where slug = 'trois-murets'`, [id]);
+    await page.goto(CAVE + "/demandes/" + id);
+    const reponse = page.getByRole("textbox", { name: "Ta réponse" });
+    const refus = page.getByText(/Rien n'est parti et ton texte est toujours là/);
+    // Deux échecs de suite : le deuxième garde le texte corrigé entre-temps, pas le premier.
+    for (const texte of ["Bonjour,\nOui, un parking.", "Bonjour,\nOui, deux places."]) {
+      await reponse.fill(texte);
+      await page.getByRole("button", { name: "Traduire et relire" }).click();
+      await expect(page.locator(".ec-voile")).toHaveCount(0);
+      await expect(refus).toBeVisible();
+      await expect(reponse).toHaveValue(texte);
+    }
+    await sansDefilementHorizontal(page);
+    expect((await base.query("select etat, reponse, reponse_fr from demandes where id = $1", [id])).rows[0]).toEqual({ etat: "a_la_main", reponse: null, reponse_fr: null });
+    await page.getByRole("button", { name: "Classer sans répondre" }).click();
+    await expect(page.getByText("Demande classée sans réponse.")).toBeVisible();
+  } finally {
+    await base.query("delete from demandes where id = $1", [id]);
+    await base.end();
+  }
+});
