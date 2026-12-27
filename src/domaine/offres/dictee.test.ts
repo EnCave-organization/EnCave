@@ -87,9 +87,15 @@ describe("E1.8 — dicter une offre", () => {
     expect(langues([])).toEqual(["fr", "de", "en"]);
   });
 
+  it("un événement garde ses heures dans les infos pratiques, une dégustation les a dans ses créneaux", () => {
+    const infos = (type: ExtraitDictee["type"]) => saisieDepuisDictee({ ...vide, type, infosPratiques: "Venez en train.", horaires: [{ jour: 5, heure: "18:00" }] }, nouvelleOffre(cave), "x").infosPratiques;
+    expect(infos("evenement")).toBe("Venez en train. Chaque semaine : vendredi 18:00.");
+    expect(infos("degustation")).toBe("Venez en train.");
+  });
+
   it("les horaires compris : un doublon, un jour ou une heure qui n'existe pas sont écartés", () => {
     const h = (jour: number, heure: string) => ({ jour, heure });
-    expect(horairesDictes([h(6, "10:00"), h(6, "10:00"), h(0, "10:00"), h(8, "10:00"), h(6, "9h"), h(6, "25:00"), h(7, "15:30")])).toEqual([h(6, "10:00"), h(7, "15:30")]);
+    expect(horairesDictes([h(6, "10:00"), h(6, "10:00"), h(0, "10:00"), h(8, "10:00"), h(6, "9h"), h(5, "9:30"), h(5, "9 h 30"), h(6, "matin"), h(6, "25:00"), h(7, "15:30")])).toEqual([h(6, "10:00"), h(6, "09:00"), h(5, "09:30"), h(7, "15:30")]);
   });
 
   it("les consignes listent les types et les modes de prix du produit", () => {

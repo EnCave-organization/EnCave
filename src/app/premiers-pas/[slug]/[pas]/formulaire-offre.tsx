@@ -17,7 +17,7 @@ type Depart = { offreId: string; version: string; titre: string; prix: string; d
 
 const chf = (centimes: number) => String(centimes / 100).replace(".", ",");
 
-export function FormulaireOffre({ slug, modeles, depart, dictee }: { slug: string; modeles: ModeleAffiche[]; depart: Depart; dictee: boolean }) {
+export function FormulaireOffre({ slug, modeles, depart, dictee, horaires }: { slug: string; modeles: ModeleAffiche[]; depart: Depart; dictee: boolean; horaires: string }) {
   const [etat, envoyer] = useActionState<EtatPremiereOffre, FormData>(enregistrerPremiereOffre.bind(null, slug), {});
   const [titre, setTitre] = useState(depart.titre);
   const [prix, setPrix] = useState(depart.prix);
@@ -127,6 +127,13 @@ export function FormulaireOffre({ slug, modeles, depart, dictee }: { slug: strin
           </span>
         )}
       </div>
+      {horaires && (
+        <div className="banner pas-note">
+          <span className="t">
+            <b>Heures proposées aux visiteurs : {horaires}.</b> Elles seront en ligne avec l&apos;offre. Tu peux les changer au pas suivant.
+          </span>
+        </div>
+      )}
       <p className="quiet pas-aide">Elle sera publiée en français. Tu pourras la traduire et la compléter ensuite.</p>
       {etat.aRecharger && <OffreARecharger adresse={etat.aRecharger} />}
       <div className="pas-pied">

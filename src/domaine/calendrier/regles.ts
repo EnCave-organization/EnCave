@@ -30,6 +30,21 @@ export const JOURS_SEMAINE: readonly { jour: number; nom: string; court: string 
   { jour: 7, nom: "Dimanche", court: "Dim" },
 ];
 
+type JourEtHeure = { jour: number; heure: string };
+
+/** « samedi 10:00, dimanche 15:00 », dans l'ordre de la semaine. */
+export function horairesEnClair(horaires: readonly JourEtHeure[]): string {
+  return [...horaires]
+    .sort((a, b) => a.jour - b.jour || a.heure.localeCompare(b.heure))
+    .map((h) => `${JOURS_SEMAINE.find((j) => j.jour === h.jour)?.nom.toLowerCase()} ${h.heure}`)
+    .join(", ");
+}
+
+/** Vrai si chaque jour a les mêmes heures : seule forme qu'un écran « jours × heures » sait montrer sans rien inventer. */
+export function memesHeuresChaqueJour(horaires: readonly JourEtHeure[]): boolean {
+  return horaires.length === new Set(horaires.map((h) => h.jour)).size * new Set(horaires.map((h) => h.heure)).size;
+}
+
 export type OffreCalendrier = Pick<Offre, "statut" | "archiveeLe" | "personnesMax" | "dureeMinutes" | "delaiMinHeures"> & {
   id: string;
   modeDisponibilite: ModeDisponibilite;

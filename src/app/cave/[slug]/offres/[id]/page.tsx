@@ -87,7 +87,7 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
         <div className="banner banner--ai">
           <Icone icone={Mic} />
           <span className="t">
-            <b>Dictée, remplie par l&apos;IA</b>« {offre.dictee} » Vérifie chaque champ avant de publier.{avecHoraires && " Les heures dictées sont dans Disponibilités."}
+            <b>Dictée, remplie par l&apos;IA</b>« {offre.dictee} » Vérifie chaque champ avant de publier.{avecHoraires && " Les heures sont dans Disponibilités."}
           </span>
         </div>
       )}

@@ -14,7 +14,8 @@ import {
   type ModePrix,
   type TypeOffre,
 } from "./choix";
-import { verifierHoraire } from "@/domaine/calendrier/regles";
+import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
+import { horairesEnClair, verifierHoraire } from "@/domaine/calendrier/regles";
 import type { Offre } from "./regles";
 import { REGLAGES_TRADUCTION } from "./traduction";
 
@@ -209,13 +210,19 @@ export function consignesRemplissage(): string {
     "Durée en minutes. Personnes : le minimum et le maximum du groupe. Options : les suppléments payants (planchette, raclette…) avec leur prix.",
     "Lieu : seulement si le vigneron donne un autre rendez-vous que chez lui (une adresse, une parcelle, une gare). « Au caveau », « à la cave », « chez nous » : null, EnCave connaît déjà l'adresse.",
     `Langues parlées pendant la visite : seulement celles qu'il nomme, parmi ${LANGUES.join(", ")}. Horaires : chaque jour et heure qui reviennent chaque semaine, le jour en chiffre (1 = lundi, 7 = dimanche), l'heure au format 09:30. Sans heure précise : liste vide.`,
-    "Infos pratiques : ce que le visiteur doit savoir avant de venir (chaussures, parking, accès). N'y répète ni les langues, ni les jours et heures, ni le prix, ni la durée.",
+    "Infos pratiques : ce que le visiteur doit savoir avant de venir (chaussures, parking, accès). N'y répète ni les langues, ni le prix, ni la durée, ni les horaires déjà donnés. Un moment qui n'entre pas dans les horaires (« le 12 juin à dix heures », « le week-end ») s'écrit ici.",
   ].join("\n");
+}
+
+/** « 9:30 », « 9h » ou « 9 h 30 » devient « 09:30 » ou « 09:00 » ; le reste est rendu tel quel. */
+function heureComplete(heure: string): string {
+  const m = heure.trim().match(/^(\d{1,2})\s*(?::|h)\s*(\d{2})?$/i);
+  return m ? `${m[1].padStart(2, "0")}:${m[2] ?? "00"}` : heure;
 }
 
 /** Les horaires compris, sans doublon ; une heure ou un jour qui n'existe pas est laissé de côté. */
 export function horairesDictes(horaires: ExtraitDictee["horaires"]): ExtraitDictee["horaires"] {
-  const bons = horaires.filter((h) => !verifierHoraire(h.jour, h.heure));
+  const bons = horaires.map((h) => ({ jour: h.jour, heure: heureComplete(h.heure) })).filter((h) => !verifierHoraire(h.jour, h.heure));
   return bons.filter((h, i) => bons.findIndex((x) => x.jour === h.jour && x.heure === h.heure) === i);
 }
 
@@ -237,8 +244,12 @@ export function saisieDepuisDictee(extrait: ExtraitDictee, depart: Offre, transc
   const min = extrait.personnesMin ?? depart.personnesMin;
   const titre = extrait.titre?.trim() || transcription.trim().split(/[.!?\n]/)[0].slice(0, 80);
   const duree = arrondirDuree(extrait.dureeMinutes) ?? depart.dureeMinutes;
+  const type = extrait.type ?? depart.type;
+  // Une offre à dates précises n'a pas de créneau hebdomadaire : ses heures restent écrites, la cave pose les dates.
+  const heures = modeDisponibiliteParDefaut(type) === "reguliers" ? [] : horairesDictes(extrait.horaires);
+  const infos = [extrait.infosPratiques?.trim(), heures.length && `Chaque semaine : ${horairesEnClair(heures)}.`].filter(Boolean).join(" ");
   return {
-    type: extrait.type ?? depart.type,
+    type,
     titre,
     description: extrait.description?.trim() ?? "",
     modePrix: extrait.modePrix ?? depart.modePrix,
@@ -252,7 +263,7 @@ export function saisieDepuisDictee(extrait: ExtraitDictee, depart: Offre, transc
     delaiMinHeures: String(depart.delaiMinHeures),
     annulationGratuiteHeures: String(depart.annulationGratuiteHeures),
     lieu: extrait.lieu?.trim() || depart.lieu,
-    infosPratiques: extrait.infosPratiques?.trim() ?? "",
+    infosPratiques: infos,
     options: extrait.options.filter((o) => o.nom.trim()).map((o) => ({ nom: o.nom, prix: francs(o.prixFrancs) })),
     traductions: [],
   };
