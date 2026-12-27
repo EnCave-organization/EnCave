@@ -10,7 +10,7 @@ maj: 2026-12-27
 ## Quand
 - **Après le merge dans `main`** d'une PR qui change ce que voit ou fait une cave, un visiteur ou Sam : le thread qui l'a mergée fait la mise à jour, une fois dev.encave.ch contrôlé.
 - **Après une mise en production** : le thread qui l'a faite.
-- **À l'ouverture d'une PR, si tu veux** : passe ta ligne en `wip`. Tu en deviens responsable : `dev` après le merge, ou son état d'avant si la PR est abandonnée.
+- **À l'ouverture d'une PR, si tu veux** : passe ta ligne en `wip`, sauf si elle est déjà `ok` ou `try` (elle garde son état, voir plus bas). Tu en deviens responsable : `dev` après le merge, ou son état d'avant si la PR est abandonnée.
 - **Pas pour** la doc seule, les tests, l'outillage ou un ménage invisible.
 
 ## Comment
