@@ -1,6 +1,6 @@
 ---
 type: infrastructure
-maj: 2026-12-26
+maj: 2026-12-27
 ---
 
 # Infrastructure en place
