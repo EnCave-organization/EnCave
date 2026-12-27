@@ -163,12 +163,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 27.12.2026 — Ce que ChatGPT dit des trois caves pilotes
 - Après le oui de Sam : cinq questions à trois assistants IA (D-165). Dans les six réponses aux questions générales, aucune des trois caves n'est proposée ([[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
 
-### 27.12.2026 — Fermer le compte d'une cave
-- Routine « Avancer la roadmap » : `pnpm cave:fermer` exporte une cave puis l'efface, la voisine reste intacte (D-164, [[produit/plans/fermeture-compte]]). Pas encore essayée sur Neon. Suite : un numéro de réservation propre à chaque cave.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 27.12.2026 — `pnpm cave:fermer` exporte une cave puis l'efface (D-164), pas encore essayée sur Neon.
 - 27.12.2026 — Réglages, messages et réponses enregistrés dans deux écrans ne s'écrasent plus (PR 201). Reste le même remède pour les photos d'une offre (dette technique).
 - 26.12.2026 — Dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs (D-163).
 - 26.12.2026 — L'application est sur `encave.ch`, codes QR et avis Stripe compris ; chaque langue de la page d'une cave a son adresse pour Google (D-162), Search Console validée le 27.12. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »).
