@@ -125,7 +125,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
 - Numéros de réservation communs à toutes les caves (`src/db/schema.ts:448`) : deux caves voient le volume de l'autre dans les trous. Avant la première cave, dans la file « pack premières caves » (D-166).
-- `ENCAVE_DEMO` n'est plus en production : là, le code d'une adresse en `.example` inconnue arrive chez Sam tant que les e-mails sont en test, et rebondira chez Brevo une fois en réel. Dans la file « pack premières caves » (D-166).
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) : n'y mettre aucun secret.
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
 - Stripe (test) envoie ses avis à deux adresses depuis le passage sur `encave.ch` : l'ancienne, en `encave-ashen.vercel.app`, reste active. Chaque avis peut arriver deux fois ; à supprimer dans Stripe avant le passage en réel.

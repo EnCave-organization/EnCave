@@ -172,6 +172,30 @@ describe("cave de démonstration", () => {
   });
 });
 
+describe("adresse d'essai en .example, qui n'a jamais de boîte", () => {
+  const dev = { ENCAVE_ENV: "dev", ENCAVE_DEMO: "oui" };
+  const production = { ENCAVE_ENV: "production" };
+  const codes = (email: string) => b.select().from(codesConnexion).where(eq(codesConnexion.email, email));
+
+  it("en production : ni code ni ligne en base, inconnue ou membre d'une cave", async () => {
+    const id = await nouvelleCave("faute-de-frappe");
+    await ajouterMembre(id, { email: "membre@cave.example", nom: "Marc", role: "accueil" }, b);
+    for (const email of ["inconnue@cave.example", " Membre@Cave.EXAMPLE "]) {
+      expect(await demanderCode(email, { maintenant: T0, b, env: production })).toEqual({ etat: "sans_boite" });
+    }
+    expect([...await codes("inconnue@cave.example"), ...await codes("membre@cave.example")]).toEqual([]);
+  });
+
+  it("sur le dev : une inconnue garde le chemin d'essai ; membre d'une vraie cave, son code ne part pas", async () => {
+    expect((await demanderCode("inconnue@cave.example", { maintenant: T0, b, env: dev })).etat).toBe("envoye");
+    expect(await demanderCode("membre@cave.example", { maintenant: T0, b, env: dev })).toEqual({ etat: "sans_boite" });
+  });
+
+  it("example.com et example.org ne sont pas concernés", async () => {
+    expect((await demanderCode("visite@example.org", { maintenant: T0, b, env: production })).etat).toBe("envoye");
+  });
+});
+
 it.each(["ip", "email"])("limite les codes simultanés par %s", async (par) => {
   const max = par === "ip" ? CODES_PAR_IP_HEURE_MAX : CODES_PAR_HEURE_MAX;
   const codes = await Promise.all(Array.from({ length: max + 3 }, (_, i) =>

@@ -37,6 +37,8 @@ export async function demanderCodeAction(fd: FormData) {
   const email = normaliserEmail(String(fd.get("email") ?? ""));
   if (!emailValide(email)) redirect(avecSuite(chemin, suite, { erreur: "email" }));
   const r = await demanderCode(email, { ip: adresseIp(await headers()) });
+  // Sans code à l'écran, une adresse en « .example » n'a aucune boîte : l'e-mail finirait chez Sam (mode test) ou rebondirait.
+  if (r.etat === "sans_boite") redirect(avecSuite(chemin, suite, { erreur: "email" }));
   if (r.etat === "trop_de_codes") redirect(avecSuite(chemin, suite, { erreur: "trop" }));
   const affiche = codeAffiche(r.acces, email, process.env);
   const envoi = affiche ? "retenu" : await envoyerCode(email, r.code);
