@@ -39,7 +39,6 @@ maj: 2026-12-27
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
-- [ ] **IA, sur le dev** : rejouer la dictée « vingt francs, dit pour les jeunes ». Le prix enfant doit rester vide ; l'IA en inventait un, et la consigne ajoutée (D-175) n'a pas été essayée en vrai.
 - [ ] **IA, avec la première cave** : une vraie voix au téléphone, à la vigne. Les essais du 27.12.2026 sont faits avec des voix de synthèse (D-175). La comparaison avec Haiku 5.5 attend la clé du banc d'essai.
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam. `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
@@ -54,6 +53,7 @@ maj: 2026-12-27
 **Sam**
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
+- [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. Possible quand l'adresse sera sur encave.ch, avec la prochaine mise en production.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd)) avant la mise en service de la première cave, puis écrire « test fini jusqu'à » et le numéro dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
@@ -145,7 +145,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
-### 27.12.2026 — Le pack avance : cinq lignes finies
+### 27.12.2026 — Le pack avance : cinq lignes finies, l'alerte de panne préparée
+- Alerte si le site tombe : l'adresse à surveiller est écrite, le compte gratuit attend Sam ([[technique/alerte-panne]], D-177). Les lignes 6 à 8 du pack l'attendent.
 - Vraie IA essayée sur le dev, puis corrigée (D-175) : la dictée garde l'adresse, les langues et les heures dites ; l'allemand dit « Weinkeller » ; l'assistant ne compte plus un paiement abandonné.
 - La réponse en français survit à une traduction ratée (PR 210), chaque cave a sa page de confidentialité en trois langues (PR 212, D-172), aucun code ne part vers une adresse en `.example` (PR 214), chaque cave a ses numéros de réservation à partir de 1001 (D-173).
 

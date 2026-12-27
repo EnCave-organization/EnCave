@@ -1237,3 +1237,11 @@ maj: 2026-12-27
 **Limites :** rien ne force la mise à jour, c'est une consigne. La page n'est lisible que par Sam et ses agents.
 **Décidé par :** Sam pour le point 1 ; agent pour la manière de faire.
 **Statut :** active
+
+## D-177 · 27.12.2026 · Une adresse dit si le site va bien, un service gratuit la regarde
+**Décision :** `/api/etat` répond « EnCave va bien. » si le site et la base répondent, une erreur 503 sinon. UptimeRobot, formule gratuite, la regardera toutes les 5 minutes et écrira à Sam. La base n'est interrogée qu'une fois par demi-heure, sauf pendant une panne. Mode d'emploi : [[technique/alerte-panne]].
+**Pourquoi :** aujourd'hui un seul contrôle par jour, à 18 h 55. Interroger la base à chaque passage l'empêcherait de s'endormir et épuiserait les 100 heures gratuites de Neon en 17 jours environ : l'alerte causerait la panne.
+**Alternatives écartées :** surveiller la page d'accueil (elle vient du cache et reste verte quand l'application est morte) ; HetrixTools (en gratuit, il faut se connecter tous les 90 jours : [source](https://docs.hetrixtools.com/free-accounts-inactivity), lue le 27.12.2026) ; une tâche Vercel (elle tombe avec le site).
+**Limite :** la base seule en panne se voit après 35 minutes au plus. Avec le plan payant de Neon, on pourra la regarder plus souvent.
+**Décidé par :** agent. Le compte reste à ouvrir par Sam.
+**Statut :** active
