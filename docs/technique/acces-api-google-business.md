@@ -1,6 +1,6 @@
 ---
 type: guide
-maj: 2026-12-18
+maj: 2026-12-26
 ---
 
 # Demander à Google l'accès à l'API Business Profile
@@ -41,7 +41,7 @@ Les libellés peuvent changer un peu selon la version de Google Maps ; l'aide de
 2. Choisir **« Application for Basic API Access »**.
 3. Remplir (en anglais, à copier ; si le formulaire pose ses questions autrement, l'essentiel est le texte du cas d'usage) :
    - *Company name :* EnCave
-   - *Company website :* https://encave-ashen.vercel.app (le 18.12.2026, `encave.ch` affiche encore « coming soon » : tant que c'est le cas, donne l'adresse où la landing est en ligne)
+   - *Company website :* https://encave.ch
    - *Business email :* l'adresse du point 1
    - *Project number :* le numéro du point 3
    - *Use case / description :*

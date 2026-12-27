@@ -125,7 +125,7 @@ a.mod-time{text-decoration:none}
 /* E5 — Réglages, Module du site (maquette : reglages/site, docs/maquettes/app/ecrans.css) */
 .snippet{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface-side)}
 .snippet code{flex:1;min-width:0;font:500 13px/18px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
-.guide{margin:var(--space-3) 0 0;padding-left:20px;display:grid;gap:6px;color:var(--ink-2)}
+.guide{margin:var(--space-3) 0 0;padding-left:20px;list-style:decimal;display:grid;gap:6px;color:var(--ink-2)}
 .hosted{display:flex;gap:var(--space-4);align-items:flex-start}
 .hosted .form{flex:1;min-width:0}
 .qr{width:128px;padding:6px;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);flex:none}

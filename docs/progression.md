@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L4
-maj: 2026-12-26
+maj: 2026-12-27
 ---
 
 # Progression
@@ -11,7 +11,7 @@ maj: 2026-12-26
 > Ce fichier reste court : ce qui est vrai aujourd'hui, ce qui reste à faire. Le détail d'un travail fini est dans sa décision ([[decisions]]) ou son plan (`docs/produit/plans/`).
 
 ## Où on en est
-**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave-ashen.vercel.app. Reste l'alerte sur le téléphone, à dessiner (E4.7, D-145). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
+**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, à dessiner (E4.7, D-145). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
 
 | Quoi | État | Détail |
 |---|---|---|
@@ -33,7 +33,7 @@ maj: 2026-12-26
 
 **Agents**
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). L'export des réservations et des visiteurs aussi (D-162). Ensuite, la fermeture d'un compte de cave pour « Avancer la roadmap ».
+- [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). L'export des réservations et des visiteurs aussi (D-163). Ensuite, la fermeture d'un compte de cave pour « Avancer la roadmap ».
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
 - [ ] **Réglages, Messages ouvert dans deux onglets** : les coordonnées, les alertes et les modèles s'enregistrent sans vérifier qu'ils ont changé entre-temps (lu dans le code, pas rejoué). Corrigé pour la page de la cave et les mentions légales : même remède, `FormulaireReglage` et une empreinte dans `src/domaine/caves/empreinte.ts`.
@@ -45,15 +45,14 @@ maj: 2026-12-26
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
-- [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les deux fichiers de « Mes données » ouverts dans son Excel (D-162).
+- [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les deux fichiers de « Mes données » ouverts dans son Excel (D-163).
 - [ ] **Retirer `ENCAVE_DEMO`** de Vercel (production) quand la première vraie cave arrive.
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
-- [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/DdNLVQyu6LHbAhhwnc5imD)) avant la mise en service de la première cave, puis écrire « j'ai fini le test » dans le fil.
+- [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd)) avant la mise en service de la première cave, puis écrire « test fini jusqu'à » et le numéro dans le fil.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
-- [ ] **Domaine `encave.ch`** (D-116), **avant la première cave** : son lien et son code QR porteront cette adresse. Dans Vercel, retirer `encave.ch` et `www.encave.ch` du projet `encave-app`, puis les ajouter au projet `encave`.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
 - [ ] **Accès à l'API Google Business Profile** (D-114, gratuit, environ 20 min) : [[acces-api-google-business]], puis écrire « demande Google envoyée ».
 - [ ] **Textes légaux en ligne depuis le 25.12.2026 (D-159), trois points à confirmer :** la localité (« 1926 Fully », déduite), le numéro IDE si tu en as un, et une relecture par un juriste avant de signer avec la première cave.
@@ -128,6 +127,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Table `caves` lisible en entier par le rôle applicatif (aucune fuite active, audit du 24.12) : n'y mettre aucun secret.
 - Avis Stripe relus sans secret : le champ `account` reste à éprouver par un essai (audit du 24.12).
 - Variable d'aperçu `ENCAVE_ADRESSE` périmée dans Vercel.
+- Stripe (test) envoie ses avis à deux adresses depuis le passage sur `encave.ch` : l'ancienne, en `encave-ashen.vercel.app`, reste active. Chaque avis peut arriver deux fois ; à supprimer dans Stripe avant le passage en réel.
 
 **Risque**
 - Code livré n'est pas adoption : la porte du rang 1 est cinq caves qui paient et utilisent l'agenda chaque semaine (H-16). Aucune cave réelle ne l'utilise encore.
@@ -147,7 +147,14 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 26.12.2026 — La cave télécharge ses données
-- Routine « Avancer la roadmap » : dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs, deux fichiers pour Excel (D-162, [[produit/plans/export-donnees]]). Bureau et accueil n'y ont pas accès. Pas encore ouvert dans un vrai Excel suisse. Suite : la fermeture d'un compte de cave, à planifier.
+- Routine « Avancer la roadmap » : dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs, deux fichiers pour Excel (D-163, [[produit/plans/export-donnees]]). Bureau et accueil n'y ont pas accès. Pas encore ouvert dans un vrai Excel suisse. Suite : la fermeture d'un compte de cave, à planifier.
+
+### 26.12.2026 — L'application est sur encave.ch
+- Domaine déplacé de l'ancien projet Vercel vers `encave`, puis redéploiement : liens, codes QR et avis Stripe portent `encave.ch`. Les e-mails restent en mode test.
+- Référencement : chaque langue de la page d'une cave a son adresse pour Google (D-162). Search Console en cours de validation par Sam. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »), la vitrine n'en propose que deux.
+
+### 26.12.2026 — Le module essayé sur un vrai WordPress
+- WordPress 7.2 installé pour l'essai : bouton, calendrier et réservation marchent. Corrigé : le bouton partait au bord de l'écran dans les thèmes à blocs, et le guide sautait « Modifier le HTML ». Pas essayé : Wix et WordPress.com, ajoutés au test de Sam (https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd).
 
 ### 26.12.2026 — Trois finitions du premier mois
 - Routine « Reste à faire » : une fermeture nomme les réservations à prévenir, chacune ouvre sa fiche ; un contact déjà connu sous un autre nom se dit avant et après l'enregistrement ; l'alerte du soir ne compte que les envois abandonnés depuis deux jours, pour survivre à un soir manqué.
@@ -155,17 +162,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 26.12.2026 — Un bouton pour valider une cave
 - La page `/valider`, ouverte depuis l'e-mail d'alerte, publie une cave en attente sans passer par la base (D-161). Seule la boîte des alertes y entre. Après la mise en ligne : l'étape 1.8 du test de Sam peut passer par ce bouton.
 
-### 26.12.2026 — Le bilan du mois part par e-mail
-- Routine « Avancer la roadmap » : le soir du 1er, chaque cave validée reçoit d'EnCave l'e-mail de la maquette, et l'arrête dans Réglages, Messages (E4.8, D-160). **À faire avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail. Le premier peut arriver à l'adresse de test dès le 1er janvier.
-
-### 26.12.2026 — Le bilan du mois se calcule
-- Routine « Reste à faire » : `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote, sans nom de visiteur ([[technique/infrastructure]]). Recompté à la main sur la cave fictive. L'e-mail du bilan (E4.8) peut se coder.
-- La vitrine dit que le moitié prix à vie vaut sans interruption (D-130).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
-- 26.12.2026 — Premier passage de « Docs à jour » : documentation remise d'accord avec le code et le registre.
+- 26.12.2026 — L'e-mail du bilan du mois part le 1er (E4.8, D-160). **Avant les e-mails en réel :** le lire dans de vraies boîtes Gmail, Outlook et Apple Mail.
+- 26.12.2026 — `pnpm cave:bilan <slug> <AAAA-MM>` sort les chiffres du mois et les critères du pilote ([[technique/infrastructure]]).
+- 26.12.2026 — Premier passage de la routine « Docs à jour » : documentation remise en accord avec le code et le registre.
 - 25.12.2026 — Pilote, MVP et Suisse : corrections pour le pilote (D-141, D-151), conditions (D-127, D-130), trois caves choisies par Sam (D-148), MVP (D-146, D-147), cap suisse (D-149, D-150), prix TVA comprise (D-153), souvenir de dégustation (D-154).
 - 25.12.2026 — Une semaine jouée comme une vraie cave (D-156), restes dans [[tests-metier/points-ouverts]] ; conditions et confidentialité définitives (D-159). **Ne pas remettre en ligne une version d'avant la PR 173 :** elle lit une colonne retirée (migration 0026).
 - 25.12.2026 — La suite du MVP codée en un soir ([[produit/plans/mvp-suite]]) : carnet recopié sans écrire aux clients, démo muette, pastille « Nouvelle », geste commercial jamais réclamé (D-157), maquette du bilan validée (D-158).

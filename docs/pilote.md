@@ -40,7 +40,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 **Ajouté par le cadrage du MVP (D-146, [[produit/mvp]]), aussi avant la première cave :**
 - ~~une semaine jouée par les testeurs dans une cave ordinaire, recopier le carnet sans écrire aux clients, cacher ce qui ne marche pas chez une vraie cave~~ : fait le 25.12.2026 ;
 - ~~les mesures du premier jour, une démo qui n'envoie jamais de vrai e-mail (D-152)~~ : fait le 25.12.2026 ;
-- le domaine `encave.ch`, avant d'imprimer un code QR ;
+- ~~le domaine `encave.ch`, avant d'imprimer un code QR~~ : fait le 26.12.2026 ;
 - un essai réel de chaque usage de l'IA : traduction, dictée, assistant.
 
 La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
@@ -60,7 +60,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 6. **Le feu vert pour les e-mails en réel**, une fois le reste prêt.
 
 ## Pendant le premier mois
-- ~~Export des réservations et des clients à l'écran~~ : fait le 26.12.2026, dans « Mon compte » (D-162).
+- ~~Export des réservations et des clients à l'écran~~ : fait le 26.12.2026, dans « Mon compte » (D-163).
 - ~~Une fermeture nomme les réservations touchées, le nom remplacé en silence, l'alerte du soir qui compte les vieux échecs~~ : fait le 26.12.2026.
 - Reprise des envois plus d'une fois par jour : avec Vercel Pro.
 - Fermeture d'un compte de cave : à écrire et à essayer avant qu'une cave ne parte, car l'accord promet l'effacement.

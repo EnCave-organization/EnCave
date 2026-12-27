@@ -19,7 +19,7 @@ Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents teste
 | S'inscrire et publier une offre en quatre pas | En ligne | Les e-mails sont en mode test : le code de connexion arrive chez Sam, pas chez la cave. Une cave avec une adresse Gmail, comme celle affichée par [la Cave du Portail](https://www.cave-du-portail.ch/), attend une validation à la main | Sam, puis agent |
 | Montrer son offre en allemand et en anglais | En ligne | La traduction n'a pas été essayée en vrai depuis le passage de l'IA en Europe (D-129) | Agents |
 | Recopier son carnet | En ligne, à toute heure et sans écrire aux clients si la cave le choisit | Rien pour démarrer | |
-| Poser son lien, son code QR ou son bouton | En ligne | L'adresse est encore celle de Vercel : un code QR imprimé trop tôt serait à refaire | Sam (`encave.ch`) |
+| Poser son lien, son code QR ou son bouton | En ligne | Rien pour démarrer : l'adresse est `encave.ch` depuis le 26.12.2026 | |
 | Laisser un visiteur réserver seul, en trois langues | En ligne | Rien pour démarrer | |
 | Envoyer la confirmation, le rappel et le merci | En ligne, en mode test | Le feu vert pour les e-mails en réel | Sam |
 | Savoir qu'une réservation est arrivée | Par e-mail, et la pastille « Nouvelle » dans l'application | L'e-mail est supposé suffisant au bureau. Pour un vigneron seul, l'alerte sur le téléphone | Maquette à valider |
@@ -43,7 +43,7 @@ Les critères du pilote sont dans [[pilote]]. Trois signes se voient dès les de
 3. la cave coche les arrivées d'un samedi entier.
 
 ## La suite, sans dates
-1. **Avant la première cave.** Les points de [[pilote]], `encave.ch`, les e-mails en réel avec une réservation d'essai, et un essai réel de l'IA : traduction, dictée et assistant.
+1. **Avant la première cave.** Les points de [[pilote]], les e-mails en réel avec une réservation d'essai, et un essai réel de l'IA : traduction, dictée et assistant.
 2. **Le premier mois.** On corrige ce que la cave dit. Le bilan du mois part par e-mail le 1er (D-158, D-160). L'alerte sur le téléphone suit la règle de D-152 : après trois semaines, si l'e-mail ne suffit pas, ou tout de suite pour un vigneron seul.
 3. **Après quatre semaines sans incident.** Une deuxième cave, dans l'ordre de [[pilote]], puis jusqu'à cinq caves qui paient. La maquette de la fiche Google se dessine à ce moment-là.
 4. **Cinq caves paient et utilisent l'agenda chaque semaine.** C'est la porte du rang 1 ([[produit/reference-encave]], section 5). Le rang 2 s'ouvre alors, avec la fiche Google en premier.

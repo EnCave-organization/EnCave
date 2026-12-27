@@ -1113,7 +1113,16 @@ maj: 2026-12-26
 **Décidé par :** Sam (la maquette, « Oui, telle quelle »), agent (le reste)
 **Statut :** active
 
-## D-162 · 26.12.2026 · La cave repart avec ses réservations et ses visiteurs, d'un bouton
+## D-162 · 26.12.2026 · Chaque langue de la page d'une cave a son adresse pour Google
+**Décision :** (1) Quand une cave propose plusieurs langues, chacune a son adresse canonique : `/r/<cave>?lang=fr`, `?lang=de`, `?lang=en`. L'adresse nue `/r/<cave>` suit la langue du navigateur : elle est annoncée pour toutes les autres langues (`x-default`). Une cave d'une seule langue garde l'adresse nue. (2) Chaque page annonce les autres langues aux moteurs (`hreflang`). (3) Le titre et la description suivent la langue affichée ; sans histoire écrite dans cette langue, la description dit ce qu'est la cave. (4) Ces balises arrivent à Googlebot dans le `<head>`, seul endroit où Google les accepte (`htmlLimitedBots`).
+**Pourquoi :** depuis D-116, les trois langues donnaient la même adresse canonique, la française. Google n'avait donc aucune raison de montrer la page allemande à un touriste alémanique, un public que les caves veulent toucher.
+**Alternatives écartées :** des adresses `/de/r/<cave>` (plus propres, mais elles touchent tous les liens, les codes QR et le module pour le même effet) ; un sitemap des caves (toujours écarté, D-116).
+**Limites :** Google choisit seul ce qu'il montre. Une offre que la cave n'a pas traduite reste en français sur la page allemande. La cave fictive reste hors des moteurs.
+**Précise :** D-116, point 4.
+**Décidé par :** agent, après la question de Sam sur le référencement.
+**Statut :** active
+
+## D-163 · 26.12.2026 · La cave repart avec ses réservations et ses visiteurs, d'un bouton
 **Décision :** (1) « Mon compte » donne deux fichiers CSV, réservations et visiteurs, pour Excel. (2) Seul le propriétaire les obtient, contrôle fait sur le serveur. (3) Chaque téléchargement laisse au journal qui, quel fichier et combien de lignes. (4) Le fichier contient tout ce que la cave a écrit : annulées, remarques, notes après la visite. (5) Un visiteur effacé n'y est plus ; sa réservation reste, sans nom ni contact. (6) Les téléphones s'écrivent avec des espaces, sinon Excel en fait un nombre.
 **Pourquoi :** la référence promet qu'une cave peut partir avec ses données. Jusqu'ici, un agent lançait une commande et rendait des fichiers JSON qu'une cave ne sait pas ouvrir. Un fichier de tous les clients est ce qu'il y a de plus sensible : le bureau et l'accueil ne l'ont pas.
 **Alternatives écartées :** un vrai fichier Excel (une dépendance de plus, à reprendre si un numéro s'abîme) ; l'envoi par e-mail prévu dans la première maquette (des données de clients dans une boîte) ; le relevé des paiements dans le fichier (il existe déjà).

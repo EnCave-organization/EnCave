@@ -27,7 +27,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 **Pas à coder maintenant**
 - **Attend une maquette, puis le oui de Sam :** l'alerte sur le téléphone (sujet 5).
-- **Attend un geste de Sam :** `encave.ch`, les e-mails en réel, Vercel Pro (et avec lui la reprise des envois plusieurs fois par jour), l'application Meta, l'accès à la fiche Google.
+- **Attend un geste de Sam :** les e-mails en réel, Vercel Pro (et avec lui la reprise des envois plusieurs fois par jour), l'application Meta, l'accès à la fiche Google.
 - **Attend la première cave :** les outils d'écriture de l'assistant, « payé sur place », la liste imprimable, l'essai du souvenir de dégustation (à la main).
 - **Attend cinq caves qui paient, ou plus tard :** la fiche Google et les portails, et tout le travail suisse. Le recoupement n'a rien trouvé de suisse à coder aujourd'hui.
 
@@ -66,7 +66,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 7. Repartir avec ses données
-**État :** les deux fichiers sont en ligne depuis le 26.12.2026 (D-162). Reste la fermeture, à planifier, avant qu'une cave puisse partir.
+**État :** les deux fichiers sont en ligne depuis le 26.12.2026 (D-163). Reste la fermeture, à planifier, avant qu'une cave puisse partir.
 
 **Le problème.** Au bilan, la cave dit non et demande ses réservations et ses clients. Elle les télécharge elle-même depuis « Mon compte ». Mais l'accord de pilote promet aussi l'effacement, que rien ne sait faire.
 - **D'où on le sait :** référence, section 9. Vérifié : `pnpm cave:exporter` existe, aucune commande n'efface une cave entière. L'effacement d'un visiteur laisse la date et le texte de son accord pour les nouvelles : à régler dans la même PR.
