@@ -74,11 +74,11 @@ afterAll(async () => {
 
 describe("E2.6 — le flux des réservations", () => {
   it("contient les réservations à venir de la cave : titre, heure en UTC, lieu, numéro", async () => {
-    const { numero } = await creerReservation(cave, saisie(), MAINT, b);
+    const { id, numero } = await creerReservation(cave, saisie(), MAINT, b);
     const ics = (await fluxReservations("flux-a", jeton, MAINT, b))!;
     const l = lignes(ics);
     expect(l).toContain("X-WR-CALNAME:Réservations · Cave des Trois Murets");
-    expect(l).toContain(`UID:reservation-${numero}@encave`);
+    expect(l).toContain(`UID:reservation-${id}@encave`);
     expect(l).toContain("DTSTART:20261208T090000Z");
     expect(l).toContain("DTEND:20261208T100000Z");
     expect(l).toContain("SUMMARY:Dégustation · Famille Dupont · 4 pers.");
@@ -100,34 +100,34 @@ describe("E2.6 — le flux des réservations", () => {
     expect(l).toContain("SUMMARY:À confirmer · Visite · Les Roux · 2 pers.");
   });
   it("une réservation annulée disparaît du flux", async () => {
-    const { id, numero } = await creerReservation(cave, saisie({ date: "2026-12-09", heure: "15:00", nom: "Annulés" }), MAINT, b);
-    expect(await fluxReservations("flux-a", jeton, MAINT, b)).toContain(`reservation-${numero}@encave`);
+    const { id } = await creerReservation(cave, saisie({ date: "2026-12-09", heure: "15:00", nom: "Annulés" }), MAINT, b);
+    expect(await fluxReservations("flux-a", jeton, MAINT, b)).toContain(`reservation-${id}@encave`);
     await annulerReservation(cave.id, id, "Météo", "", b, MAINT);
-    expect(await fluxReservations("flux-a", jeton, MAINT, b)).not.toContain(`reservation-${numero}@encave`);
+    expect(await fluxReservations("flux-a", jeton, MAINT, b)).not.toContain(`reservation-${id}@encave`);
   });
   it("une réservation « à payer » dont le délai est passé n'y est plus", async () => {
-    const { id, numero } = await creerReservation(cave, saisie({ date: "2026-12-09", heure: "10:00", nom: "Impayés" }), MAINT, b);
+    const { id } = await creerReservation(cave, saisie({ date: "2026-12-09", heure: "10:00", nom: "Impayés" }), MAINT, b);
     await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "a_payer", tenueJusquAu: new Date("2026-12-01T08:15:00Z") }).where(eq(reservations.id, id)), b);
-    expect(await fluxReservations("flux-a", jeton, new Date("2026-12-01T08:10:00Z"), b)).toContain(`reservation-${numero}@encave`);
-    expect(await fluxReservations("flux-a", jeton, new Date("2026-12-01T08:20:00Z"), b)).not.toContain(`reservation-${numero}@encave`);
+    expect(await fluxReservations("flux-a", jeton, new Date("2026-12-01T08:10:00Z"), b)).toContain(`reservation-${id}@encave`);
+    expect(await fluxReservations("flux-a", jeton, new Date("2026-12-01T08:20:00Z"), b)).not.toContain(`reservation-${id}@encave`);
   });
   it("remonte 30 jours en arrière, pas plus", async () => {
     // Le 8.12 est à 7 jours de MAINT : on regarde le flux depuis le 15.1.2027 (38 jours après) et depuis le 5.1.2027 (28 jours après).
-    const { numero } = await creerReservation(cave, saisie({ date: "2026-12-08", heure: "15:00", nom: "Ancien" }), MAINT, b);
-    expect(await fluxReservations("flux-a", jeton, new Date("2027-01-05T08:00:00Z"), b)).toContain(`reservation-${numero}@encave`);
-    expect(await fluxReservations("flux-a", jeton, new Date("2027-01-15T08:00:00Z"), b)).not.toContain(`reservation-${numero}@encave`);
+    const { id } = await creerReservation(cave, saisie({ date: "2026-12-08", heure: "15:00", nom: "Ancien" }), MAINT, b);
+    expect(await fluxReservations("flux-a", jeton, new Date("2027-01-05T08:00:00Z"), b)).toContain(`reservation-${id}@encave`);
+    expect(await fluxReservations("flux-a", jeton, new Date("2027-01-15T08:00:00Z"), b)).not.toContain(`reservation-${id}@encave`);
   });
   it("ne contient jamais les rendez-vous des agendas reliés", async () => {
     const ics = (await fluxReservations("flux-a", jeton, MAINT, b))!;
     expect(ics).not.toContain("evenements_externes");
-    for (const l of lignes(ics).filter((x) => x.startsWith("UID:"))) expect(l).toMatch(/^UID:reservation-\d+@encave$/);
+    for (const l of lignes(ics).filter((x) => x.startsWith("UID:"))) expect(l).toMatch(/^UID:reservation-[0-9a-f-]{36}@encave$/);
   });
   it("ne montre jamais les réservations d'une autre cave", async () => {
     const o2 = await creerOffreEn(autre);
     await ajouterHoraires(autre.id, o2, [2], "10:00", b);
-    const { numero } = await creerReservation(autre, saisie({ offreId: o2, nom: "Chez l'autre" }), MAINT, b);
+    const { id } = await creerReservation(autre, saisie({ offreId: o2, nom: "Chez l'autre" }), MAINT, b);
     const ics = (await fluxReservations("flux-a", jeton, MAINT, b))!;
-    expect(ics).not.toContain(`reservation-${numero}@encave`);
+    expect(ics).not.toContain(`reservation-${id}@encave`);
     expect(ics).not.toContain("Chez l'autre");
   });
   it("un mauvais jeton, un slug inconnu, le jeton d'une autre cave : rien", async () => {

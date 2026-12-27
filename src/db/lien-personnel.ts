@@ -20,6 +20,7 @@ import { LANGUE_DE_SAISIE, type Langue, type TypeOffre } from "@/domaine/offres/
 import { MOTIF_VISITEUR, type EtatDevis, type OptionReservee, type StatutReservation } from "@/domaine/reservations/regles";
 
 export type ReservationVisiteur = {
+  id: string;
   numero: number;
   date: string;
   heure: string;
@@ -76,6 +77,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
       const options = prises.length ? await tx.select().from(offreOptions).where(eq(offreOptions.offreId, r.offreId)).orderBy(asc(offreOptions.position)) : [];
       const etat = etatLien(r, r.annulationGratuiteHeures, maintenant);
       return {
+        id: r.id,
         numero: r.numero,
         date: r.date,
         heure: r.heure,

@@ -1200,3 +1200,17 @@ maj: 2026-12-27
 **Précise :** D-091, D-106.
 **Décidé par :** agent
 **Statut :** active
+
+## D-172 · 27.12.2026 · Chaque cave a sa page de confidentialité pour ses visiteurs
+**Décision :** `/r/<cave>/confidentialite`, en français, allemand et anglais, liée depuis la réservation. Elle nomme la cave comme responsable et dit à qui les données passent : EnCave et ses prestataires, l'assistant IA de la cave compris. La page `/confidentialite` d'EnCave reste celle des caves et du site.
+**Pourquoi :** le visiteur confie ses données à la cave, et il lit souvent l'allemand ou l'anglais. Écarté : une seule page commune (deux responsables mélangés), un texte que chaque cave écrit elle-même (elle ne le ferait pas).
+**Reste :** joindre les versions allemande et anglaise à la relecture du juriste.
+**Décidé par :** agent
+**Statut :** active
+
+## D-173 · 27.12.2026 · Un numéro de réservation propre à chaque cave, à partir de 1001
+**Décision :** chaque cave a son compteur, dans une table cloisonnée. Un déclencheur de la base pose le numéro. Aucun numéro déjà donné ne change. L'identifiant d'un événement d'agenda ne dépend plus du numéro.
+**Pourquoi :** avec un compteur commun, une cave lisait le volume des autres dans les trous (D-166, point 6). Le déclencheur couvre tous les chemins, y compris l'ancien code pendant la mise en ligne. Écarté : une séquence Postgres par cave (une à créer par inscription, et des trous après un échec) ; une colonne dans `caves` (lisible de toutes les caves) ; un préfixe par cave (plus long à dicter au téléphone).
+**Plan :** [[produit/plans/numero-reservation-par-cave]].
+**Décidé par :** agent
+**Statut :** active

@@ -69,7 +69,12 @@ it("la cave est créée à son adresse secrète, avec un seul membre, propriéta
 it("remise à zéro : l'adresse secrète et le propriétaire restent, le reste part", async () => {
   const id = await semer(b);
   await ajouterMembre(id, { email: "lea@cave.example", nom: "Léa", role: "accueil" }, b);
+  const numeros = async () => (await avecCave(id, (tx) => tx.select({ n: reservations.numero }).from(reservations).orderBy(reservations.numero), b)).map((r) => r.n);
+  const avant = await numeros();
   await remettreDemoAZero(id, b);
+  // Les réservations fictives reprennent à la N° 1001.
+  expect(avant.length).toBeGreaterThan(1);
+  expect(await numeros()).toEqual(avant.map((_, i) => 1001 + i));
   expect((await trouverCave(SLUG, b))?.id).toBe(id);
   expect((await listerMembres(id, b)).map((m) => [m.email, m.role])).toEqual([[EMAIL, "proprietaire"]]);
   // Sans les réglages, plus rien ne dit que cette cave est la démo.

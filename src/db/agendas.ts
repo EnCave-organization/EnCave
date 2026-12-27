@@ -10,7 +10,7 @@ import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./clie
 import type { Cave } from "./offres";
 import { agendasExternes, caves, evenementsExternes, fluxJetons, journal, offreTextes, offres, reservations, visiteurs } from "./schema";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
-import { fluxAgenda, titreFlux } from "@/domaine/notifications/ics";
+import { fluxAgenda, titreFlux, uidReservation } from "@/domaine/notifications/ics";
 import { TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
 import { lireAdresse, modeLocal } from "@/connecteurs/agendas/lire";
@@ -322,6 +322,7 @@ export async function fluxReservations(slug: string, jeton: string, maintenant: 
     const depuis = ajouterJours(dateLocale(maintenant), -JOURS_EN_ARRIERE);
     const lignes = await tx
       .select({
+        id: reservations.id,
         numero: reservations.numero,
         date: reservations.date,
         heure: reservations.heure,
@@ -352,7 +353,7 @@ export async function fluxReservations(slug: string, jeton: string, maintenant: 
       if (!debut) return [];
       return [
         {
-          uid: `reservation-${r.numero}@encave`,
+          uid: uidReservation(r.id),
           debut,
           dureeMinutes: r.duree ?? cave.dureeDefaut,
           titre: titreFlux({ offre: r.titre || TYPE_OFFRE_PAR_LANGUE.fr[r.type], nom: r.nom, personnes: r.personnes, aConfirmer: r.statut === "demandee" }),
