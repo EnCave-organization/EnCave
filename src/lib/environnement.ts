@@ -51,7 +51,7 @@ export function erreursReglages(env: Env): string[] {
       if (env[cle]?.trim() === "reel") erreurs.push(`${cle} est à « reel » en dev : rien ne doit partir pour de vrai.`);
     }
     if (/^[sr]k_live_/.test(env.STRIPE_SECRET_KEY?.trim() ?? "")) erreurs.push("STRIPE_SECRET_KEY est une clé réelle en dev : mets la clé de test.");
-    if (adresseApp(env) === `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`) {
+    if (URL.parse(adresseApp(env))?.host.replace(/^www\./, "") === env.VERCEL_PROJECT_PRODUCTION_URL) {
       erreurs.push("Les liens du dev mèneraient au site de production : mets l'adresse du dev dans ENCAVE_ADRESSE.");
     }
   }

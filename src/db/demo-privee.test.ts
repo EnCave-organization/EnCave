@@ -78,6 +78,21 @@ it("remise à zéro : l'adresse secrète et le propriétaire restent, le reste p
   await expect(remettreDemoAZero(id, b)).rejects.toBeInstanceOf(RemiseRefusee);
 });
 
+it("changer l'e-mail réglé ferme l'accès de l'ancien propriétaire", async () => {
+  const id = await semer(b);
+  vi.stubEnv("ENCAVE_DEMO_EMAIL", "bonne@example.com");
+  expect(await semer(b)).toBe(id);
+  expect((await listerMembres(id, b)).map((m) => m.email)).toEqual(["bonne@example.com"]);
+});
+
+it("changer l'adresse secrète déplace la démo : l'ancienne ne répond plus, aucune copie", async () => {
+  const id = await semer(b);
+  vi.stubEnv("ENCAVE_DEMO_SLUG", "nouvelle-adresse-w5t9");
+  expect(await semer(b)).toBe(id);
+  expect(await trouverCave(SLUG, b)).toBeFalsy();
+  expect(await trouverCave("nouvelle-adresse-w5t9", b)).toMatchObject({ id, demonstration: true });
+});
+
 it("l'adresse secrète d'une vraie cave : refus, elle ne devient pas une démo et personne n'y entre", async () => {
   const id = crypto.randomUUID();
   const slug = "vraie-cave-de-fully";
@@ -101,15 +116,16 @@ it.each([["test", "test"], ["reel", "envoye"]])("connexion, e-mails en mode %s :
   expect(v).toMatchObject({ etat: "ok", session: { acces: [{ slug: SLUG, role: "proprietaire" }] } });
 });
 
-it.each(["test", "reel"])("e-mails en mode %s : le propriétaire qui réserve dans sa démo reçoit sa confirmation, les visiteurs fictifs rien", async (mode) => {
+it.each(["test", "reel"])("e-mails en mode %s : le propriétaire qui réserve dans sa démo reçoit sa confirmation, et tout ce qui part lui revient", async (mode) => {
   vi.stubEnv("EMAILS_MODE", mode);
   vi.stubEnv("EMAILS_ADRESSES_TEST", EMAIL);
-  const id = await semer(b);
+  // Une démo fraîche : ses visiteurs fictifs ont des messages qui attendent.
+  const id = await semer(b, { reset: true });
   await avecCave(id, async (tx) => {
-    // Seul le message du propriétaire attend.
-    await tx.update(messagesVisiteur).set({ etat: "simule" });
     const [v] = await tx.insert(visiteurs).values({ caveId: id, nom: "Moi", email: EMAIL, langue: "fr" }).returning();
     const [r] = await tx.select().from(reservations).where(sql`${reservations.date} > current_date and ${reservations.statut} = 'confirmee'`).limit(1);
+    // Pour cette réservation, seul le message du propriétaire attend ; les messages des visiteurs fictifs attendent aussi.
+    await tx.update(messagesVisiteur).set({ etat: "simule" }).where(eq(messagesVisiteur.reservationId, r.id));
     await tx.update(reservations).set({ visiteurId: v.id }).where(eq(reservations.id, r.id));
     await tx.insert(messagesVisiteur).values({ caveId: id, reservationId: r.id, type: "confirmation", langue: "fr" });
   }, b);
@@ -119,7 +135,9 @@ it.each(["test", "reel"])("e-mails en mode %s : le propriétaire qui réserve da
   expect(visiteur[0].a.email).toBe(EMAIL);
   expect(visiteur[0].sujet).not.toContain("[Test");
   // Tout ce qui part de la démo arrive chez le propriétaire.
-  for (const [e] of vi.mocked(envoyerEmail).mock.calls) expect(e.a.email).toBe(EMAIL);
+  const autres = vi.mocked(envoyerEmail).mock.calls.map(([e]) => e).filter((e) => e !== visiteur[0]);
+  expect(autres.length).toBeGreaterThan(0);
+  for (const e of autres) expect(e.a.email).toBe(EMAIL);
 });
 
 describe("la commande du build", () => {

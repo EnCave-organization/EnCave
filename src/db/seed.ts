@@ -8,7 +8,7 @@
  * ENCAVE_DEMO_SLUG et ENCAVE_DEMO_EMAIL créent la même cave à une adresse secrète, avec cette personne pour seul membre.
  * `pnpm db:seed --reset` : efface ses offres et les recrée.
  */
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, eq, ne, notInArray } from "drizzle-orm";
 import { avecCave, base, connecter, sansCave, type Base, type Transaction } from "./client";
 import { recevoirDemande, type Entrant } from "./demandes";
 import { ajouterJours, dateLocale, jourDeSemaine } from "@/domaine/calendrier/heure";
@@ -83,12 +83,13 @@ export function demoReglee(env: Record<string, string | undefined> = process.env
   return { slug, equipe: [{ email, nom: "Propriétaire", role: "proprietaire" }] };
 }
 
-/** L'équipe de la cave fictive, rejouable : ajoute ce qui manque, ne touche à rien d'autre. */
-async function semerEquipe(b: Base, caveId: string, { equipe }: Demo) {
+/** L'équipe de la cave fictive, rejouable : ajoute ce qui manque. Dans la démo privée, retire aussi les autres : changer l'e-mail réglé ferme l'ancien accès. */
+async function semerEquipe(b: Base, caveId: string, { slug, equipe }: Demo) {
   await avecCave(
     caveId,
     async (tx) => {
       await tx.update(caves).set({ demonstration: true }).where(eq(caves.id, caveId));
+      if (slug !== CAVE.slug) await tx.delete(membres).where(and(eq(membres.caveId, caveId), notInArray(membres.email, equipe.map((m) => m.email))));
       await tx
         .insert(membres)
         .values(equipe.map((m) => ({ ...m, caveId })))
@@ -467,9 +468,20 @@ export async function remettreDemoAZero(caveId: string, b: Base = base()) {
   await semer(b, { reset: true });
 }
 
+/** La démo privée change d'adresse secrète : la même cave déménage, l'ancienne adresse ne répond plus. */
+async function demenagerDemo(b: Base, slug: string) {
+  const [ancienne] = await b.select({ id: caves.id }).from(caves).where(and(eq(caves.demonstration, true), ne(caves.slug, CAVE.slug)));
+  if (ancienne) await avecCave(ancienne.id, (tx) => tx.update(caves).set({ slug }).where(eq(caves.id, ancienne.id)), b);
+}
+
 export async function semer(b: Base, { reset = false } = {}) {
   const demo = demoReglee();
-  const [existante] = await b.select().from(caves).where(eq(caves.slug, demo.slug));
+  const chercher = () => b.select().from(caves).where(eq(caves.slug, demo.slug));
+  let [existante] = await chercher();
+  if (!existante && demo.slug !== CAVE.slug) {
+    await demenagerDemo(b, demo.slug);
+    [existante] = await chercher();
+  }
   if (existante && !existante.demonstration && demo.slug !== CAVE.slug) throw new Error("ENCAVE_DEMO_SLUG est l'adresse d'une vraie cave : prends-en une autre.");
   if (existante && !reset) {
     console.log(`Seed : « ${CAVE.nom} » existe déjà.`);

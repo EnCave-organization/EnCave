@@ -3,7 +3,7 @@
  * avec la connexion directe de Neon. Sans base configurée (CI sans base), ne fait rien.
  *
  * Quand `ENCAVE_ENV` est posée, contrôle d'abord les réglages, puis l'étiquette de la base (table `environnement`) :
- * un build ne migre jamais la base de l'autre environnement.
+ * un build ne migre jamais la base de l'autre environnement. Sans `ENCAVE_ENV`, une base déjà étiquetée est refusée.
  */
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
@@ -16,8 +16,11 @@ class MauvaiseBase extends Error {}
 
 const existe = async (b: Base, table: string) => (await b.execute(sql`select to_regclass(${`public.${table}`}) is not null as oui`)).rows[0].oui === true;
 
-async function controlerEtiquette(b: Base, voulu: Environnement) {
+async function controlerEtiquette(b: Base, voulu: Environnement | null) {
   const [etiquette] = (await existe(b, "environnement")) ? await b.select().from(environnement) : [];
+  if (etiquette && !voulu) {
+    throw new MauvaiseBase(`Cette base est étiquetée « ${etiquette.nom} », mais ENCAVE_ENV n'est pas posée. Rien n'a été migré.`);
+  }
   if (etiquette && etiquette.nom !== voulu) {
     throw new MauvaiseBase(`Cette base est étiquetée « ${etiquette.nom} », mais ENCAVE_ENV vaut « ${voulu} ». Vérifie DATABASE_URL. Rien n'a été migré.`);
   }
@@ -30,7 +33,7 @@ async function controlerEtiquette(b: Base, voulu: Environnement) {
 export async function migrer(url: string, migrationsFolder = "src/db/migrations", voulu: Environnement | null = null) {
   const b = connecter(url);
   try {
-    if (voulu) await controlerEtiquette(b, voulu);
+    await controlerEtiquette(b, voulu);
     await migrate(b, { migrationsFolder });
     if (voulu) await b.insert(environnement).values({ nom: voulu }).onConflictDoNothing();
   } finally {

@@ -86,12 +86,19 @@ describe("l'étiquette de la base", () => {
     expect(await etiquette(b)).toEqual(["dev"]);
   });
 
-  it("sans ENCAVE_ENV : comme avant, aucune étiquette ni posée ni contrôlée", async () => {
+  it("base sans étiquette, sans ENCAVE_ENV : comme avant, migrée, aucune étiquette posée", async () => {
     const { b, url } = await nouvelleBase();
     await ajouterCave(b);
     await migrer(url, avecTemoin);
     expect(await existe(b, "temoin")).toBe(true);
     expect(await etiquette(b)).toEqual([]);
+  });
+
+  it.each(["production", "dev"] as const)("base étiquetée %s, sans ENCAVE_ENV : refus, sans avoir migré", async (nom) => {
+    const { b, url } = await nouvelleBase(vide);
+    await migrer(url, MIGRATIONS, nom);
+    await expect(migrer(url, avecTemoin)).rejects.toThrow(/ENCAVE_ENV n'est pas posée/);
+    expect(await existe(b, "temoin")).toBe(false);
   });
 
   it("une seule étiquette possible, et l'application ne la lit pas", async () => {

@@ -46,6 +46,7 @@ describe("contrôle des réglages", () => {
     ["dev avec une clé Stripe réelle", { ...DEV, STRIPE_SECRET_KEY: " sk_live_secret" }, "STRIPE_SECRET_KEY"],
     ["pas de base", { ...PRODUCTION, DATABASE_URL: "" }, "DATABASE_URL"],
     ["dev dont les liens mèneraient à la production", { ...DEV, ENCAVE_ADRESSE: "https://site.example/" }, "ENCAVE_ADRESSE"],
+    ["dev dont les liens mèneraient au www de la production", { ...DEV, ENCAVE_ADRESSE: "https://www.site.example" }, "ENCAVE_ADRESSE"],
     ["dev sans adresse à lui", { ...DEV, VERCEL_BRANCH_URL: undefined }, "ENCAVE_ADRESSE"],
     ["deux adresses de base qui ne mènent pas au même endroit", { ...PRODUCTION, DATABASE_URL_UNPOOLED: "postgres://u:motdepasse@ep-b.eu.neon.tech/encave" }, "DATABASE_URL_UNPOOLED"],
     ["une adresse directe vide", { ...PRODUCTION, DATABASE_URL_UNPOOLED: "" }, "DATABASE_URL_UNPOOLED"],
