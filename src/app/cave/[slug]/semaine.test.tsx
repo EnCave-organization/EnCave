@@ -25,8 +25,8 @@ const avec = (q: Record<string, string>) => ({ params, searchParams: Promise.res
 beforeEach(() => Object.assign(e, { validation: "en_attente", etat: "reservable" }));
 
 it.each([
-  ["publiee", "reservable", "Offre prête : elle sera visible dès que ta cave est vérifiée."],
-  ["publiee", "sans_creneau", /Offre prête.*créneau à venir.*ta cave.*vérifiée/],
+  ["publiee", "reservable", "Offre prête : elle sera visible une fois ta cave validée."],
+  ["publiee", "sans_creneau", /Offre prête.*créneau à venir.*ta cave.*validée/],
   ["publiee-sans-photo", "reservable", /Offre prête, mais la photo/],
 ])("S11 — cave en attente, %s (%s) : l'offre est prête, pas réservable", async (fait, etat, texte) => {
   e.etat = etat;
@@ -41,20 +41,20 @@ it("S11 — cave validée : les phrases ne changent pas", async () => {
   expect(screen.getByText("Offre publiée : les visiteurs peuvent la réserver.")).toBeVisible();
 });
 
-it.each([["en_attente", /^Aucune offre prête/, /quand ta cave est vérifiée, qu'elle est publiée/], ["validee", /^Aucune offre réservable/, /quand elle est publiée/]])("S11 — aucune offre avec un créneau, cave %s", async (validation, vide, pied) => {
+it.each([["en_attente", /^Aucune offre prête/, /quand ta cave est validée, qu'elle est publiée/], ["validee", /^Aucune offre réservable/, /quand elle est publiée/]])("S11 — aucune offre avec un créneau, cave %s", async (validation, vide, pied) => {
   Object.assign(e, { validation, etat: "sans_creneau" });
   render(await PageOffres(avec({})));
   expect(screen.getByText(vide)).toBeVisible();
   expect(screen.getByText(pied)).toBeVisible();
 });
 
-it.each([["en_attente", /est prête.*vérifiée/], ["validee", /est maintenant réservable/]])("S11 — premier créneau ajouté, cave %s", async (validation, texte) => {
+it.each([["en_attente", /est prête.*validée/], ["validee", /est maintenant réservable/]])("S11 — premier créneau ajouté, cave %s", async (validation, texte) => {
   e.validation = validation;
   render(await PageDisponibilites(avec({ fait: "horaire", avant: "sans_creneau" })));
   expect(screen.getByText(texte)).toBeVisible();
 });
 
-it.each([[false, "Ta première offre est prête", "Visible dès que ta cave est vérifiée."], [true, "Ta première offre est en ligne", "Fait."]])("S11 — « Pour aller plus loin », cave validée : %s", (publiee, titre, aide) => {
+it.each([[false, "Ta première offre est prête", "Visible une fois ta cave validée."], [true, "Ta première offre est en ligne", "Fait."]])("S11 — « Pour aller plus loin », cave validée : %s", (publiee, titre, aide) => {
   render(<ListePlusLoin slug="cave" publiee={publiee} liste={[{ cle: "offre", fait: true }]} />);
   expect(screen.getByText(titre)).toBeVisible();
   expect(screen.getByText(aide)).toBeVisible();
@@ -63,7 +63,7 @@ it.each([[false, "Ta première offre est prête", "Visible dès que ta cave est 
 it.each([["en_attente", 1], ["validee", 0]])("S11 — le lien et le code QR des réglages préviennent, cave %s", async (validation, n) => {
   e.validation = validation;
   render(await PageSite(avec({})));
-  expect(screen.queryAllByText(/dès que ta cave est vérifiée.*Attends avant de les partager/)).toHaveLength(n);
+  expect(screen.queryAllByText(/une fois ta cave validée.*Attends avant de les partager/)).toHaveLength(n);
 });
 
 it("V4 — retirer une fermeture demande une confirmation avant d'envoyer", () => {

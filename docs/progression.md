@@ -113,7 +113,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
-- Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
 - `src/db/reservations.test.ts`, « E3.9 — liste et recherche » (numéro « 1032 »), a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI. Piste (relecture de la PR 198) : la langue de la base d'essai, rouge avec la locale `C`, vert avec `C.UTF-8`. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts`, « E5.8 — un visiteur très rapide », instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts`, « glisser la réservation vers un autre créneau », a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
@@ -151,7 +150,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 27.12.2026 — L'alerte dessinée, les offres à télécharger
 - File « projet » : maquette de l'alerte sur le téléphone validée par Sam, annulations comprises (D-170). Dans « Mon compte », la cave télécharge aussi ses offres (D-169) : les conditions le promettaient.
-- Nouvelle offre : « Mes jours d'ouverture » coche les jours de la cave d'un toucher, rien n'est coché d'avance (D-171). Trois petites finitions restent dans la file « projet ».
+- Nouvelle offre : « Mes jours d'ouverture » coche les jours de la cave d'un toucher, rien n'est coché d'avance (D-171). Trois finitions venues des testeurs : toute la ligne d'un visiteur ouvre sa fiche, une demande refusée ne se dit plus « annulée », et le calendrier explique ses jours grisés. La file « projet » est vide.
 
 ### 27.12.2026 — Le logo d'EnCave
 - Sam : « ouais c'est top ». Le logo reste sur le dev jusqu'à ce qu'il demande une mise en production (D-174).

@@ -209,7 +209,9 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
       <li id={`r-${i.id}`} className={`ec-row guest${fait ? " is-done" : ""}`}>
         <div className="g-main">
           <div className="ec-row-title">
-            <Lien href={ficheDepuis(slug, i.id, `/cave/${slug}/aujourdhui`)}>{i.nom}</Lien>
+            <Lien className="cover" href={ficheDepuis(slug, i.id, `/cave/${slug}/aujourdhui`)}>
+              {i.nom}
+            </Lien>
             <span className="ec-tag" title={LIBELLES_LANGUE[i.langue]}>
               {i.langue.toUpperCase()}
             </span>
@@ -355,7 +357,9 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
           <h1 className="title-page">{libelleJour(jour)}</h1>
           {j.prochaine && (
             <p className="sum">
-              Prochaine visite : {libelleJour(j.prochaine.date, { debutDePhrase: false })}, {j.prochaine.heure}, {gere && `${j.prochaine.nom}, `}{pluriel(j.prochaine.personnes, "personne", "personnes")}
+              <Lien className="lnk jour-prochaine" href={ficheDepuis(slug, j.prochaine.id, `/cave/${slug}/aujourdhui`)}>
+                Prochaine visite : {libelleJour(j.prochaine.date, { debutDePhrase: false })}, {j.prochaine.heure}, {gere && `${j.prochaine.nom}, `}{pluriel(j.prochaine.personnes, "personne", "personnes")}
+              </Lien>
             </p>
           )}
           <p className="sum jour-resume">
@@ -389,7 +393,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
               <h2 className="ec-group-title" id="liste-du-jour">
                 Liste du jour <span>{attendues} pers.{la > 0 && ` · ${la} déjà là`}</span>
               </h2>
-              {fermeture && <p className="quiet">Fermé : {fermeture.motif}.</p>}
+              {fermeture && <p className="quiet jour-ferme">Fermé : {fermeture.motif}.</p>}
               {groupes.length ? (
                 <div className="slots">
                   {groupes.map((g) => (

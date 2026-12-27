@@ -399,6 +399,15 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     expect(m.sujet).toContain(`${sujet} · `);
     expect(m.texte).not.toMatch(interdit);
   });
+  it.each([
+    ["fr", "Votre demande est retirée", /réservation/],
+    ["de", "Ihre Anfrage wurde zurückgezogen", /Buchung|storniert/],
+    ["en", "Your request has been withdrawn", /booking|cancelled/i],
+  ] as const)("%s : retirer sa demande n'annule pas une réservation", (langue, sujet, interdit) => {
+    const m = rendreMessageVisiteur({ ...annulation, langue, details: { motif: "Demande du visiteur", retrait: true } });
+    expect(m.sujet).toContain(`${sujet} · `);
+    expect(m.texte).not.toMatch(interdit);
+  });
   it("S12 — le modèle de la cave garde la priorité ; un ancien message garde le texte actuel", () => {
     const depart = { sujet: "Ihre Buchung wurde storniert", texte: "Die untenstehende Buchung wurde storniert." };
     const refus = { motif: "Caveau fermé", refus: true };

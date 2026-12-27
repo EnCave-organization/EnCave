@@ -21,7 +21,7 @@ export async function PasHoraires({ cave, offreDemandee, erreur, refaire = false
   const modele = modeles.find((m) => m.type === offre.type && m.modeDisponibilite === offre.modeDisponibilite) ?? modeles.find((m) => m.modeDisponibilite === "reguliers");
   const existants = dispo.horaires.filter((h) => h.offreId === offre.id);
   // « Samedi 10 h, dimanche 15 h » : l'écran jours × heures en ferait quatre créneaux. On les garde tels quels, sauf si la cave veut les refaire.
-  const aGarder = !refaire && !memesHeuresChaqueJour(existants);
+  const aGarder = !refaire && !erreur && !memesHeuresChaqueJour(existants);
   const jours = existants.length ? [...new Set(existants.map((h) => h.jour))] : cave.joursOuverture?.length ? cave.joursOuverture : (modele?.joursProposes ?? []);
   const heures = existants.length ? [...new Set(existants.map((h) => h.heure))].sort() : (modele?.heuresProposees ?? []);
   return (

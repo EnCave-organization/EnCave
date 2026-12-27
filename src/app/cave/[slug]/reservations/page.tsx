@@ -85,7 +85,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
       <div className="head">
         <div>
           <h1 className="title-page">Réservations</h1>
-          <a className="ec-btn" href="#recherche">Rechercher</a>
+          <a className="ec-btn b-chercher" href="#recherche">Rechercher</a>
           <p className="sum">
             {/* Une recherche ou un filtre : le compteur dit ce que la liste montre (campagne métier du 3.12.2026). */}
             {(texte || offreId || date) && (
@@ -151,7 +151,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
             <span>Heure</span>
             <span>Visiteur</span>
             <span>Offre</span>
-            <span>Canal</span>
+            <span>Venue par</span>
             <span>État</span>
             <span className="c-end">Montant</span>
           </div>

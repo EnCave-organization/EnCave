@@ -13,7 +13,7 @@ import { FormulaireOffre, type ModeleAffiche } from "./formulaire-offre";
 export async function PasOffre({ cave, offreDemandee, dictee }: { cave: CaveConnectee; offreDemandee?: string; dictee: boolean }) {
   const [modeles, { offres, dispo }] = await Promise.all([listerModeles(), chargerCalendrier(cave.id)]);
   const existante = offres.find((o) => o.id === offreDemandee) ?? offres.find((o) => !o.archiveeLe) ?? null;
-  const affiches: ModeleAffiche[] = modeles.map((m) => ({ position: m.position, titre: m.titre, prixCentimes: m.prixCentimes, dureeMinutes: m.dureeMinutes, places: m.places }));
+  const affiches: ModeleAffiche[] = modeles.map((m) => ({ position: m.position, titre: m.titre, prixCentimes: m.prixCentimes, dureeMinutes: m.dureeMinutes, places: m.places, reguliers: m.modeDisponibilite === "reguliers" }));
   const horaires = existante?.statut === "brouillon" ? horairesEnClair(dispo.horaires.filter((h) => h.offreId === existante.id)) : "";
   const prix = existante?.prixCentimes;
   // La dictée revient sur cette même page, que Next garde à l'écran : la clé fait repartir les champs et le dictaphone de l'offre montrée, dans sa dernière version.

@@ -81,7 +81,7 @@ describe("E7.1 — la liste du jour", () => {
     expect(j.invites.map((i) => [i.heure, i.nom, i.langue, i.adultes, i.remarques])).toEqual([["10:00", "Katrin Weber", "de", 2, "Allergie aux noix"]]);
     expect(j.prochaine).toBeUndefined();
     const veille = await lireJournee(cave.id, "2026-12-07", b);
-    expect(veille.prochaine).toMatchObject({ date: MARDI, heure: "10:00", nom: "Katrin Weber", personnes: 2 });
+    expect(veille.prochaine).toMatchObject({ id: expect.any(String), date: MARDI, heure: "10:00", nom: "Katrin Weber", personnes: 2 });
     expect(j.offres.map((x) => x.id)).toEqual([o]);
     expect(j.demandes).toBe(1);
     expect(j.aTraiter).toEqual([]);

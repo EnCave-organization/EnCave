@@ -29,6 +29,8 @@ export type TextesModule = {
   places: (n: number) => string;
   plusQue: string;
   complet: string;
+  /** Légende du calendrier : un jour grisé (fermé, passé, trop proche, trop loin). « Non réservable » reste vrai dans tous ces cas. */
+  sansVisite: string;
   aucunCreneau: string;
   choisirJour: string;
   aucunJour: string;
@@ -88,6 +90,7 @@ export type TextesModule = {
   erreurPage: string;
   reessayer: string;
   voirReservation: string;
+  voirDemande: string;
   reverifiees: string;
   /** Une offre pas encore traduite, montrée dans le français de la cave. */
   enFrancais: string;
@@ -125,6 +128,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} ${n > 1 ? "places" : "place"}`,
     plusQue: "Plus que",
     complet: "Complet",
+    sansVisite: "Non réservable",
     aucunCreneau: "Aucun créneau ce jour-là.",
     choisirJour: "Choisissez un jour en gras.",
     aucunJour: "Aucun jour libre ce mois-ci.",
@@ -179,6 +183,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "Cette page n’a pas pu s’afficher.",
     reessayer: "Réessayer",
     voirReservation: "Voir ma réservation",
+    voirDemande: "Voir ma demande",
     reverifiees: "Les places viennent d'être vérifiées.",
     enFrancais: "En français",
     par: "Réservation par EnCave",
@@ -221,6 +226,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} ${n > 1 ? "Plätze" : "Platz"}`,
     plusQue: "Nur noch",
     complet: "Ausgebucht",
+    sansVisite: "Nicht buchbar",
     aucunCreneau: "An diesem Tag gibt es keinen Termin.",
     choisirJour: "Wählen Sie einen fett markierten Tag.",
     aucunJour: "In diesem Monat ist kein Tag frei.",
@@ -275,6 +281,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "Diese Seite konnte nicht angezeigt werden.",
     reessayer: "Erneut versuchen",
     voirReservation: "Meine Buchung ansehen",
+    voirDemande: "Meine Anfrage ansehen",
     reverifiees: "Die Plätze wurden soeben geprüft.",
     enFrancais: "Auf Französisch",
     par: "Buchung mit EnCave",
@@ -317,6 +324,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} left`,
     plusQue: "Only",
     complet: "Full",
+    sansVisite: "Not bookable",
     aucunCreneau: "No time slot on that day.",
     choisirJour: "Choose a day in bold.",
     aucunJour: "No free day this month.",
@@ -371,6 +379,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "This page couldn’t be displayed.",
     reessayer: "Try again",
     voirReservation: "See my booking",
+    voirDemande: "See my request",
     reverifiees: "Availability was just checked.",
     enFrancais: "In French",
     par: "Booking by EnCave",

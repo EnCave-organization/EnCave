@@ -73,7 +73,7 @@ it("au-delà de l'horizon des visiteurs, un jour qui a des créneaux garde son p
 it("dimanche sans créneau : le champ s'affiche, sans reprendre une heure que la cave n'a pas choisie", () => {
   render(saisie());
   allerLe(DIMANCHE);
-  expect(screen.getByText("Pas de créneau ce jour pour cette offre. Indique l'heure.")).toBeVisible();
+  expect(screen.getByText("Cette offre n'a pas d'heure prévue ce jour-là. Indique l'heure.")).toBeVisible();
   expect(champ()).toHaveValue("");
   expect(bouton()).toBeDisabled();
   taper("15:00");
@@ -133,30 +133,30 @@ it("jour fermé, puis places dépassées à cette heure : forcer est exigé, et 
   taper("16:30");
   expect(screen.queryByText(/Il reste/)).toBeNull();
   fireEvent.click(screen.getByLabelText("Un de plus (adultes)"));
-  expect(screen.getByText("Il reste 2 places sur ce créneau, pas 3.")).toBeVisible();
+  expect(screen.getByText("Il reste 2 places à cette heure, pas 3.")).toBeVisible();
   expect(bouton()).toBeDisabled();
-  fireEvent.click(screen.getByLabelText("Forcer la saisie"));
+  fireEvent.click(screen.getByLabelText("Inscrire quand même"));
   expect(bouton()).toBeEnabled();
   allerLe("2027-01-24");
   expect(screen.getByText("La cave est fermée ce jour-là.")).toBeVisible();
-  fireEvent.click(screen.getByLabelText("Forcer la saisie"));
+  fireEvent.click(screen.getByLabelText("Inscrire quand même"));
   expect(bouton()).toBeEnabled();
   taper("17:00");
-  expect(screen.getByLabelText("Forcer la saisie")).not.toBeChecked();
+  expect(screen.getByLabelText("Inscrire quand même")).not.toBeChecked();
 });
 it("prévient que le créneau de 15:00 reste ouvert en ligne à 14:30, pas à 17:30 ni au-delà de l'horizon des visiteurs", () => {
   render(saisie());
   autreHeure();
   taper("14:30");
-  const ligne = /Le créneau de 15:00 reste ouvert en ligne\. Bloque-le dans l'agenda si tu n'as pas la place pour les deux\./;
+  const ligne = /L'heure de 15:00 reste ouverte en ligne\. Bloque-la dans l'agenda si tu n'as pas la place pour les deux\./;
   expect(screen.getByText(ligne)).toBeVisible();
   taper("17:30");
-  expect(screen.queryByText(/reste ouvert en ligne/)).toBeNull();
+  expect(screen.queryByText(/reste ouverte en ligne/)).toBeNull();
 });
 it("au-delà de l'horizon des visiteurs : la date se choisit, sans annoncer un créneau en ligne", () => {
   render(saisie({ donnees: { ...donnees, horizon: "2027-01-15" }, heureVoulue: "14:30" }));
   expect(poste()).toMatchObject({ date: SAMEDI, heure: "14:30" });
-  expect(screen.queryByText(/reste ouvert en ligne/)).toBeNull();
+  expect(screen.queryByText(/reste ouverte en ligne/)).toBeNull();
   allerLe("2027-02-06");
   expect(poste()).toMatchObject({ date: "2027-02-06", heure: "14:30" });
 });

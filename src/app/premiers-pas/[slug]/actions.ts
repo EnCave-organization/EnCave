@@ -11,11 +11,10 @@ import { dicterOffre, ecrirePremiereOffre, lireOffre, OffreIntrouvable, OffrePer
 import { listerModeles } from "@/db/modeles";
 import { remplacerHoraires, SaisieCalendrierRefusee } from "@/db/calendrier";
 import { enregistrerPas1, noterLienCopie } from "@/db/premiers-pas";
-import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { DicteeImpossible } from "@/domaine/offres/dictee";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { MESSAGES_PAS } from "@/domaine/inscription/choix";
-import { pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
+import { modePremiereOffre, pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const page = (slug: string, pas: string, q = "") => `/premiers-pas/${slug}/${pas}${q}`;
@@ -68,7 +67,7 @@ export async function enregistrerPremiereOffre(slug: string, _avant: EtatPremier
     { ...depart, type },
   );
   if (!r.ok) return { erreurs: r.erreurs };
-  const mode = modele?.modeDisponibilite ?? existante?.modeDisponibilite ?? modeDisponibiliteParDefaut(r.saisie.type);
+  const mode = modePremiereOffre(existante, modele, r.saisie.type);
   let ecrite: Awaited<ReturnType<typeof ecrirePremiereOffre>>;
   try {
     ecrite = await ecrirePremiereOffre(c, r.saisie, { offreId: existante?.id ?? null, mode, version: texte(fd, "version") });
