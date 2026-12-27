@@ -145,6 +145,15 @@ test("ajouter une photo : refus expliqué sous le champ quand le stockage manque
   await expect(page.getByRole("alert").filter({ hasText: "stockage des photos" })).toBeVisible();
 });
 
+// 27.12.2026 (Sam) : le champ caché de la photo prenait le focus et faisait glisser toute l'application hors de l'écran.
+test("ajouter une photo : l'écran reste en place quand le champ prend le focus", async ({ page }) => {
+  await page.goto(CAVE);
+  await page.getByRole("link", { name: "Dégustation des cépages autochtones" }).first().click();
+  await page.getByLabel("Ajouter une photo").focus();
+  await expect(page.locator("label.photo--add")).toBeInViewport();
+  expect(await page.locator(".frame").evaluate((f) => f.scrollTop)).toBe(0);
+});
+
 // 3.6 : la photo se choisit dès la première étape. Sans stockage (CI), l'offre est créée quand même et le message le dit.
 test("nouvelle offre : choisir la photo dès l'étape 1, l'offre est créée même si la photo ne peut pas partir", async ({ page }) => {
   await page.goto(`${CAVE}/nouvelle`);

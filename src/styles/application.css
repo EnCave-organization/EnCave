@@ -20,7 +20,7 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 .ec-btn .ec-icon{width:16px;height:16px}
 .ec-btn--icon .ec-icon{width:18px;height:18px}
 .ec-chip:disabled{color:var(--ink-3);background:var(--surface-muted);border-color:var(--line);cursor:not-allowed;text-decoration:line-through}
-.frame{position:relative;flex:1;min-height:0;background:var(--surface);overflow:hidden;container:app/inline-size}
+.frame{position:relative;flex:1;min-height:0;background:var(--surface);overflow:hidden;overflow:clip;container:app/inline-size}
 /* ---- structure de l'application ---- */
 .app{height:100%;display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr)}
 .side{overflow:auto;padding-left:max(var(--space-3),env(safe-area-inset-left,0px))}

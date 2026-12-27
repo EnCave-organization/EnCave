@@ -65,4 +65,6 @@
 
 /* Visible seulement pour les lecteurs d'écran et le clavier */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Le champ caché reste dans son étiquette : sinon, au focus, le navigateur fait défiler l'écran jusqu'à lui. */
+label:has(> .sr-only){position:relative}
 .ec-btn:has(.sr-only:focus-visible){outline:2px solid var(--brand-text);outline-offset:2px}
