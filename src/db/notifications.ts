@@ -12,6 +12,7 @@ import { pourChaqueCave } from "./soir";
 import type { Cave } from "./offres";
 import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
 import { caves, membres, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
+import { empreinteMessages, empreinteModele, ReglagePerime } from "@/domaine/caves/empreinte";
 import { envoyerEmail, type Email } from "@/connecteurs/brevo/client";
 import { composerBilan, rendreBilan, type ChiffresCourriel } from "@/domaine/bilan/courriel";
 import { moisAEnvoyer } from "@/domaine/bilan/regles";
@@ -572,7 +573,8 @@ export function compterEnvois(caveId: string, b?: Base): Promise<{ etats: Record
 
 export class ReglageRefuse extends Error {}
 
-export function enregistrerModele(caveId: string, type: TypeMessage, langue: Langue, m: Modele, b?: Base): Promise<void> {
+/** `version` : l'empreinte affichée par le formulaire, refusée si le texte a changé depuis. Rend la nouvelle. */
+export function enregistrerModele(caveId: string, type: TypeMessage, langue: Langue, m: Modele, b?: Base, version?: string): Promise<string> {
   const sujet = m.sujet.trim();
   const texte = m.texte.trim();
   if (!sujet || !texte) return Promise.reject(new ReglageRefuse("Le sujet et le texte ne peuvent pas être vides."));
@@ -580,10 +582,15 @@ export function enregistrerModele(caveId: string, type: TypeMessage, langue: Lan
   return avecCave(
     caveId,
     async (tx) => {
+      // Le verrou sur la cave : tant que le texte de départ n'est pas réécrit, il n'y a pas de ligne à verrouiller.
+      await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, caveId)).for("no key update");
+      const [perso] = await tx.select().from(modelesMessages).where(and(eq(modelesMessages.type, type), eq(modelesMessages.langue, langue)));
+      if (version !== undefined && version !== empreinteModele(perso ?? MODELES_DEPART[type][langue])) throw new ReglagePerime();
       await tx
         .insert(modelesMessages)
         .values({ caveId, type, langue, sujet, texte })
         .onConflictDoUpdate({ target: [modelesMessages.caveId, modelesMessages.type, modelesMessages.langue], set: { sujet, texte, modifieLe: new Date() } });
+      return empreinteModele({ sujet, texte });
     },
     b,
   );
@@ -599,11 +606,13 @@ export function retablirModele(caveId: string, type: TypeMessage, langue: Langue
   );
 }
 
+/** `version` : l'empreinte affichée par le formulaire, refusée si ces réglages ont changé depuis. Rend la nouvelle. */
 export function enregistrerReglagesMessages(
   caveId: string,
   s: { email: string; telephone: string; signature: string; alertes: TypeAlerte[]; bilanDuMois?: boolean; lienAvisGoogle?: string },
   b?: Base,
-): Promise<void> {
+  version?: string,
+): Promise<string> {
   const telephone = refusTelephoneCave(s.telephone);
   if (telephone) return Promise.reject(new ReglageRefuse(telephone));
   const email = s.email.trim().toLowerCase();
@@ -614,12 +623,16 @@ export function enregistrerReglagesMessages(
   return avecCave(
     caveId,
     async (tx) => {
-      await tx
+      const [avant] = await tx.select().from(caves).where(eq(caves.id, caveId)).for("no key update");
+      if (version !== undefined && version !== empreinteMessages(avant)) throw new ReglagePerime();
+      const [apres] = await tx
         .update(caves)
         .set({ email: email || null, telephone: s.telephone.trim() || null, signature: s.signature.trim(), alertes: s.alertes, bilanDuMois: s.bilanDuMois, ...(avis !== undefined && { lienAvisGoogle: avis }) })
-        .where(eq(caves.id, caveId));
+        .where(eq(caves.id, caveId))
+        .returning();
       // E4.8 — Bilan arrêté : celui qui attendait un nouvel essai ne part plus.
       if (s.bilanDuMois === false) await tx.delete(messagesCave).where(and(eq(messagesCave.type, "bilan"), inArray(messagesCave.etat, ["a_envoyer", "echec"])));
+      return empreinteMessages(apres);
     },
     b,
   );

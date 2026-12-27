@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, asc, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
@@ -26,6 +26,7 @@ import {
   validerReponse,
   type Entrant,
 } from "./demandes";
+import { empreinteReponse } from "@/domaine/caves/empreinte";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
 import { AnalyseImpossible, type Analyse, type Analyseur } from "@/domaine/demandes/analyse";
 import { signerFormulaire } from "@/domaine/module/regles";
@@ -263,6 +264,42 @@ describe("E6.5 — valider la réponse", () => {
     expect(d).toMatchObject({ etat: "brouillon", reponse: "[de] Oui, nous avons un parking.", reponseFr: "Oui, nous avons un parking." });
     const v = await validerReponse(caveA, id, d.reponse!, "Claire", { maintenant: MAINTENANT, b });
     expect(v.etat).toBe("repondue");
+  });
+});
+
+describe("Deux écrans ouverts sur la même demande", () => {
+  const traduire = async (t: string) => `[de] ${t}`;
+  const affichee = async (id: string) => empreinteReponse((await lireDemande(caveA.id, id, b))!);
+
+  it("l'ancien brouillon ne part plus après qu'un collègue a réécrit la réponse ; la version relue part", async () => {
+    const { id } = (await recevoir(caveA, { langue: "de" })) as { id: string };
+    const ancien = (await lireDemande(caveA.id, id, b))!;
+    const version = empreinteReponse(ancien);
+    await preparerReponse(caveA.id, id, "Désolé, le caveau est fermé.", traduire, b, version);
+    await expect(validerReponse(caveA, id, ancien.reponse!, "Claire", { maintenant: MAINTENANT, b, version })).rejects.toThrow(/changé/);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "brouillon", reponse: "[de] Désolé, le caveau est fermé.", envoi: null, reponduLe: null });
+    expect(await validerReponse(caveA, id, "[de] Désolé, le caveau est fermé.", "Claire", { maintenant: MAINTENANT, b, version: await affichee(id) })).toMatchObject({ etat: "repondue" });
+  });
+
+  it("réécrire depuis un écran dépassé n'écrase pas la réponse du collègue, et n'appelle pas l'IA", async () => {
+    const { id } = (await recevoir(caveA, { categorie: "question", langue: "de" })) as { id: string };
+    const version = await affichee(id);
+    await preparerReponse(caveA.id, id, "Oui, un parking.", traduire, b, version);
+    const traducteur = vi.fn(traduire);
+    await expect(preparerReponse(caveA.id, id, "Non.", traducteur, b, version)).rejects.toThrow(/changé/);
+    expect(traducteur).not.toHaveBeenCalled();
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reponse: "[de] Oui, un parking." });
+  });
+
+  it("le collègue enregistre pendant la traduction : sa réponse reste", async () => {
+    const { id } = (await recevoir(caveA, { categorie: "question", langue: "de" })) as { id: string };
+    const version = await affichee(id);
+    const lente = async (t: string) => {
+      await preparerReponse(caveA.id, id, "Oui, un parking.", traduire, b, version);
+      return traduire(t);
+    };
+    await expect(preparerReponse(caveA.id, id, "Non.", lente, b, version)).rejects.toThrow(/changé/);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reponse: "[de] Oui, un parking." });
   });
 });
 

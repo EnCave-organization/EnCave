@@ -78,6 +78,8 @@ test("Réglages, Page de la cave : une adresse qui n'en est pas une est refusée
 for (const { nom, adresse, champ, enregistre } of [
   { nom: "la page de la cave", adresse: "/cave/trois-murets/reglages/presentation", champ: "En français", enregistre: "Page enregistrée." },
   { nom: "les mentions légales", adresse: "/cave/trois-murets/reglages/paiement", champ: "Tes conditions (facultatif)", enregistre: "Mentions enregistrées." },
+  { nom: "les réglages des messages", adresse: "/cave/trois-murets/reglages/messages", champ: "Signature", enregistre: "Réglages enregistrés." },
+  { nom: "un modèle de message", adresse: "/cave/trois-murets/reglages/messages/rappel/en", champ: "Sujet", enregistre: "Modèle enregistré." },
 ])
   test(`deux onglets sur ${nom} : l'ancien n'écrase rien`, async ({ page, context }) => {
     const ancien = await context.newPage();
@@ -103,3 +105,30 @@ for (const { nom, adresse, champ, enregistre } of [
     await page.reload();
     await expect(page.getByLabel(champ)).toHaveValue(depart);
   });
+
+test("Réglages, Messages : un numéro refusé laisse toute la saisie à l'écran", async ({ page }) => {
+  await page.goto("/cave/trois-murets/reglages/messages");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Signature").fill("Claire et Pierre");
+  await page.getByText("Résumé de demain, chaque soir").click();
+  await page.getByLabel("Téléphone").fill("027 55");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.locator(".banner[role=alert]")).toContainText("numéro");
+  await expect(page.getByLabel("Téléphone")).toHaveValue("027 55");
+  await expect(page.getByLabel("Signature")).toHaveValue("Claire et Pierre");
+  await expect(page.getByRole("checkbox", { name: "Résumé de demain, chaque soir" })).not.toBeChecked();
+});
+
+test("Modèle de message : « Revenir au texte de départ » remet le champ à jour, deux fois de suite", async ({ page }) => {
+  await page.goto("/cave/trois-murets/reglages/messages/devis/en");
+  await page.waitForLoadState("networkidle");
+  const sujet = page.getByLabel("Sujet");
+  const depart = await sujet.inputValue();
+  for (const texte of ["First", "Second"]) {
+    await sujet.fill(texte);
+    await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await page.getByRole("button", { name: "Revenir au texte de départ" }).click();
+    await expect(sujet).toHaveValue(depart);
+    await expect(page.getByRole("button", { name: "Revenir au texte de départ" })).toHaveCount(0);
+  }
+});

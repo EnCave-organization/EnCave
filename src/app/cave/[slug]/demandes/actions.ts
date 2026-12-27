@@ -33,6 +33,7 @@ function expedierBientot(caveId: string) {
 const ERREURS = {
   vide: "vide",
   deja: "deja",
+  changee: "changee",
   creneau: "creneau",
   traduction: "traduction",
   introuvable: "introuvable",
@@ -45,6 +46,7 @@ function cleErreur(e: unknown): string | null {
   const m = e.message;
   if (m.includes("vide")) return ERREURS.vide;
   if (m.includes("déjà")) return ERREURS.deja;
+  if (m.includes("changé")) return ERREURS.changee;
   if (m.includes("proposé") || m.includes("confirmation")) return ERREURS.creneau;
   if (m.includes("Réessaie")) return ERREURS.traduction;
   return ERREURS.introuvable;
@@ -90,7 +92,7 @@ export async function envoyerReponse(slug: string, id: string, fd: FormData) {
   await faire(
     boite(slug, id),
     async () => {
-      const r = await validerReponse(c, id, texte(fd, "reponse"), c.acces.nom);
+      const r = await validerReponse(c, id, texte(fd, "reponse"), c.acces.nom, { version: texte(fd, "version") });
       if (r.etat === "a_la_main") return `${boite(slug, id)}?fait=remplis`;
       expedierBientot(c.id);
       // Refonte : la réponse partie, on revient à la liste ; le message rouvre la demande.
@@ -113,12 +115,12 @@ export async function ecrireReponse(slug: string, id: string, fd: FormData) {
       if (!d) throw new DemandeRefusee("Cette demande n'existe pas.");
       const ecrit = texte(fd, "reponse");
       if (d.langue === LANGUE_DE_SAISIE) {
-        await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter);
+        await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter, undefined, texte(fd, "version"));
         const r = await validerReponse(c, id, ecrit, c.acces.nom);
         if (r.etat !== "a_la_main") expedierBientot(c.id);
         return `${boite(slug)}?fait=envoyee&d=${id}`;
       }
-      await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter);
+      await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter, undefined, texte(fd, "version"));
       return `${boite(slug, id)}?fait=traduite`;
     },
     slug,

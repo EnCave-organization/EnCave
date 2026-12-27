@@ -104,3 +104,28 @@ for (const francais of [null, "Bonjour, samedi à 10:00."]) test(`une propositio
     await base.end();
   }
 });
+
+test("deux écrans sur la même demande : l'ancien brouillon ne part pas, la dernière version s'affiche", async ({ page }) => {
+  const base = new Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://postgres@localhost:5432/encave_e2e" });
+  const id = crypto.randomUUID();
+  try {
+    await base.query(`insert into demandes (id, cave_id, canal, expediteur_contact, texte, etat, langue, reponse, reponse_fr)
+      select $1, id, 'email', 'exemple@example.org', 'Parkplatz?', 'brouillon', 'de', 'Ja, ein Parkplatz.', 'Oui, un parking.'
+      from caves where slug = 'trois-murets'`, [id]);
+    await page.goto(CAVE + "/demandes/" + id);
+    const reponse = page.getByLabel("Réponse au visiteur");
+    await reponse.fill("Ja, zwei Parkplätze.");
+    // Un collègue réécrit la réponse depuis son téléphone.
+    await base.query("update demandes set reponse = 'Nein, leider nicht.', reponse_fr = 'Non, désolé.' where id = $1", [id]);
+    await page.getByRole("button", { name: "Envoyer la réponse" }).click();
+    await expect(page.getByText(/Cette réponse a été réécrite entre-temps/)).toBeVisible();
+    await expect(reponse).toHaveValue("Nein, leider nicht.");
+    expect((await base.query("select etat, envoi from demandes where id = $1", [id])).rows[0]).toEqual({ etat: "brouillon", envoi: null });
+    await page.getByRole("button", { name: "Envoyer la réponse" }).click();
+    await expect(page.getByText("Réponse validée. Mode essai : elle est prête, mais rien ne part.")).toBeVisible();
+    expect((await base.query("select reponse from demandes where id = $1", [id])).rows[0].reponse).toBe("Nein, leider nicht.");
+  } finally {
+    await base.query("delete from demandes where id = $1", [id]);
+    await base.end();
+  }
+});
