@@ -23,6 +23,17 @@ test.describe("E7 — Jour J et suivi", () => {
     await sansDefilementHorizontal(page);
   });
 
+  test("toute la ligne d'un visiteur ouvre sa fiche, pas l'espace entre « Arrivé » et « Absent »", async ({ page }) => {
+    await page.goto(`${CAVE}/aujourdhui`);
+    const james = page.locator("li.guest", { has: page.getByRole("link", { name: "James Carter" }) });
+    const [arrive, absent] = [(await james.getByRole("button", { name: "Arrivé" }).boundingBox())!, (await james.getByRole("button", { name: "Absent" }).boundingBox())!];
+    await page.mouse.click((arrive.x + arrive.width + absent.x) / 2, arrive.y + arrive.height / 2);
+    await expect(page).toHaveURL(/aujourdhui$/);
+    const ligne = (await james.locator(".g-main").boundingBox())!;
+    await page.mouse.click(ligne.x + ligne.width - 4, ligne.y + ligne.height - 4);
+    await expect(page).toHaveURL(/\/reservations\//);
+  });
+
   test("cocher l'arrivée d'un geste, puis noter ce qu'ils ont aimé ; un absent ne reçoit rien", async ({ page }) => {
     await page.goto(`${CAVE}/aujourdhui`);
     const james = page.locator("li.guest", { has: page.getByRole("link", { name: "James Carter" }) });

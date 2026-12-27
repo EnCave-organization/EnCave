@@ -49,6 +49,9 @@ select.ec-input{appearance:none;padding-right:34px;background-image:linear-gradi
 
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6);flex-wrap:wrap;margin-top:28px}
 .title-page{font-stretch:110%}
+.title-page + .ec-btn{margin-top:var(--space-3)}
+/* À l'ordinateur, le champ de recherche est juste en dessous : le raccourci ne sert qu'au téléphone. */
+@container app (min-width:900px){.b-chercher{display:none}}
 .sum{margin-top:6px;color:var(--ink-2)}
 .sum b{color:var(--ink);font-weight:600}
 .acts{display:flex;gap:var(--space-2);flex-wrap:wrap}

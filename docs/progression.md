@@ -112,7 +112,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
-- Réservations à 1280 px : le lien « Rechercher » (`src/app/cave/[slug]/reservations/page.tsx:88`) reste affiché sous le titre, juste au-dessus du champ de recherche. À réserver au téléphone.
 - `src/db/reservations.test.ts`, « E3.9 — liste et recherche » (numéro « 1032 »), a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI. Piste (relecture de la PR 198) : la langue de la base d'essai, rouge avec la locale `C`, vert avec `C.UTF-8`. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts`, « E5.8 — un visiteur très rapide », instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts`, « glisser la réservation vers un autre créneau », a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».

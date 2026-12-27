@@ -54,7 +54,7 @@ export type Journee = {
   nonPartis: NonParti[];
   /** Les messages reçus par l'assistant et pas encore traités (E6). */
   demandes: number;
-  prochaine?: Pick<ATraiter, "date" | "heure" | "nom" | "personnes">;
+  prochaine?: Pick<ATraiter, "id" | "date" | "heure" | "nom" | "personnes">;
 };
 
 /** E7.1 — Tout ce que la page « Aujourd'hui » montre, en une transaction. */
@@ -89,7 +89,7 @@ export function lireJournee(caveId: string, date: string, b?: Base, maintenant =
         .orderBy(asc(reservations.heure), asc(reservations.creeeLe));
       const [prochaine] = invites.length ? [] : await tx
         .select({
-          date: reservations.date, heure: reservations.heure, nom: visiteurs.nom,
+          id: reservations.id, date: reservations.date, heure: reservations.heure, nom: visiteurs.nom,
           personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int`,
         })
         .from(reservations)
