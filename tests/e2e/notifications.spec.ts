@@ -1,3 +1,4 @@
+import { deuxOnglets } from "./aide-onglets";
 import { expect, test, type Page } from "@playwright/test";
 import { creerOffreEnEtapes, jourOuvert } from "./aide-offre";
 
@@ -161,4 +162,51 @@ test("E4.8 — le bilan du mois : coché par défaut, décoché il le reste, pui
   await page.getByText("Bilan du mois, le 1er").click();
   await enregistrer();
   await expect(bilan).toBeChecked();
+});
+
+// Tous les essais qui enregistrent Réglages, Messages vivent dans ce fichier : deux fichiers joués en même temps se refuseraient l'un l'autre.
+test("réglages : le lien d'avis Google se colle une fois ; un lien faux est refusé", async ({ page }) => {
+  await page.goto(`${CAVE}/reglages/messages`);
+  const champ = page.getByLabel("Lien pour laisser un avis Google");
+  // Le navigateur refuse déjà ce qui n'est pas une adresse ; EnCave refuse en plus ce qui n'est pas https.
+  await champ.fill("http://exemple.ch/avis");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
+  await expect(page.getByText(/Ce lien d'avis n'est pas valable/)).toBeVisible();
+  await page.getByLabel("Lien pour laisser un avis Google").fill("https://g.page/r/trois-murets/review");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
+  await expect(page.getByText("Réglages enregistrés.")).toBeVisible();
+  await expect(page.getByLabel("Lien pour laisser un avis Google")).toHaveValue("https://g.page/r/trois-murets/review");
+});
+
+for (const { nom, ...formulaire } of [
+  { nom: "les réglages des messages", adresse: "/cave/trois-murets/reglages/messages", champ: "Signature", enregistre: "Réglages enregistrés." },
+  { nom: "un modèle de message", adresse: "/cave/trois-murets/reglages/messages/rappel/en", champ: "Sujet", enregistre: "Modèle enregistré." },
+])
+  test(`deux onglets sur ${nom} : l'ancien n'écrase rien`, ({ page, context }) => deuxOnglets(page, context, formulaire));
+
+test("Réglages, Messages : un numéro refusé laisse toute la saisie à l'écran", async ({ page }) => {
+  await page.goto("/cave/trois-murets/reglages/messages");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Signature").fill("Claire et Pierre");
+  await page.getByText("Résumé de demain, chaque soir").click();
+  await page.getByLabel("Téléphone").fill("027 55");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.locator(".banner[role=alert]")).toContainText("numéro");
+  await expect(page.getByLabel("Téléphone")).toHaveValue("027 55");
+  await expect(page.getByLabel("Signature")).toHaveValue("Claire et Pierre");
+  await expect(page.getByRole("checkbox", { name: "Résumé de demain, chaque soir" })).not.toBeChecked();
+});
+
+test("Modèle de message : « Revenir au texte de départ » remet le champ à jour, deux fois de suite", async ({ page }) => {
+  await page.goto("/cave/trois-murets/reglages/messages/devis/en");
+  await page.waitForLoadState("networkidle");
+  const sujet = page.getByLabel("Sujet");
+  const depart = await sujet.inputValue();
+  for (const texte of ["First", "Second"]) {
+    await sujet.fill(texte);
+    await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await page.getByRole("button", { name: "Revenir au texte de départ" }).click();
+    await expect(sujet).toHaveValue(depart);
+    await expect(page.getByRole("button", { name: "Revenir au texte de départ" })).toHaveCount(0);
+  }
 });
