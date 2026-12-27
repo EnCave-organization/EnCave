@@ -90,6 +90,7 @@ export type TextesModule = {
   erreurPage: string;
   reessayer: string;
   voirReservation: string;
+  voirDemande: string;
   reverifiees: string;
   /** Une offre pas encore traduite, montrée dans le français de la cave. */
   enFrancais: string;
@@ -182,6 +183,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "Cette page n’a pas pu s’afficher.",
     reessayer: "Réessayer",
     voirReservation: "Voir ma réservation",
+    voirDemande: "Voir ma demande",
     reverifiees: "Les places viennent d'être vérifiées.",
     enFrancais: "En français",
     par: "Réservation par EnCave",
@@ -279,6 +281,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "Diese Seite konnte nicht angezeigt werden.",
     reessayer: "Erneut versuchen",
     voirReservation: "Meine Buchung ansehen",
+    voirDemande: "Meine Anfrage ansehen",
     reverifiees: "Die Plätze wurden soeben geprüft.",
     enFrancais: "Auf Französisch",
     par: "Buchung mit EnCave",
@@ -376,6 +379,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "This page couldn’t be displayed.",
     reessayer: "Try again",
     voirReservation: "See my booking",
+    voirDemande: "See my request",
     reverifiees: "Availability was just checked.",
     enFrancais: "In French",
     par: "Booking by EnCave",

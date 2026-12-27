@@ -132,7 +132,8 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           )}
         </dl>
         {r.etat === "annulee" && <p className="visiteur-note">{phraseSansVisite(l, r)}</p>}
-        {terminee && <p className="visiteur-note">{T.passee}</p>}
+        {/* Une demande restée sans réponse n'a pas eu de visite : on ne remercie pas d'être venu. */}
+        {terminee && <p className="visiteur-note">{demande ? T.demandeInactive : T.passee}</p>}
         {r.statut === "a_payer" && (
           <a className="ec-btn ec-btn--primary visiteur-bouton" href={`/r/${slug}/payer/${jeton}?lang=${l}`}>
             {TEXTES_MODULE[l].paiementTitre}

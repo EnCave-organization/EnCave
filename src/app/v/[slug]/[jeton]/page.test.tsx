@@ -71,6 +71,13 @@ it("un doublon écarté par la cave ne se lit pas comme un refus", async () => {
   expect(screen.queryByText(/n'a pas pu accepter/)).toBeNull();
 });
 
+it("une demande restée sans réponse, le lendemain : pas de « merci de votre venue »", async () => {
+  r = { ...visite, statut: "demandee" };
+  await ouvrir("2027-01-06T09:00:00+01:00");
+  expect(screen.getByText("Cette demande n'est plus active.")).toBeVisible();
+  expect(screen.queryByText(/a eu lieu/)).toBeNull();
+});
+
 it("une demande en attente se retire, elle ne s'annule pas", async () => {
   r = { ...visite, etat: "attente", statut: "demandee" };
   await ouvrir("2027-01-04T09:00:00+01:00");

@@ -76,7 +76,7 @@ export default async function PageMerci({ params, searchParams }: PageProps<"/r/
         <div className="mod-foot mod-foot--center">
           {r && jeton && (
             <a className="mod-btn" href={`/v/${slug}/${jeton[0]}`} target="_blank" rel="noopener noreferrer">
-              {T.voirReservation}
+              {r.statut === "demandee" || r.jamaisConfirmee ? T.voirDemande : T.voirReservation}
             </a>
           )}
           <Lien className="mod-btn mod-btn--quiet" href={adresse(slug, etat)}>
