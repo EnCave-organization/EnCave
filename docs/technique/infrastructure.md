@@ -89,7 +89,7 @@ La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` pu
 3. Relancer avec `--confirmer`. Les fichiers JSON vont dans le dossier donné, puis tout est effacé. Il reste une ligne « Cave fermée » et un journal sans nom.
 4. Faire à la main ce que la commande affiche : Stripe, WhatsApp, agendas, historique de Brevo.
 5. Noter la fermeture dans [[sauvegarde]], « Fermetures des 30 derniers jours ».
-6. Le lendemain, relancer une fois avec `fermee-<id>`, que la commande a affiché : un message arrivé pendant la fermeture part aussi.
+6. Le lendemain, relancer une fois `pnpm cave:fermer fermee-<id> <autre dossier> --confirmer` : un message ou un réglage enregistré pendant la fermeture part aussi. Sans `--confirmer`, la liste ne montre pas un réglage réécrit.
 
 Pour s'entraîner : `scripts/terrain-essai.sh fermer <slug> <dossier> [--confirmer]`. **Avant la première vraie fermeture**, l'essayer sur une branche Neon : elle n'a tourné que sur une base locale. **Jamais le `BLOB_READ_WRITE_TOKEN` de production sur une copie de la base :** les identifiants sont les mêmes, les vraies photos partiraient. Prendre un stockage d'essai, ou une cave factice sans photo créée sur la branche, sans jeton.
 
