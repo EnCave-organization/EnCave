@@ -1202,9 +1202,9 @@ maj: 2026-12-27
 **Statut :** active
 
 ## D-174 · 27.12.2026 · La mise en production vient de Sam, un thread s'arrête au dev
-**Décision :** (1) Un thread ou une routine a fini quand son travail est dans `main` et contrôlé sur dev.encave.ch. (2) Personne ne demande à Sam de mettre en production, ni par une carte, ni par une phrase. (3) Une mise en production part seulement quand Sam la demande, plus sur décision du chef de cave. Exception inchangée : une panne chez une cave se répare sans attendre.
+**Décision :** (1) Un thread ou une routine a fini quand son travail est dans `main` et contrôlé sur dev.encave.ch. (2) Personne ne demande à Sam de mettre en production, ni par une carte, ni par une phrase. (3) Une mise en production part seulement quand Sam la demande, plus sur décision du chef de cave. Exception inchangée : une panne chez une cave se répare sans attendre. (4) Une faille, une fuite entre caves ou une erreur d'argent encore présente sur encave.ch se signale à Sam en une ligne, sans lui demander de mettre en production.
 **Pourquoi :** « les agent n'ont pas à me demander de mettre en prod à chaque fois, je le fais quand je penses que c'est bien » (Sam, 27.12.2026).
 **Alternatives écartées :** laisser le chef de cave décider quand c'est stable (D-167) : Sam veut choisir le moment.
 **Remplace :** D-166, point 2, et D-167, point 4, pour qui décide.
-**Décidé par :** Sam pour le fond, dans la phrase citée ; agent pour ce qu'il en a tiré : le contrôle sur dev.encave.ch, la fin de la décision par le chef de cave, et l'exception de la panne, reprise de D-141 et D-167.
+**Décidé par :** Sam pour le fond, dans la phrase citée ; agent pour ce qu'il en a tiré : le contrôle sur dev.encave.ch, la fin de la décision par le chef de cave, le point 4, et l'exception de la panne, reprise de D-141 et D-167.
 **Statut :** active
