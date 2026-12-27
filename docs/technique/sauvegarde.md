@@ -15,7 +15,7 @@ maj: 2026-12-26
 |---|---|
 | Quand | chaque nuit, prévue à 2 h 17 l'hiver et 3 h 17 l'été, mais GitHub la lance parfois des heures plus tard (8 h 38 le 25.12.2026), et à la demande (Actions, « Sauvegarde », « Run workflow ») |
 | Quoi | toute la base Neon de production : caves, offres, réservations, visiteurs, messages, paiements, journal |
-| Où | en artefact du dépôt GitHub (privé), un fichier `encave.dump.gpg` par nuit |
+| Où | en artefact du dépôt GitHub (public : tout compte GitHub peut télécharger le fichier chiffré), un fichier `encave.dump.gpg` par nuit |
 | Combien de temps | 30 jours, puis GitHub l'efface |
 | Chiffrement | AES-256 avec ta phrase secrète, **avant** de quitter la machine du job |
 | Preuve | chaque nuit, la copie est déchiffrée et restaurée dans un Postgres jetable ; comparée à la base : nombre de tables, de politiques, de caves, de réservations, et sécurité des lignes (activée, forcée) table par table |

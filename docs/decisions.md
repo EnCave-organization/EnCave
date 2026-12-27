@@ -1147,3 +1147,12 @@ maj: 2026-12-27
 **Précise :** D-030, D-112, D-148.
 **Décidé par :** Sam (« oui all good », 27.12.2026) pour montrer la page ; agent pour son contenu.
 **Statut :** active
+
+## D-166 · 27.12.2026 · Production et dev séparés : une application, deux branches, deux bases
+**Décision :** (1) encave.ch suit la branche `production`, avec une base neuve. (2) dev.encave.ch suit `main`, avec la base d'aujourd'hui, et sert aussi de test. (3) Une seule application Vercel, avec deux domaines. (4) Chaque PR terminée part dans `main` ; une mise en production se fait à la demande de Sam ou sur décision du chef de cave, sans jour fixe, quand c'est stable sur le dev. Rien du vendredi midi au dimanche soir, sauf une panne chez une cave. Les routines ne touchent pas à `production`. (5) Chaque base porte une étiquette, contrôlée avant toute migration. (6) En production, une démo privée : Sam seul entre dans son bureau, et son adresse ne se devine pas.
+**Pourquoi :** Sam veut construire sans risquer ce que voit une cave, et montrer l'application sans ouvrir la démo à tout le monde.
+**Alternatives écartées :** deux applications Vercel (clés mieux séparées, préférées par l'avis sécurité, mais deux endroits à régler) ; vider la base actuelle (sans retour possible) ; une vraie inscription pour la cave de Sam (vide, et visible dans Google).
+**Limites :** l'étiquette est lue au build, pas à l'exécution. Une variable mal cochée dans Vercel peut encore donner une clé de production au dev. Marche à suivre et état : [[technique/separation-prod-dev]].
+**Précise :** D-044, D-141.
+**Décidé par :** Sam (flux git, une seule application, « je suis d'accord avec tout », 27.12.2026) ; agent pour l'étiquette et la démo privée.
+**Statut :** active ; la bascule reste à faire

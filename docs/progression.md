@@ -32,6 +32,7 @@ maj: 2026-12-27
 ## Prochaines actions
 
 **Agents**
+- [ ] **Séparer la production et le dev (D-166)** : code prêt, bascule à faire avec Sam, dans l'ordre de [[technique/separation-prod-dev]]. Ensuite : sauvegarde sur la nouvelle base, vidéo du jour, routines, liens des parcours de test.
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les corrections de l'application sont faites ; la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **La file des codeurs** (D-152), en tête de [[produit/prochains-sujets]] : les sept PR de [[produit/plans/mvp-suite]] sont faites. Les finitions du premier mois aussi (26.12.2026). L'export des réservations et des visiteurs (D-163) et la fermeture d'un compte (D-164) aussi. Ensuite, un numéro de réservation propre à chaque cave, avant la deuxième, pour « Avancer la roadmap ».
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore : les conditions le promettent, il ne sort qu'en JSON.
