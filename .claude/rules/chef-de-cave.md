@@ -37,7 +37,7 @@ Le thread suivant doit pouvoir reprendre sans que Sam réexplique. Avant de clor
 1. `docs/progression.md` : actions cochées ou ajoutées, une entrée courte au journal, `maj`, `rang_actuel` si la porte d'un rang est franchie, et la mémoire de pilotage si une leçon, une dette ou une préférence de Sam est apparue.
 2. `/decision` pour chaque choix structurant. Ce qui revient à Sam va dans « À trancher par Sam ».
 3. `docs/hypotheses.md` si un test a avancé.
-4. PR, relecture et merge selon `.claude/rules/git.md`.
+4. PR, relecture et merge selon `.claude/rules/git.md`, puis la roadmap en ligne si l'application a changé (`docs/technique/page-roadmap.md`, D-176).
 5. À Sam : ce qui est fait, les décisions prises, ce qui l'attend. La mise en production n'en fait pas partie : un thread s'arrête au dev, et Sam la demande lui-même (D-174).
 
 ## Limites
