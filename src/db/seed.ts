@@ -4,7 +4,8 @@
  * le code des écrans : tout passe par la base.
  *
  * `pnpm db:seed` : crée la cave si elle n'existe pas (sans rien toucher sinon).
- * Ne fait rien si la variable ENCAVE_DEMO n'est pas à « oui » (réglée dans Vercel et en CI).
+ * Ne fait rien si la variable ENCAVE_DEMO n'est pas à « oui » (réglée en dev et en CI), sauf démo privée :
+ * ENCAVE_DEMO_SLUG et ENCAVE_DEMO_EMAIL créent la même cave à une adresse secrète, avec cette personne pour seul membre.
  * `pnpm db:seed --reset` : efface ses offres et les recrée.
  */
 import { and, eq, notInArray } from "drizzle-orm";
@@ -20,6 +21,8 @@ import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
 import { montantReservation } from "@/domaine/reservations/regles";
 import { referenceSimulee } from "@/connecteurs/paiement/prestataire";
 import type { Langue } from "@/domaine/offres/choix";
+import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
+import type { Role } from "@/domaine/connexion/choix";
 
 const CAVE = {
   slug: "trois-murets",
@@ -65,15 +68,30 @@ export const EQUIPE_DEMO = [
   { email: "lea@trois-murets.example", nom: "Léa", role: "accueil" as const },
 ];
 
+type Demo = { slug: string; equipe: { email: string; nom: string; role: Role }[] };
+
+/** Où vit la cave fictive et qui y entre. Une erreur ne répète jamais l'adresse secrète ni l'e-mail. */
+export function demoReglee(env: Record<string, string | undefined> = process.env): Demo {
+  const slug = env.ENCAVE_DEMO_SLUG?.trim() ?? "";
+  const email = normaliserEmail(env.ENCAVE_DEMO_EMAIL ?? "");
+  if (!slug && !email) return { slug: CAVE.slug, equipe: EQUIPE_DEMO };
+  if (!slug || !email) throw new Error(`Démo privée : ${slug ? "ENCAVE_DEMO_EMAIL" : "ENCAVE_DEMO_SLUG"} manque. Pose les deux réglages, ou aucun.`);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length < 12 || slug.length > 60 || slug === CAVE.slug) {
+    throw new Error("ENCAVE_DEMO_SLUG refusée : 12 à 60 caractères, en minuscules, chiffres et tirets, et pas « trois-murets ». Prends une suite au hasard.");
+  }
+  if (!emailValide(email)) throw new Error("ENCAVE_DEMO_EMAIL n'est pas une adresse e-mail valable.");
+  return { slug, equipe: [{ email, nom: "Propriétaire", role: "proprietaire" }] };
+}
+
 /** L'équipe de la cave fictive, rejouable : ajoute ce qui manque, ne touche à rien d'autre. */
-async function semerEquipe(b: Base, caveId: string) {
+async function semerEquipe(b: Base, caveId: string, { equipe }: Demo) {
   await avecCave(
     caveId,
     async (tx) => {
       await tx.update(caves).set({ demonstration: true }).where(eq(caves.id, caveId));
       await tx
         .insert(membres)
-        .values(EQUIPE_DEMO.map((m) => ({ ...m, caveId })))
+        .values(equipe.map((m) => ({ ...m, caveId })))
         .onConflictDoNothing();
     },
     b,
@@ -407,7 +425,7 @@ async function semerLieux(b: Base, caveId: string) {
  * réservations, messages, paiements, demandes, modèles réécrits, personnes ajoutées à l'équipe.
  * Le journal reste (personne ne l'efface, migration 0001) : ses lignes ne pointent plus sur rien d'affiché.
  */
-async function viderDemo(tx: Transaction, id: string) {
+async function viderDemo(tx: Transaction, id: string, { slug, equipe }: Demo) {
   await tx.delete(demandes).where(eq(demandes.caveId, id));
   await tx.delete(demandesIgnorees).where(eq(demandesIgnorees.caveId, id));
   await tx.delete(paiements).where(eq(paiements.caveId, id));
@@ -418,13 +436,14 @@ async function viderDemo(tx: Transaction, id: string) {
   await tx.delete(fermetures).where(eq(fermetures.caveId, id));
   await tx.delete(modelesMessages).where(eq(modelesMessages.caveId, id));
   await tx.delete(tentativesEnLigne).where(eq(tentativesEnLigne.caveId, id));
-  await tx.delete(membres).where(and(eq(membres.caveId, id), notInArray(membres.email, EQUIPE_DEMO.map((m) => m.email))));
+  await tx.delete(membres).where(and(eq(membres.caveId, id), notInArray(membres.email, equipe.map((m) => m.email))));
   // Les réglages reviennent à ceux du semis. Le compte Stripe de test reste relié (paiementCompte, paiementPret, paiementTwint) :
   // il se relie depuis Stripe, pas depuis le semis.
   await tx
     .update(caves)
     .set({
       ...CAVE,
+      slug,
       alertes: ["nouvelle", "modification", "annulation", "demande", "resume"],
       bilanDuMois: true,
       couleur: "#8a1c2c", logoUrl: null,
@@ -444,15 +463,17 @@ export class RemiseRefusee extends Error {}
  */
 export async function remettreDemoAZero(caveId: string, b: Base = base()) {
   const [cave] = await avecCave(caveId, (tx) => tx.select({ slug: caves.slug, demonstration: caves.demonstration }).from(caves).where(eq(caves.id, caveId)), b);
-  if (!cave?.demonstration || cave.slug !== CAVE.slug) throw new RemiseRefusee("Seule la cave de démonstration se remet à zéro.");
+  if (!cave?.demonstration || cave.slug !== demoReglee().slug) throw new RemiseRefusee("Seule la cave de démonstration se remet à zéro.");
   await semer(b, { reset: true });
 }
 
 export async function semer(b: Base, { reset = false } = {}) {
-  const [existante] = await b.select().from(caves).where(eq(caves.slug, CAVE.slug));
+  const demo = demoReglee();
+  const [existante] = await b.select().from(caves).where(eq(caves.slug, demo.slug));
+  if (existante && !existante.demonstration && demo.slug !== CAVE.slug) throw new Error("ENCAVE_DEMO_SLUG est l'adresse d'une vraie cave : prends-en une autre.");
   if (existante && !reset) {
     console.log(`Seed : « ${CAVE.nom} » existe déjà.`);
-    await semerEquipe(b, existante.id);
+    await semerEquipe(b, existante.id, demo);
     await semerLieux(b, existante.id);
     await semerCalendrier(b, existante.id);
     await semerReservations(b, existante.id);
@@ -464,9 +485,9 @@ export async function semer(b: Base, { reset = false } = {}) {
     id,
     async (tx) => {
       if (existante) {
-        await viderDemo(tx, id);
+        await viderDemo(tx, id, demo);
       } else {
-        await tx.insert(caves).values({ id, ...CAVE });
+        await tx.insert(caves).values({ id, ...CAVE, slug: demo.slug });
       }
       const depart = { ...nouvelleOffre(CAVE), infosPratiques: PRATIQUE };
       for (const { t, options = [], ...reste } of EXEMPLES) {
@@ -490,7 +511,7 @@ export async function semer(b: Base, { reset = false } = {}) {
     b,
   );
   console.log(`Seed : « ${CAVE.nom} » prête, ${EXEMPLES.length} offres.`);
-  await semerEquipe(b, id);
+  await semerEquipe(b, id, demo);
   await semerCalendrier(b, id);
   await semerReservations(b, id);
   await semerDemandes(b, id);
@@ -501,14 +522,15 @@ if (process.argv[1]?.endsWith("seed.ts")) {
   const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
   if (!url) {
     console.log("Seed : aucune base configurée, rien à faire.");
-  } else if (process.env.ENCAVE_DEMO !== "oui") {
+  } else if (process.env.ENCAVE_DEMO !== "oui" && !process.env.ENCAVE_DEMO_SLUG?.trim() && !process.env.ENCAVE_DEMO_EMAIL?.trim()) {
     console.log("Seed : ENCAVE_DEMO n'est pas à « oui », pas de cave de démonstration.");
   } else {
     const b = connecter(url);
     semer(b, { reset: process.argv.includes("--reset") })
       .then(() => b.$client.end())
       .catch((e) => {
-        console.error("Seed : échec.", e);
+        // Le message de Postgres, pas l'erreur de Drizzle : elle répète ses paramètres, dont l'adresse secrète et l'e-mail.
+        console.error("Seed : échec.", e.cause?.message ?? e.message);
         process.exit(1);
       });
   }

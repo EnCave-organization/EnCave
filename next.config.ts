@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
+import { environnement } from "./src/lib/environnement";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -23,6 +24,8 @@ const nextConfig: NextConfig = {
   // E5.2 — Seul le module de réservation (`/r/…`) se place dans le site d'une cave ; le reste ne s'affiche jamais dans un cadre étranger.
   async headers() {
     return [
+      // Le dev ne sort jamais dans les moteurs de recherche.
+      ...(environnement() === "dev" ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
       { source: "/r/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }] },
       {
         source: "/((?!r/).*)",
