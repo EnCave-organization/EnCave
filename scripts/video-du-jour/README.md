@@ -6,7 +6,7 @@ Une vidéo verticale d'une minute environ, pour Sam, qui explique ce qui a chang
 
 Le dossier de travail est hors du dépôt, par exemple `/tmp/vdj/`. Dépendances installées : `pnpm install --frozen-lockfile`.
 
-1. **Captures** dans `captures/`, au téléphone, avec un script jetable qui importe `ouvrir` de `telephone.mjs`. Il se connecte à la cave fictive de l'application en ligne. On regarde, on ne modifie rien : on n'enregistre, ne valide et n'envoie rien. Une ou deux questions à l'assistant sont permises : elles n'écrivent rien et coûtent une fraction de centime d'IA. Si la cave fictive n'existe plus en ligne : `scripts/terrain-essai.sh`, puis `ouvrir({ base: "http://localhost:3100", … })`.
+1. **Captures** dans `captures/`, au téléphone, avec un script jetable qui importe `ouvrir` de `telephone.mjs`. D'abord `scripts/terrain-essai.sh`, qui lance l'application et la cave fictive sur la machine : depuis le 27.12.2026 elle n'est plus sur encave.ch, et le dev demande la connexion Vercel (D-167). Sans IA ni photos : pour montrer l'assistant, garder un écran qui n'attend pas de réponse. Jamais la cave privée de Sam. À la fin, `scripts/terrain-essai.sh stop`.
 2. **Scénario** dans `scenario.json` (exemple plus bas).
 3. **Voix** dans `voix/1.mp3`, `voix/2.mp3`… une par scène, dans l'ordre. Outil Treg `minimax.voice-gen.speech-2-8-hd` :
    `{"model":"speech-2.8-hd","text":"…","stream":false,"output_format":"url","language_boost":"French","voice_setting":{"voice_id":"French_MaleNarrator","speed":1.08,"vol":1,"pitch":0},"audio_setting":{"sample_rate":44100,"bitrate":128000,"format":"mp3","channel":1}}`

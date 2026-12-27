@@ -1,5 +1,5 @@
 // Mesure le temps d'un changement de page dans l'application, à 390 px (règle .claude/rules/performance.md).
-// Usage : node scripts/mesurer-navigation.mjs https://encave.ch/cave/trois-murets/offres
+// Usage : node scripts/mesurer-navigation.mjs http://localhost:3100/cave/trois-murets/offres
 // Ouvre la liste des offres, puis fait 4 allers-retours liste ↔ première offre et affiche chaque durée.
 import { chromium } from "@playwright/test";
 
