@@ -32,7 +32,7 @@ maj: 2026-12-27
 ## Prochaines actions
 
 **Agents**
-- [ ] **Séparer encave.ch et le dev**, avec Sam (D-166). Tant que cette case n'est pas cochée, aucun merge de code, sauf réparation urgente et PR de la séparation. À la fin, mettre à jour `.claude/rules/git.md`, `.claude/routines.md` et [[technique/bascule-reel]], qui disent encore qu'un merge sur `main` part en production.
+- [ ] **Séparer encave.ch et le dev**, avec Sam (D-166). Tant que cette case n'est pas cochée, aucun merge de code, sauf réparation urgente et PR de la séparation. À la fin, mettre à jour `.claude/rules/git.md`, `.claude/routines.md`, [[technique/infrastructure]] et [[technique/architecture]], qui disent encore qu'un merge sur `main` part en production, et ajouter le dev à [[technique/bascule-reel]].
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]). Un fichier des offres lisible par la cave manque encore (file « projet ») : les conditions le promettent, il ne sort qu'en JSON.
