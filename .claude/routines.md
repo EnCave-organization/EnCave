@@ -21,7 +21,7 @@ Neuf tâches planifiées du Project réveillent le chef de cave à heure fixe : 
 - **Regarde d'abord les PR et les threads ouverts.** Ne refais pas un travail en cours. Si un passage précédent de la même routine a laissé une PR ouverte et que plus personne n'y travaille, termine-la au lieu d'en ouvrir une autre. Une PR qui attend Sam ne compte pas : laisse-la telle quelle et prends un autre travail.
 - **PR, relecture et merge** selon `.claude/rules/git.md`, avec le regard de `.claude/rules/oeil-de-sam.md`. Une PR reste petite : ce qui dépasse va dans « Mémoire de pilotage » de `docs/progression.md`.
 - **Jamais** de dépense (seule exception, pour la vidéo du jour : la voix, plafonnée dans sa section), de message à une cave ou à un visiteur, de publication, de changement dans Vercel, Neon, Stripe ou Brevo. Une question de vision ou de stratégie va dans « À trancher par Sam ».
-- **Production (D-167) :** une routine merge dans `main`, qui déploie dev.encave.ch. Elle ne touche jamais à la branche `production`, ni aux données d'encave.ch.
+- **Production (D-167) :** une routine merge dans `main`, qui déploie dev.encave.ch. Elle ne touche jamais à la branche `production`, ni aux données d'encave.ch, et ne demande pas à Sam de mettre en production (D-174).
 - **Données :** un merge de code lance les migrations sur le dev, et la mise en production suivante les lance chez les caves. Une migration qui supprime ou transforme des données existantes attend l'accord de Sam ; ajouter une table ou une colonne est permis.
 - Une routine n'en crée pas d'autre et ne change pas son propre horaire.
 

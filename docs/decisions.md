@@ -1155,7 +1155,7 @@ maj: 2026-12-27
 **Alternatives écartées :** geler encave.ch une fois la cave servie (première lecture de l'agent, refusée par Sam) ; deux nouveaux agents, alors que seule la file change.
 **Remplace :** D-152, point 1 (une seule file) et point 9 (avant la deuxième cave). **Précise :** D-142, D-144 (point 3 : ce qui manque avant la première cave va à l'autre file) et D-146.
 **Décidé par :** Sam pour les points 1 à 4 ; agent pour les points 5 à 7, le 6 figurant dans la page que Sam a acceptée.
-**Statut :** active
+**Statut :** active, sauf qui décide d'une mise en production (point 2) : remplacé par D-174
 
 ## D-167 · 27.12.2026 · Production et dev séparés : une application, deux branches, deux bases
 **Décision :** (1) encave.ch suit la branche `production`, avec une base neuve. (2) dev.encave.ch suit `main`, avec la base d'aujourd'hui, et sert aussi de test. (3) Une seule application Vercel, avec deux domaines. (4) Chaque PR terminée part dans `main` ; une mise en production se fait à la demande de Sam ou sur décision du chef de cave, sans jour fixe, quand c'est stable sur le dev. Dès qu'une vraie cave est en service, rien du vendredi midi au dimanche soir, sauf une panne chez une cave. Les routines ne touchent pas à `production`. (5) Chaque base porte une étiquette, contrôlée avant toute migration. (6) En production, une démo privée : Sam seul entre dans son bureau, et son adresse ne se devine pas.
@@ -1164,7 +1164,7 @@ maj: 2026-12-27
 **Limites :** l'étiquette est lue au build, pas à l'exécution. Une variable mal cochée dans Vercel peut encore donner une clé de production au dev. Marche à suivre et état : [[technique/separation-prod-dev]].
 **Précise :** D-044, D-141, D-166.
 **Décidé par :** Sam (flux git, une seule application, « je suis d'accord avec tout », 27.12.2026) ; agent pour l'étiquette et la démo privée.
-**Statut :** active ; bascule et sauvegarde de la base neuve faites le 27.12.2026
+**Statut :** active, sauf qui décide d'une mise en production (point 4) : remplacé par D-174 ; bascule et sauvegarde de la base neuve faites le 27.12.2026
 
 ## D-168 · 27.12.2026 · Le logo d'EnCave : le C est la trace d'un verre de vin
 **Décision :** (1) Le logo est le nom « EnCave » en Young Serif, dont le C est la trace laissée par un pied de verre sur la nappe : un anneau régulier, une goutte. (2) Il est partout où EnCave parle : vitrine, application, connexion, inscription, pages légales, onglet du navigateur, icône de téléphone, image de partage. (3) Le loader est ce logo qui s'écrit. (4) La vitrine prend Young Serif pour ses grands titres, à la place de Fraunces ; sous 28 px, Hanken Grotesk. (5) Dans les e-mails aux caves, le nom est écrit, le C en cornalin, sans image. (6) La page d'une cave et les messages à ses visiteurs gardent le nom de la cave ; EnCave n'y paraît que dans l'onglet et le loader, comme avant.
@@ -1213,4 +1213,12 @@ maj: 2026-12-27
 **Pourquoi :** avec un compteur commun, une cave lisait le volume des autres dans les trous (D-166, point 6). Le déclencheur couvre tous les chemins, y compris l'ancien code pendant la mise en ligne. Écarté : une séquence Postgres par cave (une à créer par inscription, et des trous après un échec) ; une colonne dans `caves` (lisible de toutes les caves) ; un préfixe par cave (plus long à dicter au téléphone).
 **Plan :** [[produit/plans/numero-reservation-par-cave]].
 **Décidé par :** agent
+**Statut :** active
+
+## D-174 · 27.12.2026 · La mise en production vient de Sam, un thread s'arrête au dev
+**Décision :** (1) Un thread ou une routine a fini quand son travail est dans `main` et contrôlé sur dev.encave.ch. (2) Personne ne demande à Sam de mettre en production, ni par une carte, ni par une phrase. (3) Une mise en production part seulement quand Sam la demande, plus sur décision du chef de cave. Exception inchangée : une panne chez une cave se répare sans attendre. (4) Une faille, une fuite entre caves ou une erreur d'argent encore présente sur encave.ch se signale à Sam en une ligne, sans lui demander de mettre en production.
+**Pourquoi :** « les agent n'ont pas à me demander de mettre en prod à chaque fois, je le fais quand je penses que c'est bien » (Sam, 27.12.2026).
+**Alternatives écartées :** laisser le chef de cave décider quand c'est stable (D-167) : Sam veut choisir le moment.
+**Remplace :** D-166, point 2, et D-167, point 4, pour qui décide.
+**Décidé par :** Sam pour le fond, dans la phrase citée ; agent pour ce qu'il en a tiré : le contrôle sur dev.encave.ch, la fin de la décision par le chef de cave, le point 4, et l'exception de la panne, reprise de D-141 et D-167.
 **Statut :** active
