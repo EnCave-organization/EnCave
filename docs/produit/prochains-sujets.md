@@ -9,7 +9,7 @@ statut: proposition, à relire par Sam
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
 > 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La suite avance en parallèle, dans une deuxième file.
-> 3. **À te montrer :** la maquette de l'alerte sur le téléphone.
+> 3. **À valider :** [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), dessinée le 27.12.2026.
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
@@ -34,9 +34,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir |
 |---|---|---|
-| 1 | Dessiner l'alerte sur le téléphone (sujet 5), à montrer à Sam | maintenant, aucun code |
-| 2 | Un fichier des offres lisible par la cave, promis par les conditions (sujet 7) | maintenant |
-| 3 | Les jours d'ouverture proposés d'avance dans une nouvelle offre (D-091) | maintenant |
+| 1 | Les jours d'ouverture proposés d'avance dans une nouvelle offre (D-091) | maintenant |
 
 Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
@@ -59,7 +57,7 @@ Quand sa file est vide, le codeur « projet » demande la suite au `directeur-pr
 - **Le bilan du mois, par e-mail** (E4.8, D-158) : il part le 1er et s'arrête dans Réglages, Messages. À regarder dans de vraies boîtes Gmail, Outlook et Apple Mail avant les e-mails en réel. Réussi si la première cave dit, à son bilan, quel chiffre compte pour elle.
 
 ### 5. Une réservation arrive, le téléphone du vigneron le dit
-**État :** `maquette à valider par Sam`. Maquette à dessiner. Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).
+**État :** `maquette à valider par Sam`. [La maquette](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh) est dessinée (source et règles pour le codeur : `docs/maquettes/alerte-telephone/`). Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).
 **Quand la coder (D-152) :** maquette validée et `encave.ch` en place, car changer d'adresse fait perdre l'application installée et ses alertes. Puis on regarde trois semaines d'usage, avec la pastille « Nouvelle », en ligne depuis le 25.12.2026, car elle seule mesure les ouvertures : si la première cave ouvre huit réservations du site sur dix le jour même grâce à l'e-mail (H-53), l'alerte attend. Exception : si la cave suivante est un vigneron seul, on la code sans attendre.
 
 **Le problème.** Vendredi soir, une famille de Zurich réserve pour samedi 10 h. Le vigneron est à la vigne et n'ouvre pas ses e-mails. Il l'apprend quand la voiture se gare.
@@ -81,7 +79,7 @@ Quand sa file est vide, le codeur « projet » demande la suite au `directeur-pr
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 7. Repartir avec ses données : fait
-Les deux fichiers sont dans « Mon compte » (D-163), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon, avec les précautions de [[technique/infrastructure]]. **Reste un écart :** les conditions promettent aussi un fichier des offres, qui ne sort qu'en JSON. Il est dans la file « projet ».
+Les trois fichiers, offres, réservations et visiteurs, sont dans « Mon compte » (D-163, D-168), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon, avec les précautions de [[technique/infrastructure]].
 
 ### Déjà notés ailleurs
 - **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après la maquette de l'alerte. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.

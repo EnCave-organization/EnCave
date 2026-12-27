@@ -81,7 +81,7 @@ La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` pu
 
 ## Export et effacement (référence, sections 9 et 12)
 
-**Dans l'application :** le propriétaire télécharge ses réservations et ses visiteurs depuis « Mon compte », deux fichiers CSV pour Excel. Les visiteurs effacés n'y sont plus. Chaque téléchargement laisse une ligne au journal (qui, quel fichier, combien de lignes). Règles : `src/domaine/export/regles.ts`.
+**Dans l'application :** le propriétaire télécharge ses offres, ses réservations et ses visiteurs depuis « Mon compte », trois fichiers CSV pour Excel. Les visiteurs effacés n'y sont plus. Chaque téléchargement laisse une ligne au journal (qui, quel fichier, combien de lignes). Règles : `src/domaine/export/regles.ts`.
 
 **En commande**, pour le reste : le chef de cave les lance avec `DATABASE_URL_UNPOOLED` (ou `DATABASE_URL`) dans l'environnement.
 
@@ -92,7 +92,7 @@ La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` pu
 
 **Fermer le compte d'une cave (D-164).** Seulement avec sa demande écrite et l'accord écrit de Sam, pour chaque cave. Rien ne se récupère ensuite, sauf depuis une sauvegarde de moins de 30 jours.
 1. Sur la base de production seulement, poser aussi `BLOB_READ_WRITE_TOKEN` : sans lui, les photos ne sont ni vérifiées ni supprimées, et une cave qui en a est refusée.
-2. Lancer sans `--confirmer` et lire la liste : ce qui bloque (un remboursement en attente, une page de paiement encore ouverte), les visites à venir, et si la cave a téléchargé ses fichiers depuis « Mon compte ». Sinon, l'inviter à le faire, et à récupérer ses photos : l'export n'en garde que l'adresse.
+2. Lancer sans `--confirmer` et lire la liste : ce qui bloque (un remboursement en attente, une page de paiement encore ouverte), les visites à venir, et si la cave a téléchargé ses réservations ou ses visiteurs depuis « Mon compte » (ses offres seules ne comptent pas). Sinon, l'inviter à le faire, et à récupérer ses photos : l'export n'en garde que l'adresse.
 3. Relancer avec `--confirmer`. Les fichiers JSON vont dans le dossier donné, puis tout est effacé. Il reste une ligne « Cave fermée » et un journal sans nom.
 4. Faire à la main ce que la commande affiche : Stripe, WhatsApp, agendas, historique de Brevo.
 5. Noter la fermeture dans [[sauvegarde]], « Fermetures des 30 derniers jours ».

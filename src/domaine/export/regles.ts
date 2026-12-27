@@ -1,12 +1,27 @@
-/** Section 12 — Les fichiers que le propriétaire télécharge : ses réservations et ses visiteurs, pour Excel. */
+/** Section 12 — Les fichiers que le propriétaire télécharge : ses offres, ses réservations et ses visiteurs, pour Excel. */
 import { dateLocale, heureLocale, type DateLocale } from "@/domaine/calendrier/heure";
+import { JOURS_SEMAINE } from "@/domaine/calendrier/regles";
+import { LIBELLES_MODE_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { champCsv, telephoneCsv, texteCsv } from "@/domaine/csv";
-import { LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
+import { LANGUE_DE_SAISIE, LANGUES, LIBELLES_CONFIRMATION, LIBELLES_LANGUE, LIBELLES_MODE_PRIX, LIBELLES_TYPE, type Langue } from "@/domaine/offres/choix";
+import { libelleAnnulation, libelleDelai } from "@/domaine/offres/format";
+import { texteDans, titreOffre, type Offre } from "@/domaine/offres/regles";
+import { LIBELLES_MODE_PAIEMENT } from "@/domaine/paiement/choix";
 import { centimesEnTexte } from "@/domaine/paiement/regles";
 import { LIBELLES_CANAL, LIBELLES_STATUT, type Canal, type StatutReservation } from "@/domaine/reservations/choix";
 import type { OptionReservee } from "@/domaine/reservations/regles";
 
-export type FichierExport = "reservations" | "visiteurs";
+export const FICHIERS_EXPORT = ["offres", "reservations", "visiteurs"] as const;
+export type FichierExport = (typeof FICHIERS_EXPORT)[number];
+
+/** Une offre et tout ce que la cave y a saisi, créneaux et photos compris. */
+export type OffreExportee = Omit<Offre, "id" | "options"> & {
+  options: { nom: string; prixCentimes: number }[];
+  horaires: { jour: number; heure: string }[];
+  dates: { date: DateLocale; heure: string }[];
+  /** Les adresses publiques des photos. */
+  photos: string[];
+};
 
 export type ReservationExportee = {
   numero: number;
@@ -45,6 +60,68 @@ export type VisiteurExporte = {
 const jour = (d: DateLocale) => d.split("-").reverse().join(".");
 const instant = (d: Date) => `${jour(dateLocale(d))} ${heureLocale(d)}`;
 const enCsv = (lignes: string[][]) => lignes.map((l) => l.join(";") + "\r\n").join("");
+
+/** Les langues traduites : cinq colonnes chacune. */
+const TRADUCTIONS = LANGUES.filter((l) => l !== LANGUE_DE_SAISIE);
+
+const COLONNES_OFFRES = [
+  "Offre", "Description", "Type", "État", "Prix", "Prix CHF", "Prix enfant CHF", "Options", "Durée (minutes)", "Personnes au minimum", "Personnes au maximum",
+  "Réservation", "Créneaux réguliers", "Dates", "Confirmation", "Délai avant la visite", "Annulation gratuite jusqu'à", "Paiement", "Acompte %", "Lieu",
+  "Infos pratiques", "Langues parlées", "Langues publiées",
+  ...TRADUCTIONS.map((l) => LIBELLES_LANGUE[l].toLowerCase()).flatMap((l) => [`Titre en ${l}`, `Description en ${l}`, `Lieu en ${l}`, `Options en ${l}`, `Relecture de l'${l}`]),
+  "Photos",
+];
+
+const montant = (centimes: number | null) => (centimes === null ? "" : centimesEnTexte(centimes));
+const langues = (l: readonly Langue[]) => l.map((x) => LIBELLES_LANGUE[x]).join(", ");
+
+function etatOffre(o: OffreExportee): string {
+  if (o.archiveeLe) return `Archivée le ${jour(dateLocale(o.archiveeLe))}`;
+  return o.statut === "publiee" ? "Publiée" : "Brouillon";
+}
+
+/** « Mardi 17:00 / Samedi 10:00, 14:00 » */
+const creneaux = (h: OffreExportee["horaires"]) =>
+  JOURS_SEMAINE.map(({ jour: j, nom }) => ({ nom, heures: h.filter((x) => x.jour === j).map((x) => x.heure).sort() }))
+    .filter((x) => x.heures.length)
+    .map((x) => `${x.nom} ${x.heures.join(", ")}`)
+    .join(" / ");
+
+export function offresCsv(lignes: OffreExportee[]): string {
+  return enCsv([
+    COLONNES_OFFRES.map(champCsv),
+    ...lignes.map((o) => [
+      texteCsv(titreOffre(o) || "Sans titre"),
+      texteCsv(texteDans(o, LANGUE_DE_SAISIE)?.description ?? ""),
+      LIBELLES_TYPE[o.type],
+      etatOffre(o),
+      LIBELLES_MODE_PRIX[o.modePrix],
+      montant(o.prixCentimes),
+      montant(o.prixEnfantCentimes),
+      texteCsv(o.options.map((x) => `${x.nom} (${centimesEnTexte(x.prixCentimes)} CHF)`).join(", ")),
+      o.dureeMinutes === null ? "" : String(o.dureeMinutes),
+      String(o.personnesMin),
+      String(o.personnesMax),
+      LIBELLES_MODE_DISPONIBILITE[o.modeDisponibilite],
+      creneaux(o.horaires),
+      o.dates.map((d) => `${d.date} ${d.heure}`).sort().map((d) => `${jour(d.slice(0, 10))}${d.slice(10)}`).join(", "),
+      LIBELLES_CONFIRMATION[o.confirmation],
+      libelleDelai(o.delaiMinHeures),
+      libelleAnnulation(o.annulationGratuiteHeures),
+      LIBELLES_MODE_PAIEMENT[o.modePaiement],
+      o.acomptePourcent === null ? "" : String(o.acomptePourcent),
+      texteCsv(o.lieu),
+      texteCsv(o.infosPratiques),
+      langues(o.languesParlees),
+      langues(o.languesPubliees),
+      ...TRADUCTIONS.flatMap((l) => {
+        const t = texteDans(o, l);
+        return [t?.titre ?? "", t?.description ?? "", t?.lieu ?? "", (t?.options ?? []).join(", "), t ? (t.etat === "relu" ? "Relu" : "À relire") : ""].map(texteCsv);
+      }),
+      champCsv(o.photos.join(" ")),
+    ]),
+  ]);
+}
 
 const COLONNES_RESERVATIONS = [
   "N°", "Date", "Heure", "Offre", "Adultes", "Enfants", "Statut", "Motif d'annulation", "Reçue par", "Langue", "Visiteur", "E-mail",

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Session } from "@/db/connexion";
-import { lireExportReservations, lireExportVisiteurs } from "@/db/export-donnees";
+import { lireExportOffres, lireExportReservations, lireExportVisiteurs } from "@/db/export-donnees";
 
 let session: Session | null = null;
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (session ? { value: "jeton" } : undefined) }) }));
@@ -9,7 +9,7 @@ vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/db/client", () => ({ definirAuteur: () => {} }));
 vi.mock("@/db/connexion", () => ({ sessionDuJeton: async () => session, identiteDeSession: async () => null }));
 // La lecture écrit aussi la ligne de journal : ne pas l'appeler, c'est ne rien noter.
-vi.mock("@/db/export-donnees", () => ({ lireExportReservations: vi.fn(async () => []), lireExportVisiteurs: vi.fn(async () => []) }));
+vi.mock("@/db/export-donnees", () => ({ lireExportOffres: vi.fn(async () => []), lireExportReservations: vi.fn(async () => []), lireExportVisiteurs: vi.fn(async () => []) }));
 
 const { GET } = await import("./route");
 
@@ -19,6 +19,7 @@ const connecter = (role: "proprietaire" | "bureau" | "accueil", slug = "cave-a")
 const telecharger = (fichier: string) =>
   GET(new Request(`https://encave.test/cave/cave-a/compte/export?fichier=${fichier}`), { params: Promise.resolve({ slug: "cave-a" }) });
 const rienLu = () => {
+  expect(lireExportOffres).not.toHaveBeenCalled();
   expect(lireExportReservations).not.toHaveBeenCalled();
   expect(lireExportVisiteurs).not.toHaveBeenCalled();
 };
@@ -30,6 +31,7 @@ beforeEach(() => {
 
 describe("télécharger les données de la cave", () => {
   it.each([
+    ["offres", lireExportOffres, "Offre;"],
     ["reservations", lireExportReservations, "N°;"],
     ["visiteurs", lireExportVisiteurs, "Nom;"],
   ])("le propriétaire reçoit %s, daté, avec BOM et jamais en cache", async (fichier, lire, debut) => {

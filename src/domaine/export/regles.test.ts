@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nomFichier, reservationsCsv, visiteursCsv, type ReservationExportee, type VisiteurExporte } from "./regles";
+import { nomFichier, offresCsv, reservationsCsv, visiteursCsv, type OffreExportee, type ReservationExportee, type VisiteurExporte } from "./regles";
 
 const reservation = (r: Partial<ReservationExportee> = {}): ReservationExportee => ({
   numero: 1001, date: "2026-12-08", heure: "10:00", offre: "Dégustation", adultes: 2, enfants: 1, statut: "confirmee", motifAnnulation: null,
@@ -72,6 +72,68 @@ describe("fichier des visiteurs", () => {
 
   it("sans visiteur : les en-têtes seuls", () => {
     expect(visiteursCsv([])).toBe(ENTETE_VISITEURS);
+  });
+});
+
+const offre = (o: Partial<OffreExportee> = {}): OffreExportee => ({
+  type: "degustation", statut: "publiee", archiveeLe: null, modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: null, dureeMinutes: 60,
+  personnesMin: 2, personnesMax: 12, languesParlees: ["fr", "de"], languesPubliees: ["fr"], confirmation: "immediate", delaiMinHeures: 24,
+  annulationGratuiteHeures: 48, modePaiement: "sur_place", acomptePourcent: null, lieu: "Au caveau", infosPratiques: "", modeDisponibilite: "reguliers",
+  textes: [{ langue: "fr", titre: "Cinq cépages", description: "Au frais", etat: "relu" }], options: [], horaires: [], dates: [], photos: [], ...o,
+});
+const ENTETE_OFFRES =
+  "Offre;Description;Type;État;Prix;Prix CHF;Prix enfant CHF;Options;Durée (minutes);Personnes au minimum;Personnes au maximum;Réservation;Créneaux réguliers;Dates;Confirmation;Délai avant la visite;Annulation gratuite jusqu'à;Paiement;Acompte %;Lieu;Infos pratiques;Langues parlées;Langues publiées;" +
+  "Titre en allemand;Description en allemand;Lieu en allemand;Options en allemand;Relecture de l'allemand;Titre en anglais;Description en anglais;Lieu en anglais;Options en anglais;Relecture de l'anglais;Photos\r\n";
+/** Une cellule de la première ligne, par le nom de sa colonne (sans champ à point-virgule). */
+const cellule = (o: Partial<OffreExportee>, colonne: string) => ligne(offresCsv([offre(o)])).split(";")[ENTETE_OFFRES.trimEnd().split(";").indexOf(colonne)];
+
+describe("fichier des offres", () => {
+  it("écrit une offre avec les mots de l'application", () => {
+    expect(ligne(offresCsv([offre()]))).toBe(
+      "Cinq cépages;Au frais;Dégustation;Publiée;Par personne;25.00;;;60;2;12;Créneaux réguliers;;;Immédiate;24 heures;2 jours avant;Paiement sur place;;Au caveau;;Français, Allemand;Français;;;;;;;;;;;",
+    );
+  });
+
+  it("dit si l'offre est un brouillon ou archivée", () => {
+    expect(cellule({ statut: "brouillon" }, "État")).toBe("Brouillon");
+    expect(cellule({ archiveeLe: new Date("2026-12-31T23:30:00Z") }, "État")).toBe("Archivée le 01.01.2027");
+  });
+
+  it("range les créneaux par jour, et garde toutes les dates, passées comprises", () => {
+    const horaires = [{ jour: 6, heure: "14:00" }, { jour: 2, heure: "17:00" }, { jour: 6, heure: "10:00" }];
+    expect(cellule({ horaires }, "Créneaux réguliers")).toBe("Mardi 17:00 / Samedi 10:00, 14:00");
+    expect(cellule({ dates: [{ date: "2027-01-09", heure: "18:00" }, { date: "2025-12-05", heure: "19:30" }] }, "Dates")).toBe("05.12.2025 19:30, 09.01.2027 18:00");
+  });
+
+  it("garde le prix de chaque option, et ses noms traduits", () => {
+    const o: Partial<OffreExportee> = {
+      options: [{ nom: "Planchette", prixCentimes: 1550 }, { nom: "Verre gravé", prixCentimes: 900 }],
+      textes: [
+        { langue: "de", titre: "Fünf Rebsorten", description: "", etat: "a_relire", lieu: "Im Keller", options: ["Plättli", "Glas"] },
+        { langue: "fr", titre: "Cinq cépages", description: "", etat: "relu" },
+      ],
+    };
+    expect(cellule(o, "Options")).toBe("Planchette (15.50 CHF), Verre gravé (9.00 CHF)");
+    expect(cellule(o, "Titre en allemand")).toBe("Fünf Rebsorten");
+    expect(cellule(o, "Lieu en allemand")).toBe("Im Keller");
+    expect(cellule(o, "Options en allemand")).toBe("Plättli, Glas");
+    expect(cellule(o, "Relecture de l'allemand")).toBe("À relire");
+    expect(cellule(o, "Relecture de l'anglais")).toBe("");
+  });
+
+  it("laisse vide un prix ou une durée absents, et zéro délai se lit", () => {
+    const o: Partial<OffreExportee> = { modePrix: "sur_devis", prixCentimes: null, dureeMinutes: null, delaiMinHeures: 0, annulationGratuiteHeures: 0, textes: [] };
+    expect([cellule(o, "Offre"), cellule(o, "Prix"), cellule(o, "Prix CHF"), cellule(o, "Durée (minutes)")]).toEqual(["Sans titre", "Sur devis", "", ""]);
+    expect([cellule(o, "Délai avant la visite"), cellule(o, "Annulation gratuite jusqu'à")]).toEqual(["Aucun", "La dernière minute"]);
+  });
+
+  it("neutralise une formule et garde un texte à plusieurs lignes dans un seul champ", () => {
+    const csv = offresCsv([offre({ lieu: "=1+1", infosPratiques: 'Parking ;\n"derrière"', textes: [{ langue: "fr", titre: "@A1", description: "-5 vins", etat: "relu" }] })]);
+    for (const x of ["'@A1;'-5 vins;", ";'=1+1;", ';"Parking ;\n""derrière""";']) expect(csv).toContain(x);
+  });
+
+  it("sans offre : les en-têtes seuls", () => {
+    expect(offresCsv([])).toBe(ENTETE_OFFRES);
   });
 });
 

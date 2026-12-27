@@ -1165,3 +1165,12 @@ maj: 2026-12-27
 **Précise :** D-044, D-141, D-166.
 **Décidé par :** Sam (flux git, une seule application, « je suis d'accord avec tout », 27.12.2026) ; agent pour l'étiquette et la démo privée.
 **Statut :** active ; bascule et sauvegarde de la base neuve faites le 27.12.2026
+
+## D-168 · 27.12.2026 · La cave repart aussi avec ses offres
+**Décision :** (1) « Mon compte » donne un troisième fichier CSV, les offres : une ligne par offre, brouillons et archivées comprises, avec prix, options, créneaux, toutes les dates, traductions et adresses des photos. (2) Mêmes règles que D-163 : le propriétaire seul, une ligne au journal, tout ce que la cave a saisi. (3) Avant de fermer une cave, télécharger ses offres seules ne compte pas comme avoir récupéré ses données.
+**Pourquoi :** les conditions promettent « tes offres, tes réservations et tes visiteurs ». Les offres ne sortaient qu'en JSON, par une commande.
+**Alternatives écartées :** un fichier par offre, ou une ligne par créneau (plus facile à relire par un logiciel, moins par un vigneron) ; les photos elles-mêmes (l'adresse suffit tant que la cave est ouverte).
+**Limites :** ouvert dans LibreOffice, pas dans un Excel suisse. Les offres qui ne peuvent pas avoir lieu en même temps, les fermetures et les créneaux bloqués restent dans `pnpm cave:exporter`.
+**Précise :** D-163, D-164.
+**Décidé par :** agent
+**Statut :** active
