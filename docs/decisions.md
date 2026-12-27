@@ -1155,7 +1155,7 @@ maj: 2026-12-27
 **Alternatives écartées :** geler encave.ch une fois la cave servie (première lecture de l'agent, refusée par Sam) ; deux nouveaux agents, alors que seule la file change.
 **Remplace :** D-152, point 1 (une seule file) et point 9 (avant la deuxième cave). **Précise :** D-142, D-144 (point 3 : ce qui manque avant la première cave va à l'autre file) et D-146.
 **Décidé par :** Sam pour les points 1 à 4 ; agent pour les points 5 à 7, le 6 figurant dans la page que Sam a acceptée.
-**Statut :** active
+**Statut :** active, sauf qui décide d'une mise en production (point 2) : remplacé par D-174
 
 ## D-167 · 27.12.2026 · Production et dev séparés : une application, deux branches, deux bases
 **Décision :** (1) encave.ch suit la branche `production`, avec une base neuve. (2) dev.encave.ch suit `main`, avec la base d'aujourd'hui, et sert aussi de test. (3) Une seule application Vercel, avec deux domaines. (4) Chaque PR terminée part dans `main` ; une mise en production se fait à la demande de Sam ou sur décision du chef de cave, sans jour fixe, quand c'est stable sur le dev. Dès qu'une vraie cave est en service, rien du vendredi midi au dimanche soir, sauf une panne chez une cave. Les routines ne touchent pas à `production`. (5) Chaque base porte une étiquette, contrôlée avant toute migration. (6) En production, une démo privée : Sam seul entre dans son bureau, et son adresse ne se devine pas.
@@ -1205,6 +1205,6 @@ maj: 2026-12-27
 **Décision :** (1) Un thread ou une routine a fini quand son travail est dans `main` et contrôlé sur dev.encave.ch. (2) Personne ne demande à Sam de mettre en production, ni par une carte, ni par une phrase. (3) Une mise en production part seulement quand Sam la demande, plus sur décision du chef de cave. Exception inchangée : une panne chez une cave se répare sans attendre.
 **Pourquoi :** « les agent n'ont pas à me demander de mettre en prod à chaque fois, je le fais quand je penses que c'est bien » (Sam, 27.12.2026).
 **Alternatives écartées :** laisser le chef de cave décider quand c'est stable (D-167) : Sam veut choisir le moment.
-**Remplace :** D-167, point 4, pour qui décide.
-**Décidé par :** Sam pour les points 1 à 3 ; agent pour l'exception de la panne, reprise de D-141 et D-167.
+**Remplace :** D-166, point 2, et D-167, point 4, pour qui décide.
+**Décidé par :** Sam pour le fond, dans la phrase citée ; agent pour ce qu'il en a tiré : le contrôle sur dev.encave.ch, la fin de la décision par le chef de cave, et l'exception de la panne, reprise de D-141 et D-167.
 **Statut :** active
