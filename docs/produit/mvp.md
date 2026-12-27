@@ -2,12 +2,14 @@
 type: cadrage
 auteur: agent directeur-produit, contrôlé par le chef de cave
 maj: 2026-12-27
-statut: proposition, à relire par Sam
+statut: pack des premières caves validé par Sam le 27.12.2026 (D-166)
 ---
 
 # Le MVP et la suite
 
 > **Le MVP :** une cave met tout son carnet dans EnCave et pose un lien sur son site et sa porte. Ses visiteurs réservent seuls et reçoivent leurs messages dans leur langue. Le samedi, elle coche qui est venu. Le paiement se fait sur place.
+
+**C'est le pack des premières caves, validé par Sam le 27.12.2026 (D-166) :** le même pour toutes. Il se construit sur le dev et passe sur encave.ch quand il est stable. Ensuite on l'améliore avec la cave, pendant que la suite avance sur le dev. Le résumé pour Sam : [Le pack des premières caves](https://claude.ai/artifact/SVHkAA63bT95WxkYX2s4vq).
 
 Aucune vraie cave n'a encore parlé. Ce qui suit vient du code, des agents testeurs, des sites des caves ou d'une supposition, et le texte le dit. Le détail de ce qui manque est dans [[pilote]], les sujets à coder dans [[produit/prochains-sujets]].
 
@@ -34,6 +36,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147). Elle reço
 - **Paiement en ligne et TWINT :** une vraie cave ne peut pas encore relier Stripe. Payer sur place suffit pour apprendre.
 - **WhatsApp, Gmail et Outlook reliés :** ils attendent Meta et Google, et aucune cave ne les a demandés.
 - **Fiche Google et portails :** rang 2, préparé seulement.
+- **Alerte sur le téléphone :** première candidate pour la suite, sa maquette d'abord.
 - **Tableau de bord, SMS, caisse, factures de groupe :** aucune cave ne les a demandés.
 
 ## Comment on saura qu'il marche
@@ -43,7 +46,7 @@ Les critères du pilote sont dans [[pilote]]. Trois signes se voient dès les de
 3. la cave coche les arrivées d'un samedi entier.
 
 ## La suite, sans dates
-1. **Avant la première cave.** Les points de [[pilote]], les e-mails en réel avec une réservation d'essai, et un essai réel de l'IA : traduction, dictée et assistant.
+1. **Avant la première cave.** Les points de [[pilote]], les e-mails en réel avec une réservation d'essai, et un essai réel de l'IA : traduction, dictée et assistant. La liste à coder est la file « pack premières caves » de [[produit/prochains-sujets]].
 2. **Le premier mois.** On corrige ce que la cave dit. Le bilan du mois part par e-mail le 1er (D-158, D-160). L'alerte sur le téléphone suit la règle de D-152 : après trois semaines, si l'e-mail ne suffit pas, ou tout de suite pour un vigneron seul.
 3. **Après quatre semaines sans incident.** Une deuxième cave, dans l'ordre de [[pilote]], puis jusqu'à cinq caves qui paient. La maquette de la fiche Google se dessine à ce moment-là.
 4. **Cinq caves paient et utilisent l'agenda chaque semaine.** C'est la porte du rang 1 ([[produit/reference-encave]], section 5). Le rang 2 s'ouvre alors, avec la fiche Google en premier.

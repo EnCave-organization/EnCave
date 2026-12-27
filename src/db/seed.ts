@@ -8,7 +8,8 @@
  * ENCAVE_DEMO_SLUG et ENCAVE_DEMO_EMAIL créent la même cave à une adresse secrète, avec cette personne pour seul membre.
  * `pnpm db:seed --reset` : efface ses offres et les recrée.
  */
-import { and, eq, ne, notInArray } from "drizzle-orm";
+import { and, eq, notInArray } from "drizzle-orm";
+import { environnement } from "@/lib/environnement";
 import { avecCave, base, connecter, sansCave, type Base, type Transaction } from "./client";
 import { recevoirDemande, type Entrant } from "./demandes";
 import { ajouterJours, dateLocale, jourDeSemaine } from "@/domaine/calendrier/heure";
@@ -468,9 +469,9 @@ export async function remettreDemoAZero(caveId: string, b: Base = base()) {
   await semer(b, { reset: true });
 }
 
-/** La démo privée change d'adresse secrète : la même cave déménage, l'ancienne adresse ne répond plus. */
+/** La démo privée change d'adresse secrète : la même cave déménage, l'ancienne adresse ne répond plus. En production seulement, où elle est la seule démo. */
 async function demenagerDemo(b: Base, slug: string) {
-  const [ancienne] = await b.select({ id: caves.id }).from(caves).where(and(eq(caves.demonstration, true), ne(caves.slug, CAVE.slug)));
+  const [ancienne] = await b.select({ id: caves.id }).from(caves).where(eq(caves.demonstration, true));
   if (ancienne) await avecCave(ancienne.id, (tx) => tx.update(caves).set({ slug }).where(eq(caves.id, ancienne.id)), b);
 }
 
@@ -478,7 +479,7 @@ export async function semer(b: Base, { reset = false } = {}) {
   const demo = demoReglee();
   const chercher = () => b.select().from(caves).where(eq(caves.slug, demo.slug));
   let [existante] = await chercher();
-  if (!existante && demo.slug !== CAVE.slug) {
+  if (!existante && environnement() === "production") {
     await demenagerDemo(b, demo.slug);
     [existante] = await chercher();
   }

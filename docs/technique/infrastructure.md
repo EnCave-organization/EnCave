@@ -8,7 +8,7 @@ maj: 2026-12-26
 > Ce qui tourne vraiment, où le trouver, et qui l'a réglé. Le **pourquoi** est dans [[architecture]] et [[decisions]].
 > Aucune clé ni mot de passe ici : ils vivent dans Vercel (variables « sensitive ») ou dans les secrets GitHub.
 
-> **Séparation de la production et du dev en préparation (D-166)** : [[separation-prod-dev]]. Tant que la bascule n'est pas faite, ce fichier décrit ce qui tourne.
+> **Séparation de la production et du dev en préparation (D-167)** : [[separation-prod-dev]]. Tant que la bascule n'est pas faite, ce fichier décrit ce qui tourne.
 
 ## Application en ligne
 

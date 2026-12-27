@@ -5,7 +5,7 @@ maj: 2026-12-27
 
 # Production et dev : deux environnements
 
-> **État au 27.12.2026 : le code est prêt, la bascule n'est pas faite.** Tant qu'elle ne l'est pas, `main` déploie encore encave.ch et [[infrastructure]] décrit ce qui tourne. Décision : D-166. Après la bascule, mettre à jour ce fichier, [[infrastructure]], [[sauvegarde]] et `.claude/rules/git.md`.
+> **État au 27.12.2026 : le code est prêt, la bascule n'est pas faite.** Tant qu'elle ne l'est pas, `main` déploie encore encave.ch et [[infrastructure]] décrit ce qui tourne. Décision : D-167. À la fin, cocher « Séparer encave.ch et le dev » dans [[progression]] (ça lève la pause des merges, D-166) et corriger les pages qui disent qu'un merge sur `main` part en production : `.claude/rules/git.md`, `.claude/routines.md`, [[infrastructure]], [[architecture]], [[bascule-reel]], [[pilote]], [[sauvegarde]] et ce fichier.
 
 ## Ce qui change
 
@@ -32,6 +32,9 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 | `EMAILS_MODE` | `test`, puis `reel` sur décision de Sam | `test` |
 | `EMAILS_ADRESSES_TEST` | l'adresse de la démo privée en premier | adresse de test |
 | `BREVO_API_KEY` | sa clé | une autre clé |
+| `EMAILS_EXPEDITEUR` | oui, sans elle aucun code ne part | la même, ce n'est pas un secret |
+| `OPENROUTER_API_KEY` | sa variable | sa variable ; ne jamais la retirer, l'IA du dev s'arrêterait. Une clé propre au dev : plus tard |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | publique, la même jusqu'au passage en réel | clé de test |
 | `STRIPE_SECRET_KEY` | absente (paiement simulé dans la démo) jusqu'au passage en réel | clé de test |
 | `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, `ENCAVE_AIDE_*` | oui | absentes |
 
@@ -50,10 +53,10 @@ Un déploiement garde les variables de son build. encave.ch continue donc avec l
 
 1. **Agent.** Aucune PR en cours de merge, routines prévenues. Dernière sauvegarde lancée à la main, verte. Branche `production` créée depuis `main`, **avant** le merge de la PR du code : son `vercel.json` ne la déploie pas.
 2. **Sam, Vercel.** Environments, Production, Branch Tracking : couper « Auto-assign Custom Production Domains », puis choisir la branche `production`. À partir d'ici, `main` ne touche plus encave.ch.
-3. **Sam, Vercel Storage.** Base actuelle : Preview seulement, sans copie par déploiement. **Ensuite** base neuve à Francfort, Auth désactivé, reliée à Production seulement, même préfixe `DATABASE`. Pareil pour les photos. Jamais la base neuve en Preview.
-4. **Agent et Sam, variables** du tableau. Contrôle : aucune variable secrète cochée des deux côtés.
+3. **Sam, Vercel Storage.** Base actuelle : Preview seulement, sans copie par déploiement. **Ensuite** base neuve à Francfort, **PostgreSQL 18** (la sauvegarde refuse une autre version), Auth désactivé, reliée à Production seulement, même préfixe `DATABASE`. Pareil pour les photos. Jamais la base neuve en Preview.
+4. **Agent et Sam, variables** du tableau. Contrôle : aucune variable secrète cochée à la fois en Production et en Preview (OpenRouter a déjà deux variables séparées).
 5. **dev.encave.ch** ajouté sur la branche `main`, CNAME chez Infomaniak. Merge de la PR du code : le dev se construit. Contrôle : étiquette « dev » dans le journal ou la base, page fermée sans connexion, Trois Murets présente, aucun lien vers encave.ch.
-6. **PR « Mise en production »**, `main` vers `production`. Le build de production ne prend pas encore le domaine. Contrôle à son adresse unique : démo privée, connexion, réservation, photo, Trois Murets introuvable.
+6. **PR « Mise en production »**, `main` vers `production`. Le build de production ne prend pas encore le domaine. Contrôle à son adresse unique : démo privée, connexion, réservation, photo, Trois Murets introuvable. À cette adresse, les liens des e-mails mènent encore à l'ancien encave.ch et ne trouvent pas la réservation : normal jusqu'à l'étape 7.
 7. **Promote** sur ce déploiement : encave.ch change. Refaire les contrôles, puis rebrancher « Auto-assign ».
 8. **Sauvegarde** : rôle `encave_sauvegarde` dans la base neuve ([[sauvegarde]]), nouveau `SAUVEGARDE_DATABASE_URL`, lancement à la main. Sinon la copie de nuit reste verte en copiant le dev. Préalable à la première vraie cave.
 

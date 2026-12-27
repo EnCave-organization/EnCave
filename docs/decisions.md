@@ -1029,7 +1029,7 @@ maj: 2026-12-27
 **Alternatives écartées :** garder le brouillon de l'assistant dans la base (un oui ou non suffit) ; coder les alertes sans écran d'installation (personne ne s'abonnerait) ; préparer Vaud ou l'allemand dans le code maintenant.
 **Précise :** D-145 (points 1 et 5), D-146.
 **Décidé par :** agent (chef de cave, sur les avis du `directeur-produit`, du `tech-lead` et du `planificateur`)
-**Statut :** active
+**Statut :** active, sauf les points 1 et 9, remplacés par D-166
 
 ## D-153 · 25.12.2026 · Les prix des abonnements comprennent la TVA
 **Décision :** 90, 190 et 390 CHF par mois, et leurs moitiés pour les caves fondatrices, sont des prix TVA comprise. Le jour où EnCave est soumis à la TVA, la cave paie le même montant.
@@ -1148,11 +1148,20 @@ maj: 2026-12-27
 **Décidé par :** Sam (« oui all good », 27.12.2026) pour montrer la page ; agent pour son contenu.
 **Statut :** active
 
-## D-166 · 27.12.2026 · Production et dev séparés : une application, deux branches, deux bases
+## D-166 · 27.12.2026 · Le pack des premières caves, et deux codeurs
+**Décision :** (1) Les premières caves reçoivent toutes le même pack, celui de [[produit/mvp]], avec paiement sur place. L'alerte sur le téléphone n'en fait pas partie. (2) On construit sur le dev (`main`) et on passe sur encave.ch quand c'est stable, à la demande de Sam ou du chef de cave. Après l'arrivée de la cave, on améliore le pack avec elle et la suite continue sur le dev. (3) L'ordre : la séparation d'encave.ch et du dev, puis le pack en priorité, et la suite en parallèle. (4) Un codeur « pack premières caves » et un codeur « projet ». (5) Chacun a sa file en tête de [[produit/prochains-sujets]] et son thread, avec le même agent `codeur`. La routine « Reste à faire » suit la file du pack, « Avancer la roadmap » suit celle du projet. (6) Le numéro de réservation propre à chaque cave passe avant la première cave. (7) Aucun merge de code, routines comprises, tant que la séparation n'est pas finie, sauf réparation urgente et PR de la séparation elle-même. Le thread qui fait la séparation lève cette pause en cochant sa case dans [[progression]].
+**Pourquoi :** Sam, 27.12.2026 : « quand je parle de gel je parle vraiement de définir le "pack" de fonctionnalité pour la / les premières caves », puis « je suis d'accord avec tout » et « il faudrait 1 codeur "production" "pack première caves" et un codeurs "projet" qui va s'occuper de la suite ». Un merge pendant la bascule de la base pourrait lancer une migration au mauvais endroit. Deux files évitent que la suite retarde le pack et que deux codeurs prennent la même tâche. Changer les numéros est plus simple tant qu'aucune vraie cave n'a de réservations.
+**« Stable » veut dire :** tests verts, `verificateur` favorable, parcours touché rejoué sur le dev, aucun défaut bloquant ouvert.
+**Alternatives écartées :** geler encave.ch une fois la cave servie (première lecture de l'agent, refusée par Sam) ; deux nouveaux agents, alors que seule la file change.
+**Remplace :** D-152, point 1 (une seule file) et point 9 (avant la deuxième cave). **Précise :** D-142, D-144 (point 3 : ce qui manque avant la première cave va à l'autre file) et D-146.
+**Décidé par :** Sam pour les points 1 à 4 ; agent pour les points 5 à 7, le 6 figurant dans la page que Sam a acceptée.
+**Statut :** active
+
+## D-167 · 27.12.2026 · Production et dev séparés : une application, deux branches, deux bases
 **Décision :** (1) encave.ch suit la branche `production`, avec une base neuve. (2) dev.encave.ch suit `main`, avec la base d'aujourd'hui, et sert aussi de test. (3) Une seule application Vercel, avec deux domaines. (4) Chaque PR terminée part dans `main` ; une mise en production se fait à la demande de Sam ou sur décision du chef de cave, sans jour fixe, quand c'est stable sur le dev. Rien du vendredi midi au dimanche soir, sauf une panne chez une cave. Les routines ne touchent pas à `production`. (5) Chaque base porte une étiquette, contrôlée avant toute migration. (6) En production, une démo privée : Sam seul entre dans son bureau, et son adresse ne se devine pas.
 **Pourquoi :** Sam veut construire sans risquer ce que voit une cave, et montrer l'application sans ouvrir la démo à tout le monde.
 **Alternatives écartées :** deux applications Vercel (clés mieux séparées, préférées par l'avis sécurité, mais deux endroits à régler) ; vider la base actuelle (sans retour possible) ; une vraie inscription pour la cave de Sam (vide, et visible dans Google).
 **Limites :** l'étiquette est lue au build, pas à l'exécution. Une variable mal cochée dans Vercel peut encore donner une clé de production au dev. Marche à suivre et état : [[technique/separation-prod-dev]].
-**Précise :** D-044, D-141.
+**Précise :** D-044, D-141, D-166.
 **Décidé par :** Sam (flux git, une seule application, « je suis d'accord avec tout », 27.12.2026) ; agent pour l'étiquette et la démo privée.
 **Statut :** active ; la bascule reste à faire

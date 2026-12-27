@@ -93,6 +93,21 @@ it("changer l'adresse secrète déplace la démo : l'ancienne ne répond plus, a
   expect(await trouverCave("nouvelle-adresse-w5t9", b)).toMatchObject({ id, demonstration: true });
 });
 
+it("hors production, une cave d'essai ne déménage pas : elle garde son adresse et son équipe", async () => {
+  const dev = await creerBaseDeTest();
+  try {
+    vi.stubEnv("ENCAVE_ENV", "dev");
+    const id = await semer(dev.b);
+    vi.stubEnv("ENCAVE_DEMO_SLUG", "essai-du-dev-h3n8");
+    vi.stubEnv("ENCAVE_DEMO_EMAIL", "autre@example.com");
+    expect(await semer(dev.b)).not.toBe(id);
+    expect((await trouverCave(SLUG, dev.b))?.id).toBe(id);
+    expect((await listerMembres(id, dev.b)).map((m) => m.email)).toEqual([EMAIL]);
+  } finally {
+    await dev.fermer();
+  }
+});
+
 it("l'adresse secrète d'une vraie cave : refus, elle ne devient pas une démo et personne n'y entre", async () => {
   const id = crypto.randomUUID();
   const slug = "vraie-cave-de-fully";
