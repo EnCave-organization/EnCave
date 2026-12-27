@@ -87,6 +87,9 @@ const creneaux = (h: OffreExportee["horaires"]) =>
     .map((x) => `${x.nom} ${x.heures.join(", ")}`)
     .join(" / ");
 
+/** Une offre qui change de mode garde ses anciens créneaux en base : ils sortent, mais le fichier dit qu'ils ne servent plus. */
+const siUtilise = (o: OffreExportee, mode: OffreExportee["modeDisponibilite"], texte: string) => (texte && o.modeDisponibilite !== mode ? `Ne sert plus : ${texte}` : texte);
+
 export function offresCsv(lignes: OffreExportee[]): string {
   return enCsv([
     COLONNES_OFFRES.map(champCsv),
@@ -103,8 +106,8 @@ export function offresCsv(lignes: OffreExportee[]): string {
       String(o.personnesMin),
       String(o.personnesMax),
       LIBELLES_MODE_DISPONIBILITE[o.modeDisponibilite],
-      creneaux(o.horaires),
-      o.dates.map((d) => `${d.date} ${d.heure}`).sort().map((d) => `${jour(d.slice(0, 10))}${d.slice(10)}`).join(", "),
+      siUtilise(o, "reguliers", creneaux(o.horaires)),
+      siUtilise(o, "dates", o.dates.map((d) => `${d.date} ${d.heure}`).sort().map((d) => `${jour(d.slice(0, 10))}${d.slice(10)}`).join(", ")),
       LIBELLES_CONFIRMATION[o.confirmation],
       libelleDelai(o.delaiMinHeures),
       libelleAnnulation(o.annulationGratuiteHeures),

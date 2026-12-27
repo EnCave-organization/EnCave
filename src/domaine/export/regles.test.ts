@@ -102,7 +102,14 @@ describe("fichier des offres", () => {
   it("range les créneaux par jour, et garde toutes les dates, passées comprises", () => {
     const horaires = [{ jour: 6, heure: "14:00" }, { jour: 2, heure: "17:00" }, { jour: 6, heure: "10:00" }];
     expect(cellule({ horaires }, "Créneaux réguliers")).toBe("Mardi 17:00 / Samedi 10:00, 14:00");
-    expect(cellule({ dates: [{ date: "2027-01-09", heure: "18:00" }, { date: "2025-12-05", heure: "19:30" }] }, "Dates")).toBe("05.12.2025 19:30, 09.01.2027 18:00");
+    expect(cellule({ modeDisponibilite: "dates", dates: [{ date: "2027-01-09", heure: "18:00" }, { date: "2025-12-05", heure: "19:30" }] }, "Dates")).toBe("05.12.2025 19:30, 09.01.2027 18:00");
+  });
+
+  it("dit que les créneaux d'un ancien mode ne servent plus", () => {
+    const o: Partial<OffreExportee> = { modeDisponibilite: "sur_demande", horaires: [{ jour: 2, heure: "10:00" }], dates: [{ date: "2027-01-09", heure: "18:00" }] };
+    expect(cellule(o, "Réservation")).toBe("Sur demande");
+    expect(cellule(o, "Créneaux réguliers")).toBe("Ne sert plus : Mardi 10:00");
+    expect(cellule(o, "Dates")).toBe("Ne sert plus : 09.01.2027 18:00");
   });
 
   it("garde le prix de chaque option, et ses noms traduits", () => {

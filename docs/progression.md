@@ -11,11 +11,11 @@ maj: 2026-12-27
 > Ce fichier reste court : ce qui est vrai aujourd'hui, ce qui reste à faire. Le détail d'un travail fini est dans sa décision ([[decisions]]) ou son plan (`docs/produit/plans/`).
 
 ## Où on en est
-**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, à dessiner (E4.7, D-145). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
+**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, dessinée et validée, à coder selon la première cave (E4.7, D-152, D-170). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
 
 | Quoi | État | Détail |
 |---|---|---|
-| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone (E4.7, à maquetter) et les alertes WhatsApp. Le bilan du mois part le 1er, en mode test pour l'instant (D-160). Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
+| E1 Offres, E2 Agenda, E3 Réservations, E4 Messages | En ligne, sauf l'alerte sur le téléphone (E4.7, maquette validée, D-170) et les alertes WhatsApp. Le bilan du mois part le 1er, en mode test pour l'instant (D-160). Agenda Google et Outlook reliés par iCal | D-049 à D-064, D-100 |
 | E5 Page et module de réservation `/r/<cave>` | En ligne, trois langues, page de la cave enrichie, lisible par les assistants IA | D-072, D-112, D-116 |
 | E6 Assistant | L'assistant de la cave discute, se souvient et cherche dans EnCave (D-143). Messages de visiteurs : en ligne en collant un message. WhatsApp direct codé, **dormant** jusqu'à l'application Meta. Gmail et Outlook pas reliés | D-076, D-113, D-143 |
 | E7 Jour J | En ligne | D-078 |
@@ -47,11 +47,10 @@ maj: 2026-12-27
 - [ ] **Assistant** : relier Gmail et Outlook (E6.1) ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : jours d'ouverture par défaut d'une nouvelle offre (file « projet ») ; vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
-- [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les trois fichiers de « Mes données » ouverts dans son Excel (D-163, D-168).
+- [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les trois fichiers de « Mes données » ouverts dans son Excel (D-163, D-169).
 - [ ] **Vérifier tôt** (référence, section 10) : la vérification de sécurité Google pour lire Gmail. Recherche seulement.
 
 **Sam**
-- [ ] **Valider la maquette de l'alerte sur le téléphone** (E4.7) : [l'ouvrir au téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), puis répondre dans le fil « Avancer la suite du projet ».
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil.
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Faire le parcours de test** ([lien](https://claude.ai/artifact/XHZNZNVrRkL4bQ37pPTnNd)) avant la mise en service de la première cave, puis écrire « test fini jusqu'à » et le numéro dans le fil.
@@ -149,7 +148,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 27.12.2026 — L'alerte dessinée, les offres à télécharger
-- File « projet » : maquette de l'alerte sur le téléphone prête à valider ([[produit/prochains-sujets]], sujet 5). Dans « Mon compte », la cave télécharge aussi ses offres (D-168) : les conditions le promettaient.
+- File « projet » : maquette de l'alerte sur le téléphone validée par Sam, annulations comprises (D-170). Dans « Mon compte », la cave télécharge aussi ses offres (D-169) : les conditions le promettaient.
 
 ### 27.12.2026 — encave.ch et le dev séparés
 - Bascule faite avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde séparées, Trois Murets hors d'encave.ch. Il a trouvé un vieux défaut en essayant : après l'ajout d'une photo, l'écran glissait hors de vue. Corrigé.

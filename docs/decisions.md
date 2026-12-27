@@ -1166,11 +1166,20 @@ maj: 2026-12-27
 **Décidé par :** Sam (flux git, une seule application, « je suis d'accord avec tout », 27.12.2026) ; agent pour l'étiquette et la démo privée.
 **Statut :** active ; bascule et sauvegarde de la base neuve faites le 27.12.2026
 
-## D-168 · 27.12.2026 · La cave repart aussi avec ses offres
-**Décision :** (1) « Mon compte » donne un troisième fichier CSV, les offres : une ligne par offre, brouillons et archivées comprises, avec prix, options, créneaux, toutes les dates, traductions et adresses des photos. (2) Mêmes règles que D-163 : le propriétaire seul, une ligne au journal, tout ce que la cave a saisi. (3) Avant de fermer une cave, télécharger ses offres seules ne compte pas comme avoir récupéré ses données.
+## D-169 · 27.12.2026 · La cave repart aussi avec ses offres
+**Décision :** (1) « Mon compte » donne un troisième fichier CSV, les offres : une ligne par offre, brouillons et archivées comprises, avec prix, options, créneaux, toutes les dates, traductions et adresses des photos. (2) Mêmes règles que D-163 : le propriétaire seul, une ligne au journal, tout ce que la cave a saisi, sauf les limites ci-dessous. Les créneaux d'un ancien mode de réservation sortent avec « Ne sert plus ». (3) Avant de fermer une cave, télécharger ses offres seules ne compte pas comme avoir récupéré ses données.
 **Pourquoi :** les conditions promettent « tes offres, tes réservations et tes visiteurs ». Les offres ne sortaient qu'en JSON, par une commande.
 **Alternatives écartées :** un fichier par offre, ou une ligne par créneau (plus facile à relire par un logiciel, moins par un vigneron) ; les photos elles-mêmes (l'adresse suffit tant que la cave est ouverte).
-**Limites :** ouvert dans LibreOffice, pas dans un Excel suisse. Les offres qui ne peuvent pas avoir lieu en même temps, les fermetures et les créneaux bloqués restent dans `pnpm cave:exporter`.
+**Limites :** ouvert dans LibreOffice, pas dans un Excel suisse. Les offres qui ne peuvent pas avoir lieu en même temps, les fermetures, les créneaux bloqués et la transcription d'une offre dictée restent dans `pnpm cave:exporter`.
 **Précise :** D-163, D-164.
 **Décidé par :** agent
+**Statut :** active
+
+## D-170 · 27.12.2026 · L'alerte sur le téléphone : maquette validée, annulations comprises
+**Décision :** (1) La maquette de l'alerte (E4.7) est validée ([[maquettes/alerte-telephone/README]]). (2) Le téléphone prévient aussi quand un visiteur annule sa réservation, dès la première étape. (3) L'ordre de D-152 ne change pas : on code après trois semaines d'usage de la première cave si l'e-mail ne suffit pas (H-53), ou tout de suite pour un vigneron seul.
+**Pourquoi :** qui se fie à son téléphone lira moins ses e-mails et monterait au caveau pour personne.
+**Alternatives écartées :** l'annulation par e-mail seulement.
+**Limites :** rien n'a été essayé sur un vrai iPhone ou Android.
+**Précise :** D-145, D-152.
+**Décidé par :** Sam pour les points 1 et 2 (« Oui, annulations comprises », 27.12.2026) ; agent pour le point 3.
 **Statut :** active

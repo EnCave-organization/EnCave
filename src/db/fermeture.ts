@@ -110,7 +110,7 @@ export type Fermeture = {
   /** Messages et réponses pas encore partis. */
   messages: number;
   remboursementsEchoues: number;
-  /** Le dernier téléchargement de ses réservations ou de ses visiteurs par la cave (« Mon compte ») ; ses offres seules ne comptent pas, et les réservations créées ou changées depuis. */
+  /** Le dernier téléchargement par la cave (« Mon compte ») de ses réservations ou de ses visiteurs, et combien de réservations ont changé depuis. Ses offres seules ne comptent pas. */
   telechargement: { le: Date; depuis: number } | null;
   /** Ce qui empêche de fermer. */
   blocages: string[];
