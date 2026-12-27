@@ -58,6 +58,13 @@ test("aucune erreur dans la console, de l'arrivée au bas de la page", async ({ 
   expect(erreurs).toEqual([]);
 });
 
+test("un « ? » ne se retrouve jamais seul en début de ligne quand le titre est animé", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => window.__vitrineAnimee === true);
+  await expect(page.locator("h2 .wi", { hasText: /^[?!:;]$/ })).toHaveCount(0);
+  await expect(page.locator("h2 .wi", { hasText: "allemand" })).toHaveText("allemand\u00a0?");
+});
+
 test("« Ouvrir ma cave » mène à /inscription, l'inscription en libre-service (D-099)", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Ouvrir ma cave" }).first()).toHaveAttribute("href", "/inscription");

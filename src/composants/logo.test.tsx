@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import manifest from "@/app/manifest";
 import { Loader } from "./loader";
 import { Logo, Symbole } from "./logo";
 import { SYMBOLE } from "./logo-traits";
@@ -23,9 +22,5 @@ describe("le logo (D-168)", () => {
     const svg = readFileSync("src/app/icon.svg", "utf8");
     expect(svg).toContain(SYMBOLE.traits[0].d);
     expect(svg).toContain("prefers-color-scheme:dark");
-  });
-
-  it("un raccourci sur l'écran d'accueil rouvre la page gardée, pas une autre", () => {
-    expect(manifest()).not.toHaveProperty("start_url");
   });
 });

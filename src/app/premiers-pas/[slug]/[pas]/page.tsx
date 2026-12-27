@@ -26,7 +26,7 @@ export default async function PagePas({ params, searchParams }: PageProps<"/prem
   return (
     <main className="connexion inscription inscription--pas">
       <div className="connexion-boite">
-        <p className="mark"><Logo /></p>
+        <p className="mark"><Logo complet /></p>
         {pas === "cave" && <PasCave cave={cave} />}
         {pas === "offre" && <PasOffre cave={cave} offreDemandee={texte(q.offre)} dictee={q.dicte === "1"} />}
         {pas === "horaires" && <PasHoraires cave={cave} offreDemandee={texte(q.offre)} erreur={q.erreur === "horaires"} />}

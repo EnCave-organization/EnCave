@@ -628,6 +628,8 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
   .vitrine *,.vitrine *::before,.vitrine *::after{transition-duration:.01ms!important;animation:none!important}
   .vitrine .cue{display:none}
   .vitrine .gtrack{width:auto;flex-wrap:wrap}
+  .vitrine .gtrack{column-gap:var(--s-7)}
+  .vitrine .gtrack span{padding-right:0}
   .vitrine .gtrack span:nth-child(n+3){display:none}
   .vitrine .plan.hot .shell{--ang:135deg}
   .vitrine .progress{display:none}
