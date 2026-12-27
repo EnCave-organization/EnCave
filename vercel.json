@@ -8,6 +8,7 @@
     "deploymentEnabled": {
       "**": false,
       "main": true,
+      "claude/project-thread-1xzt1l": true,
       "production": true
     }
   },

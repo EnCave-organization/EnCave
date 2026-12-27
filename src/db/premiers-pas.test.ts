@@ -239,7 +239,7 @@ describe("pas 2 : la dictée", () => {
   const transcrire: Transcripteur = async () => dit;
   const extrait: ExtraitDictee = {
     type: "degustation", titre: "Dégustation de cinq vins", description: "Cinq vins de la cave.", modePrix: "par_personne",
-    prixFrancs: 30, prixEnfantFrancs: null, dureeMinutes: 60, personnesMin: 2, personnesMax: 8, lieu: null, infosPratiques: null, options: [],
+    prixFrancs: 30, prixEnfantFrancs: null, dureeMinutes: 60, personnesMin: 2, personnesMax: 8, lieu: null, infosPratiques: null, languesParlees: [], horaires: [], options: [],
   };
   const remplir: Remplisseur = async () => extrait;
 

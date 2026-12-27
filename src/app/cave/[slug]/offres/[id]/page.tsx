@@ -43,6 +43,7 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
   const offre = offres.find((o) => o.id === id);
   if (!offre) notFound();
   const maintenant = new Date();
+  const avecHoraires = dispo.horaires.some((h) => h.offreId === offre.id);
   const aVenir = creneauxAVenir(offre, offres, dispo, contexteDe(cave, maintenant), dateLocale(maintenant), cave.horizonJours);
   const etat = etatOffreCalendrier(offre, aVenir.length);
   const verifiee = cave.validation === "validee";
@@ -86,7 +87,7 @@ export default async function PageOffre({ params, searchParams }: PageProps<"/ca
         <div className="banner banner--ai">
           <Icone icone={Mic} />
           <span className="t">
-            <b>Dictée, remplie par l&apos;IA</b>« {offre.dictee} » Vérifie chaque champ avant de publier.
+            <b>Dictée, remplie par l&apos;IA</b>« {offre.dictee} » Vérifie chaque champ avant de publier.{avecHoraires && " Les heures dictées sont dans Disponibilités."}
           </span>
         </div>
       )}

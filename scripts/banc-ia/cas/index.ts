@@ -99,6 +99,7 @@ const dictees: [string, Partial<ExtraitDictee>, number[]][] = [
   ["Les portes ouvertes, c’est gratuit, euh, pensez à venir en train.", { modePrix: "gratuit" }, []],
   ["Une visite de quarante-cinq minutes et des fûts à voir, tarif sur devis.", { prixFrancs: null, dureeMinutes: 45, modePrix: "sur_devis" }, []],
   ["Ben on goûte la Petite Arvine à Fully, vingt-deux francs cinquante par personne et pas plus de huit.", { prixFrancs: 22.5, personnesMax: 8 }, []],
+  ["On fait une dégustation de Saint-Vin au caveau, trente francs, le samedi à dix heures. On parle français et allemand.", { prixFrancs: 30, lieu: null, infosPratiques: null }, []],
 ];
 const reponse = "Bonjour,\nLa dégustation à Fully commence à 15:00 et coûte 25 CHF par personne.\nMerci de nous confirmer votre venue.";
 export const cas: Cas[] = [

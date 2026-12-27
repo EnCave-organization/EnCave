@@ -33,8 +33,8 @@ export const REGLAGES_TRADUCTION = {
 const LONGUEURS = { titre: 120, description: 2000, lieu: LIEU_MAX, option: OPTION_MAX } as const;
 
 const PRECISIONS: Partial<Record<Langue, string>> = {
-  de: "Écris en allemand standard de Suisse : « ss » à la place de « ß ». Vouvoie le visiteur (Sie).",
-  en: "Écris en anglais britannique, simple et chaleureux.",
+  de: "Écris en allemand standard de Suisse : « ss » à la place de « ß ». Vouvoie le visiteur (Sie). La cave, l'entreprise du vigneron : « Weinkellerei » ou « Weingut ». Le caveau où l'on goûte : « Weinkeller ». Jamais « Keller » seul.",
+  en: "Écris en anglais britannique, simple et chaleureux. La cave, l'entreprise du vigneron : « winery ». Le caveau où l'on goûte : « wine cellar ».",
 };
 
 export function consignesTraduction(vers: Langue): string {

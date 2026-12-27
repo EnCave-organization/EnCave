@@ -6,7 +6,7 @@ import { creerBaseDeTest } from "./base-de-test";
 import { caves, demandes, messagesVisiteur, offres, paiements, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
-import { annulerReservation, creerReservation, SaisieReservationRefusee } from "./reservations";
+import { annulerReservation, creerReservation, reservationsEntre, SaisieReservationRefusee } from "./reservations";
 import { annulerParVisiteur, lireParJeton } from "./lien-personnel";
 import { lireModule, reserverEnLigne, type DemandeEnLigne } from "./en-ligne";
 import { apercuMessage, envoyerPourCave } from "./notifications";
@@ -197,6 +197,18 @@ describe("E8.1, E8.2, E8.5 — payer en ligne", () => {
     expect(await statut(cave, r.id)).toBe("annulee_cave");
     expect(await messages(cave, r.id)).toEqual([]);
     expect((await mouvements(cave, r.id)).map((m) => m.etat)).toEqual(["annule"]);
+  });
+
+  it("un paiement abandonné n'est plus une visite pour l'assistant, sans attendre la tâche du soir", async () => {
+    const cave = await nouvelleCave("pay-abandon-ia");
+    const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));
+    const vues = async () => (await reservationsEntre(cave.id, {}, b)).map((x) => x.id);
+    const tenue = (quand: Date) => avecCave(cave.id, (tx) => tx.update(reservations).set({ tenueJusquAu: quand }).where(eq(reservations.id, r.id)), b);
+    await tenue(new Date(Date.now() + 60_000));
+    expect(await vues()).toEqual([r.id]);
+    await tenue(new Date(Date.now() - 60_000));
+    expect(await vues()).toEqual([]);
+    expect((await reservationsEntre(cave.id, { annulees: true }, b)).map((x) => x.id)).toEqual([r.id]);
   });
 
   it("la tâche du soir rend les places des paiements jamais faits", async () => {

@@ -6,6 +6,7 @@ import { choixOuNul, ouNul } from "@/domaine/schema-ia";
 import { z } from "zod";
 import {
   DUREES_PROPOSEES,
+  LANGUES,
   LIBELLES_MODE_PRIX,
   LIBELLES_TYPE,
   MODES_PRIX,
@@ -13,6 +14,7 @@ import {
   type ModePrix,
   type TypeOffre,
 } from "./choix";
+import { verifierHoraire } from "@/domaine/calendrier/regles";
 import type { Offre } from "./regles";
 import { REGLAGES_TRADUCTION } from "./traduction";
 
@@ -114,6 +116,9 @@ export const schemaExtraitDictee = z.object({
   personnesMax: nombre,
   lieu: z.string().nullable(),
   infosPratiques: z.string().nullable(),
+  languesParlees: z.array(z.enum(LANGUES)),
+  /** Les visites qui reviennent chaque semaine (1 = lundi). */
+  horaires: z.array(z.object({ jour: z.number(), heure: z.string() })),
   options: z.array(z.object({ nom: z.string(), prixFrancs: z.number().nonnegative() })),
 });
 export type ExtraitDictee = z.infer<typeof schemaExtraitDictee>;
@@ -134,6 +139,16 @@ export const SCHEMA_JSON_DICTEE = {
     personnesMax: nul("number"),
     lieu: nul("string"),
     infosPratiques: nul("string"),
+    languesParlees: { type: "array", items: { type: "string", enum: [...LANGUES] } },
+    horaires: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { jour: { type: "integer" }, heure: { type: "string" } },
+        required: ["jour", "heure"],
+        additionalProperties: false,
+      },
+    },
     options: {
       type: "array",
       items: {
@@ -156,6 +171,8 @@ export const SCHEMA_JSON_DICTEE = {
     "personnesMax",
     "lieu",
     "infosPratiques",
+    "languesParlees",
+    "horaires",
     "options",
   ],
   additionalProperties: false,
@@ -166,12 +183,22 @@ export function consignesRemplissage(): string {
   const modes = MODES_PRIX.map((m: ModePrix) => `${m} (${LIBELLES_MODE_PRIX[m]})`).join(", ");
   return [
     "Un vigneron du Valais a dicté une offre pour sa cave (dégustation, visite, événement…). Tu remplis la fiche à partir de sa transcription.",
-    "N'invente rien : un champ qui n'est pas dit reste null. Les prix sont en francs suisses, TVA incluse.",
+    "N'invente rien : un champ qui n'est pas dit reste null, une liste reste vide. Les prix sont en francs suisses, TVA incluse.",
+    "La transcription vient de la voix : un mot peut être mal entendu. Quand le contexte montre ce qui a été dit, écris-le juste (« une dégustation de Saint-Vin » veut dire « de cinq vins »). Dans le doute, garde le mot tel quel.",
     `Type, une valeur parmi : ${types}.`,
     `Mode de prix, une valeur parmi : ${modes}.`,
     "Titre : court et accueillant, en français, comme sur une carte. Description : deux ou trois phrases pour le visiteur, en français, avec les mots du vigneron.",
     "Durée en minutes. Personnes : le minimum et le maximum du groupe. Options : les suppléments payants (planchette, raclette…) avec leur prix.",
+    "Lieu : seulement si le vigneron donne un autre rendez-vous que chez lui (une adresse, une parcelle, une gare). « Au caveau », « à la cave », « chez nous » : null, EnCave connaît déjà l'adresse.",
+    `Langues parlées pendant la visite : seulement celles qu'il nomme, parmi ${LANGUES.join(", ")}. Horaires : chaque jour et heure qui reviennent chaque semaine, le jour en chiffre (1 = lundi, 7 = dimanche), l'heure au format 09:30. Sans heure précise : liste vide.`,
+    "Infos pratiques : ce que le visiteur doit savoir avant de venir (chaussures, parking, accès). N'y répète ni les langues, ni les jours et heures, ni le prix, ni la durée.",
   ].join("\n");
+}
+
+/** Les horaires compris, sans doublon ; une heure ou un jour qui n'existe pas est laissé de côté. */
+export function horairesDictes(horaires: ExtraitDictee["horaires"]): ExtraitDictee["horaires"] {
+  const bons = horaires.filter((h) => !verifierHoraire(h.jour, h.heure));
+  return bons.filter((h, i) => bons.findIndex((x) => x.jour === h.jour && x.heure === h.heure) === i);
 }
 
 /** Ramène une durée dictée (« une heure et quart ») à la durée proposée la plus proche. */
@@ -202,7 +229,7 @@ export function saisieDepuisDictee(extrait: ExtraitDictee, depart: Offre, transc
     duree: duree === null ? "" : String(duree),
     personnesMin: entier(min, depart.personnesMin),
     personnesMax: entier(Math.max(extrait.personnesMax ?? depart.personnesMax, min), depart.personnesMax),
-    languesParlees: [...depart.languesParlees],
+    languesParlees: extrait.languesParlees.length ? [...new Set(extrait.languesParlees)] : [...depart.languesParlees],
     confirmation: depart.confirmation,
     delaiMinHeures: String(depart.delaiMinHeures),
     annulationGratuiteHeures: String(depart.annulationGratuiteHeures),

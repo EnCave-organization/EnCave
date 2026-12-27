@@ -3,6 +3,7 @@ import {
   arrondirDuree,
   consignesRemplissage,
   formatAudio,
+  horairesDictes,
   REGLES_DICTEE,
   saisieDepuisDictee,
   verifierEnregistrement,
@@ -28,7 +29,7 @@ const cave = {
 };
 const vide: ExtraitDictee = {
   type: null, titre: null, description: null, modePrix: null, prixFrancs: null, prixEnfantFrancs: null,
-  dureeMinutes: null, personnesMin: null, personnesMax: null, lieu: null, infosPratiques: null, options: [],
+  dureeMinutes: null, personnesMin: null, personnesMax: null, lieu: null, infosPratiques: null, languesParlees: [], horaires: [], options: [],
 };
 
 describe("E1.8 — dicter une offre", () => {
@@ -78,6 +79,17 @@ describe("E1.8 — dicter une offre", () => {
   it("un maximum dicté plus petit que le minimum est ramené au minimum", () => {
     const s = schemaSaisieOffre.parse(saisieDepuisDictee({ ...vide, titre: "T", personnesMin: 8, personnesMax: 4 }, nouvelleOffre(cave), ""));
     expect(s.personnesMax).toBe(8);
+  });
+
+  it("les langues nommées remplacent celles de la cave ; rien de dit : celles de la cave", () => {
+    const langues = (l: ExtraitDictee["languesParlees"]) => schemaSaisieOffre.parse(saisieDepuisDictee({ ...vide, titre: "T", languesParlees: l }, nouvelleOffre(cave), "")).languesParlees;
+    expect(langues(["fr", "de", "de"])).toEqual(["fr", "de"]);
+    expect(langues([])).toEqual(["fr", "de", "en"]);
+  });
+
+  it("les horaires compris : un doublon, un jour ou une heure qui n'existe pas sont écartés", () => {
+    const h = (jour: number, heure: string) => ({ jour, heure });
+    expect(horairesDictes([h(6, "10:00"), h(6, "10:00"), h(0, "10:00"), h(8, "10:00"), h(6, "9h"), h(6, "25:00"), h(7, "15:30")])).toEqual([h(6, "10:00"), h(7, "15:30")]);
   });
 
   it("les consignes listent les types et les modes de prix du produit", () => {

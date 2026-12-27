@@ -354,7 +354,7 @@ describe("E1.8 — dicter une offre", () => {
   const remplir: Remplisseur = async (): Promise<ExtraitDictee> => ({
     type: "evenement", titre: "Apéro du vendredi", description: "Trois vins.", modePrix: "par_personne",
     prixFrancs: 35, prixEnfantFrancs: null, dureeMinutes: 90, personnesMin: 6, personnesMax: 16,
-    lieu: null, infosPratiques: null, options: [{ nom: "Planchette", prixFrancs: 18 }],
+    lieu: null, infosPratiques: null, languesParlees: ["fr"], horaires: [{ jour: 5, heure: "18:00" }], options: [{ nom: "Planchette", prixFrancs: 18 }],
   });
 
   it("crée un brouillon rempli par l'IA, garde la dictée et la note au journal", async () => {
@@ -378,6 +378,15 @@ describe("E1.8 — dicter une offre", () => {
     await expect(dicterOffre(caveA, new Blob([], { type: "audio/webm" }), compte, remplir, b)).rejects.toThrow(/vide/);
     expect(appels).toBe(0);
     expect((await listerOffres(caveA.id, b)).length).toBe(avant);
+  });
+
+  it("les heures dictées deviennent des créneaux réguliers ; un événement, à dates précises, n'en reçoit pas", async () => {
+    const heures = async (type: ExtraitDictee["type"]) => {
+      const id = await dicterOffre(caveA, audio, transcrire, async () => ({ ...(await remplir(dit)), type }), b);
+      return (await avecCave(caveA.id, (tx) => tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, id)), b)).map((h) => [h.jour, h.heure]);
+    };
+    expect(await heures("degustation")).toEqual([[5, "18:00"]]);
+    expect(await heures("evenement")).toEqual([]);
   });
 
   it("une copie d'une offre dictée n'emporte pas la dictée", async () => {

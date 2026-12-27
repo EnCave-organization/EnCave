@@ -11,7 +11,7 @@ import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
 import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
 import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, ne, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
-import { contexteDe, lireDisponibilites } from "./calendrier";
+import { contexteDe, lireDisponibilites, paiementEchu } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave, messageUtile } from "./notifications";
 import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
@@ -698,7 +698,8 @@ export function reservationsEntre(caveId: string, f: { du?: string; au?: string;
             f.du ? gte(reservations.date, f.du) : undefined,
             f.au ? lte(reservations.date, f.au) : undefined,
             f.numero ? eq(reservations.numero, f.numero) : undefined,
-            f.annulees ? undefined : notInArray(reservations.statut, [...STATUTS_ANNULES]),
+            // Un paiement en ligne abandonné ne tient plus sa place : ce n'est plus une visite, comme dans l'agenda.
+            f.annulees ? undefined : and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`),
           ),
         )
         .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe));
