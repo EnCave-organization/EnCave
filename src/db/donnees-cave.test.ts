@@ -10,7 +10,7 @@ import { effacerVisiteur, exporterCave, TABLES_EXCLUES, TABLES_EXPORTEES } from 
 import { jetonFlux } from "./agendas";
 import { trouverCave, type Cave } from "./offres";
 import {
-  agendasExternes, caves, demandes, journal, membres, messagesCave, messagesVisiteur, offres, paiements, reservations, retraitsEquipe, visiteurs, whatsappJetons,
+  accordsNouvelles, agendasExternes, caves, demandes, journal, membres, messagesCave, messagesVisiteur, offres, paiements, reservations, retraitsEquipe, visiteurs, whatsappJetons,
 } from "./schema";
 
 let b: Base;
@@ -169,6 +169,30 @@ describe("effacer un visiteur", () => {
     const r = await effacerVisiteur("cave-a", "personne@exemple.ch", { b, confirmer: true });
     expect(r).toMatchObject({ visiteurs: [], demandes: 0 });
     expect(await photo(caveA)).toBe(avant);
+  });
+});
+
+describe("effacer un visiteur : son accord pour recevoir des nouvelles", () => {
+  it("30. listé sans confirmer, supprimé ensuite ; ceux d'un autre visiteur et de la cave B restent", async () => {
+    const [d, e] = [await nouvelleCave("cave-d"), await nouvelleCave("cave-e")];
+    for (const cave of [d, e]) {
+      await avecCave(
+        cave.id,
+        async (tx) => {
+          const [anna] = await tx.select({ id: visiteurs.id }).from(visiteurs);
+          const [jean] = await tx.insert(visiteurs).values({ caveId: cave.id, nom: "Jean", email: "jean@exemple.ch", langue: "fr" }).returning({ id: visiteurs.id });
+          for (const v of [anna, jean]) await tx.insert(accordsNouvelles).values({ caveId: cave.id, visiteurId: v.id, canal: "site", texte: "Oui", langue: "fr" });
+        },
+        b,
+      );
+    }
+    const accords = (cave: Cave) => avecCave(cave.id, (tx) => tx.select({ nom: visiteurs.nom }).from(accordsNouvelles).innerJoin(visiteurs, eq(visiteurs.id, accordsNouvelles.visiteurId)).orderBy(visiteurs.nom), b);
+    const tous = [{ nom: "Anna Müller" }, { nom: "Jean" }];
+    expect(await effacerVisiteur("cave-d", "anna@exemple.ch", { b, maintenant: MAINTENANT })).toMatchObject({ accords: 1 });
+    expect(await accords(d)).toEqual(tous);
+    expect(await effacerVisiteur("cave-d", "anna@exemple.ch", { b, maintenant: MAINTENANT, confirmer: true })).toMatchObject({ accords: 1 });
+    expect(await accords(d)).toEqual([{ nom: "Jean" }]);
+    expect(await accords(e)).toEqual(tous);
   });
 });
 

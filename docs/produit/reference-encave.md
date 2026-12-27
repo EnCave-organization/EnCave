@@ -522,7 +522,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 - La cave reste responsable de ses données ; EnCave est son sous-traitant, avec un contrat qui le précise.
 - Hébergement en Suisse ou dans l'Union européenne.
 - Données collectées au strict nécessaire : nom, contact, langue, réservations. Pas de date de naissance ni d'adresse au rang 1.
-- L'accord pour recevoir des nouvelles est séparé de la réservation, daté et conservé.
+- L'accord pour recevoir des nouvelles est séparé de la réservation, daté et conservé tant que le visiteur existe chez la cave (D-164).
 - Un visiteur peut demander ses données ou leur suppression ; la cave le fait en un geste.
 - Les messages lus par l'assistant ne servent pas à entraîner des modèles d'IA.
 - Vente d'alcool : les offres s'adressent aux adultes ; la mention d'âge légal figure sur le module.

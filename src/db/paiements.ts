@@ -135,7 +135,7 @@ async function encaisser(tx: Transaction, caveId: string, r: Reservation, paieme
 /* ---------- Stripe (D-083) ---------- */
 
 /** Stripe garde une page de paiement ouverte au moins 30 minutes : les places, elles, restent tenues 15 minutes. */
-const SESSION_MINUTES = 31;
+export const SESSION_MINUTES = 31;
 
 export type OuverturePaiement = { url: string } | { refus: "introuvable" | "expiree" | "payee" };
 
