@@ -1295,3 +1295,10 @@ maj: 2026-12-28
 **Précise :** D-126.
 **Décidé par :** agent
 **Statut :** active
+
+## D-184 · 28.12.2026 · Une demande sans réponse se rappelle avant la visite, jamais après
+**Décision :** la relance « Demande en attente » part à la tâche du soir seulement si la visite est à venir. Une demande pour le lendemain n'attend pas la fin des 48 heures : le résumé du soir la dit déjà, et la cave qui a coupé le résumé reçoit la relance la veille. Toujours une seule relance par demande. Une demande passée sans réponse reste dans « À faire ».
+**Pourquoi :** une demande reçue le dimanche soir pour le mardi matin était relancée le mardi soir, une fois la visite passée. La cave recevait un e-mail inutile, et rien à temps si elle avait coupé le résumé.
+**Alternatives écartées :** un deuxième e-mail plus tard dans la soirée (pas mieux lu ; l'alerte sur le téléphone, E4.7, y répondra) ; relancer aussi la veille les caves qui ont le résumé (deux e-mails pour dire la même chose).
+**Décidé par :** agent
+**Statut :** active

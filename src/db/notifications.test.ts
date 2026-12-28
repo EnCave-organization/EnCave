@@ -234,6 +234,30 @@ describe("E4.2, E4.5 et rappel des demandes — la tâche du soir", () => {
     expect(await preparerSoir(cave, new Date("2026-12-04T09:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 0, mercis: 0 });
     expect((await alertesDe(cave)).map((a) => a.type)).toEqual(["demande"]);
   });
+
+  /** Une demande pour le mardi 8 décembre à 10:00, reçue le dimanche 6 à 20:00 : le délai de 48 heures finit après la visite. */
+  const demandeTardive = async (slug: string, alertes: Cave["alertes"]) => {
+    const cave = await nouvelleCave(slug, { alertes });
+    const devis = await degustation(cave, { type: "groupe", titre: "Sortie d'entreprise", modePrix: "sur_devis", prix: "", prixEnfant: "", duree: "" });
+    await creerReservation(cave, saisie(devis), new Date("2026-12-06T19:00:00Z"), b);
+    return cave;
+  };
+  const APRES_LA_VISITE = new Date("2026-12-08T19:30:00Z");
+
+  it("demande dont la visite est passée : la cave n'est pas relancée, le résumé de la veille l'avait dite", async () => {
+    const cave = await demandeTardive("relance-passee", ["demande", "resume"]);
+    expect(await preparerSoir(cave, SOIR, b)).toMatchObject({ resume: true, demandes: 0 });
+    expect(await preparerSoir(cave, APRES_LA_VISITE, b)).toMatchObject({ demandes: 0 });
+    expect((await alertesDe(cave)).map((a) => a.type)).toEqual(["resume"]);
+  });
+
+  it("résumé coupé, demande pour demain : relancée la veille, sans attendre les 48 heures, et une seule fois", async () => {
+    const cave = await demandeTardive("relance-veille", ["demande"]);
+    expect(await preparerSoir(cave, SOIR, b)).toMatchObject({ resume: false, demandes: 1 });
+    expect(await preparerSoir(cave, SOIR, b)).toMatchObject({ demandes: 0 });
+    expect(await preparerSoir(cave, APRES_LA_VISITE, b)).toMatchObject({ demandes: 0 });
+    expect((await alertesDe(cave)).map((a) => a.type)).toEqual(["demande"]);
+  });
 });
 
 describe("E7.4 et E7.5 — le merci du lendemain et l'invitation à laisser un avis", () => {

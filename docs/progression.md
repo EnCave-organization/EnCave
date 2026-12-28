@@ -146,6 +146,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 28.12.2026 — Une demande sans réponse se rappelle avant la visite
+- La cave n'est plus relancée pour une visite déjà passée. Si elle a coupé le résumé du soir, elle est relancée la veille (D-184).
+- Les quatre points restés « à cadrer » sont triés : un seul est à coder, l'avertissement de deux heures libres qui se chevauchent (file « pack », ligne 9). Pas avant l'essai du 29.12.2026.
+
 ### 28.12.2026 — L'adresse de l'alerte de panne corrigée, les paiements abandonnés rangés
 - `/api/etat` pose sa question sur une connexion à part, coupée après 8 secondes : base figée, elle n'occupe plus les connexions des réservations. Essayé avec une base gelée, puis réveillée.
 - Un visiteur qui abandonne son paiement n'est plus compté parmi les personnes attendues du jour ni dans « À venir ». L'agenda et la dernière visite d'un visiteur ne le comptent plus non plus. Il est rangé dans « Annulées », « Paiement non terminé », et revient s'il finit de payer à temps.
@@ -164,13 +168,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 28.12.2026 — La v2 est définie
 - « EnCave dans la poche », six blocs, chacun avec son signal de départ ([[produit/v2]], D-181). Sam : « Oui, mais rien avant la première cave ». La fiche Google et les portails forment la v3.
 
-### 28.12.2026 — La démo reste ouverte pendant les fêtes
-- Remise à zéro entre le 24 décembre et le 4 janvier, la cave fictive affichait « Fermé : Fêtes de fin d'année » le jour même, avec des clients qui arrivent. La fermeture en cours n'est plus posée ; les visites partent du jour de la remise à zéro.
-- Avant chaque essai, la démo se remet à zéro **le jour même** : ses visites « du jour » ne suivent pas le calendrier.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 28.12.2026 — La démo reste ouverte pendant les fêtes (PR 227). La remettre à zéro **le jour même** de chaque essai : ses visites « du jour » ne suivent pas le calendrier.
 - 28.12.2026 — Les correctifs du test de Sam : 17 étapes sur 59, en deux lots (D-179, D-180). Leçon : une étape de test nomme l'offre, le jour, l'heure et l'endroit où toucher.
 - 28.12.2026 — E-mails des caves : relier Gmail demande un contrôle annuel, on commencera par le transfert vers une adresse EnCave (D-178, [[recherche/lire-les-emails-2026-12-28]]). E6.1 attend une cave.
 - 28.12.2026 — Quatre finitions pour la cave et le visiteur : une réponse à une demande ne se perd plus, pas d'adresse en `.example` dans l'équipe d'une vraie cave, conditions et confidentialité dans la langue du visiteur.
