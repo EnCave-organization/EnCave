@@ -154,10 +154,13 @@ it("S1 — la case du mot pour le visiteur dit qu'il part tel quel, sans promett
   expect(mot).toHaveAttribute("placeholder", "Écris en français : il sera ajouté au message tel quel.");
 });
 
-it("un refus de saisie ne reste pas affiché quand on quitte l'écran et qu'on y revient", async () => {
+it.each([
+  ["un refus de saisie disparaît", {}, false],
+  ["un premier envoi déjà arrivé reste dit", { premierEnvoi: "r1" }, true],
+])("quitter l'écran et y revenir : %s", async (_, plus, reste) => {
   Element.prototype.scrollIntoView = vi.fn();
   const { enregistrer } = await import("./actions");
-  vi.mocked(enregistrer).mockResolvedValueOnce({ erreur: "Cette adresse e-mail n'est pas complète." });
+  vi.mocked(enregistrer).mockResolvedValueOnce({ erreur: "Cette adresse e-mail n'est pas complète.", ...plus });
   const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne", prixCentimes: 4500, prixEnfantCentimes: 0,
     personnesMin: 1, personnesMax: 10, surDemande: true, mode: "sur_demande", options: [], manques: {} };
   const donnees: DonneesSaisie = { offres: [offre], offreId: "a", jours: [], ouverts: [], creneaux: [], date: "2027-06-02", aujourdhui: "2027-06-01", horizon: "2027-08-01" };
@@ -168,6 +171,6 @@ it("un refus de saisie ne reste pas affiché quand on quitte l'écran et qu'on y
   expect(await screen.findByText(/pas complète/)).toBeVisible();
   rerender(ecran("hidden"));
   rerender(ecran("visible"));
-  expect(screen.queryByText(/pas complète/)).toBeNull();
+  expect(!!screen.queryByText(/pas complète/)).toBe(reste);
   expect(screen.getByLabelText("Nom")).toHaveValue("Paul");
 });
