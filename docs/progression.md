@@ -167,13 +167,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Vraie IA essayée sur le dev, puis corrigée (D-175) : la dictée garde l'adresse, les langues et les heures dites ; l'allemand dit « Weinkeller » ; l'assistant ne compte plus un paiement abandonné.
 - La réponse en français survit à une traduction ratée (PR 210), chaque cave a sa page de confidentialité en trois langues (PR 212, D-172), aucun code ne part vers une adresse en `.example` (PR 214), chaque cave a ses numéros de réservation à partir de 1001 (D-173).
 
-### 27.12.2026 — L'alerte dessinée, les offres à télécharger
-- File « projet » : maquette de l'alerte sur le téléphone validée par Sam, annulations comprises (D-170). Dans « Mon compte », la cave télécharge aussi ses offres (D-169) : les conditions le promettaient.
-- Nouvelle offre : « Mes jours d'ouverture » coche les jours de la cave d'un toucher, rien n'est coché d'avance (D-171). Trois finitions venues des testeurs : toute la ligne d'un visiteur ouvre sa fiche, une demande refusée ne se dit plus « annulée », et le calendrier explique ses jours grisés. La file « projet » est vide.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 27.12.2026 — File « projet » finie : maquette de l'alerte sur le téléphone validée par Sam (D-170), offres à télécharger (D-169), « Mes jours d'ouverture » (D-171) et trois finitions venues des testeurs.
 - 27.12.2026 — Le logo d'EnCave, choisi par Sam, est partout (D-168). Reste : les registres des marques avant d'imprimer, et le film de `/demo`.
 - 27.12.2026 — encave.ch et le dev séparés avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde à part, Trois Murets hors d'encave.ch.
 - 27.12.2026 — Sam a validé le pack des premières caves (D-166, [[produit/mvp]]), avec deux files de codeurs. Il suit [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), que chaque nouveauté mergée met à jour (D-176, [[technique/page-roadmap]]).

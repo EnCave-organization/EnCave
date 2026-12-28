@@ -15,6 +15,7 @@ describe("Les dates de la démo suivent le jour du semis", () => {
   it("semée pendant les fêtes, la cave est ouverte : la fermeture en cours n'est pas posée", () => {
     expect(fermeturesDemo("2026-12-29").map((f) => f.motif)).toEqual(["Vacances de carnaval"]);
     expect(fermeturesDemo("2026-12-23")).toHaveLength(2);
+    for (const borne of ["2026-12-24", "2027-01-04"]) expect(fermeturesDemo(borne).map((f) => f.motif)).toEqual(["Vacances de carnaval"]);
     expect(jourDemo("2026-12-29", 2)).toBe("2026-12-31");
   });
   it("jamais pendant les fêtes à venir ; la soirée raclette tombe un vendredi à venir", () => {
