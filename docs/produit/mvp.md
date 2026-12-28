@@ -34,7 +34,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147). Elle reço
 
 ## Ce qui n'en fait pas partie
 - **Paiement en ligne et TWINT :** une vraie cave ne peut pas encore relier Stripe. Payer sur place suffit pour apprendre.
-- **WhatsApp, Gmail et Outlook reliés :** ils attendent Meta et Google, et aucune cave ne les a demandés.
+- **WhatsApp et boîte e-mail reliés :** WhatsApp attend Meta ; les e-mails passeront par un transfert, sans contrôle de Google (D-178). Aucune cave n'a demandé l'un ni l'autre.
 - **Fiche Google et portails :** rang 2, préparé seulement.
 - **Alerte sur le téléphone :** première candidate pour la suite, maquette validée (D-170).
 - **Tableau de bord, SMS, caisse, factures de groupe :** aucune cave ne les a demandés.
