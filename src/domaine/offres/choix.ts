@@ -64,6 +64,9 @@ export const LIBELLES_CONFIRMATION: Record<Confirmation, string> = {
   par_la_cave: "Je valide chaque demande",
 };
 
+/** Quand la cave n'a pas encore choisi : un événement ne se confirme jamais sans elle (D-179), les autres suivent son réglage. */
+export const confirmationSansChoix = (type: TypeOffre, reglage: Confirmation): Confirmation => (type === "evenement" ? "par_la_cave" : reglage);
+
 /** Ce que chaque mode change pour le client, dit au moment de choisir et avant de publier. */
 export const EFFETS_CONFIRMATION: Record<Confirmation, string> = {
   immediate: "Le client est confirmé tout de suite, sans ton accord, s'il reste de la place.",

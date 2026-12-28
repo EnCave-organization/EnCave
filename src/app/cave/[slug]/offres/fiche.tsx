@@ -13,6 +13,7 @@ import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import {
   AIDES_TYPE,
+  confirmationSansChoix,
   ANNULATIONS_PROPOSEES,
   CONFIRMATIONS,
   DELAIS_PROPOSES,
@@ -322,8 +323,8 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
       fd.set("intention", "publier-sans");
       for (const l of etrangeres) if (!String(fd.get(`titre_${l}`) ?? "").trim()) fd.append("sansLangue", l);
     }
-    // Un brouillon peut attendre ce choix ; d'ici là, rien ne se confirme sans la cave.
-    if (enEtapes && !confirmation && !String(fd.get("intention")).startsWith("publier")) fd.set("confirmation", "par_la_cave");
+    // Un brouillon peut attendre ce choix ; d'ici là, rien ne se confirme sans la cave. Payé en ligne, le choix reste à faire : les deux ne vont pas ensemble.
+    if (enEtapes && !confirmation && !estEnLigne(paiement) && !String(fd.get("intention")).startsWith("publier")) fd.set("confirmation", confirmationSansChoix(type, offre.confirmation));
     if (enEtapes && photo) fd.set("photo", photo.blob, photo.nom);
     setIntention(submitter?.value ?? null);
     startTransition(() => envoyer(fd));

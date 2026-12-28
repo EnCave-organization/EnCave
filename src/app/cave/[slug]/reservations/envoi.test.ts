@@ -17,6 +17,13 @@ it.each(["test", "reel"])("mode %s : l'écran propose de prévenir le visiteur, 
   expect(peutPrevenir({ ...cave, validation: "en_attente" }, "client@example.com")).toBe(false);
 });
 
+it("mode test en production : seul un visiteur de test reçoit son message, l'écran ne promet rien aux autres", () => {
+  regler("test");
+  vi.stubEnv("ENCAVE_ENV", "production");
+  expect(peutPrevenir(cave, "client@example.com")).toBe(false);
+  expect(peutPrevenir(cave, "Test@example.com")).toBe(true);
+});
+
 it("mode essai : rien ne part, l'écran ne le promet pas", () => {
   regler("essai");
   expect(peutPrevenir(cave, "client@example.com")).toBe(false);

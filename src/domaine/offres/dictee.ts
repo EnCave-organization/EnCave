@@ -11,6 +11,7 @@ import {
   LIBELLES_TYPE,
   MODES_PRIX,
   TYPES_OFFRE,
+  confirmationSansChoix,
   type ModePrix,
   type TypeOffre,
 } from "./choix";
@@ -268,7 +269,7 @@ export function saisieDepuisDictee(extrait: ExtraitDictee, depart: Offre, transc
     personnesMin: entier(min, depart.personnesMin),
     personnesMax: entier(Math.max(extrait.personnesMax ?? depart.personnesMax, min), depart.personnesMax),
     languesParlees: extrait.languesParlees.length ? [...new Set(extrait.languesParlees)] : [...depart.languesParlees],
-    confirmation: depart.confirmation,
+    confirmation: confirmationSansChoix(type, depart.confirmation),
     delaiMinHeures: String(depart.delaiMinHeures),
     annulationGratuiteHeures: String(depart.annulationGratuiteHeures),
     lieu: extrait.lieu?.trim() || depart.lieu,

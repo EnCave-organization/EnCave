@@ -126,6 +126,14 @@ describe("cave:bilan, lu dans la base", () => {
     expect(x.delai).toEqual({ medianMinutes: 130, mesurees: 3 });
   });
 
+  it("un brouillon de l'assistant corrigé en français compte comme corrigé, pas à la main", async () => {
+    const avant = await lire();
+    const d = await recevoir();
+    await preparerReponse(cave.id, d.id, "Oui, à 11 h.", async (t) => t, b, undefined, true);
+    await valider(d.id, "Oui, à 11 h.");
+    expect((await lire()).reponses).toEqual({ ...avant.reponses, corrigees: (avant.reponses as { corrigees: number }).corrigees + 1 });
+  });
+
   it("une réponse partie en automatique, à part et comptée dans le délai", async () => {
     const avant = await lire();
     await recevoir("recue", {}, "email", { ...cave, assistantAutomatique: true });

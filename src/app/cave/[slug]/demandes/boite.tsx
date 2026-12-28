@@ -189,7 +189,7 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
         </h2>
         {passee && <p className="banner banner--attention" role="alert">La date proposée est passée. Écris une nouvelle réponse.</p>}
         <ReponseProposee key={version} envoyer={envoyerReponse.bind(null, slug, d.id)} version={version} texte={d.reponse ?? ""} figee={passee} demande={`/cave/${slug}/demandes/${d.id}`}
-          traduction={d.langue === LANGUE_DE_SAISIE ? null : { langue: LIBELLES_LANGUE[d.langue].toLowerCase(), francais: d.reponseFr?.trim() ?? "", corriger: corrigerEnFrancais.bind(null, slug, d.id) }}
+          traduction={d.langue === LANGUE_DE_SAISIE ? null : { langue: LIBELLES_LANGUE[d.langue].toLowerCase(), francais: d.reponseFr?.replace(/\r\n?/g, "\n").trim() ?? "", corriger: corrigerEnFrancais.bind(null, slug, d.id) }}
         >
           <Lien className="ec-btn" href={`/cave/${slug}/demandes/${d.id}?ecrire=1`} replace scroll={false}>
             Écrire moi-même

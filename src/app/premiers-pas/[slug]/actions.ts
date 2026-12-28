@@ -3,6 +3,7 @@
  * Les actions des quatre premiers pas (D-099). Chacune vérifie d'abord la personne connectée : propriétaire seulement
  * (même droit que le module du site). Un refus revient dans l'adresse par une clé, jamais en texte libre.
  */
+import { confirmationSansChoix } from "@/domaine/offres/choix";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
@@ -65,7 +66,7 @@ export async function enregistrerPremiereOffre(slug: string, _avant: EtatPremier
   const type = modele?.type ?? depart.type;
   const r = saisieDepuisPremiereOffre(
     { titre: texte(fd, "titre"), prix: texte(fd, "prix"), duree: texte(fd, "duree"), places: texte(fd, "places") },
-    { ...depart, type },
+    { ...depart, type, ...(!existante && { confirmation: confirmationSansChoix(type, depart.confirmation) }) },
   );
   if (!r.ok) return { erreurs: r.erreurs };
   const mode = modePremiereOffre(existante && { ...existante, aDesDates }, modele, r.saisie.type);
