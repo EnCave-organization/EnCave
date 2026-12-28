@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L4
-maj: 2026-12-27
+maj: 2026-12-28
 ---
 
 # Progression
@@ -111,7 +111,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Banc d'essai de l'IA (`pnpm ia:banc`) jamais lancé : attend une clé OpenRouter plafonnée de Sam. Ses contrôles de fidélité sont des indices, pas des preuves. Voix et lecture d'un message de visiteur essayées en réel le 27.12.2026 (D-175).
 - Sauvegarde : premier passage de nuit complet constaté le 26.12.2026 (copie, essai de restauration et conservation, lancé à 8 h 14). Reste la restauration d'essai à la main.
 - Étage en direct (D-139) : la correction de l'erreur que Sam avait vue sur son téléphone reste à confirmer. L'adresse de la page est dans `factory/README.md`.
-- Routines : premier passage encore à constater pour « Ménage du code », « Casseur d'app », « Registre des caves » et « Point du lundi ».
+- Routines : premier passage encore à constater pour « Ménage du code », « Casseur d'app » et « Registre des caves ».
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
@@ -146,6 +146,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 28.12.2026 — Quatre finitions pour la cave et le visiteur
+- Demandes : la réponse tapée reste à l'écran quand le réseau coupe ou qu'un collègue est passé avant ; « Classer » depuis un écran dépassé ne cache plus sa réponse.
+- Équipe : une vraie cave ne peut plus ajouter une adresse en `.example`. Conditions et confidentialité du visiteur : l'onglet est dans sa langue, et le titre allemand tient sur un petit téléphone.
+
 ### 27.12.2026 — Le pack avance : cinq lignes finies, l'alerte de panne préparée
 - Mise en production du pack v1 : la liste à cocher, demandée par Sam, est prête ([[technique/bascule-reel]]). `EMAILS_MODE` est commun au dev et à la production : à séparer avant le passage en réel. Vercel affiche l'équipe en Pro, à confirmer par Sam.
 - Alerte si le site tombe : l'adresse à surveiller est écrite, le compte gratuit attend Sam ([[technique/alerte-panne]], D-177). Les lignes 6 à 8 du pack l'attendent.
@@ -164,13 +168,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 27.12.2026 — encave.ch et le dev séparés
 - Bascule faite avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde séparées, Trois Murets hors d'encave.ch. Il a trouvé un vieux défaut en essayant : après l'ajout d'une photo, l'écran glissait hors de vue. Corrigé.
 
-### 27.12.2026 — Le pack des premières caves
-- Sam a validé le pack (D-166, [[produit/mvp]]) et veut deux codeurs : un pour le pack, un pour la suite. Deux files dans [[produit/prochains-sujets]]. La séparation d'encave.ch et du dev passe avant, avec lui.
-- Il suit le tout sur [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), que chaque nouveauté mergée met à jour (D-176, [[technique/page-roadmap]]).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 27.12.2026 — Sam a validé le pack des premières caves (D-166, [[produit/mvp]]), avec deux files de codeurs. Il suit [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), que chaque nouveauté mergée met à jour (D-176, [[technique/page-roadmap]]).
 - 27.12.2026 — Ce que trois assistants IA disent des caves pilotes : aucune n'est proposée (D-165, [[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
 - 27.12.2026 — `pnpm cave:fermer` exporte une cave puis l'efface (D-164), pas encore essayée sur Neon.
 - 27.12.2026 — Réglages, messages et réponses enregistrés dans deux écrans ne s'écrasent plus (PR 201). Reste le même remède pour les photos d'une offre (dette technique).

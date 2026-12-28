@@ -258,7 +258,7 @@ export async function noterQuestion(caveId: string, voix: boolean, b?: Base): Pr
 
 /* ---------- Lire ---------- */
 
-export type LigneDemande = Pick<Demande, "id" | "canal" | "expediteurNom" | "expediteurContact" | "sujet" | "texte" | "recueLe" | "etat" | "langue" | "raison" | "date">;
+export type LigneDemande = Pick<Demande, "id" | "canal" | "expediteurNom" | "expediteurContact" | "sujet" | "texte" | "recueLe" | "etat" | "langue" | "raison" | "date" | "reponse" | "reponseFr">;
 
 /**
  * E6.9 — La boîte de réception : à traiter (ou traitées), la plus récente d'abord, et les compteurs.
@@ -287,6 +287,8 @@ export function listerDemandes(
           langue: demandes.langue,
           raison: demandes.raison,
           date: demandes.date,
+          reponse: demandes.reponse,
+          reponseFr: demandes.reponseFr,
         })
         .from(demandes)
         .where(filtre === "traiter" ? inArray(demandes.etat, ouverts) : notInArray(demandes.etat, ouverts))
@@ -438,13 +440,14 @@ export async function validerReponse(
   );
 }
 
-/** Classer sans répondre (une demande à laquelle la cave a répondu ailleurs, ou un doublon). */
-export function classerDemande(caveId: string, id: string, b?: Base): Promise<void> {
+/** Classer sans répondre (une demande à laquelle la cave a répondu ailleurs, ou un doublon). `version` : comme pour répondre, un écran dépassé ne cache pas la réponse d'un collègue. */
+export function classerDemande(caveId: string, id: string, b?: Base, version?: string): Promise<void> {
   return avecCave(
     caveId,
     async (tx) => {
       const d = await demandeDeLaCave(tx, id);
       if (!["brouillon", "a_la_main", "a_chiffrer", "envoyee"].includes(d.etat)) throw new DemandeRefusee("Cette demande est déjà traitée.");
+      if (version !== undefined && version !== empreinteReponse(d)) throw new DemandeRefusee("Cette demande a changé entre-temps.");
       await tx.update(demandes).set({ etat: "classee", modifieeLe: new Date() }).where(eq(demandes.id, id));
       await noterDemande(tx, caveId, id, "classee", { avant: d.etat });
     },

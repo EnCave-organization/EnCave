@@ -291,6 +291,18 @@ describe("Deux écrans ouverts sur la même demande", () => {
     expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reponse: "[de] Oui, un parking." });
   });
 
+  it("classer depuis un écran dépassé ne cache pas la réponse du collègue ; depuis l'écran à jour, oui", async () => {
+    const { id } = (await recevoir(caveA, { categorie: "question", langue: "de" })) as { id: string };
+    const version = await affichee(id);
+    await preparerReponse(caveA.id, id, "Oui, un parking.", traduire, b, version);
+    await expect(classerDemande(caveA.id, id, b, version)).rejects.toThrow(/changé/);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "brouillon", reponse: "[de] Oui, un parking." });
+    // La liste montre la même empreinte que la fiche : son bouton « Classer » marche.
+    const ligne = (await listerDemandes(caveA.id, "traiter", MAINTENANT, b)).liste.find((l) => l.id === id)!;
+    await classerDemande(caveA.id, id, b, empreinteReponse(ligne));
+    expect((await lireDemande(caveA.id, id, b))!.etat).toBe("classee");
+  });
+
   it("le collègue enregistre pendant la traduction : sa réponse reste", async () => {
     const { id } = (await recevoir(caveA, { categorie: "question", langue: "de" })) as { id: string };
     const version = await affichee(id);
