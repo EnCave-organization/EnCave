@@ -76,6 +76,7 @@ describe("les dates précises (test de Sam, 2.5 et 4.7)", () => {
     fireEvent.click(bouton(/samedi 12 décembre 2026/));
     fireEvent.click(bouton("Fermer le choix de l'heure"));
     expect(screen.getByRole("alert")).toHaveTextContent("Il manque l'heure.");
+    expect(screen.getByText("Choisis l'heure de ta date.")).toBeVisible();
     expect(container.querySelector("[data-creneau-invalide] button")).toHaveTextContent("Choisir l'heure");
     expect(envoyes(container, "dateCreneau")).toEqual([]);
     fireEvent.click(bouton("Choisir l'heure"));

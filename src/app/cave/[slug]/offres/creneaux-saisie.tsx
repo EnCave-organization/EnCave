@@ -202,7 +202,7 @@ export function CreneauxSaisie({
             Ajouter une date
           </button>
           <p className="ec-well" aria-live="polite">
-            {datesPretes ? `${pluriel(datesPretes, "date", "dates")}. Chaque date accueille jusqu'à ${capacite || "…"} personnes.` : "Aucune date pour l'instant."}
+            {datesPretes ? `${pluriel(datesPretes, "date", "dates")}. Chaque date accueille jusqu'à ${capacite || "…"} personnes.` : dates.length ? "Choisis l'heure de ta date." : "Aucune date pour l'instant."}
           </p>
         </>
       )}
