@@ -146,6 +146,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 28.12.2026 — La démo reste ouverte pendant les fêtes
+- Remise à zéro entre le 24 décembre et le 4 janvier, la cave fictive affichait « Fermé : Fêtes de fin d'année » le jour même, avec des clients qui arrivent. La fermeture en cours n'est plus posée ; les visites partent du jour de la remise à zéro.
+- Avant chaque essai, la démo se remet à zéro **le jour même** : ses visites « du jour » ne suivent pas le calendrier.
+
 ### 28.12.2026 — Les correctifs du test de Sam
 - 17 étapes à corriger sur 59, en deux lots. Ce qui trompait : un événement confirmé tout seul, une erreur qui restait, une réponse impossible à corriger en français (D-179). Ce qui gênait : les champs d'heure du navigateur, partout remplacés (D-180), la page du jour décalée, le bouton « Enregistrer » introuvable dans les réglages.
 - Leçon : une étape de test nomme l'offre, le jour, l'heure et l'endroit où toucher.
