@@ -5,9 +5,10 @@ import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, demandes, journal, messagesVisiteur, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
-import { ajouterHoraires } from "./calendrier";
-import { annulerReservation, chargerListe, creerReservation, marquerPresence, modifierVisiteur, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { ajouterHoraires, chargerCalendrier } from "./calendrier";
+import { annulerReservation, chargerListe, creerReservation, listerVisiteurs, marquerPresence, modifierVisiteur, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
 import { ajouterSansReservation, lireJournee, noterApresVisite, reglerMessage } from "./jour";
+import { lireExportVisiteurs } from "./export-donnees";
 import { envoyerPourCave } from "./notifications";
 import { configEnvoi, TENTATIVES_MAX } from "@/domaine/notifications/regles";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
@@ -378,7 +379,7 @@ describe("Pilote, point 4 — les messages non partis dans « À faire »", () =
   });
 });
 
-it("un paiement en ligne abandonné n'est plus attendu : ni sur la page du jour, ni parmi les réservations à venir", async () => {
+it("un paiement en ligne abandonné n'est plus attendu : page du jour, à venir, agenda, dernière visite", async () => {
   const cave = await nouvelleCave("jour-impaye");
   const o = await degustation(cave);
   const { id } = await creerReservation(cave, saisie(o), MAINTENANT, b);
@@ -386,10 +387,12 @@ it("un paiement en ligne abandonné n'est plus attendu : ni sur la page du jour,
   const vus = async () => {
     const maintenant = new Date();
     const avenir = await chargerListe(cave.id, { filtre: "toutes" }, maintenant, MARDI, b);
-    return [(await lireJournee(cave.id, MARDI, b)).invites.length, avenir.lignes.length, avenir.lignes.filter((l) => compteEncore(l, maintenant)).length];
+    const agenda = await chargerCalendrier(cave.id, b, { reservationsDes: [MARDI] });
+    const derniere = [(await listerVisiteurs(cave.id, "", b))[0].derniere, (await lireExportVisiteurs(cave.id, b))[0].derniere];
+    return [...derniere, agenda.reservations.length, (await lireJournee(cave.id, MARDI, b)).invites.length, avenir.lignes.length, avenir.lignes.filter((l) => compteEncore(l, maintenant)).length];
   };
   await tenue(new Date(Date.now() + 60_000));
-  expect(await vus()).toEqual([1, 1, 1]);
+  expect(await vus()).toEqual([MARDI, MARDI, 1, 1, 1, 1]);
   await tenue(new Date(Date.now() - 60_000));
-  expect(await vus()).toEqual([0, 1, 0]);
+  expect(await vus()).toEqual([null, null, 0, 0, 1, 0]);
 });

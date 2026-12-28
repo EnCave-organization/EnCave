@@ -148,7 +148,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 28.12.2026 — L'adresse de l'alerte de panne corrigée, les paiements abandonnés rangés
 - `/api/etat` pose sa question sur une connexion à part, coupée après 8 secondes : base figée, elle n'occupe plus les connexions des réservations. Essayé avec une base gelée, puis réveillée.
-- Un visiteur qui abandonne son paiement n'est plus compté parmi les personnes attendues du jour ni dans « À venir ». Il est rangé dans « Annulées », « Paiement non terminé », et revient s'il finit de payer à temps.
+- Un visiteur qui abandonne son paiement n'est plus compté parmi les personnes attendues du jour ni dans « À venir ». L'agenda et la dernière visite d'un visiteur ne le comptent plus non plus. Il est rangé dans « Annulées », « Paiement non terminé », et revient s'il finit de payer à temps.
 - La règle des formulaires envoyés deux fois est notée (D-183).
 
 ### 28.12.2026 — Le dev est en production

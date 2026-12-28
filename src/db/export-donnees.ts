@@ -5,7 +5,8 @@
 import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
 import type { FichierExport, OffreExportee, ReservationExportee, VisiteurExporte } from "@/domaine/export/regles";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
-import { STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
+import { quiCompte } from "./calendrier";
+import type { OptionReservee } from "@/domaine/reservations/regles";
 import { avecCave, type Base, type Transaction } from "./client";
 import { sansSecrets } from "./donnees-cave";
 import { chargerOffres } from "./offres";
@@ -85,7 +86,7 @@ export function lireExportVisiteurs(caveId: string, b?: Base): Promise<VisiteurE
         .select({
           id: reservations.visiteurId,
           n: sql<number>`count(*)::int`,
-          derniere: sql<string | null>`(max(${reservations.date}) filter (where ${notInArray(reservations.statut, [...STATUTS_ANNULES])}))::text`,
+          derniere: sql<string | null>`(max(${reservations.date}) filter (where ${quiCompte}))::text`,
         })
         .from(reservations)
         .groupBy(reservations.visiteurId);

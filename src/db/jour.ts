@@ -2,10 +2,10 @@
  * E7 — Le jour J : la liste du jour (E7.1), la note après la visite (E7.3), les visiteurs sans réservation (E7.6).
  * Lecture : une transaction, une requête par table (D-057). L'arrivée et l'absence passent par `marquerPresence` (E3).
  */
-import { and, asc, eq, gt, inArray, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, or, sql } from "drizzle-orm";
 import { avecCave, estUuid, type Base } from "./client";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
-import { lireDisponibilites, paiementEchu, type CalendrierEnBase } from "./calendrier";
+import { lireDisponibilites, quiCompte, type CalendrierEnBase } from "./calendrier";
 import { messageUtile } from "./notifications";
 import { noter, offreVerrouillee, SaisieReservationRefusee } from "./reservations";
 import { demandes, messagesVisiteur, paiements, reservations, visiteurs } from "./schema";
@@ -13,7 +13,7 @@ import { payeNet, remboursePar } from "@/domaine/paiement/regles";
 import { estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { ETATS_A_TRAITER } from "@/domaine/demandes/choix";
 import { LANGUES, type Langue } from "@/domaine/offres/choix";
-import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, type Canal, type EtatDevis, type StatutReservation, type TypeMessage } from "@/domaine/reservations/regles";
+import { MESSAGES_RESERVATION, montantReservation, type Canal, type EtatDevis, type StatutReservation, type TypeMessage } from "@/domaine/reservations/regles";
 import type { OptionReservee } from "@/domaine/reservations/regles";
 import { ERREUR_PREVENU } from "@/domaine/notifications/choix";
 import { MESSAGES_JOUR, REGLES_SUIVI } from "@/domaine/jour/regles";
@@ -86,7 +86,7 @@ export function lireJournee(caveId: string, date: string, b?: Base, maintenant =
         .from(reservations)
         .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
         // Un paiement en ligne jamais fini n'est plus une visite attendue, comme dans l'agenda.
-        .where(and(eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`))
+        .where(and(eq(reservations.date, date), quiCompte))
         .orderBy(asc(reservations.heure), asc(reservations.creeeLe));
       const [prochaine] = invites.length ? [] : await tx
         .select({
