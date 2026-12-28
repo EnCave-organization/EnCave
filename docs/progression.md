@@ -11,7 +11,7 @@ maj: 2026-12-28
 > Ce fichier reste court : ce qui est vrai aujourd'hui, ce qui reste à faire. Le détail d'un travail fini est dans sa décision ([[decisions]]) ou son plan (`docs/produit/plans/`).
 
 ## Où on en est
-**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, dessinée et validée, à coder selon la première cave (E4.7, D-152, D-170). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
+**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, dessinée et validée, à coder selon la première cave (E4.7, D-152, D-170, D-181). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
 
 | Quoi | État | Détail |
 |---|---|---|
@@ -36,7 +36,7 @@ maj: 2026-12-28
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Reste le lot 3, maquette d'abord : aide qui répond à tout, EnCave sur son site, prévenir les clients d'une fermeture, parler d'événements plutôt que d'heures.
-- [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite.
+- [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. La suite est la v2 ([[produit/v2]], D-181) : rien à coder avant les retours de la première cave.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
 - [ ] **Inscriptions retenues (D-125)** : sous 24 h, vérifier l'identité auprès de la cave, puis « Valider la cave » sur `/valider` (D-161). En commande : `pnpm cave:attente`, `pnpm cave:valider <slug>` ou `pnpm cave:valider <slug> --refuser`.
@@ -44,7 +44,7 @@ maj: 2026-12-28
 - [ ] **Film de la page `/demo`** : il promet plus que le produit (confirmation reçue, « l'assistant répond » à un e-mail). À refaire avec Sam. `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
-- [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien.
+- [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien. Bloc 3 de la v2 : pas avant les retours de la première cave (D-181).
 - [ ] **Assistant** : recevoir les e-mails des caves par transfert (E6.1, D-178), quand une cave le demande ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
@@ -146,6 +146,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 28.12.2026 — La v2 est définie
+- « EnCave dans la poche », six blocs, chacun avec son signal de départ ([[produit/v2]], D-181). Sam : « Oui, mais rien avant la première cave ». La fiche Google et les portails forment la v3.
+
 ### 28.12.2026 — La démo reste ouverte pendant les fêtes
 - Remise à zéro entre le 24 décembre et le 4 janvier, la cave fictive affichait « Fermé : Fêtes de fin d'année » le jour même, avec des clients qui arrivent. La fermeture en cours n'est plus posée ; les visites partent du jour de la remise à zéro.
 - Avant chaque essai, la démo se remet à zéro **le jour même** : ses visites « du jour » ne suivent pas le calendrier.
@@ -161,15 +164,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demandes : la réponse tapée reste à l'écran quand le réseau coupe ou qu'un collègue est passé avant ; « Classer » depuis un écran dépassé ne cache plus sa réponse.
 - Équipe : une vraie cave ne peut plus ajouter une adresse en `.example`. Conditions et confidentialité du visiteur : l'onglet est dans sa langue, et le titre allemand tient sur un petit téléphone.
 
-### 27.12.2026 — Le pack avance : cinq lignes finies, l'alerte de panne préparée
-- Mise en production du pack v1 : la liste à cocher, demandée par Sam, est prête ([[technique/bascule-reel]]). `EMAILS_MODE` est commun au dev et à la production : à séparer avant le passage en réel. Vercel affiche l'équipe en Pro, à confirmer par Sam.
-- Alerte si le site tombe : l'adresse à surveiller est écrite, le compte gratuit attend Sam ([[technique/alerte-panne]], D-177). Les lignes 6 à 8 du pack l'attendent.
-- Vraie IA essayée sur le dev, puis corrigée (D-175) : la dictée garde l'adresse, les langues et les heures dites ; l'allemand dit « Weinkeller » ; l'assistant ne compte plus un paiement abandonné.
-- La réponse en français survit à une traduction ratée (PR 210), chaque cave a sa page de confidentialité en trois langues (PR 212, D-172), aucun code ne part vers une adresse en `.example` (PR 214), chaque cave a ses numéros de réservation à partir de 1001 (D-173).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 27.12.2026 — Pack des premières caves : liste à cocher pour la mise en production ([[technique/bascule-reel]] ; `EMAILS_MODE`, commun au dev et à la production, est à séparer avant le passage en réel), alerte de panne prête, compte gratuit à ouvrir par Sam (D-177), vraie IA essayée et corrigée (D-175), confidentialité du visiteur (D-172), numéros par cave (D-173).
 - 27.12.2026 — File « projet » finie : maquette de l'alerte sur le téléphone validée par Sam (D-170), offres à télécharger (D-169), « Mes jours d'ouverture » (D-171) et trois finitions venues des testeurs.
 - 27.12.2026 — Le logo d'EnCave, choisi par Sam, est partout (D-168). Reste : les registres des marques avant d'imprimer, et le film de `/demo`.
 - 27.12.2026 — encave.ch et le dev séparés avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde à part, Trois Murets hors d'encave.ch.
