@@ -114,11 +114,13 @@ describe("landing « / »", () => {
     expect(texteEnvois).toMatch(/confirmation et rappel de la veille (dès|seront envoyés à) la mise en service de votre cave/i);
   });
 
-  it("montre au vigneron l'objet de la vraie alerte par e-mail, et dit quand les e-mails partent", () => {
+  it("montre au vigneron l'expéditeur et l'objet de la vraie alerte par e-mail, et dit quand les e-mails partent", () => {
     const { container } = render(<Accueil />);
     const { sujet } = rendreAlerte(ALERTE_DEMO);
     expect(sujet).toBe("Nouvelle réservation · samedi 12 juin, 15:00 · 6 pers.");
     expect(texte(container.querySelector(".tele.cave .notif .sujet"))).toBe(sujet);
+    // La vraie alerte part au nom de la cave (src/db/notifications.ts), pas d'EnCave.
+    expect(texte(container.querySelector(".tele.cave .notif .de b"))).toBe(ALERTE_DEMO.caveNom);
     expect(texte(container.querySelector("#demo .note"))).toContain("Les e-mails partent dès la mise en service de votre cave.");
   });
 

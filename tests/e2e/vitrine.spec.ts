@@ -226,6 +226,27 @@ test.describe("alignement des cartes sur ordinateur (Sam, 28.12.2026)", () => {
   });
 });
 
+for (const width of [320, 360, 390]) {
+  test.describe(`en-têtes de l'assistant à ${width} px`, () => {
+    test.use({ viewport: { width, height: 700 }, reducedMotion: "reduce" });
+
+    test("l'étiquette ne touche jamais le nom ni l'objet", async ({ page }) => {
+      await page.goto("/");
+      const chocs = await page.locator(".mails .mh").evaluateAll((entetes) =>
+        entetes.map((e) => {
+          const etiquette = e.querySelector(".tag")!.getBoundingClientRect();
+          return [...e.querySelectorAll(".v-who, .sb")].some((t) => {
+            const texte = document.createRange();
+            texte.selectNodeContents(t);
+            return [...texte.getClientRects()].some((r) => r.right > etiquette.left && r.left < etiquette.right && r.bottom > etiquette.top && r.top < etiquette.bottom);
+          });
+        }),
+      );
+      expect(chocs).toEqual([false, false]);
+    });
+  });
+}
+
 test.describe("thème sombre", () => {
   test.use({ colorScheme: "dark", reducedMotion: "reduce" });
 

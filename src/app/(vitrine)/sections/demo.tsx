@@ -21,7 +21,7 @@ export function totalDemo(): number {
   return OFFRE_DEMO.prixParPersonne * OFFRE_DEMO.personnes;
 }
 
-/** Ce que reçoit la cave pour cette réservation : l'objet affiché est celui de la vraie alerte par e-mail (E4.4, `rendreAlerte`). */
+/** Ce que reçoit la cave pour cette réservation : l'expéditeur (le nom de la cave, src/db/notifications.ts) et l'objet (`rendreAlerte`) sont ceux de la vraie alerte par e-mail (E4.4). */
 export const ALERTE_DEMO: DonneesAlerte = {
   type: "nouvelle",
   caveNom: "Cave des Trois Murets",
@@ -84,7 +84,7 @@ export function Demo() {
           <figure className="tele cave">
             <figcaption>Vous, à la vigne</figcaption>
             <div className="shell phone-shell" style={{ borderRadius: "calc(var(--r-phone) + var(--pad-shell))" }}>
-              <div className="phone" role="img" aria-label={`Écran verrouillé du téléphone du vigneron. Un e-mail d'EnCave arrive : ${alerte.sujet}. ${alerte.debut}`}>
+              <div className="phone" role="img" aria-label={`Écran verrouillé du téléphone du vigneron. Un e-mail arrive, de la part de ${ALERTE_DEMO.caveNom} : ${alerte.sujet}. ${alerte.debut}`}>
                 <div className="screen verrou" aria-hidden="true">
                   <Image className="fond" src="/vitrine/hero-fully.webp" alt="" width={2000} height={1125} sizes="900px" />
                   <span className="notch"></span>
@@ -93,7 +93,7 @@ export function Demo() {
                   <div className="notif">
                     <span className="mail"><Icone nom="mail" /></span>
                     <div>
-                      <div className="de"><b>EnCave</b><small>maintenant</small></div>
+                      <div className="de"><b>{ALERTE_DEMO.caveNom}</b><small>10:24</small></div>
                       <p className="sujet">{alerte.sujet}</p>
                       <p className="debut">{alerte.debut}</p>
                     </div>
