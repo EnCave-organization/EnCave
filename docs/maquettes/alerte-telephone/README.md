@@ -1,6 +1,6 @@
 # L'alerte sur le téléphone (E4.7, D-145, D-152, D-170)
 
-Maquette : `index.html`, un seul fichier, à ouvrir au téléphone ou à l'ordinateur. [Visible en ligne](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh). **Validée par Sam le 27.12.2026 (D-170) ; à coder selon D-152.** Cave et visiteurs fictifs. En haut, ‹ et › passent d'un écran à l'autre ; le titre ouvre le sommaire ; « Pourquoi c'est comme ça » explique l'écran.
+Maquette : `index.html`, un seul fichier, à ouvrir au téléphone ou à l'ordinateur. [Visible en ligne](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh). **Validée par Sam le 27.12.2026 (D-170) ; à coder selon D-152 et D-181.** Cave et visiteurs fictifs. En haut, ‹ et › passent d'un écran à l'autre ; le titre ouvre le sommaire ; « Pourquoi c'est comme ça » explique l'écran.
 
 Les écrans d'EnCave reprennent les styles de `src/styles` au 27.12.2026. Les écrans gris et bleus appartiennent au téléphone : EnCave ne les dessine pas.
 

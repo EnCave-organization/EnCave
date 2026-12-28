@@ -11,7 +11,7 @@ maj: 2026-12-28
 > Ce fichier reste court : ce qui est vrai aujourd'hui, ce qui reste à faire. Le détail d'un travail fini est dans sa décision ([[decisions]]) ou son plan (`docs/produit/plans/`).
 
 ## Où on en est
-**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, dessinée et validée, à coder selon la première cave (E4.7, D-152, D-170). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
+**EnCave est le gestionnaire de réservations des caves valaisannes** ([[produit/reference-encave]], D-036). **Le rang 1 (E1 à E8) est en ligne :** https://encave.ch. Reste l'alerte sur le téléphone, dessinée et validée, à coder selon la première cave (E4.7, D-152, D-170, D-181). Aucune vraie cave ne l'utilise encore : la suite, c'est la cave pilote.
 
 | Quoi | État | Détail |
 |---|---|---|
