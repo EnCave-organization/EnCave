@@ -69,6 +69,12 @@ export async function alerterCave(tx: Transaction, caveId: string, reservationId
   await tx.insert(messagesCave).values({ caveId, type, reservationId, details });
 }
 
+/** La visite n'a pas encore commencé, à l'heure suisse. */
+const visiteAVenir = (maintenant: Date) => sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
+
+/** D-184 — Une demande qui attend encore la réponse de la cave : ni prix déjà envoyé, ni visite passée. */
+const attendLaCave = (maintenant: Date) => and(eq(reservations.statut, "demandee"), sql`${reservations.devis} is distinct from 'envoye'`, visiteAVenir(maintenant));
+
 /**
  * La tâche du soir pour une cave (E4.2, E4.5, règle E3) : rappels de demain, résumé de demain,
  * demandes restées sans réponse. Ne prépare jamais deux fois la même chose.
@@ -108,10 +114,13 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
 
       let demandes = 0;
       if (cave.alertes.includes("demande")) {
+        // Pour demain, le délai de réponse finirait trop tard :
+        // le résumé dit déjà la demande ; la cave qui l'a coupé est relancée la veille.
+        const veille = cave.alertes.includes("resume") ? undefined : eq(reservations.date, demain);
         const enRetard = await tx
           .select({ id: reservations.id })
           .from(reservations)
-          .where(and(eq(reservations.statut, "demandee"), lt(reservations.tenueJusquAu, maintenant)));
+          .where(and(attendLaCave(maintenant), or(lt(reservations.tenueJusquAu, maintenant), veille)));
         const deja = enRetard.length
           ? await tx
               .select({ id: messagesCave.reservationId })
@@ -193,7 +202,7 @@ export function messageUtile(tx: Transaction, maintenant: Date) {
   const visites = (condition: SQL | undefined) => tx.select({ id: reservations.id }).from(reservations).where(condition);
   const pour = (types: TypeMessage[], condition: SQL | undefined) =>
     and(inArray(messagesVisiteur.type, types), inArray(messagesVisiteur.reservationId, visites(and(aVenir, condition))));
-  const aVenir = sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
+  const aVenir = visiteAVenir(maintenant);
   const enAttente = eq(reservations.statut, "demandee");
   const prixEnvoye = sql`${reservations.devis} is not distinct from 'envoye'`;
   // Un rappel vaut pour la date où il a été préparé : visite déplacée, un autre partira la veille de la nouvelle date.
@@ -246,7 +255,9 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
       const mc = await tx
         .update(messagesCave)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesCave.tentatives} + 1` })
-        .where(and(aReprendre(messagesCave, o.maintenant), or(ne(messagesCave.type, "bilan"), moisBilan ? eq(messagesCave.jour, moisBilan) : undefined)))
+        .where(and(aReprendre(messagesCave, o.maintenant), or(ne(messagesCave.type, "bilan"), moisBilan ? eq(messagesCave.jour, moisBilan) : undefined),
+          // Une relance restée en panne ne repart pas si la cave a répondu entre-temps, ou si la visite est passée.
+          or(ne(messagesCave.type, "demande"), inArray(messagesCave.reservationId, tx.select({ id: reservations.id }).from(reservations).where(attendLaCave(o.maintenant))))))
         .returning();
       if (!mv.length && !mc.length) return [];
       // Avant validation, l'adresse modifiable de la cave ne doit pas rediriger ses alertes vers un tiers.

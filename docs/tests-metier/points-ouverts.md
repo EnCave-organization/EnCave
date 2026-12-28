@@ -31,15 +31,15 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 |---|---|---|
 | « Proposer le texte » échoue sans rien dire sur une offre déjà en ligne | Fiche d'une offre | La PR 172 montre maintenant l'échec : à revoir à l'écran |
 | Une cave validée à la main n'est pas prévenue, et ses messages retenus attendent l'action suivante ou la tâche du soir | `pnpm cave:valider` | Avant la première cave hors registre |
-| Aucun geste pour proposer une autre heure : « Modifier » puis « Confirmer » ne dit rien du changement | Demande en attente | À cadrer par le `directeur-produit` |
-| Une adresse corrigée ne fait pas repartir un message déjà envoyé à la mauvaise, sans bouton « Renvoyer » | Fiche | À cadrer |
+| Aucun geste pour proposer une autre heure : « Modifier » puis « Confirmer » ne dit rien du changement | Demande en attente | Bloc 2 de la v2 ([[produit/v2]]) : attend la première cave (D-181) |
+| Une adresse corrigée ne fait pas repartir un message déjà envoyé à la mauvaise, sans bouton « Renvoyer » | Fiche | Un bouton « Renvoyer la confirmation » servirait aussi au carnet recopié. Absent de la référence : attend une cave qui bute |
 | Le visiteur change l'heure du même jour, pas la date ni le nombre | Lien personnel | À cadrer avec la cave pilote |
-| Demande du vendredi soir pour le samedi : la relance « Demande en attente » ne part qu'après 48 h, donc après la visite. L'alerte immédiate et « À faire » restent | Alertes à la cave | À cadrer |
+| Une demande reçue après la tâche du soir (vers 18 h en hiver, 19 h en été) pour le lendemain : seulement l'alerte immédiate et « À faire ». Plus tôt, le résumé du soir la dit, ou la relance de la veille si le résumé est coupé (D-184) | Alertes à la cave | L'alerte sur le téléphone (E4.7) y répondra. Rien d'autre à coder |
 | Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
 | Le visiteur laisse passer les 15 minutes, revient en arrière et renvoie le même formulaire : il lit que le créneau n'a plus de place, même s'il en reste. « Faire une autre réservation » le sort de là (relecture de la PR 232, 28.12) | Page de réservation, paiement | Avant les paiements en réel |
 | Un paiement en ligne abandonné compte encore, jusqu'à la tâche du soir, à quatre endroits (lu dans le code, relecture de la PR 232, 28.12) : « Doublon probable » quand la cave note l'appel de ce visiteur (`doublonsPossibles`, à corriger avec `quiCompte`) ; le retrait d'une date d'événement, refusé (`reservationsTenues`, à garder tant que la page Stripe est ouverte) ; le résumé du soir, pendant 31 minutes ; la carte du premier jour, masquée si la toute première réservation est abandonnée (`lireOuverture`) | Nouvelle réservation, Agenda, résumé | Avant les paiements en réel |
 | Aux premiers pas, un événement qui a déjà une date voit quand même le pas des horaires chaque semaine, sans effet pour lui. L'envoyer directement au lien (relecture de la PR 219) | Premiers pas | Petit |
-| Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
+| Deux heures libres de la même offre qui se chevauchent (14 h 30 puis 15 h) : les places se comptent à l'heure exacte, aucun avertissement | Nouvelle réservation | Prêt, petit : ligne 9 de la file « pack » ([[produit/prochains-sujets]]) |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.
