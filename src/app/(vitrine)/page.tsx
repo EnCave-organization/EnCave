@@ -3,7 +3,7 @@ import { urlDuSite } from "@/lib/url-site";
 import { ChargeurAnimations } from "./chargeur-animations";
 import { AppelFinal } from "./sections/appel-final";
 import { Barre } from "./sections/barre";
-import { Demo } from "./sections/demo";
+import { Demain } from "./sections/demain";
 import { Ensemble } from "./sections/ensemble";
 import { Faq } from "./sections/faq";
 import { Fonctions } from "./sections/fonctions";
@@ -12,9 +12,9 @@ import { Sprite } from "./sections/icones";
 import { Pied } from "./sections/pied";
 import { Prix } from "./sections/prix";
 
-const TITRE = "EnCave · Réservations de dégustations pour les caves du Valais";
+const TITRE = "EnCave · L'assistant IA des caves du Valais";
 const DESCRIPTION =
-  "Dégustations, visites et événements : vos visiteurs réservent en ligne en français, en allemand et en anglais. Sans commission, fait à Fully, en Valais.";
+  "Tu lui parles depuis la vigne : il tient ton carnet de réservations, prépare tes réponses et te dit qui vient. Tu valides. Fait à Fully, en Valais.";
 
 /** metadataBase est posé ici, pour la vitrine seulement : le reste de l'application garde ses réglages. */
 export const metadata: Metadata = {
@@ -43,7 +43,7 @@ export default function Accueil() {
       <main id="top">
         <Hero />
         <Fonctions />
-        <Demo />
+        <Demain />
         <Ensemble />
         <Prix />
         <Faq />

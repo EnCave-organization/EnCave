@@ -169,7 +169,8 @@ export default function Animations() {
       }
 
       /* ---------- 4. démo : une réservation se joue en boucle tant que la scène est visible ---------- */
-      const stage = $(".stage")!;
+      const stage = $(".stage");
+      if (stage) {
       const ecran = $(".stage .screen")!;
       const fing = $("#fing")!;
       const slot = $("#slot")!;
@@ -213,6 +214,7 @@ export default function Animations() {
         .to(notif, { opacity: 0, duration: 0.5, ease: "power2.in" }, "+=4")
         .to(veille, { opacity: CFG.veille, duration: 0.6, ease: "power2.inOut" }, "<.2");
       view(stage, (v) => (v ? loop.play() : loop.pause()), 0.35);
+      }
 
       /* ---------- tout ce qui dépend du défilement ou de la taille de l'écran ----------
          scroll : la fenêtre défile (effets liés au défilement) */
@@ -245,15 +247,16 @@ export default function Animations() {
             gsap.to(ph, { yPercent: 9, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
 
             /* démo : le téléphone s'incline doucement */
+            if (stage) {
             const dshell = $$(".stage .phone-shell");
             const tilt = fine || c.wide ? 1 : CFG.tiltMobile;
             gsap
               .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: CFG.scrub } })
               .fromTo(dshell, { rotationY: -CFG.tiltY * tilt, rotationX: CFG.tiltX * tilt }, { rotationY: 0, rotationX: 0, duration: 1 })
               .to(dshell, { rotationY: CFG.tiltY * tilt, rotationX: -CFG.tiltX * 0.5 * tilt, duration: 1 });
+            }
             /* appel final : cercles qui respirent */
             gsap.fromTo(".final .orb", { scale: 0.7 }, { scale: 1.15, ease: "none", stagger: 0.1, scrollTrigger: { trigger: ".final", start: "top bottom", end: "bottom bottom", scrub: true } });
-            gsap.to(".final blockquote", { y: -20, ease: "none", scrollTrigger: { trigger: ".final", start: "top bottom", end: "bottom bottom", scrub: true } });
           }
         },
       );

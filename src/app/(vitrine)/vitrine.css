@@ -311,27 +311,64 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
   .vitrine .hero .in-hero{padding-top:calc(var(--nav-h) + var(--nav-top) + var(--s-7));padding-bottom:var(--s-8)}
   .vitrine .hero .sub{max-width:44ch}
   .vitrine .hero .v-acts .magz,.vitrine .hero .v-acts .btn{flex:0 0 auto}
-  .vitrine .hero h1{max-width:17ch;font-size:clamp(52px,5.4vw,72px)}
+  .vitrine .hero h1{max-width:14ch;font-size:clamp(52px,5.4vw,72px)}
   .vitrine .cue{display:block;left:auto;right:var(--page-pad);bottom:var(--s-7);margin-left:0}
 }
 
 /* la réservation reçue, posée sur la photo : le premier écran montre ce qu'on achète */
 .vitrine .recu{margin-top:var(--s-6);padding:var(--s-4) var(--s-5);border-radius:var(--r-core);background:var(--core);color:var(--ink);box-shadow:var(--sh-lift)}
-.vitrine .recu .quand,.vitrine .recu .quoi{font-size:var(--fs-sm);color:var(--ink2)}
-.vitrine .recu .qui{margin-top:var(--s-1);font:var(--w-titre) var(--fs-name)/1.2 var(--ui);letter-spacing:-.01em}
-.vitrine .recu .quoi{margin-top:var(--s-1)}
-.vitrine .recu .reste{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-3);font-size:var(--fs-sm)}
-.vitrine .rappel-mail{padding:var(--s-4);border-radius:var(--r-md);background:var(--core)}
-.vitrine .rappel-mail p{color:var(--ink2);font-size:var(--fs-sm)}
+.vitrine .bento .ag b{min-width:3.6em}
 .vitrine .bento .ag .nm{font-size:var(--fs-sm)}
 .vitrine .bento .ag .nm small{font-size:var(--fs-xs)}
 @media(max-width:899px){.vitrine .tele.resa{display:none}}
 @media(max-width:899px){.vitrine .final{padding-top:calc(var(--nav-h) + var(--nav-top) + var(--s-6))}}
 @media(min-width:900px){
-  .vitrine .hero .in-hero:has(.recu){display:grid;grid-template-columns:1fr 380px;column-gap:var(--s-7)}
+  .vitrine .hero .in-hero:has(.recu){display:grid;grid-template-columns:1fr 440px;column-gap:var(--s-7)}
   .vitrine .in-hero>*{grid-column:1}
   .vitrine .in-hero>.recu{grid-column:2;grid-row:1/4;align-self:end;margin:0}
 }
+
+/* l'essai du premier écran : trois demandes à toucher, une scène visible à la fois, même hauteur pour les trois */
+.vitrine .essai{border:0;min-width:0}
+.vitrine .essai legend{float:left;width:100%;font-weight:600}
+.vitrine .essai .choix{clear:both;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);padding-top:var(--s-3)}
+.vitrine .essai label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s-2);border-radius:var(--r-pill);background:var(--tint);font-size:var(--fs-sm);font-weight:600;cursor:pointer}
+.vitrine .essai input{position:absolute;opacity:0;pointer-events:none}
+.vitrine .essai label:has(:checked){background:var(--ink);color:var(--core)}
+.vitrine .essai label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.vitrine .essai .scenes{display:grid;margin-top:var(--s-4)}
+.vitrine .essai .scene{grid-area:1/1;display:grid;align-content:start;gap:var(--s-2);visibility:hidden}
+.vitrine .essai:has([value=inscrire]:checked) .s-inscrire,.vitrine .essai:has([value=repondre]:checked) .s-repondre,.vitrine .essai:has([value=demander]:checked) .s-demander{visibility:visible}
+.vitrine .essai .bulle{justify-self:start;max-width:94%;padding:var(--s-3);border-radius:var(--r-md);background:var(--tint);font-size:var(--fs-sm);line-height:1.35}
+.vitrine .essai .bulle.moi{justify-self:end;background:var(--vin);color:var(--on-vin)}
+.vitrine .essai .mention{margin-top:var(--s-3);font-size:var(--fs-xs);color:var(--ink2)}
+
+.vitrine .essai .source{justify-self:end;font-size:var(--fs-sm);color:var(--ink2)}
+.vitrine .essai .bulle.client{justify-self:end;background:var(--core);box-shadow:inset 0 0 0 1px var(--line)}
+@media(min-width:1000px){.vitrine .bento.trio{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:899px){.vitrine .hero .in-hero{display:grid;grid-template-columns:minmax(0,1fr)}.vitrine .in-hero .v-acts{order:2;margin-top:var(--s-4)}.vitrine .in-hero .essai{margin-top:var(--s-5)}}
+@media(max-width:899px){.vitrine .essai .choix{padding-top:var(--s-2)}.vitrine .essai .scenes{margin-top:var(--s-3)}}
+
+/* l'état d'une fiche se lit, il ne se touche pas */
+.vitrine .essai .fiche>span{padding:0;background:none;color:var(--ink2);white-space:nowrap}
+
+/* demain : le texte et ce qu'un assistant lit */
+.vitrine .demain .wrap{display:grid;gap:var(--s-7);align-items:center}
+.vitrine .demain .lead{margin-top:var(--s-5);max-width:var(--measure)}
+.vitrine .demain .recu{width:100%;max-width:none}
+.vitrine .demain .titre{font-weight:600}
+.vitrine .demain dl{margin:var(--s-4) 0 0}
+.vitrine .demain dl div{padding:var(--s-3) 0;border-top:1px solid var(--line)}
+.vitrine .demain dt{font-size:var(--fs-sm);color:var(--ink2)}
+.vitrine .demain dd{margin:0;font-weight:600}
+@media(min-width:900px){.vitrine .demain .wrap{grid-template-columns:1fr 440px}}
+
+/* un échange avec l'agent : ce qu'on dit, ce qu'il répond, la fiche à valider */
+.vitrine .bulle .ic{display:inline-block;width:16px;height:16px;margin-right:var(--s-2);vertical-align:-3px}
+.vitrine .fiche{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-md);background:var(--core);box-shadow:inset 0 0 0 var(--hair) var(--line);font-size:var(--fs-sm)}
+.vitrine .fiche b{display:block}
+.vitrine .fiche span{flex:none;padding:var(--s-2) var(--s-4);border-radius:var(--r-pill);background:var(--vin);color:var(--on-vin);font-weight:600}
+.vitrine .enfr{font-size:var(--fs-sm);color:var(--ink2)}
 
 /* ============ 2. CE QUE FAIT ENCAVE : quatre cartes, alignées par rangée ============ */
 .vitrine .bento{display:grid;gap:var(--s-4);margin-top:var(--s-6)}

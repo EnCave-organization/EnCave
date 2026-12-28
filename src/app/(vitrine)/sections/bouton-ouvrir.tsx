@@ -1,13 +1,12 @@
 import Link from "next/link";
+import { lienOuvrirCave } from "../liens";
 import { Icone } from "./icones";
 
-/**
- * Le bouton « Être rappelé par Sam » : il mène au formulaire de l'accueil, aussi depuis /demo.
- */
+/** « Essayer gratuitement » : toujours l'inscription (liens.ts), seule la forme change. */
 export function BoutonOuvrir({ classe, magnetique }: { classe: string; magnetique?: boolean }) {
   return (
-    <Link className={`btn ${classe}`} href="/#rappel" data-mag={magnetique ? "" : undefined}>
-      Être rappelé par Sam
+    <Link className={`btn ${classe}`} href={lienOuvrirCave()} data-mag={magnetique ? "" : undefined}>
+      Essayer gratuitement
       <span className="bub">
         <Icone nom="arrow" />
       </span>

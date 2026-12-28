@@ -8,13 +8,13 @@ export function Pied() {
     <footer id="contact">
       <div className="wrap">
         <div className="row">
-          <div><a className="v-mark" href="#top"><Logo complet /></a><p>Les réservations des caves valaisannes. Fully, Valais.</p></div>
+          <div><a className="v-mark" href="#top"><Logo complet /></a><p>L&apos;agent des caves valaisannes. Fully, Valais.</p></div>
           <nav aria-label="Pied de page">
-            <a className="ul" href="#fonctions">Ce que fait EnCave</a>
-      <a className="ul" href="#demarrer">Comment démarrer</a>
+            <a className="ul" href="#fonctions">Ce qu&apos;il fait</a>
+            <a className="ul" href="#demarrer">Démarrer</a>
             <a className="ul" href="#prix">Prix</a>
             <a className="ul" href="#faq">Questions</a>
-            {contact && <a className="ul" href={contact}>Parler à Sam</a>}
+            {contact && <a className="ul" href={contact}>Nous écrire</a>}
             <Link className="ul" href={LIEN_CONNEXION}>Déjà client ? Se connecter</Link>
           </nav>
         </div>
