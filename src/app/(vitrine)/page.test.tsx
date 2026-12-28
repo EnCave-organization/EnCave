@@ -4,7 +4,8 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Accueil, { metadata } from "./page";
 import { lienOuvrirCave } from "./liens";
-import { OFFRE_DEMO, totalDemo } from "./sections/demo";
+import { rendreAlerte } from "@/domaine/notifications/regles";
+import { ALERTE_DEMO, OFFRE_DEMO, totalDemo } from "./sections/demo";
 
 const texte = (el: Element | null) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
 
@@ -46,22 +47,19 @@ describe("landing « / »", () => {
     );
   });
 
-  it("dit l'offre fondatrice de la même façon dans le hero, sous les prix et sous l'appel final", () => {
+  it("dit l'offre fondatrice de la même façon sous les prix et sous l'appel final", () => {
     const { container } = render(<Accueil />);
     const phrase = "Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez sans interruption. Encore 5 places fondatrices.";
-    expect(texte(container.querySelector(".hero .founders"))).toBe(phrase);
     expect(texte(container.querySelector(".found"))).toContain(phrase);
     expect(texte(container.querySelector(".final .note"))).toBe(`${phrase} Pour les caves suivantes : 30 jours d'essai, sans carte.`);
     expect(texte(container)).not.toMatch(/Il en reste/);
   });
 
-  it("écrit sous les boutons du hero « Dès 90 CHF par mois, sans commission. » et le lien discret vers la connexion", () => {
+  it("garde le hero court : ni prix, ni offre fondatrice, ni lien de connexion (Sam, 28.12.2026)", () => {
     const { container } = render(<Accueil />);
     const hero = container.querySelector(".hero")!;
-    expect(texte(hero.querySelector(".assure"))).toBe("Dès 90 CHF par mois, sans commission.");
-    const lien = [...hero.querySelectorAll("a")].find((a) => texte(a) === "Déjà client ? Se connecter");
-    expect(lien?.getAttribute("href")).toBe("/connexion");
-    expect(hero.querySelector(".assure li, ul")).toBeNull();
+    expect(texte(hero)).not.toMatch(/CHF|places? fondatrices?|Déjà client/);
+    expect([...hero.querySelectorAll("a")].map(texte)).toEqual(["Ouvrir ma cave", "Voir une démo"]);
   });
 
   it("commence le sous-titre par « EnCave prend les réservations de votre cave valaisanne »", () => {
@@ -116,10 +114,12 @@ describe("landing « / »", () => {
     expect(texteEnvois).toMatch(/confirmation et rappel de la veille (dès|seront envoyés à) la mise en service de votre cave/i);
   });
 
-  it("date les deux envois dans l'aperçu de la cave fictive", () => {
+  it("montre au vigneron l'objet de la vraie alerte par e-mail, et dit quand les e-mails partent", () => {
     const { container } = render(<Accueil />);
-    expect(texte(container.querySelector(".float.a"))).toContain("Rappel de la veille dès la mise en service");
-    expect(texte(container.querySelector(".float.b"))).toContain("Confirmation dès la mise en service");
+    const { sujet } = rendreAlerte(ALERTE_DEMO);
+    expect(sujet).toBe("Nouvelle réservation · samedi 12 juin, 15:00 · 6 pers.");
+    expect(texte(container.querySelector(".tele.cave .notif .sujet"))).toBe(sujet);
+    expect(texte(container.querySelector("#demo .note"))).toContain("Les e-mails partent dès la mise en service de votre cave.");
   });
 
   it("annonce les liaisons à venir dans la formule Cave", () => {

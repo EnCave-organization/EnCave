@@ -35,6 +35,7 @@ const CFG = {
   trace: 4.5,
   seen: 0.3,
   seenSm: 0.15,
+  veille: 0.62,
 };
 
 type Mode = "normal" | "founder";
@@ -227,6 +228,7 @@ export default function Animations() {
       const fill = $(".fill", slot)!;
       const done = $(".done", cta)!;
       const notif = $(".notif")!;
+      const veille = $(".veille")!;
       function at(el: HTMLElement) {
         let x = el.offsetWidth / 2;
         let y = el.offsetHeight / 2;
@@ -242,7 +244,8 @@ export default function Animations() {
         gsap.set(fill, { opacity: 0 });
         gsap.set(done, { opacity: 0 });
         gsap.set(fing, { opacity: 0, scale: 1, x: () => ecran.offsetWidth * 0.85, y: () => ecran.offsetHeight * 0.92 });
-        gsap.set(notif, { y: -140, opacity: 0 });
+        gsap.set(notif, { y: -24, scale: 0.92, opacity: 0 });
+        gsap.set(veille, { opacity: CFG.veille });
       }
       hold();
       const loop = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 0.8, onRepeat: hold });
@@ -254,8 +257,12 @@ export default function Animations() {
         .to(fing, { scale: 0.72, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out" })
         .to(done, { opacity: 1, duration: 0.35, ease: "power2.out" }, "<.1")
         .to(fing, { opacity: 0, duration: 0.3 }, "+=.1")
-        .to(notif, { y: 0, opacity: 1, duration: 1, ease: "expo.out" }, "+=.15")
-        .to(notif, { y: -140, opacity: 0, duration: 0.7, ease: "power3.in" }, "+=2.6");
+        /* le téléphone du vigneron s'allume, vibre, et l'e-mail se pose sur l'écran verrouillé */
+        .to(veille, { opacity: 0, duration: 0.4, ease: "power2.out" }, "+=.15")
+        .to(notif, { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.5)" }, "<.1")
+        .to(".tele.cave .phone", { keyframes: { x: [0, -3, 3, -3, 3, -2, 2, 0] }, duration: 0.45, ease: "none" }, "<")
+        .to(notif, { opacity: 0, duration: 0.5, ease: "power2.in" }, "+=4")
+        .to(veille, { opacity: CFG.veille, duration: 0.6, ease: "power2.inOut" }, "<.2");
       view(stage, (v) => (v ? loop.play() : loop.pause()), 0.35);
 
       /* ---------- 5. assistant : l'e-mail s'écrit, la réponse se prépare, puis la frappe recommence ----------
@@ -278,7 +285,7 @@ export default function Animations() {
         if (large) {
           gsap.set("#prep", { opacity: 0, y: 12, scale: 0.85 });
           gsap.set("#mail-fr", { opacity: 0 });
-          gsap.set(chips, { opacity: 0.35, scale: 0.9 });
+          gsap.set(chips, { opacity: 0.35 });
           gsap.set(".send", { opacity: 0 });
           typeAt(tl, mailDe, 0, 1.2, true);
           tl.to("#mail-fr", { opacity: 1, duration: 0.5 }, 1.2).to("#prep", { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2)" }, 1.3);
@@ -287,7 +294,7 @@ export default function Animations() {
         }
         chips.forEach((c, i) => {
           const quand = t + i * 0.28;
-          if (large) tl.to(c, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.4)" }, quand);
+          if (large) tl.to(c, { opacity: 1, duration: 0.6 }, quand);
           tl.call(() => c.classList.add("lit"), undefined, quand);
         });
         if (large) tl.to(".send", { opacity: 1, duration: 0.6 }, t + 0.6);
@@ -574,16 +581,12 @@ export default function Animations() {
             gsap.to(ph, { yPercent: 9, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
 
             /* démo : le téléphone s'incline doucement */
-            const dshell = $(".stage .phone-shell")!;
+            const dshell = $$(".stage .phone-shell");
             const tilt = fine || c.wide ? 1 : CFG.tiltMobile;
             gsap
               .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: CFG.scrub } })
               .fromTo(dshell, { rotationY: -CFG.tiltY * tilt, rotationX: CFG.tiltX * tilt }, { rotationY: 0, rotationX: 0, duration: 1 })
               .to(dshell, { rotationY: CFG.tiltY * tilt, rotationX: -CFG.tiltX * 0.5 * tilt, duration: 1 });
-            if (c.wide) {
-              gsap.to(".float.a", { y: -70, ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: true } });
-              gsap.to(".float.b", { y: 60, ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: true } });
-            }
             /* appel final : cercles qui respirent */
             gsap.fromTo(".final .orb", { scale: 0.7 }, { scale: 1.15, ease: "none", stagger: 0.1, scrollTrigger: { trigger: ".final", start: "top bottom", end: "bottom bottom", scrub: true } });
             gsap.to(".final blockquote", { y: -20, ease: "none", scrollTrigger: { trigger: ".final", start: "top bottom", end: "bottom bottom", scrub: true } });

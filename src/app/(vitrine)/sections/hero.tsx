@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FORMULES, phraseOffreFondatrice } from "@/lib/offre-commerciale";
-import { LIEN_CONNEXION, LIEN_FILM_DEMO } from "../liens";
+import { LIEN_FILM_DEMO } from "../liens";
 import { BoutonOuvrir } from "./bouton-ouvrir";
 
 export function Hero() {
@@ -17,9 +16,6 @@ export function Hero() {
           <span className="magz"><BoutonOuvrir classe="pri lg" magnetique /></span>
           <Link className="tlink" href={LIEN_FILM_DEMO}>Voir une démo</Link>
         </div>
-        <p className="assure stg">Dès {FORMULES[0].prix} CHF par mois, sans commission.</p>
-        <p className="founders stg">{phraseOffreFondatrice()}</p>
-        <p className="dejaclient stg"><Link href={LIEN_CONNEXION}>Déjà client ? Se connecter</Link></p>
       </div>
       <span className="cue" aria-hidden="true"></span>
     </section>

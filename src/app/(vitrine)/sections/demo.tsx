@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Symbole } from "@/composants/logo";
+import { rendreAlerte, type DonneesAlerte } from "@/domaine/notifications/regles";
 import { LIEN_FILM_DEMO } from "../liens";
 import { Icone } from "./icones";
 
@@ -21,6 +21,19 @@ export function totalDemo(): number {
   return OFFRE_DEMO.prixParPersonne * OFFRE_DEMO.personnes;
 }
 
+/** Ce que reçoit la cave pour cette réservation : l'objet affiché est celui de la vraie alerte par e-mail (E4.4, `rendreAlerte`). */
+export const ALERTE_DEMO: DonneesAlerte = {
+  type: "nouvelle",
+  caveNom: "Cave des Trois Murets",
+  titreOffre: OFFRE_DEMO.titre,
+  date: "2027-06-12",
+  heure: "15:00",
+  personnes: OFFRE_DEMO.personnes,
+  nom: "Julie Favre",
+  langue: "fr",
+  lien: "",
+};
+
 /** 60 → « 1 h » ; 75 → « 1 h 15 ». */
 function duree(minutes: number): string {
   const h = Math.floor(minutes / 60);
@@ -31,7 +44,8 @@ function duree(minutes: number): string {
 export function Demo() {
   const { titre, vins, dureeMinutes, prixParPersonne, personnes } = OFFRE_DEMO;
   const total = totalDemo();
-  const apercu = `Aperçu de la page de réservation de la Cave des Trois Murets sur téléphone : ${titre}, ${vins} vins, ${duree(dureeMinutes)}, ${prixParPersonne} francs par personne, samedi 12 décembre, créneau de 15 h 00, ${personnes} personnes, bouton Réserver, ${total} francs au total.`;
+  const alerte = { sujet: rendreAlerte(ALERTE_DEMO).sujet, debut: `${titre}, ${ALERTE_DEMO.nom}` };
+  const apercu = `Aperçu de la page de réservation de la Cave des Trois Murets sur téléphone : ${titre}, ${vins} vins, ${duree(dureeMinutes)}, ${prixParPersonne} francs par personne, samedi 12 juin, créneau de 15 h 00, ${personnes} personnes, bouton Réserver, ${total} francs au total.`;
   return (
     <section className="sec demo" id="demo">
       <div className="wrap grid">
@@ -41,12 +55,12 @@ export function Demo() {
           <div className="v-acts rv">
             <Link className="btn inv lg" href={LIEN_FILM_DEMO}>Voir le film, 1 minute<span className="bub"><Icone nom="arrow" /></span></Link>
           </div>
-          <p className="note rv" style={{ marginTop: "var(--s-4)" }}>Cave fictive, aucune vraie réservation.</p>
+          <p className="note rv" style={{ marginTop: "var(--s-4)" }}>Cave fictive, aucune vraie réservation. Les e-mails partent dès la mise en service de votre cave.</p>
         </div>
         <div className="stage rv">
-          <div className="float a">Rappel de la veille dès la mise en service.</div>
-          <div className="notif" aria-hidden="true"><span className="ai"><Symbole /></span><span><small>EnCave · maintenant</small><b>Nouvelle réservation</b>, {personnes} pers., samedi 15:00</span></div>
-          <div className="shell phone-shell" style={{ borderRadius: "calc(var(--r-phone) + var(--pad-shell))" }}>
+          <figure className="tele">
+            <figcaption>Votre visiteur réserve</figcaption>
+            <div className="shell phone-shell" style={{ borderRadius: "calc(var(--r-phone) + var(--pad-shell))" }}>
             <div className="phone" role="img" aria-label={apercu}>
               <div className="screen" aria-hidden="true">
                 <span className="notch"></span>
@@ -66,7 +80,29 @@ export function Demo() {
               </div>
             </div>
           </div>
-          <div className="float b">Confirmation dès la mise en service.</div>
+          </figure>
+          <figure className="tele cave">
+            <figcaption>Vous, à la vigne</figcaption>
+            <div className="shell phone-shell" style={{ borderRadius: "calc(var(--r-phone) + var(--pad-shell))" }}>
+              <div className="phone" role="img" aria-label={`Écran verrouillé du téléphone du vigneron. Un e-mail d'EnCave arrive : ${alerte.sujet}. ${alerte.debut}`}>
+                <div className="screen verrou" aria-hidden="true">
+                  <Image className="fond" src="/vitrine/hero-fully.webp" alt="" width={2000} height={1125} sizes="900px" />
+                  <span className="notch"></span>
+                  <div className="v-date">jeudi 10 juin</div>
+                  <div className="v-heure">10:24</div>
+                  <div className="notif">
+                    <span className="mail"><Icone nom="mail" /></span>
+                    <div>
+                      <div className="de"><b>EnCave</b><small>maintenant</small></div>
+                      <p className="sujet">{alerte.sujet}</p>
+                      <p className="debut">{alerte.debut}</p>
+                    </div>
+                  </div>
+                  <span className="veille"></span>
+                </div>
+              </div>
+            </div>
+          </figure>
         </div>
       </div>
     </section>

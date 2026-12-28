@@ -50,9 +50,14 @@ export function InterrupteurPrix({ formules, placesRestantes }: { formules: Form
           <article key={f.id} className={`plan ${f.recommandee ? "hot " : ""}${f.statut === "bientot" ? "soon " : ""}cas`} data-price={f.prix}>
             <div className={f.statut === "ouverte" ? "shell v-lift" : "shell"}>
               <div className="core">
-                {f.recommandee && <span className="badge">Recommandé</span>}
-                {f.statut === "bientot" && <span className="badge soon">Bientôt</span>}
-                <div><h3 className="pn">{f.nom}</h3><p className="v-who">{f.pour}</p></div>
+                <div>
+                  <div className="v-nom">
+                    <h3 className="pn">{f.nom}</h3>
+                    {f.recommandee && <span className="badge">Recommandé</span>}
+                    {f.statut === "bientot" && <span className="badge soon">Bientôt</span>}
+                  </div>
+                  <p className="v-who">{f.pour}</p>
+                </div>
                 {/* Le prix complet est dans l'étiquette ; les chiffres qui roulent sont décoratifs. */}
                 <div className="price" role="img" aria-label={fondateur ? `${f.prixFondateur} CHF par mois, prix fondateur à vie` : `${f.prix} CHF par mois`}>
                   <span className="v">
