@@ -59,3 +59,29 @@ it("quitter l'écran pendant la frappe annule la recherche", () => {
   attendre();
   expect(replace).not.toHaveBeenCalled();
 });
+
+it("un retour pendant la frappe l'emporte : l'ancienne frappe ne relance rien", () => {
+  const { rerender } = render(vue("Mu"));
+  taper("Muller");
+  rerender(vue(""));
+  expect(champ()).toHaveValue("");
+  attendre();
+  expect(replace).not.toHaveBeenCalled();
+});
+
+it("retaper la recherche déjà affichée ne laisse pas partir la frappe d'avant", () => {
+  render(vue("Mu"));
+  taper("Mul");
+  taper("Mu");
+  attendre();
+  expect(replace).not.toHaveBeenCalled();
+});
+
+it("revenir à la recherche affichée pendant qu'une autre charge la redemande", () => {
+  render(vue("Mu"));
+  taper("Mul");
+  attendre();
+  taper("Mu");
+  attendre();
+  expect(replace.mock.calls.map((c) => c[0])).toEqual(["/liste?q=Mul&f=toutes", "/liste?q=Mu&f=toutes"]);
+});

@@ -45,6 +45,10 @@ export function RechercheVive({
   }
   // Écran quitté pendant la frappe : la recherche en attente ne ramène personne ici.
   useEffect(() => () => clearTimeout(minuterie.current), []);
+  // Le champ vient de suivre l'adresse : la frappe d'avant ne relance pas l'ancienne recherche.
+  useEffect(() => {
+    if (saisie === texte && demande === texte) clearTimeout(minuterie.current);
+  }, [saisie, demande, texte]);
 
   function chercher(valeur: string) {
     clearTimeout(minuterie.current);
