@@ -72,6 +72,9 @@ export async function alerterCave(tx: Transaction, caveId: string, reservationId
 /** La visite n'a pas encore commencé, à l'heure suisse. */
 const visiteAVenir = (maintenant: Date) => sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
 
+/** D-184 — Une demande qui attend encore la réponse de la cave : ni prix déjà envoyé, ni visite passée. */
+const attendLaCave = (maintenant: Date) => and(eq(reservations.statut, "demandee"), sql`${reservations.devis} is distinct from 'envoye'`, visiteAVenir(maintenant));
+
 /**
  * La tâche du soir pour une cave (E4.2, E4.5, règle E3) : rappels de demain, résumé de demain,
  * demandes restées sans réponse. Ne prépare jamais deux fois la même chose.
@@ -111,13 +114,13 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
 
       let demandes = 0;
       if (cave.alertes.includes("demande")) {
-        // Une visite passée n'attend plus de réponse. Pour demain, le délai de réponse finirait trop tard :
+        // Pour demain, le délai de réponse finirait trop tard :
         // le résumé dit déjà la demande ; la cave qui l'a coupé est relancée la veille.
         const veille = cave.alertes.includes("resume") ? undefined : eq(reservations.date, demain);
         const enRetard = await tx
           .select({ id: reservations.id })
           .from(reservations)
-          .where(and(eq(reservations.statut, "demandee"), visiteAVenir(maintenant), or(lt(reservations.tenueJusquAu, maintenant), veille)));
+          .where(and(attendLaCave(maintenant), or(lt(reservations.tenueJusquAu, maintenant), veille)));
         const deja = enRetard.length
           ? await tx
               .select({ id: messagesCave.reservationId })
@@ -252,7 +255,9 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
       const mc = await tx
         .update(messagesCave)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesCave.tentatives} + 1` })
-        .where(and(aReprendre(messagesCave, o.maintenant), or(ne(messagesCave.type, "bilan"), moisBilan ? eq(messagesCave.jour, moisBilan) : undefined)))
+        .where(and(aReprendre(messagesCave, o.maintenant), or(ne(messagesCave.type, "bilan"), moisBilan ? eq(messagesCave.jour, moisBilan) : undefined),
+          // Une relance restée en panne ne repart pas si la cave a répondu entre-temps, ou si la visite est passée.
+          or(ne(messagesCave.type, "demande"), inArray(messagesCave.reservationId, tx.select({ id: reservations.id }).from(reservations).where(attendLaCave(o.maintenant))))))
         .returning();
       if (!mv.length && !mc.length) return [];
       // Avant validation, l'adresse modifiable de la cave ne doit pas rediriger ses alertes vers un tiers.
