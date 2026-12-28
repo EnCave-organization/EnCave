@@ -8,7 +8,7 @@ import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, chargerCalendrier } from "./calendrier";
 import { annulerReservation, chargerListe, creerReservation, listerVisiteurs, marquerPresence, modifierVisiteur, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
 import { ajouterSansReservation, lireJournee, noterApresVisite, reglerMessage } from "./jour";
-import { lireExportVisiteurs } from "./export-donnees";
+import { lireExportReservations, lireExportVisiteurs } from "./export-donnees";
 import { envoyerPourCave } from "./notifications";
 import { configEnvoi, TENTATIVES_MAX } from "@/domaine/notifications/regles";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
@@ -391,6 +391,12 @@ it("un paiement en ligne abandonné n'est plus attendu : page du jour, à venir,
     const derniere = [(await listerVisiteurs(cave.id, "", b))[0].derniere, (await lireExportVisiteurs(cave.id, b))[0].derniere];
     return [...derniere, agenda.reservations.length, (await lireJournee(cave.id, MARDI, b)).invites.length, avenir.lignes.length, avenir.lignes.filter((l) => compteEncore(l, maintenant)).length];
   };
+  // Le compteur « à venir » et le fichier exporté lisent le délai chacun de leur côté.
+  const compteurEtExport = async (maintenant: Date) => [(await chargerListe(cave.id, { filtre: "avenir" }, maintenant, "2026-12-01", b)).aVenir, (await lireExportReservations(cave.id, b))[0].tenueJusquAu];
+  const delai = new Date(MAINTENANT.getTime() + 60_000);
+  await tenue(delai);
+  expect(await compteurEtExport(MAINTENANT)).toEqual([1, delai]);
+  expect(await compteurEtExport(new Date(delai.getTime() + 1))).toEqual([0, delai]);
   await tenue(new Date(Date.now() + 60_000));
   expect(await vus()).toEqual([MARDI, MARDI, 1, 1, 1, 1]);
   await tenue(new Date(Date.now() - 60_000));
