@@ -463,7 +463,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 | 1 | Outlook et Google Agenda | Bloquer les créneaux, afficher les réservations | E2 | En ligne, par abonnement iCal (D-100) |
 | 1 | E-mail d'envoi | Confirmations et rappels au nom de la cave | E4 | Brevo, en mode test (D-064, D-082) |
 | 1 | WordPress, Wix, HTML | Afficher le module de réservation | E5 | En ligne : code à coller, pas de connexion |
-| 1 | Gmail et Outlook (lecture) | Recevoir les demandes | E6 | Pas reliés : la cave colle le message. Interfaces publiques ; validation de sécurité par Google à prévoir |
+| 1 | Gmail et Outlook (lecture) | Recevoir les demandes | E6 | Pas reliés : la cave colle le message. D'abord le transfert vers une adresse EnCave ; l'API de Gmail demande un contrôle payant chaque année (D-178) |
 | 1 | WhatsApp professionnel | Recevoir les demandes, parler au vigneron | E6 | Codé, dormant jusqu'à l'application Meta d'EnCave (D-113) ; conversations facturées par Meta |
 | 1 | Prestataire de paiement | Twint, cartes, remboursements | E8 | Stripe Connect, en mode test (D-079, D-083) |
 | 2 | Fiche Google | Horaires, offres, avis | E9 | API Business Profile, gratuite ; accès à demander par Sam (`docs/technique/acces-api-google-business.md`) |
@@ -477,7 +477,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 ### Ce qu'il faut vérifier tôt
 
 1. **WhatsApp.** Délai et conditions pour obtenir un compte professionnel validé, et coût par conversation. C'est le point le plus long à obtenir au rang 1 : à lancer dès le début de la livraison 1.
-2. **Lecture des e-mails.** Google impose une vérification de sécurité aux applications qui lisent une boîte Gmail. Délai et coût à confirmer.
+2. ~~**Lecture des e-mails**~~ : vérifié le 28.12.2026 (D-178). Google demande un contrôle de sécurité chaque année, environ 540 à 675 $ et six semaines. On commence par le transfert, sans contrôle ([[recherche/lire-les-emails-2026-12-28]]).
 3. ~~**Prestataire de paiement**~~ : tranché, Stripe Connect (D-079). Reste TWINT, que Stripe valide cave par cave.
 4. **Portails du rang 2.** Un échange avec Valais/Wallis Promotion et un office du tourisme dira si une connexion est possible ou s'il faut rester sur des fiches à envoyer.
 

@@ -1,7 +1,7 @@
 ---
 type: roadmap
 auteur: agent directeur-produit
-maj: 2026-12-27
+maj: 2026-12-28
 statut: proposition, à relire par Sam
 ---
 
@@ -76,7 +76,7 @@ Les trois fichiers, offres, réservations et visiteurs, sont dans « Mon compte 
 ### Déjà notés ailleurs
 - **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après la maquette de l'alerte. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
 - **Alertes à la cave par WhatsApp (E4.4) :** `attend Sam`, l'application Meta d'EnCave.
-- **Relier Gmail et Outlook à l'assistant (E6.1) :** `attend une cave`. D'abord vérifier la règle de sécurité de Google pour lire Gmail.
+- **Relier Gmail et Outlook à l'assistant (E6.1) :** `attend une cave`. La règle de Google est vérifiée : on commence par un transfert vers une adresse EnCave, sans contrôle ni dépense (D-178, [[recherche/lire-les-emails-2026-12-28]]). À demander aux caves pilotes : quelle boîte ouvrent-elles le matin ?
 - **Paiement en ligne d'une offre que la cave valide elle-même (E8) :** `attend une cave` qui le demande.
 
 ## Paris

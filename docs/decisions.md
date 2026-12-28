@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-27
+maj: 2026-12-28
 ---
 
 # Registre des décisions
@@ -1244,4 +1244,12 @@ maj: 2026-12-27
 **Alternatives écartées :** surveiller la page d'accueil (elle vient du cache et reste verte quand l'application est morte) ; HetrixTools (en gratuit, il faut se connecter tous les 90 jours : [source](https://docs.hetrixtools.com/free-accounts-inactivity), lue le 27.12.2026) ; une tâche Vercel (elle tombe avec le site).
 **Limite :** la base seule en panne se voit après 35 minutes au plus. Avec le plan payant de Neon, on pourra la regarder plus souvent.
 **Décidé par :** agent. Le compte reste à ouvrir par Sam.
+**Statut :** active
+
+## D-178 · 28.12.2026 · Les e-mails d'une cave entrent par transfert, pas par l'API de Gmail
+**Décision :** quand une cave demandera à relier sa boîte (E6.1), on commence par le transfert : elle fait suivre ses demandes à une adresse EnCave qui lui est propre. L'API de Gmail et celle de Microsoft viennent plus tard, si des caves en ont besoin. Rien n'est codé maintenant. Détail et sources : [[recherche/lire-les-emails-2026-12-28]].
+**Pourquoi :** lire une boîte Gmail demande un contrôle de sécurité payant, à refaire chaque année (environ 540 à 675 $, six semaines), pour environ une cave valaisanne sur dix : la plupart des domaines de caves sont chez Infomaniak ou d'autres hébergeurs. Le transfert ne demande aucun contrôle et EnCave ne voit que ce que la cave lui envoie.
+**Alternatives écartées :** l'API de Gmail d'abord ; la lecture directe par mot de passe (EnCave garderait la clé de toute la boîte) ; rester au copier-coller, qui demande un geste par message mais reste la solution d'aujourd'hui.
+**Limites :** deux des trois caves pilotes semblent être chez Google, à leur demander. Microsoft 365 bloque souvent le transfert vers l'extérieur. Rien n'a été essayé avec de vrais messages transférés, et le prix de la réception chez Brevo n'est pas confirmé.
+**Décidé par :** agent. La dépense, si un jour on relie Gmail par son API, reviendra à Sam.
 **Statut :** active
