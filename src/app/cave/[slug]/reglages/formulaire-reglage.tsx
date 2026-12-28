@@ -28,10 +28,14 @@ type Props = {
 
 type Etat = { version: string; faits: number; essais: number; jusqua: number; erreur?: string; perimee?: boolean };
 
+/** `jusqua` : combien de frappes cet envoi emporte. Envoyé par le navigateur avant que la page soit prête, le formulaire arrive seul. */
+type Envoi = FormData | { fd: FormData; jusqua: number };
+
 export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFait, dejaRefuse, className, children }: Props) {
   // La version de départ reste celle de l'ouverture : la page peut se rafraîchir (une photo ajoutée) sans toucher aux champs déjà tapés.
   const [etat, envoyer, enCours] = useActionState(
-    async (avant: Etat, { fd, jusqua }: { fd: FormData; jusqua: number }): Promise<Etat> => {
+    async (avant: Etat, envoi: Envoi): Promise<Etat> => {
+      const { fd, jusqua } = envoi instanceof FormData ? { fd: envoi, jusqua: 0 } : envoi;
       const r = await enregistrer(fd);
       const essais = avant.essais + 1;
       if ("version" in r) return { version: r.version, faits: avant.faits + 1, essais, jusqua };
@@ -52,7 +56,10 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
   return (
     <form
       className={className}
-      onChange={() => setFrappes((n) => n + 1)}
+      // Avant que la page soit prête, c'est cette action qui part : sans elle, la saisie finirait dans l'adresse.
+      action={envoyer}
+      // `onInput` et pas `onChange` : une traduction posée dans un champ par l'assistant compte aussi.
+      onInput={() => setFrappes((n) => n + 1)}
       // Sans ça, React viderait la saisie après l'envoi, même refusé.
       onSubmit={(e) => {
         e.preventDefault();

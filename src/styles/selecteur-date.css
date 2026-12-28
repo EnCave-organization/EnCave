@@ -73,7 +73,7 @@
 .sh-case[aria-pressed=true],.sh-case[aria-pressed=true]:hover{background:var(--brand);color:var(--on-brand);font-weight:700}
 .sh-case:disabled{opacity:.4;cursor:not-allowed}
 /* Chez le visiteur, la couleur est celle de la cave. */
-.hpage .sd-jour[aria-pressed=true],.hpage .sh-case[aria-pressed=true],.hpage .sd-feuille .ec-btn--primary{background:var(--mod);color:var(--mod-ink)}
+.hpage .sd-jour[aria-pressed=true],.hpage .sh-case[aria-pressed=true],.hpage .sd-feuille .ec-btn--primary:not(:disabled){background:var(--mod);color:var(--mod-ink)}
 @media (max-width:899px){
   .sd-feuille{margin:auto 0 0;width:100%;max-width:none}
   .sd-feuille[open]{animation:ec-sheet var(--dur-move) var(--ease-spring)}

@@ -185,3 +185,11 @@ it("la reconnexion garde l'heure libre et la clé du premier envoi", async () =>
   expect(await screen.findByText(/Saisie retrouvée/)).toBeVisible();
   expect(poste()).toMatchObject({ heure: "14:30", libre: "oui", soumission: "cle-1" });
 });
+
+it("la feuille de l'heure ne s'ouvre pas toute seule en changeant de jour", () => {
+  render(saisie());
+  autreHeure();
+  fireEvent.click(screen.getByRole("button", { name: "Fermer le choix de l'heure" }));
+  allerLe(DIMANCHE);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

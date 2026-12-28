@@ -272,9 +272,9 @@ function Formulaire({
   const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
   /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
   const [voulue, setVoulue] = useState(!!heureChoisie);
-  /** « Autre heure » : l'heure tapée hors de la grille reste, quel que soit le jour ou l'offre (E3). */
   /** « Autre heure » vient d'être touché : la feuille de l'heure s'ouvre sans deuxième toucher. */
   const [heureDemandee, setHeureDemandee] = useState(false);
+  /** « Autre heure » : l'heure tapée hors de la grille reste, quel que soit le jour ou l'offre (E3). */
   const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
   const [quantites, setQuantites] = useState<Record<string, number>>({});
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
@@ -390,6 +390,7 @@ function Formulaire({
 
   const aller = (m: { o?: string; d?: string }) => {
     setChoix({ offreId: m.o ?? offreId, date: m.d ?? date });
+    setHeureDemandee(false);
     setHeure(heure || heureChoisie);
     if (offre?.surDemande && voulue && heureChoisie) setLibre(true);
     setForcer(false);
@@ -397,6 +398,7 @@ function Formulaire({
   };
 
   const choisirHeure = (h: string, horsGrille: boolean) => {
+    setHeureDemandee(false);
     setHeure(h);
     setVoulue(true);
     setLibre(horsGrille);
@@ -565,7 +567,7 @@ function Formulaire({
                   );
                 })}
                 <label className="ec-chip nb-heure">
-                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => (setHeureDemandee(true), choisirHeure("", true))} />
+                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => (choisirHeure("", true), setHeureDemandee(true))} />
                   Autre heure
                 </label>
               </div>

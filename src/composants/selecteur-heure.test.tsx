@@ -53,7 +53,7 @@ it("chez le visiteur : par quart d'heure, dans sa langue", () => {
   fireEvent.click(bouton("Gewünschte Uhrzeit : Uhrzeit wählen"));
   expect(screen.getAllByRole("button", { name: / min$/ })).toHaveLength(4);
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "14:07" } });
-  expect(bouton("Uhrzeit wählen")).toBeDisabled();
+  expect(bouton("14:00 wählen")).toBeEnabled();
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "14:15" } });
   expect(bouton("14:15 wählen")).toBeEnabled();
 });

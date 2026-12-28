@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Clock } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { lireHeureTapee, minutesDe, type HeureLocale } from "@/domaine/calendrier/heure";
+import { lireHeureTapee, type HeureLocale } from "@/domaine/calendrier/heure";
 import { ChampRequis } from "./champ-requis";
 import { Feuille } from "./feuille";
 import type { TextesChoix } from "./textes-choix";
@@ -31,7 +31,7 @@ export function FeuilleHeure({
   titre: string;
   /** L'heure proposée à l'ouverture. */
   depart?: string;
-  /** Seules ces minutes sont permises (15 : 0, 15, 30, 45), même tapées. */
+  /** Seules ces minutes sont permises (15 : 0, 15, 30, 45) ; une autre, tapée, est ramenée à la précédente. */
   pas?: number;
   surChoix: (heure: HeureLocale) => void;
   surFermeture: () => void;
@@ -40,9 +40,11 @@ export function FeuilleHeure({
 }) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const champ = useRef<HTMLInputElement>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
   const [saisie, setSaisie] = useState(depart);
   const lue = lireHeureTapee(saisie);
-  const heure = lue && (!pas || minutesDe(lue) % pas === 0) ? lue : undefined;
+  // « 14:10 » avec un quart d'heure pour pas : on propose 14:00, et le bouton le dit avant de choisir.
+  const heure = lue && pas ? `${lue.slice(0, 3)}${deux(Math.floor(Number(lue.slice(3)) / pas) * pas)}` : lue;
   const minutes = Array.from({ length: 60 / (pas ?? PAS_MINUTES) }, (_, i) => deux(i * (pas ?? PAS_MINUTES)));
 
   // Avec une souris, on tape tout de suite. Au doigt, le clavier du téléphone cacherait les heures.
@@ -73,7 +75,8 @@ export function FeuilleHeure({
         onKeyDown={(e) => {
           if (e.key !== "Enter") return;
           e.preventDefault();
-          valider();
+          // Le même geste que le bouton : le brouillon d'une offre se garde au clic.
+          bouton.current?.click();
         }}
       />
       <div className="sh-grille" role="group" aria-label={textes?.heures ?? "Heure"}>
@@ -90,7 +93,7 @@ export function FeuilleHeure({
           </button>
         ))}
       </div>
-      <button type="button" className="ec-btn ec-btn--primary ec-btn--block" disabled={!heure} onClick={valider}>
+      <button ref={bouton} type="button" className="ec-btn ec-btn--primary ec-btn--block" disabled={!heure} onClick={valider}>
         {heure ? (textes?.valider ?? "Choisir {heure}").replace("{heure}", heure) : (textes?.choisirHeure ?? "Choisis l'heure")}
       </button>
     </Feuille>
