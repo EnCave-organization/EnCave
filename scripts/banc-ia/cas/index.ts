@@ -43,9 +43,11 @@ function normaliser(s: string) {
   return s.replace(/\bSitten\b/g, "Sion")
     .replace(/\b(?:francs?|Franken)\b/gi, "CHF")
     .replace(/\b(?:two|zwei)\s+(?:hours|Stunden)\b/gi, "2 h")
-    .replace(/\b(\d{1,2})[:.](\d\d)\s*([ap]m|Uhr)\b/gi, (_, h, m, suffixe) => {
+    .replace(/\b(\d{1,2})(?:[:.](\d\d)\s*([ap]m|Uhr)|\s*(pm|Uhr))\b/gi, (_, h, m, avec, sans) => {
+      // « 12 am Tisch » : sans minutes, « am » est un mot allemand.
+      const suffixe: string = avec ?? sans;
       const heure = suffixe.toLowerCase() === "uhr" ? Number(h) : Number(h) % 12 + (/pm/i.test(suffixe) ? 12 : 0);
-      return String(heure).padStart(2, "0") + ":" + m;
+      return String(heure).padStart(2, "0") + ":" + (m ?? "00");
     });
 }
 
@@ -99,6 +101,9 @@ const dictees: [string, Partial<ExtraitDictee>, number[]][] = [
   ["Les portes ouvertes, c’est gratuit, euh, pensez à venir en train.", { modePrix: "gratuit" }, []],
   ["Une visite de quarante-cinq minutes et des fûts à voir, tarif sur devis.", { prixFrancs: null, dureeMinutes: 45, modePrix: "sur_devis" }, []],
   ["Ben on goûte la Petite Arvine à Fully, vingt-deux francs cinquante par personne et pas plus de huit.", { prixFrancs: 22.5, personnesMax: 8 }, []],
+  ["On fait une dégustation de Saint-Vin au caveau, trente francs, le samedi à dix heures. On parle français et allemand.", { prixFrancs: 30, lieu: null, infosPratiques: null, horaires: [{ jour: 6, heure: "10:00" }], languesParlees: ["fr", "de"] }, []],
+  // Essai réel du 27.12.2026 : « dix pour les jeunes », entendu « dit », devenait un prix enfant inventé.
+  ["Une visite de la cave avec trois verres, une heure, vingt francs, dit pour les jeunes.", { prixFrancs: 20, dureeMinutes: 60 }, []],
 ];
 const reponse = "Bonjour,\nLa dégustation à Fully commence à 15:00 et coûte 25 CHF par personne.\nMerci de nous confirmer votre venue.";
 export const cas: Cas[] = [
@@ -109,7 +114,7 @@ export const cas: Cas[] = [
     systeme: consignesRemplissage(), contenu, delaiMs: REGLAGES_DICTEE.delaiMs,
     consigne: JSON.stringify({ ...attendu, supplements: prix }),
     controler(d: ExtraitDictee) {
-      const alertes = Object.entries(attendu).filter(([k, v]) => d[k as keyof ExtraitDictee] !== v).map(([k]) => k);
+      const alertes = Object.entries(attendu).filter(([k, v]) => JSON.stringify(d[k as keyof ExtraitDictee]) !== JSON.stringify(v)).map(([k]) => k);
       if (d.prixEnfantFrancs !== (attendu.prixEnfantFrancs ?? null)) alertes.push("prix enfant");
       if (d.options.map(o => o.prixFrancs).join() !== prix.join()) alertes.push("prix options");
       return { alertes };

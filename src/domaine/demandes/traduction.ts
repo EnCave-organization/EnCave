@@ -20,7 +20,7 @@ export function consignesTraductionReponse(vers: Langue): string {
   return [
     `Traduis en ${LIBELLES_LANGUE[vers].toLowerCase()} la réponse d'une cave à vin du Valais à un visiteur.`,
     "Garde le sens exact : n'ajoute ni prix, ni date, ni promesse, ni formule qui n'est pas dans le texte.",
-    "Garde les retours à la ligne, les nombres, les heures et les adresses tels quels. Ton cordial et simple, vouvoiement.",
+    "Garde les retours à la ligne, les nombres et les adresses tels quels. Écris les heures comme dans cette langue, sans les changer (« 15h » : « 15 Uhr » en allemand, « 3 pm » en anglais). Ton cordial et simple, vouvoiement.",
     "Rends seulement la traduction dans le champ « texte ».",
   ].join("\n");
 }

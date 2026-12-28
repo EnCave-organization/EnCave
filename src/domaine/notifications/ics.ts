@@ -29,6 +29,12 @@ export function replier(ligne: string): string {
   return morceaux.join("\r\n ");
 }
 
+/**
+ * L'identifiant d'une réservation dans un agenda : le même partout et pour toujours. Tiré de son identifiant et jamais de
+ * son numéro : deux caves ont chacune leur N° 1001, et un visiteur peut avoir les deux dans son agenda.
+ */
+export const uidReservation = (id: string) => `reservation-${id}@encave`;
+
 type EvenementAgenda = {
   uid: string;
   debut: Date;
@@ -68,7 +74,7 @@ export function fichierAgenda(e: EvenementAgenda & { maintenant: Date }): string
 
 /**
  * E2.6 — Le flux des réservations de la cave, à ajouter à Google Agenda ou Outlook « par URL ».
- * Un événement par réservation, à l'UID stable (`reservation-<numéro>@encave`) : une réservation annulée disparaît du flux,
+ * Un événement par réservation, à l'UID stable (`uidReservation`) : une réservation annulée disparaît du flux,
  * l'agenda la retire. Rien de personnel dans un événement : ni e-mail, ni téléphone, ni remarques, ni lien du visiteur.
  */
 export function fluxAgenda(f: { nom: string; evenements: EvenementAgenda[]; maintenant: Date }): string {

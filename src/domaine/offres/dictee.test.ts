@@ -3,6 +3,8 @@ import {
   arrondirDuree,
   consignesRemplissage,
   formatAudio,
+  horairesDictes,
+  modeDicte,
   REGLES_DICTEE,
   saisieDepuisDictee,
   verifierEnregistrement,
@@ -28,7 +30,7 @@ const cave = {
 };
 const vide: ExtraitDictee = {
   type: null, titre: null, description: null, modePrix: null, prixFrancs: null, prixEnfantFrancs: null,
-  dureeMinutes: null, personnesMin: null, personnesMax: null, lieu: null, infosPratiques: null, options: [],
+  dureeMinutes: null, personnesMin: null, personnesMax: null, lieu: null, infosPratiques: null, languesParlees: [], horaires: [], options: [],
 };
 
 describe("E1.8 — dicter une offre", () => {
@@ -80,10 +82,35 @@ describe("E1.8 — dicter une offre", () => {
     expect(s.personnesMax).toBe(8);
   });
 
+  it("les langues nommées remplacent celles de la cave ; rien de dit : celles de la cave", () => {
+    // D-179 : un événement dicté n'est jamais confirmé sans la cave, les autres suivent son réglage.
+    const confirmation = (type: ExtraitDictee["type"]) => saisieDepuisDictee({ ...vide, titre: "T", type }, { ...nouvelleOffre(cave), confirmation: "immediate" }, "").confirmation;
+    expect([confirmation("evenement"), confirmation("visite")]).toEqual(["par_la_cave", "immediate"]);
+    const langues = (l: ExtraitDictee["languesParlees"]) => schemaSaisieOffre.parse(saisieDepuisDictee({ ...vide, titre: "T", languesParlees: l }, nouvelleOffre(cave), "")).languesParlees;
+    expect(langues(["fr", "de", "de"])).toEqual(["fr", "de"]);
+    expect(langues([])).toEqual(["fr", "de", "en"]);
+  });
+
+  it("« tous les vendredis à dix-huit heures » : des créneaux, même pour un événement ; un groupe, sur demande, les garde dans ses infos pratiques", () => {
+    const infos = (type: ExtraitDictee["type"]) => saisieDepuisDictee({ ...vide, type, infosPratiques: "Venez en train.", horaires: [{ jour: 5, heure: "18:00" }] }, nouvelleOffre(cave), "x").infosPratiques;
+    expect(infos("groupe")).toBe("Venez en train. Chaque semaine : vendredi 18:00.");
+    expect(infos("evenement")).toBe("Venez en train.");
+    expect(modeDicte("evenement", [{ jour: 5, heure: "18:00" }])).toBe("reguliers");
+    expect(modeDicte("evenement", [])).toBe("dates");
+    expect(modeDicte("groupe", [{ jour: 5, heure: "18:00" }])).toBe("sur_demande");
+    expect(infos("degustation")).toBe("Venez en train.");
+  });
+
+  it("les horaires compris : un doublon, un jour ou une heure qui n'existe pas sont écartés", () => {
+    const h = (jour: number, heure: string) => ({ jour, heure });
+    expect(horairesDictes([h(6, "10:00"), h(6, "10:00"), h(0, "10:00"), h(8, "10:00"), h(6, "9h"), h(5, "9:30"), h(5, "9 h 30"), h(6, "matin"), h(6, "25:00"), h(7, "15:30")])).toEqual([h(6, "10:00"), h(6, "09:00"), h(5, "09:30"), h(7, "15:30")]);
+  });
+
   it("les consignes listent les types et les modes de prix du produit", () => {
     const c = consignesRemplissage();
     expect(c).toMatch(/degustation/);
     expect(c).toMatch(/sur_devis/);
     expect(c).toMatch(/N'invente rien/);
+    expect(c).toMatch(/Ne le devine jamais/);
   });
 });

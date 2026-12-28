@@ -30,7 +30,7 @@ it("garde le jour et annonce l’heure la plus proche puis le jour sans créneau
   expect(screen.getByText(/heure a changé.*13:00/)).toBeVisible();
   expect(document.querySelector('[name=date]')).toHaveValue(date);
   fireEvent.click(screen.getByLabelText("Repas"));
-  expect(screen.getByText(/Pas de créneau ce jour pour cette offre/)).toBeVisible();
+  expect(screen.getByText(/Cette offre n'a pas d'heure prévue ce jour-là/)).toBeVisible();
 });
 it("enchaîne offre puis jour sans attendre le réseau",()=>{
   render(vue);
@@ -45,7 +45,7 @@ it("montre le mois et autorise une fermeture avec forçage explicite",()=>{
   fireEvent.click(screen.getByLabelText("Dégustation"));
   fireEvent.click(screen.getByText("Plus tard"));
   fireEvent.click(document.querySelector('[data-date="2027-01-11"]')!);
-  expect(screen.getByLabelText("Forcer la saisie")).not.toBeChecked();
+  expect(screen.getByLabelText("Inscrire quand même")).not.toBeChecked();
 });
 it("reprend la version et les options, borne la quantité et recalcule le total",()=>{
   render(<Saisie slug="cave" langueCave="fr" donnees={donnees} edition={{id:"1",nom:"Anna",heure:"15:00",adultes:3,enfants:0,remarques:"",version:"v1",options:[{nom:"Planchette",prixCentimes:1800,quantite:1}],prixDevisCentimes:null}} />);
@@ -133,7 +133,7 @@ it("une seule confirmation pour la fermeture et les places manquantes", () => {
   fireEvent.change(screen.getByLabelText("Combien (adultes)"), {target:{value:"30"}});
   expect(screen.getByText(/fermée/)).toBeVisible();
   expect(screen.getByText(/Il reste 12 places.*30/)).toBeVisible();
-  fireEvent.click(screen.getByLabelText("Forcer la saisie"));
+  fireEvent.click(screen.getByLabelText("Inscrire quand même"));
   expect(screen.getByText("Enregistrer")).toBeEnabled();
 });
 

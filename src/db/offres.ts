@@ -24,7 +24,9 @@ import {
 import { schemaSaisieOffre, type OffreSaisie } from "@/domaine/offres/saisie";
 import {
   DicteeImpossible,
+  modeDicte,
   formatAudio,
+  horairesDictes,
   saisieDepuisDictee,
   verifierEnregistrement,
   type Remplisseur,
@@ -588,9 +590,12 @@ export async function dicterOffre(
   return avecCave(
     cave.id,
     async (tx) => {
-      const id = await insererOffre(tx, cave.id, offreNeuve(cave, lu.data));
+      const mode = modeDicte(lu.data.type, extrait.horaires);
+      const id = await insererOffre(tx, cave.id, { ...offreNeuve(cave, lu.data), modeDisponibilite: mode });
       await tx.update(offres).set({ dictee: transcription }).where(eq(offres.id, id));
-      await noter(tx, cave.id, id, "dictee");
+      const horaires = mode === "reguliers" ? horairesDictes(extrait.horaires) : [];
+      if (horaires.length) await tx.insert(offreHoraires).values(horaires.map((h) => ({ offreId: id, caveId: cave.id, ...h })));
+      await noter(tx, cave.id, id, "dictee", { horaires: horaires.length });
       return id;
     },
     b,

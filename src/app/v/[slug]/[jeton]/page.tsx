@@ -1,3 +1,4 @@
+import { initiales } from "@/domaine/caves/initiales";
 import type { Metadata } from "next";
 import { PageVisiteur } from "@/app/memoire-visiteur";
 import { InfosPratiques, Lieu, styleCave } from "@/app/r/[slug]/commun";
@@ -7,7 +8,7 @@ import { trouverCavePublique } from "@/db/offres";
 import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { jourEnLangue, listeOptions, montantVisiteur } from "@/domaine/notifications/regles";
-import { LIBELLES, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
+import { LIBELLES, phraseSansVisite, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
 import { numeroComposable } from "@/domaine/reservations/regles";
 import { accepterPrix, annulerVisite, changerHeure } from "./actions";
@@ -37,10 +38,12 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
   const L = LIBELLES[l];
   const titre = r.offreTitre ?? TYPE_OFFRE_PAR_LANGUE[l][r.typeOffre];
   const jour = jourEnLangue(r.date, l);
+  // Tant que la cave n'a pas dit oui, c'est une demande : elle se retire, elle ne s'annule pas.
+  const demande = r.statut === "demandee" || r.jamaisConfirmee;
   const confirmer = q.annuler === "1";
   // Retour de Sam (5.12.2026) : toucher une heure ne l'enregistre pas, il faut la valider. Seule une heure proposée compte.
   const heureVisee = typeof q.heure === "string" && r.etat === "modifiable" ? r.autresHeures.find((h) => h.heure === q.heure) : undefined;
-  const fait = q.fait === "annulee" ? T.annuleeOk : q.fait === "heure" ? T.heureChangee : q.fait === "accepte" ? T.accepte : null;
+  const fait = q.fait === "annulee" ? (r.jamaisConfirmee ? T.demandeRetireeOk : T.annuleeOk) : q.fait === "heure" ? T.heureChangee : q.fait === "accepte" ? T.accepte : null;
 
   const montant =
     r.etat === "devis" && r.prixDevisCentimes && r.montantCentimes
@@ -65,7 +68,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
     <PageVisiteur className="visiteur" lang={l} style={styleCave(cave)}>
       <header className="visiteur-cave">
         <span className="m-logo" aria-hidden="true">
-          {cave.nom.trim().charAt(0).toUpperCase()}
+          {initiales(cave.nom)}
         </span>
         <div>
           <b>{cave.nom}</b>
@@ -85,7 +88,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
         )}
         <div className="visiteur-hero">
           <p className="visiteur-surtitre">
-            {T.titre} · <span className="num">{r.numero}</span>
+            {demande ? T.titreDemande : T.titre} · <span className="num">{r.numero}</span>
           </p>
           <h1 className="visiteur-titre">{titre}</h1>
           <p className="visiteur-quand">
@@ -129,8 +132,9 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
             </div>
           )}
         </dl>
-        {r.etat === "annulee" && <p className="visiteur-note">{T.annulee}</p>}
-        {terminee && <p className="visiteur-note">{T.passee}</p>}
+        {r.etat === "annulee" && <p className="visiteur-note">{phraseSansVisite(l, r)}</p>}
+        {/* Une demande restée sans réponse n'a pas eu de visite : on ne remercie pas d'être venu. */}
+        {terminee && <p className="visiteur-note">{demande ? T.demandeInactive : T.passee}</p>}
         {r.statut === "a_payer" && (
           <a className="ec-btn ec-btn--primary visiteur-bouton" href={`/r/${slug}/payer/${jeton}?lang=${l}`}>
             {TEXTES_MODULE[l].paiementTitre}
@@ -197,12 +201,12 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           (confirmer ? (
             <form action={annulerVisite.bind(null, slug, jeton)} className="visiteur-annuler">
               <button type="submit" className="ec-btn ec-btn--danger visiteur-bouton">
-                {T.confirmerAnnulation}
+                {demande ? T.confirmerRetrait : T.confirmerAnnulation}
               </button>
             </form>
           ) : (
             <a className="ec-btn ec-btn--quiet visiteur-bouton" href={`${page}?annuler=1`}>
-              {T.annuler}
+              {demande ? T.retirer : T.annuler}
             </a>
           ))}
       </section>

@@ -7,6 +7,7 @@
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Langue, TypeOffre } from "@/domaine/offres/choix";
 import type { TypeMessage } from "@/domaine/reservations/choix";
+import type { StatutReservation } from "@/domaine/reservations/regles";
 
 export type Modele = { sujet: string; texte: string };
 
@@ -59,6 +60,13 @@ export const MODELES_REFUS: Record<Langue, Modele> = {
   fr: { sujet: "Votre demande n'a pas pu être acceptée", texte: "Merci pour votre demande. Nous ne pouvons malheureusement pas l'accepter." },
   de: { sujet: "Ihre Anfrage konnte nicht angenommen werden", texte: "Vielen Dank für Ihre Anfrage. Leider können wir sie nicht annehmen." },
   en: { sujet: "Your request could not be accepted", texte: "Thank you for your request. Unfortunately, we are unable to accept it." },
+};
+
+/** Le visiteur retire une demande jamais confirmée : là non plus, pas de réservation annulée. */
+export const MODELES_RETRAIT: Record<Langue, Modele> = {
+  fr: { sujet: "Votre demande est retirée", texte: "Nous avons bien noté que vous retirez votre demande." },
+  de: { sujet: "Ihre Anfrage wurde zurückgezogen", texte: "Wir haben notiert, dass Sie Ihre Anfrage zurückziehen." },
+  en: { sujet: "Your request has been withdrawn", texte: "We have noted that you are withdrawing your request." },
 };
 
 /** Les libellés fixes autour du texte de la cave. */
@@ -131,7 +139,7 @@ export const LIBELLES: Record<
     paye: (m, moyen) => `${m} payés en ligne (${moyen})`,
     moyens: { twint: "TWINT", carte: "carte" },
     solde: (m) => `solde de ${m} à régler sur place`,
-    demande: "Voir ou annuler ma demande",
+    demande: "Voir ou retirer ma demande",
     ouvert: "En cas d'empêchement, vous pouvez encore annuler en ligne avec le lien ci-dessous.",
     contact: "Le délai d'annulation en ligne est passé. En cas d'empêchement, contactez-nous.",
     salutations: "Meilleures salutations,",
@@ -207,7 +215,7 @@ export const LIBELLES: Record<
     paye: (m, moyen) => `${m} paid online (${moyen})`,
     moyens: { twint: "TWINT", carte: "card" },
     solde: (m) => `balance of ${m} due on arrival`,
-    demande: "View or cancel my request",
+    demande: "View or withdraw my request",
     ouvert: "If you can't make it, you can still cancel online using the link below.",
     contact: "The online cancellation deadline has passed. If you can't make it, please contact us.",
     salutations: "Kind regards,",
@@ -275,6 +283,14 @@ export const TEXTES_LIEN: Record<
     annuler: string;
     confirmerAnnulation: string;
     annulee: string;
+    /** Une demande jamais confirmée : ni « réservation », ni « annulée » (retour des testeurs, 25.12.2026). */
+    titreDemande: string;
+    retirer: string;
+    confirmerRetrait: string;
+    demandeRefusee: string;
+    demandeRetiree: string;
+    demandeInactive: string;
+    demandeRetireeOk: string;
     confirmee: string;
     annuleeOk: string;
     telephone: string;
@@ -304,6 +320,13 @@ export const TEXTES_LIEN: Record<
     annuler: "Annuler la réservation",
     confirmerAnnulation: "Oui, annuler",
     annulee: "Cette réservation est annulée.",
+    titreDemande: "Votre demande",
+    retirer: "Retirer ma demande",
+    confirmerRetrait: "Oui, retirer",
+    demandeRefusee: "La cave n'a pas pu accepter votre demande.",
+    demandeRetiree: "Vous avez retiré cette demande.",
+    demandeInactive: "Cette demande n'est plus active.",
+    demandeRetireeOk: "Demande retirée. La cave est prévenue et vous recevez un message de confirmation.",
     confirmee: "Réservation confirmée",
     annuleeOk: "Réservation annulée. La cave est prévenue et vous recevez un message de confirmation.",
     telephone: "Téléphone",
@@ -331,6 +354,13 @@ export const TEXTES_LIEN: Record<
     annuler: "Buchung stornieren",
     confirmerAnnulation: "Ja, stornieren",
     annulee: "Diese Buchung wurde storniert.",
+    titreDemande: "Ihre Anfrage",
+    retirer: "Anfrage zurückziehen",
+    confirmerRetrait: "Ja, zurückziehen",
+    demandeRefusee: "Der Weinkeller konnte Ihre Anfrage leider nicht annehmen.",
+    demandeRetiree: "Sie haben diese Anfrage zurückgezogen.",
+    demandeInactive: "Diese Anfrage ist nicht mehr aktiv.",
+    demandeRetireeOk: "Anfrage zurückgezogen. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
     confirmee: "Buchung bestätigt",
     annuleeOk: "Storniert. Der Weinkeller ist informiert, eine Bestätigung wird Ihnen gesendet.",
     telephone: "Telefon",
@@ -358,6 +388,13 @@ export const TEXTES_LIEN: Record<
     annuler: "Cancel the booking",
     confirmerAnnulation: "Yes, cancel",
     annulee: "This booking is cancelled.",
+    titreDemande: "Your request",
+    retirer: "Withdraw my request",
+    confirmerRetrait: "Yes, withdraw",
+    demandeRefusee: "The cellar was unable to accept your request.",
+    demandeRetiree: "You have withdrawn this request.",
+    demandeInactive: "This request is no longer active.",
+    demandeRetireeOk: "Request withdrawn. The cellar has been notified and a confirmation is on its way to you.",
     confirmee: "Booking confirmed",
     annuleeOk: "Booking cancelled. The cellar has been notified and a confirmation is on its way to you.",
     telephone: "Phone",
@@ -381,3 +418,9 @@ export const TEXTES_LIEN: Record<
     erreur: "This action is no longer possible. Please reload the page.",
   },
 };
+
+/** Ce que lit le visiteur quand sa visite n'aura pas lieu : réservation annulée, demande refusée ou retirée. Un doublon écarté par la cave n'est pas un refus (D-068). */
+export function phraseSansVisite(langue: Langue, r: { statut: StatutReservation; jamaisConfirmee: boolean; ecarteeParErreur: boolean }): string {
+  const t = TEXTES_LIEN[langue];
+  return !r.jamaisConfirmee ? t.annulee : r.ecarteeParErreur ? t.demandeInactive : r.statut === "annulee_visiteur" ? t.demandeRetiree : t.demandeRefusee;
+}

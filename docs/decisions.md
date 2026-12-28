@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-27
+maj: 2026-12-28
 ---
 
 # Registre des décisions
@@ -1155,7 +1155,7 @@ maj: 2026-12-27
 **Alternatives écartées :** geler encave.ch une fois la cave servie (première lecture de l'agent, refusée par Sam) ; deux nouveaux agents, alors que seule la file change.
 **Remplace :** D-152, point 1 (une seule file) et point 9 (avant la deuxième cave). **Précise :** D-142, D-144 (point 3 : ce qui manque avant la première cave va à l'autre file) et D-146.
 **Décidé par :** Sam pour les points 1 à 4 ; agent pour les points 5 à 7, le 6 figurant dans la page que Sam a acceptée.
-**Statut :** active
+**Statut :** active, sauf qui décide d'une mise en production (point 2) : remplacé par D-174
 
 ## D-167 · 27.12.2026 · Production et dev séparés : une application, deux branches, deux bases
 **Décision :** (1) encave.ch suit la branche `production`, avec une base neuve. (2) dev.encave.ch suit `main`, avec la base d'aujourd'hui, et sert aussi de test. (3) Une seule application Vercel, avec deux domaines. (4) Chaque PR terminée part dans `main` ; une mise en production se fait à la demande de Sam ou sur décision du chef de cave, sans jour fixe, quand c'est stable sur le dev. Dès qu'une vraie cave est en service, rien du vendredi midi au dimanche soir, sauf une panne chez une cave. Les routines ne touchent pas à `production`. (5) Chaque base porte une étiquette, contrôlée avant toute migration. (6) En production, une démo privée : Sam seul entre dans son bureau, et son adresse ne se devine pas.
@@ -1164,4 +1164,109 @@ maj: 2026-12-27
 **Limites :** l'étiquette est lue au build, pas à l'exécution. Une variable mal cochée dans Vercel peut encore donner une clé de production au dev. Marche à suivre et état : [[technique/separation-prod-dev]].
 **Précise :** D-044, D-141, D-166.
 **Décidé par :** Sam (flux git, une seule application, « je suis d'accord avec tout », 27.12.2026) ; agent pour l'étiquette et la démo privée.
-**Statut :** active ; bascule et sauvegarde de la base neuve faites le 27.12.2026
+**Statut :** active, sauf qui décide d'une mise en production (point 4) : remplacé par D-174 ; bascule et sauvegarde de la base neuve faites le 27.12.2026
+
+## D-168 · 27.12.2026 · Le logo d'EnCave : le C est la trace d'un verre de vin
+**Décision :** (1) Le logo est le nom « EnCave » en Young Serif, dont le C est la trace laissée par un pied de verre sur la nappe : un anneau régulier, une goutte. (2) Il est partout où EnCave parle : vitrine, application, connexion, inscription, pages légales, onglet du navigateur, icône de téléphone, image de partage. (3) Le loader est ce logo qui s'écrit. (4) La vitrine prend Young Serif pour ses grands titres, à la place de Fraunces ; sous 28 px, Hanken Grotesk. (5) Dans les e-mails aux caves, le nom est écrit, le C en cornalin, sans image. (6) La page d'une cave et les messages à ses visiteurs gardent le nom de la cave ; EnCave n'y paraît que dans l'onglet et le loader, comme avant.
+**Pourquoi :** Sam a choisi la trace de vin parmi dix pistes, puis cette version (« ma proposition préféré »), et demandé le 27.12.2026 de « l'adapter dans toute l'application, avec favicon et tout ». Beaucoup de boîtes mail bloquent les images, et le bilan validé n'en a aucune (D-158).
+**Alternatives écartées :** garder Fraunces à côté de Young Serif (deux polices à empattements qui se ressemblent) ; changer aussi les polices de l'application (Archivo, Geist), un travail à part ; un manifeste d'application : il donnerait aussi le nom « EnCave » au raccourci vers la page d'une cave.
+**Limites :** les registres des marques (Swissreg, TMview) n'ont pas été consultés : à faire avant d'imprimer ou de déposer. Le film de `/demo` montre encore les anciennes polices. Charte complète : fichiers du projet, `logo/version-2/`.
+**Précise :** D-055, D-095.
+**Décidé par :** Sam (le logo et sa pose partout) ; agent (points 3 à 6)
+**Statut :** active
+
+## D-169 · 27.12.2026 · La cave repart aussi avec ses offres
+**Décision :** (1) « Mon compte » donne un troisième fichier CSV, les offres : une ligne par offre, brouillons et archivées comprises, avec prix, options, créneaux, toutes les dates, traductions et adresses des photos. (2) Mêmes règles que D-163 : le propriétaire seul, une ligne au journal, tout ce que la cave a saisi, sauf les limites ci-dessous. Les créneaux d'un ancien mode de réservation sortent avec « Ne sert plus ». (3) Avant de fermer une cave, télécharger ses offres seules ne compte pas comme avoir récupéré ses données.
+**Pourquoi :** les conditions promettent « tes offres, tes réservations et tes visiteurs ». Les offres ne sortaient qu'en JSON, par une commande.
+**Alternatives écartées :** un fichier par offre, ou une ligne par créneau (plus facile à relire par un logiciel, moins par un vigneron) ; les photos elles-mêmes (l'adresse suffit tant que la cave est ouverte).
+**Limites :** ouvert dans LibreOffice, pas dans un Excel suisse. Les offres qui ne peuvent pas avoir lieu en même temps, les fermetures, les créneaux bloqués et la transcription d'une offre dictée restent dans `pnpm cave:exporter`.
+**Précise :** D-163, D-164.
+**Décidé par :** agent
+**Statut :** active
+
+## D-170 · 27.12.2026 · L'alerte sur le téléphone : maquette validée, annulations comprises
+**Décision :** (1) La maquette de l'alerte (E4.7) est validée ([[maquettes/alerte-telephone/README]]). (2) Le téléphone prévient aussi quand un visiteur annule sa réservation, dès la première étape. (3) L'ordre de D-152 ne change pas : on code après trois semaines d'usage de la première cave si l'e-mail ne suffit pas (H-53), ou tout de suite pour un vigneron seul.
+**Pourquoi :** qui se fie à son téléphone lira moins ses e-mails et monterait au caveau pour personne.
+**Alternatives écartées :** l'annulation par e-mail seulement.
+**Limites :** rien n'a été essayé sur un vrai iPhone ou Android.
+**Précise :** D-145, D-152.
+**Décidé par :** Sam pour les points 1 et 2 (« Oui, annulations comprises », 27.12.2026) ; agent pour le point 3.
+**Statut :** active
+
+## D-171 · 27.12.2026 · Les jours d'ouverture : un bouton dans la nouvelle offre, rien de coché d'avance
+**Décision :** (1) À l'étape des créneaux, un bouton « Mes jours d'ouverture » coche d'un toucher les jours où la cave reçoit. Aucun jour n'est coché d'avance. (2) Le bouton n'apparaît pas si la cave n'a pas donné ses jours, ou s'ils correspondent déjà à « Tous les jours », « En semaine » ou « Week-end ». (3) Les jours donnés à l'inscription se changent dans Réglages › Page de la cave. Les offres déjà créées ne bougent pas. (4) Aux premiers pas, rien ne change : les horaires de la première offre partent toujours de ces jours (D-099).
+**Pourquoi :** la spec D-091 voulait des jours cochés d'avance, mais Sam a demandé le contraire après son test : « je pense mieux de choisir rien et de vérifier au moin 1 jours sélectionné » (5.12.2026, D-106). Le bouton garde le gain de temps et respecte sa demande.
+**Alternatives écartées :** cocher les jours d'avance (refusé par Sam) ; changer aussi les offres existantes (une cave perdrait des créneaux sans l'avoir voulu).
+**Précise :** D-091, D-106.
+**Décidé par :** agent
+**Statut :** active
+
+## D-172 · 27.12.2026 · Chaque cave a sa page de confidentialité pour ses visiteurs
+**Décision :** `/r/<cave>/confidentialite`, en français, allemand et anglais, liée depuis la réservation. Elle nomme la cave comme responsable et dit à qui les données passent : EnCave et ses prestataires, l'assistant IA de la cave compris. La page `/confidentialite` d'EnCave reste celle des caves et du site.
+**Pourquoi :** le visiteur confie ses données à la cave, et il lit souvent l'allemand ou l'anglais. Écarté : une seule page commune (deux responsables mélangés), un texte que chaque cave écrit elle-même (elle ne le ferait pas).
+**Reste :** joindre les versions allemande et anglaise à la relecture du juriste.
+**Décidé par :** agent
+**Statut :** active
+
+## D-173 · 27.12.2026 · Un numéro de réservation propre à chaque cave, à partir de 1001
+**Décision :** chaque cave a son compteur, dans une table cloisonnée. Un déclencheur de la base pose le numéro. Aucun numéro déjà donné ne change. L'identifiant d'un événement d'agenda ne dépend plus du numéro.
+**Pourquoi :** avec un compteur commun, une cave lisait le volume des autres dans les trous (D-166, point 6). Le déclencheur couvre tous les chemins, y compris l'ancien code pendant la mise en ligne. Écarté : une séquence Postgres par cave (une à créer par inscription, et des trous après un échec) ; une colonne dans `caves` (lisible de toutes les caves) ; un préfixe par cave (plus long à dicter au téléphone).
+**Plan :** [[produit/plans/numero-reservation-par-cave]].
+**Décidé par :** agent
+**Statut :** active
+
+## D-174 · 27.12.2026 · La mise en production vient de Sam, un thread s'arrête au dev
+**Décision :** (1) Un thread ou une routine a fini quand son travail est dans `main` et contrôlé sur dev.encave.ch. (2) Personne ne demande à Sam de mettre en production, ni par une carte, ni par une phrase. (3) Une mise en production part seulement quand Sam la demande, plus sur décision du chef de cave. Exception inchangée : une panne chez une cave se répare sans attendre. (4) Une faille, une fuite entre caves ou une erreur d'argent encore présente sur encave.ch se signale à Sam en une ligne, sans lui demander de mettre en production.
+**Pourquoi :** « les agent n'ont pas à me demander de mettre en prod à chaque fois, je le fais quand je penses que c'est bien » (Sam, 27.12.2026).
+**Alternatives écartées :** laisser le chef de cave décider quand c'est stable (D-167) : Sam veut choisir le moment.
+**Remplace :** D-166, point 2, et D-167, point 4, pour qui décide.
+**Décidé par :** Sam pour le fond, dans la phrase citée ; agent pour ce qu'il en a tiré : le contrôle sur dev.encave.ch, la fin de la décision par le chef de cave, le point 4, et l'exception de la panne, reprise de D-141 et D-167.
+**Statut :** active
+
+## D-175 · 27.12.2026 · Une offre dictée pose aussi ses heures et ses langues
+**Décision :** « le samedi à dix heures » remplit les créneaux réguliers du brouillon, et « en français et en anglais » ses langues. La cave relit avant de publier, et l'écran lui dit où sont les heures. « Au caveau » garde l'adresse de la cave. Une réservation en ligne dont le délai de paiement est passé ne compte plus comme une visite pour l'assistant.
+**Pourquoi :** essais avec la vraie IA sur le dev. Les heures dites finissaient dans les infos pratiques, sans créneau, et l'adresse disparaissait. Un événement dicté « tous les vendredis à 18 h » prend donc des créneaux réguliers ; un groupe reste sur demande. Écarté : garder un événement à dates précises dans ce cas, il était publié sans rien à réserver. Aux premiers pas, les heures se lisent avant de publier, et « samedi 10 h, dimanche 15 h » reste deux créneaux (l'écran jours × heures en faisait quatre).
+**Limite :** voix de synthèse seulement ; une vraie voix au téléphone reste à essayer avec la première cave.
+**Décidé par :** agent
+**Statut :** active
+
+## D-176 · 27.12.2026 · La roadmap en ligne suit chaque nouveauté
+**Décision :** (1) Chaque nouveauté développée met à jour la page [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), à la même adresse. (2) Le thread qui merge s'en charge, routines comprises, en repartant de la version en ligne. (3) La page dit pour chaque fonctionnalité si elle est sur encave.ch, sur le dev, en cours, à essayer en vrai, à faire ou hors du pack. Une mise en production la met aussi à jour. Mode d'emploi : [[technique/page-roadmap]].
+**Pourquoi :** Sam, 27.12.2026 : « à chaque nouvelle chose développer il faut mettre à jour l'artefact roadmap ». Il suit le projet sur son téléphone ; une roadmap en retard le tromperait.
+**Alternatives écartées :** une routine qui met la page à jour chaque soir (en retard toute la journée) ; une copie dans le dépôt (deux versions à tenir) ; republier la page entière à chaque fois (un thread effacerait le travail d'un autre).
+**Limites :** rien ne force la mise à jour, c'est une consigne. La page n'est lisible que par Sam et ses agents.
+**Décidé par :** Sam pour le point 1 ; agent pour la manière de faire.
+**Statut :** active
+
+## D-177 · 27.12.2026 · Une adresse dit si le site va bien, un service gratuit la regarde
+**Décision :** `/api/etat` répond « EnCave va bien. » si le site et la base répondent, une erreur 503 sinon. UptimeRobot, formule gratuite, la regardera toutes les 5 minutes et écrira à Sam. La base n'est interrogée qu'une fois par demi-heure, sauf pendant une panne. Mode d'emploi : [[technique/alerte-panne]].
+**Pourquoi :** aujourd'hui un seul contrôle par jour, à 18 h 55. Interroger la base à chaque passage l'empêcherait de s'endormir et épuiserait les 100 heures gratuites de Neon en 17 jours environ : l'alerte causerait la panne.
+**Alternatives écartées :** surveiller la page d'accueil (elle vient du cache et reste verte quand l'application est morte) ; HetrixTools (en gratuit, il faut se connecter tous les 90 jours : [source](https://docs.hetrixtools.com/free-accounts-inactivity), lue le 27.12.2026) ; une tâche Vercel (elle tombe avec le site).
+**Limite :** la base seule en panne se voit après 35 minutes au plus. Avec le plan payant de Neon, on pourra la regarder plus souvent.
+**Décidé par :** agent. Le compte reste à ouvrir par Sam.
+**Statut :** active
+
+## D-178 · 28.12.2026 · Les e-mails d'une cave entrent par transfert, pas par l'API de Gmail
+**Décision :** quand une cave demandera à relier sa boîte (E6.1), on commence par le transfert : elle fait suivre ses demandes à une adresse EnCave qui lui est propre. L'API de Gmail et celle de Microsoft viennent plus tard, si des caves en ont besoin. Rien n'est codé maintenant. Détail et sources : [[recherche/lire-les-emails-2026-12-28]].
+**Pourquoi :** lire une boîte Gmail demande un contrôle de sécurité à refaire chaque année (six semaines d'après Google, sans doute 540 à 675 $, prix non confirmé), pour environ une cave valaisanne sur dix : la plupart des domaines de caves sont chez Infomaniak ou d'autres hébergeurs. Le transfert ne demande aucun contrôle et EnCave ne voit que ce que la cave lui envoie.
+**Alternatives écartées :** l'API de Gmail d'abord ; la lecture directe par mot de passe (EnCave garderait la clé de toute la boîte) ; rester au copier-coller, qui demande un geste par message mais reste la solution d'aujourd'hui.
+**Limites :** deux des trois caves pilotes semblent être chez Google, à leur demander. Microsoft 365 bloque souvent le transfert vers l'extérieur. Rien n'a été essayé avec de vrais messages transférés, et le prix de la réception chez Brevo n'est pas confirmé.
+**Décidé par :** agent. La dépense, si un jour on relie Gmail par son API, reviendra à Sam.
+**Statut :** active
+
+## D-179 · 28.12.2026 · Un événement ne se confirme jamais tout seul par défaut
+**Décision :** à la création d'un « Événement daté », aucun mode de confirmation n'est coché : la cave choisit, et l'étape « Relire et publier » dit ce que son client recevra. Là où ce choix ne se montre pas (brouillon, offre dictée, premiers pas), un événement prend « Je valide chaque demande ». Les autres types d'offre gardent le réglage de la cave. Et la cave corrige une réponse en français : l'assistant refait la traduction, à relire avant l'envoi ; les créneaux proposés restent attachés et sont revérifiés à l'envoi.
+**Pourquoi :** test du pack v1 par Sam, 28.12.2026. Sa soirée au carnotzet a confirmé un client tout de suite ; le plus probable est que le choix coché d'avance soit passé inaperçu. Pour la réponse : « j'ai pas réussi à modifier le français je peux que l'allemand ».
+**Alternatives écartées :** cocher « Je valide chaque demande » pour les événements (la cave ne verrait pas non plus ce choix, et ses clients attendraient sans raison).
+**Refusé par Sam (étape 7.2) :** dire avant l'envoi du code qu'une adresse n'a plus d'accès. N'importe qui saurait alors qui utilise EnCave.
+**Décidé par :** agent, plan accepté par Sam (« tu peux lancer le lot 1 et 2 »).
+**Statut :** active
+
+## D-180 · 28.12.2026 · L'heure se choisit comme la date, dans la feuille d'EnCave
+**Décision :** (1) Plus aucun champ de date ou d'heure du navigateur : `SelecteurHeure` rejoint `SelecteurDate` dans l'application et sur la page du visiteur, dans sa langue et aux couleurs de la cave. Au doigt, l'heure puis les minutes ; au clavier, « 1430 » et Entrée. (2) Dans une offre, « Ajouter une heure » et « Ajouter une date » ouvrent le choix ; une date se voit dès qu'elle est choisie, même sans son heure. (3) Les jours se choisissent avant l'heure : un raccourci touché vaut aussi pour les heures ajoutées ensuite. Rien n'est coché d'avance (D-171). (4) L'e-mail du code de connexion porte le vrai logo, en image, avec le nom en clair si la boîte la bloque.
+**Pourquoi :** test de Sam, 28.12.2026 : « le date et time picker sont toujours ceux par défaut et dégueulasse ».
+**Alternatives écartées :** une bibliothèque de dates (poids au téléphone, autre style) ; une roue qui défile (lente à la souris, difficile au lecteur d'écran) ; l'heure ajoutée seule après un court silence (Sam ne voyait pas ce qui se passait).
+**Limites :** l'image du logo vient d'encave.ch : elle s'affiche dans les e-mails, ceux du dev compris, après la prochaine mise en production. D'ici là, le nom s'écrit à sa place.
+**Précise :** D-168 (point 5, pour cet e-mail seulement), D-171.
+**Décidé par :** agent, plan accepté par Sam
+**Statut :** active

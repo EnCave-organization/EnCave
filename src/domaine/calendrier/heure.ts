@@ -119,6 +119,13 @@ export function estHeureLocale(v: string): v is HeureLocale {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 }
 
+/** Une heure comme on la tape : « 1430 », « 14:30 », « 14h30 », « 9 » ; `undefined` tant qu'elle n'en est pas une. */
+export function lireHeureTapee(v: string): HeureLocale | undefined {
+  const m = /^(\d{1,2})\s*[:hH.]?\s*(\d{2})?$/.exec(v.trim());
+  const heure = m && `${m[1].padStart(2, "0")}:${m[2] ?? "00"}`;
+  return heure && estHeureLocale(heure) ? heure : undefined;
+}
+
 export function minutesDe(heure: HeureLocale): number {
   const [h, m] = heure.split(":").map(Number);
   return h * 60 + m;

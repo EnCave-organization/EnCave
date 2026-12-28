@@ -51,8 +51,11 @@ it("reste cochée à la saisie suivante et le dit ; décochée pour un appel, el
   premiere.unmount();
   const deuxieme = ouvrir();
   expect(await screen.findByText("Toujours coché : tu recopies ton carnet.")).toBeVisible();
+  // Le bandeau, tout en haut (test de Sam, 3.2) ; il part avec la coche.
+  expect(screen.getByText("Les confirmations sont coupées")).toBeVisible();
   expect(caseCarnet()).toBeChecked();
   fireEvent.click(caseCarnet());
+  expect(screen.queryByText("Les confirmations sont coupées")).toBeNull();
   expect((await enregistrerLaSaisie()).get("reprise")).toBeNull();
   deuxieme.unmount();
   const troisieme = ouvrir();
@@ -108,6 +111,7 @@ it("écran resté ouvert, repris pour un vrai appel : la case s'est décochée",
   garder();
   ouvrir();
   await screen.findByText("Toujours coché : tu recopies ton carnet.");
+  await laisserPasser(); // le texte apparaît avant que l'écran écoute « visibilitychange »
   garder(Date.now() - 31 * MINUTE);
   act(() => void document.dispatchEvent(new Event("visibilitychange")));
   expect(caseCarnet()).not.toBeChecked();

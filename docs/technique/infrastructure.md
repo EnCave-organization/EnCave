@@ -17,7 +17,7 @@ maj: 2026-12-27
 | Adresse de production | https://encave.ch depuis le 26.12.2026 (D-116) ; `www.encave.ch` y redirige (308). https://encave-ashen.vercel.app montre la même chose : c'est l'adresse gratuite du projet, à laisser |
 | Adresse du dev | https://dev.encave.ch depuis le 27.12.2026, fermée par la connexion Vercel. CNAME `dev` chez Infomaniak |
 | Projet Vercel | `encave` (`prj_3UyGhJa9b1EVUttxmsC6sISSilty`), créé par Sam le 2.12.2026 |
-| Équipe Vercel | « sam's projects » (`team_AObpHrMzEQz1IvXv4vN6Dkak`, slug `sams-projects-47a8db3e`), plan gratuit (Hobby) |
+| Équipe Vercel | « sam's projects » (`team_AObpHrMzEQz1IvXv4vN6Dkak`, slug `sams-projects-47a8db3e`), plan gratuit (Hobby ; Pro affiché le 27.12.2026, à confirmer par Sam) |
 | Région des fonctions | Francfort (`fra1`), fixée dans `vercel.json` |
 | Version de Node chez Vercel | 26.x (réglage par défaut du projet, lu par le connecteur Vercel le 2.12.2026) ; la CI tourne en Node 22 |
 | Protection | Les adresses `*.vercel.app` autres que la production demandent une connexion Vercel (réglage par défaut) |
@@ -75,13 +75,13 @@ D-125 publie immédiatement la cave si le domaine enregistrable de l’adresse c
 
 La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` publie directement et rattache la fiche par identifiant ou nom unique. Si les deux diffèrent ou en cas d’ambiguïté, ajoute `--registre <slug-du-registre>`.
 
-**Inscription en libre-service (D-099)** : `/inscription` et `/connexion` montrent le même écran « Entrer ». Le code part pour toute adresse valide, connue ou non (limites : 5 codes par heure et par adresse, 20 par heure et par IP) ; une adresse sans cave continue vers « Ouvrir ma cave » (`/inscription/cave`). Le registre `caves/registre.csv` est importé dans `registre_caves` à chaque build (`pnpm registre:importer` à la main). **Chemin d'essai :** avec `ENCAVE_DEMO=oui`, une adresse inconnue en `.example` voit son code à l'écran et sa cave créée est une cave de démonstration (parcours e2e). `ENCAVE_DEMO` n'est posé que sur le dev depuis le 27.12.2026 (D-167) : ce chemin est coupé sur encave.ch. Une même adresse peut posséder 3 caves au plus, une même IP en ouvre 10 par jour (valeurs dans `src/domaine/inscription/choix.ts` et `src/domaine/connexion/choix.ts`).
+**Inscription en libre-service (D-099)** : `/inscription` et `/connexion` montrent le même écran « Entrer ». Le code part pour toute adresse valide, connue ou non (limites : 5 codes par heure et par adresse, 20 par heure et par IP) ; une adresse sans cave continue vers « Ouvrir ma cave » (`/inscription/cave`). Le registre `caves/registre.csv` est importé dans `registre_caves` à chaque build (`pnpm registre:importer` à la main). **Chemin d'essai :** avec `ENCAVE_DEMO=oui`, une adresse inconnue en `.example` voit son code à l'écran et sa cave créée est une cave de démonstration (parcours e2e). `ENCAVE_DEMO` n'est posé que sur le dev depuis le 27.12.2026 (D-167) : ce chemin est coupé sur encave.ch, où une adresse en `.example` est refusée comme non valable, sans envoi. Une même adresse peut posséder 3 caves au plus, une même IP en ouvre 10 par jour (valeurs dans `src/domaine/inscription/choix.ts` et `src/domaine/connexion/choix.ts`).
 
 **Paiement (D-079, D-083)** : Stripe Connect, compte d'EnCave `acct_1TSCeARwdfZlEjcG`, Connect actif en test (4.12.2026). Variables Vercel posées par Sam : `STRIPE_SECRET_KEY` (sensible, dev seulement jusqu'au passage en réel) et `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. Seules les démos utilisent la simulation ou Stripe en test. Une vraie cave encaisse en ligne uniquement avec `PAIEMENTS_MODE=reel`, une clé live et un compte Stripe relié et prêt. Sinon les visiteurs paient sur place. L'adresse des avis de Stripe (`/api/paiement/stripe`, événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `account.updated`, comptes connectés) est créée au build de production par `src/connecteurs/paiement/installer.ts`. Pas de secret de signature : chaque avis est relu chez Stripe. Une cave relie son compte dans Réglages, Paiement (propriétaire). Au passage en réel, chaque cave relie à nouveau son compte : les comptes de test n'existent pas en réel.
 
 ## Export et effacement (référence, sections 9 et 12)
 
-**Dans l'application :** le propriétaire télécharge ses réservations et ses visiteurs depuis « Mon compte », deux fichiers CSV pour Excel. Les visiteurs effacés n'y sont plus. Chaque téléchargement laisse une ligne au journal (qui, quel fichier, combien de lignes). Règles : `src/domaine/export/regles.ts`.
+**Dans l'application :** le propriétaire télécharge ses offres, ses réservations et ses visiteurs depuis « Mon compte », trois fichiers CSV pour Excel. Les visiteurs effacés n'y sont plus. Chaque téléchargement laisse une ligne au journal (qui, quel fichier, combien de lignes). Règles : `src/domaine/export/regles.ts`.
 
 **En commande**, pour le reste : le chef de cave les lance avec `DATABASE_URL_UNPOOLED` (ou `DATABASE_URL`) dans l'environnement.
 
@@ -92,7 +92,7 @@ La première cave s'inscrit elle-même (D-147). En secours, `pnpm cave:creer` pu
 
 **Fermer le compte d'une cave (D-164).** Seulement avec sa demande écrite et l'accord écrit de Sam, pour chaque cave. Rien ne se récupère ensuite, sauf depuis une sauvegarde de moins de 30 jours.
 1. Sur la base de production seulement, poser aussi `BLOB_READ_WRITE_TOKEN` : sans lui, les photos ne sont ni vérifiées ni supprimées, et une cave qui en a est refusée.
-2. Lancer sans `--confirmer` et lire la liste : ce qui bloque (un remboursement en attente, une page de paiement encore ouverte), les visites à venir, et si la cave a téléchargé ses fichiers depuis « Mon compte ». Sinon, l'inviter à le faire, et à récupérer ses photos : l'export n'en garde que l'adresse.
+2. Lancer sans `--confirmer` et lire la liste : ce qui bloque (un remboursement en attente, une page de paiement encore ouverte), les visites à venir, et si la cave a téléchargé ses réservations ou ses visiteurs depuis « Mon compte » (ses offres seules ne comptent pas). Sinon, l'inviter à le faire, et à récupérer ses photos : l'export n'en garde que l'adresse.
 3. Relancer avec `--confirmer`. Les fichiers JSON vont dans le dossier donné, puis tout est effacé. Il reste une ligne « Cave fermée » et un journal sans nom.
 4. Faire à la main ce que la commande affiche : Stripe, WhatsApp, agendas, historique de Brevo.
 5. Noter la fermeture dans [[sauvegarde]], « Fermetures des 30 derniers jours ».

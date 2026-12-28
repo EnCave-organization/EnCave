@@ -17,6 +17,7 @@ import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { FeuilleCalendrier, SelecteurDate } from "@/composants/selecteur-date";
+import { SelecteurHeure } from "@/composants/selecteur-heure";
 import { avecAnnee, libelleJour, libelleJourRelatif, libellePuceJour } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
@@ -96,7 +97,7 @@ function AlerteDoublon({ slug, nom, date, aujourdhui, doublons, offreId, heure }
     <div className={`banner banner--attention doublon${meme ? " doublon--meme" : ""}`} role="alert">
       <Icone icone={AlertTriangle} />
       <span className="t">
-        <b>{meme ? "Doublon probable : même créneau" : "Déjà une réservation ce jour-là"}</b>
+        <b>{meme ? "Doublon probable : même heure" : "Déjà une réservation ce jour-là"}</b>
         {nom} a déjà réservé {libelleJourRelatif(date, aujourdhui).toLowerCase()} :{" "}
         {doublons.map((d, i) => (
           <span key={d.id}>
@@ -253,6 +254,10 @@ function Formulaire({
     }
     return resultat;
   }, {});
+  /** Next garde l'écran quitté : un refus de saisie n'attend pas la réservation suivante. Restent un envoi sans réponse (il porte un titre) et un premier envoi arrivé : les oublier ferait un doublon. */
+  const [quitte, quitter] = useState<EtatSaisie>();
+  useEffect(() => () => quitter(etat), [etat]);
+  const refusMontre = !!etat.erreur && (etat !== quitte || !!etat.titre || !!etat.premierEnvoi);
   /** Au téléphone, le bandeau naît sous la barre du bas : on l'amène à l'écran, sinon rien ne semble s'être passé. */
   const bandeau = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -267,6 +272,8 @@ function Formulaire({
   const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
   /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
   const [voulue, setVoulue] = useState(!!heureChoisie);
+  /** « Autre heure » vient d'être touché : la feuille de l'heure s'ouvre sans deuxième toucher. */
+  const [heureDemandee, setHeureDemandee] = useState(false);
   /** « Autre heure » : l'heure tapée hors de la grille reste, quel que soit le jour ou l'offre (E3). */
   const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
   const [quantites, setQuantites] = useState<Record<string, number>>({});
@@ -383,6 +390,7 @@ function Formulaire({
 
   const aller = (m: { o?: string; d?: string }) => {
     setChoix({ offreId: m.o ?? offreId, date: m.d ?? date });
+    setHeureDemandee(false);
     setHeure(heure || heureChoisie);
     if (offre?.surDemande && voulue && heureChoisie) setLibre(true);
     setForcer(false);
@@ -390,6 +398,7 @@ function Formulaire({
   };
 
   const choisirHeure = (h: string, horsGrille: boolean) => {
+    setHeureDemandee(false);
     setHeure(h);
     setVoulue(true);
     setLibre(horsGrille);
@@ -434,8 +443,11 @@ function Formulaire({
     : carnet ? "Enregistrer sans confirmation"
     : !edition && envoi ? "Enregistrer et confirmer" : "Enregistrer";
 
+  /** Déjà coché à l'ouverture : un bandeau en haut le dit, avant que la cave note un vrai appel. */
+  const carnetEnHaut = recopie || brouillon?.reprise === "oui";
   const caseCarnet = !edition && (
-    <div className="ec-field">
+    <div className={carnetEnHaut && carnet ? "banner banner--attention carnet-coche" : "ec-field"}>
+      {carnetEnHaut && carnet && <b>Les confirmations sont coupées</b>}
       <label className="forcer">
         <input type="checkbox" name="reprise" value="oui" checked={carnet} onChange={(e) => (setCarnet(e.target.checked), setALaMain(true), setOubliee(false))} aria-describedby="aide-carnet" />
         Ne pas envoyer de confirmation
@@ -449,7 +461,7 @@ function Formulaire({
 
   return (
     <form action={envoyer} onReset={e => e.preventDefault()} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
-      {recopie && caseCarnet}
+      {carnetEnHaut && caseCarnet}
       {brouillon && <p role="status">Saisie retrouvée. Vérifie-la avant d’enregistrer.</p>}
       {edition && <input type="hidden" name="version" value={edition.version} />}
       {!edition && <input type="hidden" name="soumission" value={cleGardee ?? cleSoumission} />}
@@ -504,7 +516,7 @@ function Formulaire({
           </label>
           <label className="ec-field">
             <span className="ec-label">Heure</span>
-            <input className="ec-input" type="time" name="heure" required value={heure} onChange={e => choisirHeure(e.target.value, false)} />
+            <SelecteurHeure nom="heure" libelle="Heure" valeur={heure} surChangement={h => choisirHeure(h, false)} requis />
           </label>
         </div>
       ) : (
@@ -555,27 +567,27 @@ function Formulaire({
                   );
                 })}
                 <label className="ec-chip nb-heure">
-                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => choisirHeure("", true)} />
+                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => (choisirHeure("", true), setHeureDemandee(true))} />
                   Autre heure
                 </label>
               </div>
             ) : (
-              <p className="quiet">Pas de créneau ce jour pour cette offre. Indique l&apos;heure.</p>
+              <p className="quiet">Cette offre n&apos;a pas d&apos;heure prévue ce jour-là. Indique l&apos;heure.</p>
             )}
             {enLibre && (
               <>
                 <input type="hidden" name="libre" value="oui" />
                 {/* Avec des créneaux, c'est la pastille « Autre heure » cochée qui poste l'heure tapée. */}
-                <input className="ec-input num nb-libre" type="time" name={creneaux.length ? undefined : "heure"} aria-label="Heure de la visite" required autoFocus={libre && !heure} value={heure} onChange={(e) => choisirHeure(e.target.value, true)} />
-                {/* Un téléphone réglé en anglais affiche « 02:30 PM » : l'heure retenue est redite sur 24 heures. */}
-                {heure && <p className="ec-help num">Heure notée : {heure}</p>}
+                <div className="nb-libre">
+                  <SelecteurHeure nom={creneaux.length ? undefined : "heure"} libelle="Heure de la visite" valeur={heure} surChangement={(h) => choisirHeure(h, true)} requis ouvertAuDepart={heureDemandee} />
+                </div>
               </>
             )}
             {enLigne.length > 0 && (
               <p className="ec-help" role="status">
                 {enLigne.length > 1
-                  ? `Les créneaux de ${enLigne.join(" et ")} restent ouverts en ligne. Bloque-les dans l'agenda si tu n'as pas la place pour tous.`
-                  : `Le créneau de ${enLigne[0]} reste ouvert en ligne. Bloque-le dans l'agenda si tu n'as pas la place pour les deux.`}
+                  ? `Les heures de ${enLigne.join(" et ")} restent ouvertes en ligne. Bloque-les dans l'agenda si tu n'as pas la place pour tous.`
+                  : `L'heure de ${enLigne[0]} reste ouverte en ligne. Bloque-la dans l'agenda si tu n'as pas la place pour les deux.`}
               </p>
             )}
           </fieldset>
@@ -597,10 +609,10 @@ function Formulaire({
           <span className="t">
             <b>{probleme}</b>
             {courant?.etat === "ferme" && n > courant.restantes && <b>{placesInsuffisantes(courant.restantes, n)}</b>}
-            Tu peux forcer : c&apos;est toi qui connais ton caveau. Les visiteurs en ligne, eux, ne peuvent jamais dépasser.
+            Tu peux l&apos;inscrire quand même : c&apos;est toi qui connais ton caveau. Les visiteurs en ligne, eux, ne peuvent jamais dépasser.
             <label className="forcer">
               <input type="checkbox" name="forcer" value="oui" checked={forcer} onChange={(e) => setForcer(e.target.checked)} />
-              Forcer la saisie
+              Inscrire quand même
             </label>
           </span>
         </div>
@@ -724,13 +736,13 @@ function Formulaire({
           Cette visite est dans le passé. Enregistrer quand même ?
         </label>
       )}
-      {!recopie && caseCarnet}
+      {!carnetEnHaut && caseCarnet}
       <p className="quiet" role="status">
         {carnet && !passe ? `Aucune confirmation ne part.${rappel ? " Le rappel de la veille part comme d'habitude." : ""}` : passe ? "Aucun message ne sera envoyé." : envoi ? (connu?.adresseFiche ? `La confirmation part à l'adresse de sa fiche : ${connu.adresseFiche}.` : "Le visiteur reçoit une confirmation par e-mail.") :
           <Prevenir telephone={edition?.telephone ?? visiteur?.telephone ?? telephone} />}
       </p>
 
-      {etat.erreur && (
+      {refusMontre && (
         <div ref={bandeau} className="banner banner--attention" role="alert">
           <span className="t">
             <b>{etat.titre ?? "Pas enregistré"}</b>{" "}

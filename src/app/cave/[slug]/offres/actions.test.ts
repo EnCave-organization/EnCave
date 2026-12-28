@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
-import { enregistrerOffre, OffrePerimee, proposerTraduction } from "@/db/offres";
+import { dicterOffre, enregistrerOffre, OffrePerimee, proposerTraduction } from "@/db/offres";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
-import { enregistrerFiche } from "./actions";
+import { dicter, enregistrerFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
 
 // Pilote : la cave tape un titre allemand sur une offre publiée, puis touche « Proposer le texte ».
@@ -13,6 +13,7 @@ vi.mock("@/db/offres", async (original) => ({
   ...(await original<typeof import("@/db/offres")>()),
   enregistrerOffre: vi.fn(async () => ["de", "en"]),
   proposerTraduction: vi.fn(async () => undefined),
+  dicterOffre: vi.fn(async () => "9"),
 }));
 beforeEach(() => vi.clearAllMocks());
 
@@ -45,4 +46,22 @@ it("proposition refusée sans langue publiée : la fiche rechargée le dit quand
   vi.mocked(enregistrerOffre).mockResolvedValueOnce([]);
   vi.mocked(proposerTraduction).mockRejectedValueOnce(new TraductionImpossible("L'IA ne répond pas."));
   await expect(enregistrerFiche("cave", "1", {}, fiche())).rejects.toThrow(/\?l=de&fait=non-traduite$/);
+});
+
+const dictee = () => {
+  const fd = new FormData();
+  fd.set("audio", new Blob(["voix"], { type: "audio/webm" }));
+  return fd;
+};
+
+it("une offre dictée est traduite dans les langues de la cave, sans le demander", async () => {
+  await expect(dicter("cave", dictee())).rejects.toThrow(/\/9\?fait=dictee-traduite$/);
+  expect(dicterOffre).toHaveBeenCalledTimes(1);
+  expect(vi.mocked(proposerTraduction).mock.calls.map((c) => c[2])).toEqual(["de", "en"]);
+});
+
+it("la traduction échoue : l'offre dictée est gardée, l'autre langue est tentée, et la fiche le dit", async () => {
+  vi.mocked(proposerTraduction).mockRejectedValueOnce(new TraductionImpossible("L'IA ne répond pas."));
+  await expect(dicter("cave", dictee())).rejects.toThrow(/\/9\?fait=dictee-non-traduite$/);
+  expect(proposerTraduction).toHaveBeenCalledTimes(2);
 });

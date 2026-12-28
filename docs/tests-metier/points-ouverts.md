@@ -1,6 +1,6 @@
 ---
 type: suivi
-maj: 2026-12-27
+maj: 2026-12-28
 ---
 
 # Tests métier : ce qui reste ouvert
@@ -20,12 +20,9 @@ maj: 2026-12-27
 | Un client à la porte : le créneau déjà commencé est refusé à la saisie. « Visiteurs sans réservation » le couvre peut-être (E7) | Nouvelle réservation, Aujourd'hui | 3.12 |
 | Visiteurs de passage au-delà de la capacité : aucun message | Aujourd'hui | 3.12 |
 | Glisser une réservation au doigt : « Déplacer et prévenir » n'a rien fait une fois | Agenda | 3.12 |
-| Jour grisé dans le calendrier du visiteur, sans dire s'il est fermé ou complet | Page de réservation | 3.12 |
 | L'adresse `/#prix` ouvre la vitrine bien au-dessus des prix (390 px, l'écran grandit après l'arrivée) | Vitrine | 25.12 |
-| La page de réservation ne mène pas à la politique de confidentialité d'EnCave (en français seulement) : lien et traductions à prévoir | Page de réservation | 25.12 |
 | Une rangée de filtres ou d'onglets qui défile sans le montrer | Téléphone, partout | 3.12 |
 | Aller directement à un mois, sans les faire défiler | Agenda | 25.12 |
-| « Prochaine visite » ne s'ouvre pas au toucher | Aujourd'hui | 25.12 |
 
 ## La semaine dans une cave ordinaire (25.12.2026)
 Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit points sur les messages sont corrigés (D-156), et le même jour les informations pratiques, le téléphone de la cave, les phrases d'une cave en attente, le retrait d'une fermeture et l'heure passée proposée le soir. Restent :
@@ -37,21 +34,16 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Aucun geste pour proposer une autre heure : « Modifier » puis « Confirmer » ne dit rien du changement | Demande en attente | À cadrer par le `directeur-produit` |
 | Une adresse corrigée ne fait pas repartir un message déjà envoyé à la mauvaise, sans bouton « Renvoyer » | Fiche | À cadrer |
 | Le visiteur change l'heure du même jour, pas la date ni le nombre | Lien personnel | À cadrer avec la cave pilote |
-| Seul le nom ouvre la fiche, 20 px de haut | Aujourd'hui, Agenda | Petit |
-| Le bouton de recherche touche le titre et rogne le « g » d'« Agenda » ; « Fermé : … » est collé à la première carte d'Aujourd'hui | Agenda, Réservations, Aujourd'hui | Petit |
-| Un groupe plus grand que l'offre ne tient que par « Forcer la saisie » ; mots à changer : « forcer », « créneau », « canal » | Nouvelle réservation | Petit |
 | Demande du vendredi soir pour le samedi : la relance « Demande en attente » ne part qu'après 48 h, donc après la visite. L'alerte immédiate et « À faire » restent | Alertes à la cave | À cadrer |
 | Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
-| L'IA échoue à traduire la réponse : le texte français tapé est effacé (relecture de la PR 201) | Demandes | Petit |
-| « Classer sans répondre » depuis un écran dépassé classe la demande même si un collègue vient d'y préparer une réponse ; « Remettre dans les demandes à traiter » la ramène (relecture de la PR 201) | Demandes | Petit |
-| Une cave refusée lit encore « dès que ta cave est vérifiée » sur ses offres | Offres | Petit |
+| Un paiement en ligne abandonné reste « Paiement en cours » dans Réservations jusqu'à la tâche du soir, et compte dans les personnes si l'assistant cherche aussi les annulées (relecture de la PR 219). Sur le dev, cette tâche ne tourne pas | Réservations, assistant | Petit |
+| Aux premiers pas, un événement qui a déjà une date voit quand même le pas des horaires chaque semaine, sans effet pour lui. L'envoyer directement au lien (relecture de la PR 219) | Premiers pas | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
-| La page personnelle d'une demande refusée ou retirée parle encore d'une réservation annulée | Lien personnel | Petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.
 - Une vraie page Stripe avec TWINT.
-- La dictée d'une offre avec une vraie voix, dans le bruit d'une cave.
+- La dictée d'une offre avec une vraie voix, dans le bruit d'une cave (essayée le 27.12.2026 avec des voix de synthèse, D-175).
 - L'application avec un vrai vigneron et un vrai samedi de visites.
 
 ## Ce que la référence ne dit pas

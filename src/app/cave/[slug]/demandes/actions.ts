@@ -15,6 +15,9 @@ import { SaisieReservationRefusee } from "@/db/reservations";
 import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 
+/** Rien n'est parti : pourquoi, et le texte de la cave, à remettre dans le champ. */
+export type ReponseGardee = { reponse: string; refus: "traduction" | "changee" | "deja" | "coupure" | "classement" | "maj" | "panne" };
+
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const boite = (slug: string, id?: string) => `/cave/${slug}/demandes${id ? `/${id}` : ""}`;
 
@@ -33,6 +36,7 @@ function expedierBientot(caveId: string) {
 const ERREURS = {
   vide: "vide",
   deja: "deja",
+  ouverte: "ouverte",
   changee: "changee",
   creneau: "creneau",
   traduction: "traduction",
@@ -45,6 +49,7 @@ function cleErreur(e: unknown): string | null {
   if (!(e instanceof DemandeRefusee)) return null;
   const m = e.message;
   if (m.includes("vide")) return ERREURS.vide;
+  if (m.includes("déjà ouverte")) return ERREURS.ouverte;
   if (m.includes("déjà")) return ERREURS.deja;
   if (m.includes("changé")) return ERREURS.changee;
   if (m.includes("proposé") || m.includes("confirmation")) return ERREURS.creneau;
@@ -52,18 +57,25 @@ function cleErreur(e: unknown): string | null {
   return ERREURS.introuvable;
 }
 
-async function faire(chemin: string, ecrire: () => Promise<string | void>, slug: string): Promise<never> {
+/** `garder` : le refus qui reste sur l'écran, avec ce que la cave a tapé, au lieu de recharger la page. */
+async function faire<T = never>(chemin: string, ecrire: () => Promise<string | void>, slug: string, garder?: (cle: string) => T | null): Promise<T> {
   let suite: string | void;
   try {
     suite = await ecrire();
   } catch (e) {
     const cle = cleErreur(e);
+    const garde = cle && garder?.(cle);
+    if (garde) return garde;
     if (cle) redirect(`${chemin}?erreur=${cle}`);
     throw e;
   }
   revalidatePath(`/cave/${slug}`, "layout");
   redirect(suite ?? chemin);
 }
+
+/** Ces refus gardent l'écran et le texte tapé ; les autres rechargent la demande. */
+const garderTexte = (reponse: string) => (cle: string): ReponseGardee | null =>
+  cle === ERREURS.traduction || cle === ERREURS.changee || cle === ERREURS.deja ? { reponse, refus: cle } : null;
 
 /** E6.1 (en attendant la boîte reliée) — La cave colle un message reçu ; l'assistant le lit comme s'il venait d'arriver. */
 export async function collerMessage(slug: string, fd: FormData) {
@@ -87,33 +99,35 @@ export async function collerMessage(slug: string, fd: FormData) {
 }
 
 /** E6.5 — Valider (et peut-être corriger) la réponse : elle part. */
-export async function envoyerReponse(slug: string, id: string, fd: FormData) {
+export async function envoyerReponse(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
   const c = await exigerAccesAction(slug, "demandes");
-  await faire(
+  const ecrit = texte(fd, "reponse");
+  return faire<ReponseGardee>(
     boite(slug, id),
     async () => {
-      const r = await validerReponse(c, id, texte(fd, "reponse"), c.acces.nom, { version: texte(fd, "version") });
+      const r = await validerReponse(c, id, ecrit, c.acces.nom, { version: texte(fd, "version") });
       if (r.etat === "a_la_main") return `${boite(slug, id)}?fait=remplis`;
       expedierBientot(c.id);
       // Refonte : la réponse partie, on revient à la liste ; le message rouvre la demande.
       return `${boite(slug)}?fait=envoyee&d=${id}`;
     },
     slug,
+    garderTexte(ecrit),
   );
 }
 
 /**
  * La cave écrit sa réponse en français. Pour un visiteur francophone, elle part tout de suite ;
- * sinon l'IA la traduit et la montre avant l'envoi.
+ * sinon l'IA la traduit et la montre avant l'envoi. Si rien ne part, le texte français revient à l'écran.
  */
-export async function ecrireReponse(slug: string, id: string, fd: FormData) {
+export async function ecrireReponse(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
   const c = await exigerAccesAction(slug, "demandes");
-  await faire(
+  const ecrit = texte(fd, "reponse");
+  return faire<ReponseGardee>(
     boite(slug, id),
     async () => {
       const d = await lireDemande(c.id, id);
       if (!d) throw new DemandeRefusee("Cette demande n'existe pas.");
-      const ecrit = texte(fd, "reponse");
       if (d.langue === LANGUE_DE_SAISIE) {
         await preparerReponse(c.id, id, ecrit, traducteurReponseOpenRouter, undefined, texte(fd, "version"));
         const r = await validerReponse(c, id, ecrit, c.acces.nom);
@@ -124,6 +138,24 @@ export async function ecrireReponse(slug: string, id: string, fd: FormData) {
       return `${boite(slug, id)}?fait=traduite`;
     },
     slug,
+    garderTexte(ecrit),
+  );
+}
+
+/**
+ * La cave corrige en français la réponse proposée : l'assistant refait la traduction, à relire avant l'envoi.
+ * Les créneaux proposés restent attachés : ils sont revérifiés à l'envoi, comme quand elle corrige la traduction.
+ */
+export async function corrigerEnFrancais(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
+  const c = await exigerAccesAction(slug, "demandes");
+  return faire<ReponseGardee>(
+    boite(slug, id),
+    async () => {
+      await preparerReponse(c.id, id, texte(fd, "francais"), traducteurReponseOpenRouter, undefined, texte(fd, "version"), true);
+      return `${boite(slug, id)}?fait=traduite`;
+    },
+    slug,
+    garderTexte(texte(fd, "reponse")),
   );
 }
 
@@ -135,10 +167,19 @@ export async function rouvrir(slug: string, id: string) {
   }, slug);
 }
 
-export async function classer(slug: string, id: string) {
+/** « Classer sans répondre », sous la réponse en cours : un refus garde l'écran et le texte tapé. */
+export async function classerSansRepondre(slug: string, id: string, fd: FormData): Promise<ReponseGardee | null> {
+  const c = await exigerAccesAction(slug, "demandes");
+  return faire<ReponseGardee>(boite(slug, id), async () => {
+    await classerDemande(c.id, id, undefined, texte(fd, "version") || undefined);
+    return `${boite(slug)}?fait=classee&d=${id}`;
+  }, slug, garderTexte(texte(fd, "reponse")));
+}
+
+export async function classer(slug: string, id: string, fd: FormData) {
   const c = await exigerAccesAction(slug, "demandes");
   await faire(boite(slug, id), async () => {
-    await classerDemande(c.id, id);
+    await classerDemande(c.id, id, undefined, texte(fd, "version") || undefined);
     return `${boite(slug)}?fait=classee&d=${id}`;
   }, slug);
 }

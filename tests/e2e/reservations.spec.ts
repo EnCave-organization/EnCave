@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirDate, creerOffreEnEtapes, estFerme, jourOuvert } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes, estFerme, jourOuvert, taperHeure } from "./aide-offre";
 
 // Parcours E3 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -145,6 +145,9 @@ test("sur ordinateur, glisser la réservation dans la semaine vers un autre jour
   await expect(dialogue).toBeVisible();
   await dialogue.getByRole("button", { name: "Annuler" }).click();
   await expect(dialogue).toBeHidden();
+  // Un simple clic au bord droit de la ligne, loin du nom, ouvre la fiche.
+  await page.mouse.click(a.x + a.width - 4, a.y + a.height / 2);
+  await expect(page).toHaveURL(/\/reservations\/[0-9a-f-]{36}/);
 });
 
 test("dépasser la capacité demande de forcer", async ({ page }) => {
@@ -154,11 +157,11 @@ test("dépasser la capacité demande de forcer", async ({ page }) => {
   // 3 déjà pris sur 12 : 10 adultes dépassent.
   for (let i = 0; i < 8; i++) await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
   await form.getByLabel("Nom").fill(`Groupe e2e ${Date.now()}`);
-  await expect(form.getByText("Il reste 9 places sur ce créneau, pas 10.")).toBeVisible();
+  await expect(form.getByText("Il reste 9 places à cette heure, pas 10.")).toBeVisible();
   await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
-  await form.getByLabel("Forcer la saisie").check();
+  await form.getByLabel("Inscrire quand même").check();
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(page.getByText("Réservation créée (saisie forcée)")).toBeVisible();
+  await expect(page.getByText("Réservation créée (inscrite quand même)")).toBeVisible();
 });
 
 // Loin de « demain » : à 3 jours, une fermeture de la démo repoussait les deux dates sur le même jour, et les places ne tombaient plus juste.
@@ -180,7 +183,7 @@ test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se 
   // Un car de 14 : tapé d'un coup ; l'heure reste 16:00 (avant : elle sautait sur 11:00).
   await form.getByLabel("Combien (adultes)").fill("14");
   await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
-  await expect(form.getByText("Il reste 12 places sur ce créneau, pas 14.")).toBeVisible();
+  await expect(form.getByText("Il reste 12 places à cette heure, pas 14.")).toBeVisible();
   await form.getByRole("button", { name: "Un de moins (adultes)" }).click();
   await expect(form.getByLabel("Combien (adultes)")).toHaveValue("13");
   await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
@@ -347,6 +350,22 @@ test("changer d’offre, modifier deux fois sans recharger et annuler sans e-mai
   await expect(page.getByText("Réservation annulée. Aucun message n\'est envoyé au visiteur.")).toBeVisible();
 });
 
+test("les visiteurs se cherchent pendant la frappe, et vider le champ rend toute la liste", async ({ page }) => {
+  await page.goto("/cave/trois-murets/visiteurs");
+  const recherche = page.getByRole("searchbox", { name: "Chercher un visiteur" });
+  const lignes = page.locator(".ec-list.cards > li");
+  const tous = await lignes.count();
+  expect(tous).toBeGreaterThan(1);
+  await expect(async () => {
+    await recherche.fill("");
+    await recherche.pressSequentially("personne ne s'appelle ainsi");
+    await expect(page.getByText(/^Aucun visiteur pour/)).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await recherche.fill("");
+  await expect(lignes).toHaveCount(tous);
+  await expect(page).toHaveURL(/\/visiteurs$/);
+});
+
 test("la recherche est directement accessible dans l’agenda et la liste", async ({ page }) => {
   await page.goto(CAVE + "/agenda");
   await page.getByRole("link", { name: "Rechercher une réservation" }).click();
@@ -384,9 +403,9 @@ test("heure libre : 8 personnes samedi à 14:30, sans l'ouvrir aux visiteurs", a
   await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
   await form.getByText("Autre heure").click();
-  await expect(form.getByLabel("Heure de la visite")).toBeFocused();
-  await form.getByLabel("Heure de la visite").fill("14:30");
-  await expect(form.getByText(/Le créneau de 15:00 reste ouvert en ligne/)).toBeVisible();
+  // La feuille s'ouvre d'elle-même : pas de deuxième toucher.
+  await taperHeure(page, "14:30");
+  await expect(form.getByText(/L'heure de 15:00 reste ouverte en ligne/)).toBeVisible();
   await form.getByLabel("Combien (adultes)").fill("8");
   await form.getByLabel("Nom").fill(jean);
   await sansDefilementHorizontal(page);
@@ -414,7 +433,7 @@ test("heure libre : passer de 8 à 10 garde 14:30", async ({ page }) => {
   await page.goto(`${ficheLibre}/modifier`);
   const form = page.getByRole("form", { name: "Modifier la réservation" });
   await expect(form.getByRole("radio", { name: "Autre heure" })).toBeChecked();
-  await expect(form.getByLabel("Heure de la visite")).toHaveValue("14:30");
+  await expect(form.getByRole("button", { name: "Heure de la visite : 14:30" })).toBeVisible();
   await form.getByLabel("Combien (adultes)").fill("10");
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("10 adultes", { exact: true })).toBeVisible();
@@ -426,9 +445,10 @@ test("heure libre : dimanche à 15:00, et une date au-delà de l'horizon des vis
     await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
     const form = page.getByRole("form", { name: "Nouvelle réservation" });
     await choisirJour(page, date);
-    await expect(form.getByText("Pas de créneau ce jour pour cette offre. Indique l'heure.")).toBeVisible();
+    await expect(form.getByText("Cette offre n'a pas d'heure prévue ce jour-là. Indique l'heure.")).toBeVisible();
     await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
-    await form.getByLabel("Heure de la visite").fill(heure);
+    await form.getByRole("button", { name: /^Heure de la visite/ }).click();
+    await taperHeure(page, heure);
     await form.getByLabel("Nom").fill(`${heure} ${marque}`);
     await sansDefilementHorizontal(page);
     await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
@@ -524,7 +544,7 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   const ici = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   // L'offre et le jour proposés d'office : les autres parcours ont pu remplir ce créneau.
   const valider = async () => {
-    const forcer = ici.getByLabel("Forcer la saisie");
+    const forcer = ici.getByLabel("Inscrire quand même");
     if (await forcer.count()) await forcer.check();
     await ici.locator('button[type="submit"]').click();
   };

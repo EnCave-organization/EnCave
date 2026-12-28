@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { creerOffreEnEtapes } from "./aide-offre";
+import { creerOffreEnEtapes, ajouterHeure } from "./aide-offre";
 
 // Parcours E1 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets/offres";
@@ -45,15 +45,17 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
   await page.getByRole("button", { name: "Continuer" }).click();
-  // L'heure choisie s'ajoute seule et aucun jour n'est coché d'avance.
-  await page.getByLabel("Heure à ajouter").fill("10:00");
-  await page.getByLabel("Heure à ajouter").blur();
+  // Aucun jour n'est coché d'avance.
+  await ajouterHeure(page, "10:00");
   await expect(page.getByRole("button", { name: "Lundi 10:00" })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("button", { name: /Ajouter l.heure/ })).toHaveCount(0);
-  for (const j of ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]) await page.getByRole("button", { name: `${j} 10:00` }).click();
+  // D-171 : un toucher met les jours où la cave reçoit (mardi à samedi), puis on ajoute le lundi.
+  await page.getByRole("button", { name: "Mes jours d'ouverture" }).click();
+  await expect(page.getByRole("button", { name: "Dimanche 10:00" })).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "Lundi 10:00" }).click();
   await expect(page.getByText("6 créneaux par semaine.", { exact: false })).toBeVisible();
-  await page.getByLabel("Heure à ajouter").fill("15:00");
-  await page.getByLabel("Heure à ajouter").blur();
+  await ajouterHeure(page, "15:00");
+  // Les jours pris d'un toucher suivent les heures ajoutées ensuite ; sans aucun jour, l'étape bloque.
+  for (const jour of ["Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]) await page.getByRole("button", { name: `${jour} 15:00` }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await expect(page.getByText("Coche au moins un jour pour 15:00, ou retire cette heure.")).toBeVisible();
   await page.getByRole("button", { name: "Retirer 15:00" }).click();

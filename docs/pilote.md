@@ -32,7 +32,7 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 
 | # | Manque | Qui |
 |---|---|---|
-| 7 | **Être prévenu avant la cave quand le site tombe.** Aujourd'hui, un seul contrôle, à 18 h 55. Un service gratuit qui regarde la page toutes les 5 minutes et écrit à Sam | Agent prépare, Sam ouvre le compte |
+| 7 | **Être prévenu avant la cave quand le site tombe.** Aujourd'hui, un seul contrôle, à 18 h 55. **Préparé le 27.12.2026** : une adresse dit si le site et la base répondent, un service gratuit la regarde toutes les 5 minutes et écrit à Sam. Étapes : [[technique/alerte-panne]] | Sam ouvre le compte (10 min) |
 | 8 | **Ne plus mettre en production la veille d'un samedi.** Chaque mise en production rejoue les migrations. Décidé pour le jour où la première cave est en service (D-141) : rien du vendredi midi au dimanche soir, sauf réparation urgente. Les routines ne mettent jamais en production (D-167) | Chef de cave |
 | 9 | **Restauration d'essai** de la sauvegarde (S2). Le tech lead la jugeait reportable, car la machine la refait chaque nuit. Gardée : elle prouve aussi que la phrase secrète est bonne | Agent. La phrase de Sam ne se colle jamais dans le fil : elle passe par un secret de l'environnement, retiré après l'essai |
 | 10 | **Relevé de départ**, au début du rendez-vous, avant l'inscription : demandes par mois, heures passées, absents, outil actuel. Sans lui, le bilan ne compare rien | Sam avec la cave |
@@ -41,8 +41,8 @@ Le tech lead disait « aucun changement de l'application ne bloque ». Les deux 
 - ~~une semaine jouée par les testeurs dans une cave ordinaire, recopier le carnet sans écrire aux clients, cacher ce qui ne marche pas chez une vraie cave~~ : fait le 25.12.2026 ;
 - ~~les mesures du premier jour, une démo qui n'envoie jamais de vrai e-mail (D-152)~~ : fait le 25.12.2026 ;
 - ~~le domaine `encave.ch`, avant d'imprimer un code QR~~ : fait le 26.12.2026 ;
-- un essai réel de chaque usage de l'IA : traduction, dictée, assistant ;
-- les corrections du pack validé par Sam le 27.12.2026 (D-166), dont un numéro de réservation propre à chaque cave : file « pack premières caves » de [[produit/prochains-sujets]].
+- ~~un essai réel de chaque usage de l'IA : traduction, dictée, assistant~~ : fait le 27.12.2026 avec des voix de synthèse (D-175). Reste une vraie voix, à la vigne ;
+- les corrections du pack validé par Sam le 27.12.2026 (D-166) : file « pack premières caves » de [[produit/prochains-sujets]].
 
 La première cave s'inscrit elle-même, Sam à côté d'elle (D-147).
 

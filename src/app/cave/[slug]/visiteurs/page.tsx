@@ -1,6 +1,7 @@
-import { Search, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
+import { RechercheVive } from "@/composants/recherche-vive";
 import { listerVisiteurs } from "@/db/reservations";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { caveOu404 } from "../donnees";
@@ -19,7 +20,7 @@ export default async function PageVisiteurs({ params, searchParams }: PageProps<
       <div className="head">
         <div>
           <h1 className="title-page">Visiteurs</h1>
-          <p className="sum">
+          <p className="sum" role="status">
             <b>
               {liste.length} {liste.length > 1 ? "visiteurs" : "visiteur"}
             </b>
@@ -28,10 +29,7 @@ export default async function PageVisiteurs({ params, searchParams }: PageProps<
         </div>
       </div>
       <div className="filters">
-        <form className="ec-search" role="search" action={`/cave/${slug}/visiteurs`}>
-          <Icone icone={Search} />
-          <input className="ec-input" name="q" type="search" defaultValue={texte} placeholder="Nom, e-mail, téléphone" aria-label="Chercher un visiteur" />
-        </form>
+        <RechercheVive adresse={`/cave/${slug}/visiteurs`} texte={texte} exemple="Nom, e-mail, téléphone" libelle="Chercher un visiteur" />
       </div>
       {liste.length ? (
         <>
@@ -66,7 +64,7 @@ export default async function PageVisiteurs({ params, searchParams }: PageProps<
         <div className="empty">
           <Icone icone={Users} />
           <b>{texte ? `Aucun visiteur pour « ${texte} »` : "Aucun visiteur pour l'instant"}</b>
-          <p>Un visiteur est créé à sa première réservation.</p>
+          <p>{texte ? "Essaie une partie du nom, l'e-mail ou le téléphone." : "Un visiteur est créé à sa première réservation."}</p>
         </div>
       )}
       <p className="foot">

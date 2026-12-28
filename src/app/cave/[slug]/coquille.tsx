@@ -6,8 +6,10 @@ import { compterDemandes } from "@/db/demandes";
 import { lireAide } from "@/lib/aide";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import { ONGLETS_TELEPHONE, sectionsDe, type Section } from "./sections";
-import { caveOu404, initiales } from "./donnees";
+import { initiales } from "@/domaine/caves/initiales";
+import { caveOu404 } from "./donnees";
 import { NavLien } from "./nav-lien";
+import { Logo } from "@/composants/logo";
 
 // Le compteur paraît deux fois au téléphone (menu et barre d'onglets) : une seule lecture par affichage.
 const compter = cache(compterDemandes);
@@ -44,7 +46,7 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
   return (
     <div className="app">
       <aside className="side ec-sidenav">
-        <div className="mark">EnCave</div>
+        <div className="mark"><Logo /></div>
         <Lien className="cave" href={`/cave/${slug}/compte`} aria-label={`${cave.nom}, mon compte`}>
           <span className="logo" aria-hidden="true">{sigle}</span>
           <span>

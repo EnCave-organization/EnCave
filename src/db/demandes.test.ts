@@ -256,6 +256,16 @@ describe("E6.5 — valider la réponse", () => {
     await expect(validerReponse(caveA, id, "x", "Claire", { maintenant: MAINTENANT, b })).rejects.toThrow(/déjà une réponse/);
   });
 
+  it("corriger le français d'une réponse proposée garde ses créneaux, revérifiés à l'envoi", async () => {
+    const { id } = (await recevoir(caveA, { langue: "de" })) as { id: string };
+    const avant = (await lireDemande(caveA.id, id, b))!;
+    expect(avant.creneauxProposes.length).toBeGreaterThan(0);
+    await preparerReponse(caveA.id, id, "Avec plaisir.", async (t) => `[de] ${t}`, b, empreinteReponse(avant), true);
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d).toMatchObject({ etat: "brouillon", reponse: "[de] Avec plaisir.", reponseFr: "Avec plaisir.", creneauxProposes: avant.creneauxProposes });
+    expect((await validerReponse(caveA, id, d.reponse!, "Claire", { maintenant: MAINTENANT, b })).etat).toBe("envoyee");
+  });
+
   it("une demande à la main : la cave écrit en français, l'IA traduit, et c'est un brouillon à relire", async () => {
     const r = await recevoir(caveA, { categorie: "question", langue: "de" });
     const id = (r as { id: string }).id;
@@ -289,6 +299,18 @@ describe("Deux écrans ouverts sur la même demande", () => {
     await expect(preparerReponse(caveA.id, id, "Non.", traducteur, b, version)).rejects.toThrow(/changé/);
     expect(traducteur).not.toHaveBeenCalled();
     expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reponse: "[de] Oui, un parking." });
+  });
+
+  it("classer depuis un écran dépassé ne cache pas la réponse du collègue ; depuis l'écran à jour, oui", async () => {
+    const { id } = (await recevoir(caveA, { categorie: "question", langue: "de" })) as { id: string };
+    const version = await affichee(id);
+    await preparerReponse(caveA.id, id, "Oui, un parking.", traduire, b, version);
+    await expect(classerDemande(caveA.id, id, b, version)).rejects.toThrow(/changé/);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "brouillon", reponse: "[de] Oui, un parking." });
+    // La liste montre la même empreinte que la fiche : son bouton « Classer » marche.
+    const ligne = (await listerDemandes(caveA.id, "traiter", MAINTENANT, b)).liste.find((l) => l.id === id)!;
+    await classerDemande(caveA.id, id, b, empreinteReponse(ligne));
+    expect((await lireDemande(caveA.id, id, b))!.etat).toBe("classee");
   });
 
   it("le collègue enregistre pendant la traduction : sa réponse reste", async () => {
@@ -396,7 +418,8 @@ describe("E6.7 — l'assistant du vigneron", () => {
     expect(creneaux.map((p) => p.heure)).toEqual(["10:00", "15:00"]);
     expect(creneaux[0]).toMatchObject({ capacite: 6, date: SAMEDI });
     expect(await reservationsEntre(caveB.id, { du: SAMEDI, au: SAMEDI }, b)).toEqual([]);
-    expect(await reservationsEntre(caveB.id, { numero: qui[0].numero }, b)).toEqual([]);
+    // Chaque cave a ses numéros : B peut avoir le même, jamais la réservation de A.
+    expect((await reservationsEntre(caveB.id, { numero: qui[0].numero }, b)).map((r) => r.id)).not.toContain(qui[0].id);
   });
 
   it("sur plusieurs jours, dans l'ordre ; la recherche et le numéro resserrent", async () => {

@@ -1,7 +1,7 @@
 ---
 type: roadmap
 auteur: agent directeur-produit
-maj: 2026-12-27
+maj: 2026-12-28
 statut: proposition, à relire par Sam
 ---
 
@@ -9,40 +9,29 @@ statut: proposition, à relire par Sam
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
 > 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La suite avance en parallèle, dans une deuxième file.
-> 3. **À te montrer :** la maquette de l'alerte sur le téléphone.
+> 3. **Validée par Sam :** [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
 ## Les deux files des codeurs
 > Deux files depuis le 27.12.2026 (D-166), une par codeur. Chacun prend la première ligne libre de la sienne et ne touche pas à l'autre. « Pris » : un thread y travaille, une routine n'y touche pas ; une ligne qui a une PR ouverte compte comme prise. La PR qui finit une ligne la retire d'ici.
-> Tout part sur `main` (dev.encave.ch) ; encave.ch se met à jour à la demande de Sam ou du chef de cave (D-167).
+> Tout part sur `main` (dev.encave.ch) ; encave.ch se met à jour quand Sam le demande (D-174).
 
 **Codeur « pack premières caves »** (prioritaire ; routine « Reste à faire »). Le contenu du pack : [[produit/mvp]].
 
 | | Quoi | Peut partir |
 |---|---|---|
-| 1 | Garder le texte français quand la traduction d'une réponse échoue | maintenant |
-| 2 | Un lien vers la confidentialité sur la page de réservation, dans les trois langues | maintenant |
-| 3 | Ne plus envoyer de code de connexion à une fausse adresse en `.example` | maintenant |
-| 4 | Un numéro de réservation propre à chaque cave : `planificateur` d'abord. Si le plan renumérote des réservations existantes, la migration attend l'accord de Sam | maintenant |
-| 5 | Essayer en vrai, sur le dev, la traduction, la dictée et l'assistant, puis corriger | maintenant ; ce que l'agent ne peut pas ouvrir, Sam l'essaie |
 | 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
 | 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
-| 8 | Préparer l'alerte qui prévient en quelques minutes si le site tombe ([[pilote]], point 7) | préparer : maintenant ; ouvrir le compte : attend Sam |
+| 8 | Brancher l'alerte si le site tombe : tout est prêt, étapes dans [[technique/alerte-panne]] | attend Sam : ouvrir le compte gratuit, une fois l'adresse sur encave.ch |
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-| | Quoi | Peut partir |
-|---|---|---|
-| 1 | Dessiner l'alerte sur le téléphone (sujet 5), à montrer à Sam | maintenant, aucun code |
-| 2 | Un fichier des offres lisible par la cave, promis par les conditions (sujet 7) | maintenant |
-| 3 | Les jours d'ouverture proposés d'avance dans une nouvelle offre (D-091) | maintenant |
-
-Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
+File vide depuis le 27.12.2026. Rien d'utile à coder avant la première cave, d'après le `directeur-produit` : ce qui reste attend une cave ou un geste de Sam. Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
 **Pas à coder maintenant**
-- **Attend une maquette, puis le oui de Sam :** l'alerte sur le téléphone (sujet 5).
+- **Attend la première cave, maquette validée :** l'alerte sur le téléphone (sujet 5).
 - **Attend un geste de Sam :** les e-mails en réel, Vercel Pro (et avec lui la reprise des envois plusieurs fois par jour), l'application Meta, l'accès à la fiche Google.
 - **Attend la première cave :** les outils d'écriture de l'assistant, « payé sur place », la liste imprimable, l'essai du souvenir de dégustation (à la main).
 - **Attend cinq caves qui paient, ou plus tard :** la fiche Google et les portails, et tout le travail suisse. Le recoupement n'a rien trouvé de suisse à coder aujourd'hui.
@@ -60,7 +49,7 @@ Quand sa file est vide, le codeur « projet » demande la suite au `directeur-pr
 - **Le bilan du mois, par e-mail** (E4.8, D-158) : il part le 1er et s'arrête dans Réglages, Messages. À regarder dans de vraies boîtes Gmail, Outlook et Apple Mail avant les e-mails en réel. Réussi si la première cave dit, à son bilan, quel chiffre compte pour elle.
 
 ### 5. Une réservation arrive, le téléphone du vigneron le dit
-**État :** `maquette à valider par Sam`. Maquette à dessiner. Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).
+**État :** `attend une cave`. [La maquette](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh) est validée par Sam, annulations comprises (D-170 ; source et règles pour le codeur : `docs/maquettes/alerte-telephone/`). Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).
 **Quand la coder (D-152) :** maquette validée et `encave.ch` en place, car changer d'adresse fait perdre l'application installée et ses alertes. Puis on regarde trois semaines d'usage, avec la pastille « Nouvelle », en ligne depuis le 25.12.2026, car elle seule mesure les ouvertures : si la première cave ouvre huit réservations du site sur dix le jour même grâce à l'e-mail (H-53), l'alerte attend. Exception : si la cave suivante est un vigneron seul, on la code sans attendre.
 
 **Le problème.** Vendredi soir, une famille de Zurich réserve pour samedi 10 h. Le vigneron est à la vigne et n'ouvre pas ses e-mails. Il l'apprend quand la voiture se gare.
@@ -82,12 +71,12 @@ Quand sa file est vide, le codeur « projet » demande la suite au `directeur-pr
 **Hors sujet :** SMS, WhatsApp, réglage fin par type d'alerte, application de store, travail hors réseau.
 
 ### 7. Repartir avec ses données : fait
-Les deux fichiers sont dans « Mon compte » (D-163), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon, avec les précautions de [[technique/infrastructure]]. **Reste un écart :** les conditions promettent aussi un fichier des offres, qui ne sort qu'en JSON. Il est dans la file « projet ».
+Les trois fichiers, offres, réservations et visiteurs, sont dans « Mon compte » (D-163, D-169), la fermeture est une commande de l'agent (D-164). À faire avant qu'une cave parte : ouvrir les fichiers dans un vrai Excel suisse, essayer la fermeture sur une branche Neon, avec les précautions de [[technique/infrastructure]].
 
 ### Déjà notés ailleurs
 - **Fiche Google (E9), maquette :** `attend une cave`. D'abord regarder la fiche Google des trois caves proposées ; au scan du 2.12.2026, 12 caves sur 224 avaient un outil de réservation en ligne. Elle se dessine à la deuxième cave en service, après la maquette de l'alerte. Le plan existe : [[produit/plans/e9-fiche-google]]. Aucun code avant la porte du rang 1.
 - **Alertes à la cave par WhatsApp (E4.4) :** `attend Sam`, l'application Meta d'EnCave.
-- **Relier Gmail et Outlook à l'assistant (E6.1) :** `attend une cave`. D'abord vérifier la règle de sécurité de Google pour lire Gmail.
+- **Relier Gmail et Outlook à l'assistant (E6.1) :** `attend une cave`. La règle de Google est vérifiée : on commence par un transfert vers une adresse EnCave, sans contrôle de Google (D-178, [[recherche/lire-les-emails-2026-12-28]]). À demander aux caves pilotes : quelle boîte ouvrent-elles le matin ?
 - **Paiement en ligne d'une offre que la cave valide elle-même (E8) :** `attend une cave` qui le demande.
 
 ## Paris

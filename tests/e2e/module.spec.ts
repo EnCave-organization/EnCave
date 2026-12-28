@@ -104,7 +104,7 @@ test("E5.3 — retour puis autre nom et autre e-mail donnent deux confirmations 
   for (const nom of ["Anna", "Bruno"]) {
     const recherche = `TEST ${nom} ${marque}`;
     await page.goto("/cave/trois-murets/reservations?q=" + encodeURIComponent(recherche));
-    await expect(page.getByLabel("Filtrer par date").filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Filtrer par date/ }).filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("link", { name: recherche }).filter({ visible: true })).toHaveCount(1);
   }
 });
@@ -314,11 +314,33 @@ test("TWINT — les mentions légales et conditions de la cave, en allemand, dep
   await page.goto(`${R}?lang=de`);
   await page.getByRole("link", { name: "Impressum und Bedingungen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Impressum und Buchungsbedingungen" })).toBeVisible();
+  await expect(page).toHaveTitle(/^Impressum und Buchungsbedingungen · /);
   const texte = await page.locator(".mod-conditions").innerText();
   expect(texte).toContain("Schweizer Franken (CHF)");
   expect(texte).toContain("1926 Fully");
   for (const mot of ["Annulation", "Réservation", "Paiement", "Adresse :"]) expect(texte).not.toContain(mot);
   await sansDefilementHorizontal(page);
+});
+
+test("la confidentialité : au pied de la page en trois langues, et dans un nouvel onglet aux coordonnées, sans perdre la saisie", async ({ page }) => {
+  for (const [langue, lien, titre] of [["de", "Datenschutz", "Datenschutzerklärung"], ["en", "Privacy", "Privacy policy"], ["fr", "Confidentialité", "Politique de confidentialité"]]) {
+    await page.goto(`${R}?lang=${langue}`);
+    await page.getByRole("link", { name: lien, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
+    await expect(page).toHaveTitle(new RegExp(`^${titre} · `));
+    await sansDefilementHorizontal(page);
+  }
+  // Le plus long des titres, sur un petit téléphone.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${R}/confidentialite?lang=de`);
+  await expect(page.getByRole("heading", { level: 1, name: "Datenschutzerklärung" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await jusquAuxCoordonnees(page, "de", /Degustation der einheimischen/);
+  await page.locator("input[name=nom]").fill("Anna Müller");
+  const [onglet] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "Datenschutz", exact: true }).click()]);
+  await expect(onglet.getByRole("heading", { level: 1, name: "Datenschutzerklärung" })).toBeVisible();
+  await expect(page.locator("input[name=nom]")).toHaveValue("Anna Müller");
 });
 
 test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « À traiter »", async ({ page }) => {
@@ -339,7 +361,7 @@ test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « �
   await page.goto("/cave/trois-murets/reservations?f=traiter");
   const ligne = page.locator("li", { has: page.getByRole("link", { name: nom }) });
   // Le filtre par date se voit au téléphone (il était caché par la règle des pastilles).
-  await expect(page.getByLabel("Filtrer par date")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Filtrer par date/ })).toBeVisible();
   await expect(ligne.getByRole("link", { name: "Refuser" })).toHaveAttribute("href", /\/annuler\?refus=1/);
   await ligne.getByRole("button", { name: "Confirmer" }).click();
   await expect(page).toHaveURL(/f=traiter/);

@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
-import { reservationsCsv, visiteursCsv } from "@/domaine/export/regles";
+import { offresCsv, reservationsCsv, visiteursCsv } from "@/domaine/export/regles";
 import { jetonFlux } from "./agendas";
 import { creerBaseDeTest } from "./base-de-test";
 import { avecCave, definirAuteur, type Base } from "./client";
 import { effacerVisiteur } from "./donnees-cave";
-import { lireExportReservations, lireExportVisiteurs } from "./export-donnees";
+import { lireExportOffres, lireExportReservations, lireExportVisiteurs } from "./export-donnees";
 import { listerVisiteurs } from "./reservations";
-import { accordsNouvelles, caves, journal, offres, offreTextes, reservations, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, offreDates, offreHoraires, offreOptions, offrePhotos, offres, offreTextes, reservations, visiteurs } from "./schema";
 
 let b: Base;
 let fermer: () => Promise<void>;
@@ -39,10 +39,10 @@ async function nouvelleCave(slug: string) {
       caveId: id, offreId, visiteurId, date: "2026-12-08", heure: "10:00", adultes: 2, langue: "fr" as const, canal: "telephone" as const,
       statut: "confirmee" as const, annulationGratuiteHeures: 24, ...l,
     }))).returning(), b);
-  return { id, slug, noterVisiteur, reserver };
+  return { id, slug, offreId, noterVisiteur, reserver };
 }
 
-const fichiers = async (caveId: string) => reservationsCsv(await lireExportReservations(caveId, b)) + visiteursCsv(await lireExportVisiteurs(caveId, b));
+const fichiers = async (caveId: string) => offresCsv(await lireExportOffres(caveId, b)) + reservationsCsv(await lireExportReservations(caveId, b)) + visiteursCsv(await lireExportVisiteurs(caveId, b));
 
 beforeAll(async () => {
   ({ b, fermer } = await creerBaseDeTest());
@@ -67,14 +67,37 @@ it("tout sort, dans l'ordre des visites : annulées, venues, remarques et notes 
   await c.reserver(await c.noterVisiteur("Anna"),
     { date: "2026-12-09", heure: "09:00", statut: "annulee_cave", motifAnnulation: "Météo" },
     { date: "2026-12-08", heure: "14:00", statut: "venue", remarques: "allergie aux noix", noteApres: "6 cornalins" },
-    { date: "2026-12-08", heure: "10:00", numero: 9002 },
-    { date: "2026-12-08", heure: "10:00", numero: 9001 },
+    { date: "2026-12-08", heure: "10:00" },
+    { date: "2026-12-08", heure: "10:00" },
   );
   const l = await lireExportReservations(c.id, b);
   expect(l.map((r) => [r.date, r.heure])).toEqual([["2026-12-08", "10:00"], ["2026-12-08", "10:00"], ["2026-12-08", "14:00"], ["2026-12-09", "09:00"]]);
-  expect(l.slice(0, 2).map((r) => r.numero)).toEqual([9001, 9002]);
+  expect(l.slice(0, 2).map((r) => r.numero)).toEqual([1003, 1004]);
   expect(l[2]).toMatchObject({ statut: "venue", remarques: "allergie aux noix", noteApres: "6 cornalins", offre: "Dégustation ordre" });
   expect(l[3]).toMatchObject({ statut: "annulee_cave", motifAnnulation: "Météo" });
+});
+
+it("chaque offre sort avec ses créneaux, dates, options, traductions et photos ; brouillons et archivées comprises", async () => {
+  const c = await nouvelleCave("offres");
+  const autreId = crypto.randomUUID();
+  await avecCave(c.id, async (tx) => {
+    const de = { caveId: c.id, offreId: c.offreId };
+    await tx.insert(offreHoraires).values([{ ...de, jour: 6, heure: "14:00" }, { ...de, jour: 6, heure: "10:00" }]);
+    await tx.insert(offreDates).values({ ...de, date: "2025-12-05", heure: "19:30" });
+    await tx.insert(offreOptions).values([{ ...de, nom: "Verre", prixCentimes: 900, position: 1 }, { ...de, nom: "Planchette", prixCentimes: 1500, position: 0 }]);
+    await tx.insert(offrePhotos).values({ ...de, url: "https://photos.example/a.jpg", position: 0 });
+    await tx.insert(offres).values({
+      id: autreId, caveId: c.id, type: "groupe", modePrix: "sur_devis", personnesMin: 10, personnesMax: 40, languesParlees: ["fr"], languesPubliees: [],
+      confirmation: "par_la_cave", delaiMinHeures: 48, annulationGratuiteHeures: 168, modeDisponibilite: "sur_demande", archiveeLe: new Date("2026-12-10T12:00:00Z"),
+    });
+  }, b);
+  const l = await lireExportOffres(c.id, b);
+  expect(l).toHaveLength(2);
+  expect(l[0]).toMatchObject({ statut: "brouillon", photos: ["https://photos.example/a.jpg"], options: [{ nom: "Planchette" }, { nom: "Verre" }] });
+  const csv = offresCsv(l);
+  for (const x of ["Samedi 10:00, 14:00", "05.12.2025 19:30", "Weinprobe", "Planchette (15.00 CHF), Verre (9.00 CHF)", "Sans titre", "Archivée le 10.12.2026"]) expect(csv).toContain(x);
+  // Rien d'une offre ne passe sur l'autre.
+  expect(l[1]).toMatchObject({ horaires: [], dates: [], options: [], photos: [], textes: [] });
 });
 
 it("250 réservations et 250 visiteurs sortent tous", async () => {
@@ -140,6 +163,7 @@ it("chaque téléchargement laisse une ligne au journal : qui, quel fichier, com
   await c.reserver(await c.noterVisiteur("Anna Müller", { email: "anna@example.com" }), {}, {});
   definirAuteur(async () => "Claire <claire@a.example>");
   try {
+    await lireExportOffres(c.id, b);
     await lireExportReservations(c.id, b);
     await lireExportVisiteurs(c.id, b);
   } finally {
@@ -147,9 +171,10 @@ it("chaque téléchargement laisse une ligne au journal : qui, quel fichier, com
   }
   const traces = await avecCave(c.id, (tx) => tx.select().from(journal).where(and(eq(journal.objet, "cave"), eq(journal.action, "donnees_telechargees"))), b);
   expect(traces.map((t) => [t.auteur, t.objetId, t.details])).toEqual(expect.arrayContaining([
+    ["Claire <claire@a.example>", c.id, { fichier: "offres", lignes: 1, par: "cave" }],
     ["Claire <claire@a.example>", c.id, { fichier: "reservations", lignes: 2, par: "cave" }],
     ["Claire <claire@a.example>", c.id, { fichier: "visiteurs", lignes: 1, par: "cave" }],
   ]));
-  expect(traces).toHaveLength(2);
+  expect(traces).toHaveLength(3);
   expect(JSON.stringify(traces)).not.toMatch(/Anna|anna@/);
 });

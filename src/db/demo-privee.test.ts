@@ -12,7 +12,7 @@ import { avecCave, type Base } from "./client";
 import { ajouterMembre, demanderCode, listerMembres, verifierCode } from "./connexion";
 import { envoyerPourCave } from "./notifications";
 import { trouverCave } from "./offres";
-import { caves, membres, messagesVisiteur, reservations, visiteurs } from "./schema";
+import { caves, fermetures, membres, messagesVisiteur, reservations, visiteurs } from "./schema";
 import { demoReglee, remettreDemoAZero, RemiseRefusee, semer } from "./seed";
 
 vi.mock("@/connecteurs/brevo/client", () => ({ envoyerEmail: vi.fn(async () => ({ id: "1" })) }));
@@ -69,7 +69,12 @@ it("la cave est créée à son adresse secrète, avec un seul membre, propriéta
 it("remise à zéro : l'adresse secrète et le propriétaire restent, le reste part", async () => {
   const id = await semer(b);
   await ajouterMembre(id, { email: "lea@cave.example", nom: "Léa", role: "accueil" }, b);
+  const numeros = async () => (await avecCave(id, (tx) => tx.select({ n: reservations.numero }).from(reservations).orderBy(reservations.numero), b)).map((r) => r.n);
+  const avant = await numeros();
   await remettreDemoAZero(id, b);
+  // Les réservations fictives reprennent à la N° 1001.
+  expect(avant.length).toBeGreaterThan(1);
+  expect(await numeros()).toEqual(avant.map((_, i) => 1001 + i));
   expect((await trouverCave(SLUG, b))?.id).toBe(id);
   expect((await listerMembres(id, b)).map((m) => [m.email, m.role])).toEqual([[EMAIL, "proprietaire"]]);
   // Sans les réglages, plus rien ne dit que cette cave est la démo.
@@ -198,4 +203,15 @@ describe("la commande du build", () => {
     expect(lancer({ ENCAVE_DEMO_SLUG: SLUG })).toMatchObject({ code: 1, sortie: expect.stringContaining("ENCAVE_DEMO_EMAIL") });
     expect(lancer({})).toMatchObject({ code: 0, sortie: expect.stringContaining("pas de cave de démonstration") });
   });
+});
+
+it("semée un 29 décembre, la démo ne pose que la fermeture à venir", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-29T09:00:00Z") });
+  try {
+    const id = await semer(b, { reset: true });
+    const posees = await avecCave(id, (tx) => tx.select({ motif: fermetures.motif }).from(fermetures), b);
+    expect(posees.map((f) => f.motif)).toEqual(["Vacances de carnaval"]);
+  } finally {
+    vi.useRealTimers();
+  }
 });

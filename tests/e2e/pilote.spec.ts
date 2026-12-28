@@ -1,3 +1,4 @@
+import { ajouterHeure } from "./aide-offre";
 import { expect, test, type Page } from "@playwright/test";
 
 const cave = "/cave/trois-murets";
@@ -186,9 +187,7 @@ test("retour à la liste puis reprise de l’offre sans confirmation", async ({ 
   await continuer.click();
   await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
   await continuer.click();
-  const heure = page.getByLabel("Heure à ajouter");
-  await heure.fill("10:00");
-  await heure.blur();
+  await ajouterHeure(page, "10:00");
   await page.getByRole("button", { name: "Lundi 10:00" }).click();
   await continuer.click();
   await page.locator('select[name="delaiMinHeures"]:visible').selectOption("72");

@@ -22,6 +22,8 @@ import { adresse, COOKIE_SAISIE, Coquille, Erreur, Fleche, lireSaisie, prixOffre
 import { reserver } from "./actions";
 import { AvecBilan } from "./bilan";
 import { DetailVisite } from "./detail";
+import { ChampDate } from "@/composants/selecteur-date";
+import { ChampHeure } from "@/composants/selecteur-heure";
 import { Heures } from "./heures";
 import { Compteur } from "./compteur";
 import { majuscule } from "@/domaine/calendrier/format";
@@ -325,6 +327,7 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
   const fin = ajouterMois(mois, 1);
   const cases: string[] = [];
   for (let d = debut; d < fin || jourDeSemaine(d) !== 1; d = ajouterJours(d, 1)) cases.push(d);
+  const duMois = cases.filter((d) => d >= mois && d < fin);
   const nomMois = new Intl.DateTimeFormat(LOCALES[langue], { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${mois}T12:00:00Z`));
   const jourCourt = (d: string) => new Intl.DateTimeFormat(LOCALES[langue], { weekday: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`)).replace(".", "").slice(0, 2);
   const precedent = ajouterMois(mois, -1) >= m.premierMois ? ajouterMois(mois, -1).slice(0, 7) : null;
@@ -388,6 +391,11 @@ function Calendrier({ m, etat, slug, T, langue }: { m: Awaited<ReturnType<typeof
               );
             })}
           </div>
+          {/* Un jour grisé est-il complet ou non réservable ? Chaque marque n'est expliquée que si le mois la montre (essai des agents, 3.12.2026). */}
+          <p className="mod-legende" aria-hidden="true">
+            {duMois.some((d) => libres.has(d) && !avecPlace(d)) && <span><i className="mod-day is-full">12</i>{T.complet}</span>}
+            {duMois.some((d) => !libres.has(d)) && <span><i className="mod-day is-off">12</i>{T.sansVisite}</span>}
+          </p>
         </div>
         <Heures date={etat.date}>
           {choisi ? (
@@ -428,11 +436,11 @@ function Souhait({ o, etat, slug, T, min, max }: { o: OffreModule; etat: Etat; s
       <Cache etat={etat} sans={["date", "heure", "etape", "erreur"]} />
       <label className="ec-field">
         <span className="ec-label">{T.dateSouhaitee}</span>
-        <input className="ec-input" type="date" name="date" min={min} max={max} defaultValue={etat.date} required />
+        <ChampDate nom="date" libelle={T.dateSouhaitee} aujourdhui={min} min={min} max={max} valeurInitiale={etat.date} textes={T.choix} requis />
       </label>
       <label className="ec-field">
         <span className="ec-label">{T.heureSouhaitee}</span>
-        <input className="ec-input" type="time" name="heure" step={900} defaultValue={etat.heure} required />
+        <ChampHeure nom="heure" libelle={T.heureSouhaitee} pas={15} valeurInitiale={etat.heure} textes={T.choix} requis />
       </label>
       <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
       <div className="mod-foot">

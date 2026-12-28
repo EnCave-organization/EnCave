@@ -3,19 +3,19 @@
  * Les actions des quatre premiers pas (D-099). Chacune vérifie d'abord la personne connectée : propriétaire seulement
  * (même droit que le module du site). Un refus revient dans l'adresse par une clé, jamais en texte libre.
  */
+import { confirmationSansChoix } from "@/domaine/offres/choix";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { exigerAccesAction } from "@/app/acces";
 import { remplisseurOpenRouter, transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
 import { dicterOffre, ecrirePremiereOffre, lireOffre, OffreIntrouvable, OffrePerimee } from "@/db/offres";
 import { listerModeles } from "@/db/modeles";
-import { remplacerHoraires, SaisieCalendrierRefusee } from "@/db/calendrier";
+import { chargerCalendrier, remplacerHoraires, SaisieCalendrierRefusee } from "@/db/calendrier";
 import { enregistrerPas1, noterLienCopie } from "@/db/premiers-pas";
-import { modeDisponibiliteParDefaut } from "@/domaine/calendrier/choix";
 import { DicteeImpossible } from "@/domaine/offres/dictee";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { MESSAGES_PAS } from "@/domaine/inscription/choix";
-import { pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
+import { modePremiereOffre, pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const page = (slug: string, pas: string, q = "") => `/premiers-pas/${slug}/${pas}${q}`;
@@ -60,15 +60,16 @@ export type EtatPremiereOffre = { erreurs?: ErreursPremiereOffre; aRecharger?: s
 export async function enregistrerPremiereOffre(slug: string, _avant: EtatPremiereOffre, fd: FormData): Promise<EtatPremiereOffre> {
   const c = await proprietaire(slug);
   const existante = texte(fd, "offreId") ? await lireOffre(c.id, texte(fd, "offreId")) : null;
+  const aDesDates = existante?.modeDisponibilite === "dates" && (await chargerCalendrier(c.id)).dispo.dates.some((d) => d.offreId === existante.id);
   const modele = texte(fd, "modele") ? (await listerModeles()).find((m) => String(m.position) === texte(fd, "modele")) : undefined;
   const depart = existante ?? nouvelleOffre(c);
   const type = modele?.type ?? depart.type;
   const r = saisieDepuisPremiereOffre(
     { titre: texte(fd, "titre"), prix: texte(fd, "prix"), duree: texte(fd, "duree"), places: texte(fd, "places") },
-    { ...depart, type },
+    { ...depart, type, ...(!existante && { confirmation: confirmationSansChoix(type, depart.confirmation) }) },
   );
   if (!r.ok) return { erreurs: r.erreurs };
-  const mode = modele?.modeDisponibilite ?? existante?.modeDisponibilite ?? modeDisponibiliteParDefaut(r.saisie.type);
+  const mode = modePremiereOffre(existante && { ...existante, aDesDates }, modele, r.saisie.type);
   let ecrite: Awaited<ReturnType<typeof ecrirePremiereOffre>>;
   try {
     ecrite = await ecrirePremiereOffre(c, r.saisie, { offreId: existante?.id ?? null, mode, version: texte(fd, "version") });

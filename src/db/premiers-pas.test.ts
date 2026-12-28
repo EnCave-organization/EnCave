@@ -13,7 +13,7 @@ import { enregistrerPas1, lireOuverture, marquerPasOuvert, masquerListe, noterLi
 import { contexteDe } from "./calendrier";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
-import { saisieDepuisPremiereOffre, validerPas1 } from "@/domaine/inscription/premiers-pas";
+import { modePremiereOffre, saisieDepuisPremiereOffre, validerPas1 } from "@/domaine/inscription/premiers-pas";
 import { resumerCalendrier } from "@/domaine/calendrier/regles";
 import { DicteeImpossible, type ExtraitDictee, type Remplisseur, type Transcripteur } from "@/domaine/offres/dictee";
 import { REGLES_PHOTOS, type Stockage } from "@/domaine/offres/photos";
@@ -239,7 +239,7 @@ describe("pas 2 : la dictée", () => {
   const transcrire: Transcripteur = async () => dit;
   const extrait: ExtraitDictee = {
     type: "degustation", titre: "Dégustation de cinq vins", description: "Cinq vins de la cave.", modePrix: "par_personne",
-    prixFrancs: 30, prixEnfantFrancs: null, dureeMinutes: 60, personnesMin: 2, personnesMax: 8, lieu: null, infosPratiques: null, options: [],
+    prixFrancs: 30, prixEnfantFrancs: null, dureeMinutes: 60, personnesMin: 2, personnesMax: 8, lieu: null, infosPratiques: null, languesParlees: [], horaires: [], options: [],
   };
   const remplir: Remplisseur = async () => extrait;
 
@@ -254,6 +254,19 @@ describe("pas 2 : la dictée", () => {
     expect(await ecrirePremiereOffre(cave, r.saisie, { offreId: id, mode: "reguliers" }, b)).toEqual({ ok: true, id });
     expect(await listerOffres(cave.id, b)).toHaveLength(1);
     expect(await lireOffre(cave.id, id, b)).toMatchObject({ statut: "publiee", dictee: dit });
+  });
+
+  it("un apéro dicté « tous les vendredis à 18 h » : publié avec ce créneau, sans autre heure ni phrase cachée", async () => {
+    const cave = await nouvelleCave("pp-dictee-apero");
+    const id = await dicterOffre(cave, audio, transcrire, async () => ({ ...extrait, type: "evenement", horaires: [{ jour: 5, heure: "18:00" }] }), b);
+    const brouillon = (await lireOffre(cave.id, id, b))!;
+    const r = saisieDepuisPremiereOffre({ titre: "Apéro", prix: "30", duree: "60", places: "8" }, brouillon);
+    if (!r.ok) throw new Error("refusé");
+    const mode = modePremiereOffre({ ...brouillon, aDesDates: false }, undefined, brouillon.type);
+    expect(await ecrirePremiereOffre(cave, r.saisie, { offreId: id, mode }, b)).toEqual({ ok: true, id });
+    expect(await lireOffre(cave.id, id, b)).toMatchObject({ statut: "publiee", modeDisponibilite: "reguliers", infosPratiques: "" });
+    const poses = await avecCave(cave.id, (tx) => tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, id)), b);
+    expect(poses.map((h) => [h.jour, h.heure])).toEqual([[5, "18:00"]]);
   });
 
   it("si l'IA échoue : message clair, rien n'est écrit", async () => {

@@ -12,6 +12,10 @@ async function sansDefilementHorizontal(page: Page) {
   expect(largeur).toBeLessThanOrEqual(390);
 }
 
+/** Tapé avant que React ait repris le champ, le texte se mélange au brouillon affiché : un humain n'est jamais si rapide, l'essai si. */
+const champPret = (page: Page) =>
+  page.waitForFunction(() => Object.keys(document.querySelector("textarea[name=reponse]") ?? {}).some((k) => k.startsWith("__react")));
+
 test.describe("E6 — Demandes et assistant", () => {
   test("la boîte de réception s'ouvre depuis l'onglet, sans débordement", async ({ page }) => {
     await page.goto(`${CAVE}/reservations`);
@@ -114,16 +118,74 @@ test("deux écrans sur la même demande : l'ancien brouillon ne part pas, la der
       from caves where slug = 'trois-murets'`, [id]);
     await page.goto(CAVE + "/demandes/" + id);
     const reponse = page.getByLabel("Réponse au visiteur");
+    await champPret(page);
     await reponse.fill("Ja, zwei Parkplätze.");
     // Un collègue réécrit la réponse depuis son téléphone.
     await base.query("update demandes set reponse = 'Nein, leider nicht.', reponse_fr = 'Non, désolé.' where id = $1", [id]);
     await page.getByRole("button", { name: "Envoyer la réponse" }).click();
     await expect(page.getByText(/Cette demande a changé entre-temps/)).toBeVisible();
+    // Le texte tapé reste, à copier ; « Rouvrir la demande » montre celui du collègue.
+    await expect(reponse).toHaveValue("Ja, zwei Parkplätze.");
+    await expect(page.getByRole("button", { name: "Copier mon texte" })).toBeVisible();
+    await sansDefilementHorizontal(page);
+    expect((await base.query("select etat, envoi from demandes where id = $1", [id])).rows[0]).toEqual({ etat: "brouillon", envoi: null });
+    await page.getByRole("link", { name: "Rouvrir la demande" }).click();
     await expect(reponse).toHaveValue("Nein, leider nicht.");
     expect((await base.query("select etat, envoi from demandes where id = $1", [id])).rows[0]).toEqual({ etat: "brouillon", envoi: null });
     await page.getByRole("button", { name: "Envoyer la réponse" }).click();
     await expect(page.getByText("Réponse validée. Mode essai : elle est prête, mais rien ne part.")).toBeVisible();
     expect((await base.query("select reponse from demandes where id = $1", [id])).rows[0].reponse).toBe("Nein, leider nicht.");
+  } finally {
+    await base.query("delete from demandes where id = $1", [id]);
+    await base.end();
+  }
+});
+
+test("le réseau coupe pendant l'envoi : le texte reste, et le second essai part une seule fois", async ({ page, context }) => {
+  const base = new Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://postgres@localhost:5432/encave_e2e" });
+  const id = crypto.randomUUID();
+  try {
+    await base.query(`insert into demandes (id, cave_id, canal, expediteur_contact, texte, etat, langue)
+      select $1, id, 'email', 'exemple@example.org', 'Un parking ?', 'a_la_main', 'fr' from caves where slug = 'trois-murets'`, [id]);
+    await page.goto(CAVE + "/demandes/" + id);
+    const reponse = page.getByRole("textbox", { name: "Ta réponse" });
+    await champPret(page);
+    await reponse.fill("Bonjour,\nOui, un parking.");
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Envoyer la réponse" }).click();
+    await expect(page.getByText(/Le réseau a coupé/)).toBeVisible();
+    await expect(reponse).toHaveValue("Bonjour,\nOui, un parking.");
+    await context.setOffline(false);
+    await page.getByRole("button", { name: "Envoyer la réponse" }).click();
+    await expect(page.getByText("Réponse validée. Mode essai : elle est prête, mais rien ne part.")).toBeVisible();
+    expect((await base.query("select etat, reponse from demandes where id = $1", [id])).rows[0]).toEqual({ etat: "repondue", reponse: "Bonjour,\nOui, un parking." });
+  } finally {
+    await base.query("delete from demandes where id = $1", [id]);
+    await base.end();
+  }
+});
+
+test("l'IA ne traduit pas (aucune clé) : la réponse en français reste dans le champ, et rien n'est enregistré", async ({ page }) => {
+  const base = new Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://postgres@localhost:5432/encave_e2e" });
+  const id = crypto.randomUUID();
+  try {
+    await base.query(`insert into demandes (id, cave_id, canal, expediteur_contact, texte, etat, langue)
+      select $1, id, 'email', 'exemple@example.org', 'Parkplatz?', 'a_la_main', 'de' from caves where slug = 'trois-murets'`, [id]);
+    await page.goto(CAVE + "/demandes/" + id);
+    const reponse = page.getByRole("textbox", { name: "Ta réponse" });
+    const refus = page.getByText(/Rien n'est parti et ton texte est toujours là/);
+    // Deux échecs de suite : le deuxième garde le texte corrigé entre-temps, pas le premier.
+    for (const texte of ["Bonjour,\nOui, un parking.", "Bonjour,\nOui, deux places."]) {
+      await reponse.fill(texte);
+      await page.getByRole("button", { name: "Traduire et relire" }).click();
+      await expect(page.locator(".ec-voile")).toHaveCount(0);
+      await expect(refus).toBeVisible();
+      await expect(reponse).toHaveValue(texte);
+    }
+    await sansDefilementHorizontal(page);
+    expect((await base.query("select etat, reponse, reponse_fr from demandes where id = $1", [id])).rows[0]).toEqual({ etat: "a_la_main", reponse: null, reponse_fr: null });
+    await page.getByRole("button", { name: "Classer sans répondre" }).click();
+    await expect(page.getByText("Demande classée sans réponse.")).toBeVisible();
   } finally {
     await base.query("delete from demandes where id = $1", [id]);
     await base.end();

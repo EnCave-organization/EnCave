@@ -40,20 +40,20 @@ export const MESSAGES_RESERVATION = {
   langue: "Choisis la langue du visiteur.",
   canal: "Choisis par où la réservation est venue.",
   offre: "Cette offre ne se réserve pas : publie-la d'abord.",
-  heure: "Cette offre n'a pas de créneau à cette heure.",
+  heure: "Cette offre n'a pas lieu à cette heure.",
   date: "Indique une date et une heure valides.",
   tropLoin: "Cette date est à plus de deux ans : vérifie l'année.",
-  passe: "Ce créneau est déjà passé.",
-  bloque: "Ce créneau est bloqué.",
+  passe: "Cette heure est déjà passée.",
+  bloque: "Cette heure est bloquée.",
   ferme: "La cave est fermée ce jour-là.",
   occupe: "Une offre incompatible est réservée à cette heure.",
-  externe: "Un rendez-vous de ton agenda relié occupe ce créneau.",
+  externe: "Un rendez-vous de ton agenda relié occupe cette heure.",
   motif: "Choisis un motif : il est noté dans l'historique.",
   action: "Cette action n'est plus possible pour cette réservation.",
   prix: "Indique un prix entre 0,01 et 100 000 CHF par personne, avec deux décimales au maximum.",
   introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
   premierEnvoi: "Ton premier envoi était arrivé : {visite}. Pour noter en plus la visite écrite ici, touche encore « Enregistrer ».",
-  places: "Il n'y a plus assez de places sur ce créneau.",
+  places: "Il n'y a plus assez de places à cette heure.",
 } as const;
 export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
 
@@ -65,7 +65,7 @@ export const HORIZON_SAISIE_CAVE_JOURS = 730;
 
 /** Le message « il reste n places » se construit : il n'a pas de clé fixe. */
 export const placesInsuffisantes = (restantes: number, demandees: number) =>
-  `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} sur ce créneau, pas ${demandees}.`;
+  `Il reste ${restantes} ${restantes > 1 ? "places" : "place"} à cette heure, pas ${demandees}.`;
 
 /** Le délai minimum ne vaut que pour les visiteurs. */
 export function refusDuCreneau(etat: EtatCreneau): string | null {
@@ -307,7 +307,7 @@ export function filtrer(f: Filtre, r: { statut: StatutReservation; debut: Date }
 
 /** Une ligne de l'historique d'une réservation (journal). */
 export function libelleHistorique(action: string, d: Record<string, unknown>): string {
-  const forcee = d.fermetureEtDepassement ? " (saisie forcée : jour fermé et capacité dépassée)" : d.forcee ? " (saisie forcée)" : "";
+  const forcee = d.fermetureEtDepassement ? " (inscrite quand même : jour fermé et capacité dépassée)" : d.forcee ? " (inscrite quand même)" : "";
   switch (action) {
     case "creee":
       return d.marque === "reprise" ? `Réservation recopiée du carnet : confirmation non envoyée${forcee}` : `Réservation créée${forcee}`;

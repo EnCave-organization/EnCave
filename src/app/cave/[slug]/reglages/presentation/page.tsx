@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { Icone } from "@/composants/icones";
+import { JOURS_SEMAINE } from "@/domaine/calendrier/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { REGLES_PAGE_CAVE } from "@/domaine/page-cave/regles";
 import { caveOu404 } from "../../donnees";
@@ -57,6 +58,22 @@ export default async function PageReglagesPresentation({ params }: PageProps<"/c
                   <input type="hidden" name="langues" value="fr" />
                 </div>
                 <span className="ec-help">Tes visiteurs choisissent parmi ces langues, le français reste toujours. Une offre publiée s&apos;affiche dans une langue dès que tu as relu son texte.</span>
+              </div>
+            </div>
+          </section>
+          <section className="ec-card">
+            <h2 className="ec-card-title" id="t-jours">Jours d&apos;ouverture</h2>
+            <div className="form">
+              <div className="ec-field">
+                <div className="jours" role="group" aria-labelledby="t-jours">
+                  {JOURS_SEMAINE.map((j) => (
+                    <label key={j.jour} className="ec-chip">
+                      <input type="checkbox" name="jours" value={j.jour} defaultChecked={cave.joursOuverture?.includes(j.jour)} aria-label={j.nom} />
+                      {j.court}
+                    </label>
+                  ))}
+                </div>
+                <span className="ec-help">Pour toi seulement : en créant une offre, tu les coches d&apos;un toucher. Tes offres déjà créées ne changent pas.</span>
               </div>
             </div>
           </section>

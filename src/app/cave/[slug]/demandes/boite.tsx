@@ -15,7 +15,8 @@ import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
-import { classer, rouvrir, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
+import { classer, classerSansRepondre, rouvrir, collerMessage, corrigerEnFrancais, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
+import { ReponseProposee, SaisieReponse } from "./saisie-reponse";
 import { messageDe } from "@/lib/message";
 
 const CANAL: Record<CanalDemande, { libelle: string; icone: typeof Mail }> = {
@@ -50,10 +51,10 @@ const MESSAGE_AUTO_ESSAI = "Demande simple : la réponse est prête en automatiq
 
 const ERREURS: Record<string, string> = {
   vide: "Le message ou la réponse est vide.",
-  deja: "Cette demande a déjà une réponse.",
+  deja: "Cette demande a déjà été traitée.",
+  ouverte: "Cette demande est déjà à traiter.",
   changee: "Cette demande a changé entre-temps, dans un autre onglet ou par quelqu'un d'autre. Rien n'est parti d'ici. Relis-la avant de répondre.",
   creneau: "Ce créneau n'a pas été proposé, ou la demande n'attend plus de confirmation.",
-  traduction: "L'IA n'a pas pu traduire. Réessaie, ou écris directement dans la langue du visiteur.",
   introuvable: "Cette demande n'existe pas.",
   places: "Ce créneau n'a plus assez de places. Propose un autre créneau au visiteur.",
 };
@@ -96,6 +97,7 @@ function Ligne({ d, slug, courant, maintenant }: { d: LigneDemande; slug: string
           <Pastille etat={d.etat} /> <span className="ec-tag">{d.langue.toUpperCase()}</span>
           {(passee || retard) && <strong>{[passee && "date passée", retard && retardEnJours(new Date(+d.recueLe + 48 * 3_600_000), maintenant)].filter(Boolean).join(" · ")}</strong>}
           {passee && <form action={classer.bind(null, slug, d.id)} style={{ position: "relative" }}>
+            <input type="hidden" name="version" value={empreinteReponse(d)} />
             <button className="ec-btn" type="submit">Classer</button>
           </form>}
         </div>
@@ -148,33 +150,19 @@ const ecriteParLaCave = (d: FicheDemande) => !!d.reponseFr && !d.creneauxPropose
 
 /** La réponse écrite par la cave : en français, l'assistant traduit (E6.4, règle « dans la langue du visiteur »). */
 function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titre: string }) {
-  const etranger = d.langue !== LANGUE_DE_SAISIE;
   const version = empreinteReponse(d);
   return (
     <section className="ec-card">
       <h2 className="ec-card-title">{titre}</h2>
-      <form key={version} action={ecrireReponse.bind(null, slug, d.id)} className="form">
-        <input type="hidden" name="version" value={version} />
-        <textarea
-          className="ec-input"
-          name="reponse"
-          rows={5}
-          required
-          aria-label="Ta réponse"
-          defaultValue={ecriteParLaCave(d) ? d.reponseFr! : ""}
-          placeholder={etranger ? `Écris en français : l'assistant traduit en ${LIBELLES_LANGUE[d.langue].toLowerCase()} et te montre le résultat avant l'envoi.` : "Écris ta réponse."}
-        />
-        <div className="sh-foot" style={{ marginTop: 0 }}>
-          <button type="submit" formAction={classer.bind(null, slug, d.id)} formNoValidate className="ec-btn">
-            Classer sans répondre
-          </button>
-          <button type="submit" className="ec-btn ec-btn--primary">
-            <Icone icone={Send} />
-            {etranger ? "Traduire et relire" : "Envoyer la réponse"}
-          </button>
-          <AttenteEnvoi texte={etranger ? "L'assistant traduit ta réponse…" : undefined} />
-        </div>
-      </form>
+      <SaisieReponse
+        key={version}
+        ecrire={ecrireReponse.bind(null, slug, d.id)}
+        classer={classerSansRepondre.bind(null, slug, d.id)}
+        version={version}
+        demande={`/cave/${slug}/demandes/${d.id}`}
+        texte={ecriteParLaCave(d) ? d.reponseFr! : ""}
+        traduireEn={d.langue === LANGUE_DE_SAISIE ? null : LIBELLES_LANGUE[d.langue].toLowerCase()}
+      />
     </section>
   );
 }
@@ -200,27 +188,13 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
           Réponse proposée <span className="ec-tag ec-tag--ai">{ecriteParLaCave(d) ? "Traduite par l'IA" : "Brouillon de l'assistant"}</span>
         </h2>
         {passee && <p className="banner banner--attention" role="alert">La date proposée est passée. Écris une nouvelle réponse.</p>}
-        <form key={version} action={envoyerReponse.bind(null, slug, d.id)} className="form">
-          <input type="hidden" name="version" value={version} />
-          <textarea readOnly={passee} className="ec-input" name="reponse" rows={Math.min(14, Math.max(5, (d.reponse ?? "").split("\n").length + 1))} defaultValue={d.reponse ?? ""} required aria-label="Réponse au visiteur" />
-          {d.langue !== LANGUE_DE_SAISIE && (
-            <div className="ib-fr">
-              <b>En français</b>
-              <p>{d.reponseFr?.trim() || "Traduction non disponible"}</p>
-            </div>
-          )}
-          {!passee && <p className="quiet">Tu peux corriger le texte. Les places sont revérifiées à l’envoi.</p>}
-          <div className="sh-foot" style={{ marginTop: 0 }}>
-            <Lien className="ec-btn" href={`/cave/${slug}/demandes/${d.id}?ecrire=1`} replace scroll={false}>
-              Écrire moi-même
-            </Lien>
-            {!passee && <button type="submit" className="ec-btn ec-btn--primary">
-              <Icone icone={Send} />
-              Envoyer la réponse
-            </button>}
-            <AttenteEnvoi />
-          </div>
-        </form>
+        <ReponseProposee key={version} envoyer={envoyerReponse.bind(null, slug, d.id)} version={version} texte={d.reponse ?? ""} figee={passee} demande={`/cave/${slug}/demandes/${d.id}`}
+          traduction={d.langue === LANGUE_DE_SAISIE ? null : { langue: LIBELLES_LANGUE[d.langue].toLowerCase(), francais: d.reponseFr?.replace(/\r\n?/g, "\n").trim() ?? "", corriger: corrigerEnFrancais.bind(null, slug, d.id) }}
+        >
+          <Lien className="ec-btn" href={`/cave/${slug}/demandes/${d.id}?ecrire=1`} replace scroll={false}>
+            Écrire moi-même
+          </Lien>
+        </ReponseProposee>
       </section>
     );
   }

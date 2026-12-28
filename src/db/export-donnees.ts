@@ -3,16 +3,38 @@
  * La lecture et sa ligne de journal vont ensemble : pas de fichier sans trace. Aucune coupe à 200 lignes, tout sort.
  */
 import { and, asc, desc, eq, notInArray, sql } from "drizzle-orm";
-import type { FichierExport, ReservationExportee, VisiteurExporte } from "@/domaine/export/regles";
+import type { FichierExport, OffreExportee, ReservationExportee, VisiteurExporte } from "@/domaine/export/regles";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
 import { avecCave, type Base, type Transaction } from "./client";
 import { sansSecrets } from "./donnees-cave";
-import { accordsNouvelles, journal, offreTextes, reservations, visiteurs } from "./schema";
+import { chargerOffres } from "./offres";
+import { accordsNouvelles, journal, offreDates, offreHoraires, offreTextes, reservations, visiteurs } from "./schema";
 
 /** Combien de lignes sont sorties et dans quel fichier, jamais qui s'y trouve. L'auteur est posé par `avecCave`. */
 const noterTelechargement = (tx: Transaction, caveId: string, fichier: FichierExport, lignes: number) =>
   tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action: "donnees_telechargees", details: { fichier, lignes, par: "cave" } });
+
+/** Toutes les offres, brouillons et archivées comprises. */
+export function lireExportOffres(caveId: string, b?: Base): Promise<OffreExportee[]> {
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const offres = await chargerOffres(tx);
+      const horaires = await tx.select({ offreId: offreHoraires.offreId, jour: offreHoraires.jour, heure: offreHoraires.heure }).from(offreHoraires);
+      const dates = await tx.select({ offreId: offreDates.offreId, date: offreDates.date, heure: offreDates.heure }).from(offreDates);
+      await noterTelechargement(tx, caveId, "offres", offres.length);
+      const lignes: OffreExportee[] = offres.map((o) => ({
+        ...o,
+        horaires: horaires.filter((h) => h.offreId === o.id),
+        dates: dates.filter((d) => d.offreId === o.id),
+        photos: o.photos.map((p) => p.url),
+      }));
+      return sansSecrets(lignes) as OffreExportee[];
+    },
+    b,
+  );
+}
 
 export function lireExportReservations(caveId: string, b?: Base): Promise<ReservationExportee[]> {
   return avecCave(

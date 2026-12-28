@@ -23,6 +23,20 @@ test.describe("E7 — Jour J et suivi", () => {
     await sansDefilementHorizontal(page);
   });
 
+  test("toute la ligne d'un visiteur ouvre sa fiche, pas l'espace entre « Arrivé » et « Absent »", async ({ page }) => {
+    await page.goto(`${CAVE}/aujourdhui`);
+    const james = page.locator("li.guest", { has: page.getByRole("link", { name: "James Carter" }) });
+    await james.getByRole("button", { name: "Absent" }).scrollIntoViewIfNeeded();
+    const [arrive, absent] = [(await james.getByRole("button", { name: "Arrivé" }).boundingBox())!, (await james.getByRole("button", { name: "Absent" }).boundingBox())!];
+    // Ce qui se trouve sous le doigt, sans attendre une navigation qui pourrait arriver après le contrôle.
+    const lienSousLeDoigt = (x: number, y: number) => page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("a"), [x, y]);
+    expect(await lienSousLeDoigt((arrive.x + arrive.width + absent.x) / 2, arrive.y + arrive.height / 2)).toBe(false);
+    const ligne = (await james.locator(".g-main").boundingBox())!;
+    expect(await lienSousLeDoigt(ligne.x + ligne.width - 4, ligne.y + ligne.height - 4)).toBe(true);
+    await page.mouse.click(ligne.x + ligne.width - 4, ligne.y + ligne.height - 4);
+    await expect(page).toHaveURL(/\/reservations\//);
+  });
+
   test("cocher l'arrivée d'un geste, puis noter ce qu'ils ont aimé ; un absent ne reçoit rien", async ({ page }) => {
     await page.goto(`${CAVE}/aujourdhui`);
     const james = page.locator("li.guest", { has: page.getByRole("link", { name: "James Carter" }) });

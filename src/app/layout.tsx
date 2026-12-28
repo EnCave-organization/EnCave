@@ -24,6 +24,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Le fond de l'application (`--canvas`) : le navigateur ne lit pas nos tokens.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf7f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#14100e" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

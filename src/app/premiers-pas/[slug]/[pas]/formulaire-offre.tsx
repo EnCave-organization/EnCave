@@ -12,12 +12,12 @@ import { libelleDuree } from "@/domaine/offres/format";
 import { OffreARecharger } from "@/app/cave/[slug]/offres/offre-a-recharger";
 import { enregistrerPremiereOffre, type EtatPremiereOffre } from "../actions";
 
-export type ModeleAffiche = { position: number; titre: string; prixCentimes: number; dureeMinutes: number; places: number };
+export type ModeleAffiche = { position: number; titre: string; prixCentimes: number; dureeMinutes: number; places: number; reguliers: boolean };
 type Depart = { offreId: string; version: string; titre: string; prix: string; duree: number; places: number };
 
 const chf = (centimes: number) => String(centimes / 100).replace(".", ",");
 
-export function FormulaireOffre({ slug, modeles, depart, dictee }: { slug: string; modeles: ModeleAffiche[]; depart: Depart; dictee: boolean }) {
+export function FormulaireOffre({ slug, modeles, depart, dictee, horaires }: { slug: string; modeles: ModeleAffiche[]; depart: Depart; dictee: boolean; horaires: string }) {
   const [etat, envoyer] = useActionState<EtatPremiereOffre, FormData>(enregistrerPremiereOffre.bind(null, slug), {});
   const [titre, setTitre] = useState(depart.titre);
   const [prix, setPrix] = useState(depart.prix);
@@ -127,6 +127,13 @@ export function FormulaireOffre({ slug, modeles, depart, dictee }: { slug: strin
           </span>
         )}
       </div>
+      {horaires && (modele === null || modeles.find((m) => m.position === modele)?.reguliers) && (
+        <div className="banner pas-note">
+          <span className="t">
+            <b>Heures proposées aux visiteurs : {horaires}.</b> Elles seront en ligne avec l&apos;offre. Tu peux les changer au pas suivant.
+          </span>
+        </div>
+      )}
       <p className="quiet pas-aide">Elle sera publiée en français. Tu pourras la traduire et la compléter ensuite.</p>
       {etat.aRecharger && <OffreARecharger adresse={etat.aRecharger} />}
       <div className="pas-pied">

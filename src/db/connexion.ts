@@ -55,7 +55,9 @@ function versAcces(l: { cave: typeof caves.$inferSelect; membreId: string; nom: 
 export type CodeDemande =
   /** Toute adresse valide reçoit un code (D-099) : `acces` est vide pour une adresse sans cave, l'écran ne le dit pas. */
   | { etat: "envoye"; id: string; code: string; acces: Acces[] }
-  | { etat: "trop_de_codes" };
+  | { etat: "trop_de_codes" }
+  /** Une adresse d'essai hors de la démonstration : aucune boîte ne la reçoit, aucun code n'est créé. */
+  | { etat: "sans_boite" };
 
 type OptionsCode = { maintenant?: Date; b?: Base; ip?: string; env?: Record<string, string | undefined> };
 
@@ -68,6 +70,7 @@ export async function demanderCode(emailSaisi: string, { maintenant = new Date()
   const email = normaliserEmail(emailSaisi);
   const acces = await accesDe(email, b);
   const exemptee = codeAffiche(acces, email, env);
+  if (!exemptee && adresseDeTest(email)) return { etat: "sans_boite" };
   return b.transaction(async (tx): Promise<CodeDemande> => {
     if (!exemptee) {
       await verrouiller(tx, "code-email", empreinte(email));
@@ -214,10 +217,8 @@ export async function ajouterMembre(caveId: string, m: { email: string; nom: str
   return avecCave(
     caveId,
     async (tx) => {
-      if (!adresseDeTest(email)) {
-        const [cave] = await tx.select({ demonstration: caves.demonstration }).from(caves).where(eq(caves.id, caveId));
-        if (cave.demonstration) throw new EquipeRefusee("demonstration");
-      }
+      const [cave] = await tx.select({ demonstration: caves.demonstration }).from(caves).where(eq(caves.id, caveId));
+      if (cave.demonstration !== adresseDeTest(email)) throw new EquipeRefusee(cave.demonstration ? "demonstration" : "sans_boite");
       const [deja] = await tx.select({ id: membres.id }).from(membres).where(eq(membres.email, email));
       if (deja) throw new EquipeRefusee("doublon");
       const [{ id }] = await tx.insert(membres).values({ caveId, email, nom: m.nom.trim(), role: m.role }).returning({ id: membres.id });

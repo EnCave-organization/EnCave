@@ -106,7 +106,7 @@ Chaque service externe a son dossier `src/connecteurs/<service>/`. Quand il nous
 | Intégration | Comment | État |
 |---|---|---|
 | WhatsApp (assistant du vigneron, alertes E4.4) | API WhatsApp Cloud de Meta, en direct (sans intermédiaire payant) ; conversations facturées par Meta | WhatsApp de la cave relié : codé, dormant jusqu'à l'application Meta de Sam (D-113). Alertes E4.4 : pas codées |
-| Gmail et Outlook (lecture des demandes) | API Gmail et Microsoft Graph ; vérification de sécurité Google | Pas codé (E6.1) ; en attendant, la cave colle le message reçu |
+| Gmail et Outlook (lecture des demandes) | D'abord un transfert vers une adresse EnCave (D-178) ; API Gmail et Microsoft Graph plus tard | Pas codé (E6.1) ; en attendant, la cave colle le message reçu |
 | Module pour WordPress, Wix, HTML | Script de quelques Ko, sans dépendance, qui ouvre la page hébergée (`public/module.js`) | En ligne (E5) |
 | Portails (valais.ch, offices du tourisme, Caves ouvertes) | Flux iCal et fiche prête à envoyer, connexion directe là où elle existe | Rang 2 |
 | GetYourGuide, Winalist | API partenaires, conditions à vérifier | Rang 2 |

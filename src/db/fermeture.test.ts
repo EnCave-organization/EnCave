@@ -252,8 +252,11 @@ describe("la liste, sans confirmer", () => {
   it("6. dit quand la cave a téléchargé ses fichiers, et combien de réservations ont changé depuis", async () => {
     const cave = await caveComplete(b, "telecharge", "+41791110006");
     const texte = async () => texteFermeture(await fermerCave("telecharge", dossierNeuf(), { b, maintenant: MAINTENANT, supprimerDossier: rien }));
-    expect(await texte()).toContain("Dernier téléchargement par la cave : jamais");
-    await b.insert(s.journal).values({ caveId: cave.id, objet: "cave", objetId: cave.id, action: "donnees_telechargees" });
+    expect(await texte()).toContain("Dernier téléchargement des réservations ou des visiteurs par la cave : jamais");
+    const telecharger = (fichier: string) => b.insert(s.journal).values({ caveId: cave.id, objet: "cave", objetId: cave.id, action: "donnees_telechargees", details: { fichier } });
+    await telecharger("offres");
+    expect(await texte()).toContain("par la cave : jamais");
+    await telecharger("reservations");
     expect(await texte()).toContain("0 depuis");
     await reserver(b, cave);
     expect(await texte()).toContain("1 depuis");

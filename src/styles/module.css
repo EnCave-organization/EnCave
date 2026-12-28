@@ -19,7 +19,7 @@
 .mod h3{font:700 19px/24px var(--font-ui);letter-spacing:-.01em}
 .mod h4{font:600 13px/18px var(--font-ui);color:var(--ink-2);margin-top:var(--space-2)}
 .mod-body{display:grid;gap:var(--space-4);min-width:0}
-.mod-by{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink-3);font-size:12px;line-height:16px}
+.mod-by{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 var(--space-3);color:var(--ink-3);font-size:12px;line-height:16px}
 .mod-by .ec-icon{width:12px;height:12px}
 .mod-offers{display:grid;gap:var(--space-2)}
 .mod-offer{display:flex;align-items:center;gap:var(--space-3);width:100%;padding:var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s}
@@ -49,6 +49,10 @@
 .mod-day:disabled,.mod-day.is-off{color:var(--ink-2);font-weight:400;cursor:default;position:relative}
 .mod-day.is-off::after{content:"";position:absolute;bottom:var(--space-1);width:var(--space-2);height:var(--hair);background:currentColor}
 .mod-day.is-full{color:var(--ink-3);font-weight:500;text-decoration:line-through}
+/* La légende reprend les vraies cases, en petit : elle ne peut pas mentir sur leur aspect. */
+.mod-legende{display:flex;flex-wrap:wrap;gap:0 var(--space-4);margin:var(--space-2) 0 0;font-size:13px;line-height:18px;color:var(--ink-2)}
+.mod-legende span{display:inline-flex;align-items:center;gap:var(--space-1)}
+.mod-legende .mod-day{width:32px;min-height:0;font-style:normal;font-size:13px;pointer-events:none}
 .mod-day.is-on,.mod-day.is-on:hover{background:var(--mod);color:var(--mod-ink);text-decoration:none}
 .mod-times{display:grid;gap:var(--space-3);align-content:start}
 .mod-times>b{font-weight:600}
@@ -114,7 +118,8 @@ a.mod-time{text-decoration:none}
   .mod-time small{font-size:13px;line-height:18px}
   .mod-hint,.mod-terms,.mod-recap span{font-size:14px;line-height:20px}
   .mod-by{font-size:13px}
-  .mod-by a{display:inline-flex;align-items:center;min-height:var(--touch-min)}
+  .mod-by span{flex-basis:100%;text-align:center}
+  .mod-by a{display:inline-flex;align-items:center;justify-content:center;min-width:var(--touch-min);min-height:var(--touch-min)}
   .mod-btn{min-height:48px;font-size:16px}
   .mod-foot .mod-btn{flex:1;padding:0 var(--space-4)}
   .mod-foot .mod-btn--quiet{flex:0 1 auto}
@@ -479,6 +484,8 @@ a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:8px;b
 .mod-by a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .mod-retour{display:inline-flex;align-items:center;gap:4px;margin-bottom:var(--space-3);color:var(--ink-2);font-size:14px;text-decoration:none}
 .mod-conditions{display:grid;gap:var(--space-5);margin-top:var(--space-4)}
+/* « Datenschutzerklärung » dépasse d'un petit téléphone : le titre se coupe, avec un trait d'union si le navigateur sait. */
+@media (max-width:359px){.mod-titre{hyphens:auto;overflow-wrap:anywhere}}
 .mod-conditions h2{margin:0 0 var(--space-2);font:700 16px/22px var(--font-ui)}
 .mod-conditions p{margin:0 0 var(--space-2);color:var(--ink-2);font-size:15px;line-height:22px}
 

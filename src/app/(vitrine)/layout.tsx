@@ -1,23 +1,14 @@
-import { Fraunces, Hanken_Grotesk } from "next/font/google";
+import { Hanken_Grotesk, Young_Serif } from "next/font/google";
 import { SCRIPT_AMORCE } from "./amorce";
 import "./vitrine.css";
 
 // Les deux polices de la landing, hébergées avec la page par next/font : aucun appel à Google au chargement.
-// Fraunces suit deux axes (taille optique et douceur), comme la maquette ; l'italique ne sert qu'à la signature finale :
-// il n'est pas préchargé et garde son poids seul (pas d'axes, quatre fois plus léger).
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// Young Serif est la police du logo (D-168) : une seule graisse, pour les grands titres seulement.
+const young = Young_Serif({
+  variable: "--font-young",
   subsets: ["latin"],
-  axes: ["opsz", "SOFT"],
+  weight: "400",
   display: "swap",
-});
-const frauncesItalique = Fraunces({
-  variable: "--font-fraunces-italique",
-  subsets: ["latin"],
-  style: "italic",
-  axes: [],
-  display: "swap",
-  preload: false,
 });
 const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
@@ -31,7 +22,7 @@ const hanken = Hanken_Grotesk({
  */
 export default function LayoutVitrine({ children }: LayoutProps<"/">) {
   return (
-    <div className={`vitrine ${fraunces.variable} ${frauncesItalique.variable} ${hanken.variable}`} suppressHydrationWarning>
+    <div className={`vitrine ${young.variable} ${hanken.variable}`} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_AMORCE }} />
       {children}
     </div>

@@ -19,16 +19,16 @@ async function nouvelleCave(slug: string, nom: string): Promise<string> {
 beforeAll(async () => {
   ({ b, fermer } = await creerBaseDeTest());
   caveId = await nouvelleCave("trois-murets-test", "Cave des Trois Murets");
-  await ajouterMembre(caveId, { email: "claire@trois-murets.example", nom: "Claire", role: "proprietaire" }, b);
+  await ajouterMembre(caveId, { email: "claire@trois-murets.ch", nom: "Claire", role: "proprietaire" }, b);
 });
 afterAll(() => fermer());
 
 describe("2.6 : une adresse retirée d'une équipe le sait après son code", () => {
   it("une adresse retirée de l'équipe retrouve le nom de la cave qui l'a retirée", async () => {
-    const id = await ajouterMembre(caveId, { email: "Sophie@trois-murets.example", nom: "Sophie", role: "accueil" }, b);
-    expect(await dernierRetrait("sophie@trois-murets.example", b)).toBeNull();
+    const id = await ajouterMembre(caveId, { email: "Sophie@trois-murets.ch", nom: "Sophie", role: "accueil" }, b);
+    expect(await dernierRetrait("sophie@trois-murets.ch", b)).toBeNull();
     await retirerMembre(caveId, id, b);
-    const r = await dernierRetrait("SOPHIE@trois-murets.example", b);
+    const r = await dernierRetrait("SOPHIE@trois-murets.ch", b);
     expect(r?.caveNom).toBe("Cave des Trois Murets");
     expect(r?.le).toBeInstanceOf(Date);
   });
@@ -38,11 +38,11 @@ describe("2.6 : une adresse retirée d'une équipe le sait après son code", () 
   });
 
   it("une adresse remise dans l'équipe n'est plus signalée comme retirée", async () => {
-    const id = await ajouterMembre(caveId, { email: "paul@trois-murets.example", nom: "Paul", role: "bureau" }, b);
+    const id = await ajouterMembre(caveId, { email: "paul@trois-murets.ch", nom: "Paul", role: "bureau" }, b);
     await retirerMembre(caveId, id, b);
-    expect((await dernierRetrait("paul@trois-murets.example", b))?.caveNom).toBe("Cave des Trois Murets");
-    await ajouterMembre(caveId, { email: "paul@trois-murets.example", nom: "Paul", role: "bureau" }, b);
-    expect(await dernierRetrait("paul@trois-murets.example", b)).toBeNull();
+    expect((await dernierRetrait("paul@trois-murets.ch", b))?.caveNom).toBe("Cave des Trois Murets");
+    await ajouterMembre(caveId, { email: "paul@trois-murets.ch", nom: "Paul", role: "bureau" }, b);
+    expect(await dernierRetrait("paul@trois-murets.ch", b)).toBeNull();
   });
 
   it("le dernier retrait gagne quand l'adresse a été retirée de deux caves", async () => {
@@ -57,6 +57,6 @@ describe("2.6 : une adresse retirée d'une équipe le sait après son code", () 
   });
 
   it("retirer quelqu'un ne change rien pour les autres membres", async () => {
-    expect((await listerMembres(caveId, b)).map((m) => m.email)).toContain("claire@trois-murets.example");
+    expect((await listerMembres(caveId, b)).map((m) => m.email)).toContain("claire@trois-murets.ch");
   });
 });

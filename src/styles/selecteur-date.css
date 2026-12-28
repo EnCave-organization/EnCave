@@ -21,7 +21,7 @@
   margin:auto;width:min(380px,calc(100% - var(--space-6)))}
 .sd-feuille::backdrop{background:var(--scrim);animation:ec-fade var(--dur-pop) ease-out}
 .sd-feuille[open]{animation:ec-pop var(--dur-pop) var(--ease-spring)}
-.sd-coeur{display:grid;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-shell);background:var(--surface);
+.sd-coeur{max-height:100dvh;overflow:auto;display:grid;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-shell);background:var(--surface);
   box-shadow:0 0 0 var(--pad-shell) var(--surface-side),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--ring),var(--shadow-overlay)}
 .sd-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 .sd-tete .ec-btn{margin-right:calc(-1 * var(--space-2))}
@@ -57,6 +57,23 @@
 .sd-point{flex:none;width:6px;height:6px;border-radius:50%;background:var(--brand-bubble)}
 
 /* ---- Téléphone : une feuille qui monte du bas, à la largeur de l'écran ---- */
+/* Effacer une date choisie (un filtre) : à droite, dans le champ. */
+.sd-champ:has(+ .sd-effacer){padding-right:var(--touch-min)}
+.sd-effacer.ec-btn{position:absolute;right:2px;top:50%;translate:0 -50%;background:none;box-shadow:none;border:0;color:var(--ink-2)}
+/* Le choix de l'heure : une feuille sœur du calendrier. */
+.sh-champ{text-align:center;font:800 24px/1 var(--font-display);font-stretch:var(--stretch-display)}
+.sh-champ::placeholder{color:var(--ink-3);opacity:.6}
+.sh-grille{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-1)}
+.sh-minutes{padding-top:var(--space-3);border-top:1px solid var(--line)}
+.sh-case{height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:var(--surface-muted);color:var(--ink);font:500 15px/1 var(--font-ui);cursor:pointer;
+  transition:background var(--dur-touch) var(--ease-spring),transform var(--dur-touch) var(--ease-spring)}
+.sh-case:hover:not(:disabled){background:var(--brand-tint)}
+.sh-case:active:not(:disabled){transform:scale(var(--press))}
+.sh-case:focus-visible{outline:2px solid var(--brand-text);outline-offset:1px}
+.sh-case[aria-pressed=true],.sh-case[aria-pressed=true]:hover{background:var(--brand);color:var(--on-brand);font-weight:700}
+.sh-case:disabled{opacity:.4;cursor:not-allowed}
+/* Chez le visiteur, la couleur est celle de la cave. */
+.hpage .sd-jour[aria-pressed=true],.hpage .sh-case[aria-pressed=true],.hpage .sd-feuille .ec-btn--primary:not(:disabled){background:var(--mod);color:var(--mod-ink)}
 @media (max-width:899px){
   .sd-feuille{margin:auto 0 0;width:100%;max-width:none}
   .sd-feuille[open]{animation:ec-sheet var(--dur-move) var(--ease-spring)}

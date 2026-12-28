@@ -33,6 +33,8 @@ it("le code figure uniquement dans le corps", async () => {
     expect(message.sujet).toBe("Ton code de connexion EnCave");
     expect(message.texte).toContain("123 456");
     expect(message.html).toContain("123 456");
+    // Le logo, avec le nom en clair pour une boîte qui bloque les images.
+    expect(message.html).toMatch(/<img src="http[^"]+\/courriel\/encave\.png" alt="EnCave"/);
   } finally {
     vi.unstubAllEnvs();
   }

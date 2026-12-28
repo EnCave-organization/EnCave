@@ -3,6 +3,7 @@
  * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`). Règle E4 : un visiteur germanophone
  * ne lit aucun mot de français, donc chaque libellé existe dans les trois langues.
  */
+import type { TextesChoix } from "@/composants/textes-choix";
 import type { Langue } from "@/domaine/offres/choix";
 import { delai, delaiInnert } from "@/domaine/notifications/textes";
 import type { RefusEnLigne } from "./regles";
@@ -29,6 +30,8 @@ export type TextesModule = {
   places: (n: number) => string;
   plusQue: string;
   complet: string;
+  /** Légende du calendrier : un jour grisé (fermé, passé, trop proche, trop loin). « Non réservable » reste vrai dans tous ces cas. */
+  sansVisite: string;
   aucunCreneau: string;
   choisirJour: string;
   aucunJour: string;
@@ -76,6 +79,8 @@ export type TextesModule = {
   envoyerDemande: string;
   dateSouhaitee: string;
   heureSouhaitee: string;
+  /** Le calendrier et le choix de l'heure d'une offre sur demande. */
+  choix: TextesChoix;
   envies: string;
   fait: string;
   faitTexte: string;
@@ -88,12 +93,15 @@ export type TextesModule = {
   erreurPage: string;
   reessayer: string;
   voirReservation: string;
+  voirDemande: string;
   reverifiees: string;
   /** Une offre pas encore traduite, montrée dans le français de la cave. */
   enFrancais: string;
   par: string;
   /** TWINT (Stripe) : le lien vers les mentions légales et conditions de la cave, au pied de chaque page. */
   conditions: string;
+  /** Le lien vers ce que deviennent les données du visiteur, à côté des conditions. */
+  confidentialite: string;
   langue: string;
   fermer: string;
   personnes: (n: number) => string;
@@ -123,6 +131,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} ${n > 1 ? "places" : "place"}`,
     plusQue: "Plus que",
     complet: "Complet",
+    sansVisite: "Non réservable",
     aucunCreneau: "Aucun créneau ce jour-là.",
     choisirJour: "Choisissez un jour en gras.",
     aucunJour: "Aucun jour libre ce mois-ci.",
@@ -165,6 +174,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envoyerDemande: "Envoyer la demande",
     dateSouhaitee: "Date souhaitée",
     heureSouhaitee: "Heure souhaitée",
+    choix: {
+      locale: "fr-CH", fermer: "Fermer", moisPrecedent: "Mois précédent", moisSuivant: "Mois suivant", choisirDate: "Choisir une date", choisirHeure: "Choisir l'heure",
+      aujourdhui: "aujourd'hui", indisponible: "indisponible", heures: "Heure", minutes: "Minutes", taper: "Taper l'heure, par exemple 14:30", valider: "Choisir {heure}",
+    },
     envies: "Vos envies",
     fait: "C'est réservé",
     faitTexte: "La confirmation arrive par e-mail, avec le lieu, l'heure et un fichier pour votre agenda.",
@@ -177,10 +190,12 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "Cette page n’a pas pu s’afficher.",
     reessayer: "Réessayer",
     voirReservation: "Voir ma réservation",
+    voirDemande: "Voir ma demande",
     reverifiees: "Les places viennent d'être vérifiées.",
     enFrancais: "En français",
     par: "Réservation par EnCave",
     conditions: "Mentions légales et conditions",
+    confidentialite: "Confidentialité",
     langue: "Langue",
     fermer: "Fermer",
     personnes: (n) => `${n} ${n > 1 ? "personnes" : "personne"}`,
@@ -218,6 +233,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} ${n > 1 ? "Plätze" : "Platz"}`,
     plusQue: "Nur noch",
     complet: "Ausgebucht",
+    sansVisite: "Nicht buchbar",
     aucunCreneau: "An diesem Tag gibt es keinen Termin.",
     choisirJour: "Wählen Sie einen fett markierten Tag.",
     aucunJour: "In diesem Monat ist kein Tag frei.",
@@ -260,6 +276,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envoyerDemande: "Anfrage senden",
     dateSouhaitee: "Gewünschtes Datum",
     heureSouhaitee: "Gewünschte Uhrzeit",
+    choix: {
+      locale: "de-CH", fermer: "Schliessen", moisPrecedent: "Vorheriger Monat", moisSuivant: "Nächster Monat", choisirDate: "Datum wählen", choisirHeure: "Uhrzeit wählen",
+      aujourdhui: "heute", indisponible: "nicht verfügbar", heures: "Stunde", minutes: "Minuten", taper: "Uhrzeit eingeben, zum Beispiel 14:30", valider: "{heure} wählen",
+    },
     envies: "Ihre Wünsche",
     fait: "Ihre Buchung ist bestätigt",
     faitTexte: "Die Bestätigung kommt per E-Mail, mit Ort, Uhrzeit und einer Datei für Ihren Kalender.",
@@ -272,10 +292,12 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "Diese Seite konnte nicht angezeigt werden.",
     reessayer: "Erneut versuchen",
     voirReservation: "Meine Buchung ansehen",
+    voirDemande: "Meine Anfrage ansehen",
     reverifiees: "Die Plätze wurden soeben geprüft.",
     enFrancais: "Auf Französisch",
     par: "Buchung mit EnCave",
     conditions: "Impressum und Bedingungen",
+    confidentialite: "Datenschutz",
     langue: "Sprache",
     fermer: "Schliessen",
     personnes: (n) => `${n} ${n > 1 ? "Personen" : "Person"}`,
@@ -313,6 +335,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     places: (n) => `${n} left`,
     plusQue: "Only",
     complet: "Full",
+    sansVisite: "Not bookable",
     aucunCreneau: "No time slot on that day.",
     choisirJour: "Choose a day in bold.",
     aucunJour: "No free day this month.",
@@ -355,6 +378,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envoyerDemande: "Send request",
     dateSouhaitee: "Preferred date",
     heureSouhaitee: "Preferred time",
+    choix: {
+      locale: "en-GB", fermer: "Close", moisPrecedent: "Previous month", moisSuivant: "Next month", choisirDate: "Choose a date", choisirHeure: "Choose a time",
+      aujourdhui: "today", indisponible: "unavailable", heures: "Hour", minutes: "Minutes", taper: "Type the time, for example 14:30", valider: "Choose {heure}",
+    },
     envies: "Your wishes",
     fait: "You're booked",
     faitTexte: "A confirmation email is on its way, with the place, the time and a calendar file.",
@@ -367,10 +394,12 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     erreurPage: "This page couldn’t be displayed.",
     reessayer: "Try again",
     voirReservation: "See my booking",
+    voirDemande: "See my request",
     reverifiees: "Availability was just checked.",
     enFrancais: "In French",
     par: "Booking by EnCave",
     conditions: "Legal notice and terms",
+    confidentialite: "Privacy",
     langue: "Language",
     fermer: "Close",
     personnes: (n) => `${n} ${n > 1 ? "guests" : "guest"}`,

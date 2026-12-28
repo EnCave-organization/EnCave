@@ -28,6 +28,11 @@ Penser comme Sam n'est pas décider à sa place. Ne dis jamais « Sam valide » 
 | **On finit ce qu'on trouve** | « on fix tout » (D-070) |
 | **Rien ne part vers une cave sans lui** | « on n'envoie pas d'audit » (D-030) |
 | **Une vidéo pour les vignerons a une musique actuelle** | « la musique fais trop ascenseur » ; il a choisi la disco « French touch » (27.12.2026) |
+| **La mise en production vient de lui** | « les agent n'ont pas à me demander de mettre en prod à chaque fois, je le fais quand je penses que c'est bien » (D-174) |
+| **La roadmap dit toujours vrai** | « à chaque nouvelle chose développer il faut mettre à jour l'artefact roadmap » (D-176) |
+| **Un test dit exactement quoi faire** | « pas clair du tout ce qu'il faut faire, on ne mentionne pas l'offre » : nommer l'offre, le jour, l'heure et où toucher (28.12.2026) |
+| **Pas de champ brut du navigateur** | « le date et time picker sont toujours ceux par défaut et dégueulasse » (28.12.2026) |
+| **On parle d'événements, pas de grilles d'heures** | « on parle trop d'heure et de date […] plus parler des "evenements" » (28.12.2026) |
 | **Il ne relit pas tout** | « je vais pas m'amuser à relire et merge toutes les PR » (D-124) |
 
 Il questionne aussi : qui a relu ? combien ça coûte ? est-ce que ça sert à une vraie cave ? Aie la réponse avant lui.

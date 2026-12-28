@@ -30,14 +30,15 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 | `ENCAVE_ADRESSE` | absente | `https://dev.encave.ch` |
 | `ENCAVE_DEMO` | **absente** | `oui` |
 | `ENCAVE_DEMO_SLUG`, `ENCAVE_DEMO_EMAIL` | les deux, posées par Sam, jamais écrites ici | absentes |
-| `EMAILS_MODE` | `test`, puis `reel` sur décision de Sam | `test` |
-| `EMAILS_ADRESSES_TEST` | l'adresse de la démo privée en premier | adresse de test |
+| `EMAILS_MODE` | `test`, puis `reel` sur décision de Sam. **Une seule variable pour les deux aujourd'hui** : la séparer avant de passer en réel, comme `EMAILS_ADRESSES_TEST` | `test` |
+| `EMAILS_ADRESSES_TEST` | une seule valeur pour les deux aujourd'hui. Après séparation : l'adresse de la démo privée en premier, puis à garder ou retirer au passage en réel (Sam tranche, voir « La démo privée ») | après séparation : adresse de test, à garder toujours |
 | `BREVO_API_KEY` | sa clé | une autre clé |
 | `EMAILS_EXPEDITEUR` | oui, sans elle aucun code ne part | la même, ce n'est pas un secret |
 | `OPENROUTER_API_KEY` | sa variable | sa variable ; ne jamais la retirer, l'IA du dev s'arrêterait. Une clé propre au dev : plus tard |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | publique, la même jusqu'au passage en réel | clé de test |
 | `STRIPE_SECRET_KEY` | absente (paiement simulé dans la démo) jusqu'au passage en réel | clé de test |
-| `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, `ENCAVE_AIDE_*` | oui | absentes |
+| `CRON_SECRET`, `ENCAVE_AIDE_*` | oui | absentes |
+| `ENCAVE_EMAIL_ALERTES` | oui | oui, depuis le 28.12.2026 : `/valider` sert aussi sur le dev |
 
 **Contrôlé à chaque build** (`src/lib/environnement.ts`, `src/db/migrer.ts`), avant toute migration. Le build s'arrête si l'étiquette de la base ne correspond pas à `ENCAVE_ENV`, si la base est étiquetée et que `ENCAVE_ENV` manque, si `ENCAVE_DEMO` est à `oui` en production, si un mode est à `reel` dans le dev, ou si les liens du dev mènent à encave.ch. Rien n'est contrôlé à l'exécution.
 
@@ -47,6 +48,7 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 - `ENCAVE_DEMO_EMAIL` : la seule personne qui entre dans le bureau, avec un code reçu par e-mail.
 - Changer l'une des deux puis redéployer déplace la démo, ou ferme l'ancien accès.
 - En `EMAILS_MODE=reel`, ses confirmations partent seulement si `EMAILS_ADRESSES_TEST` contient cette adresse. L'étape 7 de [[bascule-reel]] demande de retirer cette variable : à trancher à ce moment-là.
+- **Les comptes d'équipe fictifs n'entrent pas.** Réglages, Équipe y accepte des adresses en `.example`, mais aucune ne reçoit de code sur encave.ch (PR 214). Pour voir l'application comme le bureau ou l'accueil : Trois Murets, sur le dev.
 
 ## La bascule, dans cet ordre
 
@@ -67,7 +69,7 @@ Gardé pour mémoire : étapes 1 à 8 faites le 27.12.2026. Un déploiement gard
 
 ## Ensuite
 
-- **Mettre en production :** PR « Mise en production » de `main` vers `production`, commit de merge, quand c'est stable sur le dev, à la demande de Sam ou sur décision du chef de cave. Jamais par une routine. Rien du vendredi midi au dimanche soir dès qu'une vraie cave est en service.
+- **Mettre en production :** PR « Mise en production » de `main` vers `production`, commit de merge, seulement quand Sam le demande. Pour le pack v1, suivre [la liste à cocher](https://claude.ai/artifact/7B9eaZ8z8gjhgfnTiJg43n). Aucun thread ni routine ne le lui propose (D-174). Une panne chez une cave se répare sans attendre. Rien du vendredi midi au dimanche soir dès qu'une vraie cave est en service.
 - **Réparer une panne chez une cave :** branche depuis `production`, sans migration, puis retour dans `main` le jour même.
 - **Le dev** n'a ni tâche du soir automatique ni avis Stripe : le paiement est relu quand le visiteur revient.
 - **Une variable changée** ne vaut qu'après un nouveau build. « Redeploy » peut reprendre les anciennes valeurs : lancer un nouveau déploiement de la branche (constaté le 27.12.2026 avec `ENCAVE_DEMO_SLUG`).

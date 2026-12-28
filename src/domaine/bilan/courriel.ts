@@ -4,7 +4,7 @@
  */
 import { libelleMois, majuscule } from "@/domaine/calendrier/format";
 import type { DateLocale } from "@/domaine/calendrier/heure";
-import { COULEURS_COURRIEL as C, COULEURS_COURRIEL_SOMBRES as S, echapperHtml, type MessageRendu } from "@/domaine/notifications/regles";
+import { COULEURS_COURRIEL as C, COULEURS_COURRIEL_SOMBRES as S, echapperHtml, NOM_COURRIEL, type MessageRendu } from "@/domaine/notifications/regles";
 import { libelleDuree } from "@/domaine/offres/format";
 import { mesureIncomplete, PAS_COMPTE, type Bilan, type Chiffre } from "./regles";
 
@@ -155,9 +155,12 @@ const BOUTON = "Voir mes réservations";
 
 const POLICE = "-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
 const TABLEAU = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+/** Le C du logo sur fond sombre (`--logo-vin`) : le cornalin des boutons s'y perdrait. */
+const LOGO_VIN_SOMBRE = "#c94a59";
 const CSS_SOMBRE = [
   ...(["side", "muted", "surface", "brand"] as const).map((k) => `.b-${k}{background:${S[k]}!important}`),
   ...(["ink", "ink2"] as const).map((k) => `.b-${k}{color:${S[k]}!important}`),
+  `.b-vin{color:${LOGO_VIN_SOMBRE}!important}`,
   `.b-line{border-color:${S.line}!important}`,
 ].join("");
 
@@ -175,7 +178,7 @@ export function rendreBilan(m: ModeleBilan, { caveNom, lien, lienReglages }: { c
 <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table ${TABLEAU} style="max-width:560px;text-align:left"><tr><td class="b-muted" bgcolor="${C.muted}" style="padding:6px;border-radius:20px;background:${C.muted}">
 <table ${TABLEAU}><tr><td class="b-surface" bgcolor="${C.surface}" style="padding:24px 20px;border-radius:14px;background:${C.surface}">
-<p class="b-ink2" style="margin:0;font-size:14px;line-height:20px;color:${C.ink2}">EnCave · ${h(caveNom)}</p>
+<p class="b-ink2" style="margin:0;font-size:14px;line-height:20px;color:${C.ink2}">${NOM_COURRIEL} · ${h(caveNom)}</p>
 <p class="b-ink2" style="margin:0 0 20px;font-size:14px;line-height:20px;color:${C.ink2}">${h(m.titre)}</p>
 <h1 class="b-ink" style="margin:0;font-weight:800;color:${C.ink}"><span style="display:block;font-size:76px;line-height:76px;letter-spacing:-3px">${m.chiffre}</span> <span style="display:block;margin-top:4px;font-size:22px;line-height:28px;letter-spacing:-0.3px">${h(m.legende)}</span></h1>
 <p class="b-ink2" style="margin:8px 0 24px;font-size:16px;line-height:24px;color:${C.ink2}">${h(m.phrase)}</p>

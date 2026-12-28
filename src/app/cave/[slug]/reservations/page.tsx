@@ -1,11 +1,13 @@
 import { Plus, Search } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
+import { RechercheVive } from "@/composants/recherche-vive";
 import { chargerListe, LIMITE_LISTE, type LigneReservation } from "@/db/reservations";
 import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
 import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
+import { ChampDate } from "@/composants/selecteur-date";
 import { Toast } from "@/composants/toast";
 import { ficheDepuis } from "../retour";
 import { ToastRetour } from "../toast-retour";
@@ -85,7 +87,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
       <div className="head">
         <div>
           <h1 className="title-page">Réservations</h1>
-          <a className="ec-btn" href="#recherche">Rechercher</a>
+          <a className="ec-btn b-chercher" href="#recherche">Rechercher</a>
           <p className="sum">
             {/* Une recherche ou un filtre : le compteur dit ce que la liste montre (campagne métier du 3.12.2026). */}
             {(texte || offreId || date) && (
@@ -114,11 +116,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
       </div>
 
       <div className="filters">
-        <form className="ec-search" role="search" action={`/cave/${slug}/reservations`}>
-          <Icone icone={Search} />
-          <input className="ec-input" id="recherche" name="q" type="search" defaultValue={texte} placeholder="Nom, téléphone, numéro" aria-label="Chercher dans les réservations" />
-          <input type="hidden" name="f" value="toutes" />
-        </form>
+        <RechercheVive id="recherche" adresse={`/cave/${slug}/reservations`} texte={texte} parametres={{ f: "toutes" }} exemple="Nom, téléphone, numéro" libelle="Chercher dans les réservations" />
         <div className="chips" role="group" aria-label="Filtrer par état">
           {FILTRES.map(([f, libelle]) => (
             <Lien key={f} className="ec-chip" href={lien({ f })} aria-current={f === filtre ? "true" : undefined}>
@@ -138,7 +136,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
               </option>
             ))}
           </select>
-          <input className="ec-input" type="date" name="d" defaultValue={date} aria-label="Filtrer par date" />
+          <ChampDate key={date} nom="d" libelle="Filtrer par date" vide="Toutes les dates" valeurInitiale={date} aujourdhui={aujourdhui} effacable />
           <button type="submit" className="ec-btn ec-btn--sm">
             Filtrer
           </button>
@@ -151,7 +149,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
             <span>Heure</span>
             <span>Visiteur</span>
             <span>Offre</span>
-            <span>Canal</span>
+            <span>Venue par</span>
             <span>État</span>
             <span className="c-end">Montant</span>
           </div>

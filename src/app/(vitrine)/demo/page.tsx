@@ -4,6 +4,7 @@ import { BoutonOuvrir } from "../sections/bouton-ouvrir";
 import { Sprite } from "../sections/icones";
 import { CREDIT_MUSIQUE } from "./film";
 import { LecteurFilm } from "./lecteur-film";
+import { Logo } from "@/composants/logo";
 
 const TITRE = "Voir une démo · EnCave";
 const DESCRIPTION =
@@ -21,7 +22,7 @@ export default function PageDemo() {
     <>
       <Sprite />
       <header className="nav" role="banner">
-        <Link className="v-mark" href="/" aria-label="EnCave, accueil">EnCave</Link>
+        <Link className="v-mark" href="/" aria-label="EnCave, accueil"><Logo /></Link>
         <BoutonOuvrir classe="pri sm" />
       </header>
       <main className="pdemo">

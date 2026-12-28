@@ -10,12 +10,12 @@ import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./clie
 import type { Cave } from "./offres";
 import { agendasExternes, caves, evenementsExternes, fluxJetons, journal, offreTextes, offres, reservations, visiteurs } from "./schema";
 import { ajouterJours, dateLocale, instantDepuis } from "@/domaine/calendrier/heure";
-import { fluxAgenda, titreFlux } from "@/domaine/notifications/ics";
+import { fluxAgenda, titreFlux, uidReservation } from "@/domaine/notifications/ics";
 import { TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
 import { lireAdresse, modeLocal } from "@/connecteurs/agendas/lire";
-import { hoteAffiche, sourceDe } from "@/domaine/agendas/adresse";
-import { AGENDAS_MAX, DELAI_ESSAI_MS, PEREMPTION_MINUTES, VERROU_SECONDES, type ErreurAgenda, type EvenementExterne, type SourceAgenda } from "@/domaine/agendas/choix";
+import { adressePubliqueGoogle, hoteAffiche, sourceDe } from "@/domaine/agendas/adresse";
+import { AGENDAS_MAX, DELAI_ESSAI_MS, PEREMPTION_MINUTES, VERROU_SECONDES, type ErreurAgenda, type ErreurRelier, type EvenementExterne, type SourceAgenda } from "@/domaine/agendas/choix";
 import { lireIcs } from "@/domaine/agendas/lire-ics";
 import { fenetreDeLecture, verifierSaisieAgenda } from "@/domaine/agendas/regles";
 import { HORIZON_SAISIE_CAVE_JOURS } from "@/domaine/reservations/regles";
@@ -40,7 +40,7 @@ export type AgendaEtat = {
 
 export type ResultatRelier =
   | { ok: true; id: string; nbEvenements: number; tronque: boolean }
-  | { ok: false; erreur: "nom" | "adresse" | "doublon" | "limite" | ErreurAgenda };
+  | { ok: false; erreur: ErreurRelier };
 
 async function noter(tx: Transaction, caveId: string, objetId: string, action: "relie" | "retire" | "flux_regenere", details: object = {}) {
   await tx.insert(journal).values({ caveId, objet: "agenda", objetId, action, details });
@@ -94,7 +94,7 @@ export async function relierAgenda(
   if (refus) return { ok: false, erreur: refus };
 
   const lu = await lire(v.url, cave, maintenant, options.delaiMs ?? DELAI_ESSAI_MS);
-  if (!lu.ok) return { ok: false, erreur: lu.erreur };
+  if (!lu.ok) return { ok: false, erreur: lu.erreur === "introuvable" && adressePubliqueGoogle(v.url) ? "publique" : lu.erreur };
 
   try {
     return await avecCave(
@@ -322,6 +322,7 @@ export async function fluxReservations(slug: string, jeton: string, maintenant: 
     const depuis = ajouterJours(dateLocale(maintenant), -JOURS_EN_ARRIERE);
     const lignes = await tx
       .select({
+        id: reservations.id,
         numero: reservations.numero,
         date: reservations.date,
         heure: reservations.heure,
@@ -352,7 +353,7 @@ export async function fluxReservations(slug: string, jeton: string, maintenant: 
       if (!debut) return [];
       return [
         {
-          uid: `reservation-${r.numero}@encave`,
+          uid: uidReservation(r.id),
           debut,
           dureeMinutes: r.duree ?? cave.dureeDefaut,
           titre: titreFlux({ offre: r.titre || TYPE_OFFRE_PAR_LANGUE.fr[r.type], nom: r.nom, personnes: r.personnes, aConfirmer: r.statut === "demandee" }),

@@ -2,8 +2,8 @@
  * Les règles pures des quatre premiers pas et du premier jour dans Aujourd'hui (D-099).
  * Rien n'y touche la base ni le réseau.
  */
-import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
-import { LANGUES, type Langue } from "@/domaine/offres/choix";
+import { modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
+import { LANGUES, type Langue, type TypeOffre } from "@/domaine/offres/choix";
 import { texteDans, titreOffre, type Offre } from "@/domaine/offres/regles";
 import { erreursParChamp, lireMontant, schemaSaisieOffre, type OffreSaisie } from "@/domaine/offres/saisie";
 import { refusTelephoneCave } from "@/domaine/reservations/regles";
@@ -31,6 +31,16 @@ export const pasPrecedent = (pas: PasDeDepart): PasDeDepart | null => PAS_DE_DEP
 /** Une offre « sur demande » n'a pas d'horaires : après elle, on passe directement au lien. */
 export function pasApresOffre(mode: ModeDisponibilite): PasDeDepart {
   return mode === "sur_demande" ? "lien" : "horaires";
+}
+
+/**
+ * Comment la première offre se réserve. Le pas 3 ne sait poser que des jours et des heures : un événement encore
+ * en brouillon, sans aucune date, passe donc en créneaux réguliers, sinon il serait publié sans rien à réserver.
+ */
+export function modePremiereOffre(existante: { statut: string; modeDisponibilite: ModeDisponibilite; aDesDates: boolean } | null, modele: { modeDisponibilite: ModeDisponibilite } | undefined, type: TypeOffre): ModeDisponibilite {
+  if (modele) return modele.modeDisponibilite;
+  if (existante?.statut === "brouillon" && existante.modeDisponibilite === "dates" && !existante.aDesDates) return "reguliers";
+  return existante?.modeDisponibilite ?? modeDisponibiliteParDefaut(type);
 }
 
 /* ---------- Pas 1 : ta cave ---------- */

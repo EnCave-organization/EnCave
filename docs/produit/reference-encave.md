@@ -151,7 +151,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E1.6** Ajouter des photos, le lieu de rendez-vous et les informations pratiques (accès, parking, accessibilité). Le visiteur lit ces informations dans le détail de la visite, dans sa confirmation, son rappel et l'avis de modification, et sur son lien personnel jusqu'au soir de la visite. Elles restent telles que la cave les a écrites, en français ; un visiteur allemand ou anglais est prévenu dans sa langue.
 - **E1.7** Rédiger le titre et la description en français ; l'IA propose l'allemand et l'anglais, la cave relit.
 - **E1.8** Dicter une offre par message vocal : l'IA remplit la fiche, la cave valide.
-- **E1.9** Choisir pour chaque offre le mode de confirmation (immédiate ou validation par la cave) et le délai minimum avant réservation.
+- **E1.9** Choisir pour chaque offre le mode de confirmation (immédiate ou validation par la cave) et le délai minimum avant réservation. Pour un événement, la cave choisit elle-même : rien n'est coché d'avance (D-179).
 - **E1.10** Définir les conditions d'annulation de l'offre (par exemple : gratuite jusqu'à 24 heures avant).
 
 **Règles de gestion**
@@ -162,6 +162,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - Les prix sont en CHF, TVA incluse.
 - Une langue peut arriver après la publication (D-141) : dès que son texte est relu et qu'il a un titre, « Enregistrer » la publie, et le message le dit. Aucune langue publiée n'est retirée ensuite par EnCave, sauf si la cave refait le deuxième pas de l'inscription en changeant le français : la langue revient quand elle la relit ; un texte à relire n'est jamais montré, le visiteur lit alors le français.
 - La cave règle ses langues dans Réglages, « Page de la cave » (le français reste toujours). Quand elle en ajoute une, ses offres publiées dont le texte est déjà relu s'affichent aussi dans cette langue.
+- La cave donne ses jours d'ouverture à l'inscription et les change au même endroit. Dans une nouvelle offre, « Mes jours d'ouverture » les coche d'un toucher ; aucun jour n'y est coché d'avance (D-171). Aux premiers pas, les horaires de la première offre partent de ces jours (D-099).
 
 **Critères d'acceptation**
 
@@ -240,7 +241,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E4.4** Alerte à la cave pour chaque nouvelle réservation, modification ou annulation : par e-mail, et par WhatsApp si elle le souhaite. Pour une nouvelle réservation, l'e-mail donne aussi le téléphone et l'e-mail du visiteur, ses options et sa remarque.
 - **E4.5** Résumé quotidien pour la cave, la veille au soir : qui vient demain, avec les options et les remarques. Rien ne part si demain n'a ni réservation confirmée ni demande.
 - **E4.6** Modèles de messages personnalisables, avec le nom et le ton de la cave.
-- **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site. Un toucher l'ouvre ; pour une demande, sauf groupe ou devis (section 11), les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. À construire (D-145). **Déjà en place :** une réservation ou une demande prise sur le site porte la pastille « Nouvelle » dans la liste, l'agenda et « Aujourd'hui », jusqu'à ce qu'une personne de la cave, accueil compris, ouvre sa fiche ou la confirme. Celles que la cave saisit ne la portent jamais.
+- **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site, ou qu'un visiteur annule (D-170). Un toucher l'ouvre ; pour une demande, sauf groupe ou devis (section 11), les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. Maquette validée, à construire (D-145, D-152). **Déjà en place :** une réservation ou une demande prise sur le site porte la pastille « Nouvelle » dans la liste, l'agenda et « Aujourd'hui », jusqu'à ce qu'une personne de la cave, accueil compris, ouvre sa fiche ou la confirme. Celles que la cave saisit ne la portent jamais.
 - **E4.8** Bilan du mois : le premier du mois, un e-mail court à la cave avec les réservations et les personnes attendues, la part arrivée sans appel, celles prises le soir ou le dimanche, les langues, les réponses préparées par l'assistant, le délai pour répondre et les absents. Une tâche du soir manquée se rattrape jusqu'au 3. La cave l'arrête dans Réglages, Messages (D-145, D-158, D-160).
 
 **Règles de gestion**
@@ -303,7 +304,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E6.2** Reconnaître une demande de réservation parmi les messages entrants, et ignorer le reste.
 - **E6.3** Extraire la date souhaitée, le nombre de personnes, la langue et les demandes particulières.
 - **E6.4** Vérifier les disponibilités et rédiger une réponse dans la langue du visiteur, avec un ou plusieurs créneaux proposés.
-- **E6.5** Présenter le brouillon à la cave : valider, corriger ou refuser d'un geste. Écrit dans une autre langue, il se lit aussi en français, avant l'envoi et après, tant que la cave n'a pas corrigé le texte.
+- **E6.5** Présenter le brouillon à la cave : valider, corriger ou refuser d'un geste. Écrit dans une autre langue, il se lit aussi en français, avant l'envoi et après, tant que la cave n'a pas corrigé la traduction. Elle corrige en français, l'assistant refait la traduction et la montre avant l'envoi (D-179).
 - **E6.6** Inscrire la réservation dès que le visiteur confirme.
 - **E6.7** Saisie à la voix par le vigneron : « ajoute 6 personnes samedi 15h, groupe Müller ».
 - **E6.8** Une vraie conversation avec le vigneron : il demande comme à un collègue (« on a des réservations bientôt ? »), l'assistant se souvient, questionne et cherche dans EnCave. Il prépare, la cave valide (D-143).
@@ -462,7 +463,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 | 1 | Outlook et Google Agenda | Bloquer les créneaux, afficher les réservations | E2 | En ligne, par abonnement iCal (D-100) |
 | 1 | E-mail d'envoi | Confirmations et rappels au nom de la cave | E4 | Brevo, en mode test (D-064, D-082) |
 | 1 | WordPress, Wix, HTML | Afficher le module de réservation | E5 | En ligne : code à coller, pas de connexion |
-| 1 | Gmail et Outlook (lecture) | Recevoir les demandes | E6 | Pas reliés : la cave colle le message. Interfaces publiques ; validation de sécurité par Google à prévoir |
+| 1 | Gmail et Outlook (lecture) | Recevoir les demandes | E6 | Pas reliés : la cave colle le message. D'abord le transfert vers une adresse EnCave ; l'API de Gmail demande un contrôle chaque année (D-178) |
 | 1 | WhatsApp professionnel | Recevoir les demandes, parler au vigneron | E6 | Codé, dormant jusqu'à l'application Meta d'EnCave (D-113) ; conversations facturées par Meta |
 | 1 | Prestataire de paiement | Twint, cartes, remboursements | E8 | Stripe Connect, en mode test (D-079, D-083) |
 | 2 | Fiche Google | Horaires, offres, avis | E9 | API Business Profile, gratuite ; accès à demander par Sam (`docs/technique/acces-api-google-business.md`) |
@@ -476,7 +477,7 @@ Principe : chaque intégration est un connecteur indépendant, réutilisable. L'
 ### Ce qu'il faut vérifier tôt
 
 1. **WhatsApp.** Délai et conditions pour obtenir un compte professionnel validé, et coût par conversation. C'est le point le plus long à obtenir au rang 1 : à lancer dès le début de la livraison 1.
-2. **Lecture des e-mails.** Google impose une vérification de sécurité aux applications qui lisent une boîte Gmail. Délai et coût à confirmer.
+2. ~~**Lecture des e-mails**~~ : vérifié le 28.12.2026 (D-178). Google demande un contrôle de sécurité chaque année : six semaines, sans doute 540 à 675 $ (prix non confirmé). On commence par le transfert, sans contrôle ([[recherche/lire-les-emails-2026-12-28]]).
 3. ~~**Prestataire de paiement**~~ : tranché, Stripe Connect (D-079). Reste TWINT, que Stripe valide cave par cave.
 4. **Portails du rang 2.** Un échange avec Valais/Wallis Promotion et un office du tourisme dira si une connexion est possible ou s'il faut rester sur des fiches à envoyer.
 
@@ -593,7 +594,7 @@ Ces prix comprennent la TVA (D-153).
 | --- | --- |
 | Les petites caves se contentent de « sur rendez-vous » et ne paient pas | Cave pilote d'abord ; porte à 5 caves payantes avant le rang 2 ; formule d'entrée à tester |
 | Les portails n'offrent aucune connexion | Fiche prête à envoyer et rappels ; commencer par la fiche Google, qui en offre une |
-| Validation WhatsApp ou Gmail longue | Lancer les demandes dès la livraison 1 ; l'e-mail seul suffit pour démarrer E6 |
+| Validation WhatsApp ou Gmail longue | Lancer tôt la demande WhatsApp ; pour les e-mails, commencer par le transfert (D-178) ; l'e-mail seul suffit pour démarrer E6 |
 | Erreur de l'assistant envoyée à un client | Mode brouillon par défaut ; vérification des places à l'envoi ; jeu de test |
 | Un outil de réservation généraliste fait la même chose | Se différencier par le français-allemand, les portails valaisans et l'assistant |
 | Projet mené seul, à côté d'un emploi | Livraisons courtes, une cave pilote, pas de rang lancé sans porte franchie |

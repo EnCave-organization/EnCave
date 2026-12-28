@@ -27,7 +27,11 @@ export function Histoire({ slug, langues, depart }: { slug: string; langues: Lan
         const r = await proposerHistoireCave(slug, champs.current.fr?.value ?? "", l);
         if (r.erreur) return setErreur(r.erreur);
         const champ = champs.current[l];
-        if (champ) champ.value = r.texte ?? "";
+        if (champ) {
+          champ.value = r.texte ?? "";
+          // Le formulaire apprend qu'il reste quelque chose à enregistrer.
+          champ.dispatchEvent(new Event("input", { bubbles: true }));
+        }
       }
     });
   }

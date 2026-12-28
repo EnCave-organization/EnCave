@@ -88,6 +88,7 @@ export function resteUnProprietaire(roles: Role[]): boolean {
 /** Les refus de Réglages, Équipe. Seule la clé passe dans l'adresse, jamais le texte (audit n° 12). */
 export const MESSAGES_EQUIPE = {
   demonstration: "Dans la démo, utilise une adresse d’essai en .example, par exemple lea@cave.example.",
+  sans_boite: "Une adresse en .example ne reçoit aucun e-mail : la personne n'aurait jamais son code. Écris sa vraie adresse.",
   nom: "Écris le nom de la personne.",
   email: "Cette adresse e-mail n'est pas valable.",
   role: "Choisis un rôle.",

@@ -5,10 +5,11 @@ import { seConnecter } from "./aide-connexion";
 // Section 12 — Le propriétaire télécharge ses données depuis « Mon compte », à 390 px.
 const COMPTE = "/cave/trois-murets/compte";
 
-test("le propriétaire télécharge ses réservations et ses visiteurs", async ({ page }) => {
+test("le propriétaire télécharge ses offres, ses réservations et ses visiteurs", async ({ page }) => {
   await page.goto(COMPTE);
   await expect(page.getByRole("heading", { name: "Mes données" })).toBeVisible();
   for (const [nom, fichier, entete] of [
+    ["Télécharger mes offres", "offres", "Offre;Description;Type;"],
     ["Télécharger mes réservations", "reservations", "N°;Date;Heure;Offre;"],
     ["Télécharger mes visiteurs", "visiteurs", "Nom;E-mail;Téléphone;"],
   ]) {

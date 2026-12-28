@@ -52,7 +52,7 @@ describe("places (E3.2)", () => {
   });
   it("personnes = adultes + enfants", () => expect(personnes({ adultes: 2, enfants: 3 })).toBe(5));
   it("il reste 2 places, on en demande 4", () => {
-    expect(verifierPlace({ etat: "ouvert", restantes: 2 }, 4, false)).toBe("Il reste 2 places sur ce créneau, pas 4.");
+    expect(verifierPlace({ etat: "ouvert", restantes: 2 }, 4, false)).toBe("Il reste 2 places à cette heure, pas 4.");
     expect(verifierPlace({ etat: "ouvert", restantes: 2 }, 4, true)).toBeNull();
     expect(verifierPlace({ etat: "ouvert", restantes: 4 }, 4, false)).toBeNull();
   });
@@ -166,7 +166,7 @@ describe("liste (E3.9)", () => {
 
 describe("historique", () => {
   it("dit qui a fait quoi", () => {
-    expect(libelleHistorique("creee", { forcee: true })).toBe("Réservation créée (saisie forcée)");
+    expect(libelleHistorique("creee", { forcee: true })).toBe("Réservation créée (inscrite quand même)");
     expect(libelleHistorique("annulee", { motif: "Météo" })).toBe("Annulée. Motif : météo");
     expect(libelleHistorique("modifiee", { changements: ["passée de 4 à 6 personnes"] })).toBe("Passée de 4 à 6 personnes");
     expect(libelleHistorique("devis_envoye", { prixCentimes: 5800 })).toMatch(/Prix envoyé : 58/);
@@ -218,8 +218,8 @@ describe("5.7 — glisser une réservation : l'écran dit tout de suite si le cr
     expect(refusDeplacement({ existe: true, restantes: 3, etat: "ouvert" }, 3)).toBeNull();
   });
   it("pas assez de place : le vrai nombre de places est dit (jamais « plus assez » sans chiffres)", () => {
-    expect(refusDeplacement({ existe: true, restantes: 1, etat: "ouvert" }, 3)).toBe("Il reste 1 place sur ce créneau, pas 3.");
-    expect(refusDeplacement({ existe: true, restantes: 0, etat: "complet" }, 3)).toBe("Il reste 0 place sur ce créneau, pas 3.");
+    expect(refusDeplacement({ existe: true, restantes: 1, etat: "ouvert" }, 3)).toBe("Il reste 1 place à cette heure, pas 3.");
+    expect(refusDeplacement({ existe: true, restantes: 0, etat: "complet" }, 3)).toBe("Il reste 0 place à cette heure, pas 3.");
   });
   it("créneau bloqué, fermé, occupé ou passé : son motif", () => {
     expect(refusDeplacement({ existe: true, restantes: 12, etat: "bloque" }, 2)).toBe(MESSAGES_RESERVATION.bloque);

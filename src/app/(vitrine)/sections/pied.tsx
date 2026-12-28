@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LIEN_CONDITIONS, LIEN_CONFIDENTIALITE, LIEN_CONNEXION, lienContact } from "../liens";
+import { Logo } from "@/composants/logo";
 
 export function Pied() {
   const contact = lienContact();
@@ -7,7 +8,7 @@ export function Pied() {
     <footer id="contact">
       <div className="wrap">
         <div className="row">
-          <div><a className="v-mark" href="#top">EnCave</a><p>Les réservations des caves valaisannes. Fully, Valais.</p></div>
+          <div><a className="v-mark" href="#top"><Logo complet /></a><p>Les réservations des caves valaisannes. Fully, Valais.</p></div>
           <nav aria-label="Pied de page">
             <a className="ul" href="#comment">Comment ça marche</a>
             <a className="ul" href="#demo">Démo</a>
