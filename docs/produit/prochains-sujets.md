@@ -9,7 +9,7 @@ statut: proposition, à relire par Sam
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
 > 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La suite avance en parallèle, dans une deuxième file.
-> 3. **Validée par Sam :** [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
+> 3. **La v2 est définie** ([[produit/v2]], D-181) : rien ne s'en code avant les retours de la première cave. Déjà validée : [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
@@ -28,7 +28,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-File vide depuis le 27.12.2026. Rien d'utile à coder avant la première cave, d'après le `directeur-produit` : ce qui reste attend une cave ou un geste de Sam. Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
+File vide depuis le 27.12.2026. La suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
 **Pas à coder maintenant**
 - **Attend la première cave, maquette validée :** l'alerte sur le téléphone (sujet 5).

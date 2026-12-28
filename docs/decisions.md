@@ -1270,3 +1270,12 @@ maj: 2026-12-28
 **Précise :** D-168 (point 5, pour cet e-mail seulement), D-171.
 **Décidé par :** agent, plan accepté par Sam
 **Statut :** active
+
+## D-181 · 28.12.2026 · La v2 est définie, et rien ne se code avant la première cave
+**Décision :** (1) La v2 s'appelle « EnCave dans la poche » et tient en six blocs ([[produit/v2]]) : alerte sur le téléphone, réponse préparée aux demandes du site, assistant qui modifie et annule, fiches « pas à pas », carnet en photo, souvenir de dégustation. (2) Aucun ne se code avant les retours de la première cave. (3) Chaque bloc a son signal de départ ; une demande de la cave passe devant la liste. (4) La fiche Google et les portails forment la v3, après cinq caves payantes : la porte du rang 1 ne bouge pas. (5) D'ici là, aucune maquette nouvelle de la v2. L'essai du carnet en photo, sans toucher à l'application, reste permis quand Sam envoie sa page inventée.
+**Pourquoi :** « il faudrait définir une v2 » (Sam, 27.12.2026). La v1 remplace le carnet ; la v2 raccourcit le temps entre une demande et sa réponse. Aucune vraie cave n'a parlé : coder maintenant serait parier sur des suppositions.
+**Alternatives écartées :** coder l'alerte tout de suite, recommandé par l'agent parce que trois semaines avec peu de réservations prouveront peu de choses (Sam a choisi d'attendre) ; mettre la fiche Google dans la v2.
+**Limites :** besoins venus de Sam, des agents testeurs ou supposés. Les signaux de départ sont des seuils choisis par l'agent.
+**Précise :** D-152 (point 5), D-154, D-166 et D-170 (point 3), qui restent valables.
+**Décidé par :** Sam pour les points 1 et 2 (« Oui, mais rien avant la première cave », 28.12.2026, sur la page qui propose aussi les signaux et la v3) ; agent pour le détail des signaux et le point 5.
+**Statut :** active
