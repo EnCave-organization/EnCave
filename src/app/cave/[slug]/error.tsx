@@ -4,10 +4,12 @@
  * le menu de la cave reste, avec un message clair et un bouton pour réessayer.
  */
 import { useEffect } from "react";
+import { signaler } from "@/lib/erreurs/navigateur";
 
 export default function Erreur({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    void signaler(error);
   }, [error]);
   return (
     <div className="erreur-ecran" role="alert">

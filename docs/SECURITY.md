@@ -45,6 +45,7 @@ Quelques caves pilotes, quelques dizaines de réservations par jour, un seul dé
 - **Argent :** montants en centimes entiers, appel au prestataire hors transaction, chaque avis traité une seule fois. Aucune donnée de carte ne passe par EnCave.
 - **IA :** adresse européenne d'OpenRouter, sans conservation (D-129). Envoie seulement le texte utile à la tâche.
 - **Journaux de Vercel :** n'y écris ni nom, ni adresse, ni contenu de message d'un visiteur. Journalise un code ou un identifiant plutôt que l'erreur entière.
+- **Suivi des erreurs (Sentry) :** l'événement est reconstruit champ par champ dans `src/lib/erreurs/evenement.ts`. N'y ajoute un champ qu'avec un test qui prouve qu'aucune donnée de visiteur ne sort. Pas d'enregistrement d'écran. Mode d'emploi : [[technique/suivi-erreurs]].
 - **Appel vers une adresse donnée par quelqu'un :** reprends les protections de `lire.ts`, n'écris pas un `fetch` direct.
 - **Cadres :** seul `/r/` s'affiche dans le site d'un autre.
 - **Essais :** adresses en `@example.com`, jamais les données d'une vraie cave ou d'un vrai visiteur.

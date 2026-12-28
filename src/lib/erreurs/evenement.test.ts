@@ -1,0 +1,90 @@
+import type { ErrorEvent } from "@sentry/nextjs";
+import { DrizzleQueryError } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { codeDe, dejaSignalee, ecranDe, estDuBruit, evenementSur, messageSur } from "./evenement";
+
+const PRIVE = /Marie|Favre|marie@|079|Jkf8Q2|bonjour|10\.0\.0\.7|secret/i;
+
+describe("L'écran", () => {
+  it.each([
+    ["/cave/trois-murets/reservations", "/cave/trois-murets/reservations"],
+    ["/cave/trois-murets/reservations/0197c2d4-1b7e-7c1a-9f00-3a5f0c9d1e2b", "/cave/trois-murets/reservations/[…]"],
+    ["https://encave.ch/v/trois-murets/Jkf8Q2_xPz-71LmN0aBcDeF?lang=fr#x", "/v/trois-murets/[…]"],
+    ["/r/trois-murets?email=marie@example.com", "/r/trois-murets"],
+    ["/flux/trois-murets/Jkf8Q2/reservations.ics", "/flux/trois-murets/[…]/reservations.ics"],
+    ["/r/Marie%20Favre", "/r/[…]"],
+    ["", "/"],
+  ])("%s donne %s", (adresse, attendu) => expect(ecranDe(adresse)).toBe(attendu));
+});
+
+describe("Le message", () => {
+  it("une requête refusée par la base ne montre jamais ses valeurs", () => {
+    const e = new DrizzleQueryError('insert into "visiteurs" ("nom", "email") values ($1, $2)', ["Marie Favre", "marie@example.com"], new Error("x"));
+    expect(e.message).toMatch(PRIVE);
+    expect(messageSur(e.message)).not.toMatch(PRIVE);
+    expect(messageSur(e.message)).toContain("Failed query");
+  });
+
+  it.each([
+    `invalid input syntax for type integer: "Marie Favre"`,
+    `Unexpected token 'M', "Marie Favr"... is not valid JSON`,
+    `Le visiteur « Marie Favre » est introuvable`,
+    `Key (nom)=(Marie Favre) already exists.`,
+    `Adresse refusée : marie@example.com`,
+    `Numéro +41 79 123 45 67 ou 079 123 45 67 refusé`,
+    `GET https://encave.ch/v/trois-murets/Jkf8Q2 a échoué`,
+    `Erreur\nbonjour, je suis Marie Favre`,
+    `Texte coupé : "Marie Favre, 079`,
+    `valeur 'Marie Favre' refusée`,
+  ])("%s", (m) => expect(messageSur(m)).not.toMatch(PRIVE));
+
+  it("garde ce qui sert à corriger", () => {
+    expect(messageSur("Cannot read properties of undefined (reading 'prix')")).toBe("Cannot read properties of undefined (reading 'prix')");
+    expect(messageSur("Minified React error #418; visit https://react.dev/errors/418")).toBe("Minified React error #418; visit […]");
+    expect(messageSur("L'offre n'a pas d'horaire")).toBe("L'offre n'a pas d'horaire");
+  });
+});
+
+it("l'événement part champ par champ : tout ce qui n'est pas prévu reste ici", () => {
+  const plein = {
+    type: undefined, event_id: "abc", platform: "javascript", environment: "dev", level: "error",
+    message: "bonjour", server_name: "10.0.0.7", transaction: "/v/x/Jkf8Q2",
+    user: { email: "marie@example.com", ip_address: "10.0.0.7" },
+    request: { url: "https://encave.ch/v/x/Jkf8Q2", cookies: { s: "secret" }, headers: { cookie: "secret" }, data: "bonjour" },
+    breadcrumbs: [{ message: "bonjour" }], extra: { corps: "bonjour" }, contexts: { nom: { nom: "Marie" } }, modules: { secret: "1" },
+    tags: { ecran: "/v/x/[…]", origine: "navigateur", nom: "Marie" },
+    exception: { values: [{ type: "Error", value: "refus de marie@example.com", mechanism: { type: "x", handled: true, data: { nom: "Marie" } }, stacktrace: { frames: [
+      { filename: "https://encave.ch/_next/static/chunks/a1.js?dpl=secret", function: "f", lineno: 1, colno: 2, in_app: true, vars: { nom: "Marie" }, context_line: "bonjour", pre_context: ["bonjour"] },
+      { filename: "https://encave.ch/v/x/Jkf8Q2", lineno: 3 },
+    ] } }] },
+    debug_meta: { images: [{ type: "sourcemap", code_file: "https://encave.ch/_next/static/chunks/a1.js", debug_id: "d1" }] },
+  } as unknown as ErrorEvent;
+  const sur = evenementSur(plein);
+  expect(JSON.stringify(sur)).not.toMatch(PRIVE);
+  expect(sur.exception!.values![0]).toEqual({ type: "Error", value: "refus de […]", stacktrace: { frames: [
+    { filename: "https://encave.ch/_next/static/chunks/a1.js", function: "f", lineno: 1, colno: 2, in_app: true },
+    { filename: "/v/x/[…]", function: undefined, lineno: 3, colno: undefined, in_app: undefined },
+  ] } });
+  expect(sur.tags).toEqual({ ecran: "/v/x/[…]", origine: "navigateur" });
+  expect(sur.debug_meta!.images).toHaveLength(1);
+});
+
+it("le code de la base se lit à travers les causes, jamais un texte", () => {
+  expect(codeDe(new Error("x", { cause: Object.assign(new Error("y"), { code: "23505" }) }))).toBe("23505");
+  expect(codeDe({ code: "Marie Favre" })).toBeUndefined();
+  expect(codeDe(null)).toBeUndefined();
+});
+
+it("le réseau coupé n'est pas une panne d'EnCave", () => {
+  for (const m of ["Failed to fetch", "Load failed", "Failed to load chunk /_next/a.js"]) expect(estDuBruit(new TypeError(m))).toBe(true);
+  expect(estDuBruit(new TypeError("x is not a function"))).toBe(false);
+  expect(estDuBruit(null)).toBe(false);
+});
+
+it("la même erreur part une fois par dix minutes et par écran", () => {
+  const e = new Error("panne");
+  expect(dejaSignalee(e, "/a", 0)).toBe(false);
+  expect(dejaSignalee(e, "/a", 60_000)).toBe(true);
+  expect(dejaSignalee(e, "/b", 60_000)).toBe(false);
+  expect(dejaSignalee(e, "/a", 600_000)).toBe(false);
+});

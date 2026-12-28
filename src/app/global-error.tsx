@@ -3,11 +3,11 @@
 import "./globals.css";
 import ErreurVisiteur from "./r/error";
 
-export default function ErreurGlobale({ retry }: { retry: () => void }) {
+export default function ErreurGlobale({ error, retry }: { error: unknown; retry: () => void }) {
   return (
     <html lang="fr">
       <body>
-        <ErreurVisiteur retry={retry} />
+        <ErreurVisiteur error={error} retry={retry} />
       </body>
     </html>
   );

@@ -42,6 +42,15 @@ export const PRESTATAIRES: Prestataire[] = [
     },
     ou: USA_POSSIBLE,
   },
+  {
+    nom: meme("Sentry"),
+    role: {
+      fr: "nous prévient quand un écran tombe en panne : la page, l'erreur et le type d'appareil, sans nom, contact ni message",
+      de: "meldet uns, wenn eine Seite ausfällt: die Seite, den Fehler und die Art des Geräts, ohne Namen, Kontaktdaten oder Nachrichten",
+      en: "alerts us when a screen breaks: the page, the error and the type of device, without names, contact details or messages",
+    },
+    ou: FRANCFORT,
+  },
   { nom: meme("Google (Gmail)"), role: { fr: "reçoit les e-mails adressés à EnCave", de: "empfängt die E-Mails an EnCave", en: "receives the emails sent to EnCave" }, ou: EUROPE_ET_USA },
   {
     nom: meme("Anthropic (Claude)"),
