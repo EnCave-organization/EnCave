@@ -1010,7 +1010,7 @@ maj: 2026-12-28
 **Ne change pas :** D-149 (la Suisse, Vaud en deuxième, environ cent caves) et la porte du rang 1.
 **Précise :** D-110, D-149.
 **Décidé par :** agent (chef de cave, sur les avis du `tech-lead` et du `directeur-produit`)
-**Statut :** active, à relire par Sam
+**Statut :** active, sauf le moment de dessiner le souvenir (point 1), remplacé par D-181, à relire par Sam
 
 ## D-151 · 25.12.2026 · Le lien secret de l'agenda passe dans sa propre table, l'ancienne colonne reste le temps de la bascule
 **Décision :** (1) Le jeton du flux d'agenda vit dans `flux_jetons`, cloisonnée par cave. L'application ne lit plus `caves.flux_jeton`. (2) Tant que la colonne existe, deux déclencheurs en base gardent les deux égales. (3) La colonne et les déclencheurs partent ensemble, dans une PR à part, après l'accord de Sam (D-142). (4) La sauvegarde de nuit, chiffrée, contient les jetons ; l'export d'une cave n'en contient aucun.
@@ -1029,7 +1029,7 @@ maj: 2026-12-28
 **Alternatives écartées :** garder le brouillon de l'assistant dans la base (un oui ou non suffit) ; coder les alertes sans écran d'installation (personne ne s'abonnerait) ; préparer Vaud ou l'allemand dans le code maintenant.
 **Précise :** D-145 (points 1 et 5), D-146.
 **Décidé par :** agent (chef de cave, sur les avis du `directeur-produit`, du `tech-lead` et du `planificateur`)
-**Statut :** active, sauf les points 1 et 9, remplacés par D-166
+**Statut :** active, sauf les points 1 et 9, remplacés par D-166, et l'exception du vigneron seul (point 5), précisée par D-181
 
 ## D-153 · 25.12.2026 · Les prix des abonnements comprennent la TVA
 **Décision :** 90, 190 et 390 CHF par mois, et leurs moitiés pour les caves fondatrices, sont des prix TVA comprise. Le jour où EnCave est soumis à la TVA, la cave paie le même montant.
@@ -1191,7 +1191,7 @@ maj: 2026-12-28
 **Limites :** rien n'a été essayé sur un vrai iPhone ou Android.
 **Précise :** D-145, D-152.
 **Décidé par :** Sam pour les points 1 et 2 (« Oui, annulations comprises », 27.12.2026) ; agent pour le point 3.
-**Statut :** active
+**Statut :** active, sauf l'exception du vigneron seul (point 3), précisée par D-181
 
 ## D-171 · 27.12.2026 · Les jours d'ouverture : un bouton dans la nouvelle offre, rien de coché d'avance
 **Décision :** (1) À l'étape des créneaux, un bouton « Mes jours d'ouverture » coche d'un toucher les jours où la cave reçoit. Aucun jour n'est coché d'avance. (2) Le bouton n'apparaît pas si la cave n'a pas donné ses jours, ou s'ils correspondent déjà à « Tous les jours », « En semaine » ou « Week-end ». (3) Les jours donnés à l'inscription se changent dans Réglages › Page de la cave. Les offres déjà créées ne bougent pas. (4) Aux premiers pas, rien ne change : les horaires de la première offre partent toujours de ces jours (D-099).
@@ -1269,6 +1269,15 @@ maj: 2026-12-28
 **Limites :** l'image du logo vient d'encave.ch : elle s'affiche dans les e-mails, ceux du dev compris, après la prochaine mise en production. D'ici là, le nom s'écrit à sa place.
 **Précise :** D-168 (point 5, pour cet e-mail seulement), D-171.
 **Décidé par :** agent, plan accepté par Sam
+**Statut :** active
+
+## D-181 · 28.12.2026 · La v2 est définie, et rien ne se code avant la première cave
+**Décision :** (1) La v2 s'appelle « EnCave dans la poche » et tient en six blocs ([[produit/v2]]) : alerte sur le téléphone, réponse préparée aux demandes du site, assistant qui modifie et annule, fiches « pas à pas », carnet en photo, souvenir de dégustation. (2) Aucun ne se code avant les retours de la première cave. Cette règle passe avant l'exception du vigneron seul (D-152, D-170) : pour lui, l'alerte se code dès ces premiers retours, sans attendre trois semaines. (3) Chaque bloc a son signal de départ ; une demande de la cave passe devant la liste. (4) La fiche Google et les portails forment la v3, après cinq caves payantes : la porte du rang 1 ne bouge pas. Le souvenir, lui, n'attend plus cinq caves payantes : un essai à la main réussi suffit. (5) D'ici là, aucune maquette nouvelle de la v2. L'essai du carnet en photo, sans toucher à l'application, reste permis quand Sam envoie sa page inventée.
+**Pourquoi :** « il faudrait définir une v2 » (Sam, 27.12.2026). La v1 remplace le carnet ; la v2 raccourcit le temps entre une demande et sa réponse. Aucune vraie cave n'a parlé : coder maintenant serait parier sur des suppositions.
+**Alternatives écartées :** coder l'alerte tout de suite, recommandé par l'agent parce que trois semaines avec peu de réservations prouveront peu de choses (Sam a choisi d'attendre) ; mettre la fiche Google dans la v2.
+**Limites :** besoins venus de Sam, des agents testeurs ou supposés. Les signaux de départ sont des seuils choisis par l'agent.
+**Précise :** D-150 (point 1, quand dessiner le souvenir), D-152 (point 5), D-154, D-166 et D-170 (point 3).
+**Décidé par :** Sam pour les points 1 et 2 : il a choisi « Oui, mais rien avant la première cave » sur une carte qui disait « La v2 est fixée, aucun code ne part avant les retours de la première cave » (28.12.2026). La page jointe proposait aussi la v3 et la priorité aux demandes de la cave. Agent pour les seuils, l'ordre des règles au point 2, le moment du souvenir (point 4) et le point 5.
 **Statut :** active
 
 ## D-182 · 28.12.2026 · Vitrine : hero court, cartes alignées, deux téléphones, film en « French touch »

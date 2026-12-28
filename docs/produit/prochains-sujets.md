@@ -8,8 +8,8 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La suite avance en parallèle, dans une deuxième file.
-> 3. **Validée par Sam :** [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
+> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La deuxième file, « projet », est vide : la suite attend la première cave (D-181).
+> 3. **La v2 est définie** ([[produit/v2]], D-181) : rien ne s'en code avant les retours de la première cave. Déjà validée : [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
@@ -28,7 +28,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-File vide depuis le 27.12.2026. Rien d'utile à coder avant la première cave, d'après le `directeur-produit` : ce qui reste attend une cave ou un geste de Sam. Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
+File vide depuis le 27.12.2026. La suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
 **Pas à coder maintenant**
 - **Attend la première cave, maquette validée :** l'alerte sur le téléphone (sujet 5).
@@ -50,7 +50,7 @@ File vide depuis le 27.12.2026. Rien d'utile à coder avant la première cave, d
 
 ### 5. Une réservation arrive, le téléphone du vigneron le dit
 **État :** `attend une cave`. [La maquette](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh) est validée par Sam, annulations comprises (D-170 ; source et règles pour le codeur : `docs/maquettes/alerte-telephone/`). Avis du tech lead rendu le 25.12. Dans la référence : E4.7 (D-145).
-**Quand la coder (D-152) :** maquette validée et `encave.ch` en place, car changer d'adresse fait perdre l'application installée et ses alertes. Puis on regarde trois semaines d'usage, avec la pastille « Nouvelle », en ligne depuis le 25.12.2026, car elle seule mesure les ouvertures : si la première cave ouvre huit réservations du site sur dix le jour même grâce à l'e-mail (H-53), l'alerte attend. Exception : si la cave suivante est un vigneron seul, on la code sans attendre.
+**Quand la coder (D-152) :** maquette validée et `encave.ch` en place, car changer d'adresse fait perdre l'application installée et ses alertes. Puis on regarde trois semaines d'usage, avec la pastille « Nouvelle », en ligne depuis le 25.12.2026, car elle seule mesure les ouvertures : si la première cave ouvre huit réservations du site sur dix le jour même grâce à l'e-mail (H-53), l'alerte attend. Exception : pour un vigneron seul, on la code dès les premiers retours de la première cave, jamais avant (D-181).
 
 **Le problème.** Vendredi soir, une famille de Zurich réserve pour samedi 10 h. Le vigneron est à la vigne et n'ouvre pas ses e-mails. Il l'apprend quand la voiture se gare.
 - **D'où on le sait :** le `vigneron-novice` l'a relevé le 25.12. Les alertes partent par e-mail seulement. WhatsApp attend le compte Meta.
