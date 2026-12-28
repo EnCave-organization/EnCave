@@ -64,6 +64,15 @@ it("« Classer sans répondre » sans réseau : le texte reste, et rien n'est en
   expect(action).not.toHaveBeenCalled();
 });
 
+it("« Classer sans répondre » quand un collègue est passé avant : le texte reste, à copier", async () => {
+  render(<SaisieReponse ecrire={vi.fn()} classer={async (fd) => ({ reponse: String(fd.get("reponse")), refus: "changee" })} version="v1" texte="" traduireEn={null} demande={demande} />);
+  fireEvent.change(screen.getByLabelText("Ta réponse"), { target: { value: "Oui, un parking." } });
+  fireEvent.click(screen.getByRole("button", { name: "Classer sans répondre" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Cette demande a changé entre-temps");
+  expect(screen.getByLabelText("Ta réponse")).toHaveValue("Oui, un parking.");
+  expect(screen.getByRole("button", { name: "Copier mon texte" })).toBeVisible();
+});
+
 it("EnCave mis à jour pendant la saisie : l'écran le dit au lieu de proposer un essai inutile", async () => {
   ecrire(async () => { throw new UnrecognizedActionError("absente"); });
   expect(await screen.findByRole("alert")).toHaveTextContent("EnCave vient d'être mis à jour");

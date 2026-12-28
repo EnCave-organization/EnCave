@@ -116,7 +116,7 @@ export function SaisieReponse({
   demande,
 }: {
   ecrire: Envoyer;
-  classer: (fd: FormData) => Promise<void>;
+  classer: (fd: FormData) => Promise<ReponseGardee | null>;
   /** L'empreinte de la réponse affichée (`domaine/caves/empreinte.ts`). */
   version: string;
   texte: string;
@@ -125,11 +125,7 @@ export function SaisieReponse({
   /** L'adresse de la demande, pour la rouvrir à jour. */
   demande: string;
 }) {
-  const [garde, envoyer] = useReponse(async (avant, fd) => {
-    if (!fd.has(CLASSER)) return ecrire(avant, fd);
-    await classer(fd);
-    return null;
-  });
+  const [garde, envoyer] = useReponse((avant, fd) => (fd.has(CLASSER) ? classer(fd) : ecrire(avant, fd)));
   return (
     <form action={envoyer} className="form">
       <input type="hidden" name="version" value={version} />

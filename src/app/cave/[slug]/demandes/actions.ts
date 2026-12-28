@@ -36,6 +36,7 @@ function expedierBientot(caveId: string) {
 const ERREURS = {
   vide: "vide",
   deja: "deja",
+  ouverte: "ouverte",
   changee: "changee",
   creneau: "creneau",
   traduction: "traduction",
@@ -48,6 +49,7 @@ function cleErreur(e: unknown): string | null {
   if (!(e instanceof DemandeRefusee)) return null;
   const m = e.message;
   if (m.includes("vide")) return ERREURS.vide;
+  if (m.includes("déjà ouverte")) return ERREURS.ouverte;
   if (m.includes("déjà")) return ERREURS.deja;
   if (m.includes("changé")) return ERREURS.changee;
   if (m.includes("proposé") || m.includes("confirmation")) return ERREURS.creneau;
@@ -146,6 +148,15 @@ export async function rouvrir(slug: string, id: string) {
     await rouvrirDemande(c.id, id);
     return boite(slug, id);
   }, slug);
+}
+
+/** « Classer sans répondre », sous la réponse en cours : un refus garde l'écran et le texte tapé. */
+export async function classerSansRepondre(slug: string, id: string, fd: FormData): Promise<ReponseGardee | null> {
+  const c = await exigerAccesAction(slug, "demandes");
+  return faire<ReponseGardee>(boite(slug, id), async () => {
+    await classerDemande(c.id, id, undefined, texte(fd, "version") || undefined);
+    return `${boite(slug)}?fait=classee&d=${id}`;
+  }, slug, garderTexte(texte(fd, "reponse")));
 }
 
 export async function classer(slug: string, id: string, fd: FormData) {
