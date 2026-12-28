@@ -1287,3 +1287,11 @@ maj: 2026-12-28
 **Précise :** D-095, D-097 (points 3 et 4), D-104 (musique).
 **Décidé par :** Sam (hero, alignements, musique, notification à refaire) ; agent (deux téléphones, police et bouton du film)
 **Statut :** active
+
+## D-183 · 28.12.2026 · Un formulaire envoyé deux fois : ce qui compte comme le même envoi
+**Décision :** la règle déjà en place dans le code, écrite ici. (1) **La cave** enregistre deux fois la même saisie (réseau coupé) : si le visiteur, l'offre, le jour et l'heure sont ceux du premier envoi, elle retrouve la réservation déjà créée. Si l'un d'eux a changé, rien n'est écrit, l'écran nomme la réservation arrivée la première, et un nouvel « Enregistrer » note la visite en plus. Un autre changement (nombre de personnes, remarques) n'est pas repris : la fiche dit de vérifier. La comparaison se fait avec ce qui avait été envoyé, même si un collègue a déplacé la visite depuis. (2) **Le visiteur** qui renvoie le même formulaire retrouve sa réservation, tant qu'elle est demandée, confirmée ou en paiement. Annulée, elle ne bloque pas une nouvelle réservation. En paiement, cela vaut aussi une fois les 15 minutes passées, jusqu'à la tâche du soir : il retombe alors sur le paiement expiré (point ouvert). Un formulaire dont le contenu a changé est une nouvelle demande. (3) Un double envoi est reconnu avant le contrôle des places et des limites : hors ce cas, il ne reçoit jamais « complet » à cause de lui-même.
+**Pourquoi :** D-126 disait seulement « un nouvel envoi retrouve le résultat initial ». Pris à la lettre, une cave qui corrigeait l'heure après une coupure aurait cru sa correction enregistrée.
+**Alternatives écartées :** celles de D-126 (reconnaître un double par l'e-mail et le créneau).
+**Précise :** D-126.
+**Décidé par :** agent
+**Statut :** active

@@ -1,6 +1,6 @@
 /** Morceaux d'écran des réservations (E3), partagés par la liste, la fiche, l'agenda et les visiteurs. */
 import { formaterChf } from "@/domaine/offres/format";
-import { estNouvelle, LIBELLES_STATUT, MESSAGES_RESERVATION, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { estNouvelle, libelleStatut, MESSAGES_RESERVATION, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
 import { messageDe } from "@/lib/message";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { confirmer } from "./actions";
@@ -16,8 +16,8 @@ const TONS: Record<StatutReservation, string> = {
 };
 
 /** L'état d'une réservation (design system : Pill). Une demande sur devis dit où elle en est. */
-export function Statut({ statut, devis }: { statut: StatutReservation; devis?: EtatDevis | null }) {
-  const libelle = statut === "demandee" && devis === "a_chiffrer" ? "À chiffrer" : statut === "demandee" && devis === "envoye" ? "Prix envoyé" : LIBELLES_STATUT[statut];
+export function Statut({ statut, devis, tenueJusquAu }: { statut: StatutReservation; devis?: EtatDevis | null; tenueJusquAu?: Date | null }) {
+  const libelle = statut === "demandee" && devis === "a_chiffrer" ? "À chiffrer" : statut === "demandee" && devis === "envoye" ? "Prix envoyé" : libelleStatut({ statut, tenueJusquAu }, new Date());
   return <span className={`ec-pill ${TONS[statut]}`}>{libelle}</span>;
 }
 
