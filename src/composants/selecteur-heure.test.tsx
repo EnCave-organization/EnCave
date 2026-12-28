@@ -57,3 +57,8 @@ it("chez le visiteur : par quart d'heure, dans sa langue", () => {
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "14:15" } });
   expect(bouton("14:15 wählen")).toBeEnabled();
 });
+
+it("au doigt, la feuille rouverte part de l'heure déjà choisie", () => {
+  render(<FeuilleHeure titre="Heure" depart="14:30" surChoix={() => {}} surFermeture={() => {}} />);
+  expect(bouton("14 h")).toHaveFocus();
+});

@@ -50,7 +50,10 @@ export function FeuilleHeure({
   // Avec une souris, on tape tout de suite. Au doigt, le clavier du téléphone cacherait les heures.
   useEffect(() => {
     if (window.matchMedia?.("(pointer: fine)").matches) champ.current?.select();
-    else dialogue.current?.querySelector<HTMLElement>('.sh-case[aria-pressed="true"], .sh-case')?.focus();
+    else {
+      const choisie = dialogue.current?.querySelector<HTMLElement>('.sh-case[aria-pressed="true"]');
+      (choisie ?? dialogue.current?.querySelector<HTMLElement>(".sh-case"))?.focus();
+    }
   }, []);
 
   const valider = () => {
