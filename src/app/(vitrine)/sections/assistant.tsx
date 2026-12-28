@@ -1,3 +1,4 @@
+import { Symbole } from "@/composants/logo";
 import { Icone } from "./icones";
 
 export function Assistant() {
@@ -16,7 +17,7 @@ export function Assistant() {
           </div></div>
           <span className="prep" id="prep">EnCave a préparé la réponse</span>
           <div className="reply-wrap" id="reply"><div className="nshell"><div className="ncore reply">
-            <div className="mh"><span className="av" aria-hidden="true">EC</span><div><div className="v-who">Réponse prête</div><div className="sb">En allemand, avec vos créneaux</div></div><span className="tag ai">Proposé par l&apos;IA</span></div>
+            <div className="mh"><span className="av" aria-hidden="true"><Symbole /></span><div><div className="v-who">Réponse prête</div><div className="sb">En allemand, avec vos créneaux</div></div><span className="tag ai">Proposé par l&apos;IA</span></div>
             <p className="mtxt"><span className="ty" id="reply-de" lang="de">Guten Tag Frau Keller, sehr gerne! Am Samstag haben wir noch Platz für 6 Personen. Sie können direkt hier buchen:</span></p>
             <div className="v-chips"><span className="chip">Sa 10:30</span><span className="chip">Sa 14:00</span><span className="chip link">Lien pour réserver</span></div>
             <div className="send"><span className="btn sm go" id="send"><span>Envoyer</span><span className="bub"><Icone nom="arrow" /></span></span><span className="btn sm ghost"><span>Modifier</span><span className="bub"><Icone nom="plus" /></span></span><span className="who2">Rien ne part sans vous.</span></div>

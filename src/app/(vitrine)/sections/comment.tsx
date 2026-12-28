@@ -58,7 +58,7 @@ export function Comment() {
               </div>
             </div>
             <div className="scr scr-c" role="img" aria-label="Écran de l'agenda du samedi : cinq réservations, 17 personnes, et une arrivée cochée.">
-              <div className="sh"><span className="v-t">Aujourd&apos;hui</span><span className="tag">samedi 12 déc.</span></div>
+              <div className="sh"><span className="v-t">Aujourd&apos;hui</span><span className="tag">samedi 12 juin</span></div>
               <ul className="ag">
                 <li><b>10:30</b><span className="nm">Mme Favre<small>2 pers.</small></span><span className="st"><span className="pill c">Confirmé</span><span className="pill a"><Icone nom="check" />Arrivé</span></span></li>
                 <li><b>11:30</b><span className="nm">M. Carron<small>3 pers.</small></span><span className="pill">Confirmé</span></li>

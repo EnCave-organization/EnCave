@@ -37,7 +37,7 @@ export async function mixer(dossierFilm, travail, sortie) {
   for (const [nom, args] of Object.entries(BRUITS)) {
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args, "-ar", "44100", "-ac", "2", `${travail}${nom}.wav`]);
   }
-  const entrees = ["-i", `${dossierFilm}musique/bossa-antigua-kevin-macleod.mp3`];
+  const entrees = ["-i", `${dossierFilm}musique/disco-french-touch.mp3`];
   for (const v of VOIX) entrees.push("-i", `${dossierFilm}voix/${v.fichier}`);
   for (const [nom] of REPERES) entrees.push("-i", `${travail}${nom}.wav`);
 
@@ -50,9 +50,9 @@ export async function mixer(dossierFilm, travail, sortie) {
     f.push(`[${i + 1 + VOIX.length}]volume=${gain},adelay=${ms(t)}|${ms(t)}[b${i}]`);
   });
   f.push(`${REPERES.map((_, i) => `[b${i}]`).join("")}amix=inputs=${REPERES.length}:normalize=0,apad=whole_dur=${DUREE}[bruits]`);
-  // Musique : entrée douce, fin en fondu, et baissée sous la voix (compression par la voix).
-  f.push(`[0]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:${DUREE},afade=t=in:d=1.5,afade=t=out:st=${DUREE - 3.5}:d=3.5,volume=0.55[m]`);
-  f.push(`[m][cle]sidechaincompress=threshold=0.015:ratio=8:attack=30:release=450:makeup=1[musique]`);
+  // Musique : elle entre tout de suite, finit en fondu, et baisse sous la voix (compression par la voix) sans disparaître.
+  f.push(`[0]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:${DUREE},afade=t=in:d=0.4,afade=t=out:st=${DUREE - 2.5}:d=2.5,volume=0.5[m]`);
+  f.push(`[m][cle]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=280:makeup=1[musique]`);
   f.push(`[musique][voix][bruits]amix=inputs=3:normalize=0,atrim=0:${DUREE},loudnorm=I=-16:TP=-1.5:LRA=11`);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...entrees, "-filter_complex", f.join(";"), "-ar", "44100", "-c:a", "aac", "-b:a", "128k", sortie]);
 }

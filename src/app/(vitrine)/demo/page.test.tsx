@@ -76,9 +76,10 @@ describe("« Voir une démo » (/demo, D-103)", () => {
     window.matchMedia = original;
   });
 
-  it("crédite la musique du film, comme le demande sa licence CC BY 4.0", () => {
+  it("dit d'où vient la musique du film, sans l'ancien crédit", () => {
     const { container } = render(<PageDemo />);
-    expect(texte(container.querySelector("main"))).toContain("« Bossa Antigua », Kevin MacLeod (incompetech.com), licence CC BY 4.0");
+    expect(texte(container.querySelector("main"))).toContain("Musique originale, composée avec une IA.");
+    expect(texte(container.querySelector("main"))).not.toMatch(/Bossa Antigua|CC BY/);
   });
 
   it("ne mène plus à la cave fictive, seulement à « Ouvrir ma cave »", () => {

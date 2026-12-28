@@ -81,10 +81,10 @@ test.describe("sans session", () => {
   // ce test regarde le lien lui-même, donc sans la session du projet « telephone ».
   test.use({ storageState: { cookies: [], origins: [] } });
 
-test("« Déjà client ? Se connecter » mène à /connexion, depuis le hero comme depuis le pied de page", async ({ page }) => {
+test("« Déjà client ? Se connecter » mène à /connexion depuis le pied de page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Déjà client ? Se connecter" })).toHaveCount(2);
-  await page.locator(".hero").getByRole("link", { name: "Déjà client ? Se connecter" }).click();
+  await expect(page.getByRole("link", { name: "Déjà client ? Se connecter" })).toHaveCount(1);
+  await page.getByRole("contentinfo").getByRole("link", { name: "Déjà client ? Se connecter" }).click();
   await expect(page).toHaveURL(/\/connexion$/);
 });
 
@@ -134,7 +134,6 @@ test("le prix se lit en entier : texte accessible complet, et innerText sans chi
 test("l'offre fondatrice se dit d'une seule façon, et l'essai est annoncé", async ({ page }) => {
   await page.goto("/");
   const phrase = "Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez sans interruption. Encore 5 places fondatrices.";
-  await expect(page.locator(".hero .founders")).toHaveText(phrase);
   await expect(page.locator(".found")).toContainText(phrase);
   await expect(page.locator(".found")).toContainText("Pour les caves suivantes : 30 jours d'essai, sans carte.");
   await expect(page.locator(".final .note")).toContainText(phrase);
@@ -204,6 +203,57 @@ test.describe("ordinateur", () => {
     await page.waitForTimeout(3500);
     await expect(page.locator(".scr-b .ty").first()).toContainText("Weinprobe mit 3 Weinen, 25 Franken, 1 Stunde");
     await expect(page.locator(".scr-b .ty").nth(1)).toContainText("Tasting of 3 wines, 25 francs, 1 hour");
+  });
+});
+
+test.describe("alignement des cartes sur ordinateur (Sam, 28.12.2026)", () => {
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+
+  test("forfaits et étapes ont le même haut et la même hauteur, le message et sa réponse les mêmes bords", async ({ page }) => {
+    await page.goto("/");
+    for (const [cartes, bords] of [
+      [".plan .shell", ["top", "bottom", "width"]],
+      [".plan .price", ["top"]],
+      [".way .shell", ["top", "bottom", "width"]],
+      [".mails .nshell", ["left", "right"]],
+    ] as const) {
+      const ecarts = await page.locator(cartes).evaluateAll((els, noms) => {
+        const r = els.map((e) => e.getBoundingClientRect());
+        return noms.map((n) => Math.round(Math.max(...r.map((x) => x[n])) - Math.min(...r.map((x) => x[n]))));
+      }, [...bords]);
+      expect(ecarts, cartes).toEqual(bords.map(() => 0));
+    }
+  });
+});
+
+for (const width of [320, 360, 390]) {
+  test.describe(`en-têtes de l'assistant à ${width} px`, () => {
+    test.use({ viewport: { width, height: 700 }, reducedMotion: "reduce" });
+
+    test("l'étiquette ne touche jamais le nom ni l'objet", async ({ page }) => {
+      await page.goto("/");
+      const chocs = await page.locator(".mails .mh").evaluateAll((entetes) =>
+        entetes.map((e) => {
+          const etiquette = e.querySelector(".tag")!.getBoundingClientRect();
+          return [...e.querySelectorAll(".v-who, .sb")].some((t) => {
+            const texte = document.createRange();
+            texte.selectNodeContents(t);
+            return [...texte.getClientRects()].some((r) => r.right > etiquette.left && r.left < etiquette.right && r.bottom > etiquette.top && r.top < etiquette.bottom);
+          });
+        }),
+      );
+      expect(chocs).toEqual([false, false]);
+    });
+  });
+}
+
+test.describe("thème sombre", () => {
+  test.use({ colorScheme: "dark", reducedMotion: "reduce" });
+
+  test("l'e-mail reçu par le vigneron reste écrit en foncé sur clair", async ({ page }) => {
+    await page.goto("/");
+    const couleurs = await page.locator(".notif, .notif b").evaluateAll((els) => els.map((e) => getComputedStyle(e).color));
+    expect([...new Set(couleurs)]).toEqual(["rgb(27, 23, 21)"]);
   });
 });
 
@@ -288,8 +338,6 @@ test("« Voir une démo » mène au film ; au téléphone, seul le format portra
   await page.goto("/");
   const demo = page.getByRole("link", { name: "Voir une démo" });
   await expect(demo).toBeInViewport();
-  await expect(page.locator(".hero .assure")).toHaveText("Dès 90 CHF par mois, sans commission.");
-  await expect(page.locator(".hero .assure")).toBeInViewport();
   await demo.click();
   await page.waitForURL(/\/demo$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("EnCave en une minute.");
