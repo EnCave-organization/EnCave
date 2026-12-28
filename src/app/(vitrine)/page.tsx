@@ -2,18 +2,15 @@ import type { Metadata } from "next";
 import { urlDuSite } from "@/lib/url-site";
 import { ChargeurAnimations } from "./chargeur-animations";
 import { AppelFinal } from "./sections/appel-final";
-import { Assistant } from "./sections/assistant";
 import { Barre } from "./sections/barre";
-import { Comment } from "./sections/comment";
 import { Demo } from "./sections/demo";
+import { Ensemble } from "./sections/ensemble";
 import { Faq } from "./sections/faq";
 import { Fonctions } from "./sections/fonctions";
-import { Fully } from "./sections/fully";
 import { Hero } from "./sections/hero";
 import { Sprite } from "./sections/icones";
 import { Pied } from "./sections/pied";
 import { Prix } from "./sections/prix";
-import { Vision } from "./sections/vision";
 
 const TITRE = "EnCave · Réservations de dégustations pour les caves du Valais";
 const DESCRIPTION =
@@ -47,12 +44,9 @@ export default function Accueil() {
         <Hero />
         <Fonctions />
         <Demo />
-        <Comment />
-        <Assistant />
+        <Ensemble />
         <Prix />
         <Faq />
-        <Vision />
-        <Fully />
         <AppelFinal />
       </main>
       <Pied />

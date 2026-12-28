@@ -50,15 +50,15 @@ export function Demo() {
     <section className="sec demo" id="demo">
       <div className="wrap grid">
         <div>
-          <h2 data-split>Voyez ce que voit votre visiteur.</h2>
-          <p className="lead rv">Voici la page de réservation d&apos;une cave fictive, la Cave des Trois Murets. Le film d&apos;une minute montre le reste, jusqu&apos;au jour de la visite.</p>
+          <h2 data-split>Il réserve, vous le savez tout de suite.</h2>
+          <p className="lead rv">Votre visiteur choisit son jour et son heure sur son téléphone. Un e-mail arrive sur le vôtre, avec la date et le nombre de personnes.</p>
           <div className="v-acts rv">
             <Link className="btn inv lg" href={LIEN_FILM_DEMO}>Voir le film, 1 minute<span className="bub"><Icone nom="arrow" /></span></Link>
           </div>
           <p className="note rv" style={{ marginTop: "var(--s-4)" }}>Cave fictive, aucune vraie réservation. Les e-mails partent dès la mise en service de votre cave.</p>
         </div>
         <div className="stage rv">
-          <figure className="tele">
+          <figure className="tele resa">
             <figcaption>Votre visiteur réserve</figcaption>
             <div className="shell phone-shell" style={{ borderRadius: "calc(var(--r-phone) + var(--pad-shell))" }}>
             <div className="phone" role="img" aria-label={apercu}>
@@ -82,18 +82,18 @@ export function Demo() {
           </div>
           </figure>
           <figure className="tele cave">
-            <figcaption>Vous, à la vigne</figcaption>
+            <figcaption>Vous, dimanche soir</figcaption>
             <div className="shell phone-shell" style={{ borderRadius: "calc(var(--r-phone) + var(--pad-shell))" }}>
               <div className="phone" role="img" aria-label={`Écran verrouillé du téléphone du vigneron. Un e-mail arrive, de la part de ${ALERTE_DEMO.caveNom} : ${alerte.sujet}. ${alerte.debut}`}>
                 <div className="screen verrou" aria-hidden="true">
                   <Image className="fond" src="/vitrine/hero-fully.webp" alt="" width={2000} height={1125} sizes="900px" />
                   <span className="notch"></span>
-                  <div className="v-date">jeudi 10 juin</div>
-                  <div className="v-heure">10:24</div>
+                  <div className="v-date">dimanche 6 juin</div>
+                  <div className="v-heure">20:47</div>
                   <div className="notif">
                     <span className="mail"><Icone nom="mail" /></span>
                     <div>
-                      <div className="de"><b>{ALERTE_DEMO.caveNom}</b><small>10:24</small></div>
+                      <div className="de"><b>{ALERTE_DEMO.caveNom}</b><small>20:47</small></div>
                       <p className="sujet">{alerte.sujet}</p>
                       <p className="debut">{alerte.debut}</p>
                     </div>

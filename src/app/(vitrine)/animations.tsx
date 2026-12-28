@@ -4,8 +4,8 @@
  * Le mouvement de la landing (D-095) : GSAP 3.13.0 et ScrollTrigger, importés ici et nulle part ailleurs.
  * Ce composant ne dessine rien : il anime le HTML déjà envoyé par le serveur, une fois la page affichée.
  * Reprise fidèle du script de la maquette docs/maquettes/landing/index.html (V5, retouchée par Sam).
- * Règles : transform et opacity seulement, pas d'épinglage (le téléphone « collant » est du CSS),
- * séquences de la démo et de l'assistant jouées par IntersectionObserver, rien en mouvement réduit.
+ * Règles : transform et opacity seulement, pas d'épinglage ,
+ * séquence de la démo jouée par IntersectionObserver, rien en mouvement réduit.
  */
 import { useEffect } from "react";
 import gsap from "gsap";
@@ -23,25 +23,16 @@ const CFG = {
   rise: 28,
   enter: 1.1,
   stagger: 0.07,
-  giant: 46,
   tiltY: 12,
   tiltX: 5,
   tiltMobile: 0.35,
   scrub: 0.6,
   mag: 0.32,
-  roll: 0.85,
-  rollStagger: 0.05,
-  loopHold: 3.2,
-  trace: 4.5,
-  seen: 0.3,
   seenSm: 0.15,
   veille: 0.62,
 };
 
-type Mode = "normal" | "founder";
 type Defaire = () => void;
-/** Une machine à écrire : texte entier, partie déjà écrite, partie à venir (elle garde la place). */
-type Ecriture = { plein: string; ecrit: HTMLElement; reste: HTMLElement };
 
 const $ = <T extends Element = HTMLElement>(sel: string, racine: ParentNode = document) => racine.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, racine: ParentNode = document) => Array.from(racine.querySelectorAll<T>(sel));
@@ -177,48 +168,6 @@ export default function Animations() {
         });
       }
 
-      /* ---------- machine à écrire, sans bouger la mise en page ---------- */
-      const ecritures = new WeakMap<Element, Ecriture>();
-      function prep(el: HTMLElement): Ecriture {
-        let e = ecritures.get(el);
-        if (e) return e;
-        const plein = el.textContent ?? "";
-        el.innerHTML = '<span class="to"></span><span class="tf"></span>';
-        e = { plein, ecrit: el.firstChild as HTMLElement, reste: el.lastChild as HTMLElement };
-        e.reste.textContent = plein;
-        ecritures.set(el, e);
-        return e;
-      }
-      function typeAt(tl: gsap.core.Timeline, el: HTMLElement, at: number, dur: number, live?: boolean) {
-        const e = prep(el);
-        const o = { i: 0 };
-        tl.fromTo(
-          o,
-          { i: 0 },
-          {
-            i: e.plein.length,
-            duration: dur,
-            ease: "none",
-            immediateRender: false,
-            onStart: live ? () => el.classList.add("typing") : undefined,
-            onComplete: live ? () => el.classList.remove("typing") : undefined,
-            onUpdate: () => {
-              const n = Math.round(o.i);
-              e.ecrit.textContent = e.plein.slice(0, n);
-              e.reste.textContent = e.plein.slice(n);
-            },
-          },
-          at,
-        );
-        tl.set(e.ecrit, { textContent: "" }, 0);
-      }
-      function untype(el: HTMLElement) {
-        const e = ecritures.get(el);
-        if (!e) return;
-        el.textContent = e.plein;
-        ecritures.delete(el);
-      }
-
       /* ---------- 4. démo : une réservation se joue en boucle tant que la scène est visible ---------- */
       const stage = $(".stage")!;
       const ecran = $(".stage .screen")!;
@@ -265,301 +214,16 @@ export default function Animations() {
         .to(veille, { opacity: CFG.veille, duration: 0.6, ease: "power2.inOut" }, "<.2");
       view(stage, (v) => (v ? loop.play() : loop.pause()), 0.35);
 
-      /* ---------- 5. assistant : l'e-mail s'écrit, la réponse se prépare, puis la frappe recommence ----------
-         Ordinateur : la frappe joue (e-mail ≈ 1,2 s, réponse dès ≈ 1,4 s, frappe ≈ 1,2 s). En fin de boucle, seule la frappe repart :
-         aucun bloc ne s'efface, aucun grand vide sombre.
-         Téléphone (< 900 px) : l'e-mail et la réponse restent écrits ; seuls les créneaux et le bouton « Envoyer » s'animent. */
-      function assistant(large: boolean): Defaire {
-        const mails = $("#mails")!;
-        const chips = $$(".chip", mails);
-        const send = $("#send")!;
-        const mailDe = $("#mail-de")!;
-        const replyDe = $("#reply-de")!;
-        const resetMail = () => {
-          chips.forEach((c) => c.classList.remove("lit"));
-          send.classList.remove("armed");
-        };
-        resetMail();
-        const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: CFG.loopHold, defaults: { ease: "expo.out" }, onRepeat: resetMail });
-        let t = 0;
-        if (large) {
-          gsap.set("#prep", { opacity: 0, y: 12, scale: 0.85 });
-          gsap.set("#mail-fr", { opacity: 0 });
-          gsap.set(chips, { opacity: 0.35 });
-          gsap.set(".send", { opacity: 0 });
-          typeAt(tl, mailDe, 0, 1.2, true);
-          tl.to("#mail-fr", { opacity: 1, duration: 0.5 }, 1.2).to("#prep", { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(2)" }, 1.3);
-          typeAt(tl, replyDe, 1.4, 1.2, true);
-          t = 2.7;
-        }
-        chips.forEach((c, i) => {
-          const quand = t + i * 0.28;
-          if (large) tl.to(c, { opacity: 1, duration: 0.6 }, quand);
-          tl.call(() => c.classList.add("lit"), undefined, quand);
-        });
-        if (large) tl.to(".send", { opacity: 1, duration: 0.6 }, t + 0.6);
-        tl.call(() => send.classList.add("armed"), undefined, t + 0.7);
-        tl.to({}, { duration: 0.4 }, t + 0.7);
-        const io = view(mails, (v) => (v ? tl.play() : tl.pause()), large ? 0.15 : 0.35);
-        return () => {
-          io.disconnect();
-          tl.kill();
-          resetMail();
-          [mailDe, replyDe].forEach((e) => {
-            untype(e);
-            e.classList.remove("typing");
-          });
-          gsap.set(["#prep", "#mail-fr", ".send", ...chips], { clearProps: "all" });
-        };
-      }
-
-      /* ---------- 6. prix : cascade, et chiffres qui roulent quand l'interrupteur change (état dans React) ---------- */
-      const plans = $("#plans")!;
-      const P2 = $$(".plan").map((p) => {
-        const nvEl = $(".nv", p)!;
-        const fvEl = $(".fv", p)!;
-        return { nv: $$(".dg", nvEl), fv: $$(".dg", fvEl), nvEl, fvEl, u: $(".u", p)!, was: $(".was", p)! };
-      });
-      function rouler(m: Mode, instant: boolean) {
-        const f = m === "founder";
-        P2.forEach((p) => {
-          const sortant = f ? p.nv : p.fv;
-          const entrant = f ? p.fv : p.nv;
-          const dw = p.nvEl.offsetWidth - p.fvEl.offsetWidth;
-          if (instant) {
-            gsap.set(sortant, { yPercent: -115, autoAlpha: 0 });
-            gsap.set(entrant, { yPercent: 0, autoAlpha: 1 });
-            gsap.set(p.u, { x: f ? -dw : 0 });
-            gsap.set(p.was, { opacity: f ? 1 : 0 });
-            return;
-          }
-          gsap.to(sortant, { yPercent: -115, autoAlpha: 0, duration: CFG.roll * 0.7, ease: "power3.in", stagger: CFG.rollStagger, overwrite: true });
-          gsap.fromTo(entrant, { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: CFG.roll, ease: "expo.out", stagger: CFG.rollStagger, delay: 0.25, overwrite: true });
-          gsap.to(p.u, { x: f ? -dw : 0, duration: CFG.roll, ease: "expo.out", delay: 0.2, overwrite: "auto" });
-          gsap.to(p.was, { opacity: f ? 1 : 0, duration: 0.6, ease: "power2.out" });
-        });
-      }
-      const modeActuel = (): Mode => (plans.dataset.mode === "founder" ? "founder" : "normal");
-      let modeVu = modeActuel();
-      /* l'état de départ vient de React (prix fondateur tant qu'il reste des places) : on le pose des deux côtés */
-      rouler(modeVu, true);
-      const suitMode = new MutationObserver(() => {
-        const m = modeActuel();
-        if (m === modeVu) return;
-        modeVu = m;
-        rouler(m, false);
-      });
-      suitMode.observe(plans, { attributes: true, attributeFilter: ["data-mode"] });
-      nettoyages.push(() => suitMode.disconnect());
-      const cas = gsap.from(".plan.cas", { y: 110, opacity: 0, scale: 0.95, duration: 1.3, ease: "expo.out", stagger: 0.16, clearProps: "transform", paused: true });
-      once(plans, () => cas.play(), CFG.seenSm);
-
-      /* ---------- 7. Fait à Fully : le grand texte défile de côté, sans fin, quand on le voit ---------- */
-      const gtw = gsap.fromTo("#gtrack", { xPercent: 0 }, { xPercent: -50, duration: CFG.giant, ease: "none", repeat: -1, paused: true });
-      view($(".giant")!, (v) => (v ? gtw.play() : gtw.pause()));
-
-      /* ---------- 8. Où va EnCave : une ligne se trace d'étape en étape ---------- */
-      const way = $("#way")!;
-      const wayLis = $$("li", way);
-
       /* ---------- tout ce qui dépend du défilement ou de la taille de l'écran ----------
-         split : ordinateur dont la fenêtre défile (téléphone collant, deux colonnes)
-         cards : téléphone, ou cadre trop haut pour défiler : les écrans jouent à l'arrivée
          scroll : la fenêtre défile (effets liés au défilement) */
-      const scrA = $(".scr-a")!;
-      const scrB = $(".scr-b")!;
-      const scrC = $(".scr-c")!;
-      /* Ordinateur (téléphone collant) : les textes s'écrivent, vite (jamais plus d'une seconde de texte vide).
-         Téléphone (cartes) : le texte est déjà complet, seule l'animation légère joue (onde de la dictée, coche d'arrivée). */
-      function buildA(leger: boolean) {
-        const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-        if (leger) return tl;
-        tl.from(".mic .mb", { scale: 0.6, opacity: 0, duration: 0.5 }, 0)
-          .from(".v-wave i", { scaleY: 0, opacity: 0, duration: 0.5, stagger: 0.015 }, 0.1)
-          .from(".say", { opacity: 0, y: 12, duration: 0.4 }, 0.2);
-        typeAt(tl, $(".say .ty", scrA)!, 0.4, 1.0);
-        tl.from(".made", { opacity: 0, y: 16, duration: 0.5 }, 1.5);
-        return tl;
-      }
-      function buildB(leger: boolean) {
-        const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-        if (leger) return tl;
-        const tag = $(".st-tag", scrB)!;
-        tl.from($$(".card.lang", scrB), { opacity: 0, y: 14, duration: 0.4, stagger: 0.25 }, 0);
-        typeAt(tl, $$(".ty", scrB)[0], 0.3, 0.6);
-        typeAt(tl, $$(".ty", scrB)[1], 0.7, 0.6);
-        tl.call(() => { tag.textContent = "L'IA écrit…"; }, undefined, 0.05)
-          .call(() => { tag.textContent = "Traduit"; }, undefined, 1.4)
-          .from(".pub", { opacity: 0, y: 14, duration: 0.5 }, 1.4);
-        return tl;
-      }
-      function buildC(leger: boolean) {
-        const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-        const rows = $$(".ag li", scrC);
-        if (!leger) {
-          tl.from(rows, { opacity: 0, y: -26, duration: 0.45, stagger: 0.14 }, 0).from(".v-sum", { opacity: 0, duration: 0.5 }, 0.8);
-        }
-        tl.set(".pill.c", { opacity: 1 }, 0.9)
-          .set(".pill.a", { opacity: 0 }, 0.9)
-          .to(".pill.c", { opacity: 0, duration: 0.2 }, 1.15)
-          .fromTo(".pill.a", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.2)" }, 1.2);
-        return tl;
-      }
-      function untypeAll() {
-        [$(".say .ty", scrA), ...$$(".ty", scrB).slice(0, 2)].forEach((e) => e && untype(e));
-      }
-      const howSec = $("#comment")!;
-      const stepsEl = $$(".step");
-      const textes = $(".st-tag", scrB)!;
-
-      /* téléphone collant : le CSS (position: sticky) garde le téléphone à l'écran, le script change seulement d'écran
-         quand une étape passe au milieu de la fenêtre. Aucun épinglage, aucun espaceur. */
-      function howSplit(): Defaire {
-        const phone = $(".how-phone .screen")!;
-        const scrs = [scrA, scrB, scrC];
-        const bars = $$(".prog i");
-        const cartes = $$(".step .core");
-        scrs.forEach((s) => phone.appendChild(s));
-        howSec.classList.add("split-on");
-        const tls = [buildA(false), buildB(false), buildC(false)];
-        let cur = -1;
-        function show(i: number) {
-          if (i === cur) return;
-          cur = i;
-          scrs.forEach((s, k) => s.classList.toggle("cur", k === i));
-          stepsEl.forEach((s, k) => s.classList.toggle("on", k === i));
-          bars.forEach((p, k) => p.classList.toggle("on", k <= i));
-          scrA.classList.toggle("live", i === 0);
-          tls[i].restart();
-        }
-        /* la première séquence se joue dès que le téléphone est visible */
-        const io = view($(".how-phone .stick")!, (v) => {
-          if (v && cur < 0) show(0);
-        }, 0.1);
-        /* ScrollTrigger sert ici de simple repère : l'étape qui coupe le milieu de la fenêtre est la courante */
-        const sts = stepsEl.map((el, i) =>
-          ScrollTrigger.create({ trigger: el, start: "top 50%", end: "bottom 50%", onToggle: (self) => self.isActive && show(i) }),
-        );
-        return () => {
-          io.disconnect();
-          sts.forEach((t) => t.kill());
-          tls.forEach((t) => t.kill());
-          howSec.classList.remove("split-on");
-          scrs.forEach((s, i) => {
-            cartes[i].appendChild(s);
-            s.classList.remove("live", "cur");
-          });
-          stepsEl.forEach((s) => s.classList.remove("on"));
-          bars.forEach((p) => p.classList.remove("on"));
-          untypeAll();
-          textes.textContent = "Traduit";
-          gsap.set($$(".scr *"), { clearProps: "all" });
-        };
-      }
-      /* cartes : chaque écran joue quand on le voit */
-      function howCards(): Defaire {
-        const tls = [buildA(true), buildB(true), buildC(true)];
-        const scrs = [scrA, scrB, scrC];
-        const ios = scrs.map((s, i) =>
-          view(
-            s,
-            (v) => {
-              if (v) {
-                tls[i].restart();
-                if (i === 0) s.classList.add("live");
-              } else if (i === 0) s.classList.remove("live");
-            },
-            CFG.seen,
-          ),
-        );
-        return () => {
-          ios.forEach((o) => o.disconnect());
-          tls.forEach((t) => t.kill());
-          scrs.forEach((s) => s.classList.remove("live"));
-          untypeAll();
-          textes.textContent = "Traduit";
-          gsap.set($$(".scr *"), { clearProps: "all" });
-        };
-      }
-
-      /* la ligne de « Où va EnCave » : positions des étapes le long de la ligne (mesurées) */
-      function wayGeometry() {
-        const vert = matchMedia("(max-width:899px)").matches;
-        const wr = way.getBoundingClientRect();
-        const c = wayLis.map((l) => {
-          const r = $(".node", l)!.getBoundingClientRect();
-          return vert ? r.top + r.height / 2 - wr.top : r.left + r.width / 2 - wr.left;
-        });
-        if (vert) way.style.setProperty("--tail", wr.height - c[c.length - 1] + "px");
-        else way.style.removeProperty("--tail");
-        return c.map((x) => (x - c[0]) / (c[c.length - 1] - c[0]));
-      }
-      function wayStart() {
-        way.classList.add("armed");
-        const o = { p: 0 };
-        let thr = wayGeometry();
-        function paint() {
-          way.style.setProperty("--p", String(o.p));
-          wayLis.forEach((l, i) => l.classList.toggle("on", o.p >= thr[i] - 0.004));
-        }
-        paint();
-        const onRef = () => {
-          thr = wayGeometry();
-          paint();
-        };
-        ScrollTrigger.addEventListener("refresh", onRef);
-        return {
-          o,
-          paint,
-          stop() {
-            ScrollTrigger.removeEventListener("refresh", onRef);
-            way.classList.remove("armed");
-            way.style.removeProperty("--p");
-            way.style.removeProperty("--tail");
-            wayLis.forEach((l) => l.classList.add("on"));
-          },
-        };
-      }
-
       const mm = gsap.matchMedia();
       mm.add(
         {
-          split: "(min-width:900px) and (max-height:1500px)",
-          cards: "(max-width:899px), (min-height:1501px)",
           scroll: "(max-height:1500px)",
           wide: "(min-width:900px)",
         },
         (mctx) => {
           const c = (mctx.conditions ?? {}) as Record<string, boolean>;
-          const undo: Defaire[] = [];
-
-          undo.push(c.split ? howSplit() : howCards());
-          undo.push(assistant(c.wide));
-
-          /* Où va EnCave */
-          const W = wayStart();
-          undo.push(W.stop);
-          if (c.scroll) {
-            gsap.to(W.o, {
-              p: 1,
-              ease: "none",
-              onUpdate: W.paint,
-              scrollTrigger: { trigger: way, start: c.wide ? "top 85%" : "top 65%", end: c.wide ? "top 40%" : "bottom 75%", scrub: CFG.scrub, invalidateOnRefresh: true },
-            });
-          } else {
-            const wio = view(
-              way,
-              (v, io) => {
-                if (v) {
-                  io.disconnect();
-                  gsap.to(W.o, { p: 1, duration: CFG.trace, ease: "power1.inOut", onUpdate: W.paint });
-                }
-              },
-              CFG.seenSm,
-            );
-            undo.push(() => wio.disconnect());
-          }
-
           if (c.scroll) {
             /* barre de lecture, barre du haut, photo du hero */
             gsap.to(".progress i", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: 0.2 } });
@@ -591,7 +255,6 @@ export default function Animations() {
             gsap.fromTo(".final .orb", { scale: 0.7 }, { scale: 1.15, ease: "none", stagger: 0.1, scrollTrigger: { trigger: ".final", start: "top bottom", end: "bottom bottom", scrub: true } });
             gsap.to(".final blockquote", { y: -20, ease: "none", scrollTrigger: { trigger: ".final", start: "top bottom", end: "bottom bottom", scrub: true } });
           }
-          return () => undo.forEach((f) => f());
         },
       );
       nettoyages.push(() => mm.revert());
@@ -599,7 +262,15 @@ export default function Animations() {
 
     /* recalcul quand les polices et les images sont arrivées */
     let vivant = true;
-    document.fonts?.ready.then(() => vivant && ScrollTrigger.refresh());
+    /* Arrivée avec une ancre (/#rappel depuis /demo) : le recalcul coupe le défilement doux en route, on finit le trajet d'un coup. */
+    const cible = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    document.fonts?.ready.then(() => {
+      if (!vivant) return;
+      ScrollTrigger.refresh();
+      if (!cible) return;
+      scrollTo({ top: scrollY, behavior: "instant" });
+      requestAnimationFrame(() => vivant && cible.scrollIntoView({ behavior: "instant" }));
+    });
     const auChargement = () => ScrollTrigger.refresh();
     addEventListener("load", auChargement);
 

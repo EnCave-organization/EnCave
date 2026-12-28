@@ -311,8 +311,26 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
   .vitrine .hero .in-hero{padding-top:calc(var(--nav-h) + var(--nav-top) + var(--s-7));padding-bottom:var(--s-8)}
   .vitrine .hero .sub{max-width:44ch}
   .vitrine .hero .v-acts .magz,.vitrine .hero .v-acts .btn{flex:0 0 auto}
-  .vitrine .hero h1{max-width:15ch}
+  .vitrine .hero h1{max-width:17ch;font-size:clamp(52px,5.4vw,72px)}
   .vitrine .cue{display:block;left:auto;right:var(--page-pad);bottom:var(--s-7);margin-left:0}
+}
+
+/* la réservation reçue, posée sur la photo : le premier écran montre ce qu'on achète */
+.vitrine .recu{margin-top:var(--s-6);padding:var(--s-4) var(--s-5);border-radius:var(--r-core);background:var(--core);color:var(--ink);box-shadow:var(--sh-lift)}
+.vitrine .recu .quand,.vitrine .recu .quoi{font-size:var(--fs-sm);color:var(--ink2)}
+.vitrine .recu .qui{margin-top:var(--s-1);font:var(--w-titre) var(--fs-name)/1.2 var(--ui);letter-spacing:-.01em}
+.vitrine .recu .quoi{margin-top:var(--s-1)}
+.vitrine .recu .reste{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-3);font-size:var(--fs-sm)}
+.vitrine .rappel-mail{padding:var(--s-4);border-radius:var(--r-md);background:var(--core)}
+.vitrine .rappel-mail p{color:var(--ink2);font-size:var(--fs-sm)}
+.vitrine .bento .ag .nm{font-size:var(--fs-sm)}
+.vitrine .bento .ag .nm small{font-size:var(--fs-xs)}
+@media(max-width:899px){.vitrine .tele.resa{display:none}}
+@media(max-width:899px){.vitrine .final{padding-top:calc(var(--nav-h) + var(--nav-top) + var(--s-6))}}
+@media(min-width:900px){
+  .vitrine .hero .in-hero:has(.recu){display:grid;grid-template-columns:1fr 380px;column-gap:var(--s-7)}
+  .vitrine .in-hero>*{grid-column:1}
+  .vitrine .in-hero>.recu{grid-column:2;grid-row:1/4;align-self:end;margin:0}
 }
 
 /* ============ 2. CE QUE FAIT ENCAVE : quatre cartes, alignées par rangée ============ */
@@ -657,6 +675,24 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 @keyframes rise{from{opacity:0;transform:translateY(calc(var(--rise) / 2))}to{opacity:1;transform:none}}
 @media(min-width:900px){.vitrine .faq .grid{grid-template-columns:4fr 8fr;gap:var(--s-8);align-items:start}.vitrine .qa summary{font-size:var(--fs-lg);padding:var(--s-3) var(--s-6)}.vitrine .qa .a{padding:0 var(--s-6) var(--s-6)}}
 
+/* démarrer ensemble, prix en deux cartes, demande de rappel */
+.vitrine .pas{display:grid;gap:var(--s-6);margin-top:var(--s-7)}
+.vitrine .pas .n{display:block;font:var(--w-display) var(--fs-step)/.9 var(--display);font-variant-numeric:lining-nums;color:var(--vin-ring)}
+.vitrine .fully .pas .n{color:var(--deep-ink2)}
+.vitrine .pas h3{margin-top:var(--s-4);font:var(--w-titre) var(--fs-name)/1.2 var(--ui)}
+.vitrine .pas p{margin-top:var(--s-2);max-width:34ch;color:var(--deep-ink2)}
+.vitrine .was2{margin-top:var(--s-2);font-size:var(--fs-sm);color:var(--ink2)}
+.vitrine .price .fixe{color:var(--vin-text)}
+.vitrine .prix-suite{display:grid;gap:var(--s-5);margin-top:var(--s-6);color:var(--ink2)}
+.vitrine .prix-suite p{max-width:62ch}
+.vitrine .rappel{display:grid;gap:var(--s-4);width:100%;max-width:440px;margin-top:var(--s-7);text-align:left}
+.vitrine .rappel label{display:grid;gap:var(--s-2);font-weight:600;font-size:var(--fs-sm)}
+.vitrine .rappel input{min-height:52px;padding:0 var(--s-4);border:0;border-radius:var(--r-md);background:var(--deep-ink);color:var(--on-deep-btn);font:500 var(--fs-md)/1 var(--ui)}
+.vitrine .rappel .btn{margin-top:var(--s-2)}
+.vitrine .rappel .note{max-width:none}
+.vitrine .final:has(.rappel) h2{font-size:var(--fs-h2);line-height:var(--lh-tight);max-width:16ch}
+@media(min-width:900px){.vitrine .pas{grid-template-columns:repeat(3,1fr);gap:var(--s-7)}.vitrine .plans.duo{grid-template-columns:1fr 1fr}.vitrine .prix-suite{grid-template-columns:auto 1fr;align-items:center;gap:var(--s-7)}}
+
 /* ============ 10. APPEL FINAL : cornalin profond ============ */
 .vitrine .final{position:relative;background:var(--deep);color:var(--deep-ink);overflow:clip;isolation:isolate;text-align:center}
 .vitrine .final::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(55% 50% at 50% 0%,var(--deep-orb),transparent 70%),radial-gradient(40% 40% at 90% 100%,var(--deep-orb-2),transparent 70%)}
@@ -666,6 +702,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .final h2{margin-top:0;color:var(--deep-ink);font-size:var(--fs-final);max-width:12ch;line-height:.98}
 .vitrine .final blockquote{margin-top:var(--s-7);padding:0 var(--s-2);font:var(--w-display) var(--fs-h2)/1.15 var(--display);letter-spacing:-.02em;max-width:18ch;text-wrap:balance;color:var(--deep-ink)}
 .vitrine .final .v-acts{margin-top:var(--s-7);display:flex;flex-direction:column;align-items:center;gap:var(--s-4)}
+.vitrine .final .lead{color:var(--deep-ink2);max-width:34ch}
 .vitrine .final .note{color:var(--deep-ink2);max-width:34ch}
 .vitrine footer{padding:var(--s-8) 0 var(--s-7);background:var(--paper)}
 .vitrine footer .row{display:grid;gap:var(--s-6)}
@@ -703,3 +740,5 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .pdemo-son:hover{background:#000}
 .vitrine .pdemo-son:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .vitrine .pdemo-acts{display:flex;flex-wrap:wrap;gap:var(--s-3);margin:var(--s-6) 0 var(--s-3)}
+/* les deux téléphones : même haut, chacun à sa propre hauteur */
+@media(min-width:900px){.vitrine .stage{align-items:start}.vitrine .stage .tele{margin-top:0;transform:none;align-content:start}.vitrine .stage .tele .shell{align-self:start;height:auto}}

@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { lienOuvrirCave } from "../liens";
 import { Icone } from "./icones";
 
-/** Le bouton « Ouvrir ma cave » : toujours la même adresse (liens.ts), seule la forme change. */
+/**
+ * Le bouton « Être rappelé par Sam » : il mène au formulaire de l'accueil, aussi depuis /demo.
+ */
 export function BoutonOuvrir({ classe, magnetique }: { classe: string; magnetique?: boolean }) {
   return (
-    <Link className={`btn ${classe}`} href={lienOuvrirCave()} data-mag={magnetique ? "" : undefined}>
-      Ouvrir ma cave
+    <Link className={`btn ${classe}`} href="/#rappel" data-mag={magnetique ? "" : undefined}>
+      Être rappelé par Sam
       <span className="bub">
         <Icone nom="arrow" />
       </span>

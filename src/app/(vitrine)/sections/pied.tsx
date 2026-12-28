@@ -11,11 +11,9 @@ export function Pied() {
           <div><a className="v-mark" href="#top"><Logo complet /></a><p>Les réservations des caves valaisannes. Fully, Valais.</p></div>
           <nav aria-label="Pied de page">
             <a className="ul" href="#fonctions">Ce que fait EnCave</a>
-            <a className="ul" href="#demo">Démo</a>
-            <a className="ul" href="#comment">Comment ça marche</a>
+      <a className="ul" href="#demarrer">Comment démarrer</a>
             <a className="ul" href="#prix">Prix</a>
             <a className="ul" href="#faq">Questions</a>
-            <a className="ul" href="#vision">Où va EnCave</a>
             {contact && <a className="ul" href={contact}>Parler à Sam</a>}
             <Link className="ul" href={LIEN_CONNEXION}>Déjà client ? Se connecter</Link>
           </nav>
