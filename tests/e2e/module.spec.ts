@@ -314,6 +314,7 @@ test("TWINT — les mentions légales et conditions de la cave, en allemand, dep
   await page.goto(`${R}?lang=de`);
   await page.getByRole("link", { name: "Impressum und Bedingungen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Impressum und Buchungsbedingungen" })).toBeVisible();
+  await expect(page).toHaveTitle(/^Impressum und Buchungsbedingungen · /);
   const texte = await page.locator(".mod-conditions").innerText();
   expect(texte).toContain("Schweizer Franken (CHF)");
   expect(texte).toContain("1926 Fully");

@@ -41,6 +41,29 @@ it("un collègue est passé avant : le texte reste, à copier, et la demande se 
   expect(screen.getByRole("link", { name: "Rouvrir la demande" })).toHaveAttribute("href", demande);
 });
 
+it("le texte corrigé après le refus : c'est lui qui se copie", async () => {
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+  ecrire(async (_, fd) => ({ reponse: String(fd.get("reponse")), refus: "changee" }));
+  await screen.findByRole("alert");
+  fireEvent.change(screen.getByLabelText("Ta réponse"), { target: { value: "Oui, deux parkings." } });
+  fireEvent.click(screen.getByRole("button", { name: "Copier mon texte" }));
+  await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith("Oui, deux parkings."));
+  vi.unstubAllGlobals();
+});
+
+it("« Classer sans répondre » sans réseau : le texte reste, et rien n'est envoyé au visiteur", async () => {
+  const action = vi.fn();
+  const classer = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+  render(<SaisieReponse ecrire={action} classer={classer} version="v1" texte="" traduireEn={null} demande={demande} />);
+  fireEvent.change(screen.getByLabelText("Ta réponse"), { target: { value: "Oui, un parking." } });
+  fireEvent.click(screen.getByRole("button", { name: "Classer sans répondre" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("le classement n'est pas confirmé");
+  expect(screen.getByLabelText("Ta réponse")).toHaveValue("Oui, un parking.");
+  expect(classer.mock.calls[0][0].get("version")).toBe("v1");
+  expect(action).not.toHaveBeenCalled();
+});
+
 it("EnCave mis à jour pendant la saisie : l'écran le dit au lieu de proposer un essai inutile", async () => {
   ecrire(async () => { throw new UnrecognizedActionError("absente"); });
   expect(await screen.findByRole("alert")).toHaveTextContent("EnCave vient d'être mis à jour");

@@ -16,7 +16,7 @@ import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 
 /** Rien n'est parti : pourquoi, et le texte de la cave, à remettre dans le champ. */
-export type ReponseGardee = { reponse: string; refus: "traduction" | "changee" | "deja" | "coupure" | "maj" | "panne" };
+export type ReponseGardee = { reponse: string; refus: "traduction" | "changee" | "deja" | "coupure" | "classement" | "maj" | "panne" };
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const boite = (slug: string, id?: string) => `/cave/${slug}/demandes${id ? `/${id}` : ""}`;

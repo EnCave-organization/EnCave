@@ -17,11 +17,15 @@ const REFUS: Record<ReponseGardee["refus"], { titre: string; texte: string; rouv
   traduction: { titre: "L'IA n'a pas pu traduire", texte: "Rien n'est parti et ton texte est toujours là. Réessaie dans un instant." },
   // Sans réponse, l'envoi est peut-être arrivé. Réessayer ne double rien : la version affichée ne vaut qu'une fois.
   coupure: { titre: "Le réseau a coupé : l'envoi n'est pas confirmé", texte: "Ton texte est toujours là. Réessaie quand le réseau revient : la réponse ne partira jamais deux fois." },
+  classement: { titre: "Le réseau a coupé : le classement n'est pas confirmé", texte: "Ton texte est toujours là. Réessaie quand le réseau revient." },
   panne: { titre: "Un problème est survenu de notre côté", texte: "Ton texte est toujours là. Réessaie dans un instant : la réponse ne partira jamais deux fois." },
   changee: { titre: "Cette demande a changé entre-temps", texte: "Rien n'est parti d'ici. Copie ton texte si tu veux le garder, puis rouvre la demande pour la relire.", rouvrir: true },
   deja: { titre: "Cette demande a déjà été traitée", texte: "Rien de plus n'est parti. Copie ton texte si tu veux le garder, puis rouvre la demande pour voir où elle en est.", rouvrir: true },
   maj: { titre: "EnCave vient d'être mis à jour", texte: "Rien n'est parti. Copie ton texte, puis rouvre la demande pour l'envoyer.", rouvrir: true },
 };
+
+/** Le nom du bouton « Classer sans répondre » dans le formulaire : il passe par le même garde-fou que l'envoi. */
+const CLASSER = "classer";
 
 /** L'envoi, et ce qui le fait échouer avant même d'arriver chez EnCave. */
 function useReponse(envoyer: Envoyer) {
@@ -31,7 +35,7 @@ function useReponse(envoyer: Envoyer) {
     } catch (e) {
       // Une réponse partie redirige, et la redirection arrive ici comme une erreur : elle passe d'abord.
       unstable_rethrow(e);
-      const refus = unstable_isUnrecognizedActionError(e) ? "maj" : e instanceof TypeError ? "coupure" : "panne";
+      const refus = unstable_isUnrecognizedActionError(e) ? "maj" : e instanceof TypeError ? (fd.has(CLASSER) ? "classement" : "coupure") : "panne";
       return { reponse: String(fd.get("reponse") ?? ""), refus };
     }
   }, null);
@@ -39,6 +43,8 @@ function useReponse(envoyer: Envoyer) {
 
 function Refus({ garde, demande }: { garde: ReponseGardee | null; demande: string }) {
   const alerte = useRef<HTMLDivElement>(null);
+  // La cave a pu corriger son texte après le refus : on copie ce qui est à l'écran.
+  const tape = () => alerte.current?.closest("form")?.querySelector<HTMLTextAreaElement>("textarea[name=reponse]")?.value ?? garde?.reponse ?? "";
   useEffect(() => {
     if (garde) alerte.current?.scrollIntoView?.({ block: "center" });
   }, [garde]);
@@ -54,7 +60,7 @@ function Refus({ garde, demande }: { garde: ReponseGardee | null; demande: strin
       </div>
       {rouvrir && (
         <div className="acts-ligne">
-          <Copier texte={garde.reponse} libelle="Copier mon texte" explicite />
+          <Copier texte={tape} libelle="Copier mon texte" explicite />
           {/* Un chargement complet : l'écran dépassé ne doit rien laisser derrière lui. */}
           <a className="ec-btn" href={demande}>
             Rouvrir la demande
@@ -119,7 +125,11 @@ export function SaisieReponse({
   /** L'adresse de la demande, pour la rouvrir à jour. */
   demande: string;
 }) {
-  const [garde, envoyer] = useReponse(ecrire);
+  const [garde, envoyer] = useReponse(async (avant, fd) => {
+    if (!fd.has(CLASSER)) return ecrire(avant, fd);
+    await classer(fd);
+    return null;
+  });
   return (
     <form action={envoyer} className="form">
       <input type="hidden" name="version" value={version} />
@@ -135,7 +145,7 @@ export function SaisieReponse({
         placeholder={traduireEn ? `Écris en français : l'assistant traduit en ${traduireEn} et te montre le résultat avant l'envoi.` : "Écris ta réponse."}
       />
       <div className="sh-foot" style={{ marginTop: 0 }}>
-        <button type="submit" formAction={classer} formNoValidate className="ec-btn">
+        <button type="submit" name={CLASSER} value="oui" formNoValidate className="ec-btn">
           Classer sans répondre
         </button>
         <button type="submit" className="ec-btn ec-btn--primary">
