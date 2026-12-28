@@ -146,7 +146,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 28.12.2026 — Lire les e-mails des caves : la règle de Google vérifiée
-- Relier Gmail demande un contrôle payant chaque année, pour environ une cave sur dix. On commencera par le transfert vers une adresse EnCave (D-178, [[recherche/lire-les-emails-2026-12-28]]). Aucun code : E6.1 attend une cave.
+- Relier Gmail demande un contrôle chaque année, sans doute payant, pour environ une cave sur dix. On commencera par le transfert vers une adresse EnCave (D-178, [[recherche/lire-les-emails-2026-12-28]]). Aucun code : E6.1 attend une cave.
 
 ### 28.12.2026 — Quatre finitions pour la cave et le visiteur
 - Demandes : la réponse tapée reste à l'écran quand le réseau coupe ou qu'un collègue est passé avant ; « Classer » depuis un écran dépassé ne cache plus sa réponse.
