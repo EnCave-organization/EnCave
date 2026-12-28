@@ -8,7 +8,7 @@ import { FicheOffre } from "./offres/fiche";
 import Plus from "./plus/page";
 
 const props = { params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({}) };
-vi.mock("./donnees", () => ({ initiales: () => "CV", caveOu404: vi.fn() }));
+vi.mock("./donnees", () => ({ caveOu404: vi.fn() }));
 vi.mock("@/db/demandes", () => ({ compterDemandes: () => 0 }));
 vi.mock("./offres/actions", () => ({ enregistrerFiche: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/cave/cave/plus", useRouter: () => ({ replace: vi.fn() }) }));
@@ -60,7 +60,7 @@ describe("Comment le visiteur paie, sur la fiche d'une offre", () => {
   });
   it("un brouillon retrouvé garde l'acompte choisi avant, même si la cave ne peut plus encaisser", () => {
     const cle = "encave:creation:v1:cave";
-    const plages = { heures: [], dates: [], nouvelleHeure: "", nouvelleDate: { date: "", heure: "" } };
+    const plages = { heures: [], dates: [] };
     sessionStorage.setItem(cle, JSON.stringify({ champs: [["titre", "Soirée"], ["modePaiement", "acompte"]], etape: 2, type: "degustation", modePrix: "par_personne", paiement: "acompte", modeDispo: "creneaux_fixes", plages, traductions: {} }));
     modes("sur_place", false);
     fireEvent.click(screen.getByText("Reprendre"));

@@ -22,6 +22,8 @@ import { adresse, COOKIE_SAISIE, Coquille, Erreur, Fleche, lireSaisie, prixOffre
 import { reserver } from "./actions";
 import { AvecBilan } from "./bilan";
 import { DetailVisite } from "./detail";
+import { ChampDate } from "@/composants/selecteur-date";
+import { ChampHeure } from "@/composants/selecteur-heure";
 import { Heures } from "./heures";
 import { Compteur } from "./compteur";
 import { majuscule } from "@/domaine/calendrier/format";
@@ -434,11 +436,11 @@ function Souhait({ o, etat, slug, T, min, max }: { o: OffreModule; etat: Etat; s
       <Cache etat={etat} sans={["date", "heure", "etape", "erreur"]} />
       <label className="ec-field">
         <span className="ec-label">{T.dateSouhaitee}</span>
-        <input className="ec-input" type="date" name="date" min={min} max={max} defaultValue={etat.date} required />
+        <ChampDate nom="date" libelle={T.dateSouhaitee} aujourdhui={min} min={min} max={max} valeurInitiale={etat.date} textes={T.choix} requis />
       </label>
       <label className="ec-field">
         <span className="ec-label">{T.heureSouhaitee}</span>
-        <input className="ec-input" type="time" name="heure" step={900} defaultValue={etat.heure} required />
+        <ChampHeure nom="heure" libelle={T.heureSouhaitee} pas={15} valeurInitiale={etat.heure} textes={T.choix} requis />
       </label>
       <p className="mod-hint">{T.minMax(Math.max(1, o.personnesMin), o.personnesMax)}</p>
       <div className="mod-foot">

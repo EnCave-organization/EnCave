@@ -9,7 +9,7 @@ import { caveOu404 } from "./donnees";
 
 const props = { params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({}) };
 const cave = { slug: "cave", nom: "Cave", validation: "validee", demonstration: false, acces: { role: "proprietaire", nom: "Claire" } };
-vi.mock("./donnees", () => ({ initiales: () => "CV", caveOu404: vi.fn(() => cave) }));
+vi.mock("./donnees", () => ({ caveOu404: vi.fn(() => cave) }));
 vi.mock("@/db/demandes", () => ({ compterDemandes: () => 0 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/cave/cave/plus",

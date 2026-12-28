@@ -1,3 +1,4 @@
+import { initiales } from "@/domaine/caves/initiales";
 import type { Metadata } from "next";
 import { PageVisiteur } from "@/app/memoire-visiteur";
 import { InfosPratiques, Lieu, styleCave } from "@/app/r/[slug]/commun";
@@ -67,7 +68,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
     <PageVisiteur className="visiteur" lang={l} style={styleCave(cave)}>
       <header className="visiteur-cave">
         <span className="m-logo" aria-hidden="true">
-          {cave.nom.trim().charAt(0).toUpperCase()}
+          {initiales(cave.nom)}
         </span>
         <div>
           <b>{cave.nom}</b>

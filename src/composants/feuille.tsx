@@ -5,11 +5,13 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Icone } from "./icones";
 
-export function Feuille({ titre, boutonFermer, surFermeture, reference, children }: {
+export function Feuille({ titre, boutonFermer, surFermeture, reference, dans, children }: {
   titre: string;
   boutonFermer: string;
   surFermeture: () => void;
   reference?: RefObject<HTMLDialogElement | null>;
+  /** L'élément qui porte les couleurs et la langue à suivre (la page d'une cave) ; sinon la page entière. */
+  dans?: Element | null;
   children: ReactNode;
 }) {
   const idTitre = useId();
@@ -49,6 +51,6 @@ export function Feuille({ titre, boutonFermer, surFermeture, reference, children
         {children}
       </div>
     </dialog>,
-    document.body,
+    dans ?? document.body,
   );
 }

@@ -35,7 +35,7 @@ maj: 2026-12-28
 **Agents**
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Correctifs du test de Sam (28.12.2026)** : lot 1 fait (D-179). Lot 2 : dates et heures, page du jour, logo, carnet, boutons. Lot 3, maquette d'abord : aide qui répond à tout, EnCave sur son site, prévenir les clients d'une fermeture, parler d'événements plutôt que d'heures.
+- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Reste le lot 3, maquette d'abord : aide qui répond à tout, EnCave sur son site, prévenir les clients d'une fermeture, parler d'événements plutôt que d'heures.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -146,6 +146,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 28.12.2026 — Les correctifs du test de Sam
+- 17 étapes à corriger sur 59, en deux lots. Ce qui trompait : un événement confirmé tout seul, une erreur qui restait, une réponse impossible à corriger en français (D-179). Ce qui gênait : les champs d'heure du navigateur, partout remplacés (D-180), la page du jour décalée, le bouton « Enregistrer » introuvable dans les réglages.
+- Leçon : une étape de test nomme l'offre, le jour, l'heure et l'endroit où toucher.
+
 ### 28.12.2026 — Lire les e-mails des caves : la règle de Google vérifiée
 - Relier Gmail demande un contrôle chaque année, sans doute payant, pour environ une cave sur dix. On commencera par le transfert vers une adresse EnCave (D-178, [[recherche/lire-les-emails-2026-12-28]]). Aucun code : E6.1 attend une cave.
 
@@ -163,14 +167,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - File « projet » : maquette de l'alerte sur le téléphone validée par Sam, annulations comprises (D-170). Dans « Mon compte », la cave télécharge aussi ses offres (D-169) : les conditions le promettaient.
 - Nouvelle offre : « Mes jours d'ouverture » coche les jours de la cave d'un toucher, rien n'est coché d'avance (D-171). Trois finitions venues des testeurs : toute la ligne d'un visiteur ouvre sa fiche, une demande refusée ne se dit plus « annulée », et le calendrier explique ses jours grisés. La file « projet » est vide.
 
-### 27.12.2026 — Le logo d'EnCave
-- Sam : « ouais c'est top ». Le logo reste sur le dev jusqu'à ce qu'il demande une mise en production (D-174).
-- Sam a choisi le logo (le C est la trace d'un verre de vin) et l'a voulu partout (D-168) : vitrine, application, connexion, onglet, icône de téléphone, partage, e-mails aux caves. Les grands titres de la vitrine passent en Young Serif.
-- Reste : regarder les registres des marques avant d'imprimer ou de déposer ; refaire le film de `/demo` avec le logo.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 27.12.2026 — Le logo d'EnCave, choisi par Sam, est partout (D-168). Reste : les registres des marques avant d'imprimer, et le film de `/demo`.
 - 27.12.2026 — encave.ch et le dev séparés avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde à part, Trois Murets hors d'encave.ch.
 - 27.12.2026 — Sam a validé le pack des premières caves (D-166, [[produit/mvp]]), avec deux files de codeurs. Il suit [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), que chaque nouveauté mergée met à jour (D-176, [[technique/page-roadmap]]).
 - 27.12.2026 — Ce que trois assistants IA disent des caves pilotes : aucune n'est proposée (D-165, [[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.

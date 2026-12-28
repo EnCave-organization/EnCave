@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirDate, creerOffreEnEtapes, jourOuvert } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes, jourOuvert, taperHeure } from "./aide-offre";
 
 // Parcours E2 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -35,7 +35,8 @@ test("une offre publiée sans créneau devient réservable en cochant une heure"
   // E2.1 : une heure pour tous les jours, puis on décoche le dimanche dans la grille.
   const ajout = page.getByRole("form", { name: "Ajouter une heure" });
   for (const j of ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]) await ajout.getByText(j, { exact: true }).click();
-  await ajout.getByLabel("Heure").fill("11:00");
+  await ajout.getByRole("button", { name: /^Heure :/ }).click();
+  await taperHeure(page, "11:00");
   await ajout.getByRole("button", { name: "Ajouter cette heure" }).click();
   await expect(page.getByText(`« ${titre} » est maintenant réservable.`)).toBeVisible();
   await expect(page.getByText("Personne ne peut la réserver")).toHaveCount(0);
@@ -59,7 +60,8 @@ test("dates précises, puis sur demande", async ({ page }) => {
   const ajout = page.getByRole("form", { name: "Ajouter une date" });
   const dans10Jours = jourOuvert(10);
   await choisirDate(page, "Date", dans10Jours);
-  await ajout.getByLabel("Heure").fill("19:00");
+  await ajout.getByRole("button", { name: /^Heure :/ }).click();
+  await taperHeure(page, "19:00");
   await ajout.getByRole("button", { name: "Ajouter la date" }).click();
   await expect(page.getByText(`« ${titre} » est maintenant réservable.`)).toBeVisible();
   const prochains = page.getByRole("region", { name: "Prochains créneaux" });

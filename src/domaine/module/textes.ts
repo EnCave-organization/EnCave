@@ -3,6 +3,7 @@
  * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`). Règle E4 : un visiteur germanophone
  * ne lit aucun mot de français, donc chaque libellé existe dans les trois langues.
  */
+import type { TextesChoix } from "@/composants/textes-choix";
 import type { Langue } from "@/domaine/offres/choix";
 import { delai, delaiInnert } from "@/domaine/notifications/textes";
 import type { RefusEnLigne } from "./regles";
@@ -78,6 +79,8 @@ export type TextesModule = {
   envoyerDemande: string;
   dateSouhaitee: string;
   heureSouhaitee: string;
+  /** Le calendrier et le choix de l'heure d'une offre sur demande. */
+  choix: TextesChoix;
   envies: string;
   fait: string;
   faitTexte: string;
@@ -171,6 +174,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envoyerDemande: "Envoyer la demande",
     dateSouhaitee: "Date souhaitée",
     heureSouhaitee: "Heure souhaitée",
+    choix: {
+      locale: "fr-CH", fermer: "Fermer", moisPrecedent: "Mois précédent", moisSuivant: "Mois suivant", choisirDate: "Choisir une date", choisirHeure: "Choisir l'heure",
+      aujourdhui: "aujourd'hui", indisponible: "indisponible", heures: "Heure", minutes: "Minutes", taper: "Taper l'heure, par exemple 14:30", valider: "Choisir {heure}",
+    },
     envies: "Vos envies",
     fait: "C'est réservé",
     faitTexte: "La confirmation arrive par e-mail, avec le lieu, l'heure et un fichier pour votre agenda.",
@@ -269,6 +276,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envoyerDemande: "Anfrage senden",
     dateSouhaitee: "Gewünschtes Datum",
     heureSouhaitee: "Gewünschte Uhrzeit",
+    choix: {
+      locale: "de-CH", fermer: "Schliessen", moisPrecedent: "Vorheriger Monat", moisSuivant: "Nächster Monat", choisirDate: "Datum wählen", choisirHeure: "Uhrzeit wählen",
+      aujourdhui: "heute", indisponible: "nicht verfügbar", heures: "Stunde", minutes: "Minuten", taper: "Uhrzeit eingeben, zum Beispiel 14:30", valider: "{heure} wählen",
+    },
     envies: "Ihre Wünsche",
     fait: "Ihre Buchung ist bestätigt",
     faitTexte: "Die Bestätigung kommt per E-Mail, mit Ort, Uhrzeit und einer Datei für Ihren Kalender.",
@@ -367,6 +378,10 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     envoyerDemande: "Send request",
     dateSouhaitee: "Preferred date",
     heureSouhaitee: "Preferred time",
+    choix: {
+      locale: "en-GB", fermer: "Close", moisPrecedent: "Previous month", moisSuivant: "Next month", choisirDate: "Choose a date", choisirHeure: "Choose a time",
+      aujourdhui: "today", indisponible: "unavailable", heures: "Hour", minutes: "Minutes", taper: "Type the time, for example 14:30", valider: "Choose {heure}",
+    },
     envies: "Your wishes",
     fait: "You're booked",
     faitTexte: "A confirmation email is on its way, with the place, the time and a calendar file.",

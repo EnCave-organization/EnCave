@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { jourOuvert } from "./aide-offre";
+import { jourOuvert, ajouterHeure } from "./aide-offre";
 
 const cave = "/cave/trois-murets";
 
@@ -27,9 +27,7 @@ test("créneaux au pouce et dernière ligne au-dessus des actions", async ({ pag
   await suite.click();
   await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
   await suite.click();
-  const heure = page.getByLabel("Heure à ajouter");
-  await heure.fill("14:00");
-  await heure.blur();
+  await ajouterHeure(page, "14:00");
   await expect(page.locator(".cr-jour")).toHaveCount(7);
   await verifier(page, ".cr-jour,.creneaux-saisie .ec-seg label");
   const lignes = await page.locator(".creneaux-saisie .ec-seg label").evaluateAll(els => els.map(el => el.getBoundingClientRect().top));

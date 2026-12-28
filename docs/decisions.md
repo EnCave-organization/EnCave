@@ -1261,3 +1261,12 @@ maj: 2026-12-28
 **Refusé par Sam (étape 7.2) :** dire avant l'envoi du code qu'une adresse n'a plus d'accès. N'importe qui saurait alors qui utilise EnCave.
 **Décidé par :** agent, plan accepté par Sam (« tu peux lancer le lot 1 et 2 »).
 **Statut :** active
+
+## D-180 · 28.12.2026 · L'heure se choisit comme la date, dans la feuille d'EnCave
+**Décision :** (1) Plus aucun champ de date ou d'heure du navigateur : `SelecteurHeure` rejoint `SelecteurDate` dans l'application et sur la page du visiteur, dans sa langue et aux couleurs de la cave. Au doigt, l'heure puis les minutes ; au clavier, « 1430 » et Entrée. (2) Dans une offre, « Ajouter une heure » et « Ajouter une date » ouvrent le choix ; une date se voit dès qu'elle est choisie, même sans son heure. (3) Les jours se choisissent avant l'heure : un raccourci touché vaut aussi pour les heures ajoutées ensuite. Rien n'est coché d'avance (D-171). (4) L'e-mail du code de connexion porte le vrai logo, en image, avec le nom en clair si la boîte la bloque.
+**Pourquoi :** test de Sam, 28.12.2026 : « le date et time picker sont toujours ceux par défaut et dégueulasse ».
+**Alternatives écartées :** une bibliothèque de dates (poids au téléphone, autre style) ; une roue qui défile (lente à la souris, difficile au lecteur d'écran) ; l'heure ajoutée seule après un court silence (Sam ne voyait pas ce qui se passait).
+**Limites :** l'image du logo vient d'encave.ch : elle s'affiche dans les e-mails, ceux du dev compris, après la prochaine mise en production. D'ici là, le nom s'écrit à sa place.
+**Précise :** D-168 (point 5, pour cet e-mail seulement), D-171.
+**Décidé par :** agent, plan accepté par Sam
+**Statut :** active

@@ -6,6 +6,24 @@ import { expect, type Page } from "@playwright/test";
  */
 export async function choisirDate(page: Page, libelle: string, date: string) {
   await page.getByRole("button", { name: new RegExp(`^${libelle} :`) }).click();
+  await toucherJour(page, date);
+}
+
+/** Tape une heure dans la feuille maison déjà ouverte (composants/selecteur-heure.tsx) et la valide. */
+export async function taperHeure(page: Page, heure: string) {
+  await page.locator("dialog[open]").getByRole("textbox").fill(heure);
+  await page.getByRole("button", { name: `Choisir ${heure}` }).click();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+}
+
+/** Ajoute une heure régulière à une nouvelle offre. */
+export async function ajouterHeure(page: Page, heure: string) {
+  await page.getByRole("button", { name: "Ajouter une heure" }).click();
+  await taperHeure(page, heure);
+}
+
+/** Choisit un jour dans le calendrier ouvert. */
+async function toucherJour(page: Page, date: string) {
   const jour = page.locator(`dialog[open] [data-date="${date}"]`);
   for (let i = 0; i < 36 && !(await jour.count()); i++) await page.getByRole("button", { name: "Mois suivant" }).click();
   await jour.click();
@@ -30,9 +48,8 @@ export async function creerOffreEnEtapes(
   await continuer();
   await expect(page.getByRole("heading", { name: "Les créneaux" })).toBeVisible();
   for (const heure of o.heures ?? []) {
-    // L'heure s'ajoute toute seule (3.2), sans aucun jour : on coche tous les jours, comme avant.
-    await page.getByLabel("Heure à ajouter").fill(heure);
-    await page.getByLabel("Heure à ajouter").blur();
+    // Aucun jour n'est coché d'avance : on les coche tous.
+    await ajouterHeure(page, heure);
     for (const jour of ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]) {
       await page.getByRole("button", { name: `${jour} ${heure}` }).click();
     }
@@ -41,10 +58,10 @@ export async function creerOffreEnEtapes(
   if (o.dates?.length) {
     await page.getByText("Dates précises", { exact: true }).click();
     for (const d of o.dates) {
-      await choisirDate(page, "Date à ajouter", d.date);
-      await page.getByLabel("Heure de cette date").fill(d.heure);
-      await page.getByLabel("Heure de cette date").blur();
-      await expect(page.getByRole("button", { name: /^Date à ajouter : Choisir la date/ })).toBeVisible();
+      await page.getByRole("button", { name: "Ajouter une date" }).click();
+      await toucherJour(page, d.date);
+      await expect(page.locator("dialog[open]").getByRole("textbox")).toBeVisible();
+      await taperHeure(page, d.heure);
     }
   }
   await continuer();

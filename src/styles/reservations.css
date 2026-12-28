@@ -15,12 +15,15 @@
 .nb-heure small{margin-left:4px;color:var(--ink-3);font-weight:500}
 .nb-heure.is-plein small{color:var(--danger-text)}
 /* E3 — « Autre heure » : le champ sous les pastilles, pas plus large qu'une heure. */
-.nb-libre{max-width:160px;margin-top:var(--space-2)}
+.nb-libre{max-width:220px;margin-top:var(--space-2)}
 .chips label.ec-chip{display:inline-flex;align-items:center}
 .chips label.ec-chip input{position:absolute;opacity:0;pointer-events:none}
 .chips label.ec-chip:has(input:focus-visible){outline:2px solid var(--brand-text);outline-offset:2px}
 .ec-chip.is-lien{display:inline-flex;align-items:center;text-decoration:none}
 .ec-chip.is-lien[aria-current=true]{border-color:var(--brand-text);background:var(--brand-tint);color:var(--brand-text);font-weight:600}
+.carnet-coche{display:grid;gap:var(--space-2)}
+.carnet-coche .forcer{margin-top:0}
+.carnet-coche .ec-help{color:inherit}
 .forcer{display:flex;gap:var(--space-3);align-items:center;margin-top:var(--space-3);font-weight:600}
 .forcer input{width:20px;height:20px;accent-color:var(--brand)}
 .nb-options{display:grid;gap:var(--space-2)}

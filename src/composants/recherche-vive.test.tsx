@@ -85,3 +85,12 @@ it("revenir à la recherche affichée pendant qu'une autre charge la redemande",
   attendre();
   expect(replace.mock.calls.map((c) => c[0])).toEqual(["/liste?q=Mul&f=toutes", "/liste?q=Mu&f=toutes"]);
 });
+
+it("une recherche abandonnée en route se relance avec Entrée", () => {
+  render(vue());
+  taper("Muller");
+  attendre();
+  // Un filtre a pris la place : l'adresse n'a jamais reçu « Muller ».
+  fireEvent.submit(screen.getByRole("search"));
+  expect(replace).toHaveBeenCalledTimes(2);
+});

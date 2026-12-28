@@ -1,9 +1,10 @@
 "use client";
 /** Pas 3 : choisir les jours, ajouter ou retirer des heures ; le résumé se met à jour sous les yeux. */
 import { useState } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Plus, X } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
+import { FeuilleHeure } from "@/composants/selecteur-heure";
 import { resumeCreneaux } from "@/domaine/inscription/resume-creneaux";
 import { enregistrerHoraires } from "../actions";
 
@@ -12,9 +13,9 @@ type JourSemaine = { jour: number; nom: string; court: string };
 export function FormulaireHoraires({ slug, offreId, joursSemaine, jours: joursDepart, heures: heuresDepart, dureeMinutes, places }: { slug: string; offreId: string; joursSemaine: readonly JourSemaine[]; jours: number[]; heures: string[]; dureeMinutes: number; places: number }) {
   const [jours, setJours] = useState<number[]>(joursDepart);
   const [heures, setHeures] = useState<string[]>(heuresDepart);
-  const [nouvelle, setNouvelle] = useState("16:00");
+  const [ajout, setAjout] = useState(false);
   const basculer = (j: number) => setJours((l) => (l.includes(j) ? l.filter((x) => x !== j) : [...l, j].sort()));
-  const ajouter = () => nouvelle && !heures.includes(nouvelle) && setHeures((l) => [...l, nouvelle].sort());
+  const ajouter = (h: string) => setHeures((l) => (l.includes(h) ? l : [...l, h].sort()));
   return (
     <form action={enregistrerHoraires.bind(null, slug, offreId)} className="form pas-form">
       <fieldset className="ec-field pas-groupe">
@@ -43,15 +44,11 @@ export function FormulaireHoraires({ slug, offreId, joursSemaine, jours: joursDe
             </li>
           ))}
         </ul>
-        <div className="pas-ajout">
-          <label className="ec-field">
-            <span className="ec-label">Ajouter une heure</span>
-            <input className="ec-input" type="time" value={nouvelle} onChange={(ev) => setNouvelle(ev.target.value)} />
-          </label>
-          <button type="button" className="ec-btn" onClick={ajouter}>
-            Ajouter
-          </button>
-        </div>
+        <button type="button" className="ec-btn cr-ajout" aria-haspopup="dialog" onClick={() => setAjout(true)}>
+          <Icone icone={Plus} />
+          Ajouter une heure
+        </button>
+        {ajout && <FeuilleHeure titre="Ajouter une heure" surChoix={ajouter} surFermeture={() => setAjout(false)} />}
       </div>
       <p className="pas-resume" role="status" aria-live="polite">
         {resumeCreneaux({ jours, heures, dureeMinutes, places })}

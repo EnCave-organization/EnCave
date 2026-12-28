@@ -3,6 +3,7 @@ import { Calendar, Check, ChevronLeft, Info, Plus, Trash2 } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { ChampDate } from "@/composants/selecteur-date";
+import { ChampHeure } from "@/composants/selecteur-heure";
 import { Toast } from "@/composants/toast";
 import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
@@ -162,7 +163,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                       </div>
                     </fieldset>
                     <div className="optadd">
-                      <input className="ec-input cr-champ-heure" type="time" name="heure" required aria-label="Heure" />
+                      <ChampHeure nom="heure" libelle="Heure" requis />
                       <button type="submit" className="ec-btn">
                         <Icone icone={Plus} />
                         Ajouter cette heure
@@ -204,7 +205,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                     {cache}
                     {avantChamp}
                     <ChampDate nom="date" libelle="Date" vide="Choisir la date" aujourdhui={aujourdhui} min={aujourdhui} requis />
-                    <input className="ec-input cr-champ-heure" type="time" name="heure" required aria-label="Heure" />
+                    <ChampHeure nom="heure" libelle="Heure" requis />
                     <button type="submit" className="ec-btn">
                       <Icone icone={Plus} />
                       Ajouter la date

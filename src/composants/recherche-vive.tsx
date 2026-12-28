@@ -53,7 +53,8 @@ export function RechercheVive({
   function chercher(valeur: string) {
     clearTimeout(minuterie.current);
     const q = valeur.trim();
-    if (q === demande) return;
+    // Une recherche abandonnée en route (un filtre touché entre-temps) n'est ni affichée ni en cours : elle se relance.
+    if (q === demande && (enCours || q === texte)) return;
     setDemande(q);
     demarrer(() => router.replace(q ? `${adresse}?${new URLSearchParams({ q, ...parametres })}` : adresse, { scroll: false }));
   }
