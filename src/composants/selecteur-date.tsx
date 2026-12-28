@@ -11,6 +11,7 @@
  *  - `FeuilleCalendrier` : la feuille seule, quand l'écran a son propre bouton (la pastille « Plus tard » de la saisie).
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { ChampRequis } from "./champ-requis";
 import { Feuille } from "./feuille";
 import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -195,7 +196,7 @@ export function SelecteurDate({
   surChangement: (date: DateLocale) => void;
   requis?: boolean;
   vide?: string;
-  /** Un bouton pour revenir à « aucune date » (un filtre). */
+  /** Un filtre : une croix revient à « aucune date » et relance le formulaire, la liste suit tout de suite. */
   effacable?: boolean;
   textes?: TextesChoix;
 }) {
@@ -203,6 +204,11 @@ export function SelecteurDate({
   const boite = useRef<HTMLSpanElement>(null);
   const [pose, setPose] = useState<Element | null>(null);
   const choisie = valeur && estDateLocale(valeur) ? valeur : undefined;
+  const effacer = () => {
+    // Le champ caché doit être vide avant l'envoi.
+    flushSync(() => surChangement(""));
+    boite.current?.closest("form")?.requestSubmit();
+  };
   const complet = choisie ? (textes ? ecrire(choisie, textes.locale, JOUR_COMPLET) : libelleJour(choisie)) : vide;
   /** À l'écran, court (deux champs se partagent une ligne de téléphone) ; l'année seulement quand ce n'est pas la nôtre. */
   const court = choisie && textes ? ecrire(choisie, textes.locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : choisie ? avecAnnee(libelleJourRelatif(choisie, bornes.aujourdhui), choisie, bornes.aujourdhui) : vide;
@@ -213,7 +219,7 @@ export function SelecteurDate({
         <span className="sd-champ-texte">{court}</span>
       </button>
       {effacable && choisie && (
-        <button type="button" className="ec-btn ec-btn--icon sd-effacer" aria-label={`Effacer : ${libelle}`} onClick={() => surChangement("")}>
+        <button type="button" className="ec-btn ec-btn--icon sd-effacer" aria-label={`Effacer : ${libelle}`} onClick={effacer}>
           <Icone icone={X} />
         </button>
       )}

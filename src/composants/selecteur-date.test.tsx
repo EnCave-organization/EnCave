@@ -105,9 +105,14 @@ it("chez le visiteur, le calendrier parle sa langue", () => {
   expect(screen.getByRole("button", { name: /^Preferred date : Saturday/ })).toBeVisible();
 });
 
-it("un filtre s'efface d'un toucher", () => {
-  const { container } = render(<ChampDate nom="d" libelle="Filtrer par date" vide="Toutes les dates" valeurInitiale="2026-12-12" aujourdhui="2026-12-05" effacable />);
+it("un filtre s'efface d'un toucher, et la liste suit : le formulaire part avec une date vide", () => {
+  const envois: FormDataEntryValue[] = [];
+  render(
+    <form onSubmit={(e) => (e.preventDefault(), envois.push(new FormData(e.currentTarget).get("d")!))}>
+      <ChampDate nom="d" libelle="Filtrer par date" vide="Toutes les dates" valeurInitiale="2026-12-12" aujourdhui="2026-12-05" effacable />
+    </form>,
+  );
   fireEvent.click(screen.getByRole("button", { name: "Effacer : Filtrer par date" }));
-  expect(container.querySelector<HTMLInputElement>('input[name="d"]')!.value).toBe("");
+  expect(envois).toEqual([""]);
   expect(screen.getByRole("button", { name: "Filtrer par date : Toutes les dates" })).toBeVisible();
 });
