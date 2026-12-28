@@ -12,7 +12,7 @@ import { avecCave, type Base } from "./client";
 import { ajouterMembre, demanderCode, listerMembres, verifierCode } from "./connexion";
 import { envoyerPourCave } from "./notifications";
 import { trouverCave } from "./offres";
-import { caves, membres, messagesVisiteur, reservations, visiteurs } from "./schema";
+import { caves, fermetures, membres, messagesVisiteur, reservations, visiteurs } from "./schema";
 import { demoReglee, remettreDemoAZero, RemiseRefusee, semer } from "./seed";
 
 vi.mock("@/connecteurs/brevo/client", () => ({ envoyerEmail: vi.fn(async () => ({ id: "1" })) }));
@@ -203,4 +203,15 @@ describe("la commande du build", () => {
     expect(lancer({ ENCAVE_DEMO_SLUG: SLUG })).toMatchObject({ code: 1, sortie: expect.stringContaining("ENCAVE_DEMO_EMAIL") });
     expect(lancer({})).toMatchObject({ code: 0, sortie: expect.stringContaining("pas de cave de démonstration") });
   });
+});
+
+it("semée un 29 décembre, la démo ne pose que la fermeture à venir", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-29T09:00:00Z") });
+  try {
+    const id = await semer(b, { reset: true });
+    const posees = await avecCave(id, (tx) => tx.select({ motif: fermetures.motif }).from(fermetures), b);
+    expect(posees.map((f) => f.motif)).toEqual(["Vacances de carnaval"]);
+  } finally {
+    vi.useRealTimers();
+  }
 });
