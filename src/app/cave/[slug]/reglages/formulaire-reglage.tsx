@@ -81,7 +81,7 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
         </ARecharger>
       )}
       {/* Un réglage changé en haut d'un long formulaire : le bouton suit à l'écran, il ne se cherche plus. */}
-      <div className={aEnregistrer ? "savebar" : "acts-ligne"}>
+      <div className={aEnregistrer ? "savebar savebar--reglage" : "acts-ligne"}>
         {aEnregistrer && (
           <span className="t" role="status">
             Pas encore enregistré

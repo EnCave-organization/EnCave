@@ -296,6 +296,8 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
   .ec-tabbar .ec-icon{width:21px;height:21px}
   .toast{bottom:calc(var(--nav-h) + var(--nav-gap) * 2 + env(safe-area-inset-bottom,0px))}
   .savebar{bottom:calc(var(--nav-h) + var(--nav-gap) * 2);margin:var(--space-6) 0 0;padding:var(--space-2)}
+  /* `.main` réserve déjà la place de la navigation : la barre se pose juste au-dessus. */
+  .savebar--reglage{bottom:calc(-1 * var(--space-4))}
   /* Sur téléphone, les lignes d'une liste deviennent des cartes à double bord : c'est ce que touche le pouce. */
   .ec-list.cards{background:none;box-shadow:none;margin:0;gap:calc(var(--space-2) + var(--pad-shell) * 2);overflow:visible}
   .ec-list.cards > .ec-row{border:0;border-radius:var(--radius-core);background:var(--surface);box-shadow:var(--double-bord);margin:var(--pad-shell)}
