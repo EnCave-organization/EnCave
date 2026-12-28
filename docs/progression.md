@@ -149,6 +149,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 28.12.2026 — La v2 est définie
 - « EnCave dans la poche », six blocs, chacun avec son signal de départ ([[produit/v2]], D-181). Sam : « Oui, mais rien avant la première cave ». La fiche Google et les portails forment la v3.
 
+### 28.12.2026 — La démo reste ouverte pendant les fêtes
+- Remise à zéro entre le 24 décembre et le 4 janvier, la cave fictive affichait « Fermé : Fêtes de fin d'année » le jour même, avec des clients qui arrivent. La fermeture en cours n'est plus posée ; les visites partent du jour de la remise à zéro.
+- Avant chaque essai, la démo se remet à zéro **le jour même** : ses visites « du jour » ne suivent pas le calendrier.
+
 ### 28.12.2026 — Les correctifs du test de Sam
 - 17 étapes à corriger sur 59, en deux lots. Ce qui trompait : un événement confirmé tout seul, une erreur qui restait, une réponse impossible à corriger en français (D-179). Ce qui gênait : les champs d'heure du navigateur, partout remplacés (D-180), la page du jour décalée, le bouton « Enregistrer » introuvable dans les réglages.
 - Leçon : une étape de test nomme l'offre, le jour, l'heure et l'endroit où toucher.
@@ -160,18 +164,13 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Demandes : la réponse tapée reste à l'écran quand le réseau coupe ou qu'un collègue est passé avant ; « Classer » depuis un écran dépassé ne cache plus sa réponse.
 - Équipe : une vraie cave ne peut plus ajouter une adresse en `.example`. Conditions et confidentialité du visiteur : l'onglet est dans sa langue, et le titre allemand tient sur un petit téléphone.
 
-### 27.12.2026 — Le pack avance : cinq lignes finies, l'alerte de panne préparée
-- Mise en production du pack v1 : la liste à cocher, demandée par Sam, est prête ([[technique/bascule-reel]]). `EMAILS_MODE` est commun au dev et à la production : à séparer avant le passage en réel. Vercel affiche l'équipe en Pro, à confirmer par Sam.
-- Alerte si le site tombe : l'adresse à surveiller est écrite, le compte gratuit attend Sam ([[technique/alerte-panne]], D-177). Les lignes 6 à 8 du pack l'attendent.
-- Vraie IA essayée sur le dev, puis corrigée (D-175) : la dictée garde l'adresse, les langues et les heures dites ; l'allemand dit « Weinkeller » ; l'assistant ne compte plus un paiement abandonné.
-- La réponse en français survit à une traduction ratée (PR 210), chaque cave a sa page de confidentialité en trois langues (PR 212, D-172), aucun code ne part vers une adresse en `.example` (PR 214), chaque cave a ses numéros de réservation à partir de 1001 (D-173).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 27.12.2026 — Pack des premières caves : liste à cocher pour la mise en production ([[technique/bascule-reel]] ; `EMAILS_MODE`, commun au dev et à la production, est à séparer avant le passage en réel), alerte de panne prête, compte gratuit à ouvrir par Sam (D-177), vraie IA essayée et corrigée (D-175), confidentialité du visiteur (D-172), numéros par cave (D-173).
+- 27.12.2026 — File « projet » finie : maquette de l'alerte sur le téléphone validée par Sam (D-170), offres à télécharger (D-169), « Mes jours d'ouverture » (D-171) et trois finitions venues des testeurs.
 - 27.12.2026 — Le logo d'EnCave, choisi par Sam, est partout (D-168). Reste : les registres des marques avant d'imprimer, et le film de `/demo`.
 - 27.12.2026 — encave.ch et le dev séparés avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde à part, Trois Murets hors d'encave.ch.
-- 27.12.2026 — Maquette de l'alerte sur le téléphone validée (D-170), offres à télécharger (D-169), jours d'ouverture d'un toucher (D-171).
 - 27.12.2026 — Sam a validé le pack des premières caves (D-166, [[produit/mvp]]), avec deux files de codeurs. Il suit [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), que chaque nouveauté mergée met à jour (D-176, [[technique/page-roadmap]]).
 - 27.12.2026 — Ce que trois assistants IA disent des caves pilotes : aucune n'est proposée (D-165, [[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
 - 27.12.2026 — `pnpm cave:fermer` exporte une cave puis l'efface (D-164), pas encore essayée sur Neon.

@@ -246,7 +246,7 @@ export async function semerCalendrier(b: Base, caveId: string) {
       const aujourdhui = dateLocale(new Date());
       const dates = avec(CALENDRIER.dates.map(({ ecart, ...d }) => ({ ...d, date: vendrediDemo(aujourdhui, ecart) })));
       if (dates.length) await tx.insert(offreDates).values(dates);
-      await tx.insert(fermetures).values(CALENDRIER.fermetures.map((f) => ({ ...f, caveId })));
+      await tx.insert(fermetures).values(fermeturesDemo(aujourdhui).map((f) => ({ ...f, caveId })));
       const blocages = avec(CALENDRIER.blocages);
       if (blocages.length) await tx.insert(creneauxBloques).values(blocages);
       const paires = CALENDRIER.incompatibles.flatMap(([a, c]) => {
@@ -279,6 +279,9 @@ type ReservationDemo = {
   statut: "demandee" | "confirmee" | "venue" | "absente" | "annulee_visiteur"; canal: "telephone" | "email" | "sur_place" | "whatsapp";
   remarques?: string; devis?: "a_chiffrer"; motif?: string;
 };
+/** Les fermetures de la démo, sauf celle en cours : une cave fermée où des clients arrivent perd la personne qui l'essaie. */
+export const fermeturesDemo = (aujourdhui: string) => CALENDRIER.fermetures.filter((f) => aujourdhui < f.du || aujourdhui > f.au);
+
 /**
  * Une date de démonstration, relative au jour du semis (retour du 18.12.2026 : la démo des entretiens doit vivre au présent).
  * Le jour visé, ou le plus proche dans le même sens, où la cave reçoit (mardi à samedi) et n'est pas fermée.
@@ -286,7 +289,7 @@ type ReservationDemo = {
 export function jourDemo(aujourdhui: string, ecart: number): string {
   const pas = ecart < 0 ? -1 : 1;
   let d = ajouterJours(aujourdhui, ecart);
-  const ferme = (x: string) => CALENDRIER.fermetures.some((f) => x >= f.du && x <= f.au);
+  const ferme = (x: string) => fermeturesDemo(aujourdhui).some((f) => x >= f.du && x <= f.au);
   while (!MARDI_SAMEDI.includes(jourDeSemaine(d)) || ferme(d) || (ecart !== 0 && d === aujourdhui)) d = ajouterJours(d, pas);
   return d;
 }
