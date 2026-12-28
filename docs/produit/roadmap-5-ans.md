@@ -42,7 +42,7 @@ Chaque étape reprend les rangs de la référence (section 5). Les horizons sont
 ### Étape 1 : prouver (décembre 2026 à fin 2027)
 
 - **Objectif :** une cave pilote, puis 5 caves qui paient et utilisent l'agenda chaque semaine.
-- **On construit :** rien avant les retours de la première cave, puis les blocs de la v2, chacun à son signal, dont l'alerte sur le téléphone ([[produit/v2]], D-181). Le reste du rang 1 (E1 à E8) est en code, à quelques restes près, listés dans [[progression]]. On le met en vrai : Brevo pour de vrais visiteurs, Stripe en réel, Gmail ou Outlook (E6.1), le jeu de 100 demandes, compté à l'usage (H-21, D-147), puis les écarts trouvés chez la cave pilote.
+- **On construit :** hors du pack et des correctifs du test de Sam, rien de neuf avant les retours de la première cave ; puis les blocs de la v2, chacun à son signal, dont l'alerte sur le téléphone ([[produit/v2]], D-181). Le reste du rang 1 (E1 à E8) est en code, à quelques restes près, listés dans [[progression]]. On le met en vrai : Brevo pour de vrais visiteurs, Stripe en réel, Gmail ou Outlook (E6.1), le jeu de 100 demandes, compté à l'usage (H-21, D-147), puis les écarts trouvés chez la cave pilote.
 - **Ça rapporte :** 15 caves et environ 1 900 CHF par mois en fin d'étape, plus 2 ou 3 sites (section 3).
 - **Sam apprend :** vendre un logiciel à une cave, faire passer une IA du test au réel avec des évaluations, tenir un service en production. C'est ce qu'il revendra ensuite.
 - **Porte :** 5 caves payantes, actives chaque semaine pendant 8 semaines de suite (porte du rang 1 de la référence). Elle ouvre le rang 2, comme dans la référence.
