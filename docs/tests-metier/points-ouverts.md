@@ -36,7 +36,6 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Le visiteur change l'heure du même jour, pas la date ni le nombre | Lien personnel | À cadrer avec la cave pilote |
 | Demande du vendredi soir pour le samedi : la relance « Demande en attente » ne part qu'après 48 h, donc après la visite. L'alerte immédiate et « À faire » restent | Alertes à la cave | À cadrer |
 | Une offre dictée aux premiers pas peut remplir les informations pratiques, que le visiteur lit maintenant, sans que cet écran les montre | Premiers pas | Petit |
-| Un paiement en ligne abandonné reste « Paiement en cours » dans Réservations jusqu'à la tâche du soir, et compte dans les personnes si l'assistant cherche aussi les annulées (relecture de la PR 219). Sur le dev, cette tâche ne tourne pas | Réservations, assistant | Petit |
 | Aux premiers pas, un événement qui a déjà une date voit quand même le pas des horaires chaque semaine, sans effet pour lui. L'envoyer directement au lien (relecture de la PR 219) | Premiers pas | Petit |
 | Deux heures libres qui se chevauchent : aucun avertissement | Nouvelle réservation | À cadrer |
 

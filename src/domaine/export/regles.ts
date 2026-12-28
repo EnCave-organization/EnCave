@@ -8,8 +8,8 @@ import { libelleAnnulation, libelleDelai } from "@/domaine/offres/format";
 import { texteDans, titreOffre, type Offre } from "@/domaine/offres/regles";
 import { LIBELLES_MODE_PAIEMENT } from "@/domaine/paiement/choix";
 import { centimesEnTexte } from "@/domaine/paiement/regles";
-import { LIBELLES_CANAL, LIBELLES_STATUT, type Canal, type StatutReservation } from "@/domaine/reservations/choix";
-import type { OptionReservee } from "@/domaine/reservations/regles";
+import { LIBELLES_CANAL, type Canal, type StatutReservation } from "@/domaine/reservations/choix";
+import { libelleStatut, type OptionReservee } from "@/domaine/reservations/regles";
 
 export const FICHIERS_EXPORT = ["offres", "reservations", "visiteurs"] as const;
 export type FichierExport = (typeof FICHIERS_EXPORT)[number];
@@ -31,6 +31,7 @@ export type ReservationExportee = {
   adultes: number;
   enfants: number;
   statut: StatutReservation;
+  tenueJusquAu?: Date | null;
   motifAnnulation: string | null;
   canal: Canal;
   langue: Langue;
@@ -131,7 +132,7 @@ const COLONNES_RESERVATIONS = [
   "Téléphone", "Options", "Prix total CHF", "Remarques", "Note après la visite", "Enregistrée le",
 ];
 
-export function reservationsCsv(lignes: ReservationExportee[]): string {
+export function reservationsCsv(lignes: ReservationExportee[], maintenant = new Date()): string {
   return enCsv([
     COLONNES_RESERVATIONS.map(champCsv),
     ...lignes.map((r) => [
@@ -141,7 +142,7 @@ export function reservationsCsv(lignes: ReservationExportee[]): string {
       texteCsv(r.offre),
       String(r.adultes),
       String(r.enfants),
-      LIBELLES_STATUT[r.statut],
+      libelleStatut(r, maintenant),
       texteCsv(r.motifAnnulation ?? ""),
       LIBELLES_CANAL[r.canal],
       LIBELLES_LANGUE[r.langue],

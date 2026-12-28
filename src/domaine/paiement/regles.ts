@@ -112,11 +112,11 @@ export function remboursementPermis(montantCentimes: number, paye: number): bool
 }
 
 /** La place d'un paiement dans la fiche et la liste du jour (maquette : payInfo). */
-export function etatEncaissement(p: { mode: ModePaiement; montantCentimes: number | null; paye: number; rembourse?: number; annulee: boolean; aPayer: boolean }): { libelle: string; ton: "ok" | "info" | "attention" | "neutral" } {
+export function etatEncaissement(p: { mode: ModePaiement; montantCentimes: number | null; paye: number; rembourse?: number; annulee: boolean; aPayer: boolean; nonTermine?: boolean }): { libelle: string; ton: "ok" | "info" | "attention" | "neutral" } {
   const { montantCentimes: total, paye } = p;
   const rembourse = p.rembourse ?? 0;
   if (p.annulee) return { libelle: paye > 0 ? `Reste à rembourser : ${formaterChf(paye)}` : "", ton: "neutral" };
-  if (p.aPayer) return { libelle: "Paiement en cours", ton: "attention" };
+  if (p.aPayer) return { libelle: p.nonTermine ? "Paiement non terminé" : "Paiement en cours", ton: "attention" };
   if (total === null || total < 0) return { libelle: "Prix à fixer", ton: "attention" };
   // Un groupe qui a diminué après paiement : la cave voit ce qu'elle doit rendre (campagne secrétaire E6 à E8),
   // même après un premier remboursement partiel (audit n° 4).

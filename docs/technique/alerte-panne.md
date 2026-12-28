@@ -5,7 +5,7 @@ maj: 2026-12-28
 
 # Être prévenu quand le site tombe
 
-> **Préparé, pas encore branché** ([[pilote]], point 7). Il reste un compte gratuit à ouvrir par Sam, environ 10 minutes. L'adresse à surveiller répond sur encave.ch depuis le 28.12.2026. **À attendre avant d'ouvrir le compte :** la mise en production d'une correction : cette adresse ne coupe pas encore sa requête quand la base se fige ([[progression]], dette technique).
+> **Préparé, pas encore branché** ([[pilote]], point 7). Il reste un compte gratuit à ouvrir par Sam, environ 10 minutes. L'adresse à surveiller répond sur encave.ch depuis le 28.12.2026. **À attendre avant d'ouvrir le compte :** la mise en production d'une correction faite le 28.12.2026, pour que cette adresse ne gêne pas les réservations quand la base se fige.
 
 ## En bref
 
@@ -21,7 +21,9 @@ maj: 2026-12-28
 
 **Pourquoi la base n'est pas regardée à chaque passage :** la base gratuite de Neon s'endort après 5 minutes et a droit à 100 heures de calcul par mois ([Neon](https://neon.com/docs/introduction/plans)). Un passage toutes les 5 minutes la garderait éveillée et épuiserait ces heures en 17 jours environ. La page l'interroge donc une fois par demi-heure, ce qui coûte environ 30 de ces 100 heures (calcul, à contrôler dans Neon une fois l'alerte branchée). Quand elle est en panne, elle est redemandée à chaque passage, et l'alerte se lève dès qu'elle revient.
 
-**Ce que ça ne voit pas :** un écran cassé, un e-mail qui ne part pas, un paiement bloqué. Pour ça, il y a la « Garde du soir » (`.claude/routines.md`).
+**Si la base se fige :** la question passe par une connexion à part, coupée après 8 secondes, une seule à la fois par serveur. Elle ne prend jamais une connexion des réservations (`src/db/etat.ts`).
+
+**Ce que ça ne voit pas :** un écran cassé, un e-mail qui ne part pas, un paiement bloqué, les connexions des réservations toutes occupées alors que la base répond. Pour ça, il y a la « Garde du soir » (`.claude/routines.md`).
 
 ## À faire par Sam, une fois
 Les noms des boutons peuvent changer un peu ; le service est en anglais.

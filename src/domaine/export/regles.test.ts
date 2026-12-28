@@ -25,6 +25,9 @@ describe("fichier des réservations", () => {
   });
 
   it("garde le motif d'une annulation", () => {
+    const impaye = reservation({ statut: "a_payer", tenueJusquAu: new Date("2026-12-01T09:20:00Z") });
+    expect(ligne(reservationsCsv([impaye], new Date("2026-12-01T09:10:00Z")))).toContain(";Paiement en cours;");
+    expect(ligne(reservationsCsv([impaye], new Date("2026-12-01T09:30:00Z")))).toContain(";Paiement non terminé;");
     expect(ligne(reservationsCsv([reservation({ statut: "annulee_cave", motifAnnulation: "Météo" })]))).toContain(";Annulée par la cave;Météo;");
   });
 

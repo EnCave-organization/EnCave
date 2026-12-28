@@ -15,7 +15,7 @@ import { ETATS_A_TRAITER, LIBELLES_ETAT_DEMANDE } from "@/domaine/demandes/choix
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { formaterChf, libelleDuree, libellePrix } from "@/domaine/offres/format";
 import { texteDans } from "@/domaine/offres/regles";
-import { LIBELLES_CANAL, LIBELLES_STATUT, normaliserContact, personnes, refusContact, refusDuCreneau, tientDesPlaces } from "@/domaine/reservations/regles";
+import { LIBELLES_CANAL, compteEncore, libelleStatut, normaliserContact, personnes, refusContact, refusDuCreneau } from "@/domaine/reservations/regles";
 import { memeFiche, type Carte, type LienAssistant } from "./types";
 
 /** Ce qu'une question accumule : les fiches et les liens à montrer, et tout ce qui a été dit ou lu. */
@@ -38,7 +38,7 @@ const jourDate = (d: string) => `${nomDuJour(d)} ${d}`;
 const bornes = (du: string, au: string, joursMax: number) =>
   au < du ? "La date de fin est avant la date de début." : au > ajouterJours(du, joursMax) ? `Période trop longue : ${joursMax} jours au plus.` : null;
 
-const enReservation = (r: LigneReservation) => ({
+const enReservation = (r: LigneReservation, maintenant: Date) => ({
   numero: r.numero,
   jour: jourDate(r.date),
   heure: r.heure,
@@ -46,7 +46,7 @@ const enReservation = (r: LigneReservation) => ({
   nom: r.nom,
   adultes: r.adultes,
   enfants: r.enfants,
-  statut: LIBELLES_STATUT[r.statut],
+  statut: libelleStatut(r, maintenant),
   langue: r.langue,
   venue_par: LIBELLES_CANAL[r.canal],
   ...(r.remarques && { remarques: r.remarques.slice(0, 300) }),
@@ -63,12 +63,12 @@ const EXECUTEURS: Executeurs = {
     const refus = bornes(x.du, x.au, joursReservationsMax);
     if (refus) return { erreur: refus };
     const lignes = await reservationsEntre(a.cave.id, { du: x.du, au: x.au, q: x.recherche ?? "", annulees: x.avec_annulees ?? false });
-    const tenues = lignes.filter((r) => tientDesPlaces(r.statut));
+    const tenues = lignes.filter((r) => compteEncore(r, a.maintenant));
     return {
       nombre: lignes.length,
       personnes_au_total: tenues.reduce((s, r) => s + personnes(r), 0),
       a_confirmer_par_la_cave: lignes.filter((r) => r.statut === "demandee").length,
-      reservations: lignes.slice(0, lignesMax).map(enReservation),
+      reservations: lignes.slice(0, lignesMax).map((r) => enReservation(r, a.maintenant)),
       ...(lignes.length > lignesMax && { attention: `Seules les ${lignesMax} premières sont listées ; les totaux comptent tout.` }),
     };
   },

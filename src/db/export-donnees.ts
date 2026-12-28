@@ -49,6 +49,7 @@ export function lireExportReservations(caveId: string, b?: Base): Promise<Reserv
           adultes: reservations.adultes,
           enfants: reservations.enfants,
           statut: reservations.statut,
+          tenueJusquAu: reservations.tenueJusquAu,
           motifAnnulation: reservations.motifAnnulation,
           canal: reservations.canal,
           langue: reservations.langue,

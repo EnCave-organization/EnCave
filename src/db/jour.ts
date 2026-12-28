@@ -5,7 +5,7 @@
 import { and, asc, eq, gt, inArray, notInArray, or, sql } from "drizzle-orm";
 import { avecCave, estUuid, type Base } from "./client";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
-import { lireDisponibilites, type CalendrierEnBase } from "./calendrier";
+import { lireDisponibilites, paiementEchu, type CalendrierEnBase } from "./calendrier";
 import { messageUtile } from "./notifications";
 import { noter, offreVerrouillee, SaisieReservationRefusee } from "./reservations";
 import { demandes, messagesVisiteur, paiements, reservations, visiteurs } from "./schema";
@@ -85,7 +85,8 @@ export function lireJournee(caveId: string, date: string, b?: Base, maintenant =
         })
         .from(reservations)
         .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-        .where(and(eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+        // Un paiement en ligne jamais fini n'est plus une visite attendue, comme dans l'agenda.
+        .where(and(eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`))
         .orderBy(asc(reservations.heure), asc(reservations.creeeLe));
       const [prochaine] = invites.length ? [] : await tx
         .select({

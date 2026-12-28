@@ -600,6 +600,7 @@ export type LigneReservation = {
   langue: Langue;
   canal: Canal;
   statut: StatutReservation;
+  tenueJusquAu: Date | null;
   devis: EtatDevis | null;
   remarques: string;
   /** E7.3 — La note après la visite (fiche du visiteur). */
@@ -624,6 +625,7 @@ const colonnesListe = {
   langue: reservations.langue,
   canal: reservations.canal,
   statut: reservations.statut,
+  tenueJusquAu: reservations.tenueJusquAu,
   devis: reservations.devis,
   remarques: reservations.remarques,
   noteApres: reservations.noteApres,
@@ -724,10 +726,10 @@ export function chargerListe(
     async (tx) => {
       const { lignes, titres: t } = await lignesFiltrees(tx, f, maintenant);
       const prochaines = await tx
-        .select({ statut: reservations.statut, date: reservations.date, heure: reservations.heure })
+        .select({ statut: reservations.statut, tenueJusquAu: reservations.tenueJusquAu, date: reservations.date, heure: reservations.heure })
         .from(reservations)
         .where(or(eq(reservations.statut, "demandee"), sql`${reservations.date} >= ${aujourdhui}`));
-      const avecDebut = prochaines.map((r) => ({ statut: r.statut, debut: instantDepuis(r.date, r.heure) ?? maintenant }));
+      const avecDebut = prochaines.map((r) => ({ statut: r.statut, tenueJusquAu: r.tenueJusquAu, debut: instantDepuis(r.date, r.heure) ?? maintenant }));
       const ids = await tx.select({ id: offres.id }).from(offres).orderBy(asc(offres.creeeLe));
       return {
         lignes,
