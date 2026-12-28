@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import * as envoi from "./envoi";
@@ -151,4 +152,22 @@ it("S1 — la case du mot pour le visiteur dit qu'il part tel quel, sans promett
   render(<FormulaireAnnulation slug="cave" id="1" version="v" motifs={["Météo"]} refus={false} prevenu="Hans sera prévenu en allemand." retour="/" />);
   const mot = screen.getByLabelText("Un mot pour le visiteur (facultatif)");
   expect(mot).toHaveAttribute("placeholder", "Écris en français : il sera ajouté au message tel quel.");
+});
+
+it("un refus de saisie ne reste pas affiché quand on quitte l'écran et qu'on y revient", async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  const { enregistrer } = await import("./actions");
+  vi.mocked(enregistrer).mockResolvedValueOnce({ erreur: "Cette adresse e-mail n'est pas complète." });
+  const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne", prixCentimes: 4500, prixEnfantCentimes: 0,
+    personnesMin: 1, personnesMax: 10, surDemande: true, mode: "sur_demande", options: [], manques: {} };
+  const donnees: DonneesSaisie = { offres: [offre], offreId: "a", jours: [], ouverts: [], creneaux: [], date: "2027-06-02", aujourdhui: "2027-06-01", horizon: "2027-08-01" };
+  const ecran = (mode: "visible" | "hidden") => <Activity mode={mode}><Saisie slug="cave" langueCave="fr" donnees={donnees} heureVoulue="10:00" /></Activity>;
+  const { rerender } = render(ecran("visible"));
+  fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Paul" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Enregistrer/ }));
+  expect(await screen.findByText(/pas complète/)).toBeVisible();
+  rerender(ecran("hidden"));
+  rerender(ecran("visible"));
+  expect(screen.queryByText(/pas complète/)).toBeNull();
+  expect(screen.getByLabelText("Nom")).toHaveValue("Paul");
 });

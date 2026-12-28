@@ -256,6 +256,16 @@ describe("E6.5 — valider la réponse", () => {
     await expect(validerReponse(caveA, id, "x", "Claire", { maintenant: MAINTENANT, b })).rejects.toThrow(/déjà une réponse/);
   });
 
+  it("corriger le français d'une réponse proposée garde ses créneaux, revérifiés à l'envoi", async () => {
+    const { id } = (await recevoir(caveA, { langue: "de" })) as { id: string };
+    const avant = (await lireDemande(caveA.id, id, b))!;
+    expect(avant.creneauxProposes.length).toBeGreaterThan(0);
+    await preparerReponse(caveA.id, id, "Avec plaisir.", async (t) => `[de] ${t}`, b, empreinteReponse(avant), true);
+    const d = (await lireDemande(caveA.id, id, b))!;
+    expect(d).toMatchObject({ etat: "brouillon", reponse: "[de] Avec plaisir.", reponseFr: "Avec plaisir.", creneauxProposes: avant.creneauxProposes });
+    expect((await validerReponse(caveA, id, d.reponse!, "Claire", { maintenant: MAINTENANT, b })).etat).toBe("envoyee");
+  });
+
   it("une demande à la main : la cave écrit en français, l'IA traduit, et c'est un brouillon à relire", async () => {
     const r = await recevoir(caveA, { categorie: "question", langue: "de" });
     const id = (r as { id: string }).id;

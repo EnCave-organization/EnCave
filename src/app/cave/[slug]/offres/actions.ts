@@ -250,6 +250,18 @@ export async function dicter(slug: string, fd: FormData): Promise<{ erreur?: str
     if (!(err instanceof DicteeImpossible)) throw err;
     return { erreur: `${err.message} Tu peux réessayer ou remplir la fiche toi-même.` };
   }
+  // Les langues de la cave sont proposées tout de suite, à relire. Une par une : chaque proposition change la version de l'offre.
+  const langues = c.langues.filter((l) => l !== LANGUE_DE_SAISIE);
+  let suite = langues.length ? "dictee-traduite" : "dictee";
+  for (const l of langues) {
+    try {
+      await proposerTraduction(c.id, id, l, traducteurOpenRouter);
+    } catch (err) {
+      // La dictée est gardée : la cave demande le texte manquant sur la fiche.
+      if (!(err instanceof TraductionImpossible)) throw err;
+      suite = "dictee-non-traduite";
+    }
+  }
   revalidatePath(chemin(slug));
-  redirect(`${chemin(slug, id)}?fait=dictee`);
+  redirect(`${chemin(slug, id)}?fait=${suite}`);
 }

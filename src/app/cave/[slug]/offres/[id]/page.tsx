@@ -22,6 +22,8 @@ const MESSAGES: Record<string, string> = {
   publiee: "Offre publiée. Elle sera réservable dès qu'elle aura un créneau à venir.",
   copiee: "Copie créée en brouillon. Relis-la avant de publier.",
   dictee: "Fiche remplie par l'IA à partir de ta dictée. Relis-la avant de publier.",
+  "dictee-traduite": "Fiche remplie et traduite par l'IA à partir de ta dictée. Relis chaque langue avant de publier.",
+  "dictee-non-traduite": "Fiche remplie par l'IA à partir de ta dictée. Il manque une traduction : demande-la dans l'onglet de la langue.",
   traduite: "Texte proposé par l'IA. Relis-le avant de publier.",
   "non-traduite": "Offre enregistrée, mais l'IA n'a pas pu proposer le texte. Réessaie ou écris-le toi-même.",
 };

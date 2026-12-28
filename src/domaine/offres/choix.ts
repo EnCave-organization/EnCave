@@ -64,6 +64,12 @@ export const LIBELLES_CONFIRMATION: Record<Confirmation, string> = {
   par_la_cave: "Je valide chaque demande",
 };
 
+/** Ce que chaque mode change pour le client, dit au moment de choisir et avant de publier. */
+export const EFFETS_CONFIRMATION: Record<Confirmation, string> = {
+  immediate: "Le client est confirmé tout de suite, sans ton accord, s'il reste de la place.",
+  par_la_cave: "Le client attend ta réponse : tu dis oui ou non.",
+};
+
 /** Principe 4 : français, allemand, anglais côté visiteur. Le français est la langue de saisie. */
 export const LANGUES = ["fr", "de", "en"] as const;
 export type Langue = (typeof LANGUES)[number];

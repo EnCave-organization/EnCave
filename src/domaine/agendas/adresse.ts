@@ -34,6 +34,12 @@ export function normaliserAdresse(saisie: string, local = false): AdresseNormali
   return url.length > ADRESSE_MAX ? REFUSEE : { ok: true, url };
 }
 
+/** L'adresse publique d'un agenda Google : elle ne répond que si l'agenda est public. L'adresse secrète finit par « /private-…/basic.ics ». */
+export function adressePubliqueGoogle(url: string): boolean {
+  const u = new URL(url);
+  return u.hostname === "calendar.google.com" && /^\/calendar\/ical\/[^/]+\/public\//.test(u.pathname);
+}
+
 /** La machine elle-même : 127.0.0.0/8, ::1, localhost. */
 export function estBoucleLocale(hote: string): boolean {
   const h = hote.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");

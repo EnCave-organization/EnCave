@@ -356,7 +356,7 @@ function refuserSiChangee(d: Demande, version?: string) {
  * La cave écrit sa réponse en français : traduite dans la langue du visiteur (hors transaction),
  * elle revient en brouillon, à relire avant l'envoi.
  */
-export async function preparerReponse(caveId: string, id: string, texteFr: string, traducteur: TraducteurReponse, b?: Base, version?: string): Promise<void> {
+export async function preparerReponse(caveId: string, id: string, texteFr: string, traducteur: TraducteurReponse, b?: Base, version?: string, garderCreneaux = false): Promise<void> {
   const propre = texteFr.trim();
   if (!propre) throw new DemandeRefusee("La réponse est vide.");
   const d = await lireDemande(caveId, id, b);
@@ -379,7 +379,7 @@ export async function preparerReponse(caveId: string, id: string, texteFr: strin
       refuserSiChangee(x, version);
       await tx
         .update(demandes)
-        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", creneaux: [], modifieeLe: new Date() })
+        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", ...(!garderCreneaux && { creneaux: [] }), modifieeLe: new Date() })
         .where(eq(demandes.id, id));
       await noterDemande(tx, caveId, id, "reponse_ecrite", { traduite: d.langue !== LANGUE_DE_SAISIE });
     },

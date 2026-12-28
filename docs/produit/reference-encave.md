@@ -151,7 +151,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E1.6** Ajouter des photos, le lieu de rendez-vous et les informations pratiques (accès, parking, accessibilité). Le visiteur lit ces informations dans le détail de la visite, dans sa confirmation, son rappel et l'avis de modification, et sur son lien personnel jusqu'au soir de la visite. Elles restent telles que la cave les a écrites, en français ; un visiteur allemand ou anglais est prévenu dans sa langue.
 - **E1.7** Rédiger le titre et la description en français ; l'IA propose l'allemand et l'anglais, la cave relit.
 - **E1.8** Dicter une offre par message vocal : l'IA remplit la fiche, la cave valide.
-- **E1.9** Choisir pour chaque offre le mode de confirmation (immédiate ou validation par la cave) et le délai minimum avant réservation.
+- **E1.9** Choisir pour chaque offre le mode de confirmation (immédiate ou validation par la cave) et le délai minimum avant réservation. Pour un événement, la cave choisit elle-même : rien n'est coché d'avance (D-179).
 - **E1.10** Définir les conditions d'annulation de l'offre (par exemple : gratuite jusqu'à 24 heures avant).
 
 **Règles de gestion**
@@ -304,7 +304,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E6.2** Reconnaître une demande de réservation parmi les messages entrants, et ignorer le reste.
 - **E6.3** Extraire la date souhaitée, le nombre de personnes, la langue et les demandes particulières.
 - **E6.4** Vérifier les disponibilités et rédiger une réponse dans la langue du visiteur, avec un ou plusieurs créneaux proposés.
-- **E6.5** Présenter le brouillon à la cave : valider, corriger ou refuser d'un geste. Écrit dans une autre langue, il se lit aussi en français, avant l'envoi et après, tant que la cave n'a pas corrigé le texte.
+- **E6.5** Présenter le brouillon à la cave : valider, corriger ou refuser d'un geste. Écrit dans une autre langue, il se lit aussi en français, avant l'envoi et après, tant que la cave n'a pas corrigé la traduction. Elle corrige en français, l'assistant refait la traduction et la montre avant l'envoi (D-179).
 - **E6.6** Inscrire la réservation dès que le visiteur confirme.
 - **E6.7** Saisie à la voix par le vigneron : « ajoute 6 personnes samedi 15h, groupe Müller ».
 - **E6.8** Une vraie conversation avec le vigneron : il demande comme à un collègue (« on a des réservations bientôt ? »), l'assistant se souvient, questionne et cherche dans EnCave. Il prépare, la cave valide (D-143).

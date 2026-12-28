@@ -350,6 +350,22 @@ test("changer d’offre, modifier deux fois sans recharger et annuler sans e-mai
   await expect(page.getByText("Réservation annulée. Aucun message n\'est envoyé au visiteur.")).toBeVisible();
 });
 
+test("les visiteurs se cherchent pendant la frappe, et vider le champ rend toute la liste", async ({ page }) => {
+  await page.goto("/cave/trois-murets/visiteurs");
+  const recherche = page.getByRole("searchbox", { name: "Chercher un visiteur" });
+  const lignes = page.locator(".ec-list.cards > li");
+  const tous = await lignes.count();
+  expect(tous).toBeGreaterThan(1);
+  await expect(async () => {
+    await recherche.fill("");
+    await recherche.pressSequentially("personne ne s'appelle ainsi");
+    await expect(page.getByText(/^Aucun visiteur pour/)).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await recherche.fill("");
+  await expect(lignes).toHaveCount(tous);
+  await expect(page).toHaveURL(/\/visiteurs$/);
+});
+
 test("la recherche est directement accessible dans l’agenda et la liste", async ({ page }) => {
   await page.goto(CAVE + "/agenda");
   await page.getByRole("link", { name: "Rechercher une réservation" }).click();

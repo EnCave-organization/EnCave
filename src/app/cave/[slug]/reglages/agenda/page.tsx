@@ -29,7 +29,7 @@ const ETAPES = {
     etapes: [
       "Sur un ordinateur, ouvre Google Agenda (calendar.google.com). Le téléphone ne montre pas ce réglage.",
       "À gauche, passe sur l'agenda voulu, touche les trois points, puis « Paramètres et partage ».",
-      "Descends jusqu'à « Intégrer l'agenda » et copie « Adresse secrète au format iCal ».",
+      "Descends jusqu'à « Intégrer l'agenda » et copie « Adresse secrète au format iCal ». Pas « Adresse publique », juste au-dessus : elle ne marche pas.",
       "Colle-la ici, avec un nom que tu reconnaîtras.",
     ],
   },
@@ -57,7 +57,7 @@ function adressesFlux(slug: string, jeton: string): { https: string; webcal: str
 
 const messageErreur = (cle: unknown): string | undefined => {
   if (typeof cle !== "string") return undefined;
-  const connue = (["nom", "doublon", "limite", ...ERREURS_AGENDA] as string[]).includes(cle);
+  const connue = (["nom", "doublon", "limite", "publique", ...ERREURS_AGENDA] as string[]).includes(cle);
   return connue ? MESSAGES_ERREUR_AGENDA[cle as ErreurRelier] : undefined;
 };
 

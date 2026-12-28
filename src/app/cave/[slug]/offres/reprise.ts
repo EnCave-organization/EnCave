@@ -22,6 +22,7 @@ export type Reprise = {
   modeDispo: ModeDisponibilite;
   plages: Plages;
   traductions: Record<string, string>;
+  confirmationChoisie?: boolean;
 };
 
 const prefixe = "encave:creation:";

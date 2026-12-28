@@ -37,7 +37,8 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 | `OPENROUTER_API_KEY` | sa variable | sa variable ; ne jamais la retirer, l'IA du dev s'arrêterait. Une clé propre au dev : plus tard |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | publique, la même jusqu'au passage en réel | clé de test |
 | `STRIPE_SECRET_KEY` | absente (paiement simulé dans la démo) jusqu'au passage en réel | clé de test |
-| `CRON_SECRET`, `ENCAVE_EMAIL_ALERTES`, `ENCAVE_AIDE_*` | oui | absentes |
+| `CRON_SECRET`, `ENCAVE_AIDE_*` | oui | absentes |
+| `ENCAVE_EMAIL_ALERTES` | oui | oui, depuis le 28.12.2026 : `/valider` sert aussi sur le dev |
 
 **Contrôlé à chaque build** (`src/lib/environnement.ts`, `src/db/migrer.ts`), avant toute migration. Le build s'arrête si l'étiquette de la base ne correspond pas à `ENCAVE_ENV`, si la base est étiquetée et que `ENCAVE_ENV` manque, si `ENCAVE_DEMO` est à `oui` en production, si un mode est à `reel` dans le dev, ou si les liens du dev mènent à encave.ch. Rien n'est contrôlé à l'exécution.
 

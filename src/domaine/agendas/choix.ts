@@ -46,13 +46,15 @@ export const ERREURS_AGENDA = ["adresse", "introuvable", "refusee", "trop_lent",
 export type ErreurAgenda = (typeof ERREURS_AGENDA)[number];
 
 /** Ce qui peut mal tourner quand on relie : la saisie, le doublon, la limite, ou une lecture qui échoue. */
-export type ErreurRelier = ErreurAgenda | "nom" | "doublon" | "limite";
+export type ErreurRelier = ErreurAgenda | "nom" | "doublon" | "limite" | "publique";
 
 export const MESSAGES_ERREUR_AGENDA: Record<ErreurRelier, string> = {
   nom: `Donne un nom à cet agenda (${NOM_AGENDA_MAX} caractères au plus), par exemple « Agenda de Claire ».`,
   doublon: "Cet agenda est déjà relié.",
   limite: `Tu as déjà relié ${AGENDAS_MAX} agendas, c'est le maximum.`,
   adresse: "Cette adresse ne marche pas : colle l'adresse secrète au format iCal (https).",
+  publique:
+    "C'est l'adresse publique de ton agenda Google, et ton agenda n'est pas public. Au même endroit, un peu plus bas, copie « Adresse secrète au format iCal ».",
   introuvable: "Cette adresse ne mène à rien. Elle a peut-être été régénérée.",
   refusee: "Cet agenda refuse la lecture. Vérifie que l'adresse secrète est la bonne.",
   trop_lent: "L'agenda a mis trop de temps à répondre.",
