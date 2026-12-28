@@ -28,7 +28,7 @@ Compté le 28.12.2026 sur les 324 domaines du registre, avec l'adresse publique 
 
 **Ce que ce compte ne voit pas :** une cave peut avoir un domaine et répondre depuis une autre adresse. Sur les 267 sites qui ont répondu (accueil et page de contact), au moins 20 affichent une adresse Gmail et 18 une adresse Bluewin. Google concerne donc environ une cave sur dix.
 
-**Les trois caves pilotes** (D-148) font exception : la Cave du Portail affiche une adresse Gmail et le domaine de Pierre-Elie Carron est chez Google. Celui de l'Ardévaz (`boven.ch`) est chez Infomaniak. À leur demander : quelle boîte ouvrent-elles le matin ?
+**Deux des trois caves pilotes** (D-148) font exception : la Cave du Portail affiche une adresse Gmail et le domaine de Pierre-Elie Carron est chez Google. Celui de l'Ardévaz (`boven.ch`) est chez Infomaniak. À leur demander : quelle boîte ouvrent-elles le matin ?
 
 ## Ce que Google exige
 - **Lire une boîte Gmail est un accès « restreint »**, le niveau le plus surveillé ([Google](https://developers.google.com/workspace/gmail/api/auth/scopes)).
