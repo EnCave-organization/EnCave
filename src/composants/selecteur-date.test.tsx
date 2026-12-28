@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { SelecteurDate } from "./selecteur-date";
+import { TEXTES_MODULE } from "@/domaine/module/textes";
+import { ChampDate, SelecteurDate } from "./selecteur-date";
 
 afterEach(cleanup);
 
@@ -93,4 +94,20 @@ describe("le calendrier de dates du back-office (retour 5.1)", () => {
     fireEvent.keyDown(screen.getByRole("grid"), { key: "ArrowLeft" });
     expect(document.activeElement?.getAttribute("data-date")).toBe("2026-12-05");
   });
+});
+
+it("chez le visiteur, le calendrier parle sa langue", () => {
+  render(<ChampDate nom="date" libelle="Preferred date" aujourdhui="2026-12-05" min="2026-12-05" textes={TEXTES_MODULE.en.choix} />);
+  fireEvent.click(screen.getByRole("button", { name: "Preferred date : Choose a date" }));
+  expect(screen.getByText("December 2026")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Next month" })).toBeVisible();
+  fireEvent.click(jour(/Saturday,? 12 December 2026/));
+  expect(screen.getByRole("button", { name: /^Preferred date : Saturday/ })).toBeVisible();
+});
+
+it("un filtre s'efface d'un toucher", () => {
+  const { container } = render(<ChampDate nom="d" libelle="Filtrer par date" vide="Toutes les dates" valeurInitiale="2026-12-12" aujourdhui="2026-12-05" effacable />);
+  fireEvent.click(screen.getByRole("button", { name: "Effacer : Filtrer par date" }));
+  expect(container.querySelector<HTMLInputElement>('input[name="d"]')!.value).toBe("");
+  expect(screen.getByRole("button", { name: "Filtrer par date : Toutes les dates" })).toBeVisible();
 });

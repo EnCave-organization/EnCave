@@ -11,10 +11,12 @@
  *  - `FeuilleCalendrier` : la feuille seule, quand l'écran a son propre bouton (la pastille « Plus tard » de la saisie).
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ChampRequis } from "./champ-requis";
 import { Feuille } from "./feuille";
-import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { avecAnnee, libelleJour, libelleJourRelatif, libelleMois } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif, libelleMois, majuscule } from "@/domaine/calendrier/format";
+import type { TextesChoix } from "./textes-choix";
 import { grilleDuMois, moisAccessibles, moisDe } from "@/domaine/calendrier/grille";
 import { ajouterJours, ajouterMois, estDateLocale, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
 import { JOURS_SEMAINE } from "@/domaine/calendrier/regles";
@@ -30,6 +32,11 @@ export type BornesDate = {
   sansCreneau?: boolean;
 };
 
+const JOUR_COMPLET = { weekday: "long", day: "numeric", month: "long", year: "numeric" } as const;
+
+/** Le jour écrit dans la langue du visiteur ; sans `textes`, l'écran est celui de la cave, en français. */
+const ecrire = (d: DateLocale, locale: string, format: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...format, timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+
 const dans = (d: DateLocale, { min, max }: BornesDate) => (min && d < min ? min : max && d > max ? max : d);
 
 /** Le jour où le calendrier s'ouvre : le jour déjà choisi, sinon le premier jour qu'on peut choisir, sinon aujourd'hui. */
@@ -44,9 +51,14 @@ export function FeuilleCalendrier({
   choisi,
   surChoix,
   surFermeture,
+  textes,
+  pose,
   ...bornes
 }: BornesDate & {
   titre: string;
+  textes?: TextesChoix;
+  /** Voir `Feuille`, `dans`. */
+  pose?: Element | null;
   choisi?: DateLocale;
   surChoix: (date: DateLocale) => void;
   surFermeture: () => void;
@@ -89,23 +101,23 @@ export function FeuilleCalendrier({
   };
 
   return (
-    <Feuille titre={titre} boutonFermer="Fermer le calendrier" reference={dialogue} surFermeture={surFermeture}>
+    <Feuille titre={titre} boutonFermer={textes?.fermer ?? "Fermer le calendrier"} dans={pose} reference={dialogue} surFermeture={surFermeture}>
         <div className="sd-nav">
-          <button type="button" className="ec-btn ec-btn--icon" aria-label="Mois précédent" disabled={!voisins.precedent} onClick={() => voisins.precedent && versMois(voisins.precedent)}>
+          <button type="button" className="ec-btn ec-btn--icon" aria-label={textes?.moisPrecedent ?? "Mois précédent"} disabled={!voisins.precedent} onClick={() => voisins.precedent && versMois(voisins.precedent)}>
             <Icone icone={ChevronLeft} />
           </button>
           <b id={idMois} className="sd-mois" aria-live="polite">
-            {libelleMois(`${mois}-01`)}
+            {textes ? majuscule(ecrire(`${mois}-01`, textes.locale, { month: "long", year: "numeric" })) : libelleMois(`${mois}-01`)}
           </b>
-          <button type="button" className="ec-btn ec-btn--icon" aria-label="Mois suivant" disabled={!voisins.suivant} onClick={() => voisins.suivant && versMois(voisins.suivant)}>
+          <button type="button" className="ec-btn ec-btn--icon" aria-label={textes?.moisSuivant ?? "Mois suivant"} disabled={!voisins.suivant} onClick={() => voisins.suivant && versMois(voisins.suivant)}>
             <Icone icone={ChevronRight} />
           </button>
         </div>
         <div className="sd-grille" role="grid" aria-labelledby={idMois} onKeyDown={touche}>
           <div className="sd-semaine" role="row">
-            {JOURS_SEMAINE.map((j) => (
-              <span key={j.jour} role="columnheader" aria-label={j.nom} className="sd-entete">
-                {j.court.slice(0, 2)}
+            {JOURS_SEMAINE.map((j, i) => (
+              <span key={j.jour} role="columnheader" aria-label={textes ? ecrire(jours[i].date, textes.locale, { weekday: "long" }) : j.nom} className="sd-entete">
+                {(textes ? ecrire(jours[i].date, textes.locale, { weekday: "short" }) : j.court).slice(0, 2)}
               </span>
             ))}
           </div>
@@ -124,7 +136,7 @@ export function FeuilleCalendrier({
                       aria-pressed={j.choisi}
                       aria-disabled={!j.actif}
                       aria-current={j.aujourdhui ? "date" : undefined}
-                      aria-label={`${libelleJour(j.date, { debutDePhrase: false })} ${j.date.slice(0, 4)}${j.aujourdhui ? ", aujourd'hui" : ""}${j.point ? ", des créneaux" : ""}${j.actif ? "" : ", indisponible"}`}
+                      aria-label={`${textes ? ecrire(j.date, textes.locale, JOUR_COMPLET) : `${libelleJour(j.date, { debutDePhrase: false })} ${j.date.slice(0, 4)}`}${j.aujourdhui ? `, ${textes?.aujourdhui ?? "aujourd'hui"}` : ""}${j.point ? ", des créneaux" : ""}${j.actif ? "" : `, ${textes?.indisponible ?? "indisponible"}`}`}
                       tabIndex={j.date === focus ? 0 : -1}
                       onClick={() => {
                         if (!j.actif) return;
@@ -171,7 +183,9 @@ export function SelecteurDate({
   valeur,
   surChangement,
   requis,
-  vide = "Choisir une date",
+  effacable,
+  textes,
+  vide = textes?.choisirDate ?? "Choisir une date",
   ...bornes
 }: BornesDate & {
   nom?: string;
@@ -181,21 +195,31 @@ export function SelecteurDate({
   surChangement: (date: DateLocale) => void;
   requis?: boolean;
   vide?: string;
+  /** Un bouton pour revenir à « aucune date » (un filtre). */
+  effacable?: boolean;
+  textes?: TextesChoix;
 }) {
   const [ouvert, setOuvert] = useState(false);
+  const boite = useRef<HTMLSpanElement>(null);
+  const [pose, setPose] = useState<Element | null>(null);
   const choisie = valeur && estDateLocale(valeur) ? valeur : undefined;
-  const complet = choisie ? libelleJour(choisie) : vide;
+  const complet = choisie ? (textes ? ecrire(choisie, textes.locale, JOUR_COMPLET) : libelleJour(choisie)) : vide;
   /** À l'écran, court (deux champs se partagent une ligne de téléphone) ; l'année seulement quand ce n'est pas la nôtre. */
-  const court = choisie ? avecAnnee(libelleJourRelatif(choisie, bornes.aujourdhui), choisie, bornes.aujourdhui) : vide;
+  const court = choisie && textes ? ecrire(choisie, textes.locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : choisie ? avecAnnee(libelleJourRelatif(choisie, bornes.aujourdhui), choisie, bornes.aujourdhui) : vide;
   return (
-    <span className="sd-champ-boite">
-      <button type="button" className="ec-input sd-champ" aria-haspopup="dialog" aria-label={`${libelle} : ${complet}`} data-vide={choisie ? undefined : ""} onClick={() => setOuvert(true)}>
+    <span className="sd-champ-boite" ref={boite}>
+      <button type="button" className="ec-input sd-champ" aria-haspopup="dialog" aria-label={`${libelle} : ${complet}`} data-vide={choisie ? undefined : ""} onClick={() => (setPose(boite.current?.closest(".hpage") ?? null), setOuvert(true))}>
         <Icone icone={Calendar} />
         <span className="sd-champ-texte">{court}</span>
       </button>
+      {effacable && choisie && (
+        <button type="button" className="ec-btn ec-btn--icon sd-effacer" aria-label={`Effacer : ${libelle}`} onClick={() => surChangement("")}>
+          <Icone icone={X} />
+        </button>
+      )}
       {nom && <input type="hidden" name={nom} value={valeur} />}
-      {requis && <input className="sd-requis" tabIndex={-1} aria-hidden="true" required value={valeur} onChange={() => {}} />}
-      {ouvert && <FeuilleCalendrier {...bornes} titre={libelle} choisi={choisie} surChoix={surChangement} surFermeture={() => setOuvert(false)} />}
+      {requis && <ChampRequis valeur={valeur} />}
+      {ouvert && <FeuilleCalendrier {...bornes} textes={textes} pose={pose} titre={libelle} choisi={choisie} surChoix={surChangement} surFermeture={() => setOuvert(false)} />}
     </span>
   );
 }

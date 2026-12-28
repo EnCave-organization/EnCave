@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirDate, creerOffreEnEtapes, estFerme, jourOuvert } from "./aide-offre";
+import { choisirDate, creerOffreEnEtapes, estFerme, jourOuvert, taperHeure } from "./aide-offre";
 
 // Parcours E3 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 const CAVE = "/cave/trois-murets";
@@ -403,8 +403,8 @@ test("heure libre : 8 personnes samedi à 14:30, sans l'ouvrir aux visiteurs", a
   await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
   await form.getByText("Autre heure").click();
-  await expect(form.getByLabel("Heure de la visite")).toBeFocused();
-  await form.getByLabel("Heure de la visite").fill("14:30");
+  // La feuille s'ouvre d'elle-même : pas de deuxième toucher.
+  await taperHeure(page, "14:30");
   await expect(form.getByText(/L'heure de 15:00 reste ouverte en ligne/)).toBeVisible();
   await form.getByLabel("Combien (adultes)").fill("8");
   await form.getByLabel("Nom").fill(jean);
@@ -433,7 +433,7 @@ test("heure libre : passer de 8 à 10 garde 14:30", async ({ page }) => {
   await page.goto(`${ficheLibre}/modifier`);
   const form = page.getByRole("form", { name: "Modifier la réservation" });
   await expect(form.getByRole("radio", { name: "Autre heure" })).toBeChecked();
-  await expect(form.getByLabel("Heure de la visite")).toHaveValue("14:30");
+  await expect(form.getByRole("button", { name: "Heure de la visite : 14:30" })).toBeVisible();
   await form.getByLabel("Combien (adultes)").fill("10");
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("10 adultes", { exact: true })).toBeVisible();
@@ -447,7 +447,8 @@ test("heure libre : dimanche à 15:00, et une date au-delà de l'horizon des vis
     await choisirJour(page, date);
     await expect(form.getByText("Cette offre n'a pas d'heure prévue ce jour-là. Indique l'heure.")).toBeVisible();
     await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
-    await form.getByLabel("Heure de la visite").fill(heure);
+    await form.getByRole("button", { name: /^Heure de la visite/ }).click();
+    await taperHeure(page, heure);
     await form.getByLabel("Nom").fill(`${heure} ${marque}`);
     await sansDefilementHorizontal(page);
     await form.getByRole("button", { name: "Enregistrer", exact: true }).click();

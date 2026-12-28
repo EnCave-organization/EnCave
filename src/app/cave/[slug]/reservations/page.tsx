@@ -7,6 +7,7 @@ import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
 import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
+import { ChampDate } from "@/composants/selecteur-date";
 import { Toast } from "@/composants/toast";
 import { ficheDepuis } from "../retour";
 import { ToastRetour } from "../toast-retour";
@@ -135,7 +136,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
               </option>
             ))}
           </select>
-          <input className="ec-input" type="date" name="d" defaultValue={date} aria-label="Filtrer par date" />
+          <ChampDate key={date} nom="d" libelle="Filtrer par date" vide="Toutes les dates" valeurInitiale={date} aujourdhui={aujourdhui} effacable />
           <button type="submit" className="ec-btn ec-btn--sm">
             Filtrer
           </button>

@@ -17,6 +17,7 @@ import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { FeuilleCalendrier, SelecteurDate } from "@/composants/selecteur-date";
+import { SelecteurHeure } from "@/composants/selecteur-heure";
 import { avecAnnee, libelleJour, libelleJourRelatif, libellePuceJour } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
@@ -272,6 +273,8 @@ function Formulaire({
   /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
   const [voulue, setVoulue] = useState(!!heureChoisie);
   /** « Autre heure » : l'heure tapée hors de la grille reste, quel que soit le jour ou l'offre (E3). */
+  /** « Autre heure » vient d'être touché : la feuille de l'heure s'ouvre sans deuxième toucher. */
+  const [heureDemandee, setHeureDemandee] = useState(false);
   const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
   const [quantites, setQuantites] = useState<Record<string, number>>({});
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
@@ -438,8 +441,11 @@ function Formulaire({
     : carnet ? "Enregistrer sans confirmation"
     : !edition && envoi ? "Enregistrer et confirmer" : "Enregistrer";
 
+  /** Déjà coché à l'ouverture : un bandeau en haut le dit, avant que la cave note un vrai appel. */
+  const carnetEnHaut = recopie || brouillon?.reprise === "oui";
   const caseCarnet = !edition && (
-    <div className="ec-field">
+    <div className={carnetEnHaut && carnet ? "banner banner--attention carnet-coche" : "ec-field"}>
+      {carnetEnHaut && carnet && <b>Les confirmations sont coupées</b>}
       <label className="forcer">
         <input type="checkbox" name="reprise" value="oui" checked={carnet} onChange={(e) => (setCarnet(e.target.checked), setALaMain(true), setOubliee(false))} aria-describedby="aide-carnet" />
         Ne pas envoyer de confirmation
@@ -453,7 +459,7 @@ function Formulaire({
 
   return (
     <form action={envoyer} onReset={e => e.preventDefault()} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
-      {recopie && caseCarnet}
+      {carnetEnHaut && caseCarnet}
       {brouillon && <p role="status">Saisie retrouvée. Vérifie-la avant d’enregistrer.</p>}
       {edition && <input type="hidden" name="version" value={edition.version} />}
       {!edition && <input type="hidden" name="soumission" value={cleGardee ?? cleSoumission} />}
@@ -508,7 +514,7 @@ function Formulaire({
           </label>
           <label className="ec-field">
             <span className="ec-label">Heure</span>
-            <input className="ec-input" type="time" name="heure" required value={heure} onChange={e => choisirHeure(e.target.value, false)} />
+            <SelecteurHeure nom="heure" libelle="Heure" valeur={heure} surChangement={h => choisirHeure(h, false)} requis />
           </label>
         </div>
       ) : (
@@ -559,7 +565,7 @@ function Formulaire({
                   );
                 })}
                 <label className="ec-chip nb-heure">
-                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => choisirHeure("", true)} />
+                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => (setHeureDemandee(true), choisirHeure("", true))} />
                   Autre heure
                 </label>
               </div>
@@ -570,9 +576,9 @@ function Formulaire({
               <>
                 <input type="hidden" name="libre" value="oui" />
                 {/* Avec des créneaux, c'est la pastille « Autre heure » cochée qui poste l'heure tapée. */}
-                <input className="ec-input num nb-libre" type="time" name={creneaux.length ? undefined : "heure"} aria-label="Heure de la visite" required autoFocus={libre && !heure} value={heure} onChange={(e) => choisirHeure(e.target.value, true)} />
-                {/* Un téléphone réglé en anglais affiche « 02:30 PM » : l'heure retenue est redite sur 24 heures. */}
-                {heure && <p className="ec-help num">Heure notée : {heure}</p>}
+                <div className="nb-libre">
+                  <SelecteurHeure nom={creneaux.length ? undefined : "heure"} libelle="Heure de la visite" valeur={heure} surChangement={(h) => choisirHeure(h, true)} requis ouvertAuDepart={heureDemandee} />
+                </div>
               </>
             )}
             {enLigne.length > 0 && (
@@ -728,7 +734,7 @@ function Formulaire({
           Cette visite est dans le passé. Enregistrer quand même ?
         </label>
       )}
-      {!recopie && caseCarnet}
+      {!carnetEnHaut && caseCarnet}
       <p className="quiet" role="status">
         {carnet && !passe ? `Aucune confirmation ne part.${rappel ? " Le rappel de la veille part comme d'habitude." : ""}` : passe ? "Aucun message ne sera envoyé." : envoi ? (connu?.adresseFiche ? `La confirmation part à l'adresse de sa fiche : ${connu.adresseFiche}.` : "Le visiteur reçoit une confirmation par e-mail.") :
           <Prevenir telephone={edition?.telephone ?? visiteur?.telephone ?? telephone} />}

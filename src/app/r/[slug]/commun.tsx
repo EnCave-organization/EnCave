@@ -2,6 +2,7 @@
  * E5 — L'habillage du module de réservation : en-tête de la cave (page hébergée), étapes, couleur de la cave.
  * Repris de la maquette (`docs/maquettes/app/e-visiteur.js`, `.mod`, `.hpage`).
  */
+import { initiales } from "@/domaine/caves/initiales";
 import { ArrowRight } from "lucide-react";
 import { PageVisiteur } from "@/app/memoire-visiteur";
 import { Icone } from "@/composants/icones";
@@ -181,7 +182,7 @@ export function Coquille({
             <img className="m-logo m-logo--img" src={cave.logoUrl} alt="" width={40} height={40} />
           ) : (
             <span className="m-logo" aria-hidden="true">
-              {cave.nom.trim().charAt(0).toUpperCase()}
+              {initiales(cave.nom)}
             </span>
           )}
           <div>

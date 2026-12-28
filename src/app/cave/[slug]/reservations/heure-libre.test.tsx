@@ -31,8 +31,13 @@ const donnees: DonneesSaisie = {
 const edition: Edition = { id: "1", version: "v", date: SAMEDI, heure: "14:30", adultes: 8, enfants: 0, remarques: "", nom: "Jean Rey", options: [], prixDevisCentimes: null };
 const saisie = (m: Partial<Parameters<typeof Saisie>[0]> = {}) => <Saisie slug="cave" langueCave="fr" donnees={donnees} {...m} />;
 const autreHeure = () => fireEvent.click(screen.getByRole("radio", { name: "Autre heure" }));
-const champ = () => screen.getByLabelText("Heure de la visite");
-const taper = (heure: string) => fireEvent.change(champ(), { target: { value: heure } });
+const champ = (nom = "Heure de la visite") => screen.getByRole("button", { name: new RegExp(`^${nom} :`) });
+/** « Autre heure » ouvre la feuille ; sinon, on touche le champ. */
+const taper = (heure: string, nom?: string) => {
+  if (!screen.queryByRole("dialog")) fireEvent.click(champ(nom));
+  fireEvent.change(screen.getByRole("textbox", { name: /Taper l'heure/ }), { target: { value: heure } });
+  fireEvent.click(screen.getByRole("button", { name: `Choisir ${heure}` }));
+};
 const poste = () => Object.fromEntries(new FormData(screen.getByRole("form") as HTMLFormElement));
 const allerLe = (date: string) => {
   fireEvent.click(screen.getByRole("button", { name: /Plus tard|janv/ }));
@@ -48,7 +53,7 @@ it("« Autre heure » : poste 14:30 et le drapeau ; un créneau de la grille ne 
   autreHeure();
   taper("14:30");
   expect(poste()).toMatchObject({ date: SAMEDI, heure: "14:30", libre: "oui" });
-  expect(screen.getByText(/Heure notée/)).toHaveTextContent("Heure notée : 14:30");
+  expect(champ()).toHaveAccessibleName("Heure de la visite : 14:30");
   fireEvent.click(screen.getByRole("radio", { name: /15:00/ }));
   expect(poste()).toMatchObject({ heure: "15:00" });
   expect(poste()).not.toHaveProperty("libre");
@@ -56,8 +61,7 @@ it("« Autre heure » : poste 14:30 et le drapeau ; un créneau de la grille ne 
 it("« Autre heure » s'ouvre vide : on ne peut pas enregistrer sans avoir indiqué l'heure", () => {
   render(saisie());
   autreHeure();
-  expect(champ()).toHaveValue("");
-  expect(champ()).toBeRequired();
+  expect(screen.getByRole("dialog", { name: "Heure de la visite" })).toBeVisible();
   expect(bouton()).toBeDisabled();
   taper("14:30");
   expect(bouton()).toBeEnabled();
@@ -74,7 +78,7 @@ it("dimanche sans créneau : le champ s'affiche, sans reprendre une heure que la
   render(saisie());
   allerLe(DIMANCHE);
   expect(screen.getByText("Cette offre n'a pas d'heure prévue ce jour-là. Indique l'heure.")).toBeVisible();
-  expect(champ()).toHaveValue("");
+  expect(champ()).toHaveAccessibleName(/Choisir l'heure/);
   expect(bouton()).toBeDisabled();
   taper("15:00");
   expect(poste()).toMatchObject({ date: DIMANCHE, heure: "15:00", libre: "oui" });
@@ -103,7 +107,7 @@ it("l'heure tapée reste quand on change de jour, d'offre ou de nombre de person
 });
 it("une heure tapée sur une offre sur demande reste en passant à une offre à créneaux", () => {
   render(saisie({ donnees: { ...donnees, offreId: "s", creneaux: [] } }));
-  fireEvent.change(screen.getByLabelText("Heure"), { target: { value: "17:20" } });
+  taper("17:20", "Heure");
   expect(poste()).not.toHaveProperty("libre");
   fireEvent.click(screen.getByLabelText("Dégustation"));
   expect(poste()).toMatchObject({ offre: "a", heure: "17:20", libre: "oui" });
@@ -111,7 +115,7 @@ it("une heure tapée sur une offre sur demande reste en passant à une offre à 
 it("modifier une visite de 14:30 ouvre « Autre heure » sur 14:30 ; passer de 8 à 10 ne la déplace pas", () => {
   render(saisie({ edition }));
   expect(screen.getByRole("radio", { name: "Autre heure" })).toBeChecked();
-  expect(champ()).toHaveValue("14:30");
+  expect(champ()).toHaveAccessibleName("Heure de la visite : 14:30");
   expect(screen.queryByText(/heure a changé/)).toBeNull();
   fireEvent.change(screen.getByLabelText("Combien (adultes)"), { target: { value: "10" } });
   expect(poste()).toMatchObject({ heure: "14:30", libre: "oui", adultes: "10" });

@@ -1,3 +1,4 @@
+import { ajouterHeure } from "./aide-offre";
 import { Pool } from "pg";
 import { expect, test, type Page } from "@playwright/test";
 import { seConnecter, seulSurLeCompte } from "./aide-connexion";
@@ -375,8 +376,7 @@ test.describe("premiers pas (D-099)", () => {
     await expect(page.getByRole("checkbox", { name: "Mercredi" })).toBeChecked();
     await page.getByRole("button", { name: "Retirer 10:00" }).click();
     await expect(page.getByRole("status").filter({ hasText: "créneau" })).toContainText("1 créneau par semaine");
-    await page.getByLabel("Ajouter une heure").fill("18:30");
-    await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await ajouterHeure(page, "18:30");
     await expect(page.getByRole("status").filter({ hasText: "créneau" })).toContainText("2 créneaux par semaine");
     await page.getByRole("link", { name: "Plus tard" }).click();
     await expect(page.getByText("Premiers pas : 4 sur 4")).toBeVisible();

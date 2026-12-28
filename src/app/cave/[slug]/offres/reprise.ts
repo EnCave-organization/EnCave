@@ -7,8 +7,6 @@ import type { Offre } from "@/domaine/offres/regles";
 export type Plages = {
   heures: { heure: string; jours: number[] }[];
   dates: { date: string; heure: string }[];
-  nouvelleHeure: string;
-  nouvelleDate: { date: string; heure: string };
 };
 
 export type Reprise = {

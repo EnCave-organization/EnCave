@@ -55,6 +55,10 @@
 .jour-ferme{margin:0 var(--space-3) var(--space-3)}
 .journee{display:grid;gap:var(--space-6);align-items:start;overflow-wrap:anywhere}
 .journee summary.lnk,.journee .ec-btn{min-height:var(--touch-min)}
+/* Les deux colonnes commencent à la même hauteur, vide ou pas. */
+.journee .empty{margin-top:0}
+.empty .lnk{display:inline-flex;align-items:center;gap:var(--space-1)}
+.empty .lnk .ec-icon{width:18px;height:18px;color:inherit}
 .journee summary.lnk{display:flex;align-items:center;cursor:pointer}
 .journee .todo-row{flex-wrap:wrap}
 .journee .todo-row .t{flex-basis:12ch}

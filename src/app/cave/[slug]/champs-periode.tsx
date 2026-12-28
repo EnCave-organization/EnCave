@@ -18,14 +18,14 @@ export function ChampsPeriode({ aujourdhui }: { aujourdhui: string }) {
     <div className="periode">
       <div className="ec-field">
         <span className="ec-label">Du</span>
-        <SelecteurDate nom="du" libelle="Du" valeur={du} surChangement={setDu} aujourdhui={aujourdhui} min={aujourdhui} requis />
+        <SelecteurDate nom="du" libelle="Du" vide="Choisir" valeur={du} surChangement={setDu} aujourdhui={aujourdhui} min={aujourdhui} requis />
       </div>
       <span className="periode-fleche" aria-hidden="true">
         <Icone icone={ArrowRight} />
       </span>
       <div className="ec-field">
         <span className="ec-label">Au</span>
-        <SelecteurDate nom="au" libelle="Au" valeur={au} surChangement={setAuChoisi} aujourdhui={aujourdhui} min={minAu} requis />
+        <SelecteurDate nom="au" libelle="Au" vide="Choisir" valeur={au} surChangement={setAuChoisi} aujourdhui={aujourdhui} min={minAu} requis />
       </div>
     </div>
   );

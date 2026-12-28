@@ -104,7 +104,7 @@ test("E5.3 — retour puis autre nom et autre e-mail donnent deux confirmations 
   for (const nom of ["Anna", "Bruno"]) {
     const recherche = `TEST ${nom} ${marque}`;
     await page.goto("/cave/trois-murets/reservations?q=" + encodeURIComponent(recherche));
-    await expect(page.getByLabel("Filtrer par date").filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Filtrer par date/ }).filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("link", { name: recherche }).filter({ visible: true })).toHaveCount(1);
   }
 });
@@ -361,7 +361,7 @@ test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « �
   await page.goto("/cave/trois-murets/reservations?f=traiter");
   const ligne = page.locator("li", { has: page.getByRole("link", { name: nom }) });
   // Le filtre par date se voit au téléphone (il était caché par la règle des pastilles).
-  await expect(page.getByLabel("Filtrer par date")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Filtrer par date/ })).toBeVisible();
   await expect(ligne.getByRole("link", { name: "Refuser" })).toHaveAttribute("href", /\/annuler\?refus=1/);
   await ligne.getByRole("button", { name: "Confirmer" }).click();
   await expect(page).toHaveURL(/f=traiter/);

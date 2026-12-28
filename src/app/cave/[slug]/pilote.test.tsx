@@ -9,12 +9,12 @@ import Nouvelle from "./offres/nouvelle/page";
 import { Boite } from "./demandes/boite";
 
 const props = { params: Promise.resolve({ slug: "cave" }), searchParams: Promise.resolve({}) };
-const cave = { alertes: [], slug: "cave", acces: { role: "proprietaire" }, demonstration: true, paiementTwint: true, paiementPret: true, raisonSociale: "", adresse: "Rue du Vin 1, 1926 Fully", email: "a@example.org", formeJuridique: "sa", langues: ["fr"] };
+const cave = { nom: "Cave", alertes: [], slug: "cave", acces: { role: "proprietaire" }, demonstration: true, paiementTwint: true, paiementPret: true, raisonSociale: "", adresse: "Rue du Vin 1, 1926 Fully", email: "a@example.org", formeJuridique: "sa", langues: ["fr"] };
 const offre = { id: "o", statut: "publiee", textes: [{ langue: "fr", titre: "Visite" }], dureeMinutes: 60 };
 const invite = { id: "r", offreId: "o", heure: "23:59", statut: "confirmee", nom: "Rossi", adultes: 2, enfants: 1, options: [], langue: "fr", montantCentimes: 5000 };
 const jour = { offres: [offre], invites: [invite], dispo: { fermetures: [], reservations: [], externes: [] }, demandes: 1, nonPartis: [],
   aTraiter: [1, 2, 3].map(id => ({ id, devis: "a_chiffrer", date: "2027-01-01", heure: "10:00", nom: "Groupe " + id, personnes: 8 })) };
-vi.mock("./donnees", () => ({ initiales: () => "CV", caveOu404: vi.fn(() => cave) }));
+vi.mock("./donnees", () => ({ caveOu404: vi.fn(() => cave) }));
 vi.mock("@/db/jour", () => ({ lireJournee: vi.fn(() => jour) }));
 vi.mock("@/db/offres", () => ({ listerOffres: () => [] }));
 vi.mock("./offres/fiche", () => ({ FicheOffre: () => null }));

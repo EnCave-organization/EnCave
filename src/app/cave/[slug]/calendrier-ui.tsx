@@ -127,7 +127,7 @@ export function CarteFermetures({
         </label>
         <ChampsPeriode aujourdhui={aujourdhui} />
         <p>
-          <button type="submit" className="ec-btn">
+          <button type="submit" className="ec-btn ec-btn--primary">
             <Icone icone={Plus} />
             Ajouter la fermeture
           </button>

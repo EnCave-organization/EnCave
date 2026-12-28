@@ -6,7 +6,8 @@ import { compterDemandes } from "@/db/demandes";
 import { lireAide } from "@/lib/aide";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import { ONGLETS_TELEPHONE, sectionsDe, type Section } from "./sections";
-import { caveOu404, initiales } from "./donnees";
+import { initiales } from "@/domaine/caves/initiales";
+import { caveOu404 } from "./donnees";
 import { NavLien } from "./nav-lien";
 import { Logo } from "@/composants/logo";
 
