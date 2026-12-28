@@ -24,7 +24,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 |---|---|---|
 | 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
 | 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
-| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend d'abord la correction de `/api/etat` ([[progression]], dette technique), puis Sam : ouvrir le compte gratuit |
+| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend d'abord la correction de `/api/etat` ([[progression]], dette technique) et sa mise en production, puis Sam : ouvrir le compte gratuit |
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
