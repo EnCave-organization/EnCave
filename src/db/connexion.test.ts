@@ -179,7 +179,10 @@ describe("adresse d'essai en .example, qui n'a jamais de boîte", () => {
 
   it("en production : ni code ni ligne en base, inconnue ou membre d'une cave", async () => {
     const id = await nouvelleCave("faute-de-frappe");
-    await ajouterMembre(id, { email: "membre@cave.example", nom: "Marc", role: "accueil" }, b);
+    const marc = { email: "membre@cave.example", nom: "Marc", role: "accueil" as const };
+    await expect(ajouterMembre(id, marc, b)).rejects.toThrow(/n'aurait jamais son code/);
+    // Ancien membre, ajouté avant ce refus.
+    await avecCave(id, (tx) => tx.insert(membres).values({ ...marc, caveId: id }), b);
     for (const email of ["inconnue@cave.example", " Membre@Cave.EXAMPLE "]) {
       expect(await demanderCode(email, { maintenant: T0, b, env: production })).toEqual({ etat: "sans_boite" });
     }

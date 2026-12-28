@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
 import { sectionsConfidentialite, titreConfidentialite } from "@/domaine/module/confidentialite";
-import { PageTexte } from "../page-texte";
+import { metadonneesTexte, PageTexte } from "../page-texte";
 
-export const metadata: Metadata = { title: "Confidentialité", referrer: "strict-origin-when-cross-origin" };
+export async function generateMetadata({ params, searchParams }: PageProps<"/r/[slug]/confidentialite">) {
+  return metadonneesTexte((await params).slug, await searchParams, titreConfidentialite);
+}
 
 /** Ce que deviennent les données d'un visiteur qui réserve dans cette cave, dans sa langue. */
 export default async function PageConfidentialite({ params, searchParams }: PageProps<"/r/[slug]/confidentialite">) {

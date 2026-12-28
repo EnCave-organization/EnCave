@@ -217,10 +217,8 @@ export async function ajouterMembre(caveId: string, m: { email: string; nom: str
   return avecCave(
     caveId,
     async (tx) => {
-      if (!adresseDeTest(email)) {
-        const [cave] = await tx.select({ demonstration: caves.demonstration }).from(caves).where(eq(caves.id, caveId));
-        if (cave.demonstration) throw new EquipeRefusee("demonstration");
-      }
+      const [cave] = await tx.select({ demonstration: caves.demonstration }).from(caves).where(eq(caves.id, caveId));
+      if (cave.demonstration !== adresseDeTest(email)) throw new EquipeRefusee(cave.demonstration ? "demonstration" : "sans_boite");
       const [deja] = await tx.select({ id: membres.id }).from(membres).where(eq(membres.email, email));
       if (deja) throw new EquipeRefusee("doublon");
       const [{ id }] = await tx.insert(membres).values({ caveId, email, nom: m.nom.trim(), role: m.role }).returning({ id: membres.id });

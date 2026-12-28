@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
 import { offresDesConditions } from "@/db/en-ligne";
 import { sectionsConditions, titreConditions } from "@/domaine/module/conditions";
-import { PageTexte } from "../page-texte";
+import { metadonneesTexte, PageTexte } from "../page-texte";
 
-export const metadata: Metadata = { title: "Conditions", referrer: "strict-origin-when-cross-origin" };
+export async function generateMetadata({ params, searchParams }: PageProps<"/r/[slug]/conditions">) {
+  return metadonneesTexte((await params).slug, await searchParams, titreConditions);
+}
 
 /**
  * TWINT (Stripe) — Mentions légales et conditions de réservation de la cave, publiques, dans la langue du visiteur.

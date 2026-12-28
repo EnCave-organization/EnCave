@@ -15,8 +15,8 @@ import { SaisieReservationRefusee } from "@/db/reservations";
 import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 
-/** La traduction a échoué : le texte de la cave, à remettre dans le champ. */
-export type ReponseNonTraduite = { nonTraduite: string };
+/** Rien n'est parti : pourquoi, et le texte de la cave, à remettre dans le champ. */
+export type ReponseGardee = { reponse: string; refus: "traduction" | "changee" | "deja" | "coupure" | "maj" | "panne" };
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const boite = (slug: string, id?: string) => `/cave/${slug}/demandes${id ? `/${id}` : ""}`;
@@ -71,6 +71,10 @@ async function faire<T = never>(chemin: string, ecrire: () => Promise<string | v
   redirect(suite ?? chemin);
 }
 
+/** Ces refus gardent l'écran et le texte tapé ; les autres rechargent la demande. */
+const garderTexte = (reponse: string) => (cle: string): ReponseGardee | null =>
+  cle === ERREURS.traduction || cle === ERREURS.changee || cle === ERREURS.deja ? { reponse, refus: cle } : null;
+
 /** E6.1 (en attendant la boîte reliée) — La cave colle un message reçu ; l'assistant le lit comme s'il venait d'arriver. */
 export async function collerMessage(slug: string, fd: FormData) {
   const c = await exigerAccesAction(slug, "demandes");
@@ -93,29 +97,31 @@ export async function collerMessage(slug: string, fd: FormData) {
 }
 
 /** E6.5 — Valider (et peut-être corriger) la réponse : elle part. */
-export async function envoyerReponse(slug: string, id: string, fd: FormData) {
+export async function envoyerReponse(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
   const c = await exigerAccesAction(slug, "demandes");
-  await faire(
+  const ecrit = texte(fd, "reponse");
+  return faire<ReponseGardee>(
     boite(slug, id),
     async () => {
-      const r = await validerReponse(c, id, texte(fd, "reponse"), c.acces.nom, { version: texte(fd, "version") });
+      const r = await validerReponse(c, id, ecrit, c.acces.nom, { version: texte(fd, "version") });
       if (r.etat === "a_la_main") return `${boite(slug, id)}?fait=remplis`;
       expedierBientot(c.id);
       // Refonte : la réponse partie, on revient à la liste ; le message rouvre la demande.
       return `${boite(slug)}?fait=envoyee&d=${id}`;
     },
     slug,
+    garderTexte(ecrit),
   );
 }
 
 /**
  * La cave écrit sa réponse en français. Pour un visiteur francophone, elle part tout de suite ;
- * sinon l'IA la traduit et la montre avant l'envoi. Si l'IA échoue, le texte français revient à l'écran.
+ * sinon l'IA la traduit et la montre avant l'envoi. Si rien ne part, le texte français revient à l'écran.
  */
-export async function ecrireReponse(slug: string, id: string, _avant: ReponseNonTraduite | null, fd: FormData): Promise<ReponseNonTraduite | null> {
+export async function ecrireReponse(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
   const c = await exigerAccesAction(slug, "demandes");
   const ecrit = texte(fd, "reponse");
-  return faire<ReponseNonTraduite>(
+  return faire<ReponseGardee>(
     boite(slug, id),
     async () => {
       const d = await lireDemande(c.id, id);
@@ -130,7 +136,7 @@ export async function ecrireReponse(slug: string, id: string, _avant: ReponseNon
       return `${boite(slug, id)}?fait=traduite`;
     },
     slug,
-    (cle) => (cle === ERREURS.traduction ? { nonTraduite: ecrit } : null),
+    garderTexte(ecrit),
   );
 }
 
@@ -142,10 +148,10 @@ export async function rouvrir(slug: string, id: string) {
   }, slug);
 }
 
-export async function classer(slug: string, id: string) {
+export async function classer(slug: string, id: string, fd: FormData) {
   const c = await exigerAccesAction(slug, "demandes");
   await faire(boite(slug, id), async () => {
-    await classerDemande(c.id, id);
+    await classerDemande(c.id, id, undefined, texte(fd, "version") || undefined);
     return `${boite(slug)}?fait=classee&d=${id}`;
   }, slug);
 }

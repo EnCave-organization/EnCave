@@ -16,7 +16,7 @@ import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
 import { classer, rouvrir, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
-import { SaisieReponse } from "./saisie-reponse";
+import { ReponseProposee, SaisieReponse } from "./saisie-reponse";
 import { messageDe } from "@/lib/message";
 
 const CANAL: Record<CanalDemande, { libelle: string; icone: typeof Mail }> = {
@@ -96,6 +96,7 @@ function Ligne({ d, slug, courant, maintenant }: { d: LigneDemande; slug: string
           <Pastille etat={d.etat} /> <span className="ec-tag">{d.langue.toUpperCase()}</span>
           {(passee || retard) && <strong>{[passee && "date passée", retard && retardEnJours(new Date(+d.recueLe + 48 * 3_600_000), maintenant)].filter(Boolean).join(" · ")}</strong>}
           {passee && <form action={classer.bind(null, slug, d.id)} style={{ position: "relative" }}>
+            <input type="hidden" name="version" value={empreinteReponse(d)} />
             <button className="ec-btn" type="submit">Classer</button>
           </form>}
         </div>
@@ -157,6 +158,7 @@ function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titr
         ecrire={ecrireReponse.bind(null, slug, d.id)}
         classer={classer.bind(null, slug, d.id)}
         version={version}
+        demande={`/cave/${slug}/demandes/${d.id}`}
         texte={ecriteParLaCave(d) ? d.reponseFr! : ""}
         traduireEn={d.langue === LANGUE_DE_SAISIE ? null : LIBELLES_LANGUE[d.langue].toLowerCase()}
       />
@@ -185,9 +187,7 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
           Réponse proposée <span className="ec-tag ec-tag--ai">{ecriteParLaCave(d) ? "Traduite par l'IA" : "Brouillon de l'assistant"}</span>
         </h2>
         {passee && <p className="banner banner--attention" role="alert">La date proposée est passée. Écris une nouvelle réponse.</p>}
-        <form key={version} action={envoyerReponse.bind(null, slug, d.id)} className="form">
-          <input type="hidden" name="version" value={version} />
-          <textarea readOnly={passee} className="ec-input" name="reponse" rows={Math.min(14, Math.max(5, (d.reponse ?? "").split("\n").length + 1))} defaultValue={d.reponse ?? ""} required aria-label="Réponse au visiteur" />
+        <ReponseProposee key={version} envoyer={envoyerReponse.bind(null, slug, d.id)} version={version} texte={d.reponse ?? ""} figee={passee} demande={`/cave/${slug}/demandes/${d.id}`}>
           {d.langue !== LANGUE_DE_SAISIE && (
             <div className="ib-fr">
               <b>En français</b>
@@ -205,7 +205,7 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
             </button>}
             <AttenteEnvoi />
           </div>
-        </form>
+        </ReponseProposee>
       </section>
     );
   }

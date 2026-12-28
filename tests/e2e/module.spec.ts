@@ -326,8 +326,15 @@ test("la confidentialité : au pied de la page en trois langues, et dans un nouv
     await page.goto(`${R}?lang=${langue}`);
     await page.getByRole("link", { name: lien, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: titre })).toBeVisible();
+    await expect(page).toHaveTitle(new RegExp(`^${titre} · `));
     await sansDefilementHorizontal(page);
   }
+  // Le plus long des titres, sur un petit téléphone.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${R}/confidentialite?lang=de`);
+  await expect(page.getByRole("heading", { level: 1, name: "Datenschutzerklärung" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.setViewportSize({ width: 390, height: 844 });
   await jusquAuxCoordonnees(page, "de", /Degustation der einheimischen/);
   await page.locator("input[name=nom]").fill("Anna Müller");
   const [onglet] = await Promise.all([page.waitForEvent("popup"), page.getByRole("link", { name: "Datenschutz", exact: true }).click()]);

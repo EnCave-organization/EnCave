@@ -484,6 +484,8 @@ a.mod-seg:focus-visible{outline:2px solid var(--brand-text);outline-offset:8px;b
 .mod-by a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .mod-retour{display:inline-flex;align-items:center;gap:4px;margin-bottom:var(--space-3);color:var(--ink-2);font-size:14px;text-decoration:none}
 .mod-conditions{display:grid;gap:var(--space-5);margin-top:var(--space-4)}
+/* « Datenschutzerklärung » dépasse d'un petit téléphone : le titre se coupe, avec un trait d'union si le navigateur sait. */
+@media (max-width:359px){.mod-titre{hyphens:auto;overflow-wrap:anywhere}}
 .mod-conditions h2{margin:0 0 var(--space-2);font:700 16px/22px var(--font-ui)}
 .mod-conditions p{margin:0 0 var(--space-2);color:var(--ink-2);font-size:15px;line-height:22px}
 
