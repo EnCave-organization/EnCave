@@ -142,6 +142,23 @@ export async function ecrireReponse(slug: string, id: string, _avant: ReponseGar
   );
 }
 
+/**
+ * La cave corrige en français la réponse proposée : l'assistant refait la traduction, à relire avant l'envoi.
+ * Les créneaux proposés restent attachés : ils sont revérifiés à l'envoi, comme quand elle corrige la traduction.
+ */
+export async function corrigerEnFrancais(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
+  const c = await exigerAccesAction(slug, "demandes");
+  return faire<ReponseGardee>(
+    boite(slug, id),
+    async () => {
+      await preparerReponse(c.id, id, texte(fd, "francais"), traducteurReponseOpenRouter, undefined, texte(fd, "version"), true);
+      return `${boite(slug, id)}?fait=traduite`;
+    },
+    slug,
+    garderTexte(texte(fd, "reponse")),
+  );
+}
+
 export async function rouvrir(slug: string, id: string) {
   const c = await exigerAccesAction(slug, "demandes");
   await faire(boite(slug, id), async () => {

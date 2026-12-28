@@ -13,11 +13,13 @@ import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import {
   AIDES_TYPE,
+  confirmationSansChoix,
   ANNULATIONS_PROPOSEES,
   CONFIRMATIONS,
   DELAIS_PROPOSES,
   LANGUES,
   LANGUE_DE_SAISIE,
+  EFFETS_CONFIRMATION,
   LIBELLES_CONFIRMATION,
   LIBELLES_LANGUE,
   LIBELLES_MODE_PRIX,
@@ -26,6 +28,7 @@ import {
   MODES_PRIX,
   MODE_PRIX_PAR_TYPE,
   TYPES_OFFRE,
+  type Confirmation,
   type EtatTexte,
   type Langue,
   type ModePrix,
@@ -203,6 +206,14 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
   const [paiement, setPaiement] = useState(reprise?.paiement ?? offre.modePaiement);
   const [modePrix, setModePrix] = useState<ModePrix>(reprise?.modePrix ?? offre.modePrix);
   const [modeDispo, setModeDispo] = useState<ModeDisponibilite>(reprise?.modeDispo ?? offre.modeDisponibilite);
+  /** Un événement se confirme rarement tout seul : à la création, la cave choisit elle-même (test de Sam, 28.12.2026). */
+  const [confirmation, setConfirmation] = useState<Confirmation | "">(
+    reprise ? (CONFIRMATIONS.find((c) => c === champs.get("confirmation")) ?? "") : confirmationDeDepart(offre.type),
+  );
+  const [confirmationChoisie, setConfirmationChoisie] = useState(!!reprise?.confirmationChoisie);
+  function confirmationDeDepart(t: TypeOffre) {
+    return offreId === null && t === "evenement" ? "" : offre.confirmation;
+  }
   const [capacite, setCapacite] = useState(champs.get("personnesMax") ?? String(offre.personnesMax));
   const [options, setOptions] = useState(
     reprise ? champs.getAll("optionNom").map((nom, cle) => ({ cle, nom, prix: champs.getAll("optionPrix")[cle] ?? "" })) : offre.options.map((o, i) => ({ cle: i, nom: o.nom, prix: enFrancs(o.prixCentimes) })),
@@ -312,6 +323,8 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
       fd.set("intention", "publier-sans");
       for (const l of etrangeres) if (!String(fd.get(`titre_${l}`) ?? "").trim()) fd.append("sansLangue", l);
     }
+    // Un brouillon peut attendre ce choix ; d'ici là, rien ne se confirme sans la cave. Payé en ligne, le choix reste à faire : les deux ne vont pas ensemble.
+    if (enEtapes && !confirmation && !estEnLigne(paiement) && !String(fd.get("intention")).startsWith("publier")) fd.set("confirmation", confirmationSansChoix(type, offre.confirmation));
     if (enEtapes && photo) fd.set("photo", photo.blob, photo.nom);
     setIntention(submitter?.value ?? null);
     startTransition(() => envoyer(fd));
@@ -320,6 +333,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
   function changerType(t: TypeOffre) {
     setType(t);
     if (!enEtapes) return;
+    if (!confirmationChoisie) setConfirmation(confirmationDeDepart(t));
     setModePrix(MODE_PRIX_PAR_TYPE[t]);
     setModeDispo(modeDisponibiliteParDefaut(t));
   }
@@ -617,17 +631,28 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
 
   const blocReservation = (
     <>
-      <fieldset className="ec-field ec-choices-champ">
+      <fieldset className={`ec-field ec-choices-champ${e.confirmation ? " is-error" : ""}`}>
         <legend className="ec-label">Confirmation</legend>
         <div className="ec-choices">
           {CONFIRMATIONS.map((c) => (
             <label key={c} className="ec-choice">
-              <input type="radio" name="confirmation" value={c} defaultChecked={offre.confirmation === c} />
+              <input
+                type="radio"
+                name="confirmation"
+                value={c}
+                required
+                checked={confirmation === c}
+                onChange={() => {
+                  setConfirmation(c);
+                  setConfirmationChoisie(true);
+                }}
+              />
               <b>{LIBELLES_CONFIRMATION[c]}</b>
-              <span>{c === "immediate" ? "La place est prise tout de suite, s'il en reste." : "Tu reçois la demande et tu dis oui ou non."}</span>
+              <span>{EFFETS_CONFIRMATION[c]}</span>
             </label>
           ))}
         </div>
+        {e.confirmation && <span className="ec-help">{e.confirmation}</span>}
       </fieldset>
       <div className="row2">
         <Champ label="Délai minimum avant la visite" erreur={e.delaiMinHeures}>
@@ -703,14 +728,14 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
       [1, "Le déroulement", `${valeur("duree") ? libelleDuree(Number(valeur("duree"))) : "Durée variable"} · de ${valeur("personnesMin") || "…"} à ${valeur("personnesMax") || "…"} personnes`],
       [2, "Le prix", prixRecap],
       [3, "Les créneaux", `${LIBELLES_MODE_DISPONIBILITE[modeDispo]} · ${creneauxRecap}`],
-      [4, "Les règles", LIBELLES_CONFIRMATION[(valeur("confirmation") || offre.confirmation) as keyof typeof LIBELLES_CONFIRMATION] ?? ""],
+      [4, "Les règles", confirmation ? `${LIBELLES_CONFIRMATION[confirmation]}. ${EFFETS_CONFIRMATION[confirmation]}` : "À choisir : confirmer tout de suite, ou valider chaque demande."],
     ];
 
     return (
       <form
         ref={formulaire}
         data-prete={navigateur ? "oui" : undefined}
-        data-choix={JSON.stringify({ type, modePrix, paiement, modeDispo, etape, traductions })}
+        data-choix={JSON.stringify({ type, modePrix, paiement, modeDispo, etape, traductions, confirmationChoisie })}
         onInput={garderChamp}
         onChange={garderChamp}
         onClick={garderClic}

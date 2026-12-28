@@ -35,6 +35,7 @@ maj: 2026-12-28
 **Agents**
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
+- [ ] **Correctifs du test de Sam (28.12.2026)** : lot 1 fait (D-179). Lot 2 : dates et heures, page du jour, logo, carnet, boutons. Lot 3, maquette d'abord : aide qui répond à tout, EnCave sur son site, prévenir les clients d'une fermeture, parler d'événements plutôt que d'heures.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -54,7 +55,7 @@ maj: 2026-12-28
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. Possible quand l'adresse sera sur encave.ch, avec la prochaine mise en production.
 - [ ] **Confirmer Vercel Pro** : Vercel affichait l'équipe en Pro le 27.12.2026. Dans « Billing », vérifier que ce n'est pas un essai.
-- [ ] **Tester le pack v1 sur le dev** : [ton parcours](https://claude.ai/artifact/9rCyzLqwgq1n3mvje5Eur3), et [celui d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC). Puis écrire « pack testé jusqu'à » et le numéro dans le fil.
+- [x] **Tester le pack v1 sur le dev** : fait le 28.12.2026, 42 étapes réussies sur 59. [Plan de correctif](https://claude.ai/artifact/MxDrGHWGx4gAf2fNsCr2TE) accepté, un second test court suivra. Reste [le parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC).
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
 - [ ] **Accès à l'API Google Business Profile** (D-114, gratuit, environ 20 min) : [[acces-api-google-business]], puis écrire « demande Google envoyée ».

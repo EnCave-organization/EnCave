@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adressePrivee, hoteAffiche, normaliserAdresse, sourceDe } from "./adresse";
+import { adressePrivee, adressePubliqueGoogle, hoteAffiche, normaliserAdresse, sourceDe } from "./adresse";
 
 describe("normaliserAdresse", () => {
   it("webcal devient https", () => {
@@ -79,4 +79,12 @@ describe("normaliserAdresse en mode local (essais seulement)", () => {
   it("hors mode local, la boucle locale reste refusée", () => {
     expect(normaliserAdresse("http://127.0.0.1:4545/a.ics")).toEqual({ ok: false, erreur: "adresse" });
   });
+});
+
+it.each([
+  ["https://calendar.google.com/calendar/ical/claire%40example.com/public/basic.ics", true],
+  ["https://calendar.google.com/calendar/ical/claire%40example.com/private-0a1b2c/basic.ics", false],
+  ["https://exemple.ch/calendar/ical/claire/public/basic.ics", false],
+])("reconnaît l'adresse publique d'un agenda Google : %s", (url, attendu) => {
+  expect(adressePubliqueGoogle(url)).toBe(attendu);
 });

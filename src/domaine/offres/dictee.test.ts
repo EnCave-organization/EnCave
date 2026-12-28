@@ -83,6 +83,9 @@ describe("E1.8 — dicter une offre", () => {
   });
 
   it("les langues nommées remplacent celles de la cave ; rien de dit : celles de la cave", () => {
+    // D-179 : un événement dicté n'est jamais confirmé sans la cave, les autres suivent son réglage.
+    const confirmation = (type: ExtraitDictee["type"]) => saisieDepuisDictee({ ...vide, titre: "T", type }, { ...nouvelleOffre(cave), confirmation: "immediate" }, "").confirmation;
+    expect([confirmation("evenement"), confirmation("visite")]).toEqual(["par_la_cave", "immediate"]);
     const langues = (l: ExtraitDictee["languesParlees"]) => schemaSaisieOffre.parse(saisieDepuisDictee({ ...vide, titre: "T", languesParlees: l }, nouvelleOffre(cave), "")).languesParlees;
     expect(langues(["fr", "de", "de"])).toEqual(["fr", "de"]);
     expect(langues([])).toEqual(["fr", "de", "en"]);

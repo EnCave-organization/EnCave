@@ -15,7 +15,7 @@ import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
-import { classer, classerSansRepondre, rouvrir, collerMessage, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
+import { classer, classerSansRepondre, rouvrir, collerMessage, corrigerEnFrancais, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
 import { ReponseProposee, SaisieReponse } from "./saisie-reponse";
 import { messageDe } from "@/lib/message";
 
@@ -188,24 +188,12 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
           Réponse proposée <span className="ec-tag ec-tag--ai">{ecriteParLaCave(d) ? "Traduite par l'IA" : "Brouillon de l'assistant"}</span>
         </h2>
         {passee && <p className="banner banner--attention" role="alert">La date proposée est passée. Écris une nouvelle réponse.</p>}
-        <ReponseProposee key={version} envoyer={envoyerReponse.bind(null, slug, d.id)} version={version} texte={d.reponse ?? ""} figee={passee} demande={`/cave/${slug}/demandes/${d.id}`}>
-          {d.langue !== LANGUE_DE_SAISIE && (
-            <div className="ib-fr">
-              <b>En français</b>
-              <p>{d.reponseFr?.trim() || "Traduction non disponible"}</p>
-            </div>
-          )}
-          {!passee && <p className="quiet">Tu peux corriger le texte. Les places sont revérifiées à l’envoi.</p>}
-          <div className="sh-foot" style={{ marginTop: 0 }}>
-            <Lien className="ec-btn" href={`/cave/${slug}/demandes/${d.id}?ecrire=1`} replace scroll={false}>
-              Écrire moi-même
-            </Lien>
-            {!passee && <button type="submit" className="ec-btn ec-btn--primary">
-              <Icone icone={Send} />
-              Envoyer la réponse
-            </button>}
-            <AttenteEnvoi />
-          </div>
+        <ReponseProposee key={version} envoyer={envoyerReponse.bind(null, slug, d.id)} version={version} texte={d.reponse ?? ""} figee={passee} demande={`/cave/${slug}/demandes/${d.id}`}
+          traduction={d.langue === LANGUE_DE_SAISIE ? null : { langue: LIBELLES_LANGUE[d.langue].toLowerCase(), francais: d.reponseFr?.replace(/\r\n?/g, "\n").trim() ?? "", corriger: corrigerEnFrancais.bind(null, slug, d.id) }}
+        >
+          <Lien className="ec-btn" href={`/cave/${slug}/demandes/${d.id}?ecrire=1`} replace scroll={false}>
+            Écrire moi-même
+          </Lien>
         </ReponseProposee>
       </section>
     );

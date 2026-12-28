@@ -10,9 +10,10 @@ import { useEffect } from "react";
 type Langue = "fr" | "de" | "en";
 type Champ = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-const TEXTES: Record<Langue, { manque: string; email: string; url: string; min: (v: string) => string; max: (v: string) => string; format: string }> = {
+const TEXTES: Record<Langue, { manque: string; choix: string; email: string; url: string; min: (v: string) => string; max: (v: string) => string; format: string }> = {
   fr: {
     manque: "Ce champ est à remplir.",
+    choix: "Fais un choix.",
     email: "Cette adresse e-mail a l'air incomplète.",
     url: "Colle une adresse complète, qui commence par https://",
     min: (v) => `Au moins ${v}.`,
@@ -21,6 +22,7 @@ const TEXTES: Record<Langue, { manque: string; email: string; url: string; min: 
   },
   de: {
     manque: "Bitte füllen Sie dieses Feld aus.",
+    choix: "Bitte treffen Sie eine Auswahl.",
     email: "Diese E-Mail-Adresse scheint unvollständig.",
     url: "Bitte eine vollständige Adresse mit https:// eingeben.",
     min: (v) => `Mindestens ${v}.`,
@@ -29,6 +31,7 @@ const TEXTES: Record<Langue, { manque: string; email: string; url: string; min: 
   },
   en: {
     manque: "Please fill in this field.",
+    choix: "Please choose an option.",
     email: "This email address looks incomplete.",
     url: "Please enter a full address starting with https://",
     min: (v) => `At least ${v}.`,
@@ -47,7 +50,7 @@ export function messageChamp(c: Champ): string {
   const v = c.validity;
   // Un message posé par l'écran (setCustomValidity) est déjà écrit pour la cave.
   if (v.customError) return c.validationMessage;
-  if (v.valueMissing) return T.manque;
+  if (v.valueMissing) return c.type === "radio" ? T.choix : T.manque;
   if (v.typeMismatch) return c.type === "email" ? T.email : c.type === "url" ? T.url : T.format;
   if (v.rangeUnderflow && "min" in c) return T.min(c.min);
   if (v.rangeOverflow && "max" in c) return T.max(c.max);

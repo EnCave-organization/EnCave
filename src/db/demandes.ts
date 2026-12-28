@@ -354,9 +354,10 @@ function refuserSiChangee(d: Demande, version?: string) {
 
 /**
  * La cave écrit sa réponse en français : traduite dans la langue du visiteur (hors transaction),
- * elle revient en brouillon, à relire avant l'envoi.
+ * elle revient en brouillon, à relire avant l'envoi. `correction` : elle corrige le brouillon de l'assistant,
+ * les créneaux proposés restent attachés et le bilan compte une réponse corrigée, pas écrite à la main.
  */
-export async function preparerReponse(caveId: string, id: string, texteFr: string, traducteur: TraducteurReponse, b?: Base, version?: string): Promise<void> {
+export async function preparerReponse(caveId: string, id: string, texteFr: string, traducteur: TraducteurReponse, b?: Base, version?: string, correction = false): Promise<void> {
   const propre = texteFr.trim();
   if (!propre) throw new DemandeRefusee("La réponse est vide.");
   const d = await lireDemande(caveId, id, b);
@@ -379,9 +380,9 @@ export async function preparerReponse(caveId: string, id: string, texteFr: strin
       refuserSiChangee(x, version);
       await tx
         .update(demandes)
-        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", creneaux: [], modifieeLe: new Date() })
+        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", ...(!correction && { creneaux: [] }), modifieeLe: new Date() })
         .where(eq(demandes.id, id));
-      await noterDemande(tx, caveId, id, "reponse_ecrite", { traduite: d.langue !== LANGUE_DE_SAISIE });
+      await noterDemande(tx, caveId, id, correction ? "reponse_corrigee" : "reponse_ecrite", { traduite: d.langue !== LANGUE_DE_SAISIE });
     },
     b,
   );
@@ -428,12 +429,14 @@ export async function validerReponse(
       }
       const etat: EtatDemande = proposes.length ? "envoyee" : "repondue";
       const modifiee = propre !== texteCompare(d.reponse);
-      const [ecrite] = await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objet, "demande"), eq(journal.objetId, id), eq(journal.action, "reponse_ecrite"))).limit(1);
+      const traces = await tx.select({ action: journal.action }).from(journal).where(and(eq(journal.objet, "demande"), eq(journal.objetId, id), inArray(journal.action, ["reponse_ecrite", "reponse_corrigee"])));
+      const ecrite = traces.some((t) => t.action === "reponse_ecrite");
+      const corrigee = traces.some((t) => t.action === "reponse_corrigee");
       await tx
         .update(demandes)
         .set({ reponse: propre, etat, reponseFr: modifiee ? null : d.reponseFr, valideePar: par, reponduLe: maintenant, envoi: "a_envoyer", erreurEnvoi: null, modifieeLe: maintenant })
         .where(eq(demandes.id, id));
-      await noterDemande(tx, cave.id, id, "reponse_validee", { par, creneauxRetires: retires, origine: ecrite || !d.reponse ? "main" : "assistant", modifiee });
+      await noterDemande(tx, cave.id, id, "reponse_validee", { par, creneauxRetires: retires, origine: ecrite || !d.reponse ? "main" : "assistant", modifiee: modifiee || corrigee });
       return { etat, retires };
     },
     b,

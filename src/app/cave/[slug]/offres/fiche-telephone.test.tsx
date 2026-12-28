@@ -219,3 +219,28 @@ it("quitter la fiche vide sans reprendre ne supprime pas l’offre en attente", 
   fireEvent.click(lien);
   expect(sessionStorage.getItem("encave:creation:v1:a")).toContain("Ancienne");
 });
+
+it("un événement se confirme comme la cave l'a choisi, jamais par défaut", () => {
+  const offre = nouvelleOffre({
+    adresse: "Au caveau", langues: ["fr"], offreTypeDefaut: "degustation",
+    offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 2,
+    offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 24, offreAnnulationHeuresDefaut: 24,
+  });
+  Element.prototype.scrollIntoView = vi.fn();
+  sessionStorage.clear();
+  render(<FicheOffre paiementDisponible={false} paiementVisible={false} cave={{ adresse: "Ici", langues: ["fr"] }} slug="cave" offreId={null} offre={offre} ageMaxEnfant={15} />);
+  const choix = (nom: RegExp) => screen.getByRole("radio", { name: nom, hidden: true });
+  const type = (nom: RegExp) => fireEvent.click(choix(nom));
+  expect(choix(/^Immédiate/)).toBeChecked();
+  type(/^Événement daté/);
+  expect(choix(/^Immédiate/)).not.toBeChecked();
+  expect(choix(/^Je valide chaque demande/)).not.toBeChecked();
+  type(/^Dégustation/);
+  expect(choix(/^Immédiate/)).toBeChecked();
+  type(/^Événement daté/);
+  fireEvent.click(choix(/^Je valide chaque demande/));
+  type(/^Dégustation/);
+  expect(choix(/^Je valide chaque demande/)).toBeChecked();
+  fireEvent.click(screen.getByRole("button", { name: /Relire et publier/ }));
+  expect(screen.getByText("Je valide chaque demande. Le client attend ta réponse : tu dis oui ou non.")).toBeVisible();
+});

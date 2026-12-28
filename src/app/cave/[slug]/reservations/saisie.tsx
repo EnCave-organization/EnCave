@@ -253,6 +253,10 @@ function Formulaire({
     }
     return resultat;
   }, {});
+  /** Next garde l'écran quitté : un refus de saisie n'attend pas la réservation suivante. Restent un envoi sans réponse (il porte un titre) et un premier envoi arrivé : les oublier ferait un doublon. */
+  const [quitte, quitter] = useState<EtatSaisie>();
+  useEffect(() => () => quitter(etat), [etat]);
+  const refusMontre = !!etat.erreur && (etat !== quitte || !!etat.titre || !!etat.premierEnvoi);
   /** Au téléphone, le bandeau naît sous la barre du bas : on l'amène à l'écran, sinon rien ne semble s'être passé. */
   const bandeau = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -730,7 +734,7 @@ function Formulaire({
           <Prevenir telephone={edition?.telephone ?? visiteur?.telephone ?? telephone} />}
       </p>
 
-      {etat.erreur && (
+      {refusMontre && (
         <div ref={bandeau} className="banner banner--attention" role="alert">
           <span className="t">
             <b>{etat.titre ?? "Pas enregistré"}</b>{" "}

@@ -88,7 +88,8 @@ describe("E2.6 — le flux des réservations", () => {
   it("ne contient rien de personnel : ni e-mail, ni téléphone, ni remarques, ni lien du visiteur", async () => {
     await creerReservation(cave, saisie({ nom: "Anna Müller", contact: "079 123 45 67", remarques: "Sa mère est malade", heure: "15:00" }), MAINT, b);
     const ics = (await fluxReservations("flux-a", jeton, MAINT, b))!;
-    for (const secret of ["dupont@example.com", "079", "123 45 67", "malade", "Allergie", "/v/", "http"]) expect(ics).not.toContain(secret);
+    // Le numéro entier, pas « 079 » seul : un identifiant tiré au hasard peut le contenir.
+    for (const secret of ["dupont@example.com", "79 123", "791234567", "123 45 67", "malade", "Allergie", "/v/", "http"]) expect(ics).not.toContain(secret);
     expect(ics).toContain("Anna Müller");
   });
   it("une demande à confirmer commence par « À confirmer · »", async () => {

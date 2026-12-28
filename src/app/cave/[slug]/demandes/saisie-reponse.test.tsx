@@ -91,3 +91,39 @@ it("le brouillon corrigé reste aussi quand le réseau coupe", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Le réseau a coupé");
   expect(screen.getByLabelText("Réponse au visiteur")).toHaveValue("Ja, gerne.");
 });
+
+const allemande = (corriger: Parameters<typeof SaisieReponse>[0]["ecrire"], envoyer = vi.fn(async () => null)) => {
+  render(<Autour><ReponseProposee envoyer={envoyer} version="v1" texte="Ja, um 10 Uhr." figee={false} demande={demande} traduction={{ langue: "allemand", francais: "Oui, à 10 h.", corriger }}>{null}</ReponseProposee></Autour>);
+  return envoyer;
+};
+
+it("corriger le français : l'assistant retraduit, et l'ancienne traduction ne part pas", async () => {
+  const corriger = vi.fn<Parameters<typeof SaisieReponse>[0]["ecrire"]>(async () => null);
+  const envoyer = allemande(corriger);
+  fireEvent.change(screen.getByLabelText("En français"), { target: { value: "Oui, à 11 h." } });
+  expect(screen.getByLabelText("Réponse au visiteur")).toHaveAttribute("readonly");
+  expect(screen.queryByRole("button", { name: "Envoyer la réponse" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Traduire et relire" }));
+  await vi.waitFor(() => expect(corriger).toHaveBeenCalledTimes(1));
+  expect([corriger.mock.calls[0][1].get("francais"), corriger.mock.calls[0][1].get("version")]).toEqual(["Oui, à 11 h.", "v1"]);
+  expect(envoyer).not.toHaveBeenCalled();
+});
+
+it("français inchangé, ou remis comme avant : la réponse part telle qu'elle est lue", async () => {
+  const corriger = vi.fn();
+  const envoyer = allemande(corriger);
+  fireEvent.change(screen.getByLabelText("En français"), { target: { value: "Non." } });
+  fireEvent.change(screen.getByLabelText("En français"), { target: { value: "Oui, à 10 h." } });
+  fireEvent.click(screen.getByRole("button", { name: "Envoyer la réponse" }));
+  await vi.waitFor(() => expect(envoyer).toHaveBeenCalledTimes(1));
+  expect(corriger).not.toHaveBeenCalled();
+});
+
+it("l'IA ne traduit pas : le français corrigé et l'ancienne traduction restent chacun à leur place", async () => {
+  allemande(async (_, fd) => ({ reponse: String(fd.get("reponse")), refus: "traduction" }));
+  fireEvent.change(screen.getByLabelText("En français"), { target: { value: "Oui, à 11 h." } });
+  fireEvent.click(screen.getByRole("button", { name: "Traduire et relire" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("L'IA n'a pas pu traduire");
+  expect(screen.getByLabelText("En français")).toHaveValue("Oui, à 11 h.");
+  expect(screen.getByLabelText("Réponse au visiteur")).toHaveValue("Ja, um 10 Uhr.");
+});

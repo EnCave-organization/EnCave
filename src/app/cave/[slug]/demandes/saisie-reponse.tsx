@@ -3,9 +3,9 @@
  * La réponse au visiteur : le brouillon à relire, ou celle que la cave écrit elle-même. Quand rien ne part
  * (l'IA ne traduit pas, le réseau coupe, un collègue est passé avant), le texte tapé reste dans le champ.
  */
-import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
-import { Send } from "lucide-react";
+import { Languages, Send } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
 import { Copier } from "@/composants/copier";
 import { Icone } from "@/composants/icones";
@@ -26,6 +26,10 @@ const REFUS: Record<ReponseGardee["refus"], { titre: string; texte: string; rouv
 
 /** Le nom du bouton « Classer sans répondre » dans le formulaire : il passe par le même garde-fou que l'envoi. */
 const CLASSER = "classer";
+/** Le texte français a changé : il est retraduit et montré, au lieu de partir. */
+const CORRIGER = "corriger";
+
+const lignes = (texte: string) => Math.min(14, Math.max(5, texte.split("\n").length + 1));
 
 /** L'envoi, et ce qui le fait échouer avant même d'arriver chez EnCave. */
 function useReponse(envoyer: Envoyer) {
@@ -44,7 +48,11 @@ function useReponse(envoyer: Envoyer) {
 function Refus({ garde, demande }: { garde: ReponseGardee | null; demande: string }) {
   const alerte = useRef<HTMLDivElement>(null);
   // La cave a pu corriger son texte après le refus : on copie ce qui est à l'écran.
-  const tape = () => alerte.current?.closest("form")?.querySelector<HTMLTextAreaElement>("textarea[name=reponse]")?.value ?? garde?.reponse ?? "";
+  const tape = () => {
+    const form = alerte.current?.closest("form");
+    const champ = form?.querySelector<HTMLTextAreaElement>("textarea[data-a-copier]") ?? form?.querySelector<HTMLTextAreaElement>("textarea[name=reponse]");
+    return champ?.value ?? garde?.reponse ?? "";
+  };
   useEffect(() => {
     if (garde) alerte.current?.scrollIntoView?.({ block: "center" });
   }, [garde]);
@@ -71,13 +79,18 @@ function Refus({ garde, demande }: { garde: ReponseGardee | null; demande: strin
   );
 }
 
-/** Le brouillon proposé, que la cave corrige avant de l'envoyer. `children` : la traduction et les boutons. */
+/**
+ * Le brouillon proposé, que la cave corrige avant de l'envoyer. Pour un visiteur qui ne lit pas le français, elle corrige
+ * le texte français et l'assistant refait la traduction ; elle peut aussi toucher à la traduction elle-même.
+ * `children` : les autres gestes possibles, à côté de l'envoi.
+ */
 export function ReponseProposee({
   envoyer,
   version,
   texte,
   figee,
   demande,
+  traduction,
   children,
 }: {
   envoyer: Envoyer;
@@ -86,23 +99,68 @@ export function ReponseProposee({
   /** La date proposée est passée : le texte se lit, il ne part plus. */
   figee: boolean;
   demande: string;
+  traduction?: { langue: string; francais: string; corriger: Envoyer } | null;
   children: ReactNode;
 }) {
-  const [garde, action] = useReponse(envoyer);
+  const [francais, setFrancais] = useState(traduction?.francais ?? "");
+  const aRetraduire = !!traduction && francais.trim() !== traduction.francais;
+  const [garde, action] = useReponse((avant, fd) => (traduction && fd.has(CORRIGER) ? traduction.corriger(avant, fd) : envoyer(avant, fd)));
   return (
     <form action={action} className="form">
       <input type="hidden" name="version" value={version} />
+      {aRetraduire && <input type="hidden" name={CORRIGER} value="oui" />}
       <Refus garde={garde} demande={demande} />
-      <textarea
-        readOnly={figee}
-        className="ec-input"
-        name="reponse"
-        rows={Math.min(14, Math.max(5, texte.split("\n").length + 1))}
-        defaultValue={garde?.reponse ?? texte}
-        required
-        aria-label="Réponse au visiteur"
-      />
-      {children}
+      {traduction && !figee && !!traduction.francais && (
+        <label className="ec-field">
+          <span className="ec-label">En français</span>
+          <textarea
+            className="ec-input"
+            name="francais"
+            rows={lignes(traduction.francais)}
+            value={francais}
+            onChange={(e) => setFrancais(e.target.value)}
+            required
+            data-a-copier={aRetraduire ? "" : undefined}
+          />
+        </label>
+      )}
+      {traduction && (figee || !traduction.francais) && (
+        <div className="ib-fr">
+          <b>En français</b>
+          <p>{traduction.francais || "Traduction non disponible"}</p>
+        </div>
+      )}
+      <label className="ec-field">
+        {traduction && <span className="ec-label">Ce que lit le visiteur, en {traduction.langue}</span>}
+        <textarea
+          readOnly={figee || aRetraduire}
+          className="ec-input"
+          name="reponse"
+          rows={lignes(texte)}
+          defaultValue={garde?.reponse ?? texte}
+          required
+          aria-label="Réponse au visiteur"
+        />
+      </label>
+      {!figee && (
+        <p className="quiet" role="status">
+          {aRetraduire
+            ? `Ton texte français a changé : l'assistant refait la version en ${traduction.langue} et te la montre. Rien ne part avant.`
+            : traduction?.francais
+              ? "Corrige le texte français, l'assistant refait la traduction. Les places sont revérifiées à l'envoi."
+              : "Tu peux corriger le texte. Les places sont revérifiées à l'envoi."}
+        </p>
+      )}
+      <div className="sh-foot" style={{ marginTop: 0 }}>
+        {children}
+        {!figee && (
+          <button type="submit" className="ec-btn ec-btn--primary">
+            <Icone icone={aRetraduire ? Languages : Send} />
+            {aRetraduire ? "Traduire et relire" : "Envoyer la réponse"}
+          </button>
+        )}
+        <AttenteEnvoi texte={aRetraduire ? "L'assistant traduit ta réponse…" : undefined} />
+      </div>
     </form>
   );
 }

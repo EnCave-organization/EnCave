@@ -1253,3 +1253,11 @@ maj: 2026-12-28
 **Limites :** deux des trois caves pilotes semblent être chez Google, à leur demander. Microsoft 365 bloque souvent le transfert vers l'extérieur. Rien n'a été essayé avec de vrais messages transférés, et le prix de la réception chez Brevo n'est pas confirmé.
 **Décidé par :** agent. La dépense, si un jour on relie Gmail par son API, reviendra à Sam.
 **Statut :** active
+
+## D-179 · 28.12.2026 · Un événement ne se confirme jamais tout seul par défaut
+**Décision :** à la création d'un « Événement daté », aucun mode de confirmation n'est coché : la cave choisit, et l'étape « Relire et publier » dit ce que son client recevra. Là où ce choix ne se montre pas (brouillon, offre dictée, premiers pas), un événement prend « Je valide chaque demande ». Les autres types d'offre gardent le réglage de la cave. Et la cave corrige une réponse en français : l'assistant refait la traduction, à relire avant l'envoi ; les créneaux proposés restent attachés et sont revérifiés à l'envoi.
+**Pourquoi :** test du pack v1 par Sam, 28.12.2026. Sa soirée au carnotzet a confirmé un client tout de suite ; le plus probable est que le choix coché d'avance soit passé inaperçu. Pour la réponse : « j'ai pas réussi à modifier le français je peux que l'allemand ».
+**Alternatives écartées :** cocher « Je valide chaque demande » pour les événements (la cave ne verrait pas non plus ce choix, et ses clients attendraient sans raison).
+**Refusé par Sam (étape 7.2) :** dire avant l'envoi du code qu'une adresse n'a plus d'accès. N'importe qui saurait alors qui utilise EnCave.
+**Décidé par :** agent, plan accepté par Sam (« tu peux lancer le lot 1 et 2 »).
+**Statut :** active
