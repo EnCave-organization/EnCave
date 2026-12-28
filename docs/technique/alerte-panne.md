@@ -1,11 +1,11 @@
 ---
 type: infrastructure
-maj: 2026-12-27
+maj: 2026-12-28
 ---
 
 # Être prévenu quand le site tombe
 
-> **Préparé, pas encore branché** ([[pilote]], point 7). Il reste un compte gratuit à ouvrir par Sam, environ 10 minutes. L'adresse à surveiller existe sur encave.ch à partir de la première mise en production faite après le 27.12.2026.
+> **Préparé, pas encore branché** ([[pilote]], point 7). Il reste un compte gratuit à ouvrir par Sam, environ 10 minutes. L'adresse à surveiller répond sur encave.ch depuis le 28.12.2026.
 
 ## En bref
 

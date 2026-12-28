@@ -53,7 +53,7 @@ maj: 2026-12-28
 **Sam**
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178).
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
-- [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. Possible quand l'adresse sera sur encave.ch, avec la prochaine mise en production.
+- [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. Possible maintenant : l'adresse à surveiller répond sur encave.ch depuis le 28.12.2026.
 - [ ] **Confirmer Vercel Pro** : Vercel affichait l'équipe en Pro le 27.12.2026. Dans « Billing », vérifier que ce n'est pas un essai.
 - [x] **Tester le pack v1 sur le dev** : fait le 28.12.2026, 42 étapes réussies sur 59. [Plan de correctif](https://claude.ai/artifact/MxDrGHWGx4gAf2fNsCr2TE) accepté, un second test court suivra. Reste [le parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC).
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
@@ -115,6 +115,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
+- `src/app/api/etat/route.ts` : après 8 secondes la page répond, mais la requête vers la base reste en attente. Base figée, ces requêtes pourraient occuper les cinq connexions partagées avec les réservations (Codex, PR 229). À corriger avant d'ouvrir le compte d'alerte : couper la requête elle-même.
 - `src/db/reservations.test.ts`, « E3.9 — liste et recherche » (numéro « 1032 »), a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI. Piste (relecture de la PR 198) : la langue de la base d'essai, rouge avec la locale `C`, vert avec `C.UTF-8`. Pour la routine « Ménage du code ».
 - `tests/e2e/module.spec.ts`, « E5.8 — un visiteur très rapide », instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
 - `tests/e2e/reservations.spec.ts`, « glisser la réservation vers un autre créneau », a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
@@ -146,6 +147,13 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 28.12.2026 — Le dev est en production
+- encave.ch a reçu les PR 210 à 227 à 19 h 04, à la demande de Sam (PR 229). Pas la vitrine revue ni son film (PR 230), arrivés sur le dev pendant ce temps.
+- Une migration, les numéros par cave. Sauvegarde restaurée à l'identique avant et après : 1 cave, 11 réservations. Répétée d'abord sur une base jetable, ancien code puis nouveau.
+- Contrôlé : `/api/etat`, vitrine, connexion, pages légales, Trois Murets introuvable, adresse en `.example` refusée sans e-mail. La tâche du soir était passée à 18 h 00, sans erreur.
+- **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord).
+- Leçon : un navigateur automatique qui ouvre encave.ch depuis un thread reçoit un contrôle anti-robot de Vercel (403) et voit une page sans style. Regarder les écrans avec le navigateur de l'ordinateur de Sam ; `curl` suffit pour les codes de réponse.
+
 ### 28.12.2026 — La vitrine revue avec Sam
 - Hero court, cartes alignées, deux téléphones dans la démo, film en « French touch » (D-182). Vu pendant la revue : « Ouvrir ma cave » mène à un code qu'une vraie cave ne reçoit pas tant que les e-mails sont en test ([[bascule-reel]], étape 7).
 
@@ -160,12 +168,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - 17 étapes à corriger sur 59, en deux lots. Ce qui trompait : un événement confirmé tout seul, une erreur qui restait, une réponse impossible à corriger en français (D-179). Ce qui gênait : les champs d'heure du navigateur, partout remplacés (D-180), la page du jour décalée, le bouton « Enregistrer » introuvable dans les réglages.
 - Leçon : une étape de test nomme l'offre, le jour, l'heure et l'endroit où toucher.
 
-### 28.12.2026 — Lire les e-mails des caves : la règle de Google vérifiée
-- Relier Gmail demande un contrôle chaque année, sans doute payant, pour environ une cave sur dix. On commencera par le transfert vers une adresse EnCave (D-178, [[recherche/lire-les-emails-2026-12-28]]). Aucun code : E6.1 attend une cave.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 28.12.2026 — E-mails des caves : relier Gmail demande un contrôle annuel, on commencera par le transfert vers une adresse EnCave (D-178, [[recherche/lire-les-emails-2026-12-28]]). E6.1 attend une cave.
 - 28.12.2026 — Quatre finitions pour la cave et le visiteur : une réponse à une demande ne se perd plus, pas d'adresse en `.example` dans l'équipe d'une vraie cave, conditions et confidentialité dans la langue du visiteur.
 - 27.12.2026 — Pack des premières caves : liste à cocher pour la mise en production ([[technique/bascule-reel]] ; `EMAILS_MODE`, commun au dev et à la production, est à séparer avant le passage en réel), alerte de panne prête, compte gratuit à ouvrir par Sam (D-177), vraie IA essayée et corrigée (D-175), confidentialité du visiteur (D-172), numéros par cave (D-173).
 - 27.12.2026 — File « projet » finie : maquette de l'alerte sur le téléphone validée par Sam (D-170), offres à télécharger (D-169), « Mes jours d'ouverture » (D-171) et trois finitions venues des testeurs.
