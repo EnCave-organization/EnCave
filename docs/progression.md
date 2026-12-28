@@ -36,6 +36,7 @@ maj: 2026-12-28
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
 - [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Reste le lot 3, maquette d'abord : aide qui répond à tout, EnCave sur son site, prévenir les clients d'une fermeture, parler d'événements plutôt que d'heures.
+- [ ] **Couper la requête de `/api/etat` après 8 secondes** (dette technique), avant que Sam ouvre le compte d'alerte.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. La suite est la v2 ([[produit/v2]], D-181) : rien à coder avant les retours de la première cave.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -53,7 +54,8 @@ maj: 2026-12-28
 **Sam**
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178).
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
-- [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. Possible maintenant : l'adresse à surveiller répond sur encave.ch depuis le 28.12.2026.
+- [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée et y réserver une visite. L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
+- [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. **Attendre** la correction de `/api/etat` (actions « Agents ») et sa mise en production.
 - [ ] **Confirmer Vercel Pro** : Vercel affichait l'équipe en Pro le 27.12.2026. Dans « Billing », vérifier que ce n'est pas un essai.
 - [x] **Tester le pack v1 sur le dev** : fait le 28.12.2026, 42 étapes réussies sur 59. [Plan de correctif](https://claude.ai/artifact/MxDrGHWGx4gAf2fNsCr2TE) accepté, un second test court suivra. Reste [le parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC).
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
@@ -152,7 +154,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Une migration, les numéros par cave. Sauvegarde restaurée à l'identique avant et après : 1 cave, 11 réservations. Répétée d'abord sur une base jetable, ancien code puis nouveau.
 - Contrôlé : `/api/etat`, vitrine, connexion, pages légales, Trois Murets introuvable, adresse en `.example` refusée sans e-mail. La tâche du soir était passée à 18 h 00, sans erreur.
 - **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord).
-- Leçon : un navigateur automatique qui ouvre encave.ch depuis un thread reçoit un contrôle anti-robot de Vercel (403) et voit une page sans style. Regarder les écrans avec le navigateur de l'ordinateur de Sam ; `curl` suffit pour les codes de réponse.
+- Leçon : un navigateur automatique qui ouvre encave.ch depuis un thread reçoit un contrôle anti-robot de Vercel (403) et voit une page sans style. Regarder les écrans avec le navigateur de l'ordinateur de Sam ; `curl` donne les codes de réponse, mais il faut aussi lire le contenu : une cave introuvable répond 200.
 
 ### 28.12.2026 — La vitrine revue avec Sam
 - Hero court, cartes alignées, deux téléphones dans la démo, film en « French touch » (D-182). Vu pendant la revue : « Ouvrir ma cave » mène à un code qu'une vraie cave ne reçoit pas tant que les e-mails sont en test ([[bascule-reel]], étape 7).
