@@ -51,7 +51,7 @@ const MESSAGE_AUTO_ESSAI = "Demande simple : la réponse est prête en automatiq
 
 const ERREURS: Record<string, string> = {
   vide: "Le message ou la réponse est vide.",
-  deja: "Cette demande a déjà une réponse.",
+  deja: "Cette demande a déjà été traitée.",
   changee: "Cette demande a changé entre-temps, dans un autre onglet ou par quelqu'un d'autre. Rien n'est parti d'ici. Relis-la avant de répondre.",
   creneau: "Ce créneau n'a pas été proposé, ou la demande n'attend plus de confirmation.",
   introuvable: "Cette demande n'existe pas.",
