@@ -64,8 +64,9 @@ Compté le 28.12.2026 sur les 324 domaines du registre, avec l'adresse publique 
 
 ## À prévoir au moment de coder
 - Une adresse par cave, impossible à deviner, que la cave peut changer.
-- Un message transféré entre dans la même file que WhatsApp et les messages collés ; ce qui est hors sujet n'est pas gardé, comme aujourd'hui.
-- Un visiteur peut écrire n'importe quoi à l'IA : elle lit et classe, EnCave décide par ses règles, la cave valide. C'est déjà le cas.
+- La porte d'entrée existe déjà, dormante (`/api/demandes/entrant`) : un message transféré entrerait dans la même file que WhatsApp et les messages collés. Reste à traduire ce que Brevo envoie.
+- Ce qui est hors sujet n'est pas gardé, sauf si l'assistant est coupé ou n'arrive pas à le lire : raison de plus pour ne pas transférer toute la boîte.
+- Un visiteur peut écrire n'importe quoi à l'IA : elle lit et classe, EnCave décide par ses règles, la cave valide, sauf si elle a choisi « Il répond seul ». À décider avant de coder : ce mode vaut-il pour un e-mail transféré, dont l'expéditeur peut être faux ?
 - Lire l'expéditeur d'un message transféré par Gmail, Infomaniak et Outlook avec de vrais exemples : non essayé.
 - Une phrase dans la page de confidentialité de la cave.
 
