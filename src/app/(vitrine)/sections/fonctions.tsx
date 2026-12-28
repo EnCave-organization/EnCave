@@ -1,4 +1,4 @@
-import { OFFRE_DEMO } from "./demo";
+import { OFFRE_DEMO } from "../offre-demo";
 import { Icone } from "./icones";
 
 /**

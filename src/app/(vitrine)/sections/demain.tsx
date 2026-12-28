@@ -1,4 +1,4 @@
-import { OFFRE_DEMO } from "./demo";
+import { OFFRE_DEMO } from "../offre-demo";
 
 /** Ce qui prépare la cave à l'IA de demain, avec ce qui existe déjà : sa page lisible par les assistants (D-112). Aucune promesse d'y être cité. */
 export function Demain() {

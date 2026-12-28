@@ -4,8 +4,7 @@
  * Le mouvement de la landing (D-095) : GSAP 3.13.0 et ScrollTrigger, importés ici et nulle part ailleurs.
  * Ce composant ne dessine rien : il anime le HTML déjà envoyé par le serveur, une fois la page affichée.
  * Reprise fidèle du script de la maquette docs/maquettes/landing/index.html (V5, retouchée par Sam).
- * Règles : transform et opacity seulement, pas d'épinglage ,
- * séquence de la démo jouée par IntersectionObserver, rien en mouvement réduit.
+ * Règles : transform et opacity seulement, pas d'épinglage, rien en mouvement réduit.
  */
 import { useEffect } from "react";
 import gsap from "gsap";
@@ -23,13 +22,8 @@ const CFG = {
   rise: 28,
   enter: 1.1,
   stagger: 0.07,
-  tiltY: 12,
-  tiltX: 5,
-  tiltMobile: 0.35,
-  scrub: 0.6,
   mag: 0.32,
   seenSm: 0.15,
-  veille: 0.62,
 };
 
 type Defaire = () => void;
@@ -168,61 +162,12 @@ export default function Animations() {
         });
       }
 
-      /* ---------- 4. démo : une réservation se joue en boucle tant que la scène est visible ---------- */
-      const stage = $(".stage");
-      if (stage) {
-      const ecran = $(".stage .screen")!;
-      const fing = $("#fing")!;
-      const slot = $("#slot")!;
-      const cta = $("#cta")!;
-      const fill = $(".fill", slot)!;
-      const done = $(".done", cta)!;
-      const notif = $(".notif")!;
-      const veille = $(".veille")!;
-      function at(el: HTMLElement) {
-        let x = el.offsetWidth / 2;
-        let y = el.offsetHeight / 2;
-        let n: HTMLElement | null = el;
-        while (n && n !== ecran) {
-          x += n.offsetLeft;
-          y += n.offsetTop;
-          n = n.offsetParent as HTMLElement | null;
-        }
-        return { x, y };
-      }
-      function hold() {
-        gsap.set(fill, { opacity: 0 });
-        gsap.set(done, { opacity: 0 });
-        gsap.set(fing, { opacity: 0, scale: 1, x: () => ecran.offsetWidth * 0.85, y: () => ecran.offsetHeight * 0.92 });
-        gsap.set(notif, { y: -24, scale: 0.92, opacity: 0 });
-        gsap.set(veille, { opacity: CFG.veille });
-      }
-      hold();
-      const loop = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 0.8, onRepeat: hold });
-      loop
-        .to(fing, { opacity: 1, x: () => at(slot).x, y: () => at(slot).y, duration: 1, ease: "power3.out" }, 0.4)
-        .to(fing, { scale: 0.72, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out" })
-        .to(fill, { opacity: 1, duration: 0.35, ease: "power2.out" }, "<.1")
-        .to(fing, { x: () => at(cta).x, y: () => at(cta).y, duration: 0.8, ease: "power3.inOut" }, "+=.5")
-        .to(fing, { scale: 0.72, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out" })
-        .to(done, { opacity: 1, duration: 0.35, ease: "power2.out" }, "<.1")
-        .to(fing, { opacity: 0, duration: 0.3 }, "+=.1")
-        /* le téléphone du vigneron s'allume, vibre, et l'e-mail se pose sur l'écran verrouillé */
-        .to(veille, { opacity: 0, duration: 0.4, ease: "power2.out" }, "+=.15")
-        .to(notif, { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.5)" }, "<.1")
-        .to(".tele.cave .phone", { keyframes: { x: [0, -3, 3, -3, 3, -2, 2, 0] }, duration: 0.45, ease: "none" }, "<")
-        .to(notif, { opacity: 0, duration: 0.5, ease: "power2.in" }, "+=4")
-        .to(veille, { opacity: CFG.veille, duration: 0.6, ease: "power2.inOut" }, "<.2");
-      view(stage, (v) => (v ? loop.play() : loop.pause()), 0.35);
-      }
-
       /* ---------- tout ce qui dépend du défilement ou de la taille de l'écran ----------
          scroll : la fenêtre défile (effets liés au défilement) */
       const mm = gsap.matchMedia();
       mm.add(
         {
           scroll: "(max-height:1500px)",
-          wide: "(min-width:900px)",
         },
         (mctx) => {
           const c = (mctx.conditions ?? {}) as Record<string, boolean>;
@@ -246,15 +191,6 @@ export default function Animations() {
             });
             gsap.to(ph, { yPercent: 9, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
 
-            /* démo : le téléphone s'incline doucement */
-            if (stage) {
-            const dshell = $$(".stage .phone-shell");
-            const tilt = fine || c.wide ? 1 : CFG.tiltMobile;
-            gsap
-              .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: stage, start: "top bottom", end: "bottom top", scrub: CFG.scrub } })
-              .fromTo(dshell, { rotationY: -CFG.tiltY * tilt, rotationX: CFG.tiltX * tilt }, { rotationY: 0, rotationX: 0, duration: 1 })
-              .to(dshell, { rotationY: CFG.tiltY * tilt, rotationX: -CFG.tiltX * 0.5 * tilt, duration: 1 });
-            }
             /* appel final : cercles qui respirent */
             gsap.fromTo(".final .orb", { scale: 0.7 }, { scale: 1.15, ease: "none", stagger: 0.1, scrollTrigger: { trigger: ".final", start: "top bottom", end: "bottom bottom", scrub: true } });
           }
@@ -265,7 +201,7 @@ export default function Animations() {
 
     /* recalcul quand les polices et les images sont arrivées */
     let vivant = true;
-    /* Arrivée avec une ancre (/#rappel depuis /demo) : le recalcul coupe le défilement doux en route, on finit le trajet d'un coup. */
+    /* Arrivée avec une ancre (/#prix) : le recalcul coupe le défilement doux en route, on finit le trajet d'un coup. */
     const cible = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
     document.fonts?.ready.then(() => {
       if (!vivant) return;

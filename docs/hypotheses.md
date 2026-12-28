@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-27
+maj: 2026-12-29
 ---
 
 # Hypothèses
@@ -74,5 +74,6 @@ Elles portaient sur les positionnements précédents (bureau du vigneron, fiches
 - ~356 à 600+ vignerons-encaveurs en Valais selon les sources ; Provins ≈ 850 membres, ≈ 14 % de la récolte valaisanne. — vinici.ch, provins.ch
 - Crise : consommation de vin −3,3 % en 2025 ; aucun prix indicatif fixé pour la vendange 2026 en Valais. — blw.admin.ch, rts.ch
 - Caves Ouvertes du Valais 2026 : 241 caves ; jusqu'à 10 % des ventes directes annuelles et ~40 % des nouveaux clients. — swisswine.com
+- Concurrents avec IA, vus le 28.12.2026 et absents de nos études : [anny](https://anny.co/fr/solutions/winery-booking-system) (Cologne, 2020 ; IA en juin 2026 ; gratuit puis dès 49 € par mois, 5 % + 0,40 € sur le paiement en ligne), [Wineriz](https://www.wineriz.com/tarifs/) (dès 89 €, engagement de 4 ans), [Lueira](https://lueira.com/en/pricing/) (99 €). Aucune cave suisse cliente trouvée. En Suisse romande, [Tastee](https://tastee.ch/vignerons), sans IA vue.
 - Concurrence : Swiss Wine Tour (plateforme officielle nationale depuis 2026), Winalist (2 100+ activités) ; logiciels de cave suisses : Vinosoft, Cepaos, VINMA, vinoo, WineKit.
 - Repères US : capture d'email 50 % en moyenne (65–75 % pour les meilleurs) ; relance sous 48–72 h ≈ 7,5 % de conversion. — anyroad.com

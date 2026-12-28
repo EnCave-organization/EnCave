@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-28
+maj: 2026-12-29
 ---
 
 # Registre des décisions
@@ -1301,4 +1301,18 @@ maj: 2026-12-28
 **Pourquoi :** une demande reçue le dimanche soir pour le mardi matin était relancée le mardi soir, une fois la visite passée. La cave recevait un e-mail inutile, et rien à temps si elle avait coupé le résumé.
 **Alternatives écartées :** un deuxième e-mail plus tard dans la soirée (pas mieux lu ; l'alerte sur le téléphone, E4.7, y répondra) ; relancer aussi la veille les caves qui ont le résumé (deux e-mails pour dire la même chose).
 **Décidé par :** agent
+**Statut :** active
+
+## D-185 · 29.12.2026 · La plus-value d'EnCave est l'agent qui fait le bureau, et la vitrine le montre
+**Décision :** (1) **La plus-value mise en avant est l'agent** à qui le vigneron parle et qui prépare son bureau. La réservation en ligne devient un appui, les traductions aussi. (2) La page parle aussi de l'IA des prochaines années, avec ce qui existe déjà : la page de la cave lisible par les assistants (D-112), sans promettre qu'ils la citent. (3) **Aucun « Sam » sur la page** et personne n'est rappelé : une seule action, « Essayer gratuitement », vers l'inscription en libre-service (D-099). (4) Choix de l'agent : la page tutoie, comme l'application ; l'essai du premier écran montre trois demandes écrites d'avance et annoncées comme telles ; la formule Domaine quitte la page. (5) On ne change rien dans l'application : la page ne dit que ce qu'elle fait aujourd'hui (message à coller, lien ouvert après vérification, rien de facturé sans accord). **La page n'est pas encore validée par Sam.**
+**Pourquoi :** Sam a refusé trois versions (« tout le monde réserve en ligne, c'est quoi notre plus-value ») et choisi « L'agent qui fait le bureau » le 29.12.2026, à 0 h 26. Anny.co, Wineriz et Lueira vendent déjà réservation et IA aux domaines : ce qui peut nous distinguer est la voix, le français et le métier, à confirmer avec de vraies caves. Écartés : la vente de vin après la visite (recommandée par l'agent), la réservation en ligne comme promesse, un formulaire de rappel.
+**Précise :** D-094 (la ligne « petites caves », qui menait à Sam, quitte la page), D-095 (vouvoiement remplacé par le tutoiement), D-103 (le film n'est plus relié depuis l'accueil), D-182.
+**Décidé par :** Sam (points 1, 2, 3 et 5), agent (point 4)
+**Statut :** active
+
+## D-186 · 29.12.2026 · L'objectif de 10 000 CHF par mois ne guide plus les prix ; cap sur un écosystème
+**Décision :** (1) Les prix ne se calculent plus à partir d'un objectif de revenu. (2) L'horizon à cinq ans : **un écosystème pour les caves et l'IA, en Valais et en Suisse romande.** (3) Deux marques : EnCave, et Sam expert IA.
+**Pourquoi :** Sam, 29.12.2026 : « Oublie la partie 10k par mois », « On va créer une marque EnCave et Sam expert IA », « on veut créer un écosystème pour les caves et l'IA en Valais et Suisse romande. Sur 5 ans ». Analyse de l'offre et des prix par cinq agents : https://claude.ai/artifact/Xduhi2C3bfbXJEBhRSTcn8. Elle recommande une formule avec l'agent à 99 CHF par mois ; **D-092 et D-093 restent actives** tant que Sam n'a pas répondu.
+**À confirmer par Sam :** si le garde-fou 6 de `CLAUDE.md` disparaît, et si « Valais et Suisse romande » remplace « toute la Suisse » (D-149). Les roadmaps ne changent pas avant sa réponse.
+**Décidé par :** Sam
 **Statut :** active
