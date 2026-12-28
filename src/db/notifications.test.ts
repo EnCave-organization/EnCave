@@ -234,6 +234,63 @@ describe("E4.2, E4.5 et rappel des demandes — la tâche du soir", () => {
     expect(await preparerSoir(cave, new Date("2026-12-04T09:00:00Z"), b)).toEqual({ rappels: 0, resume: false, demandes: 0, mercis: 0 });
     expect((await alertesDe(cave)).map((a) => a.type)).toEqual(["demande"]);
   });
+
+  /** Une demande pour le mardi 8 décembre à 10:00, reçue le dimanche 6 à 20:00 : le délai de 48 heures finit après la visite. */
+  const demandeTardive = async (slug: string, alertes: Cave["alertes"]) => {
+    const cave = await nouvelleCave(slug, { alertes });
+    const devis = await degustation(cave, { type: "groupe", titre: "Sortie d'entreprise", modePrix: "sur_devis", prix: "", prixEnfant: "", duree: "" });
+    const { id } = await creerReservation(cave, saisie(devis), new Date("2026-12-06T19:00:00Z"), b);
+    return { cave, id };
+  };
+  const APRES_LA_VISITE = new Date("2026-12-08T19:30:00Z");
+
+  it("demande dont la visite est passée : la cave n'est pas relancée, le résumé de la veille l'avait dite", async () => {
+    const { cave } = await demandeTardive("relance-passee", ["demande", "resume"]);
+    expect(await preparerSoir(cave, SOIR, b)).toMatchObject({ resume: true, demandes: 0 });
+    expect(await preparerSoir(cave, APRES_LA_VISITE, b)).toMatchObject({ demandes: 0 });
+    expect((await alertesDe(cave)).map((a) => a.type)).toEqual(["resume"]);
+  });
+
+  it("résumé coupé, demande pour demain : relancée la veille, sans attendre les 48 heures, et une seule fois", async () => {
+    const { cave } = await demandeTardive("relance-veille", ["demande"]);
+    expect(await preparerSoir(cave, SOIR, b)).toMatchObject({ resume: false, demandes: 1 });
+    expect(await preparerSoir(cave, SOIR, b)).toMatchObject({ demandes: 0 });
+    expect(await preparerSoir(cave, APRES_LA_VISITE, b)).toMatchObject({ demandes: 0 });
+    expect((await alertesDe(cave)).map((a) => a.type)).toEqual(["demande"]);
+  });
+
+  const changer = (cave: Cave, id: string, m: Partial<typeof reservations.$inferInsert>) =>
+    avecCave(cave.id, (tx) => tx.update(reservations).set(m).where(eq(reservations.id, id)), b);
+
+  it("prix déjà envoyé : c'est au visiteur de répondre, la cave n'est relancée ni la veille ni après 48 heures", async () => {
+    const { cave, id } = await demandeTardive("relance-prix", ["demande"]);
+    await changer(cave, id, { devis: "envoye" });
+    expect(await preparerSoir(cave, SOIR, b)).toMatchObject({ demandes: 0 });
+    await changer(cave, id, { date: "2026-12-18" });
+    expect(await preparerSoir(cave, new Date("2026-12-09T17:00:00Z"), b)).toMatchObject({ demandes: 0 });
+  });
+
+  it("relance dont l'envoi a échoué : elle repart avant la visite, jamais après, ni une fois la demande confirmée", async () => {
+    const config = configEnvoi({ EMAILS_MODE: "reel", BREVO_API_KEY: "k", EMAILS_EXPEDITEUR: "r@encave.test" });
+    const relancer = async (cave: Cave, maintenant: Date) => {
+      const { envoyes, envoyer } = boite();
+      await envoyerPourCave(cave, { maintenant, config, adresse: ADRESSE, envoyer }, b);
+      return envoyes.filter((e) => e.sujet.startsWith("Demande en attente")).length;
+    };
+    const enPanne = async (slug: string) => {
+      const d = await demandeTardive(slug, ["demande"]);
+      await preparerSoir(d.cave, SOIR, b);
+      await envoyerPourCave(d.cave, { maintenant: SOIR, config, adresse: ADRESSE, envoyer: async () => { throw new Error("panne"); } }, b);
+      expect((await alertesDe(d.cave)).map((a) => a.etat)).toEqual(["echec"]);
+      return d;
+    };
+    const DANS_LA_SOIREE = new Date("2026-12-07T19:00:00Z");
+    expect(await relancer((await enPanne("panne-avant")).cave, DANS_LA_SOIREE)).toBe(1);
+    expect(await relancer((await enPanne("panne-apres")).cave, APRES_LA_VISITE)).toBe(0);
+    const { cave, id } = await enPanne("panne-confirmee");
+    await changer(cave, id, { statut: "confirmee" });
+    expect(await relancer(cave, DANS_LA_SOIREE)).toBe(0);
+  });
 });
 
 describe("E7.4 et E7.5 — le merci du lendemain et l'invitation à laisser un avis", () => {

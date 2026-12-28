@@ -11,7 +11,7 @@ import { dateLocale } from "@/domaine/calendrier/heure";
 import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
-import { actionsPossibles, aMarquerVue, etatDemande, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
+import { actionsPossibles, aMarquerVue, etatDemande, paiementNonTermine, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
 import { peutPrevenir } from "../envoi";
 import { Prevenir } from "../prevenir";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
@@ -69,7 +69,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const paye = payeNet(r.paiements);
   const tropPercu = r.montantCentimes != null && r.montantCentimes >= 0 ? Math.max(0, paye - r.montantCentimes) : 0;
   const annulee = (STATUTS_ANNULES as readonly string[]).includes(r.statut);
-  const encaissement = etatEncaissement({ mode: r.offre.modePaiement, montantCentimes: r.montantCentimes, paye, rembourse: remboursePar(r.paiements), annulee, aPayer: r.statut === "a_payer" });
+  const encaissement = etatEncaissement({ mode: r.offre.modePaiement, montantCentimes: r.montantCentimes, paye, rembourse: remboursePar(r.paiements), annulee, aPayer: r.statut === "a_payer", nonTermine: paiementNonTermine(r, maintenant) });
   const mouvements = r.paiements.filter((p) => p.etat === "reussi");
   const erreurPaiement = typeof q.erreur === "string" && q.erreur.startsWith("p-") ? messageDe<string>(MESSAGES_PAIEMENT, q.erreur.slice(2)) : undefined;
   // L'écran d'où l'on vient (Aujourd'hui, agenda…) : le lien de retour y mène, et « Confirmer » ou « Refuser » y ramènent.
@@ -125,7 +125,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
         <div>
           <h1 className="title-page">{v.nom}</h1>
           <p className="sum">
-            <Statut statut={r.statut} devis={r.devis} />{" "}
+            <Statut statut={r.statut} devis={r.devis} tenueJusquAu={r.tenueJusquAu} />{" "}
             <span>
               {r.titreOffre} · {libelleJourRelatif(r.date, aujourdhui)}, {r.heure} · <span className="num">N° {r.numero}</span>
             </span>

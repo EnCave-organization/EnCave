@@ -1287,3 +1287,18 @@ maj: 2026-12-28
 **Précise :** D-095, D-097 (points 3 et 4), D-104 (musique).
 **Décidé par :** Sam (hero, alignements, musique, notification à refaire) ; agent (deux téléphones, police et bouton du film)
 **Statut :** active
+
+## D-183 · 28.12.2026 · Un formulaire envoyé deux fois : ce qui compte comme le même envoi
+**Décision :** la règle déjà en place dans le code, écrite ici. (1) **La cave** enregistre deux fois la même saisie (réseau coupé) : si le visiteur, l'offre, le jour et l'heure sont ceux du premier envoi, elle retrouve la réservation déjà créée. Si l'un d'eux a changé, rien n'est écrit, l'écran nomme la réservation arrivée la première, et un nouvel « Enregistrer » note la visite en plus. Un autre changement (nombre de personnes, remarques) n'est pas repris : la fiche dit de vérifier. La comparaison se fait avec ce qui avait été envoyé, même si un collègue a déplacé la visite depuis. (2) **Le visiteur** qui renvoie le même formulaire retrouve sa réservation, tant qu'elle est demandée, confirmée ou en paiement. Annulée, elle ne bloque pas une nouvelle réservation. En paiement, cela vaut aussi une fois les 15 minutes passées, jusqu'à la tâche du soir : il retombe alors sur le paiement expiré (point ouvert). Un formulaire dont le contenu a changé est une nouvelle demande. (3) Un double envoi est reconnu avant le contrôle des places et des limites : hors ce cas, il ne reçoit jamais « complet » à cause de lui-même.
+**Pourquoi :** D-126 disait seulement « un nouvel envoi retrouve le résultat initial ». Pris à la lettre, une cave qui corrigeait l'heure après une coupure aurait cru sa correction enregistrée.
+**Alternatives écartées :** celles de D-126 (reconnaître un double par l'e-mail et le créneau).
+**Précise :** D-126.
+**Décidé par :** agent
+**Statut :** active
+
+## D-184 · 28.12.2026 · Une demande sans réponse se rappelle avant la visite, jamais après
+**Décision :** la relance « Demande en attente » part à la tâche du soir seulement si la visite est à venir et si la cave n'a pas encore répondu : un prix envoyé attend le visiteur, pas elle. Une relance dont l'envoi a échoué suit la même règle quand elle repart. Une demande pour le lendemain n'attend pas la fin des 48 heures : le résumé du soir la dit déjà, et la cave qui a coupé le résumé reçoit la relance la veille, si elle a gardé l'alerte « Demande à valider ou à chiffrer ». Toujours une seule relance par demande. Une demande passée sans réponse reste dans « À faire ».
+**Pourquoi :** une demande reçue le dimanche soir pour le mardi matin était relancée le mardi soir, une fois la visite passée. La cave recevait un e-mail inutile, et rien à temps si elle avait coupé le résumé.
+**Alternatives écartées :** un deuxième e-mail plus tard dans la soirée (pas mieux lu ; l'alerte sur le téléphone, E4.7, y répondra) ; relancer aussi la veille les caves qui ont le résumé (deux e-mails pour dire la même chose).
+**Décidé par :** agent
+**Statut :** active

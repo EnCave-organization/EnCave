@@ -67,7 +67,7 @@ export default async function PageVisiteur({ params, searchParams }: PageProps<"
                   )}
                 </div>
                 <div>
-                  <Statut statut={r.statut} devis={r.devis} />
+                  <Statut statut={r.statut} devis={r.devis} tenueJusquAu={r.tenueJusquAu} />
                 </div>
                 <div className="num c-end">
                   <Montant centimes={r.montantCentimes} />

@@ -24,7 +24,10 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 |---|---|---|
 | 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
 | 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
-| 8 | Brancher l'alerte si le site tombe : tout est prêt, étapes dans [[technique/alerte-panne]] | attend Sam : ouvrir le compte gratuit, une fois l'adresse sur encave.ch |
+| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend que la correction de `/api/etat` (faite le 28.12.2026) soit sur encave.ch, puis Sam : ouvrir le compte gratuit |
+| 9 | Heure libre : avertir quand elle chevauche une autre visite de la même offre (cadrage ci-dessous) | oui, après l'essai de la personne novice du 29.12.2026 |
+
+**Ligne 9, le cadrage (28.12.2026).** La cave note un groupe à 14 h 30 hors horaires, puis un autre à 15 h pour la même offre : rien ne l'avertit. Ajouter une ligne d'aide, là où l'écran dit déjà qu'une heure « reste ouverte en ligne » : « Tu as déjà une visite à 14 h 30 ce jour-là : les deux se chevauchent. » C'est un avertissement, pas un refus. Les offres différentes sont hors sujet : les incompatibilités s'en chargent. Fini quand un test montre la ligne dans ce cas, et son absence quand les visites se suivent.
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
