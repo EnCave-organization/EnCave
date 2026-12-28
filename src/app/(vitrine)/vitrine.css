@@ -315,6 +315,35 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
   .vitrine .cue{display:block;left:auto;right:var(--page-pad);bottom:var(--s-7);margin-left:0}
 }
 
+/* ============ 2. CE QUE FAIT ENCAVE : quatre cartes, alignées par rangée ============ */
+.vitrine .bento{display:grid;gap:var(--s-4);margin-top:var(--s-6)}
+.vitrine .bento .core{gap:var(--s-5)}
+.vitrine .bento .vignette{flex:1;align-content:center}
+.vitrine .bento h3{font:var(--w-titre) var(--fs-name)/1.2 var(--ui);letter-spacing:-.01em}
+.vitrine .bento h3+p{margin-top:var(--s-2);max-width:52ch;color:var(--ink2)}
+.vitrine .vignette{display:grid;gap:var(--s-2);padding:var(--s-4);border-radius:var(--r-md);background:var(--tint)}
+.vitrine .vignette .lang{align-items:center}
+.vitrine .vignette .bulle{justify-self:start;margin:0;color:var(--ink);max-width:88%;padding:var(--s-3);border-radius:var(--r-md);background:var(--core);font-size:var(--fs-sm);line-height:1.35}
+.vitrine .vignette .bulle.moi{justify-self:end;background:var(--vin);color:var(--on-vin)}
+.vitrine .site{border-radius:var(--r-md);background:var(--tint);box-shadow:0 0 0 var(--hair) var(--shell-ring);overflow:hidden}
+.vitrine .site-barre{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-3) var(--s-4);font-size:var(--fs-2xs);color:var(--ink2)}
+.vitrine .site-barre i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.vitrine .site-barre span{margin-left:var(--s-3)}
+.vitrine .site-page{display:grid;background:var(--core)}
+.vitrine .site-photo{position:relative;min-height:150px;color:var(--on-photo)}
+.vitrine .site-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vitrine .site-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--veil) calc(var(--veil-a-max) * 100%),transparent),transparent 75%)}
+.vitrine .site-photo b{position:absolute;z-index:1;left:var(--s-4);bottom:var(--s-4);font:var(--w-titre) var(--fs-lg)/1.1 var(--ui)}
+.vitrine .site-module{display:grid;gap:var(--s-3);padding:var(--s-4)}
+.vitrine .v-slot.choisi{background:var(--vin);color:var(--on-vin);box-shadow:none}
+@media(min-width:900px){
+  .vitrine .bento{grid-template-columns:repeat(2,1fr);gap:var(--s-5);margin-top:var(--s-7)}
+  .vitrine .bento .large{grid-column:1/-1}
+  .vitrine .bento .large .core{display:grid;grid-template-columns:4fr 7fr;align-items:center;gap:var(--s-7);padding:var(--s-6)}
+  .vitrine .site-page{grid-template-columns:1fr 1fr}
+  .vitrine .site-module{padding:var(--s-5)}
+}
+
 /* ============ 3. COMMENT ÇA MARCHE : téléphone collant sur ordinateur ============ */
 .vitrine .how-sec{background:var(--bright)}
 .vitrine .how{display:grid;gap:var(--s-7)}

@@ -16,7 +16,7 @@ describe("landing « / »", () => {
     const { container } = render(<Accueil />);
     const h1 = container.querySelectorAll("h1");
     expect(h1).toHaveLength(1);
-    expect(texte(h1[0])).toBe("Vos dégustations se remplissent pendant que vous êtes à la vigne.");
+    expect(texte(h1[0])).toBe("Le système de réservation des caves du Valais.");
   });
 
   it("écrit dans le HTML les trois formules et leurs prix normaux et fondateurs", () => {
@@ -62,9 +62,21 @@ describe("landing « / »", () => {
     expect([...hero.querySelectorAll("a")].map(texte)).toEqual(["Ouvrir ma cave", "Voir une démo"]);
   });
 
-  it("commence le sous-titre par « EnCave prend les réservations de votre cave valaisanne »", () => {
+  it("dit dès le hero ce qu'on vend : réserver sur le site de la cave, l'IA pour alléger le bureau (retour de Sam, 28.12.2026)", () => {
     const { container } = render(<Accueil />);
-    expect(texte(container.querySelector(".hero .sub"))).toMatch(/^EnCave prend les réservations de votre cave valaisanne, /);
+    expect(texte(container.querySelector(".hero .sub"))).toBe("Vos visiteurs réservent leur dégustation directement sur votre site. L'IA traduit vos offres et prépare vos réponses, et vous passez moins de temps au bureau.");
+  });
+
+  it("montre juste après le hero les quatre fonctions, dans l'ordre : site, langues, réponses, carnet", () => {
+    const { container } = render(<Accueil />);
+    expect(container.querySelector(".hero")!.nextElementSibling?.id).toBe("fonctions");
+    expect([...container.querySelectorAll("#fonctions h3")].map(texte)).toEqual([
+      "La réservation, dans votre site",
+      "Vos offres en trois langues",
+      "Vos réponses déjà préparées",
+      "Un seul carnet pour toute la cave",
+    ]);
+    expect(texte(container.querySelector("#fonctions"))).toContain("WordPress, Wix ou un autre site");
   });
 
   it("emploie les mots simples : bouton de réservation, portails du tourisme, Tout ce qu'il y a dans Cave", () => {
@@ -79,7 +91,6 @@ describe("landing « / »", () => {
   it("décrit la réservation sans promettre de réponse automatique", () => {
     const { container } = render(<Accueil />);
     expect(texte(container)).not.toMatch(/répond à vos visiteurs|répond seul|réponse automatique|première réservation le jour même/i);
-    expect(texte(container.querySelector(".hero .sub"))).toContain("en français, en allemand ou en anglais");
   });
 
   it("explique comment coller le message et envoyer la réponse", () => {
@@ -129,7 +140,7 @@ describe("landing « / »", () => {
     expect(texte(container.querySelectorAll(".plan")[1])).toContain("L'assistant qui prépare vos réponses (e-mail et WhatsApp reliés : bientôt)");
   });
 
-  it.each(["#prix .lead", ".plan:nth-child(2)", ".qa"])("précise les validations pour le paiement dans %s", (selecteur) => {
+  it.each([".plan:nth-child(2)", ".qa"])("précise les validations pour le paiement dans %s", (selecteur) => {
     const { container } = render(<Accueil />);
     const offre = texte(container.querySelector(selecteur));
     expect(offre).toMatch(/après validation de votre cave par Stripe/i);
@@ -269,9 +280,9 @@ describe("landing « / »", () => {
     const { container } = render(<Accueil />);
     const barre = container.querySelector("header.nav")!;
     expect([...barre.querySelectorAll("a.lk")].map((a) => texte(a))).toEqual([
-      "Comment ça marche",
+      "Ce que fait EnCave",
       "Démo",
-      "Où va EnCave",
+      "Comment ça marche",
       "Prix",
       "Questions",
     ]);

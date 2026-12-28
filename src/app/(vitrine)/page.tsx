@@ -7,6 +7,7 @@ import { Barre } from "./sections/barre";
 import { Comment } from "./sections/comment";
 import { Demo } from "./sections/demo";
 import { Faq } from "./sections/faq";
+import { Fonctions } from "./sections/fonctions";
 import { Fully } from "./sections/fully";
 import { Hero } from "./sections/hero";
 import { Sprite } from "./sections/icones";
@@ -44,13 +45,14 @@ export default function Accueil() {
       <Barre />
       <main id="top">
         <Hero />
-        <Comment />
+        <Fonctions />
         <Demo />
+        <Comment />
         <Assistant />
-        <Vision />
         <Prix />
-        <Fully />
         <Faq />
+        <Vision />
+        <Fully />
         <AppelFinal />
       </main>
       <Pied />

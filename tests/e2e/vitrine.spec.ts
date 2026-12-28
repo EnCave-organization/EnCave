@@ -28,7 +28,7 @@ test("la page répond 200 et son titre de niveau 1 est visible", async ({ page }
   expect(reponse?.status()).toBe(200);
   await expect(page).toHaveTitle("EnCave · Réservations de dégustations pour les caves du Valais");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Vos dégustations se remplissent pendant que vous êtes à la vigne.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Le système de réservation des caves du Valais.");
 });
 
 for (const width of [390, 1440]) {
@@ -215,6 +215,8 @@ test.describe("alignement des cartes sur ordinateur (Sam, 28.12.2026)", () => {
       [".plan .shell", ["top", "bottom", "width"]],
       [".plan .price", ["top"]],
       [".way .shell", ["top", "bottom", "width"]],
+      [".bento .shell:not(.large)", ["top", "bottom", "width"]],
+      [".bento .shell:not(.large) .vignette", ["bottom", "width"]],
       [".mails .nshell", ["left", "right"]],
     ] as const) {
       const ecarts = await page.locator(cartes).evaluateAll((els, noms) => {

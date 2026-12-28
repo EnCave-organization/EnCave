@@ -9,7 +9,7 @@ export function Comment() {
     <section className="sec how-sec" id="comment">
       <div className="wrap how">
         <div className="aside">
-          <h2 data-split>De la vigne aux réservations en trois étapes.</h2>
+          <h2 data-split>Prêt à recevoir en trois étapes.</h2>
           <p className="lead rv">Rien n&apos;est publié sans votre accord.</p>
         </div>
         <ol className="steps">
