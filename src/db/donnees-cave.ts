@@ -26,6 +26,7 @@ const TABLES = {
   offre_horaires: s.offreHoraires,
   offre_dates: s.offreDates,
   fermetures: s.fermetures,
+  fermetures_prevenus: s.fermeturesPrevenus,
   creneaux_bloques: s.creneauxBloques,
   offres_incompatibles: s.offresIncompatibles,
   visiteurs: s.visiteurs,

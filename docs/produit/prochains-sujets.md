@@ -33,11 +33,11 @@ Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la mê
 
 | | Quoi | Peut partir |
 |---|---|---|
-| P1 | Prévenir les visiteurs d'une fermeture (lot 3 du test de Sam, étape 5.7) | attend Sam : [la maquette](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR) à valider ; aucun code sans son oui |
+| P1 | Prévenir les visiteurs d'une fermeture (lot 3 du test de Sam, étape 5.7) | [maquette](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR) validée par Sam le 29.12.2026, développée (D-194) |
 
 **P1, le cadrage (29.12.2026).** La cave ferme et trois réservations tombent dans ces jours. L'écran dit « à prévenir » et la laisse ouvrir chaque fiche. La maquette montre un bouton sur la fermeture, la liste et le message avant l'envoi, puis « Prévenu le… » sur chaque ligne. Un visiteur sans e-mail reste « à appeler ». Source et règles pour le codeur : `docs/maquettes/prevenir-fermeture/`.
 - **D'où on le sait :** le test de Sam du 28.12.2026. Supposé : qu'une cave ferme alors qu'elle a déjà des réservations.
-- **À ajouter à la référence si Sam dit oui :** elle ne parle que des fermetures (E2.4), pas de l'envoi groupé.
+- **Ajouté à la référence :** E2.4 et E4.9.
 - **Hors sujet :** annuler ou rembourser d'office, SMS, WhatsApp, l'assistant qui ferme des jours (après le cœur de la v2, [[produit/v2]], D-188).
 - **Réussi quand :** trois visiteurs sont prévenus en moins d'une minute, et rien ne part sans avoir été montré.
 

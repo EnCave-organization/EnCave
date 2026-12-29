@@ -7,6 +7,7 @@ import { and, asc, eq, inArray, lt, ne, notInArray, or, sql } from "drizzle-orm"
 import { lireAgendas, type AgendaEtat } from "./agendas";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
+import { lireTouchees, type Touchee } from "./prevenir-fermeture";
 import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
 import { STATUTS_ANNULES, type Canal, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
 import { SESSION_MINUTES } from "@/domaine/paiement/regles";
@@ -98,9 +99,6 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string, jusq
 /** Une réservation telle que l'agenda la montre dans son créneau. */
 export type ReservationAgenda = { modifieeLe: Date; email: string | null; telephone: string | null; id: string; offreId: string; date: string; heure: string; nom: string; personnes: number; statut: StatutReservation; canal: Canal; vueLe: Date | null; devis: EtatDevis | null };
 
-/** Une réservation prise un jour que la cave a fermé : le visiteur est à prévenir. */
-export type ReservationFermee = { id: string; date: string; heure: string; nom: string; personnes: number };
-
 /**
  * Les offres de la cave et tout leur calendrier, en une seule transaction.
  * `exclure` : la réservation qu'on modifie ; `reservationsDes` : les jours dont l'agenda montre les réservations une à une ;
@@ -110,7 +108,7 @@ export function chargerCalendrier(
   caveId: string,
   b?: Base,
   opts: { exclure?: string; reservationsDes?: string[]; avecAgendas?: boolean; fermeesDes?: Date } = {},
-): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[]; fermees: ReservationFermee[]; agendas: AgendaEtat[] }> {
+): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[]; fermees: Touchee[]; agendas: AgendaEtat[] }> {
   return avecCave(
     caveId,
     async (tx) => {
@@ -140,15 +138,7 @@ export function chargerCalendrier(
             .orderBy(asc(reservations.creeeLe))
         : [];
       const fermees = opts.fermeesDes && dispo.fermetures.length
-        ? await tx
-            .select({ id: reservations.id, date: reservations.date, heure: reservations.heure, nom: visiteurs.nom, personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int` })
-            .from(reservations)
-            .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-            .where(and(
-              encoreAttendue(opts.fermeesDes),
-              sql`exists (select 1 from ${fermetures} where ${reservations.date} between ${fermetures.du} and ${fermetures.au})`,
-            ))
-            .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe))
+        ? await lireTouchees(tx, encoreAttendue(opts.fermeesDes))
         : [];
       // E2.6 — L'état des agendas reliés, dans la même transaction (l'Agenda dit quand ils ont été lus).
       const agendas = opts.avecAgendas ? await lireAgendas(tx) : [];

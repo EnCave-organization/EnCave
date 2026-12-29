@@ -1,14 +1,14 @@
 /** Morceaux d'écran partagés par les disponibilités d'une offre et l'agenda (E2). */
-import { AlertTriangle, ChevronRight, Lock, Plus } from "lucide-react";
-import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { Lock, Plus } from "lucide-react";
+import { AttenteEnvoi } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
-import { avecAnnee, libelleJourRelatif, libellePlage } from "@/domaine/calendrier/format";
+import { libellePlage } from "@/domaine/calendrier/format";
 import { MESSAGES_CALENDRIER, type CleMessageCalendrier, type Fermeture } from "@/domaine/calendrier/regles";
+import { croitFerme, rappelRetrait } from "@/domaine/calendrier/prevenir";
 import type { DateLocale } from "@/domaine/calendrier/heure";
-import type { ReservationFermee } from "@/db/calendrier";
 import { nouvelleFermeture, supprimerFermeture } from "./calendrier-actions";
 import { ChampsPeriode } from "./champs-periode";
-import { ficheDepuis } from "./retour";
+import { ReservationsTouchees, type ToucheeAffichee } from "./fermetures-touchees";
 
 /** Seuil à partir duquel la jauge passe en couleur (maquette : 75 %). */
 const PART_HAUTE = 0.75;
@@ -40,35 +40,6 @@ export function ErreurCalendrier({ erreur }: { erreur?: string | string[] }) {
   );
 }
 
-/** Au-delà, la liste se déplie : une fermeture de vendanges peut toucher des dizaines de visites. */
-const TOUCHEES_MONTREES = 5;
-
-/** E2.4 — Les réservations prises pendant une fermeture, une par une : la cave sait qui prévenir et ouvre sa fiche d'un toucher. */
-function ReservationsTouchees({ slug, touchees, retour, aujourdhui }: { slug: string; touchees: ReservationFermee[]; retour: string; aujourdhui: DateLocale }) {
-  if (!touchees.length) return null;
-  return (
-    <details className="ferm-touchees" open={touchees.length <= TOUCHEES_MONTREES}>
-      <summary className="lnk ferm-alerte">
-        <Icone icone={AlertTriangle} />
-        {touchees.length === 1 ? "1 réservation ces jours-là : à prévenir" : `${touchees.length} réservations ces jours-là : à prévenir`}
-        <Icone icone={ChevronRight} />
-      </summary>
-      <ul>
-        {touchees.map((r) => (
-          <li key={r.id}>
-            <Lien href={ficheDepuis(slug, r.id, retour)}>
-              <b>{r.nom}</b>
-              <span className="num">
-                {avecAnnee(libelleJourRelatif(r.date, aujourdhui), r.date, aujourdhui)}, {r.heure} · {r.personnes} pers.
-              </span>
-            </Lien>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
-
 /** E2.4 — Les fermetures de la cave, pour toutes les offres. */
 export function CarteFermetures({
   slug,
@@ -76,13 +47,16 @@ export function CarteFermetures({
   touchees,
   retour,
   aujourdhui,
+  ouverte,
 }: {
   slug: string;
   fermetures: Fermeture[];
   /** Une fermeture n'annule rien : la cave voit qui vient quand même. */
-  touchees: ReservationFermee[];
+  touchees: ToucheeAffichee[];
   retour: string;
   aujourdhui: DateLocale;
+  /** La fermeture dont la longue liste reste dépliée : celle où la cave vient d'agir. */
+  ouverte?: unknown;
 }) {
   const aVenir = fermetures.filter((f) => f.au >= aujourdhui);
   return (
@@ -93,20 +67,22 @@ export function CarteFermetures({
       </h2>
       <div>
         {aVenir.length ? (
-          aVenir.map((f) => (
+          aVenir.map((f) => {
+            const siennes = touchees.filter((r) => r.fermetureId === f.id);
+            return (
             <div className="line agenda-ligne" key={f.id}>
               <span className="t">
                 <b>{f.motif}</b>
                 <span>{libellePlage(f.du, f.au)}</span>
               </span>
-              <ReservationsTouchees slug={slug} touchees={touchees.filter((r) => f.du <= r.date && r.date <= f.au)} retour={retour} aujourdhui={aujourdhui} />
+              <ReservationsTouchees slug={slug} touchees={siennes} retour={retour} aujourdhui={aujourdhui} ouverte={ouverte === f.id} />
               <details className="agenda-retrait">
                 <summary className="lnk" aria-label={`Retirer la fermeture ${f.motif}`}>
                   Retirer
                 </summary>
                 <form action={supprimerFermeture.bind(null, slug, f.id)} className="form">
                   <input type="hidden" name="retour" value={retour} />
-                  <p className="muted">Retirer « {f.motif} » ? Tes offres seront de nouveau proposées ces jours-là.</p>
+                  <p className="muted">Retirer « {f.motif} » ? Tes offres seront de nouveau proposées ces jours-là.{rappelRetrait(siennes.filter((r) => croitFerme(r.etat)).length)}</p>
                   <button type="submit" className="ec-btn">
                     Oui, retirer
                   </button>
@@ -114,7 +90,8 @@ export function CarteFermetures({
                 </form>
               </details>
             </div>
-          ))
+            );
+          })
         ) : (
           <p className="quiet">Aucune fermeture à venir.</p>
         )}
@@ -127,7 +104,7 @@ export function CarteFermetures({
         </label>
         <ChampsPeriode aujourdhui={aujourdhui} />
         <p>
-          <button type="submit" className="ec-btn ec-btn--primary">
+          <button type="submit" className={touchees.length ? "ec-btn" : "ec-btn ec-btn--primary"}>
             <Icone icone={Plus} />
             Ajouter la fermeture
           </button>

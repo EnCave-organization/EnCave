@@ -8,7 +8,7 @@ import { trouverCavePublique } from "@/db/offres";
 import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { jourEnLangue, listeOptions, montantVisiteur } from "@/domaine/notifications/regles";
-import { LIBELLES, phraseSansVisite, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
+import { LIBELLES, MODELES_DEPART, phraseSansVisite, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
 import { numeroComposable } from "@/domaine/reservations/regles";
 import { accepterPrix, annulerVisite, changerHeure } from "./actions";
@@ -61,8 +61,8 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
   const pratique = r.etat !== "annulee" && r.date >= aujourdhui;
   const vivante = r.etat === "passee" ? pratique && r.statut === "confirmee" : r.etat !== "annulee";
   const terminee = r.etat === "passee" && (!pratique || r.statut === "venue");
-  const ton = r.etat === "attente" || r.etat === "devis" || r.statut === "a_payer" ? "attente" : "ok";
-  const etat = r.etat === "attente" ? T.attenteCave : r.etat === "devis" ? T.prixPropose : r.statut === "a_payer" ? TEXTES_MODULE[l].paiementTitre : T.confirmee;
+  const ton = r.etat === "attente" || r.etat === "devis" || r.statut === "a_payer" || r.prevenuFerme ? "attente" : "ok";
+  const etat = r.etat === "attente" ? T.attenteCave : r.etat === "devis" ? T.prixPropose : r.statut === "a_payer" ? TEXTES_MODULE[l].paiementTitre : r.prevenuFerme ? MODELES_DEPART.fermeture[l].sujet : T.confirmee;
 
   return (
     <PageVisiteur className="visiteur" lang={l} style={styleCave(cave)}>
@@ -134,7 +134,8 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
         </dl>
         {r.etat === "annulee" && <p className="visiteur-note">{phraseSansVisite(l, r)}</p>}
         {/* Une demande restée sans réponse n'a pas eu de visite : on ne remercie pas d'être venu. */}
-        {terminee && <p className="visiteur-note">{demande ? T.demandeInactive : T.passee}</p>}
+        {/* Prévenu que la cave ferme : la visite n'a pas eu lieu, sauf si la cave l'a notée venue. */}
+        {terminee && <p className="visiteur-note">{demande ? T.demandeInactive : r.prevenuFerme && r.statut !== "venue" ? MODELES_DEPART.fermeture[l].sujet : T.passee}</p>}
         {r.statut === "a_payer" && (
           <a className="ec-btn ec-btn--primary visiteur-bouton" href={`/r/${slug}/payer/${jeton}?lang=${l}`}>
             {TEXTES_MODULE[l].paiementTitre}
@@ -155,7 +156,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           </form>
         )}
 
-        {(r.etat === "modifiable" || r.etat === "trop_tard") && (
+        {(r.etat === "modifiable" || r.etat === "trop_tard") && !r.prevenuFerme && (
           <a className="ec-btn visiteur-bouton" href={`${page}/agenda.ics`}>
             {T.agenda}
           </a>

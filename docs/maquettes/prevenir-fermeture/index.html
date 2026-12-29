@@ -937,7 +937,7 @@ function lignePrevenir(r) {
   const corps = (fin) => `<span class="t"><b>${h(r.nom)}</b><span class="num">${court(r.date)}, ${r.heure} · ${r.pers}\u00a0pers.</span><span>${fin}</span></span>`;
   if (r.etat === "appel") return `<li><div class="pv-ligne">${i("phone")}${corps("Pas d'adresse e-mail")}<span class="ec-pill ec-pill--attention">À appeler</span></div><a class="ferm-tel pv-suite" href="tel:${r.tel.replace(/ /g, "")}">${r.tel}</a></li>`;
   return `<li><label class="pv-ligne"><input type="checkbox" data-coche="${r.id}" ${r.coche ? "checked" : ""}>${corps(`${OFFRES[r.offre].fr} · ${LANGUES[r.langue].toLowerCase()}`)}</label>
-    ${r.paye ? `<p class="ec-well pv-suite"><b>${chf(r.paye)} payés en ligne</b>Si une autre date lui convient, déplace la réservation : le paiement suit. Sinon, annule-la : les ${chf(r.paye)} sont remboursés automatiquement.</p>` : ""}</li>`;
+    ${r.paye ? `<p class="ec-well pv-suite"><b>${chf(r.paye)} payés en ligne</b>Si une autre date lui convient, déplace la réservation : le paiement suit. Sinon, annule-la avec le motif « Imprévu à la cave » : les ${chf(r.paye)} sont remboursés automatiquement.</p>` : ""}</li>`;
 }
 const toutTexte = () => (reste("attente").every((r) => r.coche) ? "Tout décocher" : "Tout cocher");
 const ecranPrevenir = () => {

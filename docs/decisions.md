@@ -1367,3 +1367,11 @@ maj: 2026-12-29
 **Pourquoi :** Sam (« j'aime beaucoup la nouvelle landing page, go implémenter ça »). Les écrans sont des captures d'EnCave avec une cave inventée : à refaire quand ces écrans changent. Les classes de la page qui portaient le même nom que celles de l'application (`etapes`, `main`, `offre`) commencent par `v-`. Écarté : garder l'essai à trois boutons de la version 5, écrit d'avance.
 **Décidé par :** Sam (la page), agent (le code)
 **Statut :** active ; confirme D-192
+
+## D-194 · 29.12.2026 · Prévenir d'une fermeture : une ligne par visiteur, vérifiée au moment d'envoyer
+**Décision :** (1) Sam valide la maquette telle quelle. (2) Pour chaque fermeture et chaque réservation, une seule ligne dit qui est prévenu, comment et pour quelle date : c'est elle qui empêche un double envoi. (3) L'application revérifie juste avant d'envoyer que la fermeture existe encore et que la visite n'a pas bougé. (4) Un visiteur prévenu ne reçoit pas le rappel de la veille ; les autres le gardent, car une cave peut fermer et accueillir un groupe déjà inscrit. (5) La phrase « Répondez à cet e-mail » ne fait pas partie du modèle que la cave peut réécrire : sans e-mail de la cave, elle donne le téléphone. (6) La page du visiteur prévenu dit « Nous sommes fermés le jour de votre visite ». (7) Limites acceptées par l'agent : la ligne vaut pour une fermeture. Deux fermetures qui se chevauchent, ou une fermeture retirée puis recréée, peuvent faire écrire deux fois au même visiteur.
+**Pourquoi :** au test du 28.12.2026, l'écran disait « 3 réservations ces jours-là : à prévenir » et laissait la cave se débrouiller. Un message faux (« nous sommes fermés » après une réouverture) ferait plus de tort que pas de message.
+**Alternatives écartées :** annuler et rembourser d'office (la cave décide) ; verrouiller les réservations pendant l'envoi (attente croisée avec une saisie en cours, D-126) ; supprimer le rappel de tous les visiteurs d'un jour fermé.
+**Précise :** D-156 (mot de la cave envoyé tel quel).
+**Décidé par :** Sam (point 1) ; agent (points 2 à 7)
+**Statut :** active

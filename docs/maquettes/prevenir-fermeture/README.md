@@ -1,6 +1,6 @@
 # Prévenir les visiteurs d'une fermeture (E2.4)
 
-Maquette : `index.html`, un seul fichier, à ouvrir au téléphone ou à l'ordinateur. [Visible en ligne](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR). **Dessinée le 29.12.2026, à valider par Sam : aucun code avant son oui.** Cave et visiteurs fictifs. En haut, ‹ et › passent d'un écran à l'autre, le titre ouvre le sommaire, « Pourquoi » explique l'écran.
+Maquette : `index.html`, un seul fichier, à ouvrir au téléphone ou à l'ordinateur. [Visible en ligne](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR). **Dessinée et validée par Sam telle quelle le 29.12.2026, puis développée.** Cave et visiteurs fictifs. En haut, ‹ et › passent d'un écran à l'autre, le titre ouvre le sommaire, « Pourquoi » explique l'écran.
 
 D'où elle vient : au test du 28.12.2026 (étape 5.7), l'écran Fermetures disait « 3 réservations ces jours-là : à prévenir » et laissait la cave se débrouiller.
 

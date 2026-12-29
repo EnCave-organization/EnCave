@@ -47,6 +47,8 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 - Une carte de liste sur téléphone se lit en trois lignes au plus : qui ou quoi et le chiffre clé sur la première, le détail en dessous, l'état en dernier. Jamais une valeur seule sans son libellé.
 - Un choix à plusieurs options (`ToggleGroup`) prend toute la largeur sur téléphone, en parts égales. Deux boutons côte à côte seulement si leurs libellés tiennent ; sinon l'un sous l'autre.
 - Sur téléphone, le texte courant fait 15 px (16 px côté visiteur) et rien n'est sous 12 px. Un agenda du mois n'y montre que le jour, le nombre de personnes et un point s'il y a un créneau complet.
+- Une liste où chaque ligne attend un geste (`.ferm-touchees`) : le nom et sa pastille d'état, puis un seul bouton clair. Ce qui a échoué monte en haut, ce qui est fait descend. Au-delà de cinq lignes, elle se replie sous « Voir les N réservations ».
+- Un envoi se relit avant de partir (`.pv-grille`) : à gauche les cases (`.pv-ligne`) et le mot, à droite le vrai message ; au téléphone, l'un sous l'autre, avec « Lire le message » à côté du bouton d'envoi.
 - Une liste sur ordinateur a six colonnes au plus. Au-delà, l'information va dans la fiche.
 
 ## Formes et profondeur

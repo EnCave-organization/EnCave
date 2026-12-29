@@ -46,7 +46,7 @@ export const ACTEURS = ["cave", "visiteur", "assistant"] as const;
 export type Acteur = (typeof ACTEURS)[number];
 
 /** Les messages au visiteur qu'une réservation prépare ; E4 les envoie (le rappel est préparé la veille). */
-export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis", "rappel", "demande_recue", "remerciement", "remboursement"] as const;
+export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis", "rappel", "demande_recue", "remerciement", "remboursement", "fermeture"] as const;
 export type TypeMessage = (typeof TYPES_MESSAGE)[number];
 
 export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
@@ -58,6 +58,7 @@ export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
   demande_recue: "Demande reçue",
   remerciement: "Merci, le lendemain",
   remboursement: "Remboursement",
+  fermeture: "Fermeture de la cave",
 };
 
 /** « À faire » : un message que le visiteur n'a pas reçu. */
@@ -70,6 +71,7 @@ export const LIBELLES_NON_PARTI: Record<TypeMessage, string> = {
   demande_recue: "Accusé de réception non parti",
   remerciement: "Merci non parti",
   remboursement: "Message de remboursement non parti",
+  fermeture: "Message de fermeture non parti",
 };
 
 /** E3.7 — Motifs proposés (maquette). « À la demande du visiteur » rend l'annulation au visiteur. */

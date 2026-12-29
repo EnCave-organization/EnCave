@@ -53,6 +53,12 @@ export const MODELES_DEPART: Record<TypeMessage, Record<Langue, Modele>> = {
     de: { sujet: "Ihr Besuch", texte: "Wir freuen uns auf Ihren Besuch." },
     en: { sujet: "Your visit", texte: "We look forward to seeing you." },
   },
+  /** E2.4 — La suite (« Répondez à cet e-mail… ») vient de `fermetureSuite`, selon ce que la cave a donné pour la joindre. */
+  fermeture: {
+    fr: { sujet: "Nous sommes fermés le jour de votre visite", texte: "Notre cave est fermée ce jour-là. Nous ne pouvons pas vous accueillir à la date prévue et nous en sommes désolés." },
+    de: { sujet: "Wir haben am Tag Ihres Besuchs geschlossen", texte: "Unser Weinkeller ist an diesem Tag geschlossen. Leider können wir Sie nicht wie geplant empfangen." },
+    en: { sujet: "We are closed on the day of your visit", texte: "Our cellar is closed that day. We are sorry that we cannot welcome you as planned." },
+  },
 };
 
 /** Refuser une demande jamais confirmée (E3.7) : le message parle de la demande, il n'y a pas eu de réservation. */
@@ -111,6 +117,8 @@ export const LIBELLES: Record<
     motifEnFrancais: string;
     /** La ligne qui annonce le mot de la cave, repris tel quel ; rien à annoncer à un francophone. */
     motDeLaCave: string | null;
+    /** E2.4 — Comment choisir une autre date : répondre si la cave a un e-mail, sinon l'appeler ; rien si elle n'a donné ni l'un ni l'autre. */
+    fermetureSuite: (repondre: boolean, telephone?: string) => string;
     aBientot: string;
     pied: (cave: string) => string;
     heure: (h: string) => string;
@@ -150,6 +158,7 @@ export const LIBELLES: Record<
     motif: "Motif",
     motifEnFrancais: "Motif",
     motDeLaCave: null,
+    fermetureSuite: (repondre, t) => (repondre ? "Répondez à cet e-mail pour choisir une autre date." : t ? `Appelez-nous au ${t} pour choisir une autre date.` : ""),
     aBientot: "À bientôt au caveau,",
     pied: (c) => `Vous recevez ce message au sujet de votre visite à ${c}. Aucune publicité ne vous sera envoyée sans votre accord.`,
     heure: (h) => h,
@@ -188,6 +197,7 @@ export const LIBELLES: Record<
     motif: "Grund",
     motifEnFrancais: "Grund, auf Französisch",
     motDeLaCave: "Nachricht des Weinkellers, auf Französisch:",
+    fermetureSuite: (repondre, t) => (repondre ? "Antworten Sie auf diese E-Mail, um ein anderes Datum zu wählen." : t ? `Rufen Sie uns unter ${t} an, um ein anderes Datum zu wählen.` : ""),
     aBientot: "Bis bald,",
     pied: (c) => `Diese Nachricht betrifft Ihren Besuch bei ${c}. Ohne Ihre Zustimmung erhalten Sie keine Werbung.`,
     heure: (h) => `${h} Uhr`,
@@ -226,6 +236,7 @@ export const LIBELLES: Record<
     motif: "Reason",
     motifEnFrancais: "Reason, in French",
     motDeLaCave: "Message from the cellar, in French:",
+    fermetureSuite: (repondre, t) => (repondre ? "Reply to this email to choose another date." : t ? `Call us on ${t} to choose another date.` : ""),
     aBientot: "See you soon,",
     pied: (c) => `You are receiving this message about your visit to ${c}. No advertising will be sent without your consent.`,
     heure: (h) => h,

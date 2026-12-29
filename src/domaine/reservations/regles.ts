@@ -340,6 +340,10 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
       return "Note après la visite";
     case "message_regle":
       return "Message non parti : visiteur prévenu par la cave";
+    case "fermeture_prevenue":
+      return `Prévenu de la fermeture par ${d.moyen === "telephone" ? "téléphone" : "e-mail"}`;
+    case "fermeture_appel_retire":
+      return "Appel noté par erreur, retiré";
     case "sans_reservation":
       return "Arrivés sans réservation";
     case "paiement_demande":

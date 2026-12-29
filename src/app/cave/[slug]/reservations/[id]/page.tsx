@@ -244,7 +244,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                   apercu={prevenu && r.devisVisiteur ? {
                     ...r.devisVisiteur,
                     langue: r.langue,
-                    cave: { nom: cave.nom, signature: cave.signature, telephone: cave.telephone },
+                    cave: { nom: cave.nom, signature: cave.signature, telephone: cave.telephone, email: !!cave.email },
                     typeOffre: r.offre.type,
                     date: r.date,
                     heure: r.heure,

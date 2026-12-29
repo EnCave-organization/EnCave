@@ -244,7 +244,8 @@ test("fermer un jour qui a des réservations : elles restent visibles, avec une 
   await choisirDate(page, "Du", jour);
   await page.getByRole("button", { name: "Ajouter la fermeture" }).click();
   await expect(page.getByText(/1 réservation tombe dans ces jours\. Elle n'est pas annulée/)).toBeVisible();
-  await expect(page.getByText("1 réservation ces jours-là : à prévenir")).toBeVisible();
+  // Une cave d'essai n'envoie aucun e-mail : ce visiteur est à appeler.
+  await expect(page.getByText("1 réservation ces jours-là : 1 à appeler")).toBeVisible();
   await sansDefilementHorizontal(page);
   await page.getByRole("link", { name: /Car e2e.*11:00 · 11 pers\./ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Car e2e/ })).toBeVisible();
