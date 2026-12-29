@@ -8,7 +8,7 @@ import { trouverCavePublique } from "@/db/offres";
 import { langueDuLien, lireParJeton } from "@/db/lien-personnel";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { jourEnLangue, listeOptions, montantVisiteur } from "@/domaine/notifications/regles";
-import { LIBELLES, phraseSansVisite, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
+import { LIBELLES, MODELES_DEPART, phraseSansVisite, TEXTES_LIEN, TYPE_OFFRE_PAR_LANGUE } from "@/domaine/notifications/textes";
 import { formaterChf } from "@/domaine/offres/format";
 import { numeroComposable } from "@/domaine/reservations/regles";
 import { accepterPrix, annulerVisite, changerHeure } from "./actions";
@@ -61,8 +61,8 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
   const pratique = r.etat !== "annulee" && r.date >= aujourdhui;
   const vivante = r.etat === "passee" ? pratique && r.statut === "confirmee" : r.etat !== "annulee";
   const terminee = r.etat === "passee" && (!pratique || r.statut === "venue");
-  const ton = r.etat === "attente" || r.etat === "devis" || r.statut === "a_payer" ? "attente" : "ok";
-  const etat = r.etat === "attente" ? T.attenteCave : r.etat === "devis" ? T.prixPropose : r.statut === "a_payer" ? TEXTES_MODULE[l].paiementTitre : T.confirmee;
+  const ton = r.etat === "attente" || r.etat === "devis" || r.statut === "a_payer" || r.prevenuFerme ? "attente" : "ok";
+  const etat = r.etat === "attente" ? T.attenteCave : r.etat === "devis" ? T.prixPropose : r.statut === "a_payer" ? TEXTES_MODULE[l].paiementTitre : r.prevenuFerme ? MODELES_DEPART.fermeture[l].sujet : T.confirmee;
 
   return (
     <PageVisiteur className="visiteur" lang={l} style={styleCave(cave)}>

@@ -140,7 +140,8 @@ export type DonneesMessage = {
   remboursement?: EtatPaiement;
   type: TypeMessage;
   langue: Langue;
-  cave: { nom: string; telephone: string | null; signature: string };
+  /** `email` : la cave a une adresse, donc le visiteur peut répondre au message. */
+  cave: { nom: string; telephone: string | null; signature: string; email: boolean };
   /** Titre relu dans la langue du visiteur ; `null` s'il n'existe pas (jamais le titre français à sa place). */
   offreTitre: string | null;
   typeOffre: TypeOffre;
@@ -216,12 +217,14 @@ function changements(details: Record<string, unknown>, langue: Langue): string[]
 /** E8 — Payé en ligne, remboursements déduits (`centimes`) et sans les déduire (`verse`) ; le moyen du dernier paiement. */
 export type PayeVisiteur = { centimes: number; verse: number; moyen: MoyenPaiement | null };
 
+const payeEnLigne = (paye: PayeVisiteur, L: (typeof LIBELLES)[Langue]) => L.paye(formaterChf(paye.centimes), paye.moyen ? L.moyens[paye.moyen] : "");
+
 /** Le montant dit au visiteur, le même dans ses messages, sur son lien et après sa réservation. Vide : pas encore de prix. */
 export function montantVisiteur(total: number | null, paye: PayeVisiteur | null, langue: Langue): string | null {
   const L = LIBELLES[langue];
   if (paye && paye.centimes > 0) {
     const solde = total === null ? 0 : soldeVisiteur(total, paye.verse);
-    return `${L.paye(formaterChf(paye.centimes), paye.moyen ? L.moyens[paye.moyen] : "")}${solde > 0 ? `, ${L.solde(formaterChf(solde))}` : ""}`;
+    return `${payeEnLigne(paye, L)}${solde > 0 ? `, ${L.solde(formaterChf(solde))}` : ""}`;
   }
   if (total === null) return null;
   if (total === 0) return L.gratuit;
@@ -251,7 +254,10 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     ? remboursement : remplir(modele.sujet, v).trim();
   const visite = d.type === "remboursement" ? `${L.visite} ${jour}` : jour;
   const sujet = modele.sujet === defaut.sujet ? `${titre} · ${visite}, ${L.heure(d.heure)}` : titre;
-  const paragraphe = remplir(modele.texte, v).trim();
+  const tel = d.cave.telephone?.trim();
+  // E2.4 — La cave ferme : elle s'occupe de la suite. Ni lieu, ni option, ni solde, ni lien pour annuler.
+  const fermeture = d.type === "fermeture";
+  const paragraphe = `${remplir(modele.texte, v).trim()} ${fermeture ? L.fermetureSuite(d.cave.email, tel) : ""}`.trim();
 
   const merci = d.type === "remerciement";
   const lignes: [string, string][] = merci ? [] : [
@@ -259,9 +265,9 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     [L.date, `${majuscule(jour)}, ${L.heure(d.heure)}`],
     [L.qui, L.personnes(d.personnes)],
   ];
-  if (!merci && d.lieu.trim()) lignes.push([L.lieu, d.lieu.trim()]);
+  if (!merci && !fermeture && d.lieu.trim()) lignes.push([L.lieu, d.lieu.trim()]);
   const prises = listeOptions(d.options);
-  if (prises && !merci && d.type !== "annulation" && d.type !== "remboursement") lignes.push([L.options, prises]);
+  if (prises && !merci && !fermeture && d.type !== "annulation" && d.type !== "remboursement") lignes.push([L.options, prises]);
   if (merci) {
     // E7.4 et E7.5 : un merci, sans détail de réservation ; le lien d'avis seulement s'il est joint.
   } else if (d.type === "devis") {
@@ -271,6 +277,8 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   } else if (d.type === "remboursement") {
     const c = Number(d.details.montantCentimes);
     if (c > 0) lignes.push([remboursement, formaterChf(c)]);
+  } else if (fermeture) {
+    if (d.paye && d.paye.centimes > 0) lignes.push([L.montant, payeEnLigne(d.paye, L)]);
   } else if (d.type !== "annulation") {
     const montant = montantVisiteur(d.modePrix === "gratuit" ? 0 : d.montantCentimes, d.paye ?? null, d.langue);
     if (montant) lignes.push([L.montant, montant]);
@@ -291,9 +299,10 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
     // E8.3 — Le remboursement parti avec l'annulation.
     const rembourse = Number(d.details.rembourseCentimes);
     if (rembourse > 0) lignes.push([remboursement, formaterChf(rembourse)]);
-    // Le mot de la cave part tel quel dans toutes les langues ; une ligne l'annonce dans celle du visiteur.
-    if (typeof d.details.mot === "string" && d.details.mot.trim()) extra.push(...(L.motDeLaCave ? [L.motDeLaCave] : []), d.details.mot.trim());
   }
+  // Le mot de la cave part tel quel dans toutes les langues ; une ligne l'annonce dans celle du visiteur.
+  if ((d.type === "annulation" || fermeture) && typeof d.details.mot === "string" && d.details.mot.trim())
+    extra.push(...(L.motDeLaCave ? [L.motDeLaCave] : []), d.details.mot.trim());
 
   // S4 — Comme le mot de la cave (D-156) : tel quel, annoncé dans la langue du visiteur.
   const infos = ["confirmation", "modification", "rappel"].includes(d.type) ? (d.infosPratiques ?? "").trim().replace(/\r\n?/g, "\n") : "";
@@ -302,6 +311,8 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const boutons: [string, string][] = [];
   if (merci) {
     if (typeof d.details.avis === "string" && /^https:\/\//.test(d.details.avis)) boutons.push([L.avis, d.details.avis]);
+  } else if (fermeture) {
+    // Rien à toucher : le visiteur répond ou appelle.
   } else if (d.lien && d.type === "devis") boutons.push([TEXTES_LIEN[d.langue].accepter, d.lien]);
   else if (d.lien && d.type === "demande_recue") boutons.push([L.demande, d.lien]);
   else if (d.lien && d.type !== "annulation" && d.type !== "remboursement") {
@@ -312,7 +323,6 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
   const salut = d.nom.trim() ? `${L.bonjour} ${d.nom.trim()},` : `${L.bonjour},`;
   // Le nom de la cave une seule fois dans la signature (campagne métier du 3.12.2026 : il apparaissait deux fois).
   const qui = d.cave.signature.trim();
-  const tel = d.cave.telephone?.trim();
   const fin = ["confirmation", "modification", "rappel"].includes(d.type) ? L.aBientot : L.salutations;
   const signature = [fin, qui || (tel ? `${d.cave.nom} · ${tel}` : d.cave.nom), ...(qui ? [tel ? `${d.cave.nom} · ${tel}` : d.cave.nom] : [])];
 
@@ -341,7 +351,7 @@ export function rendreMessageVisiteur(d: DonneesMessage): MessageRendu {
 <h1 style="font-size:20px;margin:0 0 16px">${h(sujet)}</h1>
 <p style="margin:0 0 12px">${h(salut)}</p>
 <p style="margin:0 0 16px">${h(paragraphe)}</p>
-${extra.map((e) => `<p style="margin:0 0 16px">${h(e)}</p>`).join("")}
+${extra.map((e) => `<p style="margin:0 0 16px">${h(e).replace(/\r?\n/g, "<br>")}</p>`).join("")}
 <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 20px">${lignes
     .map(([k, val]) => `<tr><td style="padding:6px 12px 6px 0;color:${COULEURS_COURRIEL.ink2};vertical-align:top;white-space:nowrap">${h(k)}</td><td style="padding:6px 0">${h(val)}</td></tr>`)
     .join("")}</table>

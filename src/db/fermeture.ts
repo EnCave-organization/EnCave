@@ -22,6 +22,7 @@ export const TABLES_EFFACEES = {
   accords_nouvelles: s.accordsNouvelles,
   retraits_equipe: s.retraitsEquipe,
   paiements: s.paiements,
+  fermetures_prevenus: s.fermeturesPrevenus,
   messages_visiteur: s.messagesVisiteur,
   messages_cave: s.messagesCave,
   demandes: s.demandes,

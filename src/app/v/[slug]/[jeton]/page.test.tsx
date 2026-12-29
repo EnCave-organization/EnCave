@@ -85,3 +85,10 @@ it("une demande en attente se retire, elle ne s'annule pas", async () => {
   expect(screen.getByText(/Votre demande/)).toBeVisible();
   expect(screen.queryByText(/Annuler la réservation|Votre réservation/)).toBeNull();
 });
+
+it("E2.4 — prévenu que la cave ferme : le lien le dit, sans « Réservation confirmée »", async () => {
+  r = { ...visite, etat: "modifiable", prevenuFerme: true } as typeof visite;
+  await ouvrir("2027-01-01T10:00:00+01:00");
+  expect(screen.getByText("Nous sommes fermés le jour de votre visite")).toBeVisible();
+  expect(screen.queryByText("Réservation confirmée")).toBeNull();
+});

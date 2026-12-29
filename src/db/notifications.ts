@@ -24,6 +24,7 @@ import {
   decisionEnvoi,
   redirigerEnTest,
   ERREUR_DE,
+  ERREUR_PREVENU,
   ETAT_DE,
   rappelDu,
   rendreAlerte,
@@ -33,6 +34,7 @@ import {
   REPRISE_EN_COURS_MINUTES,
   TENTATIVES_MAX,
   type ConfigEnvoi,
+  type DonneesMessage,
   type EtatEnvoi,
   type MessageRendu,
   type TypeAlerte,
@@ -70,7 +72,15 @@ export async function alerterCave(tx: Transaction, caveId: string, reservationId
 }
 
 /** La visite n'a pas encore commencé, à l'heure suisse. */
-const visiteAVenir = (maintenant: Date) => sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
+export const visiteAVenir = (maintenant: Date) => sql`(${reservations.date} + ${reservations.heure}::time) at time zone 'Europe/Zurich' > ${maintenant.toISOString()}::timestamptz`;
+
+/**
+ * E2.4 — Le visiteur est prévenu de la fermeture, pour la date de sa réservation : par téléphone, ou par un message parti ou en route.
+ * Un message pas parti ne compte pas. Même règle que `etatPrevenu`, pour la base ; `reservations` vient de la requête autour.
+ */
+export const prevenuDeFermeture = sql<boolean>`exists (select 1 from fermetures_prevenus p left join messages_visiteur mf on mf.id = p.message_id
+  where p.reservation_id = reservations.id and p.date = reservations.date
+    and (p.moyen = 'telephone' or mf.etat in ('a_envoyer', 'en_cours', 'envoye') or mf.erreur = ${ERREUR_PREVENU}))`;
 
 /** D-184 — Une demande qui attend encore la réponse de la cave : ni prix déjà envoyé, ni visite passée. */
 const attendLaCave = (maintenant: Date) => and(eq(reservations.statut, "demandee"), sql`${reservations.devis} is distinct from 'envoye'`, visiteAVenir(maintenant));
@@ -89,7 +99,7 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
       // Un verrou propre à la tâche du soir, pas celui de la cave : il ne croise jamais une réservation ou un paiement en cours.
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`soir:${cave.id}`}))`);
       const attendues = await tx
-        .select({ id: reservations.id, statut: reservations.statut, date: reservations.date, heure: reservations.heure, creeeLe: reservations.creeeLe, langue: reservations.langue, email: visiteurs.email })
+        .select({ id: reservations.id, statut: reservations.statut, date: reservations.date, heure: reservations.heure, creeeLe: reservations.creeeLe, langue: reservations.langue, email: visiteurs.email, prevenu: prevenuDeFermeture })
         .from(reservations)
         .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
         .where(and(eq(reservations.date, demain), inArray(reservations.statut, ["confirmee", "demandee"])));
@@ -100,7 +110,7 @@ export function preparerSoir(cave: Cave, maintenant: Date, b?: Base): Promise<{ 
             .from(messagesVisiteur)
             .where(and(inArray(messagesVisiteur.reservationId, candidates.map((c) => c.id)), eq(messagesVisiteur.type, "rappel"), sql`${messagesVisiteur.details}->>'date' = ${demain}`))
         : [];
-      const rappels = candidates.filter((r) => r.email && rappelDu(r, demain) && !dejaFaits.some((d) => d.id === r.id));
+      const rappels = candidates.filter((r) => r.email && !r.prevenu && rappelDu(r, demain) && !dejaFaits.some((d) => d.id === r.id));
       if (rappels.length) {
         await tx.insert(messagesVisiteur).values(rappels.map((r) => ({ caveId: cave.id, reservationId: r.id, type: "rappel" as const, langue: r.langue, details: { date: demain } })));
       }
@@ -207,6 +217,8 @@ export function messageUtile(tx: Transaction, maintenant: Date) {
   const prixEnvoye = sql`${reservations.devis} is not distinct from 'envoye'`;
   // Un rappel vaut pour la date où il a été préparé : visite déplacée, un autre partira la veille de la nouvelle date.
   const bonneDate = sql`coalesce(${messagesVisiteur.details}->>'date', ${reservations.date}::text) = ${reservations.date}::text`;
+  // E2.4 — La ligne de `fermetures_prevenus` part avec la fermeture retirée, et ne vaut que pour sa date : déplacée, la visite n'est plus un jour fermé.
+  const encoreFerme = sql`exists (select 1 from fermetures_prevenus p where p.message_id = ${messagesVisiteur.id} and p.date = ${reservations.date})`;
   // Un changement noté sans adresse e-mail n'est jamais parti : il n'efface pas le précédent, qui repart avec la date à jour.
   const remplace = sql`exists (select 1 from messages_visiteur suivant where suivant.reservation_id = ${messagesVisiteur.reservationId} and suivant.type = ${messagesVisiteur.type} and suivant.cree_le > ${messagesVisiteur.creeLe}
     and not (suivant.type = 'modification' and suivant.etat = 'bloque' and suivant.erreur is not distinct from ${ERREUR_DE.sans_adresse}))`;
@@ -217,7 +229,8 @@ export function messageUtile(tx: Transaction, maintenant: Date) {
     and(pour(["devis"], and(enAttente, prixEnvoye)), not(remplace)),
     and(pour(["modification"], notInArray(reservations.statut, [...STATUTS_ANNULES])), not(remplace)),
     pour(["confirmation"], notInArray(reservations.statut, [...STATUTS_ANNULES])),
-    pour(["rappel"], and(notInArray(reservations.statut, [...STATUTS_ANNULES]), bonneDate)),
+    pour(["rappel"], and(notInArray(reservations.statut, [...STATUTS_ANNULES]), bonneDate, not(prevenuDeFermeture))),
+    pour(["fermeture"], and(eq(reservations.statut, "confirmee"), encoreFerme)),
     pour(["annulation"], undefined),
   );
 }
@@ -246,11 +259,13 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
       const [etat] = await tx.select({ validation: caves.validation, bilanDuMois: caves.bilanDuMois }).from(caves).where(eq(caves.id, cave.id)).for("share");
       // E4.8 — Un bilan arrêté entre-temps, trop vieux, ou d'une cave suspendue ne part plus, même repris après une coupure.
       const moisBilan = etat?.validation === "validee" && etat.bilanDuMois ? moisAEnvoyer(o.maintenant) : null;
+      const utile = messageUtile(tx, o.maintenant);
       const mv = etat?.validation !== "validee" ? [] : await tx
         .update(messagesVisiteur)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
         // Aucun message n'est renvoyé vers une visite passée ; le merci, lui, vient après, et le remboursement compte toujours.
-        .where(aReprendre(messagesVisiteur, o.maintenant, or(eq(messagesVisiteur.type, "remerciement"), messageUtile(tx, o.maintenant))))
+        // « Nous sommes fermés » se contrôle dès le premier essai : la cave a pu déplacer la visite ou rouvrir juste avant.
+        .where(and(aReprendre(messagesVisiteur, o.maintenant, or(eq(messagesVisiteur.type, "remerciement"), utile)), or(ne(messagesVisiteur.type, "fermeture"), utile)))
         .returning();
       const mc = await tx
         .update(messagesCave)
@@ -355,7 +370,10 @@ async function modelesDeLaCave(tx: Transaction) {
   return (type: TypeMessage, langue: Langue): Modele => m.find((x) => x.type === type && x.langue === langue) ?? MODELES_DEPART[type][langue];
 }
 
-async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messagesVisiteur.$inferSelect)[], adresse: string, maintenant: Date): Promise<Omit<Pret, "decision">[]> {
+type MessageARendre = Pick<typeof messagesVisiteur.$inferSelect, "reservationId" | "type" | "langue" | "details">;
+
+/** Ce qu'il faut pour rendre ces messages, un résultat par message : l'envoi et l'aperçu avant l'envoi disent la même chose. */
+export async function donneesMessages(tx: Transaction, cave: Cave, mv: MessageARendre[], adresse: string, maintenant: Date) {
   if (!mv.length) return [];
   const rs = await tx
     .select({ r: reservations, v: visiteurs })
@@ -379,21 +397,20 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
   return mv.map((m) => {
     const { r, v } = rs.find((x) => x.r.id === m.reservationId)!;
     const o = os.find((x) => x.id === r.offreId)!;
-    const offreTitre = titre(o.id, m.langue);
-    const lien = lienPersonnel(adresse, cave.slug, r.jeton);
     const details = m.details as Record<string, unknown>;
-    const rendu = rendreMessageVisiteur({
+    // E2.4 — Relu après un déplacement, « nous sommes fermés » garde la date qu'il annonçait.
+    const quand = m.type === "fermeture" && details.date !== r.date ? { date: String(details.date), heure: String(details.heure) } : { date: r.date, heure: r.heure };
+    const donnees: DonneesMessage = {
       etat: etatLien(r, r.annulationGratuiteHeures, maintenant),
       remboursement: details.remboursementId
         ? argent.find((p) => p.reservationId === r.id && p.sens === "remboursement" && p.id === details.remboursementId)?.etat
         : undefined,
       type: m.type,
       langue: m.langue,
-      cave: { nom: cave.nom, telephone: cave.telephone, signature: cave.signature },
-      offreTitre,
+      cave: { nom: cave.nom, telephone: cave.telephone, signature: cave.signature, email: !!cave.email },
+      offreTitre: titre(o.id, m.langue),
       typeOffre: o.type,
-      date: r.date,
-      heure: r.heure,
+      ...quand,
       personnes: r.adultes + r.enfants,
       lieu: lieu(o, m.langue),
       infosPratiques: o.infosPratiques,
@@ -402,11 +419,21 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
       options: options(r, m.langue),
       numero: r.numero,
       nom: v.nom,
-      lien,
+      // Le lien personnel ne va pas dans le navigateur de la cave pour un message qui ne l'écrit pas (docs/SECURITY.md).
+      lien: m.type === "fermeture" ? null : lienPersonnel(adresse, cave.slug, r.jeton),
       details,
       modele: modele(m.type, m.langue),
       paye: payePour(r.id),
-    });
+    };
+    return { donnees, r, v, o };
+  });
+}
+
+async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messagesVisiteur.$inferSelect)[], adresse: string, maintenant: Date): Promise<Omit<Pret, "decision">[]> {
+  const lus = await donneesMessages(tx, cave, mv, adresse, maintenant);
+  return mv.map((m, i) => {
+    const { donnees, r, v, o } = lus[i];
+    const rendu = rendreMessageVisiteur(donnees);
     const avecAgenda = m.type === "confirmation" || m.type === "modification" || m.type === "rappel";
     const debut = instantDepuis(r.date, r.heure);
     const pieces =
@@ -418,15 +445,15 @@ async function rendreVisiteurs(tx: Transaction, cave: Cave, mv: (typeof messages
                 uid: uidReservation(r.id),
                 debut,
                 dureeMinutes: o.dureeMinutes ?? cave.offreDureeMinutesDefaut,
-                titre: `${offreTitre ?? rendu.sujet} · ${cave.nom}`,
-                lieu: lieu(o, m.langue),
-                description: lien,
+                titre: `${donnees.offreTitre ?? rendu.sujet} · ${cave.nom}`,
+                lieu: donnees.lieu,
+                description: donnees.lien!,
                 maintenant,
               }),
             },
           ]
         : [];
-    return { table: "visiteur" as const, id: m.id, inviteId: m.type === "remerciement" && details.avis ? v.id : undefined, destinataire: v.email, nom: v.nom, rendu, pieces };
+    return { table: "visiteur" as const, id: m.id, inviteId: m.type === "remerciement" && donnees.details.avis ? v.id : undefined, destinataire: v.email, nom: v.nom, rendu, pieces };
   });
 }
 
@@ -517,7 +544,7 @@ export function apercuModele(cave: Cave, type: TypeMessage, langue: Langue, mode
       return rendreMessageVisiteur({
         type,
         langue,
-        cave: { nom: cave.nom, telephone: cave.telephone, signature: cave.signature },
+        cave: { nom: cave.nom, telephone: cave.telephone, signature: cave.signature, email: !!cave.email },
         offreTitre: titre(o.id, langue),
         typeOffre: o.type,
         date: x.r.date,

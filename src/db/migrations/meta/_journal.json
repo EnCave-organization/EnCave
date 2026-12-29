@@ -225,6 +225,13 @@
       "when": 1798397525099,
       "tag": "0031_numero_par_cave",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798540714676,
+      "tag": "0032_prevenir_fermeture",
+      "breakpoints": true
     }
   ]
 }

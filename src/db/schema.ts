@@ -22,7 +22,7 @@ import {
   unique,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
+import { MODES_DISPONIBILITE, MOYENS_PREVENIR } from "@/domaine/calendrier/choix";
 import { CANAUX, ETATS_DEVIS, PREMIER_NUMERO_RESERVATION, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
 import { ETATS_ENVOI, TYPES_MESSAGE_CAVE } from "@/domaine/notifications/choix";
@@ -567,6 +567,37 @@ export const messagesVisiteur = pgTable(
     envoyeLe: timestamp({ withTimezone: true }),
   },
   (t) => [index("messages_visiteur_reservation_idx").on(t.reservationId), index("messages_visiteur_etat_idx").on(t.caveId, t.etat)],
+);
+
+/**
+ * E2.4 — Un visiteur prévenu d'une fermeture, par e-mail ou par téléphone, pour la date où sa visite était prévue.
+ * Une seule ligne par fermeture et par réservation : c'est elle qui empêche un double envoi.
+ */
+export const fermeturesPrevenus = pgTable(
+  "fermetures_prevenus",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    fermetureId: uuid()
+      .notNull()
+      .references(() => fermetures.id, { onDelete: "cascade" }),
+    reservationId: uuid()
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    /** Réservation déplacée ensuite : la date ne correspond plus, le visiteur est de nouveau à prévenir. */
+    date: dateLocale(),
+    moyen: text({ enum: MOYENS_PREVENIR }).notNull(),
+    /** L'e-mail ; vide au téléphone. */
+    messageId: uuid().references(() => messagesVisiteur.id, { onDelete: "cascade" }),
+    le: horodatage(),
+  },
+  (t) => [
+    unique("fermetures_prevenus_unique").on(t.fermetureId, t.reservationId),
+    index("fermetures_prevenus_reservation_idx").on(t.reservationId),
+    check("fermetures_prevenus_moyen", sql`${t.moyen} in ('email', 'telephone')`),
+  ],
 );
 
 /* ---------- E4 — Notifications ---------- */
