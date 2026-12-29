@@ -50,7 +50,7 @@ Regarde les images de la vidéo avant de la rendre. Tu ne peux pas écouter le s
 
 ## Publier
 Par Treg, outil de l'équipe `instagram`, gratuit. L'API ne pose ni son tendance, ni sondage, ni lien de story.
-1. Lis l'entrée du calendrier. Autre chose que `prevu` : arrête-toi. `en_cours`, un autre s'en charge ; `publie`, c'est parti ; `attend_oui`, Sam n'a pas répondu.
+1. Lis l'entrée du calendrier. Autre chose que `prevu`, ou `prevu` sans `accord` : arrête-toi. `en_cours`, un autre s'en charge ; `publie`, c'est parti ; `attend_oui`, Sam n'a pas répondu.
 2. Vérifie que chaque média répond (code 200), puis écris `en_cours`.
 3. `POST instagram/me/media` avec `image_url` ou `video_url`, `media_type` (`STORIES`, `REELS`, `CAROUSEL`, rien pour une photo) et `caption`. Interroge `instagram/<id>?fields=status_code` jusqu'à `FINISHED`.
 4. `POST instagram/me/media_publish` avec `creation_id`, une seule fois. Sans réponse, regarde `instagram/me/media` avant toute nouvelle tentative : une publication en double se voit.
