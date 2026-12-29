@@ -214,7 +214,6 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine :focus-visible{outline:2px solid var(--vin-text);outline-offset:3px;border-radius:var(--r-sm)}
 .vitrine svg{display:block;flex:none}
 .vitrine .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:var(--stroke);stroke-linecap:round;stroke-linejoin:round}
-.vitrine .v-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* grain de papier : un seul calque fixe, sans interaction */
 .vitrine::after{content:"";position:fixed;inset:0;z-index:var(--z-grain);pointer-events:none;opacity:var(--grain-opacity);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 

@@ -32,8 +32,6 @@ export function Montant({ centimes }: { centimes: number | null }) {
   return <>{formaterChf(centimes)}</>;
 }
 
-export const libellePersonnesResa = (r: { adultes: number; enfants: number }) => `${r.adultes + r.enfants} pers.`;
-
 /** Un refus revenu dans l'adresse (clé seulement), en haut de l'écran. */
 export function ErreurReservation({ erreur }: { erreur?: string | string[] }) {
   // Les clés arrivent préfixées (« r-places ») pour ne pas se confondre avec celles du calendrier.

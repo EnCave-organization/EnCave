@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, codesConnexion, limitesAcces, membres, sessions } from "./schema";
-import { confirmerEnvoiCode, identiteDeSession, demanderCode, emailDeSession, sessionDuJeton, verifierCode } from "./connexion";
+import { confirmerEnvoiCode, identiteDeSession, demanderCode, sessionDuJeton, verifierCode } from "./connexion";
 import { CODE_ESSAIS_MAX, CODES_PAR_DOMAINE_HEURE_MAX, VERIFICATIONS_PAR_DOMAINE_HEURE_MAX, CODES_PAR_HEURE_MAX, CODES_PAR_IP_HEURE_MAX } from "@/domaine/connexion/regles";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 
@@ -78,26 +78,26 @@ describe("D-099 : le code part pour toute adresse", () => {
     // Sans cave, la session ne donne accès à aucune cave.
     expect(await sessionDuJeton(v.jeton, { maintenant: plus(2), b })).toBeNull();
     // Mais elle dit à qui elle est, pour « Ouvrir ma cave ».
-    expect(await emailDeSession(v.jeton, { maintenant: plus(2), b })).toBe("sans-cave@exemple.ch");
+    expect((await identiteDeSession(v.jeton, { maintenant: plus(2), b }))?.email).toBe("sans-cave@exemple.ch");
   });
 
-  it("emailDeSession : jeton inconnu, vide ou session expirée rendent rien", async () => {
+  it("identiteDeSession : jeton inconnu, vide ou session expirée rendent rien", async () => {
     const d = await demanderCode("expire@exemple.ch", { maintenant: T0, b, env: {} });
     if (d.etat !== "envoye") throw new Error(d.etat);
     const v = await verifierCode("expire@exemple.ch", d.code, { maintenant: plus(1), b });
     if (v.etat !== "ok") throw new Error(v.etat);
-    expect(await emailDeSession(v.jeton, { maintenant: plus(60 * 24 * 61), b })).toBeNull();
-    expect(await emailDeSession("jeton-inconnu", { maintenant: plus(2), b })).toBeNull();
-    expect(await emailDeSession("", { maintenant: plus(2), b })).toBeNull();
+    expect(await identiteDeSession(v.jeton, { maintenant: plus(60 * 24 * 61), b })).toBeNull();
+    expect(await identiteDeSession("jeton-inconnu", { maintenant: plus(2), b })).toBeNull();
+    expect(await identiteDeSession("", { maintenant: plus(2), b })).toBeNull();
   });
 
-  it("emailDeSession d'un propriétaire déjà inscrit rend aussi son adresse", async () => {
+  it("identiteDeSession d'un propriétaire déjà inscrit rend aussi son adresse", async () => {
     const d = await demanderCode("marie@vraie.ch", { maintenant: T0, b, env: {} });
     if (d.etat !== "envoye") throw new Error(d.etat);
     expect(d.acces).toHaveLength(1);
     const v = await verifierCode("marie@vraie.ch", d.code, { maintenant: plus(1), b });
     if (v.etat !== "ok") throw new Error(v.etat);
-    expect(await emailDeSession(v.jeton, { maintenant: plus(2), b })).toBe("marie@vraie.ch");
+    expect((await identiteDeSession(v.jeton, { maintenant: plus(2), b }))?.email).toBe("marie@vraie.ch");
     expect((await sessionDuJeton(v.jeton, { maintenant: plus(2), b }))?.acces).toHaveLength(1);
   });
 });

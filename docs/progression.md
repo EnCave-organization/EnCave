@@ -145,6 +145,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 29.12.2026 — Premier passage du ménage du code
 - Les quatre tests instables de la dette sont réglés : deux réparés à la cause (glisser une réservation, recherche « ü » sur un Postgres en locale C), deux qui l'étaient déjà.
 - Vitesse des pages : 71 et 116 ms de médiane sur le terrain local, pour 300 ms de budget.
+- Code mort retiré : des styles, trois exports et deux fonctions que seuls des tests appelaient. 40 écrans comparés avant et après, à 390 et 1280 px : aucun changement visible. Les composants `ec-…` pas encore utilisés restent : ils appartiennent au design system.
 
 ### 28.12.2026 — Une demande sans réponse se rappelle avant la visite
 - La cave n'est plus relancée pour une visite déjà passée. Si elle a coupé le résumé du soir, elle est relancée la veille (D-184).

@@ -223,6 +223,16 @@ describe("E2.6 relire : fraîcheur, remplacement, échec, verrou", () => {
     await actualiserAgendas(cave, apres(10), 2000, b);
     expect(s.coups).toBe(2);
   });
+  it("relit à 5 minutes pile, et tout de suite un agenda jamais lu", async () => {
+    const cave = await nouvelleCave("agendas-limite");
+    const s = source("/limite.ics", ics(MARDI_10H));
+    await relier(cave, "/limite.ics");
+    await actualiserAgendas(cave, apres(5), 2000, b);
+    expect(s.coups).toBe(2);
+    await b.update(agendasExternes).set({ derniereTentative: null }).where(eq(agendasExternes.caveId, cave.id));
+    await actualiserAgendas(cave, apres(6), 2000, b);
+    expect(s.coups).toBe(3);
+  });
   it("remplace les rendez-vous d'un coup : les nouveaux arrivent, les anciens partent", async () => {
     const cave = await nouvelleCave("agendas-remplace");
     const s = source("/remplace.ics", ics(MARDI_10H));
