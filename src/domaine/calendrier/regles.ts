@@ -17,7 +17,7 @@ import {
   type HeureLocale,
 } from "./heure";
 
-export { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE, modeDisponibiliteParDefaut, type ModeDisponibilite } from "./choix";
+export { modeDisponibiliteParDefaut, type ModeDisponibilite } from "./choix";
 
 /** 1 = lundi … 7 = dimanche, dans l'ordre de la semaine suisse. */
 export const JOURS_SEMAINE: readonly { jour: number; nom: string; court: string }[] = [

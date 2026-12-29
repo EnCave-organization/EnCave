@@ -177,10 +177,6 @@ export async function identiteDeSession(jeton: string, { maintenant = new Date()
   return s ? { email: s.email, codeParEmail: jeton.startsWith(ENVOI_REEL) } : null;
 }
 
-export async function emailDeSession(jeton: string, options?: { maintenant?: Date; b?: Base }) {
-  return (await identiteDeSession(jeton, options))?.email ?? null;
-}
-
 /** Se déconnecter : la session de cet appareil est effacée. */
 export async function fermerSession(jeton: string, b: Base = base()) {
   await b.delete(sessions).where(eq(sessions.empreinte, empreinte(jeton)));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bilanDepuisCle, cleBilan, messageSynchro, agendaPerime, enRetard, fenetreDeLecture, lectureLaPlusAncienne, libelleAge, nomSource, plageExterne, titreAffiche, verifierSaisieAgenda } from "./regles";
+import { bilanDepuisCle, cleBilan, messageSynchro, enRetard, fenetreDeLecture, lectureLaPlusAncienne, libelleAge, nomSource, plageExterne, titreAffiche, verifierSaisieAgenda } from "./regles";
 
 const MAINT = new Date("2026-12-08T10:00:00Z");
 const ilYa = (minutes: number) => new Date(MAINT.getTime() - minutes * 60_000);
@@ -14,10 +14,6 @@ describe("fenetreDeLecture", () => {
 });
 
 describe("fraîcheur", () => {
-  it("jamais lu : à relire", () => expect(agendaPerime(null, MAINT)).toBe(true));
-  it("4 minutes : frais", () => expect(agendaPerime(ilYa(4), MAINT)).toBe(false));
-  it("exactement 5 minutes : périmé", () => expect(agendaPerime(ilYa(5), MAINT)).toBe(true));
-  it("6 minutes : périmé", () => expect(agendaPerime(ilYa(6), MAINT)).toBe(true));
   it("en retard : plus d'une heure sans lecture réussie", () => {
     expect(enRetard(ilYa(59), MAINT)).toBe(false);
     expect(enRetard(ilYa(61), MAINT)).toBe(true);

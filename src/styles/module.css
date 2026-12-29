@@ -187,9 +187,6 @@ a.mod-time{text-decoration:none}
 .mod-offer:active{transform:scale(.99)}
 .mod-offer .mod-photo{width:88px;height:88px;flex:none;border-radius:var(--radius-md)}
 .mo-t .mod-tag{margin:2px 0}
-.mod-photo--vide{display:grid;place-items:center;color:var(--mod);background:color-mix(in srgb,var(--mod) 9%,var(--surface))}
-.mod-photo--vide .ec-icon{width:24px;height:24px}
-.mod-recap .mod-photo--vide .ec-icon{width:18px;height:18px}
 .mo-t{padding:var(--space-2) 0;gap:4px}
 .mo-t b{font:600 16px/22px var(--font-ui);letter-spacing:-.005em}
 .mo-t .mo-f{display:flex;flex-wrap:wrap;gap:4px var(--space-3);-webkit-line-clamp:none}
