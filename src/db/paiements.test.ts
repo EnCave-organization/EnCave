@@ -360,6 +360,23 @@ describe("Le délai est passé, le visiteur revient en arrière et renvoie le m�
     expect((await toutes(cave)).map((r) => r.statut).sort()).toEqual(["a_payer", "annulee_visiteur"]);
   });
 
+  it.each([
+    ["prix", { prixCentimes: 3000 }, { statut: "a_payer", montantCentimes: 6000 }],
+    ["paiement sur place", { modePaiement: "sur_place" as const }, { statut: "confirmee", montantCentimes: 5000 }],
+  ])("la cave a changé entre-temps (%s) : l'ancienne tombe, la nouvelle suit les conditions du jour", async (nom, change, attendu) => {
+    const cave = await nouvelleCave(`pay-reprise-${nom.replaceAll(" ", "-")}`);
+    const o = await offre(cave, { modePaiement: "complet" });
+    const d = demande(o);
+    const a = await reserverEnLigne(cave, d, ctx(), b);
+    await avecCave(cave.id, (tx) => tx.update(offres).set(change).where(eq(offres.id, o)), b);
+    const z = await reserverEnLigne(cave, d, plusTard(), b);
+    if (!a.ok || !z.ok) throw new Error("refusé");
+    const lignes = await toutes(cave);
+    expect(lignes.find((r) => r.jeton === a.jeton)).toMatchObject({ statut: "annulee_visiteur" });
+    expect(lignes.find((r) => r.jeton === z.jeton)).toMatchObject(attendu);
+    expect(lignes).toHaveLength(2);
+  });
+
   it("repris pendant la tâche du soir, qui l'avait déjà choisie : elle ne l'annule pas", async () => {
     const cave = await nouvelleCave("pay-reprise-course");
     const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));

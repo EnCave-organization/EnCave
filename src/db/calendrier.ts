@@ -8,7 +8,7 @@ import { lireAgendas, type AgendaEtat } from "./agendas";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
 import { lireTouchees, type Touchee } from "./prevenir-fermeture";
-import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
+import { caves, creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
 import { STATUTS_ANNULES, type Canal, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
 import { SESSION_MINUTES } from "@/domaine/paiement/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
@@ -260,8 +260,9 @@ export function retirerDateOffre(caveId: string, offreId: string, dateId: string
   return avecCave(
     caveId,
     async (tx) => {
-      // Le même verrou qu'une réservation : personne ne réserve ni ne reprend cette date pendant qu'on la retire.
+      // Les mêmes verrous qu'une réservation, dans le même ordre : personne ne réserve, ne reprend ni ne paie en retard cette date pendant qu'on la retire.
       await tx.select({ id: offres.id }).from(offres).where(eq(offres.id, offreId)).for("update");
+      await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, caveId)).for("no key update");
       const [d] = await tx.select().from(offreDates).where(and(eq(offreDates.id, dateId), eq(offreDates.offreId, offreId)));
       if (!d) throw new OffreIntrouvable();
       // Page de paiement refermée : ce visiteur ne viendra pas, la date peut partir sans attendre la tâche du soir.

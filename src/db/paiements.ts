@@ -355,7 +355,7 @@ export async function executerRemboursementsPourToutes(maintenant: Date, b?: Bas
  * Seulement une réservation encore « à payer » : un paiement confirmé entre-temps n'est jamais annulé (audit n° 2).
  * `echueAvant` : ni une réservation que le visiteur vient de reprendre pendant la tâche du soir (D-195).
  */
-async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date, echueAvant?: Date): Promise<boolean> {
+export async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date, echueAvant?: Date): Promise<boolean> {
   const [fait] = await tx
     .update(reservations)
     .set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_EXPIRE, tenueJusquAu: null, modifieeLe: maintenant })
