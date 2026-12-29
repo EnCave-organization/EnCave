@@ -94,3 +94,11 @@ it("E2.4 — prévenu que la cave ferme : le lien le dit, sans « Réservation c
   // Pas de visite fermée à noter dans son agenda.
   expect(document.querySelector('a[href$="/agenda.ics"]')).toBeNull();
 });
+
+it.each([["confirmee", /Nous sommes fermés/], ["venue", /a eu lieu/]])("E2.4 — prévenu d'une fermeture, le lendemain (%s)", async (statut, phrase) => {
+  r = { ...visite, statut, prevenuFerme: true } as typeof visite;
+  await ouvrir("2027-01-06T10:00:00+01:00");
+  expect(screen.getByText(phrase)).toBeVisible();
+  // Pas de « merci de votre venue » pour un jour fermé, sauf si la cave l'a noté venu.
+  expect(screen.queryAllByText(/a eu lieu/)).toHaveLength(statut === "venue" ? 1 : 0);
+});
