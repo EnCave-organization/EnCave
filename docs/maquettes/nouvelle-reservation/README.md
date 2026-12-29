@@ -41,7 +41,7 @@ Pour une date lointaine, le toucher gagné vient du calendrier, qui s'ouvre apr�
 ## Pour le codeur
 - **Écrans** : `saisie.tsx`, `nouvelle/page.tsx` et le message de `[id]/page.tsx`. Les classes nouvelles (`nr-…`) sont dans la partie 2 du style de `index.html` ; le reste vient de `src/styles`.
 - **La base ne change pas.** Un rendez-vous choisi poste les mêmes champs : `offre`, `date`, `heure`, `libre`, `forcer`, `soumission`.
-- **Les dates** : `joursOuverts` puis `creneauxDuJour` pour chacun des sept jours, dans le navigateur (`calendrier` y est déjà). « Prendre plutôt » cherche dans les mêmes données. Mesurer l'affichage avant et après (D-057) : c'est sept fois plus de calcul qu'aujourd'hui, plus une première date par événement.
+- **Les dates** : `joursOuverts` puis `creneauxDuJour` pour chacun des sept jours, dans le navigateur (`calendrier` y est déjà). Borne à passer : `dernierJour`, pas l'horizon des visiteurs, sinon un événement à date unique plus lointain n'aurait aucune date. « Prendre plutôt » cherche dans les mêmes données. Mesurer l'affichage avant et après (D-057) : c'est sept fois plus de calcul qu'aujourd'hui, plus une première date par événement.
 - **Une ligne par date, ou une ligne par jour** : la seconde dès qu'un des jours affichés a plus d'une heure.
 - **Changer d'événement** garde le jour s'il y a lieu ce jour-là ; sinon, la première date qui a assez de places. Changer le nombre de personnes ne déplace jamais la date.
 - **États d'une heure** : la maquette montre « complet » et « hors horaire ». Garder aussi `ETATS_FERMES` (bloqué, fermé, occupé, passé) et leurs messages.
@@ -55,6 +55,8 @@ Pour une date lointaine, le toucher gagné vient du calendrier, qui s'ouvre apr�
 - **Plus de six événements** : cinq, puis « Voir les autres ». Remplace le menu déroulant du navigateur.
 - **`Saisie` sert aussi à modifier** une réservation. Même liste de dates, sans le choix de l'événement ; cet écran n'est pas dessiné.
 - **Le message** : `?fait=creee` ne porte pas la phrase. La page la construit avec la réservation lue, jamais avec l'adresse. Garder les textes de `deja` et `creee-connu`.
+- **Le nom dans la phrase** est celui qui sera enregistré : si le contact est déjà celui de quelqu'un d'autre (alerte « autre nom »), la phrase prend le nom de sa fiche.
+- **Textes d'envoi et bouton** : garder les règles de `saisie.tsx` (`envoi`, `rappel`, `modePrix`). La maquette les simplifie : elle traite toute offre sur demande comme un devis.
 - **À garder tel quel** : le brouillon après une coupure, la case du carnet qui passe en haut pendant la recopie, la visite dans le passé, les langues pas relues, les alertes « autre nom » et doublon.
 
 ## Pas vérifié
