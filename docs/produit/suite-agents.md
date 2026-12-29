@@ -27,7 +27,7 @@ Chaque étape a une porte. Si elle ne s'ouvre pas, on s'arrête là.
 | 5. Le dossier de l'œnologue | Une page prête avant chaque passage de l'œnologue | Un œnologue du Valais a validé les calculs et trouve la page utile |
 | 6. La vigne | Les travaux et les parcelles dans le même carnet | Une cave le demande |
 
-L'inventaire se fait au 31 décembre et s'envoie au plus tard le 31 janvier ([ordonnance fédérale, version de 2005](https://www.fr.ch/sites/default/files/contens/publ/_www/files/pdf16/2004_102_f.pdf)). Le délai en vigueur est à vérifier avant d'en parler à une cave. Janvier reste le bon moment pour la première visite.
+L'inventaire se fait au 31 décembre et se communique au plus tard le 31 janvier (ordonnance fédérale sur le vin, [article 34d](https://www.fedlex.admin.ch/eli/cc/2007/833/fr#art_34_d), version du 1er janvier 2026 ; [même délai chez le Contrôle suisse du commerce des vins](https://www.cscv-swk.ch/faq/bases-et-informations-generales)). Janvier est donc le bon moment pour la première visite.
 
 ## Le backlog
 États : **essayé** sur des exemples inventés, **à essayer** avec une vraie cave, **attend un accord**, **idée** gardée pour plus tard.
@@ -78,7 +78,7 @@ L'inventaire se fait au 31 décembre et s'envoie au plus tard le 31 janvier ([or
 - le vigneron cesse de dicter après la nouveauté.
 
 ## Ce qui revient à Sam
-- La cave de la première visite, si possible avant le 31 janvier.
+- La cave de la première visite, avant le 31 janvier.
 - Contacter ou non Valvin, un œnologue, le Contrôle suisse du commerce des vins.
 - Lever « pas de registre de cave » dans la référence, si l'étape 2 réussit.
 
