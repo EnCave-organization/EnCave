@@ -309,6 +309,7 @@ body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-
 .ec-pill{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:0 8px;border:1px solid transparent;border-radius:var(--radius-pill);font:600 12px/1 var(--font-ui);white-space:nowrap}
 .ec-pill--attention{background:var(--attention-tint);border-color:var(--attention-line);color:var(--attention-ink)}
 .ec-pill--ok{background:var(--ok-tint);color:var(--ok-ink)}
+.ec-pill--info{background:var(--info-tint);color:var(--info-ink)}
 .ec-pill--warn{background:var(--warn-tint);color:var(--warn-ink)}
 .ec-card{border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--space-4);background:var(--surface)}
 .ec-card-title{margin:0 0 var(--space-3);font:700 14px/18px var(--font-ui)}
@@ -706,8 +707,8 @@ label.pv-ligne{cursor:pointer}
 .pv .savebar{margin-top:var(--space-5);background:var(--surface)}
 .pv .savebar .ec-btn--primary{margin-left:auto}
 @container app (max-width:899px){
- .ferm-touchees li.est-dit > .resa{grid-column:1/-1}
- .ferm-touchees li.est-dit > .ec-pill{justify-self:start}
+ .ferm-touchees li:is(.est-dit,.est-demande) > .resa{grid-column:1/-1}
+ .ferm-touchees li:is(.est-dit,.est-demande) > .ec-pill{justify-self:start}
  .pv .savebar{gap:0;justify-content:space-between;bottom:calc(-1 * var(--space-4))}
  .pv .savebar .ec-btn{margin:0;min-height:48px;padding-inline:var(--space-3)}
  .pv .savebar .pv-lire{flex:none}
@@ -832,12 +833,12 @@ const CARNAVAL = { motif: "Vacances de carnaval", du: "2027-02-15", au: "2027-02
 const VENDANGES = { motif: "Vendanges", du: "2027-09-20", au: "2027-10-03" };
 const dit = (r) => ({ ...r, etat: "dit" });
 const dixHuit = () => [
-  ["Marc Fellay", "09-20", "17:00", 6], ["Familie Zurbriggen", "09-21", "10:00", 5, "de"], ["Amicale des pompiers de Riddes", "09-21", "17:00", 18],
+  ["Marc Fellay", "09-20", "17:00", 6], ["Familie Zurbriggen", "09-21", "10:00", 5, "de"], ["Amicale des pompiers de Combe-Rousse", "09-21", "17:00", 18],
   ["James Carter", "09-22", "14:00", 2, "en"], ["Paulette Roduit", "09-22", "17:00", 4, "tel"], ["Beat Imhof", "09-23", "10:00", 3, "de"],
   ["Sophie Darbellay", "09-23", "17:00", 8], ["Contemporains 1957", "09-24", "16:00", 12], ["Kegelclub Visp", "09-24", "18:00", 14, "de"],
-  ["Luc et Nadia Bender", "09-25", "10:00", 2], ["Emily Watson", "09-25", "14:00", 4, "en"], ["René Carron", "09-25", "17:00", 6, "tel"],
+  ["Luc et Nadia Bender", "09-25", "10:00", 2], ["Emily Watson", "09-25", "14:00", 4, "en"], ["René Combaz", "09-25", "17:00", 6, "tel"],
   ["Claudia Imboden", "09-28", "10:00", 4, "de"], ["Physio de la gare", "09-29", "17:30", 9], ["Thomas Berger", "09-30", "14:00", 2, "de"],
-  ["Famille Dorsaz", "10-01", "17:00", 7], ["Chœur mixte de Saillon", "10-02", "16:00", 22, "tel"], ["Aline Michellod", "10-02", "18:00", 5],
+  ["Famille Dorsaz", "10-01", "17:00", 7], ["Chœur mixte de Combe-Rousse", "10-02", "16:00", 22, "tel"], ["Aline Michellod", "10-02", "18:00", 5],
 ].map(([nom, jour, heure, pers, x], n) => R({ id: 20 + n, nom, date: `2027-${jour}`, heure, pers, offre: n % 3 ? "decouverte" : "visite", langue: x === "de" || x === "en" ? x : "fr", ...(x === "tel" ? { email: false, tel: `+41 79 000 00 ${40 + n}` } : {}) }));
 const LONG = "Association des anciens apprentis cavistes et des amis du Cornalin de Fully, Saxon et environs";
 
@@ -879,17 +880,17 @@ function courriel(r, l, mot, titre = "h3") {
 /* ---------- L'écran Fermetures (calendrier-ui.tsx) ---------- */
 let E; // l'état affiché : { f, r, mot, langue, echoue, vue }
 const reste = (e) => E.r.filter((r) => r.etat === e);
-const RANG = { echec: 0, appel: 1, attente: 1, dit: 2 };
+const RANG = { echec: 0, demande: 1, appel: 1, attente: 1, part: 2, dit: 2 };
 function resume() {
-  const n = E.r.length, a = reste("attente").length, t = reste("appel").length, x = reste("echec").length;
+  const n = E.r.length, a = reste("attente").length, t = reste("appel").length, x = reste("echec").length, d = reste("demande").length, p = reste("part").length;
   const debut = n === 1 ? "1 réservation ces jours-là" : `${n} réservations ces jours-là`;
-  if (a && !x && !reste("dit").length) return [`${debut} : à prévenir`, true];
-  const suite = [x && `${x} ${x > 1 ? "messages pas partis" : "message pas parti"}`, a && `${a} à prévenir`, t && `${t} à appeler`].filter(Boolean).join(", ");
+  if (a && !x && !d && !p && !reste("dit").length) return [`${debut} : à prévenir`, true];
+  const suite = [x && `${x} ${x > 1 ? "messages pas partis" : "message pas parti"}`, a && `${a} à prévenir`, t && `${t} à appeler`, d && `${d} à traiter`, p && `${p} ${p > 1 ? "messages en cours d'envoi" : "message en cours d'envoi"}`].filter(Boolean).join(", ");
   return suite ? [`${debut} : ${suite}`, true] : [`${debut} : à déplacer ou annuler`, false];
 }
 function ligne(r) {
-  const pastille = { attente: ["attention", "À prévenir"], appel: ["attention", "À appeler"], dit: ["ok", PREVENU], echec: ["warn", "Pas parti"] }[r.etat];
-  const bouton = { appel: ["appele", "J'ai appelé"], dit: ["fiche", "Déplacer ou annuler"], echec: ["reessayer", "Réessayer"] }[r.etat];
+  const pastille = { attente: ["attention", "À prévenir"], appel: ["attention", "À appeler"], dit: ["ok", PREVENU], part: ["info", "Envoi en cours"], demande: ["attention", "Demande"], echec: ["warn", "Pas parti"] }[r.etat];
+  const bouton = { appel: ["appele", "J'ai appelé"], dit: ["fiche", "Déplacer ou annuler"], demande: ["fiche", "Répondre"], echec: ["reessayer", "Réessayer"] }[r.etat];
   return `<li class="est-${r.etat}"><a class="resa" href="#" data-fait="fiche" data-id="${r.id}"><b>${h(r.nom)}</b><span class="num">${court(r.date)}, ${r.heure} · ${r.pers}\u00a0pers.${r.paye ? ` · ${chf(r.paye)}\u00a0payés` : ""}</span></a>
     <span class="ec-pill ec-pill--${pastille[0]}">${pastille[1]}</span>
     ${r.etat === "echec" ? `<span class="ferm-note">L'e-mail n'est pas parti. Réessaie. Si ça recommence, vérifie l'adresse sur sa fiche.</span>` : ""}
@@ -962,13 +963,15 @@ const S = [
   { id: "prevenir", g: 0, t: "Prévenir", geste: "Lis le message, puis envoie.", vue: "prevenir", cas: () => ({ f: CONGES, r: [MORAND(), KELLER(), ANNA()] }),
     notes: ["Tout ce qui part est visible avant l'envoi : à qui, dans quelle langue, avec quels mots.", "Le message s'ouvre en français pour que tu le comprennes. « Allemand » montre ce qu'Anna Müller recevra.", "EnCave a écrit le texte dans les trois langues. L'IA ne traduit rien ici. Ton mot part tel quel ; une ligne l'annonce en allemand.", "Anna Müller a payé : l'écran dit quoi faire dans les deux cas, autre date ou annulation.", "L'e-mail n'a pas de bouton « Annuler ». C'est la cave qui ferme : elle s'occupe de la suite, et le visiteur n'a qu'à répondre."] },
   { id: "apres", g: 0, t: "Après l'envoi", geste: "Touche « J'ai appelé ».", vue: "fermetures", cas: () => ({ f: CONGES, r: [dit(MORAND()), KELLER(), dit(ANNA())] }), toast: () => TOAST_ENVOI(2),
-    notes: ["Ce qui reste à faire monte en haut : la famille Keller, avec son numéro.", "« Déplacer ou annuler » ouvre la réservation. Une fois déplacée ou annulée, elle quitte cette liste.", "« J'ai appelé » se rattrape avec « Annuler » dans le message du bas."] },
+    notes: ["Ce qui reste à faire monte en haut : la famille Keller, avec son numéro.", "« Déplacer ou annuler » ouvre la réservation. Une fois déplacée ou annulée, elle quitte cette liste.", "« J'ai appelé » se rattrape avec « Annuler » dans le message du bas.", "Juste après l'envoi, la ligne dit « Envoi en cours ». Elle passe à « Prévenu » quand l'e-mail est vraiment parti."] },
   { id: "courriel", g: 0, t: "L'e-mail reçu", geste: "Tout est en allemand.", vue: "courriel", cas: () => ({ f: CONGES, r: [dit(ANNA())] }),
     notes: ["Même présentation que les autres e-mails d'EnCave.", "Sa réservation est rappelée, avec les 520 CHF payés, pour qu'elle sache que son paiement est connu.", "Sa réponse arrive dans la boîte e-mail de la cave.", "Si tu as écrit un mot à l'étape d'avant, il est ici."] },
   { id: "seule", g: 1, t: "Une seule", geste: "Touche « Prévenir ».", vue: "fermetures", cas: () => ({ f: CONGES, r: [ANNA()] }), toast: () => TOAST_AJOUT(1),
     notes: ["Les textes passent au singulier.", "Personne ne reçoit le message en français, mais tu peux quand même le lire en français."] },
   { id: "echec", g: 1, t: "Un envoi qui échoue", geste: "Touche « Réessayer ».", vue: "fermetures", cas: () => ({ f: CONGES, r: [dit(MORAND()), dit(KELLER()), { ...ANNA(), etat: "echec" }] }),
     notes: ["La ligne dit ce qui s'est passé et quoi faire. Elle passe en premier.", "« Réessayer » renvoie le même message, avec le même mot."] },
+  { id: "demande", g: 1, t: "Une demande", geste: "Touche « Prévenir ».", vue: "fermetures", cas: () => ({ f: CONGES, r: [{ ...MORAND(), etat: "demande" }, KELLER(), ANNA()] }), toast: () => TOAST_AJOUT(3),
+    notes: ["Tu n'as pas encore accepté la demande de la Fiduciaire Morand : elle ne reçoit pas ce message. « Répondre » ouvre la demande, pour la refuser ou proposer une autre date.", "Elle n'apparaît pas sur l'écran d'envoi."] },
   { id: "tous", g: 1, t: "Tous prévenus", geste: "Touche une réservation.", vue: "fermetures", cas: () => ({ f: CONGES, r: [dit(MORAND()), dit(KELLER()), dit(ANNA())] }),
     notes: ["Le bouton d'envoi disparaît. La ligne du haut dit ce qui reste : déplacer ou annuler.", "Si tu touches « Retirer », EnCave rappelle que trois visiteurs croient déjà que tu fermes."] },
   { id: "regle", g: 1, t: "Tout est réglé", geste: "Rien à faire ici.", vue: "fermetures", cas: () => ({ f: CONGES, r: [] }),
@@ -1026,16 +1029,22 @@ function panneau(cote, titre, corps) {
 }
 const fermer = () => { const v = $("voile"); if (v) { v.remove(); v.rendre?.focus(); } };
 const de = (id) => E.r.find((r) => r.id === Number(id));
+/* L'e-mail part après la réponse : « Envoi en cours », puis « Prévenu ». */
+function partir(liste) {
+  const e = E;
+  liste.forEach((r) => (r.etat = "part"));
+  setTimeout(() => { liste.forEach((r) => (r.etat = "dit")); if (E === e && E.vue === "fermetures") peindre(false); }, 2500);
+}
 const FAITS = {
-  prevenir: () => suite("prevenir", "prevenir"),
+  prevenir: () => { reste("attente").forEach((r) => (r.coche = true)); suite("prevenir", "prevenir"); },
   retour: () => suite("fermetures", "fermetures"),
   langue: (l) => { E.langue = l; $("msg").innerHTML = carteMessage(); $("msg").querySelector("[aria-pressed=true]").focus(); },
   lire: () => $("msg").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }),
   tout: () => { const v = !reste("attente").every((r) => r.coche); reste("attente").forEach((r) => (r.coche = v)); document.querySelectorAll("[data-coche]").forEach((c) => (c.checked = v)); maj2(); },
-  envoyer: () => { const c = coches(); c.forEach((r) => (r.etat = "dit")); dernierMot = E.mot; if (c.length > 5) E.ouvert = true; suite("fermetures", "apres", TOAST_ENVOI(c.length)); },
+  envoyer: () => { const c = coches(); partir(c); dernierMot = E.mot; if (c.length > 5) E.ouvert = true; suite("fermetures", "apres", TOAST_ENVOI(c.length)); },
   appele: (id) => { avantAppel = id; de(id).etat = "dit"; peindre(false); toast([`Appel noté pour ${de(id).nom}.`, "pas-appele"]); },
   "pas-appele": () => { de(avantAppel).etat = "appel"; peindre(false); toast(); },
-  reessayer: (id) => { de(id).etat = "dit"; peindre(false); toast(["Le message repart."]); },
+  reessayer: (id) => { partir([de(id)]); peindre(false); toast(["Le message repart."]); },
   fiche: () => rappel("Ici s'ouvre sa réservation."),
 };
 function maj2() { $("msg").innerHTML = carteMessage(); $("envoi").innerHTML = boutonEnvoi(); const t = document.querySelector("[data-fait=tout]"); if (t) t.textContent = toutTexte(); }

@@ -128,7 +128,7 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Attend une cave.** Sam a dit oui à l'envoi (D-154).
 
 ## Écarté ou plus tard
-- **Les trois autres points du lot 3 (test de Sam du 28.12.2026) :** « EnCave sur son site » attend la nouvelle page d'accueil, qui travaille le même message ; le guide WordPress et Wix existe déjà, il manque un accès bien visible. « Parler d'événements plutôt que d'heures » touche la saisie, l'agenda et l'assistant : à découper d'abord. « Une aide qui répond à tout » n'est pas dans la référence : à rouvrir par Sam.
+- **Les trois autres points du lot 3 (test de Sam du 28.12.2026) :** « EnCave sur son site » attend la [nouvelle page d'accueil](https://claude.ai/artifact/96tdba96tkZUFpwc8aM6zx), une maquette que Sam doit encore valider (28.12.2026) et qui travaille le même message ; le guide WordPress et Wix existe déjà, il manque un accès bien visible. « Parler d'événements plutôt que d'heures » touche la saisie, l'agenda et l'assistant : à découper d'abord. « Une aide qui répond à tout » n'est pas dans la référence : à rouvrir par Sam.
 - **Caves ouvertes au printemps :** plus tard. La dernière édition de printemps trouvée est celle de mai 2026, les dates 2027 ne sont pas publiées sur [le site officiel](http://caves-ouvertes-valais.ch/). À reprendre dès qu'une cave est en service.
 - **Groupes d'entreprise, acompte et facture :** attend une cave qui en reçoit vraiment. La secrétaire testeuse le demande, aucune cave ne l'a dit.
 - **Portails locaux et GetYourGuide (E10, E11) :** plus tard, un seul epic d'avance.
