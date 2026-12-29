@@ -53,7 +53,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 - `vigneron-novice` — teste l'application comme un vigneron seul, novice, au téléphone : ce qui est simple, ce qui le perd, ce qui est trop lent.
 - `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md` ; vision IA du vin en 2031 : `docs/produit/vision-ia-2031.md` (D-111).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
-- `responsable-reseaux` — tient le compte Instagram @encaveapp : idées, lots, publication de ce que Sam a approuvé, chiffres (D-196).
+- `responsable-reseaux` — tient le compte Instagram @encaveapp : idées, vidéos, posts et stories à montrer à Sam, chiffres (D-196).
 
 **Sept personas pour un avis (D-189)**, en lecture seule, règles et sources dans `docs/recherche/personas.md` : `vigneron-seul` (achète ou non, distinct du testeur `vigneron-novice`), `directeur-grande-cave`, `vendeur-vin`, `marketeur-vin`, et trois agents inspirés de prises de parole publiques, `yomi-denzel`, `oussama-ammar`, `anthony-bourbon`. Ce sont des agents IA : leurs avis restent internes et ne remplacent jamais une vraie cave.
 
