@@ -10,7 +10,7 @@ type CreneauRendezVous = Pick<Creneau, "heure" | "etat" | "restantes">;
 export type RendezVous = { date: DateLocale; creneaux: CreneauRendezVous[] };
 export type Choix = { date: DateLocale; heure: HeureLocale };
 
-/** Les `combien` prochains jours où la cave peut encore prendre quelqu'un, comme `joursOuverts`, avec les heures de la grille. */
+/** Les `combien` prochains jours où la cave peut encore prendre quelqu'un : ni fermés, ni bloqués, ni pris ailleurs, ni passés, avec les heures de la grille. */
 export function rendezVousDe(offre: OffreCalendrier, offres: OffreCalendrier[], dispo: Disponibilites, ctx: Contexte, depuis: DateLocale, fin: DateLocale, combien: number): RendezVous[] {
   const liste: RendezVous[] = [];
   for (let date = depuis; date <= fin && liste.length < combien; date = ajouterJours(date, 1)) {
@@ -21,6 +21,12 @@ export function rendezVousDe(offre: OffreCalendrier, offres: OffreCalendrier[], 
   }
   return liste;
 }
+
+/** Combien de dates la saisie propose d'un toucher. */
+export const DATES_MONTREES = 7;
+
+/** Tant que la cave n'a pas saisi le nombre d'adultes, il suit l'événement. */
+export const adultesProposes = (o: { personnesMin: number; personnesMax: number }) => Math.min(o.personnesMax, Math.max(2, o.personnesMin));
 
 const aAssez = (n: number) => (c: CreneauRendezVous) => !refusDuCreneau(c.etat) && c.restantes >= n;
 

@@ -14,7 +14,7 @@ const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne",
 const date = "2027-01-09";
 const offres = [offre, {...offre,id:"b",titre:"Dégustation"}, {...offre,id:"c",titre:"Repas"}];
 const donnees: DonneesSaisie = {
-  offres, offreId:"a", date, aujourdhui:"2026-12-24", horizon:"2027-02-01", jours:[date], ouverts:[date],
+  offres, offreId:"a", date, aujourdhui:"2026-12-24", horizon:"2027-02-01",
   creneaux:[{heure:"15:00",restantes:12,capacite:12,etat:"ouvert"}],
   calendrier: {
     ctx:{maintenant:new Date("2026-12-24T08:00Z"),dureeParDefautMinutes:60},
@@ -24,26 +24,27 @@ const donnees: DonneesSaisie = {
   },
 };
 const vue = <Saisie slug="cave" langueCave="fr" donnees={donnees} />;
-it("garde le jour et annonce l’heure la plus proche puis le jour sans créneau",()=>{
+it("garde le jour et prend sa première heure, puis demande le jour d’un événement sans date",()=>{
   render(vue);
   fireEvent.click(screen.getByLabelText("Dégustation"));
-  expect(screen.getByText(/heure a changé.*13:00/)).toBeVisible();
+  expect(document.querySelector('[name=heure]')).toHaveValue("08:00");
   expect(document.querySelector('[name=date]')).toHaveValue(date);
   fireEvent.click(screen.getByLabelText("Repas"));
-  expect(screen.getByText(/Cette offre n'a pas d'heure prévue ce jour-là/)).toBeVisible();
+  expect(document.querySelector('[name=date]')).toHaveValue("");
+  expect(screen.getByText("quel jour ?")).toBeVisible();
 });
 it("enchaîne offre puis jour sans attendre le réseau",()=>{
   render(vue);
   fireEvent.click(screen.getByLabelText("Dégustation"));
-  fireEvent.click(screen.getByLabelText(/Dimanche 10/));
+  fireEvent.click(screen.getByLabelText(/Dimanche 10\sjanvier/));
   expect(screen.getByLabelText("Dégustation")).toBeChecked();
   expect(document.querySelector('[name=date]')).toHaveValue("2027-01-10");
 });
 it("montre le mois et autorise une fermeture avec forçage explicite",()=>{
   render(vue);
-  expect(screen.getByText(/Sam 9 janv/)).toBeVisible();
+  expect(screen.getByLabelText(/Samedi 9\sjanvier/)).toBeChecked();
   fireEvent.click(screen.getByLabelText("Dégustation"));
-  fireEvent.click(screen.getByText("Plus tard"));
+  fireEvent.click(screen.getByText("Autre date"));
   fireEvent.click(document.querySelector('[data-date="2027-01-11"]')!);
   expect(screen.getByLabelText("Inscrire quand même")).not.toBeChecked();
 });
@@ -90,11 +91,11 @@ it("retrouve le brouillon de cet onglet après reconnexion, sans conserver le fo
 
 it("ne promet une confirmation que si l’e-mail peut partir", () => {
   const { rerender } = render(<Saisie slug="cave" langueCave="fr" donnees={{...donnees, envoiEmail:true}} />);
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), {target:{value:"anna@example.ch"}});
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), {target:{value:"anna@example.ch"}});
   expect(screen.getByText("Enregistrer et confirmer")).toBeVisible();
   rerender(vue);
   expect(screen.queryByText("Enregistrer et confirmer")).toBeNull();
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), {target:{value:"079 000 00 02"}});
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), {target:{value:"079 000 00 02"}});
   expect(screen.getByRole("link")).toHaveAttribute("href", "tel:+41790000002");
 });
 

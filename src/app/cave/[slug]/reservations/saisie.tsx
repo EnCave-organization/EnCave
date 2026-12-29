@@ -1,29 +1,32 @@
 "use client";
 /**
- * E3.1 et E3.6 — Saisir ou modifier une réservation en trente secondes (maquette : « Nouvelle réservation »).
- * Changer d'offre ou de jour recalcule les créneaux localement sans perdre ce qui est déjà tapé.
+ * E3.1 et E3.6 — Saisir ou modifier une réservation en trente secondes (maquette : docs/maquettes/nouvelle-reservation).
+ * On choisit un événement, puis une de ses dates ; tout se calcule sur place, sans perdre ce qui est déjà tapé.
  * Le serveur contrôle de nouveau les places à l'enregistrement : ce que l'écran montre n'est qu'une aide.
  */
-import { useActionState, useEffect, useRef, useState, useMemo } from "react";
-import { ajouterJours, estHeureLocale, instantDepuis, lundiDe } from "@/domaine/calendrier/heure";
-import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts, visitesPendant } from "@/domaine/calendrier/regles";
+import { useActionState, useEffect, useRef, useState, useMemo, type FormEvent } from "react";
+import { ajouterJours, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
+import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, visitesPendant } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { autreNom, normaliserContact, optionsEdition, refusContact, type OptionReservee } from "@/domaine/reservations/regles";
 import { DUREE_BROUILLON, DUREE_CARNET, cleBrouillon, carnetEnCours, noterCarnet } from "./brouillons";
 import { Prevenir } from "./prevenir";
 import { createPortal } from "react-dom";
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
-import { AlertTriangle, Calendar, Minus, Plus } from "lucide-react";
+import { AlertTriangle, Calendar, Clock, Minus, Plus } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { FeuilleCalendrier, SelecteurDate } from "@/composants/selecteur-date";
-import { SelecteurHeure } from "@/composants/selecteur-heure";
-import { avecAnnee, libelleJour, libelleJourRelatif, libellePuceJour } from "@/domaine/calendrier/format";
+import { FeuilleHeure, SelecteurHeure } from "@/composants/selecteur-heure";
+import { heureParlee, libelleJour, libelleJourRelatif, majuscule, quandParle } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
 import { CANAUX_SAISIE, heureRetenue, HORIZON_SAISIE_CAVE_JOURS, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { phraseInscription } from "@/domaine/reservations/phrase";
+import { adultesProposes, DATES_MONTREES, rendezVousDe, rendezVousPour, suivantAvecPlaces, type Choix, type RendezVous } from "@/domaine/reservations/rendez-vous";
+import { ETATS_FERMES, leJour, ListeDates, ListeEvenements, Phrase } from "./rendez-vous";
 import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
-import type { DonneesSaisie } from "./saisie-donnees";
+import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
 import { RAPPEL_DELAI_MIN_HEURES } from "@/domaine/notifications/choix";
 import { texteManques } from "@/domaine/offres/regles";
 
@@ -53,6 +56,12 @@ export type Edition = {
 function Compteur({ nom, libelle, valeur, min, onChange }: { nom: string; libelle: string; valeur: number; min: number; onChange: (n: number) => void }) {
   const [frappe, setFrappe] = useState<string | null>(null);
   const changer = (n: number) => (setFrappe(null), onChange(n));
+  /** Aussi sur `onInput` : React tait un nombre retapé à l'identique, alors que la cave vient de le dire. */
+  const lire = (e: FormEvent<HTMLInputElement>) => {
+    const chiffres = e.currentTarget.value.replace(/\D/g, "").slice(0, String(PERSONNES_MAX).length);
+    setFrappe(chiffres);
+    if (chiffres && Number(chiffres) >= min) onChange(Number(chiffres));
+  };
   return (
     <div className="line compteur">
       <span className="t">
@@ -71,11 +80,8 @@ function Compteur({ nom, libelle, valeur, min, onChange }: { nom: string; libell
           aria-label={`Combien (${libelle.toLowerCase()})`}
           value={frappe ?? String(valeur)}
           onFocus={(e) => e.target.select()}
-          onChange={(e) => {
-            const chiffres = e.target.value.replace(/\D/g, "").slice(0, String(PERSONNES_MAX).length);
-            setFrappe(chiffres);
-            if (chiffres && Number(chiffres) >= min) onChange(Number(chiffres));
-          }}
+          onInput={lire}
+          onChange={lire}
           onBlur={() => setFrappe(null)}
         />
         <button type="button" onClick={() => changer(valeur + 1)} aria-label={`Un de plus (${libelle.toLowerCase()})`}>
@@ -103,7 +109,7 @@ function AlerteDoublon({ slug, nom, date, aujourdhui, doublons, offreId, heure }
           <span key={d.id}>
             {i > 0 && ", "}
             <a className="lnk" href={`/cave/${slug}/reservations/${d.id}`} target="_blank" rel="noreferrer">
-              {d.titreOffre}, {d.heure}, {d.personnes} {d.personnes > 1 ? "personnes" : "personne"}
+              {d.titreOffre}, {heureParlee(d.heure)}, {d.personnes} {d.personnes > 1 ? "personnes" : "personne"}
             </a>
           </span>
         ))}
@@ -119,10 +125,8 @@ const ATTENTE_RECHERCHE_MS = 400;
 /** Pendant la recopie, l'écran vérifie que le carnet n'est pas oublié. */
 const RELIRE_CARNET_MS = 60_000;
 
-/** Au-delà, les offres se choisissent dans une liste : des puces prendraient tout l'écran du téléphone. */
-const OFFRES_EN_PUCES = 6;
-
-const ETATS_FERMES: Record<string, string> = { bloque: "bloqué", ferme: "fermé", occupe: "occupé", externe: "occupé ailleurs", passe: "passé" };
+/** « Prendre plutôt » ne cherche pas plus loin que ces jours où l'événement a lieu. */
+const JOURS_CHERCHES = 60;
 
 type Brouillon = Record<string, string>;
 type Props = {
@@ -186,25 +190,22 @@ function Formulaire({
   const [accepte, setAccepte] = useState(false);
   const offreId = choix?.offreId ?? initial.offreId;
   const date = choix?.date ?? initial.date;
+  /** Un événement sur demande vide le jour ; l'événement suivant le retrouve. */
+  const [jourGarde, garderJour] = useState("");
   const calendrier = initial.calendrier;
   const grille = calendrier?.offres.find(o => o.id === offreId);
+  // Jusqu'au dernier jour que la cave peut noter, pas seulement jusqu'à l'horizon des visiteurs.
   const dernierJour = ajouterJours(initial.aujourdhui, HORIZON_SAISIE_CAVE_JOURS);
-  const dates = useMemo(() => {
-    if (!calendrier || !grille || grille.modeDisponibilite === "sur_demande") return initial;
-    const { offres, dispo, ctx } = calendrier;
-    const jours = grille.id === initial.offreId ? initial.jours : joursOuverts(grille, offres, dispo, ctx, initial.aujourdhui, initial.horizon, 7).jours;
-    const ouverts = [];
-    // Jusqu'au dernier jour que la cave peut noter, pas seulement jusqu'à l'horizon des visiteurs.
-    for (let d = initial.aujourdhui; d <= dernierJour; d = ajouterJours(d, 1)) {
-      if (heuresDuJour(grille, d, dispo).length) ouverts.push(d);
-    }
-    return { jours, ouverts };
-  }, [calendrier, grille, initial, dernierJour]);
+  /** Les prochaines dates de chaque événement ; en modification, l'événement ne change pas. */
+  const seuleOffre = edition ? offreId : undefined;
+  const prochaines = useMemo(() => new Map((calendrier?.offres ?? []).filter((o) => !seuleOffre || o.id === seuleOffre).map((o) =>
+    [o.id, rendezVousDe(o, calendrier!.offres, calendrier!.dispo, calendrier!.ctx, initial.aujourdhui, dernierJour, DATES_MONTREES)])), [calendrier, seuleOffre, initial.aujourdhui, dernierJour]);
   const creneaux = useMemo(() => {
     if (!choix || !grille || !calendrier) return initial.creneaux;
+    if (!date) return [];
     return creneauxDuJour(grille, date, calendrier.offres, calendrier.dispo, calendrier.ctx).filter(c => !c.horsGrille);
   }, [choix, grille, calendrier, date, initial]);
-  const donnees = { ...initial, ...dates, date, offreId, creneaux };
+  const donnees = { ...initial, date, offreId };
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
   const [etat, envoyer, envoiEnCours] = useActionState<EtatSaisie, FormData>(async (avant, fd) => {
     let resultat: EtatFormulaire;
@@ -267,13 +268,11 @@ function Formulaire({
   const [adultesSaisis, setAdultes] = useState(brouillon?.adultes ? Number(brouillon.adultes) : edition?.adultes ?? demande?.adultes ?? undefined);
   const [enfants, setEnfants] = useState(brouillon?.enfants ? Number(brouillon.enfants) : edition?.enfants ?? demande?.enfants ?? 0);
   const [forcer, setForcer] = useState(false);
-  const [calendrierOuvert, setCalendrierOuvert] = useState(false);
+  const [feuille, setFeuille] = useState<"date" | "heure">();
   const depart = brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "";
   const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
   /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
   const [voulue, setVoulue] = useState(!!heureChoisie);
-  /** « Autre heure » vient d'être touché : la feuille de l'heure s'ouvre sans deuxième toucher. */
-  const [heureDemandee, setHeureDemandee] = useState(false);
   /** « Autre heure » : l'heure tapée hors de la grille reste, quel que soit le jour ou l'offre (E3). */
   const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
   const [quantites, setQuantites] = useState<Record<string, number>>({});
@@ -348,7 +347,8 @@ function Formulaire({
     if (visiteur || !contact.trim()) return;
     let actif = true;
     const minuterie = setTimeout(async () => {
-      const v = await chercherVisiteur(slug, contact, donnees.date).catch(() => null);
+      // Sans jour choisi, on cherche quand même le nom et la langue de la fiche.
+      const v = await chercherVisiteur(slug, contact, date || initial.aujourdhui).catch(() => null);
       if (!actif) return;
       setConnu(v);
       if (v?.nom && !demande && !brouillon) setLangue(v.langue);
@@ -357,36 +357,34 @@ function Formulaire({
       actif = false;
       clearTimeout(minuterie);
     };
-  }, [contact, slug, visiteur, donnees.date, demande, brouillon]);
+  }, [contact, slug, visiteur, date, initial.aujourdhui, demande, brouillon]);
   const offre = donnees.offres.find((o) => o.id === donnees.offreId);
-  const adultes = adultesSaisis ?? (offre ? Math.min(offre.personnesMax, Math.max(2, offre.personnesMin)) : 2);
+  const adultes = adultesSaisis ?? (offre ? adultesProposes(offre) : 2);
   const n = adultes + enfants;
   /** La langue que la cave connaît pour ce visiteur, dite près des boutons de langue (campagne 2 du 3.12.2026). */
   const langueDuVisiteur = visiteur?.langue ?? (connu?.nom && contact.trim() ? connu.langue : undefined);
   /** Ce que le message dira en français ou en termes vagues, faute de traduction relue de l'offre. */
   const manques = offre?.manques[langue] ?? [];
 
-  const minutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
-  const ecart = (h: string) => Math.abs(minutes(h) - minutes(heureChoisie));
-  const proche = heureChoisie && creneaux.reduce((meilleure, c) =>
-    !meilleure || ecart(c.heure) < ecart(meilleure) ? c.heure : meilleure, "");
-  const enLibre = !offre?.surDemande && (libre || !creneaux.length);
-  const heure = offre?.surDemande ? heureChoisie : enLibre ? (libre || voulue ? heureChoisie : "") : proche || heureRetenue(creneaux, "", n) || creneaux[0]?.heure || "";
-  const instant = heure && instantDepuis(date, heure);
+  // Un jour sans horaire : l'heure que la cave a choisie elle-même la suit, jamais celle qui était proposée.
+  const heure = offre?.surDemande || libre || (voulue && !creneaux.length) ? heureChoisie : heureRetenue(creneaux, heureChoisie, n) || creneaux[0]?.heure || "";
+  /** Une heure hors de la grille : le serveur l'accepte de la cave seule (E3). */
+  const horsHoraire = !offre?.surDemande && !!heure && !creneaux.some((c) => c.heure === heure);
+  const instant = date && heure && instantDepuis(date, heure);
   const passe = creneaux.some(c => c.heure === heure && c.etat === "passe") || !!(instant && calendrier && instant <= calendrier.ctx.maintenant);
-  /** Changer le nombre de personnes garde l'heure affichée : elle ne saute jamais toute seule (campagne métier du 3.12.2026). */
-  const garderHeure = (changer: (v: number) => void) => (v: number) => (changer(v), setHeure(heure), setForcer(false));
-  const courant = offre?.surDemande ? undefined : creneaux.find((c) => c.heure === heure) ??
+  /** Le nombre saisi ne suit plus l'événement, et l'heure affichée reste : elle ne saute jamais toute seule (campagne métier du 3.12.2026). */
+  const saisirNombre = (changer: (v: number) => void) => (v: number) => (setAdultes(adultes), changer(v), setHeure(heure), setForcer(false));
+  const courant = offre?.surDemande || !date || !heure ? undefined : creneaux.find((c) => c.heure === heure) ??
     (grille && calendrier ? creneauAHeure(grille, date, heure, calendrier.offres, calendrier.dispo, calendrier.ctx) : undefined);
   /** Une heure libre ne ferme pas le créneau voisin aux visiteurs : la cave doit le savoir. */
-  const enLigne = enLibre && grille && calendrier && date <= initial.horizon ? creneauxOuvertsPendant(creneaux, grille, date, heure, calendrier.ctx) : [];
+  const enLigne = horsHoraire && grille && calendrier && date <= initial.horizon ? creneauxOuvertsPendant(creneaux, grille, date, heure, calendrier.ctx) : [];
   /** Une autre visite de la même offre au même moment : un avertissement, jamais un refus. */
-  const pendant = grille && calendrier && heure ? visitesPendant(grille, date, heure, calendrier.dispo, calendrier.ctx) : [];
+  const pendant = grille && calendrier && date && heure ? visitesPendant(grille, date, heure, calendrier.dispo, calendrier.ctx) : [];
   const ligneChevauche = pendant.length > 0 && (
     <p className="ec-help" role="status">
       {pendant.length > 1
-        ? `Tu as déjà des visites à ${pendant.slice(0, -1).join(", ")} et ${pendant.at(-1)} ce jour-là : elles chevauchent celle-ci.`
-        : `Tu as déjà une visite à ${pendant[0]} ce jour-là : les deux se chevauchent.`}
+        ? `Tu as déjà des visites à ${pendant.slice(0, -1).map(heureParlee).join(", ")} et ${heureParlee(pendant.at(-1)!)} ce jour-là : elles chevauchent celle-ci.`
+        : `Tu as déjà une visite à ${heureParlee(pendant[0])} ce jour-là : les deux se chevauchent.`}
     </p>
   );
   const probleme = courant
@@ -397,22 +395,57 @@ function Formulaire({
         : null
     : null;
 
-  const aller = (m: { o?: string; d?: string }) => {
-    setChoix({ offreId: m.o ?? offreId, date: m.d ?? date });
-    setHeureDemandee(false);
-    setHeure(heure || heureChoisie);
-    if (offre?.surDemande && voulue && heureChoisie) setLibre(true);
+  /** « Prendre plutôt » : la prochaine date de cet événement qui a assez de places. */
+  const suivant = probleme && grille && calendrier
+    ? suivantAvecPlaces(rendezVousDe(grille, calendrier.offres, calendrier.dispo, calendrier.ctx, date, dernierJour, JOURS_CHERCHES), { date, heure }, n) : undefined;
+  /** Ce que montre le calendrier : les jours où l'événement a lieu. Il s'ouvre après les dates déjà affichées. */
+  const jours = useMemo(() => {
+    if (feuille !== "date" || !grille || !calendrier) return undefined;
+    const ouverts = [];
+    for (let d = initial.aujourdhui; d <= dernierJour; d = ajouterJours(d, 1)) {
+      if (heuresDuJour(grille, d, calendrier.dispo).length) ouverts.push(d);
+    }
+    const montrees = prochaines.get(offreId) ?? [];
+    const depart = montrees.some((r) => r.date === date)
+      ? rendezVousDe(grille, calendrier.offres, calendrier.dispo, calendrier.ctx, ajouterJours(montrees.at(-1)!.date, 1), dernierJour, 1)[0]?.date : undefined;
+    return { ouverts, depart };
+  }, [feuille, grille, calendrier, prochaines, offreId, date, initial.aujourdhui, dernierJour]);
+
+  /** Une heure que la cave a tapée elle-même : elle suit d'un événement à l'autre. */
+  const tapee = libre || (!!offre?.surDemande && voulue && !!heureChoisie);
+  /** Le rendez-vous que prend un toucher sur cet événement ; sa ligne annonce le même. */
+  const rendezVousDuToucher = (o: OffreSaisie): Choix | undefined => {
+    const sienne = calendrier?.offres.find((x) => x.id === o.id);
+    if (!sienne || !calendrier) return undefined;
+    const liste = prochaines.get(o.id) ?? [];
+    const jour = date || jourGarde;
+    // Le jour choisi peut être plus loin que les dates montrées.
+    const ceJour = jour && !liste.some((r) => r.date === jour) ? rendezVousDe(sienne, calendrier.offres, calendrier.dispo, calendrier.ctx, jour, jour, 1) : [];
+    return rendezVousPour([...liste, ...ceJour], { jour, heure: heure || heureChoisie, libre: tapee }, adultesSaisis === undefined ? adultesProposes(o) : n);
+  };
+
+  const changer = (offreId: string, date: string, heure: string) => {
+    setChoix({ offreId, date });
+    setHeure(heure);
     setForcer(false);
     setAccepte(false);
   };
-
-  const choisirHeure = (h: string, horsGrille: boolean) => {
-    setHeureDemandee(false);
-    setHeure(h);
+  const prendreEvenement = (o: OffreSaisie) => {
+    const r = o.surDemande ? undefined : rendezVousDuToucher(o);
+    garderJour(date || jourGarde);
+    changer(o.id, r?.date ?? "", r?.heure ?? "");
+    setVoulue(!!r && voulue && r.heure === heure);
+    setLibre(!!r && tapee);
+  };
+  const prendreJour = (d: string) => changer(offreId, d, heure || heureChoisie);
+  const prendre = (c: Choix) => {
+    changer(offreId, c.date, c.heure);
     setVoulue(true);
-    setLibre(horsGrille);
-    setForcer(false);
-    setAccepte(false);
+    setLibre(false);
+  };
+  const taperHeure = (h: string) => {
+    prendre({ date, heure: h });
+    setLibre(!offre?.surDemande && !creneaux.some((c) => c.heure === h));
   };
 
   if (!offre) {
@@ -425,12 +458,21 @@ function Formulaire({
   }
 
   const { courantes, ponctuelles } = separerOffres(donnees.offres);
-  const puceOffre = (o: (typeof donnees.offres)[number]) => (
-    <label key={o.id} className="ec-chip">
-      <input type="radio" name="choix-offre" value={o.id} checked={o.id === offre.id} onChange={() => aller({ o: o.id })} />
-      {o.titre}
-    </label>
-  );
+  const annonce = (o: OffreSaisie) => {
+    const r = o.id === offre.id ? { date, heure } : o.surDemande ? undefined : rendezVousDuToucher(o);
+    if (r?.date && r.heure) return majuscule(quandParle(r.date, r.heure, donnees.aujourdhui, { court: true }));
+    return o.surDemande ? "Sur demande" : r?.date ? "Heure à choisir" : "Aucune date";
+  };
+  const montrees = prochaines.get(offre.id) ?? [];
+  /** En haut : la date de la réservation qu'on modifie, puis un jour choisi plus loin que les dates montrées. */
+  const enHaut = [...new Set([edition?.date, montrees.some((r) => r.date === date) ? "" : date])].filter((d) => !!d) as string[];
+  const lignes: RendezVous[] = [...enHaut, ...montrees.map((r) => r.date).filter((d) => !enHaut.includes(d))].map((d) => ({
+    date: d,
+    creneaux: d === date ? creneaux : montrees.find((r) => r.date === d)?.creneaux ??
+      (grille && calendrier ? creneauxDuJour(grille, d, calendrier.offres, calendrier.dispo, calendrier.ctx).filter((c) => !c.horsGrille) : []),
+  }));
+  /** Le nom qui sera enregistré : un contact déjà connu garde celui de sa fiche. */
+  const nomRetenu = visiteur?.nom ?? ((contact.trim() && connu?.nom) || nom);
   const choixOptions = optionsEdition(offre.options, edition?.options ?? []);
   const options = choixOptions.map(o => ({
     ...o, quantite: quantiteOption(quantites[o.id] ?? Number(brouillon?.[`quantite-${o.id}`] ?? o.quantite), n),
@@ -478,315 +520,266 @@ function Formulaire({
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
 
       {!edition && (
-        <>
-          {donnees.offres.length > OFFRES_EN_PUCES ? (
-            <label className="ec-field">
-              <span className="ec-label">Offre</span>
-              <select className="ec-input" value={offre.id} onChange={(e) => aller({ o: e.target.value })}>
-                <optgroup label="Offres courantes">
-                  {courantes.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.titre}
-                    </option>
-                  ))}
-                </optgroup>
-                {ponctuelles.length > 0 && (
-                  <optgroup label="Sur devis et événements">
-                    {ponctuelles.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.titre}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-            </label>
-          ) : (
-            <fieldset className="ec-field">
-              <legend className="ec-label">Offre</legend>
-              <div className="chips">{courantes.map(puceOffre)}</div>
-              {ponctuelles.length > 0 && (
-                <div className="nb-groupe">
-                  <span className="nb-groupe-titre">Sur devis et événements ponctuels</span>
-                  <div className="chips">{ponctuelles.map(puceOffre)}</div>
-                </div>
-              )}
-            </fieldset>
-          )}
-          <p className="ec-help">{offre.personnesMax === 1 ? "1 personne" : `${offre.personnesMin} à ${offre.personnesMax} personnes`}</p>
-        </>
-      )}
-
-      {offre.surDemande ? (
-        <>
-          <div className="row2 keep">
-            <label className="ec-field">
-              <span className="ec-label">Date</span>
-              <SelecteurDate nom="date" libelle="Date" valeur={date} surChangement={d => aller({ d })} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={dernierJour} requis />
-            </label>
-            <label className="ec-field">
-              <span className="ec-label">Heure</span>
-              <SelecteurHeure nom="heure" libelle="Heure" valeur={heure} surChangement={h => choisirHeure(h, false)} requis />
-            </label>
-          </div>
-          {ligneChevauche}
-        </>
-      ) : (
-        <>
-          <input type="hidden" name="date" value={donnees.date} />
-          <fieldset className="ec-field">
-            <legend className="ec-label">Jour</legend>
-            <div className="chips">
-              {donnees.jours.map((d) => (
-                <label key={d} className="ec-chip nb-jour">
-                  <input type="radio" name="choix-jour" value={d} checked={d === donnees.date} aria-label={libelleJour(d)} onChange={() => aller({ d })} />
-                  {lundiDe(d) === lundiDe(donnees.aujourdhui) ? libellePuceJour(d, donnees.aujourdhui) :
-                    libelleJourRelatif(d, donnees.aujourdhui).replace(/^./, s => s.toUpperCase()).replace(".", "")}
-                </label>
-              ))}
-              <button type="button" className="ec-chip nb-plus" aria-haspopup="dialog" aria-pressed={!donnees.jours.includes(donnees.date)} onClick={() => setCalendrierOuvert(true)}>
-                <Icone icone={Calendar} />
-                {donnees.jours.includes(donnees.date) ? "Plus tard" : avecAnnee(libelleJourRelatif(donnees.date, donnees.aujourdhui), donnees.date, donnees.aujourdhui)}
-              </button>
-            </div>
-            {calendrierOuvert && (
-              <FeuilleCalendrier
-                titre="Choisir le jour"
-                aujourdhui={donnees.aujourdhui}
-                min={donnees.aujourdhui}
-                max={dernierJour}
-                ouverts={donnees.ouverts}
-                sansCreneau
-                choisi={donnees.date}
-                surChoix={(d) => aller({ d })}
-                surFermeture={() => setCalendrierOuvert(false)}
-              />
-            )}
-          </fieldset>
-          <fieldset className="ec-field">
-            <legend className="ec-label">Heure</legend>
-            {heure && heureChoisie && heure !== heureChoisie && <p role="status">L&apos;heure a changé : {heure}</p>}
-            {creneaux.length > 0 ? (
-              <div className="chips">
-                {creneaux.map((c) => {
-                  const ferme = ETATS_FERMES[c.etat];
-                  return (
-                    <label key={c.heure} className={`ec-chip nb-heure${c.restantes < n || ferme ? " is-plein" : ""}`}>
-                      <input type="radio" name="heure" value={c.heure} checked={!enLibre && c.heure === heure} onChange={() => choisirHeure(c.heure, false)} disabled={!!edition && c.etat === "passe"} />
-                      <span className="num">{c.heure}</span>
-                      <small>{ferme ?? (c.restantes ? `${c.restantes} ${c.restantes === 1 ? "libre" : "libres"}` : "complet")}</small>
-                    </label>
-                  );
-                })}
-                <label className="ec-chip nb-heure">
-                  <input type="radio" name="heure" value={enLibre ? heure : ""} checked={enLibre} onChange={() => (choisirHeure("", true), setHeureDemandee(true))} />
-                  Autre heure
-                </label>
-              </div>
-            ) : (
-              <p className="quiet">Cette offre n&apos;a pas d&apos;heure prévue ce jour-là. Indique l&apos;heure.</p>
-            )}
-            {enLibre && (
-              <>
-                <input type="hidden" name="libre" value="oui" />
-                {/* Avec des créneaux, c'est la pastille « Autre heure » cochée qui poste l'heure tapée. */}
-                <div className="nb-libre">
-                  <SelecteurHeure nom={creneaux.length ? undefined : "heure"} libelle="Heure de la visite" valeur={heure} surChangement={(h) => choisirHeure(h, true)} requis ouvertAuDepart={heureDemandee} />
-                </div>
-              </>
-            )}
-            {ligneChevauche}
-            {enLigne.length > 0 && (
-              <p className="ec-help" role="status">
-                {enLigne.length > 1
-                  ? `Les heures de ${enLigne.join(" et ")} restent ouvertes en ligne. Bloque-les dans l'agenda si tu n'as pas la place pour tous.`
-                  : `L'heure de ${enLigne[0]} reste ouverte en ligne. Bloque-la dans l'agenda si tu n'as pas la place pour les deux.`}
-              </p>
-            )}
-          </fieldset>
-        </>
-      )}
-
-      <div className="row2">
-        <Compteur nom="adultes" libelle="Adultes" valeur={adultes} min={1} onChange={garderHeure(setAdultes)} />
-        <Compteur nom="enfants" libelle="Enfants" valeur={enfants} min={0} onChange={garderHeure(setEnfants)} />
-      </div>
-
-      {!edition && n < offre.personnesMin && (
-        <p className="ec-help" role="status">Habituellement dès {offre.personnesMin} personnes. Tu peux faire une exception.</p>
-      )}
-
-      {probleme && (
-        <div className="banner banner--warn" role="alert">
-          <Icone icone={AlertTriangle} />
-          <span className="t">
-            <b>{probleme}</b>
-            {courant?.etat === "ferme" && n > courant.restantes && <b>{placesInsuffisantes(courant.restantes, n)}</b>}
-            Tu peux l&apos;inscrire quand même : c&apos;est toi qui connais ton caveau. Les visiteurs en ligne, eux, ne peuvent jamais dépasser.
-            <label className="forcer">
-              <input type="checkbox" name="forcer" value="oui" checked={forcer} onChange={(e) => setForcer(e.target.checked)} />
-              Inscrire quand même
-            </label>
-          </span>
+        <div className="nr-phrase">
+          <Phrase segments={phraseInscription({ nom: nomRetenu, titre: offre.titre, date, heure, adultes, enfants }, donnees.aujourdhui)} />
         </div>
       )}
 
-      {!edition && (
-        <>
-          <div className="row2">
-            <label className="ec-field">
-              <span className="ec-label">Nom</span>
-              {visiteur ? (
-                <input className="ec-input" name="nom" value={visiteur.nom} readOnly />
-              ) : (
-                <input className="ec-input" name="nom" value={nom} onChange={e => setNom(e.target.value)} autoComplete="off" placeholder="Nom du visiteur" required />
-              )}
-            </label>
-            {!visiteur && (
-              <label className="ec-field">
-                <span className="ec-label">Téléphone ou e-mail</span>
-                <input
-                  className="ec-input"
-                  name="contact"
-                  autoComplete="off"
-                  placeholder="Téléphone, e-mail ou les deux"
-                  value={contact}
-                  onChange={(e) => {
-                    setContact(e.target.value);
-                    setConnu(null);
-                  }}
-                />
-              </label>
-            )}
-          </div>
-          {connu?.nom && contact.trim() && (autreNom(nom, connu.nom) ? (
-            <div className="banner banner--attention" role="status">
+      <div className="nr-grille">
+        <div className="nr-choix">
+          {!edition && <ListeEvenements evenements={[...courantes, ...ponctuelles]} choisi={offre.id} annonce={annonce} surChoix={prendreEvenement} />}
+          {offre.surDemande ? (
+            <fieldset className="ec-field nr-quand">
+              <legend className="ec-label">Date et heure</legend>
+              <div className="row2 keep">
+                <SelecteurDate nom="date" libelle="Date" vide="Choisir" valeur={date} surChangement={prendreJour} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={dernierJour} requis />
+                <SelecteurHeure nom="heure" libelle="Heure" valeur={heure} affiche={heure ? heureParlee(heure) : "Choisir"} surChangement={taperHeure} requis />
+              </div>
+              <p className="ec-help">Pas d&apos;horaire fixe : tu choisis le jour et l&apos;heure avec le client.</p>
+            </fieldset>
+          ) : (
+            <>
+              <input type="hidden" name="date" value={date} />
+              <input type="hidden" name="heure" value={heure} />
+              {horsHoraire && <input type="hidden" name="libre" value="oui" />}
+              <fieldset className="ec-field nr-quand">
+                <legend className="ec-label">Prochaines dates</legend>
+                <ListeDates rendezVous={lignes} choix={{ date, heure }} aujourdhui={donnees.aujourdhui} personnes={n} sansPasse={!!edition} surChoix={prendre} surAutreHeure={() => setFeuille("heure")} />
+              </fieldset>
+              <div className="nr-autres">
+                <button type="button" className="ec-btn ec-btn--quiet" aria-haspopup="dialog" onClick={() => setFeuille("date")}>
+                  <Icone icone={Calendar} />
+                  Autre date
+                </button>
+                {date && (
+                  <button type="button" className="ec-btn ec-btn--quiet" aria-haspopup="dialog" onClick={() => setFeuille("heure")}>
+                    <Icone icone={Clock} />
+                    Autre heure {leJour(date, donnees.aujourdhui)}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+          {feuille === "date" && (
+            <FeuilleCalendrier
+              titre="Choisir le jour"
+              aujourdhui={donnees.aujourdhui}
+              min={donnees.aujourdhui}
+              max={dernierJour}
+              ouverts={jours?.ouverts}
+              depart={jours?.depart}
+              sansCreneau
+              choisi={date}
+              surChoix={prendreJour}
+              surFermeture={() => setFeuille(undefined)}
+            />
+          )}
+          {feuille === "heure" && (
+            <FeuilleHeure titre={date ? `Heure du ${libelleJour(date, { debutDePhrase: false })}` : "Heure de la visite"} depart={heure} surChoix={taperHeure} surFermeture={() => setFeuille(undefined)} />
+          )}
+        </div>
+
+        <div className="nr-qui">
+          {probleme && (
+            <div className="banner banner--warn" role="alert">
               <Icone icone={AlertTriangle} />
               <span className="t">
-                <b>Ce contact est déjà celui de {connu.nom}</b>
-                La réservation sera à son nom. Si quelqu&apos;un d&apos;autre vient, écris son nom dans les remarques.
+                <b>{probleme}</b>
+                {courant?.etat === "ferme" && n > courant.restantes && <b>{placesInsuffisantes(courant.restantes, n)}</b>}
+                Tu peux inscrire quand même : c&apos;est toi qui connais ton caveau. En ligne, les visiteurs ne peuvent jamais dépasser.
+                <label className="forcer">
+                  <input type="checkbox" name="forcer" value="oui" checked={forcer} onChange={(e) => setForcer(e.target.checked)} />
+                  Inscrire quand même
+                </label>
+                {suivant && (
+                  <button type="button" className="ec-btn" onClick={() => prendre(suivant)}>
+                    Prendre plutôt {suivant.date <= ajouterJours(donnees.aujourdhui, 1) ? "" : "le "}{quandParle(suivant.date, suivant.heure, donnees.aujourdhui)}
+                  </button>
+                )}
               </span>
             </div>
-          ) : (
-            <p className="quiet" role="status">
-              Déjà venu : {connu.nom}.
+          )}
+          {ligneChevauche}
+          {enLigne.length > 0 && (
+            <p className="ec-help" role="status">
+              {enLigne.length > 1
+                ? `Les heures de ${enLigne.map(heureParlee).join(" et ")} restent ouvertes en ligne. Bloque-les dans l'agenda si tu n'as pas la place pour tous.`
+                : `L'heure de ${heureParlee(enLigne[0])} reste ouverte en ligne. Bloque-la dans l'agenda si tu n'as pas la place pour les deux.`}
             </p>
-          ))}
-          {connu && contact.trim() && connu.doublons.length > 0 && <AlerteDoublon slug={slug} nom={connu.nom} date={donnees.date} aujourdhui={donnees.aujourdhui} doublons={connu.doublons} offreId={offre.id} heure={heure} />}
-          <div className="nb-segs">
-            <fieldset className="ec-field">
-              <legend className="ec-label">Langue</legend>
-              <div className="chips">
-                {LANGUES.map((l) => (
-                  <label key={l} className="ec-chip">
-                    <input type="radio" name="langue" value={l} checked={l === langue} onChange={() => setLangue(l)} />
-                    <span aria-label={LIBELLES_LANGUE[l]}>{l.toUpperCase()}</span>
+          )}
+
+          {!edition && (
+            <>
+              <div className="row2">
+                <label className="ec-field">
+                  <span className="ec-label">Nom</span>
+                  {visiteur ? (
+                    <input className="ec-input" name="nom" value={visiteur.nom} readOnly />
+                  ) : (
+                    <input className="ec-input" name="nom" value={nom} onChange={e => setNom(e.target.value)} autoComplete="off" placeholder="Nom du visiteur" required />
+                  )}
+                </label>
+                {!visiteur && (
+                  <label className="ec-field">
+                    <span className="ec-label">Téléphone, e-mail ou les deux</span>
+                    <input
+                      className="ec-input"
+                      name="contact"
+                      autoComplete="off"
+                      value={contact}
+                      onChange={(e) => {
+                        setContact(e.target.value);
+                        setConnu(null);
+                      }}
+                    />
                   </label>
-                ))}
+                )}
               </div>
-              {langueDuVisiteur === langue && (
+              {connu?.nom && contact.trim() && (autreNom(nom, connu.nom) ? (
+                <div className="banner banner--attention" role="status">
+                  <Icone icone={AlertTriangle} />
+                  <span className="t">
+                    <b>Ce contact est déjà celui de {connu.nom}</b>
+                    La réservation sera à son nom. Si quelqu&apos;un d&apos;autre vient, écris son nom dans les remarques.
+                  </span>
+                </div>
+              ) : (
                 <p className="quiet" role="status">
-                  Langue de ce visiteur : {LIBELLES_LANGUE[langue].toLowerCase()}.
+                  Déjà venu : {connu.nom}.
                 </p>
-              )}
-              {manques.length > 0 && (
-                <p className="quiet">
-                  {texteManques(manques, langue)} Relis cette langue dans la fiche de l&apos;offre.
-                </p>
-              )}
-            </fieldset>
-            <fieldset className="ec-field">
-              <legend className="ec-label">Venue par</legend>
-              <div className="chips">
-                {CANAUX_SAISIE.map((c) => (
-                  <label key={c} className="ec-chip">
-                    <input type="radio" name="canal" value={c} checked={canal === c} onChange={() => setCanal(c)} />
-                    {LIBELLES_CANAL[c]}
+              ))}
+              {connu && date && contact.trim() && connu.doublons.length > 0 && <AlerteDoublon slug={slug} nom={connu.nom} date={date} aujourdhui={donnees.aujourdhui} doublons={connu.doublons} offreId={offre.id} heure={heure} />}
+            </>
+          )}
+          <div className="ec-field">
+            <div className="row2">
+              <Compteur nom="adultes" libelle="Adultes" valeur={adultes} min={1} onChange={saisirNombre(setAdultes)} />
+              <Compteur nom="enfants" libelle="Enfants" valeur={enfants} min={0} onChange={saisirNombre(setEnfants)} />
+            </div>
+            {!edition && (
+              <p className="ec-help" role="status">
+                {n < offre.personnesMin ? `Habituellement dès ${offre.personnesMin} personnes. Tu peux faire une exception.` :
+                  offre.personnesMax === 1 ? "1 personne" : `De ${offre.personnesMin} à ${offre.personnesMax} personnes.`}
+              </p>
+            )}
+          </div>
+
+          {!edition && (
+            <div className="nb-segs">
+              <fieldset className="ec-field">
+                <legend className="ec-label">Langue</legend>
+                <div className="chips">
+                  {LANGUES.map((l) => (
+                    <label key={l} className="ec-chip">
+                      <input type="radio" name="langue" value={l} checked={l === langue} onChange={() => setLangue(l)} />
+                      <span aria-label={LIBELLES_LANGUE[l]}>{l.toUpperCase()}</span>
+                    </label>
+                  ))}
+                </div>
+                {langueDuVisiteur === langue && (
+                  <p className="quiet" role="status">
+                    Langue de ce visiteur : {LIBELLES_LANGUE[langue].toLowerCase()}.
+                  </p>
+                )}
+                {manques.length > 0 && (
+                  <p className="quiet">
+                    {texteManques(manques, langue)} Relis cette langue dans la fiche de l&apos;offre.
+                  </p>
+                )}
+              </fieldset>
+              <fieldset className="ec-field">
+                <legend className="ec-label">Venue par</legend>
+                <div className="chips">
+                  {CANAUX_SAISIE.map((c) => (
+                    <label key={c} className="ec-chip">
+                      <input type="radio" name="canal" value={c} checked={canal === c} onChange={() => setCanal(c)} />
+                      {LIBELLES_CANAL[c]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          )}
+
+          {options.length > 0 && (
+            <details className="ec-field" open={!!edition}>
+              <summary className="ec-label lnk">Options</summary>
+              <div className="nb-options">
+                {options.map((o) => (
+                  <label key={o.id} className="line">
+                    <span className="t">
+                      <b>{o.nom}</b>
+                      <span>{formaterChf(o.prixCentimes)}</span>
+                    </span>
+                    <input type="hidden" name="option" value={o.id} />
+                    <input
+                      className="ec-input num"
+                      type="number"
+                      min={0}
+                      max={n}
+                      inputMode="numeric"
+                      name={`quantite-${o.id}`}
+                      value={o.quantite}
+                      aria-label={`Quantité : ${o.nom}`}
+                      onChange={(e) => setQuantites({ ...quantites, [o.id]: quantiteOption(Number(e.target.value), n) })}
+                    />
                   </label>
                 ))}
               </div>
-            </fieldset>
+            </details>
+          )}
+
+          <label className="ec-field">
+            <span className="ec-label">Remarque (facultatif)</span>
+            <input className="ec-input" name="remarques" autoComplete="off" value={remarques} onChange={e => setRemarques(e.target.value)} placeholder="Allergie, anniversaire, poussette" />
+          </label>
+
+          {passe && !edition && (
+            <label className="forcer">
+              <input type="checkbox" name="passe" value="oui" checked={accepte} onChange={e => setAccepte(e.target.checked)} />
+              Cette visite est dans le passé. Enregistrer quand même ?
+            </label>
+          )}
+          {!carnetEnHaut && caseCarnet}
+          <p className="quiet" role="status">
+            {carnet && !passe ? `Aucune confirmation ne part.${rappel ? " Le rappel de la veille part comme d'habitude." : ""}` : passe ? "Aucun message ne sera envoyé." : envoi ? (connu?.adresseFiche ? `La confirmation part à l'adresse de sa fiche : ${connu.adresseFiche}.` : "Le visiteur reçoit une confirmation par e-mail.") :
+              <Prevenir telephone={edition?.telephone ?? visiteur?.telephone ?? telephone} />}
+          </p>
+
+          {refusMontre && (
+            <div ref={bandeau} className="banner banner--attention" role="alert">
+              <span className="t">
+                <b>{etat.titre ?? "Pas enregistré"}</b>{" "}
+                {etat.erreur}
+                {etat.premierEnvoi && (
+                  <a className="ec-btn" href={`/cave/${slug}/reservations/${etat.premierEnvoi}`} target="_blank" rel="noreferrer">Voir la première réservation</a>
+                )}
+                {etat.recharger && <a className="ec-btn" href={etat.recharger}>Recharger la page</a>}
+                {etat.erreur === MESSAGES_RESERVATION.perimee && edition && (
+                  <a className="ec-btn" href={`/cave/${slug}/reservations/${edition.id}/modifier`}>Recharger la réservation</a>
+                )}
+              </span>
+            </div>
+          )}
+
+          {edition && <input type="hidden" name="montantAffiche" value={montant ?? ""} />}
+          {edition?.montantCentimes != null && montant !== null && montant !== edition.montantCentimes && (
+            <div role="status">
+              <p>Le total passe de {formaterChf(edition.montantCentimes)} à {formaterChf(montant)}.</p>
+              {!!(edition.paye || edition.rembourse) && <p>{formaterChf(edition.paye ?? 0)} déjà payés en ligne{edition.rembourse ? `, ${formaterChf(edition.rembourse)} remboursés déduits` : ""}. {(edition.paye ?? 0) < montant
+                ? edition.rembourse ? "Solde à vérifier." : "Le reste se règle sur place." : (edition.paye ?? 0) > montant ? "Vérifie le trop-perçu. Aucun remboursement automatique." : "Tout est réglé."}</p>}
+            </div>
+          )}
+          {prixManquant && <p role="alert">{MESSAGES_RESERVATION.surDevis}</p>}
+          <div className="sh-foot nb-foot">
+            <span className="nb-total">
+              {prixManquant ? "Prix à convenir" : montant === null ? "Sur devis : tu chiffres ensuite" : montant ? <b className="num">{formaterChf(montant)}</b> : "Gratuit"}
+            </span>
+            <button type="submit" className="ec-btn ec-btn--primary" disabled={prixManquant || !!etat.connexion || !!etat.recharger || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || !date || !heure}>
+              {etat.connexion ? "Reconnexion…" : envoiEnCours ? "Enregistrement…" : libelle}
+            </button>
           </div>
-        </>
-      )}
-
-      {options.length > 0 && (
-        <details className="ec-field" open={!!edition}>
-          <summary className="ec-label lnk">Options</summary>
-          <div className="nb-options">
-            {options.map((o) => (
-              <label key={o.id} className="line">
-                <span className="t">
-                  <b>{o.nom}</b>
-                  <span>{formaterChf(o.prixCentimes)}</span>
-                </span>
-                <input type="hidden" name="option" value={o.id} />
-                <input
-                  className="ec-input num"
-                  type="number"
-                  min={0}
-                  max={n}
-                  inputMode="numeric"
-                  name={`quantite-${o.id}`}
-                  value={o.quantite}
-                  aria-label={`Quantité : ${o.nom}`}
-                  onChange={(e) => setQuantites({ ...quantites, [o.id]: quantiteOption(Number(e.target.value), n) })}
-                />
-              </label>
-            ))}
-          </div>
-        </details>
-      )}
-
-      <label className="ec-field">
-        <span className="ec-label">Remarque (facultatif)</span>
-        <input className="ec-input" name="remarques" autoComplete="off" value={remarques} onChange={e => setRemarques(e.target.value)} placeholder="Allergie, anniversaire, poussette" />
-      </label>
-
-      {passe && !edition && (
-        <label className="forcer">
-          <input type="checkbox" name="passe" value="oui" checked={accepte} onChange={e => setAccepte(e.target.checked)} />
-          Cette visite est dans le passé. Enregistrer quand même ?
-        </label>
-      )}
-      {!carnetEnHaut && caseCarnet}
-      <p className="quiet" role="status">
-        {carnet && !passe ? `Aucune confirmation ne part.${rappel ? " Le rappel de la veille part comme d'habitude." : ""}` : passe ? "Aucun message ne sera envoyé." : envoi ? (connu?.adresseFiche ? `La confirmation part à l'adresse de sa fiche : ${connu.adresseFiche}.` : "Le visiteur reçoit une confirmation par e-mail.") :
-          <Prevenir telephone={edition?.telephone ?? visiteur?.telephone ?? telephone} />}
-      </p>
-
-      {refusMontre && (
-        <div ref={bandeau} className="banner banner--attention" role="alert">
-          <span className="t">
-            <b>{etat.titre ?? "Pas enregistré"}</b>{" "}
-            {etat.erreur}
-            {etat.premierEnvoi && (
-              <a className="ec-btn" href={`/cave/${slug}/reservations/${etat.premierEnvoi}`} target="_blank" rel="noreferrer">Voir la première réservation</a>
-            )}
-            {etat.recharger && <a className="ec-btn" href={etat.recharger}>Recharger la page</a>}
-            {etat.erreur === MESSAGES_RESERVATION.perimee && edition && (
-              <a className="ec-btn" href={`/cave/${slug}/reservations/${edition.id}/modifier`}>Recharger la réservation</a>
-            )}
-          </span>
         </div>
-      )}
-
-      {edition && <input type="hidden" name="montantAffiche" value={montant ?? ""} />}
-      {edition?.montantCentimes != null && montant !== null && montant !== edition.montantCentimes && (
-        <div role="status">
-          <p>Le total passe de {formaterChf(edition.montantCentimes)} à {formaterChf(montant)}.</p>
-          {!!(edition.paye || edition.rembourse) && <p>{formaterChf(edition.paye ?? 0)} déjà payés en ligne{edition.rembourse ? `, ${formaterChf(edition.rembourse)} remboursés déduits` : ""}. {(edition.paye ?? 0) < montant
-            ? edition.rembourse ? "Solde à vérifier." : "Le reste se règle sur place." : (edition.paye ?? 0) > montant ? "Vérifie le trop-perçu. Aucun remboursement automatique." : "Tout est réglé."}</p>}
-        </div>
-      )}
-      {prixManquant && <p role="alert">{MESSAGES_RESERVATION.surDevis}</p>}
-      <div className="sh-foot nb-foot">
-        <span className="nb-total">
-          {prixManquant ? "Prix à convenir" : montant === null ? "Sur devis : tu chiffres ensuite" : montant ? <b className="num">{formaterChf(montant)}</b> : "Gratuit"}
-        </span>
-        <button type="submit" className="ec-btn ec-btn--primary" disabled={prixManquant || !!etat.connexion || !!etat.recharger || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || (!offre.surDemande && !heure)}>
-          {etat.connexion ? "Reconnexion…" : envoiEnCours ? "Enregistrement…" : libelle}
-        </button>
       </div>
       {envoiEnCours &&
         createPortal(

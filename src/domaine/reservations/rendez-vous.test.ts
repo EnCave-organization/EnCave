@@ -42,6 +42,26 @@ describe("rendezVousDe", () => {
   });
 });
 
+describe("5.6 — les jours proposés à la saisie, de mardi à samedi", () => {
+  const horaires = [2, 3, 4, 5, 6].map((jour) => ({ offreId: "o", jour, heure: "10:00" }));
+  const c = { ...ctx, maintenant: new Date("2026-12-01T00:00:00Z") };
+  const de = (d: Partial<Disponibilites>, depuis: string, fin: string, combien: number) => rendezVousDe(offre, [offre], dispo({ horaires, ...d }), c, depuis, fin, combien).map((r) => r.date);
+  it("les 7 premiers jours ouverts, et les suivants depuis un autre jour", () => {
+    expect(de({}, "2026-12-01", "2027-05-30", 7)).toEqual(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-08", "2026-12-09"]);
+    expect(de({}, "2026-12-10", "2027-05-30", 1)).toEqual(["2026-12-10"]);
+  });
+  it("ne dépasse pas la fin donnée", () => {
+    expect(de({}, "2026-12-01", "2026-12-04", 7)).toEqual(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]);
+  });
+  it("saute les jours fermés", () => {
+    expect(de({ fermetures: [{ id: "f", du: "2026-12-02", au: "2026-12-04", motif: "Fête" }] }, "2026-12-01", "2027-05-30", 3)).toEqual(["2026-12-01", "2026-12-05", "2026-12-08"]);
+  });
+  it("audit n° 14 : saute un jour pris toute la journée dans Outlook, comme un jour bloqué", () => {
+    const externes = [{ uid: "x", debut: new Date("2026-12-01T23:00:00Z"), fin: new Date("2026-12-02T23:00:00Z"), journeeEntiere: true, titre: null }];
+    expect(de({ externes }, "2026-12-01", "2027-05-30", 3)).toEqual(["2026-12-01", "2026-12-03", "2026-12-04"]);
+  });
+});
+
 describe("rendezVousPour", () => {
   const horaires = samedi("10:00", "15:00");
   const pour = (choix: Partial<Parameters<typeof rendezVousPour>[1]>, reservations = [pris("2027-01-02", "10:00", 11)], n = 2) => rendezVousPour(liste({ horaires, reservations }), { jour: "", heure: "", libre: false, ...choix }, n);

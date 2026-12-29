@@ -8,7 +8,7 @@
  *
  * Deux façons de s'en servir :
  *  - `SelecteurDate` : un champ (bouton + valeur), qui poste la date dans un champ caché `nom` ;
- *  - `FeuilleCalendrier` : la feuille seule, quand l'écran a son propre bouton (la pastille « Plus tard » de la saisie).
+ *  - `FeuilleCalendrier` : la feuille seule, quand l'écran a son propre bouton (« Autre date » dans la saisie).
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
@@ -50,6 +50,7 @@ function departDe(choisi: DateLocale | undefined, b: BornesDate): DateLocale {
 export function FeuilleCalendrier({
   titre,
   choisi,
+  depart,
   surChoix,
   surFermeture,
   textes,
@@ -57,6 +58,8 @@ export function FeuilleCalendrier({
   ...bornes
 }: BornesDate & {
   titre: string;
+  /** Le jour où le calendrier s'ouvre, quand ce n'est pas le jour choisi. */
+  depart?: DateLocale;
   textes?: TextesChoix;
   /** Voir `Feuille`, `dans`. */
   pose?: Element | null;
@@ -65,7 +68,7 @@ export function FeuilleCalendrier({
   surFermeture: () => void;
 }) {
   const dialogue = useRef<HTMLDialogElement>(null);
-  const [focus, setFocus] = useState<DateLocale>(() => departDe(choisi, bornes));
+  const [focus, setFocus] = useState<DateLocale>(() => departDe(depart ?? choisi, bornes));
   /** Vrai quand le focus doit suivre `focus` (clavier) ; faux quand on feuillette avec les flèches du mois. */
   const [auClavier, setAuClavier] = useState(true);
   const mois = moisDe(focus);
