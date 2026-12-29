@@ -142,6 +142,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 29.12.2026 — Sept personas à appeler pour un avis
+- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-185, [[recherche/personas]]). Coût Treg : 0 $.
+- Premier essai : les sept jugent que « Mon bureau tourne sans moi » (formule Cave, 190 CHF) promet plus que ce qui existe. À voir avec Sam pour la vitrine.
+
 ### 29.12.2026 — Premier passage du ménage du code
 - Les quatre tests instables de la dette sont réglés : deux réparés à la cause (glisser une réservation, recherche « ü » sur un Postgres en locale C), deux qui l'étaient déjà.
 - Vitesse des pages : 71 et 116 ms de médiane sur le terrain local, pour 300 ms de budget.
@@ -163,13 +167,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord).
 - Leçon : un navigateur automatique qui ouvre encave.ch depuis un thread reçoit un contrôle anti-robot de Vercel (403) et voit une page sans style. Regarder les écrans avec le navigateur de l'ordinateur de Sam ; `curl` donne les codes de réponse, mais il faut aussi lire le contenu : une cave introuvable répond 200.
 
-### 28.12.2026 — La vitrine revue avec Sam
-- Hero court, cartes alignées, deux téléphones dans la démo, film en « French touch » (D-182). Vu pendant la revue : « Ouvrir ma cave » mène à un code qu'une vraie cave ne reçoit pas tant que les e-mails sont en test ([[bascule-reel]], étape 7).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
 - 28.12.2026 — La v2 est définie : « EnCave dans la poche », six blocs, chacun avec son signal de départ ([[produit/v2]], D-181). Sam : « Oui, mais rien avant la première cave ». La fiche Google et les portails forment la v3.
+- 28.12.2026 — La vitrine revue avec Sam. Hero court, cartes alignées, deux téléphones dans la démo, film en « French touch » (D-182). Vu pendant la revue : « Ouvrir ma cave » mène à un code qu'une vraie cave ne reçoit pas tant que les e-mails sont en test ([[bascule-reel]], étape 7).
 - 28.12.2026 — La démo reste ouverte pendant les fêtes (PR 227). La remettre à zéro **le jour même** de chaque essai : ses visites « du jour » ne suivent pas le calendrier.
 - 28.12.2026 — Les correctifs du test de Sam : 17 étapes sur 59, en deux lots (D-179, D-180). Leçon : une étape de test nomme l'offre, le jour, l'heure et l'endroit où toucher.
 - 28.12.2026 — E-mails des caves : relier Gmail demande un contrôle annuel, on commencera par le transfert vers une adresse EnCave (D-178, [[recherche/lire-les-emails-2026-12-28]]). E6.1 attend une cave.

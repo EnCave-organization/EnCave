@@ -54,6 +54,8 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 - `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md` ; vision IA du vin en 2031 : `docs/produit/vision-ia-2031.md` (D-111).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
 
+**Sept personas pour un avis (D-185)**, en lecture seule, règles et sources dans `docs/recherche/personas.md` : `vigneron-seul` (achète ou non, distinct du testeur `vigneron-novice`), `directeur-grande-cave`, `vendeur-vin`, `marketeur-vin`, et trois agents inspirés de prises de parole publiques, `yomi-denzel`, `oussama-ammar`, `anthony-bourbon`. Ce sont des agents IA : leurs avis restent internes et ne remplacent jamais une vraie cave.
+
 **Codex** ne sert plus qu'à relire les PR sur GitHub (D-132, `docs/technique/relecture-pr.md`). Tout le reste tourne sur Claude.
 
 **Développer un epic :** sujet choisi par le `directeur-produit` → maquette validée par Sam → `planificateur` → `codeur` → `verificateur` → PR, merge (méthode de la référence, section 12).
@@ -107,5 +109,5 @@ Le code du produit vit ici depuis le 2.12.2026 (D-045) ; le rang 1 est en ligne.
 - **Linear** : facultatif. Le suivi vit dans `docs/progression.md`.
 
 ## Économie de tokens
-- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135), sauf celui de `directeur-produit`, choisi par l'agent (D-144) : Fable 5.2 pour `directeur-produit`, `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui`, Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Haiku pour une tâche mécanique sans agent dédié.
+- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135), sauf celui de `directeur-produit`, choisi par l'agent (D-144) : Fable 5.2 pour `directeur-produit`, `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui`, Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Personas (choix de l'agent, D-185) : Sonnet 5.6 pour `vigneron-seul`, `directeur-grande-cave` et `vendeur-vin`, Opus 5.6 pour les quatre autres. Haiku pour une tâche mécanique sans agent dédié.
 - Un seul agent + skills par défaut. Un sous-agent seulement quand il rapporte : contexte isolé, relecture, avis contradictoire.

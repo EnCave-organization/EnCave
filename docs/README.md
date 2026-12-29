@@ -19,7 +19,7 @@
 | [technique/](technique/) | Architecture, ce qui tourne, sauvegarde, alerte en cas de panne, passage en réel, accès Google, relecture des PR, roadmap en ligne |
 | [design-system/](design-system/project/README.md) | Couleurs, textes, composants de l'application |
 | [maquettes/](maquettes/) | Les maquettes |
-| [recherche/](recherche/) | Le marché, l'écosystème d'une cave, la carte des caves, la connexion, ce que les assistants IA disent des caves pilotes, comment lire les e-mails des caves |
+| [recherche/](recherche/) | Le marché, l'écosystème d'une cave, la carte des caves, la connexion, ce que les assistants IA disent des caves pilotes, comment lire les e-mails des caves, les sept personas et leurs sources |
 | [tests-metier/](tests-metier/) | Le terrain d'essai des agents testeurs et les points encore ouverts |
 | [skills-tiers/](skills-tiers/README.md) | Sources et licences des skills repris d'ailleurs |
 
