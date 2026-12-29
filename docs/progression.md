@@ -146,7 +146,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 29.12.2026 — Sept personas à appeler pour un avis
-- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-185, [[recherche/personas]]). Coût Treg : environ 0,03 $.
+- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-189, [[recherche/personas]]). Coût Treg : environ 0,03 $.
 - Les trois entrepreneurs s'appuient sur leurs vidéos et leurs publications récentes, pas sur leurs livres ni leurs formations. Un premier essai a été fait sur le prix de la formule Cave ; ses réponses sont rangées à part, pour ne pas influencer les suivants.
 
 ### 29.12.2026 — Prévenir d'une fermeture, la maquette

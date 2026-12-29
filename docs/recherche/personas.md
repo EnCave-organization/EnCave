@@ -5,7 +5,7 @@ maj: 2026-12-29
 
 # Les sept personas : règles communes et sources
 
-Demandés par Sam le 29.12.2026 (D-185). Chacun est un agent dans `.claude/agents/`. Ce sont des **agents IA**, jamais les vraies personnes ni de vrais clients.
+Demandés par Sam le 29.12.2026 (D-189). Chacun est un agent dans `.claude/agents/`. Ce sont des **agents IA**, jamais les vraies personnes ni de vrais clients.
 
 | Agent | À appeler pour | Ne pas l'appeler pour |
 |---|---|---|

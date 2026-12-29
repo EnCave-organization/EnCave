@@ -1303,7 +1303,7 @@ maj: 2026-12-29
 **Décidé par :** agent
 **Statut :** active
 
-## D-185 · 29.12.2026 · Sept personas à appeler pour un avis
+## D-189 · 29.12.2026 · Sept personas à appeler pour un avis
 **Décision :** (1) Sept agents demandés par Sam : `vigneron-seul`, `directeur-grande-cave`, `vendeur-vin`, `marketeur-vin`, `yomi-denzel`, `oussama-ammar`, `anthony-bourbon`. (2) Chacun s'appuie sur des sources publiques (vidéos, et publications pour les entrepreneurs), récupérées avec Treg et listées dans `docs/recherche/personas.md`, avec les règles communes. Les réponses déjà données vont dans `docs/recherche/personas-essais.md`, que les personas ne lisent pas. (3) Ils donnent un avis, en lecture seule, et distinguent ce qui est vérifié, sourcé ou déduit. (4) Les trois entrepreneurs sont des agents « inspirés de » : ils ne signent pas de leur nom, leurs réponses ne sortent jamais dans une page, une publicité ou un message, et chaque fiche dit quand ne pas suivre la méthode. (5) Sonnet 5.6 pour le vigneron, le directeur et le vendeur, Opus 5.6 pour les quatre autres.
 **Pourquoi :** Sam veut un regard différent selon le contexte. Un persona écrit de mémoire récite des clichés ; relié à des sources, il se corrige. Le vigneron acheteur est séparé de `vigneron-novice`, qui teste l'application : juger un prix et chercher un bouton sont deux métiers.
 **Alternatives écartées :** un seul agent qui joue tous les rôles (les avis se mélangent) ; des skills (pas de contexte isolé, donc des avis qui s'influencent) ; un ton qui imite les vraies personnes (caricature, et risque de faux propos dans un dépôt public).
