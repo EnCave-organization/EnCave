@@ -129,6 +129,8 @@ const RELIRE_CARNET_MS = 60_000;
 const JOURS_CHERCHES = 60;
 
 type Brouillon = Record<string, string>;
+/** Au téléphone, une étape faite se replie dans la phrase : après l'événement, ses dates ; après la date, le nom. À l'ordinateur, tout reste visible. */
+export type Etape = "tout" | "quand" | "fait";
 type Props = {
   demande?: { id: string; nom: string; contact: string; langue: Langue; adultes: number | null; enfants: number | null };
   membre?: string;
@@ -140,6 +142,8 @@ type Props = {
   visiteur?: { telephone?: string | null; envoi?: boolean; id: string; nom: string; langue: Langue };
   heureVoulue?: string;
   langueCave: Langue;
+  /** Où l'écran s'ouvre, selon ce que l'adresse donne déjà. */
+  etape?: Etape;
 };
 
 /** `coupure` : un envoi est resté sans réponse. `recharger` : l'adresse qui reprend la saisie sur la nouvelle version. */
@@ -180,6 +184,7 @@ function Formulaire({
   visiteur,
   heureVoulue,
   langueCave,
+  etape: etapeDepart = "tout",
 }: Props & { brouillon?: Brouillon }) {
   const [choix, setChoix] = useState<{ offreId: string; date: string } | undefined>(
     brouillon?.date ? { offreId: initial.offreId, date: brouillon.date } : undefined,
@@ -268,6 +273,25 @@ function Formulaire({
   const [adultesSaisis, setAdultes] = useState(brouillon?.adultes ? Number(brouillon.adultes) : edition?.adultes ?? demande?.adultes ?? undefined);
   const [enfants, setEnfants] = useState(brouillon?.enfants ? Number(brouillon.enfants) : edition?.enfants ?? demande?.enfants ?? 0);
   const [forcer, setForcer] = useState(false);
+  const [etapeTouchee, setEtape] = useState<Etape>();
+  const etape = etapeTouchee ?? (brouillon?.date && brouillon.heure ? "fait" : etapeDepart);
+  const formulaire = useRef<HTMLFormElement>(null);
+  const phrase = useRef<HTMLParagraphElement>(null);
+  const suite = useRef<HTMLDivElement>(null);
+  const etapeChange = useRef(false);
+  const passerA = (e: Etape) => {
+    if (edition) return;
+    etapeChange.current = true;
+    setEtape(e);
+  };
+  // Ce qu'on vient de toucher a disparu : la phrase revient sous les yeux et prend le focus.
+  useEffect(() => {
+    if (!etapeChange.current) return;
+    etapeChange.current = false;
+    const replie = etape === "tout" || getComputedStyle(suite.current!).display !== "none";
+    if (replie) formulaire.current?.scrollIntoView?.({ block: "start" });
+    if (replie || document.activeElement === document.body) phrase.current?.focus({ preventScroll: true });
+  });
   const [feuille, setFeuille] = useState<"date" | "heure">();
   const depart = brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "";
   const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
@@ -437,7 +461,12 @@ function Formulaire({
     setVoulue(!!r && voulue && r.heure === heure);
     setLibre(!!r && tapee);
   };
-  const prendreJour = (d: string) => changer(offreId, d, heure || heureChoisie);
+  const prendreJour = (d: string) => {
+    changer(offreId, d, heure || heureChoisie);
+    const duJour = grille && calendrier && !offre?.surDemande ? creneauxDuJour(grille, d, calendrier.offres, calendrier.dispo, calendrier.ctx).filter((c) => !c.horsGrille) : [];
+    // Plusieurs heures ce jour-là : elles restent à l'écran.
+    passerA(duJour.length === 1 || ((tapee || (voulue && !duJour.length)) && heureChoisie) ? "fait" : "quand");
+  };
   const prendre = (c: Choix) => {
     changer(offreId, c.date, c.heure);
     setVoulue(true);
@@ -446,6 +475,7 @@ function Formulaire({
   const taperHeure = (h: string) => {
     prendre({ date, heure: h });
     setLibre(!offre?.surDemande && !creneaux.some((c) => c.heure === h));
+    passerA(date ? "fait" : "quand");
   };
 
   if (!offre) {
@@ -511,7 +541,7 @@ function Formulaire({
   );
 
   return (
-    <form action={envoyer} onReset={e => e.preventDefault()} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
+    <form ref={formulaire} data-etape={edition ? undefined : etape} action={envoyer} onReset={e => e.preventDefault()} className="ec-card form saisie-reservation" aria-label={edition ? "Modifier la réservation" : "Nouvelle réservation"}>
       {carnetEnHaut && caseCarnet}
       {brouillon && <p role="status">Saisie retrouvée. Vérifie-la avant d’enregistrer.</p>}
       {edition && <input type="hidden" name="version" value={edition.version} />}
@@ -521,13 +551,19 @@ function Formulaire({
 
       {!edition && (
         <div className="nr-phrase">
-          <Phrase segments={phraseInscription({ nom: nomRetenu, titre: offre.titre, date, heure, adultes, enfants }, donnees.aujourdhui)} />
+          <Phrase reference={phrase} segments={phraseInscription({ nom: nomRetenu, titre: offre.titre, date, heure, adultes, enfants }, donnees.aujourdhui)} />
+          <div className="nr-suite" ref={suite}>
+            <button type="button" className="ec-btn" onClick={() => passerA("tout")}>Changer</button>
+            <button type="button" className="ec-btn nr-suite-heure" aria-haspopup="dialog" onClick={() => setFeuille("heure")}>Autre heure</button>
+          </div>
+          {/* Le seul rendez-vous : la phrase entière serait relue à chaque lettre du nom. */}
+          <span className="sr-only" role="status">{offre.titre}, {date && heure ? quandParle(date, heure, donnees.aujourdhui) : "date et heure à choisir"}</span>
         </div>
       )}
 
       <div className="nr-grille">
         <div className="nr-choix">
-          {!edition && <ListeEvenements evenements={[...courantes, ...ponctuelles]} choisi={offre.id} annonce={annonce} surChoix={prendreEvenement} />}
+          {!edition && <ListeEvenements evenements={[...courantes, ...ponctuelles]} choisi={offre.id} annonce={annonce} surChoix={prendreEvenement} surDoigt={() => passerA("quand")} />}
           {offre.surDemande ? (
             <fieldset className="ec-field nr-quand">
               <legend className="ec-label">Date et heure</legend>
@@ -544,7 +580,7 @@ function Formulaire({
               {horsHoraire && <input type="hidden" name="libre" value="oui" />}
               <fieldset className="ec-field nr-quand">
                 <legend className="ec-label">Prochaines dates</legend>
-                <ListeDates rendezVous={lignes} choix={{ date, heure }} aujourdhui={donnees.aujourdhui} personnes={n} sansPasse={!!edition} surChoix={prendre} surAutreHeure={() => setFeuille("heure")} />
+                <ListeDates rendezVous={lignes} choix={{ date, heure }} aujourdhui={donnees.aujourdhui} personnes={n} sansPasse={!!edition} surChoix={prendre} surDoigt={() => passerA("fait")} surAutreHeure={() => setFeuille("heure")} />
               </fieldset>
               <div className="nr-autres">
                 <button type="button" className="ec-btn ec-btn--quiet" aria-haspopup="dialog" onClick={() => setFeuille("date")}>
@@ -592,7 +628,7 @@ function Formulaire({
                   Inscrire quand même
                 </label>
                 {suivant && (
-                  <button type="button" className="ec-btn" onClick={() => prendre(suivant)}>
+                  <button type="button" className="ec-btn" onClick={() => (prendre(suivant), passerA("fait"))}>
                     Prendre plutôt {suivant.date <= ajouterJours(donnees.aujourdhui, 1) ? "" : "le "}{quandParle(suivant.date, suivant.heure, donnees.aujourdhui)}
                   </button>
                 )}

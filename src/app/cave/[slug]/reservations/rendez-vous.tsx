@@ -3,7 +3,7 @@
  * E3.1 — Choisir un événement, puis une de ses dates (maquette : docs/maquettes/nouvelle-reservation).
  * Une ligne se touche en entier ; un toucher prend le jour et l'heure. La phrase redit le choix, à relire au client.
  */
-import { useId, useState, type ReactNode, type Ref } from "react";
+import { useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { Clock } from "lucide-react";
 import { Icone } from "@/composants/icones";
 import { heureParlee, jourParle, libelleJour, majuscule, quandParle } from "@/domaine/calendrier/format";
@@ -23,8 +23,11 @@ export function Phrase({ segments, reference }: { segments: Segment[]; reference
   );
 }
 
-/** Une ligne ou une pastille à toucher ; le bouton radio reste là pour le clavier et le lecteur d'écran. */
-function Ligne({ className, nom, valeur, coche, desactivee, libelle, titre, detail, surChoix, children }: {
+/**
+ * Une ligne ou une pastille à toucher ; le bouton radio reste là pour le clavier et le lecteur d'écran.
+ * Le doigt touche la ligne, puis le navigateur clique le bouton radio ; une flèche du clavier clique le bouton radio seul.
+ */
+function Ligne({ className, nom, valeur, coche, desactivee, libelle, titre, detail, surChoix, surDoigt, children }: {
   className: string;
   nom: string;
   valeur: string;
@@ -35,22 +38,26 @@ function Ligne({ className, nom, valeur, coche, desactivee, libelle, titre, deta
   titre?: string;
   detail?: string;
   surChoix: () => void;
+  /** Touchée au doigt ou à la souris, même si elle était déjà choisie. */
+  surDoigt: () => void;
   children: ReactNode;
 }) {
+  const doigt = useRef(false);
   return (
-    <label className={className}>
-      <input type="radio" name={nom} value={valeur} checked={coche} disabled={desactivee} aria-label={libelle} aria-labelledby={titre} aria-describedby={detail} onChange={surChoix} />
+    <label className={className} onClick={(e) => { if (!(e.target instanceof HTMLInputElement)) doigt.current = true; }}>
+      <input type="radio" onClick={() => { if (doigt.current) surDoigt(); doigt.current = false; }} name={nom} value={valeur} checked={coche} disabled={desactivee} aria-label={libelle} aria-labelledby={titre} aria-describedby={detail} onChange={surChoix} />
       {children}
     </label>
   );
 }
 
-export function ListeEvenements<T extends { id: string; titre: string }>({ evenements, choisi, annonce, surChoix }: {
+export function ListeEvenements<T extends { id: string; titre: string }>({ evenements, choisi, annonce, surChoix, surDoigt }: {
   evenements: T[];
   choisi: string;
   /** Le rendez-vous que prendra un toucher sur cet événement, en mots. */
   annonce: (evenement: T) => string;
   surChoix: (evenement: T) => void;
+  surDoigt: () => void;
 }) {
   const [tous, setTous] = useState(false);
   const id = useId();
@@ -61,7 +68,7 @@ export function ListeEvenements<T extends { id: string; titre: string }>({ evene
       <legend className="ec-label">Événement</legend>
       <div className="nr-liste">
         {montres.map((e) => (
-          <Ligne key={e.id} className="nr-ligne est-ev" nom="choix-evenement" valeur={e.id} coche={e.id === choisi} titre={`${id}t${e.id}`} detail={`${id}d${e.id}`} surChoix={() => surChoix(e)}>
+          <Ligne key={e.id} className="nr-ligne est-ev" nom="choix-evenement" valeur={e.id} coche={e.id === choisi} titre={`${id}t${e.id}`} detail={`${id}d${e.id}`} surChoix={() => surChoix(e)} surDoigt={surDoigt}>
             <b id={`${id}t${e.id}`}>{e.titre}</b>
             <small id={`${id}d${e.id}`}>{annonce(e)}</small>
           </Ligne>
@@ -88,7 +95,7 @@ export function leJour(date: string, aujourdhui: string): string {
   return libelleJour(date).startsWith(nom) ? `le ${reste}` : nom.toLowerCase();
 }
 
-export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse, surChoix, surAutreHeure }: {
+export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse, surChoix, surDoigt, surAutreHeure }: {
   rendezVous: RendezVous[];
   choix: Choix;
   aujourdhui: string;
@@ -96,6 +103,7 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
   /** En modification, une heure passée ne se choisit pas. */
   sansPasse: boolean;
   surChoix: (choix: Choix) => void;
+  surDoigt: () => void;
   /** Le jour choisi n'a pas d'horaire : la cave indique l'heure. */
   surAutreHeure: () => void;
 }) {
@@ -120,6 +128,7 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
       desactivee={sansPasse && r.passe}
       libelle={`${majuscule(quandParle(date, r.heure, aujourdhui))}, ${r.etat ?? libres}`}
       surChoix={() => surChoix({ date, heure: r.heure })}
+      surDoigt={surDoigt}
     >
       {contenu}
     </Ligne>

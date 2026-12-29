@@ -98,6 +98,8 @@
 .nr-phrase p{flex:1 1 300px;min-width:0;margin:0;color:var(--ink-2);font:500 18px/27px var(--font-ui);letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:pretty}
 .nr-phrase b{color:var(--ink);font-weight:650}
 .nr-trou{color:var(--brand-text);font-weight:600;border-bottom:2px dashed var(--brand-text)}
+.nr-suite{display:none;gap:var(--space-2);flex-wrap:wrap}
+.nr-suite .ec-btn{margin:0}
 .nr-grille{display:grid;gap:var(--space-6);min-width:0}
 .nr-choix,.nr-qui{display:grid;gap:var(--space-4);align-content:start;min-width:0}
 .nr-choix fieldset,.nr-qui fieldset{min-width:0}
@@ -134,7 +136,12 @@
 .nr-qui .banner .ec-btn{margin-top:var(--space-3);white-space:normal;text-align:left}
 .nr-qui .sh-foot{margin-top:0}
 @container app (max-width:899px){
+  .nr-voix{display:none}
   .nr-ligne.est-ev{grid-template-columns:minmax(0,1fr);align-content:center}
+  /* Une étape faite se replie dans la phrase : après l'événement, ses dates ; après la date, le nom. */
+  [data-etape=quand] .nr-ev,[data-etape=fait] .nr-choix{display:none}
+  [data-etape=quand] .nr-suite,[data-etape=fait] .nr-suite{display:flex}
+  [data-etape=quand] .nr-suite-heure{display:none}
 }
 @container app (min-width:900px){
   .nr-phrase p{font-size:20px;line-height:29px}

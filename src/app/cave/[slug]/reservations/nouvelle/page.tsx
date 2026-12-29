@@ -1,11 +1,12 @@
 import { peutPrevenir } from "../envoi";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Sparkles } from "lucide-react";
 import { Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { lireDemande } from "@/db/demandes";
 import { lireVisiteur } from "@/db/reservations";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 import { caveOu404 } from "../../donnees";
+import { estDateLocale, estHeureLocale } from "@/domaine/calendrier/heure";
 import { Saisie } from "../saisie";
 import { donneesSaisie } from "../saisie-donnees";
 
@@ -21,10 +22,15 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
   const demande = typeof q.demande === "string" ? await lireDemande(cave.id, q.demande) : null;
   // Un lien de demande inconnu ne doit pas même réutiliser les paramètres de l’agenda.
   const choix = q.demande !== undefined && !demande ? {} : q;
+  const o = demande?.offreId ?? texte(choix.o);
+  const d = demande?.date ?? texte(choix.d);
+  const h = demande?.heure ?? texte(choix.h);
   const [donnees, visiteur] = await Promise.all([
-    donneesSaisie(cave, { offreId: demande?.offreId ?? texte(choix.o), date: demande?.date ?? texte(choix.d) }),
+    donneesSaisie(cave, { offreId: o, date: d }),
     !demande && texte(choix.v) ? lireVisiteur(cave.id, texte(choix.v)!) : Promise.resolve(null),
   ]);
+  // Au téléphone, ce que l'adresse donne déjà n'est plus à choisir. Une offre archivée ou inconnue laisse tout à l'écran.
+  const etape = !donnees.offres.some((x) => x.id === o) ? "tout" : d && estDateLocale(d) && h && estHeureLocale(h) ? "fait" : "quand";
   return (
     <>
       <Lien className="backlink" href={visiteur ? `/cave/${slug}/visiteurs/${visiteur.id}` : `/cave/${slug}/reservations`}>
@@ -36,6 +42,11 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
           <h1 className="title-page">Nouvelle réservation</h1>
           <p className="sum">Après un appel ou une visite. Trente secondes.</p>
         </div>
+        {/* Au téléphone, « Dicter » est déjà en haut de l'écran. */}
+        <Lien className="ec-btn ec-btn--quiet nr-voix" href={`/cave/${slug}/assistant?micro=1`}>
+          <Icone icone={Sparkles} />
+          Le dire à l&apos;assistant
+        </Lien>
       </div>
       <Saisie
         membre={cave.acces.membreId}
@@ -43,7 +54,8 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
         cleSoumission={crypto.randomUUID()}
         slug={slug}
         donnees={donnees}
-        heureVoulue={demande?.heure ?? texte(choix.h)}
+        heureVoulue={h}
+        etape={etape}
         demande={demande ? {
           id: demande.id,
           nom: demande.expediteurNom,
