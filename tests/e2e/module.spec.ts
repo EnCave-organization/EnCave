@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { creerOffreEnEtapes, jourOuvert } from "./aide-offre";
+import { choisirCreneauLibre, creerOffreEnEtapes, jourOuvert } from "./aide-offre";
 
 // Parcours E5 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px. Mode essai (D-064) : rien ne part.
 // Chaque test réserve depuis sa propre adresse IP (en-tête de Vercel) : la limite par adresse se teste en base.
@@ -28,7 +28,7 @@ async function jusquAuxCoordonnees(page: Page, langue: string, offre: RegExp) {
   await page.locator(".mod-offer").filter({ hasText: offre }).click();
   await expect(page.locator(".mod-cal")).toBeVisible();
   await sansDefilementHorizontal(page);
-  await page.locator("a.mod-time").filter({ visible: true }).first().click();
+  await choisirCreneauLibre(page);
   await expect(page.locator("input[name=a]")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await sansDefilementHorizontal(page);
@@ -279,7 +279,7 @@ test("retour de Sam 7.1a — la barre d'étapes : les étapes faites se rouvrent
   await page.locator(".mod-offer").filter({ hasText: /Dégustation des cépages/ }).click();
   await expect(page.locator(".mod-cal")).toBeVisible();
   await expect(page.locator(".mod-steps a")).toHaveCount(1);
-  await page.locator("a.mod-time").first().click();
+  await choisirCreneauLibre(page, "derniere");
   await expect(page.locator("input[name=a]")).toBeVisible();
   await expect(page.locator(".mod-steps a")).toHaveCount(2);
   await page.locator("input[name=a]").fill("3");
@@ -373,7 +373,7 @@ test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « �
 test("le retour du navigateur garde les personnes et les options", async ({ page }) => {
   await page.goto(R + "?lang=fr");
   await page.locator(".mod-offer:visible").filter({ hasText: /Dégustation des cépages/ }).click();
-  await page.locator("a.mod-time:visible").first().click();
+  await choisirCreneauLibre(page, "derniere");
   const champs = page.locator('input[type=number]:visible');
   await expect(champs.first()).toBeVisible();
   const valeurs = ["3", "1", "1"];

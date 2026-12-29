@@ -14,4 +14,4 @@
 | [Cave Jean Maret - Anthony Baselgia](cave-jean-maret-anthony-baselgia-fully.md) | Fully | vigneron-seul | a-contacter | 4,8 (9) | oui | oui | 30.11.2026 |
 | [Cave La Cigale - Christophe et Sylvain Dorsaz](cave-la-cigale-christophe-et-sylvain-dorsaz-fully.md) | Fully | cave-moyenne | a-contacter | 4,9 (80) | oui | oui | 30.11.2026 |
 | [Domaine Passaquay](domaine-passaquay-monthey.md) | Monthey-Choëx | vigneron-seul | a-contacter | 4,7 (11) | oui | oui | 30.11.2026 |
-| [Maison Gilliard](maison-gilliard-sion.md) | Sion | grande-structure (hors cible) | a-contacter | 4,8 (289) | oui | oui | 30.11.2026 |
+| [Maison Gilliard](maison-gilliard-sion.md) | Sion | grande-structure | a-contacter | 4,8 (289) | oui | oui | 30.11.2026 |

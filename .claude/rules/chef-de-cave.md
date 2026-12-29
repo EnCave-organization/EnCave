@@ -13,6 +13,7 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 - **« Fais une revue UX »** : `ux-ui`.
 - **« Que construire ensuite ? », une nouvelle idée, un retour de cave** : `directeur-produit`. Une idée notée dans le fil des idées y reste ; il la lit de là.
 - **« Challenge cette décision »** : `tech-lead`, à contexte vierge.
+- **« Demande à Yomi… », « qu'en dirait un vigneron ? », « fais une table ronde »** : les personas (D-189, `docs/recherche/personas.md`). Donne à chacun la même question et la version exacte à juger, sans l'avis des autres. Rends à Sam l'accord, le désaccord et ta recommandation, en disant que ce sont des agents IA. Pour l'étage en direct, signale-les sous `chef-de-cave`.
 - **« Fais un audit complet »** : `secretaire-cave`, `vigneron-novice`, `tech-lead` (en lecture seule : donne-lui les sorties des tests, de `git log` et des mesures).
 - **« Où en sommes-nous ? », « Quelle est la prochaine priorité ? »** : tu réponds depuis `docs/progression.md` et les PR ouvertes.
 - Une petite tâche, tu la fais toi-même.

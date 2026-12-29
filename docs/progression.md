@@ -35,7 +35,7 @@ maj: 2026-12-29
 **Agents**
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Reste le lot 3, maquette d'abord : aide qui répond à tout, EnCave sur son site, prévenir les clients d'une fermeture, parler d'événements plutôt que d'heures.
+- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est dessiné (P1 de [[produit/prochains-sujets]]), à valider par Sam. Restent l'aide qui répond à tout, EnCave sur son site, parler d'événements plutôt que d'heures.
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. La suite est la v2 ([[produit/v2]], D-181) : rien à coder avant les retours de la première cave.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -54,6 +54,7 @@ maj: 2026-12-29
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178). Et les trois questions sur les bouteilles, à la fin de [l'essai à la main](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT) (D-187).
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée, ouvrir la page de la cave comme un visiteur, réserver « Dégustation des cépages autochtones » le mercredi 6 janvier à 15 h, puis la retrouver dans Réservations. Avant le 5 janvier, la démo affiche sans doute « Fêtes de fin d'année » : c'est normal, elle date d'avant la correction (PR 227). L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
+- [ ] **Valider la maquette « Prévenir d'une fermeture »** (29.12.2026) : [l'ouvrir](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR), puis dire oui ou ce qui ne va pas. Rien ne se code avant.
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. **Attendre** que la correction de `/api/etat`, faite le 28.12.2026, soit sur encave.ch.
 - [ ] **Confirmer Vercel Pro** : Vercel affichait l'équipe en Pro le 27.12.2026. Dans « Billing », vérifier que ce n'est pas un essai.
 - [x] **Tester le pack v1 sur le dev** : fait le 28.12.2026, 42 étapes réussies sur 59. [Plan de correctif](https://claude.ai/artifact/MxDrGHWGx4gAf2fNsCr2TE) accepté, un second test court suivra. Reste [le parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC).
@@ -71,6 +72,8 @@ maj: 2026-12-29
 - **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Page d'accueil, offre et prix (29.12.2026, D-185, D-186) :** valider la [nouvelle page](https://claude.ai/artifact/96tdba96tkZUFpwc8aM6zx) ; fixer le prix après trois vraies conversations de cave (D-190 ; piste : une formule avec l'agent à 99 CHF, [analyse](https://claude.ai/artifact/Xduhi2C3bfbXJEBhRSTcn8)) ; confirmer le retrait du garde-fou 6 et la région (Valais et Suisse romande, ou toute la Suisse). Avant encave.ch : les e-mails en réel, sinon « Essayer gratuitement » ne mène nulle part pour un inconnu.
 - **La suite EnCave (29.12.2026) :** chez quelle cave faire la première visite, avant le 31 janvier (trois photos de vraies pages, une cuve difficile à vendre) ? [L'analyse détaillée](https://claude.ai/artifact/RaSurWGja4VY8PgYnH5Nvt), après [la vision](https://claude.ai/artifact/KPk8evCxhEj6FHHiprk4Zq). Essais sur des exemples inventés : 106 informations sur 106, 0 fausse écriture sur 40 phrases, exemple officiel d'inventaire juste. Valvin (Valais) suit déjà les cuves : on ne refait pas un logiciel de cave, on relie la cuve aux visiteurs. Rien à coder avant la visite. Un oui renverse « pas de registre de cave » (référence) et touche le garde-fou 6.
+- **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
+- **« Mon bureau tourne sans moi » (formule Cave, 190 CHF) :** garder cette promesse tant que l'e-mail et WhatsApp ne sont pas reliés ? Avis dans [[recherche/personas-essais]].
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
@@ -113,14 +116,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Banc d'essai de l'IA (`pnpm ia:banc`) jamais lancé : attend une clé OpenRouter plafonnée de Sam. Ses contrôles de fidélité sont des indices, pas des preuves. Voix et lecture d'un message de visiteur essayées en réel le 27.12.2026 (D-175).
 - Sauvegarde : premier passage de nuit complet constaté le 26.12.2026 (copie, essai de restauration et conservation, lancé à 8 h 14). Reste la restauration d'essai à la main.
 - Étage en direct (D-139) : la correction de l'erreur que Sam avait vue sur son téléphone reste à confirmer. L'adresse de la page est dans `factory/README.md`.
-- Routines : premier passage encore à constater pour « Ménage du code », « Casseur d'app » et « Registre des caves ».
+- Routines : premier passage encore à constater pour « Casseur d'app » et « Registre des caves ».
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
-- `src/db/reservations.test.ts`, « E3.9 — liste et recherche » (numéro « 1032 »), a échoué 3 fois sur 3 en local le 25.12.2026, vert en CI. Piste (relecture de la PR 198) : la langue de la base d'essai, rouge avec la locale `C`, vert avec `C.UTF-8`. Pour la routine « Ménage du code ».
-- `tests/e2e/module.spec.ts`, « E5.8 — un visiteur très rapide », instable : marge du test trop courte, ou attente au plus juste dans `src/app/r/[slug]/actions.ts`. Proposé : 50 ms de marge dans l'attente, 10 s pour l'assertion.
-- `tests/e2e/reservations.spec.ts`, « glisser la réservation vers un autre créneau », a échoué une fois en CI le 25.12.2026 sur la PR #161, texte seul, puis est passé sur le même commit ; cause non établie. Pour la routine « Ménage du code ».
-- `tests/e2e/connexion.spec.ts`, « une cave d'une autre personne reste introuvable », a échoué une fois en CI le 25.12.2026 sur la PR #169, texte seul : le code de connexion a été refusé (`erreur=faux`). Cause non établie ; à regarder d'abord, deux tests qui connectent la même personne en même temps. Pour la routine « Ménage du code ».
+- Le rappel de la veille part aussi pour un jour fermé (`rappelDu` ne regarde pas les fermetures, lu dans le code le 29.12.2026). C'est juste si la cave accueille quand même le groupe, faux si elle l'a prévenu : à régler avec P1.
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
 - Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo.
@@ -139,7 +139,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Le vérificateur attend la CI avant son verdict ; rejouer sur un Postgres jetable trouve ce que la lecture seule manque.
 - Deux PR vertes séparément peuvent casser ensemble : fusionner `main` dans la branche et relancer la CI avant de merger la seconde.
 - Un contrôle écrit sur une hypothèse se vérifie au premier lancement réel : le faire tôt.
-- Tests Playwright : arrondir les mesures au centième, attendre un signal propre à la page d'arrivée.
+- Tests Playwright : arrondir les mesures au centième, attendre un signal propre à la page d'arrivée. Ne jamais mesurer pendant que la page défile.
 - Après un build, tuer l'ancien `next-server` : il peut servir un CSS disparu.
 - Un prix d'API peut cacher une remise, un modèle un raisonnement obligatoire : lire sa fiche complète.
 - Vérifier avant d'affirmer une limite. Une règle écrite n'est pas un contrôle.
@@ -158,6 +158,18 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - La suite EnCave en détail et en vidéo, à la demande de Sam : photo, phrases et litres essayés sur des exemples inventés, limites écrites, ordre de construction et trame de la première visite ([l'analyse](https://claude.ai/artifact/RaSurWGja4VY8PgYnH5Nvt)). H-55 et H-56 ajoutées, Valvin ajouté aux concurrents.
 - Brainstorm en deux tours pour étoffer l'offre, à la demande de Sam : une seule promesse, faire racheter du vin ; ses idées gardées, changées ou écartées, et le premier essai à la main ([le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr), avis d'agents IA).
 
+### 29.12.2026 — Sept personas à appeler pour un avis
+- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-189, [[recherche/personas]]). Coût Treg : environ 0,03 $.
+- Les trois entrepreneurs s'appuient sur leurs vidéos et leurs publications récentes, pas sur leurs livres ni leurs formations. Un premier essai a été fait sur le prix de la formule Cave ; ses réponses sont rangées à part, pour ne pas influencer les suivants.
+
+### 29.12.2026 — Prévenir d'une fermeture, la maquette
+- Premier point du lot 3 dessiné, au téléphone et à l'ordinateur, sans aucun code. Le message est écrit par EnCave en trois langues, sans IA ; l'envoi n'annule et ne rembourse rien.
+
+### 29.12.2026 — Premier passage du ménage du code
+- Les quatre tests instables de la dette sont réglés : deux réparés à la cause (glisser une réservation, recherche « ü » sur un Postgres en locale C), deux qui l'étaient déjà.
+- Vitesse des pages : 71 et 116 ms de médiane sur le terrain local, pour 300 ms de budget.
+- Code mort retiré : des styles, trois exports et deux fonctions que seuls des tests appelaient. 40 écrans comparés avant et après, à 390 et 1280 px : aucun changement visible. Les composants `ec-…` pas encore utilisés restent : ils appartiennent au design system.
+
 ### 28.12.2026 — Une demande sans réponse se rappelle avant la visite
 - La cave n'est plus relancée pour une visite déjà passée. Si elle a coupé le résumé du soir, elle est relancée la veille (D-184).
 - Les quatre points restés « à cadrer » sont triés : un seul est à coder, l'avertissement de deux heures libres qui se chevauchent (file « pack », ligne 9). Pas avant l'essai du 29.12.2026.
@@ -167,22 +179,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Un visiteur qui abandonne son paiement n'est plus compté parmi les personnes attendues du jour ni dans « À venir ». L'agenda et la dernière visite d'un visiteur ne le comptent plus non plus. Il est rangé dans « Annulées », « Paiement non terminé », et revient s'il finit de payer à temps.
 - La règle des formulaires envoyés deux fois est notée (D-183).
 
-### 28.12.2026 — Le dev est en production
-- encave.ch a reçu les PR 210 à 227 à 19 h 04, à la demande de Sam (PR 229). Pas la vitrine revue ni son film (PR 230), arrivés sur le dev pendant ce temps.
-- Une migration, les numéros par cave. Sauvegarde restaurée à l'identique avant et après : 1 cave, 11 réservations. Répétée d'abord sur une base jetable, ancien code puis nouveau.
-- Contrôlé : `/api/etat`, vitrine, connexion, pages légales, Trois Murets introuvable, adresse en `.example` refusée sans e-mail. La tâche du soir était passée à 18 h 00, sans erreur.
-- **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord).
-- Leçon : un navigateur automatique qui ouvre encave.ch depuis un thread reçoit un contrôle anti-robot de Vercel (403) et voit une page sans style. Regarder les écrans avec le navigateur de l'ordinateur de Sam ; `curl` donne les codes de réponse, mais il faut aussi lire le contenu : une cave introuvable répond 200.
-
-### 28.12.2026 — La vitrine revue avec Sam
-- Hero court, cartes alignées, deux téléphones dans la démo, film en « French touch » (D-182). Vu pendant la revue : « Ouvrir ma cave » mène à un code qu'une vraie cave ne reçoit pas tant que les e-mails sont en test ([[bascule-reel]], étape 7).
-
-### 28.12.2026 — La v2 est définie
-- « EnCave dans la poche », six blocs, chacun avec son signal de départ ([[produit/v2]], D-181). Sam : « Oui, mais rien avant la première cave ». La fiche Google et les portails forment la v3.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 28.12.2026 — Le dev est en production : encave.ch a reçu les PR 210 à 227 (PR 229), une migration, sauvegarde restaurée à l'identique. **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord). Leçon : un navigateur automatique y reçoit un contrôle anti-robot (403) ; regarder avec le navigateur de Sam, ou `curl` en lisant le contenu, car une cave introuvable répond 200.
+- 28.12.2026 — La vitrine revue avec Sam : hero court, cartes alignées, film en « French touch » (D-182). « Ouvrir ma cave » mène à un code qu'une vraie cave ne reçoit pas tant que les e-mails sont en test ([[bascule-reel]], étape 7).
+- 28.12.2026 — La v2 est définie : « EnCave dans la poche », six blocs, chacun avec son signal de départ ([[produit/v2]], D-181). Sam : « Oui, mais rien avant la première cave ». La fiche Google et les portails forment la v3.
 - 28.12.2026 — La démo reste ouverte pendant les fêtes (PR 227). La remettre à zéro **le jour même** de chaque essai : ses visites « du jour » ne suivent pas le calendrier.
 - 28.12.2026 — Les correctifs du test de Sam : 17 étapes sur 59, en deux lots (D-179, D-180). Leçon : une étape de test nomme l'offre, le jour, l'heure et l'endroit où toucher.
 - 28.12.2026 — E-mails des caves : relier Gmail demande un contrôle annuel, on commencera par le transfert vers une adresse EnCave (D-178, [[recherche/lire-les-emails-2026-12-28]]). E6.1 attend une cave.
