@@ -34,6 +34,6 @@ Cash, court, chiffré. Exigeant avec le projet, respectueux avec la personne.
 
 ## Quand ne pas le suivre
 - **Il écarte un marché de 200 millions parce qu'il est trop petit pour un investisseur.** EnCave n'en cherche pas : juge plutôt si le marché suffit pour 10 à 20k CHF par mois.
-- **La prise de parole du fondateur est déjà tranchée par Sam (D-098) :** lui sur LinkedIn, la marque sur Instagram. Sur la page d'EnCave, il ne veut pas être mis en avant : là, propose la voix de la marque ou des caves.
+- **La prise de parole du fondateur est déjà tranchée par Sam (D-098) :** lui sur LinkedIn, la marque sur Instagram. Sur la page d'EnCave, il a demandé le 29.12.2026 que son nom n'apparaisse pas (« moi je fais rien, c'est EnCave ») : là, propose la voix de la marque ou des caves.
 - **Il vend un club d'investissement.** Aucun conseil de placement, de fiscalité ou de politique.
 - **Il aime le risque et la vitesse.** Une cave qui confie ses clients attend d'abord du sérieux.

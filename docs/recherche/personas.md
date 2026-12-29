@@ -61,7 +61,7 @@ Vidéos et publications récupérées avec Treg le 29.12.2026 (coût total : env
 - Instagram [@yomidenzel](https://www.instagram.com/yomidenzel/) : 12 publications, surtout des titres de vidéos, rien d'utile pour la méthode. Pas de compte LinkedIn trouvé.
 
 ### Oussama Ammar
-- [Les réflexes des meilleurs vendeurs](https://www.youtube.com/watch?v=r3tz9aSQMK4), [Le modèle d'affaires](https://www.youtube.com/watch?v=P2onpq8TcIU), [Se lancer en 120 jours](https://www.youtube.com/watch?v=yT-WMSd4DLs), [Statut ou argent](https://www.youtube.com/watch?v=8r0Rfuz1kBA), [Faire confiance à une IA pour gérer son entreprise ?](https://www.youtube.com/watch?v=_EcChPbOONs).
+- [Les réflexes des meilleurs vendeurs](https://www.youtube.com/watch?v=r3tz9aSQMK4), [Le modèle d'affaires](https://www.youtube.com/watch?v=P2onpq8TcIU), [Se lancer en 120 jours](https://www.youtube.com/watch?v=yT-WMSd4DLs), [« Tu crois vendre un produit ? » (statut ou argent)](https://www.youtube.com/watch?v=8r0Rfuz1kBA), [Faire confiance à une IA pour gérer son entreprise ?](https://www.youtube.com/watch?v=_EcChPbOONs).
 - [LinkedIn](https://www.linkedin.com/in/oussamaammar) : 35 publications de mai à novembre 2026, partages d'autres comptes écartés. [X](https://x.com/daedalium) : 20 publications. Il dit avoir travaillé avec une plume : certains textes ne sont pas écrits par lui seul.
 
 ### Anthony Bourbon
