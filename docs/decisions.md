@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-29
+maj: 2026-12-30
 ---
 
 # Registre des décisions
@@ -1382,4 +1382,12 @@ maj: 2026-12-29
 **Alternatives écartées :** créer une seconde réservation (sa première page Stripe peut être encore ouverte : il paierait deux fois) ; écrire à la cave depuis la commande `pnpm cave:valider` (elle tourne sans les réglages d'envoi, les messages seraient notés « rien n'est parti »).
 **Précise :** D-183 (point 2), D-161.
 **Décidé par :** agent
+**Statut :** active
+
+## D-196 · 30.12.2026 · « Nouvelle réservation » part de l'événement, pas de l'heure
+**Décision :** (1) Sam valide la maquette telle quelle le 29.12.2026 : l'événement, puis une de ses dates, et une phrase à relire au client. (2) « Modifier » prend la même liste de dates, sans la liste d'événements ni la phrase. (3) On écrit « 10 h » dans une phrase qu'on dit, « 10:00 » dans l'agenda, une liste ou un champ. (4) Changer d'événement garde le jour seulement si la cave l'a choisi elle-même ; le jour proposé d'office ne se garde pas. (5) Arriver par un autre créneau de l'agenda ouvre une saisie neuve ; revenir au même la retrouve.
+**Pourquoi :** Sam, après son test du 28.12.2026 : « on parle trop d'heure et de date ». Au téléphone, un client demande une dégustation un samedi, pas une heure dans une grille. Les points 4 et 5 viennent de la relecture : une erreur d'événement changeait la date sans le dire, et l'écran gardait l'ancien créneau.
+**Alternatives écartées :** garder l'ancien écran pour « Modifier » (deux sélecteurs à entretenir) ; passer toute l'application à « 10 h » (moins lisible dans une grille, gros chantier).
+**Précise :** les sept jours en pastilles de la saisie, remplacés par les sept prochaines dates de l'événement.
+**Décidé par :** Sam (point 1) ; agent (points 2 à 5)
 **Statut :** active

@@ -38,6 +38,10 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | L'e-mail à une cave validée qui échoue ne se voit que dans les journaux : `/valider` dit « validée » quand même (relecture de la PR 245) | `/valider` | Petit |
 | Aux premiers pas, un événement qui a déjà une date voit quand même le pas des horaires chaque semaine, sans effet pour lui. L'envoyer directement au lien (relecture de la PR 219) | Premiers pas | Petit |
 | Un message « nous sommes fermés » préparé, puis la visite déplacée avant l'envoi : il ne part pas, comme voulu, mais la fiche le dit « Prêt à partir ». Un rappel retenu parce que la cave a appelé entre-temps aussi (relecture de la PR 241, 29.12) | Fiche d'une réservation | Rare, petit |
+| Un appel abandonné revient quand on rouvre « Nouvelle réservation » : nom, numéro et date du client d'avant. C'est voulu pour aller voir l'agenda pendant l'appel, mais rien ne le dit. Un bandeau « Tu avais commencé pour X » avec « Recommencer » (vigneron novice, 30.12) | Nouvelle réservation | Moyen |
+| Une demande sur devis sans date ne peut pas être notée : il faut un jour et une heure (vigneron novice, 30.12) | Nouvelle réservation | Moyen, à voir avec la cave pilote |
+| « Réservation modifiée. » ne redit pas le nouveau jour, et le message de fin ne dit pas si le client a reçu quelque chose (vigneron novice, 30.12) | Fiche d'une réservation | Petit |
+| Le titre de la fiche déborde à 390 px avec un prénom d'une trentaine de lettres sans espace (30.12) | Fiche d'une réservation | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.

@@ -1,14 +1,14 @@
 ---
 type: roadmap
 auteur: agent directeur-produit
-maj: 2026-12-29
+maj: 2026-12-30
 statut: proposition, à relire par Sam
 ---
 
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La deuxième file, « projet », porte une maquette à valider (P2) ; le reste de la suite attend la première cave (D-181).
+> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La deuxième file, « projet », est vide ; la suite attend la première cave (D-181).
 > 3. **La v2 est définie** ([[produit/v2]], D-181, D-188) : la vente de bouteilles après la visite, puis l'alerte. Rien ne s'en code avant la première cave ; la vente attend l'essai à la main. Déjà validée : [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 > 5. **La suite, les agents de la cave** ([[produit/suite-agents]], D-191) : encaveur, œnologue, cuve promise. Backlog gardé, rien à coder avant la première visite.
@@ -31,16 +31,7 @@ Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la mê
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-| | Quoi | Peut partir |
-|---|---|---|
-| P2 | Inscrire quelqu'un à un événement, pas à une heure : « Nouvelle réservation » (lot 3 du test de Sam) | `maquette à valider par Sam` : [la maquette](https://claude.ai/artifact/KSdLkbRh8YWH1MazP41Pdh) est faite, aucun code avant son oui |
-
-**P2, le cadrage (29.12.2026).** Laura appelle pour la dégustation dans les vignes du samedi 9 janvier. Aujourd'hui la cave choisit une offre, puis un jour, puis une heure, dans trois rangées de boutons. La maquette part de l'événement et de ses prochaines dates (« Samedi 9 janvier à 10 h, 8 places libres »), et une phrase se remplit en haut : « Inscrire Laura Bonvin à la Dégustation dans les vignes, samedi 9 janvier à 10 h, 2 personnes ». Source et règles pour le codeur : `docs/maquettes/nouvelle-reservation/`.
-- **D'où on le sait :** l'avis de Sam après son test du 28.12.2026, « on parle trop d'heure et de date, je pense qu'il faudrait vraiment pouvoir dire "inscrit laura à la dégustation dans les vigne le samedi 9 janvier" ». Supposé : qu'une vraie cave pense aussi par événement. Aucune ne l'a dit.
-- **Déjà là :** l'assistant comprend cette phrase, dite ou écrite, et prépare la fiche à valider (E6.7).
-- **Hors sujet :** l'agenda, la création d'une offre, la page du visiteur. Tranches suivantes, si Sam valide celle-ci. Ce que la base enregistre ne change pas.
-- **Avant de coder :** dessiner « Modifier », qui partage le même formulaire, et choisir entre « 10 h » et « 10:00 » pour toute l'application.
-- **Réussi quand :** le cas courant ne prend pas un toucher de plus qu'aujourd'hui (compté : 3 et 3), et la première cave inscrit un client au téléphone en moins de trente secondes.
+File vide. P2, « Nouvelle réservation » par événement, est codé le 30.12.2026 (D-196). Tranches suivantes possibles, à cadrer par le `directeur-produit` : parler d'événements dans l'agenda et dans la création d'une offre.
 
 Le reste de la suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 

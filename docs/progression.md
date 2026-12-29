@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L4
-maj: 2026-12-29
+maj: 2026-12-30
 ---
 
 # Progression
@@ -35,7 +35,7 @@ maj: 2026-12-29
 **Agents**
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est fait (maquette validée par Sam le 29.12.2026, D-194). « Parler d'événements plutôt que d'heures » : [maquette](https://claude.ai/artifact/KSdLkbRh8YWH1MazP41Pdh) de « Nouvelle réservation » faite, elle attend l'avis de Sam. Restent l'aide qui répond à tout, et un accès bien visible à « EnCave sur son site ».
+- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est fait (maquette validée par Sam le 29.12.2026, D-194). « Parler d'événements plutôt que d'heures » : « Nouvelle réservation » est codée d'après la maquette validée par Sam (D-196) ; l'agenda et la création d'offre en sont encore à l'heure. Restent l'aide qui répond à tout, et un accès bien visible à « EnCave sur son site ».
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. La suite est la v2 ([[produit/v2]], D-181) : rien à coder avant les retours de la première cave.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -148,8 +148,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 30.12.2026 — Inscrire quelqu'un à un événement : le code
+- « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; une phrase dit ce qui va être inscrit et revient dans le message de fin (D-196). « Modifier » prend la même liste de dates.
+- Trouvé à la relecture et corrigé : en modification, une heure pouvait partir sur le mauvais jour ; en revenant de l'agenda, l'ancien créneau restait. Pas vérifié : un vrai téléphone, un lecteur d'écran.
+
 ### 29.12.2026 — Inscrire quelqu'un à un événement : la maquette
-- « Nouvelle réservation » redessinée : l'événement, puis une de ses dates, et une phrase à relire au client (`docs/maquettes/nouvelle-reservation/`). Rien n'est codé avant l'avis de Sam.
+- « Nouvelle réservation » redessinée : l'événement, puis une de ses dates, et une phrase à relire au client (`docs/maquettes/nouvelle-reservation/`). Sam l'a validée telle quelle le soir même.
 - Leçon : la phrase de Sam était coupée dans le dépôt, et le premier cadrage visait le mauvais écran (la création d'une offre). Avant de cadrer un retour de Sam, relire ses mots entiers dans les réponses de sa page de test.
 
 ### 29.12.2026 — Une cave validée est prévenue, un paiement interrompu se reprend
@@ -175,13 +179,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - La suite EnCave en détail et en vidéo, à la demande de Sam : photo, phrases et litres essayés sur des exemples inventés, limites écrites, ordre de construction et trame de la première visite ([l'analyse](https://claude.ai/artifact/RaSurWGja4VY8PgYnH5Nvt)). H-55 et H-56 ajoutées, Valvin ajouté aux concurrents.
 - Brainstorm en deux tours pour étoffer l'offre, à la demande de Sam : une seule promesse, faire racheter du vin ; ses idées gardées, changées ou écartées, et le premier essai à la main ([le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr), avis d'agents IA).
 
-### 29.12.2026 — Sept personas à appeler pour un avis
-- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-189, [[recherche/personas]]). Coût Treg : environ 0,03 $.
-- Les trois entrepreneurs s'appuient sur leurs vidéos et leurs publications récentes, pas sur leurs livres ni leurs formations. Un premier essai a été fait sur le prix de la formule Cave ; ses réponses sont rangées à part, pour ne pas influencer les suivants.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 29.12.2026 — Sept personas à appeler pour un avis, dont trois agents inspirés de prises de parole publiques (D-189, [[recherche/personas]]).
 - 29.12.2026 — Prévenir les visiteurs d'une fermeture, maquette validée par Sam puis codée (D-194). Pas vérifié : une vraie boîte e-mail, l'allemand et l'anglais par un natif.
 - 29.12.2026 — Premier ménage du code : quatre tests instables réglés, code mort retiré sans changement visible, pages à 71 et 116 ms de médiane pour 300 ms de budget (PR 236, 237).
 - 28.12.2026 — Une demande sans réponse se rappelle avant la visite, jamais après (D-184).
