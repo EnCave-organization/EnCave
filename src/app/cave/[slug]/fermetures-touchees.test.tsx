@@ -39,6 +39,17 @@ it.each<[EtatPrevenu, pastille: string, geste: string | null, telephone: boolean
   expect(!!ligne.queryByRole("link", { name: "+41790000012" })).toBe(telephone);
 });
 
+it("« Prévenir » ouvre l'envoi, seulement s'il reste un e-mail à envoyer", () => {
+  const { unmount } = afficher([touchee("a", "a_prevenir"), touchee("b", "a_prevenir")]);
+  expect(screen.getByRole("link", { name: "Prévenir les visiteurs" })).toHaveAttribute("href", "/cave/cave/agenda/fermetures/f/prevenir");
+  unmount();
+  const seule = afficher([touchee("a", "a_prevenir"), touchee("b", "prevenu")]);
+  expect(screen.getByRole("link", { name: "Prévenir le visiteur" })).toBeVisible();
+  seule.unmount();
+  afficher([touchee("a", "sans_email"), touchee("b", "demande"), touchee("c", "pas_parti")]);
+  expect(screen.queryByRole("link", { name: /^Prévenir/ })).toBeNull();
+});
+
 it("un message pas parti dit quoi faire, et une adresse refusée se dit à appeler", () => {
   afficher([touchee("a", "pas_parti"), touchee("b", "email_impossible")]);
   expect(screen.getByText("L'e-mail n'est pas parti. Réessaie. Si ça recommence, vérifie l'adresse sur sa fiche.")).toBeVisible();

@@ -159,6 +159,50 @@ div.ferm-touchees li:first-child{border-top:0;padding-top:0}
   .ferm-touchees li > .ec-pill{grid-column:2;grid-row:1}
   .ferm-touchees li > .ferm-tel{grid-column:1;grid-row:2}
 }
+/* E2.4 — L'écran Prévenir (maquette prevenir-fermeture) */
+.pv-grille{display:grid;gap:var(--space-5);margin-top:var(--space-5);align-items:start}
+.pv-grille > *{min-width:0}
+.pv-col{display:grid;gap:var(--space-5)}
+.pv-col .ec-card,.pv-msg{min-width:0}
+.pv-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-3)}
+.pv-tete .ec-card-title{margin:0}
+.pv-tete .lnk{min-height:var(--touch-min)}
+.pv-liste{list-style:none;margin:0;padding:0}
+.pv-liste li{border-top:var(--hair) solid var(--line);padding:var(--space-2) 0}
+.pv-liste li:first-child{border-top:0;padding-top:0}
+.pv-liste li:last-child{padding-bottom:0}
+.pv-ligne{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 var(--space-3);align-items:start;min-height:var(--touch-min);padding:var(--space-1) 0}
+label.pv-ligne{cursor:pointer}
+.pv-ligne b{display:block;font-weight:600;overflow-wrap:anywhere}
+.pv-ligne .t > span{display:block;color:var(--ink-2);font-size:var(--fs-sm);line-height:18px;overflow-wrap:anywhere}
+.pv-ligne > .ec-icon{width:20px;height:20px;margin:1px;color:var(--ink-3)}
+.pv-ligne input{appearance:none;width:22px;height:22px;margin:0;border-radius:7px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line-control);display:grid;place-items:center;cursor:pointer;transition:background var(--dur-touch) var(--ease-spring)}
+.pv-ligne input:checked{background:var(--brand);box-shadow:none}
+.pv-ligne input:checked::after{content:"";width:11px;height:6px;margin-top:-3px;border-left:2px solid var(--on-brand);border-bottom:2px solid var(--on-brand);rotate:-45deg}
+.pv-suite{margin-left:calc(22px + var(--space-3))}
+.pv-suite.ec-well{margin-top:var(--space-1);margin-bottom:var(--space-1)}
+.pv-suite.ec-well b{display:block;color:var(--ink)}
+.pv-pour{color:var(--ink-2);font-size:var(--fs-sm);line-height:18px;margin:0 0 var(--space-3)}
+.pv-msg .ec-seg{max-width:100%}
+.pv .savebar{margin-top:var(--space-5);background:var(--surface)}
+.pv .savebar .ec-btn--primary{margin-left:auto}
+.pv-aide{margin-top:var(--space-2)}
+@container app (max-width:899px){
+  .pv .savebar{gap:0;justify-content:space-between;bottom:calc(-1 * var(--space-4))}
+  .pv .savebar .ec-btn{margin:0;min-height:48px;padding-inline:var(--space-3)}
+  .pv .savebar .pv-lire{flex:none}
+  .pv-msg .ec-seg{display:flex;width:100%}
+  /* Sur un écran étroit, le message est plus haut : il se lit sans défiler dans son cadre. */
+  .pv-msg .apercu-cadre{height:980px}
+  .pv-msg .ec-seg button{flex:1;justify-content:center;min-height:var(--touch-min)}
+}
+@container app (min-width:900px){
+  .pv-tete{min-height:var(--touch-min)}
+  .pv-lire{display:none}
+  .pv-grille{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .pv-msg{position:sticky;top:0}
+}
+
 /* Semaine : qui vient, dans la tuile ; chaque nom se glisse (retour de Sam, 4.12.2026). */
 .ag-slot--semaine{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:4px}
 .ag-slot--semaine:active{transform:none}

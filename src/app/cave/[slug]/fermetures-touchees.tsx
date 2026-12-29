@@ -1,25 +1,23 @@
 /** E2.4 — Sous une fermeture : qui a réservé ces jours-là, où en est chacun, et le bouton qui fait avancer (maquette `prevenir-fermeture`). */
-import { AlertTriangle, CalendarDays, ChevronRight, Phone } from "lucide-react";
+import { AlertTriangle, CalendarDays, ChevronRight, Send } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
 import type { Touchee } from "@/db/prevenir-fermeture";
 import { avecAnnee, libelleJourRelatif } from "@/domaine/calendrier/format";
-import { aAppeler, etatPrevenu, libellePrevenu, messageEnvoi, parRang, resumeTouchees, type EtatPrevenu } from "@/domaine/calendrier/prevenir";
+import { aAppeler, etatPrevenu, libellePrevenu, messageEnvoi, parRang, resumeTouchees, TOUCHEES_MONTREES, type EtatPrevenu } from "@/domaine/calendrier/prevenir";
 import type { DateLocale } from "@/domaine/calendrier/heure";
 import { formaterChf } from "@/domaine/offres/format";
 import { annulerAppelAction, jAiAppele, reessayer } from "./agenda/fermetures/actions";
 import { SuiviEnvoi } from "./agenda/fermetures/suivi-envoi";
 import { peutPrevenir } from "./reservations/envoi";
 import { ficheDepuis } from "./retour";
+import { Telephone } from "./telephone";
 
 export type ToucheeAffichee = Pick<Touchee, "id" | "fermetureId" | "date" | "heure" | "nom" | "personnes" | "telephone" | "paye" | "note"> & { etat: EtatPrevenu };
 
 export const avecEtats = (cave: { validation: string; demonstration: boolean }, touchees: Touchee[]): ToucheeAffichee[] =>
   touchees.map((t) => ({ ...t, etat: etatPrevenu(t, t.note, peutPrevenir(cave, t.email)) }));
-
-/** Au-delà, la liste se déplie : une fermeture de vendanges peut toucher des dizaines de visites. */
-export const TOUCHEES_MONTREES = 5;
 
 const PASTILLES: Record<Exclude<EtatPrevenu, "prevenu">, [ton: string, texte: string]> = {
   a_prevenir: ["attention", "À prévenir"],
@@ -30,15 +28,6 @@ const PASTILLES: Record<Exclude<EtatPrevenu, "prevenu">, [ton: string, texte: st
   envoi: ["info", "Envoi en cours"],
   pas_parti: ["warn", "Pas parti"],
 };
-
-/** Le numéro à toucher pour appeler. */
-export const Telephone = ({ numero, suite = "" }: { numero: string | null; suite?: string }) =>
-  numero && (
-    <a className={`ferm-tel ${suite}`} href={`tel:${numero}`}>
-      <Icone icone={Phone} />
-      {numero}
-    </a>
-  );
 
 function Ligne({ slug, t, retour, aujourdhui }: { slug: string; t: ToucheeAffichee; retour: string; aujourdhui: DateLocale }) {
   const fiche = ficheDepuis(slug, t.id, retour);
@@ -79,6 +68,7 @@ function Ligne({ slug, t, retour, aujourdhui }: { slug: string; t: ToucheeAffich
 export function ReservationsTouchees({ slug, touchees, retour, aujourdhui, ouverte }: { slug: string; touchees: ToucheeAffichee[]; retour: string; aujourdhui: DateLocale; ouverte: boolean }) {
   if (!touchees.length) return null;
   const { texte, alerte } = resumeTouchees(touchees.map((t) => t.etat));
+  const aPrevenir = touchees.filter((t) => t.etat === "a_prevenir").length;
   const liste = (
     <ul>
       {parRang(touchees).map((t) => (
@@ -92,6 +82,14 @@ export function ReservationsTouchees({ slug, touchees, retour, aujourdhui, ouver
         <Icone icone={alerte ? AlertTriangle : CalendarDays} />
         <span>{texte}</span>
       </p>
+      {aPrevenir > 0 && (
+        <p className="ferm-prevenir">
+          <Lien className="ec-btn ec-btn--primary" href={`/cave/${slug}/agenda/fermetures/${touchees[0].fermetureId}/prevenir`}>
+            <Icone icone={Send} />
+            {aPrevenir > 1 ? "Prévenir les visiteurs" : "Prévenir le visiteur"}
+          </Lien>
+        </p>
+      )}
       {touchees.length > TOUCHEES_MONTREES ? (
         <details className="ferm-touchees" open={ouverte}>
           <summary className="lnk">

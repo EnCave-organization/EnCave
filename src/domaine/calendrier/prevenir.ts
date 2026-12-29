@@ -29,6 +29,9 @@ export const aAppeler = (e: EtatPrevenu) => e === "sans_email" || e === "email_i
 /** Le message est parti ou part : ce visiteur croit que la cave ferme. */
 export const croitFerme = (e: EtatPrevenu) => e === "prevenu" || e === "envoi";
 
+/** Au-delà, la liste se déplie et tout se décoche d'un toucher : une fermeture de vendanges peut toucher des dizaines de visites. */
+export const TOUCHEES_MONTREES = 5;
+
 /** Pas partis d'abord, puis ce qui attend la cave, puis ce qui est fait. Dans un même rang, l'ordre reçu (les dates) ne change pas. */
 export function parRang<T extends { etat: EtatPrevenu }>(touchees: T[]): T[] {
   const rang = (t: T) => (t.etat === "pas_parti" ? 0 : croitFerme(t.etat) ? 2 : 1);
