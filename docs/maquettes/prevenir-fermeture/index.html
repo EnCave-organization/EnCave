@@ -994,12 +994,14 @@ function toast(t) {
   minuterie = setTimeout(() => $("toast")?.remove(), 7000);
 }
 function peindre(haut = true) {
-  const y = document.querySelector("#main")?.scrollTop;
+  const y = document.querySelector("#main")?.scrollTop, bas = haut ? null : $("toast"), ouverte = !haut && document.querySelector("details.ferm-touchees")?.open;
+  if (ouverte !== undefined && !haut) E.ouvert = ouverte;
   if (E.vue === "courriel") $("cadre").innerHTML = ecranCourriel();
   else {
     $("cadre").innerHTML = document.getElementById("coquille").innerHTML;
     $("ecran").innerHTML = E.vue === "prevenir" ? ecranPrevenir() : ecranFermetures();
     if (!haut) $("main").scrollTop = y;
+    if (bas) $("cadre").append(bas); // le message du bas et son « Annuler » restent
   }
 }
 function barre() {
