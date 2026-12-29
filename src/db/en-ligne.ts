@@ -20,7 +20,7 @@ import { demandeEnLigneVerrouillee, lierDemandeEnLigne } from "./demandes";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, SaisieReservationRefusee } from "./reservations";
-import { accordsNouvelles, caves, journal, offres, reservations, tentativesEnLigne, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, offreOptions, type offres, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { verifierPhoto, type Stockage } from "@/domaine/offres/photos";
 import { fermetureDu, creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
@@ -321,7 +321,7 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
 /**
  * E8 — Le délai de paiement est passé et le visiteur renvoie le même formulaire : la même réservation tient à nouveau ses places.
  * La même, pas une seconde : sa page Stripe peut être encore ouverte, et deux réservations se paieraient deux fois.
- * `null` : elle n'est plus à payer (annulée, ou libérée par la tâche du soir), la cave a déplacé sa date ou changé son prix ; on réserve comme la première fois.
+ * `null` : elle n'est plus à payer (annulée, ou libérée par la tâche du soir) ou la cave a déplacé sa date ; on réserve comme la première fois.
  */
 async function reprendrePaiement(tx: Transaction, cave: Cave, d: DemandeEnLigne, id: string, maintenant: Date): Promise<ResultatEnLigne | null> {
   // Réservation, puis offre et cave : le même ordre que l'annulation et la confirmation du paiement.
@@ -329,15 +329,14 @@ async function reprendrePaiement(tx: Transaction, cave: Cave, d: DemandeEnLigne,
   // Payée pendant qu'on attendait le verrou.
   if (r?.statut === "confirmee") return { ok: true, jeton: r.jeton, issue: "paiement" };
   if (r?.statut !== "a_payer" || r.date !== d.date || r.heure !== d.heure) return null;
-  // Prix, acompte ou paiement en ligne changés depuis : l'ancienne tombe, une neuve suit les conditions d'aujourd'hui. Payée malgré tout, l'ancienne est remboursée.
-  const [offre] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
-  const [p] = await tx.select().from(paiements).where(and(eq(paiements.reservationId, id), eq(paiements.sens, "encaissement"), eq(paiements.etat, "en_attente")));
-  const { montant, aPayer } = await montantsDe(tx, cave, offre, d);
-  if (!p || montant !== r.montantCentimes || aPayer !== p.montantCentimes || prestatairePour(cave).nom !== p.fournisseur) {
-    await liberer(tx, cave.id, id, maintenant);
-    return null;
-  }
   const o = await offreVerrouillee(tx, r.offreId);
+  // La cave a changé un prix, une option ou le mode de paiement : l'ancienne tombe (payée malgré tout, elle est remboursée),
+  // et le visiteur relit sa page, avec les conditions du jour, avant de s'engager.
+  const [p] = await tx.select().from(paiements).where(and(eq(paiements.reservationId, id), eq(paiements.sens, "encaissement"), eq(paiements.etat, "en_attente")));
+  if (!p || !(await memesConditions(tx, cave, o, r, p))) {
+    await liberer(tx, cave.id, id, maintenant);
+    return { ok: false, refus: "expire" };
+  }
   const c = await creneauVise(tx, cave, o, r.date, r.heure, maintenant, r.id);
   const refus = refusCreneau(c, r.adultes + r.enfants, o, ajouterJours(dateLocale(maintenant), cave.horizonJours));
   if (refus) return { ok: false, refus };
@@ -350,15 +349,16 @@ async function reprendrePaiement(tx: Transaction, cave: Cave, d: DemandeEnLigne,
 /** Les places sont tenues 15 minutes pendant le paiement. */
 const finDeTenue = (maintenant: Date) => new Date(maintenant.getTime() + REGLES_PAIEMENT.tenueMinutes * 60_000);
 
-/** Ce que coûte cette demande aux conditions actuelles de l'offre, et ce qui se paie en ligne (0 : sur place). */
-async function montantsDe(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, d: DemandeEnLigne) {
-  // Sans tarif enfant, le module ne demande pas d'enfants (maquette) : chacun compte comme un adulte.
-  const adultes = o.prixEnfantCentimes === null ? d.adultes + d.enfants : d.adultes;
-  const enfants = o.prixEnfantCentimes === null ? 0 : d.enfants;
-  const options: OptionReservee[] = await optionsChoisies(tx, o.id, optionsBornees(d));
-  const montant = montantReservation(o, adultes, enfants, options);
-  // E8 — Sans prestataire prêt (réel, cave sans Stripe), l'offre se paie sur place : jamais de refus faute de Stripe.
-  return { adultes, enfants, options, montant, aPayer: montantEnLigne(issueEnLigne(o).type, enLigneDisponible(cave), o, montant) };
+/** Aux conditions actuelles de l'offre, la même réservation coûterait-elle autant, en ligne comme au total ? */
+async function memesConditions(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, r: typeof reservations.$inferSelect, p: typeof paiements.$inferSelect) {
+  const prises = r.options as OptionReservee[];
+  // Par nom et prix : chaque enregistrement de l'offre recrée ses options, avec d'autres identifiants.
+  const actuelles = prises.length ? await tx.select().from(offreOptions).where(eq(offreOptions.offreId, o.id)) : [];
+  const montant = montantReservation(o, r.adultes, r.enfants, prises);
+  return prises.every((x) => actuelles.some((a) => a.nom === x.nom && a.prixCentimes === x.prixCentimes))
+    && montant === r.montantCentimes
+    && montantEnLigne(issueEnLigne(o).type, enLigneDisponible(cave), o, montant) === p.montantCentimes
+    && prestatairePour(cave).nom === p.fournisseur;
 }
 
 async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant: Date, signature: string): Promise<ResultatEnLigne> {
@@ -367,7 +367,9 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   const o = await offreVerrouillee(tx, d.offreId);
   const [complete] = await chargerOffres(tx, o.id);
   if (!complete || !texteVisible(complete, d.langue)) return { ok: false, refus: "indisponible" };
-  const { adultes, enfants, options, montant, aPayer } = await montantsDe(tx, cave, o, d);
+  // Sans tarif enfant, le module ne demande pas d'enfants (maquette) : chacun compte comme un adulte.
+  const adultes = o.prixEnfantCentimes === null ? d.adultes + d.enfants : d.adultes;
+  const enfants = o.prixEnfantCentimes === null ? 0 : d.enfants;
   const n = adultes + enfants;
   const dernierJour = ajouterJours(dateLocale(maintenant), cave.horizonJours);
   const c = await creneauVise(tx, cave, o, d.date, d.heure, maintenant);
@@ -385,7 +387,11 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
     visiteurId = v.id;
     await noter(tx, cave.id, "visiteur", v.id, "cree", { canal: "site" }, "visiteur");
   }
+  const options: OptionReservee[] = await optionsChoisies(tx, o.id, optionsBornees(d));
+  const montant = montantReservation(o, adultes, enfants, options);
   // E8 — Paiement en ligne demandé : la réservation attend le paiement, places tenues 15 minutes, rien n'est encore annoncé.
+  // Sans prestataire prêt (réel, cave sans Stripe), l'offre se paie sur place : jamais de refus faute de Stripe.
+  const aPayer = montantEnLigne(issue.type, enLigneDisponible(cave), o, montant);
   const statut = aPayer > 0 ? ("a_payer" as const) : issue.statut;
   const [r] = await tx
     .insert(reservations)

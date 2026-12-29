@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, demandes, messagesVisiteur, offres, paiements, reservations } from "./schema";
+import { caves, demandes, messagesVisiteur, offreOptions, offres, paiements, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, creerReservation, reservationsEntre, SaisieReservationRefusee } from "./reservations";
@@ -363,18 +363,35 @@ describe("Le délai est passé, le visiteur revient en arrière et renvoie le m�
   it.each([
     ["prix", { prixCentimes: 3000 }, { statut: "a_payer", montantCentimes: 6000 }],
     ["paiement sur place", { modePaiement: "sur_place" as const }, { statut: "confirmee", montantCentimes: 5000 }],
-  ])("la cave a changé entre-temps (%s) : l'ancienne tombe, la nouvelle suit les conditions du jour", async (nom, change, attendu) => {
+  ])("la cave a changé entre-temps (%s) : l'ancienne tombe, le visiteur relit sa page, puis réserve aux conditions du jour", async (nom, change, attendu) => {
     const cave = await nouvelleCave(`pay-reprise-${nom.replaceAll(" ", "-")}`);
     const o = await offre(cave, { modePaiement: "complet" });
     const d = demande(o);
-    const a = await reserverEnLigne(cave, d, ctx(), b);
+    await reserverEnLigne(cave, d, ctx(), b);
     await avecCave(cave.id, (tx) => tx.update(offres).set(change).where(eq(offres.id, o)), b);
-    const z = await reserverEnLigne(cave, d, plusTard(), b);
-    if (!a.ok || !z.ok) throw new Error("refusé");
-    const lignes = await toutes(cave);
-    expect(lignes.find((r) => r.jeton === a.jeton)).toMatchObject({ statut: "annulee_visiteur" });
-    expect(lignes.find((r) => r.jeton === z.jeton)).toMatchObject(attendu);
-    expect(lignes).toHaveLength(2);
+    expect(await reserverEnLigne(cave, d, plusTard(), b)).toEqual({ ok: false, refus: "expire" });
+    expect((await toutes(cave)).map((r) => r.statut)).toEqual(["annulee_visiteur"]);
+    expect(await reserverEnLigne(cave, d, plusTard(), b)).toMatchObject({ ok: true });
+    expect((await toutes(cave)).find((r) => r.statut !== "annulee_visiteur")).toMatchObject(attendu);
+  });
+
+  it("la cave a enregistré son offre entre-temps : l'option choisie reste ; retirée ou plus chère, le visiteur relit sa page", async () => {
+    const cave = await nouvelleCave("pay-reprise-option");
+    const o = await offre(cave, { modePaiement: "complet" });
+    // Un enregistrement recrée les options : même nom et même prix, autre identifiant.
+    const planchette = async (prixCentimes: number) => {
+      await avecCave(cave.id, (tx) => tx.delete(offreOptions).where(eq(offreOptions.offreId, o)), b);
+      const [x] = await avecCave(cave.id, (tx) => tx.insert(offreOptions).values({ caveId: cave.id, offreId: o, nom: "Planchette", prixCentimes, position: 0 }).returning(), b);
+      return x.id;
+    };
+    const d = demande(o, { options: [{ optionId: await planchette(2000), quantite: 2 }] });
+    const a = await reserverEnLigne(cave, d, ctx(), b);
+    await planchette(2000);
+    expect(await reserverEnLigne(cave, d, plusTard(), b)).toEqual(a);
+    expect(await toutes(cave)).toMatchObject([{ statut: "a_payer", montantCentimes: 9000 }]);
+    await planchette(2500);
+    expect(await reserverEnLigne(cave, d, { ...ctx(), maintenant: new Date(+MAINTENANT + 40 * 60_000) }, b)).toEqual({ ok: false, refus: "expire" });
+    expect(await toutes(cave)).toMatchObject([{ statut: "annulee_visiteur" }]);
   });
 
   it("repris pendant la tâche du soir, qui l'avait déjà choisie : elle ne l'annule pas", async () => {
