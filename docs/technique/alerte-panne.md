@@ -1,11 +1,11 @@
 ---
 type: infrastructure
-maj: 2026-12-28
+maj: 2026-12-29
 ---
 
 # Être prévenu quand le site tombe
 
-> **Préparé, pas encore branché** ([[pilote]], point 7). Il reste un compte gratuit à ouvrir par Sam, environ 10 minutes. L'adresse à surveiller répond sur encave.ch depuis le 28.12.2026. **À attendre avant d'ouvrir le compte :** la mise en production d'une correction faite le 28.12.2026, pour que cette adresse ne gêne pas les réservations quand la base se fige.
+> **Préparé, pas encore branché** ([[pilote]], point 7). Il reste un compte gratuit à ouvrir par Sam, environ 10 minutes. L'adresse à surveiller répond sur encave.ch depuis le 28.12.2026. La correction qui l'empêche de gêner les réservations quand la base se fige est en production depuis le 29.12.2026 : le compte peut s'ouvrir.
 
 ## En bref
 
