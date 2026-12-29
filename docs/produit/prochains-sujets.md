@@ -8,10 +8,10 @@ statut: proposition, à relire par Sam
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La deuxième file, « projet », porte une maquette à valider (P1) ; le reste de la suite attend la première cave (D-181).
+> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La deuxième file, « projet », porte une maquette à valider (P2) ; le reste de la suite attend la première cave (D-181).
 > 3. **La v2 est définie** ([[produit/v2]], D-181, D-188) : la vente de bouteilles après la visite, puis l'alerte. Rien ne s'en code avant la première cave ; la vente attend l'essai à la main. Déjà validée : [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
-> 5. **La suite, les agents de la cave** ([[produit/suite-agents]], D-191) : encaveur, œnologue, cuve promise. Backlog gardé, rien à coder avant la première visite.
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
+> 5. **La suite, les agents de la cave** ([[produit/suite-agents]], D-191) : encaveur, œnologue, cuve promise. Backlog gardé, rien à coder avant la première visite.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
@@ -33,13 +33,14 @@ Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la mê
 
 | | Quoi | Peut partir |
 |---|---|---|
-| P1 | Prévenir les visiteurs d'une fermeture (lot 3 du test de Sam, étape 5.7) | [maquette](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR) validée par Sam le 29.12.2026, développée (D-194) |
+| P2 | Inscrire quelqu'un à un événement, pas à une heure : « Nouvelle réservation » (lot 3 du test de Sam) | `maquette à valider par Sam` : [la maquette](https://claude.ai/artifact/KSdLkbRh8YWH1MazP41Pdh) est faite, aucun code avant son oui |
 
-**P1, le cadrage (29.12.2026).** La cave ferme et trois réservations tombent dans ces jours. L'écran dit « à prévenir » et la laisse ouvrir chaque fiche. La maquette montre un bouton sur la fermeture, la liste et le message avant l'envoi, puis « Prévenu le… » sur chaque ligne. Un visiteur sans e-mail reste « à appeler ». Source et règles pour le codeur : `docs/maquettes/prevenir-fermeture/`.
-- **D'où on le sait :** le test de Sam du 28.12.2026. Supposé : qu'une cave ferme alors qu'elle a déjà des réservations.
-- **Ajouté à la référence :** E2.4 et E4.9.
-- **Hors sujet :** annuler ou rembourser d'office, SMS, WhatsApp, l'assistant qui ferme des jours (après le cœur de la v2, [[produit/v2]], D-188).
-- **Réussi quand :** trois visiteurs sont prévenus en moins d'une minute, et rien ne part sans avoir été montré.
+**P2, le cadrage (29.12.2026).** Laura appelle pour la dégustation dans les vignes du samedi 9 janvier. Aujourd'hui la cave choisit une offre, puis un jour, puis une heure, dans trois rangées de boutons. La maquette part de l'événement et de ses prochaines dates (« Samedi 9 janvier à 10 h, 8 places libres »), et une phrase se remplit en haut : « Inscrire Laura Bonvin à la Dégustation dans les vignes, samedi 9 janvier à 10 h, 2 personnes ». Source et règles pour le codeur : `docs/maquettes/nouvelle-reservation/`.
+- **D'où on le sait :** l'avis de Sam après son test du 28.12.2026, « on parle trop d'heure et de date, je pense qu'il faudrait vraiment pouvoir dire "inscrit laura à la dégustation dans les vigne le samedi 9 janvier" ». Supposé : qu'une vraie cave pense aussi par événement. Aucune ne l'a dit.
+- **Déjà là :** l'assistant comprend cette phrase, dite ou écrite, et prépare la fiche à valider (E6.7).
+- **Hors sujet :** l'agenda, la création d'une offre, la page du visiteur. Tranches suivantes, si Sam valide celle-ci. Ce que la base enregistre ne change pas.
+- **Avant de coder :** dessiner « Modifier », qui partage le même formulaire, et choisir entre « 10 h » et « 10:00 » pour toute l'application.
+- **Réussi quand :** le cas courant ne prend pas un toucher de plus qu'aujourd'hui (compté : 3 et 3), et la première cave inscrit un client au téléphone en moins de trente secondes.
 
 Le reste de la suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
@@ -128,7 +129,7 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Attend une cave.** Sam a dit oui à l'envoi (D-154).
 
 ## Écarté ou plus tard
-- **Les trois autres points du lot 3 (test de Sam du 28.12.2026) :** « EnCave sur son site » : la nouvelle page d'accueil, codée le 29.12.2026 (D-193), porte le même message ; le guide WordPress et Wix existe déjà, il manque un accès bien visible. « Parler d'événements plutôt que d'heures » touche la saisie, l'agenda et l'assistant : à découper d'abord. « Une aide qui répond à tout » n'est pas dans la référence : à rouvrir par Sam.
+- **Deux autres points du lot 3 (test de Sam du 28.12.2026) :** « Une aide qui répond à tout » : la référence dit que l'aide donne des contacts, à rouvrir par Sam. « EnCave sur son site » : la page d'accueil porte le message (D-193) et le guide WordPress et Wix existe dans Réglages, Module du site ; il manque un accès bien visible dans le back-office, que Sam a demandé. Petite tâche pour « Reste à faire ».
 - **Caves ouvertes au printemps :** plus tard. La dernière édition de printemps trouvée est celle de mai 2026, les dates 2027 ne sont pas publiées sur [le site officiel](http://caves-ouvertes-valais.ch/). À reprendre dès qu'une cave est en service.
 - **Groupes d'entreprise, acompte et facture :** attend une cave qui en reçoit vraiment. La secrétaire testeuse le demande, aucune cave ne l'a dit.
 - **Portails locaux et GetYourGuide (E10, E11) :** plus tard, un seul epic d'avance.
