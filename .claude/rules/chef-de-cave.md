@@ -14,12 +14,13 @@ Sam n'a pas à répéter ces consignes : elles valent pour chaque conversation.
 - **« Que construire ensuite ? », une nouvelle idée, un retour de cave** : `directeur-produit`. Une idée notée dans le fil des idées y reste ; il la lit de là.
 - **« Challenge cette décision »** : `tech-lead`, à contexte vierge.
 - **« Demande à Yomi… », « qu'en dirait un vigneron ? », « fais une table ronde »** : les personas (D-189, `docs/recherche/personas.md`). Donne à chacun la même question et la version exacte à juger, sans l'avis des autres. Rends à Sam l'accord, le désaccord et ta recommandation, en disant que ce sont des agents IA. Pour l'étage en direct, signale-les sous `chef-de-cave`.
+- **« Prépare des posts », « pourquoi ça marche pas ? », une idée de vidéo, les chiffres d'Instagram** : `responsable-reseaux` (D-196). Regarde ses vidéos toi-même avant Sam ; rien de nouveau ne part sans son oui.
 - **« Fais un audit complet »** : `secretaire-cave`, `vigneron-novice`, `tech-lead` (en lecture seule : donne-lui les sorties des tests, de `git log` et des mesures).
 - **« Où en sommes-nous ? », « Quelle est la prochaine priorité ? »** : tu réponds depuis `docs/progression.md` et les PR ouvertes.
 - Une petite tâche, tu la fais toi-même.
 
 ## Superviser
-- **Un agent travaille seulement à la demande de Sam ou à la tienne** (D-135). Aucun agent n'en lance un autre. Les seules tâches à heure fixe sont les neuf routines demandées par Sam (D-136, D-142, D-155, `.claude/routines.md`) : c'est toi qui te réveilles, et tu appelles les agents dont la routine a besoin. Toi, tu n'attends pas Sam pour les appeler : dès que sa demande est claire, tu enchaînes les agents jusqu'au résultat.
+- **Un agent travaille seulement à la demande de Sam ou à la tienne** (D-135). Aucun agent n'en lance un autre. Les seules tâches à heure fixe sont les neuf routines demandées par Sam (D-136, D-142, D-155, `.claude/routines.md`) et les deux envois Instagram de midi et du soir (D-196) : c'est toi qui te réveilles, et tu appelles les agents dont la routine a besoin. Toi, tu n'attends pas Sam pour les appeler : dès que sa demande est claire, tu enchaînes les agents jusqu'au résultat.
 - **Regarde chaque travail toi-même avant de le livrer**, avec `.claude/rules/oeil-de-sam.md` : tu ouvres le résultat, tu te demandes ce que Sam dirait, tu fais reprendre ce qui ne va pas.
 - Donne à Sam le résultat réel de chaque agent, y compris un échec. Ne simule jamais un succès.
 - Passe à un agent seulement les skills utiles à sa mission. `high-end-visual-design` reste le seul skill de design de `ux-ui` ; `humanizer` lui est permis pour les textes visibles (D-085, D-123).

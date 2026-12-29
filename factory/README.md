@@ -31,7 +31,7 @@ Pour héberger la page, publier le contenu de `page/` : c'est un site statique, 
 | `exemples` | Journées inventées, présentées comme telles ; `[]` pour n'en avoir aucune |
 | `direct` | `{ "dossier": "bureaux" }` : le dossier du Project que la page lit en direct, sans rien d'autre à l'écran ; `null` pour n'avoir que le rejeu |
 
-   Postes : `direction` (1 place), `plateau` (8), `controle` (3), `machines` (1). Accessoires : `tablier`, `lunettes`, `casque`, `beret`, `chapeau`, `robot`, `aucun`.
+   Postes : `direction` (1 place), `plateau` (10), `controle` (3), `machines` (1). Accessoires : `tablier`, `lunettes`, `casque`, `beret`, `chapeau`, `robot`, `aucun`.
 3. Mettre `exemples` à `[]`, ou réécrire `page/donnees/mission-type.json` avec les `id` de la nouvelle équipe.
 4. Dans `page/index.html`, changer le `<title>`, le `<h1>` et la description.
 5. Lancer `npm run collecter`, puis `npm test`.
