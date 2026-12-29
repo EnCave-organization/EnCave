@@ -151,7 +151,7 @@ test("la FAQ s'ouvre au toucher", async ({ page }) => {
   await page.goto("/");
   const question = page.getByText("Et si l’IA se trompe");
   await question.scrollIntoViewIfNeeded();
-  const reponse = page.getByText("Tu relis avant que ça parte.");
+  const reponse = page.getByText("Tu relis avant que ça parte, sauf");
   await expect(reponse).toBeHidden();
   await question.click();
   await expect(reponse).toBeVisible();

@@ -1,7 +1,7 @@
 import { Icone } from "./icones";
 
 const QUESTIONS: { q: string; r: string; premieres?: boolean; aucuneCave?: boolean }[] = [
-  { q: "Et si l’IA se trompe\u00a0?", r: "Tu relis avant que ça parte. Les places sont comptées par le logiciel, pas par l’IA. Et quand elle n’est pas sûre, elle te passe la main." },
+  { q: "Et si l’IA se trompe\u00a0?", r: "Tu relis avant que ça parte, sauf si tu actives toi-même la réponse automatique. Les places sont comptées par le logiciel, pas par l’IA. Et quand elle n’est pas sûre, elle te passe la main." },
   { q: "Mes messages arrivent tout seuls dans EnCave\u00a0?", r: "Pas encore. Aujourd’hui tu copies le message et tu le colles. Relier ton e-mail et ton WhatsApp viendra ensuite." },
   { q: "Pourquoi pas ChatGPT\u00a0?", r: "ChatGPT ne connaît ni tes places de samedi, ni tes offres, ni tes visiteurs. Ton agent travaille dans ton carnet." },
   { q: "Qui s’en sert déjà\u00a0?", r: "Aucune cave pour l’instant. C’est pour ça que les cinq premières ne paient rien au début, puis la moitié.", aucuneCave: true },
