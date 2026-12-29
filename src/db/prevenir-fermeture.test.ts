@@ -123,8 +123,9 @@ describe("l'envoi : le message a encore un sens au moment de partir", () => {
   });
 });
 
+const VEILLE = new Date("2027-01-14T17:00:00Z");
+
 describe("le rappel de la veille", () => {
-  const VEILLE = new Date("2027-01-14T17:00:00Z");
   const rappels = async (cave: Cave) => (await messagesDe(cave)).filter((m) => m.type === "rappel").length;
 
   it("ne part pas à un visiteur prévenu ; part à celui que la cave accueille quand même", async () => {
@@ -277,13 +278,17 @@ describe("au téléphone", () => {
   });
 });
 
-it("« J'ai appelé » sur un écran périmé, quand un e-mail existe déjà pour cette date : rien n'est noté, et la réponse le dit", async () => {
+it("« J'ai appelé » quand un e-mail existe déjà pour cette date : refusé s'il est parti ; s'il a échoué, l'appel le remplace et il ne repart pas", async () => {
   const { cave, reserver } = await nouvelleCave();
   const id = await reserver();
   const f = await fermer(cave);
   await preparer(cave, f, id);
-  await poserEtat(cave, id, { etat: "echec", tentatives: TENTATIVES_MAX });
+  await poserEtat(cave, id, { etat: "envoye" });
   expect(await noterAppel(cave.id, f, id, MAINTENANT, b)).toBe(false);
+  await poserEtat(cave, id, { etat: "echec", tentatives: 1 });
+  expect(await noterAppel(cave.id, f, id, MAINTENANT, b)).toBe(true);
+  expect(await envoyer(cave)).toEqual([]);
+  expect(await preparerSoir(cave, VEILLE, b)).toMatchObject({ rappels: 0 });
 });
 
 describe("réessayer un message pas parti", () => {

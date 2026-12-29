@@ -20,6 +20,7 @@ describe("E2.4 — où en est un visiteur", () => {
     ["message envoyé, l'adresse retirée ensuite", "prevenu", [resa({ email: null }), note("envoye"), false]],
     ["prévenu par téléphone", "prevenu", [resa({ email: null }), note(null, { moyen: "telephone" }), false]],
     ["message en échec", "pas_parti", [resa(), note("echec", { erreur: "Refus." }), true]],
+    ["message en échec, l'adresse effacée ensuite", "sans_email", [resa({ email: null }), note("echec", { erreur: "Refus." }), false]],
     ["message bloqué", "pas_parti", [resa(), note("bloque", { erreur: "Pas d'adresse e-mail." }), true]],
     ["message gardé en mode essai", "pas_parti", [resa(), note("simule"), false]],
     ["« C'est réglé » dans À faire", "prevenu", [resa(), note("bloque", { erreur: ERREUR_PREVENU }), true]],

@@ -20,7 +20,9 @@ export function etatPrevenu(r: { date: DateLocale; statut: StatutReservation; em
   // Prévenu pour une autre date : la réservation a été déplacée depuis, et tombe encore un jour fermé.
   if (note && note.date === r.date) {
     if (note.moyen === "telephone" || note.etat === "envoye" || note.erreur === ERREUR_PREVENU) return "prevenu";
-    return note.etat === "a_envoyer" || note.etat === "en_cours" ? "envoi" : "pas_parti";
+    if (note.etat === "a_envoyer" || note.etat === "en_cours") return "envoi";
+    // L'adresse a été effacée depuis : réessayer ne mènerait à rien, il reste le téléphone.
+    return r.email ? "pas_parti" : "sans_email";
   }
   return emailPossible ? "a_prevenir" : r.email ? "email_impossible" : "sans_email";
 }

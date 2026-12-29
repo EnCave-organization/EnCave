@@ -127,7 +127,9 @@ async function noterPrevenus(tx: Transaction, caveId: string, fermetureId: strin
     .onConflictDoUpdate({
       target: [fermeturesPrevenus.fermetureId, fermeturesPrevenus.reservationId],
       set: { date: sql`excluded.date`, moyen: sql`excluded.moyen`, messageId: null, le: sql`excluded.le` },
-      setWhere: sql`${fermeturesPrevenus.date} <> excluded.date`,
+      // Un appel remplace un e-mail pas parti : l'adresse a pu être effacée depuis. Détaché de la note, cet e-mail ne repart plus.
+      setWhere: sql`${fermeturesPrevenus.date} <> excluded.date or (excluded.moyen = 'telephone' and exists (select 1 from messages_visiteur m
+        where m.id = ${fermeturesPrevenus.messageId} and m.etat not in ('a_envoyer', 'en_cours', 'envoye') and m.erreur is distinct from ${ERREUR_PREVENU}))`,
     })
     .returning({ id: fermeturesPrevenus.reservationId });
   const nouveaux = cibles.filter((r) => notes.some((x) => x.id === r.id));
@@ -164,7 +166,7 @@ export function prevenirVisiteurs(caveId: string, fermetureId: string, ids: stri
   );
 }
 
-/** « J'ai appelé ». Faux : la réservation n'est plus à prévenir pour cette fermeture, ou un e-mail s'en charge déjà. */
+/** « J'ai appelé ». Faux : la réservation n'est plus à prévenir pour cette fermeture, ou un e-mail est parti ou en route. */
 export function noterAppel(caveId: string, fermetureId: string, reservationId: string, maintenant: Date, b?: Base): Promise<boolean> {
   return avecCave(
     caveId,
