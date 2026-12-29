@@ -31,7 +31,7 @@ export async function prevenir(slug: string, fermetureId: string, fd: FormData) 
 export async function jAiAppele(slug: string, fermetureId: string, reservationId: string, fd: FormData) {
   const c = await cave(slug);
   const note = await noterAppel(c.id, fermetureId, reservationId, new Date());
-  revenir(slug, fd.get("retour"), { fait: note ? "appele" : "rien", f: fermetureId, r: reservationId });
+  revenir(slug, fd.get("retour"), { fait: note ? "appele" : "inchange", f: fermetureId, r: reservationId });
 }
 
 export async function annulerAppelAction(slug: string, fermetureId: string, reservationId: string, fd: FormData) {
@@ -44,5 +44,5 @@ export async function reessayer(slug: string, fermetureId: string, reservationId
   const c = await cave(slug);
   const remis = await reessayerPrevenir(c.id, fermetureId, reservationId, new Date());
   envoyerBientot(c.id);
-  revenir(slug, fd.get("retour"), { fait: remis ? "repart" : "rien", f: fermetureId, r: reservationId });
+  revenir(slug, fd.get("retour"), { fait: remis ? "repart" : "inchange", f: fermetureId, r: reservationId });
 }

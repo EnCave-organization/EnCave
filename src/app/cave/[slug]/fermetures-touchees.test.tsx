@@ -91,7 +91,8 @@ it.each([
   [{ fait: "prevenus", rf: "2", f: "f" }, "Un message part à 2 visiteurs. Client b reste à appeler."],
   [{ fait: "appele", f: "f", r: "a" }, "Appel noté pour Client a."],
   [{ fait: "repart", f: "f", r: "a" }, "Le message repart."],
-  [{ fait: "rien", f: "f" }, "Rien n'est parti ni noté : la réservation a changé entre-temps."],
+  [{ fait: "rien", f: "f" }, "Rien n'est parti : la réservation a changé entre-temps."],
+  [{ fait: "inchange", f: "f" }, "Rien n'a changé : la ligne montre où il en est."],
 ])("le message du bas après %o", (q, texte) => {
   render(<ToastPrevenir slug="cave" q={q} retour="/r" touchees={[touchee("a", "prevenu"), touchee("b", "sans_email"), touchee("c", "sans_email", { fermetureId: "autre" })]} />);
   expect(screen.getByRole("status")).toHaveTextContent(texte);

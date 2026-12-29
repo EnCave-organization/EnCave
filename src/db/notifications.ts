@@ -76,11 +76,12 @@ export const visiteAVenir = (maintenant: Date) => sql`(${reservations.date} + ${
 
 /**
  * E2.4 — Le visiteur est prévenu de la fermeture, pour la date de sa réservation : par téléphone, ou par un message parti ou en route.
- * Un message pas parti ne compte pas. Même règle que `etatPrevenu`, pour la base ; `reservations` vient de la requête autour.
+ * Un échec qui sera retenté est en route : le rappel partirait avec lui. Sans essai restant, il ne compte plus.
+ * L'écran, lui, dit « Pas parti » dès le premier échec (`etatPrevenu`) ; `reservations` vient de la requête autour.
  */
 export const prevenuDeFermeture = sql<boolean>`exists (select 1 from fermetures_prevenus p left join messages_visiteur mf on mf.id = p.message_id
   where p.reservation_id = reservations.id and p.date = reservations.date
-    and (p.moyen = 'telephone' or mf.etat in ('a_envoyer', 'en_cours', 'envoye') or mf.erreur = ${ERREUR_PREVENU}))`;
+    and (p.moyen = 'telephone' or mf.etat in ('a_envoyer', 'en_cours', 'envoye') or (mf.etat = 'echec' and mf.tentatives < ${TENTATIVES_MAX}) or mf.erreur = ${ERREUR_PREVENU}))`;
 
 /** D-184 — Une demande qui attend encore la réponse de la cave : ni prix déjà envoyé, ni visite passée. */
 const attendLaCave = (maintenant: Date) => and(eq(reservations.statut, "demandee"), sql`${reservations.devis} is distinct from 'envoye'`, visiteAVenir(maintenant));
@@ -264,8 +265,8 @@ export async function envoyerPourCave(cave: Cave, o: OptionsEnvoi, b?: Base): Pr
         .update(messagesVisiteur)
         .set({ etat: "en_cours", tenteLe: o.maintenant, tentatives: sql`${messagesVisiteur.tentatives} + 1` })
         // Aucun message n'est renvoyé vers une visite passée ; le merci, lui, vient après, et le remboursement compte toujours.
-        // « Nous sommes fermés » se contrôle dès le premier essai : la cave a pu déplacer la visite ou rouvrir juste avant.
-        .where(and(aReprendre(messagesVisiteur, o.maintenant, or(eq(messagesVisiteur.type, "remerciement"), utile)), or(ne(messagesVisiteur.type, "fermeture"), utile)))
+        // « Nous sommes fermés » et le rappel se contrôlent dès le premier essai : la cave a pu déplacer, rouvrir ou appeler juste avant.
+        .where(and(aReprendre(messagesVisiteur, o.maintenant, or(eq(messagesVisiteur.type, "remerciement"), utile)), or(notInArray(messagesVisiteur.type, ["fermeture", "rappel"]), utile)))
         .returning();
       const mc = await tx
         .update(messagesCave)

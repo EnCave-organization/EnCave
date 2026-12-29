@@ -164,9 +164,18 @@ export function prevenirVisiteurs(caveId: string, fermetureId: string, ids: stri
   );
 }
 
-/** « J'ai appelé ». Faux : la réservation n'est plus à prévenir pour cette fermeture. */
+/** « J'ai appelé ». Faux : la réservation n'est plus à prévenir pour cette fermeture, ou un e-mail s'en charge déjà. */
 export function noterAppel(caveId: string, fermetureId: string, reservationId: string, maintenant: Date, b?: Base): Promise<boolean> {
-  return avecCave(caveId, async (tx) => (await noterPrevenus(tx, caveId, fermetureId, [reservationId], "telephone", maintenant)).cibles.length > 0, b);
+  return avecCave(
+    caveId,
+    async (tx) => {
+      const { cibles, nouveaux } = await noterPrevenus(tx, caveId, fermetureId, [reservationId], "telephone", maintenant);
+      if (nouveaux.length || !cibles.length) return nouveaux.length > 0;
+      const [note] = await tx.select({ moyen: fermeturesPrevenus.moyen }).from(fermeturesPrevenus).where(and(eq(fermeturesPrevenus.fermetureId, fermetureId), eq(fermeturesPrevenus.reservationId, reservationId)));
+      return note?.moyen === "telephone";
+    },
+    b,
+  );
 }
 
 /** « Annuler », juste après « J'ai appelé ». */

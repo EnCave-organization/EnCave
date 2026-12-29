@@ -13,7 +13,7 @@ export type NotePrevenu = { date: DateLocale; moyen: MoyenPrevenir; le: Date; et
 
 export type EtatPrevenu = "a_prevenir" | "sans_email" | "email_impossible" | "demande" | "paiement" | "envoi" | "prevenu" | "pas_parti";
 
-/** `emailPossible` : la réponse de `peutPrevenir` pour ce visiteur. `prevenuDeFermeture` dit la même chose à la base, pour le rappel de la veille. */
+/** `emailPossible` : la réponse de `peutPrevenir` pour ce visiteur. `prevenuDeFermeture` est sa sœur en base, pour le rappel de la veille : elle compte aussi un échec encore à retenter. */
 export function etatPrevenu(r: { date: DateLocale; statut: StatutReservation; email: string | null }, note: NotePrevenu | null, emailPossible: boolean): EtatPrevenu {
   if (r.statut === "demandee") return "demande";
   if (r.statut === "a_payer") return "paiement";

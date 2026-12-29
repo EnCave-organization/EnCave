@@ -155,7 +155,7 @@ export default async function PageLienPersonnel({ params, searchParams }: PagePr
           </form>
         )}
 
-        {(r.etat === "modifiable" || r.etat === "trop_tard") && (
+        {(r.etat === "modifiable" || r.etat === "trop_tard") && !r.prevenuFerme && (
           <a className="ec-btn visiteur-bouton" href={`${page}/agenda.ics`}>
             {T.agenda}
           </a>

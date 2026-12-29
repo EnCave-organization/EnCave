@@ -91,4 +91,6 @@ it("E2.4 — prévenu que la cave ferme : le lien le dit, sans « Réservation c
   await ouvrir("2027-01-01T10:00:00+01:00");
   expect(screen.getByText("Nous sommes fermés le jour de votre visite")).toBeVisible();
   expect(screen.queryByText("Réservation confirmée")).toBeNull();
+  // Pas de visite fermée à noter dans son agenda.
+  expect(document.querySelector('a[href$="/agenda.ics"]')).toBeNull();
 });

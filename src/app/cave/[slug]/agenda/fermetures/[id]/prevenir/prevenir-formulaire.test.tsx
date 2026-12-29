@@ -66,7 +66,7 @@ it("« Tout décocher » n'apparaît que dans une longue liste", () => {
 it("un visiteur qui a payé : l'écran dit quoi faire de son argent", () => {
   afficher([visiteur("Anna", "de", { paye: 52000 })]);
   expect(screen.getByText(/520.CHF payés en ligne/)).toBeVisible();
-  expect(screen.getByText(/annule-la : les 520.CHF sont remboursés automatiquement/)).toBeVisible();
+  expect(screen.getByText(/annule-la avec le motif « Imprévu à la cave » : les 520.CHF sont remboursés automatiquement/)).toBeVisible();
 });
 
 it("personne n'a d'e-mail : ni message ni envoi, seulement qui appeler", () => {

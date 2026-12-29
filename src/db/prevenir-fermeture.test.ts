@@ -147,7 +147,8 @@ describe("le rappel de la veille", () => {
   });
 
   it.each([
-    ["pas parti", { etat: "echec", tentatives: TENTATIVES_MAX }, 1],
+    ["pas parti, plus aucun essai", { etat: "echec", tentatives: TENTATIVES_MAX }, 1],
+    ["pas parti, mais retenté le même soir", { etat: "echec", tentatives: 1 }, 0],
     ["gardé en mode essai", { etat: "simule" }, 1],
     ["en route", { etat: "en_cours" }, 0],
     ["réglé par la cave", { etat: "bloque", erreur: ERREUR_PREVENU }, 0],
@@ -171,6 +172,15 @@ describe("le rappel de la veille", () => {
     await preparer(cave, f, autre);
     await retirerFermeture(cave.id, f, b);
     expect(await preparerSoir(cave, VEILLE, b)).toMatchObject({ rappels: 1 });
+  });
+
+  it("un appel noté entre la préparation du rappel et son envoi : le rappel ne part pas", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const id = await reserver();
+    const f = await fermer(cave);
+    expect(await preparerSoir(cave, VEILLE, b)).toMatchObject({ rappels: 1 });
+    await noterAppel(cave.id, f, id, VEILLE, b);
+    expect(await envoyer(cave, VEILLE)).toEqual([]);
   });
 
   it("un rappel en échec ne repart pas une fois le visiteur prévenu", async () => {
@@ -265,6 +275,15 @@ describe("au téléphone", () => {
     expect(await etats(cave)).toEqual({ "Anna Müller": "prevenu", "Famille Keller": "sans_email" });
     expect((await lireReservation(cave.id, keller, b))!.historique.slice(-2).map((h) => h.libelle)).toEqual(["Prévenu de la fermeture par téléphone", "Appel noté par erreur, retiré"]);
   });
+});
+
+it("« J'ai appelé » sur un écran périmé, quand un e-mail existe déjà pour cette date : rien n'est noté, et la réponse le dit", async () => {
+  const { cave, reserver } = await nouvelleCave();
+  const id = await reserver();
+  const f = await fermer(cave);
+  await preparer(cave, f, id);
+  await poserEtat(cave, id, { etat: "echec", tentatives: TENTATIVES_MAX });
+  expect(await noterAppel(cave.id, f, id, MAINTENANT, b)).toBe(false);
 });
 
 describe("réessayer un message pas parti", () => {

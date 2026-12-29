@@ -77,7 +77,7 @@ export function PrevenirFormulaire({ action, visiteurs, aujourdhui }: { action: 
                     {v.paye > 0 && (
                       <p className="ec-well pv-suite">
                         <b>{formaterChf(v.paye)} payés en ligne</b>
-                        Si une autre date lui convient, déplace la réservation : le paiement suit. Sinon, annule-la : les {formaterChf(v.paye)} sont remboursés automatiquement.
+                        Si une autre date lui convient, déplace la réservation : le paiement suit. Sinon, annule-la avec le motif « Imprévu à la cave » : les {formaterChf(v.paye)} sont remboursés automatiquement.
                       </p>
                     )}
                   </li>

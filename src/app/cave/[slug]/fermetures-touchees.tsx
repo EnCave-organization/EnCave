@@ -114,7 +114,9 @@ export function ToastPrevenir({ slug, q, touchees, retour }: { slug: string; q: 
   if (q.fait === "prevenus" && Number(q.rf) > 0)
     return <Toast key={cle} texte={messageEnvoi(Number(q.rf), siennes.filter((t) => aAppeler(t.etat)).map((t) => t.nom))} />;
   if (q.fait === "repart") return <Toast key={cle} texte="Le message repart." />;
-  if (q.fait === "rien") return <Toast key={cle} texte="Rien n'est parti ni noté : la réservation a changé entre-temps." />;
+  if (q.fait === "rien") return <Toast key={cle} texte="Rien n'est parti : la réservation a changé entre-temps." />;
+  // L'écran était périmé : le message est peut-être parti entre-temps, on ne dit pas le contraire.
+  if (q.fait === "inchange") return <Toast key={cle} texte="Rien n'a changé : la ligne montre où il en est." />;
   if (q.fait !== "appele" || !visiteur) return null;
   return (
     <Toast
