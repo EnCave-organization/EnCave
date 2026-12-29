@@ -10,7 +10,7 @@ export const REDUCTION_FONDATEUR = 0.5;
 /** Nombre de places fondatrices (les caves pilotes). */
 export const PLACES_FONDATRICES_TOTAL = 5;
 
-/** Places fondatrices encore libres. Constante en attendant le comptage en base (hors périmètre de la landing). */
+/** Places fondatrices encore libres. Constante, à baisser à la main à chaque cave signée ; à 0, la landing passe seule à l'essai et au prix normal (D-193). */
 export function placesFondatricesRestantes(): number {
   return PLACES_FONDATRICES_TOTAL;
 }
@@ -22,7 +22,7 @@ export const ESSAI_JOURS = 30;
 export const ESSAI_INSCRIPTION = `${ESSAI_JOURS} jours gratuits, sans carte. Pour les cinq caves fondatrices : trois mois gratuits au moins.`;
 
 /**
- * La phrase de l'offre fondatrice, écrite ici une seule fois : le hero, le bas des prix et l'appel final la reprennent.
+ * La phrase de l'offre fondatrice, écrite ici une seule fois, pour llms.txt.
  * Plus aucune place : on le dit, sans promettre ce qui n'existe plus.
  */
 export function phraseOffreFondatrice(restantes: number = placesFondatricesRestantes()): string {

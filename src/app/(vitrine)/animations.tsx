@@ -3,7 +3,6 @@
 /**
  * Le mouvement de la landing (D-095) : GSAP 3.13.0 et ScrollTrigger, importés ici et nulle part ailleurs.
  * Ce composant ne dessine rien : il anime le HTML déjà envoyé par le serveur, une fois la page affichée.
- * Reprise fidèle du script de la maquette docs/maquettes/landing/index.html (V5, retouchée par Sam).
  * Règles : transform et opacity seulement, pas d'épinglage, rien en mouvement réduit.
  */
 import { useEffect } from "react";
@@ -22,7 +21,6 @@ const CFG = {
   rise: 28,
   enter: 1.1,
   stagger: 0.07,
-  mag: 0.32,
   seenSm: 0.15,
 };
 
@@ -43,7 +41,6 @@ export default function Animations() {
     window.__vitrineAnimee = true;
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
-    const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
 
     /* ---------- déclencheurs : IntersectionObserver, jamais d'écouteur de défilement ---------- */
     function view(el: Element, fn: (visible: boolean, io: IntersectionObserver) => void, seuil = 0) {
@@ -132,36 +129,6 @@ export default function Animations() {
         .fromTo(".hero .stg", { y: CFG.rise, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.12 }, 0.45);
       heroH1.style.visibility = "visible";
 
-      /* boutons magnétiques (ordinateur) */
-      if (fine) {
-        $$("[data-mag]").forEach((btn) => {
-          const z = btn.parentElement!;
-          const bub = $(".bub", btn)!;
-          const qx = gsap.quickTo(btn, "x", { duration: 0.5, ease: "power3" });
-          const qy = gsap.quickTo(btn, "y", { duration: 0.5, ease: "power3" });
-          const bx = gsap.quickTo(bub, "x", { duration: 0.5, ease: "power3" });
-          const by = gsap.quickTo(bub, "y", { duration: 0.5, ease: "power3" });
-          const bouge = (e: PointerEvent) => {
-            const r = btn.getBoundingClientRect();
-            const dx = e.clientX - (r.left + r.width / 2);
-            const dy = e.clientY - (r.top + r.height / 2);
-            qx(dx * CFG.mag);
-            qy(dy * CFG.mag);
-            bx(dx * CFG.mag * 0.4);
-            by(dy * CFG.mag * 0.4);
-          };
-          const quitte = () => {
-            gsap.to([btn, bub], { x: 0, y: 0, duration: 1, ease: "elastic.out(1,.4)", overwrite: true });
-          };
-          z.addEventListener("pointermove", bouge);
-          z.addEventListener("pointerleave", quitte);
-          nettoyages.push(() => {
-            z.removeEventListener("pointermove", bouge);
-            z.removeEventListener("pointerleave", quitte);
-          });
-        });
-      }
-
       /* ---------- tout ce qui dépend du défilement ou de la taille de l'écran ----------
          scroll : la fenêtre défile (effets liés au défilement) */
       const mm = gsap.matchMedia();
@@ -191,8 +158,6 @@ export default function Animations() {
             });
             gsap.to(ph, { yPercent: 9, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
 
-            /* appel final : cercles qui respirent */
-            gsap.fromTo(".final .orb", { scale: 0.7 }, { scale: 1.15, ease: "none", stagger: 0.1, scrollTrigger: { trigger: ".final", start: "top bottom", end: "bottom bottom", scrub: true } });
           }
         },
       );

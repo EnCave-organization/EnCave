@@ -1,35 +1,53 @@
-import { ESSAI_JOURS, FORMULES, placesFondatricesRestantes, prixFondateur } from "@/lib/offre-commerciale";
-import { BoutonOuvrir } from "./bouton-ouvrir";
+import Image from "next/image";
+import Link from "next/link";
+import { ESSAI_JOURS, FORMULES, prixFondateur } from "@/lib/offre-commerciale";
+import { lienOuvrirCave } from "../liens";
 
-const CAVE = ["L'agent à qui tu parles : il cherche, prépare les réservations et rédige tes réponses", "La réservation en ligne, par lien, QR code ou sur ton site", "La confirmation et le rappel à tes visiteurs", "Tes offres en allemand et en anglais", "Ton agenda Google ou Outlook relié", "Autant de comptes que tu veux"];
-const ESSENTIEL = ["La réservation en ligne, par lien, QR code ou sur ton site", "Le carnet unique et la liste du jour", "La confirmation et le rappel à tes visiteurs", "Tes offres en allemand et en anglais", "Ton agenda Google ou Outlook relié", "Deux comptes"];
+const POINTS_CAVE = ["L’agent\u00a0: réponses, dictée, questions", "La réservation en ligne en trois langues", "L’agenda, le carnet et la liste du jour", "Autant de comptes que tu veux"];
 
-export function Prix() {
-  const cartes = [
-    { f: FORMULES[1], pour: "Avec l'agent qui fait le bureau.", points: CAVE },
-    { f: FORMULES[0], pour: "Le carnet et la réservation, sans l'agent.", points: ESSENTIEL },
+/**
+ * L'offre des cinq premières caves (D-093, D-127, D-192) : on montre le prix d'après, sans compte à rebours.
+ * `premieres` faux : les cinq places sont prises, la page passe seule à l'essai et au prix normal.
+ */
+export function Prix({ premieres }: { premieres: boolean }) {
+  const [essentiel, cave] = FORMULES;
+  const prix = (normal: number) => (premieres ? prixFondateur(normal) : normal);
+  const etapes = [
+    { titre: "Aujourd’hui", texte: "Tu crées ta cave et ta première dégustation. Sans carte." },
+    { titre: "Avant l’ouverture", texte: "On vérifie que la cave est bien la tienne." },
+    premieres
+      ? { titre: "Pendant trois mois au moins", texte: "C’est gratuit. On compte depuis le jour où tu ouvres tes réservations, pas depuis l’inscription." }
+      : { titre: `Pendant ${ESSAI_JOURS} jours`, texte: "C’est gratuit, avec tes vraies visites." },
+    { titre: "Ensuite, tu décides", texte: `Tu continues ${premieres ? "à moitié prix" : "au prix affiché"}, ou tu pars avec tes données.` },
   ];
-  const places = placesFondatricesRestantes();
   return (
     <section className="sec bright" id="prix">
       <div className="wrap">
-        <h2 data-split>Un prix par mois, aucune commission.</h2>
-        <p className="lead rv">{ESSAI_JOURS} jours gratuits, sans carte. Rien n&apos;est facturé sans ton accord, et tu arrêtes d&apos;un mois à l&apos;autre.</p>
-        <div className="plans duo">
-          {cartes.map(({ f, pour, points }) => (
-            <article key={f.id} className="plan"><div className="shell"><div className="core">
-              <div><h3 className="pn">{f.nom}</h3><p className="v-who">{pour}</p></div>
-              <div>
-                <div className="price"><span className="v"><span className="fixe">{f.prix}</span></span><span className="u">CHF par mois</span></div>
-                <p className="was2">{places} premières caves&nbsp;: {prixFondateur(f.prix)} CHF, à vie.</p>
-              </div>
-              <ul className="feat">{points.map((c) => <li key={c}>{c}</li>)}</ul>
-            </div></div></article>
-          ))}
+        <h2 data-split>{premieres ? "Les cinq premières caves commencent gratuitement." : "Un prix par mois, aucune commission."}</h2>
+        <p className="lead rv">EnCave est tout neuf. Tu l’essaies avec tes vraies visites, et tu nous dis ce qui marche et ce qui coince.</p>
+        <div className="v-offre rv">
+          <div className="deroule">
+            <Image src="/vitrine/degustation.webp" alt="" fill sizes="(min-width: 900px) 600px, 100vw" />
+            <h3>{premieres ? "Trois mois gratuits, puis moitié prix à vie." : `${ESSAI_JOURS} jours gratuits, sans carte.`}</h3>
+            <ol>
+              {etapes.map((e) => <li key={e.titre}><b>{e.titre}</b>{e.texte}</li>)}
+            </ol>
+          </div>
+          <div className="formule">
+            <h3>{cave.nom}, avec l’agent</h3>
+            <p className="montant"><strong>{prix(cave.prix)}</strong><span>CHF par mois<br />après {premieres ? "les trois mois" : `les ${ESSAI_JOURS} jours`}</span></p>
+            <p>{premieres && `Au lieu de ${cave.prix} CHF. `}Aucune commission.</p>
+            <ul>{POINTS_CAVE.map((p) => <li key={p}>{p}</li>)}</ul>
+            <Link className="btn pri" href={lienOuvrirCave()}>Ouvrir ma cave gratuitement</Link>
+            <p className="petit">Après {premieres ? "les trois mois" : "l’essai"}, on te demande. Sans ton oui, rien n’est facturé.</p>
+          </div>
         </div>
-        <div className="prix-suite rv">
-          <BoutonOuvrir classe="pri lg" />
-          <p>Les {places} premières caves ont aussi trois mois gratuits au lieu de {ESSAI_JOURS} jours. Elles gardent la moitié du prix tant qu&apos;elles continuent.</p>
+        <div className="autres rv">
+          <p>
+            <b>Sans l’agent&nbsp;: la formule {essentiel.nom}.</b> La réservation en ligne, l’agenda, la liste du jour, tes offres traduites et deux comptes. {prix(essentiel.prix)} CHF par mois
+            {premieres ? ` au lieu de ${essentiel.prix}, avec les mêmes trois mois gratuits.` : `, avec les mêmes ${ESSAI_JOURS} jours gratuits.`}
+          </p>
+          {premieres && <p><b>Après ces cinq caves&nbsp;:</b> {ESSAI_JOURS} jours d’essai sans carte, puis le prix normal.</p>}
         </div>
       </div>
     </section>

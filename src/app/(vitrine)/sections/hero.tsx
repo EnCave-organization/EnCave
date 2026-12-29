@@ -1,6 +1,5 @@
 import Image from "next/image";
-import { BoutonOuvrir } from "./bouton-ouvrir";
-import { EssaiAgent } from "./essai-agent";
+import { ExempleDemande } from "./exemple-demande";
 
 export function Hero() {
   return (
@@ -9,14 +8,15 @@ export function Hero() {
         <Image className="v-photo" src="/vitrine/hero-fully.webp" alt="" width={2000} height={1125} sizes="100vw" preload />
       </div>
       <div className="wrap in-hero">
-        <h1 data-split>Toi à la vigne, ton agent au bureau.</h1>
-        <p className="sub stg">L&apos;assistant IA des caves du Valais. Tu lui parles depuis la vigne, il prépare, tu valides.</p>
-        <div className="v-acts stg">
-          <span className="magz"><BoutonOuvrir classe="pri lg" magnetique /></span>
+        <div className="promesse">
+          <h1 data-split>Toi à la vigne, ton agent au bureau.</h1>
+          <p className="sub stg">
+            Six personnes t’écrivent en allemand pour samedi&nbsp;? Colle leur message dans EnCave, le carnet de réservations de ta cave. La réponse est prête, tu relis et tu envoies.
+          </p>
+          <p className="v-acts stg"><a className="btn pri lg" href="#prix">Essayer gratuitement</a></p>
         </div>
-        <EssaiAgent />
+        <ExempleDemande />
       </div>
-      <span className="cue" aria-hidden="true"></span>
     </section>
   );
 }

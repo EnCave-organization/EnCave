@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { ESSAI_JOURS, placesFondatricesRestantes } from "@/lib/offre-commerciale";
 import { urlDuSite } from "@/lib/url-site";
 import { ChargeurAnimations } from "./chargeur-animations";
+import { Agent } from "./sections/agent";
 import { AppelFinal } from "./sections/appel-final";
 import { Barre } from "./sections/barre";
-import { Demain } from "./sections/demain";
-import { Ensemble } from "./sections/ensemble";
+import { Calcul } from "./sections/calcul";
+import { Carnet } from "./sections/carnet";
 import { Faq } from "./sections/faq";
-import { Fonctions } from "./sections/fonctions";
 import { Hero } from "./sections/hero";
 import { Sprite } from "./sections/icones";
 import { Pied } from "./sections/pied";
@@ -35,6 +36,7 @@ export const metadata: Metadata = {
 
 /** La landing (D-095) : une page statique, une section par composant. Le mouvement vient d'animations.tsx, chargé en dernier par le chargeur. */
 export default function Accueil() {
+  const premieres = placesFondatricesRestantes() > 0;
   return (
     <>
       <Sprite />
@@ -42,11 +44,11 @@ export default function Accueil() {
       <Barre />
       <main id="top">
         <Hero />
-        <Fonctions />
-        <Demain />
-        <Ensemble />
-        <Prix />
-        <Faq />
+        <Agent />
+        <Carnet />
+        <Calcul gratuit={premieres ? "trois mois" : `${ESSAI_JOURS} jours`} />
+        <Prix premieres={premieres} />
+        <Faq premieres={premieres} />
         <AppelFinal />
       </main>
       <Pied />

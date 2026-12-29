@@ -6,27 +6,23 @@ import { AMORCE } from "./amorce";
 /** Joue le petit script du layout sur un conteneur factice, avec ou sans mouvement réduit. */
 function jouer(mouvementReduit: boolean) {
   const classes = new Set<string>();
-  const style: Record<string, string> = {};
   const conteneur = {
     classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) },
-    style: { setProperty: (k: string, v: string) => (style[k] = v) },
   };
   const minuteries: (() => void)[] = [];
   const fenetre = {
     matchMedia: () => ({ matches: mouvementReduit }),
-    screen: { height: 844 },
     setTimeout: (f: () => void) => minuteries.push(f),
     __vitrineAnimee: false,
   };
-  new Function("conteneur", "window", "matchMedia", "screen", "setTimeout", AMORCE)(conteneur, fenetre, fenetre.matchMedia, fenetre.screen, fenetre.setTimeout);
-  return { classes, style, minuteries, fenetre };
+  new Function("conteneur", "window", "matchMedia", "setTimeout", AMORCE)(conteneur, fenetre, fenetre.matchMedia, fenetre.setTimeout);
+  return { classes, minuteries, fenetre };
 }
 
 describe("script d'amorce du layout", () => {
-  it("pose js-anim et la hauteur d'écran quand le mouvement est permis", () => {
-    const { classes, style } = jouer(false);
+  it("pose js-anim quand le mouvement est permis", () => {
+    const { classes } = jouer(false);
     expect(classes.has("js-anim")).toBe(true);
-    expect(style["--cap"]).toBe("844px");
   });
 
   it("ne cache rien en mouvement réduit : pas de js-anim", () => {

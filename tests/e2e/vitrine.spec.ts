@@ -58,22 +58,31 @@ test("aucune erreur dans la console, de l'arrivée au bas de la page", async ({ 
   expect(erreurs).toEqual([]);
 });
 
-test("« Essayer gratuitement » mène à l'inscription en libre-service (D-099)", async ({ page }) => {
+test("« Essayer gratuitement » mène à l'offre, puis à l'inscription en libre-service (D-099)", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Essayer gratuitement" }).first().click();
+  await page.getByRole("link", { name: "Essayer gratuitement" }).click();
+  const ouvrir = page.getByRole("link", { name: "Ouvrir ma cave gratuitement" });
+  await expect(page.getByRole("heading", { name: "Les cinq premières caves commencent gratuitement." })).toBeInViewport();
+  await ouvrir.click();
   await expect(page).toHaveURL(/\/inscription$/);
 });
 
-test("l'essai du premier écran change de scène au toucher et au clavier", async ({ page }) => {
+test("l'exemple du premier écran avance seul, puis reste où la personne l'a mis", async ({ page }) => {
   await page.goto("/");
-  const essai = page.getByRole("group", { name: "Essaie une demande" });
-  await expect(essai).toBeInViewport();
-  await expect(essai.getByText("Ajoute six personnes")).toBeVisible();
-  await essai.getByText("Répondre", { exact: true }).click();
-  await expect(essai.getByText("Message d'un client, collé par toi")).toBeVisible();
-  await expect(essai.getByText("Ajoute six personnes")).toBeHidden();
-  await page.keyboard.press("ArrowRight");
-  await expect(essai.getByText("Trois visites, douze personnes.")).toBeVisible();
+  const etapes = page.getByRole("group", { name: "Voir l’exemple en trois étapes" }).getByRole("button");
+  await expect(etapes.nth(1)).toHaveAttribute("aria-pressed", "true", { timeout: 9000 });
+  await etapes.nth(2).click();
+  await page.waitForTimeout(4600);
+  await expect(etapes.nth(2)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("les curseurs changent le temps de bureau, au clavier aussi", async ({ page }) => {
+  await page.goto("/");
+  const messages = page.getByLabel("Messages reçus par semaine");
+  await expect(page.locator(".total strong")).toHaveText(/8\s*h\s*30/);
+  await messages.focus();
+  await page.keyboard.press("Home");
+  await expect(page.locator(".total strong")).toHaveText(/4\s*h\s*30/);
 });
 
 test.describe("sans session", () => {
@@ -124,11 +133,10 @@ test.describe("alignement des cartes sur ordinateur (Sam, 28.12.2026)", () => {
   test("les cartes d'une même rangée ont le même haut et la même hauteur, leurs encadrés aussi", async ({ page }) => {
     await page.goto("/");
     for (const [cartes, bords] of [
-      [".plan .shell", ["top", "bottom", "width"]],
-      [".plan .price", ["top"]],
-      [".bento .shell", ["top", "bottom", "width"]],
-      [".bento .vignette", ["top", "bottom", "width"]],
-      [".pas li", ["top"]],
+      [".ecrans .fond", ["top", "bottom", "width"]],
+      [".ecrans h3", ["top"]],
+      [".aussi li", ["top"]],
+      [".v-offre > div", ["top", "bottom", "width"]],
     ] as const) {
       const ecarts = await page.locator(cartes).evaluateAll((els, noms) => {
         const r = els.map((e) => e.getBoundingClientRect());
@@ -141,9 +149,9 @@ test.describe("alignement des cartes sur ordinateur (Sam, 28.12.2026)", () => {
 
 test("la FAQ s'ouvre au toucher", async ({ page }) => {
   await page.goto("/");
-  const question = page.getByText("Et s'il se trompe ?");
+  const question = page.getByText("Et si l’IA se trompe");
   await question.scrollIntoViewIfNeeded();
-  const reponse = page.getByText("Par défaut, il n'inscrit rien");
+  const reponse = page.getByText("Tu relis avant que ça parte.");
   await expect(reponse).toBeHidden();
   await question.click();
   await expect(reponse).toBeVisible();
@@ -196,7 +204,7 @@ test.describe("mouvement réduit", () => {
       transformes: [...document.querySelectorAll<HTMLElement>(".rv, .hero .stg, .hero .ph")].filter((e) => e.style.transform !== "").length,
     }));
     expect(etat).toEqual({ armee: false, animations: 0, cachesRv: 0, titresCaches: 0, transformes: 0 });
-    await expect(page.locator(".plan .fixe")).toHaveCount(2);
+    await expect(page.locator(".montant strong")).toBeVisible();
   });
 });
 
@@ -206,10 +214,9 @@ test.describe("sans JavaScript", () => {
   test("la page reste lisible : titre, prix et questions", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator(".plan .fixe").first()).toBeVisible();
-    await page.locator(".essai").getByText("Répondre", { exact: true }).click();
-    await expect(page.getByText("Message d'un client, collé par toi")).toBeVisible();
-    await expect(page.getByText("Et s'il se trompe ?")).toBeVisible();
+    await expect(page.locator(".montant strong")).toBeVisible();
+    await expect(page.locator(".hero .v-ecran img")).toBeVisible();
+    await expect(page.getByText("Et si l’IA se trompe")).toBeVisible();
     const caches = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".rv, .hero .stg, [data-split]")].filter((e) => getComputedStyle(e).opacity !== "1" || getComputedStyle(e).visibility !== "visible").length);
     expect(caches).toBe(0);
   });

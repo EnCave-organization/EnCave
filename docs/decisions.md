@@ -1361,3 +1361,9 @@ maj: 2026-12-29
 **Pourquoi :** les trois agents IA « entrepreneurs », interrogés séparément, sont d'accord : « pilote » fait pas fini, une menace de prix sans date sonne promo, et un prix caché rend méfiant. Le nombre de places n'est pas relié à la base : il se change à la main. À revoir si moins de deux ou trois caves sur cinq paient après la période gratuite. Écarté : gratuit sans prix affiché ; formule unique à 99 CHF, qui attend trois conversations de cave (D-190).
 **Décidé par :** agent, sur question de Sam
 **Statut :** active, à confirmer par Sam avec la page
+
+## D-193 · 29.12.2026 · La page d'accueil de la v1 est celle de la maquette 6
+**Décision :** la page d'accueil reprend la maquette `docs/maquettes/landing/v6/` : l'agent d'abord, avec un vrai écran, puis le carnet, les soirs de bureau à compter soi-même, l'offre des cinq premières caves, les questions. « Essayer » mène à l'offre, et l'offre à l'inscription. Quand les cinq places sont prises, `placesFondatricesRestantes()` à 0 suffit : la page passe seule aux 30 jours d'essai et au prix normal.
+**Pourquoi :** Sam (« j'aime beaucoup la nouvelle landing page, go implémenter ça »). Les écrans sont des captures d'EnCave avec une cave inventée : à refaire quand ces écrans changent. Les classes de la page qui portaient le même nom que celles de l'application (`etapes`, `main`, `offre`) commencent par `v-`. Écarté : garder l'essai à trois boutons de la version 5, écrit d'avance.
+**Décidé par :** Sam (la page), agent (le code)
+**Statut :** active ; confirme D-192
