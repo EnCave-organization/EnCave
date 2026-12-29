@@ -51,7 +51,7 @@ maj: 2026-12-29
 - [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les trois fichiers de « Mes données » ouverts dans son Excel (D-163, D-169).
 
 **Sam**
-- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178).
+- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178). Et les trois questions sur les bouteilles, à la fin de [l'essai à la main](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT) (D-187).
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée, ouvrir la page de la cave comme un visiteur, réserver « Dégustation des cépages autochtones » le mercredi 6 janvier à 15 h, puis la retrouver dans Réservations. Avant le 5 janvier, la démo affiche sans doute « Fêtes de fin d'année » : c'est normal, elle date d'avant la correction (PR 227). L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. **Attendre** que la correction de `/api/etat`, faite le 28.12.2026, soit sur encave.ch.
@@ -149,6 +149,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 29.12.2026 — L'accueil autour de l'agent, l'offre et les prix revus
 - Nouvelle page prête en code, jugée par quatre agents experts, pas encore validée par Sam ni fusionnée (D-185). Plus de « Sam » ni de rappel. Rien ne change dans l'application.
 - Concurrents ratés par nos études : anny, Wineriz, Lueira ([[hypotheses]]). Offre et prix analysés par cinq agents, réponse de Sam attendue (D-186).
+- Vendre des bouteilles après la visite : maquette cliquable faite, essai à la main écrit, rien de codé (D-187).
 
 ### 28.12.2026 — Une demande sans réponse se rappelle avant la visite
 - La cave n'est plus relancée pour une visite déjà passée. Si elle a coupé le résumé du soir, elle est relancée la veille (D-184).

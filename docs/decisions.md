@@ -1316,3 +1316,11 @@ maj: 2026-12-29
 **À confirmer par Sam :** si le garde-fou 6 de `CLAUDE.md` disparaît, et si « Valais et Suisse romande » remplace « toute la Suisse » (D-149). Les roadmaps ne changent pas avant sa réponse.
 **Décidé par :** Sam
 **Statut :** active
+
+## D-187 · 29.12.2026 · Vendre après la visite : maquette, puis essai à la main avec une cave
+**Décision :** le lendemain de la visite, la cave demande au visiteur quels vins il a aimés, il peut commander, et un seul rappel suit s'il n'a rien commandé. On maquette d'abord (https://claude.ai/artifact/QeRip6soqibqcr1n3EHFg9, copie dans `docs/maquettes/apres-visite/`), puis on essaie à la main chez une cave, sur 30 visites (https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT). **Rien n'est codé avant le résultat**, et la page d'accueil ne le promet pas.
+**Pourquoi :** Sam, 29.12.2026 : « ce qui rapporte à la cave, c'est pas les dégustations, c'est les bouteilles, la dégustation c'est la vitrine » (ses mots, orthographe reprise). Aucun chiffre suisse ne dit encore si une relance vend ([analyse](https://claude.ai/artifact/H3ybSAPzGpE6vZsTjVCJtH)). Choix de l'agent dans la maquette : accord jamais coché d'avance, pas de rabais, la cave valide sa liste de vins, facture elle-même et peut relire chaque proposition.
+**Alternatives écartées :** construire tout de suite ; garder l'idée pour plus tard ; encaisser le vin dans EnCave ; un pourcentage sur les ventes.
+**Précise :** D-181 (rien à coder avant la première cave), D-185 (l'agent reste le moyen ; le résultat à montrer est la bouteille vendue).
+**Décidé par :** Sam (maquette puis essai), agent (contenu de la maquette et seuils de l'essai)
+**Statut :** active

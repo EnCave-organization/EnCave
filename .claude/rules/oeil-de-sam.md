@@ -38,6 +38,7 @@ Penser comme Sam n'est pas décider à sa place. Ne dis jamais « Sam valide » 
 | **Le hero reste court** | il a fait retirer le prix, l'offre fondatrice et « Déjà client ? » (28.12.2026) |
 | **La plus-value d'abord** | « tout le monde réserve en ligne, c'est quoi notre plus value » : l'agent qui fait le bureau (29.12.2026, D-185) |
 | **EnCave, pas Sam** | « Sam partout, moi je fais rien c'est encave » ; « je rappelle pas les gens, le but c'est qu'ils soient autonomes » (29.12.2026, D-185) |
+| **Compter en bouteilles, pas en dégustations** | « ce qui rapporte au cave c'est pas les dégustations cest les bouteilles, la dégust c'est la vitrine » (29.12.2026, D-187) |
 | **Des idées, pas ses mots renvoyés** | « Tu peux faire mieux que de répéter ce que j'ai dis » (28.12.2026) |
 | **Les experts jugent la version montrée** | « Les expert ont revu la maquette ? », « me fake pas » : la version exacte, et dire que ce sont des agents IA (29.12.2026) |
 | **Connaître les concurrents avant lui** | « Pourquoi on a rien vu avant ? » : chercher aussi les généralistes, et en allemand (29.12.2026) |
