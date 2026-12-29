@@ -974,10 +974,11 @@ const total = () => { const o = offre(); return o.prix === null ? null : o.prix 
 const trou = (t) => `<span class="nr-trou">${t}</span>`;
 const quandPhrase = () => E.date && E.heure ? `<b>${quand(E.date, E.heure)}</b>` : `${E.date ? `<b>${date(E.date)}</b>` : trou("quel jour ?")} à ${E.heure ? `<b>${heure(E.heure)}</b>` : trou("quelle heure ?")}`;
 const phrase = (debut = "Inscrire") => `${debut} ${E.nom.trim() ? `<b>${h(E.nom.trim())}</b>` : trou("qui ?")} ${aLa(offre().nom)}, ${quandPhrase()}, <b>${pers()}</b>.`;
-const prochain = (o) => { if (surDemande(o)) return "Sur demande"; const [d, x] = premier(o, E.date, adultesPour(o) + E.enfants); return d ? maj(`${d === plus(AUJ, 1) ? "demain" : long(d)} à ${heure(x)}`) : "Aucune date"; };
+const prochain = (o) => { if (surDemande(o)) return "Sur demande"; const [d, x] = premier(o, E.date || E.jour, adultesPour(o) + E.enfants); return d ? maj(`${d === plus(AUJ, 1) ? "demain" : long(d)} à ${heure(x)}`) : "Aucune date"; };
+const ligneEv = (o) => o.id === E.offre && !surDemande(o) ? (E.date && E.heure ? maj(`${E.date === plus(AUJ, 1) ? "demain" : long(E.date)} à ${heure(E.heure)}`) : "Heure à choisir") : prochain(o);
 function evenements() {
   const l = E.offres.length > EV_MONTRES && !E.toutes ? E.offres.filter((o, n) => n < EV_MONTRES - 1 || o.id === E.offre) : E.offres, reste = E.offres.length - l.length;
-  return `<fieldset class="ec-field nr-ev"><legend class="ec-label">Événement</legend><div class="nr-liste">${l.map((o) => `<label class="nr-ligne est-ev"><input type="radio" name="ev" value="${o.id}" ${o.id === E.offre ? "checked" : ""}><b>${h(o.nom)}</b><small>${o.id === E.offre && !surDemande(o) ? (E.date && E.heure ? maj(`${E.date === plus(AUJ, 1) ? "demain" : long(E.date)} à ${heure(E.heure)}`) : "Heure à choisir") : prochain(o)}</small></label>`).join("")}</div>
+  return `<fieldset class="ec-field nr-ev"><legend class="ec-label">Événement</legend><div class="nr-liste">${l.map((o) => `<label class="nr-ligne est-ev"><input type="radio" name="ev" value="${o.id}" ${o.id === E.offre ? "checked" : ""}><b>${h(o.nom)}</b><small>${ligneEv(o)}</small></label>`).join("")}</div>
     ${reste ? `<button type="button" class="lnk nr-tous" data-fait="tous">Voir les ${reste} autres événements</button>` : ""}</fieldset>`;
 }
 function dates() {
@@ -1180,13 +1181,13 @@ const FAITS = {
 };
 /* Jamais plus d'options que de personnes, comme `quantiteOption`. */
 function plafonner() { for (const k in E.options) E.options[k] = Math.min(E.options[k], personnes()); }
-const compter = (t) => { const n = parseInt(t.value, 10); if (n >= (t.id === "adultes" ? 1 : 0) && n < 1000 && n !== E[t.id]) { E[t.id] = n; E.saisi = true; E.forcer = false; } };
+const compter = (t) => { const n = parseInt(t.value, 10); if (n >= (t.id === "adultes" ? 1 : 0) && n < 1000) { if (n !== E[t.id]) E.forcer = false; E[t.id] = n; E.saisi = true; } };
 /* Quitter un nombre en touchant un bouton : on redessine après ce toucher, sinon le bouton disparaît dessous. */
 let appui = false, attend = false;
 document.addEventListener("mousedown", () => { appui = true; }, true);
 document.addEventListener("mouseup", () => { appui = false; if (attend) { attend = false; setTimeout(() => peindre()); } }, true);
-/* Pendant la frappe, seuls la phrase et le bas changent : le champ garde le curseur. */
-function suivre() { $("phrase").innerHTML = phrase(); $("envoi").innerHTML = infoEnvoi(); $("pied").innerHTML = pied(); }
+/* Pendant la frappe, seuls la phrase, les lignes d'événement et le bas changent : le champ garde le curseur. */
+function suivre() { document.querySelectorAll("input[name=ev]").forEach((x) => { x.parentElement.querySelector("small").textContent = ligneEv(E.offres.find((o) => o.id === x.value)); }); $("phrase").innerHTML = phrase(); $("envoi").innerHTML = infoEnvoi(); $("pied").innerHTML = pied(); }
 document.addEventListener("click", (e) => {
   if (e.target.id === "voile") return fermer();
   /* Un toucher ou un clic replie l'étape au téléphone ; les flèches du clavier (detail 0) parcourent la liste sans replier. */
@@ -1194,7 +1195,7 @@ document.addEventListener("click", (e) => {
   if (r) {
     const doigt = e.detail > 0 || r.dataset.doigt; delete r.dataset.doigt;
     if (r.name === "ev" && r.value === E.offre) return doigt ? etape("quand") : undefined;
-    if (r.name === "ev") { E.offre = r.value; const o = offre(), sd = surDemande(o); E.options = {}; E.adultes = adultesPour(o); if (sd) prendre("", ""); else prendre(...premier(o, E.date)); return doigt ? etape("quand") : peindre(); }
+    if (r.name === "ev") { E.offre = r.value; const o = offre(), sd = surDemande(o); E.options = {}; E.adultes = adultesPour(o); /* Sur demande, la date se vide ; le jour reste en mémoire pour l'événement suivant. */ E.jour = E.date || E.jour; if (sd) prendre("", ""); else prendre(...premier(o, E.jour)); return doigt ? etape("quand") : peindre(); }
     prendre(...r.value.split("|")); return doigt ? etape("fait") : peindre();
   }
   const lab = e.target.closest?.(".nr-ligne,.nr-h"); if (lab) { lab.querySelector("input").dataset.doigt = "1"; return; }
@@ -1210,13 +1211,18 @@ document.addEventListener("click", (e) => {
   if (c.id === "pourquoi") return panneau("", "Pourquoi c'est comme ça", `<ul>${courant.notes.map((x) => `<li>${x}</li>`).join("")}</ul>`);
   if (!c.href?.startsWith("tel:")) rappel("Ce lien n'est pas dans la maquette.");
 });
+/* Une heure tapée fausse ou effacée ne garde pas la précédente. */
+function heureTapee(x) {
+  F.heure = x; const b = document.querySelector("#feuille [data-fait=prendre-heure]"); b.disabled = !x; b.textContent = x ? `Choisir ${x}` : "Choisis l'heure";
+  document.querySelectorAll("#feuille .sh-case").forEach((c) => { const min = c.dataset.fait === "min"; c.setAttribute("aria-pressed", c.dataset.id === (min ? x.slice(3) : x.slice(0, 2))); if (min) c.disabled = !x; });
+}
 document.addEventListener("input", (e) => {
   const t = e.target;
   if (t.id === "nom") { E.nom = t.value; suivre(); }
   if (t.id === "adultes" || t.id === "enfants") { compter(t); suivre(); }
   if (t.id === "remarque") E.remarque = t.value;
   if (t.id === "contact") { const a = connue(); E.contact = t.value; if (a !== connue()) peindre(); else suivre(); }
-  if (t.id === "sh") { const m = t.value.match(/^(\d{1,2})[:h ]?(\d{2})?$/); if (m && +m[1] < 24 && +(m[2] || 0) < 60) { F.heure = `${m[1].padStart(2, "0")}:${m[2] || "00"}`; const b = document.querySelector("[data-fait=prendre-heure]"); b.disabled = false; b.textContent = `Choisir ${F.heure}`; } }
+  if (t.id === "sh") { const m = t.value.match(/^(\d{1,2})[:h ]?(\d{2})?$/); heureTapee(m && +m[1] < 24 && +(m[2] || 0) < 60 ? `${m[1].padStart(2, "0")}:${m[2] || "00"}` : ""); }
   if (t.dataset.option) { E.options[t.dataset.option] = Math.max(0, Math.min(personnes(), +t.value || 0)); suivre(); }
 });
 document.addEventListener("change", (e) => {
