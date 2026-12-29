@@ -142,6 +142,7 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
   const plusieurs = lignes.some((l) => l.rdv.length > 1);
   return (
     <div className="nr-liste">
+      {!lignes.length && <p className="nr-vide">Aucune date</p>}
       {lignes.map(({ date, rdv }) => {
         if (plusieurs) {
           const { nom, reste } = jourEnDeux(date, aujourdhui);

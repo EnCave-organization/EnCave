@@ -146,6 +146,7 @@ describe("les dates d'un événement", () => {
     expect(annonce("Visite de la cave")).toBe("Aucune date");
     fireEvent.click(evenementNomme("Visite de la cave"));
     expect(phrase()).toContain("quel jour ? à quelle heure ?");
+    expect(screen.getByRole("group", { name: "Prochaines dates" })).toHaveTextContent(/Aucune date$/);
     expect(bouton()).toBeDisabled();
     calendrier("2027-01-10");
     expect(poste()).toMatchObject({ offre: "visite", date: "2027-01-10", heure: "" });
