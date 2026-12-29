@@ -962,7 +962,9 @@ const surDemande = (o) => !o.jours && !o.dates;
 const libres = (o, d, x) => o.max - (PRIS[`${o.id}|${d}|${x}`] || 0);
 const heuresDu = (o, d) => (d <= AUJ || FERME.includes(d) ? [] : o.jours ? o.jours[semaine(d)] || [] : (o.dates || []).filter((x) => x[0] === d).map((x) => x[1]));
 const ouverts = (o, n) => { const l = []; for (let d = AUJ, k = 0; k < 420 && l.length < n; k++, d = plus(d, 1)) if (heuresDu(o, d).length) l.push(d); return l; };
-const premier = (o, d) => { const l = d && heuresDu(o, d).length ? [d] : ouverts(o, 60); for (const x of l) for (const y of heuresDu(o, x)) if (libres(o, x, y) >= E.adultes + E.enfants) return [x, y]; return l[0] ? [l[0], heuresDu(o, l[0])[0]] : ["", ""]; };
+/* Tant que le nombre n'est pas saisi, il suit l'événement : la ligne et le toucher comptent pareil. */
+const adultesPour = (o) => (E.saisi || courant.cas.adultes || E.enfants ? E.adultes : Math.min(o.max, Math.max(2, o.min)));
+const premier = (o, d, n = E.adultes + E.enfants) => { const l = d && heuresDu(o, d).length ? [d] : ouverts(o, 60); for (const x of l) for (const y of heuresDu(o, x)) if (libres(o, x, y) >= n) return [x, y]; return l[0] ? [l[0], heuresDu(o, l[0])[0]] : ["", ""]; };
 const places = (n) => (n <= 0 ? "complet" : `${n}${NB}${n > 1 ? "places libres" : "place libre"}`);
 const personnes = () => E.adultes + E.enfants;
 const horsHoraire = () => !!E.heure && !surDemande(offre()) && !heuresDu(offre(), E.date).includes(E.heure);
@@ -972,7 +974,7 @@ const total = () => { const o = offre(); return o.prix === null ? null : o.prix 
 const trou = (t) => `<span class="nr-trou">${t}</span>`;
 const quandPhrase = () => E.date && E.heure ? `<b>${quand(E.date, E.heure)}</b>` : `${E.date ? `<b>${date(E.date)}</b>` : trou("quel jour ?")} à ${E.heure ? `<b>${heure(E.heure)}</b>` : trou("quelle heure ?")}`;
 const phrase = (debut = "Inscrire") => `${debut} ${E.nom.trim() ? `<b>${h(E.nom.trim())}</b>` : trou("qui ?")} ${aLa(offre().nom)}, ${quandPhrase()}, <b>${pers()}</b>.`;
-const prochain = (o) => { if (surDemande(o)) return "Sur demande"; const [d, x] = premier(o, E.date); return d ? maj(`${d === plus(AUJ, 1) ? "demain" : long(d)} à ${heure(x)}`) : "Aucune date"; };
+const prochain = (o) => { if (surDemande(o)) return "Sur demande"; const [d, x] = premier(o, E.date, adultesPour(o) + E.enfants); return d ? maj(`${d === plus(AUJ, 1) ? "demain" : long(d)} à ${heure(x)}`) : "Aucune date"; };
 function evenements() {
   const l = E.offres.length > EV_MONTRES && !E.toutes ? E.offres.filter((o, n) => n < EV_MONTRES - 1 || o.id === E.offre) : E.offres, reste = E.offres.length - l.length;
   return `<fieldset class="ec-field nr-ev"><legend class="ec-label">Événement</legend><div class="nr-liste">${l.map((o) => `<label class="nr-ligne est-ev"><input type="radio" name="ev" value="${o.id}" ${o.id === E.offre ? "checked" : ""}><b>${h(o.nom)}</b><small>${o.id === E.offre && !surDemande(o) ? (E.date && E.heure ? maj(`${E.date === plus(AUJ, 1) ? "demain" : long(E.date)} à ${heure(E.heure)}`) : "Heure à choisir") : prochain(o)}</small></label>`).join("")}</div>
@@ -1192,7 +1194,7 @@ document.addEventListener("click", (e) => {
   if (r) {
     const doigt = e.detail > 0 || r.dataset.doigt; delete r.dataset.doigt;
     if (r.name === "ev" && r.value === E.offre) return doigt ? etape("quand") : undefined;
-    if (r.name === "ev") { E.offre = r.value; const o = offre(), sd = surDemande(o); E.options = {}; if (!E.saisi && !courant.cas.adultes && !E.enfants) E.adultes = Math.min(o.max, Math.max(2, o.min)); if (sd) prendre("", ""); else prendre(...premier(o, E.date)); return doigt ? etape("quand") : peindre(); }
+    if (r.name === "ev") { E.offre = r.value; const o = offre(), sd = surDemande(o); E.options = {}; E.adultes = adultesPour(o); if (sd) prendre("", ""); else prendre(...premier(o, E.date)); return doigt ? etape("quand") : peindre(); }
     prendre(...r.value.split("|")); return doigt ? etape("fait") : peindre();
   }
   const lab = e.target.closest?.(".nr-ligne,.nr-h"); if (lab) { lab.querySelector("input").dataset.doigt = "1"; return; }
