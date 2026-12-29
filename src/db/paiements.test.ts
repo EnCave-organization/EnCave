@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, demandes, messagesVisiteur, offres, paiements, reservations } from "./schema";
@@ -334,7 +334,7 @@ describe("Le délai est passé, le visiteur revient en arrière et renvoie le m�
     expect(lignes).toHaveLength(1);
     expect(lignes[0].tenueJusquAu).toEqual(new Date(+c.maintenant + 15 * 60_000));
     expect((await lirePaiementVisiteur(cave, a.jeton, c.maintenant, b))!.etat).toBe("a_payer");
-    expect(await mouvements(cave, lignes[0].id)).toHaveLength(1);
+    expect(await mouvements(cave, lignes[0].id)).toMatchObject([{ etat: "en_attente", creeLe: c.maintenant }]);
   });
 
   it("le créneau s'est rempli : refus, sans rien reprendre", async () => {
@@ -358,5 +358,25 @@ describe("Le délai est passé, le visiteur revient en arrière et renvoie le m�
     expect(z).toMatchObject({ ok: true, issue: "paiement" });
     expect(z).not.toEqual(a);
     expect((await toutes(cave)).map((r) => r.statut).sort()).toEqual(["a_payer", "annulee_visiteur"]);
+  });
+
+  it("repris pendant la tâche du soir, qui l'avait déjà choisie : elle ne l'annule pas", async () => {
+    const cave = await nouvelleCave("pay-reprise-course");
+    const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));
+    const soir = new Date(+MAINTENANT + 60 * 60_000);
+    let tache!: Promise<number>;
+    await avecCave(cave.id, async (tx) => {
+      await tx.update(reservations).set({ tenueJusquAu: new Date(+soir + 15 * 60_000) }).where(eq(reservations.id, r.id));
+      tache = libererPaiementsExpires(cave, soir, b);
+      // La tâche a lu l'ancienne échéance et attend le verrou.
+      for (let i = 0; i < 100; i++) {
+        const { rows } = await b.execute(sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`);
+        if (rows.length) return;
+        await new Promise((fin) => setTimeout(fin, 20));
+      }
+      throw new Error("la tâche du soir n'attend pas");
+    }, b);
+    expect(await tache).toBe(0);
+    expect(await statut(cave, r.id)).toBe("a_payer");
   });
 });

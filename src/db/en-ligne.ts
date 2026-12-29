@@ -333,6 +333,8 @@ async function reprendrePaiement(tx: Transaction, cave: Cave, d: DemandeEnLigne,
   const refus = refusCreneau(c, r.adultes + r.enfants, o, ajouterJours(dateLocale(maintenant), cave.horizonJours));
   if (refus) return { ok: false, refus };
   await tx.update(reservations).set({ tenueJusquAu: finDeTenue(maintenant), modifieeLe: maintenant }).where(eq(reservations.id, id));
+  // Une page Stripe peut se rouvrir à partir de maintenant : la fermeture d'une cave compte le délai depuis cette date (D-164).
+  await tx.update(paiements).set({ creeLe: maintenant }).where(and(eq(paiements.reservationId, id), eq(paiements.sens, "encaissement"), eq(paiements.etat, "en_attente")));
   return { ok: true, jeton: r.jeton, issue: "paiement" };
 }
 

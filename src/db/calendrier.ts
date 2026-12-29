@@ -260,6 +260,8 @@ export function retirerDateOffre(caveId: string, offreId: string, dateId: string
   return avecCave(
     caveId,
     async (tx) => {
+      // Le même verrou qu'une réservation : personne ne réserve ni ne reprend cette date pendant qu'on la retire.
+      await tx.select({ id: offres.id }).from(offres).where(eq(offres.id, offreId)).for("update");
       const [d] = await tx.select().from(offreDates).where(and(eq(offreDates.id, dateId), eq(offreDates.offreId, offreId)));
       if (!d) throw new OffreIntrouvable();
       // Page de paiement refermée : ce visiteur ne viendra pas, la date peut partir sans attendre la tâche du soir.

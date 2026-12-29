@@ -13,7 +13,7 @@ export async function prevenirCaveValidee(slug: string, nom: string, email: stri
   }
   const page = `${adresseApp()}/r/${slug}`;
   const cave = `${adresseApp()}/cave/${slug}/aujourdhui`;
-  const debut = `Bonjour,\n\nC'est vérifié : ta cave, ${nom}, est ouverte sur EnCave. Tes visiteurs peuvent réserver les offres que tu as publiées. Si des messages les attendaient, ils partent maintenant.`;
+  const debut = `Bonjour,\n\nC'est vérifié : ta cave, ${nom}, est ouverte sur EnCave. Dès qu'une offre est publiée, tes visiteurs peuvent la réserver. Si des messages les attendaient, ils partent maintenant.`;
   const lien = (adresse: string) => `<a href="${echapper(adresse)}">${echapper(adresse)}</a>`;
   const corps = (l: (adresse: string) => string, t: (texte: string) => string) =>
     `${t(debut)}\n\nTa page de réservation, à partager :\n${l(page)}\n\nTon agenda et tes réservations :\n${l(cave)}`;
