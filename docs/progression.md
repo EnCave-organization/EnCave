@@ -70,6 +70,7 @@ maj: 2026-12-29
 - **Le dépôt GitHub est public** (constaté le 27.12.2026) : code, stratégie et fiches des caves sont lisibles par tous, et tout compte GitHub peut télécharger les sauvegardes chiffrées de la base. Recommandation : le passer en privé avant la première cave, juste après Vercel Pro (le plan gratuit ne déploie pas un dépôt privé d'organisation).
 - **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Page d'accueil, offre et prix (29.12.2026, D-185, D-186) :** valider la [nouvelle page](https://claude.ai/artifact/96tdba96tkZUFpwc8aM6zx) ; fixer le prix après trois vraies conversations de cave (D-190 ; piste : une formule avec l'agent à 99 CHF, [analyse](https://claude.ai/artifact/Xduhi2C3bfbXJEBhRSTcn8)) ; confirmer le retrait du garde-fou 6 et la région (Valais et Suisse romande, ou toute la Suisse). Avant encave.ch : les e-mails en réel, sinon « Essayer gratuitement » ne mène nulle part pour un inconnu.
+- **Étoffer l'offre (29.12.2026) :** commencer la v2 par les anciens clients de la cave, avant les visiteurs ? [Le brainstorm](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr) avec trois agents entrepreneurs et un agent vigneron le recommande : 50 anciens clients, à la main, sans code. Portail vers dix à quinze caves actives, logiciel de cave et sondes écartés. Rien n'est changé dans [[produit/v2]] avant sa réponse. Un juriste confirme l'envoi à d'anciens clients avant le premier message.
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
@@ -154,6 +155,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - La v2 change : la vente après la visite et l'alerte en font le cœur, le reste vient après ([[produit/v2]], D-188).
 - Roadmap jugée par trois agents « entrepreneurs » : rencontrer trois caves passe en premier, la vente se juge en francs (D-190).
 - Les mêmes trois agents ont vu les écrans et les prix : 3 sur 5 pour le marché, 2 sur 5 pour la capacité tant qu'aucune cave n'est appelée ([avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2)). Ils veulent retirer Domaine à 390 CHF et deux phrases trop fortes : « e-mail et WhatsApp au même endroit », « Mon bureau tourne sans moi ».
+- Brainstorm en deux tours pour étoffer l'offre, à la demande de Sam : une seule promesse, faire racheter du vin ; ses idées gardées, changées ou écartées, et le premier essai à la main ([le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr), avis d'agents IA).
 
 ### 28.12.2026 — Une demande sans réponse se rappelle avant la visite
 - La cave n'est plus relancée pour une visite déjà passée. Si elle a coupé le résumé du soir, elle est relancée la veille (D-184).
