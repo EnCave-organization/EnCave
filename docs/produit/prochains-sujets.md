@@ -39,7 +39,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 **P1, le cadrage (29.12.2026).** La cave ferme et trois réservations tombent dans ces jours. L'écran dit « à prévenir » et la laisse ouvrir chaque fiche. La maquette montre un bouton sur la fermeture, la liste et le message avant l'envoi, puis « Prévenu le… » sur chaque ligne. Un visiteur sans e-mail reste « à appeler ». Source et règles pour le codeur : `docs/maquettes/prevenir-fermeture/`.
 - **D'où on le sait :** le test de Sam du 28.12.2026. Supposé : qu'une cave ferme alors qu'elle a déjà des réservations.
 - **À ajouter à la référence si Sam dit oui :** elle ne parle que des fermetures (E2.4), pas de l'envoi groupé.
-- **Hors sujet :** annuler ou rembourser d'office, SMS, WhatsApp, l'assistant qui ferme des jours (bloc 3 de la v2).
+- **Hors sujet :** annuler ou rembourser d'office, SMS, WhatsApp, l'assistant qui ferme des jours (après le cœur de la v2, [[produit/v2]], D-188).
 - **Réussi quand :** trois visiteurs sont prévenus en moins d'une minute, et rien ne part sans avoir été montré.
 
 Le reste de la suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
