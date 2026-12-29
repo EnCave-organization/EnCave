@@ -117,6 +117,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 **Dette technique**
 - Deux fermetures qui se chevauchent : une même réservation est à prévenir sous chacune, la cave peut donc écrire deux fois au même visiteur. Accepté (D-191), à revoir si une cave le signale.
+- Une fermeture ne se modifie pas : la retirer puis la recréer oublie qui était prévenu, y compris au téléphone. La confirmation le dit. Pouvoir changer les dates d'une fermeture réglerait ce cas.
 - Une fois « prévenir d'une fermeture » utilisé, ne pas revenir à un déploiement plus ancien : l'ancien code ne connaît pas ce message et bloquerait les envois de la cave.
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.

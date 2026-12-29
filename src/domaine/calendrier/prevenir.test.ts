@@ -65,7 +65,7 @@ describe("E2.4 — ce que dit la fermeture", () => {
 
   it("retirer la fermeture rappelle ceux qui sont déjà prévenus", () => {
     expect(rappelRetrait(0)).toBe("");
-    expect(rappelRetrait(1)).toBe(" 1 visiteur croit déjà que tu fermes : à toi de le recontacter.");
-    expect(rappelRetrait(3)).toBe(" 3 visiteurs croient déjà que tu fermes : à toi de les recontacter.");
+    expect(rappelRetrait(1)).toBe(" 1 visiteur croit déjà que tu fermes : à toi de le recontacter. Si tu recrées cette fermeture, il sera de nouveau à prévenir.");
+    expect(rappelRetrait(3)).toBe(" 3 visiteurs croient déjà que tu fermes : à toi de les recontacter. Si tu recrées cette fermeture, ils seront de nouveau à prévenir.");
   });
 });

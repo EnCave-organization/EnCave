@@ -71,5 +71,5 @@ export function messageEnvoi(partis: number, aAppeler: string[]): string {
 /** À la suite de « Tes offres seront de nouveau proposées ces jours-là. » */
 export function rappelRetrait(prevenus: number): string {
   if (!prevenus) return "";
-  return ` ${pluriel(prevenus, "visiteur croit", "visiteurs croient")} déjà que tu fermes : à toi de ${prevenus > 1 ? "les" : "le"} recontacter.`;
+  return ` ${pluriel(prevenus, "visiteur croit", "visiteurs croient")} déjà que tu fermes : à toi de ${prevenus > 1 ? "les" : "le"} recontacter. Si tu recrées cette fermeture, ${prevenus > 1 ? "ils seront" : "il sera"} de nouveau à prévenir.`;
 }

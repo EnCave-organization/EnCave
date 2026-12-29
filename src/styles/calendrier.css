@@ -147,6 +147,7 @@ div.ferm-touchees li:first-child{border-top:0;padding-top:0}
 .ferm-tel{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--touch-min);justify-self:start;color:var(--brand-text);font-weight:600;font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 .ferm-tel .ec-icon{width:16px;height:16px}
 .ferm-note{margin-top:var(--space-1);grid-column:1/-1;color:var(--ink-2);font-size:var(--fs-sm);line-height:18px}
+.est-sans_email .ec-btn,.est-email_impossible .ec-btn{grid-column:2}
 .est-pas_parti .ec-btn{grid-column:1/-1;margin-top:var(--space-2)}
 @container app (max-width:899px){
   .ferm-touchees li:is(.est-prevenu,.est-demande) > .resa{grid-column:1/-1}
