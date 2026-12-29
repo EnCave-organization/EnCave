@@ -70,6 +70,7 @@ maj: 2026-12-29
 - **Le dépôt GitHub est public** (constaté le 27.12.2026) : code, stratégie et fiches des caves sont lisibles par tous, et tout compte GitHub peut télécharger les sauvegardes chiffrées de la base. Recommandation : le passer en privé avant la première cave, juste après Vercel Pro (le plan gratuit ne déploie pas un dépôt privé d'organisation).
 - **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
+- **« Mon bureau tourne sans moi » (formule Cave, 190 CHF) :** garder cette promesse tant que l'e-mail et WhatsApp ne sont pas reliés ? Avis dans [[recherche/personas-essais]].
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
@@ -144,6 +145,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 29.12.2026 — Sept personas à appeler pour un avis
+- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-189, [[recherche/personas]]). Coût Treg : environ 0,03 $.
+- Les trois entrepreneurs s'appuient sur leurs vidéos et leurs publications récentes, pas sur leurs livres ni leurs formations. Un premier essai a été fait sur le prix de la formule Cave ; ses réponses sont rangées à part, pour ne pas influencer les suivants.
+
 ### 29.12.2026 — Prévenir d'une fermeture, la maquette
 - Premier point du lot 3 dessiné, au téléphone et à l'ordinateur, sans aucun code. Le message est écrit par EnCave en trois langues, sans IA ; l'envoi n'annule et ne rembourse rien.
 
@@ -161,16 +166,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Un visiteur qui abandonne son paiement n'est plus compté parmi les personnes attendues du jour ni dans « À venir ». L'agenda et la dernière visite d'un visiteur ne le comptent plus non plus. Il est rangé dans « Annulées », « Paiement non terminé », et revient s'il finit de payer à temps.
 - La règle des formulaires envoyés deux fois est notée (D-183).
 
-### 28.12.2026 — Le dev est en production
-- encave.ch a reçu les PR 210 à 227 à 19 h 04, à la demande de Sam (PR 229). Pas la vitrine revue ni son film (PR 230), arrivés sur le dev pendant ce temps.
-- Une migration, les numéros par cave. Sauvegarde restaurée à l'identique avant et après : 1 cave, 11 réservations. Répétée d'abord sur une base jetable, ancien code puis nouveau.
-- Contrôlé : `/api/etat`, vitrine, connexion, pages légales, Trois Murets introuvable, adresse en `.example` refusée sans e-mail. La tâche du soir était passée à 18 h 00, sans erreur.
-- **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord).
-- Leçon : un navigateur automatique qui ouvre encave.ch depuis un thread reçoit un contrôle anti-robot de Vercel (403) et voit une page sans style. Regarder les écrans avec le navigateur de l'ordinateur de Sam ; `curl` donne les codes de réponse, mais il faut aussi lire le contenu : une cave introuvable répond 200.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 28.12.2026 — Le dev est en production : encave.ch a reçu les PR 210 à 227 (PR 229), une migration, sauvegarde restaurée à l'identique. **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord). Leçon : un navigateur automatique y reçoit un contrôle anti-robot (403) ; regarder avec le navigateur de Sam, ou `curl` en lisant le contenu, car une cave introuvable répond 200.
 - 28.12.2026 — La vitrine revue avec Sam : hero court, cartes alignées, film en « French touch » (D-182). « Ouvrir ma cave » mène à un code qu'une vraie cave ne reçoit pas tant que les e-mails sont en test ([[bascule-reel]], étape 7).
 - 28.12.2026 — La v2 est définie : « EnCave dans la poche », six blocs, chacun avec son signal de départ ([[produit/v2]], D-181). Sam : « Oui, mais rien avant la première cave ». La fiche Google et les portails forment la v3.
 - 28.12.2026 — La démo reste ouverte pendant les fêtes (PR 227). La remettre à zéro **le jour même** de chaque essai : ses visites « du jour » ne suivent pas le calendrier.
