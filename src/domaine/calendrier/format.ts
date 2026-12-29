@@ -51,9 +51,9 @@ export function heureParlee(heure: HeureLocale): string {
 /** Au-delà, « samedi 9 janvier » laisse un doute : on dit l'année. */
 const MOIS_SANS_ANNEE = 10;
 
-/** « samedi 9 janvier », « demain, mercredi 30 décembre » ; en court, « demain ». */
+/** « samedi 9 janvier », « vendredi 1er janvier », « demain, mercredi 30 décembre » ; en court, « demain ». */
 export function jourParle(date: DateLocale, aujourdhui: DateLocale, { court = false } = {}): string {
-  const jour = libelleJour(date, { debutDePhrase: false }).replace(/(\d+) /, "$1\u00a0");
+  const jour = libelleJour(date, { debutDePhrase: false }).replace(/(\d+) /, "$1\u00a0").replace(/\b1\u00a0/, "1er\u00a0");
   const proche = date === aujourdhui ? "aujourd'hui" : date === ajouterJours(aujourdhui, 1) ? "demain" : null;
   if (proche) return court ? proche : `${proche}, ${jour}`;
   const limite = (mois: number) => ajouterMois(aujourdhui, mois).slice(0, 7) + aujourdhui.slice(7);

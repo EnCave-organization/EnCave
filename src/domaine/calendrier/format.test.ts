@@ -40,6 +40,9 @@ describe("comme on le dit au téléphone", () => {
     expect(simple(quandParle("2026-12-30", "10:00", AUJ))).toBe("demain, mercredi 30 décembre à 10 h");
     expect(simple(quandParle(AUJ, "14:30", AUJ))).toBe("aujourd'hui, mardi 29 décembre à 14 h 30");
   });
+  it("le premier du mois se dit « 1er », le 11, le 21 et le 31 ne changent pas", () => {
+    expect(["2027-01-01", "2027-01-11", "2027-01-21", "2027-01-31"].map((d) => simple(jourParle(d, AUJ)))).toEqual(["vendredi 1er janvier", "lundi 11 janvier", "jeudi 21 janvier", "dimanche 31 janvier"]);
+  });
   it("en court, « demain » suffit", () => {
     expect(simple(jourParle("2026-12-30", AUJ, { court: true }))).toBe("demain");
     expect(simple(jourParle("2027-01-09", AUJ, { court: true }))).toBe("samedi 9 janvier");
