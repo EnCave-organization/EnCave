@@ -110,6 +110,10 @@ test("glisser la réservation vers un autre créneau : confirmation, puis dépla
     await page.waitForTimeout(60);
     b = (await cible.boundingBox())!;
   }
+  // La page défile tant que la souris reste au bord : on revient au milieu, puis on mesure. Sinon le créneau
+  // bouge entre la mesure et le lâcher, et la réservation tombe à côté quand la machine est lente (CI du 25.12.2026).
+  await page.mouse.move(a.x + 40, 422);
+  b = (await cible.boundingBox())!;
   await page.mouse.move(b.x + 40, b.y + 20, { steps: 10 });
   await page.mouse.up();
   const dialogue = page.getByRole("dialog", { name: "Déplacer la réservation" });
