@@ -26,7 +26,7 @@ Les données sont dans le script de la page :
 - **Amélioration d'une ligne déjà `ok` ou `try` :** elle garde son état, puisque l'ancienne version tourne toujours sur encave.ch. Écris « Amélioration sur le dev » dans sa précision, et mets la nouveauté en `dev` dans `N`.
 - `N`, les nouveautés : ajoute la tienne en haut, `[date, état, texte]`, et garde dix lignes au plus.
 - `V`, la v2 (depuis le 29.12.2026) : mêmes lignes, avec ses propres états. `la` déjà dans la v1, `maq` maquette à valider, `val` maquette validée, `des` à dessiner. Une ligne codée quitte `V` pour `E`, en `dev`.
-- `C`, les caves : appelées, rencontrées, en service, qui paient (D-189). Se compte à la main, dès que Sam raconte un appel ou une visite.
+- `C`, les caves : appelées, rencontrées, en service, qui paient (D-190). Se compte à la main, dès que Sam raconte un appel ou une visite.
 - Les autres compteurs, les barres et la phrase du haut se calculent seuls. Les étapes, « Ce qu'il faut avant ton go » et « Pendant ce temps, et après » sont du texte : corrige-les quand ton travail les rend faux.
 
 | État | Veut dire |
