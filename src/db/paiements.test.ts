@@ -394,6 +394,15 @@ describe("Le délai est passé, le visiteur revient en arrière et renvoie le m�
     expect(await toutes(cave)).toMatchObject([{ statut: "annulee_visiteur" }]);
   });
 
+  it("une option demandée n'existe plus : refus, rien n'est écrit sans elle", async () => {
+    const cave = await nouvelleCave("pay-option-disparue");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const inconnue = "00000000-0000-4000-8000-000000000001";
+    expect(await reserverEnLigne(cave, demande(o, { options: [{ optionId: inconnue, quantite: 2 }] }), ctx(), b)).toEqual({ ok: false, refus: "conditions" });
+    expect(await toutes(cave)).toEqual([]);
+    expect(await reserverEnLigne(cave, demande(o, { options: [{ optionId: inconnue, quantite: 0 }] }), ctx(), b)).toMatchObject({ ok: true });
+  });
+
   it("repris pendant la tâche du soir, qui l'avait déjà choisie : elle ne l'annule pas", async () => {
     const cave = await nouvelleCave("pay-reprise-course");
     const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));

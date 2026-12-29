@@ -375,6 +375,10 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   const c = await creneauVise(tx, cave, o, d.date, d.heure, maintenant);
   const refus = refusCreneau(c, n, o, dernierJour);
   if (refus) return { ok: false, refus };
+  // Une option demandée n'existe plus : la cave a changé son offre. Jamais de réservation amputée en silence.
+  const voulues = optionsBornees(d).filter((x) => x.quantite > 0);
+  const options: OptionReservee[] = await optionsChoisies(tx, o.id, voulues);
+  if (options.length < voulues.length) return { ok: false, refus: "conditions" };
 
   const issue = issueEnLigne(o);
   const langue = d.langue;
@@ -387,7 +391,6 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
     visiteurId = v.id;
     await noter(tx, cave.id, "visiteur", v.id, "cree", { canal: "site" }, "visiteur");
   }
-  const options: OptionReservee[] = await optionsChoisies(tx, o.id, optionsBornees(d));
   const montant = montantReservation(o, adultes, enfants, options);
   // E8 — Paiement en ligne demandé : la réservation attend le paiement, places tenues 15 minutes, rien n'est encore annoncé.
   // Sans prestataire prêt (réel, cave sans Stripe), l'offre se paie sur place : jamais de refus faute de Stripe.
