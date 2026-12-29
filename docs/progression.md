@@ -69,6 +69,7 @@ maj: 2026-12-29
 - **Le dépôt GitHub est public** (constaté le 27.12.2026) : code, stratégie et fiches des caves sont lisibles par tous, et tout compte GitHub peut télécharger les sauvegardes chiffrées de la base. Recommandation : le passer en privé avant la première cave, juste après Vercel Pro (le plan gratuit ne déploie pas un dépôt privé d'organisation).
 - **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Prix et vitrine (rapports du 24.12) :** Domaine à 390 CHF jugé trop cher et pas livrable ; titre « Vos dégustations se remplissent » non prouvé ; aucun moyen de te joindre autre qu'un lien e-mail ; feuille de route placée avant les prix.
+- **« Mon bureau tourne sans moi » (formule Cave, 190 CHF) :** la cave colle encore elle-même chaque message, l'e-mail et WhatsApp ne sont pas reliés. Recommandation : reformuler la promesse avant de la montrer à une vraie cave.
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
@@ -143,8 +144,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 29.12.2026 — Sept personas à appeler pour un avis
-- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-185, [[recherche/personas]]). Coût Treg : 0 $.
-- Premier essai : les sept jugent que « Mon bureau tourne sans moi » (formule Cave, 190 CHF) promet plus que ce qui existe. À voir avec Sam pour la vitrine.
+- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-185, [[recherche/personas]]). Coût Treg : environ 0,03 $.
+- Les trois entrepreneurs s'appuient sur leurs vidéos et leurs publications récentes, pas sur leurs livres ni leurs formations. Un premier essai a été fait sur le prix de la formule Cave ; ses réponses sont rangées à part, pour ne pas influencer les suivants.
 
 ### 29.12.2026 — Premier passage du ménage du code
 - Les quatre tests instables de la dette sont réglés : deux réparés à la cause (glisser une réservation, recherche « ü » sur un Postgres en locale C), deux qui l'étaient déjà.

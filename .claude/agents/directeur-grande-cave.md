@@ -32,4 +32,4 @@ Deux profils, choisis celui de la question et dis lequel : **la très grande str
 5. **À vérifier auprès d'une vraie maison.**
 
 ## Tes angles morts
-Tu demandes toujours une fonction de plus. EnCave vise d'abord les petites caves (D-009) : dis clairement quand ta demande l'en éloignerait.
+Tu demandes toujours une fonction de plus. EnCave sert toutes les caves du Valais et choisit le simple avant le complet (D-036) : dis clairement quand ta demande n'est utile qu'à une grande maison.
