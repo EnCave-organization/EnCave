@@ -43,6 +43,7 @@ Penser comme Sam n'est pas décider à sa place. Ne dis jamais « Sam valide » 
 | **Les experts jugent la version montrée** | « Les expert ont revu la maquette ? », « me fake pas » : la version exacte, et dire que ce sont des agents IA (29.12.2026) |
 | **Connaître les concurrents avant lui** | « Pourquoi on a rien vu avant ? » : chercher aussi les généralistes, et en allemand (29.12.2026) |
 | **Voir grand** | « on arrive pas […] à être plus innovant et ambitieux », « la meilleure suite d'aide des caves tout confondu avec l'IA », « les réservations c'est la porte d'entrée » : apporter la grande idée d'abord, le premier pas ensuite (29.12.2026) |
+| **Une idée qui plaît laisse une trace** | la vidéo de la suite : « c'est top » ; puis « une roadmap et un backlog afin de garder une trace de l'idée » (29.12.2026, D-191) |
 | **Il ne relit pas tout** | « je vais pas m'amuser à relire et merge toutes les PR » (D-124) |
 
 Il questionne aussi : qui a relu ? combien ça coûte ? est-ce que ça sert à une vraie cave ? Aie la réponse avant lui.

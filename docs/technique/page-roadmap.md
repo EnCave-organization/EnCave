@@ -5,7 +5,7 @@ maj: 2026-12-29
 
 # Tenir la roadmap en ligne à jour
 
-> Sam suit l'avancement sur [Roadmap EnCave : v1 et v2](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9). Chaque nouveauté mergée la met à jour, à la même adresse (D-176).
+> Sam suit l'avancement sur [Roadmap EnCave : v1, v2 et la suite](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9). Chaque nouveauté mergée la met à jour, à la même adresse (D-176).
 
 ## Quand
 - **Après le merge dans `main`** d'une PR qui change ce que voit ou fait une cave, un visiteur ou Sam : le thread qui l'a mergée fait la mise à jour, une fois dev.encave.ch contrôlé.
@@ -26,6 +26,7 @@ Les données sont dans le script de la page :
 - **Amélioration d'une ligne déjà `ok` ou `try` :** elle garde son état, puisque l'ancienne version tourne toujours sur encave.ch. Écris « Amélioration sur le dev » dans sa précision, et mets la nouveauté en `dev` dans `N`.
 - `N`, les nouveautés : ajoute la tienne en haut, `[date, état, texte]`, et garde dix lignes au plus.
 - `V`, la v2 (depuis le 29.12.2026) : mêmes lignes, avec ses propres états. `la` déjà dans la v1, `maq` maquette à valider, `val` maquette validée, `des` à dessiner. Une ligne codée quitte `V` pour `E`, en `dev`.
+- `U`, la suite (D-191) : `exe` essayé sur des exemples, `cav` à essayer avec une cave, `acc` attend un accord, `ide` idée gardée. Le détail est dans [[produit/suite-agents]] : change les deux ensemble.
 - `C`, les caves : appelées, rencontrées, en service, qui paient (D-190). Se compte à la main, dès que Sam raconte un appel ou une visite.
 - Les autres compteurs, les barres et la phrase du haut se calculent seuls. Les étapes, « Ce qu'il faut avant ton go » et « Pendant ce temps, et après » sont du texte : corrige-les quand ton travail les rend faux.
 

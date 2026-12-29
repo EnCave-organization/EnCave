@@ -1349,3 +1349,15 @@ maj: 2026-12-29
 **Précise :** D-187 et D-188 (seuils et première version).
 **Décidé par :** agent, à partir de la demande de Sam ; seuils à ajuster avec la première cave
 **Statut :** active
+
+## D-191 · 29.12.2026 · La suite des agents de la cave est gardée en backlog, sans code
+**Décision :** l'agent encaveur, l'agent œnologue et la cuve promise ont leur roadmap et leur backlog ([[produit/suite-agents]], et une section sur la roadmap en ligne). Six étapes, chacune avec sa porte. On commence par une visite faite à la main ; rien ne se code avant la porte de l'inventaire.
+**Pourquoi :** Sam veut garder une trace de l'idée (« on va traduire tout ça dans une roadmap et un backlog »), et « on veut pas vendre du vent ». Les essais n'ont porté que sur des exemples inventés. Écarté : ajouter la suite à la v2, qui attend déjà un essai ; coder l'inventaire tout de suite.
+**Décidé par :** Sam (garder la trace), agent (ordre et portes)
+**Statut :** active
+
+## D-192 · 29.12.2026 · On dit « les cinq premières caves », pas « phase pilote »
+**Décision :** la page d'accueil proposée affiche la règle déjà décidée (D-093, D-127) : trois mois gratuits au moins, comptés depuis l'ouverture des réservations, puis 95 CHF par mois au lieu de 190. On montre le prix d'après. On n'écrit ni « phase pilote », ni « profitez-en avant que ce soit payant », ni « encore X places ».
+**Pourquoi :** les trois agents IA « entrepreneurs », interrogés séparément, sont d'accord : « pilote » fait pas fini, une menace de prix sans date sonne promo, et un prix caché rend méfiant. Le nombre de places n'est pas relié à la base : il se change à la main. À revoir si moins de deux ou trois caves sur cinq paient après la période gratuite. Écarté : gratuit sans prix affiché ; formule unique à 99 CHF, qui attend trois conversations de cave (D-190).
+**Décidé par :** agent, sur question de Sam
+**Statut :** active, à confirmer par Sam avec la page
