@@ -5,7 +5,7 @@ import { RechercheVive } from "@/composants/recherche-vive";
 import { chargerListe, LIMITE_LISTE, type LigneReservation } from "@/db/reservations";
 import { dateLocale, estDateLocale } from "@/domaine/calendrier/heure";
 import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
-import { FILTRES, LIBELLES_CANAL, tientDesPlaces, type Filtre } from "@/domaine/reservations/regles";
+import { FILTRES, LIBELLES_CANAL, compteEncore, type Filtre } from "@/domaine/reservations/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { ChampDate } from "@/composants/selecteur-date";
 import { Toast } from "@/composants/toast";
@@ -41,7 +41,7 @@ function Ligne({ r, slug, de, gere }: { r: LigneReservation; slug: string; de: s
       <div className="b-offer">{r.titreOffre}</div>
       <div className="c-hide">{LIBELLES_CANAL[r.canal]}</div>
       <div className={rapide ? "b-etat" : undefined}>
-        <Nouvelle r={r} /> <Statut statut={r.statut} devis={r.devis} />
+        <Nouvelle r={r} /> <Statut statut={r.statut} devis={r.devis} tenueJusquAu={r.tenueJusquAu} />
         {rapide && <ActionsDemande slug={slug} id={r.id} version={r.modifieeLe?.toISOString()} de={de} />}
       </div>
       <div className="num c-end c-strong">
@@ -155,7 +155,7 @@ export default async function PageReservations({ params, searchParams }: PagePro
           </div>
           {jours.map((d) => {
             const duJour = ordre.filter((r) => r.date === d);
-            const personnes = duJour.filter((r) => tientDesPlaces(r.statut)).reduce((n, r) => n + r.adultes + r.enfants, 0);
+            const personnes = duJour.filter((r) => compteEncore(r, maintenant)).reduce((n, r) => n + r.adultes + r.enfants, 0);
             const relatif = libelleJourRelatif(d, aujourdhui);
             return (
               <section key={d} className="grp" aria-label={avecAnnee(libelleJour(d), d, aujourdhui)}>

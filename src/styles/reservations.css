@@ -7,7 +7,6 @@
 .filters .ec-chip{display:inline-flex;align-items:center;text-decoration:none}
 .filters .ec-chip .num{margin-left:4px;padding:0 6px;border-radius:var(--radius-pill);background:var(--attention-tint);border:1px solid var(--attention-line);color:var(--attention-ink);font-size:12px;font-weight:700}
 .filters .ec-chip[aria-current=true]{border-color:var(--brand-text);background:var(--brand-tint);color:var(--brand-text);font-weight:600}
-.quote-total{font:800 20px/40px var(--font-display);font-stretch:110%}
 .nb-foot{align-items:center}
 .nb-total{margin-right:auto;color:var(--ink-2);font-size:13px}
 .nb-total b{font-size:16px;color:var(--ink)}
@@ -19,8 +18,6 @@
 .chips label.ec-chip{display:inline-flex;align-items:center}
 .chips label.ec-chip input{position:absolute;opacity:0;pointer-events:none}
 .chips label.ec-chip:has(input:focus-visible){outline:2px solid var(--brand-text);outline-offset:2px}
-.ec-chip.is-lien{display:inline-flex;align-items:center;text-decoration:none}
-.ec-chip.is-lien[aria-current=true]{border-color:var(--brand-text);background:var(--brand-tint);color:var(--brand-text);font-weight:600}
 .carnet-coche{display:grid;gap:var(--space-2)}
 .carnet-coche .forcer{margin-top:0}
 .carnet-coche .ec-help{color:inherit}
@@ -42,7 +39,6 @@
 }
 .ag-resa li[data-glisse]{opacity:.5}
 .ag-card[data-cible],.ag-cell[data-cible]{outline:2px dashed var(--brand-text);outline-offset:2px}
-.ag-reserver{margin-top:var(--space-2)}
 
 /* Le filtre par offre et par date : sans la classe .chips, qui cachait le champ de date (.chips input). */
 .filtres-plus{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}

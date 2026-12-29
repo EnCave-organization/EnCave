@@ -34,7 +34,7 @@ export default function PageDemo() {
             <BoutonOuvrir classe="pri lg" />
           </div>
           <p className="note">Cave fictive, aucune vraie réservation.</p>
-          <p className="note">{CREDIT_MUSIQUE} <a className="ul" href="https://creativecommons.org/licenses/by/4.0/deed.fr">Lire la licence</a></p>
+          <p className="note">{CREDIT_MUSIQUE}</p>
         </div>
       </main>
     </>

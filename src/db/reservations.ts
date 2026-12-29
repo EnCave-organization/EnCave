@@ -11,7 +11,7 @@ import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
 import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
 import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, ne, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
-import { contexteDe, lireDisponibilites, paiementEchu } from "./calendrier";
+import { contexteDe, lireDisponibilites, quiCompte } from "./calendrier";
 import type { Cave } from "./offres";
 import { alerterCave, messageUtile } from "./notifications";
 import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, modelesMessages, offreOptions, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
@@ -600,6 +600,7 @@ export type LigneReservation = {
   langue: Langue;
   canal: Canal;
   statut: StatutReservation;
+  tenueJusquAu: Date | null;
   devis: EtatDevis | null;
   remarques: string;
   /** E7.3 — La note après la visite (fiche du visiteur). */
@@ -624,6 +625,7 @@ const colonnesListe = {
   langue: reservations.langue,
   canal: reservations.canal,
   statut: reservations.statut,
+  tenueJusquAu: reservations.tenueJusquAu,
   devis: reservations.devis,
   remarques: reservations.remarques,
   noteApres: reservations.noteApres,
@@ -699,7 +701,7 @@ export function reservationsEntre(caveId: string, f: { du?: string; au?: string;
             f.au ? lte(reservations.date, f.au) : undefined,
             f.numero ? eq(reservations.numero, f.numero) : undefined,
             // Un paiement en ligne abandonné ne tient plus sa place : ce n'est plus une visite, comme dans l'agenda.
-            f.annulees ? undefined : and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`),
+            f.annulees ? undefined : quiCompte,
           ),
         )
         .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe));
@@ -724,10 +726,10 @@ export function chargerListe(
     async (tx) => {
       const { lignes, titres: t } = await lignesFiltrees(tx, f, maintenant);
       const prochaines = await tx
-        .select({ statut: reservations.statut, date: reservations.date, heure: reservations.heure })
+        .select({ statut: reservations.statut, tenueJusquAu: reservations.tenueJusquAu, date: reservations.date, heure: reservations.heure })
         .from(reservations)
         .where(or(eq(reservations.statut, "demandee"), sql`${reservations.date} >= ${aujourdhui}`));
-      const avecDebut = prochaines.map((r) => ({ statut: r.statut, debut: instantDepuis(r.date, r.heure) ?? maintenant }));
+      const avecDebut = prochaines.map((r) => ({ statut: r.statut, tenueJusquAu: r.tenueJusquAu, debut: instantDepuis(r.date, r.heure) ?? maintenant }));
       const ids = await tx.select({ id: offres.id }).from(offres).orderBy(asc(offres.creeeLe));
       return {
         lignes,
@@ -855,7 +857,7 @@ export function listerVisiteurs(caveId: string, q: string, b?: Base): Promise<Li
         .limit(LIMITE_LISTE);
       if (!lignes.length) return [];
       const stats = await tx
-        .select({ id: reservations.visiteurId, n: sql<number>`count(*)::int`, derniere: sql<string | null>`(max(${reservations.date}) filter (where ${notInArray(reservations.statut, [...STATUTS_ANNULES])}))::text` })
+        .select({ id: reservations.visiteurId, n: sql<number>`count(*)::int`, derniere: sql<string | null>`(max(${reservations.date}) filter (where ${quiCompte}))::text` })
         .from(reservations)
         .where(inArray(reservations.visiteurId, lignes.map((l) => l.id)))
         .groupBy(reservations.visiteurId);

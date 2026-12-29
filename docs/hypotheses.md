@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-27
+maj: 2026-12-29
 ---
 
 # Hypothèses
@@ -51,6 +51,9 @@ maj: 2026-12-27
 | H-51 | Hors du Valais, une cave rapporte en moyenne 157 CHF par mois. | Les cinq premières caves vaudoises. | à tester |
 | H-52 | Un support par écrit, sans téléphone, convient aux caves. | Journal du support (H-31), et la question posée à chaque bilan. | à tester |
 | H-53 | Pour une cave, l'e-mail d'alerte suffit : pas besoin d'alerte sur le téléphone tout de suite (D-152). | Trois semaines d'usage de la première cave, une fois la pastille « Nouvelle » en ligne (elle seule mesure les ouvertures) : huit réservations du site sur dix ouvertes le jour même. Sinon, on code l'alerte. | à tester |
+| H-54 | Une question le lendemain, puis un seul rappel, font commander des bouteilles après une dégustation. | Essai à la main chez une cave, 30 visites avec accord : 3 commandes ou plus, à refaire chez une deuxième cave (D-187). Pour coder : une marge en plus d'au moins deux fois le prix d'EnCave (D-190). | à tester |
+| H-55 | Des visiteurs qui ont aimé un vin réservent une cuve avant la mise en bouteille. | Une cuve difficile à vendre, message à la main aux visiteurs qui ont donné leur accord : 30 bouteilles promises ou plus, chez deux caves. | à tester |
+| H-56 | L'IA lit les vraies pages d'un vigneron assez bien pour préparer son inventaire. | Trois photos chez une cave : neuf informations sur dix justes, et corriger prend moins de temps qu'écrire. Sur trois pages inventées : 106 sur 106 (29.12.2026). | à tester |
 | H-06 | Côté visiteurs, la demande en ligne est plus forte en Suisse alémanique : tout doit exister en allemand. | Volumes Google : « wein wallis » et proches 510 recherches par mois contre 260 pour « vin valais » ([[etude-marche-2026-12]]). Seuls 48 % des 224 sites ont une version allemande. À confirmer par la part des réservations faites en allemand. | en test |
 | H-12 | Une cave qui paie reste. | **80 % des caves restent après 3 mois** (indicateur de la référence). | à tester |
 | H-05 | Un atelier « IA pour vignerons » sert à la fois de revenu et de prospection. | Organiser 1 atelier avec 10 à 15 caves. | à tester |
@@ -74,5 +77,6 @@ Elles portaient sur les positionnements précédents (bureau du vigneron, fiches
 - ~356 à 600+ vignerons-encaveurs en Valais selon les sources ; Provins ≈ 850 membres, ≈ 14 % de la récolte valaisanne. — vinici.ch, provins.ch
 - Crise : consommation de vin −3,3 % en 2025 ; aucun prix indicatif fixé pour la vendange 2026 en Valais. — blw.admin.ch, rts.ch
 - Caves Ouvertes du Valais 2026 : 241 caves ; jusqu'à 10 % des ventes directes annuelles et ~40 % des nouveaux clients. — swisswine.com
-- Concurrence : Swiss Wine Tour (plateforme officielle nationale depuis 2026), Winalist (2 100+ activités) ; logiciels de cave suisses : Vinosoft, Cepaos, VINMA, vinoo, WineKit.
+- Concurrents avec IA, vus le 28.12.2026 et absents de nos études : [anny](https://anny.co/fr/solutions/winery-booking-system) (Cologne, 2020 ; IA en juin 2026 ; gratuit puis dès 49 € par mois, 5 % + 0,40 € sur le paiement en ligne), [Wineriz](https://www.wineriz.com/tarifs/) (dès 89 €, engagement de 4 ans), [Lueira](https://lueira.com/en/pricing/) (99 €). Aucune cave suisse cliente trouvée. En Suisse romande, [Tastee](https://tastee.ch/vignerons), sans IA vue.
+- Concurrence : Swiss Wine Tour (plateforme officielle nationale depuis 2026), Winalist (2 100+ activités) ; logiciels de cave suisses : Vinosoft, Cepaos, VINMA, vinoo, WineKit, [Valvin](https://valvin-app.ch) (Valais, fiches de cuve sur téléphone, vu le 29.12.2026).
 - Repères US : capture d'email 50 % en moyenne (65–75 % pour les meilleurs) ; relance sous 48–72 h ≈ 7,5 % de conversion. — anyroad.com

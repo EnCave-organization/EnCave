@@ -9,6 +9,7 @@ import {
   actionsPossibles,
   etatDemande,
   filtrer,
+  libelleStatut,
   libelleHistorique,
   montantReservation,
   normaliserContact,
@@ -161,6 +162,15 @@ describe("liste (E3.9)", () => {
     expect(filtrer("passees", r("venue", "2026-12-01T09:00:00Z"), maintenant)).toBe(true);
     expect(filtrer("annulees", r("annulee_visiteur", "2026-12-01T09:00:00Z"), maintenant)).toBe(true);
     expect(filtrer("toutes", r("annulee_visiteur", "2026-12-01T09:00:00Z"), maintenant)).toBe(true);
+  });
+  it("un paiement en ligne : « en cours » pendant son délai, puis rangé avec les annulées", () => {
+    const paiement = (tenue: string) => ({ ...r("a_payer", "2026-12-12T09:00:00Z"), tenueJusquAu: new Date(tenue) });
+    const enCours = paiement("2026-12-10T09:05:00Z");
+    const abandonne = paiement("2026-12-10T08:55:00Z");
+    expect([filtrer("avenir", enCours, maintenant), filtrer("annulees", enCours, maintenant), libelleStatut(enCours, maintenant)]).toEqual([true, false, "Paiement en cours"]);
+    expect([filtrer("avenir", abandonne, maintenant), filtrer("annulees", abandonne, maintenant), libelleStatut(abandonne, maintenant)]).toEqual([false, true, "Paiement non terminé"]);
+    // Une demande sans réponse dans les 48 heures garde ses places : seul un paiement les rend.
+    expect(filtrer("avenir", { ...r("demandee", "2026-12-12T09:00:00Z"), tenueJusquAu: new Date("2026-12-09T09:00:00Z") }, maintenant)).toBe(true);
   });
 });
 

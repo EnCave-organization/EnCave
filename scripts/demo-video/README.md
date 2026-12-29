@@ -15,14 +15,15 @@ Un film d'une minute, en deux formats, montré sur `/demo`. Fait avec [HyperFram
 
 - `son.mjs` : le mixage. Les instants des voix et des bruitages suivent le minutage de `film.html` ; à changer ensemble.
 - `film/voix/` : voix off en français, MiniMax Speech 2.8 HD par Treg (voix `French_MaleNarrator`), environ 0,01 $ la phrase. Les textes lus sont dans `son.mjs`. Pour changer une phrase : la générer à nouveau par Treg (sortie `url`), télécharger le MP3, garder le même nom.
-- `film/musique/` : « Bossa Antigua », Kevin MacLeod (incompetech.com), licence CC BY 4.0, coupée à 62 s. **Le crédit doit rester visible sous le film** (`CREDIT_MUSIQUE`, page `/demo`).
+- `film/musique/disco-french-touch.mp3` : disco « French touch » à 116 à la noire, composée pour EnCave avec une IA (Lyria, par Treg), choisie par Sam (D-182). Deux mesures sont répétées au début pour que la reprise du morceau tombe sur l'image de fin (53,2 s) : si le film change de durée, recaler. Mention sous le film : `CREDIT_MUSIQUE`, page `/demo`.
+- `film/musique/bossa-antigua-kevin-macleod.mp3` (Kevin MacLeod, CC BY 4.0, crédit obligatoire) ne sert plus qu'à la vidéo du jour (`scripts/video-du-jour/`).
 - Bruitages (toucher, glissement, alerte, réussite) : fabriqués par ffmpeg dans `son.mjs`, aucun fichier tiers.
 
 ## Fichiers
 
 - `film/film.html` : le film (scènes, textes, minutage GSAP). Un seul gabarit pour les deux formats.
 - `film/captures/` : les écrans capturés et la photo du site fictif.
-- `film/fonts/` : Fraunces et Hanken Grotesk (licence OFL, jointe).
+- `film/fonts/` : Young Serif, la police du logo (D-168), et Hanken Grotesk (licence OFL, jointe). Fraunces ne sert plus qu'à la vidéo du jour.
 - `.montage/` : copie de travail, ignorée par git.
 
 Le texte de l'alerte e-mail (scène 3) reprend le nom, la date et l'heure de la réservation capturée : après une nouvelle capture, le corriger dans `film.html`.

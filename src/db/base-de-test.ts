@@ -14,7 +14,8 @@ export async function creerBaseDeTest(migrations?: string): Promise<{ b: Base; u
   const nom = `encave_test_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const admin = new Client({ connectionString: URL_TEST });
   await admin.connect();
-  await admin.query(`create database ${nom}`);
+  // UTF-8 comme en production, quel que soit le Postgres de la machine : installé en locale C, il crée des bases SQL_ASCII, où « ü » ne se cherche pas.
+  await admin.query(`create database ${nom} encoding 'UTF8' template template0`);
   // Le rôle `encave_app` vaut pour tout le serveur Postgres. Deux fichiers de test qui migrent
   // en même temps peuvent le créer ensemble (vu en CI le 3.12.2026) : on le crée ici d'abord,
   // et celui qui arrive second ignore le doublon. La migration le trouve alors déjà là.

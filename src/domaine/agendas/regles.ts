@@ -5,7 +5,7 @@
 import { ajouterJours, dateLocale, heureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import type { Role } from "@/domaine/connexion/choix";
 import { normaliserAdresse } from "./adresse";
-import { ALERTE_RETARD_MINUTES, LIBELLES_SOURCE_AGENDA, NOM_AGENDA_MAX, NOM_AGENDA_PAR_DEFAUT, PEREMPTION_MINUTES, type EvenementExterne, type SourceAgenda } from "./choix";
+import { ALERTE_RETARD_MINUTES, LIBELLES_SOURCE_AGENDA, NOM_AGENDA_MAX, NOM_AGENDA_PAR_DEFAUT, type EvenementExterne, type SourceAgenda } from "./choix";
 
 const MINUTE = 60_000;
 
@@ -16,11 +16,6 @@ export function fenetreDeLecture(maintenant: Date, horizonJours: number): { du: 
     du: instantDepuis(ajouterJours(aujourdhui, -1), "00:00")!,
     au: instantDepuis(ajouterJours(aujourdhui, horizonJours + 2), "00:00")!,
   };
-}
-
-/** Faut-il relire cet agenda ? Jamais tenté, ou tenté il y a 5 minutes ou plus. */
-export function agendaPerime(derniereTentative: Date | null, maintenant: Date, peremptionMinutes = PEREMPTION_MINUTES): boolean {
-  return !derniereTentative || maintenant.getTime() - derniereTentative.getTime() >= peremptionMinutes * MINUTE;
 }
 
 /** Plus d'une heure sans lecture réussie : l'écran avertit la cave. */

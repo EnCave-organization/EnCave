@@ -15,11 +15,11 @@
 ## Les dossiers
 | Dossier | Contenu |
 |---|---|
-| [produit/](produit/) | La référence du produit, les plans des epics, le MVP, les prochains sujets, la roadmap sur 5 ans, les jalons jusqu'à la Suisse et leur préparation, la vision IA |
+| [produit/](produit/) | La référence du produit, les plans des epics, le MVP, la v2, la suite des agents de la cave, les prochains sujets, la roadmap sur 5 ans, les jalons jusqu'à la Suisse et leur préparation, la vision IA |
 | [technique/](technique/) | Architecture, ce qui tourne, sauvegarde, alerte en cas de panne, passage en réel, accès Google, relecture des PR, roadmap en ligne |
 | [design-system/](design-system/project/README.md) | Couleurs, textes, composants de l'application |
 | [maquettes/](maquettes/) | Les maquettes |
-| [recherche/](recherche/) | Le marché, l'écosystème d'une cave, la carte des caves, la connexion, ce que les assistants IA disent des caves pilotes, comment lire les e-mails des caves |
+| [recherche/](recherche/) | Le marché, l'écosystème d'une cave, la carte des caves, la connexion, ce que les assistants IA disent des caves pilotes, comment lire les e-mails des caves, les sept personas, leurs sources et leurs essais |
 | [tests-metier/](tests-metier/) | Le terrain d'essai des agents testeurs et les points encore ouverts |
 | [skills-tiers/](skills-tiers/README.md) | Sources et licences des skills repris d'ailleurs |
 

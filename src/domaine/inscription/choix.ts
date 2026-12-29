@@ -6,7 +6,6 @@ import type { Langue } from "@/domaine/offres/choix";
 
 /** D'où vient une cave : ouverte à la main par Claude, ou inscrite seule par son propriétaire. */
 export const ORIGINES_CAVE = ["manuelle", "inscription"] as const;
-export type OrigineCave = (typeof ORIGINES_CAVE)[number];
 
 /** Anti-abus : combien de caves une même adresse peut posséder. */
 export const CAVES_PAR_ADRESSE_MAX = 3;

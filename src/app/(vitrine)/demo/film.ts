@@ -8,5 +8,5 @@ export const FILM = {
   portrait: { video: "/demo/encave-demo-portrait.mp4", apercu: "/demo/encave-demo-portrait.jpg", largeur: 1080, hauteur: 1920 },
 } as const;
 
-/** La musique du film est sous licence CC BY 4.0 : le crédit doit être visible là où le film est montré. */
-export const CREDIT_MUSIQUE = "Musique : « Bossa Antigua », Kevin MacLeod (incompetech.com), licence CC BY 4.0.";
+/** La musique du film : une disco « French touch » composée pour EnCave avec une IA (Lyria), choisie par Sam. */
+export const CREDIT_MUSIQUE = "Musique originale, composée avec une IA.";

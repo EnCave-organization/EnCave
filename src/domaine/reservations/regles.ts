@@ -8,7 +8,7 @@ import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
 import { formaterChf } from "@/domaine/offres/format";
-import { CANAUX, type Canal, type EtatDevis, type StatutReservation } from "./choix";
+import { CANAUX, LIBELLES_STATUT, type Canal, type EtatDevis, type StatutReservation } from "./choix";
 import { majuscule } from "@/domaine/calendrier/format";
 
 export * from "./choix";
@@ -107,6 +107,21 @@ export function tientDesPlaces(statut: StatutReservation): boolean {
 
 export function estAnnulee(statut: StatutReservation): boolean {
   return !tientDesPlaces(statut);
+}
+
+/** E8 — Un paiement en ligne jamais fini, son délai passé : les places sont rendues, la visite n'est plus attendue. */
+export function paiementNonTermine(r: { statut: StatutReservation; tenueJusquAu?: Date | null }, maintenant: Date): boolean {
+  return r.statut === "a_payer" && !!r.tenueJusquAu && r.tenueJusquAu < maintenant;
+}
+
+/** Une réservation qui compte encore dans les personnes d'un jour. */
+export function compteEncore(r: { statut: StatutReservation; tenueJusquAu?: Date | null }, maintenant: Date): boolean {
+  return tientDesPlaces(r.statut) && !paiementNonTermine(r, maintenant);
+}
+
+/** Le statut en mots. Entre la fin du délai de paiement et l'annulation par la tâche du soir, « en cours » serait faux. */
+export function libelleStatut(r: { statut: StatutReservation; tenueJusquAu?: Date | null }, maintenant: Date): string {
+  return paiementNonTermine(r, maintenant) ? "Paiement non terminé" : LIBELLES_STATUT[r.statut];
 }
 
 /** E1.3 et E3.4 — Le montant d'une réservation. `null` = à chiffrer (sur devis). */
@@ -295,9 +310,9 @@ export const FILTRES = [
 ] as const;
 export type Filtre = (typeof FILTRES)[number][0];
 
-export function filtrer(f: Filtre, r: { statut: StatutReservation; debut: Date }, maintenant: Date): boolean {
+export function filtrer(f: Filtre, r: { statut: StatutReservation; debut: Date; tenueJusquAu?: Date | null }, maintenant: Date): boolean {
   const aVenir = r.debut > maintenant;
-  const annulee = estAnnulee(r.statut);
+  const annulee = !compteEncore(r, maintenant);
   if (f === "traiter") return r.statut === "demandee";
   if (f === "avenir") return aVenir && !annulee;
   if (f === "passees") return !aVenir && !annulee;

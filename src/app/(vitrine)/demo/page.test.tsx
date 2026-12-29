@@ -2,8 +2,6 @@ import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import Accueil from "../page";
-import { LIEN_FILM_DEMO } from "../liens";
 import { FILM } from "./film";
 import PageDemo, { metadata } from "./page";
 
@@ -76,24 +74,17 @@ describe("« Voir une démo » (/demo, D-103)", () => {
     window.matchMedia = original;
   });
 
-  it("crédite la musique du film, comme le demande sa licence CC BY 4.0", () => {
+  it("dit d'où vient la musique du film, sans l'ancien crédit", () => {
     const { container } = render(<PageDemo />);
-    expect(texte(container.querySelector("main"))).toContain("« Bossa Antigua », Kevin MacLeod (incompetech.com), licence CC BY 4.0");
+    expect(texte(container.querySelector("main"))).toContain("Musique originale, composée avec une IA.");
+    expect(texte(container.querySelector("main"))).not.toMatch(/Bossa Antigua|CC BY/);
   });
 
-  it("ne mène plus à la cave fictive, seulement à « Ouvrir ma cave »", () => {
+  it("ne mène plus à la cave fictive, seulement à l'inscription", () => {
     const { container } = render(<PageDemo />);
     const liens = [...container.querySelectorAll("a")];
     expect(liens.some((a) => (a.getAttribute("href") ?? "").startsWith("/r/"))).toBe(false);
-    expect(liens.some((a) => texte(a).startsWith("Ouvrir ma cave"))).toBe(true);
+    expect(liens.filter((a) => texte(a) === "Essayer gratuitement").map((a) => a.getAttribute("href"))).toEqual(["/inscription", "/inscription"]);
     expect(liens.find((a) => a.querySelector('svg[aria-label="EnCave"]'))?.getAttribute("href")).toBe("/");
-  });
-
-  it("est reliée depuis la landing : « Voir une démo » en haut et le lien du film dans la section démo", () => {
-    const { container } = render(<Accueil />);
-    const liens = [...container.querySelectorAll("a")];
-    expect(liens.find((a) => texte(a) === "Voir une démo")?.getAttribute("href")).toBe(LIEN_FILM_DEMO);
-    expect(container.querySelector(`#demo a[href="${LIEN_FILM_DEMO}"]`)).not.toBeNull();
-    expect(LIEN_FILM_DEMO).toBe("/demo");
   });
 });

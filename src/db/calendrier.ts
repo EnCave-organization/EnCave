@@ -39,20 +39,21 @@ async function noter(tx: Transaction, caveId: string, objet: "offre" | "fermetur
   await tx.insert(journal).values({ caveId, objet, objetId, action, details });
 }
 
+/** E8 — Un paiement en ligne jamais fini ne tient plus sa place après son délai. */
+const paiementEchu = sql`(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now())`;
+
+/** Une réservation qui compte encore : ni annulée, ni en paiement abandonné. La même règle que `compteEncore`, pour la base. */
+export const quiCompte = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`)!;
+
 /** E3.2 — Les places prises, par créneau : une seule requête, déjà additionnée par la base. */
 export async function placesReservees(tx: Transaction, exclure?: string) {
   const personnes = sql<number>`sum(${reservations.adultes} + ${reservations.enfants})::int`;
-  // E8 — Une réservation en cours de paiement tient ses places jusqu'à la fin de son délai (15 minutes), pas au-delà.
-  const tenues = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`);
   return tx
     .select({ offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, personnes })
     .from(reservations)
-    .where(exclure ? and(tenues, ne(reservations.id, exclure)) : tenues)
+    .where(exclure ? and(quiCompte, ne(reservations.id, exclure)) : quiCompte)
     .groupBy(reservations.offreId, reservations.date, reservations.heure);
 }
-
-/** E8 — Un paiement en ligne jamais fini ne tient plus sa place après son délai. */
-export const paiementEchu = sql`(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now())`;
 
 /** E2.4 — Une visite encore attendue : à venir, ni annulée, ni déjà pointée, ni en paiement abandonné. */
 const encoreAttendue = (maintenant: Date) =>
@@ -128,7 +129,7 @@ export function chargerCalendrier(
             })
             .from(reservations)
             .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-            .where(and(inArray(reservations.date, jours), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+            .where(and(inArray(reservations.date, jours), quiCompte))
             .orderBy(asc(reservations.creeeLe))
         : [];
       const fermees = opts.fermeesDes && dispo.fermetures.length

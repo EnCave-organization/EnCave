@@ -41,15 +41,15 @@ La colonne « Caves ouvertes » compte les caves participantes, pas toutes les c
 
 ### 2. Cinq caves paient et utilisent l'agenda chaque semaine (2027)
 - **Preuve :** cinq paiements et huit semaines d'usage de suite. C'est la porte qui ouvre tout le reste.
-- **On construit :** l'alerte sur le téléphone et le bilan du mois. Le souvenir de dégustation s'essaie à la main.
+- **On construit :** l'alerte sur le téléphone et le bilan du mois. Le souvenir de dégustation s'essaie à la main ; si l'essai réussit, il se dessine puis se code ici (D-181).
 - **Sam :** vend, et écrit un premier souvenir avec une cave.
 - **On arrête de coder si :** il y a moins de cinq caves actives après six mois. Sam va alors en voir quinze pour comprendre.
 
 ### 3. Une cave que Sam ne connaît pas s'inscrit seule (2028)
 - **Ce qui devient vrai :** un vigneron valaisan trouve EnCave, ouvre sa cave et publie sa première offre sans appeler Sam.
 - **Preuve :** quinze caves payantes en Valais, dont trois inscrites sans aide.
-- **On construit :** la fiche Google et les portails (rang 2, ouvert par le jalon 2), et le souvenir relu par la cave avant l'envoi.
-- **Sam :** valide la maquette du souvenir avant tout code.
+- **On construit :** la fiche Google et les portails (rang 2, ouvert par le jalon 2). Le souvenir, relu par la cave avant l'envoi, s'il n'est pas déjà fait au jalon 2.
+- **Sam :** valide la maquette du souvenir avant tout code, au jalon 2 ou ici.
 - **On corrige l'inscription avant de penser à Vaud si :** chaque cave a besoin de lui.
 
 ### 4. Cinq caves vaudoises s'inscrivent sans visite de Sam (2028-2029)

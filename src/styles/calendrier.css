@@ -92,7 +92,7 @@
   .ag-cell{min-height:56px;padding:6px 2px;align-items:center;gap:2px}
   .ag-cell b{font-size:15px}
   .ag-cell.is-today b{margin:-3px 0}
-  .ag-cell .ec-meter,.ag-u,.ag-cl{display:none}
+  .ag-cell .ec-meter,.ag-cl{display:none}
   .ag-p{font-size:12px;line-height:16px;font-weight:600;color:var(--ink)}
   .ag-p:not(:empty)::after{content:" p.";font-weight:400;color:var(--ink-2)}
   .ag-full{font-size:0;line-height:0}

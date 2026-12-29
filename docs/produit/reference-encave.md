@@ -217,7 +217,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 
 **Règles de gestion**
 
-- Une réservation en mode « validation par la cave » bloque les places pendant 48 heures. Sans réponse, la cave reçoit un rappel ; elle n'est jamais annulée automatiquement sans que la cave soit prévenue. Si la visite commence avant la fin de ce délai, le visiteur lit que la cave répond avant la visite, sans délai chiffré.
+- Une réservation en mode « validation par la cave » bloque les places pendant 48 heures. Sans réponse, la cave reçoit un rappel, une fois, tant que la visite est à venir ; un prix envoyé attend le visiteur et ne se rappelle pas à la cave. Si la visite est le lendemain, le résumé du soir le dit ; la cave qui a coupé le résumé reçoit le rappel la veille, si elle a gardé l'alerte des demandes (D-184). La réservation n'est jamais annulée automatiquement sans que la cave soit prévenue. Si la visite commence avant la fin de ce délai, le visiteur lit que la cave répond avant la visite, sans délai chiffré.
 - Une réservation ne peut pas dépasser la capacité, sauf si la cave force la saisie manuelle.
 - **Heure libre.** La cave peut noter une visite à une heure ou un jour hors des horaires de l'offre, jusqu'à deux ans d'avance. Les places se comptent à cette heure exacte ; jour fermé, offre incompatible et rendez-vous d'un agenda relié demandent toujours de forcer. Cette heure n'est jamais proposée au visiteur ni par l'assistant, et l'agenda la marque « Hors horaires ». L'heure notée ne change jamais d'elle-même.
 - Chaque changement de statut est daté et attribué (visiteur, cave, assistant).
@@ -241,7 +241,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E4.4** Alerte à la cave pour chaque nouvelle réservation, modification ou annulation : par e-mail, et par WhatsApp si elle le souhaite. Pour une nouvelle réservation, l'e-mail donne aussi le téléphone et l'e-mail du visiteur, ses options et sa remarque.
 - **E4.5** Résumé quotidien pour la cave, la veille au soir : qui vient demain, avec les options et les remarques. Rien ne part si demain n'a ni réservation confirmée ni demande.
 - **E4.6** Modèles de messages personnalisables, avec le nom et le ton de la cave.
-- **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site, ou qu'un visiteur annule (D-170). Un toucher l'ouvre ; pour une demande, sauf groupe ou devis (section 11), les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. Maquette validée, à construire (D-145, D-152). **Déjà en place :** une réservation ou une demande prise sur le site porte la pastille « Nouvelle » dans la liste, l'agenda et « Aujourd'hui », jusqu'à ce qu'une personne de la cave, accueil compris, ouvre sa fiche ou la confirme. Celles que la cave saisit ne la portent jamais.
+- **E4.7** Alerte sur le téléphone : EnCave s'installe sur l'écran d'accueil et prévient dès qu'une réservation ou une demande arrive du site, ou qu'un visiteur annule (D-170). Un toucher l'ouvre ; pour une demande, sauf groupe ou devis (section 11), les caves qui ont l'assistant (E6, formule Cave) y trouvent une réponse préparée à relire. Maquette validée, à construire (D-145, D-152, D-181). **Déjà en place :** une réservation ou une demande prise sur le site porte la pastille « Nouvelle » dans la liste, l'agenda et « Aujourd'hui », jusqu'à ce qu'une personne de la cave, accueil compris, ouvre sa fiche ou la confirme. Celles que la cave saisit ne la portent jamais.
 - **E4.8** Bilan du mois : le premier du mois, un e-mail court à la cave avec les réservations et les personnes attendues, la part arrivée sans appel, celles prises le soir ou le dimanche, les langues, les réponses préparées par l'assistant, le délai pour répondre et les absents. Une tâche du soir manquée se rattrape jusqu'au 3. La cave l'arrête dans Réglages, Messages (D-145, D-158, D-160).
 
 **Règles de gestion**
@@ -408,7 +408,7 @@ Objectif : montrer ce qu'une dégustation rapporte, et relancer au bon moment.
 | # | Epic | Périmètre |
 | --- | --- | --- |
 | E16 | Connecteur boutique | WooCommerce d'abord (36 % des caves), puis Wix Stores et Shopify : vins, prix, commandes, rattachés au visiteur |
-| E17 | Relance d'achat | Message personnalisé selon ce que le visiteur a goûté ou acheté (« la nouvelle Petite Arvine est sortie ») |
+| E17 | Relance d'achat | Une part avance dans la v2, après essai (D-188). Message personnalisé selon ce que le visiteur a goûté ou acheté (« la nouvelle Petite Arvine est sortie ») |
 | E18 | Statistiques | Remplissage, chiffre d'affaires par offre et par canal, ventes après visite, visiteurs qui reviennent. Le bilan du mois (E4.8) en montre une petite partie dès le rang 1 |
 
 ### Rang 5 — Bureau complet
@@ -573,7 +573,7 @@ Ces prix comprennent la TVA (D-153).
 - Les epics du rang 3 (newsletter, bons cadeaux…) pourront se vendre en option.
 - Repère : l'objectif de 10 000 CHF par mois correspond à environ 60 caves à 170 CHF en moyenne, soit un quart des caves valaisannes qui ont un site (224 sites scannés).
 - **Les 5 premières caves (pilotes) : -50 % à vie** (D-093), gratuites et sans carte pendant au moins trois mois depuis leur mise en service ; la moitié prix vaut ensuite pour celles qui continuent (D-127), et se perd si la cave interrompt son abonnement (D-130). Tant qu'elles ne paient pas, elles valident le produit, pas le modèle économique (D-121). Les suivantes : essai de 30 jours sans carte, puis prix plein.
-- **Landing** (D-094) : les trois formules et leurs prix sont affichés, avec les places fondatrices restantes. Une ligne s'adresse aux petites caves : « Vous êtes seul dans une petite cave, ou vous ne vous y retrouvez pas ? On a quelque chose pour vous. » Elle mène à un contact avec Sam, qui fait une offre au cas par cas ; aucune formule à la réservation n'est publiée.
+- **Page d'accueil** (D-185, D-192, D-193) : la formule Cave et son prix, Essentiel en une phrase, et l'offre des cinq premières caves, sans compter les places restantes. La formule Domaine et le contact avec Sam n'y sont pas : la cave s'inscrit seule.
 - Pas de Stripe Climate (Sam, D-094).
 
 ### Indicateurs
