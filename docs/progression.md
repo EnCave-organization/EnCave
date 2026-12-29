@@ -69,6 +69,7 @@ maj: 2026-12-29
 - **Le dépôt GitHub est public** (constaté le 27.12.2026) : code, stratégie et fiches des caves sont lisibles par tous, et tout compte GitHub peut télécharger les sauvegardes chiffrées de la base. Recommandation : le passer en privé avant la première cave, juste après Vercel Pro (le plan gratuit ne déploie pas un dépôt privé d'organisation).
 - **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Page d'accueil, offre et prix (29.12.2026, D-185, D-186) :** valider la [nouvelle page](https://claude.ai/artifact/96tdba96tkZUFpwc8aM6zx) ; choisir le prix (recommandé : une formule avec l'agent à 99 CHF, [analyse](https://claude.ai/artifact/Xduhi2C3bfbXJEBhRSTcn8)) ; confirmer le retrait du garde-fou 6 et la région (Valais et Suisse romande, ou toute la Suisse). Avant encave.ch : les e-mails en réel, sinon « Essayer gratuitement » ne mène nulle part pour un inconnu.
+- **La v2 ([[produit/v2]]) :** mettre la vente après la visite en son centre, avec l'alerte, et dire quand la coder (carte du 29.12.2026, D-187). D'ici là, D-181 vaut telle quelle.
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
