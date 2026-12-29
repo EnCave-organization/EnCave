@@ -167,13 +167,18 @@ export default function Animations() {
     /* recalcul quand les polices et les images sont arrivées */
     let vivant = true;
     /* Arrivée avec une ancre (/#prix) : le recalcul coupe le défilement doux en route, on finit le trajet d'un coup. */
+    /* Jamais si la personne a déjà défilé elle-même : sur un réseau lent, les polices arrivent après elle. */
     const cible = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    let mainPrise = false;
+    const prendreLaMain = () => { mainPrise = true; };
+    const gestes = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    gestes.forEach((g) => addEventListener(g, prendreLaMain, { passive: true, once: true }));
     document.fonts?.ready.then(() => {
       if (!vivant) return;
       ScrollTrigger.refresh();
-      if (!cible) return;
+      if (!cible || mainPrise) return;
       scrollTo({ top: scrollY, behavior: "instant" });
-      requestAnimationFrame(() => vivant && cible.scrollIntoView({ behavior: "instant" }));
+      requestAnimationFrame(() => vivant && !mainPrise && cible.scrollIntoView({ behavior: "instant" }));
     });
     const auChargement = () => ScrollTrigger.refresh();
     addEventListener("load", auChargement);
@@ -181,6 +186,7 @@ export default function Animations() {
     return () => {
       vivant = false;
       removeEventListener("load", auChargement);
+      gestes.forEach((g) => removeEventListener(g, prendreLaMain));
       observateurs.forEach((o) => o.disconnect());
       nettoyages.reverse().forEach((f) => f());
       ctx.revert();

@@ -259,3 +259,22 @@ for (const [lien, adresse, titre] of [
     await expect(page.locator(".texte-legal > :last-child")).toBeInViewport({ ratio: 1 });
   });
 }
+
+test("sur un réseau lent, l'arrivée sur /#prix ne ramène pas une personne qui a déjà défilé", async ({ page }) => {
+  await page.route(/\.woff2/, async (route) => {
+    await new Promise((r) => setTimeout(r, 5000));
+    await route.continue();
+  });
+  await page.goto("/#prix", { waitUntil: "commit" });
+  await expect(page.locator(".vitrine.js-anim")).toBeAttached();
+  // Le défilement doux vers l'ancre est fini quand la section touche le haut de l'écran.
+  await expect.poll(() => page.evaluate(() => Math.round(document.getElementById("prix")!.getBoundingClientRect().top))).toBeLessThan(120);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => document.fonts.status)).toBe("loading");
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel(0, -3000);
+  await expect(page.locator("#prix")).not.toBeInViewport();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.waitForTimeout(500);
+  await expect(page.locator("#prix")).not.toBeInViewport();
+});
