@@ -92,3 +92,17 @@ export function jourOuvert(jours: number): string {
   for (const [du, au] of FERMETURES_DEMO) if (d >= du && d <= au) d = new Date(Date.parse(au) + 86_400_000).toISOString().slice(0, 10);
   return d;
 }
+
+/**
+ * Le calendrier du visiteur, au dernier jour libre du mois suivant : les parcours y ont toute la place.
+ * Le premier créneau, lui, dépend du jour et de l'heure du test : la démonstration en occupe déjà aujourd'hui une partie,
+ * et chaque parcours qui réserve y prend deux places (échec constaté le 29.12.2026 : « Plus que 2 places »).
+ */
+export async function choisirCreneauLibre(page: Page) {
+  const jours = page.locator("a.mod-day:not(.is-full)").filter({ visible: true });
+  await page.locator(".mod-cal-h a.mod-ic").filter({ visible: true }).last().click();
+  await page.waitForURL(/[?&]mois=/);
+  await jours.last().click();
+  await page.waitForURL(/[?&]date=/);
+  await page.locator("a.mod-time").filter({ visible: true }).first().click();
+}
