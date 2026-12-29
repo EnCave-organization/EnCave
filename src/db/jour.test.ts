@@ -404,5 +404,8 @@ it("un paiement en ligne abandonné n'est plus attendu : page du jour, à venir,
   expect(await doublonsEtOuverture()).toEqual([1, 1]);
   await tenue(new Date(Date.now() - 60_000));
   expect(await vus()).toEqual([null, null, 0, 0, 1, 0]);
+  // La page de paiement est encore ouverte : le visiteur peut finir de payer, le doublon reste signalé jusqu'à sa fermeture.
+  expect(await doublonsEtOuverture()).toEqual([1, 0]);
+  await tenue(new Date(Date.now() - 60 * 60_000));
   expect(await doublonsEtOuverture()).toEqual([0, 0]);
 });

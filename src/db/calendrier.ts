@@ -46,6 +46,12 @@ const paiementEchu = sql`(${reservations.statut} = 'a_payer' and ${reservations.
 /** Une réservation qui compte encore : ni annulée, ni en paiement abandonné. La même règle que `compteEncore`, pour la base. */
 export const quiCompte = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`)!;
 
+/** E8 — Paiement abandonné pour de bon : la page Stripe est refermée, le visiteur ne peut plus payer. Entre-temps, il le peut encore. */
+const pageRefermee = sql<boolean>`coalesce(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now() - make_interval(mins => ${SESSION_MINUTES}), false)`;
+
+/** Une réservation qui peut encore donner lieu à une visite, même si sa place n'est plus tenue : pour prévenir d'un doublon. */
+export const peutEncoreVenir = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${pageRefermee}`)!;
+
 /** E3.2 — Les places prises, par créneau : une seule requête, déjà additionnée par la base. */
 export async function placesReservees(tx: Transaction, exclure?: string) {
   const personnes = sql<number>`sum(${reservations.adultes} + ${reservations.enfants})::int`;
@@ -155,7 +161,7 @@ export function chargerCalendrier(
 /** Les réservations qui tiennent des places sur un créneau, avec de quoi prévenir leur visiteur. */
 async function reservationsTenues(tx: Transaction, offreId: string, date: string, heure: string) {
   return tx
-    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone, jamaisPayee: sql<boolean>`coalesce(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now() - make_interval(mins => ${SESSION_MINUTES}), false)` })
+    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone, jamaisPayee: pageRefermee })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(and(eq(reservations.offreId, offreId), eq(reservations.date, date), eq(reservations.heure, heure), notInArray(reservations.statut, [...STATUTS_ANNULES])));
