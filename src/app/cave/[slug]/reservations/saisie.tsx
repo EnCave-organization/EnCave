@@ -6,7 +6,7 @@
  */
 import { useActionState, useEffect, useRef, useState, useMemo } from "react";
 import { ajouterJours, estHeureLocale, instantDepuis, lundiDe } from "@/domaine/calendrier/heure";
-import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts } from "@/domaine/calendrier/regles";
+import { creneauAHeure, creneauxDuJour, creneauxOuvertsPendant, heuresDuJour, joursOuverts, visitesPendant } from "@/domaine/calendrier/regles";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { autreNom, normaliserContact, optionsEdition, refusContact, type OptionReservee } from "@/domaine/reservations/regles";
 import { DUREE_BROUILLON, DUREE_CARNET, cleBrouillon, carnetEnCours, noterCarnet } from "./brouillons";
@@ -380,6 +380,15 @@ function Formulaire({
     (grille && calendrier ? creneauAHeure(grille, date, heure, calendrier.offres, calendrier.dispo, calendrier.ctx) : undefined);
   /** Une heure libre ne ferme pas le créneau voisin aux visiteurs : la cave doit le savoir. */
   const enLigne = enLibre && grille && calendrier && date <= initial.horizon ? creneauxOuvertsPendant(creneaux, grille, date, heure, calendrier.ctx) : [];
+  /** Une autre visite de la même offre au même moment : un avertissement, jamais un refus. */
+  const pendant = grille && calendrier && heure ? visitesPendant(grille, date, heure, calendrier.dispo, calendrier.ctx) : [];
+  const ligneChevauche = pendant.length > 0 && (
+    <p className="ec-help" role="status">
+      {pendant.length > 1
+        ? `Tu as déjà des visites à ${pendant.slice(0, -1).join(", ")} et ${pendant.at(-1)} ce jour-là : elles chevauchent celle-ci.`
+        : `Tu as déjà une visite à ${pendant[0]} ce jour-là : les deux se chevauchent.`}
+    </p>
+  );
   const probleme = courant
     ? ETATS_FERMES[courant.etat] && courant.etat !== "passe"
       ? MESSAGES_RESERVATION[courant.etat as "bloque" | "ferme" | "occupe" | "externe"]
@@ -509,16 +518,19 @@ function Formulaire({
       )}
 
       {offre.surDemande ? (
-        <div className="row2 keep">
-          <label className="ec-field">
-            <span className="ec-label">Date</span>
-            <SelecteurDate nom="date" libelle="Date" valeur={date} surChangement={d => aller({ d })} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={dernierJour} requis />
-          </label>
-          <label className="ec-field">
-            <span className="ec-label">Heure</span>
-            <SelecteurHeure nom="heure" libelle="Heure" valeur={heure} surChangement={h => choisirHeure(h, false)} requis />
-          </label>
-        </div>
+        <>
+          <div className="row2 keep">
+            <label className="ec-field">
+              <span className="ec-label">Date</span>
+              <SelecteurDate nom="date" libelle="Date" valeur={date} surChangement={d => aller({ d })} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={dernierJour} requis />
+            </label>
+            <label className="ec-field">
+              <span className="ec-label">Heure</span>
+              <SelecteurHeure nom="heure" libelle="Heure" valeur={heure} surChangement={h => choisirHeure(h, false)} requis />
+            </label>
+          </div>
+          {ligneChevauche}
+        </>
       ) : (
         <>
           <input type="hidden" name="date" value={donnees.date} />
@@ -583,6 +595,7 @@ function Formulaire({
                 </div>
               </>
             )}
+            {ligneChevauche}
             {enLigne.length > 0 && (
               <p className="ec-help" role="status">
                 {enLigne.length > 1

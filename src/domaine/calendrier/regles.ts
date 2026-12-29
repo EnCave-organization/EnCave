@@ -313,6 +313,30 @@ export function creneauxOuvertsPendant(
   return creneaux.filter((c) => c.etat === "ouvert" && chevauche(debut, minutes, instantDepuis(date, c.heure)!, minutes)).map((c) => c.heure);
 }
 
+/**
+ * E3 — Les autres visites de la même offre, ce jour-là, qu'une visite à cette heure chevauche. Les places se comptent à
+ * l'heure exacte : sans cette ligne, rien ne le dit. Deux heures de la grille sont hors sujet : la cave les a voulues ainsi.
+ */
+export function visitesPendant(
+  offre: Pick<OffreCalendrier, "id" | "modeDisponibilite" | "dureeMinutes">,
+  date: DateLocale,
+  heure: string,
+  d: Pick<Disponibilites, "horaires" | "dates" | "reservations">,
+  ctx: Contexte,
+): HeureLocale[] {
+  const debut = estHeureLocale(heure) ? instantDepuis(date, heure) : null;
+  if (!debut) return [];
+  const grille = heuresDuJour(offre, date, d);
+  const minutes = duree(offre, ctx);
+  return [...new Set(heuresReservees(offre.id, date, d.reservations))]
+    .filter((h) => {
+      if (h === heure || (grille.includes(h) && grille.includes(heure))) return false;
+      const autre = instantDepuis(date, h);
+      return !!autre && chevauche(debut, minutes, autre, minutes);
+    })
+    .sort();
+}
+
 /** Les créneaux d'une offre un jour donné, avec leur état. */
 export function creneauxDuJour(
   offre: OffreCalendrier,

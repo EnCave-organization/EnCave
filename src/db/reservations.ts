@@ -9,7 +9,7 @@ import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
 import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
 import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
-import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, ne, notInArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, ne, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites, quiCompte } from "./calendrier";
 import type { Cave } from "./offres";
@@ -30,7 +30,6 @@ import {
   montantReservation,
   MESSAGES_RESERVATION,
   MOTIF_ERREUR,
-  STATUTS_ANNULES,
   MOTIF_VISITEUR,
   CHIFFRES_TELEPHONE_MIN,
   autreNom,
@@ -251,7 +250,7 @@ export async function doublonsPossibles(caveId: string, contact: string, date: s
       const l = await tx
         .select({ id: reservations.id, offreId: reservations.offreId, heure: reservations.heure, adultes: reservations.adultes, enfants: reservations.enfants })
         .from(reservations)
-        .where(and(eq(reservations.visiteurId, v.id), eq(reservations.date, date), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+        .where(and(eq(reservations.visiteurId, v.id), eq(reservations.date, date), quiCompte))
         .orderBy(asc(reservations.heure));
       const t = l.length ? await titres(tx) : new Map<string, string>();
       return l.map((r) => ({ id: r.id, offreId: r.offreId, titreOffre: t.get(r.offreId) ?? "Sans titre", heure: r.heure, personnes: r.adultes + r.enfants }));
