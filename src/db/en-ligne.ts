@@ -15,11 +15,12 @@ import { contexteDe, lireDisponibilites } from "./calendrier";
 import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS, DELAI_PAGE_MS } from "@/domaine/agendas/choix";
 import { alerterCave } from "./notifications";
+import { liberer } from "./paiements";
 import { demandeEnLigneVerrouillee, lierDemandeEnLigne } from "./demandes";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { creneauVise, noter, offreVerrouillee, optionsChoisies, prevenir, SaisieReservationRefusee } from "./reservations";
-import { accordsNouvelles, caves, journal, reservations, tentativesEnLigne, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, offreOptions, type offres, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { verifierPhoto, type Stockage } from "@/domaine/offres/photos";
 import { fermetureDu, creneauxDuJour, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { ajouterJours, ajouterMois, dateLocale, debutDuMois, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
@@ -276,14 +277,16 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
     await verrouiller(tx, "soumission", cave.id + ":" + (d.formulaire ?? d.cleSoumission).toLowerCase());
     const anciennes = await tx.select({
       signature: reservations.empreinteSoumission, issue: reservations.issueSoumission,
-      jeton: reservations.jeton, statut: reservations.statut, cle: reservations.cleSoumission,
+      id: reservations.id, jeton: reservations.jeton, statut: reservations.statut, cle: reservations.cleSoumission, tenueJusquAu: reservations.tenueJusquAu,
     }).from(reservations).where(and(eq(reservations.caveId, cave.id), or(
       eq(reservations.empreinteSoumission, signature), eq(reservations.cleSoumission, d.cleSoumission),
     )));
     // Une clé de saisie privée ne peut jamais servir dans le module public.
     if (anciennes.some(r => !r.issue)) return { ok: false, refus: "robot" };
     const precedente = anciennes.find(r => r.signature === signature && ["demandee", "confirmee", "a_payer"].includes(r.statut));
-    if (precedente?.issue) {
+    // Délai de paiement dépassé : la place n'est plus tenue. Le même formulaire la redemande, si le créneau en a encore.
+    const expiree = precedente?.statut === "a_payer" && !!precedente.tenueJusquAu && precedente.tenueJusquAu < ctx.maintenant;
+    if (precedente?.issue && !expiree) {
       return { ok: true, issue: precedente.issue, jeton: precedente.jeton };
     }
 
@@ -295,7 +298,7 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
     let resultat: ResultatEnLigne;
     try {
       const clePrise = anciennes.some(r => r.cle === d.cleSoumission.toLowerCase());
-      resultat = await ecrire(tx, cave, { ...d, cleSoumission: clePrise ? randomUUID() : d.cleSoumission }, ctx.maintenant, signature);
+      resultat = (precedente && await reprendrePaiement(tx, cave, d, precedente.id, ctx.maintenant)) || await ecrire(tx, cave, { ...d, cleSoumission: clePrise ? randomUUID() : d.cleSoumission }, ctx.maintenant, signature);
     } catch (e) {
       if (!(e instanceof SaisieReservationRefusee)) throw e;
       resultat = { ok: false, refus: "indisponible" };
@@ -315,6 +318,49 @@ export async function reserverEnLigne(cave: Cave, d: DemandeEnLigne, ctx: Contex
   });
 }
 
+/**
+ * E8 — Le délai de paiement est passé et le visiteur renvoie le même formulaire : la même réservation tient à nouveau ses places.
+ * La même, pas une seconde : sa page Stripe peut être encore ouverte, et deux réservations se paieraient deux fois.
+ * `null` : elle n'est plus à payer (annulée, ou libérée par la tâche du soir) ou la cave a déplacé sa date ; on réserve comme la première fois.
+ */
+async function reprendrePaiement(tx: Transaction, cave: Cave, d: DemandeEnLigne, id: string, maintenant: Date): Promise<ResultatEnLigne | null> {
+  // Réservation, puis offre et cave : le même ordre que l'annulation et la confirmation du paiement.
+  const [r] = await tx.select().from(reservations).where(eq(reservations.id, id)).for("update");
+  // Payée pendant qu'on attendait le verrou.
+  if (r?.statut === "confirmee") return { ok: true, jeton: r.jeton, issue: "paiement" };
+  if (r?.statut !== "a_payer" || r.date !== d.date || r.heure !== d.heure) return null;
+  const o = await offreVerrouillee(tx, r.offreId);
+  // La cave a changé un prix, une option ou le mode de paiement : l'ancienne tombe (payée malgré tout, elle est remboursée),
+  // et le visiteur revoit le prix du jour et ses options avant de s'engager.
+  const [p] = await tx.select().from(paiements).where(and(eq(paiements.reservationId, id), eq(paiements.sens, "encaissement"), eq(paiements.etat, "en_attente")));
+  if (!p || !(await memesConditions(tx, cave, o, r, p))) {
+    await liberer(tx, cave.id, id, maintenant);
+    return { ok: false, refus: "conditions" };
+  }
+  const c = await creneauVise(tx, cave, o, r.date, r.heure, maintenant, r.id);
+  const refus = refusCreneau(c, r.adultes + r.enfants, o, ajouterJours(dateLocale(maintenant), cave.horizonJours));
+  if (refus) return { ok: false, refus };
+  await tx.update(reservations).set({ tenueJusquAu: finDeTenue(maintenant), modifieeLe: maintenant }).where(eq(reservations.id, id));
+  // Une page Stripe peut se rouvrir à partir de maintenant : la fermeture d'une cave compte le délai depuis cette date (D-164).
+  await tx.update(paiements).set({ creeLe: maintenant }).where(eq(paiements.id, p.id));
+  return { ok: true, jeton: r.jeton, issue: "paiement" };
+}
+
+/** Les places sont tenues 15 minutes pendant le paiement. */
+const finDeTenue = (maintenant: Date) => new Date(maintenant.getTime() + REGLES_PAIEMENT.tenueMinutes * 60_000);
+
+/** Aux conditions actuelles de l'offre, la même réservation coûterait-elle autant, en ligne comme au total ? */
+async function memesConditions(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, r: typeof reservations.$inferSelect, p: typeof paiements.$inferSelect) {
+  const prises = r.options as OptionReservee[];
+  // Par nom et prix : chaque enregistrement de l'offre recrée ses options, avec d'autres identifiants.
+  const actuelles = prises.length ? await tx.select().from(offreOptions).where(eq(offreOptions.offreId, o.id)) : [];
+  const montant = montantReservation(o, r.adultes, r.enfants, prises);
+  return prises.every((x) => actuelles.some((a) => a.nom === x.nom && a.prixCentimes === x.prixCentimes))
+    && montant === r.montantCentimes
+    && montantEnLigne(issueEnLigne(o).type, enLigneDisponible(cave), o, montant) === p.montantCentimes
+    && prestatairePour(cave).nom === p.fournisseur;
+}
+
 async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant: Date, signature: string): Promise<ResultatEnLigne> {
   const email = normaliserEmail(d.email);
   const demandeId = await demandeEnLigneVerrouillee(tx, email, d.offreId);
@@ -329,6 +375,10 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   const c = await creneauVise(tx, cave, o, d.date, d.heure, maintenant);
   const refus = refusCreneau(c, n, o, dernierJour);
   if (refus) return { ok: false, refus };
+  // Une option demandée n'existe plus : la cave a changé son offre. Jamais de réservation amputée en silence.
+  const voulues = optionsBornees(d).filter((x) => x.quantite > 0);
+  const options: OptionReservee[] = await optionsChoisies(tx, o.id, voulues);
+  if (options.length < voulues.length) return { ok: false, refus: "conditions" };
 
   const issue = issueEnLigne(o);
   const langue = d.langue;
@@ -341,7 +391,6 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
     visiteurId = v.id;
     await noter(tx, cave.id, "visiteur", v.id, "cree", { canal: "site" }, "visiteur");
   }
-  const options: OptionReservee[] = await optionsChoisies(tx, o.id, optionsBornees(d));
   const montant = montantReservation(o, adultes, enfants, options);
   // E8 — Paiement en ligne demandé : la réservation attend le paiement, places tenues 15 minutes, rien n'est encore annoncé.
   // Sans prestataire prêt (réel, cave sans Stripe), l'offre se paie sur place : jamais de refus faute de Stripe.
@@ -370,7 +419,7 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
       options,
       montantCentimes: montant,
       tenueJusquAu:
-        statut === "a_payer" ? new Date(maintenant.getTime() + REGLES_PAIEMENT.tenueMinutes * 60_000) : issue.statut === "demandee" ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
+        statut === "a_payer" ? finDeTenue(maintenant) : issue.statut === "demandee" ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
     })
     .returning();
   // E6.6 — La demande est inscrite dès que ses places sont réservées, même avant paiement.

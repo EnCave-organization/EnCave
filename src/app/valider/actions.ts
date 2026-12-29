@@ -5,12 +5,15 @@
  */
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { emailConnecte } from "@/app/acces";
+import { envoyerBientot } from "@/app/envois";
 import { base } from "@/db/client";
 import { fermerSession } from "@/db/connexion";
-import { deciderInscription } from "@/db/validation";
+import { deciderInscription, inscritDe } from "@/db/validation";
 import { COOKIE_SESSION, PAGE_VALIDER } from "@/domaine/connexion/regles";
 import { peutValiderCaves } from "@/lib/alertes";
+import { prevenirCaveValidee } from "./courriel";
 
 const versConnexion = `/connexion?suite=${encodeURIComponent(PAGE_VALIDER)}`;
 
@@ -19,7 +22,13 @@ async function decider(slug: string, decision: "validee" | "en_attente") {
   if (!email) redirect(versConnexion);
   if (!peutValiderCaves(email)) throw new Error("Cette action est réservée à EnCave.");
   // Déjà traitée (double appui, deux onglets) : rien ne change, et la page dit l'état lu en base.
-  await deciderInscription(slug, decision, base(), new Date(), email);
+  const change = await deciderInscription(slug, decision, base(), new Date(), email);
+  const inscrit = change && decision === "validee" ? await inscritDe(slug) : null;
+  if (inscrit) {
+    // Ses messages retenus partent maintenant, sans attendre sa prochaine action ou la tâche du soir ; puis on tient le « on te répond sous 24 h ».
+    envoyerBientot(inscrit.caveId);
+    after(() => prevenirCaveValidee(slug, inscrit.nom, inscrit.email));
+  }
   redirect(`${PAGE_VALIDER}?${new URLSearchParams({ fait: decision, plus: slug })}`);
 }
 

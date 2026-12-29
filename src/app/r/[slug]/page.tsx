@@ -78,7 +78,9 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   const T = TEXTES_MODULE[langue];
   const maintenant = new Date();
   const m = await lireModule(cave, langue, maintenant, { offreId: etat.offre, mois: etat.mois });
-  const erreur = messageDe<string>(T.refus, etat.erreur);
+  // La cave a enregistré son offre entre-temps : ses options ont d'autres identifiants. Le visiteur l'apprend et choisit à nouveau.
+  const optionsPerdues = !!m.offre && Object.entries(etat.options ?? {}).some(([id, q]) => entier(q, 0) > 0 && !m.offre!.options.some((op) => op.id === id));
+  const erreur = messageDe<string>(T.refus, etat.erreur) ?? (optionsPerdues && etat.date && etat.heure ? T.refus.conditions : undefined);
   const base = { cave, langue, T, etat, slug, visite: etat.etape === "offre" ? null : m.offre };
   const o = m.offre;
 
@@ -175,7 +177,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
   // Un groupe hors des limites de l'offre reste à l'étape 3, avant les coordonnées et le prix (campagne vigneron E6 à E8).
   const horsLimites = etat.etape === "coord" && (adultes < 1 || n < bilan.minimum || n > plafond);
   // Étape 3 : le nombre de personnes et les options (formulaire simple, sans script).
-  if (etat.etape !== "coord" || horsLimites) {
+  if (etat.etape !== "coord" || horsLimites || optionsPerdues) {
     return (
       <Coquille {...base} etape={2}>
         <AvecBilan key={[o.id, adultes, enfants, ...choisies.map(op => op.quantite)].join("-")} {...bilan}>

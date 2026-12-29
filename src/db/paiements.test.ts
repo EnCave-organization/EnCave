@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, demandes, messagesVisiteur, offres, paiements, reservations } from "./schema";
+import { caves, demandes, messagesVisiteur, offreOptions, offres, paiements, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { annulerReservation, creerReservation, reservationsEntre, SaisieReservationRefusee } from "./reservations";
@@ -317,4 +317,109 @@ it("un paiement abandonné rend la demande disponible pour la prochaine réserva
   expect(await lire()).toMatchObject([{ etat: "envoyee", reservationId: null }]);
   const z = await reserver(cave, offreId, { email });
   expect(await lire()).toMatchObject([{ etat: "inscrite", reservationId: z.id }]);
+});
+
+describe("Le délai est passé, le visiteur revient en arrière et renvoie le même formulaire", () => {
+  const plusTard = () => ({ ...ctx(), maintenant: new Date(+MAINTENANT + 20 * 60_000) });
+  const toutes = (cave: Cave) => avecCave(cave.id, (tx) => tx.select().from(reservations), b);
+
+  it("il reste de la place : la même réservation tient à nouveau 15 minutes, et une seule se paie", async () => {
+    const cave = await nouvelleCave("pay-reprise");
+    const d = demande(await offre(cave, { modePaiement: "complet" }));
+    const a = await reserverEnLigne(cave, d, ctx(), b);
+    const c = plusTard();
+    expect(await reserverEnLigne(cave, d, c, b)).toEqual(a);
+    if (!a.ok || !a.jeton) throw new Error("refusé");
+    const lignes = await toutes(cave);
+    expect(lignes).toHaveLength(1);
+    expect(lignes[0].tenueJusquAu).toEqual(new Date(+c.maintenant + 15 * 60_000));
+    expect((await lirePaiementVisiteur(cave, a.jeton, c.maintenant, b))!.etat).toBe("a_payer");
+    expect(await mouvements(cave, lignes[0].id)).toMatchObject([{ etat: "en_attente", creeLe: c.maintenant }]);
+  });
+
+  it("le créneau s'est rempli : refus, sans rien reprendre", async () => {
+    const cave = await nouvelleCave("pay-reprise-plein");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const d = demande(o);
+    await reserverEnLigne(cave, d, ctx(), b);
+    const c = plusTard();
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ tenueJusquAu: new Date(Date.now() - 60_000) }), b);
+    await creerReservation(cave, { offreId: o, date: JOUR, heure: "10:00", adultes: 6, enfants: 0, nom: "Groupe", contact: "", langue: "fr", canal: "telephone", remarques: "", options: [], forcer: false }, MAINTENANT, b);
+    expect(await reserverEnLigne(cave, d, c, b)).toEqual({ ok: false, refus: "places" });
+    expect((await toutes(cave)).filter((r) => r.statut === "a_payer").every((r) => r.tenueJusquAu! < new Date())).toBe(true);
+  });
+
+  it("la tâche du soir a rendu les places : une nouvelle réservation, avec son propre paiement", async () => {
+    const cave = await nouvelleCave("pay-reprise-soir");
+    const d = demande(await offre(cave, { modePaiement: "complet" }));
+    const a = await reserverEnLigne(cave, d, ctx(), b);
+    await libererPaiementsExpires(cave, new Date(+MAINTENANT + 60 * 60_000), b);
+    const z = await reserverEnLigne(cave, d, plusTard(), b);
+    expect(z).toMatchObject({ ok: true, issue: "paiement" });
+    expect(z).not.toEqual(a);
+    expect((await toutes(cave)).map((r) => r.statut).sort()).toEqual(["a_payer", "annulee_visiteur"]);
+  });
+
+  it.each([
+    ["prix", { prixCentimes: 3000 }, { statut: "a_payer", montantCentimes: 6000 }],
+    ["paiement sur place", { modePaiement: "sur_place" as const }, { statut: "confirmee", montantCentimes: 5000 }],
+  ])("la cave a changé entre-temps (%s) : l'ancienne tombe, le visiteur relit sa page, puis réserve aux conditions du jour", async (nom, change, attendu) => {
+    const cave = await nouvelleCave(`pay-reprise-${nom.replaceAll(" ", "-")}`);
+    const o = await offre(cave, { modePaiement: "complet" });
+    const d = demande(o);
+    await reserverEnLigne(cave, d, ctx(), b);
+    await avecCave(cave.id, (tx) => tx.update(offres).set(change).where(eq(offres.id, o)), b);
+    expect(await reserverEnLigne(cave, d, plusTard(), b)).toEqual({ ok: false, refus: "conditions" });
+    expect((await toutes(cave)).map((r) => r.statut)).toEqual(["annulee_visiteur"]);
+    expect(await reserverEnLigne(cave, d, plusTard(), b)).toMatchObject({ ok: true });
+    expect((await toutes(cave)).find((r) => r.statut !== "annulee_visiteur")).toMatchObject(attendu);
+  });
+
+  it("la cave a enregistré son offre entre-temps : l'option choisie reste ; retirée ou plus chère, le visiteur relit sa page", async () => {
+    const cave = await nouvelleCave("pay-reprise-option");
+    const o = await offre(cave, { modePaiement: "complet" });
+    // Un enregistrement recrée les options : même nom et même prix, autre identifiant.
+    const planchette = async (prixCentimes: number) => {
+      await avecCave(cave.id, (tx) => tx.delete(offreOptions).where(eq(offreOptions.offreId, o)), b);
+      const [x] = await avecCave(cave.id, (tx) => tx.insert(offreOptions).values({ caveId: cave.id, offreId: o, nom: "Planchette", prixCentimes, position: 0 }).returning(), b);
+      return x.id;
+    };
+    const d = demande(o, { options: [{ optionId: await planchette(2000), quantite: 2 }] });
+    const a = await reserverEnLigne(cave, d, ctx(), b);
+    await planchette(2000);
+    expect(await reserverEnLigne(cave, d, plusTard(), b)).toEqual(a);
+    expect(await toutes(cave)).toMatchObject([{ statut: "a_payer", montantCentimes: 9000 }]);
+    await planchette(2500);
+    expect(await reserverEnLigne(cave, d, { ...ctx(), maintenant: new Date(+MAINTENANT + 40 * 60_000) }, b)).toEqual({ ok: false, refus: "conditions" });
+    expect(await toutes(cave)).toMatchObject([{ statut: "annulee_visiteur" }]);
+  });
+
+  it("une option demandée n'existe plus : refus, rien n'est écrit sans elle", async () => {
+    const cave = await nouvelleCave("pay-option-disparue");
+    const o = await offre(cave, { modePaiement: "complet" });
+    const inconnue = "00000000-0000-4000-8000-000000000001";
+    expect(await reserverEnLigne(cave, demande(o, { options: [{ optionId: inconnue, quantite: 2 }] }), ctx(), b)).toEqual({ ok: false, refus: "conditions" });
+    expect(await toutes(cave)).toEqual([]);
+    expect(await reserverEnLigne(cave, demande(o, { options: [{ optionId: inconnue, quantite: 0 }] }), ctx(), b)).toMatchObject({ ok: true });
+  });
+
+  it("repris pendant la tâche du soir, qui l'avait déjà choisie : elle ne l'annule pas", async () => {
+    const cave = await nouvelleCave("pay-reprise-course");
+    const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));
+    const soir = new Date(+MAINTENANT + 60 * 60_000);
+    let tache!: Promise<number>;
+    await avecCave(cave.id, async (tx) => {
+      await tx.update(reservations).set({ tenueJusquAu: new Date(+soir + 15 * 60_000) }).where(eq(reservations.id, r.id));
+      tache = libererPaiementsExpires(cave, soir, b);
+      // La tâche a lu l'ancienne échéance et attend le verrou.
+      for (let i = 0; i < 100; i++) {
+        const { rows } = await b.execute(sql`select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`);
+        if (rows.length) return;
+        await new Promise((fin) => setTimeout(fin, 20));
+      }
+      throw new Error("la tâche du soir n'attend pas");
+    }, b);
+    expect(await tache).toBe(0);
+    expect(await statut(cave, r.id)).toBe("a_payer");
+  });
 });

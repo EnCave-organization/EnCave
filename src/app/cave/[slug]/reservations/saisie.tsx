@@ -103,7 +103,7 @@ function AlerteDoublon({ slug, nom, date, aujourdhui, doublons, offreId, heure }
           <span key={d.id}>
             {i > 0 && ", "}
             <a className="lnk" href={`/cave/${slug}/reservations/${d.id}`} target="_blank" rel="noreferrer">
-              {d.titreOffre}, {d.heure}, {d.personnes} pers.
+              {d.titreOffre}, {d.heure}, {d.personnes} {d.personnes > 1 ? "personnes" : "personne"}
             </a>
           </span>
         ))}

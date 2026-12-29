@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { avecCave, definirAuteur, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { changerHeureParVisiteur } from "./lien-personnel";
@@ -342,6 +342,18 @@ describe("E2 + E3 — une date d'événement réservée", () => {
     expect(prevenus).toContain(ouverte);
     expect(prevenus).not.toContain(fermee);
     for (const id of [ouverte, fermee]) expect((await lireReservation(caveA.id, id, b))!.date).toBe("2026-12-19");
+  });
+
+  it("retirer une date : un paiement abandonné ne la retient plus une fois la page de paiement refermée", async () => {
+    await ajouterDateOffre(caveA.id, evenement, "2026-12-20", "19:00", MAINTENANT, b);
+    const [d] = await avecCave(caveA.id, (tx) => tx.select().from(offreDates).where(and(eq(offreDates.offreId, evenement), eq(offreDates.date, "2026-12-20"))), b);
+    const { id } = await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-20", heure: "19:00", adultes: 1, contact: "r5@exemple.ch" }), MAINTENANT, b);
+    const tenue = (minutes: number) => avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "a_payer", tenueJusquAu: new Date(Date.now() - minutes * 60_000) }).where(eq(reservations.id, id)), b);
+    await tenue(2);
+    expect(await refus(retirerDateOffre(caveA.id, evenement, d.id, b))).toMatch(/Des visiteurs ont réservé/);
+    await tenue(60);
+    await retirerDateOffre(caveA.id, evenement, d.id, b);
+    expect(await avecCave(caveA.id, (tx) => tx.select().from(offreDates).where(eq(offreDates.id, d.id)), b)).toEqual([]);
   });
 });
 

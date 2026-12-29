@@ -77,6 +77,8 @@ export async function reserver(slug: string, fd: FormData) {
     pot.set(COOKIE_SAISIE, JSON.stringify(saisie), { path: `/r/${slug}`, maxAge: 600, httpOnly: true, secure: true, sameSite: "none", partitioned: true });
     // Le créneau n'est plus bon : retour au calendrier ; le nombre : retour aux personnes ; le reste : on reste sur les coordonnées.
     if (r.refus === "indisponible" || r.refus === "places" || r.refus === "date") redirect(adresse(slug, etat, { heure: undefined, date: undefined, erreur: r.refus }));
+    // La cave a changé son offre : ses options ont d'autres identifiants, le visiteur les choisit à nouveau.
+    if (r.refus === "conditions") redirect(adresse(slug, etat, { options: {}, erreur: r.refus }));
     if (r.refus === "personnes") redirect(adresse(slug, etat, { erreur: r.refus }));
     redirect(adresse(slug, etat, { etape: "coord", erreur: r.refus }));
   }

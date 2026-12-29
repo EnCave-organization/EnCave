@@ -351,12 +351,15 @@ export async function executerRemboursementsPourToutes(maintenant: Date, b?: Bas
   return pourChaqueCave((cave, bilan) => executerRemboursements(cave.id, maintenant, STRIPE, b, bilan), b);
 }
 
-/** Seulement une réservation encore « à payer » : un paiement confirmé entre-temps n'est jamais annulé (audit n° 2). */
-async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date): Promise<boolean> {
+/**
+ * Seulement une réservation encore « à payer » : un paiement confirmé entre-temps n'est jamais annulé (audit n° 2).
+ * `echueAvant` : ni une réservation que le visiteur vient de reprendre pendant la tâche du soir (D-195).
+ */
+export async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date, echueAvant?: Date): Promise<boolean> {
   const [fait] = await tx
     .update(reservations)
     .set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_EXPIRE, tenueJusquAu: null, modifieeLe: maintenant })
-    .where(and(eq(reservations.id, reservationId), eq(reservations.statut, "a_payer")))
+    .where(and(eq(reservations.id, reservationId), eq(reservations.statut, "a_payer"), echueAvant && lt(reservations.tenueJusquAu, echueAvant)))
     .returning({ id: reservations.id });
   if (!fait) return false;
   await abandonnerEnAttente(tx, reservationId);
@@ -381,7 +384,7 @@ export function libererPaiementsExpires(cave: Cave, maintenant: Date, b?: Base):
         .from(reservations)
         .where(and(eq(reservations.statut, "a_payer"), lt(reservations.tenueJusquAu, pageFermee)));
       let n = 0;
-      for (const r of expirees) if (await liberer(tx, cave.id, r.id, maintenant)) n++;
+      for (const r of expirees) if (await liberer(tx, cave.id, r.id, maintenant, pageFermee)) n++;
       return n;
     },
     b,

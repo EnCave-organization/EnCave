@@ -105,7 +105,7 @@ export type TextesModule = {
   langue: string;
   fermer: string;
   personnes: (n: number) => string;
-  refus: Record<RefusEnLigne | "nom" | "email" | "robot" | "limite" | "expire" | "date", string>;
+  refus: Record<RefusEnLigne | "nom" | "email" | "robot" | "limite" | "expire" | "conditions" | "date", string>;
   introuvable: string;
 };
 
@@ -163,7 +163,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementTwint: "Payer avec TWINT",
     paiementCarte: "Payer par carte",
     paiementSurPlace: "Le paiement en ligne est indisponible. Contactez la cave pour confirmer votre réservation.",
-    paiementExpire: "Le délai de paiement est dépassé et il ne reste plus de place sur ce créneau. Rien n'a été débité. Choisissez un autre moment.",
+    paiementExpire: "Le délai de paiement est dépassé et vos places ne sont plus réservées. Vous n'avez pas payé ? Vous pouvez refaire une réservation. Vous venez de payer ? Attendez notre e-mail avant de réserver à nouveau : il confirme votre visite s'il reste de la place, sinon vous êtes remboursé en entier.",
     paiementFait: "Cette réservation est déjà payée.",
     paiementStripe: (twint) => (twint ? "Vous payez sur la page sécurisée de Stripe, par TWINT ou par carte. L'argent va directement à la cave." : "Vous payez par carte sur la page sécurisée de Stripe. L'argent va directement à la cave."),
     paiementTest: "Mode test : aucun argent réel n'est débité.",
@@ -208,6 +208,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
       robot: "Votre demande n'a pas pu être vérifiée. Réessayez dans un instant.",
       limite: "Vous avez déjà fait plusieurs réservations à l'instant. Réessayez plus tard ou appelez la cave.",
       expire: "La page est restée ouverte trop longtemps. Vérifiez vos informations et validez à nouveau.",
+      conditions: "La cave a modifié cette offre entre-temps. Vérifiez le prix et refaites votre choix, puis continuez.",
       date: "Choisissez une date et une heure à venir.",
     },
     introuvable: "Cette page de réservation n'existe pas.",
@@ -265,7 +266,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementTwint: "Mit TWINT bezahlen",
     paiementCarte: "Mit Karte bezahlen",
     paiementSurPlace: "Die Online-Zahlung ist nicht verfügbar. Bitte kontaktieren Sie das Weingut, um Ihre Reservierung zu bestätigen.",
-    paiementExpire: "Die Zahlungsfrist ist abgelaufen und für diesen Termin ist kein Platz mehr frei. Es wurde nichts belastet. Bitte wählen Sie einen anderen Zeitpunkt.",
+    paiementExpire: "Die Zahlungsfrist ist abgelaufen und Ihre Plätze sind nicht mehr reserviert. Sie haben nicht bezahlt? Dann können Sie erneut buchen. Sie haben soeben bezahlt? Warten Sie bitte auf unsere E-Mail, bevor Sie erneut buchen: Sie bestätigt Ihren Besuch, wenn noch Platz ist, sonst erhalten Sie den ganzen Betrag zurück.",
     paiementFait: "Diese Buchung ist bereits bezahlt.",
     paiementStripe: (twint) => (twint ? "Sie bezahlen auf der sicheren Seite von Stripe, mit TWINT oder Karte. Das Geld geht direkt an den Weinkeller." : "Sie bezahlen mit Karte auf der sicheren Seite von Stripe. Das Geld geht direkt an den Weinkeller."),
     paiementTest: "Testmodus: Es wird kein echtes Geld belastet.",
@@ -310,6 +311,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
       robot: "Ihre Anfrage konnte nicht geprüft werden. Bitte versuchen Sie es gleich nochmals.",
       limite: "Sie haben soeben schon mehrere Buchungen gemacht. Versuchen Sie es später oder rufen Sie den Weinkeller an.",
       expire: "Die Seite war zu lange offen. Prüfen Sie Ihre Angaben und bestätigen Sie nochmals.",
+      conditions: "Die Kellerei hat dieses Angebot inzwischen geändert. Prüfen Sie den Preis, wählen Sie nochmals aus und fahren Sie dann fort.",
       date: "Bitte wählen Sie ein Datum und eine Uhrzeit in der Zukunft.",
     },
     introuvable: "Diese Buchungsseite gibt es nicht.",
@@ -367,7 +369,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
     paiementTwint: "Pay with TWINT",
     paiementCarte: "Pay by card",
     paiementSurPlace: "Online payment is unavailable. Please contact the winery to confirm your booking.",
-    paiementExpire: "The payment time has run out and there is no room left on this slot. Nothing was charged. Please choose another time.",
+    paiementExpire: "The payment time has run out and your places are no longer reserved. Haven't paid? You can book again. Just paid? Please wait for our email before booking again: it confirms your visit if there is still room, otherwise you are refunded in full.",
     paiementFait: "This booking is already paid.",
     paiementStripe: (twint) => (twint ? "You pay on Stripe's secure page, with TWINT or by card. The money goes straight to the cellar." : "You pay by card on Stripe's secure page. The money goes straight to the cellar."),
     paiementTest: "Test mode: no real money is charged.",
@@ -412,6 +414,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
       robot: "Your request could not be checked. Please try again in a moment.",
       limite: "You have just made several bookings. Please try again later or call the cellar.",
       expire: "The page stayed open too long. Check your details and confirm again.",
+      conditions: "The winery has changed this offer in the meantime. Check the price and make your choice again, then continue.",
       date: "Please choose a date and time in the future.",
     },
     introuvable: "This booking page does not exist.",

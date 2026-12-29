@@ -57,6 +57,18 @@ it("rappelle le total avant les coordonnées", async () => {
   expect(container.querySelector(".mod-bilan")!.compareDocumentPosition(screen.getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
+it("dit que l'offre a changé quand une option choisie n'existe plus, et fait refaire le choix", async () => {
+  await afficher({ date, heure, etape: "coord", a: "2", o_ancienne: "2" });
+  expect(screen.getByText(/La cave a modifié cette offre/)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Combien serez-vous");
+});
+
+it("garde l'étape des coordonnées avec une option connue, ou une ancienne à zéro", async () => {
+  await afficher({ date, heure, etape: "coord", a: "2", o_1: "2", o_ancienne: "0" });
+  expect(screen.queryByText(/La cave a modifié cette offre/)).toBeNull();
+  expect(screen.getByLabelText("E-mail")).toBeInTheDocument();
+});
+
 it("annonce le paiement sur place quand le paiement en ligne est indisponible", async () => {
   const { enLigneDisponible } = await import("@/connecteurs/paiement/prestataire");
   vi.mocked(enLigneDisponible).mockReturnValueOnce(false);
