@@ -5,6 +5,7 @@ import {
   REDUCTION_FONDATEUR,
   ESSAI_JOURS,
   phraseEssai,
+  phraseInscription,
   phraseOffreFondatrice,
   placesFondatricesRestantes,
   prixFondateur,
@@ -50,6 +51,11 @@ describe("offre commerciale (D-092, D-093)", () => {
 
   it("ne promet plus rien quand il n'y a plus de place fondatrice", () => {
     expect(phraseOffreFondatrice(0)).toBe("Les places fondatrices sont toutes prises.");
+  });
+
+  it("annonce à l'inscription les trois mois tant qu'il reste une place, puis seulement l'essai", () => {
+    expect(phraseInscription(1)).toBe("Trois mois gratuits au moins pour les cinq premières caves, 30 jours pour les suivantes. Sans carte.");
+    expect(phraseInscription(0)).toBe("30 jours gratuits, sans carte.");
   });
 
   it("écrit l'essai : 30 jours, sans carte", () => {

@@ -4,15 +4,12 @@
  */
 
 /**
- * « Ouvrir ma cave » : l'inscription en libre-service (D-099), sans passer par Sam.
+ * « Essayer » : l'inscription en libre-service (D-099), sans passer par Sam.
  * Une fonction, pas une constante, pour rester l'unique endroit où la landing choisit cette adresse.
  */
 export function lienOuvrirCave(): string {
   return "/inscription";
 }
-
-/** « Voir une démo » : le film d'une minute (D-103). */
-export const LIEN_FILM_DEMO = "/demo";
 
 /** Les pages légales d'EnCave, acceptées à l'ouverture d'une cave (D-099). */
 export const LIEN_CONDITIONS = "/conditions";
@@ -22,7 +19,7 @@ export const LIEN_CONFIDENTIALITE = "/confidentialite";
 export const LIEN_CONNEXION = "/connexion";
 
 /**
- * Adresse de contact (« Parler à Sam »), lue dans NEXT_PUBLIC_CONTACT_EMAIL.
+ * Adresse de contact (« Nous écrire »), lue dans NEXT_PUBLIC_CONTACT_EMAIL.
  * Absente ou vide : on renvoie null et la landing n'affiche aucun contact, plutôt qu'un lien mort.
  */
 export function lienContact(): string | null {

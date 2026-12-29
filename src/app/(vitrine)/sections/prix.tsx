@@ -1,32 +1,56 @@
-import { FORMULES, phraseEssai, phraseOffreFondatrice, placesFondatricesRestantes, prixFondateur } from "@/lib/offre-commerciale";
-import { InterrupteurPrix } from "../interrupteur-prix";
-import { lienContact } from "../liens";
-import { Icone } from "./icones";
+import Image from "next/image";
+import Link from "next/link";
+import { ESSAI_JOURS, FORMULES, prixFondateur } from "@/lib/offre-commerciale";
+import { lienOuvrirCave } from "../liens";
 
-export function Prix() {
-  const formules = FORMULES.map((f) => ({ ...f, prixFondateur: prixFondateur(f.prix) }));
-  const moities = formules.map((f) => f.prixFondateur);
-  const contact = lienContact();
+const POINTS_CAVE = ["L’agent\u00a0: réponses, dictée, questions", "La réservation en ligne en trois langues", "L’agenda, le carnet et la liste du jour", "Autant de comptes que tu veux"];
+
+/**
+ * L'offre des cinq premières caves (D-093, D-127, D-192) : on montre le prix d'après, sans compte à rebours.
+ * `emailsEnTest` : tant que les e-mails ne partent pas en réel (docs/technique/bascule-reel.md), la page le dit sous le bouton.
+ * `premieres` faux : les cinq places sont prises, la page passe seule à l'essai et au prix normal.
+ */
+export function Prix({ premieres, emailsEnTest }: { premieres: boolean; emailsEnTest: boolean }) {
+  const [essentiel, cave] = FORMULES;
+  const prix = (normal: number) => (premieres ? prixFondateur(normal) : normal);
+  const etapes = [
+    { titre: "Aujourd’hui", texte: "Tu crées ta cave et ta première dégustation. Sans carte." },
+    { titre: "Avant l’ouverture", texte: "On vérifie que la cave est bien la tienne." },
+    premieres
+      ? { titre: "Pendant trois mois au moins", texte: "C’est gratuit. On compte depuis le jour où tu ouvres tes réservations, pas depuis l’inscription." }
+      : { titre: `Pendant ${ESSAI_JOURS} jours`, texte: "C’est gratuit, avec tes vraies visites." },
+    { titre: "Ensuite, tu décides", texte: `Tu continues ${premieres ? "à moitié prix" : "au prix affiché"}, ou tu pars avec tes données.` },
+  ];
   return (
     <section className="sec bright" id="prix">
       <div className="wrap">
-        <div>
-          <h2 data-split>Un forfait par mois et par cave.</h2>
-          <p className="lead rv">EnCave ne prend aucune commission. Vous pouvez encaisser sur place. Le paiement en ligne est encore en mode test. Vous pourrez accepter la carte après validation de votre cave par Stripe. Stripe valide TWINT séparément, cave par cave.</p>
-        </div>
-
-        <InterrupteurPrix formules={formules} placesRestantes={placesFondatricesRestantes()} />
-
-        <p className="found rv">{phraseOffreFondatrice()} Moitié prix, c&apos;est {moities[0]}, {moities[1]} ou {moities[2]} CHF par mois. {phraseEssai()}</p>
-
-        {contact && (
-          <div className="v-small rv">
-            <div className="shell"><div className="core">
-              <p>Vous êtes seul dans une petite cave, ou vous ne vous y retrouvez pas&nbsp;? On a quelque chose pour vous.</p>
-              <a className="btn pri" href={contact}>Parler à Sam<span className="bub"><Icone nom="arrow" /></span></a>
-            </div></div>
+        <h2 data-split>{premieres ? "Les cinq premières caves commencent gratuitement." : "Un prix par mois, aucune commission."}</h2>
+        <p className="lead rv">EnCave est tout neuf. Tu l’essaies avec tes vraies visites, et tu nous dis ce qui marche et ce qui coince.</p>
+        <div className="v-offre rv">
+          <div className="deroule">
+            <Image src="/vitrine/degustation.webp" alt="" fill sizes="(min-width: 900px) 600px, 100vw" />
+            <h3>{premieres ? "Trois mois gratuits, puis moitié prix à vie." : `${ESSAI_JOURS} jours gratuits, sans carte.`}</h3>
+            <ol>
+              {etapes.map((e) => <li key={e.titre}><b>{e.titre}</b>{e.texte}</li>)}
+            </ol>
           </div>
-        )}
+          <div className="formule">
+            <h3>{cave.nom}, avec l’agent</h3>
+            <p className="montant"><strong>{prix(cave.prix)}</strong><span>CHF par mois<br />après {premieres ? "les trois mois" : `les ${ESSAI_JOURS} jours`}</span></p>
+            <p>{premieres && `Au lieu de ${cave.prix} CHF. `}Aucune commission.</p>
+            <ul>{POINTS_CAVE.map((p) => <li key={p}>{p}</li>)}</ul>
+            <Link className="btn pri" href={lienOuvrirCave()}>Ouvrir ma cave gratuitement</Link>
+            <p className="petit">Après {premieres ? "les trois mois" : "l’essai"}, on te demande. Sans ton oui, rien n’est facturé.</p>
+            {emailsEnTest && <p className="petit en-test">EnCave est encore en test&nbsp;: le code d’inscription et les e-mails aux visiteurs n’arrivent pour l’instant qu’à nos adresses d’essai.</p>}
+          </div>
+        </div>
+        <div className="autres rv">
+          <p>
+            <b>Sans l’agent&nbsp;: la formule {essentiel.nom}.</b> La réservation en ligne, l’agenda, la liste du jour, tes offres traduites et deux comptes. {prix(essentiel.prix)} CHF par mois
+            {premieres ? ` au lieu de ${essentiel.prix}, avec les mêmes trois mois gratuits.` : `, avec les mêmes ${ESSAI_JOURS} jours gratuits.`}
+          </p>
+          {premieres && <p><b>Après ces cinq caves&nbsp;:</b> {ESSAI_JOURS} jours d’essai sans carte, puis le prix normal.</p>}
+        </div>
       </div>
     </section>
   );

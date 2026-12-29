@@ -1,17 +1,14 @@
-import { phraseEssai, phraseOffreFondatrice } from "@/lib/offre-commerciale";
-import { BoutonOuvrir } from "./bouton-ouvrir";
+import Link from "next/link";
+import { lienOuvrirCave } from "../liens";
 
+/** La dernière action : ouvrir sa cave, seul. */
 export function AppelFinal() {
   return (
     <section className="sec final" id="ouvrir">
-      <span className="orb" aria-hidden="true"></span><span className="orb o2" aria-hidden="true"></span>
       <div className="wrap">
-        <h2 data-split>Ouvrez votre cave aux réservations.</h2>
-        <blockquote className="rv">Toi à la vigne, tes agents au bureau.</blockquote>
-        <div className="v-acts rv">
-          <span className="magz"><BoutonOuvrir classe="inv lg" magnetique /></span>
-          <p className="note">{phraseOffreFondatrice()} {phraseEssai()}</p>
-        </div>
+        <h2 data-split>Demain, tu retournes à la vigne.</h2>
+        <p className="lead rv">Ce soir, tu prépares ta cave. Sans carte.</p>
+        <p className="v-acts rv"><Link className="btn inv lg" href={lienOuvrirCave()}>Préparer ma cave</Link></p>
       </div>
     </section>
   );

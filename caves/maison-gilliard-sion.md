@@ -21,7 +21,7 @@ sources_maj: 2026-11-30
 - Adresse : Rue de Loèche 70, 1950 Sion. — [gilliard.ch](https://gilliard.ch/fr/)
 - Taille de l'équipe : LinkedIn indique « 51-200 employés » mais ne montre que 40 profils liés (tous les employés n'ont pas de profil). Recrute un·e « Responsable marketing et vente B2C » à 100 %. — [linkedin.com](https://www.linkedin.com/company/maisongilliard/), [gilliard.ch/fr/a-propos-maison-gilliard](https://gilliard.ch/fr/a-propos-maison-gilliard/)
 - Repères : Dôle des Monts (1885 selon le site, 1886 selon Swiss Wine Valais), Fendant Les Murettes (1921), Porte de Novembre (1960), Clos de Cochetta racheté en 1958. Ambassadeur : le skieur Loïc Meillard depuis 2021. — [gilliard.ch/fr/a-propos-maison-gilliard](https://gilliard.ch/fr/a-propos-maison-gilliard/), [linkedin.com](https://www.linkedin.com/company/maisongilliard/)
-- **Hors cible prioritaire** (D-009 : d'abord les petites caves). Utile comme cave de référence et pour des projets sur mesure plus tard.
+- **Grande maison** : EnCave sert toutes les caves du Valais, le simple avant le complet (D-036). Utile comme cave de référence et pour des projets sur mesure plus tard.
 
 ## Offre
 - **Vins :** gammes Les Classiques, Les Perlines, Trésors de Famille, Les Tonneliers, Les Domaines des Grands Murs, plus Porte de Novembre, Vins des Chevaliers, Sherpa, Lux Vina. Produits phares : Fendant Les Murettes (depuis 1921), Dôle des Monts (aussi en rosé et en bio). Label Bio Suisse sur une partie des vins. — [gilliard.ch](https://gilliard.ch/fr/), [swisswinevalais.ch](https://swisswinevalais.ch/en/taste/wineries/maison-gilliard)
@@ -54,7 +54,7 @@ sources_maj: 2026-11-30
 
 ## Besoins probables (hypothèses)
 1. *Hypothèse :* faible besoin d'externaliser le bureau : l'équipe marketing et l'outillage (webshop, newsletter, réservations en ligne) existent déjà. Elle recrute pourtant un poste « marketing et vente B2C » : signe que le volume de travail au bureau est réel, même ici.
-2. *Hypothèse :* intérêt possible pour des agents sur mesure (réponses aux avis Google dans 4 langues, la moitié restant sans réponse ; service client du webshop sur les livraisons ; demandes de groupes et d'entreprises ; contenu en allemand) : segment « grandes structures, projets sur mesure » de D-009, donc plus tard.
+2. *Hypothèse :* intérêt possible pour des agents sur mesure (réponses aux avis Google dans 4 langues, la moitié restant sans réponse ; service client du webshop sur les livraisons ; demandes de groupes et d'entreprises ; contenu en allemand) : projets sur mesure, donc plus tard.
 3. *Hypothèse :* bonne cave étalon pour comparer ce que les petites caves n'ont pas (webshop, offres œnotouristiques packagées, présence sur 5 plateformes).
 
 ## Notes de Sam

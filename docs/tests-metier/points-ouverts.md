@@ -31,7 +31,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 |---|---|---|
 | « Proposer le texte » échoue sans rien dire sur une offre déjà en ligne | Fiche d'une offre | La PR 172 montre maintenant l'échec : à revoir à l'écran |
 | Une cave validée à la main n'est pas prévenue, et ses messages retenus attendent l'action suivante ou la tâche du soir | `pnpm cave:valider` | Avant la première cave hors registre |
-| Aucun geste pour proposer une autre heure : « Modifier » puis « Confirmer » ne dit rien du changement | Demande en attente | Bloc 2 de la v2 ([[produit/v2]]) : attend la première cave (D-181) |
+| Aucun geste pour proposer une autre heure : « Modifier » puis « Confirmer » ne dit rien du changement | Demande en attente | Après le cœur de la v2 ([[produit/v2]], D-188) : attend la première cave (D-181) |
 | Une adresse corrigée ne fait pas repartir un message déjà envoyé à la mauvaise, sans bouton « Renvoyer » | Fiche | Un bouton « Renvoyer la confirmation » servirait aussi au carnet recopié. Absent de la référence : attend une cave qui bute |
 | Le visiteur change l'heure du même jour, pas la date ni le nombre | Lien personnel | À cadrer avec la cave pilote |
 | Une demande reçue après la tâche du soir (vers 18 h en hiver, 19 h en été) pour le lendemain : seulement l'alerte immédiate et « À faire ». Plus tôt, le résumé du soir la dit, ou la relance de la veille si le résumé est coupé (D-184) | Alertes à la cave | L'alerte sur le téléphone (E4.7) y répondra. Rien d'autre à coder |
