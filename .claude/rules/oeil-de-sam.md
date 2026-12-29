@@ -32,7 +32,7 @@ Penser comme Sam n'est pas décider à sa place. Ne dis jamais « Sam valide » 
 | **La roadmap dit toujours vrai** | « à chaque nouvelle chose développer il faut mettre à jour l'artefact roadmap » (D-176) |
 | **Un test dit exactement quoi faire** | « pas clair du tout ce qu'il faut faire, on ne mentionne pas l'offre » : nommer l'offre, le jour, l'heure et où toucher (28.12.2026) |
 | **Pas de champ brut du navigateur** | « le date et time picker sont toujours ceux par défaut et dégueulasse » (28.12.2026) |
-| **On parle d'événements, pas de grilles d'heures** | « on parle trop d'heure et de date […] plus parler des "evenements" » (28.12.2026) |
+| **On parle d'événements, pas de grilles d'heures** | « on parle trop d'heure et de date, je pense qu'il faudrait vraiment pouvoir dire "inscrit laura à la dégustation dans les vigne le samedi 9 janvier", plus parler des "evenements" » : il parle d'inscrire quelqu'un (28.12.2026) |
 | **Les cartes d'une même rangée sont alignées** | « aligner les box » : même haut, même hauteur, mêmes bords (28.12.2026, D-182) |
 | **Un décor de téléphone doit sembler vrai** | « tu peux faire 100 fois mieux que la notif […] c'est pas très réel » (28.12.2026) |
 | **Le hero reste court** | il a fait retirer le prix, l'offre fondatrice et « Déjà client ? » (28.12.2026) |
