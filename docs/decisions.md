@@ -1278,7 +1278,7 @@ maj: 2026-12-29
 **Limites :** besoins venus de Sam, des agents testeurs ou supposés. Les signaux de départ sont des seuils choisis par l'agent.
 **Précise :** D-150 (point 1, quand dessiner le souvenir), D-152 (point 5), D-154, D-166 et D-170 (point 3).
 **Décidé par :** Sam pour les points 1 et 2 : il a choisi « Oui, mais rien avant la première cave » sur une carte qui disait « La v2 est fixée, aucun code ne part avant les retours de la première cave » (28.12.2026). La page jointe proposait aussi la v3 et la priorité aux demandes de la cave. Agent pour les seuils, l'ordre des règles au point 2, le moment du souvenir (point 4) et le point 5.
-**Statut :** active
+**Statut :** active, sauf la liste des blocs (point 1) : voir D-188
 
 ## D-182 · 28.12.2026 · Vitrine : hero court, cartes alignées, deux téléphones, film en « French touch »
 **Décision :** (1) Le hero garde le titre, la phrase, « Ouvrir ma cave » et « Voir une démo » ; le prix, l'offre fondatrice et « Déjà client ? » en sortent. Les deux premiers restent dans la section Prix et à l'appel final, la connexion dans la barre et le pied de page. (2) Les cartes d'une même rangée ont le même haut, la même hauteur et les mêmes bords : message et réponse de l'assistant, étapes de « Où va EnCave », forfaits. Un test le vérifie. (3) La section démo montre deux téléphones : le visiteur réserve, puis l'écran verrouillé du vigneron s'allume avec l'alerte par e-mail, dont l'expéditeur (le nom de la cave) et l'objet (`rendreAlerte`) sont ceux de la vraie. Les deux bulles posées sur l'écran disparaissent. (4) Le film de `/demo` prend la disco « French touch » choisie par Sam pour le film des vignerons ; la voix reste. Titres dans la police du logo, bouton de fin « Ouvrir ma cave » à la place de « Essayer la démo », qui n'existe plus (D-106).
@@ -1324,4 +1324,12 @@ maj: 2026-12-29
 **Alternatives écartées :** construire tout de suite ; garder l'idée pour plus tard ; encaisser le vin dans EnCave ; un pourcentage sur les ventes.
 **Précise :** D-181 (rien à coder avant la première cave), D-185 (l'agent reste le moyen ; le résultat à montrer est la bouteille vendue).
 **Décidé par :** Sam (maquette puis essai), agent (contenu de la maquette et seuils de l'essai)
+**Statut :** active
+
+## D-188 · 29.12.2026 · La v2 a la vente après la visite en son cœur
+**Décision :** (1) La v2 tient en deux blocs, bâtis sur la v1 : la vente de bouteilles après la visite (D-187) et l'alerte sur le téléphone. (2) La vente se code après l'essai chez la première cave. (3) Les autres blocs de D-181 viennent après la v2, avec les mêmes signaux ; le souvenir de dégustation (D-154) se fond dans le message du lendemain. (4) Elle s'appelle « De la visite à la bouteille » (choix de l'agent). Détail : [[produit/v2]].
+**Pourquoi :** Sam, 29.12.2026 : « on construit sur ce qui existe déjà aujourd'hui dans la v1. On va faire la v2 du coup, non? », puis « Oui, et coder après l'essai » sur la carte. Ce qui rapporte à une cave, ce sont les bouteilles.
+**Alternatives écartées :** coder la vente tout de suite ; l'ajouter comme septième bloc à la v2 de la veille.
+**Précise :** remplace la liste de D-181 (point 1) et lève son point 5 pour la maquette de la vente ; garde ses points 2 à 4. Avance une part d'E17, prévue au rang 4.
+**Décidé par :** Sam (points 1 à 3), agent (seuils, nom)
 **Statut :** active

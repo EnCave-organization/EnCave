@@ -44,7 +44,7 @@ maj: 2026-12-29
 - [ ] **Film de la page `/demo`** : musique changée le 28.12.2026, Sam trouve le reste bien (D-182). Il montre des e-mails qui partent (vrai seulement après le passage en réel) et l'assistant qui lit un e-mail reçu (la liaison n'est pas ouverte : la cave colle le message). Au prochain changement d'écran, `scripts/demo-video/capturer.mjs` ne passe plus la connexion (bouton et cases du code renommés) : reprendre celle de `scripts/video-du-jour/telephone.mjs`.
 - [ ] **Alertes à la cave par WhatsApp** (E4.4, D-065) : pas codées, après l'application Meta.
 - [ ] **Paiement en ligne d'une offre que la cave valide elle-même** (reste d'E8, D-079) : quand une cave le demande.
-- [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien. Bloc 3 de la v2 : pas avant les retours de la première cave (D-181).
+- [ ] **Assistant de la cave (D-143)** : modifier et annuler une réservation, fermer des jours, par une fiche à valider ; aujourd'hui il donne le lien. Après la v2, avec les retours de la première cave (D-181, D-188).
 - [ ] **Assistant** : recevoir les e-mails des caves par transfert (E6.1, D-178), quand une cave le demande ; mesurer la lecture sur 100 vraies demandes (H-21).
 - [ ] **Suite de la refonte (D-091)** : vignette 96 px et nom de cave 26 px (spec 3.22).
 - [ ] **Restes des campagnes de test** : [[tests-metier/points-ouverts]].
@@ -69,7 +69,6 @@ maj: 2026-12-29
 - **Le dépôt GitHub est public** (constaté le 27.12.2026) : code, stratégie et fiches des caves sont lisibles par tous, et tout compte GitHub peut télécharger les sauvegardes chiffrées de la base. Recommandation : le passer en privé avant la première cave, juste après Vercel Pro (le plan gratuit ne déploie pas un dépôt privé d'organisation).
 - **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Page d'accueil, offre et prix (29.12.2026, D-185, D-186) :** valider la [nouvelle page](https://claude.ai/artifact/96tdba96tkZUFpwc8aM6zx) ; choisir le prix (recommandé : une formule avec l'agent à 99 CHF, [analyse](https://claude.ai/artifact/Xduhi2C3bfbXJEBhRSTcn8)) ; confirmer le retrait du garde-fou 6 et la région (Valais et Suisse romande, ou toute la Suisse). Avant encave.ch : les e-mails en réel, sinon « Essayer gratuitement » ne mène nulle part pour un inconnu.
-- **La v2 ([[produit/v2]]) :** mettre la vente après la visite en son centre, avec l'alerte, et dire quand la coder (carte du 29.12.2026, D-187). D'ici là, D-181 vaut telle quelle.
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
 - **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
@@ -151,6 +150,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Nouvelle page prête en code, jugée par quatre agents experts, pas encore validée par Sam ni fusionnée (D-185). Plus de « Sam » ni de rappel. Rien ne change dans l'application.
 - Concurrents ratés par nos études : anny, Wineriz, Lueira ([[hypotheses]]). Offre et prix analysés par cinq agents, réponse de Sam attendue (D-186).
 - Vendre des bouteilles après la visite : maquette cliquable faite, essai à la main écrit, rien de codé (D-187).
+- La v2 change : la vente après la visite et l'alerte en font le cœur, le reste vient après ([[produit/v2]], D-188).
 
 ### 28.12.2026 — Une demande sans réponse se rappelle avant la visite
 - La cave n'est plus relancée pour une visite déjà passée. Si elle a coupé le résumé du soir, elle est relancée la veille (D-184).
