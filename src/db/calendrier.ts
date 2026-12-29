@@ -262,7 +262,8 @@ export function retirerDateOffre(caveId: string, offreId: string, dateId: string
     async (tx) => {
       const [d] = await tx.select().from(offreDates).where(and(eq(offreDates.id, dateId), eq(offreDates.offreId, offreId)));
       if (!d) throw new OffreIntrouvable();
-      if ((await reservationsTenues(tx, offreId, d.date, d.heure)).length) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.dateReservee);
+      // Page de paiement refermée : ce visiteur ne viendra pas, la date peut partir sans attendre la tâche du soir.
+      if ((await reservationsTenues(tx, offreId, d.date, d.heure)).some((r) => !r.jamaisPayee)) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.dateReservee);
       await tx.delete(offreDates).where(eq(offreDates.id, dateId));
       await noter(tx, caveId, "offre", offreId, "date_retiree", { date: d.date, heure: d.heure });
     },

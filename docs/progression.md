@@ -148,6 +148,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 29.12.2026 — Une cave validée est prévenue, un paiement interrompu se reprend
+- « Valider la cave » envoie un e-mail à la cave et fait partir ses messages retenus. Avant, elle n'apprenait rien.
+- Le visiteur qui dépasse les 15 minutes de paiement peut reprendre sa réservation s'il reste de la place (D-195). Une date d'événement n'est plus bloquée jusqu'au soir par un paiement abandonné. Pas essayé : une vraie page Stripe.
+- Retiré des points ouverts : `/#prix`, qui s'ouvre au bon endroit depuis la nouvelle page d'accueil.
+
 ### 29.12.2026 — Deux visites qui se chevauchent, et les paiements abandonnés
 - Quand la cave note une visite qui en chevauche une autre de la même offre, l'écran le dit, sans rien bloquer. Deux heures que la cave a prévues elle-même ne déclenchent rien.
 - Un paiement en ligne abandonné ne fait plus croire à un doublon, une fois la page de paiement refermée, et ne cache plus la carte du premier jour. Le résumé du soir l'ignorait déjà : la liste disait faux.
@@ -174,14 +179,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Premier point du lot 3, maquette validée telle quelle par Sam, puis développée (D-194). La cave voit qui tombe un jour fermé, écrit à tous en une fois dans leur langue, et note ses appels. L'envoi n'annule et ne rembourse rien.
 - Un visiteur prévenu ne reçoit plus le rappel de la veille pour un jour fermé. Pas vérifié : une vraie boîte e-mail, l'allemand et l'anglais par un natif.
 
-### 29.12.2026 — Premier passage du ménage du code
-- Les quatre tests instables de la dette sont réglés : deux réparés à la cause (glisser une réservation, recherche « ü » sur un Postgres en locale C), deux qui l'étaient déjà.
-- Vitesse des pages : 71 et 116 ms de médiane sur le terrain local, pour 300 ms de budget.
-- Code mort retiré : des styles, trois exports et deux fonctions que seuls des tests appelaient. 40 écrans comparés avant et après, à 390 et 1280 px : aucun changement visible. Les composants `ec-…` pas encore utilisés restent : ils appartiennent au design system.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 29.12.2026 — Premier ménage du code : quatre tests instables réglés, code mort retiré sans changement visible, pages à 71 et 116 ms de médiane pour 300 ms de budget (PR 236, 237).
 - 28.12.2026 — Une demande sans réponse se rappelle avant la visite, jamais après (D-184).
 - 28.12.2026 — L'alerte de panne ne bloque plus les réservations quand la base est figée ; un paiement abandonné est rangé dans « Annulées » et n'est plus compté ; la règle des formulaires envoyés deux fois est notée (D-183).
 - 28.12.2026 — Le dev est en production : encave.ch a reçu les PR 210 à 227 (PR 229), une migration, sauvegarde restaurée à l'identique. **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord). Leçon : un navigateur automatique y reçoit un contrôle anti-robot (403) ; regarder avec le navigateur de Sam, ou `curl` en lisant le contenu, car une cave introuvable répond 200.
