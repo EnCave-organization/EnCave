@@ -1308,7 +1308,7 @@ maj: 2026-12-29
 **Pourquoi :** Sam a refusé trois versions (« tout le monde réserve en ligne, c'est quoi notre plus-value ») et choisi « L'agent qui fait le bureau » le 29.12.2026, à 0 h 26. Anny.co, Wineriz et Lueira vendent déjà réservation et IA aux domaines : ce qui peut nous distinguer est la voix, le français et le métier, à confirmer avec de vraies caves. Écartés : la vente de vin après la visite (recommandée par l'agent), la réservation en ligne comme promesse, un formulaire de rappel.
 **Précise :** D-094 (la ligne « petites caves », qui menait à Sam, quitte la page), D-095 (vouvoiement remplacé par le tutoiement), D-103 (le film n'est plus relié depuis l'accueil), D-182.
 **Décidé par :** Sam (points 1, 2, 3 et 5), agent (point 4)
-**Statut :** active ; la page validée est celle de D-193, qui remplace l'essai du premier écran (point 4)
+**Statut :** active ; la page validée est celle de D-193, qui remplace l'essai du premier écran (point 4) et retire de la page l'IA des prochaines années (point 2)
 
 ## D-186 · 29.12.2026 · L'objectif de 10 000 CHF par mois ne guide plus les prix ; cap sur un écosystème
 **Décision :** (1) Les prix ne se calculent plus à partir d'un objectif de revenu. (2) L'horizon à cinq ans : **un écosystème pour les caves et l'IA, en Valais et en Suisse romande.** (3) Deux marques : EnCave, et Sam expert IA.
