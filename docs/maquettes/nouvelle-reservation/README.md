@@ -43,6 +43,7 @@ Pour une date lointaine, le toucher gagné vient du calendrier, qui s'ouvre apr�
 - **La base ne change pas.** Un rendez-vous choisi poste les mêmes champs : `offre`, `date`, `heure`, `libre`, `forcer`, `soumission`.
 - **Les dates** : `joursOuverts` puis `creneauxDuJour` pour chacun des sept jours, dans le navigateur (`calendrier` y est déjà). Borne à passer : `dernierJour`, pas l'horizon des visiteurs, sinon un événement à date unique plus lointain n'aurait aucune date. « Prendre plutôt » cherche dans les mêmes données. Mesurer l'affichage avant et après (D-057) : c'est sept fois plus de calcul qu'aujourd'hui, plus une première date par événement.
 - **Une ligne par date, ou une ligne par jour** : la seconde dès qu'un des jours affichés a plus d'une heure.
+- **La ligne d'un événement annonce la date que son toucher prendra**, jamais une autre.
 - **Changer d'événement** garde le jour s'il y a lieu ce jour-là ; sinon, la première date qui a assez de places. Changer le nombre de personnes ne déplace jamais la date.
 - **États d'une heure** : la maquette montre « complet » et « hors horaire ». Garder aussi `ETATS_FERMES` (bloqué, fermé, occupé, passé) et leurs messages.
 - **Hors horaire** : l'avertissement « reste ouvert en ligne » et celui des visites qui se chevauchent restent.

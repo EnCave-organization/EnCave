@@ -972,7 +972,7 @@ const total = () => { const o = offre(); return o.prix === null ? null : o.prix 
 const trou = (t) => `<span class="nr-trou">${t}</span>`;
 const quandPhrase = () => E.date && E.heure ? `<b>${quand(E.date, E.heure)}</b>` : `${E.date ? `<b>${date(E.date)}</b>` : trou("quel jour ?")} à ${E.heure ? `<b>${heure(E.heure)}</b>` : trou("quelle heure ?")}`;
 const phrase = (debut = "Inscrire") => `${debut} ${E.nom.trim() ? `<b>${h(E.nom.trim())}</b>` : trou("qui ?")} ${aLa(offre().nom)}, ${quandPhrase()}, <b>${pers()}</b>.`;
-const prochain = (o) => { if (surDemande(o)) return "Sur demande"; const [d, x] = premier(o); return d ? maj(`${d === plus(AUJ, 1) ? "demain" : long(d)} à ${heure(x)}`) : "Aucune date"; };
+const prochain = (o) => { if (surDemande(o)) return "Sur demande"; const [d, x] = premier(o, E.date); return d ? maj(`${d === plus(AUJ, 1) ? "demain" : long(d)} à ${heure(x)}`) : "Aucune date"; };
 function evenements() {
   const l = E.offres.length > EV_MONTRES && !E.toutes ? E.offres.filter((o, n) => n < EV_MONTRES - 1 || o.id === E.offre) : E.offres, reste = E.offres.length - l.length;
   return `<fieldset class="ec-field nr-ev"><legend class="ec-label">Événement</legend><div class="nr-liste">${l.map((o) => `<label class="nr-ligne est-ev"><input type="radio" name="ev" value="${o.id}" ${o.id === E.offre ? "checked" : ""}><b>${h(o.nom)}</b><small>${o.id === E.offre && !surDemande(o) ? (E.date && E.heure ? maj(`${E.date === plus(AUJ, 1) ? "demain" : long(E.date)} à ${heure(E.heure)}`) : "Heure à choisir") : prochain(o)}</small></label>`).join("")}</div>
@@ -1168,8 +1168,8 @@ const FAITS = {
   min: (x) => { F.heure = `${F.heure.slice(0, 2)}:${x}`; peindreFeuille(); document.querySelector(`#feuille [data-fait=min][data-id="${x}"]`).focus(); },
   "prendre-heure": () => { prendre(E.date, F.heure); $("feuille").close(); etape(E.date ? "fait" : "quand"); },
   suivant: (id) => { prendre(...id.split("|")); etape("fait"); },
-  moins: (k) => { E[k]--; E.forcer = false; plafonner(); peindre(); },
-  plus: (k) => { E[k]++; E.forcer = false; peindre(); },
+  moins: (k) => { E[k] = Math.max(k === "adultes" ? 1 : 0, E[k] - 1); E.saisi = true; E.forcer = false; plafonner(); peindre(); },
+  plus: (k) => { E[k]++; E.saisi = true; E.forcer = false; peindre(); },
   enregistrer: () => {
     if (!E.nom.trim()) { $("nom").focus(); return rappel("Il manque le nom du visiteur."); }
     E.vue = "fiche"; courant = S.find((s) => s.id === "apres"); history.pushState(null, "", "#apres"); barre(); peindre(true); toast(messageFin());
@@ -1178,7 +1178,7 @@ const FAITS = {
 };
 /* Jamais plus d'options que de personnes, comme `quantiteOption`. */
 function plafonner() { for (const k in E.options) E.options[k] = Math.min(E.options[k], personnes()); }
-const compter = (t) => { const n = parseInt(t.value, 10); if (n >= (t.id === "adultes" ? 1 : 0) && n < 1000 && n !== E[t.id]) { E[t.id] = n; E.forcer = false; } };
+const compter = (t) => { const n = parseInt(t.value, 10); if (n >= (t.id === "adultes" ? 1 : 0) && n < 1000 && n !== E[t.id]) { E[t.id] = n; E.saisi = true; E.forcer = false; } };
 /* Quitter un nombre en touchant un bouton : on redessine après ce toucher, sinon le bouton disparaît dessous. */
 let appui = false, attend = false;
 document.addEventListener("mousedown", () => { appui = true; }, true);
@@ -1192,7 +1192,7 @@ document.addEventListener("click", (e) => {
   if (r) {
     const doigt = e.detail > 0 || r.dataset.doigt; delete r.dataset.doigt;
     if (r.name === "ev" && r.value === E.offre) return doigt ? etape("quand") : undefined;
-    if (r.name === "ev") { E.offre = r.value; const o = offre(), sd = surDemande(o); E.options = {}; if (personnes() < o.min && sd) E.adultes = o.min; if (sd) prendre("", ""); else prendre(...premier(o, E.date)); return doigt ? etape("quand") : peindre(); }
+    if (r.name === "ev") { E.offre = r.value; const o = offre(), sd = surDemande(o); E.options = {}; if (!E.saisi && !courant.cas.adultes && !E.enfants) E.adultes = Math.min(o.max, Math.max(2, o.min)); if (sd) prendre("", ""); else prendre(...premier(o, E.date)); return doigt ? etape("quand") : peindre(); }
     prendre(...r.value.split("|")); return doigt ? etape("fait") : peindre();
   }
   const lab = e.target.closest?.(".nr-ligne,.nr-h"); if (lab) { lab.querySelector("input").dataset.doigt = "1"; return; }
