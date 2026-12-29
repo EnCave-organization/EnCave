@@ -35,7 +35,7 @@ maj: 2026-12-30
 **Agents**
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est fait (maquette validée par Sam le 29.12.2026, D-194). « Parler d'événements plutôt que d'heures » : « Nouvelle réservation » est codée d'après la maquette validée par Sam (D-196) ; l'agenda et la création d'offre en sont encore à l'heure. Restent l'aide qui répond à tout, et un accès bien visible à « EnCave sur son site ».
+- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est fait (maquette validée par Sam le 29.12.2026, D-194). « Parler d'événements plutôt que d'heures » : « Nouvelle réservation » est codée d'après la maquette validée par Sam (D-197) ; l'agenda et la création d'offre en sont encore à l'heure. Restent l'aide qui répond à tout, et un accès bien visible à « EnCave sur son site ».
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. La suite est la v2 ([[produit/v2]], D-181) : rien à coder avant les retours de la première cave.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -118,6 +118,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
+- Instagram : la séparation entre l'agent qui lit le web et le chef de cave qui publie tient par consigne, pas par les outils (PR 247). À durcir si le compte grandit : un petit script qui envoie seulement un média et une légende inchangés depuis l'accord.
 - Deux fermetures qui se chevauchent : une même réservation est à prévenir sous chacune, la cave peut donc écrire deux fois au même visiteur. Accepté (D-194), à revoir si une cave le signale.
 - Une fermeture ne se modifie pas : la retirer puis la recréer oublie qui était prévenu, y compris au téléphone. La confirmation le dit. Pouvoir changer les dates d'une fermeture réglerait ce cas.
 - Une fois « prévenir d'une fermeture » utilisé, ne pas revenir à un déploiement plus ancien : l'ancien code ne connaît pas ce message et bloquerait les envois de la cave.
@@ -149,8 +150,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 30.12.2026 — Inscrire quelqu'un à un événement : le code
-- « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; une phrase dit ce qui va être inscrit et revient dans le message de fin (D-196). « Modifier » prend la même liste de dates.
+- « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; une phrase dit ce qui va être inscrit et revient dans le message de fin (D-197). « Modifier » prend la même liste de dates.
 - Trouvé à la relecture et corrigé : en modification, une heure pouvait partir sur le mauvais jour ; en revenant de l'agenda, l'ancien créneau restait. Pas vérifié : un vrai téléphone, un lecteur d'écran.
+
+### 29.12.2026 — Un responsable des réseaux sociaux
+- Agent `responsable-reseaux` (D-196), avec son bureau dans la factory. Le compte @encaveapp publie chaque jour depuis le 29.12.2026 ; calendrier et journal dans les fichiers du projet, `reseaux/`.
+- Règle de Sam : pas de vidéo sans lien avec le vin et EnCave.
 
 ### 29.12.2026 — Inscrire quelqu'un à un événement : la maquette
 - « Nouvelle réservation » redessinée : l'événement, puis une de ses dates, et une phrase à relire au client (`docs/maquettes/nouvelle-reservation/`). Sam l'a validée telle quelle le soir même.
@@ -160,11 +165,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - « Valider la cave » envoie un e-mail à la cave et fait partir ses messages retenus. Avant, elle n'apprenait rien.
 - Le visiteur qui dépasse les 15 minutes de paiement peut reprendre sa réservation s'il reste de la place (D-195). Une date d'événement n'est plus bloquée jusqu'au soir par un paiement abandonné. Pas essayé : une vraie page Stripe.
 - Retiré des points ouverts : `/#prix`, qui s'ouvre au bon endroit depuis la nouvelle page d'accueil.
-
-### 29.12.2026 — Deux visites qui se chevauchent, et les paiements abandonnés
-- Quand la cave note une visite qui en chevauche une autre de la même offre, l'écran le dit, sans rien bloquer. Deux heures que la cave a prévues elle-même ne déclenchent rien.
-- Un paiement en ligne abandonné ne fait plus croire à un doublon, une fois la page de paiement refermée, et ne cache plus la carte du premier jour. Le résumé du soir l'ignorait déjà : la liste disait faux.
-- La file « pack premières caves » n'a plus que des lignes qui attendent Sam.
 
 ### 29.12.2026 — L'accueil autour de l'agent, l'offre et les prix revus
 - Première version de la nouvelle page, jugée par quatre agents experts, remplacée le jour même par celle de D-193 (D-185). Plus de « Sam » ni de rappel. Rien ne change dans l'application.
@@ -182,7 +182,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
-- 29.12.2026 — Sept personas à appeler pour un avis, dont trois agents inspirés de prises de parole publiques (D-189, [[recherche/personas]]).
+- 29.12.2026 — L'écran avertit de deux visites de la même offre qui se chevauchent, sans rien bloquer ; un paiement en ligne abandonné ne fait plus croire à un doublon.
+- 29.12.2026 — Sept personas à appeler pour un avis (D-189, [[recherche/personas]]), dont trois agents inspirés d'entrepreneurs, d'après leurs vidéos et publications seulement.
 - 29.12.2026 — Prévenir les visiteurs d'une fermeture, maquette validée par Sam puis codée (D-194). Pas vérifié : une vraie boîte e-mail, l'allemand et l'anglais par un natif.
 - 29.12.2026 — Premier ménage du code : quatre tests instables réglés, code mort retiré sans changement visible, pages à 71 et 116 ms de médiane pour 300 ms de budget (PR 236, 237).
 - 28.12.2026 — Une demande sans réponse se rappelle avant la visite, jamais après (D-184).

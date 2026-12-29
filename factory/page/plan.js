@@ -12,7 +12,7 @@ export const SALLES = {
   pause: { x: 9.1, z: 6.5, l: 9.4, p: 6.4, sol: "#7c3b34", texte: [9.1, 6.55] },
 };
 
-const BUREAUX_PLATEAU = [0.7, 6].flatMap((z) => [-12, -8.5, -5, -1.5].map((x) => [x, z]));
+const BUREAUX_PLATEAU = [0.7, 6].flatMap((z) => [-12, -9, -6, -3, 0].map((x) => [x, z]));
 const BUREAUX_CONTROLE = [6, 9.1, 12.2].map((x) => [x, 0.2]);
 const TABLES_PAUSE = [[6.3, 4.8], [9.3, 4.8], [6.3, 8.4], [9.3, 8.4]];
 export { TABLES_PAUSE };

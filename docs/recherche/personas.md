@@ -12,7 +12,7 @@ Demandés par Sam le 29.12.2026 (D-189). Chacun est un agent dans `.claude/agent
 | `vigneron-seul` | Est-ce qu'une petite cave achète, à quel prix, avec quels mots | Tester l'application au téléphone : c'est `vigneron-novice` |
 | `directeur-grande-cave` | Vendre à une maison comme Provins ou Gilliard, chiffres, risques | Une cave d'une ou deux personnes |
 | `vendeur-vin` | Appel, rendez-vous, objections, vente en cave et suite d'une visite | Écrire une page web |
-| `marketeur-vin` | Page, message, contenu, mesure, acquisition | Choisir ce qu'on construit : c'est `directeur-produit` |
+| `marketeur-vin` | Page, message, contenu, mesure, acquisition | Choisir ce qu'on construit : c'est `directeur-produit` ; tenir Instagram : c'est `responsable-reseaux` |
 | `yomi-denzel` | Trouver le vrai blocage, prospecter, clarifier l'offre | Placements, promesses de revenus |
 | `oussama-ammar` | Tester si quelqu'un en veut, modèle d'affaires, prix, aller vite | Levée de fonds, droit, placements |
 | `anthony-bourbon` | Rentabilité, taille du marché, exécution, prise de parole | Fiscalité, politique, placements |

@@ -31,7 +31,7 @@ Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la mê
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-File vide. P2, « Nouvelle réservation » par événement, est codé le 30.12.2026 (D-196). Tranches suivantes possibles, à cadrer par le `directeur-produit` : parler d'événements dans l'agenda et dans la création d'une offre.
+File vide. P2, « Nouvelle réservation » par événement, est codé le 30.12.2026 (D-197). Tranches suivantes possibles, à cadrer par le `directeur-produit` : parler d'événements dans l'agenda et dans la création d'une offre.
 
 Le reste de la suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
