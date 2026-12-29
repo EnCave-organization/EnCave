@@ -1309,3 +1309,11 @@ maj: 2026-12-29
 **Alternatives écartées :** un seul agent qui joue tous les rôles (les avis se mélangent) ; des skills (pas de contexte isolé, donc des avis qui s'influencent) ; un ton qui imite les vraies personnes (caricature, et risque de faux propos dans un dépôt public).
 **Décidé par :** Sam pour les sept personas ; agent pour les règles, les sources et les modèles
 **Statut :** active
+
+## D-191 · 29.12.2026 · Prévenir d'une fermeture : une ligne par visiteur, vérifiée au moment d'envoyer
+**Décision :** (1) Sam valide la maquette telle quelle. (2) Pour chaque fermeture et chaque réservation, une seule ligne dit qui est prévenu, comment et pour quelle date : c'est elle qui empêche un double envoi. (3) L'application revérifie juste avant d'envoyer que la fermeture existe encore et que la visite n'a pas bougé. (4) Un visiteur prévenu ne reçoit pas le rappel de la veille ; les autres le gardent, car une cave peut fermer et accueillir un groupe déjà inscrit. (5) La phrase « Répondez à cet e-mail » ne fait pas partie du modèle que la cave peut réécrire : sans e-mail de la cave, elle donne le téléphone. (6) La page du visiteur prévenu dit « Nous sommes fermés le jour de votre visite ».
+**Pourquoi :** au test du 28.12.2026, l'écran disait « 3 réservations ces jours-là : à prévenir » et laissait la cave se débrouiller. Un message faux (« nous sommes fermés » après une réouverture) ferait plus de tort que pas de message.
+**Alternatives écartées :** annuler et rembourser d'office (la cave décide) ; verrouiller les réservations pendant l'envoi (attente croisée avec une saisie en cours, D-126) ; supprimer le rappel de tous les visiteurs d'un jour fermé.
+**Précise :** D-156 (mot de la cave envoyé tel quel).
+**Décidé par :** Sam (point 1) ; agent (points 2 à 6)
+**Statut :** active

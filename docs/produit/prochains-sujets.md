@@ -33,7 +33,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 
 | | Quoi | Peut partir |
 |---|---|---|
-| P1 | Prévenir les visiteurs d'une fermeture (lot 3 du test de Sam, étape 5.7) | [maquette](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR) validée par Sam le 29.12.2026, en développement |
+| P1 | Prévenir les visiteurs d'une fermeture (lot 3 du test de Sam, étape 5.7) | [maquette](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR) validée par Sam le 29.12.2026, développée (D-191) |
 
 **P1, le cadrage (29.12.2026).** La cave ferme et trois réservations tombent dans ces jours. L'écran dit « à prévenir » et la laisse ouvrir chaque fiche. La maquette montre un bouton sur la fermeture, la liste et le message avant l'envoi, puis « Prévenu le… » sur chaque ligne. Un visiteur sans e-mail reste « à appeler ». Source et règles pour le codeur : `docs/maquettes/prevenir-fermeture/`.
 - **D'où on le sait :** le test de Sam du 28.12.2026. Supposé : qu'une cave ferme alors qu'elle a déjà des réservations.
