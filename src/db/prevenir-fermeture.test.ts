@@ -6,17 +6,20 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq, sql } from "drizzle-orm";
 import type { Email } from "@/connecteurs/brevo/client";
+import { etatPrevenu } from "@/domaine/calendrier/prevenir";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
-import { configEnvoi, ERREUR_PREVENU, TENTATIVES_MAX } from "@/domaine/notifications/regles";
+import { configEnvoi, ERREUR_PREVENU, rendreMessageVisiteur, TENTATIVES_MAX } from "@/domaine/notifications/regles";
 import { creerBaseDeTest } from "./base-de-test";
-import { ajouterFermeture, retirerFermeture } from "./calendrier";
+import { ajouterFermeture, chargerCalendrier, retirerFermeture } from "./calendrier";
 import { avecCave, type Base } from "./client";
 import { lireParJeton } from "./lien-personnel";
 import { migrer } from "./migrer";
 import { envoyerPourCave, preparerSoir } from "./notifications";
 import { trouverCave, type Cave } from "./offres";
-import { annulerReservation } from "./reservations";
-import { caves, fermetures, fermeturesPrevenus, messagesVisiteur, offres, offreTextes, reservations, visiteurs } from "./schema";
+import { annulerAppel, lirePrevenir, noterAppel, prevenirVisiteurs, reessayerPrevenir } from "./prevenir-fermeture";
+import { reglerMessage } from "./jour";
+import { annulerReservation, lireReservation } from "./reservations";
+import { caves, fermetures, fermeturesPrevenus, messagesVisiteur, offres, offreTextes, paiements, reservations, visiteurs } from "./schema";
 
 const MAINTENANT = new Date("2026-12-01T08:00:00Z");
 const CONGES = { du: "2027-01-11", au: "2027-01-17", motif: "Congés" };
@@ -76,12 +79,12 @@ async function envoyer(cave: Cave, maintenant = MAINTENANT, refuser = false) {
   return partis;
 }
 
-/** Ce que l'action de la cave écrit pour un visiteur prévenu par e-mail. */
-const preparer = (cave: Cave, fermetureId: string, reservationId: string, date = "2027-01-15") =>
-  avecCave(cave.id, async (tx) => {
-    const [m] = await tx.insert(messagesVisiteur).values({ caveId: cave.id, reservationId, type: "fermeture", langue: "fr", details: { date, heure: "19:00", mot: "" } }).returning({ id: messagesVisiteur.id });
-    await tx.insert(fermeturesPrevenus).values({ caveId: cave.id, fermetureId, reservationId, date, moyen: "email", messageId: m.id });
-  }, b);
+const parEmail = (email: string | null) => !!email;
+const prevenir = (cave: Cave, fermetureId: string, ids: string[], mot = "", maintenant = MAINTENANT) => prevenirVisiteurs(cave.id, fermetureId, ids, mot, parEmail, maintenant, b);
+const preparer = (cave: Cave, fermetureId: string, id: string) => prevenir(cave, fermetureId, [id]);
+/** L'état de chaque visiteur, comme l'écran Fermetures le montre. */
+const etats = async (cave: Cave) =>
+  Object.fromEntries((await chargerCalendrier(cave.id, b, { fermeesDes: MAINTENANT })).fermees.map((r) => [r.nom, etatPrevenu(r, r.note, parEmail(r.email))]));
 
 describe("l'envoi : le message a encore un sens au moment de partir", () => {
   it("part une seule fois, avec la date et sans fichier d'agenda", async () => {
@@ -139,7 +142,7 @@ describe("le rappel de la veille", () => {
     const { cave, reserver } = await nouvelleCave();
     const f = await fermer(cave);
     const id = await reserver();
-    await avecCave(cave.id, (tx) => tx.insert(fermeturesPrevenus).values({ caveId: cave.id, fermetureId: f, reservationId: id, date: "2027-01-15", moyen: "telephone" }), b);
+    await noterAppel(cave.id, f, id, MAINTENANT, b);
     expect(await preparerSoir(cave, VEILLE, b)).toMatchObject({ rappels: 0 });
   });
 
@@ -178,6 +181,163 @@ describe("le rappel de la veille", () => {
     await envoyer(cave, VEILLE, true);
     await preparer(cave, f, id);
     expect((await envoyer(cave, VEILLE)).map((e) => e.sujet)).toEqual([expect.stringContaining("Nous sommes fermés")]);
+  });
+});
+
+describe("prévenir : un seul message par visiteur, à ceux qui peuvent le recevoir", () => {
+  it("trois cochés dont un sans e-mail : deux messages, dans la langue de chacun, avec le même mot", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const ids = [await reserver({ langue: "de" }), await reserver({ nom: "Marc" }), await reserver({ nom: "Famille Keller", email: null, telephone: "+41790000012" })];
+    expect(await prevenir(cave, f, ids, "  Nous rouvrons le 18.\r\nÀ bientôt  ")).toEqual({ nouveaux: 2, deja: 0 });
+    const mot = "Nous rouvrons le 18.\nÀ bientôt";
+    expect((await messagesDe(cave)).map((m) => [m.type, m.langue, m.details])).toEqual(
+      expect.arrayContaining([["fermeture", "de", { date: "2027-01-15", heure: "19:00", mot }], ["fermeture", "fr", { date: "2027-01-15", heure: "19:00", mot }]]),
+    );
+    expect(await messagesDe(cave)).toHaveLength(2);
+    expect(await etats(cave)).toEqual({ "Anna Müller": "envoi", Marc: "envoi", "Famille Keller": "sans_email" });
+    expect(await envoyer(cave)).toHaveLength(2);
+    expect(await etats(cave)).toEqual({ "Anna Müller": "prevenu", Marc: "prevenu", "Famille Keller": "sans_email" });
+    expect((await lireReservation(cave.id, ids[0], b))!.historique.at(-1)?.libelle).toBe("Prévenu de la fermeture par e-mail");
+  });
+
+  it("deux touchers en même temps : aucun doublon, le second sait que c'est déjà fait", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const ids = [await reserver(), await reserver({ nom: "Marc" })];
+    const r = await Promise.all([prevenir(cave, f, ids), prevenir(cave, f, [...ids].reverse())]);
+    expect(r.map((x) => x.nouveaux + x.deja)).toEqual([2, 2]);
+    expect(r.reduce((s, x) => s + x.nouveaux, 0)).toBe(2);
+    expect((await Promise.all([envoyer(cave), envoyer(cave)])).flat()).toHaveLength(2);
+  });
+
+  it("une demande, un paiement en cours, une annulée, une visite hors de la fermeture ou un identifiant inventé : rien", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const annulee = await reserver({ nom: "Annulée" });
+    await annulerReservation(cave.id, annulee, "Doublon ou erreur de saisie", "", b, MAINTENANT);
+    const ids = [annulee, await reserver({ statut: "demandee" }), await reserver({ statut: "a_payer", tenueJusquAu: new Date(Date.now() + 600_000) }), await reserver({ date: "2027-01-18" }), crypto.randomUUID(), "pas-un-id"];
+    expect(await prevenir(cave, f, ids)).toEqual({ nouveaux: 0, deja: 0 });
+    expect(await prevenir(cave, crypto.randomUUID(), ids)).toEqual({ nouveaux: 0, deja: 0 });
+    expect(await prevenir(cave, "pas-un-id", ids)).toEqual({ nouveaux: 0, deja: 0 });
+    for (const id of ids) expect(await noterAppel(cave.id, f, id, MAINTENANT, b)).toBe(false);
+    expect(await messagesDe(cave)).toEqual([]);
+  });
+
+  it("déplacée dans la même fermeture : de nouveau à prévenir, et le second message porte la nouvelle date", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const id = await reserver();
+    await prevenir(cave, f, [id]);
+    await envoyer(cave);
+    await deplacer(cave, id, "2027-01-12");
+    expect(await etats(cave)).toEqual({ "Anna Müller": "a_prevenir" });
+    expect(await prevenir(cave, f, [id])).toEqual({ nouveaux: 1, deja: 0 });
+    expect((await envoyer(cave)).map((e) => e.sujet)).toEqual([expect.stringContaining("mardi 12 janvier 2027")]);
+  });
+
+  it("jamais parti, déplacée puis remise à sa date : un seul message part", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const id = await reserver();
+    await prevenir(cave, f, [id]);
+    await deplacer(cave, id, "2027-01-12");
+    await prevenir(cave, f, [id]);
+    await deplacer(cave, id, "2027-01-15");
+    await prevenir(cave, f, [id]);
+    expect(await envoyer(cave)).toHaveLength(1);
+  });
+});
+
+describe("au téléphone", () => {
+  it("l'appel se note une fois et se rattrape ; « Annuler » n'efface jamais un e-mail parti", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const keller = await reserver({ nom: "Famille Keller", email: null });
+    const anna = await reserver();
+    expect(await noterAppel(cave.id, f, keller, MAINTENANT, b)).toBe(true);
+    expect(await noterAppel(cave.id, f, keller, MAINTENANT, b)).toBe(true);
+    await prevenir(cave, f, [anna]);
+    await envoyer(cave);
+    expect(await etats(cave)).toEqual({ "Anna Müller": "prevenu", "Famille Keller": "prevenu" });
+    await annulerAppel(cave.id, f, keller, b);
+    await annulerAppel(cave.id, f, anna, b);
+    expect(await etats(cave)).toEqual({ "Anna Müller": "prevenu", "Famille Keller": "sans_email" });
+    expect((await lireReservation(cave.id, keller, b))!.historique.slice(-2).map((h) => h.libelle)).toEqual(["Prévenu de la fermeture par téléphone", "Appel noté par erreur, retiré"]);
+  });
+});
+
+describe("réessayer un message pas parti", () => {
+  it("touché deux fois, puis deux envois en même temps : un seul e-mail, avec le même mot", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const id = await reserver();
+    await prevenir(cave, f, [id], "Nous rouvrons le 18.");
+    for (let i = 0; i < TENTATIVES_MAX; i++) await envoyer(cave, MAINTENANT, true);
+    expect(await etats(cave)).toEqual({ "Anna Müller": "pas_parti" });
+    expect(await Promise.all([1, 2].map(() => reessayerPrevenir(cave.id, f, id, MAINTENANT, b)))).toEqual([true, true]);
+    expect(await etats(cave)).toEqual({ "Anna Müller": "envoi" });
+    const partis = (await Promise.all([envoyer(cave), envoyer(cave)])).flat();
+    expect(partis).toHaveLength(1);
+    expect(partis[0].texte).toContain("Nous rouvrons le 18.");
+    // Un onglet resté ouvert : le message est parti, il ne repart pas.
+    expect(await reessayerPrevenir(cave.id, f, id, MAINTENANT, b)).toBe(false);
+    expect(await envoyer(cave)).toEqual([]);
+  });
+
+  it("réglé par la cave dans « À faire », ou visite déplacée : refusé", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const [regle, bouge] = [await reserver(), await reserver({ nom: "Marc" })];
+    await prevenir(cave, f, [regle, bouge]);
+    await envoyer(cave, MAINTENANT, true);
+    await reglerMessage(cave.id, (await messagesDe(cave, regle))[0].id, b);
+    await deplacer(cave, bouge, "2027-01-12");
+    expect(await etats(cave)).toEqual({ "Anna Müller": "prevenu", Marc: "a_prevenir" });
+    for (const id of [regle, bouge]) expect(await reessayerPrevenir(cave.id, f, id, MAINTENANT, b)).toBe(false);
+    expect(await envoyer(cave)).toEqual([]);
+  });
+});
+
+describe("ce que l'écran lit", () => {
+  it("les réservations à prévenir ou à appeler, avec le montant payé et le message à relire, sans lien personnel", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const f = await fermer(cave);
+    const anna = await reserver({ langue: "de" });
+    await reserver({ nom: "Famille Keller", email: null, date: "2027-01-12" });
+    await reserver({ nom: "Demande", statut: "demandee" });
+    const marc = await reserver({ nom: "Marc" });
+    await prevenir(cave, f, [marc]);
+    await avecCave(cave.id, (tx) => tx.insert(paiements).values({ caveId: cave.id, reservationId: anna, sens: "encaissement", etat: "reussi", montantCentimes: 20000, moyen: "twint", fournisseur: "simulation" }), b);
+    const lu = (await lirePrevenir(cave, f, parEmail, MAINTENANT, b))!;
+    expect(lu.fermeture).toMatchObject(CONGES);
+    expect(lu.visiteurs.map((v) => [v.nom, v.etat, v.paye])).toEqual([["Famille Keller", "sans_email", 0], ["Anna Müller", "a_prevenir", 20000]]);
+    expect(Object.keys(lu.visiteurs[1].messages)).toEqual(["fr", "de"]);
+    expect(rendreMessageVisiteur(lu.visiteurs[1].messages.de!).texte).toContain("Betrag: 200 CHF online bezahlt (TWINT)");
+    expect(rendreMessageVisiteur(lu.visiteurs[1].messages.fr!).texte).toContain("Offre : Dégustation découverte");
+    expect(lu.visiteurs[0].messages).toEqual({});
+    expect(JSON.stringify(lu)).not.toMatch(/[0-9a-f]{64}/);
+    expect(await lirePrevenir(cave, "pas-un-id", parEmail, MAINTENANT, b)).toBeNull();
+  });
+
+  it("une autre cave ne voit ni ne touche rien", async () => {
+    const a = await nouvelleCave();
+    const z = await nouvelleCave();
+    const f = await fermer(a.cave);
+    const chezZ = await fermer(z.cave);
+    const [anna, keller] = [await a.reserver(), await a.reserver({ nom: "Famille Keller", email: null })];
+    for (const ferm of [f, chezZ]) {
+      expect(await prevenir(z.cave, ferm, [anna, keller])).toEqual({ nouveaux: 0, deja: 0 });
+      expect(await noterAppel(z.cave.id, ferm, keller, MAINTENANT, b)).toBe(false);
+    }
+    expect(await lirePrevenir(z.cave, f, parEmail, MAINTENANT, b)).toBeNull();
+    await prevenir(a.cave, f, [anna]);
+    await envoyer(a.cave, MAINTENANT, true);
+    await noterAppel(a.cave.id, f, keller, MAINTENANT, b);
+    expect(await reessayerPrevenir(z.cave.id, f, anna, MAINTENANT, b)).toBe(false);
+    await annulerAppel(z.cave.id, f, keller, b);
+    expect(await etats(z.cave)).toEqual({});
+    expect(await etats(a.cave)).toEqual({ "Anna Müller": "pas_parti", "Famille Keller": "prevenu" });
   });
 });
 
