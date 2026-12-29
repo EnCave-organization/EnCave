@@ -4,7 +4,7 @@ import { LIEN_CONNEXION, lienContact, lienOuvrirCave } from "./liens";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("liens de la landing", () => {
-  it("« Ouvrir ma cave » mène à /inscription, avec ou sans adresse de contact (D-099)", () => {
+  it("« Essayer » mène à /inscription, avec ou sans adresse de contact (D-099)", () => {
     vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "");
     expect(lienOuvrirCave()).toBe("/inscription");
     vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "contact@exemple.test");
@@ -16,7 +16,7 @@ describe("liens de la landing", () => {
     expect(LIEN_CONNEXION).toBe("/connexion");
   });
 
-  it("« Parler à Sam » reste un mailto: simple", () => {
+  it("« Nous écrire » reste un mailto: simple", () => {
     vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", "contact@exemple.test");
     expect(lienContact()).toBe("mailto:contact@exemple.test");
   });

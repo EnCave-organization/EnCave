@@ -592,7 +592,7 @@ maj: 2026-12-29
 **Pourquoi :** Sam, 4.12.2026 : « pas de photo de moi mais le reste ok » et « un truc ultra moderne […] de l'animation à gogo et du design ultra vendeur ». Le vouvoiement suit sa propre ligne « Vous êtes seul… » et convient au premier contact avec une cave. Écartés : animations CSS seules (pas d'épinglage ni de scrub fiables), Lenis ou une autre bibliothèque de défilement (poids sans gain), tutoiement sur la landing.
 (8) **V3, retours de Sam :** la partie « constat » (chiffres du scan) est retirée, Sam ne veut pas la montrer aux caves ; plus d'étiquettes en capitales, de puces ni de coches, les listes deviennent des lignes séparées par des filets ; textes repassés au crible `humanizer`. Polices de la landing : **Fraunces** (titres) et **Hanken Grotesk** (texte), à la place d'Archivo et Geist, sur demande de Sam ; l'application garde les siennes. (9) **V4 :** « Fait à Fully par Sam » et les lignes sur l'hébergement retirées (Sam) ; nouvelle section « Où va EnCave » qui montre la cible, des réservations (aujourd'hui) au bureau complet (rangs 2 à 5, sans dates) ; séquences animées déclenchées à l'entrée à l'écran et hauteurs plafonnées, pour marcher aussi dans l'aperçu claude.ai.
 **Décidé par :** Sam (style, pas de photo, prix) ; agent (vouvoiement, GSAP, structure)
-**Statut :** proposition, à valider par Sam sur l'aperçu
+**Statut :** remplacée par D-185 et D-193 pour la page d'accueil (tutoiement, sections, prix affichés) ; GSAP reste permis pour elle seule
 
 ## D-096 · 04.12.2026 · Landing en code : rendu statique, GSAP chargé après la page, jetons sur .vitrine
 **Décision :** (1) La landing vit dans le groupe de routes `src/app/(vitrine)` : une page statique, une section par composant serveur, aucune lecture de la base. Les prix, les formules et les places fondatrices viennent de `src/lib/offre-commerciale.ts` (réduction fondateur 0,5, prix fondateur calculé) ; les adresses viennent de `liens.ts` (« Ouvrir ma cave » vers `/connexion` en attendant `/inscription`, démo en `/r/trois-murets`, contact par `NEXT_PUBLIC_CONTACT_EMAIL`, masqué si la variable manque). (2) **GSAP 3.13.0 et ScrollTrigger** sont des dépendances npm, importées dans `animations.tsx` seulement, chargé en dernier dans la page par `next/dynamic` : l'application et `/connexion` ne les chargent pas. Les états cachés ne s'appliquent que sous `.vitrine.js-anim`, posée par un petit script du layout (jamais en mouvement réduit, retirée au bout de 6 s si l'animation n'a pas démarré). (3) Polices Fraunces et Hanken Grotesk par `next/font` : plus aucun appel à Google ni jsdelivr. (4) Tous les jetons et toutes les règles de la maquette sont préfixés `.vitrine`, jamais sur `:root`, et les classes qui existaient déjà dans l'application (`head`, `cover`, `mark`, `wave`…) sont renommées `v-…` : un conflit de `.head` avait cassé « Comment ça marche » au téléphone.
@@ -1278,7 +1278,7 @@ maj: 2026-12-29
 **Limites :** besoins venus de Sam, des agents testeurs ou supposés. Les signaux de départ sont des seuils choisis par l'agent.
 **Précise :** D-150 (point 1, quand dessiner le souvenir), D-152 (point 5), D-154, D-166 et D-170 (point 3).
 **Décidé par :** Sam pour les points 1 et 2 : il a choisi « Oui, mais rien avant la première cave » sur une carte qui disait « La v2 est fixée, aucun code ne part avant les retours de la première cave » (28.12.2026). La page jointe proposait aussi la v3 et la priorité aux demandes de la cave. Agent pour les seuils, l'ordre des règles au point 2, le moment du souvenir (point 4) et le point 5.
-**Statut :** active
+**Statut :** active, sauf la liste des blocs (point 1) : voir D-188
 
 ## D-182 · 28.12.2026 · Vitrine : hero court, cartes alignées, deux téléphones, film en « French touch »
 **Décision :** (1) Le hero garde le titre, la phrase, « Ouvrir ma cave » et « Voir une démo » ; le prix, l'offre fondatrice et « Déjà client ? » en sortent. Les deux premiers restent dans la section Prix et à l'appel final, la connexion dans la barre et le pied de page. (2) Les cartes d'une même rangée ont le même haut, la même hauteur et les mêmes bords : message et réponse de l'assistant, étapes de « Où va EnCave », forfaits. Un test le vérifie. (3) La section démo montre deux téléphones : le visiteur réserve, puis l'écran verrouillé du vigneron s'allume avec l'alerte par e-mail, dont l'expéditeur (le nom de la cave) et l'objet (`rendreAlerte`) sont ceux de la vraie. Les deux bulles posées sur l'écran disparaissent. (4) Le film de `/demo` prend la disco « French touch » choisie par Sam pour le film des vignerons ; la voix reste. Titres dans la police du logo, bouton de fin « Ouvrir ma cave » à la place de « Essayer la démo », qui n'existe plus (D-106).
@@ -1286,7 +1286,7 @@ maj: 2026-12-29
 **Alternatives écartées :** une notification d'application (l'alerte sur le téléphone, E4.7, n'est pas codée) ; refaire les écrans du film (Sam : « sinon elle est bien »).
 **Précise :** D-095, D-097 (points 3 et 4), D-104 (musique).
 **Décidé par :** Sam (hero, alignements, musique, notification à refaire) ; agent (deux téléphones, police et bouton du film)
-**Statut :** active
+**Statut :** active, sauf les points 1 et 3 (hero, deux téléphones) et « Où va EnCave », remplacés par D-185 et D-193
 
 ## D-183 · 28.12.2026 · Un formulaire envoyé deux fois : ce qui compte comme le même envoi
 **Décision :** la règle déjà en place dans le code, écrite ici. (1) **La cave** enregistre deux fois la même saisie (réseau coupé) : si le visiteur, l'offre, le jour et l'heure sont ceux du premier envoi, elle retrouve la réservation déjà créée. Si l'un d'eux a changé, rien n'est écrit, l'écran nomme la réservation arrivée la première, et un nouvel « Enregistrer » note la visite en plus. Un autre changement (nombre de personnes, remarques) n'est pas repris : la fiche dit de vérifier. La comparaison se fait avec ce qui avait été envoyé, même si un collègue a déplacé la visite depuis. (2) **Le visiteur** qui renvoie le même formulaire retrouve sa réservation, tant qu'elle est demandée, confirmée ou en paiement. Annulée, elle ne bloque pas une nouvelle réservation. En paiement, cela vaut aussi une fois les 15 minutes passées, jusqu'à la tâche du soir : il retombe alors sur le paiement expiré (point ouvert). Un formulaire dont le contenu a changé est une nouvelle demande. (3) Un double envoi est reconnu avant le contrôle des places et des limites : hors ce cas, il ne reçoit jamais « complet » à cause de lui-même.
@@ -1303,6 +1303,37 @@ maj: 2026-12-29
 **Décidé par :** agent
 **Statut :** active
 
+## D-185 · 29.12.2026 · La plus-value d'EnCave est l'agent qui fait le bureau, et la vitrine le montre
+**Décision :** (1) **La plus-value mise en avant est l'agent** à qui le vigneron parle et qui prépare son bureau. La réservation en ligne devient un appui, les traductions aussi. (2) La page parle aussi de l'IA des prochaines années, avec ce qui existe déjà : la page de la cave lisible par les assistants (D-112), sans promettre qu'ils la citent. (3) **Aucun « Sam » sur la page** et personne n'est rappelé : une seule action, « Essayer gratuitement », vers l'inscription en libre-service (D-099). (4) Choix de l'agent : la page tutoie, comme l'application ; l'essai du premier écran montre trois demandes écrites d'avance et annoncées comme telles ; la formule Domaine quitte la page. (5) On ne change rien dans l'application : la page ne dit que ce qu'elle fait aujourd'hui (message à coller, lien ouvert après vérification, rien de facturé sans accord). **La page n'est pas encore validée par Sam.**
+**Pourquoi :** Sam a refusé trois versions (« tout le monde réserve en ligne, c'est quoi notre plus-value ») et choisi « L'agent qui fait le bureau » le 29.12.2026, à 0 h 26. Anny.co, Wineriz et Lueira vendent déjà réservation et IA aux domaines : ce qui peut nous distinguer est la voix, le français et le métier, à confirmer avec de vraies caves. Écartés : la vente de vin après la visite (recommandée par l'agent), la réservation en ligne comme promesse, un formulaire de rappel.
+**Précise :** D-094 (la ligne « petites caves », qui menait à Sam, quitte la page), D-095 (vouvoiement remplacé par le tutoiement), D-103 (le film n'est plus relié depuis l'accueil), D-182.
+**Décidé par :** Sam (points 1, 2, 3 et 5), agent (point 4)
+**Statut :** active ; la page validée est celle de D-193, qui remplace l'essai du premier écran (point 4) et retire de la page l'IA des prochaines années (point 2)
+
+## D-186 · 29.12.2026 · L'objectif de 10 000 CHF par mois ne guide plus les prix ; cap sur un écosystème
+**Décision :** (1) Les prix ne se calculent plus à partir d'un objectif de revenu. (2) L'horizon à cinq ans : **un écosystème pour les caves et l'IA, en Valais et en Suisse romande.** (3) Deux marques : EnCave, et Sam expert IA.
+**Pourquoi :** Sam, 29.12.2026 : « Oublie la partie 10k par mois », « On va créer une marque EnCave et Sam expert IA », « on veut créer un écosystème pour les caves et l'IA en Valais et Suisse romande. Sur 5 ans ». Analyse de l'offre et des prix par cinq agents : https://claude.ai/artifact/Xduhi2C3bfbXJEBhRSTcn8. Elle recommande une formule avec l'agent à 99 CHF par mois ; **D-092 et D-093 restent actives** tant que Sam n'a pas répondu.
+**À confirmer par Sam :** si le garde-fou 6 de `CLAUDE.md` disparaît, et si « Valais et Suisse romande » remplace « toute la Suisse » (D-149). Les roadmaps ne changent pas avant sa réponse.
+**Décidé par :** Sam
+**Statut :** active
+
+## D-187 · 29.12.2026 · Vendre après la visite : maquette, puis essai à la main avec une cave
+**Décision :** le lendemain de la visite, la cave demande au visiteur quels vins il a aimés, il peut commander, et un seul rappel suit s'il n'a rien commandé. On maquette d'abord (https://claude.ai/artifact/QeRip6soqibqcr1n3EHFg9, copie dans `docs/maquettes/apres-visite/`), puis on essaie à la main chez une cave, sur 30 visites (https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT). **Rien n'est codé avant le résultat**, et la page d'accueil ne le promet pas.
+**Pourquoi :** Sam, 29.12.2026 : « ce qui rapporte à la cave, c'est pas les dégustations, c'est les bouteilles, la dégustation c'est la vitrine » (ses mots, orthographe reprise). Aucun chiffre suisse ne dit encore si une relance vend ([analyse](https://claude.ai/artifact/H3ybSAPzGpE6vZsTjVCJtH)). Choix de l'agent dans la maquette : accord jamais coché d'avance, pas de rabais, la cave valide sa liste de vins, facture elle-même et peut relire chaque proposition.
+**S'appuie sur la v1 (Sam, 29.12.2026) :** réservation, agenda, liste du jour, arrivée cochée, merci du lendemain et trois langues restent ; on ajoute la liste des vins, la question, la commande et le rappel.
+**Alternatives écartées :** construire tout de suite ; garder l'idée pour plus tard ; encaisser le vin dans EnCave ; un pourcentage sur les ventes.
+**Précise :** D-181 (rien à coder avant la première cave), D-185 (l'agent reste le moyen ; le résultat à montrer est la bouteille vendue).
+**Décidé par :** Sam (maquette puis essai), agent (contenu de la maquette et seuils de l'essai)
+**Statut :** active
+
+## D-188 · 29.12.2026 · La v2 a la vente après la visite en son cœur
+**Décision :** (1) La v2 tient en deux blocs, bâtis sur la v1 : la vente de bouteilles après la visite (D-187) et l'alerte sur le téléphone. (2) La vente se code après l'essai chez la première cave. (3) Les autres blocs de D-181 viennent après la v2, avec les mêmes signaux ; le souvenir de dégustation (D-154) se fond dans le message du lendemain. (4) Elle s'appelle « De la visite à la bouteille » (choix de l'agent). Détail : [[produit/v2]].
+**Pourquoi :** Sam, 29.12.2026 : « on construit sur ce qui existe déjà aujourd'hui dans la v1. On va faire la v2 du coup, non? », puis « Oui, et coder après l'essai » sur la carte. Ce qui rapporte à une cave, ce sont les bouteilles.
+**Alternatives écartées :** coder la vente tout de suite ; l'ajouter comme septième bloc à la v2 de la veille.
+**Précise :** remplace la liste de D-181 (point 1) et lève son point 5 pour la maquette de la vente ; garde ses points 2 à 4. Avance une part d'E17, prévue au rang 4.
+**Décidé par :** Sam (points 1 à 3), agent (seuils, nom)
+**Statut :** active
+
 ## D-189 · 29.12.2026 · Sept personas à appeler pour un avis
 **Décision :** (1) Sept agents demandés par Sam : `vigneron-seul`, `directeur-grande-cave`, `vendeur-vin`, `marketeur-vin`, `yomi-denzel`, `oussama-ammar`, `anthony-bourbon`. (2) Chacun s'appuie sur des sources publiques (vidéos, et publications pour les entrepreneurs), récupérées avec Treg et listées dans `docs/recherche/personas.md`, avec les règles communes. Les réponses déjà données vont dans `docs/recherche/personas-essais.md`, que les personas ne lisent pas. (3) Ils donnent un avis, en lecture seule, et distinguent ce qui est vérifié, sourcé ou déduit. (4) Les trois entrepreneurs sont des agents « inspirés de » : ils ne signent pas de leur nom, leurs réponses ne sortent jamais dans une page, une publicité ou un message, et chaque fiche dit quand ne pas suivre la méthode. (5) Sonnet 5.6 pour le vigneron, le directeur et le vendeur, Opus 5.6 pour les quatre autres.
 **Pourquoi :** Sam veut un regard différent selon le contexte. Un persona écrit de mémoire récite des clichés ; relié à des sources, il se corrige. Le vigneron acheteur est séparé de `vigneron-novice`, qui teste l'application : juger un prix et chercher un bouton sont deux métiers.
@@ -1310,7 +1341,34 @@ maj: 2026-12-29
 **Décidé par :** Sam pour les sept personas ; agent pour les règles, les sources et les modèles
 **Statut :** active
 
-## D-191 · 29.12.2026 · Prévenir d'une fermeture : une ligne par visiteur, vérifiée au moment d'envoyer
+## D-190 · 29.12.2026 · Rencontrer trois caves passe en premier, et la vente se juge en francs
+**Décision :** (1) « Rencontrer trois caves » devient l'étape en cours de la roadmap, avec quatre compteurs en haut : appelées, rencontrées, en service, qui paient. Un appel n'attend ni les e-mails en réel, ni le juriste. (2) L'essai de vente après la visite peut se proposer dès le premier rendez-vous, même sans EnCave ; il teste aussi la vente avant le départ. (3) On code la vente seulement si, chez deux caves, la marge des bouteilles en plus atteint au moins deux fois le prix d'EnCave sur la même durée, en plus des 3 commandes sur 30 visites. (4) Sa première version : répondre au message, ou suivre un lien vers la boutique de la cave. (5) Dès la première cave : les bouteilles se comptent sur papier, et une note sur 10 se demande après deux semaines. (6) Quinze caves contactées sans un seul pilote : on revoit l'offre avec Sam.
+**Pourquoi :** Sam a fait juger la roadmap par trois agents IA inspirés de prises de parole publiques d'entrepreneurs et demandé de prendre leurs suggestions ([les 21, triées](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto)). Les trois, sans se lire, disent la même chose : aucune cave n'est contactée. Vérifié : avec un vrai taux de 5 %, 3 commandes sur 30 arrivent quand même une fois sur cinq ; et 169 sites lisibles sur 208 du registre ont déjà une boutique ou un formulaire de commande.
+**Alternatives écartées :** retirer de la roadmap ce qui vient après la v2 (Sam l'a demandée) ; rembourser un mois (l'essai gratuit de trois mois retire déjà ce risque) ; écrire à d'anciens clients avant l'avis d'un juriste.
+**À trancher par Sam :** commencer par la Cave du Portail plutôt que par Ardévaz (recommandé, prévu par D-148) ; attendre les trois conversations avant de fixer la formule unique et son prix (recommandé). D-092, D-093 et D-127 restent actives.
+**Précise :** D-187 et D-188 (seuils et première version).
+**Décidé par :** agent, à partir de la demande de Sam ; seuils à ajuster avec la première cave
+**Statut :** active
+
+## D-191 · 29.12.2026 · La suite des agents de la cave est gardée en backlog, sans code
+**Décision :** l'agent encaveur, l'agent œnologue et la cuve promise ont leur roadmap et leur backlog ([[produit/suite-agents]], et une section sur la roadmap en ligne). Six étapes, chacune avec sa porte. On commence par une visite faite à la main ; rien ne se code avant la porte de l'inventaire.
+**Pourquoi :** Sam veut garder une trace de l'idée (« on va traduire tout ça dans une roadmap et un backlog »), et « on veut pas vendre du vent ». Les essais n'ont porté que sur des exemples inventés. Écarté : ajouter la suite à la v2, qui attend déjà un essai ; coder l'inventaire tout de suite.
+**Décidé par :** Sam (garder la trace), agent (ordre et portes)
+**Statut :** active
+
+## D-192 · 29.12.2026 · On dit « les cinq premières caves », pas « phase pilote »
+**Décision :** la page d'accueil proposée affiche la règle déjà décidée (D-093, D-127) : trois mois gratuits au moins, comptés depuis l'ouverture des réservations, puis 95 CHF par mois au lieu de 190. On montre le prix d'après. On n'écrit ni « phase pilote », ni « profitez-en avant que ce soit payant », ni « encore X places ».
+**Pourquoi :** les trois agents IA « entrepreneurs », interrogés séparément, sont d'accord : « pilote » fait pas fini, une menace de prix sans date sonne promo, et un prix caché rend méfiant. Le nombre de places n'est pas relié à la base : il se change à la main. À revoir si moins de deux ou trois caves sur cinq paient après la période gratuite. Écarté : gratuit sans prix affiché ; formule unique à 99 CHF, qui attend trois conversations de cave (D-190).
+**Décidé par :** agent, sur question de Sam
+**Statut :** active, à confirmer par Sam avec la page
+
+## D-193 · 29.12.2026 · La page d'accueil de la v1 est celle de la maquette 6
+**Décision :** la page d'accueil reprend la maquette `docs/maquettes/landing/v6/` : l'agent d'abord, avec un vrai écran, puis le carnet, les soirs de bureau à compter soi-même, l'offre des cinq premières caves, les questions. « Essayer » mène à l'offre, et l'offre à l'inscription. Quand les cinq places sont prises, `placesFondatricesRestantes()` à 0 suffit : la page et l'inscription passent seules aux 30 jours d'essai et au prix normal. Tant que les e-mails sont en test, une phrase sous le bouton le dit ; elle part avec `EMAILS_MODE=reel`.
+**Pourquoi :** Sam (« j'aime beaucoup la nouvelle landing page, go implémenter ça »). Les écrans sont des captures d'EnCave avec une cave inventée : à refaire quand ces écrans changent. Les classes de la page qui portaient le même nom que celles de l'application (`etapes`, `main`, `offre`) commencent par `v-`. Écarté : garder l'essai à trois boutons de la version 5, écrit d'avance.
+**Décidé par :** Sam (la page), agent (le code)
+**Statut :** active ; confirme D-192
+
+## D-194 · 29.12.2026 · Prévenir d'une fermeture : une ligne par visiteur, vérifiée au moment d'envoyer
 **Décision :** (1) Sam valide la maquette telle quelle. (2) Pour chaque fermeture et chaque réservation, une seule ligne dit qui est prévenu, comment et pour quelle date : c'est elle qui empêche un double envoi. (3) L'application revérifie juste avant d'envoyer que la fermeture existe encore et que la visite n'a pas bougé. (4) Un visiteur prévenu ne reçoit pas le rappel de la veille ; les autres le gardent, car une cave peut fermer et accueillir un groupe déjà inscrit. (5) La phrase « Répondez à cet e-mail » ne fait pas partie du modèle que la cave peut réécrire : sans e-mail de la cave, elle donne le téléphone. (6) La page du visiteur prévenu dit « Nous sommes fermés le jour de votre visite ». (7) Limites acceptées par l'agent : la ligne vaut pour une fermeture. Deux fermetures qui se chevauchent, ou une fermeture retirée puis recréée, peuvent faire écrire deux fois au même visiteur.
 **Pourquoi :** au test du 28.12.2026, l'écran disait « 3 réservations ces jours-là : à prévenir » et laissait la cave se débrouiller. Un message faux (« nous sommes fermés » après une réouverture) ferait plus de tort que pas de message.
 **Alternatives écartées :** annuler et rembourser d'office (la cave décide) ; verrouiller les réservations pendant l'envoi (attente croisée avec une saisie en cours, D-126) ; supprimer le rappel de tous les visiteurs d'un jour fermé.

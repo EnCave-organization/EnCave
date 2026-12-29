@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : de la visite à la commande</title>
+<meta name="claude:search" content="Maquette cliquable sur téléphone : une visiteuse réserve une dégustation, dit le lendemain quels vins elle a aimés et envoie sa commande ; la cave la reçoit et prépare sa liste de vins. Prototype d'application avec e-mails, page de commande et suivi. Cave, visiteuse et prix fictifs.">
+<!-- Maquette « après la visite » (29.12.2026). Rien de tout cela n'est codé, sauf mention contraire dans les notes.
+     Cave et visiteuse fictives. Les choix d'un écran se retrouvent dans les suivants. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ece5dd,#0e0c0b);--surface:light-dark(#fff,#1a1716);--side:light-dark(#f6f2ee,#131110);--muted:light-dark(#f1ede8,#292523);
+--ink:light-dark(#1c1917,#f2eee9);--ink2:light-dark(#5f5750,#b9b1a9);--line:light-dark(#e4ddd5,#2f2a27);--ctl:light-dark(#948a80,#7d746c);
+--brand:light-dark(#8a1c2c,#a8283c);--brandt:light-dark(#8a1c2c,#f0a0ab);--tint:light-dark(#f8ecee,#33191d);--tline:light-dark(#e7c3c9,#5a2a31);
+--att:light-dark(#fcf5e1,#2a2413);--attl:light-dark(#ecdcab,#57491f);--atti:light-dark(#5f4500,#f0d68a);--ok:light-dark(#e3f0e0,#1c2e1f);--oki:light-dark(#22492a,#a5d6ad);
+--d:Archivo,"Arial Narrow",system-ui,sans-serif;--u:Geist,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--u);overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3{font-family:var(--d);letter-spacing:-.015em;line-height:1.15;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brandt);outline-offset:2px}
+/* La scène autour du téléphone */
+.scene{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 392px minmax(0,1fr);gap:48px;align-items:start;padding:40px 32px}
+.intro h1{font-size:34px;font-weight:800}.intro>p{color:var(--ink2);margin-top:12px;max-width:34ch}
+.steps{margin-top:24px;display:grid;gap:2px}
+.steps h2{font-size:14px;color:var(--ink2);margin:16px 0 4px;padding-left:12px;font-weight:700;letter-spacing:0}
+.steps button{display:block;width:100%;min-height:44px;text-align:left;border:0;background:none;border-radius:10px;padding:8px 12px}
+.steps button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.steps [aria-current]{background:var(--surface);font-weight:600}
+.tel{background:var(--surface);border-radius:44px;border:10px solid #191615;height:min(820px,calc(100dvh - 80px));min-height:600px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 60px -30px rgb(40 20 10/.5);position:sticky;top:40px}
+.ecran{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.note{position:sticky;top:40px;display:grid;gap:16px}
+.note h2{font-size:22px}.note p{color:var(--ink2);max-width:36ch}.note p b{color:var(--ink)}
+.nav{display:flex;gap:8px;margin-top:8px}
+.mob{display:none}
+/* Pièces communes */
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--ctl);background:var(--surface);font-weight:600;text-align:center;width:100%}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:active{transform:scale(.985)}.btn[disabled]{opacity:.45;cursor:default}
+.lien{border:0;background:none;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--ink2);font-size:14px;text-align:left}
+.pad{padding:20px 18px 28px;display:grid;gap:18px;align-content:start}
+.pt{font-size:14px;color:var(--ink2);line-height:1.45}
+.cave{display:flex;gap:12px;align-items:center}
+.logo{flex:none;width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font:800 16px var(--d)}
+.cave b{display:block;font:700 17px/1.2 var(--d)}.cave div span{font-size:14px;color:var(--ink2)}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);display:grid;gap:10px}
+.att{background:var(--att);border-color:var(--attl);color:var(--atti)}.okc{background:var(--ok);border-color:transparent;color:var(--oki)}
+.r{display:flex;justify-content:space-between;gap:12px}.r span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{font-weight:700;border-top:1px solid var(--line);padding-top:10px}
+.case{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.case input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--brand)}
+.case span{font-size:15px;line-height:1.45}
+label.f{display:grid;gap:5px;font-size:14px;font-weight:600}
+.f input{min-height:46px;border:1px solid var(--ctl);border-radius:10px;padding:8px 12px;background:var(--surface);font-weight:400;font-size:16px;width:100%}
+.err{color:light-dark(#b3261e,#ffb4ab);font-size:15px;font-weight:600}.err:empty{display:none}.six{display:block;padding:4px 0;color:var(--brandt)}
+/* Le courriel, tel qu'une messagerie l'affiche */
+.mh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;color:var(--ink2);font-size:15px}
+.mo{padding:0 18px 14px}.mo h2{font:600 21px/1.25 var(--u);letter-spacing:-.01em}
+.exp{display:flex;gap:12px;align-items:center;margin-top:14px}.exp .logo{border-radius:50%;width:40px;height:40px;font-size:14px}
+.exp div:nth-child(2){flex:1}.exp b{display:block;font-size:15px;line-height:1.3}.exp span:not(.logo){font-size:13px;color:var(--ink2)}
+.corps{flex:1;border-top:1px solid var(--line);padding:20px 18px 28px;display:grid;gap:18px;align-content:start}
+.pied .lien{display:block;padding:12px 0}
+.pied{border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--ink2)}
+/* Les vins */
+.vins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vin{border:1.5px solid var(--line);background:var(--side);border-radius:16px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;width:100%}
+.vin svg{height:104px;width:34px}.vin b{font:700 16px/1.2 var(--d);margin-top:10px}.vin small{font-size:13px;color:var(--ink2);margin-top:2px}
+.vin[aria-pressed=true]{border-color:var(--brandt);background:var(--tint)}
+.coeur{position:absolute;top:10px;right:10px;width:26px;height:26px;fill:none;stroke:var(--ctl);stroke-width:1.8}
+.vin .coeur{width:26px;height:26px}.vin[aria-pressed=true] .coeur{fill:var(--brand);stroke:var(--brand)}
+.lig{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lig>svg{flex:none;height:64px;width:21px}.lig>div:nth-of-type(1){flex:1}.lig b{display:block;font:700 16px/1.25 var(--d)}.lig small{font-size:14px;color:var(--ink2)}
+.qt{display:flex;align-items:center;flex:none}
+.qt button{width:44px;height:44px;border:1px solid var(--ctl);background:var(--surface);border-radius:50%;font-size:20px;line-height:1}
+.qt output{width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.choix{display:grid;gap:8px;border:0;margin:0;padding:0}.choix legend{font:700 17px var(--d);padding:0;margin-bottom:8px}
+.choix label{display:flex;gap:12px;align-items:center;min-height:52px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.choix label:has(:checked){border-color:var(--brandt);background:var(--tint)}
+.choix input{width:20px;height:20px;margin:0;accent-color:var(--brand);flex:none}.choix small{display:block;color:var(--ink2);font-size:14px;line-height:1.35}
+.barre{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 18px 16px;display:grid;gap:8px;margin-top:auto}
+.app{padding:16px 18px;border-bottom:1px solid var(--line);font:700 15px var(--u);display:flex;gap:10px;align-items:center}
+.app .logo{width:30px;height:30px;border-radius:9px;font-size:12px}
+.fin{display:grid;justify-items:center;text-align:center;gap:12px;padding-top:12px}
+.fin svg{height:132px;width:43px}.rang{display:flex;gap:6px;align-items:flex-end}
+.maj{padding:10px 0 4px;display:grid;gap:10px;flex-basis:100%}
+@media(max-width:1080px){.scene{grid-template-columns:minmax(0,1fr) 392px;gap:32px}.note{grid-column:1;grid-row:2;position:static}.tel{grid-column:2;grid-row:1/3}}
+@media(max-width:800px){
+body{background:var(--surface)}
+.scene{display:block;padding:0}.intro{display:none}.nav{display:none}
+.note{position:static;background:var(--bg);padding:16px 18px;gap:6px}.note h2{font-size:19px}.note p{max-width:none;font-size:15px;line-height:1.45}
+.tel{border:0;border-radius:0;height:auto;min-height:calc(100dvh - 210px);position:static;box-shadow:none;overflow:visible;margin-bottom:72px}
+.scene{display:flex;flex-direction:column;align-items:stretch;gap:0}.note{order:-1}
+.ecran{overflow:visible}
+.barre{bottom:68px}
+.mob{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;position:fixed;inset:auto 0 0 0;height:68px;padding:8px 12px;background:#231b18;color:#fff;z-index:5}
+.mob button{height:48px;border-radius:12px;border:1px solid #6d5f58;background:none;color:#fff;font-weight:600}
+.mob .suiv{background:#fff;color:#1c1917;border-color:#fff;padding:0 18px}.mob button[disabled]{opacity:.35}
+.mob span{font-size:14px;line-height:1.25;text-align:center}
+}
+@media(prefers-reduced-motion:no-preference){.ecran.entre>*{animation:e .28s ease-out}@keyframes e{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<main class="scene">
+  <section class="intro">
+    <h1>De la visite à la commande</h1>
+    <p>Touche les écrans : tes choix suivent d’une étape à l’autre. Cave, visiteuse et prix sont inventés.</p>
+    <nav class="steps" id="steps" aria-label="Étapes"></nav>
+  </section>
+  <div class="tel"><div class="ecran" id="ecran" tabindex="-1"></div></div>
+  <aside class="note" id="note" aria-live="polite"></aside>
+</main>
+<nav class="mob" aria-label="Passer d’un écran à l’autre"><button id="prec" aria-label="Écran précédent">‹</button><span id="ou"></span><button class="suiv" id="suiv">Suivant</button></nav>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const chf=n=>n.toFixed(2)+' CHF';
+let S={i:0,accord:false,achat:null,aime:[],sel:['fendant','johannis','arvine','dole','humagne','cornalin'],offre:true,port:18,relire:true,
+ q:null,mode:'livraison',rue:'',lieu:'',age:false,err:null,envoye:false,accepte:false,quand:null,corrige:false,retire:[],stop:false,edit:null,
+ vins:[
+ {id:'fendant',nom:'Fendant',an:'2025',prix:14,t:'b'},
+ {id:'johannis',nom:'Johannisberg',an:'',prix:17,t:'b',doute:'Le millésime n’est pas écrit sur ton site.'},
+ {id:'arvine',nom:'Petite Arvine',an:'2025',prix:22,t:'b'},
+ {id:'dole',nom:'Dôle',an:'2024',prix:15,t:'r'},
+ {id:'humagne',nom:'Humagne rouge',an:'2024',prix:23,t:'r'},
+ {id:'cornalin',nom:'Cornalin',an:'2024',prix:null,t:'r',doute:'Ton site montre 18 CHF, mais pour la bouteille de 50 cl.'},
+ {id:'syrah',nom:'Syrah',an:'2023',prix:25,t:'r'}]};
+const V=id=>S.vins.find(v=>v.id===id);
+const prix=v=>v.prix??26, an=v=>v.an||'2025';
+// La bouteille est la même partout ; seules les teintes changent.
+const bt=v=>{const r=v.t==='r',g=r?'#3a382f':'#8c9a4a',c=r?'#7d1a2c':'#c9b45c';return `<svg viewBox="0 0 44 136" aria-hidden="true"><path d="M16 3h12v33c0 8 11 12 11 27v64c0 4-3 6-6 6H11c-3 0-6-2-6-6V63c0-15 11-19 11-27z" fill="${g}" stroke="#fff" stroke-opacity=".22"/><path d="M16 3h12v27H16z" fill="${c}"/><path d="M15 1.500h14v5H15z" fill="${c}"/><path d="M5 76h34v36H5z" fill="#fbf7ef"/><path d="M5 80h34M5 108h34" stroke="${c}" stroke-width="1.200"/><path d="M10 100l7-9 5 5 6-9 7 13z" fill="${c}"/><path d="M9 66c0-9 3-13 6-17" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`};
+const cave=`<div class="cave"><span class="logo" aria-hidden="true">TM</span><div><b>Les Trois Murets</b><span>Fully</span></div></div>`;
+const app=t=>`<div class="app"><span class="logo" aria-hidden="true">TM</span>${t}</div>`;
+const mail=(objet,quand,corps)=>`<div class="mh"><span>‹ Boîte de réception</span></div><div class="mo"><h2>${objet}</h2><div class="exp"><span class="logo" aria-hidden="true">TM</span><div><b>Les Trois Murets</b><span>à Julie Favre</span></div><span>${quand}</span></div></div><div class="corps">${corps}</div>`;
+const pied='<div class="pied">Vous recevez ce message parce que vous l’avez accepté en réservant.<button class="lien" data-a="stop">Ne plus recevoir ces e-mails</button></div>';
+const liste=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a.at(-1);
+const aimes=()=>S.aime.filter(x=>S.sel.includes(x));
+const dispo=()=>S.sel.filter(x=>!V(x).epuise).sort((a,b)=>S.aime.includes(b)-S.aime.includes(a));
+const panier=()=>S.q??=Object.fromEntries(S.sel.map(x=>[x,aimes().includes(x)&&!V(x).epuise?1:0]));
+const pris=()=>Object.entries(panier()).filter(([k,n])=>n&&!S.retire.includes(k)&&!V(k).epuise);
+const nb=()=>pris().reduce((a,[,n])=>a+n,0);
+// Un vin retiré par la cave ne fait pas perdre la livraison offerte.
+const voulu=()=>Object.values(panier()).reduce((a,n)=>a+n,0);
+const frais=()=>S.mode==='retrait'||(S.offre&&voulu()>=12)?0:S.port;
+const manque=()=>liste(S.retire.map(k=>V(k).nom));
+const total=()=>pris().reduce((a,[k,n])=>a+n*prix(V(k)),0)+frais();
+const lignes=()=>pris().map(([k,n])=>`<div class="r"><span>${n} × ${V(k).nom} ${an(V(k))}</span><span>${chf(n*prix(V(k)))}</span></div>`).join('')+`<div class="r"><span>${S.mode==='retrait'?'Retrait au caveau':'Livraison'}</span><span>${frais()?chf(frais()):S.mode==='retrait'?'sans frais':'offerte'}</span></div><div class="r tot"><span>Total</span><span>${chf(total())}</span></div>`;
+const vide=(t,p,a,b)=>`<div class="pad"><div class="card"><h2>${t}</h2><p>${p}</p></div>${a?`<button class="btn" data-a="${a}">${b}</button>`:''}</div>`;
+const barre=()=>S.stop?vide('Julie s’est désinscrite','Elle ne reçoit plus rien sur les vins, et la cave n’a rien à faire.','reprendre','Faire comme si elle restait inscrite'):!S.accord?vide('Rien ne part','Julie n’a pas coché la case en réservant. Elle reçoit seulement le merci du lendemain.','accord','Voir la suite avec son accord'):'';
+const vins=()=>`<div class="vins">${S.sel.map(k=>{const v=V(k);return `<button class="vin" data-a="aime" data-k="${k}" aria-pressed="${S.aime.includes(k)}">${bt(v)}<svg class="coeur" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></svg><b>${v.nom}</b><small>${an(v)}</small></button>`}).join('')}</div>`;
+const radio=(nom,legende,choix,val)=>`<fieldset class="choix"><legend>${legende}</legend>${choix.map(([k,a,b])=>`<label><input type="radio" name="${nom}" data-c="${nom}" value="${k}" ${val===k?'checked':''}><span>${a}${b?`<small>${b}</small>`:''}</span></label>`).join('')}</fieldset>`;
+const champs=v=>`${v.doute&&(!v.an||v.prix==null)?`<p style="font-size:15px">${v.doute}</p>`:''}${v.prix==null||S.edit===v.id?`<label class="f">Prix de la bouteille de 75 cl, en CHF<input id="p-${v.id}" inputmode="decimal" maxlength="6" autocomplete="off" value="${v.prix??''}"></label>`:''}${!v.an||S.edit===v.id?`<label class="f">Millésime en vente<input id="a-${v.id}" inputmode="numeric" maxlength="4" autocomplete="off" value="${v.an}"></label>`:''}<p class="err" id="e-${v.id}" role="alert"></p><button class="btn" data-a="complete" data-k="${v.id}">Enregistrer</button>`;
+const E=[
+{h:'reserver',g:'La visite',t:'Julie réserve',n:'La réservation existe déjà. <b>Le texte de la case est nouveau.</b> Elle arrive vide et reste facultative : coche-la pour voir la suite.',
+ v:()=>`<div class="pad">${cave}<div><h2 style="font-size:24px">Dégustation des cépages</h2><p class="pt" style="margin-top:4px">Samedi 12 juin 2027 à 15 h, 2 personnes</p></div><div class="card"><div><b>Julie Favre</b><p class="pt">julie.favre@example.com<br>079 555 01 20</p></div></div><label class="case"><input type="checkbox" id="accord" data-c="accord" ${S.accord?'checked':''}><span>J’accepte que Les Trois Murets m’écrivent après ma visite : pour savoir quels vins j’ai aimés, puis pour me proposer leurs vins, quelques fois par an. J’arrête quand je veux, par le lien dans chaque e-mail.</span></label><p class="pt">Facultatif.</p></div><div class="barre"><button class="btn p" data-a="next">Réserver</button></div>`},
+{h:'visite',g:'La visite',t:'Elle repart du caveau',n:'La cave coche déjà les arrivées dans EnCave. <b>La question sur le vin est nouvelle</b> : un geste, et on ne relance pas une cliente servie comme si elle n’avait rien pris.',
+ v:()=>app('Samedi 12 juin')+`<div class="pad"><div><h2 style="font-size:24px">Julie Favre</h2><p class="pt" style="margin-top:4px">15 h, 2 personnes, dégustation des cépages</p></div><div class="card okc"><b>Elle est venue</b></div>${radio('achat','Elle est repartie avec du vin ?',[['non','Non'],['oui','Oui']],S.achat)}<p class="pt">Tu ne sais plus ? Laisse vide.</p></div><div class="barre"><button class="btn p" data-a="next">Terminé</button></div>`},
+{h:'merci',g:'La vente d’après',t:'Le lendemain, une question',n:'Le merci part déjà aujourd’hui. <b>La question est nouvelle.</b> Julie touche une bouteille, sans compte ni formulaire. Personne n’a rien noté pendant la dégustation.',
+ v:()=>S.accord&&!S.stop?mail('Quel vin avez-vous préféré ?','dim. 13 juin',`<p>Bonjour Julie,</p><p>Merci d’être venue hier. Quels vins avez-vous aimés ? Touchez-les, c’est tout.</p>${vins().replace(/data-a="aime"/g,'data-a="aime1"').replace(/ aria-pressed="\w+"/g,'').replace(/<svg class="coeur".*?<\/svg>/g,'')}<p>À bientôt au caveau,<br>Claire et Pierre</p>${pied}`):mail('Merci de votre visite','dim. 13 juin','<p>Bonjour Julie,</p><p>Merci d’être venue hier. Nous espérons vous revoir bientôt au caveau.</p><p>Claire et Pierre</p>')},
+{h:'preferes',g:'La vente d’après',t:'Elle peut commander tout de suite',n:'Son choix est noté dès le premier toucher, et la cave le voit sur sa fiche. <b>Si l’envie est là, elle commande maintenant.</b> Sinon elle ferme la page.',
+ v:()=>barre()||`<div class="pad">${cave}<div><h2 style="font-size:26px">${aimes().length?'C’est noté, merci Julie.':'Touchez les vins que vous avez aimés.'}</h2><p class="pt" style="margin-top:6px">${aimes().length?'Un autre vous a plu ? Touchez-le aussi.':'Un seul suffit.'}</p></div>${vins()}</div>${aimes().length?`<div class="barre"><p style="font-weight:600">Vous en voulez ${S.achat==='oui'?'d’autres':''} à la maison ?</p><button class="btn p" data-a="va" data-k="5">Commander des bouteilles</button><p class="pt">Sinon, fermez simplement la page.</p></div>`:''}`},
+{h:'proposition',g:'La vente d’après',t:'Quelques jours après',n:'Un seul rappel, seulement si elle n’a pas commandé, sans rabais. <b>Cinq jours ou trois semaines : l’essai le dira.</b>',
+ v(){const x=barre();if(x)return x;if(S.envoye)return vide('Pas de rappel','Julie a déjà commandé. Cet e-mail ne part pas.');const a=dispo().filter(k=>S.aime.includes(k)),b=a.length?a:dispo(),un=a.length===1;return mail(a.length?(un?'Le vin que vous avez aimé':'Les vins que vous avez aimés'):'Les vins de votre visite','jeu. 17 juin',`<p>Bonjour Julie,</p><p>${a.length?(un?'Voici le vin que vous avez aimé samedi au caveau.':'Voici les vins que vous avez aimés samedi au caveau.'):'Voici les vins que vous avez goûtés samedi au caveau.'} ${S.achat==='oui'?'Quand vos bouteilles seront finies, dites-nous combien il vous en faut.':'Si vous en voulez à la maison, dites-nous combien de bouteilles.'}</p><div>${b.map(k=>{const v=V(k);return `<div class="lig">${bt(v)}<div><b>${v.nom}</b><small>${an(v)}, 75 cl</small></div><span>${chf(prix(v))}</span></div>`}).join('')}</div><button class="btn p" data-a="next">Choisir mes bouteilles</button><p>Livraison en Suisse : ${S.port} CHF${S.offre?', offerte dès 12 bouteilles':''}. Sans frais si vous passez au caveau.</p><p>Plus simple pour vous ? Répondez à ce message avec le vin et le nombre de bouteilles.</p><p>Claire et Pierre</p>${pied}`)}},
+{h:'commander',g:'La vente d’après',t:'Elle choisit ses bouteilles',n:'Pour une cave sans boutique en ligne. <b>Si la cave en a une, le bouton y mène.</b> EnCave n’encaisse rien : la cave envoie sa facture.',
+ v(){const x=barre();if(x)return x;if(S.envoye)return `<div class="pad">${cave}<div class="fin"><div class="rang">${pris().slice(0,3).map(([k])=>bt(V(k))).join('')}</div><h2 style="font-size:26px">${!S.accepte?'Votre commande est envoyée':!S.retire.length?'Votre commande est confirmée':nb()?'Votre commande a changé':'Votre commande est annulée'}</h2><p>${!S.accepte?(S.mode==='retrait'?'La cave vous écrit quand vos bouteilles sont prêtes.':'La cave vous répond par e-mail, avec la date d’envoi.')+' Vous ne payez rien maintenant.':!S.retire.length?'La date est dans l’e-mail de la cave.':`Il ne reste plus de ${manque()}. ${nb()?'Répondez à l’e-mail de la cave pour dire si cela vous va.':'Vous n’avez rien à payer.'}`}</p></div>${nb()?`<div class="card">${lignes()}</div>`:''}${S.accepte?'':'<button class="btn" data-a="modif">Modifier</button>'}</div>`;
+ const q=panier(),n=nb(),m=12-n,liv=S.mode==='livraison';return `<div class="pad">${cave}<h2 style="font-size:24px">Vos bouteilles</h2><div>${dispo().map(k=>{const v=V(k);return `<div class="lig">${bt(v)}<div><b>${v.nom}</b><small>${chf(prix(v))}</small>${S.aime.includes(k)&&q[k]<6?`<button class="lien six" data-a="six" data-k="${k}">En prendre 6</button>`:''}</div><div class="qt"><button data-a="moins" data-k="${k}" aria-label="Une bouteille de ${v.nom} en moins">−</button><output>${q[k]||0}</output><button data-a="plus" data-k="${k}" aria-label="Une bouteille de ${v.nom} en plus">+</button></div></div>`}).join('')}</div>${radio('mode','Comment les recevoir',[['livraison','Livraison en Suisse',S.offre?(m>0?S.port+' CHF, offerte dès 12 bouteilles':'Offerte'):S.port+' CHF'],['retrait','Je passe au caveau','Sans frais']],S.mode)}${liv?`<label class="f">Rue et numéro<input id="rue" data-c="rue" value="${esc(S.rue)}" autocomplete="off"></label><label class="f">NPA et localité<input id="lieu" data-c="lieu" value="${esc(S.lieu)}" autocomplete="off"></label>`:''}<label class="case"><input type="checkbox" id="age" data-c="age" ${S.age?'checked':''}><span>J’ai 18 ans ou plus.</span></label><p class="pt">La cave confirme d’abord, puis vous envoie sa facture.</p></div><div class="barre">${S.err?`<p class="err" role="alert">${S.err}</p>`:''}<div class="r"><span>${n} bouteille${n>1?'s':''}${n?frais()?', livraison comprise':liv?', livraison offerte':'':''}</span><b>${chf(n?total():0)}</b></div><button class="btn p" data-a="envoyer">Envoyer ma commande</button></div>`}},
+{h:'recue',g:'La vente d’après',t:'La cave reçoit la commande',n:'<b>La cave garde la main</b> : elle dit quand elle envoie, retire un vin épuisé, facture et livre comme aujourd’hui.',
+ v(){const x=barre();if(x)return x;if(!S.envoye)return vide('Pas encore de commande','Julie n’a pas envoyé la sienne. Termine l’écran d’avant.','prev','Revenir à ses bouteilles');
+ const go=aimes().map(k=>V(k).nom),qd={semaine:'cette semaine',dix:'dans dix jours',vendanges:'après les vendanges'}[S.quand],ret=S.mode==='retrait';
+ return app('Commande')+`<div class="pad">${S.accepte?`<div class="card okc"><b>${!S.retire.length?'Commande confirmée':nb()?'Changement envoyé à Julie':'Julie est prévenue'}</b><p style="font-size:15px">Son e-mail dit : « ${S.retire.length?`Il ne nous reste plus de ${manque()}. `+(nb()?`Voici votre commande sans ${S.retire.length>1?'ces vins':'ce vin'}.${!ret&&!frais()?' La livraison reste offerte.':''} Dites-nous si cela vous va.`:'Nous ne pouvons pas préparer votre commande, et vous n’avez rien à payer. Un autre vin vous ferait plaisir ? Répondez à ce message.'):`Merci pour votre commande. ${ret?'Vos bouteilles seront prêtes':'Votre carton part'} ${qd}, avec la facture.`} »</p></div>`:''}<div><h2 style="font-size:26px">Julie Favre, ${nb()?`${nb()} bouteille${nb()>1?'s':''}`:'commande annulée'}</h2><p class="pt" style="margin-top:4px">Venue samedi 12 juin, 2 personnes${go.length?'. A aimé : '+liste(go):''}.</p></div>${S.accepte||S.corrige?'':radio('quand',ret?'C’est prêt quand ?':'Tu l’envoies quand ?',[['semaine','Cette semaine'],['dix','Dans dix jours'],['vendanges','Après les vendanges']],S.quand)}${S.corrige?`<div class="card"><b>Quel vin manque ?</b>${Object.entries(S.q).filter(([k,n])=>n&&!V(k).epuise).map(([k,n])=>`<label class="case"><input type="checkbox" data-c="retire" value="${k}" ${S.retire.includes(k)?'checked':''}><span>${n} × ${V(k).nom}</span></label>`).join('')}</div>`:''}${nb()?`<div class="card">${lignes()}</div>`:''}<div class="card"><div><b>${ret?'Elle passe au caveau':'À livrer'}</b><p>${ret?'':esc(S.rue)+'<br>'+esc(S.lieu)+'<br>'}079 555 01 20</p></div></div></div><div class="barre">${S.accepte?'<button class="btn" data-a="next">Voir ce que la cave prépare</button>':S.corrige?`<button class="btn p" data-a="accepter" ${S.retire.length?'':'disabled'}>${nb()?'Envoyer le changement à Julie':'Prévenir Julie'}</button><button class="btn" data-a="annule">Annuler</button>`:`<button class="btn p" data-a="accepter" ${S.quand?'':'disabled'}>${S.quand?'Confirmer la commande':'Choisis d’abord une date'}</button>`+'<button class="btn" data-a="corrige">Il me manque un vin</button>'}</div>`}},
+{h:'mes-vins',g:'Ce que la cave prépare',t:'Ses vins, trouvés par l’IA',n:'L’IA lit le site de la cave et prépare la liste. <b>La cave complète ce qui manque et valide.</b> Rien ne part avant. Elle y revient quand un vin est épuisé.',
+ v(){const d=S.vins.filter(v=>v.prix==null||!v.an);return app('Mes vins')+`<div class="pad"><div><h2 style="font-size:24px">${S.vins.length} vins trouvés sur ton site</h2><p class="pt" style="margin-top:6px">${d.length?`${S.vins.length-d.length} sont prêts, ${d.length} à compléter.`:'Tout est complet. Relis, puis valide.'}</p></div>${d.map(v=>`<div class="card att"><b>${v.nom}</b>${champs(v)}</div>`).join('')}<div>${S.vins.filter(v=>!d.includes(v)).map(v=>S.edit===v.id?`<div class="card" style="margin:10px 0"><b>${v.nom}</b>${champs(v)}<button class="btn" data-a="epuise" data-k="${v.id}">${v.epuise?'De nouveau en vente':'Épuisé'}</button></div>`:`<div class="lig"${v.epuise?' style="opacity:.6"':''}>${bt(v)}<div><b>${v.nom}</b><small>${v.epuise?'Épuisé, plus proposé':an(v)+', '+chf(v.prix)}</small></div><button class="lien" data-a="edit" data-k="${v.id}" aria-label="Modifier ${v.nom}">Modifier</button></div>`).join('')}</div></div><div class="barre"><button class="btn p" data-a="next" ${d.length?'disabled':''}>${d.length?'Complète d’abord les vins en jaune':'Valider mes vins'}</button></div>`}},
+{h:'selection',g:'Ce que la cave prépare',t:'Ce qu’elle fait déguster',n:'La cave coche sa sélection habituelle et ses conditions, une fois. <b>Elle relit chaque proposition avant l’envoi</b>, tant qu’elle le souhaite.',
+ v:()=>app('Dégustation des cépages')+`<div class="pad"><fieldset class="choix"><legend>Les vins servis d’habitude</legend>${S.vins.map(v=>`<label><input type="checkbox" data-c="sel" value="${v.id}" ${S.sel.includes(v.id)?'checked':''}><span>${v.nom}</span></label>`).join('')}</fieldset><label class="f">Livraison en Suisse, en CHF<input id="port" data-c="port" inputmode="numeric" maxlength="3" value="${S.port}" autocomplete="off"></label><label class="case"><input type="checkbox" id="offre" data-c="offre" ${S.offre?'checked':''}><span>Livraison offerte dès 12 bouteilles</span></label><label class="case"><input type="checkbox" id="relire" data-c="relire" ${S.relire?'checked':''}><span>Me montrer chaque proposition avant de l’envoyer</span></label></div><div class="barre"><button class="btn p" data-a="va" data-k="2" ${S.sel.length?'':'disabled'}>Voir ce que Julie reçoit</button></div>`}];
+const montre=(haut=true)=>{const e=E[S.i];
+ $('#ecran').classList.toggle('entre',haut);$('#ecran').innerHTML=e.v();
+ $('#note').innerHTML=`<h2>${e.t}</h2><p>${e.n}</p><div class="nav"><button class="btn" data-a="prev" ${S.i?'':'disabled'}>Précédent</button><button class="btn" data-a="next" ${S.i<E.length-1?'':'disabled'}>Suivant</button></div>`;
+ let g='';$('#steps').innerHTML=E.map((x,i)=>(x.g!==g?`<h2>${g=x.g}</h2>`:'')+`<button data-a="va" data-k="${i}" ${i===S.i?'aria-current="step"':''}>${x.t}</button>`).join('');
+ $('#ou').textContent=`${e.g}, ${S.i+1} sur ${E.length}`;$('#prec').disabled=!S.i;$('#suiv').disabled=S.i===E.length-1;
+ if(haut){$('#ecran').scrollTop=0;scrollTo(0,0)}};
+const va=i=>{S.i=Math.max(0,Math.min(E.length-1,i));S.err=S.edit=null;try{history.replaceState(null,'','#'+E[S.i].h)}catch{}montre()};
+const neuf=()=>{S.q=null;S.envoye=S.accepte=S.corrige=false;S.quand=null;S.retire=[]};
+const focus=(a,k)=>$(`[data-a=${a}][data-k=${k}]`)?.focus({preventScroll:true});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='prec')return va(S.i-1);if(b.id==='suiv')return va(S.i+1);
+ const k=b.dataset.k,act=b.dataset.a;if(!act)return;
+ const q=n=>{panier()[k]=Math.max(0,Math.min(60,n));S.err=null;montre(false);focus(act==='six'?'plus':act,k)};
+ const f={next:()=>va(S.i+1),prev:()=>va(S.i-1),va:()=>va(+k),
+ complete(){const v=V(k),p=$('#p-'+k),a=$('#a-'+k),n=p&&Number(p.value.replace(',','.')),y=a?.value.trim(),err=(c,t)=>{$('#e-'+k).textContent=t;c.focus()};
+  if(p&&!(n>0))return err(p,'Écris un prix, par exemple 22.50.');if(a&&!/^20\d\d$/.test(y))return err(a,'Écris une année, par exemple 2025.');if(p)v.prix=n;if(a)v.an=y;S.edit=null;montre(false)},
+ edit(){S.edit=k;montre(false);$('#p-'+k).focus()},epuise(){V(k).epuise=!V(k).epuise;S.edit=null;neuf();montre(false)},
+ aime1(){neuf();S.aime=[k];va(3)},
+ aime(){S.aime=S.aime.includes(k)?S.aime.filter(x=>x!==k):[...S.aime,k];neuf();montre(false);focus('aime',k)},
+ plus:()=>q((panier()[k]||0)+1),moins:()=>q((panier()[k]||0)-1),six:()=>q(6),
+ envoyer(){const liv=S.mode==='livraison',[t,c]=!nb()?['Ajoutez une bouteille.','[data-a=plus]']:liv&&!S.rue.trim()?['Indiquez votre rue.','#rue']:liv&&!S.lieu.trim()?['Indiquez votre localité.','#lieu']:!S.age?['Confirmez que vous avez 18 ans ou plus.','#age']:[];
+  if(t){S.err=t;montre(false);$(c).focus({preventScroll:true});$(c).scrollIntoView({block:'center'});return}S.err=null;S.envoye=true;S.accepte=false;montre()},
+ modif(){S.envoye=false;montre()},accepter(){S.accepte=true;S.corrige=false;montre()},corrige(){S.corrige=true;montre()},annule(){S.corrige=false;S.retire=[];montre()},
+ stop(){S.stop=true;$('#ecran').innerHTML=`<div class="pad">${cave}<h2 style="font-size:26px">C’est fait.</h2><p>Vous ne recevrez plus d’e-mails des Trois Murets sur leurs vins. Vos réservations ne changent pas.</p></div>`;$('#ecran').scrollTop=0;scrollTo(0,0)},
+ reprendre(){S.stop=false;montre()},accord(){S.accord=true;montre()}};f[act]?.()});
+document.addEventListener('change',ev=>{const e=ev.target,c=e.dataset.c;if(!c||['rue','lieu','port'].includes(c))return;
+ const v=e.value,id=e.id;
+ if(c==='sel'){S.sel=S.vins.map(x=>x.id).filter(x=>x===v?e.checked:S.sel.includes(x));neuf()}else if(c==='retire')S.retire=e.checked?[...S.retire,v]:S.retire.filter(x=>x!==v);
+ else S[c]=e.type==='checkbox'?e.checked:v;
+ S.err=null;montre(false);(id?$('#'+id):$(`[data-c=${c}][value=${v}]`))?.focus({preventScroll:true})});
+document.addEventListener('input',ev=>{const e=ev.target,c=e.dataset.c;if(c==='rue'||c==='lieu')S[c]=e.value;if(c==='port')S.port=Math.max(0,parseInt(e.value)||0)});
+const lire=()=>E.findIndex(x=>'#'+x.h===location.hash);
+addEventListener('hashchange',()=>{const i=lire();if(i>=0&&i!==S.i)va(i)});
+const go=d=>{if(d?.vins)S=d;const i=lire();if(i>=0)S.i=i;montre()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(go):go(h?.data);
+}
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { ArrowRight, Search } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
-import { ESSAI_INSCRIPTION } from "@/lib/offre-commerciale";
+import { phraseInscription } from "@/lib/offre-commerciale";
 import { RECHERCHE_MIN, TEXTE_FICHE_PRISE } from "@/domaine/inscription/choix";
 import { chercherCaveAction, ouvrirCaveAction, type EtatOuverture, type FicheProposee } from "./actions";
 
@@ -190,7 +190,7 @@ export function FormulaireOuvrir() {
               <Icone icone={ArrowRight} />
             </button>
             <p className="quiet" style={{ margin: 0, textAlign: "center" }}>
-              {ESSAI_INSCRIPTION} Rien à payer maintenant.
+              {phraseInscription()} Rien à payer maintenant.
             </p>
           </div>
           <AttenteEnvoi />

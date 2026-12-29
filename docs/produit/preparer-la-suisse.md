@@ -43,7 +43,7 @@ Aucune date ne déclenche quoi que ce soit.
 |---|---|
 | Maintenant | L'adresse `encave.ch` (faite le 26.12.2026), l'autorisation de la première cave, et les demandes longues à obtenir : application Meta et fiche Google (TWINT se demande avec chaque cave) |
 | La première cave tient quatre semaines sans carnet | L'essai du souvenir à la main. Rien ne part au visiteur sans son accord et la relecture de la cave (D-154) |
-| Cet essai est réussi : note dictée deux fois sur trois sans rappel (H-35), accord de six visiteurs sur dix (H-36), et la cave veut en envoyer un deuxième | La maquette du souvenir, puis son code (D-181, [[produit/v2]]) |
+| Cet essai est réussi : note dictée deux fois sur trois sans rappel (H-35), accord de six visiteurs sur dix (H-36), et la cave veut en envoyer un deuxième | Le souvenir entre dans le message du lendemain. Son code suit l'essai de la vente après la visite (D-188, [[produit/v2]]) |
 | Cinq caves paient et utilisent l'agenda chaque semaine, huit semaines de suite | L'essai d'une cave inconnue de Sam |
 | Deux caves du Haut-Valais s'engagent par écrit | L'application de la cave en allemand, avec un relecteur de langue allemande |
 | Trois caves se sont inscrites sans aide, et 25 caves paient en Valais | Vaud : le registre des caves, les textes par canton, le message que Sam enverra |

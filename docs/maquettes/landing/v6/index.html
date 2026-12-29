@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette de la page d'accueil</title>
+<meta name="claude:search" content="Maquette de la page d'accueil d'EnCave, version 6. Une page de vente pour un logiciel de réservation de caves : ce que fait la version 1, ce que l'IA ajoute, les heures de bureau à compter soi-même, l'offre des cinq premières caves et les questions. Aussi appelée landing page ou vitrine.">
+<style>
+@font-face{font-family:YS;src:url(young-serif-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:HK;src:url(hanken-grotesk-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--vin:#8a1c2c;--vin2:#6f1423;--deep:#4a0d19;--ink:#1f1a17;--ink2:#554b43;--paper:#fbf7f1;--card:#fffdf9;--line:#d9cfc2;--rose:#f7e6e8;--or:#e0b84f}
+*{box-sizing:border-box;min-width:0;margin:0}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--paper);color:var(--ink);font:17px/1.5 HK,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+h1,h2{font:400 clamp(38px,5.6vw,72px)/1.04 YS,Georgia,serif;letter-spacing:-.018em;text-wrap:balance}h2{font-size:clamp(33px,4.4vw,54px)}
+h3{font-size:22px;line-height:1.2;letter-spacing:-.01em}a{color:inherit}ul,ol{list-style:none;padding:0}img{display:block;max-width:100%;height:auto}
+.in{max-width:1200px;margin:auto;padding:0 clamp(20px,4vw,40px)}section{padding:clamp(64px,9vw,120px) 0}.lead{font-size:20px;line-height:1.45;color:var(--ink2);max-width:56ch;margin-top:18px;text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border-radius:99px;background:var(--vin);color:#fff;font-weight:600;font-size:18px;text-decoration:none;transition:background .2s,transform .2s}.btn:hover{background:var(--vin2)}.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px;border-radius:8px}
+nav{position:fixed;width:max-content;z-index:9;top:14px;left:50%;translate:-50%;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 22px;border-radius:99px;background:#fffdf9ee;backdrop-filter:blur(18px);box-shadow:0 18px 40px -20px #0008,0 0 0 1px #3c23141a;white-space:nowrap}
+nav>*{flex:none}nav img{width:92px;margin-right:14px}nav a{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:500;font-size:15px}nav .btn{font-weight:600;min-height:44px}nav .l{display:none}
+.hero{position:relative;color:#fff;padding:116px 0 64px;isolation:isolate;background:#140e0c}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#140e0ce6,#140e0cb8 50%,#140e0c66),url(hero-fully.webp) 50% 60%/cover}
+.hero .in{display:grid;gap:40px}.hero p.s{font-size:20px;line-height:1.45;margin:22px 0 28px;max-width:40ch;color:#f1e9df}
+.st{display:grid;gap:4px;margin-top:36px;max-width:500px}.st button{font:inherit;text-align:left;color:#fff;background:none;border:0;border-left:3px solid #ffffff4d;padding:10px 0 10px 18px;min-height:44px;cursor:pointer;opacity:.72;transition:opacity .3s,border-color .3s}.st button b{display:block;font-size:18px}.st button[aria-pressed=true]{opacity:1;border-color:var(--or)}
+.tel{width:min(320px,82vw);aspect-ratio:390/760;border-radius:46px;padding:9px;background:#1b1715;box-shadow:0 0 0 1.5px #6b5f57,0 50px 80px -30px #000b;margin:auto;position:relative}
+.ec{height:100%;border-radius:38px;overflow:hidden;background:#fbf7f1;position:relative;padding-top:38px}.ec:before{content:"15:14";position:absolute;z-index:1;top:0;left:0;right:0;height:38px;padding:11px 0 0 28px;font:600 14px/1 HK;color:#1f1a17;background:#fbf7f1}.ec:after{content:"";position:absolute;z-index:2;top:10px;left:50%;translate:-50%;width:84px;height:23px;border-radius:20px;background:#1b1715}
+.ec img{width:100%;max-width:none;transition:transform 1.1s cubic-bezier(.32,.72,0,1)}.ex{font-size:14px;text-align:center;margin-top:16px;color:#f1e9df}
+.trio{display:grid;gap:56px 32px;margin-top:52px}.trio .f{border-radius:28px;overflow:hidden;height:430px;padding:36px 24px 0;margin-bottom:24px}.trio li:nth-child(1) .f{background:#c9d8c3}.trio li:nth-child(2) .f{background:#e9c9c9}.trio li:nth-child(3) .f{background:#efdca6}
+.trio .f .tel{width:min(290px,100%);aspect-ratio:auto;height:640px}.trio p,.plus p{color:var(--ink2);margin-top:8px}
+.plus{display:grid;gap:0 32px;margin-top:56px}.plus li{border-top:1px solid var(--line);padding:22px 0}
+.ia{background:var(--deep);color:#fff6f2}.ia .lead{color:#f0cfd5}
+.av{margin-top:52px}.av li{display:grid;gap:10px 40px;padding:28px 0;border-top:1px solid #ffffff33}.av h3{font-size:23px}.av p{line-height:1.45}.av .sa{color:#e3b9c1}.av .sa:before,.av .ag:before{content:"À la main";display:block;font-weight:600;font-size:15px;margin-bottom:4px}.av .ag{background:#fff6f2;color:var(--ink);border-radius:18px;padding:18px 22px;font-size:18px}.av .ag:before{content:"Avec l’agent";color:var(--vin)}
+.reg{margin-top:28px;font-size:20px;line-height:1.45;max-width:60ch}
+.cal{display:grid;gap:36px;margin-top:48px}.cal label{display:block;font-weight:600;padding:18px 0;border-top:1px solid var(--line)}.cal output{float:right;font:700 28px/1 HK}.cal input{width:100%;height:44px;accent-color:var(--vin);display:block;margin-top:6px}
+.res{background:var(--vin);color:#fff;border-radius:28px;padding:clamp(26px,4vw,44px);display:flex;flex-direction:column;justify-content:center}.res strong{font:700 clamp(54px,7vw,88px)/1 HK;letter-spacing:-.04em;display:block;margin:8px 0 4px}.res p{font-size:18px}#ver{margin-top:22px;padding-top:22px;border-top:1px solid #ffffff4d}
+.of{background:#fffefb}.o5{display:grid;margin-top:48px;border-radius:32px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1px var(--line),0 40px 70px -45px #46231499}.o5>div{padding:clamp(26px,4vw,52px)}.o5 .g{background:linear-gradient(#4a0d19cc,#4a0d19e6),url(degustation.webp) center/cover;color:#fff}.o5 .g h3{font:400 clamp(32px,3.6vw,46px)/1.08 YS;text-wrap:balance}
+.o5 ol{margin-top:32px}.o5 ol li{padding:0 0 24px 34px;position:relative}.o5 ol li:before{content:"";position:absolute;left:0;top:6px;width:14px;height:14px;border-radius:50%;background:var(--or)}.o5 ol li:not(:last-child):after{content:"";position:absolute;left:6px;top:22px;bottom:-4px;width:2px;background:#ffffff59}.o5 ol b{display:block;font-size:19px}.o5 ol li:last-child{padding-bottom:0}
+.pr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 4px}.pr strong{font:700 80px/1 HK;letter-spacing:-.05em}.pr s{font-size:26px;color:var(--ink2)}.o5 .btn{width:100%;margin-top:26px}.o5 .li li{padding:11px 0;border-top:1px solid var(--line)}.o5 .li{margin-top:22px}.pt{font-size:15px;color:var(--ink2);margin-top:14px}
+.ess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px clamp(52px,8vw,104px);margin-top:26px;padding:26px clamp(26px,4vw,52px);border-radius:24px;background:#f1ebe2}.ess p{max-width:62ch}
+.qa{margin-top:40px}.qa details{border-top:1px solid var(--line)}.qa details:last-child{border-bottom:1px solid var(--line)}.qa summary{list-style:none;cursor:pointer;min-height:68px;padding:18px 44px 18px 0;font-weight:600;font-size:19px;position:relative}.qa summary::-webkit-details-marker{display:none}.qa summary:after{content:"+";position:absolute;right:8px;top:12px;font:400 30px/1.2 HK;color:var(--vin)}.qa [open] summary:after{content:"–"}.qa p{padding:0 44px 24px 0;color:var(--ink2);max-width:68ch}
+.fin{background:var(--deep);color:#fff6f2;text-align:center}.fin h2{margin:auto;max-width:16ch}.fin p{margin:18px 0 30px;font-size:20px;color:#f0cfd5}.fin .btn{background:#fff6f2;color:var(--deep)}footer{background:var(--deep);color:#f0cfd5;padding:0 0 40px;font-size:15px}footer .in{border-top:1px solid #ffffff33;padding-top:26px;display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+@media(max-width:480px){nav{padding-left:18px;gap:0}nav img{width:78px;margin-right:6px}nav a{padding:0 12px}nav .btn{padding:0 18px;font-size:15px}}
+@media(min-width:900px){nav .l{display:inline-flex}.hero{padding:128px 0 80px}.hero .in{grid-template-columns:minmax(0,1fr) 380px;align-items:center;gap:60px}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}.plus{grid-template-columns:repeat(4,minmax(0,1fr))}.av li{grid-template-columns:4fr 4fr 6fr;align-items:center}.cal{grid-template-columns:1fr 1fr;gap:64px}.o5{grid-template-columns:1fr 1fr}.qa-g{display:grid;grid-template-columns:4fr 8fr;gap:60px}.qa{margin-top:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<nav aria-label="Principale"><a href="#top" style="padding:0" aria-label="EnCave, haut de page"><img src="logo-couleur.svg" alt="EnCave"></a><a class="l" href="#ia">L’IA</a><a class="l" href="#fait">Le carnet</a><a class="l" href="#prix">Prix</a><a class="l" href="#questions">Questions</a><a href="https://encave.ch/connexion">Se connecter</a><a class="btn" href="#prix">Essayer</a></nav>
+<main id="top">
+<section class="hero"><div class="in"><div>
+<h1>Toi à la vigne, ton agent au bureau.</h1>
+<p class="s">Six personnes t’écrivent en allemand pour samedi ? Colle leur message dans EnCave, le carnet de réservations de ta cave. La réponse est prête, tu relis et tu envoies.</p>
+<a class="btn" href="#prix">Essayer gratuitement</a>
+<div class="st" id="st" role="group" aria-label="Voir l’exemple en trois étapes">
+<button aria-pressed="true"><b>Tu colles le message</b>Un e-mail, un WhatsApp, dans la langue du client.</button>
+<button aria-pressed="false"><b>L’agent le lit</b>Le jour, l’heure, six personnes. EnCave vérifie tes places.</button>
+<button aria-pressed="false"><b>Ta réponse est prête</b>En français pour toi, en allemand pour eux. Tu relis, tu envoies.</button></div>
+</div><div><div class="tel"><div class="ec"><img id="ecr" src="demande.webp" width="780" height="3140" alt="L’écran d’une demande dans EnCave : le message d’Anna Müller en allemand, ce que l’assistant a compris, puis la réponse proposée en français et en allemand."></div></div><p class="ex">Le vrai écran d’EnCave, avec une cave inventée.</p></div></div></section>
+
+<section class="ia" id="ia"><div class="in"><h2>Ce que l’IA fait à ta place.</h2><p class="lead">Un carnet en ligne range tes réservations. L’agent prépare aussi les réponses, les fiches et les textes.</p>
+<ul class="av" id="av"></ul><p class="reg">Il prépare, tu touches le bouton. Il n’inscrit rien et n’envoie aucune réponse sans toi, sauf si tu l’actives toi-même.</p></div></section>
+
+<section id="fait"><div class="in"><h2>Un seul carnet, de la réservation au merci.</h2><p class="lead">Dégustations, visites, événements et groupes, sur ton téléphone ou ton ordinateur.</p>
+<ul class="trio">
+<li><div class="f"><div class="tel"><div class="ec"><img style="transform:translateY(-25%)" src="date.webp" width="780" height="1640" loading="lazy" alt="La page où le visiteur choisit une date et une heure."></div></div></div><h3>Tes visiteurs réservent seuls</h3><p>Sur ton site, par un lien ou un code QR. En français, en allemand ou en anglais, même le dimanche soir.</p></li>
+<li><div class="f"><div class="tel"><div class="ec"><img style="transform:translateY(-29.3%)" src="semaine.webp" width="780" height="2080" loading="lazy" alt="L’agenda de la semaine de la cave."></div></div></div><h3>Tes places sont comptées pour toi</h3><p>Une réservation en ligne, un appel, un groupe : tout va dans le même agenda. Google et Outlook peuvent l’afficher aussi.</p></li>
+<li><div class="f"><div class="tel"><div class="ec"><img src="jour.webp" width="780" height="2080" loading="lazy" alt="La liste du jour, avec les boutons Arrivé et Absent."></div></div></div><h3>Le samedi, tu sais qui vient</h3><p>Les heures, les noms, la langue, l’allergie aux noix. Tu coches les arrivées depuis le caveau.</p></li></ul>
+<ul class="plus"><li><h3>Les rappels partent seuls</h3><p>Confirmation tout de suite, rappel la veille. Tu coches l’arrivée, le merci part le lendemain.</p></li><li><h3>Les groupes ont leur prix</h3><p>Une entreprise demande une sortie, tu proposes ton prix.</p></li><li><h3>Chaque visiteur a sa fiche</h3><p>Ses visites, sa langue et ce que tu as noté sur lui.</p></li><li><h3>Tes données restent à toi</h3><p>Tu les télécharges pour Excel quand tu veux.</p></li></ul></div></section>
+
+<section id="calcul"><div class="in"><h2>Compte tes soirs de bureau.</h2><p class="lead">Reprends ta dernière semaine de visites et mets tes chiffres.</p>
+<div class="cal"><div>
+<label>Messages reçus par semaine <output id="o1"></output><input id="c1" type="range" min="0" max="40" value="6"></label>
+<label>Minutes par réponse, traduction comprise <output id="o2"></output><input id="c2" type="range" min="1" max="30" value="10"></label>
+<label>Minutes par semaine pour recopier, rappeler, faire la liste <output id="o3"></output><input id="c3" type="range" min="0" max="240" step="10" value="60"></label></div>
+<div class="res" aria-live="polite"><p>Aujourd’hui, tu y passes</p><strong id="tot"></strong><p>par mois.</p><p id="ver">C’est ce travail que l’agent prépare. Il te reste à relire et à envoyer. Tes trois mois gratuits te diront combien de soirs ça te rend.</p></div></div></div></section>
+
+<section class="of" id="prix"><div class="in"><h2>Les cinq premières caves commencent gratuitement.</h2><p class="lead">EnCave est tout neuf. Tu l’essaies avec tes vraies visites, et tu nous dis ce qui marche et ce qui coince.</p>
+<div class="o5"><div class="g"><h3>Trois mois gratuits, puis moitié prix à vie.</h3><ol>
+<li><b>Aujourd’hui</b>Tu crées ta cave et ta première dégustation. Sans carte.</li><li><b>Avant l’ouverture</b>On vérifie que la cave est bien la tienne.</li><li><b>Pendant trois mois au moins</b>C’est gratuit. On compte depuis le jour où tu ouvres tes réservations, pas depuis l’inscription.</li><li><b>Ensuite, tu décides</b>Tu continues à moitié prix, ou tu pars avec tes données.</li></ol></div>
+<div><h3>Cave, avec l’agent</h3><div class="pr"><strong>95</strong><span>CHF par mois<br>après les trois mois</span></div><p>Au lieu de 190 CHF. Aucune commission.</p>
+<ul class="li"><li>L’agent : réponses, dictée, questions</li><li>La réservation en ligne en trois langues</li><li>L’agenda, le carnet et la liste du jour</li><li>Autant de comptes que tu veux</li></ul>
+<a class="btn" href="https://encave.ch/inscription">Ouvrir ma cave gratuitement</a><p class="pt">Après les trois mois, on te demande. Sans ton oui, rien n’est facturé.</p></div></div>
+<div class="ess"><p><b>Sans l’agent : la formule Essentiel.</b> La réservation en ligne, l’agenda, la liste du jour, tes offres traduites et deux comptes. 45 CHF par mois au lieu de 90, avec les mêmes trois mois gratuits.</p><p><b>Après ces cinq caves :</b> 30 jours d’essai sans carte, puis le prix normal.</p></div></div></section>
+
+<section id="questions"><div class="in qa-g"><h2>Tes questions.</h2><div class="qa" id="qa"></div></div></section>
+<section class="fin"><div class="in"><h2>Demain, tu retournes à la vigne.</h2><p>Ce soir, tu prépares ta cave. Sans carte.</p><a class="btn" href="https://encave.ch/inscription">Préparer ma cave</a></div></section></main>
+<footer><div class="in"><span>EnCave, à Fully en Valais</span><span>Maquette du 29 décembre 2026</span></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+$('av').innerHTML=[
+['On t’écrit en allemand','Tu traduis, tu cherches une place, tu réponds le soir.','La réponse est prête dans les deux langues. S’il manque une information, il te passe la main.'],
+['On t’appelle dans la vigne','Tu notes sur un bout de papier, puis tu recopies.','Tu dis : « Six personnes samedi à 15 h, groupe Müller. » La réservation est prête à valider.'],
+['Tu lances une dégustation','Tu écris le texte, le prix, les heures. Puis tu traduis.','Tu la racontes comme au caveau. Il remplit l’offre et la traduit en allemand et en anglais. Tu relis, tu publies.'],
+['Tu prépares ton samedi','Tu rouvres le carnet et tu comptes.','Tu demandes « Qui vient samedi ? ». Il te donne les heures, les noms et les places libres.'],
+].map(([t,a,b])=>`<li><h3>${t}</h3><p class="sa">${a}</p><p class="ag">${b}</p></li>`).join('');
+$('qa').innerHTML=[
+['Et si l’IA se trompe ?','Tu relis avant que ça parte. Les places sont comptées par le logiciel, pas par l’IA. Et quand elle n’est pas sûre, elle te passe la main.'],
+['Mes messages arrivent tout seuls dans EnCave ?','Pas encore. Aujourd’hui tu copies le message et tu le colles. Relier ton e-mail et ton WhatsApp viendra ensuite.'],
+['Pourquoi pas ChatGPT ?','ChatGPT ne connaît ni tes places de samedi, ni tes offres, ni tes visiteurs. Ton agent travaille dans ton carnet.'],
+['Qui s’en sert déjà ?','Aucune cave pour l’instant. C’est pour ça que les cinq premières ne paient rien au début, puis la moitié.'],
+['Je n’ai personne en hiver, j’attends ?','Prépare ta cave cet hiver et ouvre tes réservations au printemps. Tes trois mois gratuits commencent ce jour-là.'],
+['Que veut dire « à vie » ?','Tant que tu ne t’arrêtes pas, ton prix reste la moitié du prix de ta formule.'],
+['Et si j’arrête ?','Tu arrêtes quand tu veux ; le mois commencé reste dû. Tu télécharges tes réservations et tes visiteurs pour Excel.'],
+].map(([q,r])=>`<details><summary>${q}</summary><p>${r}</p></details>`).join('');
+const b=[...$('st').children],pos=[0,22.3,53];let n=0,tm;
+const va=i=>{n=i;b.forEach((x,k)=>x.setAttribute('aria-pressed',k===i));$('ecr').style.transform=`translateY(-${pos[i]}%)`};
+b.forEach((x,i)=>x.addEventListener('click',()=>{clearInterval(tm);va(i)}));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tm=setInterval(()=>va((n+1)%3),4200);
+const calc=()=>{const[p,q,m]=['c1','c2','c3'].map(i=>+$(i).value),t=Math.round((p*q+m)*52/12/30)*30,h=Math.floor(t/60);$('o1').textContent=p;$('o2').textContent=q;$('o3').textContent=m;$('tot').textContent=h+' h'+(t%60?' 30':'')};
+['c1','c2','c3'].forEach(i=>$(i).addEventListener('input',calc));calc();
+}
+</script></body></html>
