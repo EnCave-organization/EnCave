@@ -180,7 +180,7 @@ Chaque epic suit la même forme : le but, les fonctionnalités numérotées, les
 - **E2.1** Créneaux réguliers par offre (« du mardi au samedi, 10h et 15h »).
 - **E2.2** Dates ponctuelles pour les événements.
 - **E2.3** Mode « sur demande » : pas de créneau fixe, le visiteur propose une date, la cave valide.
-- **E2.4** Fermetures et exceptions (vendanges, vacances, jours fériés). En retirer une demande une confirmation. Une fermeture n'annule aucune réservation : chaque visiteur qui tombe dans ces jours est listé avec son état (« À prévenir », « À appeler », « Demande », « Envoi en cours », « Prévenu le… », « Pas parti »). La cave coche ceux qu'elle prévient, ajoute un mot si elle veut, relit le message dans chaque langue, puis l'envoie. Sans e-mail, elle appelle et le note. Rien n'est annulé ni remboursé d'office.
+- **E2.4** Fermetures et exceptions (vendanges, vacances, jours fériés). En retirer une demande une confirmation. Une fermeture n'annule aucune réservation : chaque visiteur qui tombe dans ces jours est listé avec son état (« À prévenir », « À appeler », « Demande », « Paiement en cours », « Envoi en cours », « Prévenu le… », « Pas parti »). La cave coche ceux qu'elle prévient, ajoute un mot si elle veut, relit le message dans chaque langue, puis l'envoie. Sans e-mail, elle appelle et le note. Rien n'est annulé ni remboursé d'office.
 - **E2.5** Vues jour, semaine et mois, avec les places prises et restantes.
 - **E2.6** Synchronisation avec Outlook et Google Agenda, dans les deux sens : un rendez-vous personnel bloque le créneau, une réservation EnCave apparaît dans l'agenda. *(Développée après E3, par abonnement iCal : D-061.)*
 - **E2.7** Bloquer un créneau à la main en un geste depuis le téléphone.
