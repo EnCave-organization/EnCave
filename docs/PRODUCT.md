@@ -52,4 +52,4 @@ Une idée qui touche à cette liste revient à Sam.
 5. **Comment saura-t-on que ça marche ?** Un critère qu'on peut vérifier, dans le plan.
 
 ## Les mots
-Offre, créneau, réservation, visiteur, caveau, cave. On tutoie la cave dans l'application, on la vouvoie sur la vitrine, on vouvoie toujours le visiteur.
+Offre, créneau, réservation, visiteur, caveau, cave. On tutoie la cave, dans l'application comme sur la page d'accueil (D-185) ; on vouvoie toujours le visiteur.

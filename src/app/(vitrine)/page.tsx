@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
+import { configEnvoi } from "@/domaine/notifications/regles";
+import { ESSAI_JOURS, PLACES_FONDATRICES_TOTAL, placesFondatricesRestantes } from "@/lib/offre-commerciale";
 import { urlDuSite } from "@/lib/url-site";
 import { ChargeurAnimations } from "./chargeur-animations";
+import { Agent } from "./sections/agent";
 import { AppelFinal } from "./sections/appel-final";
-import { Assistant } from "./sections/assistant";
 import { Barre } from "./sections/barre";
-import { Comment } from "./sections/comment";
-import { Demo } from "./sections/demo";
+import { Calcul } from "./sections/calcul";
+import { Carnet } from "./sections/carnet";
 import { Faq } from "./sections/faq";
-import { Fully } from "./sections/fully";
 import { Hero } from "./sections/hero";
 import { Sprite } from "./sections/icones";
 import { Pied } from "./sections/pied";
 import { Prix } from "./sections/prix";
-import { Vision } from "./sections/vision";
 
-const TITRE = "EnCave · Réservations de dégustations pour les caves du Valais";
+const TITRE = "EnCave · L'assistant IA des caves du Valais";
 const DESCRIPTION =
-  "Dégustations, visites et événements : vos visiteurs réservent en ligne en français, en allemand et en anglais. Sans commission, fait à Fully, en Valais.";
+  "Tu lui parles depuis la vigne : il tient ton carnet de réservations, prépare tes réponses et te dit qui vient. Tu valides. Fait à Fully, en Valais.";
 
 /** metadataBase est posé ici, pour la vitrine seulement : le reste de l'application garde ses réglages. */
 export const metadata: Metadata = {
@@ -37,6 +37,10 @@ export const metadata: Metadata = {
 
 /** La landing (D-095) : une page statique, une section par composant. Le mouvement vient d'animations.tsx, chargé en dernier par le chargeur. */
 export default function Accueil() {
+  const places = placesFondatricesRestantes();
+  const premieres = places > 0;
+  // La page est écrite au déploiement : passer les e-mails en réel redéploie, et la mention disparaît.
+  const emailsEnTest = configEnvoi(process.env).mode !== "reel";
   return (
     <>
       <Sprite />
@@ -44,13 +48,11 @@ export default function Accueil() {
       <Barre />
       <main id="top">
         <Hero />
-        <Comment />
-        <Demo />
-        <Assistant />
-        <Vision />
-        <Prix />
-        <Fully />
-        <Faq />
+        <Agent />
+        <Carnet />
+        <Calcul gratuit={premieres ? "trois mois" : `${ESSAI_JOURS} jours`} />
+        <Prix premieres={premieres} emailsEnTest={emailsEnTest} />
+        <Faq premieres={premieres} aucuneCave={places === PLACES_FONDATRICES_TOTAL} />
         <AppelFinal />
       </main>
       <Pied />

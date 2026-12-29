@@ -1,11 +1,11 @@
 ---
 type: infrastructure
-maj: 2026-12-27
+maj: 2026-12-29
 ---
 
 # Tenir la roadmap en ligne à jour
 
-> Sam suit l'avancement sur [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9). Chaque nouveauté mergée la met à jour, à la même adresse (D-176).
+> Sam suit l'avancement sur [Roadmap EnCave : v1, v2 et la suite](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9). Chaque nouveauté mergée la met à jour, à la même adresse (D-176).
 
 ## Quand
 - **Après le merge dans `main`** d'une PR qui change ce que voit ou fait une cave, un visiteur ou Sam : le thread qui l'a mergée fait la mise à jour, une fois dev.encave.ch contrôlé.
@@ -25,7 +25,10 @@ Les données sont dans le script de la page :
 - `E`, les epics : une ligne par fonctionnalité, `[état, texte, précision facultative]`. Change l'état de la ligne qui existe ; n'en ajoute une que si la fonctionnalité est nouvelle. Retire la précision quand elle n'est plus vraie.
 - **Amélioration d'une ligne déjà `ok` ou `try` :** elle garde son état, puisque l'ancienne version tourne toujours sur encave.ch. Écris « Amélioration sur le dev » dans sa précision, et mets la nouveauté en `dev` dans `N`.
 - `N`, les nouveautés : ajoute la tienne en haut, `[date, état, texte]`, et garde dix lignes au plus.
-- Les compteurs, les barres et la phrase du haut se calculent seuls. Les étapes, « Ce qu'il faut avant ton go » et « Pendant ce temps, et après » sont du texte : corrige-les quand ton travail les rend faux.
+- `V`, la v2 (depuis le 29.12.2026) : mêmes lignes, avec ses propres états. `la` déjà dans la v1, `maq` maquette à valider, `val` maquette validée, `des` à dessiner. Une ligne codée quitte `V` pour `E`, en `dev`.
+- `U`, la suite (D-191) : `exe` essayé sur des exemples, `cav` à essayer avec une cave, `acc` attend un accord, `ide` idée gardée. Le détail est dans [[produit/suite-agents]] : change les deux ensemble.
+- `C`, les caves : appelées, rencontrées, en service, qui paient (D-190). Se compte à la main, dès que Sam raconte un appel ou une visite.
+- Les autres compteurs, les barres et la phrase du haut se calculent seuls. Les étapes, « Ce qu'il faut avant ton go » et « Pendant ce temps, et après » sont du texte : corrige-les quand ton travail les rend faux.
 
 | État | Veut dire |
 |---|---|
@@ -33,8 +36,8 @@ Les données sont dans le script de la page :
 | `dev` | nouvelle fonctionnalité mergée dans `main`, donc sur dev.encave.ch, pas encore sur encave.ch |
 | `wip` | PR ouverte |
 | `try` | déjà sur encave.ch, mais demande un essai réel (vraie voix, vraie boîte e-mail, vraie cave) |
-| `do` | à faire dans le pack |
-| `no` | hors du pack |
+| `do` | à faire dans la v1 |
+| `no` | hors de la v1 |
 
 **Mise en production :** passe de `dev` à `ok` les lignes que la PR embarque, dans `E` et dans `N`. Dans `E`, une ligne dont la précision annonce un essai réel à faire passe à `try`. Retire les « Amélioration sur le dev » embarquées. Compare `git log origin/production..origin/main` : ce qui y reste est encore `dev`.
 

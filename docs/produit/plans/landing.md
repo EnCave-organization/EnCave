@@ -6,6 +6,8 @@ maj: 2026-12-04
 
 # Plan : coder la landing à « / » (PR #98, D-095)
 
+> Plan de la première page (4.12.2026). Elle a été remplacée le 29.12.2026 : voir D-193.
+
 **But :** remplacer la page « EnCave » de `src/app/page.tsx` par la landing validée par Sam (`docs/maquettes/landing/index.html`), en rendu statique, prix lus dans une source unique, animations GSAP isolées dans un composant client.
 
 ## Constats
