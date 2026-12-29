@@ -25,7 +25,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 |---|---|---|
 | 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
 | 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
-| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend que la correction de `/api/etat` (faite le 28.12.2026) soit sur encave.ch, puis Sam : ouvrir le compte gratuit |
+| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend Sam : ouvrir le compte gratuit |
 
 Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la même offre qui se chevauchent) est faite le 29.12.2026.
 
