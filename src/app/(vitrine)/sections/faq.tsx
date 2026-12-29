@@ -7,7 +7,7 @@ const QUESTIONS: { q: string; r: string; premieres?: boolean; aucuneCave?: boole
   { q: "Qui s’en sert déjà\u00a0?", r: "Aucune cave pour l’instant. C’est pour ça que les cinq premières ne paient rien au début, puis la moitié.", aucuneCave: true },
   { q: "Je n’ai personne en hiver, j’attends\u00a0?", r: "Prépare ta cave cet hiver et ouvre tes réservations au printemps. Tes trois mois gratuits commencent ce jour-là.", premieres: true },
   { q: "Que veut dire «\u00a0à vie\u00a0»\u00a0?", r: "Tant que tu ne t’arrêtes pas, ton prix reste la moitié du prix de ta formule.", premieres: true },
-  { q: "Et si j’arrête\u00a0?", r: "Tu arrêtes quand tu veux\u00a0; le mois commencé reste dû. Tu télécharges tes réservations et tes visiteurs pour Excel." },
+  { q: "Et si j’arrête\u00a0?", r: "Tu arrêtes quand tu veux. Si tu paies déjà, le mois commencé reste dû, rien de plus. Tu télécharges tes réservations et tes visiteurs pour Excel." },
 ];
 
 export function Faq({ premieres, aucuneCave }: { premieres: boolean; aucuneCave: boolean }) {
