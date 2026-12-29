@@ -1333,3 +1333,12 @@ maj: 2026-12-29
 **Précise :** remplace la liste de D-181 (point 1) et lève son point 5 pour la maquette de la vente ; garde ses points 2 à 4. Avance une part d'E17, prévue au rang 4.
 **Décidé par :** Sam (points 1 à 3), agent (seuils, nom)
 **Statut :** active
+
+## D-189 · 29.12.2026 · Rencontrer trois caves passe en premier, et la vente se juge en francs
+**Décision :** (1) « Rencontrer trois caves » devient l'étape en cours de la roadmap, avec quatre compteurs en haut : appelées, rencontrées, en service, qui paient. Un appel n'attend ni les e-mails en réel, ni le juriste. (2) L'essai de vente après la visite peut se proposer dès le premier rendez-vous, même sans EnCave ; il teste aussi la vente avant le départ. (3) On code la vente seulement si, chez deux caves, la marge des bouteilles en plus atteint au moins deux fois le prix d'EnCave sur la même durée, en plus des 3 commandes sur 30 visites. (4) Sa première version : répondre au message, ou suivre un lien vers la boutique de la cave. (5) Dès la première cave : les bouteilles se comptent sur papier, et une note sur 10 se demande après deux semaines. (6) Quinze caves contactées sans un seul pilote : on revoit l'offre avec Sam.
+**Pourquoi :** Sam a fait juger la roadmap par trois agents IA inspirés de prises de parole publiques d'entrepreneurs et demandé de prendre leurs suggestions ([les 21, triées](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto)). Les trois, sans se lire, disent la même chose : aucune cave n'est contactée. Vérifié : avec un vrai taux de 5 %, 3 commandes sur 30 arrivent quand même une fois sur cinq ; et 169 sites lisibles sur 208 du registre ont déjà une boutique ou un formulaire de commande.
+**Alternatives écartées :** retirer de la roadmap ce qui vient après la v2 (Sam l'a demandée) ; rembourser un mois (l'essai gratuit de trois mois retire déjà ce risque) ; écrire à d'anciens clients avant l'avis d'un juriste.
+**À trancher par Sam :** commencer par la Cave du Portail plutôt que par Ardévaz (recommandé, prévu par D-148) ; attendre les trois conversations avant de fixer la formule unique et son prix (recommandé). D-092, D-093 et D-127 restent actives.
+**Précise :** D-187 et D-188 (seuils et première version).
+**Décidé par :** agent, à partir de la demande de Sam ; seuils à ajuster avec la première cave
+**Statut :** active
