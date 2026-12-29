@@ -8,7 +8,7 @@ import { avecCave, sansCave, type Base, type Transaction } from "./client";
 import { contexteDe, lireDisponibilites } from "./calendrier";
 import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
-import { alerterCave } from "./notifications";
+import { alerterCave, prevenuDeFermeture } from "./notifications";
 import { abandonnerEnAttente, payeDe, rembourserALAnnulation } from "./argent";
 import type { Cave } from "./offres";
 import { lieuDans, optionsReserveesDans, textesEnFrancais } from "@/domaine/offres/regles";
@@ -31,6 +31,8 @@ export type ReservationVisiteur = {
   jamaisConfirmee: boolean;
   /** La cave l'a écartée comme doublon ou erreur de saisie, sans prévenir le visiteur (D-068). */
   ecarteeParErreur: boolean;
+  /** E2.4 — La cave ferme ce jour-là et le lui a dit. */
+  prevenuFerme: boolean;
   devis: EtatDevis | null;
   montantCentimes: number | null;
   /** Les options prises (E1.5), dans la langue affichée. */
@@ -80,6 +82,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
       const prises = r.options as OptionReservee[];
       const options = prises.length ? await tx.select().from(offreOptions).where(eq(offreOptions.offreId, r.offreId)).orderBy(asc(offreOptions.position)) : [];
       const etat = etatLien(r, r.annulationGratuiteHeures, maintenant);
+      const [{ prevenuFerme }] = await tx.select({ prevenuFerme: prevenuDeFermeture }).from(reservations).where(eq(reservations.id, r.id));
       const [refus] =
         etat === "annulee"
           ? await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objet, "reservation"), eq(journal.objetId, r.id), eq(journal.action, "refusee"))).limit(1)
@@ -94,6 +97,7 @@ export function lireParJeton(cave: Cave, jeton: string, maintenant: Date, b?: Ba
         statut: r.statut,
         jamaisConfirmee: !!refus,
         ecarteeParErreur: r.motifAnnulation === MOTIF_ERREUR,
+        prevenuFerme,
         devis: r.devis,
         montantCentimes: r.montantCentimes,
         options: optionsReserveesDans({ options, textes: t ? [t] : [] }, prises, langue),

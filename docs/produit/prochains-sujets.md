@@ -25,7 +25,7 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 |---|---|---|
 | 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
 | 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
-| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend que la correction de `/api/etat` (faite le 28.12.2026) soit sur encave.ch, puis Sam : ouvrir le compte gratuit |
+| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend Sam : ouvrir le compte gratuit |
 
 Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la même offre qui se chevauchent) est faite le 29.12.2026.
 
@@ -33,11 +33,11 @@ Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la mê
 
 | | Quoi | Peut partir |
 |---|---|---|
-| P1 | Prévenir les visiteurs d'une fermeture (lot 3 du test de Sam, étape 5.7) | attend Sam : [la maquette](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR) à valider ; aucun code sans son oui |
+| P1 | Prévenir les visiteurs d'une fermeture (lot 3 du test de Sam, étape 5.7) | [maquette](https://claude.ai/artifact/BWCuMpm4DUabmmyfP9CWkR) validée par Sam le 29.12.2026, développée (D-194) |
 
 **P1, le cadrage (29.12.2026).** La cave ferme et trois réservations tombent dans ces jours. L'écran dit « à prévenir » et la laisse ouvrir chaque fiche. La maquette montre un bouton sur la fermeture, la liste et le message avant l'envoi, puis « Prévenu le… » sur chaque ligne. Un visiteur sans e-mail reste « à appeler ». Source et règles pour le codeur : `docs/maquettes/prevenir-fermeture/`.
 - **D'où on le sait :** le test de Sam du 28.12.2026. Supposé : qu'une cave ferme alors qu'elle a déjà des réservations.
-- **À ajouter à la référence si Sam dit oui :** elle ne parle que des fermetures (E2.4), pas de l'envoi groupé.
+- **Ajouté à la référence :** E2.4 et E4.9.
 - **Hors sujet :** annuler ou rembourser d'office, SMS, WhatsApp, l'assistant qui ferme des jours (après le cœur de la v2, [[produit/v2]], D-188).
 - **Réussi quand :** trois visiteurs sont prévenus en moins d'une minute, et rien ne part sans avoir été montré.
 

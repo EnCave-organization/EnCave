@@ -40,6 +40,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | « Doublon probable » finit par « 6 pers.. », avec deux points (vu le 29.12) | Nouvelle réservation | Petit |
 | Un paiement en ligne abandonné empêche de retirer une date d'événement jusqu'à la tâche du soir (`reservationsTenues`). Voulu tant que la page Stripe est ouverte, 31 minutes : après, on pourrait laisser faire. Les autres endroits sont réglés le 29.12.2026, dont le message envoyé quand la date est déplacée ; le résumé du soir ne le comptait déjà pas | Agenda | Avant les paiements en réel |
 | Aux premiers pas, un événement qui a déjà une date voit quand même le pas des horaires chaque semaine, sans effet pour lui. L'envoyer directement au lien (relecture de la PR 219) | Premiers pas | Petit |
+| Un message « nous sommes fermés » préparé, puis la visite déplacée avant l'envoi : il ne part pas, comme voulu, mais la fiche le dit « Prêt à partir ». Un rappel retenu parce que la cave a appelé entre-temps aussi (relecture de la PR 241, 29.12) | Fiche d'une réservation | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.

@@ -84,6 +84,8 @@ Brevo, entreprise française avec données dans l'UE, gratuit jusqu'à 300 e-mai
 
 Fiabilité : chaque message à envoyer est d'abord écrit dans la base (table « à envoyer »), dans la même transaction que la réservation, puis envoyé tout de suite. Si l'envoi échoue, une tâche planifiée le renvoie. La confirmation part donc en quelques secondes au premier envoi (critère E4 : moins d'une minute) et ne se perd jamais. Sur le plan gratuit, le renvoi d'un envoi raté peut attendre la tâche du jour ; en Pro, on la passe toutes les 5 minutes.
 
+**Prévenir d'une fermeture (E2.4).** La table `fermetures_prevenus` garde une ligne par fermeture et par réservation : le moyen (e-mail ou téléphone), la date de visite annoncée et le message envoyé. Cette ligne unique empêche un double envoi, sans verrouiller la réservation. Une visite déplacée redevient « À prévenir ». Avant d'envoyer, l'application vérifie encore que la fermeture tient et que la date n'a pas changé. Code : `src/db/prevenir-fermeture.ts`, règles dans `src/domaine/calendrier/prevenir.ts`.
+
 ### Tâches planifiées
 Chaque soir, Vercel Cron lance les rappels, les résumés et les remerciements. La tâche reprend aussi les envois interrompus et les remboursements en attente. En cas d’incident, elle adresse un bilan à EnCave.
 

@@ -18,7 +18,7 @@ import { TEXTES_LIEN } from "./textes";
 const base: DonneesMessage = {
   type: "confirmation",
   langue: "de",
-  cave: { nom: "Cave des Trois Murets", telephone: "027 555 01 20", signature: "Pierre und Claire" },
+  cave: { nom: "Cave des Trois Murets", telephone: "027 555 01 20", signature: "Pierre und Claire", email: true },
   offreTitre: "Degustation der einheimischen Rebsorten",
   typeOffre: "degustation",
   date: "2026-12-19",
@@ -500,5 +500,67 @@ describe("S4 — les informations pratiques de l'offre (semaine jouée du 25.12.
   });
   it("champ vide ou blanc : rien", () => {
     expect(rendreMessageVisiteur({ ...base, infosPratiques: " \n" })).toEqual(rendreMessageVisiteur(base));
+  });
+});
+
+describe("E2.4 — prévenir d'une fermeture", () => {
+  const ferme: DonneesMessage = {
+    ...base, type: "fermeture", offreTitre: "Raclette- und Cornalin-Abend", date: "2027-01-15", heure: "19:00", personnes: 8, montantCentimes: 52000, nom: "Anna Müller",
+    infosPratiques: "Parking derrière la cave", options: [{ nom: "Planchette", quantite: 2 }], paye: { centimes: 52000, verse: 52000, moyen: "twint" },
+  };
+  const rendu = (m: Partial<DonneesMessage> = {}) => rendreMessageVisiteur({ ...ferme, ...m });
+
+  it("en allemand, payé : tout est en allemand, avec le montant payé, sans lien, lieu, option ni agenda", () => {
+    const m = rendu();
+    expect(m.sujet).toBe("Wir haben am Tag Ihres Besuchs geschlossen · Freitag, 15. Januar 2027, 19:00 Uhr");
+    expect(m.texte).toBe(
+      [
+        "Guten Tag Anna Müller,",
+        "",
+        "Unser Weinkeller ist an diesem Tag geschlossen. Leider können wir Sie nicht wie geplant empfangen. Antworten Sie auf diese E-Mail, um ein anderes Datum zu wählen.",
+        "",
+        "Angebot: Raclette- und Cornalin-Abend",
+        "Datum: Freitag, 15. Januar 2027, 19:00 Uhr",
+        "Personen: 8 Personen",
+        "Betrag: 520 CHF online bezahlt (TWINT)",
+        "Nummer: 1042",
+        "",
+        "Freundliche Grüsse",
+        "Pierre und Claire",
+        "Cave des Trois Murets · 027 555 01 20",
+        "",
+        "--",
+        "Diese Nachricht betrifft Ihren Besuch bei Cave des Trois Murets. Ohne Ihre Zustimmung erhalten Sie keine Werbung.",
+      ].join("\n"),
+    );
+    for (const mot of MOTS_FRANCAIS) expect(m.texte).not.toContain(mot);
+    expect(m.html).not.toMatch(/href|encave\.example/);
+  });
+
+  it("acompte : ce qui est payé, sans réclamer de solde pour un jour fermé", () => {
+    expect(rendu({ paye: { centimes: 10000, verse: 10000, moyen: "carte" } }).texte).toContain("Betrag: 100 CHF online bezahlt (Karte)\n");
+  });
+
+  it.each([null, { centimes: 0, verse: 52000, moyen: "twint" as const }])("rien de payé, ou tout remboursé : aucun montant", (paye) => {
+    expect(rendu({ paye }).texte).not.toMatch(/Betrag|CHF/);
+  });
+
+  it("le mot de la cave part tel quel, annoncé à un germanophone, pas à un francophone", () => {
+    const mot = "Nous rouvrons le 18.\nLe mercredi vous irait ?";
+    expect(rendu({ details: { mot } }).texte).toContain(`wählen.\n\nNachricht des Weinkellers, auf Französisch:\n\n${mot}\n\nAngebot`);
+    expect(rendu({ details: { mot } }).html).toContain("Nous rouvrons le 18.<br>Le mercredi vous irait ?");
+    expect(rendu({ langue: "fr", details: { mot } }).texte).toContain(`une autre date.\n\n${mot}\n\nOffre`);
+    expect(rendu({ details: { mot: "<b>" } }).html).toContain("&lt;b&gt;");
+  });
+
+  it.each([
+    ["fr", "Répondez à cet e-mail pour choisir une autre date.", "Appelez-nous au 027 555 01 20 pour choisir une autre date.", "nous en sommes désolés."],
+    ["de", "Antworten Sie auf diese E-Mail, um ein anderes Datum zu wählen.", "Rufen Sie uns unter 027 555 01 20 an, um ein anderes Datum zu wählen.", "nicht wie geplant empfangen."],
+    ["en", "Reply to this email to choose another date.", "Call us on 027 555 01 20 to choose another date.", "welcome you as planned."],
+  ] as const)("%s : la cave n'a pas d'e-mail, le visiteur appelle ; sans téléphone non plus, la phrase disparaît", (langue, repondre, appeler, fin) => {
+    const paragraphe = (cave: Partial<DonneesMessage["cave"]>) => rendu({ langue, cave: { ...base.cave, ...cave } }).texte.split("\n")[2];
+    expect(paragraphe({}).endsWith(` ${repondre}`)).toBe(true);
+    expect(paragraphe({ email: false }).endsWith(` ${appeler}`)).toBe(true);
+    expect(paragraphe({ email: false, telephone: null }).endsWith(fin)).toBe(true);
   });
 });

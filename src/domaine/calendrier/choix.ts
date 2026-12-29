@@ -14,6 +14,10 @@ export const LIBELLES_MODE_DISPONIBILITE: Record<ModeDisponibilite, string> = {
   sur_demande: "Sur demande",
 };
 
+/** E2.4 — Comment un visiteur a été prévenu d'une fermeture. */
+export const MOYENS_PREVENIR = ["email", "telephone"] as const;
+export type MoyenPrevenir = (typeof MOYENS_PREVENIR)[number];
+
 /**
  * Le mode de départ d'une nouvelle offre selon son type (maquette, écran Disponibilités) :
  * un événement a des dates, un groupe sur mesure se chiffre à la demande, le reste a des créneaux réguliers.

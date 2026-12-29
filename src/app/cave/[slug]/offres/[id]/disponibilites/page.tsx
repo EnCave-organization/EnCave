@@ -15,6 +15,7 @@ import { TEXTES_ATTENTE } from "@/domaine/inscription/choix";
 import { titreOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../../donnees";
 import { ToastRetour } from "../../../toast-retour";
+import { avecEtats, ToastPrevenir } from "../../../fermetures-touchees";
 import { CarteFermetures, ErreurCalendrier, Jauge } from "../../../calendrier-ui";
 import { ajouterDate, ajouterHeure, basculer, choisirMode, enregistrerIncompatibles, retirerDate } from "../../../calendrier-actions";
 import { messageDe } from "@/lib/message";
@@ -53,6 +54,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
   const message = devenueReservable ? cave.validation !== "validee" ? TEXTES_ATTENTE.creneau(titreOffre(offre)) : `« ${titreOffre(offre)} » est maintenant réservable.` : fait === "fermeture" ? messageFermeture(Number(rf) || 0) : messageDe(MESSAGES, fait);
 
   const retour = `/cave/${slug}/offres/${id}/disponibilites`;
+  const touchees = avecEtats(cave, fermees);
   const horaires = dispo.horaires.filter((h) => h.offreId === id);
   const heures = [...new Set(horaires.map((h) => h.heure))].sort();
   const joursAvecHoraire = new Set(horaires.map((h) => h.jour));
@@ -258,7 +260,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
             )}
           </section>
 
-          <CarteFermetures slug={slug} fermetures={dispo.fermetures} touchees={fermees} retour={retour} aujourdhui={aujourdhui} />
+          <CarteFermetures slug={slug} fermetures={dispo.fermetures} touchees={touchees} retour={retour} aujourdhui={aujourdhui} ouverte={q.f} />
         </div>
 
         <aside className="stack">
@@ -300,6 +302,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
         </aside>
       </div>
       {message && <Toast key={`${fait}-${avant}`} texte={message} />}
+      <ToastPrevenir slug={slug} q={q} touchees={touchees} retour={retour} />
       <ToastRetour slug={slug} q={q} />
     </>
   );

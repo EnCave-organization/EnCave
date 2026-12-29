@@ -145,6 +145,9 @@ async function commeProprietaire(b: Base, url: string): Promise<string> {
   await executer(`alter schema drizzle owner to ${role}`);
   const { rows } = await b.execute(sql`select format('%I.%I', schemaname, tablename) as t from pg_tables where schemaname in ('public', 'drizzle')`);
   for (const { t } of rows) await executer(`alter table ${t} owner to ${role}`);
+  // Ses types aussi : une migration peut ajouter un choix à une liste (0032).
+  const { rows: types } = await b.execute(sql`select format('%I.%I', n.nspname, t.typname) as t from pg_type t join pg_namespace n on n.oid = t.typnamespace where t.typtype = 'e' and n.nspname = 'public'`);
+  for (const { t } of types) await executer(`alter type ${t} owner to ${role}`);
   // Le rôle vaut pour tout le serveur : retiré une fois la base supprimée.
   aFermer.push(async () => {
     const admin = new Client({ connectionString: URL_TEST });
