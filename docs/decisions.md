@@ -1231,7 +1231,7 @@ maj: 2026-12-29
 **Statut :** active
 
 ## D-176 · 27.12.2026 · La roadmap en ligne suit chaque nouveauté
-**Décision :** (1) Chaque nouveauté développée met à jour la page [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), à la même adresse. (2) Le thread qui merge s'en charge, routines comprises, en repartant de la version en ligne. (3) La page dit pour chaque fonctionnalité si elle est sur encave.ch, sur le dev, en cours, à essayer en vrai, à faire ou hors du pack. Une mise en production la met aussi à jour. Mode d'emploi : [[technique/page-roadmap]].
+**Décision :** (1) Chaque nouveauté développée met à jour la page [Roadmap EnCave : v1 et v2](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), à la même adresse. (2) Le thread qui merge s'en charge, routines comprises, en repartant de la version en ligne. (3) La page dit pour chaque fonctionnalité si elle est sur encave.ch, sur le dev, en cours, à essayer en vrai, à faire ou hors du pack. Une mise en production la met aussi à jour. Mode d'emploi : [[technique/page-roadmap]].
 **Pourquoi :** Sam, 27.12.2026 : « à chaque nouvelle chose développer il faut mettre à jour l'artefact roadmap ». Il suit le projet sur son téléphone ; une roadmap en retard le tromperait.
 **Alternatives écartées :** une routine qui met la page à jour chaque soir (en retard toute la journée) ; une copie dans le dépôt (deux versions à tenir) ; republier la page entière à chaque fois (un thread effacerait le travail d'un autre).
 **Limites :** rien ne force la mise à jour, c'est une consigne. La page n'est lisible que par Sam et ses agents.

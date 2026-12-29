@@ -185,7 +185,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - 27.12.2026 — File « projet » finie : maquette de l'alerte sur le téléphone validée par Sam (D-170), offres à télécharger (D-169), « Mes jours d'ouverture » (D-171) et trois finitions venues des testeurs.
 - 27.12.2026 — Le logo d'EnCave, choisi par Sam, est partout (D-168). Reste : les registres des marques avant d'imprimer.
 - 27.12.2026 — encave.ch et le dev séparés avec Sam (D-167, PR 206 et 207) : base, photos, clés et sauvegarde à part, Trois Murets hors d'encave.ch.
-- 27.12.2026 — Sam a validé le pack des premières caves (D-166, [[produit/mvp]]), avec deux files de codeurs. Il suit [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), que chaque nouveauté mergée met à jour (D-176, [[technique/page-roadmap]]).
+- 27.12.2026 — Sam a validé le pack des premières caves (D-166, [[produit/mvp]]), avec deux files de codeurs. Il suit [Roadmap EnCave : v1 et v2](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), que chaque nouveauté mergée met à jour (D-176, [[technique/page-roadmap]]).
 - 27.12.2026 — Ce que trois assistants IA disent des caves pilotes : aucune n'est proposée (D-165, [[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
 - 27.12.2026 — `pnpm cave:fermer` exporte une cave puis l'efface (D-164), pas encore essayée sur Neon.
 - 27.12.2026 — Réglages, messages et réponses enregistrés dans deux écrans ne s'écrasent plus (PR 201). Reste le même remède pour les photos d'une offre (dette technique).
