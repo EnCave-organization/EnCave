@@ -105,7 +105,7 @@ export type TextesModule = {
   langue: string;
   fermer: string;
   personnes: (n: number) => string;
-  refus: Record<RefusEnLigne | "nom" | "email" | "robot" | "limite" | "expire" | "date", string>;
+  refus: Record<RefusEnLigne | "nom" | "email" | "robot" | "limite" | "expire" | "conditions" | "date", string>;
   introuvable: string;
 };
 
@@ -208,6 +208,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
       robot: "Votre demande n'a pas pu être vérifiée. Réessayez dans un instant.",
       limite: "Vous avez déjà fait plusieurs réservations à l'instant. Réessayez plus tard ou appelez la cave.",
       expire: "La page est restée ouverte trop longtemps. Vérifiez vos informations et validez à nouveau.",
+      conditions: "La cave a modifié cette offre entre-temps. Vérifiez le prix et vos options, puis continuez.",
       date: "Choisissez une date et une heure à venir.",
     },
     introuvable: "Cette page de réservation n'existe pas.",
@@ -310,6 +311,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
       robot: "Ihre Anfrage konnte nicht geprüft werden. Bitte versuchen Sie es gleich nochmals.",
       limite: "Sie haben soeben schon mehrere Buchungen gemacht. Versuchen Sie es später oder rufen Sie den Weinkeller an.",
       expire: "Die Seite war zu lange offen. Prüfen Sie Ihre Angaben und bestätigen Sie nochmals.",
+      conditions: "Die Kellerei hat dieses Angebot inzwischen geändert. Prüfen Sie den Preis und Ihre Optionen und fahren Sie dann fort.",
       date: "Bitte wählen Sie ein Datum und eine Uhrzeit in der Zukunft.",
     },
     introuvable: "Diese Buchungsseite gibt es nicht.",
@@ -412,6 +414,7 @@ export const TEXTES_MODULE: Record<Langue, TextesModule> = {
       robot: "Your request could not be checked. Please try again in a moment.",
       limite: "You have just made several bookings. Please try again later or call the cellar.",
       expire: "The page stayed open too long. Check your details and confirm again.",
+      conditions: "The winery has changed this offer in the meantime. Check the price and your options, then continue.",
       date: "Please choose a date and time in the future.",
     },
     introuvable: "This booking page does not exist.",

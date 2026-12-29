@@ -331,11 +331,11 @@ async function reprendrePaiement(tx: Transaction, cave: Cave, d: DemandeEnLigne,
   if (r?.statut !== "a_payer" || r.date !== d.date || r.heure !== d.heure) return null;
   const o = await offreVerrouillee(tx, r.offreId);
   // La cave a changé un prix, une option ou le mode de paiement : l'ancienne tombe (payée malgré tout, elle est remboursée),
-  // et le visiteur relit sa page, avec les conditions du jour, avant de s'engager.
+  // et le visiteur revoit le prix du jour et ses options avant de s'engager.
   const [p] = await tx.select().from(paiements).where(and(eq(paiements.reservationId, id), eq(paiements.sens, "encaissement"), eq(paiements.etat, "en_attente")));
   if (!p || !(await memesConditions(tx, cave, o, r, p))) {
     await liberer(tx, cave.id, id, maintenant);
-    return { ok: false, refus: "expire" };
+    return { ok: false, refus: "conditions" };
   }
   const c = await creneauVise(tx, cave, o, r.date, r.heure, maintenant, r.id);
   const refus = refusCreneau(c, r.adultes + r.enfants, o, ajouterJours(dateLocale(maintenant), cave.horizonJours));

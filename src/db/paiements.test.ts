@@ -369,7 +369,7 @@ describe("Le délai est passé, le visiteur revient en arrière et renvoie le m�
     const d = demande(o);
     await reserverEnLigne(cave, d, ctx(), b);
     await avecCave(cave.id, (tx) => tx.update(offres).set(change).where(eq(offres.id, o)), b);
-    expect(await reserverEnLigne(cave, d, plusTard(), b)).toEqual({ ok: false, refus: "expire" });
+    expect(await reserverEnLigne(cave, d, plusTard(), b)).toEqual({ ok: false, refus: "conditions" });
     expect((await toutes(cave)).map((r) => r.statut)).toEqual(["annulee_visiteur"]);
     expect(await reserverEnLigne(cave, d, plusTard(), b)).toMatchObject({ ok: true });
     expect((await toutes(cave)).find((r) => r.statut !== "annulee_visiteur")).toMatchObject(attendu);
@@ -390,7 +390,7 @@ describe("Le délai est passé, le visiteur revient en arrière et renvoie le m�
     expect(await reserverEnLigne(cave, d, plusTard(), b)).toEqual(a);
     expect(await toutes(cave)).toMatchObject([{ statut: "a_payer", montantCentimes: 9000 }]);
     await planchette(2500);
-    expect(await reserverEnLigne(cave, d, { ...ctx(), maintenant: new Date(+MAINTENANT + 40 * 60_000) }, b)).toEqual({ ok: false, refus: "expire" });
+    expect(await reserverEnLigne(cave, d, { ...ctx(), maintenant: new Date(+MAINTENANT + 40 * 60_000) }, b)).toEqual({ ok: false, refus: "conditions" });
     expect(await toutes(cave)).toMatchObject([{ statut: "annulee_visiteur" }]);
   });
 
