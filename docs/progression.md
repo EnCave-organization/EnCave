@@ -144,7 +144,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 29.12.2026 — Deux visites qui se chevauchent, et les paiements abandonnés
 - Quand la cave note une visite qui en chevauche une autre de la même offre, l'écran le dit, sans rien bloquer. Deux heures que la cave a prévues elle-même ne déclenchent rien.
-- Un paiement en ligne abandonné ne fait plus croire à un doublon et ne cache plus la carte du premier jour. Le résumé du soir l'ignorait déjà : la liste disait faux.
+- Un paiement en ligne abandonné ne fait plus croire à un doublon, une fois la page de paiement refermée, et ne cache plus la carte du premier jour. Le résumé du soir l'ignorait déjà : la liste disait faux.
 - La file « pack premières caves » n'a plus que des lignes qui attendent Sam.
 
 ### 29.12.2026 — Premier passage du ménage du code
