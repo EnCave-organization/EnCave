@@ -147,6 +147,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 29.12.2026 — Deux visites qui se chevauchent, et les paiements abandonnés
+- Quand la cave note une visite qui en chevauche une autre de la même offre, l'écran le dit, sans rien bloquer. Deux heures que la cave a prévues elle-même ne déclenchent rien.
+- Un paiement en ligne abandonné ne fait plus croire à un doublon, une fois la page de paiement refermée, et ne cache plus la carte du premier jour. Le résumé du soir l'ignorait déjà : la liste disait faux.
+- La file « pack premières caves » n'a plus que des lignes qui attendent Sam.
+
 ### 29.12.2026 — L'accueil autour de l'agent, l'offre et les prix revus
 - Première version de la nouvelle page, jugée par quatre agents experts, remplacée le jour même par celle de D-193 (D-185). Plus de « Sam » ni de rappel. Rien ne change dans l'application.
 - Concurrents ratés par nos études : anny, Wineriz, Lueira ([[hypotheses]]). Offre et prix analysés par cinq agents, réponse de Sam attendue (D-186).
@@ -171,13 +176,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Vitesse des pages : 71 et 116 ms de médiane sur le terrain local, pour 300 ms de budget.
 - Code mort retiré : des styles, trois exports et deux fonctions que seuls des tests appelaient. 40 écrans comparés avant et après, à 390 et 1280 px : aucun changement visible. Les composants `ec-…` pas encore utilisés restent : ils appartiennent au design system.
 
-### 28.12.2026 — Une demande sans réponse se rappelle avant la visite
-- La cave n'est plus relancée pour une visite déjà passée. Si elle a coupé le résumé du soir, elle est relancée la veille (D-184).
-- Les quatre points restés « à cadrer » sont triés : un seul est à coder, l'avertissement de deux heures libres qui se chevauchent (file « pack », ligne 9). Pas avant l'essai du 29.12.2026.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 28.12.2026 — Une demande sans réponse se rappelle avant la visite, jamais après (D-184).
 - 28.12.2026 — L'alerte de panne ne bloque plus les réservations quand la base est figée ; un paiement abandonné est rangé dans « Annulées » et n'est plus compté ; la règle des formulaires envoyés deux fois est notée (D-183).
 - 28.12.2026 — Le dev est en production : encave.ch a reçu les PR 210 à 227 (PR 229), une migration, sauvegarde restaurée à l'identique. **Pas fait :** la connexion et une réservation dans la démo privée (Sam), le retour en arrière essayé une fois (avec son accord). Leçon : un navigateur automatique y reçoit un contrôle anti-robot (403) ; regarder avec le navigateur de Sam, ou `curl` en lisant le contenu, car une cave introuvable répond 200.
 - 28.12.2026 — La vitrine revue avec Sam : hero court, cartes alignées, film en « French touch » (D-182). « Ouvrir ma cave » mène à un code qu'une vraie cave ne reçoit pas tant que les e-mails sont en test ([[bascule-reel]], étape 7).

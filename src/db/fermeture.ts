@@ -13,8 +13,7 @@ import { base, type Base, type Transaction } from "./client";
 import { ecrireExport, entrerDansLaCave, lireExport, sortirDuRoleApplicatif, TABLES_EXPORTEES, verifierDossier } from "./donnees-cave";
 import type { Cave } from "./offres";
 import { TENTATIVES_MAX } from "@/domaine/notifications/regles";
-import { REGLES_PAIEMENT } from "@/domaine/paiement/regles";
-import { SESSION_MINUTES } from "./paiements";
+import { REGLES_PAIEMENT, SESSION_MINUTES } from "@/domaine/paiement/regles";
 import * as s from "./schema";
 
 /** Toutes les tables d'une cave, dans l'ordre des suppressions : ce qui pointe part avant ce qui est pointé. */

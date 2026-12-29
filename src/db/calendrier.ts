@@ -9,6 +9,7 @@ import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
 import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
 import { STATUTS_ANNULES, type Canal, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { SESSION_MINUTES } from "@/domaine/paiement/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { ajouterJours, estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
@@ -44,6 +45,12 @@ const paiementEchu = sql`(${reservations.statut} = 'a_payer' and ${reservations.
 
 /** Une réservation qui compte encore : ni annulée, ni en paiement abandonné. La même règle que `compteEncore`, pour la base. */
 export const quiCompte = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`)!;
+
+/** E8 — Paiement abandonné pour de bon : la page Stripe est refermée, le visiteur ne peut plus payer. Entre-temps, il le peut encore. */
+const pageRefermee = sql<boolean>`coalesce(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now() - make_interval(mins => ${SESSION_MINUTES}), false)`;
+
+/** Une réservation qui peut encore donner lieu à une visite, même si sa place n'est plus tenue : pour prévenir d'un doublon. */
+export const peutEncoreVenir = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${pageRefermee}`)!;
 
 /** E3.2 — Les places prises, par créneau : une seule requête, déjà additionnée par la base. */
 export async function placesReservees(tx: Transaction, exclure?: string) {
@@ -154,7 +161,7 @@ export function chargerCalendrier(
 /** Les réservations qui tiennent des places sur un créneau, avec de quoi prévenir leur visiteur. */
 async function reservationsTenues(tx: Transaction, offreId: string, date: string, heure: string) {
   return tx
-    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone })
+    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone, jamaisPayee: pageRefermee })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(and(eq(reservations.offreId, offreId), eq(reservations.date, date), eq(reservations.heure, heure), notInArray(reservations.statut, [...STATUTS_ANNULES])));
@@ -307,7 +314,8 @@ export function deplacerDateOffre(
         await tx.update(reservations).set({ date: nouvelleDate, modifieeLe: new Date() }).where(inArray(reservations.id, ids));
         const changement = `déplacée au ${libelleJour(nouvelleDate, { debutDePhrase: false })}, ${d.heure}`;
         await tx.insert(journal).values(tenues.map((r) => ({ caveId, objet: "reservation", objetId: r.id, action: "deplacee", details: { changements: [changement], par: "cave" } })));
-        const aPrevenir = tenues.filter((r) => r.email || r.telephone);
+        // Page de paiement refermée : on n'annonce rien pour une visite jamais payée. Tant qu'elle est ouverte, le visiteur peut encore payer : il doit savoir que la date a changé.
+        const aPrevenir = tenues.filter((r) => !r.jamaisPayee && (r.email || r.telephone));
         if (aPrevenir.length) {
           await tx.insert(messagesVisiteur).values(
             aPrevenir.map((r) => ({ caveId, reservationId: r.id, type: "modification" as const, langue: r.langue, details: { de: d.date, vers: nouvelleDate, heure: d.heure } })),

@@ -12,7 +12,7 @@ import { alerterCave } from "./notifications";
 import { caves, demandes, journal, messagesVisiteur, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
-import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, type LigneReleve } from "@/domaine/paiement/regles";
+import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, SESSION_MINUTES, type LigneReleve } from "@/domaine/paiement/regles";
 import { verifierPlace } from "@/domaine/reservations/regles";
 import { compteDuMode, configPaiement, enLigneDisponible, prestatairePour } from "@/connecteurs/paiement/prestataire";
 import * as stripeReel from "@/connecteurs/paiement/stripe";
@@ -133,9 +133,6 @@ async function encaisser(tx: Transaction, caveId: string, r: Reservation, paieme
 }
 
 /* ---------- Stripe (D-083) ---------- */
-
-/** Stripe garde une page de paiement ouverte au moins 30 minutes : les places, elles, restent tenues 15 minutes. */
-export const SESSION_MINUTES = 31;
 
 export type OuverturePaiement = { url: string } | { refus: "introuvable" | "expiree" | "payee" };
 

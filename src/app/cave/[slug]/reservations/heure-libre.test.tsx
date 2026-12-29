@@ -193,3 +193,26 @@ it("la feuille de l'heure ne s'ouvre pas toute seule en changeant de jour", () =
   allerLe(DIMANCHE);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+it("prévient qu'une autre visite de l'offre chevauche celle-ci, sans rien bloquer ; pas quand elles se suivent", () => {
+  render(saisie());
+  autreHeure();
+  taper("16:00");
+  expect(screen.getByText("Tu as déjà une visite à 16:30 ce jour-là : les deux se chevauchent.")).toBeVisible();
+  expect(bouton()).toBeEnabled();
+  taper("17:30");
+  expect(screen.queryByText(/se chevauchent/)).toBeNull();
+  taper("16:00");
+  fireEvent.click(screen.getByLabelText("Visite"));
+  expect(screen.queryByText(/se chevauchent/)).toBeNull();
+});
+it("même avertissement sur une heure de la grille, et sur une offre sur demande", () => {
+  const dispo = { ...donnees.calendrier!.dispo, reservations: ["a", "s"].map((offreId) => ({ offreId, date: SAMEDI, heure: "14:30", personnes: 4 })) };
+  render(saisie({ donnees: { ...donnees, calendrier: { ...donnees.calendrier!, dispo } } }));
+  const ligne = "Tu as déjà une visite à 14:30 ce jour-là : les deux se chevauchent.";
+  expect(screen.queryByText(ligne)).toBeNull();
+  fireEvent.click(screen.getByRole("radio", { name: /15:00/ }));
+  expect(screen.getByText(ligne)).toBeVisible();
+  fireEvent.click(screen.getByLabelText("Sortie"));
+  expect(poste()).toMatchObject({ offre: "s", heure: "15:00" });
+  expect(screen.getByText(ligne)).toBeVisible();
+});

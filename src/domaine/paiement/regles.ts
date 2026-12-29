@@ -7,6 +7,9 @@ import type { IssueEnLigne } from "@/domaine/module/regles";
 import { formaterChf } from "@/domaine/offres/format";
 import { LIBELLES_MOYEN, type EtatPaiement, type ModePaiement, type MoyenPaiement, type SensPaiement } from "./choix";
 
+/** Stripe garde une page de paiement ouverte au moins 30 minutes : les places, elles, restent tenues 15 minutes. */
+export const SESSION_MINUTES = 31;
+
 export const REGLES_PAIEMENT = {
   /** Règle E8 : les places sont tenues 15 minutes pendant le paiement. */
   tenueMinutes: 15,

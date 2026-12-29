@@ -2,11 +2,11 @@
  * Les quatre premiers pas et le premier jour de la cave (D-099). Tout passe par `avecCave()` :
  * une cave ne lit et n'écrit que ses propres lignes.
  */
-import { and, eq, isNull, notInArray, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
+import { quiCompte } from "./calendrier";
 import { publierLanguesPretes } from "./offres";
 import { caves, journal, membres, reservations } from "./schema";
-import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
 import { PAS_OUVRABLES, type PasOuvrable } from "@/domaine/inscription/choix";
 import type { ValeursPas1 } from "@/domaine/inscription/premiers-pas";
 
@@ -89,7 +89,7 @@ export function lireOuverture(caveId: string, b?: Base): Promise<{ reservations:
       const [{ n: r }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(reservations)
-        .where(notInArray(reservations.statut, [...STATUTS_ANNULES]));
+        .where(quiCompte);
       const [{ n: m }] = await tx.select({ n: sql<number>`count(*)::int` }).from(membres);
       return { reservations: r, membres: m };
     },
