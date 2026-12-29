@@ -966,7 +966,7 @@ const premier = (o, d) => { const l = d && heuresDu(o, d).length ? [d] : ouverts
 const places = (n) => (n <= 0 ? "complet" : `${n}${NB}${n > 1 ? "places libres" : "place libre"}`);
 const personnes = () => E.adultes + E.enfants;
 const horsHoraire = () => !!E.heure && !surDemande(offre()) && !heuresDu(offre(), E.date).includes(E.heure);
-const total = () => { const o = offre(); return o.prix === null ? null : o.prix * E.adultes + (o.enfant || 0) * E.enfants + o.options.reduce((s, x) => s + x.prix * (E.options[x.id] || 0), 0); };
+const total = () => { const o = offre(); return o.prix === null ? null : o.prix * E.adultes + (o.enfant || 0) * E.enfants + o.options.reduce((s, x) => s + x.prix * Math.min(E.options[x.id] || 0, personnes()), 0); };
 
 /* ---------- L'écran ---------- */
 const trou = (t) => `<span class="nr-trou">${t}</span>`;
@@ -1178,7 +1178,7 @@ const FAITS = {
 };
 /* Jamais plus d'options que de personnes, comme `quantiteOption`. */
 function plafonner() { for (const k in E.options) E.options[k] = Math.min(E.options[k], personnes()); }
-const compter = (t) => { const n = parseInt(t.value, 10); if (n >= (t.id === "adultes" ? 1 : 0) && n < 1000 && n !== E[t.id]) { E[t.id] = n; E.forcer = false; plafonner(); } };
+const compter = (t) => { const n = parseInt(t.value, 10); if (n >= (t.id === "adultes" ? 1 : 0) && n < 1000 && n !== E[t.id]) { E[t.id] = n; E.forcer = false; } };
 /* Quitter un nombre en touchant un bouton : on redessine après ce toucher, sinon le bouton disparaît dessous. */
 let appui = false, attend = false;
 document.addEventListener("mousedown", () => { appui = true; }, true);
@@ -1222,7 +1222,7 @@ document.addEventListener("change", (e) => {
   if (t.id === "forcer") { E.forcer = t.checked; suivre(); }
   if (t.id === "carnet") { E.carnet = t.checked; suivre(); }
   if (t.name === "langue" || t.name === "canal") E[t.name] = t.value;
-  if (t.id === "adultes" || t.id === "enfants") { compter(t); if (appui) attend = true; else peindre(); }
+  if (t.id === "adultes" || t.id === "enfants") { compter(t); plafonner(); if (appui) attend = true; else peindre(); }
 });
 document.addEventListener("submit", (e) => e.preventDefault());
 document.addEventListener("keydown", (e) => {
