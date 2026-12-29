@@ -22,7 +22,7 @@ export function Calcul({ gratuit }: { gratuit: string }) {
             {CURSEURS.map((c, i) => (
               <div key={c.id} className="reglage">
                 <label htmlFor={c.id}>{c.libelle}</label>
-                <output htmlFor={c.id}>{valeurs[i]}</output>
+                <span className="valeur" aria-hidden="true">{valeurs[i]}</span>
                 <input
                   id={c.id} type="range" min={c.min} max={c.max} step={c.pas} value={valeurs[i]}
                   onChange={(e) => {

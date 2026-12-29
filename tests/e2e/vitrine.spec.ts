@@ -205,6 +205,9 @@ test.describe("mouvement réduit", () => {
     }));
     expect(etat).toEqual({ armee: false, animations: 0, cachesRv: 0, titresCaches: 0, transformes: 0 });
     await expect(page.locator(".montant strong")).toBeVisible();
+    // L'exemple du premier écran change d'étape toutes les 4,2 s : ici, il ne bouge pas.
+    await page.waitForTimeout(4600);
+    await expect(page.locator(".v-etapes button").first()).toHaveAttribute("aria-pressed", "true");
   });
 });
 

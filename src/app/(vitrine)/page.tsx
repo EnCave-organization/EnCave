@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ESSAI_JOURS, placesFondatricesRestantes } from "@/lib/offre-commerciale";
+import { configEnvoi } from "@/domaine/notifications/regles";
+import { ESSAI_JOURS, PLACES_FONDATRICES_TOTAL, placesFondatricesRestantes } from "@/lib/offre-commerciale";
 import { urlDuSite } from "@/lib/url-site";
 import { ChargeurAnimations } from "./chargeur-animations";
 import { Agent } from "./sections/agent";
@@ -36,7 +37,10 @@ export const metadata: Metadata = {
 
 /** La landing (D-095) : une page statique, une section par composant. Le mouvement vient d'animations.tsx, chargé en dernier par le chargeur. */
 export default function Accueil() {
-  const premieres = placesFondatricesRestantes() > 0;
+  const places = placesFondatricesRestantes();
+  const premieres = places > 0;
+  // La page est écrite au déploiement : passer les e-mails en réel redéploie, et la mention disparaît.
+  const emailsEnTest = configEnvoi(process.env).mode !== "reel";
   return (
     <>
       <Sprite />
@@ -47,8 +51,8 @@ export default function Accueil() {
         <Agent />
         <Carnet />
         <Calcul gratuit={premieres ? "trois mois" : `${ESSAI_JOURS} jours`} />
-        <Prix premieres={premieres} />
-        <Faq premieres={premieres} />
+        <Prix premieres={premieres} emailsEnTest={emailsEnTest} />
+        <Faq premieres={premieres} aucuneCave={places === PLACES_FONDATRICES_TOTAL} />
         <AppelFinal />
       </main>
       <Pied />

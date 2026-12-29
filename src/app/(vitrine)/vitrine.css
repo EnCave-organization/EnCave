@@ -26,7 +26,6 @@
   --vin:light-dark(#8a1c2c,#b02a40);
   --vin-press:light-dark(#6f1423,#c93a51);
   --vin-text:light-dark(#8a1c2c,#f3a6b1);
-  --vin-ring:light-dark(#e7c3c9,#6a2f38);
   --on-vin:#ffffff;
   /* cornalin profond : l'agent, l'offre et l'appel final, sombre dans les deux thèmes */
   --deep:#4a0d19;
@@ -132,13 +131,13 @@ html:has(.vitrine){height:auto}
 .vitrine.js-anim .rv,.vitrine.js-anim .hero .stg{opacity:0}
 body:has(.vitrine){display:block;height:auto;overflow:visible}
 .vitrine *{box-sizing:border-box;min-width:0}
-html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + var(--nav-top) + var(--s-4))}
+html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:84px}
 .vitrine{margin:0;min-height:100dvh;background:var(--paper);color:var(--ink);font:400 var(--fs-md)/var(--lh-text) var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .vitrine ::selection{background:var(--vin);color:var(--on-vin)}
 .vitrine button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .vitrine a{color:inherit;text-decoration:none}
 .vitrine img{display:block;max-width:100%}
-.vitrine h1,.vitrine h2,.vitrine h3,.vitrine p,.vitrine figure,.vitrine blockquote,.vitrine dl,.vitrine dd,.vitrine ul,.vitrine ol{margin:0}
+.vitrine h1,.vitrine h2,.vitrine h3,.vitrine p,.vitrine figure,.vitrine ul,.vitrine ol{margin:0}
 .vitrine ul,.vitrine ol{padding:0;list-style:none}
 .vitrine :focus-visible{outline:2px solid var(--vin-text);outline-offset:3px;border-radius:var(--r-sm)}
 .vitrine :is(.hero,.ia,.deroule,.final) :focus-visible{outline-color:var(--or)}
@@ -179,7 +178,6 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 .vitrine .btn.pri{background:var(--vin);color:var(--on-vin);box-shadow:var(--sh-btn)}
 .vitrine .btn.pri .bub{background:var(--photo-bub)}
 .vitrine .btn.inv{background:var(--deep-ink);color:var(--on-deep-btn);box-shadow:none}
-.vitrine .btn.inv .bub{background:var(--vin-ring)}
 .vitrine .btn.sm{font-size:var(--fs-sm);padding-left:var(--s-4)}
 .vitrine .btn.lg{min-height:calc(var(--touch) + var(--s-3));padding-left:var(--s-6);font-size:var(--fs-lg)}
 .vitrine .btn.lg .bub{width:calc(var(--touch) + var(--s-1));height:calc(var(--touch) + var(--s-1))}
@@ -261,7 +259,7 @@ html:has(.vitrine){overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:cal
 /* ============ 4. LES SOIRS DE BUREAU ============ */
 .vitrine .calcul{display:grid;gap:36px;margin-top:var(--s-7)}
 .vitrine .reglage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px var(--s-4);align-items:end;padding:18px 0;border-top:var(--hair) solid var(--line);font-weight:600}
-.vitrine .reglage output{font:700 28px/1 var(--ui);font-variant-numeric:lining-nums tabular-nums}
+.vitrine .reglage .valeur{font:700 28px/1 var(--ui);font-variant-numeric:lining-nums tabular-nums}
 .vitrine .reglage input{grid-column:1/-1;display:block;width:100%;height:var(--touch);margin:0;accent-color:var(--vin);cursor:pointer}
 .vitrine .total{display:flex;flex-direction:column;justify-content:center;padding:clamp(26px,4vw,44px);border-radius:var(--r-shell);background:var(--vin);color:var(--on-vin);font-size:var(--fs-lg)}
 .vitrine .total strong{display:block;margin:var(--s-2) 0 var(--s-1);font:700 clamp(54px,7vw,88px)/1 var(--ui);letter-spacing:-.04em;font-variant-numeric:lining-nums}

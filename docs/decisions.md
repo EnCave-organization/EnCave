@@ -1231,7 +1231,7 @@ maj: 2026-12-29
 **Statut :** active
 
 ## D-176 · 27.12.2026 · La roadmap en ligne suit chaque nouveauté
-**Décision :** (1) Chaque nouveauté développée met à jour la page [Roadmap EnCave : v1 et v2](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), à la même adresse. (2) Le thread qui merge s'en charge, routines comprises, en repartant de la version en ligne. (3) La page dit pour chaque fonctionnalité si elle est sur encave.ch, sur le dev, en cours, à essayer en vrai, à faire ou hors du pack. Une mise en production la met aussi à jour. Mode d'emploi : [[technique/page-roadmap]].
+**Décision :** (1) Chaque nouveauté développée met à jour la page [Roadmap du premier pack](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), à la même adresse. (2) Le thread qui merge s'en charge, routines comprises, en repartant de la version en ligne. (3) La page dit pour chaque fonctionnalité si elle est sur encave.ch, sur le dev, en cours, à essayer en vrai, à faire ou hors du pack. Une mise en production la met aussi à jour. Mode d'emploi : [[technique/page-roadmap]].
 **Pourquoi :** Sam, 27.12.2026 : « à chaque nouvelle chose développer il faut mettre à jour l'artefact roadmap ». Il suit le projet sur son téléphone ; une roadmap en retard le tromperait.
 **Alternatives écartées :** une routine qui met la page à jour chaque soir (en retard toute la journée) ; une copie dans le dépôt (deux versions à tenir) ; republier la page entière à chaque fois (un thread effacerait le travail d'un autre).
 **Limites :** rien ne force la mise à jour, c'est une consigne. La page n'est lisible que par Sam et ses agents.
@@ -1308,7 +1308,7 @@ maj: 2026-12-29
 **Pourquoi :** Sam a refusé trois versions (« tout le monde réserve en ligne, c'est quoi notre plus-value ») et choisi « L'agent qui fait le bureau » le 29.12.2026, à 0 h 26. Anny.co, Wineriz et Lueira vendent déjà réservation et IA aux domaines : ce qui peut nous distinguer est la voix, le français et le métier, à confirmer avec de vraies caves. Écartés : la vente de vin après la visite (recommandée par l'agent), la réservation en ligne comme promesse, un formulaire de rappel.
 **Précise :** D-094 (la ligne « petites caves », qui menait à Sam, quitte la page), D-095 (vouvoiement remplacé par le tutoiement), D-103 (le film n'est plus relié depuis l'accueil), D-182.
 **Décidé par :** Sam (points 1, 2, 3 et 5), agent (point 4)
-**Statut :** active
+**Statut :** active ; la page validée est celle de D-193, qui remplace l'essai du premier écran (point 4)
 
 ## D-186 · 29.12.2026 · L'objectif de 10 000 CHF par mois ne guide plus les prix ; cap sur un écosystème
 **Décision :** (1) Les prix ne se calculent plus à partir d'un objectif de revenu. (2) L'horizon à cinq ans : **un écosystème pour les caves et l'IA, en Valais et en Suisse romande.** (3) Deux marques : EnCave, et Sam expert IA.
@@ -1363,7 +1363,7 @@ maj: 2026-12-29
 **Statut :** active, à confirmer par Sam avec la page
 
 ## D-193 · 29.12.2026 · La page d'accueil de la v1 est celle de la maquette 6
-**Décision :** la page d'accueil reprend la maquette `docs/maquettes/landing/v6/` : l'agent d'abord, avec un vrai écran, puis le carnet, les soirs de bureau à compter soi-même, l'offre des cinq premières caves, les questions. « Essayer » mène à l'offre, et l'offre à l'inscription. Quand les cinq places sont prises, `placesFondatricesRestantes()` à 0 suffit : la page passe seule aux 30 jours d'essai et au prix normal.
+**Décision :** la page d'accueil reprend la maquette `docs/maquettes/landing/v6/` : l'agent d'abord, avec un vrai écran, puis le carnet, les soirs de bureau à compter soi-même, l'offre des cinq premières caves, les questions. « Essayer » mène à l'offre, et l'offre à l'inscription. Quand les cinq places sont prises, `placesFondatricesRestantes()` à 0 suffit : la page et l'inscription passent seules aux 30 jours d'essai et au prix normal. Tant que les e-mails sont en test, une phrase sous le bouton le dit ; elle part avec `EMAILS_MODE=reel`.
 **Pourquoi :** Sam (« j'aime beaucoup la nouvelle landing page, go implémenter ça »). Les écrans sont des captures d'EnCave avec une cave inventée : à refaire quand ces écrans changent. Les classes de la page qui portaient le même nom que celles de l'application (`etapes`, `main`, `offre`) commencent par `v-`. Écarté : garder l'essai à trois boutons de la version 5, écrit d'avance.
 **Décidé par :** Sam (la page), agent (le code)
 **Statut :** active ; confirme D-192

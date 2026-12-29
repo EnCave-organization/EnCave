@@ -66,6 +66,20 @@ describe("landing « / »", () => {
     expect(t).not.toMatch(/tourne sans moi|répond seul|se remplissent|paies en ligne/i);
   });
 
+  it("dit que les e-mails sont encore en test, jusqu'au passage en réel (docs/technique/bascule-reel.md)", () => {
+    vi.stubEnv("EMAILS_MODE", "test");
+    expect(texte(render(<Accueil />).container.querySelector(".formule .en-test"))).toContain("n’arrivent pour l’instant qu’à nos adresses d’essai");
+    cleanup();
+    for (const [cle, valeur] of [["EMAILS_MODE", "reel"], ["BREVO_API_KEY", "factice"], ["EMAILS_EXPEDITEUR", "reservations@example.com"]]) vi.stubEnv(cle, valeur);
+    expect(render(<Accueil />).container.querySelector(".en-test")).toBeNull();
+  });
+
+  it("ne dit plus « aucune cave » dès que la première a signé", () => {
+    const { container } = render(<Faq premieres aucuneCave={false} />);
+    expect(texte(container)).not.toContain("Aucune cave");
+    expect(texte(container)).toContain("Que veut dire « à vie »");
+  });
+
   it("fait compter ses soirs au vigneron, sans annoncer de gain", () => {
     const { container } = render(<Accueil />);
     const total = container.querySelector(".total strong")!;
@@ -87,7 +101,7 @@ describe("landing « / »", () => {
   });
 
   it("passe seule à l'essai et au prix normal quand les cinq places sont prises", () => {
-    const { container } = render(<><Prix premieres={false} /><Faq premieres={false} /></>);
+    const { container } = render(<><Prix premieres={false} emailsEnTest={false} /><Faq premieres={false} aucuneCave={false} /></>);
     expect(texte(container.querySelector(".montant strong"))).toBe(String(FORMULES[1].prix));
     expect(texte(container)).toContain(`${ESSAI_JOURS} jours gratuits, sans carte.`);
     expect(texte(container)).not.toMatch(/premières|trois mois|à vie|moitié/);

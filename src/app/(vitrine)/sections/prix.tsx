@@ -7,9 +7,10 @@ const POINTS_CAVE = ["L’agent\u00a0: réponses, dictée, questions", "La rése
 
 /**
  * L'offre des cinq premières caves (D-093, D-127, D-192) : on montre le prix d'après, sans compte à rebours.
+ * `emailsEnTest` : tant que les e-mails ne partent pas en réel (docs/technique/bascule-reel.md), la page le dit sous le bouton.
  * `premieres` faux : les cinq places sont prises, la page passe seule à l'essai et au prix normal.
  */
-export function Prix({ premieres }: { premieres: boolean }) {
+export function Prix({ premieres, emailsEnTest }: { premieres: boolean; emailsEnTest: boolean }) {
   const [essentiel, cave] = FORMULES;
   const prix = (normal: number) => (premieres ? prixFondateur(normal) : normal);
   const etapes = [
@@ -40,6 +41,7 @@ export function Prix({ premieres }: { premieres: boolean }) {
             <ul>{POINTS_CAVE.map((p) => <li key={p}>{p}</li>)}</ul>
             <Link className="btn pri" href={lienOuvrirCave()}>Ouvrir ma cave gratuitement</Link>
             <p className="petit">Après {premieres ? "les trois mois" : "l’essai"}, on te demande. Sans ton oui, rien n’est facturé.</p>
+            {emailsEnTest && <p className="petit en-test">EnCave est encore en test&nbsp;: le code d’inscription et les e-mails aux visiteurs n’arrivent pour l’instant qu’à nos adresses d’essai.</p>}
           </div>
         </div>
         <div className="autres rv">

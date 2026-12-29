@@ -10,7 +10,7 @@ export const REDUCTION_FONDATEUR = 0.5;
 /** Nombre de places fondatrices (les caves pilotes). */
 export const PLACES_FONDATRICES_TOTAL = 5;
 
-/** Places fondatrices encore libres. Constante, à baisser à la main à chaque cave signée ; à 0, la landing passe seule à l'essai et au prix normal (D-193). */
+/** Places fondatrices encore libres. Constante, à baisser à la main à chaque cave signée ; à 0, la landing et l'inscription passent seules à l'essai et au prix normal (D-193). */
 export function placesFondatricesRestantes(): number {
   return PLACES_FONDATRICES_TOTAL;
 }
@@ -18,8 +18,13 @@ export function placesFondatricesRestantes(): number {
 /** Durée de l'essai des caves qui arrivent après les places fondatrices. */
 export const ESSAI_JOURS = 30;
 
-/** Avant l'ouverture de la cave, son statut de fondatrice est inconnu. */
-export const ESSAI_INSCRIPTION = `${ESSAI_JOURS} jours gratuits, sans carte. Pour les cinq caves fondatrices : trois mois gratuits au moins.`;
+/** Les conditions disent toujours les deux durées : les cinq premières caves y restent liées quand leurs places sont prises. */
+export const GRATUITE_CONDITIONS = `Trois mois gratuits au moins pour les cinq premières caves, ${ESSAI_JOURS} jours pour les suivantes. Sans carte.`;
+
+/** À l'inscription, on ne sait pas encore si la cave est l'une des cinq premières. Plus de place : seul l'essai est annoncé. */
+export function phraseInscription(restantes: number = placesFondatricesRestantes()): string {
+  return restantes > 0 ? GRATUITE_CONDITIONS : `${ESSAI_JOURS} jours gratuits, sans carte.`;
+}
 
 /**
  * La phrase de l'offre fondatrice, écrite ici une seule fois, pour llms.txt.
