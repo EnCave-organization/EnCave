@@ -66,8 +66,12 @@ describe("visitesPendant : les autres visites de la même offre qu'une heure che
   it("14:30 est pris : 15:00 et 14:00 le chevauchent ; 15:30 et 13:30 se suivent", () => {
     expect(["15:00", "14:00", "15:30", "13:30"].map((h) => pendant(h, [visite("14:30")]))).toEqual([["14:30"], ["14:30"], [], []]);
   });
-  it("la même heure, une autre offre ou un autre jour : rien, les places et les incompatibilités s'en chargent", () => {
-    expect(pendant("14:30", [visite("14:30"), visite("14:45", { offreId: "B" }), visite("14:45", { date: "2026-12-15" })])).toEqual([]);
+  it("la même heure : dite hors de la grille, où l'écran ne montre pas les places ; pas dans la grille", () => {
+    expect(pendant("14:30", [visite("14:30")])).toEqual(["14:30"]);
+    expect(pendant("15:00", [visite("15:00")])).toEqual([]);
+  });
+  it("une autre offre ou un autre jour : rien, les incompatibilités s'en chargent", () => {
+    expect(pendant("14:30", [visite("14:45", { offreId: "B" }), visite("14:45", { date: "2026-12-15" })])).toEqual([]);
   });
   it("deux heures de la grille qui se chevauchent : la cave les a voulues ainsi ; une heure libre entre les deux les nomme toutes", () => {
     const serrees = ["14:00", "14:30"].map((heure) => ({ offreId: "A", jour: 2, heure }));

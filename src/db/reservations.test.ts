@@ -324,16 +324,24 @@ describe("E2 + E3 — une date d'événement réservée", () => {
   it("glisser la date emmène ses réservations et prévient les visiteurs ; la retirer est refusé", async () => {
     await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 4, contact: "r1@exemple.ch" }), MAINTENANT, b);
     await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 2, contact: "r2@exemple.ch" }), MAINTENANT, b);
-    // Un paiement en ligne abandonné : il suit la date, mais son visiteur, qui n'a jamais payé, ne reçoit rien.
-    const { id: abandon } = await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 1, contact: "r3@exemple.ch" }), MAINTENANT, b);
-    await avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "a_payer", tenueJusquAu: new Date(Date.now() - 60_000) }).where(eq(reservations.id, abandon)), b);
+    // Paiement en ligne abandonné : les deux suivent la date, mais seul celui dont la page de paiement est encore ouverte est prévenu.
+    const aPayer = async (contact: string, minutes: number) => {
+      const { id } = await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 1, contact }), MAINTENANT, b);
+      await avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "a_payer", tenueJusquAu: new Date(Date.now() - minutes * 60_000) }).where(eq(reservations.id, id)), b);
+      return id;
+    };
+    const ouverte = await aPayer("r3@exemple.ch", 2);
+    const fermee = await aPayer("r4@exemple.ch", 60);
     const [d] = await avecCave(caveA.id, (tx) => tx.select().from(offreDates).where(eq(offreDates.offreId, evenement)), b);
     expect(await refus(retirerDateOffre(caveA.id, evenement, d.id, b))).toMatch(/Des visiteurs ont réservé/);
     await deplacerDateOffre(caveA.id, evenement, d.id, "2026-12-19", MAINTENANT, b);
     expect((await creneau(caveA, evenement, "2026-12-19", "19:00")).prises).toBe(6);
     const messages = await avecCave(caveA.id, (tx) => tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.type, "modification")), b);
-    expect(messages.filter((m) => (m.details as { vers?: string }).vers === "2026-12-19")).toHaveLength(2);
-    expect((await lireReservation(caveA.id, abandon, b))!.date).toBe("2026-12-19");
+    const prevenus = messages.filter((m) => (m.details as { vers?: string }).vers === "2026-12-19").map((m) => m.reservationId);
+    expect(prevenus).toHaveLength(3);
+    expect(prevenus).toContain(ouverte);
+    expect(prevenus).not.toContain(fermee);
+    for (const id of [ouverte, fermee]) expect((await lireReservation(caveA.id, id, b))!.date).toBe("2026-12-19");
   });
 });
 

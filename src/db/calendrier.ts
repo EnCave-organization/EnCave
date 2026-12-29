@@ -9,6 +9,7 @@ import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
 import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
 import { STATUTS_ANNULES, type Canal, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { SESSION_MINUTES } from "@/domaine/paiement/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { ajouterJours, estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
@@ -154,7 +155,7 @@ export function chargerCalendrier(
 /** Les réservations qui tiennent des places sur un créneau, avec de quoi prévenir leur visiteur. */
 async function reservationsTenues(tx: Transaction, offreId: string, date: string, heure: string) {
   return tx
-    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone, abandonnee: sql<boolean>`coalesce(${paiementEchu}, false)` })
+    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone, jamaisPayee: sql<boolean>`coalesce(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now() - make_interval(mins => ${SESSION_MINUTES}), false)` })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(and(eq(reservations.offreId, offreId), eq(reservations.date, date), eq(reservations.heure, heure), notInArray(reservations.statut, [...STATUTS_ANNULES])));
@@ -307,8 +308,8 @@ export function deplacerDateOffre(
         await tx.update(reservations).set({ date: nouvelleDate, modifieeLe: new Date() }).where(inArray(reservations.id, ids));
         const changement = `déplacée au ${libelleJour(nouvelleDate, { debutDePhrase: false })}, ${d.heure}`;
         await tx.insert(journal).values(tenues.map((r) => ({ caveId, objet: "reservation", objetId: r.id, action: "deplacee", details: { changements: [changement], par: "cave" } })));
-        // Un paiement abandonné suit la date, au cas où il aboutirait encore, mais on n'annonce rien pour une visite jamais payée.
-        const aPrevenir = tenues.filter((r) => !r.abandonnee && (r.email || r.telephone));
+        // Page de paiement refermée : on n'annonce rien pour une visite jamais payée. Tant qu'elle est ouverte, le visiteur peut encore payer : il doit savoir que la date a changé.
+        const aPrevenir = tenues.filter((r) => !r.jamaisPayee && (r.email || r.telephone));
         if (aPrevenir.length) {
           await tx.insert(messagesVisiteur).values(
             aPrevenir.map((r) => ({ caveId, reservationId: r.id, type: "modification" as const, langue: r.langue, details: { de: d.date, vers: nouvelleDate, heure: d.heure } })),
