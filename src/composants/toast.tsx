@@ -15,7 +15,8 @@ export const DUREE_MESSAGE_AVEC_ANNULER_MS = 7000;
 /** Les paramètres d'adresse qui ne servent qu'à afficher ce message, ou le refus d'avant, réglé par le geste qui l'affiche. */
 const PARAMS_MESSAGE = ["fait", "plus", "rf", "refus", "erreur"] as const;
 
-export function Toast({ texte, annuler }: { texte: string; annuler?: React.ReactNode }) {
+/** `duree` : pour une phrase plus longue à lire. */
+export function Toast({ texte, annuler, duree = annuler ? DUREE_MESSAGE_AVEC_ANNULER_MS : DUREE_MESSAGE_MS }: { texte: string; annuler?: React.ReactNode; duree?: number }) {
   const [visible, setVisible] = useState(true);
   // Le message vient de l'adresse (`?fait=…`) : on l'en retire une fois montré, pour qu'il ne revienne pas au rechargement.
   useEffect(() => {
@@ -25,9 +26,9 @@ export function Toast({ texte, annuler }: { texte: string; annuler?: React.React
     window.history.replaceState(window.history.state, "", u);
   }, []);
   useEffect(() => {
-    const t = setTimeout(() => setVisible(false), annuler ? DUREE_MESSAGE_AVEC_ANNULER_MS : DUREE_MESSAGE_MS);
+    const t = setTimeout(() => setVisible(false), duree);
     return () => clearTimeout(t);
-  }, [annuler]);
+  }, [duree]);
   if (!visible) return null;
   return (
     <div className="toast is-in" role="status">
