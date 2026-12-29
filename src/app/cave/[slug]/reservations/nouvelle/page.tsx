@@ -54,6 +54,8 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
         cleSoumission={crypto.randomUUID()}
         slug={slug}
         donnees={donnees}
+        offreVoulue={o}
+        jourVoulu={d && estDateLocale(d) ? d : undefined}
         heureVoulue={h}
         etape={etape}
         demande={demande ? {

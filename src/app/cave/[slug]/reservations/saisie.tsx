@@ -18,12 +18,12 @@ import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { FeuilleCalendrier, SelecteurDate } from "@/composants/selecteur-date";
 import { FeuilleHeure, SelecteurHeure } from "@/composants/selecteur-heure";
-import { heureParlee, libelleJour, libelleJourRelatif, majuscule, quandParle } from "@/domaine/calendrier/format";
+import { heureParlee, libelleJour, libelleJourRelatif, majuscule, premierDuMois, quandParle } from "@/domaine/calendrier/format";
 import { formaterChf } from "@/domaine/offres/format";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
 import { CANAUX_SAISIE, heureRetenue, HORIZON_SAISIE_CAVE_JOURS, PERSONNES_MAX, LIBELLES_CANAL, montantReservation, placesInsuffisantes, separerOffres, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { phraseInscription } from "@/domaine/reservations/phrase";
-import { adultesProposes, DATES_MONTREES, rendezVousDe, rendezVousPour, suivantAvecPlaces, type Choix, type RendezVous } from "@/domaine/reservations/rendez-vous";
+import { adultesProposes, DATES_MONTREES, rendezVousDe, rendezVousDuJour, rendezVousPour, suivantAvecPlaces, type Choix, type RendezVous } from "@/domaine/reservations/rendez-vous";
 import { ETATS_FERMES, leJour, ListeDates, ListeEvenements, Phrase } from "./rendez-vous";
 import { chercherVisiteur, enregistrer, modifier, type EtatFormulaire } from "./actions";
 import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
@@ -104,7 +104,7 @@ function AlerteDoublon({ slug, nom, date, aujourdhui, doublons, offreId, heure }
       <Icone icone={AlertTriangle} />
       <span className="t">
         <b>{meme ? "Doublon probable : même heure" : "Déjà une réservation ce jour-là"}</b>
-        {nom} a déjà réservé {libelleJourRelatif(date, aujourdhui).toLowerCase()} :{" "}
+        {nom} a déjà réservé {premierDuMois(libelleJourRelatif(date, aujourdhui)).toLowerCase()} :{" "}
         {doublons.map((d, i) => (
           <span key={d.id}>
             {i > 0 && ", "}
@@ -140,6 +140,9 @@ type Props = {
   donnees: DonneesSaisie;
   edition?: Edition;
   visiteur?: { telephone?: string | null; envoi?: boolean; id: string; nom: string; langue: Langue };
+  /** Ce que l'adresse demande (agenda, demande) : une autre demande ouvre une saisie neuve, et son jour est un choix de la cave. */
+  offreVoulue?: string;
+  jourVoulu?: string;
   heureVoulue?: string;
   langueCave: Langue;
   /** Où l'écran s'ouvre, selon ce que l'adresse donne déjà. */
@@ -150,8 +153,11 @@ type Props = {
 type EtatSaisie = EtatFormulaire & { titre?: string; coupure?: boolean; recharger?: string };
 
 export function Saisie(props: Props) {
-  const { membre, reprise, edition, demande, visiteur } = props;
+  const { membre, reprise, edition, demande, visiteur, offreVoulue, jourVoulu, heureVoulue, cleSoumission } = props;
   const [retrouve, restaurer] = useState<{ reprise: string; valeurs: Brouillon }>();
+  // Après un essai sans réponse, la clé reste celle de cet envoi, même en passant par un autre créneau : une clé neuve ferait un doublon. Se reconnecter la garde aussi, par le brouillon.
+  // Jamais gardée après un succès : la réservation suivante serait prise pour la précédente.
+  const [cleGardee, garderCle] = useState<string>();
   // Le brouillon ne vaut que pour l'adresse qui l'a rendu : l'écran gardé peut servir ensuite à une autre saisie.
   const brouillon = reprise && retrouve?.reprise === reprise ? retrouve.valeurs : undefined;
   useEffect(() => {
@@ -164,39 +170,38 @@ export function Saisie(props: Props) {
       const { le, valeurs } = JSON.parse(texte);
       // Jamais de réapplication sur une réservation qui a changé pendant la connexion.
       if (Date.now() - le < DUREE_BROUILLON && valeurs.version === edition?.version) {
-        queueMicrotask(() => restaurer({ reprise, valeurs }));
+        queueMicrotask(() => (garderCle(valeurs.soumission || undefined), restaurer({ reprise, valeurs })));
       }
     } catch { /* Le navigateur peut refuser le stockage. */ }
   }, [membre, reprise, edition?.version]);
-  // Next garde l'écran quitté : la demande d'un visiteur ne reprend ni la saisie ni la case du carnet laissées là.
-  const pour = demande?.id ?? visiteur?.id ?? "";
-  return <Formulaire key={`${brouillon ? reprise : "initial"}:${pour}`} {...props} brouillon={brouillon} />;
+  // Next garde l'écran quitté : la demande d'un visiteur, ou un autre créneau de l'agenda, ne reprend ni la saisie ni la case du carnet laissées là.
+  const pour = [demande?.id ?? visiteur?.id, offreVoulue, jourVoulu, heureVoulue].join("|");
+  return <Formulaire key={`${brouillon ? reprise : "initial"}:${pour}`} {...props} brouillon={brouillon} cle={cleGardee ?? cleSoumission} garderCle={garderCle} />;
 }
 
 function Formulaire({
   demande,
   membre,
   brouillon,
-  cleSoumission,
+  cle,
+  garderCle,
   slug,
   donnees: initial,
   edition,
   visiteur,
+  jourVoulu,
   heureVoulue,
   langueCave,
   etape: etapeDepart = "tout",
-}: Props & { brouillon?: Brouillon }) {
+}: Props & { brouillon?: Brouillon; cle?: string; garderCle: (cle: string) => void }) {
   const [choix, setChoix] = useState<{ offreId: string; date: string } | undefined>(
     brouillon?.date ? { offreId: initial.offreId, date: brouillon.date } : undefined,
   );
-  // Après un essai sans réponse, la clé reste celle de la saisie : quitter l'écran et y revenir en apporte une neuve, donc un doublon. Se reconnecter aussi : le brouillon la garde.
-  // Jamais gardée après un succès : la réservation suivante serait prise pour la précédente.
-  const [cleGardee, garderCle] = useState(brouillon?.soumission || undefined);
   const [accepte, setAccepte] = useState(false);
   const offreId = choix?.offreId ?? initial.offreId;
   const date = choix?.date ?? initial.date;
-  /** Un événement sur demande vide le jour ; l'événement suivant le retrouve. */
-  const [jourGarde, garderJour] = useState("");
+  /** Le jour que la cave a choisi elle-même : il reste d'un événement à l'autre. Un jour proposé d'office ne se garde pas. */
+  const [jourChoisi, choisirJour] = useState(brouillon?.date || jourVoulu || "");
   const calendrier = initial.calendrier;
   const grille = calendrier?.offres.find(o => o.id === offreId);
   // Jusqu'au dernier jour que la cave peut noter, pas seulement jusqu'à l'horizon des visiteurs.
@@ -231,7 +236,7 @@ function Formulaire({
     } catch (e) {
       // Un enregistrement réussi redirige, et la redirection arrive ici comme une erreur : elle passe d'abord.
       unstable_rethrow(e);
-      garderCle((cle) => cle ?? cleSoumission);
+      if (!edition) garderCle(String(fd.get("soumission")));
       // EnCave a été mis à jour pendant la saisie : cette page ne peut plus enregistrer, réessayer ne servirait à rien.
       if (unstable_isUnrecognizedActionError(e)) {
         const reprise = crypto.randomUUID();
@@ -292,12 +297,12 @@ function Formulaire({
     if (replie) formulaire.current?.scrollIntoView?.({ block: "start" });
     if (replie || document.activeElement === document.body) phrase.current?.focus({ preventScroll: true });
   });
-  const [feuille, setFeuille] = useState<"date" | "heure">();
+  const [feuille, setFeuille] = useState<"date" | { heurePour: string }>();
   const depart = brouillon?.heure ?? edition?.heure ?? heureVoulue ?? "";
   const [heureChoisie, setHeure] = useState(estHeureLocale(depart) ? depart : "");
   /** La cave a dit cette heure elle-même ; sinon c'est la première proposée, qui ne se reporte jamais sur un jour sans créneau. */
   const [voulue, setVoulue] = useState(!!heureChoisie);
-  /** « Autre heure » : l'heure tapée hors de la grille reste, quel que soit le jour ou l'offre (E3). */
+  /** « Autre heure » : l'heure tapée reste, quel que soit le jour ou l'offre, même si elle est dans l'horaire du jour (E3). */
   const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
   const [quantites, setQuantites] = useState<Record<string, number>>({});
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
@@ -442,10 +447,9 @@ function Formulaire({
     const sienne = calendrier?.offres.find((x) => x.id === o.id);
     if (!sienne || !calendrier) return undefined;
     const liste = prochaines.get(o.id) ?? [];
-    const jour = date || jourGarde;
-    // Le jour choisi peut être plus loin que les dates montrées.
-    const ceJour = jour && !liste.some((r) => r.date === jour) ? rendezVousDe(sienne, calendrier.offres, calendrier.dispo, calendrier.ctx, jour, jour, 1) : [];
-    return rendezVousPour([...liste, ...ceJour], { jour, heure: heure || heureChoisie, libre: tapee }, adultesSaisis === undefined ? adultesProposes(o) : n);
+    // Le jour choisi peut être plus loin que les dates montrées, ou fermé pour cet événement : il reste, et l'alerte le dit.
+    const ceJour = jourChoisi && !liste.some((r) => r.date === jourChoisi) && rendezVousDuJour(sienne, jourChoisi, calendrier.offres, calendrier.dispo, calendrier.ctx);
+    return rendezVousPour(ceJour ? [...liste, ceJour] : liste, { jour: jourChoisi, heure: heure || heureChoisie, libre: tapee }, adultesSaisis === undefined ? adultesProposes(o) : n);
   };
 
   const changer = (offreId: string, date: string, heure: string) => {
@@ -456,26 +460,27 @@ function Formulaire({
   };
   const prendreEvenement = (o: OffreSaisie) => {
     const r = o.surDemande ? undefined : rendezVousDuToucher(o);
-    garderJour(date || jourGarde);
     changer(o.id, r?.date ?? "", r?.heure ?? "");
     setVoulue(!!r && voulue && r.heure === heure);
     setLibre(!!r && tapee);
   };
   const prendreJour = (d: string) => {
     changer(offreId, d, heure || heureChoisie);
+    choisirJour(d);
     const duJour = grille && calendrier && !offre?.surDemande ? creneauxDuJour(grille, d, calendrier.offres, calendrier.dispo, calendrier.ctx).filter((c) => !c.horsGrille) : [];
     // Plusieurs heures ce jour-là : elles restent à l'écran.
     passerA(duJour.length === 1 || ((tapee || (voulue && !duJour.length)) && heureChoisie) ? "fait" : "quand");
   };
   const prendre = (c: Choix) => {
     changer(offreId, c.date, c.heure);
+    if (c.date) choisirJour(c.date);
     setVoulue(true);
     setLibre(false);
   };
-  const taperHeure = (h: string) => {
-    prendre({ date, heure: h });
-    setLibre(!offre?.surDemande && !creneaux.some((c) => c.heure === h));
-    passerA(date ? "fait" : "quand");
+  const taperHeure = (h: string, jour = date) => {
+    prendre({ date: jour, heure: h });
+    setLibre(!offre?.surDemande);
+    passerA(jour ? "fait" : "quand");
   };
 
   if (!offre) {
@@ -520,6 +525,8 @@ function Formulaire({
   /** Même règle que `rappelDu` : rien ne part pour une visite saisie moins de 24 heures avant. */
   const rappel = envoi && instant && calendrier && instant.getTime() - calendrier.ctx.maintenant.getTime() >= RAPPEL_DELAI_MIN_HEURES * 3_600_000;
 
+  const manque = !date && !heure ? "le jour et l'heure" : !date ? "le jour" : !heure ? "l'heure" : "";
+
   const libelle = !edition && offre.modePrix === "sur_devis" ? "Enregistrer la demande"
     : carnet ? "Enregistrer sans confirmation"
     : !edition && envoi ? "Enregistrer et confirmer" : "Enregistrer";
@@ -545,7 +552,7 @@ function Formulaire({
       {carnetEnHaut && caseCarnet}
       {brouillon && <p role="status">Saisie retrouvée. Vérifie-la avant d’enregistrer.</p>}
       {edition && <input type="hidden" name="version" value={edition.version} />}
-      {!edition && <input type="hidden" name="soumission" value={cleGardee ?? cleSoumission} />}
+      {!edition && <input type="hidden" name="soumission" value={cle} />}
       <input type="hidden" name="offre" value={offre.id} />
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
 
@@ -554,7 +561,7 @@ function Formulaire({
           <Phrase reference={phrase} segments={phraseInscription({ nom: nomRetenu, titre: offre.titre, date, heure, adultes, enfants }, donnees.aujourdhui)} />
           <div className="nr-suite" ref={suite}>
             <button type="button" className="ec-btn" onClick={() => passerA("tout")}>Changer</button>
-            <button type="button" className="ec-btn nr-suite-heure" aria-haspopup="dialog" onClick={() => setFeuille("heure")}>Autre heure</button>
+            <button type="button" className="ec-btn nr-suite-heure" aria-haspopup="dialog" onClick={() => setFeuille({ heurePour: date })}>Autre heure</button>
           </div>
           {/* Le seul rendez-vous : la phrase entière serait relue à chaque lettre du nom. */}
           <span className="sr-only" role="status">{offre.titre}, {date && heure ? quandParle(date, heure, donnees.aujourdhui) : "date et heure à choisir"}</span>
@@ -569,7 +576,7 @@ function Formulaire({
               <legend className="ec-label">Date et heure</legend>
               <div className="row2 keep">
                 <SelecteurDate nom="date" libelle="Date" vide="Choisir" valeur={date} surChangement={prendreJour} aujourdhui={donnees.aujourdhui} min={donnees.aujourdhui} max={dernierJour} requis />
-                <SelecteurHeure nom="heure" libelle="Heure" valeur={heure} affiche={heure ? heureParlee(heure) : "Choisir"} surChangement={taperHeure} requis />
+                <SelecteurHeure nom="heure" libelle="Heure" valeur={heure} affiche={heure ? heureParlee(heure) : "Choisir"} surChangement={(h) => taperHeure(h)} requis />
               </div>
               <p className="ec-help">Pas d&apos;horaire fixe : tu choisis le jour et l&apos;heure avec le client.</p>
             </fieldset>
@@ -580,7 +587,7 @@ function Formulaire({
               {horsHoraire && <input type="hidden" name="libre" value="oui" />}
               <fieldset className="ec-field nr-quand">
                 <legend className="ec-label">Prochaines dates</legend>
-                <ListeDates rendezVous={lignes} choix={{ date, heure }} aujourdhui={donnees.aujourdhui} personnes={n} sansPasse={!!edition} surChoix={prendre} surDoigt={() => passerA("fait")} surAutreHeure={() => setFeuille("heure")} />
+                <ListeDates rendezVous={lignes} choix={{ date, heure }} aujourdhui={donnees.aujourdhui} personnes={n} sansPasse={!!edition} surChoix={prendre} surDoigt={() => passerA("fait")} surAutreHeure={(d) => setFeuille({ heurePour: d })} />
               </fieldset>
               <div className="nr-autres">
                 <button type="button" className="ec-btn ec-btn--quiet" aria-haspopup="dialog" onClick={() => setFeuille("date")}>
@@ -588,7 +595,7 @@ function Formulaire({
                   Autre date
                 </button>
                 {date && (
-                  <button type="button" className="ec-btn ec-btn--quiet" aria-haspopup="dialog" onClick={() => setFeuille("heure")}>
+                  <button type="button" className="ec-btn ec-btn--quiet" aria-haspopup="dialog" onClick={() => setFeuille({ heurePour: date })}>
                     <Icone icone={Clock} />
                     Autre heure {leJour(date, donnees.aujourdhui)}
                   </button>
@@ -610,8 +617,8 @@ function Formulaire({
               surFermeture={() => setFeuille(undefined)}
             />
           )}
-          {feuille === "heure" && (
-            <FeuilleHeure titre={date ? `Heure du ${libelleJour(date, { debutDePhrase: false })}` : "Heure de la visite"} depart={heure} surChoix={taperHeure} surFermeture={() => setFeuille(undefined)} />
+          {typeof feuille === "object" && (
+            <FeuilleHeure titre={feuille.heurePour ? `Heure du ${premierDuMois(libelleJour(feuille.heurePour, { debutDePhrase: false }))}` : "Heure de la visite"} depart={heure} surChoix={(h) => taperHeure(h, feuille.heurePour)} surFermeture={() => setFeuille(undefined)} />
           )}
         </div>
 
@@ -810,8 +817,9 @@ function Formulaire({
           <div className="sh-foot nb-foot">
             <span className="nb-total">
               {prixManquant ? "Prix à convenir" : montant === null ? "Sur devis : tu chiffres ensuite" : montant ? <b className="num">{formaterChf(montant)}</b> : "Gratuit"}
+              {manque && <span className="ec-help nr-manque" id="manque-quand">Il manque {manque}.</span>}
             </span>
-            <button type="submit" className="ec-btn ec-btn--primary" disabled={prixManquant || !!etat.connexion || !!etat.recharger || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || !date || !heure}>
+            <button type="submit" className="ec-btn ec-btn--primary" aria-describedby={manque ? "manque-quand" : undefined} disabled={prixManquant || !!etat.connexion || !!etat.recharger || envoiEnCours || (passe && (!!edition || !accepte)) || (!!probleme && !forcer) || !date || !heure}>
               {etat.connexion ? "Reconnexion…" : envoiEnCours ? "Enregistrement…" : libelle}
             </button>
           </div>

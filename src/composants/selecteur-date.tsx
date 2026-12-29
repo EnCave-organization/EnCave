@@ -16,7 +16,7 @@ import { ChampRequis } from "./champ-requis";
 import { Feuille } from "./feuille";
 import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { avecAnnee, libelleJour, libelleJourRelatif, libelleMois, majuscule } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif, libelleMois, majuscule, premierDuMois } from "@/domaine/calendrier/format";
 import type { TextesChoix } from "./textes-choix";
 import { grilleDuMois, moisAccessibles, moisDe } from "@/domaine/calendrier/grille";
 import { ajouterJours, ajouterMois, estDateLocale, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
@@ -140,7 +140,7 @@ export function FeuilleCalendrier({
                       aria-pressed={j.choisi}
                       aria-disabled={!j.actif}
                       aria-current={j.aujourdhui ? "date" : undefined}
-                      aria-label={`${textes ? ecrire(j.date, textes.locale, JOUR_COMPLET) : `${libelleJour(j.date, { debutDePhrase: false })} ${j.date.slice(0, 4)}`}${j.aujourdhui ? `, ${textes?.aujourdhui ?? "aujourd'hui"}` : ""}${j.point ? ", des créneaux" : ""}${j.actif ? "" : `, ${textes?.indisponible ?? "indisponible"}`}`}
+                      aria-label={`${textes ? ecrire(j.date, textes.locale, JOUR_COMPLET) : `${premierDuMois(libelleJour(j.date, { debutDePhrase: false }))} ${j.date.slice(0, 4)}`}${j.aujourdhui ? `, ${textes?.aujourdhui ?? "aujourd'hui"}` : ""}${j.point ? ", des créneaux" : ""}${j.actif ? "" : `, ${textes?.indisponible ?? "indisponible"}`}`}
                       tabIndex={j.date === focus ? 0 : -1}
                       onClick={() => {
                         if (!j.actif) return;
@@ -212,7 +212,7 @@ export function SelecteurDate({
     flushSync(() => surChangement(""));
     boite.current?.closest("form")?.requestSubmit();
   };
-  const complet = choisie ? (textes ? ecrire(choisie, textes.locale, JOUR_COMPLET) : libelleJour(choisie)) : vide;
+  const complet = choisie ? (textes ? ecrire(choisie, textes.locale, JOUR_COMPLET) : premierDuMois(libelleJour(choisie))) : vide;
   /** À l'écran, court (deux champs se partagent une ligne de téléphone) ; l'année seulement quand ce n'est pas la nôtre. */
   const court = choisie && textes ? ecrire(choisie, textes.locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : choisie ? avecAnnee(libelleJourRelatif(choisie, bornes.aujourdhui), choisie, bornes.aujourdhui) : vide;
   return (

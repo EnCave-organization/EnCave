@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DISPONIBILITES_VIDES, type Disponibilites } from "@/domaine/calendrier/regles";
 import { Saisie, type Edition } from "./saisie";
 import { chercherVisiteur } from "./actions";
+import { cleBrouillon } from "./brouillons";
 import type { DonneesSaisie, OffreSaisie } from "./saisie-donnees";
 
 // Maquette « Nouvelle réservation » (docs/maquettes/nouvelle-reservation) : un événement, puis sa date. On est mardi 29 décembre 2026.
@@ -234,6 +235,122 @@ describe("sur demande", () => {
   });
 });
 
+describe("le jour que la cave a choisi elle-même", () => {
+  const parDefaut = () => donnees({ offreId: "cepages", date: "2026-12-30" });
+  const visite = () => fireEvent.click(evenementNomme("Visite de la cave"));
+  const cepages = () => fireEvent.click(evenementNomme("Dégustation des cépages"));
+  it("proposé d'office, il ne se garde pas : revenir à l'événement rend son prochain rendez-vous", () => {
+    render(saisie(parDefaut()));
+    visite();
+    expect(poste()).toMatchObject({ date: "2027-01-02", heure: "14:00" });
+    expect(annonce("Dégustation des cépages")).toBe("Demain à 10 h");
+    cepages();
+    expect(poste()).toMatchObject({ date: "2026-12-30", heure: "10:00" });
+  });
+  it("un événement sur demande ne garde pas non plus un jour proposé d'office", () => {
+    render(saisie(parDefaut()));
+    visite();
+    fireEvent.click(evenementNomme("Sortie d'entreprise"));
+    cepages();
+    expect(poste()).toMatchObject({ date: "2026-12-30", heure: "10:00" });
+  });
+  it.each([
+    ["une date touchée", () => fireEvent.click(date(/^Samedi 2\sjanvier à\s10\sh/)), {}],
+    ["le calendrier", () => calendrier("2027-01-02"), {}],
+    ["une heure tapée ce jour-là", () => { fireEvent.click(date(/^Samedi 2\sjanvier à\s10\sh/)); taper("15:00"); }, {}],
+    ["l'adresse", () => {}, { jourVoulu: "2027-01-02" }],
+  ])("choisi par la cave (%s), il se garde", (_, choisir, props) => {
+    render(saisie("jourVoulu" in props ? donnees({ offreId: "cepages" }) : parDefaut(), props));
+    choisir();
+    fireEvent.click(evenementNomme("Dégustation dans les vignes"));
+    expect(poste()).toMatchObject({ offre: "vignes", date: "2027-01-02" });
+    cepages();
+    expect(poste()).toMatchObject({ offre: "cepages", date: "2027-01-02" });
+  });
+  it("une heure tapée sur le jour proposé choisit ce jour", () => {
+    render(saisie(parDefaut()));
+    taper("11:00");
+    visite();
+    expect(poste()).toMatchObject({ date: "2026-12-30", heure: "11:00", libre: "oui" });
+  });
+  it("le jour d'un brouillon retrouvé se garde", async () => {
+    sessionStorage.setItem(cleBrouillon("m", "cle"), JSON.stringify({ le: Date.now(), valeurs: { nom: "Alice", date: "2027-01-02", heure: "10:00" } }));
+    render(saisie(parDefaut(), { membre: "m", reprise: "cle" }));
+    await screen.findByDisplayValue("Alice");
+    visite();
+    cepages();
+    expect(poste()).toMatchObject({ date: "2027-01-02" });
+  });
+  const visiteFermee: [string, Partial<Disponibilites>, RegExp][] = [
+    ["bloqué", { blocages: [{ offreId: "visite", date: "2027-01-09", heure: "14:00", motif: "" }] }, /Cette heure est bloquée/],
+    ["pris ailleurs", { externes: [{ uid: "", titre: null, debut: new Date("2027-01-09T13:00Z"), fin: new Date("2027-01-09T14:00Z"), journeeEntiere: false }] }, /agenda relié/],
+    ["fermé", { fermetures: [{ id: "f", du: "2027-01-09", au: "2027-01-09", motif: "" }] }, /La cave est fermée/],
+  ];
+  it.each(visiteFermee)("%s pour l'autre événement : le jour reste, la ligne l'annonce, l'alerte laisse inscrire", (_, dispo, message) => {
+    render(saisie(donnees({ dispo })));
+    calendrier("2027-01-09");
+    expect(annonce("Visite de la cave")).toBe("Samedi 9 janvier à 14 h");
+    visite();
+    expect(poste()).toMatchObject({ offre: "visite", date: "2027-01-09", heure: "14:00" });
+    expect(screen.getByRole("alert")).toHaveTextContent(message);
+    expect(bouton()).toBeDisabled();
+    fireEvent.click(screen.getByLabelText("Inscrire quand même"));
+    expect(bouton()).toBeEnabled();
+  });
+  it("une heure tapée reste au changement de jour et d'événement, même si elle est dans l'horaire du jour courant", () => {
+    render(saisie(donnees({ offreId: "cepages", creneaux: ["10:00", "15:00"].map((heure) => ({ heure, restantes: 12, capacite: 12, etat: "ouvert" as const })) })));
+    taper("15:00");
+    expect(poste()).not.toHaveProperty("libre");
+    calendrier("2027-01-06");
+    expect(poste()).toMatchObject({ date: "2027-01-06", heure: "15:00", libre: "oui" });
+    calendrier("2027-01-09");
+    expect(poste()).toMatchObject({ date: "2027-01-09", heure: "15:00" });
+    expect(poste()).not.toHaveProperty("libre");
+    expect(annonce("Visite de la cave")).toBe("Samedi 9 janvier à 15 h");
+    visite();
+    expect(poste()).toMatchObject({ offre: "visite", date: "2027-01-09", heure: "15:00", libre: "oui" });
+  });
+});
+
+describe("le premier du mois se dit « 1er »", () => {
+  it("dans le titre de la feuille de l'heure et dans le calendrier", () => {
+    render(saisie(donnees({ date: "2027-01-01", creneaux: [] })));
+    fireEvent.click(screen.getByRole("button", { name: "Choisir l'heure" }));
+    expect(screen.getByRole("dialog", { name: /^Heure du vendredi 1er\sjanvier$/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Fermer le choix de l'heure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Autre date" }));
+    expect(document.querySelector('[data-date="2027-01-01"]')).toHaveAccessibleName(/^vendredi 1er janvier 2027/);
+  });
+  it("dans le champ d'une offre sur demande", () => {
+    render(saisie(donnees({ offreId: "sortie", date: "2027-01-01", creneaux: [] })));
+    expect(screen.getByRole("button", { name: "Date : Vendredi 1er janvier" })).toBeVisible();
+  });
+  it("dans l'alerte de doublon", async () => {
+    vi.mocked(chercherVisiteur).mockResolvedValueOnce({ envoi: false, nom: "Jean Rey", langue: "fr", doublons: [{ id: "r", offreId: "sortie", titreOffre: "Sortie", heure: "10:00", personnes: 2 }] });
+    render(saisie(donnees({ date: "2027-01-01", creneaux: [] })));
+    fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), { target: { value: "079 000 00 14" } });
+    expect(await screen.findByText(/a déjà réservé ven\. 1er janv\./)).toBeVisible();
+  });
+});
+
+describe("ce qui manque pour enregistrer", () => {
+  const manque = () => document.getElementById(bouton().getAttribute("aria-describedby") ?? "")?.textContent;
+  it("dit le jour et l'heure, le jour seul, l'heure seule, puis rien", () => {
+    render(saisie(donnees({ offreId: "sortie", date: "", creneaux: [] })));
+    expect(manque()).toBe("Il manque le jour et l'heure.");
+    taper("18:00");
+    expect(manque()).toBe("Il manque le jour.");
+    calendrier("2027-01-14");
+    expect(bouton()).not.toHaveAttribute("aria-describedby");
+    expect(screen.queryByText(/^Il manque/)).toBeNull();
+  });
+  it("un jour sans horaire : il manque l'heure", () => {
+    render(saisie(donnees({ date: "2027-01-10", creneaux: [] })));
+    expect(bouton()).toBeDisabled();
+    expect(manque()).toBe("Il manque l'heure.");
+  });
+});
+
 describe("la liste des événements", () => {
   const huit = [CEPAGES, VIGNES, VISITE, BRISOLEE, evenement("e5", "Atelier"), evenement("e6", "Repas"), evenement("e7", "Caves ouvertes"), evenement("e8", "x".repeat(120))];
   it("huit événements : cinq lignes, puis « Voir les 3 autres événements »", () => {
@@ -326,5 +443,21 @@ describe("modifier", () => {
     expect(poste()).toMatchObject({ offre: "vignes", version: "v7", date: "2027-01-23", heure: "10:00", montantAffiche: "7500" });
     expect(screen.getByText(/total passe de 50\s*CHF à 75\s*CHF/)).toBeVisible();
     expect(screen.getByText(/20\s*CHF déjà payés en ligne/)).toBeVisible();
+  });
+  it("« Choisir l'heure » vaut pour le jour de sa ligne ; refermée sans choisir, le rendez-vous d'avant reste", () => {
+    render(saisie(donnees({ date: "2027-01-17", creneaux: [] }), { edition: { ...edition, date: "2027-01-17", heure: "15:00" } }));
+    fireEvent.click(date(/^Samedi 9\sjanvier/));
+    fireEvent.click(screen.getByRole("button", { name: "Choisir l'heure" }));
+    expect(screen.getByRole("dialog", { name: /^Heure du dimanche 17\sjanvier$/ })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Fermer le choix de l'heure" }));
+    expect(poste()).toMatchObject({ date: "2027-01-09", heure: "10:00" });
+    fireEvent.click(screen.getByRole("button", { name: "Choisir l'heure" }));
+    fireEvent.change(screen.getByRole("textbox", { name: /Taper l'heure/ }), { target: { value: "16:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Choisir 16:00" }));
+    expect(poste()).toMatchObject({ date: "2027-01-17", heure: "16:00", libre: "oui" });
+    // « Autre heure » reste celle du jour choisi.
+    fireEvent.click(date(/^Samedi 9\sjanvier/));
+    fireEvent.click(screen.getByRole("button", { name: /^Autre heure/ }));
+    expect(screen.getByRole("dialog", { name: /^Heure du samedi 9\sjanvier$/ })).toBeVisible();
   });
 });

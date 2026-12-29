@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { DISPONIBILITES_VIDES, type Disponibilites, type OffreCalendrier } from "@/domaine/calendrier/regles";
-import { rendezVousDe, rendezVousPour, suivantAvecPlaces } from "./rendez-vous";
+import { rendezVousDe, rendezVousDuJour, rendezVousPour, suivantAvecPlaces } from "./rendez-vous";
 
 const AUJ = "2026-12-29"; // mardi
 const DERNIER = "2028-12-28";
@@ -59,6 +59,15 @@ describe("5.6 — les jours proposés à la saisie, de mardi à samedi", () => {
   it("audit n° 14 : saute un jour pris toute la journée dans Outlook, comme un jour bloqué", () => {
     const externes = [{ uid: "x", debut: new Date("2026-12-01T23:00:00Z"), fin: new Date("2026-12-02T23:00:00Z"), journeeEntiere: true, titre: null }];
     expect(de({ externes }, "2026-12-01", "2027-05-30", 3)).toEqual(["2026-12-01", "2026-12-03", "2026-12-04"]);
+  });
+});
+
+describe("rendezVousDuJour", () => {
+  const jour = (date: string, d: Partial<Disponibilites> = {}) => rendezVousDuJour(offre, date, [offre], dispo({ horaires: samedi("10:00"), ...d }), ctx);
+  it("un jour fermé ou passé est rendu avec son état ; un jour sans horaire, non", () => {
+    expect(jour("2027-01-02", { fermetures: [{ id: "f", du: "2027-01-02", au: "2027-01-02", motif: "" }] })).toMatchObject({ date: "2027-01-02", creneaux: [{ heure: "10:00", etat: "ferme" }] });
+    expect(jour("2026-12-26")).toMatchObject({ creneaux: [{ etat: "passe" }] });
+    expect(jour("2027-01-03", { reservations: [pris("2027-01-03", "10:00", 2)] })).toBeUndefined();
   });
 });
 

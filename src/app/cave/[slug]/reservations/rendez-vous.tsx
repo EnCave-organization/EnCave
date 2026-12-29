@@ -104,8 +104,8 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
   sansPasse: boolean;
   surChoix: (choix: Choix) => void;
   surDoigt: () => void;
-  /** Le jour choisi n'a pas d'horaire : la cave indique l'heure. */
-  surAutreHeure: () => void;
+  /** Ce jour n'a pas d'horaire : la cave indique l'heure. */
+  surAutreHeure: (date: string) => void;
 }) {
   const lignes = rendezVous.map(({ date, creneaux }) => {
     const rdv = creneaux.map((c) => {
@@ -133,8 +133,8 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
       {contenu}
     </Ligne>
   );
-  const choisirHeure = (
-    <button type="button" className="ec-btn" aria-haspopup="dialog" onClick={surAutreHeure}>
+  const choisirHeure = (date: string) => (
+    <button type="button" className="ec-btn" aria-haspopup="dialog" onClick={() => surAutreHeure(date)}>
       <Icone icone={Clock} />
       Choisir l&apos;heure
     </button>
@@ -163,7 +163,7 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
                         </>
                       ));
                     })
-                  : choisirHeure}
+                  : choisirHeure(date)}
               </div>
             </div>
           );
@@ -171,7 +171,7 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
         if (!rdv.length) {
           return (
             <p key={date} className="nr-vide">
-              <b>{majuscule(jourParle(date, aujourdhui))}</b> {choisirHeure}
+              <b>{majuscule(jourParle(date, aujourdhui))}</b> {choisirHeure(date)}
             </p>
           );
         }

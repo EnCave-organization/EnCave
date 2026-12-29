@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { redirect } from "next/navigation";
 import { Component, type ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -53,6 +53,36 @@ it("sans réponse : le réseau a coupé, la saisie reste, et le second essai por
   await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
   expect(vi.mocked(enregistrer).mock.calls.map((c) => c[2].get("soumission"))).toEqual(["cle-1", "cle-1"]);
   await vi.waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+});
+
+it("sans réponse, puis un autre créneau et retour au même : la saisie est neuve, la clé du premier envoi reste", async () => {
+  vi.mocked(enregistrer).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  const vue = (heureVoulue: string, cleSoumission: string) => <Saisie slug="cave" langueCave="fr" donnees={donnees} offreVoulue="a" jourVoulu={date} heureVoulue={heureVoulue} cleSoumission={cleSoumission} />;
+  const { rerender } = render(vue("10:00", "cle-1"));
+  remplir();
+  envoyer();
+  await screen.findByText(RESEAU);
+  rerender(vue("15:00", "cle-2"));
+  expect(screen.getByLabelText("Nom")).toHaveValue("");
+  rerender(vue("10:00", "cle-3"));
+  remplir();
+  envoyer();
+  await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
+  expect(vi.mocked(enregistrer).mock.calls.map((c) => c[2].get("soumission"))).toEqual(["cle-1", "cle-1"]);
+});
+
+it("parti vers un autre créneau avant que l'envoi échoue : la clé de cet envoi reste aussi", async () => {
+  let couper!: () => void;
+  vi.mocked(enregistrer).mockImplementationOnce(() => new Promise((_, refuser) => { couper = () => refuser(new TypeError("Failed to fetch")); }));
+  const vue = (heureVoulue: string, cleSoumission: string) => <Saisie slug="cave" langueCave="fr" donnees={donnees} heureVoulue={heureVoulue} cleSoumission={cleSoumission} />;
+  const { rerender } = render(vue("10:00", "cle-1"));
+  remplir();
+  envoyer();
+  await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(1));
+  rerender(vue("15:00", "cle-2"));
+  await act(async () => couper());
+  rerender(vue("10:00", "cle-3"));
+  expect(document.querySelector("[name=soumission]")).toHaveValue("cle-1");
 });
 
 it("premier envoi arrivé, autre client saisi : l'écran le dit, montre la première, et l'envoi suivant porte une clé neuve", async () => {

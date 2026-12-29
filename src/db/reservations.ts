@@ -18,7 +18,7 @@ import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, model
 import { creneauAHeure, type OffreCalendrier } from "@/domaine/calendrier/regles";
 import { ajouterJours, dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
-import { libelleJour } from "@/domaine/calendrier/format";
+import { libelleJour, premierDuMois } from "@/domaine/calendrier/format";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
 import {
@@ -300,7 +300,7 @@ async function memeVisite(tx: Transaction, id: string, s: NouvelleReservation) {
     ? s.visiteurId === r.visiteurId
     : (!!email && email === r.email) || (!!telephone && telephone === r.telephone) || (!autreContact && sansAccents(s.nom.trim()) === sansAccents(r.nom));
   if (memeVisiteur && envoye.offreId === s.offreId && envoye.date === s.date && envoye.heure === s.heure) return;
-  throw new PremierEnvoiArrive(MESSAGES_RESERVATION.premierEnvoi.replace("{visite}", `${r.nom}, ${libelleJour(r.date)}, ${r.heure}`), id);
+  throw new PremierEnvoiArrive(MESSAGES_RESERVATION.premierEnvoi.replace("{visite}", `${r.nom}, ${premierDuMois(libelleJour(r.date))}, ${r.heure}`), id);
 }
 
 /** La réservation écrite dans la transaction de l'appelant (une demande inscrite, par exemple). La saisie est déjà vérifiée. */

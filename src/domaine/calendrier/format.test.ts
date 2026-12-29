@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { avecAnnee, heureParlee, jourParle, personnesParlees, quandParle, libellePlage, libelleEtatCreneau, libelleJour, libelleJourRelatif, libelleMois, libelleSemaine } from "./format";
+import { avecAnnee, heureParlee, jourParle, personnesParlees, quandParle, libellePlage, libelleEtatCreneau, libelleJour, libelleJourRelatif, libelleMois, libelleSemaine, premierDuMois } from "./format";
 
 describe("dates du calendrier à l'écran", () => {
   it("jours, mois, semaines", () => {
@@ -42,6 +42,9 @@ describe("comme on le dit au téléphone", () => {
   });
   it("le premier du mois se dit « 1er », le 11, le 21 et le 31 ne changent pas", () => {
     expect(["2027-01-01", "2027-01-11", "2027-01-21", "2027-01-31"].map((d) => simple(jourParle(d, AUJ)))).toEqual(["vendredi 1er janvier", "lundi 11 janvier", "jeudi 21 janvier", "dimanche 31 janvier"]);
+  });
+  it("« 1er » s'ajoute aussi à une date déjà écrite", () => {
+    expect(["Vendredi 1 janvier", "ven. 1 janv.", "Lundi 11 janvier", "Demain"].map(premierDuMois)).toEqual(["Vendredi 1er janvier", "ven. 1er janv.", "Lundi 11 janvier", "Demain"]);
   });
   it("en court, « demain » suffit", () => {
     expect(simple(jourParle("2026-12-30", AUJ, { court: true }))).toBe("demain");

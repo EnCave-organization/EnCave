@@ -135,6 +135,7 @@
 .nr-qui .banner{margin:0}
 .nr-qui .banner .ec-btn{margin-top:var(--space-3);white-space:normal;text-align:left}
 .nr-qui .sh-foot{margin-top:0}
+.nr-manque{display:block}
 @container app (max-width:899px){
   .nr-voix{display:none}
   .nr-ligne.est-ev{grid-template-columns:minmax(0,1fr);align-content:center}

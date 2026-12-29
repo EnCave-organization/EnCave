@@ -21,6 +21,9 @@ export function libelleJour(date: DateLocale, { debutDePhrase = true } = {}): st
   return debutDePhrase ? majuscule(texte) : texte;
 }
 
+/** « 1er » là où le navigateur écrit « 1 » : « vendredi 1er janvier ». Le 11, le 21 et le 31 ne changent pas. */
+export const premierDuMois = (libelle: string) => libelle.replace(/\b1 /, "1er ");
+
 /** « Mardi 8 décembre », ou « Du mardi 8 au jeudi 10 décembre » pour une plage. */
 export function libellePlage(du: DateLocale, au: DateLocale): string {
   if (du === au) return libelleJour(du);
@@ -53,7 +56,7 @@ const MOIS_SANS_ANNEE = 10;
 
 /** « samedi 9 janvier », « vendredi 1er janvier », « demain, mercredi 30 décembre » ; en court, « demain ». */
 export function jourParle(date: DateLocale, aujourdhui: DateLocale, { court = false } = {}): string {
-  const jour = libelleJour(date, { debutDePhrase: false }).replace(/(\d+) /, "$1\u00a0").replace(/\b1\u00a0/, "1er\u00a0");
+  const jour = premierDuMois(libelleJour(date, { debutDePhrase: false })).replace(/(\d+(?:er)?) /, "$1\u00a0");
   const proche = date === aujourdhui ? "aujourd'hui" : date === ajouterJours(aujourdhui, 1) ? "demain" : null;
   if (proche) return court ? proche : `${proche}, ${jour}`;
   const limite = (mois: number) => ajouterMois(aujourdhui, mois).slice(0, 7) + aujourdhui.slice(7);

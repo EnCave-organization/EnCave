@@ -113,6 +113,24 @@ it.each([
   render(await PageNouvelleReservation({ params: Promise.resolve({ slug: "a" }), searchParams: Promise.resolve(q) }));
   expect(etape()).toBe(attendu);
 });
+it("l'écran gardé suit l'adresse : un autre créneau ouvre une saisie neuve, le même la retrouve", async () => {
+  const page = (q: Record<string, string>) => PageNouvelleReservation({ params: Promise.resolve({ slug: "a" }), searchParams: Promise.resolve(q) });
+  const dix = { o: "vignes", d: "2027-01-02", h: "10:00" };
+  const { rerender } = render(await page(dix));
+  const nom = () => screen.getByLabelText("Nom");
+  const saisir = () => fireEvent.change(nom(), { target: { value: "Laura" } });
+  saisir();
+  rerender(await page(dix));
+  expect(nom()).toHaveValue("Laura");
+  rerender(await page({ ...dix, h: "15:00" }));
+  expect(nom()).toHaveValue("");
+  expect(heure()).toHaveValue("15:00");
+  for (const autre of [{ ...dix, o: "cepages" }, { ...dix, d: "2027-01-09" }, {}]) {
+    saisir();
+    rerender(await page(autre));
+    expect(nom()).toHaveValue("");
+  }
+});
 it("un lien ouvre l'assistant, prêt à écouter", async () => {
   render(await PageNouvelleReservation({ params: Promise.resolve({ slug: "a" }), searchParams: Promise.resolve({}) }));
   expect(screen.getByRole("link", { name: "Le dire à l'assistant" })).toHaveAttribute("href", "/cave/a/assistant?micro=1");
