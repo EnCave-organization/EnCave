@@ -200,7 +200,7 @@ describe("prévenir : un seul message par visiteur, à ceux qui peuvent le recev
     const { cave, reserver } = await nouvelleCave();
     const f = await fermer(cave);
     const ids = [await reserver({ langue: "de" }), await reserver({ nom: "Marc" }), await reserver({ nom: "Famille Keller", email: null, telephone: "+41790000012" })];
-    expect(await prevenir(cave, f, ids, "  Nous rouvrons le 18.\r\nÀ bientôt  ")).toEqual({ nouveaux: 2, deja: 0 });
+    expect(await prevenir(cave, f, ids, "  Nous rouvrons le 18.\r\nÀ bientôt  ")).toEqual({ nouveaux: 2, deja: 0, inchanges: 0 });
     const mot = "Nous rouvrons le 18.\nÀ bientôt";
     expect((await messagesDe(cave)).map((m) => [m.type, m.langue, m.details])).toEqual(
       expect.arrayContaining([["fermeture", "de", { date: "2027-01-15", heure: "19:00", mot }], ["fermeture", "fr", { date: "2027-01-15", heure: "19:00", mot }]]),
@@ -222,15 +222,27 @@ describe("prévenir : un seul message par visiteur, à ceux qui peuvent le recev
     expect((await Promise.all([envoyer(cave), envoyer(cave)])).flat()).toHaveLength(2);
   });
 
+  it("envoyé depuis un autre écran avec un autre mot, ou pas parti : on ne dit pas que ce message part", async () => {
+    const { cave, reserver } = await nouvelleCave();
+    const id = await reserver();
+    const f = await fermer(cave);
+    await prevenir(cave, f, [id]);
+    expect(await prevenir(cave, f, [id], "Nous rouvrons le 18")).toEqual({ nouveaux: 0, deja: 0, inchanges: 1 });
+    expect(await prevenir(cave, f, [id])).toEqual({ nouveaux: 0, deja: 1, inchanges: 0 });
+    await poserEtat(cave, id, { etat: "echec", tentatives: 1 });
+    expect(await prevenir(cave, f, [id])).toEqual({ nouveaux: 0, deja: 0, inchanges: 1 });
+    expect(await messagesDe(cave, id)).toHaveLength(1);
+  });
+
   it("une demande, un paiement en cours, une annulée, une visite hors de la fermeture ou un identifiant inventé : rien", async () => {
     const { cave, reserver } = await nouvelleCave();
     const f = await fermer(cave);
     const annulee = await reserver({ nom: "Annulée" });
     await annulerReservation(cave.id, annulee, "Doublon ou erreur de saisie", "", b, MAINTENANT);
     const ids = [annulee, await reserver({ statut: "demandee" }), await reserver({ statut: "a_payer", tenueJusquAu: new Date(Date.now() + 600_000) }), await reserver({ date: "2027-01-18" }), crypto.randomUUID(), "pas-un-id"];
-    expect(await prevenir(cave, f, ids)).toEqual({ nouveaux: 0, deja: 0 });
-    expect(await prevenir(cave, crypto.randomUUID(), ids)).toEqual({ nouveaux: 0, deja: 0 });
-    expect(await prevenir(cave, "pas-un-id", ids)).toEqual({ nouveaux: 0, deja: 0 });
+    expect(await prevenir(cave, f, ids)).toEqual({ nouveaux: 0, deja: 0, inchanges: 0 });
+    expect(await prevenir(cave, crypto.randomUUID(), ids)).toEqual({ nouveaux: 0, deja: 0, inchanges: 0 });
+    expect(await prevenir(cave, "pas-un-id", ids)).toEqual({ nouveaux: 0, deja: 0, inchanges: 0 });
     for (const id of ids) expect(await noterAppel(cave.id, f, id, MAINTENANT, b)).toBe(false);
     expect(await messagesDe(cave)).toEqual([]);
   });
@@ -243,7 +255,7 @@ describe("prévenir : un seul message par visiteur, à ceux qui peuvent le recev
     await envoyer(cave);
     await deplacer(cave, id, "2027-01-12");
     expect(await etats(cave)).toEqual({ "Anna Müller": "a_prevenir" });
-    expect(await prevenir(cave, f, [id])).toEqual({ nouveaux: 1, deja: 0 });
+    expect(await prevenir(cave, f, [id])).toEqual({ nouveaux: 1, deja: 0, inchanges: 0 });
     expect((await envoyer(cave)).map((e) => e.sujet)).toEqual([expect.stringContaining("mardi 12 janvier 2027")]);
   });
 
@@ -351,7 +363,7 @@ describe("ce que l'écran lit", () => {
     const chezZ = await fermer(z.cave);
     const [anna, keller] = [await a.reserver(), await a.reserver({ nom: "Famille Keller", email: null })];
     for (const ferm of [f, chezZ]) {
-      expect(await prevenir(z.cave, ferm, [anna, keller])).toEqual({ nouveaux: 0, deja: 0 });
+      expect(await prevenir(z.cave, ferm, [anna, keller])).toEqual({ nouveaux: 0, deja: 0, inchanges: 0 });
       expect(await noterAppel(z.cave.id, ferm, keller, MAINTENANT, b)).toBe(false);
     }
     expect(await lirePrevenir(z.cave, f, parEmail, MAINTENANT, b)).toBeNull();

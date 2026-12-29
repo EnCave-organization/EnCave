@@ -21,11 +21,11 @@ function revenir(slug: string, retour: FormDataEntryValue | null, params: Record
 
 export async function prevenir(slug: string, fermetureId: string, fd: FormData) {
   const c = await cave(slug);
-  const { nouveaux, deja } = await prevenirVisiteurs(c.id, fermetureId, fd.getAll("qui").map(String), String(fd.get("mot") ?? ""), (email) => peutPrevenir(c, email), new Date());
+  const { nouveaux, deja, inchanges } = await prevenirVisiteurs(c.id, fermetureId, fd.getAll("qui").map(String), String(fd.get("mot") ?? ""), (email) => peutPrevenir(c, email), new Date());
   envoyerBientot(c.id);
-  // Un second toucher ne renvoie rien : il compte ceux que le premier a servis.
+  // Un second toucher ne renvoie rien : il compte ceux que le premier a servis. Un écran périmé, lui, ne promet pas un envoi.
   const partis = nouveaux + deja;
-  revenir(slug, null, partis ? { fait: "prevenus", rf: String(partis), f: fermetureId } : { fait: "rien", f: fermetureId });
+  revenir(slug, null, partis ? { fait: "prevenus", rf: String(partis), f: fermetureId } : { fait: inchanges ? "inchange" : "rien", f: fermetureId });
 }
 
 export async function jAiAppele(slug: string, fermetureId: string, reservationId: string, fd: FormData) {

@@ -141,15 +141,24 @@ async function noterPrevenus(tx: Transaction, caveId: string, fermetureId: strin
 
 /**
  * Prépare un message pour chaque visiteur coché ; `envoyerPourCave` les envoie. Un identifiant qui ne peut pas le recevoir
- * (demande, annulée entre-temps, autre cave) est ignoré. `deja` : ceux qu'un premier toucher a déjà servis.
+ * (demande, annulée entre-temps, autre cave) est ignoré. `deja` : ceux qu'un premier toucher
+ * a déjà servis, avec le même mot. `inchanges` : ceux qu'un autre écran a prévenus autrement, ou dont l'e-mail n'est pas parti.
  */
-export function prevenirVisiteurs(caveId: string, fermetureId: string, ids: string[], mot: string, emailPossible: (email: string | null) => boolean, maintenant: Date, b?: Base): Promise<{ nouveaux: number; deja: number }> {
+export function prevenirVisiteurs(caveId: string, fermetureId: string, ids: string[], mot: string, emailPossible: (email: string | null) => boolean, maintenant: Date, b?: Base): Promise<{ nouveaux: number; deja: number; inchanges: number }> {
   return avecCave(
     caveId,
     async (tx) => {
       const { cibles, nouveaux } = await noterPrevenus(tx, caveId, fermetureId, ids, "email", maintenant, emailPossible);
+      const propre = mot.trim().replace(/\r\n?/g, "\n");
+      const anciens = cibles.filter((r) => !nouveaux.includes(r)).map((r) => r.id);
+      const deja = anciens.length
+        ? await tx
+            .select({ id: messagesVisiteur.id })
+            .from(fermeturesPrevenus)
+            .innerJoin(messagesVisiteur, eq(messagesVisiteur.id, fermeturesPrevenus.messageId))
+            .where(and(eq(fermeturesPrevenus.fermetureId, fermetureId), inArray(fermeturesPrevenus.reservationId, anciens), inArray(messagesVisiteur.etat, ["a_envoyer", "en_cours", "envoye"]), sql`coalesce(${messagesVisiteur.details}->>'mot', '') = ${propre}`))
+        : [];
       if (nouveaux.length) {
-        const propre = mot.trim().replace(/\r\n?/g, "\n");
         const messages = await tx
           .insert(messagesVisiteur)
           .values(nouveaux.map((r) => ({ caveId, reservationId: r.id, type: "fermeture" as const, langue: r.langue, details: { date: r.date, heure: r.heure, mot: propre } })))
@@ -160,7 +169,7 @@ export function prevenirVisiteurs(caveId: string, fermetureId: string, ids: stri
           .from(messagesVisiteur)
           .where(and(eq(fermeturesPrevenus.fermetureId, fermetureId), eq(fermeturesPrevenus.reservationId, messagesVisiteur.reservationId), inArray(messagesVisiteur.id, messages.map((m) => m.id))));
       }
-      return { nouveaux: nouveaux.length, deja: cibles.length - nouveaux.length };
+      return { nouveaux: nouveaux.length, deja: deja.length, inchanges: anciens.length - deja.length };
     },
     b,
   );

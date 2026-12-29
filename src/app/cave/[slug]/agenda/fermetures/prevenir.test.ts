@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { prevenir } from "./actions";
 
 // E2.4 — L'envoi : qui peut recevoir l'e-mail se décide au serveur, puis on revient à Fermetures.
-const e = vi.hoisted(() => ({ validation: "validee", nouveaux: 2, deja: 0, recu: [] as unknown[], possible: false, envois: 0 }));
+const e = vi.hoisted(() => ({ validation: "validee", nouveaux: 2, deja: 0, inchanges: 0, recu: [] as unknown[], possible: false, envois: 0 }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("next/navigation", () => ({ redirect: (adresse: string) => { throw new Error(adresse); } }));
 vi.mock("@/app/acces", () => ({ exigerAccesAction: (slug: string, partie: string) => { if (partie !== "gerer_reservations") throw new Error("mauvais droit"); return { id: "c", slug, validation: e.validation, demonstration: false }; } }));
@@ -12,10 +12,10 @@ vi.mock("@/db/prevenir-fermeture", () => ({
   prevenirVisiteurs: async (cave: string, f: string, ids: string[], mot: string, possible: (email: string | null) => boolean) => {
     e.recu = [cave, f, ids, mot];
     e.possible = possible("anna@example.com");
-    return { nouveaux: e.nouveaux, deja: e.deja };
+    return { nouveaux: e.nouveaux, deja: e.deja, inchanges: e.inchanges };
   },
 }));
-beforeEach(() => Object.assign(e, { validation: "validee", nouveaux: 2, deja: 0, recu: [], possible: false, envois: 0 }));
+beforeEach(() => Object.assign(e, { validation: "validee", nouveaux: 2, deja: 0, inchanges: 0, recu: [], possible: false, envois: 0 }));
 afterEach(() => vi.unstubAllEnvs());
 
 const envoyer = async (mode: string) => {
@@ -55,4 +55,9 @@ it("un double toucher compte ceux que le premier a servis", async () => {
 it("personne à servir : l'écran le dit", async () => {
   Object.assign(e, { nouveaux: 0, deja: 0 });
   expect((await envoyer("reel")).searchParams.get("fait")).toBe("rien");
+});
+
+it("tous déjà prévenus depuis un autre écran, avec un autre mot : l'écran ne dit pas qu'un message part", async () => {
+  Object.assign(e, { nouveaux: 0, deja: 0, inchanges: 2 });
+  expect((await envoyer("reel")).searchParams.get("fait")).toBe("inchange");
 });
