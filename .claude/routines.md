@@ -15,7 +15,7 @@ Neuf tâches planifiées du Project réveillent le chef de cave à heure fixe : 
 | Point du lundi | lundi, 6 h 46 | cinq lignes à Sam |
 
 ## Règles communes
-- **Hors de cette liste :** trois tâches Instagram par jour (D-196), dans leur propre fil : la création, 7 h 19 (un réel, un post et une story par `responsable-reseaux`, montrés à Sam) ; les envois, 12 h 11 et 18 h 24 (seulement ce qu'il a approuvé). Leurs règles sont dans la fiche de l'agent.
+- **Hors de cette liste :** trois tâches Instagram par jour (D-196), dans leur propre fil : la création, 7 h 19 (un réel, un post et une story par `responsable-reseaux`, montrés à Sam) ; les envois, 12 h 11 et 18 h 24 (seulement ce qu'il a approuvé, lu dans `reseaux/calendrier/calendrier.json`). L'envoi du dimanche soir fait aussi le bilan de la semaine. Un envoi raté se dit à Sam en une ligne. Le détail est dans la fiche de l'agent ; changer une heure, c'est changer cette ligne et la tâche planifiée.
 - **Rien trouvé, rien dit.** Ferme le thread sans message. Seules exceptions : le point du lundi, et la vidéo du jour, qui dit en une ligne qu'il n'y a rien à montrer.
 - **Un contrôle qui n'a pas pu tourner n'est pas un contrôle réussi.** Accès refusé, outil absent, journal vide : dis-le à Sam en une ligne, avec ce qu'il faut faire.
 - **Prouve avant de corriger.** Un bug se rejoue, un code mort se vérifie par une recherche dans tout le dépôt, une doc fausse se compare au code ou à la décision.
