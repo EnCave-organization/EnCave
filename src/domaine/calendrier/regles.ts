@@ -315,7 +315,7 @@ export function creneauxOuvertsPendant(
 
 /**
  * E3 — Les autres visites de la même offre, ce jour-là, qu'une visite à cette heure chevauche. Les places se comptent à
- * l'heure exacte : sans cette ligne, rien ne le dit. Deux heures de la grille sont hors sujet : la cave les a voulues ainsi.
+ * l'heure exacte : sans cette ligne, rien ne le dit. À la même heure, l'écran montre déjà les places, sauf sur demande. Deux heures de la grille sont hors sujet : la cave les a voulues ainsi.
  */
 export function visitesPendant(
   offre: Pick<OffreCalendrier, "id" | "modeDisponibilite" | "dureeMinutes">,
@@ -330,7 +330,8 @@ export function visitesPendant(
   const minutes = duree(offre, ctx);
   return [...new Set(heuresReservees(offre.id, date, d.reservations))]
     .filter((h) => {
-      if (h === heure || (grille.includes(h) && grille.includes(heure))) return false;
+      if (h === heure) return offre.modeDisponibilite === "sur_demande";
+      if (grille.includes(h) && grille.includes(heure)) return false;
       const autre = instantDepuis(date, h);
       return !!autre && chevauche(debut, minutes, autre, minutes);
     })

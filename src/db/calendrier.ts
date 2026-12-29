@@ -154,7 +154,7 @@ export function chargerCalendrier(
 /** Les réservations qui tiennent des places sur un créneau, avec de quoi prévenir leur visiteur. */
 async function reservationsTenues(tx: Transaction, offreId: string, date: string, heure: string) {
   return tx
-    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone })
+    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone, abandonnee: sql<boolean>`coalesce(${paiementEchu}, false)` })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(and(eq(reservations.offreId, offreId), eq(reservations.date, date), eq(reservations.heure, heure), notInArray(reservations.statut, [...STATUTS_ANNULES])));
@@ -307,7 +307,8 @@ export function deplacerDateOffre(
         await tx.update(reservations).set({ date: nouvelleDate, modifieeLe: new Date() }).where(inArray(reservations.id, ids));
         const changement = `déplacée au ${libelleJour(nouvelleDate, { debutDePhrase: false })}, ${d.heure}`;
         await tx.insert(journal).values(tenues.map((r) => ({ caveId, objet: "reservation", objetId: r.id, action: "deplacee", details: { changements: [changement], par: "cave" } })));
-        const aPrevenir = tenues.filter((r) => r.email || r.telephone);
+        // Un paiement abandonné suit la date, au cas où il aboutirait encore, mais on n'annonce rien pour une visite jamais payée.
+        const aPrevenir = tenues.filter((r) => !r.abandonnee && (r.email || r.telephone));
         if (aPrevenir.length) {
           await tx.insert(messagesVisiteur).values(
             aPrevenir.map((r) => ({ caveId, reservationId: r.id, type: "modification" as const, langue: r.langue, details: { de: d.date, vers: nouvelleDate, heure: d.heure } })),

@@ -77,6 +77,8 @@ describe("visitesPendant : les autres visites de la même offre qu'une heure che
   });
   it("offre sur demande : toutes ses heures sont libres ; durée variable : celle de la cave (90 minutes)", () => {
     expect(pendant("15:00", [visite("14:30")], { modeDisponibilite: "sur_demande" })).toEqual(["14:30"]);
+    // Cet écran-là ne montre pas les places : la même heure se dit aussi.
+    expect(pendant("14:30", [visite("14:30")], { modeDisponibilite: "sur_demande" })).toEqual(["14:30"]);
     expect(pendant("15:45", [visite("14:30")], { dureeMinutes: null })).toEqual(["14:30"]);
   });
   it("une heure vide ou mal formée : rien", () => {
