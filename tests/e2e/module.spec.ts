@@ -279,7 +279,7 @@ test("retour de Sam 7.1a — la barre d'étapes : les étapes faites se rouvrent
   await page.locator(".mod-offer").filter({ hasText: /Dégustation des cépages/ }).click();
   await expect(page.locator(".mod-cal")).toBeVisible();
   await expect(page.locator(".mod-steps a")).toHaveCount(1);
-  await choisirCreneauLibre(page);
+  await choisirCreneauLibre(page, "derniere");
   await expect(page.locator("input[name=a]")).toBeVisible();
   await expect(page.locator(".mod-steps a")).toHaveCount(2);
   await page.locator("input[name=a]").fill("3");
@@ -373,7 +373,7 @@ test("D-091 — une demande en ligne se confirme d'un geste depuis la liste « �
 test("le retour du navigateur garde les personnes et les options", async ({ page }) => {
   await page.goto(R + "?lang=fr");
   await page.locator(".mod-offer:visible").filter({ hasText: /Dégustation des cépages/ }).click();
-  await choisirCreneauLibre(page);
+  await choisirCreneauLibre(page, "derniere");
   const champs = page.locator('input[type=number]:visible');
   await expect(champs.first()).toBeVisible();
   const valeurs = ["3", "1", "1"];

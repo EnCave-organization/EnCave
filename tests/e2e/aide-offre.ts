@@ -94,15 +94,17 @@ export function jourOuvert(jours: number): string {
 }
 
 /**
- * Le calendrier du visiteur, au dernier jour libre du mois suivant : les parcours y ont toute la place.
+ * Le calendrier du visiteur, au dernier jour libre du mois suivant : 12 places par heure, aucune prise par la démonstration.
  * Le premier créneau, lui, dépend du jour et de l'heure du test : la démonstration en occupe déjà aujourd'hui une partie,
  * et chaque parcours qui réserve y prend deux places (échec constaté le 29.12.2026 : « Plus que 2 places »).
+ * Un parcours qui ne réserve pas prend la dernière heure, et laisse la première à ceux qui réservent.
  */
-export async function choisirCreneauLibre(page: Page) {
+export async function choisirCreneauLibre(page: Page, heure: "premiere" | "derniere" = "premiere") {
   const jours = page.locator("a.mod-day:not(.is-full)").filter({ visible: true });
   await page.locator(".mod-cal-h a.mod-ic").filter({ visible: true }).last().click();
   await page.waitForURL(/[?&]mois=/);
   await jours.last().click();
   await page.waitForURL(/[?&]date=/);
-  await page.locator("a.mod-time").filter({ visible: true }).first().click();
+  const heures = page.locator("a.mod-time").filter({ visible: true });
+  await (heure === "derniere" ? heures.last() : heures.first()).click();
 }
