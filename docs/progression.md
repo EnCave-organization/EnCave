@@ -118,6 +118,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
+- Instagram : la séparation entre l'agent qui lit le web et le chef de cave qui publie tient par consigne, pas par les outils (PR 247). À durcir si le compte grandit : un petit script qui envoie seulement un média et une légende inchangés depuis l'accord.
 - Deux fermetures qui se chevauchent : une même réservation est à prévenir sous chacune, la cave peut donc écrire deux fois au même visiteur. Accepté (D-194), à revoir si une cave le signale.
 - Une fermeture ne se modifie pas : la retirer puis la recréer oublie qui était prévenu, y compris au téléphone. La confirmation le dit. Pouvoir changer les dates d'une fermeture réglerait ce cas.
 - Une fois « prévenir d'une fermeture » utilisé, ne pas revenir à un déploiement plus ancien : l'ancien code ne connaît pas ce message et bloquerait les envois de la cave.
@@ -148,6 +149,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 29.12.2026 — Un responsable des réseaux sociaux
+- Agent `responsable-reseaux` (D-196), avec son bureau dans la factory. Le compte @encaveapp publie chaque jour depuis le 29.12.2026 ; calendrier et journal dans les fichiers du projet, `reseaux/`.
+- Règle de Sam : pas de vidéo sans lien avec le vin et EnCave.
+
 ### 29.12.2026 — Inscrire quelqu'un à un événement : la maquette
 - « Nouvelle réservation » redessinée : l'événement, puis une de ses dates, et une phrase à relire au client (`docs/maquettes/nouvelle-reservation/`). Rien n'est codé avant l'avis de Sam.
 - Leçon : la phrase de Sam était coupée dans le dépôt, et le premier cadrage visait le mauvais écran (la création d'une offre). Avant de cadrer un retour de Sam, relire ses mots entiers dans les réponses de sa page de test.
@@ -175,13 +180,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - La suite EnCave en détail et en vidéo, à la demande de Sam : photo, phrases et litres essayés sur des exemples inventés, limites écrites, ordre de construction et trame de la première visite ([l'analyse](https://claude.ai/artifact/RaSurWGja4VY8PgYnH5Nvt)). H-55 et H-56 ajoutées, Valvin ajouté aux concurrents.
 - Brainstorm en deux tours pour étoffer l'offre, à la demande de Sam : une seule promesse, faire racheter du vin ; ses idées gardées, changées ou écartées, et le premier essai à la main ([le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr), avis d'agents IA).
 
-### 29.12.2026 — Sept personas à appeler pour un avis
-- Vigneron seul, directeur de grande cave, vendeur, marketeur, et trois agents inspirés de Yomi Denzel, Oussama Ammar et Anthony Bourbon (D-189, [[recherche/personas]]). Coût Treg : environ 0,03 $.
-- Les trois entrepreneurs s'appuient sur leurs vidéos et leurs publications récentes, pas sur leurs livres ni leurs formations. Un premier essai a été fait sur le prix de la formule Cave ; ses réponses sont rangées à part, pour ne pas influencer les suivants.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 29.12.2026 — Sept personas à appeler pour un avis (D-189, [[recherche/personas]]), dont trois agents inspirés d'entrepreneurs, d'après leurs vidéos et publications seulement.
 - 29.12.2026 — Prévenir les visiteurs d'une fermeture, maquette validée par Sam puis codée (D-194). Pas vérifié : une vraie boîte e-mail, l'allemand et l'anglais par un natif.
 - 29.12.2026 — Premier ménage du code : quatre tests instables réglés, code mort retiré sans changement visible, pages à 71 et 116 ms de médiane pour 300 ms de budget (PR 236, 237).
 - 28.12.2026 — Une demande sans réponse se rappelle avant la visite, jamais après (D-184).
