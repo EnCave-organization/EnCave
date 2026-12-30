@@ -162,7 +162,7 @@ Seulement pour `origine = 'inscription'` (démo et pilotes inchangées). Lecture
 | B | pas 2 depuis « 5 vins » | offre publiée, 2500 centimes, 8 places, français |
 | B | retour au pas 2 | même offre modifiée |
 | B | dictée simulée ; IA en échec | brouillon puis publiée ; rien d'écrit et message clair |
-| D | `resumeCreneaux` 3 jours, 2 heures, 1 h, 8 places | « 6 créneaux par semaine, de 1 h chacun, 8 places. … » |
+| D | `resumeCreneaux` 3 jours, 2 heures, 1 h, 8 places | « Du jeudi au samedi à 10 h et à 16 h. Jusqu'à 8 personnes à chaque fois. Le premier finit à 11 h. » |
 | B | `remplacerHoraires` deux fois ; heure `25:00` | seuls les derniers ; refusé, rien d'écrit |
 | B | offre « sur demande » | aucun horaire demandé |
 | P | modèle 2, steppers, offre sans titre | champs remplis ; erreur dans le champ |

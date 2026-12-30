@@ -9,6 +9,7 @@ import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { libelleEtatCreneau, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { dateLocale } from "@/domaine/calendrier/heure";
+import { phraseRendezVous } from "@/domaine/calendrier/phrase-rendez-vous";
 import { creneauxAVenir, etatOffreCalendrier, JOURS_SEMAINE, messageFermeture } from "@/domaine/calendrier/regles";
 import { libelleDuree, libellePersonnes } from "@/domaine/offres/format";
 import { TEXTES_ATTENTE } from "@/domaine/inscription/choix";
@@ -59,6 +60,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
   const heures = [...new Set(horaires.map((h) => h.heure))].sort();
   const joursAvecHoraire = new Set(horaires.map((h) => h.jour));
   const dates = dispo.dates.filter((d) => d.offreId === id);
+  const phrase = phraseRendezVous({ mode: offre.modeDisponibilite, horaires, dates, capacite: offre.personnesMax }, aujourdhui);
   const autres = offres.filter((o) => o.id !== id && !o.archiveeLe);
   const incompatibles = new Set(dispo.incompatibles.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : [])));
   const titre = titreOffre(offre) || "Sans titre";
@@ -109,9 +111,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
 
               {offre.modeDisponibilite === "reguliers" && (
                 <>
-                  <p className="quiet">
-                    Coche les heures de chaque jour. Chaque créneau accueille jusqu&apos;à {offre.personnesMax} personnes.
-                  </p>
+                  <p className="quiet">Coche les heures de chaque jour.</p>
                   {heures.length > 0 ? (
                     <form action={basculer.bind(null, slug, id)} className="week">
                       {cache}
@@ -150,6 +150,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                   ) : (
                     <p className="quiet">Aucune heure pour l&apos;instant. Ajoute la première ci-dessous.</p>
                   )}
+                  {phrase && <p className="ec-well">{phrase}</p>}
                   <form action={ajouterHeure.bind(null, slug, id)} className="form" aria-label="Ajouter une heure">
                     {cache}
                     {avantChamp}
@@ -203,6 +204,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                       <p className="quiet">Aucune date pour l&apos;instant.</p>
                     )}
                   </div>
+                  {phrase && <p className="ec-well">{phrase}</p>}
                   <form action={ajouterDate.bind(null, slug, id)} className="optadd" aria-label="Ajouter une date">
                     {cache}
                     {avantChamp}

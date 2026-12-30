@@ -303,7 +303,7 @@ test.describe("premiers pas (D-099)", () => {
     // Pas 3 : jeudi à samedi, 10:00 et 16:00 viennent du modèle ; le résumé le dit.
     await expect(page.getByText("Premiers pas : 3 sur 4")).toBeVisible();
     for (const j of ["Jeudi", "Vendredi", "Samedi"]) await expect(page.getByRole("checkbox", { name: j })).toBeChecked();
-    await expect(page.getByRole("status").filter({ hasText: "créneaux par semaine" })).toHaveText("6 créneaux par semaine, de 1 h 30 chacun, 8 places. Le premier finit à 11:30.");
+    await expect(page.getByRole("status").filter({ hasText: "Le premier finit" })).toHaveText("Du jeudi au samedi à 10 h et à 16 h. Jusqu'à 8 personnes à chaque fois. Le premier finit à 11 h 30.");
     await sansDefilement(page);
     await continuer(page);
 
@@ -375,9 +375,9 @@ test.describe("premiers pas (D-099)", () => {
     await expect(page.getByText("Premiers pas : 3 sur 4")).toBeVisible();
     await expect(page.getByRole("checkbox", { name: "Mercredi" })).toBeChecked();
     await page.getByRole("button", { name: "Retirer 10:00" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "créneau" })).toContainText("1 créneau par semaine");
+    await expect(page.getByRole("status").filter({ hasText: "Le premier finit" })).toContainText("Le mercredi à 16 h.");
     await ajouterHeure(page, "18:30");
-    await expect(page.getByRole("status").filter({ hasText: "créneau" })).toContainText("2 créneaux par semaine");
+    await expect(page.getByRole("status").filter({ hasText: "Le premier finit" })).toContainText("Le mercredi à 16 h et à 18 h 30.");
     await page.getByRole("link", { name: "Plus tard" }).click();
     await expect(page.getByText("Premiers pas : 4 sur 4")).toBeVisible();
     // Plus tard : rien n'a été écrit, Aujourd'hui demande les horaires.

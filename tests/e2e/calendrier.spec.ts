@@ -40,9 +40,12 @@ test("une offre publiée sans créneau devient réservable en cochant une heure"
   await ajout.getByRole("button", { name: "Ajouter cette heure" }).click();
   await expect(page.getByText(`« ${titre} » est maintenant réservable.`)).toBeVisible();
   await expect(page.getByText("Personne ne peut la réserver")).toHaveCount(0);
+  // La grille se relit en une phrase, et un jour décoché s'y voit.
+  await expect(page.locator(".ec-well")).toContainText("Tous les jours à 11 h. Jusqu'à");
   const debut = Date.now();
   await page.getByRole("button", { name: "Dimanche 11:00" }).click();
   await expect(page.getByRole("button", { name: "Dimanche 11:00" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".ec-well")).toContainText("Du lundi au samedi à 11 h. Jusqu'à");
   console.log(`Décocher un horaire : ${Date.now() - debut} ms`);
   await sansDefilementHorizontal(page);
 
@@ -64,6 +67,7 @@ test("dates précises, puis sur demande", async ({ page }) => {
   await taperHeure(page, "19:00");
   await ajout.getByRole("button", { name: "Ajouter la date" }).click();
   await expect(page.getByText(`« ${titre} » est maintenant réservable.`)).toBeVisible();
+  await expect(page.locator(".ec-well")).toContainText("à 19 h. Jusqu'à");
   const prochains = page.getByRole("region", { name: "Prochains créneaux" });
   await expect(prochains.getByText(/, 19:00/)).toBeVisible();
 

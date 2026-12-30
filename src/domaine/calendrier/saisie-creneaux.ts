@@ -66,7 +66,3 @@ export function aDesCreneaux(c: CreneauxSaisis): boolean {
   if (c.mode === "sur_demande") return true;
   return c.mode === "reguliers" ? c.horaires.length > 0 : c.dates.length > 0;
 }
-
-export function creneauxParSemaine(horaires: { jour: number; heure: string }[]): number {
-  return new Set(horaires.map((h) => `${h.jour}|${h.heure}`)).size;
-}
