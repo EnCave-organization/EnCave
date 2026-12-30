@@ -5,7 +5,6 @@
  */
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import { emailConnecte } from "@/app/acces";
 import { envoyerBientot } from "@/app/envois";
 import { base } from "@/db/client";
@@ -24,12 +23,14 @@ async function decider(slug: string, decision: "validee" | "en_attente") {
   // Déjà traitée (double appui, deux onglets) : rien ne change, et la page dit l'état lu en base.
   const change = await deciderInscription(slug, decision, base(), new Date(), email);
   const inscrit = change && decision === "validee" ? await inscritDe(slug) : null;
+  let prevenue = true;
   if (inscrit) {
     // Ses messages retenus partent maintenant, sans attendre sa prochaine action ou la tâche du soir ; puis on tient le « on te répond sous 24 h ».
     envoyerBientot(inscrit.caveId);
-    after(() => prevenirCaveValidee(slug, inscrit.nom, inscrit.email));
+    // On attend l'envoi : s'il échoue, la page le dit, sinon la cave attendrait une réponse que personne ne lui donne.
+    prevenue = await prevenirCaveValidee(slug, inscrit.nom, inscrit.email);
   }
-  redirect(`${PAGE_VALIDER}?${new URLSearchParams({ fait: decision, plus: slug })}`);
+  redirect(`${PAGE_VALIDER}?${new URLSearchParams({ fait: decision, plus: slug, ...(!prevenue && { sansCourriel: slug }) })}`);
 }
 
 export async function validerCave(slug: string) {

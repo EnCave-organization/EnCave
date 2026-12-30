@@ -352,7 +352,7 @@ const finDeTenue = (maintenant: Date) => new Date(maintenant.getTime() + REGLES_
 /** Aux conditions actuelles de l'offre, la même réservation coûterait-elle autant, en ligne comme au total ? */
 async function memesConditions(tx: Transaction, cave: Cave, o: typeof offres.$inferSelect, r: typeof reservations.$inferSelect, p: typeof paiements.$inferSelect) {
   const prises = r.options as OptionReservee[];
-  // Par nom et prix : chaque enregistrement de l'offre recrée ses options, avec d'autres identifiants.
+  // Par nom et prix : la réservation garde ce qui a été vendu, pas l'identifiant de l'option.
   const actuelles = prises.length ? await tx.select().from(offreOptions).where(eq(offreOptions.offreId, o.id)) : [];
   const montant = montantReservation(o, r.adultes, r.enfants, prises);
   return prises.every((x) => actuelles.some((a) => a.nom === x.nom && a.prixCentimes === x.prixCentimes))

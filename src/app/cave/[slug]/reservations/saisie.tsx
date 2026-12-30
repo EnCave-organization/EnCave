@@ -149,8 +149,8 @@ type Props = {
   etape?: Etape;
 };
 
-/** `coupure` : un envoi est resté sans réponse. `recharger` : l'adresse qui reprend la saisie sur la nouvelle version. */
-type EtatSaisie = EtatFormulaire & { titre?: string; coupure?: boolean; recharger?: string };
+/** `optionsDites` : les options choisies puis disparues, déjà signalées. `coupure` : un envoi est resté sans réponse. `recharger` : l'adresse qui reprend la saisie sur la nouvelle version. */
+type EtatSaisie = EtatFormulaire & { titre?: string; coupure?: boolean; recharger?: string; optionsDites?: string[] };
 
 export function Saisie(props: Props) {
   const { membre, reprise, edition, demande, visiteur, offreVoulue, jourVoulu, heureVoulue, cleSoumission } = props;
@@ -217,13 +217,13 @@ function Formulaire({
   }, [choix, grille, calendrier, date, initial]);
   const donnees = { ...initial, date, offreId };
   const action = edition ? modifier.bind(null, slug, edition.id) : enregistrer.bind(null, slug);
-  const [etat, envoyer, envoiEnCours] = useActionState<EtatSaisie, FormData>(async (avant, fd) => {
+  const envoyerSaisie = async (avant: EtatSaisie, fd: FormData): Promise<EtatSaisie> => {
     let resultat: EtatFormulaire;
     const garderBrouillon = (reprise: string) => {
       if (!membre) return false;
       try {
         const valeurs = Object.fromEntries([...fd.entries()].filter(([k]) =>
-          ["version", "soumission", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques", "reprise"].includes(k) || k.startsWith("quantite-")));
+          ["version", "soumission", "offre", "date", "heure", "libre", "nom", "contact", "langue", "canal", "adultes", "enfants", "remarques", "reprise"].includes(k) || k.startsWith("quantite-")));
         sessionStorage.setItem(cleBrouillon(membre, reprise), JSON.stringify({ le: Date.now(), valeurs }));
         return true;
       } catch {
@@ -264,6 +264,14 @@ function Formulaire({
       window.location.assign(resultat.connexion);
     }
     return resultat;
+  };
+  const [etat, envoyer, envoiEnCours] = useActionState<EtatSaisie, FormData>(async (avant, fd) => {
+    // Une option choisie n'existe plus : on le dit une fois avant d'envoyer, jamais de réservation amputée en silence.
+    const perdues = fd.getAll("option-perdue").map(String);
+    const optionsDites = [...(avant.optionsDites ?? []), ...perdues];
+    // Après une coupure, l'envoi est peut-être arrivé : le titre continue de le dire.
+    if (perdues.length) return { titre: avant.titre, erreur: MESSAGES_RESERVATION.options, optionsDites, coupure: avant.coupure };
+    return { ...(await envoyerSaisie(avant, fd)), optionsDites };
   }, {});
   /** Next garde l'écran quitté : un refus de saisie n'attend pas la réservation suivante. Restent un envoi sans réponse (il porte un titre) et un premier envoi arrivé : les oublier ferait un doublon. */
   const [quitte, quitter] = useState<EtatSaisie>();
@@ -304,7 +312,8 @@ function Formulaire({
   const [voulue, setVoulue] = useState(!!heureChoisie);
   /** « Autre heure » : l'heure tapée reste, quel que soit le jour ou l'offre, même si elle est dans l'horaire du jour (E3). */
   const [libre, setLibre] = useState(brouillon?.heure ? brouillon.libre === "oui" : !!heureChoisie && !initial.creneaux.some((c) => c.heure === heureChoisie));
-  const [quantites, setQuantites] = useState<Record<string, number>>({});
+  /** Les quantités touchées, avec leur offre : passer à un autre événement n'est pas perdre une option. */
+  const [quantites, setQuantites] = useState<Record<string, { offreId: string; quantite: number }>>({});
   // E3.1 — La langue : celle du visiteur connu, sinon celle de la cave. Un visiteur retrouvé par son contact la reprend.
   const [langue, setLangue] = useState<Langue>((brouillon?.langue as Langue) ?? demande?.langue ?? visiteur?.langue ?? langueCave);
   const [nom, setNom] = useState(brouillon?.nom ?? demande?.nom ?? "");
@@ -516,8 +525,16 @@ function Formulaire({
   const nomRetenu = visiteur?.nom ?? ((contact.trim() && connu?.nom) || nom);
   const choixOptions = optionsEdition(offre.options, edition?.options ?? []);
   const options = choixOptions.map(o => ({
-    ...o, quantite: quantiteOption(quantites[o.id] ?? Number(brouillon?.[`quantite-${o.id}`] ?? o.quantite), n),
+    ...o, quantite: quantiteOption(quantites[o.id]?.quantite ?? Number(brouillon?.[`quantite-${o.id}`] ?? o.quantite), n),
   }));
+  // L'offre a changé depuis le choix (écran quitté puis repris, brouillon retrouvé) : sa quantité n'a plus de ligne où s'afficher.
+  const choisies = [
+    ...Object.entries(brouillon?.offre === offre.id ? brouillon : {}).filter(([k]) => k.startsWith("quantite-")).map(([k, q]) => ({ id: k.slice("quantite-".length), quantite: Number(q) })),
+    ...Object.entries(quantites).filter(([, q]) => q.offreId === offre.id).map(([id, q]) => ({ id, quantite: q.quantite })),
+  ];
+  const refusOptions = etat.erreur === MESSAGES_RESERVATION.options;
+  const perdues = refusOptions && refusMontre ? [] : [...new Set(choisies
+    .filter((c) => (edition || c.quantite > 0) && !choixOptions.some((o) => o.id === c.id) && !etat.optionsDites?.includes(c.id)).map((c) => c.id))];
   const tarifChange = !edition || edition.adultes !== adultes ||
     edition.enfants !== enfants || options.some((o, i) => o.quantite !== choixOptions[i].quantite);
   const montant = tarifChange || edition.montantCentimes === undefined
@@ -560,6 +577,7 @@ function Formulaire({
       {edition && <input type="hidden" name="version" value={edition.version} />}
       {!edition && <input type="hidden" name="soumission" value={cle} />}
       <input type="hidden" name="offre" value={offre.id} />
+      {perdues.map((id) => <input key={id} type="hidden" name="option-perdue" value={id} />)}
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
 
       {!edition && (
@@ -751,7 +769,7 @@ function Formulaire({
           )}
 
           {options.length > 0 && (
-            <details className="ec-field" open={!!edition}>
+            <details className="ec-field" open={!!edition || refusOptions}>
               <summary className="ec-label lnk">Options</summary>
               <div className="nb-options">
                 {options.map((o) => (
@@ -770,7 +788,7 @@ function Formulaire({
                       name={`quantite-${o.id}`}
                       value={o.quantite}
                       aria-label={`Quantité : ${o.nom}`}
-                      onChange={(e) => setQuantites({ ...quantites, [o.id]: quantiteOption(Number(e.target.value), n) })}
+                      onChange={(e) => setQuantites({ ...quantites, [o.id]: { offreId: offre.id, quantite: quantiteOption(Number(e.target.value), n) } })}
                     />
                   </label>
                 ))}

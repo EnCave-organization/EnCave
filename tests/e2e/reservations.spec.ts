@@ -665,3 +665,30 @@ test("au téléphone, une étape faite se replie dans la phrase ; à l'ordinateu
   await expect(form.locator('button[type="submit"]')).toBeInViewport();
   await expect(page.getByRole("link", { name: "Le dire à l'assistant" })).toBeVisible();
 });
+
+test("le prix d'une option change pendant l'appel : la saisie reste, l'option se choisit à nouveau", async ({ page, context }) => {
+  const offre = await offreReservable(page, `Avec option e2e ${Date.now()}`);
+  const autre = await context.newPage();
+  const option = async (prix: string) => {
+    await autre.goto(`${CAVE}/offres/${offre}`);
+    if (!(await autre.getByLabel("Prix de l'option en CHF").count())) await autre.getByRole("button", { name: "Ajouter une option" }).click();
+    await autre.getByLabel("Nom de l'option").fill("Planchette");
+    await autre.getByLabel("Prix de l'option en CHF").fill(prix);
+    await autre.getByRole("button", { name: "Enregistrer", exact: true }).filter({ visible: true }).first().click();
+    await expect(autre.getByText("Offre enregistrée.")).toBeVisible();
+  };
+  await option("18");
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offre}&d=${demain()}&h=11:00`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  await form.getByLabel("Nom").fill(`Option e2e ${marque}`);
+  await form.getByText("Options", { exact: true }).click();
+  await form.getByLabel("Quantité : Planchette").fill("1");
+  await option("21");
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(form.getByText("Les options de cette offre viennent de changer.", { exact: false })).toBeVisible();
+  await expect(form.getByLabel("Nom")).toHaveValue(`Option e2e ${marque}`);
+  await expect(form.getByText("21 CHF", { exact: true })).toBeVisible();
+  await form.getByLabel("Quantité : Planchette").fill("1");
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText(/1 × Planchette \(21 CHF\)/)).toBeVisible();
+});

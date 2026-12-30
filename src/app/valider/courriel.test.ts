@@ -13,7 +13,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 it("la cave apprend qu'elle est validée, avec sa page et son agenda", async () => {
-  await prevenirCaveValidee("mazot", "Cave <Mazot>", "marie@mazot.ch");
+  expect(await prevenirCaveValidee("mazot", "Cave <Mazot>", "marie@mazot.ch")).toBe(true);
   const [m] = vi.mocked(envoyerEmail).mock.calls[0];
   expect(m.a.email).toBe("marie@mazot.ch");
   expect(m.sujet).toBe("Ta cave est validée · Cave <Mazot>");
@@ -25,13 +25,13 @@ it("la cave apprend qu'elle est validée, avec sa page et son agenda", async () 
 
 it("rien ne part en mode essai ou sans adresse, et une panne d'envoi ne casse pas la validation", async () => {
   const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
-  await prevenirCaveValidee("mazot", "Mazot", null);
+  expect(await prevenirCaveValidee("mazot", "Mazot", null)).toBe(false);
   vi.stubEnv("EMAILS_MODE", "essai");
-  await prevenirCaveValidee("mazot", "Mazot", "marie@mazot.ch");
+  expect(await prevenirCaveValidee("mazot", "Mazot", "marie@mazot.ch")).toBe(false);
   expect(envoyerEmail).not.toHaveBeenCalled();
   vi.stubEnv("EMAILS_MODE", "reel");
   vi.mocked(envoyerEmail).mockRejectedValue(new Error("panne"));
-  await prevenirCaveValidee("mazot", "Mazot", "marie@mazot.ch");
+  expect(await prevenirCaveValidee("mazot", "Mazot", "marie@mazot.ch")).toBe(false);
   expect(erreur).toHaveBeenCalledTimes(3);
   erreur.mockRestore();
 });

@@ -4,12 +4,12 @@ import { configEnvoi, decisionEnvoi, redirigerEnTest } from "@/domaine/notificat
 
 const echapper = (t: string) => t.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-/** La cave attendait une réponse (D-125) : on lui dit qu'elle est validée. Le garde-fou des envois (D-064) s'applique. */
-export async function prevenirCaveValidee(slug: string, nom: string, email: string | null) {
+/** La cave attendait une réponse (D-125) : on lui dit qu'elle est validée. Le garde-fou des envois (D-064) s'applique. Rend faux si rien n'est parti. */
+export async function prevenirCaveValidee(slug: string, nom: string, email: string | null): Promise<boolean> {
   const config = configEnvoi(process.env);
   if (!email || decisionEnvoi(config, email) !== "envoyer") {
     console.error("Cave validée, mais pas prévenue par e-mail. Vérifie son adresse et les réglages d'envoi.", slug);
-    return;
+    return false;
   }
   const page = `${adresseApp()}/r/${slug}`;
   const cave = `${adresseApp()}/cave/${slug}/aujourdhui`;
@@ -25,7 +25,9 @@ export async function prevenirCaveValidee(slug: string, nom: string, email: stri
       texte: corps((a) => a, (t) => t),
       html: `<div style="font:15px/24px Arial,sans-serif;white-space:pre-line">${corps(lien, echapper)}</div>`,
     }), { cle: config.cle! });
+    return true;
   } catch {
     console.error("Échec de l'e-mail à la cave validée.", slug);
+    return false;
   }
 }

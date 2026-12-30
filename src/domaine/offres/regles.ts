@@ -345,6 +345,18 @@ export function optionsChangees(avant: Pick<OptionOffre, "nom">[], apres: Pick<O
   return !memesNoms(avant.map((o) => o.nom), apres.map((o) => o.nom));
 }
 
+/**
+ * Une option gardée telle quelle (même nom, même prix) garde son identifiant : le visiteur ou la cave qui l'a cochée
+ * juste avant l'enregistrement la retrouve. Un autre prix ou un autre nom, c'est une autre option.
+ */
+export function garderIdentifiants(avant: OptionOffre[], apres: OptionOffre[]): OptionOffre[] {
+  const libres = [...avant];
+  return apres.map(({ nom, prixCentimes }) => {
+    const i = libres.findIndex((o) => o.nom === nom && o.prixCentimes === prixCentimes);
+    return i < 0 ? { nom, prixCentimes } : { id: libres.splice(i, 1)[0].id, nom, prixCentimes };
+  });
+}
+
 /** Ce qu'un message dans cette langue ne pourra pas dire au visiteur, faute de traduction relue (campagne 2 du 3.12.2026). */
 export type Manque = "titre" | "lieu";
 

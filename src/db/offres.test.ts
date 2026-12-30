@@ -102,6 +102,37 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
     expect((await lireOffre(caveB.id, id, b))?.languesPubliees).toEqual(reglages.langues);
   });
 
+  it("enregistrer, publier, archiver : une option inchangée garde son identifiant, une option changée en prend un neuf", async () => {
+    const verre = { nom: "Verre gravé", prix: "9" };
+    const id = await creerOffre(caveA, saisie({ options: [{ nom: "Planchette", prix: "18" }, verre] }), b);
+    const lire = async () => (await lireOffre(caveA.id, id, b))!.options;
+    const [planchette, grave] = await lire();
+    await enregistrerOffre(caveA, id, saisie({ prix: "30", options: [{ nom: "Planchette", prix: "18" }, verre] }), b);
+    await publierOffre(caveA, id, ["de", "en"], b);
+    await archiverOffre(caveA.id, id, b);
+    await restaurerOffre(caveA.id, id, b);
+    expect(await lire()).toEqual([planchette, grave]);
+    // Réordonnées, avec une nouvelle : les anciennes suivent leur identifiant.
+    await enregistrerOffre(caveA, id, saisie({ options: [verre, { nom: "Raclette", prix: "25" }, { nom: "Planchette", prix: "18" }] }), b);
+    const ordre = await lire();
+    expect(ordre.map((o) => o.nom)).toEqual(["Verre gravé", "Raclette", "Planchette"]);
+    expect([ordre[0].id, ordre[2].id]).toEqual([grave.id, planchette.id]);
+    // Un autre prix n'est plus l'option que le visiteur a lue ; une option retirée disparaît.
+    await enregistrerOffre(caveA, id, saisie({ options: [{ nom: "Planchette", prix: "20" }] }), b);
+    const [chere, ...reste] = await lire();
+    expect(reste).toEqual([]);
+    expect(chere).toMatchObject({ nom: "Planchette", prixCentimes: 2000 });
+    expect(chere.id).not.toBe(planchette.id);
+  });
+
+  it("dupliquer : la copie a ses propres options, l'original garde les siennes", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const [avant] = (await lireOffre(caveA.id, id, b))!.options;
+    const copie = (await lireOffre(caveA.id, await dupliquerOffre(caveA.id, id, b), b))!;
+    expect(copie.options[0].id).not.toBe(avant.id);
+    expect((await lireOffre(caveA.id, id, b))!.options).toEqual([avant]);
+  });
+
   it("modifier le prix d'une offre : nouvelle valeur, date de modification avancée", async () => {
     const id = await creerOffre(caveA, saisie(), b);
     const avant = (await lireOffre(caveA.id, id, b))!;
