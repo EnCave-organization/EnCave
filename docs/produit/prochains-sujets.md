@@ -31,7 +31,7 @@ Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la mê
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-File vide. P2, « Nouvelle réservation » par événement, est codé le 30.12.2026 (D-197). Tranches suivantes possibles, à cadrer par le `directeur-produit` : parler d'événements dans l'agenda et dans la création d'une offre.
+File vide. « Parler d'événements plutôt que d'heures » (Sam, 28.12.2026) est fait le 30.12.2026 : P2, « Nouvelle réservation » par événement (D-197), puis P3, l'offre dit ses rendez-vous en une phrase. À vérifier avec la première cave : une grille mal cochée se voit-elle en lisant la phrase ? Rien de plus dans l'agenda, voir « Écarté ».
 
 Le reste de la suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
@@ -120,6 +120,7 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Attend une cave.** Sam a dit oui à l'envoi (D-154).
 
 ## Écarté ou plus tard
+- **Parler d'événements dans l'agenda :** pas maintenant. Chaque carte nomme déjà l'événement à côté de son heure. Une vue par événement serait un nouvel écran : attend qu'une cave la demande.
 - **Deux autres points du lot 3 (test de Sam du 28.12.2026) :** « Une aide qui répond à tout » : la référence dit que l'aide donne des contacts, à rouvrir par Sam. « EnCave sur son site » : la page d'accueil porte le message (D-193) et le guide WordPress et Wix existe dans Réglages, Module du site ; il manque un accès bien visible dans le back-office, que Sam a demandé. Petite tâche pour « Reste à faire ».
 - **Caves ouvertes au printemps :** plus tard. La dernière édition de printemps trouvée est celle de mai 2026, les dates 2027 ne sont pas publiées sur [le site officiel](http://caves-ouvertes-valais.ch/). À reprendre dès qu'une cave est en service.
 - **Groupes d'entreprise, acompte et facture :** attend une cave qui en reçoit vraiment. La secrétaire testeuse le demande, aucune cave ne l'a dit.

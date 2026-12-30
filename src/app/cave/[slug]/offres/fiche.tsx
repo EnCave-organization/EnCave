@@ -36,6 +36,7 @@ import {
 } from "@/domaine/offres/choix";
 import { LIBELLES_MODE_DISPONIBILITE, modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { ChampDuree } from "./champ-duree";
+import { phraseRendezVous } from "@/domaine/calendrier/phrase-rendez-vous";
 import { CreneauxSaisie } from "./creneaux-saisie";
 import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/format";
 import { bandeauLangues, lieuRedige, type Offre } from "@/domaine/offres/regles";
@@ -710,19 +711,17 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
   if (enEtapes) {
     const derniere = etape === ETAPES.length - 1;
     const valeur = (cle: string) => String(recap?.get(cle) ?? "").trim();
-    const horairesRecap = recap?.getAll("horaire").length ?? 0;
-    const datesRecap = recap?.getAll("dateCreneau").length ?? 0;
+    // « jour|heure » et « date|heure », comme CreneauxSaisie les poste. Sans capacité : « Le déroulement » la dit déjà.
+    const saisis = (cle: string) => (recap?.getAll(cle) ?? []).map((v) => String(v).split("|"));
+    const phraseRecap = phraseRendezVous(
+      { mode: modeDispo, horaires: saisis("horaire").map(([jour, heure]) => ({ jour: Number(jour), heure })), dates: saisis("dateCreneau").map(([date, heure]) => ({ date, heure })), capacite: null },
+      aujourdhui,
+    );
     const prixRecap = avecPrix ? `${valeur("prix") || "…"} CHF, ${LIBELLES_MODE_PRIX[modePrix].toLowerCase()}` : LIBELLES_MODE_PRIX[modePrix];
     const creneauxRecap =
       modeDispo === "sur_demande"
         ? "Sur demande : pas de créneau fixe."
-        : modeDispo === "reguliers"
-          ? horairesRecap
-            ? `${horairesRecap} créneau${horairesRecap > 1 ? "x" : ""} par semaine.`
-            : "Aucun créneau : il en faut au moins un pour publier."
-          : datesRecap
-            ? `${datesRecap} date${datesRecap > 1 ? "s" : ""}.`
-            : "Aucune date : il en faut au moins une pour publier.";
+        : (phraseRecap ?? (modeDispo === "reguliers" ? "Aucun créneau : il en faut au moins un pour publier." : "Aucune date : il en faut au moins une pour publier."));
     const lignesRecap: [number, string, string][] = [
       [0, "L'offre", `${LIBELLES_TYPE[type]} · ${valeur("titre") || "Sans titre"}`],
       [1, "Le déroulement", `${valeur("duree") ? libelleDuree(Number(valeur("duree"))) : "Durée variable"} · de ${valeur("personnesMin") || "…"} à ${valeur("personnesMax") || "…"} personnes`],

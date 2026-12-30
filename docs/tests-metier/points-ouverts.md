@@ -42,6 +42,8 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | « Réservation modifiée. » ne redit pas le nouveau jour, et le message de fin ne dit pas si le client a reçu quelque chose (vigneron novice, 30.12) | Fiche d'une réservation | Petit |
 | Le titre de la fiche déborde à 390 px avec un prénom d'une trentaine de lettres sans espace (30.12) | Fiche d'une réservation | Rare, petit |
 | Coupure pendant un envoi, puis un autre client inscrit sur un autre créneau, puis le premier ressaisi : doublon possible si son envoi était arrivé. L'écran l'avait dit, avec un lien (relecture de la PR 248, 30.12) | Nouvelle réservation | Rare, petit |
+| Un événement sur demande : le champ de date est coupé à 390 px (« Ven. 15 janv. 2027 ») (30.12) | Nouvelle réservation | Petit |
+| La touche Espace sur une date déjà cochée ne compte pas comme un choix (30.12) | Nouvelle réservation, au clavier | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.

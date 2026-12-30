@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it } from "vitest";
 import { CreneauxSaisie } from "./creneaux-saisie";
 
-function montrer(mode: "reguliers" | "dates" = "reguliers", joursOuverture?: number[]) {
-  return render(<CreneauxSaisie mode={mode} surMode={() => {}} capacite="12" autres={[]} joursOuverture={joursOuverture} aujourdhui="2026-12-05" />);
+function montrer(mode: "reguliers" | "dates" = "reguliers", joursOuverture?: number[], capacite = "12") {
+  return render(<CreneauxSaisie mode={mode} surMode={() => {}} capacite={capacite} autres={[]} joursOuverture={joursOuverture} aujourdhui="2026-12-05" />);
 }
 const envoyes = (c: HTMLElement, nom = "horaire") => [...c.querySelectorAll<HTMLInputElement>(`input[name="${nom}"]`)].map((i) => i.value);
 const bouton = (nom: string | RegExp) => screen.getByRole("button", { name: nom });
@@ -93,6 +93,34 @@ describe("les dates précises (test de Sam, 2.5 et 4.7)", () => {
     }
     expect(envoyes(container, "dateCreneau")).toEqual(["2026-12-12|15:00", "2026-12-12|18:00"]);
     expect(screen.getByRole("alert")).toBeVisible();
+  });
+});
+
+describe("la phrase des rendez-vous, à la place d'un compte", () => {
+  it("suit la grille ; une heure encore sans jour n'y est pas", () => {
+    montrer();
+    ajouter("10:00");
+    fireEvent.click(bouton("Vendredi 10:00"));
+    fireEvent.click(bouton("Samedi 10:00"));
+    ajouter("16:00");
+    expect(screen.getByText("Le vendredi et le samedi à 10 h. Jusqu'à 12 personnes à chaque fois.")).toBeVisible();
+    fireEvent.click(bouton("Samedi 16:00"));
+    expect(screen.getByText("Le vendredi à 10 h. Le samedi à 10 h et à 16 h. Jusqu'à 12 personnes à chaque fois.")).toBeVisible();
+  });
+
+  it("capacité vide : la phrase s'en passe", () => {
+    montrer("reguliers", undefined, "");
+    ajouter("10:00");
+    fireEvent.click(bouton("Samedi 10:00"));
+    expect(screen.getByText("Le samedi à 10 h.")).toBeVisible();
+  });
+
+  it("dates précises : le jour et l'heure", () => {
+    montrer("dates");
+    fireEvent.click(bouton("Ajouter une date"));
+    fireEvent.click(bouton(/samedi 12 décembre 2026/));
+    choisirHeure("15:00");
+    expect(screen.getByText("Samedi 12 décembre à 15 h. Jusqu'à 12 personnes.")).toBeVisible();
   });
 });
 

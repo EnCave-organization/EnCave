@@ -52,7 +52,7 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await page.getByRole("button", { name: "Mes jours d'ouverture" }).click();
   await expect(page.getByRole("button", { name: "Dimanche 10:00" })).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Lundi 10:00" }).click();
-  await expect(page.getByText("6 créneaux par semaine.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Du lundi au samedi à 10 h. Jusqu'à", { exact: false })).toBeVisible();
   await ajouterHeure(page, "15:00");
   // Les jours pris d'un toucher suivent les heures ajoutées ensuite ; sans aucun jour, l'étape bloque.
   for (const jour of ["Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]) await page.getByRole("button", { name: `${jour} 15:00` }).click();
@@ -61,7 +61,7 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await page.getByRole("button", { name: "Retirer 15:00" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
-  await expect(page.getByText("Créneaux réguliers · 6 créneaux par semaine.")).toBeVisible();
+  await expect(page.getByText("Créneaux réguliers · Du lundi au samedi à 10 h.")).toBeVisible();
   await page.getByRole("button", { name: "Publier", exact: true }).click();
   // Retour à la liste, avec un message qui ouvre l'offre.
   await expect(page.getByText("Offre publiée : les visiteurs peuvent la réserver.")).toBeVisible();
@@ -69,6 +69,41 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   const ligne = page.getByRole("listitem").filter({ hasText: titre });
   await expect(ligne.getByText("FR", { exact: true })).toBeVisible();
   await expect(ligne.getByText("DE", { exact: true })).toHaveCount(0);
+});
+
+test("la phrase des créneaux montre une heure cochée de travers, sans déborder du téléphone", async ({ page }) => {
+  await page.goto(`${CAVE}/nouvelle`);
+  await page.getByLabel("Titre", { exact: true }).fill(`Longue phrase e2e ${Date.now()}`);
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByLabel("Personnes au maximum").fill("8");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByLabel("Prix en CHF, TVA incluse").fill("20");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  const cocher = async (heure: string, jours: string[]) => {
+    await ajouterHeure(page, heure);
+    for (const jour of jours) await page.getByRole("button", { name: `${jour} ${heure}` }).click();
+  };
+  await cocher("10:00", ["Lundi", "Mercredi", "Vendredi", "Samedi", "Dimanche"]);
+  await cocher("14:00", ["Samedi", "Dimanche"]);
+  await cocher("16:00", ["Lundi", "Mercredi", "Vendredi"]);
+  const phrase = page.locator(".creneaux-saisie .ec-well");
+  const lignes = () =>
+    phrase.evaluate((p) => {
+      const s = getComputedStyle(p);
+      return Math.round((p.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)) / parseFloat(s.lineHeight));
+    });
+  await expect(phrase).toHaveText("Le lundi, le mercredi et le vendredi à 10 h et à 16 h. Le samedi et le dimanche à 10 h et à 14 h. Jusqu'à 8 personnes à chaque fois.");
+  expect(await lignes()).toBe(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole("button", { name: "Mardi 14:00" }).click();
+  await expect(phrase).toHaveText("Le lundi, le mercredi et le vendredi à 10 h et à 16 h. Le mardi à 14 h. Le samedi et le dimanche à 10 h et à 14 h. Jusqu'à 8 personnes à chaque fois.");
+  await cocher("17:30", ["Jeudi", "Dimanche"]);
+  await cocher("18:30", ["Mardi", "Jeudi"]);
+  const longue = (await phrase.textContent())!;
+  expect(longue).toContain("Le jeudi à");
+  expect(longue.length).toBeGreaterThan(210); // tout près du seuil, 230 caractères
+  expect(await lignes()).toBeLessThanOrEqual(5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test("l'allemand écrit après la publication : le message le dit, et le visiteur lit le titre allemand", async ({ page }) => {
