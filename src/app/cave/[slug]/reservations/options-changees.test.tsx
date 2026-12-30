@@ -86,3 +86,15 @@ it("en modification, une quantité changée puis perdue se dit aussi", async () 
   expect(modifier).not.toHaveBeenCalled();
   expect(screen.getByRole("alert")).toHaveTextContent(MESSAGES_RESERVATION.options);
 });
+
+it("après une coupure réseau, le message ne dit pas « Pas enregistré » : l'envoi est peut-être arrivé", async () => {
+  vi.mocked(enregistrer).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  const { rerender } = render(ecran(donnees(avant)));
+  fireEvent.change(quantite("Planchette"), { target: { value: "1" } });
+  await envoyer();
+  rerender(ecran(donnees(apres)));
+  await envoyer();
+  expect(screen.getByRole("alert")).toHaveTextContent(`Le réseau a coupé : la réservation n'est pas confirmée. ${MESSAGES_RESERVATION.options}`);
+  await envoyer();
+  expect(envoye(1).get("soumission")).toBe(envoye(0).get("soumission"));
+});

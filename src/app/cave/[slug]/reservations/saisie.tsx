@@ -269,7 +269,8 @@ function Formulaire({
     // Une option choisie n'existe plus : on le dit une fois avant d'envoyer, jamais de réservation amputée en silence.
     const perdues = fd.getAll("option-perdue").map(String);
     const optionsDites = [...(avant.optionsDites ?? []), ...perdues];
-    if (perdues.length) return { erreur: MESSAGES_RESERVATION.options, optionsDites, coupure: avant.coupure };
+    // Après une coupure, l'envoi est peut-être arrivé : le titre continue de le dire.
+    if (perdues.length) return { titre: avant.titre, erreur: MESSAGES_RESERVATION.options, optionsDites, coupure: avant.coupure };
     return { ...(await envoyerSaisie(avant, fd)), optionsDites };
   }, {});
   /** Next garde l'écran quitté : un refus de saisie n'attend pas la réservation suivante. Restent un envoi sans réponse (il porte un titre) et un premier envoi arrivé : les oublier ferait un doublon. */
