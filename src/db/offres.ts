@@ -487,8 +487,9 @@ export async function proposerTraduction(
 }
 
 /**
- * E1.6 — Ajouter une photo. Une fiche dépassée (`version`) est refusée : la rafraîchir effacerait ce que la cave y tape. Le fichier est déposé hors transaction ; si l'écriture
+ * E1.6 — Ajouter une photo. Le fichier est déposé hors transaction ; si l'écriture
  * en base échoue ensuite, il est supprimé. Rien n'est écrit si la photo est refusée.
+ * Une fiche dépassée (`version`) est refusée : la rafraîchir effacerait ce que la cave y tape.
  */
 export async function ajouterPhoto(
   caveId: string,

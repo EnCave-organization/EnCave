@@ -62,6 +62,9 @@ it.each([
   lue({ visiteur: { nom: "Laura Bonvin", email: "laura@example.com" } });
   await ouvrir({ fait });
   expect(message()).toBe(`C'est modifié : Laura Bonvin, samedi 9 janvier à 10 h, 2 personnes. ${fin}`);
+  // La consigne est à la fin de la phrase : elle a le temps d'être lue.
+  act(() => void vi.advanceTimersByTime(6900));
+  expect(message()).toContain(fin);
 });
 it("cave en attente, visiteur sans e-mail : c'est à la cave de prévenir", async () => {
   vi.mocked(peutPrevenir).mockReturnValue(false);

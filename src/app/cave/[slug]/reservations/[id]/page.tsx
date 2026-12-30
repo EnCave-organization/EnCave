@@ -469,7 +469,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           )}
         </aside>
       </div>
-      {message && <Toast key={String(q.fait)} texte={message} duree={phrase ? DUREE_PHRASE_MS : undefined} />}
+      {message && <Toast key={String(q.fait)} texte={message} duree={phrase || modification ? DUREE_PHRASE_MS : undefined} />}
     </>
   );
 }
