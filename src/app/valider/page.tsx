@@ -120,7 +120,7 @@ export default async function PageValider({ searchParams }: PageProps<"/valider"
             ? "Appelle au numéro du site de la cave ou de l'annuaire. Une fois validée, sa page est en ligne et ses messages partent."
             : "Aucune cave n'attend. Tu reçois un e-mail dès qu'une cave s'inscrit."}
         </p>
-        {q.fait === "validee" && q.erreur === "courriel" && typeof q.plus === "string" && <CourrielPasParti slug={q.plus} />}
+        {typeof q.sansCourriel === "string" && <CourrielPasParti slug={q.sansCourriel} />}
         {caves.map((c) => (
           <Carte key={c.slug} cave={c} maintenant={maintenant} />
         ))}

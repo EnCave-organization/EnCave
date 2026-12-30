@@ -343,7 +343,7 @@ export function publierOffre(
   return avecCave(
     cave.id,
     async (tx) => {
-      const enBase = await charger(tx, offreId);
+      const enBase = await chargerPourEcrire(tx, cave.id, offreId);
       const o = retirerLangues({ ...enBase, languesPubliees: [...cave.langues] }, sansLangues);
       const verdict = verifierPublication(o);
       if (!verdict.ok) return verdict;
@@ -428,7 +428,7 @@ export function archiverOffre(caveId: string, offreId: string, b?: Base): Promis
   return avecCave(
     caveId,
     async (tx) => {
-      const o = await charger(tx, offreId);
+      const o = await chargerPourEcrire(tx, caveId, offreId);
       if (o.archiveeLe) return;
       await remplacer(tx, caveId, offreId, { ...o, archiveeLe: new Date() });
       await noter(tx, caveId, offreId, "archivee");
@@ -442,7 +442,7 @@ export function restaurerOffre(caveId: string, offreId: string, b?: Base): Promi
   return avecCave(
     caveId,
     async (tx) => {
-      const o = await charger(tx, offreId);
+      const o = await chargerPourEcrire(tx, caveId, offreId);
       if (!o.archiveeLe) return;
       await remplacer(tx, caveId, offreId, { ...o, archiveeLe: null });
       await noter(tx, caveId, offreId, "restauree");

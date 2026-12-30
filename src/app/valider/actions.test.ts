@@ -54,5 +54,5 @@ it("valider fait partir les messages retenus et prévient la cave, une seule foi
 it("l'e-mail n'est pas parti : la cave est validée, et la page le dira", async () => {
   e.email = "alertes@encave.ch";
   vi.mocked(prevenirCaveValidee).mockResolvedValueOnce(false);
-  await expect(validerCave("mazot")).rejects.toThrow("vers /valider?fait=validee&plus=mazot&erreur=courriel");
+  await expect(validerCave("mazot")).rejects.toThrow("vers /valider?fait=validee&plus=mazot&sansCourriel=mazot");
 });

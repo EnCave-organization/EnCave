@@ -30,7 +30,7 @@ async function decider(slug: string, decision: "validee" | "en_attente") {
     // On attend l'envoi : s'il échoue, la page le dit, sinon la cave attendrait une réponse que personne ne lui donne.
     prevenue = await prevenirCaveValidee(slug, inscrit.nom, inscrit.email);
   }
-  redirect(`${PAGE_VALIDER}?${new URLSearchParams({ fait: decision, plus: slug, ...(!prevenue && { erreur: "courriel" }) })}`);
+  redirect(`${PAGE_VALIDER}?${new URLSearchParams({ fait: decision, plus: slug, ...(!prevenue && { sansCourriel: slug }) })}`);
 }
 
 export async function validerCave(slug: string) {

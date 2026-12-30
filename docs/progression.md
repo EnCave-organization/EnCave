@@ -151,7 +151,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 
 ### 30.12.2026 — Une option choisie ne se perd plus
 - Quand la cave enregistre une offre, ses options inchangées gardent leur identifiant : le visiteur ou la cave qui en a coché une juste avant la garde. Un autre nom ou un autre prix, c'est une nouvelle option, à choisir de nouveau.
-- Trouvé en chemin : « Nouvelle réservation » enregistrait la visite sans l'option quand l'offre avait changé pendant l'appel, sans rien dire. L'écran le dit maintenant et garde la saisie.
+- Trouvé en chemin : « Nouvelle réservation » enregistrait la visite sans l'option quand l'offre avait changé pendant l'appel, sans rien dire. L'écran le dit maintenant et garde la saisie. La relecture a trouvé deux autres chemins (écran quitté puis repris, session expirée) : ils préviennent aussi.
 - `/valider` affiche un avertissement qui reste quand l'e-mail « ta cave est validée » n'est pas parti.
 
 ### 30.12.2026 — Inscrire quelqu'un à un événement : le code
