@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
@@ -660,5 +660,41 @@ describe("la même offre ouverte dans deux onglets", () => {
     await ajouterPhoto(caveA.id, id, new Blob(["x"], { type: "image/jpeg" }), { deposer: async () => "https://exemple.test/p.jpg", supprimer: async () => undefined }, b);
     await enregistrerOffre(caveA, id, saisie({ prix: "40" }), b, affichee);
     expect((await lireOffre(caveA.id, id, b))!.prixCentimes).toBe(4000);
+  });
+
+  it("un geste sur les photos depuis une fiche dépassée est refusé : rien n'est écrit, aucun fichier ne reste", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const st = { deposer: vi.fn(async () => "https://exemple.test/p.jpg"), supprimer: vi.fn(async () => undefined) };
+    const jpeg = new Blob(["x"], { type: "image/jpeg" });
+    const affichee = await versionDe(id);
+    await ajouterPhoto(caveA.id, id, jpeg, st, b, affichee);
+    await ajouterPhoto(caveA.id, id, jpeg, st, b, affichee);
+    const avant = (await lireOffre(caveA.id, id, b))!.photos;
+    expect(avant).toHaveLength(2);
+    await enregistrerOffre(caveA, id, saisie({ prix: "32" }), b, affichee);
+    await expect(ajouterPhoto(caveA.id, id, jpeg, st, b, affichee)).rejects.toThrow(OffrePerimee);
+    await expect(retirerPhoto(caveA.id, id, avant[0].id, st, b, affichee)).rejects.toThrow(OffrePerimee);
+    await expect(choisirPhotoPrincipale(caveA.id, id, avant[1].id, b, affichee)).rejects.toThrow(OffrePerimee);
+    expect((await lireOffre(caveA.id, id, b))!.photos).toEqual(avant);
+    expect(st.deposer).toHaveBeenCalledTimes(2);
+    expect(st.supprimer).not.toHaveBeenCalled();
+    const fraiche = await versionDe(id);
+    await choisirPhotoPrincipale(caveA.id, id, avant[1].id, b, fraiche);
+    expect((await lireOffre(caveA.id, id, b))!.photos[0].id).toBe(avant[1].id);
+  });
+
+  it("l'offre change pendant l'envoi de la photo : le fichier déposé est effacé", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const affichee = await versionDe(id);
+    const st = {
+      deposer: async () => {
+        await enregistrerOffre(caveA, id, saisie({ prix: "32" }), b, affichee);
+        return "https://exemple.test/tard.jpg";
+      },
+      supprimer: vi.fn(async () => undefined),
+    };
+    await expect(ajouterPhoto(caveA.id, id, new Blob(["x"], { type: "image/jpeg" }), st, b, affichee)).rejects.toThrow(OffrePerimee);
+    expect(st.supprimer).toHaveBeenCalledWith("https://exemple.test/tard.jpg");
+    expect((await lireOffre(caveA.id, id, b))!.photos).toEqual([]);
   });
 });

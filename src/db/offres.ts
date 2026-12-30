@@ -265,10 +265,11 @@ export class OffrePerimee extends Error {
   }
 }
 
-async function charger(tx: Transaction, offreId: string): Promise<OffreEnBase> {
+async function charger(tx: Transaction, offreId: string, version?: string): Promise<OffreEnBase> {
   if (!estUuid(offreId)) throw new Introuvable();
   const [o] = await chargerOffres(tx, offreId);
   if (!o) throw new Introuvable();
+  if (version !== undefined && version !== o.modifieeLe.toISOString()) throw new OffrePerimee();
   return o;
 }
 
@@ -312,9 +313,7 @@ async function verrouiller(tx: Transaction, caveId: string, offreId?: string) {
 /** L'offre verrouillée puis lue ; refusée si elle n'est plus celle que le formulaire montrait. */
 async function chargerPourEcrire(tx: Transaction, caveId: string, offreId: string, version?: string): Promise<OffreEnBase> {
   if (estUuid(offreId)) await verrouiller(tx, caveId, offreId);
-  const o = await charger(tx, offreId);
-  if (version !== undefined && version !== o.modifieeLe.toISOString()) throw new OffrePerimee();
-  return o;
+  return charger(tx, offreId, version);
 }
 
 /** Les langues de la cave changent : ses offres publiées gagnent celles dont le texte est déjà relu, sans rouvrir l'offre. */
@@ -490,6 +489,7 @@ export async function proposerTraduction(
 /**
  * E1.6 — Ajouter une photo. Le fichier est déposé hors transaction ; si l'écriture
  * en base échoue ensuite, il est supprimé. Rien n'est écrit si la photo est refusée.
+ * Une fiche dépassée (`version`) est refusée : la rafraîchir effacerait ce que la cave y tape.
  */
 export async function ajouterPhoto(
   caveId: string,
@@ -497,8 +497,9 @@ export async function ajouterPhoto(
   fichier: Blob,
   stockage: Stockage,
   b?: Base,
+  version?: string,
 ): Promise<void> {
-  const o = await avecCave(caveId, (tx) => charger(tx, offreId), b);
+  const o = await avecCave(caveId, (tx) => charger(tx, offreId, version), b);
   const refus = verifierPhoto({ type: fichier.type, taille: fichier.size }, o.photos.length);
   if (refus) throw new PhotoRefusee(refus);
   const url = await stockage.deposer(cheminPhoto(caveId, offreId, fichier.type), fichier, fichier.type);
@@ -507,7 +508,7 @@ export async function ajouterPhoto(
       caveId,
       async (tx) => {
         // Verrou sur l'offre : deux ajouts en même temps ne dépassent pas le maximum.
-        await tx.select({ id: offres.id }).from(offres).where(eq(offres.id, offreId)).for("update");
+        await chargerPourEcrire(tx, caveId, offreId, version);
         const [{ n, fin }] = await tx
           .select({ n: sql<number>`count(*)::int`, fin: sql<number>`coalesce(max(${offrePhotos.position}), -1)::int` })
           .from(offrePhotos)
@@ -532,12 +533,13 @@ export async function retirerPhoto(
   photoId: string,
   stockage: Stockage,
   b?: Base,
+  version?: string,
 ): Promise<void> {
   if (!estUuid(photoId)) throw new Introuvable();
   const url = await avecCave(
     caveId,
     async (tx) => {
-      await charger(tx, offreId);
+      await chargerPourEcrire(tx, caveId, offreId, version);
       const [p] = await tx
         .delete(offrePhotos)
         .where(and(eq(offrePhotos.id, photoId), eq(offrePhotos.offreId, offreId)))
@@ -557,12 +559,12 @@ export async function retirerPhoto(
 }
 
 /** E1.6 — Choisir la photo principale (la première montrée au visiteur). */
-export function choisirPhotoPrincipale(caveId: string, offreId: string, photoId: string, b?: Base): Promise<void> {
+export function choisirPhotoPrincipale(caveId: string, offreId: string, photoId: string, b?: Base, version?: string): Promise<void> {
   if (!estUuid(photoId)) return Promise.reject(new Introuvable());
   return avecCave(
     caveId,
     async (tx) => {
-      const o = await charger(tx, offreId);
+      const o = await chargerPourEcrire(tx, caveId, offreId, version);
       if (!o.photos.some((p) => p.id === photoId)) throw new Introuvable();
       const ordre = [photoId, ...o.photos.map((p) => p.id).filter((id) => id !== photoId)];
       for (const [position, id] of ordre.entries()) {

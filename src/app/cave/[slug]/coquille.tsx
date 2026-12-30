@@ -32,7 +32,7 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
   const { sections, bas } = sectionsDe(cave, role);
   const onglets = sections.slice(0, ONGLETS_TELEPHONE);
   const lien = (s: Section, taille?: number) => (
-    <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`} section={`/cave/${slug}/${s.section ?? s.chemin}`}>
+    <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`} section={`/cave/${slug}/${s.section ?? s.chemin}`} sauf={s.sauf && `/cave/${slug}/${s.sauf}`}>
       <Icone icone={s.icone} taille={taille} />
       <span>{s.libelle}</span>
       {s.compteur && (

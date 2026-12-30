@@ -50,10 +50,10 @@ it("n’affiche qu’une phrase quand la cave est fermée sans visite", async ()
 
 it("ouvre les sept réglages dans une feuille nommée", () => {
   render(<OngletsReglages slug="cave" role="proprietaire" courant="site" />);
-  fireEvent.click(screen.getByRole("button", { name: "Réglages : Module du site" }));
+  fireEvent.click(screen.getByRole("button", { name: "Réglages : Sur ton site" }));
   const feuille = screen.getByRole("dialog", { name: "Réglages" });
   expect(feuille.querySelectorAll("a")).toHaveLength(7);
-  expect(feuille.querySelector('a[aria-current="page"]')).toHaveTextContent("Module du site");
+  expect(feuille.querySelector('a[aria-current="page"]')).toHaveTextContent("Sur ton site");
 });
 
 it("réserve la ligne compacte au créneau simple du jour", async () => {
@@ -135,7 +135,7 @@ it.each([["09:30", false], ["10:30", true]])("annonce les groupes de 10:00 à %s
 it("sert les liens de réglage avant que le bouton soit prêt", () => {
   const html = renderToStaticMarkup(<OngletsReglages slug="cave" role="proprietaire" courant="site" />);
   const doc = new DOMParser().parseFromString(html, "text/html");
-  expect(doc.querySelector("nav a[aria-current=page]")?.textContent).toBe("Module du site");
+  expect(doc.querySelector("nav a[aria-current=page]")?.textContent).toBe("Sur ton site");
   expect(doc.querySelector("button")?.hasAttribute("data-pret")).toBe(false);
 });
 

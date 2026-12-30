@@ -10,24 +10,36 @@ import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import { REGLES_PHOTOS, type PhotoOffre } from "@/domaine/offres/photos";
 import { reduire } from "./reduire-photo";
-import { ajouterPhotoOffre, choisirPrincipale, retirerPhotoOffre } from "./actions";
+import { ajouterPhotoOffre, choisirPrincipale, retirerPhotoOffre, type EtatPhotos } from "./actions";
+import { OffreARecharger } from "./offre-a-recharger";
 
-export function PhotosOffre({ slug, offreId, photos }: { slug: string; offreId: string; photos: PhotoOffre[] }) {
+/** `version` : l'offre telle que la fiche la montre ; un geste sur une fiche dépassée est refusé. */
+export function PhotosOffre({ slug, offreId, version, photos }: { slug: string; offreId: string; version: string; photos: PhotoOffre[] }) {
+  const [perimee, setPerimee] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const entree = useRef<HTMLInputElement>(null);
   const complet = photos.length >= REGLES_PHOTOS.maxParOffre;
 
+  function agir(geste: () => Promise<EtatPhotos>) {
+    setErreur(null);
+    demarrer(async () => {
+      const r = await geste();
+      if (r.erreur) setErreur(r.erreur);
+      // Un numéro par refus : le bandeau revient sous les yeux à chaque essai.
+      if (r.perimee) setPerimee((n) => n + 1);
+    });
+  }
+
   function envoyer(fichiers: FileList | null) {
     const fichier = fichiers?.[0];
     if (!fichier) return;
-    setErreur(null);
-    demarrer(async () => {
+    agir(async () => {
       const fd = new FormData();
       fd.append("photo", await reduire(fichier), fichier.name);
-      const r = await ajouterPhotoOffre(slug, offreId, fd);
-      if (r.erreur) setErreur(r.erreur);
+      const r = await ajouterPhotoOffre(slug, offreId, version, fd);
       if (entree.current) entree.current.value = "";
+      return r;
     });
   }
 
@@ -36,6 +48,7 @@ export function PhotosOffre({ slug, offreId, photos }: { slug: string; offreId: 
       <span className="ec-label" id="photos-titre">
         Photos
       </span>
+      {perimee > 0 && <OffreARecharger key={perimee} adresse={`/cave/${slug}/offres/${offreId}`} />}
       <ul className="photos" aria-labelledby="photos-titre">
         {photos.map((p, i) => (
           <li key={p.id} className="photo">
@@ -48,7 +61,7 @@ export function PhotosOffre({ slug, offreId, photos }: { slug: string; offreId: 
                   type="button"
                   className="ec-btn ec-btn--sm ec-btn--quiet"
                   disabled={enCours}
-                  onClick={() => demarrer(() => choisirPrincipale(slug, offreId, p.id))}
+                  onClick={() => agir(() => choisirPrincipale(slug, offreId, version, p.id))}
                 >
                   <Icone icone={Star} />
                   Principale
@@ -59,7 +72,7 @@ export function PhotosOffre({ slug, offreId, photos }: { slug: string; offreId: 
                 className="ec-btn ec-btn--icon"
                 aria-label={`Retirer la photo ${i + 1}`}
                 disabled={enCours}
-                onClick={() => demarrer(() => retirerPhotoOffre(slug, offreId, p.id))}
+                onClick={() => agir(() => retirerPhotoOffre(slug, offreId, version, p.id))}
               >
                 <Icone icone={Trash2} />
               </button>

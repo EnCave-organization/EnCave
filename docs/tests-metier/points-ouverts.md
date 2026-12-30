@@ -39,7 +39,6 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Un message « nous sommes fermés » préparé, puis la visite déplacée avant l'envoi : il ne part pas, comme voulu, mais la fiche le dit « Prêt à partir ». Un rappel retenu parce que la cave a appelé entre-temps aussi (relecture de la PR 241, 29.12) | Fiche d'une réservation | Rare, petit |
 | Un appel abandonné revient quand on rouvre « Nouvelle réservation » : nom, numéro et date du client d'avant. C'est voulu pour aller voir l'agenda pendant l'appel, mais rien ne le dit. Un bandeau « Tu avais commencé pour X » avec « Recommencer » (vigneron novice, 30.12) | Nouvelle réservation | Moyen |
 | Une demande sur devis sans date ne peut pas être notée : il faut un jour et une heure (vigneron novice, 30.12) | Nouvelle réservation | Moyen, à voir avec la cave pilote |
-| « Réservation modifiée. » ne redit pas le nouveau jour, et le message de fin ne dit pas si le client a reçu quelque chose (vigneron novice, 30.12) | Fiche d'une réservation | Petit |
 | Le titre de la fiche déborde à 390 px avec un prénom d'une trentaine de lettres sans espace (30.12) | Fiche d'une réservation | Rare, petit |
 | Coupure pendant un envoi, puis un autre client inscrit sur un autre créneau, puis le premier ressaisi : doublon possible si son envoi était arrivé. L'écran l'avait dit, avec un lien (relecture de la PR 248, 30.12) | Nouvelle réservation | Rare, petit |
 | Un événement sur demande : le champ de date est coupé à 390 px (« Ven. 15 janv. 2027 ») (30.12) | Nouvelle réservation | Petit |

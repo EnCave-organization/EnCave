@@ -480,6 +480,9 @@ export function marquerPresence(caveId: string, id: string, statut: "venue" | "a
   );
 }
 
+/** Rien n'a bougé ; modifiée, sans message au visiteur ; modifiée, et le visiteur doit l'apprendre (par message, ou par la cave s'il n'a pas d'e-mail). */
+export type SuiteModification = "inchangee" | "modifiee" | "a_prevenir";
+
 /** E3.6 — Modifier date, heure, personnes, remarque, avec contrôle des places. Le visiteur est prévenu si la visite change. */
 export function modifierReservation(
   cave: Cave,
@@ -488,7 +491,7 @@ export function modifierReservation(
   maintenant: Date,
   b?: Base,
   action = "modifiee",
-): Promise<void> {
+): Promise<SuiteModification> {
   return avecCave(
     cave.id,
     async (tx) => {
@@ -540,7 +543,7 @@ export function modifierReservation(
           options = choix.filter(o => o.quantite > 0).map(({ nom, prixCentimes, quantite }) => ({ nom, prixCentimes, quantite }));
         }
       }
-      if (!changements.length) return;
+      if (!changements.length) return "inchangee";
       const tarifChange = c.adultes !== r.adultes || c.enfants !== r.enfants || optionsModifiees;
       const montant = tarifChange ? montantReservation(o, c.adultes, c.enfants, options, r.prixDevisCentimes) : r.montantCentimes;
       if (r.montantCentimes !== null && montant === null) refuser(MESSAGES_RESERVATION.surDevis);
@@ -551,11 +554,13 @@ export function modifierReservation(
         .where(eq(reservations.id, id));
       await noter(tx, cave.id, "reservation", id, action, { changements, forcee, fermetureEtDepassement }, par);
       const modification = { de: r.date, vers: c.date, heureAvant: r.heure, heure: c.heure, personnesAvant: avant, personnes: apres };
-      if ((deplacee || apres !== avant) && r.statut === "confirmee") {
+      const aPrevenir = (deplacee || apres !== avant) && r.statut === "confirmee";
+      if (aPrevenir) {
         await prevenir(tx, cave.id, r, "modification", modification);
       }
       // E4.4 — La cave est alertée de ce qu'elle n'a pas fait elle-même.
       if (par !== "cave") await alerterCave(tx, cave.id, id, "modification", { changements, ...modification });
+      return aPrevenir ? "a_prevenir" : "modifiee";
     },
     b,
   );

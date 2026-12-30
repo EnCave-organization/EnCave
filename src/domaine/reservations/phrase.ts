@@ -29,3 +29,16 @@ export function phraseInscription(i: Inscription, aujourdhui: string, forme: "sa
     { texte: "." },
   ];
 }
+
+/** Ce que reçoit le visiteur après une modification : le message part, attend la validation de la cave, revient à la cave, ou n'existe pas. */
+const SUITES_MODIFICATION = {
+  part: "Un message part au visiteur.",
+  attend: "Le message au visiteur partira une fois ta cave validée.",
+  a_la_main: "Rien ne lui est envoyé\u00a0: préviens-le toi-même.",
+  aucun: "Rien n'est envoyé au visiteur.",
+} as const;
+
+/** E3.6 — « C'est modifié : Laura Bonvin, samedi 16 janvier à 10 h, 2 personnes. Un message part au visiteur. » */
+export function phraseModification(i: Inscription, aujourdhui: string, suite: keyof typeof SUITES_MODIFICATION): string {
+  return `C'est modifié\u00a0: ${i.nom.trim()}, ${quandParle(i.date, i.heure, aujourdhui)}, ${personnesParlees(i.adultes, i.enfants)}. ${SUITES_MODIFICATION[suite]}`;
+}

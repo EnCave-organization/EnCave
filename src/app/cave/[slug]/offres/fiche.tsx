@@ -943,7 +943,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
         <Carte id="lieu" titre="Lieu et photos">
           {blocLieu}
           {offreId && photos ? (
-            <PhotosOffre slug={slug} offreId={offreId} photos={photos} />
+            <PhotosOffre slug={slug} offreId={offreId} version={version ?? ""} photos={photos} />
           ) : (
             <p className="quiet">Enregistre l&apos;offre pour lui ajouter des photos.</p>
           )}

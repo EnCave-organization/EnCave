@@ -35,7 +35,7 @@ maj: 2026-12-30
 **Agents**
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est fait (maquette validée par Sam le 29.12.2026, D-194). « Parler d'événements plutôt que d'heures » : « Nouvelle réservation » est codée d'après la maquette validée par Sam (D-197), et l'offre dit ses rendez-vous en une phrase ; l'agenda nomme déjà l'événement sur chaque carte. Restent l'aide qui répond à tout, et un accès bien visible à « EnCave sur son site ».
+- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est fait (maquette validée par Sam le 29.12.2026, D-194). « Parler d'événements plutôt que d'heures » : « Nouvelle réservation » est codée d'après la maquette validée par Sam (D-197), et l'offre dit ses rendez-vous en une phrase ; l'agenda nomme déjà l'événement sur chaque carte. « EnCave sur son site » a son entrée dans le menu (« Sur ton site »). Reste l'aide qui répond à tout, à rouvrir par Sam ([[produit/prochains-sujets]], « Écarté »).
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. La suite est la v2 ([[produit/v2]], D-181) : rien à coder avant les retours de la première cave.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -124,7 +124,8 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Une fois « prévenir d'une fermeture » utilisé, ne pas revenir à un déploiement plus ancien : l'ancien code ne connaît pas ce message et bloquerait les envois de la cave.
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
-- Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172). Fiche d'offre dépassée par un autre onglet : ajouter ou retirer une photo efface ce qui est tapé, sans écraser la base (relecture de la PR #172) ; remède : donner la version aux gestes photo.
+- Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172).
+- Une photo d'offre déjà retirée dans un autre onglet donne une erreur si on la retire ou la choisit encore : un geste photo ne change pas la version de l'offre. Rare (relecture de la PR 251).
 - Session perdue sur une page restée ouverte : « Télécharger » (Mon compte, Paiements) échoue ou enregistre la page de connexion, sans rien dire à l'écran. Aucune donnée ne sort (relecture de la PR 198).
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
 - Aucun test que `cle_soumission` est nulle après effacement (#135).
@@ -149,6 +150,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 30.12.2026 — « Sur ton site » dans le menu, et deux finitions
+- Sam, le 28.12 : comment intégrer EnCave à leur site n'est pas assez mis en avant. Le guide WordPress, Wix et code QR était un onglet des réglages, « Module du site » ; il a maintenant son entrée dans le menu, et dans « Plus » au téléphone.
+- Après « Modifier », l'écran redit le nom, le jour, l'heure et les personnes, puis si un message part au visiteur ou s'il faut le prévenir soi-même.
+- Une photo ajoutée ou retirée sur une offre changée dans un autre onglet n'efface plus ce qui est tapé : l'écran propose de recharger. Pas vérifié : l'envoi d'une vraie photo, que le terrain local ne sait pas faire.
+
 ### 30.12.2026 — L'offre dit ses rendez-vous en une phrase
 - Quand elle règle ses horaires, la cave lit « Le vendredi et le samedi à 10 h et à 16 h. Le dimanche à 10 h. » au lieu de « 5 créneaux par semaine » : un jour mal coché se voit. Nouvelle offre, récapitulatif, premiers pas et Disponibilités.
 - Corrigé en passant : à 390 px, les champs date et heure d'un événement se touchaient et débordaient.
@@ -167,13 +173,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Agent `responsable-reseaux` (D-196), avec son bureau dans la factory. Le compte @encaveapp publie chaque jour depuis le 29.12.2026 ; calendrier et journal dans les fichiers du projet, `reseaux/`.
 - Règle de Sam : pas de vidéo sans lien avec le vin et EnCave.
 
-### 29.12.2026 — Inscrire quelqu'un à un événement : la maquette
-- « Nouvelle réservation » redessinée : l'événement, puis une de ses dates, et une phrase à relire au client (`docs/maquettes/nouvelle-reservation/`). Sam l'a validée telle quelle le soir même.
-- Leçon : la phrase de Sam était coupée dans le dépôt, et le premier cadrage visait le mauvais écran (la création d'une offre). Avant de cadrer un retour de Sam, relire ses mots entiers dans les réponses de sa page de test.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 29.12.2026 — « Nouvelle réservation » redessinée autour de l'événement, validée par Sam le soir même. Leçon : avant de cadrer un retour de Sam, relire ses mots entiers dans les réponses de sa page de test.
 - 29.12.2026 — Une cave validée reçoit un e-mail et ses messages retenus partent ; un paiement interrompu se reprend s'il reste de la place (D-195). Pas essayé : une vraie page Stripe.
 - 29.12.2026 — L'accueil refait autour de l'agent (D-185, D-192, D-193) et mis en production à 17 h 33 (PR 243) ; la v2 devient la vente après la visite (D-187, D-188) ; la suite a sa roadmap et son backlog ([[produit/suite-agents]], D-191). Avis d'agents IA : appeler trois caves d'abord (D-190, [avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2)), retirer Domaine à 390 CHF et deux phrases trop fortes, « e-mail et WhatsApp au même endroit » et « Mon bureau tourne sans moi ». Trois constats avant la première cave : e-mails en réel, savoir si la dictée d'offre est dans Essentiel, et le code ne distingue pas encore les formules. Offre étoffée : [le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr).
 - 29.12.2026 — L'écran avertit de deux visites de la même offre qui se chevauchent, sans rien bloquer ; un paiement en ligne abandonné ne fait plus croire à un doublon.
@@ -196,7 +199,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - 27.12.2026 — Sam a validé le pack des premières caves (D-166, [[produit/mvp]]), avec deux files de codeurs. Il suit [Roadmap EnCave : v1 et v2](https://claude.ai/artifact/D46mfqZDHntEyEGGpUEEg9), que chaque nouveauté mergée met à jour (D-176, [[technique/page-roadmap]]).
 - 27.12.2026 — Ce que trois assistants IA disent des caves pilotes : aucune n'est proposée (D-165, [[recherche/releve-assistants-ia-2026-12-27]]). Une page par cave est prête à montrer, assis avec le vigneron ; rien ne part.
 - 27.12.2026 — `pnpm cave:fermer` exporte une cave puis l'efface (D-164), pas encore essayée sur Neon.
-- 27.12.2026 — Réglages, messages et réponses enregistrés dans deux écrans ne s'écrasent plus (PR 201). Reste le même remède pour les photos d'une offre (dette technique).
+- 27.12.2026 — Réglages, messages et réponses enregistrés dans deux écrans ne s'écrasent plus (PR 201).
 - 26.12.2026 — Dans « Mon compte », le propriétaire télécharge ses réservations et ses visiteurs (D-163).
 - 26.12.2026 — L'application est sur `encave.ch`, codes QR et avis Stripe compris ; chaque langue de la page d'une cave a son adresse pour Google (D-162), Search Console validée le 27.12. À faire ensuite : des pages de contenu (« logiciel de réservation pour cave »).
 - 26.12.2026 — Module essayé sur WordPress 7.2 : bouton, calendrier et réservation marchent. Pas essayé : Wix et WordPress.com.

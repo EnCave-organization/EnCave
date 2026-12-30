@@ -6,7 +6,7 @@ import { peutAcceder, type Partie, type Role } from "@/domaine/connexion/regles"
 const ONGLETS: { cle: "messages" | "assistant" | "site" | "presentation" | "equipe" | "agenda" | "paiement"; libelle: string; partie: Partie }[] = [
   { cle: "messages", libelle: "Messages", partie: "messages" },
   { cle: "assistant", libelle: "Assistant", partie: "reglages_assistant" },
-  { cle: "site", libelle: "Module du site", partie: "module" },
+  { cle: "site", libelle: "Sur ton site", partie: "module" },
   { cle: "presentation", libelle: "Page de la cave", partie: "module" },
   { cle: "equipe", libelle: "Équipe", partie: "equipe" },
   { cle: "agenda", libelle: "Agenda relié", partie: "agendas" },
