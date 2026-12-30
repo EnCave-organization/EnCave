@@ -1,6 +1,6 @@
 # Nouvelle réservation : on choisit un événement, puis sa date (E3.1)
 
-Maquette : `index.html`, un seul fichier, à ouvrir au téléphone ou à l'ordinateur. [Visible en ligne](https://claude.ai/artifact/KSdLkbRh8YWH1MazP41Pdh). **Proposition du 29.12.2026, pas encore relue par Sam.** Cave et visiteurs fictifs ; dans la maquette, on est le mardi 29 décembre 2026. En haut, ‹ et › passent d'un écran à l'autre, le titre ouvre le sommaire, « Pourquoi » explique l'écran.
+Maquette : `index.html`, un seul fichier, à ouvrir au téléphone ou à l'ordinateur. [Visible en ligne](https://claude.ai/artifact/KSdLkbRh8YWH1MazP41Pdh). **Validée telle quelle par Sam le 29.12.2026, codée le 30.12.2026 (D-197, [[produit/plans/nouvelle-reservation]]).** L'écran de l'application fait foi ; il s'en écarte sur quelques règles, écrites dans le plan. Cave et visiteurs fictifs ; dans la maquette, on est le mardi 29 décembre 2026. En haut, ‹ et › passent d'un écran à l'autre, le titre ouvre le sommaire, « Pourquoi » explique l'écran.
 
 D'où elle vient : au test du 28.12.2026, Sam trouve qu'« on parle trop d'heure et de date » et veut pouvoir dire « inscrit laura à la dégustation dans les vigne le samedi 9 janvier ».
 

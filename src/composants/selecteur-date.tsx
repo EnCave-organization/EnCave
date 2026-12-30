@@ -8,7 +8,7 @@
  *
  * Deux façons de s'en servir :
  *  - `SelecteurDate` : un champ (bouton + valeur), qui poste la date dans un champ caché `nom` ;
- *  - `FeuilleCalendrier` : la feuille seule, quand l'écran a son propre bouton (la pastille « Plus tard » de la saisie).
+ *  - `FeuilleCalendrier` : la feuille seule, quand l'écran a son propre bouton (« Autre date » dans la saisie).
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
@@ -16,7 +16,7 @@ import { ChampRequis } from "./champ-requis";
 import { Feuille } from "./feuille";
 import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Icone } from "@/composants/icones";
-import { avecAnnee, libelleJour, libelleJourRelatif, libelleMois, majuscule } from "@/domaine/calendrier/format";
+import { avecAnnee, libelleJour, libelleJourRelatif, libelleMois, majuscule, premierDuMois } from "@/domaine/calendrier/format";
 import type { TextesChoix } from "./textes-choix";
 import { grilleDuMois, moisAccessibles, moisDe } from "@/domaine/calendrier/grille";
 import { ajouterJours, ajouterMois, estDateLocale, lundiDe, type DateLocale } from "@/domaine/calendrier/heure";
@@ -50,6 +50,7 @@ function departDe(choisi: DateLocale | undefined, b: BornesDate): DateLocale {
 export function FeuilleCalendrier({
   titre,
   choisi,
+  depart,
   surChoix,
   surFermeture,
   textes,
@@ -57,6 +58,8 @@ export function FeuilleCalendrier({
   ...bornes
 }: BornesDate & {
   titre: string;
+  /** Le jour où le calendrier s'ouvre, quand ce n'est pas le jour choisi. */
+  depart?: DateLocale;
   textes?: TextesChoix;
   /** Voir `Feuille`, `dans`. */
   pose?: Element | null;
@@ -65,7 +68,7 @@ export function FeuilleCalendrier({
   surFermeture: () => void;
 }) {
   const dialogue = useRef<HTMLDialogElement>(null);
-  const [focus, setFocus] = useState<DateLocale>(() => departDe(choisi, bornes));
+  const [focus, setFocus] = useState<DateLocale>(() => departDe(depart ?? choisi, bornes));
   /** Vrai quand le focus doit suivre `focus` (clavier) ; faux quand on feuillette avec les flèches du mois. */
   const [auClavier, setAuClavier] = useState(true);
   const mois = moisDe(focus);
@@ -137,7 +140,7 @@ export function FeuilleCalendrier({
                       aria-pressed={j.choisi}
                       aria-disabled={!j.actif}
                       aria-current={j.aujourdhui ? "date" : undefined}
-                      aria-label={`${textes ? ecrire(j.date, textes.locale, JOUR_COMPLET) : `${libelleJour(j.date, { debutDePhrase: false })} ${j.date.slice(0, 4)}`}${j.aujourdhui ? `, ${textes?.aujourdhui ?? "aujourd'hui"}` : ""}${j.point ? ", des créneaux" : ""}${j.actif ? "" : `, ${textes?.indisponible ?? "indisponible"}`}`}
+                      aria-label={`${textes ? ecrire(j.date, textes.locale, JOUR_COMPLET) : `${premierDuMois(libelleJour(j.date, { debutDePhrase: false }))} ${j.date.slice(0, 4)}`}${j.aujourdhui ? `, ${textes?.aujourdhui ?? "aujourd'hui"}` : ""}${j.point ? ", des créneaux" : ""}${j.actif ? "" : `, ${textes?.indisponible ?? "indisponible"}`}`}
                       tabIndex={j.date === focus ? 0 : -1}
                       onClick={() => {
                         if (!j.actif) return;
@@ -209,9 +212,9 @@ export function SelecteurDate({
     flushSync(() => surChangement(""));
     boite.current?.closest("form")?.requestSubmit();
   };
-  const complet = choisie ? (textes ? ecrire(choisie, textes.locale, JOUR_COMPLET) : libelleJour(choisie)) : vide;
+  const complet = choisie ? (textes ? ecrire(choisie, textes.locale, JOUR_COMPLET) : premierDuMois(libelleJour(choisie))) : vide;
   /** À l'écran, court (deux champs se partagent une ligne de téléphone) ; l'année seulement quand ce n'est pas la nôtre. */
-  const court = choisie && textes ? ecrire(choisie, textes.locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : choisie ? avecAnnee(libelleJourRelatif(choisie, bornes.aujourdhui), choisie, bornes.aujourdhui) : vide;
+  const court = choisie && textes ? ecrire(choisie, textes.locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : choisie ? avecAnnee(premierDuMois(libelleJourRelatif(choisie, bornes.aujourdhui)), choisie, bornes.aujourdhui) : vide;
   return (
     <span className="sd-champ-boite" ref={boite}>
       <button type="button" className="ec-input sd-champ" aria-haspopup="dialog" aria-label={`${libelle} : ${complet}`} data-vide={choisie ? undefined : ""} onClick={() => (setPose(boite.current?.closest(".hpage") ?? null), setOuvert(true))}>

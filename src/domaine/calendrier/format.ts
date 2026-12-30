@@ -3,14 +3,13 @@
  * « mardi 8 décembre », « Demain, 10:00 », heures en « 15:00 », toujours en heure suisse.
  */
 import { LOCALE_INTERFACE } from "@/domaine/offres/format";
-import { ajouterJours, type DateLocale } from "./heure";
+import { ajouterJours, ajouterMois, type DateLocale, type HeureLocale } from "./heure";
 import type { Creneau, EtatCreneau } from "./regles";
 
 // Une date locale est lue à midi UTC : aucun fuseau ne peut la déplacer d'un jour.
 const aMidi = (date: DateLocale) => new Date(`${date}T12:00:00Z`);
 const long = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 const court = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
-const jourCourt = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", weekday: "short" });
 const mois = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", month: "long", year: "numeric" });
 const moisCourt = new Intl.DateTimeFormat(LOCALE_INTERFACE, { timeZone: "UTC", month: "long" });
 
@@ -21,6 +20,9 @@ export function libelleJour(date: DateLocale, { debutDePhrase = true } = {}): st
   const texte = long.format(aMidi(date));
   return debutDePhrase ? majuscule(texte) : texte;
 }
+
+/** « 1er » là où le navigateur écrit « 1 » : « vendredi 1er janvier ». Le 11, le 21 et le 31 ne changent pas. */
+export const premierDuMois = (libelle: string) => libelle.replace(/\b1 /, "1er ");
 
 /** « Mardi 8 décembre », ou « Du mardi 8 au jeudi 10 décembre » pour une plage. */
 export function libellePlage(du: DateLocale, au: DateLocale): string {
@@ -41,11 +43,35 @@ export function avecAnnee(libelle: string, date: DateLocale, aujourdhui: DateLoc
   return date.slice(0, 4) === aujourdhui.slice(0, 4) || date === ajouterJours(aujourdhui, 1) ? libelle : `${libelle} ${date.slice(0, 4)}`;
 }
 
-/** La pastille d'un jour proche : « Auj. », « Demain », puis « Sam 12 » (jour de la semaine et numéro, sans point). */
-export function libellePuceJour(date: DateLocale, aujourdhui: DateLocale): string {
-  if (date === aujourdhui) return "Auj.";
-  if (date === ajouterJours(aujourdhui, 1)) return "Demain";
-  return `${majuscule(jourCourt.format(aMidi(date)).replace(".", ""))} ${Number(date.slice(8, 10))}`;
+/* Les mots qu'on dit au client : « 10 h » dans une phrase, « 10:00 » dans une grille ou un champ. Les espaces insécables gardent « 9 janvier » et « 10 h » entiers à la ligne. */
+
+/** « 10 h », « 14 h 30 », « 9 h 05 » */
+export function heureParlee(heure: HeureLocale): string {
+  const [h, m] = heure.split(":");
+  return `${Number(h)}\u00a0h${m === "00" ? "" : `\u00a0${m}`}`;
+}
+
+/** Au-delà, « samedi 9 janvier » laisse un doute : on dit l'année. */
+const MOIS_SANS_ANNEE = 10;
+
+/** « samedi 9 janvier », « vendredi 1er janvier », « demain, mercredi 30 décembre » ; en court, « demain ». */
+export function jourParle(date: DateLocale, aujourdhui: DateLocale, { court = false } = {}): string {
+  const jour = premierDuMois(libelleJour(date, { debutDePhrase: false })).replace(/(\d+(?:er)?) /, "$1\u00a0");
+  const proche = date === aujourdhui ? "aujourd'hui" : date === ajouterJours(aujourdhui, 1) ? "demain" : null;
+  if (proche) return court ? proche : `${proche}, ${jour}`;
+  const limite = (mois: number) => ajouterMois(aujourdhui, mois).slice(0, 7) + aujourdhui.slice(7);
+  return date > limite(MOIS_SANS_ANNEE) || date < limite(-MOIS_SANS_ANNEE) ? `${jour}\u00a0${date.slice(0, 4)}` : jour;
+}
+
+/** « samedi 9 janvier à 10 h » */
+export function quandParle(date: DateLocale, heure: HeureLocale, aujourdhui: DateLocale, options?: { court?: boolean }): string {
+  return `${jourParle(date, aujourdhui, options)} à\u00a0${heureParlee(heure)}`;
+}
+
+/** « 2 personnes », « 2 adultes et 1 enfant » */
+export function personnesParlees(adultes: number, enfants: number): string {
+  const compter = (n: number, mot: string) => `${n}\u00a0${mot}${n > 1 ? "s" : ""}`;
+  return enfants ? `${compter(adultes, "adulte")} et ${compter(enfants, "enfant")}` : compter(adultes, "personne");
 }
 
 /** « Décembre 2026 » */

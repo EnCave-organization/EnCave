@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-29
+maj: 2026-12-30
 ---
 
 # Registre des décisions
@@ -1391,4 +1391,12 @@ maj: 2026-12-29
 **Remplace :** D-105 ; dans D-098, le point 1 (caves seulement), le point 3 (quatre piliers), le point 4 (un lot par semaine, publié par Sam) et le compte `@encave`. Le but de D-098 reste : des conversations avec des caves (H-23).
 **Précise :** D-136 (tâches à heure fixe), D-095 (tutoiement).
 **Décidé par :** Sam (l'agent, le rythme, les sujets du compte, montrer l'application, l'envoi par Treg sans lui, pas de visage ni de voix) ; agent (autres règles, création et envoi séparés, tutoiement, modèle Opus 5.6, bureau)
+**Statut :** active
+
+## D-197 · 30.12.2026 · « Nouvelle réservation » part de l'événement, pas de l'heure
+**Décision :** (1) Sam valide la maquette telle quelle le 29.12.2026 : l'événement, puis une de ses dates, et une phrase à relire au client. (2) « Modifier » prend la même liste de dates, sans la liste d'événements ni la phrase. (3) On écrit « 10 h » dans une phrase qu'on dit, « 10:00 » dans l'agenda, une liste ou un champ ; l'écran de saisie et de modification d'une réservation est tout en « 10 h », sauf la feuille où l'on tape l'heure. (4) Changer d'événement garde le jour seulement si la cave l'a choisi elle-même ; le jour proposé d'office ne se garde pas. (5) Arriver par un autre créneau de l'agenda ouvre une saisie neuve ; revenir au même, sans être passé par un autre, la retrouve.
+**Pourquoi :** Sam, après son test du 28.12.2026 : « on parle trop d'heure et de date ». Au téléphone, un client demande une dégustation un samedi, pas une heure dans une grille. Les points 4 et 5 viennent de la relecture : une erreur d'événement changeait la date sans le dire, et l'écran gardait l'ancien créneau.
+**Alternatives écartées :** garder l'ancien écran pour « Modifier » (deux sélecteurs à entretenir) ; passer toute l'application à « 10 h » (moins lisible dans une grille, gros chantier).
+**Précise :** les sept jours en pastilles de la saisie, remplacés par les sept prochaines dates de l'événement.
+**Décidé par :** Sam (point 1) ; agent (points 2 à 5)
 **Statut :** active

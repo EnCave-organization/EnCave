@@ -112,7 +112,7 @@ export function SelecteurHeure({
   requis,
   pas,
   textes,
-  ouvertAuDepart = false,
+  affiche = valeur || (textes?.choisirHeure ?? "Choisir l'heure"),
 }: {
   nom?: string;
   /** Ce que le champ dit à un lecteur d'écran, et le titre de la feuille. */
@@ -122,13 +122,12 @@ export function SelecteurHeure({
   requis?: boolean;
   pas?: number;
   textes?: TextesChoix;
-  /** La personne vient de demander à choisir une heure : pas de deuxième toucher. */
-  ouvertAuDepart?: boolean;
+  /** Ce que le champ montre, quand l'écran écrit l'heure autrement (« 10 h »). */
+  affiche?: string;
 }) {
-  const [ouvert, setOuvert] = useState(ouvertAuDepart);
+  const [ouvert, setOuvert] = useState(false);
   const [pose, setPose] = useState<Element | null>(null);
   const boite = useRef<HTMLSpanElement>(null);
-  const affiche = valeur || (textes?.choisirHeure ?? "Choisir l'heure");
   return (
     <span className="sd-champ-boite" ref={boite}>
       <button type="button" className="ec-input sd-champ" aria-haspopup="dialog" aria-label={`${libelle} : ${affiche}`} data-vide={valeur ? undefined : ""} onClick={() => (setPose(boite.current?.closest(".hpage") ?? null), setOuvert(true))}>

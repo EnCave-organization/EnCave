@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { redirect } from "next/navigation";
 import { Component, type ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -16,7 +16,7 @@ beforeEach(() => vi.clearAllMocks());
 const date = "2027-01-16";
 const donnees: DonneesSaisie = {
   offres: [{ id: "a", titre: "Dégustation", modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 0, personnesMin: 1, personnesMax: 12, surDemande: false, mode: "reguliers", options: [], manques: {} }],
-  offreId: "a", date, aujourdhui: "2026-12-25", horizon: "2027-06-23", jours: [date], ouverts: [date],
+  offreId: "a", date, aujourdhui: "2026-12-25", horizon: "2027-06-23",
   creneaux: [{ heure: "10:00", restantes: 12, capacite: 12, etat: "ouvert" }],
 };
 const edition: Edition = { id: "1", version: "v", date, heure: "10:00", adultes: 2, enfants: 0, remarques: "", nom: "Jean Rey", options: [], prixDevisCentimes: null };
@@ -35,7 +35,7 @@ const ouvrir = (m: Partial<Parameters<typeof Saisie>[0]> = {}) =>
 const envoyer = () => fireEvent.submit(screen.getByRole("form"));
 const remplir = () => {
   fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Jean Rey" } });
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "079 000 00 13" } });
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), { target: { value: "079 000 00 13" } });
 };
 
 it("sans réponse : le réseau a coupé, la saisie reste, et le second essai porte la même clé", async () => {
@@ -48,11 +48,41 @@ it("sans réponse : le réseau a coupé, la saisie reste, et le second essai por
   // On ne sait pas si l'envoi est arrivé : l'écran ne dit pas « Pas enregistré ».
   expect(bandeau).not.toHaveTextContent("Pas enregistré");
   expect(screen.getByLabelText("Nom")).toHaveValue("Jean Rey");
-  expect(screen.getByLabelText("Téléphone ou e-mail")).toHaveValue("079 000 00 13");
+  expect(screen.getByLabelText("Téléphone, e-mail ou les deux")).toHaveValue("079 000 00 13");
   envoyer();
   await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
   expect(vi.mocked(enregistrer).mock.calls.map((c) => c[2].get("soumission"))).toEqual(["cle-1", "cle-1"]);
   await vi.waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+});
+
+it("sans réponse, puis un autre créneau et retour au même : la saisie est neuve, la clé du premier envoi reste", async () => {
+  vi.mocked(enregistrer).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  const vue = (heureVoulue: string, cleSoumission: string) => <Saisie slug="cave" langueCave="fr" donnees={donnees} offreVoulue="a" jourVoulu={date} heureVoulue={heureVoulue} cleSoumission={cleSoumission} />;
+  const { rerender } = render(vue("10:00", "cle-1"));
+  remplir();
+  envoyer();
+  await screen.findByText(RESEAU);
+  rerender(vue("15:00", "cle-2"));
+  expect(screen.getByLabelText("Nom")).toHaveValue("");
+  rerender(vue("10:00", "cle-3"));
+  remplir();
+  envoyer();
+  await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
+  expect(vi.mocked(enregistrer).mock.calls.map((c) => c[2].get("soumission"))).toEqual(["cle-1", "cle-1"]);
+});
+
+it("parti vers un autre créneau avant que l'envoi échoue : la clé de cet envoi reste aussi", async () => {
+  let couper!: () => void;
+  vi.mocked(enregistrer).mockImplementationOnce(() => new Promise((_, refuser) => { couper = () => refuser(new TypeError("Failed to fetch")); }));
+  const vue = (heureVoulue: string, cleSoumission: string) => <Saisie slug="cave" langueCave="fr" donnees={donnees} heureVoulue={heureVoulue} cleSoumission={cleSoumission} />;
+  const { rerender } = render(vue("10:00", "cle-1"));
+  remplir();
+  envoyer();
+  await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(1));
+  rerender(vue("15:00", "cle-2"));
+  await act(async () => couper());
+  rerender(vue("10:00", "cle-3"));
+  expect(document.querySelector("[name=soumission]")).toHaveValue("cle-1");
 });
 
 it("premier envoi arrivé, autre client saisi : l'écran le dit, montre la première, et l'envoi suivant porte une clé neuve", async () => {
@@ -122,7 +152,7 @@ it("EnCave mis à jour pendant la saisie : l'écran propose de recharger, la sai
 it("visiteur connu avec une autre adresse : l'écran dit où part la confirmation", async () => {
   vi.mocked(chercherVisiteur).mockResolvedValue({ envoi: true, adresseFiche: "marie@example.com", nom: "Marie", langue: "fr", doublons: [] });
   ouvrir();
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "079 000 00 14 jean@example.com" } });
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), { target: { value: "079 000 00 14 jean@example.com" } });
   expect(await screen.findByText("La confirmation part à l'adresse de sa fiche : marie@example.com.")).toBeVisible();
 });
 
@@ -130,7 +160,7 @@ it("contact déjà connu sous un autre nom : l'écran le dit avant d'enregistrer
   vi.mocked(chercherVisiteur).mockResolvedValue({ envoi: false, nom: "Jean Rey", langue: "fr", doublons: [] });
   ouvrir();
   fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Marie Rey" } });
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "079 000 00 14" } });
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), { target: { value: "079 000 00 14" } });
   expect(await screen.findByText("Ce contact est déjà celui de Jean Rey")).toBeVisible();
   fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Rey" } });
   expect(screen.queryByText("Ce contact est déjà celui de Jean Rey")).toBeNull();
@@ -140,9 +170,9 @@ it("contact déjà connu sous un autre nom : l'écran le dit avant d'enregistrer
 it("un e-mail incomplet n'annonce aucune confirmation", async () => {
   vi.mocked(chercherVisiteur).mockResolvedValue({ envoi: true, nom: "", langue: "fr", doublons: [] });
   ouvrir();
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "luc@example.com" } });
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), { target: { value: "luc@example.com" } });
   expect(await screen.findByText("Le visiteur reçoit une confirmation par e-mail.")).toBeVisible();
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "jean.rey@gmial" } });
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), { target: { value: "jean.rey@gmial" } });
   await vi.waitFor(() => expect(chercherVisiteur).toHaveBeenCalledTimes(2));
   expect(screen.queryByText("Le visiteur reçoit une confirmation par e-mail.")).toBeNull();
 });

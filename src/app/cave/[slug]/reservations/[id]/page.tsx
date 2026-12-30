@@ -12,6 +12,7 @@ import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier
 import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, aMarquerVue, etatDemande, paiementNonTermine, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
+import { phraseInscription } from "@/domaine/reservations/phrase";
 import { peutPrevenir } from "../envoi";
 import { Prevenir } from "../prevenir";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
@@ -31,8 +32,6 @@ export const metadata = { title: "Réservation · EnCave" };
 
 const MESSAGES: Record<string, string> = {
   pointage_annule: "Pointage annulé.",
-  creee: "Réservation enregistrée.",
-  "creee-connu": "Réservation enregistrée.",
   modifiee: "Réservation modifiée.",
   annulee: "Réservation annulée.",
   "annulee-sans-message": "Réservation annulée. Aucun message n'est envoyé au visiteur.",
@@ -44,6 +43,9 @@ const MESSAGES: Record<string, string> = {
   note: "Note enregistrée dans la fiche.",
   remboursee: "Remboursement fait.",
 };
+
+/** La phrase se relit en entier : le nom, l'événement, le jour, l'heure. */
+const DUREE_PHRASE_MS = 7000;
 
 /** E3.3 à E3.5, E3.8 — La fiche d'une réservation (maquette : reservations/:id). */
 export default async function PageReservation({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]">) {
@@ -60,9 +62,13 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
   const envois = configPourCave(configEnvoi(process.env), cave.demonstration);
   const prevenu = peutPrevenir(cave, v.email);
-  const message = q.fait === "remboursee" && prevenu
+  // La phrase vient de la réservation lue, jamais de l'adresse.
+  const phrase = q.fait === "creee" || q.fait === "creee-connu"
+    ? phraseInscription({ nom: v.nom, titre: r.titreOffre, date: r.date, heure: r.heure, adultes: r.adultes, enfants: r.enfants }, aujourdhui, r.statut === "demandee" ? "demande" : "inscrit").map((s) => s.texte).join("")
+    : undefined;
+  const message = phrase ?? (q.fait === "remboursee" && prevenu
     ? "Remboursement fait. Un message part au visiteur."
-    : messageDe(MESSAGES, q.fait);
+    : messageDe(MESSAGES, q.fait));
   const version = r.modifieeLe?.toISOString();
   // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
@@ -459,7 +465,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           )}
         </aside>
       </div>
-      {message && <Toast key={String(q.fait)} texte={message} />}
+      {message && <Toast key={String(q.fait)} texte={message} duree={phrase ? DUREE_PHRASE_MS : undefined} />}
     </>
   );
 }

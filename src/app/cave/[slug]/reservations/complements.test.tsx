@@ -18,7 +18,7 @@ vi.mock("./saisie-donnees", () => ({
   donneesSaisie: (_: unknown, choix: {offreId?:string; date?:string}) => ({
     offres:["defaut","visite"].map(id=>({id,titre:id,options:[],manques:{},personnesMin:1,personnesMax:12,modePrix:"gratuit"})),
     offreId:choix.offreId ?? "defaut", date:choix.date ?? "2027-01-01", aujourdhui:"2027-01-01",
-    jours:[], ouverts:[], creneaux:["10:00","15:00"].map(heure=>({heure,etat:"ouvert",restantes:10})),
+    creneaux:["10:00","15:00"].map(heure=>({heure,etat:"ouvert",restantes:10})),
   }),
 }));
 

@@ -467,31 +467,6 @@ export function verifierFermeture(f: { du: string; au: string; motif: string }):
 }
 
 /**
- * 5.6 — Les jours que la saisie propose d'un toucher : les `combien` prochains jours où la cave peut encore prendre
- * quelqu'un (ni fermé, ni bloqué, ni passé), de `depuis` à `fin` inclus. `suite` : le jour d'où repartir pour voir
- * les suivants (`null` s'il n'y en a plus avant `fin`). Avant, la liste s'arrêtait à la première semaine et la cave
- * ne voyait pas comment réserver trois mois plus loin.
- */
-export function joursOuverts(
-  offre: OffreCalendrier,
-  offres: OffreCalendrier[],
-  d: Disponibilites,
-  ctx: Contexte,
-  depuis: DateLocale,
-  fin: DateLocale,
-  combien: number,
-): { jours: DateLocale[]; suite: DateLocale | null } {
-  const jours: DateLocale[] = [];
-  for (let jour = depuis; jour <= fin; jour = ajouterJours(jour, 1)) {
-    // Un jour pris dans Outlook ou Google se ferme comme un jour bloqué : sinon la saisie le propose puis le refuse (audit n° 14).
-    if (!creneauxDuJour(offre, jour, offres, d, ctx).some((c) => c.etat !== "ferme" && c.etat !== "bloque" && c.etat !== "externe" && c.etat !== "passe" && !c.horsGrille)) continue;
-    if (jours.length === combien) return { jours, suite: jour };
-    jours.push(jour);
-  }
-  return { jours, suite: null };
-}
-
-/**
  * E2.4 — Les champs d'une fermeture : « au » commence au jour choisi dans « du » (retour 4.3 de Sam),
  * sinon le sélecteur s'ouvrait sur un mois avant la date de début. Un « au » trop tôt suit le début.
  */
