@@ -130,10 +130,10 @@ describe("pas 3 : le résumé des créneaux", () => {
   /** Le résumé, ses espaces insécables lus comme des espaces. */
   const resume = (r: Parameters<typeof resumeCreneaux>[0]) => resumeCreneaux(r).replaceAll("\u00a0", " ");
   it("3 jours, 2 heures, 1 h, 8 places : les jours et les heures, puis la fin du premier", () => {
-    expect(resume({ jours: [4, 5, 6], heures: ["16:00", "10:00"], dureeMinutes: 60, places: 8 })).toBe("Du jeudi au samedi à 10 h et à 16 h. Jusqu'à 8 personnes à chaque fois. Le premier finit à 11 h.");
+    expect(resume({ jours: [4, 5, 6], heures: ["16:00", "10:00"], dureeMinutes: 60, places: 8 })).toBe("Du jeudi au samedi à 10 h et à 16 h. Jusqu'à 8 personnes à chaque fois. Le premier rendez-vous finit à 11 h.");
   });
   it("un seul créneau, une seule place, 1 h 30", () => {
-    expect(resume({ jours: [4], heures: ["10:00"], dureeMinutes: 90, places: 1 })).toBe("Le jeudi à 10 h. 1 personne à chaque fois. Le premier finit à 11 h 30.");
+    expect(resume({ jours: [4], heures: ["10:00"], dureeMinutes: 90, places: 1 })).toBe("Le jeudi à 10 h. 1 personne à chaque fois. Le premier rendez-vous finit à 11 h 30.");
   });
   it("sans jour ou sans heure : on dit quoi faire", () => {
     expect(resumeCreneaux({ jours: [], heures: ["10:00"], dureeMinutes: 60, places: 8 })).toBe("Choisis au moins un jour et une heure pour ouvrir des créneaux.");

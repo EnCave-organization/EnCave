@@ -26,7 +26,7 @@ maj: 2026-12-30
 ## Où
 - Étape 4 d'une offre (`creneaux-saisie.tsx`, deux `ec-well`), `phrase ??` messages actuels.
 - Récapitulatif (`fiche.tsx`, `creneauxRecap`) : `capacite: null`, « Le déroulement » la dit déjà. Le préfixe « Créneaux réguliers · » reste.
-- Premiers pas (`resume-creneaux.ts`) : la phrase, puis « Le premier finit à 11 h. »
+- Premiers pas (`resume-creneaux.ts`) : la phrase, puis « Le premier rendez-vous finit à 11 h. » La durée n'y est plus : l'heure de fin la dit.
 - Disponibilités : la phrase dans un `ec-well` sous la grille et sous la liste ; la consigne devient « Coche les heures de chaque jour. »
 - Retirer `creneauxParSemaine` s'il ne sert plus.
 

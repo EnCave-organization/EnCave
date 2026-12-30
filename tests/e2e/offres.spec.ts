@@ -97,6 +97,11 @@ test("la phrase des créneaux montre une heure cochée de travers, sans déborde
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "Mardi 14:00" }).click();
   await expect(phrase).toHaveText("Le lundi, le mercredi et le vendredi à 10 h et à 16 h. Le mardi à 14 h. Le samedi et le dimanche à 10 h et à 14 h. Jusqu'à 8 personnes à chaque fois.");
+  await cocher("17:30", ["Jeudi", "Dimanche"]);
+  await cocher("18:30", ["Mardi", "Jeudi"]);
+  const longue = (await phrase.textContent())!;
+  expect(longue).toContain("Le jeudi à");
+  expect(longue.length).toBeGreaterThan(210); // tout près du seuil, 230 caractères
   expect(await lignes()).toBeLessThanOrEqual(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
