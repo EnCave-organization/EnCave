@@ -214,7 +214,7 @@ export function SelecteurDate({
   };
   const complet = choisie ? (textes ? ecrire(choisie, textes.locale, JOUR_COMPLET) : premierDuMois(libelleJour(choisie))) : vide;
   /** À l'écran, court (deux champs se partagent une ligne de téléphone) ; l'année seulement quand ce n'est pas la nôtre. */
-  const court = choisie && textes ? ecrire(choisie, textes.locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : choisie ? avecAnnee(libelleJourRelatif(choisie, bornes.aujourdhui), choisie, bornes.aujourdhui) : vide;
+  const court = choisie && textes ? ecrire(choisie, textes.locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : choisie ? avecAnnee(premierDuMois(libelleJourRelatif(choisie, bornes.aujourdhui)), choisie, bornes.aujourdhui) : vide;
   return (
     <span className="sd-champ-boite" ref={boite}>
       <button type="button" className="ec-input sd-champ" aria-haspopup="dialog" aria-label={`${libelle} : ${complet}`} data-vide={choisie ? undefined : ""} onClick={() => (setPose(boite.current?.closest(".hpage") ?? null), setOuvert(true))}>

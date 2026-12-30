@@ -103,7 +103,8 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
   /** En modification, une heure passée ne se choisit pas. */
   sansPasse: boolean;
   surChoix: (choix: Choix) => void;
-  surDoigt: () => void;
+  /** La date touchée, même déjà cochée : la cave vient de la choisir. */
+  surDoigt: (choix: Choix) => void;
   /** Ce jour n'a pas d'horaire : la cave indique l'heure. */
   surAutreHeure: (date: string) => void;
 }) {
@@ -128,7 +129,7 @@ export function ListeDates({ rendezVous, choix, aujourdhui, personnes, sansPasse
       desactivee={sansPasse && r.passe}
       libelle={`${majuscule(quandParle(date, r.heure, aujourdhui))}, ${r.etat ?? libres}`}
       surChoix={() => surChoix({ date, heure: r.heure })}
-      surDoigt={surDoigt}
+      surDoigt={() => surDoigt({ date, heure: r.heure })}
     >
       {contenu}
     </Ligne>

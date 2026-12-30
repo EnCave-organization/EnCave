@@ -42,6 +42,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Une demande sur devis sans date ne peut pas être notée : il faut un jour et une heure (vigneron novice, 30.12) | Nouvelle réservation | Moyen, à voir avec la cave pilote |
 | « Réservation modifiée. » ne redit pas le nouveau jour, et le message de fin ne dit pas si le client a reçu quelque chose (vigneron novice, 30.12) | Fiche d'une réservation | Petit |
 | Le titre de la fiche déborde à 390 px avec un prénom d'une trentaine de lettres sans espace (30.12) | Fiche d'une réservation | Rare, petit |
+| Coupure pendant un envoi, puis un autre client inscrit sur un autre créneau, puis le premier ressaisi : doublon possible si son envoi était arrivé. L'écran l'avait dit, avec un lien (relecture de la PR 248, 30.12) | Nouvelle réservation | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.

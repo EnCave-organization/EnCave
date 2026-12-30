@@ -27,7 +27,7 @@ statut: en cours
 9. **Liste d'événements à plat**, dans l'ordre actuel. Plus de `<select>` ni de groupe.
 10. **Message en texte simple, 7 secondes** : `Toast` reçoit une `duree` facultative.
 11. **Le repli est décidé par la page** : prop `etape` (« tout », « quand », « fait »). C'est du style sous 900 px ; sans effet à l'ordinateur.
-12. **Next garde l'écran quitté.** Arriver avec un autre `o`, `d` ou `h` ouvre une saisie neuve sur ce rendez-vous ; revenir à la même adresse garde la saisie en cours. La clé d'un envoi resté sans réponse survit au changement de créneau, pour ne jamais faire de doublon.
+12. **Next garde l'écran quitté.** Arriver avec un autre `o`, `d` ou `h` ouvre une saisie neuve sur ce rendez-vous ; revenir à la même adresse, sans être passé par une autre, garde la saisie en cours. La clé d'un envoi resté sans réponse survit au changement de créneau, pour ne jamais faire de doublon.
 13. **Bouton gris faute de jour ou d'heure** : une ligne sous le total le dit (« Il manque le jour et l'heure. »).
 
 ## Étape 1 : les mots et les rendez-vous (rien de visible)

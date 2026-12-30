@@ -267,6 +267,21 @@ describe("le jour que la cave a choisi elle-même", () => {
     cepages();
     expect(poste()).toMatchObject({ offre: "cepages", date: "2027-01-02" });
   });
+  it("la date proposée, touchée alors qu'elle est déjà cochée, se garde aussi", () => {
+    render(saisie(donnees({ offreId: "cepages" }))); // le samedi 2 est proposé, sans choix de la cave
+    fireEvent.click(date(/^Samedi 2\sjanvier à\s10\sh/).closest("label")!);
+    fireEvent.click(evenementNomme("Dégustation dans les vignes"));
+    expect(poste()).toMatchObject({ offre: "vignes", date: "2027-01-02" });
+    cepages();
+    expect(poste()).toMatchObject({ offre: "cepages", date: "2027-01-02", heure: "10:00" });
+  });
+  it("retoucher une heure tapée, déjà cochée, ne l'efface pas", () => {
+    render(saisie(parDefaut()));
+    taper("11:00");
+    fireEvent.click(date(/11\sh, hors horaire/).closest("label")!);
+    visite();
+    expect(poste()).toMatchObject({ date: "2026-12-30", heure: "11:00", libre: "oui" });
+  });
   it("une heure tapée sur le jour proposé choisit ce jour", () => {
     render(saisie(parDefaut()));
     taper("11:00");
@@ -323,7 +338,7 @@ describe("le premier du mois se dit « 1er »", () => {
   });
   it("dans le champ d'une offre sur demande", () => {
     render(saisie(donnees({ offreId: "sortie", date: "2027-01-01", creneaux: [] })));
-    expect(screen.getByRole("button", { name: "Date : Vendredi 1er janvier" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Date : Vendredi 1er janvier" })).toHaveTextContent(/^Ven\. 1er janv\. 2027$/);
   });
   it("dans l'alerte de doublon", async () => {
     vi.mocked(chercherVisiteur).mockResolvedValueOnce({ envoi: false, nom: "Jean Rey", langue: "fr", doublons: [{ id: "r", offreId: "sortie", titreOffre: "Sortie", heure: "10:00", personnes: 2 }] });

@@ -477,6 +477,12 @@ function Formulaire({
     setVoulue(true);
     setLibre(false);
   };
+  /** Une date déjà cochée se touche aussi : c'est un choix, et une heure tapée reste. */
+  const confirmer = (c: Choix) => {
+    choisirJour(c.date);
+    setVoulue(true);
+    passerA("fait");
+  };
   const taperHeure = (h: string, jour = date) => {
     prendre({ date: jour, heure: h });
     setLibre(!offre?.surDemande);
@@ -587,7 +593,7 @@ function Formulaire({
               {horsHoraire && <input type="hidden" name="libre" value="oui" />}
               <fieldset className="ec-field nr-quand">
                 <legend className="ec-label">Prochaines dates</legend>
-                <ListeDates rendezVous={lignes} choix={{ date, heure }} aujourdhui={donnees.aujourdhui} personnes={n} sansPasse={!!edition} surChoix={prendre} surDoigt={() => passerA("fait")} surAutreHeure={(d) => setFeuille({ heurePour: d })} />
+                <ListeDates rendezVous={lignes} choix={{ date, heure }} aujourdhui={donnees.aujourdhui} personnes={n} sansPasse={!!edition} surChoix={prendre} surDoigt={confirmer} surAutreHeure={(d) => setFeuille({ heurePour: d })} />
               </fieldset>
               <div className="nr-autres">
                 <button type="button" className="ec-btn ec-btn--quiet" aria-haspopup="dialog" onClick={() => setFeuille("date")}>
