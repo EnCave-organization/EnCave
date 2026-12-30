@@ -35,6 +35,12 @@ describe("créneaux réguliers : les jours et les heures en une phrase", () => {
     expect(reguliers(grille("2 3 4 6|10:00 16:00", "5|16:00"))).toBe("Du mardi au jeudi et le samedi à 10 h et à 16 h. Le vendredi à 16 h.");
   });
 
+  it("une seule heure retirée d'une grille chargée se voit encore", () => {
+    expect(reguliers(grille("2 4|10:00 15:00", "3|15:00", "5 6|10:00 15:00 17:00"), 12)).toBe(
+      "Le mardi et le jeudi à 10 h et à 15 h. Le mercredi à 15 h. Le vendredi et le samedi à 10 h, à 15 h et à 17 h. Jusqu'à 12 personnes à chaque fois.",
+    );
+  });
+
   it("l'ordre et les doublons ne changent rien", () => {
     expect(reguliers(grille("7|10:00", "6|16:00 10:00 16:00", "5|10:00 16:00"))).toBe("Le vendredi et le samedi à 10 h et à 16 h. Le dimanche à 10 h.");
   });
@@ -53,17 +59,17 @@ describe("créneaux réguliers : les jours et les heures en une phrase", () => {
     expect(reguliers(grille("6|10:00"), capacite)).toBe(phrase);
   });
 
-  const chargee = ["2|10:00 11:00 14:00", "3|10:00 14:00", "4|10:00 16:30", "6|10:00 11:00 14:00 16:30", "7|10:00"];
+  const chargee = ["2|10:30 11:30 14:30", "3|10:30 14:30 16:30", "4|10:30 16:30 17:30", "6|10:30 11:30 14:30 16:30", "7|10:30 11:30 16:30"];
   it("trop longue : le compte et les jours", () => {
-    expect(reguliers(grille(...chargee, "5|11:00 14:00"), 8)).toBe("14 rendez-vous par semaine, du mardi au dimanche. Jusqu'à 8 personnes à chaque fois.");
+    expect(reguliers(grille(...chargee, "5|11:00 14:00"), 8)).toBe("18 rendez-vous par semaine, du mardi au dimanche. Jusqu'à 8 personnes à chaque fois.");
   });
   it("trop longue sans le vendredi : la plage ne couvre jamais un jour fermé", () => {
-    expect(reguliers(grille(...chargee))).toBe("12 rendez-vous par semaine, du mardi au jeudi, le samedi et le dimanche.");
+    expect(reguliers(grille(...chargee))).toBe("16 rendez-vous par semaine, du mardi au jeudi, le samedi et le dimanche.");
   });
   it("trop longue, ouverte sept jours", () => {
-    expect(reguliers(grille(...chargee, "1|08:00", "5|11:00 14:00"))).toBe("15 rendez-vous par semaine, tous les jours.");
+    expect(reguliers(grille(...chargee, "1|08:00", "5|11:00 14:00"))).toBe("19 rendez-vous par semaine, tous les jours.");
   });
-  it("aucune grille ne dépasse la longueur tenue en trois lignes", () => {
+  it("aucune grille ne dépasse la longueur tenue en cinq lignes", () => {
     for (const heures of ["10:05", "10:05 11:35", "10:05 11:35 14:05 15:35 17:05 18:35"])
       for (const jours of ["1 3 5 7", "1 2 3 4 5 6 7"]) expect(reguliers(grille(`${jours}|${heures}`, "2|08:15", "4|09:45"), 500)!.length).toBeLessThanOrEqual(LONGUEUR_MAX_PHRASE);
   });

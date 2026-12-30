@@ -16,11 +16,12 @@ export type RendezVous = {
 };
 
 /**
- * Trois lignes à 390 px. Mesuré le 30.12.2026 sur 40 000 phrases, dans le `.ec-well` de l'étape 4 d'une offre et dans celui
- * des Disponibilités (318 px de large tous les deux) : la première phrase qui prend quatre lignes a 137 caractères.
- * Plus bas, la forme courte cacherait des grilles mal cochées : c'est pour elles que la phrase existe.
+ * Cinq lignes à 390 px. Mesuré le 30.12.2026 sur 20 000 phrases, dans le `.ec-well` des Disponibilités (318 px de large,
+ * comme à l'étape 4 d'une offre) : la première phrase qui prend six lignes a 234 caractères.
+ * À trois lignes (135), retirer une seule heure à la dégustation de la démo passait à la forme courte, « 11 rendez-vous
+ * par semaine, du mardi au samedi » : elle cachait justement l'heure mal cochée, pour laquelle la phrase existe.
  */
-export const LONGUEUR_MAX_PHRASE = 135;
+export const LONGUEUR_MAX_PHRASE = 230;
 
 const enumerer = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} et ${xs.at(-1)}` : xs[0]);
 const aCesHeures = (heures: HeureLocale[]) => enumerer(heures.map((h) => `à\u00a0${heureParlee(h)}`));

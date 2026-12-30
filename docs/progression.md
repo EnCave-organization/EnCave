@@ -35,7 +35,7 @@ maj: 2026-12-30
 **Agents**
 - [x] **Séparer encave.ch et le dev** (D-166, D-167) : fait avec Sam le 27.12.2026. La pause des merges est levée. Mettre en production : [[technique/separation-prod-dev]], « Ensuite ».
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est fait (maquette validée par Sam le 29.12.2026, D-194). « Parler d'événements plutôt que d'heures » : « Nouvelle réservation » est codée d'après la maquette validée par Sam (D-197) ; l'agenda et la création d'offre en sont encore à l'heure. Restent l'aide qui répond à tout, et un accès bien visible à « EnCave sur son site ».
+- [ ] **Correctifs du test de Sam (28.12.2026)** : lots 1 et 2 faits (D-179, D-180), un second test court pour Sam. Lot 3, maquette d'abord : « prévenir les clients d'une fermeture » est fait (maquette validée par Sam le 29.12.2026, D-194). « Parler d'événements plutôt que d'heures » : « Nouvelle réservation » est codée d'après la maquette validée par Sam (D-197), et l'offre dit ses rendez-vous en une phrase ; l'agenda nomme déjà l'événement sur chaque carte. Restent l'aide qui répond à tout, et un accès bien visible à « EnCave sur son site ».
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. La suite est la v2 ([[produit/v2]], D-181) : rien à coder avant les retours de la première cave.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -149,6 +149,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 30.12.2026 — L'offre dit ses rendez-vous en une phrase
+- Quand elle règle ses horaires, la cave lit « Le vendredi et le samedi à 10 h et à 16 h. Le dimanche à 10 h. » au lieu de « 5 créneaux par semaine » : un jour mal coché se voit. Nouvelle offre, récapitulatif, premiers pas et Disponibilités.
+- Corrigé en passant : à 390 px, les champs date et heure d'un événement se touchaient et débordaient.
+- Supposé, pas observé : qu'un vigneron relise cette phrase. À regarder avec la première cave.
+
 ### 30.12.2026 — Une option choisie ne se perd plus
 - Quand la cave enregistre une offre, ses options inchangées gardent leur identifiant : le visiteur ou la cave qui en a coché une juste avant la garde. Un autre nom ou un autre prix, c'est une nouvelle option, à choisir de nouveau.
 - Trouvé en chemin : « Nouvelle réservation » enregistrait la visite sans l'option quand l'offre avait changé pendant l'appel, sans rien dire. L'écran le dit maintenant et garde la saisie. La relecture a trouvé deux autres chemins (écran quitté puis repris, session expirée) : ils préviennent aussi.
@@ -166,14 +171,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - « Nouvelle réservation » redessinée : l'événement, puis une de ses dates, et une phrase à relire au client (`docs/maquettes/nouvelle-reservation/`). Sam l'a validée telle quelle le soir même.
 - Leçon : la phrase de Sam était coupée dans le dépôt, et le premier cadrage visait le mauvais écran (la création d'une offre). Avant de cadrer un retour de Sam, relire ses mots entiers dans les réponses de sa page de test.
 
-### 29.12.2026 — Une cave validée est prévenue, un paiement interrompu se reprend
-- « Valider la cave » envoie un e-mail à la cave et fait partir ses messages retenus. Avant, elle n'apprenait rien.
-- Le visiteur qui dépasse les 15 minutes de paiement peut reprendre sa réservation s'il reste de la place (D-195). Une date d'événement n'est plus bloquée jusqu'au soir par un paiement abandonné. Pas essayé : une vraie page Stripe.
-- Retiré des points ouverts : `/#prix`, qui s'ouvre au bon endroit depuis la nouvelle page d'accueil.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 29.12.2026 — Une cave validée reçoit un e-mail et ses messages retenus partent ; un paiement interrompu se reprend s'il reste de la place (D-195). Pas essayé : une vraie page Stripe.
 - 29.12.2026 — L'accueil refait autour de l'agent (D-185, D-192, D-193) et mis en production à 17 h 33 (PR 243) ; la v2 devient la vente après la visite (D-187, D-188) ; la suite a sa roadmap et son backlog ([[produit/suite-agents]], D-191). Avis d'agents IA : appeler trois caves d'abord (D-190, [avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2)), retirer Domaine à 390 CHF et deux phrases trop fortes, « e-mail et WhatsApp au même endroit » et « Mon bureau tourne sans moi ». Trois constats avant la première cave : e-mails en réel, savoir si la dictée d'offre est dans Essentiel, et le code ne distingue pas encore les formules. Offre étoffée : [le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr).
 - 29.12.2026 — L'écran avertit de deux visites de la même offre qui se chevauchent, sans rien bloquer ; un paiement en ligne abandonné ne fait plus croire à un doublon.
 - 29.12.2026 — Sept personas à appeler pour un avis (D-189, [[recherche/personas]]), dont trois agents inspirés d'entrepreneurs, d'après leurs vidéos et publications seulement.

@@ -340,7 +340,7 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .recap .line .t span{color:var(--ink-2)}
 
 /* Créneaux d'une nouvelle offre */
-.optadd > .sd-champ-boite{flex:1 1 150px}
+.optadd > .sd-champ-boite{flex:1 1 150px;min-width:max-content}
 .cr-ajout{justify-self:start}
 .creneaux-saisie .ec-well{margin:0}
 .cr-raccourcis{display:flex;flex-wrap:wrap;gap:var(--space-2)}

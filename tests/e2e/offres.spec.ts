@@ -71,7 +71,7 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await expect(ligne.getByText("DE", { exact: true })).toHaveCount(0);
 });
 
-test("la phrase des créneaux la plus longue tient en trois lignes ; au-delà, elle donne le compte et les jours", async ({ page }) => {
+test("la phrase des créneaux montre une heure cochée de travers, sans déborder du téléphone", async ({ page }) => {
   await page.goto(`${CAVE}/nouvelle`);
   await page.getByLabel("Titre", { exact: true }).fill(`Longue phrase e2e ${Date.now()}`);
   await page.getByRole("button", { name: "Continuer" }).click();
@@ -96,8 +96,9 @@ test("la phrase des créneaux la plus longue tient en trois lignes ; au-delà, e
   expect(await lignes()).toBe(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "Mardi 14:00" }).click();
-  await expect(phrase).toHaveText("11 rendez-vous par semaine, du lundi au mercredi et du vendredi au dimanche. Jusqu'à 8 personnes à chaque fois.");
-  expect(await lignes()).toBeLessThanOrEqual(3);
+  await expect(phrase).toHaveText("Le lundi, le mercredi et le vendredi à 10 h et à 16 h. Le mardi à 14 h. Le samedi et le dimanche à 10 h et à 14 h. Jusqu'à 8 personnes à chaque fois.");
+  expect(await lignes()).toBeLessThanOrEqual(5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test("l'allemand écrit après la publication : le message le dit, et le visiteur lit le titre allemand", async ({ page }) => {

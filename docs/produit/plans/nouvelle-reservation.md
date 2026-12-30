@@ -2,7 +2,7 @@
 type: plan
 epic: E3.1 (sujet P2)
 maj: 2026-12-30
-statut: en cours
+statut: fait
 ---
 
 # Plan : « Nouvelle réservation », on choisit un événement puis sa date
