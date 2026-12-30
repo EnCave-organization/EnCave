@@ -4,7 +4,7 @@ import { AttenteEnvoi } from "@/composants/attente";
 import { Logo } from "@/composants/logo";
 import { Toast } from "@/composants/toast";
 import { trouverCave } from "@/db/offres";
-import { cavesAValider, type CaveAValider } from "@/db/validation";
+import { cavesAValider, inscritDe, type CaveAValider } from "@/db/validation";
 import { PAGE_VALIDER } from "@/domaine/connexion/regles";
 import { quandInscrite } from "@/domaine/inscription/validation";
 import { peutValiderCaves } from "@/lib/alertes";
@@ -72,6 +72,20 @@ async function MessageRetour({ slug }: { slug: string }) {
   );
 }
 
+/** L'e-mail « ta cave est validée » n'est pas parti : ça reste affiché, car la cave attend cette réponse. */
+async function CourrielPasParti({ slug }: { slug: string }) {
+  const inscrit = await inscritDe(slug);
+  if (!inscrit) return null;
+  return (
+    <div className="banner banner--attention" role="alert">
+      <span className="t">
+        <b>{inscrit.nom} ne sait pas encore qu&apos;elle est validée.</b> L&apos;e-mail n&apos;est pas parti.{" "}
+        {inscrit.email ? <>Écris-lui à <a href={`mailto:${inscrit.email}`}>{inscrit.email}</a>.</> : "Elle n'a pas d'adresse : appelle-la."}
+      </span>
+    </div>
+  );
+}
+
 /** Les caves inscrites qui attendent d'être vérifiées (D-125). Seule la boîte des alertes d'EnCave y entre. */
 export default async function PageValider({ searchParams }: PageProps<"/valider">) {
   const q = await searchParams;
@@ -106,6 +120,7 @@ export default async function PageValider({ searchParams }: PageProps<"/valider"
             ? "Appelle au numéro du site de la cave ou de l'annuaire. Une fois validée, sa page est en ligne et ses messages partent."
             : "Aucune cave n'attend. Tu reçois un e-mail dès qu'une cave s'inscrit."}
         </p>
+        {q.fait === "validee" && q.erreur === "courriel" && typeof q.plus === "string" && <CourrielPasParti slug={q.plus} />}
         {caves.map((c) => (
           <Carte key={c.slug} cave={c} maintenant={maintenant} />
         ))}

@@ -751,7 +751,7 @@ function Formulaire({
           )}
 
           {options.length > 0 && (
-            <details className="ec-field" open={!!edition}>
+            <details className="ec-field" open={!!edition || etat.erreur === MESSAGES_RESERVATION.options}>
               <summary className="ec-label lnk">Options</summary>
               <div className="nb-options">
                 {options.map((o) => (

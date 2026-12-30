@@ -149,6 +149,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 30.12.2026 — Une option choisie ne se perd plus
+- Quand la cave enregistre une offre, ses options inchangées gardent leur identifiant : le visiteur ou la cave qui en a coché une juste avant la garde. Un autre nom ou un autre prix, c'est une nouvelle option, à choisir de nouveau.
+- Trouvé en chemin : « Nouvelle réservation » enregistrait la visite sans l'option quand l'offre avait changé pendant l'appel, sans rien dire. L'écran le dit maintenant et garde la saisie.
+- `/valider` affiche un avertissement qui reste quand l'e-mail « ta cave est validée » n'est pas parti.
+
 ### 30.12.2026 — Inscrire quelqu'un à un événement : le code
 - « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; une phrase dit ce qui va être inscrit et revient dans le message de fin (D-197). « Modifier » prend la même liste de dates.
 - Trouvé à la relecture et corrigé : en modification, une heure pouvait partir sur le mauvais jour ; en revenant de l'agenda, l'ancien créneau restait. Pas vérifié : un vrai téléphone, un lecteur d'écran.
@@ -166,22 +171,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Le visiteur qui dépasse les 15 minutes de paiement peut reprendre sa réservation s'il reste de la place (D-195). Une date d'événement n'est plus bloquée jusqu'au soir par un paiement abandonné. Pas essayé : une vraie page Stripe.
 - Retiré des points ouverts : `/#prix`, qui s'ouvre au bon endroit depuis la nouvelle page d'accueil.
 
-### 29.12.2026 — L'accueil autour de l'agent, l'offre et les prix revus
-- Première version de la nouvelle page, jugée par quatre agents experts, remplacée le jour même par celle de D-193 (D-185). Plus de « Sam » ni de rappel. Rien ne change dans l'application.
-- Concurrents ratés par nos études : anny, Wineriz, Lueira ([[hypotheses]]). Offre et prix analysés par cinq agents, réponse de Sam attendue (D-186).
-- Vendre des bouteilles après la visite : maquette cliquable faite, essai à la main écrit, rien de codé (D-187).
-- La v2 change : la vente après la visite et l'alerte en font le cœur, le reste vient après ([[produit/v2]], D-188).
-- Roadmap jugée par trois agents « entrepreneurs » : rencontrer trois caves passe en premier, la vente se juge en francs (D-190).
-- Les mêmes trois agents ont vu les écrans et les prix : 3 sur 5 pour le marché, 2 sur 5 pour la capacité tant qu'aucune cave n'est appelée ([avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2)). Ils veulent retirer Domaine à 390 CHF et deux phrases trop fortes : « e-mail et WhatsApp au même endroit », « Mon bureau tourne sans moi ».
-- La nouvelle page d'accueil est codée d'après la maquette validée par Sam (D-193) : vrais écrans, ce que l'IA fait, soirs de bureau à compter, cinq premières caves.
-- Mise en production à 17 h 33 (PR 243, PR 228 à 242, aucune migration) : nouvelle page d'accueil, film, rappel des demandes, paiements abandonnés, alerte de panne. Contrôlée sur encave.ch à 390 et 1280 px, `/api/etat` compris. Les PR 238 et 241 restent sur le dev.
-- La suite a sa roadmap et son backlog ([[produit/suite-agents]], D-191), et sa section sur la roadmap en ligne. Page d'accueil de la v1 redessinée avec les vrais écrans (`docs/maquettes/landing/v6/`), relue par trois agents IA ; offre des cinq premières caves affichée (D-192). Trois constats avant la première cave : e-mails en réel, savoir si la dictée d'offre est dans Essentiel, et le code ne distingue pas encore les formules.
-- La suite EnCave en détail et en vidéo, à la demande de Sam : photo, phrases et litres essayés sur des exemples inventés, limites écrites, ordre de construction et trame de la première visite ([l'analyse](https://claude.ai/artifact/RaSurWGja4VY8PgYnH5Nvt)). H-55 et H-56 ajoutées, Valvin ajouté aux concurrents.
-- Brainstorm en deux tours pour étoffer l'offre, à la demande de Sam : une seule promesse, faire racheter du vin ; ses idées gardées, changées ou écartées, et le premier essai à la main ([le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr), avis d'agents IA).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 29.12.2026 — L'accueil refait autour de l'agent (D-185, D-192, D-193) et mis en production à 17 h 33 (PR 243) ; la v2 devient la vente après la visite (D-187, D-188) ; la suite a sa roadmap et son backlog ([[produit/suite-agents]], D-191). Avis d'agents IA : appeler trois caves d'abord (D-190, [avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2)), retirer Domaine à 390 CHF et deux phrases trop fortes, « e-mail et WhatsApp au même endroit » et « Mon bureau tourne sans moi ». Trois constats avant la première cave : e-mails en réel, savoir si la dictée d'offre est dans Essentiel, et le code ne distingue pas encore les formules. Offre étoffée : [le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr).
 - 29.12.2026 — L'écran avertit de deux visites de la même offre qui se chevauchent, sans rien bloquer ; un paiement en ligne abandonné ne fait plus croire à un doublon.
 - 29.12.2026 — Sept personas à appeler pour un avis (D-189, [[recherche/personas]]), dont trois agents inspirés d'entrepreneurs, d'après leurs vidéos et publications seulement.
 - 29.12.2026 — Prévenir les visiteurs d'une fermeture, maquette validée par Sam puis codée (D-194). Pas vérifié : une vraie boîte e-mail, l'allemand et l'anglais par un natif.

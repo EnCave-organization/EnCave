@@ -169,6 +169,8 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
       new Date(),
     );
   });
+  // Le formulaire reste ouvert avec la saisie, et reçoit les options d'aujourd'hui.
+  if (refus?.erreur === MESSAGES_RESERVATION.options) actualiser(slug);
   if (refus) return refus;
   actualiser(slug);
   redirect(`${fiche(slug, creee!.id)}?fait=${creee!.deja ? "deja" : creee!.nomFiche ? "creee-connu" : "creee"}`);

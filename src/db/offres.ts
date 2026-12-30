@@ -2,7 +2,7 @@
  * Lire et écrire les offres d'une cave (E1). Tout passe par `avecCave()` :
  * une cave ne voit et ne modifie jamais les offres d'une autre.
  */
-import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
 import { caves, journal, offreDates, offreHoraires, offreOptions, offrePhotos, offreTextes, offres, offresIncompatibles } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
@@ -14,6 +14,7 @@ import {
   appliquerTraductions,
   optionsChangees,
   copieDeOffre,
+  garderIdentifiants,
   languesAPublier,
   nouvelleOffre,
   retirerLangues,
@@ -129,11 +130,14 @@ async function ecrireTextesEtOptions(tx: Transaction, caveId: string, offreId: s
   if (o.textes.length) {
     await tx.insert(offreTextes).values(o.textes.map((t) => ({ ...t, offreId, caveId })));
   }
-  await tx.delete(offreOptions).where(eq(offreOptions.offreId, offreId));
+  // Une option gardée est mise à jour, pas recréée : une réservation en cours de saisie désigne encore la bonne.
+  const gardees = o.options.flatMap((op) => (op.id ? [op.id] : []));
+  await tx.delete(offreOptions).where(and(eq(offreOptions.offreId, offreId), gardees.length ? notInArray(offreOptions.id, gardees) : undefined));
   if (o.options.length) {
     await tx
       .insert(offreOptions)
-      .values(o.options.map((op, position) => ({ offreId, caveId, nom: op.nom, prixCentimes: op.prixCentimes, position })));
+      .values(o.options.map((op, position) => ({ id: op.id ?? crypto.randomUUID(), offreId, caveId, nom: op.nom, prixCentimes: op.prixCentimes, position })))
+      .onConflictDoUpdate({ target: offreOptions.id, set: { nom: sql`excluded.nom`, prixCentimes: sql`excluded.prix_centimes`, position: sql`excluded.position` } });
   }
 }
 
@@ -182,7 +186,7 @@ function appliquerSaisie(o: Offre, s: OffreSaisie): Offre {
     infosPratiques: s.infosPratiques,
     // Un lieu ou des noms d'options changés en français font relire ses traductions, comme le titre et la description.
     textes: appliquerTraductions(o.textes, appliquerTexteFrancais(o.textes, s.titre, s.description, o.lieu !== s.lieu || optionsChangees(o.options, s.options)), s.traductions),
-    options: s.options,
+    options: garderIdentifiants(o.options, s.options),
   };
 }
 

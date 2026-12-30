@@ -644,6 +644,19 @@ it("refuse une ancienne option et ne revalorise pas les remarques au tarif du jo
   expect(await lire()).toMatchObject({ montantCentimes: 8600, options: [{ nom:"Planchette", quantite:2, prixCentimes:1800 }] });
 });
 
+it("une option changée pendant l'appel : refus clair, jamais une réservation sans l'option demandée", async () => {
+  const date = "2027-01-20";
+  const [option] = (await lireOffre(caveA.id, degustation, b))!.options;
+  const s = saisie({ date, nom: "Options changées", options: [{ optionId: option.id!, quantite: 2 }] });
+  await avecCave(caveA.id, (tx) => tx.update(offreOptions).set({ id: crypto.randomUUID() }).where(eq(offreOptions.id, option.id!)), b);
+  expect(await refus(creerReservation(caveA, s, MAINTENANT, b))).toBe(MESSAGES_RESERVATION.options);
+  const liste = await chargerListe(caveA.id, { filtre: "toutes", q: "Options changées" }, MAINTENANT, "2026-12-01", b);
+  expect(liste.lignes).toEqual([]);
+  // Une option laissée à zéro ne gêne personne.
+  await creerReservation(caveA, { ...s, options: [{ optionId: option.id!, quantite: 0 }] }, MAINTENANT, b);
+  await avecCave(caveA.id, (tx) => tx.update(offreOptions).set({ id: option.id! }).where(eq(offreOptions.offreId, degustation)), b);
+});
+
 it("note les deux motifs d’une saisie forcée dans la fiche", async () => {
   const date = "2027-01-26";
   await ajouterFermeture(caveA.id, { du: date, au: date, motif: "Repos" }, b);

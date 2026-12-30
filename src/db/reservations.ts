@@ -316,7 +316,10 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
   const o = await offreVerrouillee(tx, s.offreId);
   const { forcee, fermetureEtDepassement } = await controlerPlace(tx, cave, o, s.date, s.heure, s.adultes + s.enfants, s.forcer, maintenant, { passeConfirme: s.passeConfirme, heureLibre: s.heureLibre });
   const langue = s.langue as Langue;
-  const options = await optionsChoisies(tx, o.id, s.options.map(c => ({ ...c, quantite: quantiteOption(c.quantite, s.adultes + s.enfants) })));
+  const voulues = s.options.map(c => ({ ...c, quantite: quantiteOption(c.quantite, s.adultes + s.enfants) })).filter((c) => c.quantite > 0);
+  const options = await optionsChoisies(tx, o.id, voulues);
+  // L'offre a été enregistrée pendant l'appel : jamais de réservation amputée en silence, comme en ligne.
+  if (options.length < voulues.length) refuser(MESSAGES_RESERVATION.options);
   const surDevis = o.modePrix === "sur_devis";
   const { id: visiteurId, nomFiche } = await visiteurPour(tx, cave.id, s, langue);
   const [r] = await tx

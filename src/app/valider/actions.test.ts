@@ -6,8 +6,7 @@ vi.mock("@/db/client", () => ({ base: () => "base" }));
 vi.mock("@/db/connexion", () => ({ fermerSession: vi.fn() }));
 vi.mock("@/db/validation", () => ({ deciderInscription: vi.fn(async () => true), inscritDe: vi.fn(async () => ({ caveId: "id-mazot", nom: "Mazot", email: "marie@mazot.ch" })) }));
 vi.mock("@/app/envois", () => ({ envoyerBientot: vi.fn() }));
-vi.mock("./courriel", () => ({ prevenirCaveValidee: vi.fn() }));
-vi.mock("next/server", () => ({ after: (f: () => void) => f() }));
+vi.mock("./courriel", () => ({ prevenirCaveValidee: vi.fn(async () => true) }));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: (u: string) => { throw new Error(`vers ${u}`); } }));
 
@@ -50,4 +49,10 @@ it("valider fait partir les messages retenus et prévient la cave, une seule foi
   await expect(annulerValidation("mazot")).rejects.toThrow("vers /valider");
   expect(envoyerBientot).toHaveBeenCalledOnce();
   expect(prevenirCaveValidee).toHaveBeenCalledOnce();
+});
+
+it("l'e-mail n'est pas parti : la cave est validée, et la page le dira", async () => {
+  e.email = "alertes@encave.ch";
+  vi.mocked(prevenirCaveValidee).mockResolvedValueOnce(false);
+  await expect(validerCave("mazot")).rejects.toThrow("vers /valider?fait=validee&plus=mazot&erreur=courriel");
 });
