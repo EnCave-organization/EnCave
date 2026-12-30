@@ -2,10 +2,13 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import PageReservation from "./[id]/page";
 import { lireReservation } from "@/db/reservations";
+import { caveOu404 } from "../donnees";
+import { peutPrevenir } from "./envoi";
 
 // Après l'enregistrement, le message redit la phrase. Elle vient de la réservation lue, jamais de l'adresse.
 vi.mock("next/navigation", () => ({ useRouter: () => ({}), notFound: () => { throw new Error("404"); } }));
-vi.mock("../donnees", () => ({ caveOu404: () => ({ acces: { role: "proprietaire" } }) }));
+vi.mock("../donnees", () => ({ caveOu404: vi.fn(async () => ({ acces: { role: "proprietaire" } })) }));
+vi.mock("./envoi", () => ({ peutPrevenir: vi.fn(() => false) }));
 vi.mock("./actions", () => ({ accepter: vi.fn(), chiffrer: vi.fn(), confirmer: vi.fn(), presence: vi.fn(), rembourser: vi.fn() }));
 vi.mock("../aujourdhui/actions", () => ({ noteDuJour: vi.fn() }));
 vi.mock("@/db/reservations", () => ({ lireReservation: vi.fn() }));
@@ -43,10 +46,28 @@ it("« déjà enregistrée » garde son bandeau, sans message", async () => {
   expect(message()).toBeUndefined();
 });
 it("les autres messages durent comme avant", async () => {
-  await ouvrir({ fait: "modifiee" });
-  expect(message()).toBe("Réservation modifiée.");
+  await ouvrir({ fait: "inchangee" });
+  expect(message()).toBe("Rien n'a changé.");
   act(() => void vi.advanceTimersByTime(4300));
   expect(message()).toBeUndefined();
+});
+it.each([
+  ["a_prevenir", true, "validee", "Un message part au visiteur."],
+  ["a_prevenir", false, "validee", "Rien ne lui est envoyé : préviens-le toi-même."],
+  ["a_prevenir", false, "en_attente", "Le message au visiteur partira une fois ta cave validée."],
+  ["modifiee", true, "validee", "Rien n'est envoyé au visiteur."],
+])("« %s », envoi possible %s, cave %s : le nouveau jour, puis « %s »", async (fait, envoi, validation, fin) => {
+  vi.mocked(peutPrevenir).mockReturnValue(envoi);
+  vi.mocked(caveOu404).mockResolvedValue({ validation, acces: { role: "proprietaire" } } as never);
+  lue({ visiteur: { nom: "Laura Bonvin", email: "laura@example.com" } });
+  await ouvrir({ fait });
+  expect(message()).toBe(`C'est modifié : Laura Bonvin, samedi 9 janvier à 10 h, 2 personnes. ${fin}`);
+});
+it("cave en attente, visiteur sans e-mail : c'est à la cave de prévenir", async () => {
+  vi.mocked(peutPrevenir).mockReturnValue(false);
+  vi.mocked(caveOu404).mockResolvedValue({ validation: "en_attente", acces: { role: "proprietaire" } } as never);
+  await ouvrir({ fait: "a_prevenir" });
+  expect(message()).toMatch(/préviens-le toi-même\.$/);
 });
 it("la réservation d'une autre cave : 404", async () => {
   vi.mocked(lireReservation).mockResolvedValue(null as never);

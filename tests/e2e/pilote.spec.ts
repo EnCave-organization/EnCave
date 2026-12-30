@@ -35,11 +35,11 @@ for (const width of [390, 1440]) {
     test("les réglages et TWINT", async ({ page }) => {
       await page.goto(cave + "/reglages/site");
       if (width === 390) {
-        const choix = page.getByRole("button", { name: "Réglages : Module du site" });
+        const choix = page.getByRole("button", { name: "Réglages : Sur ton site" });
         await verifier(page, ".reglages-choix", ".reglages-choix");
         await choix.press("Enter");
         await verifier(page, "dialog", "dialog a,dialog button");
-        await expect(page.locator('dialog [aria-current="page"]')).toHaveText("Module du site");
+        await expect(page.locator('dialog [aria-current="page"]')).toHaveText("Sur ton site");
         await page.keyboard.press("Tab");
         await expect(page.locator("dialog a").first()).toBeFocused();
         await page.keyboard.press("Escape");
@@ -131,13 +131,13 @@ test("les liens restent accessibles avant hydratation puis le sélecteur prend l
     await route.continue();
   });
   const liens = page.getByRole("navigation", { name: "Réglages", exact: true });
-  const bouton = page.getByRole("button", { name: "Réglages : Module du site" });
+  const bouton = page.getByRole("button", { name: "Réglages : Sur ton site" });
   const contenu = page.locator(".reglages-module");
   let avant: number;
   try {
     await page.goto(cave + "/reglages/site", { waitUntil: "commit" });
     await expect(liens).toBeVisible();
-    await expect(liens.getByRole("link", { name: "Module du site" })).toHaveAttribute("aria-current", "page");
+    await expect(liens.getByRole("link", { name: "Sur ton site" })).toHaveAttribute("aria-current", "page");
     const paiement = liens.getByRole("link", { name: "Paiement", exact: true });
     await expect(paiement).toHaveAttribute("href", cave + "/reglages/paiement");
     await paiement.click({ trial: true });

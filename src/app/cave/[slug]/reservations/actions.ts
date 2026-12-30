@@ -23,6 +23,7 @@ import {
   modifierReservation,
   modifierVisiteur,
   type ReservationCreee,
+  type SuiteModification,
   PremierEnvoiArrive,
   SaisieReservationRefusee,
 } from "@/db/reservations";
@@ -181,8 +182,9 @@ export async function modifier(slug: string, id: string, _avant: EtatFormulaire,
   const suite = `${fiche(slug, id)}/modifier`;
   if (!await sessionCourante()) return reconnexion(suite);
   const c = await cave(slug, "gerer_reservations", suite);
-  const refus = await essayer(() =>
-    modifierReservation(
+  let suiteModification: SuiteModification;
+  const refus = await essayer(async () => {
+    suiteModification = await modifierReservation(
       c,
       id,
       {
@@ -201,11 +203,11 @@ export async function modifier(slug: string, id: string, _avant: EtatFormulaire,
         heureLibre: fd.get("libre") === "oui",
       },
       new Date(),
-    ),
-  );
+    );
+  });
   if (refus) return refus;
   actualiser(slug);
-  redirect(`${fiche(slug, id)}?fait=modifiee`);
+  redirect(`${fiche(slug, id)}?fait=${suiteModification!}`);
 }
 
 /** E3.7 — Annuler ou refuser, avec motif. */

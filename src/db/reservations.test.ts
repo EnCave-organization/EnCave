@@ -260,11 +260,20 @@ describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
     expect((await lireReservation(caveA.id, id, b))!.statut).toBe("annulee_visiteur");
   });
 
+  it("modifier dit s'il faut prévenir le visiteur : rien de changé, une remarque, une autre heure", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 2, remarques: "", contact: "suite@exemple.ch" }), MAINTENANT, b);
+    const pareil = { date: "2026-12-16", heure: "10:00", adultes: 2, enfants: 0, remarques: "", forcer: false, heureLibre: true };
+    expect(await modifierReservation(caveA, id, pareil, MAINTENANT, b)).toBe("inchangee");
+    expect(await modifierReservation(caveA, id, { ...pareil, remarques: "Terrasse" }, MAINTENANT, b)).toBe("modifiee");
+    expect(await modifierReservation(caveA, id, { ...pareil, heure: "11:00" }, MAINTENANT, b)).toBe("a_prevenir");
+    await annulerReservation(caveA.id, id, "autre", "", b, MAINTENANT);
+  });
+
   it("modifier : contrôle des places sans compter la réservation elle-même", async () => {
     const autre = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 6, nom: "Autre" }), MAINTENANT, b);
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 4, contact: "mod@exemple.ch" }), MAINTENANT, b);
     // 10 prises sur 12 : passer de 4 à 6 = 12, possible ; à 7, non.
-    await modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 6, enfants: 0, remarques: "Anniversaire", forcer: false }, MAINTENANT, b);
+    expect(await modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 6, enfants: 0, remarques: "Anniversaire", forcer: false }, MAINTENANT, b)).toBe("a_prevenir");
     expect(await refus(modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 7, enfants: 0, remarques: "", forcer: false }, MAINTENANT, b))).toBe("Il reste 6 places à cette heure, pas 7.");
     const r = (await lireReservation(caveA.id, id, b))!;
     expect(r).toMatchObject({ adultes: 6, remarques: "Anniversaire", montantCentimes: 15000 });

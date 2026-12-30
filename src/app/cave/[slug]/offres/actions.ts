@@ -208,34 +208,41 @@ export async function restaurer(slug: string, offreId: string) {
   redirect(`${chemin(slug)}?fait=restauree&offre=${offreId}`);
 }
 
-/** E1.6 — Ajouter une photo. Une photo refusée revient avec la raison, la fiche reste telle quelle. */
-export async function ajouterPhotoOffre(slug: string, offreId: string, fd: FormData): Promise<{ erreur?: string }> {
-  const c = await cave(slug);
-  const photo = fd.get("photo");
-  if (!(photo instanceof Blob)) return { erreur: "Choisis une photo." };
+export type EtatPhotos = { erreur?: string; perimee?: boolean };
+
+/**
+ * E1.6 — Un geste sur les photos part tout de suite, puis la fiche se rafraîchit. Si l'offre a changé ailleurs,
+ * ce rafraîchissement effacerait ce qui est tapé : rien n'est fait, et la fiche propose de recharger.
+ */
+async function gestePhoto(slug: string, offreId: string, ecrire: () => Promise<void>): Promise<EtatPhotos> {
   try {
-    await ajouterPhoto(c.id, offreId, photo, stockageVercelBlob);
+    await ecrire();
   } catch (err) {
-    if (!(err instanceof PhotoRefusee)) throw err;
-    return { erreur: err.message };
+    if (err instanceof OffrePerimee) return { perimee: true };
+    if (err instanceof PhotoRefusee) return { erreur: err.message };
+    throw err;
   }
   revalidatePath(chemin(slug));
   revalidatePath(chemin(slug, offreId));
   return {};
 }
 
-export async function retirerPhotoOffre(slug: string, offreId: string, photoId: string) {
+/** E1.6 — Ajouter une photo. Une photo refusée revient avec la raison, la fiche reste telle quelle. */
+export async function ajouterPhotoOffre(slug: string, offreId: string, version: string, fd: FormData): Promise<EtatPhotos> {
   const c = await cave(slug);
-  await retirerPhoto(c.id, offreId, photoId, stockageVercelBlob);
-  revalidatePath(chemin(slug));
-  revalidatePath(chemin(slug, offreId));
+  const photo = fd.get("photo");
+  if (!(photo instanceof Blob)) return { erreur: "Choisis une photo." };
+  return gestePhoto(slug, offreId, () => ajouterPhoto(c.id, offreId, photo, stockageVercelBlob, undefined, version));
 }
 
-export async function choisirPrincipale(slug: string, offreId: string, photoId: string) {
+export async function retirerPhotoOffre(slug: string, offreId: string, version: string, photoId: string): Promise<EtatPhotos> {
   const c = await cave(slug);
-  await choisirPhotoPrincipale(c.id, offreId, photoId);
-  revalidatePath(chemin(slug));
-  revalidatePath(chemin(slug, offreId));
+  return gestePhoto(slug, offreId, () => retirerPhoto(c.id, offreId, photoId, stockageVercelBlob, undefined, version));
+}
+
+export async function choisirPrincipale(slug: string, offreId: string, version: string, photoId: string): Promise<EtatPhotos> {
+  const c = await cave(slug);
+  return gestePhoto(slug, offreId, () => choisirPhotoPrincipale(c.id, offreId, photoId, undefined, version));
 }
 
 /** E1.8 — Dicter une offre : un brouillon rempli par l'IA, que la cave relit. */

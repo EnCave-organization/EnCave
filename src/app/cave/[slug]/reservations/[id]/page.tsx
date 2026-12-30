@@ -12,7 +12,7 @@ import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier
 import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, aMarquerVue, etatDemande, paiementNonTermine, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
-import { phraseInscription } from "@/domaine/reservations/phrase";
+import { phraseInscription, phraseModification } from "@/domaine/reservations/phrase";
 import { peutPrevenir } from "../envoi";
 import { Prevenir } from "../prevenir";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
@@ -32,7 +32,7 @@ export const metadata = { title: "Réservation · EnCave" };
 
 const MESSAGES: Record<string, string> = {
   pointage_annule: "Pointage annulé.",
-  modifiee: "Réservation modifiée.",
+  inchangee: "Rien n'a changé.",
   annulee: "Réservation annulée.",
   "annulee-sans-message": "Réservation annulée. Aucun message n'est envoyé au visiteur.",
   confirmee: "Demande confirmée.",
@@ -62,11 +62,15 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
   const envois = configPourCave(configEnvoi(process.env), cave.demonstration);
   const prevenu = peutPrevenir(cave, v.email);
+  const inscription = { nom: v.nom, titre: r.titreOffre, date: r.date, heure: r.heure, adultes: r.adultes, enfants: r.enfants };
   // La phrase vient de la réservation lue, jamais de l'adresse.
   const phrase = q.fait === "creee" || q.fait === "creee-connu"
-    ? phraseInscription({ nom: v.nom, titre: r.titreOffre, date: r.date, heure: r.heure, adultes: r.adultes, enfants: r.enfants }, aujourdhui, r.statut === "demandee" ? "demande" : "inscrit").map((s) => s.texte).join("")
+    ? phraseInscription(inscription, aujourdhui, r.statut === "demandee" ? "demande" : "inscrit").map((s) => s.texte).join("")
     : undefined;
-  const message = phrase ?? (q.fait === "remboursee" && prevenu
+  const modification = q.fait === "modifiee" || q.fait === "a_prevenir"
+    ? phraseModification(inscription, aujourdhui, q.fait === "modifiee" ? "aucun" : prevenu ? "part" : v.email && cave.validation === "en_attente" ? "attend" : "a_la_main")
+    : undefined;
+  const message = phrase ?? modification ?? (q.fait === "remboursee" && prevenu
     ? "Remboursement fait. Un message part au visiteur."
     : messageDe(MESSAGES, q.fait));
   const version = r.modifieeLe?.toISOString();
