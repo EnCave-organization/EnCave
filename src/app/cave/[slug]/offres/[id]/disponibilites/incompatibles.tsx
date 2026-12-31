@@ -1,4 +1,5 @@
 import { AttenteEnvoi } from "@/composants/attente";
+import { FormulaireGarde } from "@/composants/coupure";
 
 /** E2.4 — Les offres qui ne peuvent pas avoir lieu en même temps que celle-ci. */
 export function FormulaireIncompatibles({ action, retour, autres, cochees }: {
@@ -11,7 +12,7 @@ export function FormulaireIncompatibles({ action, retour, autres, cochees }: {
   // La clé remonte les cases quand la liste change, sinon elles garderaient l'ancienne.
   const affichees = [...cochees].sort().join(",");
   return (
-    <form action={action} className="form">
+    <FormulaireGarde action={action} className="form">
       <input type="hidden" name="retour" value={retour} />
       <input type="hidden" name="affichees" value={affichees} />
       <div key={affichees} className="jours">
@@ -32,6 +33,6 @@ export function FormulaireIncompatibles({ action, retour, autres, cochees }: {
         </button>
       </p>
       <AttenteEnvoi />
-    </form>
+    </FormulaireGarde>
   );
 }

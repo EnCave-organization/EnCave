@@ -14,6 +14,7 @@ import {
   choisirPhotoPrincipale,
   creerOffre,
   creerOffreAvecCreneaux,
+  OffreDejaCreee,
   OffreIncomplete,
   OffreIntrouvable,
   OffrePerimee,
@@ -39,6 +40,8 @@ export type EtatFiche = {
   destination?: string;
   erreurs?: Record<string, string>;
   message?: string;
+  /** Nouvelle offre déjà créée par un envoi d'avant, et touchée depuis : son adresse. */
+  dejaCreee?: string;
   /** L'offre a été enregistrée ailleurs entre-temps : rien n'est écrit, la fiche propose de la recharger. */
   perimee?: boolean;
   /** Langues encore à relire quand la cave a demandé de publier. */
@@ -118,6 +121,12 @@ export async function enregistrerFiche(
   if (!lu.success || Object.keys(erreurs).length) {
     return { erreurs, message: "Certains champs sont à corriger." };
   }
+  // La réponse du premier envoi s'est perdue : on n'en crée pas une deuxième. L'écran garde ce qui a été écrit depuis.
+  const cle = String(fd.get("cle") ?? "") || undefined;
+  const photoChoisie = fd.get("photo");
+  const avecPhoto = !offreId && photoChoisie instanceof Blob && photoChoisie.size > 0;
+  const envoi = { cle, reessai: fd.has("reessai"), photo: avecPhoto };
+  const dejaCreee = (): EtatFiche => ({ dejaCreee: chemin(slug, cle) });
   let id: string;
   let languesAjoutees: Langue[] = [];
   const plus = () => (languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : "");
@@ -133,20 +142,25 @@ export async function enregistrerFiche(
     revalidatePath(`/r/${slug}`, "layout");
   } else if (creneaux) {
     try {
-      id = await creerOffreAvecCreneaux(c, lu.data, creneaux);
+      id = await creerOffreAvecCreneaux(c, lu.data, creneaux, undefined, envoi);
     } catch (err) {
+      if (err instanceof OffreDejaCreee) return dejaCreee();
       if (!(err instanceof OffreIntrouvable)) throw err;
       return { erreurs: { creneaux: "Une offre choisie n'existe plus." }, message: "Certains champs sont à corriger." };
     }
   } else {
-    id = await creerOffre(c, lu.data);
+    try {
+      id = await creerOffre(c, lu.data, undefined, envoi);
+    } catch (err) {
+      if (!(err instanceof OffreDejaCreee)) throw err;
+      return dejaCreee();
+    }
   }
 
   // 3.6 — La photo choisie pendant la création est ajoutée tout de suite après l'offre. Si elle échoue, l'offre reste créée
   // (la refaire créerait un doublon) : un message dit d'ajouter la photo sur la fiche.
   let sansPhoto = false;
-  const photoChoisie = fd.get("photo");
-  if (!offreId && photoChoisie instanceof Blob && photoChoisie.size > 0) {
+  if (avecPhoto) {
     try {
       await ajouterPhoto(c.id, id, photoChoisie, stockageVercelBlob);
     } catch {

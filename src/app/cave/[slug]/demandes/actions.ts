@@ -12,6 +12,7 @@ import { envoyerBientot } from "@/app/envois";
 import { analyseurOpenRouter, traducteurReponseOpenRouter } from "@/connecteurs/openrouter/assistant";
 import { classerDemande, rouvrirDemande, DemandeRefusee, expedierReponses, inscrireDepuisDemande, lireDemande, preparerReponse, recevoirDemande, validerReponse } from "@/db/demandes";
 import { SaisieReservationRefusee } from "@/db/reservations";
+import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 
@@ -42,10 +43,11 @@ const ERREURS = {
   traduction: "traduction",
   introuvable: "introuvable",
   places: "places",
+  prix: "prix",
 } as const;
 
 function cleErreur(e: unknown): string | null {
-  if (e instanceof SaisieReservationRefusee) return ERREURS.places;
+  if (e instanceof SaisieReservationRefusee) return e.message === MESSAGES_RESERVATION.prixChange ? ERREURS.prix : ERREURS.places;
   if (!(e instanceof DemandeRefusee)) return null;
   const m = e.message;
   if (m.includes("vide")) return ERREURS.vide;
@@ -185,10 +187,13 @@ export async function classer(slug: string, id: string, fd: FormData) {
 }
 
 /** E6.6 — Le visiteur a confirmé un créneau (par retour d'e-mail ou WhatsApp) : la réservation s'inscrit. */
-export async function visiteurConfirme(slug: string, id: string, date: string, heure: string) {
+export async function visiteurConfirme(slug: string, id: string, date: string, heure: string, fd: FormData) {
   const c = await exigerAccesAction(slug, "demandes");
+  // Absent : une page ouverte avant cette version. Vide : sur devis.
+  const montant = texte(fd, "montantAffiche");
+  const montantAffiche = !fd.has("montantAffiche") ? undefined : montant === "" ? null : Number(montant);
   await faire(boite(slug, id), async () => {
-    const { nomFiche } = await inscrireDepuisDemande(c, id, { date, heure });
+    const { nomFiche } = await inscrireDepuisDemande(c, id, { date, heure, montantAffiche });
     envoyerBientot(c.id);
     return `${boite(slug, id)}?fait=${nomFiche ? "inscrite-connu" : "inscrite"}`;
   }, slug);

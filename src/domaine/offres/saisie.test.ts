@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { schemaSaisieOffre } from "./saisie";
-import { DUREE_OFFRE } from "./choix";
+import { erreursParChamp, schemaSaisieOffre } from "./saisie";
+import { DUREE_OFFRE, PRIX_MAX_CENTIMES } from "./choix";
 
 const base = {
   type: "degustation",
@@ -37,5 +37,22 @@ describe("3.2 : la durée d'une offre se saisit en minutes, pas dans une liste",
     }
     expect(duree(String(DUREE_OFFRE.min)).success).toBe(true);
     expect(duree(String(DUREE_OFFRE.max)).success).toBe(true);
+  });
+});
+
+describe("un prix démesuré est refusé sous son champ, avant la base (vigneron novice, 31.12.2026)", () => {
+  const plafond = String(PRIX_MAX_CENTIMES / 100);
+  const trop = `${plafond}.05`;
+  it.each([
+    ["prix", { prix: trop }],
+    ["prixEnfant", { prixEnfant: "99999999999" }],
+    ["options.0.prix", { options: [{ nom: "Planchette", prix: trop }] }],
+  ])("%s", (champ, m) => {
+    const r = schemaSaisieOffre.safeParse({ ...base, ...m });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(erreursParChamp(r.error)).toEqual({ [champ]: `Ce prix est trop grand : ${plafond} CHF au plus.` });
+  });
+  it("le plafond lui-même passe", () => {
+    expect(schemaSaisieOffre.safeParse({ ...base, prix: plafond }).success).toBe(true);
   });
 });

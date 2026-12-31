@@ -6,6 +6,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { ARecharger } from "@/composants/a-recharger";
 import { AttenteEnvoi } from "@/composants/attente";
+import { BandeauCoupure, lireCoupure, type Coupure } from "@/composants/coupure";
 import { Toast } from "@/composants/toast";
 
 /** `version` : enregistré, voici l'empreinte de ce qui est maintenant en base. */
@@ -26,7 +27,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-type Etat = { version: string; faits: number; essais: number; jusqua: number; erreur?: string; perimee?: boolean };
+type Etat = { version: string; faits: number; essais: number; jusqua: number; erreur?: string; perimee?: boolean; coupure?: Coupure; apresCoupure?: boolean };
 
 /** `jusqua` : combien de frappes cet envoi emporte. Envoyé par le navigateur avant que la page soit prête, le formulaire arrive seul. */
 type Envoi = FormData | { fd: FormData; jusqua: number };
@@ -36,10 +37,15 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
   const [etat, envoyer, enCours] = useActionState(
     async (avant: Etat, envoi: Envoi): Promise<Etat> => {
       const { fd, jusqua } = envoi instanceof FormData ? { fd: envoi, jusqua: 0 } : envoi;
-      const r = await enregistrer(fd);
       const essais = avant.essais + 1;
+      let r: ResultatReglage;
+      try {
+        r = await enregistrer(fd);
+      } catch (e) {
+        return { version: avant.version, faits: avant.faits, essais, jusqua: avant.jusqua, coupure: lireCoupure(e) };
+      }
       if ("version" in r) return { version: r.version, faits: avant.faits + 1, essais, jusqua };
-      return { ...r, version: avant.version, faits: avant.faits, essais, jusqua: avant.jusqua };
+      return { ...r, version: avant.version, faits: avant.faits, essais, jusqua: avant.jusqua, apresCoupure: !!(avant.coupure || avant.apresCoupure) };
     },
     { version, faits: 0, essais: 0, jusqua: 0 },
   );
@@ -74,8 +80,9 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
           <span className="t">{erreur}</span>
         </div>
       )}
+      {etat.coupure && <BandeauCoupure coupure={etat.coupure} />}
       {etat.perimee && (
-        <ARecharger key={etat.essais} adresse={adresse} bouton="Recharger la page">
+        <ARecharger key={etat.essais} adresse={adresse} bouton="Recharger la page" apresCoupure={etat.apresCoupure}>
           Cette page a été modifiée entre-temps, dans un autre onglet ou par quelqu&apos;un d&apos;autre. Note ce que tu viens de changer
           ici, puis recharge-la : tu repartiras de la dernière version.
         </ARecharger>
@@ -92,7 +99,7 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
         </button>
         <AttenteEnvoi />
       </div>
-      {toast && !erreur && !etat.perimee && <Toast key={etat.faits} texte={toast} />}
+      {toast && !erreur && !etat.perimee && !etat.coupure && <Toast key={etat.faits} texte={toast} />}
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Calendar, Check, ChevronLeft, Info, Plus, Trash2 } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { FormulaireGarde } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import { ChampDate } from "@/composants/selecteur-date";
 import { ChampHeure } from "@/composants/selecteur-heure";
@@ -99,7 +100,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
               Quand peut-on la réserver
             </h2>
             <div className="form">
-              <form action={choisirMode.bind(null, slug, id)} className="ec-seg" role="group" aria-label="Mode de réservation">
+              <FormulaireGarde geste action={choisirMode.bind(null, slug, id)} className="ec-seg" role="group" aria-label="Mode de réservation">
                 {cache}
                 {avantChamp}
                 {MODES_DISPONIBILITE.map((m) => (
@@ -108,13 +109,13 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                   </button>
                 ))}
                 <AttenteEnvoi />
-              </form>
+              </FormulaireGarde>
 
               {offre.modeDisponibilite === "reguliers" && (
                 <>
                   <p className="quiet">Coche les heures de chaque jour.</p>
                   {heures.length > 0 ? (
-                    <form action={basculer.bind(null, slug, id)} className="week">
+                    <FormulaireGarde geste action={basculer.bind(null, slug, id)} className="week">
                       {cache}
                       {avantChamp}
                       <table>
@@ -147,12 +148,12 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                         </tbody>
                       </table>
                       <AttenteEnvoi />
-                    </form>
+                    </FormulaireGarde>
                   ) : (
                     <p className="quiet">Aucune heure pour l&apos;instant. Ajoute la première ci-dessous.</p>
                   )}
                   {phrase && <p className="ec-well">{phrase}</p>}
-                  <form action={ajouterHeure.bind(null, slug, id)} className="form" aria-label="Ajouter une heure">
+                  <FormulaireGarde action={ajouterHeure.bind(null, slug, id)} className="form" aria-label="Ajouter une heure">
                     {cache}
                     {avantChamp}
                     <fieldset className="ec-field">
@@ -174,7 +175,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                       </button>
                     </div>
                     <AttenteEnvoi />
-                  </form>
+                  </FormulaireGarde>
                 </>
               )}
 
@@ -191,14 +192,14 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                             </b>
                             <span>{d.date < aujourdhui ? "Passée" : `${offre.personnesMax} places`}</span>
                           </span>
-                          <form action={retirerDate.bind(null, slug, id, d.id)}>
+                          <FormulaireGarde geste action={retirerDate.bind(null, slug, id, d.id)}>
                             {cache}
                             {avantChamp}
                             <button type="submit" className="ec-btn ec-btn--icon" aria-label={`Retirer le ${libelleJour(d.date)}, ${d.heure}`}>
                               <Icone icone={Trash2} />
                             </button>
                             <AttenteEnvoi />
-                          </form>
+                          </FormulaireGarde>
                         </div>
                       ))
                     ) : (
@@ -206,7 +207,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                     )}
                   </div>
                   {phrase && <p className="ec-well">{phrase}</p>}
-                  <form action={ajouterDate.bind(null, slug, id)} className="optadd" aria-label="Ajouter une date">
+                  <FormulaireGarde action={ajouterDate.bind(null, slug, id)} className="optadd" aria-label="Ajouter une date">
                     {cache}
                     {avantChamp}
                     <ChampDate nom="date" libelle="Date" vide="Choisir la date" aujourdhui={aujourdhui} min={aujourdhui} requis />
@@ -216,7 +217,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                       Ajouter la date
                     </button>
                     <AttenteEnvoi />
-                  </form>
+                  </FormulaireGarde>
                 </>
               )}
 

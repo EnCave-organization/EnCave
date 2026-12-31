@@ -4,12 +4,14 @@ import { eq, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, membres, offres, offreDates, offreHoraires, offresIncompatibles, offreTextes, journal, reservations, visiteurs } from "./schema";
+import { definirIncompatibles } from "./calendrier";
 import {
   ajouterPhoto,
   archiverOffre,
   choisirPhotoPrincipale,
   creerOffre,
   creerOffreAvecCreneaux,
+  OffreDejaCreee,
   OffreIncomplete,
   OffreIntrouvable,
   OffrePerimee,
@@ -558,6 +560,47 @@ describe("Refonte (D-088) — une nouvelle offre arrive avec ses créneaux", () 
     expect(lu.offre.modeDisponibilite).toBe("reguliers");
     expect(lu.horaires.map((h) => `${h.jour}|${h.heure}`).sort()).toEqual(["6|10:00", "7|10:00"]);
     expect(lu.incompatibles.some((p) => [p.offreA, p.offreB].includes(id) && [p.offreA, p.offreB].includes(autre))).toBe(true);
+  });
+
+  it("le même envoi reçu deux fois (réseau coupé) ne crée qu'une offre", async () => {
+    const creneaux = { mode: "reguliers" as const, horaires: [{ jour: 6, heure: "10:00" }], dates: [], incompatibles: [] };
+    const cle = crypto.randomUUID();
+    const essais = await Promise.allSettled([1, 2].map(() => creerOffreAvecCreneaux(caveA, saisie({ titre: "Envoyée deux fois" }), creneaux, b, { cle })));
+    expect(essais.map((e) => e.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(essais.find((e) => e.status === "rejected")).toMatchObject({ reason: expect.any(OffreDejaCreee) });
+    await expect(creerOffre(caveA, saisie({ titre: "Envoyée deux fois" }), b, { cle })).rejects.toThrow(OffreDejaCreee);
+    expect((await listerOffres(caveA.id, b)).filter((o) => o.id === cle)).toHaveLength(1);
+    // La clé d'une autre cave ne montre ni ne change rien chez elle.
+    await expect(creerOffre(caveB, saisie({ titre: "Intrus" }), b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    expect(await lireOffre(caveB.id, cle, b)).toBeNull();
+    expect((await lireOffre(caveA.id, cle, b))!.textes[0].titre).toBe("Envoyée deux fois");
+  });
+
+  it("réessayer après une coupure enregistre ce qui a été écrit depuis, sauf si l'offre a été touchée entre-temps", async () => {
+    const cle = crypto.randomUUID();
+    const creneaux = (heure: string) => ({ mode: "reguliers" as const, horaires: [{ jour: 6, heure }], dates: [], incompatibles: [] });
+    await creerOffreAvecCreneaux(caveA, saisie({ titre: "Début" }), creneaux("10:00"), b, { cle });
+    for (const titre of ["Suite", "Suite et fin"]) {
+      expect(await creerOffreAvecCreneaux(caveA, saisie({ titre, prix: "42" }), creneaux("11:00"), b, { cle, reessai: true })).toBe(cle);
+    }
+    expect(await lireOffre(caveA.id, cle, b)).toMatchObject({ prixCentimes: 4200, statut: "brouillon", textes: [{ titre: "Suite et fin" }] });
+    const horaires = await avecCave(caveA.id, (tx) => tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, cle)), b);
+    expect(horaires.map((h) => h.heure)).toEqual(["11:00"]);
+    // La photo du premier envoi est peut-être encore en route.
+    const avecPhoto = crypto.randomUUID();
+    await creerOffre(caveA, saisie({ titre: "Photo en route" }), b, { cle: avecPhoto, photo: true });
+    await expect(creerOffre(caveA, saisie({ titre: "Suite" }), b, { cle: avecPhoto, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    // Ses propres incompatibilités, changées d'un essai à l'autre, ne bloquent pas ; celle qu'ajoute l'autre offre, si.
+    const [x, y] = [await creerOffre(caveA, saisie({ titre: "X" }), b), await creerOffre(caveA, saisie({ titre: "Y" }), b)];
+    for (const incompatibles of [[x, y], [x]]) await creerOffreAvecCreneaux(caveA, saisie({ titre: "Suite et fin" }), { ...creneaux("11:00"), incompatibles }, b, { cle, reessai: true });
+    await definirIncompatibles(caveA.id, y, [cle], b);
+    await expect(creerOffreAvecCreneaux(caveA, saisie({ titre: "Vieil écran" }), { ...creneaux("11:00"), incompatibles: [x] }, b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    const paires = await avecCave(caveA.id, (tx) => tx.select().from(offresIncompatibles), b);
+    expect(paires.filter((p) => [p.offreA, p.offreB].includes(cle))).toHaveLength(2);
+    await definirIncompatibles(caveA.id, y, [], b);
+    await enregistrerOffre(caveA, cle, saisie({ titre: "Corrigée ailleurs" }), b);
+    await expect(creerOffre(caveA, saisie({ titre: "Vieil écran" }), b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    expect((await lireOffre(caveA.id, cle, b))!.textes[0].titre).toBe("Corrigée ailleurs");
   });
 
   it("enregistre des dates précises", async () => {

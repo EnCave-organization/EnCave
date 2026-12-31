@@ -15,6 +15,7 @@ import { deplacerDate, nouvelleFermeture } from "../calendrier-actions";
 import { Prevenir } from "../reservations/prevenir";
 import { deplacer } from "../reservations/actions";
 import { AttenteEnvoi } from "@/composants/attente";
+import { FormulaireGarde } from "@/composants/coupure";
 
 /** Durée d'un appui long au doigt avant de pouvoir glisser (convention des téléphones). */
 const APPUI_LONG_MS = 450;
@@ -234,7 +235,7 @@ export function GlisserPlage({ slug, retour, aujourdhui, children }: { slug: str
       {children}
       {plage && (
         <div className="feuille" role="dialog" aria-label="Fermer ces jours">
-          <form action={nouvelleFermeture.bind(null, slug)} className="ec-card form">
+          <FormulaireGarde dedans action={nouvelleFermeture.bind(null, slug)} className="ec-card form">
             <input type="hidden" name="retour" value={retour} />
             <input type="hidden" name="du" value={plage.du} />
             <input type="hidden" name="au" value={plage.au} />
@@ -254,7 +255,7 @@ export function GlisserPlage({ slug, retour, aujourdhui, children }: { slug: str
                 Fermer ces jours
               </button>
             </div>
-          </form>
+          </FormulaireGarde>
         </div>
       )}
     </div>

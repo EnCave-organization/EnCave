@@ -333,12 +333,16 @@ export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: B
   return avecCave(
     caveId,
     async (tx) => {
-      const [{ id }] = await tx.insert(fermetures).values({ caveId, ...saisie }).returning({ id: fermetures.id });
+      // Le même envoi reçu deux fois (réseau coupé, puis réessai) : une seule fermeture. Le verrou fait attendre le second.
+      await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, caveId)).for("no key update");
+      const [deja] = await tx.select({ id: fermetures.id }).from(fermetures)
+        .where(and(eq(fermetures.du, saisie.du), eq(fermetures.au, saisie.au), eq(fermetures.motif, saisie.motif)));
+      const id = deja?.id ?? (await tx.insert(fermetures).values({ caveId, ...saisie }).returning({ id: fermetures.id }))[0].id;
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(reservations)
         .where(and(sql`${reservations.date} between ${saisie.du} and ${saisie.au}`, encoreAttendue(maintenant)));
-      await noter(tx, caveId, "fermeture", id, "ajoutee", { ...saisie, reservations: n });
+      if (!deja) await noter(tx, caveId, "fermeture", id, "ajoutee", { ...saisie, reservations: n });
       return { id, reservations: n };
     },
     b,
