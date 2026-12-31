@@ -653,6 +653,28 @@ it("refuse une ancienne option et ne revalorise pas les remarques au tarif du jo
   expect(await lire()).toMatchObject({ montantCentimes: 8600, options: [{ nom:"Planchette", quantite:2, prixCentimes:1800 }] });
 });
 
+it("un prix changé pendant l'appel : refus clair, puis la saisie passe avec le total du jour", async () => {
+  const date = "2027-01-21";
+  const [avant] = await avecCave(caveA.id, (tx) => tx.select({ prix: offres.prixCentimes }).from(offres).where(eq(offres.id, degustation)), b);
+  const s = saisie({ date, nom: "Prix changé", options: [] });
+  const total = (prix: number) => prix * s.adultes;
+  expect(s.enfants).toBe(0);
+  const fixer = (prixCentimes: number) => avecCave(caveA.id, (tx) => tx.update(offres).set({ prixCentimes }).where(eq(offres.id, degustation)), b);
+  const nouveau = avant.prix! + 1500;
+  try {
+    await fixer(nouveau);
+    expect(await refus(creerReservation(caveA, { ...s, montantAffiche: total(avant.prix!) }, MAINTENANT, b))).toBe(MESSAGES_RESERVATION.prixChange);
+    // Affichée « sur devis », devenue payante : même refus.
+    expect(await refus(creerReservation(caveA, { ...s, montantAffiche: null }, MAINTENANT, b))).toBe(MESSAGES_RESERVATION.prixChange);
+    const lire = async () => (await chargerListe(caveA.id, { filtre: "toutes", q: "Prix changé" }, MAINTENANT, "2026-12-01", b)).lignes;
+    expect(await lire()).toEqual([]);
+    const { id } = await creerReservation(caveA, { ...s, montantAffiche: total(nouveau) }, MAINTENANT, b);
+    expect((await lireReservation(caveA.id, id, b))!.montantCentimes).toBe(total(nouveau));
+  } finally {
+    await fixer(avant.prix!);
+  }
+});
+
 it("une option changée pendant l'appel : refus clair, jamais une réservation sans l'option demandée", async () => {
   const date = "2027-01-20";
   const [option] = (await lireOffre(caveA.id, degustation, b))!.options;

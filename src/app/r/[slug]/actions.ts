@@ -63,6 +63,8 @@ export async function reserver(slug: string, fd: FormData) {
       ...saisie,
       accord: fd.get("accord") === "on",
       langue,
+      // Absent : une page ouverte avant cette version.
+      montantAffiche: fd.has("total") ? (/^\d+$/.test(texte(fd, "total")) ? Number(texte(fd, "total")) : null) : undefined,
       cleSoumission: texte(fd, "soumission"),
       formulaire: texte(fd, "formulaire") || undefined,
       jetonFormulaire: texte(fd, "jeton"),

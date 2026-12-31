@@ -75,6 +75,8 @@ export async function parJeton(tx: Transaction, jeton: string, verrou = false) {
 
 export type NouvelleReservation = {
   cleSoumission?: string;
+  /** Le total montré à l'écran (`null` : sur devis). Un autre total aujourd'hui, et rien n'est enregistré. */
+  montantAffiche?: number | null;
   offreId: string;
   date: string;
   heure: string;
@@ -320,6 +322,9 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
   const options = await optionsChoisies(tx, o.id, voulues);
   // L'offre a été enregistrée pendant l'appel : jamais de réservation amputée en silence, comme en ligne.
   if (options.length < voulues.length) refuser(MESSAGES_RESERVATION.options);
+  const montantCentimes = montantReservation(o, s.adultes, s.enfants, options);
+  // Le prix annoncé au téléphone est celui de l'écran : s'il a changé depuis, la cave le voit avant d'enregistrer.
+  if (s.montantAffiche !== undefined && s.montantAffiche !== montantCentimes) refuser(MESSAGES_RESERVATION.prixChange);
   const surDevis = o.modePrix === "sur_devis";
   const { id: visiteurId, nomFiche } = await visiteurPour(tx, cave.id, s, langue);
   const [r] = await tx
@@ -340,7 +345,7 @@ export async function creerDans(tx: Transaction, cave: Cave, s: NouvelleReservat
       devis: surDevis ? "a_chiffrer" : null,
       remarques: s.remarques.trim(),
       options,
-      montantCentimes: montantReservation(o, s.adultes, s.enfants, options),
+      montantCentimes,
       forcee,
       tenueJusquAu: surDevis ? new Date(maintenant.getTime() + cave.demandeDelaiHeures * HEURE_MS) : null,
     })

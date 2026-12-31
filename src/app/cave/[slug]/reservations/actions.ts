@@ -66,6 +66,8 @@ function actualiser(slug: string) {
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "").trim();
 const entier = (fd: FormData, cle: string) => Number(texte(fd, cle) || "0");
+/** Le total que montrait l'écran ; vide : sur devis. */
+const montantAffiche = (fd: FormData) => (texte(fd, "montantAffiche") ? entier(fd, "montantAffiche") : null);
 
 function avec(chemin: string, params: Record<string, string>): string {
   const [base, requete = ""] = chemin.split("?");
@@ -151,6 +153,8 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
       {
         passeConfirme: fd.get("passe") === "oui",
         cleSoumission: texte(fd, "soumission"),
+        // Absent : une page ouverte avant cette version.
+        montantAffiche: fd.has("montantAffiche") ? montantAffiche(fd) : undefined,
         offreId: texte(fd, "offre"),
         date: texte(fd, "date"),
         heure: texte(fd, "heure"),
@@ -170,8 +174,8 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
       new Date(),
     );
   });
-  // Le formulaire reste ouvert avec la saisie, et reçoit les options d'aujourd'hui.
-  if (refus?.erreur === MESSAGES_RESERVATION.options) actualiser(slug);
+  // Le formulaire reste ouvert avec la saisie, et reçoit les options et le prix d'aujourd'hui.
+  if (refus?.erreur === MESSAGES_RESERVATION.options || refus?.erreur === MESSAGES_RESERVATION.prixChange) actualiser(slug);
   if (refus) return refus;
   actualiser(slug);
   redirect(`${fiche(slug, creee!.id)}?fait=${creee!.deja ? "deja" : creee!.nomFiche ? "creee-connu" : "creee"}`);
@@ -189,7 +193,7 @@ export async function modifier(slug: string, id: string, _avant: EtatFormulaire,
       id,
       {
         version: texte(fd, "version"),
-        montantAffiche: texte(fd, "montantAffiche") ? entier(fd, "montantAffiche") : null,
+        montantAffiche: montantAffiche(fd),
         options: fd.getAll("option").map(o => ({
           optionId: String(o),
           quantite: texte(fd, `quantite-${o}`) ? entier(fd, `quantite-${o}`) : NaN,

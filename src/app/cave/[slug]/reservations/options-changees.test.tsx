@@ -41,6 +41,20 @@ it("retour sur l'écran après un changement de prix : rien ne part avant de l'a
   expect(envoye().get("quantite-verre")).toBe("2");
 });
 
+it("le total montré part avec la saisie ; refusée pour un prix changé, elle reste et montre le total du jour", async () => {
+  vi.mocked(enregistrer).mockResolvedValueOnce({ erreur: MESSAGES_RESERVATION.prixChange });
+  const auPrix = (prixCentimes: number) => ({ ...donnees(), offres: [{ ...offre("a", []), prixCentimes }] });
+  const { rerender } = render(ecran(auPrix(2500)));
+  fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Anna" } });
+  await envoyer();
+  expect(envoye().get("montantAffiche")).toBe("5000");
+  rerender(ecran(auPrix(4000)));
+  expect(screen.getByRole("alert")).toHaveTextContent(`Pas enregistré ${MESSAGES_RESERVATION.prixChange}`);
+  expect(screen.getByLabelText("Nom")).toHaveValue("Anna");
+  await envoyer();
+  expect(envoye(1).get("montantAffiche")).toBe("8000");
+});
+
 it("option retirée : dit une fois, puis la cave enregistre sans elle", async () => {
   const { rerender } = render(ecran(donnees(avant)));
   fireEvent.change(quantite("Planchette"), { target: { value: "1" } });
