@@ -6,7 +6,7 @@ import { ARecharger } from "@/composants/a-recharger";
 import { AttenteEnvoi } from "@/composants/attente";
 import { FormulaireGarde, lireCoupure } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
-import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
+import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/canaux";
 import type { CollageGarde } from "./actions";
 
 const LIBELLES: Record<CanalDemande, string> = { email: "E-mail", whatsapp: "WhatsApp" };
