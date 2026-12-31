@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { expect, it, vi } from "vitest";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { FicheOffre } from "./fiche";
+import { enregistrerFiche } from "./actions";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock("./reduire-photo", () => ({ reduire: async (f: File) => f }));
@@ -243,4 +244,31 @@ it("un événement se confirme comme la cave l'a choisi, jamais par défaut", ()
   expect(choix(/^Je valide chaque demande/)).toBeChecked();
   fireEvent.click(screen.getByRole("button", { name: /Relire et publier/ }));
   expect(screen.getByText("Je valide chaque demande. Le client attend ta réponse : tu dis oui ou non.")).toBeVisible();
+});
+
+it("enregistrement refusé : le bandeau le dit et vient à l'écran ; un « Publier » refusé ne dit pas que la saisie est perdue", async () => {
+  const offre = nouvelleOffre({
+    adresse: "Au caveau", langues: ["fr"], offreTypeDefaut: "degustation",
+    offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 2,
+    offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 24, offreAnnulationHeuresDefaut: 24,
+  });
+  offre.statut = "publiee";
+  const defiler = vi.fn();
+  const avant = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = defiler;
+  try {
+    const message = "Indique le prix, ou choisis « Gratuit ».";
+    const ecran = (etatInitial?: { message: string }) => <FicheOffre paiementDisponible={false} paiementVisible={false} cave={{ adresse: "Ici", langues: ["fr"] }} slug="cave" offreId="1" offre={offre} ageMaxEnfant={15} etatInitial={etatInitial} />;
+    const { unmount } = render(ecran({ message }));
+    expect(screen.getByRole("alert")).toHaveTextContent(`Rien n'est publié${message}`);
+    expect(defiler).not.toHaveBeenCalled();
+    unmount();
+    vi.mocked(enregistrerFiche).mockResolvedValueOnce({ erreurs: { prix: message }, message });
+    render(ecran());
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Enregistrer" })));
+    expect(screen.getByRole("alert")).toHaveTextContent(`Pas enregistré${message}`);
+    expect(defiler.mock.contexts).toContain(screen.getByRole("alert"));
+  } finally {
+    Element.prototype.scrollIntoView = avant;
+  }
 });

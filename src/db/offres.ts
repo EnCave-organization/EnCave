@@ -16,6 +16,7 @@ import {
   copieDeOffre,
   garderIdentifiants,
   languesAPublier,
+  manquesEnLigne,
   nouvelleOffre,
   retirerLangues,
   verifierPublication,
@@ -265,6 +266,13 @@ export class OffrePerimee extends Error {
   }
 }
 
+/** Une offre publiée perdrait ce que la publication exige : rien n'est écrit, la fiche dit quel champ remplir. */
+export class OffreIncomplete extends Error {
+  constructor(public erreurs: Record<string, string>) {
+    super("Cette offre est publiée : il lui manque une information.");
+  }
+}
+
 async function charger(tx: Transaction, offreId: string, version?: string): Promise<OffreEnBase> {
   if (!estUuid(offreId)) throw new Introuvable();
   const [o] = await chargerOffres(tx, offreId);
@@ -291,6 +299,8 @@ export function enregistrerOffre(cave: Pick<Cave, "id" | "langues">, offreId: st
     async (tx) => {
       const avant = await chargerPourEcrire(tx, cave.id, offreId, version);
       const o = appliquerSaisie(avant, s);
+      const manques = o.statut === "publiee" ? manquesEnLigne(o) : {};
+      if (Object.keys(manques).length) throw new OffreIncomplete(manques);
       const languesPubliees = languesAPublier(o, cave.langues);
       const ajoutees = languesPubliees.filter((l) => !avant.languesPubliees.includes(l));
       await remplacer(tx, cave.id, offreId, { ...o, languesPubliees });

@@ -281,6 +281,12 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
     if (enEtapes && cles.length) setEtape(Math.min(...cles.map(etapeDuChamp)));
   }
 
+  // La fiche existante est longue : sans ça, un « Enregistrer » refusé semblerait ne rien faire.
+  const bandeauRefus = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (etat.erreurs) bandeauRefus.current?.scrollIntoView?.({ block: "center" });
+  }, [etat]);
+
   // À chaque étape, le curseur et l'écran repartent de son titre.
   useEffect(() => {
     if (!enEtapes) return;
@@ -903,10 +909,11 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
         <input type="hidden" name="version" value={version} />
         {etat.perimee && <OffreARecharger key={String(enCours)} adresse={`/cave/${slug}/offres/${offreId}`} />}
         {etat.message && !etat.languesARelire?.length && (
-          <div className="banner banner--attention" role="alert">
+          <div className="banner banner--attention" role="alert" ref={bandeauRefus}>
             <Icone icone={AlertTriangle} />
             <span className="t">
-              <b>Rien n&apos;est publié</b>
+              {/* Un « Publier » refusé a quand même enregistré la fiche. */}
+              <b>{etat.erreurs ? "Pas enregistré" : "Rien n'est publié"}</b>
               {etat.message}
             </span>
           </div>
