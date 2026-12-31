@@ -45,7 +45,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | La touche Espace sur une date déjà cochée ne compte pas comme un choix (30.12) | Nouvelle réservation, au clavier | Rare, petit |
 | Le réseau coupe à l'envoi : l'écran entier est remplacé par « Cet écran n'a pas pu s'afficher », et le texte tapé est perdu (vu sur la description d'une offre, le motif et les dates d'une fermeture, le mot de « Prévenir »). Rien ne dit si c'est parti. « Nouvelle réservation » et « Modifier » gardent la saisie : faire pareil (vigneron novice, 31.12) | Fiche d'une offre, fermetures, « Prévenir », Disponibilités, Annuler une réservation | Moyen, à prendre en premier |
 | La cave répond à une demande avec un total, change le prix de l'offre, puis touche « Inscrire » : le nouveau prix est enregistré sans avertir (relecture de la PR 253, 31.12) | Demandes | Moyen |
-| Un prix de 30 millions de francs ou plus fait planter l'enregistrement au lieu d'être refusé sous le champ (31.12) | Fiche d'une offre | Rare, petit |
+| Un prix au-delà de 21,47 millions de francs fait planter l'enregistrement au lieu d'être refusé sous le champ (31.12) | Fiche d'une offre | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.
