@@ -45,7 +45,7 @@ export function FormulaireReglage({ enregistrer, version, adresse, fait, dejaFai
         return { version: avant.version, faits: avant.faits, essais, jusqua: avant.jusqua, coupure: lireCoupure(e) };
       }
       if ("version" in r) return { version: r.version, faits: avant.faits + 1, essais, jusqua };
-      return { ...r, version: avant.version, faits: avant.faits, essais, jusqua: avant.jusqua, apresCoupure: !!avant.coupure };
+      return { ...r, version: avant.version, faits: avant.faits, essais, jusqua: avant.jusqua, apresCoupure: !!(avant.coupure || avant.apresCoupure) };
     },
     { version, faits: 0, essais: 0, jusqua: 0 },
   );

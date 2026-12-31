@@ -39,8 +39,9 @@ test("fermeture : le motif et les dates restent, le second essai n'en crée pas 
   await page.waitForURL(/fait=fermeture-retiree/);
 });
 
-test("nouvelle offre : la saisie reste, le second essai montre l'offre déjà créée", async ({ page }) => {
+test("nouvelle offre : ce qui est écrit après la coupure part au second essai, dans la même offre", async ({ page }) => {
   const titre = `Offre coupée ${marque}`;
+  const description = "Écrite après la coupure.";
   await page.goto(`${CAVE}/offres/nouvelle`);
   await page.getByLabel("Titre", { exact: true }).fill(titre);
   await perdreLaReponse(page);
@@ -48,9 +49,11 @@ test("nouvelle offre : la saisie reste, le second essai montre l'offre déjà cr
   await enregistrer.click();
   await expect(coupure(page)).toBeInViewport();
   await expect(page.getByLabel("Titre", { exact: true })).toHaveValue(titre);
+  await page.locator("textarea[name=description]").fill(description);
   await enregistrer.click();
-  await page.waitForURL(/fait=deja-creee/);
-  await expect(page.getByText("Cette offre était déjà créée au premier envoi.")).toBeVisible();
-  await page.goto(`${CAVE}/offres`);
+  await page.waitForURL(/fait=brouillon&offre=/);
+  const offre = new URL(page.url()).searchParams.get("offre");
   await expect(page.getByText(titre, { exact: true }).filter({ visible: true })).toHaveCount(1);
+  await page.goto(`${CAVE}/offres/${offre}`);
+  await expect(page.locator("textarea[name=description]")).toHaveValue(description);
 });

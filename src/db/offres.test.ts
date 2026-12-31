@@ -564,14 +564,30 @@ describe("Refonte (D-088) — une nouvelle offre arrive avec ses créneaux", () 
   it("le même envoi reçu deux fois (réseau coupé) ne crée qu'une offre", async () => {
     const creneaux = { mode: "reguliers" as const, horaires: [{ jour: 6, heure: "10:00" }], dates: [], incompatibles: [] };
     const cle = crypto.randomUUID();
-    const essais = await Promise.allSettled([1, 2].map(() => creerOffreAvecCreneaux(caveA, saisie({ titre: "Envoyée deux fois" }), creneaux, b, cle)));
+    const essais = await Promise.allSettled([1, 2].map(() => creerOffreAvecCreneaux(caveA, saisie({ titre: "Envoyée deux fois" }), creneaux, b, { cle })));
     expect(essais.map((e) => e.status).sort()).toEqual(["fulfilled", "rejected"]);
     expect(essais.find((e) => e.status === "rejected")).toMatchObject({ reason: expect.any(OffreDejaCreee) });
-    await expect(creerOffre(caveA, saisie({ titre: "Envoyée deux fois" }), b, cle)).rejects.toThrow(OffreDejaCreee);
+    await expect(creerOffre(caveA, saisie({ titre: "Envoyée deux fois" }), b, { cle })).rejects.toThrow(OffreDejaCreee);
     expect((await listerOffres(caveA.id, b)).filter((o) => o.id === cle)).toHaveLength(1);
     // La clé d'une autre cave ne montre ni ne change rien chez elle.
-    await expect(creerOffre(caveB, saisie({ titre: "Intrus" }), b, cle)).rejects.toThrow(OffreDejaCreee);
+    await expect(creerOffre(caveB, saisie({ titre: "Intrus" }), b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
     expect(await lireOffre(caveB.id, cle, b)).toBeNull();
+    expect((await lireOffre(caveA.id, cle, b))!.textes[0].titre).toBe("Envoyée deux fois");
+  });
+
+  it("réessayer après une coupure enregistre ce qui a été écrit depuis, sauf si l'offre a été touchée entre-temps", async () => {
+    const cle = crypto.randomUUID();
+    const creneaux = (heure: string) => ({ mode: "reguliers" as const, horaires: [{ jour: 6, heure }], dates: [], incompatibles: [] });
+    await creerOffreAvecCreneaux(caveA, saisie({ titre: "Début" }), creneaux("10:00"), b, { cle });
+    for (const titre of ["Suite", "Suite et fin"]) {
+      expect(await creerOffreAvecCreneaux(caveA, saisie({ titre, prix: "42" }), creneaux("11:00"), b, { cle, reessai: true })).toBe(cle);
+    }
+    expect(await lireOffre(caveA.id, cle, b)).toMatchObject({ prixCentimes: 4200, statut: "brouillon", textes: [{ titre: "Suite et fin" }] });
+    const horaires = await avecCave(caveA.id, (tx) => tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, cle)), b);
+    expect(horaires.map((h) => h.heure)).toEqual(["11:00"]);
+    await enregistrerOffre(caveA, cle, saisie({ titre: "Corrigée ailleurs" }), b);
+    await expect(creerOffre(caveA, saisie({ titre: "Vieil écran" }), b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    expect((await lireOffre(caveA.id, cle, b))!.textes[0].titre).toBe("Corrigée ailleurs");
   });
 
   it("enregistre des dates précises", async () => {

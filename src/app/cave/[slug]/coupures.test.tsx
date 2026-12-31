@@ -38,10 +38,14 @@ it("fiche d'une offre : la description reste ; si le premier envoi était arriv�
   await envoyerFiche();
   expect(screen.getByText(RESEAU)).toBeVisible();
   expect(description).toHaveValue("Cinq vins du coteau");
-  await envoyerFiche();
-  expect(screen.queryByText(RESEAU)).toBeNull();
-  expect(screen.getByText("Peut-être déjà enregistré")).toBeVisible();
-  expect(screen.queryByText("Pas enregistré")).toBeNull();
+  // Deux touchers de suite : le premier envoi est toujours sans réponse, le message ne change pas.
+  vi.mocked(enregistrerFiche).mockResolvedValue({ perimee: true });
+  for (let i = 0; i < 2; i++) {
+    await envoyerFiche();
+    expect(screen.queryByText(RESEAU)).toBeNull();
+    expect(screen.getByText("Peut-être déjà enregistré")).toBeVisible();
+    expect(screen.queryByText("Pas enregistré")).toBeNull();
+  }
 });
 
 it("nouvelle offre : le second essai porte la même clé, l'écran d'après une autre", async () => {
@@ -56,10 +60,22 @@ it("nouvelle offre : le second essai porte la même clé, l'écran d'après une 
   expect(cles[0]).toMatch(/^[0-9a-f-]{36}$/);
   expect(cles[1]).toBe(cles[0]);
   expect(cles[2]).not.toBe(cles[0]);
+  expect(vi.mocked(enregistrerFiche).mock.calls.map((c) => c[3].has("reessai"))).toEqual([false, true, false]);
+});
+
+it("nouvelle offre déjà créée et touchée depuis : la saisie reste, avec un lien vers l'offre", async () => {
+  vi.mocked(enregistrerFiche).mockResolvedValue({ dejaCreee: "/cave/cave/offres/1" });
+  fiche(null);
+  const titre = document.querySelector<HTMLInputElement>("input[name=titre]")!;
+  fireEvent.change(titre, { target: { value: "Écrit après la coupure" } });
+  await envoyerFiche();
+  expect(screen.getByText("Cette offre est déjà créée")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Ouvrir l'offre" })).toHaveAttribute("href", "/cave/cave/offres/1");
+  expect(titre).toHaveValue("Écrit après la coupure");
 });
 
 it("annuler une réservation : le motif et le mot restent, puis l'écran dit que c'est peut-être déjà fait", async () => {
-  vi.mocked(annuler).mockRejectedValueOnce(coupe()).mockResolvedValueOnce({ erreur: MESSAGES_RESERVATION.perimee });
+  vi.mocked(annuler).mockRejectedValueOnce(coupe()).mockResolvedValue({ erreur: MESSAGES_RESERVATION.perimee });
   render(<FormulaireAnnulation slug="cave" id="1" version="v" motifs={["Imprévu à la cave"]} refus={false} prevenu="Le visiteur reçoit un message." retour="/r" />);
   fireEvent.click(screen.getByRole("radio"));
   const mot = screen.getByLabelText("Un mot pour le visiteur (facultatif)");
@@ -69,6 +85,7 @@ it("annuler une réservation : le motif et le mot restent, puis l'écran dit que
   expect(screen.getByText(RESEAU)).toBeVisible();
   expect(mot).toHaveValue("Désolé, la presse est en panne.");
   expect(screen.getByRole("radio")).toBeChecked();
+  await envoyer();
   await envoyer();
   expect(screen.getByText("Ton annulation est peut-être déjà enregistrée.")).toBeVisible();
   expect(screen.queryByText("Pas enregistré")).toBeNull();

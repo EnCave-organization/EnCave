@@ -168,8 +168,7 @@ describe("E2.4 fermetures", () => {
     await retirerFermeture(caveA.id, f, b);
     expect((await chargerCalendrier(caveA.id, b)).dispo.fermetures.find((z) => z.id === f)).toBeUndefined();
   });
-  it("plage à l'envers ou sans motif : refusée, rien d'écrit", async () => {
-    // Le même envoi reçu deux fois (réseau coupé) : une seule fermeture. Un autre motif en est une autre.
+  it("le même envoi reçu deux fois (réseau coupé) : une seule fermeture, un autre motif en est une autre", async () => {
     const vacances = { du: "2027-08-02", au: "2027-08-06", motif: "Vacances d'été" };
     const deux = await Promise.all([ajouterFermeture(caveA.id, vacances, b), ajouterFermeture(caveA.id, { ...vacances, motif: " Vacances d'été " }, b)]);
     expect(deux[1].id).toBe(deux[0].id);
@@ -177,6 +176,8 @@ describe("E2.4 fermetures", () => {
     expect(autre.id).not.toBe(deux[0].id);
     await retirerFermeture(caveA.id, deux[0].id, b);
     await retirerFermeture(caveA.id, autre.id, b);
+  });
+  it("plage à l'envers ou sans motif : refusée, rien d'écrit", async () => {
     await expect(ajouterFermeture(caveA.id, { du: "2027-03-07", au: "2027-03-01", motif: "Vacances" }, b)).rejects.toThrow(/avant/);
     await expect(ajouterFermeture(caveA.id, { du: "2027-03-01", au: "2027-03-07", motif: "" }, b)).rejects.toThrow(/motif/);
   });

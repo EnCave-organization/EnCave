@@ -1404,7 +1404,7 @@ maj: 2026-12-30
 ## D-198 · 31.12.2026 · Réseau coupé à l'envoi : l'écran garde la saisie, et réessayer n'enregistre jamais deux fois
 **Décision :**
 1. La fiche d'une offre, les fermetures, les disponibilités, « Prévenir », l'annulation d'une réservation et les réglages gardent ce qui est écrit quand l'envoi reste sans réponse. L'écran dit « ce n'est pas confirmé », jamais « pas enregistré » : l'envoi est peut-être arrivé.
-2. Un formulaire ne garde l'écran que si son action supporte d'arriver deux fois. Une nouvelle offre porte une clé tirée par l'écran, qui devient son identifiant. Deux fermetures de mêmes dates et de même motif n'en font qu'une.
+2. Un formulaire ne garde l'écran que si son action supporte d'arriver deux fois. Une nouvelle offre porte une clé tirée par l'écran, qui devient son identifiant : le second essai remplace le brouillon du premier, avec ce qui a été écrit depuis. Si l'offre a été publiée ou touchée entre-temps, rien n'est remplacé : l'écran garde la saisie et propose de l'ouvrir. Deux fermetures de mêmes dates et de même motif n'en font qu'une.
 3. Un simple bouton (cocher une heure, retirer une date) ne propose pas de réessayer, car le refaire pourrait le défaire : il propose de recharger.
 4. Une demande garde le total annoncé dans la réponse de l'assistant. S'il a changé quand le visiteur confirme, la cave voit les deux montants avant d'inscrire, et la réservation s'inscrit au prix du jour.
 5. Un prix d'offre ou d'option ne dépasse pas 100 000 CHF, comme un devis.

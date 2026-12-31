@@ -204,24 +204,36 @@ export class OffreDejaCreee extends Error {
   }
 }
 
-/** `cle` : l'identifiant tiré par l'écran pour cette saisie. Le même envoyé deux fois ne crée qu'une offre. */
-async function insererOffre(tx: Transaction, caveId: string, o: Offre, cle?: string): Promise<string> {
-  const [creee] = await tx
-    .insert(offres)
-    .values({ ...colonnesOffre(o), caveId, ...(cle && estUuid(cle) && { id: cle }) })
-    .onConflictDoNothing({ target: offres.id })
-    .returning({ id: offres.id });
+/** `cle` : l'identifiant tiré par l'écran pour cette saisie. `reessai` : l'écran n'a pas eu la réponse de son envoi d'avant. */
+export type EnvoiOffre = { cle?: string; reessai?: boolean };
+
+/** Le brouillon laissé par l'envoi sans réponse, si personne n'y a touché depuis : la nouvelle saisie prend sa place. */
+async function retirerPremierEnvoi(tx: Transaction, caveId: string, cle: string): Promise<boolean> {
+  const [o] = await tx.select({ statut: offres.statut }).from(offres).where(and(eq(offres.id, cle), eq(offres.caveId, caveId))).for("update");
+  if (o?.statut !== "brouillon") return false;
+  const [touchee] = await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objetId, cle), ne(journal.action, "creee"))).limit(1);
+  if (touchee) return false;
+  await tx.delete(offres).where(and(eq(offres.id, cle), eq(offres.caveId, caveId)));
+  return true;
+}
+
+/** Le même envoi reçu deux fois ne crée qu'une offre. */
+async function insererOffre(tx: Transaction, caveId: string, o: Offre, { cle, reessai }: EnvoiOffre = {}): Promise<string> {
+  const id = cle && estUuid(cle) ? cle : undefined;
+  const inserer = () => tx.insert(offres).values({ ...colonnesOffre(o), caveId, ...(id && { id }) }).onConflictDoNothing({ target: offres.id }).returning({ id: offres.id });
+  let [creee] = await inserer();
+  if (!creee && id && reessai && (await retirerPremierEnvoi(tx, caveId, id))) [creee] = await inserer();
   if (!creee) throw new OffreDejaCreee();
   await ecrireTextesEtOptions(tx, caveId, creee.id, o);
   return creee.id;
 }
 
 /** E1.1 — Créer une offre (toujours en brouillon). */
-export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base, cle?: string): Promise<string> {
+export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base, envoi?: EnvoiOffre): Promise<string> {
   return avecCave(
     cave.id,
     async (tx) => {
-      const id = await insererOffre(tx, cave.id, offreNeuve(cave, s), cle);
+      const id = await insererOffre(tx, cave.id, offreNeuve(cave, s), envoi);
       await noter(tx, cave.id, id, "creee");
       return id;
     },
@@ -233,7 +245,7 @@ export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base, cle?: string): 
  * Refonte (D-088) — Créer une offre avec ses créneaux, en une transaction : l'offre, son mode de réservation,
  * ses heures ou ses dates, et les offres avec lesquelles elle ne peut pas avoir lieu.
  */
-export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSaisis, b?: Base, cle?: string): Promise<string> {
+export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSaisis, b?: Base, envoi?: EnvoiOffre): Promise<string> {
   return avecCave(
     cave.id,
     async (tx) => {
@@ -243,7 +255,7 @@ export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSa
         const trouvees = await tx.select({ id: offres.id }).from(offres).where(inArray(offres.id, ids));
         if (trouvees.length !== ids.length) throw new Introuvable();
       }
-      const id = await insererOffre(tx, cave.id, { ...offreNeuve(cave, s), modeDisponibilite: c.mode }, cle);
+      const id = await insererOffre(tx, cave.id, { ...offreNeuve(cave, s), modeDisponibilite: c.mode }, envoi);
       if (c.horaires.length) {
         await tx.insert(offreHoraires).values(c.horaires.map((h) => ({ offreId: id, caveId: cave.id, jour: h.jour, heure: h.heure }))).onConflictDoNothing();
       }

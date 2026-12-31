@@ -10,6 +10,7 @@ import { useLayoutEffect, useSyncExternalStore, useActionState, useEffect, useRe
 import { AlertTriangle, ArrowRight, Check, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Lien } from "@/composants/attente";
+import { ARecharger } from "@/composants/a-recharger";
 import { BandeauCoupure, lireCoupure, type Coupure } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import {
@@ -195,6 +196,9 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
   const router = useRouter();
   const [etat, envoyer, enCours] = useActionState<EtatFiche & { coupure?: Coupure; apresCoupure?: boolean }, FormData>(async (avant, fd) => {
     let resultat: EtatFiche;
+    // La marque tient d'un envoi à l'autre, jusqu'à une réponse claire.
+    const apresCoupure = !!(avant.coupure || avant.apresCoupure);
+    if (apresCoupure) fd.set("reessai", "1");
     try {
       resultat = await enregistrerFiche(slug, offreId, avant, fd);
     } catch (e) {
@@ -204,7 +208,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
       effacer();
       router.replace(resultat.destination);
     }
-    return avant.coupure ? { ...resultat, apresCoupure: true } : resultat;
+    return apresCoupure ? { ...resultat, apresCoupure } : resultat;
   }, etatInitial);
   /** Nouvelle offre : la même clé à chaque envoi de cette saisie. Réessayer après une coupure ne crée pas une deuxième offre. */
   const [cle] = useState(() => champs.get("cle") ?? crypto.randomUUID());
@@ -800,6 +804,11 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
         </p>
 
         {etat.coupure && <BandeauCoupure coupure={etat.coupure} />}
+        {etat.dejaCreee && (
+          <ARecharger key={String(enCours)} titre="Cette offre est déjà créée" adresse={etat.dejaCreee} bouton="Ouvrir l'offre" surClic={effacer}>
+            Ton envoi d&apos;avant était arrivé. Ce que tu as changé ici depuis n&apos;y est pas : note-le, puis ouvre l&apos;offre pour l&apos;ajouter.
+          </ARecharger>
+        )}
         {nbErreurs > 0 && (
           <div className="banner banner--attention" role="alert">
             <Icone icone={AlertTriangle} />

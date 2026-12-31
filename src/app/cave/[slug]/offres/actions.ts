@@ -40,6 +40,8 @@ export type EtatFiche = {
   destination?: string;
   erreurs?: Record<string, string>;
   message?: string;
+  /** Nouvelle offre déjà créée par un envoi d'avant, et touchée depuis : son adresse. */
+  dejaCreee?: string;
   /** L'offre a été enregistrée ailleurs entre-temps : rien n'est écrit, la fiche propose de la recharger. */
   perimee?: boolean;
   /** Langues encore à relire quand la cave a demandé de publier. */
@@ -119,12 +121,10 @@ export async function enregistrerFiche(
   if (!lu.success || Object.keys(erreurs).length) {
     return { erreurs, message: "Certains champs sont à corriger." };
   }
-  // Une offre créée au premier envoi, dont la réponse s'est perdue : on la montre, on n'en crée pas une deuxième.
+  // La réponse du premier envoi s'est perdue : on n'en crée pas une deuxième. L'écran garde ce qui a été écrit depuis.
   const cle = String(fd.get("cle") ?? "") || undefined;
-  const dejaCreee = (): EtatFiche => {
-    revalidatePath(chemin(slug));
-    return terminer(`${chemin(slug, cle)}?fait=deja-creee`);
-  };
+  const envoi = { cle, reessai: fd.has("reessai") };
+  const dejaCreee = (): EtatFiche => ({ dejaCreee: chemin(slug, cle) });
   let id: string;
   let languesAjoutees: Langue[] = [];
   const plus = () => (languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : "");
@@ -140,7 +140,7 @@ export async function enregistrerFiche(
     revalidatePath(`/r/${slug}`, "layout");
   } else if (creneaux) {
     try {
-      id = await creerOffreAvecCreneaux(c, lu.data, creneaux, undefined, cle);
+      id = await creerOffreAvecCreneaux(c, lu.data, creneaux, undefined, envoi);
     } catch (err) {
       if (err instanceof OffreDejaCreee) return dejaCreee();
       if (!(err instanceof OffreIntrouvable)) throw err;
@@ -148,7 +148,7 @@ export async function enregistrerFiche(
     }
   } else {
     try {
-      id = await creerOffre(c, lu.data, undefined, cle);
+      id = await creerOffre(c, lu.data, undefined, envoi);
     } catch (err) {
       if (!(err instanceof OffreDejaCreee)) throw err;
       return dejaCreee();

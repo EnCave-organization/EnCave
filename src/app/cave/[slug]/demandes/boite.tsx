@@ -248,12 +248,12 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
         {gere && d.creneauxProposes.length > 0 && (
           <section className="ec-card">
             <h2 className="ec-card-title">Le visiteur a confirmé</h2>
-            {d.montantAnnonceCentimes !== null && d.montantDuJour !== null && d.montantDuJour !== d.montantAnnonceCentimes && (
+            {d.montantAnnonceCentimes !== null && d.montantDuJour !== d.montantAnnonceCentimes && (
               <div className="banner banner--attention" role="note" style={{ margin: "var(--space-3) 0" }}>
                 <Icone icone={AlertTriangle} />
                 <span className="t">
                   <b>Le prix a changé depuis ta réponse</b>
-                  La réponse préparée annonçait {formaterChf(d.montantAnnonceCentimes)} en tout. Aujourd&apos;hui, la réservation s&apos;inscrit à {formaterChf(d.montantDuJour)}. Mets-toi d&apos;accord avec le visiteur avant.
+                  La réponse préparée annonçait {formaterChf(d.montantAnnonceCentimes)} en tout. {d.montantDuJour === null ? "L'offre est maintenant sur devis : la réservation s'inscrit sans montant." : `Aujourd'hui, la réservation s'inscrit à ${formaterChf(d.montantDuJour)}.`} Mets-toi d&apos;accord avec le visiteur avant.
                 </span>
               </div>
             )}
