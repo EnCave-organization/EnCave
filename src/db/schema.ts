@@ -781,6 +781,8 @@ export const demandes = pgTable(
     enfants: integer(),
     /** Les créneaux vérifiés proposés au visiteur [{ date, heure, restantes }]. */
     creneaux: jsonb().notNull().default(sql`'[]'::jsonb`),
+    /** Le total écrit dans la réponse de l'assistant, avec ces créneaux. Vide : la cave a écrit elle-même, ou une demande d'avant cette colonne. */
+    montantAnnonceCentimes: integer(),
     /** La réponse préparée, dans la langue du visiteur, et sa version française pour la cave. */
     reponseSujet: text(),
     reponse: text(),

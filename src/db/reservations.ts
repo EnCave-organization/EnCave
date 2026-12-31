@@ -8,7 +8,7 @@ import { abandonnerEnAttente, rembourserALAnnulation } from "./argent";
 import { quantiteOption } from "@/domaine/offres/quantite-option";
 import { lieuDans, optionsReserveesDans } from "@/domaine/offres/regles";
 import { etatLien, type DonneesMessage } from "@/domaine/notifications/regles";
-import { MONTANT_MAX_CENTIMES, optionsEdition, PRIX_DEVIS_MAX } from "@/domaine/reservations/regles";
+import { MONTANT_MAX_CENTIMES, optionsEdition } from "@/domaine/reservations/regles";
 import { and, asc, desc, eq, gte, ilike, inArray, isNull, lte, ne, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { contexteDe, lireDisponibilites, peutEncoreVenir, quiCompte } from "./calendrier";
@@ -19,7 +19,7 @@ import { creneauAHeure, type OffreCalendrier } from "@/domaine/calendrier/regles
 import { ajouterJours, dateLocale, estDateLocale, estHeureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
 import { libelleJour, premierDuMois } from "@/domaine/calendrier/format";
-import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
+import { LANGUE_DE_SAISIE, PRIX_MAX_CENTIMES, type Langue } from "@/domaine/offres/choix";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
 import {
   actionsPossibles,
@@ -431,7 +431,7 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
 
 /** E3.8 — Répondre à une demande sur devis avec un prix par personne. */
 export function chiffrerDemande(caveId: string, id: string, prixCentimes: number, b?: Base, version?: string): Promise<void> {
-  if (!Number.isInteger(prixCentimes) || prixCentimes <= 0 || prixCentimes > PRIX_DEVIS_MAX) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.prix));
+  if (!Number.isInteger(prixCentimes) || prixCentimes <= 0 || prixCentimes > PRIX_MAX_CENTIMES) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.prix));
   return changerStatut(
     caveId,
     id,

@@ -10,6 +10,7 @@ import {
   choisirPhotoPrincipale,
   creerOffre,
   creerOffreAvecCreneaux,
+  OffreDejaCreee,
   OffreIncomplete,
   OffreIntrouvable,
   OffrePerimee,
@@ -558,6 +559,19 @@ describe("Refonte (D-088) — une nouvelle offre arrive avec ses créneaux", () 
     expect(lu.offre.modeDisponibilite).toBe("reguliers");
     expect(lu.horaires.map((h) => `${h.jour}|${h.heure}`).sort()).toEqual(["6|10:00", "7|10:00"]);
     expect(lu.incompatibles.some((p) => [p.offreA, p.offreB].includes(id) && [p.offreA, p.offreB].includes(autre))).toBe(true);
+  });
+
+  it("le même envoi reçu deux fois (réseau coupé) ne crée qu'une offre", async () => {
+    const creneaux = { mode: "reguliers" as const, horaires: [{ jour: 6, heure: "10:00" }], dates: [], incompatibles: [] };
+    const cle = crypto.randomUUID();
+    const essais = await Promise.allSettled([1, 2].map(() => creerOffreAvecCreneaux(caveA, saisie({ titre: "Envoyée deux fois" }), creneaux, b, cle)));
+    expect(essais.map((e) => e.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(essais.find((e) => e.status === "rejected")).toMatchObject({ reason: expect.any(OffreDejaCreee) });
+    await expect(creerOffre(caveA, saisie({ titre: "Envoyée deux fois" }), b, cle)).rejects.toThrow(OffreDejaCreee);
+    expect((await listerOffres(caveA.id, b)).filter((o) => o.id === cle)).toHaveLength(1);
+    // La clé d'une autre cave ne montre ni ne change rien chez elle.
+    await expect(creerOffre(caveB, saisie({ titre: "Intrus" }), b, cle)).rejects.toThrow(OffreDejaCreee);
+    expect(await lireOffre(caveB.id, cle, b)).toBeNull();
   });
 
   it("enregistre des dates précises", async () => {

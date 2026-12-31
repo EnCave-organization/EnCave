@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, asc, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, demandes, journal, reservations } from "./schema";
+import { caves, demandes, journal, offres, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { creerReservation, reservationsEntre } from "./reservations";
@@ -100,6 +100,28 @@ it("S2 — la boîte compte aussi les réservations qui attendent la cave, sans 
   await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "demandee" }).where(eq(reservations.id, r.id)), b);
   expect(await listerDemandes(cave.id, "traiter", MAINTENANT, b)).toMatchObject({ aTraiter: 0, reservations: 1 });
   expect((await listerDemandes(caveB.id, "traiter", MAINTENANT, b)).reservations).toBe(0);
+});
+
+/* Relecture de la PR 253 : la réponse disait 50 CHF, le prix de l'offre a changé, « Inscrire » notait le nouveau total en silence. */
+it("prix changé depuis la réponse : la fiche garde le total annoncé, et un total que l'écran ne montrait pas n'est pas inscrit", async () => {
+  const cave = await nouvelleCave("prix-annonce");
+  const o = await offre(cave);
+  await ajouterHoraires(cave.id, o, [6], "15:00", b);
+  await reglerAssistant(cave.id, { actif: true, automatique: false }, b);
+  const c = (await trouverCave("prix-annonce", b))!;
+  const recue = await recevoirDemande(c, { canal: "email", expediteurNom: "Anna", expediteurContact: "anna.prix@example.com", sujet: "", texte: "Samedi à 15 h ?" }, { analyseur: async () => analyse({ offreId: o }), maintenant: MAINTENANT, b, source: "collee" });
+  if (recue.ignoree) throw new Error("ignorée");
+  const avant = (await lireDemande(c.id, recue.id, b))!;
+  expect(avant).toMatchObject({ montantAnnonceCentimes: 5000, montantDuJour: 5000 });
+  await validerReponse(c, recue.id, avant.reponse!, "Sam", { maintenant: MAINTENANT, b });
+  await avecCave(c.id, (tx) => tx.update(offres).set({ prixCentimes: 4000 }).where(eq(offres.id, o)), b);
+  expect(await lireDemande(c.id, recue.id, b)).toMatchObject({ montantAnnonceCentimes: 5000, montantDuJour: 8000 });
+  const inscrire = (montantAffiche: number) => inscrireDepuisDemande(c, recue.id, { date: SAMEDI, heure: "15:00", montantAffiche }, MAINTENANT, b);
+  await expect(inscrire(5000)).rejects.toThrow(/prix de cette offre vient de changer/);
+  expect((await lireDemande(c.id, recue.id, b))!.etat).toBe("envoyee");
+  const { reservationId } = await inscrire(8000);
+  const [r] = await avecCave(c.id, (tx) => tx.select().from(reservations).where(eq(reservations.id, reservationId)), b);
+  expect(r.montantCentimes).toBe(8000);
 });
 
 describe("E6.2 à E6.4 — recevoir une demande", () => {

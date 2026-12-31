@@ -14,6 +14,7 @@ import {
   choisirPhotoPrincipale,
   creerOffre,
   creerOffreAvecCreneaux,
+  OffreDejaCreee,
   OffreIncomplete,
   OffreIntrouvable,
   OffrePerimee,
@@ -118,6 +119,12 @@ export async function enregistrerFiche(
   if (!lu.success || Object.keys(erreurs).length) {
     return { erreurs, message: "Certains champs sont à corriger." };
   }
+  // Une offre créée au premier envoi, dont la réponse s'est perdue : on la montre, on n'en crée pas une deuxième.
+  const cle = String(fd.get("cle") ?? "") || undefined;
+  const dejaCreee = (): EtatFiche => {
+    revalidatePath(chemin(slug));
+    return terminer(`${chemin(slug, cle)}?fait=deja-creee`);
+  };
   let id: string;
   let languesAjoutees: Langue[] = [];
   const plus = () => (languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : "");
@@ -133,13 +140,19 @@ export async function enregistrerFiche(
     revalidatePath(`/r/${slug}`, "layout");
   } else if (creneaux) {
     try {
-      id = await creerOffreAvecCreneaux(c, lu.data, creneaux);
+      id = await creerOffreAvecCreneaux(c, lu.data, creneaux, undefined, cle);
     } catch (err) {
+      if (err instanceof OffreDejaCreee) return dejaCreee();
       if (!(err instanceof OffreIntrouvable)) throw err;
       return { erreurs: { creneaux: "Une offre choisie n'existe plus." }, message: "Certains champs sont à corriger." };
     }
   } else {
-    id = await creerOffre(c, lu.data);
+    try {
+      id = await creerOffre(c, lu.data, undefined, cle);
+    } catch (err) {
+      if (!(err instanceof OffreDejaCreee)) throw err;
+      return dejaCreee();
+    }
   }
 
   // 3.6 — La photo choisie pendant la création est ajoutée tout de suite après l'offre. Si elle échoue, l'offre reste créée

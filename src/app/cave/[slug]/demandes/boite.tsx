@@ -11,7 +11,7 @@ import { ETATS_A_TRAITER, CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMA
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { empreinteReponse } from "@/domaine/caves/empreinte";
 import { LANGUE_DE_SAISIE, LIBELLES_LANGUE } from "@/domaine/offres/choix";
-import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
+import { FUSEAU, formaterChf, LOCALE_INTERFACE } from "@/domaine/offres/format";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
@@ -57,6 +57,7 @@ const ERREURS: Record<string, string> = {
   creneau: "Ce créneau n'a pas été proposé, ou la demande n'attend plus de confirmation.",
   introuvable: "Cette demande n'existe pas.",
   places: "Ce créneau n'a plus assez de places. Propose un autre créneau au visiteur.",
+  prix: "Rien n'est inscrit : le prix de l'offre vient de changer. Regarde le total du jour, puis touche encore le créneau.",
 };
 
 /** « 14:02 » aujourd'hui, sinon « 2 déc., 14:02 ». */
@@ -247,9 +248,19 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
         {gere && d.creneauxProposes.length > 0 && (
           <section className="ec-card">
             <h2 className="ec-card-title">Le visiteur a confirmé</h2>
+            {d.montantAnnonceCentimes !== null && d.montantDuJour !== null && d.montantDuJour !== d.montantAnnonceCentimes && (
+              <div className="banner banner--attention" role="note" style={{ margin: "var(--space-3) 0" }}>
+                <Icone icone={AlertTriangle} />
+                <span className="t">
+                  <b>Le prix a changé depuis ta réponse</b>
+                  La réponse préparée annonçait {formaterChf(d.montantAnnonceCentimes)} en tout. Aujourd&apos;hui, la réservation s&apos;inscrit à {formaterChf(d.montantDuJour)}. Mets-toi d&apos;accord avec le visiteur avant.
+                </span>
+              </div>
+            )}
             <div className="chips">
               {d.creneauxProposes.map((c) => (
                 <form key={`${c.date}${c.heure}`} action={visiteurConfirme.bind(null, slug, d.id, c.date, c.heure)}>
+                  <input type="hidden" name="montantAffiche" value={d.montantDuJour ?? ""} />
                   <button type="submit" className="ec-chip">
                     {libelleJour(c.date)}, {c.heure}
                   </button>

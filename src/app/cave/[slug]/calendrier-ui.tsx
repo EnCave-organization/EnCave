@@ -1,6 +1,7 @@
 /** Morceaux d'écran partagés par les disponibilités d'une offre et l'agenda (E2). */
 import { Lock, Plus } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
+import { FormulaireGarde } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import { libellePlage } from "@/domaine/calendrier/format";
 import { MESSAGES_CALENDRIER, type CleMessageCalendrier, type Fermeture } from "@/domaine/calendrier/regles";
@@ -80,14 +81,14 @@ export function CarteFermetures({
                 <summary className="lnk" aria-label={`Retirer la fermeture ${f.motif}`}>
                   Retirer
                 </summary>
-                <form action={supprimerFermeture.bind(null, slug, f.id)} className="form">
+                <FormulaireGarde geste action={supprimerFermeture.bind(null, slug, f.id)} className="form">
                   <input type="hidden" name="retour" value={retour} />
                   <p className="muted">Retirer « {f.motif} » ? Tes offres seront de nouveau proposées ces jours-là.{rappelRetrait(siennes.filter((r) => croitFerme(r.etat)).length)}</p>
                   <button type="submit" className="ec-btn">
                     Oui, retirer
                   </button>
                   <AttenteEnvoi />
-                </form>
+                </FormulaireGarde>
               </details>
             </div>
             );
@@ -96,7 +97,7 @@ export function CarteFermetures({
           <p className="quiet">Aucune fermeture à venir.</p>
         )}
       </div>
-      <form action={nouvelleFermeture.bind(null, slug)} className="form" style={{ marginTop: "var(--space-4)" }}>
+      <FormulaireGarde action={nouvelleFermeture.bind(null, slug)} className="form" style={{ marginTop: "var(--space-4)" }}>
         <input type="hidden" name="retour" value={retour} />
         <label className="ec-field">
           <span className="ec-label">Motif</span>
@@ -110,7 +111,7 @@ export function CarteFermetures({
           </button>
         </p>
         <AttenteEnvoi />
-      </form>
+      </FormulaireGarde>
       <p className="quiet" style={{ marginTop: "var(--space-3)" }}>
         Vendanges, vacances, jours fériés. Une fermeture l&apos;emporte sur les créneaux. Les réservations déjà prises ces
         jours-là ne sont pas annulées : elles restent dans l&apos;agenda, à prévenir.

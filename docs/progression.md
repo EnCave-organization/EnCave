@@ -150,12 +150,16 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 31.12.2026 — Le réseau coupe, la saisie reste
+- Fiche d'une offre, fermetures, disponibilités, « Prévenir », annulation et réglages gardent le texte tapé quand le réseau coupe à l'envoi. L'écran dit que ce n'est pas confirmé, et réessayer n'enregistre rien deux fois (D-198). Les écrans qui restent sont dans [[tests-metier/points-ouverts]].
+- Un prix changé entre la réponse à une demande et « Inscrire » se voit avant d'inscrire. Un prix de plus de 100 000 CHF est refusé sous son champ.
+- Pas vérifié : une vraie coupure sur un vrai téléphone. Les essais coupent la réponse dans un navigateur automatique.
+
 ### 31.12.2026 — Premier passage du « Casseur d'app »
 - Le vigneron novice a essayé de casser la saisie, les fermetures et la fiche d'une offre. Aucune réservation perdue ni en double. Trois défauts corrigés, une PR chacun :
   - vider le prix (ou le lieu) d'une offre en ligne était accepté, et elle se réservait gratuitement ;
   - un prix changé pendant la saisie donnait un autre montant que celui affiché, côté cave et côté visiteur : l'écran le dit maintenant et montre le nouveau total ;
   - « Ne peut pas avoir lieu en même temps que », ouvert dans deux onglets : le plus ancien effaçait le choix de l'autre.
-- Restent dans [[tests-metier/points-ouverts]] : l'écran d'erreur quand le réseau coupe hors de la saisie d'une réservation, un prix changé entre la réponse à une demande et son inscription, et un prix démesuré.
 
 ### 30.12.2026 — « Sur ton site » dans le menu, et deux finitions
 - Sam, le 28.12 : comment intégrer EnCave à leur site n'est pas assez mis en avant. Le guide WordPress, Wix et code QR était un onglet des réglages, « Module du site » ; il a maintenant son entrée dans le menu, et dans « Plus » au téléphone.
@@ -172,13 +176,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Trouvé en chemin : « Nouvelle réservation » enregistrait la visite sans l'option quand l'offre avait changé pendant l'appel, sans rien dire. L'écran le dit maintenant et garde la saisie. La relecture a trouvé deux autres chemins (écran quitté puis repris, session expirée) : ils préviennent aussi.
 - `/valider` affiche un avertissement qui reste quand l'e-mail « ta cave est validée » n'est pas parti.
 
-### 30.12.2026 — Inscrire quelqu'un à un événement : le code
-- « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; une phrase dit ce qui va être inscrit et revient dans le message de fin (D-197). « Modifier » prend la même liste de dates.
-- Trouvé à la relecture et corrigé : en modification, une heure pouvait partir sur le mauvais jour ; en revenant de l'agenda, l'ancien créneau restait. Pas vérifié : un vrai téléphone, un lecteur d'écran.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 30.12.2026 — « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; « Modifier » prend la même liste (D-197). Pas vérifié : un vrai téléphone, un lecteur d'écran.
 - 29.12.2026 — Agent `responsable-reseaux` (D-196) : @encaveapp publie chaque jour, calendrier dans les fichiers du projet, `reseaux/`. Règle de Sam : pas de vidéo sans lien avec le vin et EnCave.
 - 29.12.2026 — « Nouvelle réservation » redessinée autour de l'événement, validée par Sam le soir même. Leçon : avant de cadrer un retour de Sam, relire ses mots entiers dans les réponses de sa page de test.
 - 29.12.2026 — Une cave validée reçoit un e-mail et ses messages retenus partent ; un paiement interrompu se reprend s'il reste de la place (D-195). Pas essayé : une vraie page Stripe.

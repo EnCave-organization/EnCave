@@ -10,6 +10,7 @@ import { useLayoutEffect, useSyncExternalStore, useActionState, useEffect, useRe
 import { AlertTriangle, ArrowRight, Check, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Lien } from "@/composants/attente";
+import { BandeauCoupure, lireCoupure, type Coupure } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import {
   AIDES_TYPE,
@@ -192,14 +193,21 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
   const formulaire = useRef<HTMLFormElement>(null);
   const { garderChamp, garderClic, garderPhoto, abandonner, effacer, photoPerdue } = useReprise(slug, formulaire, reprise, surFrappe);
   const router = useRouter();
-  const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(async (avant, fd) => {
-    const resultat = await enregistrerFiche(slug, offreId, avant, fd);
+  const [etat, envoyer, enCours] = useActionState<EtatFiche & { coupure?: Coupure; apresCoupure?: boolean }, FormData>(async (avant, fd) => {
+    let resultat: EtatFiche;
+    try {
+      resultat = await enregistrerFiche(slug, offreId, avant, fd);
+    } catch (e) {
+      return { coupure: lireCoupure(e) };
+    }
     if (resultat.destination) {
       effacer();
       router.replace(resultat.destination);
     }
-    return resultat;
+    return avant.coupure ? { ...resultat, apresCoupure: true } : resultat;
   }, etatInitial);
+  /** Nouvelle offre : la même clé à chaque envoi de cette saisie. Réessayer après une coupure ne crée pas une deuxième offre. */
+  const [cle] = useState(() => champs.get("cle") ?? crypto.randomUUID());
   const e = etat.erreurs ?? {};
   const enEtapes = offreId === null;
   const [langue, setLangue] = useState<Langue>(langueInitiale);
@@ -756,6 +764,8 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
           }
         }}
       >
+        {/* Dans le navigateur seulement : le serveur tirerait une autre clé. */}
+        {navigateur && <input type="hidden" name="cle" value={cle} />}
         {photoPerdue && <p role="alert" className="banner banner--attention">La photo n’a pas pu être gardée, remets-la avant de publier.</p>}
         <Lien href={`/cave/${slug}/offres`} className="ec-btn ec-btn--quiet" onClick={abandonner}>Abandonner la saisie</Lien>
         <ol className="etapes" aria-label="Étapes de la nouvelle offre">
@@ -789,6 +799,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
           </span>
         </p>
 
+        {etat.coupure && <BandeauCoupure coupure={etat.coupure} />}
         {nbErreurs > 0 && (
           <div className="banner banner--attention" role="alert">
             <Icone icone={AlertTriangle} />
@@ -907,7 +918,8 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
       </nav>
       <form className="offer-form stack" data-prete={navigateur ? "oui" : undefined} onSubmit={soumettre} noValidate>
         <input type="hidden" name="version" value={version} />
-        {etat.perimee && <OffreARecharger key={String(enCours)} adresse={`/cave/${slug}/offres/${offreId}`} />}
+        {etat.perimee && <OffreARecharger key={String(enCours)} apresCoupure={etat.apresCoupure} adresse={`/cave/${slug}/offres/${offreId}`} />}
+        {etat.coupure && <BandeauCoupure coupure={etat.coupure} />}
         {etat.message && !etat.languesARelire?.length && (
           <div className="banner banner--attention" role="alert" ref={bandeauRefus}>
             <Icone icone={AlertTriangle} />

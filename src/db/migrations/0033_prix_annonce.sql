@@ -1,0 +1,1 @@
+ALTER TABLE "demandes" ADD COLUMN "montant_annonce_centimes" integer;

@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { Phone, Send } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
+import { FormulaireGarde } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import type { VisiteurAPrevenir } from "@/db/prevenir-fermeture";
 import { avecAnnee, libelleJourRelatif } from "@/domaine/calendrier/format";
@@ -52,7 +53,7 @@ export function PrevenirFormulaire({ action, visiteurs, aujourdhui }: { action: 
   const offre = ({ messages: { fr } }: VisiteurAPrevenir) => (fr ? (fr.offreTitre ?? TYPE_OFFRE_PAR_LANGUE.fr[fr.typeOffre]) : "");
 
   return (
-    <form action={action}>
+    <FormulaireGarde action={action}>
       <div className="pv-grille">
         <div className="pv-col">
           <section className="ec-card" aria-labelledby="t-qui">
@@ -138,6 +139,6 @@ export function PrevenirFormulaire({ action, visiteurs, aujourdhui }: { action: 
         </div>
       )}
       <AttenteEnvoi />
-    </form>
+    </FormulaireGarde>
   );
 }

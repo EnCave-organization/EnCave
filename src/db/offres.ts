@@ -197,18 +197,31 @@ function offreNeuve(cave: Cave, s: OffreSaisie): Offre {
   return { ...o, modeDisponibilite: modeDisponibiliteParDefaut(o.type) };
 }
 
-async function insererOffre(tx: Transaction, caveId: string, o: Offre): Promise<string> {
-  const [{ id }] = await tx.insert(offres).values({ ...colonnesOffre(o), caveId }).returning({ id: offres.id });
-  await ecrireTextesEtOptions(tx, caveId, id, o);
-  return id;
+/** Le premier envoi de cette saisie était arrivé : l'offre existe déjà. */
+export class OffreDejaCreee extends Error {
+  constructor() {
+    super("Cette offre est déjà créée.");
+  }
+}
+
+/** `cle` : l'identifiant tiré par l'écran pour cette saisie. Le même envoyé deux fois ne crée qu'une offre. */
+async function insererOffre(tx: Transaction, caveId: string, o: Offre, cle?: string): Promise<string> {
+  const [creee] = await tx
+    .insert(offres)
+    .values({ ...colonnesOffre(o), caveId, ...(cle && estUuid(cle) && { id: cle }) })
+    .onConflictDoNothing({ target: offres.id })
+    .returning({ id: offres.id });
+  if (!creee) throw new OffreDejaCreee();
+  await ecrireTextesEtOptions(tx, caveId, creee.id, o);
+  return creee.id;
 }
 
 /** E1.1 — Créer une offre (toujours en brouillon). */
-export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base): Promise<string> {
+export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base, cle?: string): Promise<string> {
   return avecCave(
     cave.id,
     async (tx) => {
-      const id = await insererOffre(tx, cave.id, offreNeuve(cave, s));
+      const id = await insererOffre(tx, cave.id, offreNeuve(cave, s), cle);
       await noter(tx, cave.id, id, "creee");
       return id;
     },
@@ -220,7 +233,7 @@ export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base): Promise<string
  * Refonte (D-088) — Créer une offre avec ses créneaux, en une transaction : l'offre, son mode de réservation,
  * ses heures ou ses dates, et les offres avec lesquelles elle ne peut pas avoir lieu.
  */
-export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSaisis, b?: Base): Promise<string> {
+export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSaisis, b?: Base, cle?: string): Promise<string> {
   return avecCave(
     cave.id,
     async (tx) => {
@@ -230,7 +243,7 @@ export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSa
         const trouvees = await tx.select({ id: offres.id }).from(offres).where(inArray(offres.id, ids));
         if (trouvees.length !== ids.length) throw new Introuvable();
       }
-      const id = await insererOffre(tx, cave.id, { ...offreNeuve(cave, s), modeDisponibilite: c.mode });
+      const id = await insererOffre(tx, cave.id, { ...offreNeuve(cave, s), modeDisponibilite: c.mode }, cle);
       if (c.horaires.length) {
         await tx.insert(offreHoraires).values(c.horaires.map((h) => ({ offreId: id, caveId: cave.id, jour: h.jour, heure: h.heure }))).onConflictDoNothing();
       }

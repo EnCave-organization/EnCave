@@ -12,7 +12,7 @@ import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
 import { adresseApp } from "./notifications";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { creerDans, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
-import { verifierSaisie } from "@/domaine/reservations/regles";
+import { montantReservation, verifierSaisie } from "@/domaine/reservations/regles";
 import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
@@ -180,6 +180,7 @@ export async function recevoirDemande(
       const nom = analyse?.nom?.trim() || e.expediteurNom.trim() || connu?.nom || "";
       let reponse: { sujet: string; texte: string } | null = null;
       let reponseFr: string | null = null;
+      let montantAnnonceCentimes: number | null = null;
       if (d && d.etat === "brouillon" && d.offreId && d.personnes) {
         const o = toutes.find((x) => x.id === d.offreId)!;
         const personnes = d.personnes;
@@ -197,6 +198,7 @@ export async function recevoirDemande(
           signature: cave.signature || cave.nom,
         });
         reponse = composer(langueVisiteur);
+        montantAnnonceCentimes = montantReservation(o, personnes.adultes, personnes.enfants, []);
         // La cave relit avant d'envoyer : le même message, composé en français, sans appel à l'IA.
         if (langueVisiteur !== LANGUE_DE_SAISIE) reponseFr = composer(LANGUE_DE_SAISIE).texte;
       }
@@ -222,6 +224,7 @@ export async function recevoirDemande(
           adultes: analyse?.adultes ?? null,
           enfants: analyse?.enfants ?? null,
           creneaux: d?.creneaux ?? [],
+          montantAnnonceCentimes,
           reponseSujet: reponse?.sujet ?? null,
           reponse: reponse?.texte ?? null,
           reponseFr,
@@ -320,7 +323,16 @@ export function compterDemandes(caveId: string, b?: Base): Promise<number> {
   );
 }
 
-export type FicheDemande = Demande & { offreTitre: string | null; reservationNumero: number | null; creneauxProposes: CreneauPropose[] };
+export type FicheDemande = Demande & {
+  offreTitre: string | null;
+  reservationNumero: number | null;
+  creneauxProposes: CreneauPropose[];
+  /** Ce que coûterait la réservation inscrite maintenant, au prix du jour. `null` : sur devis, ou pas d'offre. */
+  montantDuJour: number | null;
+};
+
+/** Qui vient, tel que « Inscrire » l'enregistre. */
+const personnesDe = (d: Pick<Demande, "adultes" | "enfants">) => ({ adultes: d.adultes ?? 1, enfants: d.enfants ?? 0 });
 
 export async function lireDemande(caveId: string, id: string, b?: Base): Promise<FicheDemande | null> {
   if (!estUuid(id)) return null;
@@ -331,7 +343,7 @@ export async function lireDemande(caveId: string, id: string, b?: Base): Promise
       if (!d) return null;
       const [o] = d.offreId ? await chargerOffres(tx, d.offreId) : [];
       const [r] = d.reservationId ? await tx.select({ numero: reservations.numero }).from(reservations).where(eq(reservations.id, d.reservationId)) : [];
-      return { ...d, offreTitre: o ? titreEn(o, LANGUE_DE_SAISIE) : null, reservationNumero: r?.numero ?? null, creneauxProposes: d.creneaux as CreneauPropose[] };
+      return { ...d, offreTitre: o ? titreEn(o, LANGUE_DE_SAISIE) : null, reservationNumero: r?.numero ?? null, creneauxProposes: d.creneaux as CreneauPropose[], montantDuJour: o ? montantReservation(o, personnesDe(d).adultes, personnesDe(d).enfants, []) : null };
     },
     b,
   );
@@ -380,7 +392,7 @@ export async function preparerReponse(caveId: string, id: string, texteFr: strin
       refuserSiChangee(x, version);
       await tx
         .update(demandes)
-        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", ...(!correction && { creneaux: [] }), modifieeLe: new Date() })
+        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", ...(!correction && { creneaux: [], montantAnnonceCentimes: null }), modifieeLe: new Date() })
         .where(eq(demandes.id, id));
       await noterDemande(tx, caveId, id, correction ? "reponse_corrigee" : "reponse_ecrite", { traduite: d.langue !== LANGUE_DE_SAISIE });
     },
@@ -481,8 +493,9 @@ export function rouvrirDemande(caveId: string, id: string, b?: Base) {
 
 /**
  * E6.6 — Le visiteur a confirmé un des créneaux proposés : la réservation s'inscrit, places revérifiées (E3).
+ * `montantAffiche` : le total que montrait l'écran. Un autre total aujourd'hui, et rien n'est inscrit.
  */
-export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string; nomFiche?: string }> {
+export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string; montantAffiche?: number | null }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string; nomFiche?: string }> {
   // Une seule transaction, la demande verrouillée : deux touchers sur « Inscrire » ne font jamais deux réservations (audit n° 8).
   return avecCave(
     cave.id,
@@ -497,8 +510,8 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
         offreId: d.offreId,
         date: choix.date,
         heure: choix.heure,
-        adultes: d.adultes ?? 1,
-        enfants: d.enfants ?? 0,
+        ...personnesDe(d),
+        montantAffiche: choix.montantAffiche,
         nom: d.expediteurNom || d.expediteurContact,
         contact: d.expediteurContact,
         langue: d.langue,

@@ -109,3 +109,6 @@ export const DELAIS_PROPOSES: readonly number[] = [0, 2, 4, 24, 48, 72];
 
 /** E1.10 — Annulation gratuite jusqu'à, en heures avant la visite. */
 export const ANNULATIONS_PROPOSEES: readonly number[] = [0, 24, 48, 72, 168];
+
+/** Le plus grand prix d'une offre, d'une option ou d'un devis, en centimes. Au-delà, c'est une faute de frappe. */
+export const PRIX_MAX_CENTIMES = 10_000_000;

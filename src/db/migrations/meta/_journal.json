@@ -232,6 +232,13 @@
       "when": 1798540714676,
       "tag": "0032_prevenir_fermeture",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798702866725,
+      "tag": "0033_prix_annonce",
+      "breakpoints": true
     }
   ]
 }

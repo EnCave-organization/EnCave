@@ -1,0 +1,96 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
+import { nouvelleOffre } from "@/domaine/offres/regles";
+import Erreur from "./error";
+import { FicheOffre } from "./offres/fiche";
+import { enregistrerFiche } from "./offres/actions";
+import { FormulaireReglage, type ResultatReglage } from "./reglages/formulaire-reglage";
+import { annuler } from "./reservations/actions";
+import { FormulaireAnnulation } from "./reservations/[id]/annuler/formulaire";
+
+// Vigneron novice, 31.12.2026 : le réseau coupe à l'envoi, et tout l'écran partait avec le texte tapé.
+vi.mock("next/navigation", async (vrai) => ({ ...(await vrai<object>()), useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock("./offres/actions", () => ({ enregistrerFiche: vi.fn() }));
+vi.mock("./reservations/actions", () => ({ annuler: vi.fn() }));
+beforeEach(() => {
+  vi.clearAllMocks();
+  sessionStorage.clear();
+  Element.prototype.scrollIntoView = vi.fn();
+});
+const RESEAU = /Le réseau a coupé : ce n'est pas confirmé/;
+const coupe = () => new TypeError("Failed to fetch");
+
+const offre = () => ({
+  ...nouvelleOffre({
+    adresse: "Au caveau", langues: ["fr"], offreTypeDefaut: "degustation", offreModePrixDefaut: "par_personne", offreDureeMinutesDefaut: 60, offrePersonnesMinDefaut: 2,
+    offrePersonnesMaxDefaut: 12, offreConfirmationDefaut: "immediate", offreDelaiMinHeuresDefaut: 24, offreAnnulationHeuresDefaut: 24,
+  }),
+});
+const fiche = (offreId: string | null) => render(<FicheOffre paiementDisponible={false} paiementVisible={false} cave={{ adresse: "Ici", langues: ["fr"] }} slug="cave" offreId={offreId} version="v" offre={offre()} ageMaxEnfant={15} aujourdhui="2026-12-31" />);
+const envoyerFiche = () => act(async () => { fireEvent.submit(document.querySelector("form.offer-form")!); });
+
+it("fiche d'une offre : la description reste ; si le premier envoi était arrivé, l'écran ne dit pas « Pas enregistré »", async () => {
+  vi.mocked(enregistrerFiche).mockRejectedValueOnce(coupe()).mockResolvedValueOnce({ perimee: true });
+  fiche("1");
+  const description = document.querySelector<HTMLTextAreaElement>("textarea[name=description]")!;
+  fireEvent.change(description, { target: { value: "Cinq vins du coteau" } });
+  await envoyerFiche();
+  expect(screen.getByText(RESEAU)).toBeVisible();
+  expect(description).toHaveValue("Cinq vins du coteau");
+  await envoyerFiche();
+  expect(screen.queryByText(RESEAU)).toBeNull();
+  expect(screen.getByText("Peut-être déjà enregistré")).toBeVisible();
+  expect(screen.queryByText("Pas enregistré")).toBeNull();
+});
+
+it("nouvelle offre : le second essai porte la même clé, l'écran d'après une autre", async () => {
+  vi.mocked(enregistrerFiche).mockRejectedValueOnce(coupe()).mockResolvedValue({ erreurs: {} });
+  const { unmount } = fiche(null);
+  await envoyerFiche();
+  await envoyerFiche();
+  unmount();
+  fiche(null);
+  await envoyerFiche();
+  const cles = vi.mocked(enregistrerFiche).mock.calls.map((c) => c[3].get("cle"));
+  expect(cles[0]).toMatch(/^[0-9a-f-]{36}$/);
+  expect(cles[1]).toBe(cles[0]);
+  expect(cles[2]).not.toBe(cles[0]);
+});
+
+it("annuler une réservation : le motif et le mot restent, puis l'écran dit que c'est peut-être déjà fait", async () => {
+  vi.mocked(annuler).mockRejectedValueOnce(coupe()).mockResolvedValueOnce({ erreur: MESSAGES_RESERVATION.perimee });
+  render(<FormulaireAnnulation slug="cave" id="1" version="v" motifs={["Imprévu à la cave"]} refus={false} prevenu="Le visiteur reçoit un message." retour="/r" />);
+  fireEvent.click(screen.getByRole("radio"));
+  const mot = screen.getByLabelText("Un mot pour le visiteur (facultatif)");
+  fireEvent.change(mot, { target: { value: "Désolé, la presse est en panne." } });
+  const envoyer = () => act(async () => { fireEvent.submit(screen.getByRole("form")); });
+  await envoyer();
+  expect(screen.getByText(RESEAU)).toBeVisible();
+  expect(mot).toHaveValue("Désolé, la presse est en panne.");
+  expect(screen.getByRole("radio")).toBeChecked();
+  await envoyer();
+  expect(screen.getByText("Ton annulation est peut-être déjà enregistrée.")).toBeVisible();
+  expect(screen.queryByText("Pas enregistré")).toBeNull();
+});
+
+it("un réglage : la saisie reste, et rien n'annonce qu'elle est enregistrée", async () => {
+  const enregistrer = vi.fn<(fd: FormData) => Promise<ResultatReglage>>().mockRejectedValueOnce(coupe()).mockResolvedValueOnce({ perimee: true });
+  render(<FormulaireReglage enregistrer={enregistrer} version="v" adresse="/a" fait="Enregistré." className=""><input name="nom" aria-label="Nom" defaultValue="A" /></FormulaireReglage>);
+  fireEvent.input(screen.getByLabelText("Nom"), { target: { value: "B" } });
+  fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+  expect(await screen.findByText(RESEAU)).toBeVisible();
+  expect(screen.getByLabelText("Nom")).toHaveValue("B");
+  expect(screen.getByText("Pas encore enregistré")).toBeVisible();
+  expect(screen.queryByText("Enregistré.")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+  await waitFor(() => expect(screen.getByText("Peut-être déjà enregistré")).toBeVisible());
+});
+
+it("un bouton touché sans réseau : l'écran d'erreur parle du réseau, pas d'une panne ; un vrai bug garde son message", () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const { rerender } = render(<Erreur error={coupe()} retry={() => {}} />);
+  expect(screen.getByRole("heading")).toHaveTextContent("Le réseau a coupé");
+  rerender(<Erreur error={new TypeError("Cannot read properties of undefined")} retry={() => {}} />);
+  expect(screen.getByRole("heading")).toHaveTextContent("Cet écran n'a pas pu s'afficher");
+});
