@@ -14,6 +14,7 @@ import {
   choisirPhotoPrincipale,
   creerOffre,
   creerOffreAvecCreneaux,
+  OffreIncomplete,
   OffreIntrouvable,
   OffrePerimee,
   dicterOffre,
@@ -125,6 +126,7 @@ export async function enregistrerFiche(
     try {
       languesAjoutees = await enregistrerOffre(c, offreId, lu.data, undefined, String(fd.get("version") ?? ""));
     } catch (err) {
+      if (err instanceof OffreIncomplete) return { erreurs: err.erreurs, message: `Cette offre est en ligne. ${Object.values(err.erreurs).join(" ")}` };
       if (!(err instanceof OffrePerimee)) throw err;
       return { perimee: true };
     }

@@ -10,6 +10,7 @@ import {
   choisirPhotoPrincipale,
   creerOffre,
   creerOffreAvecCreneaux,
+  OffreIncomplete,
   OffreIntrouvable,
   OffrePerimee,
   dicterOffre,
@@ -628,6 +629,45 @@ describe("Pilote — une langue arrive après la publication", () => {
     const id = await creerOffre({ ...caveA, langues: ["fr"] }, saisie(), b);
     expect(await enregistrerOffre(caveA, id, saisie({ traductions: [de] }), b)).toEqual([]);
     expect(await lireOffre(caveA.id, id, b)).toMatchObject({ statut: "brouillon", languesPubliees: ["fr"] });
+  });
+});
+
+describe("une offre en ligne garde ce que la publication exige", () => {
+  const enLigne = async () => {
+    const id = await creerOffre({ ...caveA, langues: ["fr"] }, saisie(), b);
+    expect(await publierOffre({ ...caveA, langues: ["fr"] }, id, [], b)).toEqual({ ok: true });
+    return id;
+  };
+
+  it.each([
+    ["prix effacé", { prix: "" }, ["prix"]],
+    ["prix à zéro", { prix: "0" }, ["prix"]],
+    ["de gratuit à payant sans prix", { modePrix: "forfait_groupe", prix: "" }, ["prix"]],
+    ["lieu effacé", { lieu: "  " }, ["lieu"]],
+    ["les deux", { prix: "", lieu: "" }, ["prix", "lieu"]],
+  ])("%s : refusé, champ par champ, rien n'est écrit", async (_nom, modif, champs) => {
+    const id = await enLigne();
+    const e = await enregistrerOffre(caveA, id, saisie({ titre: "Autre titre", ...modif }), b).catch((x) => x);
+    expect(e).toBeInstanceOf(OffreIncomplete);
+    expect(Object.keys(e.erreurs)).toEqual(champs);
+    const o = (await lireOffre(caveA.id, id, b))!;
+    expect(o).toMatchObject({ statut: "publiee", prixCentimes: 2500, lieu: "Au caveau" });
+    expect(o.textes[0].titre).toBe("Dégustation");
+  });
+
+  it("archivée, elle reste protégée : la restaurer la remet en ligne sans repasser par « Publier »", async () => {
+    const id = await enLigne();
+    await archiverOffre(caveA.id, id, b);
+    await expect(enregistrerOffre(caveA, id, saisie({ prix: "" }), b)).rejects.toThrow(OffreIncomplete);
+  });
+
+  it("vraiment gratuite ou sur devis : le prix peut manquer ; un brouillon reste libre", async () => {
+    const id = await enLigne();
+    await enregistrerOffre(caveA, id, saisie({ modePrix: "gratuit", prix: "" }), b);
+    await enregistrerOffre(caveA, id, saisie({ modePrix: "sur_devis", prix: "" }), b);
+    const brouillon = await creerOffre(caveA, saisie(), b);
+    await enregistrerOffre(caveA, brouillon, saisie({ prix: "", lieu: "" }), b);
+    expect((await lireOffre(caveA.id, brouillon, b))!.prixCentimes).toBeNull();
   });
 });
 

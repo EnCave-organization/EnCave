@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
-import { dicterOffre, enregistrerOffre, OffrePerimee, proposerTraduction } from "@/db/offres";
+import { dicterOffre, enregistrerOffre, OffreIncomplete, OffrePerimee, proposerTraduction } from "@/db/offres";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
 import { dicter, enregistrerFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
@@ -39,6 +39,12 @@ it("offre modifiée dans un autre onglet : rien n'est traduit ni publié, la fic
   fd.set("version", "2026-12-25T10:00:00.000Z");
   expect(await enregistrerFiche("cave", "1", {}, fd)).toEqual({ perimee: true });
   expect(vi.mocked(enregistrerOffre).mock.calls[0][4]).toBe("2026-12-25T10:00:00.000Z");
+  expect(proposerTraduction).not.toHaveBeenCalled();
+});
+
+it("prix effacé sur une offre en ligne : le champ le dit, rien n'est traduit", async () => {
+  vi.mocked(enregistrerOffre).mockRejectedValueOnce(new OffreIncomplete({ prix: "Indique le prix." }));
+  expect(await enregistrerFiche("cave", "1", {}, fiche())).toMatchObject({ erreurs: { prix: "Indique le prix." }, message: "Cette offre est en ligne. Indique le prix." });
   expect(proposerTraduction).not.toHaveBeenCalled();
 });
 

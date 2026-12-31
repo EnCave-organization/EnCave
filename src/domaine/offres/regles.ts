@@ -145,6 +145,14 @@ export type VerdictPublication =
   | { ok: true }
   | { ok: false; raisons: string[]; languesARelire: Langue[] };
 
+/** Ce qu'un visiteur doit toujours trouver sur une offre en ligne, par champ de la fiche : sans prix, elle se réserverait gratuitement. */
+export function manquesEnLigne(offre: Pick<Offre, "modePrix" | "prixCentimes" | "lieu">): { prix?: string; lieu?: string } {
+  return {
+    ...(MODES_AVEC_PRIX.includes(offre.modePrix) && !offre.prixCentimes && { prix: "Indique le prix, ou choisis « Gratuit »." }),
+    ...(!offre.lieu.trim() && { lieu: "Indique le lieu de rendez-vous." }),
+  };
+}
+
 /**
  * Peut-on publier ? Critère d'acceptation E1 : la fiche existe dans chaque langue
  * publiée, relue par la cave, ou la cave a retiré explicitement cette langue.
@@ -152,10 +160,7 @@ export type VerdictPublication =
 export function verifierPublication(offre: Offre): VerdictPublication {
   const raisons: string[] = [];
   if (!titreOffre(offre)) raisons.push("Donne au moins un titre en français.");
-  if (MODES_AVEC_PRIX.includes(offre.modePrix) && !offre.prixCentimes) {
-    raisons.push("Indique le prix avant de publier.");
-  }
-  if (!offre.lieu.trim()) raisons.push("Indique le lieu de rendez-vous.");
+  raisons.push(...Object.values(manquesEnLigne(offre)));
   if (!offre.languesPubliees.includes(LANGUE_DE_SAISIE)) {
     raisons.push("Le français est toujours publié.");
   }

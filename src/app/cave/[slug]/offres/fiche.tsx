@@ -906,7 +906,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
           <div className="banner banner--attention" role="alert">
             <Icone icone={AlertTriangle} />
             <span className="t">
-              <b>Rien n&apos;est publié</b>
+              <b>Pas enregistré</b>
               {etat.message}
             </span>
           </div>
