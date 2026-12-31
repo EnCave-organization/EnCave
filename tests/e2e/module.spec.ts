@@ -45,6 +45,8 @@ test("E5.3 — un visiteur francophone réserve en quatre étapes, en moins de 2
   await expect(page.getByRole("heading", { level: 1, name: "Vos coordonnées" })).toBeVisible();
   await expect(page.getByText("La dégustation de vin est réservée aux personnes de 18 ans et plus.")).toBeVisible();
   await expect(page.getByLabel("Je veux bien recevoir des nouvelles de la cave, quelques fois par an.")).not.toBeChecked();
+  // Le total montré part avec le formulaire : sans lui, un prix changé entre-temps ne serait plus signalé.
+  await expect(page.locator("input[name=total]")).toHaveValue(/^[1-9]\d*$/);
   await page.getByLabel("Prénom et nom").fill(`TEST module ${marque}`);
   await page.getByLabel("E-mail").fill(`module-${marque}@example.com`);
   // Un humain ne valide pas en moins de 3 secondes (réglage de la cave, E5.8).

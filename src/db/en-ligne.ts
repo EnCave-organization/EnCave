@@ -212,6 +212,8 @@ export type DemandeEnLigne = {
   remarques: string;
   accord: boolean;
   langue: Langue;
+  /** Le total montré sur la page des coordonnées (`null` : sur devis). */
+  montantAffiche?: number | null;
   /** Le jeton signé de la page des coordonnées (E5.8). */
   jetonFormulaire: string;
   /** Le champ piège : un humain ne le voit pas, un robot le remplit. */
@@ -379,6 +381,9 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
   const voulues = optionsBornees(d).filter((x) => x.quantite > 0);
   const options: OptionReservee[] = await optionsChoisies(tx, o.id, voulues);
   if (options.length < voulues.length) return { ok: false, refus: "conditions" };
+  const montant = montantReservation(o, adultes, enfants, options);
+  // Le prix a changé depuis l'affichage : le visiteur le revoit avant de s'engager.
+  if (d.montantAffiche !== undefined && d.montantAffiche !== montant) return { ok: false, refus: "conditions" };
 
   const issue = issueEnLigne(o);
   const langue = d.langue;
@@ -391,7 +396,6 @@ async function ecrire(tx: Transaction, cave: Cave, d: DemandeEnLigne, maintenant
     visiteurId = v.id;
     await noter(tx, cave.id, "visiteur", v.id, "cree", { canal: "site" }, "visiteur");
   }
-  const montant = montantReservation(o, adultes, enfants, options);
   // E8 — Paiement en ligne demandé : la réservation attend le paiement, places tenues 15 minutes, rien n'est encore annoncé.
   // Sans prestataire prêt (réel, cave sans Stripe), l'offre se paie sur place : jamais de refus faute de Stripe.
   const aPayer = montantEnLigne(issue.type, enLigneDisponible(cave), o, montant);

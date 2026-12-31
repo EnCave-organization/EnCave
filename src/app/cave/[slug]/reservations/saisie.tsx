@@ -829,7 +829,7 @@ function Formulaire({
             </div>
           )}
 
-          {edition && <input type="hidden" name="montantAffiche" value={montant ?? ""} />}
+          <input type="hidden" name="montantAffiche" value={montant ?? ""} />
           {edition?.montantCentimes != null && montant !== null && montant !== edition.montantCentimes && (
             <div role="status">
               <p>Le total passe de {formaterChf(edition.montantCentimes)} à {formaterChf(montant)}.</p>

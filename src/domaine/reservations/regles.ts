@@ -54,6 +54,7 @@ export const MESSAGES_RESERVATION = {
   introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
   premierEnvoi: "Ton premier envoi était arrivé : {visite}. Pour noter en plus la visite écrite ici, touche encore « Enregistrer ».",
   options: "Les options de cette offre viennent de changer. Vérifie-les avec le client, puis enregistre.",
+  prixChange: "Le prix de cette offre vient de changer. Vérifie le total avec le client, puis enregistre.",
   places: "Il n'y a plus assez de places à cette heure.",
 } as const;
 export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;

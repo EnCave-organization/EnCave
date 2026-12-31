@@ -254,6 +254,7 @@ export default async function PageModule({ params, searchParams }: PageProps<"/r
         <input type="hidden" name="formulaire" value="" />
         <input type="hidden" name="soumission" value={crypto.randomUUID()} />
         <input type="hidden" name="jeton" value={jeton} />
+        <input type="hidden" name="total" value={total ?? ""} />
         <div className="mod-bloc">
           <label className="ec-field">
           <span className="ec-label">{T.nom}</span>
