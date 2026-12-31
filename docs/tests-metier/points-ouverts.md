@@ -44,6 +44,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Un événement sur demande : le champ de date est coupé à 390 px (« Ven. 15 janv. 2027 ») (30.12) | Nouvelle réservation | Petit |
 | La touche Espace sur une date déjà cochée ne compte pas comme un choix (30.12) | Nouvelle réservation, au clavier | Rare, petit |
 | Le réseau coupe à l'envoi : le texte tapé est encore perdu, mais l'écran dit maintenant que c'est le réseau. Les autres écrans gardent la saisie (D-198, 31.12) | Coller un message reçu, coordonnées d'un visiteur, note après la visite, prix d'un devis, premiers pas, relier un agenda, équipe | Petit. Avant de garder l'écran, vérifier que l'envoi supporte d'arriver deux fois |
+| Offres incompatibles : cocher B, réponse perdue, décocher B, cocher C, réessayer : B et C restent toutes les deux. L'écran revient avec B cochée ; des créneaux en trop se ferment, jamais de double réservation (relecture de la PR 255, 31.12) | Disponibilités | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.
