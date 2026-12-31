@@ -8,13 +8,13 @@ export function FormulaireIncompatibles({ action, retour, autres, cochees }: {
   cochees: string[];
 }) {
   // `affichees` dit au serveur ce que montraient les cases : seul ce que la cave change s'enregistre.
-  // La clé remonte le formulaire quand la liste change ailleurs, sinon les cases garderaient l'ancienne.
+  // La clé remonte les cases quand la liste change, sinon elles garderaient l'ancienne ; le bouton reste en place, et le focus aussi.
   const affichees = [...cochees].sort().join(",");
   return (
-    <form key={affichees} action={action} className="form">
+    <form action={action} className="form">
       <input type="hidden" name="retour" value={retour} />
       <input type="hidden" name="affichees" value={affichees} />
-      <div className="jours">
+      <div key={affichees} className="jours">
         {autres.map((o) => (
           <label key={o.id} className="ec-chip">
             <input type="checkbox" name="incompatibles" value={o.id} defaultChecked={cochees.includes(o.id)} />
