@@ -8,7 +8,7 @@ export function FormulaireIncompatibles({ action, retour, autres, cochees }: {
   cochees: string[];
 }) {
   // `affichees` dit au serveur ce que montraient les cases : seul ce que la cave change s'enregistre.
-  // La clé remonte les cases quand la liste change, sinon elles garderaient l'ancienne ; le bouton reste en place, et le focus aussi.
+  // La clé remonte les cases quand la liste change, sinon elles garderaient l'ancienne.
   const affichees = [...cochees].sort().join(",");
   return (
     <form action={action} className="form">
