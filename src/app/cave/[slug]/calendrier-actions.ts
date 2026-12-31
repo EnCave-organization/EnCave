@@ -93,7 +93,9 @@ export async function retirerDate(slug: string, offreId: string, dateId: string,
 export async function enregistrerIncompatibles(slug: string, offreId: string, fd: FormData) {
   const c = await cave(slug);
   const autres = fd.getAll("incompatibles").map(String);
-  await faire(slug, fd, () => definirIncompatibles(c.id, offreId, autres), "incompatibles");
+  // Absente : une page ouverte avant cette version, la liste est remplacée comme avant.
+  const affichees = fd.has("affichees") ? texte(fd, "affichees").split(",").filter(Boolean) : undefined;
+  await faire(slug, fd, () => definirIncompatibles(c.id, offreId, autres, undefined, affichees), "incompatibles");
 }
 
 export async function nouvelleFermeture(slug: string, fd: FormData) {

@@ -402,8 +402,12 @@ export function debloquerCreneau(caveId: string, offreId: string, date: string, 
   );
 }
 
-/** Règle E2 — Les offres qui ne peuvent pas avoir lieu en même temps que celle-ci (remplace la liste). */
-export function definirIncompatibles(caveId: string, offreId: string, autres: string[], b?: Base): Promise<void> {
+/**
+ * Règle E2 — Les offres qui ne peuvent pas avoir lieu en même temps que celle-ci.
+ * `affichees` : celles que l'écran montrait cochées. Seul ce que la cave a coché ou décoché change : un choix fait
+ * dans un autre onglet, ou avec une offre archivée que l'écran ne montre pas, reste. Sans elle, la liste est remplacée.
+ */
+export function definirIncompatibles(caveId: string, offreId: string, autres: string[], b?: Base, affichees?: string[]): Promise<void> {
   const ids = [...new Set(autres)];
   if (ids.includes(offreId)) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.soiMeme));
   if (!ids.every(estUuid)) return Promise.reject(new OffreIntrouvable());
@@ -415,18 +419,27 @@ export function definirIncompatibles(caveId: string, offreId: string, autres: st
         const trouvees = await tx.select({ id: offres.id }).from(offres).where(inArray(offres.id, ids));
         if (trouvees.length !== ids.length) throw new OffreIntrouvable();
       }
-      await tx
-        .delete(offresIncompatibles)
-        .where(or(eq(offresIncompatibles.offreA, offreId), eq(offresIncompatibles.offreB, offreId)));
-      if (ids.length) {
-        await tx.insert(offresIncompatibles).values(
-          ids.map((autre) => {
-            const [offreA, offreB] = paireOrdonnee(offreId, autre);
-            return { caveId, offreA, offreB };
-          }),
-        );
+      const deLOffre = or(eq(offresIncompatibles.offreA, offreId), eq(offresIncompatibles.offreB, offreId));
+      const retirees = affichees?.filter((id) => estUuid(id) && !ids.includes(id));
+      const ajoutees = affichees ? ids.filter((id) => !affichees.includes(id)) : ids;
+      if (!retirees || retirees.length) {
+        await tx
+          .delete(offresIncompatibles)
+          .where(and(deLOffre, retirees && or(inArray(offresIncompatibles.offreA, retirees), inArray(offresIncompatibles.offreB, retirees))));
       }
-      await noter(tx, caveId, "offre", offreId, "incompatibles", { offres: ids });
+      if (ajoutees.length) {
+        await tx
+          .insert(offresIncompatibles)
+          .values(
+            ajoutees.map((autre) => {
+              const [offreA, offreB] = paireOrdonnee(offreId, autre);
+              return { caveId, offreA, offreB };
+            }),
+          )
+          .onConflictDoNothing();
+      }
+      const paires = await tx.select().from(offresIncompatibles).where(deLOffre);
+      await noter(tx, caveId, "offre", offreId, "incompatibles", { offres: paires.map((p) => (p.offreA === offreId ? p.offreB : p.offreA)) });
     },
     b,
   );

@@ -20,6 +20,7 @@ import { avecEtats, ToastPrevenir } from "../../../fermetures-touchees";
 import { CarteFermetures, ErreurCalendrier, Jauge } from "../../../calendrier-ui";
 import { ajouterDate, ajouterHeure, basculer, choisirMode, enregistrerIncompatibles, retirerDate } from "../../../calendrier-actions";
 import { messageDe } from "@/lib/message";
+import { FormulaireIncompatibles } from "./incompatibles";
 
 export const metadata = { title: "Disponibilités · EnCave" };
 
@@ -236,27 +237,12 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
               Ne peut pas avoir lieu en même temps que
             </h2>
             {autres.length ? (
-              <form action={enregistrerIncompatibles.bind(null, slug, id)} className="form">
-                {cache}
-                <div className="jours">
-                  {autres.map((o) => (
-                    <label key={o.id} className="ec-chip">
-                      <input type="checkbox" name="incompatibles" value={o.id} defaultChecked={incompatibles.has(o.id)} />
-                      {titreOffre(o) || "Sans titre"}
-                    </label>
-                  ))}
-                </div>
-                <p className="quiet">
-                  Un seul caveau, une seule personne pour accueillir : quand l&apos;une est réservée, l&apos;autre n&apos;est plus
-                  proposée à la même heure.
-                </p>
-                <p>
-                  <button type="submit" className="ec-btn">
-                    Enregistrer
-                  </button>
-                </p>
-                <AttenteEnvoi />
-              </form>
+              <FormulaireIncompatibles
+                action={enregistrerIncompatibles.bind(null, slug, id)}
+                retour={retour}
+                autres={autres.map((o) => ({ id: o.id, titre: titreOffre(o) || "Sans titre" }))}
+                cochees={autres.filter((o) => incompatibles.has(o.id)).map((o) => o.id)}
+              />
             ) : (
               <p className="quiet">Aucune autre offre pour l&apos;instant.</p>
             )}

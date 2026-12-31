@@ -200,6 +200,28 @@ describe("Offres incompatibles", () => {
     expect(deY[0]).toEqual([y, z].sort());
     await expect(definirIncompatibles(caveA.id, y, [y], b)).rejects.toThrow(/elle-même/);
   });
+  it("deux onglets : chacun change ce qu'il a coché ou décoché, le choix de l'autre reste", async () => {
+    const [x, u, v, w] = [await offrePubliee(caveA), await offrePubliee(caveA), await offrePubliee(caveA), await offrePubliee(caveA)];
+    const avec = async () => (await chargerCalendrier(caveA.id, b)).dispo.incompatibles.filter((p) => p.includes(x)).map((p) => p.find((id) => id !== x)).sort();
+    await definirIncompatibles(caveA.id, x, [u], b, []);
+    // Les deux onglets montrent « u » coché. Le premier ajoute « v », le second, resté ouvert, ajoute « w ».
+    await definirIncompatibles(caveA.id, x, [u, v], b, [u]);
+    await definirIncompatibles(caveA.id, x, [u, w], b, [u]);
+    expect(await avec()).toEqual([u, v, w].sort());
+    // Les deux décochent « u » ; un troisième coche ce qui l'est déjà.
+    await definirIncompatibles(caveA.id, x, [], b, [u]);
+    await definirIncompatibles(caveA.id, x, [], b, [u]);
+    await definirIncompatibles(caveA.id, x, [v], b, []);
+    expect(await avec()).toEqual([v, w].sort());
+    // Une offre archivée n'est pas à l'écran : sa paire reste quand on enregistre autre chose.
+    await archiverOffre(caveA.id, w, b);
+    await definirIncompatibles(caveA.id, x, [v, u], b, [v]);
+    expect(await avec()).toEqual([u, v, w].sort());
+    await definirIncompatibles(caveA.id, x, [v], b, [u, v]);
+    // Tout décocher vide la liste ; la paire vaut dans les deux sens.
+    await definirIncompatibles(caveA.id, v, [], b, [x]);
+    expect(await avec()).toEqual([w]);
+  });
 });
 
 describe("Archiver", () => {
