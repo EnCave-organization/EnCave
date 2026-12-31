@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L4
-maj: 2026-12-30
+maj: 2026-12-31
 ---
 
 # Progression
@@ -114,7 +114,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Banc d'essai de l'IA (`pnpm ia:banc`) jamais lancé : attend une clé OpenRouter plafonnée de Sam. Ses contrôles de fidélité sont des indices, pas des preuves. Voix et lecture d'un message de visiteur essayées en réel le 27.12.2026 (D-175).
 - Sauvegarde : premier passage de nuit complet constaté le 26.12.2026 (copie, essai de restauration et conservation, lancé à 8 h 14). Reste la restauration d'essai à la main.
 - Étage en direct (D-139) : la correction de l'erreur que Sam avait vue sur son téléphone reste à confirmer. L'adresse de la page est dans `factory/README.md`.
-- Routines : premier passage encore à constater pour « Casseur d'app » et « Registre des caves ».
+- Routines : premier passage encore à constater pour « Registre des caves ».
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
@@ -150,6 +150,13 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 31.12.2026 — Premier passage du « Casseur d'app »
+- Le vigneron novice a essayé de casser la saisie, les fermetures et la fiche d'une offre. Aucune réservation perdue ni en double. Trois défauts corrigés, une PR chacun :
+  - vider le prix (ou le lieu) d'une offre en ligne était accepté, et elle se réservait gratuitement ;
+  - un prix changé pendant la saisie donnait un autre montant que celui affiché, côté cave et côté visiteur : l'écran le dit maintenant et montre le nouveau total ;
+  - « Ne peut pas avoir lieu en même temps que », ouvert dans deux onglets : le plus ancien effaçait le choix de l'autre.
+- Restent dans [[tests-metier/points-ouverts]] : l'écran d'erreur quand le réseau coupe hors de la saisie d'une réservation, et un prix démesuré.
+
 ### 30.12.2026 — « Sur ton site » dans le menu, et deux finitions
 - Sam, le 28.12 : comment intégrer EnCave à leur site n'est pas assez mis en avant. Le guide WordPress, Wix et code QR était un onglet des réglages, « Module du site » ; il a maintenant son entrée dans le menu, et dans « Plus » au téléphone.
 - Après « Modifier », l'écran redit le nom, le jour, l'heure et les personnes, puis si un message part au visiteur ou s'il faut le prévenir soi-même.
@@ -169,13 +176,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; une phrase dit ce qui va être inscrit et revient dans le message de fin (D-197). « Modifier » prend la même liste de dates.
 - Trouvé à la relecture et corrigé : en modification, une heure pouvait partir sur le mauvais jour ; en revenant de l'agenda, l'ancien créneau restait. Pas vérifié : un vrai téléphone, un lecteur d'écran.
 
-### 29.12.2026 — Un responsable des réseaux sociaux
-- Agent `responsable-reseaux` (D-196), avec son bureau dans la factory. Le compte @encaveapp publie chaque jour depuis le 29.12.2026 ; calendrier et journal dans les fichiers du projet, `reseaux/`.
-- Règle de Sam : pas de vidéo sans lien avec le vin et EnCave.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 29.12.2026 — Agent `responsable-reseaux` (D-196) : @encaveapp publie chaque jour, calendrier dans les fichiers du projet, `reseaux/`. Règle de Sam : pas de vidéo sans lien avec le vin et EnCave.
 - 29.12.2026 — « Nouvelle réservation » redessinée autour de l'événement, validée par Sam le soir même. Leçon : avant de cadrer un retour de Sam, relire ses mots entiers dans les réponses de sa page de test.
 - 29.12.2026 — Une cave validée reçoit un e-mail et ses messages retenus partent ; un paiement interrompu se reprend s'il reste de la place (D-195). Pas essayé : une vraie page Stripe.
 - 29.12.2026 — L'accueil refait autour de l'agent (D-185, D-192, D-193) et mis en production à 17 h 33 (PR 243) ; la v2 devient la vente après la visite (D-187, D-188) ; la suite a sa roadmap et son backlog ([[produit/suite-agents]], D-191). Avis d'agents IA : appeler trois caves d'abord (D-190, [avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2)), retirer Domaine à 390 CHF et deux phrases trop fortes, « e-mail et WhatsApp au même endroit » et « Mon bureau tourne sans moi ». Trois constats avant la première cave : e-mails en réel, savoir si la dictée d'offre est dans Essentiel, et le code ne distingue pas encore les formules. Offre étoffée : [le document](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr).

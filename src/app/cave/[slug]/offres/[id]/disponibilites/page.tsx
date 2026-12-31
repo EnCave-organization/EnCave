@@ -238,6 +238,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
             {autres.length ? (
               <form action={enregistrerIncompatibles.bind(null, slug, id)} className="form">
                 {cache}
+                <input type="hidden" name="affichees" value={autres.filter((o) => incompatibles.has(o.id)).map((o) => o.id).join(",")} />
                 <div className="jours">
                   {autres.map((o) => (
                     <label key={o.id} className="ec-chip">
