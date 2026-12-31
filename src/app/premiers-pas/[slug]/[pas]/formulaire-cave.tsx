@@ -8,7 +8,8 @@ import { Icone } from "@/composants/icones";
 import { JOURS_SEMAINE } from "@/domaine/calendrier/regles";
 import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { ADRESSE_MAX } from "@/domaine/inscription/choix";
-import { lireSaisiePas1, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
+import type { SaisiePas1 } from "@/domaine/inscription/premiers-pas";
+import { lireSaisiePas1 } from "@/domaine/inscription/saisie-pas1";
 import { enregistrerPasCave, type EtatPasCave } from "../actions";
 
 export function FormulaireCave({ slug, depart }: { slug: string; depart: SaisiePas1 }) {

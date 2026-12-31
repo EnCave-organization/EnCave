@@ -15,7 +15,8 @@ import { enregistrerPas1, noterLienCopie } from "@/db/premiers-pas";
 import { DicteeImpossible } from "@/domaine/offres/dictee";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { MESSAGES_PAS } from "@/domaine/inscription/choix";
-import { modePremiereOffre, pasApresOffre, lireSaisiePas1, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
+import { modePremiereOffre, pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
+import { lireSaisiePas1 } from "@/domaine/inscription/saisie-pas1";
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const page = (slug: string, pas: string, q = "") => `/premiers-pas/${slug}/${pas}${q}`;

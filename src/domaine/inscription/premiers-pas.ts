@@ -57,12 +57,6 @@ export type ValeursPas1 = {
   telephone?: string | null;
 };
 
-/** Le formulaire tel que la cave l'a rempli : le serveur l'écrit, l'écran le remet après une coupure. */
-export function lireSaisiePas1(fd: FormData): SaisiePas1 {
-  const texte = (cle: string) => String(fd.get(cle) ?? "");
-  return { langues: fd.getAll("langues").map(String), jours: fd.getAll("jours").map(String), adresse: texte("adresse"), telephone: texte("telephone") };
-}
-
 /** Langues, jours d'ouverture (1 = lundi … 7 = dimanche), adresse et téléphone du caveau. */
 export function validerPas1(s: SaisiePas1): { ok: true; valeurs: ValeursPas1 } | { ok: false; erreurs: ErreursPas1 } {
   const erreurs: ErreursPas1 = {};
