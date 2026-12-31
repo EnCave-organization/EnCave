@@ -642,7 +642,7 @@ describe("une offre en ligne garde ce que la publication exige", () => {
   it.each([
     ["prix effacé", { prix: "" }, ["prix"]],
     ["prix à zéro", { prix: "0" }, ["prix"]],
-    ["de gratuit à payant sans prix", { modePrix: "forfait_groupe", prix: "" }, ["prix"]],
+    ["un autre calcul du prix, sans prix", { modePrix: "forfait_groupe", prix: "" }, ["prix"]],
     ["lieu effacé", { lieu: "  " }, ["lieu"]],
     ["les deux", { prix: "", lieu: "" }, ["prix", "lieu"]],
   ])("%s : refusé, champ par champ, rien n'est écrit", async (_nom, modif, champs) => {

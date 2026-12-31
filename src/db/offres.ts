@@ -269,7 +269,7 @@ export class OffrePerimee extends Error {
 /** Une offre publiée perdrait ce que la publication exige : rien n'est écrit, la fiche dit quel champ remplir. */
 export class OffreIncomplete extends Error {
   constructor(public erreurs: Record<string, string>) {
-    super("Cette offre est en ligne : il lui manque une information.");
+    super("Cette offre est publiée : il lui manque une information.");
   }
 }
 

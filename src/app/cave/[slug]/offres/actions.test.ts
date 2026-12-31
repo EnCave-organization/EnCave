@@ -44,7 +44,7 @@ it("offre modifiée dans un autre onglet : rien n'est traduit ni publié, la fic
 
 it("prix effacé sur une offre en ligne : le champ le dit, rien n'est traduit", async () => {
   vi.mocked(enregistrerOffre).mockRejectedValueOnce(new OffreIncomplete({ prix: "Indique le prix." }));
-  expect(await enregistrerFiche("cave", "1", {}, fiche())).toMatchObject({ erreurs: { prix: "Indique le prix." }, message: "Cette offre est en ligne. Indique le prix." });
+  expect(await enregistrerFiche("cave", "1", {}, fiche())).toMatchObject({ erreurs: { prix: "Indique le prix." }, message: "Cette offre est publiée. Indique le prix." });
   expect(proposerTraduction).not.toHaveBeenCalled();
 });
 
