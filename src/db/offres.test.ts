@@ -586,6 +586,10 @@ describe("Refonte (D-088) — une nouvelle offre arrive avec ses créneaux", () 
     expect(await lireOffre(caveA.id, cle, b)).toMatchObject({ prixCentimes: 4200, statut: "brouillon", textes: [{ titre: "Suite et fin" }] });
     const horaires = await avecCave(caveA.id, (tx) => tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, cle)), b);
     expect(horaires.map((h) => h.heure)).toEqual(["11:00"]);
+    // La photo du premier envoi est peut-être encore en route.
+    const avecPhoto = crypto.randomUUID();
+    await creerOffre(caveA, saisie({ titre: "Photo en route" }), b, { cle: avecPhoto, photo: true });
+    await expect(creerOffre(caveA, saisie({ titre: "Suite" }), b, { cle: avecPhoto, reessai: true })).rejects.toThrow(OffreDejaCreee);
     // Ses propres incompatibilités, changées d'un essai à l'autre, ne bloquent pas ; celle qu'ajoute l'autre offre, si.
     const [x, y] = [await creerOffre(caveA, saisie({ titre: "X" }), b), await creerOffre(caveA, saisie({ titre: "Y" }), b)];
     for (const incompatibles of [[x, y], [x]]) await creerOffreAvecCreneaux(caveA, saisie({ titre: "Suite et fin" }), { ...creneaux("11:00"), incompatibles }, b, { cle, reessai: true });

@@ -204,8 +204,8 @@ export class OffreDejaCreee extends Error {
   }
 }
 
-/** `cle` : l'identifiant tiré par l'écran pour cette saisie. `reessai` : l'écran n'a pas eu la réponse de son envoi d'avant. */
-export type EnvoiOffre = { cle?: string; reessai?: boolean };
+/** `cle` : l'identifiant tiré par l'écran pour cette saisie. `reessai` : l'écran n'a pas eu la réponse de son envoi d'avant. `photo` : une photo suit, déposée après l'offre. */
+export type EnvoiOffre = { cle?: string; reessai?: boolean; photo?: boolean };
 
 /** Le brouillon laissé par l'envoi sans réponse, si personne n'y a touché depuis : la nouvelle saisie prend sa place. */
 async function retirerPremierEnvoi(tx: Transaction, caveId: string, cle: string): Promise<boolean> {
@@ -214,9 +214,12 @@ async function retirerPremierEnvoi(tx: Transaction, caveId: string, cle: string)
   const [touchee] = await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objetId, cle), ne(journal.action, "creee"))).limit(1);
   if (touchee) return false;
   // Une incompatibilité ajoutée ou retirée depuis l'autre offre n'est notée que chez elle : on compare au nombre noté à la création.
+  // Une photo du premier envoi, peut-être encore en route, rejoindrait la nouvelle offre : pas de remplacement non plus.
   const [creation] = await tx.select({ details: journal.details }).from(journal).where(eq(journal.objetId, cle)).orderBy(desc(journal.le)).limit(1);
+  const notees = creation?.details as { incompatibles?: number; photo?: boolean } | undefined;
+  if (notees?.photo) return false;
   const paires = await tx.$count(offresIncompatibles, or(eq(offresIncompatibles.offreA, cle), eq(offresIncompatibles.offreB, cle)));
-  if (paires !== ((creation?.details as { incompatibles?: number } | undefined)?.incompatibles ?? 0)) return false;
+  if (paires !== (notees?.incompatibles ?? 0)) return false;
   await tx.delete(offres).where(and(eq(offres.id, cle), eq(offres.caveId, caveId)));
   return true;
 }
@@ -238,7 +241,7 @@ export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base, envoi?: EnvoiOf
     cave.id,
     async (tx) => {
       const id = await insererOffre(tx, cave.id, offreNeuve(cave, s), envoi);
-      await noter(tx, cave.id, id, "creee");
+      await noter(tx, cave.id, id, "creee", { ...(envoi?.photo && { photo: true }) });
       return id;
     },
     b,
@@ -274,7 +277,7 @@ export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSa
           }),
         );
       }
-      await noter(tx, cave.id, id, "creee", { mode: c.mode, horaires: c.horaires.length, dates: c.dates.length, incompatibles: ids.length });
+      await noter(tx, cave.id, id, "creee", { mode: c.mode, horaires: c.horaires.length, dates: c.dates.length, incompatibles: ids.length, ...(envoi?.photo && { photo: true }) });
       return id;
     },
     b,

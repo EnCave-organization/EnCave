@@ -123,7 +123,9 @@ export async function enregistrerFiche(
   }
   // La réponse du premier envoi s'est perdue : on n'en crée pas une deuxième. L'écran garde ce qui a été écrit depuis.
   const cle = String(fd.get("cle") ?? "") || undefined;
-  const envoi = { cle, reessai: fd.has("reessai") };
+  const photoChoisie = fd.get("photo");
+  const avecPhoto = !offreId && photoChoisie instanceof Blob && photoChoisie.size > 0;
+  const envoi = { cle, reessai: fd.has("reessai"), photo: avecPhoto };
   const dejaCreee = (): EtatFiche => ({ dejaCreee: chemin(slug, cle) });
   let id: string;
   let languesAjoutees: Langue[] = [];
@@ -158,8 +160,7 @@ export async function enregistrerFiche(
   // 3.6 — La photo choisie pendant la création est ajoutée tout de suite après l'offre. Si elle échoue, l'offre reste créée
   // (la refaire créerait un doublon) : un message dit d'ajouter la photo sur la fiche.
   let sansPhoto = false;
-  const photoChoisie = fd.get("photo");
-  if (!offreId && photoChoisie instanceof Blob && photoChoisie.size > 0) {
+  if (avecPhoto) {
     try {
       await ajouterPhoto(c.id, id, photoChoisie, stockageVercelBlob);
     } catch {
