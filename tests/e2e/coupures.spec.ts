@@ -81,6 +81,13 @@ test("message collé : le texte reste, le second essai ouvre la même demande, q
   // Le visiteur dit oui au téléphone : la demande répondue s'inscrit encore.
   await page.goto(demande);
   await page.getByRole("link", { name: "Inscrire la réservation" }).click();
-  await expect(page.getByRole("form", { name: "Nouvelle réservation" })).toBeVisible();
-  await expect(page.locator("input[name=nom]")).toHaveValue(nom);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  await expect(form.locator("input[name=nom]")).toHaveValue(nom);
+  await form.locator(".nr-jour label").filter({ hasText: /places/ }).first().click();
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
+  // Inscrite, la demande est réglée : elle ne s'inscrit plus une seconde fois.
+  await page.goto(demande);
+  await expect(page.getByText("Réservation inscrite", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Inscrire la réservation" }).filter({ visible: true })).toHaveCount(0);
 });
