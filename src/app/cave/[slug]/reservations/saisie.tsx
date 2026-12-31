@@ -241,7 +241,7 @@ function Formulaire({
       if (unstable_isUnrecognizedActionError(e)) {
         const reprise = crypto.randomUUID();
         const gardee = garderBrouillon(reprise);
-        const suite = new URLSearchParams(edition ? {} : { o: offreId, d: String(fd.get("date") ?? ""), h: String(fd.get("heure") ?? ""), ...(visiteur && { v: visiteur.id }) });
+        const suite = new URLSearchParams(edition ? {} : { o: offreId, d: String(fd.get("date") ?? ""), h: String(fd.get("heure") ?? ""), ...(visiteur && { v: visiteur.id }), ...(demande && { demande: demande.id }) });
         if (gardee) suite.set("reprise", reprise);
         return {
           titre: "EnCave vient d'être mis à jour.",
@@ -579,6 +579,7 @@ function Formulaire({
       <input type="hidden" name="offre" value={offre.id} />
       {perdues.map((id) => <input key={id} type="hidden" name="option-perdue" value={id} />)}
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
+      {demande && <input type="hidden" name="demande" value={demande.id} />}
 
       {!edition && (
         <div className="nr-phrase">

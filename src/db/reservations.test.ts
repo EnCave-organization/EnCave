@@ -223,7 +223,12 @@ describe("E3.8 — demande sur devis", () => {
     // La demande apparaît dans l'agenda à son heure et tient ses places.
     expect((await creneau(caveA, devis, "2026-12-17", "16:00")).prises).toBe(14);
     expect(await refus(chiffrerDemande(caveA.id, id, 0, b))).toBe(MESSAGES_RESERVATION.prix);
-    await chiffrerDemande(caveA.id, id, 5800, b);
+    const { modifieeLe } = (await lireReservation(caveA.id, id, b))!;
+    const version = modifieeLe.toISOString();
+    await chiffrerDemande(caveA.id, id, 5800, b, version);
+    // La réponse s'est perdue, la cave réessaie (D-198) : même prix, un seul message. Un autre prix est refusé.
+    await chiffrerDemande(caveA.id, id, 5800, b, version);
+    expect(await refus(chiffrerDemande(caveA.id, id, 6000, b, version))).toBe(MESSAGES_RESERVATION.perimee);
     r = (await lireReservation(caveA.id, id, b))!;
     expect(r).toMatchObject({ devis: "envoye", montantCentimes: 81200, prixDevisCentimes: 5800, statut: "demandee" });
     await accepterDevis(caveA.id, id, b);

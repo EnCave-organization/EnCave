@@ -79,24 +79,33 @@ async function faire<T = never>(chemin: string, ecrire: () => Promise<string | v
 const garderTexte = (reponse: string) => (cle: string): ReponseGardee | null =>
   cle === ERREURS.traduction || cle === ERREURS.changee || cle === ERREURS.deja ? { reponse, refus: cle } : null;
 
+/** Ce collage est déjà dans la boîte, avec un autre texte : l'adresse de la demande. */
+export type CollageGarde = { dejaLa: string };
+
 /** E6.1 (en attendant la boîte reliée) — La cave colle un message reçu ; l'assistant le lit comme s'il venait d'arriver. */
-export async function collerMessage(slug: string, fd: FormData) {
+export async function collerMessage(slug: string, fd: FormData): Promise<CollageGarde | void> {
   const c = await exigerAccesAction(slug, "demandes");
   const canal = texte(fd, "canal") as CanalDemande;
   if (!CANAUX_DEMANDE.includes(canal)) throw new Error("Canal inconnu.");
-  await faire(
+  let garde: CollageGarde | null = null;
+  return faire<CollageGarde>(
     `${boite(slug)}`,
     async () => {
       const r = await recevoirDemande(
         c,
-        { canal, expediteurNom: texte(fd, "nom"), expediteurContact: texte(fd, "contact"), sujet: texte(fd, "sujet"), texte: texte(fd, "texte") },
+        { canal, expediteurNom: texte(fd, "nom"), expediteurContact: texte(fd, "contact"), sujet: texte(fd, "sujet"), texte: texte(fd, "texte"), cle: texte(fd, "cle") || undefined },
         { analyseur: analyseurOpenRouter, source: "collee" },
       );
       if (r.ignoree) return `${boite(slug)}?fait=ignoree`;
+      if (r.autreTexte) {
+        garde = { dejaLa: boite(slug, r.id) };
+        throw new DemandeRefusee("Ce message est déjà dans tes demandes.");
+      }
       if (r.envoiAuto) expedierBientot(c.id);
       return `${boite(slug, r.id)}?fait=${r.envoiAuto ? "auto" : "recue"}`;
     },
     slug,
+    () => garde,
   );
 }
 

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { avisPermis, lienAvisValide, merciDu } from "./regles";
+import { avisPermis, lienAvisValide, merciDu, phraseDepassement } from "./regles";
+
+it("visiteurs de passage : la phrase dit de combien ils dépassent, et se tait quand ils tiennent", () => {
+  const places = { prises: 9, capacite: 12 };
+  expect(phraseDepassement(places, 3)).toBe("");
+  expect(phraseDepassement(places, 5)).toMatch("14 personnes pour 12 places");
+  for (const pasUnNombre of [0, -4, 2.5, 41, Number.NaN]) expect(phraseDepassement(places, pasUnNombre)).toBe("");
+});
 
 describe("E7 — suivi après la visite", () => {
   it("merci le lendemain, seulement aux visiteurs venus avec une adresse", () => {

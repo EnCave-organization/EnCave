@@ -57,3 +57,30 @@ test("nouvelle offre : ce qui est écrit après la coupure part au second essai,
   await page.goto(`${CAVE}/offres/${offre}`);
   await expect(page.locator("textarea[name=description]")).toHaveValue(description);
 });
+
+test("message collé : le texte reste, le second essai ouvre la même demande, qui se règle avec sa réservation", async ({ page }) => {
+  const nom = `Collé ${marque}`;
+  await page.goto(`${CAVE}/demandes`);
+  await page.getByText("Coller un message reçu").click();
+  await page.getByLabel("De", { exact: true }).fill(nom);
+  await page.getByLabel("E-mail ou téléphone").fill(`colle-${marque}@example.com`);
+  await page.getByLabel("Message", { exact: true }).fill("Bonjour, on peut venir à deux ?");
+  await perdreLaReponse(page);
+  await page.getByRole("button", { name: "Lire le message" }).click();
+  await expect(coupure(page)).toBeInViewport();
+  await expect(page.getByLabel("Message", { exact: true })).toHaveValue("Bonjour, on peut venir à deux ?");
+  await page.getByRole("button", { name: "Lire le message" }).click();
+  await page.waitForURL(/fait=recue/);
+  const demande = new URL(page.url()).pathname;
+  await page.goto(`${CAVE}/demandes`);
+  await expect(page.getByRole("link", { name: nom })).toHaveCount(1);
+  await page.goto(demande);
+  await page.getByLabel("Ta réponse").fill("Bonjour, oui, dis-moi quel jour.");
+  await page.getByRole("button", { name: "Envoyer la réponse" }).click();
+  await page.waitForURL(/fait=envoyee/);
+  // Le visiteur dit oui au téléphone : la demande répondue s'inscrit encore.
+  await page.goto(demande);
+  await page.getByRole("link", { name: "Inscrire la réservation" }).click();
+  await expect(page.getByRole("form", { name: "Nouvelle réservation" })).toBeVisible();
+  await expect(page.locator("input[name=nom]")).toHaveValue(nom);
+});

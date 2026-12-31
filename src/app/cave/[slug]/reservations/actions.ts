@@ -9,6 +9,7 @@ import type { Partie } from "@/domaine/connexion/regles";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { envoyerBientot } from "@/app/envois";
+import { inscrireSaisie } from "@/db/demandes";
 import {
   accepterDevis,
   annulerReservation,
@@ -143,36 +144,36 @@ const fiche = (slug: string, id: string) => `/cave/${slug}/reservations/${id}`;
 export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
   const choix = new URLSearchParams({ o: texte(fd, "offre"), d: texte(fd, "date"), h: texte(fd, "heure") });
   if (texte(fd, "visiteur")) choix.set("v", texte(fd, "visiteur"));
+  // La réservation d'une demande reçue : la demande est réglée avec elle.
+  const demande = texte(fd, "demande");
+  if (demande) choix.set("demande", demande);
   const suite = `/cave/${slug}/reservations/nouvelle?${choix}`;
   if (!await sessionCourante()) return reconnexion(suite);
   const c = await cave(slug, "gerer_reservations", suite);
   let creee: ReservationCreee;
   const refus = await essayer(async () => {
-    creee = await creerReservation(
-      c,
-      {
-        passeConfirme: fd.get("passe") === "oui",
-        cleSoumission: texte(fd, "soumission"),
-        // Absent : une page ouverte avant cette version.
-        montantAffiche: fd.has("montantAffiche") ? montantAffiche(fd) : undefined,
-        offreId: texte(fd, "offre"),
-        date: texte(fd, "date"),
-        heure: texte(fd, "heure"),
-        adultes: entier(fd, "adultes"),
-        enfants: entier(fd, "enfants"),
-        nom: texte(fd, "nom"),
-        contact: texte(fd, "contact"),
-        langue: texte(fd, "langue"),
-        canal: texte(fd, "canal"),
-        remarques: texte(fd, "remarques"),
-        options: fd.getAll("option").map((o) => ({ optionId: String(o), quantite: entier(fd, `quantite-${o}`) })),
-        forcer: fd.get("forcer") === "oui",
-        heureLibre: fd.get("libre") === "oui",
-        visiteurId: texte(fd, "visiteur") || undefined,
-        marque: fd.get("reprise") === "oui" ? "reprise" : undefined,
-      },
-      new Date(),
-    );
+    const saisie = {
+      passeConfirme: fd.get("passe") === "oui",
+      cleSoumission: texte(fd, "soumission"),
+      // Absent : une page ouverte avant cette version.
+      montantAffiche: fd.has("montantAffiche") ? montantAffiche(fd) : undefined,
+      offreId: texte(fd, "offre"),
+      date: texte(fd, "date"),
+      heure: texte(fd, "heure"),
+      adultes: entier(fd, "adultes"),
+      enfants: entier(fd, "enfants"),
+      nom: texte(fd, "nom"),
+      contact: texte(fd, "contact"),
+      langue: texte(fd, "langue"),
+      canal: texte(fd, "canal"),
+      remarques: texte(fd, "remarques"),
+      options: fd.getAll("option").map((o) => ({ optionId: String(o), quantite: entier(fd, `quantite-${o}`) })),
+      forcer: fd.get("forcer") === "oui",
+      heureLibre: fd.get("libre") === "oui",
+      visiteurId: texte(fd, "visiteur") || undefined,
+      marque: fd.get("reprise") === "oui" ? ("reprise" as const) : undefined,
+    };
+    creee = demande ? await inscrireSaisie(c, demande, saisie, new Date()) : await creerReservation(c, saisie, new Date());
   });
   // Le formulaire reste ouvert avec la saisie, et reçoit les options et le prix d'aujourd'hui.
   if (refus?.erreur === MESSAGES_RESERVATION.options || refus?.erreur === MESSAGES_RESERVATION.prixChange) actualiser(slug);

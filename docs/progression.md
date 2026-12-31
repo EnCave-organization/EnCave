@@ -150,6 +150,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 31.12.2026 — Une demande de groupe s'inscrit jusqu'au bout
+- Inscrire la réservation d'une demande règle la demande : avant, elle restait « À chiffrer » et pouvait être inscrite deux fois. Une demande déjà répondue s'inscrit encore, son nom et son contact remplis (D-199).
+- « Ajouter des visiteurs sans réservation » dit « 14 personnes pour 12 places » avant l'ajout.
+- Le message collé, le prix d'un devis, les coordonnées, la note et les premiers pas gardent la saisie quand le réseau coupe.
+- Cinq points du 3.12 retirés de [[tests-metier/points-ouverts]] : deux corrigés ici, trois déjà réglés. Pas vérifié : un message collé avec la vraie IA, un vrai téléphone.
+
 ### 31.12.2026 — Le réseau coupe, la saisie reste
 - Fiche d'une offre, fermetures, disponibilités, « Prévenir », annulation et réglages gardent le texte tapé quand le réseau coupe à l'envoi. L'écran dit que ce n'est pas confirmé, et réessayer n'enregistre rien deux fois (D-198). Les écrans qui restent sont dans [[tests-metier/points-ouverts]].
 - Un prix changé entre la réponse à une demande et « Inscrire » se voit avant d'inscrire. Un prix de plus de 100 000 CHF est refusé sous son champ.
@@ -171,14 +177,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Corrigé en passant : à 390 px, les champs date et heure d'un événement se touchaient et débordaient.
 - Supposé, pas observé : qu'un vigneron relise cette phrase. À regarder avec la première cave.
 
-### 30.12.2026 — Une option choisie ne se perd plus
-- Quand la cave enregistre une offre, ses options inchangées gardent leur identifiant : le visiteur ou la cave qui en a coché une juste avant la garde. Un autre nom ou un autre prix, c'est une nouvelle option, à choisir de nouveau.
-- Trouvé en chemin : « Nouvelle réservation » enregistrait la visite sans l'option quand l'offre avait changé pendant l'appel, sans rien dire. L'écran le dit maintenant et garde la saisie. La relecture a trouvé deux autres chemins (écran quitté puis repris, session expirée) : ils préviennent aussi.
-- `/valider` affiche un avertissement qui reste quand l'e-mail « ta cave est validée » n'est pas parti.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 30.12.2026 — Une option choisie garde son identifiant quand la cave enregistre l'offre ; une option disparue se dit à la saisie ; `/valider` signale un e-mail de validation raté (PR 249).
 - 30.12.2026 — « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; « Modifier » prend la même liste (D-197). Pas vérifié : un vrai téléphone, un lecteur d'écran.
 - 29.12.2026 — Agent `responsable-reseaux` (D-196) : @encaveapp publie chaque jour, calendrier dans les fichiers du projet, `reseaux/`. Règle de Sam : pas de vidéo sans lien avec le vin et EnCave.
 - 29.12.2026 — « Nouvelle réservation » redessinée autour de l'événement, validée par Sam le soir même. Leçon : avant de cadrer un retour de Sam, relire ses mots entiers dans les réponses de sa page de test.

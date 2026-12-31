@@ -16,11 +16,6 @@ maj: 2026-12-31
 
 | Point | Où | Vu le |
 |---|---|---|
-| « Inscrire la demande » disparaît après la réponse à une demande à chiffrer | Demandes | 3.12 |
-| Un client à la porte : le créneau déjà commencé est refusé à la saisie. « Visiteurs sans réservation » le couvre peut-être (E7) | Nouvelle réservation, Aujourd'hui | 3.12 |
-| Visiteurs de passage au-delà de la capacité : aucun message | Aujourd'hui | 3.12 |
-| Glisser une réservation au doigt : « Déplacer et prévenir » n'a rien fait une fois | Agenda | 3.12 |
-| Une rangée de filtres ou d'onglets qui défile sans le montrer | Téléphone, partout | 3.12 |
 | Aller directement à un mois, sans les faire défiler | Agenda | 25.12 |
 
 ## La semaine dans une cave ordinaire (25.12.2026)
@@ -43,7 +38,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Coupure pendant un envoi, puis un autre client inscrit sur un autre créneau, puis le premier ressaisi : doublon possible si son envoi était arrivé. L'écran l'avait dit, avec un lien (relecture de la PR 248, 30.12) | Nouvelle réservation | Rare, petit |
 | Un événement sur demande : le champ de date est coupé à 390 px (« Ven. 15 janv. 2027 ») (30.12) | Nouvelle réservation | Petit |
 | La touche Espace sur une date déjà cochée ne compte pas comme un choix (30.12) | Nouvelle réservation, au clavier | Rare, petit |
-| Le réseau coupe à l'envoi : le texte tapé est encore perdu, mais l'écran dit maintenant que c'est le réseau. Les autres écrans gardent la saisie (D-198, 31.12) | Coller un message reçu, coordonnées d'un visiteur, note après la visite, prix d'un devis, premiers pas, relier un agenda, équipe | Petit. Avant de garder l'écran, vérifier que l'envoi supporte d'arriver deux fois |
+| Le réseau coupe à l'envoi : le texte tapé est encore perdu, mais l'écran dit maintenant que c'est le réseau. Les autres écrans gardent la saisie (D-198, D-199, 31.12) | Premiers pas (l'offre), relier un agenda, équipe, visiteurs de passage, remboursement | Petit. Avant de garder l'écran, vérifier que l'envoi supporte d'arriver deux fois |
 | Offres incompatibles : cocher B, réponse perdue, décocher B, cocher C, réessayer : B et C restent toutes les deux. L'écran revient avec B cochée ; des créneaux en trop se ferment, jamais de double réservation (relecture de la PR 255, 31.12) | Disponibilités | Rare, petit |
 
 ## Jamais testé

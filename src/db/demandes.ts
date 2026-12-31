@@ -11,7 +11,7 @@ import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
 import { adresseApp } from "./notifications";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
-import { creerDans, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { creerDans, creerReservation, SaisieReservationRefusee, type NouvelleReservation, type ReservationCreee } from "./reservations";
 import { montantReservation, verifierSaisie } from "@/domaine/reservations/regles";
 import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
@@ -125,12 +125,25 @@ export type Entrant = {
   texte: string;
   /** E6.1 — L'identifiant du message chez Meta : un même message ne s'inscrit qu'une fois. */
   idExterne?: string;
+  /** Tirée par l'écran pour ce collage, elle devient l'identifiant de la demande : renvoyé après une coupure, le message ne s'inscrit qu'une fois (D-198). */
+  cle?: string;
 };
 
 /** D'où vient le message : la cave l'a collé, ou il est arrivé seul. L'heure d'un message collé est celle du collage. */
 export type SourceDemande = "collee" | "recue";
 
-export type Reception = { ignoree: true } | { ignoree: false; id: string; etat: EtatDemande; envoiAuto: boolean };
+/** `autreTexte` : le premier envoi de ce collage était arrivé, et la cave a changé sa saisie depuis. Rien n'est ajouté. */
+export type Reception = { ignoree: true } | { ignoree: false; id: string; etat: EtatDemande; envoiAuto: boolean; autreTexte?: boolean };
+
+/** Ce que ce collage a déjà inscrit, si son premier envoi était arrivé. */
+async function premierCollage(tx: Transaction, e: Entrant, contact: string, texte: string): Promise<Reception | null> {
+  if (!e.cle || !estUuid(e.cle)) return null;
+  const [d] = await tx.select().from(demandes).where(eq(demandes.id, e.cle));
+  if (!d) return null;
+  const nom = e.expediteurNom.trim();
+  const autreTexte = d.canal !== e.canal || d.expediteurContact !== contact || d.sujet !== e.sujet.trim() || d.texte !== texte || (!!nom && nom !== d.expediteurNom);
+  return { ignoree: false, id: d.id, etat: d.etat, envoiAuto: d.valideePar === "automatique", ...(autreTexte && { autreTexte }) };
+}
 
 /**
  * E6.2 à E6.4 — Un message arrive. L'IA le lit (hors transaction), EnCave décide et prépare la réponse.
@@ -144,6 +157,9 @@ export async function recevoirDemande(
   const texte = e.texte.trim().slice(0, REGLAGES_ASSISTANT.longueurMaxMessage);
   if (!texte) throw new DemandeRefusee("Le message est vide.");
   const contact = e.canal === "email" ? e.expediteurContact.trim().toLowerCase() : e.expediteurContact.trim();
+  // Avant l'IA : un collage déjà inscrit ne coûte pas une seconde lecture.
+  const deja = e.cle ? await avecCave(cave.id, (tx) => premierCollage(tx, e, contact, texte), b) : null;
+  if (deja) return deja;
   const { toutes, decision: ctxDecision, analyse: ctxAnalyse } = await chargerContexte(cave, maintenant, b);
 
   let analyse: Analyse | null = null;
@@ -206,6 +222,7 @@ export async function recevoirDemande(
       const [r] = await tx
         .insert(demandes)
         .values({
+          ...(e.cle && estUuid(e.cle) && { id: e.cle }),
           caveId: cave.id,
           canal: e.canal,
           expediteurNom: e.expediteurNom.trim() || nom,
@@ -235,10 +252,10 @@ export async function recevoirDemande(
           idExterne: e.idExterne ?? null,
           modifieeLe: maintenant,
         })
-        .onConflictDoNothing({ target: [demandes.caveId, demandes.idExterne] })
+        .onConflictDoNothing()
         .returning({ id: demandes.id, etat: demandes.etat });
       // Le même message, reçu deux fois au même instant : le second ne compte pas.
-      if (!r) return { ignoree: true as const };
+      if (!r) return (await premierCollage(tx, e, contact, texte)) ?? { ignoree: true as const };
       await noterDemande(tx, cave.id, r.id, "recue", { canal: e.canal, etat: r.etat, auto, source, brouillon: reponse !== null });
       return { ignoree: false as const, id: r.id, etat: r.etat, envoiAuto: auto };
     },
@@ -532,6 +549,23 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
     },
     b,
   );
+}
+
+/**
+ * E6.6 — La cave inscrit elle-même la réservation d'une demande (un groupe, une réponse écrite à la main) : la demande est
+ * réglée avec elle, sinon elle resterait « À chiffrer » et un collègue l'inscrirait une seconde fois.
+ */
+export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<ReservationCreee> {
+  return creerReservation(cave, s, maintenant, b, async (tx) => {
+    // Verrouillée avant l'offre et la cave (D-126). Effacée entre-temps, elle n'empêche pas d'inscrire.
+    const [d] = estUuid(id) ? await tx.select().from(demandes).where(eq(demandes.id, id)).for("update") : [];
+    if (!d || d.etat === "inscrite") return;
+    return async (reservationId) => {
+      const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
+      await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
+      await noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });
+    };
+  });
 }
 
 /** Comme inscrireDepuisDemande, verrouiller la demande avant l’offre et la cave (D-126). */

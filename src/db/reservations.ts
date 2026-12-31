@@ -269,10 +269,26 @@ export async function doublonsPossibles(caveId: string, contact: string, date: s
 export type ReservationCreee = { id: string; numero: number; deja?: true; nomFiche?: string };
 
 /** E3.1 — Saisie par la cave. Confirmée d'emblée, sauf offre sur devis : demande à chiffrer (E3.8). */
-export function creerReservation(cave: Cave, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<ReservationCreee> {
+export function creerReservation(
+  cave: Cave,
+  s: NouvelleReservation,
+  maintenant: Date,
+  b?: Base,
+  /** Ce qui se verrouille avant l'offre, et ce qui s'écrit avec la réservation (la demande d'où elle vient). */
+  avec?: (tx: Transaction) => Promise<((reservationId: string) => Promise<void>) | undefined>,
+): Promise<ReservationCreee> {
   const refus = verifierSaisie(s) ?? refusContact(s.contact);
   if (refus) return Promise.reject(new SaisieReservationRefusee(refus));
-  return avecCave(cave.id, (tx) => creerDans(tx, cave, s, maintenant), b);
+  return avecCave(
+    cave.id,
+    async (tx) => {
+      const suite = await avec?.(tx);
+      const creee = await creerDans(tx, cave, s, maintenant);
+      await suite?.(creee.id);
+      return creee;
+    },
+    b,
+  );
 }
 
 /** Un double envoi attend le résultat initial avant tout contrôle des places ou du plafond. */
@@ -432,10 +448,14 @@ export function annulerReservation(caveId: string, id: string, motif: string, mo
 /** E3.8 — Répondre à une demande sur devis avec un prix par personne. */
 export function chiffrerDemande(caveId: string, id: string, prixCentimes: number, b?: Base, version?: string): Promise<void> {
   if (!Number.isInteger(prixCentimes) || prixCentimes <= 0 || prixCentimes > PRIX_MAX_CENTIMES) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.prix));
-  return changerStatut(
+  return avecCave(
     caveId,
-    id,
-    async (tx, r) => {
+    async (tx) => {
+      const r = await reservationDeLaCave(tx, id);
+      const perimee = version !== undefined && version !== r.modifieeLe.toISOString();
+      // Le même prix, renvoyé après une coupure (D-198) : il est déjà noté, le visiteur n'est pas prévenu deux fois.
+      if (perimee && r.statut === "demandee" && r.devis === "envoye" && r.prixDevisCentimes === prixCentimes) return;
+      if (perimee) refuser(MESSAGES_RESERVATION.perimee);
       exigerAction(r, "chiffrer", dateLocale(new Date()));
       const [o] = await tx.select().from(offres).where(eq(offres.id, r.offreId));
       const montant = montantReservation(o, r.adultes, r.enfants, r.options as OptionReservee[], prixCentimes);
@@ -448,7 +468,6 @@ export function chiffrerDemande(caveId: string, id: string, prixCentimes: number
       await prevenir(tx, caveId, r, "devis", { prixCentimes, montantCentimes: montant });
     },
     b,
-    version,
   );
 }
 

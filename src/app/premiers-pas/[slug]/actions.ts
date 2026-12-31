@@ -15,7 +15,7 @@ import { enregistrerPas1, noterLienCopie } from "@/db/premiers-pas";
 import { DicteeImpossible } from "@/domaine/offres/dictee";
 import { nouvelleOffre } from "@/domaine/offres/regles";
 import { MESSAGES_PAS } from "@/domaine/inscription/choix";
-import { modePremiereOffre, pasApresOffre, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
+import { modePremiereOffre, pasApresOffre, lireSaisiePas1, saisieDepuisPremiereOffre, validerPas1, type ErreursPas1, type ErreursPremiereOffre, type SaisiePas1 } from "@/domaine/inscription/premiers-pas";
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const page = (slug: string, pas: string, q = "") => `/premiers-pas/${slug}/${pas}${q}`;
@@ -30,7 +30,7 @@ export type EtatPasCave = { erreurs?: ErreursPas1; saisie?: SaisiePas1 };
 /** Pas 1 : langues, jours, adresse, téléphone. Le logo part tout seul, par son propre bouton. */
 export async function enregistrerPasCave(slug: string, _avant: EtatPasCave, fd: FormData): Promise<EtatPasCave> {
   const c = await proprietaire(slug);
-  const saisie: SaisiePas1 = { langues: fd.getAll("langues").map(String), jours: fd.getAll("jours").map(String), adresse: texte(fd, "adresse"), telephone: texte(fd, "telephone") };
+  const saisie = lireSaisiePas1(fd);
   const v = validerPas1(saisie);
   if (!v.ok) return { erreurs: v.erreurs, saisie };
   await enregistrerPas1(c.id, v.valeurs);

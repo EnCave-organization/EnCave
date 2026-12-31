@@ -61,3 +61,14 @@ it("un numéro juste est écrit avec le reste, puis le pas suivant s'ouvre", asy
   await expect(enregistrerPasCave("cave", {}, fd)).rejects.toThrow("/premiers-pas/cave/offre");
   expect(m.enregistrerPas1).toHaveBeenCalledWith("c", expect.objectContaining({ langues: ["fr"], telephone: "027 555 01 20" }));
 });
+
+it("le réseau coupe : la saisie reste, avec la phrase qui le dit", async () => {
+  m.enregistrerPas1.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  render(<PasCave cave={cave} />);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Allemand" }));
+  fireEvent.change(screen.getByLabelText(/Adresse du caveau/), { target: { value: "Rue du Caveau 3" } });
+  continuer();
+  expect(await screen.findByText(/Le réseau a coupé : ce n'est pas confirmé/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/Adresse du caveau/)).toHaveValue("Rue du Caveau 3");
+  expect(screen.getByRole("checkbox", { name: "Allemand" })).toBeChecked();
+});

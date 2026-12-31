@@ -6,13 +6,16 @@ import Erreur from "./error";
 import { FicheOffre } from "./offres/fiche";
 import { enregistrerFiche } from "./offres/actions";
 import { FormulaireReglage, type ResultatReglage } from "./reglages/formulaire-reglage";
-import { annuler } from "./reservations/actions";
+import { NoteApres } from "./aujourdhui/note";
+import { Coller } from "./demandes/coller";
+import { annuler, enregistrerVisiteur } from "./reservations/actions";
 import { FormulaireAnnulation } from "./reservations/[id]/annuler/formulaire";
+import { Coordonnees } from "./visiteurs/[id]/coordonnees";
 
 // Vigneron novice, 31.12.2026 : le réseau coupe à l'envoi, et tout l'écran partait avec le texte tapé.
 vi.mock("next/navigation", async (vrai) => ({ ...(await vrai<object>()), useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock("./offres/actions", () => ({ enregistrerFiche: vi.fn() }));
-vi.mock("./reservations/actions", () => ({ annuler: vi.fn() }));
+vi.mock("./reservations/actions", () => ({ annuler: vi.fn(), enregistrerVisiteur: vi.fn() }));
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
@@ -110,4 +113,42 @@ it("un bouton touché sans réseau : l'écran d'erreur parle du réseau, pas d'u
   expect(screen.getByRole("heading")).toHaveTextContent("Le réseau a coupé");
   rerender(<Erreur error={new TypeError("Cannot read properties of undefined")} retry={() => {}} />);
   expect(screen.getByRole("heading")).toHaveTextContent("Cet écran n'a pas pu s'afficher");
+});
+
+it("coller un message : le texte reste, le second essai porte la même clé, le message d'après une autre", async () => {
+  const coller = vi.fn<(fd: FormData) => Promise<{ dejaLa: string } | void>>()
+    .mockRejectedValueOnce(coupe()).mockResolvedValueOnce({ dejaLa: "/cave/cave/demandes/1" }).mockResolvedValue(undefined);
+  render(<Coller coller={coller} />);
+  const texte = document.querySelector<HTMLTextAreaElement>("textarea[name=texte]")!;
+  fireEvent.change(texte, { target: { value: "Guten Tag, Samstag um 15 Uhr?" } });
+  const envoyer = () => act(async () => { fireEvent.submit(document.querySelector("form")!); });
+  await envoyer();
+  expect(screen.getByText(RESEAU)).toBeInTheDocument();
+  expect(texte).toHaveValue("Guten Tag, Samstag um 15 Uhr?");
+  // Le premier envoi était arrivé, et le texte a changé : l'écran le dit et garde la saisie.
+  fireEvent.change(texte, { target: { value: "Guten Tag, Sonntag?" } });
+  await envoyer();
+  expect(screen.getByText("Ce message est déjà dans tes demandes")).toBeInTheDocument();
+  expect(screen.getByText("Ouvrir la demande")).toHaveAttribute("href", "/cave/cave/demandes/1");
+  expect(texte).toHaveValue("Guten Tag, Sonntag?");
+  await envoyer();
+  const cles = coller.mock.calls.map(([fd]) => fd.get("cle"));
+  expect(cles[1]).toBe(cles[0]);
+  expect(cles[2]).not.toBe(cles[0]);
+});
+
+it("la note après la visite et les coordonnées d'un visiteur restent", async () => {
+  const { unmount } = render(<NoteApres action={vi.fn().mockRejectedValue(coupe())} note="" mentions={["A acheté du vin"]} max={1000} />);
+  const note = screen.getByRole("textbox");
+  fireEvent.change(note, { target: { value: "Six bouteilles d'Humagne" } });
+  await act(async () => { fireEvent.submit(document.querySelector("form")!); });
+  expect(screen.getByText(RESEAU)).toBeVisible();
+  expect(note).toHaveValue("Six bouteilles d'Humagne");
+  unmount();
+  vi.mocked(enregistrerVisiteur).mockRejectedValue(coupe());
+  render(<Coordonnees slug="cave" visiteur={{ id: "1", nom: "Anna", email: null, telephone: null, langue: "fr" }} />);
+  fireEvent.change(screen.getByLabelText("Téléphone"), { target: { value: "079 000 00 11" } });
+  await act(async () => { fireEvent.submit(document.querySelector("form")!); });
+  expect(screen.getByText(RESEAU)).toBeVisible();
+  expect(screen.getByLabelText("Téléphone")).toHaveValue("079 000 00 11");
 });

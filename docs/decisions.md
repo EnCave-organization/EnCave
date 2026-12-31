@@ -1413,3 +1413,15 @@ maj: 2026-12-30
 **Précise :** D-183.
 **Décidé par :** agent
 **Statut :** active
+
+## D-199 · 31.12.2026 · Une demande est réglée quand la cave inscrit elle-même sa réservation
+**Décision :**
+1. « Inscrire la demande » passe la demande à « Réservation inscrite », dans la même écriture que la réservation, quel que soit son état. Effacée entre-temps, elle n'empêche pas d'inscrire.
+2. Une demande déjà répondue garde un bouton « Inscrire la réservation », sauf une réclamation ou un message de la presse.
+3. La règle de D-198 s'étend au message collé, au prix d'un devis, aux coordonnées, à la note après la visite et aux pas 1 et 3 de l'inscription. Un message collé porte une clé, qui devient l'identifiant de la demande : renvoyé tel quel, il rouvre la même ; changé depuis, rien n'est ajouté et l'écran le dit. Le même prix de devis renvoyé ne prévient pas le visiteur deux fois.
+4. Des visiteurs de passage au-delà des places : l'écran donne les chiffres avant l'ajout, sans bloquer.
+**Pourquoi :** rejoué le 31.12.2026. Une demande de groupe inscrite restait « À chiffrer », avec le même bouton : un collègue pouvait l'inscrire une seconde fois. Après une réponse écrite, le bouton disparaissait et la cave ressaisissait tout.
+**Alternatives écartées :** refuser une seconde réservation pour la même demande (un groupe se répartit parfois sur deux heures) ; bloquer les visiteurs de passage au-delà des places (c'est la cave qui accueille).
+**Précise :** D-198.
+**Décidé par :** agent
+**Statut :** active

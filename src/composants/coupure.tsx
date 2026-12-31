@@ -57,7 +57,8 @@ export function BandeauCoupure({ coupure, geste }: { coupure: Coupure; geste?: b
 }
 
 type Props = Omit<ComponentProps<"form">, "action" | "onReset"> & {
-  action: (fd: FormData) => void | Promise<void>;
+  /** Rend `true` pour garder la saisie : l'action a refusé, et l'écran dit pourquoi. */
+  action: (fd: FormData) => void | Promise<void | boolean>;
   geste?: boolean;
   /** Le bandeau dans le formulaire, quand le formulaire est lui-même la carte. Sinon, juste au-dessus. */
   dedans?: boolean;
@@ -76,7 +77,7 @@ export function FormulaireGarde({ action, geste, dedans, children, ...form }: Pr
         action={async (fd) => {
           garder.current = false;
           try {
-            await action(fd);
+            garder.current = (await action(fd)) === true;
             setCoupure(null);
           } catch (e) {
             const c = lireCoupure(e);
