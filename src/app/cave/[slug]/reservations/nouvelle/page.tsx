@@ -22,9 +22,10 @@ export default async function PageNouvelleReservation({ params, searchParams }: 
   const demande = typeof q.demande === "string" ? await lireDemande(cave.id, q.demande) : null;
   // Un lien de demande inconnu ne doit pas même réutiliser les paramètres de l’agenda.
   const choix = q.demande !== undefined && !demande ? {} : q;
-  const o = demande?.offreId ?? texte(choix.o);
-  const d = demande?.date ?? texte(choix.d);
-  const h = demande?.heure ?? texte(choix.h);
+  // L'adresse d'abord : une saisie reprise a pu changer l'offre ou le jour de la demande.
+  const o = texte(choix.o) ?? demande?.offreId ?? undefined;
+  const d = texte(choix.d) ?? demande?.date ?? undefined;
+  const h = texte(choix.h) ?? demande?.heure ?? undefined;
   const [donnees, visiteur] = await Promise.all([
     donneesSaisie(cave, { offreId: o, date: d }),
     !demande && texte(choix.v) ? lireVisiteur(cave.id, texte(choix.v)!) : Promise.resolve(null),

@@ -24,6 +24,7 @@ import { etatEncaissement } from "@/domaine/paiement/regles";
 import { entreesDeLaListe, etatOuverture, listeVisible, offreTraduite } from "@/domaine/inscription/premiers-pas";
 import { messageRegle, noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
 import { CarteOuverture, ListePlusLoin } from "./ouverture";
+import { Combien } from "./combien";
 import { NoteApres } from "./note";
 import { messageDe } from "@/lib/message";
 import { LIBELLES_NON_PARTI } from "@/domaine/reservations/choix";
@@ -317,10 +318,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
               Ajouter des visiteurs sans réservation
             </summary>
             <form action={sansReservationDuJour.bind(null, slug, g.offreId, g.heure)} className="form stack-sm">
-              <label className="ec-field">
-                <span className="ec-label">Combien de personnes</span>
-                <input className="ec-input num" name="personnes" type="number" inputMode="numeric" min={REGLES_SUIVI.sansReservationMin} max={REGLES_SUIVI.sansReservationMax} defaultValue={2} required />
-              </label>
+              <Combien key={c?.prises} places={c && { prises: c.prises, capacite: c.capacite }} depart={2} />
               <label className="ec-field">
                 <span className="ec-label">Nom (facultatif)</span>
                 <input className="ec-input" name="nom" autoComplete="off" maxLength={REGLES_SUIVI.nomMax} placeholder="Ex. : couple de Berne" />
@@ -336,7 +334,6 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
                   ))}
                 </div>
               </fieldset>
-              {c && c.restantes < 2 && <p className="quiet">Ce créneau est presque plein. Tu peux quand même les ajouter : c&apos;est toi qui accueilles.</p>}
               <div>
                 <button type="submit" className="ec-btn ec-btn--primary">
                   <AttenteEnvoi />

@@ -3,6 +3,7 @@ import { noteDuJour } from "../../aujourdhui/actions";
 import { MESSAGES_JOUR, messageRefusJour, REGLES_SUIVI } from "@/domaine/jour/regles";
 import { notFound } from "next/navigation";
 import { Check, ChevronLeft, Hourglass, Pencil, Send, UserCheck, UserX, X } from "lucide-react";
+import { FormulaireGarde } from "@/composants/coupure";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -243,7 +244,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           {bouton("chiffrer") && (
             <section className="ec-card">
               <h2 className="ec-card-title">{r.devis === "envoye" ? "Changer le prix" : "Chiffrer la demande"}</h2>
-              <form key={version} action={chiffrer.bind(null, slug, id)} className="form">
+              <FormulaireGarde key={version} action={chiffrer.bind(null, slug, id)} className="form">
                 <input type="hidden" name="version" value={version} />
                 {!prevenu && <p className="quiet"><Prevenir telephone={v.telephone} /></p>}
                 {r.remarques && <p className="ec-help chiffrer-remarque">{r.remarques}</p>}
@@ -263,7 +264,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                     lien: lienPersonnel(adresseApp(), slug, r.jeton),
                   } : undefined}
                 />
-              </form>
+              </FormulaireGarde>
             </section>
           )}
           <section className="ec-card">

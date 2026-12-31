@@ -32,6 +32,13 @@ export const MESSAGES_JOUR = {
   personnes: `Indique entre ${REGLES_SUIVI.sansReservationMin} et ${REGLES_SUIVI.sansReservationMax} personnes.`,
 } as const;
 
+/** Des visiteurs de passage au-delà des places : on le dit avec les chiffres, la cave décide. Vide : ils tiennent, ou le nombre n'est pas encore écrit. */
+export function phraseDepassement({ prises, capacite }: { prises: number; capacite: number }, nombre: number): string {
+  const trop = prises + nombre - capacite;
+  if (!Number.isInteger(nombre) || nombre < REGLES_SUIVI.sansReservationMin || nombre > REGLES_SUIVI.sansReservationMax || trop <= 0) return "";
+  return `Ça fera ${prises + nombre} personnes pour ${capacite} places. Tu peux quand même les ajouter : c'est toi qui accueilles.`;
+}
+
 const JOUR_MS = 86_400_000;
 
 /** Règle E7 : pas de suivi aux absents ; le merci part le lendemain d'une visite marquée « venue ». */

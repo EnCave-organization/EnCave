@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
+import { FormulaireGarde } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import { FeuilleHeure } from "@/composants/selecteur-heure";
 import { resumeCreneaux } from "@/domaine/inscription/resume-creneaux";
@@ -17,7 +18,7 @@ export function FormulaireHoraires({ slug, offreId, joursSemaine, jours: joursDe
   const basculer = (j: number) => setJours((l) => (l.includes(j) ? l.filter((x) => x !== j) : [...l, j].sort()));
   const ajouter = (h: string) => setHeures((l) => (l.includes(h) ? l : [...l, h].sort()));
   return (
-    <form action={enregistrerHoraires.bind(null, slug, offreId)} className="form pas-form">
+    <FormulaireGarde dedans action={enregistrerHoraires.bind(null, slug, offreId)} className="form pas-form">
       <fieldset className="ec-field pas-groupe">
         <legend className="ec-label">Les jours</legend>
         <div className="jours">
@@ -60,6 +61,6 @@ export function FormulaireHoraires({ slug, offreId, joursSemaine, jours: joursDe
         </button>
       </div>
       <AttenteEnvoi />
-    </form>
+    </FormulaireGarde>
   );
 }

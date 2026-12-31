@@ -25,8 +25,7 @@ export const ETATS_OUVERTS: readonly EtatDemande[] = ["brouillon", "a_la_main", 
 export const ETATS_A_TRAITER: readonly EtatDemande[] = ["brouillon", "a_la_main", "a_chiffrer"];
 
 /** E6.1 — D'où vient la demande. Les mêmes valeurs que les canaux d'une réservation. */
-export const CANAUX_DEMANDE = ["email", "whatsapp"] as const;
-export type CanalDemande = (typeof CANAUX_DEMANDE)[number];
+export { CANAUX_DEMANDE, type CanalDemande } from "./canaux";
 
 /**
  * E6.2 et section 11 — Ce que l'assistant reconnaît. Groupes, réclamations et presse sont toujours
