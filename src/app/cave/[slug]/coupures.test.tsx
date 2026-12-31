@@ -152,3 +152,16 @@ it("la note après la visite et les coordonnées d'un visiteur restent", async (
   expect(screen.getByText(RESEAU)).toBeVisible();
   expect(screen.getByLabelText("Téléphone")).toHaveValue("079 000 00 11");
 });
+
+it("coller le message d'un autre client après une coupure : c'est un nouveau message", async () => {
+  const coller = vi.fn<(fd: FormData) => Promise<void>>().mockRejectedValue(coupe());
+  render(<Coller coller={coller} />);
+  for (const [contact, texte] of [["anna@example.com", "Samedi ?"], ["anna@example.com", "Dimanche ?"], ["marc@example.com", "Un parking ?"]]) {
+    fireEvent.change(document.querySelector("input[name=contact]")!, { target: { value: contact } });
+    fireEvent.change(document.querySelector("textarea[name=texte]")!, { target: { value: texte } });
+    await act(async () => { fireEvent.submit(document.querySelector("form")!); });
+  }
+  const [anna, corrige, marc] = coller.mock.calls.map(([fd]) => fd.get("cle"));
+  expect(corrige).toBe(anna);
+  expect(marc).not.toBe(anna);
+});

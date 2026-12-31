@@ -12,22 +12,29 @@ import type { CollageGarde } from "./actions";
 const LIBELLES: Record<CanalDemande, string> = { email: "E-mail", whatsapp: "WhatsApp" };
 
 export function Coller({ coller }: { coller: (fd: FormData) => Promise<CollageGarde | void> }) {
-  /** La clé d'un envoi resté sans réponse. Vide : le prochain message est un nouveau message. */
-  const cle = useRef<string | null>(null);
+  /** L'envoi en route, ou resté sans réponse, et sa clé. Vide : le prochain message est un nouveau message. */
+  const envoi = useRef<{ cle: string; contact: string; texte: string } | null>(null);
   const [dejaLa, setDejaLa] = useState<CollageGarde | null>(null);
 
   async function envoyer(fd: FormData): Promise<boolean> {
-    const celle = cle.current ?? crypto.randomUUID();
-    fd.set("cle", celle);
-    cle.current = null;
+    const contact = String(fd.get("contact"));
+    const texte = String(fd.get("texte"));
+    const avant = envoi.current;
+    // Un autre contact et un autre texte : c'est le message d'un autre client, pas une correction.
+    const autreClient = !!avant && avant.contact !== contact && avant.texte !== texte;
+    const celui = { cle: avant && !autreClient ? avant.cle : crypto.randomUUID(), contact, texte };
+    fd.set("cle", celui.cle);
+    envoi.current = celui;
     setDejaLa(null);
     try {
       const r = await coller(fd);
+      envoi.current = null;
       if (r) setDejaLa(r);
       return !!r;
     } catch (e) {
+      envoi.current = null;
       lireCoupure(e); // Message lu : la redirection repart d'ici, et le prochain message aura sa clé.
-      cle.current = celle;
+      envoi.current = celui;
       throw e;
     }
   }

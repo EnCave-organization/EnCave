@@ -318,7 +318,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
               Ajouter des visiteurs sans réservation
             </summary>
             <form action={sansReservationDuJour.bind(null, slug, g.offreId, g.heure)} className="form stack-sm">
-              <Combien places={c && { prises: c.prises, capacite: c.capacite }} depart={2} />
+              <Combien key={c?.prises} places={c && { prises: c.prises, capacite: c.capacite }} depart={2} />
               <label className="ec-field">
                 <span className="ec-label">Nom (facultatif)</span>
                 <input className="ec-input" name="nom" autoComplete="off" maxLength={REGLES_SUIVI.nomMax} placeholder="Ex. : couple de Berne" />

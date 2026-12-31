@@ -1420,8 +1420,9 @@ maj: 2026-12-30
 2. Une demande déjà répondue garde un bouton « Inscrire la réservation », sauf une réclamation ou un message de la presse.
 3. La règle de D-198 s'étend au message collé, au prix d'un devis, aux coordonnées, à la note après la visite et aux pas 1 et 3 de l'inscription. Un message collé porte une clé, qui devient l'identifiant de la demande : renvoyé tel quel, il rouvre la même ; changé depuis, rien n'est ajouté et l'écran le dit. Le même prix de devis renvoyé ne prévient pas le visiteur deux fois.
 4. Des visiteurs de passage au-delà des places : l'écran donne les chiffres avant l'ajout, sans bloquer.
+5. La demande se verrouille avant la clé de soumission de la réservation, à l'inverse de l'ordre de D-126 en ligne : les deux n'ont jamais la même clé.
 **Pourquoi :** rejoué le 31.12.2026. Une demande de groupe inscrite restait « À chiffrer », avec le même bouton : un collègue pouvait l'inscrire une seconde fois. Après une réponse écrite, le bouton disparaissait et la cave ressaisissait tout.
-**Alternatives écartées :** refuser une seconde réservation pour la même demande (un groupe se répartit parfois sur deux heures) ; bloquer les visiteurs de passage au-delà des places (c'est la cave qui accueille).
+**Alternatives écartées :** refuser une seconde réservation pour la même demande, depuis un écran resté ouvert (un groupe se répartit parfois sur deux heures) ; bloquer les visiteurs de passage au-delà des places (c'est la cave qui accueille).
 **Précise :** D-198.
 **Décidé par :** agent
 **Statut :** active

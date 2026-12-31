@@ -39,6 +39,8 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Un événement sur demande : le champ de date est coupé à 390 px (« Ven. 15 janv. 2027 ») (30.12) | Nouvelle réservation | Petit |
 | La touche Espace sur une date déjà cochée ne compte pas comme un choix (30.12) | Nouvelle réservation, au clavier | Rare, petit |
 | Le réseau coupe à l'envoi : le texte tapé est encore perdu, mais l'écran dit maintenant que c'est le réseau. Les autres écrans gardent la saisie (D-198, D-199, 31.12) | Premiers pas (l'offre), relier un agenda, équipe, visiteurs de passage, remboursement | Petit. Avant de garder l'écran, vérifier que l'envoi supporte d'arriver deux fois |
+| Session expirée pendant qu'on écrit : le message collé, le prix d'un devis et la note disent « un problème de notre côté », sans proposer de se reconnecter. Le texte reste. Si la session a été révoquée, le message collé et les coordonnées se perdent (relecture de la PR 256, 31.12) | Demandes, fiches, `src/proxy.ts` | Moyen |
+| Deux collègues ouvrent la même demande et l'inscrivent chacun : deux réservations, sans un mot à l'écran (relecture de la PR 256, 31.12) | Nouvelle réservation | Rare, moyen |
 | Offres incompatibles : cocher B, réponse perdue, décocher B, cocher C, réessayer : B et C restent toutes les deux. L'écran revient avec B cochée ; des créneaux en trop se ferment, jamais de double réservation (relecture de la PR 255, 31.12) | Disponibilités | Rare, petit |
 
 ## Jamais testé
