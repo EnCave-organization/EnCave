@@ -155,7 +155,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
   - vider le prix (ou le lieu) d'une offre en ligne était accepté, et elle se réservait gratuitement ;
   - un prix changé pendant la saisie donnait un autre montant que celui affiché, côté cave et côté visiteur : l'écran le dit maintenant et montre le nouveau total ;
   - « Ne peut pas avoir lieu en même temps que », ouvert dans deux onglets : le plus ancien effaçait le choix de l'autre.
-- Restent dans [[tests-metier/points-ouverts]] : l'écran d'erreur quand le réseau coupe hors de la saisie d'une réservation, et un prix démesuré.
+- Restent dans [[tests-metier/points-ouverts]] : l'écran d'erreur quand le réseau coupe hors de la saisie d'une réservation, un prix changé entre la réponse à une demande et son inscription, et un prix démesuré.
 
 ### 30.12.2026 — « Sur ton site » dans le menu, et deux finitions
 - Sam, le 28.12 : comment intégrer EnCave à leur site n'est pas assez mis en avant. Le guide WordPress, Wix et code QR était un onglet des réglages, « Module du site » ; il a maintenant son entrée dans le menu, et dans « Plus » au téléphone.
