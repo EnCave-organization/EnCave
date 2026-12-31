@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, membres, offres, offreDates, offreHoraires, offresIncompatibles, offreTextes, journal, reservations, visiteurs } from "./schema";
+import { definirIncompatibles } from "./calendrier";
 import {
   ajouterPhoto,
   archiverOffre,
@@ -585,6 +586,14 @@ describe("Refonte (D-088) — une nouvelle offre arrive avec ses créneaux", () 
     expect(await lireOffre(caveA.id, cle, b)).toMatchObject({ prixCentimes: 4200, statut: "brouillon", textes: [{ titre: "Suite et fin" }] });
     const horaires = await avecCave(caveA.id, (tx) => tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, cle)), b);
     expect(horaires.map((h) => h.heure)).toEqual(["11:00"]);
+    // Ses propres incompatibilités, changées d'un essai à l'autre, ne bloquent pas ; celle qu'ajoute l'autre offre, si.
+    const [x, y] = [await creerOffre(caveA, saisie({ titre: "X" }), b), await creerOffre(caveA, saisie({ titre: "Y" }), b)];
+    for (const incompatibles of [[x, y], [x]]) await creerOffreAvecCreneaux(caveA, saisie({ titre: "Suite et fin" }), { ...creneaux("11:00"), incompatibles }, b, { cle, reessai: true });
+    await definirIncompatibles(caveA.id, y, [cle], b);
+    await expect(creerOffreAvecCreneaux(caveA, saisie({ titre: "Vieil écran" }), { ...creneaux("11:00"), incompatibles: [x] }, b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    const paires = await avecCave(caveA.id, (tx) => tx.select().from(offresIncompatibles), b);
+    expect(paires.filter((p) => [p.offreA, p.offreB].includes(cle))).toHaveLength(2);
+    await definirIncompatibles(caveA.id, y, [], b);
     await enregistrerOffre(caveA, cle, saisie({ titre: "Corrigée ailleurs" }), b);
     await expect(creerOffre(caveA, saisie({ titre: "Vieil écran" }), b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
     expect((await lireOffre(caveA.id, cle, b))!.textes[0].titre).toBe("Corrigée ailleurs");

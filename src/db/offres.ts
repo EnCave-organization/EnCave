@@ -2,7 +2,7 @@
  * Lire et écrire les offres d'une cave (E1). Tout passe par `avecCave()` :
  * une cave ne voit et ne modifie jamais les offres d'une autre.
  */
-import { and, asc, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
 import { caves, journal, offreDates, offreHoraires, offreOptions, offrePhotos, offreTextes, offres, offresIncompatibles } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
@@ -213,6 +213,10 @@ async function retirerPremierEnvoi(tx: Transaction, caveId: string, cle: string)
   if (o?.statut !== "brouillon") return false;
   const [touchee] = await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objetId, cle), ne(journal.action, "creee"))).limit(1);
   if (touchee) return false;
+  // Une incompatibilité ajoutée ou retirée depuis l'autre offre n'est notée que chez elle : on compare au nombre noté à la création.
+  const [creation] = await tx.select({ details: journal.details }).from(journal).where(eq(journal.objetId, cle)).orderBy(desc(journal.le)).limit(1);
+  const paires = await tx.$count(offresIncompatibles, or(eq(offresIncompatibles.offreA, cle), eq(offresIncompatibles.offreB, cle)));
+  if (paires !== ((creation?.details as { incompatibles?: number } | undefined)?.incompatibles ?? 0)) return false;
   await tx.delete(offres).where(and(eq(offres.id, cle), eq(offres.caveId, caveId)));
   return true;
 }
