@@ -30,7 +30,7 @@ const EXCEPTIONS = new Set([
   "christophe-abbet", // abbet-vins.com, domaine non enregistré au 24.12.2026 (scan en .ch)
   "line-dorsaz", // projetdzegne.ch pointe vers Jimdo et ne répond plus au 24.12.2026
   "domaine-tsallin", // tsallin.ch sert une boutique en ligne sans rapport au 1.1.2027 : domaine racheté ou piraté
-  "tsampehro", // clostsampehro.com (annuaire) réenregistré en mai 2026, sans site ; le vrai est clos-tsampehro.com
+  "tsampehro", // clostsampehro.com (annuaire) réenregistré en mai 2026, sans site ; registre corrigé en clos-tsampehro.com, gardée ici au cas où l'annuaire serait réimporté
   "deux-cretes", // clavien.ch renvoie vers maisonbercoula.ch, autre exploitant, au 1.1.2027
   "les-combes", // cavelescombes.ch, enregistré mais sans DNS au 24.12.2026
 ]);

@@ -150,7 +150,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 1.1.2027 — Premier passage du « Registre des caves »
-- Trois fiches passent en vérification manuelle à l'inscription (D-125) : Domaine Tsallin (son adresse affiche une boutique sans rapport), Clos de Tsampéhro (l'annuaire donne une adresse réenregistrée en mai 2026, la vraie est clos-tsampehro.com), Cave des Deux Crêtes (son adresse mène à Maison Bercoula, qui a repris les vignes de Gérald Clavien).
+- Trois fiches passent en vérification manuelle à l'inscription (D-125) : Domaine Tsallin (son adresse affiche une boutique sans rapport), Clos de Tsampéhro (l'annuaire donne une adresse réenregistrée en mai 2026, la vraie est clos-tsampehro.com), Cave des Deux Crêtes (son adresse mène à Maison Bercoula, qui écrit avoir repris ses vignes : https://maisonbercoula.ch/maison-bercoula/index.html).
 - Le contrôle ne savait pas lire les adresses hors `.ch` : rdap.org refusait la requête. Corrigé.
 - « Enregistré » ne suffit pas : les trois domaines l'étaient. Ouvrir aussi chaque site et regarder son titre et sa redirection.
 

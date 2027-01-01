@@ -59,7 +59,7 @@ it("ne publie pas seule une fiche du registre dont le domaine a changé de mains
   const fiches = classerRegistre(readFileSync("caves/registre.csv", "utf8"));
   const fiche = (slug: string) => fiches.find(f => f.slug === slug);
   for (const slug of ["domaine-tsallin", "tsampehro", "deux-cretes"]) expect(fiche(slug)?.classe).toBe("exception connue");
-  expect(fiche("domaine-tsallin")?.site).toBeNull();
+  for (const slug of ["domaine-tsallin", "deux-cretes"]) expect(fiche(slug)?.site).toBeNull();
   expect(fiche("tsampehro")?.domaine).toBe("clos-tsampehro.com");
 });
 
