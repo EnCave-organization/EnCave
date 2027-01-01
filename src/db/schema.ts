@@ -164,7 +164,7 @@ export const caves = pgTable("caves", {
   accueilCars: boolean().notNull().default(false),
   /** D-116 — Les autres pages de la cave (Instagram, Facebook…), en plus du site : `sameAs` de schema.org. */
   liens: text().array().notNull().default(sql`'{}'::text[]`),
-  /** D-116 — Les photos de la cave (cave, vignes), Vercel Blob, dans l'ordre montré. */
+  /** D-116 — Les photos de la cave (carnotzet, vignes), Vercel Blob, dans l'ordre montré. */
   photos: text().array().notNull().default(sql`'{}'::text[]`),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
