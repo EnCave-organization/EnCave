@@ -44,6 +44,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Réseau coupé avant l'envoi, heure proposée d'office, puis un collègue remplit cette heure : en revenant sur l'écran, le nom est là mais l'heure est passée à la suivante. « Enregistrer » l'inscrit ; seule la phrase du haut la dit. Piste : après un envoi sans réponse, traiter l'heure envoyée comme choisie (relecture de la PR 258, rejoué le 1.1) | Nouvelle réservation | Rare, moyen |
 | Session expirée : ces écrans mènent à la connexion et perdent ce qui est tapé. Ceux de D-200 le gardent (1.1) | Premiers pas, disponibilités, équipe, visiteurs de passage, relier un agenda, assistant, photos (offre et page de la cave) | Petit |
 | Session expirée, puis reconnexion avec un compte qui n'a pas le droit (accueil) : l'écran dit « un problème de notre côté, réessaie ». Le texte reste (relecture de la PR 258, 1.1) | Formulaires de D-200 | Rare, petit |
+| Une demande inscrite avec une autre offre que celle demandée : le bandeau « Réservation inscrite » nomme l'offre de la demande, avec le bon numéro (relecture de la PR 260, 1.1) | Demande | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.

@@ -529,6 +529,12 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
     async (tx) => {
       const d = await demandeDeLaCave(tx, id);
       // Le second toucher trouve la réservation déjà inscrite : il la montre, sans erreur (campagne de l'audit).
+      // Celle qui tient encore, même quand la première a été annulée ou jamais payée.
+      const [tenue] = await inscritesActives(tx, d);
+      if (tenue) {
+        if (d.etat !== "inscrite") await tx.update(demandes).set({ etat: "inscrite", reservationId: tenue.id, modifieeLe: maintenant }).where(eq(demandes.id, id));
+        return { reservationId: tenue.id };
+      }
       if (d.etat === "inscrite" && d.reservationId) return { reservationId: d.reservationId };
       if (!d.offreId) throw new DemandeRefusee("Cette demande n'a pas d'offre à inscrire.");
       if (d.etat !== "envoyee") throw new DemandeRefusee("Cette demande n'attend pas de confirmation.");
@@ -571,8 +577,9 @@ export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, m
     // Verrouillée avant l'offre et la cave (D-126). Effacée entre-temps, elle n'empêche pas d'inscrire.
     const [d] = estUuid(id) ? await tx.select().from(demandes).where(eq(demandes.id, id)).for("update") : [];
     if (!d) return;
-    const actives = d.etat === "inscrite" ? await inscritesActives(tx, d) : [];
-    if (d.etat === "inscrite") {
+    // Quel que soit l'état : un paiement jamais fait remet la demande à « envoyée », une deuxième réservation peut tenir.
+    const actives = await inscritesActives(tx, d);
+    if (d.etat === "inscrite" || actives.length) {
       // Le premier envoi de cette même saisie, resté sans réponse : `creerDans` rendra sa réservation.
       if (s.cleSoumission && estUuid(s.cleSoumission) && (await soumissionPrecedente(tx, cave.id, s.cleSoumission))) return;
       const [r] = actives;
@@ -580,7 +587,7 @@ export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, m
     }
     return async (reservationId) => {
       // Une deuxième, voulue : notée avec la demande, qui garde la première tant qu'elle tient.
-      if (actives.length) return noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });
+      if (actives.length && d.etat === "inscrite") return noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });
       const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
       await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
       await noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });

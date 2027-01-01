@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, asc, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
+import { liberer } from "./paiements";
 import { caves, demandes, journal, offres, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
@@ -196,6 +197,21 @@ describe("la cave inscrit elle-même la réservation d'une demande", () => {
     await annuler(seconde.id);
     const derniere = await inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b);
     expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reservationId: derniere.id });
+  });
+
+  it("la première jamais payée, la deuxième tient : ni la saisie ni « Inscrire » n'en ajoutent une troisième", async () => {
+    const { id } = await groupe();
+    const date = "2027-02-06";
+    const premiere = await inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b);
+    const seconde = await inscrireSaisie(caveA, id, saisie({ date, heure: "15:00" }), MAINTENANT, premiere.id, b);
+    await avecCave(caveA.id, async (tx) => {
+      await tx.update(reservations).set({ statut: "a_payer" }).where(eq(reservations.id, premiere.id));
+      expect(await liberer(tx, caveA.id, premiere.id, MAINTENANT)).toBe(true);
+    }, b);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "envoyee", reservationId: null });
+    await expect(inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b)).rejects.toMatchObject({ reservationId: seconde.id });
+    expect(await inscrireDepuisDemande(caveA, id, { date, heure: "10:00" }, MAINTENANT, b)).toEqual({ reservationId: seconde.id });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "inscrite", reservationId: seconde.id });
   });
 
   it("une saisie refusée laisse la demande telle quelle ; la demande d'une autre cave n'est pas touchée", async () => {

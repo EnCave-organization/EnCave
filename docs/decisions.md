@@ -1453,7 +1453,7 @@ maj: 2026-12-30
 **Décision :**
 1. « Confirmer le remboursement » envoie aussi ce que l'écran montrait comme payé. Si ce montant a changé depuis (le même geste renvoyé après une coupure, un collègue passé avant, un vieil onglet), rien ne part : la fiche se met à jour et le dit. Un second remboursement voulu se fait depuis la fiche à jour.
 2. Le formulaire de remboursement garde le montant et le motif quand le réseau coupe ou que la session est finie.
-3. Une deuxième réservation notée exprès pour une demande est inscrite à son historique. Quand la première est annulée, la demande montre celle qui tient encore, et un écran resté ouvert est averti d'après elle.
+3. Une deuxième réservation notée exprès pour une demande est inscrite à son historique. Quand la première est annulée, la demande montre celle qui tient encore, et un écran resté ouvert est averti d'après elle. Pareil quand la première n'est jamais payée, et pour « Inscrire » depuis un vieil écran.
 **Pourquoi :** rejoué le 1.1.2027. Deux envois de « 10 CHF » sur une réservation payée 50 CHF rendaient 20 CHF. Une demande dont la première réservation était annulée laissait inscrire une réservation de trop sans avertir.
 **Alternatives écartées :** une clé tirée par l'écran, comme pour une offre (elle n'arrête pas deux collègues, ni deux onglets) ; relier la demande à toutes ses réservations par une nouvelle table (une migration pour un cas rare).
 **Précise :** D-198, D-199, D-200.
