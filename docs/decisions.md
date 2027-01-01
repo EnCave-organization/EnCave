@@ -1437,3 +1437,14 @@ maj: 2026-12-30
 **Précise :** D-198, D-199.
 **Décidé par :** agent
 **Statut :** active
+
+## D-201 · 1.1.2027 · EnCave dit « cave » ou « carnotzet », jamais « caveau »
+**Décision :**
+1. Aucun texte d'EnCave n'écrit « caveau » : application, page d'accueil, messages aux visiteurs, démo et film de `/demo`. « Cave » est le mot courant ; « carnotzet » désigne la pièce où l'on s'attable. Un test (`src/domaine/vocabulaire.test.ts`) refuse le retour du mot.
+2. Le motif de refus devient « Cave fermée ». Une demande déjà refusée garde « Caveau fermé » dans son historique, mais un message au visiteur dit « Cave fermée ».
+3. La dictée et la traduction comprennent toujours « caveau ». Le texte d'une cave et le nom d'une vraie cave ne changent pas. L'allemand et l'anglais gardent « Weinkeller » et « cellar ».
+4. Les démos déjà créées sont corrigées au déploiement, sans remise à zéro.
+**Pourquoi :** Sam, 1.1.2027 : « dit pas caveau ici, on dit carnotzet où cave ».
+**Alternatives écartées :** « carnotzet » partout (toutes les caves n'en ont pas) ; remettre la démo à zéro (les essais de Sam partiraient).
+**Décidé par :** Sam (le mot), agent (le reste)
+**Statut :** active

@@ -56,7 +56,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 À traiter avec la cave pilote, quand un cas réel se présente :
 - **Offre à acompte réservée par téléphone :** confirmée sans acompte aujourd'hui, sans lien de paiement.
 - **Visiteur absent qui a payé un acompte :** gardé, rendu, ou en partie ?
-- **Argent encaissé au caveau :** le relevé ne montre que le paiement en ligne.
+- **Argent encaissé à la cave :** le relevé ne montre que le paiement en ligne.
 - **Facture d'entreprise :** ni raison sociale ni adresse de facturation dans le formulaire.
 - **Retard annoncé :** rien pour le noter ni prévenir.
 - **Réserver au nom d'un autre :** l'e-mail n'est pas confirmé (H-22).

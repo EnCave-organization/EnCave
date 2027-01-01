@@ -58,14 +58,14 @@ export function FormulaireCave({ slug, depart }: { slug: string; depart: SaisieP
       </fieldset>
       <label className="ec-field">
         <span className="ec-label">
-          Adresse du caveau <span className="muted">(facultatif)</span>
+          Adresse de la cave <span className="muted">(facultatif)</span>
         </span>
         <input className="ec-input" name="adresse" autoComplete="street-address" maxLength={ADRESSE_MAX} defaultValue={saisie.adresse} />
         <span className="ec-help">Le lieu de rendez-vous de tes visiteurs. Sans changement, c&apos;est ta commune.</span>
       </label>
       <div key={reponse.n} className={`ec-field${erreurs.telephone ? " is-error" : ""}`}>
         <label className="ec-label" htmlFor="p-telephone">
-          Téléphone du caveau <span className="muted">(facultatif)</span>
+          Téléphone de la cave <span className="muted">(facultatif)</span>
         </label>
         <input className="ec-input" id="p-telephone" name="telephone" type="tel" autoComplete="tel" defaultValue={saisie.telephone} aria-invalid={!!erreurs.telephone} aria-describedby="p-telephone-aide" />
         <span className="ec-help" id="p-telephone-aide" role={erreurs.telephone ? "alert" : undefined}>

@@ -656,7 +656,7 @@ function Formulaire({
               <span className="t">
                 <b>{probleme}</b>
                 {courant?.etat === "ferme" && n > courant.restantes && <b>{placesInsuffisantes(courant.restantes, n)}</b>}
-                Tu peux inscrire quand même : c&apos;est toi qui connais ton caveau. En ligne, les visiteurs ne peuvent jamais dépasser.
+                Tu peux inscrire quand même : c&apos;est toi qui connais ta cave. En ligne, les visiteurs ne peuvent jamais dépasser.
                 <label className="forcer">
                   <input type="checkbox" name="forcer" value="oui" checked={forcer} onChange={(e) => setForcer(e.target.checked)} />
                   Inscrire quand même

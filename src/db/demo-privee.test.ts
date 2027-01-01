@@ -12,7 +12,7 @@ import { avecCave, type Base } from "./client";
 import { ajouterMembre, demanderCode, listerMembres, verifierCode } from "./connexion";
 import { envoyerPourCave } from "./notifications";
 import { trouverCave } from "./offres";
-import { caves, fermetures, membres, messagesVisiteur, reservations, visiteurs } from "./schema";
+import { caves, fermetures, membres, messagesVisiteur, offres, offreTextes, reservations, visiteurs } from "./schema";
 import { demoReglee, remettreDemoAZero, RemiseRefusee, semer } from "./seed";
 
 vi.mock("@/connecteurs/brevo/client", () => ({ envoyerEmail: vi.fn(async () => ({ id: "1" })) }));
@@ -81,6 +81,33 @@ it("remise à zéro : l'adresse secrète et le propriétaire restent, le reste p
   vi.stubEnv("ENCAVE_DEMO_SLUG", "");
   vi.stubEnv("ENCAVE_DEMO_EMAIL", "");
   await expect(remettreDemoAZero(id, b)).rejects.toBeInstanceOf(RemiseRefusee);
+});
+
+it("D-201 — une démo créée avec « caveau » dit « cave » ou « carnotzet » au semis suivant, sans toucher à un texte réécrit", async () => {
+  const id = await semer(b);
+  const lire = () =>
+    avecCave(id, async (tx) => ({
+      cave: await tx.select({ adresse: caves.adresse, histoire: caves.histoire }).from(caves).where(eq(caves.id, id)),
+      offres: await tx.select({ id: offres.id, lieu: offres.lieu, infos: offres.infosPratiques }).from(offres).orderBy(offres.id),
+      textes: await tx.select({ offreId: offreTextes.offreId, langue: offreTextes.langue, titre: offreTextes.titre, description: offreTextes.description, lieu: offreTextes.lieu }).from(offreTextes).orderBy(offreTextes.offreId, offreTextes.langue),
+    }), b);
+  const neuf = await lire();
+  expect(JSON.stringify(neuf)).not.toMatch(/caveau/i);
+  // L'état d'une démo d'avant : les mêmes textes, avec l'ancien mot.
+  await avecCave(id, async (tx) => {
+    await tx.update(caves).set({ adresse: "Au caveau, Chemin des Murets 3, 1926 Fully", histoire: { ...neuf.cave[0].histoire, fr: neuf.cave[0].histoire.fr!.replace("à la cave, au milieu", "au caveau, au milieu") } }).where(eq(caves.id, id));
+    await tx.update(offres).set({ lieu: sql`replace(${offres.lieu}, 'À la cave', 'Au caveau')`, infosPratiques: "Parking gratuit devant le caveau (6 places). À 12 minutes à pied de la gare de Charrat-Fully. Le caveau est de plain-pied." });
+    await tx.update(offreTextes).set({
+      titre: sql`replace(${offreTextes.titre}, 'au carnotzet', 'au caveau')`,
+      description: sql`replace(replace(${offreTextes.description}, 'au carnotzet', 'au caveau'), 'commentés à la cave', 'commentés au caveau')`,
+    });
+  }, b);
+  expect(JSON.stringify(await lire()).match(/caveau/gi)!.length).toBeGreaterThan(10);
+  await semer(b);
+  expect(await lire()).toEqual(neuf);
+  await avecCave(id, (tx) => tx.update(offres).set({ infosPratiques: "Notre caveau à nous." }), b);
+  await semer(b);
+  expect((await lire()).offres.every((o) => o.infos === "Notre caveau à nous.")).toBe(true);
 });
 
 it("changer l'e-mail réglé ferme l'accès de l'ancien propriétaire", async () => {

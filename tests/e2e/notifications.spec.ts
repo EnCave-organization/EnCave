@@ -79,7 +79,7 @@ test("le lieu de rendez-vous est dit en allemand quand la cave l'a traduit", asy
   await page.getByRole("link", { name: "Voir", exact: true }).click();
   const mail = page.frameLocator("iframe");
   await expect(mail.getByText("Im Weinkeller, Chemin des Murets 3, 1926 Fully")).toBeVisible();
-  await expect(mail.getByText(/Au caveau/)).toHaveCount(0);
+  await expect(mail.getByText(/À la cave, Chemin/)).toHaveCount(0);
 });
 
 test("retour de Sam 1.7 — sur « Voir ma réservation », changer l'heure demande d'abord une validation", async ({ page }) => {

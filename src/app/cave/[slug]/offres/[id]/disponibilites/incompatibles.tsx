@@ -24,7 +24,7 @@ export function FormulaireIncompatibles({ action, retour, autres, cochees }: {
         ))}
       </div>
       <p className="quiet">
-        Un seul caveau, une seule personne pour accueillir : quand l&apos;une est réservée, l&apos;autre n&apos;est plus
+        Un seul carnotzet, une seule personne pour accueillir : quand l&apos;une est réservée, l&apos;autre n&apos;est plus
         proposée à la même heure.
       </p>
       <p>

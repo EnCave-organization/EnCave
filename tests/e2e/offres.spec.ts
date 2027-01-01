@@ -41,7 +41,7 @@ test("créer une offre en six étapes, créneaux compris, et la publier en fran�
   await page.locator("input[name=titre]").fill(titre);
   await page.getByRole("button", { name: "Continuer" }).click();
   // Valeurs de départ tirées des réglages de la cave (seed).
-  await expect(page.getByLabel("Lieu de rendez-vous", { exact: true })).toHaveValue("Au caveau, Chemin des Murets 3, 1926 Fully");
+  await expect(page.getByLabel("Lieu de rendez-vous", { exact: true })).toHaveValue("À la cave, Chemin des Murets 3, 1926 Fully");
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Prix en CHF, TVA incluse").fill("28");
   await page.getByRole("button", { name: "Continuer" }).click();

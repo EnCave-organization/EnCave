@@ -71,7 +71,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
       <div className="head">
         <div>
           <h1 className="title-page">Sur ton site</h1>
-          <p className="sum">Un bouton Réserver sur WordPress, Wix ou un autre site. Et une page de réservation, à partager sur Instagram ou en code QR au caveau.</p>
+          <p className="sum">Un bouton Réserver sur WordPress, Wix ou un autre site. Et une page de réservation, à partager sur Instagram ou en code QR à la cave.</p>
         </div>
       </div>
       <OngletsReglages slug={slug} courant="site" role={cave.acces.role} />
@@ -92,7 +92,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
             <div className="hosted">
               <div className="qr" role="img" aria-label="Code QR de la page de réservation" dangerouslySetInnerHTML={{ __html: qr }} />
               <div className="form">
-                <p className="muted">Pour une cave sans site, pour le lien Instagram, ou en code QR au caveau.</p>
+                <p className="muted">Pour une cave sans site, pour le lien Instagram, ou en code QR à la cave.</p>
                 <div className="snippet">
                   <span className="adresse-page">{page}</span>
                   <Copier explicite texte={page} libelle="Copier l’adresse de la page" />
@@ -107,7 +107,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                     Télécharger le code QR
                   </a>
                 </p>
-                <span className="ec-help">Une grande image, prête à imprimer pour le caveau.</span>
+                <span className="ec-help">Une grande image, prête à imprimer pour la cave.</span>
               </div>
             </div>
           </section>

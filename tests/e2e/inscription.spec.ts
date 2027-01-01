@@ -274,7 +274,7 @@ test.describe("premiers pas (D-099)", () => {
     const slug = await ouvrirUneCave(page, `Cave Premiers Pas ${MARQUE}`);
 
     // Pas 1 : langues, jours, adresse ; tout est prérempli, on continue.
-    await expect(page.getByLabel("Adresse du caveau")).toHaveValue("Fully");
+    await expect(page.getByLabel("Adresse de la cave")).toHaveValue("Fully");
     await sansDefilement(page);
     await continuer(page);
 
@@ -352,22 +352,22 @@ test.describe("premiers pas (D-099)", () => {
     const slug = await ouvrirUneCave(page, `Cave Plus Tard ${MARQUE}`);
     await puce(page, "Allemand").click();
     await puce(page, "Mer").click();
-    await page.getByLabel("Adresse du caveau").fill("Rue du Caveau 3, Fully");
+    await page.getByLabel("Adresse de la cave").fill("Rue du Caveau 3, Fully");
     // Un numéro incomplet est refusé dans le champ, et le reste de la saisie est gardé.
-    await page.getByLabel("Téléphone du caveau").fill("027 55");
+    await page.getByLabel("Téléphone de la cave").fill("027 55");
     await continuer(page);
     await expect(page.getByText("Écris un seul numéro complet, par exemple 027 555 01 20.")).toBeVisible();
-    await expect(page.getByLabel("Adresse du caveau")).toHaveValue("Rue du Caveau 3, Fully");
+    await expect(page.getByLabel("Adresse de la cave")).toHaveValue("Rue du Caveau 3, Fully");
     await expect(page.getByRole("checkbox", { name: "Mercredi" })).toBeChecked();
-    await page.getByLabel("Téléphone du caveau").fill("027 555 01 20");
+    await page.getByLabel("Téléphone de la cave").fill("027 555 01 20");
     await continuer(page);
     // Attendre la fin de l'enregistrement avant de revenir : sinon le retour coupe l'action en cours.
     await expect(page.getByText("Premiers pas : 2 sur 4")).toBeVisible();
     await page.goto(`/premiers-pas/${slug}/cave`);
     await expect(page.getByRole("checkbox", { name: "Allemand" })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: "Mercredi" })).toBeChecked();
-    await expect(page.getByLabel("Adresse du caveau")).toHaveValue("Rue du Caveau 3, Fully");
-    await expect(page.getByLabel("Téléphone du caveau")).toHaveValue("027 555 01 20");
+    await expect(page.getByLabel("Adresse de la cave")).toHaveValue("Rue du Caveau 3, Fully");
+    await expect(page.getByLabel("Téléphone de la cave")).toHaveValue("027 555 01 20");
     await page.getByRole("link", { name: "Plus tard" }).click();
     await expect(page.getByText("Premiers pas : 2 sur 4")).toBeVisible();
     await page.getByRole("button", { name: /Dégustation de 5 vins/ }).click();

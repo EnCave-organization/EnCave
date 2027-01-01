@@ -57,7 +57,7 @@ export type ValeursPas1 = {
   telephone?: string | null;
 };
 
-/** Langues, jours d'ouverture (1 = lundi … 7 = dimanche), adresse et téléphone du caveau. */
+/** Langues, jours d'ouverture (1 = lundi … 7 = dimanche), adresse et téléphone de la cave. */
 export function validerPas1(s: SaisiePas1): { ok: true; valeurs: ValeursPas1 } | { ok: false; erreurs: ErreursPas1 } {
   const erreurs: ErreursPas1 = {};
   const connues = new Set(s.langues.filter((l): l is Langue => (LANGUES as readonly string[]).includes(l)));

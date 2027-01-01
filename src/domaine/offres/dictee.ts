@@ -209,7 +209,7 @@ export function consignesRemplissage(): string {
     `Mode de prix, une valeur parmi : ${modes}.`,
     "Titre : court et accueillant, en français, comme sur une carte. Description : deux ou trois phrases pour le visiteur, en français, avec les mots du vigneron.",
     "Durée en minutes. Personnes : le minimum et le maximum du groupe. Options : les suppléments payants (planchette, raclette…) avec leur prix.",
-    "Lieu : seulement si le vigneron donne un autre rendez-vous que chez lui (une adresse, une parcelle, une gare). « Au caveau », « à la cave », « chez nous » : null, EnCave connaît déjà l'adresse.",
+    "Lieu : seulement si le vigneron donne un autre rendez-vous que chez lui (une adresse, une parcelle, une gare). « À la cave », « au carnotzet », « au caveau », « chez nous » : null, EnCave connaît déjà l'adresse.",
     `Langues parlées pendant la visite : seulement celles qu'il nomme, parmi ${LANGUES.join(", ")}. Horaires : chaque jour et heure qui reviennent chaque semaine, le jour en chiffre (1 = lundi, 7 = dimanche), l'heure au format 09:30. Sans heure précise : liste vide.`,
     "Infos pratiques : ce que le visiteur doit savoir avant de venir (chaussures, parking, accès). N'y répète ni les langues, ni le prix, ni la durée, ni les horaires déjà donnés. Un moment qui n'entre pas dans les horaires (« le 12 juin à dix heures », « le week-end ») s'écrit ici.",
   ].join("\n");

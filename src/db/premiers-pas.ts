@@ -14,7 +14,7 @@ async function noter(tx: Transaction, caveId: string, action: string, details: o
   await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action, details });
 }
 
-/** Pas 1 : langues, jours d'ouverture, adresse du caveau (vide : on garde l'adresse actuelle, la commune au départ), téléphone (absent : inchangé). */
+/** Pas 1 : langues, jours d'ouverture, adresse de la cave (vide : on garde l'adresse actuelle, la commune au départ), téléphone (absent : inchangé). */
 export function enregistrerPas1(caveId: string, v: ValeursPas1, b?: Base): Promise<void> {
   return avecCave(
     caveId,

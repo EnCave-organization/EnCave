@@ -1,4 +1,4 @@
-EnCave est le gestionnaire de réservations des caves valaisannes. Son interface est un outil de travail : le bureau de cave y passe ses matinées sur ordinateur, le vigneron y passe trente secondes entre la vigne et le caveau, sur son téléphone. Ce document dit comment la construire. Les valeurs sont dans `tokens.json`, les composants dans `components/`.
+EnCave est le gestionnaire de réservations des caves valaisannes. Son interface est un outil de travail : le bureau de cave y passe ses matinées sur ordinateur, le vigneron y passe trente secondes entre la vigne et la cave, sur son téléphone. Ce document dit comment la construire. Les valeurs sont dans `tokens.json`, les composants dans `components/`.
 
 ## Principes
 
@@ -13,7 +13,7 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 ## Voix et textes
 
 - Tutoie la cave : « Rien n'est publié sans ton accord. » Vouvoie le visiteur dans ses messages, dans sa langue.
-- Phrases courtes, mots de la cave : offre, créneau, réservation, visiteur, caveau. Jamais de mot technique (« synchronisation échouée » devient « L'agenda Outlook n'a pas répondu. Réessaie dans une minute. »).
+- Phrases courtes, mots de la cave : offre, créneau, réservation, visiteur, cave, carnotzet (jamais « caveau », D-201). Jamais de mot technique (« synchronisation échouée » devient « L'agenda Outlook n'a pas répondu. Réessaie dans une minute. »).
 - Un bouton est un verbe qui dit ce qui se passe : « Ajouter des créneaux », « Enregistrer et confirmer ».
 - Un message d'erreur dit ce qui s'est passé et quoi faire. Pas d'excuse, pas de point d'exclamation, pas d'émoji.
 - Majuscule au premier mot seulement. Heures en `15:00` dans une grille, une liste ou un champ, `15 h` dans une phrase qu'on dit et dans tout l'écran « Nouvelle réservation » ; dates en `sam. 12 déc.`, prix en `25 CHF`, TVA incluse, heure suisse partout.

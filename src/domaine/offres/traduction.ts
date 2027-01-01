@@ -7,7 +7,7 @@ import { z } from "zod";
 import { LIBELLES_LANGUE, type Langue } from "./choix";
 import { LIEU_MAX, OPTION_MAX } from "./saisie";
 
-/** Le lieu de rendez-vous voyage avec le reste : « Au caveau » devient « Im Weinkeller », l'adresse ne bouge pas. */
+/** Le lieu de rendez-vous voyage avec le reste : « À la cave » devient « Im Weinkeller », l'adresse ne bouge pas. */
 export type TexteATraduire = { titre: string; description: string; lieu: string; options: string[] };
 export type Traducteur = (
   texte: TexteATraduire,
@@ -33,8 +33,8 @@ export const REGLAGES_TRADUCTION = {
 const LONGUEURS = { titre: 120, description: 2000, lieu: LIEU_MAX, option: OPTION_MAX } as const;
 
 const PRECISIONS: Partial<Record<Langue, string>> = {
-  de: "Écris en allemand standard de Suisse : « ss » à la place de « ß ». Vouvoie le visiteur (Sie). La cave, l'entreprise du vigneron : « Weinkellerei » ou « Weingut ». Le caveau où l'on goûte : « Weinkeller ». Jamais « Keller » seul.",
-  en: "Écris en anglais britannique, simple et chaleureux. La cave, l'entreprise du vigneron : « winery ». Le caveau où l'on goûte : « wine cellar ».",
+  de: "Écris en allemand standard de Suisse : « ss » à la place de « ß ». Vouvoie le visiteur (Sie). La cave, l'entreprise du vigneron : « Weinkellerei » ou « Weingut ». Le lieu où l'on goûte (« à la cave », « au carnotzet », « au caveau ») : « Weinkeller ». Jamais « Keller » seul.",
+  en: "Écris en anglais britannique, simple et chaleureux. La cave, l'entreprise du vigneron : « winery ». Le lieu où l'on goûte (« à la cave », « au carnotzet », « au caveau ») : « wine cellar ».",
 };
 
 export function consignesTraduction(vers: Langue): string {
@@ -42,7 +42,7 @@ export function consignesTraduction(vers: Langue): string {
     `Tu traduis la fiche d'une offre d'une cave du Valais (Suisse), du français vers l'${LIBELLES_LANGUE[vers].toLowerCase()}.`,
     "Garde le ton, la longueur et le sens. N'ajoute rien, n'invente rien.",
     "Ne traduis pas les noms de cépages, de vins, de lieux ni de la cave (Petite Arvine, Cornalin, Humagne, Fully…).",
-    "Le lieu de rendez-vous : traduis les mots (« Au caveau » → la même idée dans la langue), garde l'adresse telle quelle (rue, numéro, NPA, localité). Lieu vide : réponds vide.",
+    "Le lieu de rendez-vous : traduis les mots (« À la cave » → la même idée dans la langue), garde l'adresse telle quelle (rue, numéro, NPA, localité). Lieu vide : réponds vide.",
     "Les options (ce que le visiteur ajoute : planchette, bouteille…) : traduis chaque nom, dans le même ordre, autant de noms qu'en français. Aucune option : réponds une liste vide.",
     "Les prix restent en CHF.",
     `Le titre tient en ${LONGUEURS.titre} caractères, la description en ${LONGUEURS.description}.`,

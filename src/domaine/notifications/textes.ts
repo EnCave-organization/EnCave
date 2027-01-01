@@ -6,7 +6,7 @@
  */
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Langue, TypeOffre } from "@/domaine/offres/choix";
-import type { TypeMessage } from "@/domaine/reservations/choix";
+import { MOTIF_CAVE_FERMEE_ANCIEN, type TypeMessage } from "@/domaine/reservations/choix";
 import type { StatutReservation } from "@/domaine/reservations/regles";
 
 export type Modele = { sujet: string; texte: string };
@@ -159,7 +159,7 @@ export const LIBELLES: Record<
     motifEnFrancais: "Motif",
     motDeLaCave: null,
     fermetureSuite: (repondre, t) => (repondre ? "Répondez à cet e-mail pour choisir une autre date." : t ? `Appelez-nous au ${t} pour choisir une autre date.` : ""),
-    aBientot: "À bientôt au caveau,",
+    aBientot: "À bientôt à la cave,",
     pied: (c) => `Vous recevez ce message au sujet de votre visite à ${c}. Aucune publicité ne vous sera envoyée sans votre accord.`,
     heure: (h) => h,
   },
@@ -259,7 +259,9 @@ export const MOTIFS_TRADUITS: Record<string, Record<Langue, string>> = {
   "Imprévu à la cave": { fr: "Imprévu à la cave", de: "Unvorhergesehenes im Weinkeller", en: "Unforeseen event at the cellar" },
   "À la demande du visiteur": { fr: "À votre demande", de: "Auf Ihren Wunsch", en: "At your request" },
   "Plus de place ce jour-là": { fr: "Plus de place ce jour-là", de: "An diesem Tag ist kein Platz mehr frei", en: "No places left that day" },
-  "Caveau fermé": { fr: "Caveau fermé", de: "Weinkeller geschlossen", en: "Cellar closed" },
+  "Cave fermée": { fr: "Cave fermée", de: "Weinkeller geschlossen", en: "Cellar closed" },
+  // L'ancien nom de ce motif (D-201), encore noté sur des demandes refusées avant le 1.1.2027.
+  [MOTIF_CAVE_FERMEE_ANCIEN]: { fr: "Cave fermée", de: "Weinkeller geschlossen", en: "Cellar closed" },
   "Demande hors de nos offres": { fr: "Demande hors de nos offres", de: "Anfrage ausserhalb unseres Angebots", en: "Request outside our offers" },
 };
 

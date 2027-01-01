@@ -230,7 +230,7 @@ export function CreneauxSaisie({
               </label>
             ))}
           </div>
-          <p className="quiet">Un seul caveau, une seule personne pour accueillir : quand l&apos;une est réservée, l&apos;autre n&apos;est plus proposée à la même heure.</p>
+          <p className="quiet">Un seul carnotzet, une seule personne pour accueillir : quand l&apos;une est réservée, l&apos;autre n&apos;est plus proposée à la même heure.</p>
         </details>
       )}
     </div>
