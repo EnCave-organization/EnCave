@@ -62,6 +62,30 @@ test("E8.4 — la cave voit le paiement dans la fiche et rembourse en partie", a
   await sansDefilementHorizontal(page);
 });
 
+test("E8.4 — le réseau coupe après un remboursement : la saisie reste, et le renvoyer n'en fait pas un second", async ({ page }) => {
+  await page.goto(`${CAVE}/reservations?q=${encodeURIComponent(NOM)}`);
+  await page.getByRole("link", { name: NOM }).first().click();
+  const carte = page.locator("section.pay-fiche").filter({ visible: true });
+  await carte.locator("summary", { hasText: "Rembourser" }).click();
+  await carte.getByLabel("Montant, en CHF").fill("20");
+  await carte.getByLabel("Motif").fill("Deuxième geste");
+  // Le serveur rembourse, mais sa réponse n'arrive jamais.
+  await page.route("**/cave/**", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    await route.fetch({ maxRedirects: 0 });
+    await route.abort("connectionreset");
+  });
+  await carte.getByRole("button", { name: "Confirmer le remboursement" }).click();
+  await expect(carte.getByRole("alert").filter({ hasText: "Le réseau a coupé : ce n'est pas confirmé." })).toBeInViewport();
+  await expect(carte.getByLabel("Montant, en CHF")).toHaveValue("20");
+  await expect(carte.getByLabel("Motif")).toHaveValue("Deuxième geste");
+  await page.unroute("**/cave/**");
+  await carte.getByRole("button", { name: "Confirmer le remboursement" }).click();
+  await expect(page.getByText("Un remboursement ou un paiement a été noté depuis l'ouverture de cette fiche.")).toBeVisible();
+  await expect(carte.getByText("Payé en ligne, 50 CHF remboursés")).toBeVisible();
+  await sansDefilementHorizontal(page);
+});
+
 test("E8.5 — le relevé du mois et l'export pour la comptabilité", async ({ page }) => {
   await page.goto(`${CAVE}/paiements`);
   await expect(page.getByRole("heading", { level: 1, name: "Paiements" })).toBeVisible();

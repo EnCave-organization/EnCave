@@ -284,11 +284,11 @@ export async function enregistrerVisiteur(slug: string, id: string, _avant: Etat
 
 /** E8.4 — Rembourser en tout ou en partie, en CHF (« 30 » ou « 12.50 »). Le visiteur est prévenu dans sa langue. */
 export async function rembourser(slug: string, id: string, fd: FormData) {
-  const c = await cave(slug, "paiements", fiche(slug, id));
+  const c = await cave(slug, "paiements", null);
   const montant = Math.round(Number(texte(fd, "montant").replace(",", ".")) * 100);
   const chemin = fiche(slug, id);
   try {
-    await rembourserManuellement(c, id, Number.isFinite(montant) ? montant : 0, texte(fd, "motif"), new Date());
+    await rembourserManuellement(c, id, Number.isFinite(montant) ? montant : 0, texte(fd, "motif"), new Date(), undefined, texte(fd, "paye") ? entier(fd, "paye") : NaN);
   } catch (e) {
     if (e instanceof SaisieReservationRefusee) {
       const cle = (Object.keys(MESSAGES_PAIEMENT) as (keyof typeof MESSAGES_PAIEMENT)[]).find((k) => MESSAGES_PAIEMENT[k] === e.message) ?? "montant";

@@ -149,6 +149,12 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 1.1.2027 — Un remboursement ne part plus deux fois
+- Renvoyé après une coupure, ou fait par deux collègues, le même remboursement partait deux fois. La fiche le refuse maintenant et montre les montants à jour ; le montant et le motif restent à l'écran (D-202).
+- Une demande dont la première réservation est annulée montre celle qui tient, et avertit avant d'en noter une autre.
+- Sur la fiche, la ligne « Payé en ligne, … remboursés » ne dépasse plus au téléphone.
+- Pas vérifié : un vrai remboursement Stripe, un vrai téléphone.
+
 ### 1.1.2027 — « Cave » ou « carnotzet », plus jamais « caveau »
 - Application, page d'accueil, messages aux visiteurs, démo et film de `/demo` corrigés (D-201). Un test refuse le retour du mot. La démo du dev se corrige seule au déploiement, celle de production à la prochaine mise en production.
 - Pas vérifié : la traduction et l'assistant avec la vraie IA, leurs consignes ont changé d'une phrase.
@@ -169,14 +175,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Le message collé, le prix d'un devis, les coordonnées, la note et les premiers pas gardent la saisie quand le réseau coupe.
 - Cinq points du 3.12 retirés de [[tests-metier/points-ouverts]] : deux corrigés ici, trois déjà réglés. Pas vérifié : un message collé avec la vraie IA, un vrai téléphone.
 
-### 31.12.2026 — Le réseau coupe, la saisie reste
-- Fiche d'une offre, fermetures, disponibilités, « Prévenir », annulation et réglages gardent le texte tapé quand le réseau coupe à l'envoi. L'écran dit que ce n'est pas confirmé, et réessayer n'enregistre rien deux fois (D-198). Les écrans qui restent sont dans [[tests-metier/points-ouverts]].
-- Un prix changé entre la réponse à une demande et « Inscrire » se voit avant d'inscrire. Un prix de plus de 100 000 CHF est refusé sous son champ.
-- Pas vérifié : une vraie coupure sur un vrai téléphone. Les essais coupent la réponse dans un navigateur automatique.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 31.12.2026 — Le réseau coupe, la saisie reste : offre, fermetures, disponibilités, « Prévenir », annulation, réglages (D-198). Un prix changé entre la réponse et « Inscrire » se voit avant. Pas vérifié : une vraie coupure sur un vrai téléphone.
 - 31.12.2026 — Premier passage du « Casseur d'app » : aucune réservation perdue ni en double. Trois défauts corrigés : prix ou lieu vidé sur une offre en ligne, prix changé pendant la saisie, offres incompatibles ouvertes dans deux onglets.
 - 30.12.2026 — « Sur ton site » a son entrée dans le menu, demandée par Sam le 28.12 ; après « Modifier », l'écran redit la visite et si un message part ; une photo changée sur une offre ouverte ailleurs n'efface plus la saisie. Pas vérifié : l'envoi d'une vraie photo.
 - 30.12.2026 — La cave lit ses horaires en une phrase au lieu de « 5 créneaux par semaine ». Supposé, pas observé : qu'un vigneron la relise.

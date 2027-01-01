@@ -369,7 +369,8 @@ export default async function PageReservation({ params, searchParams }: PageProp
               {paye > 0 && peutAcceder(cave.acces.role, "paiements") && (
                 <details className="pay-rembourser">
                   <summary className="lnk">Rembourser</summary>
-                  <form action={rembourser.bind(null, slug, id)} className="form">
+                  <FormulaireGarde key={paye} action={rembourser.bind(null, slug, id)} className="form" dedans>
+                    <input type="hidden" name="paye" value={paye} />
                     <label className="ec-field">
                       <span className="ec-label">Montant, en CHF</span>
                       <input className="ec-input" name="montant" inputMode="decimal" required defaultValue={tropPercu > 0 ? tropPercu / 100 : ""} />
@@ -383,7 +384,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                       Confirmer le remboursement
                     </button>
                     <AttenteEnvoi />
-                  </form>
+                  </FormulaireGarde>
                 </details>
               )}
             </section>

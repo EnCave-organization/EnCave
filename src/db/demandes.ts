@@ -367,8 +367,10 @@ export async function lireDemande(caveId: string, id: string, b?: Base): Promise
       const [d] = await tx.select().from(demandes).where(eq(demandes.id, id));
       if (!d) return null;
       const [o] = d.offreId ? await chargerOffres(tx, d.offreId) : [];
-      const [r] = d.reservationId ? await tx.select({ numero: reservations.numero }).from(reservations).where(eq(reservations.id, d.reservationId)) : [];
-      return { ...d, offreTitre: o ? titreEn(o, LANGUE_DE_SAISIE) : null, reservationNumero: r?.numero ?? null, creneauxProposes: d.creneaux as CreneauPropose[], montantDuJour: o ? montantReservation(o, personnesDe(d).adultes, personnesDe(d).enfants, []) : null };
+      let [r] = d.reservationId ? await tx.select({ id: reservations.id, numero: reservations.numero, statut: reservations.statut }).from(reservations).where(eq(reservations.id, d.reservationId)) : [];
+      // Annulée, elle laisse la place à une autre de la même demande (un groupe sur deux heures, D-199).
+      if (r && STATUTS_ANNULES.includes(r.statut)) r = (await inscritesActives(tx, d))[0] ?? r;
+      return { ...d, reservationId: r?.id ?? d.reservationId, offreTitre: o ? titreEn(o, LANGUE_DE_SAISIE) : null, reservationNumero: r?.numero ?? null, creneauxProposes: d.creneaux as CreneauPropose[], montantDuJour: o ? montantReservation(o, personnesDe(d).adultes, personnesDe(d).enfants, []) : null };
     },
     b,
   );
@@ -527,6 +529,12 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
     async (tx) => {
       const d = await demandeDeLaCave(tx, id);
       // Le second toucher trouve la réservation déjà inscrite : il la montre, sans erreur (campagne de l'audit).
+      // Celle qui tient encore, même quand la première a été annulée ou jamais payée.
+      const [tenue] = await inscritesActives(tx, d);
+      if (tenue) {
+        if (d.etat !== "inscrite") await tx.update(demandes).set({ etat: "inscrite", reservationId: tenue.id, modifieeLe: maintenant }).where(eq(demandes.id, id));
+        return { reservationId: tenue.id };
+      }
       if (d.etat === "inscrite" && d.reservationId) return { reservationId: d.reservationId };
       if (!d.offreId) throw new DemandeRefusee("Cette demande n'a pas d'offre à inscrire.");
       if (d.etat !== "envoyee") throw new DemandeRefusee("Cette demande n'attend pas de confirmation.");
@@ -569,8 +577,17 @@ export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, m
     // Verrouillée avant l'offre et la cave (D-126). Effacée entre-temps, elle n'empêche pas d'inscrire.
     const [d] = estUuid(id) ? await tx.select().from(demandes).where(eq(demandes.id, id)).for("update") : [];
     if (!d) return;
-    if (d.etat === "inscrite" && (vue === d.reservationId || !(await premiereAnnulee(tx, cave.id, d, s)))) return;
+    // Quel que soit l'état : un paiement jamais fait remet la demande à « envoyée », une deuxième réservation peut tenir.
+    const actives = await inscritesActives(tx, d);
+    if (d.etat === "inscrite" || actives.length) {
+      // Le premier envoi de cette même saisie, resté sans réponse : `creerDans` rendra sa réservation.
+      if (s.cleSoumission && estUuid(s.cleSoumission) && (await soumissionPrecedente(tx, cave.id, s.cleSoumission))) return;
+      const [r] = actives;
+      if (r && !actives.some((a) => a.id === vue)) throw new DemandeDejaInscrite(MESSAGES_RESERVATION.dejaInscrite.replace("{visite}", () => `${r.nom}, ${premierDuMois(libelleJour(r.date))}, ${r.heure}`), r.id);
+    }
     return async (reservationId) => {
+      // Une deuxième, voulue : notée avec la demande, qui garde la première tant qu'elle tient.
+      if (actives.length && d.etat === "inscrite") return noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });
       const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
       await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
       await noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });
@@ -578,18 +595,20 @@ export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, m
   });
 }
 
-/** La demande a déjà sa réservation : refuse, sauf si elle a été annulée depuis (`true`, la demande suit alors la nouvelle). */
-async function premiereAnnulee(tx: Transaction, caveId: string, d: Demande, s: NouvelleReservation): Promise<boolean> {
-  if (!d.reservationId) return true;
-  // Le premier envoi de cette même saisie, resté sans réponse : `creerDans` rendra sa réservation.
-  if (s.cleSoumission && estUuid(s.cleSoumission) && (await soumissionPrecedente(tx, caveId, s.cleSoumission))) return false;
-  const [r] = await tx
-    .select({ date: reservations.date, heure: reservations.heure, statut: reservations.statut, nom: visiteurs.nom })
+/** Les réservations de cette demande qui tiennent encore, la première inscrite d'abord : celle qu'elle montre, et celles notées ensuite. */
+async function inscritesActives(tx: Transaction, d: Demande) {
+  const notees = await tx
+    .select({ id: sql<string | null>`${journal.details}->>'reservationId'` })
+    .from(journal)
+    .where(and(eq(journal.objet, "demande"), eq(journal.objetId, d.id), eq(journal.action, "inscrite")));
+  const ids = [d.reservationId, ...notees.map((n) => n.id)].filter((x): x is string => !!x);
+  if (!ids.length) return [];
+  return tx
+    .select({ id: reservations.id, numero: reservations.numero, statut: reservations.statut, date: reservations.date, heure: reservations.heure, nom: visiteurs.nom })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-    .where(eq(reservations.id, d.reservationId));
-  if (!r || STATUTS_ANNULES.includes(r.statut)) return true;
-  throw new DemandeDejaInscrite(MESSAGES_RESERVATION.dejaInscrite.replace("{visite}", () => `${r.nom}, ${premierDuMois(libelleJour(r.date))}, ${r.heure}`), d.reservationId);
+    .where(and(inArray(reservations.id, ids), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+    .orderBy(reservations.numero);
 }
 
 /** Comme inscrireDepuisDemande, verrouiller la demande avant l’offre et la cave (D-126). */
