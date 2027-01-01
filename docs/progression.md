@@ -149,6 +149,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 1.1.2027 — Connexion expirée, et deux collègues sur la même demande
+- Une connexion expirée pendant qu'on écrit ne fait plus perdre le texte : l'écran propose de se reconnecter à côté, puis d'envoyer encore (D-200).
+- Une demande déjà inscrite par un collègue montre sa réservation avant d'en noter une deuxième.
+- Pas vérifié : un vrai téléphone, où le retour à l'onglet d'avant se fait à la main.
+
 ### 1.1.2027 — Premier passage du « Registre des caves »
 - Trois fiches passent en vérification manuelle à l'inscription (D-125) : Domaine Tsallin (son adresse affiche une boutique sans rapport), Clos de Tsampéhro (l'annuaire donne une adresse réenregistrée en mai 2026, la vraie est clos-tsampehro.com), Cave des Deux Crêtes (son adresse mène à Maison Bercoula, qui écrit avoir repris ses vignes : https://maisonbercoula.ch/maison-bercoula/index.html).
 - Le contrôle ne savait pas lire les adresses hors `.ch` : rdap.org refusait la requête. Corrigé.
@@ -171,14 +176,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
   - un prix changé pendant la saisie donnait un autre montant que celui affiché, côté cave et côté visiteur : l'écran le dit maintenant et montre le nouveau total ;
   - « Ne peut pas avoir lieu en même temps que », ouvert dans deux onglets : le plus ancien effaçait le choix de l'autre.
 
-### 30.12.2026 — « Sur ton site » dans le menu, et deux finitions
-- Sam, le 28.12 : comment intégrer EnCave à leur site n'est pas assez mis en avant. Le guide WordPress, Wix et code QR était un onglet des réglages, « Module du site » ; il a maintenant son entrée dans le menu, et dans « Plus » au téléphone.
-- Après « Modifier », l'écran redit le nom, le jour, l'heure et les personnes, puis si un message part au visiteur ou s'il faut le prévenir soi-même.
-- Une photo ajoutée ou retirée sur une offre changée dans un autre onglet n'efface plus ce qui est tapé : l'écran propose de recharger. Pas vérifié : l'envoi d'une vraie photo, que le terrain local ne sait pas faire.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 30.12.2026 — « Sur ton site » a son entrée dans le menu, demandée par Sam le 28.12 ; après « Modifier », l'écran redit la visite et si un message part ; une photo changée sur une offre ouverte ailleurs n'efface plus la saisie. Pas vérifié : l'envoi d'une vraie photo.
 - 30.12.2026 — La cave lit ses horaires en une phrase au lieu de « 5 créneaux par semaine ». Supposé, pas observé : qu'un vigneron la relise.
 - 30.12.2026 — Une option choisie garde son identifiant quand la cave enregistre l'offre ; une option disparue se dit à la saisie ; `/valider` signale un e-mail de validation raté (PR 249).
 - 30.12.2026 — « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; « Modifier » prend la même liste (D-197). Pas vérifié : un vrai téléphone, un lecteur d'écran.

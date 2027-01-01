@@ -9,7 +9,7 @@ import type { Partie } from "@/domaine/connexion/regles";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { envoyerBientot } from "@/app/envois";
-import { inscrireSaisie } from "@/db/demandes";
+import { DemandeDejaInscrite, inscrireSaisie } from "@/db/demandes";
 import {
   accepterDevis,
   annulerReservation,
@@ -44,6 +44,8 @@ export type EtatFormulaire = {
   reprise?: string;
   /** Réservation enregistrée par un premier envoi, différente de la saisie : le prochain envoi est une autre réservation. */
   premierEnvoi?: string;
+  /** La demande du visiteur a déjà cette réservation. Renvoyée avec la saisie, elle dit que la cave l'a vue et en veut une autre. */
+  dejaInscrite?: string;
 };
 
 /** Le navigateur ne garde un brouillon qu’en cas d’expiration. Aucune coordonnée dans l’URL. */
@@ -53,7 +55,7 @@ function reconnexion(chemin: string) {
   return { reprise, connexion: "/connexion?suite=" + encodeURIComponent(suite) };
 }
 
-async function cave(slug: string, partie: Partie = "gerer_reservations", suite?: string) {
+async function cave(slug: string, partie: Partie, suite: string | null) {
   const c = await exigerAccesAction(slug, partie, suite);
   // Après la réponse, donc après l'écriture de l'action : les messages qu'elle a préparés partent (E4.1).
   envoyerBientot(c.id);
@@ -114,6 +116,7 @@ async function essayer(ecrire: () => Promise<void>): Promise<EtatFormulaire | un
     await ecrire();
   } catch (e) {
     if (e instanceof PremierEnvoiArrive) return { erreur: e.message, premierEnvoi: e.reservationId };
+    if (e instanceof DemandeDejaInscrite) return { erreur: e.message, dejaInscrite: e.reservationId };
     if (e instanceof SaisieReservationRefusee) return { erreur: e.message };
     throw e;
   }
@@ -173,7 +176,7 @@ export async function enregistrer(slug: string, _avant: EtatFormulaire, fd: Form
       visiteurId: texte(fd, "visiteur") || undefined,
       marque: fd.get("reprise") === "oui" ? ("reprise" as const) : undefined,
     };
-    creee = demande ? await inscrireSaisie(c, demande, saisie, new Date()) : await creerReservation(c, saisie, new Date());
+    creee = demande ? await inscrireSaisie(c, demande, saisie, new Date(), texte(fd, "dejaInscrite")) : await creerReservation(c, saisie, new Date());
   });
   // Le formulaire reste ouvert avec la saisie, et reçoit les options et le prix d'aujourd'hui.
   if (refus?.erreur === MESSAGES_RESERVATION.options || refus?.erreur === MESSAGES_RESERVATION.prixChange) actualiser(slug);
@@ -217,7 +220,7 @@ export async function modifier(slug: string, id: string, _avant: EtatFormulaire,
 
 /** E3.7 — Annuler ou refuser, avec motif. */
 export async function annuler(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
-  const c = await cave(slug, "gerer_reservations", `${fiche(slug, id)}/annuler`);
+  const c = await cave(slug, "gerer_reservations", null);
   const refus = await essayer(() => annulerReservation(c.id, id, texte(fd, "motif"), texte(fd, "mot"), undefined, new Date(), texte(fd, "version")));
   if (refus) return refus;
   actualiser(slug);
@@ -246,7 +249,7 @@ export async function presence(slug: string, id: string, statut: "venue" | "abse
 
 /** E3.8 — Le prix par personne, en CHF (« 58 » ou « 58.50 »). */
 export async function chiffrer(slug: string, id: string, fd: FormData) {
-  const c = await cave(slug, "gerer_reservations", fiche(slug, id));
+  const c = await cave(slug, "gerer_reservations", null);
   const prix = prixDevis(texte(fd, "prix"));
   await faire(slug, fiche(slug, id), () => chiffrerDemande(c.id, id, prix ?? 0, undefined, texte(fd, "version")), "chiffree");
 }
@@ -269,7 +272,7 @@ export async function deplacer(slug: string, id: string, fd: FormData) {
 
 /** E3.5 — Coordonnées d'un visiteur. */
 export async function enregistrerVisiteur(slug: string, id: string, _avant: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
-  const c = await cave(slug);
+  const c = await cave(slug, "gerer_reservations", null);
   let remis = 0;
   const refus = await essayer(async () => {
     remis = await modifierVisiteur(c.id, id, { nom: texte(fd, "nom"), email: texte(fd, "email"), telephone: texte(fd, "telephone"), langue: texte(fd, "langue") });

@@ -17,7 +17,7 @@ import { CANAUX_DEMANDE, type CanalDemande } from "@/domaine/demandes/choix";
 import { LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
 
 /** Rien n'est parti : pourquoi, et le texte de la cave, à remettre dans le champ. */
-export type ReponseGardee = { reponse: string; refus: "traduction" | "changee" | "deja" | "coupure" | "classement" | "maj" | "panne" };
+export type ReponseGardee = { reponse: string; refus: "traduction" | "changee" | "deja" | "coupure" | "classement" | "maj" | "session" | "panne" };
 
 const texte = (fd: FormData, cle: string) => String(fd.get(cle) ?? "");
 const boite = (slug: string, id?: string) => `/cave/${slug}/demandes${id ? `/${id}` : ""}`;
@@ -84,7 +84,7 @@ export type CollageGarde = { dejaLa: string };
 
 /** E6.1 (en attendant la boîte reliée) — La cave colle un message reçu ; l'assistant le lit comme s'il venait d'arriver. */
 export async function collerMessage(slug: string, fd: FormData): Promise<CollageGarde | void> {
-  const c = await exigerAccesAction(slug, "demandes");
+  const c = await exigerAccesAction(slug, "demandes", null);
   const canal = texte(fd, "canal") as CanalDemande;
   if (!CANAUX_DEMANDE.includes(canal)) throw new Error("Canal inconnu.");
   let garde: CollageGarde | null = null;
@@ -111,7 +111,7 @@ export async function collerMessage(slug: string, fd: FormData): Promise<Collage
 
 /** E6.5 — Valider (et peut-être corriger) la réponse : elle part. */
 export async function envoyerReponse(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
-  const c = await exigerAccesAction(slug, "demandes");
+  const c = await exigerAccesAction(slug, "demandes", null);
   const ecrit = texte(fd, "reponse");
   return faire<ReponseGardee>(
     boite(slug, id),
@@ -132,7 +132,7 @@ export async function envoyerReponse(slug: string, id: string, _avant: ReponseGa
  * sinon l'IA la traduit et la montre avant l'envoi. Si rien ne part, le texte français revient à l'écran.
  */
 export async function ecrireReponse(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
-  const c = await exigerAccesAction(slug, "demandes");
+  const c = await exigerAccesAction(slug, "demandes", null);
   const ecrit = texte(fd, "reponse");
   return faire<ReponseGardee>(
     boite(slug, id),
@@ -158,7 +158,7 @@ export async function ecrireReponse(slug: string, id: string, _avant: ReponseGar
  * Les créneaux proposés restent attachés : ils sont revérifiés à l'envoi, comme quand elle corrige la traduction.
  */
 export async function corrigerEnFrancais(slug: string, id: string, _avant: ReponseGardee | null, fd: FormData): Promise<ReponseGardee | null> {
-  const c = await exigerAccesAction(slug, "demandes");
+  const c = await exigerAccesAction(slug, "demandes", null);
   return faire<ReponseGardee>(
     boite(slug, id),
     async () => {
@@ -180,7 +180,7 @@ export async function rouvrir(slug: string, id: string) {
 
 /** « Classer sans répondre », sous la réponse en cours : un refus garde l'écran et le texte tapé. */
 export async function classerSansRepondre(slug: string, id: string, fd: FormData): Promise<ReponseGardee | null> {
-  const c = await exigerAccesAction(slug, "demandes");
+  const c = await exigerAccesAction(slug, "demandes", null);
   return faire<ReponseGardee>(boite(slug, id), async () => {
     await classerDemande(c.id, id, undefined, texte(fd, "version") || undefined);
     return `${boite(slug)}?fait=classee&d=${id}`;

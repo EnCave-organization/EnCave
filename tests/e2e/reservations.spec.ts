@@ -555,12 +555,21 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   perdues = 0;
   await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
   const ici = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
-  // L'offre et le jour proposés d'office : les autres parcours ont pu remplir ce créneau.
+  // Les autres parcours ont pu remplir ce créneau.
   const valider = async () => {
     const forcer = ici.getByLabel("Inscrire quand même");
     if (await forcer.count()) await forcer.check();
     await ici.locator('button[type="submit"]').click();
   };
+  // L'événement de ces parcours et sa dernière date montrée : ce qui est proposé d'office dépend des autres parcours (son événement, ses heures, ses places).
+  const choisir = async () => {
+    await ici.locator('[name="choix-evenement"]').first().waitFor({ state: "attached" });
+    const autres = ici.getByRole("button", { name: /^Voir (les \d+ autres événements|l'autre événement)$/ });
+    if (await autres.count()) await autres.click();
+    await ici.locator("label", { has: page.locator(`[name="choix-evenement"][value="${offreId}"]`) }).click();
+    await ici.locator("label", { has: page.locator('[name="choix-rdv"]') }).filter({ hasText: /places/ }).last().click();
+  };
+  await choisir();
   await ici.getByLabel("Nom").fill(parti);
   await valider();
   await expect(ici.getByRole("alert")).toContainText("Le réseau a coupé");
@@ -575,6 +584,7 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   const suivante = `Suivante ${marque}`;
   await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
   await expect(ici.getByLabel("Nom")).toHaveValue("");
+  await choisir();
   await ici.getByLabel("Nom").fill(suivante);
   await valider();
   await expect(page.locator(".ec-toast")).toContainText(`Tu as inscrit ${suivante} `);

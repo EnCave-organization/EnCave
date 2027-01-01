@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { AttenteEnvoi } from "@/composants/attente";
-import { BandeauCoupure, lireCoupure, type Coupure } from "@/composants/coupure";
+import { BandeauCoupure, lireCoupure, peutEtreArrive, type Coupure } from "@/composants/coupure";
 import { MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { MOTIF_ERREUR } from "@/domaine/reservations/choix";
 import { Prevenir } from "../../prevenir";
@@ -10,13 +10,13 @@ import { annuler, type EtatFormulaire } from "../../actions";
 /** E3.7 — Le motif est obligatoire : il est noté dans l'historique et dit au visiteur, sauf une erreur de saisie (D-068). */
 export function FormulaireAnnulation({ slug, id, version, telephone, motifs, refus, prevenu, retour, de }: { version: string; telephone?: string | null; slug: string; id: string; motifs: readonly string[]; refus: boolean; prevenu: string; retour: string; de?: string | null }) {
   const [etat, envoyer, envoi] = useActionState<EtatFormulaire & { titre?: string; coupure?: Coupure; apresCoupure?: boolean }, FormData>(async (avant, fd) => {
-    const apresCoupure = !!(avant.coupure || avant.apresCoupure);
+    const apresCoupure = peutEtreArrive(avant);
     try {
       const suite = await annuler(slug, id, avant, fd);
       // Le premier envoi a pu arriver sans réponse : c'est peut-être lui qui a changé la réservation.
       return apresCoupure && suite?.erreur === MESSAGES_RESERVATION.perimee ? { ...suite, apresCoupure, titre: `${refus ? "Ton refus" : "Ton annulation"} est peut-être déjà ${refus ? "enregistré" : "enregistrée"}.` } : { ...suite, apresCoupure };
     } catch (e) {
-      return { coupure: lireCoupure(e) };
+      return { coupure: lireCoupure(e), apresCoupure };
     }
   }, {});
   const [motif, setMotif] = useState("");

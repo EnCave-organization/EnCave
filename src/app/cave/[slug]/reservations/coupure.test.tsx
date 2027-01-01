@@ -97,7 +97,20 @@ it("premier envoi arrivé, autre client saisi : l'écran le dit, montre la premi
   await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
   const [premiere, seconde] = vi.mocked(enregistrer).mock.calls.map((c) => c[2].get("soumission"));
   expect(premiere).toBe("cle-1");
+  // Depuis une demande, la première est aussi celle de la demande : un seul avertissement suffit.
+  expect(vi.mocked(enregistrer).mock.calls[1][2].get("dejaInscrite")).toBe("r1");
   expect(seconde).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+it("demande déjà inscrite par un collègue : l'écran montre sa réservation, et seul un second toucher en note une deuxième", async () => {
+  vi.mocked(enregistrer).mockResolvedValueOnce({ erreur: "Cette demande a déjà sa réservation : Groupe Rey.", dejaInscrite: "r1" });
+  ouvrir({ demande: { id: "d1", nom: "Groupe Rey", contact: "", langue: "fr", adultes: 2, enfants: 0 } });
+  envoyer();
+  expect(await screen.findByRole("alert")).toHaveTextContent("Cette demande a déjà sa réservation : Groupe Rey.");
+  expect(screen.getByRole("link", { name: "Voir la réservation" })).toHaveAttribute("href", "/cave/cave/reservations/r1");
+  envoyer();
+  await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
+  expect(vi.mocked(enregistrer).mock.calls.map((c) => c[2].get("dejaInscrite"))).toEqual([null, "r1"]);
 });
 
 it("erreur du serveur : le problème vient de nous, la saisie reste", async () => {

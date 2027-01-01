@@ -98,7 +98,7 @@ export async function enregistrerFiche(
     if (offreId) redirect(destination);
     return { destination };
   }
-  const c = await cave(slug);
+  const c = await exigerAccesAction(slug, "offres", null);
   const intention = String(fd.get("intention") ?? "enregistrer");
   const lu = schemaSaisieOffre.safeParse(lireFormulaire(fd));
   // Refonte (D-088) : une nouvelle offre arrive avec ses créneaux (étape 4), lus et vérifiés avant toute écriture.

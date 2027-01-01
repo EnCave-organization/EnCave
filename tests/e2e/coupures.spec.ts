@@ -91,3 +91,46 @@ test("message collé : le texte reste, le second essai ouvre la même demande, q
   await expect(page.getByText("Réservation inscrite", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Inscrire la réservation" }).filter({ visible: true })).toHaveCount(0);
 });
+
+test("connexion expirée pendant la saisie : le texte reste, et part une fois reconnecté à côté", async ({ page, context }) => {
+  const nom = `Expirée ${marque}`;
+  await page.goto(`${CAVE}/demandes`);
+  await page.getByText("Coller un message reçu").click();
+  await page.getByLabel("De", { exact: true }).fill(nom);
+  await page.getByLabel("E-mail ou téléphone").fill(`expiree-${marque}@example.com`);
+  await page.getByLabel("Message", { exact: true }).fill("Bonjour, une table pour deux ?");
+  const session = await context.cookies();
+  await context.clearCookies();
+  await page.getByRole("button", { name: "Lire le message" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Ta connexion a expiré" })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Se reconnecter" })).toHaveAttribute("target", "_blank");
+  // Comme après un code entré dans l'autre onglet.
+  await context.addCookies(session);
+  await page.getByRole("button", { name: "Lire le message" }).click();
+  await page.waitForURL(/fait=recue/);
+  const demande = new URL(page.url()).pathname;
+  await page.getByLabel("Ta réponse").fill("Bonjour, oui.");
+  await page.getByRole("button", { name: "Envoyer la réponse" }).click();
+  await page.waitForURL(/fait=envoyee/);
+
+  // Deux collègues ont ouvert la même demande : le second voit la réservation du premier.
+  const collegue = await context.newPage();
+  for (const p of [page, collegue]) {
+    await p.goto(demande);
+    await p.getByRole("link", { name: "Inscrire la réservation" }).click();
+    await p.waitForURL(/reservations\/nouvelle/);
+  }
+  const inscrire = async (p: Page, n: number) => {
+    const form = p.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+    await form.locator(".nr-jour label").filter({ hasText: /places/ }).nth(n).click();
+    await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  };
+  // Les dernières dates montrées : les premières servent aux autres parcours.
+  await inscrire(page, -1);
+  await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
+  await inscrire(collegue, -2);
+  const alerte = collegue.getByRole("alert").filter({ hasText: `Cette demande a déjà sa réservation : ${nom}` });
+  await expect(alerte).toBeVisible();
+  await expect(alerte.getByRole("link", { name: "Voir la réservation" })).toHaveAttribute("href", new URL(page.url()).pathname);
+  await collegue.close();
+});

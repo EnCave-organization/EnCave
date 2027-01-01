@@ -35,7 +35,7 @@ export async function presenceDuJour(slug: string, id: string, statut: "venue" |
 
 /** E7.3 — La note après la visite, depuis la page du jour ou depuis la fiche de la réservation. */
 export async function noteDuJour(slug: string, id: string, depuis: "jour" | "fiche", fd: FormData) {
-  const c = await exigerAccesAction(slug, "arrivees");
+  const c = await exigerAccesAction(slug, "arrivees", null);
   const fiche = depuis === "fiche";
   await faire(slug, () => noterApresVisite(c.id, id, texte(fd, "note")), "note", fiche ? "" : `#r-${id}`, fiche ? `/cave/${slug}/reservations/${id}` : page(slug));
 }

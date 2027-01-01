@@ -7,18 +7,20 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from "rea
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
 import { Languages, Send } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
+import { SeReconnecter, sessionFinie } from "@/composants/coupure";
 import { Copier } from "@/composants/copier";
 import { Icone } from "@/composants/icones";
 import type { ReponseGardee } from "./actions";
 
 type Envoyer = (avant: ReponseGardee | null, fd: FormData) => Promise<ReponseGardee | null>;
 
-const REFUS: Record<ReponseGardee["refus"], { titre: string; texte: string; rouvrir?: boolean }> = {
+const REFUS: Record<ReponseGardee["refus"], { titre: string; texte: string; rouvrir?: boolean; connexion?: boolean }> = {
   traduction: { titre: "L'IA n'a pas pu traduire", texte: "Rien n'est parti et ton texte est toujours là. Réessaie dans un instant." },
   // Sans réponse, l'envoi est peut-être arrivé. Réessayer ne double rien : la version affichée ne vaut qu'une fois.
   coupure: { titre: "Le réseau a coupé : l'envoi n'est pas confirmé", texte: "Ton texte est toujours là. Réessaie quand le réseau revient : la réponse ne partira jamais deux fois." },
   classement: { titre: "Le réseau a coupé : le classement n'est pas confirmé", texte: "Ton texte est toujours là. Réessaie quand le réseau revient." },
   panne: { titre: "Un problème est survenu de notre côté", texte: "Ton texte est toujours là. Réessaie dans un instant : la réponse ne partira jamais deux fois." },
+  session: { titre: "Ta connexion a expiré : cet envoi n'est pas passé", texte: "Ton texte est toujours là. Reconnecte-toi dans l'onglet qui s'ouvre, puis reviens ici et envoie encore.", connexion: true },
   changee: { titre: "Cette demande a changé entre-temps", texte: "Rien n'est parti d'ici. Copie ton texte si tu veux le garder, puis rouvre la demande pour la relire.", rouvrir: true },
   deja: { titre: "Cette demande a déjà été traitée", texte: "Rien de plus n'est parti. Copie ton texte si tu veux le garder, puis rouvre la demande pour voir où elle en est.", rouvrir: true },
   maj: { titre: "EnCave vient d'être mis à jour", texte: "Rien n'est parti. Copie ton texte, puis rouvre la demande pour l'envoyer.", rouvrir: true },
@@ -39,7 +41,7 @@ function useReponse(envoyer: Envoyer) {
     } catch (e) {
       // Une réponse partie redirige, et la redirection arrive ici comme une erreur : elle passe d'abord.
       unstable_rethrow(e);
-      const refus = unstable_isUnrecognizedActionError(e) ? "maj" : e instanceof TypeError ? (fd.has(CLASSER) ? "classement" : "coupure") : "panne";
+      const refus = unstable_isUnrecognizedActionError(e) ? "maj" : sessionFinie(e) ? "session" : e instanceof TypeError ? (fd.has(CLASSER) ? "classement" : "coupure") : "panne";
       return { reponse: String(fd.get("reponse") ?? ""), refus };
     }
   }, null);
@@ -57,7 +59,7 @@ function Refus({ garde, demande }: { garde: ReponseGardee | null; demande: strin
     if (garde) alerte.current?.scrollIntoView?.({ block: "center" });
   }, [garde]);
   if (!garde) return null;
-  const { titre, texte, rouvrir } = REFUS[garde.refus];
+  const { titre, texte, rouvrir, connexion } = REFUS[garde.refus];
   return (
     <>
       <div className="banner banner--attention" role="alert" ref={alerte} style={{ marginTop: 0 }}>
@@ -66,6 +68,11 @@ function Refus({ garde, demande }: { garde: ReponseGardee | null; demande: strin
           {texte}
         </span>
       </div>
+      {connexion && (
+        <div className="acts-ligne">
+          <SeReconnecter />
+        </div>
+      )}
       {rouvrir && (
         <div className="acts-ligne">
           <Copier texte={tape} libelle="Copier mon texte" explicite />

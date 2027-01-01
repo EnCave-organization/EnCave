@@ -11,8 +11,9 @@ import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
 import { adresseApp } from "./notifications";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
-import { creerDans, creerReservation, SaisieReservationRefusee, type NouvelleReservation, type ReservationCreee } from "./reservations";
-import { montantReservation, verifierSaisie } from "@/domaine/reservations/regles";
+import { creerDans, creerReservation, SaisieReservationRefusee, soumissionPrecedente, type NouvelleReservation, type ReservationCreee } from "./reservations";
+import { libelleJour, premierDuMois } from "@/domaine/calendrier/format";
+import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, verifierSaisie } from "@/domaine/reservations/regles";
 import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
@@ -44,6 +45,13 @@ import { texteDans } from "@/domaine/offres/regles";
 
 export type Demande = typeof demandes.$inferSelect;
 export class DemandeRefusee extends Error {}
+
+/** E6.6 — Un collègue, ou le visiteur en ligne, a inscrit cette demande pendant la saisie : la cave le voit avant d'en noter une deuxième. */
+export class DemandeDejaInscrite extends SaisieReservationRefusee {
+  constructor(message: string, readonly reservationId: string) {
+    super(message);
+  }
+}
 
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 
@@ -554,18 +562,34 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
 /**
  * E6.6 — La cave inscrit elle-même la réservation d'une demande (un groupe, une réponse écrite à la main) : la demande est
  * réglée avec elle, sinon elle resterait « À chiffrer » et un collègue l'inscrirait une seconde fois.
+ * `vue` : la réservation déjà inscrite que l'écran vient de montrer ; la cave en veut une deuxième (un groupe sur deux heures, D-199).
  */
-export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, maintenant: Date, b?: Base): Promise<ReservationCreee> {
+export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, maintenant: Date, vue = "", b?: Base): Promise<ReservationCreee> {
   return creerReservation(cave, s, maintenant, b, async (tx) => {
     // Verrouillée avant l'offre et la cave (D-126). Effacée entre-temps, elle n'empêche pas d'inscrire.
     const [d] = estUuid(id) ? await tx.select().from(demandes).where(eq(demandes.id, id)).for("update") : [];
-    if (!d || d.etat === "inscrite") return;
+    if (!d) return;
+    if (d.etat === "inscrite" && (vue === d.reservationId || !(await premiereAnnulee(tx, cave.id, d, s)))) return;
     return async (reservationId) => {
       const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
       await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
       await noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });
     };
   });
+}
+
+/** La demande a déjà sa réservation : refuse, sauf si elle a été annulée depuis (`true`, la demande suit alors la nouvelle). */
+async function premiereAnnulee(tx: Transaction, caveId: string, d: Demande, s: NouvelleReservation): Promise<boolean> {
+  if (!d.reservationId) return true;
+  // Le premier envoi de cette même saisie, resté sans réponse : `creerDans` rendra sa réservation.
+  if (s.cleSoumission && estUuid(s.cleSoumission) && (await soumissionPrecedente(tx, caveId, s.cleSoumission))) return false;
+  const [r] = await tx
+    .select({ date: reservations.date, heure: reservations.heure, statut: reservations.statut, nom: visiteurs.nom })
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .where(eq(reservations.id, d.reservationId));
+  if (!r || STATUTS_ANNULES.includes(r.statut)) return true;
+  throw new DemandeDejaInscrite(MESSAGES_RESERVATION.dejaInscrite.replace("{visite}", () => `${r.nom}, ${premierDuMois(libelleJour(r.date))}, ${r.heure}`), d.reservationId);
 }
 
 /** Comme inscrireDepuisDemande, verrouiller la demande avant l’offre et la cave (D-126). */
