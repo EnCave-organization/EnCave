@@ -1,20 +1,28 @@
 "use client";
 /**
- * Un envoi resté sans réponse : le réseau a coupé, EnCave vient d'être mis à jour, ou le serveur a échoué.
+ * Un envoi resté sans réponse : le réseau a coupé, EnCave vient d'être mis à jour, la session est finie, ou le serveur a échoué.
  * L'écran reste, avec ce que la cave a écrit, au lieu de « Cet écran n'a pas pu s'afficher ».
  */
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
+import { SESSION_FINIE } from "@/domaine/connexion/choix";
 import { Icone } from "./icones";
 
 /** Un objet neuf à chaque échec : le bandeau revient sous les yeux, même deux fois de suite. */
-export type Coupure = { cause: "reseau" | "maj" | "panne" };
+export type Coupure = { cause: "reseau" | "maj" | "session" | "panne" };
+
+/** Le serveur a refusé avant d'écrire : rien n'est arrivé, contrairement à une coupure. */
+export const sessionFinie = (e: unknown) => e instanceof Error && "digest" in e && e.digest === SESSION_FINIE;
+
+/** L'envoi d'avant a pu arriver sans réponse : c'est peut-être lui qui a changé la fiche. */
+export const peutEtreArrive = (avant: { coupure?: Coupure; apresCoupure?: boolean }) => !!avant.apresCoupure || (!!avant.coupure && avant.coupure.cause !== "session");
 
 /** Pourquoi l'envoi n'a pas eu de réponse. Un envoi réussi redirige, et la redirection arrive comme une erreur : elle repart. */
 export function lireCoupure(e: unknown): Coupure {
   unstable_rethrow(e);
   if (unstable_isUnrecognizedActionError(e)) return { cause: "maj" };
+  if (sessionFinie(e)) return { cause: "session" };
   return { cause: e instanceof TypeError ? "reseau" : "panne" };
 }
 
@@ -22,6 +30,7 @@ const TITRES: Record<Coupure["cause"], string> = {
   // Sans réponse, l'envoi est peut-être arrivé : on ne dit pas « pas enregistré ».
   reseau: "Le réseau a coupé : ce n'est pas confirmé.",
   maj: "EnCave vient d'être mis à jour.",
+  session: "Ta connexion a expiré : ce n'est pas enregistré.",
   panne: "Un problème est survenu de notre côté.",
 };
 
@@ -29,7 +38,13 @@ const TITRES: Record<Coupure["cause"], string> = {
 function suite(cause: Coupure["cause"], geste?: boolean): string {
   if (geste) return "Recharge la page pour voir si c'est passé.";
   if (cause === "maj") return "Note ce que tu as écrit, puis recharge la page pour l'envoyer.";
+  if (cause === "session") return "Ce que tu as écrit reste ici. Reconnecte-toi dans l'onglet qui s'ouvre, puis reviens ici et envoie encore.";
   return `Ce que tu as écrit reste ici. Réessaie ${cause === "reseau" ? "quand le réseau revient" : "dans un instant"} : rien ne sera enregistré deux fois.`;
+}
+
+/** Dans un autre onglet : celui-ci garde la saisie. */
+export function SeReconnecter() {
+  return <a className="ec-btn ec-btn--sm" href="/connexion" target="_blank" rel="noreferrer">Se reconnecter</a>;
 }
 
 export function BandeauCoupure({ coupure, geste }: { coupure: Coupure; geste?: boolean }) {
@@ -45,6 +60,11 @@ export function BandeauCoupure({ coupure, geste }: { coupure: Coupure; geste?: b
         <b>{TITRES[coupure.cause]}</b>{" "}
         {suite(coupure.cause, geste)}
       </span>
+      {coupure.cause === "session" && (
+        <span className="acts">
+          <SeReconnecter />
+        </span>
+      )}
       {(geste || coupure.cause === "maj") && (
         <span className="acts">
           <button type="button" className="ec-btn ec-btn--sm" onClick={() => window.location.reload()}>

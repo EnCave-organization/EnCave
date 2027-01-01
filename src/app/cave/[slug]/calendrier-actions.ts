@@ -99,7 +99,7 @@ export async function enregistrerIncompatibles(slug: string, offreId: string, fd
 }
 
 export async function nouvelleFermeture(slug: string, fd: FormData) {
-  const c = await cave(slug);
+  const c = await exigerAccesAction(slug, "gerer_reservations", null);
   // Les réservations déjà prises ces jours-là ne sont pas annulées : leur nombre revient avec le message (`rf`).
   let touchees = 0;
   const ecrire = async () => {

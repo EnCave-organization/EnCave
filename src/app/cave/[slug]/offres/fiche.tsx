@@ -11,7 +11,7 @@ import { AlertTriangle, ArrowRight, Check, Sparkles, Trash2 } from "lucide-react
 import { useRouter } from "next/navigation";
 import { Lien } from "@/composants/attente";
 import { ARecharger } from "@/composants/a-recharger";
-import { BandeauCoupure, lireCoupure, type Coupure } from "@/composants/coupure";
+import { BandeauCoupure, lireCoupure, peutEtreArrive, type Coupure } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import {
   AIDES_TYPE,
@@ -197,12 +197,12 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
   const [etat, envoyer, enCours] = useActionState<EtatFiche & { coupure?: Coupure; apresCoupure?: boolean }, FormData>(async (avant, fd) => {
     let resultat: EtatFiche;
     // La marque tient d'un envoi à l'autre, jusqu'à une réponse claire.
-    const apresCoupure = !!(avant.coupure || avant.apresCoupure);
+    const apresCoupure = peutEtreArrive(avant);
     if (apresCoupure) fd.set("reessai", "1");
     try {
       resultat = await enregistrerFiche(slug, offreId, avant, fd);
     } catch (e) {
-      return { coupure: lireCoupure(e) };
+      return { coupure: lireCoupure(e), apresCoupure };
     }
     if (resultat.destination) {
       effacer();

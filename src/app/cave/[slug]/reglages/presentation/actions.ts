@@ -24,7 +24,7 @@ function rafraichir(slug: string) {
 }
 
 export async function enregistrerPageCave(slug: string, fd: FormData): Promise<ResultatReglage> {
-  const c = await cave(slug);
+  const c = await exigerAccesAction(slug, "module", null);
   const texte = (k: string) => String(fd.get(k) ?? "");
   let version: string;
   try {

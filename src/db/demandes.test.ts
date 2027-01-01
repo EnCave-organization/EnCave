@@ -134,18 +134,47 @@ describe("la cave inscrit elle-même la réservation d'une demande", () => {
     expect((await lireDemande(caveA.id, id, b))!.etat).toBe("a_chiffrer");
     if (repondue) expect((await validerReponse(caveA, id, "Je te dis demain.", "Claire", { maintenant: MAINTENANT, b })).etat).toBe("repondue");
     const s = saisie();
-    const r = await inscrireSaisie(caveA, id, s, MAINTENANT, b);
-    expect(await inscrireSaisie(caveA, id, s, MAINTENANT, b)).toMatchObject({ id: r.id, deja: true });
+    const r = await inscrireSaisie(caveA, id, s, MAINTENANT, "", b);
+    expect(await inscrireSaisie(caveA, id, s, MAINTENANT, "", b)).toMatchObject({ id: r.id, deja: true });
     expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "inscrite", reservationId: r.id, reservationNumero: r.numero });
+  });
+
+  it("deux collègues sur la même demande : le second voit la réservation du premier avant d'en noter une deuxième", async () => {
+    const { id } = await groupe();
+    const s = saisie({ date: "2026-12-26" });
+    const premiere = await inscrireSaisie(caveA, id, s, MAINTENANT, "", b);
+    const autre = saisie({ date: "2026-12-26", heure: "15:00", nom: "M. Rey" });
+    const refus = inscrireSaisie(caveA, id, autre, MAINTENANT, "", b);
+    await expect(refus).rejects.toThrow(/déjà sa réservation : Groupe Rey, Samedi 26 décembre, 10:00/);
+    await expect(refus).rejects.toMatchObject({ reservationId: premiere.id });
+    // Un groupe se répartit parfois sur deux heures (D-199) : avertie, la cave inscrit quand même.
+    const seconde = await inscrireSaisie(caveA, id, autre, MAINTENANT, premiere.id, b);
+    expect(seconde.id).not.toBe(premiere.id);
+    // La réponse s'est perdue : le même envoi, renvoyé, rend sa réservation sans rien demander.
+    expect(await inscrireSaisie(caveA, id, autre, MAINTENANT, "", b)).toMatchObject({ id: seconde.id, deja: true });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reservationId: premiere.id });
+  });
+
+  it("les deux au même instant : une seule réservation", async () => {
+    const { id } = await groupe();
+    const envois = await Promise.allSettled(["10:00", "15:00"].map((heure) => inscrireSaisie(caveA, id, saisie({ date: "2027-01-09", heure }), MAINTENANT, "", b)));
+    expect(envois.map((e) => e.status).sort()).toEqual(["fulfilled", "rejected"]);
+  });
+
+  it("la première réservation a été annulée : la demande en reçoit une autre sans question", async () => {
+    const { id } = await groupe();
+    const r = await inscrireSaisie(caveA, id, saisie({ date: "2027-01-16" }), MAINTENANT, "", b);
+    await avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "annulee_cave" }).where(eq(reservations.id, r.id)), b);
+    expect((await inscrireSaisie(caveA, id, saisie({ date: "2027-01-16", heure: "15:00" }), MAINTENANT, "", b)).id).not.toBe(r.id);
   });
 
   it("une saisie refusée laisse la demande telle quelle ; la demande d'une autre cave n'est pas touchée", async () => {
     const { id } = await groupe();
-    await expect(inscrireSaisie(caveA, id, saisie({ adultes: 400 }), MAINTENANT, b)).rejects.toThrow();
+    await expect(inscrireSaisie(caveA, id, saisie({ adultes: 400 }), MAINTENANT, "", b)).rejects.toThrow();
     expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "a_chiffrer", reservationId: null });
     const ailleurs = await offre(caveB);
     await ajouterHoraires(caveB.id, ailleurs, [6], "10:00", b);
-    await inscrireSaisie(caveB, id, saisie({ offreId: ailleurs }), MAINTENANT, b);
+    await inscrireSaisie(caveB, id, saisie({ offreId: ailleurs }), MAINTENANT, "", b);
     expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "a_chiffrer", reservationId: null });
   });
 });

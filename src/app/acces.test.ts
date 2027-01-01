@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Session } from "@/db/connexion";
+import { SESSION_FINIE } from "@/domaine/connexion/choix";
 
 /** Audit n° 16 — le contrôle des actions lui-même : une autre cave ou un rôle trop faible n'exécute rien. */
 let session: Session | null = null;
@@ -36,6 +37,10 @@ describe("exigerAccesAction", () => {
     session = { email: "claire@a.ch", acces: [acces("cave-a", "proprietaire")] };
     expect((await exigerAccesAction("cave-a", "equipe")).acces.role).toBe("proprietaire");
   });
+});
+
+it("pendant une saisie : pas de départ vers la connexion, l'écran reconnaît la session finie", async () => {
+  await expect(exigerAccesAction("cave-a", "demandes", null)).rejects.toMatchObject({ digest: SESSION_FINIE });
 });
 
 it("revient au formulaire de réservation après le code", async () => {

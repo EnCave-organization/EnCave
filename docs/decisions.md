@@ -1426,3 +1426,14 @@ maj: 2026-12-30
 **Précise :** D-198.
 **Décidé par :** agent
 **Statut :** active
+
+## D-200 · 1.1.2027 · Connexion expirée ou collègue passé avant : l'écran garde la saisie et le dit
+**Décision :**
+1. Quand la session est finie, les formulaires où l'on écrit gardent leur texte et proposent « Se reconnecter » dans un autre onglet : message collé, réponse à une demande, prix d'un devis, annulation, coordonnées, note, fiche d'une offre, fermeture, « Prévenir », réglages. Un simple bouton mène toujours à la connexion. « Nouvelle réservation » garde son propre retour après le code.
+2. Un envoi sans session arrive à son action, qui la contrôle elle-même. `src/proxy.ts` ne redirige plus que l'affichage des pages.
+3. Inscrire une demande qui a déjà sa réservation (un collègue, ou le visiteur en ligne) montre cette réservation. Un second toucher en note une deuxième. Si la première a été annulée, rien n'est demandé.
+**Pourquoi :** rejoué le 1.1.2027. Sans session, le texte était perdu ou l'écran disait « un problème de notre côté ». Deux collègues sur la même demande faisaient deux réservations sans un mot.
+**Alternatives écartées :** refuser la deuxième réservation (un groupe se répartit parfois sur deux heures, D-199) ; garder chaque saisie dans le navigateur jusqu'au retour (plus lourd, et des coordonnées de visiteurs resteraient sur l'appareil).
+**Précise :** D-198, D-199.
+**Décidé par :** agent
+**Statut :** active

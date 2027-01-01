@@ -20,7 +20,7 @@ function revenir(slug: string, retour: FormDataEntryValue | null, params: Record
 }
 
 export async function prevenir(slug: string, fermetureId: string, fd: FormData) {
-  const c = await cave(slug);
+  const c = await exigerAccesAction(slug, "gerer_reservations", null);
   const { nouveaux, deja, inchanges } = await prevenirVisiteurs(c.id, fermetureId, fd.getAll("qui").map(String), String(fd.get("mot") ?? ""), (email) => peutPrevenir(c, email), new Date());
   envoyerBientot(c.id);
   // Un second toucher ne renvoie rien : il compte ceux que le premier a servis. Un écran périmé, lui, ne promet pas un envoi.

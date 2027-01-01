@@ -53,6 +53,7 @@ export const MESSAGES_RESERVATION = {
   prix: "Indique un prix entre 0,01 et 100 000 CHF par personne, avec deux décimales au maximum.",
   introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
   premierEnvoi: "Ton premier envoi était arrivé : {visite}. Pour noter en plus la visite écrite ici, touche encore « Enregistrer ».",
+  dejaInscrite: "Cette demande a déjà sa réservation : {visite}. Pour en noter une deuxième, touche encore « Enregistrer ».",
   options: "Les options de cette offre viennent de changer. Vérifie-les avec le client, puis enregistre.",
   prixChange: "Le prix de cette offre vient de changer. Vérifie le total avec le client, puis enregistre.",
   places: "Il n'y a plus assez de places à cette heure.",

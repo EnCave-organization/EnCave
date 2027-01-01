@@ -580,6 +580,8 @@ function Formulaire({
       {perdues.map((id) => <input key={id} type="hidden" name="option-perdue" value={id} />)}
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
       {demande && <input type="hidden" name="demande" value={demande.id} />}
+      {/* Seulement tant que l'avertissement est à l'écran : c'est lui que le second toucher accepte. */}
+      {refusMontre && etat.dejaInscrite && <input type="hidden" name="dejaInscrite" value={etat.dejaInscrite} />}
 
       {!edition && (
         <div className="nr-phrase">
@@ -821,6 +823,9 @@ function Formulaire({
                 {etat.erreur}
                 {etat.premierEnvoi && (
                   <a className="ec-btn" href={`/cave/${slug}/reservations/${etat.premierEnvoi}`} target="_blank" rel="noreferrer">Voir la première réservation</a>
+                )}
+                {etat.dejaInscrite && (
+                  <a className="ec-btn" href={`/cave/${slug}/reservations/${etat.dejaInscrite}`} target="_blank" rel="noreferrer">Voir la réservation</a>
                 )}
                 {etat.recharger && <a className="ec-btn" href={etat.recharger}>Recharger la page</a>}
                 {etat.erreur === MESSAGES_RESERVATION.perimee && edition && (

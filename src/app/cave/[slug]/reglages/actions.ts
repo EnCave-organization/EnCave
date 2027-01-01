@@ -37,7 +37,7 @@ async function enregistrer(slug: string, ecrire: () => Promise<string>): Promise
 }
 
 export async function enregistrerReglages(slug: string, fd: FormData): Promise<ResultatReglage> {
-  const c = await cave(slug);
+  const c = await exigerAccesAction(slug, "messages", null);
   const alertes = fd.getAll("alertes").map(String).filter((a): a is TypeAlerte => (TYPES_ALERTE as readonly string[]).includes(a));
   return enregistrer(slug, () =>
     enregistrerReglagesMessages(c.id, { email: texte(fd, "email"), telephone: texte(fd, "telephone"), signature: texte(fd, "signature"), alertes, bilanDuMois: fd.has("bilanDuMois"), lienAvisGoogle: texte(fd, "lienAvisGoogle") }, undefined, texte(fd, "version")),
@@ -50,7 +50,7 @@ function verifierModele(type: string, langue: string): [TypeMessage, Langue] {
 }
 
 export async function enregistrerModeleAction(slug: string, type: string, langue: string, fd: FormData): Promise<ResultatReglage> {
-  const c = await cave(slug);
+  const c = await exigerAccesAction(slug, "messages", null);
   const [t, l] = verifierModele(type, langue);
   return enregistrer(slug, () => enregistrerModele(c.id, t, l, { sujet: texte(fd, "sujet"), texte: texte(fd, "texte") }, undefined, texte(fd, "version")));
 }

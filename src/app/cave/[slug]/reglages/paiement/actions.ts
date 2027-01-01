@@ -28,7 +28,7 @@ export async function recommencerStripeAction(slug: string) {
 
 /** TWINT (Stripe) — Les mentions légales et les conditions de la cave, montrées sur sa page de réservation. */
 export async function mentionsAction(slug: string, fd: FormData): Promise<ResultatReglage> {
-  const c = await exigerAccesAction(slug, "reglages_paiement");
+  const c = await exigerAccesAction(slug, "reglages_paiement", null);
   const lu = lireMentions({
     raisonSociale: String(fd.get("raisonSociale") ?? ""),
     formeJuridique: String(fd.get("formeJuridique") ?? ""),
