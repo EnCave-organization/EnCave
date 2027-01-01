@@ -396,14 +396,19 @@ export function libererPourToutes(maintenant: Date, b?: Base) {
   return pourChaqueCave((cave) => libererPaiementsExpires(cave, maintenant, b), b);
 }
 
-/** E8.4 — La cave rembourse, en tout ou en partie. Le visiteur reçoit un message dans sa langue. */
-export function rembourserManuellement(cave: Cave, id: string, montantCentimes: number, motif: string, maintenant: Date, b?: Base): Promise<void> {
+/**
+ * E8.4 — La cave rembourse, en tout ou en partie. Le visiteur reçoit un message dans sa langue.
+ * `payeAffiche` : ce que l'écran montrait comme payé. Autre chose aujourd'hui (le même geste renvoyé après une coupure,
+ * un collègue passé avant), et rien ne part : on ne rembourse jamais deux fois sans le savoir.
+ */
+export function rembourserManuellement(cave: Cave, id: string, montantCentimes: number, motif: string, maintenant: Date, b?: Base, payeAffiche?: number): Promise<void> {
   return avecCave(
     cave.id,
     async (tx) => {
       const [r] = await tx.select().from(reservations).where(eq(reservations.id, id)).for("update");
       if (!r) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.introuvable);
       const { centimes, fournisseur } = await payeDe(tx, id);
+      if (payeAffiche !== undefined && payeAffiche !== centimes) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.change);
       if (centimes <= 0 || (fournisseur === "simulation" && !cave.demonstration)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.rien);
       if (!remboursementPermis(montantCentimes, centimes)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.montant);
       const remboursement = await rembourserDans(tx, cave, id, montantCentimes, motif.trim() || "Remboursement par la cave", maintenant);

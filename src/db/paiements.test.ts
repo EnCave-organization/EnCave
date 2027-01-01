@@ -239,6 +239,25 @@ describe("E8.3 et E8.4 — rembourser", () => {
     expect(await refus(rembourserManuellement(cave, r.id, 100, "", MAINTENANT, b))).toBe(MESSAGES_PAIEMENT.rien);
   });
 
+  // Le réseau coupe après l'écriture : la cave renvoie le même geste, ou un collègue l'a fait depuis un autre écran.
+  it("un écran d'avant le premier remboursement n'en fait pas un second", async () => {
+    const cave = await nouvelleCave("pay-deux-fois");
+    const r = await reserver(cave, await offre(cave, { modePaiement: "complet" }));
+    await confirmerPaiement(cave, r.jeton, "carte", MAINTENANT, b);
+    const rendre = (montant: number, affiche: number) => rembourserManuellement(cave, r.id, montant, "Geste", MAINTENANT, b, affiche);
+    const rendus = async () => (await mouvements(cave, r.id)).filter((m) => m.sens === "remboursement").map((m) => m.montantCentimes);
+    const deuxFois = await Promise.allSettled([rendre(1000, 5000), rendre(1000, 5000)]);
+    expect(deuxFois.map((e) => e.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(await refus(rendre(1000, 5000))).toBe(MESSAGES_PAIEMENT.change);
+    // Une page ouverte avant cette version n'envoie pas le montant : refusée aussi.
+    expect(await refus(rendre(1000, NaN))).toBe(MESSAGES_PAIEMENT.change);
+    expect(await rendus()).toEqual([1000]);
+    // La fiche à jour : un second geste, voulu, passe. Tout rendu, l'écran d'avant le dit encore.
+    await rendre(4000, 4000);
+    expect(await rendus()).toEqual([1000, 4000]);
+    expect(await refus(rendre(4000, 4000))).toBe(MESSAGES_PAIEMENT.change);
+  });
+
   it("après un geste commercial, ni le lien du visiteur ni ses messages ne réclament de solde", async () => {
     const cave = await nouvelleCave("pay-geste");
     const o = await offre(cave, { modePaiement: "complet" });

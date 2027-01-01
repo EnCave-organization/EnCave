@@ -15,7 +15,7 @@
 .releve-totaux b{display:block;font:700 18px/24px var(--font-ui)}
 .releve-totaux span{color:var(--ink-2);font-size:13px}
 .pay-ligne{display:flex;justify-content:space-between;gap:var(--space-3);align-items:baseline}
-.pay-fiche .ec-pill{margin-bottom:var(--space-2)}
+.pay-fiche .ec-pill{margin-bottom:var(--space-2);padding-block:3px;line-height:16px;white-space:normal}
 .pay-fiche .line{display:flex;justify-content:space-between;gap:var(--space-3);align-items:baseline}
 .pay-rembourser{margin-top:var(--space-3)}
 .pay-rembourser .form{margin-top:var(--space-3)}
