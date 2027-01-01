@@ -125,9 +125,10 @@ test("connexion expirée pendant la saisie : le texte reste, et part une fois re
     await form.locator(".nr-jour label").filter({ hasText: /places/ }).nth(n).click();
     await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   };
-  await inscrire(page, 0);
+  // Les dernières dates montrées : les premières servent aux autres parcours.
+  await inscrire(page, -1);
   await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
-  await inscrire(collegue, 1);
+  await inscrire(collegue, -2);
   const alerte = collegue.getByRole("alert").filter({ hasText: `Cette demande a déjà sa réservation : ${nom}` });
   await expect(alerte).toBeVisible();
   await expect(alerte.getByRole("link", { name: "Voir la réservation" })).toHaveAttribute("href", new URL(page.url()).pathname);

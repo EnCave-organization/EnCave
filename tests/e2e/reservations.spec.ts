@@ -555,12 +555,14 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   perdues = 0;
   await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
   const ici = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
-  // L'offre et le jour proposés d'office : les autres parcours ont pu remplir ce créneau.
+  // Les autres parcours ont pu remplir ce créneau.
   const valider = async () => {
     const forcer = ici.getByLabel("Inscrire quand même");
     if (await forcer.count()) await forcer.check();
     await ici.locator('button[type="submit"]').click();
   };
+  // Une date choisie, la dernière montrée : celle proposée d'office change si un autre parcours la remplit entre les deux envois.
+  await ici.locator(".nr-jour label").filter({ hasText: /places/ }).last().click();
   await ici.getByLabel("Nom").fill(parti);
   await valider();
   await expect(ici.getByRole("alert")).toContainText("Le réseau a coupé");

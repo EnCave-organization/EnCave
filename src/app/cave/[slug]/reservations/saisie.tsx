@@ -580,8 +580,8 @@ function Formulaire({
       {perdues.map((id) => <input key={id} type="hidden" name="option-perdue" value={id} />)}
       {visiteur && <input type="hidden" name="visiteur" value={visiteur.id} />}
       {demande && <input type="hidden" name="demande" value={demande.id} />}
-      {/* Seulement tant que l'avertissement est à l'écran : c'est lui que le second toucher accepte. */}
-      {refusMontre && etat.dejaInscrite && <input type="hidden" name="dejaInscrite" value={etat.dejaInscrite} />}
+      {/* La réservation que l'avertissement montre, tant qu'il est à l'écran : c'est lui que le second toucher accepte. */}
+      {refusMontre && (etat.dejaInscrite ?? etat.premierEnvoi) && <input type="hidden" name="dejaInscrite" value={etat.dejaInscrite ?? etat.premierEnvoi} />}
 
       {!edition && (
         <div className="nr-phrase">

@@ -20,7 +20,7 @@ const REFUS: Record<ReponseGardee["refus"], { titre: string; texte: string; rouv
   coupure: { titre: "Le réseau a coupé : l'envoi n'est pas confirmé", texte: "Ton texte est toujours là. Réessaie quand le réseau revient : la réponse ne partira jamais deux fois." },
   classement: { titre: "Le réseau a coupé : le classement n'est pas confirmé", texte: "Ton texte est toujours là. Réessaie quand le réseau revient." },
   panne: { titre: "Un problème est survenu de notre côté", texte: "Ton texte est toujours là. Réessaie dans un instant : la réponse ne partira jamais deux fois." },
-  session: { titre: "Ta connexion a expiré : rien n'est parti", texte: "Ton texte est toujours là. Reconnecte-toi dans l'onglet qui s'ouvre, puis reviens ici et envoie encore.", connexion: true },
+  session: { titre: "Ta connexion a expiré : cet envoi n'est pas passé", texte: "Ton texte est toujours là. Reconnecte-toi dans l'onglet qui s'ouvre, puis reviens ici et envoie encore.", connexion: true },
   changee: { titre: "Cette demande a changé entre-temps", texte: "Rien n'est parti d'ici. Copie ton texte si tu veux le garder, puis rouvre la demande pour la relire.", rouvrir: true },
   deja: { titre: "Cette demande a déjà été traitée", texte: "Rien de plus n'est parti. Copie ton texte si tu veux le garder, puis rouvre la demande pour voir où elle en est.", rouvrir: true },
   maj: { titre: "EnCave vient d'être mis à jour", texte: "Rien n'est parti. Copie ton texte, puis rouvre la demande pour l'envoyer.", rouvrir: true },

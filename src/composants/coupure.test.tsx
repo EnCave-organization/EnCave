@@ -52,7 +52,7 @@ it("session finie : le texte reste, l'écran propose de se reconnecter à côté
   const action = vi.fn<(fd: FormData) => Promise<void>>().mockRejectedValueOnce(Object.assign(new Error("x"), { digest: SESSION_FINIE })).mockResolvedValue();
   ouvrir(action);
   envoyer();
-  expect(await screen.findByRole("alert")).toHaveTextContent("Ta connexion a expiré : ce n'est pas enregistré. Ce que tu as écrit reste ici.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Ta connexion a expiré : cet envoi n'est pas passé. Ce que tu as écrit reste ici.");
   expect(screen.getByRole("link", { name: "Se reconnecter" })).toHaveAttribute("target", "_blank");
   expect(screen.getByLabelText("Motif")).toHaveValue("Vendanges");
   envoyer();

@@ -41,7 +41,8 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Le réseau coupe à l'envoi : le texte tapé est encore perdu, mais l'écran dit maintenant que c'est le réseau. Les autres écrans gardent la saisie (D-198, D-199, 31.12) | Premiers pas (l'offre), relier un agenda, équipe, visiteurs de passage, remboursement | Petit. Avant de garder l'écran, vérifier que l'envoi supporte d'arriver deux fois |
 | Offres incompatibles : cocher B, réponse perdue, décocher B, cocher C, réessayer : B et C restent toutes les deux. L'écran revient avec B cochée ; des créneaux en trop se ferment, jamais de double réservation (relecture de la PR 255, 31.12) | Disponibilités | Rare, petit |
 | Une fermeture envoyée, réponse perdue, puis ses dates changées avant de réessayer : deux fermetures. L'écran les montre, et l'une se retire (relecture de la PR 255, 31.12) | Fermetures | Rare, petit |
-| Session expirée : les premiers pas, les disponibilités et l'équipe mènent à la connexion et perdent ce qui est tapé. Les autres écrans le gardent (D-200, 1.1) | Premiers pas, disponibilités, équipe | Petit |
+| Session expirée : ces écrans mènent à la connexion et perdent ce qui est tapé. Ceux de D-200 le gardent (1.1) | Premiers pas, disponibilités, équipe, visiteurs de passage, remboursement, relier un agenda, photos (offre et page de la cave) | Petit |
+| Session expirée, puis reconnexion avec un compte qui n'a pas le droit (accueil) : l'écran dit « un problème de notre côté, réessaie ». Le texte reste (relecture de la PR 258, 1.1) | Formulaires de D-200 | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.

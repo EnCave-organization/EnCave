@@ -165,7 +165,11 @@ describe("la cave inscrit elle-même la réservation d'une demande", () => {
     const { id } = await groupe();
     const r = await inscrireSaisie(caveA, id, saisie({ date: "2027-01-16" }), MAINTENANT, "", b);
     await avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "annulee_cave" }).where(eq(reservations.id, r.id)), b);
-    expect((await inscrireSaisie(caveA, id, saisie({ date: "2027-01-16", heure: "15:00" }), MAINTENANT, "", b)).id).not.toBe(r.id);
+    const autre = await inscrireSaisie(caveA, id, saisie({ date: "2027-01-16", heure: "15:00" }), MAINTENANT, "", b);
+    expect(autre.id).not.toBe(r.id);
+    // La demande suit la nouvelle : un troisième écran resté ouvert est averti.
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "inscrite", reservationId: autre.id });
+    await expect(inscrireSaisie(caveA, id, saisie({ date: "2027-01-16" }), MAINTENANT, "", b)).rejects.toMatchObject({ reservationId: autre.id });
   });
 
   it("une saisie refusée laisse la demande telle quelle ; la demande d'une autre cave n'est pas touchée", async () => {

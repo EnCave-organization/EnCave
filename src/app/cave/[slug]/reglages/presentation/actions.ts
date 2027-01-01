@@ -54,7 +54,7 @@ export async function enregistrerPageCave(slug: string, fd: FormData): Promise<R
 
 /** L'IA propose l'histoire dans une autre langue ; rien n'est enregistré, la cave relit d'abord. */
 export async function proposerHistoireCave(slug: string, francais: string, vers: Langue): Promise<{ texte?: string; erreur?: string }> {
-  const c = await cave(slug);
+  const c = await exigerAccesAction(slug, "module", null);
   try {
     return { texte: await proposerHistoire(c.nom, lireHistoire(francais), vers, traducteurOpenRouter) };
   } catch (e) {

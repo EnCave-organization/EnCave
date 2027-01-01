@@ -13,7 +13,7 @@ import { adresseApp } from "./notifications";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
 import { creerDans, creerReservation, SaisieReservationRefusee, soumissionPrecedente, type NouvelleReservation, type ReservationCreee } from "./reservations";
 import { libelleJour, premierDuMois } from "@/domaine/calendrier/format";
-import { MESSAGES_RESERVATION, montantReservation, verifierSaisie } from "@/domaine/reservations/regles";
+import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, verifierSaisie } from "@/domaine/reservations/regles";
 import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
@@ -569,7 +569,7 @@ export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, m
     // Verrouillée avant l'offre et la cave (D-126). Effacée entre-temps, elle n'empêche pas d'inscrire.
     const [d] = estUuid(id) ? await tx.select().from(demandes).where(eq(demandes.id, id)).for("update") : [];
     if (!d) return;
-    if (d.etat === "inscrite") return vue === d.reservationId ? undefined : refuserSiDejaInscrite(tx, cave.id, d, s);
+    if (d.etat === "inscrite" && (vue === d.reservationId || !(await premiereAnnulee(tx, cave.id, d, s)))) return;
     return async (reservationId) => {
       const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
       await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
@@ -578,17 +578,17 @@ export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, m
   });
 }
 
-async function refuserSiDejaInscrite(tx: Transaction, caveId: string, d: Demande, s: NouvelleReservation): Promise<undefined> {
-  if (!d.reservationId) return;
+/** La demande a déjà sa réservation : refuse, sauf si elle a été annulée depuis (`true`, la demande suit alors la nouvelle). */
+async function premiereAnnulee(tx: Transaction, caveId: string, d: Demande, s: NouvelleReservation): Promise<boolean> {
+  if (!d.reservationId) return true;
   // Le premier envoi de cette même saisie, resté sans réponse : `creerDans` rendra sa réservation.
-  if (s.cleSoumission && estUuid(s.cleSoumission) && (await soumissionPrecedente(tx, caveId, s.cleSoumission))) return;
+  if (s.cleSoumission && estUuid(s.cleSoumission) && (await soumissionPrecedente(tx, caveId, s.cleSoumission))) return false;
   const [r] = await tx
     .select({ date: reservations.date, heure: reservations.heure, statut: reservations.statut, nom: visiteurs.nom })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(eq(reservations.id, d.reservationId));
-  // Annulée depuis : la demande peut en recevoir une autre sans question.
-  if (!r || r.statut.startsWith("annulee")) return;
+  if (!r || STATUTS_ANNULES.includes(r.statut)) return true;
   throw new DemandeDejaInscrite(MESSAGES_RESERVATION.dejaInscrite.replace("{visite}", () => `${r.nom}, ${premierDuMois(libelleJour(r.date))}, ${r.heure}`), d.reservationId);
 }
 

@@ -30,7 +30,7 @@ const TITRES: Record<Coupure["cause"], string> = {
   // Sans réponse, l'envoi est peut-être arrivé : on ne dit pas « pas enregistré ».
   reseau: "Le réseau a coupé : ce n'est pas confirmé.",
   maj: "EnCave vient d'être mis à jour.",
-  session: "Ta connexion a expiré : ce n'est pas enregistré.",
+  session: "Ta connexion a expiré : cet envoi n'est pas passé.",
   panne: "Un problème est survenu de notre côté.",
 };
 

@@ -97,6 +97,8 @@ it("premier envoi arrivé, autre client saisi : l'écran le dit, montre la premi
   await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
   const [premiere, seconde] = vi.mocked(enregistrer).mock.calls.map((c) => c[2].get("soumission"));
   expect(premiere).toBe("cle-1");
+  // Depuis une demande, la première est aussi celle de la demande : un seul avertissement suffit.
+  expect(vi.mocked(enregistrer).mock.calls[1][2].get("dejaInscrite")).toBe("r1");
   expect(seconde).toMatch(/^[0-9a-f-]{36}$/);
 });
 
