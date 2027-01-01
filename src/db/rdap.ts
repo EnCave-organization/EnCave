@@ -19,7 +19,8 @@ export function controleRdap(cache: CacheRdap, lire = fetch, pause = (ms: number
       try {
         const rep = await lire("https://" + serveur + "/domain/" + encodeURIComponent(domaine), {
           signal: AbortSignal.timeout(10_000),
-          headers: { Accept: "application/rdap+json, application/json" },
+          // rdap.org refuse (403) l'agent par défaut de Node, et donc tout domaine hors .ch.
+          headers: { Accept: "application/rdap+json, application/json", "User-Agent": "registre-domaines/1.0" },
         });
         await rep.body?.cancel();
         if (rep.ok || rep.status === 404) {
