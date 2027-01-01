@@ -2,7 +2,7 @@
 type: progression
 rang_actuel: 1
 livraison_actuelle: L4
-maj: 2026-12-31
+maj: 2027-01-01
 ---
 
 # Progression
@@ -114,7 +114,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Banc d'essai de l'IA (`pnpm ia:banc`) jamais lancé : attend une clé OpenRouter plafonnée de Sam. Ses contrôles de fidélité sont des indices, pas des preuves. Voix et lecture d'un message de visiteur essayées en réel le 27.12.2026 (D-175).
 - Sauvegarde : premier passage de nuit complet constaté le 26.12.2026 (copie, essai de restauration et conservation, lancé à 8 h 14). Reste la restauration d'essai à la main.
 - Étage en direct (D-139) : la correction de l'erreur que Sam avait vue sur son téléphone reste à confirmer. L'adresse de la page est dans `factory/README.md`.
-- Routines : premier passage encore à constater pour « Registre des caves ».
 - Avant un entretien : revérifier la démo, dont le parcours Demandes en allemand.
 
 **Dette technique**
@@ -122,7 +121,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Deux fermetures qui se chevauchent : une même réservation est à prévenir sous chacune, la cave peut donc écrire deux fois au même visiteur. Accepté (D-194), à revoir si une cave le signale.
 - Une fermeture ne se modifie pas : la retirer puis la recréer oublie qui était prévenu, y compris au téléphone. La confirmation le dit. Pouvoir changer les dates d'une fermeture réglerait ce cas.
 - Une fois « prévenir d'une fermeture » utilisé, ne pas revenir à un déploiement plus ancien : l'ancien code ne connaît pas ce message et bloquerait les envois de la cave.
-- Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`, 36 domaines non vérifiés.
+- Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
 - Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172).
 - Une photo d'offre déjà retirée dans un autre onglet donne une erreur si on la retire ou la choisit encore : un geste photo ne change pas la version de l'offre. Rare (relecture de la PR 251).
@@ -150,6 +149,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 1.1.2027 — Premier passage du « Registre des caves »
+- Trois fiches passent en vérification manuelle à l'inscription (D-125) : Domaine Tsallin (son adresse affiche une boutique sans rapport), Clos de Tsampéhro (l'annuaire donne une adresse réenregistrée en mai 2026, la vraie est clos-tsampehro.com), Cave des Deux Crêtes (son adresse mène à Maison Bercoula, qui écrit avoir repris ses vignes : https://maisonbercoula.ch/maison-bercoula/index.html).
+- Le contrôle ne savait pas lire les adresses hors `.ch` : rdap.org refusait la requête. Corrigé.
+- « Enregistré » ne suffit pas : les trois domaines l'étaient. Ouvrir aussi chaque site et regarder son titre et sa redirection.
+
 ### 31.12.2026 — Une demande de groupe s'inscrit jusqu'au bout
 - Inscrire la réservation d'une demande règle la demande : avant, elle restait « À chiffrer » et pouvait être inscrite deux fois. Une demande déjà répondue s'inscrit encore, son nom et son contact remplis (D-199).
 - « Ajouter des visiteurs sans réservation » dit « 14 personnes pour 12 places » avant l'ajout.
@@ -172,14 +176,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Après « Modifier », l'écran redit le nom, le jour, l'heure et les personnes, puis si un message part au visiteur ou s'il faut le prévenir soi-même.
 - Une photo ajoutée ou retirée sur une offre changée dans un autre onglet n'efface plus ce qui est tapé : l'écran propose de recharger. Pas vérifié : l'envoi d'une vraie photo, que le terrain local ne sait pas faire.
 
-### 30.12.2026 — L'offre dit ses rendez-vous en une phrase
-- Quand elle règle ses horaires, la cave lit « Le vendredi et le samedi à 10 h et à 16 h. Le dimanche à 10 h. » au lieu de « 5 créneaux par semaine » : un jour mal coché se voit. Nouvelle offre, récapitulatif, premiers pas et Disponibilités.
-- Corrigé en passant : à 390 px, les champs date et heure d'un événement se touchaient et débordaient.
-- Supposé, pas observé : qu'un vigneron relise cette phrase. À regarder avec la première cave.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 30.12.2026 — La cave lit ses horaires en une phrase au lieu de « 5 créneaux par semaine ». Supposé, pas observé : qu'un vigneron la relise.
 - 30.12.2026 — Une option choisie garde son identifiant quand la cave enregistre l'offre ; une option disparue se dit à la saisie ; `/valider` signale un e-mail de validation raté (PR 249).
 - 30.12.2026 — « Nouvelle réservation » part de l'événement, puis d'une de ses dates ; « Modifier » prend la même liste (D-197). Pas vérifié : un vrai téléphone, un lecteur d'écran.
 - 29.12.2026 — Agent `responsable-reseaux` (D-196) : @encaveapp publie chaque jour, calendrier dans les fichiers du projet, `reseaux/`. Règle de Sam : pas de vidéo sans lien avec le vin et EnCave.
