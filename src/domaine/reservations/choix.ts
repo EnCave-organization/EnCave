@@ -79,4 +79,6 @@ export const MOTIF_VISITEUR = "À la demande du visiteur";
 /** D-068 — Une réservation qui n'aurait jamais dû exister : annulée sans message au visiteur, notée dans l'historique. */
 export const MOTIF_ERREUR = "Doublon ou erreur de saisie";
 export const MOTIFS_ANNULATION: readonly string[] = ["Météo", "Imprévu à la cave", MOTIF_VISITEUR, MOTIF_ERREUR];
-export const MOTIFS_REFUS: readonly string[] = ["Plus de place ce jour-là", "Caveau fermé", "Demande hors de nos offres", MOTIF_ERREUR];
+/** « Cave fermée » s'appelait ainsi avant D-201 : des demandes refusées le portent encore. */
+export const MOTIF_CAVE_FERMEE_ANCIEN = "Caveau fermé";
+export const MOTIFS_REFUS: readonly string[] = ["Plus de place ce jour-là", "Cave fermée", "Demande hors de nos offres", MOTIF_ERREUR];

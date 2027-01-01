@@ -4,7 +4,7 @@ import { Logo } from "@/app/cave/[slug]/reglages/site/logo";
 import { Barre } from "./barre";
 import { FormulaireCave } from "./formulaire-cave";
 
-/** Pas 1 : le logo, les langues parlées à l'accueil, les jours d'ouverture, l'adresse et le téléphone du caveau. */
+/** Pas 1 : le logo, les langues parlées à l'accueil, les jours d'ouverture, l'adresse et le téléphone de la cave. */
 export function PasCave({ cave }: { cave: Cave }) {
   return (
     <>

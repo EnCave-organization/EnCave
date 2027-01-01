@@ -24,7 +24,7 @@ const base: DonneesMessage = {
   date: "2026-12-19",
   heure: "15:00",
   personnes: 4,
-  lieu: "Au caveau, Chemin des Murets 3, 1926 Fully",
+  lieu: "À la cave, Chemin des Murets 3, 1926 Fully",
   modePrix: "par_personne",
   montantCentimes: 10000,
   numero: 1042,
@@ -395,7 +395,7 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     ["de", "Ihre Anfrage konnte nicht angenommen werden", /Buchung|storniert/],
     ["en", "Your request could not be accepted", /booking|cancelled/i],
   ] as const)("S12 — %s : refuser une demande parle de la demande, pas d'une réservation annulée", (langue, sujet, interdit) => {
-    const m = rendreMessageVisiteur({ ...annulation, langue, details: { motif: "Caveau fermé", refus: true } });
+    const m = rendreMessageVisiteur({ ...annulation, langue, details: { motif: "Cave fermée", refus: true } });
     expect(m.sujet).toContain(`${sujet} · `);
     expect(m.texte).not.toMatch(interdit);
   });
@@ -408,14 +408,19 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     expect(m.sujet).toContain(`${sujet} · `);
     expect(m.texte).not.toMatch(interdit);
   });
+  it("D-201 — un refus noté « Caveau fermé » avant le changement de mot part traduit, et sans « caveau » en français", () => {
+    const texte = (langue: "fr" | "de") => rendreMessageVisiteur({ ...annulation, langue, details: { motif: "Caveau fermé", refus: true } }).texte;
+    expect(texte("fr")).toContain("Motif : Cave fermée");
+    expect(texte("de")).toContain("Weinkeller geschlossen");
+  });
   it("S12 — le modèle de la cave garde la priorité ; un ancien message garde le texte actuel", () => {
     const depart = { sujet: "Ihre Buchung wurde storniert", texte: "Die untenstehende Buchung wurde storniert." };
-    const refus = { motif: "Caveau fermé", refus: true };
+    const refus = { motif: "Cave fermée", refus: true };
     expect(rendreMessageVisiteur({ ...annulation, modele: { sujet: "Leider nein", texte: "Bis ein andermal." }, details: refus }).sujet).toBe("Leider nein");
     expect(rendreMessageVisiteur({ ...annulation, modele: { ...depart, texte: "Bis ein andermal." }, details: refus }).texte).toContain("Bis ein andermal.");
     // La base rend le modèle de départ quand la cave n'a rien réécrit.
     expect(rendreMessageVisiteur({ ...annulation, modele: depart, details: refus }).sujet).toContain("Ihre Anfrage");
-    expect(rendreMessageVisiteur({ ...annulation, details: { motif: "Caveau fermé" } }).sujet).toContain("Ihre Buchung wurde storniert");
+    expect(rendreMessageVisiteur({ ...annulation, details: { motif: "Cave fermée" } }).sujet).toContain("Ihre Buchung wurde storniert");
   });
 
   const options = [{ nom: "Walliser Platte <b>", quantite: 2 }, { nom: "Raclette", quantite: 1 }];

@@ -60,7 +60,7 @@ export function PhotosCave({ slug, photos }: { slug: string; photos: string[] })
         </label>
       )}
       <span className="ec-help">
-        Le caveau, les vignes, la vue. {REGLES_PAGE_CAVE.photosMax} au plus ; la première sert aussi d&apos;aperçu quand on partage le lien. Pas de visage sans accord.
+        La cave, les vignes, la vue. {REGLES_PAGE_CAVE.photosMax} au plus ; la première sert aussi d&apos;aperçu quand on partage le lien. Pas de visage sans accord.
       </span>
       {erreur && (
         <span className="ec-help" role="alert">

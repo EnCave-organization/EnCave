@@ -215,7 +215,7 @@ export default async function PageReglagesPaiement({ params, searchParams }: Pag
           <section className="ec-card" id="sans-stripe">
             <h2 className="ec-card-title">Tu peux t&apos;en passer</h2>
             <p className="muted">
-              Stripe est facultatif. Si tu préfères encaisser au caveau, ne relie rien : garde le paiement sur place pour tes offres (c&apos;est le réglage de départ) et les visiteurs réservent sans payer en ligne.
+              Stripe est facultatif. Si tu préfères encaisser à la cave, ne relie rien : garde le paiement sur place pour tes offres (c&apos;est le réglage de départ) et les visiteurs réservent sans payer en ligne.
             </p>
             <p className="muted" style={{ marginTop: "var(--space-2)" }}>
               {etat.pret

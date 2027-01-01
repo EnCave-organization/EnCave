@@ -77,7 +77,7 @@ export const DUREE_PREMIERE_OFFRE = { min: 15, max: 480, pas: 15, defaut: 60 } a
 export const PLACES_PREMIERE_OFFRE = { min: 1, max: 60, defaut: 8 } as const;
 /** Le titre d'une offre tient en 120 caractères (fiche des offres). */
 export const TITRE_OFFRE_MAX = 120;
-/** L'adresse du caveau, au premier pas. */
+/** L'adresse de la cave, au premier pas. */
 export const ADRESSE_MAX = 200;
 
 export const MESSAGES_PAS = {

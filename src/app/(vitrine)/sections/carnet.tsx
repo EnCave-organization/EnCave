@@ -11,7 +11,7 @@ const ECRANS = [
   },
   {
     src: "/vitrine/ecrans/jour.webp", hauteur: 2080, decalage: 0, alt: "La liste du jour, avec les boutons Arrivé et Absent.",
-    titre: "Le samedi, tu sais qui vient", texte: "Les heures, les noms, la langue, l’allergie aux noix. Tu coches les arrivées depuis le caveau.",
+    titre: "Le samedi, tu sais qui vient", texte: "Les heures, les noms, la langue, l’allergie aux noix. Tu coches les arrivées depuis la cave.",
   },
 ];
 const AUSSI = [

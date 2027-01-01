@@ -1,7 +1,7 @@
 const TACHES = [
   { titre: "On t’écrit en allemand", main: "Tu traduis, tu cherches une place, tu réponds le soir.", agent: "La réponse est prête dans les deux langues. S’il manque une information, il te passe la main." },
   { titre: "On t’appelle dans la vigne", main: "Tu notes sur un bout de papier, puis tu recopies.", agent: "Tu dis\u00a0: «\u00a0Six personnes samedi à 15\u00a0h, groupe Müller.\u00a0» La réservation est prête à valider." },
-  { titre: "Tu lances une dégustation", main: "Tu écris le texte, le prix, les heures. Puis tu traduis.", agent: "Tu la racontes comme au caveau. Il remplit l’offre et la traduit en allemand et en anglais. Tu relis, tu publies." },
+  { titre: "Tu lances une dégustation", main: "Tu écris le texte, le prix, les heures. Puis tu traduis.", agent: "Tu la racontes comme à la cave. Il remplit l’offre et la traduit en allemand et en anglais. Tu relis, tu publies." },
   { titre: "Tu prépares ton samedi", main: "Tu rouvres le carnet et tu comptes.", agent: "Tu demandes «\u00a0Qui vient samedi\u00a0?\u00a0». Il te donne les heures, les noms et les places libres." },
 ];
 

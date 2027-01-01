@@ -36,7 +36,7 @@ test.describe("E6 — Demandes et assistant", () => {
     await expect(page.getByRole("heading", { level: 2, name: nom })).toBeVisible();
     await expect(page.locator(".ib-detail").getByText("À traiter à la main")).toBeVisible();
     await sansDefilementHorizontal(page);
-    await page.getByLabel("Ta réponse").fill("Bonjour, oui, il y a de la place devant le caveau.");
+    await page.getByLabel("Ta réponse").fill("Bonjour, oui, il y a de la place devant la cave.");
     await page.getByRole("button", { name: "Envoyer la réponse" }).click();
     // Refonte : la réponse partie, on revient à la liste ; le message propose de rouvrir la demande.
     await expect(page.getByText("Réponse validée. Mode essai : elle est prête, mais rien ne part.")).toBeVisible();

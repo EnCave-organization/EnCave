@@ -149,6 +149,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 1.1.2027 — « Cave » ou « carnotzet », plus jamais « caveau »
+- Application, page d'accueil, messages aux visiteurs, démo et film de `/demo` corrigés (D-201). Un test refuse le retour du mot. La démo du dev se corrige seule au déploiement, celle de production à la prochaine mise en production.
+- Pas vérifié : la traduction et l'assistant avec la vraie IA, leurs consignes ont changé d'une phrase.
+
 ### 1.1.2027 — Connexion expirée, et deux collègues sur la même demande
 - Une connexion expirée pendant qu'on écrit ne fait plus perdre le texte : l'écran propose de se reconnecter à côté, puis d'envoyer encore (D-200).
 - Une demande déjà inscrite par un collègue montre sa réservation avant d'en noter une deuxième.
@@ -170,15 +174,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Un prix changé entre la réponse à une demande et « Inscrire » se voit avant d'inscrire. Un prix de plus de 100 000 CHF est refusé sous son champ.
 - Pas vérifié : une vraie coupure sur un vrai téléphone. Les essais coupent la réponse dans un navigateur automatique.
 
-### 31.12.2026 — Premier passage du « Casseur d'app »
-- Le vigneron novice a essayé de casser la saisie, les fermetures et la fiche d'une offre. Aucune réservation perdue ni en double. Trois défauts corrigés, une PR chacun :
-  - vider le prix (ou le lieu) d'une offre en ligne était accepté, et elle se réservait gratuitement ;
-  - un prix changé pendant la saisie donnait un autre montant que celui affiché, côté cave et côté visiteur : l'écran le dit maintenant et montre le nouveau total ;
-  - « Ne peut pas avoir lieu en même temps que », ouvert dans deux onglets : le plus ancien effaçait le choix de l'autre.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 31.12.2026 — Premier passage du « Casseur d'app » : aucune réservation perdue ni en double. Trois défauts corrigés : prix ou lieu vidé sur une offre en ligne, prix changé pendant la saisie, offres incompatibles ouvertes dans deux onglets.
 - 30.12.2026 — « Sur ton site » a son entrée dans le menu, demandée par Sam le 28.12 ; après « Modifier », l'écran redit la visite et si un message part ; une photo changée sur une offre ouverte ailleurs n'efface plus la saisie. Pas vérifié : l'envoi d'une vraie photo.
 - 30.12.2026 — La cave lit ses horaires en une phrase au lieu de « 5 créneaux par semaine ». Supposé, pas observé : qu'un vigneron la relise.
 - 30.12.2026 — Une option choisie garde son identifiant quand la cave enregistre l'offre ; une option disparue se dit à la saisie ; `/valider` signale un e-mail de validation raté (PR 249).
