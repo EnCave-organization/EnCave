@@ -3,12 +3,17 @@
  * un assistant IA lit la page d'une cave. Pas de liste des caves : le guichet commun reste une question pour Sam
  * (vision IA 2031, section 9). Les prix viennent de `offre-commerciale.ts`, la seule source (D-092).
  */
+import { configEnvoi } from "@/domaine/notifications/regles";
 import { FORMULES, phraseEssai, phraseOffreFondatrice } from "@/lib/offre-commerciale";
 import { urlDuSite } from "@/lib/url-site";
 
 export function GET() {
   const base = urlDuSite();
   const lien = (chemin: string) => new URL(chemin, base).href;
+  // Comme sur la page d'accueil : la phrase sur les adresses de test part seule au passage en réel (docs/technique/bascule-reel.md).
+  const emails = configEnvoi(process.env).mode === "reel"
+    ? "La confirmation et le rappel de la veille partent par e-mail au visiteur dès que la cave est en service."
+    : "Seules les adresses de test reçoivent les e-mails. Les e-mails aux visiteurs sont prêts. La confirmation et le rappel de la veille partiront à la mise en service de la cave.";
   const formules = FORMULES.map((f) => `- ${f.nom}, ${f.prix} CHF par mois${f.statut === "bientot" ? " (pas encore disponible)" : ""} : ${f.caracteristiques.map((c) => c.texte.replace(/\.$/, "")).join(" ; ")}`);
   const texte = [
     "# EnCave",
@@ -27,7 +32,7 @@ export function GET() {
     "",
     ...formules,
     "",
-    "Le paiement en ligne est encore en mode test. Seules les adresses de test reçoivent les e-mails. Les e-mails aux visiteurs sont prêts. La confirmation et le rappel de la veille partiront à la mise en service de la cave.",
+    `Le paiement en ligne est encore en mode test. ${emails}`,
     "",
     `${phraseOffreFondatrice()} ${phraseEssai()}`,
     "",
