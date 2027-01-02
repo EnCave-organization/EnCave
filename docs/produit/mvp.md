@@ -36,7 +36,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147). Elle reço
 - **Paiement en ligne et TWINT :** une vraie cave ne peut pas encore relier Stripe. Payer sur place suffit pour apprendre.
 - **WhatsApp et boîte e-mail reliés :** WhatsApp attend Meta ; les e-mails passeront par un transfert, sans contrôle de Google (D-178). Aucune cave n'a demandé l'un ni l'autre.
 - **Fiche Google et portails :** rang 2, préparé seulement.
-- **Alerte sur le téléphone :** dans la v2, après la vente de bouteilles (D-188), maquette validée (D-170).
+- **Alerte sur le téléphone :** dans la v2 avec la vente de bouteilles, à son propre signal (D-181, D-188), maquette validée (D-170).
 - **Tableau de bord, SMS, caisse, factures de groupe :** aucune cave ne les a demandés.
 
 ## Comment on saura qu'il marche
