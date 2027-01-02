@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { choisirDate, jourOuvert } from "./aide-offre";
+import { choisirDate, choisirDegustationDemo, jourOuvert } from "./aide-offre";
 
 // Le réseau coupe à l'envoi (vigneron novice, 31.12.2026) : l'écran reste avec la saisie, et réessayer n'enregistre jamais deux fois.
 const CAVE = "/cave/trois-murets";
@@ -83,6 +83,7 @@ test("message collé : le texte reste, le second essai ouvre la même demande, q
   await page.getByRole("link", { name: "Inscrire la réservation" }).click();
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await expect(form.locator("input[name=nom]")).toHaveValue(nom);
+  await choisirDegustationDemo(form);
   await form.locator(".nr-jour label").filter({ hasText: /places/ }).first().click();
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
@@ -122,6 +123,7 @@ test("connexion expirée pendant la saisie : le texte reste, et part une fois re
   }
   const inscrire = async (p: Page, n: number) => {
     const form = p.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+    await choisirDegustationDemo(form);
     await form.locator(".nr-jour label").filter({ hasText: /places/ }).nth(n).click();
     await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   };

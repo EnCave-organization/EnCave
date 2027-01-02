@@ -1,6 +1,6 @@
 import { deuxOnglets } from "./aide-onglets";
 import { expect, test, type Page } from "@playwright/test";
-import { creerOffreEnEtapes, jourOuvert } from "./aide-offre";
+import { choisirDegustationDemo, creerOffreEnEtapes, jourOuvert } from "./aide-offre";
 
 // Parcours E4 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
 // Sans EMAILS_MODE, l'application est en mode essai (D-064) : rien ne part, tout est visible.
@@ -59,8 +59,7 @@ test("le lieu de rendez-vous est dit en allemand quand la cave l'a traduit", asy
   while (d.getUTCDay() < 2 || ferme(d.toISOString().slice(0, 10))) d = new Date(d.getTime() + 86_400_000);
   await page.goto(`${CAVE}/reservations/nouvelle`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
-  // La première offre publiée de la démo est proposée d'office.
-  await expect(form.getByText("Dégustation des cépages autochtones").first()).toBeAttached();
+  await choisirDegustationDemo(form);
   // Un jour au-delà des sept montrés : « Autre date » ouvre le calendrier.
   await form.getByRole("button", { name: "Autre date" }).click();
   const jour = page.locator(`dialog[open] [data-date="${d.toISOString().slice(0, 10)}"]`);
