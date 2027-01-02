@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { creerBaseDeTest } from "./base-de-test";
 import type { Base } from "./client";
-import { reserverAppelIA } from "./limites";
-import { LIMITE_IA } from "@/domaine/limite-ia";
+import { reserverAppelIA, sousLimiteIA } from "./limites";
+import { LIMITE_IA, MESSAGE_LIMITE_IA } from "@/domaine/limite-ia";
 
 let b: Base;
 let fermer: () => Promise<void>;
@@ -26,9 +26,22 @@ it("D-205 — des appels lancés tous ensemble ne dépassent pas la limite, et l
   expect(await reserverAppelIA("assistant", a, MAX, MIDI, b)).toBe(true);
 });
 
-it("D-205 — un refus ne compte pas : l'IA reprend une heure après les appels faits", async () => {
+it("D-205 — un refus ne compte pas : l'IA reprend une heure après l'appel fait", async () => {
   const a = randomUUID();
-  for (let i = 0; i < MAX; i++) await reserverAppelIA("ia", a, MAX, MIDI, b);
-  expect(await reserverAppelIA("ia", a, MAX, plus(59), b)).toBe(false);
-  expect(await reserverAppelIA("ia", a, MAX, plus(61), b)).toBe(true);
+  expect(await reserverAppelIA("ia", a, 1, MIDI, b)).toBe(true);
+  expect(await reserverAppelIA("ia", a, 1, plus(59), b)).toBe(false);
+  // Si le refus de 59 comptait, celui-ci serait refusé aussi.
+  expect(await reserverAppelIA("ia", a, 1, plus(61), b)).toBe(true);
+});
+
+it("D-205 — sousLimiteIA laisse passer l'appel, puis refuse avec l'erreur de l'écran sans appeler l'IA", async () => {
+  class Panne extends Error {}
+  const a = randomUUID();
+  const ia = vi.fn(async (texte: string, langue: string) => `[${langue}] ${texte}`);
+  const limitee = sousLimiteIA(a, ia, Panne, b);
+  expect(await limitee("Bonjour", "de")).toBe("[de] Bonjour");
+  for (let i = 1; i < MAX; i++) await reserverAppelIA("ia", a, MAX, new Date(), b);
+  await expect(limitee("Encore", "de")).rejects.toThrow(new Panne(MESSAGE_LIMITE_IA));
+  await expect(limitee("Encore", "de")).rejects.toBeInstanceOf(Panne);
+  expect(ia).toHaveBeenCalledTimes(1);
 });

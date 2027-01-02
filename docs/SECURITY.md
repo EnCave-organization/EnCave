@@ -69,7 +69,7 @@ Ne bloque pas un travail et n'ajoute pas de complexité pour ces points :
 - L'écran de connexion dit que la session dure 60 jours, mais ne rappelle plus de se déconnecter sur un poste partagé (D-077, point 5).
 - Les messages reçus directement (WhatsApp, transfert d'e-mail) appellent l'IA sans limite : à limiter avant d'ouvrir ces portes (D-205).
 - Plafonds de dépense chez Vercel (pause comprise) et OpenRouter : réglés par Sam, invisibles pour les agents. État à confirmer.
-- Le dépôt est public : le code, la doc et la copie de nuit de la base (chiffrée, gardée 30 jours) sont téléchargeables par d'autres. La copie ne tient que par `SAUVEGARDE_PHRASE`. Le passer en privé revient à Sam, à faire avant la première cave. Aucune clé trouvée dans l'historique le 2.1.2027 ; la recherche automatique de secrets de GitHub est éteinte.
+- Visibilité du dépôt et de ses copies de nuit : à trancher par Sam avant la première cave.
 - Tout repose sur les comptes GitHub, Vercel et Neon de Sam : la double authentification y est à contrôler.
 - La fermeture d'un compte de cave (`pnpm cave:fermer`, D-164) n'a tourné que sur une base locale : à essayer sur une branche Neon, jamais avec le jeton des photos de production, avant la première vraie. Chaque fermeture demande l'accord écrit de Sam.
 - Restauration à la main de la sauvegarde encore à faire ; les photos ne sont pas copiées.

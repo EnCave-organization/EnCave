@@ -64,9 +64,9 @@ export function reserverAppelIA(type: "ia" | "assistant", caveId: string, maximu
  * D-205 — Le même appel à l'IA, compté juste avant de partir : ce que nos règles refusent avant l'IA ne compte pas.
  * Au-delà de la limite, rien ne part et `Erreur` suit le chemin d'une panne de l'IA, que chaque écran sait déjà dire.
  */
-export function sousLimiteIA<A extends unknown[], R>(caveId: string, appel: (...a: A) => Promise<R>, Erreur: new (message: string) => Error): (...a: A) => Promise<R> {
+export function sousLimiteIA<A extends unknown[], R>(caveId: string, appel: (...a: A) => Promise<R>, Erreur: new (message: string) => Error, b?: Base): (...a: A) => Promise<R> {
   return async (...a) => {
-    if (!(await reserverAppelIA("ia", caveId, LIMITE_IA.appelsParHeure))) throw new Erreur(MESSAGE_LIMITE_IA);
+    if (!(await reserverAppelIA("ia", caveId, LIMITE_IA.appelsParHeure, new Date(), b))) throw new Erreur(MESSAGE_LIMITE_IA);
     return appel(...a);
   };
 }
