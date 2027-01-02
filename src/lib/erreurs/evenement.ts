@@ -23,7 +23,7 @@ export function ecranDe(adresse: string): string {
 export function messageSur(message: string): string {
   const debut = message.split(/\r?\n/)[0].split(/\bparams:/)[0];
   // Une requête de la base a ses valeurs dans « params: » : les noms de tables, entre guillemets, restent pour trouver la panne.
-  return (debut.startsWith("Failed query: ") ? debut.replace(/"([a-z_]+)"/g, "$1") : debut)
+  return (debut.startsWith("Failed query: ") ? debut.replace(/"([a-z_]+)"/g, "$1").replace(/^(Failed query: select ).{80,}?( from )/, "$1…$2") : debut)
     .replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, CACHE)
     .replace(/(^|\s)\/\S+/g, (_, avant: string) => avant + CACHE)
     .replace(/[^\s"'<>()«»]+@[^\s"'<>()«»]+/g, CACHE)

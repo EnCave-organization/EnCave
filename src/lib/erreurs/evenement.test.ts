@@ -95,6 +95,13 @@ describe("Une vraie erreur de la base, à travers le vrai client de Sentry", () 
   });
 });
 
+it("une longue lecture garde le nom de sa table, pas la liste de ses colonnes", () => {
+  const colonnes = Array.from({ length: 29 }, () => '"une_colonne"').join(", ");
+  expect(messageSur(`Failed query: select ${colonnes} from "reservations" where "reservations"."id" = $1 for update\nparams: Marie Favre`)).toBe(
+    "Failed query: select … from reservations where reservations.id = $1 for update",
+  );
+});
+
 it("le code de la base se lit à travers les causes, jamais un texte", () => {
   expect(codeDe(new Error("x", { cause: Object.assign(new Error("y"), { code: "23505" }) }))).toBe("23505");
   expect(codeDe({ code: "Marie Favre" })).toBeUndefined();
