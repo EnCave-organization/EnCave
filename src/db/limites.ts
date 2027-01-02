@@ -50,12 +50,12 @@ export async function autoriserPublication(tx: Transaction, domaine: string | nu
   return await compterIp(type, domaine, new Date(maintenant.getTime() - 3_600_000), tx) <= maximum;
 }
 
-/** Compte un appel à l'IA de cette cave, ou refuse sans le compter. Le verrou tient même si cent appels partent ensemble. */
-export function reserverAppelIA(caveId: string, maintenant: Date = new Date(), b: Base = base()): Promise<boolean> {
+/** Compte un usage de l'IA par cette cave, ou refuse sans le compter. Le verrou tient même si cent appels partent ensemble. */
+export function reserverAppelIA(type: "ia" | "assistant", caveId: string, maximum: number, maintenant: Date = new Date(), b: Base = base()): Promise<boolean> {
   return b.transaction(async (tx) => {
-    await verrouiller(tx, "ia", caveId);
-    if ((await compterIp("ia", caveId, new Date(maintenant.getTime() - 3_600_000), tx)) >= LIMITE_IA.appelsParHeure) return false;
-    await noterIp("ia", caveId, maintenant, tx);
+    await verrouiller(tx, type, caveId);
+    if ((await compterIp(type, caveId, new Date(maintenant.getTime() - 3_600_000), tx)) >= maximum) return false;
+    await noterIp(type, caveId, maintenant, tx);
     return true;
   });
 }
@@ -66,7 +66,7 @@ export function reserverAppelIA(caveId: string, maintenant: Date = new Date(), b
  */
 export function sousLimiteIA<A extends unknown[], R>(caveId: string, appel: (...a: A) => Promise<R>, Erreur: new (message: string) => Error): (...a: A) => Promise<R> {
   return async (...a) => {
-    if (!(await reserverAppelIA(caveId))) throw new Erreur(MESSAGE_LIMITE_IA);
+    if (!(await reserverAppelIA("ia", caveId, LIMITE_IA.appelsParHeure))) throw new Erreur(MESSAGE_LIMITE_IA);
     return appel(...a);
   };
 }

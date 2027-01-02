@@ -36,7 +36,7 @@ const PILL: Record<EtatDemande, string> = {
 };
 
 const MESSAGES: Record<string, string> = {
-  recue: "Message lu par l'assistant.",
+  recue: "Message ajouté à tes demandes.",
   auto: "Demande simple : la réponse est partie en automatique.",
   ignoree: "Ce message n'a rien à voir avec une réservation : il n'est pas gardé.",
   envoyee: "Réponse validée. Elle part maintenant.",

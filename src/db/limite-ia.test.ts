@@ -19,14 +19,16 @@ const plus = (minutes: number) => new Date(MIDI.getTime() + minutes * 60_000);
 
 it("D-205 — des appels lancés tous ensemble ne dépassent pas la limite, et l'autre cave garde la sienne", async () => {
   const [a, autre] = [randomUUID(), randomUUID()];
-  const reponses = await Promise.all(Array.from({ length: MAX + 10 }, () => reserverAppelIA(a, MIDI, b)));
+  const reponses = await Promise.all(Array.from({ length: MAX + 10 }, () => reserverAppelIA("ia", a, MAX, MIDI, b)));
   expect(reponses.filter(Boolean)).toHaveLength(MAX);
-  expect(await reserverAppelIA(autre, MIDI, b)).toBe(true);
+  expect(await reserverAppelIA("ia", autre, MAX, MIDI, b)).toBe(true);
+  // L'assistant a son propre compte.
+  expect(await reserverAppelIA("assistant", a, MAX, MIDI, b)).toBe(true);
 });
 
 it("D-205 — un refus ne compte pas : l'IA reprend une heure après les appels faits", async () => {
   const a = randomUUID();
-  for (let i = 0; i < MAX; i++) await reserverAppelIA(a, MIDI, b);
-  expect(await reserverAppelIA(a, plus(59), b)).toBe(false);
-  expect(await reserverAppelIA(a, plus(61), b)).toBe(true);
+  for (let i = 0; i < MAX; i++) await reserverAppelIA("ia", a, MAX, MIDI, b);
+  expect(await reserverAppelIA("ia", a, MAX, plus(59), b)).toBe(false);
+  expect(await reserverAppelIA("ia", a, MAX, plus(61), b)).toBe(true);
 });

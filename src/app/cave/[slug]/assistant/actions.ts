@@ -9,7 +9,7 @@ import { envoyerBientot } from "@/app/envois";
 import { transcripteurOpenRouter } from "@/connecteurs/openrouter/dictee";
 import { bloquerCreneau, SaisieCalendrierRefusee } from "@/db/calendrier";
 import { noterQuestion } from "@/db/demandes";
-import { compterIp, noterIp } from "@/db/limites";
+import { reserverAppelIA } from "@/db/limites";
 import { creerReservation, SaisieReservationRefusee } from "@/db/reservations";
 import { DicteeImpossible, formatAudio, verifierEnregistrement } from "@/domaine/offres/dictee";
 import { LANGUES, LANGUE_DE_SAISIE } from "@/domaine/offres/choix";
@@ -19,10 +19,7 @@ import type { CarteBloquer, CarteInscrire, ReponseAssistant } from "./types";
 
 /** Compte la question de la cave ; au-delà de la limite de l'heure, le refus à lui dire. */
 async function compterQuestion(caveId: string): Promise<ReponseAssistant | null> {
-  const maintenant = new Date();
-  if ((await compterIp("assistant", caveId, new Date(maintenant.getTime() - 3_600_000))) >= REGLAGES_CONVERSATION.questionsParHeure) return enErreur(TEXTES_ASSISTANT.trop);
-  await noterIp("assistant", caveId, maintenant);
-  return null;
+  return (await reserverAppelIA("assistant", caveId, REGLAGES_CONVERSATION.questionsParHeure)) ? null : enErreur(TEXTES_ASSISTANT.trop);
 }
 
 async function poser(c: CaveConnectee, historique: unknown, phrase: string, voix: boolean): Promise<ReponseAssistant> {
