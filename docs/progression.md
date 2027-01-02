@@ -158,7 +158,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 2.1.2027 — La v2 s'étend aux clients que la cave a déjà
-- Brief de Sam : relancer les clients sans commande depuis 12 mois, avec un groupe témoin. Placé après la vente après la visite, essai à la main prêt (D-208, H-57). Liste du juriste réunie en une page. La commission attend le choix de Sam.
+- Brief de Sam : relancer les clients sans commande depuis 12 mois, avec un groupe témoin. Placé après la vente après la visite, essai à la main prêt, envoi après le oui du juriste (D-208, H-57). Liste du juriste réunie en une page. La commission attend le choix de Sam.
 
 ### 2.1.2027 — EnCave face aux factures surprises
 - Contrôle demandé par Sam après une vidéo : base cloisonnée, aucun SMS, pages utilisables au clavier. Dictée, traductions et messages collés ont maintenant une limite par heure et par cave (D-205). Deux noms d'écran corrigés pour les lecteurs d'écran.
