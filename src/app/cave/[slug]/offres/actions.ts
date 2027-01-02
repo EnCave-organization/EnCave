@@ -26,6 +26,7 @@ import {
   restaurerOffre,
   retirerPhoto,
 } from "@/db/offres";
+import { sousLimiteIA } from "@/db/limites";
 import { traducteurOpenRouter } from "@/connecteurs/openrouter/traducteur";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
 import { PhotoRefusee } from "@/domaine/offres/photos";
@@ -173,7 +174,7 @@ export async function enregistrerFiche(
     if (!LANGUES.includes(langue) || langue === LANGUE_DE_SAISIE) throw new Error("Langue inconnue.");
     let echec = false;
     try {
-      await proposerTraduction(c.id, id, langue, traducteurOpenRouter);
+      await proposerTraduction(c.id, id, langue, sousLimiteIA(c.id, traducteurOpenRouter, TraductionImpossible));
       // La proposition remplace le texte tout juste publié : elle est à relire, le visiteur ne la lit pas encore.
       languesAjoutees = languesAjoutees.filter((l) => l !== langue);
     } catch (err) {
@@ -268,7 +269,7 @@ export async function dicter(slug: string, fd: FormData): Promise<{ erreur?: str
   if (!(audio instanceof Blob)) return { erreur: "Enregistre un message d'abord." };
   let id: string;
   try {
-    id = await dicterOffre(c, audio, transcripteurOpenRouter, remplisseurOpenRouter);
+    id = await dicterOffre(c, audio, sousLimiteIA(c.id, transcripteurOpenRouter, DicteeImpossible), remplisseurOpenRouter);
   } catch (err) {
     if (!(err instanceof DicteeImpossible)) throw err;
     return { erreur: `${err.message} Tu peux réessayer ou remplir la fiche toi-même.` };
@@ -278,7 +279,7 @@ export async function dicter(slug: string, fd: FormData): Promise<{ erreur?: str
   let suite = langues.length ? "dictee-traduite" : "dictee";
   for (const l of langues) {
     try {
-      await proposerTraduction(c.id, id, l, traducteurOpenRouter);
+      await proposerTraduction(c.id, id, l, sousLimiteIA(c.id, traducteurOpenRouter, TraductionImpossible));
     } catch (err) {
       // La dictée est gardée : la cave demande le texte manquant sur la fiche.
       if (!(err instanceof TraductionImpossible)) throw err;

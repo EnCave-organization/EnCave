@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { redirect } from "next/navigation";
-import { classerDemande, DemandeRefusee, recevoirDemande, rouvrirDemande } from "@/db/demandes";
-import { classerSansRepondre, collerMessage, rouvrir } from "./actions";
+import { classerDemande, DemandeRefusee, lireDemande, preparerReponse, recevoirDemande, rouvrirDemande } from "@/db/demandes";
+import { classerSansRepondre, collerMessage, corrigerEnFrancais, ecrireReponse, rouvrir } from "./actions";
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -10,8 +10,15 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/app/acces", () => ({ exigerAccesAction: async () => ({ id: "c", acces: { nom: "Claire" } }) }));
 vi.mock("@/app/envois", () => ({ envoyerBientot: vi.fn() }));
 vi.mock("@/connecteurs/openrouter/assistant", () => ({ analyseurOpenRouter: vi.fn(), traducteurReponseOpenRouter: vi.fn() }));
-vi.mock("@/db/demandes", () => ({ DemandeRefusee: class extends Error {}, classerDemande: vi.fn(), rouvrirDemande: vi.fn(), recevoirDemande: vi.fn(async () => ({ ignoree: false, id: "d", etat: "brouillon", envoiAuto: false })) }));
+vi.mock("@/db/demandes", () => ({ DemandeRefusee: class extends Error {}, classerDemande: vi.fn(), lireDemande: vi.fn(async () => ({ langue: "de" })), preparerReponse: vi.fn(), rouvrirDemande: vi.fn(), recevoirDemande: vi.fn(async () => ({ ignoree: false, id: "d", etat: "brouillon", envoiAuto: false })) }));
 vi.mock("@/db/reservations", () => ({ SaisieReservationRefusee: class extends Error {} }));
+vi.mock("@/db/limites", () => ({
+  sousLimiteIA: (_cave: string, appel: (...a: unknown[]) => unknown, Erreur: new (m: string) => Error) => async (...a: unknown[]) => {
+    if (limite.atteinte) throw new Erreur("Limite atteinte.");
+    return appel(...a);
+  },
+}));
+const limite = vi.hoisted(() => ({ atteinte: false }));
 
 it("D-152 — un message collé par la cave est compté comme collé : son heure est celle du collage", async () => {
   const fd = new FormData();
@@ -35,4 +42,17 @@ it("rouvrir une demande déjà rouverte par un collègue : l'écran ne dit pas q
   vi.mocked(redirect).mockImplementationOnce(() => { throw new Error("redirection"); });
   await expect(rouvrir("c", "d")).rejects.toThrow("redirection");
   expect(redirect).toHaveBeenCalledWith("/cave/c/demandes/d?erreur=ouverte");
+});
+
+it("D-205 — limite de l'heure atteinte : le message collé et les réponses à traduire n'appellent pas l'IA", async () => {
+  limite.atteinte = true;
+  await collerMessage("c", Object.entries({ canal: "email", contact: "a@example.com", texte: "Bonjour" }).reduce((fd, [k, v]) => (fd.set(k, v), fd), new FormData()));
+  await expect(vi.mocked(recevoirDemande).mock.lastCall![2].analyseur({} as never, {} as never)).rejects.toThrow("Limite atteinte.");
+  for (const action of [ecrireReponse, corrigerEnFrancais]) {
+    vi.mocked(preparerReponse).mockClear();
+    await action("c", "d", null, new FormData());
+    await expect(vi.mocked(preparerReponse).mock.lastCall![3]("Bonjour", "de")).rejects.toThrow("Limite atteinte.");
+  }
+  expect(vi.mocked(lireDemande)).toHaveBeenCalled();
+  limite.atteinte = false;
 });

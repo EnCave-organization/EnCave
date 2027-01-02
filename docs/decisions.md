@@ -1482,3 +1482,14 @@ maj: 2027-01-02
 **Précise :** D-198, D-200.
 **Décidé par :** agent
 **Statut :** active
+
+## D-205 · 2.1.2027 · Chaque cave a une limite d'appels à l'IA par heure, aussi hors de l'assistant
+**Décision :**
+1. Dicter une offre, traduire (offre, histoire de la cave, réponse à un visiteur) et faire lire un message collé comptent ensemble : 100 appels par heure et par cave. La règle est dans `src/domaine/limite-ia.ts`. Une offre dictée puis traduite en deux langues compte trois fois.
+2. Au-delà, rien ne part à l'IA. L'écran réagit comme quand l'IA est en panne : la saisie à la main reste possible, le message collé est gardé « à traiter à la main ».
+3. L'assistant garde sa propre limite de 100 questions par heure (D-143).
+**Pourquoi :** Sam a demandé si EnCave est protégé contre les factures surprises. L'assistant avait une limite, ces quatre usages n'en avaient aucune, et l'inscription est en libre-service : un compte ou une boucle pouvait vider les crédits d'OpenRouter.
+**Alternatives écartées :** une seule limite avec l'assistant (une longue conversation bloquerait la dictée) ; une limite par personne (c'est la cave qui coûte).
+**Limites :** les messages reçus directement (WhatsApp, transfert d'e-mail) n'ont pas encore de limite. Ces portes sont fermées ; à faire avant de les ouvrir. Un plafond mensuel sur la clé OpenRouter reste utile : c'est Sam qui le règle.
+**Décidé par :** agent
+**Statut :** active
