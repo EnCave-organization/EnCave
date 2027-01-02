@@ -49,9 +49,9 @@ Coût tant qu'aucune vraie cave ne l'utilise : **environ 1 $ par mois**. Coût a
 | IA (traductions, dictée, assistant) | OpenRouter (crédits de Sam), Mistral 5 Flash par défaut (D-129), appelé directement (`fetch`) | moins de 1 $ | 1 à 5 $ / mois (L1), pris sur les crédits |
 | Dictée vocale (E1.8) | Mistral Voxtral, via OpenRouter | moins de 0,10 $ | moins de 1 $ / mois |
 | Tâches planifiées | Vercel Cron | 0 $ | 0 $ |
-| Code, CI, relecture | GitHub (repo public, Actions) | 0 $ | 0 $ |
+| Code, CI, relecture | GitHub (Actions) | 0 $ tant que le repo est public | à l'usage une fois privé, estimé à 35 $ avant allègement (D-206) |
 | Nom de domaine | `encave.ch` (à Sam, confirmé le 2.12.2026) | 0 $ | ~1 $ / mois |
-| **Total** | | **~1 $ / mois** | **~25 $ / mois** |
+| **Total** | | **~1 $ / mois** | **~25 $ / mois**, plus GitHub une fois privé |
 
 À 20 caves, l'estimation monte à environ 50 à 70 $ par mois (Brevo payant, plus de calcul et d'IA), soit environ 45 à 60 CHF, pour 1 800 CHF de revenus au prix de test le plus bas (20 × 90 CHF). Ces montants sont des estimations de l'agent à partir des grilles publiques (sources en bas de page), à revoir avec les vrais volumes de la cave pilote.
 
@@ -159,7 +159,7 @@ L’interface utilise Tailwind CSS v4 et les icônes de lucide-react. Zod valide
 
 - **Vitest** pour les règles métier et l'accès à la base (sur un vrai Postgres), **Playwright** pour les parcours à 390 px de large.
 - Tests écrits avant le code (méthode de la référence, section 12), dont, dès E1 : le cloisonnement entre caves et l'absence de double réservation sous accès simultanés.
-- **CI GitHub Actions** sur chaque PR : vérification des types, lint, tests, parcours Playwright. Elle ne consomme aucun déploiement Vercel.
+- **CI GitHub Actions** sur chaque PR : vérification des types, lint, tests, parcours Playwright ; allégée pour une PR de doc seule et pour un merge sur `main` (D-206). Elle ne consomme aucun déploiement Vercel.
 - **Déploiements Vercel (D-044)** : au merge sur `main` (dev) et sur `production` (encave.ch, toujours construit) ; sur `main`, pas quand le merge ne touche que `docs/`, `caves/`, `.claude/`, `.github/`, `factory/` ou des fichiers `.md` (commande `ignoreCommand` de `vercel.json`, élargie par D-045). Les déploiements de branches sont coupés (`git.deploymentEnabled`). Un aperçu se lance à la demande, par le connecteur Vercel, quand Sam veut voir un écran. Limite du plan gratuit : 100 déploiements par jour (https://vercel.com/docs/limits).
 - Commandes : `pnpm test` (Vitest), `pnpm test:e2e` (Playwright à 390 px), `pnpm lint`, `pnpm typecheck`. CI : `.github/workflows/ci.yml`. Socle posé le 2.12.2026 (D-045).
 

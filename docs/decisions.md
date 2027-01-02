@@ -1494,6 +1494,17 @@ maj: 2027-01-02
 **Décidé par :** agent
 **Statut :** active
 
+## D-206 · 2.1.2027 · Le dépôt GitHub passe en privé, avec l'offre gratuite, et la CI s'allège
+**Décision :**
+1. Sam : le dépôt `EnCave` passe en privé, sur l'offre gratuite de GitHub (choix sur une carte, qui annonçait environ 35 $ par mois de contrôles automatiques et la perte de la règle qui protège `main`).
+2. Agent, l'ordre : les médias qu'Instagram doit encore lire partent d'abord dans un petit dépôt public, `encave-medias`. Le dépôt ne devient privé qu'après un vrai envoi réussi depuis cette adresse.
+3. Agent, la CI : une PR vers `main` qui ne touche que `docs/` et des fichiers `.md` ne lance que les tests de la factory. Un merge sur `main` ne rejoue plus les parcours Playwright, que la PR vient de passer ; types, lint et tests y tournent toujours. `production` rejoue tout.
+**Pourquoi :** le code, la stratégie et les fiches des caves étaient lisibles par tous. En privé, les minutes de GitHub Actions se paient au-delà de la part offerte, sur une machine deux fois plus petite.
+**Alternatives écartées :** GitHub Team, qui garde la règle de `main` (proposé, non retenu par Sam) ; ne plus rien contrôler sur `main` (deux PR bonnes séparément peuvent casser ensemble) ; supprimer la relecture Claude.
+**Limites :** deux PR vertes chacune de leur côté peuvent casser un parcours ensemble ; on met donc la branche à jour si `main` a avancé. Sans la règle de `main`, rien n'empêche techniquement un merge avec une CI rouge ou un force-push. Les règles de `.claude/rules/git.md` restent, tenues par les agents. Si le plafond de dépense GitHub est atteint, la CI et la sauvegarde de nuit s'arrêtent.
+**Décidé par :** Sam (1), agent (2 et 3)
+**Statut :** active
+
 ## D-209 · 2.1.2027 · Sentry prévient Sam quand un écran plante
 **Décision :**
 1. EnCave prend Sentry, formule gratuite, données à Francfort, pour signaler les pannes du serveur et du navigateur. Il s'ajoute à la politique de confidentialité, datée du 2.1.2027.

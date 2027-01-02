@@ -32,7 +32,7 @@ Le service est en anglais, les boutons peuvent changer un peu.
 2. Nom de l'organisation : `encave`. À « Data Storage Location », choisis **European Union**. C'est le seul choix qu'on ne peut plus changer : si tu ne vois pas cette ligne, arrête-toi et envoie une capture.
 3. Crée un projet : plateforme « Next.js », alerte « Alert me on every new issue », nom `encave`.
 4. Sentry montre une adresse qui commence par `https://` et contient `.de.sentry.io` (le « DSN »). Colle-la dans le fil : elle n'est pas secrète. Ignore le reste des instructions d'installation, c'est déjà fait.
-5. Dans les réglages, « Security & Privacy », active l'option qui empêche de garder les adresses IP.
+5. Dans les réglages, « Security & Privacy », active l'option qui empêche de garder les adresses IP. Puis, dans « Legal & Compliance » si tu vois cette page, accepte le contrat de traitement des données (« DPA », [texte](https://sentry.io/legal/dpa/)) : il couvre la Suisse. Si tu ne la trouves pas, dis-le dans le fil.
 6. Dans les réglages de l'organisation, « Developer Settings », « Organization Tokens », crée un jeton nommé `vercel`. **Ne le colle pas dans le fil.** Dans Vercel, projet `encave`, « Settings », « Environment Variables », ajoute `SENTRY_AUTH_TOKEN` avec ce jeton, coché « Sensitive », pour Production et Preview.
 7. Écris « Sentry est ouvert » dans le fil.
 
