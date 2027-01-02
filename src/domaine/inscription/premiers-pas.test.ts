@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nouvelleOffre, type Offre } from "@/domaine/offres/regles";
 import { REGLAGES_DEPART_CAVE } from "@/domaine/caves/depart";
 import {
+  aRelireAvantPublication,
   avancementListe,
   entreesDeLaListe,
   etatOuverture,
@@ -111,6 +112,41 @@ describe("pas 2 : la première offre, saisie", () => {
   it("les places sont bornées", () => {
     expect(saisieDepuisPremiereOffre({ ...champs, places: "0" }, depart()).ok).toBe(false);
     expect(saisieDepuisPremiereOffre({ ...champs, places: "61" }, depart()).ok).toBe(false);
+  });
+  it("la base du prix est celle que l'écran montre : groupe, gratuit ou sur devis ne deviennent pas « par personne »", () => {
+    const lire = (modePrix: string | undefined, prix: string, de: Offre["modePrix"] = "par_personne") => {
+      const r = saisieDepuisPremiereOffre({ ...champs, prix, modePrix }, { ...depart(), modePrix: de });
+      return r.ok ? [r.saisie.modePrix, r.saisie.prix] : r.erreurs;
+    };
+    expect(lire("forfait_groupe", "200")).toEqual(["forfait_groupe", 20000]);
+    expect(lire("gratuit", "", "gratuit")).toEqual(["gratuit", null]);
+    expect(lire("sur_devis", "", "sur_devis")).toEqual(["sur_devis", null]);
+    // « Mettre un prix » sur une offre dictée gratuite.
+    expect(lire("par_personne", "25", "gratuit")).toEqual(["par_personne", 2500]);
+    expect(lire("par_personne", "", "gratuit")).toEqual({ prix: "Indique un prix." });
+    // Page ouverte avant la mise à jour : pas de base envoyée, celle de l'offre reste.
+    expect(lire("", "200", "forfait_groupe")).toEqual(["forfait_groupe", 20000]);
+  });
+  it("avant de publier, la cave lit ce que l'IA a écrit ailleurs que dans les champs", () => {
+    const cave = { adresse: "Rue du Caveau 3, Fully", langues: depart().languesParlees };
+    expect(aRelireAvantPublication(depart(), cave)).toEqual([]);
+    const dictee: Offre = {
+      ...depart(),
+      textes: [{ langue: "fr", titre: "Balade", description: "On marche dans les vignes.", etat: "relu" }],
+      prixEnfantCentimes: 0,
+      options: [{ nom: "Planchette", prixCentimes: 1550 }, { nom: "Raclette", prixCentimes: 2000 }],
+      lieu: "Gare de Fully",
+      infosPratiques: "Prends de bonnes chaussures.",
+      languesParlees: ["fr"],
+    };
+    expect(aRelireAvantPublication(dictee, { ...cave, langues: ["fr", "de"] }).map((l) => `${l.nom} : ${l.texte}`)).toEqual([
+      "Description : On marche dans les vignes.",
+      "Tarif enfant : gratuit",
+      "En option : Planchette, 15.50 CHF ; Raclette, 20 CHF",
+      "Rendez-vous : Gare de Fully",
+      "À savoir avant de venir : Prends de bonnes chaussures.",
+      "Langues pendant la visite : français",
+    ]);
   });
   it("une offre existante garde sa description, ses options et son type", () => {
     const existante: Offre = {

@@ -3,9 +3,11 @@
  * Rien n'y touche la base ni le réseau.
  */
 import { modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
-import { LANGUES, type Langue, type TypeOffre } from "@/domaine/offres/choix";
-import { texteDans, titreOffre, type Offre } from "@/domaine/offres/regles";
+import { LANGUES, LIBELLES_LANGUE, MODES_AVEC_PRIX, MODES_PRIX, type Langue, type TypeOffre } from "@/domaine/offres/choix";
+import { formaterChf } from "@/domaine/offres/format";
+import { texteDans, titreOffre, type Offre, type ReglagesNouvelleOffre } from "@/domaine/offres/regles";
 import { erreursParChamp, lireMontant, schemaSaisieOffre, type OffreSaisie } from "@/domaine/offres/saisie";
+import { minimumPublie } from "./minimum";
 import { refusTelephoneCave } from "@/domaine/reservations/regles";
 import {
   ADRESSE_MAX,
@@ -79,8 +81,26 @@ export function validerPas1(s: SaisiePas1): { ok: true; valeurs: ValeursPas1 } |
 
 /* ---------- Pas 2 : la première offre ---------- */
 
-export type ChampsPremiereOffre = { titre: string; prix: string; duree: string; places: string };
-export type ErreursPremiereOffre = Partial<Record<keyof ChampsPremiereOffre | "autre", string>>;
+/** `modePrix` : la base du prix montrée à l'écran. Absente ou inconnue, celle de l'offre de départ. */
+export type ChampsPremiereOffre = { titre: string; prix: string; duree: string; places: string; modePrix?: string };
+export type ErreursPremiereOffre = Partial<Record<Exclude<keyof ChampsPremiereOffre, "modePrix"> | "autre", string>>;
+
+/**
+ * Ce que l'offre en brouillon dit déjà au visiteur et que le deuxième pas ne demande pas : la cave le lit avant de publier.
+ * Le lieu et les langues seulement s'ils diffèrent des réglages de la cave. Le minimum du groupe suit les places choisies : `minimumPublie`.
+ */
+export function aRelireAvantPublication(o: Offre, cave: Pick<ReglagesNouvelleOffre, "adresse" | "langues">): { nom: string; texte: string }[] {
+  const memesLangues = o.languesParlees.length === cave.langues.length && o.languesParlees.every((l) => cave.langues.includes(l));
+  const lignes: [string, string][] = [
+    ["Description", texteDans(o, "fr")?.description ?? ""],
+    ["Tarif enfant", o.prixEnfantCentimes === null ? "" : o.prixEnfantCentimes === 0 ? "gratuit" : formaterChf(o.prixEnfantCentimes)],
+    ["En option", o.options.map((op) => `${op.nom}, ${formaterChf(op.prixCentimes)}`).join(" ; ")],
+    ["Rendez-vous", o.lieu.trim() === cave.adresse.trim() ? "" : o.lieu],
+    ["À savoir avant de venir", o.infosPratiques],
+    ["Langues pendant la visite", memesLangues ? "" : o.languesParlees.map((l) => LIBELLES_LANGUE[l].toLowerCase()).join(", ")],
+  ];
+  return lignes.filter(([, texte]) => texte.trim()).map(([nom, texte]) => ({ nom, texte: texte.trim() }));
+}
 
 const francs = (centimes: number | null) => (centimes === null ? "" : String(Math.round(centimes) / 100));
 
@@ -97,8 +117,11 @@ export function saisieDepuisPremiereOffre(
   const titre = c.titre.trim();
   if (!titre) erreurs.titre = MESSAGES_PAS.titre;
   else if (titre.length > TITRE_OFFRE_MAX) erreurs.titre = MESSAGES_PAS.titreLong;
-  const prix = lireMontant(c.prix);
-  if (prix === null || prix === 0) erreurs.prix = MESSAGES_PAS.prix;
+  const modePrix = MODES_PRIX.find((m) => m === c.modePrix) ?? depart.modePrix;
+  // « Gratuit » ou « sur devis » : l'écran ne demande pas de prix.
+  const avecPrix = MODES_AVEC_PRIX.includes(modePrix);
+  const prix = avecPrix ? lireMontant(c.prix) : null;
+  if (avecPrix && (prix === null || prix === 0)) erreurs.prix = MESSAGES_PAS.prix;
   else if (Number.isNaN(prix)) erreurs.prix = MESSAGES_PAS.prixIllisible;
   const duree = /^\d+$/.test(c.duree.trim()) ? Number(c.duree) : Number.NaN;
   if (!(duree >= DUREE_PREMIERE_OFFRE.min && duree <= DUREE_PREMIERE_OFFRE.max)) erreurs.duree = MESSAGES_PAS.duree;
@@ -110,11 +133,11 @@ export function saisieDepuisPremiereOffre(
     type: depart.type,
     titre,
     description: texteDans(depart, "fr")?.description ?? "",
-    modePrix: depart.modePrix,
+    modePrix,
     prix: francs(prix),
     prixEnfant: francs(depart.prixEnfantCentimes),
     duree: String(duree),
-    personnesMin: String(Math.min(depart.personnesMin, places)),
+    personnesMin: String(minimumPublie(depart.personnesMin, places)),
     personnesMax: String(places),
     languesParlees: [...depart.languesParlees],
     confirmation: depart.confirmation,

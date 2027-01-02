@@ -126,7 +126,6 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 - Une fois « prévenir d'une fermeture » utilisé, ne pas revenir à un déploiement plus ancien : l'ancien code ne connaît pas ce message et bloquerait les envois de la cave.
 - Refus d'une inscription saisie à la main non rattaché à une fiche, requêtes en boucle dans `src/db/inscription.ts:64` (#127) ; `Retry-After` sans plafond dans `registre:domaines`.
 - Agenda du jour sur ordinateur : « Réserver » et « Bloquer » empilés. Module du site au téléphone : choix « bouton ou calendrier » sur deux lignes.
-- Premiers pas : deux onglets ouverts avant la toute première offre en créent deux (lu dans le code, PR #172).
 - Une photo d'offre déjà retirée dans un autre onglet donne une erreur si on la retire ou la choisit encore : un geste photo ne change pas la version de l'offre. Rare (relecture de la PR 251).
 - Session perdue sur une page restée ouverte : « Télécharger » (Mon compte, Paiements) échoue ou enregistre la page de connexion, sans rien dire à l'écran. Aucune donnée ne sort (relecture de la PR 198).
 - Liste des offres : le calcul de toutes les offres sur 180 jours pèse (247 ms avec une quinzaine d'offres, mesuré le 3.12.2026). À surveiller.
@@ -157,6 +156,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 2.1.2027 — La première offre d'une cave se lit en entier avant d'être en ligne
+- Une offre dictée montre tout ce que les visiteurs liront, et dit si le prix est par personne, pour le groupe, ou gratuit. Réseau coupé, connexion expirée ou deux onglets : la saisie reste, « Continuer » ne crée qu'une offre (D-210). La dictée elle-même se perd encore si le réseau coupe.
+
 ### 2.1.2027 — Les e-mails en réel sont prêts à basculer
 - Sam veut le réel sur encave.ch seulement. Contrôlé : la production n'a que sa démo (1 cave), le domaine est signé chez Brevo, les réglages Vercel ont encore une seule valeur pour les deux. L'ordre exact est dans [[bascule-reel]], étape 7. `/llms.txt` perd seul sa phrase sur les adresses de test. Attend le oui de Sam.
 
@@ -169,12 +171,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 2.1.2027 — EnCave face aux factures surprises
 - Contrôle demandé par Sam après une vidéo : base cloisonnée, aucun SMS, pages utilisables au clavier. Dictée, traductions et messages collés ont maintenant une limite par heure et par cave (D-205). Deux noms d'écran corrigés pour les lecteurs d'écran.
 
-### 2.1.2027 — Visiteurs de passage : rien ne se perd, rien ne compte deux fois
-- Réseau coupé ou connexion expirée : le groupe écrit reste à l'écran et n'est compté qu'une fois. Pareil pour une personne ajoutée à l'équipe. Dans « Nouvelle réservation », l'heure envoyée ne saute plus à la suivante (D-204).
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 2.1.2027 — Visiteurs de passage et équipe : réseau coupé ou connexion expirée, la saisie reste et rien ne compte deux fois (D-204).
 - 2.1.2027 — Documentation comparée aux décisions D-160 à D-202, au code, à GitHub et à Vercel ; les règles D-198 à D-202 entrent dans la référence, les consignes Instagram de Sam dans la fiche de l'agent (D-203).
 - 1.1.2027 — Un remboursement renvoyé, ou fait par deux collègues, est refusé, et une demande suit sa réservation qui tient (D-202).
 - 1.1.2027 — « Cave » ou « carnotzet », plus jamais « caveau », dans l'application, les messages et les films (D-201) ; la démo de production se corrige à la prochaine mise en production.
