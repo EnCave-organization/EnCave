@@ -102,6 +102,10 @@ it("une longue lecture garde le nom de sa table, pas la liste de ses colonnes", 
   );
 });
 
+it("une requête sur plusieurs lignes garde sa table et perd ses valeurs", () => {
+  expect(messageSur("Failed query: \n  select nom\n  from registre_caves\n  where slug = $1\nparams: Marie Favre\nMerci")).toBe("Failed query: select nom from registre_caves where slug = $1");
+});
+
 it("le code de la base se lit à travers les causes, jamais un texte", () => {
   expect(codeDe(new Error("x", { cause: Object.assign(new Error("y"), { code: "23505" }) }))).toBe("23505");
   expect(codeDe({ code: "Marie Favre" })).toBeUndefined();

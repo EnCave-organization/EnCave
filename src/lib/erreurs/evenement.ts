@@ -21,9 +21,9 @@ export function ecranDe(adresse: string): string {
 
 /** Le message d'une erreur cite souvent la valeur fautive, et celui de la base recopie les valeurs de la requête. */
 export function messageSur(message: string): string {
-  const debut = message.split(/\r?\n/)[0].split(/\bparams:/)[0];
-  // Une requête de la base a ses valeurs dans « params: » : les noms de tables, entre guillemets, restent pour trouver la panne.
-  return (debut.startsWith("Failed query: ") ? debut.replace(/"([a-z_]+)"/g, "$1").replace(/^(Failed query: select ).{80,}?( from )/, "$1…$2") : debut)
+  const tete = message.split(/\bparams:/)[0];
+  // Une requête de la base a ses valeurs dans « params: » : son texte vient du code, sur plusieurs lignes parfois, et les noms de tables restent.
+  return (tete.startsWith("Failed query: ") ? tete.replace(/\s+/g, " ").replace(/"([a-z_]+)"/g, "$1").replace(/^(Failed query: select ).{80,}?( from )/, "$1…$2") : tete.split(/\r?\n/)[0])
     .replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, CACHE)
     .replace(/(^|\s)\/\S+/g, (_, avant: string) => avant + CACHE)
     .replace(/[^\s"'<>()«»]+@[^\s"'<>()«»]+/g, CACHE)
