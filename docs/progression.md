@@ -55,6 +55,7 @@ maj: 2027-01-02
 - [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178). Et les trois questions sur les bouteilles, à la fin de [l'essai à la main](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT) (D-187), puis celles sur ses clients actuels, dans [la trame](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto) (D-208).
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée, ouvrir la page de la cave comme un visiteur, réserver « Dégustation des cépages autochtones » le mercredi 6 janvier à 15 h, puis la retrouver dans Réservations. Avant le 5 janvier, la démo affiche sans doute « Fêtes de fin d'année » : c'est normal, elle date d'avant la correction (PR 227). L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
+- [ ] **Ouvrir le compte Sentry** (gratuit, 10 min, D-209) : étapes dans [[technique/suivi-erreurs]], région « European Union » obligatoire. Puis coller l'adresse « DSN » dans le fil ; l'agent règle le reste et essaie une vraie panne sur le dev.
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. La correction de `/api/etat` est sur encave.ch depuis le 29.12.2026 : rien ne bloque plus.
 - [ ] **Faire faire le [parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC)** sur le dev, puis dire dans le fil jusqu'à quelle mission elle est allée.
 - [ ] **Deux plafonds de dépense (5 min)** : chez Vercel, « Settings », « Billing », « Spend Management », un budget d'équipe de 50 $ avec « Pause production deployments » (à ce montant, encave.ch et les pages des caves s'arrêtent, et ne repartent que quand tu relances le projet avec « Resume Project » ; Vercel prévient par e-mail à 50 et 75 %) ; chez OpenRouter, une limite de 20 $ par mois sur la clé d'EnCave, et la recharge automatique éteinte.
@@ -70,7 +71,6 @@ maj: 2027-01-02
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
 - **Une commission sur les relances de clients (brief du 1.1.2027) ?** Recommandation : non, la relance est comprise dans l'abonnement ([analyse](https://claude.ai/artifact/83PQNgyKivUAFLPegCVxBi), D-208).
 - **En premier : appeler les trois caves** (D-190), la Cave du Portail d'abord (recommandé). [Trame de l'appel et du rendez-vous](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto).
-- **Suivi des erreurs avec Sentry** (un nouveau prestataire) : oui ou non ? Tout est prêt et éteint dans la [PR 234](https://github.com/EnCave-organization/EnCave/pull/234), qui attend ta réponse. Recommandation : oui, avant la première cave, car ensuite il faut prévenir les caves 30 jours avant (D-159).
 - **Pilote** ([[pilote]]) : le délai de réponse le samedi, les critères de réussite, l'accord de pilote (les délais proposés sont ceux de D-159).
 - **Page d'accueil, offre et prix (29.12.2026, D-185, D-186, D-192) :** la nouvelle page est validée et codée (D-193) ; il reste à fixer le prix après trois vraies conversations de cave (D-190 ; piste : une formule avec l'agent à 99 CHF, [analyse](https://claude.ai/artifact/Xduhi2C3bfbXJEBhRSTcn8)) ; confirmer le retrait du garde-fou 6 et la région (Valais et Suisse romande, ou toute la Suisse). La page est sur encave.ch depuis le 29.12.2026, à la demande de Sam. Avant de donner l'adresse à une cave : les e-mails en réel, sinon elle s'inscrit sans recevoir son code.
 - **La suite EnCave (29.12.2026) :** chez quelle cave faire la première visite, avant le 31 janvier (trois photos de vraies pages, une cuve difficile à vendre) ? [L'analyse détaillée](https://claude.ai/artifact/RaSurWGja4VY8PgYnH5Nvt), après [la vision](https://claude.ai/artifact/KPk8evCxhEj6FHHiprk4Zq). Essais sur des exemples inventés : 106 informations sur 106, 0 fausse écriture sur 40 phrases, exemple officiel d'inventaire juste. Valvin (Valais) suit déjà les cuves : on ne refait pas un logiciel de cave, on relie la cuve aux visiteurs. Rien à coder avant la visite. Un oui renverse « pas de registre de cave » (référence) et touche le garde-fou 6.
@@ -160,6 +160,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 2.1.2027 — Les e-mails en réel sont prêts à basculer
 - Sam veut le réel sur encave.ch seulement. Contrôlé : la production n'a que sa démo (1 cave), le domaine est signé chez Brevo, les réglages Vercel ont encore une seule valeur pour les deux. L'ordre exact est dans [[bascule-reel]], étape 7. `/llms.txt` perd seul sa phrase sur les adresses de test. Attend le oui de Sam.
 
+### 2.1.2027 — Sentry accepté, prêt et éteint
+- Une panne d'écran, chez la cave ou le visiteur, pourra prévenir Sam par e-mail, sans nom ni contact (D-209). Rien ne part avant l'ouverture du compte. PostHog attend cinq caves actives.
+
 ### 2.1.2027 — La v2 s'étend aux clients que la cave a déjà
 - Brief de Sam : relancer les clients sans commande depuis 12 mois, avec un groupe témoin. Placé après la vente après la visite, essai à la main prêt, envoi après le oui du juriste (D-208, H-57). Liste du juriste réunie en une page. La commission attend le choix de Sam.
 
@@ -169,14 +172,11 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 2.1.2027 — Visiteurs de passage : rien ne se perd, rien ne compte deux fois
 - Réseau coupé ou connexion expirée : le groupe écrit reste à l'écran et n'est compté qu'une fois. Pareil pour une personne ajoutée à l'équipe. Dans « Nouvelle réservation », l'heure envoyée ne saute plus à la suivante (D-204).
 
-### 2.1.2027 — Docs à jour
-- Documentation comparée aux décisions D-160 à D-202, au code, à GitHub et à Vercel. Les règles D-198 à D-202 entrent dans la référence ; les consignes de Sam pour Instagram dans la fiche de l'agent (D-203).
-- Déjà fait, retiré de la liste de Sam : branches effacées après un merge, `main` protégée.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
-- 1.1.2027 — Un remboursement renvoyé après une coupure, ou fait par deux collègues, ne part plus deux fois (D-202).
+- 2.1.2027 — Documentation comparée aux décisions D-160 à D-202, au code, à GitHub et à Vercel ; les règles D-198 à D-202 entrent dans la référence, les consignes Instagram de Sam dans la fiche de l'agent (D-203).
+- 1.1.2027 — Un remboursement renvoyé, ou fait par deux collègues, est refusé, et une demande suit sa réservation qui tient (D-202).
 - 1.1.2027 — « Cave » ou « carnotzet », plus jamais « caveau », dans l'application, les messages et les films (D-201) ; la démo de production se corrige à la prochaine mise en production.
 - 1.1.2027 — Connexion expirée : le texte écrit ne se perd plus ; une demande déjà inscrite montre sa réservation (D-200). Premier « Registre des caves » : Domaine Tsallin, Clos de Tsampéhro et Cave des Deux Crêtes vérifiés à la main à l'inscription (D-125) ; le contrôle lit les adresses hors `.ch`.
 - 30 et 31.12.2026 — « Nouvelle réservation » par événement (D-197) et horaires en une phrase, à vérifier avec la première cave ; « Sur ton site » dans le menu ; réseau coupé, la saisie reste (D-198) ; une demande inscrite est réglée (D-199) ; premier « Casseur d'app », trois défauts corrigés.

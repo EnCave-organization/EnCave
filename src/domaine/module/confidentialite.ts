@@ -39,6 +39,7 @@ const TEXTES: Record<Langue, Textes> = {
       "La cave vous envoie des nouvelles seulement si vous l'avez accepté.",
       "Aucune donnée n'est vendue ni utilisée pour de la publicité. Une cave ne voit jamais les réservations ni les visiteurs d'une autre.",
       "Pour limiter les abus, EnCave garde votre adresse IP seulement sous forme d'empreinte. L'hébergeur tient aussi ses propres journaux techniques.",
+      "Si une page tombe en panne, EnCave reçoit un rapport technique : la page, l'erreur et le type d'appareil. Ni votre nom, ni votre contact, ni vos messages.",
     ],
     ia: "L'intelligence artificielle",
     iaLignes: [
@@ -73,6 +74,7 @@ const TEXTES: Record<Langue, Textes> = {
       "Neuigkeiten schickt Ihnen der Weinkeller nur, wenn Sie zugestimmt haben.",
       "Daten werden weder verkauft noch für Werbung verwendet. Ein Weinkeller sieht nie die Buchungen oder Gäste eines anderen.",
       "Zum Schutz vor Missbrauch speichert EnCave Ihre IP-Adresse nur als Prüfwert (Hash). Der Hosting-Anbieter führt zudem eigene technische Protokolle.",
+      "Fällt eine Seite aus, erhält EnCave einen technischen Bericht: die Seite, den Fehler und die Art des Geräts. Weder Ihren Namen noch Ihre Kontaktdaten oder Nachrichten.",
     ],
     ia: "Künstliche Intelligenz",
     iaLignes: [
@@ -107,6 +109,7 @@ const TEXTES: Record<Langue, Textes> = {
       "The cellar only sends you news if you have agreed to it.",
       "No data is sold or used for advertising. A cellar never sees another cellar's bookings or visitors.",
       "To limit abuse, EnCave stores your IP address only as a hash. The hosting provider also keeps its own technical logs.",
+      "If a page breaks, EnCave receives a technical report: the page, the error and the type of device. Not your name, contact details or messages.",
     ],
     ia: "Artificial intelligence",
     iaLignes: [

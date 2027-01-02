@@ -30,7 +30,7 @@ export default function PageConfidentialite() {
           <strong>Le registre des caves.</strong> Des informations déjà publiques sur les caves du Valais (nom, commune, site), pour préremplir l&apos;inscription et vérifier qui ouvre une cave.
         </li>
         <li>
-          <strong>La technique.</strong> Pour limiter les abus, notre base garde les adresses IP seulement sous forme d&apos;empreinte. Notre hébergeur tient aussi ses propres journaux techniques.
+          <strong>La technique.</strong> Pour limiter les abus, notre base garde les adresses IP seulement sous forme d&apos;empreinte. Notre hébergeur tient aussi ses propres journaux techniques. Si un écran tombe en panne, un rapport part chez Sentry : la page, l&apos;erreur et le type d&apos;appareil. Ni nom, ni contact, ni message, et l&apos;adresse IP n&apos;y est pas inscrite.
         </li>
       </ul>
       <p>Aucune donnée n&apos;est vendue ni utilisée pour de la publicité. Une cave ne voit jamais les réservations ni les visiteurs d&apos;une autre.</p>

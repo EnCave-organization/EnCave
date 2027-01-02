@@ -1513,3 +1513,15 @@ maj: 2027-01-02
 **Précise :** D-187, D-188 et D-190 ; avance une part d'E12 et d'E17.
 **Décidé par :** Sam (l'ajout, l'ordre, le groupe témoin, point 7), agent (place, seuils, points 4 à 6)
 **Statut :** active
+
+## D-209 · 2.1.2027 · Sentry prévient Sam quand un écran plante
+**Décision :**
+1. EnCave prend Sentry, formule gratuite, données à Francfort, pour signaler les pannes du serveur et du navigateur. Il s'ajoute à la politique de confidentialité, datée du 2.1.2027.
+2. Seules les erreurs partent, reconstruites champ par champ : ni nom, ni contact, ni message, ni enregistrement d'écran. Sentry se charge à la première erreur seulement.
+3. Rien ne part tant que `NEXT_PUBLIC_SENTRY_DSN` n'est pas posée, et une adresse hors d'Europe arrête le build. Mode d'emploi : [[technique/suivi-erreurs]].
+4. PostHog attend cinq caves actives, ou une question sur les visiteurs que la base ne sait pas résoudre.
+**Pourquoi :** la « Garde du soir » lit les erreurs du serveur une fois par jour, et une panne dans le téléphone d'un visiteur ne se voyait nulle part. Un nouveau prestataire s'annonce 30 jours avant aux caves (D-159) : aucune vraie cave n'utilise encore EnCave, personne n'est à prévenir.
+**Alternatives écartées :** PostHog pour les erreurs aussi (environ 120 Ko par page contre 2) ; les alertes de Vercel (elles comparent à un trafic qu'on n'a pas, et demandent une option payante) ; rester à la garde du soir.
+**Limites :** un nom écrit sans guillemets dans le texte d'une erreur passerait. L'envoi des lignes de code n'a pas encore été essayé avec un vrai compte.
+**Décidé par :** Sam pour prendre Sentry ; agent pour la manière et pour PostHog.
+**Statut :** active

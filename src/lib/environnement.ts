@@ -43,6 +43,11 @@ export function erreursReglages(env: Env): string[] {
     // Sinon le build prépare une base et l'application en sert une autre.
     erreurs.push("DATABASE_URL et DATABASE_URL_UNPOOLED ne mènent pas à la même base.");
   }
+  const sentry = env.NEXT_PUBLIC_SENTRY_DSN?.trim();
+  if (sentry && !URL.parse(sentry)?.hostname.endsWith(".de.sentry.io")) {
+    // La région se choisit à l'ouverture du compte, sans retour possible : la politique de confidentialité promet Francfort.
+    erreurs.push("NEXT_PUBLIC_SENTRY_DSN ne mène pas à la région européenne de Sentry (adresse en « .de.sentry.io »).");
+  }
   if (voulu === "production" && env.ENCAVE_DEMO === "oui") {
     erreurs.push("ENCAVE_DEMO est à « oui » en production : retire-la. La démo privée se règle avec ENCAVE_DEMO_SLUG et ENCAVE_DEMO_EMAIL.");
   }

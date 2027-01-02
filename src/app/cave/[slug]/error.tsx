@@ -4,10 +4,12 @@
  * le menu de la cave reste, avec un message clair et un bouton pour réessayer.
  */
 import { useEffect } from "react";
+import { signaler } from "@/lib/erreurs/navigateur";
 
 export default function Erreur({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    void signaler(error);
   }, [error]);
   // Un geste envoyé sans réseau : l'écran n'est pas en panne, et le geste est peut-être passé.
   const reseau = error instanceof TypeError && /fetch|load failed|network/i.test(error.message);
