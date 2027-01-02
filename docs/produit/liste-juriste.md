@@ -24,7 +24,7 @@ maj: 2027-01-02
 9. **Le fichier clients.** Il reste celui de la cave. Quel est le rôle d'EnCave (sous-traitant au sens de la loi sur la protection des données ?), et que faut-il écrire dans l'accord de pilote : usage, durée, effacement, interdiction de s'en servir pour une autre cave ?
 10. **La vente à distance.** Le point 5 vaut aussi pour ces commandes.
 11. **Ne pas écrire à un client sur cinq**, pour comparer : faut-il l'indiquer quelque part ?
-12. **Notre page de confidentialité** dit « Aucune donnée n'est vendue ni utilisée pour de la publicité ». Que faut-il y changer avant la vente après la visite et la relance ? Un changement important s'annonce aux caves 30 jours avant (D-159).
+12. **Nos pages de confidentialité**, celle d'EnCave et celle du visiteur en trois langues, disent « Aucune donnée n'est vendue ni utilisée pour de la publicité ». Que faut-il y changer avant la vente après la visite et la relance ? Un changement important s'annonce aux caves 30 jours avant (D-159).
 
 ## Seulement si Sam retient une commission
 13. Être payé au pourcentage sur du vin fait-il d'EnCave un intermédiaire dans la vente d'alcool, avec une autorisation à demander ?
