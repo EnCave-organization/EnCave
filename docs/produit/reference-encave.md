@@ -399,7 +399,7 @@ Objectif : chaque réservation laisse un contact ; EnCave aide la cave à s'en s
 
 | # | Epic | Périmètre |
 | --- | --- | --- |
-| E12 | Fichier visiteurs | Tous les contacts, leur langue, leurs visites, leur accord ; import du fichier Excel existant ; groupes (particuliers, restaurants, entreprises) |
+| E12 | Fichier visiteurs | Tous les contacts, leur langue, leurs visites, leur accord ; import du fichier Excel existant (cette part avance dans la v2, après essai, D-208) ; groupes (particuliers, restaurants, entreprises) |
 | E13 | Newsletter | Rédigée par l'IA en français et en allemand à partir d'un vocal ; envoyée depuis EnCave ; connecteur Mailchimp pour les caves qui l'utilisent |
 | E14 | Promotion des événements | Un événement créé produit le post Instagram et Facebook, l'invitation aux anciens visiteurs et la mise à jour de la fiche Google |
 | E15 | Bons cadeaux | Vente en ligne d'un bon pour une offre, code unique, utilisation à la réservation |
@@ -411,7 +411,7 @@ Objectif : montrer ce qu'une dégustation rapporte, et relancer au bon moment.
 | # | Epic | Périmètre |
 | --- | --- | --- |
 | E16 | Connecteur boutique | WooCommerce d'abord (36 % des caves), puis Wix Stores et Shopify : vins, prix, commandes, rattachés au visiteur |
-| E17 | Relance d'achat | Une part avance dans la v2, après essai (D-188), puis pour les clients que la cave a déjà (D-206). Message personnalisé selon ce que le visiteur a goûté ou acheté (« la nouvelle Petite Arvine est sortie ») |
+| E17 | Relance d'achat | Une part avance dans la v2, après essai (D-188), puis pour les clients que la cave a déjà (D-208). Message personnalisé selon ce que le visiteur a goûté ou acheté (« la nouvelle Petite Arvine est sortie ») |
 | E18 | Statistiques | Remplissage, chiffre d'affaires par offre et par canal, ventes après visite, visiteurs qui reviennent. Le bilan du mois (E4.8) en montre une petite partie dès le rang 1 |
 
 ### Rang 5 — Bureau complet

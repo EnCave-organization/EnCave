@@ -52,7 +52,7 @@ maj: 2027-01-02
 - [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les trois fichiers de « Mes données » ouverts dans son Excel (D-163, D-169).
 
 **Sam**
-- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178). Et les trois questions sur les bouteilles, à la fin de [l'essai à la main](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT) (D-187), puis celles sur ses clients actuels, dans [la trame](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto) (D-206).
+- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178). Et les trois questions sur les bouteilles, à la fin de [l'essai à la main](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT) (D-187), puis celles sur ses clients actuels, dans [la trame](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto) (D-208).
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée, ouvrir la page de la cave comme un visiteur, réserver « Dégustation des cépages autochtones » le mercredi 6 janvier à 15 h, puis la retrouver dans Réservations. Avant le 5 janvier, la démo affiche sans doute « Fêtes de fin d'année » : c'est normal, elle date d'avant la correction (PR 227). L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. La correction de `/api/etat` est sur encave.ch depuis le 29.12.2026 : rien ne bloque plus.
@@ -67,7 +67,7 @@ maj: 2027-01-02
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
-- **Une commission sur les relances de clients (brief du 1.1.2027) ?** Recommandation : non, la relance est comprise dans l'abonnement ([analyse](https://claude.ai/artifact/83PQNgyKivUAFLPegCVxBi), D-206).
+- **Une commission sur les relances de clients (brief du 1.1.2027) ?** Recommandation : non, la relance est comprise dans l'abonnement ([analyse](https://claude.ai/artifact/83PQNgyKivUAFLPegCVxBi), D-208).
 - **En premier : appeler les trois caves** (D-190), la Cave du Portail d'abord (recommandé). [Trame de l'appel et du rendez-vous](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto).
 - **Le dépôt GitHub est public** (constaté le 27.12.2026) : code, stratégie et fiches des caves sont lisibles par tous, et tout compte GitHub peut télécharger les sauvegardes chiffrées de la base. Recommandation : le passer en privé avant la première cave, juste après Vercel Pro (le plan gratuit ne déploie pas un dépôt privé d'organisation).
 - **Suivi des erreurs avec Sentry** (un nouveau prestataire) : oui ou non ? Tout est prêt et éteint dans la [PR 234](https://github.com/EnCave-organization/EnCave/pull/234), qui attend ta réponse. Recommandation : oui, avant la première cave, car ensuite il faut prévenir les caves 30 jours avant (D-159).
@@ -158,7 +158,7 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
 ### 2.1.2027 — La v2 s'étend aux clients que la cave a déjà
-- Brief de Sam : relancer les clients sans commande depuis 12 mois, avec un groupe témoin. Placé après la vente après la visite, essai à la main prêt (D-206, H-57). Liste du juriste réunie en une page. La commission attend le choix de Sam.
+- Brief de Sam : relancer les clients sans commande depuis 12 mois, avec un groupe témoin. Placé après la vente après la visite, essai à la main prêt (D-208, H-57). Liste du juriste réunie en une page. La commission attend le choix de Sam.
 
 ### 2.1.2027 — EnCave face aux factures surprises
 - Contrôle demandé par Sam après une vidéo : base cloisonnée, aucun SMS, pages utilisables au clavier. Dictée, traductions et messages collés ont maintenant une limite par heure et par cave (D-205). Deux noms d'écran corrigés pour les lecteurs d'écran.

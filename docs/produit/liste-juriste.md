@@ -17,16 +17,17 @@ maj: 2027-01-02
 4. La fiche d'accord remplie par le visiteur : est-elle assez claire pour lui proposer du vin ensuite ?
 5. La cave a-t-elle besoin d'une autorisation valaisanne pour livrer du vin commandé à distance ? Selon [le canton](https://www.vs.ch/web/sict/lhr), la dispense du producteur vaut pour la vente de sa propre récolte, dans les locaux de son exploitation.
 
-## Avant d'écrire aux clients que la cave a déjà (D-206)
+## Avant d'écrire aux clients que la cave a déjà (D-208)
 6. **Écrire sans accord préalable.** La [LCD, art. 3, al. 1, let. o](https://www.fedlex.admin.ch/eli/cc/1988/223_223_223/fr) (état au 1.1.2025) l'admet si la cave a reçu l'adresse lors d'une vente, si elle a indiqué au client qu'il pouvait s'opposer, et si la publicité porte sur ses propres produits analogues. Comment le vérifier, cave par cave ? Que faire d'un vieux fichier où rien ne le prouve ? L'art. 23 prévoit une peine, sur plainte, pour qui enfreint la loi intentionnellement.
 7. **Le message.** Il nomme la cave comme émettrice et offre un refus simple et gratuit. Répondre « stop » suffit-il, ou faut-il un lien ?
 8. **Un client présent des deux côtés.** S'il a réservé par EnCave sans cocher l'accord, on ne lui écrit pas, même s'il est dans le fichier de la cave : EnCave lui a promis « aucune publicité sans votre accord ». Cette règle suffit-elle ?
 9. **Le fichier clients.** Il reste celui de la cave. Quel est le rôle d'EnCave (sous-traitant au sens de la loi sur la protection des données ?), et que faut-il écrire dans l'accord de pilote : usage, durée, effacement, interdiction de s'en servir pour une autre cave ?
 10. **La vente à distance.** Le point 5 vaut aussi pour ces commandes.
 11. **Ne pas écrire à un client sur cinq**, pour comparer : faut-il l'indiquer quelque part ?
+12. **Notre page de confidentialité** dit « Aucune donnée n'est vendue ni utilisée pour de la publicité ». Que faut-il y changer avant la vente après la visite et la relance ? Un changement important s'annonce aux caves 30 jours avant (D-159).
 
 ## Seulement si Sam retient une commission
-12. Être payé au pourcentage sur du vin fait-il d'EnCave un intermédiaire dans la vente d'alcool, avec une autorisation à demander ?
+13. Être payé au pourcentage sur du vin fait-il d'EnCave un intermédiaire dans la vente d'alcool, avec une autorisation à demander ?
 
 ## Plus tard
-- Parler d'une cuve à des visiteurs et encaisser une réservation de bouteilles : [[produit/suite-agents]].
+- Parler d'une cuve à des visiteurs, encaisser une réservation de bouteilles, et la bourse muette du vin en vrac : [[produit/suite-agents]].

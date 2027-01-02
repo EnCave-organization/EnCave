@@ -12,7 +12,7 @@ statut: proposition, à relire par Sam
 > 3. **La v2 est définie** ([[produit/v2]], D-181, D-188) : la vente de bouteilles après la visite, puis l'alerte. Rien ne s'en code avant la première cave ; la vente attend l'essai à la main. Déjà validée : [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 > 5. **La suite, les agents de la cave** ([[produit/suite-agents]], D-191) : encaveur, œnologue, cuve promise. Backlog gardé, rien à coder avant la première visite.
-> 6. **Ajouté par Sam le 1.1.2027 :** relancer les clients que la cave a déjà ([[produit/v2]], D-206). Essai à la main d'abord, code après la vente après la visite.
+> 6. **Ajouté par Sam le 1.1.2027 :** relancer les clients que la cave a déjà ([[produit/v2]], D-208). Essai à la main d'abord, code après la vente après la visite.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
