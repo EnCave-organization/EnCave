@@ -20,7 +20,7 @@ flowchart LR
     T[Touristes de passage]
   end
   subgraph Canaux
-    CV[Caveau, visites, dégustations]
+    CV[Cave, visites, dégustations]
     S[Site et boutique en ligne]
     M[Mails et téléphone]
     W[WhatsApp]

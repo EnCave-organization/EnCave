@@ -31,7 +31,7 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 
 ## Typographie
 
-- Deux familles. `display` (Archivo, graisse 800, élargi à 110 %) pour le titre de l'écran et celui d'une feuille. `ui` (Inter) pour tout le reste.
+- Deux familles. `display` (Archivo, graisse 800, élargi à 110 %) pour le titre de l'écran et celui d'une feuille. `ui` pour tout le reste : Geist dans l'application depuis la refonte du 4.12.2026 (`src/app/globals.css`) ; `tokens.json` dit encore Inter.
 - Sept styles, pas un de plus : `title-page`, `title-panel`, `item`, `body`, `strong`, `small`, `caption`. Tailles fixes, pas de taille fluide.
 - Un seul `title-page` par écran. Un titre de groupe ou de carte est en 14 px gras.
 - Chiffres tabulaires partout où des nombres s'alignent : prix, places, heures.

@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-30
+maj: 2027-01-02
 ---
 
 # Registre des décisions
@@ -585,7 +585,7 @@ maj: 2026-12-30
 **Décision :** (1) La landing affiche les trois formules et leurs prix (D-092), avec les places fondatrices restantes (D-093). (2) Une ligne s'adresse aux petites caves : « Vous êtes seul dans une petite cave, ou vous ne vous y retrouvez pas ? On a quelque chose pour vous. » Elle mène à un contact avec Sam, qui fait une offre au cas par cas. Aucune formule à la réservation n'est publiée. (3) Pas de Stripe Climate. S'il est encore actif sur le compte Stripe d'EnCave (le Checkout annonçait 1 % pour le CO₂ en test), Sam le coupe dans Stripe.
 **Pourquoi :** Sam, 4.12.2026 : « On affiche un truc genre "vous êtes seul vignerons dans une petite cave ou vous ne vous y retrouvez pas, on a qqch pour vous" » et « Le climat, on vire ». La ligne ouvre les petites caves (92 sites sur 224 renvoient vers « sur rendez-vous », un formulaire, un e-mail ou le téléphone) sans casser le message « sans commission » ni fixer trop tôt un prix qu'aucune cave n'a demandé ; les premiers échanges diront quelle offre leur faire. Écartés : une formule publique à la réservation, un Essentiel gratuit limité, Stripe Climate (0,5 ou 1 %).
 **Décidé par :** Sam (affichage des prix confirmé le 4.12.2026 : « on met sur la landing »)
-**Statut :** active
+**Statut :** active, sauf la ligne « petites caves », retirée de la page d'accueil par D-185
 
 ## D-095 · 04.12.2026 · Landing page : maquette animée, vouvoiement, GSAP autorisé pour elle seule
 **Décision :** (1) Maquette de la landing dans `docs/maquettes/landing/` (V2 animée dans `index.html`, V1 gardée dans `index-v1.html`), dessinée par l'agent `ux-ui` avec `high-end-visual-design`. Aperçu : https://claude.ai/artifact/8y2fi4rVS2BRrP3Rs1q4ze. (2) Elle s'adresse aux caves, en français, **au vouvoiement** (l'application garde le tutoiement). Titre : « Vos dégustations se remplissent pendant que vous êtes à la vigne. » La phrase de Sam « Toi à la vigne, tes agents au bureau » est la signature, en bas. (3) Bouton « Ouvrir ma cave » (libre-service), prix de D-092 avec l'interrupteur « prix fondateur » de D-093, ligne des petites caves de D-094, Domaine affiché « Bientôt ». (4) **GSAP 3.13.0 et ScrollTrigger** (environ 46 Ko compressés, version figée avec SRI) sont permis pour la landing seulement : Sam veut « de l'animation à gogo ». L'application n'en charge pas. Tout reste lisible sans GSAP, et rien ne bouge en mouvement réduit. (5) Pas de photo de Sam (son choix), son nom reste dans « Fait à Fully par Sam ». (6) Photos provisoires d'Unsplash, copiées dans `img/`, à remplacer par de vraies terrasses du Valais. (7) Avant la mise en ligne : auteurs des photos notés, polices Archivo et Geist hébergées avec la page (pas d'appel à Google Fonts, nLPD), lien de démo tiré de la configuration et non écrit en dur.
@@ -1391,7 +1391,7 @@ maj: 2026-12-30
 **Remplace :** D-105 ; dans D-098, le point 1 (caves seulement), le point 3 (quatre piliers), le point 4 (un lot par semaine, publié par Sam) et le compte `@encave`. Le but de D-098 reste : des conversations avec des caves (H-23).
 **Précise :** D-136 (tâches à heure fixe), D-095 (tutoiement).
 **Décidé par :** Sam (l'agent, le rythme, les sujets du compte, montrer l'application, l'envoi par Treg sans lui, pas de visage ni de voix) ; agent (autres règles, création et envoi séparés, tutoiement, modèle Opus 5.6, bureau)
-**Statut :** active
+**Statut :** active, sauf l'envoi des stories (point 5), remplacé par D-203
 
 ## D-197 · 30.12.2026 · « Nouvelle réservation » part de l'événement, pas de l'heure
 **Décision :** (1) Sam valide la maquette telle quelle le 29.12.2026 : l'événement, puis une de ses dates, et une phrase à relire au client. (2) « Modifier » prend la même liste de dates, sans la liste d'événements ni la phrase. (3) On écrit « 10 h » dans une phrase qu'on dit, « 10:00 » dans l'agenda, une liste ou un champ ; l'écran de saisie et de modification d'une réservation est tout en « 10 h », sauf la feuille où l'on tape l'heure. (4) Changer d'événement garde le jour seulement si la cave l'a choisi elle-même ; le jour proposé d'office ne se garde pas. (5) Arriver par un autre créneau de l'agenda ouvre une saisie neuve ; revenir au même, sans être passé par un autre, la retrouve.
@@ -1458,4 +1458,16 @@ maj: 2026-12-30
 **Alternatives écartées :** une clé tirée par l'écran, comme pour une offre (elle n'arrête pas deux collègues, ni deux onglets) ; relier la demande à toutes ses réservations par une nouvelle table (une migration pour un cas rare).
 **Précise :** D-198, D-199, D-200.
 **Décidé par :** agent
+**Statut :** active
+
+## D-203 · 2.1.2027 · Instagram : Sam publie les stories, et cinq consignes pour la suite
+**Décision :** consignes données par Sam dans le fil Instagram les 31.12.2026 et 1.1.2027, déjà appliquées par les tâches planifiées, notées ici.
+1. Les stories ne partent plus toutes seules. Le chef de cave les envoie à Sam chaque matin, avec l'autocollant et les réponses ; Sam les publie.
+2. Un réel éducatif tous les deux jours : une anecdote vraie et sourcée sur un cépage ou la vigne du Valais. EnCave parle, jamais au nom de José Vouillamoz.
+3. On ne parle plus d'argent sur le compte : ni montant, ni dépense, ni prix de vente. La portée est une lecture de l'agent : Sam a archivé un post pour cette raison.
+4. La première image d'un réel est pleine, et chaque envoi choisit sa couverture.
+5. Pas de « caveau », même sur un écran filmé (D-201).
+**Pourquoi :** Sam : « Les stories, avant de les poster, il faut que tu m'écrives et puis je mets moi le sondage » (31.12.2026) ; « un réel éducatif chaque 2 jours, comme si tu étais José vouillamoz » ; un post archivé « à cause du fait qu'on parle en dollars et d'argent » ; « il y a beaucoup de réel avec la première frame qui est blanche » (1.1.2027). L'API d'Instagram ne pose pas de sondage.
+**Précise :** D-196, D-201.
+**Décidé par :** Sam (le fond), agent (la manière de faire)
 **Statut :** active

@@ -47,6 +47,9 @@ Penser comme Sam n'est pas décider à sa place. Ne dis jamais « Sam valide » 
 | **Une publication parle de vin et d'EnCave** | « Mais le rapport avec le vin et encave ? Dans tes vidéos, aucun » (29.12.2026, D-196) |
 | **L'image avant le texte** | « Ça marche moins cette vidéo » : un avant/après chargé de phrases (29.12.2026) |
 | **Pas de mot vulgaire dans une publication** | « Dégueulasse faut changer, c'est un peu vulgaires » (29.12.2026) |
+| **Il pose lui-même le sondage des stories** | « Les stories, avant de les poster, il faut que tu m'écrives et puis je mets moi le sondage » (31.12.2026, D-203) |
+| **Pas d'argent dans une publication** | post archivé « à cause du fait qu'on parle en dollars et d'argent » (1.1.2027, D-203) |
+| **La première image d'un réel est pleine** | « il y a beaucoup de réel avec la première frame qui est blanche » (1.1.2027, D-203) |
 | **Les mots du Valais** | « dit pas caveau ici, on dit carnotzet où cave » (1.1.2027, D-201) |
 | **Il ne relit pas tout** | « je vais pas m'amuser à relire et merge toutes les PR » (D-124) |
 
