@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { redirect } from "next/navigation";
+import { AnalyseImpossible } from "@/domaine/demandes/analyse";
+import { TraductionReponseImpossible } from "@/domaine/demandes/traduction";
 import { classerDemande, DemandeRefusee, lireDemande, preparerReponse, recevoirDemande, rouvrirDemande } from "@/db/demandes";
 import { classerSansRepondre, collerMessage, corrigerEnFrancais, ecrireReponse, rouvrir } from "./actions";
 
@@ -47,11 +49,15 @@ it("rouvrir une demande déjà rouverte par un collègue : l'écran ne dit pas q
 it("D-205 — limite de l'heure atteinte : le message collé et les réponses à traduire n'appellent pas l'IA", async () => {
   limite.atteinte = true;
   await collerMessage("c", Object.entries({ canal: "email", contact: "a@example.com", texte: "Bonjour" }).reduce((fd, [k, v]) => (fd.set(k, v), fd), new FormData()));
-  await expect(vi.mocked(recevoirDemande).mock.lastCall![2].analyseur({} as never, {} as never)).rejects.toThrow("Limite atteinte.");
+  const analyse = vi.mocked(recevoirDemande).mock.lastCall![2].analyseur({} as never, {} as never);
+  await expect(analyse).rejects.toThrow("Limite atteinte.");
+  await expect(analyse).rejects.toBeInstanceOf(AnalyseImpossible);
   for (const action of [ecrireReponse, corrigerEnFrancais]) {
     vi.mocked(preparerReponse).mockClear();
     await action("c", "d", null, new FormData());
-    await expect(vi.mocked(preparerReponse).mock.lastCall![3]("Bonjour", "de")).rejects.toThrow("Limite atteinte.");
+    const traduction = vi.mocked(preparerReponse).mock.lastCall![3]("Bonjour", "de");
+    await expect(traduction).rejects.toThrow("Limite atteinte.");
+    await expect(traduction).rejects.toBeInstanceOf(TraductionReponseImpossible);
   }
   expect(vi.mocked(lireDemande)).toHaveBeenCalled();
   limite.atteinte = false;

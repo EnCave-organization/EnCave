@@ -69,6 +69,7 @@ describe("demander", () => {
   it("au-delà de la limite de l'heure, n'appelle plus l'IA", async () => {
     reserverAppelIA.mockResolvedValue(false);
     expect(await demander("trois-murets", [], "Et dimanche ?")).toMatchObject({ erreur: true });
+    expect(reserverAppelIA).toHaveBeenCalledWith("assistant", "c1", 100);
     expect(repondre).not.toHaveBeenCalled();
     expect(noterQuestion).not.toHaveBeenCalled();
   });
