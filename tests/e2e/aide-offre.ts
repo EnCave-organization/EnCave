@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * Choisit une date (« AAAA-MM-JJ ») dans le calendrier maison du back-office (composants/selecteur-date.tsx) :
@@ -75,6 +75,14 @@ export async function creerOffreEnEtapes(
   await expect(lien).toBeVisible();
   const href = (await lien.getAttribute("href"))!;
   return href.split("/offres/")[1];
+}
+
+/**
+ * Choisit la dégustation de la démo dans « Nouvelle réservation ». L'écran propose la première visite encore libre :
+ * le samedi après sa dernière heure, c'est l'offre d'un autre parcours, ouverte le dimanche.
+ */
+export async function choisirDegustation(form: Locator) {
+  await form.getByRole("group", { name: "Événement" }).getByText("Dégustation des cépages autochtones").click();
 }
 
 /** Fermetures de la cave de démonstration (src/db/seed.ts) : fêtes de fin d'année et carnaval. */
