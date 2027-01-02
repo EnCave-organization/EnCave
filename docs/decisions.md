@@ -1505,6 +1505,15 @@ maj: 2027-01-02
 **Décidé par :** Sam (1), agent (2 et 3)
 **Statut :** active
 
+## D-208 · 2.1.2027 · La v2 s'étend aux clients que la cave a déjà, après la vente après la visite
+**Décision :** (1) Relancer les clients sans commande depuis 12 mois entre dans la roadmap juste après le cœur de la v2, qui ne change pas. (2) L'essai à la main se propose dès le premier rendez-vous, mais aucun message ne part avant le oui du juriste (D-190) : 62 clients, 50 messages, 12 tirés au sort sans message pendant 30 jours ([essai](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT)). (3) Les commandes se comptent 30 jours dans les deux groupes. On code si deux caves ont chacune 5 commandes ou plus et une marge en plus d'au moins deux fois le prix d'EnCave, et si, les deux additionnées, les clients relancés commandent deux fois plus souvent que les autres. (4) Pas de groupe témoin dans l'essai sur 30 visites : 6 personnes ne disent rien. (5) Un client qui a dit stop, ou réservé par EnCave sans donner son accord, n'est jamais relancé, même s'il est dans le fichier de la cave. (6) Les points de droit sont réunis dans [[produit/liste-juriste]]. (7) Restent hors de la v2, selon le brief : une place de marché, et un module marketing vendu seul.
+**Pourquoi :** brief de Sam du 1.1.2027. Au début, peu de visiteurs passeront par EnCave, et les quatre agents IA interrogés le 29.12.2026 ([offre étoffée](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr)) mettaient déjà les anciens clients en premier. Sam garde l'ordre : la visite d'abord. Le seuil de 5 sur 50 vient de cet échange. **Limite :** même avec deux caves, 24 clients sans message donnent un indice, et la règle peut passer par chance.
+**Alternatives écartées :** commencer par les anciens clients (contraire au brief) ; attendre la fin de l'essai sur 30 visites pour proposer celui-ci (l'hiver amène peu de visites) ; un groupe témoin assez grand pour prouver (environ 660 clients).
+**À trancher par Sam :** la commission sur ces relances. D-092 (pas de commission sur les réservations) et D-187 (pas de pourcentage sur les ventes) restent actives. Recommandation : non ([analyse](https://claude.ai/artifact/83PQNgyKivUAFLPegCVxBi)).
+**Précise :** D-187, D-188 et D-190 ; avance une part d'E12 et d'E17.
+**Décidé par :** Sam (l'ajout, l'ordre, le groupe témoin, point 7), agent (place, seuils, points 4 à 6)
+**Statut :** active
+
 ## D-209 · 2.1.2027 · Sentry prévient Sam quand un écran plante
 **Décision :**
 1. EnCave prend Sentry, formule gratuite, données à Francfort, pour signaler les pannes du serveur et du navigateur. Il s'ajoute à la politique de confidentialité, datée du 2.1.2027.
