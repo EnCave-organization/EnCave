@@ -1,7 +1,7 @@
-import type { ErrorEvent } from "@sentry/nextjs";
+import { createTransport, defaultStackParser, NodeClient, type ErrorEvent } from "@sentry/nextjs";
 import { DrizzleQueryError } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { codeDe, dejaSignalee, ecranDe, estDuBruit, evenementSur, messageSur } from "./evenement";
+import { codeDe, dejaSignalee, ecranDe, estDuBruit, evenementSur, messageSur, REGLAGES } from "./evenement";
 
 const PRIVE = /Marie|Favre|marie@|079|Jkf8Q2|bonjour|10\.0\.0\.7|secret/i;
 
@@ -36,6 +36,8 @@ describe("Le message", () => {
     `Erreur\nbonjour, je suis Marie Favre`,
     `Texte coupé : "Marie Favre, 079`,
     `valeur 'Marie Favre' refusée`,
+    `"{"nom": Marie Favre}" is not valid JSON`,
+    `Lien refusé : /v/trois-murets/Jkf8Q2_xPz`,
   ])("%s", (m) => expect(messageSur(m)).not.toMatch(PRIVE));
 
   it("garde ce qui sert à corriger", () => {
@@ -63,10 +65,34 @@ it("l'événement part champ par champ : tout ce qui n'est pas prévu reste ici"
   expect(JSON.stringify(sur)).not.toMatch(PRIVE);
   expect(sur.exception!.values![0]).toEqual({ type: "Error", value: "refus de […]", stacktrace: { frames: [
     { filename: "https://encave.ch/_next/static/chunks/a1.js", function: "f", lineno: 1, colno: 2, in_app: true },
-    { filename: "/v/x/[…]", function: undefined, lineno: 3, colno: undefined, in_app: undefined },
   ] } });
   expect(sur.tags).toEqual({ ecran: "/v/x/[…]", origine: "navigateur" });
   expect(sur.debug_meta!.images).toHaveLength(1);
+});
+
+describe("Une vraie erreur de la base, à travers le vrai client de Sentry", () => {
+  // Le message recopie les valeurs, et Sentry prend « at Xxx (…) » pour une ligne de code, même au milieu d'une remarque.
+  it.each([
+    ["On fête le départ de notre avocat Marie Favre (50 ans)\nMerci"],
+    ["Tisch at Marie (079 123 45 67)\nVielen Dank"],
+    ["bonjour\n    at Marie Favre (secret:1:2)\n    at marie@example.com"],
+    ["Apéro at Marie Favre (", "marie@example.com", "079 123 45 67)"],
+  ])("%s", async (...valeurs) => {
+    const envois: string[] = [];
+    const client = new NodeClient({
+      ...REGLAGES, dsn: "https://cle@o1.ingest.de.sentry.io/1", stackParser: defaultStackParser,
+      transport: (o) => createTransport(o, async (q) => { envois.push(String(q.body)); return {}; }),
+    });
+    client.init();
+    const e = new DrizzleQueryError('insert into "reservations" ("remarques") values ($1)', valeurs, new Error("x"));
+    expect(e.stack).toMatch(PRIVE);
+    client.captureException(e);
+    await client.flush(1000);
+    expect(envois).toHaveLength(1);
+    expect(envois[0]).toContain("Failed query");
+    expect(envois[0]).toContain("node_modules");
+    expect(envois[0]).not.toMatch(PRIVE);
+  });
 });
 
 it("le code de la base se lit à travers les causes, jamais un texte", () => {
@@ -77,6 +103,7 @@ it("le code de la base se lit à travers les causes, jamais un texte", () => {
 
 it("le réseau coupé n'est pas une panne d'EnCave", () => {
   for (const m of ["Failed to fetch", "Load failed", "Failed to load chunk /_next/a.js"]) expect(estDuBruit(new TypeError(m))).toBe(true);
+  for (const m of ["Upload failed", "Download failed"]) expect(estDuBruit(new Error(m))).toBe(false);
   expect(estDuBruit(new TypeError("x is not a function"))).toBe(false);
   expect(estDuBruit(null)).toBe(false);
 });

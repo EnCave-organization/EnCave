@@ -9,6 +9,5 @@ export async function envoyer(erreur: unknown, ecran: string, origine: string) {
   const portee = new Scope();
   portee.setTags({ ecran, origine, code: codeDe(erreur) });
   client.captureException(erreur, undefined, portee);
-  // Vercel peut geler la fonction dès la réponse partie : on attend l'envoi, deux secondes au plus.
   await client.flush(2000);
 }

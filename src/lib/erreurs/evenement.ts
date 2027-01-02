@@ -25,26 +25,29 @@ export function messageSur(message: string): string {
     .split(/\r?\n/)[0]
     .split(/\bparams:/)[0]
     .replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, CACHE)
+    .replace(/(^|\s)\/\S+/g, (_, avant: string) => avant + CACHE)
     .replace(/[^\s"'<>()«»]+@[^\s"'<>()«»]+/g, CACHE)
-    .replace(/"[^"]*("|$)|«[^»]*(»|$)|“[^”]*(”|$)|`[^`]*(`|$)/g, CACHE)
+    .replace(/".*"|"[^"]*$|«[^»]*(»|$)|“[^”]*(”|$)|`[^`]*(`|$)/g, CACHE)
     .replace(/(^|[\s(=:,])(?<!reading )'[^']*('|$)/g, `$1${CACHE}`)
     .replace(/=\s*\([^)]*(\)|$)/g, `=${CACHE}`)
     .replace(/\+?\d[\d\s./-]{3,}\d/g, CACHE)
-    .replace(/[\w-]{25,}/g, CACHE)
+    .replace(/[\w-]{25,}|\b(?=[\w-]*\d)(?=[\w-]*[a-z])[\w-]{12,}/gi, CACHE)
     .slice(0, LONGUEUR)
     .trim();
 }
 
-/** Un fichier de l'application garde son nom : Sentry s'en sert pour retrouver la ligne. Le reste est une page, donc une adresse. */
-const fichierSur = (f: string) => (/\/_next\/|\/\.next\/|\/node_modules\/|^node:/.test(f) ? f.split(/[?#]/)[0] : ecranDe(f));
+const FICHIER = /^(https?:\/\/[^\s/]+\/_next\/|\/([^\s]+\/)?(\.next|node_modules)\/|node:)[^\s]+$/;
+const FONCTION = /^((async|new|get|set) )?[\w$.<>?*#[\]-]+( \[as [\w$.]+\])?$/;
+const fichierSur = (f: string) => f.split(/[?#]/)[0];
 
-const ligneSure = ({ filename, function: fonction, lineno, colno, in_app }: StackFrame): StackFrame => ({
-  filename: filename && fichierSur(filename),
-  function: fonction,
-  lineno,
-  colno,
-  in_app,
-});
+/**
+ * Seules les vraies lignes de code partent. Sentry relit la pile entière, message compris : une remarque de visiteur
+ * « … avocat Marie Favre (50 ans) », recopiée par la base, y passait pour une fonction « Marie Favre » (relecture du 2.1.2027).
+ */
+const lignesSures = (lignes: StackFrame[] = []): StackFrame[] =>
+  lignes.flatMap(({ filename, function: fonction, lineno, colno, in_app }) =>
+    filename && lineno && FICHIER.test(filename) ? [{ filename: fichierSur(filename), function: fonction && FONCTION.test(fonction) ? fonction : "?", lineno, colno, in_app }] : [],
+  );
 
 const ETIQUETTES = ["ecran", "origine", "code", "navigateur"];
 
@@ -62,11 +65,13 @@ export function evenementSur(e: ErrorEvent): ErrorEvent {
       values: e.exception?.values?.map((x) => ({
         type: x.type,
         value: x.value && messageSur(x.value),
-        stacktrace: x.stacktrace && { frames: x.stacktrace.frames?.map(ligneSure) },
+        stacktrace: x.stacktrace && { frames: lignesSures(x.stacktrace.frames) },
       })),
     },
     debug_meta: e.debug_meta && {
-      images: e.debug_meta.images?.filter((i) => i.type === "sourcemap").map((i) => ({ type: "sourcemap", code_file: fichierSur(i.code_file), debug_id: i.debug_id })),
+      images: e.debug_meta.images?.flatMap((i) =>
+        i.type === "sourcemap" && i.code_file && FICHIER.test(i.code_file) ? [{ type: "sourcemap" as const, code_file: fichierSur(i.code_file), debug_id: i.debug_id }] : [],
+      ),
     },
   };
 }
@@ -82,10 +87,10 @@ export function codeDe(erreur: unknown): string | undefined {
 /** Le réseau coupé à la vigne ou une page quittée : rien à corriger, et de quoi noyer les vraies erreurs. */
 export function estDuBruit(erreur: unknown): boolean {
   const { name = "", message = "" } = (erreur ?? {}) as { name?: string; message?: string };
-  return /AbortError|ResponseAborted|ChunkLoadError/.test(name) || /failed to fetch|load failed|networkerror|network connection was lost|failed to load chunk|dynamically imported module/i.test(message);
+  return /AbortError|ResponseAborted|ChunkLoadError/.test(name) || /failed to fetch|\bload failed|networkerror|network connection was lost|failed to load chunk|dynamically imported module/i.test(message);
 }
 
-/** Une même erreur part une fois par dix minutes : une page cassée très visitée ne vide pas le quota du mois. */
+/** Par serveur et par navigateur, une même erreur part une fois par dix minutes : une page cassée très visitée ne vide pas le quota du mois. */
 const PAUSE = 10 * 60_000;
 const vues = new Map<string, number>();
 export function dejaSignalee(erreur: unknown, ecran: string, maintenant = Date.now()): boolean {
@@ -100,7 +105,7 @@ export function dejaSignalee(erreur: unknown, ecran: string, maintenant = Date.n
 
 /** Les mêmes réglages au serveur et au navigateur. Tout ce que Sentry peut relever de lui-même est coupé, avant même `evenementSur`. */
 export const REGLAGES = {
-  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN?.trim(),
   environment: process.env.NEXT_PUBLIC_ENCAVE_ENV || "local",
   release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
   integrations: [],

@@ -20,8 +20,8 @@ maj: 2027-01-02
 - **Part :** le type et le message de l'erreur, nettoyé ; les lignes de code traversées ; l'écran, sans identifiant ni jeton ; le code de la base ; « Safari, iPhone ou iPad » ; dev ou production ; la version.
 - **Ne part pas :** noms, e-mails, téléphones, messages, formulaires, cookies, en-têtes, paramètres d'adresse, liens personnels, valeurs des requêtes, clics, enregistrement d'écran. EnCave demande aussi à Sentry de ne pas déduire l'adresse IP.
 - **Limite :** le message est nettoyé par des règles (guillemets, e-mails, numéros, adresses). Un nom écrit sans guillemets dans le texte d'une erreur passerait : n'écris jamais une donnée de visiteur dans `new Error(…)`.
-- **Laissé de côté :** réseau coupé, page quittée, extension du navigateur. Une même erreur part une fois par dix minutes et par écran, donc le compteur de Sentry est un minimum.
-- **Pas vu :** une erreur que le code rattrape lui-même (un e-mail refusé, un remboursement à refaire). La tâche du soir et la « Garde du soir » s'en chargent.
+- **Laissé de côté :** réseau coupé, page quittée, extension du navigateur. Une session expirée aussi. Une même erreur part une fois par dix minutes et par écran, pour chaque serveur et chaque navigateur, donc le compteur de Sentry est un minimum.
+- **Pas vu :** une erreur que le code rattrape lui-même (un e-mail refusé, un remboursement à refaire), ni un envoi resté sans réponse : si Vercel coupe la fonction, la cave lit « Un problème est survenu de notre côté » et Sentry n'en sait rien. La tâche du soir et la « Garde du soir » s'en chargent.
 
 Le code : `src/lib/erreurs/`, `src/instrumentation.ts` (serveur), `src/instrumentation-client.ts` et les `error.tsx` (navigateur).
 
