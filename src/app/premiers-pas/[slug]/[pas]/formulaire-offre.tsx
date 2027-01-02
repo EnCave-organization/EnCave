@@ -174,7 +174,7 @@ export function FormulaireOffre({ slug, modeles, depart, dictee, horaires, aReli
                 </li>
               ))}
             </ul>
-            {change && <p>Ce que tu as changé plus haut ne suit pas sur la fiche : refais-le là-bas.</p>}
+            {change && <p className="pas-relire-note">Ce que tu as changé plus haut ne suit pas sur la fiche : refais-le là-bas.</p>}
             <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/offres/${depart.offreId}`}>
               Corriger sur la fiche
             </Lien>
