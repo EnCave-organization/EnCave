@@ -35,7 +35,7 @@ maj: 2027-01-02
 
 **Agents**
 - [ ] **Avant la première cave pilote** : ce qui reste de [[pilote]]. Les six corrections de la table ronde sont faites ; restent celles du pack (file « pack premières caves »). Pour le reste, la surveillance, la restauration d'essai et le relevé de départ attendent Sam ou la cave.
-- [ ] **Correctifs du test de Sam (28.12.2026)** : faits (D-179, D-180, D-194, D-197). Restent [le parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC), un second test court pour Sam, à préparer, et l'aide qui répond à tout, à rouvrir par lui ([[produit/prochains-sujets]], « Écarté »).
+- [ ] **Correctifs du test de Sam (28.12.2026)** : faits (D-179, D-180, D-194, D-197). Restent un second test court pour Sam, à préparer, et l'aide qui répond à tout, à rouvrir par lui ([[produit/prochains-sujets]], « Écarté »).
 - [ ] **Les deux files des codeurs** (D-166), en tête de [[produit/prochains-sujets]] : « pack premières caves », prioritaire, et « projet », la suite. La suite est la v2 ([[produit/v2]], D-181) : rien à coder avant les retours de la première cave.
 - [ ] **Avant qu'une cave parte (D-164)** : essayer `pnpm cave:fermer` sur une branche Neon, avec la restauration d'essai, jamais avec le jeton des photos de production ([[technique/infrastructure]]).
 - [ ] **Domaines du registre (D-125)** : contrôle mensuel fait par la routine « Registre des caves » (D-136). À lancer aussi à la main avant chaque import : `pnpm registre:domaines --reseau`.
@@ -56,6 +56,7 @@ maj: 2027-01-02
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée, ouvrir la page de la cave comme un visiteur, réserver « Dégustation des cépages autochtones » le mercredi 6 janvier à 15 h, puis la retrouver dans Réservations. Avant le 5 janvier, la démo affiche sans doute « Fêtes de fin d'année » : c'est normal, elle date d'avant la correction (PR 227). L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. La correction de `/api/etat` est sur encave.ch depuis le 29.12.2026 : rien ne bloque plus.
+- [ ] **Faire faire le [parcours d'une personne novice](https://claude.ai/artifact/8Kxm8q4GXQPmZ5RHrSWcNC)** sur le dev, puis dire dans le fil jusqu'à quelle mission elle est allée.
 - [ ] **Confirmer Vercel Pro** : Vercel affiche l'équipe en Pro (vu le 27.12.2026 et le 2.1.2027). Dans « Billing », vérifier que ce n'est pas un essai.
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
