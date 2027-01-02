@@ -164,6 +164,31 @@ test("visiteurs de passage : la saisie reste, le second essai ne compte pas le g
   await suivant.getByText("Allemand").click();
   await suivant.getByRole("button", { name: "Ajouter et cocher l'arrivée" }).click();
   await expect(groupes.filter({ visible: true })).toHaveCount(2);
+  await expect(coupure(page).filter({ visible: true })).toHaveCount(0);
+});
+
+test("visiteurs de passage : nombre changé après la coupure, l'écran montre le premier groupe sous les yeux avant d'ajouter l'autre", async ({ page }) => {
+  const nom = `Changé ${marque}`;
+  // Le clavier du téléphone prend une partie de la hauteur.
+  await page.setViewportSize({ width: 390, height: 550 });
+  await page.goto(`${CAVE}/aujourdhui`);
+  const bloc = page.locator("section.slot").filter({ has: page.getByText("Ajouter des visiteurs sans réservation") }).last();
+  const ajouter = bloc.getByRole("button", { name: "Ajouter et cocher l'arrivée" });
+  const groupes = page.getByRole("link", { name: nom }).filter({ visible: true });
+  await bloc.getByText("Ajouter des visiteurs sans réservation").click();
+  await bloc.getByLabel("Nom (facultatif)").fill(nom);
+  await perdreLaReponse(page);
+  await ajouter.click();
+  await expect(coupure(page)).toBeInViewport();
+  await bloc.getByLabel("Combien de personnes").fill("4");
+  await ajouter.evaluate((b) => b.scrollIntoView({ block: "center" }));
+  await ajouter.click();
+  const texte = bloc.getByText(`Ton premier envoi était arrivé : ${nom}, 2 personnes`);
+  await expect(texte).toBeInViewport({ ratio: 1 });
+  await expect(bloc.getByLabel("Combien de personnes")).toHaveValue("4");
+  await ajouter.click();
+  await page.waitForURL(/fait=passage/);
+  await expect(groupes).toHaveCount(2);
 });
 
 test("équipe : connexion expirée, la personne écrite reste", async ({ page, context }) => {

@@ -72,7 +72,11 @@ it("sans réponse, puis l'heure proposée d'office se remplit : elle reste, et l
   // Un collègue a pris les places pendant la coupure.
   rerender(vue(0));
   expect(document.querySelector("[name=heure]")).toHaveValue("10:00");
-  envoyer();
+  // L'écran dit que c'est plein ; la cave inscrit quand même, par le vrai bouton.
+  const bouton = screen.getByRole("button", { name: "Enregistrer" });
+  expect(bouton).toBeDisabled();
+  fireEvent.click(screen.getByLabelText("Inscrire quand même"));
+  fireEvent.click(bouton);
   await vi.waitFor(() => expect(enregistrer).toHaveBeenCalledTimes(2));
   expect(vi.mocked(enregistrer).mock.calls.map((c) => [c[2].get("date"), c[2].get("heure")])).toEqual([[date, "10:00"], [date, "10:00"]]);
 });

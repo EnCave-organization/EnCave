@@ -148,6 +148,10 @@ describe("E7.6 — visiteurs sans réservation", () => {
     expect(e).toBeInstanceOf(PremierEnvoiArrive);
     expect([e.reservationId, e.message]).toEqual([un.id, MESSAGES_JOUR.premierEnvoi.replace("{groupe}", () => `Couple $& de Berne, 3 personnes, ${heureParlee("10:00")}`)]);
     expect(await compter()).toBe(1);
+    // Un collègue corrige le groupe entre-temps : renvoyé tel quel, c'est toujours le même.
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ adultes: 4, heure: "11:00" }).where(eq(reservations.id, un.id)), b);
+    expect((await ajouterSansReservation(cave, s, b)).id).toBe(un.id);
+    expect(await compter()).toBe(1);
     await ajouterSansReservation(cave, { ...s, personnes: 5, cleSoumission: crypto.randomUUID() }, b);
     expect(await compter()).toBe(2);
     expect(await refus(ajouterSansReservation(cave, { ...s, cleSoumission: "x" }, b))).toBe(MESSAGES_RESERVATION.action);

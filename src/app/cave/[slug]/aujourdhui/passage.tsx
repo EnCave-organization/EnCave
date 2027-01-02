@@ -1,6 +1,6 @@
 "use client";
 /** E7.6 — Ajouter des visiteurs sans réservation. Sans réponse (réseau, connexion expirée), la saisie reste ; réessayer ne compte jamais le groupe deux fois. */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { AttenteEnvoi } from "@/composants/attente";
 import { FormulaireGarde, lireCoupure } from "@/composants/coupure";
@@ -17,6 +17,11 @@ export function Passage({ slug, offreId, heure, places, cleSoumission }: Props) 
   const [cle, setCle] = useState(cleSoumission);
   const [ajouts, setAjouts] = useState(0);
   const [premier, setPremier] = useState<{ message: string; reservationId: string } | null>(null);
+  /** Au téléphone, l'avertissement naît au-dessus de l'écran : sans l'y amener, rien ne semble s'être passé, et un second toucher ajouterait le groupe. */
+  const avertissement = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    avertissement.current?.scrollIntoView?.({ block: "center" });
+  }, [premier]);
 
   async function envoyer(fd: FormData) {
     setPremier(null);
@@ -41,7 +46,7 @@ export function Passage({ slug, offreId, heure, places, cleSoumission }: Props) 
   return (
     <FormulaireGarde dedans action={envoyer} className="form stack-sm">
       {premier && (
-        <div className="banner banner--attention" role="alert">
+        <div className="banner banner--attention" role="alert" ref={avertissement}>
           <Icone icone={AlertTriangle} />
           <span className="t">{premier.message}</span>
           <span className="acts">

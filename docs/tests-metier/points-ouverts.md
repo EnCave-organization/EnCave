@@ -45,6 +45,7 @@ Joué par les deux testeurs sur `scripts/terrain-essai.sh ordinaire`. Les huit p
 | Session expirée, puis reconnexion avec un compte qui n'a pas le droit (accueil) : l'écran dit « un problème de notre côté, réessaie ». Le texte reste (relecture de la PR 258, 1.1) | Formulaires de D-200 | Rare, petit |
 | Une demande inscrite avec une autre offre que celle demandée : le bandeau « Réservation inscrite » nomme l'offre de la demande, avec le bon numéro (relecture de la PR 260, 1.1) | Demande | Rare, petit |
 | Une demande payée en ligne dont le délai expire, alors que la cave avait noté une deuxième réservation exprès : l'écran propose encore « Inscrire ». Toucher 10 h montre la deuxième, à 15 h, et dit « inscrite » ; rien n'est ajouté. Piste : dans `liberer`, relier tout de suite la demande à celle qui tient (relecture de la PR 260, lu dans le code, 1.1) | Demande | Très rare, petit |
+| Équipe : réponse perdue, puis « Ajouter » encore. La personne est bien ajoutée, une seule fois, mais l'écran le dit comme un refus : « Cette adresse fait déjà partie de l'équipe » (relecture de la PR 262, 2.1) | Équipe | Rare, petit |
 
 ## Jamais testé
 - Le module sur le site d'une vraie cave, sur Wix et sur WordPress.com, et un logo de cave réel. Sur un WordPress 7.2 installé pour l'essai (26.12.2026), le bouton et le calendrier marchent, réservation comprise ; un compte « Auteur » ne peut pas coller le code, WordPress l'efface sans rien dire.

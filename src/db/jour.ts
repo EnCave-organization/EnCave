@@ -2,6 +2,7 @@
  * E7 — Le jour J : la liste du jour (E7.1), la note après la visite (E7.3), les visiteurs sans réservation (E7.6).
  * Lecture : une transaction, une requête par table (D-057). L'arrivée et l'absence passent par `marquerPresence` (E3).
  */
+import { createHash } from "node:crypto";
 import { and, asc, eq, gt, inArray, or, sql } from "drizzle-orm";
 import { avecCave, estUuid, type Base } from "./client";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
@@ -188,18 +189,20 @@ export function ajouterSansReservation(cave: Cave, s: SansReservation, b?: Base)
   const nom = s.nom.trim().slice(0, REGLES_SUIVI.nomMax) || REGLES_SUIVI.nomSansReservation;
   if (s.cleSoumission !== undefined && !estUuid(s.cleSoumission)) return Promise.reject(new SaisieReservationRefusee(MESSAGES_RESERVATION.action));
   const langue = s.langue as Langue;
+  const empreinte = s.cleSoumission && createHash("sha256").update(JSON.stringify(["passage", s.cleSoumission.toLowerCase(), s.offreId, s.date, s.heure, s.personnes, nom, langue])).digest("hex");
   return avecCave(
     cave.id,
     async (tx) => {
       const deja = s.cleSoumission && (await soumissionPrecedente(tx, cave.id, s.cleSoumission));
       if (deja) {
         const [r] = await tx
-          .select({ offreId: reservations.offreId, date: reservations.date, heure: reservations.heure, adultes: reservations.adultes, enfants: reservations.enfants, langue: reservations.langue, nom: visiteurs.nom })
+          .select({ empreinte: reservations.empreinteSoumission, heure: reservations.heure, adultes: reservations.adultes, enfants: reservations.enfants, nom: visiteurs.nom })
           .from(reservations)
           .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
           .where(eq(reservations.id, deja.id));
+        // Un collègue a pu corriger le groupe depuis : on compare à ce qui avait été envoyé, pas à ce qu'il est devenu.
+        if (r.empreinte === empreinte) return { id: deja.id };
         const n = r.adultes + r.enfants;
-        if (r.offreId === s.offreId && r.date === s.date && r.heure === s.heure && n === s.personnes && r.langue === langue && r.nom === nom) return { id: deja.id };
         throw new PremierEnvoiArrive(MESSAGES_JOUR.premierEnvoi.replace("{groupe}", () => `${r.nom}, ${n} ${n > 1 ? "personnes" : "personne"}, ${heureParlee(r.heure)}`), deja.id);
       }
       const o = await offreVerrouillee(tx, s.offreId);
@@ -212,6 +215,7 @@ export function ajouterSansReservation(cave: Cave, s: SansReservation, b?: Base)
           offreId: o.id,
           annulationGratuiteHeures: o.annulationGratuiteHeures,
           cleSoumission: s.cleSoumission,
+          empreinteSoumission: empreinte,
           visiteurId: v.id,
           date: s.date,
           heure: s.heure,

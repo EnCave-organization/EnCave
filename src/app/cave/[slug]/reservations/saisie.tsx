@@ -246,6 +246,7 @@ function Formulaire({
         const [jour, h] = [String(fd.get("date") ?? ""), String(fd.get("heure") ?? "")];
         if (jour && h) {
           setChoix({ offreId, date: jour });
+          choisirJour(jour);
           setHeure(h);
           setVoulue(true);
         }
