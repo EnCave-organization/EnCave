@@ -1,7 +1,7 @@
 import { createTransport, defaultStackParser, NodeClient, type ErrorEvent } from "@sentry/nextjs";
 import { DrizzleQueryError } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { codeDe, dejaSignalee, ecranDe, estDuBruit, evenementSur, messageSur, REGLAGES } from "./evenement";
+import { codeDe, dejaSignalee, ecranDe, estDuBruit, evenementSur, messageSur, REGLAGES, sansValeurs } from "./evenement";
 
 const PRIVE = /Marie|Favre|marie@|079|Jkf8Q2|bonjour|10\.0\.0\.7|secret/i;
 
@@ -76,6 +76,7 @@ describe("Une vraie erreur de la base, à travers le vrai client de Sentry", () 
     ["On fête le départ de notre avocat Marie Favre (50 ans)\nMerci"],
     ["Tisch at Marie (079 123 45 67)\nVielen Dank"],
     ["bonjour\n    at Marie Favre (secret:1:2)\n    at marie@example.com"],
+    ["Apéro\n    at Marie (/node_modules/marie@example.com:1:2)\n    at Favre (node:favre:1:2)"],
     ["Apéro at Marie Favre (", "marie@example.com", "079 123 45 67)"],
   ])("%s", async (...valeurs) => {
     const envois: string[] = [];
@@ -86,7 +87,7 @@ describe("Une vraie erreur de la base, à travers le vrai client de Sentry", () 
     client.init();
     const e = new DrizzleQueryError('insert into "reservations" ("remarques") values ($1)', valeurs, new Error("x"));
     expect(e.stack).toMatch(PRIVE);
-    client.captureException(e);
+    client.captureException(sansValeurs(e));
     await client.flush(1000);
     expect(envois).toHaveLength(1);
     expect(envois[0]).toContain("Failed query: insert into reservations (remarques)");
@@ -104,6 +105,20 @@ it("une longue lecture garde le nom de sa table, pas la liste de ses colonnes", 
 
 it("une requête sur plusieurs lignes garde sa table et perd ses valeurs", () => {
   expect(messageSur("Failed query: \n  select nom\n  from registre_caves\n  where slug = $1\nparams: Marie Favre\nMerci")).toBe("Failed query: select nom from registre_caves where slug = $1");
+});
+
+it("la pile perd le message recopié, et l'erreur d'origine reste intacte", () => {
+  const e = new TypeError("avocat Marie (/node_modules/favre:1:2)");
+  const avant = e.stack;
+  const copie = sansValeurs(e) as Error;
+  expect(copie).toMatchObject({ name: "TypeError", message: e.message });
+  expect(copie.stack).toMatch(/^TypeError\n\s+at /);
+  expect(copie.stack).not.toMatch(PRIVE);
+  expect(e.stack).toBe(avant);
+  // Safari et Firefox : pas de message en tête, et un message court ne doit rien couper.
+  const safari = Object.assign(new Error("x"), { stack: "max@https://a.ch/_next/x.js:1:2\nb@https://a.ch/_next/y.js:3:4" });
+  expect((sansValeurs(safari) as Error).stack).toBe(safari.stack);
+  expect(sansValeurs("texte")).toBe("texte");
 });
 
 it("le code de la base se lit à travers les causes, jamais un texte", () => {

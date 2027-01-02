@@ -76,6 +76,21 @@ export function evenementSur(e: ErrorEvent): ErrorEvent {
   };
 }
 
+/**
+ * L'erreur telle que Sentry la reçoit : la pile sans le message que le moteur recopie en tête.
+ * Sinon une remarque de visiteur écrite comme une ligne de code passerait pour une vraie ligne (Codex, 2.1.2027).
+ * L'erreur d'origine reste intacte pour le journal. Safari et Firefox ne recopient pas le message : rien à retirer.
+ */
+export function sansValeurs(erreur: unknown): unknown {
+  if (!(erreur instanceof Error)) return erreur;
+  const { name, message, stack = "" } = erreur;
+  const debut = message ? stack.indexOf(message) : -1;
+  const copie = new Error(message);
+  copie.name = name;
+  copie.stack = debut > 0 && /^[^\n@]*: $/.test(stack.slice(0, debut)) ? `${name}${stack.slice(debut + message.length)}` : stack;
+  return copie;
+}
+
 /** Le code d'une erreur de la base ou du réseau (« 23505 », « ECONNREFUSED ») : utile, et sans donnée. */
 export function codeDe(erreur: unknown): string | undefined {
   for (let e = erreur, i = 0; e && typeof e === "object" && i < 4; e = (e as { cause?: unknown }).cause, i++) {

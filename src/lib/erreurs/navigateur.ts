@@ -1,4 +1,4 @@
-import { codeDe, dejaSignalee, ecranDe, estDuBruit, REGLAGES } from "./evenement";
+import { codeDe, dejaSignalee, ecranDe, estDuBruit, REGLAGES, sansValeurs } from "./evenement";
 
 /** Une erreur dans le navigateur d'une cave ou d'un visiteur. Sentry se charge seulement à ce moment-là : une page qui marche ne pèse pas plus. */
 export async function signaler(erreur: unknown) {
@@ -9,7 +9,7 @@ export async function signaler(erreur: unknown) {
   if (estDuBruit(erreur) || dejaSignalee(erreur, ecran)) return;
   try {
     const { client, portee } = await import("./sentry-navigateur");
-    client.captureException(erreur, undefined, portee({ ecran, origine: "navigateur", code: codeDe(erreur), navigateur: navigateurDe(navigator.userAgent) }));
+    client.captureException(sansValeurs(erreur), undefined, portee({ ecran, origine: "navigateur", code: codeDe(erreur), navigateur: navigateurDe(navigator.userAgent) }));
   } catch {
     // Signaler une erreur ne doit jamais en causer une autre.
   }
