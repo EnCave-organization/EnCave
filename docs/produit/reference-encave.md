@@ -411,7 +411,7 @@ Objectif : montrer ce qu'une dégustation rapporte, et relancer au bon moment.
 | # | Epic | Périmètre |
 | --- | --- | --- |
 | E16 | Connecteur boutique | WooCommerce d'abord (36 % des caves), puis Wix Stores et Shopify : vins, prix, commandes, rattachés au visiteur |
-| E17 | Relance d'achat | Une part avance dans la v2, après essai (D-188). Message personnalisé selon ce que le visiteur a goûté ou acheté (« la nouvelle Petite Arvine est sortie ») |
+| E17 | Relance d'achat | Une part avance dans la v2, après essai (D-188), puis pour les clients que la cave a déjà (D-206). Message personnalisé selon ce que le visiteur a goûté ou acheté (« la nouvelle Petite Arvine est sortie ») |
 | E18 | Statistiques | Remplissage, chiffre d'affaires par offre et par canal, ventes après visite, visiteurs qui reviennent. Le bilan du mois (E4.8) en montre une petite partie dès le rang 1 |
 
 ### Rang 5 — Bureau complet

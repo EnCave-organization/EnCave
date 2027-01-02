@@ -52,7 +52,7 @@ maj: 2027-01-02
 - [ ] **Avec la cave pilote** : la page du jour un samedi, le code du module sur son vrai site, les étapes Google et Outlook (H-24), la dictée d'une offre, les trois fichiers de « Mes données » ouverts dans son Excel (D-163, D-169).
 
 **Sam**
-- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178). Et les trois questions sur les bouteilles, à la fin de [l'essai à la main](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT) (D-187).
+- [ ] **Appeler les caves pilotes** dans l'ordre validé (D-148) : Ardévaz, la Cave du Portail, Pierre-Elie Carron. Première question : combien de demandes par mois, et avec quel outil. Demander aussi quelle boîte e-mail elles ouvrent (D-178). Et les trois questions sur les bouteilles, à la fin de [l'essai à la main](https://claude.ai/artifact/CWCfruRpoTMNPdVmskqkFT) (D-187), puis celles sur ses clients actuels, dans [la trame](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto) (D-206).
 - [ ] **Montrer à chaque vigneron ce que les assistants IA disent de sa cave** (D-165), assis avec lui, sans rien lui envoyer : [la page](https://claude.ai/artifact/BazoFWTZDTSav3RUvc1JaN), un onglet par cave. Noter ce qu'il veut corriger.
 - [ ] **Essayer encave.ch après la mise en production du 28.12.2026** : se connecter à la démo privée, ouvrir la page de la cave comme un visiteur, réserver « Dégustation des cépages autochtones » le mercredi 6 janvier à 15 h, puis la retrouver dans Réservations. Avant le 5 janvier, la démo affiche sans doute « Fêtes de fin d'année » : c'est normal, elle date d'avant la correction (PR 227). L'essai du retour en arrière se fait avec un agent ([[produit/prochains-sujets]], ligne 7).
 - [ ] **Alerte si le site tombe** (gratuit, 10 min) : ouvrir le compte, étapes dans [[technique/alerte-panne]]. La correction de `/api/etat` est sur encave.ch depuis le 29.12.2026 : rien ne bloque plus.
@@ -62,11 +62,12 @@ maj: 2027-01-02
 - [ ] **Photo d'une page de carnet inventée** (pari 2 de [[produit/prochains-sujets]]) : dix réservations fictives écrites à la main, jamais un vrai carnet, envoyées dans le fil.
 - [ ] **Application Meta d'EnCave pour WhatsApp** (D-113, gratuit) : étapes et variables dans [[infrastructure]].
 - [ ] **Accès à l'API Google Business Profile** (D-114, gratuit, environ 20 min) : [[acces-api-google-business]], puis écrire « demande Google envoyée ».
-- [ ] **Textes légaux en ligne depuis le 25.12.2026 (D-159), trois points à confirmer :** la localité (« 1926 Fully », déduite), le numéro IDE si tu en as un, et une relecture par un juriste avant de signer avec la première cave. À lui demander aussi : EnCave peut-il ne garder aucun paiement d'une cave partie (D-164) ?
+- [ ] **Textes légaux en ligne depuis le 25.12.2026 (D-159), trois points à confirmer :** la localité (« 1926 Fully », déduite), le numéro IDE si tu en as un, et une relecture par un juriste avant de signer avec la première cave. À lui demander aussi : EnCave peut-il ne garder aucun paiement d'une cave partie (D-164) ? Toute la liste : [[produit/liste-juriste]].
 - [ ] **Instructions du Project** : recoller le texte de `docs/instructions-projet.md`. La version en place cite encore l'ancien repo et `/fin-de-session`.
 
 ## À trancher par Sam
 > Uniquement : vision et garde-fous, dépenses de plus de 10 $, actions externes en son nom (D-012).
+- **Une commission sur les relances de clients (brief du 1.1.2027) ?** Recommandation : non, la relance est comprise dans l'abonnement ([analyse](https://claude.ai/artifact/83PQNgyKivUAFLPegCVxBi), D-206).
 - **En premier : appeler les trois caves** (D-190), la Cave du Portail d'abord (recommandé). [Trame de l'appel et du rendez-vous](https://claude.ai/artifact/K5E1S6EhmuaucuAT1v4Vto).
 - **Le dépôt GitHub est public** (constaté le 27.12.2026) : code, stratégie et fiches des caves sont lisibles par tous, et tout compte GitHub peut télécharger les sauvegardes chiffrées de la base. Recommandation : le passer en privé avant la première cave, juste après Vercel Pro (le plan gratuit ne déploie pas un dépôt privé d'organisation).
 - **Suivi des erreurs avec Sentry** (un nouveau prestataire) : oui ou non ? Tout est prêt et éteint dans la [PR 234](https://github.com/EnCave-organization/EnCave/pull/234), qui attend ta réponse. Recommandation : oui, avant la première cave, car ensuite il faut prévenir les caves 30 jours avant (D-159).
@@ -156,6 +157,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 2.1.2027 — La v2 s'étend aux clients que la cave a déjà
+- Brief de Sam : relancer les clients sans commande depuis 12 mois, avec un groupe témoin. Placé après la vente après la visite, essai à la main prêt (D-206, H-57). Liste du juriste réunie en une page. La commission attend le choix de Sam.
+
 ### 2.1.2027 — EnCave face aux factures surprises
 - Contrôle demandé par Sam après une vidéo : base cloisonnée, aucun SMS, pages utilisables au clavier. Dictée, traductions et messages collés ont maintenant une limite par heure et par cave (D-205). Deux noms d'écran corrigés pour les lecteurs d'écran.
 
@@ -169,12 +173,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 1.1.2027 — Un remboursement ne part plus deux fois
 - Renvoyé après une coupure, ou fait par deux collègues, il est refusé et la fiche montre les montants à jour (D-202). Une demande dont la première réservation est annulée montre celle qui tient.
 
-### 1.1.2027 — « Cave » ou « carnotzet », plus jamais « caveau »
-- Application, page d'accueil, messages, démo et film de `/demo` (D-201). Un test refuse le retour du mot. La démo de production se corrige à la prochaine mise en production.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 1.1.2027 — « Cave » ou « carnotzet », plus jamais « caveau », dans l'application, les messages et les films (D-201) ; la démo de production se corrige à la prochaine mise en production.
 - 1.1.2027 — Connexion expirée : le texte écrit ne se perd plus ; une demande déjà inscrite montre sa réservation (D-200). Premier « Registre des caves » : Domaine Tsallin, Clos de Tsampéhro et Cave des Deux Crêtes vérifiés à la main à l'inscription (D-125) ; le contrôle lit les adresses hors `.ch`.
 - 30 et 31.12.2026 — « Nouvelle réservation » par événement (D-197) et horaires en une phrase, à vérifier avec la première cave ; « Sur ton site » dans le menu ; réseau coupé, la saisie reste (D-198) ; une demande inscrite est réglée (D-199) ; premier « Casseur d'app », trois défauts corrigés.
 - 29.12.2026 — Nouvelle page d'accueil autour de l'agent, en production à 17 h 33 (D-185, D-192, D-193, PR 243) ; v2, la vente après la visite (D-187, D-188) ; la suite des agents de la cave en backlog (D-191) ; sept personas (D-189) et leur avis, appeler trois caves d'abord (D-190, [avis](https://claude.ai/artifact/Qwf5Mn7BrEE5T7KX18QuN2), [offre étoffée](https://claude.ai/artifact/7wCsfurJEtqGtYEFuHTMHr)) ; fermeture annoncée aux visiteurs (D-194) ; paiement interrompu repris (D-195) ; `responsable-reseaux` et @encaveapp chaque jour (D-196) ; premier ménage du code. Deux constats avant la première cave : savoir si la dictée d'offre est dans Essentiel, et le code ne distingue pas encore les formules.

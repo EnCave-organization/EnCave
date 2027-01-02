@@ -1,6 +1,6 @@
 ---
 type: registre
-maj: 2026-12-29
+maj: 2027-01-02
 ---
 
 # Hypothèses
@@ -54,6 +54,7 @@ maj: 2026-12-29
 | H-54 | Une question le lendemain, puis un seul rappel, font commander des bouteilles après une dégustation. | Essai à la main chez une cave, 30 visites avec accord : 3 commandes ou plus, à refaire chez une deuxième cave (D-187). Pour coder : une marge en plus d'au moins deux fois le prix d'EnCave (D-190). | à tester |
 | H-55 | Des visiteurs qui ont aimé un vin réservent une cuve avant la mise en bouteille. | Une cuve difficile à vendre, message à la main aux visiteurs qui ont donné leur accord : 30 bouteilles promises ou plus, chez deux caves. | à tester |
 | H-56 | L'IA lit les vraies pages d'un vigneron assez bien pour préparer son inventaire. | Trois photos chez une cave : neuf informations sur dix justes, et corriger prend moins de temps qu'écrire. Sur trois pages inventées : 106 sur 106 (29.12.2026). | à tester |
+| H-57 | Un message fait recommander des clients qui n'ont rien pris depuis 12 mois. | Essai à la main chez une cave (D-206) : 50 messages, 12 clients sans message, 5 commandes ou plus en 30 jours, à refaire chez une deuxième cave. | à tester |
 | H-06 | Côté visiteurs, la demande en ligne est plus forte en Suisse alémanique : tout doit exister en allemand. | Volumes Google : « wein wallis » et proches 510 recherches par mois contre 260 pour « vin valais » ([[etude-marche-2026-12]]). Seuls 48 % des 224 sites ont une version allemande. À confirmer par la part des réservations faites en allemand. | en test |
 | H-12 | Une cave qui paie reste. | **80 % des caves restent après 3 mois** (indicateur de la référence). | à tester |
 | H-05 | Un atelier « IA pour vignerons » sert à la fois de revenu et de prospection. | Organiser 1 atelier avec 10 à 15 caves. | à tester |

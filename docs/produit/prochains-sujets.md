@@ -1,7 +1,7 @@
 ---
 type: roadmap
 auteur: agent directeur-produit
-maj: 2026-12-30
+maj: 2027-01-02
 statut: proposition, à relire par Sam
 ---
 
@@ -12,6 +12,7 @@ statut: proposition, à relire par Sam
 > 3. **La v2 est définie** ([[produit/v2]], D-181, D-188) : la vente de bouteilles après la visite, puis l'alerte. Rien ne s'en code avant la première cave ; la vente attend l'essai à la main. Déjà validée : [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
 > 5. **La suite, les agents de la cave** ([[produit/suite-agents]], D-191) : encaveur, œnologue, cuve promise. Backlog gardé, rien à coder avant la première visite.
+> 6. **Ajouté par Sam le 1.1.2027 :** relancer les clients que la cave a déjà ([[produit/v2]], D-206). Essai à la main d'abord, code après la vente après la visite.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
@@ -134,6 +135,6 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Tableau de bord, SMS, caisse, robot d'aide :** non avant le pilote, déjà écarté dans [[pilote]].
 
 ## À trancher par Sam
-Rien pour l'instant. Montrer aux vignerons ce que les IA disent de leur cave : c'est oui (D-165).
+**Une commission sur les relances de clients ?** Recommandation : non ([analyse](https://claude.ai/artifact/83PQNgyKivUAFLPegCVxBi)). Montrer aux vignerons ce que les IA disent de leur cave : c'est oui (D-165).
 
 La relance qui cite le goût d'un visiteur (E17, rang 4) se décidera à son tour. L'envoi du souvenir est déjà accepté (D-154).
