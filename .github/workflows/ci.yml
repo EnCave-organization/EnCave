@@ -1,8 +1,8 @@
 # Vérifications du code à chaque PR et à chaque merge sur main ou production (D-040, D-044).
 # Tourne dans GitHub Actions : ne consomme aucun déploiement Vercel.
 # Sur un dépôt privé, chaque minute se paie (D-206). Deux passages sont donc allégés, et le job finit quand même au vert :
-# - une PR qui ne touche que docs/ et des fichiers .md ne lance que les tests de la factory, qui lisent les fiches des agents ;
-# - un merge sur main ne rejoue pas les parcours Playwright : la PR vient de les passer. production les rejoue toujours.
+# - une PR vers main qui ne touche que docs/ et des fichiers .md ne lance que les tests de la factory, sans rien installer ;
+# - un merge sur main ne rejoue pas les parcours Playwright : la PR les a passés. Si main a avancé depuis, mettre la branche à jour avant de merger (git.md). production les rejoue toujours.
 name: CI
 
 on:
@@ -47,7 +47,8 @@ jobs:
         run: |
           code=oui
           parcours=oui
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs' ':(exclude)*.md'; then
+          # Seulement vers main : une PR empilée sur une branche de code pourrait y être redirigée ensuite, sans nouveau passage.
+          if [ "$GITHUB_BASE_REF" = main ] && git diff --quiet HEAD^1 HEAD -- . ':(exclude)docs' ':(exclude)*.md'; then
             code=non
             parcours=non
           fi
@@ -55,10 +56,12 @@ jobs:
           echo "code=$code, parcours=$parcours"
           printf 'code=%s\nparcours=%s\n' "$code" "$parcours" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
+        if: steps.portee.outputs.code == 'oui'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+          # Sans installation, il n'y a pas de dossier à garder : le cache ferait échouer le job.
+          cache: ${{ steps.portee.outputs.code == 'oui' && 'pnpm' || '' }}
       - run: pnpm install --frozen-lockfile
         if: steps.portee.outputs.code == 'oui'
       - name: Types

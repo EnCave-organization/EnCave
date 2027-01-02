@@ -113,7 +113,7 @@ Pour s'entraîner : `scripts/terrain-essai.sh fermer <slug> <dossier> [--confirm
 | Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039, D-138) |
 | Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` posés par Sam le 25.12.2026, première copie réussie le même jour. Depuis le 27.12.2026, elle copie `encave-production` (exécution 52145742034, 1 cave et 11 réservations restaurées à l'identique, [[sauvegarde]]) |
 | Suppression des branches après merge | active (vu par l'API le 2.1.2027) |
-| Protection de `main` | règle « main » active depuis le 25.12.2026 (vu par l'API le 2.1.2027) : CI « Types, lint et tests » obligatoire, pas de force-push, pas de suppression. `production` n'a pas de règle |
+| Protection de `main` | règle « main » active depuis le 25.12.2026 (vu par l'API le 2.1.2027) : CI « Types, lint et tests » obligatoire, pas de force-push, pas de suppression. Elle disparaît au passage du dépôt en privé, sur l'offre gratuite (D-206). `production` n'a pas de règle |
 
 Les fils de Claude ne peuvent pas changer les réglages du repo : c'est Sam qui les fait.
 
