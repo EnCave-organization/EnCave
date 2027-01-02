@@ -108,8 +108,8 @@ Pour s'entraîner : `scripts/terrain-essai.sh fermer <slug> <dossier> [--confirm
 
 | Quoi | État |
 |---|---|
-| Repo | `EnCave-organization/EnCave`, **public** (constaté par l'API le 27.12.2026). Le passer en privé seulement après Vercel Pro : le plan gratuit ne déploie pas un dépôt privé d'organisation |
-| CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `main` ou `production` |
+| Repo | `EnCave-organization/EnCave`, **public** (constaté par l'API le 2.1.2027), bientôt privé (D-206). Garder Vercel en Pro : son plan gratuit ne déploie pas un dépôt privé d'organisation |
+| CI | `.github/workflows/ci.yml` : types, lint, tests, parcours Playwright, sur chaque PR et chaque merge sur `production`. Un merge sur `main` saute les parcours, une PR de doc seule ne passe que les tests de la factory (D-206) |
 | Relecture Claude | `.github/workflows/relecture-claude.yml`, actif (secret `CLAUDE_CODE_OAUTH_TOKEN`, D-039, D-138) |
 | Sauvegarde de la base | `.github/workflows/sauvegarde.yml` : chaque nuit et à la demande, copie chiffrée, essai de restauration, artefact gardé 30 jours. Secrets `SAUVEGARDE_DATABASE_URL` et `SAUVEGARDE_PHRASE` posés par Sam le 25.12.2026, première copie réussie le même jour. Depuis le 27.12.2026, elle copie `encave-production` (exécution 52145742034, 1 cave et 11 réservations restaurées à l'identique, [[sauvegarde]]) |
 | Suppression des branches après merge | active (vu par l'API le 2.1.2027) |
