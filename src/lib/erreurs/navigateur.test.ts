@@ -38,3 +38,10 @@ it("un envoi qui casse ne casse pas l'écran", async () => {
   capture.mockImplementation(() => { throw new Error("boum"); });
   await expect(signaler(new Error("panne"))).resolves.toBeUndefined();
 });
+
+it("l'erreur du navigateur part sans son message dans la pile", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://cle@o1.ingest.de.sentry.io/1");
+  await signaler(new TypeError("avocat Marie (/node_modules/favre:1:2)"));
+  expect(capture).toHaveBeenCalledOnce();
+  expect((capture.mock.calls[0][0] as Error).stack).not.toContain("favre");
+});
