@@ -76,7 +76,7 @@ maj: 2027-01-02
 - **La suite EnCave (29.12.2026) :** chez quelle cave faire la première visite, avant le 31 janvier (trois photos de vraies pages, une cuve difficile à vendre) ? [L'analyse détaillée](https://claude.ai/artifact/RaSurWGja4VY8PgYnH5Nvt), après [la vision](https://claude.ai/artifact/KPk8evCxhEj6FHHiprk4Zq). Essais sur des exemples inventés : 106 informations sur 106, 0 fausse écriture sur 40 phrases, exemple officiel d'inventaire juste. Valvin (Valais) suit déjà les cuves : on ne refait pas un logiciel de cave, on relie la cuve aux visiteurs. Rien à coder avant la visite. Un oui renverse « pas de registre de cave » (référence) et touche le garde-fou 6.
 - **Formule Domaine à 390 CHF (rapport du 24.12) :** jugée trop chère et pas livrable. Elle a quitté la page d'accueil (D-185) mais reste dans `/llms.txt`, « pas encore disponible » ; la garder dans l'offre ou la retirer ?
 - **L'application de la cave en allemand :** la référence la promet ; D-150 la prépare quand deux caves du Haut-Valais s'engagent par écrit. À relire.
-- **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel, Vercel Pro et Neon payant (dépenses).
+- **Avant la première vraie cave** ([[bascule-reel]]) : e-mails en réel (préparé le 2.1.2027 : l'agent fait les réglages Vercel dès le oui de Sam, la production seule, le dev reste en test), Vercel Pro et Neon payant (dépenses).
 - **Langue d'un visiteur connu :** quand la cave en choisit une autre à la saisie, laquelle prime ?
 - **Visiteur sans e-mail :** texte à copier dans WhatsApp (gratuit) ou SMS (payant). Sam, 3.12.2026 : « on laisse comme ça pour l'instant ».
 - **Guichet commun pour les assistants IA (D-112) :** il touche « pas de portail EnCave ». Recommandation : pas avant 5 caves en service.
@@ -157,6 +157,9 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ## Journal des sessions
 > Garder les 5 dernières sessions. Les plus anciennes sont résumées en une ligne.
 
+### 2.1.2027 — Les e-mails en réel sont prêts à basculer
+- Sam veut le réel sur encave.ch seulement. Contrôlé : la production n'a que sa démo (1 cave), le domaine est signé chez Brevo, les réglages Vercel ont encore une seule valeur pour les deux. L'ordre exact est dans [[bascule-reel]], étape 7. `/llms.txt` perd seul sa phrase sur les adresses de test. Attend le oui de Sam.
+
 ### 2.1.2027 — Sentry accepté, prêt et éteint
 - Une panne d'écran, chez la cave ou le visiteur, pourra prévenir Sam par e-mail, sans nom ni contact (D-209). Rien ne part avant l'ouverture du compte. PostHog attend cinq caves actives.
 
@@ -169,13 +172,10 @@ Rang 1 en quatre livraisons : **L1** E1 à E4 · **L2** E5 module pour le site �
 ### 2.1.2027 — Visiteurs de passage : rien ne se perd, rien ne compte deux fois
 - Réseau coupé ou connexion expirée : le groupe écrit reste à l'écran et n'est compté qu'une fois. Pareil pour une personne ajoutée à l'équipe. Dans « Nouvelle réservation », l'heure envoyée ne saute plus à la suivante (D-204).
 
-### 2.1.2027 — Docs à jour
-- Documentation comparée aux décisions D-160 à D-202, au code, à GitHub et à Vercel. Les règles D-198 à D-202 entrent dans la référence ; les consignes de Sam pour Instagram dans la fiche de l'agent (D-203).
-- Déjà fait, retiré de la liste de Sam : branches effacées après un merge, `main` protégée.
-
 ### Avant
 > Une ligne par période ; le détail est dans [[decisions]].
 
+- 2.1.2027 — Documentation comparée aux décisions D-160 à D-202, au code, à GitHub et à Vercel ; les règles D-198 à D-202 entrent dans la référence, les consignes Instagram de Sam dans la fiche de l'agent (D-203).
 - 1.1.2027 — Un remboursement renvoyé, ou fait par deux collègues, est refusé, et une demande suit sa réservation qui tient (D-202).
 - 1.1.2027 — « Cave » ou « carnotzet », plus jamais « caveau », dans l'application, les messages et les films (D-201) ; la démo de production se corrige à la prochaine mise en production.
 - 1.1.2027 — Connexion expirée : le texte écrit ne se perd plus ; une demande déjà inscrite montre sa réservation (D-200). Premier « Registre des caves » : Domaine Tsallin, Clos de Tsampéhro et Cave des Deux Crêtes vérifiés à la main à l'inscription (D-125) ; le contrôle lit les adresses hors `.ch`.

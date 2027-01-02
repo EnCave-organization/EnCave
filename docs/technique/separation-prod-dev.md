@@ -1,6 +1,6 @@
 ---
 type: infrastructure
-maj: 2026-12-27
+maj: 2027-01-02
 ---
 
 # Production et dev : deux environnements
@@ -31,7 +31,7 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 | `ENCAVE_DEMO` | **absente** | `oui` |
 | `ENCAVE_DEMO_SLUG`, `ENCAVE_DEMO_EMAIL` | les deux, posées par Sam, jamais écrites ici | absentes |
 | `EMAILS_MODE` | `test`, puis `reel` sur décision de Sam. **Une seule variable pour les deux aujourd'hui** : la séparer avant de passer en réel, comme `EMAILS_ADRESSES_TEST` | `test` |
-| `EMAILS_ADRESSES_TEST` | une seule valeur pour les deux aujourd'hui. Après séparation : l'adresse de la démo privée en premier, puis à garder ou retirer au passage en réel (Sam tranche, voir « La démo privée ») | après séparation : adresse de test, à garder toujours |
+| `EMAILS_ADRESSES_TEST` | une seule valeur pour les deux aujourd'hui. Après séparation : l'adresse de la démo privée en premier, puis retirée de la production au passage en réel, sauf si Sam demande de la garder (voir « La démo privée ») | après séparation : adresse de test, à garder toujours |
 | `BREVO_API_KEY` | sa clé | une autre clé |
 | `EMAILS_EXPEDITEUR` | oui, sans elle aucun code ne part | la même, ce n'est pas un secret |
 | `OPENROUTER_API_KEY` | sa variable | sa variable ; ne jamais la retirer, l'IA du dev s'arrêterait. Une clé propre au dev : plus tard |
@@ -47,7 +47,7 @@ Une seule application Vercel. Le code est le même ; les variables font la diff�
 - `ENCAVE_DEMO_SLUG` : 12 à 60 caractères, minuscules, chiffres et tirets, avec une suite au hasard. Qui a le lien peut ouvrir la page du visiteur : c'est voulu. Elle n'est ni dans Google ni dans une liste.
 - `ENCAVE_DEMO_EMAIL` : la seule personne qui entre dans le bureau, avec un code reçu par e-mail.
 - Changer l'une des deux puis redéployer déplace la démo, ou ferme l'ancien accès.
-- En `EMAILS_MODE=reel`, ses confirmations partent seulement si `EMAILS_ADRESSES_TEST` contient cette adresse. L'étape 7 de [[bascule-reel]] demande de retirer cette variable : à trancher à ce moment-là.
+- En `EMAILS_MODE=reel`, ses confirmations partent seulement si `EMAILS_ADRESSES_TEST` contient cette adresse. L'étape 7 de [[bascule-reel]] retire cette variable de la production par défaut : les messages de la démo sont alors simulés. Sam peut demander de la garder.
 - **Les comptes d'équipe fictifs n'entrent pas.** Réglages, Équipe y accepte des adresses en `.example`, mais aucune ne reçoit de code sur encave.ch (PR 214). Pour voir l'application comme le bureau ou l'accueil : Trois Murets, sur le dev.
 
 ## La bascule, dans cet ordre

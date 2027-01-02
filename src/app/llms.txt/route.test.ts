@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
 
 describe("présentation publique d'EnCave dans /llms.txt", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   it("distingue les cinq caves fondatrices des caves suivantes", async () => {
     const texte = await GET().text();
     expect(texte).toContain("Gratuit pendant trois mois au moins, puis moitié prix à vie si vous continuez sans interruption. Encore 5 places fondatrices.");
@@ -9,10 +11,28 @@ describe("présentation publique d'EnCave dans /llms.txt", () => {
   });
 
   it("réserve les e-mails aux visiteurs à la mise en service de la cave", async () => {
+    vi.stubEnv("EMAILS_MODE", "test");
     const texte = await GET().text();
     expect(texte).toContain("Les e-mails aux visiteurs sont prêts.");
     expect(texte).toContain("La confirmation et le rappel de la veille partiront à la mise en service de la cave.");
     expect(texte).not.toContain(". ;");
+  });
+
+  it("ne parle plus d'adresses de test une fois les e-mails en réel, et garde le paiement en test", async () => {
+    vi.stubEnv("EMAILS_MODE", "reel");
+    vi.stubEnv("BREVO_API_KEY", "cle");
+    vi.stubEnv("EMAILS_EXPEDITEUR", "bonjour@cave.example");
+    const texte = await GET().text();
+    expect(texte).not.toContain("adresses de test");
+    expect(texte).not.toContain("partiront");
+    expect(texte).toContain("Le paiement en ligne est encore en mode test. La confirmation et le rappel de la veille partent par e-mail au visiteur dès que la cave est en service.");
+  });
+
+  it("garde la phrase sur les adresses de test tant que le réglage du réel est incomplet", async () => {
+    vi.stubEnv("EMAILS_MODE", "reel");
+    vi.stubEnv("BREVO_API_KEY", "");
+    const texte = await GET().text();
+    expect(texte).toContain("Seules les adresses de test reçoivent les e-mails.");
   });
 
   it("explique le collage et la relecture sans promettre de connexion directe", async () => {

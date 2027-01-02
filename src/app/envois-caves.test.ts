@@ -5,8 +5,8 @@ import { expect, it } from "vitest";
 /** Ce qui part au nom d'EnCave, sans cave : le code de connexion, l'alerte d'inscription (coupée pour une démo), la réponse à une cave validée (une démo ne se valide jamais), le bilan du soir. */
 const SANS_CAVE = ["src/app/connexion/envoi.ts", "src/app/inscription/cave/alerte.ts", "src/app/valider/courriel.ts", "src/app/api/cron/soir/route.ts"];
 
-/** Lit seulement le mode pour l'afficher, sans rien envoyer : la phrase « e-mails en test » de la page d'accueil (D-193). */
-const AFFICHE_LE_MODE = ["src/app/(vitrine)/page.tsx"];
+/** Lisent seulement le mode pour l'afficher, sans rien envoyer : la phrase « e-mails en test » de la page d'accueil (D-193) et du texte pour les assistants IA. */
+const AFFICHE_LE_MODE = ["src/app/(vitrine)/page.tsx", "src/app/llms.txt/route.ts"];
 
 const fichiers = (d: string): string[] =>
   readdirSync(d).flatMap((n) => {
