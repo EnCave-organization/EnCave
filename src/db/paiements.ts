@@ -12,7 +12,7 @@ import { alerterCave } from "./notifications";
 import { caves, demandes, journal, messagesVisiteur, offreTextes, offres, paiements, reservations, visiteurs } from "./schema";
 import { LANGUE_DE_SAISIE, type Langue } from "@/domaine/offres/choix";
 import type { MoyenPaiement } from "@/domaine/paiement/choix";
-import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, type LigneReleve } from "@/domaine/paiement/regles";
+import { MESSAGES_PAIEMENT, moisValide, remboursementPermis, SESSION_MINUTES, type LigneReleve } from "@/domaine/paiement/regles";
 import { verifierPlace } from "@/domaine/reservations/regles";
 import { compteDuMode, configPaiement, enLigneDisponible, prestatairePour } from "@/connecteurs/paiement/prestataire";
 import * as stripeReel from "@/connecteurs/paiement/stripe";
@@ -133,9 +133,6 @@ async function encaisser(tx: Transaction, caveId: string, r: Reservation, paieme
 }
 
 /* ---------- Stripe (D-083) ---------- */
-
-/** Stripe garde une page de paiement ouverte au moins 30 minutes : les places, elles, restent tenues 15 minutes. */
-export const SESSION_MINUTES = 31;
 
 export type OuverturePaiement = { url: string } | { refus: "introuvable" | "expiree" | "payee" };
 
@@ -354,12 +351,15 @@ export async function executerRemboursementsPourToutes(maintenant: Date, b?: Bas
   return pourChaqueCave((cave, bilan) => executerRemboursements(cave.id, maintenant, STRIPE, b, bilan), b);
 }
 
-/** Seulement une réservation encore « à payer » : un paiement confirmé entre-temps n'est jamais annulé (audit n° 2). */
-async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date): Promise<boolean> {
+/**
+ * Seulement une réservation encore « à payer » : un paiement confirmé entre-temps n'est jamais annulé (audit n° 2).
+ * `echueAvant` : ni une réservation que le visiteur vient de reprendre pendant la tâche du soir (D-195).
+ */
+export async function liberer(tx: Transaction, caveId: string, reservationId: string, maintenant: Date, echueAvant?: Date): Promise<boolean> {
   const [fait] = await tx
     .update(reservations)
     .set({ statut: "annulee_visiteur", motifAnnulation: MOTIF_EXPIRE, tenueJusquAu: null, modifieeLe: maintenant })
-    .where(and(eq(reservations.id, reservationId), eq(reservations.statut, "a_payer")))
+    .where(and(eq(reservations.id, reservationId), eq(reservations.statut, "a_payer"), echueAvant && lt(reservations.tenueJusquAu, echueAvant)))
     .returning({ id: reservations.id });
   if (!fait) return false;
   await abandonnerEnAttente(tx, reservationId);
@@ -384,7 +384,7 @@ export function libererPaiementsExpires(cave: Cave, maintenant: Date, b?: Base):
         .from(reservations)
         .where(and(eq(reservations.statut, "a_payer"), lt(reservations.tenueJusquAu, pageFermee)));
       let n = 0;
-      for (const r of expirees) if (await liberer(tx, cave.id, r.id, maintenant)) n++;
+      for (const r of expirees) if (await liberer(tx, cave.id, r.id, maintenant, pageFermee)) n++;
       return n;
     },
     b,
@@ -396,14 +396,19 @@ export function libererPourToutes(maintenant: Date, b?: Base) {
   return pourChaqueCave((cave) => libererPaiementsExpires(cave, maintenant, b), b);
 }
 
-/** E8.4 — La cave rembourse, en tout ou en partie. Le visiteur reçoit un message dans sa langue. */
-export function rembourserManuellement(cave: Cave, id: string, montantCentimes: number, motif: string, maintenant: Date, b?: Base): Promise<void> {
+/**
+ * E8.4 — La cave rembourse, en tout ou en partie. Le visiteur reçoit un message dans sa langue.
+ * `payeAffiche` : ce que l'écran montrait comme payé. Autre chose aujourd'hui (le même geste renvoyé après une coupure,
+ * un collègue passé avant), et rien ne part : on ne rembourse jamais deux fois sans le savoir.
+ */
+export function rembourserManuellement(cave: Cave, id: string, montantCentimes: number, motif: string, maintenant: Date, b?: Base, payeAffiche?: number): Promise<void> {
   return avecCave(
     cave.id,
     async (tx) => {
       const [r] = await tx.select().from(reservations).where(eq(reservations.id, id)).for("update");
       if (!r) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.introuvable);
       const { centimes, fournisseur } = await payeDe(tx, id);
+      if (payeAffiche !== undefined && payeAffiche !== centimes) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.change);
       if (centimes <= 0 || (fournisseur === "simulation" && !cave.demonstration)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.rien);
       if (!remboursementPermis(montantCentimes, centimes)) throw new SaisieReservationRefusee(MESSAGES_PAIEMENT.montant);
       const remboursement = await rembourserDans(tx, cave, id, montantCentimes, motif.trim() || "Remboursement par la cave", maintenant);

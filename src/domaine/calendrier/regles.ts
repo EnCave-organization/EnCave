@@ -17,7 +17,7 @@ import {
   type HeureLocale,
 } from "./heure";
 
-export { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE, modeDisponibiliteParDefaut, type ModeDisponibilite } from "./choix";
+export { modeDisponibiliteParDefaut, type ModeDisponibilite } from "./choix";
 
 /** 1 = lundi … 7 = dimanche, dans l'ordre de la semaine suisse. */
 export const JOURS_SEMAINE: readonly { jour: number; nom: string; court: string }[] = [
@@ -313,6 +313,31 @@ export function creneauxOuvertsPendant(
   return creneaux.filter((c) => c.etat === "ouvert" && chevauche(debut, minutes, instantDepuis(date, c.heure)!, minutes)).map((c) => c.heure);
 }
 
+/**
+ * E3 — Les autres visites de la même offre, ce jour-là, qu'une visite à cette heure chevauche. Les places se comptent à
+ * l'heure exacte : sans cette ligne, rien ne le dit. À la même heure, seule la grille montre les places restantes : hors d'elle, on le dit aussi. Deux heures de la grille sont hors sujet : la cave les a voulues ainsi.
+ */
+export function visitesPendant(
+  offre: Pick<OffreCalendrier, "id" | "modeDisponibilite" | "dureeMinutes">,
+  date: DateLocale,
+  heure: string,
+  d: Pick<Disponibilites, "horaires" | "dates" | "reservations">,
+  ctx: Contexte,
+): HeureLocale[] {
+  const debut = estHeureLocale(heure) ? instantDepuis(date, heure) : null;
+  if (!debut) return [];
+  const grille = heuresDuJour(offre, date, d);
+  const minutes = duree(offre, ctx);
+  return [...new Set(heuresReservees(offre.id, date, d.reservations))]
+    .filter((h) => {
+      if (h === heure) return !grille.includes(heure);
+      if (grille.includes(h) && grille.includes(heure)) return false;
+      const autre = instantDepuis(date, h);
+      return !!autre && chevauche(debut, minutes, autre, minutes);
+    })
+    .sort();
+}
+
 /** Les créneaux d'une offre un jour donné, avec leur état. */
 export function creneauxDuJour(
   offre: OffreCalendrier,
@@ -439,31 +464,6 @@ export function verifierFermeture(f: { du: string; au: string; motif: string }):
   if (!estDateLocale(f.du) || !estDateLocale(f.au)) return MESSAGES_CALENDRIER.date;
   if (f.au < f.du) return MESSAGES_CALENDRIER.plage;
   return null;
-}
-
-/**
- * 5.6 — Les jours que la saisie propose d'un toucher : les `combien` prochains jours où la cave peut encore prendre
- * quelqu'un (ni fermé, ni bloqué, ni passé), de `depuis` à `fin` inclus. `suite` : le jour d'où repartir pour voir
- * les suivants (`null` s'il n'y en a plus avant `fin`). Avant, la liste s'arrêtait à la première semaine et la cave
- * ne voyait pas comment réserver trois mois plus loin.
- */
-export function joursOuverts(
-  offre: OffreCalendrier,
-  offres: OffreCalendrier[],
-  d: Disponibilites,
-  ctx: Contexte,
-  depuis: DateLocale,
-  fin: DateLocale,
-  combien: number,
-): { jours: DateLocale[]; suite: DateLocale | null } {
-  const jours: DateLocale[] = [];
-  for (let jour = depuis; jour <= fin; jour = ajouterJours(jour, 1)) {
-    // Un jour pris dans Outlook ou Google se ferme comme un jour bloqué : sinon la saisie le propose puis le refuse (audit n° 14).
-    if (!creneauxDuJour(offre, jour, offres, d, ctx).some((c) => c.etat !== "ferme" && c.etat !== "bloque" && c.etat !== "externe" && c.etat !== "passe" && !c.horsGrille)) continue;
-    if (jours.length === combien) return { jours, suite: jour };
-    jours.push(jour);
-  }
-  return { jours, suite: null };
 }
 
 /**

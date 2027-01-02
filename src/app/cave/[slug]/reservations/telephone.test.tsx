@@ -23,7 +23,7 @@ vi.mock("@/db/reservations", () => ({
 it.each([["par_personne", 5000], ["sur_devis", null]] as const)("un déplacement conserve le prix accepté (%s)", (modePrix, prixCentimes) => {
   const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix, prixCentimes, prixEnfantCentimes: null,
     personnesMin: 1, personnesMax: 10, surDemande: true, mode: "sur_demande", options: [], manques: {} };
-  const donnees: DonneesSaisie = { offres: [offre], offreId: "a", jours: [], ouverts: [], creneaux: [],
+  const donnees: DonneesSaisie = { offres: [offre], offreId: "a", creneaux: [],
     date: "2027-06-02", aujourdhui: "2027-06-01", horizon: "2027-08-01" };
   const edition = { id: "1", version: "v", date: "2027-06-01", heure: "10:00", adultes: 2, enfants: 0,
     remarques: "", nom: "Claire", options: [], prixDevisCentimes: null, montantCentimes: 8000, paye: 8000 };
@@ -58,14 +58,14 @@ it("démarre au minimum de l’offre choisie et recalcule le prix même pour une
     personnesMin: 4, personnesMax: 10, surDemande: false, mode: "reguliers", options: [], manques: {} };
   const donnees: DonneesSaisie = {
     offres: [offre, { ...offre, id: "b", titre: "Dégustation", personnesMin: 1 }],
-    offreId: "b", jours: [], ouverts: [], creneaux: [], date: "2027-06-01", aujourdhui: "2027-06-01", horizon: "2027-08-01",
+    offreId: "b", creneaux: [], date: "2027-06-01", aujourdhui: "2027-06-01", horizon: "2027-08-01",
   };
   const vue = (offreId: string) => <Saisie slug="cave" langueCave="fr" donnees={{ ...donnees, offreId }} />;
   const { rerender } = render(vue("b"));
   expect(screen.getByLabelText("Combien (adultes)")).toHaveValue("2");
   rerender(vue("a"));
   expect(screen.getByLabelText("Combien (adultes)")).toHaveValue("4");
-  expect(screen.getByText("4 à 10 personnes")).toBeVisible();
+  expect(screen.getByText("De 4 à 10 personnes.")).toBeVisible();
   expect(screen.getByText(/180\s*CHF/)).toBeVisible();
   fireEvent.click(screen.getByLabelText("Un de moins (adultes)"));
   expect(screen.getByText("Habituellement dès 4 personnes. Tu peux faire une exception.")).toBeVisible();
@@ -74,24 +74,24 @@ it("démarre au minimum de l’offre choisie et recalcule le prix même pour une
   expect(screen.queryByText(/Habituellement/)).toBeNull();
 });
 
-it("présente sept offres dans une liste accessible et respecte la capacité individuelle", () => {
+it("présente sept événements, dont le choisi, et respecte la capacité individuelle", () => {
   const offres: OffreSaisie[] = Array.from({ length: 7 }, (_, i) => ({
     id: String(i), titre: i === 6 ? "Visite des vignes en terrasses" : `Visite ${i}`, modePrix: "par_personne",
     prixCentimes: 4500, prixEnfantCentimes: 0, personnesMin: i === 6 ? 4 : 1, personnesMax: i === 6 ? 10 : 1,
     surDemande: false, mode: "reguliers", options: [], manques: {},
   }));
   const vue = (offreId: string) => <Saisie slug="cave" langueCave="fr" donnees={{
-    offres, offreId, jours: [], ouverts: [], creneaux: [], date: "2027-06-01", aujourdhui: "2027-06-01", horizon: "2027-08-01",
+    offres, offreId, creneaux: [], date: "2027-06-01", aujourdhui: "2027-06-01", horizon: "2027-08-01",
   }} />;
   const { rerender } = render(vue("0"));
   const formulaire = within(screen.getByRole("form", { name: "Nouvelle réservation" }));
-  const liste = formulaire.getByRole("combobox", { name: "Offre" });
-  expect(liste.tagName).toBe("SELECT");
-  expect(formulaire.getByText("1 personne")).toBeVisible();
+  const liste = formulaire.getByRole("group", { name: "Événement" });
+  expect(within(liste).getAllByRole("radio")).toHaveLength(5);
+  expect(formulaire.getByText("1 personne", { selector: ".ec-help" })).toBeVisible();
   expect(formulaire.getByLabelText("Combien (adultes)")).toHaveValue("1");
-  const visite = within(liste).getByRole("option", { name: "Visite des vignes en terrasses" });
-  rerender(vue((visite as HTMLOptionElement).value));
-  expect(formulaire.getByText("4 à 10 personnes")).toBeVisible();
+  rerender(vue("6"));
+  expect(within(liste).getByRole("radio", { name: "Visite des vignes en terrasses" })).toBeChecked();
+  expect(formulaire.getByText("De 4 à 10 personnes.")).toBeVisible();
   expect(formulaire.getByLabelText("Combien (adultes)")).toHaveValue("4");
 });
 
@@ -163,7 +163,7 @@ it.each([
   vi.mocked(enregistrer).mockResolvedValueOnce({ erreur: "Cette adresse e-mail n'est pas complète.", ...plus });
   const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne", prixCentimes: 4500, prixEnfantCentimes: 0,
     personnesMin: 1, personnesMax: 10, surDemande: true, mode: "sur_demande", options: [], manques: {} };
-  const donnees: DonneesSaisie = { offres: [offre], offreId: "a", jours: [], ouverts: [], creneaux: [], date: "2027-06-02", aujourdhui: "2027-06-01", horizon: "2027-08-01" };
+  const donnees: DonneesSaisie = { offres: [offre], offreId: "a", creneaux: [], date: "2027-06-02", aujourdhui: "2027-06-01", horizon: "2027-08-01" };
   const ecran = (mode: "visible" | "hidden") => <Activity mode={mode}><Saisie slug="cave" langueCave="fr" donnees={donnees} heureVoulue="10:00" /></Activity>;
   const { rerender } = render(ecran("visible"));
   fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Paul" } });

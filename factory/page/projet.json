@@ -24,6 +24,7 @@
     { "id": "vigneron-novice", "nom": "Vigneron novice", "role": "Teste l'application au téléphone, entre deux rangs", "modele": "Claude Sonnet 5.6", "poste": "plateau", "couleur": "#8a7a2c", "accessoire": "chapeau" },
     { "id": "tech-lead", "nom": "Tech lead", "role": "Tient la stratégie et l'architecture à long terme", "modele": "Claude Fable 5.2", "poste": "plateau", "couleur": "#34495e", "accessoire": "aucun" },
     { "id": "treg", "nom": "Treg", "role": "Achète les données externes au meilleur prix", "modele": "Claude Sonnet 5.6", "poste": "plateau", "couleur": "#1f8a83", "accessoire": "beret" },
+    { "id": "responsable-reseaux", "nom": "Responsable réseaux", "role": "Tient le compte Instagram et le fait grandir", "modele": "Claude Opus 5.6", "poste": "plateau", "couleur": "#d9822b", "accessoire": "casque" },
     { "id": "verificateur", "nom": "Vérificateur", "role": "Relit à contexte vierge et rend le verdict", "modele": "Claude Opus 5.6", "poste": "controle", "couleur": "#b0811a", "accessoire": "lunettes" },
     { "id": "relecteur-claude", "nom": "Relecteur GitHub", "role": "Second avis de Claude sur chaque PR", "modele": "Claude", "poste": "controle", "couleur": "#c8704a", "accessoire": "casque" },
     { "id": "relecteur-codex", "nom": "Relecteur Codex", "role": "Second avis de Codex sur chaque PR", "modele": "Codex", "poste": "controle", "couleur": "#5a6b7a", "accessoire": "aucun" },

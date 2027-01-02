@@ -5,6 +5,7 @@
  */
 import { useRef, useState, useTransition } from "react";
 import { Languages } from "lucide-react";
+import { BandeauCoupure, lireCoupure, type Coupure } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import { Loader } from "@/composants/loader";
 import type { Langue } from "@/domaine/offres/choix";
@@ -18,13 +19,20 @@ export function Histoire({ slug, langues, depart }: { slug: string; langues: Lan
   const champs = useRef<Partial<Record<Langue, HTMLTextAreaElement | null>>>({});
   const [frVide, setFrVide] = useState(!depart.fr?.trim());
   const [erreur, setErreur] = useState<string | null>(null);
+  const [coupure, setCoupure] = useState<Coupure | null>(null);
   const [enCours, demarrer] = useTransition();
   const autres = langues.filter((l) => l !== "fr");
   function proposer() {
     setErreur(null);
+    setCoupure(null);
     demarrer(async () => {
       for (const l of autres) {
-        const r = await proposerHistoireCave(slug, champs.current.fr?.value ?? "", l);
+        let r: Awaited<ReturnType<typeof proposerHistoireCave>>;
+        try {
+          r = await proposerHistoireCave(slug, champs.current.fr?.value ?? "", l);
+        } catch (e) {
+          return setCoupure(lireCoupure(e));
+        }
         if (r.erreur) return setErreur(r.erreur);
         const champ = champs.current[l];
         if (champ) {
@@ -62,6 +70,7 @@ export function Histoire({ slug, langues, depart }: { slug: string; langues: Lan
             {enCours ? "L'IA écrit…" : `Proposer ${autres.map((l) => `l'${NOMS[l].toLowerCase()}`).join(" et ")}`}
           </button>
           <span className="ec-help">L&apos;IA traduit depuis le français. Relis, puis enregistre.</span>
+          {coupure && <BandeauCoupure coupure={coupure} />}
           {erreur && (
             <span className="ec-help" role="alert">
               {erreur}

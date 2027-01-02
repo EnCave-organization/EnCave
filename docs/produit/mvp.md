@@ -1,7 +1,7 @@
 ---
 type: cadrage
 auteur: agent directeur-produit, contrôlé par le chef de cave
-maj: 2026-12-28
+maj: 2027-01-02
 statut: pack des premières caves validé par Sam le 27.12.2026 (D-166)
 ---
 
@@ -36,7 +36,7 @@ La première cave s'inscrit elle-même, Sam à côté d'elle (D-147). Elle reço
 - **Paiement en ligne et TWINT :** une vraie cave ne peut pas encore relier Stripe. Payer sur place suffit pour apprendre.
 - **WhatsApp et boîte e-mail reliés :** WhatsApp attend Meta ; les e-mails passeront par un transfert, sans contrôle de Google (D-178). Aucune cave n'a demandé l'un ni l'autre.
 - **Fiche Google et portails :** rang 2, préparé seulement.
-- **Alerte sur le téléphone :** première candidate pour la suite, maquette validée (D-170).
+- **Alerte sur le téléphone :** dans la v2 avec la vente de bouteilles, à son propre signal (D-181, D-188), maquette validée (D-170).
 - **Tableau de bord, SMS, caisse, factures de groupe :** aucune cave ne les a demandés.
 
 ## Comment on saura qu'il marche
@@ -46,7 +46,7 @@ Les critères du pilote sont dans [[pilote]]. Trois signes se voient dès les de
 3. la cave coche les arrivées d'un samedi entier.
 
 ## La suite, sans dates
-Ce qui vient après ce pack est la v2, définie avec Sam le 28.12.2026 : [[produit/v2]] (D-181). Rien ne s'en code avant les retours de la première cave.
+Ce qui vient après ce pack est la v2, définie avec Sam le 28.12.2026 et recentrée le 29 sur la vente après la visite : [[produit/v2]] (D-181, D-188). Rien ne s'en code avant les retours de la première cave.
 
 1. **Avant la première cave.** Les points de [[pilote]], et les e-mails en réel avec une réservation d'essai. L'IA est essayée sur le dev depuis le 27.12.2026 ; la dictée avec une vraie voix s'essaie avec la première cave (D-175). La liste à coder est la file « pack premières caves » de [[produit/prochains-sujets]].
 2. **Le premier mois.** On corrige ce que la cave dit. Le bilan du mois part par e-mail le 1er (D-158, D-160). L'alerte sur le téléphone suit la règle de D-152 : après trois semaines, si l'e-mail ne suffit pas ; pour un vigneron seul, dès les premiers retours de la première cave (D-181).

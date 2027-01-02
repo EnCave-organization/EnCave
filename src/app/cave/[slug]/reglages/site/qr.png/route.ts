@@ -1,5 +1,5 @@
 /**
- * E5.6 — Le code QR de la page de réservation, en image à télécharger et imprimer pour le caveau
+ * E5.6 — Le code QR de la page de réservation, en image à télécharger et imprimer pour la cave
  * (campagne E5 du vigneron : le dessin de la page ne s'enregistrait pas d'un appui long).
  */
 import QRCode from "qrcode";

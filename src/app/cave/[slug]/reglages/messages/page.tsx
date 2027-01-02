@@ -21,6 +21,7 @@ const QUAND: Record<(typeof TYPES_MESSAGE)[number], string> = {
   rappel: "La veille au soir, sauf réservation prise moins de 24 heures avant",
   demande_recue: "Quand un visiteur envoie une demande en ligne que la cave valide ou chiffre",
   remboursement: "Quand un paiement en ligne est remboursé, par la cave ou selon les conditions d'annulation",
+  fermeture: "Quand la cave ferme et prévient un visiteur déjà inscrit ce jour-là",
   remerciement: "Le lendemain d'une visite, avec le lien pour un avis Google une fois par an. Jamais aux absents",
 };
 

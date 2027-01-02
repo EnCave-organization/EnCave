@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Calendar, Check, ChevronLeft, Info, Plus, Trash2 } from "lucide-react";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { FormulaireGarde } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import { ChampDate } from "@/composants/selecteur-date";
 import { ChampHeure } from "@/composants/selecteur-heure";
@@ -9,15 +10,18 @@ import { chargerCalendrier, contexteDe } from "@/db/calendrier";
 import { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
 import { libelleEtatCreneau, libelleJour, libelleJourRelatif } from "@/domaine/calendrier/format";
 import { dateLocale } from "@/domaine/calendrier/heure";
+import { phraseRendezVous } from "@/domaine/calendrier/phrase-rendez-vous";
 import { creneauxAVenir, etatOffreCalendrier, JOURS_SEMAINE, messageFermeture } from "@/domaine/calendrier/regles";
 import { libelleDuree, libellePersonnes } from "@/domaine/offres/format";
 import { TEXTES_ATTENTE } from "@/domaine/inscription/choix";
 import { titreOffre } from "@/domaine/offres/regles";
 import { caveOu404 } from "../../../donnees";
 import { ToastRetour } from "../../../toast-retour";
+import { avecEtats, ToastPrevenir } from "../../../fermetures-touchees";
 import { CarteFermetures, ErreurCalendrier, Jauge } from "../../../calendrier-ui";
 import { ajouterDate, ajouterHeure, basculer, choisirMode, enregistrerIncompatibles, retirerDate } from "../../../calendrier-actions";
 import { messageDe } from "@/lib/message";
+import { FormulaireIncompatibles } from "./incompatibles";
 
 export const metadata = { title: "Disponibilités · EnCave" };
 
@@ -53,10 +57,12 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
   const message = devenueReservable ? cave.validation !== "validee" ? TEXTES_ATTENTE.creneau(titreOffre(offre)) : `« ${titreOffre(offre)} » est maintenant réservable.` : fait === "fermeture" ? messageFermeture(Number(rf) || 0) : messageDe(MESSAGES, fait);
 
   const retour = `/cave/${slug}/offres/${id}/disponibilites`;
+  const touchees = avecEtats(cave, fermees);
   const horaires = dispo.horaires.filter((h) => h.offreId === id);
   const heures = [...new Set(horaires.map((h) => h.heure))].sort();
   const joursAvecHoraire = new Set(horaires.map((h) => h.jour));
   const dates = dispo.dates.filter((d) => d.offreId === id);
+  const phrase = phraseRendezVous({ mode: offre.modeDisponibilite, horaires, dates, capacite: offre.personnesMax }, aujourdhui);
   const autres = offres.filter((o) => o.id !== id && !o.archiveeLe);
   const incompatibles = new Set(dispo.incompatibles.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : [])));
   const titre = titreOffre(offre) || "Sans titre";
@@ -94,7 +100,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
               Quand peut-on la réserver
             </h2>
             <div className="form">
-              <form action={choisirMode.bind(null, slug, id)} className="ec-seg" role="group" aria-label="Mode de réservation">
+              <FormulaireGarde geste action={choisirMode.bind(null, slug, id)} className="ec-seg" role="group" aria-label="Mode de réservation">
                 {cache}
                 {avantChamp}
                 {MODES_DISPONIBILITE.map((m) => (
@@ -103,15 +109,13 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                   </button>
                 ))}
                 <AttenteEnvoi />
-              </form>
+              </FormulaireGarde>
 
               {offre.modeDisponibilite === "reguliers" && (
                 <>
-                  <p className="quiet">
-                    Coche les heures de chaque jour. Chaque créneau accueille jusqu&apos;à {offre.personnesMax} personnes.
-                  </p>
+                  <p className="quiet">Coche les heures de chaque jour.</p>
                   {heures.length > 0 ? (
-                    <form action={basculer.bind(null, slug, id)} className="week">
+                    <FormulaireGarde geste action={basculer.bind(null, slug, id)} className="week">
                       {cache}
                       {avantChamp}
                       <table>
@@ -144,11 +148,12 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                         </tbody>
                       </table>
                       <AttenteEnvoi />
-                    </form>
+                    </FormulaireGarde>
                   ) : (
                     <p className="quiet">Aucune heure pour l&apos;instant. Ajoute la première ci-dessous.</p>
                   )}
-                  <form action={ajouterHeure.bind(null, slug, id)} className="form" aria-label="Ajouter une heure">
+                  {phrase && <p className="ec-well">{phrase}</p>}
+                  <FormulaireGarde action={ajouterHeure.bind(null, slug, id)} className="form" aria-label="Ajouter une heure">
                     {cache}
                     {avantChamp}
                     <fieldset className="ec-field">
@@ -170,7 +175,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                       </button>
                     </div>
                     <AttenteEnvoi />
-                  </form>
+                  </FormulaireGarde>
                 </>
               )}
 
@@ -187,21 +192,22 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                             </b>
                             <span>{d.date < aujourdhui ? "Passée" : `${offre.personnesMax} places`}</span>
                           </span>
-                          <form action={retirerDate.bind(null, slug, id, d.id)}>
+                          <FormulaireGarde geste action={retirerDate.bind(null, slug, id, d.id)}>
                             {cache}
                             {avantChamp}
                             <button type="submit" className="ec-btn ec-btn--icon" aria-label={`Retirer le ${libelleJour(d.date)}, ${d.heure}`}>
                               <Icone icone={Trash2} />
                             </button>
                             <AttenteEnvoi />
-                          </form>
+                          </FormulaireGarde>
                         </div>
                       ))
                     ) : (
                       <p className="quiet">Aucune date pour l&apos;instant.</p>
                     )}
                   </div>
-                  <form action={ajouterDate.bind(null, slug, id)} className="optadd" aria-label="Ajouter une date">
+                  {phrase && <p className="ec-well">{phrase}</p>}
+                  <FormulaireGarde action={ajouterDate.bind(null, slug, id)} className="optadd" aria-label="Ajouter une date">
                     {cache}
                     {avantChamp}
                     <ChampDate nom="date" libelle="Date" vide="Choisir la date" aujourdhui={aujourdhui} min={aujourdhui} requis />
@@ -211,7 +217,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
                       Ajouter la date
                     </button>
                     <AttenteEnvoi />
-                  </form>
+                  </FormulaireGarde>
                 </>
               )}
 
@@ -232,33 +238,18 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
               Ne peut pas avoir lieu en même temps que
             </h2>
             {autres.length ? (
-              <form action={enregistrerIncompatibles.bind(null, slug, id)} className="form">
-                {cache}
-                <div className="jours">
-                  {autres.map((o) => (
-                    <label key={o.id} className="ec-chip">
-                      <input type="checkbox" name="incompatibles" value={o.id} defaultChecked={incompatibles.has(o.id)} />
-                      {titreOffre(o) || "Sans titre"}
-                    </label>
-                  ))}
-                </div>
-                <p className="quiet">
-                  Un seul caveau, une seule personne pour accueillir : quand l&apos;une est réservée, l&apos;autre n&apos;est plus
-                  proposée à la même heure.
-                </p>
-                <p>
-                  <button type="submit" className="ec-btn">
-                    Enregistrer
-                  </button>
-                </p>
-                <AttenteEnvoi />
-              </form>
+              <FormulaireIncompatibles
+                action={enregistrerIncompatibles.bind(null, slug, id)}
+                retour={retour}
+                autres={autres.map((o) => ({ id: o.id, titre: titreOffre(o) || "Sans titre" }))}
+                cochees={autres.filter((o) => incompatibles.has(o.id)).map((o) => o.id)}
+              />
             ) : (
               <p className="quiet">Aucune autre offre pour l&apos;instant.</p>
             )}
           </section>
 
-          <CarteFermetures slug={slug} fermetures={dispo.fermetures} touchees={fermees} retour={retour} aujourdhui={aujourdhui} />
+          <CarteFermetures slug={slug} fermetures={dispo.fermetures} touchees={touchees} retour={retour} aujourdhui={aujourdhui} ouverte={q.f} />
         </div>
 
         <aside className="stack">
@@ -300,6 +291,7 @@ export default async function PageDisponibilites({ params, searchParams }: PageP
         </aside>
       </div>
       {message && <Toast key={`${fait}-${avant}`} texte={message} />}
+      <ToastPrevenir slug={slug} q={q} touchees={touchees} retour={retour} />
       <ToastRetour slug={slug} q={q} />
     </>
   );

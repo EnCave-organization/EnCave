@@ -76,3 +76,6 @@ export const SESSION_PROLONGEE_APRES_HEURES = 24;
 
 export const COOKIE_SESSION = "encave_session";
 export const COOKIE_CONNEXION = "encave_connexion";
+
+/** La marque d'une session finie pendant une saisie : le serveur la pose, l'écran la reconnaît et garde le texte. */
+export const SESSION_FINIE = "ENCAVE_SESSION_FINIE";

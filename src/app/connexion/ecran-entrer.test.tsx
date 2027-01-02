@@ -12,5 +12,5 @@ it.each([["inscription", "Ouvre ta cave"], ["connexion", "Entre dans ta cave"]] 
 
 it.each(["connexion", "inscription"] as const)("distingue les deux durées d'essai à l'entrée (%s)", async (depuis) => {
   const { container } = render(await EcranEntrer({ depuis, q: {} }));
-  expect(container).toHaveTextContent("30 jours gratuits, sans carte. Pour les cinq caves fondatrices : trois mois gratuits au moins.");
+  expect(container).toHaveTextContent("Trois mois gratuits au moins pour les cinq premières caves, 30 jours pour les suivantes. Sans carte.");
 });

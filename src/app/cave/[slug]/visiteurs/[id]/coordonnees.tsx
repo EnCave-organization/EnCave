@@ -2,11 +2,18 @@
 /** E3.5 — Les coordonnées d'un visiteur. Un refus revient dans le formulaire, qui garde la saisie. */
 import { useActionState } from "react";
 import { AttenteEnvoi } from "@/composants/attente";
+import { BandeauCoupure, lireCoupure, type Coupure } from "@/composants/coupure";
 import { LANGUES, LIBELLES_LANGUE, type Langue } from "@/domaine/offres/choix";
 import { enregistrerVisiteur, type EtatFormulaire } from "../../reservations/actions";
 
 export function Coordonnees({ slug, visiteur }: { slug: string; visiteur: { id: string; nom: string; email: string | null; telephone: string | null; langue: Langue } }) {
-  const [etat, envoyer] = useActionState<EtatFormulaire, FormData>(enregistrerVisiteur.bind(null, slug, visiteur.id), {});
+  const [etat, envoyer] = useActionState<EtatFormulaire & { coupure?: Coupure }, FormData>(async (avant, fd) => {
+    try {
+      return await enregistrerVisiteur(slug, visiteur.id, avant, fd);
+    } catch (e) {
+      return { coupure: lireCoupure(e) };
+    }
+  }, {});
   return (
     <form action={envoyer} onReset={(e) => e.preventDefault()} className="form">
       <label className="ec-field">
@@ -31,6 +38,7 @@ export function Coordonnees({ slug, visiteur }: { slug: string; visiteur: { id: 
           ))}
         </select>
       </label>
+      {etat.coupure && <BandeauCoupure coupure={etat.coupure} />}
       {etat.erreur && (
         <div className="banner banner--attention" role="alert">
           <span className="t">

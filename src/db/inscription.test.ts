@@ -7,7 +7,7 @@ import { caves, journal, limitesAcces, membres } from "./schema";
 import { ouvrirCave, type EntreeOuverture } from "./inscription";
 import { ajouterMembre, retirerMembre, demanderCode, verifierCode, identiteDeSession, confirmerEnvoiCode } from "./connexion";
 import { codeAffiche } from "@/domaine/connexion/regles";
-import { cavesAValider, deciderInscription, inscriptionsEnAttente } from "./validation";
+import { cavesAValider, deciderInscription, inscriptionsEnAttente, inscritDe } from "./validation";
 import { trouverCavePublique } from "./offres";
 import { importerRegistre } from "./registre";
 import { CAVES_PAR_ADRESSE_MAX, CAVES_PAR_IP_JOUR_MAX } from "@/domaine/inscription/regles";
@@ -205,6 +205,17 @@ it("la validation publie la cave une seule fois et le refus libère sa fiche", a
   expect(await trouverCavePublique(autre.slug, b)).toMatchObject({ registreSlug: "controle" });
   expect(await deciderInscription(autre.slug, "refusee", b)).toBe(false);
   expect(await trouverCavePublique(r.slug, b)).toBeNull();
+});
+
+it("la réponse d'EnCave part à la personne qui a ouvert la cave, une fois la cave validée", async () => {
+  const e = entree({ saisie: saisie({ nom: "Cave Qui Attend" }) });
+  const r = await ouvrirCave(e);
+  if (r.etat !== "ouverte") throw new Error();
+  // Un collègue ajouté sans avoir accepté les conditions, plus ancien en base.
+  await avecCave(r.caveId, (tx) => tx.insert(membres).values({ caveId: r.caveId, email: "collegue@exemple.ch", nom: "Pierre", role: "bureau", ajouteLe: new Date("2026-01-01") }), b);
+  expect(await inscritDe(r.slug, b)).toBeNull();
+  await deciderInscription(r.slug, "validee", b);
+  expect(await inscritDe(r.slug, b)).toEqual({ caveId: r.caveId, nom: "Cave Qui Attend", email: e.email });
 });
 
 it("seul le site du registre peut déclencher la publication immédiate", async () => {

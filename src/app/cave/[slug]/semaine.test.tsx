@@ -13,7 +13,7 @@ const cave = { slug: "cave", id: "c", acces: { role: "proprietaire" }, alertes: 
 const offre = { id: "o", type: "degustation", statut: "publiee", archiveeLe: null, textes: [{ langue: "fr", titre: "Visite", etat: "relu" }], languesPubliees: ["fr"], photos: [], options: [], dureeMinutes: 60, personnesMin: 1, personnesMax: 8, modePrix: "gratuit", modeDisponibilite: "reguliers", confirmation: "immediate" };
 const dispo = { fermetures: [], reservations: [], externes: [], horaires: [], dates: [], blocages: [], incompatibles: [] };
 vi.mock("./donnees", () => ({ caveOu404: () => ({ ...cave, validation: e.validation }) }));
-vi.mock("@/db/calendrier", () => ({ contexteDe: () => ({}), chargerCalendrier: () => ({ offres: [offre], dispo }) }));
+vi.mock("@/db/calendrier", () => ({ contexteDe: () => ({}), chargerCalendrier: () => ({ offres: [offre], dispo, fermees: [] }) }));
 vi.mock("@/db/jour", () => ({ lireJournee: () => ({ offres: [offre], invites: [], dispo, aTraiter: [], nonPartis: [], demandes: 0 }) }));
 vi.mock("@/domaine/calendrier/regles", async (importer) => ({
   ...await importer<object>(), creneauxSurPlage: () => [], creneauxAVenir: () => [], etatOffreCalendrier: () => e.etat, resumerCalendrier: () => new Map([["o", { etat: e.etat, nbAVenir: 0 }]]),
@@ -76,8 +76,8 @@ it("V4 — retirer une fermeture demande une confirmation avant d'envoyer", () =
 });
 
 it("E2.4 — une fermeture nomme les réservations de ses jours, chacune ouvre sa fiche", () => {
-  const touchee = (id: string, date: string) => ({ id, date, heure: "10:00", nom: `Client ${id}`, personnes: 4 });
-  const { container, rerender } = render(<CarteFermetures slug="cave" retour="/r" aujourdhui="2027-01-01" touchees={[touchee("a", "2027-02-01"), touchee("b", "2027-02-07"), touchee("c", "2027-02-08")]} fermetures={[{ id: "f", du: "2027-02-01", au: "2027-02-07", motif: "Vacances" }]} />);
+  const touchee = (id: string, date: string, fermetureId = "f") => ({ id, fermetureId, etat: "a_prevenir" as const, telephone: null, paye: 0, note: null, date, heure: "10:00", nom: `Client ${id}`, personnes: 4 });
+  const { container, rerender } = render(<CarteFermetures slug="cave" retour="/r" aujourdhui="2027-01-01" touchees={[touchee("a", "2027-02-01"), touchee("b", "2027-02-07"), touchee("c", "2027-02-08", "autre")]} fermetures={[{ id: "f", du: "2027-02-01", au: "2027-02-07", motif: "Vacances" }]} />);
   expect(screen.getByText("2 réservations ces jours-là : à prévenir")).toBeVisible();
   expect(screen.getByRole("link", { name: /Client a.*10:00 · 4 pers\./ })).toHaveAttribute("href", "/cave/cave/reservations/a?de=%2Fr");
   expect(screen.getByRole("link", { name: /Client b/ })).toBeVisible();

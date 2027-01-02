@@ -10,6 +10,8 @@ import { useLayoutEffect, useSyncExternalStore, useActionState, useEffect, useRe
 import { AlertTriangle, ArrowRight, Check, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Lien } from "@/composants/attente";
+import { ARecharger } from "@/composants/a-recharger";
+import { BandeauCoupure, lireCoupure, peutEtreArrive, type Coupure } from "@/composants/coupure";
 import { Icone } from "@/composants/icones";
 import {
   AIDES_TYPE,
@@ -36,6 +38,7 @@ import {
 } from "@/domaine/offres/choix";
 import { LIBELLES_MODE_DISPONIBILITE, modeDisponibiliteParDefaut, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { ChampDuree } from "./champ-duree";
+import { phraseRendezVous } from "@/domaine/calendrier/phrase-rendez-vous";
 import { CreneauxSaisie } from "./creneaux-saisie";
 import { libelleAnnulation, libelleDelai, libelleDuree } from "@/domaine/offres/format";
 import { bandeauLangues, lieuRedige, type Offre } from "@/domaine/offres/regles";
@@ -191,14 +194,24 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
   const formulaire = useRef<HTMLFormElement>(null);
   const { garderChamp, garderClic, garderPhoto, abandonner, effacer, photoPerdue } = useReprise(slug, formulaire, reprise, surFrappe);
   const router = useRouter();
-  const [etat, envoyer, enCours] = useActionState<EtatFiche, FormData>(async (avant, fd) => {
-    const resultat = await enregistrerFiche(slug, offreId, avant, fd);
+  const [etat, envoyer, enCours] = useActionState<EtatFiche & { coupure?: Coupure; apresCoupure?: boolean }, FormData>(async (avant, fd) => {
+    let resultat: EtatFiche;
+    // La marque tient d'un envoi à l'autre, jusqu'à une réponse claire.
+    const apresCoupure = peutEtreArrive(avant);
+    if (apresCoupure) fd.set("reessai", "1");
+    try {
+      resultat = await enregistrerFiche(slug, offreId, avant, fd);
+    } catch (e) {
+      return { coupure: lireCoupure(e), apresCoupure };
+    }
     if (resultat.destination) {
       effacer();
       router.replace(resultat.destination);
     }
-    return resultat;
+    return apresCoupure ? { ...resultat, apresCoupure } : resultat;
   }, etatInitial);
+  /** Nouvelle offre : la même clé à chaque envoi de cette saisie. Réessayer après une coupure ne crée pas une deuxième offre. */
+  const [cle] = useState(() => champs.get("cle") ?? crypto.randomUUID());
   const e = etat.erreurs ?? {};
   const enEtapes = offreId === null;
   const [langue, setLangue] = useState<Langue>(langueInitiale);
@@ -279,6 +292,12 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
     const cles = Object.keys(etat.erreurs ?? {});
     if (enEtapes && cles.length) setEtape(Math.min(...cles.map(etapeDuChamp)));
   }
+
+  // La fiche existante est longue : sans ça, un « Enregistrer » refusé semblerait ne rien faire.
+  const bandeauRefus = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (etat.erreurs) bandeauRefus.current?.scrollIntoView?.({ block: "center" });
+  }, [etat]);
 
   // À chaque étape, le curseur et l'écran repartent de son titre.
   useEffect(() => {
@@ -710,19 +729,17 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
   if (enEtapes) {
     const derniere = etape === ETAPES.length - 1;
     const valeur = (cle: string) => String(recap?.get(cle) ?? "").trim();
-    const horairesRecap = recap?.getAll("horaire").length ?? 0;
-    const datesRecap = recap?.getAll("dateCreneau").length ?? 0;
+    // « jour|heure » et « date|heure », comme CreneauxSaisie les poste. Sans capacité : « Le déroulement » la dit déjà.
+    const saisis = (cle: string) => (recap?.getAll(cle) ?? []).map((v) => String(v).split("|"));
+    const phraseRecap = phraseRendezVous(
+      { mode: modeDispo, horaires: saisis("horaire").map(([jour, heure]) => ({ jour: Number(jour), heure })), dates: saisis("dateCreneau").map(([date, heure]) => ({ date, heure })), capacite: null },
+      aujourdhui,
+    );
     const prixRecap = avecPrix ? `${valeur("prix") || "…"} CHF, ${LIBELLES_MODE_PRIX[modePrix].toLowerCase()}` : LIBELLES_MODE_PRIX[modePrix];
     const creneauxRecap =
       modeDispo === "sur_demande"
         ? "Sur demande : pas de créneau fixe."
-        : modeDispo === "reguliers"
-          ? horairesRecap
-            ? `${horairesRecap} créneau${horairesRecap > 1 ? "x" : ""} par semaine.`
-            : "Aucun créneau : il en faut au moins un pour publier."
-          : datesRecap
-            ? `${datesRecap} date${datesRecap > 1 ? "s" : ""}.`
-            : "Aucune date : il en faut au moins une pour publier.";
+        : (phraseRecap ?? (modeDispo === "reguliers" ? "Aucun créneau : il en faut au moins un pour publier." : "Aucune date : il en faut au moins une pour publier."));
     const lignesRecap: [number, string, string][] = [
       [0, "L'offre", `${LIBELLES_TYPE[type]} · ${valeur("titre") || "Sans titre"}`],
       [1, "Le déroulement", `${valeur("duree") ? libelleDuree(Number(valeur("duree"))) : "Durée variable"} · de ${valeur("personnesMin") || "…"} à ${valeur("personnesMax") || "…"} personnes`],
@@ -751,6 +768,8 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
           }
         }}
       >
+        {/* Dans le navigateur seulement : le serveur tirerait une autre clé. */}
+        {navigateur && <input type="hidden" name="cle" value={cle} />}
         {photoPerdue && <p role="alert" className="banner banner--attention">La photo n’a pas pu être gardée, remets-la avant de publier.</p>}
         <Lien href={`/cave/${slug}/offres`} className="ec-btn ec-btn--quiet" onClick={abandonner}>Abandonner la saisie</Lien>
         <ol className="etapes" aria-label="Étapes de la nouvelle offre">
@@ -784,6 +803,12 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
           </span>
         </p>
 
+        {etat.coupure && <BandeauCoupure coupure={etat.coupure} />}
+        {etat.dejaCreee && (
+          <ARecharger key={String(enCours)} titre="Cette offre est déjà créée" adresse={etat.dejaCreee} bouton="Ouvrir l'offre" surClic={effacer}>
+            Ton envoi d&apos;avant était arrivé. Ce que tu as changé ici depuis n&apos;y est pas : note-le, puis ouvre l&apos;offre pour l&apos;ajouter.
+          </ARecharger>
+        )}
         {nbErreurs > 0 && (
           <div className="banner banner--attention" role="alert">
             <Icone icone={AlertTriangle} />
@@ -902,12 +927,14 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
       </nav>
       <form className="offer-form stack" data-prete={navigateur ? "oui" : undefined} onSubmit={soumettre} noValidate>
         <input type="hidden" name="version" value={version} />
-        {etat.perimee && <OffreARecharger key={String(enCours)} adresse={`/cave/${slug}/offres/${offreId}`} />}
+        {etat.perimee && <OffreARecharger key={String(enCours)} apresCoupure={etat.apresCoupure} adresse={`/cave/${slug}/offres/${offreId}`} />}
+        {etat.coupure && <BandeauCoupure coupure={etat.coupure} />}
         {etat.message && !etat.languesARelire?.length && (
-          <div className="banner banner--attention" role="alert">
+          <div className="banner banner--attention" role="alert" ref={bandeauRefus}>
             <Icone icone={AlertTriangle} />
             <span className="t">
-              <b>Rien n&apos;est publié</b>
+              {/* Un « Publier » refusé a quand même enregistré la fiche. */}
+              <b>{etat.erreurs ? "Pas enregistré" : "Rien n'est publié"}</b>
               {etat.message}
             </span>
           </div>
@@ -944,7 +971,7 @@ function Fiche({ navigateur, reprise, surFrappe, paiementDisponible, paiementVis
         <Carte id="lieu" titre="Lieu et photos">
           {blocLieu}
           {offreId && photos ? (
-            <PhotosOffre slug={slug} offreId={offreId} photos={photos} />
+            <PhotosOffre slug={slug} offreId={offreId} version={version ?? ""} photos={photos} />
           ) : (
             <p className="quiet">Enregistre l&apos;offre pour lui ajouter des photos.</p>
           )}

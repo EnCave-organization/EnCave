@@ -7,8 +7,10 @@ import { and, asc, eq, inArray, lt, ne, notInArray, or, sql } from "drizzle-orm"
 import { lireAgendas, type AgendaEtat } from "./agendas";
 import { avecCave, type Base, type Transaction, estUuid } from "./client";
 import { chargerOffres, OffreIntrouvable, type Cave, type OffreEnBase } from "./offres";
-import { creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
+import { lireTouchees, type Touchee } from "./prevenir-fermeture";
+import { caves, creneauxBloques, evenementsExternes, fermetures, journal, messagesVisiteur, offreDates, offreHoraires, offres, offresIncompatibles, reservations, visiteurs } from "./schema";
 import { STATUTS_ANNULES, type Canal, type EtatDevis, type StatutReservation } from "@/domaine/reservations/regles";
+import { SESSION_MINUTES } from "@/domaine/paiement/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { ajouterJours, estDateLocale, estHeureLocale, instantDepuis, type DateLocale, type HeureLocale } from "@/domaine/calendrier/heure";
@@ -44,6 +46,12 @@ const paiementEchu = sql`(${reservations.statut} = 'a_payer' and ${reservations.
 
 /** Une réservation qui compte encore : ni annulée, ni en paiement abandonné. La même règle que `compteEncore`, pour la base. */
 export const quiCompte = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${paiementEchu}`)!;
+
+/** E8 — Paiement abandonné pour de bon : la page Stripe est refermée, le visiteur ne peut plus payer. Entre-temps, il le peut encore. */
+const pageRefermee = sql<boolean>`coalesce(${reservations.statut} = 'a_payer' and ${reservations.tenueJusquAu} < now() - make_interval(mins => ${SESSION_MINUTES}), false)`;
+
+/** Une réservation qui peut encore donner lieu à une visite, même si sa place n'est plus tenue : pour prévenir d'un doublon. */
+export const peutEncoreVenir = and(notInArray(reservations.statut, [...STATUTS_ANNULES]), sql`not ${pageRefermee}`)!;
 
 /** E3.2 — Les places prises, par créneau : une seule requête, déjà additionnée par la base. */
 export async function placesReservees(tx: Transaction, exclure?: string) {
@@ -91,9 +99,6 @@ export async function lireDisponibilites(tx: Transaction, exclure?: string, jusq
 /** Une réservation telle que l'agenda la montre dans son créneau. */
 export type ReservationAgenda = { modifieeLe: Date; email: string | null; telephone: string | null; id: string; offreId: string; date: string; heure: string; nom: string; personnes: number; statut: StatutReservation; canal: Canal; vueLe: Date | null; devis: EtatDevis | null };
 
-/** Une réservation prise un jour que la cave a fermé : le visiteur est à prévenir. */
-export type ReservationFermee = { id: string; date: string; heure: string; nom: string; personnes: number };
-
 /**
  * Les offres de la cave et tout leur calendrier, en une seule transaction.
  * `exclure` : la réservation qu'on modifie ; `reservationsDes` : les jours dont l'agenda montre les réservations une à une ;
@@ -103,7 +108,7 @@ export function chargerCalendrier(
   caveId: string,
   b?: Base,
   opts: { exclure?: string; reservationsDes?: string[]; avecAgendas?: boolean; fermeesDes?: Date } = {},
-): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[]; fermees: ReservationFermee[]; agendas: AgendaEtat[] }> {
+): Promise<{ offres: OffreEnBase[]; dispo: CalendrierEnBase; reservations: ReservationAgenda[]; fermees: Touchee[]; agendas: AgendaEtat[] }> {
   return avecCave(
     caveId,
     async (tx) => {
@@ -133,15 +138,7 @@ export function chargerCalendrier(
             .orderBy(asc(reservations.creeeLe))
         : [];
       const fermees = opts.fermeesDes && dispo.fermetures.length
-        ? await tx
-            .select({ id: reservations.id, date: reservations.date, heure: reservations.heure, nom: visiteurs.nom, personnes: sql<number>`(${reservations.adultes} + ${reservations.enfants})::int` })
-            .from(reservations)
-            .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
-            .where(and(
-              encoreAttendue(opts.fermeesDes),
-              sql`exists (select 1 from ${fermetures} where ${reservations.date} between ${fermetures.du} and ${fermetures.au})`,
-            ))
-            .orderBy(asc(reservations.date), asc(reservations.heure), asc(reservations.creeeLe))
+        ? await lireTouchees(tx, encoreAttendue(opts.fermeesDes))
         : [];
       // E2.6 — L'état des agendas reliés, dans la même transaction (l'Agenda dit quand ils ont été lus).
       const agendas = opts.avecAgendas ? await lireAgendas(tx) : [];
@@ -154,7 +151,7 @@ export function chargerCalendrier(
 /** Les réservations qui tiennent des places sur un créneau, avec de quoi prévenir leur visiteur. */
 async function reservationsTenues(tx: Transaction, offreId: string, date: string, heure: string) {
   return tx
-    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone })
+    .select({ id: reservations.id, langue: reservations.langue, email: visiteurs.email, telephone: visiteurs.telephone, jamaisPayee: pageRefermee })
     .from(reservations)
     .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
     .where(and(eq(reservations.offreId, offreId), eq(reservations.date, date), eq(reservations.heure, heure), notInArray(reservations.statut, [...STATUTS_ANNULES])));
@@ -263,9 +260,13 @@ export function retirerDateOffre(caveId: string, offreId: string, dateId: string
   return avecCave(
     caveId,
     async (tx) => {
+      // Les mêmes verrous qu'une réservation, dans le même ordre : personne ne réserve, ne reprend ni ne paie en retard cette date pendant qu'on la retire.
+      await tx.select({ id: offres.id }).from(offres).where(eq(offres.id, offreId)).for("update");
+      await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, caveId)).for("no key update");
       const [d] = await tx.select().from(offreDates).where(and(eq(offreDates.id, dateId), eq(offreDates.offreId, offreId)));
       if (!d) throw new OffreIntrouvable();
-      if ((await reservationsTenues(tx, offreId, d.date, d.heure)).length) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.dateReservee);
+      // Page de paiement refermée : ce visiteur ne viendra pas, la date peut partir sans attendre la tâche du soir.
+      if ((await reservationsTenues(tx, offreId, d.date, d.heure)).some((r) => !r.jamaisPayee)) throw new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.dateReservee);
       await tx.delete(offreDates).where(eq(offreDates.id, dateId));
       await noter(tx, caveId, "offre", offreId, "date_retiree", { date: d.date, heure: d.heure });
     },
@@ -307,7 +308,8 @@ export function deplacerDateOffre(
         await tx.update(reservations).set({ date: nouvelleDate, modifieeLe: new Date() }).where(inArray(reservations.id, ids));
         const changement = `déplacée au ${libelleJour(nouvelleDate, { debutDePhrase: false })}, ${d.heure}`;
         await tx.insert(journal).values(tenues.map((r) => ({ caveId, objet: "reservation", objetId: r.id, action: "deplacee", details: { changements: [changement], par: "cave" } })));
-        const aPrevenir = tenues.filter((r) => r.email || r.telephone);
+        // Page de paiement refermée : on n'annonce rien pour une visite jamais payée. Tant qu'elle est ouverte, le visiteur peut encore payer : il doit savoir que la date a changé.
+        const aPrevenir = tenues.filter((r) => !r.jamaisPayee && (r.email || r.telephone));
         if (aPrevenir.length) {
           await tx.insert(messagesVisiteur).values(
             aPrevenir.map((r) => ({ caveId, reservationId: r.id, type: "modification" as const, langue: r.langue, details: { de: d.date, vers: nouvelleDate, heure: d.heure } })),
@@ -331,12 +333,16 @@ export function ajouterFermeture(caveId: string, f: Omit<Fermeture, "id">, b?: B
   return avecCave(
     caveId,
     async (tx) => {
-      const [{ id }] = await tx.insert(fermetures).values({ caveId, ...saisie }).returning({ id: fermetures.id });
+      // Le même envoi reçu deux fois (réseau coupé, puis réessai) : une seule fermeture. Le verrou fait attendre le second.
+      await tx.select({ id: caves.id }).from(caves).where(eq(caves.id, caveId)).for("no key update");
+      const [deja] = await tx.select({ id: fermetures.id }).from(fermetures)
+        .where(and(eq(fermetures.du, saisie.du), eq(fermetures.au, saisie.au), eq(fermetures.motif, saisie.motif)));
+      const id = deja?.id ?? (await tx.insert(fermetures).values({ caveId, ...saisie }).returning({ id: fermetures.id }))[0].id;
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(reservations)
         .where(and(sql`${reservations.date} between ${saisie.du} and ${saisie.au}`, encoreAttendue(maintenant)));
-      await noter(tx, caveId, "fermeture", id, "ajoutee", { ...saisie, reservations: n });
+      if (!deja) await noter(tx, caveId, "fermeture", id, "ajoutee", { ...saisie, reservations: n });
       return { id, reservations: n };
     },
     b,
@@ -400,8 +406,12 @@ export function debloquerCreneau(caveId: string, offreId: string, date: string, 
   );
 }
 
-/** Règle E2 — Les offres qui ne peuvent pas avoir lieu en même temps que celle-ci (remplace la liste). */
-export function definirIncompatibles(caveId: string, offreId: string, autres: string[], b?: Base): Promise<void> {
+/**
+ * Règle E2 — Les offres qui ne peuvent pas avoir lieu en même temps que celle-ci.
+ * `affichees` : celles que l'écran montrait cochées. Seul ce que la cave a coché ou décoché change : un choix fait
+ * dans un autre onglet, ou avec une offre archivée que l'écran ne montre pas, reste. Sans elle, la liste est remplacée.
+ */
+export function definirIncompatibles(caveId: string, offreId: string, autres: string[], b?: Base, affichees?: string[]): Promise<void> {
   const ids = [...new Set(autres)];
   if (ids.includes(offreId)) return Promise.reject(new SaisieCalendrierRefusee(MESSAGES_CALENDRIER.soiMeme));
   if (!ids.every(estUuid)) return Promise.reject(new OffreIntrouvable());
@@ -413,18 +423,27 @@ export function definirIncompatibles(caveId: string, offreId: string, autres: st
         const trouvees = await tx.select({ id: offres.id }).from(offres).where(inArray(offres.id, ids));
         if (trouvees.length !== ids.length) throw new OffreIntrouvable();
       }
-      await tx
-        .delete(offresIncompatibles)
-        .where(or(eq(offresIncompatibles.offreA, offreId), eq(offresIncompatibles.offreB, offreId)));
-      if (ids.length) {
-        await tx.insert(offresIncompatibles).values(
-          ids.map((autre) => {
-            const [offreA, offreB] = paireOrdonnee(offreId, autre);
-            return { caveId, offreA, offreB };
-          }),
-        );
+      const deLOffre = or(eq(offresIncompatibles.offreA, offreId), eq(offresIncompatibles.offreB, offreId));
+      const retirees = affichees?.filter((id) => estUuid(id) && !ids.includes(id));
+      const ajoutees = affichees ? ids.filter((id) => !affichees.includes(id)) : ids;
+      if (!retirees || retirees.length) {
+        await tx
+          .delete(offresIncompatibles)
+          .where(and(deLOffre, retirees && or(inArray(offresIncompatibles.offreA, retirees), inArray(offresIncompatibles.offreB, retirees))));
       }
-      await noter(tx, caveId, "offre", offreId, "incompatibles", { offres: ids });
+      if (ajoutees.length) {
+        await tx
+          .insert(offresIncompatibles)
+          .values(
+            ajoutees.map((autre) => {
+              const [offreA, offreB] = paireOrdonnee(offreId, autre);
+              return { caveId, offreA, offreB };
+            }),
+          )
+          .onConflictDoNothing();
+      }
+      const paires = await tx.select().from(offresIncompatibles).where(deLOffre);
+      await noter(tx, caveId, "offre", offreId, "incompatibles", { offres: paires.map((p) => (p.offreA === offreId ? p.offreB : p.offreA)) });
     },
     b,
   );

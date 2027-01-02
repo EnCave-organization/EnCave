@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
-import { dicterOffre, enregistrerOffre, OffrePerimee, proposerTraduction } from "@/db/offres";
+import { dicterOffre, enregistrerOffre, OffreIncomplete, OffrePerimee, proposerTraduction } from "@/db/offres";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
 import { dicter, enregistrerFiche } from "./actions";
 import { INTENTION_TRADUIRE } from "./intentions";
@@ -15,7 +15,20 @@ vi.mock("@/db/offres", async (original) => ({
   proposerTraduction: vi.fn(async () => undefined),
   dicterOffre: vi.fn(async () => "9"),
 }));
-beforeEach(() => vi.clearAllMocks());
+vi.mock("@/db/limites", () => ({
+  sousLimiteIA: (_cave: string, appel: (...a: unknown[]) => unknown, Erreur: new (m: string) => Error) => async (...a: unknown[]) => {
+    if (limite.atteinte) throw new Erreur("Limite atteinte.");
+    return appel(...a);
+  },
+}));
+const limite = vi.hoisted(() => ({ atteinte: false }));
+const ia = vi.hoisted(() => ({ transcrire: vi.fn(async () => "Dégustation, 25 francs"), traduire: vi.fn(async () => ({})) }));
+vi.mock("@/connecteurs/openrouter/dictee", () => ({ transcripteurOpenRouter: ia.transcrire, remplisseurOpenRouter: vi.fn() }));
+vi.mock("@/connecteurs/openrouter/traducteur", () => ({ traducteurOpenRouter: ia.traduire }));
+beforeEach(() => {
+  vi.clearAllMocks();
+  limite.atteinte = false;
+});
 
 function fiche() {
   const fd = new FormData();
@@ -42,6 +55,12 @@ it("offre modifiée dans un autre onglet : rien n'est traduit ni publié, la fic
   expect(proposerTraduction).not.toHaveBeenCalled();
 });
 
+it("prix effacé sur une offre en ligne : le champ le dit, rien n'est traduit", async () => {
+  vi.mocked(enregistrerOffre).mockRejectedValueOnce(new OffreIncomplete({ prix: "Indique le prix." }));
+  expect(await enregistrerFiche("cave", "1", {}, fiche())).toMatchObject({ erreurs: { prix: "Indique le prix." }, message: "Cette offre est publiée. Indique le prix." });
+  expect(proposerTraduction).not.toHaveBeenCalled();
+});
+
 it("proposition refusée sans langue publiée : la fiche rechargée le dit quand même", async () => {
   vi.mocked(enregistrerOffre).mockResolvedValueOnce([]);
   vi.mocked(proposerTraduction).mockRejectedValueOnce(new TraductionImpossible("L'IA ne répond pas."));
@@ -64,4 +83,21 @@ it("la traduction échoue : l'offre dictée est gardée, l'autre langue est tent
   vi.mocked(proposerTraduction).mockRejectedValueOnce(new TraductionImpossible("L'IA ne répond pas."));
   await expect(dicter("cave", dictee())).rejects.toThrow(/\/9\?fait=dictee-non-traduite$/);
   expect(proposerTraduction).toHaveBeenCalledTimes(2);
+});
+
+it("D-205 — limite de l'heure atteinte : ni la dictée ni la traduction n'appellent l'IA, et l'écran le dit", async () => {
+  limite.atteinte = true;
+  vi.mocked(dicterOffre).mockImplementationOnce(async (_c, audio, transcrire) => transcrire(audio, "webm"));
+  expect(await dicter("cave", dictee())).toEqual({ erreur: "Limite atteinte. Tu peux réessayer ou remplir la fiche toi-même." });
+  vi.mocked(proposerTraduction).mockImplementationOnce(async (_c, _o, langue, traduire) => void (await traduire({ titre: "Dégustation", description: "", lieu: "", options: [] }, langue)));
+  await expect(enregistrerFiche("cave", "1", {}, fiche())).rejects.toThrow(/fait=non-traduite/);
+  expect(ia.transcrire).not.toHaveBeenCalled();
+  expect(ia.traduire).not.toHaveBeenCalled();
+});
+
+it("D-205 — les traductions qui suivent une dictée comptent aussi", async () => {
+  limite.atteinte = true;
+  vi.mocked(proposerTraduction).mockImplementation(async (_c, _o, langue, traduire) => void (await traduire({ titre: "Dégustation", description: "", lieu: "", options: [] }, langue)));
+  await expect(dicter("cave", dictee())).rejects.toThrow(/\/9\?fait=dictee-non-traduite$/);
+  expect(ia.traduire).not.toHaveBeenCalled();
 });

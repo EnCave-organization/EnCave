@@ -9,7 +9,7 @@ import { exigerAccesAction } from "@/app/acces";
 import { ajouterSansReservation, noterApresVisite, reglerMessage } from "@/db/jour";
 import { marquerPasOuvert, masquerListe } from "@/db/premiers-pas";
 import { PAS_OUVRABLES, type PasOuvrable } from "@/domaine/inscription/choix";
-import { marquerPresence, SaisieReservationRefusee } from "@/db/reservations";
+import { marquerPresence, PremierEnvoiArrive, SaisieReservationRefusee } from "@/db/reservations";
 import { dateLocale } from "@/domaine/calendrier/heure";
 import { cleRefusJour } from "@/domaine/jour/regles";
 
@@ -20,6 +20,7 @@ async function faire(slug: string, ecrire: () => Promise<unknown>, fait: string,
   try {
     await ecrire();
   } catch (e) {
+    if (e instanceof PremierEnvoiArrive) throw e;
     if (e instanceof SaisieReservationRefusee) redirect(`${chemin}?erreur=${cleRefusJour(e.message)}${ancre}`);
     throw e;
   }
@@ -35,7 +36,7 @@ export async function presenceDuJour(slug: string, id: string, statut: "venue" |
 
 /** E7.3 — La note après la visite, depuis la page du jour ou depuis la fiche de la réservation. */
 export async function noteDuJour(slug: string, id: string, depuis: "jour" | "fiche", fd: FormData) {
-  const c = await exigerAccesAction(slug, "arrivees");
+  const c = await exigerAccesAction(slug, "arrivees", null);
   const fiche = depuis === "fiche";
   await faire(slug, () => noterApresVisite(c.id, id, texte(fd, "note")), "note", fiche ? "" : `#r-${id}`, fiche ? `/cave/${slug}/reservations/${id}` : page(slug));
 }
@@ -46,14 +47,16 @@ export async function messageRegle(slug: string, id: string) {
   await faire(slug, () => reglerMessage(c.id, id), "message-regle");
 }
 
-/** E7.6 — Des visiteurs sans réservation : ajoutés au créneau, arrivée cochée. */
-export async function sansReservationDuJour(slug: string, offreId: string, heure: string, fd: FormData) {
-  const c = await exigerAccesAction(slug, "arrivees");
-  await faire(
-    slug,
-    () => ajouterSansReservation(c, { offreId, date: dateLocale(new Date()), heure, personnes: Number(texte(fd, "personnes")), nom: texte(fd, "nom"), langue: texte(fd, "langue") }),
-    "passage",
-  );
+/** E7.6 — Des visiteurs sans réservation : ajoutés au créneau, arrivée cochée. Rend le premier envoi s'il était arrivé avec un autre groupe. */
+export async function sansReservationDuJour(slug: string, offreId: string, heure: string, fd: FormData): Promise<{ message: string; reservationId: string } | void> {
+  const c = await exigerAccesAction(slug, "arrivees", null);
+  const s = { offreId, date: dateLocale(new Date()), heure, personnes: Number(texte(fd, "personnes")), nom: texte(fd, "nom"), langue: texte(fd, "langue"), cleSoumission: texte(fd, "soumission") };
+  try {
+    await faire(slug, () => ajouterSansReservation(c, s), "passage");
+  } catch (e) {
+    if (e instanceof PremierEnvoiArrive) return { message: e.message, reservationId: e.reservationId };
+    throw e;
+  }
 }
 
 /* ---------- D-099 — Premier jour : la liste « Pour aller plus loin » (propriétaire seulement) ---------- */

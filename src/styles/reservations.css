@@ -7,20 +7,13 @@
 .filters .ec-chip{display:inline-flex;align-items:center;text-decoration:none}
 .filters .ec-chip .num{margin-left:4px;padding:0 6px;border-radius:var(--radius-pill);background:var(--attention-tint);border:1px solid var(--attention-line);color:var(--attention-ink);font-size:12px;font-weight:700}
 .filters .ec-chip[aria-current=true]{border-color:var(--brand-text);background:var(--brand-tint);color:var(--brand-text);font-weight:600}
-.quote-total{font:800 20px/40px var(--font-display);font-stretch:110%}
 .nb-foot{align-items:center}
 .nb-total{margin-right:auto;color:var(--ink-2);font-size:13px}
 .nb-total b{font-size:16px;color:var(--ink)}
 .nb-segs{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-6)}
-.nb-heure small{margin-left:4px;color:var(--ink-3);font-weight:500}
-.nb-heure.is-plein small{color:var(--danger-text)}
-/* E3 — « Autre heure » : le champ sous les pastilles, pas plus large qu'une heure. */
-.nb-libre{max-width:220px;margin-top:var(--space-2)}
 .chips label.ec-chip{display:inline-flex;align-items:center}
 .chips label.ec-chip input{position:absolute;opacity:0;pointer-events:none}
 .chips label.ec-chip:has(input:focus-visible){outline:2px solid var(--brand-text);outline-offset:2px}
-.ec-chip.is-lien{display:inline-flex;align-items:center;text-decoration:none}
-.ec-chip.is-lien[aria-current=true]{border-color:var(--brand-text);background:var(--brand-tint);color:var(--brand-text);font-weight:600}
 .carnet-coche{display:grid;gap:var(--space-2)}
 .carnet-coche .forcer{margin-top:0}
 .carnet-coche .ec-help{color:inherit}
@@ -42,7 +35,6 @@
 }
 .ag-resa li[data-glisse]{opacity:.5}
 .ag-card[data-cible],.ag-cell[data-cible]{outline:2px dashed var(--brand-text);outline-offset:2px}
-.ag-reserver{margin-top:var(--space-2)}
 
 /* Le filtre par offre et par date : sans la classe .chips, qui cachait le champ de date (.chips input). */
 .filtres-plus{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
@@ -70,12 +62,6 @@
   .filters .filtres-plus select{grid-column:1 / -1}
   .nb-total{flex:none}
 }
-/* 5.1 et 5.6 — Les sept prochains jours en pastilles, puis « Plus tard » : la pastille qui ouvre le calendrier (composants/selecteur-date.tsx). */
-.nb-jour{min-width:56px;justify-content:center}
-.nb-plus{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--brand-text)}
-.nb-plus .ec-icon{width:16px;height:16px}
-.nb-groupe{display:grid;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px dashed var(--line-strong)}
-.nb-groupe-titre{color:var(--ink-2);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
 /* 5.1 — Adultes et Enfants : deux cartes pareilles, avec leur trait tout le tour (le premier enfant du .line n'avait pas de trait en haut). */
 .row2 > .line.compteur{padding:var(--space-2) var(--space-3);border:1px solid var(--line-control);border-radius:var(--radius-md);background:var(--surface)}
 /* 5.9 — Le doublon possible se voit avant d'enregistrer : gros bandeau, trait épais, un anneau autour. */
@@ -105,3 +91,67 @@
 .apercu-devis{min-width:0;overflow-wrap:anywhere;padding:var(--space-4);background:var(--surface-muted);border-radius:var(--radius-sm)}
 .apercu-devis p{white-space:pre-line;margin-top:var(--space-3)}
 .chiffrer .ec-input,.chiffrer ~ .sh-foot button{min-height:var(--touch-min)}
+
+/* E3.1 — Nouvelle réservation : un événement, puis sa date (docs/maquettes/nouvelle-reservation). */
+/* La phrase : elle se remplit avec les choix et se relit au téléphone. */
+.nr-phrase{display:flex;align-items:center;gap:var(--space-3) var(--space-4);flex-wrap:wrap;padding:var(--space-4);border-radius:var(--radius-md);background:var(--surface-muted)}
+.nr-phrase p{flex:1 1 300px;min-width:0;margin:0;color:var(--ink-2);font:500 18px/27px var(--font-ui);letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:pretty}
+.nr-phrase b{color:var(--ink);font-weight:650}
+.nr-trou{color:var(--brand-text);font-weight:600;border-bottom:2px dashed var(--brand-text)}
+.nr-suite{display:none;gap:var(--space-2);flex-wrap:wrap}
+.nr-suite .ec-btn{margin:0}
+.nr-grille{display:grid;gap:var(--space-6);min-width:0}
+.nr-choix,.nr-qui{display:grid;gap:var(--space-4);align-content:start;min-width:0}
+.nr-choix fieldset,.nr-qui fieldset{min-width:0}
+.nr-choix legend{margin-bottom:var(--space-2)}
+/* Un événement ou un rendez-vous par ligne : toute la ligne se touche. */
+.nr-liste{display:grid;gap:2px}
+.nr-ligne{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--space-3);min-height:var(--touch-min);padding:var(--space-1) var(--space-3);border-radius:var(--radius-md);cursor:pointer;
+  transition:background var(--dur-touch) var(--ease-spring),box-shadow var(--dur-touch) var(--ease-spring)}
+.nr-ligne:hover{background:var(--surface-hover)}
+.nr-ligne input{position:absolute;opacity:0;pointer-events:none}
+.nr-ligne b{min-width:0;font-weight:500;line-height:20px;overflow-wrap:anywhere}
+.nr-ligne small{color:var(--ink-2);font-size:13px;line-height:18px}
+.nr-ligne:has(input:checked){background:var(--brand-tint);box-shadow:inset 0 0 0 1.5px var(--brand-text)}
+.nr-ligne:has(input:checked) :is(b,small){color:var(--brand-text)}
+.nr-ligne:has(input:checked) b{font-weight:600}
+.nr-ligne:has(input:focus-visible){outline:2px solid var(--brand-text);outline-offset:2px}
+.nr-tous{display:flex;align-items:center;justify-self:start;min-height:var(--touch-min);border:0;background:none;cursor:pointer}
+.nr-ligne.is-plein small,.nr-h.is-plein small{color:var(--danger-text)}
+/* Plusieurs heures le même jour : le jour à gauche, ses rendez-vous à droite. */
+.nr-jour{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:var(--space-2);padding:3px 0 3px var(--space-2)}
+.nr-jour + .nr-jour{border-top:var(--hair) solid var(--line)}
+.nr-jour > span b{display:block;font-weight:600;line-height:18px}
+.nr-jour > span small{color:var(--ink-2);font-size:13px;line-height:16px}
+.nr-heures{display:flex;flex-wrap:wrap;gap:6px}
+.chips label.ec-chip.nr-h{position:relative;flex-direction:column;justify-content:center;gap:0;min-width:62px;padding:2px var(--space-1);border-radius:var(--radius-md);font-size:14px;line-height:18px}
+.nr-h small{margin:0;color:var(--ink-2);font-size:12px;line-height:15px;font-weight:500;white-space:nowrap}
+.nr-h:has(input:checked) small{color:inherit}
+.nr-jour .ec-btn{margin:0;justify-self:start}
+.nr-vide{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) var(--space-3);color:var(--ink-2)}
+.nr-autres{display:flex;flex-wrap:wrap;gap:0 var(--space-2)}
+.nr-autres .ec-btn{margin:0;padding-inline:var(--space-2)}
+.nr-qui .row2 > .line.compteur,.nr-qui .compteur .ec-stepper{gap:var(--space-2)}
+.nr-qui .banner{margin:0}
+.nr-qui .banner .ec-btn{margin-top:var(--space-3);white-space:normal;text-align:left}
+.nr-qui .sh-foot{margin-top:0}
+.nr-manque{display:block}
+@container app (max-width:899px){
+  .nr-voix{display:none}
+  .nr-ligne.est-ev{grid-template-columns:minmax(0,1fr);align-content:center}
+  /* Une étape faite se replie dans la phrase : après l'événement, ses dates ; après la date, le nom. */
+  [data-etape=quand] .nr-ev,[data-etape=fait] .nr-choix{display:none}
+  [data-etape=quand] .nr-suite,[data-etape=fait] .nr-suite{display:flex}
+  [data-etape=quand] .nr-suite-heure{display:none}
+}
+@container app (min-width:900px){
+  .nr-phrase p{font-size:20px;line-height:29px}
+  .nr-grille{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+  .nr-qui{gap:var(--space-3);padding-left:var(--space-6);border-left:var(--hair) solid var(--line)}
+  .nr-qui .row2 > .line.compteur{padding-inline:var(--space-3) var(--space-2)}
+  .nr-qui .compteur .ec-stepper{gap:var(--space-1)}
+  .nr-qui .compteur .ec-stepper input{width:48px}
+  /* Le total et le bouton restent à l'écran pendant qu'on fait défiler : on retire le bas de .main (56 px, application.css). */
+  .nr-qui .sh-foot{position:sticky;bottom:-56px;z-index:1;padding:var(--space-3) 0;border-top:var(--hair) solid var(--line);background:var(--surface)}
+  .nr-jour{grid-template-columns:104px minmax(0,1fr)}
+}

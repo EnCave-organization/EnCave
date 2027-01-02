@@ -14,6 +14,8 @@ import {
   choisirPhotoPrincipale,
   creerOffre,
   creerOffreAvecCreneaux,
+  OffreDejaCreee,
+  OffreIncomplete,
   OffreIntrouvable,
   OffrePerimee,
   dicterOffre,
@@ -24,6 +26,7 @@ import {
   restaurerOffre,
   retirerPhoto,
 } from "@/db/offres";
+import { sousLimiteIA } from "@/db/limites";
 import { traducteurOpenRouter } from "@/connecteurs/openrouter/traducteur";
 import { TraductionImpossible } from "@/domaine/offres/traduction";
 import { PhotoRefusee } from "@/domaine/offres/photos";
@@ -38,6 +41,8 @@ export type EtatFiche = {
   destination?: string;
   erreurs?: Record<string, string>;
   message?: string;
+  /** Nouvelle offre déjà créée par un envoi d'avant, et touchée depuis : son adresse. */
+  dejaCreee?: string;
   /** L'offre a été enregistrée ailleurs entre-temps : rien n'est écrit, la fiche propose de la recharger. */
   perimee?: boolean;
   /** Langues encore à relire quand la cave a demandé de publier. */
@@ -94,7 +99,7 @@ export async function enregistrerFiche(
     if (offreId) redirect(destination);
     return { destination };
   }
-  const c = await cave(slug);
+  const c = await exigerAccesAction(slug, "offres", null);
   const intention = String(fd.get("intention") ?? "enregistrer");
   const lu = schemaSaisieOffre.safeParse(lireFormulaire(fd));
   // Refonte (D-088) : une nouvelle offre arrive avec ses créneaux (étape 4), lus et vérifiés avant toute écriture.
@@ -117,6 +122,12 @@ export async function enregistrerFiche(
   if (!lu.success || Object.keys(erreurs).length) {
     return { erreurs, message: "Certains champs sont à corriger." };
   }
+  // La réponse du premier envoi s'est perdue : on n'en crée pas une deuxième. L'écran garde ce qui a été écrit depuis.
+  const cle = String(fd.get("cle") ?? "") || undefined;
+  const photoChoisie = fd.get("photo");
+  const avecPhoto = !offreId && photoChoisie instanceof Blob && photoChoisie.size > 0;
+  const envoi = { cle, reessai: fd.has("reessai"), photo: avecPhoto };
+  const dejaCreee = (): EtatFiche => ({ dejaCreee: chemin(slug, cle) });
   let id: string;
   let languesAjoutees: Langue[] = [];
   const plus = () => (languesAjoutees.length ? `&plus=${languesAjoutees.join(",")}` : "");
@@ -125,26 +136,32 @@ export async function enregistrerFiche(
     try {
       languesAjoutees = await enregistrerOffre(c, offreId, lu.data, undefined, String(fd.get("version") ?? ""));
     } catch (err) {
+      if (err instanceof OffreIncomplete) return { erreurs: err.erreurs, message: `Cette offre est publiée. ${Object.values(err.erreurs).join(" ")}` };
       if (!(err instanceof OffrePerimee)) throw err;
       return { perimee: true };
     }
     revalidatePath(`/r/${slug}`, "layout");
   } else if (creneaux) {
     try {
-      id = await creerOffreAvecCreneaux(c, lu.data, creneaux);
+      id = await creerOffreAvecCreneaux(c, lu.data, creneaux, undefined, envoi);
     } catch (err) {
+      if (err instanceof OffreDejaCreee) return dejaCreee();
       if (!(err instanceof OffreIntrouvable)) throw err;
       return { erreurs: { creneaux: "Une offre choisie n'existe plus." }, message: "Certains champs sont à corriger." };
     }
   } else {
-    id = await creerOffre(c, lu.data);
+    try {
+      id = await creerOffre(c, lu.data, undefined, envoi);
+    } catch (err) {
+      if (!(err instanceof OffreDejaCreee)) throw err;
+      return dejaCreee();
+    }
   }
 
   // 3.6 — La photo choisie pendant la création est ajoutée tout de suite après l'offre. Si elle échoue, l'offre reste créée
   // (la refaire créerait un doublon) : un message dit d'ajouter la photo sur la fiche.
   let sansPhoto = false;
-  const photoChoisie = fd.get("photo");
-  if (!offreId && photoChoisie instanceof Blob && photoChoisie.size > 0) {
+  if (avecPhoto) {
     try {
       await ajouterPhoto(c.id, id, photoChoisie, stockageVercelBlob);
     } catch {
@@ -157,7 +174,7 @@ export async function enregistrerFiche(
     if (!LANGUES.includes(langue) || langue === LANGUE_DE_SAISIE) throw new Error("Langue inconnue.");
     let echec = false;
     try {
-      await proposerTraduction(c.id, id, langue, traducteurOpenRouter);
+      await proposerTraduction(c.id, id, langue, sousLimiteIA(c.id, traducteurOpenRouter, TraductionImpossible));
       // La proposition remplace le texte tout juste publié : elle est à relire, le visiteur ne la lit pas encore.
       languesAjoutees = languesAjoutees.filter((l) => l !== langue);
     } catch (err) {
@@ -208,34 +225,41 @@ export async function restaurer(slug: string, offreId: string) {
   redirect(`${chemin(slug)}?fait=restauree&offre=${offreId}`);
 }
 
-/** E1.6 — Ajouter une photo. Une photo refusée revient avec la raison, la fiche reste telle quelle. */
-export async function ajouterPhotoOffre(slug: string, offreId: string, fd: FormData): Promise<{ erreur?: string }> {
-  const c = await cave(slug);
-  const photo = fd.get("photo");
-  if (!(photo instanceof Blob)) return { erreur: "Choisis une photo." };
+export type EtatPhotos = { erreur?: string; perimee?: boolean };
+
+/**
+ * E1.6 — Un geste sur les photos part tout de suite, puis la fiche se rafraîchit. Si l'offre a changé ailleurs,
+ * ce rafraîchissement effacerait ce qui est tapé : rien n'est fait, et la fiche propose de recharger.
+ */
+async function gestePhoto(slug: string, offreId: string, ecrire: () => Promise<void>): Promise<EtatPhotos> {
   try {
-    await ajouterPhoto(c.id, offreId, photo, stockageVercelBlob);
+    await ecrire();
   } catch (err) {
-    if (!(err instanceof PhotoRefusee)) throw err;
-    return { erreur: err.message };
+    if (err instanceof OffrePerimee) return { perimee: true };
+    if (err instanceof PhotoRefusee) return { erreur: err.message };
+    throw err;
   }
   revalidatePath(chemin(slug));
   revalidatePath(chemin(slug, offreId));
   return {};
 }
 
-export async function retirerPhotoOffre(slug: string, offreId: string, photoId: string) {
+/** E1.6 — Ajouter une photo. Une photo refusée revient avec la raison, la fiche reste telle quelle. */
+export async function ajouterPhotoOffre(slug: string, offreId: string, version: string, fd: FormData): Promise<EtatPhotos> {
   const c = await cave(slug);
-  await retirerPhoto(c.id, offreId, photoId, stockageVercelBlob);
-  revalidatePath(chemin(slug));
-  revalidatePath(chemin(slug, offreId));
+  const photo = fd.get("photo");
+  if (!(photo instanceof Blob)) return { erreur: "Choisis une photo." };
+  return gestePhoto(slug, offreId, () => ajouterPhoto(c.id, offreId, photo, stockageVercelBlob, undefined, version));
 }
 
-export async function choisirPrincipale(slug: string, offreId: string, photoId: string) {
+export async function retirerPhotoOffre(slug: string, offreId: string, version: string, photoId: string): Promise<EtatPhotos> {
   const c = await cave(slug);
-  await choisirPhotoPrincipale(c.id, offreId, photoId);
-  revalidatePath(chemin(slug));
-  revalidatePath(chemin(slug, offreId));
+  return gestePhoto(slug, offreId, () => retirerPhoto(c.id, offreId, photoId, stockageVercelBlob, undefined, version));
+}
+
+export async function choisirPrincipale(slug: string, offreId: string, version: string, photoId: string): Promise<EtatPhotos> {
+  const c = await cave(slug);
+  return gestePhoto(slug, offreId, () => choisirPhotoPrincipale(c.id, offreId, photoId, undefined, version));
 }
 
 /** E1.8 — Dicter une offre : un brouillon rempli par l'IA, que la cave relit. */
@@ -245,7 +269,7 @@ export async function dicter(slug: string, fd: FormData): Promise<{ erreur?: str
   if (!(audio instanceof Blob)) return { erreur: "Enregistre un message d'abord." };
   let id: string;
   try {
-    id = await dicterOffre(c, audio, transcripteurOpenRouter, remplisseurOpenRouter);
+    id = await dicterOffre(c, audio, sousLimiteIA(c.id, transcripteurOpenRouter, DicteeImpossible), remplisseurOpenRouter);
   } catch (err) {
     if (!(err instanceof DicteeImpossible)) throw err;
     return { erreur: `${err.message} Tu peux réessayer ou remplir la fiche toi-même.` };
@@ -255,7 +279,7 @@ export async function dicter(slug: string, fd: FormData): Promise<{ erreur?: str
   let suite = langues.length ? "dictee-traduite" : "dictee";
   for (const l of langues) {
     try {
-      await proposerTraduction(c.id, id, l, traducteurOpenRouter);
+      await proposerTraduction(c.id, id, l, sousLimiteIA(c.id, traducteurOpenRouter, TraductionImpossible));
     } catch (err) {
       // La dictée est gardée : la cave demande le texte manquant sur la fiche.
       if (!(err instanceof TraductionImpossible)) throw err;

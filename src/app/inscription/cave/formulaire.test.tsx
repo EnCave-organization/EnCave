@@ -7,5 +7,5 @@ vi.mock("./actions", () => ({ chercherCaveAction: vi.fn(), ouvrirCaveAction: vi.
 it("affiche les deux durées d'essai avant l'ouverture de la cave", () => {
   render(<FormulaireOuvrir />);
   fireEvent.click(screen.getByRole("button", { name: "Ma cave n'est pas dans la liste" }));
-  expect(screen.getByText("30 jours gratuits, sans carte. Pour les cinq caves fondatrices : trois mois gratuits au moins. Rien à payer maintenant.")).toBeVisible();
+  expect(screen.getByText("Trois mois gratuits au moins pour les cinq premières caves, 30 jours pour les suivantes. Sans carte. Rien à payer maintenant.")).toBeVisible();
 });

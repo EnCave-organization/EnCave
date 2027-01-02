@@ -4,6 +4,8 @@ Maquette : `index.html`, un seul fichier, à ouvrir au téléphone ou à l'ordin
 
 Les écrans d'EnCave reprennent les styles de `src/styles` au 27.12.2026. Les écrans gris et bleus appartiennent au téléphone : EnCave ne les dessine pas.
 
+**Avant de coder :** la maquette dit encore « caveau » une fois ; écrire « cave » ou « carnotzet » (D-201).
+
 ## Choix faits
 - **Proposer au bon moment.** La carte paraît quand la personne ouvre, sur son téléphone, une réservation confirmée arrivée du site, pour un jour à venir. Jamais au premier jour, ni sur une demande à valider : il faut d'abord répondre.
 - **EnCave demande avant le téléphone.** Un refus donné au téléphone est définitif ; un « Plus tard » donné à EnCave ne coûte rien. La carte revient une seule fois, un mois après, puis plus jamais.

@@ -71,7 +71,7 @@ async function caveComplete(b: Base, nom: string, tel: string): Promise<Cave> {
     await tx.insert(s.offrePhotos).values({ ...c, offreId: offreA, url: `https://blob.example/caves/${id}/offres/${nom}.jpg`, position: 0 });
     await tx.insert(s.offreHoraires).values({ ...c, offreId: offreA, jour: 1, heure: "10:00" });
     await tx.insert(s.offreDates).values({ ...c, offreId: offreA, date: "2026-12-20", heure: "10:00" });
-    await tx.insert(s.fermetures).values({ ...c, du: "2027-01-10", au: "2027-01-12", motif: texte("Fermé") });
+    const [f] = await tx.insert(s.fermetures).values({ ...c, du: "2027-01-10", au: "2027-01-12", motif: texte("Fermé") }).returning({ id: s.fermetures.id });
     await tx.insert(s.creneauxBloques).values({ ...c, offreId: offreA, date: "2026-12-21", heure: "10:00", motif: texte("Bloqué") });
     await tx.insert(s.offresIncompatibles).values({ ...c, offreA, offreB });
     const [v] = await tx.insert(s.visiteurs).values({ ...c, nom: texte("Anna"), email: `anna@${nom}.example`, telephone: tel, langue: "fr" }).returning({ id: s.visiteurs.id });
@@ -79,6 +79,7 @@ async function caveComplete(b: Base, nom: string, tel: string): Promise<Cave> {
       ...c, offreId: offreA, visiteurId: v.id, date: "2026-12-08", heure: "10:00", adultes: 2, langue: "fr", canal: "site", statut: "confirmee", remarques: texte("Remarque"), noteApres: texte("Note"), montantCentimes: 5000, annulationGratuiteHeures: 24,
     }).returning({ id: s.reservations.id });
     await tx.insert(s.messagesVisiteur).values({ ...c, reservationId: r.id, type: "confirmation", langue: "fr", destinataire: `anna@${nom}.example`, details: { mot: texte("Mot") } });
+    await tx.insert(s.fermeturesPrevenus).values({ ...c, fermetureId: f.id, reservationId: r.id, date: "2027-01-10", moyen: "telephone" });
     await tx.insert(s.messagesCave).values({ ...c, type: "nouvelle", reservationId: r.id, sujet: texte("Sujet"), etat: "envoye" });
     await tx.insert(s.modelesMessages).values({ ...c, type: "confirmation", langue: "fr", sujet: texte("Sujet"), texte: texte("Texte") });
     await tx.insert(s.paiements).values({ ...c, reservationId: r.id, sens: "encaissement", etat: "reussi", montantCentimes: 5000, fournisseur: "stripe", reference: `pi_${nom}`, creeLe: new Date("2026-11-20T10:00:00Z") });

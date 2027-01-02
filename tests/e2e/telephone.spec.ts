@@ -47,14 +47,13 @@ test("filtres, limites et compteurs de la visite", async ({ page }) => {
   await expect(page.getByLabel("Combien (adultes)")).toBeVisible();
   const formulaire = page.getByRole("form", { name: "Nouvelle réservation" });
   const visite = "Visite des vignes en terrasses";
-  if (await formulaire.locator("select").count()) {
-    await formulaire.getByRole("combobox", { name: "Offre", exact: true }).selectOption({ label: visite });
-  } else {
-    await formulaire.locator("label.ec-chip").filter({ hasText: visite }).click();
-  }
-  await expect(page.getByText("4 à 10 personnes")).toBeVisible();
+  const autres = formulaire.getByRole("button", { name: /^Voir/ });
+  if (await autres.count()) await autres.click();
+  await formulaire.locator("label.nr-ligne").filter({ hasText: visite }).click();
+  await expect(page.getByText("De 4 à 10 personnes.")).toBeVisible();
   await expect(page.getByLabel("Combien (adultes)")).toHaveValue("4");
   await verifier(page, ".ec-stepper button,.ec-stepper input");
+  await verifier(page, ".nr-suite .ec-btn:visible,.nr-quand label,.nr-autres .ec-btn");
 });
 
 test("jours et créneaux de la semaine", async ({ page }) => {

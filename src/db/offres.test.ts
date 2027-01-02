@@ -1,15 +1,18 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { caves, membres, offres, offreDates, offreHoraires, offresIncompatibles, offreTextes, journal, reservations, visiteurs } from "./schema";
+import { definirIncompatibles } from "./calendrier";
 import {
   ajouterPhoto,
   archiverOffre,
   choisirPhotoPrincipale,
   creerOffre,
   creerOffreAvecCreneaux,
+  OffreDejaCreee,
+  OffreIncomplete,
   OffreIntrouvable,
   OffrePerimee,
   dicterOffre,
@@ -100,6 +103,37 @@ describe("E1.1 — créer, modifier, dupliquer, archiver", () => {
   it("E1.6 et E1.9 : une nouvelle offre prend les langues publiées de la cave", async () => {
     const id = await creerOffre(caveB, saisie(), b);
     expect((await lireOffre(caveB.id, id, b))?.languesPubliees).toEqual(reglages.langues);
+  });
+
+  it("enregistrer, publier, archiver : une option inchangée garde son identifiant, une option changée en prend un neuf", async () => {
+    const verre = { nom: "Verre gravé", prix: "9" };
+    const id = await creerOffre(caveA, saisie({ options: [{ nom: "Planchette", prix: "18" }, verre] }), b);
+    const lire = async () => (await lireOffre(caveA.id, id, b))!.options;
+    const [planchette, grave] = await lire();
+    await enregistrerOffre(caveA, id, saisie({ prix: "30", options: [{ nom: "Planchette", prix: "18" }, verre] }), b);
+    await publierOffre(caveA, id, ["de", "en"], b);
+    await archiverOffre(caveA.id, id, b);
+    await restaurerOffre(caveA.id, id, b);
+    expect(await lire()).toEqual([planchette, grave]);
+    // Réordonnées, avec une nouvelle : les anciennes suivent leur identifiant.
+    await enregistrerOffre(caveA, id, saisie({ options: [verre, { nom: "Raclette", prix: "25" }, { nom: "Planchette", prix: "18" }] }), b);
+    const ordre = await lire();
+    expect(ordre.map((o) => o.nom)).toEqual(["Verre gravé", "Raclette", "Planchette"]);
+    expect([ordre[0].id, ordre[2].id]).toEqual([grave.id, planchette.id]);
+    // Un autre prix n'est plus l'option que le visiteur a lue ; une option retirée disparaît.
+    await enregistrerOffre(caveA, id, saisie({ options: [{ nom: "Planchette", prix: "20" }] }), b);
+    const [chere, ...reste] = await lire();
+    expect(reste).toEqual([]);
+    expect(chere).toMatchObject({ nom: "Planchette", prixCentimes: 2000 });
+    expect(chere.id).not.toBe(planchette.id);
+  });
+
+  it("dupliquer : la copie a ses propres options, l'original garde les siennes", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const [avant] = (await lireOffre(caveA.id, id, b))!.options;
+    const copie = (await lireOffre(caveA.id, await dupliquerOffre(caveA.id, id, b), b))!;
+    expect(copie.options[0].id).not.toBe(avant.id);
+    expect((await lireOffre(caveA.id, id, b))!.options).toEqual([avant]);
   });
 
   it("modifier le prix d'une offre : nouvelle valeur, date de modification avancée", async () => {
@@ -528,6 +562,47 @@ describe("Refonte (D-088) — une nouvelle offre arrive avec ses créneaux", () 
     expect(lu.incompatibles.some((p) => [p.offreA, p.offreB].includes(id) && [p.offreA, p.offreB].includes(autre))).toBe(true);
   });
 
+  it("le même envoi reçu deux fois (réseau coupé) ne crée qu'une offre", async () => {
+    const creneaux = { mode: "reguliers" as const, horaires: [{ jour: 6, heure: "10:00" }], dates: [], incompatibles: [] };
+    const cle = crypto.randomUUID();
+    const essais = await Promise.allSettled([1, 2].map(() => creerOffreAvecCreneaux(caveA, saisie({ titre: "Envoyée deux fois" }), creneaux, b, { cle })));
+    expect(essais.map((e) => e.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(essais.find((e) => e.status === "rejected")).toMatchObject({ reason: expect.any(OffreDejaCreee) });
+    await expect(creerOffre(caveA, saisie({ titre: "Envoyée deux fois" }), b, { cle })).rejects.toThrow(OffreDejaCreee);
+    expect((await listerOffres(caveA.id, b)).filter((o) => o.id === cle)).toHaveLength(1);
+    // La clé d'une autre cave ne montre ni ne change rien chez elle.
+    await expect(creerOffre(caveB, saisie({ titre: "Intrus" }), b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    expect(await lireOffre(caveB.id, cle, b)).toBeNull();
+    expect((await lireOffre(caveA.id, cle, b))!.textes[0].titre).toBe("Envoyée deux fois");
+  });
+
+  it("réessayer après une coupure enregistre ce qui a été écrit depuis, sauf si l'offre a été touchée entre-temps", async () => {
+    const cle = crypto.randomUUID();
+    const creneaux = (heure: string) => ({ mode: "reguliers" as const, horaires: [{ jour: 6, heure }], dates: [], incompatibles: [] });
+    await creerOffreAvecCreneaux(caveA, saisie({ titre: "Début" }), creneaux("10:00"), b, { cle });
+    for (const titre of ["Suite", "Suite et fin"]) {
+      expect(await creerOffreAvecCreneaux(caveA, saisie({ titre, prix: "42" }), creneaux("11:00"), b, { cle, reessai: true })).toBe(cle);
+    }
+    expect(await lireOffre(caveA.id, cle, b)).toMatchObject({ prixCentimes: 4200, statut: "brouillon", textes: [{ titre: "Suite et fin" }] });
+    const horaires = await avecCave(caveA.id, (tx) => tx.select().from(offreHoraires).where(eq(offreHoraires.offreId, cle)), b);
+    expect(horaires.map((h) => h.heure)).toEqual(["11:00"]);
+    // La photo du premier envoi est peut-être encore en route.
+    const avecPhoto = crypto.randomUUID();
+    await creerOffre(caveA, saisie({ titre: "Photo en route" }), b, { cle: avecPhoto, photo: true });
+    await expect(creerOffre(caveA, saisie({ titre: "Suite" }), b, { cle: avecPhoto, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    // Ses propres incompatibilités, changées d'un essai à l'autre, ne bloquent pas ; celle qu'ajoute l'autre offre, si.
+    const [x, y] = [await creerOffre(caveA, saisie({ titre: "X" }), b), await creerOffre(caveA, saisie({ titre: "Y" }), b)];
+    for (const incompatibles of [[x, y], [x]]) await creerOffreAvecCreneaux(caveA, saisie({ titre: "Suite et fin" }), { ...creneaux("11:00"), incompatibles }, b, { cle, reessai: true });
+    await definirIncompatibles(caveA.id, y, [cle], b);
+    await expect(creerOffreAvecCreneaux(caveA, saisie({ titre: "Vieil écran" }), { ...creneaux("11:00"), incompatibles: [x] }, b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    const paires = await avecCave(caveA.id, (tx) => tx.select().from(offresIncompatibles), b);
+    expect(paires.filter((p) => [p.offreA, p.offreB].includes(cle))).toHaveLength(2);
+    await definirIncompatibles(caveA.id, y, [], b);
+    await enregistrerOffre(caveA, cle, saisie({ titre: "Corrigée ailleurs" }), b);
+    await expect(creerOffre(caveA, saisie({ titre: "Vieil écran" }), b, { cle, reessai: true })).rejects.toThrow(OffreDejaCreee);
+    expect((await lireOffre(caveA.id, cle, b))!.textes[0].titre).toBe("Corrigée ailleurs");
+  });
+
   it("enregistre des dates précises", async () => {
     const id = await creerOffreAvecCreneaux(
       caveA,
@@ -600,6 +675,45 @@ describe("Pilote — une langue arrive après la publication", () => {
   });
 });
 
+describe("une offre en ligne garde ce que la publication exige", () => {
+  const enLigne = async () => {
+    const id = await creerOffre({ ...caveA, langues: ["fr"] }, saisie(), b);
+    expect(await publierOffre({ ...caveA, langues: ["fr"] }, id, [], b)).toEqual({ ok: true });
+    return id;
+  };
+
+  it.each([
+    ["prix effacé", { prix: "" }, ["prix"]],
+    ["prix à zéro", { prix: "0" }, ["prix"]],
+    ["un autre calcul du prix, sans prix", { modePrix: "forfait_groupe", prix: "" }, ["prix"]],
+    ["lieu effacé", { lieu: "  " }, ["lieu"]],
+    ["les deux", { prix: "", lieu: "" }, ["prix", "lieu"]],
+  ])("%s : refusé, champ par champ, rien n'est écrit", async (_nom, modif, champs) => {
+    const id = await enLigne();
+    const e = await enregistrerOffre(caveA, id, saisie({ titre: "Autre titre", ...modif }), b).catch((x) => x);
+    expect(e).toBeInstanceOf(OffreIncomplete);
+    expect(Object.keys(e.erreurs)).toEqual(champs);
+    const o = (await lireOffre(caveA.id, id, b))!;
+    expect(o).toMatchObject({ statut: "publiee", prixCentimes: 2500, lieu: "Au caveau" });
+    expect(o.textes[0].titre).toBe("Dégustation");
+  });
+
+  it("archivée, elle reste protégée : la restaurer la remet en ligne sans repasser par « Publier »", async () => {
+    const id = await enLigne();
+    await archiverOffre(caveA.id, id, b);
+    await expect(enregistrerOffre(caveA, id, saisie({ prix: "" }), b)).rejects.toThrow(OffreIncomplete);
+  });
+
+  it("vraiment gratuite ou sur devis : le prix peut manquer ; un brouillon reste libre", async () => {
+    const id = await enLigne();
+    await enregistrerOffre(caveA, id, saisie({ modePrix: "gratuit", prix: "" }), b);
+    await enregistrerOffre(caveA, id, saisie({ modePrix: "sur_devis", prix: "" }), b);
+    const brouillon = await creerOffre(caveA, saisie(), b);
+    await enregistrerOffre(caveA, brouillon, saisie({ prix: "", lieu: "" }), b);
+    expect((await lireOffre(caveA.id, brouillon, b))!.prixCentimes).toBeNull();
+  });
+});
+
 describe("la même offre ouverte dans deux onglets", () => {
   const versionDe = async (id: string) => (await lireOffre(caveA.id, id, b))!.modifieeLe.toISOString();
 
@@ -629,5 +743,41 @@ describe("la même offre ouverte dans deux onglets", () => {
     await ajouterPhoto(caveA.id, id, new Blob(["x"], { type: "image/jpeg" }), { deposer: async () => "https://exemple.test/p.jpg", supprimer: async () => undefined }, b);
     await enregistrerOffre(caveA, id, saisie({ prix: "40" }), b, affichee);
     expect((await lireOffre(caveA.id, id, b))!.prixCentimes).toBe(4000);
+  });
+
+  it("un geste sur les photos depuis une fiche dépassée est refusé : rien n'est écrit, aucun fichier ne reste", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const st = { deposer: vi.fn(async () => "https://exemple.test/p.jpg"), supprimer: vi.fn(async () => undefined) };
+    const jpeg = new Blob(["x"], { type: "image/jpeg" });
+    const affichee = await versionDe(id);
+    await ajouterPhoto(caveA.id, id, jpeg, st, b, affichee);
+    await ajouterPhoto(caveA.id, id, jpeg, st, b, affichee);
+    const avant = (await lireOffre(caveA.id, id, b))!.photos;
+    expect(avant).toHaveLength(2);
+    await enregistrerOffre(caveA, id, saisie({ prix: "32" }), b, affichee);
+    await expect(ajouterPhoto(caveA.id, id, jpeg, st, b, affichee)).rejects.toThrow(OffrePerimee);
+    await expect(retirerPhoto(caveA.id, id, avant[0].id, st, b, affichee)).rejects.toThrow(OffrePerimee);
+    await expect(choisirPhotoPrincipale(caveA.id, id, avant[1].id, b, affichee)).rejects.toThrow(OffrePerimee);
+    expect((await lireOffre(caveA.id, id, b))!.photos).toEqual(avant);
+    expect(st.deposer).toHaveBeenCalledTimes(2);
+    expect(st.supprimer).not.toHaveBeenCalled();
+    const fraiche = await versionDe(id);
+    await choisirPhotoPrincipale(caveA.id, id, avant[1].id, b, fraiche);
+    expect((await lireOffre(caveA.id, id, b))!.photos[0].id).toBe(avant[1].id);
+  });
+
+  it("l'offre change pendant l'envoi de la photo : le fichier déposé est effacé", async () => {
+    const id = await creerOffre(caveA, saisie(), b);
+    const affichee = await versionDe(id);
+    const st = {
+      deposer: async () => {
+        await enregistrerOffre(caveA, id, saisie({ prix: "32" }), b, affichee);
+        return "https://exemple.test/tard.jpg";
+      },
+      supprimer: vi.fn(async () => undefined),
+    };
+    await expect(ajouterPhoto(caveA.id, id, new Blob(["x"], { type: "image/jpeg" }), st, b, affichee)).rejects.toThrow(OffrePerimee);
+    expect(st.supprimer).toHaveBeenCalledWith("https://exemple.test/tard.jpg");
+    expect((await lireOffre(caveA.id, id, b))!.photos).toEqual([]);
   });
 });

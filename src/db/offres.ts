@@ -2,7 +2,7 @@
  * Lire et écrire les offres d'une cave (E1). Tout passe par `avecCave()` :
  * une cave ne voit et ne modifie jamais les offres d'une autre.
  */
-import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
 import { avecCave, sansCave, type Base, type Transaction, estUuid } from "./client";
 import { caves, journal, offreDates, offreHoraires, offreOptions, offrePhotos, offreTextes, offres, offresIncompatibles } from "./schema";
 import { paireOrdonnee } from "@/domaine/calendrier/regles";
@@ -14,7 +14,9 @@ import {
   appliquerTraductions,
   optionsChangees,
   copieDeOffre,
+  garderIdentifiants,
   languesAPublier,
+  manquesEnLigne,
   nouvelleOffre,
   retirerLangues,
   verifierPublication,
@@ -129,11 +131,14 @@ async function ecrireTextesEtOptions(tx: Transaction, caveId: string, offreId: s
   if (o.textes.length) {
     await tx.insert(offreTextes).values(o.textes.map((t) => ({ ...t, offreId, caveId })));
   }
-  await tx.delete(offreOptions).where(eq(offreOptions.offreId, offreId));
+  // Une option gardée est mise à jour, pas recréée : une réservation en cours de saisie désigne encore la bonne.
+  const gardees = o.options.flatMap((op) => (op.id ? [op.id] : []));
+  await tx.delete(offreOptions).where(and(eq(offreOptions.offreId, offreId), gardees.length ? notInArray(offreOptions.id, gardees) : undefined));
   if (o.options.length) {
     await tx
       .insert(offreOptions)
-      .values(o.options.map((op, position) => ({ offreId, caveId, nom: op.nom, prixCentimes: op.prixCentimes, position })));
+      .values(o.options.map((op, position) => ({ id: op.id ?? crypto.randomUUID(), offreId, caveId, nom: op.nom, prixCentimes: op.prixCentimes, position })))
+      .onConflictDoUpdate({ target: offreOptions.id, set: { nom: sql`excluded.nom`, prixCentimes: sql`excluded.prix_centimes`, position: sql`excluded.position` } });
   }
 }
 
@@ -182,7 +187,7 @@ function appliquerSaisie(o: Offre, s: OffreSaisie): Offre {
     infosPratiques: s.infosPratiques,
     // Un lieu ou des noms d'options changés en français font relire ses traductions, comme le titre et la description.
     textes: appliquerTraductions(o.textes, appliquerTexteFrancais(o.textes, s.titre, s.description, o.lieu !== s.lieu || optionsChangees(o.options, s.options)), s.traductions),
-    options: s.options,
+    options: garderIdentifiants(o.options, s.options),
   };
 }
 
@@ -192,19 +197,51 @@ function offreNeuve(cave: Cave, s: OffreSaisie): Offre {
   return { ...o, modeDisponibilite: modeDisponibiliteParDefaut(o.type) };
 }
 
-async function insererOffre(tx: Transaction, caveId: string, o: Offre): Promise<string> {
-  const [{ id }] = await tx.insert(offres).values({ ...colonnesOffre(o), caveId }).returning({ id: offres.id });
-  await ecrireTextesEtOptions(tx, caveId, id, o);
-  return id;
+/** Le premier envoi de cette saisie était arrivé : l'offre existe déjà. */
+export class OffreDejaCreee extends Error {
+  constructor() {
+    super("Cette offre est déjà créée.");
+  }
+}
+
+/** `cle` : l'identifiant tiré par l'écran pour cette saisie. `reessai` : l'écran n'a pas eu la réponse de son envoi d'avant. `photo` : une photo suit, déposée après l'offre. */
+export type EnvoiOffre = { cle?: string; reessai?: boolean; photo?: boolean };
+
+/** Le brouillon laissé par l'envoi sans réponse, si personne n'y a touché depuis : la nouvelle saisie prend sa place. */
+async function retirerPremierEnvoi(tx: Transaction, caveId: string, cle: string): Promise<boolean> {
+  const [o] = await tx.select({ statut: offres.statut }).from(offres).where(and(eq(offres.id, cle), eq(offres.caveId, caveId))).for("update");
+  if (o?.statut !== "brouillon") return false;
+  const [touchee] = await tx.select({ id: journal.id }).from(journal).where(and(eq(journal.objetId, cle), ne(journal.action, "creee"))).limit(1);
+  if (touchee) return false;
+  // Une incompatibilité ajoutée ou retirée depuis l'autre offre n'est notée que chez elle : on compare au nombre noté à la création.
+  // Une photo du premier envoi, peut-être encore en route, rejoindrait la nouvelle offre : pas de remplacement non plus.
+  const [creation] = await tx.select({ details: journal.details }).from(journal).where(eq(journal.objetId, cle)).orderBy(desc(journal.le)).limit(1);
+  const notees = creation?.details as { incompatibles?: number; photo?: boolean } | undefined;
+  if (notees?.photo) return false;
+  const paires = await tx.$count(offresIncompatibles, or(eq(offresIncompatibles.offreA, cle), eq(offresIncompatibles.offreB, cle)));
+  if (paires !== (notees?.incompatibles ?? 0)) return false;
+  await tx.delete(offres).where(and(eq(offres.id, cle), eq(offres.caveId, caveId)));
+  return true;
+}
+
+/** Le même envoi reçu deux fois ne crée qu'une offre. */
+async function insererOffre(tx: Transaction, caveId: string, o: Offre, { cle, reessai }: EnvoiOffre = {}): Promise<string> {
+  const id = cle && estUuid(cle) ? cle : undefined;
+  const inserer = () => tx.insert(offres).values({ ...colonnesOffre(o), caveId, ...(id && { id }) }).onConflictDoNothing({ target: offres.id }).returning({ id: offres.id });
+  let [creee] = await inserer();
+  if (!creee && id && reessai && (await retirerPremierEnvoi(tx, caveId, id))) [creee] = await inserer();
+  if (!creee) throw new OffreDejaCreee();
+  await ecrireTextesEtOptions(tx, caveId, creee.id, o);
+  return creee.id;
 }
 
 /** E1.1 — Créer une offre (toujours en brouillon). */
-export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base): Promise<string> {
+export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base, envoi?: EnvoiOffre): Promise<string> {
   return avecCave(
     cave.id,
     async (tx) => {
-      const id = await insererOffre(tx, cave.id, offreNeuve(cave, s));
-      await noter(tx, cave.id, id, "creee");
+      const id = await insererOffre(tx, cave.id, offreNeuve(cave, s), envoi);
+      await noter(tx, cave.id, id, "creee", { ...(envoi?.photo && { photo: true }) });
       return id;
     },
     b,
@@ -215,7 +252,7 @@ export function creerOffre(cave: Cave, s: OffreSaisie, b?: Base): Promise<string
  * Refonte (D-088) — Créer une offre avec ses créneaux, en une transaction : l'offre, son mode de réservation,
  * ses heures ou ses dates, et les offres avec lesquelles elle ne peut pas avoir lieu.
  */
-export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSaisis, b?: Base): Promise<string> {
+export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSaisis, b?: Base, envoi?: EnvoiOffre): Promise<string> {
   return avecCave(
     cave.id,
     async (tx) => {
@@ -225,7 +262,7 @@ export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSa
         const trouvees = await tx.select({ id: offres.id }).from(offres).where(inArray(offres.id, ids));
         if (trouvees.length !== ids.length) throw new Introuvable();
       }
-      const id = await insererOffre(tx, cave.id, { ...offreNeuve(cave, s), modeDisponibilite: c.mode });
+      const id = await insererOffre(tx, cave.id, { ...offreNeuve(cave, s), modeDisponibilite: c.mode }, envoi);
       if (c.horaires.length) {
         await tx.insert(offreHoraires).values(c.horaires.map((h) => ({ offreId: id, caveId: cave.id, jour: h.jour, heure: h.heure }))).onConflictDoNothing();
       }
@@ -240,7 +277,7 @@ export function creerOffreAvecCreneaux(cave: Cave, s: OffreSaisie, c: CreneauxSa
           }),
         );
       }
-      await noter(tx, cave.id, id, "creee", { mode: c.mode, horaires: c.horaires.length, dates: c.dates.length, incompatibles: ids.length });
+      await noter(tx, cave.id, id, "creee", { mode: c.mode, horaires: c.horaires.length, dates: c.dates.length, incompatibles: ids.length, ...(envoi?.photo && { photo: true }) });
       return id;
     },
     b,
@@ -261,10 +298,18 @@ export class OffrePerimee extends Error {
   }
 }
 
-async function charger(tx: Transaction, offreId: string): Promise<OffreEnBase> {
+/** Une offre publiée perdrait ce que la publication exige : rien n'est écrit, la fiche dit quel champ remplir. */
+export class OffreIncomplete extends Error {
+  constructor(public erreurs: Record<string, string>) {
+    super("Cette offre est publiée : il lui manque une information.");
+  }
+}
+
+async function charger(tx: Transaction, offreId: string, version?: string): Promise<OffreEnBase> {
   if (!estUuid(offreId)) throw new Introuvable();
   const [o] = await chargerOffres(tx, offreId);
   if (!o) throw new Introuvable();
+  if (version !== undefined && version !== o.modifieeLe.toISOString()) throw new OffrePerimee();
   return o;
 }
 
@@ -286,6 +331,8 @@ export function enregistrerOffre(cave: Pick<Cave, "id" | "langues">, offreId: st
     async (tx) => {
       const avant = await chargerPourEcrire(tx, cave.id, offreId, version);
       const o = appliquerSaisie(avant, s);
+      const manques = o.statut === "publiee" ? manquesEnLigne(o) : {};
+      if (Object.keys(manques).length) throw new OffreIncomplete(manques);
       const languesPubliees = languesAPublier(o, cave.langues);
       const ajoutees = languesPubliees.filter((l) => !avant.languesPubliees.includes(l));
       await remplacer(tx, cave.id, offreId, { ...o, languesPubliees });
@@ -308,9 +355,7 @@ async function verrouiller(tx: Transaction, caveId: string, offreId?: string) {
 /** L'offre verrouillée puis lue ; refusée si elle n'est plus celle que le formulaire montrait. */
 async function chargerPourEcrire(tx: Transaction, caveId: string, offreId: string, version?: string): Promise<OffreEnBase> {
   if (estUuid(offreId)) await verrouiller(tx, caveId, offreId);
-  const o = await charger(tx, offreId);
-  if (version !== undefined && version !== o.modifieeLe.toISOString()) throw new OffrePerimee();
-  return o;
+  return charger(tx, offreId, version);
 }
 
 /** Les langues de la cave changent : ses offres publiées gagnent celles dont le texte est déjà relu, sans rouvrir l'offre. */
@@ -339,7 +384,7 @@ export function publierOffre(
   return avecCave(
     cave.id,
     async (tx) => {
-      const enBase = await charger(tx, offreId);
+      const enBase = await chargerPourEcrire(tx, cave.id, offreId);
       const o = retirerLangues({ ...enBase, languesPubliees: [...cave.langues] }, sansLangues);
       const verdict = verifierPublication(o);
       if (!verdict.ok) return verdict;
@@ -424,7 +469,7 @@ export function archiverOffre(caveId: string, offreId: string, b?: Base): Promis
   return avecCave(
     caveId,
     async (tx) => {
-      const o = await charger(tx, offreId);
+      const o = await chargerPourEcrire(tx, caveId, offreId);
       if (o.archiveeLe) return;
       await remplacer(tx, caveId, offreId, { ...o, archiveeLe: new Date() });
       await noter(tx, caveId, offreId, "archivee");
@@ -438,7 +483,7 @@ export function restaurerOffre(caveId: string, offreId: string, b?: Base): Promi
   return avecCave(
     caveId,
     async (tx) => {
-      const o = await charger(tx, offreId);
+      const o = await chargerPourEcrire(tx, caveId, offreId);
       if (!o.archiveeLe) return;
       await remplacer(tx, caveId, offreId, { ...o, archiveeLe: null });
       await noter(tx, caveId, offreId, "restauree");
@@ -486,6 +531,7 @@ export async function proposerTraduction(
 /**
  * E1.6 — Ajouter une photo. Le fichier est déposé hors transaction ; si l'écriture
  * en base échoue ensuite, il est supprimé. Rien n'est écrit si la photo est refusée.
+ * Une fiche dépassée (`version`) est refusée : la rafraîchir effacerait ce que la cave y tape.
  */
 export async function ajouterPhoto(
   caveId: string,
@@ -493,8 +539,9 @@ export async function ajouterPhoto(
   fichier: Blob,
   stockage: Stockage,
   b?: Base,
+  version?: string,
 ): Promise<void> {
-  const o = await avecCave(caveId, (tx) => charger(tx, offreId), b);
+  const o = await avecCave(caveId, (tx) => charger(tx, offreId, version), b);
   const refus = verifierPhoto({ type: fichier.type, taille: fichier.size }, o.photos.length);
   if (refus) throw new PhotoRefusee(refus);
   const url = await stockage.deposer(cheminPhoto(caveId, offreId, fichier.type), fichier, fichier.type);
@@ -503,7 +550,7 @@ export async function ajouterPhoto(
       caveId,
       async (tx) => {
         // Verrou sur l'offre : deux ajouts en même temps ne dépassent pas le maximum.
-        await tx.select({ id: offres.id }).from(offres).where(eq(offres.id, offreId)).for("update");
+        await chargerPourEcrire(tx, caveId, offreId, version);
         const [{ n, fin }] = await tx
           .select({ n: sql<number>`count(*)::int`, fin: sql<number>`coalesce(max(${offrePhotos.position}), -1)::int` })
           .from(offrePhotos)
@@ -528,12 +575,13 @@ export async function retirerPhoto(
   photoId: string,
   stockage: Stockage,
   b?: Base,
+  version?: string,
 ): Promise<void> {
   if (!estUuid(photoId)) throw new Introuvable();
   const url = await avecCave(
     caveId,
     async (tx) => {
-      await charger(tx, offreId);
+      await chargerPourEcrire(tx, caveId, offreId, version);
       const [p] = await tx
         .delete(offrePhotos)
         .where(and(eq(offrePhotos.id, photoId), eq(offrePhotos.offreId, offreId)))
@@ -553,12 +601,12 @@ export async function retirerPhoto(
 }
 
 /** E1.6 — Choisir la photo principale (la première montrée au visiteur). */
-export function choisirPhotoPrincipale(caveId: string, offreId: string, photoId: string, b?: Base): Promise<void> {
+export function choisirPhotoPrincipale(caveId: string, offreId: string, photoId: string, b?: Base, version?: string): Promise<void> {
   if (!estUuid(photoId)) return Promise.reject(new Introuvable());
   return avecCave(
     caveId,
     async (tx) => {
-      const o = await charger(tx, offreId);
+      const o = await chargerPourEcrire(tx, caveId, offreId, version);
       if (!o.photos.some((p) => p.id === photoId)) throw new Introuvable();
       const ordre = [photoId, ...o.photos.map((p) => p.id).filter((id) => id !== photoId)];
       for (const [position, id] of ordre.entries()) {

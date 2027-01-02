@@ -11,8 +11,9 @@ import { actualiserAgendas } from "./agendas";
 import { DELAI_CREATION_MS } from "@/domaine/agendas/choix";
 import { adresseApp } from "./notifications";
 import { chargerOffres, type Cave, type OffreEnBase } from "./offres";
-import { creerDans, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
-import { verifierSaisie } from "@/domaine/reservations/regles";
+import { creerDans, creerReservation, SaisieReservationRefusee, soumissionPrecedente, type NouvelleReservation, type ReservationCreee } from "./reservations";
+import { libelleJour, premierDuMois } from "@/domaine/calendrier/format";
+import { MESSAGES_RESERVATION, montantReservation, STATUTS_ANNULES, verifierSaisie } from "@/domaine/reservations/regles";
 import { caves, demandes, demandesIgnorees, journal, reservations, visiteurs } from "./schema";
 import { enLigneDisponible } from "@/connecteurs/paiement/prestataire";
 import { envoyerEmail } from "@/connecteurs/brevo/client";
@@ -44,6 +45,13 @@ import { texteDans } from "@/domaine/offres/regles";
 
 export type Demande = typeof demandes.$inferSelect;
 export class DemandeRefusee extends Error {}
+
+/** E6.6 — Un collègue, ou le visiteur en ligne, a inscrit cette demande pendant la saisie : la cave le voit avant d'en noter une deuxième. */
+export class DemandeDejaInscrite extends SaisieReservationRefusee {
+  constructor(message: string, readonly reservationId: string) {
+    super(message);
+  }
+}
 
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 
@@ -125,12 +133,25 @@ export type Entrant = {
   texte: string;
   /** E6.1 — L'identifiant du message chez Meta : un même message ne s'inscrit qu'une fois. */
   idExterne?: string;
+  /** Tirée par l'écran pour ce collage, elle devient l'identifiant de la demande : renvoyé après une coupure, le message ne s'inscrit qu'une fois (D-198). */
+  cle?: string;
 };
 
 /** D'où vient le message : la cave l'a collé, ou il est arrivé seul. L'heure d'un message collé est celle du collage. */
 export type SourceDemande = "collee" | "recue";
 
-export type Reception = { ignoree: true } | { ignoree: false; id: string; etat: EtatDemande; envoiAuto: boolean };
+/** `autreTexte` : le premier envoi de ce collage était arrivé, et la cave a changé sa saisie depuis. Rien n'est ajouté. */
+export type Reception = { ignoree: true } | { ignoree: false; id: string; etat: EtatDemande; envoiAuto: boolean; autreTexte?: boolean };
+
+/** Ce que ce collage a déjà inscrit, si son premier envoi était arrivé. */
+async function premierCollage(tx: Transaction, e: Entrant, contact: string, texte: string): Promise<Reception | null> {
+  if (!e.cle || !estUuid(e.cle)) return null;
+  const [d] = await tx.select().from(demandes).where(eq(demandes.id, e.cle));
+  if (!d) return null;
+  const nom = e.expediteurNom.trim();
+  const autreTexte = d.canal !== e.canal || d.expediteurContact !== contact || d.sujet !== e.sujet.trim() || d.texte !== texte || (!!nom && nom !== d.expediteurNom);
+  return { ignoree: false, id: d.id, etat: d.etat, envoiAuto: d.valideePar === "automatique", ...(autreTexte && { autreTexte }) };
+}
 
 /**
  * E6.2 à E6.4 — Un message arrive. L'IA le lit (hors transaction), EnCave décide et prépare la réponse.
@@ -144,6 +165,9 @@ export async function recevoirDemande(
   const texte = e.texte.trim().slice(0, REGLAGES_ASSISTANT.longueurMaxMessage);
   if (!texte) throw new DemandeRefusee("Le message est vide.");
   const contact = e.canal === "email" ? e.expediteurContact.trim().toLowerCase() : e.expediteurContact.trim();
+  // Avant l'IA : un collage déjà inscrit ne coûte pas une seconde lecture.
+  const deja = e.cle ? await avecCave(cave.id, (tx) => premierCollage(tx, e, contact, texte), b) : null;
+  if (deja) return deja;
   const { toutes, decision: ctxDecision, analyse: ctxAnalyse } = await chargerContexte(cave, maintenant, b);
 
   let analyse: Analyse | null = null;
@@ -180,6 +204,7 @@ export async function recevoirDemande(
       const nom = analyse?.nom?.trim() || e.expediteurNom.trim() || connu?.nom || "";
       let reponse: { sujet: string; texte: string } | null = null;
       let reponseFr: string | null = null;
+      let montantAnnonceCentimes: number | null = null;
       if (d && d.etat === "brouillon" && d.offreId && d.personnes) {
         const o = toutes.find((x) => x.id === d.offreId)!;
         const personnes = d.personnes;
@@ -197,6 +222,7 @@ export async function recevoirDemande(
           signature: cave.signature || cave.nom,
         });
         reponse = composer(langueVisiteur);
+        montantAnnonceCentimes = montantReservation(o, personnes.adultes, personnes.enfants, []);
         // La cave relit avant d'envoyer : le même message, composé en français, sans appel à l'IA.
         if (langueVisiteur !== LANGUE_DE_SAISIE) reponseFr = composer(LANGUE_DE_SAISIE).texte;
       }
@@ -204,6 +230,7 @@ export async function recevoirDemande(
       const [r] = await tx
         .insert(demandes)
         .values({
+          ...(e.cle && estUuid(e.cle) && { id: e.cle }),
           caveId: cave.id,
           canal: e.canal,
           expediteurNom: e.expediteurNom.trim() || nom,
@@ -222,6 +249,7 @@ export async function recevoirDemande(
           adultes: analyse?.adultes ?? null,
           enfants: analyse?.enfants ?? null,
           creneaux: d?.creneaux ?? [],
+          montantAnnonceCentimes,
           reponseSujet: reponse?.sujet ?? null,
           reponse: reponse?.texte ?? null,
           reponseFr,
@@ -232,10 +260,10 @@ export async function recevoirDemande(
           idExterne: e.idExterne ?? null,
           modifieeLe: maintenant,
         })
-        .onConflictDoNothing({ target: [demandes.caveId, demandes.idExterne] })
+        .onConflictDoNothing()
         .returning({ id: demandes.id, etat: demandes.etat });
       // Le même message, reçu deux fois au même instant : le second ne compte pas.
-      if (!r) return { ignoree: true as const };
+      if (!r) return (await premierCollage(tx, e, contact, texte)) ?? { ignoree: true as const };
       await noterDemande(tx, cave.id, r.id, "recue", { canal: e.canal, etat: r.etat, auto, source, brouillon: reponse !== null });
       return { ignoree: false as const, id: r.id, etat: r.etat, envoiAuto: auto };
     },
@@ -320,7 +348,16 @@ export function compterDemandes(caveId: string, b?: Base): Promise<number> {
   );
 }
 
-export type FicheDemande = Demande & { offreTitre: string | null; reservationNumero: number | null; creneauxProposes: CreneauPropose[] };
+export type FicheDemande = Demande & {
+  offreTitre: string | null;
+  reservationNumero: number | null;
+  creneauxProposes: CreneauPropose[];
+  /** Ce que coûterait la réservation inscrite maintenant, au prix du jour. `null` : sur devis, ou pas d'offre. */
+  montantDuJour: number | null;
+};
+
+/** Qui vient, tel que « Inscrire » l'enregistre. */
+const personnesDe = (d: Pick<Demande, "adultes" | "enfants">) => ({ adultes: d.adultes ?? 1, enfants: d.enfants ?? 0 });
 
 export async function lireDemande(caveId: string, id: string, b?: Base): Promise<FicheDemande | null> {
   if (!estUuid(id)) return null;
@@ -330,8 +367,10 @@ export async function lireDemande(caveId: string, id: string, b?: Base): Promise
       const [d] = await tx.select().from(demandes).where(eq(demandes.id, id));
       if (!d) return null;
       const [o] = d.offreId ? await chargerOffres(tx, d.offreId) : [];
-      const [r] = d.reservationId ? await tx.select({ numero: reservations.numero }).from(reservations).where(eq(reservations.id, d.reservationId)) : [];
-      return { ...d, offreTitre: o ? titreEn(o, LANGUE_DE_SAISIE) : null, reservationNumero: r?.numero ?? null, creneauxProposes: d.creneaux as CreneauPropose[] };
+      let [r] = d.reservationId ? await tx.select({ id: reservations.id, numero: reservations.numero, statut: reservations.statut }).from(reservations).where(eq(reservations.id, d.reservationId)) : [];
+      // Annulée, elle laisse la place à une autre de la même demande (un groupe sur deux heures, D-199).
+      if (r && STATUTS_ANNULES.includes(r.statut)) r = (await inscritesActives(tx, d))[0] ?? r;
+      return { ...d, reservationId: r?.id ?? d.reservationId, offreTitre: o ? titreEn(o, LANGUE_DE_SAISIE) : null, reservationNumero: r?.numero ?? null, creneauxProposes: d.creneaux as CreneauPropose[], montantDuJour: o ? montantReservation(o, personnesDe(d).adultes, personnesDe(d).enfants, []) : null };
     },
     b,
   );
@@ -380,7 +419,7 @@ export async function preparerReponse(caveId: string, id: string, texteFr: strin
       refuserSiChangee(x, version);
       await tx
         .update(demandes)
-        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", ...(!correction && { creneaux: [] }), modifieeLe: new Date() })
+        .set({ reponse: traduite, reponseFr: d.langue === LANGUE_DE_SAISIE ? null : propre, reponseSujet: x.reponseSujet ?? (x.sujet ? `Re: ${x.sujet}` : null), etat: "brouillon", ...(!correction && { creneaux: [], montantAnnonceCentimes: null }), modifieeLe: new Date() })
         .where(eq(demandes.id, id));
       await noterDemande(tx, caveId, id, correction ? "reponse_corrigee" : "reponse_ecrite", { traduite: d.langue !== LANGUE_DE_SAISIE });
     },
@@ -481,14 +520,21 @@ export function rouvrirDemande(caveId: string, id: string, b?: Base) {
 
 /**
  * E6.6 — Le visiteur a confirmé un des créneaux proposés : la réservation s'inscrit, places revérifiées (E3).
+ * `montantAffiche` : le total que montrait l'écran. Un autre total aujourd'hui, et rien n'est inscrit.
  */
-export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string; nomFiche?: string }> {
+export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: string; heure: string; montantAffiche?: number | null }, maintenant: Date = new Date(), b?: Base): Promise<{ reservationId: string; nomFiche?: string }> {
   // Une seule transaction, la demande verrouillée : deux touchers sur « Inscrire » ne font jamais deux réservations (audit n° 8).
   return avecCave(
     cave.id,
     async (tx) => {
       const d = await demandeDeLaCave(tx, id);
       // Le second toucher trouve la réservation déjà inscrite : il la montre, sans erreur (campagne de l'audit).
+      // Celle qui tient encore, même quand la première a été annulée ou jamais payée.
+      const [tenue] = await inscritesActives(tx, d);
+      if (tenue) {
+        if (d.etat !== "inscrite") await tx.update(demandes).set({ etat: "inscrite", reservationId: tenue.id, modifieeLe: maintenant }).where(eq(demandes.id, id));
+        return { reservationId: tenue.id };
+      }
       if (d.etat === "inscrite" && d.reservationId) return { reservationId: d.reservationId };
       if (!d.offreId) throw new DemandeRefusee("Cette demande n'a pas d'offre à inscrire.");
       if (d.etat !== "envoyee") throw new DemandeRefusee("Cette demande n'attend pas de confirmation.");
@@ -497,8 +543,8 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
         offreId: d.offreId,
         date: choix.date,
         heure: choix.heure,
-        adultes: d.adultes ?? 1,
-        enfants: d.enfants ?? 0,
+        ...personnesDe(d),
+        montantAffiche: choix.montantAffiche,
         nom: d.expediteurNom || d.expediteurContact,
         contact: d.expediteurContact,
         langue: d.langue,
@@ -519,6 +565,50 @@ export function inscrireDepuisDemande(cave: Cave, id: string, choix: { date: str
     },
     b,
   );
+}
+
+/**
+ * E6.6 — La cave inscrit elle-même la réservation d'une demande (un groupe, une réponse écrite à la main) : la demande est
+ * réglée avec elle, sinon elle resterait « À chiffrer » et un collègue l'inscrirait une seconde fois.
+ * `vue` : la réservation déjà inscrite que l'écran vient de montrer ; la cave en veut une deuxième (un groupe sur deux heures, D-199).
+ */
+export function inscrireSaisie(cave: Cave, id: string, s: NouvelleReservation, maintenant: Date, vue = "", b?: Base): Promise<ReservationCreee> {
+  return creerReservation(cave, s, maintenant, b, async (tx) => {
+    // Verrouillée avant l'offre et la cave (D-126). Effacée entre-temps, elle n'empêche pas d'inscrire.
+    const [d] = estUuid(id) ? await tx.select().from(demandes).where(eq(demandes.id, id)).for("update") : [];
+    if (!d) return;
+    // Quel que soit l'état : un paiement jamais fait remet la demande à « envoyée », une deuxième réservation peut tenir.
+    const actives = await inscritesActives(tx, d);
+    if (d.etat === "inscrite" || actives.length) {
+      // Le premier envoi de cette même saisie, resté sans réponse : `creerDans` rendra sa réservation.
+      if (s.cleSoumission && estUuid(s.cleSoumission) && (await soumissionPrecedente(tx, cave.id, s.cleSoumission))) return;
+      const [r] = actives;
+      if (r && !actives.some((a) => a.id === vue)) throw new DemandeDejaInscrite(MESSAGES_RESERVATION.dejaInscrite.replace("{visite}", () => `${r.nom}, ${premierDuMois(libelleJour(r.date))}, ${r.heure}`), r.id);
+    }
+    return async (reservationId) => {
+      // Une deuxième, voulue : notée avec la demande, qui garde la première tant qu'elle tient.
+      if (actives.length && d.etat === "inscrite") return noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });
+      const [r] = await tx.select({ visiteurId: reservations.visiteurId }).from(reservations).where(eq(reservations.id, reservationId));
+      await tx.update(demandes).set({ etat: "inscrite", reservationId, visiteurId: r.visiteurId, modifieeLe: maintenant }).where(eq(demandes.id, id));
+      await noterDemande(tx, cave.id, id, "inscrite", { reservationId, avant: d.etat });
+    };
+  });
+}
+
+/** Les réservations de cette demande qui tiennent encore, la première inscrite d'abord : celle qu'elle montre, et celles notées ensuite. */
+async function inscritesActives(tx: Transaction, d: Demande) {
+  const notees = await tx
+    .select({ id: sql<string | null>`${journal.details}->>'reservationId'` })
+    .from(journal)
+    .where(and(eq(journal.objet, "demande"), eq(journal.objetId, d.id), eq(journal.action, "inscrite")));
+  const ids = [d.reservationId, ...notees.map((n) => n.id)].filter((x): x is string => !!x);
+  if (!ids.length) return [];
+  return tx
+    .select({ id: reservations.id, numero: reservations.numero, statut: reservations.statut, date: reservations.date, heure: reservations.heure, nom: visiteurs.nom })
+    .from(reservations)
+    .innerJoin(visiteurs, eq(visiteurs.id, reservations.visiteurId))
+    .where(and(inArray(reservations.id, ids), notInArray(reservations.statut, [...STATUTS_ANNULES])))
+    .orderBy(reservations.numero);
 }
 
 /** Comme inscrireDepuisDemande, verrouiller la demande avant l’offre et la cave (D-126). */

@@ -24,7 +24,7 @@ vi.mock("@/db/en-ligne", () => ({
     fermeeJusquAu: "2027-01-04", mois: "2027-01-01", premierMois: "2027-01-01", dernierJour: "2027-02-28",
     jours: [{ date, creneaux: [{ heure, restantes: 12 }, { heure: "15:00", restantes: 10 }] }],
     offre: {
-      titre: "Dégustation des cépages autochtones", description: "Prenez de bonnes chaussures.", lieu: "Au caveau, Chemin des Murets 3, 1926 Fully",
+      titre: "Dégustation des cépages autochtones", description: "Prenez de bonnes chaussures.", lieu: "À la cave, Chemin des Murets 3, 1926 Fully",
       personnesMin: 2, personnesMax: 12, annulationGratuiteHeures: 24, dureeMinutes: 60,
       ...tarif, prixCentimes: 2500, prixEnfantCentimes: 500, acomptePourcent: 30,
       options: [{ id: "1", nom: "Planchette", prixCentimes: 1800 }],
@@ -37,7 +37,7 @@ it.each(["fr", "de", "en"])("déplie les consignes et le lieu en %s", async lang
   const { container } = await afficher({ lang });
   const detail = container.querySelector("details");
   expect(detail).toHaveTextContent("Prenez de bonnes chaussures.");
-  expect(detail).toHaveTextContent("Au caveau");
+  expect(detail).toHaveTextContent("À la cave, Chemin des Murets 3");
   expect(detail).not.toHaveTextContent(/Langues|Sprachen|languages/i);
 });
 
@@ -55,6 +55,18 @@ it("rappelle le total avant les coordonnées", async () => {
   const { container } = await afficher({ date, heure, etape: "coord" });
   expect(container.querySelector(".mod-bilan")).toHaveTextContent(/50\s*CHF/);
   expect(container.querySelector(".mod-bilan")!.compareDocumentPosition(screen.getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it("dit que l'offre a changé quand une option choisie n'existe plus, et fait refaire le choix", async () => {
+  await afficher({ date, heure, etape: "coord", a: "2", o_ancienne: "2" });
+  expect(screen.getByText(/La cave a modifié cette offre/)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Combien serez-vous");
+});
+
+it("garde l'étape des coordonnées avec une option connue, ou une ancienne à zéro", async () => {
+  await afficher({ date, heure, etape: "coord", a: "2", o_1: "2", o_ancienne: "0" });
+  expect(screen.queryByText(/La cave a modifié cette offre/)).toBeNull();
+  expect(screen.getByLabelText("E-mail")).toBeInTheDocument();
 });
 
 it("annonce le paiement sur place quand le paiement en ligne est indisponible", async () => {

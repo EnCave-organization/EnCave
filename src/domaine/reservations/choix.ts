@@ -46,7 +46,7 @@ export const ACTEURS = ["cave", "visiteur", "assistant"] as const;
 export type Acteur = (typeof ACTEURS)[number];
 
 /** Les messages au visiteur qu'une réservation prépare ; E4 les envoie (le rappel est préparé la veille). */
-export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis", "rappel", "demande_recue", "remerciement", "remboursement"] as const;
+export const TYPES_MESSAGE = ["confirmation", "modification", "annulation", "devis", "rappel", "demande_recue", "remerciement", "remboursement", "fermeture"] as const;
 export type TypeMessage = (typeof TYPES_MESSAGE)[number];
 
 export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
@@ -58,6 +58,7 @@ export const LIBELLES_MESSAGE: Record<TypeMessage, string> = {
   demande_recue: "Demande reçue",
   remerciement: "Merci, le lendemain",
   remboursement: "Remboursement",
+  fermeture: "Fermeture de la cave",
 };
 
 /** « À faire » : un message que le visiteur n'a pas reçu. */
@@ -70,6 +71,7 @@ export const LIBELLES_NON_PARTI: Record<TypeMessage, string> = {
   demande_recue: "Accusé de réception non parti",
   remerciement: "Merci non parti",
   remboursement: "Message de remboursement non parti",
+  fermeture: "Message de fermeture non parti",
 };
 
 /** E3.7 — Motifs proposés (maquette). « À la demande du visiteur » rend l'annulation au visiteur. */
@@ -77,4 +79,6 @@ export const MOTIF_VISITEUR = "À la demande du visiteur";
 /** D-068 — Une réservation qui n'aurait jamais dû exister : annulée sans message au visiteur, notée dans l'historique. */
 export const MOTIF_ERREUR = "Doublon ou erreur de saisie";
 export const MOTIFS_ANNULATION: readonly string[] = ["Météo", "Imprévu à la cave", MOTIF_VISITEUR, MOTIF_ERREUR];
-export const MOTIFS_REFUS: readonly string[] = ["Plus de place ce jour-là", "Caveau fermé", "Demande hors de nos offres", MOTIF_ERREUR];
+/** « Cave fermée » s'appelait ainsi avant D-201 : des demandes refusées le portent encore. */
+export const MOTIF_CAVE_FERMEE_ANCIEN = "Caveau fermé";
+export const MOTIFS_REFUS: readonly string[] = ["Plus de place ce jour-là", "Cave fermée", "Demande hors de nos offres", MOTIF_ERREUR];

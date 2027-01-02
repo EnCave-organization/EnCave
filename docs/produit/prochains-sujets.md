@@ -1,16 +1,17 @@
 ---
 type: roadmap
 auteur: agent directeur-produit
-maj: 2026-12-28
+maj: 2026-12-30
 statut: proposition, à relire par Sam
 ---
 
 # Prochains sujets
 
 > 1. **Le but :** une première cave qui lâche son carnet, puis cinq qui paient. Le périmètre est dans [[produit/mvp]].
-> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La deuxième file, « projet », est vide : la suite attend la première cave (D-181).
-> 3. **La v2 est définie** ([[produit/v2]], D-181) : rien ne s'en code avant les retours de la première cave. Déjà validée : [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
+> 2. **À prendre en premier :** finir le pack des premières caves, validé par Sam le 27.12.2026 (D-166). La deuxième file, « projet », est vide ; la suite attend la première cave (D-181).
+> 3. **La v2 est définie** ([[produit/v2]], D-181, D-188) : la vente de bouteilles après la visite, puis l'alerte. Rien ne s'en code avant la première cave ; la vente attend l'essai à la main. Déjà validée : [la maquette de l'alerte sur le téléphone](https://claude.ai/artifact/KbNapoGDY2tCtcmpg4ZMHh), le 27.12.2026 (D-170).
 > 4. **Fait le 27.12.2026 :** l'essai du pari 1. Dans les six réponses aux questions générales, aucune des trois caves pilotes n'est proposée. À toi de montrer la page aux vignerons.
+> 5. **La suite, les agents de la cave** ([[produit/suite-agents]], D-191) : encaveur, œnologue, cuve promise. Backlog gardé, rien à coder avant la première visite.
 
 Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des agents testeurs, de Sam ou de nos suppositions, et chaque sujet le dit.
 
@@ -24,14 +25,15 @@ Aucune vraie cave n'utilise encore EnCave. Les besoins ci-dessous viennent des a
 |---|---|---|
 | 6 | Lire les e-mails, bilan du mois compris, dans de vraies boîtes Gmail, Outlook et Apple Mail | attend Sam |
 | 7 | Restaurer une sauvegarde de la nouvelle base et essayer un retour en arrière | attend Sam : son accord pour chaque geste dans Neon ou Vercel |
-| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend que la correction de `/api/etat` (faite le 28.12.2026) soit sur encave.ch, puis Sam : ouvrir le compte gratuit |
-| 9 | Heure libre : avertir quand elle chevauche une autre visite de la même offre (cadrage ci-dessous) | oui, après l'essai de la personne novice du 29.12.2026 |
+| 8 | Brancher l'alerte si le site tombe : étapes dans [[technique/alerte-panne]] | attend Sam : ouvrir le compte gratuit |
 
-**Ligne 9, le cadrage (28.12.2026).** La cave note un groupe à 14 h 30 hors horaires, puis un autre à 15 h pour la même offre : rien ne l'avertit. Ajouter une ligne d'aide, là où l'écran dit déjà qu'une heure « reste ouverte en ligne » : « Tu as déjà une visite à 14 h 30 ce jour-là : les deux se chevauchent. » C'est un avertissement, pas un refus. Les offres différentes sont hors sujet : les incompatibilités s'en chargent. Fini quand un test montre la ligne dans ce cas, et son absence quand les visites se suivent.
+Il ne reste que des lignes qui attendent Sam. La ligne 9 (deux visites de la même offre qui se chevauchent) est faite le 29.12.2026.
 
 **Codeur « projet »** (la suite, en parallèle ; routine « Avancer la roadmap »)
 
-File vide depuis le 27.12.2026. La suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
+File vide. « Parler d'événements plutôt que d'heures » (Sam, 28.12.2026) est fait le 30.12.2026 : P2, « Nouvelle réservation » par événement (D-197), puis P3, l'offre dit ses rendez-vous en une phrase. À vérifier avec la première cave : une grille mal cochée se voit-elle en lisant la phrase ? Rien de plus dans l'agenda, voir « Écarté ».
+
+Le reste de la suite est la v2 ([[produit/v2]]), et Sam ne veut rien en coder avant les retours de la première cave (D-181). Quand sa file est vide, le codeur « projet » demande la suite au `directeur-produit`. Le rang 2 se prépare, il ne se code pas avant sa porte.
 
 **Pas à coder maintenant**
 - **Attend la première cave, maquette validée :** l'alerte sur le téléphone (sujet 5).
@@ -118,6 +120,8 @@ Un essai minuscule chacun, un à la fois. Aucun ne retarde la première cave.
 - **Attend une cave.** Sam a dit oui à l'envoi (D-154).
 
 ## Écarté ou plus tard
+- **Parler d'événements dans l'agenda :** pas maintenant. Chaque carte nomme déjà l'événement à côté de son heure. Une vue par événement serait un nouvel écran : attend qu'une cave la demande.
+- **Deux autres points du lot 3 (test de Sam du 28.12.2026) :** « Une aide qui répond à tout » : la référence dit que l'aide donne des contacts, à rouvrir par Sam. « EnCave sur son site » : la page d'accueil porte le message (D-193) et le guide WordPress et Wix s'ouvre depuis le menu de la cave, « Sur ton site » (30.12.2026).
 - **Caves ouvertes au printemps :** plus tard. La dernière édition de printemps trouvée est celle de mai 2026, les dates 2027 ne sont pas publiées sur [le site officiel](http://caves-ouvertes-valais.ch/). À reprendre dès qu'une cave est en service.
 - **Groupes d'entreprise, acompte et facture :** attend une cave qui en reçoit vraiment. La secrétaire testeuse le demande, aucune cave ne l'a dit.
 - **Portails locaux et GetYourGuide (E10, E11) :** plus tard, un seul epic d'avance.

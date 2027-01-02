@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { avecCave, base, sansCave, type Base, type Transaction } from "./client";
 import { dateSuisse, phrasePrecedent } from "./inscription";
 import { trouverCave } from "./offres";
-import { caves, journal, messagesVisiteur, registreCaves, reservations } from "./schema";
+import { caves, journal, membres, messagesVisiteur, registreCaves, reservations } from "./schema";
 
 /** Une suspension garde la fiche. Seul un refus, définitif, la libère (ou la fermeture du compte, D-164). */
 export async function deciderInscription(slug: string, validation: "validee" | "refusee" | "en_attente", b: Base, maintenant = new Date(), par?: string) {
@@ -31,6 +31,15 @@ export async function deciderInscription(slug: string, validation: "validee" | "
     await tx.insert(journal).values({ caveId: cave.id, objet: "cave", objetId: cave.id, action: suspendre ? "suspendue" : validation, details: { registre: cave.registreSlug, ...(par ? { par } : {}) } });
     return true;
   }, b);
+}
+
+/** À qui dire que sa cave est validée : la personne qui a accepté les conditions à l'ouverture, comme les alertes d'une cave en attente. */
+export async function inscritDe(slug: string, b?: Base): Promise<{ caveId: string; nom: string; email: string | null } | null> {
+  const cave = await trouverCave(slug, b);
+  if (cave?.validation !== "validee") return null;
+  const [m] = await avecCave(cave.id, (tx) => tx.select({ email: membres.email }).from(membres)
+    .where(sql`${membres.conditionsAccepteesLe} is not null`).orderBy(membres.ajouteLe).limit(1), b);
+  return { caveId: cave.id, nom: cave.nom, email: m?.email ?? null };
 }
 
 export function inscriptionsEnAttente(b: Base) {

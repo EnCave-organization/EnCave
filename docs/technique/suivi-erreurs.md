@@ -1,11 +1,11 @@
 ---
 type: infrastructure
-maj: 2026-12-28
+maj: 2027-01-02
 ---
 
 # Être prévenu quand un écran plante
 
-> **Préparé, éteint.** Rien ne part tant que `NEXT_PUBLIC_SENTRY_DSN` n'est pas posée dans Vercel. Un nouveau prestataire attend l'accord de Sam ([[SECURITY]]).
+> **Préparé, éteint.** Rien ne part tant que `NEXT_PUBLIC_SENTRY_DSN` n'est pas posée dans Vercel. Sam a accepté Sentry le 2.1.2027 (D-206). Il lui reste à ouvrir le compte.
 
 ## En bref
 
@@ -41,5 +41,4 @@ Si ça bloque, envoie une capture, sans le jeton.
 ## Ensuite, par le chef de cave
 1. Poser `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG` et `SENTRY_PROJECT` dans Vercel (production et preview), puis redéployer : la première est lue au build.
 2. Sur le dev, provoquer une erreur, vérifier qu'elle arrive avec la bonne ligne de code et sans donnée, et que Sam a reçu l'e-mail.
-3. Avant le merge : une décision au registre, la date des conditions (`src/lib/conditions.ts`) et la roadmap en ligne.
-4. Encore jamais essayé : l'envoi des lignes de code avec un vrai jeton. S'il rate, le déploiement passe quand même.
+3. Encore jamais essayé : l'envoi des lignes de code avec un vrai jeton. S'il rate, le déploiement passe quand même.

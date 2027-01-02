@@ -14,7 +14,7 @@ import { FeuilleHeure } from "@/composants/selecteur-heure";
 import { LIBELLES_MODE_DISPONIBILITE, MODES_DISPONIBILITE, type ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { libelleJour } from "@/domaine/calendrier/format";
 import { JOURS_SEMAINE, MESSAGES_CALENDRIER } from "@/domaine/calendrier/regles";
-import { creneauxParSemaine } from "@/domaine/calendrier/saisie-creneaux";
+import { phraseRendezVous } from "@/domaine/calendrier/phrase-rendez-vous";
 
 type Heure = { heure: string; jours: number[] };
 type DatePrecise = { date: string; heure: string };
@@ -25,8 +25,6 @@ const RACCOURCIS = [
   ["En semaine", TOUS.filter((j) => j <= 5)],
   ["Week-end", TOUS.filter((j) => j >= 6)],
 ] as const;
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 export function CreneauxSaisie({
   mode,
@@ -90,8 +88,7 @@ export function CreneauxSaisie({
   const doublon = RACCOURCIS.some(([, jours]) => jours.join() === joursOuverture.join());
   const raccourcis = joursOuverture.length && !doublon ? [["Mes jours d'ouverture", joursOuverture] as const, ...RACCOURCIS] : RACCOURCIS;
   const horaires = heures.flatMap((h) => h.jours.map((jour) => ({ jour, heure: h.heure })));
-  const parSemaine = creneauxParSemaine(horaires);
-  const datesPretes = dates.filter((d) => d.heure).length;
+  const phrase = phraseRendezVous({ mode, horaires, dates, capacite: Number(capacite) }, aujourdhui);
   return (
     <div className="form creneaux-saisie" data-plages={JSON.stringify({ heures, dates })}>
       {erreur && (
@@ -160,10 +157,7 @@ export function CreneauxSaisie({
             Ajouter une heure
           </button>
           <p className="ec-well" aria-live="polite">
-            {parSemaine
-              ? `${pluriel(parSemaine, "créneau", "créneaux")} par semaine. Chaque créneau accueille jusqu'à ${capacite || "…"} personnes.`
-              : heures.length ? "Choisis au moins un jour."
-              : "Aucune heure pour l'instant. Ajoute la première, par exemple 10:00."}
+            {phrase ?? (heures.length ? "Choisis au moins un jour." : "Aucune heure pour l'instant. Ajoute la première, par exemple 10:00.")}
           </p>
         </>
       )}
@@ -202,7 +196,7 @@ export function CreneauxSaisie({
             Ajouter une date
           </button>
           <p className="ec-well" aria-live="polite">
-            {datesPretes ? `${pluriel(datesPretes, "date", "dates")}. Chaque date accueille jusqu'à ${capacite || "…"} personnes.` : dates.length ? "Choisis l'heure de ta date." : "Aucune date pour l'instant."}
+            {phrase ?? (dates.length ? "Choisis l'heure de ta date." : "Aucune date pour l'instant.")}
           </p>
         </>
       )}
@@ -236,7 +230,7 @@ export function CreneauxSaisie({
               </label>
             ))}
           </div>
-          <p className="quiet">Un seul caveau, une seule personne pour accueillir : quand l&apos;une est réservée, l&apos;autre n&apos;est plus proposée à la même heure.</p>
+          <p className="quiet">Un seul carnotzet, une seule personne pour accueillir : quand l&apos;une est réservée, l&apos;autre n&apos;est plus proposée à la même heure.</p>
         </details>
       )}
     </div>

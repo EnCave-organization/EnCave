@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { choisirDate, creerOffreEnEtapes, estFerme, jourOuvert, taperHeure } from "./aide-offre";
 
 // Parcours E3 sur la cave de démonstration (seed, ENCAVE_DEMO=oui), à 390 px.
@@ -18,6 +18,12 @@ async function offreReservable(page: Page, titre: string): Promise<string> {
 
 const demain = () => jourOuvert(2);
 
+/** Touche la première date affichée à cette heure : le jour demandé dans l'adresse. */
+const toucherHeure = async (form: Locator, heure: string) => {
+  const jour = await form.locator("[name=date]").inputValue();
+  await form.locator("label", { has: form.page().locator(`input[value="${jour}|${heure}:00"]`) }).click();
+};
+
 let offreId = "";
 let ficheUrl = "";
 const marque = Date.now();
@@ -30,10 +36,10 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   const debut = Date.now();
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${jour}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
-  await form.getByText("11:00").click();
+  await toucherHeure(form, "11");
   await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
   await form.getByLabel("Nom").fill(nom);
-  await form.getByLabel("Téléphone ou e-mail").fill(email);
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(email);
   await form.getByText("DE", { exact: true }).click();
   await sansDefilementHorizontal(page);
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
@@ -62,12 +68,12 @@ test("saisie en moins de 30 secondes, puis la réservation est partout", async (
   await expect(carte.getByText("3 / 12")).toBeVisible();
 });
 
-test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calendrier maison (heure libre : un jour sans créneau se choisit aussi)", async ({ page }) => {
+test("retour 5.1 : sept jours d'un toucher, puis « Autre date » ouvre le calendrier maison (heure libre : un jour sans créneau se choisit aussi)", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
-  await expect(form.locator('input[name="choix-jour"]')).toHaveCount(7);
+  await expect(form.locator(".nr-jour")).toHaveCount(7);
   await expect(form.locator('input[type="date"]')).toHaveCount(0);
-  await form.getByRole("button", { name: "Plus tard" }).click();
+  await form.getByRole("button", { name: "Autre date" }).click();
   const feuille = page.getByRole("dialog");
   await expect(feuille).toBeVisible();
   // Les jours passés ne se choisissent pas, les jours ouverts portent un point.
@@ -75,7 +81,7 @@ test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calend
   const jourDuMois = Number(hier.slice(8, 10));
   const caseHier = feuille.locator(`[data-date="${hier}"]`);
   await expect(feuille.locator("[data-date]").first()).toBeVisible();
-  // Quand tout le reste du mois est fermé, le calendrier s'ouvre sur le mois suivant : on recule d'un mois pour voir hier, puis on y revient.
+  // Le calendrier s'ouvre après les dates déjà montrées, parfois le mois suivant : on recule d'un mois pour voir hier, puis on y revient.
   const recule = jourDuMois < 28 && !(await caseHier.count());
   if (recule) await page.getByRole("button", { name: "Mois précédent" }).click();
   if (jourDuMois < 28) await expect(caseHier).toHaveAttribute("aria-disabled", "true");
@@ -90,8 +96,9 @@ test("retour 5.1 : sept jours en pastilles, puis « Plus tard » ouvre le calend
   await page.getByRole("button", { name: "Mois suivant" }).click();
   await feuille.locator("[data-date]:not([aria-disabled=true])").last().click();
   await expect(feuille).toBeHidden();
-  await expect(form.getByRole("radio", { name: /11:00/ })).toBeVisible();
-  await expect(form.getByRole("button", { name: /Plus tard/ })).toHaveCount(0);
+  // Deux heures ce jour-là : elles restent à l'écran, le jour choisi en haut de la liste.
+  await expect(form.locator(".nr-jour")).toHaveCount(8);
+  await expect(form.locator(".nr-jour").first().locator("input:checked")).toHaveCount(1);
 });
 
 test("glisser la réservation vers un autre créneau : confirmation, puis déplacée", async ({ page }) => {
@@ -110,6 +117,10 @@ test("glisser la réservation vers un autre créneau : confirmation, puis dépla
     await page.waitForTimeout(60);
     b = (await cible.boundingBox())!;
   }
+  // La page défile tant que la souris reste au bord : on revient au milieu, puis on mesure. Sinon le créneau
+  // bouge entre la mesure et le lâcher, et la réservation tombe à côté quand la machine est lente (CI du 25.12.2026).
+  await page.mouse.move(a.x + 40, 422);
+  b = (await cible.boundingBox())!;
   await page.mouse.move(b.x + 40, b.y + 20, { steps: 10 });
   await page.mouse.up();
   const dialogue = page.getByRole("dialog", { name: "Déplacer la réservation" });
@@ -153,7 +164,7 @@ test("sur ordinateur, glisser la réservation dans la semaine vers un autre jour
 test("dépasser la capacité demande de forcer", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${demain()}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
-  await form.getByText("16:00").click();
+  await toucherHeure(form, "16");
   // 3 déjà pris sur 12 : 10 adultes dépassent.
   for (let i = 0; i < 8; i++) await form.getByRole("button", { name: "Un de plus (adultes)" }).click();
   await form.getByLabel("Nom").fill(`Groupe e2e ${Date.now()}`);
@@ -171,7 +182,7 @@ test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se 
   // 11:00 n'a plus qu'une place : la saisie propose 16:00.
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansTroisJours()}`);
   let form = page.getByRole("form", { name: "Nouvelle réservation" });
-  await form.getByText("11:00").click();
+  await toucherHeure(form, "11");
   await form.getByLabel("Combien (adultes)").fill("11");
   await form.getByLabel("Nom").fill(`Car e2e ${Date.now()}`);
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
@@ -179,14 +190,14 @@ test("l'heure ne saute pas quand le groupe dépasse les places, et le nombre se 
 
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansTroisJours()}`);
   form = page.getByRole("form", { name: "Nouvelle réservation" });
-  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  await expect(form.locator("[name=heure]")).toHaveValue("16:00");
   // Un car de 14 : tapé d'un coup ; l'heure reste 16:00 (avant : elle sautait sur 11:00).
   await form.getByLabel("Combien (adultes)").fill("14");
-  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  await expect(form.locator("[name=heure]")).toHaveValue("16:00");
   await expect(form.getByText("Il reste 12 places à cette heure, pas 14.")).toBeVisible();
   await form.getByRole("button", { name: "Un de moins (adultes)" }).click();
   await expect(form.getByLabel("Combien (adultes)")).toHaveValue("13");
-  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  await expect(form.locator("[name=heure]")).toHaveValue("16:00");
   await sansDefilementHorizontal(page);
 });
 
@@ -194,7 +205,7 @@ test("un visiteur connu retrouve sa langue à la saisie", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansTroisJours()}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await expect(form.getByRole("radio", { name: "Français" })).toBeChecked();
-  await form.getByLabel("Téléphone ou e-mail").fill(email);
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(email);
   await expect(form.getByText(`Déjà venu : ${nom}.`)).toBeVisible();
   await expect(form.getByText("Langue de ce visiteur : allemand.")).toBeVisible();
   await expect(form.getByRole("radio", { name: "Allemand" })).toBeChecked();
@@ -205,9 +216,9 @@ test("un visiteur connu retrouve sa langue à la saisie", async ({ page }) => {
 test("annuler une erreur de saisie : le toast dit qu'aucun message ne part, et ne revient pas au rechargement", async ({ page }) => {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${demain()}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
-  await form.getByText("11:00").click();
+  await toucherHeure(form, "11");
   await form.getByLabel("Nom").fill(`Doublon e2e ${marque}`);
-  await form.getByLabel("Téléphone ou e-mail").fill(`doublon.${marque}@example.ch`);
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(`doublon.${marque}@example.ch`);
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Doublon e2e ${marque}` })).toBeVisible();
   await page.getByRole("link", { name: "Annuler" }).click();
@@ -240,7 +251,8 @@ test("fermer un jour qui a des réservations : elles restent visibles, avec une 
   await choisirDate(page, "Du", jour);
   await page.getByRole("button", { name: "Ajouter la fermeture" }).click();
   await expect(page.getByText(/1 réservation tombe dans ces jours\. Elle n'est pas annulée/)).toBeVisible();
-  await expect(page.getByText("1 réservation ces jours-là : à prévenir")).toBeVisible();
+  // Une cave d'essai n'envoie aucun e-mail : ce visiteur est à appeler.
+  await expect(page.getByText("1 réservation ces jours-là : 1 à appeler")).toBeVisible();
   await sansDefilementHorizontal(page);
   await page.getByRole("link", { name: /Car e2e.*11:00 · 11 pers\./ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Car e2e/ })).toBeVisible();
@@ -261,7 +273,7 @@ test("annuler depuis la liste d'une fermeture ramène aux fermetures et dit ce q
   const client = `Fermé e2e ${marque}`;
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${jour}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
-  await form.getByText("16:00").click();
+  await toucherHeure(form, "16");
   await form.getByLabel("Nom").fill(client);
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: client })).toBeVisible();
@@ -320,14 +332,16 @@ test("changer d’offre, modifier deux fois sans recharger et annuler sans e-mai
   await page.goto(CAVE + "/reservations/nouvelle?o=" + offreId + "&d=" + date + "&h=16:00");
   const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
   await expect(form).toBeVisible();
-  const liste = form.getByRole("combobox", {name:"Offre"});
-  if (await liste.count()) await liste.selectOption(autre);
-  else await form.getByText("Bureau " + marque).click();
+  // Tout est donné : l'écran s'ouvre replié sur la phrase, « Changer » rouvre les événements.
+  await form.getByRole("button", { name: "Changer" }).click();
+  const autres = form.getByRole("button", { name: /^Voir/ });
+  if (await autres.count()) await autres.click();
+  await form.locator(".nr-ev").getByText("Bureau " + marque).click();
   await expect(form.locator('[name=offre]')).toHaveValue(autre);
   await expect(form.locator('[name=date]')).toHaveValue(date);
-  await expect(form.locator('[name=heure]:checked')).toHaveValue("16:00");
+  await expect(form.locator('[name=heure]')).toHaveValue("16:00");
   await form.getByLabel("Nom").fill("Bureau " + marque);
-  await form.getByLabel("Téléphone ou e-mail").fill("079 000 00 02");
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill("079 000 00 02");
   await form.getByRole("button",{name:"Enregistrer",exact:true}).click();
   for (const premiere of [true,false]) {
     await page.getByRole("link",{name:"Modifier",exact:true}).click();
@@ -387,7 +401,7 @@ const samediOuvert = () => {
 };
 /** Dans la feuille « Choisir le jour » de la saisie. */
 async function choisirJour(page: Page, date: string) {
-  await page.locator(".nb-plus").click();
+  await page.getByRole("button", { name: "Autre date" }).click();
   const jour = page.locator(`dialog[open] [data-date="${date}"]`);
   for (let i = 0; i < 30 && !(await jour.count()); i++) await page.getByRole("button", { name: "Mois suivant" }).click();
   await jour.click();
@@ -402,10 +416,10 @@ test("heure libre : 8 personnes samedi à 14:30, sans l'ouvrir aux visiteurs", a
   libreId = await creerOffreEnEtapes(page, CAVE, { titre: `Heure libre e2e ${marque}`, dates: [{ date: samedi, heure: "15:00" }] });
   await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
-  await form.getByText("Autre heure").click();
+  await form.getByRole("button", { name: /^Autre heure le/ }).click();
   // La feuille s'ouvre d'elle-même : pas de deuxième toucher.
   await taperHeure(page, "14:30");
-  await expect(form.getByText(/L'heure de 15:00 reste ouverte en ligne/)).toBeVisible();
+  await expect(form.getByText(/L'heure de 15\sh reste ouverte en ligne/)).toBeVisible();
   await form.getByLabel("Combien (adultes)").fill("8");
   await form.getByLabel("Nom").fill(jean);
   await sansDefilementHorizontal(page);
@@ -432,8 +446,7 @@ test("heure libre : 8 personnes samedi à 14:30, sans l'ouvrir aux visiteurs", a
 test("heure libre : passer de 8 à 10 garde 14:30", async ({ page }) => {
   await page.goto(`${ficheLibre}/modifier`);
   const form = page.getByRole("form", { name: "Modifier la réservation" });
-  await expect(form.getByRole("radio", { name: "Autre heure" })).toBeChecked();
-  await expect(form.getByRole("button", { name: "Heure de la visite : 14:30" })).toBeVisible();
+  await expect(form.getByRole("radio", { name: /à\s14\sh\s30, hors horaire$/ })).toBeChecked();
   await form.getByLabel("Combien (adultes)").fill("10");
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("10 adultes", { exact: true })).toBeVisible();
@@ -445,9 +458,9 @@ test("heure libre : dimanche à 15:00, et une date au-delà de l'horizon des vis
     await page.goto(`${CAVE}/reservations/nouvelle?o=${libreId}`);
     const form = page.getByRole("form", { name: "Nouvelle réservation" });
     await choisirJour(page, date);
-    await expect(form.getByText("Cette offre n'a pas d'heure prévue ce jour-là. Indique l'heure.")).toBeVisible();
+    await expect(form.locator(".nr-phrase")).toContainText(/quelle heure/);
     await expect(form.getByRole("button", { name: "Enregistrer", exact: true })).toBeDisabled();
-    await form.getByRole("button", { name: /^Heure de la visite/ }).click();
+    await form.getByRole("button", { name: "Choisir l'heure" }).click();
     await taperHeure(page, heure);
     await form.getByLabel("Nom").fill(`${heure} ${marque}`);
     await sansDefilementHorizontal(page);
@@ -465,7 +478,7 @@ async function remplir(page: Page, visiteur: string, contact = "") {
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${jourOuvert(80)}&h=16:00`, { waitUntil: "networkidle" });
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
   await form.getByLabel("Nom").fill(visiteur);
-  await form.getByLabel("Téléphone ou e-mail").fill(contact);
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(contact);
   await form.getByLabel("Remarque (facultatif)").fill("Terrasse");
   return { form, enregistrer: () => form.getByRole("button", { name: "Enregistrer", exact: true }).click() };
 }
@@ -478,18 +491,18 @@ test("réseau coupé avant l'envoi : la saisie reste, puis s'enregistre au retou
   const visiteur = `Hors ligne ${marque}`;
   const { form, enregistrer } = await remplir(page, visiteur);
   await context.setOffline(true);
-  await form.getByLabel("Téléphone ou e-mail").fill(numero(5));
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(numero(5));
   await enregistrer();
   await expect(form.getByRole("alert")).toContainText("Le réseau a coupé : la réservation n'est pas confirmée.");
   await expect(form.getByLabel("Nom")).toHaveValue(visiteur);
-  await expect(form.getByLabel("Téléphone ou e-mail")).toHaveValue(numero(5));
+  await expect(form.getByLabel("Téléphone, e-mail ou les deux")).toHaveValue(numero(5));
   await expect(form.getByLabel("Remarque (facultatif)")).toHaveValue("Terrasse");
-  await expect(form.getByRole("radio", { name: /16:00/ })).toBeChecked();
+  await expect(form.locator("[name=heure]")).toHaveValue("16:00");
   await sansDefilementHorizontal(page);
   await context.setOffline(false);
   await enregistrer();
   await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
-  await expect(page.getByText("Réservation enregistrée.")).toBeVisible();
+  await expect(page.locator(".ec-toast")).toContainText(`Tu as inscrit ${visiteur} `);
   await expect(page.getByText(/réseau a coupé/)).toHaveCount(0);
   await uneSeule(page, visiteur);
 });
@@ -512,7 +525,7 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   expect(perdues).toBe(1);
   // Une recherche de visiteur entre les deux essais ne change pas la clé de la saisie.
   const recherche = page.waitForResponse((r) => r.request().method() === "POST");
-  await form.getByLabel("Téléphone ou e-mail").fill(numero(6));
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(numero(6));
   await recherche;
   await enregistrer();
   await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
@@ -527,7 +540,7 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   // Le premier envoi est arrivé : l'écran prévient aussi d'un doublon.
   await expect(form.getByRole("alert").filter({ hasText: "Le réseau a coupé" })).toBeVisible();
   await form.getByLabel("Nom").fill(remplacant);
-  await form.getByLabel("Téléphone ou e-mail").fill("");
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill("");
   await saisi.enregistrer();
   await expect(form.getByRole("alert").filter({ hasText: `Ton premier envoi était arrivé : ${arrive}` })).toBeInViewport();
   await sansDefilementHorizontal(page);
@@ -542,12 +555,21 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   perdues = 0;
   await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
   const ici = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
-  // L'offre et le jour proposés d'office : les autres parcours ont pu remplir ce créneau.
+  // Les autres parcours ont pu remplir ce créneau.
   const valider = async () => {
     const forcer = ici.getByLabel("Inscrire quand même");
     if (await forcer.count()) await forcer.check();
     await ici.locator('button[type="submit"]').click();
   };
+  // L'événement de ces parcours et sa dernière date montrée : ce qui est proposé d'office dépend des autres parcours (son événement, ses heures, ses places).
+  const choisir = async () => {
+    await ici.locator('[name="choix-evenement"]').first().waitFor({ state: "attached" });
+    const autres = ici.getByRole("button", { name: /^Voir (les \d+ autres événements|l'autre événement)$/ });
+    if (await autres.count()) await autres.click();
+    await ici.locator("label", { has: page.locator(`[name="choix-evenement"][value="${offreId}"]`) }).click();
+    await ici.locator("label", { has: page.locator('[name="choix-rdv"]') }).filter({ hasText: /places/ }).last().click();
+  };
+  await choisir();
   await ici.getByLabel("Nom").fill(parti);
   await valider();
   await expect(ici.getByRole("alert")).toContainText("Le réseau a coupé");
@@ -562,9 +584,10 @@ test("réponse perdue après l'enregistrement : le second essai retrouve la rés
   const suivante = `Suivante ${marque}`;
   await page.locator('a[href$="/reservations/nouvelle"]').filter({ visible: true }).first().click();
   await expect(ici.getByLabel("Nom")).toHaveValue("");
+  await choisir();
   await ici.getByLabel("Nom").fill(suivante);
   await valider();
-  await expect(page.getByText("Réservation enregistrée.")).toBeVisible();
+  await expect(page.locator(".ec-toast")).toContainText(`Tu as inscrit ${suivante} `);
   await uneSeule(page, suivante);
 });
 
@@ -576,9 +599,9 @@ test("e-mail incomplet refusé, la saisie reste ; téléphone et e-mail ensemble
   // Entier à l'écran, au-dessus de la barre du bas.
   await expect.poll(async () => { const b = (await form.getByRole("alert").boundingBox())!; return b.y > 0 && b.y + b.height < 760; }).toBe(true);
   await expect(form.getByLabel("Nom")).toHaveValue(visiteur);
-  await expect(form.getByLabel("Téléphone ou e-mail")).toHaveValue("jean.rey@gmial");
+  await expect(form.getByLabel("Téléphone, e-mail ou les deux")).toHaveValue("jean.rey@gmial");
   await sansDefilementHorizontal(page);
-  await form.getByLabel("Téléphone ou e-mail").fill(`${numero(7)} et deux.${marque}@example.com`);
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(`${numero(7)} et deux.${marque}@example.com`);
   await enregistrer();
   await expect(page.getByRole("heading", { level: 1, name: visiteur })).toBeVisible();
   await expect(page.getByText(`deux.${marque}@example.com`).first()).toBeVisible();
@@ -608,9 +631,9 @@ test("recopier son carnet : aucune confirmation, la fiche le dit, et la case res
   let form = await ouvrir();
   const carnet = () => form.getByRole("checkbox", { name: "Ne pas envoyer de confirmation" });
   await expect(carnet()).not.toBeChecked();
-  await form.getByText("16:00").click();
+  await toucherHeure(form, "16");
   await form.getByLabel("Nom").fill(client);
-  await form.getByLabel("Téléphone ou e-mail").fill(`carnet.${Date.now()}@example.com`);
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(`carnet.${Date.now()}@example.com`);
   await carnet().check();
   await sansDefilementHorizontal(page);
   await form.getByRole("button", { name: "Enregistrer sans confirmation" }).click();
@@ -620,4 +643,62 @@ test("recopier son carnet : aucune confirmation, la fiche le dit, et la case res
   form = await ouvrir();
   await expect(carnet()).toBeChecked();
   await expect(form.getByText("Toujours coché : tu recopies ton carnet.")).toBeVisible();
+});
+
+test("au téléphone, une étape faite se replie dans la phrase ; à l'ordinateur, tout reste visible", async ({ page }) => {
+  await page.goto(`${CAVE}/reservations/nouvelle`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  const evenements = form.getByRole("group", { name: "Événement" });
+  const dates = form.getByRole("group", { name: "Prochaines dates" });
+  const phrase = form.locator(".nr-phrase p");
+  await expect(evenements).toBeVisible();
+  await expect(page.getByRole("link", { name: "Le dire à l'assistant" })).toBeHidden();
+  await evenements.getByText("Dégustation des cépages autochtones").click();
+  await expect(evenements).toBeHidden();
+  await expect(phrase).toBeFocused();
+  await dates.locator("label").nth(3).click();
+  await expect(dates).toBeHidden();
+  await expect(phrase).toBeFocused();
+  await expect(phrase).toBeInViewport();
+  await expect(form.getByLabel("Nom")).toBeInViewport();
+  await sansDefilementHorizontal(page);
+  // Les flèches du clavier parcourent la liste sans la replier.
+  await form.getByRole("button", { name: "Changer" }).click();
+  await expect(evenements).toBeVisible();
+  await dates.locator("input:checked").press("ArrowRight");
+  await expect(dates).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await dates.locator("label").nth(1).click();
+  await expect(evenements).toBeVisible();
+  await expect(dates).toBeVisible();
+  await expect(form.getByRole("button", { name: "Changer" })).toBeHidden();
+  await expect(form.locator('button[type="submit"]')).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Le dire à l'assistant" })).toBeVisible();
+});
+
+test("le prix d'une option change pendant l'appel : la saisie reste, l'option se choisit à nouveau", async ({ page, context }) => {
+  const offre = await offreReservable(page, `Avec option e2e ${Date.now()}`);
+  const autre = await context.newPage();
+  const option = async (prix: string) => {
+    await autre.goto(`${CAVE}/offres/${offre}`);
+    if (!(await autre.getByLabel("Prix de l'option en CHF").count())) await autre.getByRole("button", { name: "Ajouter une option" }).click();
+    await autre.getByLabel("Nom de l'option").fill("Planchette");
+    await autre.getByLabel("Prix de l'option en CHF").fill(prix);
+    await autre.getByRole("button", { name: "Enregistrer", exact: true }).filter({ visible: true }).first().click();
+    await expect(autre.getByText("Offre enregistrée.")).toBeVisible();
+  };
+  await option("18");
+  await page.goto(`${CAVE}/reservations/nouvelle?o=${offre}&d=${demain()}&h=11:00`);
+  const form = page.getByRole("form", { name: "Nouvelle réservation" }).filter({ visible: true });
+  await form.getByLabel("Nom").fill(`Option e2e ${marque}`);
+  await form.getByText("Options", { exact: true }).click();
+  await form.getByLabel("Quantité : Planchette").fill("1");
+  await option("21");
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(form.getByText("Les options de cette offre viennent de changer.", { exact: false })).toBeVisible();
+  await expect(form.getByLabel("Nom")).toHaveValue(`Option e2e ${marque}`);
+  await expect(form.getByText("21 CHF", { exact: true })).toBeVisible();
+  await form.getByLabel("Quantité : Planchette").fill("1");
+  await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText(/1 × Planchette \(21 CHF\)/)).toBeVisible();
 });

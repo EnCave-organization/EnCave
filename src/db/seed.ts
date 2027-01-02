@@ -28,7 +28,7 @@ import type { Role } from "@/domaine/connexion/choix";
 const CAVE = {
   slug: "trois-murets",
   nom: "Cave des Trois Murets",
-  adresse: "Au caveau, Chemin des Murets 3, 1926 Fully",
+  adresse: "À la cave, Chemin des Murets 3, 1926 Fully",
   langues: ["fr", "de", "en"] as Langue[],
   offreTypeDefaut: "degustation" as const,
   offreModePrixDefaut: "par_personne" as const,
@@ -50,7 +50,7 @@ const CAVE = {
   demonstration: true,
   // D-116 : la page de la cave, fictive elle aussi (aucune vraie cave ne s'appelle ainsi).
   histoire: {
-    fr: "Trois murets de pierre sèche, trois générations. Pierre et Claire cultivent quatre hectares en terrasses au-dessus de Fully, à la main.\n\nOn vous reçoit au caveau, au milieu des barriques, pour goûter ce que donne la Petite Arvine sur le granit.",
+    fr: "Trois murets de pierre sèche, trois générations. Pierre et Claire cultivent quatre hectares en terrasses au-dessus de Fully, à la main.\n\nOn vous reçoit à la cave, au milieu des barriques, pour goûter ce que donne la Petite Arvine sur le granit.",
     de: "Drei Trockenmauern, drei Generationen. Pierre und Claire bewirtschaften vier Hektar Terrassen oberhalb von Fully, von Hand.\n\nWir empfangen Sie im Weinkeller, zwischen den Fässern, um zu probieren, was die Petite Arvine auf Granit ergibt.",
     en: "Three dry-stone walls, three generations. Pierre and Claire tend four hectares of terraces above Fully, by hand.\n\nWe welcome you in the cellar, among the barrels, to taste what Petite Arvine gives on granite.",
   },
@@ -104,9 +104,24 @@ async function semerEquipe(b: Base, caveId: string, { slug, equipe }: Demo) {
 }
 
 const PRATIQUE =
-  "Parking gratuit devant le caveau (6 places). À 12 minutes à pied de la gare de Charrat-Fully. Le caveau est de plain-pied.";
+  "Parking gratuit devant la cave (6 places). À 12 minutes à pied de la gare de Charrat-Fully. La cave est de plain-pied.";
 
 type Textes = Partial<Record<Langue, [string, string, "relu" | "a_relire"]>>;
+
+/**
+ * D-201 — Sam : « dit pas caveau ici, on dit carnotzet où cave ». Les textes que le semis écrivait avant, et leur nouvelle
+ * version, pour les démos déjà créées. Un texte que quelqu'un a réécrit ne contient plus ces phrases : il ne bouge pas.
+ */
+const ANCIENS_MOTS: [string, string][] = [
+  ["Au caveau, Chemin des Murets 3", "À la cave, Chemin des Murets 3"],
+  ["On vous reçoit au caveau, au milieu des barriques", "On vous reçoit à la cave, au milieu des barriques"],
+  ["Parking gratuit devant le caveau (6 places)", "Parking gratuit devant la cave (6 places)"],
+  ["Le caveau est de plain-pied", "La cave est de plain-pied"],
+  ["commentés au caveau par le vigneron", "commentés à la cave par le vigneron"],
+  ["Une grande tablée au caveau", "Une grande tablée au carnotzet"],
+  ["Apéro du vendredi au caveau", "Apéro du vendredi au carnotzet"],
+];
+const motsDuValais = (texte: string) => ANCIENS_MOTS.reduce((t, [avant, apres]) => t.replaceAll(avant, apres), texte);
 
 /** Le lieu de rendez-vous traduit (E4.1) : le visiteur allemand ou anglais ne lit pas de français. */
 const LIEUX_TRADUITS: Record<string, Partial<Record<Langue, string>>> = {
@@ -127,7 +142,7 @@ const EXEMPLES: Exemple[] = [
     modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 0, languesPubliees: ["fr", "de", "en"],
     options: [{ nom: "Planchette valaisanne", prixCentimes: 1800 }, { nom: "Une bouteille à emporter", prixCentimes: 2400 }],
     t: {
-      fr: ["Dégustation des cépages autochtones", "Cinq vins de nos cépages valaisans, de la Petite Arvine au Cornalin, commentés au caveau par le vigneron. Une heure pour comprendre ce qui pousse sur les coteaux de Fully.", "relu"],
+      fr: ["Dégustation des cépages autochtones", "Cinq vins de nos cépages valaisans, de la Petite Arvine au Cornalin, commentés à la cave par le vigneron. Une heure pour comprendre ce qui pousse sur les coteaux de Fully.", "relu"],
       de: ["Degustation der einheimischen Rebsorten", "Fünf Weine aus unseren Walliser Rebsorten, von der Petite Arvine bis zum Cornalin, im Weinkeller vom Winzer vorgestellt. Eine Stunde, um zu verstehen, was an den Hängen von Fully wächst.", "relu"],
       en: ["Tasting of native grape varieties", "Five wines from our Valais grape varieties, from Petite Arvine to Cornalin, presented in the cellar by the winemaker. One hour to understand what grows on the slopes of Fully.", "relu"],
     },
@@ -149,7 +164,7 @@ const EXEMPLES: Exemple[] = [
     // E8 : un événement à places limitées se paie en entier à la réservation (en mode essai, simulé).
     modePaiement: "complet",
     t: {
-      fr: ["Soirée raclette et Cornalin", "Raclette au feu de bois, trois fromages d'alpage et nos Cornalins de trois millésimes. Une grande tablée au caveau.", "relu"],
+      fr: ["Soirée raclette et Cornalin", "Raclette au feu de bois, trois fromages d'alpage et nos Cornalins de trois millésimes. Une grande tablée au carnotzet.", "relu"],
       de: ["Raclette-Abend mit Cornalin", "Raclette vom Holzfeuer, drei Alpkäse und unser Cornalin aus drei Jahrgängen. Eine grosse Tafel im Weinkeller.", "relu"],
     },
   },
@@ -179,7 +194,7 @@ const EXEMPLES: Exemple[] = [
     modePrix: "par_personne", prixCentimes: 3500, languesPubliees: ["fr", "de"], delaiMinHeures: 4,
     options: [{ nom: "Planchette valaisanne", prixCentimes: 1800 }],
     t: {
-      fr: ["Apéro du vendredi au caveau", "Le vendredi en fin de journée, trois vins et une planchette pour bien finir la semaine.", "relu"],
+      fr: ["Apéro du vendredi au carnotzet", "Le vendredi en fin de journée, trois vins et une planchette pour bien finir la semaine.", "relu"],
       de: ["Freitags-Apéro im Weinkeller", "Am Freitagabend drei Weine und ein Walliser Plättli zum Wochenausklang.", "a_relire"],
     },
   },
@@ -205,7 +220,7 @@ const CALENDRIER = {
     ...MARDI_SAMEDI.flatMap((jour) => ["10:00", "15:00"].map((heure) => ({ titre: "Dégustation des cépages autochtones", jour, heure }))),
     ...[5, 6].map((jour) => ({ titre: "Dégustation des cépages autochtones", jour, heure: "17:00" })),
     ...MARDI_SAMEDI.map((jour) => ({ titre: "Visite des vignes en terrasses", jour, heure: "13:00" })),
-    { titre: "Apéro du vendredi au caveau", jour: 5, heure: "17:30" },
+    { titre: "Apéro du vendredi au carnotzet", jour: 5, heure: "17:30" },
   ],
   // Les soirées suivent le jour du semis (démo fraîche pour chaque présentation) : deux vendredis à venir.
   dates: [
@@ -218,7 +233,7 @@ const CALENDRIER = {
   ],
   blocages: [{ titre: "Dégustation des cépages autochtones", date: "2026-12-16", heure: "10:00", motif: "Livraison de bouteilles" }],
   incompatibles: [
-    ["Dégustation des cépages autochtones", "Apéro du vendredi au caveau"],
+    ["Dégustation des cépages autochtones", "Apéro du vendredi au carnotzet"],
     ["Visite des vignes en terrasses", "Journée découverte de Fully"],
     ["Soirée raclette et Cornalin", "Dégustation des cépages autochtones"],
   ],
@@ -428,6 +443,33 @@ async function semerLieux(b: Base, caveId: string) {
   );
 }
 
+/** D-201 — Une démo déjà créée perd « caveau » sans être remise à zéro : ses réservations et ses essais restent. Rejouable. */
+async function semerVocabulaire(b: Base, caveId: string) {
+  await avecCave(
+    caveId,
+    async (tx) => {
+      const [c] = await tx.select({ adresse: caves.adresse, histoire: caves.histoire }).from(caves).where(eq(caves.id, caveId));
+      const adresse = motsDuValais(c.adresse);
+      const fr = c.histoire.fr && motsDuValais(c.histoire.fr);
+      if (adresse !== c.adresse || fr !== c.histoire.fr) await tx.update(caves).set({ adresse, histoire: { ...c.histoire, fr } }).where(eq(caves.id, caveId));
+      for (const o of await tx.select({ id: offres.id, lieu: offres.lieu, infosPratiques: offres.infosPratiques }).from(offres).where(eq(offres.caveId, caveId))) {
+        const [lieu, infosPratiques] = [motsDuValais(o.lieu), motsDuValais(o.infosPratiques)];
+        if (lieu !== o.lieu || infosPratiques !== o.infosPratiques) await tx.update(offres).set({ lieu, infosPratiques }).where(eq(offres.id, o.id));
+      }
+      const textes = await tx
+        .select({ offreId: offreTextes.offreId, titre: offreTextes.titre, description: offreTextes.description })
+        .from(offreTextes)
+        .where(and(eq(offreTextes.caveId, caveId), eq(offreTextes.langue, "fr")));
+      for (const t of textes) {
+        const [titre, description] = [motsDuValais(t.titre), motsDuValais(t.description)];
+        if (titre !== t.titre || description !== t.description)
+          await tx.update(offreTextes).set({ titre, description }).where(and(eq(offreTextes.offreId, t.offreId), eq(offreTextes.langue, "fr")));
+      }
+    },
+    b,
+  );
+}
+
 /**
  * Efface tout ce que la cave de démonstration a reçu depuis le semis : offres, calendrier, visiteurs,
  * réservations, messages, paiements, demandes, modèles réécrits, personnes ajoutées à l'équipe.
@@ -497,6 +539,7 @@ export async function semer(b: Base, { reset = false } = {}) {
   if (existante && !reset) {
     console.log(`Seed : « ${CAVE.nom} » existe déjà.`);
     await semerEquipe(b, existante.id, demo);
+    await semerVocabulaire(b, existante.id);
     await semerLieux(b, existante.id);
     await semerCalendrier(b, existante.id);
     await semerReservations(b, existante.id);

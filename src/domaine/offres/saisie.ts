@@ -5,12 +5,15 @@
 import { z } from "zod";
 import { MODES_PAIEMENT } from "@/domaine/paiement/choix";
 import { acompteValide, MESSAGES_PAIEMENT } from "@/domaine/paiement/regles";
-import { CONFIRMATIONS, DUREE_OFFRE, ETATS_TEXTE, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, TYPES_OFFRE } from "./choix";
+import { formaterChf } from "./format";
+import { CONFIRMATIONS, DUREE_OFFRE, ETATS_TEXTE, LANGUES, MODES_AVEC_PRIX, MODES_PRIX, PRIX_MAX_CENTIMES, TYPES_OFFRE } from "./choix";
 
 /** Le lieu de rendez-vous, dans chaque langue (aussi la limite donnée à l'IA qui le traduit). */
 export const LIEU_MAX = 300;
 /** Le nom d'une option, dans chaque langue. */
 export const OPTION_MAX = 120;
+
+const PRIX_TROP_GRAND = `Ce prix est trop grand : ${formaterChf(PRIX_MAX_CENTIMES)} au plus.`;
 
 /** « 25 », « 25,50 », « 25.5 », « 1'250 » → centimes. Vide → null. Autre chose → NaN. */
 export function lireMontant(saisie: string): number | null {
@@ -25,7 +28,8 @@ const montant = (message: string) =>
     .string()
     .default("")
     .transform((v) => lireMontant(v))
-    .refine((v) => v === null || (Number.isFinite(v) && v >= 0), { message });
+    .refine((v) => v === null || (Number.isFinite(v) && v >= 0), { message })
+    .refine((v) => v === null || !(v > PRIX_MAX_CENTIMES), { message: PRIX_TROP_GRAND });
 
 const entier = (message: string, min: number) =>
   z.coerce.number({ message }).int({ message }).min(min, { message });

@@ -4,7 +4,7 @@
  */
 import { LIBELLES_MOYEN, type MoyenPaiement } from "@/domaine/paiement/choix";
 import type { Creneau, EtatCreneau } from "@/domaine/calendrier/regles";
-import { LANGUES, type ModePrix } from "@/domaine/offres/choix";
+import { LANGUES, PRIX_MAX_CENTIMES, type ModePrix } from "@/domaine/offres/choix";
 import type { ModeDisponibilite } from "@/domaine/calendrier/choix";
 import { emailValide, normaliserEmail } from "@/domaine/connexion/email";
 import { formaterChf } from "@/domaine/offres/format";
@@ -53,6 +53,9 @@ export const MESSAGES_RESERVATION = {
   prix: "Indique un prix entre 0,01 et 100 000 CHF par personne, avec deux décimales au maximum.",
   introuvable: "Cette réservation n'existe pas ou n'est pas à cette cave.",
   premierEnvoi: "Ton premier envoi était arrivé : {visite}. Pour noter en plus la visite écrite ici, touche encore « Enregistrer ».",
+  dejaInscrite: "Cette demande a déjà sa réservation : {visite}. Pour en noter une deuxième, touche encore « Enregistrer ».",
+  options: "Les options de cette offre viennent de changer. Vérifie-les avec le client, puis enregistre.",
+  prixChange: "Le prix de cette offre vient de changer. Vérifie le total avec le client, puis enregistre.",
   places: "Il n'y a plus assez de places à cette heure.",
 } as const;
 export type CleMessageReservation = keyof typeof MESSAGES_RESERVATION;
@@ -203,7 +206,6 @@ export function retardDemande(heures: number) {
   return heures > 48 ? `En retard de ${Math.round(heures / 24)} jours` : `Délai dépassé depuis ${heures} h`;
 }
 
-export const PRIX_DEVIS_MAX = 10_000_000;
 /** Colonne montant_centimes, entier PostgreSQL signé. */
 export const MONTANT_MAX_CENTIMES = 2_147_483_647;
 
@@ -212,7 +214,7 @@ export function prixDevis(texte: string): number | null {
   const valeur = texte.trim();
   if (!/^\d+(?:[.,]\d{1,2})?$/.test(valeur)) return null;
   const prix = Math.round(Number(valeur.replace(",", ".")) * 100);
-  return prix > 0 && prix <= PRIX_DEVIS_MAX ? prix : null;
+  return prix > 0 && prix <= PRIX_MAX_CENTIMES ? prix : null;
 }
 
 /** E3.1 — La saisie minimale. `null` = acceptée. */
@@ -340,6 +342,10 @@ export function libelleHistorique(action: string, d: Record<string, unknown>): s
       return "Note après la visite";
     case "message_regle":
       return "Message non parti : visiteur prévenu par la cave";
+    case "fermeture_prevenue":
+      return `Prévenu de la fermeture par ${d.moyen === "telephone" ? "téléphone" : "e-mail"}`;
+    case "fermeture_appel_retire":
+      return "Appel noté par erreur, retiré";
     case "sans_reservation":
       return "Arrivés sans réservation";
     case "paiement_demande":

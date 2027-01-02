@@ -9,7 +9,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { ETATS_OUVERTS } from "@/domaine/demandes/choix";
 import { dateLocale } from "@/domaine/calendrier/heure";
-import { MOTIFS_ANNULATION, MOTIFS_REFUS } from "@/domaine/reservations/choix";
+import { MOTIF_CAVE_FERMEE_ANCIEN, MOTIFS_ANNULATION, MOTIFS_REFUS } from "@/domaine/reservations/choix";
 import { normaliserContact } from "@/domaine/reservations/regles";
 import { avecCave, base, type Base, type Transaction } from "./client";
 import { trouverCave } from "./offres";
@@ -26,6 +26,7 @@ const TABLES = {
   offre_horaires: s.offreHoraires,
   offre_dates: s.offreDates,
   fermetures: s.fermetures,
+  fermetures_prevenus: s.fermeturesPrevenus,
   creneaux_bloques: s.creneauxBloques,
   offres_incompatibles: s.offresIncompatibles,
   visiteurs: s.visiteurs,
@@ -180,7 +181,7 @@ export function avertissement(r: { date: string; heure: string; statut: string }
 }
 
 /** Les motifs choisis dans une liste restent (« Paiement non reçu à temps » est aussi relu par les paiements). */
-const MOTIFS_CONNUS = [...MOTIFS_ANNULATION, ...MOTIFS_REFUS, "Paiement non reçu à temps"];
+const MOTIFS_CONNUS = [...MOTIFS_ANNULATION, ...MOTIFS_REFUS, MOTIF_CAVE_FERMEE_ANCIEN, "Paiement non reçu à temps"];
 
 export type Effacement = {
   confirme: boolean;

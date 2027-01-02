@@ -1,5 +1,5 @@
-import { AlertTriangle, Check, ChevronLeft, ClipboardPaste, Coins, Inbox, Mail, MessageCircle, Send, ShieldCheck } from "lucide-react";
-import { AttenteEnvoi, Lien } from "@/composants/attente";
+import { AlertTriangle, Check, ChevronLeft, Coins, Inbox, Mail, MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { Lien } from "@/composants/attente";
 import { Copier } from "@/composants/copier";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -7,15 +7,16 @@ import { listerDemandes, lireDemande, type FicheDemande, type LigneDemande } fro
 import { dateLocale, heureLocale, instantDepuis } from "@/domaine/calendrier/heure";
 import { retardEnJours } from "@/domaine/jour/regles";
 import { libelleJour } from "@/domaine/calendrier/format";
-import { ETATS_A_TRAITER, CANAUX_DEMANDE, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMANDE, type CanalDemande, type EtatDemande } from "@/domaine/demandes/choix";
+import { ETATS_A_TRAITER, LIBELLES_CATEGORIE, LIBELLES_ETAT_DEMANDE, type CanalDemande, type Categorie, type EtatDemande } from "@/domaine/demandes/choix";
 import type { Analyse } from "@/domaine/demandes/analyse";
 import { empreinteReponse } from "@/domaine/caves/empreinte";
 import { LANGUE_DE_SAISIE, LIBELLES_LANGUE } from "@/domaine/offres/choix";
-import { FUSEAU, LOCALE_INTERFACE } from "@/domaine/offres/format";
+import { FUSEAU, formaterChf, LOCALE_INTERFACE } from "@/domaine/offres/format";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_ETAT_ENVOI } from "@/domaine/notifications/regles";
 import { peutAcceder } from "@/domaine/connexion/regles";
 import type { CaveConnectee } from "@/app/acces";
 import { classer, classerSansRepondre, rouvrir, collerMessage, corrigerEnFrancais, ecrireReponse, envoyerReponse, visiteurConfirme } from "./actions";
+import { Coller } from "./coller";
 import { ReponseProposee, SaisieReponse } from "./saisie-reponse";
 import { messageDe } from "@/lib/message";
 
@@ -35,7 +36,7 @@ const PILL: Record<EtatDemande, string> = {
 };
 
 const MESSAGES: Record<string, string> = {
-  recue: "Message lu par l'assistant.",
+  recue: "Message ajouté à tes demandes.",
   auto: "Demande simple : la réponse est partie en automatique.",
   ignoree: "Ce message n'a rien à voir avec une réservation : il n'est pas gardé.",
   envoyee: "Réponse validée. Elle part maintenant.",
@@ -57,6 +58,7 @@ const ERREURS: Record<string, string> = {
   creneau: "Ce créneau n'a pas été proposé, ou la demande n'attend plus de confirmation.",
   introuvable: "Cette demande n'existe pas.",
   places: "Ce créneau n'a plus assez de places. Propose un autre créneau au visiteur.",
+  prix: "Rien n'est inscrit : le prix de l'offre vient de changer. Regarde le total du jour, puis touche encore le créneau.",
 };
 
 /** « 14:02 » aujourd'hui, sinon « 2 déc., 14:02 ». */
@@ -167,6 +169,14 @@ function EcrireSoiMeme({ slug, d, titre }: { slug: string; d: FicheDemande; titr
   );
 }
 
+/** La saisie, déjà remplie avec ce que dit la demande. */
+function lienInscrire(slug: string, d: FicheDemande): string {
+  return `/cave/${slug}/reservations/nouvelle?${new URLSearchParams({ demande: d.id, ...(d.offreId && { o: d.offreId }), ...(d.date && { d: d.date }), ...(d.heure && { h: d.heure }) })}`;
+}
+
+/** Une réponse à ces messages n'attend pas de visite. */
+const SANS_VISITE: readonly string[] = ["reclamation", "presse"] satisfies Categorie[];
+
 function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug: string; d: FicheDemande; ecrire: boolean; gere: boolean }) {
   if (d.etat === "classee") {
     return (
@@ -215,7 +225,6 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
     );
   }
   if (d.etat === "a_chiffrer") {
-    const nouvelle = new URLSearchParams({ demande: d.id, ...(d.offreId && { o: d.offreId }), ...(d.date && { d: d.date }), ...(d.heure && { h: d.heure }) });
     return (
       <>
         <div className="banner banner--attention" style={{ marginTop: 0 }}>
@@ -225,7 +234,7 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
             {d.raison} Pour les groupes et les devis, l&apos;assistant ne propose jamais de prix.
           </span>
           {gere && (
-            <Lien className="ec-btn ec-btn--sm" href={`/cave/${slug}/reservations/nouvelle?${nouvelle}`}>
+            <Lien className="ec-btn ec-btn--sm" href={lienInscrire(slug, d)}>
               Inscrire la demande
             </Lien>
           )}
@@ -247,9 +256,19 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
         {gere && d.creneauxProposes.length > 0 && (
           <section className="ec-card">
             <h2 className="ec-card-title">Le visiteur a confirmé</h2>
+            {d.montantAnnonceCentimes !== null && d.montantDuJour !== d.montantAnnonceCentimes && (
+              <div className="banner banner--attention" role="note" style={{ margin: "var(--space-3) 0" }}>
+                <Icone icone={AlertTriangle} />
+                <span className="t">
+                  <b>Le prix a changé depuis ta réponse</b>
+                  La réponse préparée annonçait {formaterChf(d.montantAnnonceCentimes)} en tout. {d.montantDuJour === null ? "L'offre est maintenant sur devis : la réservation s'inscrit sans montant." : `Aujourd'hui, la réservation s'inscrit à ${formaterChf(d.montantDuJour)}.`} Mets-toi d&apos;accord avec le visiteur avant.
+                </span>
+              </div>
+            )}
             <div className="chips">
               {d.creneauxProposes.map((c) => (
                 <form key={`${c.date}${c.heure}`} action={visiteurConfirme.bind(null, slug, d.id, c.date, c.heure)}>
+                  <input type="hidden" name="montantAffiche" value={d.montantDuJour ?? ""} />
                   <button type="submit" className="ec-chip">
                     {libelleJour(c.date)}, {c.heure}
                   </button>
@@ -282,6 +301,18 @@ function Actions({ slug, d, ecrire, gere, maintenant }: { maintenant: Date; slug
           Voir la réservation
         </Lien>
       </div>
+    );
+  }
+  // La réponse est partie sans créneau (un groupe, une question) : le visiteur dit oui plus tard, par message ou au téléphone.
+  if (d.etat === "repondue" && gere && !SANS_VISITE.includes(d.categorie ?? "")) {
+    return (
+      <section className="ec-card">
+        <h2 className="ec-card-title">Le visiteur veut venir ?</h2>
+        <p className="quiet">Son nom et son contact sont déjà remplis. Tu vérifies l&apos;offre, le jour et le nombre de personnes.</p>
+        <Lien className="ec-btn" style={{ marginTop: 12 }} href={lienInscrire(slug, d)}>
+          Inscrire la réservation
+        </Lien>
+      </section>
     );
   }
   return null;
@@ -356,52 +387,6 @@ function Detail({ slug, d, ecrire, gere, maintenant, privee, demonstration }: { 
   );
 }
 
-/** E6.1, en attendant de relier la boîte et WhatsApp : coller un message reçu ailleurs. */
-function Coller({ slug }: { slug: string }) {
-  return (
-    <details className="ib-coller">
-      <summary className="ec-btn ec-btn--primary">
-        <Icone icone={ClipboardPaste} />
-        Coller un message reçu
-      </summary>
-      <form action={collerMessage.bind(null, slug)} className="form ib-coller-form">
-        <p className="ib-coller-aide">Un client t&apos;a écrit par e-mail ou WhatsApp ? Colle son message ici : l&apos;assistant le lit, trouve l&apos;offre et prépare une réponse dans sa langue. Tu relis, puis tu envoies.</p>
-        <div className="ec-seg" role="radiogroup" aria-label="Reçu par">
-          {CANAUX_DEMANDE.map((c, i) => (
-            <label key={c}>
-              <input type="radio" name="canal" value={c} defaultChecked={i === 0} className="sr-only" />
-              {CANAL[c].libelle}
-            </label>
-          ))}
-        </div>
-        <label className="ec-field">
-          <span className="ec-label">De</span>
-          <input className="ec-input" name="nom" placeholder="Nom (si tu le sais)" autoComplete="off" />
-        </label>
-        <label className="ec-field">
-          <span className="ec-label">E-mail ou téléphone</span>
-          <input className="ec-input" name="contact" required autoComplete="off" />
-        </label>
-        <label className="ec-field">
-          <span className="ec-label">Sujet</span>
-          <input className="ec-input" name="sujet" autoComplete="off" />
-        </label>
-        <label className="ec-field">
-          <span className="ec-label">Message</span>
-          <textarea className="ec-input" name="texte" rows={5} required />
-        </label>
-        <div className="sh-foot" style={{ marginTop: 0 }}>
-          <button type="submit" className="ec-btn ec-btn--primary">
-            Lire le message
-          </button>
-          <AttenteEnvoi texte="L'assistant lit le message…" />
-        </div>
-        <span className="ec-help">L&apos;assistant le lit comme s&apos;il venait d&apos;arriver. Bientôt, les messages arriveront seuls, dès que la boîte de la cave sera reliée.</span>
-      </form>
-    </details>
-  );
-}
-
 /** E6.9 — La boîte de réception unique (maquette : demandes). Sur téléphone, la liste ou la demande ouverte. */
 export async function Boite({
   cave,
@@ -471,7 +456,7 @@ export async function Boite({
       )}
       <div className="inbox" data-open={ouverte ? "" : undefined}>
         <div className="ib-list">
-          {gere && <Coller slug={slug} />}
+          {gere && <Coller coller={collerMessage.bind(null, slug)} />}
           {liste.length ? (
             <ul className="ec-list">
               {liste.map((d) => (

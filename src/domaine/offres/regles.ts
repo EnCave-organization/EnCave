@@ -145,6 +145,14 @@ export type VerdictPublication =
   | { ok: true }
   | { ok: false; raisons: string[]; languesARelire: Langue[] };
 
+/** Ce qu'un visiteur doit toujours trouver sur une offre en ligne, par champ de la fiche : sans prix, elle se réserverait gratuitement. */
+export function manquesEnLigne(offre: Pick<Offre, "modePrix" | "prixCentimes" | "lieu">): { prix?: string; lieu?: string } {
+  return {
+    ...(MODES_AVEC_PRIX.includes(offre.modePrix) && !offre.prixCentimes && { prix: "Indique le prix, ou choisis « Gratuit »." }),
+    ...(!offre.lieu.trim() && { lieu: "Indique le lieu de rendez-vous." }),
+  };
+}
+
 /**
  * Peut-on publier ? Critère d'acceptation E1 : la fiche existe dans chaque langue
  * publiée, relue par la cave, ou la cave a retiré explicitement cette langue.
@@ -152,10 +160,7 @@ export type VerdictPublication =
 export function verifierPublication(offre: Offre): VerdictPublication {
   const raisons: string[] = [];
   if (!titreOffre(offre)) raisons.push("Donne au moins un titre en français.");
-  if (MODES_AVEC_PRIX.includes(offre.modePrix) && !offre.prixCentimes) {
-    raisons.push("Indique le prix avant de publier.");
-  }
-  if (!offre.lieu.trim()) raisons.push("Indique le lieu de rendez-vous.");
+  raisons.push(...Object.values(manquesEnLigne(offre)));
   if (!offre.languesPubliees.includes(LANGUE_DE_SAISIE)) {
     raisons.push("Le français est toujours publié.");
   }
@@ -343,6 +348,18 @@ export function textesEnFrancais(t: TexteOffre | undefined, langue: Langue, nomb
 /** Les noms français des options ont changé : les traductions relues repassent « à relire », comme pour le lieu. */
 export function optionsChangees(avant: Pick<OptionOffre, "nom">[], apres: Pick<OptionOffre, "nom">[]): boolean {
   return !memesNoms(avant.map((o) => o.nom), apres.map((o) => o.nom));
+}
+
+/**
+ * Une option gardée telle quelle (même nom, même prix) garde son identifiant : le visiteur ou la cave qui l'a cochée
+ * juste avant l'enregistrement la retrouve. Un autre prix ou un autre nom, c'est une autre option.
+ */
+export function garderIdentifiants(avant: OptionOffre[], apres: OptionOffre[]): OptionOffre[] {
+  const libres = [...avant];
+  return apres.map(({ nom, prixCentimes }) => {
+    const i = libres.findIndex((o) => o.nom === nom && o.prixCentimes === prixCentimes);
+    return i < 0 ? { nom, prixCentimes } : { id: libres.splice(i, 1)[0].id, nom, prixCentimes };
+  });
 }
 
 /** Ce qu'un message dans cette langue ne pourra pas dire au visiteur, faute de traduction relue (campagne 2 du 3.12.2026). */

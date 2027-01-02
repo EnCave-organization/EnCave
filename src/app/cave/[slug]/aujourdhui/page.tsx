@@ -14,7 +14,7 @@ import { dateLocale, heureLocale, instantDepuis } from "@/domaine/calendrier/heu
 import { creneauxSurPlage, fermetureDu, resumerCalendrier, type Creneau } from "@/domaine/calendrier/regles";
 import { MESSAGE_REFUS_ROLE, peutAcceder } from "@/domaine/connexion/regles";
 import { messageRefusJour, retardEnJours, REGLES_SUIVI } from "@/domaine/jour/regles";
-import { LANGUES, LIBELLES_LANGUE } from "@/domaine/offres/choix";
+import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { titreOffre } from "@/domaine/offres/regles";
 import { libelleDuree } from "@/domaine/offres/format";
 import { Jauge } from "../calendrier-ui";
@@ -22,8 +22,9 @@ import { caveOu404 } from "../donnees";
 import { ActionsDemande, Montant, Nouvelle, Statut } from "../reservations/ui";
 import { etatEncaissement } from "@/domaine/paiement/regles";
 import { entreesDeLaListe, etatOuverture, listeVisible, offreTraduite } from "@/domaine/inscription/premiers-pas";
-import { messageRegle, noteDuJour, presenceDuJour, sansReservationDuJour } from "./actions";
+import { messageRegle, noteDuJour, presenceDuJour } from "./actions";
 import { CarteOuverture, ListePlusLoin } from "./ouverture";
+import { Passage } from "./passage";
 import { NoteApres } from "./note";
 import { messageDe } from "@/lib/message";
 import { LIBELLES_NON_PARTI } from "@/domaine/reservations/choix";
@@ -316,34 +317,7 @@ export default async function PageAujourdhui({ params, searchParams }: PageProps
               <Icone icone={Plus} />
               Ajouter des visiteurs sans réservation
             </summary>
-            <form action={sansReservationDuJour.bind(null, slug, g.offreId, g.heure)} className="form stack-sm">
-              <label className="ec-field">
-                <span className="ec-label">Combien de personnes</span>
-                <input className="ec-input num" name="personnes" type="number" inputMode="numeric" min={REGLES_SUIVI.sansReservationMin} max={REGLES_SUIVI.sansReservationMax} defaultValue={2} required />
-              </label>
-              <label className="ec-field">
-                <span className="ec-label">Nom (facultatif)</span>
-                <input className="ec-input" name="nom" autoComplete="off" maxLength={REGLES_SUIVI.nomMax} placeholder="Ex. : couple de Berne" />
-              </label>
-              <fieldset className="ec-field">
-                <legend className="ec-label">Langue</legend>
-                <div className="chips">
-                  {LANGUES.map((l) => (
-                    <label key={l} className="ec-chip">
-                      <input type="radio" name="langue" value={l} defaultChecked={l === LANGUES[0]} />
-                      {LIBELLES_LANGUE[l]}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              {c && c.restantes < 2 && <p className="quiet">Ce créneau est presque plein. Tu peux quand même les ajouter : c&apos;est toi qui accueilles.</p>}
-              <div>
-                <button type="submit" className="ec-btn ec-btn--primary">
-                  <AttenteEnvoi />
-                  Ajouter et cocher l&apos;arrivée
-                </button>
-              </div>
-            </form>
+            <Passage slug={slug} offreId={g.offreId} heure={g.heure} places={c && { prises: c.prises, capacite: c.capacite }} cleSoumission={crypto.randomUUID()} />
           </details>
         )}
       </section>

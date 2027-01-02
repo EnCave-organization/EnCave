@@ -13,7 +13,7 @@ vi.mock("next/navigation", async (vrai) => ({ ...(await vrai<object>()), useRout
 const offre: OffreSaisie = { id: "a", titre: "Visite", modePrix: "par_personne", prixCentimes: 2500, prixEnfantCentimes: 0, personnesMin: 1, personnesMax: 12, surDemande: false, mode: "reguliers", options: [], manques: {} };
 const date = "2027-01-09";
 const donnees: DonneesSaisie = {
-  offres: [offre], offreId: "a", date, aujourdhui: "2026-12-24", horizon: "2027-02-01", jours: [date], ouverts: [date],
+  offres: [offre], offreId: "a", date, aujourdhui: "2026-12-24", horizon: "2027-02-01",
   creneaux: [{ heure: "15:00", restantes: 12, capacite: 12, etat: "ouvert" }], envoiEmail: true,
 };
 const ouvrir = (p: Partial<Parameters<typeof Saisie>[0]> = {}) => render(<Saisie slug="cave" langueCave="fr" donnees={donnees} membre="claire" {...p} />);
@@ -36,7 +36,7 @@ it("décochée au départ, même sans e-mail ; cochée, elle est postée et le b
   ouvrir();
   expect(caseCarnet()).not.toBeChecked();
   expect(screen.getByText("Pour recopier ton carnet : le client est déjà au courant.")).toBeVisible();
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "anna@example.com" } });
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), { target: { value: "anna@example.com" } });
   expect(screen.getByRole("button", { name: "Enregistrer et confirmer" })).toBeVisible();
   fireEvent.click(caseCarnet());
   expect(screen.getByRole("button", { name: "Enregistrer sans confirmation" })).toBeVisible();
@@ -264,7 +264,7 @@ it("la demande d'un visiteur n'est jamais prise pour une ligne du carnet, et ne 
 it("n'annonce le rappel de la veille que s'il part : à 24 heures ou plus", () => {
   const avec = (maintenant: string) => ({ ...donnees, calendrier: { offres: [], dispo: DISPONIBILITES_VIDES, ctx: { maintenant: new Date(maintenant), dureeParDefautMinutes: 60 } } });
   const { rerender } = ouvrir({ donnees: avec("2027-01-08T13:59:00Z") });
-  fireEvent.change(screen.getByLabelText("Téléphone ou e-mail"), { target: { value: "anna@example.com" } });
+  fireEvent.change(screen.getByLabelText("Téléphone, e-mail ou les deux"), { target: { value: "anna@example.com" } });
   fireEvent.click(caseCarnet());
   expect(screen.getByText(/Le rappel de la veille part/)).toBeVisible();
   rerender(<Saisie slug="cave" langueCave="fr" donnees={avec("2027-01-08T14:01:00Z")} membre="claire" />);

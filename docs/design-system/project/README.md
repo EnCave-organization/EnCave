@@ -1,4 +1,4 @@
-EnCave est le gestionnaire de réservations des caves valaisannes. Son interface est un outil de travail : le bureau de cave y passe ses matinées sur ordinateur, le vigneron y passe trente secondes entre la vigne et le caveau, sur son téléphone. Ce document dit comment la construire. Les valeurs sont dans `tokens.json`, les composants dans `components/`.
+EnCave est le gestionnaire de réservations des caves valaisannes. Son interface est un outil de travail : le bureau de cave y passe ses matinées sur ordinateur, le vigneron y passe trente secondes entre la vigne et la cave, sur son téléphone. Ce document dit comment la construire. Les valeurs sont dans `tokens.json`, les composants dans `components/`.
 
 ## Principes
 
@@ -13,10 +13,10 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 ## Voix et textes
 
 - Tutoie la cave : « Rien n'est publié sans ton accord. » Vouvoie le visiteur dans ses messages, dans sa langue.
-- Phrases courtes, mots de la cave : offre, créneau, réservation, visiteur, caveau. Jamais de mot technique (« synchronisation échouée » devient « L'agenda Outlook n'a pas répondu. Réessaie dans une minute. »).
+- Phrases courtes, mots de la cave : offre, créneau, réservation, visiteur, cave, carnotzet (jamais « caveau », D-201). Jamais de mot technique (« synchronisation échouée » devient « L'agenda Outlook n'a pas répondu. Réessaie dans une minute. »).
 - Un bouton est un verbe qui dit ce qui se passe : « Ajouter des créneaux », « Enregistrer et confirmer ».
 - Un message d'erreur dit ce qui s'est passé et quoi faire. Pas d'excuse, pas de point d'exclamation, pas d'émoji.
-- Majuscule au premier mot seulement. Heures en `15:00`, dates en `sam. 12 déc.`, prix en `25 CHF`, TVA incluse, heure suisse partout.
+- Majuscule au premier mot seulement. Heures en `15:00` dans une grille, une liste ou un champ, `15 h` dans une phrase qu'on dit et dans tout l'écran « Nouvelle réservation » ; dates en `sam. 12 déc.`, prix en `25 CHF`, TVA incluse, heure suisse partout.
 - L'interface existe en français et en allemand, le côté visiteur aussi en anglais. Un libellé allemand est jusqu'à 30 % plus long : aucune largeur fixe, tout texte peut passer à la ligne.
 
 ## Couleurs
@@ -31,7 +31,7 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 
 ## Typographie
 
-- Deux familles. `display` (Archivo, graisse 800, élargi à 110 %) pour le titre de l'écran et celui d'une feuille. `ui` (Inter) pour tout le reste.
+- Deux familles. `display` (Archivo, graisse 800, élargi à 110 %) pour le titre de l'écran et celui d'une feuille. `ui` pour tout le reste : Geist dans l'application depuis la refonte du 4.12.2026 (`src/app/globals.css`) ; `tokens.json` dit encore Inter.
 - Sept styles, pas un de plus : `title-page`, `title-panel`, `item`, `body`, `strong`, `small`, `caption`. Tailles fixes, pas de taille fluide.
 - Un seul `title-page` par écran. Un titre de groupe ou de carte est en 14 px gras.
 - Chiffres tabulaires partout où des nombres s'alignent : prix, places, heures.
@@ -47,6 +47,8 @@ EnCave est le gestionnaire de réservations des caves valaisannes. Son interface
 - Une carte de liste sur téléphone se lit en trois lignes au plus : qui ou quoi et le chiffre clé sur la première, le détail en dessous, l'état en dernier. Jamais une valeur seule sans son libellé.
 - Un choix à plusieurs options (`ToggleGroup`) prend toute la largeur sur téléphone, en parts égales. Deux boutons côte à côte seulement si leurs libellés tiennent ; sinon l'un sous l'autre.
 - Sur téléphone, le texte courant fait 15 px (16 px côté visiteur) et rien n'est sous 12 px. Un agenda du mois n'y montre que le jour, le nombre de personnes et un point s'il y a un créneau complet.
+- Une liste où chaque ligne attend un geste (`.ferm-touchees`) : le nom et sa pastille d'état, puis un seul bouton clair. Ce qui a échoué monte en haut, ce qui est fait descend. Au-delà de cinq lignes, elle se replie sous « Voir les N réservations ».
+- Un envoi se relit avant de partir (`.pv-grille`) : à gauche les cases (`.pv-ligne`) et le mot, à droite le vrai message ; au téléphone, l'un sous l'autre, avec « Lire le message » à côté du bouton d'envoi.
 - Une liste sur ordinateur a six colonnes au plus. Au-delà, l'information va dans la fiche.
 
 ## Formes et profondeur

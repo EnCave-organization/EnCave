@@ -53,6 +53,9 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 - `vigneron-novice` — teste l'application comme un vigneron seul, novice, au téléphone : ce qui est simple, ce qui le perd, ce qui est trop lent.
 - `tech-lead` — entrepreneur-ingénieur : stratégie à long terme, roadmap sur plusieurs années, paris techniques (D-110). Feuille de route : `docs/produit/roadmap-5-ans.md` ; vision IA du vin en 2031 : `docs/produit/vision-ia-2031.md` (D-111).
 - `treg` — données payantes via Treg, au meilleur prix, plafond de 10 $ par tâche.
+- `responsable-reseaux` — tient le compte Instagram @encaveapp : idées, vidéos, posts et stories à montrer à Sam, chiffres (D-196).
+
+**Sept personas pour un avis (D-189)**, en lecture seule, règles et sources dans `docs/recherche/personas.md` : `vigneron-seul` (achète ou non, distinct du testeur `vigneron-novice`), `directeur-grande-cave`, `vendeur-vin`, `marketeur-vin`, et trois agents inspirés de prises de parole publiques, `yomi-denzel`, `oussama-ammar`, `anthony-bourbon`. Ce sont des agents IA : leurs avis restent internes et ne remplacent jamais une vraie cave.
 
 **Codex** ne sert plus qu'à relire les PR sur GitHub (D-132, `docs/technique/relecture-pr.md`). Tout le reste tourne sur Claude.
 
@@ -66,7 +69,7 @@ Ils travaillent à la demande de Sam ou du chef de cave, jamais d'eux-mêmes. Le
 - **Fin de thread** : pas de skill, la liste est dans `.claude/rules/chef-de-cave.md` (D-133).
 
 ## Routines
-Neuf tâches à heure fixe travaillent sans que Sam demande : deux font avancer le projet, six entretiennent le projet, une raconte la journée en vidéo. Consignes, horaires et limites dans `.claude/routines.md` (D-136, D-142, D-155).
+Neuf tâches à heure fixe travaillent sans que Sam demande : deux font avancer le projet, six entretiennent le projet, une raconte la journée en vidéo. Consignes, horaires et limites dans `.claude/routines.md` (D-136, D-142, D-155). S'y ajoutent trois tâches Instagram par jour : une création montrée à Sam, puis deux envois des posts et réels qu'il a approuvés (D-196) ; il publie lui-même les stories (D-203).
 
 ## Structure du repo
 ```
@@ -107,5 +110,5 @@ Le code du produit vit ici depuis le 2.12.2026 (D-045) ; le rang 1 est en ligne.
 - **Linear** : facultatif. Le suivi vit dans `docs/progression.md`.
 
 ## Économie de tokens
-- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135), sauf celui de `directeur-produit`, choisi par l'agent (D-144) : Fable 5.2 pour `directeur-produit`, `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui`, Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Haiku pour une tâche mécanique sans agent dédié.
+- Le chef de cave tourne sur Fable 5.2 (choix de Sam, D-118). Chaque agent a son modèle, choisi par Sam (D-135), sauf celui de `directeur-produit`, choisi par l'agent (D-144) : Fable 5.2 pour `directeur-produit`, `planificateur` et `tech-lead`, Opus 5.6 pour `codeur`, `verificateur` et `ux-ui` (et `responsable-reseaux`, choix de l'agent, D-196), Sonnet 5.6 pour `secretaire-cave`, `vigneron-novice` et `treg`. Personas (choix de l'agent, D-189) : Sonnet 5.6 pour `vigneron-seul`, `directeur-grande-cave` et `vendeur-vin`, Opus 5.6 pour les quatre autres. Haiku pour une tâche mécanique sans agent dédié.
 - Un seul agent + skills par défaut. Un sous-agent seulement quand il rapporte : contexte isolé, relecture, avis contradictoire.

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { domaineAdresse } from "./regles";
 import { classerRegistre, avisInscription, publicationAutomatique, quandInscrite } from "./validation";
@@ -52,6 +53,14 @@ it("regroupe les adresses de la même cave sans plafonner ensemble les clients d
   expect(domaineAdresse("a@club.EXEMPLE.co.uk")).toBe("exemple.co.uk");
   expect(domaineAdresse("a@gmail.com")).toBeNull();
   expect(domaineAdresse("a@bluewin.ch")).toBeNull();
+});
+
+it("ne publie pas seule une fiche du registre dont le domaine a changé de mains", () => {
+  const fiches = classerRegistre(readFileSync("caves/registre.csv", "utf8"));
+  const fiche = (slug: string) => fiches.find(f => f.slug === slug);
+  for (const slug of ["domaine-tsallin", "tsampehro", "deux-cretes"]) expect(fiche(slug)?.classe).toBe("exception connue");
+  for (const slug of ["domaine-tsallin", "deux-cretes"]) expect(fiche(slug)?.site).toBeNull();
+  expect(fiche("tsampehro")?.domaine).toBe("clos-tsampehro.com");
 });
 
 it("écarte Line Dorsaz et rappelle le précédent dans l'alerte", () => {

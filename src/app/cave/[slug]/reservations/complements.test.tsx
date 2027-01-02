@@ -18,7 +18,7 @@ vi.mock("./saisie-donnees", () => ({
   donneesSaisie: (_: unknown, choix: {offreId?:string; date?:string}) => ({
     offres:["defaut","visite"].map(id=>({id,titre:id,options:[],manques:{},personnesMin:1,personnesMax:12,modePrix:"gratuit"})),
     offreId:choix.offreId ?? "defaut", date:choix.date ?? "2027-01-01", aujourdhui:"2027-01-01",
-    jours:[], ouverts:[], creneaux:["10:00","15:00"].map(heure=>({heure,etat:"ouvert",restantes:10})),
+    creneaux:["10:00","15:00"].map(heure=>({heure,etat:"ouvert",restantes:10})),
   }),
 }));
 
@@ -33,7 +33,7 @@ it.each(["ici","autre-cave"])("préremplit seulement une demande lue dans la cav
 
 it("valide le prix et montre le devis allemand avec les options",()=>{
   render(<form><ChiffrerPrix personnes={3} depart={null} options={[{nom:"Planchette",quantite:1,prixCentimes:1800}]}
-    apercu={{langue:"de",cave:{nom:"Cave",telephone:null,signature:""},offreTitre:null,typeOffre:"groupe",
+    apercu={{langue:"de",cave:{nom:"Cave",telephone:null,signature:"",email:true},offreTitre:null,typeOffre:"groupe",
       date:"2027-02-03",heure:"15:00",lieu:"Fully",numero:1111,nom:"Anna",lien:"https://example.invalid/v"}} /></form>);
   const bouton = screen.getByRole("button",{name:"Envoyer le prix au visiteur"});
   const saisir = (value:string) => fireEvent.change(screen.getByRole("textbox"),{target:{value}});

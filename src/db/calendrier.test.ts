@@ -168,6 +168,15 @@ describe("E2.4 fermetures", () => {
     await retirerFermeture(caveA.id, f, b);
     expect((await chargerCalendrier(caveA.id, b)).dispo.fermetures.find((z) => z.id === f)).toBeUndefined();
   });
+  it("le même envoi reçu deux fois (réseau coupé) : une seule fermeture, un autre motif en est une autre", async () => {
+    const vacances = { du: "2027-08-02", au: "2027-08-06", motif: "Vacances d'été" };
+    const deux = await Promise.all([ajouterFermeture(caveA.id, vacances, b), ajouterFermeture(caveA.id, { ...vacances, motif: " Vacances d'été " }, b)]);
+    expect(deux[1].id).toBe(deux[0].id);
+    const autre = await ajouterFermeture(caveA.id, { ...vacances, motif: "Travaux" }, b);
+    expect(autre.id).not.toBe(deux[0].id);
+    await retirerFermeture(caveA.id, deux[0].id, b);
+    await retirerFermeture(caveA.id, autre.id, b);
+  });
   it("plage à l'envers ou sans motif : refusée, rien d'écrit", async () => {
     await expect(ajouterFermeture(caveA.id, { du: "2027-03-07", au: "2027-03-01", motif: "Vacances" }, b)).rejects.toThrow(/avant/);
     await expect(ajouterFermeture(caveA.id, { du: "2027-03-01", au: "2027-03-07", motif: "" }, b)).rejects.toThrow(/motif/);
@@ -199,6 +208,28 @@ describe("Offres incompatibles", () => {
     expect(deY).toHaveLength(1);
     expect(deY[0]).toEqual([y, z].sort());
     await expect(definirIncompatibles(caveA.id, y, [y], b)).rejects.toThrow(/elle-même/);
+  });
+  it("deux onglets : chacun change ce qu'il a coché ou décoché, le choix de l'autre reste", async () => {
+    const [x, u, v, w] = [await offrePubliee(caveA), await offrePubliee(caveA), await offrePubliee(caveA), await offrePubliee(caveA)];
+    const avec = async () => (await chargerCalendrier(caveA.id, b)).dispo.incompatibles.filter((p) => p.includes(x)).map((p) => p.find((id) => id !== x)).sort();
+    await definirIncompatibles(caveA.id, x, [u], b, []);
+    // Les deux onglets montrent « u » coché. Le premier ajoute « v », le second, resté ouvert, ajoute « w ».
+    await definirIncompatibles(caveA.id, x, [u, v], b, [u]);
+    await definirIncompatibles(caveA.id, x, [u, w], b, [u]);
+    expect(await avec()).toEqual([u, v, w].sort());
+    // Les deux décochent « u » ; un troisième coche ce qui l'est déjà.
+    await definirIncompatibles(caveA.id, x, [], b, [u]);
+    await definirIncompatibles(caveA.id, x, [], b, [u]);
+    await definirIncompatibles(caveA.id, x, [v], b, []);
+    expect(await avec()).toEqual([v, w].sort());
+    // Une offre archivée n'est pas à l'écran : sa paire reste quand on enregistre autre chose.
+    await archiverOffre(caveA.id, w, b);
+    await definirIncompatibles(caveA.id, x, [v, u], b, [v]);
+    expect(await avec()).toEqual([u, v, w].sort());
+    await definirIncompatibles(caveA.id, x, [v], b, [u, v]);
+    // Tout décocher vide la liste ; la paire vaut dans les deux sens.
+    await definirIncompatibles(caveA.id, v, [], b, [x]);
+    expect(await avec()).toEqual([w]);
   });
 });
 

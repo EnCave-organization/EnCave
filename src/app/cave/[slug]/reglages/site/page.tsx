@@ -11,7 +11,7 @@ import { Copier } from "@/composants/copier";
 import { Logo } from "./logo";
 import { enregistrerCouleurCave } from "./actions";
 
-export const metadata = { title: "Module du site · Réglages · EnCave" };
+export const metadata = { title: "Sur ton site · Réglages · EnCave" };
 
 /** E5.1 — Le guide d'installation, en 4 étapes au plus par plateforme (critère d'acceptation : moins de 5). */
 const PLATEFORMES = {
@@ -53,7 +53,7 @@ type Forme = keyof typeof FORMES;
 
 const COULEURS_PROPOSEES = ["#8a1c2c", "#2f5d3a", "#1f3f6b", "#7a5a12", "#3d3d3d"];
 
-/** E5.1, E5.2, E5.5, E5.6 — Réglages, Module du site (maquette : reglages/site). */
+/** E5.1, E5.2, E5.5, E5.6 — Réglages, Sur ton site (maquette : reglages/site). */
 export default async function PageReglagesSite({ params, searchParams }: PageProps<"/cave/[slug]/reglages/site">) {
   const { slug } = await params;
   const q = await searchParams;
@@ -70,8 +70,8 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
     <>
       <div className="head">
         <div>
-          <h1 className="title-page">Module du site</h1>
-          <p className="sum">Le bouton Réserver sur ton site, et une page de réservation pour Instagram ou un code QR au caveau.</p>
+          <h1 className="title-page">Sur ton site</h1>
+          <p className="sum">Un bouton Réserver sur WordPress, Wix ou un autre site. Et une page de réservation, à partager sur Instagram ou en code QR à la cave.</p>
         </div>
       </div>
       <OngletsReglages slug={slug} courant="site" role={cave.acces.role} />
@@ -92,7 +92,7 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
             <div className="hosted">
               <div className="qr" role="img" aria-label="Code QR de la page de réservation" dangerouslySetInnerHTML={{ __html: qr }} />
               <div className="form">
-                <p className="muted">Pour une cave sans site, pour le lien Instagram, ou en code QR au caveau.</p>
+                <p className="muted">Pour une cave sans site, pour le lien Instagram, ou en code QR à la cave.</p>
                 <div className="snippet">
                   <span className="adresse-page">{page}</span>
                   <Copier explicite texte={page} libelle="Copier l’adresse de la page" />
@@ -107,12 +107,12 @@ export default async function PageReglagesSite({ params, searchParams }: PagePro
                     Télécharger le code QR
                   </a>
                 </p>
-                <span className="ec-help">Une grande image, prête à imprimer pour le caveau.</span>
+                <span className="ec-help">Une grande image, prête à imprimer pour la cave.</span>
               </div>
             </div>
           </section>
           <section className="ec-card">
-            <h2 className="ec-card-title">Sur ton site</h2>
+            <h2 className="ec-card-title">Dans une page de ton site</h2>
             <div className="form">
               <div className="ec-field">
                 <span className="ec-label">Comment le montrer</span>

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { avecCave, definirAuteur, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
 import { changerHeureParVisiteur } from "./lien-personnel";
@@ -223,7 +223,12 @@ describe("E3.8 — demande sur devis", () => {
     // La demande apparaît dans l'agenda à son heure et tient ses places.
     expect((await creneau(caveA, devis, "2026-12-17", "16:00")).prises).toBe(14);
     expect(await refus(chiffrerDemande(caveA.id, id, 0, b))).toBe(MESSAGES_RESERVATION.prix);
-    await chiffrerDemande(caveA.id, id, 5800, b);
+    const { modifieeLe } = (await lireReservation(caveA.id, id, b))!;
+    const version = modifieeLe.toISOString();
+    await chiffrerDemande(caveA.id, id, 5800, b, version);
+    // La réponse s'est perdue, la cave réessaie (D-198) : même prix, un seul message. Un autre prix est refusé.
+    await chiffrerDemande(caveA.id, id, 5800, b, version);
+    expect(await refus(chiffrerDemande(caveA.id, id, 6000, b, version))).toBe(MESSAGES_RESERVATION.perimee);
     r = (await lireReservation(caveA.id, id, b))!;
     expect(r).toMatchObject({ devis: "envoye", montantCentimes: 81200, prixDevisCentimes: 5800, statut: "demandee" });
     await accepterDevis(caveA.id, id, b);
@@ -260,11 +265,20 @@ describe("E3.3, E3.6, E3.7 — statuts, modifier, annuler", () => {
     expect((await lireReservation(caveA.id, id, b))!.statut).toBe("annulee_visiteur");
   });
 
+  it("modifier dit s'il faut prévenir le visiteur : rien de changé, une remarque, une autre heure", async () => {
+    const { id } = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 2, remarques: "", contact: "suite@exemple.ch" }), MAINTENANT, b);
+    const pareil = { date: "2026-12-16", heure: "10:00", adultes: 2, enfants: 0, remarques: "", forcer: false, heureLibre: true };
+    expect(await modifierReservation(caveA, id, pareil, MAINTENANT, b)).toBe("inchangee");
+    expect(await modifierReservation(caveA, id, { ...pareil, remarques: "Terrasse" }, MAINTENANT, b)).toBe("modifiee");
+    expect(await modifierReservation(caveA, id, { ...pareil, heure: "11:00" }, MAINTENANT, b)).toBe("a_prevenir");
+    await annulerReservation(caveA.id, id, "autre", "", b, MAINTENANT);
+  });
+
   it("modifier : contrôle des places sans compter la réservation elle-même", async () => {
     const autre = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 6, nom: "Autre" }), MAINTENANT, b);
     const { id } = await creerReservation(caveA, saisie({ date: "2026-12-16", adultes: 4, contact: "mod@exemple.ch" }), MAINTENANT, b);
     // 10 prises sur 12 : passer de 4 à 6 = 12, possible ; à 7, non.
-    await modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 6, enfants: 0, remarques: "Anniversaire", forcer: false }, MAINTENANT, b);
+    expect(await modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 6, enfants: 0, remarques: "Anniversaire", forcer: false }, MAINTENANT, b)).toBe("a_prevenir");
     expect(await refus(modifierReservation(caveA, id, { date: "2026-12-16", heure: "10:00", adultes: 7, enfants: 0, remarques: "", forcer: false }, MAINTENANT, b))).toBe("Il reste 6 places à cette heure, pas 7.");
     const r = (await lireReservation(caveA.id, id, b))!;
     expect(r).toMatchObject({ adultes: 6, remarques: "Anniversaire", montantCentimes: 15000 });
@@ -324,12 +338,36 @@ describe("E2 + E3 — une date d'événement réservée", () => {
   it("glisser la date emmène ses réservations et prévient les visiteurs ; la retirer est refusé", async () => {
     await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 4, contact: "r1@exemple.ch" }), MAINTENANT, b);
     await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 2, contact: "r2@exemple.ch" }), MAINTENANT, b);
+    // Paiement en ligne abandonné : les deux suivent la date, mais seul celui dont la page de paiement est encore ouverte est prévenu.
+    const aPayer = async (contact: string, minutes: number) => {
+      const { id } = await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-18", heure: "19:00", adultes: 1, contact }), MAINTENANT, b);
+      await avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "a_payer", tenueJusquAu: new Date(Date.now() - minutes * 60_000) }).where(eq(reservations.id, id)), b);
+      return id;
+    };
+    const ouverte = await aPayer("r3@exemple.ch", 2);
+    const fermee = await aPayer("r4@exemple.ch", 60);
     const [d] = await avecCave(caveA.id, (tx) => tx.select().from(offreDates).where(eq(offreDates.offreId, evenement)), b);
     expect(await refus(retirerDateOffre(caveA.id, evenement, d.id, b))).toMatch(/Des visiteurs ont réservé/);
     await deplacerDateOffre(caveA.id, evenement, d.id, "2026-12-19", MAINTENANT, b);
     expect((await creneau(caveA, evenement, "2026-12-19", "19:00")).prises).toBe(6);
     const messages = await avecCave(caveA.id, (tx) => tx.select().from(messagesVisiteur).where(eq(messagesVisiteur.type, "modification")), b);
-    expect(messages.filter((m) => (m.details as { vers?: string }).vers === "2026-12-19")).toHaveLength(2);
+    const prevenus = messages.filter((m) => (m.details as { vers?: string }).vers === "2026-12-19").map((m) => m.reservationId);
+    expect(prevenus).toHaveLength(3);
+    expect(prevenus).toContain(ouverte);
+    expect(prevenus).not.toContain(fermee);
+    for (const id of [ouverte, fermee]) expect((await lireReservation(caveA.id, id, b))!.date).toBe("2026-12-19");
+  });
+
+  it("retirer une date : un paiement abandonné ne la retient plus une fois la page de paiement refermée", async () => {
+    await ajouterDateOffre(caveA.id, evenement, "2026-12-20", "19:00", MAINTENANT, b);
+    const [d] = await avecCave(caveA.id, (tx) => tx.select().from(offreDates).where(and(eq(offreDates.offreId, evenement), eq(offreDates.date, "2026-12-20"))), b);
+    const { id } = await creerReservation(caveA, saisie({ offreId: evenement, date: "2026-12-20", heure: "19:00", adultes: 1, contact: "r5@exemple.ch" }), MAINTENANT, b);
+    const tenue = (minutes: number) => avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "a_payer", tenueJusquAu: new Date(Date.now() - minutes * 60_000) }).where(eq(reservations.id, id)), b);
+    await tenue(2);
+    expect(await refus(retirerDateOffre(caveA.id, evenement, d.id, b))).toMatch(/Des visiteurs ont réservé/);
+    await tenue(60);
+    await retirerDateOffre(caveA.id, evenement, d.id, b);
+    expect(await avecCave(caveA.id, (tx) => tx.select().from(offreDates).where(eq(offreDates.id, d.id)), b)).toEqual([]);
   });
 });
 
@@ -618,6 +656,41 @@ it("refuse une ancienne option et ne revalorise pas les remarques au tarif du jo
   const nouveau = (await lireOffre(caveA.id, degustation, b))!.options[0].id!;
   await modifierReservation(caveA, id, { ...changement, remarques: "Vue", options: [{ optionId: nouveau, quantite: 2 }] }, MAINTENANT, b);
   expect(await lire()).toMatchObject({ montantCentimes: 8600, options: [{ nom:"Planchette", quantite:2, prixCentimes:1800 }] });
+});
+
+it("un prix changé pendant l'appel : refus clair, puis la saisie passe avec le total du jour", async () => {
+  const date = "2027-01-21";
+  const [avant] = await avecCave(caveA.id, (tx) => tx.select({ prix: offres.prixCentimes }).from(offres).where(eq(offres.id, degustation)), b);
+  const s = saisie({ date, nom: "Prix changé", options: [] });
+  const total = (prix: number) => prix * s.adultes;
+  expect(s.enfants).toBe(0);
+  const fixer = (prixCentimes: number) => avecCave(caveA.id, (tx) => tx.update(offres).set({ prixCentimes }).where(eq(offres.id, degustation)), b);
+  const nouveau = avant.prix! + 1500;
+  try {
+    await fixer(nouveau);
+    expect(await refus(creerReservation(caveA, { ...s, montantAffiche: total(avant.prix!) }, MAINTENANT, b))).toBe(MESSAGES_RESERVATION.prixChange);
+    // Affichée « sur devis », devenue payante : même refus.
+    expect(await refus(creerReservation(caveA, { ...s, montantAffiche: null }, MAINTENANT, b))).toBe(MESSAGES_RESERVATION.prixChange);
+    const lire = async () => (await chargerListe(caveA.id, { filtre: "toutes", q: "Prix changé" }, MAINTENANT, "2026-12-01", b)).lignes;
+    expect(await lire()).toEqual([]);
+    const { id } = await creerReservation(caveA, { ...s, montantAffiche: total(nouveau) }, MAINTENANT, b);
+    expect((await lireReservation(caveA.id, id, b))!.montantCentimes).toBe(total(nouveau));
+  } finally {
+    await fixer(avant.prix!);
+  }
+});
+
+it("une option changée pendant l'appel : refus clair, jamais une réservation sans l'option demandée", async () => {
+  const date = "2027-01-20";
+  const [option] = (await lireOffre(caveA.id, degustation, b))!.options;
+  const s = saisie({ date, nom: "Options changées", options: [{ optionId: option.id!, quantite: 2 }] });
+  await avecCave(caveA.id, (tx) => tx.update(offreOptions).set({ id: crypto.randomUUID() }).where(eq(offreOptions.id, option.id!)), b);
+  expect(await refus(creerReservation(caveA, s, MAINTENANT, b))).toBe(MESSAGES_RESERVATION.options);
+  const liste = await chargerListe(caveA.id, { filtre: "toutes", q: "Options changées" }, MAINTENANT, "2026-12-01", b);
+  expect(liste.lignes).toEqual([]);
+  // Une option laissée à zéro ne gêne personne.
+  await creerReservation(caveA, { ...s, options: [{ optionId: option.id!, quantite: 0 }] }, MAINTENANT, b);
+  await avecCave(caveA.id, (tx) => tx.update(offreOptions).set({ id: option.id! }).where(eq(offreOptions.offreId, degustation)), b);
 });
 
 it("note les deux motifs d’une saisie forcée dans la fiche", async () => {

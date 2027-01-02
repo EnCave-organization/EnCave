@@ -13,7 +13,6 @@ import {
   verifierDateOffre,
   verifierFermeture,
   bornesFermeture,
-  joursOuverts,
   verifierHoraire,
   type Disponibilites,
   type OffreCalendrier,
@@ -128,41 +127,6 @@ describe("E2.4 fermetures", () => {
     expect(bornesFermeture("2027-01-12", "2026-12-24", "2026-12-05")).toEqual({ minAu: "2027-01-12", au: "2027-01-12" });
     // Un début dans le passé ne descend pas sous aujourd'hui.
     expect(bornesFermeture("2026-11-30", "", "2026-12-05").minAu).toBe("2026-12-05");
-  });
-});
-
-describe("5.6 — les jours proposés à la saisie : on peut aller plus loin que la première semaine", () => {
-  const o = offre();
-  const d = dispo({ horaires: mardiSamedi });
-  const c = ctx();
-  it("propose les 7 premiers jours ouverts, et dit d'où repartir pour les suivants", () => {
-    const r = joursOuverts(o, [o], d, c, "2026-12-01", "2027-05-30", 7);
-    expect(r.jours).toEqual(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-08", "2026-12-09"]);
-    expect(r.suite).toBe("2026-12-10");
-  });
-  it("repartir de `suite` donne les jours d'après, sans trou (la 3e page atteint plus de trois semaines)", () => {
-    const p2 = joursOuverts(o, [o], d, c, "2026-12-10", "2027-05-30", 7);
-    expect(p2.jours[0]).toBe("2026-12-10");
-    const p3 = joursOuverts(o, [o], d, c, p2.suite!, "2027-05-30", 7);
-    expect(p3.jours[0]).toBe("2026-12-19");
-    expect(p3.jours.at(-1)! > "2026-12-24").toBe(true);
-  });
-  it("ne dépasse pas la fin donnée (l'horizon de la cave), et ne dit pas de suite quand il n'y en a plus", () => {
-    const r = joursOuverts(o, [o], d, c, "2026-12-01", "2026-12-04", 7);
-    expect(r).toEqual({ jours: ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], suite: null });
-  });
-  it("retour 5.1 : sans limite de nombre, rend tous les jours ouverts jusqu'à l'horizon (le calendrier grise les autres)", () => {
-    const r = joursOuverts(o, [o], d, c, "2026-12-01", "2026-12-12", Number.POSITIVE_INFINITY);
-    expect(r.jours).toEqual(["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"]);
-    expect(r.suite).toBeNull();
-  });
-  it("saute les jours fermés", () => {
-    const f = dispo({ horaires: mardiSamedi, fermetures: [{ id: "f", du: "2026-12-02", au: "2026-12-04", motif: "Fête" }] });
-    expect(joursOuverts(o, [o], f, c, "2026-12-01", "2027-05-30", 3).jours).toEqual(["2026-12-01", "2026-12-05", "2026-12-08"]);
-  });
-  it("audit n° 14 : saute un jour pris toute la journée dans Outlook, comme un jour bloqué", () => {
-    const e = dispo({ horaires: mardiSamedi, externes: [{ uid: "x", debut: new Date("2026-12-01T23:00:00Z"), fin: new Date("2026-12-02T23:00:00Z"), journeeEntiere: true, titre: null }] });
-    expect(joursOuverts(o, [o], e, c, "2026-12-01", "2027-05-30", 3).jours).toEqual(["2026-12-01", "2026-12-03", "2026-12-04"]);
   });
 });
 

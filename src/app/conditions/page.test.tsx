@@ -7,7 +7,7 @@ import { EDITEUR } from "@/lib/editeur";
 
 it("précise la durée de la gratuité pour les caves fondatrices", () => {
   render(<PageConditions />);
-  expect(screen.getByText(/^30 jours gratuits, sans carte\. Pour les cinq caves fondatrices : trois mois gratuits au moins\./)).toBeVisible();
+  expect(screen.getByText(/^Trois mois gratuits au moins pour les cinq premières caves, 30 jours pour les suivantes\. Sans carte\./)).toBeVisible();
 });
 
 it("donne le prix des formules ouvertes, et la moitié pour une cave fondatrice", () => {

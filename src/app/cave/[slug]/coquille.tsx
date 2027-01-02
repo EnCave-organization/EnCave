@@ -32,7 +32,7 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
   const { sections, bas } = sectionsDe(cave, role);
   const onglets = sections.slice(0, ONGLETS_TELEPHONE);
   const lien = (s: Section, taille?: number) => (
-    <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`} section={`/cave/${slug}/${s.section ?? s.chemin}`}>
+    <NavLien key={s.chemin} href={`/cave/${slug}/${s.chemin}`} section={`/cave/${slug}/${s.section ?? s.chemin}`} sauf={s.sauf && `/cave/${slug}/${s.sauf}`}>
       <Icone icone={s.icone} taille={taille} />
       <span>{s.libelle}</span>
       {s.compteur && (
@@ -47,11 +47,11 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
     <div className="app">
       <aside className="side ec-sidenav">
         <div className="mark"><Logo /></div>
-        <Lien className="cave" href={`/cave/${slug}/compte`} aria-label={`${cave.nom}, mon compte`}>
+        <Lien className="cave" href={`/cave/${slug}/compte`}>
           <span className="logo" aria-hidden="true">{sigle}</span>
           <span>
             <b>{cave.nom}</b>
-            <span className="qui">{cave.acces.nom}</span>
+            <span className="qui">{cave.acces.nom}<span className="sr-only">, mon compte</span></span>
           </span>
         </Lien>
         <nav aria-label="Menu">{sections.map((s) => lien(s))}</nav>
@@ -68,9 +68,9 @@ export async function Coquille({ params, children }: { params: Promise<{ slug: s
       <div className="main" id="main">
         <div className="in">
           <div className="top">
-            <Lien className="topcave" href={`/cave/${slug}/compte`} aria-label={`${cave.nom}, mon compte`}>
+            <Lien className="topcave" href={`/cave/${slug}/compte`}>
               <span className="logo" aria-hidden="true">{sigle}</span>
-              {cave.nom}
+              <span>{cave.nom}<span className="sr-only">, mon compte</span></span>
             </Lien>
             {peutAcceder(role, "assistant") && (
               <Lien className="ec-btn topmic" href={`/cave/${slug}/assistant?micro=1`} aria-label="Dicter à l'assistant">

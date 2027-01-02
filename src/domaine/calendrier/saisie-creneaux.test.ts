@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MESSAGES_CALENDRIER } from "./regles";
-import { aDesCreneaux, creneauxParSemaine, lireCreneauxSaisis, MESSAGE_SANS_CRENEAU } from "./saisie-creneaux";
+import { aDesCreneaux, lireCreneauxSaisis, MESSAGE_SANS_CRENEAU } from "./saisie-creneaux";
 
 const maintenant = new Date("2026-12-04T12:00:00Z");
 const ID = "6f1d0c1e-1111-4a4a-8a8a-1234567890ab";
@@ -34,9 +34,5 @@ describe("créneaux saisis avec une nouvelle offre (refonte, étape 4)", () => {
     expect(aDesCreneaux({ mode: "reguliers", horaires: [], dates: [], incompatibles: [] })).toBe(false);
     expect(aDesCreneaux({ mode: "dates", horaires: [], dates: [{ date: "2027-01-09", heure: "18:30" }], incompatibles: [] })).toBe(true);
     expect(MESSAGE_SANS_CRENEAU).toMatch(/Sur demande/);
-  });
-
-  it("compte les créneaux par semaine", () => {
-    expect(creneauxParSemaine([{ jour: 1, heure: "10:00" }, { jour: 2, heure: "10:00" }, { jour: 2, heure: "15:00" }])).toBe(3);
   });
 });

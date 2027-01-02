@@ -22,7 +22,7 @@ import {
   unique,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { MODES_DISPONIBILITE } from "@/domaine/calendrier/choix";
+import { MODES_DISPONIBILITE, MOYENS_PREVENIR } from "@/domaine/calendrier/choix";
 import { CANAUX, ETATS_DEVIS, PREMIER_NUMERO_RESERVATION, STATUTS_RESERVATION, TYPES_MESSAGE } from "@/domaine/reservations/choix";
 import { CONFIRMATIONS, ETATS_TEXTE, LANGUES, MODES_PRIX, TYPES_OFFRE } from "@/domaine/offres/choix";
 import { ETATS_ENVOI, TYPES_MESSAGE_CAVE } from "@/domaine/notifications/choix";
@@ -65,7 +65,7 @@ export const caves = pgTable("caves", {
   id: uuid().primaryKey().defaultRandom(),
   slug: text().notNull().unique(),
   nom: text().notNull(),
-  /** Adresse du caveau : lieu de rendez-vous par défaut d'une nouvelle offre (E1.6). */
+  /** Adresse de la cave : lieu de rendez-vous par défaut d'une nouvelle offre (E1.6). */
   adresse: text().notNull(),
   /** Langues que la cave propose aux visiteurs (principe 4). */
   langues: langue().array().notNull(),
@@ -164,7 +164,7 @@ export const caves = pgTable("caves", {
   accueilCars: boolean().notNull().default(false),
   /** D-116 — Les autres pages de la cave (Instagram, Facebook…), en plus du site : `sameAs` de schema.org. */
   liens: text().array().notNull().default(sql`'{}'::text[]`),
-  /** D-116 — Les photos de la cave (caveau, vignes), Vercel Blob, dans l'ordre montré. */
+  /** D-116 — Les photos de la cave (carnotzet, vignes), Vercel Blob, dans l'ordre montré. */
   photos: text().array().notNull().default(sql`'{}'::text[]`),
   creeeLe: horodatage(),
 }, (t) => [check("caves_couleur", sql`${t.couleur} ~ '^#[0-9a-fA-F]{6}$'`), check("caves_age_minimum", sql`${t.ageMinimum} between 16 and 99`)]);
@@ -569,6 +569,37 @@ export const messagesVisiteur = pgTable(
   (t) => [index("messages_visiteur_reservation_idx").on(t.reservationId), index("messages_visiteur_etat_idx").on(t.caveId, t.etat)],
 );
 
+/**
+ * E2.4 — Un visiteur prévenu d'une fermeture, par e-mail ou par téléphone, pour la date où sa visite était prévue.
+ * Une seule ligne par fermeture et par réservation : c'est elle qui empêche un double envoi.
+ */
+export const fermeturesPrevenus = pgTable(
+  "fermetures_prevenus",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    caveId: uuid()
+      .notNull()
+      .references(() => caves.id, { onDelete: "restrict" }),
+    fermetureId: uuid()
+      .notNull()
+      .references(() => fermetures.id, { onDelete: "cascade" }),
+    reservationId: uuid()
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    /** Réservation déplacée ensuite : la date ne correspond plus, le visiteur est de nouveau à prévenir. */
+    date: dateLocale(),
+    moyen: text({ enum: MOYENS_PREVENIR }).notNull(),
+    /** L'e-mail ; vide au téléphone. */
+    messageId: uuid().references(() => messagesVisiteur.id, { onDelete: "cascade" }),
+    le: horodatage(),
+  },
+  (t) => [
+    unique("fermetures_prevenus_unique").on(t.fermetureId, t.reservationId),
+    index("fermetures_prevenus_reservation_idx").on(t.reservationId),
+    check("fermetures_prevenus_moyen", sql`${t.moyen} in ('email', 'telephone')`),
+  ],
+);
+
 /* ---------- E4 — Notifications ---------- */
 
 /** E4.4, E4.5 et E4.8 — Ce que la cave reçoit : alertes, résumé du soir et bilan du mois. */
@@ -750,6 +781,8 @@ export const demandes = pgTable(
     enfants: integer(),
     /** Les créneaux vérifiés proposés au visiteur [{ date, heure, restantes }]. */
     creneaux: jsonb().notNull().default(sql`'[]'::jsonb`),
+    /** Le total écrit dans la réponse de l'assistant, avec ces créneaux. Vide : la cave a écrit elle-même, ou une demande d'avant cette colonne. */
+    montantAnnonceCentimes: integer(),
     /** La réponse préparée, dans la langue du visiteur, et sa version française pour la cave. */
     reponseSujet: text(),
     reponse: text(),

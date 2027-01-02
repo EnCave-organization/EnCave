@@ -7,6 +7,9 @@ import type { IssueEnLigne } from "@/domaine/module/regles";
 import { formaterChf } from "@/domaine/offres/format";
 import { LIBELLES_MOYEN, type EtatPaiement, type ModePaiement, type MoyenPaiement, type SensPaiement } from "./choix";
 
+/** Stripe garde une page de paiement ouverte au moins 30 minutes : les places, elles, restent tenues 15 minutes. */
+export const SESSION_MINUTES = 31;
+
 export const REGLES_PAIEMENT = {
   /** Règle E8 : les places sont tenues 15 minutes pendant le paiement. */
   tenueMinutes: 15,
@@ -19,6 +22,7 @@ export const REGLES_PAIEMENT = {
 export const MESSAGES_PAIEMENT = {
   acompte: `L'acompte va de ${REGLES_PAIEMENT.acompteMinPourcent} à ${REGLES_PAIEMENT.acompteMaxPourcent} %.`,
   montant: "Indique un montant à rembourser, au plus ce qui a été payé.",
+  change: "Un remboursement ou un paiement a été noté depuis l'ouverture de cette fiche. Rien de plus n'est parti : regarde les montants à jour avant de rembourser encore.",
   rien: "Rien n'a été payé en ligne pour cette réservation.",
   expire: "Le temps pour payer est passé et le créneau n'a plus assez de places.",
   deja: "Cette réservation est déjà payée.",

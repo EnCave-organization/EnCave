@@ -40,3 +40,10 @@ it("relit le registre après expiration du cache et respecte une date Retry-Afte
     horloge.mockRestore();
   }
 });
+
+it("se présente à rdap.org, qui refuse l'agent par défaut de Node", async () => {
+  const lire = vi.fn<typeof fetch>(async () => new Response());
+  expect(await controleRdap({}, lire)("clos.com")).toBe("enregistré");
+  expect(lire.mock.calls[0][0]).toBe("https://rdap.org/domain/clos.com");
+  expect(new Headers(lire.mock.calls[0][1]?.headers).get("User-Agent")).toBe("registre-domaines/1.0");
+});

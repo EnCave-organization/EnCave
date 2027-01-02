@@ -3,7 +3,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, asc, eq } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { caves, demandes, journal, reservations } from "./schema";
+import { liberer } from "./paiements";
+import { caves, demandes, journal, offres, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires } from "./calendrier";
 import { creerReservation, reservationsEntre } from "./reservations";
@@ -15,6 +16,7 @@ import {
   compterDemandes,
   expedierReponses,
   inscrireDepuisDemande,
+  inscrireSaisie,
   lireDemande,
   listerDemandes,
   noterQuestion,
@@ -100,6 +102,150 @@ it("S2 — la boîte compte aussi les réservations qui attendent la cave, sans 
   await avecCave(cave.id, (tx) => tx.update(reservations).set({ statut: "demandee" }).where(eq(reservations.id, r.id)), b);
   expect(await listerDemandes(cave.id, "traiter", MAINTENANT, b)).toMatchObject({ aTraiter: 0, reservations: 1 });
   expect((await listerDemandes(caveB.id, "traiter", MAINTENANT, b)).reservations).toBe(0);
+});
+
+/* Relecture de la PR 253 : la réponse disait 50 CHF, le prix de l'offre a changé, « Inscrire » notait le nouveau total en silence. */
+it("prix changé depuis la réponse : la fiche garde le total annoncé, et un total que l'écran ne montrait pas n'est pas inscrit", async () => {
+  const cave = await nouvelleCave("prix-annonce");
+  const o = await offre(cave);
+  await ajouterHoraires(cave.id, o, [6], "15:00", b);
+  await reglerAssistant(cave.id, { actif: true, automatique: false }, b);
+  const c = (await trouverCave("prix-annonce", b))!;
+  const recue = await recevoirDemande(c, { canal: "email", expediteurNom: "Anna", expediteurContact: "anna.prix@example.com", sujet: "", texte: "Samedi à 15 h ?" }, { analyseur: async () => analyse({ offreId: o }), maintenant: MAINTENANT, b, source: "collee" });
+  if (recue.ignoree) throw new Error("ignorée");
+  const avant = (await lireDemande(c.id, recue.id, b))!;
+  expect(avant).toMatchObject({ montantAnnonceCentimes: 5000, montantDuJour: 5000 });
+  await validerReponse(c, recue.id, avant.reponse!, "Sam", { maintenant: MAINTENANT, b });
+  await avecCave(c.id, (tx) => tx.update(offres).set({ prixCentimes: 4000 }).where(eq(offres.id, o)), b);
+  expect(await lireDemande(c.id, recue.id, b)).toMatchObject({ montantAnnonceCentimes: 5000, montantDuJour: 8000 });
+  const inscrire = (montantAffiche: number) => inscrireDepuisDemande(c, recue.id, { date: SAMEDI, heure: "15:00", montantAffiche }, MAINTENANT, b);
+  await expect(inscrire(5000)).rejects.toThrow(/prix de cette offre vient de changer/);
+  expect((await lireDemande(c.id, recue.id, b))!.etat).toBe("envoyee");
+  const { reservationId } = await inscrire(8000);
+  const [r] = await avecCave(c.id, (tx) => tx.select().from(reservations).where(eq(reservations.id, reservationId)), b);
+  expect(r.montantCentimes).toBe(8000);
+});
+
+describe("la cave inscrit elle-même la réservation d'une demande", () => {
+  const saisie = (m = {}) => ({ offreId: degustation, date: "2026-12-19", heure: "10:00", adultes: 2, enfants: 0, nom: "Groupe Rey", contact: "rey.groupe@example.com", langue: "fr", canal: "email", remarques: "", options: [], forcer: false, cleSoumission: crypto.randomUUID(), ...m });
+  const groupe = async () => (await recevoir(caveA, { categorie: "groupe", adultes: 30 })) as { id: string };
+  const annuler = (id: string) => avecCave(caveA.id, (tx) => tx.update(reservations).set({ statut: "annulee_cave" }).where(eq(reservations.id, id)), b);
+
+  it.each([false, true])("la demande est réglée avec elle, même après une réponse écrite (%s), et un double envoi n'en fait qu'une", async (repondue) => {
+    const { id } = await groupe();
+    expect((await lireDemande(caveA.id, id, b))!.etat).toBe("a_chiffrer");
+    if (repondue) expect((await validerReponse(caveA, id, "Je te dis demain.", "Claire", { maintenant: MAINTENANT, b })).etat).toBe("repondue");
+    const s = saisie();
+    const r = await inscrireSaisie(caveA, id, s, MAINTENANT, "", b);
+    expect(await inscrireSaisie(caveA, id, s, MAINTENANT, "", b)).toMatchObject({ id: r.id, deja: true });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "inscrite", reservationId: r.id, reservationNumero: r.numero });
+  });
+
+  it("deux collègues sur la même demande : le second voit la réservation du premier avant d'en noter une deuxième", async () => {
+    const { id } = await groupe();
+    const s = saisie({ date: "2026-12-26" });
+    const premiere = await inscrireSaisie(caveA, id, s, MAINTENANT, "", b);
+    const autre = saisie({ date: "2026-12-26", heure: "15:00", nom: "M. Rey" });
+    const refus = inscrireSaisie(caveA, id, autre, MAINTENANT, "", b);
+    await expect(refus).rejects.toThrow(/déjà sa réservation : Groupe Rey, Samedi 26 décembre, 10:00/);
+    await expect(refus).rejects.toMatchObject({ reservationId: premiere.id });
+    // Un groupe se répartit parfois sur deux heures (D-199) : avertie, la cave inscrit quand même.
+    const seconde = await inscrireSaisie(caveA, id, autre, MAINTENANT, premiere.id, b);
+    expect(seconde.id).not.toBe(premiere.id);
+    // La réponse s'est perdue : le même envoi, renvoyé, rend sa réservation sans rien demander.
+    expect(await inscrireSaisie(caveA, id, autre, MAINTENANT, "", b)).toMatchObject({ id: seconde.id, deja: true });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reservationId: premiere.id });
+  });
+
+  it("les deux au même instant : une seule réservation", async () => {
+    const { id } = await groupe();
+    const envois = await Promise.allSettled(["10:00", "15:00"].map((heure) => inscrireSaisie(caveA, id, saisie({ date: "2027-01-09", heure }), MAINTENANT, "", b)));
+    expect(envois.map((e) => e.status).sort()).toEqual(["fulfilled", "rejected"]);
+  });
+
+  it("la première réservation a été annulée : la demande en reçoit une autre sans question", async () => {
+    const { id } = await groupe();
+    const r = await inscrireSaisie(caveA, id, saisie({ date: "2027-01-16" }), MAINTENANT, "", b);
+    await annuler(r.id);
+    const autre = await inscrireSaisie(caveA, id, saisie({ date: "2027-01-16", heure: "15:00" }), MAINTENANT, "", b);
+    expect(autre.id).not.toBe(r.id);
+    // La demande suit la nouvelle : un troisième écran resté ouvert est averti.
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "inscrite", reservationId: autre.id });
+    await expect(inscrireSaisie(caveA, id, saisie({ date: "2027-01-16" }), MAINTENANT, "", b)).rejects.toMatchObject({ reservationId: autre.id });
+  });
+
+  // Relecture de la PR 258 : la demande restait liée à l'annulée, et un écran resté ouvert en inscrivait une autre sans avertir.
+  it("la réservation montrée est annulée pendant la saisie : la demande suit la nouvelle", async () => {
+    const { id } = await groupe();
+    const date = "2027-01-23";
+    const premiere = await inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b);
+    await annuler(premiere.id);
+    // Le formulaire averti porte encore la réservation qu'il montrait.
+    const bonne = await inscrireSaisie(caveA, id, saisie({ date, heure: "15:00" }), MAINTENANT, premiere.id, b);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reservationId: bonne.id, reservationNumero: bonne.numero });
+    await expect(inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, premiere.id, b)).rejects.toMatchObject({ reservationId: bonne.id });
+  });
+
+  it("une deuxième notée exprès, puis la première annulée : la demande montre la deuxième, et un écran resté ouvert est averti", async () => {
+    const { id } = await groupe();
+    const date = "2027-01-30";
+    const premiere = await inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b);
+    const seconde = await inscrireSaisie(caveA, id, saisie({ date, heure: "15:00" }), MAINTENANT, premiere.id, b);
+    await annuler(premiere.id);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reservationId: seconde.id, reservationNumero: seconde.numero });
+    await expect(inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b)).rejects.toMatchObject({ reservationId: seconde.id });
+    await annuler(seconde.id);
+    const derniere = await inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ reservationId: derniere.id });
+  });
+
+  it("la première jamais payée, la deuxième tient : ni la saisie ni « Inscrire » n'en ajoutent une troisième", async () => {
+    const { id } = await groupe();
+    const date = "2027-02-06";
+    const premiere = await inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b);
+    const seconde = await inscrireSaisie(caveA, id, saisie({ date, heure: "15:00" }), MAINTENANT, premiere.id, b);
+    await avecCave(caveA.id, async (tx) => {
+      await tx.update(reservations).set({ statut: "a_payer" }).where(eq(reservations.id, premiere.id));
+      expect(await liberer(tx, caveA.id, premiere.id, MAINTENANT)).toBe(true);
+    }, b);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "envoyee", reservationId: null });
+    await expect(inscrireSaisie(caveA, id, saisie({ date }), MAINTENANT, "", b)).rejects.toMatchObject({ reservationId: seconde.id });
+    expect(await inscrireDepuisDemande(caveA, id, { date, heure: "10:00" }, MAINTENANT, b)).toEqual({ reservationId: seconde.id });
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "inscrite", reservationId: seconde.id });
+  });
+
+  it("une saisie refusée laisse la demande telle quelle ; la demande d'une autre cave n'est pas touchée", async () => {
+    const { id } = await groupe();
+    await expect(inscrireSaisie(caveA, id, saisie({ adultes: 400 }), MAINTENANT, "", b)).rejects.toThrow();
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "a_chiffrer", reservationId: null });
+    const ailleurs = await offre(caveB);
+    await ajouterHoraires(caveB.id, ailleurs, [6], "10:00", b);
+    await inscrireSaisie(caveB, id, saisie({ offreId: ailleurs }), MAINTENANT, "", b);
+    expect(await lireDemande(caveA.id, id, b)).toMatchObject({ etat: "a_chiffrer", reservationId: null });
+  });
+});
+
+describe("un message collé, renvoyé après une coupure (D-198)", () => {
+  it("le même : une seule demande, et l'IA ne le relit pas ; changé depuis : rien n'est ajouté, et c'est dit", async () => {
+    let lectures = 0;
+    const analyseur = async () => (lectures++, analyse());
+    const coller = (e: Partial<Entrant>) => recevoirDemande(caveA, entrant({ cle, expediteurContact: "anna.coupure@example.com", ...e }), { analyseur, source: "collee", maintenant: MAINTENANT, b });
+    const cle = crypto.randomUUID();
+    const n = async () => (await listerDemandes(caveA.id, "traiter", MAINTENANT, b)).liste.length;
+    const avant = await n();
+    expect(await coller({})).toMatchObject({ id: cle });
+    expect(await coller({})).toEqual({ ignoree: false, id: cle, etat: "brouillon", envoiAuto: false });
+    expect(await coller({ texte: "Finalement dimanche." })).toMatchObject({ id: cle, autreTexte: true });
+    expect(lectures).toBe(1);
+    expect(await n()).toBe(avant + 1);
+  });
+
+  it("les deux envois en même temps : une seule demande", async () => {
+    const cle = crypto.randomUUID();
+    const coller = () => recevoirDemande(caveA, entrant({ cle }), { analyseur: async () => analyse(), source: "collee", maintenant: MAINTENANT, b });
+    const recues = await Promise.all([coller(), coller()]);
+    for (const r of recues) expect(r).toMatchObject({ ignoree: false, id: cle });
+  });
 });
 
 describe("E6.2 à E6.4 — recevoir une demande", () => {

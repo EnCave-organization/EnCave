@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { transcrire, noterQuestion, compterIp, repondre, creerReservation, exigerAccesAction, SaisieReservationRefusee } = vi.hoisted(() => ({
+const { transcrire, noterQuestion, reserverAppelIA, repondre, creerReservation, exigerAccesAction, SaisieReservationRefusee } = vi.hoisted(() => ({
   transcrire: vi.fn(),
   noterQuestion: vi.fn(),
-  compterIp: vi.fn(),
+  reserverAppelIA: vi.fn(),
   repondre: vi.fn(),
   creerReservation: vi.fn(),
   exigerAccesAction: vi.fn(),
@@ -16,7 +16,7 @@ vi.mock("@/connecteurs/openrouter/dictee", () => ({ transcripteurOpenRouter: (..
 vi.mock("@/db/calendrier", () => ({ bloquerCreneau: vi.fn(), SaisieCalendrierRefusee: class extends Error {} }));
 vi.mock("@/db/reservations", () => ({ creerReservation: (...a: unknown[]) => creerReservation(...a), SaisieReservationRefusee }));
 vi.mock("@/db/demandes", () => ({ noterQuestion: (...a: unknown[]) => noterQuestion(...a) }));
-vi.mock("@/db/limites", () => ({ compterIp: (...a: unknown[]) => compterIp(...a), noterIp: vi.fn() }));
+vi.mock("@/db/limites", () => ({ reserverAppelIA: (...a: unknown[]) => reserverAppelIA(...a) }));
 vi.mock("./repondre", () => ({ enErreur: (texte: string) => ({ texte, cartes: [], liens: [], erreur: true }), repondre: (...a: unknown[]) => repondre(...a) }));
 
 import { demander, dicter, inscrire } from "./actions";
@@ -27,7 +27,7 @@ const carte: CarteInscrire = { type: "inscrire", offreId: "o1", offre: "Dégusta
 beforeEach(() => {
   noterQuestion.mockReset().mockResolvedValue(undefined);
   transcrire.mockReset();
-  compterIp.mockReset().mockResolvedValue(0);
+  reserverAppelIA.mockReset().mockResolvedValue(true);
   repondre.mockReset().mockResolvedValue({ texte: "Bonjour", cartes: [], liens: [] });
   creerReservation.mockReset().mockResolvedValue({ id: "r1", numero: 1 });
   exigerAccesAction.mockReset().mockResolvedValue({ id: "c1" });
@@ -67,14 +67,15 @@ describe("demander", () => {
   });
 
   it("au-delà de la limite de l'heure, n'appelle plus l'IA", async () => {
-    compterIp.mockResolvedValue(100);
+    reserverAppelIA.mockResolvedValue(false);
     expect(await demander("trois-murets", [], "Et dimanche ?")).toMatchObject({ erreur: true });
+    expect(reserverAppelIA).toHaveBeenCalledWith("assistant", "c1", 100);
     expect(repondre).not.toHaveBeenCalled();
     expect(noterQuestion).not.toHaveBeenCalled();
   });
 
   it("un message vocal au-delà de la limite n'est pas transcrit", async () => {
-    compterIp.mockResolvedValue(100);
+    reserverAppelIA.mockResolvedValue(false);
     const fd = new FormData();
     fd.append("audio", new Blob([new Uint8Array(5_000)], { type: "audio/webm" }));
     expect((await dicter("trois-murets", fd)).reponse).toMatchObject({ erreur: true, texte: expect.stringContaining("beaucoup de questions") });

@@ -60,7 +60,7 @@ async function degustation(cave: Cave, m: Record<string, unknown> = {}, titreDe:
   const s = schemaSaisieOffre.parse({
     type: "degustation", titre: "Dégustation des cépages", description: "", modePrix: "par_personne", prix: "25", prixEnfant: "0",
     duree: "60", personnesMin: "1", personnesMax: "12", languesParlees: ["fr"], confirmation: "immediate",
-    delaiMinHeures: "0", annulationGratuiteHeures: "24", lieu: "Au caveau, Chemin des Murets 3, 1926 Fully", infosPratiques: "", options: [], ...m,
+    delaiMinHeures: "0", annulationGratuiteHeures: "24", lieu: "À la cave, Chemin des Murets 3, 1926 Fully", infosPratiques: "", options: [], ...m,
   });
   const id = await creerOffre(cave, s, b);
   if (titreDe) await avecCave(cave.id, (tx) => tx.insert(offreTextes).values({ offreId: id, caveId: cave.id, langue: "de", titre: titreDe, description: "", etat: "relu" }), b);
@@ -742,7 +742,7 @@ describe("La semaine des testeurs (25.12.2026)", () => {
     const cave = await nouvelleCave("refus");
     const devis = await degustation(cave, { type: "groupe", titre: "Sortie", modePrix: "sur_devis", prix: "", prixEnfant: "", duree: "" }, "Ausflug");
     const { id } = await creerReservation(cave, saisie(devis), MAINTENANT, b);
-    await annulerReservation(cave.id, id, "Caveau fermé", "Venez plutôt à 16 heures", b, MAINTENANT);
+    await annulerReservation(cave.id, id, "Cave fermée", "Venez plutôt à 16 heures", b, MAINTENANT);
     const refusee = (await messagesDe(cave, id)).find((m) => m.type === "annulation")!;
     const lu = (await apercuMessage(cave, refusee.id, b))!;
     expect(lu.sujet).toContain("Ihre Anfrage konnte nicht angenommen werden");

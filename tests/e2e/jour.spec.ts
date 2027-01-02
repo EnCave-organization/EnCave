@@ -67,6 +67,8 @@ test.describe("E7 — Jour J et suivi", () => {
     const passage = page.locator("li.guest", { has: page.getByRole("link", { name: "Visiteurs de passage" }) }).first();
     await expect(passage.getByText("DE", { exact: true })).toBeVisible();
     await expect(passage.getByText("3 pers.")).toBeVisible();
+    // Le nombre repart de deux : l'ancien ferait croire que l'ajout n'est pas passé.
+    await expect(bloc.locator("input[name=personnes]")).toHaveValue("2");
   });
 
   test("D-091 : confirmer une demande d'un geste depuis Aujourd'hui, sans ouvrir la fiche ; « Voir » rouvre la fiche", async ({ page }) => {

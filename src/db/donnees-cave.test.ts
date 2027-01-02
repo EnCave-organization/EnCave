@@ -141,12 +141,14 @@ describe("effacer un visiteur", () => {
 
   it("avec confirmer : anonymise, garde la comptabilité, trace sans recopier, ne touche pas la cave B", async () => {
     const avantB = await photo(caveB);
+    // D-201 : l'ancien nom du motif « Cave fermée » est un motif de la liste, pas un texte libre à effacer.
+    await avecCave(caveA.id, (tx) => tx.update(reservations).set({ motifAnnulation: "Caveau fermé" }), b);
     const [avant] = await avecCave(caveA.id, (tx) => tx.select().from(reservations), b);
     await effacerVisiteur("cave-a", "079 123 45 67", { b, maintenant: MAINTENANT, confirmer: true });
     const apres = await photo(caveA);
     for (const trace of ["Anna", "anna@exemple.ch", "791234567"]) expect(apres).not.toContain(trace);
     const [r] = await avecCave(caveA.id, (tx) => tx.select().from(reservations), b);
-    expect(r).toMatchObject({ numero: avant.numero, date: "2026-12-08", montantCentimes: 5000, statut: "confirmee", remarques: "" });
+    expect(r).toMatchObject({ numero: avant.numero, date: "2026-12-08", montantCentimes: 5000, statut: "confirmee", remarques: "", motifAnnulation: "Caveau fermé" });
     expect(r.jeton).not.toBe(avant.jeton);
     expect(r.empreinteSoumission).toBeNull();
     const argent = await avecCave(caveA.id, (tx) => tx.select().from(paiements).orderBy(paiements.montantCentimes), b);

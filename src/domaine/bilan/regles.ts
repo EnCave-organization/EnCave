@@ -14,7 +14,7 @@ export type Chiffre = number | typeof PAS_COMPTE;
 
 /** Le journal compte l'assistant et la première ouverture des fiches depuis ce jour (D-152). Avant, rien n'est su. */
 export const MESURES_DEPUIS: DateLocale = "2026-12-25";
-/** « Le soir » : le caveau est fermé, personne ne répond au téléphone. */
+/** « Le soir » : la cave est fermée, personne ne répond au téléphone. */
 const SOIR = "18:00";
 const MATIN = "08:00";
 const DIMANCHE = 7;

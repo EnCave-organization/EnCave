@@ -28,9 +28,9 @@ test("confirmation en allemand : préparée, visible, et rien ne part en mode es
   const offreId = await offreReservable(page, `Dégustation e2e ${marque}`);
   await page.goto(`${CAVE}/reservations/nouvelle?o=${offreId}&d=${dansDixJours()}`);
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
-  await form.getByText("11:00").click();
+  await form.getByRole("group", { name: "Prochaines dates" }).locator(`label:has(input[value="${dansDixJours()}|11:00"])`).click();
   await form.getByLabel("Nom").fill(nom);
-  await form.getByLabel("Téléphone ou e-mail").fill(`katrin.${marque}@example.ch`);
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(`katrin.${marque}@example.ch`);
   await form.getByText("DE", { exact: true }).click();
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
@@ -61,15 +61,14 @@ test("le lieu de rendez-vous est dit en allemand quand la cave l'a traduit", asy
   const form = page.getByRole("form", { name: "Nouvelle réservation" });
   // La première offre publiée de la démo est proposée d'office.
   await expect(form.getByText("Dégustation des cépages autochtones").first()).toBeAttached();
-  // Un jour au-delà des sept pastilles : « Plus tard » ouvre le calendrier.
-  await form.getByRole("button", { name: "Plus tard" }).click();
+  // Un jour au-delà des sept montrés : « Autre date » ouvre le calendrier.
+  await form.getByRole("button", { name: "Autre date" }).click();
   const jour = page.locator(`dialog[open] [data-date="${d.toISOString().slice(0, 10)}"]`);
   for (let i = 0; i < 12 && !(await jour.count()); i++) await page.getByRole("button", { name: "Mois suivant" }).click();
   await jour.click();
-  await expect(form.getByRole("radio", { name: /15:00/ })).toBeVisible();
-  await form.getByText("15:00").click();
+  await form.locator(`label:has(input[value="${d.toISOString().slice(0, 10)}|15:00"])`).click();
   await form.getByLabel("Nom").fill(`Lieu e2e ${marque}`);
-  await form.getByLabel("Téléphone ou e-mail").fill(`lieu.${marque}@example.ch`);
+  await form.getByLabel("Téléphone, e-mail ou les deux").fill(`lieu.${marque}@example.ch`);
   await form.getByText("DE", { exact: true }).click();
   await form.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: `Lieu e2e ${marque}` })).toBeVisible();
@@ -80,7 +79,7 @@ test("le lieu de rendez-vous est dit en allemand quand la cave l'a traduit", asy
   await page.getByRole("link", { name: "Voir", exact: true }).click();
   const mail = page.frameLocator("iframe");
   await expect(mail.getByText("Im Weinkeller, Chemin des Murets 3, 1926 Fully")).toBeVisible();
-  await expect(mail.getByText(/Au caveau/)).toHaveCount(0);
+  await expect(mail.getByText(/À la cave, Chemin/)).toHaveCount(0);
 });
 
 test("retour de Sam 1.7 — sur « Voir ma réservation », changer l'heure demande d'abord une validation", async ({ page }) => {

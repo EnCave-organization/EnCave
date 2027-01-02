@@ -3,6 +3,7 @@ import { noteDuJour } from "../../aujourdhui/actions";
 import { MESSAGES_JOUR, messageRefusJour, REGLES_SUIVI } from "@/domaine/jour/regles";
 import { notFound } from "next/navigation";
 import { Check, ChevronLeft, Hourglass, Pencil, Send, UserCheck, UserX, X } from "lucide-react";
+import { FormulaireGarde } from "@/composants/coupure";
 import { AttenteEnvoi, Lien } from "@/composants/attente";
 import { Icone } from "@/composants/icones";
 import { Toast } from "@/composants/toast";
@@ -12,6 +13,7 @@ import { avecAnnee, libelleJour, libelleJourRelatif } from "@/domaine/calendrier
 import { FORMAT_INSTANT, formaterChf, libelleDuree } from "@/domaine/offres/format";
 import { LIBELLES_LANGUE } from "@/domaine/offres/choix";
 import { actionsPossibles, aMarquerVue, etatDemande, paiementNonTermine, retardDemande, LIBELLES_CANAL, LIBELLES_MESSAGE, STATUTS_ANNULES, type OptionReservee } from "@/domaine/reservations/regles";
+import { phraseInscription, phraseModification } from "@/domaine/reservations/phrase";
 import { peutPrevenir } from "../envoi";
 import { Prevenir } from "../prevenir";
 import { configEnvoi, configPourCave, libelleEnvoi, LIBELLES_MODE_ENVOI } from "@/domaine/notifications/regles";
@@ -31,9 +33,7 @@ export const metadata = { title: "Réservation · EnCave" };
 
 const MESSAGES: Record<string, string> = {
   pointage_annule: "Pointage annulé.",
-  creee: "Réservation enregistrée.",
-  "creee-connu": "Réservation enregistrée.",
-  modifiee: "Réservation modifiée.",
+  inchangee: "Rien n'a changé.",
   annulee: "Réservation annulée.",
   "annulee-sans-message": "Réservation annulée. Aucun message n'est envoyé au visiteur.",
   confirmee: "Demande confirmée.",
@@ -44,6 +44,9 @@ const MESSAGES: Record<string, string> = {
   note: "Note enregistrée dans la fiche.",
   remboursee: "Remboursement fait.",
 };
+
+/** La phrase se relit en entier : le nom, l'événement, le jour, l'heure. */
+const DUREE_PHRASE_MS = 7000;
 
 /** E3.3 à E3.5, E3.8 — La fiche d'une réservation (maquette : reservations/:id). */
 export default async function PageReservation({ params, searchParams }: PageProps<"/cave/[slug]/reservations/[id]">) {
@@ -60,9 +63,17 @@ export default async function PageReservation({ params, searchParams }: PageProp
   const demande = r.statut === "demandee" && r.tenueJusquAu ? etatDemande(r.tenueJusquAu, maintenant) : null;
   const envois = configPourCave(configEnvoi(process.env), cave.demonstration);
   const prevenu = peutPrevenir(cave, v.email);
-  const message = q.fait === "remboursee" && prevenu
+  const inscription = { nom: v.nom, titre: r.titreOffre, date: r.date, heure: r.heure, adultes: r.adultes, enfants: r.enfants };
+  // La phrase vient de la réservation lue, jamais de l'adresse.
+  const phrase = q.fait === "creee" || q.fait === "creee-connu"
+    ? phraseInscription(inscription, aujourdhui, r.statut === "demandee" ? "demande" : "inscrit").map((s) => s.texte).join("")
+    : undefined;
+  const modification = q.fait === "modifiee" || q.fait === "a_prevenir"
+    ? phraseModification(inscription, aujourdhui, q.fait === "modifiee" ? "aucun" : prevenu ? "part" : v.email && cave.validation === "en_attente" ? "attend" : "a_la_main")
+    : undefined;
+  const message = phrase ?? modification ?? (q.fait === "remboursee" && prevenu
     ? "Remboursement fait. Un message part au visiteur."
-    : messageDe(MESSAGES, q.fait);
+    : messageDe(MESSAGES, q.fait));
   const version = r.modifieeLe?.toISOString();
   // Section 9 : l'accueil coche les arrivées ; le reste appartient au bureau et au propriétaire.
   const gere = peutAcceder(cave.acces.role, "gerer_reservations");
@@ -233,7 +244,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           {bouton("chiffrer") && (
             <section className="ec-card">
               <h2 className="ec-card-title">{r.devis === "envoye" ? "Changer le prix" : "Chiffrer la demande"}</h2>
-              <form key={version} action={chiffrer.bind(null, slug, id)} className="form">
+              <FormulaireGarde key={version} action={chiffrer.bind(null, slug, id)} className="form">
                 <input type="hidden" name="version" value={version} />
                 {!prevenu && <p className="quiet"><Prevenir telephone={v.telephone} /></p>}
                 {r.remarques && <p className="ec-help chiffrer-remarque">{r.remarques}</p>}
@@ -244,7 +255,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                   apercu={prevenu && r.devisVisiteur ? {
                     ...r.devisVisiteur,
                     langue: r.langue,
-                    cave: { nom: cave.nom, signature: cave.signature, telephone: cave.telephone },
+                    cave: { nom: cave.nom, signature: cave.signature, telephone: cave.telephone, email: !!cave.email },
                     typeOffre: r.offre.type,
                     date: r.date,
                     heure: r.heure,
@@ -253,7 +264,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                     lien: lienPersonnel(adresseApp(), slug, r.jeton),
                   } : undefined}
                 />
-              </form>
+              </FormulaireGarde>
             </section>
           )}
           <section className="ec-card">
@@ -358,7 +369,8 @@ export default async function PageReservation({ params, searchParams }: PageProp
               {paye > 0 && peutAcceder(cave.acces.role, "paiements") && (
                 <details className="pay-rembourser">
                   <summary className="lnk">Rembourser</summary>
-                  <form action={rembourser.bind(null, slug, id)} className="form">
+                  <FormulaireGarde key={paye} action={rembourser.bind(null, slug, id)} className="form" dedans>
+                    <input type="hidden" name="paye" value={paye} />
                     <label className="ec-field">
                       <span className="ec-label">Montant, en CHF</span>
                       <input className="ec-input" name="montant" inputMode="decimal" required defaultValue={tropPercu > 0 ? tropPercu / 100 : ""} />
@@ -372,7 +384,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
                       Confirmer le remboursement
                     </button>
                     <AttenteEnvoi />
-                  </form>
+                  </FormulaireGarde>
                 </details>
               )}
             </section>
@@ -459,7 +471,7 @@ export default async function PageReservation({ params, searchParams }: PageProp
           )}
         </aside>
       </div>
-      {message && <Toast key={String(q.fait)} texte={message} />}
+      {message && <Toast key={String(q.fait)} texte={message} duree={phrase || modification ? DUREE_PHRASE_MS : undefined} />}
     </>
   );
 }

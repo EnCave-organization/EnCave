@@ -6,15 +6,17 @@ import { creerBaseDeTest } from "./base-de-test";
 import { caves, demandes, journal, messagesVisiteur, reservations } from "./schema";
 import { creerOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, chargerCalendrier } from "./calendrier";
-import { annulerReservation, chargerListe, creerReservation, listerVisiteurs, marquerPresence, modifierVisiteur, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
+import { annulerReservation, chargerListe, creerReservation, doublonsPossibles, listerVisiteurs, marquerPresence, modifierVisiteur, PremierEnvoiArrive, SaisieReservationRefusee, type NouvelleReservation } from "./reservations";
 import { ajouterSansReservation, lireJournee, noterApresVisite, reglerMessage } from "./jour";
 import { lireExportReservations, lireExportVisiteurs } from "./export-donnees";
 import { envoyerPourCave } from "./notifications";
+import { lireOuverture } from "./premiers-pas";
 import { configEnvoi, TENTATIVES_MAX } from "@/domaine/notifications/regles";
 import type { EtatEnvoi } from "@/domaine/notifications/choix";
 import { schemaSaisieOffre } from "@/domaine/offres/saisie";
-import { compteEncore } from "@/domaine/reservations/regles";
+import { compteEncore, MESSAGES_RESERVATION } from "@/domaine/reservations/regles";
 import { MESSAGES_JOUR, REGLES_SUIVI } from "@/domaine/jour/regles";
+import { heureParlee } from "@/domaine/calendrier/format";
 
 let b: Base;
 let fermer: () => Promise<void>;
@@ -131,6 +133,32 @@ describe("E7.6 — visiteurs sans réservation", () => {
     expect(await refus(ajouterSansReservation(cave, { offreId: o, date: MARDI, heure: "10:00", personnes: 2, nom: "", langue: "it" }, b))).toBeTruthy();
     const autre = await nouvelleCave("passage-autre");
     expect(await refus(ajouterSansReservation(autre, { offreId: o, date: MARDI, heure: "10:00", personnes: 2, nom: "", langue: "fr" }, b))).toBeTruthy();
+  });
+
+  it("renvoyés après une coupure : comptés une fois, même partis en même temps ; un autre groupe est refusé une fois, avec le premier", async () => {
+    const cave = await nouvelleCave("passage-coupure");
+    const o = await degustation(cave);
+    const cle = crypto.randomUUID();
+    const s = { offreId: o, date: MARDI, heure: "10:00", personnes: 3, nom: "Couple $& de Berne", langue: "de", cleSoumission: cle };
+    const [un, deux] = await Promise.all([ajouterSansReservation(cave, s, b), ajouterSansReservation(cave, s, b)]);
+    expect(deux.id).toBe(un.id);
+    const compter = async () => (await lireJournee(cave.id, MARDI, b)).invites.length;
+    expect(await compter()).toBe(1);
+    const e = await ajouterSansReservation(cave, { ...s, personnes: 5 }, b).catch((x) => x);
+    expect(e).toBeInstanceOf(PremierEnvoiArrive);
+    expect([e.reservationId, e.message]).toEqual([un.id, MESSAGES_JOUR.premierEnvoi.replace("{groupe}", () => `Couple $& de Berne, 3 personnes, ${heureParlee("10:00")}`)]);
+    expect(await compter()).toBe(1);
+    // Un collègue corrige le groupe entre-temps : renvoyé tel quel, c'est toujours le même.
+    await avecCave(cave.id, (tx) => tx.update(reservations).set({ adultes: 4, heure: "11:00" }).where(eq(reservations.id, un.id)), b);
+    expect((await ajouterSansReservation(cave, s, b)).id).toBe(un.id);
+    expect(await compter()).toBe(1);
+    await ajouterSansReservation(cave, { ...s, personnes: 5, cleSoumission: crypto.randomUUID() }, b);
+    expect(await compter()).toBe(2);
+    expect(await refus(ajouterSansReservation(cave, { ...s, cleSoumission: "x" }, b))).toBe(MESSAGES_RESERVATION.action);
+    // La clé d'une cave ne dit rien à une autre.
+    const autre = await nouvelleCave("passage-coupure-autre");
+    const chezElle = await ajouterSansReservation(autre, { ...s, offreId: await degustation(autre) }, b);
+    expect(chezElle.id).not.toBe(un.id);
   });
 });
 
@@ -399,6 +427,12 @@ it("un paiement en ligne abandonné n'est plus attendu : page du jour, à venir,
   expect(await compteurEtExport(new Date(delai.getTime() + 1))).toEqual([0, delai]);
   await tenue(new Date(Date.now() + 60_000));
   expect(await vus()).toEqual([MARDI, MARDI, 1, 1, 1, 1]);
+  const doublonsEtOuverture = async () => [(await doublonsPossibles(cave.id, "katrin@test.ch", MARDI, b))!.reservations.length, (await lireOuverture(cave.id, b)).reservations];
+  expect(await doublonsEtOuverture()).toEqual([1, 1]);
   await tenue(new Date(Date.now() - 60_000));
   expect(await vus()).toEqual([null, null, 0, 0, 1, 0]);
+  // La page de paiement est encore ouverte : le visiteur peut finir de payer, le doublon reste signalé jusqu'à sa fermeture.
+  expect(await doublonsEtOuverture()).toEqual([1, 0]);
+  await tenue(new Date(Date.now() - 60 * 60_000));
+  expect(await doublonsEtOuverture()).toEqual([0, 0]);
 });

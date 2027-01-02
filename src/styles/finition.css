@@ -105,7 +105,7 @@
 /* ---------- 2. Fond, typographie ---------- */
 body,.frame{background:var(--canvas)}
 body{font-size:var(--fs-md)}
-.title-page,.title-panel,.sh-head .title-panel{font-stretch:var(--stretch-display)}
+.title-page,.title-panel{font-stretch:var(--stretch-display)}
 .ec-icon{stroke-width:1.5}
 
 /* ---------- 3. Coquille : barre latérale flottante (ordinateur), îlot de verre (téléphone) ---------- */
@@ -173,7 +173,7 @@ body{font-size:var(--fs-md)}
 /* Listes : un plateau à double bord autour des lignes à filet (pas une carte par ligne sur ordinateur). */
 .ec-list{border-top:0;border-radius:var(--radius-core);background:var(--surface);box-shadow:var(--double-bord);margin:var(--pad-shell);overflow:clip}
 .ec-list .ec-row:last-child{border-bottom:0}
-.ec-card .ec-list,.ov-sheet .ec-list{background:none;box-shadow:none;margin:0;border-radius:0}
+.ec-card .ec-list{background:none;box-shadow:none;margin:0;border-radius:0}
 .ec-row{transition:background var(--dur-touch) var(--ease-spring)}
 .ec-list--attention{border:0;background:var(--attention-tint);box-shadow:0 0 0 var(--pad-shell) var(--attention-tint),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--attention-line),var(--shadow-card);overflow:visible}
 .ec-thumb{border-radius:var(--radius-md)}
@@ -249,8 +249,8 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .ec-menu a,.ec-menu button{min-height:var(--touch-min);border-radius:var(--radius-sm);align-items:center}
 .ec-menu .ec-icon{margin-top:0}
 .menu-flottant > summary[aria-expanded=true],.menu-flottant[open] > summary{background:var(--surface-muted)}
-.ov-sheet,.ec-sheet{border-radius:var(--radius-shell);background:var(--surface);box-shadow:var(--double-bord),var(--shadow-overlay)}
-.ov-scrim,.ec-scrim{background:var(--scrim)}
+.ec-sheet{border-radius:var(--radius-shell);background:var(--surface);box-shadow:var(--double-bord),var(--shadow-overlay)}
+.ec-scrim{background:var(--scrim)}
 .ec-toast{border-radius:var(--radius-pill);padding:6px 6px 6px 6px;gap:var(--space-3);background:var(--toast-bg);color:var(--toast-ink);box-shadow:var(--shadow-overlay)}
 .ec-toast::before{content:"✓";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ok-mark);color:var(--toast-bg);font:700 15px/1 var(--font-ui)}
 .ec-toast > span{min-width:0;padding-right:var(--space-3)}
@@ -302,7 +302,6 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
   .ec-list.cards{background:none;box-shadow:none;margin:0;gap:calc(var(--space-2) + var(--pad-shell) * 2);overflow:visible}
   .ec-list.cards > .ec-row{border:0;border-radius:var(--radius-core);background:var(--surface);box-shadow:var(--double-bord);margin:var(--pad-shell)}
   .ec-list--attention.cards > .ec-row{background:var(--attention-tint);box-shadow:0 0 0 var(--pad-shell) var(--attention-tint),0 0 0 calc(var(--pad-shell) + var(--hair)) var(--attention-line),var(--shadow-card)}
-  .ov-sheet{border-radius:var(--radius-shell) var(--radius-shell) 0 0;box-shadow:var(--shadow-overlay)}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -341,7 +340,7 @@ select.ec-input{appearance:none;cursor:pointer;padding-right:48px;background-col
 .recap .line .t span{color:var(--ink-2)}
 
 /* Créneaux d'une nouvelle offre */
-.optadd > .sd-champ-boite{flex:1 1 150px}
+.optadd > .sd-champ-boite{flex:1 1 150px;min-width:max-content}
 .cr-ajout{justify-self:start}
 .creneaux-saisie .ec-well{margin:0}
 .cr-raccourcis{display:flex;flex-wrap:wrap;gap:var(--space-2)}

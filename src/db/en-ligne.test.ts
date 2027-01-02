@@ -5,7 +5,7 @@ import * as limites from "./limites";
 import { and, eq, sql } from "drizzle-orm";
 import { avecCave, type Base } from "./client";
 import { creerBaseDeTest } from "./base-de-test";
-import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
+import { accordsNouvelles, caves, journal, messagesCave, messagesVisiteur, offres, offreTextes, reservations, tentativesEnLigne, visiteurs } from "./schema";
 import { archiverOffre, creerOffre, lireOffre, publierOffre, trouverCave, type Cave } from "./offres";
 import { ajouterHoraires, bloquerCreneau, changerModeDisponibilite } from "./calendrier";
 import { chargerListe, confirmerDemande, creerReservation, lireReservation, lireVisiteur, marquerVue } from "./reservations";
@@ -201,6 +201,16 @@ describe("E5.3 — le visiteur réserve", () => {
     const deux = await Promise.all([reserverEnLigne(caveA, demande({ date, adultes: 4 }), ctx(unique()), b), reserverEnLigne(caveA, demande({ date, adultes: 4 }), ctx(unique()), b)]);
     expect(deux.filter((r) => r.ok)).toHaveLength(1);
     expect(deux.find((r) => !r.ok)).toEqual({ ok: false, refus: "places" });
+  });
+  it("un prix changé depuis la page des coordonnées : le visiteur le revoit, rien n'est écrit ; au prix du jour, c'est réservé", async () => {
+    const id = await offre(caveA, { titre: "Prix qui change", personnesMax: "12" });
+    await ajouterHoraires(caveA.id, id, [2], "11:00", b);
+    const d = demande({ offreId: id, heure: "11:00", montantAffiche: 5000 });
+    await avecCave(caveA.id, (tx) => tx.update(offres).set({ prixCentimes: 4000 }).where(eq(offres.id, id)), b);
+    expect(await reserverEnLigne(caveA, d, ctx(`10.9.0.${unique()}`), b)).toEqual({ ok: false, refus: "conditions" });
+    expect(await avecCave(caveA.id, (tx) => tx.select().from(reservations).where(eq(reservations.offreId, id)), b)).toEqual([]);
+    const r = await reserverEnLigne(caveA, { ...d, montantAffiche: 8000 }, ctx(`10.9.0.${unique()}`), b);
+    expect((await reservationPar((r as { jeton: string }).jeton)).montantCentimes).toBe(8000);
   });
   it("une offre d'une autre cave : indisponible ; une date souhaitée déjà passée : refusée", async () => {
     expect(await reserverEnLigne(caveA, demande({ offreId: offreB }), ctx(unique()), b)).toEqual({ ok: false, refus: "indisponible" });

@@ -2,11 +2,11 @@
  * Les quatre premiers pas et le premier jour de la cave (D-099). Tout passe par `avecCave()` :
  * une cave ne lit et n'écrit que ses propres lignes.
  */
-import { and, eq, isNull, notInArray, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { avecCave, type Base, type Transaction } from "./client";
+import { quiCompte } from "./calendrier";
 import { publierLanguesPretes } from "./offres";
 import { caves, journal, membres, reservations } from "./schema";
-import { STATUTS_ANNULES } from "@/domaine/reservations/regles";
 import { PAS_OUVRABLES, type PasOuvrable } from "@/domaine/inscription/choix";
 import type { ValeursPas1 } from "@/domaine/inscription/premiers-pas";
 
@@ -14,7 +14,7 @@ async function noter(tx: Transaction, caveId: string, action: string, details: o
   await tx.insert(journal).values({ caveId, objet: "cave", objetId: caveId, action, details });
 }
 
-/** Pas 1 : langues, jours d'ouverture, adresse du caveau (vide : on garde l'adresse actuelle, la commune au départ), téléphone (absent : inchangé). */
+/** Pas 1 : langues, jours d'ouverture, adresse de la cave (vide : on garde l'adresse actuelle, la commune au départ), téléphone (absent : inchangé). */
 export function enregistrerPas1(caveId: string, v: ValeursPas1, b?: Base): Promise<void> {
   return avecCave(
     caveId,
@@ -89,7 +89,7 @@ export function lireOuverture(caveId: string, b?: Base): Promise<{ reservations:
       const [{ n: r }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(reservations)
-        .where(notInArray(reservations.statut, [...STATUTS_ANNULES]));
+        .where(quiCompte);
       const [{ n: m }] = await tx.select({ n: sql<number>`count(*)::int` }).from(membres);
       return { reservations: r, membres: m };
     },
